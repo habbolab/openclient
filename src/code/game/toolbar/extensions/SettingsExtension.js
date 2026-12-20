@@ -15,11 +15,11 @@ var SettingsExtension = class SettingsExtension {
     this._window = toolbar.windowManager.buildFromXML(assetByName?.content);
     if (this._window == null) throw new Error("Failed to construct settings extension from XML.");
     this._window.procedure = this.windowProcedure;
-    let [r, a] =
+    let [localizationKey, defaultText] =
       RendererSettings.host == null
         ? ["widget.memenu.settings.audio", "Sound settings"]
         : ["memenu.settings.audio_and_graphics", "Audio & Graphics"];
-    this.addButton("sound", toolbar.localization?.getLocalization(r, a) ?? a);
+    this.addButton("sound", toolbar.localization?.getLocalization(localizationKey, defaultText) ?? defaultText);
     this.addButton(
       "chat",
       toolbar.localization?.getLocalization("widget.memenu.settings.chat", "Chat settings") ?? "Chat settings",
@@ -64,24 +64,24 @@ var SettingsExtension = class SettingsExtension {
       this._disposed = true;
     }
   }
-  addButton(e, t) {
+  addButton(name, caption) {
     if (this._toolbar == null || this._window == null) return;
     let assetByName = this._toolbar.assets.getAssetByName("setting_category_xml");
-    let a = this._toolbar.windowManager.buildFromXML(assetByName?.content);
-    if (a == null) throw new Error(`Failed to construct settings category "${e}".`);
-    this._window.addChild(a);
-    let childByName = a.findChildByName("button_label");
+    let button = this._toolbar.windowManager.buildFromXML(assetByName?.content);
+    if (button == null) throw new Error(`Failed to construct settings category "${name}".`);
+    this._window.addChild(button);
+    let childByName = button.findChildByName("button_label");
     if (childByName != null) {
-      childByName.caption = t;
+      childByName.caption = caption;
     }
-    a.y =
+    button.y =
       this._buttons.length > 0
         ? this._buttons[this._buttons.length - 1].bottom + SettingsExtension.SPACING
         : SettingsExtension.PADDING;
-    a.x = SettingsExtension.PADDING;
-    a.name = e;
-    a.procedure = this.windowProcedure;
-    this._buttons.push(a);
+    button.x = SettingsExtension.PADDING;
+    button.name = name;
+    button.procedure = this.windowProcedure;
+    this._buttons.push(button);
     this._window.height = this._buttons[this._buttons.length - 1].bottom + SettingsExtension.PADDING;
   }
   openSoundSettingsWindow() {
@@ -123,9 +123,9 @@ var SettingsExtension = class SettingsExtension {
   openDiscordSettingsWindow() {
     this._toolbar?.context.createLinkEvent?.("discord/settings/open");
   }
-  windowProcedure = __name((e, t) => {
-    if (!(e.type !== WindowMouseEvent.CLICK || this._toolbar == null))
-      switch (t.name) {
+  windowProcedure = __name((windowEvent, targetWindow) => {
+    if (!(windowEvent.type !== WindowMouseEvent.CLICK || this._toolbar == null))
+      switch (targetWindow.name) {
         case "sound":
           this.openSoundSettingsWindow();
           this._toolbar.toggleSettingVisibility();

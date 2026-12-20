@@ -6,7 +6,7 @@ var SnowballVisualizationData = class {
   dispose() {
     this._assets = null;
   }
-  initialize(e) {
+  initialize(xml) {
     return true;
   }
   set assets(assets) {

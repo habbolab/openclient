@@ -45,46 +45,46 @@ var PropertyStruct = class PropertyStruct {
   get range() {
     return this._range;
   }
-  withNameSpace(e) {
-    return new PropertyStruct(`${e}:${this._key}`, this._value, this._type, this._valid, this._range);
+  withNameSpace(nameSpace) {
+    return new PropertyStruct(`${nameSpace}:${this._key}`, this._value, this._type, this._valid, this._range);
   }
   withoutNameSpace() {
     return new PropertyStruct(this._key.replace(/.*:/, ""), this._value, this._type, this._valid, this._range);
   }
-  withValue(e) {
-    let t = true;
+  withValue(newValue) {
+    let changed = true;
     switch (this._type) {
       case PropertyStruct.UINT:
       case PropertyStruct.HEX:
-        t = Number(this._value) >>> 0 !== Number(e) >>> 0;
+        changed = Number(this._value) >>> 0 !== Number(newValue) >>> 0;
         break;
       case PropertyStruct.INT:
-        t = (Number(this._value) | 0) !== (Number(e) | 0);
+        changed = (Number(this._value) | 0) !== (Number(newValue) | 0);
         break;
       case PropertyStruct.NUMBER:
-        t = Number(this._value) !== Number(e);
+        changed = Number(this._value) !== Number(newValue);
         break;
       case PropertyStruct.BOOLEAN:
-        t = !!this._value != !!e;
+        changed = !!this._value != !!newValue;
         break;
       case PropertyStruct.STRING:
-        t = String(this._value) !== String(e);
+        changed = String(this._value) !== String(newValue);
         break;
       case PropertyStruct.ARRAY: {
         let value = this._value;
-        let a = e;
-        if (value && a && value.length === a.length) {
-          t = false;
-          for (let i = 0; i < a.length; i++)
-            if (value[i] !== a[i]) {
-              t = true;
+        let newArray = newValue;
+        if (value && newArray && value.length === newArray.length) {
+          changed = false;
+          for (let i = 0; i < newArray.length; i++)
+            if (value[i] !== newArray[i]) {
+              changed = true;
               break;
             }
         }
         break;
       }
     }
-    return t ? new PropertyStruct(this._key, e, this.type, true, this._range) : this;
+    return changed ? new PropertyStruct(this._key, newValue, this.type, true, this._range) : this;
   }
   toString() {
     switch (this._type) {
@@ -105,52 +105,52 @@ var PropertyStruct = class PropertyStruct {
     }
   }
   toXMLString() {
-    let e = "";
+    let xml = "";
     switch (this._type) {
       case PropertyStruct.MAP: {
         let value = this._value;
-        e = `<var key="${this._key}">\r<value>\r<${this._type}>\r`;
+        xml = `<var key="${this._key}">\r<value>\r<${this._type}>\r`;
         for (let i = 0; i < value.length; i++) {
           let key = value.getKey(i);
           let withIndex = value.getWithIndex(i);
-          e += `<var key="${String(key)}" value="${withIndex}" type="${getQualifiedClassName(withIndex)}" />\r`;
+          xml += `<var key="${String(key)}" value="${withIndex}" type="${getQualifiedClassName(withIndex)}" />\r`;
         }
-        e += `</${this._type}>\r</value>\r</var>`;
+        xml += `</${this._type}>\r</value>\r</var>`;
         break;
       }
       case PropertyStruct.ARRAY: {
         let value = this._value;
-        e = `<var key="${this._key}">\r<value>\r<${this._type}>\r`;
+        xml = `<var key="${this._key}">\r<value>\r<${this._type}>\r`;
         for (let i = 0; i < value.length; i++)
-          e += `<var key="${String(i)}" value="${value[i]}" type="${getQualifiedClassName(value[i])}" />\r`;
-        e += `</${this._type}>\r</value>\r</var>`;
+          xml += `<var key="${String(i)}" value="${value[i]}" type="${getQualifiedClassName(value[i])}" />\r`;
+        xml += `</${this._type}>\r</value>\r</var>`;
         break;
       }
       case PropertyStruct.POINT: {
         let value = this._value;
-        e = `<var key="${this._key}">\r<value>\r<${this._type}>\r`;
-        e += `<var key="x" value="${value.x}" type="${PropertyStruct.INT}" />\r`;
-        e += `<var key="y" value="${value.y}" type="${PropertyStruct.INT}" />\r`;
-        e += `</${this._type}>\r</value>\r</var>`;
+        xml = `<var key="${this._key}">\r<value>\r<${this._type}>\r`;
+        xml += `<var key="x" value="${value.x}" type="${PropertyStruct.INT}" />\r`;
+        xml += `<var key="y" value="${value.y}" type="${PropertyStruct.INT}" />\r`;
+        xml += `</${this._type}>\r</value>\r</var>`;
         break;
       }
       case PropertyStruct.RECTANGLE: {
         let value = this._value;
-        e = `<var key="${this._key}">\r<value>\r<${this._type}>\r`;
-        e += `<var key="x" value="${value.x}" type="${PropertyStruct.INT}" />\r`;
-        e += `<var key="y" value="${value.y}" type="${PropertyStruct.INT}" />\r`;
-        e += `<var key="width" value="${value.width}" type="${PropertyStruct.INT}" />\r`;
-        e += `<var key="height" value="${value.height}" type="${PropertyStruct.INT}" />\r`;
-        e += `</${this._type}>\r</value>\r</var>`;
+        xml = `<var key="${this._key}">\r<value>\r<${this._type}>\r`;
+        xml += `<var key="x" value="${value.x}" type="${PropertyStruct.INT}" />\r`;
+        xml += `<var key="y" value="${value.y}" type="${PropertyStruct.INT}" />\r`;
+        xml += `<var key="width" value="${value.width}" type="${PropertyStruct.INT}" />\r`;
+        xml += `<var key="height" value="${value.height}" type="${PropertyStruct.INT}" />\r`;
+        xml += `</${this._type}>\r</value>\r</var>`;
         break;
       }
       case PropertyStruct.HEX:
-        e = `<var key="${this._key}" value="0x${(Number(this._value) >>> 0).toString(16)}" type="${this._type}" />`;
+        xml = `<var key="${this._key}" value="0x${(Number(this._value) >>> 0).toString(16)}" type="${this._type}" />`;
         break;
       default:
-        e = `<var key="${this._key}" value="${this._value}" type="${this._type}" />`;
+        xml = `<var key="${this._key}" value="${this._value}" type="${this._type}" />`;
         break;
     }
-    return e;
+    return xml;
   }
 };

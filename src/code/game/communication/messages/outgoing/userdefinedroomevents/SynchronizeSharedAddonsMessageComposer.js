@@ -3,8 +3,8 @@ var SynchronizeSharedAddonsMessageComposer = class {
     __name(this, "SynchronizeSharedAddonsMessageComposer");
   }
   _array;
-  constructor(e) {
-    this._array = [e | 0];
+  constructor(wiredId) {
+    this._array = [wiredId | 0];
   }
   getMessageArray() {
     return this._array;

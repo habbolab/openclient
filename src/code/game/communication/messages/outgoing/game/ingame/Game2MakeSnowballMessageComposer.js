@@ -3,9 +3,9 @@ var Game2MakeSnowballMessageComposer = class {
     __name(this, "Game2MakeSnowballMessageComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(turnNumber, subturn) {
+    this._data.push(turnNumber);
+    this._data.push(subturn);
   }
   getMessageArray() {
     return this._data;

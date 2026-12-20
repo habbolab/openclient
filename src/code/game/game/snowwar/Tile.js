@@ -15,10 +15,10 @@ var Tile = class Tile extends AbstractAStarNode {
   _fuseObjects = [];
   _blocked = false;
   _height = 0;
-  constructor(e, t) {
+  constructor(tileX, tileY) {
     super();
-    this._fuseLocation = [e, t, 0];
-    this._location = new Location3D(e * Tile.TILE_WIDTH, t * Tile.TILE_WIDTH, 0);
+    this._fuseLocation = [tileX, tileY, 0];
+    this._location = new Location3D(tileX * Tile.TILE_WIDTH, tileY * Tile.TILE_WIDTH, 0);
   }
   dispose() {
     super.dispose();
@@ -37,8 +37,8 @@ var Tile = class Tile extends AbstractAStarNode {
     this.fuseObjects.push(fuseObjectData);
     this.addToHeight(fuseObjectData.height);
   }
-  addToHeight(e) {
-    this._height += e;
+  addToHeight(heightDelta) {
+    this._height += heightDelta;
     if (this._height < 0) {
       this._height = 0;
     }
@@ -50,15 +50,15 @@ var Tile = class Tile extends AbstractAStarNode {
     return this._location;
   }
   locationIsInTileRange(location3D) {
-    let t = this._location.x - location3D.x;
-    if (t < 0) {
-      t = -t;
+    let deltaX = this._location.x - location3D.x;
+    if (deltaX < 0) {
+      deltaX = -deltaX;
     }
-    let r = this._location.y - location3D.y;
-    if (r < 0) {
-      r = -r;
+    let deltaY = this._location.y - location3D.y;
+    if (deltaY < 0) {
+      deltaY = -deltaY;
     }
-    return t < Tile.TILE_HALFWIDTH && r < Tile.TILE_HALFWIDTH;
+    return deltaX < Tile.TILE_HALFWIDTH && deltaY < Tile.TILE_HALFWIDTH;
   }
   linkTile(tile, direction8) {
     this.createLinkToTile(tile, direction8);
@@ -71,36 +71,36 @@ var Tile = class Tile extends AbstractAStarNode {
     return this._neighbouringTiles[direction8.intValue()] ?? null;
   }
   canMoveTo(gameObject) {
-    let t =
+    let isGhostOfOccupant =
       gameObject != null &&
       this.occupyingHuman != null &&
       gameObject.isGhost &&
       this.occupyingHuman.ghostObjectId === gameObject.gameObjectId;
-    let r = false;
+    let blockedByFuseObject = false;
     if (this.fuseObjects.length === 1) {
-      r = !this.fuseObjects[0].canStandOn;
+      blockedByFuseObject = !this.fuseObjects[0].canStandOn;
     } else {
       if (this.fuseObjects.length > 1) {
-        r = true;
+        blockedByFuseObject = true;
       }
     }
-    return !r && (this._gameObject == null || t) && !this._blocked;
+    return !blockedByFuseObject && (this._gameObject == null || isGhostOfOccupant) && !this._blocked;
   }
   addGameObject(gameObject) {
-    let t = false;
+    let added = false;
     if (this._gameObject == null) {
       this._gameObject = gameObject;
-      t = true;
+      added = true;
     }
-    return t;
+    return added;
   }
   removeGameObject() {
-    let e = null;
+    let removedGameObject = null;
     if (this._gameObject != null) {
-      e = this._gameObject;
+      removedGameObject = this._gameObject;
       this._gameObject = null;
     }
-    return e;
+    return removedGameObject;
   }
   get gameObject() {
     return this._gameObject;
@@ -116,12 +116,12 @@ var Tile = class Tile extends AbstractAStarNode {
     return occupyingHuman;
   }
   distanceTo(iaStarNode) {
-    let t = iaStarNode;
-    return this._location.distanceTo(t.location);
+    let tile = iaStarNode;
+    return this._location.distanceTo(tile.location);
   }
   directionTo(iaStarNode) {
-    let t = iaStarNode;
-    return this._location.directionTo(t.location);
+    let tile = iaStarNode;
+    return this._location.directionTo(tile.location);
   }
   getNodeAt(direction8) {
     return this._neighbouringTiles[direction8.intValue()] ?? null;
@@ -138,17 +138,17 @@ var Tile = class Tile extends AbstractAStarNode {
   toString() {
     return ` X:${String(this._location?.x)} Y:${String(this._location?.y)} Z:${String(this._location?.z)}`;
   }
-  static convertToTileX(e) {
-    return JavaMathUtil.javaDiv((e + Tile.TILE_HALFWIDTH) / Tile.TILE_WIDTH);
+  static convertToTileX(worldX) {
+    return JavaMathUtil.javaDiv((worldX + Tile.TILE_HALFWIDTH) / Tile.TILE_WIDTH);
   }
-  static convertToTileY(e) {
-    return JavaMathUtil.javaDiv((e + Tile.TILE_HALFWIDTH) / Tile.TILE_WIDTH);
+  static convertToTileY(worldY) {
+    return JavaMathUtil.javaDiv((worldY + Tile.TILE_HALFWIDTH) / Tile.TILE_WIDTH);
   }
-  static convertFromTileX(e) {
-    return e * Tile.TILE_WIDTH;
+  static convertFromTileX(tileX) {
+    return tileX * Tile.TILE_WIDTH;
   }
-  static convertFromTileY(e) {
-    return e * Tile.TILE_WIDTH;
+  static convertFromTileY(tileY) {
+    return tileY * Tile.TILE_WIDTH;
   }
   set blocked(blocked) {
     this._blocked = blocked;

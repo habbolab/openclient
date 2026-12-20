@@ -7,14 +7,14 @@ var initBindGroup = __esm(() => {
     static {
       __name(this, "BindGroup");
     }
-    constructor(e) {
+    constructor(resources) {
       this.resources = Object.create(null);
       this._resourceKeysValue = null;
       this._dirty = true;
-      let t = 0;
-      for (let r in e) {
-        let a = e[r];
-        this.setResource(a, t++);
+      let index = 0;
+      for (let key in resources) {
+        let resource = resources[key];
+        this.setResource(resource, index++);
       }
     }
     get _resourceKeys() {
@@ -24,43 +24,44 @@ var initBindGroup = __esm(() => {
     get _key() {
       if (this._dirty) {
         this._dirty = false;
-        let e = [];
-        let t = 0;
-        for (let r in this.resources) e[t++] = this.resources[r] ? this.resources[r]._resourceId : -1;
-        this._keyValue = e.join("|");
+        let resourceIds = [];
+        let index = 0;
+        for (let key in this.resources)
+          resourceIds[index++] = this.resources[key] ? this.resources[key]._resourceId : -1;
+        this._keyValue = resourceIds.join("|");
       }
       return this._keyValue;
     }
-    setResource(e, t) {
-      let r = this.resources[t];
-      if (e !== r) {
-        if (r) {
-          r.off?.("change", this.onResourceChange, this);
+    setResource(resource, index) {
+      let previousResource = this.resources[index];
+      if (resource !== previousResource) {
+        if (previousResource) {
+          previousResource.off?.("change", this.onResourceChange, this);
         }
-        e.on?.("change", this.onResourceChange, this);
-        if (r === void 0) {
+        resource.on?.("change", this.onResourceChange, this);
+        if (previousResource === void 0) {
           this._resourceKeysValue = null;
         }
-        this.resources[t] = e;
+        this.resources[index] = resource;
         this._dirty = true;
       }
     }
-    getResource(e) {
-      return this.resources[e];
+    getResource(index) {
+      return this.resources[index];
     }
-    _touch(e) {
+    _touch(lastUsed) {
       let resources = this.resources;
       let resourceKeys = this._resourceKeys;
       for (let i = 0; i < resourceKeys.length; i++) {
-        let s = resources[resourceKeys[i]];
-        if (s) {
-          s._gcLastUsed = e;
+        let resource = resources[resourceKeys[i]];
+        if (resource) {
+          resource._gcLastUsed = lastUsed;
         }
       }
     }
     destroy() {
       let resources = this.resources;
-      for (let t in resources) resources[t]?.off?.("change", this.onResourceChange, this);
+      for (let key in resources) resources[key]?.off?.("change", this.onResourceChange, this);
       this.resources = null;
       this._resourceKeysValue = null;
     }
@@ -68,9 +69,9 @@ var initBindGroup = __esm(() => {
       this._dirty = true;
       if (event.destroyed) {
         let resources = this.resources;
-        for (let r in resources)
-          if (resources[r] === event) {
-            resources[r] = null;
+        for (let key in resources)
+          if (resources[key] === event) {
+            resources[key] = null;
           }
         warn(
           `[BindGroup] a '${event._resourceType}' was destroyed while still bound to a shader. Remove it from the shader before destroying it.`,

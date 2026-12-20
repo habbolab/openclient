@@ -27,8 +27,8 @@ var HotLooksView = class {
   }
   update() {
     this._hotLooksGrid?.removeGridItems();
-    for (let e of this._model?.hotLooks ?? []) {
-      let window = e.view.window;
+    for (let hotLook of this._model?.hotLooks ?? []) {
+      let window = hotLook.view.window;
       window.procedure = this.hotLooksEventProc;
       this._hotLooksGrid?.addGridItem(window);
     }
@@ -39,10 +39,10 @@ var HotLooksView = class {
   switchCategory(e) {}
   showPalettes(e, t) {}
   reset() {}
-  hotLooksEventProc = __name((e, t = null) => {
-    t ??= e.target;
-    if (e.type !== WindowMouseEvent.CLICK || t == null) return;
-    let gridItemIndex = this._hotLooksGrid?.getGridItemIndex(t.parent ?? t) ?? -1;
+  hotLooksEventProc = __name((event, target = null) => {
+    target ??= event.target;
+    if (event.type !== WindowMouseEvent.CLICK || target == null) return;
+    let gridItemIndex = this._hotLooksGrid?.getGridItemIndex(target.parent ?? target) ?? -1;
     if (gridItemIndex >= 0) {
       this._model?.selectHotLook(gridItemIndex);
     }

@@ -7,8 +7,8 @@ var WiredLinkController = class WiredLinkController extends Component {
   static RENAME = 3;
   static DELETE = 4;
   static CONNECTIONS = 5;
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
     this._view ??= null;
     this._roomId ??= 0;
     this._furniId ??= 0;
@@ -33,7 +33,7 @@ var WiredLinkController = class WiredLinkController extends Component {
       new WiredLinkConnectionsMessageEvent((event) => this.onConnections(event)),
       new WiredLinkConfigurationInvalidatedMessageEvent((event) => this.onInvalidated(event)),
     ];
-    for (let e of this._messageEvents) this._communication.addHabboConnectionMessageEvent(e);
+    for (let messageEvent of this._messageEvents) this._communication.addHabboConnectionMessageEvent(messageEvent);
   }
   get dependencies() {
     return super.dependencies.concat([
@@ -70,17 +70,19 @@ var WiredLinkController = class WiredLinkController extends Component {
       ]),
     ]);
   }
-  ownsTarget(e, t) {
-    if (this._roomEngine == null || e !== this._roomEngine.activeRoomId) return false;
-    let roomObject = this._roomEngine.getRoomObject(e, t, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE);
+  ownsTarget(roomId, objectId) {
+    if (this._roomEngine == null || roomId !== this._roomEngine.activeRoomId) return false;
+    let roomObject = this._roomEngine.getRoomObject(roomId, objectId, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE);
     return (
       roomObject != null &&
       roomObject.getModel() != null &&
       roomObject.getModel().getNumber(RoomObjectVariableEnum.FURNITURE_OWNER_ID) === this._sessionData.userId
     );
   }
-  matchesTarget(e, t) {
-    return this._furniId !== 0 && e === this._roomId && t === this._furniId && this.ownsTarget(e, t);
+  matchesTarget(roomId, objectId) {
+    return (
+      this._furniId !== 0 && roomId === this._roomId && objectId === this._furniId && this.ownsTarget(roomId, objectId)
+    );
   }
   onOpen(wiredLinkOpenMessageEvent) {
     let furniId = wiredLinkOpenMessageEvent.getParser().furniId;
@@ -118,12 +120,12 @@ var WiredLinkController = class WiredLinkController extends Component {
         this._savedNetworkId = "0";
       }
       this.removeNetwork(parser.removedNetworkId);
-      for (let r of parser.networks) {
-        let a = this.networkIndex(r.id);
-        if (a < 0) {
-          this._networks.push(r);
+      for (let network of parser.networks) {
+        let index = this.networkIndex(network.id);
+        if (index < 0) {
+          this._networks.push(network);
         } else {
-          this._networks[a] = r;
+          this._networks[index] = network;
         }
       }
       this._view.operationSucceeded(parser.operation, parser.removedNetworkId, parser.networks);
@@ -165,29 +167,29 @@ var WiredLinkController = class WiredLinkController extends Component {
         this.send(new WiredLinkSaveConfigurationMessageComposer(this._furniId, savedNetworkId, receiveLocal)));
     }
   }
-  setReceiveLocal(e) {
-    e = !!e;
-    this.save(this._savedNetworkId, e);
-    if (e && this._savedNetworkId === "0" && this._furniId !== 0) {
+  setReceiveLocal(receiveLocal) {
+    receiveLocal = !!receiveLocal;
+    this.save(this._savedNetworkId, receiveLocal);
+    if (receiveLocal && this._savedNetworkId === "0" && this._furniId !== 0) {
       this._view.showReceiveLocalInfo();
     }
   }
-  validName(e, t) {
-    return e.length <= 255 && /\S/.test(e) ? true : (this._view.operationFailed(3, t), false);
+  validName(name, operation) {
+    return name.length <= 255 && /\S/.test(name) ? true : (this._view.operationFailed(3, operation), false);
   }
-  createNetwork(e) {
-    if (this.validName(e, WiredLinkController.CREATE) && this.canEdit()) {
-      this.send(new WiredLinkCreateNetworkMessageComposer(this._furniId, e));
+  createNetwork(name) {
+    if (this.validName(name, WiredLinkController.CREATE) && this.canEdit()) {
+      this.send(new WiredLinkCreateNetworkMessageComposer(this._furniId, name));
     }
   }
-  renameNetwork(e, t) {
-    if (this.getNetwork(e) != null && this.validName(t, WiredLinkController.RENAME) && this.canEdit()) {
-      this.send(new WiredLinkRenameNetworkMessageComposer(this._furniId, e, t));
+  renameNetwork(networkId, name) {
+    if (this.getNetwork(networkId) != null && this.validName(name, WiredLinkController.RENAME) && this.canEdit()) {
+      this.send(new WiredLinkRenameNetworkMessageComposer(this._furniId, networkId, name));
     }
   }
-  deleteNetwork(e) {
-    if (this.getNetwork(e) != null && this.canEdit()) {
-      this.send(new WiredLinkDeleteNetworkMessageComposer(this._furniId, e));
+  deleteNetwork(networkId) {
+    if (this.getNetwork(networkId) != null && this.canEdit()) {
+      this.send(new WiredLinkDeleteNetworkMessageComposer(this._furniId, networkId));
     }
   }
   getConnections(pendingConnectionsNetworkId) {
@@ -197,27 +199,27 @@ var WiredLinkController = class WiredLinkController extends Component {
       this.send(new WiredLinkGetConnectionsMessageComposer(this._furniId, pendingConnectionsNetworkId));
     }
   }
-  canConnect(e) {
-    if (e === "0") return true;
-    let network = this.getNetwork(e);
-    return network != null && (!network.linkedInCurrentRoom || e === this._selectedNetworkId);
+  canConnect(networkId) {
+    if (networkId === "0") return true;
+    let network = this.getNetwork(networkId);
+    return network != null && (!network.linkedInCurrentRoom || networkId === this._selectedNetworkId);
   }
-  getNetwork(e) {
-    let t = this.networkIndex(e);
-    return t < 0 ? null : this._networks[t];
+  getNetwork(networkId) {
+    let index = this.networkIndex(networkId);
+    return index < 0 ? null : this._networks[index];
   }
-  networkIndex(e) {
-    for (let i = 0; i < this._networks.length; i++) if (this._networks[i].id === e) return i;
+  networkIndex(networkId) {
+    for (let i = 0; i < this._networks.length; i++) if (this._networks[i].id === networkId) return i;
     return -1;
   }
-  removeNetwork(e) {
-    let t = this.networkIndex(e);
-    if (t >= 0) {
-      this._networks.splice(t, 1);
+  removeNetwork(networkId) {
+    let index = this.networkIndex(networkId);
+    if (index >= 0) {
+      this._networks.splice(index, 1);
     }
   }
-  visitRoom(e) {
-    this.context.createLinkEvent(`navigator/goto/${e | 0}`);
+  visitRoom(roomId) {
+    this.context.createLinkEvent(`navigator/goto/${roomId | 0}`);
   }
   send(messageComposer) {
     this._communication.connection.send(messageComposer);
@@ -265,7 +267,8 @@ var WiredLinkController = class WiredLinkController extends Component {
   dispose() {
     if (!this._previewerDisposed) {
       this._previewerDisposed = true;
-      for (let e of this._messageEvents ?? []) this._communication.removeHabboConnectionMessageEvent(e);
+      for (let messageEvent of this._messageEvents ?? [])
+        this._communication.removeHabboConnectionMessageEvent(messageEvent);
       this._messageEvents = null;
       if (this._view != null) {
         this._view.dispose();

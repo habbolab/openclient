@@ -1,19 +1,19 @@
-function renderFatalError(i) {
+function renderFatalError(message) {
   let elementById = document.getElementById("app") ?? document.body;
   let element = document.createElement("pre");
   element.className = "fatal-error";
-  element.textContent = i;
+  element.textContent = message;
   elementById.appendChild(element);
 }
 __name(renderFatalError, "renderFatalError");
-main().catch((i) => {
-  let e =
-    i instanceof Error
-      ? `${i.message}
+main().catch((error) => {
+  let detail =
+    error instanceof Error
+      ? `${error.message}
 
-${i.stack ?? ""}`
-      : String(i);
+${error.stack ?? ""}`
+      : String(error);
   renderFatalError(`HabboAir launcher failed:
 
-${e}`);
+${detail}`);
 });

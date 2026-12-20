@@ -25,18 +25,27 @@ var FurnitureTrophyWidgetHandler = class {
     switch (roomWidgetMessage.type) {
       case RoomWidgetFurniToWidgetMessage.WIDGET_MESSAGE_REQUEST_TROPHY_WIDGET: {
         if (!(roomWidgetMessage instanceof RoomWidgetFurniToWidgetMessage)) break;
-        let t = roomWidgetMessage;
-        let model = this._container?.roomEngine?.getRoomObject(t.roomId, t.id, t.category)?.getModel();
+        let furniMessage = roomWidgetMessage;
+        let model = this._container?.roomEngine
+          ?.getRoomObject(furniMessage.roomId, furniMessage.id, furniMessage.category)
+          ?.getModel();
         if (model == null) return null;
         let number = model.getNumber(RoomObjectVariableEnum.FURNITURE_COLOR);
-        let o = model.getString(RoomObjectVariableEnum.FURNITURE_DATA);
-        let d = Number.parseInt(model.getString(RoomObjectVariableEnum.FURNITURE_EXTRAS), 10);
-        let c = o.substring(0, o.indexOf("	"));
-        o = o.substring(c.length + 1);
-        let f = o.substring(0, o.indexOf("	"));
-        let l = o.substring(f.length + 1);
+        let trophyData = model.getString(RoomObjectVariableEnum.FURNITURE_DATA);
+        let viewType = Number.parseInt(model.getString(RoomObjectVariableEnum.FURNITURE_EXTRAS), 10);
+        let name = trophyData.substring(0, trophyData.indexOf("	"));
+        trophyData = trophyData.substring(name.length + 1);
+        let date = trophyData.substring(0, trophyData.indexOf("	"));
+        let message = trophyData.substring(date.length + 1);
         this._container?.events?.dispatchEvent?.(
-          new RoomWidgetTrophyDataUpdateEvent(RoomWidgetTrophyDataUpdateEvent.UPDATE_TROPHY_DATA, number, c, f, l, d),
+          new RoomWidgetTrophyDataUpdateEvent(
+            RoomWidgetTrophyDataUpdateEvent.UPDATE_TROPHY_DATA,
+            number,
+            name,
+            date,
+            message,
+            viewType,
+          ),
         );
         break;
       }

@@ -1,8 +1,8 @@
-function graphicContextRgbaColor(i, e = 1) {
-  let t = Number.isFinite(i) ? (i >>> 0) & 16777215 : 0;
-  let r = (t >>> 16) & 255;
-  let a = (t >>> 8) & 255;
-  let s = t & 255;
-  return `rgba(${r}, ${a}, ${s}, ${Math.max(0, Math.min(1, e))})`;
+function graphicContextRgbaColor(color, alpha = 1) {
+  let rgb = Number.isFinite(color) ? (color >>> 0) & 16777215 : 0;
+  let red = (rgb >>> 16) & 255;
+  let green = (rgb >>> 8) & 255;
+  let blue = rgb & 255;
+  return `rgba(${red}, ${green}, ${blue}, ${Math.max(0, Math.min(1, alpha))})`;
 }
 __name(graphicContextRgbaColor, "toCssRgba");

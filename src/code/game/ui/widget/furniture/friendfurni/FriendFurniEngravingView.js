@@ -36,8 +36,8 @@ var FriendFurniEngravingView = class FriendFurniEngravingView {
   assetName() {
     throw new Error("Must implement in concrete view!");
   }
-  avatarImageReady(e) {
-    if (e === this.stuffData.getValue(3)) {
+  avatarImageReady(figure) {
+    if (figure === this.stuffData.getValue(3)) {
       let avatarImage = this.widget.engravingWidgetHandler.container?.avatarRenderManager_?.createAvatarImage(
         this.stuffData.getValue(3),
         AvatarScaleType.LARGE,
@@ -46,7 +46,7 @@ var FriendFurniEngravingView = class FriendFurniEngravingView {
       );
       this.setAvatarImage("avatar_left", avatarImage?.getCroppedImage(AvatarSetType.FULL) ?? null);
     }
-    if (e === this.stuffData.getValue(4)) {
+    if (figure === this.stuffData.getValue(4)) {
       let avatarImage = this.widget.engravingWidgetHandler.container?.avatarRenderManager_?.createAvatarImage(
         this.stuffData.getValue(4),
         AvatarScaleType.LARGE,
@@ -89,31 +89,31 @@ var FriendFurniEngravingView = class FriendFurniEngravingView {
       }
     }
   }
-  setAvatarImage(e, bitmapData) {
-    let childByName = this._window?.findChildByName(e);
+  setAvatarImage(elementName, bitmapData) {
+    let childByName = this._window?.findChildByName(elementName);
     FriendFurniEngravingView.setElementImage(childByName, bitmapData, 0, 0, 0);
   }
   destroyWindow() {
     this._window?.dispose();
     this._window = null;
   }
-  windowProc = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK && t.name === "header_button_close") {
+  windowProc = __name((windowEvent, windowModel) => {
+    if (windowEvent.type === WindowMouseEvent.CLICK && windowModel.name === "header_button_close") {
       this.widget.close(this.widget.stuffId);
     }
   }, "windowProc");
-  static setElementImage(windowModel, bitmapData, r = 0, a = 0, s = 0) {
+  static setElementImage(windowModel, bitmapData, heightOverride = 0, offsetX = 0, offsetY = 0) {
     if (bitmapData == null || windowModel == null || windowModel.disposed) return;
-    let o = r > 0 ? r : windowModel.height;
-    let d = (windowModel.width - bitmapData.width) / 2 + a;
-    let c = (o - bitmapData.height) / 2 + s;
+    let height = heightOverride > 0 ? heightOverride : windowModel.height;
+    let x = (windowModel.width - bitmapData.width) / 2 + offsetX;
+    let y = (height - bitmapData.height) / 2 + offsetY;
     if (windowModel.bitmap !== void 0) {
       let f = windowModel;
-      if (f.bitmap == null || r > 0) {
-        f.bitmap = new BitmapData(windowModel.width, o, true, 0);
+      if (f.bitmap == null || heightOverride > 0) {
+        f.bitmap = new BitmapData(windowModel.width, height, true, 0);
       }
       f.bitmap.fillRect(f.bitmap.rect, 0);
-      f.bitmap.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(d, c), null, null, false);
+      f.bitmap.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(x, y), null, null, false);
       windowModel.invalidate();
     } else if (windowModel.setDisplayObject !== void 0) {
       let f = windowModel;

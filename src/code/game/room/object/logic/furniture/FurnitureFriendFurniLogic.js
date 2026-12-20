@@ -17,18 +17,19 @@ var FurnitureFriendFurniLogic = class FurnitureFriendFurniLogic extends Furnitur
   getEventTypes() {
     return this.getAllEventTypes(super.getEventTypes(), [RoomObjectWidgetRequestEvent.FRIEND_FURNITURE_ENGRAVING]);
   }
-  initialize(e) {
-    super.initialize(e);
+  initialize(xml) {
+    super.initialize(xml);
     this.object
       ?.getModelController()
       ?.setNumber(RoomObjectVariableEnum.FURNITURE_FRIENDFURNI_ENGRAVING_TYPE, this.engravingDialogType);
   }
   processUpdateMessage(roomObjectUpdateMessage) {
     super.processUpdateMessage(roomObjectUpdateMessage);
-    let t = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
-    if (t != null) {
-      let r = t.data instanceof StringArrayStuffData ? t.data : null;
-      this.state = r != null ? r.state : t.state;
+    let dataUpdateMessage =
+      roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
+    if (dataUpdateMessage != null) {
+      let stringArrayData = dataUpdateMessage.data instanceof StringArrayStuffData ? dataUpdateMessage.data : null;
+      this.state = stringArrayData != null ? stringArrayData.state : dataUpdateMessage.state;
     }
   }
   useObject() {

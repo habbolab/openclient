@@ -3,9 +3,9 @@ var GiveSupplementToPetMessageComposer = class {
     __name(this, "GiveSupplementToPetMessageComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(petId, supplementType) {
+    this._data.push(petId);
+    this._data.push(supplementType);
   }
   getMessageArray() {
     return this._data ?? [];

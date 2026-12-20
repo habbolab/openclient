@@ -1,7 +1,7 @@
 var RoomWidgetRoomObjectUpdateEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, r, category, roomId, o = false, d = false, modifierKey = false) {
-    super(t, o, d);
-    this.id = r;
+  constructor(type, objectId, category, roomId, bubbles = false, cancelable = false, modifierKey = false) {
+    super(type, bubbles, cancelable);
+    this.id = objectId;
     this.category = category;
     this.roomId = roomId;
     this.modifierKey = modifierKey;

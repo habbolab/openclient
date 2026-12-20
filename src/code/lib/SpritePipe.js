@@ -11,39 +11,39 @@ var initSpritePipe = __esm(() => {
     constructor(renderer) {
       this._renderer = renderer;
     }
-    addRenderable(e, t) {
-      let r = this._getGpuSprite(e);
-      if (e.didViewUpdate) {
-        this._updateBatchableSprite(e, r);
+    addRenderable(sprite, instructionSet) {
+      let gpuSprite = this._getGpuSprite(sprite);
+      if (sprite.didViewUpdate) {
+        this._updateBatchableSprite(sprite, gpuSprite);
       }
-      this._renderer.renderPipes.batch.addToBatch(r, t);
+      this._renderer.renderPipes.batch.addToBatch(gpuSprite, instructionSet);
     }
-    updateRenderable(e) {
-      let t = this._getGpuSprite(e);
-      if (e.didViewUpdate) {
-        this._updateBatchableSprite(e, t);
+    updateRenderable(sprite) {
+      let gpuSprite = this._getGpuSprite(sprite);
+      if (sprite.didViewUpdate) {
+        this._updateBatchableSprite(sprite, gpuSprite);
       }
-      t._batcher.updateElement(t);
+      gpuSprite._batcher.updateElement(gpuSprite);
     }
-    validateRenderable(e) {
-      let t = this._getGpuSprite(e);
-      return !t._batcher.checkAndUpdateTexture(t, e._texture);
+    validateRenderable(sprite) {
+      let gpuSprite = this._getGpuSprite(sprite);
+      return !gpuSprite._batcher.checkAndUpdateTexture(gpuSprite, sprite._texture);
     }
-    _updateBatchableSprite(e, t) {
-      t.bounds = e.visualBounds;
-      t.texture = e._texture;
+    _updateBatchableSprite(sprite, batchableSprite) {
+      batchableSprite.bounds = sprite.visualBounds;
+      batchableSprite.texture = sprite._texture;
     }
-    _getGpuSprite(e) {
-      return e._gpuData[this._renderer.uid] || this._initGPUSprite(e);
+    _getGpuSprite(sprite) {
+      return sprite._gpuData[this._renderer.uid] || this._initGPUSprite(sprite);
     }
-    _initGPUSprite(e) {
+    _initGPUSprite(sprite) {
       let batchableSprite = new BatchableSprite();
-      batchableSprite.renderable = e;
-      batchableSprite.transform = e.groupTransform;
-      batchableSprite.texture = e._texture;
-      batchableSprite.bounds = e.visualBounds;
-      batchableSprite.roundPixels = this._renderer._roundPixels | e._roundPixels;
-      e._gpuData[this._renderer.uid] = batchableSprite;
+      batchableSprite.renderable = sprite;
+      batchableSprite.transform = sprite.groupTransform;
+      batchableSprite.texture = sprite._texture;
+      batchableSprite.bounds = sprite.visualBounds;
+      batchableSprite.roundPixels = this._renderer._roundPixels | sprite._roundPixels;
+      sprite._gpuData[this._renderer.uid] = batchableSprite;
       return batchableSprite;
     }
     destroy() {

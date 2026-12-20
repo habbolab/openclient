@@ -13,7 +13,7 @@ var Game2EnterArenaMessageParser = class {
     this._fieldType = -1;
     this._numberOfTeams = -1;
     this._mode = 0;
-    for (let e of this._players) e.dispose();
+    for (let player of this._players) player.dispose();
     this._players = [];
     return true;
   }

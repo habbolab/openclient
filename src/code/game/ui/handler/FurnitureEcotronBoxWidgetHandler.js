@@ -61,7 +61,7 @@ var FurnitureEcotronBoxWidgetHandler = class {
     }
     return null;
   }
-  imageReady(e, bitmapData) {
+  imageReady(imageId, bitmapData) {
     if (!this.disposed) {
       this._container?.events?.dispatchEvent?.(
         new RoomWidgetEcotronBoxDataUpdateEvent(
@@ -75,29 +75,29 @@ var FurnitureEcotronBoxWidgetHandler = class {
       );
     }
   }
-  imageFailed(e) {}
+  imageFailed(imageId) {}
   getProcessedEvents() {
     return [RoomSessionPresentEvent.ROOM_SESSION_PRESENT_OPENED];
   }
   processEvent(event) {
     if (event.type !== RoomSessionPresentEvent.ROOM_SESSION_PRESENT_OPENED || this._container?.events == null) return;
-    let t = event;
-    let r = null;
-    let a = null;
+    let presentEvent = event;
+    let icon = null;
+    let furniData = null;
     this._name = "";
-    if (t.itemType === "s") {
-      r = this._container.roomEngine?.getFurnitureIcon(t.classId, this);
-      a = this._container.sessionDataManager?.getFloorItemData(t.classId);
+    if (presentEvent.itemType === "s") {
+      icon = this._container.roomEngine?.getFurnitureIcon(presentEvent.classId, this);
+      furniData = this._container.sessionDataManager?.getFloorItemData(presentEvent.classId);
     } else {
-      if (t.itemType === "i") {
-        r = this._container.roomEngine?.getWallItemIcon(t.classId, this);
-        a = this._container.sessionDataManager?.getWallItemData(t.classId);
+      if (presentEvent.itemType === "i") {
+        icon = this._container.roomEngine?.getWallItemIcon(presentEvent.classId, this);
+        furniData = this._container.sessionDataManager?.getWallItemData(presentEvent.classId);
       }
     }
-    if (a != null) {
-      this._name = a.localizedName;
+    if (furniData != null) {
+      this._name = furniData.localizedName;
     }
-    if (r != null) {
+    if (icon != null) {
       this._container.events.dispatchEvent?.(
         new RoomWidgetEcotronBoxDataUpdateEvent(
           RoomWidgetEcotronBoxDataUpdateEvent.CONTENTS,
@@ -105,7 +105,7 @@ var FurnitureEcotronBoxWidgetHandler = class {
           this._name,
           "",
           false,
-          r.data,
+          icon.data,
         ),
       );
     }

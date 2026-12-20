@@ -3,8 +3,8 @@ var ApplySnapshotMessageComposer = class {
     __name(this, "ApplySnapshotMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(wiredId) {
+    this._data.push(wiredId);
   }
   get disposed() {
     return false;

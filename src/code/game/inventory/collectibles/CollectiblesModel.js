@@ -1,5 +1,5 @@
 var CollectiblesModel = class {
-  constructor(controller, communication, assets, roomEngine, catalog, o) {
+  constructor(controller, communication, assets, roomEngine, catalog, windowManager) {
     this._controller = controller;
     this._communication = communication;
     this._assets = assets;
@@ -8,7 +8,7 @@ var CollectiblesModel = class {
     this._assets;
     this._roomEngine;
     this._catalog;
-    this._view = new InventoryCollectiblesView(this, o);
+    this._view = new InventoryCollectiblesView(this, windowManager);
   }
   static {
     __name(this, "CollectiblesModel");
@@ -60,13 +60,13 @@ var CollectiblesModel = class {
   initCollectibles(map) {
     let keys = map.getKeys();
     let keys2 = this._items.getKeys();
-    let a = [];
-    let s = [];
+    let removedItems = [];
+    let addedItems = [];
     for (let o of keys2)
       if (!keys.includes(o)) {
-        let d = this._items.remove(o);
-        if (d != null) {
-          a.push(d);
+        let removed = this._items.remove(o);
+        if (removed != null) {
+          removedItems.push(removed);
         }
       }
     for (let o of keys)
@@ -74,29 +74,29 @@ var CollectiblesModel = class {
         let value = map.getValue(o);
         if (value != null) {
           this._items.add(o, value);
-          s.push(value);
+          addedItems.push(value);
         }
       }
-    this._view?.initCollectibles(s, a);
+    this._view?.initCollectibles(addedItems, removedItems);
     if (!this.controller.checkCategoryInitilization(InventoryCategory.COLLECTIBLES)) {
       this.controller.setInventoryCategoryInit(InventoryCategory.COLLECTIBLES);
       this.setListInitialized();
     }
   }
-  requestAddTrading(collectibleGroupedItem, t) {
-    if (collectibleGroupedItem == null || t < 1 || t > collectibleGroupedItem.unlockedAssetCount) return;
-    let r = collectibleGroupedItem.pop(t);
-    if (r.length > 0) {
-      this.controller.tradingModel?.requestAddNftsToTrading(r);
+  requestAddTrading(collectibleGroupedItem, amount) {
+    if (collectibleGroupedItem == null || amount < 1 || amount > collectibleGroupedItem.unlockedAssetCount) return;
+    let assetIds = collectibleGroupedItem.pop(amount);
+    if (assetIds.length > 0) {
+      this.controller.tradingModel?.requestAddNftsToTrading(assetIds);
     }
   }
   updateItemLocks() {
     this._view?.unlockAll();
     let tradingModel = this.controller.tradingModel;
     if (!(tradingModel == null || !tradingModel.running)) {
-      for (let t of tradingModel.ownUserNftItems.getValues()) {
-        let groupedItem = this._view?.findGroupedItem(t.item, false) ?? null;
-        if (groupedItem != null) for (let a of t.assetIds) groupedItem.lockAsset(a);
+      for (let nftItem of tradingModel.ownUserNftItems.getValues()) {
+        let groupedItem = this._view?.findGroupedItem(nftItem.item, false) ?? null;
+        if (groupedItem != null) for (let assetId of nftItem.assetIds) groupedItem.lockAsset(assetId);
       }
       this._view?.updatePreview();
     }
@@ -115,8 +115,8 @@ var CollectiblesModel = class {
     }
   }
   requestInitialization() {}
-  categorySwitch(e) {
-    if (e === InventoryCategory.COLLECTIBLES && this._controller?.isVisible) {
+  categorySwitch(categoryId) {
+    if (categoryId === InventoryCategory.COLLECTIBLES && this._controller?.isVisible) {
       this._controller.events.dispatchEvent?.(
         new FlashEvent(HabboInventoryTrackingEvent.HABBO_INVENTORY_TRACKING_EVENT_COLLECTIBLES),
       );
@@ -132,8 +132,8 @@ var CollectiblesModel = class {
       this.resetUnseenItems();
     }
   }
-  subCategorySwitch(e) {
-    switch (e) {
+  subCategorySwitch(subCategoryId) {
+    switch (subCategoryId) {
       case InventorySubCategory.TRADING:
         this._requestedInventoryThisTrade = false;
         if (this._view?.isVisible) {
@@ -152,16 +152,16 @@ var CollectiblesModel = class {
     }
   }
   updateView() {}
-  getGroupedItemById(e) {
-    let value = this._items.getValue(e) ?? null;
+  getGroupedItemById(id) {
+    let value = this._items.getValue(id) ?? null;
     return value == null ? null : (this._view?.findGroupedItem(value) ?? null);
   }
   resetUnseenItems() {
     this._controller?.unseenItemTracker.resetCategory(UnseenItemCategoryEnum.COLLECTIBLES);
     this._controller?.updateUnseenItemCounts();
   }
-  isUnseen(e) {
-    return this._controller?.unseenItemTracker.isUnseen(UnseenItemCategoryEnum.BOT, e) ?? false;
+  isUnseen(id) {
+    return this._controller?.unseenItemTracker.isUnseen(UnseenItemCategoryEnum.BOT, id) ?? false;
   }
-  selectItemById(e) {}
+  selectItemById(id) {}
 };

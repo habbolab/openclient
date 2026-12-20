@@ -44,7 +44,7 @@ var initContainer = __esm(() => {
     static {
       __name(this, "Container");
     }
-    constructor(e = {}) {
+    constructor(options = {}) {
       super();
       this.uid = uid("renderable");
       this._updateFlags = 15;
@@ -88,86 +88,86 @@ var initContainer = __esm(() => {
       this._didViewChangeTick = 0;
       this._didLocalTransformChangeId = -1;
       this.effects = [];
-      assignWithIgnore(this, e, { children: true, parent: true, effects: true });
-      e.children?.forEach((t) => this.addChild(t));
-      e.parent?.addChild(this);
+      assignWithIgnore(this, options, { children: true, parent: true, effects: true });
+      options.children?.forEach((child) => this.addChild(child));
+      options.parent?.addChild(this);
     }
-    static mixin(e) {
+    static mixin(mixin) {
       deprecation("8.8.0", "Container.mixin is deprecated, please use extensions.mixin instead.");
-      extensions.mixin(Container, e);
+      extensions.mixin(Container, mixin);
     }
-    set _didChangeId(e) {
-      this._didViewChangeTick = (e >> 12) & 4095;
-      this._didContainerChangeTick = e & 4095;
+    set _didChangeId(id) {
+      this._didViewChangeTick = (id >> 12) & 4095;
+      this._didContainerChangeTick = id & 4095;
     }
     get _didChangeId() {
       return (this._didContainerChangeTick & 4095) | ((this._didViewChangeTick & 4095) << 12);
     }
-    addChild(...e) {
+    addChild(...children) {
       if (!this.allowChildren) {
         deprecation(v8_0_0, "addChild: Only Containers will be allowed to add children in v8.0.0");
       }
-      if (e.length > 1) {
-        for (let i = 0; i < e.length; i++) this.addChild(e[i]);
-        return e[0];
+      if (children.length > 1) {
+        for (let i = 0; i < children.length; i++) this.addChild(children[i]);
+        return children[0];
       }
-      let t = e[0];
+      let child = children[0];
       let renderGroup = this.renderGroup || this.parentRenderGroup;
-      return t.parent === this
-        ? (this.children.splice(this.children.indexOf(t), 1),
-          this.children.push(t),
+      return child.parent === this
+        ? (this.children.splice(this.children.indexOf(child), 1),
+          this.children.push(child),
           renderGroup && (renderGroup.structureDidChange = true),
-          t)
-        : (t.parent && t.parent.removeChild(t),
-          this.children.push(t),
+          child)
+        : (child.parent && child.parent.removeChild(child),
+          this.children.push(child),
           this.sortableChildren && (this.sortDirty = true),
-          (t.parent = this),
-          (t.didChange = true),
-          (t._updateFlags = 15),
-          renderGroup && renderGroup.addChild(t),
-          this.emit("childAdded", t, this, this.children.length - 1),
-          t.emit("added", this),
+          (child.parent = this),
+          (child.didChange = true),
+          (child._updateFlags = 15),
+          renderGroup && renderGroup.addChild(child),
+          this.emit("childAdded", child, this, this.children.length - 1),
+          child.emit("added", this),
           this._didViewChangeTick++,
-          t._zIndex !== 0 && t.depthOfChildModified(),
-          t);
+          child._zIndex !== 0 && child.depthOfChildModified(),
+          child);
     }
-    removeChild(...e) {
-      if (e.length > 1) {
-        for (let i = 0; i < e.length; i++) this.removeChild(e[i]);
-        return e[0];
+    removeChild(...children) {
+      if (children.length > 1) {
+        for (let i = 0; i < children.length; i++) this.removeChild(children[i]);
+        return children[0];
       }
-      let t = e[0];
-      let index = this.children.indexOf(t);
+      let child = children[0];
+      let index = this.children.indexOf(child);
       if (index > -1) {
         this._didViewChangeTick++;
         this.children.splice(index, 1);
         if (this.renderGroup) {
-          this.renderGroup.removeChild(t);
+          this.renderGroup.removeChild(child);
         } else {
           if (this.parentRenderGroup) {
-            this.parentRenderGroup.removeChild(t);
+            this.parentRenderGroup.removeChild(child);
           }
         }
-        if (t.parentRenderLayer) {
-          t.parentRenderLayer.detach(t);
+        if (child.parentRenderLayer) {
+          child.parentRenderLayer.detach(child);
         }
-        t.parent = null;
-        this.emit("childRemoved", t, this, index);
-        t.emit("removed", this);
+        child.parent = null;
+        this.emit("childRemoved", child, this, index);
+        child.emit("removed", this);
       }
-      return t;
+      return child;
     }
-    _onUpdate(e) {
-      if (e && e === this._skew) {
+    _onUpdate(point) {
+      if (point && point === this._skew) {
         this._updateSkew();
       }
       this._didContainerChangeTick++;
       !this.didChange &&
         ((this.didChange = true), this.parentRenderGroup && this.parentRenderGroup.onChildUpdate(this));
     }
-    set isRenderGroup(e) {
-      if (!!this.renderGroup !== e) {
-        if (e) {
+    set isRenderGroup(value) {
+      if (!!this.renderGroup !== value) {
+        if (value) {
           this.enableRenderGroup();
         } else {
           this.disableRenderGroup();
@@ -215,20 +215,20 @@ var initContainer = __esm(() => {
     get x() {
       return this._position.x;
     }
-    set x(e) {
-      this._position.x = e;
+    set x(x) {
+      this._position.x = x;
     }
     get y() {
       return this._position.y;
     }
-    set y(e) {
-      this._position.y = e;
+    set y(y) {
+      this._position.y = y;
     }
     get position() {
       return this._position;
     }
-    set position(e) {
-      this._position.copyFrom(e);
+    set position(value) {
+      this._position.copyFrom(value);
     }
     get rotation() {
       return this._rotation;
@@ -242,8 +242,8 @@ var initContainer = __esm(() => {
     get angle() {
       return this.rotation * RAD_TO_DEG;
     }
-    set angle(e) {
-      this.rotation = e * DEG_TO_RAD;
+    set angle(degrees) {
+      this.rotation = degrees * DEG_TO_RAD;
     }
     get pivot() {
       if (this._pivot === defaultPivot) {
@@ -251,7 +251,7 @@ var initContainer = __esm(() => {
       }
       return this._pivot;
     }
-    set pivot(e) {
+    set pivot(value) {
       if (this._pivot === defaultPivot) {
         this._pivot = new ObservablePoint(this, 0, 0);
         if (this._origin !== defaultOrigin) {
@@ -260,10 +260,10 @@ var initContainer = __esm(() => {
           );
         }
       }
-      if (typeof e == "number") {
-        this._pivot.set(e);
+      if (typeof value == "number") {
+        this._pivot.set(value);
       } else {
-        this._pivot.copyFrom(e);
+        this._pivot.copyFrom(value);
       }
     }
     get skew() {
@@ -272,11 +272,11 @@ var initContainer = __esm(() => {
       }
       return this._skew;
     }
-    set skew(e) {
+    set skew(value) {
       if (this._skew === defaultSkew) {
         this._skew = new ObservablePoint(this, 0, 0);
       }
-      this._skew.copyFrom(e);
+      this._skew.copyFrom(value);
     }
     get scale() {
       if (this._scale === defaultScale) {
@@ -284,17 +284,17 @@ var initContainer = __esm(() => {
       }
       return this._scale;
     }
-    set scale(e) {
+    set scale(value) {
       if (this._scale === defaultScale) {
         this._scale = new ObservablePoint(this, 0, 0);
       }
-      if (typeof e == "string") {
-        e = parseFloat(e);
+      if (typeof value == "string") {
+        value = parseFloat(value);
       }
-      if (typeof e == "number") {
-        this._scale.set(e);
+      if (typeof value == "number") {
+        this._scale.set(value);
       } else {
-        this._scale.copyFrom(e);
+        this._scale.copyFrom(value);
       }
     }
     get origin() {
@@ -303,7 +303,7 @@ var initContainer = __esm(() => {
       }
       return this._origin;
     }
-    set origin(e) {
+    set origin(value) {
       if (this._origin === defaultOrigin) {
         this._origin = new ObservablePoint(this, 0, 0);
         if (this._pivot !== defaultPivot) {
@@ -312,48 +312,48 @@ var initContainer = __esm(() => {
           );
         }
       }
-      if (typeof e == "number") {
-        this._origin.set(e);
+      if (typeof value == "number") {
+        this._origin.set(value);
       } else {
-        this._origin.copyFrom(e);
+        this._origin.copyFrom(value);
       }
     }
     get width() {
       return Math.abs(this.scale.x * this.getLocalBounds().width);
     }
-    set width(e) {
+    set width(value) {
       let width = this.getLocalBounds().width;
-      this._setWidth(e, width);
+      this._setWidth(value, width);
     }
     get height() {
       return Math.abs(this.scale.y * this.getLocalBounds().height);
     }
-    set height(e) {
+    set height(value) {
       let height = this.getLocalBounds().height;
-      this._setHeight(e, height);
+      this._setHeight(value, height);
     }
-    getSize(e) {
-      if (!e) {
-        e = {};
+    getSize(out) {
+      if (!out) {
+        out = {};
       }
       let localBounds = this.getLocalBounds();
-      e.width = Math.abs(this.scale.x * localBounds.width);
-      e.height = Math.abs(this.scale.y * localBounds.height);
-      return e;
+      out.width = Math.abs(this.scale.x * localBounds.width);
+      out.height = Math.abs(this.scale.y * localBounds.height);
+      return out;
     }
-    setSize(e, t) {
+    setSize(width, height) {
       let localBounds = this.getLocalBounds();
-      if (typeof e == "object") {
-        t = e.height ?? e.width;
-        e = e.width;
+      if (typeof width == "object") {
+        height = width.height ?? width.width;
+        width = width.width;
       } else {
-        t ?? (t = e);
+        height ?? (height = width);
       }
-      if (e !== void 0) {
-        this._setWidth(e, localBounds.width);
+      if (width !== void 0) {
+        this._setWidth(width, localBounds.width);
       }
-      if (t !== void 0) {
-        this._setHeight(t, localBounds.height);
+      if (height !== void 0) {
+        this._setHeight(height, localBounds.height);
       }
     }
     _updateSkew() {
@@ -364,29 +364,32 @@ var initContainer = __esm(() => {
       this._cy = -Math.sin(rotation - skew._x);
       this._sy = Math.cos(rotation - skew._x);
     }
-    updateTransform(e) {
-      this.position.set(typeof e.x == "number" ? e.x : this.position.x, typeof e.y == "number" ? e.y : this.position.y);
-      this.scale.set(
-        typeof e.scaleX == "number" ? e.scaleX : this.scale.x,
-        typeof e.scaleY == "number" ? e.scaleY : this.scale.y,
+    updateTransform(updates) {
+      this.position.set(
+        typeof updates.x == "number" ? updates.x : this.position.x,
+        typeof updates.y == "number" ? updates.y : this.position.y,
       );
-      this.rotation = typeof e.rotation == "number" ? e.rotation : this.rotation;
+      this.scale.set(
+        typeof updates.scaleX == "number" ? updates.scaleX : this.scale.x,
+        typeof updates.scaleY == "number" ? updates.scaleY : this.scale.y,
+      );
+      this.rotation = typeof updates.rotation == "number" ? updates.rotation : this.rotation;
       this.skew.set(
-        typeof e.skewX == "number" ? e.skewX : this.skew.x,
-        typeof e.skewY == "number" ? e.skewY : this.skew.y,
+        typeof updates.skewX == "number" ? updates.skewX : this.skew.x,
+        typeof updates.skewY == "number" ? updates.skewY : this.skew.y,
       );
       this.pivot.set(
-        typeof e.pivotX == "number" ? e.pivotX : this.pivot.x,
-        typeof e.pivotY == "number" ? e.pivotY : this.pivot.y,
+        typeof updates.pivotX == "number" ? updates.pivotX : this.pivot.x,
+        typeof updates.pivotY == "number" ? updates.pivotY : this.pivot.y,
       );
       this.origin.set(
-        typeof e.originX == "number" ? e.originX : this.origin.x,
-        typeof e.originY == "number" ? e.originY : this.origin.y,
+        typeof updates.originX == "number" ? updates.originX : this.origin.x,
+        typeof updates.originY == "number" ? updates.originY : this.origin.y,
       );
       return this;
     }
-    setFromMatrix(e) {
-      e.decompose(this);
+    setFromMatrix(matrix) {
+      matrix.decompose(this);
     }
     updateLocalTransform() {
       let didContainerChangeTick = this._didContainerChangeTick;
@@ -397,20 +400,26 @@ var initContainer = __esm(() => {
       let pivot = this._pivot;
       let origin = this._origin;
       let position = this._position;
-      let d = scale._x;
-      let c = scale._y;
-      let f = pivot._x;
-      let l = pivot._y;
-      let b = -origin._x;
-      let _ = -origin._y;
-      localTransform.a = this._cx * d;
-      localTransform.b = this._sx * d;
-      localTransform.c = this._cy * c;
-      localTransform.d = this._sy * c;
+      let scaleX = scale._x;
+      let scaleY = scale._y;
+      let pivotX = pivot._x;
+      let pivotY = pivot._y;
+      let negOriginX = -origin._x;
+      let negOriginY = -origin._y;
+      localTransform.a = this._cx * scaleX;
+      localTransform.b = this._sx * scaleX;
+      localTransform.c = this._cy * scaleY;
+      localTransform.d = this._sy * scaleY;
       localTransform.tx =
-        position._x - (f * localTransform.a + l * localTransform.c) + (b * localTransform.a + _ * localTransform.c) - b;
+        position._x -
+        (pivotX * localTransform.a + pivotY * localTransform.c) +
+        (negOriginX * localTransform.a + negOriginY * localTransform.c) -
+        negOriginX;
       localTransform.ty =
-        position._y - (f * localTransform.b + l * localTransform.d) + (b * localTransform.b + _ * localTransform.d) - _;
+        position._y -
+        (pivotX * localTransform.b + pivotY * localTransform.d) +
+        (negOriginX * localTransform.b + negOriginY * localTransform.d) -
+        negOriginY;
     }
     set alpha(localAlpha) {
       if (localAlpha !== this.localAlpha) {
@@ -422,10 +431,10 @@ var initContainer = __esm(() => {
     get alpha() {
       return this.localAlpha;
     }
-    set tint(e) {
-      let r = ___a.shared.setValue(e ?? 16777215).toBgrNumber();
-      if (r !== this.localColor) {
-        this.localColor = r;
+    set tint(value) {
+      let bgrColor = ___a.shared.setValue(value ?? 16777215).toBgrNumber();
+      if (bgrColor !== this.localColor) {
+        this.localColor = bgrColor;
         this._updateFlags |= UPDATE_COLOR;
         this._onUpdate();
       }
@@ -449,24 +458,24 @@ var initContainer = __esm(() => {
     get visible() {
       return !!(this.localDisplayStatus & 2);
     }
-    set visible(e) {
-      let t = e ? 2 : 0;
-      if ((this.localDisplayStatus & 2) !== t) {
+    set visible(value) {
+      let status = value ? 2 : 0;
+      if ((this.localDisplayStatus & 2) !== status) {
         if (this.parentRenderGroup) {
           this.parentRenderGroup.structureDidChange = true;
         }
         this._updateFlags |= UPDATE_VISIBLE;
         this.localDisplayStatus ^= 2;
         this._onUpdate();
-        this.emit("visibleChanged", e);
+        this.emit("visibleChanged", value);
       }
     }
     get culled() {
       return !(this.localDisplayStatus & 4);
     }
-    set culled(e) {
-      let t = e ? 0 : 4;
-      if ((this.localDisplayStatus & 4) !== t) {
+    set culled(value) {
+      let status = value ? 0 : 4;
+      if ((this.localDisplayStatus & 4) !== status) {
         if (this.parentRenderGroup) {
           this.parentRenderGroup.structureDidChange = true;
         }
@@ -478,9 +487,9 @@ var initContainer = __esm(() => {
     get renderable() {
       return !!(this.localDisplayStatus & 1);
     }
-    set renderable(e) {
-      let t = e ? 1 : 0;
-      if ((this.localDisplayStatus & 1) !== t) {
+    set renderable(value) {
+      let status = value ? 1 : 0;
+      if ((this.localDisplayStatus & 1) !== status) {
         this._updateFlags |= UPDATE_VISIBLE;
         this.localDisplayStatus ^= 1;
         if (this.parentRenderGroup) {
@@ -492,12 +501,12 @@ var initContainer = __esm(() => {
     get isRenderable() {
       return this.localDisplayStatus === 7 && this.groupAlpha > 0;
     }
-    destroy(e = false) {
+    destroy(options = false) {
       if (this.destroyed) return;
       this.destroyed = true;
-      let t;
+      let removedChildren;
       if (this.children.length) {
-        t = this.removeChildren(0, this.children.length);
+        removedChildren = this.removeChildren(0, this.children.length);
       }
       this.removeFromParent();
       this.parent = null;
@@ -511,7 +520,8 @@ var initContainer = __esm(() => {
       this._skew = null;
       this.emit("destroyed", this);
       this.removeAllListeners();
-      if ((typeof e == "boolean" ? e : e?.children) && t) for (let i = 0; i < t.length; ++i) t[i].destroy(e);
+      if ((typeof options == "boolean" ? options : options?.children) && removedChildren)
+        for (let i = 0; i < removedChildren.length; ++i) removedChildren[i].destroy(options);
       this.renderGroup?.destroy();
       this.renderGroup = null;
     }

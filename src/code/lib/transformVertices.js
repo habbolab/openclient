@@ -1,26 +1,26 @@
-function transformVertices(i, e, t, r, a) {
-  let s = e.a;
-  let o = e.b;
-  let d = e.c;
-  let c = e.d;
-  let f = e.tx;
-  let l = e.ty;
-  if (!t) {
-    t = 0;
+function transformVertices(vertices, matrix, offset, stride, size) {
+  let matrixA = matrix.a;
+  let matrixB = matrix.b;
+  let matrixC = matrix.c;
+  let matrixD = matrix.d;
+  let tx = matrix.tx;
+  let ty = matrix.ty;
+  if (!offset) {
+    offset = 0;
   }
-  if (!r) {
-    r = 2;
+  if (!stride) {
+    stride = 2;
   }
-  if (!a) {
-    a = i.length / r - t;
+  if (!size) {
+    size = vertices.length / stride - offset;
   }
-  let b = t * r;
-  for (let _ = 0; _ < a; _++) {
-    let u = i[b];
-    let p = i[b + 1];
-    i[b] = s * u + d * p + f;
-    i[b + 1] = o * u + c * p + l;
-    b += r;
+  let index = offset * stride;
+  for (let i = 0; i < size; i++) {
+    let x = vertices[index];
+    let y = vertices[index + 1];
+    vertices[index] = matrixA * x + matrixC * y + tx;
+    vertices[index + 1] = matrixB * x + matrixD * y + ty;
+    index += stride;
   }
 }
 var initTransformVertices = __esm(() => {

@@ -13,18 +13,18 @@ var AvatarData = class {
   habboClubMember = false;
   buildersClubMember = false;
   creationTime = "";
-  constructor(e) {
-    if (e != null) {
-      this.uniqueId = e.uniqueId ?? "";
-      this.name = e.name ?? "";
-      this.motto = e.motto ?? "";
-      this.figure = e.figureString ?? "";
-      this.gender = e.gender ?? "";
-      this.head_figure = e.head_figure ?? "";
-      this._lastWebAccess = e.lastWebAccess ?? 0;
-      this.habboClubMember = e.habboClubMember === true || e.habboClubMember === "true";
-      this.buildersClubMember = e.buildersClubMember === true || e.buildersClubMember === "true";
-      this.creationTime = e.creationTime ?? "";
+  constructor(data) {
+    if (data != null) {
+      this.uniqueId = data.uniqueId ?? "";
+      this.name = data.name ?? "";
+      this.motto = data.motto ?? "";
+      this.figure = data.figureString ?? "";
+      this.gender = data.gender ?? "";
+      this.head_figure = data.head_figure ?? "";
+      this._lastWebAccess = data.lastWebAccess ?? 0;
+      this.habboClubMember = data.habboClubMember === true || data.habboClubMember === "true";
+      this.buildersClubMember = data.buildersClubMember === true || data.buildersClubMember === "true";
+      this.creationTime = data.creationTime ?? "";
     }
   }
 };

@@ -27,12 +27,12 @@ var RemoteSelector = class extends DefaultSelectorType {
   }
   onEditStart(triggerable) {
     this.previewBubbleWidth.selected = triggerable.intParams[0];
-    let t = triggerable.intParams[1];
-    this._remoteFilterGroup.selected = t > 0 ? 1 : 0;
-    this._valueInput.value = t;
+    let filterValue = triggerable.intParams[1];
+    this._remoteFilterGroup.selected = filterValue > 0 ? 1 : 0;
+    this._valueInput.value = filterValue;
   }
   readIntParamsFromForm() {
-    let e = this._remoteFilterGroup.selected === 1 ? this._valueInput.value : 0;
-    return [this.previewBubbleWidth.selected, e];
+    let filterValue = this._remoteFilterGroup.selected === 1 ? this._valueInput.value : 0;
+    return [this.previewBubbleWidth.selected, filterValue];
   }
 };

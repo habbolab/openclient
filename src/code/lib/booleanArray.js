@@ -1,18 +1,18 @@
 function booleanArray(i) {
-  let e = new Array(i);
-  for (let i = 0; i < e.length; i++) e[i] = false;
-  return e;
+  let values = new Array(i);
+  for (let i = 0; i < values.length; i++) values[i] = false;
+  return values;
 }
-function defaultValue(i, e) {
-  switch (i) {
+function defaultValue(type, count) {
+  switch (type) {
     case "float":
       return 0;
     case "vec2":
-      return new Float32Array(2 * e);
+      return new Float32Array(2 * count);
     case "vec3":
-      return new Float32Array(3 * e);
+      return new Float32Array(3 * count);
     case "vec4":
-      return new Float32Array(4 * e);
+      return new Float32Array(4 * count);
     case "int":
     case "uint":
     case "sampler2D":
@@ -20,25 +20,25 @@ function defaultValue(i, e) {
     case "sampler3D":
       return 0;
     case "ivec2":
-      return new Int32Array(2 * e);
+      return new Int32Array(2 * count);
     case "ivec3":
-      return new Int32Array(3 * e);
+      return new Int32Array(3 * count);
     case "ivec4":
-      return new Int32Array(4 * e);
+      return new Int32Array(4 * count);
     case "uvec2":
-      return new Uint32Array(2 * e);
+      return new Uint32Array(2 * count);
     case "uvec3":
-      return new Uint32Array(3 * e);
+      return new Uint32Array(3 * count);
     case "uvec4":
-      return new Uint32Array(4 * e);
+      return new Uint32Array(4 * count);
     case "bool":
       return false;
     case "bvec2":
-      return booleanArray(2 * e);
+      return booleanArray(2 * count);
     case "bvec3":
-      return booleanArray(3 * e);
+      return booleanArray(3 * count);
     case "bvec4":
-      return booleanArray(4 * e);
+      return booleanArray(4 * count);
     case "mat2":
       return new Float32Array([1, 0, 0, 1]);
     case "mat3":

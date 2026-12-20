@@ -15,31 +15,31 @@ var ConditionEvaluation = class ConditionEvaluation extends DefaultAddonType {
   }
   onEditStart(triggerable) {
     for (let i = 0; i < ConditionEvaluation._compareTypes; i++) this._compareInputs[i].value = 0;
-    let t = triggerable.intParams[0] ?? 0;
-    if (t === -1) {
-      let r = triggerable.intParams[1] ?? 0;
-      let a = triggerable.intParams[2] ?? 0;
-      t = ConditionEvaluation.COMPARE_MODE_OFFSET + r;
-      if (r >= 0 && r < this._compareInputs.length) {
-        this._compareInputs[r].value = a;
+    let evalMode = triggerable.intParams[0] ?? 0;
+    if (evalMode === -1) {
+      let compareIndex = triggerable.intParams[1] ?? 0;
+      let compareValue = triggerable.intParams[2] ?? 0;
+      evalMode = ConditionEvaluation.COMPARE_MODE_OFFSET + compareIndex;
+      if (compareIndex >= 0 && compareIndex < this._compareInputs.length) {
+        this._compareInputs[compareIndex].value = compareValue;
       }
     }
-    this._evalModeGroup.selected = t;
+    this._evalModeGroup.selected = evalMode;
   }
   readIntParamsFromForm() {
-    let e = [];
-    let t = this._evalModeGroup.selected;
-    let r = 0;
-    let a = 0;
-    if (t >= ConditionEvaluation.COMPARE_MODE_OFFSET) {
-      r = t - ConditionEvaluation.COMPARE_MODE_OFFSET;
-      a = this._compareInputs[r].value;
-      t = -1;
+    let intParams = [];
+    let evalMode = this._evalModeGroup.selected;
+    let compareIndex = 0;
+    let compareValue = 0;
+    if (evalMode >= ConditionEvaluation.COMPARE_MODE_OFFSET) {
+      compareIndex = evalMode - ConditionEvaluation.COMPARE_MODE_OFFSET;
+      compareValue = this._compareInputs[compareIndex].value;
+      evalMode = -1;
     }
-    e.push(t);
-    e.push(r);
-    e.push(a);
-    return e;
+    intParams.push(evalMode);
+    intParams.push(compareIndex);
+    intParams.push(compareValue);
+    return intParams;
   }
   get inputMode() {
     return DefaultAddonType.INPUTS_TYPE_UI_BUILDER;

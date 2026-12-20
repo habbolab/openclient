@@ -8,11 +8,11 @@ var RoomDimmerPresetsHandler = class extends BaseHandler {
   }
   onRoomDimmerPresets(messageEvent) {
     let parser = messageEvent.getParser();
-    let r = parser == null ? null : this.listener?.getSession(this._sessionRoomId);
-    if (parser == null || r == null) return;
+    let session = parser == null ? null : this.listener?.getSession(this._sessionRoomId);
+    if (parser == null || session == null) return;
     let roomSessionDimmerPresetsEvent = new RoomSessionDimmerPresetsEvent(
       RoomSessionDimmerPresetsEvent.ROOM_DIMMER_PRESETS,
-      r,
+      session,
     );
     roomSessionDimmerPresetsEvent.selectedPresetId = parser.selectedPresetId;
     roomSessionDimmerPresetsEvent.itemId = parser.itemId;

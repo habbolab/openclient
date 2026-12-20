@@ -1,6 +1,6 @@
 var BuilderLoyaltyCatalogWidget = class extends CatalogWidget {
-  constructor(t, catalog) {
-    super(t);
+  constructor(window, catalog) {
+    super(window);
     this._catalog = catalog;
   }
   static {
@@ -10,34 +10,34 @@ var BuilderLoyaltyCatalogWidget = class extends CatalogWidget {
     if (!super.init()) return false;
     this._window.procedure = this.windowProcedure;
     let childByName = this._window?.findChildByName("loyalty_list");
-    let r = childByName?.removeListItemAt(0);
+    let itemTemplate = childByName?.removeListItemAt(0);
     let offers = this.page?.offers ?? [];
-    if (childByName == null || r == null) return true;
-    let s = 0;
-    for (let o of offers) {
-      let d = r.clone();
-      if (d.findChildByName("item_header")) {
-        d.findChildByName("item_header").caption = o.localizationName;
+    if (childByName == null || itemTemplate == null) return true;
+    let itemIndex = 0;
+    for (let offer of offers) {
+      let listItem = itemTemplate.clone();
+      if (listItem.findChildByName("item_header")) {
+        listItem.findChildByName("item_header").caption = offer.localizationName;
       }
-      let childByName2 = d.findChildByName("item_cost_box");
+      let childByName2 = listItem.findChildByName("item_cost_box");
       if (childByName2) {
-        this._catalog.utils.showPriceInContainer(childByName2, o);
+        this._catalog.utils.showPriceInContainer(childByName2, offer);
       }
-      if (d.findChildByName("item_buy")) {
-        d.findChildByName("item_buy").id = s;
+      if (listItem.findChildByName("item_buy")) {
+        listItem.findChildByName("item_buy").id = itemIndex;
       }
-      childByName.addListItem(d);
-      s++;
+      childByName.addListItem(listItem);
+      itemIndex++;
     }
     return true;
   }
-  windowProcedure = __name((t, r) => {
-    let a = t;
-    let s = r;
-    if (a?.type !== WindowMouseEvent.CLICK || s?.name !== "item_buy") return;
-    let o = this.page?.offers[s.id];
-    if (o != null) {
-      this._catalog.showPurchaseConfirmation(o, this.page?.pageId ?? -1, "", 1, null);
+  windowProcedure = __name((event, targetWindow) => {
+    let mouseEvent = event;
+    let target = targetWindow;
+    if (mouseEvent?.type !== WindowMouseEvent.CLICK || target?.name !== "item_buy") return;
+    let offer = this.page?.offers[target.id];
+    if (offer != null) {
+      this._catalog.showPurchaseConfirmation(offer, this.page?.pageId ?? -1, "", 1, null);
     }
   }, "windowProcedure");
 };

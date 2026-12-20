@@ -1,11 +1,11 @@
-function parseSnowStormMode(i) {
-  switch (i) {
+function parseSnowStormMode(mode) {
+  switch (mode) {
     case 0:
     case 1:
     case 2:
-      return i;
+      return mode;
     default:
-      throw new Error(`Unknown SnowStorm mode: ${String(i)}`);
+      throw new Error(`Unknown SnowStorm mode: ${String(mode)}`);
   }
 }
 __name(parseSnowStormMode, "parseSnowStormMode");

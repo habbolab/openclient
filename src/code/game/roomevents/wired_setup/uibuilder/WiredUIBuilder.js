@@ -13,26 +13,26 @@ var WiredUIBuilder = class {
   _collectedElements;
   _frame = null;
   _initialWidth = 0;
-  addElements(...e) {
-    for (let t of e) this._collectedElements.push(t);
+  addElements(...elements) {
+    for (let element of elements) this._collectedElements.push(element);
   }
   get frame() {
     return this._frame;
   }
   get inputSourceClaimOwners() {
-    let e = [];
-    for (let t of this._collectedElements ?? []) t.collectInputSourceClaimOwners(e);
-    return e;
+    let owners = [];
+    for (let element of this._collectedElements ?? []) element.collectInputSourceClaimOwners(owners);
+    return owners;
   }
   get formValidationSources() {
-    let e = [];
-    for (let t of this._collectedElements ?? []) t.collectFormValidationSources(e);
-    return e;
+    let sources = [];
+    for (let element of this._collectedElements ?? []) element.collectFormValidationSources(sources);
+    return sources;
   }
-  build(e = 1, t = false) {
-    let r = null;
-    if (t) {
-      r = new ListScrollParams(false, 0, Capabilities.screenResolutionY / 1.8, true, true);
+  build(widthFactor = 1, scrollable = false) {
+    let listScrollParams = null;
+    if (scrollable) {
+      listScrollParams = new ListScrollParams(false, 0, Capabilities.screenResolutionY / 1.8, true, true);
     }
     this._frame = this._presetManager.createFramePreset(
       this._collectedElements,
@@ -41,11 +41,11 @@ var WiredUIBuilder = class {
       this._code,
       this._resizeEnabled,
       true,
-      r,
+      listScrollParams,
     );
     this._collectedElements = null;
     this._initialWidth = this._frame.window.width;
-    this._frame.resizeToWidth(this._initialWidth * e);
+    this._frame.resizeToWidth(this._initialWidth * widthFactor);
   }
   get initialWidth() {
     return this._initialWidth;

@@ -7,9 +7,9 @@ var WiredUiDataMessageParser = class {
     this.data = null;
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     this.data = new WiredUIConfiguration();
-    this.data.readFrom(e);
+    this.data.readFrom(wrapper);
     return true;
   }
 };

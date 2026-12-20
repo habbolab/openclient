@@ -13,13 +13,13 @@ var SetSpeechVisibility = class extends DefaultActionType {
   get allowDelaying() {
     return false;
   }
-  buildInputs(e, t, r) {
-    this._warningTextPreset = e.createUsageWarningSection("${wiredfurni.params.speech_visibility.warning}");
-    this._colors = e.createColorPalette(SpeechVisibilityColors.palette);
-    r.addElements(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._warningTextPreset = presetManager.createUsageWarningSection("${wiredfurni.params.speech_visibility.warning}");
+    this._colors = presetManager.createColorPalette(SpeechVisibilityColors.palette);
+    wiredUIBuilder.addElements(
       this._warningTextPreset,
-      e.createUsageInfoSection("${wiredfurni.params.speech_visibility.usage_info}"),
-      e.createSection("${wiredfurni.params.speech_visibility.indicator_color}", this._colors),
+      presetManager.createUsageInfoSection("${wiredfurni.params.speech_visibility.usage_info}"),
+      presetManager.createSection("${wiredfurni.params.speech_visibility.indicator_color}", this._colors),
     );
   }
   onEditStart(event) {

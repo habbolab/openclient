@@ -28,12 +28,12 @@ var Vector3D = class Vector3D {
     this._z += vector3D.z;
   }
   normalize() {
-    let e = this.length();
-    if (e === 0) return;
-    let t = 1 / e;
-    this._x *= t;
-    this._y *= t;
-    this._z *= t;
+    let magnitude = this.length();
+    if (magnitude === 0) return;
+    let inverseLength = 1 / magnitude;
+    this._x *= inverseLength;
+    this._y *= inverseLength;
+    this._z *= inverseLength;
   }
   length() {
     return Math.sqrt(this._x * this._x + this._y * this._y + this._z * this._z);
@@ -53,19 +53,19 @@ var Vector3D = class Vector3D {
   get x() {
     return this._x;
   }
-  set x(e) {
-    this._x = e;
+  set x(value) {
+    this._x = value;
   }
   get y() {
     return this._y;
   }
-  set y(e) {
-    this._y = e;
+  set y(value) {
+    this._y = value;
   }
   get z() {
     return this._z;
   }
-  set z(e) {
-    this._z = e;
+  set z(value) {
+    this._z = value;
   }
 };

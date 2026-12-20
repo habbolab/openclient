@@ -1,17 +1,17 @@
-function mapType(i, e) {
+function mapType(gl, glType) {
   if (!glTable) {
-    let t = Object.keys(GL_TO_GLSL_TYPES);
+    let glTypeNames = Object.keys(GL_TO_GLSL_TYPES);
     glTable = {};
-    for (let r = 0; r < t.length; ++r) {
-      let a = t[r];
-      glTable[i[a]] = GL_TO_GLSL_TYPES[a];
+    for (let index = 0; index < glTypeNames.length; ++index) {
+      let glTypeName = glTypeNames[index];
+      glTable[gl[glTypeName]] = GL_TO_GLSL_TYPES[glTypeName];
     }
   }
-  return glTable[e];
+  return glTable[glType];
 }
-function mapGlToVertexFormat(i, e) {
-  let t = mapType(i, e);
-  return __j_r_[t] || "float32";
+function mapGlToVertexFormat(gl, glType) {
+  let glslType = mapType(gl, glType);
+  return __j_r_[glslType] || "float32";
 }
 var glTable;
 var GL_TO_GLSL_TYPES;

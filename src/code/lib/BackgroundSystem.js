@@ -16,29 +16,29 @@ var initBackgroundSystem = __esm(() => {
       this.color = this._backgroundColor;
       this.alpha = 1;
     }
-    init(e) {
-      e = { ...BackgroundSystem.defaultOptions, ...e };
-      this.clearBeforeRender = e.clearBeforeRender;
-      this.color = e.background || e.backgroundColor || this._backgroundColor;
-      this.alpha = e.backgroundAlpha;
-      this._backgroundColor.setAlpha(e.backgroundAlpha);
+    init(options) {
+      options = { ...BackgroundSystem.defaultOptions, ...options };
+      this.clearBeforeRender = options.clearBeforeRender;
+      this.color = options.background || options.backgroundColor || this._backgroundColor;
+      this.alpha = options.backgroundAlpha;
+      this._backgroundColor.setAlpha(options.backgroundAlpha);
     }
     get color() {
       return this._backgroundColor;
     }
-    set color(e) {
-      if (___a.shared.setValue(e).alpha < 1 && this._backgroundColor.alpha === 1) {
+    set color(color) {
+      if (___a.shared.setValue(color).alpha < 1 && this._backgroundColor.alpha === 1) {
         warn(
           "Cannot set a transparent background on an opaque canvas. To enable transparency, set backgroundAlpha < 1 when initializing your Application.",
         );
       }
-      this._backgroundColor.setValue(e);
+      this._backgroundColor.setValue(color);
     }
     get alpha() {
       return this._backgroundColor.alpha;
     }
-    set alpha(e) {
-      this._backgroundColor.setAlpha(e);
+    set alpha(alpha) {
+      this._backgroundColor.setAlpha(alpha);
     }
     get colorRgba() {
       return this._backgroundColor.toArray();

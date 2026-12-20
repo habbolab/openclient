@@ -7,14 +7,14 @@ var AssetButtonPreset = class extends WiredUIPreset {
   _selected = false;
   _hovered = false;
   _pressed = false;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e, t, onClick) {
+  setupPreset(assetName, tooltip, onClick) {
     this._onClick = onClick;
     this._container = this._presetWiredStyle.createAssetButton();
-    this.staticBitmap.assetUri = this.resolveAssetFullName(e);
-    this._container.toolTipCaption = t;
+    this.staticBitmap.assetUri = this.resolveAssetFullName(assetName);
+    this._container.toolTipCaption = tooltip;
     this._container.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
     this._container.addEventListener(WindowMouseEvent.OVER, this.onOver);
     this._container.addEventListener(WindowMouseEvent.OUT, this.onOut);
@@ -25,44 +25,44 @@ var AssetButtonPreset = class extends WiredUIPreset {
   buttonClicked() {
     this._onClick?.();
   }
-  set assetName(e) {
-    this.staticBitmap.assetUri = this.resolveAssetFullName(e);
+  set assetName(assetName) {
+    this.staticBitmap.assetUri = this.resolveAssetFullName(assetName);
   }
   get window() {
     return this._container;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
   }
-  onOut = __name((...e) => {
+  onOut = __name((...args) => {
     if (this._container.isEnabled()) {
       this._hovered = false;
       this.updateVisuals();
     }
   }, "onOut");
-  onOver = __name((...e) => {
+  onOver = __name((...args) => {
     if (this._container.isEnabled()) {
       this._hovered = true;
       this.updateVisuals();
     }
   }, "onOver");
-  onButtonClicked = __name((...e) => {
+  onButtonClicked = __name((...args) => {
     this._onClick?.();
   }, "onButtonClicked");
-  maybeCancelEvent = __name((...e) => {
-    let t = e[0];
-    if (t?.type === WindowMouseEvent.OUT && this._selected) {
-      t.preventWindowOperation();
+  maybeCancelEvent = __name((...args) => {
+    let event = args[0];
+    if (event?.type === WindowMouseEvent.OUT && this._selected) {
+      event.preventWindowOperation();
     }
-    if (t?.type === WindowMouseEvent.UP) {
+    if (event?.type === WindowMouseEvent.UP) {
       this._pressed = false;
       if (this._selected) {
         this.buttonClicked();
-        t.preventWindowOperation();
+        event.preventWindowOperation();
       }
     }
   }, "maybeCancelEvent");
-  onDown = __name((...e) => {
+  onDown = __name((...args) => {
     this._pressed = false;
   }, "onDown");
   updateVisuals() {

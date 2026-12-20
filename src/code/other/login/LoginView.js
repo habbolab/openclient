@@ -96,18 +96,18 @@ var LoginView = class extends FlashSprite {
     this._saveButton.active = false;
     this.addChild(this._saveButton);
   }
-  saveOutfit = __name((t) => {
+  saveOutfit = __name((event) => {
     this._context.initLogin(this._loginNameField?.text ?? "", this._passwordField?.text ?? "");
   }, "saveOutfit");
-  onCancel = __name((t) => {
+  onCancel = __name((event) => {
     this._context.showScreen(LoginFlow.SCREEN_ENVIRONMENT);
   }, "onCancel");
-  onAddedToStage = __name((t) => {
+  onAddedToStage = __name((event) => {
     let timer = new Timer(20, 1);
     timer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onAlignElements);
     timer.start();
   }, "onAddedToStage");
-  onAlignElements = __name((t) => {
+  onAlignElements = __name((event) => {
     if (!(
       this._loginNameField == null ||
       this._passwordField == null ||

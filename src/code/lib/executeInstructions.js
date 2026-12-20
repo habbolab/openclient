@@ -1,9 +1,9 @@
-function executeInstructions(i, e) {
+function executeInstructions(i, renderPipes) {
   let instructionSet = i.instructionSet;
   let instructions = instructionSet.instructions;
   for (let i = 0; i < instructionSet.instructionSize; i++) {
-    let s = instructions[i];
-    e[s.renderPipeId].execute(s);
+    let instruction = instructions[i];
+    renderPipes[instruction.renderPipeId].execute(instruction);
   }
 }
 var initExecuteInstructions = __esm(() => {

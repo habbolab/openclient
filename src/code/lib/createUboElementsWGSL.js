@@ -1,21 +1,22 @@
 function createUboElementsWGSL(i) {
-  let e = i.map((data) => ({ data, offset: 0, size: 0 }));
-  let t = 0;
-  for (let i = 0; i < e.length; i++) {
-    let a = e[i];
-    let s = wgslAlignSizeData[a.data.type].size;
-    let align = wgslAlignSizeData[a.data.type].align;
-    if (!wgslAlignSizeData[a.data.type]) throw new Error(`[Pixi.js] WebGPU UniformBuffer: Unknown type ${a.data.type}`);
-    if (a.data.size > 1) {
-      s = Math.max(s, align) * a.data.size;
+  let uboElements = i.map((data) => ({ data, offset: 0, size: 0 }));
+  let offset = 0;
+  for (let i = 0; i < uboElements.length; i++) {
+    let uboElement = uboElements[i];
+    let size = wgslAlignSizeData[uboElement.data.type].size;
+    let align = wgslAlignSizeData[uboElement.data.type].align;
+    if (!wgslAlignSizeData[uboElement.data.type])
+      throw new Error(`[Pixi.js] WebGPU UniformBuffer: Unknown type ${uboElement.data.type}`);
+    if (uboElement.data.size > 1) {
+      size = Math.max(size, align) * uboElement.data.size;
     }
-    t = Math.ceil(t / align) * align;
-    a.size = s;
-    a.offset = t;
-    t += s;
+    offset = Math.ceil(offset / align) * align;
+    uboElement.size = size;
+    uboElement.offset = offset;
+    offset += size;
   }
-  t = Math.ceil(t / 16) * 16;
-  return { uboElements: e, size: t };
+  offset = Math.ceil(offset / 16) * 16;
+  return { uboElements, size: offset };
 }
 var wgslAlignSizeData;
 var initCreateUboElementsWGSL = __esm(() => {

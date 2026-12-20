@@ -15,10 +15,10 @@ var PlaneRasterizer = class PlaneRasterizer {
   get assetCollection() {
     return this._assetCollection;
   }
-  initializeDimensions(e, t) {
+  initializeDimensions(width, height) {
     return true;
   }
-  isStaticForNormal(e, t, r, a) {
+  isStaticForNormal(type, scale, normal, hasTexture) {
     return false;
   }
   dispose() {
@@ -51,69 +51,98 @@ var PlaneRasterizer = class PlaneRasterizer {
       this.initializeAll();
     }
   }
-  render(bitmapData, t, r, a, s, vector3d, d, c = 0, f = 0, l = 0, b = 0, _ = 0) {
+  render(
+    bitmapData,
+    type,
+    width,
+    height,
+    scale,
+    vector3d,
+    useTexture,
+    offsetX = 0,
+    offsetY = 0,
+    maxX = 0,
+    maxY = 0,
+    timeSinceStartMs = 0,
+  ) {
     return null;
   }
-  getTextureIdentifier(e, vector3d) {
-    return String(e);
+  getTextureIdentifier(scale, vector3d) {
+    return String(scale);
   }
-  getLayers(e) {
-    let t = this.getPlane(e);
-    if (t == null) {
-      t = this.getPlane(PlaneRasterizer.DEFAULT_TYPE);
+  getLayers(type) {
+    let plane = this.getPlane(type);
+    if (plane == null) {
+      plane = this.getPlane(PlaneRasterizer.DEFAULT_TYPE);
     }
-    return t?.getLayers() ?? [];
+    return plane?.getLayers() ?? [];
   }
-  getTexture(e) {
-    return this._textures.getValue(e) ?? null;
+  getTexture(textureId) {
+    return this._textures.getValue(textureId) ?? null;
   }
-  getMaterial(e) {
-    return this._materials.getValue(e) ?? null;
+  getMaterial(materialId) {
+    return this._materials.getValue(materialId) ?? null;
   }
-  getPlane(e) {
-    return this._planes.getValue(e) ?? null;
+  getPlane(type) {
+    return this._planes.getValue(type) ?? null;
   }
-  addPlane(e, plane) {
-    return plane == null || this._planes.getValue(e) != null ? false : (this._planes.add(e, plane), true);
+  addPlane(type, plane) {
+    return plane == null || this._planes.getValue(type) != null ? false : (this._planes.add(type, plane), true);
   }
   initializePlanes() {}
-  getGeometry(e, t, r) {
-    let a = Math.min(90, Math.abs(t));
-    let s = Math.min(90, Math.abs(r));
-    let o = `${e}_${Math.round(a)}_${Math.round(s)}`;
-    let d = this._geometries.getValue(o) ?? null;
-    if (d == null) {
-      d = new RoomGeometry(e, new Vector3d(a, s), new Vector3d(-10, 0, 0));
-      this._geometries.add(o, d);
+  getGeometry(size, horizontalAngle, verticalAngle) {
+    let clampedHorizontalAngle = Math.min(90, Math.abs(horizontalAngle));
+    let clampedVerticalAngle = Math.min(90, Math.abs(verticalAngle));
+    let geometryKey = `${size}_${Math.round(clampedHorizontalAngle)}_${Math.round(clampedVerticalAngle)}`;
+    let geometry = this._geometries.getValue(geometryKey) ?? null;
+    if (geometry == null) {
+      geometry = new RoomGeometry(
+        size,
+        new Vector3d(clampedHorizontalAngle, clampedVerticalAngle),
+        new Vector3d(-10, 0, 0),
+      );
+      this._geometries.add(geometryKey, geometry);
     }
-    return d;
+    return geometry;
   }
-  parseVisualizations(plane, t) {
+  parseVisualizations(plane, visualizationElements) {
     if (plane != null)
-      for (let r of t) {
-        if (!this.isXmlElement(r) || !XMLValidator.checkRequiredAttributes(r, ["size"])) continue;
-        let intAttribute = this.getIntAttribute(r, "size");
-        let s = this.parseNumberAttribute(r, "horizontalAngle", FloorPlane.HORIZONTAL_ANGLE_DEFAULT);
-        let o = this.parseNumberAttribute(r, "verticalAngle", FloorPlane.VERTICAL_ANGLE_DEFAULT);
-        let d = r.child("visualizationLayer").toArray();
+      for (let visualizationElement of visualizationElements) {
+        if (
+          !this.isXmlElement(visualizationElement) ||
+          !XMLValidator.checkRequiredAttributes(visualizationElement, ["size"])
+        )
+          continue;
+        let intAttribute = this.getIntAttribute(visualizationElement, "size");
+        let horizontalAngle = this.parseNumberAttribute(
+          visualizationElement,
+          "horizontalAngle",
+          FloorPlane.HORIZONTAL_ANGLE_DEFAULT,
+        );
+        let verticalAngle = this.parseNumberAttribute(
+          visualizationElement,
+          "verticalAngle",
+          FloorPlane.VERTICAL_ANGLE_DEFAULT,
+        );
+        let layerElements = visualizationElement.child("visualizationLayer").toArray();
         let planeVisualization = plane.createPlaneVisualization(
           intAttribute,
-          d.length,
-          this.getGeometry(intAttribute, s, o),
+          layerElements.length,
+          this.getGeometry(intAttribute, horizontalAngle, verticalAngle),
         );
         if (planeVisualization != null)
-          for (let i = 0; i < d.length; i++) {
-            let l = d[i];
-            if (!this.isXmlElement(l)) continue;
-            let b = String(l.attribute("materialId") ?? "");
-            let _ = b.length > 0 ? this.getMaterial(b) : null;
-            let intAttribute = this.getIntAttribute(l, "offset", PlaneVisualizationLayer.DEFAULT_OFFSET);
-            let intAttribute2 = this.getIntAttribute(l, "color", FloorPlane.DEFAULT_COLOR);
-            let v =
-              String(l.attribute("align") ?? "") === "bottom"
+          for (let i = 0; i < layerElements.length; i++) {
+            let layerElement = layerElements[i];
+            if (!this.isXmlElement(layerElement)) continue;
+            let materialId = String(layerElement.attribute("materialId") ?? "");
+            let material = materialId.length > 0 ? this.getMaterial(materialId) : null;
+            let intAttribute = this.getIntAttribute(layerElement, "offset", PlaneVisualizationLayer.DEFAULT_OFFSET);
+            let intAttribute2 = this.getIntAttribute(layerElement, "color", FloorPlane.DEFAULT_COLOR);
+            let align =
+              String(layerElement.attribute("align") ?? "") === "bottom"
                 ? PlaneVisualizationLayer.ALIGN_BOTTOM
                 : PlaneVisualizationLayer.ALIGN_TOP;
-            planeVisualization.setLayer(i, _, intAttribute2, v, intAttribute);
+            planeVisualization.setLayer(i, material, intAttribute2, align, intAttribute);
           }
       }
   }
@@ -124,155 +153,164 @@ var PlaneRasterizer = class PlaneRasterizer {
     }
   }
   initializeTexturesAndMaterials() {
-    let e = this.data?.child("textures");
-    if (e != null && e.length() > 0) {
-      this.parseTextures(e.toArray()[0], this.assetCollection);
+    let texturesElement = this.data?.child("textures");
+    if (texturesElement != null && texturesElement.length() > 0) {
+      this.parseTextures(texturesElement.toArray()[0], this.assetCollection);
     }
-    let t = this.data?.child("materials");
-    if (t != null && t.length() > 0) {
-      this.parsePlaneMaterials(t.toArray()[0]);
+    let materialsElement = this.data?.child("materials");
+    if (materialsElement != null && materialsElement.length() > 0) {
+      this.parsePlaneMaterials(materialsElement.toArray()[0]);
     }
   }
   resetMaterials() {
-    for (let e of this._materials.getValues()) e.dispose();
+    for (let material of this._materials.getValues()) material.dispose();
     this._materials.reset();
   }
   resetTextures() {
-    for (let e of this._textures.getValues()) e.dispose();
+    for (let texture of this._textures.getValues()) texture.dispose();
     this._textures.reset();
   }
-  parseTextures(e, graphicAssetCollection) {
-    if (!(e == null || graphicAssetCollection == null))
-      for (let r of e.child("texture").toArray()) {
-        if (!this.isXmlElement(r) || !XMLValidator.checkRequiredAttributes(r, ["id"])) continue;
-        let a = String(r.attribute("id") ?? "");
-        if (a.length === 0 || this._textures.getValue(a) != null) continue;
+  parseTextures(texturesElement, graphicAssetCollection) {
+    if (!(texturesElement == null || graphicAssetCollection == null))
+      for (let textureElement of texturesElement.child("texture").toArray()) {
+        if (!this.isXmlElement(textureElement) || !XMLValidator.checkRequiredAttributes(textureElement, ["id"]))
+          continue;
+        let textureId = String(textureElement.attribute("id") ?? "");
+        if (textureId.length === 0 || this._textures.getValue(textureId) != null) continue;
         let planeTexture = new PlaneTexture();
-        for (let o of r.child("bitmap").toArray()) {
-          if (!this.isXmlElement(o) || !XMLValidator.checkRequiredAttributes(o, ["assetName"])) continue;
-          let d = String(o.attribute("assetName") ?? "");
-          let asset = graphicAssetCollection.getAsset(d);
+        for (let bitmapElement of textureElement.child("bitmap").toArray()) {
+          if (!this.isXmlElement(bitmapElement) || !XMLValidator.checkRequiredAttributes(bitmapElement, ["assetName"]))
+            continue;
+          let assetName = String(bitmapElement.attribute("assetName") ?? "");
+          let asset = graphicAssetCollection.getAsset(assetName);
           let nativeTexture = asset?.nativeTexture;
           let asset2 = asset?.asset;
-          let b = nativeTexture ?? null;
-          if (b == null) {
+          let texture = nativeTexture ?? null;
+          if (texture == null) {
             let _ = asset2?.content instanceof BitmapData ? asset2.content : null;
             if (_ != null) {
-              b = _.texture;
+              texture = _.texture;
             }
           }
-          if (b != null) {
+          if (texture != null) {
             if (asset?.flipH) {
               let _ = asset2?.content instanceof BitmapData ? asset2.content : null;
-              b = Rasterizer.getFlipHBitmapData(_)?.texture ?? b;
+              texture = Rasterizer.getFlipHBitmapData(_)?.texture ?? texture;
             }
-            if (b != null) {
+            if (texture != null) {
               planeTexture.addBitmap(
-                b,
-                this.parseNumberAttribute(o, "normalMinX", PlaneTexture.MIN_NORMAL_COORDINATE_VALUE),
-                this.parseNumberAttribute(o, "normalMaxX", PlaneTexture.MAX_NORMAL_COORDINATE_VALUE),
-                this.parseNumberAttribute(o, "normalMinY", PlaneTexture.MIN_NORMAL_COORDINATE_VALUE),
-                this.parseNumberAttribute(o, "normalMaxY", PlaneTexture.MAX_NORMAL_COORDINATE_VALUE),
-                d,
+                texture,
+                this.parseNumberAttribute(bitmapElement, "normalMinX", PlaneTexture.MIN_NORMAL_COORDINATE_VALUE),
+                this.parseNumberAttribute(bitmapElement, "normalMaxX", PlaneTexture.MAX_NORMAL_COORDINATE_VALUE),
+                this.parseNumberAttribute(bitmapElement, "normalMinY", PlaneTexture.MIN_NORMAL_COORDINATE_VALUE),
+                this.parseNumberAttribute(bitmapElement, "normalMaxY", PlaneTexture.MAX_NORMAL_COORDINATE_VALUE),
+                assetName,
               );
             }
           }
         }
-        this._textures.add(a, planeTexture);
+        this._textures.add(textureId, planeTexture);
       }
   }
-  parsePlaneMaterials(e) {
-    if (e != null)
-      for (let t of e.child("material").toArray()) {
-        if (!this.isXmlElement(t) || !XMLValidator.checkRequiredAttributes(t, ["id"])) continue;
-        let r = String(t.attribute("id") ?? "");
-        if (r.length === 0) continue;
+  parsePlaneMaterials(materialsElement) {
+    if (materialsElement != null)
+      for (let materialElement of materialsElement.child("material").toArray()) {
+        if (!this.isXmlElement(materialElement) || !XMLValidator.checkRequiredAttributes(materialElement, ["id"]))
+          continue;
+        let materialId = String(materialElement.attribute("id") ?? "");
+        if (materialId.length === 0) continue;
         let planeMaterial = new PlaneMaterial();
-        for (let s of t.child("materialCellMatrix").toArray()) {
-          if (!this.isXmlElement(s)) continue;
-          let o = this.parseMatrixRepeatMode(String(s.attribute("repeatMode") ?? ""));
-          let d = this.parseMatrixAlign(String(s.attribute("align") ?? ""));
-          let c = s.child("materialCellColumn").toArray();
-          if (c.length === 0) continue;
-          let f = planeMaterial.addMaterialCellMatrix(
-            c.length,
-            o,
-            d,
-            this.parseNumberAttribute(s, "normalMinX", PlaneMaterialCellMatrix.MIN_NORMAL_COORDINATE_VALUE),
-            this.parseNumberAttribute(s, "normalMaxX", PlaneMaterialCellMatrix.MAX_NORMAL_COORDINATE_VALUE),
-            this.parseNumberAttribute(s, "normalMinY", PlaneMaterialCellMatrix.MIN_NORMAL_COORDINATE_VALUE),
-            this.parseNumberAttribute(s, "normalMaxY", PlaneMaterialCellMatrix.MAX_NORMAL_COORDINATE_VALUE),
+        for (let matrixElement of materialElement.child("materialCellMatrix").toArray()) {
+          if (!this.isXmlElement(matrixElement)) continue;
+          let repeatMode = this.parseMatrixRepeatMode(String(matrixElement.attribute("repeatMode") ?? ""));
+          let align = this.parseMatrixAlign(String(matrixElement.attribute("align") ?? ""));
+          let columnElements = matrixElement.child("materialCellColumn").toArray();
+          if (columnElements.length === 0) continue;
+          let materialCellMatrix = planeMaterial.addMaterialCellMatrix(
+            columnElements.length,
+            repeatMode,
+            align,
+            this.parseNumberAttribute(matrixElement, "normalMinX", PlaneMaterialCellMatrix.MIN_NORMAL_COORDINATE_VALUE),
+            this.parseNumberAttribute(matrixElement, "normalMaxX", PlaneMaterialCellMatrix.MAX_NORMAL_COORDINATE_VALUE),
+            this.parseNumberAttribute(matrixElement, "normalMinY", PlaneMaterialCellMatrix.MIN_NORMAL_COORDINATE_VALUE),
+            this.parseNumberAttribute(matrixElement, "normalMaxY", PlaneMaterialCellMatrix.MAX_NORMAL_COORDINATE_VALUE),
           );
-          for (let i = 0; i < c.length; i++) this.parseMaterialColumnElement(c[i], f, i);
+          for (let i = 0; i < columnElements.length; i++)
+            this.parseMaterialColumnElement(columnElements[i], materialCellMatrix, i);
         }
-        this._materials.add(r, planeMaterial);
+        this._materials.add(materialId, planeMaterial);
       }
   }
-  parseMaterialColumnElement(e, t, r) {
-    if (e == null || t == null) return;
-    let a = this.parsePlaneMaterialCellColumn(String(e.attribute("repeatMode") ?? ""));
-    let intAttribute = this.getIntAttribute(e, "width");
-    let o = this.parsePlaneMaterialCells(e);
-    t.createColumn(r, intAttribute, o, a);
+  parseMaterialColumnElement(columnElement, materialCellMatrix, columnIndex) {
+    if (columnElement == null || materialCellMatrix == null) return;
+    let repeatMode = this.parsePlaneMaterialCellColumn(String(columnElement.attribute("repeatMode") ?? ""));
+    let intAttribute = this.getIntAttribute(columnElement, "width");
+    let materialCells = this.parsePlaneMaterialCells(columnElement);
+    materialCellMatrix.createColumn(columnIndex, intAttribute, materialCells, repeatMode);
   }
-  parsePlaneMaterialCells(e) {
-    if (e == null) return null;
-    let t = [];
-    for (let r of e.child("materialCell").toArray()) {
-      if (!this.isXmlElement(r)) continue;
-      let a = String(r.attribute("textureId") ?? "");
-      let s = null;
-      let o = null;
-      let d = null;
-      let c = 0;
-      let f = r.child("extraItemData").toArray()[0] ?? null;
-      if (this.isXmlElement(f)) {
-        let b = f.child("extraItemTypes").toArray()[0] ?? null;
-        let _ = f.child("offsets").toArray()[0] ?? null;
-        if (this.isXmlElement(b) && this.isXmlElement(_)) {
-          s = this.parseExtraItemTypes(b);
-          d = this.parseExtraItemOffsets(_);
-          c = d.length;
-          if (String(f.attribute("limitMax") ?? "").length > 0) {
-            c = this.getIntAttribute(f, "limitMax", c);
+  parsePlaneMaterialCells(columnElement) {
+    if (columnElement == null) return null;
+    let materialCells = [];
+    for (let cellElement of columnElement.child("materialCell").toArray()) {
+      if (!this.isXmlElement(cellElement)) continue;
+      let textureId = String(cellElement.attribute("textureId") ?? "");
+      let extraItemTypes = null;
+      let extraItemAssets = null;
+      let extraItemOffsets = null;
+      let limitMax = 0;
+      let extraItemDataElement = cellElement.child("extraItemData").toArray()[0] ?? null;
+      if (this.isXmlElement(extraItemDataElement)) {
+        let extraItemTypesElement = extraItemDataElement.child("extraItemTypes").toArray()[0] ?? null;
+        let _ = extraItemDataElement.child("offsets").toArray()[0] ?? null;
+        if (this.isXmlElement(extraItemTypesElement) && this.isXmlElement(_)) {
+          extraItemTypes = this.parseExtraItemTypes(extraItemTypesElement);
+          extraItemOffsets = this.parseExtraItemOffsets(_);
+          limitMax = extraItemOffsets.length;
+          if (String(extraItemDataElement.attribute("limitMax") ?? "").length > 0) {
+            limitMax = this.getIntAttribute(extraItemDataElement, "limitMax", limitMax);
           }
         }
       }
-      if (s != null) {
-        o = [];
-        for (let i = 0; i < s.length; i++) {
-          let _ = s[i] ?? "";
+      if (extraItemTypes != null) {
+        extraItemAssets = [];
+        for (let i = 0; i < extraItemTypes.length; i++) {
+          let _ = extraItemTypes[i] ?? "";
           let asset = this.assetCollection?.getAsset(_) ?? null;
           if (asset != null) {
-            o.push(asset);
+            extraItemAssets.push(asset);
           }
         }
       }
-      let texture = this.getTexture(a);
-      t.push(new PlaneMaterialCell(texture, o, d, c));
+      let texture = this.getTexture(textureId);
+      materialCells.push(new PlaneMaterialCell(texture, extraItemAssets, extraItemOffsets, limitMax));
     }
-    return t.length > 0 ? t : null;
+    return materialCells.length > 0 ? materialCells : null;
   }
-  parseExtraItemTypes(e) {
-    let t = [];
-    if (e == null) return t;
-    for (let r of e.child("extraItemType").toArray())
-      if (this.isXmlElement(r) && XMLValidator.checkRequiredAttributes(r, ["assetName"])) {
-        t.push(String(r.attribute("assetName") ?? ""));
+  parseExtraItemTypes(extraItemTypesElement) {
+    let assetNames = [];
+    if (extraItemTypesElement == null) return assetNames;
+    for (let extraItemTypeElement of extraItemTypesElement.child("extraItemType").toArray())
+      if (
+        this.isXmlElement(extraItemTypeElement) &&
+        XMLValidator.checkRequiredAttributes(extraItemTypeElement, ["assetName"])
+      ) {
+        assetNames.push(String(extraItemTypeElement.attribute("assetName") ?? ""));
       }
-    return t;
+    return assetNames;
   }
-  parseExtraItemOffsets(e) {
-    let t = [];
-    if (e == null) return t;
-    for (let r of e.child("offset").toArray())
-      if (this.isXmlElement(r) && XMLValidator.checkRequiredAttributes(r, ["x", "y"])) {
-        t.push(new FlashPoint(this.getIntAttribute(r, "x"), this.getIntAttribute(r, "y")));
+  parseExtraItemOffsets(offsetsElement) {
+    let offsets = [];
+    if (offsetsElement == null) return offsets;
+    for (let offsetElement of offsetsElement.child("offset").toArray())
+      if (this.isXmlElement(offsetElement) && XMLValidator.checkRequiredAttributes(offsetElement, ["x", "y"])) {
+        offsets.push(
+          new FlashPoint(this.getIntAttribute(offsetElement, "x"), this.getIntAttribute(offsetElement, "y")),
+        );
       }
-    return t;
+    return offsets;
   }
-  parseMatrixRepeatMode(e) {
-    switch (e) {
+  parseMatrixRepeatMode(repeatMode) {
+    switch (repeatMode) {
       case "borders":
         return PlaneMaterialCellMatrix.REPEAT_MODE_BORDERS;
       case "center":
@@ -287,8 +325,8 @@ var PlaneRasterizer = class PlaneRasterizer {
         return PlaneMaterialCellMatrix.REPEAT_MODE_DEFAULT;
     }
   }
-  parseMatrixAlign(e) {
-    switch (e) {
+  parseMatrixAlign(align) {
+    switch (align) {
       case "bottom":
         return PlaneMaterialCellMatrix.ALIGN_BOTTOM;
       case "top":
@@ -297,8 +335,8 @@ var PlaneRasterizer = class PlaneRasterizer {
         return PlaneMaterialCellMatrix.ALIGN_DEFAULT;
     }
   }
-  parsePlaneMaterialCellColumn(e) {
-    switch (e) {
+  parsePlaneMaterialCellColumn(repeatMode) {
+    switch (repeatMode) {
       case "borders":
         return PlaneMaterialCellColumn.REPEAT_MODE_BORDERS;
       case "center":
@@ -313,15 +351,15 @@ var PlaneRasterizer = class PlaneRasterizer {
         return PlaneMaterialCellColumn.REPEAT_MODE_ALL;
     }
   }
-  getIntAttribute(e, t, r = 0) {
-    let a = String(e.attribute(t) ?? "");
-    return a.length > 0 ? Number.parseInt(a, 0) : r;
+  getIntAttribute(element, name, defaultValue = 0) {
+    let value = String(element.attribute(name) ?? "");
+    return value.length > 0 ? Number.parseInt(value, 0) : defaultValue;
   }
-  parseNumberAttribute(e, t, r = 0) {
-    let a = String(e.attribute(t) ?? "");
-    return a.length > 0 ? Number.parseFloat(a) : r;
+  parseNumberAttribute(element, name, defaultValue = 0) {
+    let value = String(element.attribute(name) ?? "");
+    return value.length > 0 ? Number.parseFloat(value) : defaultValue;
   }
-  isXmlElement(e) {
-    return e != null && typeof e == "object" && "attribute" in e && "child" in e;
+  isXmlElement(value) {
+    return value != null && typeof value == "object" && "attribute" in value && "child" in value;
   }
 };

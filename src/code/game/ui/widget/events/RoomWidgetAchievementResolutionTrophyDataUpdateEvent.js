@@ -1,6 +1,6 @@
 var RoomWidgetAchievementResolutionTrophyDataUpdateEvent = class extends RoomWidgetUpdateEvent {
   constructor(
-    t,
+    type,
     color,
     name,
     date,
@@ -10,10 +10,10 @@ var RoomWidgetAchievementResolutionTrophyDataUpdateEvent = class extends RoomWid
     headerColor = 0,
     backgroundTheme = -1,
     backgroundColor = 0,
-    _ = false,
-    u = false,
+    bubbles = false,
+    cancelable = false,
   ) {
-    super(t, _, u);
+    super(type, bubbles, cancelable);
     this.color = color;
     this.name = name;
     this.date = date;

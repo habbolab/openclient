@@ -57,14 +57,14 @@ var HighScoreStuffData = class HighScoreStuffData extends StuffDataBase {
         this._entries.length,
       );
       for (let i = 0; i < this._entries.length; i++) {
-        let r = this._entries[i];
+        let highScoreData = this._entries[i];
         roomObjectModelController.setNumber(
           RoomObjectVariableEnum.FURNITURE_HIGHSCORE_DATA_ENTRY_BASE_SCORE + i,
-          r.score,
+          highScoreData.score,
         );
         roomObjectModelController.setStringArray(
           RoomObjectVariableEnum.FURNITURE_HIGHSCORE_DATA_ENTRY_BASE_USERS + i,
-          r.users,
+          highScoreData.users,
         );
       }
     }

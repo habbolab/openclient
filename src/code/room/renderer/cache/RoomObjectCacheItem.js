@@ -5,8 +5,8 @@ var RoomObjectCacheItem = class {
   _objectId = 0;
   _location;
   _sprites;
-  constructor(e) {
-    this._location = new RoomObjectLocationCacheItem(e);
+  constructor(roomObjectVariableAccurateZ) {
+    this._location = new RoomObjectLocationCacheItem(roomObjectVariableAccurateZ);
     this._sprites = new RoomObjectSortableSpriteCacheItem();
   }
   get location() {

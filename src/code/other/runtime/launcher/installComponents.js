@@ -1,17 +1,18 @@
 var componentStepCount = 35;
 var omittedComponentNames = Object.freeze(["HabboDiscordCom"]);
-async function installComponents(a, e = null) {
+async function installComponents(context, onProgress = null) {
   let componentInstallers = getComponentInstallers();
   // patch 040-loader-progress
-  let t = 0;
-  let h = componentInstallers.filter((i) => i.preloadAssets != null).length * 2 + componentInstallers.length;
-  let w = 0;
+  let completedSteps = 0;
+  let totalSteps =
+    componentInstallers.filter((installer) => installer.preloadAssets != null).length * 2 + componentInstallers.length;
+  let lastYieldTime = 0;
   for (let i of componentInstallers)
     try {
       if (i.preloadAssets != null) {
         await i.preloadAssets();
-        t += 2;
-        e?.(t, h, i.name);
+        completedSteps += 2;
+        onProgress?.(completedSteps, totalSteps, i.name);
       }
       // end patch 040-loader-progress
     } catch (error) {
@@ -19,23 +20,23 @@ async function installComponents(a, e = null) {
     }
   // patch 040-loader-progress
   for (let i of componentInstallers) {
-    if (performance.now() - w > 16) {
-      await new Promise((f) => {
-        let d = false;
-        let g = () => {
-          if (!d) {
-            d = true;
-            setTimeout(f, 0);
+    if (performance.now() - lastYieldTime > 16) {
+      await new Promise((resolveFrame) => {
+        let resumed = false;
+        let resumeOnce = () => {
+          if (!resumed) {
+            resumed = true;
+            setTimeout(resolveFrame, 0);
           }
         };
-        requestAnimationFrame(g);
-        setTimeout(g, 50);
+        requestAnimationFrame(resumeOnce);
+        setTimeout(resumeOnce, 50);
       });
-      w = performance.now();
+      lastYieldTime = performance.now();
     }
     // end patch 040-loader-progress
     try {
-      i.install(a);
+      i.install(context);
     } catch (error) {
       throw (
         console.error(
@@ -48,9 +49,9 @@ ${error.stack ?? ""}`
         error
       );
     }
-    t++;
+    completedSteps++;
     // patch 040-loader-progress
-    e?.(t, h, i.name);
+    onProgress?.(completedSteps, totalSteps, i.name);
     // end patch 040-loader-progress
   }
   omittedComponentNames.length > 0;

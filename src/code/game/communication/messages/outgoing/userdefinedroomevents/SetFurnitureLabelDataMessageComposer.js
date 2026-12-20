@@ -3,8 +3,8 @@ var SetFurnitureLabelDataMessageComposer = class {
     __name(this, "SetFurnitureLabelDataMessageComposer");
   }
   _array;
-  constructor(e, t) {
-    this._array = [e | 0, t];
+  constructor(furnitureId, text) {
+    this._array = [furnitureId | 0, text];
   }
   getMessageArray() {
     return this._array;

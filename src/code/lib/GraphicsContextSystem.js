@@ -23,8 +23,8 @@ var initGraphicsContextSystem = __esm(() => {
     }
     reset() {
       if (this.batches) {
-        this.batches.forEach((e) => {
-          BigPool.return(e);
+        this.batches.forEach((batch) => {
+          BigPool.return(batch);
         });
       }
       if (this.graphicsData) {
@@ -51,8 +51,8 @@ var initGraphicsContextSystem = __esm(() => {
     constructor() {
       this.instructions = new InstructionSet();
     }
-    init(e) {
-      let maxTextures = e.maxTextures;
+    init(options) {
+      let maxTextures = options.maxTextures;
       if (this.batcher) {
         this.batcher._updateMaxTextures(maxTextures);
       } else {
@@ -79,55 +79,57 @@ var initGraphicsContextSystem = __esm(() => {
       this._renderer = renderer;
       this._managedContexts = new GCManagedHash({ renderer, type: "resource", name: "graphicsContext" });
     }
-    init(e) {
+    init(options) {
       GraphicsContextSystem.defaultOptions.bezierSmoothness =
-        e?.bezierSmoothness ?? GraphicsContextSystem.defaultOptions.bezierSmoothness;
+        options?.bezierSmoothness ?? GraphicsContextSystem.defaultOptions.bezierSmoothness;
     }
-    getContextRenderData(e) {
-      return e._gpuData[this._renderer.uid].graphicsData || this._initContextRenderData(e);
+    getContextRenderData(context) {
+      return context._gpuData[this._renderer.uid].graphicsData || this._initContextRenderData(context);
     }
-    updateGpuContext(e) {
-      let t = !!e._gpuData[this._renderer.uid];
-      let r = e._gpuData[this._renderer.uid] || this._initContext(e);
-      if (e.dirty || !t) {
-        if (t) {
-          r.reset();
+    updateGpuContext(context) {
+      let hasGpuContext = !!context._gpuData[this._renderer.uid];
+      let gpuContext = context._gpuData[this._renderer.uid] || this._initContext(context);
+      if (context.dirty || !hasGpuContext) {
+        if (hasGpuContext) {
+          gpuContext.reset();
         }
-        buildContextBatches(e, r);
-        let batchMode = e.batchMode;
-        if (e.customShader || batchMode === "no-batch") {
-          r.isBatchable = false;
+        buildContextBatches(context, gpuContext);
+        let batchMode = context.batchMode;
+        if (context.customShader || batchMode === "no-batch") {
+          gpuContext.isBatchable = false;
         } else {
           if (batchMode === "auto") {
-            r.isBatchable = r.geometryData.vertices.length < 400;
+            gpuContext.isBatchable = gpuContext.geometryData.vertices.length < 400;
           } else {
-            r.isBatchable = true;
+            gpuContext.isBatchable = true;
           }
         }
-        e.dirty = false;
+        context.dirty = false;
       }
-      return r;
+      return gpuContext;
     }
-    getGpuContext(e) {
-      return e._gpuData[this._renderer.uid] || this._initContext(e);
+    getGpuContext(context) {
+      return context._gpuData[this._renderer.uid] || this._initContext(context);
     }
-    _initContextRenderData(e) {
-      let t = BigPool.get(GraphicsContextRenderData, { maxTextures: this._renderer.limits.maxBatchableTextures });
-      let r = e._gpuData[this._renderer.uid];
-      let { batches: a, geometryData: s } = r;
-      r.graphicsData = t;
-      let length = s.vertices.length;
-      let length2 = s.indices.length;
-      for (let i = 0; i < a.length; i++) a[i].applyTransform = false;
-      let batcher = t.batcher;
+    _initContextRenderData(context) {
+      let renderData = BigPool.get(GraphicsContextRenderData, {
+        maxTextures: this._renderer.limits.maxBatchableTextures,
+      });
+      let gpuContext = context._gpuData[this._renderer.uid];
+      let { batches: contextBatches, geometryData } = gpuContext;
+      gpuContext.graphicsData = renderData;
+      let length = geometryData.vertices.length;
+      let length2 = geometryData.indices.length;
+      for (let i = 0; i < contextBatches.length; i++) contextBatches[i].applyTransform = false;
+      let batcher = renderData.batcher;
       batcher.ensureAttributeBuffer(length);
       batcher.ensureIndexBuffer(length2);
       batcher.begin();
-      for (let i = 0; i < a.length; i++) {
-        let _ = a[i];
+      for (let i = 0; i < contextBatches.length; i++) {
+        let _ = contextBatches[i];
         batcher.add(_);
       }
-      batcher.finish(t.instructions);
+      batcher.finish(renderData.instructions);
       let geometry = batcher.geometry;
       geometry.indexBuffer.setDataWithSize(batcher.indexBuffer, batcher.indexSize, true);
       geometry.buffers[0].setDataWithSize(batcher.attributeBuffer.float32View, batcher.attributeSize, true);
@@ -140,13 +142,13 @@ var initGraphicsContextSystem = __esm(() => {
           this._renderer.limits.maxBatchableTextures,
         );
       }
-      return t;
+      return renderData;
     }
-    _initContext(e) {
+    _initContext(context) {
       let gpuGraphicsContext = new GpuGraphicsContext();
-      gpuGraphicsContext.context = e;
-      e._gpuData[this._renderer.uid] = gpuGraphicsContext;
-      this._managedContexts.add(e);
+      gpuGraphicsContext.context = context;
+      context._gpuData[this._renderer.uid] = gpuGraphicsContext;
+      this._managedContexts.add(context);
       return gpuGraphicsContext;
     }
     destroy() {

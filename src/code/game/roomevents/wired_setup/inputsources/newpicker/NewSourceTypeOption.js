@@ -59,35 +59,35 @@ var NewSourceTypeOption = class {
       return;
     }
     let colorForSourceType = WiredInputSourcePicker.getColorForSourceType(this._option);
-    let r = 1.26;
+    let lightenFactor = 1.26;
     if (this._hovered && !this._active) {
-      r = 1.55;
+      lightenFactor = 1.55;
     }
-    this._container.color = RoomEventsUtil.lightenColor(colorForSourceType, r);
+    this._container.color = RoomEventsUtil.lightenColor(colorForSourceType, lightenFactor);
     this._picker.updateColorings();
   }
-  onOut = __name((e) => {
+  onOut = __name((event) => {
     if (this._container.isEnabled()) {
       this._hovered = false;
       this.updateVisuals();
     }
   }, "onOut");
-  maybeCancelEvent = __name((e) => {
-    if (e.type === WindowMouseEvent.OUT && this._active) {
-      e.preventWindowOperation();
+  maybeCancelEvent = __name((event) => {
+    if (event.type === WindowMouseEvent.OUT && this._active) {
+      event.preventWindowOperation();
     }
-    if (e.type === WindowMouseEvent.UP) {
+    if (event.type === WindowMouseEvent.UP) {
       this.onClick(null);
-      e.preventWindowOperation();
+      event.preventWindowOperation();
     }
   }, "maybeCancelEvent");
-  onOver = __name((e) => {
+  onOver = __name((event) => {
     if (this._container.isEnabled()) {
       this._hovered = true;
       this.updateVisuals();
     }
   }, "onOver");
-  onClick = __name((e) => {
+  onClick = __name((event) => {
     this._picker.onClick(this);
   }, "onClick");
   get typeImage() {

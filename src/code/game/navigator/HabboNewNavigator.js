@@ -14,8 +14,8 @@ var HabboNewNavigator = class HabboNewNavigator extends Component {
   _askForwardFlatId = -1;
   _newResultsRendered = false;
   _noPushToHistoryDueToNavigation = false;
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
     this._legacyNavigator = new LegacyNavigator(this, this._oldNavigator);
   }
   get windowManager() {
@@ -211,8 +211,8 @@ var HabboNewNavigator = class HabboNewNavigator extends Component {
   onCollapsedCategories(event) {
     this._collapsedCategories = event.concat();
   }
-  getCachedGroupDetails(e) {
-    return this._groupDetails.getValue(e) ?? null;
+  getCachedGroupDetails(groupId) {
+    return this._groupDetails.getValue(groupId) ?? null;
   }
   goBack() {
     if (this.searchContextHistoryManager.hasPrevious) {
@@ -249,74 +249,80 @@ var HabboNewNavigator = class HabboNewNavigator extends Component {
   performSearchByContext(searchContext) {
     this.performSearch(searchContext.searchCode, searchContext.filtering);
   }
-  addSavedSearch(e, t) {
+  addSavedSearch(searchCode, filter) {
     if (this._currentResults != null) {
-      this.communication.connection.send(new NavigatorAddSavedSearchComposer(e, t));
+      this.communication.connection.send(new NavigatorAddSavedSearchComposer(searchCode, filter));
     }
-    this.trackEventLog("savedsearch.add", "SavedSearch", HabboNewNavigator.getEventLogExtraStringFromSearch(e, t));
+    this.trackEventLog(
+      "savedsearch.add",
+      "SavedSearch",
+      HabboNewNavigator.getEventLogExtraStringFromSearch(searchCode, filter),
+    );
     this._navigatorView?.setLeftPaneVisibility(true);
   }
-  deleteSavedSearch(e) {
-    this.communication.connection.send(new NavigatorDeleteSavedSearchComposer(e));
+  deleteSavedSearch(searchId) {
+    this.communication.connection.send(new NavigatorDeleteSavedSearchComposer(searchId));
     this.trackEventLog("savedsearch.delete", "SavedSearch");
   }
-  static getEventLogExtraStringFromSearch(e, t) {
-    return e + (t === "" ? "" : `:${t}`);
+  static getEventLogExtraStringFromSearch(searchCode, filter) {
+    return searchCode + (filter === "" ? "" : `:${filter}`);
   }
-  linkReceived(e) {
-    let t = e.split("/");
-    if (!(t.length < 2))
-      switch (t[1]) {
+  linkReceived(link) {
+    let parts = link.split("/");
+    if (!(parts.length < 2))
+      switch (parts[1]) {
         case "raidprotection":
-          this.getLegacyNavigator().raidProtectionSettingsController?.openFromLink(t.length === 3 ? t[2] : null);
+          this.getLegacyNavigator().raidProtectionSettingsController?.openFromLink(
+            parts.length === 3 ? parts[2] : null,
+          );
           break;
         case "goto":
-          if (t.length > 2)
-            switch (t[2]) {
+          if (parts.length > 2)
+            switch (parts[2]) {
               case "home":
                 this.getLegacyNavigator().goToHomeRoom();
                 break;
               default: {
-                let r = Number(t[2]);
-                if (r > 0) {
-                  this.getLegacyNavigator().goToPrivateRoom(r);
+                let flatId = Number(parts[2]);
+                if (flatId > 0) {
+                  this.getLegacyNavigator().goToPrivateRoom(flatId);
                 } else {
-                  this.communication.connection.send(new ForwardToSomeRoomMessageComposer(t[2]));
+                  this.communication.connection.send(new ForwardToSomeRoomMessageComposer(parts[2]));
                 }
               }
             }
           break;
         case "search":
         case "tag":
-          if (t.length > 2) {
-            this.performSearch("hotel_view", t[2]);
+          if (parts.length > 2) {
+            this.performSearch("hotel_view", parts[2]);
           }
           break;
         case "tab":
-          if (t.length > 2) {
-            this.performSearch(this.getSearchCodeForTabLink(t[2]));
+          if (parts.length > 2) {
+            this.performSearch(this.getSearchCodeForTabLink(parts[2]));
           }
           break;
         case "report":
-          if (t.length > 3) {
-            this.getLegacyNavigator().reportRoomFromWeb(t[2], Base64Decoder.decode(t[3]));
+          if (parts.length > 3) {
+            this.getLegacyNavigator().reportRoomFromWeb(parts[2], Base64Decoder.decode(parts[3]));
           }
           break;
         case "ask_forward":
-          if (t.length > 2) {
-            this._askForwardFlatId = Number(t[2]);
+          if (parts.length > 2) {
+            this._askForwardFlatId = Number(parts[2]);
             this.communication.connection.send(new GetGuestRoomMessageComposer(this._askForwardFlatId, false, false));
           }
           break;
         default:
       }
   }
-  getSearchCodeForTabLink(e) {
-    switch (e) {
+  getSearchCodeForTabLink(tab) {
+    switch (tab) {
       case "me":
         return ViewMode.MYWORLD_VIEW_CODE;
       default:
-        return e;
+        return tab;
     }
   }
   onRoomInfo(guestRoomData) {
@@ -339,19 +345,19 @@ var HabboNewNavigator = class HabboNewNavigator extends Component {
   showOwnRooms() {}
   showToolbarHover(e) {}
   hideToolbarHover(e) {}
-  goToRoom(e, t = "mainview") {
-    this.communication.connection.send(new GetGuestRoomMessageComposer(e, false, true));
+  goToRoom(flatId, t = "mainview") {
+    this.communication.connection.send(new GetGuestRoomMessageComposer(flatId, false, true));
     if (this._navigatorView) {
       this._navigatorView.visible = false;
     }
-    let value = this._roomNamesByFlatId.getValue(e);
-    this.trackEventLog("go", t, value ?? "", e);
+    let value = this._roomNamesByFlatId.getValue(flatId);
+    this.trackEventLog("go", t, value ?? "", flatId);
   }
-  getExtendedProfile(e) {
-    this.communication.connection.send(new GetExtendedProfileMessageComposer(e));
+  getExtendedProfile(userId) {
+    this.communication.connection.send(new GetExtendedProfileMessageComposer(userId));
   }
-  performTagSearch(e) {
-    this.performSearch("hotel_view", `tag:${e}`);
+  performTagSearch(tag) {
+    this.performSearch("hotel_view", `tag:${tag}`);
   }
   createRoom() {
     this.getLegacyNavigator().roomCreateViewCtrl.show();
@@ -385,17 +391,19 @@ var HabboNewNavigator = class HabboNewNavigator extends Component {
       this._navigatorView?.onSearchResults(this._currentResults);
     }
   }
-  sendWindowPreferences(e, t, r, a, s, o) {
-    this.communication.connection.send(new SetNewNavigatorWindowPreferencesMessageComposer(e, t, r, a, s, o));
+  sendWindowPreferences(x, y, width, height, leftPaneHidden, resultsMode) {
+    this.communication.connection.send(
+      new SetNewNavigatorWindowPreferencesMessageComposer(x, y, width, height, leftPaneHidden, resultsMode),
+    );
   }
-  getGuildInfo(e, t = true) {
-    this.communication.connection.send(new GetHabboGroupDetailsMessageComposer(e, t));
+  getGuildInfo(groupId, t = true) {
+    this.communication.connection.send(new GetHabboGroupDetailsMessageComposer(groupId, t));
   }
-  sendAddCollapsedCategory(e) {
-    this.communication.connection.send(new NavigatorAddCollapsedCategoryMessageComposer(e));
+  sendAddCollapsedCategory(categoryName) {
+    this.communication.connection.send(new NavigatorAddCollapsedCategoryMessageComposer(categoryName));
   }
-  sendRemoveCollapsedCategory(e) {
-    this.communication.connection.send(new NavigatorRemoveCollapsedCategoryMessageComposer(e));
+  sendRemoveCollapsedCategory(categoryName) {
+    this.communication.connection.send(new NavigatorRemoveCollapsedCategoryMessageComposer(categoryName));
   }
   goToHomeRoom() {
     this.goToRoom(this.getLegacyNavigator().data.homeRoomId, "external");
@@ -403,9 +411,9 @@ var HabboNewNavigator = class HabboNewNavigator extends Component {
   trackEventLog(e, t, r = "", a = 0) {
     this._tracking?.trackEventLog("NewNavigator", t, e, r, a);
   }
-  toggleSearchCodeViewMode(e, t) {
-    this.communication.connection.send(new NavigatorSetSearchCodeViewModeMessageComposer(e, t));
-    this.trackEventLog("browse.toggleviewmode", "ViewMode", "", t);
+  toggleSearchCodeViewMode(searchCode, viewMode) {
+    this.communication.connection.send(new NavigatorSetSearchCodeViewModeMessageComposer(searchCode, viewMode));
+    this.trackEventLog("browse.toggleviewmode", "ViewMode", "", viewMode);
   }
   performTextSearch(e) {}
   performGuildBaseSearch() {}
@@ -420,26 +428,27 @@ var HabboNewNavigator = class HabboNewNavigator extends Component {
   }
   extractRoomNamesFromResults(searchResultSet) {
     this._roomNamesByFlatId = new HabboMap();
-    for (let t of searchResultSet.blocks) for (let r of t.guestRooms) this._roomNamesByFlatId.add(r.flatId, r.roomName);
+    for (let block of searchResultSet.blocks)
+      for (let guestRoom of block.guestRooms) this._roomNamesByFlatId.add(guestRoom.flatId, guestRoom.roomName);
   }
   onPerksUpdated(perksUpdatedEvent) {
-    let t = this.sessionData.isPerkAllowed(PerkEnum.NAVIGATOR_PHASE_TWO_2014);
+    let phaseTwoAllowed = this.sessionData.isPerkAllowed(PerkEnum.NAVIGATOR_PHASE_TWO_2014);
     if (this._initialized) {
-      if (t) {
+      if (phaseTwoAllowed) {
         this._incomingMessages?.addMessageListeners();
       }
     } else {
       this.initComponent();
     }
-    if (!t) {
+    if (!phaseTwoAllowed) {
       this.context.removeLinkEventTracker(this);
       this._incomingMessages?.removeLegacyMessageListeners();
       this.close();
     }
   }
-  requireComponent(e, t) {
-    if (e == null) throw new Error(`HabboNewNavigator ${t} is not available.`);
-    return e;
+  requireComponent(component, name) {
+    if (component == null) throw new Error(`HabboNewNavigator ${name} is not available.`);
+    return component;
   }
   getLegacyNavigator() {
     this._legacyNavigator ??= new LegacyNavigator(this, this._oldNavigator);

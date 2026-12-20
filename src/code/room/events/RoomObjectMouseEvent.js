@@ -1,16 +1,16 @@
 var RoomObjectMouseEvent = class extends RoomObjectEvent {
   constructor(
-    t,
+    type,
     roomObject,
     eventId,
     altKey = false,
     ctrlKey = false,
     shiftKey = false,
     buttonDown = false,
-    f = false,
-    l = false,
+    bubbles = false,
+    cancelable = false,
   ) {
-    super(t, roomObject, f, l);
+    super(type, roomObject, bubbles, cancelable);
     this._eventId = eventId;
     this._altKey = altKey;
     this._ctrlKey = ctrlKey;

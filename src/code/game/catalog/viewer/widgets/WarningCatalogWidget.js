@@ -2,8 +2,8 @@ var WarningCatalogWidget = class extends CatalogWidget {
   static {
     __name(this, "WarningCatalogWidget");
   }
-  constructor(e) {
-    super(e);
+  constructor(widgetWindow) {
+    super(widgetWindow);
   }
   init() {
     if (!super.init()) return false;
@@ -18,10 +18,10 @@ var WarningCatalogWidget = class extends CatalogWidget {
     this.events?.removeEventListener?.(CatalogWidgetEventEnum.SHOW_WARNING_TEXT, this.onWarningText);
     super.dispose();
   }
-  onWarningText = __name((e) => {
+  onWarningText = __name((event) => {
     let childByName = this._window?.findChildByName("warning_text");
     if (childByName != null) {
-      childByName.caption = e.text;
+      childByName.caption = event.text;
     }
   }, "onWarningText");
 };

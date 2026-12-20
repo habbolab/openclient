@@ -30,17 +30,17 @@ var RoomAreaSelectionManager = class RoomAreaSelectionManager {
     return this._areaSelectionState;
   }
   static createHighlightFilters() {
-    let e = {};
-    e[RoomAreaHighlightType.HIGHLIGHT_BRIGHTEN] = [
+    let filters = {};
+    filters[RoomAreaHighlightType.HIGHLIGHT_BRIGHTEN] = [
       new FlashColorMatrixFilter([1.5, 0, 0, 0, 0, 0, 1.5, 0, 0, 20, 0, 0, 1.5, 0, 20, 0, 0, 0, 1, 0]),
     ];
-    e[RoomAreaHighlightType.HIGHLIGHT_BLUE] = [
+    filters[RoomAreaHighlightType.HIGHLIGHT_BLUE] = [
       new FlashColorMatrixFilter([1.05, 0, 0, 0, 0, 0, 1.3, 0, 0, 8, 0, 0, 1.8, 0, 20, 0, 0, 0, 1, 0]),
     ];
-    e[RoomAreaHighlightType.HIGHLIGHT_DARKEN] = [
+    filters[RoomAreaHighlightType.HIGHLIGHT_DARKEN] = [
       new FlashColorMatrixFilter([0.55, 0, 0, 0, -10, 0, 0.55, 0, 0, -10, 0, 0, 0.55, 0, -10, 0, 0, 0, 1, 0]),
     ];
-    return e;
+    return filters;
   }
   getAllFurnis() {
     return this._roomEngine
@@ -51,8 +51,8 @@ var RoomAreaSelectionManager = class RoomAreaSelectionManager {
     if (this._areaSelectionState !== RoomAreaSelectionManager.NOT_ACTIVE) return false;
     this._callback = callback;
     this._highlightType = highlightType;
-    for (let r of this.getAllFurnis()) {
-      let visualization = r.getVisualization();
+    for (let furni of this.getAllFurnis()) {
+      let visualization = furni.getVisualization();
       if (visualization != null) {
         visualization.lookThrough = true;
       }
@@ -63,8 +63,8 @@ var RoomAreaSelectionManager = class RoomAreaSelectionManager {
   deactivate() {
     if (this._areaSelectionState !== RoomAreaSelectionManager.NOT_ACTIVE) {
       this._callback = null;
-      for (let e of this.getAllFurnis()) {
-        let visualization = e.getVisualization();
+      for (let furni of this.getAllFurnis()) {
+        let visualization = furni.getVisualization();
         if (visualization != null) {
           visualization.lookThrough = false;
         }
@@ -110,7 +110,7 @@ var RoomAreaSelectionManager = class RoomAreaSelectionManager {
       );
   }
   handleTileMouseEvent(roomObjectTileMouseEvent) {
-    let t =
+    let shouldStartSelecting =
       this._areaSelectionState === RoomAreaSelectionManager.AWAITING_MOUSE_DOWN &&
       roomObjectTileMouseEvent.type === RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_DOWN;
     if (
@@ -119,9 +119,9 @@ var RoomAreaSelectionManager = class RoomAreaSelectionManager {
       roomObjectTileMouseEvent.type === RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_DOWN
     ) {
       this.startSelecting();
-      t = true;
+      shouldStartSelecting = true;
     }
-    if (t) {
+    if (shouldStartSelecting) {
       this._areaSelectionState = RoomAreaSelectionManager.SELECTING;
       this._selectionStartX = roomObjectTileMouseEvent.tileXAsInt;
       this._selectionStartY = roomObjectTileMouseEvent.tileYAsInt;
@@ -137,25 +137,25 @@ var RoomAreaSelectionManager = class RoomAreaSelectionManager {
     ) {
       this._targetX = roomObjectTileMouseEvent.tileXAsInt;
       this._targetY = roomObjectTileMouseEvent.tileYAsInt;
-      let r;
-      let a;
-      let s;
-      let o;
+      let highlightRootX;
+      let highlightRootY;
+      let highlightWidth;
+      let highlightHeight;
       if (this._targetX > this._selectionStartX) {
-        r = this._selectionStartX;
-        s = this._targetX - this._selectionStartX + 1;
+        highlightRootX = this._selectionStartX;
+        highlightWidth = this._targetX - this._selectionStartX + 1;
       } else {
-        r = this._targetX;
-        s = this._selectionStartX - this._targetX + 1;
+        highlightRootX = this._targetX;
+        highlightWidth = this._selectionStartX - this._targetX + 1;
       }
       if (this._targetY > this._selectionStartY) {
-        a = this._selectionStartY;
-        o = this._targetY - this._selectionStartY + 1;
+        highlightRootY = this._selectionStartY;
+        highlightHeight = this._targetY - this._selectionStartY + 1;
       } else {
-        a = this._targetY;
-        o = this._selectionStartY - this._targetY + 1;
+        highlightRootY = this._targetY;
+        highlightHeight = this._selectionStartY - this._targetY + 1;
       }
-      this.setHighlight(r, a, s, o);
+      this.setHighlight(highlightRootX, highlightRootY, highlightWidth, highlightHeight);
     }
   }
   finishSelecting() {

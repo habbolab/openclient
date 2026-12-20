@@ -4,38 +4,38 @@ var EvaWireFormat = class EvaWireFormat {
   }
   static MAX_MESSAGE_LENGTH = 256 * 1024;
   dispose() {}
-  encode(e, r) {
+  encode(messageId, messageArray) {
     let byteArray = new ByteArray();
     byteArray.writeInt(0);
-    byteArray.writeShort(e);
-    for (let s of r ?? [])
+    byteArray.writeShort(messageId);
+    for (let value of messageArray ?? [])
       // patch 065-protocol-file
-      if (typeof s == "string") byteArray.writeUTF(globalThis.__ocWords?.sent.get(e)?.get(s) ?? globalThis.__ocWords?.out.get(s) ?? s);
+      if (typeof value == "string") byteArray.writeUTF(globalThis.__ocWords?.sent.get(messageId)?.get(value) ?? globalThis.__ocWords?.out.get(value) ?? value);
       // end patch 065-protocol-file
-      else if (typeof s == "number" && Number.isInteger(s)) byteArray.writeInt(s);
-      else if (typeof s == "boolean") byteArray.writeBoolean(s);
-      else if (s instanceof Short) byteArray.writeShort(s.value);
-      else if (s instanceof Byte) byteArray.writeByte(s.value);
-      else if (s instanceof Long) {
-        let o = s.value;
-        let d = o < 0;
-        if (d) {
-          o = -o;
+      else if (typeof value == "number" && Number.isInteger(value)) byteArray.writeInt(value);
+      else if (typeof value == "boolean") byteArray.writeBoolean(value);
+      else if (value instanceof Short) byteArray.writeShort(value.value);
+      else if (value instanceof Byte) byteArray.writeByte(value.value);
+      else if (value instanceof Long) {
+        let longValue = value.value;
+        let negative = longValue < 0;
+        if (negative) {
+          longValue = -longValue;
         }
-        let c = Math.floor(o / 4294967296);
-        let f = o & 4294967295;
-        if (d) {
-          c = ~c;
-          f = ~(f - 1);
-          if (f === 0) {
-            c += 1;
+        let high = Math.floor(longValue / 4294967296);
+        let low = longValue & 4294967295;
+        if (negative) {
+          high = ~high;
+          low = ~(low - 1);
+          if (low === 0) {
+            high += 1;
           }
         }
-        byteArray.writeUnsignedInt(c >>> 0);
-        byteArray.writeUnsignedInt(f >>> 0);
-      } else if (s instanceof ByteArray) {
-        byteArray.writeInt(s.length);
-        byteArray.writeBytes(s);
+        byteArray.writeUnsignedInt(high >>> 0);
+        byteArray.writeUnsignedInt(low >>> 0);
+      } else if (value instanceof ByteArray) {
+        byteArray.writeInt(value.length);
+        byteArray.writeBytes(value);
       }
     let length = byteArray.length;
     byteArray.position = 0;
@@ -43,36 +43,36 @@ var EvaWireFormat = class EvaWireFormat {
     byteArray.position = length;
     return byteArray;
   }
-  splitMessages(e, connection) {
-    let t = [];
+  splitMessages(buffer, connection) {
+    let messages = [];
     for (;;) {
-      if (e.bytesAvailable < 6) return t;
-      let position = e.position;
-      let s = 0;
+      if (buffer.bytesAvailable < 6) return messages;
+      let position = buffer.position;
+      let messageLength = 0;
       if (connection != null) {
         connection.mark();
         let byteArray = new ByteArray();
-        e.readBytes(byteArray, 0, 4);
+        buffer.readBytes(byteArray, 0, 4);
         connection.decipher(byteArray);
         byteArray.position = 0;
-        s = byteArray.readInt();
-      } else s = e.readInt();
-      if (s < 2 || s > EvaWireFormat.MAX_MESSAGE_LENGTH) throw new Error(`Invalid message length ${s}`);
-      if (e.bytesAvailable < s) {
-        e.position = position;
+        messageLength = byteArray.readInt();
+      } else messageLength = buffer.readInt();
+      if (messageLength < 2 || messageLength > EvaWireFormat.MAX_MESSAGE_LENGTH) throw new Error(`Invalid message length ${messageLength}`);
+      if (buffer.bytesAvailable < messageLength) {
+        buffer.position = position;
         connection?.reset();
-        return t;
+        return messages;
       }
       let byteArray = new ByteArray();
       if (connection != null) {
         let byteArray2 = new ByteArray();
-        e.readBytes(byteArray2, 0, s);
+        buffer.readBytes(byteArray2, 0, messageLength);
         connection.decipher(byteArray2);
-        byteArray.writeBytes(byteArray2, 0, s);
-      } else e.readBytes(byteArray, 0, s);
+        byteArray.writeBytes(byteArray2, 0, messageLength);
+      } else buffer.readBytes(byteArray, 0, messageLength);
       byteArray.position = 0;
-      let c = byteArray.readShort();
-      t.push(new EvaMessageDataWrapper(c, byteArray));
+      let messageId = byteArray.readShort();
+      messages.push(new EvaMessageDataWrapper(messageId, byteArray));
     }
   }
 };

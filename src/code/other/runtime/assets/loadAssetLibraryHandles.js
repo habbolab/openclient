@@ -1,6 +1,6 @@
-async function loadAssetLibraryHandles(i) {
-  let e = [];
-  for (let t of i) e.push(await t.load());
-  return e;
+async function loadAssetLibraryHandles(handles) {
+  let libraries = [];
+  for (let handle of handles) libraries.push(await handle.load());
+  return libraries;
 }
 __name(loadAssetLibraryHandles, "loadAssetLibraryHandles");

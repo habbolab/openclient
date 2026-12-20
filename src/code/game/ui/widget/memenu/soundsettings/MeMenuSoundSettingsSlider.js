@@ -23,21 +23,21 @@ var MeMenuSoundSettingsSlider = class {
     this._sliderBaseBitmap = null;
     this._sliderButtonBitmap = null;
   }
-  setValue(e) {
+  setValue(value) {
     let childByName = this._sliderContainer?.findChildByName("slider_button");
     if (childByName != null) {
-      childByName.x = this.getSliderPosition(e);
+      childByName.x = this.getSliderPosition(value);
     }
   }
-  getSliderPosition(e) {
-    return Math.trunc(this._referenceWidth * ((e - this._minValue) / (this._maxValue - this._minValue)));
+  getSliderPosition(value) {
+    return Math.trunc(this._referenceWidth * ((value - this._minValue) / (this._maxValue - this._minValue)));
   }
-  getValue(e) {
-    return (e / this._referenceWidth) * (this._maxValue - this._minValue) + this._minValue;
+  getValue(position) {
+    return (position / this._referenceWidth) * (this._maxValue - this._minValue) + this._minValue;
   }
-  buttonProcedure = __name((e, t) => {
-    if (e.type === WindowEvent.WINDOW_EVENT_RELOCATED) {
-      this._soundSettingsItem?.saveVolume(this.getValue(t.x), false);
+  buttonProcedure = __name((event, button) => {
+    if (event.type === WindowEvent.WINDOW_EVENT_RELOCATED) {
+      this._soundSettingsItem?.saveVolume(this.getValue(button.x), false);
     }
   }, "buttonProcedure");
   displaySlider() {
@@ -56,10 +56,15 @@ var MeMenuSoundSettingsSlider = class {
     }
     let childByName2 = this._sliderContainer.findChildByName("slider_movement_area");
     let childByName3 = childByName2?.findChildByName("slider_button");
-    let a = childByName3?.findChildByName("slider_bitmap");
-    if (childByName2 != null && childByName3 != null && a != null && this._sliderButtonBitmap != null) {
-      a.bitmap = new BitmapData(this._sliderButtonBitmap.width, this._sliderButtonBitmap.height, true, 16777215);
-      a.bitmap.copyPixels(
+    let sliderBitmap = childByName3?.findChildByName("slider_bitmap");
+    if (childByName2 != null && childByName3 != null && sliderBitmap != null && this._sliderButtonBitmap != null) {
+      sliderBitmap.bitmap = new BitmapData(
+        this._sliderButtonBitmap.width,
+        this._sliderButtonBitmap.height,
+        true,
+        16777215,
+      );
+      sliderBitmap.bitmap.copyPixels(
         this._sliderButtonBitmap,
         this._sliderButtonBitmap.rect,
         new FlashPoint(0, 0),
@@ -68,7 +73,7 @@ var MeMenuSoundSettingsSlider = class {
         true,
       );
       childByName3.procedure = this.buttonProcedure;
-      this._referenceWidth = childByName2.width - a.width;
+      this._referenceWidth = childByName2.width - sliderBitmap.width;
     }
   }
   storeAssets(assetLibraryCollection) {

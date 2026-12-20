@@ -43,15 +43,25 @@ var FurnitureAreaHideWidgetHandler = class {
         let roomObject = this._container?.roomEngine?.getRoomObject(t.roomId, t.objectId, t.category);
         let model = roomObject?.getModel();
         if (roomObject == null || model == null) return;
-        let s = roomObject.getState(0) !== 0;
+        let isOn = roomObject.getState(0) !== 0;
         let number = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_ROOT_X);
         let number2 = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_ROOT_Y);
         let number3 = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_WIDTH);
-        let f = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_LENGTH);
-        let l = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_INVISIBILITY) === 1;
-        let b = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_WALL_ITEMS) === 1;
-        let _ = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_INVERT) === 1;
-        this._widget?.open(roomObject.getId(), s, number, number2, number3, f, l, b, _);
+        let areaLength = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_LENGTH);
+        let invisibility = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_INVISIBILITY) === 1;
+        let hideWallItems = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_WALL_ITEMS) === 1;
+        let invert = model.getNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_INVERT) === 1;
+        this._widget?.open(
+          roomObject.getId(),
+          isOn,
+          number,
+          number2,
+          number3,
+          areaLength,
+          invisibility,
+          hideWallItems,
+          invert,
+        );
         break;
       }
       case RoomEngineAreaHideStateWidgetEvent.UPDATE_STATE_AREA_HIDE: {
@@ -66,10 +76,10 @@ var FurnitureAreaHideWidgetHandler = class {
     let roomSession = this._container?.roomSession ?? null;
     let sessionDataManager = this._container?.sessionDataManager ?? null;
     let isRoomOwner = roomSession?.isRoomOwner ?? false;
-    let a =
+    let isRoomController =
       (roomSession?.roomControllerLevel ?? RoomControllerLevelEnum.NOT_CONTROLLER) >=
       RoomControllerLevelEnum.ROOM_CONTROLLER;
     let isAnyRoomController = sessionDataManager?.isAnyRoomController ?? false;
-    return isRoomOwner || isAnyRoomController || a;
+    return isRoomOwner || isAnyRoomController || isRoomController;
   }
 };

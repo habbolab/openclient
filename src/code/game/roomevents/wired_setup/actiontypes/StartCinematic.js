@@ -18,17 +18,20 @@ var StartCinematic = class extends DefaultActionType {
   userSelectionTitle(e) {
     return "wiredfurni.params.cinematic.viewers";
   }
-  buildInputs(e, t, r) {
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
     let textParam = new TextParam(TextParam.MODE_MULTILINE);
-    textParam.textColor = t.softTextColor;
-    this._r3afb096f5dd8e3 = e.createCheckboxOption(new CheckboxOptionParam(this.l("cinematic.allow_chat")), true);
-    this._permissions = e.createCheckboxGroup(
+    textParam.textColor = wiredStyle.softTextColor;
+    this._r3afb096f5dd8e3 = presetManager.createCheckboxOption(
+      new CheckboxOptionParam(this.l("cinematic.allow_chat")),
+      true,
+    );
+    this._permissions = presetManager.createCheckboxGroup(
       [
         new CheckboxOptionParam(
           this.l("cinematic.allow_skip"),
           4,
           null,
-          e.createText(this.l("cinematic.allow_skip.info"), textParam),
+          presetManager.createText(this.l("cinematic.allow_skip.info"), textParam),
         ),
         new CheckboxOptionParam(this.l("cinematic.allow_walking"), 0),
         new CheckboxOptionParam(this.l("cinematic.keep_room_speech_visible"), 1, null, this._r3afb096f5dd8e3),
@@ -37,17 +40,26 @@ var StartCinematic = class extends DefaultActionType {
         new CheckboxOptionParam(this.l("cinematic.allow_clicking_furni"), 6),
         new CheckboxOptionParam(this.l("cinematic.allow_furniture_interaction"), 3),
       ],
-      (s, o) => {
-        if (s === 1 && !o) {
+      (optionId, selected) => {
+        if (optionId === 1 && !selected) {
           this._r3afb096f5dd8e3.selected = false;
         }
       },
     );
-    this._zoom = e.createNamedNumberInput(new NumberInputParam(200, 50, 1600, 45, 2), this.l("cinematic.initial_zoom"));
-    this._duration = e.createNamedNumberInput(new NumberInputParam(800, 0, 2e4), this.l("cinematic.zoom_duration"));
-    r.addElements(
-      e.createSection(this.l("cinematic.permissions"), this._permissions),
-      e.createSection(this.l("cinematic.camera"), e.createSimpleListView(true, [this._zoom, this._duration])),
+    this._zoom = presetManager.createNamedNumberInput(
+      new NumberInputParam(200, 50, 1600, 45, 2),
+      this.l("cinematic.initial_zoom"),
+    );
+    this._duration = presetManager.createNamedNumberInput(
+      new NumberInputParam(800, 0, 2e4),
+      this.l("cinematic.zoom_duration"),
+    );
+    wiredUIBuilder.addElements(
+      presetManager.createSection(this.l("cinematic.permissions"), this._permissions),
+      presetManager.createSection(
+        this.l("cinematic.camera"),
+        presetManager.createSimpleListView(true, [this._zoom, this._duration]),
+      ),
     );
   }
   onEditStart(event) {

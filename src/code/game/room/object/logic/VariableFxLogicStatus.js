@@ -1,5 +1,5 @@
 var VariableFxLogicStatus = class {
-  constructor(configId, variableId, value, overrideMinValue, overrideMaxValue, map, isInitialize, c) {
+  constructor(configId, variableId, value, overrideMinValue, overrideMaxValue, map, isInitialize, createdAt) {
     this.configId = configId;
     this.variableId = variableId;
     this.value = value;
@@ -7,8 +7,8 @@ var VariableFxLogicStatus = class {
     this.overrideMaxValue = overrideMaxValue;
     this.isInitialize = isInitialize;
     this.extra = map ?? new HabboMap();
-    this.createdAt = c;
-    this.updatedAt = c;
+    this.createdAt = createdAt;
+    this.updatedAt = createdAt;
   }
   static {
     __name(this, "VariableFxLogicStatus");

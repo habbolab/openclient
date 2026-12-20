@@ -53,12 +53,12 @@ var TalentProgressMeter = class TalentProgressMeter {
       this._achievedMid == null
     )
       return;
-    let e = Math.floor(MathUtil.lerp(this._talentTrack.totalProgress, 0, this.width));
+    let achievedWidth = Math.floor(MathUtil.lerp(this._talentTrack.totalProgress, 0, this.width));
     this._meterWindow.width = this.width;
     this._unachievedMid.width = this.width;
-    this._achievedMid.width = e;
+    this._achievedMid.width = achievedWidth;
     this._progressNeedle.x = MathUtil.clamp(
-      e - Math.floor(this._progressNeedle.width / 2),
+      achievedWidth - Math.floor(this._progressNeedle.width / 2),
       0,
       this.width - this._progressNeedle.width,
     );
@@ -79,7 +79,9 @@ var TalentProgressMeter = class TalentProgressMeter {
       if (childByName != null) {
         childByName.x = i * this.progressPerLevelWidth;
         childByName.assetUri =
-          childByName.x < e ? TalentProgressMeter.ACHIEVED_DIVIDER_ASSET : TalentProgressMeter.UNACHIEVED_DIVIDER_ASSET;
+          childByName.x < achievedWidth
+            ? TalentProgressMeter.ACHIEVED_DIVIDER_ASSET
+            : TalentProgressMeter.UNACHIEVED_DIVIDER_ASSET;
         childByName.visible = true;
       }
     }
@@ -92,10 +94,10 @@ var TalentProgressMeter = class TalentProgressMeter {
       this._achievedMid = this._meterWindow.findChildByName("achieved_mid");
       this._unachievedMid = this._meterWindow.findChildByName("unachieved_mid");
       for (let i = 1; i < this._talentTrack.levels.length; i++) {
-        let t = this._divider?.clone();
-        if (t != null) {
-          t.name = TalentProgressMeter.DIVIDER_NAME_PREFIX + i;
-          this._meterWindow.addChild(t);
+        let dividerItem = this._divider?.clone();
+        if (dividerItem != null) {
+          dividerItem.name = TalentProgressMeter.DIVIDER_NAME_PREFIX + i;
+          this._meterWindow.addChild(dividerItem);
         }
       }
       this._progressNeedle = this._meterWindow.findChildByName("progress_needle");

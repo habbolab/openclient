@@ -1,9 +1,9 @@
-function createResourceIdFromString(i) {
-  let e = resourceIdHash[i];
-  if (e === void 0) {
-    resourceIdHash[i] = uid("resource");
+function createResourceIdFromString(text) {
+  let resourceId = resourceIdHash[text];
+  if (resourceId === void 0) {
+    resourceIdHash[text] = uid("resource");
   }
-  return e;
+  return resourceId;
 }
 var resourceIdHash;
 var TextureStyle;
@@ -20,29 +20,29 @@ var initTextureStyle = __esm(() => {
     static {
       __name(this, "_TextureStyle");
     }
-    constructor(e = {}) {
+    constructor(options = {}) {
       super();
       this._resourceType = "textureSampler";
       this._maxAnisotropy = 1;
       this.destroyed = false;
-      e = { ...TextureStyle.defaultOptions, ...e };
-      this.addressMode = e.addressMode;
-      this.addressModeU = e.addressModeU ?? this.addressModeU;
-      this.addressModeV = e.addressModeV ?? this.addressModeV;
-      this.addressModeW = e.addressModeW ?? this.addressModeW;
-      this.scaleMode = e.scaleMode;
-      this.magFilter = e.magFilter ?? this.magFilter;
-      this.minFilter = e.minFilter ?? this.minFilter;
-      this.mipmapFilter = e.mipmapFilter ?? this.mipmapFilter;
-      this.lodMinClamp = e.lodMinClamp;
-      this.lodMaxClamp = e.lodMaxClamp;
-      this.compare = e.compare;
-      this.maxAnisotropy = e.maxAnisotropy ?? 1;
+      options = { ...TextureStyle.defaultOptions, ...options };
+      this.addressMode = options.addressMode;
+      this.addressModeU = options.addressModeU ?? this.addressModeU;
+      this.addressModeV = options.addressModeV ?? this.addressModeV;
+      this.addressModeW = options.addressModeW ?? this.addressModeW;
+      this.scaleMode = options.scaleMode;
+      this.magFilter = options.magFilter ?? this.magFilter;
+      this.minFilter = options.minFilter ?? this.minFilter;
+      this.mipmapFilter = options.mipmapFilter ?? this.mipmapFilter;
+      this.lodMinClamp = options.lodMinClamp;
+      this.lodMaxClamp = options.lodMaxClamp;
+      this.compare = options.compare;
+      this.maxAnisotropy = options.maxAnisotropy ?? 1;
     }
-    set addressMode(e) {
-      this.addressModeU = e;
-      this.addressModeV = e;
-      this.addressModeW = e;
+    set addressMode(addressMode) {
+      this.addressModeU = addressMode;
+      this.addressModeV = addressMode;
+      this.addressModeW = addressMode;
     }
     get addressMode() {
       return this.addressModeU;
@@ -54,16 +54,16 @@ var initTextureStyle = __esm(() => {
     get wrapMode() {
       return this.addressMode;
     }
-    set scaleMode(e) {
-      this.magFilter = e;
-      this.minFilter = e;
-      this.mipmapFilter = e;
+    set scaleMode(scaleMode) {
+      this.magFilter = scaleMode;
+      this.minFilter = scaleMode;
+      this.mipmapFilter = scaleMode;
     }
     get scaleMode() {
       return this.magFilter;
     }
-    set maxAnisotropy(e) {
-      this._maxAnisotropy = Math.min(e, 16);
+    set maxAnisotropy(maxAnisotropy) {
+      this._maxAnisotropy = Math.min(maxAnisotropy, 16);
       if (this._maxAnisotropy > 1) {
         this.scaleMode = "linear";
       }
@@ -79,8 +79,8 @@ var initTextureStyle = __esm(() => {
       this.emit("change", this);
     }
     _generateResourceId() {
-      let e = `${this.addressModeU}-${this.addressModeV}-${this.addressModeW}-${this.magFilter}-${this.minFilter}-${this.mipmapFilter}-${this.lodMinClamp}-${this.lodMaxClamp}-${this.compare}-${this._maxAnisotropy}`;
-      this._sharedResourceId = createResourceIdFromString(e);
+      let key = `${this.addressModeU}-${this.addressModeV}-${this.addressModeW}-${this.magFilter}-${this.minFilter}-${this.mipmapFilter}-${this.lodMinClamp}-${this.lodMaxClamp}-${this.compare}-${this._maxAnisotropy}`;
+      this._sharedResourceId = createResourceIdFromString(key);
       return this._resourceId;
     }
     destroy() {

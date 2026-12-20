@@ -16,33 +16,54 @@ var LightMaskRenderer = class {
   _colors = new Map();
   _rf7a6f568d4a9e9;
   _count = 0;
-  add(e, t, r, a) {
-    if (this._count === 0 && t === 0) return;
-    let s = this._layers.children[this._count++] ?? this._layers.addChild(new Sprite());
-    s.visible = true;
-    s.texture = e;
-    s.position.set(a.tx, a.ty);
-    s.scale.set(a.a, a.d);
-    s.alpha = r;
-    s.tint = 0;
-    if (t === 0) {
-      if (s.filters?.length) {
-        s.filters = null;
+  add(texture, color, alpha, transform) {
+    if (this._count === 0 && color === 0) return;
+    let sprite = this._layers.children[this._count++] ?? this._layers.addChild(new Sprite());
+    sprite.visible = true;
+    sprite.texture = texture;
+    sprite.position.set(transform.tx, transform.ty);
+    sprite.scale.set(transform.a, transform.d);
+    sprite.alpha = alpha;
+    sprite.tint = 0;
+    if (color === 0) {
+      if (sprite.filters?.length) {
+        sprite.filters = null;
       }
     } else {
-      let o = this._colors.get(t);
-      if (o == null) {
-        o = createColorMatrixRenderFilter([0, 0, 0, 0, t, 0, 0, 0, 0, t, 0, 0, 0, 0, t, 0, 0, 0, 1, 0]);
-        this._colors.set(t, o);
+      let colorFilter = this._colors.get(color);
+      if (colorFilter == null) {
+        colorFilter = createColorMatrixRenderFilter([
+          0,
+          0,
+          0,
+          0,
+          color,
+          0,
+          0,
+          0,
+          0,
+          color,
+          0,
+          0,
+          0,
+          0,
+          color,
+          0,
+          0,
+          0,
+          1,
+          0,
+        ]);
+        this._colors.set(color, colorFilter);
       }
-      if (s.filters?.[0] !== o) {
-        s.filters = [o];
+      if (sprite.filters?.[0] !== colorFilter) {
+        sprite.filters = [colorFilter];
       }
     }
   }
-  render(e) {
+  render(displayObject) {
     let applicationRenderer = getApplicationRenderer();
-    let pixiContainer = e.getPixiContainer();
+    let pixiContainer = displayObject.getPixiContainer();
     let filters = pixiContainer.filters;
     try {
       applicationRenderer.render({
@@ -56,16 +77,16 @@ var LightMaskRenderer = class {
     } finally {
       pixiContainer.filters = filters?.slice() ?? null;
       for (let i = 0; i < this._count; i++) {
-        let o = this._layers.children[i];
-        o.texture = Texture.EMPTY;
-        o.visible = false;
+        let layer = this._layers.children[i];
+        layer.texture = Texture.EMPTY;
+        layer.visible = false;
       }
       this._count = 0;
     }
   }
   dispose() {
     this._layers.destroy({ children: true });
-    for (let e of this._colors.values()) e.destroy();
+    for (let colorFilter of this._colors.values()) colorFilter.destroy();
     this._rf7a6f568d4a9e9.destroy();
     this._mask.destroy(true);
     this.output.destroy(true);

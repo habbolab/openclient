@@ -35,11 +35,14 @@ var EnforceCategoryCtrl = class {
     }
     let childByName2 = this._window.findChildByName("category");
     this._visibleAndSelectableCategories = [];
-    for (let s of this._navigator.data.visibleCategories)
-      if (!s.automatic && (!s.staffOnly || this._navigator.sessionData.hasSecurity(SecurityLevelEnum.COMMUNITY))) {
-        this._visibleAndSelectableCategories.push(s);
+    for (let category of this._navigator.data.visibleCategories)
+      if (
+        !category.automatic &&
+        (!category.staffOnly || this._navigator.sessionData.hasSecurity(SecurityLevelEnum.COMMUNITY))
+      ) {
+        this._visibleAndSelectableCategories.push(category);
       }
-    childByName2?.populate(this._visibleAndSelectableCategories.map((s) => s.visibleName));
+    childByName2?.populate(this._visibleAndSelectableCategories.map((category) => category.visibleName));
     if (childByName2 != null) {
       childByName2.selection = 0;
     }
@@ -49,16 +52,16 @@ var EnforceCategoryCtrl = class {
     this._modalDialog = null;
     this._window = null;
   }
-  windowProcedure = __name((e, t) => {
+  windowProcedure = __name((event, target) => {
     if (this._navigator != null) {
-      if (e.type === WindowMouseEvent.CLICK) {
-        if (t.name === "ok") {
-          let r = this._visibleAndSelectableCategories[Math.max(0, this._categorySelection)] ?? null;
-          if (r != null) {
+      if (event.type === WindowMouseEvent.CLICK) {
+        if (target.name === "ok") {
+          let category = this._visibleAndSelectableCategories[Math.max(0, this._categorySelection)] ?? null;
+          if (category != null) {
             this._navigator.communication.connection.send(
               new UpdateRoomCategoryAndTradeSettingsComposer(
                 this._navigator.data.currentRoomId,
-                r.nodeId,
+                category.nodeId,
                 this._tradeModeSelection,
               ),
             );
@@ -67,13 +70,13 @@ var EnforceCategoryCtrl = class {
         }
         return;
       }
-      if (e.type === WindowEvent.WINDOW_EVENT_SELECTED)
-        switch (t.name) {
+      if (event.type === WindowEvent.WINDOW_EVENT_SELECTED)
+        switch (target.name) {
           case "category":
-            this._categorySelection = t.selection;
+            this._categorySelection = target.selection;
             break;
           case "trade_mode":
-            this._tradeModeSelection = t.selection;
+            this._tradeModeSelection = target.selection;
             break;
         }
     }

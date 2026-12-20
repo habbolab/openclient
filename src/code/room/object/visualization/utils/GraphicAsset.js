@@ -14,20 +14,20 @@ var GraphicAsset = class GraphicAsset {
   _width = 0;
   _height = 0;
   _initialized = true;
-  static allocate(e, t, soundAsset, a, s, o, d, c = false) {
-    let f = this._pool.pop() ?? new GraphicAsset();
-    f._assetName = e;
-    f._libraryAssetName = t;
-    f._asset = soundAsset instanceof BitmapDataAsset ? soundAsset : null;
-    f._flipH = a;
-    f._flipV = s;
-    f._offsetX = o | 0;
-    f._offsetY = d | 0;
-    f._usesPalette = c;
-    f._width = 0;
-    f._height = 0;
-    f._initialized = f._asset == null;
-    return f;
+  static allocate(assetName, libraryAssetName, soundAsset, flipH, flipV, offsetX, offsetY, usesPalette = false) {
+    let graphicAsset = this._pool.pop() ?? new GraphicAsset();
+    graphicAsset._assetName = assetName;
+    graphicAsset._libraryAssetName = libraryAssetName;
+    graphicAsset._asset = soundAsset instanceof BitmapDataAsset ? soundAsset : null;
+    graphicAsset._flipH = flipH;
+    graphicAsset._flipV = flipV;
+    graphicAsset._offsetX = offsetX | 0;
+    graphicAsset._offsetY = offsetY | 0;
+    graphicAsset._usesPalette = usesPalette;
+    graphicAsset._width = 0;
+    graphicAsset._height = 0;
+    graphicAsset._initialized = graphicAsset._asset == null;
+    return graphicAsset;
   }
   recycle() {
     this._assetName = "";

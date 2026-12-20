@@ -37,7 +37,7 @@ var ClubBuyItem = class {
     let catalog = this.catalog;
     catalog?.showPurchaseConfirmation(this._offer, this._page.pageId, "", 1, null);
   }, "onBuy");
-  getAssetXML(e) {
-    return this.catalog?.assets.getAssetByName(e)?.content ?? null;
+  getAssetXML(assetName) {
+    return this.catalog?.assets.getAssetByName(assetName)?.content ?? null;
   }
 };

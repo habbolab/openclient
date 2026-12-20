@@ -62,16 +62,16 @@ var VariableHolderPreviewer = class VariableHolderPreviewer {
   setFurniByObjectId(shownObjectId) {
     if (shownObjectId === this._shownObjectId || -shownObjectId === this._shownObjectId) return;
     this.clearPreviewer();
-    let t = RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE;
+    let objectCategory = RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE;
     if (shownObjectId < 0) {
       shownObjectId = -shownObjectId;
-      t = RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM;
+      objectCategory = RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM;
     }
     let roomEngine = this._controller.roomEvents.roomEngine;
     let roomObjectImage = roomEngine.getRoomObjectImage(
       roomEngine.activeRoomId,
       shownObjectId,
-      t,
+      objectCategory,
       new Vector3d(180),
       64,
       null,

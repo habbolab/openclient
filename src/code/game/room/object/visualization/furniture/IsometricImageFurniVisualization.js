@@ -16,32 +16,32 @@ var IsometricImageFurniVisualization = class IsometricImageFurniVisualization ex
   get hasThumbnailImage() {
     return this._thumbnailImageNormal != null;
   }
-  setThumbnailImages(thumbnailImageNormal, t = null) {
+  setThumbnailImages(thumbnailImageNormal, thumbnailImageSmall = null) {
     this._thumbnailImageNormal = thumbnailImageNormal;
-    this._thumbnailImageSmall = t ?? thumbnailImageNormal;
+    this._thumbnailImageSmall = thumbnailImageSmall ?? thumbnailImageNormal;
     this._thumbnailChanged = true;
   }
-  updateModel(e) {
-    let t = super.updateModel(e);
+  updateModel(scale) {
+    let modelChanged = super.updateModel(scale);
     return this.object == null || (!this._thumbnailChanged && this._thumbnailDirection === this.direction)
-      ? t
+      ? modelChanged
       : (this.refreshThumbnail(), true);
   }
-  getSpriteAssetName(e, t) {
+  getSpriteAssetName(scale, layerId) {
     return this._thumbnailImageNormal == null ||
-      this.getSpriteTag(e, this.direction, t) !== IsometricImageFurniVisualization.THUMBNAIL_SPRITE_TAG
-      ? super.getSpriteAssetName(e, t)
-      : this.getThumbnailAssetName(e);
+      this.getSpriteTag(scale, this.direction, layerId) !== IsometricImageFurniVisualization.THUMBNAIL_SPRITE_TAG
+      ? super.getSpriteAssetName(scale, layerId)
+      : this.getThumbnailAssetName(scale);
   }
-  getThumbnailAssetName(e) {
+  getThumbnailAssetName(scale) {
     if (this._thumbnailAssetNameSmall == null && this.object != null) {
       this._thumbnailAssetNameSmall = this.getFullThumbnailAssetName(this.object.getId(), 32);
       this._thumbnailAssetNameNormal = this.getFullThumbnailAssetName(this.object.getId(), 64);
     }
-    return e === 32 ? (this._thumbnailAssetNameSmall ?? "") : (this._thumbnailAssetNameNormal ?? "");
+    return scale === 32 ? (this._thumbnailAssetNameSmall ?? "") : (this._thumbnailAssetNameNormal ?? "");
   }
-  getFullThumbnailAssetName(e, t) {
-    return [this.type, e, "thumb", t].join("_");
+  getFullThumbnailAssetName(objectId, size) {
+    return [this.type, objectId, "thumb", size].join("_");
   }
   refreshThumbnail() {
     if (this.assetCollection != null) {
@@ -59,17 +59,18 @@ var IsometricImageFurniVisualization = class IsometricImageFurniVisualization ex
       this._thumbnailDirection = this.direction;
     }
   }
-  addThumbnailAsset(bitmapData, t) {
+  addThumbnailAsset(bitmapData, scale) {
     for (let i = 0; i < this.spriteCount; i++) {
-      if (this.getSpriteTag(t, this.direction, i) !== IsometricImageFurniVisualization.THUMBNAIL_SPRITE_TAG) continue;
-      let a = `${this.getSpriteAssetNameWithoutFrame(t, i, false)}${this.getFrameNumber(t, i)}`;
-      let asset = this.getAsset(a, i);
+      if (this.getSpriteTag(scale, this.direction, i) !== IsometricImageFurniVisualization.THUMBNAIL_SPRITE_TAG)
+        continue;
+      let assetName = `${this.getSpriteAssetNameWithoutFrame(scale, i, false)}${this.getFrameNumber(scale, i)}`;
+      let asset = this.getAsset(assetName, i);
       if (asset == null) return;
-      let o = this.generateTransformedThumbnail(bitmapData, asset);
-      let thumbnailAssetName = this.getThumbnailAssetName(t);
+      let transformedThumbnail = this.generateTransformedThumbnail(bitmapData, asset);
+      let thumbnailAssetName = this.getThumbnailAssetName(scale);
       this.clearThumbnailSpriteAssets();
       this.assetCollection?.disposeAsset(thumbnailAssetName);
-      this.assetCollection?.addAsset(thumbnailAssetName, o, true, asset.offsetX, asset.offsetY);
+      this.assetCollection?.addAsset(thumbnailAssetName, transformedThumbnail, true, asset.offsetX, asset.offsetY);
       return;
     }
   }
@@ -83,25 +84,25 @@ var IsometricImageFurniVisualization = class IsometricImageFurniVisualization ex
   }
   generateTransformedThumbnail(bitmapData, graphicAsset) {
     let flashMatrix = new FlashMatrix();
-    let s = graphicAsset.width / bitmapData.width;
+    let scaleFactor = graphicAsset.width / bitmapData.width;
     switch (this.direction) {
       case 2:
-        flashMatrix.a = s;
-        flashMatrix.b = -0.5 * s;
+        flashMatrix.a = scaleFactor;
+        flashMatrix.b = -0.5 * scaleFactor;
         flashMatrix.c = 0;
-        flashMatrix.d = s * 1.1;
-        flashMatrix.ty = 0.5 * s * bitmapData.width;
+        flashMatrix.d = scaleFactor * 1.1;
+        flashMatrix.ty = 0.5 * scaleFactor * bitmapData.width;
         break;
       case 0:
       case 4:
-        flashMatrix.a = s;
-        flashMatrix.b = 0.5 * s;
+        flashMatrix.a = scaleFactor;
+        flashMatrix.b = 0.5 * scaleFactor;
         flashMatrix.c = 0;
-        flashMatrix.d = s * 1.1;
+        flashMatrix.d = scaleFactor * 1.1;
         break;
       default:
-        flashMatrix.a = s;
-        flashMatrix.d = s;
+        flashMatrix.a = scaleFactor;
+        flashMatrix.d = scaleFactor;
         break;
     }
     if (this._hasOutline) {

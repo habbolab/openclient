@@ -3,109 +3,109 @@ var DER = class DER {
     __name(this, "DER");
   }
   static indent = "";
-  static parse(e, t = null) {
-    let r = e.readUnsignedByte();
-    let a = (r & 32) !== 0;
-    r &= 31;
-    let s = e.readUnsignedByte();
-    if (s >= 128) {
-      let o = s & 127;
-      for (s = 0; o-- > 0;) s = (s << 8) | e.readUnsignedByte();
+  static parse(input, template = null) {
+    let typeTag = input.readUnsignedByte();
+    let isConstructed = (typeTag & 32) !== 0;
+    typeTag &= 31;
+    let length = input.readUnsignedByte();
+    if (length >= 128) {
+      let o = length & 127;
+      for (length = 0; o-- > 0;) length = (length << 8) | input.readUnsignedByte();
     }
-    switch (r) {
+    switch (typeTag) {
       case 0:
       case 16: {
-        let o = e.position + s;
-        let sequence = new Sequence(r, s);
-        let c = Array.isArray(t) ? [...t] : null;
-        for (; e.position < o;) {
-          let f = c?.shift();
-          for (; f?.optional && Array.isArray(f.value) !== DER.isConstructedType(e);) {
-            sequence.push(f.defaultValue ?? null);
-            sequence[String(f.name)] = f.defaultValue ?? null;
-            f = c?.shift();
+        let o = input.position + length;
+        let sequence = new Sequence(typeTag, length);
+        let remainingTemplate = Array.isArray(template) ? [...template] : null;
+        for (; input.position < o;) {
+          let templateItem = remainingTemplate?.shift();
+          for (; templateItem?.optional && Array.isArray(templateItem.value) !== DER.isConstructedType(input);) {
+            sequence.push(templateItem.defaultValue ?? null);
+            sequence[String(templateItem.name)] = templateItem.defaultValue ?? null;
+            templateItem = remainingTemplate?.shift();
           }
-          if (f != null) {
-            let l = String(f.name ?? "");
-            if (f.extract) {
-              let _ = DER.peekElementLength(e);
+          if (templateItem != null) {
+            let itemName = String(templateItem.name ?? "");
+            if (templateItem.extract) {
+              let elementLength = DER.peekElementLength(input);
               let byteArray = new ByteArray();
-              e.readBytes(byteArray, 0, _);
-              sequence[`${l}_bin`] = byteArray;
+              input.readBytes(byteArray, 0, elementLength);
+              sequence[`${itemName}_bin`] = byteArray;
               byteArray.position = 0;
-              e.position -= _;
+              input.position -= elementLength;
             }
-            let b = DER.parse(e, f.value ?? null);
-            sequence.push(b);
-            sequence[l] = b;
-          } else sequence.push(DER.parse(e));
+            let parsedItem = DER.parse(input, templateItem.value ?? null);
+            sequence.push(parsedItem);
+            sequence[itemName] = parsedItem;
+          } else sequence.push(DER.parse(input));
         }
         return sequence;
       }
       case 17: {
-        let o = e.position + s;
-        let derSet = new DerSet(r, s);
-        for (; e.position < o;) derSet.push(DER.parse(e));
+        let o = input.position + length;
+        let derSet = new DerSet(typeTag, length);
+        for (; input.position < o;) derSet.push(DER.parse(input));
         return derSet;
       }
       case 2: {
         let byteArray = new ByteArray();
-        e.readBytes(byteArray, 0, s);
+        input.readBytes(byteArray, 0, length);
         byteArray.position = 0;
-        return new Integer(r, s, byteArray);
+        return new Integer(typeTag, length, byteArray);
       }
       case 6: {
         let byteArray = new ByteArray();
-        e.readBytes(byteArray, 0, s);
+        input.readBytes(byteArray, 0, length);
         byteArray.position = 0;
-        return new ObjectIdentifier(r, s, byteArray);
+        return new ObjectIdentifier(typeTag, length, byteArray);
       }
       case 3:
-        if ((e.toUint8Array()[e.position] ?? 0) === 0) {
-          e.position++;
-          s--;
+        if ((input.toUint8Array()[input.position] ?? 0) === 0) {
+          input.position++;
+          length--;
         }
       case 4: {
-        let byteString = new ByteString(r, s);
-        e.readBytes(byteString, 0, s);
+        let byteString = new ByteString(typeTag, length);
+        input.readBytes(byteString, 0, length);
         return byteString;
       }
       case 5:
         return null;
       case 19: {
-        let printableString = new PrintableString(r, s);
-        printableString.setString(e.readUTFBytes(s));
+        let printableString = new PrintableString(typeTag, length);
+        printableString.setString(input.readUTFBytes(length));
         return printableString;
       }
       case 20:
       case 34: {
-        let printableString = new PrintableString(r, s);
-        printableString.setString(e.readUTFBytes(s));
+        let printableString = new PrintableString(typeTag, length);
+        printableString.setString(input.readUTFBytes(length));
         return printableString;
       }
       case 23: {
-        let utcTime = new UTCTime(r, s);
-        utcTime.setUTCTime(e.readUTFBytes(s));
+        let utcTime = new UTCTime(typeTag, length);
+        utcTime.setUTCTime(input.readUTFBytes(length));
         return utcTime;
       }
       default: {
-        let byteString = new ByteString(r, s);
-        if (a) {
+        let byteString = new ByteString(typeTag, length);
+        if (isConstructed) {
           let byteArray = new ByteArray();
-          for (e.readBytes(byteArray, 0, s), byteArray.position = 0; byteArray.bytesAvailable > 0;)
+          for (input.readBytes(byteArray, 0, length), byteArray.position = 0; byteArray.bytesAvailable > 0;)
             byteString.writeBytes(DER.parse(byteArray) ?? new ByteArray());
           byteString.position = 0;
           return byteString;
         }
-        e.readBytes(byteString, 0, s);
+        input.readBytes(byteString, 0, length);
         return byteString;
       }
     }
   }
-  static wrapDER(e, t) {
+  static wrapDER(typeTag, content) {
     let byteArray = new ByteArray();
-    let length = t.length;
-    byteArray.writeByte(e);
+    let length = content.length;
+    byteArray.writeByte(typeTag);
     if (length < 128) {
       byteArray.writeByte(length);
     } else {
@@ -133,23 +133,23 @@ var DER = class DER {
         }
       }
     }
-    byteArray.writeBytes(t);
+    byteArray.writeBytes(content);
     byteArray.position = 0;
     return byteArray;
   }
-  static peekElementLength(e) {
-    let position = e.position;
-    e.position++;
-    let r = e.readUnsignedByte();
-    if (r >= 128) {
-      let a = r & 127;
-      for (r = 0; a-- > 0;) r = (r << 8) | e.readUnsignedByte();
+  static peekElementLength(input) {
+    let position = input.position;
+    input.position++;
+    let elementLength = input.readUnsignedByte();
+    if (elementLength >= 128) {
+      let lengthByteCount = elementLength & 127;
+      for (elementLength = 0; lengthByteCount-- > 0;) elementLength = (elementLength << 8) | input.readUnsignedByte();
     }
-    r += e.position - position;
-    e.position = position;
-    return r;
+    elementLength += input.position - position;
+    input.position = position;
+    return elementLength;
   }
-  static isConstructedType(e) {
-    return ((e.toUint8Array()[e.position] ?? 0) & 32) !== 0;
+  static isConstructedType(input) {
+    return ((input.toUint8Array()[input.position] ?? 0) & 32) !== 0;
   }
 };

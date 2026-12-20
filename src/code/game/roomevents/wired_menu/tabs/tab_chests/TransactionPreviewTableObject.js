@@ -9,8 +9,8 @@ var TransactionPreviewTableObject = class {
   get identifier() {
     return `${this._transactionInfo.transactionId}`;
   }
-  getTableCell(e) {
-    switch (e) {
+  getTableCell(column) {
+    switch (column) {
       case WiredMenuChestsTab.LOG_COLUMN_TYPE:
         return new TableCell(
           TableCell.TYPE_TEXT,
@@ -45,27 +45,37 @@ var TransactionPreviewTableObject = class {
   isUpdated(e) {
     return false;
   }
-  summarize(e, t) {
-    return e <= 0 && t <= 0
+  summarize(furniCount, coinsCount) {
+    return furniCount <= 0 && coinsCount <= 0
       ? "-"
-      : e > 0 && t === 0
-        ? this.localization.getLocalizationWithParams("wiredmenu.chests.room_logs.only_furni", "", "amount", `${e}`)
-        : e === 0 && t > 0
-          ? this.localization.getLocalizationWithParams("wiredmenu.chests.room_logs.only_coins", "", "amount", `${t}`)
+      : furniCount > 0 && coinsCount === 0
+        ? this.localization.getLocalizationWithParams(
+            "wiredmenu.chests.room_logs.only_furni",
+            "",
+            "amount",
+            `${furniCount}`,
+          )
+        : furniCount === 0 && coinsCount > 0
+          ? this.localization.getLocalizationWithParams(
+              "wiredmenu.chests.room_logs.only_coins",
+              "",
+              "amount",
+              `${coinsCount}`,
+            )
           : this.localization.getLocalizationWithParams(
               "wiredmenu.chests.room_logs.furni_and_coins",
               "",
               "amount",
-              `${e}`,
+              `${furniCount}`,
               "amount2",
-              `${t}`,
+              `${coinsCount}`,
             );
   }
   onClickUsername = __name(() => {
     this._chestsTab.controller.send(new GetExtendedProfileMessageComposer(this._transactionInfo.userId, true));
   }, "onClickUsername");
-  localize(e) {
-    return this._chestsTab.controller.localizationManager.getLocalization(`wiredmenu.chests.${e}`);
+  localize(key) {
+    return this._chestsTab.controller.localizationManager.getLocalization(`wiredmenu.chests.${key}`);
   }
   get localization() {
     return this._chestsTab.controller.localizationManager;

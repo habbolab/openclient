@@ -62,18 +62,18 @@ var MintInventoryListTab = class MintInventoryListTab {
   get activeWallet() {
     return this._collectiblesView.activeWallet;
   }
-  set activeWallet(e) {
+  set activeWallet(walletAddress) {
     this._waitingForWallets = false;
-    if (e != null) {
+    if (walletAddress != null) {
       this._waitingForMintTokenCount = true;
-      this._collectiblesController.send(new GetCollectibleMintTokensMessageComposer(e));
+      this._collectiblesController.send(new GetCollectibleMintTokensMessageComposer(walletAddress));
     }
     this.updateReadyState(true);
     if (this.stampPurchasingContainer != null) {
-      this.stampPurchasingContainer.visible = e != null;
+      this.stampPurchasingContainer.visible = walletAddress != null;
     }
     if (this.noWalletContainer != null) {
-      this.noWalletContainer.visible = e == null;
+      this.noWalletContainer.visible = walletAddress == null;
     }
   }
   onInventoryInitialize(event) {
@@ -82,15 +82,18 @@ var MintInventoryListTab = class MintInventoryListTab {
       this.updateReadyState(true);
     }
   }
-  amountChangedForItem(e, t, r) {
-    if (!(e !== InventoryCategory.FURNITURE || !this._isReady || this._items.length === 0))
-      for (let a of this._items) {
-        let item = a.item;
-        if (((item.itemType === "i" && r) || (item.itemType === "s" && !r)) && item.itemTypeId === t) {
+  amountChangedForItem(category, itemTypeId, isWallItem) {
+    if (!(category !== InventoryCategory.FURNITURE || !this._isReady || this._items.length === 0))
+      for (let itemRenderer of this._items) {
+        let item = itemRenderer.item;
+        if (
+          ((item.itemType === "i" && isWallItem) || (item.itemType === "s" && !isWallItem)) &&
+          item.itemTypeId === itemTypeId
+        ) {
           let idsInInventory = this.getIdsInInventory(item);
-          a.renderableItem.amount = idsInInventory.length;
-          a.updateVisuals();
-          if (a === this._selectedItem) {
+          itemRenderer.renderableItem.amount = idsInInventory.length;
+          itemRenderer.updateVisuals();
+          if (itemRenderer === this._selectedItem) {
             this.reloadPreview();
           }
           return;
@@ -105,18 +108,18 @@ var MintInventoryListTab = class MintInventoryListTab {
       this.initMintItemPreview();
     }
   }
-  update(e) {
+  update(deltaTime) {
     if (!this._disposed) {
       if (this._isReady) {
-        let t = 20 * (e / 1e3);
+        let t = 20 * (deltaTime / 1e3);
         if (this._rotatingStar != null) {
           this._rotatingStar.rotation += t;
           this._rotatingStar.rotation %= 360;
           this._rotatingStar.invalidate();
         }
-        this.updateProgressBar(false, e);
+        this.updateProgressBar(false, deltaTime);
       } else if (this._loadingIcon != null) {
-        let t = 90 * (e / 1e3);
+        let t = 90 * (deltaTime / 1e3);
         this._loadingIcon.rotation += t;
         this._loadingIcon.rotation %= 360;
         this._loadingIcon.invalidate();
@@ -146,25 +149,25 @@ var MintInventoryListTab = class MintInventoryListTab {
       new CollectibleMintTokenOffersMessageEvent(this.onMintTokenOffersMessage),
       new CollectibleMintableItemResultMessageEvent(this.onMintItemResult),
     ];
-    for (let e of this._messageEvents) this._collectiblesController.addMessageEvent(e);
+    for (let messageEvent of this._messageEvents) this._collectiblesController.addMessageEvent(messageEvent);
   }
-  updateReadyState(e) {
-    let t =
+  updateReadyState(reloadPreview) {
+    let isLoaded =
       !this._waitingForWallets &&
       !this._waitingForFurniInventory &&
       !this._waitingForMintableItemTypes &&
       !this._waitingForMintingEnabled &&
       !this._waitingForMintTokenCount;
-    if (t) {
+    if (isLoaded) {
       if (!this._isReady && !this._itemsPopulated) {
         this.populateItems(this._mintableProductItems);
       } else {
-        if (e) {
+        if (reloadPreview) {
           this.reloadPreview();
         }
       }
     }
-    this._isReady = t;
+    this._isReady = isLoaded;
     if (this.loadedContainer != null) {
       this.loadedContainer.visible = this._isReady;
     }
@@ -172,45 +175,45 @@ var MintInventoryListTab = class MintInventoryListTab {
       this.loadingContainer.visible = !this._isReady;
     }
   }
-  onCollectibleMintTokensMessage = __name((e) => {
-    let t = ClassUtils.getParserAs(e, CollectibleMintTokenCountMessageEventParser);
-    if (t != null) {
+  onCollectibleMintTokensMessage = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, CollectibleMintTokenCountMessageEventParser);
+    if (parser != null) {
       this._waitingForMintTokenCount = false;
-      this._totalMintTokens = t?.totalTokens ?? 0;
+      this._totalMintTokens = parser?.totalTokens ?? 0;
       if (this.mintTokenBalanceText != null) {
         this.mintTokenBalanceText.caption = `${this._totalMintTokens}`;
       }
       this.updateReadyState(true);
     }
   }, "onCollectibleMintTokensMessage");
-  onCollectibleMintingEnabledMessage = __name((e) => {
-    let t = ClassUtils.getParserAs(e, CollectibleMintingEnabledMessageEventParser);
-    if (t != null) {
+  onCollectibleMintingEnabledMessage = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, CollectibleMintingEnabledMessageEventParser);
+    if (parser != null) {
       this._waitingForMintingEnabled = false;
-      this._mintingEnabled = t?.enabled ?? false;
+      this._mintingEnabled = parser?.enabled ?? false;
       this.updateReadyState(true);
     }
   }, "onCollectibleMintingEnabledMessage");
-  onCollectableMintableItemTypesMessage = __name((e) => {
-    let t = ClassUtils.getParserAs(e, CollectableMintableItemTypesMessageEventParser);
-    if (t != null) {
+  onCollectableMintableItemTypesMessage = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, CollectableMintableItemTypesMessageEventParser);
+    if (parser != null) {
       this._waitingForMintableItemTypes = false;
-      this._mintableProductItems = t?.collectibleProductItems ?? [];
+      this._mintableProductItems = parser?.collectibleProductItems ?? [];
       this.updateReadyState(true);
     }
   }, "onCollectableMintableItemTypesMessage");
-  onMintTokenOffersMessage = __name((e) => {
-    let t = ClassUtils.getParserAs(e, CollectibleMintTokenOffersMessageEventParser);
-    if (t == null) return;
-    this._tokenOffers = t?.tokenOffers ?? [];
-    let r = this._tokenOffers.map((a) => `${a.amountTokens}`);
-    this.stampsPurchaseDropdown?.populateWithVector(r);
-    if (r.length > 0 && this.stampsPurchaseDropdown != null) {
+  onMintTokenOffersMessage = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, CollectibleMintTokenOffersMessageEventParser);
+    if (parser == null) return;
+    this._tokenOffers = parser?.tokenOffers ?? [];
+    let tokenAmounts = this._tokenOffers.map((tokenOffer) => `${tokenOffer.amountTokens}`);
+    this.stampsPurchaseDropdown?.populateWithVector(tokenAmounts);
+    if (tokenAmounts.length > 0 && this.stampsPurchaseDropdown != null) {
       this.stampsPurchaseDropdown.selection = 0;
       this.onSelectTokenOffer({});
     }
   }, "onMintTokenOffersMessage");
-  onSelectTokenOffer = __name((e) => {
+  onSelectTokenOffer = __name((event) => {
     let selectedTokenOffer = this.selectedTokenOffer;
     if (selectedTokenOffer != null) {
       if (this.silverCost != null) {
@@ -227,7 +230,7 @@ var MintInventoryListTab = class MintInventoryListTab {
     let selection = this.stampsPurchaseDropdown?.selection ?? -1;
     return selection < 0 || selection >= this._tokenOffers.length ? null : (this._tokenOffers[selection] ?? null);
   }
-  onBuyStampsClicked = __name((e) => {
+  onBuyStampsClicked = __name((event) => {
     let selectedTokenOffer = this.selectedTokenOffer;
     let activeWallet = this._collectiblesView.activeWallet;
     if (selectedTokenOffer == null || activeWallet == null) return;
@@ -249,18 +252,18 @@ var MintInventoryListTab = class MintInventoryListTab {
     this.stampBuyButton?.disable();
     this._collectiblesController.send(new GetMintTokenOffersMessageComposer());
   }
-  populateItems(e) {
-    for (let t of e) {
-      let r = this._inventoryGridItemTemplate?.clone();
-      if (r == null) continue;
+  populateItems(mintableItems) {
+    for (let item of mintableItems) {
+      let gridItem = this._inventoryGridItemTemplate?.clone();
+      if (gridItem == null) continue;
       let mintInventoryItemRenderer = new MintInventoryItemRenderer(
         this._collectiblesController,
-        t,
-        r,
+        item,
+        gridItem,
         this,
-        this.getIdsInInventory(t).length,
+        this.getIdsInInventory(item).length,
       );
-      this._inventoryItemGrid?.addGridItem(r);
+      this._inventoryItemGrid?.addGridItem(gridItem);
       this._items.push(mintInventoryItemRenderer);
     }
     this._itemsPopulated = true;
@@ -274,14 +277,14 @@ var MintInventoryListTab = class MintInventoryListTab {
     }
   }
   getIdsInInventory(collectiblesProductItem) {
-    let t = false;
-    if (collectiblesProductItem.itemType === "i") t = true;
+    let isWallItem = false;
+    if (collectiblesProductItem.itemType === "i") isWallItem = true;
     else if (collectiblesProductItem.itemType !== "s") return [];
     return (
       this._collectiblesController.inventory.getNonRentedInventoryIds(
         InventoryCategory.FURNITURE,
         collectiblesProductItem.itemTypeId,
-        t,
+        isWallItem,
       ) ?? []
     );
   }
@@ -298,15 +301,15 @@ var MintInventoryListTab = class MintInventoryListTab {
     }
     let renderableItem = selectedItem.renderableItem;
     let item = selectedItem.item;
-    let a = this._collectiblesView.activeWallet == null;
-    let s = renderableItem.amount === 0;
-    let o = this._totalMintTokens < item.price;
-    let d = this.isMintPeriodExpired();
+    let hasNoWallet = this._collectiblesView.activeWallet == null;
+    let hasNoFurni = renderableItem.amount === 0;
+    let notEnoughTokens = this._totalMintTokens < item.price;
+    let isPeriodExpired = this.isMintPeriodExpired();
     if (this.stampPricingText != null) {
       this.stampPricingText.caption = `${item.price}`;
     }
     if (this.noFurniNotification != null) {
-      this.noFurniNotification.visible = s;
+      this.noFurniNotification.visible = hasNoFurni;
     }
     if (item.regionLocked) {
       if (this.mintLockedText != null) {
@@ -330,27 +333,34 @@ var MintInventoryListTab = class MintInventoryListTab {
       }
     }
     this.updateProgressBar(true);
-    if (a || s || o || d || !this._mintingEnabled || this._mintInProgress) {
+    if (
+      hasNoWallet ||
+      hasNoFurni ||
+      notEnoughTokens ||
+      isPeriodExpired ||
+      !this._mintingEnabled ||
+      this._mintInProgress
+    ) {
       this.collectButton?.disable();
     } else {
       this.collectButton?.enable();
     }
   }
-  onCollectClicked = __name((e) => {
+  onCollectClicked = __name((event) => {
     this.collectButton?.disable();
-    let t = this._collectiblesController.windowManager.confirm(
+    let confirmDialog = this._collectiblesController.windowManager.confirm(
       "${shop.minting.confirm.title}",
       "${shop.minting.confirm.description}",
       0,
       this.onCollectConfirmDialogConfirm,
     );
-    if (t != null) {
-      t.titleBarColor = 2763306;
+    if (confirmDialog != null) {
+      confirmDialog.titleBarColor = 2763306;
     }
   }, "onCollectClicked");
-  onCollectConfirmDialogConfirm = __name((e, t) => {
-    e.dispose();
-    if (t.type === WindowEvent.WINDOW_EVENT_OK) {
+  onCollectConfirmDialogConfirm = __name((dialog, event) => {
+    dialog.dispose();
+    if (event.type === WindowEvent.WINDOW_EVENT_OK) {
       let activeWallet = this._collectiblesView.activeWallet;
       if (this._selectedItem == null || activeWallet == null) return;
       let idsInInventory = this.getIdsInInventory(this._selectedItem.item);
@@ -360,50 +370,50 @@ var MintInventoryListTab = class MintInventoryListTab {
     }
     this.reloadPreview();
   }, "onCollectConfirmDialogConfirm");
-  onMintItemResult = __name((e) => {
-    let t = ClassUtils.getParserAs(e, CollectibleMintableItemResultMessageEventParser);
-    if (t == null) return;
-    let r = t?.mintResult === CollectibleMintableItemResultMessageEventParser.RESULT_SUCCESS;
+  onMintItemResult = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, CollectibleMintableItemResultMessageEventParser);
+    if (parser == null) return;
+    let isSuccess = parser?.mintResult === CollectibleMintableItemResultMessageEventParser.RESULT_SUCCESS;
     this._collectiblesController.catalog.events.dispatchEvent?.(
-      new CatalogEvent(r ? CatalogEvent.COLLECTIBLES_MINT_SUCCESS : CatalogEvent.COLLECTIBLES_MINT_FAIL),
+      new CatalogEvent(isSuccess ? CatalogEvent.COLLECTIBLES_MINT_SUCCESS : CatalogEvent.COLLECTIBLES_MINT_FAIL),
     );
     this._mintInProgress = false;
     this.reloadPreview();
   }, "onMintItemResult");
-  updateProgressBar(e = true, t = 0) {
-    this._progressUpdateElapsed += t;
+  updateProgressBar(force = true, deltaTime = 0) {
+    this._progressUpdateElapsed += deltaTime;
     if (
-      !(e || this._progressUpdateElapsed >= MintInventoryListTab.PROGRESS_BAR_UPDATE_THRESHOLD) ||
+      !(force || this._progressUpdateElapsed >= MintInventoryListTab.PROGRESS_BAR_UPDATE_THRESHOLD) ||
       this._selectedItem == null
     )
       return;
     this._progressUpdateElapsed = 0;
-    let a = this._selectedItem.item.startTime * 1e3;
-    let s = this._selectedItem.item.endTime * 1e3;
-    if (a > 0 && s > 0) {
-      let o = Date.now();
-      let d = Math.max(0, s - o);
-      let c = s - a;
-      let f = Math.min(1, d / c);
-      let l = f <= 0;
-      f = Math.max(0, f);
+    let startTime = this._selectedItem.item.startTime * 1e3;
+    let endTime = this._selectedItem.item.endTime * 1e3;
+    if (startTime > 0 && endTime > 0) {
+      let now = Date.now();
+      let remaining = Math.max(0, endTime - now);
+      let duration = endTime - startTime;
+      let remainingRatio = Math.min(1, remaining / duration);
+      let hasEnded = remainingRatio <= 0;
+      remainingRatio = Math.max(0, remainingRatio);
       let width = this.completionProgressBarPadded?.width ?? 0;
-      let _ = Math.floor(width * f);
+      let fillWidth = Math.floor(width * remainingRatio);
       if (this.completionProgressBarTop != null) {
-        this.completionProgressBarTop.width = _;
+        this.completionProgressBarTop.width = fillWidth;
       }
       if (this.completionProgressBarBottom != null) {
-        this.completionProgressBarBottom.width = _;
+        this.completionProgressBarBottom.width = fillWidth;
       }
       if (this.completionProgressBarText != null)
-        if (l) {
+        if (hasEnded) {
           this.completionProgressBarText.caption = this.localization.getLocalizationWithParams(
             "shop.minting.time_ended",
             "",
           );
           this.collectButton?.disable();
         } else {
-          let friendlyTime = FriendlyTime.getFriendlyTime(this.localization, d / 1e3);
+          let friendlyTime = FriendlyTime.getFriendlyTime(this.localization, remaining / 1e3);
           this.completionProgressBarText.caption = `${this.localization.getLocalizationWithParams("shop.minting.time_left", "")}: ${friendlyTime}`;
         }
     }
@@ -414,25 +424,25 @@ var MintInventoryListTab = class MintInventoryListTab {
   get localization() {
     return this._collectiblesController.localizationManager;
   }
-  onClickCreateWallet = __name((e) => {
+  onClickCreateWallet = __name((event) => {
     HabboWebTools.openWebPageAndMinimizeClient(this._collectiblesController.getProperty("nft.wallet.create.url"));
   }, "onClickCreateWallet");
-  onClickMoreInfo = __name((e) => {
+  onClickMoreInfo = __name((event) => {
     HabboWebTools.openWebPageAndMinimizeClient(
       this._collectiblesController.getProperty("web.settings.wallet.relativeUrl"),
     );
   }, "onClickMoreInfo");
   removeMessageEvents() {
     if (this._messageEvents != null) {
-      for (let e of this._messageEvents) {
-        this._collectiblesController.removeMessageEvent(e);
-        e.dispose();
+      for (let messageEvent of this._messageEvents) {
+        this._collectiblesController.removeMessageEvent(messageEvent);
+        messageEvent.dispose();
       }
       this._messageEvents = null;
     }
   }
   clearItems() {
-    for (let e of this._items) e.dispose();
+    for (let itemRenderer of this._items) itemRenderer.dispose();
     this._items = [];
     this._inventoryItemGrid?.destroyGridItems();
     this._itemsPopulated = false;

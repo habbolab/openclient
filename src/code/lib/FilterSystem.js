@@ -60,117 +60,126 @@ var initFilterSystem = __esm(() => {
     get activeBackTexture() {
       return this._activeFilterData?.backTexture;
     }
-    push(e) {
+    push(instruction) {
       let renderer = this.renderer;
-      let filters = e.filterEffect.filters;
-      let a = this._pushFilterData();
-      a.skip = false;
-      a.filters = filters;
-      a.container = e.container;
-      a.outputRenderSurface = renderer.renderTarget.renderSurface;
+      let filters = instruction.filterEffect.filters;
+      let filterData = this._pushFilterData();
+      filterData.skip = false;
+      filterData.filters = filters;
+      filterData.container = instruction.container;
+      filterData.outputRenderSurface = renderer.renderTarget.renderSurface;
       let source = renderer.renderTarget.renderTarget.colorTexture.source;
       let resolution = source.resolution;
       let antialias = source.antialias;
-      if (filters.every((l) => !l.enabled)) {
-        a.skip = true;
+      if (filters.every((filter) => !filter.enabled)) {
+        filterData.skip = true;
         return;
       }
-      let bounds = a.bounds;
-      this._calculateFilterArea(e, bounds);
-      this._calculateFilterBounds(a, renderer.renderTarget.rootViewPort, antialias, resolution, 1);
-      if (a.skip) return;
-      let f = this._getPreviousFilterData();
-      this._setupFilterTextures(a, bounds, renderer, f);
+      let bounds = filterData.bounds;
+      this._calculateFilterArea(instruction, bounds);
+      this._calculateFilterBounds(filterData, renderer.renderTarget.rootViewPort, antialias, resolution, 1);
+      if (filterData.skip) return;
+      let previousFilterData = this._getPreviousFilterData();
+      this._setupFilterTextures(filterData, bounds, renderer, previousFilterData);
     }
-    generateFilteredTexture({ texture: e, filters: t }) {
-      if (t.every((l) => !l.enabled)) return e;
-      let r = this._pushFilterData();
-      this._activeFilterData = r;
-      r.skip = false;
-      r.filters = t;
-      let source = e.source;
+    generateFilteredTexture({ texture, filters }) {
+      if (filters.every((filter) => !filter.enabled)) return texture;
+      let filterData = this._pushFilterData();
+      this._activeFilterData = filterData;
+      filterData.skip = false;
+      filterData.filters = filters;
+      let source = texture.source;
       let resolution = source.resolution;
       let antialias = source.antialias;
-      let bounds = r.bounds;
+      let bounds = filterData.bounds;
       bounds.clear();
-      bounds.addRect(e.frame);
-      this._calculateFilterBounds(r, bounds.rectangle, antialias, resolution, 0);
-      if (r.skip) {
+      bounds.addRect(texture.frame);
+      this._calculateFilterBounds(filterData, bounds.rectangle, antialias, resolution, 0);
+      if (filterData.skip) {
         this._popFilterData();
-        return e;
+        return texture;
       }
-      r.outputRenderSurface = TexturePool.getOptimalTexture({
+      filterData.outputRenderSurface = TexturePool.getOptimalTexture({
         width: bounds.width,
         height: bounds.height,
-        resolution: r.resolution,
-        antialias: r.antialias,
+        resolution: filterData.resolution,
+        antialias: filterData.antialias,
       });
-      r.backTexture = Texture.EMPTY;
-      r.inputTexture = e;
+      filterData.backTexture = Texture.EMPTY;
+      filterData.inputTexture = texture;
       this.renderer.renderTarget.finishRenderPass();
-      this._applyFiltersToTexture(r, true);
-      let outputRenderSurface = r.outputRenderSurface;
+      this._applyFiltersToTexture(filterData, true);
+      let outputRenderSurface = filterData.outputRenderSurface;
       outputRenderSurface.source.alphaMode = "premultiplied-alpha";
       this._popFilterData();
       return outputRenderSurface;
     }
     pop() {
       let renderer = this.renderer;
-      let t = this._popFilterData();
-      if (!t.skip) {
+      let filterData = this._popFilterData();
+      if (!filterData.skip) {
         renderer.globalUniforms.pop();
         renderer.renderTarget.finishRenderPass();
-        this._activeFilterData = t;
-        this._applyFiltersToTexture(t, false);
-        if (t.blendRequired) {
-          TexturePool.returnTexture(t.backTexture);
+        this._activeFilterData = filterData;
+        this._applyFiltersToTexture(filterData, false);
+        if (filterData.blendRequired) {
+          TexturePool.returnTexture(filterData.backTexture);
         }
-        TexturePool.returnTexture(t.inputTexture);
+        TexturePool.returnTexture(filterData.inputTexture);
       }
     }
-    getBackTexture(e, t, r) {
-      let resolution = e.colorTexture.source._resolution;
-      let optimalTexture = TexturePool.getOptimalTexture({ width: t.width, height: t.height, resolution });
-      let o = t.minX;
-      let d = t.minY;
-      if (r) {
-        o -= r.minX;
-        d -= r.minY;
+    getBackTexture(renderTarget, bounds, previousBounds) {
+      let resolution = renderTarget.colorTexture.source._resolution;
+      let optimalTexture = TexturePool.getOptimalTexture({ width: bounds.width, height: bounds.height, resolution });
+      let offsetX = bounds.minX;
+      let offsetY = bounds.minY;
+      if (previousBounds) {
+        offsetX -= previousBounds.minX;
+        offsetY -= previousBounds.minY;
       }
-      o = Math.floor(o * resolution);
-      d = Math.floor(d * resolution);
-      let c = Math.ceil(t.width * resolution);
-      let f = Math.ceil(t.height * resolution);
+      offsetX = Math.floor(offsetX * resolution);
+      offsetY = Math.floor(offsetY * resolution);
+      let pixelWidth = Math.ceil(bounds.width * resolution);
+      let pixelHeight = Math.ceil(bounds.height * resolution);
       this.renderer.renderTarget.copyToTexture(
-        e,
+        renderTarget,
         optimalTexture,
-        { x: o, y: d },
-        { width: c, height: f },
+        { x: offsetX, y: offsetY },
+        { width: pixelWidth, height: pixelHeight },
         { x: 0, y: 0 },
       );
       return optimalTexture;
     }
-    applyFilter(e, t, r, a) {
+    applyFilter(filter, input, output, clearMode) {
       let renderer = this.renderer;
       let activeFilterData = this._activeFilterData;
-      let c = activeFilterData.outputRenderSurface === r;
-      let f = this._findClosestFilterData();
-      let l = f
-        ? f.inputTexture.source._resolution
+      let isFinalTarget = activeFilterData.outputRenderSurface === output;
+      let closestFilterData = this._findClosestFilterData();
+      let resolution = closestFilterData
+        ? closestFilterData.inputTexture.source._resolution
         : renderer.renderTarget.rootRenderTarget.colorTexture.source._resolution;
-      let b = 0;
-      let _ = 0;
-      if (c && f) {
-        b = f.bounds.minX;
-        _ = f.bounds.minY;
+      let offsetX = 0;
+      let offsetY = 0;
+      if (isFinalTarget && closestFilterData) {
+        offsetX = closestFilterData.bounds.minX;
+        offsetY = closestFilterData.bounds.minY;
       }
-      this._updateFilterUniforms(t, r, activeFilterData, b, _, l, c, a);
-      let u = e.enabled ? e : this._getPassthroughFilter();
-      this._setupBindGroupsAndRender(u, t, renderer);
+      this._updateFilterUniforms(
+        input,
+        output,
+        activeFilterData,
+        offsetX,
+        offsetY,
+        resolution,
+        isFinalTarget,
+        clearMode,
+      );
+      let filterToApply = filter.enabled ? filter : this._getPassthroughFilter();
+      this._setupBindGroupsAndRender(filterToApply, input, renderer);
     }
-    calculateSpriteMatrix(e, t) {
+    calculateSpriteMatrix(outputMatrix, sprite) {
       let activeFilterData = this._activeFilterData;
-      let a = e.set(
+      let mappingMatrix = outputMatrix.set(
         activeFilterData.inputTexture._source.width,
         0,
         0,
@@ -178,16 +187,16 @@ var initFilterSystem = __esm(() => {
         activeFilterData.bounds.minX,
         activeFilterData.bounds.minY,
       );
-      let s = t.worldTransform.copyTo(Matrix.shared);
-      let renderGroup = t.renderGroup || t.parentRenderGroup;
+      let worldTransform = sprite.worldTransform.copyTo(Matrix.shared);
+      let renderGroup = sprite.renderGroup || sprite.parentRenderGroup;
       if (renderGroup && renderGroup.cacheToLocalTransform) {
-        s.prepend(renderGroup.cacheToLocalTransform);
+        worldTransform.prepend(renderGroup.cacheToLocalTransform);
       }
-      s.invert();
-      a.prepend(s);
-      a.scale(1 / t.texture.orig.width, 1 / t.texture.orig.height);
-      a.translate(t.anchor.x, t.anchor.y);
-      return a;
+      worldTransform.invert();
+      mappingMatrix.prepend(worldTransform);
+      mappingMatrix.scale(1 / sprite.texture.orig.width, 1 / sprite.texture.orig.height);
+      mappingMatrix.translate(sprite.anchor.x, sprite.anchor.y);
+      return mappingMatrix;
     }
     destroy() {
       this._passthroughFilter?.destroy(true);
@@ -197,36 +206,41 @@ var initFilterSystem = __esm(() => {
       this._passthroughFilter ?? (this._passthroughFilter = new PassthroughFilter());
       return this._passthroughFilter;
     }
-    _setupBindGroupsAndRender(e, t, r) {
-      if (r.renderPipes.uniformBatch) {
-        let uboResource = r.renderPipes.uniformBatch.getUboResource(this._filterGlobalUniforms);
+    _setupBindGroupsAndRender(filter, input, renderer) {
+      if (renderer.renderPipes.uniformBatch) {
+        let uboResource = renderer.renderPipes.uniformBatch.getUboResource(this._filterGlobalUniforms);
         this._globalFilterBindGroup.setResource(uboResource, 0);
       } else this._globalFilterBindGroup.setResource(this._filterGlobalUniforms, 0);
-      this._globalFilterBindGroup.setResource(t.source, 1);
-      this._globalFilterBindGroup.setResource(t.source.style, 2);
-      e.groups[0] = this._globalFilterBindGroup;
-      r.encoder.draw({ geometry: quadGeometry, shader: e, state: e._state, topology: "triangle-list" });
-      if (r.type === RendererType.WEBGL) {
-        r.renderTarget.finishRenderPass();
-      }
-    }
-    _setupFilterTextures(e, t, r, a) {
-      e.backTexture = Texture.EMPTY;
-      e.inputTexture = TexturePool.getOptimalTexture({
-        width: t.width,
-        height: t.height,
-        resolution: e.resolution,
-        antialias: e.antialias,
+      this._globalFilterBindGroup.setResource(input.source, 1);
+      this._globalFilterBindGroup.setResource(input.source.style, 2);
+      filter.groups[0] = this._globalFilterBindGroup;
+      renderer.encoder.draw({
+        geometry: quadGeometry,
+        shader: filter,
+        state: filter._state,
+        topology: "triangle-list",
       });
-      if (e.blendRequired) {
-        r.renderTarget.finishRenderPass();
-        let renderTarget = r.renderTarget.getRenderTarget(e.outputRenderSurface);
-        e.backTexture = this.getBackTexture(renderTarget, t, a?.bounds);
+      if (renderer.type === RendererType.WEBGL) {
+        renderer.renderTarget.finishRenderPass();
       }
-      r.renderTarget.bind({ target: e.inputTexture, clear: true });
-      r.globalUniforms.push({ offset: t });
     }
-    _updateFilterUniforms(e, t, r, a, s, o, d, c) {
+    _setupFilterTextures(filterData, bounds, renderer, previousFilterData) {
+      filterData.backTexture = Texture.EMPTY;
+      filterData.inputTexture = TexturePool.getOptimalTexture({
+        width: bounds.width,
+        height: bounds.height,
+        resolution: filterData.resolution,
+        antialias: filterData.antialias,
+      });
+      if (filterData.blendRequired) {
+        renderer.renderTarget.finishRenderPass();
+        let renderTarget = renderer.renderTarget.getRenderTarget(filterData.outputRenderSurface);
+        filterData.backTexture = this.getBackTexture(renderTarget, bounds, previousFilterData?.bounds);
+      }
+      renderer.renderTarget.bind({ target: filterData.inputTexture, clear: true });
+      renderer.globalUniforms.push({ offset: bounds });
+    }
+    _updateFilterUniforms(input, output, filterData, offsetX, offsetY, resolution, isFinalTarget, clear) {
       let uniforms = this._filterGlobalUniforms.uniforms;
       let uOutputFrame = uniforms.uOutputFrame;
       let uInputSize = uniforms.uInputSize;
@@ -234,40 +248,40 @@ var initFilterSystem = __esm(() => {
       let uInputClamp = uniforms.uInputClamp;
       let uGlobalFrame = uniforms.uGlobalFrame;
       let uOutputTexture = uniforms.uOutputTexture;
-      if (d) {
-        uOutputFrame[0] = r.bounds.minX - a;
-        uOutputFrame[1] = r.bounds.minY - s;
+      if (isFinalTarget) {
+        uOutputFrame[0] = filterData.bounds.minX - offsetX;
+        uOutputFrame[1] = filterData.bounds.minY - offsetY;
       } else {
         uOutputFrame[0] = 0;
         uOutputFrame[1] = 0;
       }
-      uOutputFrame[2] = e.frame.width;
-      uOutputFrame[3] = e.frame.height;
-      uInputSize[0] = e.source.width;
-      uInputSize[1] = e.source.height;
+      uOutputFrame[2] = input.frame.width;
+      uOutputFrame[3] = input.frame.height;
+      uInputSize[0] = input.source.width;
+      uInputSize[1] = input.source.height;
       uInputSize[2] = 1 / uInputSize[0];
       uInputSize[3] = 1 / uInputSize[1];
-      uInputPixel[0] = e.source.pixelWidth;
-      uInputPixel[1] = e.source.pixelHeight;
+      uInputPixel[0] = input.source.pixelWidth;
+      uInputPixel[1] = input.source.pixelHeight;
       uInputPixel[2] = 1 / uInputPixel[0];
       uInputPixel[3] = 1 / uInputPixel[1];
       uInputClamp[0] = 0.5 * uInputPixel[2];
       uInputClamp[1] = 0.5 * uInputPixel[3];
-      uInputClamp[2] = e.frame.width * uInputSize[2] - 0.5 * uInputPixel[2];
-      uInputClamp[3] = e.frame.height * uInputSize[3] - 0.5 * uInputPixel[3];
+      uInputClamp[2] = input.frame.width * uInputSize[2] - 0.5 * uInputPixel[2];
+      uInputClamp[3] = input.frame.height * uInputSize[3] - 0.5 * uInputPixel[3];
       let colorTexture = this.renderer.renderTarget.rootRenderTarget.colorTexture;
-      uGlobalFrame[0] = a * o;
-      uGlobalFrame[1] = s * o;
-      uGlobalFrame[2] = colorTexture.source.width * o;
-      uGlobalFrame[3] = colorTexture.source.height * o;
-      if (t instanceof Texture) {
-        t.source.resource = null;
+      uGlobalFrame[0] = offsetX * resolution;
+      uGlobalFrame[1] = offsetY * resolution;
+      uGlobalFrame[2] = colorTexture.source.width * resolution;
+      uGlobalFrame[3] = colorTexture.source.height * resolution;
+      if (output instanceof Texture) {
+        output.source.resource = null;
       }
-      let renderTarget = this.renderer.renderTarget.getRenderTarget(t);
-      this.renderer.renderTarget.bind({ target: t, clear: !!c });
-      if (t instanceof Texture) {
-        uOutputTexture[0] = t.frame.width;
-        uOutputTexture[1] = t.frame.height;
+      let renderTarget = this.renderer.renderTarget.getRenderTarget(output);
+      this.renderer.renderTarget.bind({ target: output, clear: !!clear });
+      if (output instanceof Texture) {
+        uOutputTexture[0] = output.frame.width;
+        uOutputTexture[1] = output.frame.height;
       } else {
         uOutputTexture[0] = renderTarget.width;
         uOutputTexture[1] = renderTarget.height;
@@ -277,128 +291,129 @@ var initFilterSystem = __esm(() => {
     }
     _findClosestFilterData() {
       for (let i = this._filterStackIndex - 1; i >= 0; i--) {
-        let t = this._filterStack[i];
-        if (!t.skip) return t;
+        let filterData = this._filterStack[i];
+        if (!filterData.skip) return filterData;
       }
       return null;
     }
-    _calculateFilterArea(e, t) {
-      if (e.renderables) {
-        getGlobalRenderableBounds(e.renderables, t);
+    _calculateFilterArea(instruction, bounds) {
+      if (instruction.renderables) {
+        getGlobalRenderableBounds(instruction.renderables, bounds);
       } else {
-        if (e.filterEffect.filterArea) {
-          t.clear();
-          t.addRect(e.filterEffect.filterArea);
-          t.applyMatrix(e.container.worldTransform);
+        if (instruction.filterEffect.filterArea) {
+          bounds.clear();
+          bounds.addRect(instruction.filterEffect.filterArea);
+          bounds.applyMatrix(instruction.container.worldTransform);
         } else {
-          e.container.getFastGlobalBounds(true, t);
+          instruction.container.getFastGlobalBounds(true, bounds);
         }
       }
-      if (e.container) {
-        let cacheToLocalTransform = (e.container.renderGroup || e.container.parentRenderGroup).cacheToLocalTransform;
+      if (instruction.container) {
+        let cacheToLocalTransform = (instruction.container.renderGroup || instruction.container.parentRenderGroup)
+          .cacheToLocalTransform;
         if (cacheToLocalTransform) {
-          t.applyMatrix(cacheToLocalTransform);
+          bounds.applyMatrix(cacheToLocalTransform);
         }
       }
     }
-    _applyFiltersToTexture(e, t) {
-      let inputTexture = e.inputTexture;
-      let bounds = e.bounds;
-      let filters = e.filters;
-      let firstEnabledIndex = e.firstEnabledIndex;
-      let lastEnabledIndex = e.lastEnabledIndex;
+    _applyFiltersToTexture(filterData, clear) {
+      let inputTexture = filterData.inputTexture;
+      let bounds = filterData.bounds;
+      let filters = filterData.filters;
+      let firstEnabledIndex = filterData.firstEnabledIndex;
+      let lastEnabledIndex = filterData.lastEnabledIndex;
       this._globalFilterBindGroup.setResource(inputTexture.source.style, 2);
-      this._globalFilterBindGroup.setResource(e.backTexture.source, 3);
+      this._globalFilterBindGroup.setResource(filterData.backTexture.source, 3);
       if (firstEnabledIndex === lastEnabledIndex)
-        filters[firstEnabledIndex].apply(this, inputTexture, e.outputRenderSurface, t);
+        filters[firstEnabledIndex].apply(this, inputTexture, filterData.outputRenderSurface, clear);
       else {
-        let c = e.inputTexture;
+        let input = filterData.inputTexture;
         let optimalTexture = TexturePool.getOptimalTexture({
           width: bounds.width,
           height: bounds.height,
-          resolution: c.source._resolution,
+          resolution: input.source._resolution,
         });
-        let l = optimalTexture;
+        let output = optimalTexture;
         for (let i = firstEnabledIndex; i < lastEnabledIndex; i++) {
-          let _ = filters[i];
-          if (!_.enabled) continue;
-          _.apply(this, c, l, true);
-          let u = c;
-          c = l;
-          l = u;
+          let filter = filters[i];
+          if (!filter.enabled) continue;
+          filter.apply(this, input, output, true);
+          let swap = input;
+          input = output;
+          output = swap;
         }
-        filters[lastEnabledIndex].apply(this, c, e.outputRenderSurface, t);
+        filters[lastEnabledIndex].apply(this, input, filterData.outputRenderSurface, clear);
         TexturePool.returnTexture(optimalTexture);
       }
     }
-    _calculateFilterBounds(e, t, r, a, s) {
+    _calculateFilterBounds(filterData, viewport, rootAntialias, rootResolution, paddingMultiplier) {
       let renderer = this.renderer;
-      let bounds = e.bounds;
-      let filters = e.filters;
-      let f = 1 / 0;
-      let l = 0;
-      let b = true;
-      let _ = false;
-      let u = false;
-      let p = true;
-      let m = -1;
-      let v = -1;
+      let bounds = filterData.bounds;
+      let filters = filterData.filters;
+      let resolution = 1 / 0;
+      let padding = 0;
+      let antialias = true;
+      let blendRequired = false;
+      let isSupported = false;
+      let clipToViewport = true;
+      let firstEnabledIndex = -1;
+      let lastEnabledIndex = -1;
       for (let i = 0; i < filters.length; i++) {
-        let I = filters[i];
-        if (!I.enabled) continue;
-        if (m === -1) {
-          m = i;
+        let filter = filters[i];
+        if (!filter.enabled) continue;
+        if (firstEnabledIndex === -1) {
+          firstEnabledIndex = i;
         }
-        v = i;
-        f = Math.min(f, I.resolution === "inherit" ? a : I.resolution);
-        l += I.padding;
-        if (I.antialias === "off") {
-          b = false;
+        lastEnabledIndex = i;
+        resolution = Math.min(resolution, filter.resolution === "inherit" ? rootResolution : filter.resolution);
+        padding += filter.padding;
+        if (filter.antialias === "off") {
+          antialias = false;
         } else {
-          if (I.antialias === "inherit" && b) {
-            b = r;
+          if (filter.antialias === "inherit" && antialias) {
+            antialias = rootAntialias;
           }
         }
-        if (!I.clipToViewport) {
-          p = false;
+        if (!filter.clipToViewport) {
+          clipToViewport = false;
         }
-        if (!!!(I.compatibleRenderers & renderer.type)) {
-          u = false;
+        if (!!!(filter.compatibleRenderers & renderer.type)) {
+          isSupported = false;
           break;
         }
-        if (I.blendRequired && !(renderer.backBuffer?.useBackBuffer ?? true)) {
+        if (filter.blendRequired && !(renderer.backBuffer?.useBackBuffer ?? true)) {
           warn(
             "Blend filter requires backBuffer on WebGL renderer to be enabled. Set `useBackBuffer: true` in the renderer options.",
           );
-          u = false;
+          isSupported = false;
           break;
         }
-        u = true;
-        if (!_) {
-          _ = I.blendRequired;
+        isSupported = true;
+        if (!blendRequired) {
+          blendRequired = filter.blendRequired;
         }
       }
-      if (!u) {
-        e.skip = true;
+      if (!isSupported) {
+        filterData.skip = true;
         return;
       }
-      if (p) {
-        bounds.fitBounds(0, t.width / a, 0, t.height / a);
+      if (clipToViewport) {
+        bounds.fitBounds(0, viewport.width / rootResolution, 0, viewport.height / rootResolution);
       }
       bounds
-        .scale(f)
+        .scale(resolution)
         .ceil()
-        .scale(1 / f)
-        .pad((l | 0) * s);
+        .scale(1 / resolution)
+        .pad((padding | 0) * paddingMultiplier);
       if (!bounds.isPositive) {
-        e.skip = true;
+        filterData.skip = true;
         return;
       }
-      e.antialias = b;
-      e.resolution = f;
-      e.blendRequired = _;
-      e.firstEnabledIndex = m;
-      e.lastEnabledIndex = v;
+      filterData.antialias = antialias;
+      filterData.resolution = resolution;
+      filterData.blendRequired = blendRequired;
+      filterData.firstEnabledIndex = firstEnabledIndex;
+      filterData.lastEnabledIndex = lastEnabledIndex;
     }
     _popFilterData() {
       this._filterStackIndex--;
@@ -406,18 +421,18 @@ var initFilterSystem = __esm(() => {
     }
     _getPreviousFilterData() {
       for (let i = this._filterStackIndex - 2; i >= 0; i--) {
-        let t = this._filterStack[i];
-        if (!t.skip) return t;
+        let filterData = this._filterStack[i];
+        if (!filterData.skip) return filterData;
       }
       return null;
     }
     _pushFilterData() {
-      let e = this._filterStack[this._filterStackIndex];
-      if (!e) {
-        e = this._filterStack[this._filterStackIndex] = new FilterData();
+      let filterData = this._filterStack[this._filterStackIndex];
+      if (!filterData) {
+        filterData = this._filterStack[this._filterStackIndex] = new FilterData();
       }
       this._filterStackIndex++;
-      return e;
+      return filterData;
     }
   };
   FilterSystem.extension = { type: [ExtensionType.WebGLSystem, ExtensionType.WebGPUSystem], name: "filter" };

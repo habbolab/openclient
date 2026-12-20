@@ -1,158 +1,166 @@
 var treeOffsets = new Uint16Array(16);
-function tinf_build_tree(i, e, t, r) {
-  var a;
-  var s;
-  for (a = 0; a < 16; ++a) i.table[a] = 0;
-  for (a = 0; a < r; ++a) i.table[e[t + a]]++;
-  for (i.table[0] = 0, s = 0, a = 0; a < 16; ++a) {
-    treeOffsets[a] = s;
-    s += i.table[a];
+function tinf_build_tree(tree, lengths, offset, count) {
+  var index;
+  var sum;
+  for (index = 0; index < 16; ++index) tree.table[index] = 0;
+  for (index = 0; index < count; ++index) tree.table[lengths[offset + index]]++;
+  for (tree.table[0] = 0, sum = 0, index = 0; index < 16; ++index) {
+    treeOffsets[index] = sum;
+    sum += tree.table[index];
   }
-  for (a = 0; a < r; ++a)
-    if (e[t + a]) {
-      i.trans[treeOffsets[e[t + a]]++] = a;
+  for (index = 0; index < count; ++index)
+    if (lengths[offset + index]) {
+      tree.trans[treeOffsets[lengths[offset + index]]++] = index;
     }
 }
 __name(tinf_build_tree, "tinf_build_tree");
-function tinf_getbit(i) {
-  if (!i.bitcount--) {
-    i.tag = i.source[i.sourceIndex++];
-    i.bitcount = 7;
+function tinf_getbit(data) {
+  if (!data.bitcount--) {
+    data.tag = data.source[data.sourceIndex++];
+    data.bitcount = 7;
   }
-  var e = i.tag & 1;
-  i.tag >>>= 1;
-  return e;
+  var bit = data.tag & 1;
+  data.tag >>>= 1;
+  return bit;
 }
 __name(tinf_getbit, "tinf_getbit");
-function tinf_read_bits(i, e, t) {
-  if (!e) return t;
-  for (; i.bitcount < 24;) {
-    i.tag |= i.source[i.sourceIndex++] << i.bitcount;
-    i.bitcount += 8;
+function tinf_read_bits(data, bitCount, base) {
+  if (!bitCount) return base;
+  for (; data.bitcount < 24;) {
+    data.tag |= data.source[data.sourceIndex++] << data.bitcount;
+    data.bitcount += 8;
   }
-  var r = i.tag & (65535 >>> (16 - e));
-  i.tag >>>= e;
-  i.bitcount -= e;
-  return r + t;
+  var value = data.tag & (65535 >>> (16 - bitCount));
+  data.tag >>>= bitCount;
+  data.bitcount -= bitCount;
+  return value + base;
 }
 __name(tinf_read_bits, "tinf_read_bits");
-function tinf_decode_symbol(i, e) {
-  for (; i.bitcount < 24;) {
-    i.tag |= i.source[i.sourceIndex++] << i.bitcount;
-    i.bitcount += 8;
+function tinf_decode_symbol(data, tree) {
+  for (; data.bitcount < 24;) {
+    data.tag |= data.source[data.sourceIndex++] << data.bitcount;
+    data.bitcount += 8;
   }
-  var t = 0;
-  var r = 0;
-  var a = 0;
-  var s = i.tag;
+  var sum = 0;
+  var code = 0;
+  var length = 0;
+  var tag = data.tag;
   do {
-    r = 2 * r + (s & 1);
-    s >>>= 1;
-    ++a;
-    t += e.table[a];
-    r -= e.table[a];
-  } while (r >= 0);
-  i.tag = s;
-  i.bitcount -= a;
-  return e.trans[t + r];
+    code = 2 * code + (tag & 1);
+    tag >>>= 1;
+    ++length;
+    sum += tree.table[length];
+    code -= tree.table[length];
+  } while (code >= 0);
+  data.tag = tag;
+  data.bitcount -= length;
+  return tree.trans[sum + code];
 }
 __name(tinf_decode_symbol, "tinf_decode_symbol");
-function tinf_decode_trees(i, e, t) {
-  var r;
-  var a;
-  var s;
-  var o;
-  var d;
-  var c;
-  for (r = tinf_read_bits(i, 5, 257), a = tinf_read_bits(i, 5, 1), s = tinf_read_bits(i, 4, 4), o = 0; o < 19; ++o)
-    codeLengths[o] = 0;
-  for (o = 0; o < s; ++o) {
-    var f = tinf_read_bits(i, 3, 0);
-    codeLengths[codeLengthOrder[o]] = f;
+function tinf_decode_trees(data, lengthTree, distTree) {
+  var literalCount;
+  var distCount;
+  var codeLengthCount;
+  var index;
+  var position;
+  var repeat;
+  for (
+    literalCount = tinf_read_bits(data, 5, 257),
+      distCount = tinf_read_bits(data, 5, 1),
+      codeLengthCount = tinf_read_bits(data, 4, 4),
+      index = 0;
+    index < 19;
+    ++index
+  )
+    codeLengths[index] = 0;
+  for (index = 0; index < codeLengthCount; ++index) {
+    var codeLength = tinf_read_bits(data, 3, 0);
+    codeLengths[codeLengthOrder[index]] = codeLength;
   }
-  for (tinf_build_tree(codeTree, codeLengths, 0, 19), d = 0; d < r + a;) {
-    var l = tinf_decode_symbol(i, codeTree);
-    switch (l) {
+  for (tinf_build_tree(codeTree, codeLengths, 0, 19), position = 0; position < literalCount + distCount;) {
+    var symbol = tinf_decode_symbol(data, codeTree);
+    switch (symbol) {
       case 16:
-        var b = codeLengths[d - 1];
-        for (c = tinf_read_bits(i, 2, 3); c; --c) codeLengths[d++] = b;
+        var previousLength = codeLengths[position - 1];
+        for (repeat = tinf_read_bits(data, 2, 3); repeat; --repeat) codeLengths[position++] = previousLength;
         break;
       case 17:
-        for (c = tinf_read_bits(i, 3, 3); c; --c) codeLengths[d++] = 0;
+        for (repeat = tinf_read_bits(data, 3, 3); repeat; --repeat) codeLengths[position++] = 0;
         break;
       case 18:
-        for (c = tinf_read_bits(i, 7, 11); c; --c) codeLengths[d++] = 0;
+        for (repeat = tinf_read_bits(data, 7, 11); repeat; --repeat) codeLengths[position++] = 0;
         break;
       default:
-        codeLengths[d++] = l;
+        codeLengths[position++] = symbol;
         break;
     }
   }
-  tinf_build_tree(e, codeLengths, 0, r);
-  tinf_build_tree(t, codeLengths, r, a);
+  tinf_build_tree(lengthTree, codeLengths, 0, literalCount);
+  tinf_build_tree(distTree, codeLengths, literalCount, distCount);
 }
 __name(tinf_decode_trees, "tinf_decode_trees");
-function tinf_inflate_block_data(i, e, t) {
+function tinf_inflate_block_data(data, lengthTree, distTree) {
   for (;;) {
-    var r = tinf_decode_symbol(i, e);
-    if (r === 256) return TINF_OK;
-    if (r < 256) i.dest[i.destLen++] = r;
+    var symbol = tinf_decode_symbol(data, lengthTree);
+    if (symbol === 256) return TINF_OK;
+    if (symbol < 256) data.dest[data.destLen++] = symbol;
     else {
-      var a;
-      var s;
-      var o;
-      var d;
+      var length;
+      var distSymbol;
+      var copyStart;
+      var copyIndex;
       for (
-        r -= 257,
-          a = tinf_read_bits(i, lengthBits[r], lengthBase[r]),
-          s = tinf_decode_symbol(i, t),
-          o = i.destLen - tinf_read_bits(i, distBits[s], distBase[s]),
-          d = o;
-        d < o + a;
-        ++d
+        symbol -= 257,
+          length = tinf_read_bits(data, lengthBits[symbol], lengthBase[symbol]),
+          distSymbol = tinf_decode_symbol(data, distTree),
+          copyStart = data.destLen - tinf_read_bits(data, distBits[distSymbol], distBase[distSymbol]),
+          copyIndex = copyStart;
+        copyIndex < copyStart + length;
+        ++copyIndex
       )
-        i.dest[i.destLen++] = i.dest[d];
+        data.dest[data.destLen++] = data.dest[copyIndex];
     }
   }
 }
 __name(tinf_inflate_block_data, "tinf_inflate_block_data");
-function tinf_inflate_uncompressed_block(i) {
-  for (var e, t, r; i.bitcount > 8;) {
-    i.sourceIndex--;
-    i.bitcount -= 8;
+function tinf_inflate_uncompressed_block(data) {
+  for (var length, inverseLength, remaining; data.bitcount > 8;) {
+    data.sourceIndex--;
+    data.bitcount -= 8;
   }
-  e = i.source[i.sourceIndex + 1];
-  e = 256 * e + i.source[i.sourceIndex];
-  t = i.source[i.sourceIndex + 3];
-  t = 256 * t + i.source[i.sourceIndex + 2];
-  if (e !== (~t & 65535)) return TINF_DATA_ERROR;
-  for (i.sourceIndex += 4, r = e; r; --r) i.dest[i.destLen++] = i.source[i.sourceIndex++];
-  i.bitcount = 0;
+  length = data.source[data.sourceIndex + 1];
+  length = 256 * length + data.source[data.sourceIndex];
+  inverseLength = data.source[data.sourceIndex + 3];
+  inverseLength = 256 * inverseLength + data.source[data.sourceIndex + 2];
+  if (length !== (~inverseLength & 65535)) return TINF_DATA_ERROR;
+  for (data.sourceIndex += 4, remaining = length; remaining; --remaining)
+    data.dest[data.destLen++] = data.source[data.sourceIndex++];
+  data.bitcount = 0;
   return TINF_OK;
 }
 __name(tinf_inflate_uncompressed_block, "tinf_inflate_uncompressed_block");
-function tinf_uncompress(i, e) {
-  var data = new Data(i, e);
-  var r;
-  var a;
-  var s;
+function tinf_uncompress(source, dest) {
+  var data = new Data(source, dest);
+  var isFinal;
+  var blockType;
+  var result;
   do {
-    switch (((r = tinf_getbit(data)), (a = tinf_read_bits(data, 2, 0)), a)) {
+    switch (((isFinal = tinf_getbit(data)), (blockType = tinf_read_bits(data, 2, 0)), blockType)) {
       case 0:
-        s = tinf_inflate_uncompressed_block(data);
+        result = tinf_inflate_uncompressed_block(data);
         break;
       case 1:
-        s = tinf_inflate_block_data(data, staticLengthTree, staticDistTree);
+        result = tinf_inflate_block_data(data, staticLengthTree, staticDistTree);
         break;
       case 2:
         tinf_decode_trees(data, data.ltree, data.dtree);
-        s = tinf_inflate_block_data(data, data.ltree, data.dtree);
+        result = tinf_inflate_block_data(data, data.ltree, data.dtree);
         break;
       default:
-        s = TINF_DATA_ERROR;
+        result = TINF_DATA_ERROR;
     }
-    if (s !== TINF_OK) throw new Error("Data error");
-  } while (!r);
+    if (result !== TINF_OK) throw new Error("Data error");
+  } while (!isFinal);
   return data.destLen < data.dest.length
     ? typeof data.dest.slice == "function"
       ? data.dest.slice(0, data.destLen)

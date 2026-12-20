@@ -36,16 +36,16 @@ var RoomThumbnailWidget = class RoomThumbnailWidget {
   get flatId() {
     return this._flatId;
   }
-  set flatId(e) {
-    this._flatId = Math.trunc(e);
+  set flatId(flatId) {
+    this._flatId = Math.trunc(flatId);
   }
   get properties() {
     return this._disposed ? [] : [RoomThumbnailWidget.FLAT_ID_DEFAULT.withValue(this._flatId)];
   }
-  set properties(e) {
-    for (let t of e)
-      if (t.key === RoomThumbnailWidget.FLAT_ID_KEY) {
-        this.flatId = Number(t.value);
+  set properties(properties) {
+    for (let property of properties)
+      if (property.key === RoomThumbnailWidget.FLAT_ID_KEY) {
+        this.flatId = Number(property.value);
       }
   }
   dispose() {

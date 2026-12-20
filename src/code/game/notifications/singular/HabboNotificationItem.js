@@ -18,8 +18,8 @@ var HabboNotificationItem = class {
   }
   get notificationId() {
     if (this._style == null || this._style.extraData == null || Array.isArray(this._style.extraData)) return null;
-    let e = this._style.extraData[NotificationExtraDataKey.ID];
-    return e == null ? null : String(e);
+    let idValue = this._style.extraData[NotificationExtraDataKey.ID];
+    return idValue == null ? null : String(idValue);
   }
   dispose() {
     this._content = null;

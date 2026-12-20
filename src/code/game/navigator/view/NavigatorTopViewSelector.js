@@ -19,33 +19,37 @@ var NavigatorTopViewSelector = class {
     this.clearTabs();
     let topLevelSearches = this._navigator.contextContainer.getTopLevelSearches();
     for (let i = 0; i < topLevelSearches.length; i++) {
-      let r = topLevelSearches[i];
-      let a = this._template.clone();
-      a.caption = `\${navigator.toplevelview.${r}}`;
-      a.id = i;
-      a.procedure = this.topViewSelectorButtonProcedure.bind(this);
-      this._tabContext.addTabItem(a);
+      let topLevelSearch = topLevelSearches[i];
+      let tabItem = this._template.clone();
+      tabItem.caption = `\${navigator.toplevelview.${topLevelSearch}}`;
+      tabItem.id = i;
+      tabItem.procedure = this.topViewSelectorButtonProcedure.bind(this);
+      this._tabContext.addTabItem(tabItem);
     }
   }
-  selectTabByIndex(e) {
-    let t = this._tabContext?.getTabItemAt(e);
-    if (t) {
-      this._tabContext?.selector?.setSelected(t);
+  selectTabByIndex(index) {
+    let tabItem = this._tabContext?.getTabItemAt(index);
+    if (tabItem) {
+      this._tabContext?.selector?.setSelected(tabItem);
     }
   }
   clearTabs() {
     if (this._tabContext)
       for (; this._tabContext.numTabItems > 0;) {
-        let e = this._tabContext.getTabItemAt(0);
-        if (!e) break;
-        this._tabContext.removeTabItem(e);
+        let tabItem = this._tabContext.getTabItemAt(0);
+        if (!tabItem) break;
+        this._tabContext.removeTabItem(tabItem);
       }
   }
-  topViewSelectorButtonProcedure(e, t) {
-    if (e.type !== WindowMouseEvent.CLICK) return;
+  topViewSelectorButtonProcedure(windowEvent, targetWindow) {
+    if (windowEvent.type !== WindowMouseEvent.CLICK) return;
     let topLevelSearches = this._navigator.contextContainer.getTopLevelSearches();
-    if (topLevelSearches.length > t.id) {
-      this._navigator.performSearch(topLevelSearches[t.id], "", this._navigator.view.getCurrentFilterText() ?? "");
+    if (topLevelSearches.length > targetWindow.id) {
+      this._navigator.performSearch(
+        topLevelSearches[targetWindow.id],
+        "",
+        this._navigator.view.getCurrentFilterText() ?? "",
+      );
     }
   }
 };

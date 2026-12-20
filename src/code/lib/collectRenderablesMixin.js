@@ -3,9 +3,9 @@ var initCollectRenderablesMixin = __esm(() => {
   "use strict";
 
   collectRenderablesMixin = {
-    collectRenderables(i, e, t) {
+    collectRenderables(instructionSet, renderer, currentLayer) {
       if (!(
-        (this.parentRenderLayer && this.parentRenderLayer !== t) ||
+        (this.parentRenderLayer && this.parentRenderLayer !== currentLayer) ||
         this.globalDisplayStatus < 7 ||
         !this.includeInBuild
       )) {
@@ -13,31 +13,32 @@ var initCollectRenderablesMixin = __esm(() => {
           this.sortChildren();
         }
         if (this.isSimple) {
-          this.collectRenderablesSimple(i, e, t);
+          this.collectRenderablesSimple(instructionSet, renderer, currentLayer);
         } else {
           if (this.renderGroup) {
-            e.renderPipes.renderGroup.addRenderGroup(this.renderGroup, i);
+            renderer.renderPipes.renderGroup.addRenderGroup(this.renderGroup, instructionSet);
           } else {
-            this.collectRenderablesWithEffects(i, e, t);
+            this.collectRenderablesWithEffects(instructionSet, renderer, currentLayer);
           }
         }
       }
     },
-    collectRenderablesSimple(i, e, t) {
+    collectRenderablesSimple(instructionSet, renderer, currentLayer) {
       let children = this.children;
       let length = children.length;
-      for (let s = 0; s < length; s++) children[s].collectRenderables(i, e, t);
+      for (let index = 0; index < length; index++)
+        children[index].collectRenderables(instructionSet, renderer, currentLayer);
     },
-    collectRenderablesWithEffects(i, e, t) {
-      let { renderPipes: r } = e;
-      for (let a = 0; a < this.effects.length; a++) {
-        let s = this.effects[a];
-        r[s.pipe].push(s, this, i);
+    collectRenderablesWithEffects(instructionSet, renderer, currentLayer) {
+      let { renderPipes } = renderer;
+      for (let i = 0; i < this.effects.length; i++) {
+        let s = this.effects[i];
+        renderPipes[s.pipe].push(s, this, instructionSet);
       }
-      this.collectRenderablesSimple(i, e, t);
-      for (let a = this.effects.length - 1; a >= 0; a--) {
-        let s = this.effects[a];
-        r[s.pipe].pop(s, this, i);
+      this.collectRenderablesSimple(instructionSet, renderer, currentLayer);
+      for (let i = this.effects.length - 1; i >= 0; i--) {
+        let s = this.effects[i];
+        renderPipes[s.pipe].pop(s, this, instructionSet);
       }
     },
   };

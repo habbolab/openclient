@@ -1,13 +1,13 @@
-function generateLayoutHash({ groups: i }) {
-  let e = [];
-  for (let t = 0; t < i.length; t++) {
-    let r = i[t];
-    if (!e[r.group]) {
-      e[r.group] = {};
+function generateLayoutHash({ groups }) {
+  let hash = [];
+  for (let i = 0; i < groups.length; i++) {
+    let entry = groups[i];
+    if (!hash[entry.group]) {
+      hash[entry.group] = {};
     }
-    e[r.group][r.name] = r.binding;
+    hash[entry.group][entry.name] = entry.binding;
   }
-  return e;
+  return hash;
 }
 var initGenerateLayoutHash = __esm(() => {
   "use strict";

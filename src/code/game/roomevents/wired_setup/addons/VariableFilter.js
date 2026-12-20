@@ -21,20 +21,20 @@ var VariableFilter = class VariableFilter extends DefaultAddonType {
   }
   onEditStart(triggerable) {
     let intParams = triggerable.intParams;
-    let r = triggerable.variableIds[0] ?? "";
-    let a = triggerable.variableIds[1] ?? WiredVariable.NO_VARIABLE_ID;
-    let s = intParams[0] ?? 0;
-    let o = intParams[1] ?? 0;
-    let d = intParams[2] ?? 0;
-    let c = intParams[3] ?? 0;
-    this._sortSelector.init(triggerable.wiredContext.roomVariablesList, r, this.variableType);
-    if (d === 0) {
-      a = WiredVariable.NO_VARIABLE_ID;
+    let sortVariableId = triggerable.variableIds[0] ?? "";
+    let filterVariableId = triggerable.variableIds[1] ?? WiredVariable.NO_VARIABLE_ID;
+    let numberValue = intParams[0] ?? 0;
+    let sortOptionId = intParams[1] ?? 0;
+    let option = intParams[2] ?? 0;
+    let target = intParams[3] ?? 0;
+    this._sortSelector.init(triggerable.wiredContext.roomVariablesList, sortVariableId, this.variableType);
+    if (option === 0) {
+      filterVariableId = WiredVariable.NO_VARIABLE_ID;
     } else {
-      s = 1;
+      numberValue = 1;
     }
-    this._section3.init(triggerable.wiredContext.roomVariablesList, a, c, d, s);
-    this.initSortingDropdown(this._sortSelector.selected, o);
+    this._section3.init(triggerable.wiredContext.roomVariablesList, filterVariableId, target, option, numberValue);
+    this.initSortingDropdown(this._sortSelector.selected, sortOptionId);
   }
   onEditInitialized() {
     this._section3.onEditInitialized();
@@ -62,46 +62,46 @@ var VariableFilter = class VariableFilter extends DefaultAddonType {
     );
     wiredUIBuilder.addElements(this._section1, this._section2, this._section3);
   }
-  mergedSelectionTitle(e) {
+  mergedSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.merged.title.variables_reference";
   }
   mergedSelections() {
     return [[0, 0]];
   }
-  setMergedType(e, t) {
-    this._section3.target = t;
+  setMergedType(selectionIndex, mergedType) {
+    this._section3.target = mergedType;
   }
-  getMergedType(e) {
+  getMergedType(selectionIndex) {
     return this._section3.target;
   }
-  getCustomSourcesForMergedType(e) {
+  getCustomSourcesForMergedType(selectionIndex) {
     return [VariableExtraSourceTypes.GLOBAL_SOURCE, VariableExtraSourceTypes.CONTEXT_SOURCE];
   }
-  hasCustomTypePicker(e) {
+  hasCustomTypePicker(selectionIndex) {
     return true;
   }
   get forceHidePickFurniInstructions() {
     return true;
   }
-  initSortingDropdown = __name((e, t = -1) => {
-    if (t === -1) {
-      t = this._sortByDropdown.selectedId;
+  initSortingDropdown = __name((selectedVariable, selectedSortId = -1) => {
+    if (selectedSortId === -1) {
+      selectedSortId = this._sortByDropdown.selectedId;
     }
-    let r = [];
-    let a = "variables.sort_by.";
-    if (e == null || e.hasValue) {
-      r.push(new ExpandableDropdownOption(0, this.l(a + "0")));
-      r.push(new ExpandableDropdownOption(1, this.l(a + "1")));
+    let options = [];
+    let keyPrefix = "variables.sort_by.";
+    if (selectedVariable == null || selectedVariable.hasValue) {
+      options.push(new ExpandableDropdownOption(0, this.l(keyPrefix + "0")));
+      options.push(new ExpandableDropdownOption(1, this.l(keyPrefix + "1")));
     }
-    if (e == null || e.canReadCreationTime) {
-      r.push(new ExpandableDropdownOption(2, this.l(a + "2")));
-      r.push(new ExpandableDropdownOption(3, this.l(a + "3")));
+    if (selectedVariable == null || selectedVariable.canReadCreationTime) {
+      options.push(new ExpandableDropdownOption(2, this.l(keyPrefix + "2")));
+      options.push(new ExpandableDropdownOption(3, this.l(keyPrefix + "3")));
     }
-    if (e == null || e.canReadLastUpdateTime) {
-      r.push(new ExpandableDropdownOption(4, this.l(a + "4")));
-      r.push(new ExpandableDropdownOption(5, this.l(a + "5")));
+    if (selectedVariable == null || selectedVariable.canReadLastUpdateTime) {
+      options.push(new ExpandableDropdownOption(4, this.l(keyPrefix + "4")));
+      options.push(new ExpandableDropdownOption(5, this.l(keyPrefix + "5")));
     }
-    this._sortByDropdown.reinit(r, t);
+    this._sortByDropdown.reinit(options, selectedSortId);
   }, "initSortingDropdown");
   static variableSelectionFilter(wiredVariable) {
     return wiredVariable.hasValue || wiredVariable.canReadCreationTime || wiredVariable.canReadLastUpdateTime;

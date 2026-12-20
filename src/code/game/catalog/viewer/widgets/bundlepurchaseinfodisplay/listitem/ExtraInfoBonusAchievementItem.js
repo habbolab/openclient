@@ -1,6 +1,6 @@
 var ExtraInfoBonusAchievementItem = class extends ExtraInfoListItem {
-  constructor(t, r, catalog) {
-    super(null, t, r, ExtraInfoListItem.ALIGN_TOP);
+  constructor(itemId, extraInfoItemData, catalog) {
+    super(null, itemId, extraInfoItemData, ExtraInfoListItem.ALIGN_TOP);
     this._catalog = catalog;
   }
   static {

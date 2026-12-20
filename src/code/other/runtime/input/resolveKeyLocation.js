@@ -1,5 +1,5 @@
-function resolveKeyLocation(i) {
-  switch (Math.trunc(i.location ?? DOM_KEY_LOCATION_STANDARD)) {
+function resolveKeyLocation(keyEvent) {
+  switch (Math.trunc(keyEvent.location ?? DOM_KEY_LOCATION_STANDARD)) {
     case DOM_KEY_LOCATION_LEFT:
       return KEY_LOCATION_LEFT;
     case DOM_KEY_LOCATION_RIGHT:

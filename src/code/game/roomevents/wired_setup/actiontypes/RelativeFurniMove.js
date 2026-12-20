@@ -73,20 +73,20 @@ var RelativeFurniMove = class RelativeFurniMove extends DefaultActionType {
       this.getAxisValue(this._verticalDirectionGroup, this._verticalSlider),
     ];
   }
-  createAxisOption(e, t) {
-    let radioButtonParam = new RadioButtonParam(e, "");
-    radioButtonParam.iconAssetName = t;
+  createAxisOption(axisOption, iconAssetName) {
+    let radioButtonParam = new RadioButtonParam(axisOption, "");
+    radioButtonParam.iconAssetName = iconAssetName;
     return radioButtonParam;
   }
   getAxisValue(radioGroupPreset, sliderPreset) {
     let value = sliderPreset.value;
     return radioGroupPreset.selected === RelativeFurniMove.AXIS_NEGATIVE ? -value : value;
   }
-  setAxisValue(e, radioGroupPreset, sliderPreset, a) {
-    let s = Math.abs(e);
-    sliderPreset.value = s;
-    radioGroupPreset.selected = e < 0 ? RelativeFurniMove.AXIS_NEGATIVE : RelativeFurniMove.AXIS_POSITIVE;
-    this.updateDistanceLocalization(a, s);
+  setAxisValue(signedValue, radioGroupPreset, sliderPreset, axisName) {
+    let distance = Math.abs(signedValue);
+    sliderPreset.value = distance;
+    radioGroupPreset.selected = signedValue < 0 ? RelativeFurniMove.AXIS_NEGATIVE : RelativeFurniMove.AXIS_POSITIVE;
+    this.updateDistanceLocalization(axisName, distance);
   }
   onHorizontalSliderChange = __name((e) => {
     this.updateDistanceLocalization("horizontal", this._horizontalSlider.value);
@@ -94,7 +94,11 @@ var RelativeFurniMove = class RelativeFurniMove extends DefaultActionType {
   onVerticalSliderChange = __name((e) => {
     this.updateDistanceLocalization("vertical", this._verticalSlider.value);
   }, "onVerticalSliderChange");
-  updateDistanceLocalization(e, t) {
-    this.roomEvents.localization.registerParameter(`wiredfurni.params.movement.${e}.distance`, "distance", String(t));
+  updateDistanceLocalization(axisName, distance) {
+    this.roomEvents.localization.registerParameter(
+      `wiredfurni.params.movement.${axisName}.distance`,
+      "distance",
+      String(distance),
+    );
   }
 };

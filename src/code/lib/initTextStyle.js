@@ -1,39 +1,39 @@
-function convertV7Tov8Style(i) {
-  let e = i;
-  if (typeof e.dropShadow == "boolean" && e.dropShadow) {
+function convertV7Tov8Style(style) {
+  let legacyStyle = style;
+  if (typeof legacyStyle.dropShadow == "boolean" && legacyStyle.dropShadow) {
     let defaultDropShadow = PixiTextStyleRef.defaultDropShadow;
-    i.dropShadow = {
-      alpha: e.dropShadowAlpha ?? defaultDropShadow.alpha,
-      angle: e.dropShadowAngle ?? defaultDropShadow.angle,
-      blur: e.dropShadowBlur ?? defaultDropShadow.blur,
-      color: e.dropShadowColor ?? defaultDropShadow.color,
-      distance: e.dropShadowDistance ?? defaultDropShadow.distance,
+    style.dropShadow = {
+      alpha: legacyStyle.dropShadowAlpha ?? defaultDropShadow.alpha,
+      angle: legacyStyle.dropShadowAngle ?? defaultDropShadow.angle,
+      blur: legacyStyle.dropShadowBlur ?? defaultDropShadow.blur,
+      color: legacyStyle.dropShadowColor ?? defaultDropShadow.color,
+      distance: legacyStyle.dropShadowDistance ?? defaultDropShadow.distance,
     };
   }
-  if (e.strokeThickness !== void 0) {
+  if (legacyStyle.strokeThickness !== void 0) {
     deprecation(v8_0_0, "strokeThickness is now a part of stroke");
-    let stroke = e.stroke;
+    let stroke = legacyStyle.stroke;
     let r = {};
     if (___a.isColorLike(stroke)) r.color = stroke;
     else if (stroke instanceof PixiFillGradient || stroke instanceof FillPattern) r.fill = stroke;
     else if (Object.hasOwnProperty.call(stroke, "color") || Object.hasOwnProperty.call(stroke, "fill")) r = stroke;
     else throw new Error("Invalid stroke value.");
-    i.stroke = { ...r, width: e.strokeThickness };
+    style.stroke = { ...r, width: legacyStyle.strokeThickness };
   }
-  if (Array.isArray(e.fillGradientStops)) {
+  if (Array.isArray(legacyStyle.fillGradientStops)) {
     deprecation(v8_0_0, "gradient fill is now a fill pattern: `new FillGradient(...)`");
-    if (!Array.isArray(e.fill) || e.fill.length === 0)
+    if (!Array.isArray(legacyStyle.fill) || legacyStyle.fill.length === 0)
       throw new Error("Invalid fill value. Expected an array of colors for gradient fill.");
-    if (e.fill.length !== e.fillGradientStops.length) {
+    if (legacyStyle.fill.length !== legacyStyle.fillGradientStops.length) {
       warn("The number of fill colors must match the number of fill gradient stops.");
     }
     let pixiFillGradient = new PixiFillGradient({ start: { x: 0, y: 0 }, end: { x: 0, y: 1 }, textureSpace: "local" });
-    let r = e.fillGradientStops.slice();
-    let a = e.fill.map((s) => ___a.shared.setValue(s).toNumber());
+    let r = legacyStyle.fillGradientStops.slice();
+    let a = legacyStyle.fill.map((s) => ___a.shared.setValue(s).toNumber());
     r.forEach((s, o) => {
       pixiFillGradient.addColorStop(s, a[o]);
     });
-    i.fill = { fill: pixiFillGradient };
+    style.fill = { fill: pixiFillGradient };
   }
 }
 var PixiTextStyleClass;
@@ -55,21 +55,21 @@ var initTextStyle = __esm(() => {
     static {
       __name(this, "_TextStyle");
     }
-    constructor(e = {}) {
+    constructor(style = {}) {
       super();
       this.uid = uid("textStyle");
       this._tick = 0;
       this._cachedFontString = null;
-      convertV7Tov8Style(e);
-      if (e instanceof PixiTextStyleClass) {
-        e = e._toObject();
+      convertV7Tov8Style(style);
+      if (style instanceof PixiTextStyleClass) {
+        style = style._toObject();
       }
-      let a = { ...PixiTextStyleClass.defaultTextStyle, ...e };
-      for (let s in a) {
-        let o = s;
-        this[o] = a[s];
+      let mergedStyle = { ...PixiTextStyleClass.defaultTextStyle, ...style };
+      for (let key in mergedStyle) {
+        let property = key;
+        this[property] = mergedStyle[key];
       }
-      this._tagStyles = e.tagStyles ?? void 0;
+      this._tagStyles = style.tagStyles ?? void 0;
       this.update();
       this._tick = 0;
     }
@@ -94,12 +94,12 @@ var initTextStyle = __esm(() => {
     get dropShadow() {
       return this._dropShadow;
     }
-    set dropShadow(e) {
-      if (this._dropShadow !== e) {
-        if (e !== null && typeof e == "object") {
-          this._dropShadow = this._createProxy({ ...PixiTextStyleClass.defaultDropShadow, ...e });
+    set dropShadow(dropShadow) {
+      if (this._dropShadow !== dropShadow) {
+        if (dropShadow !== null && typeof dropShadow == "object") {
+          this._dropShadow = this._createProxy({ ...PixiTextStyleClass.defaultDropShadow, ...dropShadow });
         } else {
-          this._dropShadow = e ? this._createProxy({ ...PixiTextStyleClass.defaultDropShadow }) : null;
+          this._dropShadow = dropShadow ? this._createProxy({ ...PixiTextStyleClass.defaultDropShadow }) : null;
         }
         this.update();
       }
@@ -129,9 +129,9 @@ var initTextStyle = __esm(() => {
     get fontStyle() {
       return this._fontStyle;
     }
-    set fontStyle(e) {
-      if (this._fontStyle !== e) {
-        this._fontStyle = e.toLowerCase();
+    set fontStyle(fontStyle) {
+      if (this._fontStyle !== fontStyle) {
+        this._fontStyle = fontStyle.toLowerCase();
         this.update();
       }
     }
@@ -192,9 +192,9 @@ var initTextStyle = __esm(() => {
     get filters() {
       return this._filters;
     }
-    set filters(e) {
-      if (this._filters !== e) {
-        this._filters = Object.freeze(e);
+    set filters(filters) {
+      if (this._filters !== filters) {
+        this._filters = Object.freeze(filters);
         this.update();
       }
     }
@@ -279,9 +279,9 @@ var initTextStyle = __esm(() => {
     get tagStyles() {
       return this._tagStyles;
     }
-    set tagStyles(e) {
-      if (this._tagStyles !== e) {
-        this._tagStyles = e ?? void 0;
+    set tagStyles(tagStyles) {
+      if (this._tagStyles !== tagStyles) {
+        this._tagStyles = tagStyles ?? void 0;
         this.update();
       }
     }
@@ -292,12 +292,12 @@ var initTextStyle = __esm(() => {
     }
     reset() {
       let defaultTextStyle = PixiTextStyleClass.defaultTextStyle;
-      for (let t in defaultTextStyle) this[t] = defaultTextStyle[t];
+      for (let key in defaultTextStyle) this[key] = defaultTextStyle[key];
     }
-    assign(e) {
-      for (let t in e) {
-        let r = t;
-        this[r] = e[t];
+    assign(style) {
+      for (let key in style) {
+        let property = key;
+        this[property] = style[key];
       }
       return this;
     }
@@ -339,9 +339,9 @@ var initTextStyle = __esm(() => {
       return new PixiTextStyleClass(this._toObject());
     }
     _getFinalPadding() {
-      let e = 0;
-      if (this._filters) for (let i = 0; i < this._filters.length; i++) e += this._filters[i].padding;
-      return Math.max(this._padding, e);
+      let filterPadding = 0;
+      if (this._filters) for (let i = 0; i < this._filters.length; i++) filterPadding += this._filters[i].padding;
+      return Math.max(this._padding, filterPadding);
     }
     destroy(e = false) {
       this.removeAllListeners();
@@ -366,17 +366,18 @@ var initTextStyle = __esm(() => {
       this._originalStroke = null;
       this._originalFill = null;
     }
-    _createProxy(e, t) {
-      return new Proxy(e, {
-        set: __name((r, a, s) => {
-          r[a] === s || ((r[a] = s), t?.(a, s), this.update());
+    _createProxy(initialValues, onChange) {
+      return new Proxy(initialValues, {
+        set: __name((target, key, value) => {
+          target[key] === value || ((target[key] = value), onChange?.(key, value), this.update());
           return true;
         }, "set"),
       });
     }
-    _isFillStyle(e) {
+    _isFillStyle(value) {
       return (
-        (e ?? null) !== null && !(___a.isColorLike(e) || e instanceof PixiFillGradient || e instanceof FillPattern)
+        (value ?? null) !== null &&
+        !(___a.isColorLike(value) || value instanceof PixiFillGradient || value instanceof FillPattern)
       );
     }
   };

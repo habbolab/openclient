@@ -3,16 +3,16 @@ var PreloadedResourceRegistry = class {
     __name(this, "PreloadedResourceRegistry");
   }
   static _preloadedResources = new Map();
-  static get(e) {
-    return this._preloadedResources.get(e) ?? null;
+  static get(key) {
+    return this._preloadedResources.get(key) ?? null;
   }
-  static assign(e, t) {
-    this._preloadedResources.set(e, t);
-    return t;
+  static assign(key, resource) {
+    this._preloadedResources.set(key, resource);
+    return resource;
   }
-  static remove(e) {
-    let t = this._preloadedResources.get(e) ?? null;
-    this._preloadedResources.delete(e);
-    return t;
+  static remove(key) {
+    let resource = this._preloadedResources.get(key) ?? null;
+    this._preloadedResources.delete(key);
+    return resource;
   }
 };

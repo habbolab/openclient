@@ -52,11 +52,11 @@ var initFederatedMouseEvent = __esm(() => {
     get screenY() {
       return this.screen.y;
     }
-    getLocalPosition(e, t, r) {
-      return e.worldTransform.applyInverse(r || this.global, t);
+    getLocalPosition(container, point, globalPos) {
+      return container.worldTransform.applyInverse(globalPos || this.global, point);
     }
-    getModifierState(e) {
-      return "getModifierState" in this.nativeEvent && this.nativeEvent.getModifierState(e);
+    getModifierState(key) {
+      return "getModifierState" in this.nativeEvent && this.nativeEvent.getModifierState(key);
     }
     initMouseEvent(e, t, r, a, s, o, d, c, f, l, b, _, u, p, m) {
       throw new Error("Method not implemented.");

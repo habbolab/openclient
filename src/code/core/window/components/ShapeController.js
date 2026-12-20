@@ -15,20 +15,20 @@ var ShapeController = class ShapeController extends ContainerController {
   get shape() {
     return this._shape;
   }
-  set shape(e) {
-    let t = ShapeController.normalizeShape(e);
-    if (this._shape !== t) {
-      this._shape = t;
+  set shape(shape) {
+    let normalizedShape = ShapeController.normalizeShape(shape);
+    if (this._shape !== normalizedShape) {
+      this._shape = normalizedShape;
       this.invalidate();
     }
   }
   get radius() {
     return this._radius;
   }
-  set radius(e) {
-    let t = ShapeController.clampNumber(e);
-    if (this._radius !== t) {
-      this._radius = t;
+  set radius(radius) {
+    let clampedRadius = ShapeController.clampNumber(radius);
+    if (this._radius !== clampedRadius) {
+      this._radius = clampedRadius;
       this.invalidate();
     }
   }
@@ -45,96 +45,122 @@ var ShapeController = class ShapeController extends ContainerController {
   get strokeHsvShade() {
     return this._strokeHsvShade;
   }
-  set strokeHsvShade(e) {
-    let t = Number.isNaN(e) ? 0 : e;
-    if (this._strokeHsvShade !== t) {
-      this._strokeHsvShade = t;
+  set strokeHsvShade(strokeHsvShade) {
+    let shade = Number.isNaN(strokeHsvShade) ? 0 : strokeHsvShade;
+    if (this._strokeHsvShade !== shade) {
+      this._strokeHsvShade = shade;
       this.invalidate();
     }
   }
   get strokeThickness() {
     return this._strokeThickness;
   }
-  set strokeThickness(e) {
-    let t = ShapeController.clampNumber(e);
-    if (this._strokeThickness !== t) {
-      this._strokeThickness = t;
+  set strokeThickness(strokeThickness) {
+    let clampedThickness = ShapeController.clampNumber(strokeThickness);
+    if (this._strokeThickness !== clampedThickness) {
+      this._strokeThickness = clampedThickness;
       this.invalidate();
     }
   }
-  constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure = null,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
     this._shape = ShapeController.SHAPE_RECTANGLE;
     this._radius = 0;
     this._strokeColor = 4278190080;
     this._strokeHsvShade = 0;
     this._strokeThickness = 0;
-    super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
+    super.constructWindow(
+      name,
+      type,
+      style,
+      param,
+      context,
+      rectangle,
+      parent,
+      procedure,
+      properties,
+      tags,
+      id,
+      dynamicStyle,
+    );
     this._pixelHitTestEnabled = true;
   }
-  static normalizeShape(e) {
-    return this.VALID_SHAPES.includes(e) ? e : this.SHAPE_RECTANGLE;
+  static normalizeShape(shape) {
+    return this.VALID_SHAPES.includes(shape) ? shape : this.SHAPE_RECTANGLE;
   }
-  static clampNumber(e) {
-    return Number.isNaN(e) ? 0 : Math.max(0, e);
+  static clampNumber(value) {
+    return Number.isNaN(value) ? 0 : Math.max(0, value);
   }
   get properties() {
-    let e = [...super.properties];
-    e.push(this.createProperty(PropertyKeys.SHAPE, this._shape));
-    e.push(this.createProperty(PropertyKeys.RADIUS, this._radius));
-    e.push(this.createProperty(PropertyKeys.STROKE_COLOR, this._strokeColor));
-    e.push(this.createProperty(PropertyKeys.STROKE_HSV_SHADE, this._strokeHsvShade));
-    e.push(this.createProperty(PropertyKeys.STROKE_THICKNESS, this._strokeThickness));
-    return e;
+    let properties = [...super.properties];
+    properties.push(this.createProperty(PropertyKeys.SHAPE, this._shape));
+    properties.push(this.createProperty(PropertyKeys.RADIUS, this._radius));
+    properties.push(this.createProperty(PropertyKeys.STROKE_COLOR, this._strokeColor));
+    properties.push(this.createProperty(PropertyKeys.STROKE_HSV_SHADE, this._strokeHsvShade));
+    properties.push(this.createProperty(PropertyKeys.STROKE_THICKNESS, this._strokeThickness));
+    return properties;
   }
-  set properties(e) {
-    let t = false;
-    for (let r of e)
-      switch (r.key) {
+  set properties(properties) {
+    let changed = false;
+    for (let property of properties)
+      switch (property.key) {
         case PropertyKeys.SHAPE: {
-          let a = ShapeController.normalizeShape(String(r.value));
+          let a = ShapeController.normalizeShape(String(property.value));
           if (this._shape !== a) {
             this._shape = a;
-            t = true;
+            changed = true;
           }
           break;
         }
         case PropertyKeys.RADIUS: {
-          let a = ShapeController.clampNumber(Number(r.value));
+          let a = ShapeController.clampNumber(Number(property.value));
           if (this._radius !== a) {
             this._radius = a;
-            t = true;
+            changed = true;
           }
           break;
         }
         case PropertyKeys.STROKE_COLOR: {
-          let a = Number(r.value) >>> 0;
+          let a = Number(property.value) >>> 0;
           if (this._strokeColor !== a) {
             this._strokeColor = a;
-            t = true;
+            changed = true;
           }
           break;
         }
         case PropertyKeys.STROKE_HSV_SHADE: {
-          let a = Number(r.value);
-          let s = Number.isNaN(a) ? 0 : a;
-          if (this._strokeHsvShade !== s) {
-            this._strokeHsvShade = s;
-            t = true;
+          let a = Number(property.value);
+          let shade = Number.isNaN(a) ? 0 : a;
+          if (this._strokeHsvShade !== shade) {
+            this._strokeHsvShade = shade;
+            changed = true;
           }
           break;
         }
         case PropertyKeys.STROKE_THICKNESS: {
-          let a = ShapeController.clampNumber(Number(r.value));
+          let a = ShapeController.clampNumber(Number(property.value));
           if (this._strokeThickness !== a) {
             this._strokeThickness = a;
-            t = true;
+            changed = true;
           }
           break;
         }
       }
-    if (t) {
+    if (changed) {
       this.invalidate();
     }
-    super.properties = e;
+    super.properties = properties;
   }
 };

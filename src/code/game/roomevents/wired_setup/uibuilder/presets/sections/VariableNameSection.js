@@ -11,16 +11,16 @@ var VariableNameSection = class extends AbstractSectionPreset {
     this._name.addListener(this.onPlaceholderChange);
     this.initializeSection(this.l("variables.variable_name"), this._name);
   }
-  onPlaceholderChange = __name((e) => {
+  onPlaceholderChange = __name((placeholder) => {
     let text = this._name.text;
-    let r = e.split(" ").join("_").toLowerCase();
-    if (text !== r) {
-      this._name.text = r;
+    let normalized = placeholder.split(" ").join("_").toLowerCase();
+    if (text !== normalized) {
+      this._name.text = normalized;
     }
   }, "onPlaceholderChange");
-  set variableName(e) {
-    this._name.text = e;
-    this.onPlaceholderChange(e);
+  set variableName(variableName) {
+    this._name.text = variableName;
+    this.onPlaceholderChange(variableName);
   }
   get variableName() {
     return this._name.text.split(" ").join("_").toLowerCase();

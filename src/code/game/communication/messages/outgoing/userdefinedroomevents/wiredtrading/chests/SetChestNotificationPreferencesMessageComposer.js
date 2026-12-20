@@ -3,9 +3,9 @@ var SetChestNotificationPreferencesMessageComposer = class {
     __name(this, "SetChestNotificationPreferencesMessageComposer");
   }
   _data = [];
-  constructor(e, t, r, a, s, o, d) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(chestId, notificationMode, r, a, s, o, d) {
+    this._data.push(chestId);
+    this._data.push(notificationMode);
     this._data.push(r);
     this._data.push(a);
     this._data.push(s);

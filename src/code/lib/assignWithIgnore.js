@@ -1,7 +1,7 @@
-function assignWithIgnore(i, e, t = {}) {
-  for (let r in e)
-    if (!t[r] && e[r] !== void 0) {
-      i[r] = e[r];
+function assignWithIgnore(target, source, ignored = {}) {
+  for (let key in source)
+    if (!ignored[key] && source[key] !== void 0) {
+      target[key] = source[key];
     }
 }
 var initAssignWithIgnore = __esm(() => {

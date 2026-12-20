@@ -5,8 +5,8 @@ var HabboCampaigns = class extends Component {
   _calendarView = null;
   _pendingOpenDay = -1;
   _calendarInitialized = false;
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
@@ -35,18 +35,18 @@ var HabboCampaigns = class extends Component {
     ]);
   }
   initComponent() {
-    let e = __name(
+    let calendarDataCallback = __name(
       (event) => this.onCampaignCalendarDataMessageEvent(event),
       "onCampaignCalendarDataMessageEventCallback",
     );
-    let t = __name(
+    let doorOpenedCallback = __name(
       (event) => this.onCampaignCalendarDoorOpenedMessageEvent(event),
       "onCampaignCalendarDoorOpenedMessageEventCallback",
     );
     false;
     if (this._communicationManager != null) {
-      this._calendarDataMessageEvent = new CampaignCalendarDataMessageEvent(e);
-      this._calendarDoorOpenedMessageEvent = new CampaignCalendarDoorOpenedMessageEvent(t);
+      this._calendarDataMessageEvent = new CampaignCalendarDataMessageEvent(calendarDataCallback);
+      this._calendarDoorOpenedMessageEvent = new CampaignCalendarDoorOpenedMessageEvent(doorOpenedCallback);
       this._communicationManager.addHabboConnectionMessageEvent(this._calendarDataMessageEvent);
       this._communicationManager.addHabboConnectionMessageEvent(this._calendarDoorOpenedMessageEvent);
     }
@@ -93,9 +93,9 @@ var HabboCampaigns = class extends Component {
   get linkPattern() {
     return "openView/";
   }
-  linkReceived(e) {
-    let t = e.split("/");
-    if (t.length >= 2 && t[1] === "calendar") {
+  linkReceived(link) {
+    let parts = link.split("/");
+    if (parts.length >= 2 && parts[1] === "calendar") {
       this.showCalendar();
     }
   }
@@ -114,46 +114,46 @@ var HabboCampaigns = class extends Component {
     if (this._localizationManager == null) throw new Error("Localization manager is not available.");
     return this._localizationManager;
   }
-  onCampaignCalendarDataMessageEvent = __name((e) => {
+  onCampaignCalendarDataMessageEvent = __name((event) => {
     false;
-    this._calendarData = e.getParser().cloneData();
+    this._calendarData = event.getParser().cloneData();
   }, "onCampaignCalendarDataMessageEvent");
-  onCampaignCalendarDoorOpenedMessageEvent = __name((e) => {
-    let parser = e.getParser();
+  onCampaignCalendarDoorOpenedMessageEvent = __name((event) => {
+    let parser = event.getParser();
     if (parser.doorOpened) {
       this.showProductNotification(parser.productName ?? "", parser.customImage ?? "", parser.furnitureClassName ?? "");
     }
   }, "onCampaignCalendarDoorOpenedMessageEvent");
-  showProductNotification(e, t, r) {
-    let productData = this._sessionDataManager?.getProductData(e) ?? null;
+  showProductNotification(productName, customImage, furnitureClassName) {
+    let productData = this._sessionDataManager?.getProductData(productName) ?? null;
     if (!(productData == null || this._calendarView == null || this._calendarData == null)) {
       this._calendarData.openedDays.push(this._pendingOpenDay);
       this._pendingOpenDay = -1;
-      if (t.length > 0) {
-        this._calendarView.setReceivedProduct(productData, `${this.getImageGalleryUrl()}${t}`);
+      if (customImage.length > 0) {
+        this._calendarView.setReceivedProduct(productData, `${this.getImageGalleryUrl()}${customImage}`);
       } else {
-        if (r.length > 0) {
+        if (furnitureClassName.length > 0) {
           this._calendarView.setReceivedProduct(productData);
-          this.requestIconFromRoomEngine(this._calendarView, r);
+          this.requestIconFromRoomEngine(this._calendarView, furnitureClassName);
         }
       }
     }
   }
-  requestIconFromRoomEngine(unknownIHabboRoom1, t) {
-    let r = null;
-    let a = this._sessionDataManager?.getFloorItemDataByName(t) ?? null;
-    if (a != null) {
-      r = this._roomEngine?.getFurnitureIcon(a.id, unknownIHabboRoom1) ?? null;
+  requestIconFromRoomEngine(unknownIHabboRoom1, furnitureClassName) {
+    let icon = null;
+    let itemData = this._sessionDataManager?.getFloorItemDataByName(furnitureClassName) ?? null;
+    if (itemData != null) {
+      icon = this._roomEngine?.getFurnitureIcon(itemData.id, unknownIHabboRoom1) ?? null;
     } else {
-      a = this._sessionDataManager?.getWallItemDataByName(t) ?? null;
-      if (a != null) {
-        r = this._roomEngine?.getWallItemIcon(a.id, unknownIHabboRoom1) ?? null;
+      itemData = this._sessionDataManager?.getWallItemDataByName(furnitureClassName) ?? null;
+      if (itemData != null) {
+        icon = this._roomEngine?.getWallItemIcon(itemData.id, unknownIHabboRoom1) ?? null;
       }
     }
-    if (r?.data != null) {
-      unknownIHabboRoom1.imageReady(r.id, r.data);
+    if (icon?.data != null) {
+      unknownIHabboRoom1.imageReady(icon.id, icon.data);
     }
-    return r;
+    return icon;
   }
   showCalendar() {
     if (this._calendarView == null && this._calendarData != null && this._windowManager != null) {

@@ -16,7 +16,7 @@ var SeasonalCurrencyIndicator = class SeasonalCurrencyIndicator extends Currency
     catalog,
     coreLocalizationManager,
     displayedActivityPointType,
-    d,
+    slot,
   ) {
     super(windowManagerComponent, assetLibraryCollection);
     this._toolbar = toolbar;
@@ -28,7 +28,7 @@ var SeasonalCurrencyIndicator = class SeasonalCurrencyIndicator extends Currency
     this.amountZeroText = coreLocalizationManager.getLocalization("purse.snowflakes.zero.amount.text", "Info");
     this.createWindow("purse_indicator_seasonal_xml", null);
     this.setAmount(0);
-    toolbar.extensionView?.attachExtension(this.extensionId, this.window, d);
+    toolbar.extensionView?.attachExtension(this.extensionId, this.window, slot);
     this.registerUpdateEvents(catalog.events);
     this.initializeCurrencyLayouts();
   }
@@ -50,24 +50,24 @@ var SeasonalCurrencyIndicator = class SeasonalCurrencyIndicator extends Currency
   onContainerClick(windowMouseEvent) {
     this._catalog?.openCatalogPage(this.catalogPageName);
   }
-  onBalance = __name((e) => {
-    if (e.activityPointType === this.displayedActivityPointType) {
-      this.setAmount(e.balance);
+  onBalance = __name((purseEvent) => {
+    if (purseEvent.activityPointType === this.displayedActivityPointType) {
+      this.setAmount(purseEvent.balance);
       if (this._balance !== -1) {
-        this.animateChange(this._balance, e.balance);
+        this.animateChange(this._balance, purseEvent.balance);
       }
-      this._balance = e.balance;
+      this._balance = purseEvent.balance;
     }
   }, "onBalance");
-  setAmount(e, t = -1) {
-    let r = e.toString();
-    if (e === 0) {
-      r = this.amountZeroText ?? "Info";
+  setAmount(amount, t = -1) {
+    let text = amount.toString();
+    if (amount === 0) {
+      text = this.amountZeroText ?? "Info";
       this.setTextUnderline(true);
     } else {
       this.setTextUnderline(false);
     }
-    this.setText(r);
+    this.setText(text);
   }
   initializeCurrencyLayouts() {
     if (this._toolbar == null || this._catalog == null) return;
@@ -86,9 +86,9 @@ var SeasonalCurrencyIndicator = class SeasonalCurrencyIndicator extends Currency
     if (childByName3 != null) {
       childByName3.color = this.currencyBackgroundColor;
     }
-    let s = this.window.findChildByName("change_overlay");
-    if (s != null) {
-      s.color = this.currencyBackgroundColor;
+    let changeOverlay = this.window.findChildByName("change_overlay");
+    if (changeOverlay != null) {
+      changeOverlay.color = this.currencyBackgroundColor;
     }
   }
   get extensionId() {

@@ -1,4 +1,4 @@
-function isInteractiveWindow(i) {
-  return "toolTipCaption" in i && "toolTipDelay" in i;
+function isInteractiveWindow(windowModel) {
+  return "toolTipCaption" in windowModel && "toolTipDelay" in windowModel;
 }
 __name(isInteractiveWindow, "isInteractiveWindow");

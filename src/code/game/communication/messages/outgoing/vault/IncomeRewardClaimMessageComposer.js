@@ -3,8 +3,8 @@ var IncomeRewardClaimMessageComposer = class {
     __name(this, "IncomeRewardClaimMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(new Byte(e));
+  constructor(rewardCategory) {
+    this._data.push(new Byte(rewardCategory));
   }
   get disposed() {
     return this._data === null;

@@ -1,7 +1,7 @@
 var RoomWidgetWordQuizUpdateEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, r, a = false, s = false) {
-    super(r, a, s);
-    this.id = t;
+  constructor(id, type, bubbles = false, cancelable = false) {
+    super(type, bubbles, cancelable);
+    this.id = id;
   }
   static {
     __name(this, "RoomWidgetWordQuizUpdateEvent");

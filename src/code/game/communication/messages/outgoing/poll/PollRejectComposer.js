@@ -3,8 +3,8 @@ var PollRejectComposer = class {
     __name(this, "PollRejectComposer");
   }
   _data = null;
-  constructor(e) {
-    this._data = [e];
+  constructor(pollId) {
+    this._data = [pollId];
   }
   getMessageArray() {
     return this._data;

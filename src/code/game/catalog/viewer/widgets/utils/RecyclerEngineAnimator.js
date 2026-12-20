@@ -96,66 +96,71 @@ var RecyclerEngineAnimator = class RecyclerEngineAnimator {
       this._timer = null;
     }
   }
-  setRotation(e) {
+  setRotation(angle) {
     if (this._arrow != null) {
-      this._arrow.rotation = e;
+      this._arrow.rotation = angle;
       this._arrow.invalidate();
     }
   }
-  setShake(e, t) {
+  setShake(offsetX, offsetY) {
     if (this._shakeTarget != null) {
-      this._shakeTarget.x = this._shakeBaseX + e;
-      this._shakeTarget.y = this._shakeBaseY + t;
+      this._shakeTarget.x = this._shakeBaseX + offsetX;
+      this._shakeTarget.y = this._shakeBaseY + offsetY;
     }
   }
-  nextStep(e = false, t = false) {
+  nextStep(finalStep = false, firstStep = false) {
     this._stepStartAngle = this._arrow?.rotation ?? 0;
     this._stepBeginTime = Date.now();
-    if (e) this._stepTargetAngle = RecyclerEngineAnimator.MAX_ANGLE;
+    if (finalStep) this._stepTargetAngle = RecyclerEngineAnimator.MAX_ANGLE;
     else if (this._easterEggMode) this._stepTargetAngle = this._stepStartAngle - RecyclerEngineAnimator.STEP_SIZE_E;
     else {
-      let r = Date.now() - this._startTime;
-      let a;
-      if (this._stepStartAngle <= RecyclerEngineAnimator.MIN_ANGLE + RecyclerEngineAnimator.ANGLE_BUFFER) a = false;
-      else if (this._stepStartAngle >= RecyclerEngineAnimator.MAX_ANGLE - RecyclerEngineAnimator.ANGLE_BUFFER) a = true;
+      let elapsed = Date.now() - this._startTime;
+      let decrease;
+      if (this._stepStartAngle <= RecyclerEngineAnimator.MIN_ANGLE + RecyclerEngineAnimator.ANGLE_BUFFER)
+        decrease = false;
+      else if (this._stepStartAngle >= RecyclerEngineAnimator.MAX_ANGLE - RecyclerEngineAnimator.ANGLE_BUFFER)
+        decrease = true;
       else {
-        let o = t
+        let bias = firstStep
           ? RecyclerEngineAnimator.FIRST_BIAS
-          : RecyclerEngineAnimator.BASE_BIAS + r * RecyclerEngineAnimator.BIAS_PER_MS;
-        a = Math.random() > o;
+          : RecyclerEngineAnimator.BASE_BIAS + elapsed * RecyclerEngineAnimator.BIAS_PER_MS;
+        decrease = Math.random() > bias;
       }
-      let s = (a ? -1 : 1) * this.rand(RecyclerEngineAnimator.STEP_SIZE_MIN, RecyclerEngineAnimator.STEP_SIZE_MAX);
+      let stepSize =
+        (decrease ? -1 : 1) * this.rand(RecyclerEngineAnimator.STEP_SIZE_MIN, RecyclerEngineAnimator.STEP_SIZE_MAX);
       this._stepTargetAngle = Math.max(
         RecyclerEngineAnimator.MIN_ANGLE,
-        Math.min(RecyclerEngineAnimator.MAX_ANGLE, this._stepStartAngle + s),
+        Math.min(RecyclerEngineAnimator.MAX_ANGLE, this._stepStartAngle + stepSize),
       );
     }
     this._animationTime = this._easterEggMode
       ? RecyclerEngineAnimator.STEP_DURATION_E
       : this.rand(RecyclerEngineAnimator.STEP_DURATION_MIN, RecyclerEngineAnimator.STEP_DURATION_MAX);
   }
-  onTimerTick = __name((e) => {
-    let t = Date.now();
-    let r = t - this._stepBeginTime;
-    let a = Math.max(0, Math.min(1, r / this._animationTime));
-    let s = (this._stepTargetAngle - this._stepStartAngle) * a + this._stepStartAngle;
-    this.setRotation(s);
-    if (this.isBusy() && t >= this._shakeLastTime + RecyclerEngineAnimator.SHAKE_TIMEOUT) {
-      this._shakeLastTime = t;
-      let o = this._easterEggMode ? RecyclerEngineAnimator.SHAKE_PIXELS_E : RecyclerEngineAnimator.SHAKE_PIXELS;
-      this.setShake(this.rand(-o, o), this.rand(-o, o));
+  onTimerTick = __name((event) => {
+    let now = Date.now();
+    let elapsed = now - this._stepBeginTime;
+    let progress = Math.max(0, Math.min(1, elapsed / this._animationTime));
+    let angle = (this._stepTargetAngle - this._stepStartAngle) * progress + this._stepStartAngle;
+    this.setRotation(angle);
+    if (this.isBusy() && now >= this._shakeLastTime + RecyclerEngineAnimator.SHAKE_TIMEOUT) {
+      this._shakeLastTime = now;
+      let shakePixels = this._easterEggMode
+        ? RecyclerEngineAnimator.SHAKE_PIXELS_E
+        : RecyclerEngineAnimator.SHAKE_PIXELS;
+      this.setShake(this.rand(-shakePixels, shakePixels), this.rand(-shakePixels, shakePixels));
     }
-    if (!(r < this._animationTime)) {
+    if (!(elapsed < this._animationTime)) {
       if (this._resetting) {
         this.stopTimer();
         this._resetting = false;
         return;
       }
       if (
-        (s >= RecyclerEngineAnimator.FINISH_ANGLE &&
+        (angle >= RecyclerEngineAnimator.FINISH_ANGLE &&
           !this._easterEggMode &&
-          t - this._startTime > RecyclerEngineAnimator.MIN_TIME_ACTIVE) ||
-        (this._easterEggMode && t - this._startTime > RecyclerEngineAnimator.TOTAL_DURATION_E)
+          now - this._startTime > RecyclerEngineAnimator.MIN_TIME_ACTIVE) ||
+        (this._easterEggMode && now - this._startTime > RecyclerEngineAnimator.TOTAL_DURATION_E)
       ) {
         this.stopTimer();
         this.setShake(0, 0);
@@ -163,13 +168,13 @@ var RecyclerEngineAnimator = class RecyclerEngineAnimator {
         return;
       }
       this.nextStep(
-        s >= RecyclerEngineAnimator.FINAL_STEP_ANGLE &&
-          t - this._startTime > RecyclerEngineAnimator.MIN_TIME_ACTIVE - 300 &&
+        angle >= RecyclerEngineAnimator.FINAL_STEP_ANGLE &&
+          now - this._startTime > RecyclerEngineAnimator.MIN_TIME_ACTIVE - 300 &&
           !this._easterEggMode,
       );
     }
   }, "onTimerTick");
-  rand(e, t) {
-    return Math.floor(e + Math.random() * (t - e));
+  rand(min, max) {
+    return Math.floor(min + Math.random() * (max - min));
   }
 };

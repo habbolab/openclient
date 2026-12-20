@@ -29,7 +29,10 @@ var ProductDisplayWrapper = class {
   get extraData() {
     return "";
   }
-  static isSupported(e) {
-    return e === ProductTypeEnum.PRODUCT_TYPE_CHAT_STYLE || e === ProductTypeEnum.PRODUCT_TYPE_RENTABLE_BOT;
+  static isSupported(productType) {
+    return (
+      productType === ProductTypeEnum.PRODUCT_TYPE_CHAT_STYLE ||
+      productType === ProductTypeEnum.PRODUCT_TYPE_RENTABLE_BOT
+    );
   }
 };

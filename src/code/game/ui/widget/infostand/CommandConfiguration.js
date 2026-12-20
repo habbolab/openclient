@@ -4,14 +4,14 @@ var CommandConfiguration = class {
   }
   _allCommandIds;
   _enabledCommands = new Map();
-  constructor(allCommandIds, t) {
+  constructor(allCommandIds, enabledCommandIds) {
     this._allCommandIds = allCommandIds;
-    for (let r of t) this._enabledCommands.set(r, true);
+    for (let commandId of enabledCommandIds) this._enabledCommands.set(commandId, true);
   }
   get allCommandIds() {
     return this._allCommandIds;
   }
-  isEnabled(e) {
-    return this._enabledCommands.has(e);
+  isEnabled(commandId) {
+    return this._enabledCommands.has(commandId);
   }
 };

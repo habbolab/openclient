@@ -3,39 +3,39 @@ var ChecksumUtil = class ChecksumUtil {
     __name(this, "ChecksumUtil");
   }
   static _crcTable = ChecksumUtil.makeCRCTable();
-  static CRC32(e, t = 0, r = 0) {
-    let a = e.toUint8Array();
-    let [s, o] = ChecksumUtil.resolveChecksumRange(a.length, t, r);
-    let d = s + o;
-    let c = 4294967295;
-    for (let i = s; i < d; i++) c = (ChecksumUtil._crcTable[(c ^ (a[i] ?? 0)) & 255] ?? 0) ^ (c >>> 8);
-    return (c ^ 4294967295) >>> 0;
+  static CRC32(bytes, offset = 0, length = 0) {
+    let data = bytes.toUint8Array();
+    let [start, count] = ChecksumUtil.resolveChecksumRange(data.length, offset, length);
+    let end = start + count;
+    let crc = 4294967295;
+    for (let i = start; i < end; i++) crc = (ChecksumUtil._crcTable[(crc ^ (data[i] ?? 0)) & 255] ?? 0) ^ (crc >>> 8);
+    return (crc ^ 4294967295) >>> 0;
   }
-  static Adler32(e, t = 0, r = 0) {
-    let a = e.toUint8Array();
-    let [s, o] = ChecksumUtil.resolveChecksumRange(a.length, t, r);
-    let d = s + o;
-    let c = 1;
-    let f = 0;
-    for (let i = s; i < d; i++) {
-      c = (c + (a[i] ?? 0)) % 65521;
-      f = (c + f) % 65521;
+  static Adler32(bytes, offset = 0, length = 0) {
+    let data = bytes.toUint8Array();
+    let [start, count] = ChecksumUtil.resolveChecksumRange(data.length, offset, length);
+    let end = start + count;
+    let sumA = 1;
+    let sumB = 0;
+    for (let i = start; i < end; i++) {
+      sumA = (sumA + (data[i] ?? 0)) % 65521;
+      sumB = (sumA + sumB) % 65521;
     }
-    return ((f << 16) | c) >>> 0;
+    return ((sumB << 16) | sumA) >>> 0;
   }
   static makeCRCTable() {
-    let e = [];
+    let table = [];
     for (let i = 0; i < 256; i++) {
-      let r = i;
-      for (let j = 0; j < 8; j++) r = (r & 1) !== 0 ? 3988292384 ^ (r >>> 1) : r >>> 1;
-      e.push(r >>> 0);
+      let value = i;
+      for (let j = 0; j < 8; j++) value = (value & 1) !== 0 ? 3988292384 ^ (value >>> 1) : value >>> 1;
+      table.push(value >>> 0);
     }
-    return e;
+    return table;
   }
-  static resolveChecksumRange(e, t, r) {
-    let a = Math.max(0, Math.min(t >>> 0, e));
-    let s = e - a;
-    let o = r === 0 ? s : Math.max(0, Math.min(r >>> 0, s));
-    return [a, o];
+  static resolveChecksumRange(totalLength, offset, length) {
+    let start = Math.max(0, Math.min(offset >>> 0, totalLength));
+    let remaining = totalLength - start;
+    let count = length === 0 ? remaining : Math.max(0, Math.min(length >>> 0, remaining));
+    return [start, count];
   }
 };

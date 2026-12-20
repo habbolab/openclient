@@ -8,8 +8,8 @@ var FurniIconImageReadyEvent = class FurniIconImageReadyEvent extends FlashEvent
   _extra;
   _assetName;
   _image;
-  constructor(assetName, wallItem, typeId, extra, image, o = false, d = false) {
-    super(FurniIconImageReadyEvent.ICON_READY, o, d);
+  constructor(assetName, wallItem, typeId, extra, image, bubbles = false, cancelable = false) {
+    super(FurniIconImageReadyEvent.ICON_READY, bubbles, cancelable);
     this._assetName = assetName;
     this._wallItem = wallItem;
     this._typeId = typeId;

@@ -3,8 +3,8 @@ var GetForumsListMessageComposer = class {
     __name(this, "GetForumsListMessageComposer");
   }
   _array = [];
-  constructor(e, t, r) {
-    this._array = [e, t, r];
+  constructor(listCode, startIndex, amount) {
+    this._array = [listCode, startIndex, amount];
   }
   getMessageArray() {
     return this._array ?? [];

@@ -1,12 +1,12 @@
 var WrappedSourceTypeListener = class {
-  constructor(element, t) {
+  constructor(element, sourceId) {
     this._element = element;
-    this._id = t;
+    this._id = sourceId;
   }
   static {
     __name(this, "WrappedSourceTypeListener");
   }
-  set sourceType(e) {
-    this._element.roomEvents.wiredCtrl.setMergedSourceType(this._id, e);
+  set sourceType(sourceType) {
+    this._element.roomEvents.wiredCtrl.setMergedSourceType(this._id, sourceType);
   }
 };

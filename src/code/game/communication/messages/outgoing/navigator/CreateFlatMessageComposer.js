@@ -3,13 +3,13 @@ var CreateFlatMessageComposer = class {
     __name(this, "CreateFlatMessageComposer");
   }
   _data = [];
-  constructor(e, t, r, a, s, o) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
-    this._data.push(a);
-    this._data.push(s);
-    this._data.push(o);
+  constructor(name, description, model, category, maxVisitors, tradeSetting) {
+    this._data.push(name);
+    this._data.push(description);
+    this._data.push(model);
+    this._data.push(category);
+    this._data.push(maxVisitors);
+    this._data.push(tradeSetting);
   }
   get disposed() {
     return false;

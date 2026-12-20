@@ -1,6 +1,6 @@
 var DailyTasksController = class DailyTasksController extends Component {
-  constructor(questEngine, r, a = 0, assetLibraryCollection = null) {
-    super(r, a, assetLibraryCollection);
+  constructor(questEngine, context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
     this._questEngine = questEngine;
     this._tasks = [];
     this._messageEvents = [
@@ -8,7 +8,7 @@ var DailyTasksController = class DailyTasksController extends Component {
       new DailyTasksTasksAddedMessageEvent(this.onTasksAdded),
       new DailyTasksTaskUpdateMessageEvent(this.onTaskUpdated),
     ];
-    for (let o of this._messageEvents) this.addMessageEvent(o);
+    for (let messageEvent of this._messageEvents) this.addMessageEvent(messageEvent);
   }
   static {
     __name(this, "DailyTasksController");
@@ -43,10 +43,10 @@ var DailyTasksController = class DailyTasksController extends Component {
   get linkPattern() {
     return "dailytasks/";
   }
-  linkReceived(t) {
+  linkReceived(link) {
     if (!this.isEnabled) return;
-    let r = t.split("/");
-    if (r.length >= 2 && r[1] === "open") {
+    let parts = link.split("/");
+    if (parts.length >= 2 && parts[1] === "open") {
       this.showView();
     }
   }
@@ -60,8 +60,8 @@ var DailyTasksController = class DailyTasksController extends Component {
   get isEnabled() {
     return this.getBoolean("dailytasks.enabled");
   }
-  getTaskById(t) {
-    return this._tasks.find((r) => r.taskId === t) ?? null;
+  getTaskById(taskId) {
+    return this._tasks.find((task) => task.taskId === taskId) ?? null;
   }
   get tasks() {
     return this._tasks;
@@ -72,11 +72,11 @@ var DailyTasksController = class DailyTasksController extends Component {
       this.send(new GetDailyTasksComposer());
     }
   }
-  claimTask(t) {
-    this.send(new ClaimDailyTaskComposer(t));
+  claimTask(taskId) {
+    this.send(new ClaimDailyTaskComposer(taskId));
   }
-  update(t) {
-    this._view?.update(t);
+  update(delta) {
+    this._view?.update(delta);
   }
   send(messageComposer) {
     this._communicationManager?.connection.send(messageComposer);
@@ -104,7 +104,7 @@ var DailyTasksController = class DailyTasksController extends Component {
       this._previewerDisposed = true;
       this._view?.dispose();
       this._view = null;
-      for (let t of this._messageEvents) this.removeMessageEvent(t);
+      for (let messageEvent of this._messageEvents) this.removeMessageEvent(messageEvent);
       this._messageEvents = [];
       this._communicationManager = null;
       this._windowManager = null;
@@ -148,25 +148,25 @@ var DailyTasksController = class DailyTasksController extends Component {
     }
   }
   updateUnseenTasks() {
-    let t = 0;
-    for (let r of this._tasks)
-      if (r.status === DailyTaskInfo.STATUS_COMPLETED) {
-        t += 1;
+    let count = 0;
+    for (let task of this._tasks)
+      if (task.status === DailyTaskInfo.STATUS_COMPLETED) {
+        count += 1;
       }
-    this._questEngine.events.dispatchEvent?.(new UnseenDailyTasksCountUpdateEvent(t));
+    this._questEngine.events.dispatchEvent?.(new UnseenDailyTasksCountUpdateEvent(count));
   }
   updateWindowDimensions() {
     this._view?.taskAmountChanged();
   }
-  onActiveDailyTasks = __name((t) => {
-    let r = ClassUtils.getParserAs(t, DailyTasksActiveListMessageParser);
-    if (r != null) {
+  onActiveDailyTasks = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, DailyTasksActiveListMessageParser);
+    if (parser != null) {
       this.clearTasks();
-      for (let a of r.tasks ?? [])
+      for (let a of parser.tasks ?? [])
         if (!a.isBonus) {
           this.addTask(a);
         }
-      for (let a of r.tasks ?? [])
+      for (let a of parser.tasks ?? [])
         if (a.isBonus) {
           this.addTask(a);
         }
@@ -174,11 +174,11 @@ var DailyTasksController = class DailyTasksController extends Component {
       this.updateUnseenTasks();
     }
   }, "onActiveDailyTasks");
-  onTasksAdded = __name((t) => {
-    let r = ClassUtils.getParserAs(t, DailyTasksTasksAddedMessageParser);
-    if (r != null) {
-      for (let a of r.tasks ?? []) this.addTask(a);
-      if ((r.tasks?.length ?? 0) > 0 && r.tasks?.[0]?.isBonus) {
+  onTasksAdded = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, DailyTasksTasksAddedMessageParser);
+    if (parser != null) {
+      for (let task of parser.tasks ?? []) this.addTask(task);
+      if ((parser.tasks?.length ?? 0) > 0 && parser.tasks?.[0]?.isBonus) {
         this._questEngine.notifications?.addItem(
           this._localizationManager?.getLocalization("dailytasks.bonus_available") ?? "dailytasks.bonus_available",
           NotificationType.INFO,
@@ -190,15 +190,15 @@ var DailyTasksController = class DailyTasksController extends Component {
       this.updateUnseenTasks();
     }
   }, "onTasksAdded");
-  onTaskUpdated = __name((t) => {
-    let r = ClassUtils.getParserAs(t, DailyTasksTaskUpdateMessageParser);
-    if (r == null) return;
-    let taskById = this.getTaskById(r.taskId);
+  onTaskUpdated = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, DailyTasksTaskUpdateMessageParser);
+    if (parser == null) return;
+    let taskById = this.getTaskById(parser.taskId);
     if (taskById == null) this.requestTasks();
     else {
       let status = taskById.status;
-      taskById.repeats = r.repeats;
-      taskById.status = r.status;
+      taskById.repeats = parser.repeats;
+      taskById.status = parser.status;
       this._view?.taskUpdated(taskById.taskId);
       if (status !== taskById.status) {
         if (taskById.status === DailyTaskInfo.STATUS_COMPLETED) {

@@ -3,9 +3,9 @@ var ApproveMembershipRequestMessageComposer = class {
     __name(this, "ApproveMembershipRequestMessageComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(groupId, userId) {
+    this._data.push(groupId);
+    this._data.push(userId);
   }
   getMessageArray() {
     return this._data ?? [];

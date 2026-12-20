@@ -4,10 +4,36 @@ var StaticBitmapWrapperController = class extends BitmapDataController {
   }
   _assetUri = "";
   _bitmapDataOwned = false;
-  constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure = null,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
     this._assetUri = "";
     this._bitmapDataOwned = false;
-    super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
+    super.constructWindow(
+      name,
+      type,
+      style,
+      param,
+      context,
+      rectangle,
+      parent,
+      procedure,
+      properties,
+      tags,
+      id,
+      dynamicStyle,
+    );
   }
   dispose() {
     if (!this._disposed) {
@@ -35,22 +61,22 @@ var StaticBitmapWrapperController = class extends BitmapDataController {
       this._context.getResourceManager().retrieveAsset(this._assetUri, this);
     }
   }
-  receiveAsset(soundAsset, t) {
+  receiveAsset(soundAsset, assetUri) {
     if (
       this._disposed ||
-      !this._context.getResourceManager().isSameAsset(this._assetUri, t) ||
+      !this._context.getResourceManager().isSameAsset(this._assetUri, assetUri) ||
       !(soundAsset instanceof BitmapDataAsset)
     )
       return;
-    let r = soundAsset;
-    let content = r.content;
+    let bitmapDataAsset = soundAsset;
+    let content = bitmapDataAsset.content;
     if (content instanceof BitmapData) {
       if (this._bitmapData !== content) {
         if (this._bitmapDataOwned) {
           this._bitmapData?.dispose();
         }
         this._bitmapDataOwned = false;
-        let rectangle = r.rectangle;
+        let rectangle = bitmapDataAsset.rectangle;
         if (content.width === rectangle.width && content.height === rectangle.height) {
           this._bitmapData = content;
         } else {
@@ -64,24 +90,24 @@ var StaticBitmapWrapperController = class extends BitmapDataController {
     }
   }
   clone() {
-    let e = super.clone();
-    e._bitmapData = this._bitmapDataOwned ? (this._bitmapData?.clone() ?? null) : this._bitmapData;
-    e._assetUri = this._assetUri;
-    e._bitmapDataOwned = this._bitmapDataOwned;
-    return e;
+    let clone = super.clone();
+    clone._bitmapData = this._bitmapDataOwned ? (this._bitmapData?.clone() ?? null) : this._bitmapData;
+    clone._assetUri = this._assetUri;
+    clone._bitmapDataOwned = this._bitmapDataOwned;
+    return clone;
   }
   get properties() {
-    let e = [...super.properties];
-    e.unshift(this.createProperty(PropertyKeys.ASSET_URI, this._assetUri));
-    return e;
+    let properties = [...super.properties];
+    properties.unshift(this.createProperty(PropertyKeys.ASSET_URI, this._assetUri));
+    return properties;
   }
-  set properties(e) {
-    for (let t of e)
-      switch (t.key) {
+  set properties(properties) {
+    for (let property of properties)
+      switch (property.key) {
         case PropertyKeys.ASSET_URI:
-          this.assetUri = t.value;
+          this.assetUri = property.value;
           break;
       }
-    super.properties = e;
+    super.properties = properties;
   }
 };

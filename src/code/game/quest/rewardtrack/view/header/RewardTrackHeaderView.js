@@ -43,8 +43,8 @@ var RewardTrackHeaderView = class {
       String(this._track.totalPrizeCount),
     );
   }
-  localize(e) {
-    return this._controller.localizationManager.getLocalization(e, e);
+  localize(key) {
+    return this._controller.localizationManager.getLocalization(key, key);
   }
   onTrackTitleClicked = __name(() => {
     this._controller.copyTrackId(this._track.id);

@@ -12,10 +12,10 @@ var FriendListFriendRequest = class FriendListFriendRequest {
   _state = FriendListFriendRequest.STATE_OPEN;
   _disposed = false;
   _view = null;
-  constructor(e) {
-    this._requestId = e.requestId;
-    this._requesterName = e.requesterName;
-    this._requesterUserId = e.requesterUserId;
+  constructor(data) {
+    this._requestId = data.requestId;
+    this._requesterName = data.requesterName;
+    this._requesterUserId = data.requesterUserId;
   }
   dispose() {
     if (!this._disposed) {

@@ -18,11 +18,11 @@ var FurnitureData = class {
   _realRoomObject = true;
   _sizeZ;
   constructor(
-    e,
+    id,
     typeId,
     type,
-    a,
-    s,
+    loc,
+    dir,
     state,
     data,
     extra = Number.NaN,
@@ -34,11 +34,11 @@ var FurnitureData = class {
     realRoomObject = true,
     sizeZ = -1,
   ) {
-    this._id = e;
+    this._id = id;
     this._typeId = typeId;
     this._type = type;
-    this._loc.assign(a);
-    this._dir.assign(s);
+    this._loc.assign(loc);
+    this._dir.assign(dir);
     this._state = state;
     this._data = data;
     this._extra = extra;

@@ -1,6 +1,6 @@
 var RoomWidgetPetLevelUpdateEvent = class RoomWidgetPetLevelUpdateEvent extends RoomWidgetUpdateEvent {
-  constructor(petId, level, a = false, s = false) {
-    super(RoomWidgetPetLevelUpdateEvent.PET_LEVEL_UPDATE, a, s);
+  constructor(petId, level, bubbles = false, cancelable = false) {
+    super(RoomWidgetPetLevelUpdateEvent.PET_LEVEL_UPDATE, bubbles, cancelable);
     this._petId = petId;
     this._level = level;
   }

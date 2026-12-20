@@ -5,30 +5,30 @@ var initBuildTriangle = __esm(() => {
   initExtensions();
   buildTriangle = {
     extension: { type: ExtensionType.ShapeBuilder, name: "triangle" },
-    build(i, e) {
-      e[0] = i.x;
-      e[1] = i.y;
-      e[2] = i.x2;
-      e[3] = i.y2;
-      e[4] = i.x3;
-      e[5] = i.y3;
+    build(shape, points) {
+      points[0] = shape.x;
+      points[1] = shape.y;
+      points[2] = shape.x2;
+      points[3] = shape.y2;
+      points[4] = shape.x3;
+      points[5] = shape.y3;
       return true;
     },
-    triangulate(i, e, t, r, a, s) {
-      let o = 0;
-      r *= t;
-      e[r + o] = i[0];
-      e[r + o + 1] = i[1];
-      o += t;
-      e[r + o] = i[2];
-      e[r + o + 1] = i[3];
-      o += t;
-      e[r + o] = i[4];
-      e[r + o + 1] = i[5];
-      let d = r / t;
-      a[s++] = d;
-      a[s++] = d + 1;
-      a[s++] = d + 2;
+    triangulate(points, vertices, verticesStride, verticesOffset, indices, indicesOffset) {
+      let offset = 0;
+      verticesOffset *= verticesStride;
+      vertices[verticesOffset + offset] = points[0];
+      vertices[verticesOffset + offset + 1] = points[1];
+      offset += verticesStride;
+      vertices[verticesOffset + offset] = points[2];
+      vertices[verticesOffset + offset + 1] = points[3];
+      offset += verticesStride;
+      vertices[verticesOffset + offset] = points[4];
+      vertices[verticesOffset + offset + 1] = points[5];
+      let firstIndex = verticesOffset / verticesStride;
+      indices[indicesOffset++] = firstIndex;
+      indices[indicesOffset++] = firstIndex + 1;
+      indices[indicesOffset++] = firstIndex + 2;
     },
   };
 });

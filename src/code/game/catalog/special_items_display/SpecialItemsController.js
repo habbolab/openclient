@@ -13,8 +13,8 @@ var SpecialItemsController = class SpecialItemsController extends Component {
   _freeClaim = "";
   _claimState = SpecialItemsController.CLAIM_STATE_NOT_APPLICABLE;
   _view = null;
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
@@ -43,18 +43,21 @@ var SpecialItemsController = class SpecialItemsController extends Component {
     ]);
   }
   initComponent() {
-    let e = __name((event) => this.onHasClaimedProductResponse(event), "onHasClaimedProductResponseCallback");
+    let responseCallback = __name(
+      (event) => this.onHasClaimedProductResponse(event),
+      "onHasClaimedProductResponseCallback",
+    );
     this.context.addLinkEventTracker(this);
-    this._messageEvents = [new HasClaimedProductResponseMessageEvent(e)];
-    for (let t of this._messageEvents) this.addMessageEvent(t);
+    this._messageEvents = [new HasClaimedProductResponseMessageEvent(responseCallback)];
+    for (let messageEvent of this._messageEvents) this.addMessageEvent(messageEvent);
   }
   get linkPattern() {
     return "special_items_display/";
   }
-  linkReceived(e) {
-    let t = e.split("/");
-    if (!(t.length < 2)) {
-      this._key = t[1] ?? "";
+  linkReceived(link) {
+    let parts = link.split("/");
+    if (!(parts.length < 2)) {
+      this._key = parts[1] ?? "";
       this.initialize();
     }
   }
@@ -128,7 +131,7 @@ var SpecialItemsController = class SpecialItemsController extends Component {
     if (!this.disposed) {
       this._view?.dispose();
       this._view = null;
-      for (let e of this._messageEvents ?? []) this.removeMessageEvent(e);
+      for (let messageEvent of this._messageEvents ?? []) this.removeMessageEvent(messageEvent);
       this._messageEvents = null;
       this._catalog = null;
       this._sessionDataManager = null;
@@ -151,28 +154,28 @@ var SpecialItemsController = class SpecialItemsController extends Component {
     }
   }
   parseSpecialItems() {
-    let e = [];
-    let r = this.getProperty(`special_items.${this._key}.items`).split(";");
-    let a = 0;
-    for (let s of r) {
-      let o = s.split(",", 3);
-      let d = o[0] ?? "";
-      let c = o[1] ?? "";
-      let f = o[2] ?? "";
-      let l = null;
-      switch (c) {
+    let items = [];
+    let itemDefinitions = this.getProperty(`special_items.${this._key}.items`).split(";");
+    let itemIndex = 0;
+    for (let definition of itemDefinitions) {
+      let fields = definition.split(",", 3);
+      let itemKey = fields[0] ?? "";
+      let itemType = fields[1] ?? "";
+      let furniName = fields[2] ?? "";
+      let item = null;
+      switch (itemType) {
         case SpecialItemsController.ITEM_TYPE_FURNI:
-          l = new FurniSpecialItem(a, this._key, d, this, f);
+          item = new FurniSpecialItem(itemIndex, this._key, itemKey, this, furniName);
           break;
       }
-      if (l?.isValid) {
-        e.push(l);
-        a += 1;
+      if (item?.isValid) {
+        items.push(item);
+        itemIndex += 1;
       }
     }
-    this._items = e;
+    this._items = items;
     this._freeClaim = this.getProperty(`special_items.${this._key}.free_claim`);
-    return e.length > 0;
+    return items.length > 0;
   }
   openView() {
     if (this._view == null) {

@@ -1,8 +1,8 @@
-function sayHello(i) {
+function sayHello(type) {
   if (!saidHello) {
     if (DOMAdapter.get().getNavigator().userAgent.toLowerCase().indexOf("chrome") > -1) {
-      let e = [
-        `%c  %c  %c  %c  %c PixiJS %c v${VERSION} (${i}) http://www.pixijs.com/
+      let args = [
+        `%c  %c  %c  %c  %c PixiJS %c v${VERSION} (${type}) http://www.pixijs.com/
 
 `,
         "background: #E72264; padding:5px 0;",

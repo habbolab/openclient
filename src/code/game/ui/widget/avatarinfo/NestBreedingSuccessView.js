@@ -38,13 +38,13 @@ var NestBreedingSuccessView = class NestBreedingSuccessView {
       this._window.visible = false;
     }
   }
-  imageReady(e, bitmapData) {
+  imageReady(imageId, bitmapData) {
     if (!this.disposed) {
       this.updatePreviewImage(bitmapData, "pet_image");
     }
   }
-  imageFailed(e) {}
-  setWindowContent(e, t) {
+  imageFailed(imageId) {}
+  setWindowContent(petName, figure) {
     if (this._window == null) {
       let content = this._widget.assets?.getAssetByName("nestBreedingSuccess_xml")?.content ?? null;
       this._window = content != null ? this._widget.windowManager?.buildFromXML(content) : null;
@@ -54,15 +54,15 @@ var NestBreedingSuccessView = class NestBreedingSuccessView {
     this._window.center();
     this._window.visible = true;
     this.addClickListener(NestBreedingSuccessView.ELEM_OK_BUTTON);
-    this._window.findChildByName("pet.name").caption = e;
+    this._window.findChildByName("pet.name").caption = petName;
     this._window.findChildByName("pet.raritycategory").caption =
       `\${breedpets.nestbreeding.success.raritycategory.${this._rarityCategory}}`;
-    let r = this.resolvePreviewImage(t);
-    this.updatePreviewImage(r ?? new BitmapData(10, 10), "pet_image");
+    let previewImage = this.resolvePreviewImage(figure);
+    this.updatePreviewImage(previewImage ?? new BitmapData(10, 10), "pet_image");
     this._window.invalidate();
   }
-  resolvePreviewImage(e, t = 64) {
-    let petFigureData = new PetFigureData(e);
+  resolvePreviewImage(figure, size = 64) {
+    let petFigureData = new PetFigureData(figure);
     return (
       (
         this._widget.handler?.roomEngine?.getPetImage(
@@ -70,7 +70,7 @@ var NestBreedingSuccessView = class NestBreedingSuccessView {
           petFigureData.paletteId,
           petFigureData.color,
           new Vector3d(90),
-          t,
+          size,
           this,
           true,
           0,
@@ -80,9 +80,9 @@ var NestBreedingSuccessView = class NestBreedingSuccessView {
       )?.data ?? null
     );
   }
-  updatePreviewImage(bitmapData, t) {
+  updatePreviewImage(bitmapData, elementName) {
     if (this._window == null || bitmapData == null) return;
-    let childByName = this._window.findChildByName(t);
+    let childByName = this._window.findChildByName(elementName);
     if (childByName == null) return;
     childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 16777215);
     let flashPoint = new FlashPoint(
@@ -91,11 +91,11 @@ var NestBreedingSuccessView = class NestBreedingSuccessView {
     );
     childByName.bitmap.copyPixels(bitmapData, bitmapData.rect, flashPoint, null, null, true);
   }
-  addClickListener(e) {
-    this._window?.findChildByName(e)?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
+  addClickListener(elementName) {
+    this._window?.findChildByName(elementName)?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
   }
-  onMouseClick = __name((e) => {
-    switch (e.target?.name) {
+  onMouseClick = __name((event) => {
+    switch (event.target?.name) {
       case NestBreedingSuccessView.ELEM_CLOSE_BUTTON:
       case NestBreedingSuccessView.ELEM_CANCEL_BUTTON:
       case NestBreedingSuccessView.ELEM_OK_BUTTON:

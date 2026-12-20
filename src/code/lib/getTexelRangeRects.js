@@ -1,28 +1,28 @@
-function getTexelRangeRects(i, e, t, r, a) {
-  i = Math.max(0, i);
-  e = Math.min(e, t * r);
-  if (i >= e) return 0;
-  let s = Math.floor(i / t);
-  let o = i - s * t;
-  let d = Math.floor(e / t);
-  let c = e - d * t;
-  if (s === d) {
-    a[0].set(o, s, c - o, 1);
+function getTexelRangeRects(start, end, width, height, rects) {
+  start = Math.max(0, start);
+  end = Math.min(end, width * height);
+  if (start >= end) return 0;
+  let startRow = Math.floor(start / width);
+  let startColumn = start - startRow * width;
+  let endRow = Math.floor(end / width);
+  let endColumn = end - endRow * width;
+  if (startRow === endRow) {
+    rects[0].set(startColumn, startRow, endColumn - startColumn, 1);
     return 1;
   }
-  let f = 0;
-  let l = s;
-  if (o > 0) {
-    a[f++].set(o, s, t - o, 1);
-    l++;
+  let count = 0;
+  let fullRowStart = startRow;
+  if (startColumn > 0) {
+    rects[count++].set(startColumn, startRow, width - startColumn, 1);
+    fullRowStart++;
   }
-  if (d > l) {
-    a[f++].set(0, l, t, d - l);
+  if (endRow > fullRowStart) {
+    rects[count++].set(0, fullRowStart, width, endRow - fullRowStart);
   }
-  if (c > 0) {
-    a[f++].set(0, d, c, 1);
+  if (endColumn > 0) {
+    rects[count++].set(0, endRow, endColumn, 1);
   }
-  return f;
+  return count;
 }
 var initGetTexelRangeRects = __esm(() => {
   "use strict";

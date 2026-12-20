@@ -6,32 +6,32 @@ var PlaneTexture = class PlaneTexture {
   static MAX_NORMAL_COORDINATE_VALUE = 1;
   _bitmaps = [];
   dispose() {
-    for (let e of this._bitmaps) e.dispose();
+    for (let bitmap of this._bitmaps) bitmap.dispose();
     this._bitmaps = [];
   }
   addBitmap(
     bitmapData,
-    t = PlaneTexture.MIN_NORMAL_COORDINATE_VALUE,
-    r = PlaneTexture.MAX_NORMAL_COORDINATE_VALUE,
-    a = PlaneTexture.MIN_NORMAL_COORDINATE_VALUE,
-    s = PlaneTexture.MAX_NORMAL_COORDINATE_VALUE,
-    o = null,
+    normalMinX = PlaneTexture.MIN_NORMAL_COORDINATE_VALUE,
+    normalMaxX = PlaneTexture.MAX_NORMAL_COORDINATE_VALUE,
+    normalMinY = PlaneTexture.MIN_NORMAL_COORDINATE_VALUE,
+    normalMaxY = PlaneTexture.MAX_NORMAL_COORDINATE_VALUE,
+    assetName = null,
   ) {
-    this._bitmaps.push(new PlaneTextureBitmap(bitmapData, t, r, a, s, o));
+    this._bitmaps.push(new PlaneTextureBitmap(bitmapData, normalMinX, normalMaxX, normalMinY, normalMaxY, assetName));
   }
   getBitmap(vector3d) {
     return this.getPlaneTextureBitmap(vector3d)?.bitmap ?? null;
   }
   getPlaneTextureBitmap(vector3d) {
     if (vector3d == null) return null;
-    for (let t of this._bitmaps)
+    for (let textureBitmap of this._bitmaps)
       if (
-        vector3d.x >= t.normalMinX &&
-        vector3d.x <= t.normalMaxX &&
-        vector3d.y >= t.normalMinY &&
-        vector3d.y <= t.normalMaxY
+        vector3d.x >= textureBitmap.normalMinX &&
+        vector3d.x <= textureBitmap.normalMaxX &&
+        vector3d.y >= textureBitmap.normalMinY &&
+        vector3d.y <= textureBitmap.normalMaxY
       )
-        return t;
+        return textureBitmap;
     return null;
   }
   getAssetName(vector3d) {

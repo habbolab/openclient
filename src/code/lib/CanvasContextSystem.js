@@ -26,8 +26,8 @@ var initCanvasContextSystem = __esm(() => {
       this.activeResolution = activeResolution;
     }
     init() {
-      let e = this._renderer.background.alpha < 1;
-      this.rootContext = this._renderer.canvas.getContext("2d", { alpha: e });
+      let hasAlpha = this._renderer.background.alpha < 1;
+      this.rootContext = this._renderer.canvas.getContext("2d", { alpha: hasAlpha });
       this.activeContext = this.rootContext;
       this.activeResolution = this._renderer.resolution;
       if (!this.rootContext.imageSmoothingEnabled) {
@@ -49,63 +49,63 @@ var initCanvasContextSystem = __esm(() => {
         }
       }
     }
-    setContextTransform(e, t, r, a) {
-      let s = a
+    setContextTransform(transform, roundPixels, resolution, ignoreWorldTransform) {
+      let worldTransform = ignoreWorldTransform
         ? Matrix.IDENTITY
         : this._renderer.globalUniforms.globalUniformData?.worldTransformMatrix || Matrix.IDENTITY;
-      let o = canvasContextTempMatrix;
-      o.copyFrom(s);
-      o.append(e);
+      let combinedTransform = canvasContextTempMatrix;
+      combinedTransform.copyFrom(worldTransform);
+      combinedTransform.append(transform);
       let projTransform = this._projTransform;
       let activeResolution = this.activeResolution;
-      r = r || activeResolution;
+      resolution = resolution || activeResolution;
       if (projTransform) {
         let shared = Matrix.shared;
-        shared.copyFrom(o);
+        shared.copyFrom(combinedTransform);
         shared.prepend(projTransform);
-        o = shared;
+        combinedTransform = shared;
       }
-      if (t) {
+      if (roundPixels) {
         this.activeContext.setTransform(
-          o.a * r,
-          o.b * r,
-          o.c * r,
-          o.d * r,
-          (o.tx * activeResolution) | 0,
-          (o.ty * activeResolution) | 0,
+          combinedTransform.a * resolution,
+          combinedTransform.b * resolution,
+          combinedTransform.c * resolution,
+          combinedTransform.d * resolution,
+          (combinedTransform.tx * activeResolution) | 0,
+          (combinedTransform.ty * activeResolution) | 0,
         );
       } else {
         this.activeContext.setTransform(
-          o.a * r,
-          o.b * r,
-          o.c * r,
-          o.d * r,
-          o.tx * activeResolution,
-          o.ty * activeResolution,
+          combinedTransform.a * resolution,
+          combinedTransform.b * resolution,
+          combinedTransform.c * resolution,
+          combinedTransform.d * resolution,
+          combinedTransform.tx * activeResolution,
+          combinedTransform.ty * activeResolution,
         );
       }
     }
-    clear(e, t) {
+    clear(clearColor, alpha) {
       let activeContext = this.activeContext;
       let renderer = this._renderer;
       activeContext.clearRect(0, 0, renderer.width, renderer.height);
-      if (e) {
-        let s = ___a.shared.setValue(e);
-        activeContext.globalAlpha = t ?? s.alpha;
-        activeContext.fillStyle = s.toHex();
+      if (clearColor) {
+        let color = ___a.shared.setValue(clearColor);
+        activeContext.globalAlpha = alpha ?? color.alpha;
+        activeContext.fillStyle = color.toHex();
         activeContext.fillRect(0, 0, renderer.width, renderer.height);
         activeContext.globalAlpha = 1;
       }
     }
     setBlendMode(activeBlendMode) {
-      let t = this.blendModes[activeBlendMode];
+      let canvasBlendMode = this.blendModes[activeBlendMode];
       if (!(
         this._activeBlendMode === activeBlendMode &&
-        this.activeContext.globalCompositeOperation === (t || "source-over")
+        this.activeContext.globalCompositeOperation === (canvasBlendMode || "source-over")
       )) {
         this._activeBlendMode = activeBlendMode;
         this._outerBlend = false;
-        if (!t) {
+        if (!canvasBlendMode) {
           if (!this._warnedBlendModes.has(activeBlendMode)) {
             console.warn(
               `CanvasRenderer: blend mode "${activeBlendMode}" is not supported in Canvas2D; falling back to "source-over".`,
@@ -115,7 +115,7 @@ var initCanvasContextSystem = __esm(() => {
           this.activeContext.globalCompositeOperation = "source-over";
           return;
         }
-        this.activeContext.globalCompositeOperation = t;
+        this.activeContext.globalCompositeOperation = canvasBlendMode;
       }
     }
     destroy() {

@@ -3,8 +3,8 @@ var GetSelectedBadgesMessageComposer = class {
     __name(this, "GetSelectedBadgesMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e | 0);
+  constructor(userId) {
+    this._data.push(userId | 0);
   }
   get disposed() {
     return this._data === null;

@@ -28,11 +28,11 @@ var SnowballVisualization = class SnowballVisualization extends RoomObjectSprite
     this._snowballData = null;
     super.dispose();
   }
-  update(roomGeometry, t, r, a) {
+  update(roomGeometry, time, r, a) {
     let sprite = this.getSprite(1);
-    let o = this.object?.getLocation()?.z ?? 0;
+    let locationZ = this.object?.getLocation()?.z ?? 0;
     if (sprite != null) {
-      sprite.offsetY = o * SnowballVisualization.HEIGHT_OFFSET_MULTIPLIER;
+      sprite.offsetY = locationZ * SnowballVisualization.HEIGHT_OFFSET_MULTIPLIER;
       sprite.alpha = Math.max(0, 100 - sprite.offsetY / 10);
     }
   }

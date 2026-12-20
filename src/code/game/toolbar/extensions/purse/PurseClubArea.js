@@ -34,17 +34,17 @@ var PurseClubArea = class PurseClubArea extends CurrencyIndicatorBase {
   }
   onClubChanged(inventoryHabboClubEvent = null) {
     if (this._toolbar?.inventory == null) return;
-    let t = this._toolbar.inventory.clubPeriods * 31 + this._toolbar.inventory.clubDays;
+    let clubDays = this._toolbar.inventory.clubPeriods * 31 + this._toolbar.inventory.clubDays;
     let clubMinutesUntilExpiration = this._toolbar.inventory.clubMinutesUntilExpiration;
     if (this._clubDays !== -1 && this._toolbar.inventory.clubLevel !== HabboClubLevelEnum.NO_CLUB) {
-      this.setAmount(t, clubMinutesUntilExpiration);
+      this.setAmount(clubDays, clubMinutesUntilExpiration);
       let childByName = this._window?.findChildByName("hc_join_button");
       if (childByName != null && Motions.getMotionByTarget(childByName) == null) {
         Motions.runMotion(new DropBounce(childByName, 900, 16));
       }
     }
     switch (
-      ((this._clubDays = t), (this._clubMinutes = clubMinutesUntilExpiration), this._toolbar.inventory.clubLevel)
+      ((this._clubDays = clubDays), (this._clubMinutes = clubMinutesUntilExpiration), this._toolbar.inventory.clubLevel)
     ) {
       case HabboClubLevelEnum.NO_CLUB:
         this.setClubIcon(PurseClubArea.ICON_STYLE_VIP);
@@ -58,8 +58,8 @@ var PurseClubArea = class PurseClubArea extends CurrencyIndicatorBase {
         break;
     }
   }
-  setAmount(e, t = -1) {
-    if (e < 1) {
+  setAmount(days, minutesUntilExpiration = -1) {
+    if (days < 1) {
       let childByName = this._window?.findChildByName("days") ?? null;
       let childByName2 = this._window?.findChildByName("join") ?? null;
       if (childByName != null) {
@@ -81,18 +81,18 @@ var PurseClubArea = class PurseClubArea extends CurrencyIndicatorBase {
       }
       this.textElementName = "days";
       if (this._toolbar?.localization != null) {
-        if (t !== -1 && t < 1440) {
-          this.setText(FriendlyTime.getShortFriendlyTime(this._toolbar.localization, t * 60));
+        if (minutesUntilExpiration !== -1 && minutesUntilExpiration < 1440) {
+          this.setText(FriendlyTime.getShortFriendlyTime(this._toolbar.localization, minutesUntilExpiration * 60));
         } else {
-          this.setText(FriendlyTime.getShortFriendlyTime(this._toolbar.localization, e * 86400));
+          this.setText(FriendlyTime.getShortFriendlyTime(this._toolbar.localization, days * 86400));
         }
       }
     }
   }
-  setClubIcon(e) {
+  setClubIcon(iconStyle) {
     let childByName = this._window?.findChildByName("club_icon");
     if (childByName != null) {
-      childByName.style = e;
+      childByName.style = iconStyle;
       childByName.invalidate();
     }
   }

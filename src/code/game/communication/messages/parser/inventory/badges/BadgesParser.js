@@ -18,9 +18,12 @@ var BadgesParser = class {
     this._currentFragment = new HabboMap();
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) {
-      let a = wrapper.readInteger();
-      let s = wrapper.readString();
-      this._currentFragment.add(s, new BadgeInventoryData(a, s, wrapper.readInteger(), wrapper.readInteger()));
+      let badgeId = wrapper.readInteger();
+      let badgeCode = wrapper.readString();
+      this._currentFragment.add(
+        badgeCode,
+        new BadgeInventoryData(badgeId, badgeCode, wrapper.readInteger(), wrapper.readInteger()),
+      );
     }
     return true;
   }

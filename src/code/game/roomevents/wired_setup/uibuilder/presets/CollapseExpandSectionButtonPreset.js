@@ -7,18 +7,18 @@ var CollapseExpandSectionButtonPreset = class extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(callback, t) {
+  setupPreset(callback, expanded) {
     this._callback = callback;
     this._region = this._presetWiredStyle.createExpandCollapseSectionRegion();
-    this.upArrow.visible = t;
-    this.downArrow.visible = !t;
+    this.upArrow.visible = expanded;
+    this.downArrow.visible = !expanded;
     this._region.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
   }
   get window() {
     return this._region;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
   }
   hasStaticWidth() {
     return true;
@@ -30,10 +30,10 @@ var CollapseExpandSectionButtonPreset = class extends WiredUIPreset {
     return this.upArrow.visible;
   }
   onButtonClicked = __name((...e) => {
-    let t = !this.isExpanded;
-    this.upArrow.visible = t;
-    this.downArrow.visible = !t;
-    this._callback?.(t);
+    let expanded = !this.isExpanded;
+    this.upArrow.visible = expanded;
+    this.downArrow.visible = !expanded;
+    this._callback?.(expanded);
   }, "onButtonClicked");
   get upArrow() {
     return this._region.findChildByName("up_arrow");

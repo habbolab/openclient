@@ -10,22 +10,22 @@ var initGraphics = __esm(() => {
     static {
       __name(this, "Graphics");
     }
-    constructor(e) {
-      if (e instanceof GraphicsContextExport) {
-        e = { context: e };
+    constructor(options) {
+      if (options instanceof GraphicsContextExport) {
+        options = { context: options };
       }
-      let { context: t, roundPixels: r, ...a } = e || {};
-      super({ label: "Graphics", ...a });
+      let { context, roundPixels, ...viewOptions } = options || {};
+      super({ label: "Graphics", ...viewOptions });
       this.renderPipeId = "graphics";
-      if (t) {
-        this.context = t;
+      if (context) {
+        this.context = context;
       } else {
         this.context = this._ownedContext = new GraphicsContextExport();
         this.context.autoGarbageCollect = this.autoGarbageCollect;
       }
       this.didViewUpdate = true;
       this.allowChildren = false;
-      this.roundPixels = r ?? false;
+      this.roundPixels = roundPixels ?? false;
     }
     set context(context) {
       if (context !== this._context) {
@@ -46,45 +46,45 @@ var initGraphics = __esm(() => {
       return this._context.bounds;
     }
     updateBounds() {}
-    containsPoint(e) {
-      return this._context.containsPoint(e);
+    containsPoint(point) {
+      return this._context.containsPoint(point);
     }
-    destroy(e) {
-      if (this._ownedContext && !e) {
-        this._ownedContext.destroy(e);
+    destroy(options) {
+      if (this._ownedContext && !options) {
+        this._ownedContext.destroy(options);
       } else {
-        if (e === true || e?.context === true) {
-          this._context.destroy(e);
+        if (options === true || options?.context === true) {
+          this._context.destroy(options);
         }
       }
       this._context?.off("update", this.onViewUpdate, this);
       this._context?.off("unload", this.unload, this);
       this._ownedContext = null;
       this._context = null;
-      super.destroy(e);
+      super.destroy(options);
     }
     _onTouch(gcLastUsed) {
       this._gcLastUsed = gcLastUsed;
       this._context._gcLastUsed = gcLastUsed;
     }
-    _callContextMethod(e, t) {
-      this.context[e](...t);
+    _callContextMethod(method, args) {
+      this.context[method](...args);
       return this;
     }
-    setFillStyle(...e) {
-      return this._callContextMethod("setFillStyle", e);
+    setFillStyle(...args) {
+      return this._callContextMethod("setFillStyle", args);
     }
-    setStrokeStyle(...e) {
-      return this._callContextMethod("setStrokeStyle", e);
+    setStrokeStyle(...args) {
+      return this._callContextMethod("setStrokeStyle", args);
     }
-    fill(...e) {
-      return this._callContextMethod("fill", e);
+    fill(...args) {
+      return this._callContextMethod("fill", args);
     }
-    stroke(...e) {
-      return this._callContextMethod("stroke", e);
+    stroke(...args) {
+      return this._callContextMethod("stroke", args);
     }
-    texture(...e) {
-      return this._callContextMethod("texture", e);
+    texture(...args) {
+      return this._callContextMethod("texture", args);
     }
     beginPath() {
       return this._callContextMethod("beginPath", []);
@@ -92,71 +92,71 @@ var initGraphics = __esm(() => {
     cut() {
       return this._callContextMethod("cut", []);
     }
-    arc(...e) {
-      return this._callContextMethod("arc", e);
+    arc(...args) {
+      return this._callContextMethod("arc", args);
     }
-    arcTo(...e) {
-      return this._callContextMethod("arcTo", e);
+    arcTo(...args) {
+      return this._callContextMethod("arcTo", args);
     }
-    arcToSvg(...e) {
-      return this._callContextMethod("arcToSvg", e);
+    arcToSvg(...args) {
+      return this._callContextMethod("arcToSvg", args);
     }
-    bezierCurveTo(...e) {
-      return this._callContextMethod("bezierCurveTo", e);
+    bezierCurveTo(...args) {
+      return this._callContextMethod("bezierCurveTo", args);
     }
     closePath() {
       return this._callContextMethod("closePath", []);
     }
-    ellipse(...e) {
-      return this._callContextMethod("ellipse", e);
+    ellipse(...args) {
+      return this._callContextMethod("ellipse", args);
     }
-    circle(...e) {
-      return this._callContextMethod("circle", e);
+    circle(...args) {
+      return this._callContextMethod("circle", args);
     }
-    path(...e) {
-      return this._callContextMethod("path", e);
+    path(...args) {
+      return this._callContextMethod("path", args);
     }
-    lineTo(...e) {
-      return this._callContextMethod("lineTo", e);
+    lineTo(...args) {
+      return this._callContextMethod("lineTo", args);
     }
-    moveTo(...e) {
-      return this._callContextMethod("moveTo", e);
+    moveTo(...args) {
+      return this._callContextMethod("moveTo", args);
     }
-    quadraticCurveTo(...e) {
-      return this._callContextMethod("quadraticCurveTo", e);
+    quadraticCurveTo(...args) {
+      return this._callContextMethod("quadraticCurveTo", args);
     }
-    rect(...e) {
-      return this._callContextMethod("rect", e);
+    rect(...args) {
+      return this._callContextMethod("rect", args);
     }
-    roundRect(...e) {
-      return this._callContextMethod("roundRect", e);
+    roundRect(...args) {
+      return this._callContextMethod("roundRect", args);
     }
-    poly(...e) {
-      return this._callContextMethod("poly", e);
+    poly(...args) {
+      return this._callContextMethod("poly", args);
     }
-    regularPoly(...e) {
-      return this._callContextMethod("regularPoly", e);
+    regularPoly(...args) {
+      return this._callContextMethod("regularPoly", args);
     }
-    roundPoly(...e) {
-      return this._callContextMethod("roundPoly", e);
+    roundPoly(...args) {
+      return this._callContextMethod("roundPoly", args);
     }
-    roundShape(...e) {
-      return this._callContextMethod("roundShape", e);
+    roundShape(...args) {
+      return this._callContextMethod("roundShape", args);
     }
-    filletRect(...e) {
-      return this._callContextMethod("filletRect", e);
+    filletRect(...args) {
+      return this._callContextMethod("filletRect", args);
     }
-    chamferRect(...e) {
-      return this._callContextMethod("chamferRect", e);
+    chamferRect(...args) {
+      return this._callContextMethod("chamferRect", args);
     }
-    star(...e) {
-      return this._callContextMethod("star", e);
+    star(...args) {
+      return this._callContextMethod("star", args);
     }
-    svg(...e) {
-      return this._callContextMethod("svg", e);
+    svg(...args) {
+      return this._callContextMethod("svg", args);
     }
-    restore(...e) {
-      return this._callContextMethod("restore", e);
+    restore(...args) {
+      return this._callContextMethod("restore", args);
     }
     save() {
       return this._callContextMethod("save", []);
@@ -167,20 +167,20 @@ var initGraphics = __esm(() => {
     resetTransform() {
       return this._callContextMethod("resetTransform", []);
     }
-    rotateTransform(...e) {
-      return this._callContextMethod("rotate", e);
+    rotateTransform(...args) {
+      return this._callContextMethod("rotate", args);
     }
-    scaleTransform(...e) {
-      return this._callContextMethod("scale", e);
+    scaleTransform(...args) {
+      return this._callContextMethod("scale", args);
     }
-    setTransform(...e) {
-      return this._callContextMethod("setTransform", e);
+    setTransform(...args) {
+      return this._callContextMethod("setTransform", args);
     }
-    transform(...e) {
-      return this._callContextMethod("transform", e);
+    transform(...args) {
+      return this._callContextMethod("transform", args);
     }
-    translateTransform(...e) {
-      return this._callContextMethod("translate", e);
+    translateTransform(...args) {
+      return this._callContextMethod("translate", args);
     }
     clear() {
       return this._callContextMethod("clear", []);
@@ -188,49 +188,49 @@ var initGraphics = __esm(() => {
     get fillStyle() {
       return this._context.fillStyle;
     }
-    set fillStyle(e) {
-      this._context.fillStyle = e;
+    set fillStyle(style) {
+      this._context.fillStyle = style;
     }
     get strokeStyle() {
       return this._context.strokeStyle;
     }
-    set strokeStyle(e) {
-      this._context.strokeStyle = e;
+    set strokeStyle(style) {
+      this._context.strokeStyle = style;
     }
-    clone(e = false) {
-      return e ? new Graphics(this._context.clone()) : ((this._ownedContext = null), new Graphics(this._context));
+    clone(deep = false) {
+      return deep ? new Graphics(this._context.clone()) : ((this._ownedContext = null), new Graphics(this._context));
     }
-    lineStyle(e, t, r) {
+    lineStyle(width, color, alpha) {
       deprecation(
         v8_0_0,
         "Graphics#lineStyle is no longer needed. Use Graphics#setStrokeStyle to set the stroke style.",
       );
-      let a = {};
-      if (e) {
-        a.width = e;
+      let strokeStyle = {};
+      if (width) {
+        strokeStyle.width = width;
       }
-      if (t) {
-        a.color = t;
+      if (color) {
+        strokeStyle.color = color;
       }
-      if (r) {
-        a.alpha = r;
+      if (alpha) {
+        strokeStyle.alpha = alpha;
       }
-      this.context.strokeStyle = a;
+      this.context.strokeStyle = strokeStyle;
       return this;
     }
-    beginFill(e, t) {
+    beginFill(color, alpha) {
       deprecation(
         v8_0_0,
         "Graphics#beginFill is no longer needed. Use Graphics#fill to fill the shape with the desired style.",
       );
-      let r = {};
-      if (e !== void 0) {
-        r.color = e;
+      let fillStyle = {};
+      if (color !== void 0) {
+        fillStyle.color = color;
       }
-      if (t !== void 0) {
-        r.alpha = t;
+      if (alpha !== void 0) {
+        fillStyle.alpha = alpha;
       }
-      this.context.fillStyle = r;
+      this.context.fillStyle = fillStyle;
       return this;
     }
     endFill() {
@@ -249,29 +249,29 @@ var initGraphics = __esm(() => {
       }
       return this;
     }
-    drawCircle(...e) {
+    drawCircle(...args) {
       deprecation(v8_0_0, "Graphics#drawCircle has been renamed to Graphics#circle");
-      return this._callContextMethod("circle", e);
+      return this._callContextMethod("circle", args);
     }
-    drawEllipse(...e) {
+    drawEllipse(...args) {
       deprecation(v8_0_0, "Graphics#drawEllipse has been renamed to Graphics#ellipse");
-      return this._callContextMethod("ellipse", e);
+      return this._callContextMethod("ellipse", args);
     }
-    drawPolygon(...e) {
+    drawPolygon(...args) {
       deprecation(v8_0_0, "Graphics#drawPolygon has been renamed to Graphics#poly");
-      return this._callContextMethod("poly", e);
+      return this._callContextMethod("poly", args);
     }
-    drawRect(...e) {
+    drawRect(...args) {
       deprecation(v8_0_0, "Graphics#drawRect has been renamed to Graphics#rect");
-      return this._callContextMethod("rect", e);
+      return this._callContextMethod("rect", args);
     }
-    drawRoundedRect(...e) {
+    drawRoundedRect(...args) {
       deprecation(v8_0_0, "Graphics#drawRoundedRect has been renamed to Graphics#roundRect");
-      return this._callContextMethod("roundRect", e);
+      return this._callContextMethod("roundRect", args);
     }
-    drawStar(...e) {
+    drawStar(...args) {
       deprecation(v8_0_0, "Graphics#drawStar has been renamed to Graphics#star");
-      return this._callContextMethod("star", e);
+      return this._callContextMethod("star", args);
     }
   };
 });

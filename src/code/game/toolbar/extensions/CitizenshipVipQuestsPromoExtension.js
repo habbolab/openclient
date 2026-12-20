@@ -44,24 +44,24 @@ var CitizenshipVipQuestsPromoExtension = class {
   }
   createWindow() {
     let assetByName = this._assets?.getAssetByName("vip_quests_promo_xml");
-    let t = this._windowManager?.buildFromXML(assetByName?.content, 1);
-    if (t == null) throw new Error("Failed to construct citizenship VIP quests promo from XML.");
-    t.findChildByName("quests_button")?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
-    t.findChildByName("minimize_region")?.addEventListener(WindowMouseEvent.CLICK, this.onMinMax);
-    t.findChildByName("maximize_region")?.addEventListener(WindowMouseEvent.CLICK, this.onMinMax);
-    this._originalHeight = t.height;
-    return t;
+    let view = this._windowManager?.buildFromXML(assetByName?.content, 1);
+    if (view == null) throw new Error("Failed to construct citizenship VIP quests promo from XML.");
+    view.findChildByName("quests_button")?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
+    view.findChildByName("minimize_region")?.addEventListener(WindowMouseEvent.CLICK, this.onMinMax);
+    view.findChildByName("maximize_region")?.addEventListener(WindowMouseEvent.CLICK, this.onMinMax);
+    this._originalHeight = view.height;
+    return view;
   }
   destroyWindow() {
     this._extensionView?.detachExtension(ToolbarDisplayExtensionIds.VIP_QUESTS);
     this._view?.dispose();
     this._view = null;
   }
-  onButtonClicked = __name((e) => {
+  onButtonClicked = __name((windowMouseEvent) => {
     this._connection?.send(new StartCampaignMessageComposer(this._vipQuestsCampaignName));
     this.destroyWindow();
   }, "onButtonClicked");
-  onMinMax = __name((e) => {
+  onMinMax = __name((windowMouseEvent) => {
     this._expanded = !this._expanded;
     this.assignState();
   }, "onMinMax");
@@ -72,7 +72,7 @@ var CitizenshipVipQuestsPromoExtension = class {
       this._view.height = this._expanded ? this._originalHeight : 33;
     }
   }
-  onCitizenshipQuestPromoEnabled = __name((e) => {
+  onCitizenshipQuestPromoEnabled = __name((citizenshipVipOfferPromoEnabledEvent) => {
     if (this._view == null) {
       this._view = this.createWindow();
     }

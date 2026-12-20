@@ -18,22 +18,24 @@ var CinematicFollow = class extends DefaultActionType {
       [-1, 0],
     ];
   }
-  mergedSelectionTitle(e) {
-    return e === 0 ? "wiredfurni.params.cinematic.subject" : "wiredfurni.params.cinematic.viewers";
+  mergedSelectionTitle(mergedIndex) {
+    return mergedIndex === 0 ? "wiredfurni.params.cinematic.subject" : "wiredfurni.params.cinematic.viewers";
   }
-  mergedSourceOptions(e) {
-    return e === 0 ? super.mergedSourceOptions(e) : [WiredInputSourcePicker.USER_SOURCE];
+  mergedSourceOptions(mergedIndex) {
+    return mergedIndex === 0 ? super.mergedSourceOptions(mergedIndex) : [WiredInputSourcePicker.USER_SOURCE];
   }
-  hasCustomTypePicker(e) {
-    return e === 1;
+  hasCustomTypePicker(mergedIndex) {
+    return mergedIndex === 1;
   }
-  setMergedType(e, t) {
-    if (e === 0) {
-      this._targetUsers = t === WiredInputSourcePicker.USER_SOURCE;
+  setMergedType(mergedIndex, sourceType) {
+    if (mergedIndex === 0) {
+      this._targetUsers = sourceType === WiredInputSourcePicker.USER_SOURCE;
     }
   }
-  getMergedType(e) {
-    return e === 1 || this._targetUsers ? WiredInputSourcePicker.USER_SOURCE : WiredInputSourcePicker.FURNI_SOURCE;
+  getMergedType(mergedIndex) {
+    return mergedIndex === 1 || this._targetUsers
+      ? WiredInputSourcePicker.USER_SOURCE
+      : WiredInputSourcePicker.FURNI_SOURCE;
   }
   get forceHidePickFurniInstructions() {
     return true;

@@ -1,7 +1,7 @@
 var RoomSessionWordQuizEvent = class extends RoomSessionEvent {
-  constructor(t, roomSession, a = -1) {
-    super(t, roomSession);
-    this._id = a;
+  constructor(type, roomSession, id = -1) {
+    super(type, roomSession);
+    this._id = id;
   }
   static {
     __name(this, "RoomSessionWordQuizEvent");

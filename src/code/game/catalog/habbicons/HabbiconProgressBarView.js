@@ -32,47 +32,47 @@ var HabbiconProgressBarView = class HabbiconProgressBarView {
   _timeMs = 0;
   _maxWidth;
   _disposed = false;
-  setRatio(e, t) {
-    let r = Math.max(0, Math.min(1, e));
-    if (t) {
-      this._animatedRatio.setTarget(r, this._timeMs);
+  setRatio(ratio, animate) {
+    let clampedRatio = Math.max(0, Math.min(1, ratio));
+    if (animate) {
+      this._animatedRatio.setTarget(clampedRatio, this._timeMs);
     } else {
-      this._animatedRatio.snapTo(r, this._timeMs);
+      this._animatedRatio.snapTo(clampedRatio, this._timeMs);
     }
-    this.syncCompletionColor(t);
+    this.syncCompletionColor(animate);
     this.render();
   }
-  update(e) {
-    this._timeMs += e;
-    let t = this._animatedRatio.update(this._timeMs);
+  update(deltaMs) {
+    this._timeMs += deltaMs;
+    let changed = this._animatedRatio.update(this._timeMs);
     this.syncCompletionColor(true);
-    t = this._fillColor.update(this._timeMs) || t;
-    if (t) {
+    changed = this._fillColor.update(this._timeMs) || changed;
+    if (changed) {
       this.render();
     }
   }
   render() {
-    let e = Math.max(0, Math.min(this._maxWidth, Math.round(this._maxWidth * this._animatedRatio.value)));
-    let t =
-      e >= this._maxWidth - HabbiconProgressBarView.CAP_OVERSHOOT
+    let fillWidth = Math.max(0, Math.min(this._maxWidth, Math.round(this._maxWidth * this._animatedRatio.value)));
+    let capWidth =
+      fillWidth >= this._maxWidth - HabbiconProgressBarView.CAP_OVERSHOOT
         ? this._maxWidth
-        : e + HabbiconProgressBarView.CAP_OVERSHOOT;
-    this.mProgress.width = e;
-    this.mProgress.visible = e > 0;
-    this._fill.width = Math.max(0, t);
+        : fillWidth + HabbiconProgressBarView.CAP_OVERSHOOT;
+    this.mProgress.width = fillWidth;
+    this.mProgress.visible = fillWidth > 0;
+    this._fill.width = Math.max(0, capWidth);
     this._fill.color = this._fillColor.value;
-    this._highlight.width = Math.max(0, t - 2);
+    this._highlight.width = Math.max(0, capWidth - 2);
     this._container.invalidate();
   }
-  syncCompletionColor(e) {
-    let t =
+  syncCompletionColor(animate) {
+    let color =
       this._animatedRatio.value >= 1
         ? HabbiconProgressBarView.COMPLETE_COLOR
         : HabbiconProgressBarView.INCOMPLETE_COLOR;
-    if (e) {
-      this._fillColor.setTarget(t, this._timeMs);
+    if (animate) {
+      this._fillColor.setTarget(color, this._timeMs);
     } else {
-      this._fillColor.snapTo(t, this._timeMs);
+      this._fillColor.snapTo(color, this._timeMs);
     }
   }
   dispose() {

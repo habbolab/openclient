@@ -4,9 +4,9 @@ var JsonPoint = class {
   }
   _x;
   _y;
-  constructor(e, t) {
-    this._x = e | 0;
-    this._y = t | 0;
+  constructor(x, y) {
+    this._x = x | 0;
+    this._y = y | 0;
   }
   get x() {
     return this._x;

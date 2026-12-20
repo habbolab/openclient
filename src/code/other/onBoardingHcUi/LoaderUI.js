@@ -18,166 +18,177 @@ var LoaderUI = class LoaderUI {
   static HITCH_TEXT_HIGHLIGHT_COLOUR = 16777215;
   static ETCHING_FILTER = new FlashDropShadowFilter(1, 90, 13751296, 1, 1, 1);
   static NEGATIVE_ETCHING_FILTER = new FlashDropShadowFilter(1, 270, 0, 0.7, 1, 1);
-  static createTextField(e, t, r, a = false, s = false, o = false, d = false, c = "left", f = false, l = false) {
-    let flashTextFormat = new FlashTextFormat("Ubuntu", t, r, a, d, l);
+  static createTextField(
+    text,
+    size,
+    colour,
+    bold = false,
+    multiline = false,
+    input = false,
+    italic = false,
+    align = "left",
+    kerning = false,
+    underline = false,
+  ) {
+    let flashTextFormat = new FlashTextFormat("Ubuntu", size, colour, bold, italic, underline);
     let localizedTextField = new LocalizedTextField();
-    flashTextFormat.align = c;
-    flashTextFormat.kerning = f;
+    flashTextFormat.align = align;
+    flashTextFormat.kerning = kerning;
     localizedTextField.embedFonts = true;
     localizedTextField.antiAliasType = ___i.ADVANCED;
     localizedTextField.defaultTextFormat = flashTextFormat;
-    localizedTextField.multiline = s;
-    localizedTextField.wordWrap = s;
-    localizedTextField.type = o ? TextFieldType.INPUT : TextFieldType.DYNAMIC;
-    localizedTextField.selectable = o;
-    localizedTextField.htmlText = e;
+    localizedTextField.multiline = multiline;
+    localizedTextField.wordWrap = multiline;
+    localizedTextField.type = input ? TextFieldType.INPUT : TextFieldType.DYNAMIC;
+    localizedTextField.selectable = input;
+    localizedTextField.htmlText = text;
     localizedTextField.autoSize = TextFieldAutoSize.LEFT;
     localizedTextField.width = localizedTextField.textWidth;
     localizedTextField.height = localizedTextField.textHeight;
     return localizedTextField;
   }
-  static addEtching(displayObject, t = false) {
-    displayObject.filters = [t ? LoaderUI.NEGATIVE_ETCHING_FILTER.clone() : LoaderUI.ETCHING_FILTER.clone()];
+  static addEtching(displayObject, negative = false) {
+    displayObject.filters = [negative ? LoaderUI.NEGATIVE_ETCHING_FILTER.clone() : LoaderUI.ETCHING_FILTER.clone()];
   }
-  static lineUpHorizontally(displayObject, ...t) {
-    for (let i = 0; i < Math.floor(t.length / 2); i++) {
-      let a = Number(t[i * 2] ?? 0);
-      let s = t[i * 2 + 1];
-      s.x = displayObject.x + displayObject.width + a;
-      displayObject = s;
+  static lineUpHorizontally(displayObject, ...elements) {
+    for (let i = 0; i < Math.floor(elements.length / 2); i++) {
+      let gap = Number(elements[i * 2] ?? 0);
+      let element = elements[i * 2 + 1];
+      element.x = displayObject.x + displayObject.width + gap;
+      displayObject = element;
     }
   }
-  static lineUpHorizontallyRevers(displayObject, ...t) {
-    for (let i = 0; i < Math.floor(t.length / 2); i++) {
-      let a = Number(t[i * 2] ?? 0);
-      let s = t[i * 2 + 1];
-      s.x = displayObject.x - a - s.width;
-      displayObject = s;
+  static lineUpHorizontallyRevers(displayObject, ...elements) {
+    for (let i = 0; i < Math.floor(elements.length / 2); i++) {
+      let gap = Number(elements[i * 2] ?? 0);
+      let element = elements[i * 2 + 1];
+      element.x = displayObject.x - gap - element.width;
+      displayObject = element;
     }
   }
-  static lineUpVerticallyRevers(displayObject, ...t) {
-    for (let i = 0; i < Math.floor(t.length / 2); i++) {
-      let a = Number(t[i * 2] ?? 0);
-      let s = t[i * 2 + 1];
-      s.y = displayObject.y - a - s.height;
-      displayObject = s;
+  static lineUpVerticallyRevers(displayObject, ...elements) {
+    for (let i = 0; i < Math.floor(elements.length / 2); i++) {
+      let gap = Number(elements[i * 2] ?? 0);
+      let element = elements[i * 2 + 1];
+      element.y = displayObject.y - gap - element.height;
+      displayObject = element;
     }
   }
-  static lineUpVertically(displayObject, ...t) {
-    for (let i = 0; i < Math.floor(t.length / 2); i++) {
-      let a = Number(t[i * 2] ?? 0);
-      let s = t[i * 2 + 1];
-      s.y = displayObject.y + displayObject.height + a;
-      displayObject = s;
+  static lineUpVertically(displayObject, ...elements) {
+    for (let i = 0; i < Math.floor(elements.length / 2); i++) {
+      let gap = Number(elements[i * 2] ?? 0);
+      let element = elements[i * 2 + 1];
+      element.y = displayObject.y + displayObject.height + gap;
+      displayObject = element;
     }
   }
-  static lineUpElementsVertically(e, t) {
-    if (e == null || e.length < 2) return;
-    let r = e[0];
-    for (let i = 0; i < e.length - 1; i++) {
-      let s = e[i + 1];
-      s.y = r.y + r.height + t;
-      r = s;
+  static lineUpElementsVertically(elements, gap) {
+    if (elements == null || elements.length < 2) return;
+    let previous = elements[0];
+    for (let i = 0; i < elements.length - 1; i++) {
+      let element = elements[i + 1];
+      element.y = previous.y + previous.height + gap;
+      previous = element;
     }
   }
-  static alignAnchors(displayObject, t, r, ...a) {
-    for (let s of a) {
-      if (r.includes(LoaderUI.ANCHOR_LEFT)) {
-        s.x = displayObject.x + t;
+  static alignAnchors(displayObject, padding, anchors, ...elements) {
+    for (let element of elements) {
+      if (anchors.includes(LoaderUI.ANCHOR_LEFT)) {
+        element.x = displayObject.x + padding;
       }
-      if (r.includes(LoaderUI.ANCHOR_CENTRE)) {
-        s.x = displayObject.x + Math.trunc((displayObject.width - s.width) / 2);
+      if (anchors.includes(LoaderUI.ANCHOR_CENTRE)) {
+        element.x = displayObject.x + Math.trunc((displayObject.width - element.width) / 2);
       }
-      if (r.includes(LoaderUI.ANCHOR_RIGHT)) {
-        s.x = displayObject.x + displayObject.width - s.width - t;
+      if (anchors.includes(LoaderUI.ANCHOR_RIGHT)) {
+        element.x = displayObject.x + displayObject.width - element.width - padding;
       }
-      if (r.includes(LoaderUI.ANCHOR_TOP)) {
-        s.y = displayObject.y + t;
+      if (anchors.includes(LoaderUI.ANCHOR_TOP)) {
+        element.y = displayObject.y + padding;
       }
-      if (r.includes(LoaderUI.ANCHOR_MIDDLE)) {
-        s.y = displayObject.y + Math.trunc((displayObject.height - s.height) / 2);
+      if (anchors.includes(LoaderUI.ANCHOR_MIDDLE)) {
+        element.y = displayObject.y + Math.trunc((displayObject.height - element.height) / 2);
       }
-      if (r.includes(LoaderUI.ANCHOR_BOTTOM)) {
-        s.y = displayObject.y + displayObject.height - s.height - t;
+      if (anchors.includes(LoaderUI.ANCHOR_BOTTOM)) {
+        element.y = displayObject.y + displayObject.height - element.height - padding;
       }
     }
   }
-  static createBalloon(e, t, r, a, s = 16777215, o = "up") {
-    if (r < 0) {
-      r = Math.trunc((e - 9) / 2);
+  static createBalloon(width, height, pointerOffset, a, colour = 16777215, direction = "up") {
+    if (pointerOffset < 0) {
+      pointerOffset = Math.trunc((width - 9) / 2);
     }
     let DARK_BALLOON = NineSplitSprite.DARK_BALLOON;
-    let c = null;
-    let f;
-    switch (o) {
+    let pointer = null;
+    let balloon;
+    switch (direction) {
       case "up":
-        c = getLoaderUiBitmapData("block_dark_point_up_png");
-        f = new Bitmap(new BitmapData(e, t + c.height, true, 860986));
-        DARK_BALLOON.renderOn(f, new FlashRectangle(0, c.height, e, t));
-        f.bitmapData?.copyPixels(c, c.rect, new FlashPoint(r, 0));
+        pointer = getLoaderUiBitmapData("block_dark_point_up_png");
+        balloon = new Bitmap(new BitmapData(width, height + pointer.height, true, 860986));
+        DARK_BALLOON.renderOn(balloon, new FlashRectangle(0, pointer.height, width, height));
+        balloon.bitmapData?.copyPixels(pointer, pointer.rect, new FlashPoint(pointerOffset, 0));
         break;
       case "down":
-        c = getLoaderUiBitmapData("block_dark_point_down_png");
-        f = new Bitmap(new BitmapData(e, t + c.height, true, 860986));
-        DARK_BALLOON.renderOn(f, new FlashRectangle(0, c.height, e, t));
-        f.bitmapData?.copyPixels(c, c.rect, new FlashPoint(r, t + c.height));
+        pointer = getLoaderUiBitmapData("block_dark_point_down_png");
+        balloon = new Bitmap(new BitmapData(width, height + pointer.height, true, 860986));
+        DARK_BALLOON.renderOn(balloon, new FlashRectangle(0, pointer.height, width, height));
+        balloon.bitmapData?.copyPixels(pointer, pointer.rect, new FlashPoint(pointerOffset, height + pointer.height));
         break;
       case "left":
-        c = getLoaderUiBitmapData("block_dark_point_left_png");
-        f = new Bitmap(new BitmapData(e + c.width, t, true, 16777215));
-        DARK_BALLOON.renderOn(f, new FlashRectangle(c.width, 0, e, t));
-        f.bitmapData?.copyPixels(c, c.rect, new FlashPoint(0, r - c.width));
+        pointer = getLoaderUiBitmapData("block_dark_point_left_png");
+        balloon = new Bitmap(new BitmapData(width + pointer.width, height, true, 16777215));
+        DARK_BALLOON.renderOn(balloon, new FlashRectangle(pointer.width, 0, width, height));
+        balloon.bitmapData?.copyPixels(pointer, pointer.rect, new FlashPoint(0, pointerOffset - pointer.width));
         break;
       case "right":
-        c = getLoaderUiBitmapData("block_dark_point_right_png");
-        f = new Bitmap(new BitmapData(e + c.width, t, true, 860986));
-        DARK_BALLOON.renderOn(f, new FlashRectangle(0, 0, e, t));
-        f.bitmapData?.copyPixels(c, c.rect, new FlashPoint(e, r - c.width));
+        pointer = getLoaderUiBitmapData("block_dark_point_right_png");
+        balloon = new Bitmap(new BitmapData(width + pointer.width, height, true, 860986));
+        DARK_BALLOON.renderOn(balloon, new FlashRectangle(0, 0, width, height));
+        balloon.bitmapData?.copyPixels(pointer, pointer.rect, new FlashPoint(width, pointerOffset - pointer.width));
         break;
       case "none":
       default:
-        f = new Bitmap(new BitmapData(e, t, true, 860986));
-        DARK_BALLOON.renderOn(f, new FlashRectangle(0, 0, e, t));
+        balloon = new Bitmap(new BitmapData(width, height, true, 860986));
+        DARK_BALLOON.renderOn(balloon, new FlashRectangle(0, 0, width, height));
         break;
     }
-    f.bitmapData?.colorTransform(
-      f.bitmapData.rect,
-      new ColorTransform(((s >> 16) & 255) / 255, ((s >> 8) & 255) / 255, (s & 255) / 255),
+    balloon.bitmapData?.colorTransform(
+      balloon.bitmapData.rect,
+      new ColorTransform(((colour >> 16) & 255) / 255, ((colour >> 8) & 255) / 255, (colour & 255) / 255),
     );
-    return f;
+    return balloon;
   }
-  static createFrame(e, t, r, a = 1) {
+  static createFrame(title, subtitle, rectangle, style = 1) {
     let flashSprite = new FlashSprite();
-    let o = a === LoaderUI.STYLE_HITCH ? LoaderUI.HITCH_TEXT_BODY_COLOUR : 16777215;
-    let d = a === LoaderUI.STYLE_HITCH ? 24 : 40;
-    let textField = LoaderUI.createTextField(e, d, o, false, false, false, false);
-    flashSprite.x = r.x;
-    flashSprite.y = r.y;
-    if (a === LoaderUI.STYLE_ILLUMINA) {
-      flashSprite.addChild(NineSplitSprite.FRAME.render(r.width, r.height));
+    let textColour = style === LoaderUI.STYLE_HITCH ? LoaderUI.HITCH_TEXT_BODY_COLOUR : 16777215;
+    let fontSize = style === LoaderUI.STYLE_HITCH ? 24 : 40;
+    let textField = LoaderUI.createTextField(title, fontSize, textColour, false, false, false, false);
+    flashSprite.x = rectangle.x;
+    flashSprite.y = rectangle.y;
+    if (style === LoaderUI.STYLE_ILLUMINA) {
+      flashSprite.addChild(NineSplitSprite.FRAME.render(rectangle.width, rectangle.height));
     }
-    textField.y = -(d + 8);
+    textField.y = -(fontSize + 8);
     textField.autoSize = TextFieldAutoSize.LEFT;
     flashSprite.addChild(textField);
-    if (a === LoaderUI.STYLE_HITCH) {
-      textField.width = r.width;
+    if (style === LoaderUI.STYLE_HITCH) {
+      textField.width = rectangle.width;
       textField.thickness = 50;
     }
-    if (t !== "") {
-      let textField = LoaderUI.createTextField(t, 10, 11184810, true);
+    if (subtitle !== "") {
+      let textField = LoaderUI.createTextField(subtitle, 10, 11184810, true);
       textField.x = 8;
-      textField.y = -(d + 16);
+      textField.y = -(fontSize + 16);
       textField.autoSize = TextFieldAutoSize.LEFT;
       flashSprite.addChild(textField);
     }
     return flashSprite;
   }
-  static resizeFrame(sprite, t, r) {
+  static resizeFrame(sprite, width, height) {
     sprite.removeChildAt(0);
-    sprite.addChildAt(NineSplitSprite.FRAME.render(t, r), 0);
+    sprite.addChildAt(NineSplitSprite.FRAME.render(width, height), 0);
   }
-  static createScale9GridShapeFromImage(bitmapData, t) {
-    return create9SliceSprite(t, bitmapData);
+  static createScale9GridShapeFromImage(bitmapData, rectangle) {
+    return create9SliceSprite(rectangle, bitmapData);
   }
   static createTextBorder() {
     return LoaderUI.createScale9GridShapeFromImage(

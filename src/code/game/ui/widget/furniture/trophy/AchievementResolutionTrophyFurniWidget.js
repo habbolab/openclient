@@ -60,18 +60,28 @@ var AchievementResolutionTrophyFurniWidget = class extends RoomWidgetBase {
       this.onObjectUpdate,
     );
   }
-  onObjectUpdate = __name((t) => {
-    this._name = t.name;
-    this._date = t.date;
-    this._message = t.message;
-    this._viewType = t.viewType;
-    this._backgroundTheme = TrophyTheme.normalize(t.backgroundTheme >= 0 ? t.backgroundTheme : Math.trunc(t.color) - 1);
+  onObjectUpdate = __name((roomWidgetAchievementResolutionTrophyDataUpdateEvent) => {
+    this._name = roomWidgetAchievementResolutionTrophyDataUpdateEvent.name;
+    this._date = roomWidgetAchievementResolutionTrophyDataUpdateEvent.date;
+    this._message = roomWidgetAchievementResolutionTrophyDataUpdateEvent.message;
+    this._viewType = roomWidgetAchievementResolutionTrophyDataUpdateEvent.viewType;
+    this._backgroundTheme = TrophyTheme.normalize(
+      roomWidgetAchievementResolutionTrophyDataUpdateEvent.backgroundTheme >= 0
+        ? roomWidgetAchievementResolutionTrophyDataUpdateEvent.backgroundTheme
+        : Math.trunc(roomWidgetAchievementResolutionTrophyDataUpdateEvent.color) - 1,
+    );
     this._frameTitle =
-      t.frameTitle !== ""
-        ? t.frameTitle
+      roomWidgetAchievementResolutionTrophyDataUpdateEvent.frameTitle !== ""
+        ? roomWidgetAchievementResolutionTrophyDataUpdateEvent.frameTitle
         : (this.localizations?.getLocalization("widget.furni.trophy.title", "Trophy") ?? "Trophy");
-    this._headerColor = t.headerColor !== 0 ? t.headerColor : TrophyTheme.getHeaderColor(this._backgroundTheme);
-    this._backgroundColor = t.backgroundColor !== 0 ? t.backgroundColor : TrophyTheme.DEFAULT_BACKGROUND_TINT;
+    this._headerColor =
+      roomWidgetAchievementResolutionTrophyDataUpdateEvent.headerColor !== 0
+        ? roomWidgetAchievementResolutionTrophyDataUpdateEvent.headerColor
+        : TrophyTheme.getHeaderColor(this._backgroundTheme);
+    this._backgroundColor =
+      roomWidgetAchievementResolutionTrophyDataUpdateEvent.backgroundColor !== 0
+        ? roomWidgetAchievementResolutionTrophyDataUpdateEvent.backgroundColor
+        : TrophyTheme.DEFAULT_BACKGROUND_TINT;
     this.updateInterface();
   }, "onObjectUpdate");
   updateInterface() {

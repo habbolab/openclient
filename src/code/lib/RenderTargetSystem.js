@@ -46,9 +46,9 @@ var initRenderTargetSystem = __esm(() => {
     finishRenderPass() {
       this.adaptor.finishRenderPass(this.renderTarget);
     }
-    renderStart(e) {
+    renderStart(options) {
       this._renderTargetStack.length = 0;
-      this.push(e);
+      this.push(options);
       this.rootViewPort.copyFrom(this.viewport);
       this.rootRenderTarget = this.renderTarget;
       this.renderingToScreen = isRenderingToScreen(this.rootRenderTarget);
@@ -57,26 +57,26 @@ var initRenderTargetSystem = __esm(() => {
     postrender() {
       this.adaptor.postrender?.(this.rootRenderTarget);
     }
-    bind(e, t = true, r, a, s = 0, o = 0, d) {
-      let c;
-      if ("target" in e) {
-        c = e;
+    bind(targetOrOptions, clear = true, clearColor, frame, mipLevel = 0, layer = 0, flipY) {
+      let options;
+      if ("target" in targetOrOptions) {
+        options = targetOrOptions;
       } else {
         deprecation(
           "8.20.0",
           "RenderTargetSystem.bind: positional arguments are deprecated, please use an options object instead: bind({ target, clear, clearColor, frame, mipLevel, layer, flipY })",
         );
-        c = { target: e, clear: t, clearColor: r, frame: a, mipLevel: s, layer: o, flipY: d };
+        options = { target: targetOrOptions, clear, clearColor, frame, mipLevel, layer, flipY };
       }
-      let target = c.target;
-      t = c.clear ?? true;
-      r = c.clearColor;
-      s = (c.mipLevel ?? 0) | 0;
-      o = (c.layer ?? 0) | 0;
-      d = c.flipY;
-      a = c.frame;
+      let target = options.target;
+      clear = options.clear ?? true;
+      clearColor = options.clearColor;
+      mipLevel = (options.mipLevel ?? 0) | 0;
+      layer = (options.layer ?? 0) | 0;
+      flipY = options.flipY;
+      frame = options.frame;
       let renderTarget = this.getRenderTarget(target);
-      let b = this.renderTarget !== renderTarget || !!renderTarget.flipY != !!d;
+      let targetChanged = this.renderTarget !== renderTarget || !!renderTarget.flipY != !!flipY;
       this.renderTarget = renderTarget;
       let gpuRenderTarget = this.getGpuRenderTarget(renderTarget);
       if (renderTarget.pixelWidth !== gpuRenderTarget.width || renderTarget.pixelHeight !== gpuRenderTarget.height) {
@@ -86,55 +86,56 @@ var initRenderTargetSystem = __esm(() => {
       }
       let texture = renderTarget.colorAttachments[0]?.texture || renderTarget.depthStencilAttachment?.texture;
       let viewport = this.viewport;
-      let m = texture.dimension === "3d" ? Math.max(texture.depth >> s, 1) : texture.depthOrArrayLayers;
-      if (o < 0 || o >= m) throw new Error(`[RenderTargetSystem] layer ${o} is out of bounds (layer count=${m}).`);
+      let layerCount = texture.dimension === "3d" ? Math.max(texture.depth >> mipLevel, 1) : texture.depthOrArrayLayers;
+      if (layer < 0 || layer >= layerCount)
+        throw new Error(`[RenderTargetSystem] layer ${layer} is out of bounds (layer count=${layerCount}).`);
       let bindState = this._bindState;
       bindState.target = target;
-      bindState.frame = a ? this._bindFrame.copyFrom(a) : void 0;
-      bindState.mipLevel = s;
-      bindState.layer = o;
-      bindState.flipY = d;
-      let w = Math.max(texture.pixelWidth >> s, 1);
-      let I = Math.max(texture.pixelHeight >> s, 1);
-      if (!a && target instanceof Texture) {
-        a = target.frame;
+      bindState.frame = frame ? this._bindFrame.copyFrom(frame) : void 0;
+      bindState.mipLevel = mipLevel;
+      bindState.layer = layer;
+      bindState.flipY = flipY;
+      let mipWidth = Math.max(texture.pixelWidth >> mipLevel, 1);
+      let mipHeight = Math.max(texture.pixelHeight >> mipLevel, 1);
+      if (!frame && target instanceof Texture) {
+        frame = target.frame;
       }
-      if (a) {
+      if (frame) {
         let resolution = texture._resolution;
-        let W = 1 << Math.max(s, 0);
-        let T = (a.x * resolution + 0.5) | 0;
-        let k = (a.y * resolution + 0.5) | 0;
-        let S = (a.width * resolution + 0.5) | 0;
-        let V = (a.height * resolution + 0.5) | 0;
-        let z = Math.floor(T / W);
-        let X = Math.floor(k / W);
-        let Y = Math.ceil(S / W);
-        let te = Math.ceil(V / W);
-        if (z < 0) {
-          Y += z;
-          z = 0;
+        let mipScale = 1 << Math.max(mipLevel, 0);
+        let frameX = (frame.x * resolution + 0.5) | 0;
+        let frameY = (frame.y * resolution + 0.5) | 0;
+        let frameWidth = (frame.width * resolution + 0.5) | 0;
+        let frameHeight = (frame.height * resolution + 0.5) | 0;
+        let viewportX = Math.floor(frameX / mipScale);
+        let viewportY = Math.floor(frameY / mipScale);
+        let viewportWidth = Math.ceil(frameWidth / mipScale);
+        let viewportHeight = Math.ceil(frameHeight / mipScale);
+        if (viewportX < 0) {
+          viewportWidth += viewportX;
+          viewportX = 0;
         }
-        if (X < 0) {
-          te += X;
-          X = 0;
+        if (viewportY < 0) {
+          viewportHeight += viewportY;
+          viewportY = 0;
         }
-        z = Math.min(z, w - 1);
-        X = Math.min(X, I - 1);
-        Y = Math.min(Y, w - z);
-        te = Math.min(te, I - X);
-        Y = Math.max(Y, 1);
-        te = Math.max(te, 1);
-        viewport.x = z;
-        viewport.y = X;
-        viewport.width = Y;
-        viewport.height = te;
+        viewportX = Math.min(viewportX, mipWidth - 1);
+        viewportY = Math.min(viewportY, mipHeight - 1);
+        viewportWidth = Math.min(viewportWidth, mipWidth - viewportX);
+        viewportHeight = Math.min(viewportHeight, mipHeight - viewportY);
+        viewportWidth = Math.max(viewportWidth, 1);
+        viewportHeight = Math.max(viewportHeight, 1);
+        viewport.x = viewportX;
+        viewport.y = viewportY;
+        viewport.width = viewportWidth;
+        viewport.height = viewportHeight;
       } else {
         viewport.x = 0;
         viewport.y = 0;
-        viewport.width = w;
-        viewport.height = I;
+        viewport.width = mipWidth;
+        viewport.height = mipHeight;
       }
-      renderTarget.flipY = d;
+      renderTarget.flipY = flipY;
       calculateProjection(
         this.projectionMatrix,
         0,
@@ -143,144 +144,150 @@ var initRenderTargetSystem = __esm(() => {
         viewport.height / texture.resolution,
         !renderTarget.isRoot != !!renderTarget.flipY,
       );
-      this.adaptor.startRenderPass(renderTarget, t, r, viewport, s, o);
-      if (b) {
+      this.adaptor.startRenderPass(renderTarget, clear, clearColor, viewport, mipLevel, layer);
+      if (targetChanged) {
         this.onRenderTargetChange.emit(renderTarget);
       }
       return renderTarget;
     }
-    getBindState(e) {
+    getBindState(state) {
       if (!this.renderTarget)
         throw new Error("[RenderTargetSystem] getBindState is only valid while a render surface is bound");
       let bindState = this._bindState;
-      e ?? (e = {});
-      e.target = bindState.target;
-      e.clear = Clear.NONE;
-      e.clearColor = void 0;
+      state ?? (state = {});
+      state.target = bindState.target;
+      state.clear = Clear.NONE;
+      state.clearColor = void 0;
       if (bindState.frame) {
-        if (e.frame) {
-          e.frame.copyFrom(bindState.frame);
+        if (state.frame) {
+          state.frame.copyFrom(bindState.frame);
         } else {
-          e.frame = bindState.frame.clone();
+          state.frame = bindState.frame.clone();
         }
       } else {
-        e.frame = void 0;
+        state.frame = void 0;
       }
-      e.mipLevel = bindState.mipLevel;
-      e.layer = bindState.layer;
-      e.flipY = !!bindState.flipY;
-      return e;
+      state.mipLevel = bindState.mipLevel;
+      state.layer = bindState.layer;
+      state.flipY = !!bindState.flipY;
+      return state;
     }
-    isFrontFaceInverted(e, t) {
-      if (!e) {
-        e = this.renderTarget;
-        if (!e) return false;
-        t = e.flipY;
+    isFrontFaceInverted(renderTarget, flipY) {
+      if (!renderTarget) {
+        renderTarget = this.renderTarget;
+        if (!renderTarget) return false;
+        flipY = renderTarget.flipY;
       }
-      return !!t != (this._renderer.type === RendererType.WEBGL && !e.isRoot);
+      return !!flipY != (this._renderer.type === RendererType.WEBGL && !renderTarget.isRoot);
     }
     get frontFaceInverted() {
       deprecation(v8_21_0, "RenderTargetSystem.frontFaceInverted is deprecated, use isFrontFaceInverted() instead");
       return this.isFrontFaceInverted();
     }
-    clear(e, t = Clear.ALL, r, a = this.mipLevel, s = this.layer) {
-      if (t) {
-        if (e) {
-          e = this.getRenderTarget(e);
+    clear(target, clear = Clear.ALL, clearColor, mipLevel = this.mipLevel, layer = this.layer) {
+      if (clear) {
+        if (target) {
+          target = this.getRenderTarget(target);
         }
-        this.adaptor.clear(e || this.renderTarget, t, r, this.viewport, a, s);
+        this.adaptor.clear(target || this.renderTarget, clear, clearColor, this.viewport, mipLevel, layer);
       }
     }
     contextChange() {
       this._gpuRenderTargetHash = Object.create(null);
     }
-    push(e, clear = Clear.ALL, clearColor, frame, mipLevel = 0, layer = 0, flipY) {
-      let c;
-      if ("target" in e) {
-        c = e;
+    push(targetOrOptions, clear = Clear.ALL, clearColor, frame, mipLevel = 0, layer = 0, flipY) {
+      let options;
+      if ("target" in targetOrOptions) {
+        options = targetOrOptions;
       } else {
         deprecation(
           "8.20.0",
           "RenderTargetSystem.push: positional arguments are deprecated, please use an options object instead: push({ target, clear, clearColor, frame, mipLevel, layer, flipY })",
         );
-        c = { target: e, clear, clearColor, frame, mipLevel, layer, flipY };
+        options = { target: targetOrOptions, clear, clearColor, frame, mipLevel, layer, flipY };
       }
-      let f = this.bind(c);
+      let renderTarget = this.bind(options);
       this._renderTargetStack.push({
-        target: c.target,
+        target: options.target,
         clear: false,
         clearColor: void 0,
-        frame: c.frame ? c.frame.clone() : void 0,
-        mipLevel: c.mipLevel,
-        layer: c.layer,
-        flipY: c.flipY,
+        frame: options.frame ? options.frame.clone() : void 0,
+        mipLevel: options.mipLevel,
+        layer: options.layer,
+        flipY: options.flipY,
       });
-      return f;
+      return renderTarget;
     }
     pop() {
       this._renderTargetStack.pop();
-      let e = this._renderTargetStack[this._renderTargetStack.length - 1];
-      if (!e) throw new Error("[RenderTargetSystem] pop: no previous binding to restore (unbalanced pop)");
-      return this.bind(e);
+      let binding = this._renderTargetStack[this._renderTargetStack.length - 1];
+      if (!binding) throw new Error("[RenderTargetSystem] pop: no previous binding to restore (unbalanced pop)");
+      return this.bind(binding);
     }
-    getRenderTarget(e) {
-      if (e.isTexture) {
-        e = e.source;
+    getRenderTarget(surface) {
+      if (surface.isTexture) {
+        surface = surface.source;
       }
-      return this._renderSurfaceToRenderTargetHash.get(e) ?? this._initRenderTarget(e);
+      return this._renderSurfaceToRenderTargetHash.get(surface) ?? this._initRenderTarget(surface);
     }
-    copyToTexture(e, t, r, a, s) {
-      let renderTarget = this.getRenderTarget(e);
-      if (r.x < 0) {
-        a.width += r.x;
-        s.x -= r.x;
-        r.x = 0;
+    copyToTexture(source, destination, originSrc, size, originDest) {
+      let renderTarget = this.getRenderTarget(source);
+      if (originSrc.x < 0) {
+        size.width += originSrc.x;
+        originDest.x -= originSrc.x;
+        originSrc.x = 0;
       }
-      if (r.y < 0) {
-        a.height += r.y;
-        s.y -= r.y;
-        r.y = 0;
+      if (originSrc.y < 0) {
+        size.height += originSrc.y;
+        originDest.y -= originSrc.y;
+        originSrc.y = 0;
       }
-      let { pixelWidth: d, pixelHeight: c } = renderTarget;
-      a.width = Math.min(a.width, d - r.x);
-      a.height = Math.min(a.height, c - r.y);
-      return this.adaptor.copyToTexture(renderTarget, t, r, a, s);
+      let { pixelWidth, pixelHeight } = renderTarget;
+      size.width = Math.min(size.width, pixelWidth - originSrc.x);
+      size.height = Math.min(size.height, pixelHeight - originSrc.y);
+      return this.adaptor.copyToTexture(renderTarget, destination, originSrc, size, originDest);
     }
-    copyDepthTexture(e, t, r, a, s = { x: 0, y: 0 }) {
-      let renderTarget = this.getRenderTarget(e);
+    copyDepthTexture(source, destination, originSrc, size, originDest = { x: 0, y: 0 }) {
+      let renderTarget = this.getRenderTarget(source);
       if (!renderTarget.depthStencilAttachment) {
         warn("[RenderTargetSystem] copyDepthTexture: the source render target has no depth attachment to copy from");
         return;
       }
-      let source = t.source;
-      if (!source.format.includes("depth") && !source.format.includes("stencil")) {
+      let destinationSource = destination.source;
+      if (!destinationSource.format.includes("depth") && !destinationSource.format.includes("stencil")) {
         warn(
-          `[RenderTargetSystem] copyDepthTexture: the destination texture must have a depth/stencil format (got '${source.format}')`,
+          `[RenderTargetSystem] copyDepthTexture: the destination texture must have a depth/stencil format (got '${destinationSource.format}')`,
         );
         return;
       }
-      let c = r.x;
-      let f = r.y;
-      let l = s.x;
-      let b = s.y;
-      let _ = a.width;
-      let u = a.height;
-      if (c < 0) {
-        _ += c;
-        l -= c;
-        c = 0;
+      let srcX = originSrc.x;
+      let srcY = originSrc.y;
+      let destX = originDest.x;
+      let destY = originDest.y;
+      let width = size.width;
+      let height = size.height;
+      if (srcX < 0) {
+        width += srcX;
+        destX -= srcX;
+        srcX = 0;
       }
-      if (f < 0) {
-        u += f;
-        b -= f;
-        f = 0;
+      if (srcY < 0) {
+        height += srcY;
+        destY -= srcY;
+        srcY = 0;
       }
-      _ = Math.min(_, renderTarget.pixelWidth - c);
-      u = Math.min(u, renderTarget.pixelHeight - f);
-      _ = Math.min(_, source.pixelWidth - l);
-      u = Math.min(u, source.pixelHeight - b);
-      !(_ <= 0 || u <= 0) &&
-        this.adaptor.copyDepthTexture(renderTarget, t, { x: c, y: f }, { width: _, height: u }, { x: l, y: b });
+      width = Math.min(width, renderTarget.pixelWidth - srcX);
+      height = Math.min(height, renderTarget.pixelHeight - srcY);
+      width = Math.min(width, destinationSource.pixelWidth - destX);
+      height = Math.min(height, destinationSource.pixelHeight - destY);
+      !(width <= 0 || height <= 0) &&
+        this.adaptor.copyDepthTexture(
+          renderTarget,
+          destination,
+          { x: srcX, y: srcY },
+          { width, height },
+          { x: destX, y: destY },
+        );
     }
     ensureDepthStencil() {
       if (!this.renderTarget.stencil) {
@@ -297,68 +304,69 @@ var initRenderTargetSystem = __esm(() => {
     }
     destroy() {
       this._renderer = null;
-      this._renderSurfaceToRenderTargetHash.forEach((e, t) => {
-        if (e !== t) {
-          this._releaseRenderTarget(t, e);
+      this._renderSurfaceToRenderTargetHash.forEach((renderTarget, surface) => {
+        if (renderTarget !== surface) {
+          this._releaseRenderTarget(surface, renderTarget);
         } else {
-          e.off("destroy", this._onRenderTargetDestroy, this);
+          renderTarget.off("destroy", this._onRenderTargetDestroy, this);
         }
       });
       this._renderSurfaceToRenderTargetHash.clear();
-      for (let e of Object.values(this._gpuRenderTargetHash))
-        if (e) {
-          this.adaptor.destroyGpuRenderTarget(e);
+      for (let gpuRenderTarget of Object.values(this._gpuRenderTargetHash))
+        if (gpuRenderTarget) {
+          this.adaptor.destroyGpuRenderTarget(gpuRenderTarget);
         }
       this._gpuRenderTargetHash = Object.create(null);
     }
-    _initRenderTarget(e) {
-      let t = null;
-      if (CanvasSource.test(e)) {
-        e = getCanvasTexture(e).source;
+    _initRenderTarget(surface) {
+      let renderTarget = null;
+      if (CanvasSource.test(surface)) {
+        surface = getCanvasTexture(surface).source;
       }
-      if (e instanceof RenderTargetExport) {
-        t = e;
-        e.once("destroy", this._onRenderTargetDestroy, this);
-      } else if (e instanceof TextureSourceRef) {
-        let format = e.format;
-        t =
+      if (surface instanceof RenderTargetExport) {
+        renderTarget = surface;
+        surface.once("destroy", this._onRenderTargetDestroy, this);
+      } else if (surface instanceof TextureSourceRef) {
+        let format = surface.format;
+        renderTarget =
           format.includes("depth") || format.includes("stencil")
-            ? new RenderTargetExport({ colorTextures: 0, depthStencilTexture: e })
-            : new RenderTargetExport({ colorTextures: [e] });
-        if (e.source instanceof CanvasSource) {
-          t.isRoot = true;
+            ? new RenderTargetExport({ colorTextures: 0, depthStencilTexture: surface })
+            : new RenderTargetExport({ colorTextures: [surface] });
+        if (surface.source instanceof CanvasSource) {
+          renderTarget.isRoot = true;
         }
-        e.once("destroy", this._onRenderSurfaceDestroy, this);
+        surface.once("destroy", this._onRenderSurfaceDestroy, this);
       }
-      this._renderSurfaceToRenderTargetHash.set(e, t);
-      return t;
+      this._renderSurfaceToRenderTargetHash.set(surface, renderTarget);
+      return renderTarget;
     }
-    _onRenderSurfaceDestroy(e) {
-      let t = this._renderSurfaceToRenderTargetHash.get(e);
-      if (t) {
-        this._releaseRenderTarget(e, t);
-      }
-    }
-    _onRenderTargetDestroy(e) {
-      this._renderSurfaceToRenderTargetHash.delete(e);
-      this._releaseGpuRenderTarget(e);
-    }
-    _releaseRenderTarget(e, t) {
-      t.destroy();
-      this._renderSurfaceToRenderTargetHash.delete(e);
-      e.off("destroy", this._onRenderSurfaceDestroy, this);
-      this._releaseGpuRenderTarget(t);
-    }
-    _releaseGpuRenderTarget(e) {
-      let t = this._gpuRenderTargetHash[e.uid];
-      if (t) {
-        this._gpuRenderTargetHash[e.uid] = null;
-        this.adaptor.destroyGpuRenderTarget(t);
+    _onRenderSurfaceDestroy(surface) {
+      let renderTarget = this._renderSurfaceToRenderTargetHash.get(surface);
+      if (renderTarget) {
+        this._releaseRenderTarget(surface, renderTarget);
       }
     }
-    getGpuRenderTarget(e) {
+    _onRenderTargetDestroy(renderTarget) {
+      this._renderSurfaceToRenderTargetHash.delete(renderTarget);
+      this._releaseGpuRenderTarget(renderTarget);
+    }
+    _releaseRenderTarget(surface, renderTarget) {
+      renderTarget.destroy();
+      this._renderSurfaceToRenderTargetHash.delete(surface);
+      surface.off("destroy", this._onRenderSurfaceDestroy, this);
+      this._releaseGpuRenderTarget(renderTarget);
+    }
+    _releaseGpuRenderTarget(renderTarget) {
+      let gpuRenderTarget = this._gpuRenderTargetHash[renderTarget.uid];
+      if (gpuRenderTarget) {
+        this._gpuRenderTargetHash[renderTarget.uid] = null;
+        this.adaptor.destroyGpuRenderTarget(gpuRenderTarget);
+      }
+    }
+    getGpuRenderTarget(renderTarget) {
       return (
-        this._gpuRenderTargetHash[e.uid] || (this._gpuRenderTargetHash[e.uid] = this.adaptor.initGpuRenderTarget(e))
+        this._gpuRenderTargetHash[renderTarget.uid] ||
+        (this._gpuRenderTargetHash[renderTarget.uid] = this.adaptor.initGpuRenderTarget(renderTarget))
       );
     }
     resetState() {

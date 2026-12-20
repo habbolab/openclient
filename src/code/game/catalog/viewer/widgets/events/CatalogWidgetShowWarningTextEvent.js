@@ -1,6 +1,6 @@
 var CatalogWidgetShowWarningTextEvent = class extends CatalogWidgetEvent {
-  constructor(text, r = false, a = false) {
-    super(CatalogWidgetEventEnum.SHOW_WARNING_TEXT, r, a);
+  constructor(text, bubbles = false, cancelable = false) {
+    super(CatalogWidgetEventEnum.SHOW_WARNING_TEXT, bubbles, cancelable);
     this._text = text;
   }
   static {

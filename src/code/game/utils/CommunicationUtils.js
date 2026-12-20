@@ -35,119 +35,119 @@ var CommunicationUtils = class CommunicationUtils {
   static restorePassword() {
     return CommunicationUtils.readSOLString(CommunicationUtils.SOL_PROPERTY_PASSWORD, "");
   }
-  static propertyExists(e) {
-    return CommunicationUtils.readSOLProperty(e) != null;
+  static propertyExists(name) {
+    return CommunicationUtils.readSOLProperty(name) != null;
   }
-  static writeSOLProperty(e, t) {
-    let r = CommunicationUtils.readSOLData();
-    if (t == null) {
-      delete r[e];
+  static writeSOLProperty(name, value) {
+    let data = CommunicationUtils.readSOLData();
+    if (value == null) {
+      delete data[name];
     } else {
-      r[e] = t;
+      data[name] = value;
     }
-    CommunicationUtils.writeSOLData(r);
+    CommunicationUtils.writeSOLData(data);
   }
-  static readSOLProperty(e, t = null) {
-    let a = CommunicationUtils.readSOLData()[e] ?? t;
-    if (e === CommunicationUtils.SOL_PROPERTY_ENVIRONMENT && typeof a == "string") {
-      a = a.replace("hh", "").replace("br", "pt").replace("us", "en");
+  static readSOLProperty(name, defaultValue = null) {
+    let value = CommunicationUtils.readSOLData()[name] ?? defaultValue;
+    if (name === CommunicationUtils.SOL_PROPERTY_ENVIRONMENT && typeof value == "string") {
+      value = value.replace("hh", "").replace("br", "pt").replace("us", "en");
     }
-    return a;
+    return value;
   }
-  static readSOLString(e, t = null) {
-    let r = CommunicationUtils.readSOLProperty(e, t);
-    return r == null || r === "" ? null : String(r);
+  static readSOLString(name, defaultValue = null) {
+    let value = CommunicationUtils.readSOLProperty(name, defaultValue);
+    return value == null || value === "" ? null : String(value);
   }
-  static readSOLBoolean(e, t = null) {
-    let r = String(CommunicationUtils.readSOLProperty(e, t) ?? "");
-    return r.toLowerCase() === "true" || r === "1";
+  static readSOLBoolean(name, defaultValue = null) {
+    let text = String(CommunicationUtils.readSOLProperty(name, defaultValue) ?? "");
+    return text.toLowerCase() === "true" || text === "1";
   }
-  static readSOLInteger(e, t = null) {
-    return Number.parseInt(String(CommunicationUtils.readSOLProperty(e, t) ?? ""), 10);
+  static readSOLInteger(name, defaultValue = null) {
+    return Number.parseInt(String(CommunicationUtils.readSOLProperty(name, defaultValue) ?? ""), 10);
   }
-  static readSOLNumber(e, t = null) {
-    return Number.parseFloat(String(CommunicationUtils.readSOLProperty(e, t) ?? ""));
+  static readSOLNumber(name, defaultValue = null) {
+    return Number.parseFloat(String(CommunicationUtils.readSOLProperty(name, defaultValue) ?? ""));
   }
   static decodeFromBitmap(bitmapData) {
     let flashPoint = new FlashPoint(4, 39);
     let flashPoint2 = new FlashPoint(80, 30);
-    let s = "";
-    let o = 0;
-    let d = 0;
-    let c = 0;
+    let decoded = "";
+    let bitIndex = 0;
+    let currentByte = 0;
+    let rowOffset = 0;
     for (let i = flashPoint.y; i < flashPoint.y + flashPoint2.y; i++) {
       for (let j = flashPoint.x; j < flashPoint.x + flashPoint2.x; j++) {
-        let pixel32 = bitmapData.getPixel32(j, i + c);
-        let _ = [(pixel32 >>> 24) & 255, (pixel32 >>> 16) & 255, (pixel32 >>> 8) & 255, pixel32 & 255];
+        let pixel32 = bitmapData.getPixel32(j, i + rowOffset);
+        let channels = [(pixel32 >>> 24) & 255, (pixel32 >>> 16) & 255, (pixel32 >>> 8) & 255, pixel32 & 255];
         for (let k = 1; k < 4; k++) {
-          let p = (_[k] ?? 0) & 1;
-          d |= p << (7 - o);
-          if (o === 7) {
-            s += String.fromCharCode(d);
-            d = 0;
-            o = 0;
+          let bit = (channels[k] ?? 0) & 1;
+          currentByte |= bit << (7 - bitIndex);
+          if (bitIndex === 7) {
+            decoded += String.fromCharCode(currentByte);
+            currentByte = 0;
+            bitIndex = 0;
           } else {
-            o++;
+            bitIndex++;
           }
         }
         if (j % 2 === 0) {
-          c++;
+          rowOffset++;
         }
       }
-      c = 0;
+      rowOffset = 0;
     }
-    return s;
+    return decoded;
   }
-  static xor(e, t) {
-    let r = "";
-    let a = 0;
-    for (let i = 0; i < e.length; i++) {
-      let o = e.charCodeAt(i);
-      r += String.fromCharCode(o ^ t.charCodeAt(a));
-      a++;
-      if (a === t.length) {
-        a = 0;
+  static xor(text, key) {
+    let result = "";
+    let keyIndex = 0;
+    for (let i = 0; i < text.length; i++) {
+      let charCode = text.charCodeAt(i);
+      result += String.fromCharCode(charCode ^ key.charCodeAt(keyIndex));
+      keyIndex++;
+      if (keyIndex === key.length) {
+        keyIndex = 0;
       }
     }
-    return r;
+    return result;
   }
   static generateFingerprint() {
     try {
-      let e = typeof navigator < "u" ? navigator.userAgent : "";
-      let t =
+      let userAgent = typeof navigator < "u" ? navigator.userAgent : "";
+      let plugins =
         typeof navigator < "u" && navigator.plugins != null
-          ? Array.from(navigator.plugins, (_) => _.name || _.filename || "").join(",")
+          ? Array.from(navigator.plugins, (plugin) => plugin.name || plugin.filename || "").join(",")
           : "";
       let serverString = Capabilities.serverString;
-      let a = String(new Date().getTimezoneOffset());
-      let s = FlashFont.enumerateFonts(true);
-      let o = [];
-      for (let _ of s)
-        if (!(_.fontType === FlashFont.EMBEDDED || _.fontStyle !== FlashFont.REGULAR)) {
-          o.push(_.fontName);
+      let timezoneOffset = String(new Date().getTimezoneOffset());
+      let fonts = FlashFont.enumerateFonts(true);
+      let fontNames = [];
+      for (let font of fonts)
+        if (!(font.fontType === FlashFont.EMBEDDED || font.fontStyle !== FlashFont.REGULAR)) {
+          fontNames.push(font.fontName);
         }
-      let d = o.join(",");
-      let c = `${e}#${serverString}#${a}#${t}#${d}`;
+      let fontList = fontNames.join(",");
+      let source = `${userAgent}#${serverString}#${timezoneOffset}#${plugins}#${fontList}`;
       let byteArray = new ByteArray();
       let md5 = new MD5();
-      let b = "";
-      byteArray.writeUTFBytes(c);
-      b = Hex.fromArray(md5.hash(byteArray), false);
-      return t.length === 0 ? `~${b}` : b;
+      let hash = "";
+      byteArray.writeUTFBytes(source);
+      hash = Hex.fromArray(md5.hash(byteArray), false);
+      return plugins.length === 0 ? `~${hash}` : hash;
     } catch {}
     return "";
   }
-  static generateRandomHexString(e = 16) {
-    let t = Math.max(1, Math.ceil(e / 2));
-    let uint8Array = new Uint8Array(t);
+  static generateRandomHexString(length = 16) {
+    let byteCount = Math.max(1, Math.ceil(length / 2));
+    let uint8Array = new Uint8Array(byteCount);
     if (typeof crypto < "u" && typeof crypto.getRandomValues == "function") crypto.getRandomValues(uint8Array);
     else for (let i = 0; i < uint8Array.length; i++) uint8Array[i] = Math.floor(Math.random() * 256);
-    return Array.from(uint8Array, (a) => a.toString(16).padStart(2, "0"))
+    return Array.from(uint8Array, (byte) => byte.toString(16).padStart(2, "0"))
       .join("")
-      .slice(0, e);
+      .slice(0, length);
   }
-  static removeProtocol(e) {
-    return e.replace("http://", "").replace("https://", "");
+  static removeProtocol(url) {
+    return url.replace("http://", "").replace("https://", "");
   }
   static readSOLData() {
     try {
@@ -158,10 +158,10 @@ var CommunicationUtils = class CommunicationUtils {
       return {};
     }
   }
-  static writeSOLData(e) {
+  static writeSOLData(data) {
     try {
       if (typeof localStorage > "u") return;
-      localStorage.setItem(CommunicationUtils.SOL_ID, JSON.stringify(e));
+      localStorage.setItem(CommunicationUtils.SOL_ID, JSON.stringify(data));
     } catch {}
   }
 };

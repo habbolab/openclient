@@ -19,109 +19,169 @@ var TradingNameScamDetector = class TradingNameScamDetector {
     "U\xDCu\xFC",
   ];
   static _confusableGroupByCharacter = null;
-  static detect(e, t, r) {
+  static detect(tradedUserName, roomUserNames, friendNames) {
     return new TradingNameScamDetectionResult(
-      TradingNameScamDetector.collectMatchingNames(e, t),
-      TradingNameScamDetector.collectMatchingNames(e, r),
+      TradingNameScamDetector.collectMatchingNames(tradedUserName, roomUserNames),
+      TradingNameScamDetector.collectMatchingNames(tradedUserName, friendNames),
     );
   }
-  static isPotentialScamName(e, t) {
-    return e == null ||
-      t == null ||
-      e.length === 0 ||
-      t.length === 0 ||
-      e === t ||
-      !TradingNameScamDetector.isAllowedName(e) ||
-      !TradingNameScamDetector.isAllowedName(t)
+  static isPotentialScamName(tradedUserName, candidateName) {
+    return tradedUserName == null ||
+      candidateName == null ||
+      tradedUserName.length === 0 ||
+      candidateName.length === 0 ||
+      tradedUserName === candidateName ||
+      !TradingNameScamDetector.isAllowedName(tradedUserName) ||
+      !TradingNameScamDetector.isAllowedName(candidateName)
       ? false
-      : TradingNameScamDetector.compareNames(e, t, 0, 0, 0, 0, new Map());
+      : TradingNameScamDetector.compareNames(tradedUserName, candidateName, 0, 0, 0, 0, new Map());
   }
-  static collectMatchingNames(e, t) {
-    let r = [];
-    if (t == null || e == null || e.length === 0) return r;
-    let a = new Set();
-    for (let s of t) {
-      let o = typeof s == "string" ? s : null;
-      if (o == null || o.length === 0 || o === e) continue;
-      let d = `name:${o}`;
-      if (!a.has(d)) {
-        if (TradingNameScamDetector.isPotentialScamName(e, o)) {
-          a.add(d);
-          r.push(o);
+  static collectMatchingNames(tradedUserName, candidateNames) {
+    let matches = [];
+    if (candidateNames == null || tradedUserName == null || tradedUserName.length === 0) return matches;
+    let seenKeys = new Set();
+    for (let candidate of candidateNames) {
+      let candidateName = typeof candidate == "string" ? candidate : null;
+      if (candidateName == null || candidateName.length === 0 || candidateName === tradedUserName) continue;
+      let seenKey = `name:${candidateName}`;
+      if (!seenKeys.has(seenKey)) {
+        if (TradingNameScamDetector.isPotentialScamName(tradedUserName, candidateName)) {
+          seenKeys.add(seenKey);
+          matches.push(candidateName);
         }
       }
     }
-    return r;
+    return matches;
   }
-  static compareNames(e, t, r, a, s, o, d) {
-    if (s > TradingNameScamDetector.MAX_SMALL_PUNCTUATION_DEVIATIONS || o > TradingNameScamDetector.MAX_CASE_CHANGES)
+  static compareNames(firstName, secondName, firstIndex, secondIndex, punctuationDeviations, caseChanges, cache) {
+    if (
+      punctuationDeviations > TradingNameScamDetector.MAX_SMALL_PUNCTUATION_DEVIATIONS ||
+      caseChanges > TradingNameScamDetector.MAX_CASE_CHANGES
+    )
       return false;
-    let c = `${r}|${a}|${s}|${o}`;
-    let f = d.get(c);
-    if (f !== void 0) return f;
-    let l = false;
-    if (r === e.length && a === t.length) l = true;
-    else if (r < e.length && a < t.length) {
-      let b = e.charAt(r);
-      let _ = t.charAt(a);
-      if (b === _) {
-        l = TradingNameScamDetector.compareNames(e, t, r + 1, a + 1, s, o, d);
+    let cacheKey = `${firstIndex}|${secondIndex}|${punctuationDeviations}|${caseChanges}`;
+    let cachedResult = cache.get(cacheKey);
+    if (cachedResult !== void 0) return cachedResult;
+    let isMatch = false;
+    if (firstIndex === firstName.length && secondIndex === secondName.length) isMatch = true;
+    else if (firstIndex < firstName.length && secondIndex < secondName.length) {
+      let firstChar = firstName.charAt(firstIndex);
+      let secondChar = secondName.charAt(secondIndex);
+      if (firstChar === secondChar) {
+        isMatch = TradingNameScamDetector.compareNames(
+          firstName,
+          secondName,
+          firstIndex + 1,
+          secondIndex + 1,
+          punctuationDeviations,
+          caseChanges,
+          cache,
+        );
       } else {
-        if (TradingNameScamDetector.isCaseOnlyChange(b, _)) {
-          l = TradingNameScamDetector.compareNames(e, t, r + 1, a + 1, s, o + 1, d);
+        if (TradingNameScamDetector.isCaseOnlyChange(firstChar, secondChar)) {
+          isMatch = TradingNameScamDetector.compareNames(
+            firstName,
+            secondName,
+            firstIndex + 1,
+            secondIndex + 1,
+            punctuationDeviations,
+            caseChanges + 1,
+            cache,
+          );
         } else {
-          if (TradingNameScamDetector.areConfusable(b, _)) {
-            l = TradingNameScamDetector.compareNames(e, t, r + 1, a + 1, s, o, d);
+          if (TradingNameScamDetector.areConfusable(firstChar, secondChar)) {
+            isMatch = TradingNameScamDetector.compareNames(
+              firstName,
+              secondName,
+              firstIndex + 1,
+              secondIndex + 1,
+              punctuationDeviations,
+              caseChanges,
+              cache,
+            );
           }
         }
       }
     }
-    if (!l && r < e.length && TradingNameScamDetector.isSmallPunctuation(e.charAt(r))) {
-      l = TradingNameScamDetector.compareNames(e, t, r + 1, a, s + 1, o, d);
+    if (
+      !isMatch &&
+      firstIndex < firstName.length &&
+      TradingNameScamDetector.isSmallPunctuation(firstName.charAt(firstIndex))
+    ) {
+      isMatch = TradingNameScamDetector.compareNames(
+        firstName,
+        secondName,
+        firstIndex + 1,
+        secondIndex,
+        punctuationDeviations + 1,
+        caseChanges,
+        cache,
+      );
     }
-    if (!l && a < t.length && TradingNameScamDetector.isSmallPunctuation(t.charAt(a))) {
-      l = TradingNameScamDetector.compareNames(e, t, r, a + 1, s + 1, o, d);
+    if (
+      !isMatch &&
+      secondIndex < secondName.length &&
+      TradingNameScamDetector.isSmallPunctuation(secondName.charAt(secondIndex))
+    ) {
+      isMatch = TradingNameScamDetector.compareNames(
+        firstName,
+        secondName,
+        firstIndex,
+        secondIndex + 1,
+        punctuationDeviations + 1,
+        caseChanges,
+        cache,
+      );
     }
-    d.set(c, l);
-    return l;
+    cache.set(cacheKey, isMatch);
+    return isMatch;
   }
-  static isAllowedName(e) {
-    for (let i = 0; i < e.length; i++) if (!TradingNameScamDetector.isAllowedCharacter(e.charAt(i))) return false;
+  static isAllowedName(name) {
+    for (let i = 0; i < name.length; i++) if (!TradingNameScamDetector.isAllowedCharacter(name.charAt(i))) return false;
     return true;
   }
-  static isAllowedCharacter(e) {
-    if (e == null || e.length !== 1) return false;
-    let t = e.charCodeAt(0);
-    return (t >= 48 && t <= 57) || (t >= 65 && t <= 90) || (t >= 97 && t <= 122)
+  static isAllowedCharacter(character) {
+    if (character == null || character.length !== 1) return false;
+    let charCode = character.charCodeAt(0);
+    return (charCode >= 48 && charCode <= 57) ||
+      (charCode >= 65 && charCode <= 90) ||
+      (charCode >= 97 && charCode <= 122)
       ? true
-      : TradingNameScamDetector.ALLOWED_PUNCTUATION.includes(e) ||
-          TradingNameScamDetector.EXTRA_ALLOWED_LETTERS.includes(e);
+      : TradingNameScamDetector.ALLOWED_PUNCTUATION.includes(character) ||
+          TradingNameScamDetector.EXTRA_ALLOWED_LETTERS.includes(character);
   }
-  static isLetter(e) {
-    if (e == null || e.length !== 1) return false;
-    let t = e.charCodeAt(0);
-    return (t >= 65 && t <= 90) || (t >= 97 && t <= 122) || TradingNameScamDetector.EXTRA_ALLOWED_LETTERS.includes(e);
+  static isLetter(character) {
+    if (character == null || character.length !== 1) return false;
+    let charCode = character.charCodeAt(0);
+    return (
+      (charCode >= 65 && charCode <= 90) ||
+      (charCode >= 97 && charCode <= 122) ||
+      TradingNameScamDetector.EXTRA_ALLOWED_LETTERS.includes(character)
+    );
   }
-  static isCaseOnlyChange(e, t) {
-    return !TradingNameScamDetector.isLetter(e) || !TradingNameScamDetector.isLetter(t) || e === t
+  static isCaseOnlyChange(firstChar, secondChar) {
+    return !TradingNameScamDetector.isLetter(firstChar) ||
+      !TradingNameScamDetector.isLetter(secondChar) ||
+      firstChar === secondChar
       ? false
-      : e.toLowerCase() === t.toLowerCase() && e.toUpperCase() === t.toUpperCase();
+      : firstChar.toLowerCase() === secondChar.toLowerCase() && firstChar.toUpperCase() === secondChar.toUpperCase();
   }
-  static isSmallPunctuation(e) {
-    return TradingNameScamDetector.SMALL_PUNCTUATION.includes(e);
+  static isSmallPunctuation(character) {
+    return TradingNameScamDetector.SMALL_PUNCTUATION.includes(character);
   }
-  static areConfusable(e, t) {
-    if (e == null || t == null || e === t) return false;
+  static areConfusable(firstChar, secondChar) {
+    if (firstChar == null || secondChar == null || firstChar === secondChar) return false;
     let confusableGroupByCharacter = TradingNameScamDetector.getConfusableGroupByCharacter();
-    let a = confusableGroupByCharacter.get(e);
-    let s = confusableGroupByCharacter.get(t);
-    return a != null && a === s;
+    let firstGroup = confusableGroupByCharacter.get(firstChar);
+    let secondGroup = confusableGroupByCharacter.get(secondChar);
+    return firstGroup != null && firstGroup === secondGroup;
   }
   static getConfusableGroupByCharacter() {
     if (TradingNameScamDetector._confusableGroupByCharacter == null) {
       TradingNameScamDetector._confusableGroupByCharacter = new Map();
-      for (let e of TradingNameScamDetector.CONFUSABLE_GROUPS)
-        for (let i = 0; i < e.length; i++) TradingNameScamDetector._confusableGroupByCharacter.set(e.charAt(i), e);
+      for (let group of TradingNameScamDetector.CONFUSABLE_GROUPS)
+        for (let i = 0; i < group.length; i++)
+          TradingNameScamDetector._confusableGroupByCharacter.set(group.charAt(i), group);
     }
     return TradingNameScamDetector._confusableGroupByCharacter;
   }

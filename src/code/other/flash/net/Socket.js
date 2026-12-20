@@ -4,10 +4,10 @@ var Socket = class Socket extends EventDispatcher {
     __name(this, "Socket");
   }
   static #socketDataListeners = new Set();
-  static addSocketDataListener(e) {
-    Socket.#socketDataListeners.add(e);
+  static addSocketDataListener(listener) {
+    Socket.#socketDataListeners.add(listener);
     return () => {
-      Socket.#socketDataListeners.delete(e);
+      Socket.#socketDataListeners.delete(listener);
     };
   }
   static DEFAULT_WEBSOCKET_PATH = "/websocket";
@@ -41,34 +41,34 @@ var Socket = class Socket extends EventDispatcher {
   get bytesAvailable() {
     return this.#incoming.bytesAvailable;
   }
-  connect(e, t) {
-    let r = this.resolveUrl(e, t);
-    this._awaitingProxyConnect = r.includes("/habbo-air-tcp-proxy/");
+  connect(host, port) {
+    let url = this.resolveUrl(host, port);
+    this._awaitingProxyConnect = url.includes("/habbo-air-tcp-proxy/");
     this._connectDispatched = false;
     // patch 065-protocol-file
     let subprotocol = globalThis.__ocProtocol?.subprotocol ?? defaultWebSocketSubprotocol;
     // end patch 065-protocol-file
-    let webSocket = new WebSocket(r, subprotocol);
+    let webSocket = new WebSocket(url, subprotocol);
     let connection = this.#connection;
     this.#connection = webSocket;
     connection?.close();
     webSocket.binaryType = "arraybuffer";
-    let o = __name((d = "Socket error") => {
+    let finish = __name((message = "Socket error") => {
       if (this.#connection === webSocket) {
         this.#connection = null;
         this.dispatchEvent(
           this._connectDispatched
             ? new FlashEvent(FlashEvent.CLOSE)
-            : new IOErrorEvent(IOErrorEvent.IO_ERROR, false, false, d),
+            : new IOErrorEvent(IOErrorEvent.IO_ERROR, false, false, message),
         );
       }
     }, "finish");
     webSocket.addEventListener("open", () => {
       if (this.#connection === webSocket) {
         if (webSocket.protocol !== subprotocol) {
-          let s = "WebSocket subprotocol was not negotiated.";
-          webSocket.close(1002, s);
-          o(s);
+          let errorMessage = "WebSocket subprotocol was not negotiated.";
+          webSocket.close(1002, errorMessage);
+          finish(errorMessage);
           return;
         }
         if (!this._awaitingProxyConnect) {
@@ -76,31 +76,31 @@ var Socket = class Socket extends EventDispatcher {
         }
       }
     });
-    webSocket.addEventListener("close", () => o());
+    webSocket.addEventListener("close", () => finish());
     webSocket.addEventListener("error", () => {
       if (!this._connectDispatched) {
-        o();
+        finish();
       }
     });
-    webSocket.addEventListener("message", (s) => {
+    webSocket.addEventListener("message", (event) => {
       if (this.#connection !== webSocket) return;
-      let data = s.data;
-      let d;
-      if (data instanceof ArrayBuffer) d = new Uint8Array(data);
+      let data = event.data;
+      let bytes;
+      if (data instanceof ArrayBuffer) bytes = new Uint8Array(data);
       else if (ArrayBuffer.isView(data))
-        d = new Uint8Array(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength));
+        bytes = new Uint8Array(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength));
       else if (typeof data == "string") {
         if (this._awaitingProxyConnect && data === Socket.PROXY_CONNECTED_MARKER) {
           this.#dispatchConnectOnce();
           return;
         }
-        d = getTextEncoder().encode(data);
-      } else d = new Uint8Array();
-      this.#appendIncomingBytes(ByteArray.fromBytesCopy(d));
+        bytes = getTextEncoder().encode(data);
+      } else bytes = new Uint8Array();
+      this.#appendIncomingBytes(ByteArray.fromBytesCopy(bytes));
       this.dispatchEvent(
-        new FlashProgressEvent(FlashProgressEvent.SOCKET_DATA, false, false, d.byteLength, d.byteLength),
+        new FlashProgressEvent(FlashProgressEvent.SOCKET_DATA, false, false, bytes.byteLength, bytes.byteLength),
       );
-      for (let c of [...Socket.#socketDataListeners]) c();
+      for (let listener of [...Socket.#socketDataListeners]) listener();
     });
   }
   close() {
@@ -112,8 +112,8 @@ var Socket = class Socket extends EventDispatcher {
   readByte() {
     return this.#incoming.readByte();
   }
-  writeBytes(e, t = 0, r = 0) {
-    this.#outgoing.writeBytes(e, t, r);
+  writeBytes(bytes, offset = 0, length = 0) {
+    this.#outgoing.writeBytes(bytes, offset, length);
   }
   readDouble() {
     return this.#incoming.readDouble();
@@ -124,8 +124,8 @@ var Socket = class Socket extends EventDispatcher {
   readInt() {
     return this.#incoming.readInt();
   }
-  readMultiByte(e, t) {
-    return this.#incoming.readMultiByte(e, t);
+  readMultiByte(length, charSet) {
+    return this.#incoming.readMultiByte(length, charSet);
   }
   readObject() {
     return this.#incoming.readObject();
@@ -145,8 +145,8 @@ var Socket = class Socket extends EventDispatcher {
   readUTF() {
     return this.#incoming.readUTF();
   }
-  readUTFBytes(e) {
-    return this.#incoming.readUTFBytes(e);
+  readUTFBytes(length) {
+    return this.#incoming.readUTFBytes(length);
   }
   flush() {
     if (!(!this.connected || this.#connection == null)) {
@@ -154,76 +154,76 @@ var Socket = class Socket extends EventDispatcher {
       this.#outgoing.clear();
     }
   }
-  readBytes(e, t = 0, r = 0) {
+  readBytes(bytes, offset = 0, length = 0) {
     let bytesAvailable = this.#incoming.bytesAvailable;
-    let s = resolveReadLength(r, bytesAvailable);
-    this.#incoming.readBytes(e, t, s);
-    let o = this.#incoming.readBytes();
+    let readLength = resolveReadLength(length, bytesAvailable);
+    this.#incoming.readBytes(bytes, offset, readLength);
+    let remaining = this.#incoming.readBytes();
     this.#incoming.clear();
-    if (o && o.length > 0) {
-      this.#incoming.writeBytes(o);
+    if (remaining && remaining.length > 0) {
+      this.#incoming.writeBytes(remaining);
       this.#incoming.position = 0;
     }
   }
-  writeBoolean(e) {
-    this.#outgoing.writeBoolean(e);
+  writeBoolean(value) {
+    this.#outgoing.writeBoolean(value);
   }
-  writeByte(e) {
-    this.#outgoing.writeByte(e);
+  writeByte(value) {
+    this.#outgoing.writeByte(value);
   }
-  writeDouble(e) {
-    this.#outgoing.writeDouble(e);
+  writeDouble(value) {
+    this.#outgoing.writeDouble(value);
   }
-  writeFloat(e) {
-    this.#outgoing.writeFloat(e);
+  writeFloat(value) {
+    this.#outgoing.writeFloat(value);
   }
-  writeInt(e) {
-    this.#outgoing.writeInt(e);
+  writeInt(value) {
+    this.#outgoing.writeInt(value);
   }
-  writeMultiByte(e, t) {
-    this.#outgoing.writeMultiByte(e, t);
+  writeMultiByte(value, charSet) {
+    this.#outgoing.writeMultiByte(value, charSet);
   }
-  writeObject(e) {
-    this.#outgoing.writeObject(e);
+  writeObject(value) {
+    this.#outgoing.writeObject(value);
   }
-  writeShort(e) {
-    this.#outgoing.writeShort(e);
+  writeShort(value) {
+    this.#outgoing.writeShort(value);
   }
-  writeUnsignedInt(e) {
-    this.#outgoing.writeUnsignedInt(e);
+  writeUnsignedInt(value) {
+    this.#outgoing.writeUnsignedInt(value);
   }
-  writeUnsignedShort(e) {
-    this.#outgoing.writeUnsignedShort(e);
+  writeUnsignedShort(value) {
+    this.#outgoing.writeUnsignedShort(value);
   }
-  writeUTF(e) {
-    this.#outgoing.writeUTF(e);
+  writeUTF(value) {
+    this.#outgoing.writeUTF(value);
   }
-  writeUTFBytes(e) {
-    this.#outgoing.writeUTFBytes(e);
+  writeUTFBytes(value) {
+    this.#outgoing.writeUTFBytes(value);
   }
-  resolveUrl(e, t) {
-    let r = e.replace(/\?TCP_NODELAY$/, "");
-    let a = r.startsWith("ws://") || r.startsWith("wss://");
-    let s = a ? "" : "wss";
+  resolveUrl(host, port) {
+    let address = host.replace(/\?TCP_NODELAY$/, "");
+    let hasScheme = address.startsWith("ws://") || address.startsWith("wss://");
+    let scheme = hasScheme ? "" : "wss";
     try {
-      let url = new URL(a ? r : `${s}://${r}`);
-      if (t > 0 && url.port === "") {
-        url.port = String(t);
+      let url = new URL(hasScheme ? address : `${scheme}://${address}`);
+      if (port > 0 && url.port === "") {
+        url.port = String(port);
       }
       if (url.pathname === "" || url.pathname === "/") {
         url.pathname = Socket.DEFAULT_WEBSOCKET_PATH;
       }
       return url.toString();
     } catch {
-      let o = t > 0 && !/:\d+(\/|$)/.test(r) ? `:${t}` : "";
-      let d = r.endsWith("/") ? Socket.DEFAULT_WEBSOCKET_PATH.slice(1) : Socket.DEFAULT_WEBSOCKET_PATH;
-      return `${a ? r : `${s}://${r}`}${o}${d}`;
+      let portSuffix = port > 0 && !/:\d+(\/|$)/.test(address) ? `:${port}` : "";
+      let pathSuffix = address.endsWith("/") ? Socket.DEFAULT_WEBSOCKET_PATH.slice(1) : Socket.DEFAULT_WEBSOCKET_PATH;
+      return `${hasScheme ? address : `${scheme}://${address}`}${portSuffix}${pathSuffix}`;
     }
   }
-  #appendIncomingBytes(e) {
+  #appendIncomingBytes(bytes) {
     let position = this.#incoming.position;
     this.#incoming.position = this.#incoming.length;
-    this.#incoming.writeBytes(e);
+    this.#incoming.writeBytes(bytes);
     this.#incoming.position = position;
   }
   #dispatchConnectOnce() {

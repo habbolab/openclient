@@ -10,209 +10,209 @@ var initMatrix = __esm(() => {
     static {
       __name(this, "Matrix");
     }
-    constructor(e = 1, t = 0, r = 0, a = 1, s = 0, o = 0) {
+    constructor(a = 1, b = 0, c = 0, d = 1, tx = 0, ty = 0) {
       this.array = null;
-      this.a = e;
-      this.b = t;
-      this.c = r;
-      this.d = a;
-      this.tx = s;
-      this.ty = o;
+      this.a = a;
+      this.b = b;
+      this.c = c;
+      this.d = d;
+      this.tx = tx;
+      this.ty = ty;
     }
-    fromArray(e) {
-      this.a = e[0];
-      this.b = e[1];
-      this.c = e[3];
-      this.d = e[4];
-      this.tx = e[2];
-      this.ty = e[5];
+    fromArray(array) {
+      this.a = array[0];
+      this.b = array[1];
+      this.c = array[3];
+      this.d = array[4];
+      this.tx = array[2];
+      this.ty = array[5];
     }
-    set(e, t, r, a, s, o) {
-      this.a = e;
-      this.b = t;
-      this.c = r;
-      this.d = a;
-      this.tx = s;
-      this.ty = o;
+    set(a, b, c, d, tx, ty) {
+      this.a = a;
+      this.b = b;
+      this.c = c;
+      this.d = d;
+      this.tx = tx;
+      this.ty = ty;
       return this;
     }
-    toArray(e, t) {
+    toArray(transpose, out) {
       if (!this.array) {
         this.array = new Float32Array(9);
       }
-      let r = t || this.array;
-      if (e) {
-        r[0] = this.a;
-        r[1] = this.b;
-        r[2] = 0;
-        r[3] = this.c;
-        r[4] = this.d;
-        r[5] = 0;
-        r[6] = this.tx;
-        r[7] = this.ty;
-        r[8] = 1;
+      let array = out || this.array;
+      if (transpose) {
+        array[0] = this.a;
+        array[1] = this.b;
+        array[2] = 0;
+        array[3] = this.c;
+        array[4] = this.d;
+        array[5] = 0;
+        array[6] = this.tx;
+        array[7] = this.ty;
+        array[8] = 1;
       } else {
-        r[0] = this.a;
-        r[1] = this.c;
-        r[2] = this.tx;
-        r[3] = this.b;
-        r[4] = this.d;
-        r[5] = this.ty;
-        r[6] = 0;
-        r[7] = 0;
-        r[8] = 1;
+        array[0] = this.a;
+        array[1] = this.c;
+        array[2] = this.tx;
+        array[3] = this.b;
+        array[4] = this.d;
+        array[5] = this.ty;
+        array[6] = 0;
+        array[7] = 0;
+        array[8] = 1;
       }
-      return r;
+      return array;
     }
-    apply(e, t) {
-      t = t || new Point();
-      let r = e.x;
-      let a = e.y;
-      t.x = this.a * r + this.c * a + this.tx;
-      t.y = this.b * r + this.d * a + this.ty;
-      return t;
+    apply(position, newPosition) {
+      newPosition = newPosition || new Point();
+      let x = position.x;
+      let y = position.y;
+      newPosition.x = this.a * x + this.c * y + this.tx;
+      newPosition.y = this.b * x + this.d * y + this.ty;
+      return newPosition;
     }
-    applyInverse(e, t) {
-      t = t || new Point();
-      let r = this.a;
-      let a = this.b;
-      let s = this.c;
-      let o = this.d;
-      let d = this.tx;
-      let c = this.ty;
-      let f = 1 / (r * o + s * -a);
-      let l = e.x;
-      let b = e.y;
-      t.x = o * f * l + -s * f * b + (c * s - d * o) * f;
-      t.y = r * f * b + -a * f * l + (-c * r + d * a) * f;
-      return t;
-    }
-    translate(e, t) {
-      this.tx += e;
-      this.ty += t;
-      return this;
-    }
-    scale(e, t) {
-      this.a *= e;
-      this.d *= t;
-      this.c *= e;
-      this.b *= t;
-      this.tx *= e;
-      this.ty *= t;
-      return this;
-    }
-    rotate(e) {
-      let t = Math.cos(e);
-      let r = Math.sin(e);
+    applyInverse(position, newPosition) {
+      newPosition = newPosition || new Point();
       let a = this.a;
-      let s = this.c;
-      let o = this.tx;
-      this.a = a * t - this.b * r;
-      this.b = a * r + this.b * t;
-      this.c = s * t - this.d * r;
-      this.d = s * r + this.d * t;
-      this.tx = o * t - this.ty * r;
-      this.ty = o * r + this.ty * t;
+      let b = this.b;
+      let c = this.c;
+      let d = this.d;
+      let tx = this.tx;
+      let ty = this.ty;
+      let id = 1 / (a * d + c * -b);
+      let x = position.x;
+      let y = position.y;
+      newPosition.x = d * id * x + -c * id * y + (ty * c - tx * d) * id;
+      newPosition.y = a * id * y + -b * id * x + (-ty * a + tx * b) * id;
+      return newPosition;
+    }
+    translate(x, y) {
+      this.tx += x;
+      this.ty += y;
       return this;
     }
-    append(e) {
-      let t = this.a;
-      let r = this.b;
-      let a = this.c;
-      let s = this.d;
-      this.a = e.a * t + e.b * a;
-      this.b = e.a * r + e.b * s;
-      this.c = e.c * t + e.d * a;
-      this.d = e.c * r + e.d * s;
-      this.tx = e.tx * t + e.ty * a + this.tx;
-      this.ty = e.tx * r + e.ty * s + this.ty;
+    scale(x, y) {
+      this.a *= x;
+      this.d *= y;
+      this.c *= x;
+      this.b *= y;
+      this.tx *= x;
+      this.ty *= y;
       return this;
     }
-    appendFrom(e, t) {
-      let r = e.a;
-      let a = e.b;
-      let s = e.c;
-      let o = e.d;
-      let d = e.tx;
-      let c = e.ty;
-      let f = t.a;
-      let l = t.b;
-      let b = t.c;
-      let _ = t.d;
-      this.a = r * f + a * b;
-      this.b = r * l + a * _;
-      this.c = s * f + o * b;
-      this.d = s * l + o * _;
-      this.tx = d * f + c * b + t.tx;
-      this.ty = d * l + c * _ + t.ty;
+    rotate(angle) {
+      let cos = Math.cos(angle);
+      let sin = Math.sin(angle);
+      let a1 = this.a;
+      let c1 = this.c;
+      let tx1 = this.tx;
+      this.a = a1 * cos - this.b * sin;
+      this.b = a1 * sin + this.b * cos;
+      this.c = c1 * cos - this.d * sin;
+      this.d = c1 * sin + this.d * cos;
+      this.tx = tx1 * cos - this.ty * sin;
+      this.ty = tx1 * sin + this.ty * cos;
       return this;
     }
-    setTransform(e, t, r, a, s, o, d, c, f) {
-      this.a = Math.cos(d + f) * s;
-      this.b = Math.sin(d + f) * s;
-      this.c = -Math.sin(d - c) * o;
-      this.d = Math.cos(d - c) * o;
-      this.tx = e - (r * this.a + a * this.c);
-      this.ty = t - (r * this.b + a * this.d);
+    append(matrix) {
+      let a = this.a;
+      let b = this.b;
+      let c = this.c;
+      let d = this.d;
+      this.a = matrix.a * a + matrix.b * c;
+      this.b = matrix.a * b + matrix.b * d;
+      this.c = matrix.c * a + matrix.d * c;
+      this.d = matrix.c * b + matrix.d * d;
+      this.tx = matrix.tx * a + matrix.ty * c + this.tx;
+      this.ty = matrix.tx * b + matrix.ty * d + this.ty;
       return this;
     }
-    prepend(e) {
-      let t = this.tx;
-      if (e.a !== 1 || e.b !== 0 || e.c !== 0 || e.d !== 1) {
-        let r = this.a;
-        let a = this.c;
-        this.a = r * e.a + this.b * e.c;
-        this.b = r * e.b + this.b * e.d;
-        this.c = a * e.a + this.d * e.c;
-        this.d = a * e.b + this.d * e.d;
+    appendFrom(matrixA, matrixB) {
+      let a1 = matrixA.a;
+      let b1 = matrixA.b;
+      let c1 = matrixA.c;
+      let d1 = matrixA.d;
+      let tx1 = matrixA.tx;
+      let ty1 = matrixA.ty;
+      let a2 = matrixB.a;
+      let b2 = matrixB.b;
+      let c2 = matrixB.c;
+      let d2 = matrixB.d;
+      this.a = a1 * a2 + b1 * c2;
+      this.b = a1 * b2 + b1 * d2;
+      this.c = c1 * a2 + d1 * c2;
+      this.d = c1 * b2 + d1 * d2;
+      this.tx = tx1 * a2 + ty1 * c2 + matrixB.tx;
+      this.ty = tx1 * b2 + ty1 * d2 + matrixB.ty;
+      return this;
+    }
+    setTransform(x, y, pivotX, pivotY, scaleX, scaleY, rotation, skewX, skewY) {
+      this.a = Math.cos(rotation + skewY) * scaleX;
+      this.b = Math.sin(rotation + skewY) * scaleX;
+      this.c = -Math.sin(rotation - skewX) * scaleY;
+      this.d = Math.cos(rotation - skewX) * scaleY;
+      this.tx = x - (pivotX * this.a + pivotY * this.c);
+      this.ty = y - (pivotX * this.b + pivotY * this.d);
+      return this;
+    }
+    prepend(matrix) {
+      let tx = this.tx;
+      if (matrix.a !== 1 || matrix.b !== 0 || matrix.c !== 0 || matrix.d !== 1) {
+        let a = this.a;
+        let c = this.c;
+        this.a = a * matrix.a + this.b * matrix.c;
+        this.b = a * matrix.b + this.b * matrix.d;
+        this.c = c * matrix.a + this.d * matrix.c;
+        this.d = c * matrix.b + this.d * matrix.d;
       }
-      this.tx = t * e.a + this.ty * e.c + e.tx;
-      this.ty = t * e.b + this.ty * e.d + e.ty;
+      this.tx = tx * matrix.a + this.ty * matrix.c + matrix.tx;
+      this.ty = tx * matrix.b + this.ty * matrix.d + matrix.ty;
       return this;
     }
-    decompose(e) {
-      let t = this.a;
-      let r = this.b;
-      let a = this.c;
-      let s = this.d;
-      let pivot = e.pivot;
-      let d = -Math.atan2(-a, s);
-      let c = Math.atan2(r, t);
-      let f = Math.abs(d + c);
-      let l = Math.sqrt(t * t + r * r);
-      if (f < 1e-5 || Math.abs(PI_2 - f) < 1e-5) {
-        e.rotation = c;
-        e.skew.x = e.skew.y = 0;
+    decompose(transform) {
+      let a = this.a;
+      let b = this.b;
+      let c = this.c;
+      let d = this.d;
+      let pivot = transform.pivot;
+      let skewX = -Math.atan2(-c, d);
+      let skewY = Math.atan2(b, a);
+      let delta = Math.abs(skewX + skewY);
+      let scaleX = Math.sqrt(a * a + b * b);
+      if (delta < 1e-5 || Math.abs(PI_2 - delta) < 1e-5) {
+        transform.rotation = skewY;
+        transform.skew.x = transform.skew.y = 0;
       } else {
-        if (Math.abs(Math.PI - f) < 1e-5) {
-          e.rotation = c - Math.PI;
-          e.skew.x = e.skew.y = 0;
-          l = -l;
+        if (Math.abs(Math.PI - delta) < 1e-5) {
+          transform.rotation = skewY - Math.PI;
+          transform.skew.x = transform.skew.y = 0;
+          scaleX = -scaleX;
         } else {
-          e.rotation = 0;
-          e.skew.x = d;
-          e.skew.y = c;
+          transform.rotation = 0;
+          transform.skew.x = skewX;
+          transform.skew.y = skewY;
         }
       }
-      e.scale.x = l;
-      e.scale.y = Math.sqrt(a * a + s * s);
-      e.position.x = this.tx + (pivot.x * t + pivot.y * a);
-      e.position.y = this.ty + (pivot.x * r + pivot.y * s);
-      return e;
+      transform.scale.x = scaleX;
+      transform.scale.y = Math.sqrt(c * c + d * d);
+      transform.position.x = this.tx + (pivot.x * a + pivot.y * c);
+      transform.position.y = this.ty + (pivot.x * b + pivot.y * d);
+      return transform;
     }
     invert() {
-      let e = this.a;
-      let t = this.b;
-      let r = this.c;
-      let a = this.d;
-      let s = this.tx;
-      let o = e * a - t * r;
-      this.a = a / o;
-      this.b = -t / o;
-      this.c = -r / o;
-      this.d = e / o;
-      this.tx = (r * this.ty - a * s) / o;
-      this.ty = -(e * this.ty - t * s) / o;
+      let a = this.a;
+      let b = this.b;
+      let c = this.c;
+      let d = this.d;
+      let tx = this.tx;
+      let determinant = a * d - b * c;
+      this.a = d / determinant;
+      this.b = -b / determinant;
+      this.c = -c / determinant;
+      this.d = a / determinant;
+      this.tx = (c * this.ty - d * tx) / determinant;
+      this.ty = -(a * this.ty - b * tx) / determinant;
       return this;
     }
     isIdentity() {
@@ -237,27 +237,32 @@ var initMatrix = __esm(() => {
       matrix.ty = this.ty;
       return matrix;
     }
-    copyTo(e) {
-      e.a = this.a;
-      e.b = this.b;
-      e.c = this.c;
-      e.d = this.d;
-      e.tx = this.tx;
-      e.ty = this.ty;
-      return e;
+    copyTo(matrix) {
+      matrix.a = this.a;
+      matrix.b = this.b;
+      matrix.c = this.c;
+      matrix.d = this.d;
+      matrix.tx = this.tx;
+      matrix.ty = this.ty;
+      return matrix;
     }
-    copyFrom(e) {
-      this.a = e.a;
-      this.b = e.b;
-      this.c = e.c;
-      this.d = e.d;
-      this.tx = e.tx;
-      this.ty = e.ty;
+    copyFrom(matrix) {
+      this.a = matrix.a;
+      this.b = matrix.b;
+      this.c = matrix.c;
+      this.d = matrix.d;
+      this.tx = matrix.tx;
+      this.ty = matrix.ty;
       return this;
     }
-    equals(e) {
+    equals(matrix) {
       return (
-        e.a === this.a && e.b === this.b && e.c === this.c && e.d === this.d && e.tx === this.tx && e.ty === this.ty
+        matrix.a === this.a &&
+        matrix.b === this.b &&
+        matrix.c === this.c &&
+        matrix.d === this.d &&
+        matrix.tx === this.tx &&
+        matrix.ty === this.ty
       );
     }
     toString() {

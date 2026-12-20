@@ -10,11 +10,11 @@ var WardrobeSlot = class WardrobeSlot {
   _avatarImageWrapper = null;
   _slotId;
   _previewerDisposed = false;
-  constructor(windowModel, controller, slotId, a, s = null, o = null) {
+  constructor(windowModel, controller, slotId, isEnabled, figure = null, gender = null) {
     this._controller = controller;
     this._slotId = slotId;
     this.createView(windowModel);
-    this.update(s, o, a);
+    this.update(figure, gender, isEnabled);
   }
   dispose() {
     this._controller = null;
@@ -25,19 +25,19 @@ var WardrobeSlot = class WardrobeSlot {
     this._view = null;
     this._previewerDisposed = true;
   }
-  update(e, t, r) {
+  update(figure, gender, isEnabled) {
     if (arguments.length === 3) {
-      this._figure = e ?? null;
-      this._gender = WardrobeSlot.normalizeGender(t ?? null);
-      this._isEnabled = r ?? false;
+      this._figure = figure ?? null;
+      this._gender = WardrobeSlot.normalizeGender(gender ?? null);
+      this._isEnabled = isEnabled ?? false;
     }
     this.updateView();
   }
   updateView() {
     let controller = this._controller;
     if (controller == null || this._avatarImageWrapper == null) return;
-    let t = null;
-    let r = true;
+    let image = null;
+    let disposeImage = true;
     let boolean = controller.manager.getBoolean("zoom.enabled");
     if (this._figure != null && this._isEnabled) {
       let avatarImage = controller.manager.avatarRenderManager_.createAvatarImage(
@@ -48,17 +48,17 @@ var WardrobeSlot = class WardrobeSlot {
       );
       if (avatarImage != null) {
         avatarImage.setDirection(AvatarSetType.FULL, FigureDataView.PREVIEW_AVATAR_DIRECTION);
-        t = avatarImage.getCroppedImage(AvatarSetType.FULL, boolean ? 0.5 : 1);
+        image = avatarImage.getCroppedImage(AvatarSetType.FULL, boolean ? 0.5 : 1);
         avatarImage.dispose();
       }
     } else {
       let assetByName = controller.manager.windowManager.assets.getAssetByName("avatar_editor_wardrobe_empty_slot");
       if (assetByName?.content instanceof BitmapData) {
-        t = assetByName.content;
-        r = false;
+        image = assetByName.content;
+        disposeImage = false;
       }
     }
-    if (t == null) return;
+    if (image == null) return;
     this._avatarImageWrapper.bitmap?.dispose();
     this._avatarImageWrapper.bitmap = new BitmapData(
       this._avatarImageWrapper.width,
@@ -66,11 +66,11 @@ var WardrobeSlot = class WardrobeSlot {
       true,
       0,
     );
-    let s = Math.floor((this._avatarImageWrapper.width - t.width) / 2);
-    let o = Math.floor((this._avatarImageWrapper.height - t.height) / 2);
-    this._avatarImageWrapper.bitmap.draw(t, new FlashMatrix(1, 0, 0, 1, s, o));
-    if (r) {
-      t.dispose();
+    let offsetX = Math.floor((this._avatarImageWrapper.width - image.width) / 2);
+    let offsetY = Math.floor((this._avatarImageWrapper.height - image.height) / 2);
+    this._avatarImageWrapper.bitmap.draw(image, new FlashMatrix(1, 0, 0, 1, offsetX, offsetY));
+    if (disposeImage) {
+      image.dispose();
     }
     let childByName = this._view?.findChildByName("set_button");
     if (childByName != null) {

@@ -4,18 +4,19 @@ var Palette = class {
   }
   _id;
   _colors = new Map();
-  constructor(e) {
-    this._id = getXmlIntAttribute(e, "id");
-    this.append(e);
+  constructor(xml) {
+    this._id = getXmlIntAttribute(xml, "id");
+    this.append(xml);
   }
-  append(e) {
-    for (let t of getXmlChildren(e, "color")) this._colors.set(getXmlIntAttribute(t, "id"), new PartColor(t));
+  append(xml) {
+    for (let colorXml of getXmlChildren(xml, "color"))
+      this._colors.set(getXmlIntAttribute(colorXml, "id"), new PartColor(colorXml));
   }
   get id() {
     return this._id;
   }
-  getColor(e) {
-    return this._colors.get(e) ?? null;
+  getColor(colorId) {
+    return this._colors.get(colorId) ?? null;
   }
   get colors() {
     return this._colors;

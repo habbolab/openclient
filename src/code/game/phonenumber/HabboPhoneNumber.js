@@ -7,8 +7,8 @@ var HabboPhoneNumber = class extends Component {
   _verificationCodeInputView = null;
   _verificationCodeInputMinimizedView = null;
   _retryEnableTime = 0;
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
@@ -36,18 +36,18 @@ var HabboPhoneNumber = class extends Component {
   initComponent() {
     if (!this.getBoolean("sms.identity.verification.enabled")) return;
     this._connection = this._communicationManager?.connection ?? null;
-    let e = __name((a) => {
-      this.onStateMessage(a);
+    let stateCallback = __name((message) => {
+      this.onStateMessage(message);
     }, "onStateMessageCallback");
-    let t = __name((a) => {
-      this.onPhoneNumberResultMessage(a);
+    let phoneNumberResultCallback = __name((message) => {
+      this.onPhoneNumberResultMessage(message);
     }, "onPhoneNumberResultMessageCallback");
-    let r = __name((a) => {
-      this.onVerificationCodeResultMessage(a);
+    let verificationCodeResultCallback = __name((message) => {
+      this.onVerificationCodeResultMessage(message);
     }, "onVerificationCodeResultMessageCallback");
-    this._connection?.addMessageEvent(new PhoneCollectionStateMessageEvent(e));
-    this._connection?.addMessageEvent(new TryPhoneNumberResultMessageEvent(t));
-    this._connection?.addMessageEvent(new TryVerificationCodeResultMessageEvent(r));
+    this._connection?.addMessageEvent(new PhoneCollectionStateMessageEvent(stateCallback));
+    this._connection?.addMessageEvent(new TryPhoneNumberResultMessageEvent(phoneNumberResultCallback));
+    this._connection?.addMessageEvent(new TryVerificationCodeResultMessageEvent(verificationCodeResultCallback));
   }
   dispose() {
     this.destroyCollectView();
@@ -62,12 +62,12 @@ var HabboPhoneNumber = class extends Component {
     this._windowManager = null;
     super.dispose();
   }
-  sendTryPhoneNumber(e, t) {
-    this._connection?.send(new TryPhoneNumberMessageComposer(e, t));
+  sendTryPhoneNumber(countryCode, phoneNumber) {
+    this._connection?.send(new TryPhoneNumberMessageComposer(countryCode, phoneNumber));
   }
-  sendTryVerificationCode(e) {
-    if (e !== "") {
-      this._connection?.send(new VerifyCodeMessageComposer(e.toUpperCase()));
+  sendTryVerificationCode(code) {
+    if (code !== "") {
+      this._connection?.send(new VerifyCodeMessageComposer(code.toUpperCase()));
     }
   }
   setNeverAgain() {
@@ -76,8 +76,8 @@ var HabboPhoneNumber = class extends Component {
     );
     this.destroyCollectView();
   }
-  setCollectViewMinimized(e) {
-    if (e) {
+  setCollectViewMinimized(minimized) {
+    if (minimized) {
       this.destroyCollectView();
       this.createCollectMinimizedView();
     } else {
@@ -85,8 +85,8 @@ var HabboPhoneNumber = class extends Component {
       this.createCollectView();
     }
   }
-  setVerifyViewMinimized(e) {
-    if (e) {
+  setVerifyViewMinimized(minimized) {
+    if (minimized) {
       this.destroyVerifyView();
       this.createVerifyMinimizedView();
     } else {
@@ -109,8 +109,8 @@ var HabboPhoneNumber = class extends Component {
   get retryEnableTime() {
     return this._retryEnableTime;
   }
-  onPhoneNumberResultMessage = __name((e) => {
-    let parser = e.getParser();
+  onPhoneNumberResultMessage = __name((message) => {
+    let parser = message.getParser();
     switch (parser.resultCode) {
       case PhoneNumberVerificationStatusEnum.VERIFIED:
         this.destroyCollectView();
@@ -143,8 +143,8 @@ var HabboPhoneNumber = class extends Component {
         break;
     }
   }, "onPhoneNumberResultMessage");
-  onVerificationCodeResultMessage = __name((e) => {
-    let parser = e.getParser();
+  onVerificationCodeResultMessage = __name((message) => {
+    let parser = message.getParser();
     switch (parser.resultCode) {
       case PhoneNumberVerificationStatusEnum.VERIFIED:
       case PhoneNumberVerificationStatusEnum.OK:
@@ -163,8 +163,8 @@ var HabboPhoneNumber = class extends Component {
         break;
     }
   }, "onVerificationCodeResultMessage");
-  onStateMessage = __name((e) => {
-    let parser = e.getParser();
+  onStateMessage = __name((message) => {
+    let parser = message.getParser();
     let collectionStatusCode = parser.collectionStatusCode;
     let phoneStatusCode = parser.phoneStatusCode;
     this.context.configuration?.setProperty("phone.collection.status", collectionStatusCode.toString());
@@ -195,8 +195,10 @@ var HabboPhoneNumber = class extends Component {
   }, "onStateMessage");
   createCollectView() {
     this.destroyCollectView();
-    let t = (this.context.configuration?.getProperty("phone.number.preferred.countries") ?? "").split(",");
-    this._phoneNumberCollectView = new PhoneNumberCollectView(this, t);
+    let preferredCountries = (this.context.configuration?.getProperty("phone.number.preferred.countries") ?? "").split(
+      ",",
+    );
+    this._phoneNumberCollectView = new PhoneNumberCollectView(this, preferredCountries);
   }
   createVerifyView() {
     this.destroyVerifyView();

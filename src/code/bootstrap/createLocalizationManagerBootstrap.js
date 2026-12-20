@@ -1,16 +1,16 @@
-function createLocalizationManagerBootstrap(i, e = 0) {
-  let t = requirePreloadedAssetLibrary(localizationComLibraryHandle);
-  let r = copyAssetLibrary(t, "_assetsLocalizationBootstrap@");
-  return new HabboLocalizationManagerBootstrap(i, e, r);
+function createLocalizationManagerBootstrap(context, flags = 0) {
+  let preloadedAssetLibrary = requirePreloadedAssetLibrary(localizationComLibraryHandle);
+  let assetLibraryCopy = copyAssetLibrary(preloadedAssetLibrary, "_assetsLocalizationBootstrap@");
+  return new HabboLocalizationManagerBootstrap(context, flags, assetLibraryCopy);
 }
 __name(createLocalizationManagerBootstrap, "createLocalizationManagerBootstrap");
-function copyAssetLibrary(i, e) {
-  let assetLibrary = new AssetLibrary(e, i.manifest);
-  for (let r of i.nameArray) {
-    let assetByName = i.getAssetByName(r);
+function copyAssetLibrary(sourceLibrary, name) {
+  let assetLibrary = new AssetLibrary(name, sourceLibrary.manifest);
+  for (let assetName of sourceLibrary.nameArray) {
+    let assetByName = sourceLibrary.getAssetByName(assetName);
     let declaration = assetByName?.declaration;
     if (assetByName == null || declaration == null) continue;
-    let asset = assetLibrary.createAsset(r, declaration);
+    let asset = assetLibrary.createAsset(assetName, declaration);
     asset?.setUnknownContent(cloneAssetContent(assetByName.content));
   }
   return assetLibrary;

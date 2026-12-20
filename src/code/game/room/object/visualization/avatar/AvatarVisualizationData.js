@@ -9,23 +9,23 @@ var AvatarVisualizationData = class {
   set avatarRenderer(avatarRenderer) {
     this._avatarRenderer = avatarRenderer;
   }
-  initialize(e) {
+  initialize(data) {
     return true;
   }
   dispose() {
     this._avatarRenderer = null;
   }
-  getAvatar(e, t, r = null, unknownIHabboAvatar1 = null, s = null, o = false) {
+  getAvatar(figure, scale, gender = null, unknownIHabboAvatar1 = null, s = null, isBlocked = false) {
     if (this._avatarRenderer == null) return null;
-    let d = t > 48 ? AvatarScaleType.LARGE : AvatarScaleType.LARGE_TO_SMALL;
-    return o
-      ? this._avatarRenderer.createBlockedAvatarImage(e, d)
-      : this._avatarRenderer.createAvatarImage(e, d, r, unknownIHabboAvatar1, s);
+    let avatarScaleType = scale > 48 ? AvatarScaleType.LARGE : AvatarScaleType.LARGE_TO_SMALL;
+    return isBlocked
+      ? this._avatarRenderer.createBlockedAvatarImage(figure, avatarScaleType)
+      : this._avatarRenderer.createAvatarImage(figure, avatarScaleType, gender, unknownIHabboAvatar1, s);
   }
-  getLayerCount(e) {
+  getLayerCount(scale) {
     return 0;
   }
-  getAvatarRendererAsset(e) {
-    return this._avatarRenderer?.assets?.getAssetByName(e) ?? null;
+  getAvatarRendererAsset(assetName) {
+    return this._avatarRenderer?.assets?.getAssetByName(assetName) ?? null;
   }
 };

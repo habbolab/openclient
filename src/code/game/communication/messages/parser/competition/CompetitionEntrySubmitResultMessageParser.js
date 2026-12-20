@@ -43,7 +43,7 @@ var CompetitionEntrySubmitResultMessageParser = class {
   get requiredFurnis() {
     return this._requiredFurnis;
   }
-  isMissing(e) {
-    return this._missingFurnis?.has(e) ?? false;
+  isMissing(furniName) {
+    return this._missingFurnis?.has(furniName) ?? false;
   }
 };

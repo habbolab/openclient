@@ -3,7 +3,7 @@ var HabboInventoryHabboClubEvent = class extends FlashEvent {
     __name(this, "HabboInventoryHabboClubEvent");
   }
   static HABBO_CLUB_CHANGED = "HIHCE_HABBO_CLUB_CHANGED";
-  constructor(...e) {
-    super(...e);
+  constructor(...args) {
+    super(...args);
   }
 };

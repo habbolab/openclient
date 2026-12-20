@@ -3,8 +3,8 @@ var GetModeratorUserInfoMessageComposer = class {
     __name(this, "GetModeratorUserInfoMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(userId) {
+    this._data.push(userId);
   }
   get disposed() {
     return false;

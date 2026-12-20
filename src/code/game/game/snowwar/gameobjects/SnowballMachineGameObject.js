@@ -26,8 +26,8 @@ var SnowballMachineGameObject = class SnowballMachineGameObject extends Snowball
   get numberOfVariables() {
     return SnowballMachineGameObjectData.NUMBER_OF_VARIABLES;
   }
-  getVariable(e) {
-    switch (e) {
+  getVariable(variableIndex) {
+    switch (variableIndex) {
       case 0:
         return SnowWarGameObjectData.OBJECT_TYPE_SNOWBALL_MACHINE;
       case 1:
@@ -45,7 +45,7 @@ var SnowballMachineGameObject = class SnowballMachineGameObject extends Snowball
       case 7:
         return this._fuseObjectId;
       default:
-        throw new Error(`No such variable:${String(e)}`);
+        throw new Error(`No such variable:${String(variableIndex)}`);
     }
   }
   get boundingData() {

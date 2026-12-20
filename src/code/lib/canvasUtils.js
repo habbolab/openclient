@@ -18,15 +18,15 @@ var initCanvasUtils = __esm(() => {
       let source = i.source;
       let resource = source?.resource;
       if (!resource) return null;
-      let r = source.alphaMode === "premultiplied-alpha";
+      let isPremultiplied = source.alphaMode === "premultiplied-alpha";
       let resourceWidth = source.resourceWidth ?? source.pixelWidth;
       let resourceHeight = source.resourceHeight ?? source.pixelHeight;
-      let o = resourceWidth !== source.pixelWidth || resourceHeight !== source.pixelHeight;
-      if (r) {
+      let hasResourceSizeMismatch = resourceWidth !== source.pixelWidth || resourceHeight !== source.pixelHeight;
+      if (isPremultiplied) {
         if (
           (resource instanceof HTMLCanvasElement ||
             (typeof OffscreenCanvas < "u" && resource instanceof OffscreenCanvas)) &&
-          !o
+          !hasResourceSizeMismatch
         )
           return resource;
         let d = canvasUtils._unpremultipliedCache.get(source);
@@ -65,7 +65,7 @@ var initCanvasUtils = __esm(() => {
         canvasUtils._canvasSourceCache.set(source, { canvas, resourceId: source._resourceId });
         return canvas;
       }
-      if (r) {
+      if (isPremultiplied) {
         let canvas = DOMAdapter.get().createCanvas(source.pixelWidth, source.pixelHeight);
         let context = canvas.getContext("2d", { willReadFrequently: true });
         canvas.width = source.pixelWidth;
@@ -86,7 +86,7 @@ var initCanvasUtils = __esm(() => {
         canvasUtils._unpremultipliedCache.set(source, { canvas, resourceId: source._resourceId });
         return canvas;
       }
-      if (o) {
+      if (hasResourceSizeMismatch) {
         let d = canvasUtils._canvasSourceCache.get(source);
         if (d?.resourceId === source._resourceId) return d.canvas;
         let canvas = DOMAdapter.get().createCanvas(source.pixelWidth, source.pixelHeight);
@@ -99,125 +99,125 @@ var initCanvasUtils = __esm(() => {
       }
       return resource;
     }, "getCanvasSource"),
-    getTintedCanvas: __name((i, e) => {
+    getTintedCanvas: __name((i, tint) => {
       let texture = i.texture;
-      let r = ___a.shared.setValue(e).toHex();
+      let tintHex = ___a.shared.setValue(tint).toHex();
       let tintCache = texture.tintCache || (texture.tintCache = {});
-      let s = tintCache[r];
+      let cachedTint = tintCache[tintHex];
       let resourceId = texture.source._resourceId;
-      if (s?.tintId === resourceId) return s;
-      let d = s && "getContext" in s ? s : DOMAdapter.get().createCanvas();
-      canvasUtils.tintMethod(texture, e, d);
-      d.tintId = resourceId;
-      if (canvasUtils.convertTintToImage && d.toDataURL !== void 0) {
+      if (cachedTint?.tintId === resourceId) return cachedTint;
+      let tintCanvas = cachedTint && "getContext" in cachedTint ? cachedTint : DOMAdapter.get().createCanvas();
+      canvasUtils.tintMethod(texture, tint, tintCanvas);
+      tintCanvas.tintId = resourceId;
+      if (canvasUtils.convertTintToImage && tintCanvas.toDataURL !== void 0) {
         let image = DOMAdapter.get().createImage();
-        image.src = d.toDataURL();
+        image.src = tintCanvas.toDataURL();
         image.tintId = resourceId;
-        tintCache[r] = image;
-      } else tintCache[r] = d;
-      return tintCache[r];
+        tintCache[tintHex] = image;
+      } else tintCache[tintHex] = tintCanvas;
+      return tintCache[tintHex];
     }, "getTintedCanvas"),
-    getTintedPattern: __name((i, e) => {
-      let t = ___a.shared.setValue(e).toHex();
-      let patternCache = i.patternCache || (i.patternCache = {});
-      let resourceId = i.source._resourceId;
-      let s = patternCache[t];
-      s?.tintId === resourceId ||
+    getTintedPattern: __name((texture, tint) => {
+      let tintHex = ___a.shared.setValue(tint).toHex();
+      let patternCache = texture.patternCache || (texture.patternCache = {});
+      let resourceId = texture.source._resourceId;
+      let pattern = patternCache[tintHex];
+      pattern?.tintId === resourceId ||
         (canvasUtils.canvas || (canvasUtils.canvas = DOMAdapter.get().createCanvas()),
-        canvasUtils.tintMethod(i, e, canvasUtils.canvas),
-        (s = canvasUtils.canvas.getContext("2d").createPattern(canvasUtils.canvas, "repeat")),
-        (s.tintId = resourceId),
-        (patternCache[t] = s));
-      return s;
+        canvasUtils.tintMethod(texture, tint, canvasUtils.canvas),
+        (pattern = canvasUtils.canvas.getContext("2d").createPattern(canvasUtils.canvas, "repeat")),
+        (pattern.tintId = resourceId),
+        (patternCache[tintHex] = pattern));
+      return pattern;
     }, "getTintedPattern"),
-    applyPatternTransform: __name((i, e, t = true) => {
-      if (!e) return;
-      let r = i;
+    applyPatternTransform: __name((context, matrix, invert = true) => {
+      if (!matrix) return;
+      let r = context;
       if (!r.setTransform) return;
       let DOMMatrix = globalThis.DOMMatrix;
       if (!DOMMatrix) return;
-      let s = new DOMMatrix([e.a, e.b, e.c, e.d, e.tx, e.ty]);
-      r.setTransform(t ? s.inverse() : s);
+      let patternMatrix = new DOMMatrix([matrix.a, matrix.b, matrix.c, matrix.d, matrix.tx, matrix.ty]);
+      r.setTransform(invert ? patternMatrix.inverse() : patternMatrix);
     }, "applyPatternTransform"),
-    tintWithMultiply: __name((i, e, t) => {
-      let context = t.getContext("2d");
-      let a = i.frame.clone();
-      let resolution = i.source._resolution ?? i.source.resolution ?? 1;
-      let rotate = i.rotate;
-      a.x *= resolution;
-      a.y *= resolution;
-      a.width *= resolution;
-      a.height *= resolution;
-      let d = groupD8.isVertical(rotate);
-      let c = d ? a.height : a.width;
-      let f = d ? a.width : a.height;
-      t.width = Math.ceil(c);
-      t.height = Math.ceil(f);
+    tintWithMultiply: __name((texture, tint, canvas) => {
+      let context = canvas.getContext("2d");
+      let frame = texture.frame.clone();
+      let resolution = texture.source._resolution ?? texture.source.resolution ?? 1;
+      let rotate = texture.rotate;
+      frame.x *= resolution;
+      frame.y *= resolution;
+      frame.width *= resolution;
+      frame.height *= resolution;
+      let isVertical = groupD8.isVertical(rotate);
+      let targetWidth = isVertical ? frame.height : frame.width;
+      let targetHeight = isVertical ? frame.width : frame.height;
+      canvas.width = Math.ceil(targetWidth);
+      canvas.height = Math.ceil(targetHeight);
       context.save();
-      if (e !== 16777215) {
-        context.fillStyle = ___a.shared.setValue(e).toHex();
-        context.fillRect(0, 0, c, f);
+      if (tint !== 16777215) {
+        context.fillStyle = ___a.shared.setValue(tint).toHex();
+        context.fillRect(0, 0, targetWidth, targetHeight);
         context.globalCompositeOperation = "multiply";
       }
-      let canvasSource = canvasUtils.getCanvasSource(i);
+      let canvasSource = canvasUtils.getCanvasSource(texture);
       if (!canvasSource) {
         context.restore();
         return;
       }
       if (rotate) {
-        canvasUtils._applyInverseRotation(context, rotate, a.width, a.height);
+        canvasUtils._applyInverseRotation(context, rotate, frame.width, frame.height);
       }
-      context.drawImage(canvasSource, a.x, a.y, a.width, a.height, 0, 0, a.width, a.height);
-      if (e !== 16777215) {
+      context.drawImage(canvasSource, frame.x, frame.y, frame.width, frame.height, 0, 0, frame.width, frame.height);
+      if (tint !== 16777215) {
         context.globalCompositeOperation = "destination-atop";
-        context.drawImage(canvasSource, a.x, a.y, a.width, a.height, 0, 0, a.width, a.height);
+        context.drawImage(canvasSource, frame.x, frame.y, frame.width, frame.height, 0, 0, frame.width, frame.height);
       }
       context.restore();
     }, "tintWithMultiply"),
-    tintWithOverlay: __name((i, e, t) => {
-      let context = t.getContext("2d");
-      let a = i.frame.clone();
-      let resolution = i.source._resolution ?? i.source.resolution ?? 1;
-      let rotate = i.rotate;
-      a.x *= resolution;
-      a.y *= resolution;
-      a.width *= resolution;
-      a.height *= resolution;
-      let d = groupD8.isVertical(rotate);
-      let c = d ? a.height : a.width;
-      let f = d ? a.width : a.height;
-      t.width = Math.ceil(c);
-      t.height = Math.ceil(f);
+    tintWithOverlay: __name((texture, tint, canvas) => {
+      let context = canvas.getContext("2d");
+      let frame = texture.frame.clone();
+      let resolution = texture.source._resolution ?? texture.source.resolution ?? 1;
+      let rotate = texture.rotate;
+      frame.x *= resolution;
+      frame.y *= resolution;
+      frame.width *= resolution;
+      frame.height *= resolution;
+      let isVertical = groupD8.isVertical(rotate);
+      let targetWidth = isVertical ? frame.height : frame.width;
+      let targetHeight = isVertical ? frame.width : frame.height;
+      canvas.width = Math.ceil(targetWidth);
+      canvas.height = Math.ceil(targetHeight);
       context.save();
       context.globalCompositeOperation = "copy";
-      context.fillStyle = ___a.shared.setValue(e).toHex();
-      context.fillRect(0, 0, c, f);
+      context.fillStyle = ___a.shared.setValue(tint).toHex();
+      context.fillRect(0, 0, targetWidth, targetHeight);
       context.globalCompositeOperation = "destination-atop";
-      let canvasSource = canvasUtils.getCanvasSource(i);
+      let canvasSource = canvasUtils.getCanvasSource(texture);
       if (!canvasSource) {
         context.restore();
         return;
       }
       if (rotate) {
-        canvasUtils._applyInverseRotation(context, rotate, a.width, a.height);
+        canvasUtils._applyInverseRotation(context, rotate, frame.width, frame.height);
       }
-      context.drawImage(canvasSource, a.x, a.y, a.width, a.height, 0, 0, a.width, a.height);
+      context.drawImage(canvasSource, frame.x, frame.y, frame.width, frame.height, 0, 0, frame.width, frame.height);
       context.restore();
     }, "tintWithOverlay"),
-    tintWithPerPixel: __name((i, e, t) => {
-      let context = t.getContext("2d");
-      let a = i.frame.clone();
+    tintWithPerPixel: __name((i, tint, canvas) => {
+      let context = canvas.getContext("2d");
+      let frame = i.frame.clone();
       let resolution = i.source._resolution ?? i.source.resolution ?? 1;
       let rotate = i.rotate;
-      a.x *= resolution;
-      a.y *= resolution;
-      a.width *= resolution;
-      a.height *= resolution;
-      let d = groupD8.isVertical(rotate);
-      let c = d ? a.height : a.width;
-      let f = d ? a.width : a.height;
-      t.width = Math.ceil(c);
-      t.height = Math.ceil(f);
+      frame.x *= resolution;
+      frame.y *= resolution;
+      frame.width *= resolution;
+      frame.height *= resolution;
+      let isVertical = groupD8.isVertical(rotate);
+      let targetWidth = isVertical ? frame.height : frame.width;
+      let targetHeight = isVertical ? frame.width : frame.height;
+      canvas.width = Math.ceil(targetWidth);
+      canvas.height = Math.ceil(targetHeight);
       context.save();
       context.globalCompositeOperation = "copy";
       let canvasSource = canvasUtils.getCanvasSource(i);
@@ -226,31 +226,31 @@ var initCanvasUtils = __esm(() => {
         return;
       }
       if (rotate) {
-        canvasUtils._applyInverseRotation(context, rotate, a.width, a.height);
+        canvasUtils._applyInverseRotation(context, rotate, frame.width, frame.height);
       }
-      context.drawImage(canvasSource, a.x, a.y, a.width, a.height, 0, 0, a.width, a.height);
+      context.drawImage(canvasSource, frame.x, frame.y, frame.width, frame.height, 0, 0, frame.width, frame.height);
       context.restore();
-      let b = (e >> 16) & 255;
-      let _ = (e >> 8) & 255;
-      let u = e & 255;
-      let imageData = context.getImageData(0, 0, c, f);
+      let red = (tint >> 16) & 255;
+      let green = (tint >> 8) & 255;
+      let blue = tint & 255;
+      let imageData = context.getImageData(0, 0, targetWidth, targetHeight);
       let data = imageData.data;
       for (let i = 0; i < data.length; i += 4) {
-        data[i] = (data[i] * b) / 255;
-        data[i + 1] = (data[i + 1] * _) / 255;
-        data[i + 2] = (data[i + 2] * u) / 255;
+        data[i] = (data[i] * red) / 255;
+        data[i + 1] = (data[i + 1] * green) / 255;
+        data[i + 2] = (data[i + 2] * blue) / 255;
       }
       context.putImageData(imageData, 0, 0);
     }, "tintWithPerPixel"),
-    _applyInverseRotation: __name((i, e, t, r) => {
-      let a = groupD8.inv(e);
-      let s = groupD8.uX(a);
-      let o = groupD8.uY(a);
-      let d = groupD8.vX(a);
-      let c = groupD8.vY(a);
-      let f = -Math.min(0, s * t, d * r, s * t + d * r);
-      let l = -Math.min(0, o * t, c * r, o * t + c * r);
-      i.transform(s, o, d, c, f, l);
+    _applyInverseRotation: __name((context, rotate, width, height) => {
+      let inverseRotation = groupD8.inv(rotate);
+      let inverseUX = groupD8.uX(inverseRotation);
+      let inverseUY = groupD8.uY(inverseRotation);
+      let inverseVX = groupD8.vX(inverseRotation);
+      let inverseVY = groupD8.vY(inverseRotation);
+      let offsetX = -Math.min(0, inverseUX * width, inverseVX * height, inverseUX * width + inverseVX * height);
+      let offsetY = -Math.min(0, inverseUY * width, inverseVY * height, inverseUY * width + inverseVY * height);
+      context.transform(inverseUX, inverseUY, inverseVX, inverseVY, offsetX, offsetY);
     }, "_applyInverseRotation"),
   };
   canvasUtils.tintMethod = canvasUtils.canUseMultiply ? canvasUtils.tintWithMultiply : canvasUtils.tintWithPerPixel;

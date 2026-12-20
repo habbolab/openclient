@@ -35,25 +35,25 @@ var MouseEventQueue = class extends GenericEventQueue {
       super.dispose();
     }
   }
-  mouseEventListener = __name((...e) => {
-    let t = e[0];
-    if (t != null) {
-      this._mousePosition.x = t.stageX;
-      this._mousePosition.y = t.stageY;
-      if (t.type === FlashMouseEvent.MOUSE_MOVE && this._eventArray.length > 0) {
+  mouseEventListener = __name((...args) => {
+    let mouseEvent = args[0];
+    if (mouseEvent != null) {
+      this._mousePosition.x = mouseEvent.stageX;
+      this._mousePosition.y = mouseEvent.stageY;
+      if (mouseEvent.type === FlashMouseEvent.MOUSE_MOVE && this._eventArray.length > 0) {
         let r = this._eventArray[this._eventArray.length - 1];
         if (r != null && r.type === FlashMouseEvent.MOUSE_MOVE) {
-          this._eventArray[this._eventArray.length - 1] = t;
+          this._eventArray[this._eventArray.length - 1] = mouseEvent;
           return;
         }
       }
-      if (t.type === FlashMouseEvent.DOUBLE_CLICK && this._eventArray.length > 0) {
+      if (mouseEvent.type === FlashMouseEvent.DOUBLE_CLICK && this._eventArray.length > 0) {
         let r = this._eventArray[this._eventArray.length - 1];
-        if (isDoubleClickOfPreviousClick(r, t)) {
+        if (isDoubleClickOfPreviousClick(r, mouseEvent)) {
           this._eventArray.pop();
         }
       }
-      this._eventArray.push(t);
+      this._eventArray.push(mouseEvent);
     }
   }, "mouseEventListener");
 };

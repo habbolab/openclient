@@ -27,43 +27,43 @@ var ColorPalettePreset = class ColorPalettePreset extends WiredUIPreset {
   get color() {
     return this._color;
   }
-  set color(e) {
-    e >>>= 0;
-    this._color = this._colors.includes(e) ? e : this._colors[0];
+  set color(color) {
+    color >>>= 0;
+    this._color = this._colors.includes(color) ? color : this._colors[0];
     this._palette.bitmapWindow.bitmap = this.renderPalette();
   }
   onPaletteClicked(windowMouseEvent) {
-    let t = ColorPalettePreset.CELL_SIZE + ColorPalettePreset.GAP;
-    let r = (windowMouseEvent.localX / t) | 0;
-    let a = (windowMouseEvent.localY / t) | 0;
+    let cellStep = ColorPalettePreset.CELL_SIZE + ColorPalettePreset.GAP;
+    let column = (windowMouseEvent.localX / cellStep) | 0;
+    let row = (windowMouseEvent.localY / cellStep) | 0;
     if (
-      r >= this._columns ||
-      a >= this._rows ||
-      windowMouseEvent.localX % t >= ColorPalettePreset.CELL_SIZE ||
-      windowMouseEvent.localY % t >= ColorPalettePreset.CELL_SIZE
+      column >= this._columns ||
+      row >= this._rows ||
+      windowMouseEvent.localX % cellStep >= ColorPalettePreset.CELL_SIZE ||
+      windowMouseEvent.localY % cellStep >= ColorPalettePreset.CELL_SIZE
     )
       return;
-    let s = a * this._columns + r;
-    if (s < this._colors.length) {
-      this.color = this._colors[s];
+    let index = row * this._columns + column;
+    if (index < this._colors.length) {
+      this.color = this._colors[index];
       this._onColorSelected?.(this._color);
     }
   }
   renderPalette() {
     let CELL_SIZE = ColorPalettePreset.CELL_SIZE;
-    let t = CELL_SIZE + ColorPalettePreset.GAP;
+    let cellStep = CELL_SIZE + ColorPalettePreset.GAP;
     let bitmapData = new BitmapData(this.paletteWidth, this.paletteHeight, true, 0);
     for (let i = 0; i < this._colors.length; i++) {
-      let s = (i % this._columns) * t;
-      let o = ((i / this._columns) | 0) * t;
-      let d = this._colors[i] === this._color;
-      bitmapData.fillRect(new FlashRectangle(s, o, CELL_SIZE, CELL_SIZE), d ? 4294967295 : 4283782485);
-      let c = d ? 2 : 1;
-      if (d) {
-        bitmapData.fillRect(new FlashRectangle(s + 1, o + 1, CELL_SIZE - 2, CELL_SIZE - 2), 4278190080);
+      let x = (i % this._columns) * cellStep;
+      let y = ((i / this._columns) | 0) * cellStep;
+      let isSelected = this._colors[i] === this._color;
+      bitmapData.fillRect(new FlashRectangle(x, y, CELL_SIZE, CELL_SIZE), isSelected ? 4294967295 : 4283782485);
+      let inset = isSelected ? 2 : 1;
+      if (isSelected) {
+        bitmapData.fillRect(new FlashRectangle(x + 1, y + 1, CELL_SIZE - 2, CELL_SIZE - 2), 4278190080);
       }
       bitmapData.fillRect(
-        new FlashRectangle(s + c, o + c, CELL_SIZE - c * 2, CELL_SIZE - c * 2),
+        new FlashRectangle(x + inset, y + inset, CELL_SIZE - inset * 2, CELL_SIZE - inset * 2),
         4278190080 | this._colors[i],
       );
     }
@@ -78,9 +78,9 @@ var ColorPalettePreset = class ColorPalettePreset extends WiredUIPreset {
   get window() {
     return this._palette.window;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._palette.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._palette.resizeToWidth(width);
   }
   hasStaticWidth() {
     return true;

@@ -1,10 +1,10 @@
-function toXmlElementForAvatarAssets(i) {
-  return i instanceof Element
-    ? i
-    : i != null && typeof i == "object" && "toDomElement" in i
-      ? i.toDomElement()
-      : typeof i == "string"
-        ? xmlFactory(i).toDomElement()
+function toXmlElementForAvatarAssets(content) {
+  return content instanceof Element
+    ? content
+    : content != null && typeof content == "object" && "toDomElement" in content
+      ? content.toDomElement()
+      : typeof content == "string"
+        ? xmlFactory(content).toDomElement()
         : null;
 }
 __name(toXmlElementForAvatarAssets, "toXmlElementForAvatarAssets");

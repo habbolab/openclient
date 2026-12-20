@@ -7,10 +7,10 @@ var RoomSessionUserFigureUpdateEvent = class RoomSessionUserFigureUpdateEvent ex
     customInfo,
     achievementScore,
     badgesRank = -1,
-    f = false,
-    l = false,
+    openLandingPage = false,
+    bubbles = false,
   ) {
-    super(RoomSessionUserFigureUpdateEvent.USER_FIGURE, roomSession, f, l);
+    super(RoomSessionUserFigureUpdateEvent.USER_FIGURE, roomSession, openLandingPage, bubbles);
     this._userId = userId;
     this._figure = figure;
     this._gender = gender;

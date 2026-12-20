@@ -6,8 +6,8 @@ var HumanLeftGameEventData = class extends SnowWarGameEventData {
   get humanGameObjectId() {
     return this._humanGameObjectId;
   }
-  constructor(e) {
-    super(e);
+  constructor(id) {
+    super(id);
   }
   parse(wrapper) {
     this._humanGameObjectId = wrapper.readInteger();

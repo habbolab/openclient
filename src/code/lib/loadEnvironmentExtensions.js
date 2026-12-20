@@ -1,9 +1,9 @@
 async function loadEnvironmentExtensions(i) {
   if (!i)
     for (let i = 0; i < environments.length; i++) {
-      let t = environments[i];
-      if (t.value.test()) {
-        await t.value.load();
+      let environment = environments[i];
+      if (environment.value.test()) {
+        await environment.value.load();
         return;
       }
     }

@@ -53,7 +53,8 @@ var AvatarEditorGridViewEffects = class {
       }
       let manager = model.controller.manager;
       this.addGridItem(new AvatarEditorGridItemEffect(null, manager.windowManager, manager.assets));
-      for (let s of effects) this.addGridItem(new AvatarEditorGridItemEffect(s, manager.windowManager, manager.assets));
+      for (let effect of effects)
+        this.addGridItem(new AvatarEditorGridItemEffect(effect, manager.windowManager, manager.assets));
     }
     this.showPalettes(0);
     this._firstView = false;
@@ -68,13 +69,13 @@ var AvatarEditorGridViewEffects = class {
       childByName2.visible = false;
     }
   }
-  updateSelection_(e, t) {
-    if (e >= 0 && e < this._effectItems.length) {
-      this._effectItems[e].selected = t;
+  updateSelection_(index, isSelected) {
+    if (index >= 0 && index < this._effectItems.length) {
+      this._effectItems[index].selected = isSelected;
     }
   }
-  getGridIndex(e) {
-    for (let i = 0; i < this._effectItems.length; i++) if (this._effectItems[i].effectType === e) return i;
+  getGridIndex(effectType) {
+    for (let i = 0; i < this._effectItems.length; i++) if (this._effectItems[i].effectType === effectType) return i;
     return -1;
   }
   addGridItem(avatarEditorGridItemEffect) {
@@ -82,9 +83,9 @@ var AvatarEditorGridViewEffects = class {
     this._effectItems.push(avatarEditorGridItemEffect);
     this._partGrid?.addGridItem(avatarEditorGridItemEffect.window);
   }
-  partEventProc = __name((e) => {
-    if (e.type !== WindowMouseEvent.DOWN || this._partGrid == null || this._model == null) return;
-    let gridItemIndex = this._partGrid.getGridItemIndex(e.window);
+  partEventProc = __name((event) => {
+    if (event.type !== WindowMouseEvent.DOWN || this._partGrid == null || this._model == null) return;
+    let gridItemIndex = this._partGrid.getGridItemIndex(event.window);
     this._model.selectPart(this._categoryId, gridItemIndex);
   }, "partEventProc");
 };

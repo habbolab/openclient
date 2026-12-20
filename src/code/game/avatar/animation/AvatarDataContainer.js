@@ -16,12 +16,12 @@ var AvatarDataContainer = class {
   _alphaMultiplier = 1;
   _colorMap;
   _paletteIsGrayscale = true;
-  constructor(e) {
-    this._ink = getXmlIntAttribute(e, "ink");
-    let t = getXmlAttribute(e, "foreground").replace("#", "");
-    let r = getXmlAttribute(e, "background").replace("#", "");
-    this._foreGround = Number.parseInt(t, 16) >>> 0;
-    this._backGround = Number.parseInt(r, 16) >>> 0;
+  constructor(xml) {
+    this._ink = getXmlIntAttribute(xml, "ink");
+    let foregroundText = getXmlAttribute(xml, "foreground").replace("#", "");
+    let backgroundText = getXmlAttribute(xml, "background").replace("#", "");
+    this._foreGround = Number.parseInt(foregroundText, 16) >>> 0;
+    this._backGround = Number.parseInt(backgroundText, 16) >>> 0;
     this._rgb = this._foreGround;
     this._r_ = (this._rgb >> 16) & 255;
     this._g_ = (this._rgb >> 8) & 255;
@@ -62,47 +62,47 @@ var AvatarDataContainer = class {
   get paletteIsGrayscale() {
     return this._paletteIsGrayscale;
   }
-  generatePaletteMapForGrayscale(e, t) {
-    let r = (e >> 24) & 255;
-    let a = (e >> 16) & 255;
-    let s = (e >> 8) & 255;
-    let o = e & 255;
-    let d = (t >> 24) & 255;
-    let c = (t >> 16) & 255;
-    let f = (t >> 8) & 255;
-    let l = t & 255;
-    let b = (d - r) / 255;
-    let _ = (c - a) / 255;
-    let u = (f - s) / 255;
-    let p = (l - o) / 255;
+  generatePaletteMapForGrayscale(background, foreground) {
+    let backAlpha = (background >> 24) & 255;
+    let backRed = (background >> 16) & 255;
+    let backGreen = (background >> 8) & 255;
+    let backBlue = background & 255;
+    let foreAlpha = (foreground >> 24) & 255;
+    let foreRed = (foreground >> 16) & 255;
+    let foreGreen = (foreground >> 8) & 255;
+    let foreBlue = foreground & 255;
+    let alphaStep = (foreAlpha - backAlpha) / 255;
+    let redStep = (foreRed - backRed) / 255;
+    let greenStep = (foreGreen - backGreen) / 255;
+    let blueStep = (foreBlue - backBlue) / 255;
     let habboMap = new HabboMap();
-    let v = [];
-    let w = [];
-    let I = [];
-    let C = [];
-    let W = r;
-    let T = a;
-    let k = s;
-    let S = o;
+    let reds = [];
+    let greens = [];
+    let blues = [];
+    let alphas = [];
+    let alpha = backAlpha;
+    let red = backRed;
+    let green = backGreen;
+    let blue = backBlue;
     for (let i = 0; i < 256; i++) {
-      if (T === a && k === s && S === o) {
-        W = 0;
+      if (red === backRed && green === backGreen && blue === backBlue) {
+        alpha = 0;
       }
-      W += b;
-      T += _;
-      k += u;
-      S += p;
-      let z = (Math.floor(W) << 24) >>> 0;
-      let X = (z | (Math.floor(T) << 16) | (Math.floor(k) << 8) | Math.floor(S)) >>> 0;
-      C.push(z);
-      v.push(X);
-      w.push(X);
-      I.push(X);
+      alpha += alphaStep;
+      red += redStep;
+      green += greenStep;
+      blue += blueStep;
+      let alphaBits = (Math.floor(alpha) << 24) >>> 0;
+      let color = (alphaBits | (Math.floor(red) << 16) | (Math.floor(green) << 8) | Math.floor(blue)) >>> 0;
+      alphas.push(alphaBits);
+      reds.push(color);
+      greens.push(color);
+      blues.push(color);
     }
-    habboMap.add("alphas", C);
-    habboMap.add("reds", v);
-    habboMap.add("greens", w);
-    habboMap.add("blues", I);
+    habboMap.add("alphas", alphas);
+    habboMap.add("reds", reds);
+    habboMap.add("greens", greens);
+    habboMap.add("blues", blues);
     return habboMap;
   }
 };

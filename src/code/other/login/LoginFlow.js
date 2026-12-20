@@ -30,9 +30,9 @@ var LoginFlow = class LoginFlow extends FlashSprite {
   _backgroundLeftImage = null;
   _backgroundRightImage = null;
   _lastFrameTime = 0;
-  constructor(e) {
+  constructor(context) {
     super();
-    this.createFakeContext(e);
+    this.createFakeContext(context);
   }
   get ssoToken() {
     return this._ssoToken;
@@ -40,8 +40,8 @@ var LoginFlow = class LoginFlow extends FlashSprite {
   get stage() {
     return super.stage;
   }
-  set stage(e) {
-    super.stage = e;
+  set stage(value) {
+    super.stage = value;
   }
   get disposed() {
     return this._previewerDisposed;
@@ -118,19 +118,19 @@ var LoginFlow = class LoginFlow extends FlashSprite {
     this.addEventListener(FlashEvent.ADDED_TO_STAGE, this.onAddedToStage);
     this.addEventListener(FlashEvent.ENTER_FRAME, this.onEnterFrame);
   }
-  initLogin(e, t) {
-    this._loginProvider?.loginWithCredentials(e, t);
+  initLogin(loginName, password) {
+    this._loginProvider?.loginWithCredentials(loginName, password);
   }
-  initLoginWithSsoToken(e, ssoToken) {
-    this.updateEnvironment(e, false);
+  initLoginWithSsoToken(environmentId, ssoToken) {
+    this.updateEnvironment(environmentId, false);
     this._ssoToken = ssoToken;
     this.dispatchEvent(new FlashEvent(LoginFlow.LOGIN_FLOW_FINISHED_EVENT));
   }
   loginWithAvatar(avatarData) {
     this._loginProvider?.loginWithCredentialsWeb(avatarData.uniqueId);
   }
-  showScreen(e) {
-    switch ((this.hideViews(), e)) {
+  showScreen(screen) {
+    switch ((this.hideViews(), screen)) {
       case LoginFlow.SCREEN_ENVIRONMENT:
         this._environmentView?.init();
         if (this._viewContainer != null && this._environmentView != null) {
@@ -163,10 +163,10 @@ var LoginFlow = class LoginFlow extends FlashSprite {
     }
     this.layoutMainElements();
   }
-  showErrorMessage(e) {
+  showErrorMessage(message) {
     if (this._mainSprite == null) return;
     if (this._errorBalloon == null) {
-      let textField = LoaderUI.createTextField(e, 12, 16777215, true);
+      let textField = LoaderUI.createTextField(message, 12, 16777215, true);
       LoaderUI.addEtching(textField, true);
       let balloon = LoaderUI.createBalloon(textField.width + 30, textField.height + 17, -1, true, 11411485, "down");
       this._errorBalloon = new FlashSprite();
@@ -188,19 +188,19 @@ var LoginFlow = class LoginFlow extends FlashSprite {
     this.dispatchEvent(new FlashEvent(LoginFlow.LOGIN_FLOW_FINISHED_EVENT));
   }
   showLoginScreen() {}
-  showRegistrationError(e) {
-    this.showError(e);
+  showRegistrationError(error) {
+    this.showError(error);
   }
-  showInvalidLoginError(e) {
-    this.showError(e);
+  showInvalidLoginError(error) {
+    this.showError(error);
   }
-  nameCheckResponse(e, t) {}
-  showAccountError(e) {
-    this.showError(e);
+  nameCheckResponse(response, isNameCheck) {}
+  showAccountError(error) {
+    this.showError(error);
   }
   showLoadingScreen() {}
-  saveLooksError(e) {
-    this.showError(e);
+  saveLooksError(error) {
+    this.showError(error);
   }
   showTOS() {
     this.showErrorMessage("Need to show TOS");
@@ -208,9 +208,9 @@ var LoginFlow = class LoginFlow extends FlashSprite {
   environmentReady() {
     this._loginView?.ready();
   }
-  populateCharacterList(e) {
+  populateCharacterList(accounts) {
     this.showScreen(LoginFlow.SCREEN_AVATARS);
-    this._avatarView?.populateAvatars(e);
+    this._avatarView?.populateAvatars(accounts);
   }
   showSelectAvatar(e) {}
   showPromoAvatars(e) {}
@@ -219,8 +219,8 @@ var LoginFlow = class LoginFlow extends FlashSprite {
     this.showScreen(LoginFlow.SCREEN_LOGIN);
     this.showErrorMessage("Error with captcha");
   }
-  getProperty(e, t = null) {
-    let property = this._configuration?.getProperty(e, t) ?? "";
+  getProperty(key, parameters = null) {
+    let property = this._configuration?.getProperty(key, parameters) ?? "";
     property.length;
     return property;
   }
@@ -239,22 +239,22 @@ var LoginFlow = class LoginFlow extends FlashSprite {
     }
     this.showScreen(LoginFlow.SCREEN_LOGIN);
   }
-  updateEnvironment(e, t) {
-    if (t) {
-      this._localization?.loadDefaultEmbedLocalizations(e);
+  updateEnvironment(environmentId, localizationOnly) {
+    if (localizationOnly) {
+      this._localization?.loadDefaultEmbedLocalizations(environmentId);
       return;
     }
-    CommunicationUtils.writeSOLProperty(CommunicationUtils.SOL_PROPERTY_ENVIRONMENT, e);
-    this._configuration?.updateEnvironmentId(e);
+    CommunicationUtils.writeSOLProperty(CommunicationUtils.SOL_PROPERTY_ENVIRONMENT, environmentId);
+    this._configuration?.updateEnvironmentId(environmentId);
     this._environmentView?.updateEnvironment();
     this._localization?.loadDefaultEmbedLocalizations(
-      this._configuration?.getProperty(HabboProperty.ENVIRONMENT_ID) ?? e,
+      this._configuration?.getProperty(HabboProperty.ENVIRONMENT_ID) ?? environmentId,
     );
     this._communication?.updateHostParameters();
     this._localization?.requestLocalizationInit();
   }
-  createFakeContext(e) {
-    this._fakeContext = new FakeContext(e);
+  createFakeContext(context) {
+    this._fakeContext = new FakeContext(context);
     let configurationComLibrary = getConfigurationComLibrary();
     let localizationComLibrary = getLocalizationComLibrary();
     if (configurationComLibrary == null || localizationComLibrary == null)
@@ -268,15 +268,15 @@ var LoginFlow = class LoginFlow extends FlashSprite {
     this._loginProvider = new WebApiLoginProvider(this);
     this._loginProvider.addEventListener?.(SsoTokenAvailableEvent.SSO_TOKEN_AVAILABLE, this.onSsoTokenAvailable);
   }
-  createConfiguration(e, t) {
-    return new HabboConfigurationManager(e, 0, cloneAssetLibraryForLogin(t, "_assetsConfiguration@"));
+  createConfiguration(context, library) {
+    return new HabboConfigurationManager(context, 0, cloneAssetLibraryForLogin(library, "_assetsConfiguration@"));
   }
-  createLocalization(e, t) {
-    return new HabboLocalizationManager(e, 0, cloneAssetLibraryForLogin(t, "_assetsLocalization@"));
+  createLocalization(context, library) {
+    return new HabboLocalizationManager(context, 0, cloneAssetLibraryForLogin(library, "_assetsLocalization@"));
   }
-  createCommunication(e) {
+  createCommunication(context) {
     return new HabboCommunicationManager(
-      e,
+      context,
       0,
       new AssetLibrary("_assetsCommunication@", xmlFactory("<manifest><library /></manifest>")),
     );
@@ -300,74 +300,74 @@ var LoginFlow = class LoginFlow extends FlashSprite {
   hideViews() {
     for (; this._viewContainer != null && this._viewContainer.numChildren > 0;) this._viewContainer.removeChildAt(0);
   }
-  showError(e) {
-    let t = e != null && typeof e == "object" ? e : null;
-    let errors = t?.errors;
-    let a = Array.isArray(errors) && errors.length > 0 ? String(errors[0] ?? "") : "";
-    if (a === "" && t != null) {
-      if (t.error != null) {
-        a = String(t.error);
+  showError(error) {
+    let errorData = error != null && typeof error == "object" ? error : null;
+    let errors = errorData?.errors;
+    let errorCode = Array.isArray(errors) && errors.length > 0 ? String(errors[0] ?? "") : "";
+    if (errorCode === "" && errorData != null) {
+      if (errorData.error != null) {
+        errorCode = String(errorData.error);
       } else {
-        if (t.message != null) {
-          a = String(t.message);
+        if (errorData.message != null) {
+          errorCode = String(errorData.message);
         }
       }
     }
-    let s = "";
-    switch (a) {
+    let localizationKey = "";
+    switch (errorCode) {
       case HabboWebApiError.INVALID_CAPTCHA:
         this.showCaptchaError();
         break;
       case HabboWebApiError.LOGIN_USER_BANNED:
-        s = "connection.login.error.banned.desc";
+        localizationKey = "connection.login.error.banned.desc";
         break;
       case HabboWebApiError.LOGIN_BLOCKED:
-        s = "connection.login.error.blocked.desc";
+        localizationKey = "connection.login.error.blocked.desc";
         break;
       case HabboWebApiError.UNAUTHORIZED_STAFF_LOGIN:
-        s = "connection.login.error.unauthorized.staff";
+        localizationKey = "connection.login.error.unauthorized.staff";
         break;
       case HabboWebApiError.LOGIN_FAILED:
-        s = "connection.login.error.-3.desc";
+        localizationKey = "connection.login.error.-3.desc";
         break;
       case HabboWebApiError.LOGIN_NO_AVATARS:
-        s = "connection.login.missing_avatars";
+        localizationKey = "connection.login.missing_avatars";
         break;
       case HabboWebApiError.LOGIN_VALID_EMAIL_REQUIRED:
       case HabboWebApiError.LOGIN_PASSWORD_REQUIRED:
-        s = "connection.login.missing_credentials";
+        localizationKey = "connection.login.missing_credentials";
         break;
       case HabboWebApiError.LOGIN_FACEBOOK_DISABLED:
-        s = "connection.login.error.facebook_disabled.desc";
+        localizationKey = "connection.login.error.facebook_disabled.desc";
         break;
       case HabboWebApiError.LOGIN_ACCESS_TOKEN_REQUIRED:
-        s = "connection.login.error.facebook_accesstoken.desc";
+        localizationKey = "connection.login.error.facebook_accesstoken.desc";
         break;
       case LoginFlow.ERROR_TYPE_IO_ERROR:
-        s = "connection.login.error.-400.desc";
+        localizationKey = "connection.login.error.-400.desc";
         break;
       case HabboWebApiError.ACCOUNT_ISSUE:
-        s = "generic.error";
+        localizationKey = "generic.error";
         break;
       default:
-        s = "generic.error";
+        localizationKey = "generic.error";
         break;
     }
-    if (s.length > 0) {
-      this.showErrorMessage(this._localization?.getLocalization(s) ?? s);
+    if (localizationKey.length > 0) {
+      this.showErrorMessage(this._localization?.getLocalization(localizationKey) ?? localizationKey);
     }
   }
   layoutMainElements() {
     if (this.disposed || this._mainSprite == null) return;
     this._background?.resize();
-    let e = this._mainSprite.width + 20;
+    let contentWidth = this._mainSprite.width + 20;
     if (this.stage != null) {
-      if (this.stage.stageWidth > e) {
-        let t = (this.stage.stageWidth - e) / 2;
-        if (t < LoginFlow.MAIN_AREA_MARGIN) {
-          t = LoginFlow.MAIN_AREA_MARGIN;
+      if (this.stage.stageWidth > contentWidth) {
+        let left = (this.stage.stageWidth - contentWidth) / 2;
+        if (left < LoginFlow.MAIN_AREA_MARGIN) {
+          left = LoginFlow.MAIN_AREA_MARGIN;
         }
-        this._mainSprite.x = t;
+        this._mainSprite.x = left;
       } else this._mainSprite.x = LoginFlow.MAIN_AREA_MARGIN;
       this._mainSprite.y = LoginFlow.LOGO_AREA_HEIGHT;
       if (this._promoCloseIcon != null) {
@@ -384,36 +384,36 @@ var LoginFlow = class LoginFlow extends FlashSprite {
       }
     }
   }
-  onSsoTokenAvailable = __name((e) => {
-    this._ssoToken = e.ssoToken;
+  onSsoTokenAvailable = __name((event) => {
+    this._ssoToken = event.ssoToken;
     this.dispatchEvent(new FlashEvent(LoginFlow.LOGIN_FLOW_FINISHED_EVENT));
   }, "onSsoTokenAvailable");
-  onImageComplete = __name((e) => {
-    e.loader.visible = true;
-    TweenUtils.alphaTweenVisible(e.loader, 0, TweenUtils.REALLY_SLOW_ALPHA_TWEEN_TIME);
+  onImageComplete = __name((event) => {
+    event.loader.visible = true;
+    TweenUtils.alphaTweenVisible(event.loader, 0, TweenUtils.REALLY_SLOW_ALPHA_TWEEN_TIME);
     this.layoutMainElements();
   }, "onImageComplete");
-  onAddedToStage = __name((e) => {
+  onAddedToStage = __name((event) => {
     this.removeEventListener(FlashEvent.ADDED_TO_STAGE, this.onAddedToStage);
     this._lastFrameTime = Date.now();
     this.layoutMainElements();
   }, "onAddedToStage");
-  onEnterFrame = __name((e) => {
-    let t = Date.now();
-    TweenUtils._juggler.advanceTime((t - this._lastFrameTime) / 1e3);
-    this._lastFrameTime = t;
+  onEnterFrame = __name((event) => {
+    let now = Date.now();
+    TweenUtils._juggler.advanceTime((now - this._lastFrameTime) / 1e3);
+    this._lastFrameTime = now;
   }, "onEnterFrame");
-  onStageResize = __name((e) => {
+  onStageResize = __name((event) => {
     if (!this.disposed) {
       this.layoutMainElements();
     }
   }, "onStageResize");
-  onHideError = __name((e) => {
+  onHideError = __name((event) => {
     if (this._errorBalloon != null) {
       this._errorBalloon.visible = false;
     }
   }, "onHideError");
-  onClose = __name((e) => {
+  onClose = __name((event) => {
     if (this._promoCloseIcon != null && this.contains(this._promoCloseIcon)) {
       this.removeChild(this._promoCloseIcon);
     }

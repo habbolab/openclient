@@ -1,24 +1,26 @@
-function loadAssetLibraryFromUrl(i, e, t = true) {
-  let assetLibrary = new AssetLibrary(e);
+function loadAssetLibraryFromUrl(url, libraryName, t = true) {
+  let assetLibrary = new AssetLibrary(libraryName);
   let libraryLoader = new LibraryLoader();
-  return new Promise((s, o) => {
-    let d = __name(() => {
-      assetLibrary.removeEventListener(AssetLibrary.ASSET_LIBRARY_READY, c);
-      assetLibrary.removeEventListener(AssetLibrary.ASSET_LIBRARY_LOAD_ERROR, f);
+  return new Promise((resolve, reject) => {
+    let cleanup = __name(() => {
+      assetLibrary.removeEventListener(AssetLibrary.ASSET_LIBRARY_READY, finishLoad);
+      assetLibrary.removeEventListener(AssetLibrary.ASSET_LIBRARY_LOAD_ERROR, onError);
     }, "cleanup");
-    let c = __name(() => {
-      d();
-      s(assetLibrary);
+    let finishLoad = __name(() => {
+      cleanup();
+      resolve(assetLibrary);
     }, "finishLoad");
-    let f = __name(() => {
-      console.error(`[AssetLibrary] Error: ${e}`, libraryLoader.getLastErrorMessage());
-      d();
-      o(new Error(libraryLoader.getLastErrorMessage() || `Failed to load asset library "${e}" from ${i}.`));
+    let onError = __name(() => {
+      console.error(`[AssetLibrary] Error: ${libraryName}`, libraryLoader.getLastErrorMessage());
+      cleanup();
+      reject(
+        new Error(libraryLoader.getLastErrorMessage() || `Failed to load asset library "${libraryName}" from ${url}.`),
+      );
     }, "onError");
-    assetLibrary.addEventListener(AssetLibrary.ASSET_LIBRARY_READY, c);
-    assetLibrary.addEventListener(AssetLibrary.ASSET_LIBRARY_LOAD_ERROR, f);
+    assetLibrary.addEventListener(AssetLibrary.ASSET_LIBRARY_READY, finishLoad);
+    assetLibrary.addEventListener(AssetLibrary.ASSET_LIBRARY_LOAD_ERROR, onError);
     assetLibrary.loadFromFile(libraryLoader, t);
-    libraryLoader.load(new URLRequest(i));
+    libraryLoader.load(new URLRequest(url));
   });
 }
 __name(loadAssetLibraryFromUrl, "loadAssetLibraryFromUrl");

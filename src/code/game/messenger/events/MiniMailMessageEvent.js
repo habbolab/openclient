@@ -1,6 +1,6 @@
 var MiniMailMessageEvent = class extends FlashEvent {
-  constructor(t, unreadCount) {
-    super(t, false, false);
+  constructor(type, unreadCount) {
+    super(type, false, false);
     this._unreadCount = unreadCount;
   }
   static {

@@ -11,27 +11,27 @@ var RenderRoomMessageComposer = class RenderRoomMessageComposer {
   _topSecurityLevel;
   _renderTimestamp;
   _data = [];
-  constructor(e, spritesData, modifiersData, a, s) {
-    this._planesData = this.getRoomPlanesDataArray(e);
+  constructor(planes, spritesData, modifiersData, roomId, topSecurityLevel) {
+    this._planesData = this.getRoomPlanesDataArray(planes);
     this._spritesData = spritesData;
     this._modifiersData = modifiersData;
-    this._roomId = a | 0;
-    this._topSecurityLevel = s | 0;
+    this._roomId = roomId | 0;
+    this._topSecurityLevel = topSecurityLevel | 0;
     this._renderTimestamp = Date.now();
   }
   addEffectData(filtersData) {
     this._filtersData = filtersData;
   }
-  setZoom(e) {
-    this._zoomLevel = e | 0;
+  setZoom(zoomLevel) {
+    this._zoomLevel = zoomLevel | 0;
   }
   compressData() {
-    let e = JSON.stringify(this._planesData, (c, f) => {
-      if (!(c === "masks" && Array.isArray(f) && f.length === 0)) return f;
+    let planesJson = JSON.stringify(this._planesData, (key, value) => {
+      if (!(key === "masks" && Array.isArray(value) && value.length === 0)) return value;
     });
-    let t =
+    let message =
       RenderRoomMessageComposer.planesString() +
-      e +
+      planesJson +
       RenderRoomMessageComposer.spritesString() +
       this._spritesData +
       RenderRoomMessageComposer.modifiersString() +
@@ -41,20 +41,20 @@ var RenderRoomMessageComposer = class RenderRoomMessageComposer {
       RenderRoomMessageComposer.roomIdString() +
       this._roomId;
     if (this._zoomLevel !== 1) {
-      t += RenderRoomMessageComposer.zoomString() + this._zoomLevel;
+      message += RenderRoomMessageComposer.zoomString() + this._zoomLevel;
     }
-    let r = this._renderTimestamp % 100;
-    this._renderTimestamp -= r;
-    let a = ((this._renderTimestamp / 100) % 23) + this._topSecurityLevel;
-    t += RenderRoomMessageComposer.statusString() + a;
-    let s = t.length;
-    s = (s + (this._renderTimestamp / 100) * 17) % 1493;
-    let o = CryptoTools.stringToByteArray(t);
-    let d = CryptoTools.fletcher100(o, s, this._roomId);
-    t += RenderRoomMessageComposer.timestampString() + (this._renderTimestamp + d);
-    t += RenderRoomMessageComposer.checksumString() + (r + 13) * (s + 29);
-    t += RenderRoomMessageComposer.jsonEndString();
-    this._data = [RenderRoomMessageComposer.deflate(t)];
+    let timestampRemainder = this._renderTimestamp % 100;
+    this._renderTimestamp -= timestampRemainder;
+    let securityValue = ((this._renderTimestamp / 100) % 23) + this._topSecurityLevel;
+    message += RenderRoomMessageComposer.statusString() + securityValue;
+    let checksumSeed = message.length;
+    checksumSeed = (checksumSeed + (this._renderTimestamp / 100) * 17) % 1493;
+    let messageBytes = CryptoTools.stringToByteArray(message);
+    let checksum = CryptoTools.fletcher100(messageBytes, checksumSeed, this._roomId);
+    message += RenderRoomMessageComposer.timestampString() + (this._renderTimestamp + checksum);
+    message += RenderRoomMessageComposer.checksumString() + (timestampRemainder + 13) * (checksumSeed + 29);
+    message += RenderRoomMessageComposer.jsonEndString();
+    this._data = [RenderRoomMessageComposer.deflate(message)];
   }
   isSendable() {
     if (this._data.length === 0) {
@@ -257,21 +257,21 @@ var RenderRoomMessageComposer = class RenderRoomMessageComposer {
   static jsonEndString() {
     return StringUtil.makeMagicString(136, 148, 159, 145, 168);
   }
-  getRoomPlanesDataArray(e) {
-    let t = [];
-    for (let r of e) {
+  getRoomPlanesDataArray(planes) {
+    let planesData = [];
+    for (let plane of planes) {
       let jsonPlaneDrawingData = new JsonPlaneDrawingData();
-      jsonPlaneDrawingData.z = r.z;
-      let cornerPoints = r.cornerPoints;
+      jsonPlaneDrawingData.z = plane.z;
+      let cornerPoints = plane.cornerPoints;
       jsonPlaneDrawingData.addCornerPoint(cornerPoints[0].x, cornerPoints[0].y);
       jsonPlaneDrawingData.addCornerPoint(cornerPoints[1].x, cornerPoints[1].y);
       jsonPlaneDrawingData.addCornerPoint(cornerPoints[2].x, cornerPoints[2].y);
       jsonPlaneDrawingData.addCornerPoint(cornerPoints[3].x, cornerPoints[3].y);
-      jsonPlaneDrawingData.color = r.color;
-      let maskAssetNames = r.maskAssetNames;
-      let maskAssetLocations = r.maskAssetLocations;
-      let maskAssetFlipHs = r.maskAssetFlipHs;
-      let maskAssetFlipVs = r.maskAssetFlipVs;
+      jsonPlaneDrawingData.color = plane.color;
+      let maskAssetNames = plane.maskAssetNames;
+      let maskAssetLocations = plane.maskAssetLocations;
+      let maskAssetFlipHs = plane.maskAssetFlipHs;
+      let maskAssetFlipVs = plane.maskAssetFlipVs;
       for (let i = 0; i < maskAssetNames.length; i++)
         jsonPlaneDrawingData.addMask(
           new JsonMaskDrawingData(
@@ -281,22 +281,22 @@ var RenderRoomMessageComposer = class RenderRoomMessageComposer {
             maskAssetFlipVs[i],
           ),
         );
-      jsonPlaneDrawingData.setBottomAligned(r.isBottomAligned());
-      let assetNameColumns = r.assetNameColumns;
+      jsonPlaneDrawingData.setBottomAligned(plane.isBottomAligned());
+      let assetNameColumns = plane.assetNameColumns;
       if (assetNameColumns.length !== 0)
-        for (let b of assetNameColumns) {
+        for (let assetNameColumn of assetNameColumns) {
           let jsonTextureColumnData = new JsonTextureColumnData();
-          for (let u of b) jsonTextureColumnData.addAssetName(u);
+          for (let assetName of assetNameColumn) jsonTextureColumnData.addAssetName(assetName);
           jsonPlaneDrawingData.addTexCol(jsonTextureColumnData);
         }
-      t.push(jsonPlaneDrawingData);
+      planesData.push(jsonPlaneDrawingData);
     }
-    return t;
+    return planesData;
   }
-  static deflate(e) {
+  static deflate(data) {
     let byteArray = new ByteArray();
-    byteArray.writeUTFBytes(e);
-    let r = pngPakoDeflate(byteArray.toUint8Array());
-    return ByteArray.fromBytesCopy(r);
+    byteArray.writeUTFBytes(data);
+    let compressed = pngPakoDeflate(byteArray.toUint8Array());
+    return ByteArray.fromBytesCopy(compressed);
   }
 };

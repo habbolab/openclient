@@ -24,16 +24,16 @@ var ChatBubbleFactory = class ChatBubbleFactory {
       this._petImageCache.dispose();
       this._avatarColorCache.dispose();
       this._petImageIdToFigureString.dispose();
-      for (let e of this._bubblePool) e.dispose();
+      for (let bubble of this._bubblePool) bubble.dispose();
       this._bubblePool = [];
       this._component = null;
     }
   }
   clearImageCaches() {
     this.discardOldBitmaps();
-    for (let e of [this._avatarImageCache, this._petImageCache]) {
-      for (let t of e.getValues()) t.dispose();
-      e.reset();
+    for (let imageCache of [this._avatarImageCache, this._petImageCache]) {
+      for (let image of imageCache.getValues()) image.dispose();
+      imageCache.reset();
     }
     this._avatarColorCache.reset();
     this._petImageIdToFigureString.reset();
@@ -41,131 +41,36 @@ var ChatBubbleFactory = class ChatBubbleFactory {
   get disposed() {
     return this._component == null;
   }
-  getNewChatBubble(e, t = false, r) {
+  getNewChatBubble(chatItem, skipPool = false, overrides) {
     let component = this._component;
-    let s = e.forcedFigure != null || e.forcedUserName != null;
+    let hasForcedIdentity = chatItem.forcedFigure != null || chatItem.forcedUserName != null;
     let userDataByIndex =
-      (s ? null : component?.roomSessionManager?.getSession(e.roomId))?.userDataManager.getUserDataByIndex(e.userId) ??
-      null;
-    let c = "";
-    if (s) {
-      c = e.forcedUserName ?? "";
+      (hasForcedIdentity
+        ? null
+        : component?.roomSessionManager?.getSession(chatItem.roomId)
+      )?.userDataManager.getUserDataByIndex(chatItem.userId) ?? null;
+    let senderName = "";
+    if (hasForcedIdentity) {
+      senderName = chatItem.forcedUserName ?? "";
     } else {
       if (userDataByIndex != null) {
-        c = userDataByIndex.name;
+        senderName = userDataByIndex.name;
       }
     }
-    this.applySpecialChatContent(e, c);
-    let style = this._chatStyleLibrary?.getStyle(e.style);
-    let l = 0;
-    let b = style?.iconImage ?? null;
-    if (s) {
-      if (b == null) {
-        b = this.getUserImage(e.forcedFigure);
-      }
-      if (r != null && e.forcedFigure != null) {
-        l = this._avatarColorCache.getValue(e.forcedFigure) ?? 0;
-      }
-    } else if (userDataByIndex != null) {
-      let figure = userDataByIndex.figure;
-      if (b == null)
-        switch (userDataByIndex.type) {
-          case RoomObjectTypeEnum.OBJECT_TYPE_PET: {
-            let string =
-              (
-                component?.roomEngine?.getRoomObject(
-                  e.roomId,
-                  userDataByIndex.roomObjectId,
-                  RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
-                ) ?? null
-              )
-                ?.getModel()
-                ?.getString(RoomObjectVariableEnum.AVATAR_POSTURE) ?? null;
-            b = this.getPetImage(figure, 2, true, 32, string);
-            break;
-          }
-          case RoomObjectTypeEnum.OBJECT_TYPE_USER:
-            b = this.getUserImage(figure);
-            break;
-          default:
-            break;
-        }
-      l = this._avatarColorCache.getValue(figure) ?? 0;
-    }
-    let u = (t ? null : this._bubblePool.pop()) ?? new FreeFlowPooledChatBubble(component);
-    let color = style?.textFormat?.color;
-    u.chatItem = e;
-    u.style = style ?? new BlankStyle();
-    u.face = b;
-    u.recreate(
-      r?.senderName ?? c,
-      e.forcedColorValue != null ? Number(e.forcedColorValue) : l,
-      r == null && (component?.roomChatBorderLimited ?? false),
-      -1,
-      r?.width,
-    );
-    if (style != null && style.textFormat != null && color != null) {
-      style.textFormat.color = color;
-    }
-    return u;
-  }
-  getNewEmptySpace(e) {
-    let blankStyle = new BlankStyle();
-    let roomSessionChatEvent = new RoomSessionChatEvent(
-      RoomSessionChatEvent.ROOM_SESSION_CHAT_EVENT,
-      null,
-      -1,
-      "",
-      RoomSessionChatEvent.CHAT_TYPE_WHISPER,
-    );
-    let chatItem = new ChatItem(roomSessionChatEvent, getTimer());
-    let s = this._bubblePool.pop() ?? new FreeFlowPooledChatBubble(this._component);
-    s.chatItem = chatItem;
-    s.style = blankStyle;
-    s.face = null;
-    s.recreate("", 0, false, ChatFlowStage.MOVE_UP_AMOUNT_PIXELS);
-    return s;
-  }
-  getHistoryLineEntry(chatItem) {
-    let component = this._component;
-    let userDataByIndex =
-      (component?.roomSessionManager?.getSession(chatItem.roomId) ?? null)?.userDataManager.getUserDataByIndex(
-        chatItem.userId,
-      ) ?? null;
-    let s = "";
-    let o = -1;
-    let d = false;
-    if (chatItem.forcedFigure != null || chatItem.forcedUserName != null) {
-      s = chatItem.forcedUserName ?? "";
-    } else {
-      if (userDataByIndex != null) {
-        s = userDataByIndex.name;
-      }
-    }
-    this.applySpecialChatContent(chatItem, s);
+    this.applySpecialChatContent(chatItem, senderName);
     let style = this._chatStyleLibrary?.getStyle(chatItem.style);
-    if (
-      userDataByIndex != null &&
-      !(style?.isNotification ?? false) &&
-      userDataByIndex.type === RoomObjectTypeEnum.OBJECT_TYPE_USER &&
-      userDataByIndex.webID > 0 &&
-      userDataByIndex.webID !== (component?.sessionDataManager?.userId ?? 0)
-    ) {
-      o = userDataByIndex.webID;
-      d = true;
-    }
-    if (this.isSystemNotificationChat(chatItem.chatType)) {
-      d = false;
-    }
-    let f = 0;
-    let l = style?.iconImage ?? null;
-    if (chatItem.forcedFigure != null || chatItem.forcedUserName != null) {
-      if (l == null) {
-        l = this.getUserImage(chatItem.forcedFigure);
+    let colorValue = 0;
+    let faceImage = style?.iconImage ?? null;
+    if (hasForcedIdentity) {
+      if (faceImage == null) {
+        faceImage = this.getUserImage(chatItem.forcedFigure);
+      }
+      if (overrides != null && chatItem.forcedFigure != null) {
+        colorValue = this._avatarColorCache.getValue(chatItem.forcedFigure) ?? 0;
       }
     } else if (userDataByIndex != null) {
       let figure = userDataByIndex.figure;
-      if (l == null)
+      if (faceImage == null)
         switch (userDataByIndex.type) {
           case RoomObjectTypeEnum.OBJECT_TYPE_PET: {
             let string =
@@ -178,32 +83,129 @@ var ChatBubbleFactory = class ChatBubbleFactory {
               )
                 ?.getModel()
                 ?.getString(RoomObjectVariableEnum.AVATAR_POSTURE) ?? null;
-            l = this.getPetImage(figure, 2, false, 32, string);
+            faceImage = this.getPetImage(figure, 2, true, 32, string);
+            break;
+          }
+          case RoomObjectTypeEnum.OBJECT_TYPE_USER:
+            faceImage = this.getUserImage(figure);
+            break;
+          default:
+            break;
+        }
+      colorValue = this._avatarColorCache.getValue(figure) ?? 0;
+    }
+    let bubble = (skipPool ? null : this._bubblePool.pop()) ?? new FreeFlowPooledChatBubble(component);
+    let color = style?.textFormat?.color;
+    bubble.chatItem = chatItem;
+    bubble.style = style ?? new BlankStyle();
+    bubble.face = faceImage;
+    bubble.recreate(
+      overrides?.senderName ?? senderName,
+      chatItem.forcedColorValue != null ? Number(chatItem.forcedColorValue) : colorValue,
+      overrides == null && (component?.roomChatBorderLimited ?? false),
+      -1,
+      overrides?.width,
+    );
+    if (style != null && style.textFormat != null && color != null) {
+      style.textFormat.color = color;
+    }
+    return bubble;
+  }
+  getNewEmptySpace(e) {
+    let blankStyle = new BlankStyle();
+    let roomSessionChatEvent = new RoomSessionChatEvent(
+      RoomSessionChatEvent.ROOM_SESSION_CHAT_EVENT,
+      null,
+      -1,
+      "",
+      RoomSessionChatEvent.CHAT_TYPE_WHISPER,
+    );
+    let chatItem = new ChatItem(roomSessionChatEvent, getTimer());
+    let bubble = this._bubblePool.pop() ?? new FreeFlowPooledChatBubble(this._component);
+    bubble.chatItem = chatItem;
+    bubble.style = blankStyle;
+    bubble.face = null;
+    bubble.recreate("", 0, false, ChatFlowStage.MOVE_UP_AMOUNT_PIXELS);
+    return bubble;
+  }
+  getHistoryLineEntry(chatItem) {
+    let component = this._component;
+    let userDataByIndex =
+      (component?.roomSessionManager?.getSession(chatItem.roomId) ?? null)?.userDataManager.getUserDataByIndex(
+        chatItem.userId,
+      ) ?? null;
+    let senderName = "";
+    let userWebId = -1;
+    let d = false;
+    if (chatItem.forcedFigure != null || chatItem.forcedUserName != null) {
+      senderName = chatItem.forcedUserName ?? "";
+    } else {
+      if (userDataByIndex != null) {
+        senderName = userDataByIndex.name;
+      }
+    }
+    this.applySpecialChatContent(chatItem, senderName);
+    let style = this._chatStyleLibrary?.getStyle(chatItem.style);
+    if (
+      userDataByIndex != null &&
+      !(style?.isNotification ?? false) &&
+      userDataByIndex.type === RoomObjectTypeEnum.OBJECT_TYPE_USER &&
+      userDataByIndex.webID > 0 &&
+      userDataByIndex.webID !== (component?.sessionDataManager?.userId ?? 0)
+    ) {
+      userWebId = userDataByIndex.webID;
+      d = true;
+    }
+    if (this.isSystemNotificationChat(chatItem.chatType)) {
+      d = false;
+    }
+    let colorValue = 0;
+    let faceImage = style?.iconImage ?? null;
+    if (chatItem.forcedFigure != null || chatItem.forcedUserName != null) {
+      if (faceImage == null) {
+        faceImage = this.getUserImage(chatItem.forcedFigure);
+      }
+    } else if (userDataByIndex != null) {
+      let figure = userDataByIndex.figure;
+      if (faceImage == null)
+        switch (userDataByIndex.type) {
+          case RoomObjectTypeEnum.OBJECT_TYPE_PET: {
+            let string =
+              (
+                component?.roomEngine?.getRoomObject(
+                  chatItem.roomId,
+                  userDataByIndex.roomObjectId,
+                  RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
+                ) ?? null
+              )
+                ?.getModel()
+                ?.getString(RoomObjectVariableEnum.AVATAR_POSTURE) ?? null;
+            faceImage = this.getPetImage(figure, 2, false, 32, string);
             break;
           }
           case RoomObjectTypeEnum.OBJECT_TYPE_BOT:
           case RoomObjectTypeEnum.OBJECT_TYPE_RENTABLE_BOT:
           case RoomObjectTypeEnum.OBJECT_TYPE_USER:
-            l = this.getUserImage(figure);
+            faceImage = this.getUserImage(figure);
             break;
           default:
             break;
         }
-      f = this._avatarColorCache.getValue(figure) ?? 0;
+      colorValue = this._avatarColorCache.getValue(figure) ?? 0;
     }
     let chatBubble = new ChatBubble(
       chatItem,
       style ?? new BlankStyle(),
-      l,
-      s,
-      chatItem.forcedColorValue != null ? Number(chatItem.forcedColorValue) : f,
+      faceImage,
+      senderName,
+      chatItem.forcedColorValue != null ? Number(chatItem.forcedColorValue) : colorValue,
       component,
       RoomChatSettings.CHAT_BUBBLE_WIDTH_NORMAL,
     );
     let bitmapData = new BitmapData(chatBubble.width, chatBubble.height, true, 0);
     try {
       chatBubble.drawToBitmap(bitmapData);
-      return new ChatHistoryEntryBitmapBubble(chatItem, d, o, s, bitmapData, chatBubble.overlap);
+      return new ChatHistoryEntryBitmapBubble(chatItem, d, userWebId, senderName, bitmapData, chatBubble.overlap);
     } finally {
       chatBubble.dispose();
       chatBubble.getPixiContainer().destroy();
@@ -216,36 +218,36 @@ var ChatBubbleFactory = class ChatBubbleFactory {
   recycle(pooledChatBubble) {
     this._bubblePool.push(pooledChatBubble);
   }
-  getUserImage(e) {
-    if (e == null) return null;
+  getUserImage(figure) {
+    if (figure == null) return null;
     let boolean = this._component?.getBoolean("zoom.enabled") ?? false;
-    let r = this._avatarImageCache.getValue(e) ?? null;
-    if (r == null) {
+    let faceImage = this._avatarImageCache.getValue(figure) ?? null;
+    if (faceImage == null) {
       let avatarImage = this._component?.avatarRenderManager_?.createAvatarImage(
-        e,
+        figure,
         boolean ? AvatarScaleType.LARGE : AvatarScaleType.SMALL,
         null,
         this,
       );
       if (avatarImage != null) {
-        r = HabboFaceFocuser.focusUserFace(avatarImage, AvatarSetType.HEAD, 2, boolean ? 0.5 : 1);
+        faceImage = HabboFaceFocuser.focusUserFace(avatarImage, AvatarSetType.HEAD, 2, boolean ? 0.5 : 1);
         let partColor = avatarImage.getPartColor(AvatarFigurePartType.CHEST);
         avatarImage.dispose();
         if (partColor != null) {
-          this._avatarColorCache.add(e, partColor.rgb);
+          this._avatarColorCache.add(figure, partColor.rgb);
         }
       }
     }
-    if (r != null) {
-      this._avatarImageCache.add(e, r);
+    if (faceImage != null) {
+      this._avatarImageCache.add(figure, faceImage);
     }
-    return r;
+    return faceImage;
   }
-  getPetImage(e, t, r, a = 64, s = null) {
-    let o = `${e}${s ?? ""}`;
-    let d = this._petImageCache.getValue(o) ?? null;
-    if (d == null) {
-      let petFigureData = new PetFigureData(e);
+  getPetImage(figure, direction, r, size = 64, posture = null) {
+    let cacheKey = `${figure}${posture ?? ""}`;
+    let image = this._petImageCache.getValue(cacheKey) ?? null;
+    if (image == null) {
+      let petFigureData = new PetFigureData(figure);
       let typeId = petFigureData.typeId;
       let l = false;
       if (PetTypeEnum.COW === typeId) {
@@ -255,69 +257,69 @@ var ChatBubbleFactory = class ChatBubbleFactory {
         typeId,
         petFigureData.paletteId,
         petFigureData.color,
-        new Vector3d(t * 45),
-        a,
+        new Vector3d(direction * 45),
+        size,
         this,
         l,
         0,
         petFigureData.customParts,
-        s,
+        posture,
       );
       if (petImage != null) {
-        d = petImage.data;
+        image = petImage.data;
         if (petImage.id > 0) {
           this._petImageIdToFigureString.add(petImage.id, petFigureData.figureString);
         }
       }
-      this._avatarColorCache.add(e, petFigureData.color);
+      this._avatarColorCache.add(figure, petFigureData.color);
     }
-    if (d != null) {
-      this._petImageCache.add(o, d);
+    if (image != null) {
+      this._petImageCache.add(cacheKey, image);
     }
-    return d;
+    return image;
   }
-  imageReady(e, bitmapData) {
-    let r = this.disposed ? null : this._petImageIdToFigureString.remove(e);
-    if (r != null) {
-      this.petImageReady(r);
-      this._petImageCache.add(r, bitmapData);
+  imageReady(imageId, bitmapData) {
+    let figureString = this.disposed ? null : this._petImageIdToFigureString.remove(imageId);
+    if (figureString != null) {
+      this.petImageReady(figureString);
+      this._petImageCache.add(figureString, bitmapData);
     } else {
       bitmapData.dispose();
     }
   }
-  imageFailed(e) {
+  imageFailed(imageId) {
     if (!this.disposed) {
-      this._petImageIdToFigureString.remove(e);
+      this._petImageIdToFigureString.remove(imageId);
     }
   }
-  petImageReady(e) {
-    let t = this._petImageCache.remove(e) ?? null;
-    if (t != null) {
-      this._disposableBitmaps.push(t);
+  petImageReady(figureString) {
+    let bitmap = this._petImageCache.remove(figureString) ?? null;
+    if (bitmap != null) {
+      this._disposableBitmaps.push(bitmap);
     }
     if (this._disposableBitmaps.length > ChatBubbleFactory.MAX_DISPOSABLE_BITMAPS) {
       this.discardOldBitmaps();
     }
   }
-  avatarImageReady(e) {
+  avatarImageReady(figure) {
     if (this.disposed) return;
-    let t = this._avatarImageCache.remove(e) ?? null;
-    this._avatarColorCache.remove(e);
-    if (t != null) {
-      this._disposableBitmaps.push(t);
+    let bitmap = this._avatarImageCache.remove(figure) ?? null;
+    this._avatarColorCache.remove(figure);
+    if (bitmap != null) {
+      this._disposableBitmaps.push(bitmap);
     }
     if (this._disposableBitmaps.length > ChatBubbleFactory.MAX_DISPOSABLE_BITMAPS) {
       this.discardOldBitmaps();
     }
   }
   discardOldBitmaps() {
-    for (let e of this._disposableBitmaps) e.dispose();
+    for (let bitmap of this._disposableBitmaps) bitmap.dispose();
     this._disposableBitmaps = [];
   }
   get chatStyleLibrary() {
     return this._chatStyleLibrary;
   }
-  applySpecialChatContent(chatItem, t) {
+  applySpecialChatContent(chatItem, userName) {
     if (chatItem.chatType === RoomSessionChatEvent.CHAT_TYPE_SPECIAL_SYSTEM)
       switch (chatItem.extraParam) {
         case ChatBubbleFactory.SPECIAL_SYSTEM_TYPE_EXPRESSION_67:
@@ -328,19 +330,32 @@ var ChatBubbleFactory = class ChatBubbleFactory {
     if (this._component?.localizations != null) {
       if (chatItem.chatType === RoomSessionChatEvent.CHAT_TYPE_RESPECT) {
         chatItem.text =
-          this._component.localizations.getLocalizationWithParams("widgets.chatbubble.respect", "", "username", t) ??
-          "";
+          this._component.localizations.getLocalizationWithParams(
+            "widgets.chatbubble.respect",
+            "",
+            "username",
+            userName,
+          ) ?? "";
         return;
       }
       if (chatItem.chatType === RoomSessionChatEvent.CHAT_TYPE_PETRESPECT) {
         chatItem.text =
-          this._component.localizations.getLocalizationWithParams("widget.chatbubble.petrespect", "", "petname", t) ??
-          "";
+          this._component.localizations.getLocalizationWithParams(
+            "widget.chatbubble.petrespect",
+            "",
+            "petname",
+            userName,
+          ) ?? "";
         return;
       }
       if (chatItem.chatType === RoomSessionChatEvent.CHAT_TYPE_PETTREAT) {
         chatItem.text =
-          this._component.localizations.getLocalizationWithParams("widget.chatbubble.pettreat", "", "petname", t) ?? "";
+          this._component.localizations.getLocalizationWithParams(
+            "widget.chatbubble.pettreat",
+            "",
+            "petname",
+            userName,
+          ) ?? "";
         return;
       }
       if (chatItem.chatType === RoomSessionChatEvent.CHAT_TYPE_PING) {
@@ -354,7 +369,7 @@ var ChatBubbleFactory = class ChatBubbleFactory {
             `handitem${chatItem.extraParam}`,
             `handitem${chatItem.extraParam}`,
           ) ?? "";
-        this._component.localizations.registerParameter(r, "username", t);
+        this._component.localizations.registerParameter(r, "username", userName);
         this._component.localizations.registerParameter(r, "handitem", localization);
         chatItem.text = this._component.localizations.getLocalizationRaw(r)?.value ?? "";
         chatItem.style = SystemChatStyleEnum.GENERIC;
@@ -362,12 +377,12 @@ var ChatBubbleFactory = class ChatBubbleFactory {
       }
       if (chatItem.chatType === RoomSessionChatEvent.CHAT_TYPE_MUTE_REMAINING) {
         let r = "widget.chatbubble.mutetime";
-        let a = String(chatItem.extraParam % 60);
-        let s = String(chatItem.extraParam > 0 ? Math.floor((chatItem.extraParam % 3600) / 60) : 0);
-        let o = String(chatItem.extraParam > 0 ? Math.floor(chatItem.extraParam / 3600) : 0);
-        this._component.localizations.registerParameter(r, "hours", o);
-        this._component.localizations.registerParameter(r, "minutes", s);
-        this._component.localizations.registerParameter(r, "seconds", a);
+        let seconds = String(chatItem.extraParam % 60);
+        let minutes = String(chatItem.extraParam > 0 ? Math.floor((chatItem.extraParam % 3600) / 60) : 0);
+        let hours = String(chatItem.extraParam > 0 ? Math.floor(chatItem.extraParam / 3600) : 0);
+        this._component.localizations.registerParameter(r, "hours", hours);
+        this._component.localizations.registerParameter(r, "minutes", minutes);
+        this._component.localizations.registerParameter(r, "seconds", seconds);
         chatItem.text = this._component.localizations.getLocalizationRaw(r)?.value ?? "";
         chatItem.style = SystemChatStyleEnum.GENERIC;
         return;
@@ -385,7 +400,7 @@ var ChatBubbleFactory = class ChatBubbleFactory {
             r = "widget.chatbubble.petspeedfertilized";
           }
         }
-        this._component.localizations.registerParameter(r, "petName", t);
+        this._component.localizations.registerParameter(r, "petName", userName);
         this._component.localizations.registerParameter(
           r,
           "userName",
@@ -396,8 +411,8 @@ var ChatBubbleFactory = class ChatBubbleFactory {
       }
     }
   }
-  isSystemNotificationChat(e) {
-    switch (e) {
+  isSystemNotificationChat(chatType) {
+    switch (chatType) {
       case RoomSessionChatEvent.CHAT_TYPE_RESPECT:
       case RoomSessionChatEvent.CHAT_TYPE_PETRESPECT:
       case RoomSessionChatEvent.CHAT_TYPE_PETTREAT:
@@ -412,14 +427,15 @@ var ChatBubbleFactory = class ChatBubbleFactory {
         return false;
     }
   }
-  resolveRoomUserName(e, t) {
+  resolveRoomUserName(roomId, objectId) {
     let roomObject =
-      this._component?.roomEngine?.getRoomObject(e, t, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ?? null;
+      this._component?.roomEngine?.getRoomObject(roomId, objectId, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ?? null;
     return roomObject == null
       ? ""
       : ((
-          this._component?.roomSessionManager?.getSession(e)?.userDataManager.getUserDataByIndex(roomObject.getId()) ??
-          null
+          this._component?.roomSessionManager
+            ?.getSession(roomId)
+            ?.userDataManager.getUserDataByIndex(roomObject.getId()) ?? null
         )?.name ?? "");
   }
 };

@@ -15,25 +15,27 @@ var FurnitureGuildCustomizedLogic = class FurnitureGuildCustomizedLogic extends 
   }
   processUpdateMessage(roomObjectUpdateMessage) {
     super.processUpdateMessage(roomObjectUpdateMessage);
-    let t = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
-    let r = t?.data instanceof StringArrayStuffData ? t.data : null;
-    if (r != null) {
-      this.updateGuildId(r.getValue(FurnitureGuildCustomizedLogic.GUILD_ID_STUFFDATA_KEY));
-      this.updateGuildBadge(r.getValue(FurnitureGuildCustomizedLogic.BADGE_CODE_STUFFDATA_KEY));
+    let dataUpdateMessage =
+      roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
+    let stringArrayStuffData = dataUpdateMessage?.data instanceof StringArrayStuffData ? dataUpdateMessage.data : null;
+    if (stringArrayStuffData != null) {
+      this.updateGuildId(stringArrayStuffData.getValue(FurnitureGuildCustomizedLogic.GUILD_ID_STUFFDATA_KEY));
+      this.updateGuildBadge(stringArrayStuffData.getValue(FurnitureGuildCustomizedLogic.BADGE_CODE_STUFFDATA_KEY));
       this.updateGuildColors(
-        r.getValue(FurnitureGuildCustomizedLogic.COLOR_1_STUFFDATA_KEY),
-        r.getValue(FurnitureGuildCustomizedLogic.COLOR_2_STUFFDATA_KEY),
+        stringArrayStuffData.getValue(FurnitureGuildCustomizedLogic.COLOR_1_STUFFDATA_KEY),
+        stringArrayStuffData.getValue(FurnitureGuildCustomizedLogic.COLOR_2_STUFFDATA_KEY),
       );
     }
-    let a = roomObjectUpdateMessage instanceof RoomObjectGroupBadgeUpdateMessage ? roomObjectUpdateMessage : null;
-    if (a != null && a.assetName !== "loading_icon" && this.object != null) {
+    let badgeUpdateMessage =
+      roomObjectUpdateMessage instanceof RoomObjectGroupBadgeUpdateMessage ? roomObjectUpdateMessage : null;
+    if (badgeUpdateMessage != null && badgeUpdateMessage.assetName !== "loading_icon" && this.object != null) {
       this.object
         .getModelController()
-        .setString(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_BADGE_ASSET_NAME, a.assetName);
+        .setString(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_BADGE_ASSET_NAME, badgeUpdateMessage.assetName);
       this.update(getTimer());
     }
-    let s = roomObjectUpdateMessage instanceof RoomObjectSelectedMessage ? roomObjectUpdateMessage : null;
-    if (s != null && !s.selected && this.object != null) {
+    let selectedMessage = roomObjectUpdateMessage instanceof RoomObjectSelectedMessage ? roomObjectUpdateMessage : null;
+    if (selectedMessage != null && !selectedMessage.selected && this.object != null) {
       this.eventDispatcher?.dispatchEvent?.(
         new RoomObjectWidgetRequestEvent(RoomObjectWidgetRequestEvent.CLOSE_FURNI_CONTEXT_MENU, this.object),
       );
@@ -54,23 +56,23 @@ var FurnitureGuildCustomizedLogic = class FurnitureGuildCustomizedLogic extends 
       );
     }
   }
-  updateGuildId(e) {
+  updateGuildId(guildId) {
     this.object
       ?.getModelController()
-      ?.setNumber(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_GUILD_ID, Number.parseInt(e, 10));
+      ?.setNumber(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_GUILD_ID, Number.parseInt(guildId, 10));
   }
-  updateGuildColors(e, t) {
+  updateGuildColors(color1, color2) {
     this.object
       ?.getModelController()
-      ?.setNumber(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_COLOR_1, Number.parseInt(e, 16));
+      ?.setNumber(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_COLOR_1, Number.parseInt(color1, 16));
     this.object
       ?.getModelController()
-      ?.setNumber(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_COLOR_2, Number.parseInt(t, 16));
+      ?.setNumber(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_COLOR_2, Number.parseInt(color2, 16));
   }
-  updateGuildBadge(e) {
+  updateGuildBadge(badgeCode) {
     if (this.object != null) {
       this.eventDispatcher?.dispatchEvent?.(
-        new RoomObjectBadgeAssetEvent(RoomObjectBadgeAssetEvent.LOAD_BADGE, this.object, e, true),
+        new RoomObjectBadgeAssetEvent(RoomObjectBadgeAssetEvent.LOAD_BADGE, this.object, badgeCode, true),
       );
     }
   }

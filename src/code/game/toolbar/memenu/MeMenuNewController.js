@@ -25,14 +25,14 @@ var MeMenuNewController = class MeMenuNewController extends AbstractSubMenuContr
       super.dispose();
     }
   }
-  set unseenMinimailsCount(e) {
-    this.setUnseenItemCount("minimail", e);
+  set unseenMinimailsCount(count) {
+    this.setUnseenItemCount("minimail", count);
   }
-  set _ra190b485157f6d(e) {
-    this.setUnseenItemCount("groups", e);
+  set _ra190b485157f6d(count) {
+    this.setUnseenItemCount("groups", count);
   }
-  set unseenForumsCount(e) {
-    this.setUnseenItemCount("forums", e);
+  set unseenForumsCount(count) {
+    this.setUnseenItemCount("forums", count);
   }
   toggleVisibility() {
     super.toggleVisibility();
@@ -46,8 +46,9 @@ var MeMenuNewController = class MeMenuNewController extends AbstractSubMenuContr
         }
       }
       if (this.toolbar.getBoolean("guides.enabled")) {
-        let e = this.toolbar.sessionDataManager?.isPerkAllowed(MeMenuNewController.USE_GUIDE_TOOL) ?? false;
-        this.setGuideToolVisibility(e);
+        let isGuideToolAllowed =
+          this.toolbar.sessionDataManager?.isPerkAllowed(MeMenuNewController.USE_GUIDE_TOOL) ?? false;
+        this.setGuideToolVisibility(isGuideToolAllowed);
       }
     }
     this.reposition();
@@ -90,34 +91,34 @@ var MeMenuNewController = class MeMenuNewController extends AbstractSubMenuContr
         break;
     }
   }
-  onToolbarClick = __name((e) => {
-    if (e.iconId === HabboToolbarIconEnum.MEMENU) {
+  onToolbarClick = __name((event) => {
+    if (event.iconId === HabboToolbarIconEnum.MEMENU) {
       this.toggleVisibility();
     } else {
       this.window.visible = false;
     }
-    if (e.iconId !== HabboToolbarIconEnum.MEMENU) {
+    if (event.iconId !== HabboToolbarIconEnum.MEMENU) {
       this._settingsMenuView?.dispose();
       this._settingsMenuView = null;
     }
   }, "onToolbarClick");
-  setGuideToolVisibility(e) {
+  setGuideToolVisibility(visible) {
     let childByName = this.window.findChildByName("guide");
     if (childByName == null) return;
-    childByName.visible = e;
+    childByName.visible = visible;
     let childByName2 = this.window.findChildByName("profile");
-    this.window.height = e ? childByName.bottom + 5 : (childByName2?.bottom ?? this.window.height) + 5;
+    this.window.height = visible ? childByName.bottom + 5 : (childByName2?.bottom ?? this.window.height) + 5;
   }
-  setCollectiblesVisibility(e) {
+  setCollectiblesVisibility(visible) {
     let childByName = this.window.findChildByName("collectibles");
     if (childByName != null) {
-      childByName.visible = e;
+      childByName.visible = visible;
     }
   }
-  setMinimailVisibility(e) {
+  setMinimailVisibility(visible) {
     let childByName = this.window.findChildByName("minimail");
     if (childByName != null) {
-      childByName.visible = e;
+      childByName.visible = visible;
     }
   }
 };

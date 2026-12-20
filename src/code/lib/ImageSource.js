@@ -8,16 +8,16 @@ var initImageSource = __esm(() => {
     static {
       __name(this, "ImageSource");
     }
-    constructor(e) {
-      super(e);
+    constructor(options) {
+      super(options);
       this.uploadMethodId = "image";
       this.autoGarbageCollect = true;
     }
-    static test(e) {
+    static test(resource) {
       return (
-        (globalThis.HTMLImageElement && e instanceof HTMLImageElement) ||
-        (typeof ImageBitmap < "u" && e instanceof ImageBitmap) ||
-        (globalThis.VideoFrame && e instanceof VideoFrame)
+        (globalThis.HTMLImageElement && resource instanceof HTMLImageElement) ||
+        (typeof ImageBitmap < "u" && resource instanceof ImageBitmap) ||
+        (globalThis.VideoFrame && resource instanceof VideoFrame)
       );
     }
   };

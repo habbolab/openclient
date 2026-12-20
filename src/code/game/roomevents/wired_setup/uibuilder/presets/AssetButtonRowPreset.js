@@ -6,21 +6,25 @@ var AssetButtonRowPreset = class extends WiredUIPreset {
   _list;
   _buttons;
   _elements;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e) {
+  setupPreset(buttonDefinitions) {
     this._buttons = [];
     this._elements = [];
-    for (let t of e) {
-      let assetButtonPreset = this._presetManager.createAssetButtonPreset(t.assetName, t.tooltip, t.onClick);
+    for (let buttonDefinition of buttonDefinitions) {
+      let assetButtonPreset = this._presetManager.createAssetButtonPreset(
+        buttonDefinition.assetName,
+        buttonDefinition.tooltip,
+        buttonDefinition.onClick,
+      );
       this._buttons.push(assetButtonPreset);
-      if (t.alignRight) {
+      if (buttonDefinition.alignRight) {
         this._elements.push(assetButtonPreset.alignRight());
       } else {
         this._elements.push(assetButtonPreset);
       }
-      if (t.isFollowedBySplitter) {
+      if (buttonDefinition.isFollowedBySplitter) {
         let height = assetButtonPreset.window.height;
         if (height === 0) throw new Error("AssetButtonRowPreset requires button height to resolve splitter height");
         let verticalSplitterPreset = new VerticalSplitterPreset(
@@ -43,9 +47,9 @@ var AssetButtonRowPreset = class extends WiredUIPreset {
   get window() {
     return this._container;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._list.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._list.resizeToWidth(width);
     this._container.width = this._list.window.width;
     this._container.height = this._list.window.height;
   }

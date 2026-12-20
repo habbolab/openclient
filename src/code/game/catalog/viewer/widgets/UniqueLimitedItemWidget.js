@@ -1,6 +1,6 @@
 var UniqueLimitedItemWidget = class UniqueLimitedItemWidget extends CatalogWidget {
-  constructor(r, catalog) {
-    super(r);
+  constructor(widgetWindow, catalog) {
+    super(widgetWindow);
     this._catalog = catalog;
   }
   static {
@@ -42,15 +42,15 @@ var UniqueLimitedItemWidget = class UniqueLimitedItemWidget extends CatalogWidge
     this._supplyLeftTimer.addEventListener(TimerEvent.TIMER, this.onSupplyLeftTimer);
     return true;
   }
-  onSelectProduct = __name((r) => {
-    this._limitedOffer = r.offer;
-    this.update(r.offer, true);
+  onSelectProduct = __name((event) => {
+    this._limitedOffer = event.offer;
+    this.update(event.offer, true);
   }, "onSelectProduct");
-  onOfferUpdated = __name((r) => {
-    this._limitedOffer = r.offer;
-    this.update(r.offer);
+  onOfferUpdated = __name((event) => {
+    this._limitedOffer = event.offer;
+    this.update(event.offer);
   }, "onOfferUpdated");
-  update(unknownIHabboCatalog1, t = false) {
+  update(unknownIHabboCatalog1, requestOffer = false) {
     if (
       unknownIHabboCatalog1.pricingModel === Offer.PRICING_MODEL_SINGLE &&
       unknownIHabboCatalog1.product?.isUniqueLimitedItem
@@ -62,7 +62,7 @@ var UniqueLimitedItemWidget = class UniqueLimitedItemWidget extends CatalogWidge
       if (this.window != null) {
         this.window.visible = true;
       }
-      if (t) {
+      if (requestOffer) {
         this._catalog?.sendGetProductOffer(unknownIHabboCatalog1.offerId);
       }
       this._supplyLeftTimer?.start();
@@ -73,7 +73,7 @@ var UniqueLimitedItemWidget = class UniqueLimitedItemWidget extends CatalogWidge
     }
     this._supplyLeftTimer?.stop();
   }
-  onSupplyLeftTimer = __name((r) => {
+  onSupplyLeftTimer = __name((event) => {
     if (this.window?.visible && this._limitedOffer != null) {
       this.update(this._limitedOffer, true);
     }

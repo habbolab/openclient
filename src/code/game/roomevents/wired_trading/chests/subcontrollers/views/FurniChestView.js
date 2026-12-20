@@ -30,8 +30,8 @@ var FurniChestView = class FurniChestView {
     this.clearSearch();
     this.updateGrid();
   }, "onClearSearchClicked");
-  onSearchMaybeEnter = __name((e) => {
-    if (e.keyCode === 13 && this.searchInput.visible) {
+  onSearchMaybeEnter = __name((event) => {
+    if (event.keyCode === 13 && this.searchInput.visible) {
       this._searchParam = this.searchInput.text;
       this.updateGrid();
     }
@@ -47,10 +47,10 @@ var FurniChestView = class FurniChestView {
     }
   }, "onViewLogsClick");
   onWithdrawClick = __name(() => {
-    let e = Number.parseInt(this.withdrawInput.text, 10);
-    if (!Number.isNaN(e)) {
+    let amount = Number.parseInt(this.withdrawInput.text, 10);
+    if (!Number.isNaN(amount)) {
       if (this._selectedItem?.peek() != null) {
-        this._controller.withdrawItemsWithType(this._selectedItem.peek().type, e);
+        this._controller.withdrawItemsWithType(this._selectedItem.peek().type, amount);
       }
     }
   }, "onWithdrawClick");
@@ -63,49 +63,49 @@ var FurniChestView = class FurniChestView {
   get container() {
     return this._container;
   }
-  itemsUpdated(e, t) {
-    let r = new Set();
-    let a = false;
-    let s = [];
-    for (let o of e) {
+  itemsUpdated(removedStorages, addedStorages) {
+    let removedItemViews = new Set();
+    let anyRemoved = false;
+    let addedItemViews = [];
+    for (let o of removedStorages) {
       let d = this.removeStorage(o);
       if (d != null) {
-        r.add(d);
-        a = true;
+        removedItemViews.add(d);
+        anyRemoved = true;
         if (d === this._selectedItem) {
           this.selectItemView(null);
         }
       }
     }
-    for (let o of t) {
+    for (let o of addedStorages) {
       let d = this.addStorage(o);
       if (d != null) {
-        s.push(d);
+        addedItemViews.push(d);
       }
     }
-    if (a || s.length > 0) {
+    if (anyRemoved || addedItemViews.length > 0) {
       let o = [];
       for (let d of this._furniChestViewItemViews)
-        if (!r.has(d)) {
+        if (!removedItemViews.has(d)) {
           o.push(d);
         }
-      for (let d of s) o.push(d);
+      for (let d of addedItemViews) o.push(d);
       this._furniChestViewItemViews = o;
       this.updateGrid();
       this.maybeSelectNewItemView();
     }
     this._controller.wrapperView.updateUI();
   }
-  itemsInitialize(e) {
+  itemsInitialize(storages) {
     this.clear();
-    let t = [];
-    for (let r of e) {
-      let a = this.addStorage(r);
-      if (a != null) {
-        t.push(a);
+    let itemViews = [];
+    for (let storage of storages) {
+      let itemView = this.addStorage(storage);
+      if (itemView != null) {
+        itemViews.push(itemView);
       }
     }
-    this._furniChestViewItemViews = t;
+    this._furniChestViewItemViews = itemViews;
     this.updateGrid();
     this.maybeSelectNewItemView();
   }
@@ -116,33 +116,33 @@ var FurniChestView = class FurniChestView {
       this._viewByStorage.add(chestStorage, reusableGroupedView);
       return null;
     }
-    let r = [chestStorage];
-    let a = FurniChestView.claimView(this.itemTemplate, this, r);
-    this._viewByStorage.add(chestStorage, a);
-    let s = FurniChestView.itemTypeKey(chestStorage.type);
-    let o = this._viewsByItemType.getValue(s);
-    if (o == null) {
-      o = [];
-      this._viewsByItemType.add(s, o);
+    let storages = [chestStorage];
+    let itemView = FurniChestView.claimView(this.itemTemplate, this, storages);
+    this._viewByStorage.add(chestStorage, itemView);
+    let itemTypeKey = FurniChestView.itemTypeKey(chestStorage.type);
+    let itemViews = this._viewsByItemType.getValue(itemTypeKey);
+    if (itemViews == null) {
+      itemViews = [];
+      this._viewsByItemType.add(itemTypeKey, itemViews);
     }
-    o.push(a);
-    return a;
+    itemViews.push(itemView);
+    return itemView;
   }
   removeStorage(chestStorage) {
     let value = this._viewByStorage.getValue(chestStorage) ?? null;
     if (value == null) return null;
     value.remove(chestStorage);
     this._viewByStorage.remove(chestStorage);
-    let r = FurniChestView.itemTypeKey(chestStorage.type);
+    let itemTypeKey = FurniChestView.itemTypeKey(chestStorage.type);
     if (value.numItems === 0) {
-      let value2 = this._viewsByItemType.getValue(r);
+      let value2 = this._viewsByItemType.getValue(itemTypeKey);
       if (value2 != null) {
         let index = value2.indexOf(value);
         if (index !== -1) {
           value2.splice(index, 1);
         }
         if (value2.length === 0) {
-          this._viewsByItemType.remove(r);
+          this._viewsByItemType.remove(itemTypeKey);
         }
       }
       FurniChestView.recycleView(value);
@@ -158,9 +158,9 @@ var FurniChestView = class FurniChestView {
     if (value == null || value.length === 0 || stuffData.uniqueSerialNumber > 0) return null;
     if (specialType === FurniCategory.MONSTERPLANT_SEED) {
       let rarityLevel = stuffData.rarityLevel;
-      for (let c of value) {
-        let chestBasedItemSample = c.chestBasedItemSample;
-        if (chestBasedItemSample != null && rarityLevel === chestBasedItemSample.stuffData.rarityLevel) return c;
+      for (let itemView of value) {
+        let chestBasedItemSample = itemView.chestBasedItemSample;
+        if (chestBasedItemSample != null && rarityLevel === chestBasedItemSample.stuffData.rarityLevel) return itemView;
       }
       return null;
     }
@@ -171,7 +171,7 @@ var FurniChestView = class FurniChestView {
   }
   clear() {
     this.itemGrid.removeGridItems();
-    for (let e of this._furniChestViewItemViews) FurniChestView.recycleView(e);
+    for (let itemView of this._furniChestViewItemViews) FurniChestView.recycleView(itemView);
     this._furniChestViewItemViews = [];
     this._viewsByItemType = new HabboMap();
     this._viewByStorage = new HabboMap();
@@ -181,19 +181,19 @@ var FurniChestView = class FurniChestView {
   updateGrid() {
     this.updateSearchbarVisibility();
     this.itemGrid.removeGridItems();
-    let e = this._searchParam.length > 0 ? this._searchParam.toLowerCase().split(" ") : null;
-    for (let t of this._furniChestViewItemViews) {
-      if (e != null) {
-        let r = this.getChestStorageName(t.peek()).toLowerCase();
-        let a = true;
-        for (let s of e)
-          if (r.indexOf(s) === -1) {
-            a = false;
+    let searchTerms = this._searchParam.length > 0 ? this._searchParam.toLowerCase().split(" ") : null;
+    for (let itemView of this._furniChestViewItemViews) {
+      if (searchTerms != null) {
+        let name = this.getChestStorageName(itemView.peek()).toLowerCase();
+        let matches = true;
+        for (let term of searchTerms)
+          if (name.indexOf(term) === -1) {
+            matches = false;
             break;
           }
-        if (!a) continue;
+        if (!matches) continue;
       }
-      this.itemGrid.addGridItem(t.window);
+      this.itemGrid.addGridItem(itemView.window);
     }
     this.noItemsText.visible = this.itemGrid.numGridItems === 0;
   }
@@ -247,12 +247,12 @@ var FurniChestView = class FurniChestView {
       return;
     }
     this.placeholderPreviewImage.visible = false;
-    let t = this._selectedItem.peek();
+    let chestStorage = this._selectedItem.peek();
     RoomEventsUtil.disableSection(this.viewLogsButton, !this._controller.canRead);
     RoomEventsUtil.disableSection(this.withdrawButton, !this._controller.canWithdraw);
-    this.previewFurniName.text = this.getChestStorageName(t);
+    this.previewFurniName.text = this.getChestStorageName(chestStorage);
     if (widget != null) {
-      widget.productInfo = new ChestViewItemTypeRenderableWrapper(t.type);
+      widget.productInfo = new ChestViewItemTypeRenderableWrapper(chestStorage.type);
     }
   }
   getChestStorageName(chestStorage) {
@@ -263,27 +263,27 @@ var FurniChestView = class FurniChestView {
     );
   }
   static getChestBasedItemName(chestStorage, localizationManager, sessionDataManager) {
-    let a = null;
+    let itemData = null;
     let type = chestStorage.type;
     if (type.isWallItem) {
       if (chestStorage.specialType === FurniCategory.POSTER && type.legacyPosterId !== "")
         return localizationManager.getLocalization(`poster_${type.legacyPosterId}_name`);
-      a = sessionDataManager.getWallItemData(type.typeId);
-    } else a = sessionDataManager.getFloorItemData(type.typeId);
-    return a == null ? "(missing item name)" : a.localizedName;
+      itemData = sessionDataManager.getWallItemData(type.typeId);
+    } else itemData = sessionDataManager.getFloorItemData(type.typeId);
+    return itemData == null ? "(missing item name)" : itemData.localizedName;
   }
   updateUI() {
     this.updatePreviewUI();
   }
-  static claimView(regionWindow, furniChestView, r) {
-    let a;
+  static claimView(regionWindow, furniChestView, storages) {
+    let itemView;
     if (FurniChestView.ITEM_POOL.length > 0) {
-      a = FurniChestView.ITEM_POOL.pop();
+      itemView = FurniChestView.ITEM_POOL.pop();
     } else {
-      a = new FurniChestItemView(regionWindow);
+      itemView = new FurniChestItemView(regionWindow);
     }
-    a.initialize(furniChestView, r);
-    return a;
+    itemView.initialize(furniChestView, storages);
+    return itemView;
   }
   static recycleView(furniChestItemView) {
     if (FurniChestView.ITEM_POOL.length < FurniChestView.ITEM_POOL_MAX_SIZE) {
@@ -301,7 +301,7 @@ var FurniChestView = class FurniChestView {
       this._itemTemplate = null;
       this._viewsByItemType = null;
       this._viewByStorage = null;
-      for (let e of this._furniChestViewItemViews ?? []) FurniChestView.recycleView(e);
+      for (let itemView of this._furniChestViewItemViews ?? []) FurniChestView.recycleView(itemView);
       this._furniChestViewItemViews = null;
       this._selectedItem = null;
       this._controller = null;

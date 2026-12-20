@@ -12,18 +12,18 @@ var TextTableObject = class {
   get text() {
     return this._text;
   }
-  isPropertyUpdated(e, t) {
-    let r = t;
-    return e === WiredMenuOverviewTab.TEXTS_COLUMN_TEXT ? this._text !== r.text : false;
+  isPropertyUpdated(column, other) {
+    let otherObject = other;
+    return column === WiredMenuOverviewTab.TEXTS_COLUMN_TEXT ? this._text !== otherObject.text : false;
   }
-  isUpdated(e) {
-    let t = e;
-    return this._text !== t.text;
+  isUpdated(other) {
+    let otherObject = other;
+    return this._text !== otherObject.text;
   }
-  getTableCell(e) {
-    return e === WiredMenuOverviewTab.TEXTS_COLUMN_VALUE
+  getTableCell(column) {
+    return column === WiredMenuOverviewTab.TEXTS_COLUMN_VALUE
       ? new TableCell(TableCell.TYPE_TEXT, this._value, false, true)
-      : e === WiredMenuOverviewTab.TEXTS_COLUMN_TEXT
+      : column === WiredMenuOverviewTab.TEXTS_COLUMN_TEXT
         ? new TableCell(TableCell.TYPE_TEXT, this.text, false, true)
         : new TableCell(TableCell.TYPE_TEXT, "");
   }

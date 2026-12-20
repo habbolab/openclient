@@ -64,31 +64,31 @@ var ProgressAchievement = class extends DefaultActionType {
   mergedSelections() {
     return [[0, 1]];
   }
-  setMergedType(e, t) {
-    this._scoreSection.target = t;
+  setMergedType(mergedIndex, sourceType) {
+    this._scoreSection.target = sourceType;
   }
-  getMergedType(e) {
+  getMergedType(mergedIndex) {
     return this._scoreSection.target;
   }
-  getCustomSourcesForMergedType(e) {
+  getCustomSourcesForMergedType(mergedIndex) {
     return [VariableExtraSourceTypes.GLOBAL_SOURCE, VariableExtraSourceTypes.CONTEXT_SOURCE];
   }
-  hasCustomTypePicker(e) {
+  hasCustomTypePicker(mergedIndex) {
     return true;
   }
   get forceHidePickFurniInstructions() {
     return true;
   }
   initializeDropdownOptions() {
-    let e = [];
+    let dropdownOptions = [];
     for (let i = 0; i < this.roomEvents.achievementsInRoom.length; i += 1)
-      e.push(new ExpandableDropdownOption(i, this.roomEvents.achievementsInRoom[i]));
-    this._achievementDropdown.reinit(e, -1);
+      dropdownOptions.push(new ExpandableDropdownOption(i, this.roomEvents.achievementsInRoom[i]));
+    this._achievementDropdown.reinit(dropdownOptions, -1);
   }
-  set achievementName(e) {
-    for (let t of this._achievementDropdown.dropdownOptions)
-      if (t.displayString === e) {
-        this._achievementDropdown.selectedId = t.id;
+  set achievementName(achievementName) {
+    for (let option of this._achievementDropdown.dropdownOptions)
+      if (option.displayString === achievementName) {
+        this._achievementDropdown.selectedId = option.id;
         return;
       }
     this._achievementDropdown.selectedId = -1;

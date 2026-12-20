@@ -3,96 +3,97 @@ var requireDesCipher = __commonJS((fVi, vbt) => {
 
   var mbt = requireMinimalisticAssert();
   var Tyt = requireInherits();
-  var mc = requireDesUtils();
+  var desUtils = requireDesUtils();
   var gbt = requireCipher();
   function Ryt() {
     this.tmp = new Array(2);
     this.keys = null;
   }
   __name(Ryt, "DESState");
-  function P4(i) {
-    gbt.call(this, i);
+  function DES(options) {
+    gbt.call(this, options);
     var ryt = new Ryt();
     this._desState = ryt;
-    this.deriveKeys(ryt, i.key);
+    this.deriveKeys(ryt, options.key);
   }
-  __name(P4, "DES");
-  Tyt(P4, gbt);
-  vbt.exports = P4;
-  P4.create = __name(function (e) {
-    return new P4(e);
+  __name(DES, "DES");
+  Tyt(DES, gbt);
+  vbt.exports = DES;
+  DES.create = __name(function (options) {
+    return new DES(options);
   }, "create");
   var kyt = [1, 1, 2, 2, 2, 2, 2, 2, 1, 2, 2, 2, 2, 2, 2, 1];
-  P4.prototype.deriveKeys = __name(function (e, t) {
-    e.keys = new Array(32);
-    mbt.equal(t.length, this.blockSize, "Invalid key length");
-    var r = mc.readUInt32BE(t, 0);
-    var a = mc.readUInt32BE(t, 4);
-    mc.pc1(r, a, e.tmp, 0);
-    r = e.tmp[0];
-    a = e.tmp[1];
-    for (var i = 0; i < e.keys.length; i += 2) {
-      var o = kyt[i >>> 1];
-      r = mc.r28shl(r, o);
-      a = mc.r28shl(a, o);
-      mc.pc2(r, a, e.keys, i);
+  DES.prototype.deriveKeys = __name(function (state, key) {
+    state.keys = new Array(32);
+    mbt.equal(key.length, this.blockSize, "Invalid key length");
+    var left = desUtils.readUInt32BE(key, 0);
+    var right = desUtils.readUInt32BE(key, 4);
+    desUtils.pc1(left, right, state.tmp, 0);
+    left = state.tmp[0];
+    right = state.tmp[1];
+    for (var i = 0; i < state.keys.length; i += 2) {
+      var shift = kyt[i >>> 1];
+      left = desUtils.r28shl(left, shift);
+      right = desUtils.r28shl(right, shift);
+      desUtils.pc2(left, right, state.keys, i);
     }
   }, "deriveKeys");
-  P4.prototype._update = __name(function (e, t, r, a) {
+  DES.prototype._update = __name(function (input, inputOffset, output, outputOffset) {
     var desState = this._desState;
-    var o = mc.readUInt32BE(e, t);
-    var d = mc.readUInt32BE(e, t + 4);
-    mc.ip(o, d, desState.tmp, 0);
-    o = desState.tmp[0];
-    d = desState.tmp[1];
+    var left = desUtils.readUInt32BE(input, inputOffset);
+    var right = desUtils.readUInt32BE(input, inputOffset + 4);
+    desUtils.ip(left, right, desState.tmp, 0);
+    left = desState.tmp[0];
+    right = desState.tmp[1];
     if (this.type === "encrypt") {
-      this._encrypt(desState, o, d, desState.tmp, 0);
+      this._encrypt(desState, left, right, desState.tmp, 0);
     } else {
-      this._decrypt(desState, o, d, desState.tmp, 0);
+      this._decrypt(desState, left, right, desState.tmp, 0);
     }
-    o = desState.tmp[0];
-    d = desState.tmp[1];
-    mc.writeUInt32BE(r, o, a);
-    mc.writeUInt32BE(r, d, a + 4);
+    left = desState.tmp[0];
+    right = desState.tmp[1];
+    desUtils.writeUInt32BE(output, left, outputOffset);
+    desUtils.writeUInt32BE(output, right, outputOffset + 4);
   }, "_update");
-  P4.prototype._pad = __name(function (e, t) {
+  DES.prototype._pad = __name(function (buffer, offset) {
     if (this.padding === false) return false;
-    for (var r = e.length - t, i = t; i < e.length; i++) e[i] = r;
+    for (var padLength = buffer.length - offset, i = offset; i < buffer.length; i++) buffer[i] = padLength;
     return true;
   }, "_pad");
-  P4.prototype._unpad = __name(function (e) {
-    if (this.padding === false) return e;
-    for (var t = e[e.length - 1], i = e.length - t; i < e.length; i++) mbt.equal(e[i], t);
-    return e.slice(0, e.length - t);
+  DES.prototype._unpad = __name(function (buffer) {
+    if (this.padding === false) return buffer;
+    for (var padLength = buffer[buffer.length - 1], i = buffer.length - padLength; i < buffer.length; i++)
+      mbt.equal(buffer[i], padLength);
+    return buffer.slice(0, buffer.length - padLength);
   }, "_unpad");
-  P4.prototype._encrypt = __name(function (e, t, r, a, s) {
-    for (var o = t, d = r, i = 0; i < e.keys.length; i += 2) {
-      var f = e.keys[i];
-      var l = e.keys[i + 1];
-      mc.expand(d, e.tmp, 0);
-      f ^= e.tmp[0];
-      l ^= e.tmp[1];
-      var b = mc.substitute(f, l);
-      var _ = mc.permute(b);
-      var u = d;
-      d = (o ^ _) >>> 0;
-      o = u;
+  DES.prototype._encrypt = __name(function (state, left, right, output, outputOffset) {
+    for (var o = left, d = right, i = 0; i < state.keys.length; i += 2) {
+      var keyA = state.keys[i];
+      var keyB = state.keys[i + 1];
+      desUtils.expand(d, state.tmp, 0);
+      keyA ^= state.tmp[0];
+      keyB ^= state.tmp[1];
+      var substituted = desUtils.substitute(keyA, keyB);
+      var permuted = desUtils.permute(substituted);
+      var previousHalf = d;
+      d = (o ^ permuted) >>> 0;
+      o = previousHalf;
     }
-    mc.rip(d, o, a, s);
+    desUtils.rip(d, o, output, outputOffset);
   }, "_encrypt");
-  P4.prototype._decrypt = __name(function (e, t, r, a, s) {
-    for (var o = r, d = t, i = e.keys.length - 2; i >= 0; i -= 2) {
-      var f = e.keys[i];
-      var l = e.keys[i + 1];
-      mc.expand(o, e.tmp, 0);
-      f ^= e.tmp[0];
-      l ^= e.tmp[1];
-      var b = mc.substitute(f, l);
-      var _ = mc.permute(b);
-      var u = o;
-      o = (d ^ _) >>> 0;
-      d = u;
+  DES.prototype._decrypt = __name(function (state, left, right, output, outputOffset) {
+    for (var o = right, d = left, i = state.keys.length - 2; i >= 0; i -= 2) {
+      var keyA = state.keys[i];
+      var keyB = state.keys[i + 1];
+      desUtils.expand(o, state.tmp, 0);
+      keyA ^= state.tmp[0];
+      keyB ^= state.tmp[1];
+      var substituted = desUtils.substitute(keyA, keyB);
+      var permuted = desUtils.permute(substituted);
+      var previousHalf = o;
+      o = (d ^ permuted) >>> 0;
+      d = previousHalf;
     }
-    mc.rip(o, d, a, s);
+    desUtils.rip(o, d, output, outputOffset);
   }, "_decrypt");
 });

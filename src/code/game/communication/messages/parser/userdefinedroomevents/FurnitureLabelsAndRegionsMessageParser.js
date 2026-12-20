@@ -8,13 +8,13 @@ var FurnitureLabelsAndRegionsMessageParser = class {
     return true;
   }
   parse(wrapper) {
-    let t = wrapper.readInteger();
-    if (t < 0) return false;
+    let count = wrapper.readInteger();
+    if (count < 0) return false;
     this._entries = [];
-    for (let i = 0; i < t; i++) {
-      let a = FurnitureLabelEntryParser.parse(wrapper);
-      if (a == null) return false;
-      this._entries.push(a);
+    for (let i = 0; i < count; i++) {
+      let entry = FurnitureLabelEntryParser.parse(wrapper);
+      if (entry == null) return false;
+      this._entries.push(entry);
     }
     return true;
   }

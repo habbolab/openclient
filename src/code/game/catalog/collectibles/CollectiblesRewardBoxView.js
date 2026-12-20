@@ -32,7 +32,7 @@ var CollectiblesRewardBoxView = class CollectiblesRewardBoxView {
       this._windowManager = null;
     }
   }
-  showReward(baseItemWrapper, t) {
+  showReward(baseItemWrapper, showNextImmediately) {
     if (baseItemWrapper.baseItem != null) {
       this._rewardQueue.push(baseItemWrapper);
       if (this._windowManager != null && this._window != null && this._window.parent == null) {
@@ -40,27 +40,27 @@ var CollectiblesRewardBoxView = class CollectiblesRewardBoxView {
         this.showNextRewardOrClose();
         return;
       }
-      if (t) {
+      if (showNextImmediately) {
         this.showNextRewardOrClose();
       }
     }
   }
-  update(e) {
+  update(deltaTimeMs) {
     if (this._rotatingStar == null) return;
-    let t = CollectiblesRewardBoxView.BG_STAR_ROTATE_SPEED * (e / 1e3);
-    this._rotatingStar.rotation += t;
+    let rotationDelta = CollectiblesRewardBoxView.BG_STAR_ROTATE_SPEED * (deltaTimeMs / 1e3);
+    this._rotatingStar.rotation += rotationDelta;
     this._rotatingStar.rotation %= 360;
     this._rotatingStar.invalidate();
   }
-  onWindowCloseRequested = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onWindowCloseRequested = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.showNextRewardOrClose();
     }
   }, "onWindowCloseRequested");
   showNextRewardOrClose() {
-    let e = this._rewardQueue.shift() ?? null;
-    if (e != null) {
-      this.populateRewardItem(e);
+    let reward = this._rewardQueue.shift() ?? null;
+    if (reward != null) {
+      this.populateRewardItem(reward);
       return;
     }
     this.hideWindow();
@@ -82,8 +82,8 @@ var CollectiblesRewardBoxView = class CollectiblesRewardBoxView {
       this.rarityText.text = baseItemWrapper.baseItem.rarity.toUpperCase();
     }
   }
-  setWindowColors(e) {
-    let rarityColor = CollectibleRarity.getRarityColor(e);
+  setWindowColors(rarity) {
+    let rarityColor = CollectibleRarity.getRarityColor(rarity);
     if (this._window != null) {
       this._window.color = rarityColor;
     }

@@ -9,8 +9,8 @@ var HabbiconAlbumHeaderView = class {
   }
   _progressView;
   _disposed = false;
-  refresh(habbiconAlbumStats, t) {
-    this._progressView.setRatio(habbiconAlbumStats.progressRatio, t);
+  refresh(habbiconAlbumStats, animate) {
+    this._progressView.setRatio(habbiconAlbumStats.progressRatio, animate);
     this.albumProgressText.text = this._controller.localizationManager.getLocalizationWithParams(
       "habbicon_book.album_progress.count",
       "",
@@ -22,8 +22,8 @@ var HabbiconAlbumHeaderView = class {
     this.ownedHabbiconsValue.text = String(habbiconAlbumStats.ownedHabbicons);
     this.setsCompletedValue.text = String(habbiconAlbumStats.completedSets);
   }
-  update(e) {
-    this._progressView.update(e);
+  update(deltaMs) {
+    this._progressView.update(deltaMs);
   }
   dispose() {
     if (!this._disposed) {

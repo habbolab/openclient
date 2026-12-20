@@ -42,24 +42,24 @@ var GiveScore = class GiveScore extends DefaultActionType {
     );
   }
   onEditStart(triggerable) {
-    let t = triggerable.intParams[0] ?? 0;
-    let r = triggerable.intParams[1] ?? 0;
-    let a = 0;
-    if (t < 0) {
-      t = -t;
-      a = 1;
+    let points = triggerable.intParams[0] ?? 0;
+    let times = triggerable.intParams[1] ?? 0;
+    let operation = 0;
+    if (points < 0) {
+      points = -points;
+      operation = 1;
     }
-    this._timesSlider.visible = r !== 0;
-    this.previewBubbleWidth.selected = a;
-    this._pointsSlider.value = t;
-    this._timesSlider.value = r === 0 ? GiveScore._counterSliderUnlimitedValue : r;
+    this._timesSlider.visible = times !== 0;
+    this.previewBubbleWidth.selected = operation;
+    this._pointsSlider.value = points;
+    this._timesSlider.value = times === 0 ? GiveScore._counterSliderUnlimitedValue : times;
   }
   readIntParamsFromForm() {
-    let e = this._pointsSlider.value;
+    let points = this._pointsSlider.value;
     if (this.previewBubbleWidth.selected === 1) {
-      e = -e;
+      points = -points;
     }
-    let t = this._timesSlider.value === GiveScore._counterSliderUnlimitedValue ? 0 : this._timesSlider.value;
-    return [e, t];
+    let times = this._timesSlider.value === GiveScore._counterSliderUnlimitedValue ? 0 : this._timesSlider.value;
+    return [points, times];
   }
 };

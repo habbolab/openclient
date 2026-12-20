@@ -3,8 +3,8 @@ var GetCraftingRecipeComposer = class {
     __name(this, "GetCraftingRecipeComposer");
   }
   _array = [];
-  constructor(e) {
-    this._array.push(e);
+  constructor(craftingRecipeCode) {
+    this._array.push(craftingRecipeCode);
   }
   get disposed() {
     return false;

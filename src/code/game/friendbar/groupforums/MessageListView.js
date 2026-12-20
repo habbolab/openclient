@@ -34,9 +34,9 @@ var MessageListView = class MessageListView {
     let threadLastReadMessageIndex = this._controller.getThreadLastReadMessageIndex(this._messagesListData.threadId);
     this._populatingList = true;
     this._list.autoArrangeItems = false;
-    for (let t of this._messagesListData.messages) {
-      let r = t.messageIndex > threadLastReadMessageIndex;
-      this._list.addListItem(this.createListItem(t, r));
+    for (let messageData of this._messagesListData.messages) {
+      let isUnread = messageData.messageIndex > threadLastReadMessageIndex;
+      this._list.addListItem(this.createListItem(messageData, isUnread));
     }
     this._populatingList = false;
     this.updateItemSizes();
@@ -52,63 +52,63 @@ var MessageListView = class MessageListView {
   updateItemSizesInternal() {
     this._list.autoArrangeItems = false;
     for (let i = 0; i < this._list.numListItems; i++) {
-      let t = this._list.getListItemAt(i);
-      let childByName = t.findChildByName("texts_container");
-      let childByName2 = t.findChildByName("message_text_container");
-      t.width = this._list.scrollableWindow.width - 2;
-      let s = 2;
+      let listItem = this._list.getListItemAt(i);
+      let childByName = listItem.findChildByName("texts_container");
+      let childByName2 = listItem.findChildByName("message_text_container");
+      listItem.width = this._list.scrollableWindow.width - 2;
+      let nextY = 2;
       for (let j = 0; j < childByName2.numChildren; j++) {
-        let d = childByName2.getChildAt(j);
-        d.y = s;
-        s = d.bottom | 0;
+        let child = childByName2.getChildAt(j);
+        child.y = nextY;
+        nextY = child.bottom | 0;
       }
-      childByName2.height = s;
-      t.height = childByName.height + childByName2.bottom;
+      childByName2.height = nextY;
+      listItem.height = childByName.height + childByName2.bottom;
     }
     this._list.autoArrangeItems = true;
   }
-  createListItem(messageData, t = false) {
-    let r = this._listItemTemplate.clone();
-    r.name = "message_" + messageData.messageId;
-    let a = messageData.state;
+  createListItem(messageData, isUnread = false) {
+    let listItem = this._listItemTemplate.clone();
+    listItem.name = "message_" + messageData.messageId;
+    let state = messageData.state;
     let canModerate = this._forumData.canModerate;
     let isStaff = this._forumData.isStaff;
-    let childByName = r.findChildByName("texts_container");
+    let childByName = listItem.findChildByName("texts_container");
     childByName.id = messageData.messageId;
     childByName.findChildByName("date").caption = this._mainView.getAsDaysHoursMinutes(
       messageData.creationTimeAsSecondsAgo,
     );
     childByName.findChildByName("reply_num").caption = "#" + (messageData.messageIndex + 1);
-    let childByName2 = r.findChildByName("message_text");
-    if (t) {
-      a = MessageListView.UNREAD_MESSAGE_STATUS;
+    let childByName2 = listItem.findChildByName("message_text");
+    if (isUnread) {
+      state = MessageListView.UNREAD_MESSAGE_STATUS;
     }
-    if (a === ForumMessageStateEnum.PERMANENTLY_HIDDEN_BY_MOD && !isStaff) {
+    if (state === ForumMessageStateEnum.PERMANENTLY_HIDDEN_BY_MOD && !isStaff) {
       childByName2.text = this.getModerationMessage(messageData) ?? "";
     } else {
-      if (a > ForumMessageStateEnum.RESTORED_BY_ADMIN && !canModerate) {
+      if (state > ForumMessageStateEnum.RESTORED_BY_ADMIN && !canModerate) {
         childByName2.text = this.getModerationMessage(messageData) ?? "";
       } else {
         MessageListView.initMessageText(childByName2, messageData.messageText);
       }
     }
-    let childByName3 = r.findChildByName("msg_container");
-    let messageColor = MessageListView.getMessageColor(a);
+    let childByName3 = listItem.findChildByName("msg_container");
+    let messageColor = MessageListView.getMessageColor(state);
     childByName3.color = messageColor[0];
-    let b = r.findChildByName("avatar_image");
-    let messageColor2 = MessageListView.getMessageColor(a);
-    b.color = messageColor2[1];
-    b.id = messageData.authorId;
-    b.removeEventListener(WindowMouseEvent.CLICK, this.onSelectAuthor);
-    b.addEventListener(WindowMouseEvent.CLICK, this.onSelectAuthor);
-    b.findChildByName("avatar_widget").widget.figure = messageData.authorFigure;
-    b.findChildByName("author").caption = messageData.authorName;
-    b.findChildByName("author_post_count").caption =
+    let avatarImage = listItem.findChildByName("avatar_image");
+    let messageColor2 = MessageListView.getMessageColor(state);
+    avatarImage.color = messageColor2[1];
+    avatarImage.id = messageData.authorId;
+    avatarImage.removeEventListener(WindowMouseEvent.CLICK, this.onSelectAuthor);
+    avatarImage.addEventListener(WindowMouseEvent.CLICK, this.onSelectAuthor);
+    avatarImage.findChildByName("avatar_widget").widget.figure = messageData.authorFigure;
+    avatarImage.findChildByName("author").caption = messageData.authorName;
+    avatarImage.findChildByName("author_post_count").caption =
       messageData.authorPostCount +
       " " +
       this._controller.localizationManager.getLocalization("messageboard.messages", "posts");
-    this.handleButtonVisibility(r, messageData, a);
-    return r;
+    this.handleButtonVisibility(listItem, messageData, state);
+    return listItem;
   }
   updateElement(messageData) {
     let messageId = messageData.messageId;
@@ -122,57 +122,57 @@ var MessageListView = class MessageListView {
     this._populatingList = false;
     this.updateItemSizes();
   }
-  handleButtonVisibility(e, messageData, r) {
+  handleButtonVisibility(listItem, messageData, state) {
     let canModerate = this._forumData.canModerate;
     let isStaff = this._forumData.isStaff;
     let canReport = this._forumData.canReport;
     let canPostMessage = this._forumData.canPostMessage;
-    let c = e.findChildByName("delete_message");
-    c.removeEventListener(WindowMouseEvent.CLICK, this.onDelete);
-    c.removeEventListener(WindowMouseEvent.CLICK, this.onUndelete);
+    let button = listItem.findChildByName("delete_message");
+    button.removeEventListener(WindowMouseEvent.CLICK, this.onDelete);
+    button.removeEventListener(WindowMouseEvent.CLICK, this.onUndelete);
     if (canModerate) {
-      c.id = messageData.messageId;
-      let childByName = c.getChildByName("icon");
-      switch (r) {
+      button.id = messageData.messageId;
+      let childByName = button.getChildByName("icon");
+      switch (state) {
         case ForumMessageStateEnum.HIDDEN_BY_ADMIN:
-          c.addEventListener(WindowMouseEvent.CLICK, this.onUndelete);
+          button.addEventListener(WindowMouseEvent.CLICK, this.onUndelete);
           childByName.assetUri = "forum_forum_unhide";
           break;
         case ForumMessageStateEnum.PERMANENTLY_HIDDEN_BY_MOD:
           if (isStaff) {
-            c.addEventListener(WindowMouseEvent.CLICK, this.onUndelete);
+            button.addEventListener(WindowMouseEvent.CLICK, this.onUndelete);
             childByName.assetUri = "forum_forum_unhide";
           } else {
-            c.visible = false;
+            button.visible = false;
           }
           break;
         case ForumMessageStateEnum.DEFAULT_STATE:
         case ForumMessageStateEnum.RESTORED_BY_ADMIN:
         default:
-          c.addEventListener(WindowMouseEvent.CLICK, this.onDelete);
+          button.addEventListener(WindowMouseEvent.CLICK, this.onDelete);
           childByName.assetUri = "forum_forum_hide";
           break;
       }
-    } else c.visible = false;
-    c = e.findChildByName("report_message");
+    } else button.visible = false;
+    button = listItem.findChildByName("report_message");
     if (canReport) {
-      c.id = messageData.messageId;
-      c.removeEventListener(WindowMouseEvent.CLICK, this.onReport);
-      c.addEventListener(WindowMouseEvent.CLICK, this.onReport);
+      button.id = messageData.messageId;
+      button.removeEventListener(WindowMouseEvent.CLICK, this.onReport);
+      button.addEventListener(WindowMouseEvent.CLICK, this.onReport);
     } else {
-      c.visible = false;
+      button.visible = false;
     }
-    c = e.findChildByName("reply_message");
+    button = listItem.findChildByName("reply_message");
     if (canPostMessage) {
-      c.id = messageData.messageId;
-      c.removeEventListener(WindowMouseEvent.CLICK, this.onReply);
-      c.addEventListener(WindowMouseEvent.CLICK, this.onReply);
+      button.id = messageData.messageId;
+      button.removeEventListener(WindowMouseEvent.CLICK, this.onReply);
+      button.addEventListener(WindowMouseEvent.CLICK, this.onReply);
     } else {
-      c.visible = false;
+      button.visible = false;
     }
   }
-  static getMessageColor(e) {
-    switch (e) {
+  static getMessageColor(state) {
+    switch (state) {
       case ForumMessageStateEnum.HIDDEN_BY_ADMIN:
         return [4293519840, 4292335567];
       case ForumMessageStateEnum.PERMANENTLY_HIDDEN_BY_MOD:
@@ -205,106 +205,106 @@ var MessageListView = class MessageListView {
         return null;
     }
   }
-  scrollToSpecificElement(e, t = false) {
-    let r;
-    if (t) {
-      r = this._list.getListItemAt(e - 1);
+  scrollToSpecificElement(e, byIndex = false) {
+    let listItem;
+    if (byIndex) {
+      listItem = this._list.getListItemAt(e - 1);
     } else {
-      r = this._list.getListItemByName("message_" + e);
+      listItem = this._list.getListItemByName("message_" + e);
     }
-    if (r != null) {
-      this._list.scrollV = r.bottom / this._list.maxScrollV;
+    if (listItem != null) {
+      this._list.scrollV = listItem.bottom / this._list.maxScrollV;
     }
   }
-  onReport = __name((e) => {
-    this._controller.reportMessage(this._forumData, this._threadData.threadId, e.target.id | 0);
+  onReport = __name((event) => {
+    this._controller.reportMessage(this._forumData, this._threadData.threadId, event.target.id | 0);
   }, "onReport");
-  onUndelete = __name((e) => {
-    this._controller.unDeleteMessage(this._forumData, this._threadData.threadId, e.target.id | 0);
+  onUndelete = __name((event) => {
+    this._controller.unDeleteMessage(this._forumData, this._threadData.threadId, event.target.id | 0);
   }, "onUndelete");
-  onDelete = __name((e) => {
-    this._controller.deleteMessage(this._forumData, this._threadData.threadId, e.target.id | 0);
+  onDelete = __name((event) => {
+    this._controller.deleteMessage(this._forumData, this._threadData.threadId, event.target.id | 0);
   }, "onDelete");
-  onSelectAuthor = __name((e) => {
-    this._controller.getUserInfo(e.target.id | 0);
+  onSelectAuthor = __name((event) => {
+    this._controller.getUserInfo(event.target.id | 0);
   }, "onSelectAuthor");
-  onReply = __name((e) => {
-    let t = e.target.id | 0;
-    let value = this._messagesListData.messagesById.getValue(t);
+  onReply = __name((event) => {
+    let messageId = event.target.id | 0;
+    let value = this._messagesListData.messagesById.getValue(messageId);
     if (value != null) {
       this._mainView.openComposeMessageView(this._threadData, value);
     }
   }, "onReply");
-  static initMessageText(textWindow, t) {
+  static initMessageText(textWindow, messageText) {
     let parent = textWindow.parent;
     parent.removeChild(textWindow);
-    let a = t.split("\r");
+    let lines = messageText.split("\r");
     let stringBuffer = new StringBuffer();
-    let o = 0;
-    for (let d of a) {
-      let c = d;
-      let f = 0;
-      let l = MessageListView.QUOTE_PATTERN.exec(c);
-      if (l != null) {
-        f = 1;
-        c = c.substring(l[0].length);
+    let quoteLevel = 0;
+    for (let line of lines) {
+      let text = line;
+      let level = 0;
+      let quoteMatch = MessageListView.QUOTE_PATTERN.exec(text);
+      if (quoteMatch != null) {
+        level = 1;
+        text = text.substring(quoteMatch[0].length);
       }
-      if (f !== o) {
-        MessageListView.addTextBlock(parent, textWindow, stringBuffer, o);
-        o = f;
+      if (level !== quoteLevel) {
+        MessageListView.addTextBlock(parent, textWindow, stringBuffer, quoteLevel);
+        quoteLevel = level;
       } else {
         if (stringBuffer.length > 0) {
           stringBuffer.add("\r");
         }
       }
-      MessageListView.parseMessageChunk(stringBuffer, c);
+      MessageListView.parseMessageChunk(stringBuffer, text);
     }
-    MessageListView.addTextBlock(parent, textWindow, stringBuffer, o);
+    MessageListView.addTextBlock(parent, textWindow, stringBuffer, quoteLevel);
   }
-  static parseMessageChunk(stringBuffer, t) {
+  static parseMessageChunk(stringBuffer, text) {
     for (;;) {
-      let r = MessageListView.MARKUP_PATTERN.exec(t);
-      if (r == null) break;
-      if (r.index > 0) {
-        stringBuffer.addEscaped(t.substring(0, r.index));
+      let match = MessageListView.MARKUP_PATTERN.exec(text);
+      if (match == null) break;
+      if (match.index > 0) {
+        stringBuffer.addEscaped(text.substring(0, match.index));
       }
-      let length = r[0].length;
-      switch (t.charAt(r.index)) {
+      let length = match[0].length;
+      switch (text.charAt(match.index)) {
         case "*":
           stringBuffer.add(" <b>");
-          MessageListView.parseMessageChunk(stringBuffer, t.substring(r.index + 1, r.index + length - 1));
+          MessageListView.parseMessageChunk(stringBuffer, text.substring(match.index + 1, match.index + length - 1));
           stringBuffer.add("</b> ");
           break;
         case "_":
           stringBuffer.add(" <i>");
-          MessageListView.parseMessageChunk(stringBuffer, t.substring(r.index + 1, r.index + length - 1));
+          MessageListView.parseMessageChunk(stringBuffer, text.substring(match.index + 1, match.index + length - 1));
           stringBuffer.add("</i> ");
           break;
         case "@":
-          if (r.index === 0 || (r.index > 0 && t.substring(r.index - 1, r.index) === " ")) {
-            let s = t.substring(r.index + 1, r.index + length);
-            stringBuffer.add("<u>").addEscaped(s).add("</u>");
+          if (match.index === 0 || (match.index > 0 && text.substring(match.index - 1, match.index) === " ")) {
+            let mention = text.substring(match.index + 1, match.index + length);
+            stringBuffer.add("<u>").addEscaped(mention).add("</u>");
             break;
           } else stringBuffer.add("@");
         default:
-          stringBuffer.add(t.charAt(r.index + 1));
-          t = t.substring(r.index + 2);
+          stringBuffer.add(text.charAt(match.index + 1));
+          text = text.substring(match.index + 2);
           continue;
       }
-      t = t.substring(r.index + length);
+      text = text.substring(match.index + length);
     }
-    stringBuffer.addEscaped(t);
+    stringBuffer.addEscaped(text);
   }
-  static addTextBlock(e, textWindow, stringBuffer, a) {
-    let s = stringBuffer.toString();
-    let o = textWindow.clone();
-    e.addChild(o);
-    o.htmlText = s;
-    if (a > 0) {
-      o.x += a * MessageListView.QUOTE_INDENT;
-      o.width -= (a + 1) * MessageListView.QUOTE_INDENT;
-      o.color = MessageListView.QUOTE_BG_COLOR;
-      o.background = true;
+  static addTextBlock(parent, textWindow, stringBuffer, quoteLevel) {
+    let htmlText = stringBuffer.toString();
+    let textBlock = textWindow.clone();
+    parent.addChild(textBlock);
+    textBlock.htmlText = htmlText;
+    if (quoteLevel > 0) {
+      textBlock.x += quoteLevel * MessageListView.QUOTE_INDENT;
+      textBlock.width -= (quoteLevel + 1) * MessageListView.QUOTE_INDENT;
+      textBlock.color = MessageListView.QUOTE_BG_COLOR;
+      textBlock.background = true;
     }
     stringBuffer.reset();
   }

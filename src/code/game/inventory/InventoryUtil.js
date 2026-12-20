@@ -2,80 +2,80 @@ var InventoryUtil = class InventoryUtil {
   static {
     __name(this, "Util");
   }
-  static disableButton(e, t) {
-    if (t) {
-      e.disable();
+  static disableButton(button, disabled) {
+    if (disabled) {
+      button.disable();
     } else {
-      e.enable();
+      button.enable();
     }
   }
-  static disableSection(e, t = true) {
-    if (e.tags.includes("DO_NOT_DISABLE")) return;
-    let r = t ? 0.5 : 1;
-    if (!(e instanceof ButtonController || e instanceof DropListItemController))
-      if (InventoryUtil.isWindowContainer(e))
-        for (let i = 0; i < e.numChildren; i++) {
-          let s = e.getChildAt(i);
+  static disableSection(window, disabled = true) {
+    if (window.tags.includes("DO_NOT_DISABLE")) return;
+    let blend = disabled ? 0.5 : 1;
+    if (!(window instanceof ButtonController || window instanceof DropListItemController))
+      if (InventoryUtil.isWindowContainer(window))
+        for (let i = 0; i < window.numChildren; i++) {
+          let s = window.getChildAt(i);
           if (s != null) {
-            InventoryUtil.disableSection(s, t);
+            InventoryUtil.disableSection(s, disabled);
           }
         }
-      else if (InventoryUtil.isItemListWindow(e))
-        for (let i = 0; i < e.numListItems; i++) {
-          let s = e.getListItemAt(i);
+      else if (InventoryUtil.isItemListWindow(window))
+        for (let i = 0; i < window.numListItems; i++) {
+          let s = window.getListItemAt(i);
           if (s != null) {
-            InventoryUtil.disableSection(s, t);
+            InventoryUtil.disableSection(s, disabled);
           }
         }
-      else if (InventoryUtil.isSelectorWindow(e))
-        for (let i = 0; i < e.numSelectables; i++) {
-          let s = e.getSelectableAt(i);
+      else if (InventoryUtil.isSelectorWindow(window))
+        for (let i = 0; i < window.numSelectables; i++) {
+          let s = window.getSelectableAt(i);
           if (s != null) {
-            InventoryUtil.disableSection(s, t);
+            InventoryUtil.disableSection(s, disabled);
           }
         }
-      else e.blend = r;
-    if (t) {
-      e.disable();
+      else window.blend = blend;
+    if (disabled) {
+      window.disable();
     } else {
-      e.enable();
+      window.enable();
     }
   }
-  static moveAllChildrenToColumn(e, t, r = false, a = 0) {
-    for (let i = 0; i < e.numChildren; i++) {
-      let o = e.getChildAt(i);
-      if (o != null && o.visible && o.height > 0) {
-        if (a < o.y && r) {
-          a = o.y;
+  static moveAllChildrenToColumn(container, spacing, r = false, nextY = 0) {
+    for (let i = 0; i < container.numChildren; i++) {
+      let child = container.getChildAt(i);
+      if (child != null && child.visible && child.height > 0) {
+        if (nextY < child.y && r) {
+          nextY = child.y;
         } else {
-          o.y = a;
+          child.y = nextY;
         }
-        a += o.height + t;
+        nextY += child.height + spacing;
       }
     }
   }
-  static getLowestPoint(e) {
-    let t = 0;
-    for (let i = 0; i < e.numChildren; i++) {
-      let a = e.getChildAt(i);
-      if (a != null && a.visible && a.height > 0) {
-        t = Math.max(t, a.y + a.height);
+  static getLowestPoint(container) {
+    let lowestPoint = 0;
+    for (let i = 0; i < container.numChildren; i++) {
+      let child = container.getChildAt(i);
+      if (child != null && child.visible && child.height > 0) {
+        lowestPoint = Math.max(lowestPoint, child.y + child.height);
       }
     }
-    return t;
+    return lowestPoint;
   }
-  static isWindowContainer(e) {
+  static isWindowContainer(window) {
     return (
-      e instanceof ContainerController ||
-      e instanceof BackgroundController ||
-      e instanceof ContainerButtonController ||
-      e instanceof TabContainerButtonController
+      window instanceof ContainerController ||
+      window instanceof BackgroundController ||
+      window instanceof ContainerButtonController ||
+      window instanceof TabContainerButtonController
     );
   }
-  static isItemListWindow(e) {
-    return typeof e.numListItems == "number" && typeof e.getListItemAt == "function";
+  static isItemListWindow(window) {
+    return typeof window.numListItems == "number" && typeof window.getListItemAt == "function";
   }
-  static isSelectorWindow(e) {
-    return typeof e.numSelectables == "number" && typeof e.getSelectableAt == "function";
+  static isSelectorWindow(window) {
+    return typeof window.numSelectables == "number" && typeof window.getSelectableAt == "function";
   }
 };

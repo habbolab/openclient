@@ -1,6 +1,6 @@
 var RoomSessionErrorMessageEvent = class extends RoomSessionEvent {
-  constructor(t, roomSession, message = null, s = false, o = false) {
-    super(t, roomSession, s, o);
+  constructor(type, roomSession, message = null, openLandingPage = false, bubbles = false) {
+    super(type, roomSession, openLandingPage, bubbles);
     this._message = message;
   }
   static {

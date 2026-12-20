@@ -33,71 +33,71 @@ var TextStyle = class TextStyle {
   etchingColor = null;
   etchingPosition = null;
   toString() {
-    let e = "";
-    e += `${this.name} {
+    let css = "";
+    css += `${this.name} {
 `;
     if (this.color) {
-      e += `	color: #${String(this.color)};
+      css += `	color: #${String(this.color)};
 `;
     }
     if (this.fontFamily) {
-      e += `	font-family: ${this.fontFamily};
+      css += `	font-family: ${this.fontFamily};
 `;
     }
     if (this.fontSize) {
-      e += `	font-size: ${this.fontSize};
+      css += `	font-size: ${this.fontSize};
 `;
     }
     if (this.fontStyle) {
-      e += `	font-style: ${this.fontStyle};
+      css += `	font-style: ${this.fontStyle};
 `;
     }
     if (this.fontWeight) {
-      e += `	font-weight: ${this.fontWeight};
+      css += `	font-weight: ${this.fontWeight};
 `;
     }
     if (this.kerning) {
-      e += `	kerning: ${this.kerning};
+      css += `	kerning: ${this.kerning};
 `;
     }
     if (this.leading) {
-      e += `	leading: ${this.leading};
+      css += `	leading: ${this.leading};
 `;
     }
     if (this.letterSpacing) {
-      e += `	letter-spacing: ${this.letterSpacing};
+      css += `	letter-spacing: ${this.letterSpacing};
 `;
     }
     if (this.textDecoration) {
-      e += `	text-decoration: ${this.textDecoration};
+      css += `	text-decoration: ${this.textDecoration};
 `;
     }
     if (this.textIndent) {
-      e += `	text-indent: ${this.textIndent};
+      css += `	text-indent: ${this.textIndent};
 `;
     }
     if (this.antiAliasType) {
-      e += `	anti-alias-type: ${this.antiAliasType};
+      css += `	anti-alias-type: ${this.antiAliasType};
 `;
     }
     if (this.sharpness) {
-      e += `	sharpness: ${this.sharpness};
+      css += `	sharpness: ${this.sharpness};
 `;
     }
     if (this.thickness) {
-      e += `	thickness: ${this.thickness};
+      css += `	thickness: ${this.thickness};
 `;
     }
     if (this.etchingColor) {
-      e += `	etching-color: #${String(this.etchingColor)};
+      css += `	etching-color: #${String(this.etchingColor)};
 `;
     }
     if (this.etchingPosition) {
-      e += `	etching-direction: ${this.etchingPosition};
+      css += `	etching-direction: ${this.etchingPosition};
 `;
     }
-    e += "}";
-    return e;
+    css += "}";
+    return css;
   }
   equals(textStyle) {
     return (

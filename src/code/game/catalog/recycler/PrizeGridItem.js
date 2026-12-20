@@ -5,40 +5,46 @@ var PrizeGridItem = class extends ProductGridItem {
   constructor(catalog) {
     super(catalog);
   }
-  initProductIcon(roomEngine, t, r, a = "") {
+  initProductIcon(roomEngine, productItemType, productItemTypeId, extraData = "") {
     if (roomEngine == null) return;
-    let s = null;
-    let o = null;
-    switch (t) {
+    let iconImage = null;
+    let iconResult = null;
+    switch (productItemType) {
       case ProductTypeEnum.PRODUCT_TYPE_STUFF:
-        o = roomEngine.getFurnitureIcon(r, this);
+        iconResult = roomEngine.getFurnitureIcon(productItemTypeId, this);
         break;
       case ProductTypeEnum.PRODUCT_TYPE_ITEM:
-        o = roomEngine.getWallItemIcon(r, this, a);
+        iconResult = roomEngine.getWallItemIcon(productItemTypeId, this, extraData);
         break;
       case ProductTypeEnum.PRODUCT_TYPE_CHAT_STYLE: {
-        let d = this.catalog?.freeFlowChat?.chatStyleLibrary?.getStyle(r)?.selectorPreview?.clone() ?? null;
-        if (d != null) {
-          s = new BitmapData(Math.max(1, Math.floor(d.width / 2)), Math.max(1, Math.floor(d.height / 2)), true, 0);
-          s.draw(d, new FlashMatrix(0.5, 0, 0, 0.5), null, null, null, true);
-          d.dispose();
+        let preview =
+          this.catalog?.freeFlowChat?.chatStyleLibrary?.getStyle(productItemTypeId)?.selectorPreview?.clone() ?? null;
+        if (preview != null) {
+          iconImage = new BitmapData(
+            Math.max(1, Math.floor(preview.width / 2)),
+            Math.max(1, Math.floor(preview.height / 2)),
+            true,
+            0,
+          );
+          iconImage.draw(preview, new FlashMatrix(0.5, 0, 0, 0.5), null, null, null, true);
+          preview.dispose();
         }
         break;
       }
       default:
         return;
     }
-    if (o?.data != null) {
-      s = o.data;
+    if (iconResult?.data != null) {
+      iconImage = iconResult.data;
     }
-    if (s != null) {
-      this.setIconImage(s, true);
+    if (iconImage != null) {
+      this.setIconImage(iconImage, true);
     }
   }
-  imageReady(e, bitmapData) {
+  imageReady(imageId, bitmapData) {
     if (!this.disposed) {
       this.setIconImage(bitmapData, true);
     }
   }
-  imageFailed(e) {}
+  imageFailed(imageId) {}
 };

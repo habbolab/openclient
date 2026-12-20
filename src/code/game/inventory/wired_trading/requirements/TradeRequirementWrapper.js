@@ -5,19 +5,19 @@ var TradeRequirementWrapper = class {
       this._wallItemTypeIds = new Set();
       this._floorItemTypeIds = new Set();
       this._legacyPosterIds = new Set();
-      for (let t of this._requirements.rules.youGiveRule)
-        for (let r of t.nodes ?? [])
-          if (r.type === TradeRequirementNode.TYPE_COIN) {
+      for (let rule of this._requirements.rules.youGiveRule)
+        for (let node of rule.nodes ?? [])
+          if (node.type === TradeRequirementNode.TYPE_COIN) {
             this._canOfferCreditFurni = true;
           } else {
-            if (r.type === TradeRequirementNode.TYPE_FURNI && r.itemType != null) {
-              if (r.itemType.isWallItem) {
-                if (r.itemType.legacyPosterId.length > 0) {
-                  this._legacyPosterIds.add(r.itemType.legacyPosterId);
+            if (node.type === TradeRequirementNode.TYPE_FURNI && node.itemType != null) {
+              if (node.itemType.isWallItem) {
+                if (node.itemType.legacyPosterId.length > 0) {
+                  this._legacyPosterIds.add(node.itemType.legacyPosterId);
                 }
-                this._wallItemTypeIds.add(r.itemType.typeId);
+                this._wallItemTypeIds.add(node.itemType.typeId);
               } else {
-                this._floorItemTypeIds.add(r.itemType.typeId);
+                this._floorItemTypeIds.add(node.itemType.typeId);
               }
             }
           }
@@ -41,13 +41,14 @@ var TradeRequirementWrapper = class {
   }
   canOfferNormalFurni(groupItem) {
     if (this._wallItemTypeIds == null || this._floorItemTypeIds == null || this._legacyPosterIds == null) return false;
-    let t = groupItem.peek();
-    return t == null
+    let furniItem = groupItem.peek();
+    return furniItem == null
       ? false
-      : t.isWallItem
-        ? t.category === FurniCategory.POSTER && !this._legacyPosterIds.has(t.stuffData.getLegacyString())
+      : furniItem.isWallItem
+        ? furniItem.category === FurniCategory.POSTER &&
+          !this._legacyPosterIds.has(furniItem.stuffData.getLegacyString())
           ? false
-          : this._wallItemTypeIds.has(t.type)
-        : this._floorItemTypeIds.has(t.type);
+          : this._wallItemTypeIds.has(furniItem.type)
+        : this._floorItemTypeIds.has(furniItem.type);
   }
 };

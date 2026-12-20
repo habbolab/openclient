@@ -4,8 +4,8 @@ var GuideSessionGuideDecidesMessageComposer = class {
   }
   _data = [];
   _disposed = false;
-  constructor(e) {
-    this._data.push(e);
+  constructor(accepted) {
+    this._data.push(accepted);
   }
   get disposed() {
     return this._disposed;

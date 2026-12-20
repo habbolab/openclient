@@ -11,7 +11,7 @@ var JukeboxPlayListController = class JukeboxPlayListController {
         JukeboxPlayListController.wrapMessageListener(this.onJukeboxPlayListFullMessage),
       ),
     ];
-    for (let s of this._messageEvents) this._connection?.addMessageEvent(s);
+    for (let messageEvent of this._messageEvents) this._connection?.addMessageEvent(messageEvent);
     this._events?.addEventListener?.(SoundCompleteEvent.TRAX_SONG_COMPLETE, this.onSongFinishedPlayingEvent);
     this._musicController?.events.addEventListener?.(
       SongInfoReceivedEvent.TRAX_SONG_INFO_RECEIVED,
@@ -58,9 +58,9 @@ var JukeboxPlayListController = class JukeboxPlayListController {
       this._musicController = null;
       this._soundManager = null;
       if (this._connection != null)
-        for (let e of this._messageEvents) {
-          this._connection.removeMessageEvent(e);
-          e.dispose();
+        for (let messageEvent of this._messageEvents) {
+          this._connection.removeMessageEvent(messageEvent);
+          messageEvent.dispose();
         }
       this._messageEvents = [];
       this._connection = null;
@@ -78,82 +78,82 @@ var JukeboxPlayListController = class JukeboxPlayListController {
   requestPlayList() {
     this._connection?.send(new GetJukeboxPlayListMessageComposer());
   }
-  getEntry(e) {
-    return e < 0 || e >= this._entries.length ? null : (this._entries[e] ?? null);
+  getEntry(index) {
+    return index < 0 || index >= this._entries.length ? null : (this._entries[index] ?? null);
   }
-  static wrapMessageListener(e) {
-    return (...t) => {
-      e(t[0]);
+  static wrapMessageListener(listener) {
+    return (...args) => {
+      listener(args[0]);
     };
   }
-  onSongFinishedPlayingEvent = __name((e) => {}, "onSongFinishedPlayingEvent");
-  onNowPlayingMessage = __name((e) => {
-    let t = e;
-    let r = ClassUtils.getParserAs(t, NowPlayingMessageParser);
-    if (r != null) {
-      if (r.currentSongId >= 0) {
+  onSongFinishedPlayingEvent = __name((event) => {}, "onSongFinishedPlayingEvent");
+  onNowPlayingMessage = __name((event) => {
+    let message = event;
+    let parser = ClassUtils.getParserAs(message, NowPlayingMessageParser);
+    if (parser != null) {
+      if (parser.currentSongId >= 0) {
         this._isPlaying = true;
         this._musicController?.playSong(
-          r.currentSongId,
+          parser.currentSongId,
           HabboMusicPrioritiesEnum.PRIORITY_ROOM_PLAYLIST,
-          r.syncCount / 1e3,
+          parser.syncCount / 1e3,
           0,
           1,
           1,
         );
-        this._nowPlayingSongId = r.currentSongId;
+        this._nowPlayingSongId = parser.currentSongId;
       } else {
         if (this._isPlaying) {
           this.stopPlaying();
         }
       }
-      if (r.nextSongId >= 0) {
-        this._musicController?.addSongInfoRequest(r.nextSongId);
+      if (parser.nextSongId >= 0) {
+        this._musicController?.addSongInfoRequest(parser.nextSongId);
       }
-      this._playPosition = r.currentPosition;
+      this._playPosition = parser.currentPosition;
       this._soundManager?.events.dispatchEvent?.(
         new NowPlayingEvent(
           NowPlayingEvent.NOW_PLAYING_SONG_CHANGED,
           HabboMusicPrioritiesEnum.PRIORITY_ROOM_PLAYLIST,
-          r.currentSongId,
-          r.currentPosition,
+          parser.currentSongId,
+          parser.currentPosition,
         ),
       );
     }
   }, "onNowPlayingMessage");
-  onJukeboxSongDisksMessage = __name((e) => {
-    let t = e;
-    let r = ClassUtils.getParserAs(t, JukeboxSongDisksMessageParser);
-    if (r != null) {
+  onJukeboxSongDisksMessage = __name((event) => {
+    let message = event;
+    let parser = ClassUtils.getParserAs(message, JukeboxSongDisksMessageParser);
+    if (parser != null) {
       this._entries = [];
-      for (let i = 0; i < r.songDisks.length; i++) {
-        let withIndex = r.songDisks.getWithIndex(i) ?? -1;
-        let key = r.songDisks.getKey(i) ?? -1;
-        let d = this._musicController?.getSongInfo(withIndex);
-        if (d == null) {
-          d = new SongDataEntry(withIndex, -1, "", "", null);
+      for (let i = 0; i < parser.songDisks.length; i++) {
+        let withIndex = parser.songDisks.getWithIndex(i) ?? -1;
+        let key = parser.songDisks.getKey(i) ?? -1;
+        let entry = this._musicController?.getSongInfo(withIndex);
+        if (entry == null) {
+          entry = new SongDataEntry(withIndex, -1, "", "", null);
           if (!this._missingSongInfo.includes(withIndex)) {
             this._missingSongInfo.push(withIndex);
             this._musicController?.requestSongInfoWithoutSamples(withIndex);
           }
         }
-        d.diskId = key;
-        this._entries.push(d);
+        entry.diskId = key;
+        this._entries.push(entry);
       }
       if (this._missingSongInfo.length === 0) {
         this._events?.dispatchEvent?.(new PlayListStatusEvent(PlayListStatusEvent.PLAY_LIST_UPDATED));
       }
     }
   }, "onJukeboxSongDisksMessage");
-  onJukeboxPlayListFullMessage = __name((e) => {
+  onJukeboxPlayListFullMessage = __name((event) => {
     this._events?.dispatchEvent?.(new PlayListStatusEvent(PlayListStatusEvent.PLAY_LIST_FULL));
   }, "onJukeboxPlayListFullMessage");
-  onSongInfoReceivedEvent = __name((e) => {
+  onSongInfoReceivedEvent = __name((event) => {
     for (let i = 0; i < this.length; i++) {
-      let a = this._entries[i];
-      if (a?.id === e.id) {
-        let diskId = a.diskId;
-        let songInfo = this._musicController?.getSongInfo(e.id);
+      let entry = this._entries[i];
+      if (entry?.id === event.id) {
+        let diskId = entry.diskId;
+        let songInfo = this._musicController?.getSongInfo(event.id);
         if (songInfo != null) {
           songInfo.diskId = diskId;
           this._entries[i] = songInfo;
@@ -161,7 +161,7 @@ var JukeboxPlayListController = class JukeboxPlayListController {
         break;
       }
     }
-    let index = this._missingSongInfo.indexOf(e.id);
+    let index = this._missingSongInfo.indexOf(event.id);
     if (index >= 0) {
       this._missingSongInfo.splice(index, 1);
     }

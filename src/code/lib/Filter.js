@@ -11,46 +11,46 @@ var initFilter = __esm(() => {
     static {
       __name(this, "_Filter");
     }
-    constructor(e) {
-      e = { ...Filter.defaultOptions, ...e };
-      super(e);
+    constructor(options) {
+      options = { ...Filter.defaultOptions, ...options };
+      super(options);
       this.enabled = true;
       this._state = StateExport.for2d();
-      this.blendMode = e.blendMode;
-      this.padding = e.padding;
-      if (typeof e.antialias == "boolean") {
-        this.antialias = e.antialias ? "on" : "off";
+      this.blendMode = options.blendMode;
+      this.padding = options.padding;
+      if (typeof options.antialias == "boolean") {
+        this.antialias = options.antialias ? "on" : "off";
       } else {
-        this.antialias = e.antialias;
+        this.antialias = options.antialias;
       }
-      this.resolution = e.resolution;
-      this.blendRequired = e.blendRequired;
-      this.clipToViewport = e.clipToViewport;
+      this.resolution = options.resolution;
+      this.blendRequired = options.blendRequired;
+      this.clipToViewport = options.clipToViewport;
       this.addResource("uTexture", 0, 1);
-      if (e.blendRequired) {
+      if (options.blendRequired) {
         this.addResource("uBackTexture", 0, 3);
       }
     }
-    apply(e, t, r, a) {
-      e.applyFilter(this, t, r, a);
+    apply(filterSystem, input, output, clearMode) {
+      filterSystem.applyFilter(this, input, output, clearMode);
     }
     get blendMode() {
       return this._state.blendMode;
     }
-    set blendMode(e) {
-      this._state.blendMode = e;
+    set blendMode(value) {
+      this._state.blendMode = value;
     }
-    static from(e) {
-      let { gpu: t, gl: r, ...a } = e;
-      let s;
-      let o;
-      if (t) {
-        s = GpuProgram.from(t);
+    static from(options) {
+      let { gpu: gpuSource, gl: glSource, ...rest } = options;
+      let gpuProgram;
+      let glProgram;
+      if (gpuSource) {
+        gpuProgram = GpuProgram.from(gpuSource);
       }
-      if (r) {
-        o = GlProgramExport.from(r);
+      if (glSource) {
+        glProgram = GlProgramExport.from(glSource);
       }
-      return new Filter({ gpuProgram: s, glProgram: o, ...a });
+      return new Filter({ gpuProgram, glProgram, ...rest });
     }
   };
   Filter.defaultOptions = {

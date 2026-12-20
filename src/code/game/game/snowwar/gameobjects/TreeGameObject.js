@@ -33,8 +33,8 @@ var TreeGameObject = class TreeGameObject extends SnowWarGameObject {
   get numberOfVariables() {
     return TreeGameObjectData.NUMBER_OF_VARIABLES;
   }
-  getVariable(e) {
-    switch (e) {
+  getVariable(variableIndex) {
+    switch (variableIndex) {
       case 0:
         return SnowWarGameObjectData.OBJECT_TYPE_TREE;
       case 1:
@@ -54,7 +54,7 @@ var TreeGameObject = class TreeGameObject extends SnowWarGameObject {
       case 8:
         return this._hits;
       default:
-        throw new Error(`No such variable:${String(e)}`);
+        throw new Error(`No such variable:${String(variableIndex)}`);
     }
   }
   get boundingType() {

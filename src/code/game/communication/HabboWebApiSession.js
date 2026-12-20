@@ -152,7 +152,7 @@ var HabboWebApiSession = class {
   }
   dispose() {
     if (!this._previewerDisposed) {
-      for (let e of Object.values(this._requests)) e.dispose();
+      for (let request of Object.values(this._requests)) request.dispose();
       this._requests = {};
       this._listeners = [];
       this._apiBaseUrl = "";

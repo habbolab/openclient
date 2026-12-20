@@ -87,12 +87,12 @@ var EnvironmentView = class EnvironmentView extends FlashSprite {
     this._selectionMarker.addChild(this._selectedIcon);
     this._selectionMarker.scaleX = EnvironmentView.THUMB_SCALE;
     this._selectionMarker.scaleY = EnvironmentView.THUMB_SCALE;
-    let t = 100;
+    let top = 100;
     for (let i = 0; i < this._environmentImages.length; i++) {
       let flashSprite = new FlashSprite();
-      let s = this._environmentImages[i];
-      if (s != null) {
-        flashSprite.addChild(s);
+      let image = this._environmentImages[i];
+      if (image != null) {
+        flashSprite.addChild(image);
       }
       this.addChild(flashSprite);
       this._environmentImageContainers.push(flashSprite);
@@ -100,12 +100,12 @@ var EnvironmentView = class EnvironmentView extends FlashSprite {
       flashSprite.addEventListener(FlashMouseEvent.CLICK, this.onEnvironmentClick);
       flashSprite.scaleX = EnvironmentView.THUMB_SCALE;
       flashSprite.scaleY = EnvironmentView.THUMB_SCALE;
-      let o = EnvironmentView.THUMB_SCALE * EnvironmentView.THUMB_SIZE;
-      let d = EnvironmentView.THUMB_SCALE * EnvironmentView.SPACING;
-      let c = i % EnvironmentView.ITEMS_PER_ROW;
-      let f = Math.floor(i / EnvironmentView.ITEMS_PER_ROW);
-      flashSprite.x = c * o + c * d;
-      flashSprite.y = t + f * o + f * d;
+      let cellSize = EnvironmentView.THUMB_SCALE * EnvironmentView.THUMB_SIZE;
+      let cellSpacing = EnvironmentView.THUMB_SCALE * EnvironmentView.SPACING;
+      let column = i % EnvironmentView.ITEMS_PER_ROW;
+      let row = Math.floor(i / EnvironmentView.ITEMS_PER_ROW);
+      flashSprite.x = column * cellSize + column * cellSpacing;
+      flashSprite.y = top + row * cellSize + row * cellSpacing;
     }
     this._environmentName = LoaderUI.createTextField("Title", 20, 16777215, false, true, false, false);
     this._environmentName.width = 260;
@@ -142,10 +142,10 @@ var EnvironmentView = class EnvironmentView extends FlashSprite {
     }
   }
   chooseEnvironment() {
-    let t = this._environmentImageContainers[this._selectedEnvironmentIndex];
-    if (!(t == null || this._selectionMarker == null)) {
-      this._selectionMarker.x = t.x - (this._selectionMarker.width - t.width) / 2 - 1;
-      this._selectionMarker.y = t.y - (this._selectionMarker.height - t.height) / 2 - 1;
+    let container = this._environmentImageContainers[this._selectedEnvironmentIndex];
+    if (!(container == null || this._selectionMarker == null)) {
+      this._selectionMarker.x = container.x - (this._selectionMarker.width - container.width) / 2 - 1;
+      this._selectionMarker.y = container.y - (this._selectionMarker.height - container.height) / 2 - 1;
       this._selectionMarker.visible = true;
       if (this._loginBtn != null) {
         this._loginBtn.active = true;
@@ -155,30 +155,30 @@ var EnvironmentView = class EnvironmentView extends FlashSprite {
   }
   updateDescription() {
     if (this._environmentName == null || this._context == null) return;
-    let t = this._environmentTypes[this._selectedEnvironmentIndex] ?? "";
-    this._environmentName.text = this._context.getProperty(`connection.info.name.${t}`);
+    let environmentType = this._environmentTypes[this._selectedEnvironmentIndex] ?? "";
+    this._environmentName.text = this._context.getProperty(`connection.info.name.${environmentType}`);
   }
-  onEnvironmentClick = __name((t) => {
-    let currentTarget = t.currentTarget;
+  onEnvironmentClick = __name((event) => {
+    let currentTarget = event.currentTarget;
     this._selectedEnvironmentIndex = Number.parseInt(currentTarget?.name ?? "0", 10) || 0;
     this.chooseEnvironment();
     this._context?.updateEnvironment(this._environmentTypes[this._selectedEnvironmentIndex] ?? "", true);
     this.onAlignElements();
   }, "onEnvironmentClick");
-  onButtonSelect = __name((t) => {
+  onButtonSelect = __name((event) => {
     this._context?.updateEnvironment(this._environmentTypes[this._selectedEnvironmentIndex] ?? "", false);
     this._context?.showScreen(LoginFlow.SCREEN_LOGIN);
   }, "onButtonSelect");
-  onButtonSelectToken = __name((t) => {
+  onButtonSelectToken = __name((event) => {
     this._context?.updateEnvironment(this._environmentTypes[this._selectedEnvironmentIndex] ?? "", false);
     this._context?.showScreen(LoginFlow.SCREEN_SSO_TOKEN);
   }, "onButtonSelectToken");
-  onAddedToStage = __name((t) => {
+  onAddedToStage = __name((event) => {
     let timer = new Timer(20, 1);
     timer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onAlignElements);
     timer.start();
   }, "onAddedToStage");
-  onAlignElements = __name((t = null) => {
+  onAlignElements = __name((event = null) => {
     if (!(this._infoBalloon == null || this._useTicketButton == null)) {
       LoaderUI.alignAnchors(this, 0, LoaderUI.ANCHOR_CENTRE, this._infoBalloon);
       if (this._loginBtn != null) {

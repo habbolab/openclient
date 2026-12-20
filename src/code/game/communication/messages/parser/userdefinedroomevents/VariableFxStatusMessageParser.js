@@ -8,26 +8,37 @@ var VariableFxStatusMessageParser = class {
     return true;
   }
   parse(wrapper) {
-    let t = wrapper.readBoolean();
+    let isInitialize = wrapper.readBoolean();
     let count = wrapper.readInteger();
     this._statuses = [];
     for (let i = 0; i < count; i++) {
-      let s = wrapper.readString();
-      let o = wrapper.readBoolean() || t;
-      let d = wrapper.readBoolean();
-      let c = wrapper.readInteger();
-      let f = wrapper.readLong();
-      let l = wrapper.readBoolean();
-      let b = null;
-      let _ = null;
-      if (l) {
-        b = wrapper.readLong();
-        _ = wrapper.readLong();
+      let statusKey = wrapper.readString();
+      let isInitializeEntry = wrapper.readBoolean() || isInitialize;
+      let isUserEntity = wrapper.readBoolean();
+      let entityId = wrapper.readInteger();
+      let value = wrapper.readLong();
+      let hasOverrides = wrapper.readBoolean();
+      let overrideMinValue = null;
+      let overrideMaxValue = null;
+      if (hasOverrides) {
+        overrideMinValue = wrapper.readLong();
+        overrideMaxValue = wrapper.readLong();
       }
       let habboMap = new HabboMap();
       let count = wrapper.readInteger();
       for (let j = 0; j < count; j++) habboMap.add(wrapper.readString(), wrapper.readString());
-      this._statuses.push(new VariableFxStatusUpdateData(s, o, d, c, f, b, _, habboMap));
+      this._statuses.push(
+        new VariableFxStatusUpdateData(
+          statusKey,
+          isInitializeEntry,
+          isUserEntity,
+          entityId,
+          value,
+          overrideMinValue,
+          overrideMaxValue,
+          habboMap,
+        ),
+      );
     }
     return true;
   }

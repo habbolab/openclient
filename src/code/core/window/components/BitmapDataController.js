@@ -17,34 +17,60 @@ var BitmapDataController = class extends WindowController {
   _wrapX = false;
   _wrapY = false;
   _rotation = 0;
-  constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
-    let propertyDefaults = s.getWindowFactory().getThemeManager().getPropertyDefaults(r);
-    let p = PivotPoint.pivotFromName(String(propertyDefaults.get(PropertyKeys.PIVOT_POINT).value));
-    let m = !!propertyDefaults.get(PropertyKeys.STRETCHED_X).value;
-    let v = !!propertyDefaults.get(PropertyKeys.STRETCHED_Y).value;
-    let w = Number(propertyDefaults.get(PropertyKeys.ZOOM_X).value);
-    let I = Number(propertyDefaults.get(PropertyKeys.ZOOM_Y).value);
-    let C = !!propertyDefaults.get(PropertyKeys.WRAP_X).value;
-    let W = !!propertyDefaults.get(PropertyKeys.WRAP_Y).value;
-    let T = !!propertyDefaults.get(PropertyKeys.FLIP_X).value;
-    let k = !!propertyDefaults.get(PropertyKeys.FLIP_Y).value;
-    let S = Number(propertyDefaults.get(PropertyKeys.ROTATION).value);
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure = null,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
+    let propertyDefaults = context.getWindowFactory().getThemeManager().getPropertyDefaults(style);
+    let pivot = PivotPoint.pivotFromName(String(propertyDefaults.get(PropertyKeys.PIVOT_POINT).value));
+    let stretchedX = !!propertyDefaults.get(PropertyKeys.STRETCHED_X).value;
+    let stretchedY = !!propertyDefaults.get(PropertyKeys.STRETCHED_Y).value;
+    let zoomX = Number(propertyDefaults.get(PropertyKeys.ZOOM_X).value);
+    let zoomY = Number(propertyDefaults.get(PropertyKeys.ZOOM_Y).value);
+    let wrapX = !!propertyDefaults.get(PropertyKeys.WRAP_X).value;
+    let wrapY = !!propertyDefaults.get(PropertyKeys.WRAP_Y).value;
+    let flipX = !!propertyDefaults.get(PropertyKeys.FLIP_X).value;
+    let flipY = !!propertyDefaults.get(PropertyKeys.FLIP_Y).value;
+    let rotation = Number(propertyDefaults.get(PropertyKeys.ROTATION).value);
     this._bitmapData = null;
-    this._pivot = p;
-    this._stretchedX = m;
-    this._stretchedY = v;
-    this._zoomX = w;
-    this._zoomY = I;
+    this._pivot = pivot;
+    this._stretchedX = stretchedX;
+    this._stretchedY = stretchedY;
+    this._zoomX = zoomX;
+    this._zoomY = zoomY;
     this._greyscale = false;
     this._etchingColor = 0;
     this._etchingPoint = new FlashPoint(0, -1);
     this._fitSizeToContents = false;
-    this._flipX = T;
-    this._flipY = k;
-    this._wrapX = C;
-    this._wrapY = W;
-    this._rotation = S;
-    super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
+    this._flipX = flipX;
+    this._flipY = flipY;
+    this._wrapX = wrapX;
+    this._wrapY = wrapY;
+    this._rotation = rotation;
+    super.constructWindow(
+      name,
+      type,
+      style,
+      param,
+      context,
+      rectangle,
+      parent,
+      procedure,
+      properties,
+      tags,
+      id,
+      dynamicStyle,
+    );
   }
   dispose() {
     this._bitmapData = null;
@@ -107,9 +133,9 @@ var BitmapDataController = class extends WindowController {
   get etchingPoint() {
     return this._etchingPoint ?? (this._etchingPoint = new FlashPoint(0, -1));
   }
-  set etching(e) {
-    this.etchingColor = Number(e[0] ?? 0);
-    this._etchingPoint = new FlashPoint(Number(e[1] ?? 0), Number(e[2] ?? 0));
+  set etching(etching) {
+    this.etchingColor = Number(etching[0] ?? 0);
+    this._etchingPoint = new FlashPoint(Number(etching[1] ?? 0), Number(etching[2] ?? 0));
   }
   get wrapX() {
     return this._wrapX;
@@ -148,65 +174,65 @@ var BitmapDataController = class extends WindowController {
     }
   }
   get properties() {
-    let e = [...super.properties];
-    e.push(this.createProperty(PropertyKeys.PIVOT_POINT, PivotPoint.PIVOT_NAMES[this._pivot]));
-    e.push(this.createProperty(PropertyKeys.STRETCHED_X, this._stretchedX));
-    e.push(this.createProperty(PropertyKeys.STRETCHED_Y, this._stretchedY));
-    e.push(this.createProperty(PropertyKeys.WRAP_X, this._wrapX));
-    e.push(this.createProperty(PropertyKeys.WRAP_Y, this._wrapY));
-    e.push(this.createProperty(PropertyKeys.FLIP_X, this._flipX));
-    e.push(this.createProperty(PropertyKeys.FLIP_Y, this._flipY));
-    e.push(this.createProperty(PropertyKeys.ZOOM_X, this._zoomX));
-    e.push(this.createProperty(PropertyKeys.ZOOM_Y, this._zoomY));
-    e.push(this.createProperty(PropertyKeys.GREYSCALE, this._greyscale));
-    e.push(this.createProperty(PropertyKeys.ETCHING_COLOR, this._etchingColor));
-    e.push(this.createProperty(PropertyKeys.FIT_SIZE_TO_CONTENTS, this._fitSizeToContents));
-    e.push(this.createProperty(PropertyKeys.ROTATION, this._rotation));
-    return e;
+    let properties = [...super.properties];
+    properties.push(this.createProperty(PropertyKeys.PIVOT_POINT, PivotPoint.PIVOT_NAMES[this._pivot]));
+    properties.push(this.createProperty(PropertyKeys.STRETCHED_X, this._stretchedX));
+    properties.push(this.createProperty(PropertyKeys.STRETCHED_Y, this._stretchedY));
+    properties.push(this.createProperty(PropertyKeys.WRAP_X, this._wrapX));
+    properties.push(this.createProperty(PropertyKeys.WRAP_Y, this._wrapY));
+    properties.push(this.createProperty(PropertyKeys.FLIP_X, this._flipX));
+    properties.push(this.createProperty(PropertyKeys.FLIP_Y, this._flipY));
+    properties.push(this.createProperty(PropertyKeys.ZOOM_X, this._zoomX));
+    properties.push(this.createProperty(PropertyKeys.ZOOM_Y, this._zoomY));
+    properties.push(this.createProperty(PropertyKeys.GREYSCALE, this._greyscale));
+    properties.push(this.createProperty(PropertyKeys.ETCHING_COLOR, this._etchingColor));
+    properties.push(this.createProperty(PropertyKeys.FIT_SIZE_TO_CONTENTS, this._fitSizeToContents));
+    properties.push(this.createProperty(PropertyKeys.ROTATION, this._rotation));
+    return properties;
   }
-  set properties(e) {
-    for (let t of e)
-      switch (t.key) {
+  set properties(properties) {
+    for (let property of properties)
+      switch (property.key) {
         case PropertyKeys.PIVOT_POINT:
-          this._pivot = PivotPoint.pivotFromName(String(t.value));
+          this._pivot = PivotPoint.pivotFromName(String(property.value));
           break;
         case PropertyKeys.STRETCHED_X:
-          this._stretchedX = !!t.value;
+          this._stretchedX = !!property.value;
           break;
         case PropertyKeys.STRETCHED_Y:
-          this._stretchedY = !!t.value;
+          this._stretchedY = !!property.value;
           break;
         case PropertyKeys.ZOOM_X:
-          this._zoomX = Number(t.value);
+          this._zoomX = Number(property.value);
           break;
         case PropertyKeys.ZOOM_Y:
-          this._zoomY = Number(t.value);
+          this._zoomY = Number(property.value);
           break;
         case PropertyKeys.WRAP_X:
-          this._wrapX = !!t.value;
+          this._wrapX = !!property.value;
           break;
         case PropertyKeys.WRAP_Y:
-          this._wrapY = !!t.value;
+          this._wrapY = !!property.value;
           break;
         case PropertyKeys.FLIP_X:
-          this._flipX = !!t.value;
+          this._flipX = !!property.value;
           break;
         case PropertyKeys.FLIP_Y:
-          this._flipY = !!t.value;
+          this._flipY = !!property.value;
           break;
         case PropertyKeys.GREYSCALE:
-          this._greyscale = !!t.value;
+          this._greyscale = !!property.value;
           break;
         case PropertyKeys.ETCHING_COLOR:
-          this._etchingColor = Number(t.value);
+          this._etchingColor = Number(property.value);
           break;
         case PropertyKeys.FIT_SIZE_TO_CONTENTS:
-          this.fitSizeToContents = t.value;
+          this.fitSizeToContents = property.value;
           break;
         case PropertyKeys.ROTATION:
-          this._rotation = Number(t.value);
+          this._rotation = Number(property.value);
           break;
       }
-    super.properties = e;
+    super.properties = properties;
   }
 };

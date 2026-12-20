@@ -10,7 +10,7 @@ var GestureAgentService = class {
   _callback = null;
   _deltaX = 0;
   _deltaY = 0;
-  operate = __name((...e) => {
+  operate = __name((...args) => {
     this._deltaX *= 0.75;
     this._deltaY *= 0.75;
     if (Math.abs(this._deltaX) <= 1 && Math.abs(this._deltaY) <= 1) {
@@ -23,7 +23,7 @@ var GestureAgentService = class {
       }
     }
   }, "operate");
-  clientWindowDestroyed = __name((...e) => {
+  clientWindowDestroyed = __name((...args) => {
     if (this._window !== null) {
       this.end(this._window);
     }

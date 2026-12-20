@@ -2,17 +2,17 @@ var DerSet = class extends Sequence {
   static {
     __name(this, "Set");
   }
-  constructor(e = 49, t = 0) {
-    super(e, t);
+  constructor(typeValue = 49, lengthValue = 0) {
+    super(typeValue, lengthValue);
   }
   toString() {
     let indent = DER.indent;
     DER.indent += "    ";
-    let t = this.join(`
+    let childrenText = this.join(`
 `);
     DER.indent = indent;
     return `${DER.indent}Set[${this.typeValue}][${this.lengthValue}][
-${t}
+${childrenText}
 ${indent}]`;
   }
 };

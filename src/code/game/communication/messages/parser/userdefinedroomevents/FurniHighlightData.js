@@ -8,13 +8,13 @@ var FurniHighlightData = class {
   _color;
   _animationMode;
   _easingMode;
-  constructor(e, t, r, a, s, o) {
-    this._furniId = e | 0;
-    this._highlightType = t | 0;
-    this._strength = r | 0;
-    this._color = a | 0;
-    this._animationMode = s | 0;
-    this._easingMode = o | 0;
+  constructor(furniId, highlightType, strength, color, animationMode, easingMode) {
+    this._furniId = furniId | 0;
+    this._highlightType = highlightType | 0;
+    this._strength = strength | 0;
+    this._color = color | 0;
+    this._animationMode = animationMode | 0;
+    this._easingMode = easingMode | 0;
   }
   get furniId() {
     return this._furniId;

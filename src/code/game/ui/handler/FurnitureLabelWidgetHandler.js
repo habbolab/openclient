@@ -44,14 +44,16 @@ var FurnitureLabelWidgetHandler = class {
   get canModify() {
     return this._container?.wiredMenu?.hasWritePermission ?? false;
   }
-  saveLabel(e, t) {
+  saveLabel(furnitureId, text) {
     if (this.canModify) {
-      this._container.connection.send(new SetFurnitureLabelDataMessageComposer(e, t));
+      this._container.connection.send(new SetFurnitureLabelDataMessageComposer(furnitureId, text));
     }
   }
-  saveLabelSettings(e, t, r, a) {
+  saveLabelSettings(furnitureId, color, visibility, alwaysOpen) {
     if (this.canModify) {
-      this._container.connection.send(new SetFurnitureLabelSettingsMessageComposer(e, t, r, a));
+      this._container.connection.send(
+        new SetFurnitureLabelSettingsMessageComposer(furnitureId, color, visibility, alwaysOpen),
+      );
     }
   }
   getWidgetMessages() {

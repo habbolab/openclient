@@ -10,9 +10,10 @@ var FurnitureMannequinLogic = class FurnitureMannequinLogic extends FurnitureLog
   }
   processUpdateMessage(roomObjectUpdateMessage) {
     super.processUpdateMessage(roomObjectUpdateMessage);
-    let t = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
-    if (t != null && t.data != null && this.object != null) {
-      t.data.writeRoomObjectModel(this.object.getModelController());
+    let dataUpdateMessage =
+      roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
+    if (dataUpdateMessage != null && dataUpdateMessage.data != null && this.object != null) {
+      dataUpdateMessage.data.writeRoomObjectModel(this.object.getModelController());
       this.setObjectVariables();
     }
   }

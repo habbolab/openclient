@@ -1,6 +1,6 @@
 var GameClickTarget = class GameClickTarget {
-  constructor(e) {
-    this.id = e;
+  constructor(id) {
+    this.id = id;
   }
   static {
     __name(this, "GameClickTarget");
@@ -22,7 +22,7 @@ var GameClickTarget = class GameClickTarget {
   animate(roomObjectSprite) {
     return false;
   }
-  update(roomObjectSprite, t) {
+  update(roomObjectSprite, scale) {
     if (roomObjectSprite == null) return;
     let texture = GameClickTarget.getTexture();
     if (texture == null) {
@@ -41,28 +41,28 @@ var GameClickTarget = class GameClickTarget {
     if (this._texture != null) return this._texture;
     let applicationRenderer = getApplicationRenderer();
     if (applicationRenderer?.render == null) return null;
-    let t = RenderTexture.create({ width: GameClickTarget.WIDTH, height: GameClickTarget.HEIGHT });
+    let renderTexture = RenderTexture.create({ width: GameClickTarget.WIDTH, height: GameClickTarget.HEIGHT });
     let sprite = new Sprite(Texture.WHITE);
     sprite.width = GameClickTarget.WIDTH;
     sprite.height = GameClickTarget.HEIGHT;
-    applicationRenderer.render({ container: sprite, target: t, clear: true });
+    applicationRenderer.render({ container: sprite, target: renderTexture, clear: true });
     sprite.destroy();
-    let source = t.source;
+    let source = renderTexture.source;
     if (source != null) {
       source.hitMask = void 0;
       source._alphaHitMaskProvider = () =>
         GameClickTarget.createFilledHitMap(GameClickTarget.WIDTH, GameClickTarget.HEIGHT);
     }
-    this._texture = t;
+    this._texture = renderTexture;
     return this._texture;
   }
-  static createFilledHitMap(e, t) {
-    let r = Math.max(1, e) * Math.max(1, t);
-    let uint32Array = new Uint32Array(Math.ceil(r / 32));
-    for (let i = 0; i < r; i++) {
-      let o = i % 32;
-      let d = (i / 32) | 0;
-      uint32Array[d] |= 1 << o;
+  static createFilledHitMap(width, height) {
+    let bitCount = Math.max(1, width) * Math.max(1, height);
+    let uint32Array = new Uint32Array(Math.ceil(bitCount / 32));
+    for (let i = 0; i < bitCount; i++) {
+      let bitIndex = i % 32;
+      let wordIndex = (i / 32) | 0;
+      uint32Array[wordIndex] |= 1 << bitIndex;
     }
     return uint32Array;
   }

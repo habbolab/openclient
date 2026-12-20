@@ -19,10 +19,10 @@ var RoomQueueSet = class {
   get queueTypes() {
     return this._queues.getKeys();
   }
-  getQueueSize(e) {
-    return this._queues.getValue(e) ?? 0;
+  getQueueSize(queueType) {
+    return this._queues.getValue(queueType) ?? 0;
   }
-  addQueue(e, t) {
-    this._queues.add(e, t);
+  addQueue(queueType, queueSize) {
+    this._queues.add(queueType, queueSize);
   }
 };

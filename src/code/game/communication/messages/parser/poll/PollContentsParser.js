@@ -41,10 +41,10 @@ var PollContentsParser = class {
     this._numQuestions = wrapper.readInteger();
     this._questionArray = [];
     for (let i = 0; i < this._numQuestions; i++) {
-      let r = this.parseQuestion(wrapper);
+      let pollQuestion = this.parseQuestion(wrapper);
       let count = wrapper.readInteger();
-      for (let j = 0; j < count; j++) r.children.push(this.parseQuestion(wrapper));
-      this._questionArray.push(r);
+      for (let j = 0; j < count; j++) pollQuestion.children.push(this.parseQuestion(wrapper));
+      this._questionArray.push(pollQuestion);
     }
     this._npsPoll = wrapper.readBoolean();
     return true;

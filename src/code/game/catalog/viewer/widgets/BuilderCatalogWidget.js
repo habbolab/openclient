@@ -1,6 +1,6 @@
 var BuilderCatalogWidget = class extends CatalogWidget {
-  constructor(t, catalog) {
-    super(t);
+  constructor(window, catalog) {
+    super(window);
     this._catalog = catalog;
   }
   static {
@@ -41,15 +41,15 @@ var BuilderCatalogWidget = class extends CatalogWidget {
   onYouAreOwner = __name(() => {
     this.updateButtons(true);
   }, "onYouAreOwner");
-  onSelectProduct = __name((t) => {
-    this._offer = t.offer;
+  onSelectProduct = __name((event) => {
+    this._offer = event.offer;
     this.updateButtons();
   }, "onSelectProduct");
-  windowProcedure = __name((t, r) => {
-    let a = t;
-    let s = r;
-    if (!(a?.type !== WindowMouseEvent.CLICK || s == null || this._offer == null))
-      switch (s.name) {
+  windowProcedure = __name((event, targetWindow) => {
+    let mouseEvent = event;
+    let target = targetWindow;
+    if (!(mouseEvent?.type !== WindowMouseEvent.CLICK || target == null || this._offer == null))
+      switch (target.name) {
         case "place_one":
           this._catalog.requestSelectedItemToMover(null, this._offer);
           break;
@@ -60,18 +60,18 @@ var BuilderCatalogWidget = class extends CatalogWidget {
           break;
       }
   }, "windowProcedure");
-  updateButtons(t = false) {
+  updateButtons(isOwner = false) {
     if (this._window == null || !this._window.visible) return;
-    let r = this._catalog.getBuilderFurniPlaceableStatusForOffer(this._offer);
-    if (r === BuilderFurniPlaceableStatus.NOT_ROOM_OWNER_OR_GROUP_ADMIN && t) {
-      r = BuilderFurniPlaceableStatus.OKAY;
+    let placeableStatus = this._catalog.getBuilderFurniPlaceableStatusForOffer(this._offer);
+    if (placeableStatus === BuilderFurniPlaceableStatus.NOT_ROOM_OWNER_OR_GROUP_ADMIN && isOwner) {
+      placeableStatus = BuilderFurniPlaceableStatus.OKAY;
     }
     let childByName = this._window.findChildByName("place_one");
     let childByName2 = this._window.findChildByName("place_many");
     let childByName3 = this._window.findChildByName("error_container");
-    let d = this._window.findChildByName("error_icon");
-    let c = this._window.findChildByName("error_message");
-    if (r === BuilderFurniPlaceableStatus.OKAY) {
+    let errorIcon = this._window.findChildByName("error_icon");
+    let errorMessage = this._window.findChildByName("error_message");
+    if (placeableStatus === BuilderFurniPlaceableStatus.OKAY) {
       childByName?.enable();
       childByName2?.enable();
       if (childByName3 != null) {
@@ -80,7 +80,10 @@ var BuilderCatalogWidget = class extends CatalogWidget {
       return;
     }
     switch (
-      (childByName?.disable(), childByName2?.disable(), childByName3 != null && (childByName3.visible = true), r)
+      (childByName?.disable(),
+      childByName2?.disable(),
+      childByName3 != null && (childByName3.visible = true),
+      placeableStatus)
     ) {
       case BuilderFurniPlaceableStatus.MISSING_OFFER:
         if (childByName3 != null) {
@@ -88,43 +91,43 @@ var BuilderCatalogWidget = class extends CatalogWidget {
         }
         break;
       case BuilderFurniPlaceableStatus.FURNI_LIMIT_REACHED:
-        if (d) {
-          d.assetUri = "icons_builder_error_furnilimit";
+        if (errorIcon) {
+          errorIcon.assetUri = "icons_builder_error_furnilimit";
         }
-        if (c) {
-          c.caption = "${builder.placement_widget.error.limit_reached}";
+        if (errorMessage) {
+          errorMessage.caption = "${builder.placement_widget.error.limit_reached}";
         }
         break;
       case BuilderFurniPlaceableStatus.NOT_IN_ROOM:
-        if (d) {
-          d.assetUri = "icons_builder_error_notroom";
+        if (errorIcon) {
+          errorIcon.assetUri = "icons_builder_error_notroom";
         }
-        if (c) {
-          c.caption = "${builder.placement_widget.error.not_in_room}";
+        if (errorMessage) {
+          errorMessage.caption = "${builder.placement_widget.error.not_in_room}";
         }
         break;
       case BuilderFurniPlaceableStatus.NOT_ROOM_OWNER_OR_GROUP_ADMIN:
-        if (d) {
-          d.assetUri = "icons_builder_error_room";
+        if (errorIcon) {
+          errorIcon.assetUri = "icons_builder_error_room";
         }
-        if (c) {
-          c.caption = "${builder.placement_widget.error.not_group_admin}";
+        if (errorMessage) {
+          errorMessage.caption = "${builder.placement_widget.error.not_group_admin}";
         }
         break;
       case BuilderFurniPlaceableStatus.GUILD_ROOM:
-        if (d) {
-          d.assetUri = "icons_builder_error_grouproom";
+        if (errorIcon) {
+          errorIcon.assetUri = "icons_builder_error_grouproom";
         }
-        if (c) {
-          c.caption = "${builder.placement_widget.error.group_room}";
+        if (errorMessage) {
+          errorMessage.caption = "${builder.placement_widget.error.group_room}";
         }
         break;
       case BuilderFurniPlaceableStatus.VISITORS_IN_ROOM:
-        if (d) {
-          d.assetUri = "icons_builder_error_userinroom";
+        if (errorIcon) {
+          errorIcon.assetUri = "icons_builder_error_userinroom";
         }
-        if (c) {
-          c.caption = "${builder.placement_widget.error.visitors}";
+        if (errorMessage) {
+          errorMessage.caption = "${builder.placement_widget.error.visitors}";
         }
         break;
     }

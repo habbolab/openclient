@@ -1,5 +1,5 @@
-function createUboSyncFunctionSTD40(i) {
-  return compileBufferSync(i, uboSyncFunctionsSTD40, generateArraySyncSTD40);
+function createUboSyncFunctionSTD40(uboElements) {
+  return compileBufferSync(uboElements, uboSyncFunctionsSTD40, generateArraySyncSTD40);
 }
 var initCreateUboSyncFunctionSTD40 = __esm(() => {
   "use strict";

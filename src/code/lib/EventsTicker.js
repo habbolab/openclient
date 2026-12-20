@@ -66,8 +66,8 @@ var initEventsTicker = __esm(() => {
         );
       }
     }
-    _tickerUpdate(e) {
-      this._deltaTime += e.deltaTime;
+    _tickerUpdate(ticker) {
+      this._deltaTime += ticker.deltaTime;
       !(this._deltaTime < this.interactionFrequency) && ((this._deltaTime = 0), this._update());
     }
     destroy() {

@@ -24,13 +24,13 @@ var FloatVerticallyPreset = class extends WiredUIPreset {
   get staticWidth() {
     return this._wrappedPreset.staticWidth;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
     if (this._wrappedPreset.hasStaticWidth()) {
       this._wrappedPreset.resizeToWidth(this._wrappedPreset.staticWidth);
     } else {
-      this._window.width = e;
-      this._wrappedPreset.resizeToWidth(e);
+      this._window.width = width;
+      this._wrappedPreset.resizeToWidth(width);
     }
   }
   get childPresets() {

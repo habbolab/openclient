@@ -6,8 +6,8 @@ var SnowWarGameObject = class {
   _gameObjectId = -1;
   _isGhost = false;
   _disposed = false;
-  constructor(e, isGhost) {
-    this._gameObjectId = isGhost ? -e : e;
+  constructor(gameObjectId, isGhost) {
+    this._gameObjectId = isGhost ? -gameObjectId : gameObjectId;
     this._isGhost = isGhost;
   }
   dispose() {
@@ -25,7 +25,7 @@ var SnowWarGameObject = class {
   get numberOfVariables() {
     return -1;
   }
-  getVariable(e) {
+  getVariable(variableIndex) {
     return -1;
   }
   get gameObjectId() {

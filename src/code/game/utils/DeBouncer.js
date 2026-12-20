@@ -7,15 +7,15 @@ var DeBouncer = class {
   _disposed = false;
   _timer;
   _callback;
-  constructor(e, tolerateImmediateTimeout, callback) {
+  constructor(delay, tolerateImmediateTimeout, callback) {
     this._tolerateImmediateTimeout = tolerateImmediateTimeout;
     this._callback = callback;
-    this._timer = new Timer(e, 1);
+    this._timer = new Timer(delay, 1);
     this._timer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onDebounceTimerCompleteBound);
   }
-  trigger(e = false) {
+  trigger(immediate = false) {
     if (!(this._timer == null || this._callback == null)) {
-      if (e || this._lastCallbackTime < getTimer() - this._tolerateImmediateTimeout) {
+      if (immediate || this._lastCallbackTime < getTimer() - this._tolerateImmediateTimeout) {
         this._timer.reset();
         this.invokeCallback();
         return;

@@ -7,8 +7,8 @@ var RoomsTabPageDecorator = class {
   }
   _filter = null;
   _personalizedNavigatorEnabled = false;
-  refreshCustomContent(e) {
-    let childByName = e.getChildByName("rooms_header");
+  refreshCustomContent(container) {
+    let childByName = container.getChildByName("rooms_header");
     if (childByName != null) {
       if (this._filter == null || this._filter.disposed) {
         this._filter = childByName.findChildByName("roomCtgFilter");
@@ -25,8 +25,8 @@ var RoomsTabPageDecorator = class {
       this._filter.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onFilterSelected);
     }
   }
-  refreshFooter(e) {
-    this._navigator.officialRoomEntryManager?.refreshAdFooter(e);
+  refreshFooter(container) {
+    this._navigator.officialRoomEntryManager?.refreshAdFooter(container);
   }
   navigatorOpenedWhileInTab() {
     this.startSearch();
@@ -36,23 +36,23 @@ var RoomsTabPageDecorator = class {
       ? null
       : this._filter.enumerateSelection()[this._filter.selection];
   }
-  setSubSelection(e) {}
-  processSearchParam(e) {
-    return e;
+  setSubSelection(searchType) {}
+  processSearchParam(searchParam) {
+    return searchParam;
   }
   prepareRoomCategories() {
     if (this._filter == null || this._filter.disposed) return;
-    let e = [
+    let labels = [
       this._navigator.getText("navigator.navisel.popularrooms"),
       this._navigator.getText("navigator.navisel.highestscore"),
     ];
     this._personalizedNavigatorEnabled =
       this._navigator.getProperty("navigator.2014.personalized.navigator") === "true";
     if (this._personalizedNavigatorEnabled) {
-      e.push(this._navigator.getText("navigator.navisel.recommendedrooms"));
+      labels.push(this._navigator.getText("navigator.navisel.recommendedrooms"));
     }
-    for (let t of this._navigator.data.visibleCategories) e.push(t.nodeName);
-    this._filter.populate(e);
+    for (let category of this._navigator.data.visibleCategories) labels.push(category.nodeName);
+    this._filter.populate(labels);
     this._filter.selection = this.defaultSelection;
   }
   get defaultSelection() {
@@ -62,20 +62,20 @@ var RoomsTabPageDecorator = class {
     this.startSearch();
   }, "onFilterSelected");
   startSearch() {
-    let e = this._filter != null && !this._filter.disposed ? this._filter.selection : this.defaultSelection;
-    if (e === 0) this._navigator.mainViewCtrl?.startSearch(Tabs.TAB_ROOMS, Tabs.SEARCHTYPE_POPULAR_ROOMS);
-    else if (e === 1)
+    let selection = this._filter != null && !this._filter.disposed ? this._filter.selection : this.defaultSelection;
+    if (selection === 0) this._navigator.mainViewCtrl?.startSearch(Tabs.TAB_ROOMS, Tabs.SEARCHTYPE_POPULAR_ROOMS);
+    else if (selection === 1)
       this._navigator.mainViewCtrl?.startSearch(Tabs.TAB_ROOMS, Tabs.SEARCHTYPE_ROOMS_WITH_HIGHEST_SCORE);
-    else if (e === 2 && this._personalizedNavigatorEnabled)
+    else if (selection === 2 && this._personalizedNavigatorEnabled)
       this._navigator.mainViewCtrl?.startSearch(Tabs.TAB_ROOMS, Tabs.SEARCHTYPE_RECOMMENDED_ROOMS);
     else {
-      let t = 2;
+      let categoryOffset = 2;
       if (this._personalizedNavigatorEnabled) {
-        t++;
+        categoryOffset++;
       }
-      let r = this._navigator.data.visibleCategories[e - t];
-      if (r == null) return;
-      this._navigator.mainViewCtrl?.startSearch(Tabs.TAB_ROOMS, Tabs.SEARCHTYPE_POPULAR_ROOMS, `${r.nodeId}`);
+      let category = this._navigator.data.visibleCategories[selection - categoryOffset];
+      if (category == null) return;
+      this._navigator.mainViewCtrl?.startSearch(Tabs.TAB_ROOMS, Tabs.SEARCHTYPE_POPULAR_ROOMS, `${category.nodeId}`);
     }
     if (this._filter != null && !this._filter.disposed) {
       this._navigator.trackNavigationDataPoint(

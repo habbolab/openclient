@@ -3,12 +3,12 @@ var StaticBitmapAssetWrapperPreset = class extends WiredUIPreset {
     __name(this, "StaticBitmapAssetWrapperPreset");
   }
   _container;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e) {
+  setupPreset(assetUri) {
     this._container = this._presetManager.createLayout("static_bitmap_view");
-    this._container.assetUri = e;
+    this._container.assetUri = assetUri;
   }
   get window() {
     return this._container;
@@ -16,11 +16,11 @@ var StaticBitmapAssetWrapperPreset = class extends WiredUIPreset {
   get assetUri() {
     return this._container.assetUri;
   }
-  set assetUri(e) {
-    this._container.assetUri = e;
+  set assetUri(assetUri) {
+    this._container.assetUri = assetUri;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
   }
   hasStaticWidth() {
     return true;

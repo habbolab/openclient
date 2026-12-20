@@ -30,14 +30,14 @@ var Tween = class Tween extends EventDispatcher {
   _repeatDelay = 0;
   _reverse = false;
   _currentCycle = -1;
-  constructor(e, t, r = "linear") {
+  constructor(target, time, transition = "linear") {
     super();
-    this.reset(e, t, r);
+    this.reset(target, time, transition);
   }
-  reset(e, t, r = "linear") {
-    this._target = e ?? null;
+  reset(target, time, transition = "linear") {
+    this._target = target ?? null;
     this._currentTime = 0;
-    this.mTotalTime = Math.max(1e-4, t);
+    this.mTotalTime = Math.max(1e-4, time);
     this.mProgress = 0;
     this._delay = 0;
     this._repeatDelay = 0;
@@ -54,8 +54,8 @@ var Tween = class Tween extends EventDispatcher {
     this._repeatCount = 1;
     this._currentCycle = -1;
     this.mNextTween = null;
-    if (typeof r == "string") this.transition = r;
-    else if (typeof r == "function") this.transitionFunc = r;
+    if (typeof transition == "string") this.transition = transition;
+    else if (typeof transition == "function") this.transitionFunc = transition;
     else throw new TypeError("Transition must be either a string or a function");
     this._properties.length = 0;
     this.mStartValues.length = 0;
@@ -63,34 +63,34 @@ var Tween = class Tween extends EventDispatcher {
     this.mEndValues.length = 0;
     return this;
   }
-  animate(e, t) {
+  animate(property, endValue) {
     if (this._target == null) return;
     let length = this._properties.length;
-    this._properties[length] = Tween.getPropertyName(e);
+    this._properties[length] = Tween.getPropertyName(property);
     this.mStartValues[length] = Number.NaN;
-    this._endValues[length] = t;
-    this.mEndValues[length] = this.getUpdateFuncFromProperty(e);
+    this._endValues[length] = endValue;
+    this.mEndValues[length] = this.getUpdateFuncFromProperty(property);
   }
-  scaleTo(e) {
-    this.animate("scaleX", e);
-    this.animate("scaleY", e);
+  scaleTo(scale) {
+    this.animate("scaleX", scale);
+    this.animate("scaleY", scale);
   }
-  moveTo(e, t) {
-    this.animate("x", e);
-    this.animate("y", t);
+  moveTo(x, y) {
+    this.animate("x", x);
+    this.animate("y", y);
   }
-  fadeTo(e) {
-    this.animate("alpha", e);
+  fadeTo(alpha) {
+    this.animate("alpha", alpha);
   }
-  rotateTo(e, t = "rad") {
-    this.animate(`rotation#${t}`, e);
+  rotateTo(angle, unit = "rad") {
+    this.animate(`rotation#${unit}`, angle);
   }
-  advanceTime(e) {
-    if (e === 0 || (this._repeatCount === 1 && this._currentTime === this.mTotalTime)) return;
+  advanceTime(deltaTime) {
+    if (deltaTime === 0 || (this._repeatCount === 1 && this._currentTime === this.mTotalTime)) return;
     let currentTime = this._currentTime;
-    let r = this.mTotalTime - this._currentTime;
-    let a = e > r ? e - r : 0;
-    this._currentTime += e;
+    let remainingTime = this.mTotalTime - this._currentTime;
+    let overflowTime = deltaTime > remainingTime ? deltaTime - remainingTime : 0;
+    this._currentTime += deltaTime;
     if (this._currentTime <= 0) return;
     if (this._currentTime > this.mTotalTime) {
       this._currentTime = this.mTotalTime;
@@ -99,10 +99,10 @@ var Tween = class Tween extends EventDispatcher {
       this._currentCycle++;
       this._onStart?.apply(this, this._onStartArgs ?? []);
     }
-    let s = this._currentTime / this.mTotalTime;
+    let ratio = this._currentTime / this.mTotalTime;
     let transitionFunc = this._transitionFunc ?? Transitions.getTransition(Transitions.LINEAR);
-    let d = this._reverse && this._currentCycle % 2 === 1;
-    this.mProgress = d ? (transitionFunc?.(1 - s) ?? 1 - s) : (transitionFunc?.(s) ?? s);
+    let reversed = this._reverse && this._currentCycle % 2 === 1;
+    this.mProgress = reversed ? (transitionFunc?.(1 - ratio) ?? 1 - ratio) : (transitionFunc?.(ratio) ?? ratio);
     for (let i = 0; i < this.mStartValues.length; i++) {
       if (Number.isNaN(this.mStartValues[i] ?? Number.NaN)) {
         this.mStartValues[i] = Number(this._target?.[this._properties[i] ?? ""] ?? 0);
@@ -124,16 +124,16 @@ var Tween = class Tween extends EventDispatcher {
         this.dispatchEvent(new FlashEvent(Tween.REMOVE_FROM_JUGGLER));
         onComplete?.apply(this, onCompleteArgs ?? []);
         if (this._currentTime === 0) {
-          a = 0;
+          overflowTime = 0;
         }
       }
-    if (a !== 0) {
-      this.advanceTime(a);
+    if (overflowTime !== 0) {
+      this.advanceTime(overflowTime);
     }
   }
-  getEndValue(e) {
-    let index = this._properties.indexOf(e);
-    if (index === -1) throw new Error(`The property '${e}' is not animated`);
+  getEndValue(property) {
+    let index = this._properties.indexOf(property);
+    if (index === -1) throw new Error(`The property '${property}' is not animated`);
     return this._endValues[index] ?? 0;
   }
   get isComplete() {
@@ -251,18 +251,18 @@ var Tween = class Tween extends EventDispatcher {
   set nextTween(mNextTween) {
     this.mNextTween = mNextTween;
   }
-  static getPropertyHint(e) {
-    if (e.indexOf("color") !== -1 || e.indexOf("Color") !== -1) return "rgb";
-    let index = e.indexOf(Tween.HINT_MARKER);
-    return index !== -1 ? e.substring(index + 1) : null;
+  static getPropertyHint(property) {
+    if (property.indexOf("color") !== -1 || property.indexOf("Color") !== -1) return "rgb";
+    let index = property.indexOf(Tween.HINT_MARKER);
+    return index !== -1 ? property.substring(index + 1) : null;
   }
-  static getPropertyName(e) {
-    let index = e.indexOf(Tween.HINT_MARKER);
-    return index !== -1 ? e.substring(0, index) : e;
+  static getPropertyName(property) {
+    let index = property.indexOf(Tween.HINT_MARKER);
+    return index !== -1 ? property.substring(0, index) : property;
   }
-  static fromPool(e, t, r = "linear") {
-    let a = Tween.POOL.pop();
-    return a ? a.reset(e, t, r) : new Tween(e, t, r);
+  static fromPool(target, time, transition = "linear") {
+    let pooledTween = Tween.POOL.pop();
+    return pooledTween ? pooledTween.reset(target, time, transition) : new Tween(target, time, transition);
   }
   static toPool(tween) {
     tween._onStart = null;
@@ -277,8 +277,8 @@ var Tween = class Tween extends EventDispatcher {
     tween._transitionFunc = null;
     Tween.POOL.push(tween);
   }
-  getUpdateFuncFromProperty(e) {
-    switch (Tween.getPropertyHint(e)) {
+  getUpdateFuncFromProperty(property) {
+    switch (Tween.getPropertyHint(property)) {
       case null:
         return this.updateStandard;
       case "rgb":
@@ -291,47 +291,47 @@ var Tween = class Tween extends EventDispatcher {
         return this.updateStandard;
     }
   }
-  updateStandard = __name((e, t, r) => {
-    let a = t + this.mProgress * (r - t);
+  updateStandard = __name((property, startValue, endValue) => {
+    let value = startValue + this.mProgress * (endValue - startValue);
     if (this._roundToInt) {
-      a = Math.round(a);
+      value = Math.round(value);
     }
     if (this._target != null) {
-      this._target[e] = a;
+      this._target[property] = value;
     }
   }, "updateStandard");
-  updateRgb = __name((e, t, r) => {
-    let a = t >>> 0;
-    let s = r >>> 0;
-    let o = (a >> 24) & 255;
-    let d = (a >> 16) & 255;
-    let c = (a >> 8) & 255;
-    let f = a & 255;
-    let l = (s >> 24) & 255;
-    let b = (s >> 16) & 255;
-    let _ = (s >> 8) & 255;
-    let u = s & 255;
-    let p = o + (l - o) * this.mProgress;
-    let m = d + (b - d) * this.mProgress;
-    let v = c + (_ - c) * this.mProgress;
-    let w = f + (u - f) * this.mProgress;
+  updateRgb = __name((property, startValue, endValue) => {
+    let startArgb = startValue >>> 0;
+    let endArgb = endValue >>> 0;
+    let startAlpha = (startArgb >> 24) & 255;
+    let startRed = (startArgb >> 16) & 255;
+    let startGreen = (startArgb >> 8) & 255;
+    let startBlue = startArgb & 255;
+    let endAlpha = (endArgb >> 24) & 255;
+    let endRed = (endArgb >> 16) & 255;
+    let endGreen = (endArgb >> 8) & 255;
+    let endBlue = endArgb & 255;
+    let alpha = startAlpha + (endAlpha - startAlpha) * this.mProgress;
+    let red = startRed + (endRed - startRed) * this.mProgress;
+    let green = startGreen + (endGreen - startGreen) * this.mProgress;
+    let blue = startBlue + (endBlue - startBlue) * this.mProgress;
     if (this._target != null) {
-      this._target[e] = ((p << 24) | (m << 16) | (v << 8) | w) >>> 0;
+      this._target[property] = ((alpha << 24) | (red << 16) | (green << 8) | blue) >>> 0;
     }
   }, "updateRgb");
-  updateRad = __name((e, t, r) => {
-    this.updateAngle(Math.PI, e, t, r);
+  updateRad = __name((property, startValue, endValue) => {
+    this.updateAngle(Math.PI, property, startValue, endValue);
   }, "updateRad");
-  updateDeg = __name((e, t, r) => {
-    this.updateAngle(180, e, t, r);
+  updateDeg = __name((property, startValue, endValue) => {
+    this.updateAngle(180, property, startValue, endValue);
   }, "updateDeg");
-  updateAngle(e, t, r, a) {
-    for (; Math.abs(a - r) > e;)
-      if (r < a) {
-        a -= 2 * e;
+  updateAngle(halfTurn, property, startValue, endValue) {
+    for (; Math.abs(endValue - startValue) > halfTurn;)
+      if (startValue < endValue) {
+        endValue -= 2 * halfTurn;
       } else {
-        a += 2 * e;
+        endValue += 2 * halfTurn;
       }
-    this.updateStandard(t, r, a);
+    this.updateStandard(property, startValue, endValue);
   }
 };

@@ -9,9 +9,9 @@ var JSONToken = class JSONToken {
     this.type = type;
     this.value = value;
   }
-  static create(e = -1, t = null) {
-    JSONToken._token.type = e;
-    JSONToken._token.value = t;
+  static create(type = -1, value = null) {
+    JSONToken._token.type = type;
+    JSONToken._token.value = value;
     return JSONToken._token;
   }
 };

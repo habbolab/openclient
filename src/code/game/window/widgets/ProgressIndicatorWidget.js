@@ -68,21 +68,21 @@ var ProgressIndicatorWidget = class ProgressIndicatorWidget {
           ProgressIndicatorWidget.MODE_DEFAULT.withValue(this._mode),
         ];
   }
-  set properties(e) {
+  set properties(properties) {
     if (!this._disposed)
-      for (let t of e)
-        switch (t.key) {
+      for (let property of properties)
+        switch (property.key) {
           case ProgressIndicatorWidget.STYLE_KEY:
-            this.style = String(t.value);
+            this.style = String(property.value);
             break;
           case ProgressIndicatorWidget.SIZE_KEY:
-            this.size = Number(t.value);
+            this.size = Number(property.value);
             break;
           case ProgressIndicatorWidget.POSITION_KEY:
-            this.position = Number(t.value);
+            this.position = Number(property.value);
             break;
           case ProgressIndicatorWidget.MODE_KEY:
-            this.mode = String(t.value);
+            this.mode = String(property.value);
             break;
         }
   }
@@ -96,14 +96,14 @@ var ProgressIndicatorWidget = class ProgressIndicatorWidget {
   get size() {
     return this._widgetRoot?.numListItems ?? 0;
   }
-  set size(e) {
-    let t = Math.min(Math.max(Math.trunc(e), 1), ProgressIndicatorWidget.MAXIMUM_SIZE);
-    if (!(t === this.size || this._widgetRoot == null)) {
-      for (; t < this.size;) this._widgetRoot.removeListItemAt(this.size - 1);
-      for (; t > this.size;) {
-        let r = this._widgetRoot.getListItemAt(0);
-        if (r == null) break;
-        this._widgetRoot.addListItem(r.clone());
+  set size(size) {
+    let newSize = Math.min(Math.max(Math.trunc(size), 1), ProgressIndicatorWidget.MAXIMUM_SIZE);
+    if (!(newSize === this.size || this._widgetRoot == null)) {
+      for (; newSize < this.size;) this._widgetRoot.removeListItemAt(this.size - 1);
+      for (; newSize > this.size;) {
+        let templateItem = this._widgetRoot.getListItemAt(0);
+        if (templateItem == null) break;
+        this._widgetRoot.addListItem(templateItem.clone());
       }
       this.refresh();
     }
@@ -111,8 +111,8 @@ var ProgressIndicatorWidget = class ProgressIndicatorWidget {
   get position() {
     return this._position;
   }
-  set position(e) {
-    this._position = Math.max(0, Math.trunc(e));
+  set position(position) {
+    this._position = Math.max(0, Math.trunc(position));
     this.refresh();
   }
   get mode() {
@@ -125,22 +125,22 @@ var ProgressIndicatorWidget = class ProgressIndicatorWidget {
   refresh() {
     if (this._widgetRoot != null)
       for (let i = 0; i < this.size; i++) {
-        let t = this._widgetRoot.getListItemAt(i);
-        if (t == null) continue;
-        let r = false;
+        let listItem = this._widgetRoot.getListItemAt(i);
+        if (listItem == null) continue;
+        let active = false;
         switch (this._mode) {
           case ProgressIndicatorMode.POSITION:
-            r = i + 1 === this._position;
+            active = i + 1 === this._position;
             break;
           case ProgressIndicatorMode.PROGRESS:
-            r = i < this._position;
+            active = i < this._position;
             break;
         }
-        t.assetUri = `progress_disk_${this._style}${r ? "_on" : "_off"}`;
-        let bitmapData = t.bitmapData;
+        listItem.assetUri = `progress_disk_${this._style}${active ? "_on" : "_off"}`;
+        let bitmapData = listItem.bitmapData;
         if (bitmapData != null) {
-          t.width = bitmapData.width;
-          t.height = bitmapData.height;
+          listItem.width = bitmapData.width;
+          listItem.height = bitmapData.height;
           this._widgetRoot.height = bitmapData.height;
         }
       }

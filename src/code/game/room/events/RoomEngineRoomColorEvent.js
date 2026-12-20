@@ -1,6 +1,6 @@
 var RoomEngineRoomColorEvent = class RoomEngineRoomColorEvent extends RoomEngineEvent {
-  constructor(t, color, brightness, bgOnly, dimmerLighting = false, d = false, c = false) {
-    super(RoomEngineRoomColorEvent.ROOM_COLOR, t, d, c);
+  constructor(roomId, color, brightness, bgOnly, dimmerLighting = false, bubbles = false, cancelable = false) {
+    super(RoomEngineRoomColorEvent.ROOM_COLOR, roomId, bubbles, cancelable);
     this._color = color;
     this._brightness = brightness;
     this._bgOnly = bgOnly;

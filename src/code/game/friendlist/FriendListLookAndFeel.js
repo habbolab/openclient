@@ -11,25 +11,27 @@ var FriendListLookAndFeel = class {
   getTabFooterTextColor(e) {
     return e ? 4293848814 : 4289900703;
   }
-  getRowShadingColor(e, t) {
-    return e === FriendListTabId.TABID_FRIENDS || e === FriendListTabId.TABID_FRIEND_REQUESTS
-      ? t
+  getRowShadingColor(tabId, odd) {
+    return tabId === FriendListTabId.TABID_FRIENDS || tabId === FriendListTabId.TABID_FRIEND_REQUESTS
+      ? odd
         ? 4294967295
         : 4293848814
-      : t
+      : odd
         ? 4290164406
         : 4288651167;
   }
-  getTabTextColor(e, t) {
-    return e
+  getTabTextColor(newMessageArrived, tabId) {
+    return newMessageArrived
       ? 4294967295
-      : t === FriendListTabId.TABID_FRIENDS
+      : tabId === FriendListTabId.TABID_FRIENDS
         ? 4278190080
-        : t === FriendListTabId.TABID_FRIEND_REQUESTS
+        : tabId === FriendListTabId.TABID_FRIEND_REQUESTS
           ? 4294375158
           : 4293914607;
   }
-  getTabBgColor(e) {
-    return e === FriendListTabId.TABID_FRIENDS || e === FriendListTabId.TABID_FRIEND_REQUESTS ? 4294967295 : 4290164406;
+  getTabBgColor(tabId) {
+    return tabId === FriendListTabId.TABID_FRIENDS || tabId === FriendListTabId.TABID_FRIEND_REQUESTS
+      ? 4294967295
+      : 4290164406;
   }
 };

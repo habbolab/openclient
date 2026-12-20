@@ -19,16 +19,24 @@ var BadgeLeaderboardUtil = class BadgeLeaderboardUtil {
   static FRAME_STYLE_MYTHICAL = 10004;
   static FRAME_STYLE_LEGENDARY = 10005;
   static FRAME_STYLE_UNIQUE = 10006;
-  static getLink(e, t = BadgeLeaderboardUtil.DEFAULT_RARITY, r = BadgeLeaderboardUtil.DEFAULT_PAGE) {
-    return `${BadgeLeaderboardUtil.LINK_PATTERN}${e}/${t}/${r}`;
+  static getLink(
+    leaderboardType,
+    rarity = BadgeLeaderboardUtil.DEFAULT_RARITY,
+    page = BadgeLeaderboardUtil.DEFAULT_PAGE,
+  ) {
+    return `${BadgeLeaderboardUtil.LINK_PATTERN}${leaderboardType}/${rarity}/${page}`;
   }
-  static getPageForRank(e) {
-    return e < 0 ? BadgeLeaderboardUtil.DEFAULT_PAGE : Math.trunc(Math.max(0, e - 1) / BadgeLeaderboardUtil.PAGE_SIZE);
+  static getPageForRank(rank) {
+    return rank < 0
+      ? BadgeLeaderboardUtil.DEFAULT_PAGE
+      : Math.trunc(Math.max(0, rank - 1) / BadgeLeaderboardUtil.PAGE_SIZE);
   }
-  static formatOwnerCount(e) {
-    return e >= BadgeLeaderboardUtil.OWNER_COUNT_CAP ? `${BadgeLeaderboardUtil.OWNER_COUNT_CAP}+` : String(e);
+  static formatOwnerCount(ownerCount) {
+    return ownerCount >= BadgeLeaderboardUtil.OWNER_COUNT_CAP
+      ? `${BadgeLeaderboardUtil.OWNER_COUNT_CAP}+`
+      : String(ownerCount);
   }
-  static shouldShowOwnerCount(e) {
-    return e > 0 && e < BadgeLeaderboardUtil.OWNER_COUNT_CAP;
+  static shouldShowOwnerCount(ownerCount) {
+    return ownerCount > 0 && ownerCount < BadgeLeaderboardUtil.OWNER_COUNT_CAP;
   }
 };

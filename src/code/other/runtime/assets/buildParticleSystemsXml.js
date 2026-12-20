@@ -1,10 +1,12 @@
-function buildParticleSystemsXml(i) {
-  if (i == null || i.length === 0) return null;
-  let e = i.map((t) => buildParticleSystemXml(t)).filter((t) => t !== "");
-  return e.length === 0
+function buildParticleSystemsXml(particleSystems) {
+  if (particleSystems == null || particleSystems.length === 0) return null;
+  let systemXml = particleSystems
+    .map((particleSystem) => buildParticleSystemXml(particleSystem))
+    .filter((particleSystem) => particleSystem !== "");
+  return systemXml.length === 0
     ? null
     : `   <particlesystems>
-${e.join(`
+${systemXml.join(`
 `)}
    </particlesystems>`;
 }

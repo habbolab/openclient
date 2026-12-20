@@ -36,44 +36,44 @@ var UserInfoCtrl = class UserInfoCtrl {
   }
   refresh() {
     if (this._hostWindow?.disposed ?? true) return;
-    let e = this.prepare();
-    if (e == null) return;
+    let infoWindow = this.prepare();
+    if (infoWindow == null) return;
     if (this._data == null) {
-      if (e.findChildByName("fields")) {
-        e.findChildByName("fields").visible = false;
+      if (infoWindow.findChildByName("fields")) {
+        infoWindow.findChildByName("fields").visible = false;
       }
-      if (e.findChildByName("loading_txt")) {
-        e.findChildByName("loading_txt").visible = true;
+      if (infoWindow.findChildByName("loading_txt")) {
+        infoWindow.findChildByName("loading_txt").visible = true;
       }
       return;
     }
-    if (e.findChildByName("fields")) {
-      e.findChildByName("fields").visible = true;
+    if (infoWindow.findChildByName("fields")) {
+      infoWindow.findChildByName("fields").visible = true;
     }
-    if (e.findChildByName("loading_txt")) {
-      e.findChildByName("loading_txt").visible = false;
+    if (infoWindow.findChildByName("loading_txt")) {
+      infoWindow.findChildByName("loading_txt").visible = false;
     }
-    this.setTxt(e, "name_txt", this._data.userName);
-    this.setTxt(e, "registered_txt", UserInfoCtrl.formatTime(this._data.registrationAgeInMinutes * 60));
-    this.setTxt(e, "cfh_count_txt", `${this._data.cfhCount}`);
-    this.setAlertTxt(e, "abusive_cfh_count_txt", this._data.abusiveCfhCount);
-    this.setAlertTxt(e, "caution_count_txt", this._data.cautionCount);
-    this.setAlertTxt(e, "ban_count_txt", this._data.banCount);
-    this.setAlertTxt(e, "trading_lock_count_txt", this._data.tradingLockCount);
-    this.setTxt(e, "trading_lock_expiry_txt", this._data.tradingExpiryDate, "No active lock");
-    this.setTxt(e, "last_login_txt", UserInfoCtrl.formatTime(this._data.minutesSinceLastLogin * 60));
-    this.setTxt(e, "online_txt", this._data.online ? "Yes" : "No");
-    this.setTxt(e, "last_purchase_txt", this._data.lastPurchaseDate, "No purchases");
-    this.setTxt(e, "email_address_txt", this._data.primaryEmailAddress, "No email found");
-    this.setTxt(e, "id_bans_txt", `${this._data.identityRelatedBanCount}`);
-    this.setTxt(e, "user_class_txt", this._data.userClassification, "-");
-    this.setTxt(e, "last_sanction_time_txt", this._data.lastSanctionTime);
-    let childByName = e.findChildByName("last_sanction_time_txt");
+    this.setTxt(infoWindow, "name_txt", this._data.userName);
+    this.setTxt(infoWindow, "registered_txt", UserInfoCtrl.formatTime(this._data.registrationAgeInMinutes * 60));
+    this.setTxt(infoWindow, "cfh_count_txt", `${this._data.cfhCount}`);
+    this.setAlertTxt(infoWindow, "abusive_cfh_count_txt", this._data.abusiveCfhCount);
+    this.setAlertTxt(infoWindow, "caution_count_txt", this._data.cautionCount);
+    this.setAlertTxt(infoWindow, "ban_count_txt", this._data.banCount);
+    this.setAlertTxt(infoWindow, "trading_lock_count_txt", this._data.tradingLockCount);
+    this.setTxt(infoWindow, "trading_lock_expiry_txt", this._data.tradingExpiryDate, "No active lock");
+    this.setTxt(infoWindow, "last_login_txt", UserInfoCtrl.formatTime(this._data.minutesSinceLastLogin * 60));
+    this.setTxt(infoWindow, "online_txt", this._data.online ? "Yes" : "No");
+    this.setTxt(infoWindow, "last_purchase_txt", this._data.lastPurchaseDate, "No purchases");
+    this.setTxt(infoWindow, "email_address_txt", this._data.primaryEmailAddress, "No email found");
+    this.setTxt(infoWindow, "id_bans_txt", `${this._data.identityRelatedBanCount}`);
+    this.setTxt(infoWindow, "user_class_txt", this._data.userClassification, "-");
+    this.setTxt(infoWindow, "last_sanction_time_txt", this._data.lastSanctionTime);
+    let childByName = infoWindow.findChildByName("last_sanction_time_txt");
     if (childByName != null && this._data.sanctionAgeHours <= 48) {
       childByName.textColor = ((255 * (48 - this._data.sanctionAgeHours)) / 48) << 16;
     }
     if (this._data.primaryEmailAddress === "No identity") {
-      e.findChildByName("modaction_but")?.disable();
+      infoWindow.findChildByName("modaction_but")?.disable();
     }
   }
   dispose() {
@@ -84,102 +84,102 @@ var UserInfoCtrl = class UserInfoCtrl {
       this._hostWindow = null;
     }
   }
-  static formatTime(e) {
-    return e < 2 * UserInfoCtrl.secsInMinute
-      ? `${e} secs ago`
-      : e < 2 * UserInfoCtrl.secsInHour
-        ? `${Math.round(e / UserInfoCtrl.secsInMinute)} mins ago`
-        : e < 2 * UserInfoCtrl.SECONDS_PER_DAY
-          ? `${Math.round(e / UserInfoCtrl.secsInHour)} hours ago`
-          : e < 2 * UserInfoCtrl.SECONDS_PER_YEAR
-            ? `${Math.round(e / UserInfoCtrl.SECONDS_PER_DAY)} days ago`
-            : `${Math.round(e / UserInfoCtrl.SECONDS_PER_YEAR)} years ago`;
+  static formatTime(seconds) {
+    return seconds < 2 * UserInfoCtrl.secsInMinute
+      ? `${seconds} secs ago`
+      : seconds < 2 * UserInfoCtrl.secsInHour
+        ? `${Math.round(seconds / UserInfoCtrl.secsInMinute)} mins ago`
+        : seconds < 2 * UserInfoCtrl.SECONDS_PER_DAY
+          ? `${Math.round(seconds / UserInfoCtrl.secsInHour)} hours ago`
+          : seconds < 2 * UserInfoCtrl.SECONDS_PER_YEAR
+            ? `${Math.round(seconds / UserInfoCtrl.SECONDS_PER_DAY)} days ago`
+            : `${Math.round(seconds / UserInfoCtrl.SECONDS_PER_YEAR)} years ago`;
   }
   logEvent(e, t) {
     this._main.logEvent(e, t);
   }
-  trackAction(e) {
+  trackAction(action) {
     if (this._issueHandler == null || this._issueHandler.disposed) {
-      this._main.trackGoogle(`userInfo_${e}`);
+      this._main.trackGoogle(`userInfo_${action}`);
       return;
     }
     if (this === this._issueHandler.callerUserInfo) {
-      this._issueHandler.trackAction(`callerUserInfo_${e}`);
+      this._issueHandler.trackAction(`callerUserInfo_${action}`);
     } else {
       if (this === this._issueHandler.reportedUserInfo) {
-        this._issueHandler.trackAction(`reportedUserInfo_${e}`);
+        this._issueHandler.trackAction(`reportedUserInfo_${action}`);
       } else {
-        this._issueHandler.trackAction(`userInfo_${e}`);
+        this._issueHandler.trackAction(`userInfo_${action}`);
       }
     }
   }
   prepare() {
-    let e = this._hostWindow?.findChildByName("user_info");
-    if (e == null) {
-      e = this._main.getXmlWindow("user_info");
-      if (e == null || this._hostWindow == null) return null;
-      this._hostWindow.addChild(e);
+    let infoWindow = this._hostWindow?.findChildByName("user_info");
+    if (infoWindow == null) {
+      infoWindow = this._main.getXmlWindow("user_info");
+      if (infoWindow == null || this._hostWindow == null) return null;
+      this._hostWindow.addChild(infoWindow);
       if (!this._main.initMsg?.chatlogsPermission) {
-        e.findChildByName("chatlog_but")?.disable();
+        infoWindow.findChildByName("chatlog_but")?.disable();
       }
       if (!this._main.initMsg?.alertPermission) {
-        e.findChildByName("message_but")?.disable();
+        infoWindow.findChildByName("message_but")?.disable();
       }
       if (!(
         this._main.initMsg?.alertPermission ||
         this._main.initMsg?.kickPermission ||
         this._main.initMsg?.banPermission
       )) {
-        e.findChildByName("modaction_but")?.disable();
+        infoWindow.findChildByName("modaction_but")?.disable();
       }
     }
-    if (e.findChildByName("chatlog_but")) {
-      e.findChildByName("chatlog_but").procedure = this.onChatlogButton;
+    if (infoWindow.findChildByName("chatlog_but")) {
+      infoWindow.findChildByName("chatlog_but").procedure = this.onChatlogButton;
     }
-    if (e.findChildByName("roomvisits_but")) {
-      e.findChildByName("roomvisits_but").procedure = this.onRoomVisitsButton;
+    if (infoWindow.findChildByName("roomvisits_but")) {
+      infoWindow.findChildByName("roomvisits_but").procedure = this.onRoomVisitsButton;
     }
-    if (e.findChildByName("habboinfotool_but")) {
-      e.findChildByName("habboinfotool_but").procedure = this.onHabboInfoToolButton;
+    if (infoWindow.findChildByName("habboinfotool_but")) {
+      infoWindow.findChildByName("habboinfotool_but").procedure = this.onHabboInfoToolButton;
     }
-    if (e.findChildByName("message_but")) {
-      e.findChildByName("message_but").procedure = this.onMessageButton;
+    if (infoWindow.findChildByName("message_but")) {
+      infoWindow.findChildByName("message_but").procedure = this.onMessageButton;
     }
-    if (e.findChildByName("modaction_but")) {
-      e.findChildByName("modaction_but").procedure = this.onModActionButton;
+    if (infoWindow.findChildByName("modaction_but")) {
+      infoWindow.findChildByName("modaction_but").procedure = this.onModActionButton;
     }
-    if (e.findChildByName("view_caution_count_txt")) {
-      e.findChildByName("view_caution_count_txt").procedure = this.onViewCautions;
+    if (infoWindow.findChildByName("view_caution_count_txt")) {
+      infoWindow.findChildByName("view_caution_count_txt").procedure = this.onViewCautions;
     }
-    if (e.findChildByName("view_ban_count_txt")) {
-      e.findChildByName("view_ban_count_txt").procedure = this.onViewBans;
+    if (infoWindow.findChildByName("view_ban_count_txt")) {
+      infoWindow.findChildByName("view_ban_count_txt").procedure = this.onViewBans;
     }
-    if (e.findChildByName("view_trading_lock_count_txt")) {
-      e.findChildByName("view_trading_lock_count_txt").procedure = this.onViewTradingLocks;
+    if (infoWindow.findChildByName("view_trading_lock_count_txt")) {
+      infoWindow.findChildByName("view_trading_lock_count_txt").procedure = this.onViewTradingLocks;
     }
-    if (e.findChildByName("view_id_bans_txt")) {
-      e.findChildByName("view_id_bans_txt").procedure = this.onViewIDBans;
+    if (infoWindow.findChildByName("view_id_bans_txt")) {
+      infoWindow.findChildByName("view_id_bans_txt").procedure = this.onViewIDBans;
     }
-    return e;
+    return infoWindow;
   }
-  setAlertTxt(e, t, r) {
-    let childByName = e.findChildByName(t);
-    let childByName2 = e.findChildByName(`view_${t}`);
+  setAlertTxt(infoWindow, name, count) {
+    let childByName = infoWindow.findChildByName(name);
+    let childByName2 = infoWindow.findChildByName(`view_${name}`);
     if (childByName2 != null) {
-      childByName2.visible = r > 0;
+      childByName2.visible = count > 0;
     }
     if (childByName != null) {
-      childByName.caption = `${r}`;
+      childByName.caption = `${count}`;
     }
   }
-  setTxt(e, t, r, a = "") {
-    let childByName = e.findChildByName(t);
+  setTxt(infoWindow, name, value, fallback = "") {
+    let childByName = infoWindow.findChildByName(name);
     if (childByName != null) {
-      childByName.caption = r == null || r.length === 0 ? a : r;
+      childByName.caption = value == null || value.length === 0 ? fallback : value;
     }
   }
-  onChatlogButton = __name((e) => {
-    if (!(e.type !== WindowMouseEvent.CLICK || this._data == null)) {
+  onChatlogButton = __name((event) => {
+    if (!(event.type !== WindowMouseEvent.CLICK || this._data == null)) {
       this.trackAction("chatLog");
       this._main.windowTracker.show(
         new ChatlogCtrl(
@@ -195,8 +195,8 @@ var UserInfoCtrl = class UserInfoCtrl {
       );
     }
   }, "onChatlogButton");
-  onRoomVisitsButton = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK && this._data != null) {
+  onRoomVisitsButton = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK && this._data != null) {
       this._main.windowTracker.show(
         new RoomVisitsCtrl(this._main, this._data.userId),
         this._callerFrame,
@@ -206,14 +206,14 @@ var UserInfoCtrl = class UserInfoCtrl {
       );
     }
   }, "onRoomVisitsButton");
-  onHabboInfoToolButton = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK && this._data != null) {
+  onHabboInfoToolButton = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK && this._data != null) {
       this.trackAction("openInfoTool");
       this._main.openHkPage("habboinfotool.url", this._data.userName);
     }
   }, "onHabboInfoToolButton");
-  onMessageButton = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK && this._data != null) {
+  onMessageButton = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK && this._data != null) {
       this.trackAction("openSendMessage");
       this._main.windowTracker.show(
         new SendMsgsCtrl(this._main, this._data.userId, this._data.userName, this._relatedIssue),
@@ -224,8 +224,8 @@ var UserInfoCtrl = class UserInfoCtrl {
       );
     }
   }, "onMessageButton");
-  onModActionButton = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK && this._data != null) {
+  onModActionButton = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK && this._data != null) {
       this.trackAction("openModAction");
       this._main.windowTracker.show(
         new ModActionCtrl(this._main, this._data.userId, this._data.userName, this._relatedIssue, this),
@@ -236,26 +236,26 @@ var UserInfoCtrl = class UserInfoCtrl {
       );
     }
   }, "onModActionButton");
-  onViewCautions = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onViewCautions = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.trackAction("viewCautions");
       this.showModeratorLog();
     }
   }, "onViewCautions");
-  onViewBans = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onViewBans = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.trackAction("viewBans");
       this.showModeratorLog();
     }
   }, "onViewBans");
-  onViewTradingLocks = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onViewTradingLocks = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.trackAction("viewTradingLocks");
       this.showModeratorLog();
     }
   }, "onViewTradingLocks");
-  onViewIDBans = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onViewIDBans = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.trackAction("viewIdentityInfo");
       this.showIdentityInformation();
     }

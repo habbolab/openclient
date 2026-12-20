@@ -49,11 +49,11 @@ var ShopNavigationNodeRenderer = class {
     this._window?.addEventListener(WindowMouseEvent.OVER, this.onOver);
     this._window?.addEventListener(WindowMouseEvent.OUT, this.onOut);
   }
-  onOut = __name((e) => {
+  onOut = __name((event) => {
     this._hovered = false;
     this.updateLook();
   }, "onOut");
-  onOver = __name((e) => {
+  onOver = __name((event) => {
     this._hovered = true;
     this.updateLook();
   }, "onOver");
@@ -86,7 +86,7 @@ var ShopNavigationNodeRenderer = class {
       childByTag2.visible = true;
     }
   }
-  onButtonClicked = __name((e) => {
+  onButtonClicked = __name((event) => {
     this._shopWidget.activateCategory(this);
   }, "onButtonClicked");
 };

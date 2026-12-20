@@ -17,17 +17,17 @@ var WiredCinematicOperationsMessageParser = class {
   }
   parse(wrapper) {
     this._roomId = wrapper.readInteger();
-    let t = wrapper.readInteger();
-    if (t < 0) return false;
+    let count = wrapper.readInteger();
+    if (count < 0) return false;
     this._r5b8281a0d92812 = [];
-    for (let i = 0; i < t; i++) {
-      let a = wrapper.readInteger();
-      let s = wrapper.readInteger();
-      if (s < 0) return false;
-      let o = [];
-      for (let j = 0; j < s; j++) o.push(wrapper.readInteger());
-      let d = a === CinematicOperation._r09ec78b0dfbc01 ? wrapper.readString() : null;
-      this._r5b8281a0d92812.push(new CinematicOperation(a, o, d));
+    for (let i = 0; i < count; i++) {
+      let actionCode = wrapper.readInteger();
+      let paramCount = wrapper.readInteger();
+      if (paramCount < 0) return false;
+      let params = [];
+      for (let j = 0; j < paramCount; j++) params.push(wrapper.readInteger());
+      let text = actionCode === CinematicOperation._r09ec78b0dfbc01 ? wrapper.readString() : null;
+      this._r5b8281a0d92812.push(new CinematicOperation(actionCode, params, text));
     }
     return true;
   }

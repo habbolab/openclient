@@ -24,15 +24,15 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
     this._data = null;
     super.dispose();
   }
-  static setup(avatarMenuView, t, r, a, s, avatarInfoData = false) {
+  static setup(avatarMenuView, userId, userName, roomIndex, userType, avatarInfoData = false) {
     avatarMenuView._data = avatarInfoData instanceof AvatarInfoData ? avatarInfoData : null;
     avatarMenuView._mode = AvatarMenuView.MODE_ACTIONS;
     AvatarContextInfoButtonView.setup(
       avatarMenuView,
-      t,
-      r,
-      a,
-      s,
+      userId,
+      userName,
+      roomIndex,
+      userType,
       false,
       false,
       avatarMenuView._data?.isBlocked ?? false,
@@ -46,9 +46,9 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
     childByName.procedure = this.buttonEventProcBound;
     childByName.autoArrangeItems = false;
     for (let i = 0; i < childByName.numListItems; i++) {
-      let s = childByName.getListItemAt(i);
-      if (s != null) {
-        s.visible = false;
+      let listItem = childByName.getListItemAt(i);
+      if (listItem != null) {
+        listItem.visible = false;
       }
     }
     let isBlocked = this._data.isBlocked;
@@ -65,20 +65,23 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
         "replenish_respect",
         this._data.respectLeft <= 0 && this._data.respectReplenishesLeft > 0 && !isBlocked,
       );
-      let a = widget?.handler?.container?.sessionDataManager?.isAccountSafetyLocked?.() ?? false;
-      this.showButton("trade", this.citizenshipTalentTrackEnabled || (!a && this._data.canTrade && !isBlocked));
+      let isAccountSafetyLocked = widget?.handler?.container?.sessionDataManager?.isAccountSafetyLocked?.() ?? false;
+      this.showButton(
+        "trade",
+        this.citizenshipTalentTrackEnabled || (!isAccountSafetyLocked && this._data.canTrade && !isBlocked),
+      );
       let childByName2 = childByName.getListItemByName("trade")?.getChildByName("button");
       if (childByName2 != null) {
-        let o = "";
+        let tradeTooltip = "";
         switch (this._data.canTradeReason) {
           case RoomWidgetUserInfoUpdateEvent.TRADE_REASON_SHUTDOWN:
-            o = "${infostand.button.trade.tooltip.shutdown}";
+            tradeTooltip = "${infostand.button.trade.tooltip.shutdown}";
             break;
           case RoomWidgetUserInfoUpdateEvent.TRADE_REASON_NO_TRADINGROOM:
-            o = "${infostand.button.trade.tooltip.tradingroom}";
+            tradeTooltip = "${infostand.button.trade.tooltip.tradingroom}";
             break;
         }
-        childByName2.toolTipCaption = o;
+        childByName2.toolTipCaption = tradeTooltip;
       }
       this.showButton("whisper", !isBlocked);
       if (
@@ -195,22 +198,22 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
   }
   buttonEventProc(windowEvent, windowModel) {
     if (this.disposed || this._window?.disposed !== false || this._data == null) return;
-    let r = false;
-    let a = null;
+    let shouldRemoveView = false;
+    let widgetMessage = null;
     if (windowEvent.type === WindowMouseEvent.CLICK) {
-      let s = null;
+      let actionType = null;
       if (windowModel.name === "button")
-        switch (((r = true), windowModel.parent?.name)) {
+        switch (((shouldRemoveView = true), windowModel.parent?.name)) {
           case "whisper":
-            s = RoomWidgetUserActionMessage.WHISPER_USER;
+            actionType = RoomWidgetUserActionMessage.WHISPER_USER;
             break;
           case "friend":
             this._data.canBeAskedAsFriend = false;
-            s = RoomWidgetUserActionMessage.SEND_FRIEND_REQUEST;
+            actionType = RoomWidgetUserActionMessage.SEND_FRIEND_REQUEST;
             break;
           case "invite_to_group":
             this._data.canBeAskedAsFriend = false;
-            s = RoomWidgetUserActionMessage._r97897820fef649;
+            actionType = RoomWidgetUserActionMessage._r97897820fef649;
             break;
           case "respect":
             this._data.respectLeft -= 1;
@@ -220,19 +223,19 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
               this._data.respectLeft.toString(),
             );
             this.showButton("respect", this._data.respectLeft > 0);
-            s = RoomWidgetUserActionMessage.RESPECT_USER;
+            actionType = RoomWidgetUserActionMessage.RESPECT_USER;
             if (this._data.respectLeft > 0) {
-              r = false;
+              shouldRemoveView = false;
             }
             break;
           case "replenish_respect":
-            s = RoomWidgetUserActionMessage.REPLENISH_RESPECT;
+            actionType = RoomWidgetUserActionMessage.REPLENISH_RESPECT;
             break;
           case "wired_inspect":
-            s = RoomWidgetUserActionMessage.WIRED_INSPECT;
+            actionType = RoomWidgetUserActionMessage.WIRED_INSPECT;
             break;
           case "open_profile":
-            s = RoomWidgetUserActionMessage.OPEN_PROFILE;
+            actionType = RoomWidgetUserActionMessage.OPEN_PROFILE;
             break;
           case "ignore":
             windowModel.parent.visible = false;
@@ -240,7 +243,7 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
               this._window.findChildByName("unignore").visible = true;
             }
             this._data.isIgnored = true;
-            s = RoomWidgetUserActionMessage.IGNORE_USER;
+            actionType = RoomWidgetUserActionMessage.IGNORE_USER;
             break;
           case "unignore":
             windowModel.parent.visible = false;
@@ -248,38 +251,38 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
               this._window.findChildByName("ignore").visible = true;
             }
             this._data.isIgnored = false;
-            s = RoomWidgetUserActionMessage.UNIGNORE_USER;
+            actionType = RoomWidgetUserActionMessage.UNIGNORE_USER;
             break;
           case "kick":
-            s = RoomWidgetUserActionMessage.KICK_USER;
+            actionType = RoomWidgetUserActionMessage.KICK_USER;
             break;
           case "ban_hour":
-            s = RoomWidgetUserActionMessage.BAN_USER_HOUR;
+            actionType = RoomWidgetUserActionMessage.BAN_USER_HOUR;
             break;
           case "ban_day":
-            s = RoomWidgetUserActionMessage.BAN_USER_DAY;
+            actionType = RoomWidgetUserActionMessage.BAN_USER_DAY;
             break;
           case "perm_ban":
-            s = RoomWidgetUserActionMessage.BAN_USER_PERM;
+            actionType = RoomWidgetUserActionMessage.BAN_USER_PERM;
             break;
           case "mute_2min":
-            s = RoomWidgetUserActionMessage.MUTE_USER_2MIN;
+            actionType = RoomWidgetUserActionMessage.MUTE_USER_2MIN;
             break;
           case "mute_5min":
-            s = RoomWidgetUserActionMessage.MUTE_USER_5MIN;
+            actionType = RoomWidgetUserActionMessage.MUTE_USER_5MIN;
             break;
           case "mute_10min":
-            s = RoomWidgetUserActionMessage.MUTE_USER_10MIN;
+            actionType = RoomWidgetUserActionMessage.MUTE_USER_10MIN;
             break;
           case "ban_with_duration":
             this._mode = AvatarMenuView.MODE_BAN;
             this._modeSwitched = true;
-            r = false;
+            shouldRemoveView = false;
             break;
           case "mute":
             this._mode = AvatarMenuView.MODE_MUTE;
             this._modeSwitched = true;
-            r = false;
+            shouldRemoveView = false;
             break;
           case "give_rights":
             windowModel.parent.visible = false;
@@ -287,7 +290,7 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
               this._window.findChildByName("remove_rights").visible = true;
             }
             this._data.myRoomControllerLevel = RoomControllerLevelEnum.ROOM_CONTROLLER;
-            s = RoomWidgetUserActionMessage.GIVE_RIGHTS;
+            actionType = RoomWidgetUserActionMessage.GIVE_RIGHTS;
             break;
           case "remove_rights":
             windowModel.parent.visible = false;
@@ -295,31 +298,31 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
               this._window.findChildByName("give_rights").visible = true;
             }
             this._data.myRoomControllerLevel = RoomControllerLevelEnum.NOT_CONTROLLER;
-            s = RoomWidgetUserActionMessage.TAKE_RIGHTS;
+            actionType = RoomWidgetUserActionMessage.TAKE_RIGHTS;
             break;
           case "trade":
-            s = RoomWidgetUserActionMessage.START_TRADING;
+            actionType = RoomWidgetUserActionMessage.START_TRADING;
             break;
           case "moderate":
             this._mode = AvatarMenuView.MODE_MODERATE;
             this._modeSwitched = true;
-            r = false;
+            shouldRemoveView = false;
             break;
           case "report":
-            s = RoomWidgetUserActionMessage.REPORT_CFH_OTHER;
+            actionType = RoomWidgetUserActionMessage.REPORT_CFH_OTHER;
             break;
           case "actions":
             this._mode = AvatarMenuView.MODE_ACTIONS;
             this._modeSwitched = true;
-            r = false;
+            shouldRemoveView = false;
             break;
           case "relationship":
             this._mode = AvatarMenuView.MODE_RELATIONSHIP;
             this._modeSwitched = true;
-            r = false;
+            shouldRemoveView = false;
             break;
           case "pass_handitem":
-            s = RoomWidgetUserActionMessage.PASS_CARRY_ITEM;
+            actionType = RoomWidgetUserActionMessage.PASS_CARRY_ITEM;
             break;
           case "relationship_heart":
             this.setRelationship(RelationshipStatusEnum.HEART);
@@ -336,53 +339,53 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
           case "ambassador":
             this._mode = AvatarMenuView.MODE_AMBASSADOR;
             this._modeSwitched = true;
-            r = false;
+            shouldRemoveView = false;
             break;
           case "ambassador_alert":
-            s = RoomWidgetUserActionMessage.AMBASSADOR_ALERT_USER;
+            actionType = RoomWidgetUserActionMessage.AMBASSADOR_ALERT_USER;
             break;
           case "ambassador_kick":
-            s = RoomWidgetUserActionMessage.AMBASSADOR_KICK_USER;
+            actionType = RoomWidgetUserActionMessage.AMBASSADOR_KICK_USER;
             break;
           case "ambassador_mute_2min":
-            s = RoomWidgetUserActionMessage.AMBASSADOR_MUTE_USER_2MIN;
+            actionType = RoomWidgetUserActionMessage.AMBASSADOR_MUTE_USER_2MIN;
             break;
           case "ambassador_mute_10min":
-            s = RoomWidgetUserActionMessage.AMBASSADOR_MUTE_USER_10MIN;
+            actionType = RoomWidgetUserActionMessage.AMBASSADOR_MUTE_USER_10MIN;
             break;
           case "ambassador_mute_15min":
-            s = RoomWidgetUserActionMessage.AMBASSADOR_MUTE_USER_15MIN;
+            actionType = RoomWidgetUserActionMessage.AMBASSADOR_MUTE_USER_15MIN;
             break;
           case "ambassador_mute_60min":
-            s = RoomWidgetUserActionMessage.AMBASSADOR_MUTE_USER_60MIN;
+            actionType = RoomWidgetUserActionMessage.AMBASSADOR_MUTE_USER_60MIN;
             break;
           case "ambassador_mute_18hour":
-            s = RoomWidgetUserActionMessage.AMBASSADOR_MUTE_USER_18HOUR;
+            actionType = RoomWidgetUserActionMessage.AMBASSADOR_MUTE_USER_18HOUR;
             break;
           case "ambassador_mute_36hour":
-            s = RoomWidgetUserActionMessage.AMBASSADOR_MUTE_USER_36HOUR;
+            actionType = RoomWidgetUserActionMessage.AMBASSADOR_MUTE_USER_36HOUR;
             break;
           case "ambassador_mute_72hour":
-            s = RoomWidgetUserActionMessage.AMBASSADOR_MUTE_USER_72HOUR;
+            actionType = RoomWidgetUserActionMessage.AMBASSADOR_MUTE_USER_72HOUR;
             break;
           case "ambassador_unmute":
-            s = RoomWidgetUserActionMessage.AMBASSADOR_UNMUTE_USER;
+            actionType = RoomWidgetUserActionMessage.AMBASSADOR_UNMUTE_USER;
             break;
         }
       if (windowModel.name === "profile_link") {
-        r = true;
-        a = new RoomWidgetOpenProfileMessage(
+        shouldRemoveView = true;
+        widgetMessage = new RoomWidgetOpenProfileMessage(
           RoomWidgetOpenProfileMessage.OPEN_USER_PROFILE,
           this._userId,
           "avatarContextMenu",
         );
       }
-      if (s != null) {
-        a = new RoomWidgetUserActionMessage(s, this._userId);
-        this.widget?.handler?.container?.habboTracking?.trackEventLog("InfoStand", "click", s);
+      if (actionType != null) {
+        widgetMessage = new RoomWidgetUserActionMessage(actionType, this._userId);
+        this.widget?.handler?.container?.habboTracking?.trackEventLog("InfoStand", "click", actionType);
       }
-      if (a != null) {
-        this._widget?.messageListener?.processWidgetMessage(a);
+      if (widgetMessage != null) {
+        this._widget?.messageListener?.processWidgetMessage(widgetMessage);
       }
       this.updateButtons();
     } else if (windowEvent.type === WindowMouseEvent.OVER) {
@@ -425,7 +428,7 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
             break;
         }
     } else super.buttonEventProc(windowEvent, windowModel);
-    if (r) {
+    if (shouldRemoveView) {
       this._widget?.removeView(this, false);
     }
   }
@@ -460,8 +463,8 @@ var AvatarMenuView = class AvatarMenuView extends AvatarContextInfoButtonView {
   get citizenshipTalentTrackEnabled() {
     return this.widget?.configuration?.getBoolean("talent.track.citizenship.enabled") ?? false;
   }
-  setRelationship(e) {
-    this._widget?.friendList?.setRelationshipStatus(this._userId, e);
+  setRelationship(relationshipStatus) {
+    this._widget?.friendList?.setRelationshipStatus(this._userId, relationshipStatus);
   }
   get widget() {
     return this._widget;

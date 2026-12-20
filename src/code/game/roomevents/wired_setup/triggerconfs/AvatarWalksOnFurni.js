@@ -9,9 +9,9 @@ var AvatarWalksOnFurni = class extends DefaultTriggerConf {
   get inputMode() {
     return DefaultTriggerConf.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._rf38a69da3ad9c4 = e.createCheckboxGroup([new CheckboxOptionParam(this.l("walk_on.each_step"))]);
-    r.addElements(e.createSection(this.l("select_options"), this._rf38a69da3ad9c4));
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._rf38a69da3ad9c4 = presetManager.createCheckboxGroup([new CheckboxOptionParam(this.l("walk_on.each_step"))]);
+    wiredUIBuilder.addElements(presetManager.createSection(this.l("select_options"), this._rf38a69da3ad9c4));
   }
   onEditStart(event) {
     this._rf38a69da3ad9c4.get(0).selected = event.getBoolean(0);

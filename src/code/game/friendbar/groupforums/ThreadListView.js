@@ -21,48 +21,48 @@ var ThreadListView = class ThreadListView {
   update() {
     this._list.invalidate();
     for (let i = 0; i < this._threadsListData.size; i++) {
-      let t = this._threadsListData.threads[i];
-      let r = this._listItemTemplate.clone();
-      r.name = "thread_" + t.threadId;
-      this.updateListItem(r, t, i);
-      this._list.addListItem(r);
+      let threadData = this._threadsListData.threads[i];
+      let listItem = this._listItemTemplate.clone();
+      listItem.name = "thread_" + threadData.threadId;
+      this.updateListItem(listItem, threadData, i);
+      this._list.addListItem(listItem);
     }
     this.updateItemWidths();
   }
-  updateListItem(e, threadData, r) {
-    let a = e;
+  updateListItem(itemWindow, threadData, index) {
+    let listItem = itemWindow;
     let state = threadData.state;
     let canModerate = this._forumData.canModerate;
     let isStaff = this._forumData.isStaff;
     let isSticky = threadData.isSticky;
     let isLocked = threadData.isLocked;
-    let l = threadData.nMessages - this._controller.getThreadLastReadMessageIndex(threadData.threadId) - 1;
-    let b = a.findChildByName("texts_container");
-    if (b != null) {
-      b.id = threadData.threadId;
-      b.color = ThreadListView.getThreadColor(state, r);
+    let unreadCount = threadData.nMessages - this._controller.getThreadLastReadMessageIndex(threadData.threadId) - 1;
+    let childWindow = listItem.findChildByName("texts_container");
+    if (childWindow != null) {
+      childWindow.id = threadData.threadId;
+      childWindow.color = ThreadListView.getThreadColor(state, index);
     }
-    let _ = a.findChildByName("header");
-    if (_ != null) {
-      _.bold = l > 0;
-      let u = threadData.header;
+    let textWindow = listItem.findChildByName("header");
+    if (textWindow != null) {
+      textWindow.bold = unreadCount > 0;
+      let headerText = threadData.header;
       if (threadData.header === "") {
-        u = "(No Subject)";
+        headerText = "(No Subject)";
       }
       if (state > ForumMessageStateEnum.RESTORED_BY_ADMIN && !canModerate && !isStaff) {
-        u = this.getModerationMessage(threadData) ?? "";
+        headerText = this.getModerationMessage(threadData) ?? "";
       }
-      _.text = u;
+      textWindow.text = headerText;
     }
-    b = a.findChildByName("header_region");
-    if (b != null) {
-      b.id = threadData.threadId;
-      b.removeEventListener(WindowMouseEvent.CLICK, this.onGoToFirstUnread);
-      b.addEventListener(WindowMouseEvent.CLICK, this.onGoToFirstUnread);
+    childWindow = listItem.findChildByName("header_region");
+    if (childWindow != null) {
+      childWindow.id = threadData.threadId;
+      childWindow.removeEventListener(WindowMouseEvent.CLICK, this.onGoToFirstUnread);
+      childWindow.addEventListener(WindowMouseEvent.CLICK, this.onGoToFirstUnread);
     }
-    b = a.findChildByName("details");
-    if (b != null) {
-      b.caption = this._controller.localizationManager.getLocalizationWithParams(
+    childWindow = listItem.findChildByName("details");
+    if (childWindow != null) {
+      childWindow.caption = this._controller.localizationManager.getLocalizationWithParams(
         "groupforum.view.thread_details",
         "",
         "thread_author_id",
@@ -79,109 +79,109 @@ var ThreadListView = class ThreadListView {
         this._mainView.getAsDaysHoursMinutes(threadData.lastMessageTimeAsSecondsAgo),
       );
     }
-    b = a.findChildByName("unread_texts_container");
-    if (b != null) {
-      b.id = threadData.threadId;
-      b.color = ThreadListView.getThreadColor(state, r);
+    childWindow = listItem.findChildByName("unread_texts_container");
+    if (childWindow != null) {
+      childWindow.id = threadData.threadId;
+      childWindow.color = ThreadListView.getThreadColor(state, index);
     }
-    b = a.findChildByName("unread_region");
-    if (b != null) {
-      b.id = threadData.threadId;
-      b.removeEventListener(WindowMouseEvent.CLICK, this.onGoToFirstUnread);
-      b.addEventListener(WindowMouseEvent.CLICK, this.onGoToFirstUnread);
+    childWindow = listItem.findChildByName("unread_region");
+    if (childWindow != null) {
+      childWindow.id = threadData.threadId;
+      childWindow.removeEventListener(WindowMouseEvent.CLICK, this.onGoToFirstUnread);
+      childWindow.addEventListener(WindowMouseEvent.CLICK, this.onGoToFirstUnread);
     }
-    _ = a.findChildByName("messages1");
-    if (_ != null) {
-      _.bold = l > 0;
-      _.text = this._controller.localizationManager.getLocalizationWithParams(
+    textWindow = listItem.findChildByName("messages1");
+    if (textWindow != null) {
+      textWindow.bold = unreadCount > 0;
+      textWindow.text = this._controller.localizationManager.getLocalizationWithParams(
         "groupforum.view.thread_details1",
         "",
         "total_messages",
         String(threadData.nMessages),
         "new_messages",
-        String(l),
+        String(unreadCount),
       );
     }
-    _ = a.findChildByName("messages2");
-    if (_ != null) {
-      _.bold = l > 0;
-      _.text = this._controller.localizationManager.getLocalizationWithParams(
+    textWindow = listItem.findChildByName("messages2");
+    if (textWindow != null) {
+      textWindow.bold = unreadCount > 0;
+      textWindow.text = this._controller.localizationManager.getLocalizationWithParams(
         "groupforum.view.thread_details2",
         "",
         "total_messages",
         String(threadData.nMessages),
         "new_messages",
-        String(l),
+        String(unreadCount),
       );
     }
-    b = a.findChildByName("button_container");
-    if (b != null) {
-      b.id = threadData.threadId;
-      b.color = ThreadListView.getThreadColor(state, r);
-      this.handleButtonVisibility(b, threadData, state);
-      b.color = ThreadListView.getThreadColor(state, r);
+    childWindow = listItem.findChildByName("button_container");
+    if (childWindow != null) {
+      childWindow.id = threadData.threadId;
+      childWindow.color = ThreadListView.getThreadColor(state, index);
+      this.handleButtonVisibility(childWindow, threadData, state);
+      childWindow.color = ThreadListView.getThreadColor(state, index);
     }
-    b = a.findChildByName("left_button_container");
-    if (b != null) {
-      b.id = threadData.threadId;
-      b.color = ThreadListView.getThreadColor(state, r);
-      this.handleLeftButtonsVisibility(b, threadData, isLocked, isSticky);
-      b.color = ThreadListView.getThreadColor(state, r);
+    childWindow = listItem.findChildByName("left_button_container");
+    if (childWindow != null) {
+      childWindow.id = threadData.threadId;
+      childWindow.color = ThreadListView.getThreadColor(state, index);
+      this.handleLeftButtonsVisibility(childWindow, threadData, isLocked, isSticky);
+      childWindow.color = ThreadListView.getThreadColor(state, index);
     }
   }
   updateItemWidths() {
     for (let i = 0; i < this._list.numListItems; i++)
       this._list.getListItemAt(i).width = this._list.scrollableWindow.width - 2;
   }
-  handleButtonVisibility(e, threadData, r) {
+  handleButtonVisibility(container, threadData, state) {
     let canModerate = this._forumData.canModerate;
     let isStaff = this._forumData.isStaff;
     let canReport = this._forumData.canReport;
-    let childByName = e.findChildByName("mod_buttons");
-    let c = childByName.getListItemAt(0);
-    if (c != null)
+    let childByName = container.findChildByName("mod_buttons");
+    let button = childByName.getListItemAt(0);
+    if (button != null)
       if (
-        (c.removeEventListener(WindowMouseEvent.CLICK, this.onDelete),
-        c.removeEventListener(WindowMouseEvent.CLICK, this.onUndelete),
+        (button.removeEventListener(WindowMouseEvent.CLICK, this.onDelete),
+        button.removeEventListener(WindowMouseEvent.CLICK, this.onUndelete),
         canModerate || isStaff)
       ) {
-        c.id = threadData.threadId;
-        let childByName = c.getChildByName("icon");
-        switch (r) {
+        button.id = threadData.threadId;
+        let childByName = button.getChildByName("icon");
+        switch (state) {
           case ForumMessageStateEnum.DEFAULT_STATE:
           case ForumMessageStateEnum.RESTORED_BY_ADMIN:
-            c.addEventListener(WindowMouseEvent.CLICK, this.onDelete);
+            button.addEventListener(WindowMouseEvent.CLICK, this.onDelete);
             childByName.assetUri = "forum_forum_hide";
             break;
           case ForumMessageStateEnum.HIDDEN_BY_ADMIN:
-            c.addEventListener(WindowMouseEvent.CLICK, this.onUndelete);
+            button.addEventListener(WindowMouseEvent.CLICK, this.onUndelete);
             childByName.assetUri = "forum_forum_unhide";
             break;
           case ForumMessageStateEnum.PERMANENTLY_HIDDEN_BY_MOD:
             if (isStaff) {
-              c.addEventListener(WindowMouseEvent.CLICK, this.onUndelete);
+              button.addEventListener(WindowMouseEvent.CLICK, this.onUndelete);
               childByName.assetUri = "forum_forum_unhide";
             } else {
-              c.visible = false;
+              button.visible = false;
             }
             break;
         }
-      } else c.visible = false;
-    c = childByName.getListItemAt(1);
-    if (c != null) {
-      c.removeEventListener(WindowMouseEvent.CLICK, this.onReport);
+      } else button.visible = false;
+    button = childByName.getListItemAt(1);
+    if (button != null) {
+      button.removeEventListener(WindowMouseEvent.CLICK, this.onReport);
       if (canModerate || isStaff || canReport) {
-        c.id = threadData.threadId;
-        c.addEventListener(WindowMouseEvent.CLICK, this.onReport);
+        button.id = threadData.threadId;
+        button.addEventListener(WindowMouseEvent.CLICK, this.onReport);
       } else {
-        c.visible = false;
+        button.visible = false;
       }
     }
   }
-  handleLeftButtonsVisibility(e, threadData, r, a) {
+  handleLeftButtonsVisibility(container, threadData, isLocked, isSticky) {
     let canModerate = this._forumData.canModerate;
     let isStaff = this._forumData.isStaff;
-    let childByName = e.findChildByName("info_buttons");
+    let childByName = container.findChildByName("info_buttons");
     let listItemByName = childByName.getListItemByName("thread_lock");
     if (listItemByName != null) {
       listItemByName.removeEventListener(WindowMouseEvent.CLICK, this.onToggleLock);
@@ -189,13 +189,13 @@ var ThreadListView = class ThreadListView {
       if (canModerate || isStaff) {
         listItemByName.id = threadData.threadId;
         listItemByName.addEventListener(WindowMouseEvent.CLICK, this.onToggleLock);
-        childByName.assetUri = r ? "forum_forum_locked" : "forum_forum_unlocked";
+        childByName.assetUri = isLocked ? "forum_forum_locked" : "forum_forum_unlocked";
         listItemByName.visible = true;
       } else {
-        if (r) {
+        if (isLocked) {
           childByName.assetUri = "forum_forum_locked";
         }
-        listItemByName.visible = r;
+        listItemByName.visible = isLocked;
         listItemByName.disable();
       }
     }
@@ -206,19 +206,19 @@ var ThreadListView = class ThreadListView {
       if (canModerate || isStaff) {
         listItemByName2.id = threadData.threadId;
         listItemByName2.addEventListener(WindowMouseEvent.CLICK, this.onToggleSticky);
-        childByName.assetUri = a ? "forum_forum_pinned" : "forum_forum_unpinned";
+        childByName.assetUri = isSticky ? "forum_forum_pinned" : "forum_forum_unpinned";
         listItemByName2.visible = true;
       } else {
-        if (a) {
+        if (isSticky) {
           childByName.assetUri = "forum_forum_pinned";
         }
-        listItemByName2.visible = a;
+        listItemByName2.visible = isSticky;
         listItemByName2.disable();
       }
     }
   }
-  static getThreadColor(e, t) {
-    switch (e) {
+  static getThreadColor(state, index) {
+    switch (state) {
       case ForumMessageStateEnum.HIDDEN_BY_ADMIN:
         return 4289374890;
       case ForumMessageStateEnum.PERMANENTLY_HIDDEN_BY_MOD:
@@ -226,18 +226,18 @@ var ThreadListView = class ThreadListView {
       case ForumMessageStateEnum.DEFAULT_STATE:
       case ForumMessageStateEnum.RESTORED_BY_ADMIN:
       default:
-        return (t + 1) % 2 ? 4293852927 : 4289914618;
+        return (index + 1) % 2 ? 4293852927 : 4289914618;
     }
   }
   getModerationMessage(threadData) {
-    let t = null;
+    let message = null;
     switch (threadData.state) {
       case ForumMessageStateEnum.DEFAULT_STATE:
         break;
       case ForumMessageStateEnum.RESTORED_BY_ADMIN:
         break;
       case ForumMessageStateEnum.HIDDEN_BY_ADMIN:
-        t = this._controller.localizationManager.getLocalizationWithParams(
+        message = this._controller.localizationManager.getLocalizationWithParams(
           "groupforum.view.thread_hidden_by_admin",
           "",
           "admin_name",
@@ -245,7 +245,7 @@ var ThreadListView = class ThreadListView {
         );
         break;
       case ForumMessageStateEnum.PERMANENTLY_HIDDEN_BY_MOD:
-        t = this._controller.localizationManager.getLocalizationWithParams(
+        message = this._controller.localizationManager.getLocalizationWithParams(
           "groupforum.view.thread_hidden_by_staff",
           "",
           "admin_name",
@@ -253,7 +253,7 @@ var ThreadListView = class ThreadListView {
         );
         break;
     }
-    return t;
+    return message;
   }
   updateElement(threadData) {
     let threadId = threadData.threadId;
@@ -263,35 +263,35 @@ var ThreadListView = class ThreadListView {
       this.updateListItem(listItemByName, threadData, listItemIndex);
     }
   }
-  onToggleLock = __name((e) => {
-    let t = e.target.id | 0;
-    let value = this._threadsListData.threadsById.getValue(t);
+  onToggleLock = __name((event) => {
+    let threadId = event.target.id | 0;
+    let value = this._threadsListData.threadsById.getValue(threadId);
     if (value != null) {
-      this._controller.stickThread(this._forumData, t, !value.isLocked, value.isSticky);
+      this._controller.stickThread(this._forumData, threadId, !value.isLocked, value.isSticky);
     }
   }, "onToggleLock");
-  onToggleSticky = __name((e) => {
-    let t = e.target.id | 0;
-    let value = this._threadsListData.threadsById.getValue(t);
+  onToggleSticky = __name((event) => {
+    let threadId = event.target.id | 0;
+    let value = this._threadsListData.threadsById.getValue(threadId);
     if (value != null) {
-      this._controller.lockThread(this._forumData, t, value.isLocked, !value.isSticky);
+      this._controller.lockThread(this._forumData, threadId, value.isLocked, !value.isSticky);
     }
   }, "onToggleSticky");
-  onReport = __name((e) => {
-    this._controller.reportThread(this._forumData, e.target.id | 0);
+  onReport = __name((event) => {
+    this._controller.reportThread(this._forumData, event.target.id | 0);
   }, "onReport");
-  onDelete = __name((e) => {
-    this._controller.deleteThread(this._forumData, e.target.id | 0);
+  onDelete = __name((event) => {
+    this._controller.deleteThread(this._forumData, event.target.id | 0);
   }, "onDelete");
-  onUndelete = __name((e) => {
-    this._controller.unDeleteThread(this._forumData, e.target.id | 0);
+  onUndelete = __name((event) => {
+    this._controller.unDeleteThread(this._forumData, event.target.id | 0);
   }, "onUndelete");
-  onGoToFirstUnread = __name((e) => {
-    let t = e.target.id | 0;
-    let value = this._threadsListData.threadsById.getValue(t);
+  onGoToFirstUnread = __name((event) => {
+    let threadId = event.target.id | 0;
+    let value = this._threadsListData.threadsById.getValue(threadId);
     if (value) {
-      let a = Math.min(this._controller.getThreadLastReadMessageIndex(t) + 1, value.nMessages - 1);
-      this._controller.goToMessageIndex(this._forumData.groupId, t, a);
+      let messageIndex = Math.min(this._controller.getThreadLastReadMessageIndex(threadId) + 1, value.nMessages - 1);
+      this._controller.goToMessageIndex(this._forumData.groupId, threadId, messageIndex);
     }
   }, "onGoToFirstUnread");
 };

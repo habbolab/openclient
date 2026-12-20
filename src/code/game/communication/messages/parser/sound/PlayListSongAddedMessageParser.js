@@ -11,11 +11,11 @@ var PlayListSongAddedMessageParser = class {
     return true;
   }
   parse(wrapper) {
-    let t = wrapper.readInteger();
-    let r = wrapper.readInteger();
-    let a = wrapper.readString();
-    let s = wrapper.readString();
-    this._entry = new PlayListEntry(t, r, a, s);
+    let songId = wrapper.readInteger();
+    let songLength = wrapper.readInteger();
+    let songName = wrapper.readString();
+    let creator = wrapper.readString();
+    this._entry = new PlayListEntry(songId, songLength, songName, creator);
     return true;
   }
 };

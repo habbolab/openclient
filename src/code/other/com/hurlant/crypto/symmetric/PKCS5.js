@@ -3,25 +3,25 @@ var PKCS5 = class {
     __name(this, "PKCS5");
   }
   _padBlockSize;
-  constructor(e = 0) {
-    this._padBlockSize = e >>> 0;
+  constructor(blockSize = 0) {
+    this._padBlockSize = blockSize >>> 0;
   }
-  pad(e) {
-    let t = this._padBlockSize - (e.length % this._padBlockSize);
-    for (let i = 0; i < t; i++) e.writeByte(t);
+  pad(bytes) {
+    let padLength = this._padBlockSize - (bytes.length % this._padBlockSize);
+    for (let i = 0; i < padLength; i++) bytes.writeByte(padLength);
   }
-  unpad(e) {
-    let t = e.length % this._padBlockSize;
+  unpad(bytes) {
+    let t = bytes.length % this._padBlockSize;
     if (t !== 0) throw new Error("PKCS#5::unpad: ByteArray.length isn't a multiple of the blockSize");
-    let r = byteArrayToNumbers(e);
-    t = r[r.length - 1] ?? 0;
+    let data = byteArrayToNumbers(bytes);
+    t = data[data.length - 1] ?? 0;
     for (let i = t; i > 0; i--) {
-      let s = r.pop() ?? 0;
-      if (t !== s) throw new Error(`PKCS#5:unpad: Invalid padding value. expected [${t}], found [${s}]`);
+      let found = data.pop() ?? 0;
+      if (t !== found) throw new Error(`PKCS#5:unpad: Invalid padding value. expected [${t}], found [${found}]`);
     }
-    replaceBytes(e, r);
+    replaceBytes(bytes, data);
   }
-  setBlockSize(e) {
-    this._padBlockSize = e >>> 0;
+  setBlockSize(blockSize) {
+    this._padBlockSize = blockSize >>> 0;
   }
 };

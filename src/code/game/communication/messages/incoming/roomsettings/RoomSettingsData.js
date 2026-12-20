@@ -42,8 +42,8 @@ var RoomSettingsData = class RoomSettingsData {
   _chatSettings = null;
   _allowNavigatorDynamicCats = false;
   _hiddenByBc = false;
-  static getDoorModeLocalizationKey(e) {
-    switch (e) {
+  static getDoorModeLocalizationKey(doorMode) {
+    switch (doorMode) {
       case RoomSettingsData.DOORMODE_OPEN:
         return "${navigator.door.mode.open}";
       case RoomSettingsData.DOORMODE_CLOSED:
@@ -207,31 +207,35 @@ var RoomSettingsData = class RoomSettingsData {
   }
   get controllerList() {
     if (!this._controllerList) {
-      let e = this._controllersById ? Array.from(this._controllersById.values()) : [];
-      e.sort((t, r) => t.userName.toLocaleLowerCase().localeCompare(r.userName.toLocaleLowerCase()));
-      this._controllerList = e;
+      let controllers = this._controllersById ? Array.from(this._controllersById.values()) : [];
+      controllers.sort((left, right) =>
+        left.userName.toLocaleLowerCase().localeCompare(right.userName.toLocaleLowerCase()),
+      );
+      this._controllerList = controllers;
     }
     return this._controllerList;
   }
   get highlightedUserId() {
     return this._highlightedUserId;
   }
-  setBannedUser(e, bannedUserData) {
+  setBannedUser(userId, bannedUserData) {
     if (this._bannedUsersById) {
       this._bannedUsersList = null;
     } else {
       this._bannedUsersById = new Map();
     }
-    this._bannedUsersById.set(e, bannedUserData);
+    this._bannedUsersById.set(userId, bannedUserData);
   }
   get bannedUsersById() {
     return this._bannedUsersById;
   }
   get bannedUsersList() {
     if (!this._bannedUsersList) {
-      let e = this._bannedUsersById ? Array.from(this._bannedUsersById.values()) : [];
-      e.sort((t, r) => t.userName.toLocaleLowerCase().localeCompare(r.userName.toLocaleLowerCase()));
-      this._bannedUsersList = e;
+      let bannedUsers = this._bannedUsersById ? Array.from(this._bannedUsersById.values()) : [];
+      bannedUsers.sort((left, right) =>
+        left.userName.toLocaleLowerCase().localeCompare(right.userName.toLocaleLowerCase()),
+      );
+      this._bannedUsersList = bannedUsers;
     }
     return this._bannedUsersList;
   }

@@ -20,8 +20,8 @@ var WidgetContainer = class {
     this._widget = null;
     this._commonWidgetSettings = null;
   }
-  refresh(e) {
-    let childByName = e.findChildByName("content_background");
+  refresh(layoutWindow) {
+    let childByName = layoutWindow.findChildByName("content_background");
     if (this._widget != null) {
       if (!this._initialized)
         if (((this._initialized = true), this._placeholderName != null)) {

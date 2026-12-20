@@ -23,10 +23,18 @@ var FramePreset = class FramePreset extends WiredUIPreset {
   _ignoreEvents = false;
   _rfdc16e3fde3751 = null;
   _scrollParams = null;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, presetWiredStyle) {
+    super(roomEvents, presetManager, presetWiredStyle);
   }
-  setupPreset(e, onClosed, holderKey, code, s = false, o = false, scrollParams = null) {
+  setupPreset(
+    presets,
+    onClosed,
+    holderKey,
+    code,
+    mouseScalingTarget = false,
+    menuEnabled = false,
+    scrollParams = null,
+  ) {
     this.onClosed = onClosed;
     this._holderKey = holderKey;
     this._code = code;
@@ -34,95 +42,100 @@ var FramePreset = class FramePreset extends WiredUIPreset {
     this._frame = this._presetWiredStyle.createFrame();
     this._leftRightMargin = this._frame.width - this._frame.margins.right + this._frame.margins.left;
     this._topBottomMargin = this._frame.height - this._frame.margins.bottom + this._frame.margins.top;
-    this.createListView(e);
+    this.createListView(presets);
     this._listViewPreset.window.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onContentsResized);
     this._frame.findChildByTag("close")?.addEventListener(WindowMouseEvent.CLICK, this.onCloseClicked);
     this._frame.content.addChild(this._listViewPreset.window);
     this._frame.color = this._presetWiredStyle.frameColor;
-    if (s) {
+    if (mouseScalingTarget) {
       this._frame.setParamFlag(WindowParam.WINDOW_PARAM_MOUSE_SCALING_TARGET, true);
       this._frame.addEventListener(WindowEvent.WINDOW_EVENT_PARENT_ADDED, this.onFrameResized);
       this._frame.addEventListener(WindowEvent.WINDOW_EVENT_PARENT_REMOVED, this.onFrameResized);
       this._r8833e4068d3942(this._frame.parent);
     }
-    if (this._frame.menuButton != null && o) {
+    if (this._frame.menuButton != null && menuEnabled) {
       this._frame.menuButtonVisible = true;
       this._frame.menuButton.addEventListener(WindowMouseEvent.CLICK, this.onMenuButtonClick);
       this.createMenuPreset();
     }
   }
-  createListView(e) {
+  createListView(presets) {
     let sectionSpacing = this._presetWiredStyle.sectionSpacing;
-    let r = [];
-    let a = null;
-    let s = null;
-    let o = e;
-    if (this._scrollParams != null && this._scrollParams.stickyHeader && o.length > 0 && o[0] instanceof HeaderPreset) {
-      a = o[0];
-      this._headerPreset = a;
-      o = e.slice(1);
+    let listItems = [];
+    let headerPreset = null;
+    let footerPreset = null;
+    let bodyPresets = presets;
+    if (
+      this._scrollParams != null &&
+      this._scrollParams.stickyHeader &&
+      bodyPresets.length > 0 &&
+      bodyPresets[0] instanceof HeaderPreset
+    ) {
+      headerPreset = bodyPresets[0];
+      this._headerPreset = headerPreset;
+      bodyPresets = presets.slice(1);
     }
     if (
       this._scrollParams != null &&
       this._scrollParams.stickyFooter &&
-      o.length > 0 &&
-      o[o.length - 1] instanceof FooterPreset
+      bodyPresets.length > 0 &&
+      bodyPresets[bodyPresets.length - 1] instanceof FooterPreset
     ) {
-      s = o[o.length - 1];
-      o = o.slice(0, o.length - 1);
+      footerPreset = bodyPresets[bodyPresets.length - 1];
+      bodyPresets = bodyPresets.slice(0, bodyPresets.length - 1);
     }
-    for (let i = 0; i < o.length; i += 1) {
-      let c = o[i];
+    for (let i = 0; i < bodyPresets.length; i += 1) {
+      let c = bodyPresets[i];
       if (c instanceof HeaderPreset) {
         this._headerPreset = c;
       }
-      r.push(c);
-      if (i < o.length - 1) {
+      listItems.push(c);
+      if (i < bodyPresets.length - 1) {
         let spacer = this._presetManager.createSpacer(sectionSpacing);
         c.blendSpacer = spacer;
-        r.push(spacer);
+        listItems.push(spacer);
       }
     }
     if (this._scrollParams != null) {
-      if (a != null || s != null) {
-        let d = 0;
-        if (a != null) {
-          d += a.window.height + sectionSpacing;
-          r.unshift(this._presetManager.createSpacer(sectionSpacing));
+      if (headerPreset != null || footerPreset != null) {
+        let fixedHeight = 0;
+        if (headerPreset != null) {
+          fixedHeight += headerPreset.window.height + sectionSpacing;
+          listItems.unshift(this._presetManager.createSpacer(sectionSpacing));
         }
-        if (s != null) {
-          d += s.window.height + sectionSpacing;
+        if (footerPreset != null) {
+          fixedHeight += footerPreset.window.height + sectionSpacing;
           let spacer = this._presetManager.createSpacer(sectionSpacing);
-          if (o.length > 0) {
-            o[o.length - 1].blendSpacer = spacer;
+          if (bodyPresets.length > 0) {
+            bodyPresets[bodyPresets.length - 1].blendSpacer = spacer;
           }
-          r.push(spacer);
+          listItems.push(spacer);
         }
-        let c = Math.max(0, this._scrollParams.minHeight - d);
-        let f = Math.max(c, this._scrollParams.maxHeight - d);
-        let listScrollParams = new ListScrollParams(this._scrollParams.alwaysShowScrollbar, c, f, false, false);
-        let scrollList = this._presetManager.createScrollList(r, listScrollParams);
+        let c = Math.max(0, this._scrollParams.minHeight - fixedHeight);
+        let maxHeight = Math.max(c, this._scrollParams.maxHeight - fixedHeight);
+        let listScrollParams = new ListScrollParams(this._scrollParams.alwaysShowScrollbar, c, maxHeight, false, false);
+        let scrollList = this._presetManager.createScrollList(listItems, listScrollParams);
         scrollList.spacing = 0;
-        let _ = [];
-        if (a != null) {
-          _.push(a);
+        let outerItems = [];
+        if (headerPreset != null) {
+          outerItems.push(headerPreset);
         }
-        _.push(scrollList);
-        if (s != null) {
-          _.push(s);
+        outerItems.push(scrollList);
+        if (footerPreset != null) {
+          outerItems.push(footerPreset);
         }
-        this._listViewPreset = this._presetManager.createSimpleListView(true, _);
+        this._listViewPreset = this._presetManager.createSimpleListView(true, outerItems);
         this._listViewPreset.spacing = 0;
         return;
       }
-      this._listViewPreset = this._presetManager.createScrollList(r, this._scrollParams);
-    } else this._listViewPreset = this._presetManager.createSimpleListView(true, r);
+      this._listViewPreset = this._presetManager.createScrollList(listItems, this._scrollParams);
+    } else this._listViewPreset = this._presetManager.createSimpleListView(true, listItems);
     this._listViewPreset.spacing = 0;
   }
-  set title(e) {
-    this._frame.caption = e;
+  set title(title) {
+    this._frame.caption = title;
   }
-  onMenuButtonClick = __name((e) => {
+  onMenuButtonClick = __name((event) => {
     this._menuPreset?.requestOpen();
   }, "onMenuButtonClick");
   refreshForNewTriggerable() {
@@ -151,7 +164,7 @@ var FramePreset = class FramePreset extends WiredUIPreset {
     this._menuPreset.setDisabled(FramePreset.MENU_CLOSE, false);
   }
   createMenuPreset() {
-    let e = [
+    let menuItems = [
       new MenuItem(
         "${wiredfurni.params.menu.copy}",
         this.onCopyConfigMenuClick,
@@ -173,10 +186,10 @@ var FramePreset = class FramePreset extends WiredUIPreset {
       new MenuItem("${wiredfurni.params.menu.close}", this.onCloseMenuClick),
     ];
     if (this._holderKey === "action" && this._code === ActionTypeCodes.RESET) {
-      e.push(MenuPreset.SPACER);
-      e.push(new MenuItem("Erase from existence", this.onEraseClick));
+      menuItems.push(MenuPreset.SPACER);
+      menuItems.push(new MenuItem("Erase from existence", this.onEraseClick));
     }
-    this._menuPreset = this._presetManager.createMenuPreset(e, this._frame.menuButton);
+    this._menuPreset = this._presetManager.createMenuPreset(menuItems, this._frame.menuButton);
   }
   onFrameResized = __name(() => {
     if (!this.disposed) {
@@ -190,17 +203,17 @@ var FramePreset = class FramePreset extends WiredUIPreset {
       rfdc16e3fde3751?.addEventListener(WindowEvent.WINDOW_EVENT_CHILD_RESIZED, this._r871cf73160dc00);
     }
   }
-  _r871cf73160dc00 = __name((e) => {
-    if (!this._ignoreEvents && e instanceof WindowEvent && e.related === this._frame) {
+  _r871cf73160dc00 = __name((event) => {
+    if (!this._ignoreEvents && event instanceof WindowEvent && event.related === this._frame) {
       this.resizeToWidth(this._frame.width);
     }
   }, "_r871cf73160dc00");
-  onContentsResized = __name((e) => {
+  onContentsResized = __name((event) => {
     if (!this._ignoreEvents) {
       this.fixHeight();
     }
   }, "onContentsResized");
-  onCloseClicked = __name((e) => {
+  onCloseClicked = __name((event) => {
     this.onClosed?.();
   }, "onCloseClicked");
   get isCopyingIntoMode() {
@@ -209,10 +222,10 @@ var FramePreset = class FramePreset extends WiredUIPreset {
   get window() {
     return this._frame;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
     this._ignoreEvents = true;
-    this._frame.width = e;
+    this._frame.width = width;
     this._listViewPreset.resizeToWidth(this._frame.width - this._leftRightMargin);
     this._ignoreEvents = false;
     this.fixHeight();
@@ -222,10 +235,10 @@ var FramePreset = class FramePreset extends WiredUIPreset {
   }
   fixHeight() {
     this._ignoreEvents = true;
-    let e = this._listViewPreset.window.height + this._topBottomMargin;
-    this._frame.limits.minHeight = e;
-    this._frame.limits.maxHeight = e;
-    this._frame.height = e;
+    let height = this._listViewPreset.window.height + this._topBottomMargin;
+    this._frame.limits.minHeight = height;
+    this._frame.limits.maxHeight = height;
+    this._frame.height = height;
     this._ignoreEvents = false;
     let headerFrameBackground = this.headerFrameBackground;
     if (headerFrameBackground != null && this._headerPreset != null) {

@@ -1,6 +1,6 @@
 var RoomWidgetClothingChangeUpdateEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, objectId = 0, objectCategory = 0, roomId = 0, o = false, d = false) {
-    super(t, o, d);
+  constructor(type, objectId = 0, objectCategory = 0, roomId = 0, bubbles = false, cancelable = false) {
+    super(type, bubbles, cancelable);
     this.objectId = objectId;
     this.objectCategory = objectCategory;
     this.roomId = roomId;

@@ -86,26 +86,36 @@ var ChatStyle = class {
     this._isNotification = isNotification;
     this._usePixelPerfectNineSlice = usePixelPerfectNineSlice;
   }
-  getNewBackgroundSprite(e = 16777215) {
-    let t;
+  getNewBackgroundSprite(tintColor = 16777215) {
+    let sourceBitmapData;
     if (this._color != null) {
-      t = new BitmapData(this._background.width, this._background.height, this._background.transparent, 0);
-      t.copyPixels(this._background, this._background.rect, new FlashPoint(0, 0));
-      let a = (e >> 16) & 255;
-      let s = (e >> 8) & 255;
-      let o = e & 255;
-      t.draw(this._color, void 0, new ColorTransform(a / 255, s / 255, o / 255), BlendMode.DARKEN);
-    } else t = this._background;
-    let r = t !== this._background;
+      sourceBitmapData = new BitmapData(
+        this._background.width,
+        this._background.height,
+        this._background.transparent,
+        0,
+      );
+      sourceBitmapData.copyPixels(this._background, this._background.rect, new FlashPoint(0, 0));
+      let red = (tintColor >> 16) & 255;
+      let green = (tintColor >> 8) & 255;
+      let blue = tintColor & 255;
+      sourceBitmapData.draw(
+        this._color,
+        void 0,
+        new ColorTransform(red / 255, green / 255, blue / 255),
+        BlendMode.DARKEN,
+      );
+    } else sourceBitmapData = this._background;
+    let isTinted = sourceBitmapData !== this._background;
     if (this._usePixelPerfectNineSlice)
       try {
-        return new ManualNineSliceSprite(this._scale9Grid, t);
+        return new ManualNineSliceSprite(this._scale9Grid, sourceBitmapData);
       } finally {
-        if (r) {
-          t.dispose();
+        if (isTinted) {
+          sourceBitmapData.dispose();
         }
       }
-    return create9SliceSprite(this._scale9Grid, t, r);
+    return create9SliceSprite(this._scale9Grid, sourceBitmapData, isTinted);
   }
   get textFormat() {
     return this._textFormat;
@@ -119,11 +129,11 @@ var ChatStyle = class {
   get pointerOffsetToBubbleBottom() {
     return this._background.height - this._pointerY;
   }
-  getPointerLeftMargin(e) {
-    return this._pointerXMargins == null || this._pointerXMargins.length < 1 ? e : this._pointerXMargins[0];
+  getPointerLeftMargin(defaultMargin) {
+    return this._pointerXMargins == null || this._pointerXMargins.length < 1 ? defaultMargin : this._pointerXMargins[0];
   }
-  getPointerRightMargin(e) {
-    return this._pointerXMargins == null || this._pointerXMargins.length < 2 ? e : this._pointerXMargins[1];
+  getPointerRightMargin(defaultMargin) {
+    return this._pointerXMargins == null || this._pointerXMargins.length < 2 ? defaultMargin : this._pointerXMargins[1];
   }
   get isAnonymous() {
     return this._isAnonymous;
@@ -131,15 +141,15 @@ var ChatStyle = class {
   get faceOffset() {
     return this._faceOffset;
   }
-  getEmblem(e = false) {
-    return e && this._alternateEmblem != null && this._alternateEmblemOffset != null
+  getEmblem(isMultiline = false) {
+    return isMultiline && this._alternateEmblem != null && this._alternateEmblemOffset != null
       ? this._alternateEmblem
       : this._emblemOffset != null
         ? this._emblem
         : null;
   }
-  getEmblemOffset(e = false) {
-    return e && this._alternateEmblem != null && this._alternateEmblemOffset != null
+  getEmblemOffset(isMultiline = false) {
+    return isMultiline && this._alternateEmblem != null && this._alternateEmblemOffset != null
       ? this._alternateEmblemOffset
       : this._emblemOffset;
   }

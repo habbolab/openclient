@@ -3,10 +3,10 @@ var KickMemberMessageComposer = class {
     __name(this, "KickMemberMessageComposer");
   }
   _data = [];
-  constructor(e, t, r = false) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
+  constructor(groupId, userId, targetBlocked = false) {
+    this._data.push(groupId);
+    this._data.push(userId);
+    this._data.push(targetBlocked);
   }
   getMessageArray() {
     return this._data ?? [];

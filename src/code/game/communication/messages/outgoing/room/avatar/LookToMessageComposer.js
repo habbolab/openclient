@@ -4,9 +4,9 @@ var LookToMessageComposer = class {
   }
   _locX;
   _locY;
-  constructor(e, t) {
-    this._locX = e | 0;
-    this._locY = t | 0;
+  constructor(locX, locY) {
+    this._locX = locX | 0;
+    this._locY = locY | 0;
   }
   getMessageArray() {
     return [this._locX, this._locY];

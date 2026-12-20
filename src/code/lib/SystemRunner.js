@@ -10,15 +10,16 @@ var initSystemRunner = __esm(() => {
       this.items = [];
       this._name = name;
     }
-    emit(e, t, r, a, s, o, d, c) {
-      let { name: f, items: l } = this;
-      for (let i = 0, length = l.length; i < length; i++) l[i][f](e, t, r, a, s, o, d, c);
+    emit(arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7) {
+      let { name: methodName, items } = this;
+      for (let i = 0, length = items.length; i < length; i++)
+        items[i][methodName](arg0, arg1, arg2, arg3, arg4, arg5, arg6, arg7);
       return this;
     }
-    add(e) {
-      if (e[this._name]) {
-        this.remove(e);
-        this.items.push(e);
+    add(item) {
+      if (item[this._name]) {
+        this.remove(item);
+        this.items.push(item);
       }
       return this;
     }

@@ -1,21 +1,21 @@
-function createRenderFilter(i, e) {
-  if (i instanceof FlashDropShadowFilter && isPlainDropShadow(i)) {
-    let t = (i.angle * Math.PI) / 180;
+function createRenderFilter(filter, e) {
+  if (filter instanceof FlashDropShadowFilter && isPlainDropShadow(filter)) {
+    let angleRadians = (filter.angle * Math.PI) / 180;
     return new RenderDropShadowFilter({
-      offset: { x: Math.cos(t) * i.distance, y: Math.sin(t) * i.distance },
-      color: i.color & 16777215,
-      alpha: Math.max(0, Math.min(1, i.alpha)),
-      shadowOnly: i.hideObject,
+      offset: { x: Math.cos(angleRadians) * filter.distance, y: Math.sin(angleRadians) * filter.distance },
+      color: filter.color & 16777215,
+      alpha: Math.max(0, Math.min(1, filter.alpha)),
+      shadowOnly: filter.hideObject,
       blur: 0,
       quality: 1,
       pixelSize: 0,
       resolution: 1,
     });
   }
-  return i instanceof FlashColorMatrixFilter
-    ? createColorMatrixRenderFilter(i.matrix)
-    : i instanceof GlowFilter
-      ? new GlowRenderFilter(i, e)
+  return filter instanceof FlashColorMatrixFilter
+    ? createColorMatrixRenderFilter(filter.matrix)
+    : filter instanceof GlowFilter
+      ? new GlowRenderFilter(filter, e)
       : null;
 }
 __name(createRenderFilter, "createRenderFilter");

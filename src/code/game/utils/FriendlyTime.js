@@ -8,73 +8,77 @@ var FriendlyTime = class FriendlyTime {
   static SECONDS_PER_WEEK = 7 * FriendlyTime.SECONDS_IN_DAY;
   static SECONDS_PER_MONTH = 30 * FriendlyTime.SECONDS_IN_DAY;
   static SECONDS_IN_YEAR = 365 * FriendlyTime.SECONDS_IN_DAY;
-  static getFriendlyTime(localizationManager, t, r = "", a = 3) {
-    return t > a * FriendlyTime.SECONDS_IN_YEAR
+  static getFriendlyTime(localizationManager, seconds, suffix = "", threshold = 3) {
+    return seconds > threshold * FriendlyTime.SECONDS_IN_YEAR
       ? FriendlyTime.getLocalization(
           localizationManager,
-          `friendlytime.years${r}`,
-          Math.round(t / FriendlyTime.SECONDS_IN_YEAR),
+          `friendlytime.years${suffix}`,
+          Math.round(seconds / FriendlyTime.SECONDS_IN_YEAR),
         )
-      : t > a * FriendlyTime.SECONDS_PER_MONTH
+      : seconds > threshold * FriendlyTime.SECONDS_PER_MONTH
         ? FriendlyTime.getLocalization(
             localizationManager,
-            `friendlytime.months${r}`,
-            Math.round(t / FriendlyTime.SECONDS_PER_MONTH),
+            `friendlytime.months${suffix}`,
+            Math.round(seconds / FriendlyTime.SECONDS_PER_MONTH),
           )
-        : t > a * FriendlyTime.SECONDS_IN_DAY
+        : seconds > threshold * FriendlyTime.SECONDS_IN_DAY
           ? FriendlyTime.getLocalization(
               localizationManager,
-              `friendlytime.days${r}`,
-              Math.round(t / FriendlyTime.SECONDS_IN_DAY),
+              `friendlytime.days${suffix}`,
+              Math.round(seconds / FriendlyTime.SECONDS_IN_DAY),
             )
-          : t > a * FriendlyTime.SECONDS_PER_HOUR
+          : seconds > threshold * FriendlyTime.SECONDS_PER_HOUR
             ? FriendlyTime.getLocalization(
                 localizationManager,
-                `friendlytime.hours${r}`,
-                Math.round(t / FriendlyTime.SECONDS_PER_HOUR),
+                `friendlytime.hours${suffix}`,
+                Math.round(seconds / FriendlyTime.SECONDS_PER_HOUR),
               )
-            : t > a * FriendlyTime.SECONDS_PER_MINUTE
+            : seconds > threshold * FriendlyTime.SECONDS_PER_MINUTE
               ? FriendlyTime.getLocalization(
                   localizationManager,
-                  `friendlytime.minutes${r}`,
-                  Math.round(t / FriendlyTime.SECONDS_PER_MINUTE),
+                  `friendlytime.minutes${suffix}`,
+                  Math.round(seconds / FriendlyTime.SECONDS_PER_MINUTE),
                 )
-              : FriendlyTime.getLocalization(localizationManager, `friendlytime.seconds${r}`, Math.round(t));
+              : FriendlyTime.getLocalization(localizationManager, `friendlytime.seconds${suffix}`, Math.round(seconds));
   }
-  static getShortFriendlyTime(localizationManager, t, r = "", a = 3) {
-    return t > a * FriendlyTime.SECONDS_IN_YEAR
+  static getShortFriendlyTime(localizationManager, seconds, suffix = "", threshold = 3) {
+    return seconds > threshold * FriendlyTime.SECONDS_IN_YEAR
       ? FriendlyTime.getLocalization(
           localizationManager,
-          `friendlytime.years.short${r}`,
-          Math.round(t / FriendlyTime.SECONDS_IN_YEAR),
+          `friendlytime.years.short${suffix}`,
+          Math.round(seconds / FriendlyTime.SECONDS_IN_YEAR),
         )
-      : t > a * FriendlyTime.SECONDS_PER_MONTH
+      : seconds > threshold * FriendlyTime.SECONDS_PER_MONTH
         ? FriendlyTime.getLocalization(
             localizationManager,
-            `friendlytime.months.short${r}`,
-            Math.round(t / FriendlyTime.SECONDS_PER_MONTH),
+            `friendlytime.months.short${suffix}`,
+            Math.round(seconds / FriendlyTime.SECONDS_PER_MONTH),
           )
-        : t > a * FriendlyTime.SECONDS_IN_DAY
+        : seconds > threshold * FriendlyTime.SECONDS_IN_DAY
           ? FriendlyTime.getLocalization(
               localizationManager,
-              `friendlytime.days.short${r}`,
-              Math.round(t / FriendlyTime.SECONDS_IN_DAY),
+              `friendlytime.days.short${suffix}`,
+              Math.round(seconds / FriendlyTime.SECONDS_IN_DAY),
             )
-          : t > a * FriendlyTime.SECONDS_PER_HOUR
+          : seconds > threshold * FriendlyTime.SECONDS_PER_HOUR
             ? FriendlyTime.getLocalization(
                 localizationManager,
-                `friendlytime.hours.short${r}`,
-                Math.round(t / FriendlyTime.SECONDS_PER_HOUR),
+                `friendlytime.hours.short${suffix}`,
+                Math.round(seconds / FriendlyTime.SECONDS_PER_HOUR),
               )
-            : t > a * FriendlyTime.SECONDS_PER_MINUTE
+            : seconds > threshold * FriendlyTime.SECONDS_PER_MINUTE
               ? FriendlyTime.getLocalization(
                   localizationManager,
-                  `friendlytime.minutes.short${r}`,
-                  Math.round(t / FriendlyTime.SECONDS_PER_MINUTE),
+                  `friendlytime.minutes.short${suffix}`,
+                  Math.round(seconds / FriendlyTime.SECONDS_PER_MINUTE),
                 )
-              : FriendlyTime.getLocalization(localizationManager, `friendlytime.seconds.short${r}`, Math.round(t));
+              : FriendlyTime.getLocalization(
+                  localizationManager,
+                  `friendlytime.seconds.short${suffix}`,
+                  Math.round(seconds),
+                );
   }
-  static getLocalization(localizationManager, t, r) {
-    return localizationManager.getLocalizationWithParams(t, t, "amount", r.toString());
+  static getLocalization(localizationManager, key, amount) {
+    return localizationManager.getLocalizationWithParams(key, key, "amount", amount.toString());
   }
 };

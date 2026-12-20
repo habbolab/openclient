@@ -2,8 +2,8 @@ var ElementPointerHandler = class {
   constructor(windowManager) {
     this._windowManager = windowManager;
     if (this._windowManager?.communication != null) {
-      this._elementPointerMessageEvent = new ElementPointerMessageEvent((t) => {
-        this.onElementPointerMessage(t);
+      this._elementPointerMessageEvent = new ElementPointerMessageEvent((event) => {
+        this.onElementPointerMessage(event);
       });
       this._windowManager.communication.addHabboConnectionMessageEvent(this._elementPointerMessageEvent);
     }

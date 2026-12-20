@@ -26,9 +26,9 @@ var MallOfferExternalInterfaceHelper = class MallOfferExternalInterfaceHelper {
     }
     this._controller = null;
   }
-  onShopOfferResult = __name((e) => {
-    if (e == null) return;
-    let habboMallOffer = new HabboMallOffer(e);
+  onShopOfferResult = __name((data) => {
+    if (data == null) return;
+    let habboMallOffer = new HabboMallOffer(data);
     this._controller?.onHabboMallOffer(habboMallOffer);
   }, "onShopOfferResult");
   onShopOfferFailed = __name(() => {}, "onShopOfferFailed");

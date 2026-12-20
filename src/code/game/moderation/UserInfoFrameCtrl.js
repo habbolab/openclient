@@ -44,8 +44,8 @@ var UserInfoFrameCtrl = class {
       this._relatedIssue = null;
     }
   }
-  onClose = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onClose = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.dispose();
     }
   }, "onClose");

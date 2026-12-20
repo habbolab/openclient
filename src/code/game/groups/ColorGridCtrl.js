@@ -39,12 +39,12 @@ var ColorGridCtrl = class {
       this._disposed = true;
     }
   }
-  createAndAttach(hostContainer, t, colorData) {
+  createAndAttach(hostContainer, gridName, colorData) {
     if (
-      !(this._colorItemGrid != null || hostContainer == null || t == null || colorData == null) &&
+      !(this._colorItemGrid != null || hostContainer == null || gridName == null || colorData == null) &&
       ((this._hostContainer = hostContainer),
       (this._colorData = colorData),
-      (this._colorItemGrid = this._hostContainer.findChildByName(t)),
+      (this._colorItemGrid = this._hostContainer.findChildByName(gridName)),
       (this._backgroundImageBitmap = this.getBitmap("color_chooser_bg")),
       (this._colorChooserForegroundBitmap = this.getBitmap("color_chooser_fg")),
       (this._colorChooserSelectedBitmap = this.getBitmap("color_chooser_selected")),
@@ -55,24 +55,24 @@ var ColorGridCtrl = class {
         this._colorChooserSelectedBitmap == null
       ))
     )
-      for (let a of this._colorData) {
+      for (let guildColorData of this._colorData) {
         let xmlWindow = this._manager?.getXmlWindow("badge_color_item");
         if (xmlWindow != null) {
-          xmlWindow.procedure = (o, d) => {
-            this.onClick(o, d);
+          xmlWindow.procedure = (windowEvent, windowModel) => {
+            this.onClick(windowEvent, windowModel);
           };
           xmlWindow.background = true;
           xmlWindow.color = 4290689957;
           xmlWindow.width = this._backgroundImageBitmap.width;
           xmlWindow.height = this._backgroundImageBitmap.height;
           this.setGridItemBitmap(xmlWindow, "background", this._backgroundImageBitmap, true, null);
-          this.setGridItemBitmap(xmlWindow, "foreground", this._colorChooserForegroundBitmap, true, a);
+          this.setGridItemBitmap(xmlWindow, "foreground", this._colorChooserForegroundBitmap, true, guildColorData);
           this.setGridItemBitmap(xmlWindow, "selected", this._colorChooserSelectedBitmap, false, null);
           this._colorItemGrid.addGridItem(xmlWindow);
         }
       }
   }
-  setSelectedColorIndex(selectedColorIndex, t = true) {
+  setSelectedColorIndex(selectedColorIndex, notifyParent = true) {
     if (selectedColorIndex < 0) {
       selectedColorIndex = 0;
     }
@@ -85,14 +85,14 @@ var ColorGridCtrl = class {
       this._selectedColorIndex = selectedColorIndex;
       this.setSelectedItemVisibility(this._selectedColorIndex, true);
     }
-    if (t && this._parentCallback != null) {
+    if (notifyParent && this._parentCallback != null) {
       this._parentCallback(this);
     }
   }
-  setSelectedColorById(e) {
+  setSelectedColorById(colorId) {
     if (!(!this.isInitialized || this._colorData == null)) {
       for (let i = 0; i < this._colorData.length; i++)
-        if (this._colorData[i].id === e) {
+        if (this._colorData[i].id === colorId) {
           this.setSelectedColorIndex(i);
           return;
         }
@@ -107,29 +107,29 @@ var ColorGridCtrl = class {
       ? this._colorData[this._selectedColorIndex]
       : null;
   }
-  setGridItemBitmap(e, t, bitmapData, a, guildColorData) {
-    let childByName = e.findChildByName(t);
+  setGridItemBitmap(gridItem, childName, bitmapData, visible, guildColorData) {
+    let childByName = gridItem.findChildByName(childName);
     if (childByName == null) return;
-    let d = bitmapData.clone();
+    let bitmapClone = bitmapData.clone();
     if (guildColorData != null) {
-      d.colorTransform(
-        d.rect,
+      bitmapClone.colorTransform(
+        bitmapClone.rect,
         new ColorTransform(guildColorData.red / 255, guildColorData.green / 255, guildColorData.blue / 255),
       );
     }
-    childByName.bitmap = d;
-    childByName.visible = a;
+    childByName.bitmap = bitmapClone;
+    childByName.visible = visible;
   }
-  getBitmap(e) {
-    let content = this._manager?.assets.getAssetByName(e)?.content;
+  getBitmap(assetName) {
+    let content = this._manager?.assets.getAssetByName(assetName)?.content;
     if (content != null) return content;
-    throw new Error(`Failed to load bitmap asset ${e} in ColorGridCtrl`);
+    throw new Error(`Failed to load bitmap asset ${assetName} in ColorGridCtrl`);
   }
-  setSelectedItemVisibility(e, t) {
-    if (this._colorItemGrid == null || e < 0 || e >= this._colorItemGrid.numGridItems) return;
-    let childByName = this._colorItemGrid.getGridItemAt(e)?.findChildByName("selected");
+  setSelectedItemVisibility(itemIndex, visible) {
+    if (this._colorItemGrid == null || itemIndex < 0 || itemIndex >= this._colorItemGrid.numGridItems) return;
+    let childByName = this._colorItemGrid.getGridItemAt(itemIndex)?.findChildByName("selected");
     if (childByName != null) {
-      childByName.visible = t;
+      childByName.visible = visible;
     }
   }
   onClick(windowEvent, windowModel) {

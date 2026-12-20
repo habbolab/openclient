@@ -51,11 +51,11 @@ var NameChangeController = class {
     this._nameChangeView.showMainView();
     this.prepareForTutorial();
   }
-  buildXmlWindow(e, t = 1) {
+  buildXmlWindow(assetName, t = 1) {
     let assets = this._habboHelp?.assets;
     let windowManager = this._habboHelp?.windowManager;
     if (assets == null || windowManager == null) return null;
-    let content = assets.getAssetByName(`${e}_xml`)?.content;
+    let content = assets.getAssetByName(`${assetName}_xml`)?.content;
     return content == null ? null : windowManager.buildFromXML(content, t);
   }
   disposeView() {
@@ -80,55 +80,55 @@ var NameChangeController = class {
       this.disposeView();
     }
   }
-  changeName(e) {
-    this._habboHelp?.sendMessage(new ChangeUserNameInRoomMessageComposer(e));
+  changeName(name) {
+    this._habboHelp?.sendMessage(new ChangeUserNameInRoomMessageComposer(name));
   }
-  checkName(e) {
-    this._habboHelp?.sendMessage(new CheckUserNameMessageComposer(e));
+  checkName(name) {
+    this._habboHelp?.sendMessage(new CheckUserNameMessageComposer(name));
   }
   onUserNameChanged(event) {
     let localization = this._habboHelp?.localization;
     let windowManager = this._habboHelp?.windowManager;
     if (!(localization == null || windowManager == null)) {
       localization.registerParameter("help.tutorial.name.changed", "name", event);
-      windowManager.alert("${generic.notice}", "${help.tutorial.name.changed}", 0, (...a) => {
-        a[0]?.dispose();
+      windowManager.alert("${generic.notice}", "${help.tutorial.name.changed}", 0, (...args) => {
+        args[0]?.dispose();
       });
     }
   }
-  onChangeUserNameResult = __name((e) => {
-    let t = ClassUtils.getParserAs(e, ChangeUserNameResultMessageParser);
-    if (t != null && t != null) {
-      if (t.resultCode === ChangeUserNameResultMessageEvent.NAME_OK) {
-        this.onUserNameChanged(t.name);
+  onChangeUserNameResult = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, ChangeUserNameResultMessageParser);
+    if (parser != null && parser != null) {
+      if (parser.resultCode === ChangeUserNameResultMessageEvent.NAME_OK) {
+        this.onUserNameChanged(parser.name);
         this.hideView();
       } else {
-        this._nameChangeView?.setNameNotAvailableView(t.resultCode, t.name, t.nameSuggestions);
+        this._nameChangeView?.setNameNotAvailableView(parser.resultCode, parser.name, parser.nameSuggestions);
       }
     }
   }, "onChangeUserNameResult");
-  onCheckUserNameResult = __name((e) => {
+  onCheckUserNameResult = __name((event) => {
     if (this._nameChangeView == null) return;
-    let t = ClassUtils.getParserAs(e, CheckUserNameResultMessageParser);
-    if (t != null && t != null) {
-      if (t.resultCode === ChangeUserNameResultMessageEvent.NAME_OK) {
-        this._nameChangeView.checkedName = t.name;
+    let parser = ClassUtils.getParserAs(event, CheckUserNameResultMessageParser);
+    if (parser != null && parser != null) {
+      if (parser.resultCode === ChangeUserNameResultMessageEvent.NAME_OK) {
+        this._nameChangeView.checkedName = parser.name;
       } else {
-        this._nameChangeView.setNameNotAvailableView(t.resultCode, t.name, t.nameSuggestions);
+        this._nameChangeView.setNameNotAvailableView(parser.resultCode, parser.name, parser.nameSuggestions);
       }
     }
   }, "onCheckUserNameResult");
-  onUserObject = __name((e) => {
-    let t = ClassUtils.getParserAs(e, UserObjectMessageParser);
-    if (t != null) {
-      this._sessionUserId = t.id;
-      this._ownUserName = t.name;
+  onUserObject = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, UserObjectMessageParser);
+    if (parser != null) {
+      this._sessionUserId = parser.id;
+      this._ownUserName = parser.name;
     }
   }, "onUserObject");
-  onUserNameChange = __name((e) => {
-    let t = ClassUtils.getParserAs(e, UserNameChangedMessageParser);
-    if (t != null && this._sessionUserId === t.webId) {
-      this._ownUserName = t.newName;
+  onUserNameChange = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, UserNameChangedMessageParser);
+    if (parser != null && this._sessionUserId === parser.webId) {
+      this._ownUserName = parser.newName;
     }
   }, "onUserNameChange");
 };

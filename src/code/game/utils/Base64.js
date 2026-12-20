@@ -4,75 +4,75 @@ var Base64 = class Base64 {
   }
   static _encodeChars = Base64._initEncoreChar();
   static _decodeChars = Base64._initDecodeChar();
-  static encode(e) {
-    return Base64.encodeByteArray(ByteArray.fromUTF8String(e));
+  static encode(text) {
+    return Base64.encodeByteArray(ByteArray.fromUTF8String(text));
   }
-  static decode(e) {
-    let t = Base64.decodeToByteArray(e);
-    return t.readUTFBytes(t.length);
+  static decode(encoded) {
+    let byteArray = Base64.decodeToByteArray(encoded);
+    return byteArray.readUTFBytes(byteArray.length);
   }
-  static encodeByteArray(e) {
-    let t = e.toUint8Array();
-    let r = "";
-    let a = 0;
-    let s = t.length % 3;
-    let o = t.length - s;
-    for (; a < o;) {
-      let d = ((t[a++] ?? 0) << 16) | ((t[a++] ?? 0) << 8) | (t[a++] ?? 0);
-      r += String.fromCharCode(
+  static encodeByteArray(byteArray) {
+    let bytes = byteArray.toUint8Array();
+    let encoded = "";
+    let index = 0;
+    let remainder = bytes.length % 3;
+    let fullLength = bytes.length - remainder;
+    for (; index < fullLength;) {
+      let d = ((bytes[index++] ?? 0) << 16) | ((bytes[index++] ?? 0) << 8) | (bytes[index++] ?? 0);
+      encoded += String.fromCharCode(
         Base64._encodeChars[(d >>> 18) & 63] ?? 0,
         Base64._encodeChars[(d >>> 12) & 63] ?? 0,
         Base64._encodeChars[(d >>> 6) & 63] ?? 0,
         Base64._encodeChars[d & 63] ?? 0,
       );
     }
-    if (s === 1) {
-      let d = t[a] ?? 0;
-      r += String.fromCharCode(
+    if (remainder === 1) {
+      let d = bytes[index] ?? 0;
+      encoded += String.fromCharCode(
         Base64._encodeChars[(d >>> 2) & 63] ?? 0,
         Base64._encodeChars[(d & 3) << 4] ?? 0,
         61,
         61,
       );
-    } else if (s === 2) {
-      let d = ((t[a++] ?? 0) << 8) | (t[a] ?? 0);
-      r += String.fromCharCode(
+    } else if (remainder === 2) {
+      let d = ((bytes[index++] ?? 0) << 8) | (bytes[index] ?? 0);
+      encoded += String.fromCharCode(
         Base64._encodeChars[(d >>> 10) & 63] ?? 0,
         Base64._encodeChars[(d >>> 4) & 63] ?? 0,
         Base64._encodeChars[(d & 15) << 2] ?? 0,
         61,
       );
     }
-    return r;
+    return encoded;
   }
-  static decodeToByteArray(e) {
-    let t = 0;
-    let length = e.length;
+  static decodeToByteArray(encoded) {
+    let index = 0;
+    let length = encoded.length;
     let byteArray = new ByteArray();
-    for (; t < length;) {
-      let s = Base64._decodeChars[e.charCodeAt(t++) ?? 0] ?? -1;
-      if (s === -1) break;
-      let o = Base64._decodeChars[e.charCodeAt(t++) ?? 0] ?? -1;
-      if (o === -1) break;
-      byteArray.writeByte((s << 2) | ((o & 48) >> 4));
-      let d = e.charCodeAt(t++) ?? 0;
-      if (d === 61 || ((d = Base64._decodeChars[d] ?? -1), d === -1)) break;
-      byteArray.writeByte(((o & 15) << 4) | ((d & 60) >> 2));
-      let c = e.charCodeAt(t++) ?? 0;
-      if (c === 61 || ((c = Base64._decodeChars[c] ?? -1), c === -1)) break;
-      byteArray.writeByte(((d & 3) << 6) | c);
+    for (; index < length;) {
+      let firstValue = Base64._decodeChars[encoded.charCodeAt(index++) ?? 0] ?? -1;
+      if (firstValue === -1) break;
+      let secondValue = Base64._decodeChars[encoded.charCodeAt(index++) ?? 0] ?? -1;
+      if (secondValue === -1) break;
+      byteArray.writeByte((firstValue << 2) | ((secondValue & 48) >> 4));
+      let thirdValue = encoded.charCodeAt(index++) ?? 0;
+      if (thirdValue === 61 || ((thirdValue = Base64._decodeChars[thirdValue] ?? -1), thirdValue === -1)) break;
+      byteArray.writeByte(((secondValue & 15) << 4) | ((thirdValue & 60) >> 2));
+      let fourthValue = encoded.charCodeAt(index++) ?? 0;
+      if (fourthValue === 61 || ((fourthValue = Base64._decodeChars[fourthValue] ?? -1), fourthValue === -1)) break;
+      byteArray.writeByte(((thirdValue & 3) << 6) | fourthValue);
     }
     byteArray.position = 0;
     return byteArray;
   }
-  static decodeByteArray(e) {
-    return Base64.decodeToByteArray(e);
+  static decodeByteArray(encoded) {
+    return Base64.decodeToByteArray(encoded);
   }
   static _initEncoreChar() {
-    let e = new Array(64);
-    let t = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-    for (let i = 0; i < 64; i++) e[i] = t.charCodeAt(i);
-    return e;
+    let chars = new Array(64);
+    let alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+    for (let i = 0; i < 64; i++) chars[i] = alphabet.charCodeAt(i);
+    return chars;
   }
   static _initDecodeChar() {
     return [

@@ -27,118 +27,118 @@ var RoomObjectModel = class RoomObjectModel {
     this._numberArrayReadOnlyList.clear();
     this._stringArrayReadOnlyList.clear();
   }
-  hasNumber(e) {
-    return this._numberMap.has(e);
+  hasNumber(key) {
+    return this._numberMap.has(key);
   }
-  hasNumberArray(e) {
-    return this._numberArrayMap.has(e);
+  hasNumberArray(key) {
+    return this._numberArrayMap.has(key);
   }
-  hasString(e) {
-    return this._stringMap.has(e);
+  hasString(key) {
+    return this._stringMap.has(key);
   }
-  hasStringArray(e) {
-    return this._stringArrayMap.has(e);
+  hasStringArray(key) {
+    return this._stringArrayMap.has(key);
   }
-  hasObject(e) {
-    return this._objectMap.get(e) != null;
+  hasObject(key) {
+    return this._objectMap.get(key) != null;
   }
-  getObject(e) {
-    return this._objectMap.get(e) ?? null;
+  getObject(key) {
+    return this._objectMap.get(key) ?? null;
   }
-  getNumber(e) {
-    return this._numberMap.get(e) ?? Number.NaN;
+  getNumber(key) {
+    return this._numberMap.get(key) ?? Number.NaN;
   }
-  getString(e) {
-    return this._stringMap.has(e) ? this._stringMap.get(e) : null;
+  getString(key) {
+    return this._stringMap.has(key) ? this._stringMap.get(key) : null;
   }
-  getNumberArray(e) {
-    let t = this._numberArrayMap.get(e);
-    return t != null ? t.slice() : null;
+  getNumberArray(key) {
+    let array = this._numberArrayMap.get(key);
+    return array != null ? array.slice() : null;
   }
-  getStringArray(e) {
-    let t = this._stringArrayMap.get(e);
-    return t != null ? t.slice() : null;
+  getStringArray(key) {
+    let array = this._stringArrayMap.get(key);
+    return array != null ? array.slice() : null;
   }
-  getStringToStringMap(e) {
+  getStringToStringMap(mapName) {
     let habboMap = new HabboMap();
-    let stringArray = this.getStringArray(RoomObjectModel.MAP_KEYS_PREFIX + e);
-    let stringArray2 = this.getStringArray(RoomObjectModel.MAP_VALUES_PREFIX + e);
+    let stringArray = this.getStringArray(RoomObjectModel.MAP_KEYS_PREFIX + mapName);
+    let stringArray2 = this.getStringArray(RoomObjectModel.MAP_VALUES_PREFIX + mapName);
     if (stringArray != null && stringArray2 != null && stringArray.length === stringArray2.length)
       for (let i = 0; i < stringArray.length; i++) habboMap.add(stringArray[i], stringArray2[i]);
     return habboMap;
   }
-  setNumber(e, t, r = false) {
-    if (!this._numberReadOnlyList.has(e)) {
-      if (r) {
-        this._numberReadOnlyList.add(e);
+  setNumber(key, value, readOnly = false) {
+    if (!this._numberReadOnlyList.has(key)) {
+      if (readOnly) {
+        this._numberReadOnlyList.add(key);
       }
-      if (this._numberMap.get(e) !== t) {
-        this._numberMap.set(e, t);
+      if (this._numberMap.get(key) !== value) {
+        this._numberMap.set(key, value);
         this._updateID++;
       }
     }
   }
-  setString(e, t, r = false) {
-    if (!this._stringReadOnlyList.has(e)) {
-      if (r) {
-        this._stringReadOnlyList.add(e);
+  setString(key, value, readOnly = false) {
+    if (!this._stringReadOnlyList.has(key)) {
+      if (readOnly) {
+        this._stringReadOnlyList.add(key);
       }
-      if (this._stringMap.get(e) !== t) {
-        this._stringMap.set(e, t);
+      if (this._stringMap.get(key) !== value) {
+        this._stringMap.set(key, value);
         this._updateID++;
       }
     }
   }
-  setObject(e, t, r = false) {
-    if (this._objectReadOnlyList.has(e)) return;
-    let a = this._objectMap.get(e);
-    if (t == null) {
-      if (a != null) {
-        this._objectMap.delete(e);
+  setObject(key, value, readOnly = false) {
+    if (this._objectReadOnlyList.has(key)) return;
+    let current = this._objectMap.get(key);
+    if (value == null) {
+      if (current != null) {
+        this._objectMap.delete(key);
         this._updateID++;
       }
       return;
     }
-    if (r) {
-      this._objectReadOnlyList.add(e);
+    if (readOnly) {
+      this._objectReadOnlyList.add(key);
     }
-    if (a !== t) {
-      this._objectMap.set(e, t);
+    if (current !== value) {
+      this._objectMap.set(key, value);
       this._updateID++;
     }
   }
-  setNumberArray(e, t, r = false) {
-    if (this._numberArrayReadOnlyList.has(e)) return;
-    if (r) {
-      this._numberArrayReadOnlyList.add(e);
+  setNumberArray(key, values, readOnly = false) {
+    if (this._numberArrayReadOnlyList.has(key)) return;
+    if (readOnly) {
+      this._numberArrayReadOnlyList.add(key);
     }
-    let a = t.filter((s) => typeof s == "number");
-    if (!this.isSameArray(this._numberArrayMap.get(e) ?? null, a)) {
-      this._numberArrayMap.set(e, a);
+    let numbers = values.filter((value) => typeof value == "number");
+    if (!this.isSameArray(this._numberArrayMap.get(key) ?? null, numbers)) {
+      this._numberArrayMap.set(key, numbers);
       this._updateID++;
     }
   }
-  setStringArray(e, t, r = false) {
-    if (this._stringArrayReadOnlyList.has(e)) return;
-    if (r) {
-      this._stringArrayReadOnlyList.add(e);
+  setStringArray(key, values, readOnly = false) {
+    if (this._stringArrayReadOnlyList.has(key)) return;
+    if (readOnly) {
+      this._stringArrayReadOnlyList.add(key);
     }
-    let a = t.filter((s) => typeof s == "string");
-    if (!this.isSameArray(this._stringArrayMap.get(e) ?? null, a)) {
-      this._stringArrayMap.set(e, a);
+    let strings = values.filter((value) => typeof value == "string");
+    if (!this.isSameArray(this._stringArrayMap.get(key) ?? null, strings)) {
+      this._stringArrayMap.set(key, strings);
       this._updateID++;
     }
   }
-  setStringToStringMap(e, map, r = false) {
-    this.setStringArray(RoomObjectModel.MAP_KEYS_PREFIX + e, map.getKeys(), r);
-    this.setStringArray(RoomObjectModel.MAP_VALUES_PREFIX + e, map.getValues(), r);
+  setStringToStringMap(mapName, map, readOnly = false) {
+    this.setStringArray(RoomObjectModel.MAP_KEYS_PREFIX + mapName, map.getKeys(), readOnly);
+    this.setStringArray(RoomObjectModel.MAP_VALUES_PREFIX + mapName, map.getValues(), readOnly);
   }
   getUpdateID() {
     return this._updateID;
   }
-  isSameArray(e, t) {
-    if (e == null || e.length !== t.length) return false;
-    for (let i = 0; i < t.length; i++) if (e[i] !== t[i]) return false;
+  isSameArray(existing, next) {
+    if (existing == null || existing.length !== next.length) return false;
+    for (let i = 0; i < next.length; i++) if (existing[i] !== next[i]) return false;
     return true;
   }
 };

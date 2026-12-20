@@ -11,44 +11,44 @@ var FurnitureRecolorPaletteView = class FurnitureRecolorPaletteView {
   _items = new Map();
   _selectedColor = 16777215;
   _disposed = false;
-  setColors(e) {
-    let t = new Set(e.map((r) => r >>> 0));
+  setColors(colors) {
+    let colorSet = new Set(colors.map((color) => color >>> 0));
     for (let r of this._items.values())
-      if (!t.has(r.color)) {
+      if (!colorSet.has(r.color)) {
         this.removeColor(r.color);
       }
-    for (let r of e) this.addColor(r >>> 0);
+    for (let r of colors) this.addColor(r >>> 0);
   }
-  addColor(e) {
-    if (this._items.has(e)) return;
-    let t =
+  addColor(color) {
+    if (this._items.has(color)) return;
+    let item =
       FurnitureRecolorPaletteView.ITEM_POOL.length > 0
         ? FurnitureRecolorPaletteView.ITEM_POOL.pop()
         : new FurnitureRecolorSwatchView(this._template);
-    t.initialize(e, this._onColorSelected);
-    t.selected = e === this._selectedColor;
-    this._items.set(e, t);
-    this._grid.addGridItem(t.window);
+    item.initialize(color, this._onColorSelected);
+    item.selected = color === this._selectedColor;
+    this._items.set(color, item);
+    this._grid.addGridItem(item.window);
   }
-  removeColor(e) {
-    let t = this._items.get(e);
-    if (t != null) {
-      this._grid.removeGridItem(t.window);
-      this._items.delete(e);
-      t.recycle();
-      FurnitureRecolorPaletteView.ITEM_POOL.push(t);
+  removeColor(color) {
+    let item = this._items.get(color);
+    if (item != null) {
+      this._grid.removeGridItem(item.window);
+      this._items.delete(color);
+      item.recycle();
+      FurnitureRecolorPaletteView.ITEM_POOL.push(item);
     }
   }
   set selectedColor(selectedColor) {
     selectedColor >>>= 0;
-    let t = this._items.get(this._selectedColor);
-    if (t != null) {
-      t.selected = false;
+    let previousItem = this._items.get(this._selectedColor);
+    if (previousItem != null) {
+      previousItem.selected = false;
     }
     this._selectedColor = selectedColor;
-    let r = this._items.get(selectedColor);
-    if (r != null) {
-      r.selected = true;
+    let item = this._items.get(selectedColor);
+    if (item != null) {
+      item.selected = true;
     }
   }
   get disposed() {

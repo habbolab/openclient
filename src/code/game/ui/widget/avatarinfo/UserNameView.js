@@ -18,20 +18,28 @@ var UserNameView = class UserNameView extends AvatarContextInfoView {
   }
   static setup(
     userNameView,
-    t,
-    r,
-    a,
-    s,
-    o = 0,
-    d = UserNameView.DEFAULT_BG_COLOR,
-    c = UserNameView.DEFAULT_FADE_DELAY_MS,
-    f = false,
+    userId,
+    userName,
+    roomIndex,
+    userType,
+    objectId = 0,
+    backgroundColor = UserNameView.DEFAULT_BG_COLOR,
+    fadeStartDelay = UserNameView.DEFAULT_FADE_DELAY_MS,
+    isBlocked = false,
   ) {
-    userNameView._objectId = typeof o == "number" ? o : 0;
-    userNameView._fadeStartDelay = c;
-    AvatarContextInfoView.setup(userNameView, t, r, a, s, false, typeof d == "boolean" ? d : f);
+    userNameView._objectId = typeof objectId == "number" ? objectId : 0;
+    userNameView._fadeStartDelay = fadeStartDelay;
+    AvatarContextInfoView.setup(
+      userNameView,
+      userId,
+      userName,
+      roomIndex,
+      userType,
+      false,
+      typeof backgroundColor == "boolean" ? backgroundColor : isBlocked,
+    );
     if (userNameView.window != null) {
-      userNameView.window.color = typeof d == "number" ? d : UserNameView.DEFAULT_BG_COLOR;
+      userNameView.window.color = typeof backgroundColor == "number" ? backgroundColor : UserNameView.DEFAULT_BG_COLOR;
     }
   }
   get maximumBlend() {

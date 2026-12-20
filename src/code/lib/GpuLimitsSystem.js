@@ -20,18 +20,18 @@ var initGpuLimitsSystem = __esm(() => {
       this.maxBatchableTextures = this.maxTextures;
       this._detectOverrideConstantsSupport(device);
     }
-    _detectOverrideConstantsSupport(e) {
-      e.pushErrorScope("validation");
-      let shaderModule = e.createShaderModule({
+    _detectOverrideConstantsSupport(device) {
+      device.pushErrorScope("validation");
+      let shaderModule = device.createShaderModule({
         code: `override TEST_VALUE: f32 = 0.0;
 @compute @workgroup_size(1) fn main() {}`,
       });
-      e.createComputePipeline({
+      device.createComputePipeline({
         layout: "auto",
         compute: { module: shaderModule, entryPoint: "main", constants: { TEST_VALUE: 1 } },
       });
-      e.popErrorScope().then((r) => {
-        this.supportsOverrideConstants = !r;
+      device.popErrorScope().then((validationError) => {
+        this.supportsOverrideConstants = !validationError;
       });
     }
     destroy() {}

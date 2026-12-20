@@ -44,12 +44,12 @@ var HighScoreDisplayWidget = class HighScoreDisplayWidget extends RoomWidgetBase
     if (this._bubble != null) {
       this.destroyWindow();
     }
-    let a = false;
+    let isTimeScore = false;
     if (
       highScoreStuffData.clearType !== HighScoreDisplayWidget.INVALID_ID &&
       highScoreStuffData.scoreType !== HighScoreDisplayWidget.INVALID_ID
     ) {
-      a =
+      isTimeScore =
         (HighScoreDisplayWidget.SCORETYPE_LOCALIZATION_KEY_POSTFIX[highScoreStuffData.scoreType] ?? "").indexOf(
           "time",
         ) >= 0;
@@ -73,35 +73,37 @@ var HighScoreDisplayWidget = class HighScoreDisplayWidget extends RoomWidgetBase
     let childByName = this._bubble.findChildByName("score_header");
     if (childByName != null) {
       childByName.caption =
-        localization?.getLocalization(a ? "high.score.display.time.header" : "high.score.display.score.header") ?? "";
+        localization?.getLocalization(
+          isTimeScore ? "high.score.display.time.header" : "high.score.display.score.header",
+        ) ?? "";
       childByName.invalidate();
     }
     let childByName2 = this._bubble.findChildByName("entries");
     if (childByName2 != null) {
-      for (let c of highScoreStuffData.entries) {
-        let f = this._entryTemplate.clone();
-        let childByName = f.getChildByName("usernames");
-        let childByName3 = f.getChildByName("score");
+      for (let entry of highScoreStuffData.entries) {
+        let entryRow = this._entryTemplate.clone();
+        let childByName = entryRow.getChildByName("usernames");
+        let childByName3 = entryRow.getChildByName("score");
         if (childByName != null) {
-          childByName.caption = this.getUserNameList(c.users);
+          childByName.caption = this.getUserNameList(entry.users);
         }
-        let _ = a
-          ? c.score >= 3600
-            ? HighScoreDisplayWidget.scoreToTime(c.score, 3)
-            : HighScoreDisplayWidget.scoreToTime(c.score, 2)
-          : c.score.toString();
+        let scoreText = isTimeScore
+          ? entry.score >= 3600
+            ? HighScoreDisplayWidget.scoreToTime(entry.score, 3)
+            : HighScoreDisplayWidget.scoreToTime(entry.score, 2)
+          : entry.score.toString();
         if (childByName3 != null) {
-          childByName3.caption = _;
+          childByName3.caption = scoreText;
         }
-        childByName2.addListItem(f);
+        childByName2.addListItem(entryRow);
       }
       childByName2.invalidate();
     }
   }
-  setRelativePositionToRoomObjectAt(e, t) {
+  setRelativePositionToRoomObjectAt(objectX, objectY) {
     if (this._bubble != null) {
-      this._bubble.x = e + HighScoreDisplayWidget.RELATIVE_OFFSET_X;
-      this._bubble.y = t + HighScoreDisplayWidget.RELATIVE_OFFSET_Y;
+      this._bubble.x = objectX + HighScoreDisplayWidget.RELATIVE_OFFSET_X;
+      this._bubble.y = objectY + HighScoreDisplayWidget.RELATIVE_OFFSET_Y;
     }
   }
   get isOpen() {
@@ -119,21 +121,21 @@ var HighScoreDisplayWidget = class HighScoreDisplayWidget extends RoomWidgetBase
   get handler() {
     return this._handler;
   }
-  resizeRootContainerToDesktop = __name((e) => {
+  resizeRootContainerToDesktop = __name((event) => {
     this._rootContainer.width = this._rootContainer.desktop.width;
     this._rootContainer.height = this._rootContainer.desktop.height;
   }, "resizeRootContainerToDesktop");
   createWindow() {
     let assetByName = this.assets?.getAssetByName("high_score_display_xml");
     if (assetByName?.content == null) return;
-    let t = this.windowManager?.buildFromXML(assetByName.content);
-    if (t != null) {
-      this._entryTemplate = t.findChildByName("entry_template");
-      t.findChildByName("entries")?.removeListItem(this._entryTemplate);
-      this._bubble = t;
+    let bubbleWindow = this.windowManager?.buildFromXML(assetByName.content);
+    if (bubbleWindow != null) {
+      this._entryTemplate = bubbleWindow.findChildByName("entry_template");
+      bubbleWindow.findChildByName("entries")?.removeListItem(this._entryTemplate);
+      this._bubble = bubbleWindow;
       this._bubble.x = this._lastBubblePosition.x;
       this._bubble.y = this._lastBubblePosition.y;
-      this._rootContainer.addChild(t);
+      this._rootContainer.addChild(bubbleWindow);
     }
   }
   destroyWindow() {
@@ -147,27 +149,27 @@ var HighScoreDisplayWidget = class HighScoreDisplayWidget extends RoomWidgetBase
       this._roomObjId = HighScoreDisplayWidget.INVALID_ID;
     }
   }
-  getUserNameList(e) {
-    return e.join(", ");
+  getUserNameList(userNames) {
+    return userNames.join(", ");
   }
-  static scoreToTime(e, t) {
-    let r = [60, 60, 24];
-    if (t < 1 || t > r.length) return e.toString();
-    let a = "";
-    let s = e;
-    for (let i = 0; i < t; i++) {
-      let d;
-      if (i === t - 1) {
-        d = s.toString();
+  static scoreToTime(score, unitCount) {
+    let unitLimits = [60, 60, 24];
+    if (unitCount < 1 || unitCount > unitLimits.length) return score.toString();
+    let timeText = "";
+    let remaining = score;
+    for (let i = 0; i < unitCount; i++) {
+      let part;
+      if (i === unitCount - 1) {
+        part = remaining.toString();
       } else {
-        d = String(s % r[i]);
-        s = Math.floor(s / r[i]);
+        part = String(remaining % unitLimits[i]);
+        remaining = Math.floor(remaining / unitLimits[i]);
       }
-      if (d.length < 2 && i < 2) {
-        d = `0${d}`;
+      if (part.length < 2 && i < 2) {
+        part = `0${part}`;
       }
-      a = `${d}:${a}`;
+      timeText = `${part}:${timeText}`;
     }
-    return a.substring(0, a.length - 1);
+    return timeText.substring(0, timeText.length - 1);
   }
 };

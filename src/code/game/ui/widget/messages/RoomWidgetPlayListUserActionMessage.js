@@ -3,7 +3,7 @@ var RoomWidgetPlayListUserActionMessage = class extends RoomWidgetMessage {
     __name(this, "RoomWidgetPlayListUserActionMessage");
   }
   static OPEN_CATALOGUE_BUTTON_PRESSED = "RWPLUA_OPEN_CATALOGUE_BUTTON_PRESSED";
-  constructor(e) {
-    super(e);
+  constructor(type) {
+    super(type);
   }
 };

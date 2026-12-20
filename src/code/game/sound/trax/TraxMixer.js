@@ -1,12 +1,12 @@
 var TraxMixer = class TraxMixer {
-  constructor(channelSequences, length, r, end, mixFadeInLength, mixFadeOutLength) {
+  constructor(channelSequences, length, mixStartPosition, end, mixFadeInLength, mixFadeOutLength) {
     this._channelSequences = channelSequences;
     this._length = length;
-    this._mixStartPosition = r;
+    this._mixStartPosition = mixStartPosition;
     this._end = end;
     this._mixFadeInLength = mixFadeInLength;
     this._mixFadeOutLength = mixFadeOutLength;
-    this._position = r;
+    this._position = mixStartPosition;
   }
   static {
     __name(this, "TraxMixer");
@@ -14,72 +14,73 @@ var TraxMixer = class TraxMixer {
   static BUFFER_LENGTH = 8192;
   _mixingBuffer = new Array(TraxMixer.BUFFER_LENGTH).fill(0);
   _position;
-  read(e, t) {
-    let r = Math.min(TraxMixer.BUFFER_LENGTH, this._end - this._position);
-    if (r <= 0) return 0;
+  read(output, clip) {
+    let sampleCount = Math.min(TraxMixer.BUFFER_LENGTH, this._end - this._position);
+    if (sampleCount <= 0) return 0;
     this.mixNextBlock();
-    let a = this._end - this._mixStartPosition;
-    for (let i = 0; i < r; i++) {
-      let o = this._position - this._mixStartPosition + i;
-      let d = Number(this._mixingBuffer[i] ?? 0) * TraxSampleData.SAMPLE_VALUE_MULTIPLIER;
-      if (this._mixFadeInLength > 0 && o < this._mixFadeInLength) {
-        d *= o / this._mixFadeInLength;
+    let totalLength = this._end - this._mixStartPosition;
+    for (let i = 0; i < sampleCount; i++) {
+      let mixPosition = this._position - this._mixStartPosition + i;
+      let value = Number(this._mixingBuffer[i] ?? 0) * TraxSampleData.SAMPLE_VALUE_MULTIPLIER;
+      if (this._mixFadeInLength > 0 && mixPosition < this._mixFadeInLength) {
+        value *= mixPosition / this._mixFadeInLength;
       }
-      if (this._mixFadeOutLength > 0 && a - o <= this._mixFadeOutLength) {
-        d *= Math.max(0, (a - o) / this._mixFadeOutLength);
+      if (this._mixFadeOutLength > 0 && totalLength - mixPosition <= this._mixFadeOutLength) {
+        value *= Math.max(0, (totalLength - mixPosition) / this._mixFadeOutLength);
       }
-      e[i] = t ? Math.max(-1, Math.min(1, d)) : d;
+      output[i] = clip ? Math.max(-1, Math.min(1, value)) : value;
     }
     this._position += TraxMixer.BUFFER_LENGTH;
-    return r;
+    return sampleCount;
   }
   mixNextBlock() {
     let length = this._channelSequences.length;
     for (let i = length - 1; i >= 0; i--) {
-      let r = this._channelSequences[i];
-      let a = 0;
-      for (; a < r.length && (r[a]?.start ?? 0) < this._position;) a++;
-      a--;
-      let s = r[a]?.sample ?? null;
-      let o = 0;
-      if (s != null) {
-        let start = r[a]?.start ?? 0;
-        o = this._position - start;
-        if (s.id === 0 || o < 0) {
-          s = null;
+      let sequence = this._channelSequences[i];
+      let sequenceIndex = 0;
+      for (; sequenceIndex < sequence.length && (sequence[sequenceIndex]?.start ?? 0) < this._position;)
+        sequenceIndex++;
+      sequenceIndex--;
+      let currentSample = sequence[sequenceIndex]?.sample ?? null;
+      let sampleOffset = 0;
+      if (currentSample != null) {
+        let start = sequence[sequenceIndex]?.start ?? 0;
+        sampleOffset = this._position - start;
+        if (currentSample.id === 0 || sampleOffset < 0) {
+          currentSample = null;
         }
       }
-      let d = TraxMixer.BUFFER_LENGTH;
-      if (this._length - this._position < d) {
-        d = this._length - this._position;
+      let blockLength = TraxMixer.BUFFER_LENGTH;
+      if (this._length - this._position < blockLength) {
+        blockLength = this._length - this._position;
       }
-      let c = 0;
-      for (; c < d;) {
-        let f = d;
-        if (a < r.length - 1) {
-          let start = r[a + 1]?.start ?? 0;
-          if (d + this._position >= start) {
-            f = start - this._position;
+      let written = 0;
+      for (; written < blockLength;) {
+        let chunkLength = blockLength;
+        if (sequenceIndex < sequence.length - 1) {
+          let start = sequence[sequenceIndex + 1]?.start ?? 0;
+          if (blockLength + this._position >= start) {
+            chunkLength = start - this._position;
           }
         }
-        if (f > d - c) {
-          f = d - c;
+        if (chunkLength > blockLength - written) {
+          chunkLength = blockLength - written;
         }
         if (i === length - 1) {
-          if (s != null) {
-            o = s.setSample(this._mixingBuffer, c, f, o);
-            c += f;
-          } else for (let k = 0; k < f; k++) this._mixingBuffer[c++] = 0;
+          if (currentSample != null) {
+            sampleOffset = currentSample.setSample(this._mixingBuffer, written, chunkLength, sampleOffset);
+            written += chunkLength;
+          } else for (let k = 0; k < chunkLength; k++) this._mixingBuffer[written++] = 0;
         } else {
-          if (s != null) {
-            o = s.addSample(this._mixingBuffer, c, f, o);
+          if (currentSample != null) {
+            sampleOffset = currentSample.addSample(this._mixingBuffer, written, chunkLength, sampleOffset);
           }
-          c += f;
+          written += chunkLength;
         }
-        if (c < d) {
-          let sample = r[++a]?.sample ?? null;
-          s = sample == null || sample.id === 0 ? null : sample;
-          o = 0;
+        if (written < blockLength) {
+          let sample = sequence[++sequenceIndex]?.sample ?? null;
+          currentSample = sample == null || sample.id === 0 ? null : sample;
+          sampleOffset = 0;
         }
       }
     }

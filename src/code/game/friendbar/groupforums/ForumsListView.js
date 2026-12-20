@@ -19,29 +19,29 @@ var ForumsListView = class {
   update() {
     this._list.invalidate();
     for (let i = 0; i < this._forums.length; i++) {
-      let t = this._forums[i];
-      let r = this._listItemTemplate.clone();
-      r.name = "forum_" + t.groupId;
-      this.updateListItem(r, t, i);
-      this._list.addListItem(r);
+      let forumData = this._forums[i];
+      let listItem = this._listItemTemplate.clone();
+      listItem.name = "forum_" + forumData.groupId;
+      this.updateListItem(listItem, forumData, i);
+      this._list.addListItem(listItem);
     }
     this.updateItemWidths();
   }
-  updateListItem(e, forumData, r) {
-    let a = e;
-    a.color = (r + 1) % 2 ? 4293852927 : 4289914618;
+  updateListItem(itemWindow, forumData, index) {
+    let listItem = itemWindow;
+    listItem.color = (index + 1) % 2 ? 4293852927 : 4289914618;
     let unreadMessages = forumData.unreadMessages;
-    let o = a.findChildByName("texts_container");
-    o.id = forumData.groupId;
-    let d = a.findChildByName("header");
-    d.bold = unreadMessages > 0;
-    d.text = forumData.name;
-    o = a.findChildByName("header_region");
-    o.id = forumData.groupId;
-    o.removeEventListener(WindowMouseEvent.CLICK, this.onOpenForum);
-    o.addEventListener(WindowMouseEvent.CLICK, this.onOpenForum);
-    o = a.findChildByName("details");
-    o.caption = this._controller.localizationManager.getLocalizationWithParams(
+    let childWindow = listItem.findChildByName("texts_container");
+    childWindow.id = forumData.groupId;
+    let textWindow = listItem.findChildByName("header");
+    textWindow.bold = unreadMessages > 0;
+    textWindow.text = forumData.name;
+    childWindow = listItem.findChildByName("header_region");
+    childWindow.id = forumData.groupId;
+    childWindow.removeEventListener(WindowMouseEvent.CLICK, this.onOpenForum);
+    childWindow.addEventListener(WindowMouseEvent.CLICK, this.onOpenForum);
+    childWindow = listItem.findChildByName("details");
+    childWindow.caption = this._controller.localizationManager.getLocalizationWithParams(
       "groupforum.view.forum_details",
       "",
       "rating",
@@ -53,15 +53,15 @@ var ForumsListView = class {
       "update_time",
       this._mainView.getAsDaysHoursMinutes(forumData.lastMessageTimeAsSecondsAgo),
     );
-    o = a.findChildByName("unread_texts_container");
-    o.id = forumData.groupId;
-    o = a.findChildByName("unread_region");
-    o.id = forumData.groupId;
-    o.removeEventListener(WindowMouseEvent.CLICK, this.onOpenForum);
-    o.addEventListener(WindowMouseEvent.CLICK, this.onOpenForum);
-    d = a.findChildByName("messages1");
-    d.bold = unreadMessages > 0;
-    d.text = this._controller.localizationManager.getLocalizationWithParams(
+    childWindow = listItem.findChildByName("unread_texts_container");
+    childWindow.id = forumData.groupId;
+    childWindow = listItem.findChildByName("unread_region");
+    childWindow.id = forumData.groupId;
+    childWindow.removeEventListener(WindowMouseEvent.CLICK, this.onOpenForum);
+    childWindow.addEventListener(WindowMouseEvent.CLICK, this.onOpenForum);
+    textWindow = listItem.findChildByName("messages1");
+    textWindow.bold = unreadMessages > 0;
+    textWindow.text = this._controller.localizationManager.getLocalizationWithParams(
       "groupforum.view.thread_details1",
       "",
       "total_messages",
@@ -69,9 +69,9 @@ var ForumsListView = class {
       "new_messages",
       String(unreadMessages),
     );
-    d = a.findChildByName("messages2");
-    d.bold = unreadMessages > 0;
-    d.text = this._controller.localizationManager.getLocalizationWithParams(
+    textWindow = listItem.findChildByName("messages2");
+    textWindow.bold = unreadMessages > 0;
+    textWindow.text = this._controller.localizationManager.getLocalizationWithParams(
       "groupforum.view.thread_details2",
       "",
       "total_messages",
@@ -79,7 +79,7 @@ var ForumsListView = class {
       "new_messages",
       String(unreadMessages),
     );
-    let widget = a.findChildByName("group_icon").widget;
+    let widget = listItem.findChildByName("group_icon").widget;
     widget.badgeId = forumData.icon;
     widget.groupId = forumData.groupId;
     widget.type = BadgeImageTypeEnum.GROUP;
@@ -88,7 +88,7 @@ var ForumsListView = class {
     for (let i = 0; i < this._list.numListItems; i++)
       this._list.getListItemAt(i).width = this._list.scrollableWindow.width - 2;
   }
-  onOpenForum = __name((e) => {
-    this._controller.openGroupForum(e.target.id | 0);
+  onOpenForum = __name((event) => {
+    this._controller.openGroupForum(event.target.id | 0);
   }, "onOpenForum");
 };

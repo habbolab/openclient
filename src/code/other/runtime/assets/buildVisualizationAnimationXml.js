@@ -1,21 +1,23 @@
-function buildVisualizationAnimationXml(i, e) {
-  let t = [`id="${escapeXmlAttribute(i)}"`];
-  if (e.transitionTo != null) {
-    t.push(`transitionTo="${e.transitionTo}"`);
+function buildVisualizationAnimationXml(animationId, animation) {
+  let attributes = [`id="${escapeXmlAttribute(animationId)}"`];
+  if (animation.transitionTo != null) {
+    attributes.push(`transitionTo="${animation.transitionTo}"`);
   }
-  if (e.transitionFrom != null) {
-    t.push(`transitionFrom="${e.transitionFrom}"`);
+  if (animation.transitionFrom != null) {
+    attributes.push(`transitionFrom="${animation.transitionFrom}"`);
   }
-  if (e.immediateChangeFrom != null && e.immediateChangeFrom !== "") {
-    t.push(`immediateChangeFrom="${escapeXmlAttribute(e.immediateChangeFrom)}"`);
+  if (animation.immediateChangeFrom != null && animation.immediateChangeFrom !== "") {
+    attributes.push(`immediateChangeFrom="${escapeXmlAttribute(animation.immediateChangeFrom)}"`);
   }
-  if (e.randomStart === true) {
-    t.push('randomStart="1"');
+  if (animation.randomStart === true) {
+    attributes.push('randomStart="1"');
   }
-  let r = sortedEntries(e.layers ?? {}).map(([a, s]) => buildAnimationLayerXml(a, s)).join(`
+  let layersXml = sortedEntries(animation.layers ?? {}).map(([layerId, layer]) =>
+    buildAnimationLayerXml(layerId, layer),
+  ).join(`
 `);
-  return `         <animation ${t.join(" ")}>
-${r}
+  return `         <animation ${attributes.join(" ")}>
+${layersXml}
          </animation>`;
 }
 __name(buildVisualizationAnimationXml, "buildVisualizationAnimationXml");

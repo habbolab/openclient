@@ -9,17 +9,17 @@ var TradeRequirementRules = class {
   constructor(wrapper) {
     this._definition = TradeRequirementRulesDefinition.readFromMessage(wrapper);
     this._type = wrapper.readInteger();
-    let t = 1;
-    let r = 1;
+    let multiplier = 1;
+    let autoMultiplierMax = 1;
     if (this._type === TradeRequirementRulesType.MULTIPLIER) {
-      t = wrapper.readInteger();
+      multiplier = wrapper.readInteger();
     } else {
       if (this._type === TradeRequirementRulesType.AUTO_MULTIPLIER) {
-        r = wrapper.readInteger();
+        autoMultiplierMax = wrapper.readInteger();
       }
     }
-    this._multiplier = t;
-    this._autoMultiplierMax = r;
+    this._multiplier = multiplier;
+    this._autoMultiplierMax = autoMultiplierMax;
   }
   get youGiveRule() {
     return this._definition.youGiveRule;

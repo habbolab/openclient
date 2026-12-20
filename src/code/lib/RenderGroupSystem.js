@@ -19,57 +19,57 @@ var initRenderGroupSystem = __esm(() => {
     constructor(renderer) {
       this._renderer = renderer;
     }
-    render({ container: e, transform: t }) {
-      let parent = e.parent;
-      let renderGroupParent = e.renderGroup.renderGroupParent;
-      e.parent = null;
-      e.renderGroup.renderGroupParent = null;
+    render({ container, transform }) {
+      let parent = container.parent;
+      let renderGroupParent = container.renderGroup.renderGroupParent;
+      container.parent = null;
+      container.renderGroup.renderGroupParent = null;
       let renderer = this._renderer;
-      let o = renderGroupTempMatrix;
-      if (t) {
-        o.copyFrom(e.renderGroup.localTransform);
-        e.renderGroup.localTransform.copyFrom(t);
+      let savedTransform = renderGroupTempMatrix;
+      if (transform) {
+        savedTransform.copyFrom(container.renderGroup.localTransform);
+        container.renderGroup.localTransform.copyFrom(transform);
       }
       let renderPipes = renderer.renderPipes;
-      this._updateCachedRenderGroups(e.renderGroup, null);
-      this._updateRenderGroups(e.renderGroup);
+      this._updateCachedRenderGroups(container.renderGroup, null);
+      this._updateRenderGroups(container.renderGroup);
       renderer.globalUniforms.start({
-        worldTransformMatrix: t ? e.renderGroup.localTransform : e.renderGroup.worldTransform,
-        worldColor: e.renderGroup.worldColorAlpha,
+        worldTransformMatrix: transform ? container.renderGroup.localTransform : container.renderGroup.worldTransform,
+        worldColor: container.renderGroup.worldColorAlpha,
       });
-      executeInstructions(e.renderGroup, renderPipes);
+      executeInstructions(container.renderGroup, renderPipes);
       if (renderPipes.uniformBatch) {
         renderPipes.uniformBatch.renderEnd();
       }
-      if (t) {
-        e.renderGroup.localTransform.copyFrom(o);
+      if (transform) {
+        container.renderGroup.localTransform.copyFrom(savedTransform);
       }
-      e.parent = parent;
-      e.renderGroup.renderGroupParent = renderGroupParent;
+      container.parent = parent;
+      container.renderGroup.renderGroupParent = renderGroupParent;
     }
     destroy() {
       this._renderer = null;
     }
-    _updateCachedRenderGroups(e, t) {
-      e._parentCacheAsTextureRenderGroup = t;
-      if (e.isCachedAsTexture) {
-        if (!e.textureNeedsUpdate) return;
-        t = e;
+    _updateCachedRenderGroups(renderGroup, parentCacheAsTextureRenderGroup) {
+      renderGroup._parentCacheAsTextureRenderGroup = parentCacheAsTextureRenderGroup;
+      if (renderGroup.isCachedAsTexture) {
+        if (!renderGroup.textureNeedsUpdate) return;
+        parentCacheAsTextureRenderGroup = renderGroup;
       }
-      for (let i = e.renderGroupChildren.length - 1; i >= 0; i--)
-        this._updateCachedRenderGroups(e.renderGroupChildren[i], t);
-      e.invalidateMatrices();
-      if (e.isCachedAsTexture) {
-        if (e.textureNeedsUpdate) {
-          let localBounds = e.root.getLocalBounds();
+      for (let i = renderGroup.renderGroupChildren.length - 1; i >= 0; i--)
+        this._updateCachedRenderGroups(renderGroup.renderGroupChildren[i], parentCacheAsTextureRenderGroup);
+      renderGroup.invalidateMatrices();
+      if (renderGroup.isCachedAsTexture) {
+        if (renderGroup.textureNeedsUpdate) {
+          let localBounds = renderGroup.root.getLocalBounds();
           let renderer = this._renderer;
-          let resolution = e.textureOptions.resolution || renderer.view.resolution;
-          let antialias = e.textureOptions.antialias ?? renderer.view.antialias;
-          let scaleMode = e.textureOptions.scaleMode ?? "linear";
-          let texture = e.texture;
+          let resolution = renderGroup.textureOptions.resolution || renderer.view.resolution;
+          let antialias = renderGroup.textureOptions.antialias ?? renderer.view.antialias;
+          let scaleMode = renderGroup.textureOptions.scaleMode ?? "linear";
+          let texture = renderGroup.texture;
           localBounds.ceil();
-          if (e.texture) {
-            TexturePool.returnTexture(e.texture);
+          if (renderGroup.texture) {
+            TexturePool.returnTexture(renderGroup.texture);
           }
           let optimalTexture = TexturePool.getOptimalTexture({
             width: localBounds.width,
@@ -78,65 +78,67 @@ var initRenderGroupSystem = __esm(() => {
             antialias,
             scaleMode,
           });
-          e.texture = optimalTexture;
-          if (!e._textureBounds) {
-            e._textureBounds = new Bounds();
+          renderGroup.texture = optimalTexture;
+          if (!renderGroup._textureBounds) {
+            renderGroup._textureBounds = new Bounds();
           }
-          e._textureBounds.copyFrom(localBounds);
-          if (texture !== e.texture && e.renderGroupParent) {
-            e.renderGroupParent.structureDidChange = true;
+          renderGroup._textureBounds.copyFrom(localBounds);
+          if (texture !== renderGroup.texture && renderGroup.renderGroupParent) {
+            renderGroup.renderGroupParent.structureDidChange = true;
           }
         }
-      } else if (e.texture) {
-        TexturePool.returnTexture(e.texture);
-        e.texture = null;
+      } else if (renderGroup.texture) {
+        TexturePool.returnTexture(renderGroup.texture);
+        renderGroup.texture = null;
       }
     }
-    _updateRenderGroups(e) {
+    _updateRenderGroups(renderGroup) {
       let renderer = this._renderer;
       let renderPipes = renderer.renderPipes;
-      e.runOnRender(renderer);
-      e.instructionSet.renderPipes = renderPipes;
-      if (e.structureDidChange) {
-        clearList(e.childrenRenderablesToUpdate.list, 0);
+      renderGroup.runOnRender(renderer);
+      renderGroup.instructionSet.renderPipes = renderPipes;
+      if (renderGroup.structureDidChange) {
+        clearList(renderGroup.childrenRenderablesToUpdate.list, 0);
       } else {
-        validateRenderables(e, renderPipes);
+        validateRenderables(renderGroup, renderPipes);
       }
-      updateRenderGroupTransforms(e);
-      if (e.structureDidChange) {
-        e.structureDidChange = false;
-        this._buildInstructions(e, renderer);
+      updateRenderGroupTransforms(renderGroup);
+      if (renderGroup.structureDidChange) {
+        renderGroup.structureDidChange = false;
+        this._buildInstructions(renderGroup, renderer);
       } else {
-        this._updateRenderables(e);
+        this._updateRenderables(renderGroup);
       }
-      e.childrenRenderablesToUpdate.index = 0;
-      renderer.renderPipes.batch.upload(e.instructionSet);
-      if (!(e.isCachedAsTexture && !e.textureNeedsUpdate))
-        for (let i = 0; i < e.renderGroupChildren.length; i++) this._updateRenderGroups(e.renderGroupChildren[i]);
+      renderGroup.childrenRenderablesToUpdate.index = 0;
+      renderer.renderPipes.batch.upload(renderGroup.instructionSet);
+      if (!(renderGroup.isCachedAsTexture && !renderGroup.textureNeedsUpdate))
+        for (let i = 0; i < renderGroup.renderGroupChildren.length; i++)
+          this._updateRenderGroups(renderGroup.renderGroupChildren[i]);
     }
-    _updateRenderables(e) {
-      let { list: childrenRenderablesToUpdate, index: childrenRenderablesToUpdate2 } = e.childrenRenderablesToUpdate;
+    _updateRenderables(renderGroup) {
+      let { list: childrenRenderablesToUpdate, index: childrenRenderablesToUpdate2 } =
+        renderGroup.childrenRenderablesToUpdate;
       for (let i = 0; i < childrenRenderablesToUpdate2; i++) {
-        let s = childrenRenderablesToUpdate[i];
-        if (s.didViewUpdate) {
-          e.updateRenderable(s);
+        let renderable = childrenRenderablesToUpdate[i];
+        if (renderable.didViewUpdate) {
+          renderGroup.updateRenderable(renderable);
         }
       }
       clearList(childrenRenderablesToUpdate, childrenRenderablesToUpdate2);
     }
-    _buildInstructions(e, t) {
-      let root = e.root;
-      let instructionSet = e.instructionSet;
+    _buildInstructions(renderGroup, rendererOrPipes) {
+      let root = renderGroup.root;
+      let instructionSet = renderGroup.instructionSet;
       instructionSet.reset();
-      let s = t.renderPipes ? t : t.batch.renderer;
-      let renderPipes = s.renderPipes;
+      let renderer = rendererOrPipes.renderPipes ? rendererOrPipes : rendererOrPipes.batch.renderer;
+      let renderPipes = renderer.renderPipes;
       renderPipes.batch.buildStart(instructionSet);
       renderPipes.blendMode.buildStart();
       renderPipes.colorMask.buildStart();
       if (root.sortableChildren) {
         root.sortChildren();
       }
-      root.collectRenderablesWithEffects(instructionSet, s, null);
+      root.collectRenderablesWithEffects(instructionSet, renderer, null);
       renderPipes.batch.buildEnd(instructionSet);
       renderPipes.blendMode.buildEnd(instructionSet);
     }

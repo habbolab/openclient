@@ -1,15 +1,15 @@
-function getOrientationOfPoints(i) {
-  let length = i.length;
+function getOrientationOfPoints(points) {
+  let length = points.length;
   if (length < 6) return 1;
-  let t = 0;
-  for (let r = 0, a = i[length - 2], s = i[length - 1]; r < length; r += 2) {
-    let o = i[r];
-    let d = i[r + 1];
-    t += (o - a) * (d + s);
-    a = o;
-    s = d;
+  let area = 0;
+  for (let i = 0, prevX = points[length - 2], prevY = points[length - 1]; i < length; i += 2) {
+    let pointX = points[i];
+    let pointY = points[i + 1];
+    area += (pointX - prevX) * (pointY + prevY);
+    prevX = pointX;
+    prevY = pointY;
   }
-  return t < 0 ? -1 : 1;
+  return area < 0 ? -1 : 1;
 }
 var initGetOrientationOfPoints = __esm(() => {
   "use strict";

@@ -10,14 +10,18 @@ var MoveTowards = class extends DefaultActionType {
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    r.addElements(e.createUsageInfoSection("${wiredfurni.params.move_towards.usage_info}"));
-    this._r788385bc871e44 = e.createNamedNumberInput(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    wiredUIBuilder.addElements(presetManager.createUsageInfoSection("${wiredfurni.params.move_towards.usage_info}"));
+    this._r788385bc871e44 = presetManager.createNamedNumberInput(
       new NumberInputParam(1, 1, 100),
       "${wiredfurni.params.move_towards.tiles}",
     );
-    r.addElements(
-      e.createSection("${wiredfurni.params.move_towards.distance}", this._r788385bc871e44, SectionParam.COLLAPSED),
+    wiredUIBuilder.addElements(
+      presetManager.createSection(
+        "${wiredfurni.params.move_towards.distance}",
+        this._r788385bc871e44,
+        SectionParam.COLLAPSED,
+      ),
     );
   }
   onEditStart(event) {
@@ -30,8 +34,8 @@ var MoveTowards = class extends DefaultActionType {
   mergedSelections() {
     return [[1, 0]];
   }
-  setMergedType(e, t) {
-    this._userSourceSelected = t === WiredInputSourcePicker.USER_SOURCE;
+  setMergedType(e, mergedType) {
+    this._userSourceSelected = mergedType === WiredInputSourcePicker.USER_SOURCE;
   }
   getMergedType(e) {
     return this._userSourceSelected ? WiredInputSourcePicker.USER_SOURCE : WiredInputSourcePicker.FURNI_SOURCE;

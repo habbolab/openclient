@@ -17,9 +17,9 @@ var SendRoomInviteMessageComposer = class {
     this._invitedFriends = [];
   }
   getMessageArray() {
-    let e = [this._invitedFriends.length];
-    for (let t of this._invitedFriends) e.push(t);
-    e.push(this._msg);
-    return e;
+    let message = [this._invitedFriends.length];
+    for (let friendId of this._invitedFriends) message.push(friendId);
+    message.push(this._msg);
+    return message;
   }
 };

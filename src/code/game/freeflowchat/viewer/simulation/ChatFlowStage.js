@@ -51,9 +51,9 @@ var ChatFlowStage = class ChatFlowStage {
       this._component.removeUpdateReceiver(this);
       this._component = null;
     }
-    for (let e of this._bubbles)
-      if (e.isSpacer) {
-        e.dispose();
+    for (let bubble of this._bubbles)
+      if (bubble.isSpacer) {
+        bubble.dispose();
       }
     this._bubbles.length = 0;
     this._toRemove.length = 0;
@@ -68,14 +68,14 @@ var ChatFlowStage = class ChatFlowStage {
     }
     let roomCanvasScreenOffset = component.getRoomCanvasScreenOffset(pooledChatBubble.roomId);
     pooledChatBubble.roomPanOffsetX = roomCanvasScreenOffset != null ? roomCanvasScreenOffset.x : 0;
-    let a;
+    let entity;
     if (!this._lineByLineMode && pooledChatBubble.width < this.MINIMUM_COLLIDER_WIDTH) {
-      a = new ChatBubbleSimulationWithLimitedWideRect(pooledChatBubble);
+      entity = new ChatBubbleSimulationWithLimitedWideRect(pooledChatBubble);
     } else {
-      a = new ChatBubbleSimulationEntity(pooledChatBubble, this._lineByLineMode);
+      entity = new ChatBubbleSimulationEntity(pooledChatBubble, this._lineByLineMode);
     }
     let flashPoint = new FlashPoint(
-      pooledChatBubble.userScreenPos.x - a.visualRect.width / 2,
+      pooledChatBubble.userScreenPos.x - entity.visualRect.width / 2,
       component.chatFlowViewer?.viewBottom ?? 0,
     );
     if (roomCanvasScreenOffset != null) {
@@ -83,54 +83,57 @@ var ChatFlowStage = class ChatFlowStage {
     }
     flashPoint.y -= pooledChatBubble.overlap?.y ?? 0;
     flashPoint.x -= pooledChatBubble.overlap?.x ?? 0;
-    a.initializePosition(flashPoint.x, flashPoint.y);
+    entity.initializePosition(flashPoint.x, flashPoint.y);
     if (this._attractionEnabled && !this._lineByLineMode) {
       for (let i = 0; i < ChatFlowStage.MAX_ITERATIONS / 2; i++) {
-        let l = 0;
-        for (let b of this._bubbles)
-          l += this._gravity.getAttraction(
-            a,
-            b,
+        let totalAttraction = 0;
+        for (let other of this._bubbles)
+          totalAttraction += this._gravity.getAttraction(
+            entity,
+            other,
             ChatFlowGravity.INPUT_GRAVITY_COEFFICIENT,
             ChatFlowGravity.INPUT_GRAVITY_MAX_IMPULSE,
           );
-        a.x += l;
+        entity.x += totalAttraction;
       }
-      let o = a.x;
-      let d = null;
-      let c = pooledChatBubble.userScreenPos.x - (roomCanvasScreenOffset?.x ?? 0);
-      if (a.x > c - ChatFlowGravity.INPUT_GRAVITY_USERPOS_MARGIN) {
-        o = c - ChatFlowGravity.INPUT_GRAVITY_USERPOS_MARGIN;
-        if (a.hasWideRect) {
-          d = a;
-          let f = a.x - o;
-          d.wideRectOffset += f;
-          d.wideRectOffset = Math.min(0, d.wideRectOffset);
+      let targetX = entity.x;
+      let wideRectEntity = null;
+      let userX = pooledChatBubble.userScreenPos.x - (roomCanvasScreenOffset?.x ?? 0);
+      if (entity.x > userX - ChatFlowGravity.INPUT_GRAVITY_USERPOS_MARGIN) {
+        targetX = userX - ChatFlowGravity.INPUT_GRAVITY_USERPOS_MARGIN;
+        if (entity.hasWideRect) {
+          wideRectEntity = entity;
+          let f = entity.x - targetX;
+          wideRectEntity.wideRectOffset += f;
+          wideRectEntity.wideRectOffset = Math.min(0, wideRectEntity.wideRectOffset);
         }
       } else if (
-        a.x + a.visualRect.width < c + ChatFlowGravity.INPUT_GRAVITY_USERPOS_MARGIN &&
-        ((o = c - a.visualRect.width + ChatFlowGravity.INPUT_GRAVITY_USERPOS_MARGIN), a.hasWideRect)
+        entity.x + entity.visualRect.width < userX + ChatFlowGravity.INPUT_GRAVITY_USERPOS_MARGIN &&
+        ((targetX = userX - entity.visualRect.width + ChatFlowGravity.INPUT_GRAVITY_USERPOS_MARGIN), entity.hasWideRect)
       ) {
-        d = a;
-        let f = a.x - o;
-        d.wideRectOffset += f;
-        d.wideRectOffset = Math.max(-(d.wideRect.width - d.visualRect.width), d.wideRectOffset);
+        wideRectEntity = entity;
+        let f = entity.x - targetX;
+        wideRectEntity.wideRectOffset += f;
+        wideRectEntity.wideRectOffset = Math.max(
+          -(wideRectEntity.wideRect.width - wideRectEntity.visualRect.width),
+          wideRectEntity.wideRectOffset,
+        );
       }
-      a.x = o;
-      flashPoint.x = o;
+      entity.x = targetX;
+      flashPoint.x = targetX;
     }
-    this._bubbles.push(a);
+    this._bubbles.push(entity);
     flashPoint.x -= pooledChatBubble.overlap?.x ?? 0;
     if (this._lineByLineMode) {
       this._lastMoveUpTime = this._simulationTime;
     }
     return flashPoint;
   }
-  update(e) {
-    this._simulationTime += e;
-    for (let t of this._bubbles)
-      if (!t.isSpacer) {
-        t.syncToUserScreenPosition();
+  update(deltaTime) {
+    this._simulationTime += deltaTime;
+    for (let bubble of this._bubbles)
+      if (!bubble.isSpacer) {
+        bubble.syncToUserScreenPosition();
       }
     this.simulate();
     if (this._lastMoveUpTime + this._scrollUpTimerDelay < this._simulationTime) {
@@ -138,12 +141,12 @@ var ChatFlowStage = class ChatFlowStage {
       this._lastMoveUpTime = this._simulationTime;
     }
     for (let i = 0; i < this._bubbles.length; i++) {
-      let r = this._bubbles[i];
-      r.syncToVisualization();
-      if (!r.isSpacer) {
-        r.fullHeightCollision = false;
-        if (i > 0 && r.visualizationHasHitMargin) {
-          r.fullHeightCollision = true;
+      let bubble = this._bubbles[i];
+      bubble.syncToVisualization();
+      if (!bubble.isSpacer) {
+        bubble.fullHeightCollision = false;
+        if (i > 0 && bubble.visualizationHasHitMargin) {
+          bubble.fullHeightCollision = true;
           this._bubbles[i - 1].fullHeightCollision = true;
         }
       }
@@ -155,11 +158,11 @@ var ChatFlowStage = class ChatFlowStage {
   }
   clear() {
     let component = this._component;
-    for (let t of this._bubbles) t.readyToRecycle = true;
+    for (let bubble of this._bubbles) bubble.readyToRecycle = true;
     this.update(0);
     component?.chatFlowViewer?.update(0);
   }
-  resize(e, t) {
+  resize(width, height) {
     let component = this._component;
     if (component?.chatFlowViewer == null) return;
     let viewBottom = component.chatFlowViewer.viewBottom;
@@ -181,17 +184,17 @@ var ChatFlowStage = class ChatFlowStage {
   }
   simulate() {
     for (let i = 0; i < ChatFlowStage.MAX_ITERATIONS; i++) {
-      let t = [];
+      let collisions = [];
       for (let r of this._bubbles) {
         r.resetSimulationStep();
         for (let a of this._bubbles)
           if (r !== a && r.intersectsWith(a)) {
-            t.push(new ChatBubbleCollisionEvent(r, a));
+            collisions.push(new ChatBubbleCollisionEvent(r, a));
           }
       }
-      if (t.length === 0) break;
+      if (collisions.length === 0) break;
       if (this._lineByLineMode)
-        for (let r of t) {
+        for (let r of collisions) {
           if (!r.first.hasCollidedWith(r.second) && !r.second.hasCollidedWith(r.first))
             if (r.areSameY) r.older.addVerticalImpulse(-r.older.wideRect.height);
             else {
@@ -202,7 +205,7 @@ var ChatFlowStage = class ChatFlowStage {
           r.second.addCollisionHandled(r.first);
         }
       else
-        for (let r of t)
+        for (let r of collisions)
           if (!r.first.hasCollidedWith(r.second) && !r.second.hasCollidedWith(r.first)) {
             let a =
               r.left instanceof ChatBubbleSimulationWithLimitedWideRect ? r.left.wideRectOffset + r.left.x : r.left.x;
@@ -234,13 +237,13 @@ var ChatFlowStage = class ChatFlowStage {
   scrollUp() {
     let component = this._component;
     if (component?.chatFlowViewer != null) {
-      for (let t of this._bubbles) {
+      for (let bubble of this._bubbles) {
         if (this._attractionEnabled)
-          for (let r of this._bubbles)
-            if (t !== r) {
-              t.x += this._gravity.getAttraction(t, r);
+          for (let other of this._bubbles)
+            if (bubble !== other) {
+              bubble.x += this._gravity.getAttraction(bubble, other);
             }
-        t.y -= ChatFlowStage.MOVE_UP_AMOUNT_PIXELS;
+        bubble.y -= ChatFlowStage.MOVE_UP_AMOUNT_PIXELS;
       }
       if (this._lineByLineMode) {
         let newEmptySpace = component.chatBubbleFactory?.getNewEmptySpace(ChatFlowStage.MOVE_UP_AMOUNT_PIXELS);

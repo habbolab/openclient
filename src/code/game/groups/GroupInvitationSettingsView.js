@@ -28,9 +28,9 @@ var GroupInvitationSettingsView = class {
     this._pendingRequest = pendingRequest;
     WindowUtils.disableSection(this.mode, pendingRequest || this._rca72be8e37c03b < 0);
   }
-  _r5b727feb4a44b0(e, rca72be8e37c03b) {
+  _r5b727feb4a44b0(resultCode, rca72be8e37c03b) {
     this._updating = true;
-    if (e === 0) {
+    if (resultCode === 0) {
       this._rca72be8e37c03b = rca72be8e37c03b;
     }
     this.mode.selection = this._rca72be8e37c03b;

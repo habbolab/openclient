@@ -13,35 +13,35 @@ var ClientHelloMessageComposer = class extends IPreEncryptionMessage {
   _clientTypeName = "FLASH34";
   dispose() {}
   getMessageArray() {
-    let e = "145_classic-js-2b526329cb8c";
-    let t = Reflect.get(globalThis, "__HABBO_AIR_HOST_MODE__");
-    let r = ClientPlatformEnum.HTML;
-    if (t === "electron") {
+    let defaultRelease = "145_classic-js-2b526329cb8c";
+    let hostMode = Reflect.get(globalThis, "__HABBO_AIR_HOST_MODE__");
+    let platform = ClientPlatformEnum.HTML;
+    if (hostMode === "electron") {
       let platformString = this.getPlatformString();
-      r = ClientPlatformEnum.UNKNOWN;
+      platform = ClientPlatformEnum.UNKNOWN;
       if (platformString.includes("windows") || platformString.includes("win32")) {
-        r = ClientPlatformEnum.WIN;
+        platform = ClientPlatformEnum.WIN;
       } else {
         if (platformString.includes("mac")) {
-          r = ClientPlatformEnum.MACOS;
+          platform = ClientPlatformEnum.MACOS;
         } else {
           if (platformString.includes("linux")) {
-            r = ClientPlatformEnum.LINUX;
+            platform = ClientPlatformEnum.LINUX;
           }
         }
       }
     }
     // patch 065-protocol-file
     let hello = globalThis.__ocProtocol?.hello ?? {};
-    let d = Array.isArray(hello.capabilities)
+    let capabilities = Array.isArray(hello.capabilities)
       ? hello.capabilities.filter((c) => typeof c == "string" && c.length > 0)
       : defaultClientCapabilities;
     return [
-      typeof hello.release == "string" ? hello.release : e,
+      typeof hello.release == "string" ? hello.release : defaultRelease,
       typeof hello.type == "string" ? hello.type : this._clientTypeName,
-      r,
+      platform,
       ClientDeviceCategoryEnum.DESKTOP,
-      ...(d.length ? [d.length, ...d] : []),
+      ...(capabilities.length ? [capabilities.length, ...capabilities] : []),
     ];
     // end patch 065-protocol-file
   }

@@ -1,6 +1,6 @@
 var CoreErrorEvent = class extends WarningEvent {
-  constructor(t, r, critical, category, error = null) {
-    super(t, r);
+  constructor(type, message, critical, category, error = null) {
+    super(type, message);
     this._critical = critical;
     this._category = category;
     this._error = error;

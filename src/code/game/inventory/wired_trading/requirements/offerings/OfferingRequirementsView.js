@@ -39,11 +39,11 @@ var OfferingRequirementsView = class OfferingRequirementsView {
     this._offeringType = offeringType;
     this._ruleViews = [];
     for (let i = 0; i < (rules?.length ?? 0); i++) {
-      let d = rules?.[i];
-      if (d == null || this._requirementTemplate == null) continue;
-      let c = OfferingRequirementsView.claimRuleView(this._requirementTemplate);
-      c.initialize(tradeRequirementsModel, this, d, i);
-      this._ruleViews.push(c);
+      let rule = rules?.[i];
+      if (rule == null || this._requirementTemplate == null) continue;
+      let ruleView = OfferingRequirementsView.claimRuleView(this._requirementTemplate);
+      ruleView.initialize(tradeRequirementsModel, this, rule, i);
+      this._ruleViews.push(ruleView);
     }
     this.initializeUI();
   }
@@ -53,12 +53,12 @@ var OfferingRequirementsView = class OfferingRequirementsView {
     this._rules = null;
     this._text = null;
     this._offeringType = 0;
-    for (let e of this._ruleViews) {
-      let parent = e.window?.parent;
-      if (parent != null && e.window != null) {
-        parent.removeChild(e.window);
+    for (let ruleView of this._ruleViews) {
+      let parent = ruleView.window?.parent;
+      if (parent != null && ruleView.window != null) {
+        parent.removeChild(ruleView.window);
       }
-      OfferingRequirementsView.releaseRuleView(e);
+      OfferingRequirementsView.releaseRuleView(ruleView);
     }
     this._ruleViews = [];
     this.rulesList?.removeListItems();
@@ -74,7 +74,7 @@ var OfferingRequirementsView = class OfferingRequirementsView {
   dispose() {
     if (!this._disposed) {
       this.rulesList?.removeListItems();
-      for (let e of this._ruleViews) OfferingRequirementsView.releaseRuleView(e);
+      for (let ruleView of this._ruleViews) OfferingRequirementsView.releaseRuleView(ruleView);
       this._ruleViews = [];
       this._tradeRequirementsModel = null;
       this._window?.dispose();
@@ -89,9 +89,9 @@ var OfferingRequirementsView = class OfferingRequirementsView {
   get localization() {
     return this._tradeRequirementsModel?.tradingModel.localization ?? null;
   }
-  static claimRuleView(e) {
-    let t = OfferingRequirementsView.RULE_VIEW_POOL.pop();
-    return t ?? new OfferingRuleView(e.clone());
+  static claimRuleView(template) {
+    let pooledView = OfferingRequirementsView.RULE_VIEW_POOL.pop();
+    return pooledView ?? new OfferingRuleView(template.clone());
   }
   static releaseRuleView(offeringRuleView) {
     offeringRuleView.recycle();

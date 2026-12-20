@@ -7,12 +7,12 @@ var WiredFurnitureHighlightData = class {
   _color;
   _animationMode;
   _easingMode;
-  constructor(e, t, r, a, s) {
-    this._highlightType = e | 0;
-    this._strength = t | 0;
-    this._color = r | 0;
-    this._animationMode = a | 0;
-    this._easingMode = s | 0;
+  constructor(highlightType, strength, color, animationMode, easingMode) {
+    this._highlightType = highlightType | 0;
+    this._strength = strength | 0;
+    this._color = color | 0;
+    this._animationMode = animationMode | 0;
+    this._easingMode = easingMode | 0;
   }
   get highlightType() {
     return this._highlightType;

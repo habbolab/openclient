@@ -58,7 +58,7 @@ var SongDiskProductViewCatalogWidget = class extends ProductViewCatalogWidget {
     super.closed();
     this._catalogComponent?.soundManager?.musicController?.stop(HabboMusicPrioritiesEnum.PRIORITY_PURCHASE_PREVIEW);
   }
-  onClickPlay = __name((t) => {
+  onClickPlay = __name((event) => {
     let musicController = this._catalogComponent?.soundManager?.musicController;
     if (musicController != null) {
       this.forceNoFadeoutOnPlayingSong(HabboMusicPrioritiesEnum.PRIORITY_ROOM_PLAYLIST);
@@ -66,18 +66,18 @@ var SongDiskProductViewCatalogWidget = class extends ProductViewCatalogWidget {
       musicController.playSong(this._previewSongId, HabboMusicPrioritiesEnum.PRIORITY_PURCHASE_PREVIEW, 15, 40, 0.5, 2);
     }
   }, "onClickPlay");
-  forceNoFadeoutOnPlayingSong(t) {
+  forceNoFadeoutOnPlayingSong(priority) {
     let musicController = this._catalogComponent?.soundManager?.musicController;
-    let songIdPlayingAtPriority = musicController?.getSongIdPlayingAtPriority(t) ?? -1;
+    let songIdPlayingAtPriority = musicController?.getSongIdPlayingAtPriority(priority) ?? -1;
     if (songIdPlayingAtPriority === -1) return;
     let songInfo = musicController?.getSongInfo(songIdPlayingAtPriority);
     if (songInfo?.soundObject != null) {
       songInfo.soundObject.fadeOutSeconds = 0;
     }
   }
-  onSelectProduct = __name((t) => {
-    if (t.offer == null) return;
-    let product = t.offer.product;
+  onSelectProduct = __name((event) => {
+    if (event.offer == null) return;
+    let product = event.offer.product;
     if (product != null && product.extraParam.length > 0) {
       this._previewSongId = Number.parseInt(product.extraParam) | 0;
       if (this._previewSongId === 0) {
@@ -93,23 +93,24 @@ var SongDiskProductViewCatalogWidget = class extends ProductViewCatalogWidget {
     this.updateView();
   }, "onSelectProduct");
   updateView() {
-    let t = false;
+    let hasSongLength = false;
     let songLength = this.getSongLength();
     if (songLength >= 0) {
-      let a = `${Math.floor(songLength / 60)}`;
-      let s = songLength % 60;
-      let o = s < 10 ? `0${s}` : `${s}`;
-      this._catalogComponent?.localization?.registerParameter("catalog.song.length", "min", a);
-      let d = this._catalogComponent?.localization?.registerParameter("catalog.song.length", "sec", o) ?? "";
-      t = true;
+      let minutes = `${Math.floor(songLength / 60)}`;
+      let seconds = songLength % 60;
+      let secondsText = seconds < 10 ? `0${seconds}` : `${seconds}`;
+      this._catalogComponent?.localization?.registerParameter("catalog.song.length", "min", minutes);
+      let caption =
+        this._catalogComponent?.localization?.registerParameter("catalog.song.length", "sec", secondsText) ?? "";
+      hasSongLength = true;
       if (this._songLengthText != null) {
-        this._songLengthText.caption = d;
+        this._songLengthText.caption = caption;
       }
     } else if (this._songLengthText != null) {
       this._songLengthText.caption = "";
     }
     if (this._listenButton != null) {
-      if (t) {
+      if (hasSongLength) {
         this._listenButton.enable();
       } else {
         this._listenButton.disable();
@@ -123,13 +124,13 @@ var SongDiskProductViewCatalogWidget = class extends ProductViewCatalogWidget {
       ? Math.floor(songInfo.length / 1e3)
       : (musicController?.requestSongInfoWithoutSamples(this._previewSongId), -1);
   }
-  onSongInfoReceivedEvent = __name((t) => {
-    if (t.id === this._previewSongId) {
+  onSongInfoReceivedEvent = __name((event) => {
+    if (event.id === this._previewSongId) {
       this.updateView();
     }
   }, "onSongInfoReceivedEvent");
-  onOfficialSongIdMessageEvent = __name((t) => {
-    let parser = t.getParser();
+  onOfficialSongIdMessageEvent = __name((event) => {
+    let parser = event.getParser();
     if (parser.officialSongId === this._officialSongId) {
       this._previewSongId = parser.songId;
       this.updateView();

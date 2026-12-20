@@ -44,11 +44,13 @@ var FurnitureVisualizationData = class {
     this._lastSizeData = null;
     this._sizes = null;
   }
-  initialize(e) {
+  initialize(xml) {
     this.reset();
-    if (e == null) return false;
-    let t = String(e.attribute("type") ?? "");
-    return t.length === 0 ? false : ((this._typeTag = t), this.defineVisualizations(e) ? true : (this.reset(), false));
+    if (xml == null) return false;
+    let type = String(xml.attribute("type") ?? "");
+    return type.length === 0
+      ? false
+      : ((this._typeTag = type), this.defineVisualizations(xml) ? true : (this.reset(), false));
   }
   getType() {
     return this._typeTag;
@@ -56,53 +58,53 @@ var FurnitureVisualizationData = class {
   getSize(lastSizeScale) {
     if (lastSizeScale === this._lastSizeScale) return this._lastSize;
     let sizeIndex = this.getSizeIndex(lastSizeScale);
-    let r = sizeIndex < this._sizes.length ? (this._sizes[sizeIndex] ?? -1) : -1;
+    let size = sizeIndex < this._sizes.length ? (this._sizes[sizeIndex] ?? -1) : -1;
     this._lastSizeScale = lastSizeScale;
-    this._lastSize = r;
-    return r;
+    this._lastSize = size;
+    return size;
   }
-  getLayerCount(e) {
-    return this.getSizeData(e)?.layerCount ?? 0;
+  getLayerCount(scale) {
+    return this.getSizeData(scale)?.layerCount ?? 0;
   }
-  getDirectionValue(e, t) {
-    return this.getSizeData(e)?.getDirectionValue(t) ?? 0;
+  getDirectionValue(scale, direction) {
+    return this.getSizeData(scale)?.getDirectionValue(direction) ?? 0;
   }
-  getTag(e, t, r) {
-    return this.getSizeData(e)?.getTag(t, r) ?? LayerData.DEFAULT_TAG;
+  getTag(scale, direction, layerId) {
+    return this.getSizeData(scale)?.getTag(direction, layerId) ?? LayerData.DEFAULT_TAG;
   }
-  getInk(e, t, r) {
-    return this.getSizeData(e)?.getInk(t, r) ?? LayerData.DEFAULT_INK;
+  getInk(scale, direction, layerId) {
+    return this.getSizeData(scale)?.getInk(direction, layerId) ?? LayerData.DEFAULT_INK;
   }
-  getAlpha(e, t, r) {
-    return this.getSizeData(e)?.getAlpha(t, r) ?? LayerData.DEFAULT_ALPHA;
+  getAlpha(scale, direction, layerId) {
+    return this.getSizeData(scale)?.getAlpha(direction, layerId) ?? LayerData.DEFAULT_ALPHA;
   }
-  getColor(e, t, r) {
-    return this.getSizeData(e)?.getColor(t, r) ?? ColorData.DEFAULT_COLOR;
+  getColor(scale, direction, layerId) {
+    return this.getSizeData(scale)?.getColor(direction, layerId) ?? ColorData.DEFAULT_COLOR;
   }
-  getIgnoreMouse(e, t, r) {
-    return this.getSizeData(e)?.getIgnoreMouse(t, r) ?? LayerData.DEFAULT_IGNORE_MOUSE;
+  getIgnoreMouse(scale, direction, layerId) {
+    return this.getSizeData(scale)?.getIgnoreMouse(direction, layerId) ?? LayerData.DEFAULT_IGNORE_MOUSE;
   }
-  getXOffset(e, t, r) {
-    return this.getSizeData(e)?.getXOffset(t, r) ?? LayerData.DEFAULT_X_OFFSET;
+  getXOffset(scale, direction, layerId) {
+    return this.getSizeData(scale)?.getXOffset(direction, layerId) ?? LayerData.DEFAULT_X_OFFSET;
   }
-  getYOffset(e, t, r) {
-    return this.getSizeData(e)?.getYOffset(t, r) ?? LayerData.DEFAULT_Y_OFFSET;
+  getYOffset(scale, direction, layerId) {
+    return this.getSizeData(scale)?.getYOffset(direction, layerId) ?? LayerData.DEFAULT_Y_OFFSET;
   }
-  getZOffset(e, t, r) {
-    return this.getSizeData(e)?.getZOffset(t, r) ?? LayerData.DEFAULT_Z_OFFSET;
+  getZOffset(scale, direction, layerId) {
+    return this.getSizeData(scale)?.getZOffset(direction, layerId) ?? LayerData.DEFAULT_Z_OFFSET;
   }
-  createSizeData(e, t, r) {
-    return new SizeData(t, r);
+  createSizeData(size, layerCount, angle) {
+    return new SizeData(layerCount, angle);
   }
-  processVisualizationElement(sizeData, t) {
-    if (sizeData == null || t == null) return false;
-    switch (String(t.name())) {
+  processVisualizationElement(sizeData, element) {
+    if (sizeData == null || element == null) return false;
+    switch (String(element.name())) {
       case "layers":
-        return sizeData.defineLayers(t);
+        return sizeData.defineLayers(element);
       case "directions":
-        return sizeData.defineDirections(t);
+        return sizeData.defineDirections(element);
       case "colors":
-        return sizeData.defineColors(t);
+        return sizeData.defineColors(element);
       default:
         return true;
     }
@@ -125,51 +127,51 @@ var FurnitureVisualizationData = class {
     this._lastSize = -1;
     this._lastSizeScale = -1;
   }
-  defineVisualizations(e) {
-    let t = e.child("graphics").child("visualization");
-    if (t.length() === 0) return false;
-    for (let r of t.toArray()) {
+  defineVisualizations(xml) {
+    let visualizations = xml.child("graphics").child("visualization");
+    if (visualizations.length() === 0) return false;
+    for (let visualizationNode of visualizations.toArray()) {
       if (
-        !(r instanceof Object) ||
-        !("attribute" in r) ||
-        !XMLValidator.checkRequiredAttributes(r, ["size", "layerCount", "angle"])
+        !(visualizationNode instanceof Object) ||
+        !("attribute" in visualizationNode) ||
+        !XMLValidator.checkRequiredAttributes(visualizationNode, ["size", "layerCount", "angle"])
       )
         return false;
-      let a = r;
-      let s = Number.parseInt(String(a.attribute("size") ?? "1"), 10);
-      let o = Number.parseInt(String(a.attribute("layerCount") ?? "0"), 10);
-      let d = Number.parseInt(String(a.attribute("angle") ?? "0"), 10);
-      if (s < 1) {
-        s = 1;
+      let visualization = visualizationNode;
+      let size = Number.parseInt(String(visualization.attribute("size") ?? "1"), 10);
+      let layerCount = Number.parseInt(String(visualization.attribute("layerCount") ?? "0"), 10);
+      let angle = Number.parseInt(String(visualization.attribute("angle") ?? "0"), 10);
+      if (size < 1) {
+        size = 1;
       }
-      if (this._sizeDatas.getValue(String(s)) != null) return false;
-      let sizeData = this.createSizeData(s, o, d);
+      if (this._sizeDatas.getValue(String(size)) != null) return false;
+      let sizeData = this.createSizeData(size, layerCount, angle);
       if (sizeData == null) return false;
-      for (let f of a.children().toArray())
+      for (let f of visualization.children().toArray())
         if (!(f == null || typeof f != "object") && !this.processVisualizationElement(sizeData, f)) {
           sizeData.dispose();
           return false;
         }
-      this._sizeDatas.add(String(s), sizeData);
-      this._sizes.push(s);
+      this._sizeDatas.add(String(size), sizeData);
+      this._sizes.push(size);
       this._sizes.sort((f, l) => f - l);
     }
     return true;
   }
-  getSizeIndex(e) {
-    let t = 0;
-    if (e > 0)
+  getSizeIndex(scale) {
+    let sizeIndex = 0;
+    if (scale > 0)
       for (let i = 1; i < this._sizes.length; i++) {
-        let a = this._sizes[i] ?? 0;
-        let s = this._sizes[i - 1] ?? 0;
-        if (a > e) {
-          if (a / e < e / s) {
-            t = i;
+        let size = this._sizes[i] ?? 0;
+        let previousSize = this._sizes[i - 1] ?? 0;
+        if (size > scale) {
+          if (size / scale < scale / previousSize) {
+            sizeIndex = i;
           }
           break;
         }
-        t = i;
+        sizeIndex = i;
       }
-    return t;
+    return sizeIndex;
   }
 };

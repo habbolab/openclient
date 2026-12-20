@@ -1,12 +1,12 @@
-function createIdFromString(i, e) {
-  let t = idHash[i];
-  if (t === void 0) {
-    if (___Fe[e] === void 0) {
-      ___Fe[e] = 1;
+function createIdFromString(key, group) {
+  let id = idHash[key];
+  if (id === void 0) {
+    if (___Fe[group] === void 0) {
+      ___Fe[group] = 1;
     }
-    idHash[i] = t = ___Fe[e]++;
+    idHash[key] = id = ___Fe[group]++;
   }
-  return t;
+  return id;
 }
 var ___Fe;
 var idHash;

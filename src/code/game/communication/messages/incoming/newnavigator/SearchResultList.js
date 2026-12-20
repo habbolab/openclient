@@ -41,8 +41,8 @@ var SearchResultList = class {
   set viewMode(viewMode) {
     this._viewMode = viewMode;
   }
-  findGuestRoom(e) {
-    for (let t of this._guestRooms) if (t.flatId === e) return t;
+  findGuestRoom(flatId) {
+    for (let guestRoom of this._guestRooms) if (guestRoom.flatId === flatId) return guestRoom;
     return null;
   }
 };

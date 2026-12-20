@@ -2,22 +2,30 @@ async function loadWindowFonts() {
   let windowManagerComLibrary = await loadWindowManagerComLibrary();
   let documentFontSet = getDocumentFontSet();
   await Promise.all(
-    windowFontFaceEntries.map(async (t) => {
-      let r = getWindowManagerComAssetBytes(windowManagerComLibrary, t.assetName).toUint8Array();
-      let buffer = Uint8Array.from(r).buffer;
-      registerFontBytes(t.family, t.weight ?? "400", t.style ?? "normal", buffer);
-      if (t.assetName !== "ubuntuMedium") {
-        let o = getWindowManagerComAssetBytes(windowManagerComLibrary, `${t.assetName}_air51`).toUint8Array();
-        registerNativeFont(t.family, t.weight ?? "400", t.style ?? "normal", JSON.parse(new TextDecoder().decode(o)));
+    windowFontFaceEntries.map(async (fontEntry) => {
+      let fontBytes = getWindowManagerComAssetBytes(windowManagerComLibrary, fontEntry.assetName).toUint8Array();
+      let buffer = Uint8Array.from(fontBytes).buffer;
+      registerFontBytes(fontEntry.family, fontEntry.weight ?? "400", fontEntry.style ?? "normal", buffer);
+      if (fontEntry.assetName !== "ubuntuMedium") {
+        let nativeFontBytes = getWindowManagerComAssetBytes(
+          windowManagerComLibrary,
+          `${fontEntry.assetName}_air51`,
+        ).toUint8Array();
+        registerNativeFont(
+          fontEntry.family,
+          fontEntry.weight ?? "400",
+          fontEntry.style ?? "normal",
+          JSON.parse(new TextDecoder().decode(nativeFontBytes)),
+        );
       }
       if (typeof FontFace > "u") return;
-      let fontFace = new FontFace(t.family, buffer, {
-        ...(t.weight != null ? { weight: t.weight } : {}),
-        ...(t.style != null ? { style: t.style } : {}),
+      let fontFace = new FontFace(fontEntry.family, buffer, {
+        ...(fontEntry.weight != null ? { weight: fontEntry.weight } : {}),
+        ...(fontEntry.style != null ? { style: fontEntry.style } : {}),
       });
       await fontFace.load();
       documentFontSet?.add(fontFace);
-      loadedFontFacesByKey.set(fontFaceKeyOfEntry(t), fontFace);
+      loadedFontFacesByKey.set(fontFaceKeyOfEntry(fontEntry), fontFace);
     }),
   );
 }

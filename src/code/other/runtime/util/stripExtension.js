@@ -1,41 +1,41 @@
-function stripExtension(i) {
-  let e = i.lastIndexOf(".");
-  return e >= 0 ? i.slice(0, e) : i;
+function stripExtension(fileName) {
+  let dotIndex = fileName.lastIndexOf(".");
+  return dotIndex >= 0 ? fileName.slice(0, dotIndex) : fileName;
 }
 __name(stripExtension, "stripExtension");
-function appendGeneratedXmlAssets(i, e) {
-  let t = [...i];
-  let r = new Set();
-  for (let a of i) {
-    if (hasAnimationsSection(a.content)) {
-      let u = buildEffectAnimationXml(a.content);
-      if (u != null && claimAssetName("animation", e, r)) {
-        t.push({ name: "animation", mimeType: "text/xml", content: u });
+function appendGeneratedXmlAssets(assets, existingNames) {
+  let result = [...assets];
+  let claimedNames = new Set();
+  for (let asset of assets) {
+    if (hasAnimationsSection(asset.content)) {
+      let animationXml = buildEffectAnimationXml(asset.content);
+      if (animationXml != null && claimAssetName("animation", existingNames, claimedNames)) {
+        result.push({ name: "animation", mimeType: "text/xml", content: animationXml });
       }
     }
-    if (!hasAssetsSection(a.content)) continue;
-    let s = nonEmptyStringOrNull(a.content.name);
-    if (s == null) continue;
-    let o = buildObjectIndexXml(s, a.content);
-    if (o != null && claimAssetName("index", e, r)) {
-      t.push({ name: "index", mimeType: "text/xml", content: o });
+    if (!hasAssetsSection(asset.content)) continue;
+    let objectName = nonEmptyStringOrNull(asset.content.name);
+    if (objectName == null) continue;
+    let indexXml = buildObjectIndexXml(objectName, asset.content);
+    if (indexXml != null && claimAssetName("index", existingNames, claimedNames)) {
+      result.push({ name: "index", mimeType: "text/xml", content: indexXml });
     }
-    let d = `${s}_assets`;
-    let c = buildObjectAssetsXml(s, a.content);
-    if (c != null && claimAssetName(d, e, r)) {
-      t.push({ name: d, mimeType: "text/xml", content: c });
+    let assetsName = `${objectName}_assets`;
+    let assetsXml = buildObjectAssetsXml(objectName, asset.content);
+    if (assetsXml != null && claimAssetName(assetsName, existingNames, claimedNames)) {
+      result.push({ name: assetsName, mimeType: "text/xml", content: assetsXml });
     }
-    let f = `${s}_logic`;
-    let l = buildObjectLogicXml(a.content);
-    if (l != null && claimAssetName(f, e, r)) {
-      t.push({ name: f, mimeType: "text/xml", content: l });
+    let logicName = `${objectName}_logic`;
+    let logicXml = buildObjectLogicXml(asset.content);
+    if (logicXml != null && claimAssetName(logicName, existingNames, claimedNames)) {
+      result.push({ name: logicName, mimeType: "text/xml", content: logicXml });
     }
-    let b = `${s}_visualization`;
-    let _ = buildObjectVisualizationXml(s, a.content);
-    if (_ != null && claimAssetName(b, e, r)) {
-      t.push({ name: b, mimeType: "text/xml", content: _ });
+    let visualizationName = `${objectName}_visualization`;
+    let visualizationXml = buildObjectVisualizationXml(objectName, asset.content);
+    if (visualizationXml != null && claimAssetName(visualizationName, existingNames, claimedNames)) {
+      result.push({ name: visualizationName, mimeType: "text/xml", content: visualizationXml });
     }
   }
-  return t;
+  return result;
 }
 __name(appendGeneratedXmlAssets, "appendGeneratedXmlAssets");

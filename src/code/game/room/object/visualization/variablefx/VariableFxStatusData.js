@@ -11,11 +11,11 @@ var VariableFxStatusData = class {
   }
   extra;
   get effectiveOverrideMinValue() {
-    let e = Number(this.overrideMinValue);
-    return this.overrideMinValue == null || !isFinite(e) ? null : e;
+    let minValue = Number(this.overrideMinValue);
+    return this.overrideMinValue == null || !isFinite(minValue) ? null : minValue;
   }
   get effectiveOverrideMaxValue() {
-    let e = Number(this.overrideMaxValue);
-    return this.overrideMaxValue == null || !isFinite(e) ? null : e;
+    let maxValue = Number(this.overrideMaxValue);
+    return this.overrideMaxValue == null || !isFinite(maxValue) ? null : maxValue;
   }
 };

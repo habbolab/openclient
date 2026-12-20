@@ -4,12 +4,12 @@ var ModMuteMessageComposer = class ModMuteMessageComposer {
   }
   static NO_ISSUE_ID = -1;
   _data = [];
-  constructor(e, t, r, a) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
-    if (a !== ModMuteMessageComposer.NO_ISSUE_ID) {
-      this._data.push(a);
+  constructor(userId, message, topicId, issueId) {
+    this._data.push(userId);
+    this._data.push(message);
+    this._data.push(topicId);
+    if (issueId !== ModMuteMessageComposer.NO_ISSUE_ID) {
+      this._data.push(issueId);
     }
   }
   get disposed() {

@@ -3,8 +3,8 @@ var LetUserInMessageComposer = class {
     __name(this, "LetUserInMessageComposer");
   }
   _message;
-  constructor(e, t) {
-    this._message = [e, t];
+  constructor(userName, canEnter) {
+    this._message = [userName, canEnter];
   }
   getMessageArray() {
     return this._message ?? [];

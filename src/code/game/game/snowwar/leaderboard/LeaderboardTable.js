@@ -60,21 +60,21 @@ var LeaderboardTable = class LeaderboardTable {
   }
   initializeList() {
     let entries = this._entries ?? [];
-    let t = 0;
+    let ownIndex = 0;
     for (let i = 0; i < entries.length; i++) {
-      let a = entries[i];
-      let s = a.gender === "g";
-      if (!s && a.userId === this._sessionUserId) {
-        t = i;
+      let entry = entries[i];
+      let isGroup = entry.gender === "g";
+      if (!isGroup && entry.userId === this._sessionUserId) {
+        ownIndex = i;
         break;
       }
-      if (s && a.userId === this._favouriteGroupId) {
-        t = i;
+      if (isGroup && entry.userId === this._favouriteGroupId) {
+        ownIndex = i;
         break;
       }
     }
-    if (t >= this._viewSize) {
-      this._currentIndex = t - Math.floor(this._viewSize / 2);
+    if (ownIndex >= this._viewSize) {
+      this._currentIndex = ownIndex - Math.floor(this._viewSize / 2);
     } else {
       this._currentIndex = 0;
     }
@@ -92,8 +92,8 @@ var LeaderboardTable = class LeaderboardTable {
     if (this._currentIndex < 0) {
       let rank = this._entries?.[0]?.rank ?? 1;
       if (rank > 1) {
-        let t = Math.max(1, rank - this._windowSize);
-        let messageComposer = this.getMessageComposer(this._requestedGameType, t, LeaderboardTable.SCROLL_UP);
+        let startRank = Math.max(1, rank - this._windowSize);
+        let messageComposer = this.getMessageComposer(this._requestedGameType, startRank, LeaderboardTable.SCROLL_UP);
         this._gameEngine?.communication?.connection?.send(messageComposer);
         this._requestPending = true;
         return false;
@@ -102,8 +102,14 @@ var LeaderboardTable = class LeaderboardTable {
     }
     return true;
   }
-  getMessageComposer(e, t, r) {
-    return new Game2GetFriendsLeaderboardComposer(e, t, r, this._viewSize, this._windowSize);
+  getMessageComposer(gameType, startRank, scrollDirection) {
+    return new Game2GetFriendsLeaderboardComposer(
+      gameType,
+      startRank,
+      scrollDirection,
+      this._viewSize,
+      this._windowSize,
+    );
   }
   scrollDown() {
     if (this._requestPending) return false;
@@ -112,8 +118,8 @@ var LeaderboardTable = class LeaderboardTable {
     if (this._currentIndex + this._viewSize >= entries.length) {
       let rank = entries[entries.length - 1]?.rank ?? 0;
       if (rank < this._totalListSize) {
-        let r = rank + 1;
-        let messageComposer = this.getMessageComposer(this._requestedGameType, r, LeaderboardTable.SCROLL_DOWN);
+        let startRank = rank + 1;
+        let messageComposer = this.getMessageComposer(this._requestedGameType, startRank, LeaderboardTable.SCROLL_DOWN);
         this._gameEngine?.communication?.connection?.send(messageComposer);
         this._requestPending = true;
         return false;
@@ -129,13 +135,13 @@ var LeaderboardTable = class LeaderboardTable {
     this._requestedGameType = requestedGameType;
   }
   getVisibleEntries() {
-    let e = [];
+    let visibleEntries = [];
     let entries = this._entries ?? [];
     for (let i = this._currentIndex; i < Math.min(entries.length, this._currentIndex + this._viewSize); i++)
       if (i >= 0) {
-        e.push(entries[i]);
+        visibleEntries.push(entries[i]);
       }
-    return e;
+    return visibleEntries;
   }
   canScrollUp() {
     let entries = this._entries ?? [];

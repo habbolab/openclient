@@ -49,25 +49,25 @@ var BlockProgressBarRenderer = class BlockProgressBarRenderer extends BarVariabl
   get progressPixelWidth() {
     return this._layout.fillWidth | 0;
   }
-  createFrameBitmap(e, t) {
-    return this.createTransparentBitmap(e, t);
+  createFrameBitmap(width, height) {
+    return this.createTransparentBitmap(width, height);
   }
-  renderFrame(e) {
+  renderFrame(time) {
     let bitmapData = this.mutableFrame.bitmapData;
     if (bitmapData != null) {
       bitmapData.lock();
       try {
         let variableFxBitmapComposer = new VariableFxBitmapComposer(bitmapData);
-        let a = this.calculateFilledPixelWidth();
+        let filledPixelWidth = this.calculateFilledPixelWidth();
         variableFxBitmapComposer.drawLayer(this._backgroundPrebake, 0, 0, BlendMode.NORMAL, 255);
-        if (a > 0) {
+        if (filledPixelWidth > 0) {
           variableFxBitmapComposer.drawLayer(
             this.resolveBarPrebakeOrCache(),
             0,
             0,
             BlendMode.NORMAL,
             255,
-            this.resolveProgressClip(a),
+            this.resolveProgressClip(filledPixelWidth),
           );
         }
         variableFxBitmapComposer.drawLayer(this._foregroundPrebake, 0, 0, BlendMode.NORMAL, 255);
@@ -81,11 +81,11 @@ var BlockProgressBarRenderer = class BlockProgressBarRenderer extends BarVariabl
     this._barCache?.dispose();
     this._barCache = null;
   }
-  static resolveBlockProgressBarBlockCount(e, map) {
-    return VariableFxSegmentedProgress.resolveSegmentCount(e, map, this.resolveDefaultBlockProgressBarBlockCount);
+  static resolveBlockProgressBarBlockCount(width, map) {
+    return VariableFxSegmentedProgress.resolveSegmentCount(width, map, this.resolveDefaultBlockProgressBarBlockCount);
   }
-  static resolveDefaultBlockProgressBarBlockCount(e) {
-    switch (e) {
+  static resolveDefaultBlockProgressBarBlockCount(width) {
+    switch (width) {
       case VariableFxWidth.EXTRA_SMALL:
         return 3;
       case VariableFxWidth.SMALL:
@@ -99,50 +99,50 @@ var BlockProgressBarRenderer = class BlockProgressBarRenderer extends BarVariabl
     }
   }
   createPrebake(variableFxRendererContext) {
-    let t = this.resolveLayout(variableFxRendererContext.config.width, variableFxRendererContext.config.extra);
-    let r = this.resolveAssets();
-    let a = VariableFxConfiguredIcon.resolve(variableFxRendererContext);
-    let s = this.resolveIconOverlayLayout(t, a);
-    let o = VariableFxColorType.resolvePaintColor(
+    let layout = this.resolveLayout(variableFxRendererContext.config.width, variableFxRendererContext.config.extra);
+    let assets = this.resolveAssets();
+    let icon = VariableFxConfiguredIcon.resolve(variableFxRendererContext);
+    let iconLayout = this.resolveIconOverlayLayout(layout, icon);
+    let paintColor = VariableFxColorType.resolvePaintColor(
       variableFxRendererContext.config.color,
       variableFxRendererContext.config.extra,
     );
-    let transparentBitmap = this.createTransparentBitmap(s.frameWidth, s.frameHeight);
-    let transparentBitmap2 = this.createTransparentBitmap(s.frameWidth, s.frameHeight);
-    let f = VariableFxColorType.isDynamicPaintColor(variableFxRendererContext.config.color)
+    let transparentBitmap = this.createTransparentBitmap(iconLayout.frameWidth, iconLayout.frameHeight);
+    let transparentBitmap2 = this.createTransparentBitmap(iconLayout.frameWidth, iconLayout.frameHeight);
+    let barPrebake = VariableFxColorType.isDynamicPaintColor(variableFxRendererContext.config.color)
       ? null
-      : this.createTransparentBitmap(s.frameWidth, s.frameHeight);
-    this.prebakeBackground(transparentBitmap, r, t, s);
-    this.prebakeForeground(transparentBitmap2, r, t, s, a);
-    if (f != null) {
-      this.drawBarBitmap(f, (4278190080 | o.rgb) >>> 0, r, t, s);
+      : this.createTransparentBitmap(iconLayout.frameWidth, iconLayout.frameHeight);
+    this.prebakeBackground(transparentBitmap, assets, layout, iconLayout);
+    this.prebakeForeground(transparentBitmap2, assets, layout, iconLayout, icon);
+    if (barPrebake != null) {
+      this.drawBarBitmap(barPrebake, (4278190080 | paintColor.rgb) >>> 0, assets, layout, iconLayout);
     }
     return new VariableFxGenericRendererPrebake(
       {
-        assets: r,
+        assets,
         backgroundPrebake: transparentBitmap,
-        barPrebake: f,
+        barPrebake,
         foregroundPrebake: transparentBitmap2,
-        iconLayout: s,
-        layout: t,
+        iconLayout,
+        layout,
       },
       () => {
         transparentBitmap.dispose();
         transparentBitmap2.dispose();
-        f?.dispose();
+        barPrebake?.dispose();
       },
     );
   }
-  prebakeBackground(bitmapData, t, r, variableFxIconOverlayLayout) {
+  prebakeBackground(bitmapData, assets, layout, variableFxIconOverlayLayout) {
     bitmapData.lock();
     try {
       let variableFxBitmapComposer = new VariableFxBitmapComposer(bitmapData);
       variableFxBitmapComposer.clear(0);
       variableFxBitmapComposer.drawThreeSlice(
-        t.background,
-        VariableFxBarSliceUtils.resolveBackgroundSliceLeftWidth(r),
-        VariableFxBarSliceUtils.resolveBackgroundSliceRightWidth(r),
-        r.width,
+        assets.background,
+        VariableFxBarSliceUtils.resolveBackgroundSliceLeftWidth(layout),
+        VariableFxBarSliceUtils.resolveBackgroundSliceRightWidth(layout),
+        layout.width,
         variableFxIconOverlayLayout.contentX,
         variableFxIconOverlayLayout.contentY,
         BlendMode.NORMAL,
@@ -152,17 +152,17 @@ var BlockProgressBarRenderer = class BlockProgressBarRenderer extends BarVariabl
       bitmapData.unlock();
     }
   }
-  prebakeForeground(bitmapData, t, r, variableFxIconOverlayLayout, variableFxConfiguredIcon) {
+  prebakeForeground(bitmapData, assets, layout, variableFxIconOverlayLayout, variableFxConfiguredIcon) {
     bitmapData.lock();
     try {
       let variableFxBitmapComposer = new VariableFxBitmapComposer(bitmapData);
       variableFxBitmapComposer.clear(0);
       this.drawSplitters(
         variableFxBitmapComposer,
-        t.splitters,
+        assets.splitters,
         variableFxIconOverlayLayout.contentX,
         variableFxIconOverlayLayout.contentY,
-        r,
+        layout,
       );
       if (variableFxConfiguredIcon != null) {
         variableFxBitmapComposer.drawLayer(
@@ -185,67 +185,100 @@ var BlockProgressBarRenderer = class BlockProgressBarRenderer extends BarVariabl
           this.drawBarBitmap(this._barCache, this.displayedFillArgb, this._assets, this._layout, this._iconLayout)),
         this._barCache);
   }
-  drawBarBitmap(bitmapData, t, r, a, variableFxIconOverlayLayout) {
+  drawBarBitmap(bitmapData, fillArgb, assets, layout, variableFxIconOverlayLayout) {
     let contentX = variableFxIconOverlayLayout.contentX;
     let contentY = variableFxIconOverlayLayout.contentY;
-    let c = this.resolveProgressClip(a.fillWidth, a, variableFxIconOverlayLayout);
+    let progressClip = this.resolveProgressClip(layout.fillWidth, layout, variableFxIconOverlayLayout);
     bitmapData.lock();
     try {
       let variableFxBitmapComposer = new VariableFxBitmapComposer(bitmapData);
       variableFxBitmapComposer.clear(0);
       variableFxBitmapComposer.fillRect(
-        contentX + (a.fillX | 0),
-        contentY + (a.fillY | 0),
-        a.fillWidth,
-        a.fillHeight,
-        t,
+        contentX + (layout.fillX | 0),
+        contentY + (layout.fillY | 0),
+        layout.fillWidth,
+        layout.fillHeight,
+        fillArgb,
       );
-      this.drawRepeatedFillLayer(variableFxBitmapComposer, r.bar, BlendMode.MULTIPLY, contentX, contentY, c, a);
-      if (r.metallic != null) {
-        this.drawRepeatedFillLayer(variableFxBitmapComposer, r.metallic, BlendMode.NORMAL, contentX, contentY, c, a);
+      this.drawRepeatedFillLayer(
+        variableFxBitmapComposer,
+        assets.bar,
+        BlendMode.MULTIPLY,
+        contentX,
+        contentY,
+        progressClip,
+        layout,
+      );
+      if (assets.metallic != null) {
+        this.drawRepeatedFillLayer(
+          variableFxBitmapComposer,
+          assets.metallic,
+          BlendMode.NORMAL,
+          contentX,
+          contentY,
+          progressClip,
+          layout,
+        );
       }
-      for (let l of r.overlays)
-        this.drawRepeatedFillLayer(variableFxBitmapComposer, l.layer, l.blendMode, contentX, contentY, c, a);
+      for (let overlay of assets.overlays)
+        this.drawRepeatedFillLayer(
+          variableFxBitmapComposer,
+          overlay.layer,
+          overlay.blendMode,
+          contentX,
+          contentY,
+          progressClip,
+          layout,
+        );
     } finally {
       bitmapData.unlock();
     }
   }
-  drawRepeatedFillLayer(variableFxBitmapComposer, bitmapData, r, a, s, variableFxClipRect, d) {
+  drawRepeatedFillLayer(
+    variableFxBitmapComposer,
+    bitmapData,
+    blendMode,
+    contentX,
+    contentY,
+    variableFxClipRect,
+    layout,
+  ) {
     if (!(variableFxClipRect.width <= 0)) {
       variableFxBitmapComposer.drawTiledChunk(
         bitmapData,
-        new VariableFxClipRect(0, 0, BlockProgressBarRenderer.BLOCK_STEP_WIDTH, d.fillHeight),
-        a + (d.fillX | 0),
-        s + (d.fillY | 0),
-        d.fillWidth,
-        d.fillHeight,
-        r,
+        new VariableFxClipRect(0, 0, BlockProgressBarRenderer.BLOCK_STEP_WIDTH, layout.fillHeight),
+        contentX + (layout.fillX | 0),
+        contentY + (layout.fillY | 0),
+        layout.fillWidth,
+        layout.fillHeight,
+        blendMode,
         255,
         variableFxClipRect,
       );
     }
   }
-  drawSplitters(variableFxBitmapComposer, bitmapData, r, a, s) {
-    for (let i = 1; i <= (s.blockCount | 0); i++) {
-      let d = r + (s.fillX | 0) + i * BlockProgressBarRenderer.BLOCK_STEP_WIDTH - (s.splitterWidth | 0);
+  drawSplitters(variableFxBitmapComposer, bitmapData, contentX, contentY, layout) {
+    for (let i = 1; i <= (layout.blockCount | 0); i++) {
+      let splitterX =
+        contentX + (layout.fillX | 0) + i * BlockProgressBarRenderer.BLOCK_STEP_WIDTH - (layout.splitterWidth | 0);
       variableFxBitmapComposer.drawTiledChunk(
         bitmapData,
-        new VariableFxClipRect(0, s.fillY, s.splitterWidth, s.fillHeight),
-        d,
-        a + (s.fillY | 0),
-        s.splitterWidth,
-        s.fillHeight,
+        new VariableFxClipRect(0, layout.fillY, layout.splitterWidth, layout.fillHeight),
+        splitterX,
+        contentY + (layout.fillY | 0),
+        layout.splitterWidth,
+        layout.fillHeight,
         BlendMode.NORMAL,
         255,
       );
     }
   }
-  resolveProgressClip(e, t = this._layout, variableFxIconOverlayLayout = this._iconLayout) {
+  resolveProgressClip(fillWidth, layout = this._layout, variableFxIconOverlayLayout = this._iconLayout) {
     return new VariableFxClipRect(
-      variableFxIconOverlayLayout.contentX + (t.fillX | 0),
-      variableFxIconOverlayLayout.contentY + (t.fillY | 0),
-      e,
-      t.fillHeight,
+      variableFxIconOverlayLayout.contentX + (layout.fillX | 0),
+      variableFxIconOverlayLayout.contentY + (layout.fillY | 0),
+      fillWidth,
+      layout.fillHeight,
     );
   }
   resolveAssets() {
@@ -274,37 +307,38 @@ var BlockProgressBarRenderer = class BlockProgressBarRenderer extends BarVariabl
           ],
     };
   }
-  getLayer(e) {
-    let bitmapData = this.context.assetProvider?.getBitmapData(e);
-    if (bitmapData == null) throw new Error("Missing Variable FX block progress bar layer '" + e + "'.");
+  getLayer(assetName) {
+    let bitmapData = this.context.assetProvider?.getBitmapData(assetName);
+    if (bitmapData == null) throw new Error("Missing Variable FX block progress bar layer '" + assetName + "'.");
     return bitmapData;
   }
-  resolveIconOverlayLayout(e, variableFxConfiguredIcon) {
+  resolveIconOverlayLayout(layout, variableFxConfiguredIcon) {
     return VariableFxConfiguredIcon.resolveBarIconOverlayLayout(
-      e.width,
-      e.height,
+      layout.width,
+      layout.height,
       variableFxConfiguredIcon,
       VariableFxConfiguredIcon.resolveAlignment(this.context),
     );
   }
-  resolveLayout(e, map) {
-    let r = BlockProgressBarRenderer.resolveBlockProgressBarBlockCount(e, map);
-    let a = r * BlockProgressBarRenderer.BLOCK_WIDTH + (r - 1) * BlockProgressBarRenderer.SPLITTER_WIDTH;
+  resolveLayout(width, map) {
+    let blockCount = BlockProgressBarRenderer.resolveBlockProgressBarBlockCount(width, map);
+    let fillWidth =
+      blockCount * BlockProgressBarRenderer.BLOCK_WIDTH + (blockCount - 1) * BlockProgressBarRenderer.SPLITTER_WIDTH;
     return {
-      blockCount: r,
+      blockCount,
       blockWidth: BlockProgressBarRenderer.BLOCK_WIDTH,
       fillHeight: BlockProgressBarRenderer.FILL_HEIGHT,
-      fillWidth: a,
+      fillWidth,
       fillX: BlockProgressBarRenderer.FRAME_SIDE_WIDTH,
       fillY: BlockProgressBarRenderer.FILL_Y,
       height: BlockProgressBarRenderer.FRAME_HEIGHT,
       sliceLeftWidth: BlockProgressBarRenderer.FRAME_SIDE_WIDTH,
       sliceRightWidth: BlockProgressBarRenderer.FRAME_SIDE_WIDTH,
       splitterWidth: BlockProgressBarRenderer.SPLITTER_WIDTH,
-      width: a + BlockProgressBarRenderer.FRAME_SIDE_WIDTH * 2,
+      width: fillWidth + BlockProgressBarRenderer.FRAME_SIDE_WIDTH * 2,
     };
   }
-  createTransparentBitmap(e, t) {
-    return new BitmapData(e, t, true, 0);
+  createTransparentBitmap(width, height) {
+    return new BitmapData(width, height, true, 0);
   }
 };

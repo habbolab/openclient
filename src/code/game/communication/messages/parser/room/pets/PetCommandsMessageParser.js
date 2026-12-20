@@ -23,10 +23,10 @@ var PetCommandsMessageParser = class {
   parse(wrapper) {
     if (!wrapper) return false;
     this._petId = wrapper.readInteger();
-    let t = wrapper.readInteger();
-    for (this._allCommands = []; t-- > 0;) this._allCommands.push(wrapper.readInteger());
-    let r = wrapper.readInteger();
-    for (this._enabledCommands = []; r-- > 0;) this._enabledCommands.push(wrapper.readInteger());
+    let allCommandCount = wrapper.readInteger();
+    for (this._allCommands = []; allCommandCount-- > 0;) this._allCommands.push(wrapper.readInteger());
+    let enabledCommandCount = wrapper.readInteger();
+    for (this._enabledCommands = []; enabledCommandCount-- > 0;) this._enabledCommands.push(wrapper.readInteger());
     return true;
   }
 };

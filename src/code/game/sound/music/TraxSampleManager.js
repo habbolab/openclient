@@ -23,7 +23,7 @@ var TraxSampleManager = class TraxSampleManager {
   dispose() {
     if (!this._disposed) {
       this._disposed = true;
-      for (let e of this._loadingSamples.getKeys()) this.removeSampleListeners(e);
+      for (let sound of this._loadingSamples.getKeys()) this.removeSampleListeners(sound);
       this._traxSamples.dispose();
       this._loadingSamples.dispose();
       this._loadedSamples = [];
@@ -33,30 +33,30 @@ var TraxSampleManager = class TraxSampleManager {
   get traxSamples() {
     return this._traxSamples;
   }
-  loadSample(e) {
+  loadSample(sampleId) {
     if (this._soundManager == null) return;
-    let t = this._soundManager.getProperty("flash.dynamic.download.url");
-    t += this._soundManager.getProperty("flash.dynamic.download.samples.template");
-    t = t.replace(/%typeid%/, e.toString());
-    let urlRequest = new URLRequest(t);
+    let url = this._soundManager.getProperty("flash.dynamic.download.url");
+    url += this._soundManager.getProperty("flash.dynamic.download.samples.template");
+    url = url.replace(/%typeid%/, sampleId.toString());
+    let urlRequest = new URLRequest(url);
     let sound = new Sound();
     sound.addEventListener(FlashEvent.COMPLETE, this.onSampleLoaded);
     sound.addEventListener(IOErrorEvent.IO_ERROR, this.ioErrorHandler);
     sound.load(urlRequest);
-    this._loadingSamples.add(sound, e);
+    this._loadingSamples.add(sound, sampleId);
   }
   update(e) {
     this.processLoadedSamples();
   }
-  onSampleLoaded = __name((e) => {
-    let target = e.target;
+  onSampleLoaded = __name((event) => {
+    let target = event.target;
     if (!(target == null || this._disposed || !this._loadingSamples.hasKey(target))) {
       this.removeSampleListeners(target);
       this._loadedSamples.push(target);
     }
   }, "onSampleLoaded");
-  ioErrorHandler = __name((e) => {
-    let target = e.target;
+  ioErrorHandler = __name((event) => {
+    let target = event.target;
     if (!(target == null || this._disposed || this._soundManager == null || !this._loadingSamples.hasKey(target))) {
       this.removeSampleListeners(target);
       this._loadingSamples.remove(target);
@@ -66,29 +66,34 @@ var TraxSampleManager = class TraxSampleManager {
       this._loadErrorCallback();
     }
   }, "ioErrorHandler");
-  removeSampleListeners(e) {
-    e.removeEventListener(FlashEvent.COMPLETE, this.onSampleLoaded);
-    e.removeEventListener(IOErrorEvent.IO_ERROR, this.ioErrorHandler);
+  removeSampleListeners(sound) {
+    sound.removeEventListener(FlashEvent.COMPLETE, this.onSampleLoaded);
+    sound.removeEventListener(IOErrorEvent.IO_ERROR, this.ioErrorHandler);
   }
   processLoadedSample(sound) {
-    let t = this._loadingSamples.remove(sound);
-    if (t == null || this._traxSamples.getValue(t) != null) return;
+    let sampleId = this._loadingSamples.remove(sound);
+    if (sampleId == null || this._traxSamples.getValue(sampleId) != null) return;
     let byteArray = new ByteArray();
     let length = sound.length;
     sound.extract(byteArray, Math.floor(length * 44.1));
-    let traxSample = new TraxSample(byteArray, t, TraxSample.SAMPLE_FREQUENCY_44KHZ, TraxSample.SAMPLE_SCALE_16BIT);
-    this._traxSamples.add(t, traxSample);
+    let traxSample = new TraxSample(
+      byteArray,
+      sampleId,
+      TraxSample.SAMPLE_FREQUENCY_44KHZ,
+      TraxSample.SAMPLE_SCALE_16BIT,
+    );
+    this._traxSamples.add(sampleId, traxSample);
   }
   processLoadedSamples() {
     if (this._loadedSamples.length === 0) return;
     let timer = getTimer();
-    let t = timer;
-    for (; t - timer < TraxSampleManager.SAMPLE_PROCESS_LIMIT_MS && this._loadedSamples.length > 0;) {
-      let r = this._loadedSamples.splice(0, 1)[0];
-      if (r != null) {
-        this.processLoadedSample(r);
+    let now = timer;
+    for (; now - timer < TraxSampleManager.SAMPLE_PROCESS_LIMIT_MS && this._loadedSamples.length > 0;) {
+      let sound = this._loadedSamples.splice(0, 1)[0];
+      if (sound != null) {
+        this.processLoadedSample(sound);
       }
-      t = getTimer();
+      now = getTimer();
     }
     if (this._loadingSamples.length === 0 && (this._soundManager?.loadingSongId ?? -1) !== -1) {
       this._soundManager?.events.dispatchEvent?.(
@@ -100,45 +105,49 @@ var TraxSampleManager = class TraxSampleManager {
     }
   }
   processSampleMemoryUsage() {
-    let e = 0;
-    let t = [];
+    let totalLength = 0;
+    let purgeCandidates = [];
     let samplesIdsInUse = this._soundManager?.musicController?.samplesIdsInUse ?? [];
     for (let i = 0; i < this._traxSamples.length; i++) {
       let key = this._traxSamples.getKey(i) ?? -1;
       let withIndex = this._traxSamples.getWithIndex(i);
       if (withIndex != null) {
         if (withIndex.usageCount !== 0 && !samplesIdsInUse.includes(key)) {
-          t.push(withIndex);
+          purgeCandidates.push(withIndex);
         }
-        e += withIndex.length;
+        totalLength += withIndex.length;
       }
     }
-    if (e > TraxSampleManager.SAMPLE_LENGTH_MEMORY_LIMIT) {
-      let a = [];
-      t.sort(this.orderUsageAndTimeStamp);
-      let s = 0;
-      let o = 0;
-      for (; s < e - TraxSampleManager.SAMPLE_LENGTH_PURGE_TO && o < t.length;) {
-        let d = t[o++];
-        s += d.length;
-        a.push(d.id);
+    if (totalLength > TraxSampleManager.SAMPLE_LENGTH_MEMORY_LIMIT) {
+      let purgedIds = [];
+      purgeCandidates.sort(this.orderUsageAndTimeStamp);
+      let purgedLength = 0;
+      let candidateIndex = 0;
+      for (
+        ;
+        purgedLength < totalLength - TraxSampleManager.SAMPLE_LENGTH_PURGE_TO &&
+        candidateIndex < purgeCandidates.length;
+      ) {
+        let d = purgeCandidates[candidateIndex++];
+        purgedLength += d.length;
+        purgedIds.push(d.id);
       }
-      for (let d of a) {
+      for (let d of purgedIds) {
         this._traxSamples.getValue(d)?.dispose();
         this._traxSamples.remove(d);
       }
-      this._soundManager?.musicController?.samplesUnloaded(a);
+      this._soundManager?.musicController?.samplesUnloaded(purgedIds);
     }
   }
   orderUsageAndTimeStamp = __name(
-    (e, t) =>
-      e.usageCount < t.usageCount
+    (first, second) =>
+      first.usageCount < second.usageCount
         ? -1
-        : e.usageCount > t.usageCount
+        : first.usageCount > second.usageCount
           ? 1
-          : e.usageTimeStamp < t.usageTimeStamp
+          : first.usageTimeStamp < second.usageTimeStamp
             ? -1
-            : e.usageTimeStamp > t.usageTimeStamp
+            : first.usageTimeStamp > second.usageTimeStamp
               ? 1
               : 0,
     "orderUsageAndTimeStamp",

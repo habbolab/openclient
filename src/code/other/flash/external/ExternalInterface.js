@@ -5,30 +5,30 @@ var ExternalInterface = class ExternalInterface {
   static get available() {
     return typeof globalThis.window < "u";
   }
-  static addCallback(e, t) {
+  static addCallback(name, callback) {
     return ExternalInterface.available
-      ? t == null
-        ? Reflect.deleteProperty(globalThis, e)
-          ? (externalInterfaceRegisteredCallbacks.delete(e), true)
+      ? callback == null
+        ? Reflect.deleteProperty(globalThis, name)
+          ? (externalInterfaceRegisteredCallbacks.delete(name), true)
           : false
-        : Reflect.set(globalThis, e, t)
-          ? (externalInterfaceRegisteredCallbacks.add(e), true)
+        : Reflect.set(globalThis, name, callback)
+          ? (externalInterfaceRegisteredCallbacks.add(name), true)
           : false
       : false;
   }
-  static call(e, ...t) {
+  static call(path, ...args) {
     if (
       !ExternalInterface.available ||
-      !(externalInterfaceAllowedCalls.has(e) || externalInterfaceRegisteredCallbacks.has(e))
+      !(externalInterfaceAllowedCalls.has(path) || externalInterfaceRegisteredCallbacks.has(path))
     )
       return null;
-    let r;
-    let a = globalThis;
-    for (let s of e.split(".")) {
-      if (a == null) return null;
-      r = a;
-      a = Reflect.get(Object(a), s);
+    let receiver;
+    let target = globalThis;
+    for (let segment of path.split(".")) {
+      if (target == null) return null;
+      receiver = target;
+      target = Reflect.get(Object(target), segment);
     }
-    return typeof a == "function" ? a.apply(r, t) : null;
+    return typeof target == "function" ? target.apply(receiver, args) : null;
   }
 };

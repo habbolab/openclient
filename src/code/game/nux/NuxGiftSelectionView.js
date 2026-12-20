@@ -47,41 +47,43 @@ var NuxGiftSelectionView = class {
   }
   populateStep() {
     if (this._frame == null || this._component == null || this._giftOptions.length === 0) return;
-    let e = this._giftOptions[this._currentIndex];
+    let giftStep = this._giftOptions[this._currentIndex];
     let childByName = this._frame.findChildByName("nux_gift_selection_list");
     if (childByName == null) return;
     if (this._optionItemTemplate == null) {
       this._optionItemTemplate = childByName.getListItemAt(0);
     }
     childByName.removeListItems();
-    let r = decodeURI(this._component.localizationManager.getLocalization("nux.gift.selection.separator", ", "));
-    for (let i = 0; i < e.options.length; i++) {
-      let s = e.options[i];
-      let o = this._optionItemTemplate?.clone();
-      if (o == null) continue;
-      let childByName2 = o.getChildByName("option_heading");
-      let childByName3 = o.getChildByName("option_button");
-      let l = o.getChildByName("option_thumbnail")?.getChildByName("option_bitmap");
-      let b = "";
-      if (s.productOfferList.length > 0)
-        for (let j = 0; j < s.productOfferList.length; j++) {
-          let u = s.productOfferList[j];
-          b += this.getProductName(u);
-          if (j < s.productOfferList.length - 1) {
-            b += r;
+    let separator = decodeURI(
+      this._component.localizationManager.getLocalization("nux.gift.selection.separator", ", "),
+    );
+    for (let i = 0; i < giftStep.options.length; i++) {
+      let option = giftStep.options[i];
+      let item = this._optionItemTemplate?.clone();
+      if (item == null) continue;
+      let childByName2 = item.getChildByName("option_heading");
+      let childByName3 = item.getChildByName("option_button");
+      let bitmap = item.getChildByName("option_thumbnail")?.getChildByName("option_bitmap");
+      let productNames = "";
+      if (option.productOfferList.length > 0)
+        for (let j = 0; j < option.productOfferList.length; j++) {
+          let productOffer = option.productOfferList[j];
+          productNames += this.getProductName(productOffer);
+          if (j < option.productOfferList.length - 1) {
+            productNames += separator;
           }
         }
-      if (s.thumbnailUrl != null && l != null) {
-        l.assetUri = `${this._component.configuration.getProperty("image.library.url")}${s.thumbnailUrl}`;
+      if (option.thumbnailUrl != null && bitmap != null) {
+        bitmap.assetUri = `${this._component.configuration.getProperty("image.library.url")}${option.thumbnailUrl}`;
       }
       if (childByName2 != null) {
-        childByName2.text = b;
+        childByName2.text = productNames;
       }
       if (childByName3 != null) {
         childByName3.name = i.toString();
         childByName3.procedure = this.onSelectOption;
       }
-      childByName.addListItem(o);
+      childByName.addListItem(item);
     }
     childByName.arrangeListItems();
     if (this._giftOptions.length > 1) {
@@ -89,26 +91,31 @@ var NuxGiftSelectionView = class {
     }
     this._frame.center();
   }
-  getProductName(e) {
+  getProductName(productOffer) {
     if (this._component == null) return "";
-    if (e.localizationKey != null)
-      return this._component.localizationManager.getLocalization(e.localizationKey, e.localizationKey);
-    let productData = this._component.catalog.getProductData(e.productCode);
+    if (productOffer.localizationKey != null)
+      return this._component.localizationManager.getLocalization(
+        productOffer.localizationKey,
+        productOffer.localizationKey,
+      );
+    let productData = this._component.catalog.getProductData(productOffer.productCode);
     return productData != null && productData.name !== ""
       ? productData.name
       : this._component.localizationManager.getLocalization(
-          `product_${e.productCode}_name`,
-          `product_${e.productCode}_name`,
+          `product_${productOffer.productCode}_name`,
+          `product_${productOffer.productCode}_name`,
         );
   }
-  onSelectOption = __name((e, t) => {
-    if (e.type !== WindowMouseEvent.CLICK || this._frame == null || this._component == null) return;
-    let r = this._giftOptions[this._currentIndex];
+  onSelectOption = __name((event, window) => {
+    if (event.type !== WindowMouseEvent.CLICK || this._frame == null || this._component == null) return;
+    let giftStep = this._giftOptions[this._currentIndex];
     let childByName = this._frame.findChildByName("nux_gift_selection_list");
-    let parent = t.parent;
-    let o = childByName != null && parent != null ? childByName.getListItemIndex(parent) : -1;
-    if (o !== -1) {
-      this._giftSelections.push(new NewUserExperienceGetGiftsSelection(r.dayIndex, r.stepIndex, o));
+    let parent = window.parent;
+    let optionIndex = childByName != null && parent != null ? childByName.getListItemIndex(parent) : -1;
+    if (optionIndex !== -1) {
+      this._giftSelections.push(
+        new NewUserExperienceGetGiftsSelection(giftStep.dayIndex, giftStep.stepIndex, optionIndex),
+      );
       this._currentIndex += 1;
       if (this._currentIndex === this._giftOptions.length) {
         this._component.onSendGetGifts(this._giftSelections);
@@ -117,7 +124,7 @@ var NuxGiftSelectionView = class {
       }
     }
   }, "onSelectOption");
-  onClose = __name((e) => {
+  onClose = __name((event) => {
     this.hide();
   }, "onClose");
 };

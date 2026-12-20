@@ -1,15 +1,15 @@
-function parseSVGDefinitions(i, e) {
-  let t = i.querySelectorAll("defs");
-  for (let i = 0; i < t.length; i++) {
-    let a = t[i];
-    for (let j = 0; j < a.children.length; j++) {
-      let o = a.children[j];
-      switch (o.nodeName.toLowerCase()) {
+function parseSVGDefinitions(i, context) {
+  let defsElements = i.querySelectorAll("defs");
+  for (let i = 0; i < defsElements.length; i++) {
+    let defsElement = defsElements[i];
+    for (let j = 0; j < defsElement.children.length; j++) {
+      let definition = defsElement.children[j];
+      switch (definition.nodeName.toLowerCase()) {
         case "lineargradient":
-          e.defs[o.id] = parseLinearGradient(o);
+          context.defs[definition.id] = parseLinearGradient(definition);
           break;
         case "radialgradient":
-          e.defs[o.id] = parseRadialGradient(o);
+          context.defs[definition.id] = parseRadialGradient(definition);
           break;
         default:
           break;
@@ -17,55 +17,55 @@ function parseSVGDefinitions(i, e) {
     }
   }
 }
-function parseGradientCoordinate(i, e, t) {
-  let attribute = i.getAttribute(e);
+function parseGradientCoordinate(element, attributeName, fallback) {
+  let attribute = element.getAttribute(attributeName);
   if (attribute?.trim().endsWith("%")) {
-    let a = Number(attribute.trim().slice(0, -1));
-    return Number.isNaN(a) ? t : a / 100;
+    let percentValue = Number(attribute.trim().slice(0, -1));
+    return Number.isNaN(percentValue) ? fallback : percentValue / 100;
   }
-  return parseSVGFloatAttribute(i, e, t);
+  return parseSVGFloatAttribute(element, attributeName, fallback);
 }
-function parseGradientTextureSpace(i) {
-  return (i.getAttribute("gradientUnits") || "objectBoundingBox") === "objectBoundingBox" ? "local" : "global";
+function parseGradientTextureSpace(element) {
+  return (element.getAttribute("gradientUnits") || "objectBoundingBox") === "objectBoundingBox" ? "local" : "global";
 }
-function parseGradientColorStops(i) {
-  let e = [];
-  for (let t = 0; t < i.children.length; t++) {
-    let r = i.children[t];
-    let a = parseGradientCoordinate(r, "offset", 0);
-    let s = ___a.shared.setValue(r.getAttribute("stop-color")).toNumber();
-    e.push({ offset: a, color: s });
+function parseGradientColorStops(element) {
+  let colorStops = [];
+  for (let index = 0; index < element.children.length; index++) {
+    let stopElement = element.children[index];
+    let offset = parseGradientCoordinate(stopElement, "offset", 0);
+    let color = ___a.shared.setValue(stopElement.getAttribute("stop-color")).toNumber();
+    colorStops.push({ offset, color });
   }
-  return e;
+  return colorStops;
 }
-function parseLinearGradient(i) {
-  let e = parseGradientCoordinate(i, "x1", 0);
-  let t = parseGradientCoordinate(i, "y1", 0);
-  let r = parseGradientCoordinate(i, "x2", 1);
-  let a = parseGradientCoordinate(i, "y2", 0);
+function parseLinearGradient(element) {
+  let x1 = parseGradientCoordinate(element, "x1", 0);
+  let y1 = parseGradientCoordinate(element, "y1", 0);
+  let x2 = parseGradientCoordinate(element, "x2", 1);
+  let y2 = parseGradientCoordinate(element, "y2", 0);
   return new PixiFillGradient({
     type: "linear",
-    start: { x: e, y: t },
-    end: { x: r, y: a },
-    textureSpace: parseGradientTextureSpace(i),
-    colorStops: parseGradientColorStops(i),
+    start: { x: x1, y: y1 },
+    end: { x: x2, y: y2 },
+    textureSpace: parseGradientTextureSpace(element),
+    colorStops: parseGradientColorStops(element),
   });
 }
-function parseRadialGradient(i) {
-  let e = parseGradientCoordinate(i, "cx", 0.5);
-  let t = parseGradientCoordinate(i, "cy", 0.5);
-  let r = parseGradientCoordinate(i, "r", 0.5);
-  let a = parseGradientCoordinate(i, "fx", e);
-  let s = parseGradientCoordinate(i, "fy", t);
-  let o = parseGradientCoordinate(i, "fr", 0);
+function parseRadialGradient(element) {
+  let centerX = parseGradientCoordinate(element, "cx", 0.5);
+  let centerY = parseGradientCoordinate(element, "cy", 0.5);
+  let radius = parseGradientCoordinate(element, "r", 0.5);
+  let focalX = parseGradientCoordinate(element, "fx", centerX);
+  let focalY = parseGradientCoordinate(element, "fy", centerY);
+  let focalRadius = parseGradientCoordinate(element, "fr", 0);
   return new PixiFillGradient({
     type: "radial",
-    center: { x: a, y: s },
-    innerRadius: o,
-    outerCenter: { x: e, y: t },
-    outerRadius: r,
-    textureSpace: parseGradientTextureSpace(i),
-    colorStops: parseGradientColorStops(i),
+    center: { x: focalX, y: focalY },
+    innerRadius: focalRadius,
+    outerCenter: { x: centerX, y: centerY },
+    outerRadius: radius,
+    textureSpace: parseGradientTextureSpace(element),
+    colorStops: parseGradientColorStops(element),
   });
 }
 var initParseSVGDefinitions = __esm(() => {

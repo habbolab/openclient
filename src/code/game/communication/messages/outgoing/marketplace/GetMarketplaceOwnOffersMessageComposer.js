@@ -4,8 +4,8 @@ var GetMarketplaceOwnOffersMessageComposer = class GetMarketplaceOwnOffersMessag
   }
   static DEFAULT_CATEGORY = 1;
   _array = [];
-  constructor(e = GetMarketplaceOwnOffersMessageComposer.DEFAULT_CATEGORY) {
-    this._array.push(e);
+  constructor(category = GetMarketplaceOwnOffersMessageComposer.DEFAULT_CATEGORY) {
+    this._array.push(category);
   }
   getMessageArray() {
     return this._array ?? [];

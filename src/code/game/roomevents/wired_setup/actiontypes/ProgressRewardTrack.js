@@ -58,14 +58,14 @@ var ProgressRewardTrack = class ProgressRewardTrack extends DefaultActionType {
     this._trackIdInput.text = triggerable.getString(0);
     this._taskIdInput.text = triggerable.getString(1);
     this._addToExistingScore.selected = triggerable.getBoolean(0);
-    let t = triggerable.variableIds[0];
+    let variableId = triggerable.variableIds[0];
     let int = triggerable.getInt(1);
     let int2 = triggerable.getInt(2);
     let int3 = triggerable.getInt(3);
     if (int === 0) {
-      t = WiredVariable.NO_VARIABLE_ID;
+      variableId = WiredVariable.NO_VARIABLE_ID;
     }
-    this._scoreSection.init(triggerable.wiredContext.roomVariablesList, t, int3, int, int2);
+    this._scoreSection.init(triggerable.wiredContext.roomVariablesList, variableId, int3, int, int2);
   }
   onEditInitialized() {
     this._scoreSection.onEditInitialized();
@@ -73,19 +73,19 @@ var ProgressRewardTrack = class ProgressRewardTrack extends DefaultActionType {
   mergedSelections() {
     return [[0, 1]];
   }
-  mergedSelectionTitle(e) {
+  mergedSelectionTitle(mergedIndex) {
     return "wiredfurni.params.sources.merged.title.variables_reference";
   }
-  setMergedType(e, t) {
-    this._scoreSection.target = t;
+  setMergedType(mergedIndex, sourceType) {
+    this._scoreSection.target = sourceType;
   }
-  getMergedType(e) {
+  getMergedType(mergedIndex) {
     return this._scoreSection.target;
   }
-  getCustomSourcesForMergedType(e) {
+  getCustomSourcesForMergedType(mergedIndex) {
     return [VariableExtraSourceTypes.GLOBAL_SOURCE, VariableExtraSourceTypes.CONTEXT_SOURCE];
   }
-  hasCustomTypePicker(e) {
+  hasCustomTypePicker(mergedIndex) {
     return true;
   }
   advancedAlwaysVisible() {

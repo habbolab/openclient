@@ -19,40 +19,40 @@ var TagListRenderer = class {
     this._widget = null;
     this._messageListener = null;
   }
-  renderTags(e, t, highlightedTags) {
+  renderTags(tags, container, highlightedTags) {
     this._highlightedTags = highlightedTags;
     if (this._highlightedTags != null) {
       let s = [];
-      let o = e.slice();
-      for (; o.length > 0;) {
-        let d = o.pop();
-        if (d != null) {
-          if (this._highlightedTags.indexOf(d) !== -1) {
-            s.unshift(d);
+      let remainingTags = tags.slice();
+      for (; remainingTags.length > 0;) {
+        let tagName = remainingTags.pop();
+        if (tagName != null) {
+          if (this._highlightedTags.indexOf(tagName) !== -1) {
+            s.unshift(tagName);
           } else {
-            s.push(d);
+            s.push(tagName);
           }
         }
       }
-      e = s;
+      tags = s;
     }
-    for (; t.removeChildAt(0) != null;);
+    for (; container.removeChildAt(0) != null;);
     this._suggestionCount = 0;
     this._offsetX = 0;
     this._offsetY = 0;
-    this._rect = t.rectangle;
+    this._rect = container.rectangle;
     this._rect.height = 150;
-    for (let s of e) {
+    for (let s of tags) {
       let tag = this.createTag(s);
       if (tag != null) {
         if (this.fit(tag)) {
-          t.addChild(tag);
+          container.addChild(tag);
         } else {
           tag.dispose();
         }
       }
     }
-    return t.numChildren === 0 ? 0 : (t.getChildAt(t.numChildren - 1)?.bottom ?? 0);
+    return container.numChildren === 0 ? 0 : (container.getChildAt(container.numChildren - 1)?.bottom ?? 0);
   }
   fit(windowModel) {
     return this._rect == null ||
@@ -65,21 +65,21 @@ var TagListRenderer = class {
           (this._offsetX += windowModel.width + this.MARGIN_X),
           true);
   }
-  createTag(e) {
+  createTag(tagName) {
     let assets = this._widget?.assets;
     let windowManager = this._widget?.windowManager;
     if (assets == null || windowManager == null) return null;
-    let a =
-      this._highlightedTags != null && this._highlightedTags.indexOf(e) !== -1
+    let asset =
+      this._highlightedTags != null && this._highlightedTags.indexOf(tagName) !== -1
         ? assets.getAssetByName("user_tag_highlighted")
         : assets.getAssetByName("user_tag");
-    if (a == null) return null;
-    let s = windowManager.buildFromXML(a.content);
-    if (s == null) throw new Error("Failed to construct window from XML!");
+    if (asset == null) return null;
+    let tagWindow = windowManager.buildFromXML(asset.content);
+    if (tagWindow == null) throw new Error("Failed to construct window from XML!");
     if (this._messageListener != null) {
-      s.addEventListener(WindowMouseEvent.CLICK, this._messageListener);
+      tagWindow.addEventListener(WindowMouseEvent.CLICK, this._messageListener);
     }
-    s.caption = e;
-    return s;
+    tagWindow.caption = tagName;
+    return tagWindow;
   }
 };

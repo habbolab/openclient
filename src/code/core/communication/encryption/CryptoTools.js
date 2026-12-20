@@ -2,66 +2,66 @@ var CryptoTools = class CryptoTools {
   static {
     __name(this, "CryptoTools");
   }
-  BigIntegerToRadix(e, t = 16) {
-    return CryptoTools.BigIntegerToRadix(e, t);
+  BigIntegerToRadix(bigInteger, radix = 16) {
+    return CryptoTools.BigIntegerToRadix(bigInteger, radix);
   }
-  byteArrayToHexString(e, t = false) {
-    return CryptoTools.byteArrayToHexString(e, t);
+  byteArrayToHexString(byteArray, upperCase = false) {
+    return CryptoTools.byteArrayToHexString(byteArray, upperCase);
   }
-  byteArrayToString(e) {
-    return CryptoTools.byteArrayToString(e);
+  byteArrayToString(byteArray) {
+    return CryptoTools.byteArrayToString(byteArray);
   }
-  hexStringToByteArray(e) {
-    return CryptoTools.hexStringToByteArray(e);
+  hexStringToByteArray(hexString) {
+    return CryptoTools.hexStringToByteArray(hexString);
   }
-  stringToByteArray(e) {
-    return CryptoTools.stringToByteArray(e);
+  stringToByteArray(text) {
+    return CryptoTools.stringToByteArray(text);
   }
-  static byteArrayToString(e) {
-    e.position = 0;
-    let t = "";
-    for (; e.bytesAvailable > 0;) t += String.fromCharCode(e.readByte());
-    return t;
+  static byteArrayToString(byteArray) {
+    byteArray.position = 0;
+    let result = "";
+    for (; byteArray.bytesAvailable > 0;) result += String.fromCharCode(byteArray.readByte());
+    return result;
   }
-  static stringToByteArray(e) {
+  static stringToByteArray(text) {
     let byteArray = new ByteArray();
-    for (let i = 0; i < e.length; i++) byteArray.writeByte(e.charCodeAt(i));
+    for (let i = 0; i < text.length; i++) byteArray.writeByte(text.charCodeAt(i));
     byteArray.position = 0;
     return byteArray;
   }
-  static byteArrayToHexString(e, t = false) {
-    e.position = 0;
-    let r = "";
-    for (; e.bytesAvailable > 0;) {
-      let a = e.readUnsignedByte();
-      let s = a >> 4;
-      let o = a & 15;
-      r += s.toString(16);
-      r += o.toString(16);
+  static byteArrayToHexString(byteArray, upperCase = false) {
+    byteArray.position = 0;
+    let hex = "";
+    for (; byteArray.bytesAvailable > 0;) {
+      let byteValue = byteArray.readUnsignedByte();
+      let highNibble = byteValue >> 4;
+      let lowNibble = byteValue & 15;
+      hex += highNibble.toString(16);
+      hex += lowNibble.toString(16);
     }
-    return t ? r.toUpperCase() : r;
+    return upperCase ? hex.toUpperCase() : hex;
   }
-  static hexStringToByteArray(e) {
+  static hexStringToByteArray(hexString) {
     let byteArray = new ByteArray();
-    let r = e.length % 2 === 0 ? e : `0${e}`;
-    for (let i = 0; i < r.length - 1; i += 2) {
-      let s = Number.parseInt(r.charAt(i), 16);
-      let o = Number.parseInt(r.charAt(i + 1), 16);
-      byteArray.writeByte((s << 4) | o);
+    let paddedHexString = hexString.length % 2 === 0 ? hexString : `0${hexString}`;
+    for (let i = 0; i < paddedHexString.length - 1; i += 2) {
+      let highNibble = Number.parseInt(paddedHexString.charAt(i), 16);
+      let lowNibble = Number.parseInt(paddedHexString.charAt(i + 1), 16);
+      byteArray.writeByte((highNibble << 4) | lowNibble);
     }
     return byteArray;
   }
-  static BigIntegerToRadix(e, t = 16) {
+  static BigIntegerToRadix(bigInteger, radix = 16) {
     return "";
   }
-  static fletcher100(e, t, r) {
-    let a = t;
-    let s = r;
-    let o = e.toUint8Array();
-    for (let i = 0; i < o.length; i++) {
-      a = (a + o[i]) % 255;
-      s = (a + s) % 255;
+  static fletcher100(byteArray, sum1Seed, sum2Seed) {
+    let sum1 = sum1Seed;
+    let sum2 = sum2Seed;
+    let bytes = byteArray.toUint8Array();
+    for (let i = 0; i < bytes.length; i++) {
+      sum1 = (sum1 + bytes[i]) % 255;
+      sum2 = (sum1 + sum2) % 255;
     }
-    return (a + s) % 100;
+    return (sum1 + sum2) % 100;
   }
 };

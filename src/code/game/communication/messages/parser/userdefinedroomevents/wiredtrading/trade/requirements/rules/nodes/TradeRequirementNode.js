@@ -13,10 +13,10 @@ var TradeRequirementNode = class TradeRequirementNode {
     this._itemType = this._type === TradeRequirementNode.TYPE_FURNI ? chestItemType : null;
   }
   static readFromMessage(wrapper) {
-    let t = wrapper.readByte();
-    let r = wrapper.readInteger();
-    let a = t === TradeRequirementNode.TYPE_FURNI ? ChestItemType.readFromMessage(wrapper) : null;
-    return new TradeRequirementNode(t, r, a);
+    let type = wrapper.readByte();
+    let amount = wrapper.readInteger();
+    let chestItemType = type === TradeRequirementNode.TYPE_FURNI ? ChestItemType.readFromMessage(wrapper) : null;
+    return new TradeRequirementNode(type, amount, chestItemType);
   }
   get type() {
     return this._type;
@@ -27,11 +27,11 @@ var TradeRequirementNode = class TradeRequirementNode {
   get itemType() {
     return this._itemType;
   }
-  addToComposer(e) {
-    e.push(new Byte(this._type));
-    e.push(this._amount);
+  addToComposer(composer) {
+    composer.push(new Byte(this._type));
+    composer.push(this._amount);
     if (this._type === TradeRequirementNode.TYPE_FURNI) {
-      this._itemType?.addToComposer(e);
+      this._itemType?.addToComposer(composer);
     }
   }
   deepCopy() {

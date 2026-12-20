@@ -3,8 +3,8 @@ var PetMessageComposer = class {
     __name(this, "PetMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(petId) {
+    this._data.push(petId);
   }
   getMessageArray() {
     return this._data ?? [];

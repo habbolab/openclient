@@ -24,9 +24,9 @@ var VariableLeaderboardOverlayState = class {
   _renderedNextEnabled = false;
   _renderedRows;
   _renderedRowsInitialized = false;
-  offers(e) {
-    if (e == null) return false;
-    for (let t of this._descriptor.choices) if (t.variableId === e) return true;
+  offers(variableId) {
+    if (variableId == null) return false;
+    for (let choice of this._descriptor.choices) if (choice.variableId === variableId) return true;
     return false;
   }
   applyDescriptor(descriptor) {
@@ -40,23 +40,23 @@ var VariableLeaderboardOverlayState = class {
     this._subscribedVariableId = null;
     this.invalidateVisibleRendering();
   }
-  replaceSubscription(e) {
-    let t = e.slice();
-    t.sort((a, s) => (a < s ? -1 : a > s ? 1 : 0));
+  replaceSubscription(chunkIndices) {
+    let sortedChunkIndices = chunkIndices.slice();
+    sortedChunkIndices.sort((left, right) => (left < right ? -1 : left > right ? 1 : 0));
     let subscribedChunkIndices = this._paging.subscribedChunkIndices;
     if (
       this._subscribedVariableId === this._selectedVariableId &&
-      subscribedChunkIndices.length === t.length &&
-      subscribedChunkIndices.every((a, s) => a === t[s])
+      subscribedChunkIndices.length === sortedChunkIndices.length &&
+      subscribedChunkIndices.every((chunkIndex, index) => chunkIndex === sortedChunkIndices[index])
     )
       return false;
     this._subscribedVariableId = this._selectedVariableId;
-    this._paging.replaceSubscribedChunks(t);
+    this._paging.replaceSubscribedChunks(sortedChunkIndices);
     for (let a in this._chunkStates)
-      if (!t.includes(Number(a) | 0)) {
+      if (!sortedChunkIndices.includes(Number(a) | 0)) {
         delete this._chunkStates[a];
       }
-    for (let a of t)
+    for (let a of sortedChunkIndices)
       if (this._chunkStates[String(a)] == null) {
         this._chunkStates[String(a)] = new VariableLeaderboardChunkState();
       }
@@ -68,11 +68,11 @@ var VariableLeaderboardOverlayState = class {
     this._chunkStates = {};
     this.invalidateVisibleRendering();
   }
-  getChunk(e) {
-    return this._chunkStates[String(e | 0)] ?? null;
+  getChunk(chunkIndex) {
+    return this._chunkStates[String(chunkIndex | 0)] ?? null;
   }
-  hasRequestedChunk(e) {
-    return this._paging.subscribedChunkIndices.includes(e | 0);
+  hasRequestedChunk(chunkIndex) {
+    return this._paging.subscribedChunkIndices.includes(chunkIndex | 0);
   }
   set view(view) {
     this._view = view;
@@ -119,8 +119,8 @@ var VariableLeaderboardOverlayState = class {
   get viewAttached() {
     return this._viewAttached;
   }
-  set viewAttached(e) {
-    this._viewAttached = !!e;
+  set viewAttached(viewAttached) {
+    this._viewAttached = !!viewAttached;
   }
   get editDraft() {
     return this._editDraft;
@@ -147,8 +147,8 @@ var VariableLeaderboardOverlayState = class {
   get renderedBodyState() {
     return this._renderedBodyState;
   }
-  set renderedBodyState(e) {
-    this._renderedBodyState = e | 0;
+  set renderedBodyState(renderedBodyState) {
+    this._renderedBodyState = renderedBodyState | 0;
   }
   get renderedPageNumber() {
     return this._renderedPageNumber;
@@ -162,23 +162,23 @@ var VariableLeaderboardOverlayState = class {
   get renderedNextEnabled() {
     return this._renderedNextEnabled;
   }
-  markRenderedPager(e, t, r, a) {
-    this._renderedPageNumber = e | 0;
-    this._renderedPageCount = t | 0;
-    this._renderedPreviousEnabled = !!r;
-    this._renderedNextEnabled = !!a;
+  markRenderedPager(pageNumber, pageCount, previousEnabled, nextEnabled) {
+    this._renderedPageNumber = pageNumber | 0;
+    this._renderedPageCount = pageCount | 0;
+    this._renderedPreviousEnabled = !!previousEnabled;
+    this._renderedNextEnabled = !!nextEnabled;
   }
-  renderedRowAt(e) {
-    e |= 0;
-    if (e < 0 || e >= this._renderedRows.length)
+  renderedRowAt(index) {
+    index |= 0;
+    if (index < 0 || index >= this._renderedRows.length)
       throw new RangeError("Fixed leaderboard row vector index out of bounds");
-    return this._renderedRows[e];
+    return this._renderedRows[index];
   }
-  setRenderedRowAt(e, variableLeaderboardRowData) {
-    e |= 0;
-    if (e < 0 || e >= this._renderedRows.length)
+  setRenderedRowAt(index, variableLeaderboardRowData) {
+    index |= 0;
+    if (index < 0 || index >= this._renderedRows.length)
       throw new RangeError("Fixed leaderboard row vector index out of bounds");
-    this._renderedRows[e] = variableLeaderboardRowData;
+    this._renderedRows[index] = variableLeaderboardRowData;
   }
   get renderedRowsInitialized() {
     return this._renderedRowsInitialized;

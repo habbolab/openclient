@@ -25,9 +25,9 @@ var RemoveVariable = class RemoveVariable extends DefaultActionType {
     wiredUIBuilder.addElements(this._section1);
   }
   onEditStart(triggerable) {
-    let t = triggerable.variableIds[0] ?? WiredVariable.NO_VARIABLE_ID;
+    let variableId = triggerable.variableIds[0] ?? WiredVariable.NO_VARIABLE_ID;
     this._variableTarget = triggerable.intParams[0] ?? 0;
-    this._picker.init(triggerable.wiredContext.roomVariablesList, t, this._variableTarget);
+    this._picker.init(triggerable.wiredContext.roomVariablesList, variableId, this._variableTarget);
   }
   onEditInitialized() {
     this._section1.getSourceTypeSelector().select(this._variableTarget);
@@ -38,23 +38,23 @@ var RemoveVariable = class RemoveVariable extends DefaultActionType {
   readVariableIdsFromForm() {
     return [this._picker.finalizeSelection];
   }
-  mergedSelectionTitle(e) {
+  mergedSelectionTitle(mergedIndex) {
     return "wiredfurni.params.sources.merged.title.variables";
   }
   mergedSelections() {
     return [[0, 0]];
   }
-  setMergedType(e, variableTarget) {
+  setMergedType(mergedIndex, variableTarget) {
     this._variableTarget = variableTarget;
     this._picker.variableTarget = this._variableTarget;
   }
-  getMergedType(e) {
+  getMergedType(mergedIndex) {
     return this._variableTarget;
   }
-  hasCustomTypePicker(e) {
+  hasCustomTypePicker(mergedIndex) {
     return true;
   }
-  getCustomSourcesForMergedType(e) {
+  getCustomSourcesForMergedType(mergedIndex) {
     return [VariableExtraSourceTypes.CONTEXT_SOURCE];
   }
   advancedAlwaysVisible() {

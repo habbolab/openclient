@@ -8,16 +8,16 @@ var AvatarImageActionCache = class {
     this.setLastAccessTime(getTimer());
   }
   dispose() {
-    for (let e of this._cache.getValues()) e?.dispose();
+    for (let directionCache of this._cache.getValues()) directionCache?.dispose();
     this._cache.dispose();
     this._lastAccessTime = 0;
   }
-  getDirectionCache(e) {
-    return this._cache.getValue(String(e)) ?? null;
+  getDirectionCache(direction) {
+    return this._cache.getValue(String(direction)) ?? null;
   }
-  updateDirectionCache(e, avatarImageDirectionCache) {
-    this._cache.remove(String(e));
-    this._cache.add(String(e), avatarImageDirectionCache);
+  updateDirectionCache(direction, avatarImageDirectionCache) {
+    this._cache.remove(String(direction));
+    this._cache.add(String(direction), avatarImageDirectionCache);
   }
   setLastAccessTime(lastAccessTime) {
     this._lastAccessTime = lastAccessTime;

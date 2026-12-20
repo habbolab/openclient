@@ -20,165 +20,177 @@ var eightBitMacEncodings = {
   "x-mac-turkish":
     "\xC4\xC5\xC7\xC9\xD1\xD6\xDC\xE1\xE0\xE2\xE4\xE3\xE5\xE7\xE9\xE8\xEA\xEB\xED\xEC\xEE\xEF\xF1\xF3\xF2\xF4\xF6\xF5\xFA\xF9\xFB\xFC\u2020\xB0\xA2\xA3\xA7\u2022\xB6\xDF\xAE\xA9\u2122\xB4\xA8\u2260\xC6\xD8\u221E\xB1\u2264\u2265\xA5\xB5\u2202\u2211\u220F\u03C0\u222B\xAA\xBA\u03A9\xE6\xF8\xBF\xA1\xAC\u221A\u0192\u2248\u2206\xAB\xBB\u2026\xA0\xC0\xC3\xD5\u0152\u0153\u2013\u2014\u201C\u201D\u2018\u2019\xF7\u25CA\xFF\u0178\u011E\u011F\u0130\u0131\u015E\u015F\u2021\xB7\u201A\u201E\u2030\xC2\xCA\xC1\xCB\xC8\xCD\xCE\xCF\xCC\xD3\xD4\uF8FF\xD2\xDA\xDB\xD9\uF8A0\u02C6\u02DC\xAF\u02D8\u02D9\u02DA\xB8\u02DD\u02DB\u02C7",
 };
-opentypeDecode.MACSTRING = function (i, e, t, r) {
-  var a = eightBitMacEncodings[r];
-  if (a !== void 0) {
-    for (var s = "", o = 0; o < t; o++) {
-      var d = i.getUint8(e + o);
-      if (d <= 127) {
-        s += String.fromCharCode(d);
+opentypeDecode.MACSTRING = function (dataView, offset, length, encoding) {
+  var macTable = eightBitMacEncodings[encoding];
+  if (macTable !== void 0) {
+    for (var text = "", charIndex = 0; charIndex < length; charIndex++) {
+      var byteValue = dataView.getUint8(offset + charIndex);
+      if (byteValue <= 127) {
+        text += String.fromCharCode(byteValue);
       } else {
-        s += a[d & 127];
+        text += macTable[byteValue & 127];
       }
     }
-    return s;
+    return text;
   }
 };
 var macEncodingTableCache = typeof WeakMap == "function" && new WeakMap();
 var macEncodingCacheKeys;
-var getMacEncodingTable = __name(function (i) {
+var getMacEncodingTable = __name(function (encoding) {
   if (!macEncodingCacheKeys) {
     macEncodingCacheKeys = {};
-    for (var e in eightBitMacEncodings) macEncodingCacheKeys[e] = new String(e);
+    for (var name in eightBitMacEncodings) macEncodingCacheKeys[name] = new String(name);
   }
-  var t = macEncodingCacheKeys[i];
-  if (t !== void 0) {
+  var cacheKey = macEncodingCacheKeys[encoding];
+  if (cacheKey !== void 0) {
     if (macEncodingTableCache) {
-      var r = macEncodingTableCache.get(t);
-      if (r !== void 0) return r;
+      var cachedTable = macEncodingTableCache.get(cacheKey);
+      if (cachedTable !== void 0) return cachedTable;
     }
-    var a = eightBitMacEncodings[i];
-    if (a !== void 0) {
-      for (var s = {}, o = 0; o < a.length; o++) s[a.charCodeAt(o)] = o + 128;
+    var encodingChars = eightBitMacEncodings[encoding];
+    if (encodingChars !== void 0) {
+      for (var table = {}, charIndex = 0; charIndex < encodingChars.length; charIndex++)
+        table[encodingChars.charCodeAt(charIndex)] = charIndex + 128;
       if (macEncodingTableCache) {
-        macEncodingTableCache.set(t, s);
+        macEncodingTableCache.set(cacheKey, table);
       }
-      return s;
+      return table;
     }
   }
 }, "getMacEncodingTable");
-opentypeEncode.MACSTRING = function (i, e) {
-  var macEncodingTable = getMacEncodingTable(e);
+opentypeEncode.MACSTRING = function (text, encoding) {
+  var macEncodingTable = getMacEncodingTable(encoding);
   if (macEncodingTable !== void 0) {
-    for (var r = [], a = 0; a < i.length; a++) {
-      var s = i.charCodeAt(a);
-      if (s >= 128 && ((s = macEncodingTable[s]), s === void 0)) return;
-      r[a] = s;
+    for (var result = [], charIndex = 0; charIndex < text.length; charIndex++) {
+      var charCode = text.charCodeAt(charIndex);
+      if (charCode >= 128 && ((charCode = macEncodingTable[charCode]), charCode === void 0)) return;
+      result[charIndex] = charCode;
     }
-    return r;
+    return result;
   }
 };
-opentypeSizeOf.MACSTRING = function (i, e) {
-  var t = opentypeEncode.MACSTRING(i, e);
-  return t !== void 0 ? t.length : 0;
+opentypeSizeOf.MACSTRING = function (text, encoding) {
+  var bytes = opentypeEncode.MACSTRING(text, encoding);
+  return bytes !== void 0 ? bytes.length : 0;
 };
-function isByteEncodable(i) {
-  return i >= -128 && i <= 127;
+function isByteEncodable(value) {
+  return value >= -128 && value <= 127;
 }
 __name(isByteEncodable, "isByteEncodable");
-function encodeVarDeltaRunAsZeroes(i, e, t) {
-  for (var r = 0, length = i.length; e < length && r < 64 && i[e] === 0;) {
-    ++e;
-    ++r;
+function encodeVarDeltaRunAsZeroes(deltas, position, output) {
+  for (var runLength = 0, length = deltas.length; position < length && runLength < 64 && deltas[position] === 0;) {
+    ++position;
+    ++runLength;
   }
-  t.push(128 | (r - 1));
-  return e;
+  output.push(128 | (runLength - 1));
+  return position;
 }
 __name(encodeVarDeltaRunAsZeroes, "encodeVarDeltaRunAsZeroes");
-function encodeVarDeltaRunAsBytes(i, e, t) {
-  for (var r = 0, length = i.length, s = e; s < length && r < 64;) {
-    var o = i[s];
-    if (!isByteEncodable(o) || (o === 0 && s + 1 < length && i[s + 1] === 0)) break;
-    ++s;
-    ++r;
+function encodeVarDeltaRunAsBytes(deltas, start, output) {
+  for (var runLength = 0, length = deltas.length, end = start; end < length && runLength < 64;) {
+    var value = deltas[end];
+    if (!isByteEncodable(value) || (value === 0 && end + 1 < length && deltas[end + 1] === 0)) break;
+    ++end;
+    ++runLength;
   }
-  t.push(r - 1);
-  for (var d = e; d < s; ++d) t.push((i[d] + 256) & 255);
-  return s;
+  output.push(runLength - 1);
+  for (var cursor = start; cursor < end; ++cursor) output.push((deltas[cursor] + 256) & 255);
+  return end;
 }
 __name(encodeVarDeltaRunAsBytes, "encodeVarDeltaRunAsBytes");
-function encodeVarDeltaRunAsWords(i, e, t) {
-  for (var r = 0, length = i.length, s = e; s < length && r < 64;) {
-    var o = i[s];
-    if (o === 0 || (isByteEncodable(o) && s + 1 < length && isByteEncodable(i[s + 1]))) break;
-    ++s;
-    ++r;
+function encodeVarDeltaRunAsWords(deltas, start, output) {
+  for (var runLength = 0, length = deltas.length, end = start; end < length && runLength < 64;) {
+    var value = deltas[end];
+    if (value === 0 || (isByteEncodable(value) && end + 1 < length && isByteEncodable(deltas[end + 1]))) break;
+    ++end;
+    ++runLength;
   }
-  t.push(64 | (r - 1));
-  for (var d = e; d < s; ++d) {
-    var c = i[d];
-    t.push(((c + 65536) >> 8) & 255, (c + 256) & 255);
+  output.push(64 | (runLength - 1));
+  for (var cursor = start; cursor < end; ++cursor) {
+    var word = deltas[cursor];
+    output.push(((word + 65536) >> 8) & 255, (word + 256) & 255);
   }
-  return s;
+  return end;
 }
 __name(encodeVarDeltaRunAsWords, "encodeVarDeltaRunAsWords");
-opentypeEncode.VARDELTAS = function (i) {
-  for (var e = 0, t = []; e < i.length;) {
-    var r = i[e];
-    if (r === 0) {
-      e = encodeVarDeltaRunAsZeroes(i, e, t);
+opentypeEncode.VARDELTAS = function (deltas) {
+  for (var position = 0, output = []; position < deltas.length;) {
+    var delta = deltas[position];
+    if (delta === 0) {
+      position = encodeVarDeltaRunAsZeroes(deltas, position, output);
     } else {
-      if (r >= -128 && r <= 127) {
-        e = encodeVarDeltaRunAsBytes(i, e, t);
+      if (delta >= -128 && delta <= 127) {
+        position = encodeVarDeltaRunAsBytes(deltas, position, output);
       } else {
-        e = encodeVarDeltaRunAsWords(i, e, t);
+        position = encodeVarDeltaRunAsWords(deltas, position, output);
       }
     }
   }
-  return t;
+  return output;
 };
-opentypeEncode.INDEX = function (i) {
-  for (var e = 1, t = [e], r = [], a = 0; a < i.length; a += 1) {
-    var s = opentypeEncode.OBJECT(i[a]);
-    Array.prototype.push.apply(r, s);
-    e += s.length;
-    t.push(e);
-  }
-  if (r.length === 0) return [0, 0];
+opentypeEncode.INDEX = function (objects) {
   for (
-    var o = [],
-      d = (1 + Math.floor(Math.log(e) / Math.log(2)) / 8) | 0,
-      c = [void 0, opentypeEncode.BYTE, opentypeEncode.USHORT, opentypeEncode.UINT24, opentypeEncode.ULONG][d],
-      f = 0;
-    f < t.length;
-    f += 1
+    var currentOffset = 1, offsets = [currentOffset], objectData = [], objectIndex = 0;
+    objectIndex < objects.length;
+    objectIndex += 1
   ) {
-    var l = c(t[f]);
-    Array.prototype.push.apply(o, l);
+    var encodedObject = opentypeEncode.OBJECT(objects[objectIndex]);
+    Array.prototype.push.apply(objectData, encodedObject);
+    currentOffset += encodedObject.length;
+    offsets.push(currentOffset);
   }
-  return Array.prototype.concat(opentypeEncode.Card16(i.length), opentypeEncode.OffSize(d), o, r);
-};
-opentypeSizeOf.INDEX = function (i) {
-  return opentypeEncode.INDEX(i).length;
-};
-opentypeEncode.DICT = function (i) {
-  for (var e = [], t = Object.keys(i), length = t.length, a = 0; a < length; a += 1) {
-    var s = parseInt(t[a], 0);
-    var o = i[s];
-    e = e.concat(opentypeEncode.OPERAND(o.value, o.type));
-    e = e.concat(opentypeEncode.OPERATOR(s));
+  if (objectData.length === 0) return [0, 0];
+  for (
+    var offsetData = [],
+      offSize = (1 + Math.floor(Math.log(currentOffset) / Math.log(2)) / 8) | 0,
+      encodeOffset = [void 0, opentypeEncode.BYTE, opentypeEncode.USHORT, opentypeEncode.UINT24, opentypeEncode.ULONG][
+        offSize
+      ],
+      offsetIndex = 0;
+    offsetIndex < offsets.length;
+    offsetIndex += 1
+  ) {
+    var encodedOffset = encodeOffset(offsets[offsetIndex]);
+    Array.prototype.push.apply(offsetData, encodedOffset);
   }
-  return e;
+  return Array.prototype.concat(
+    opentypeEncode.Card16(objects.length),
+    opentypeEncode.OffSize(offSize),
+    offsetData,
+    objectData,
+  );
 };
-opentypeSizeOf.DICT = function (i) {
-  return opentypeEncode.DICT(i).length;
+opentypeSizeOf.INDEX = function (objects) {
+  return opentypeEncode.INDEX(objects).length;
 };
-opentypeEncode.OPERATOR = function (i) {
-  return i < 1200 ? [i] : [12, i - 1200];
+opentypeEncode.DICT = function (dict) {
+  for (var bytes = [], keys = Object.keys(dict), length = keys.length, index = 0; index < length; index += 1) {
+    var key = parseInt(keys[index], 0);
+    var entry = dict[key];
+    bytes = bytes.concat(opentypeEncode.OPERAND(entry.value, entry.type));
+    bytes = bytes.concat(opentypeEncode.OPERATOR(key));
+  }
+  return bytes;
 };
-opentypeEncode.OPERAND = function (i, e) {
-  var t = [];
-  if (Array.isArray(e))
-    for (var r = 0; r < e.length; r += 1) {
-      check.argument(i.length === e.length, "Not enough arguments given for type" + e);
-      t = t.concat(opentypeEncode.OPERAND(i[r], e[r]));
+opentypeSizeOf.DICT = function (dict) {
+  return opentypeEncode.DICT(dict).length;
+};
+opentypeEncode.OPERATOR = function (operator) {
+  return operator < 1200 ? [operator] : [12, operator - 1200];
+};
+opentypeEncode.OPERAND = function (value, type) {
+  var bytes = [];
+  if (Array.isArray(type))
+    for (var index = 0; index < type.length; index += 1) {
+      check.argument(value.length === type.length, "Not enough arguments given for type" + type);
+      bytes = bytes.concat(opentypeEncode.OPERAND(value[index], type[index]));
     }
-  else if (e === "SID") t = t.concat(opentypeEncode.NUMBER(i));
-  else if (e === "offset") t = t.concat(opentypeEncode.NUMBER32(i));
-  else if (e === "number") t = t.concat(opentypeEncode.NUMBER(i));
-  else if (e === "real") t = t.concat(opentypeEncode.REAL(i));
-  else throw new Error("Unknown operand type " + e);
-  return t;
+  else if (type === "SID") bytes = bytes.concat(opentypeEncode.NUMBER(value));
+  else if (type === "offset") bytes = bytes.concat(opentypeEncode.NUMBER32(value));
+  else if (type === "number") bytes = bytes.concat(opentypeEncode.NUMBER(value));
+  else if (type === "real") bytes = bytes.concat(opentypeEncode.REAL(value));
+  else throw new Error("Unknown operand type " + type);
+  return bytes;
 };
 opentypeEncode.OP = opentypeEncode.BYTE;
 opentypeSizeOf.OP = opentypeSizeOf.BYTE;

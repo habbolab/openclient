@@ -1,61 +1,61 @@
-function setPositions(i, e) {
-  let t = i.anchor.x;
-  let r = i.anchor.y;
-  e[0] = -t * i.width;
-  e[1] = -r * i.height;
-  e[2] = (1 - t) * i.width;
-  e[3] = -r * i.height;
-  e[4] = (1 - t) * i.width;
-  e[5] = (1 - r) * i.height;
-  e[6] = -t * i.width;
-  e[7] = (1 - r) * i.height;
+function setPositions(sprite, positions) {
+  let anchorX = sprite.anchor.x;
+  let anchorY = sprite.anchor.y;
+  positions[0] = -anchorX * sprite.width;
+  positions[1] = -anchorY * sprite.height;
+  positions[2] = (1 - anchorX) * sprite.width;
+  positions[3] = -anchorY * sprite.height;
+  positions[4] = (1 - anchorX) * sprite.width;
+  positions[5] = (1 - anchorY) * sprite.height;
+  positions[6] = -anchorX * sprite.width;
+  positions[7] = (1 - anchorY) * sprite.height;
 }
 __name(setPositions, "setPositions");
 initMatrix();
-function applyMatrix(i, e, t, r) {
-  let a = 0;
-  let s = i.length / (e || 2);
-  let o = r.a;
-  let d = r.b;
-  let c = r.c;
-  let f = r.d;
-  let l = r.tx;
-  let b = r.ty;
-  for (t *= e; a < s;) {
-    let _ = i[t];
-    let u = i[t + 1];
-    i[t] = o * _ + c * u + l;
-    i[t + 1] = d * _ + f * u + b;
-    t += e;
-    a++;
+function applyMatrix(vertices, stride, offset, matrix) {
+  let processed = 0;
+  let count = vertices.length / (stride || 2);
+  let matrixA = matrix.a;
+  let matrixB = matrix.b;
+  let matrixC = matrix.c;
+  let matrixD = matrix.d;
+  let translateX = matrix.tx;
+  let translateY = matrix.ty;
+  for (offset *= stride; processed < count;) {
+    let vertexX = vertices[offset];
+    let vertexY = vertices[offset + 1];
+    vertices[offset] = matrixA * vertexX + matrixC * vertexY + translateX;
+    vertices[offset + 1] = matrixB * vertexX + matrixD * vertexY + translateY;
+    offset += stride;
+    processed++;
   }
 }
 __name(applyMatrix, "applyMatrix");
-function setUvs(i, e) {
-  let texture = i.texture;
+function setUvs(sprite, uvs) {
+  let texture = sprite.texture;
   let width = texture.frame.width;
   let height = texture.frame.height;
-  let s = 0;
-  let o = 0;
-  if (i.applyAnchorToTexture) {
-    s = i.anchor.x;
-    o = i.anchor.y;
+  let anchorX = 0;
+  let anchorY = 0;
+  if (sprite.applyAnchorToTexture) {
+    anchorX = sprite.anchor.x;
+    anchorY = sprite.anchor.y;
   }
-  e[0] = e[6] = -s;
-  e[2] = e[4] = 1 - s;
-  e[1] = e[3] = -o;
-  e[5] = e[7] = 1 - o;
-  let matrix = i._tileTransform.matrix;
+  uvs[0] = uvs[6] = -anchorX;
+  uvs[2] = uvs[4] = 1 - anchorX;
+  uvs[1] = uvs[3] = -anchorY;
+  uvs[5] = uvs[7] = 1 - anchorY;
+  let matrix = sprite._tileTransform.matrix;
   let shared = Matrix.shared;
   shared.set(
-    (matrix.a * width) / i.width,
-    (matrix.b * width) / i.height,
-    (matrix.c * height) / i.width,
-    (matrix.d * height) / i.height,
-    matrix.tx / i.width,
-    matrix.ty / i.height,
+    (matrix.a * width) / sprite.width,
+    (matrix.b * width) / sprite.height,
+    (matrix.c * height) / sprite.width,
+    (matrix.d * height) / sprite.height,
+    matrix.tx / sprite.width,
+    matrix.ty / sprite.height,
   );
   shared.invert();
-  applyMatrix(e, 2, 0, shared);
+  applyMatrix(uvs, 2, 0, shared);
 }
 __name(setUvs, "setUvs");

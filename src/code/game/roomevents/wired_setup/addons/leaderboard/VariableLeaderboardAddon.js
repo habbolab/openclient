@@ -43,8 +43,8 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
     let textParam2 = new TextParam(TextParam.MODE_STRETCH);
     let text = presetManager.createText("${wiredfurni.params.variable_leaderboard.title}", textParam2);
     let text2 = presetManager.createText("${wiredfurni.params.variable_leaderboard.description}", textParam2);
-    let c = Math.max(text.width, text2.width) | 0;
-    text.width = text2.width = c;
+    let labelWidth = Math.max(text.width, text2.width) | 0;
+    text.width = text2.width = labelWidth;
     this._titleInput = presetManager.createTextInput(
       new TextInputParam("", VariableLeaderboardConfigCodec.MAX_TITLE_LENGTH),
     );
@@ -55,17 +55,20 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
     this._descriptionInput.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, this.onInformationChanged);
     let textParam3 = new TextParam(TextParam.MODE_OVERFLOW);
     let text3 = presetManager.createText("${wiredfurni.params.variable_leaderboard.section.sorting}", textParam3);
-    let b = presetManager.createText("${wiredfurni.params.variable_leaderboard.entries_per_page}", textParam2);
-    b.width = Math.max(80, b.width);
+    let entriesPerPageText = presetManager.createText(
+      "${wiredfurni.params.variable_leaderboard.entries_per_page}",
+      textParam2,
+    );
+    entriesPerPageText.width = Math.max(80, entriesPerPageText.width);
     this._sortSelector = presetManager.createDropdown(new DropdownParam("", [], (event) => this.onSortChanged(event)));
-    let _ = VariableLeaderboardDescriptorData.PAGE_SIZE_OPTIONS.map(
-      (v, w) => new ExpandableDropdownOption(w, String(v)),
+    let pageSizeOptions = VariableLeaderboardDescriptorData.PAGE_SIZE_OPTIONS.map(
+      (size, index) => new ExpandableDropdownOption(index, String(size)),
     );
     this._pageSizeDropdown = presetManager.createDropdown(
-      new DropdownParam("", _, (event) => this.onPageSizeChanged(event), "", b.width),
+      new DropdownParam("", pageSizeOptions, (event) => this.onPageSizeChanged(event), "", entriesPerPageText.width),
     );
     let simpleListView = presetManager.createSimpleListView(true, [
-      presetManager.createSimpleListView(false, [text3, b]),
+      presetManager.createSimpleListView(false, [text3, entriesPerPageText]),
       presetManager.createSimpleListView(false, [this._sortSelector, this._pageSizeDropdown], true),
     ]);
     simpleListView.spacing = 2;
@@ -76,7 +79,7 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
       simpleListView,
     ]);
     this._columnsPreset = presetManager.createVariableLeaderboardColumnsPreset((event) => this.onColumnsChanged(event));
-    let m = this.buildFilter(presetManager);
+    let filterSection = this.buildFilter(presetManager);
     this._displayOverridesPreset = presetManager.createVariableLeaderboardMultiVariablePreset((event) =>
       this.onDisplayOverridesChanged(event),
     );
@@ -91,7 +94,7 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
       ),
       presetManager.createSection(
         "${wiredfurni.params.variable_leaderboard.section.filter}",
-        m,
+        filterSection,
         SectionParam.COLLAPSED,
       ),
       presetManager.createSection("${wiredfurni.params.variable_leaderboard.section.location}", this._locationPreset),
@@ -179,12 +182,12 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
     super.onEditEnd();
   }
   readIntParamsFromForm() {
-    let e = this.currentEncodedConfig();
-    return e == null ? [] : e.intParams.concat();
+    let encodedConfig = this.currentEncodedConfig();
+    return encodedConfig == null ? [] : encodedConfig.intParams.concat();
   }
   readVariableIdsFromForm() {
-    let e = this.currentEncodedConfig();
-    return e == null ? [] : e.variableIds.concat();
+    let encodedConfig = this.currentEncodedConfig();
+    return encodedConfig == null ? [] : encodedConfig.variableIds.concat();
   }
   readStringParamFromForm() {
     return this.currentEncodedConfig()?.stringParam ?? "";
@@ -204,8 +207,8 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
     this.syncFilterFromForm();
     if (this._config.title.length < VariableLeaderboardConfigCodec.MIN_TITLE_LENGTH)
       return this.localizedError("wiredfurni.error.variable_leaderboard.title_required", "Enter a leaderboard title.");
-    for (let e of this._config.columns)
-      if (e.label.length < VariableLeaderboardConfigCodec.MIN_COLUMN_LABEL_LENGTH)
+    for (let column of this._config.columns)
+      if (column.label.length < VariableLeaderboardConfigCodec.MIN_COLUMN_LABEL_LENGTH)
         return this.localizedError(
           "wiredfurni.error.variable_leaderboard.column_name_length",
           "Column names must contain at least two characters.",
@@ -235,73 +238,77 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
   }
   initializeForm() {
     this._refreshing = true;
-    let e = this._config == null ? this.fallbackConfig() : this._config;
-    this._titleInput.text = e.title;
-    this._descriptionInput.text = e.description;
-    this._columnsPreset.initialize(e.columns, this._valueChoicesAvailable);
-    this.initializeSort(e.sortMode);
-    this._pageSizeDropdown.selectedId = e.pageSizeOption;
-    this.initializeFilter(e);
+    let config = this._config == null ? this.fallbackConfig() : this._config;
+    this._titleInput.text = config.title;
+    this._descriptionInput.text = config.description;
+    this._columnsPreset.initialize(config.columns, this._valueChoicesAvailable);
+    this.initializeSort(config.sortMode);
+    this._pageSizeDropdown.selectedId = config.pageSizeOption;
+    this.initializeFilter(config);
     this.refreshGeneralWarning();
-    this._displayOverridesPreset.initialize(this._context, e);
+    this._displayOverridesPreset.initialize(this._context, config);
     if (this._config != null) {
       this._config.setDisplayOverrides(this._displayOverridesPreset.displayOverrides);
     }
-    this._locationPreset.initialize(e.location, this._context != null && !this._invalidConfiguration, this.published);
+    this._locationPreset.initialize(
+      config.location,
+      this._context != null && !this._invalidConfiguration,
+      this.published,
+    );
     this._refreshing = false;
   }
   refreshGeneralWarning() {
-    let e = "";
+    let warningText = "";
     if (this._invalidConfiguration) {
-      e = "${wiredfurni.params.variable_leaderboard.warning.invalid_configuration}";
+      warningText = "${wiredfurni.params.variable_leaderboard.warning.invalid_configuration}";
     } else {
       if (this._context == null) {
-        e = "${wiredfurni.params.variable_leaderboard.warning.missing_context}";
+        warningText = "${wiredfurni.params.variable_leaderboard.warning.missing_context}";
       } else {
         if (this._noPersistentUser) {
-          e = "${wiredfurni.params.variable_leaderboard.warning.no_persistent_user}";
+          warningText = "${wiredfurni.params.variable_leaderboard.warning.no_persistent_user}";
         } else {
           if (this._tooManyChoices) {
-            e = "${wiredfurni.params.variable_leaderboard.warning.too_many_choices}";
+            warningText = "${wiredfurni.params.variable_leaderboard.warning.too_many_choices}";
           }
         }
       }
     }
-    this._configWarningText.text = e;
-    this._configWarningText.visible = e.length > 0;
+    this._configWarningText.text = warningText;
+    this._configWarningText.visible = warningText.length > 0;
   }
-  initializeSort(e) {
-    this._sortSelector.reinit(this.sortOptions(e), e);
+  initializeSort(sortMode) {
+    this._sortSelector.reinit(this.sortOptions(sortMode), sortMode);
   }
   initializeFilter(variableLeaderboardConfig) {
     this._filterEnabledCheckbox.get(0).selected = variableLeaderboardConfig.filterEnabled;
     this._comparisonEnabledCheckbox.get(0).selected = variableLeaderboardConfig.comparisonEnabled;
-    let t = this._allVariables == null ? BaseVariableList.EMPTY : this._allVariables;
-    this._filterVariableSection.init(t, variableLeaderboardConfig.filterVariableId, WiredVariableTarget.USER);
-    let r =
+    let variables = this._allVariables == null ? BaseVariableList.EMPTY : this._allVariables;
+    this._filterVariableSection.init(variables, variableLeaderboardConfig.filterVariableId, WiredVariableTarget.USER);
+    let operandOption =
       variableLeaderboardConfig.operandKind === VariableLeaderboardConfig.OPERAND_VARIABLE
         ? ValueOrVariableSection.OPTION_VARIABLE
         : ValueOrVariableSection.OPTION_LITERAL;
-    let a = this.literalValueForForm(variableLeaderboardConfig.literal);
+    let literalValue = this.literalValueForForm(variableLeaderboardConfig.literal);
     this._filterOperandSection.init(
-      t,
+      variables,
       variableLeaderboardConfig.globalOperandVariableId,
       VariableExtraSourceTypes.GLOBAL_SOURCE,
-      r,
-      a,
+      operandOption,
+      literalValue,
     );
     this.refreshFilterState();
   }
   updateCapabilities() {
     this._valueChoicesAvailable = false;
-    let e = 0;
+    let persistentCount = 0;
     if (this._context != null)
-      for (let t of this._context.choices)
-        if (t.persistent) {
-          e++;
-          this._valueChoicesAvailable = this._valueChoicesAvailable || t.hasValue;
+      for (let choice of this._context.choices)
+        if (choice.persistent) {
+          persistentCount++;
+          this._valueChoicesAvailable = this._valueChoicesAvailable || choice.hasValue;
         }
-    this._noPersistentUser = this._context != null && e === 0;
+    this._noPersistentUser = this._context != null && persistentCount === 0;
     this._tooManyChoices =
       this._context != null &&
       this._context.totalCandidateCount > VariableLeaderboardConfigCodec.MAX_SELECTABLE_CHOICES;
@@ -352,7 +359,7 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
       this.refreshFilterState();
     }
   }
-  syncFilterFromForm(e = null) {
+  syncFilterFromForm(variableId = null) {
     if (!(this._syncingFilter || this._config == null)) {
       this._syncingFilter = true;
       try {
@@ -368,21 +375,21 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
           this.configChanged();
           return;
         }
-        let r = e;
-        if (r == null) {
-          r = this._filterVariableSection.finalizeSelection;
+        let filterVariableId = variableId;
+        if (filterVariableId == null) {
+          filterVariableId = this._filterVariableSection.finalizeSelection;
           if (
-            VariableLeaderboardAddon.isNullVariableId(r) &&
+            VariableLeaderboardAddon.isNullVariableId(filterVariableId) &&
             !VariableLeaderboardAddon.isNullVariableId(this._config.filterVariableId)
           ) {
-            r = this._config.filterVariableId;
+            filterVariableId = this._config.filterVariableId;
           }
         }
-        r = VariableLeaderboardAddon.canonicalVariableId(r);
+        filterVariableId = VariableLeaderboardAddon.canonicalVariableId(filterVariableId);
         if (!this._comparisonEnabledCheckbox.get(0).selected) {
           this._config.setFilter(
             true,
-            r,
+            filterVariableId,
             false,
             VariableLeaderboardConfig.OPERAND_LITERAL,
             VariableLeaderboardAddon.NULL_VARIABLE_ID,
@@ -394,7 +401,7 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
         if (this._filterOperandSection.option === ValueOrVariableSection.OPTION_VARIABLE) {
           this._config.setFilter(
             true,
-            r,
+            filterVariableId,
             true,
             VariableLeaderboardConfig.OPERAND_VARIABLE,
             VariableLeaderboardAddon.canonicalVariableId(this._filterOperandSection.finalizeSelection),
@@ -403,7 +410,7 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
         } else {
           this._config.setFilter(
             true,
-            r,
+            filterVariableId,
             true,
             VariableLeaderboardConfig.OPERAND_LITERAL,
             VariableLeaderboardAddon.NULL_VARIABLE_ID,
@@ -442,25 +449,25 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
       this._encodedConfig = null;
     }
   }
-  sortOptions(e) {
-    let t = [];
-    if (this._valueChoicesAvailable || e === VariableLeaderboardSortMode.HIGHEST_VALUE) {
-      t.push(
+  sortOptions(sortMode) {
+    let options = [];
+    if (this._valueChoicesAvailable || sortMode === VariableLeaderboardSortMode.HIGHEST_VALUE) {
+      options.push(
         new ExpandableDropdownOption(
           VariableLeaderboardSortMode.HIGHEST_VALUE,
           "${wiredfurni.params.variable_leaderboard.sort.highest_value}",
         ),
       );
     }
-    if (this._valueChoicesAvailable || e === VariableLeaderboardSortMode.LOWEST_VALUE) {
-      t.push(
+    if (this._valueChoicesAvailable || sortMode === VariableLeaderboardSortMode.LOWEST_VALUE) {
+      options.push(
         new ExpandableDropdownOption(
           VariableLeaderboardSortMode.LOWEST_VALUE,
           "${wiredfurni.params.variable_leaderboard.sort.lowest_value}",
         ),
       );
     }
-    t.push(
+    options.push(
       new ExpandableDropdownOption(
         VariableLeaderboardSortMode.OLDEST_CREATION,
         "${wiredfurni.params.variable_leaderboard.sort.oldest_creation}",
@@ -478,7 +485,7 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
         "${wiredfurni.params.variable_leaderboard.sort.latest_update}",
       ),
     );
-    return t;
+    return options;
   }
   configChanged() {
     this._encodedConfig = null;
@@ -531,15 +538,18 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
       new VariableLeaderboardLocationData(0, 0, 0, 0),
     );
   }
-  literalValueForForm(e) {
-    if (e.length === 0) return 0;
-    let t = Number(e);
-    return t < -2147483648 || t > 2147483647 ? ((this._invalidConfiguration = true), 0) : t | 0;
+  literalValueForForm(literal) {
+    if (literal.length === 0) return 0;
+    let value = Number(literal);
+    return value < -2147483648 || value > 2147483647 ? ((this._invalidConfiguration = true), 0) : value | 0;
   }
   hasEligibleFilterVariable() {
     if (this._allVariables == null || this._allVariables.variables == null) return false;
-    for (let e of this._allVariables.variables)
-      if (e.variableTarget === WiredVariableTarget.USER && VariableLeaderboardAddon.isEligibleFilterVariable(e))
+    for (let variable of this._allVariables.variables)
+      if (
+        variable.variableTarget === WiredVariableTarget.USER &&
+        VariableLeaderboardAddon.isEligibleFilterVariable(variable)
+      )
         return true;
     return false;
   }
@@ -553,11 +563,16 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
       !wiredVariable.requiresExecutionContext
     );
   }
-  static canonicalVariableId(e) {
-    return this.isNullVariableId(e) ? this.NULL_VARIABLE_ID : e;
+  static canonicalVariableId(variableId) {
+    return this.isNullVariableId(variableId) ? this.NULL_VARIABLE_ID : variableId;
   }
-  static isNullVariableId(e) {
-    return e == null || e.length === 0 || e === this.NULL_VARIABLE_ID || e === WiredVariable.NO_VARIABLE_ID;
+  static isNullVariableId(variableId) {
+    return (
+      variableId == null ||
+      variableId.length === 0 ||
+      variableId === this.NULL_VARIABLE_ID ||
+      variableId === WiredVariable.NO_VARIABLE_ID
+    );
   }
   get published() {
     return this._context != null && this._context.published;
@@ -568,8 +583,8 @@ var VariableLeaderboardAddon = class VariableLeaderboardAddon extends DefaultAdd
       "Invalid leaderboard configuration.",
     );
   }
-  localizedError(e, t) {
-    return this.roomEvents.localization.getLocalization(e, t);
+  localizedError(key, fallback) {
+    return this.roomEvents.localization.getLocalization(key, fallback);
   }
   mergedSelectionTitle(e) {
     return "wiredfurni.params.sources.merged.title.variables_reference";

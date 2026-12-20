@@ -10,11 +10,11 @@ var initStencilMask = __esm(() => {
     static {
       __name(this, "StencilMask");
     }
-    constructor(e) {
+    constructor(options) {
       this.priority = 0;
       this.pipe = "stencilMask";
-      if (e?.mask) {
-        this.init(e.mask);
+      if (options?.mask) {
+        this.init(options.mask);
       }
     }
     init(mask) {
@@ -29,21 +29,21 @@ var initStencilMask = __esm(() => {
         this.mask = null;
       }
     }
-    addBounds(e, t) {
-      addMaskBounds(this.mask, e, t);
+    addBounds(bounds, skipUpdateTransform) {
+      addMaskBounds(this.mask, bounds, skipUpdateTransform);
     }
-    addLocalBounds(e, t) {
-      addMaskLocalBounds(this.mask, e, t);
+    addLocalBounds(bounds, localRoot) {
+      addMaskLocalBounds(this.mask, bounds, localRoot);
     }
-    containsPoint(e, t) {
+    containsPoint(point, hitTestFn) {
       let mask = this.mask;
-      return t(mask, e);
+      return hitTestFn(mask, point);
     }
     destroy() {
       this.reset();
     }
-    static test(e) {
-      return e instanceof Container;
+    static test(mask) {
+      return mask instanceof Container;
     }
   };
   StencilMask.extension = ExtensionType.MaskEffect;

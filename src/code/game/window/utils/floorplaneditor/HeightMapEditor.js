@@ -9,12 +9,12 @@ var HeightMapEditor = class HeightMapEditor {
     this._tileImageBaseLarge = this._bcFloorPlanEditor.getBitmapAsset("floor_editor_tile_base_large_png");
     this._tileImageEntryLarge = this._bcFloorPlanEditor.getBitmapAsset("floor_editor_tile_entry_large_png");
     for (let i = 0; i < HeightMapEditor.LEVELS; i += 1) {
-      let r = 0.6 - (i / HeightMapEditor.LEVELS) * 0.85;
-      if (r < 0) {
-        r = 1 + r;
+      let hue = 0.6 - (i / HeightMapEditor.LEVELS) * 0.85;
+      if (hue < 0) {
+        hue = 1 + hue;
       }
-      this._heigthColorMap.push(HeightMapEditor.hslToRgb(r, 1, 0.5));
-      this._occupiedHeigthColorMap.push(HeightMapEditor.hslToRgb(r, 0.33, 0.4));
+      this._heigthColorMap.push(HeightMapEditor.hslToRgb(hue, 1, 0.5));
+      this._occupiedHeigthColorMap.push(HeightMapEditor.hslToRgb(hue, 0.33, 0.4));
     }
   }
   static {
@@ -43,8 +43,8 @@ var HeightMapEditor = class HeightMapEditor {
   get heigthColorMap() {
     return this._heigthColorMap;
   }
-  set drawingHeight(e) {
-    this._drawingHeight = Math.min(HeightMapEditor.LEVELS, Math.max(0, e));
+  set drawingHeight(drawingHeight) {
+    this._drawingHeight = Math.min(HeightMapEditor.LEVELS, Math.max(0, drawingHeight));
   }
   get drawingHeight() {
     return this._drawingHeight;
@@ -66,94 +66,102 @@ var HeightMapEditor = class HeightMapEditor {
   get zoomLevel() {
     return this._zoomLevel;
   }
-  set zoomLevel(e) {
-    let t = Math.trunc(e);
-    if (!(t < 1 || t > 2)) {
-      this._zoomLevel = t;
+  set zoomLevel(zoomLevel) {
+    let level = Math.trunc(zoomLevel);
+    if (!(level < 1 || level > 2)) {
+      this._zoomLevel = level;
     }
   }
-  editorWindowProcedure = __name((e, t) => {
+  editorWindowProcedure = __name((windowEvent, windowModel) => {
     if (this._bitmapElement?.bitmap == null) return;
-    let r = e;
-    if (r == null) return;
-    let a;
+    let windowMouseEvent = windowEvent;
+    if (windowMouseEvent == null) return;
+    let tileAddress;
     if (this._colorPickMode) {
-      if (e.type === WindowMouseEvent.CLICK) {
-        a = this.getTileAddressFromMousePoint(r, t);
-        this._drawingHeight = this._bcFloorPlanEditor.floorPlanCache.getHeightAt(a.x, a.y);
+      if (windowEvent.type === WindowMouseEvent.CLICK) {
+        tileAddress = this.getTileAddressFromMousePoint(windowMouseEvent, windowModel);
+        this._drawingHeight = this._bcFloorPlanEditor.floorPlanCache.getHeightAt(tileAddress.x, tileAddress.y);
         this._bcFloorPlanEditor.updateColorSliderTrack(this._drawingHeight);
       }
       return;
     }
     if (
-      (e.type === WindowMouseEvent.UP ||
-        e.type === WindowMouseEvent.UP_OUTSIDE ||
-        e.type === WindowMouseEvent.DOWN ||
-        (this._drawing && e.type === WindowMouseEvent.MOVE)) &&
-      ((a = this.getTileAddressFromMousePoint(r, t)),
-      (e.type === WindowMouseEvent.UP || e.type === WindowMouseEvent.UP_OUTSIDE) &&
+      (windowEvent.type === WindowMouseEvent.UP ||
+        windowEvent.type === WindowMouseEvent.UP_OUTSIDE ||
+        windowEvent.type === WindowMouseEvent.DOWN ||
+        (this._drawing && windowEvent.type === WindowMouseEvent.MOVE)) &&
+      ((tileAddress = this.getTileAddressFromMousePoint(windowMouseEvent, windowModel)),
+      (windowEvent.type === WindowMouseEvent.UP || windowEvent.type === WindowMouseEvent.UP_OUTSIDE) &&
         ((this._drawing = false),
         this._isRectSelect &&
           ((this._isRectSelect = false), this._bcFloorPlanEditor.floorPlanCache.submitTemporaryCache())),
-      e.type === WindowMouseEvent.DOWN &&
+      windowEvent.type === WindowMouseEvent.DOWN &&
         ((this._drawing = true),
         (this._lastDrawAddress = new FlashPoint(-1e3, -1e3)),
-        r.shiftKey &&
+        windowMouseEvent.shiftKey &&
           ((this._isRectSelect = true),
-          (this._selectionStartPoint = a),
+          (this._selectionStartPoint = tileAddress),
           this._bcFloorPlanEditor.floorPlanCache.initTemporaryCache()),
-        this.applyDraw(a.x, a.y),
+        this.applyDraw(tileAddress.x, tileAddress.y),
         this.updateView(),
-        (this._lastDrawAddress = a)),
-      this._drawing && e.type === WindowMouseEvent.MOVE)
+        (this._lastDrawAddress = tileAddress)),
+      this._drawing && windowEvent.type === WindowMouseEvent.MOVE)
     ) {
       if (this._isRectSelect) {
-        let s = Math.min(this._selectionStartPoint.x, a.x);
-        let o = Math.max(this._selectionStartPoint.x, a.x);
-        let d = Math.min(this._selectionStartPoint.y, a.y);
-        let c = Math.max(this._selectionStartPoint.y, a.y);
-        let f = this._bcFloorPlanEditor.floorPlanCache.attemptExpandColumns(o);
-        let l = this._bcFloorPlanEditor.floorPlanCache.attemptExpandRows(c);
-        if (!f && !l) return;
-        for (; c >= d && !l;) {
-          c -= 1;
-          l = this._bcFloorPlanEditor.floorPlanCache.attemptExpandRows(c);
+        let s = Math.min(this._selectionStartPoint.x, tileAddress.x);
+        let maxX = Math.max(this._selectionStartPoint.x, tileAddress.x);
+        let minY = Math.min(this._selectionStartPoint.y, tileAddress.y);
+        let maxY = Math.max(this._selectionStartPoint.y, tileAddress.y);
+        let columnsExpanded = this._bcFloorPlanEditor.floorPlanCache.attemptExpandColumns(maxX);
+        let rowsExpanded = this._bcFloorPlanEditor.floorPlanCache.attemptExpandRows(maxY);
+        if (!columnsExpanded && !rowsExpanded) return;
+        for (; maxY >= minY && !rowsExpanded;) {
+          maxY -= 1;
+          rowsExpanded = this._bcFloorPlanEditor.floorPlanCache.attemptExpandRows(maxY);
         }
-        for (; o >= s && !f;) {
-          o -= 1;
-          f = this._bcFloorPlanEditor.floorPlanCache.attemptExpandColumns(o);
+        for (; maxX >= s && !columnsExpanded;) {
+          maxX -= 1;
+          columnsExpanded = this._bcFloorPlanEditor.floorPlanCache.attemptExpandColumns(maxX);
         }
-        if (!f || !l) return;
+        if (!columnsExpanded || !rowsExpanded) return;
         this._bcFloorPlanEditor.floorPlanCache.clearTemporaryCache();
-        this._bcFloorPlanEditor.floorPlanCache.attemptExpandRows(c);
-        this._bcFloorPlanEditor.floorPlanCache.attemptExpandColumns(o);
-        for (let i = s; i <= o; i += 1) for (let j = d; j <= c; j += 1) this.applyDraw(i, j);
+        this._bcFloorPlanEditor.floorPlanCache.attemptExpandRows(maxY);
+        this._bcFloorPlanEditor.floorPlanCache.attemptExpandColumns(maxX);
+        for (let i = s; i <= maxX; i += 1) for (let j = minY; j <= maxY; j += 1) this.applyDraw(i, j);
         this.updateView();
       } else {
-        if (this._lastDrawAddress.x !== a.x || this._lastDrawAddress.y !== a.y) {
-          this.applyDraw(a.x, a.y);
+        if (this._lastDrawAddress.x !== tileAddress.x || this._lastDrawAddress.y !== tileAddress.y) {
+          this.applyDraw(tileAddress.x, tileAddress.y);
         }
-        let s = this.interpolateBetweenLastPointAndDrawPoint(a);
+        let s = this.interpolateBetweenLastPointAndDrawPoint(tileAddress);
         if (Math.abs(s.x) > 0 || Math.abs(s.y) > 0) {
           this.updateView();
         }
       }
-      this._lastDrawAddress = a;
+      this._lastDrawAddress = tileAddress;
     }
   }, "editorWindowProcedure");
-  interpolateBetweenLastPointAndDrawPoint(e) {
+  interpolateBetweenLastPointAndDrawPoint(drawPoint) {
     if (this._lastDrawAddress.x === -1e3 && this._lastDrawAddress.y === -1e3) {
-      this._lastDrawAddress.x = e.x;
-      this._lastDrawAddress.y = e.y;
+      this._lastDrawAddress.x = drawPoint.x;
+      this._lastDrawAddress.y = drawPoint.y;
     }
-    let t = e.x - this._lastDrawAddress.x;
-    let r = e.y - this._lastDrawAddress.y;
-    let a = GridLineInterpolation.interpolationPoints(this._lastDrawAddress.x, this._lastDrawAddress.y, e.x, e.y);
-    for (let s of a)
-      if (!((this._lastDrawAddress.x === s.x && this._lastDrawAddress.y === s.y) || (e.x === s.x && e.y === s.y))) {
-        this.applyDraw(s.x, s.y);
+    let deltaX = drawPoint.x - this._lastDrawAddress.x;
+    let deltaY = drawPoint.y - this._lastDrawAddress.y;
+    let points = GridLineInterpolation.interpolationPoints(
+      this._lastDrawAddress.x,
+      this._lastDrawAddress.y,
+      drawPoint.x,
+      drawPoint.y,
+    );
+    for (let point of points)
+      if (!(
+        (this._lastDrawAddress.x === point.x && this._lastDrawAddress.y === point.y) ||
+        (drawPoint.x === point.x && drawPoint.y === point.y)
+      )) {
+        this.applyDraw(point.x, point.y);
       }
-    return { x: t, y: r };
+    return { x: deltaX, y: deltaY };
   }
   getMousePositionRelativeToBitmap(windowMouseEvent, windowModel) {
     let flashPoint = new FlashPoint(windowMouseEvent.localX, windowMouseEvent.localY);
@@ -165,118 +173,121 @@ var HeightMapEditor = class HeightMapEditor {
     let mousePositionRelativeToBitmap = this.getMousePositionRelativeToBitmap(windowMouseEvent, windowModel);
     return this.transformFromScreenSpace(mousePositionRelativeToBitmap.x, mousePositionRelativeToBitmap.y);
   }
-  applyDraw(e, t) {
-    let r;
+  applyDraw(x, y) {
+    let height;
     switch (this._bcFloorPlanEditor.drawMode) {
       case this._bcFloorPlanEditor.drawModes[0]:
-        this._bcFloorPlanEditor.floorPlanCache.setHeightAt(e, t, this._drawingHeight);
+        this._bcFloorPlanEditor.floorPlanCache.setHeightAt(x, y, this._drawingHeight);
         break;
       case this._bcFloorPlanEditor.drawModes[1]:
-        this._bcFloorPlanEditor.floorPlanCache.setHeightAt(e, t, -1);
+        this._bcFloorPlanEditor.floorPlanCache.setHeightAt(x, y, -1);
         break;
       case this._bcFloorPlanEditor.drawModes[2]:
-        r = this._bcFloorPlanEditor.floorPlanCache.getHeightAt(e, t);
-        if (r >= 0) {
-          this._bcFloorPlanEditor.floorPlanCache.setHeightAt(e, t, Math.min(HeightMapEditor.LEVELS - 1, r + 1));
+        height = this._bcFloorPlanEditor.floorPlanCache.getHeightAt(x, y);
+        if (height >= 0) {
+          this._bcFloorPlanEditor.floorPlanCache.setHeightAt(x, y, Math.min(HeightMapEditor.LEVELS - 1, height + 1));
         }
         break;
       case this._bcFloorPlanEditor.drawModes[3]:
-        r = this._bcFloorPlanEditor.floorPlanCache.getHeightAt(e, t);
-        if (r >= 0) {
-          this._bcFloorPlanEditor.floorPlanCache.setHeightAt(e, t, Math.max(0, r - 1));
+        height = this._bcFloorPlanEditor.floorPlanCache.getHeightAt(x, y);
+        if (height >= 0) {
+          this._bcFloorPlanEditor.floorPlanCache.setHeightAt(x, y, Math.max(0, height - 1));
         }
         break;
       case this._bcFloorPlanEditor.drawModes[4]:
-        r = this._bcFloorPlanEditor.floorPlanCache.getHeightAt(e, t);
-        if (r >= 0) {
-          this._bcFloorPlanEditor.floorPlanCache.entryPoint = new FlashPoint(e, t);
+        height = this._bcFloorPlanEditor.floorPlanCache.getHeightAt(x, y);
+        if (height >= 0) {
+          this._bcFloorPlanEditor.floorPlanCache.entryPoint = new FlashPoint(x, y);
         }
         break;
     }
   }
   updateView() {
-    let e = [];
-    let t = Number.MAX_SAFE_INTEGER;
-    let r = Number.MAX_SAFE_INTEGER;
-    let a = Number.MIN_SAFE_INTEGER;
-    let s = Number.MIN_SAFE_INTEGER;
+    let tiles = [];
+    let minX = Number.MAX_SAFE_INTEGER;
+    let minY = Number.MAX_SAFE_INTEGER;
+    let maxX = Number.MIN_SAFE_INTEGER;
+    let maxY = Number.MIN_SAFE_INTEGER;
     for (let i = 0; i < this._floorPlan.floorHeight; i += 1)
       for (let j = 0; j < this._floorPlan.floorWidth; j += 1) {
-        let l = this.transformToScreenSpace(j, i);
-        t = Math.min(t, l.x);
-        r = Math.min(r, l.y);
-        a = Math.max(a, l.x);
-        s = Math.max(s, l.y);
-        if (this._floorPlan.isEntryPoint(j, i)) e.push({ point: l, image: this.getEntryTile() });
+        let screenPoint = this.transformToScreenSpace(j, i);
+        minX = Math.min(minX, screenPoint.x);
+        minY = Math.min(minY, screenPoint.y);
+        maxX = Math.max(maxX, screenPoint.x);
+        maxY = Math.max(maxY, screenPoint.y);
+        if (this._floorPlan.isEntryPoint(j, i)) tiles.push({ point: screenPoint, image: this.getEntryTile() });
         else {
-          let b = Math.min(this._floorPlan.getHeightAt(j, i), HeightMapEditor.LEVELS - 1);
-          if (b >= 0) {
-            e.push({ point: l, image: this.getColoredTile(b, this._floorPlan.isTileReserved(j, i)) });
+          let height = Math.min(this._floorPlan.getHeightAt(j, i), HeightMapEditor.LEVELS - 1);
+          if (height >= 0) {
+            tiles.push({
+              point: screenPoint,
+              image: this.getColoredTile(height, this._floorPlan.isTileReserved(j, i)),
+            });
           }
         }
       }
-    let bitmapData = new BitmapData(a - t + 18, s - r + 27, false, 0);
-    let flashPoint = new FlashPoint(-t, -r);
-    for (let c of e) bitmapData.copyPixels(c.image, c.image.rect, c.point.add(flashPoint));
+    let bitmapData = new BitmapData(maxX - minX + 18, maxY - minY + 27, false, 0);
+    let flashPoint = new FlashPoint(-minX, -minY);
+    for (let tile of tiles) bitmapData.copyPixels(tile.image, tile.image.rect, tile.point.add(flashPoint));
     this._bcFloorPlanEditor.heightMapBitmapElement.bitmap = bitmapData;
   }
-  getColoredTile(e, t) {
-    let r = t
+  getColoredTile(height, occupied) {
+    let cache = occupied
       ? this._zoomLevel === 1
         ? this._coloredOccupiedTiles
         : this._coloredOccupiedTilesLarge
       : this._zoomLevel === 1
         ? this._coloredTiles
         : this._coloredTilesLarge;
-    let a = r.get(e);
-    if (a != null) return a;
-    let s = t ? this._occupiedHeigthColorMap[e] : this._heigthColorMap[e];
-    let o = (this._zoomLevel === 1 ? this._tileImageBase : this._tileImageBaseLarge).clone();
-    o.colorTransform(o.rect, new ColorTransform(s[0], s[1], s[2]));
-    r.set(e, o);
-    return o;
+    let cachedTile = cache.get(height);
+    if (cachedTile != null) return cachedTile;
+    let colors = occupied ? this._occupiedHeigthColorMap[height] : this._heigthColorMap[height];
+    let tile = (this._zoomLevel === 1 ? this._tileImageBase : this._tileImageBaseLarge).clone();
+    tile.colorTransform(tile.rect, new ColorTransform(colors[0], colors[1], colors[2]));
+    cache.set(height, tile);
+    return tile;
   }
   getEntryTile() {
     return this._zoomLevel === 1 ? this._tileImageEntry : this._tileImageEntryLarge;
   }
-  transformFromScreenSpace(e, t) {
-    let r = e / 16 / this._zoomLevel;
-    let a = t / 8 / this._zoomLevel;
+  transformFromScreenSpace(screenX, screenY) {
+    let scaledX = screenX / 16 / this._zoomLevel;
+    let scaledY = screenY / 8 / this._zoomLevel;
     let floorHeight = this._floorPlan.floorHeight;
-    let o = a + (r - floorHeight / 2);
-    let d = a - (r - floorHeight / 2);
-    return new FlashPoint(Math.trunc(o), Math.trunc(d));
+    let tileX = scaledY + (scaledX - floorHeight / 2);
+    let tileY = scaledY - (scaledX - floorHeight / 2);
+    return new FlashPoint(Math.trunc(tileX), Math.trunc(tileY));
   }
-  transformToScreenSpace(e, t) {
-    return new FlashPoint(this._zoomLevel * 8 * (e - t), this._zoomLevel * 4 * (e + t));
+  transformToScreenSpace(tileX, tileY) {
+    return new FlashPoint(this._zoomLevel * 8 * (tileX - tileY), this._zoomLevel * 4 * (tileX + tileY));
   }
-  static hslToRgb(e, t, r) {
-    let a;
-    let s;
-    let o;
-    if (t === 0) a = s = o = r;
+  static hslToRgb(hue, saturation, lightness) {
+    let red;
+    let green;
+    let blue;
+    if (saturation === 0) red = green = blue = lightness;
     else {
-      let d = __name((l, b, _) => {
-        if (_ < 0) {
-          _ += 1;
+      let hueToRgb = __name((low, high, channelHue) => {
+        if (channelHue < 0) {
+          channelHue += 1;
         }
-        if (_ > 1) {
-          _ -= 1;
+        if (channelHue > 1) {
+          channelHue -= 1;
         }
-        return _ < 0.16666666666666666
-          ? l + (b - l) * 6 * _
-          : _ < 0.5
-            ? b
-            : _ < 0.6666666666666666
-              ? l + (b - l) * (0.6666666666666666 - _) * 6
-              : l;
+        return channelHue < 0.16666666666666666
+          ? low + (high - low) * 6 * channelHue
+          : channelHue < 0.5
+            ? high
+            : channelHue < 0.6666666666666666
+              ? low + (high - low) * (0.6666666666666666 - channelHue) * 6
+              : low;
       }, "hueToRgb");
-      let c = r < 0.5 ? r * (1 + t) : r + t - r * t;
-      let f = 2 * r - c;
-      a = d(f, c, e + 1 / 3);
-      s = d(f, c, e);
-      o = d(f, c, e - 1 / 3);
+      let upperBound = lightness < 0.5 ? lightness * (1 + saturation) : lightness + saturation - lightness * saturation;
+      let lowerBound = 2 * lightness - upperBound;
+      red = hueToRgb(lowerBound, upperBound, hue + 1 / 3);
+      green = hueToRgb(lowerBound, upperBound, hue);
+      blue = hueToRgb(lowerBound, upperBound, hue - 1 / 3);
     }
-    return [a, s, o];
+    return [red, green, blue];
   }
 };

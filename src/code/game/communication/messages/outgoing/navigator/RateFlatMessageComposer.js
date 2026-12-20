@@ -3,8 +3,8 @@ var RateFlatMessageComposer = class {
     __name(this, "RateFlatMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(rating) {
+    this._data.push(rating);
   }
   get disposed() {
     return false;

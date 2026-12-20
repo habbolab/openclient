@@ -3,8 +3,8 @@ var GetForumStatsMessageComposer = class {
     __name(this, "GetForumStatsMessageComposer");
   }
   _array = [];
-  constructor(e) {
-    this._array = [e];
+  constructor(groupId) {
+    this._array = [groupId];
   }
   getMessageArray() {
     return this._array ?? [];

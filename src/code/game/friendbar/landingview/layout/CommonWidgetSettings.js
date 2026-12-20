@@ -11,10 +11,10 @@ var CommonWidgetSettings = class CommonWidgetSettings {
   _textColor = CommonWidgetSettings.TEXTCOLOR_DEFAULT;
   _etchingColor = CommonWidgetSettings.ETCHINGCOLOR_DEFAULT;
   _etchingPosition = CommonWidgetSettings.ETCHINGPOSITION_DEFAULT;
-  constructor(e) {
-    let property = e.getProperty(CommonWidgetSettings.TEXT_COLOR_PROPERTY);
-    let property2 = e.getProperty(CommonWidgetSettings.ETCHINGCOLOR_CONFIGURATION_KEY);
-    let property3 = e.getProperty(CommonWidgetSettings.ETCHINGPOSITION_CONFIGURATION_KEY);
+  constructor(landingView) {
+    let property = landingView.getProperty(CommonWidgetSettings.TEXT_COLOR_PROPERTY);
+    let property2 = landingView.getProperty(CommonWidgetSettings.ETCHINGCOLOR_CONFIGURATION_KEY);
+    let property3 = landingView.getProperty(CommonWidgetSettings.ETCHINGPOSITION_CONFIGURATION_KEY);
     if (property !== "") {
       this._textColor = Number.parseInt(property, 16);
     }

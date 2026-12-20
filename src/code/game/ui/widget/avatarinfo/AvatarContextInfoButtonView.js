@@ -29,14 +29,23 @@ var AvatarContextInfoButtonView = class extends ButtonMenuView {
   get isBlocked() {
     return this._isBlocked;
   }
-  static setup(avatarContextInfoButtonView, t, r, a, s, o = false, d = false, c = false) {
-    avatarContextInfoButtonView._userId = t;
-    avatarContextInfoButtonView._userName = r;
-    avatarContextInfoButtonView._userType = s;
-    avatarContextInfoButtonView._roomIndex = a;
-    avatarContextInfoButtonView._allowNameChange = o;
-    avatarContextInfoButtonView._fadeAfterDelay = d;
-    avatarContextInfoButtonView._isBlocked = c;
+  static setup(
+    avatarContextInfoButtonView,
+    userId,
+    userName,
+    roomIndex,
+    userType,
+    allowNameChange = false,
+    fadeAfterDelay = false,
+    isBlocked = false,
+  ) {
+    avatarContextInfoButtonView._userId = userId;
+    avatarContextInfoButtonView._userName = userName;
+    avatarContextInfoButtonView._userType = userType;
+    avatarContextInfoButtonView._roomIndex = roomIndex;
+    avatarContextInfoButtonView._allowNameChange = allowNameChange;
+    avatarContextInfoButtonView._fadeAfterDelay = fadeAfterDelay;
+    avatarContextInfoButtonView._isBlocked = isBlocked;
     this.setupContext(avatarContextInfoButtonView);
   }
   updateWindow() {
@@ -74,17 +83,17 @@ var AvatarContextInfoButtonView = class extends ButtonMenuView {
     this.activeView = this._window;
   }
   getOffset(e) {
-    let t = -(this._activeView?.height ?? 0);
+    let offset = -(this._activeView?.height ?? 0);
     if (
       this._userType === RoomObjectTypeEnum.OBJECT_TYPE_USER ||
       this._userType === RoomObjectTypeEnum.OBJECT_TYPE_BOT ||
       this._userType === RoomObjectTypeEnum.OBJECT_TYPE_RENTABLE_BOT
     ) {
-      t -= 10;
+      offset -= 10;
     } else {
-      t -= 4;
+      offset -= 4;
     }
-    return t;
+    return offset;
   }
   updateRelationshipStatus() {
     if (this.widget?.friendList != null && this._window != null) {

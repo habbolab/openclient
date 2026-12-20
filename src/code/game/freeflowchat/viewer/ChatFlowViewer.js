@@ -23,9 +23,9 @@ var ChatFlowViewer = class ChatFlowViewer {
       this._component.removeUpdateReceiver(this);
       this._component = null;
     }
-    for (let e of this._bubbles) {
-      e.parent?.removeChild(e);
-      e.dispose();
+    for (let bubble of this._bubbles) {
+      bubble.parent?.removeChild(bubble);
+      bubble.dispose();
     }
     this._bubbles.length = 0;
     this._toRemove.length = 0;
@@ -35,16 +35,16 @@ var ChatFlowViewer = class ChatFlowViewer {
   get disposed() {
     return this._rootDisplayObject == null && this._component == null;
   }
-  insertBubble(pooledChatBubble, t) {
+  insertBubble(pooledChatBubble, position) {
     pooledChatBubble.roomPanOffsetX = this._lastRoomPanOffsetX;
     this._bubbles.push(pooledChatBubble);
     this._rootDisplayObject?.addChild(pooledChatBubble);
-    pooledChatBubble.warpTo(t.x, t.y);
+    pooledChatBubble.warpTo(position.x, position.y);
     pooledChatBubble.repositionPointer();
     this._viewerRoomId = pooledChatBubble.roomId;
   }
-  update(e) {
-    this._runTime += e;
+  update(deltaTime) {
+    this._runTime += deltaTime;
     let roomCanvasScreenOffset = this._component?.getRoomCanvasScreenOffset(this._viewerRoomId) ?? null;
     if (roomCanvasScreenOffset != null) {
       if (roomCanvasScreenOffset.x !== this._lastRoomPanOffsetX && this._bubbles.length > 0)
@@ -52,7 +52,7 @@ var ChatFlowViewer = class ChatFlowViewer {
       this._lastRoomPanOffsetX = roomCanvasScreenOffset.x;
     }
     for (let r of this._bubbles) {
-      r.update(e);
+      r.update(deltaTime);
       if (r.readyToRecycle) {
         this._toRemove.push(r);
       }
@@ -78,7 +78,7 @@ var ChatFlowViewer = class ChatFlowViewer {
       ? ChatFlowViewer.DEFAULT_VIEW_BOTTOM
       : this._rootDisplayObject.stage.stageHeight * this._viewBottomStageRatio;
   }
-  resize(e, t) {
-    this._chatFlowStage?.resize(e, t);
+  resize(width, height) {
+    this._chatFlowStage?.resize(width, height);
   }
 };

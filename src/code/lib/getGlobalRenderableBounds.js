@@ -1,25 +1,27 @@
-function getGlobalRenderableBounds(i, e) {
-  e.clear();
-  let matrix = e.matrix;
-  for (let r = 0; r < i.length; r++) {
-    let a = i[r];
-    if (a.globalDisplayStatus < 7) continue;
-    let renderGroup = a.renderGroup ?? a.parentRenderGroup;
+function getGlobalRenderableBounds(renderables, bounds) {
+  bounds.clear();
+  let matrix = bounds.matrix;
+  for (let i = 0; i < renderables.length; i++) {
+    let renderable = renderables[i];
+    if (renderable.globalDisplayStatus < 7) continue;
+    let renderGroup = renderable.renderGroup ?? renderable.parentRenderGroup;
     if (renderGroup?.isCachedAsTexture) {
-      e.matrix = renderableTempMatrix.copyFrom(renderGroup.textureOffsetInverseTransform).append(a.worldTransform);
+      bounds.matrix = renderableTempMatrix
+        .copyFrom(renderGroup.textureOffsetInverseTransform)
+        .append(renderable.worldTransform);
     } else {
       if (renderGroup?._parentCacheAsTextureRenderGroup) {
-        e.matrix = renderableTempMatrix
+        bounds.matrix = renderableTempMatrix
           .copyFrom(renderGroup._parentCacheAsTextureRenderGroup.inverseWorldTransform)
-          .append(a.groupTransform);
+          .append(renderable.groupTransform);
       } else {
-        e.matrix = a.worldTransform;
+        bounds.matrix = renderable.worldTransform;
       }
     }
-    e.addBounds(a.bounds);
+    bounds.addBounds(renderable.bounds);
   }
-  e.matrix = matrix;
-  return e;
+  bounds.matrix = matrix;
+  return bounds;
 }
 var renderableTempMatrix;
 var initGetGlobalRenderableBounds = __esm(() => {

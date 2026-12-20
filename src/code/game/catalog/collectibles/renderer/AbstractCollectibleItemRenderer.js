@@ -89,22 +89,22 @@ var AbstractCollectibleItemRenderer = class {
   get petImageWindow() {
     return null;
   }
-  onOut = __name((e) => {
+  onOut = __name((event) => {
     this._hovered = false;
     this.updateColoring();
   }, "onOut");
-  onOver = __name((e) => {
+  onOver = __name((event) => {
     this._hovered = true;
     this.updateColoring();
   }, "onOver");
   updateColoring() {
-    let e = this.isComplete ? this.completeColoring() : this.incompleteColoring();
-    let t = this._hovered ? e.hovered : this._active ? e.active : e.normal;
+    let coloring = this.isComplete ? this.completeColoring() : this.incompleteColoring();
+    let stateColoring = this._hovered ? coloring.hovered : this._active ? coloring.active : coloring.normal;
     if (this.borderOutline != null) {
-      this.borderOutline.color = t.outline;
+      this.borderOutline.color = stateColoring.outline;
     }
     if (this.borderBackground != null) {
-      this.borderBackground.color = t.background;
+      this.borderBackground.color = stateColoring.background;
     }
   }
 };

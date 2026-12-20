@@ -15,11 +15,11 @@ var RenamePet = class extends DefaultActionType {
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._petName = e.createTextInput(
+  buildInputs(presetManager, t, wiredUIBuilder) {
+    this._petName = presetManager.createTextInput(
       new TextInputParam("", 32, null, -1, null, true, this.loc("wiredfurni.tooltip.pet.name")),
     );
-    r.addElements(e.createSection(this.l("pet.name"), this._petName));
+    wiredUIBuilder.addElements(presetManager.createSection(this.l("pet.name"), this._petName));
   }
   userSelectionTitle(e) {
     return "wiredfurni.params.sources.users.title.pets";

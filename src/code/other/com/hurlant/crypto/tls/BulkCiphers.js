@@ -36,32 +36,32 @@ var BulkCiphers = class BulkCiphers {
     [BulkCiphers.AES_128, new BulkCiphers(BulkCiphers.BLOCK_CIPHER, 16, 16, 128, 16, 16)],
     [BulkCiphers.AES_256, new BulkCiphers(BulkCiphers.BLOCK_CIPHER, 32, 32, 256, 16, 16)],
   ]);
-  static getType(e) {
-    return BulkCiphers.getProp(e).type;
+  static getType(cipher) {
+    return BulkCiphers.getProp(cipher).type;
   }
-  static getKeyBytes(e) {
-    return BulkCiphers.getProp(e).keyBytes;
+  static getKeyBytes(cipher) {
+    return BulkCiphers.getProp(cipher).keyBytes;
   }
-  static getExpandedKeyBytes(e) {
-    return BulkCiphers.getProp(e).expandedKeyBytes;
+  static getExpandedKeyBytes(cipher) {
+    return BulkCiphers.getProp(cipher).expandedKeyBytes;
   }
-  static getEffectiveKeyBits(e) {
-    return BulkCiphers.getProp(e).effectiveKeyBits;
+  static getEffectiveKeyBits(cipher) {
+    return BulkCiphers.getProp(cipher).effectiveKeyBits;
   }
-  static getIVSize(e) {
-    return BulkCiphers.getProp(e).IVSize;
+  static getIVSize(cipher) {
+    return BulkCiphers.getProp(cipher).IVSize;
   }
-  static getBlockSize(e) {
-    return BulkCiphers.getProp(e).blockSize;
+  static getBlockSize(cipher) {
+    return BulkCiphers.getProp(cipher).blockSize;
   }
-  static getCipher(e, t, r) {
-    return r === TLS_VERSION_1_0
-      ? CryptoFactory.getCipher(BulkCiphers._algos[e] ?? "", t, new TLSPad())
-      : CryptoFactory.getCipher(BulkCiphers._algos[e] ?? "", t, new SSLPad());
+  static getCipher(cipher, key, version) {
+    return version === TLS_VERSION_1_0
+      ? CryptoFactory.getCipher(BulkCiphers._algos[cipher] ?? "", key, new TLSPad())
+      : CryptoFactory.getCipher(BulkCiphers._algos[cipher] ?? "", key, new SSLPad());
   }
-  static getProp(e) {
-    let t = BulkCiphers._props.get(e);
-    if (t == null) throw new Error(`Unknown bulk cipher ${e.toString(16)}`);
-    return t;
+  static getProp(cipher) {
+    let props = BulkCiphers._props.get(cipher);
+    if (props == null) throw new Error(`Unknown bulk cipher ${cipher.toString(16)}`);
+    return props;
   }
 };

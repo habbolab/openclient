@@ -21,8 +21,8 @@ var PointerVariable = class PointerVariable extends NewDefaultVariableType {
   get headerSourceType() {
     return this._headerSourceType;
   }
-  set sourceType(e) {
-    this._headerSourceType = e | 0;
+  set sourceType(sourceType) {
+    this._headerSourceType = sourceType | 0;
   }
   buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
     let usageInfoSection = presetManager.createUsageInfoSection("${wiredfurni.params.variables.pointer.usage_info}");

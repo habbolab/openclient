@@ -3,11 +3,11 @@ var CloseIssueDefaultActionMessageComposer = class {
     __name(this, "CloseIssueDefaultActionMessageComposer");
   }
   _data = [];
-  constructor(e, t, r) {
-    this._data.push(e);
-    this._data.push(t.length);
-    for (let a of t) this._data.push(a);
-    this._data.push(r);
+  constructor(issueId, issueIds, topicId) {
+    this._data.push(issueId);
+    this._data.push(issueIds.length);
+    for (let otherIssueId of issueIds) this._data.push(otherIssueId);
+    this._data.push(topicId);
   }
   get disposed() {
     return false;

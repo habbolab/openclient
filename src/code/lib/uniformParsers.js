@@ -5,7 +5,7 @@ var initUniformParsers = __esm(() => {
   uniformParsers = [
     {
       type: "mat3x3<f32>",
-      test: __name((i) => i.value.a !== void 0, "test"),
+      test: __name((uniform) => uniform.value.a !== void 0, "test"),
       ubo: `
             var matrix = uv[name].toArray(true);
             data[offset] = matrix[0];
@@ -24,7 +24,10 @@ var initUniformParsers = __esm(() => {
     },
     {
       type: "vec4<f32>",
-      test: __name((i) => i.type === "vec4<f32>" && i.size === 1 && i.value.width !== void 0, "test"),
+      test: __name(
+        (uniform) => uniform.type === "vec4<f32>" && uniform.size === 1 && uniform.value.width !== void 0,
+        "test",
+      ),
       ubo: `
             v = uv[name];
             data[offset] = v.x;
@@ -46,7 +49,10 @@ var initUniformParsers = __esm(() => {
     },
     {
       type: "vec2<f32>",
-      test: __name((i) => i.type === "vec2<f32>" && i.size === 1 && i.value.x !== void 0, "test"),
+      test: __name(
+        (uniform) => uniform.type === "vec2<f32>" && uniform.size === 1 && uniform.value.x !== void 0,
+        "test",
+      ),
       ubo: `
             v = uv[name];
             data[offset] = v.x;
@@ -64,7 +70,10 @@ var initUniformParsers = __esm(() => {
     },
     {
       type: "vec4<f32>",
-      test: __name((i) => i.type === "vec4<f32>" && i.size === 1 && i.value.red !== void 0, "test"),
+      test: __name(
+        (uniform) => uniform.type === "vec4<f32>" && uniform.size === 1 && uniform.value.red !== void 0,
+        "test",
+      ),
       ubo: `
             v = uv[name];
             data[offset] = v.red;
@@ -86,7 +95,10 @@ var initUniformParsers = __esm(() => {
     },
     {
       type: "vec3<f32>",
-      test: __name((i) => i.type === "vec3<f32>" && i.size === 1 && i.value.red !== void 0, "test"),
+      test: __name(
+        (uniform) => uniform.type === "vec3<f32>" && uniform.size === 1 && uniform.value.red !== void 0,
+        "test",
+      ),
       ubo: `
             v = uv[name];
             data[offset] = v.red;

@@ -1,74 +1,78 @@
 var charStringEncodeCache = typeof WeakMap == "function" && new WeakMap();
-opentypeEncode.CHARSTRING = function (i) {
+opentypeEncode.CHARSTRING = function (charString) {
   if (charStringEncodeCache) {
-    var e = charStringEncodeCache.get(i);
-    if (e !== void 0) return e;
+    var cached = charStringEncodeCache.get(charString);
+    if (cached !== void 0) return cached;
   }
-  for (var t = [], length = i.length, a = 0; a < length; a += 1) {
-    var s = i[a];
-    t = t.concat(opentypeEncode[s.type](s.value));
+  for (var bytes = [], length = charString.length, i = 0; i < length; i += 1) {
+    var command = charString[i];
+    bytes = bytes.concat(opentypeEncode[command.type](command.value));
   }
   if (charStringEncodeCache) {
-    charStringEncodeCache.set(i, t);
+    charStringEncodeCache.set(charString, bytes);
   }
-  return t;
+  return bytes;
 };
-opentypeSizeOf.CHARSTRING = function (i) {
-  return opentypeEncode.CHARSTRING(i).length;
+opentypeSizeOf.CHARSTRING = function (charString) {
+  return opentypeEncode.CHARSTRING(charString).length;
 };
-opentypeEncode.OBJECT = function (i) {
-  var e = opentypeEncode[i.type];
-  check.argument(e !== void 0, "No encoding function for type " + i.type);
-  return e(i.value);
+opentypeEncode.OBJECT = function (object) {
+  var encoder = opentypeEncode[object.type];
+  check.argument(encoder !== void 0, "No encoding function for type " + object.type);
+  return encoder(object.value);
 };
-opentypeSizeOf.OBJECT = function (i) {
-  var e = opentypeSizeOf[i.type];
-  check.argument(e !== void 0, "No sizeOf function for type " + i.type);
-  return e(i.value);
+opentypeSizeOf.OBJECT = function (object) {
+  var sizer = opentypeSizeOf[object.type];
+  check.argument(sizer !== void 0, "No sizeOf function for type " + object.type);
+  return sizer(object.value);
 };
-opentypeEncode.TABLE = function (i) {
-  for (var e = [], length = i.fields.length, r = [], a = [], s = 0; s < length; s += 1) {
-    var o = i.fields[s];
-    var d = opentypeEncode[o.type];
-    check.argument(d !== void 0, "No encoding function for field type " + o.type + " (" + o.name + ")");
-    var c = i[o.name];
-    if (c === void 0) {
-      c = o.value;
+opentypeEncode.TABLE = function (table) {
+  for (
+    var bytes = [], length = table.fields.length, subtableBytes = [], subtableOffsets = [], fieldIndex = 0;
+    fieldIndex < length;
+    fieldIndex += 1
+  ) {
+    var field = table.fields[fieldIndex];
+    var encoder = opentypeEncode[field.type];
+    check.argument(encoder !== void 0, "No encoding function for field type " + field.type + " (" + field.name + ")");
+    var fieldValue = table[field.name];
+    if (fieldValue === void 0) {
+      fieldValue = field.value;
     }
-    var f = d(c);
-    if (o.type === "TABLE") {
-      a.push(e.length);
-      e = e.concat([0, 0]);
-      r.push(f);
+    var encodedValue = encoder(fieldValue);
+    if (field.type === "TABLE") {
+      subtableOffsets.push(bytes.length);
+      bytes = bytes.concat([0, 0]);
+      subtableBytes.push(encodedValue);
     } else {
-      e = e.concat(f);
+      bytes = bytes.concat(encodedValue);
     }
   }
-  for (var l = 0; l < r.length; l += 1) {
-    var b = a[l];
-    var _ = e.length;
-    check.argument(_ < 65536, "Table " + i.tableName + " too big.");
-    e[b] = _ >> 8;
-    e[b + 1] = _ & 255;
-    e = e.concat(r[l]);
+  for (var i = 0; i < subtableBytes.length; i += 1) {
+    var offsetPosition = subtableOffsets[i];
+    var subtableOffset = bytes.length;
+    check.argument(subtableOffset < 65536, "Table " + table.tableName + " too big.");
+    bytes[offsetPosition] = subtableOffset >> 8;
+    bytes[offsetPosition + 1] = subtableOffset & 255;
+    bytes = bytes.concat(subtableBytes[i]);
   }
-  return e;
+  return bytes;
 };
-opentypeSizeOf.TABLE = function (i) {
-  for (var e = 0, length = i.fields.length, r = 0; r < length; r += 1) {
-    var a = i.fields[r];
-    var s = opentypeSizeOf[a.type];
-    check.argument(s !== void 0, "No sizeOf function for field type " + a.type + " (" + a.name + ")");
-    var o = i[a.name];
-    if (o === void 0) {
-      o = a.value;
+opentypeSizeOf.TABLE = function (table) {
+  for (var size = 0, length = table.fields.length, i = 0; i < length; i += 1) {
+    var field = table.fields[i];
+    var sizer = opentypeSizeOf[field.type];
+    check.argument(sizer !== void 0, "No sizeOf function for field type " + field.type + " (" + field.name + ")");
+    var fieldValue = table[field.name];
+    if (fieldValue === void 0) {
+      fieldValue = field.value;
     }
-    e += s(o);
-    if (a.type === "TABLE") {
-      e += 2;
+    size += sizer(fieldValue);
+    if (field.type === "TABLE") {
+      size += 2;
     }
   }
-  return e;
+  return size;
 };
 opentypeEncode.RECORD = opentypeEncode.TABLE;
 opentypeSizeOf.RECORD = opentypeSizeOf.TABLE;
@@ -78,20 +82,20 @@ opentypeEncode.LITERAL = function (i) {
 opentypeSizeOf.LITERAL = function (i) {
   return i.length;
 };
-function Table(tableName, fields, t) {
+function Table(tableName, fields, values) {
   if (fields.length && (fields[0].name !== "coverageFormat" || fields[0].value === 1))
     for (var i = 0; i < fields.length; i += 1) {
-      var a = fields[i];
-      this[a.name] = a.value;
+      var field = fields[i];
+      this[field.name] = field.value;
     }
   this.tableName = tableName;
   this.fields = fields;
-  if (t)
-    for (var s = Object.keys(t), o = 0; o < s.length; o += 1) {
-      var d = s[o];
-      var c = t[d];
-      if (this[d] !== void 0) {
-        this[d] = c;
+  if (values)
+    for (var keys = Object.keys(values), o = 0; o < keys.length; o += 1) {
+      var key = keys[o];
+      var value = values[key];
+      if (this[key] !== void 0) {
+        this[key] = value;
       }
     }
 }
@@ -102,50 +106,51 @@ Table.prototype.encode = function () {
 Table.prototype.sizeOf = function () {
   return opentypeSizeOf.TABLE(this);
 };
-function ushortList(i, e, t) {
-  if (t === void 0) {
-    t = e.length;
+function ushortList(prefix, values, count) {
+  if (count === void 0) {
+    count = values.length;
   }
-  var r = new Array(e.length + 1);
-  r[0] = { name: i + "Count", type: "USHORT", value: t };
-  for (var a = 0; a < e.length; a++) r[a + 1] = { name: i + a, type: "USHORT", value: e[a] };
-  return r;
+  var fieldList = new Array(values.length + 1);
+  fieldList[0] = { name: prefix + "Count", type: "USHORT", value: count };
+  for (var i = 0; i < values.length; i++) fieldList[i + 1] = { name: prefix + i, type: "USHORT", value: values[i] };
+  return fieldList;
 }
 __name(ushortList, "ushortList");
-function tableList(i, e, t) {
-  var length = e.length;
-  var a = new Array(length + 1);
-  a[0] = { name: i + "Count", type: "USHORT", value: length };
-  for (var s = 0; s < length; s++) a[s + 1] = { name: i + s, type: "TABLE", value: t(e[s], s) };
-  return a;
+function tableList(prefix, items, buildTable) {
+  var length = items.length;
+  var fieldList = new Array(length + 1);
+  fieldList[0] = { name: prefix + "Count", type: "USHORT", value: length };
+  for (var i = 0; i < length; i++)
+    fieldList[i + 1] = { name: prefix + i, type: "TABLE", value: buildTable(items[i], i) };
+  return fieldList;
 }
 __name(tableList, "tableList");
-function recordList(i, e, t) {
-  var length = e.length;
-  var a = [];
-  a[0] = { name: i + "Count", type: "USHORT", value: length };
-  for (var s = 0; s < length; s++) a = a.concat(t(e[s], s));
-  return a;
+function recordList(prefix, items, buildRecord) {
+  var length = items.length;
+  var fieldList = [];
+  fieldList[0] = { name: prefix + "Count", type: "USHORT", value: length };
+  for (var i = 0; i < length; i++) fieldList = fieldList.concat(buildRecord(items[i], i));
+  return fieldList;
 }
 __name(recordList, "recordList");
-function Coverage(i) {
-  if (i.format === 1) {
+function Coverage(coverage) {
+  if (coverage.format === 1) {
     Table.call(
       this,
       "coverageTable",
-      [{ name: "coverageFormat", type: "USHORT", value: 1 }].concat(ushortList("glyph", i.glyphs)),
+      [{ name: "coverageFormat", type: "USHORT", value: 1 }].concat(ushortList("glyph", coverage.glyphs)),
     );
   } else {
-    if (i.format === 2) {
+    if (coverage.format === 2) {
       Table.call(
         this,
         "coverageTable",
         [{ name: "coverageFormat", type: "USHORT", value: 2 }].concat(
-          recordList("rangeRecord", i.ranges, function (e) {
+          recordList("rangeRecord", coverage.ranges, function (range) {
             return [
-              { name: "startGlyphID", type: "USHORT", value: e.start },
-              { name: "endGlyphID", type: "USHORT", value: e.end },
-              { name: "startCoverageIndex", type: "USHORT", value: e.index },
+              { name: "startGlyphID", type: "USHORT", value: range.start },
+              { name: "endGlyphID", type: "USHORT", value: range.end },
+              { name: "startCoverageIndex", type: "USHORT", value: range.index },
             ];
           }),
         ),
@@ -158,18 +163,21 @@ function Coverage(i) {
 __name(Coverage, "Coverage");
 Coverage.prototype = Object.create(Table.prototype);
 Coverage.prototype.constructor = Coverage;
-function ScriptList(i) {
+function ScriptList(scriptRecords) {
   Table.call(
     this,
     "scriptListTable",
-    recordList("scriptRecord", i, function (e, t) {
-      var script = e.script;
+    recordList("scriptRecord", scriptRecords, function (scriptRecord, index) {
+      var script = scriptRecord.script;
       var defaultLangSys = script.defaultLangSys;
-      check.assert(!!defaultLangSys, "Unable to write GSUB: script " + e.tag + " has no default language system.");
+      check.assert(
+        !!defaultLangSys,
+        "Unable to write GSUB: script " + scriptRecord.tag + " has no default language system.",
+      );
       return [
-        { name: "scriptTag" + t, type: "TAG", value: e.tag },
+        { name: "scriptTag" + index, type: "TAG", value: scriptRecord.tag },
         {
-          name: "script" + t,
+          name: "script" + index,
           type: "TABLE",
           value: new Table(
             "scriptTable",
@@ -186,12 +194,12 @@ function ScriptList(i) {
                 ),
               },
             ].concat(
-              recordList("langSys", script.langSysRecords, function (s, o) {
-                var langSys = s.langSys;
+              recordList("langSys", script.langSysRecords, function (langSysRecord, index) {
+                var langSys = langSysRecord.langSys;
                 return [
-                  { name: "langSysTag" + o, type: "TAG", value: s.tag },
+                  { name: "langSysTag" + index, type: "TAG", value: langSysRecord.tag },
                   {
-                    name: "langSys" + o,
+                    name: "langSys" + index,
                     type: "TABLE",
                     value: new Table(
                       "langSys",
@@ -213,16 +221,16 @@ function ScriptList(i) {
 __name(ScriptList, "ScriptList");
 ScriptList.prototype = Object.create(Table.prototype);
 ScriptList.prototype.constructor = ScriptList;
-function FeatureList(i) {
+function FeatureList(featureRecords) {
   Table.call(
     this,
     "featureListTable",
-    recordList("featureRecord", i, function (e, t) {
-      var feature = e.feature;
+    recordList("featureRecord", featureRecords, function (featureRecord, index) {
+      var feature = featureRecord.feature;
       return [
-        { name: "featureTag" + t, type: "TAG", value: e.tag },
+        { name: "featureTag" + index, type: "TAG", value: featureRecord.tag },
         {
-          name: "feature" + t,
+          name: "feature" + index,
           type: "TABLE",
           value: new Table(
             "featureTable",
@@ -238,19 +246,19 @@ function FeatureList(i) {
 __name(FeatureList, "FeatureList");
 FeatureList.prototype = Object.create(Table.prototype);
 FeatureList.prototype.constructor = FeatureList;
-function LookupList(i, e) {
+function LookupList(lookups, subtableBuilders) {
   Table.call(
     this,
     "lookupListTable",
-    tableList("lookup", i, function (t) {
-      var r = e[t.lookupType];
-      check.assert(!!r, "Unable to write GSUB lookup type " + t.lookupType + " tables.");
+    tableList("lookup", lookups, function (lookup) {
+      var buildSubtable = subtableBuilders[lookup.lookupType];
+      check.assert(!!buildSubtable, "Unable to write GSUB lookup type " + lookup.lookupType + " tables.");
       return new Table(
         "lookupTable",
         [
-          { name: "lookupType", type: "USHORT", value: t.lookupType },
-          { name: "lookupFlag", type: "USHORT", value: t.lookupFlag },
-        ].concat(tableList("subtable", t.subtables, r)),
+          { name: "lookupType", type: "USHORT", value: lookup.lookupType },
+          { name: "lookupFlag", type: "USHORT", value: lookup.lookupFlag },
+        ].concat(tableList("subtable", lookup.subtables, buildSubtable)),
       );
     }),
   );

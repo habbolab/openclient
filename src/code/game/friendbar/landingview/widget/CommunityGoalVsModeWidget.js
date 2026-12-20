@@ -22,17 +22,17 @@ var CommunityGoalVsModeWidget = class CommunityGoalVsModeWidget extends Communit
     if (communityProgress == null) return 0;
     let NEEDLE_LEVELS = CommunityGoalVsModeWidget.NEEDLE_LEVELS;
     let NEEDLE_FRAMES = CommunityGoalVsModeWidget.NEEDLE_FRAMES;
-    let a = NEEDLE_LEVELS[0] ?? 0;
-    let s = NEEDLE_LEVELS[NEEDLE_LEVELS.length - 1] ?? 0;
-    if (communityProgress.communityHighestAchievedLevel <= a) return Math.round(NEEDLE_FRAMES[0] ?? 0);
-    if (communityProgress.communityHighestAchievedLevel >= s)
+    let lowestLevel = NEEDLE_LEVELS[0] ?? 0;
+    let highestLevel = NEEDLE_LEVELS[NEEDLE_LEVELS.length - 1] ?? 0;
+    if (communityProgress.communityHighestAchievedLevel <= lowestLevel) return Math.round(NEEDLE_FRAMES[0] ?? 0);
+    if (communityProgress.communityHighestAchievedLevel >= highestLevel)
       return Math.round(NEEDLE_FRAMES[NEEDLE_FRAMES.length - 1] ?? 0);
-    let o = communityProgress.scoreRemainingUntilNextLevel < 0 ? -1 : 1;
+    let direction = communityProgress.scoreRemainingUntilNextLevel < 0 ? -1 : 1;
     let communityHighestAchievedLevel = communityProgress.communityHighestAchievedLevel;
     let index = NEEDLE_LEVELS.indexOf(communityHighestAchievedLevel);
-    let index2 = NEEDLE_LEVELS.indexOf(communityHighestAchievedLevel + o);
-    let l = NEEDLE_FRAMES[index] ?? 0;
-    let b = Math.abs((NEEDLE_FRAMES[index2] ?? l) - l);
-    return Math.round(l + (communityProgress.percentCompletionTowardsNextLevel / 100) * b * o);
+    let index2 = NEEDLE_LEVELS.indexOf(communityHighestAchievedLevel + direction);
+    let baseFrame = NEEDLE_FRAMES[index] ?? 0;
+    let frameSpan = Math.abs((NEEDLE_FRAMES[index2] ?? baseFrame) - baseFrame);
+    return Math.round(baseFrame + (communityProgress.percentCompletionTowardsNextLevel / 100) * frameSpan * direction);
   }
 };

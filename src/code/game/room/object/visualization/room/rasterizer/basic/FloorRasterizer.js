@@ -2,34 +2,34 @@ var FloorRasterizer = class extends PlaneRasterizer {
   static {
     __name(this, "FloorRasterizer");
   }
-  isStaticForNormal(e, t, r, a) {
-    let plane = this.getPlane(e) ?? this.getPlane(PlaneRasterizer.DEFAULT_TYPE);
-    return plane instanceof FloorPlane && plane.isStaticForNormal(t, r, a);
+  isStaticForNormal(type, size, normal, a) {
+    let plane = this.getPlane(type) ?? this.getPlane(PlaneRasterizer.DEFAULT_TYPE);
+    return plane instanceof FloorPlane && plane.isStaticForNormal(size, normal, a);
   }
   initializePlanes() {
-    let e = this.data?.child("floors") ?? null;
-    if (e?.length() != null && e.length() > 0) {
-      this.parseFloors(e.toArray()[0]);
+    let floors = this.data?.child("floors") ?? null;
+    if (floors?.length() != null && floors.length() > 0) {
+      this.parseFloors(floors.toArray()[0]);
     }
   }
-  render(bitmapData, t, r, a, s, vector3d, d, c = 0, f = 0, l = 0, b = 0, _ = 0) {
-    let u = this.getPlane(t);
-    if (u == null) {
-      u = this.getPlane(PlaneRasterizer.DEFAULT_TYPE);
+  render(bitmapData, type, width, height, size, vector3d, d, c = 0, f = 0, l = 0, b = 0, _ = 0) {
+    let plane = this.getPlane(type);
+    if (plane == null) {
+      plane = this.getPlane(PlaneRasterizer.DEFAULT_TYPE);
     }
-    if (u == null) return null;
-    let p = u.render(bitmapData, r, a, s, vector3d, d, c, f);
-    return p != null ? new PlaneBitmapData(p, -1) : null;
+    if (plane == null) return null;
+    let renderedBitmap = plane.render(bitmapData, width, height, size, vector3d, d, c, f);
+    return renderedBitmap != null ? new PlaneBitmapData(renderedBitmap, -1) : null;
   }
-  parseFloors(e) {
-    if (e != null)
-      for (let t of e.child("floor").toArray()) {
-        let r = t;
-        let a = String(r.attribute("id") ?? "");
-        if (a.length === 0) continue;
+  parseFloors(floors) {
+    if (floors != null)
+      for (let floorNode of floors.child("floor").toArray()) {
+        let floor = floorNode;
+        let id = String(floor.attribute("id") ?? "");
+        if (id.length === 0) continue;
         let floorPlane = new FloorPlane();
-        this.parseVisualizations(floorPlane, r.child("visualization").toArray());
-        if (!this.addPlane(a, floorPlane)) {
+        this.parseVisualizations(floorPlane, floor.child("visualization").toArray());
+        if (!this.addPlane(id, floorPlane)) {
           floorPlane.dispose();
         }
       }

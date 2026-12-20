@@ -33,7 +33,7 @@ var PagedTableView = class PagedTableView {
     this.closeButton.addEventListener(WindowMouseEvent.CLICK, this.onClose);
     this.hide();
   }
-  onClose = __name((e) => {
+  onClose = __name((event) => {
     this.hide();
   }, "onClose");
   hide() {
@@ -52,89 +52,91 @@ var PagedTableView = class PagedTableView {
   isShowing() {
     return this._window.parent != null;
   }
-  onLastPageClick = __name((e) => {
-    let t = this.calculateLastPage();
-    if (t !== -1) {
-      this.requestPage(t);
+  onLastPageClick = __name((event) => {
+    let lastPage = this.calculateLastPage();
+    if (lastPage !== -1) {
+      this.requestPage(lastPage);
     }
   }, "onLastPageClick");
-  onNextPageClick = __name((e) => {
-    let t = this.currentPage();
-    if (t !== -1) {
-      this.requestPage(t + 1);
+  onNextPageClick = __name((event) => {
+    let currentPage = this.currentPage();
+    if (currentPage !== -1) {
+      this.requestPage(currentPage + 1);
     }
   }, "onNextPageClick");
-  onPreviousPageClick = __name((e) => {
-    let t = this.currentPage();
-    if (t !== -1) {
-      this.requestPage(t - 1);
+  onPreviousPageClick = __name((event) => {
+    let currentPage = this.currentPage();
+    if (currentPage !== -1) {
+      this.requestPage(currentPage - 1);
     }
   }, "onPreviousPageClick");
-  onFirstPageClick = __name((e) => {
+  onFirstPageClick = __name((event) => {
     this.requestPage(1);
   }, "onFirstPageClick");
-  onRefreshClick = __name((e) => {
-    let t = this.currentPage();
-    if (t !== -1) {
-      this.requestPage(t);
+  onRefreshClick = __name((event) => {
+    let currentPage = this.currentPage();
+    if (currentPage !== -1) {
+      this.requestPage(currentPage);
     }
   }, "onRefreshClick");
-  onPageInputClickAway = __name((e) => {
+  onPageInputClickAway = __name((event) => {
     this.navigateToInputPage();
   }, "onPageInputClickAway");
-  onPageInputDown = __name((e) => {
-    if (e.keyCode === 13) {
+  onPageInputDown = __name((event) => {
+    if (event.keyCode === 13) {
       this.navigateToInputPage();
     }
   }, "onPageInputDown");
   navigateToInputPage() {
-    let e = Number(this.pageNumberInput.text) | 0;
-    let t = this.calculateLastPage();
-    if (e < 1) {
-      e = 1;
-      this.pageNumberInput.text = String(e);
+    let pageNumber = Number(this.pageNumberInput.text) | 0;
+    let lastPage = this.calculateLastPage();
+    if (pageNumber < 1) {
+      pageNumber = 1;
+      this.pageNumberInput.text = String(pageNumber);
     } else {
-      if (e > t) {
-        e = t;
-        this.pageNumberInput.text = String(e);
+      if (pageNumber > lastPage) {
+        pageNumber = lastPage;
+        this.pageNumberInput.text = String(pageNumber);
       }
     }
-    let r = this.currentPage();
-    if (r !== -1 && e !== r) {
-      this.requestPage(e);
+    let currentPage = this.currentPage();
+    if (currentPage !== -1 && pageNumber !== currentPage) {
+      this.requestPage(pageNumber);
     }
   }
-  canRequestNewPage(e) {
+  canRequestNewPage(isSamePage) {
     let timer = getTimer();
     return !(
       this._lastPageRequestTime > timer - this.requestPageRatelimit() ||
-      (this._samePageTimeout && e && this._lastPageRequestTime > timer - PagedTableView.REQUEST_SAME_PAGE_TIMEOUT)
+      (this._samePageTimeout &&
+        isSamePage &&
+        this._lastPageRequestTime > timer - PagedTableView.REQUEST_SAME_PAGE_TIMEOUT)
     );
   }
-  loc(e) {
-    return this._localizations.getLocalization(e, e);
+  loc(key) {
+    return this._localizations.getLocalization(key, key);
   }
   onPageRequested() {
     this._loadingIcon?.setVisible(this.loadingIconWindow, true);
   }
   onPageLoaded() {
     this._loadingIcon?.setVisible(this.loadingIconWindow, false);
-    let e = this.currentPage();
-    if (e === this._pendingPageIndex) {
+    let currentPage = this.currentPage();
+    if (currentPage === this._pendingPageIndex) {
       this._pendingPageIndex = -1;
     }
-    let t = this.calculateLastPage();
-    RoomEventsUtil.disableSection(this.firstPageButton, e <= 1);
-    RoomEventsUtil.disableSection(this.previousPageButton, e <= 1);
-    RoomEventsUtil.disableSection(this.nextPageButton, e >= t);
-    RoomEventsUtil.disableSection(this.lastPageButton, e >= t);
-    let a = this.loc(this.pagingTextKey()).split("%page%");
-    if (a.length === 2) {
-      let s = a[0];
-      let o = a[1];
-      this.pageTextStart.text = s.replace("%entries_count%", String(this.totalEntries()));
-      this.pageTextEnd.text = o.replace("%page_count%", String(t));
-      this.pageNumberInput.text = String(e);
+    let lastPage = this.calculateLastPage();
+    RoomEventsUtil.disableSection(this.firstPageButton, currentPage <= 1);
+    RoomEventsUtil.disableSection(this.previousPageButton, currentPage <= 1);
+    RoomEventsUtil.disableSection(this.nextPageButton, currentPage >= lastPage);
+    RoomEventsUtil.disableSection(this.lastPageButton, currentPage >= lastPage);
+    let parts = this.loc(this.pagingTextKey()).split("%page%");
+    if (parts.length === 2) {
+      let textStart = parts[0];
+      let textEnd = parts[1];
+      this.pageTextStart.text = textStart.replace("%entries_count%", String(this.totalEntries()));
+      this.pageTextEnd.text = textEnd.replace("%page_count%", String(lastPage));
+      this.pageNumberInput.text = String(currentPage);
     }
   }
   createTable() {}

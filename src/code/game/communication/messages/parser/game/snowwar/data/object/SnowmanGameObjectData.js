@@ -3,8 +3,8 @@ var SnowmanGameObjectData = class SnowmanGameObjectData extends SnowWarGameObjec
     __name(this, "SnowmanGameObjectData");
   }
   static NUMBER_OF_VARIABLES = 12;
-  parse(e) {
-    this.parseVariables(e, SnowmanGameObjectData.NUMBER_OF_VARIABLES);
+  parse(wrapper) {
+    this.parseVariables(wrapper, SnowmanGameObjectData.NUMBER_OF_VARIABLES);
     parseSnowmanOutcome(this.getVariable(11));
   }
   get snowmanLocationX() {

@@ -20,12 +20,12 @@ var RewardTrackTaskListView = class {
   _shouldAnimate = false;
   _disposed = false;
   initializeFilters() {
-    let e = this.tabSelection.removeListItemAt(0);
-    let t = this.tabSelection.removeListItemAt(0);
-    let r = this.tabSelection.removeListItemAt(0);
+    let allTab = this.tabSelection.removeListItemAt(0);
+    let inProgressTab = this.tabSelection.removeListItemAt(0);
+    let completedTab = this.tabSelection.removeListItemAt(0);
     this._filterButtons.push(
       new RewardTrackTaskFilterButtonView(
-        e,
+        allTab,
         RewardTrackTaskFilter.ALL,
         "reward_track.tasks.tab.all_tasks",
         this,
@@ -34,7 +34,7 @@ var RewardTrackTaskListView = class {
     );
     this._filterButtons.push(
       new RewardTrackTaskFilterButtonView(
-        t,
+        inProgressTab,
         RewardTrackTaskFilter.IN_PROGRESS,
         "reward_track.tasks.tab.in_progress",
         this,
@@ -43,19 +43,19 @@ var RewardTrackTaskListView = class {
     );
     this._filterButtons.push(
       new RewardTrackTaskFilterButtonView(
-        r,
+        completedTab,
         RewardTrackTaskFilter.COMPLETED,
         "reward_track.tasks.tab.completed",
         this,
         this._theme,
       ),
     );
-    for (let a of this._filterButtons) this.tabSelection.addListItem(a.window);
+    for (let filterButton of this._filterButtons) this.tabSelection.addListItem(filterButton.window);
     this.refreshFilterButtons();
   }
   initializeTasks() {
-    for (let e of this._track.tasks)
-      this._rowViews.push(new RewardTrackTaskRowView(this._taskTemplate, this._controller, this, e, this._theme));
+    for (let task of this._track.tasks)
+      this._rowViews.push(new RewardTrackTaskRowView(this._taskTemplate, this._controller, this, task, this._theme));
     this.applyFilter();
     this.refresh(false);
   }
@@ -84,22 +84,22 @@ var RewardTrackTaskListView = class {
     this._shouldAnimate = shouldAnimate;
     this.refreshTasksCompletion();
     this.refreshPremiumInfo();
-    for (let t of this._rowViews) t.refresh(shouldAnimate);
+    for (let rowView of this._rowViews) rowView.refresh(shouldAnimate);
     if (this._selectedTask !== null) {
       this.attachWindow.refresh(shouldAnimate);
     }
     this.applyFilter();
   }
-  taskProgressUpdated(rewardTrackTask, t, r, shouldAnimate) {
+  taskProgressUpdated(rewardTrackTask, hadProgress, wasComplete, shouldAnimate) {
     this._shouldAnimate = shouldAnimate;
     let rowView = this.getRowView(rewardTrackTask);
     if (rowView !== null) {
       rowView.refresh(shouldAnimate);
     }
-    if (r !== rewardTrackTask.isComplete) {
+    if (wasComplete !== rewardTrackTask.isComplete) {
       this.refreshTasksCompletion();
     }
-    if (this.hasFilterMembershipChanged(rewardTrackTask, t, r)) {
+    if (this.hasFilterMembershipChanged(rewardTrackTask, hadProgress, wasComplete)) {
       this.applyFilter();
     }
     if (this._selectedTask === rewardTrackTask) {
@@ -110,22 +110,22 @@ var RewardTrackTaskListView = class {
     this.refreshPremiumInfo();
   }
   update(e) {
-    for (let t of this._rowViews) t.update(e);
+    for (let rowView of this._rowViews) rowView.update(e);
     this.attachWindow.update(e);
   }
   applyFilter() {
     this.tasksList.removeListItems();
-    let e = null;
-    for (let t of this._rowViews)
-      if (this.matchesFilter(t.task)) {
-        this.tasksList.addListItem(t.window);
-        if (e === null) {
-          e = t.task;
+    let firstTask = null;
+    for (let rowView of this._rowViews)
+      if (this.matchesFilter(rowView.task)) {
+        this.tasksList.addListItem(rowView.window);
+        if (firstTask === null) {
+          firstTask = rowView.task;
         }
       }
     if (this._selectedTask === null || !this.matchesFilter(this._selectedTask)) {
-      if (e !== null) {
-        this.selectTask(e);
+      if (firstTask !== null) {
+        this.selectTask(firstTask);
       } else {
         this.clearSelectedTask();
         this.attachWindow.clear();
@@ -148,15 +148,15 @@ var RewardTrackTaskListView = class {
         ? rewardTrackTask.isComplete
         : true;
   }
-  hasFilterMembershipChanged(rewardTrackTask, t, r) {
+  hasFilterMembershipChanged(rewardTrackTask, hadProgress, wasComplete) {
     return this._filter === RewardTrackTaskFilter.IN_PROGRESS
-      ? t !== rewardTrackTask.hasProgress || r !== rewardTrackTask.isComplete
+      ? hadProgress !== rewardTrackTask.hasProgress || wasComplete !== rewardTrackTask.isComplete
       : this._filter === RewardTrackTaskFilter.COMPLETED
-        ? r !== rewardTrackTask.isComplete
+        ? wasComplete !== rewardTrackTask.isComplete
         : false;
   }
   getRowView(rewardTrackTask) {
-    for (let t of this._rowViews) if (t.task === rewardTrackTask) return t;
+    for (let rowView of this._rowViews) if (rowView.task === rewardTrackTask) return rowView;
     return null;
   }
   refreshTasksCompletion() {
@@ -174,7 +174,8 @@ var RewardTrackTaskListView = class {
     this.rewardInfoNotPremium.visible = this._track.hasPremiumConfig && !this._track.premium;
   }
   refreshFilterButtons() {
-    for (let e of this._filterButtons) e.setActive(e.window === this._filterButtons[this._filter].window);
+    for (let filterButton of this._filterButtons)
+      filterButton.setActive(filterButton.window === this._filterButtons[this._filter].window);
   }
   onGetPremiumClicked = __name(() => {
     this._controller.openPremiumPurchaseConfirmation(this._track);

@@ -1,6 +1,6 @@
 var RoomEngineZoomEvent = class RoomEngineZoomEvent extends RoomEngineEvent {
-  constructor(t, level, isFlipForced = false, s = false, o = false) {
-    super(RoomEngineZoomEvent.ROOM_ZOOM, t, s, o);
+  constructor(roomId, level, isFlipForced = false, bubbles = false, cancelable = false) {
+    super(RoomEngineZoomEvent.ROOM_ZOOM, roomId, bubbles, cancelable);
     this._level = level;
     this._isFlipForced = isFlipForced;
   }

@@ -4,38 +4,38 @@ var ShiftJisCodec = class {
   }
   static _encoding = null;
   static _shiftJisDecoder = new TextDecoder("shift_jis");
-  static decode(e) {
-    return this._shiftJisDecoder.decode(e);
+  static decode(bytes) {
+    return this._shiftJisDecoder.decode(bytes);
   }
-  static encode(e) {
-    let t = [];
-    for (let r of e) {
-      let a = r.codePointAt(0);
-      if (a <= 127) {
-        t.push(a);
+  static encode(text) {
+    let encodedBytes = [];
+    for (let character of text) {
+      let codePoint = character.codePointAt(0);
+      if (codePoint <= 127) {
+        encodedBytes.push(codePoint);
         continue;
       }
-      if (a >= 65377 && a <= 65439) {
-        t.push(a - 65377 + 161);
+      if (codePoint >= 65377 && codePoint <= 65439) {
+        encodedBytes.push(codePoint - 65377 + 161);
         continue;
       }
-      if (a === 165) {
-        t.push(92);
+      if (codePoint === 165) {
+        encodedBytes.push(92);
         continue;
       }
-      if (a === 8254) {
-        t.push(126);
+      if (codePoint === 8254) {
+        encodedBytes.push(126);
         continue;
       }
       this._encoding ??= this.buildShiftJisEncodeTable();
-      let s = this._encoding.get(r);
-      if (s == null) {
-        t.push(63);
+      let shiftJisCode = this._encoding.get(character);
+      if (shiftJisCode == null) {
+        encodedBytes.push(63);
       } else {
-        t.push(s >> 8, s & 255);
+        encodedBytes.push(shiftJisCode >> 8, shiftJisCode & 255);
       }
     }
-    return Uint8Array.from(t);
+    return Uint8Array.from(encodedBytes);
   }
   static buildShiftJisEncodeTable() {
     let map = new Map();
@@ -46,9 +46,9 @@ var ShiftJisCodec = class {
         for (let j = 64; j <= 252; j++) {
           if (j === 127) continue;
           uint8Array[1] = j;
-          let s = this._shiftJisDecoder.decode(uint8Array);
-          if (s.length === 1 && s !== "\uFFFD" && !map.has(s)) {
-            map.set(s, (i << 8) | j);
+          let decodedCharacter = this._shiftJisDecoder.decode(uint8Array);
+          if (decodedCharacter.length === 1 && decodedCharacter !== "\uFFFD" && !map.has(decodedCharacter)) {
+            map.set(decodedCharacter, (i << 8) | j);
           }
         }
       }

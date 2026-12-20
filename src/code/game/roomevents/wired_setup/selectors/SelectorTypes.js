@@ -25,8 +25,8 @@ var SelectorTypes = class {
     this._types.push(new UsersWithVariable());
     this._types.push(new RemoteSelector());
   }
-  getElementByCode(e) {
-    for (let t of this._types) if (t.code === e) return t;
+  getElementByCode(code) {
+    for (let type of this._types) if (type.code === code) return type;
     return null;
   }
   getKey() {

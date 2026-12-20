@@ -8,10 +8,10 @@ var AnimationFrameData = class {
   _randomX;
   _randomY;
   _repeats;
-  constructor(e, t, r, randomX, randomY, repeats) {
-    this._id = e;
-    this._x = t;
-    this._y = r;
+  constructor(id, x, y, randomX, randomY, repeats) {
+    this._id = id;
+    this._x = x;
+    this._y = y;
     this._randomX = randomX;
     this._randomY = randomY;
     this._repeats = repeats;
@@ -22,10 +22,10 @@ var AnimationFrameData = class {
   hasDirectionalOffsets() {
     return false;
   }
-  getX(e) {
+  getX(direction) {
     return this._x;
   }
-  getY(e) {
+  getY(direction) {
     return this._y;
   }
   get x() {

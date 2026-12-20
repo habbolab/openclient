@@ -40,19 +40,19 @@ var QuestionParser = class {
     this._question.set("number", wrapper.readInteger());
     this._question.set("type", wrapper.readInteger());
     this._question.set("content", wrapper.readString());
-    let t = this._question.get("type");
-    if (t === 1 || t === 2) {
+    let questionType = this._question.get("type");
+    if (questionType === 1 || questionType === 2) {
       this._question.set("selection_min", wrapper.readInteger());
-      let r = wrapper.readInteger();
-      let a = [];
-      let s = [];
-      this._question.set("selections", a);
-      this._question.set("selection_values", s);
-      this._question.set("selection_count", r);
-      this._question.set("selection_max", r);
-      for (let i = 0; i < r; i++) {
-        s.push(wrapper.readString());
-        a.push(wrapper.readString());
+      let selectionCount = wrapper.readInteger();
+      let selections = [];
+      let selectionValues = [];
+      this._question.set("selections", selections);
+      this._question.set("selection_values", selectionValues);
+      this._question.set("selection_count", selectionCount);
+      this._question.set("selection_max", selectionCount);
+      for (let i = 0; i < selectionCount; i++) {
+        selectionValues.push(wrapper.readString());
+        selections.push(wrapper.readString());
       }
     }
     return true;

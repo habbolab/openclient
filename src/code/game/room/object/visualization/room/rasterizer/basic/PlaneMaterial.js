@@ -7,46 +7,55 @@ var PlaneMaterial = class PlaneMaterial {
   _planeMaterialItems = [];
   _isCached = false;
   dispose() {
-    for (let e of this._planeMaterialItems) e.dispose();
+    for (let planeMaterialItem of this._planeMaterialItems) planeMaterialItem.dispose();
     this._planeMaterialItems = [];
   }
   clearCache() {
     if (this._isCached) {
-      for (let e of this._planeMaterialItems) e.clearCache();
+      for (let planeMaterialItem of this._planeMaterialItems) planeMaterialItem.clearCache();
       this._isCached = false;
     }
   }
   addMaterialCellMatrix(
-    e,
-    t,
-    r,
-    a = PlaneMaterial.MIN_NORMAL_COORDINATE_VALUE,
-    s = PlaneMaterial.MAX_NORMAL_COORDINATE_VALUE,
-    o = PlaneMaterial.MIN_NORMAL_COORDINATE_VALUE,
-    d = PlaneMaterial.MAX_NORMAL_COORDINATE_VALUE,
+    columnCount,
+    repeatMode,
+    alignMode,
+    normalMinX = PlaneMaterial.MIN_NORMAL_COORDINATE_VALUE,
+    normalMaxX = PlaneMaterial.MAX_NORMAL_COORDINATE_VALUE,
+    normalMinY = PlaneMaterial.MIN_NORMAL_COORDINATE_VALUE,
+    normalMaxY = PlaneMaterial.MAX_NORMAL_COORDINATE_VALUE,
   ) {
-    let planeMaterialCellMatrix = new PlaneMaterialCellMatrix(e, t, r, a, s, o, d);
+    let planeMaterialCellMatrix = new PlaneMaterialCellMatrix(
+      columnCount,
+      repeatMode,
+      alignMode,
+      normalMinX,
+      normalMaxX,
+      normalMinY,
+      normalMaxY,
+    );
     this._planeMaterialItems.push(planeMaterialCellMatrix);
     return planeMaterialCellMatrix;
   }
   getMaterialCellMatrix(vector3d) {
     if (vector3d == null) return null;
-    for (let t of this._planeMaterialItems)
+    for (let matrix of this._planeMaterialItems)
       if (
-        vector3d.x >= t.normalMinX &&
-        vector3d.x <= t.normalMaxX &&
-        vector3d.y >= t.normalMinY &&
-        vector3d.y <= t.normalMaxY
+        vector3d.x >= matrix.normalMinX &&
+        vector3d.x <= matrix.normalMaxX &&
+        vector3d.y >= matrix.normalMinY &&
+        vector3d.y <= matrix.normalMaxY
       )
-        return t;
+        return matrix;
     return null;
   }
-  render(bitmapData, t, r, vector3d, s, o, d, c) {
-    t = Math.max(1, t);
-    r = Math.max(1, r);
+  render(bitmapData, width, height, vector3d, s, offsetX, offsetY, c) {
+    width = Math.max(1, width);
+    height = Math.max(1, height);
     let materialCellMatrix = this.getMaterialCellMatrix(vector3d);
     return materialCellMatrix != null
-      ? ((this._isCached = true), materialCellMatrix.render(bitmapData, t, r, vector3d, s, o, d, c))
+      ? ((this._isCached = true),
+        materialCellMatrix.render(bitmapData, width, height, vector3d, s, offsetX, offsetY, c))
       : null;
   }
 };

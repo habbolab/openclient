@@ -31,9 +31,13 @@ var ExternalImageWidgetHandler = class {
     ) {
       this._widget?.showWithFurniID(event.objectId);
     }
-    let t = event;
-    if (t == null) return;
-    let roomObject = this._container.roomEngine.getRoomObject(t.roomId, t.objectId, t.category);
+    let roomEngineEvent = event;
+    if (roomEngineEvent == null) return;
+    let roomObject = this._container.roomEngine.getRoomObject(
+      roomEngineEvent.roomId,
+      roomEngineEvent.objectId,
+      roomEngineEvent.category,
+    );
     switch (event.type) {
       case RoomEngineToWidgetEvent.REQUEST_OPEN_WIDGET:
         if (roomObject != null) {
@@ -45,8 +49,8 @@ var ExternalImageWidgetHandler = class {
         break;
     }
   }
-  deleteCard(e) {
-    this._container?.roomEngine?.deleteRoomObject(e, RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM);
+  deleteCard(objectId) {
+    this._container?.roomEngine?.deleteRoomObject(objectId, RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM);
   }
   isRoomOwner() {
     return this._container?.roomSession?.isRoomOwner ?? false;

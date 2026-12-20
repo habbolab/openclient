@@ -5,8 +5,8 @@ var MysteryBoxKeysUpdateEvent = class MysteryBoxKeysUpdateEvent extends FlashEve
   static MYSTERY_BOX_KEYS_UPDATE = "mbke_update";
   _boxColor;
   _keyColor;
-  constructor(boxColor, keyColor, r = false, a = false) {
-    super(MysteryBoxKeysUpdateEvent.MYSTERY_BOX_KEYS_UPDATE, r, a);
+  constructor(boxColor, keyColor, bubbles = false, cancelable = false) {
+    super(MysteryBoxKeysUpdateEvent.MYSTERY_BOX_KEYS_UPDATE, bubbles, cancelable);
     this._boxColor = boxColor;
     this._keyColor = keyColor;
   }

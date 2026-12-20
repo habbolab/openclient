@@ -1,14 +1,14 @@
 var VariableFxCategoryDefinition = class {
-  constructor(e, runtimeCategory, styles) {
-    this.id = e;
+  constructor(id, runtimeCategory, styles) {
+    this.id = id;
     this.runtimeCategory = runtimeCategory;
     this.styles = styles;
   }
   static {
     __name(this, "VariableFxCategoryDefinition");
   }
-  getStyle(e) {
-    for (let t of this.styles) if (t.id === e) return t;
+  getStyle(styleId) {
+    for (let style of this.styles) if (style.id === styleId) return style;
     return this.styles[0];
   }
 };

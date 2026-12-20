@@ -44,9 +44,9 @@ var WidgetContainerLayout = class WidgetContainerLayout {
   get landingView() {
     return this._landingView;
   }
-  update(e) {
+  update(deltaTime) {
     if (this._window?.visible) {
-      this._movingBackgroundObjects?.update(e);
+      this._movingBackgroundObjects?.update(deltaTime);
     }
   }
   activate() {
@@ -54,14 +54,14 @@ var WidgetContainerLayout = class WidgetContainerLayout {
       this.createWindow();
       this.registerDynamicWidgets();
       this._landingView?.communicationManager?.addHabboConnectionMessageEvent(
-        new CurrentTimingCodeMessageEvent((t) => {
-          this.onTimingCode(t);
+        new CurrentTimingCodeMessageEvent((event) => {
+          this.onTimingCode(event);
         }),
       );
       this._schedulingStr = this._landingView?.getProperty("landing.view.bgtiming") ?? "";
     }
     if (this._window == null) return;
-    for (let t of this._widgets) t.refresh(this._window);
+    for (let widget of this._widgets) widget.refresh(this._window);
     this.resizeWindow();
     if (this._landingView != null && !this._desktopResizeListenerAdded) {
       this._landingView.windowManager
@@ -82,7 +82,7 @@ var WidgetContainerLayout = class WidgetContainerLayout {
     if (this._window != null) {
       this._window.visible = false;
     }
-    for (let e of this._widgets) e.disable();
+    for (let widget of this._widgets) widget.disable();
   }
   dispose() {
     if (!this._disposed) {
@@ -94,7 +94,7 @@ var WidgetContainerLayout = class WidgetContainerLayout {
           ?.removeEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onDesktopResized);
         this._desktopResizeListenerAdded = false;
       }
-      for (let e of this._widgets) e.dispose();
+      for (let widget of this._widgets) widget.dispose();
       this._widgets = [];
       this._window?.dispose();
       this._window = null;
@@ -107,28 +107,28 @@ var WidgetContainerLayout = class WidgetContainerLayout {
       this._disposed = true;
     }
   }
-  static applyCommonWidgetSettings(e, commonWidgetSettings) {
-    if (e == null || commonWidgetSettings == null) return;
-    let colorizableElements = WidgetContainerLayout.getColorizableElements(e);
-    for (let a of colorizableElements) {
-      let s = a;
+  static applyCommonWidgetSettings(container, commonWidgetSettings) {
+    if (container == null || commonWidgetSettings == null) return;
+    let colorizableElements = WidgetContainerLayout.getColorizableElements(container);
+    for (let element of colorizableElements) {
+      let colorableElement = element;
       if (commonWidgetSettings.isTextColorSet) {
-        s.textColor = commonWidgetSettings.textColor;
+        colorableElement.textColor = commonWidgetSettings.textColor;
       }
       if (commonWidgetSettings.isEtchingColorSet) {
-        s.etchingColor = commonWidgetSettings.etchingColor;
+        colorableElement.etchingColor = commonWidgetSettings.etchingColor;
       }
       if (commonWidgetSettings.isEtchingPositionSet) {
-        s.etchingPosition = commonWidgetSettings.etchingPosition;
+        colorableElement.etchingPosition = commonWidgetSettings.etchingPosition;
       }
     }
   }
   createWindow() {
     if (this._landingView == null || this._window != null) return;
-    let e = this._landingView.propertyExists("landing.view.layoutxml")
+    let layoutName = this._landingView.propertyExists("landing.view.layoutxml")
       ? this._landingView.getProperty("landing.view.layoutxml")
       : WidgetContainerLayout.DEFAULT_LAYOUT;
-    this._window = this._landingView.getXmlWindow(e, 0);
+    this._window = this._landingView.getXmlWindow(layoutName, 0);
     if (this._window == null) return;
     let childByName = this._window.findChildByName("warning");
     if (childByName != null) {
@@ -154,13 +154,13 @@ var WidgetContainerLayout = class WidgetContainerLayout {
     if (this._window != null) {
       if (this._dynamicWidgetLayout != null) {
         let rectangle = this._window.desktop.rectangle;
-        let t = this._originalWindowHeight - rectangle.height;
-        let r = this._originalWindowWidth - rectangle.width;
+        let heightDifference = this._originalWindowHeight - rectangle.height;
+        let widthDifference = this._originalWindowWidth - rectangle.width;
         this._window.width = rectangle.width;
         this._window.height = rectangle.height;
         this._dynamicWidgetLayout.resizeTo(
-          this._dynamicWidgetLayout.topItemListInitialWidth - r,
-          this._dynamicWidgetLayout.topItemListInitialHeight - t,
+          this._dynamicWidgetLayout.topItemListInitialWidth - widthDifference,
+          this._dynamicWidgetLayout.topItemListInitialHeight - heightDifference,
         );
       } else {
         let rectangle = this._window.desktop.rectangle;
@@ -171,7 +171,7 @@ var WidgetContainerLayout = class WidgetContainerLayout {
           this._window.y = rectangle.height - this._window.height;
         }
       }
-      for (let e of this._widgets) e.windowResized();
+      for (let widget of this._widgets) widget.windowResized();
       this._window.invalidate();
     }
   }
@@ -199,14 +199,14 @@ var WidgetContainerLayout = class WidgetContainerLayout {
     this.registerPlaceholderAnchoredWidget(LandingViewWidgetType.GENERIC);
     this.registerPlaceholderAnchoredWidget(LandingViewWidgetType.WIDGETCONTAINER);
   }
-  registerPlaceholderAnchoredWidget(e) {
+  registerPlaceholderAnchoredWidget(widgetType) {
     if (this._landingView == null) return;
-    let widgetForType = LandingViewWidgetType.getWidgetForType(e, this._landingView);
+    let widgetForType = LandingViewWidgetType.getWidgetForType(widgetType, this._landingView);
     if (widgetForType != null) {
       this._widgets.push(
         new WidgetContainer(
           widgetForType,
-          WidgetContainerLayout.WIDGET_PLACEHOLDER_PREFIX + e,
+          WidgetContainerLayout.WIDGET_PLACEHOLDER_PREFIX + widgetType,
           this._commonWidgetSettings,
         ),
       );
@@ -263,18 +263,19 @@ var WidgetContainerLayout = class WidgetContainerLayout {
     childByName.getGlobalPosition(flashPoint);
     return flashPoint;
   }
-  onDesktopResized = __name((e) => {
+  onDesktopResized = __name((event) => {
     this.resizeWindow();
   }, "onDesktopResized");
-  setBackgroundGraphics(e) {
-    let t = e == null || e.length === 0 ? "" : `${e}.`;
-    for (let r of WidgetContainerLayout.BACKGROUND_ELEMENT_NAMES) {
-      let childByName = this._window?.findChildByName(r);
+  setBackgroundGraphics(timingCode) {
+    let prefix = timingCode == null || timingCode.length === 0 ? "" : `${timingCode}.`;
+    for (let elementName of WidgetContainerLayout.BACKGROUND_ELEMENT_NAMES) {
+      let childByName = this._window?.findChildByName(elementName);
       if (!(childByName == null || this._landingView == null))
-        if (this._landingView.getProperty(`landing.view.${t}${r}.visible`) === "false") childByName.visible = false;
+        if (this._landingView.getProperty(`landing.view.${prefix}${elementName}.visible`) === "false")
+          childByName.visible = false;
         else {
           childByName.visible = true;
-          let property = this._landingView.getProperty(`landing.view.${t}${r}.uri`);
+          let property = this._landingView.getProperty(`landing.view.${prefix}${elementName}.uri`);
           if (property != null && property.length > 0 && childByName.assetUri !== property) {
             childByName.assetUri = property;
           }
@@ -282,25 +283,25 @@ var WidgetContainerLayout = class WidgetContainerLayout {
     }
   }
   onTimingCode(currentTimingCodeMessageEvent) {
-    let t = ClassUtils.getParserAs(currentTimingCodeMessageEvent, CurrentTimingCodeMessageParser);
-    if (t != null) {
+    let parser = ClassUtils.getParserAs(currentTimingCodeMessageEvent, CurrentTimingCodeMessageParser);
+    if (parser != null) {
       if (!(
-        t == null ||
-        t.schedulingStr !== this._schedulingStr ||
+        parser == null ||
+        parser.schedulingStr !== this._schedulingStr ||
         this._landingView == null ||
         this._window == null
       )) {
-        this.setBackgroundGraphics(t.code);
+        this.setBackgroundGraphics(parser.code);
         this._movingBackgroundObjects?.initialize(this._window);
         if (this._movingBackgroundObjects != null) {
-          this._movingBackgroundObjects.timingCode = t.code;
+          this._movingBackgroundObjects.timingCode = parser.code;
         }
       }
     }
   }
-  static getColorizableElements(e) {
-    let t = [];
-    e.groupChildrenWithTag(WidgetContainerLayout.WIDGET_COLORABLE_TEXTELEMENT_TAG, t, -1);
-    return t;
+  static getColorizableElements(container) {
+    let elements = [];
+    container.groupChildrenWithTag(WidgetContainerLayout.WIDGET_COLORABLE_TEXTELEMENT_TAG, elements, -1);
+    return elements;
   }
 };

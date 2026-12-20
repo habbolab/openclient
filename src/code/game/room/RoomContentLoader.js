@@ -138,13 +138,13 @@ var RoomContentLoader = class RoomContentLoader {
       this._previewerDisposed = true;
     }
   }
-  initPetData(e) {
-    let t = e.getProperty("pet.configuration").split(",");
-    let r = 0;
-    for (let a of t) {
-      this._pets[a] = r;
-      this._petTypes.add(r, a);
-      r++;
+  initPetData(configuration) {
+    let petNames = configuration.getProperty("pet.configuration").split(",");
+    let petTypeId = 0;
+    for (let petName of petNames) {
+      this._pets[petName] = petTypeId;
+      this._petTypes.add(petTypeId, petName);
+      petTypeId++;
     }
   }
   initFurnitureData() {
@@ -164,50 +164,50 @@ var RoomContentLoader = class RoomContentLoader {
   parseIgnoredFurniTypes() {
     let property = this._configuration?.getProperty("gpu.ignored_furni") ?? "";
     if (property) {
-      this._ignoredFurniTypes = property.split(",").map((t) => StringUtil.trim(t));
+      this._ignoredFurniTypes = property.split(",").map((type) => StringUtil.trim(type));
     }
   }
-  isIgnoredFurniType(e) {
-    return this._ignoredFurniTypes?.includes(e) ?? false;
+  isIgnoredFurniType(type) {
+    return this._ignoredFurniTypes?.includes(type) ?? false;
   }
-  populateFurniData(e) {
-    for (let t of e) {
-      let r = t.id;
-      let a = t.className;
-      if (t.hasIndexedColor) {
-        a = `${a}*${t.colourIndex}`;
+  populateFurniData(furniData) {
+    for (let furni of furniData) {
+      let typeId = furni.id;
+      let typeName = furni.className;
+      if (furni.hasIndexedColor) {
+        typeName = `${typeName}*${furni.colourIndex}`;
       }
-      if (t.adUrl != null && t.adUrl.length > 0) {
-        this._objectAdUrls.add(a, t.adUrl);
+      if (furni.adUrl != null && furni.adUrl.length > 0) {
+        this._objectAdUrls.add(typeName, furni.adUrl);
       }
-      let s = t.className;
-      if (t.type === "s") {
-        this._activeObjectTypes.add(r, a);
-        this._activeObjectTypeIds.add(a, r);
-        if (this._activeObjects[s] == null) {
-          this._activeObjects[s] = true;
+      let className = furni.className;
+      if (furni.type === "s") {
+        this._activeObjectTypes.add(typeId, typeName);
+        this._activeObjectTypeIds.add(typeName, typeId);
+        if (this._activeObjects[className] == null) {
+          this._activeObjects[className] = true;
         }
       } else {
-        if (t.type === "i") {
-          if (a === "post.it") {
-            a = "post_it";
-            s = "post_it";
+        if (furni.type === "i") {
+          if (typeName === "post.it") {
+            typeName = "post_it";
+            className = "post_it";
           }
-          if (a === "post.it.vd") {
-            a = "post_it_vd";
-            s = "post_it_vd";
+          if (typeName === "post.it.vd") {
+            typeName = "post_it_vd";
+            className = "post_it_vd";
           }
-          this._wallItemTypes.add(r, a);
-          this._roomContentLoaderWallItemTypeIds.add(a, r);
-          if (this._wallItems[s] == null) {
-            this._wallItems[s] = true;
+          this._wallItemTypes.add(typeId, typeName);
+          this._roomContentLoaderWallItemTypeIds.add(typeName, typeId);
+          if (this._wallItems[className] == null) {
+            this._wallItems[className] = true;
           }
         }
       }
-      let value = this._furniRevisions.getValue(s) ?? 0;
-      if (t.revision > value) {
-        this._furniRevisions.remove(s);
-        this._furniRevisions.add(s, t.revision);
+      let value = this._furniRevisions.getValue(className) ?? 0;
+      if (furni.revision > value) {
+        this._furniRevisions.remove(className);
+        this._furniRevisions.add(className, furni.revision);
       }
     }
   }
@@ -217,138 +217,139 @@ var RoomContentLoader = class RoomContentLoader {
       this._stateEvents?.dispatchEvent?.(new FlashEvent(RoomContentLoader.CONTENT_LOADER_READY));
     }
   }
-  setRoomObjectAlias(e, t) {
-    this._objectAliases.remove(e);
-    this._objectAliases.add(e, t);
-    this._objectOriginalNames.remove(t);
-    this._objectOriginalNames.add(t, e);
+  setRoomObjectAlias(originalName, alias) {
+    this._objectAliases.remove(originalName);
+    this._objectAliases.add(originalName, alias);
+    this._objectOriginalNames.remove(alias);
+    this._objectOriginalNames.add(alias, originalName);
   }
-  getRoomObjectAlias(e) {
-    return this._objectAliases.getValue(e) ?? e;
+  getRoomObjectAlias(originalName) {
+    return this._objectAliases.getValue(originalName) ?? originalName;
   }
-  getRoomObjectOriginalName(e) {
-    return this._objectOriginalNames.getValue(e) ?? e;
+  getRoomObjectOriginalName(alias) {
+    return this._objectOriginalNames.getValue(alias) ?? alias;
   }
-  getObjectCategory(e) {
-    return e == null
+  getObjectCategory(type) {
+    return type == null
       ? RoomObjectCategoryEnum.OBJECT_CATEGORY_UNDEFINED
-      : this._activeObjects[e] != null
+      : this._activeObjects[type] != null
         ? RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE
-        : this._wallItems[e] != null
+        : this._wallItems[type] != null
           ? RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
-          : this._pets[e] != null
+          : this._pets[type] != null
             ? RoomObjectCategoryEnum.OBJECT_CATEGORY_USER
-            : e.indexOf("poster") === 0
+            : type.indexOf("poster") === 0
               ? RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
-              : e === "room"
+              : type === "room"
                 ? RoomObjectCategoryEnum.OBJECT_CATEGORY_ROOM
-                : e === RoomObjectUserTypes.USER ||
-                    e === RoomObjectUserTypes.PET ||
-                    e === RoomObjectUserTypes.BOT ||
-                    e === RoomObjectUserTypes.RENTABLE_BOT
+                : type === RoomObjectUserTypes.USER ||
+                    type === RoomObjectUserTypes.PET ||
+                    type === RoomObjectUserTypes.BOT ||
+                    type === RoomObjectUserTypes.RENTABLE_BOT
                   ? RoomObjectCategoryEnum.OBJECT_CATEGORY_USER
-                  : e === RoomContentLoader.TILE_CURSOR || e === RoomContentLoader.SELECTION_ARROW
+                  : type === RoomContentLoader.TILE_CURSOR || type === RoomContentLoader.SELECTION_ARROW
                     ? RoomObjectCategoryEnum.OBJECT_CATEGORY_CURSOR
                     : RoomObjectCategoryEnum.OBJECT_CATEGORY_UNDEFINED;
   }
-  getPlaceHolderType(e) {
-    return this._activeObjects[e] != null
+  getPlaceHolderType(type) {
+    return this._activeObjects[type] != null
       ? RoomContentLoader.PLACE_HOLDER
-      : this._wallItems[e] != null
+      : this._wallItems[type] != null
         ? RoomContentLoader.PLACE_HOLDER_WALL_ITEM
-        : this._pets[e] != null
+        : this._pets[type] != null
           ? RoomContentLoader.PLACE_HOLDER_PET
           : RoomContentLoader.PLACE_HOLDER_DEFAULT;
   }
   getPlaceHolderTypes() {
     return [...RoomContentLoader.PLACE_HOLDER_TYPES];
   }
-  getActiveObjectType(e) {
-    let value = this._activeObjectTypes.getValue(e) ?? null;
+  getActiveObjectType(typeId) {
+    let value = this._activeObjectTypes.getValue(typeId) ?? null;
     value == null;
     return this.getObjectType(value);
   }
-  getActiveObjectTypeId(e) {
-    return this._activeObjectTypeIds.getValue(e) ?? -1;
+  getActiveObjectTypeId(typeName) {
+    return this._activeObjectTypeIds.getValue(typeName) ?? -1;
   }
-  getWallItemType(e, t = null) {
-    let r = this._wallItemTypes.getValue(e) ?? null;
-    if (r === "poster" && t != null) {
-      r = r + t;
+  getWallItemType(typeId, param = null) {
+    let typeName = this._wallItemTypes.getValue(typeId) ?? null;
+    if (typeName === "poster" && param != null) {
+      typeName = typeName + param;
     }
-    return this.getObjectType(r);
+    return this.getObjectType(typeName);
   }
-  getWallItemTypeId(e) {
-    return this._roomContentLoaderWallItemTypeIds.getValue(e) ?? -1;
+  getWallItemTypeId(typeName) {
+    return this._roomContentLoaderWallItemTypeIds.getValue(typeName) ?? -1;
   }
-  getPetType(e) {
-    return this._petTypes.getValue(e) ?? null;
+  getPetType(typeId) {
+    return this._petTypes.getValue(typeId) ?? null;
   }
-  getPetTypeId(e) {
-    return this._pets[e] ?? -1;
+  getPetTypeId(typeName) {
+    return this._pets[typeName] ?? -1;
   }
-  getPetColor(e, t) {
-    return (this._petColors.getValue(e) ?? null)?.getValue(String(t)) ?? null;
+  getPetColor(petTypeId, paletteName) {
+    return (this._petColors.getValue(petTypeId) ?? null)?.getValue(String(paletteName)) ?? null;
   }
-  getPetColorsByTag(e, t) {
-    let value = this._petColors.getValue(e) ?? null;
-    let a = [];
+  getPetColorsByTag(petTypeId, tag) {
+    let value = this._petColors.getValue(petTypeId) ?? null;
+    let petColors = [];
     if (value != null)
-      for (let s of value.getValues())
-        if (s.tag === t) {
-          a.push(s);
+      for (let petColor of value.getValues())
+        if (petColor.tag === tag) {
+          petColors.push(petColor);
         }
-    return a;
+    return petColors;
   }
-  getPetLayerIdForTag(e, t, r = 64) {
-    let value = (this._petLayers.getValue(e) ?? null)?.getValue(String(r)) ?? null;
-    return value == null ? -1 : (value.get(t) ?? -1);
+  getPetLayerIdForTag(petTypeId, tag, size = 64) {
+    let value = (this._petLayers.getValue(petTypeId) ?? null)?.getValue(String(size)) ?? null;
+    return value == null ? -1 : (value.get(tag) ?? -1);
   }
-  getPetDefaultPalette(e, t) {
-    let value = this._petColors.getValue(e) ?? null;
+  getPetDefaultPalette(petTypeId, layerTag) {
+    let value = this._petColors.getValue(petTypeId) ?? null;
     if (value == null) return null;
-    for (let a of value.getValues()) if (a.layerTags.includes(t) && a.isMaster) return a;
+    for (let petColor of value.getValues())
+      if (petColor.layerTags.includes(layerTag) && petColor.isMaster) return petColor;
     return null;
   }
-  getActiveObjectColorIndex(e) {
-    return this.getObjectColorIndex(this._activeObjectTypes.getValue(e) ?? null);
+  getActiveObjectColorIndex(typeId) {
+    return this.getObjectColorIndex(this._activeObjectTypes.getValue(typeId) ?? null);
   }
-  getWallItemColorIndex(e) {
-    return this.getObjectColorIndex(this._wallItemTypes.getValue(e) ?? null);
+  getWallItemColorIndex(typeId) {
+    return this.getObjectColorIndex(this._wallItemTypes.getValue(typeId) ?? null);
   }
-  getRoomObjectAdURL(e) {
-    return this._objectAdUrls.getValue(e) ?? "";
+  getRoomObjectAdURL(typeName) {
+    return this._objectAdUrls.getValue(typeName) ?? "";
   }
-  getObjectType(e) {
-    if (e == null) return null;
-    let index = e.indexOf("*");
-    return index >= 0 ? e.substring(0, index) : e;
+  getObjectType(typeName) {
+    if (typeName == null) return null;
+    let index = typeName.indexOf("*");
+    return index >= 0 ? typeName.substring(0, index) : typeName;
   }
-  getObjectColorIndex(e) {
-    if (e == null) return -1;
-    let index = e.indexOf("*");
-    return index >= 0 ? Number.parseInt(e.substring(index + 1), 10) : 0;
+  getObjectColorIndex(typeName) {
+    if (typeName == null) return -1;
+    let index = typeName.indexOf("*");
+    return index >= 0 ? Number.parseInt(typeName.substring(index + 1), 10) : 0;
   }
-  getContentType(e) {
-    return e;
+  getContentType(type) {
+    return type;
   }
-  hasInternalContent(e) {
-    e = RoomObjectUserTypes.getVisualizationType(e);
+  hasInternalContent(type) {
+    type = RoomObjectUserTypes.getVisualizationType(type);
     return (
-      e === RoomObjectVisualizationEnum.USER ||
-      e === RoomObjectVisualizationEnum.SNOWBALL ||
-      e === RoomObjectVisualizationEnum.SNOW_SPLASH
+      type === RoomObjectVisualizationEnum.USER ||
+      type === RoomObjectVisualizationEnum.SNOWBALL ||
+      type === RoomObjectVisualizationEnum.SNOW_SPLASH
     );
   }
-  getObjectRevision(e) {
-    let objectCategory = this.getObjectCategory(e);
+  getObjectRevision(type) {
+    let objectCategory = this.getObjectCategory(type);
     return objectCategory === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE ||
       objectCategory === RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
-      ? (e.indexOf("poster") === 0 && (e = "poster"), this._furniRevisions.getValue(e) ?? 0)
+      ? (type.indexOf("poster") === 0 && (type = "poster"), this._furniRevisions.getValue(type) ?? 0)
       : 0;
   }
-  getObjectContentURLs(e, t = null, r = false) {
-    let contentType = this.getContentType(e);
+  getObjectContentURLs(type, param = null, isIcon = false) {
+    let contentType = this.getContentType(type);
     switch (contentType) {
       case RoomContentLoader.PLACE_HOLDER:
         return [this.resolveLocalOrAssetBaseUrl("PlaceHolderFurniture.swf")];
@@ -369,50 +370,52 @@ var RoomContentLoader = class RoomContentLoader {
           objectCategory === RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
         ) {
           let roomObjectAlias = this.getRoomObjectAlias(contentType);
-          let d = r ? this._iconDownloadNameTemplate : this._dynamicDownloadNameTemplate;
-          d = d.replace(/%typeid%/, roomObjectAlias);
-          d = d.replace(/%revision%/, String(this.getObjectRevision(contentType)));
-          if (r) {
-            let c = t != null && t !== "" && this._activeObjectTypeIds.hasKey(`${e}*${t}`);
-            d = d.replace(/%param%/, c ? `_${t}` : "");
+          let downloadName = isIcon ? this._iconDownloadNameTemplate : this._dynamicDownloadNameTemplate;
+          downloadName = downloadName.replace(/%typeid%/, roomObjectAlias);
+          downloadName = downloadName.replace(/%revision%/, String(this.getObjectRevision(contentType)));
+          if (isIcon) {
+            let hasColorParam = param != null && param !== "" && this._activeObjectTypeIds.hasKey(`${type}*${param}`);
+            downloadName = downloadName.replace(/%param%/, hasColorParam ? `_${param}` : "");
           }
-          return [`${this._dynamicDownloadUrl}${d}`];
+          return [`${this._dynamicDownloadUrl}${downloadName}`];
         }
         if (objectCategory === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) {
-          let o = `${this._petDownloadUrl}${this._petDownloadNameTemplate}`;
-          o = o.replace(/%type%/, contentType);
-          return [o];
+          let petUrl = `${this._petDownloadUrl}${this._petDownloadNameTemplate}`;
+          petUrl = petUrl.replace(/%type%/, contentType);
+          return [petUrl];
         }
         return [];
       }
     }
   }
-  resolveLocalOrAssetBaseUrl(e) {
-    return this.fileProxy?.localFileExists(e) ? this.fileProxy.localFilePath(e) : `${this._petDownloadUrl}${e}`;
+  resolveLocalOrAssetBaseUrl(fileName) {
+    return this.fileProxy?.localFileExists(fileName)
+      ? this.fileProxy.localFilePath(fileName)
+      : `${this._petDownloadUrl}${fileName}`;
   }
-  insertObjectContent(e, t, assetLibraryCollection) {
+  insertObjectContent(typeId, category, assetLibraryCollection) {
     if (assetLibraryCollection == null) return false;
     let assetLibraryType = this.getAssetLibraryType(assetLibraryCollection);
     if (assetLibraryType == null) return false;
-    switch (t) {
+    switch (category) {
       case RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE:
-        this._activeObjectTypes.setProperty(e, assetLibraryType);
-        this._activeObjectTypeIds.add(assetLibraryType, e);
+        this._activeObjectTypes.setProperty(typeId, assetLibraryType);
+        this._activeObjectTypeIds.add(assetLibraryType, typeId);
         break;
       case RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM:
-        this._wallItemTypes.setProperty(e, assetLibraryType);
+        this._wallItemTypes.setProperty(typeId, assetLibraryType);
         break;
       default:
-        throw new Error(`Registering content library for unsupported category ${t}!`);
+        throw new Error(`Registering content library for unsupported category ${category}!`);
     }
-    let s = this.addAssetLibraryCollection(assetLibraryType, null);
+    let libraryCollection = this.addAssetLibraryCollection(assetLibraryType, null);
     if (
-      s == null ||
-      (s.addAssetLibrary(assetLibraryCollection),
+      libraryCollection == null ||
+      (libraryCollection.addAssetLibrary(assetLibraryCollection),
       !this.initializeGraphicAssetCollection(assetLibraryType, assetLibraryCollection))
     )
       return false;
-    switch (t) {
+    switch (category) {
       case RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE:
         if (this._activeObjects[assetLibraryType] == null) {
           this._activeObjects[assetLibraryType] = true;
@@ -424,7 +427,7 @@ var RoomContentLoader = class RoomContentLoader {
         }
         break;
       default:
-        throw new Error(`Registering content library for unsupported category ${t}!`);
+        throw new Error(`Registering content library for unsupported category ${category}!`);
     }
     let roomContentLoadedEvent = new RoomContentLoadedEvent(
       RoomContentLoadedEvent.CONTENT_LOAD_SUCCESS,
@@ -433,261 +436,275 @@ var RoomContentLoader = class RoomContentLoader {
     this.getAssetLibraryEventDispatcher(assetLibraryType, true)?.dispatchEvent?.(roomContentLoadedEvent);
     return true;
   }
-  getObjectUrl(e, t) {
-    let r = null;
-    if (e.includes(",")) {
-      r = e;
-      e = r.split(",")[0];
+  getObjectUrl(type, param) {
+    let combinedType = null;
+    if (type.includes(",")) {
+      combinedType = type;
+      type = combinedType.split(",")[0];
     }
-    let a = r != null ? this.getObjectContentURLs(r, t, true) : this.getObjectContentURLs(e, t, true);
-    return a.length > 0 ? a[0] : null;
+    let urls =
+      combinedType != null
+        ? this.getObjectContentURLs(combinedType, param, true)
+        : this.getObjectContentURLs(type, param, true);
+    return urls.length > 0 ? urls[0] : null;
   }
-  loadThumbnailContent(e, t, r, eventDispatcher) {
-    let s = null;
-    if (t.includes(",")) {
-      s = t;
-      t = s.split(",")[0];
+  loadThumbnailContent(id, type, param, eventDispatcher) {
+    let combinedType = null;
+    if (type.includes(",")) {
+      combinedType = type;
+      type = combinedType.split(",")[0];
     }
-    let o = s != null ? this.getObjectContentURLs(s, r, true) : this.getObjectContentURLs(t, r, true);
-    if (this._iconAssets == null || o.length === 0) return false;
-    for (let d of o) {
-      let assetFromFile = this._iconAssets.loadAssetFromFile([t, r].join("_"), new URLRequest(d), "image/png", e);
+    let urls =
+      combinedType != null
+        ? this.getObjectContentURLs(combinedType, param, true)
+        : this.getObjectContentURLs(type, param, true);
+    if (this._iconAssets == null || urls.length === 0) return false;
+    for (let url of urls) {
+      let assetFromFile = this._iconAssets.loadAssetFromFile(
+        [type, param].join("_"),
+        new URLRequest(url),
+        "image/png",
+        id,
+      );
       assetFromFile.addEventListener?.(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.onContentLoaded);
       assetFromFile.addEventListener?.(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this.onContentLoaded);
     }
     return true;
   }
-  loadObjectContent(e, eventDispatcher) {
-    if (e == null || e === "") return false;
-    let r = null;
-    if (e.includes(",")) {
-      r = e;
-      e = r.split(",")[0];
+  loadObjectContent(type, eventDispatcher) {
+    if (type == null || type === "") return false;
+    let combinedType = null;
+    if (type.includes(",")) {
+      combinedType = type;
+      type = combinedType.split(",")[0];
     }
-    if (this.getAssetLibrary(e) != null || this.getAssetLibraryEventDispatcher(e) != null) return false;
-    let a = this.addAssetLibraryCollection(e, eventDispatcher);
-    if (a == null || this.isIgnoredFurniType(e)) return false;
-    let s = r != null ? this.getObjectContentURLs(r) : this.getObjectContentURLs(e);
-    if (s.length === 0) return false;
-    a.addEventListener?.(AssetLibrary.ASSET_LIBRARY_LOADED, this.onContentLoaded);
-    for (let o of s) {
+    if (this.getAssetLibrary(type) != null || this.getAssetLibraryEventDispatcher(type) != null) return false;
+    let libraryCollection = this.addAssetLibraryCollection(type, eventDispatcher);
+    if (libraryCollection == null || this.isIgnoredFurniType(type)) return false;
+    let urls = combinedType != null ? this.getObjectContentURLs(combinedType) : this.getObjectContentURLs(type);
+    if (urls.length === 0) return false;
+    libraryCollection.addEventListener?.(AssetLibrary.ASSET_LIBRARY_LOADED, this.onContentLoaded);
+    for (let url of urls) {
       let libraryLoader = new LibraryLoader();
-      a.loadFromFile(libraryLoader, true);
+      libraryCollection.loadFromFile(libraryLoader, true);
       libraryLoader.addEventListener?.(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_ERROR, this.onContentLoadError);
-      libraryLoader.load(new URLRequest(o));
+      libraryLoader.load(new URLRequest(url));
     }
     return true;
   }
-  onContentLoadError = __name((e) => {
-    let t = e instanceof FlashEvent ? e.target : null;
-    if (t != null)
-      for (let r of this.getPlaceHolderTypes()) {
-        let objectContentURLs = this.getObjectContentURLs(r);
-        if (objectContentURLs.length > 0 && t.url != null && t.url.indexOf(objectContentURLs[0]) === 0) {
-          Core.crash(`Failed to load asset: ${t.url}`, Core.ERROR_CATEGORY_DOWNLOAD_CRITICAL_ASSET);
+  onContentLoadError = __name((event) => {
+    let target = event instanceof FlashEvent ? event.target : null;
+    if (target != null)
+      for (let placeHolderType of this.getPlaceHolderTypes()) {
+        let objectContentURLs = this.getObjectContentURLs(placeHolderType);
+        if (objectContentURLs.length > 0 && target.url != null && target.url.indexOf(objectContentURLs[0]) === 0) {
+          Core.crash(`Failed to load asset: ${target.url}`, Core.ERROR_CATEGORY_DOWNLOAD_CRITICAL_ASSET);
           return;
         }
       }
   }, "onContentLoadError");
-  onContentLoaded = __name((e) => {
-    if (this.disposed || !(e instanceof FlashEvent)) return;
-    if (e.target instanceof AssetLoaderStruct) {
-      let { assetLoader: target, assetName: target2 } = e.target;
-      let s = target.id;
-      if (e.type === AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR) {
-        queueMicrotask(() => this._iconListener?.iconLoaded(s, target2, false));
+  onContentLoaded = __name((event) => {
+    if (this.disposed || !(event instanceof FlashEvent)) return;
+    if (event.target instanceof AssetLoaderStruct) {
+      let { assetLoader: target, assetName: target2 } = event.target;
+      let iconId = target.id;
+      if (event.type === AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR) {
+        queueMicrotask(() => this._iconListener?.iconLoaded(iconId, target2, false));
       } else {
-        this._iconListener?.iconLoaded(s, target2, true);
+        this._iconListener?.iconLoaded(iconId, target2, true);
       }
       return;
     }
-    let target = e.target;
+    let target = event.target;
     if (target != null) {
       this.processLoadedLibrary(target);
     }
   }, "onContentLoaded");
   processLoadedLibrary(assetLibraryCollection) {
-    let t = false;
-    let r = this.getAssetLibraryType(assetLibraryCollection);
-    r = r != null ? this.getRoomObjectOriginalName(r) : null;
-    if (r != null) {
-      t = this.initializeGraphicAssetCollection(r, assetLibraryCollection);
+    let loaded = false;
+    let type = this.getAssetLibraryType(assetLibraryCollection);
+    type = type != null ? this.getRoomObjectOriginalName(type) : null;
+    if (type != null) {
+      loaded = this.initializeGraphicAssetCollection(type, assetLibraryCollection);
     }
-    if (t && r != null && this._pets[r] != null) {
-      this.extractPetDataFromLoadedContent(r);
+    if (loaded && type != null && this._pets[type] != null) {
+      this.extractPetDataFromLoadedContent(type);
     }
     let roomContentLoadedEvent = new RoomContentLoadedEvent(
-      t ? RoomContentLoadedEvent.CONTENT_LOAD_SUCCESS : RoomContentLoadedEvent.CONTENT_LOAD_FAILURE,
-      r ?? "",
+      loaded ? RoomContentLoadedEvent.CONTENT_LOAD_SUCCESS : RoomContentLoadedEvent.CONTENT_LOAD_FAILURE,
+      type ?? "",
     );
-    this.getAssetLibraryEventDispatcher(r ?? "", true)?.dispatchEvent?.(roomContentLoadedEvent);
+    this.getAssetLibraryEventDispatcher(type ?? "", true)?.dispatchEvent?.(roomContentLoadedEvent);
   }
-  extractPetDataFromLoadedContent(e) {
-    let t = this._pets[e];
-    let graphicAssetCollection = this.getGraphicAssetCollection(e);
+  extractPetDataFromLoadedContent(petType) {
+    let petTypeId = this._pets[petType];
+    let graphicAssetCollection = this.getGraphicAssetCollection(petType);
     if (graphicAssetCollection != null) {
       let habboMap = new HabboMap();
-      for (let d of graphicAssetCollection.getPaletteNames()) {
-        let paletteColors = graphicAssetCollection.getPaletteColors(d);
+      for (let paletteName of graphicAssetCollection.getPaletteNames()) {
+        let paletteColors = graphicAssetCollection.getPaletteColors(paletteName);
         if (paletteColors == null || paletteColors.length < 2) continue;
-        let paletteXML = graphicAssetCollection.getPaletteXML(d);
-        let l = Number.parseInt(this.getXmlAttributeOrNull(paletteXML, "breed") ?? "0", 10);
-        let b = Number.parseInt(this.getXmlAttributeOrNull(paletteXML, "colortag") ?? "-1", 10);
+        let paletteXML = graphicAssetCollection.getPaletteXML(paletteName);
+        let breed = Number.parseInt(this.getXmlAttributeOrNull(paletteXML, "breed") ?? "0", 10);
+        let colorTag = Number.parseInt(this.getXmlAttributeOrNull(paletteXML, "colortag") ?? "-1", 10);
         let xmlAttributeOrNull = this.getXmlAttributeOrNull(paletteXML, "tags");
-        let u = xmlAttributeOrNull != null && xmlAttributeOrNull !== "" ? xmlAttributeOrNull.split(",") : [];
-        let p = this.getXmlAttributeOrNull(paletteXML, "master") === "true";
-        habboMap.add(d, new PetColorResult(paletteColors[0], paletteColors[1], l, b, d, p, u));
+        let layerTags = xmlAttributeOrNull != null && xmlAttributeOrNull !== "" ? xmlAttributeOrNull.split(",") : [];
+        let isMaster = this.getXmlAttributeOrNull(paletteXML, "master") === "true";
+        habboMap.add(
+          paletteName,
+          new PetColorResult(paletteColors[0], paletteColors[1], breed, colorTag, paletteName, isMaster, layerTags),
+        );
       }
-      this._petColors.add(t, habboMap);
+      this._petColors.add(petTypeId, habboMap);
     }
-    let a = this.xmlToDomElement(this.getVisualizationXML(e));
-    if (a == null) return;
+    let visualizationElement = this.xmlToDomElement(this.getVisualizationXML(petType));
+    if (visualizationElement == null) return;
     let habboMap = new HabboMap();
-    for (let o of this.getChildElementsByTag(a, "visualization")) {
+    for (let visualizationNode of this.getChildElementsByTag(visualizationElement, "visualization")) {
       let map = new Map();
-      let firstChildElementByTag = this.getFirstChildElementByTag(o, "layers");
+      let firstChildElementByTag = this.getFirstChildElementByTag(visualizationNode, "layers");
       if (firstChildElementByTag != null)
-        for (let f of this.getChildElementsByTag(firstChildElementByTag, "layer")) {
-          let attribute = f.getAttribute("tag");
+        for (let layer of this.getChildElementsByTag(firstChildElementByTag, "layer")) {
+          let attribute = layer.getAttribute("tag");
           if (attribute) {
-            map.set(attribute, Number.parseInt(f.getAttribute("id") ?? "-1", 10));
+            map.set(attribute, Number.parseInt(layer.getAttribute("id") ?? "-1", 10));
           }
         }
-      habboMap.add(o.getAttribute("size") ?? "", map);
+      habboMap.add(visualizationNode.getAttribute("size") ?? "", map);
     }
-    this._petLayers.add(t, habboMap);
+    this._petLayers.add(petTypeId, habboMap);
   }
-  initializeGraphicAssetCollection(e, assetLibraryCollection) {
-    if (e == null || assetLibraryCollection == null) return false;
-    let graphicAssetCollection = this.createGraphicAssetCollection(e, assetLibraryCollection);
+  initializeGraphicAssetCollection(type, assetLibraryCollection) {
+    if (type == null || assetLibraryCollection == null) return false;
+    let graphicAssetCollection = this.createGraphicAssetCollection(type, assetLibraryCollection);
     return graphicAssetCollection == null
       ? false
-      : graphicAssetCollection.define(this.getAssetXML(e))
+      : graphicAssetCollection.define(this.getAssetXML(type))
         ? true
-        : (this.disposeGraphicAssetCollection(e), false);
+        : (this.disposeGraphicAssetCollection(type), false);
   }
-  extractObjectContent(e, t) {
-    let assetLibrary = this.getAssetLibrary(e);
+  extractObjectContent(libraryType, type) {
+    let assetLibrary = this.getAssetLibrary(libraryType);
     return assetLibrary == null
       ? false
-      : (this._additionalObjectTypeLibraries.add(t, e),
-        this.initializeGraphicAssetCollection(t, assetLibrary)
+      : (this._additionalObjectTypeLibraries.add(type, libraryType),
+        this.initializeGraphicAssetCollection(type, assetLibrary)
           ? true
-          : (this._additionalObjectTypeLibraries.remove(t), false));
+          : (this._additionalObjectTypeLibraries.remove(type), false));
   }
-  getAssetLibraryName(e) {
-    return `${RoomContentLoader.ASSET_LIBRARY_NAME_PREFIX}${e}`;
+  getAssetLibraryName(type) {
+    return `${RoomContentLoader.ASSET_LIBRARY_NAME_PREFIX}${type}`;
   }
-  getAssetLibrary(e) {
-    let t = this.getContentType(e);
-    t = this.getRoomObjectOriginalName(t);
-    let r = this._libraries.getValue(this.getAssetLibraryName(t)) ?? null;
-    if (r == null) {
-      let value = this._additionalObjectTypeLibraries.getValue(t) ?? null;
+  getAssetLibrary(type) {
+    let originalName = this.getContentType(type);
+    originalName = this.getRoomObjectOriginalName(originalName);
+    let library = this._libraries.getValue(this.getAssetLibraryName(originalName)) ?? null;
+    if (library == null) {
+      let value = this._additionalObjectTypeLibraries.getValue(originalName) ?? null;
       if (value != null) {
-        t = this.getContentType(value);
-        r = this._libraries.getValue(this.getAssetLibraryName(t)) ?? null;
+        originalName = this.getContentType(value);
+        library = this._libraries.getValue(this.getAssetLibraryName(originalName)) ?? null;
       }
     }
-    return r;
+    return library;
   }
-  addAssetLibraryCollection(e, eventDispatcher) {
-    let contentType = this.getContentType(e);
-    let assetLibrary = this.getAssetLibrary(e);
+  addAssetLibraryCollection(type, eventDispatcher) {
+    let contentType = this.getContentType(type);
+    let assetLibrary = this.getAssetLibrary(type);
     if (assetLibrary != null) return assetLibrary;
     let assetLibraryName = this.getAssetLibraryName(contentType);
     let assetLibraryCollection = new AssetLibraryCollection(assetLibraryName);
     this._libraries.add(assetLibraryName, assetLibraryCollection);
-    if (eventDispatcher != null && this.getAssetLibraryEventDispatcher(e) == null) {
+    if (eventDispatcher != null && this.getAssetLibraryEventDispatcher(type) == null) {
       this._events.add(contentType, eventDispatcher);
     }
     return assetLibraryCollection;
   }
-  getAssetLibraryEventDispatcher(e, t = false) {
-    let contentType = this.getContentType(e);
-    return t ? (this._events.remove(contentType) ?? null) : (this._events.getValue(contentType) ?? null);
+  getAssetLibraryEventDispatcher(type, remove = false) {
+    let contentType = this.getContentType(type);
+    return remove ? (this._events.remove(contentType) ?? null) : (this._events.getValue(contentType) ?? null);
   }
   getIconAssetType(assetLoaderStruct) {
     if (assetLoaderStruct == null) return null;
-    let t = assetLoaderStruct.assetName.split("_");
-    let r = Number.parseInt(t.pop() ?? "0", 10);
-    let a = t.join("_");
-    return r > 0 ? `${a}*${r}` : a;
+    let nameParts = assetLoaderStruct.assetName.split("_");
+    let colorIndex = Number.parseInt(nameParts.pop() ?? "0", 10);
+    let baseName = nameParts.join("_");
+    return colorIndex > 0 ? `${baseName}*${colorIndex}` : baseName;
   }
   getAssetLibraryType(assetLibraryCollection) {
     if (assetLibraryCollection == null) return null;
     let assetByName = assetLibraryCollection.getAssetByName("index");
     return this.getXmlAttributeOrNull(this.asXmlOrNull(assetByName?.content), "type");
   }
-  getVisualizationType(e) {
-    return this.getXmlAttributeOrNull(this.getIndexXML(e), "visualization") ?? "";
+  getVisualizationType(type) {
+    return this.getXmlAttributeOrNull(this.getIndexXML(type), "visualization") ?? "";
   }
-  getLogicType(e) {
-    return this.getXmlAttributeOrNull(this.getIndexXML(e), "logic") ?? "";
+  getLogicType(type) {
+    return this.getXmlAttributeOrNull(this.getIndexXML(type), "logic") ?? "";
   }
-  hasVisualizationXML(e) {
-    return this.hasXML(e, "_visualization");
+  hasVisualizationXML(type) {
+    return this.hasXML(type, "_visualization");
   }
-  getVisualizationXML(e) {
-    return this.getXML(e, "_visualization");
+  getVisualizationXML(type) {
+    return this.getXML(type, "_visualization");
   }
-  hasAssetXML(e) {
-    return this.hasXML(e, "_assets");
+  hasAssetXML(type) {
+    return this.hasXML(type, "_assets");
   }
-  getAssetXML(e) {
-    return this.getXML(e, "_assets");
+  getAssetXML(type) {
+    return this.getXML(type, "_assets");
   }
-  hasLogicXML(e) {
-    return this.hasXML(e, "_logic");
+  hasLogicXML(type) {
+    return this.hasXML(type, "_logic");
   }
-  getLogicXML(e) {
-    return this.getXML(e, "_logic");
+  getLogicXML(type) {
+    return this.getXML(type, "_logic");
   }
-  getXML(e, t) {
-    let assetLibrary = this.getAssetLibrary(e);
+  getXML(type, suffix) {
+    let assetLibrary = this.getAssetLibrary(type);
     if (assetLibrary == null) return null;
-    let contentType = this.getContentType(e);
+    let contentType = this.getContentType(type);
     let roomObjectAlias = this.getRoomObjectAlias(contentType);
-    let assetByName = assetLibrary.getAssetByName(`${roomObjectAlias}${t}`);
+    let assetByName = assetLibrary.getAssetByName(`${roomObjectAlias}${suffix}`);
     return this.asXmlOrNull(assetByName?.content);
   }
-  hasXML(e, t) {
-    let assetLibrary = this.getAssetLibrary(e);
+  hasXML(type, suffix) {
+    let assetLibrary = this.getAssetLibrary(type);
     if (assetLibrary == null) return false;
-    let contentType = this.getContentType(e);
+    let contentType = this.getContentType(type);
     let roomObjectAlias = this.getRoomObjectAlias(contentType);
-    return assetLibrary.hasAsset(`${roomObjectAlias}${t}`);
+    return assetLibrary.hasAsset(`${roomObjectAlias}${suffix}`);
   }
-  addGraphicAsset(e, t, bitmapData, a, s = true) {
-    return this.getGraphicAssetCollection(e)?.addAsset(t, bitmapData, a, 0, 0, false, false) ?? false;
+  addGraphicAsset(type, assetName, bitmapData, replace, s = true) {
+    return this.getGraphicAssetCollection(type)?.addAsset(assetName, bitmapData, replace, 0, 0, false, false) ?? false;
   }
-  createGraphicAssetCollection(e, assetLibraryCollection) {
-    let graphicAssetCollection = this.getGraphicAssetCollection(e);
+  createGraphicAssetCollection(type, assetLibraryCollection) {
+    let graphicAssetCollection = this.getGraphicAssetCollection(type);
     if (graphicAssetCollection != null) return graphicAssetCollection;
     if (this._visualizationFactory == null) return null;
     let graphicAssetCollection2 = this._visualizationFactory.createGraphicAssetCollection();
     if (graphicAssetCollection2 != null) {
       graphicAssetCollection2.assetLibrary = assetLibraryCollection;
-      this._graphicAssetCollections.add(e, graphicAssetCollection2);
+      this._graphicAssetCollections.add(type, graphicAssetCollection2);
     }
     return graphicAssetCollection2;
   }
-  getGraphicAssetCollection(e) {
-    return this._graphicAssetCollections.getValue(this.getContentType(e)) ?? null;
+  getGraphicAssetCollection(type) {
+    return this._graphicAssetCollections.getValue(this.getContentType(type)) ?? null;
   }
-  roomObjectCreated(roomObject, t) {
-    roomObject?.getModelController()?.setString(RoomObjectVariableEnum.OBJECT_ROOM_ID, t, true);
+  roomObjectCreated(roomObject, roomId) {
+    roomObject?.getModelController()?.setString(RoomObjectVariableEnum.OBJECT_ROOM_ID, roomId, true);
   }
-  disposeGraphicAssetCollection(e) {
-    let t = this._graphicAssetCollections.remove(this.getContentType(e)) ?? null;
-    return t == null ? false : (t.dispose(), true);
+  disposeGraphicAssetCollection(type) {
+    let graphicAssetCollection = this._graphicAssetCollections.remove(this.getContentType(type)) ?? null;
+    return graphicAssetCollection == null ? false : (graphicAssetCollection.dispose(), true);
   }
   furniDataReady() {
     this.initFurnitureData();
   }
-  setActiveObjectType(e, t) {
-    this._activeObjectTypes.remove(e);
-    this._activeObjectTypes.add(e, t);
+  setActiveObjectType(typeId, typeName) {
+    this._activeObjectTypes.remove(typeId);
+    this._activeObjectTypes.add(typeId, typeName);
   }
   compressAssets() {
     let placeHolderTypes = this.getPlaceHolderTypes();
@@ -726,29 +743,29 @@ var RoomContentLoader = class RoomContentLoader {
       }
     }
   }
-  getIndexXML(e) {
-    let assetLibrary = this.getAssetLibrary(e);
+  getIndexXML(type) {
+    let assetLibrary = this.getAssetLibrary(type);
     return assetLibrary == null
       ? null
       : this.asXmlOrNull(
-          assetLibrary.getAssetByName(`${e}_index`)?.content ?? assetLibrary.getAssetByName("index")?.content,
+          assetLibrary.getAssetByName(`${type}_index`)?.content ?? assetLibrary.getAssetByName("index")?.content,
         );
   }
-  asXmlOrNull(e) {
-    return e instanceof xmlFactory ? e : null;
+  asXmlOrNull(content) {
+    return content instanceof xmlFactory ? content : null;
   }
-  getXmlAttributeOrNull(e, t) {
-    if (e == null) return null;
-    let r = e.attribute(t).toString();
-    return r.length > 0 ? r : null;
+  getXmlAttributeOrNull(xml, name) {
+    if (xml == null) return null;
+    let value = xml.attribute(name).toString();
+    return value.length > 0 ? value : null;
   }
-  xmlToDomElement(e) {
-    return e?.toDomElement() ?? null;
+  xmlToDomElement(xml) {
+    return xml?.toDomElement() ?? null;
   }
-  getChildElementsByTag(e, t) {
-    return Array.from(e.children).filter((r) => r.tagName === t);
+  getChildElementsByTag(element, tagName) {
+    return Array.from(element.children).filter((child) => child.tagName === tagName);
   }
-  getFirstChildElementByTag(e, t) {
-    return this.getChildElementsByTag(e, t)[0] ?? null;
+  getFirstChildElementByTag(element, tagName) {
+    return this.getChildElementsByTag(element, tagName)[0] ?? null;
   }
 };

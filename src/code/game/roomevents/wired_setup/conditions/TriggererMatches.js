@@ -48,7 +48,7 @@ var TriggererMatches = class extends DefaultConditionType {
   readStringParamFromForm() {
     return this._pickTriggererGroup.selected === 1 ? this._avatarNameInput.text : "";
   }
-  userSelectionTitle(e) {
-    return `wiredfurni.params.sources.users.title.match.${e}`;
+  userSelectionTitle(selectionIndex) {
+    return `wiredfurni.params.sources.users.title.match.${selectionIndex}`;
   }
 };

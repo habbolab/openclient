@@ -7,16 +7,16 @@ var IlluminaChatBubbleMessage = class IlluminaChatBubbleMessage {
   _type;
   _text;
   _habbiconId;
-  constructor(e, text = "", r = 0) {
-    this._type = e | 0;
+  constructor(type, text = "", habbiconId = 0) {
+    this._type = type | 0;
     this._text = text;
-    this._habbiconId = r | 0;
+    this._habbiconId = habbiconId | 0;
   }
-  static text(e) {
-    return new IlluminaChatBubbleMessage(IlluminaChatBubbleMessage.TYPE_TEXT, e);
+  static text(text) {
+    return new IlluminaChatBubbleMessage(IlluminaChatBubbleMessage.TYPE_TEXT, text);
   }
-  static habbicon(e) {
-    return new IlluminaChatBubbleMessage(IlluminaChatBubbleMessage.TYPE_HABBICON, "", e);
+  static habbicon(habbiconId) {
+    return new IlluminaChatBubbleMessage(IlluminaChatBubbleMessage.TYPE_HABBICON, "", habbiconId);
   }
   get type() {
     return this._type;

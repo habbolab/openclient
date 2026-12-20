@@ -9,7 +9,7 @@ var PlaneMaskManager = class {
     return this._data;
   }
   dispose() {
-    for (let e of this._masks.values()) e.dispose();
+    for (let mask of this._masks.values()) mask.dispose();
     this._masks.clear();
     this._assetCollection = null;
     this._data = null;
@@ -23,19 +23,19 @@ var PlaneMaskManager = class {
       this.parseMasks(this._data, assetCollection);
     }
   }
-  updateMask(bitmapData, t, r, vector3d, s, o) {
-    let graphicAsset = this._masks.get(t)?.getGraphicAsset(r, vector3d) ?? null;
+  updateMask(bitmapData, maskId, scale, vector3d, x, y) {
+    let graphicAsset = this._masks.get(maskId)?.getGraphicAsset(scale, vector3d) ?? null;
     let nativeTexture = graphicAsset?.nativeTexture ?? graphicAsset?.asset?.content?.texture ?? null;
     if (nativeTexture == null) return true;
     let flashMatrix = new FlashMatrix();
-    let b = graphicAsset?.flipH ? -1 : 1;
-    let _ = graphicAsset?.flipV ? -1 : 1;
-    let u = graphicAsset?.flipH ? nativeTexture.width : 0;
-    let p = graphicAsset?.flipV ? nativeTexture.height : 0;
-    flashMatrix.scale(b, _);
+    let scaleX = graphicAsset?.flipH ? -1 : 1;
+    let scaleY = graphicAsset?.flipV ? -1 : 1;
+    let flipOffsetX = graphicAsset?.flipH ? nativeTexture.width : 0;
+    let flipOffsetY = graphicAsset?.flipV ? nativeTexture.height : 0;
+    flashMatrix.scale(scaleX, scaleY);
     flashMatrix.translate(
-      Math.trunc(s) + (graphicAsset?.offsetX ?? 0) + u,
-      Math.trunc(o) + (graphicAsset?.offsetY ?? 0) + p,
+      Math.trunc(x) + (graphicAsset?.offsetX ?? 0) + flipOffsetX,
+      Math.trunc(y) + (graphicAsset?.offsetY ?? 0) + flipOffsetY,
     );
     let sprite = new Sprite(nativeTexture);
     sprite.setFromMatrix(
@@ -45,52 +45,83 @@ var PlaneMaskManager = class {
     sprite.destroy();
     return true;
   }
-  getMask(e) {
-    return this._masks.get(e) ?? null;
+  getMask(maskId) {
+    return this._masks.get(maskId) ?? null;
   }
-  parseMasks(e, graphicAssetCollection) {
-    for (let r of e.child("mask").toArray()) {
-      if (typeof r != "object" || r == null || !XMLValidator.checkRequiredAttributes(r, ["id"])) continue;
-      let a = r;
-      let s = String(a.attribute("id") ?? "");
-      if (this._masks.has(s)) continue;
+  parseMasks(data, graphicAssetCollection) {
+    for (let maskNode of data.child("mask").toArray()) {
+      if (typeof maskNode != "object" || maskNode == null || !XMLValidator.checkRequiredAttributes(maskNode, ["id"]))
+        continue;
+      let maskElement = maskNode;
+      let maskId = String(maskElement.attribute("id") ?? "");
+      if (this._masks.has(maskId)) continue;
       let planeMask = new PlaneMask();
-      for (let d of a.child("maskVisualization").toArray()) {
-        if (typeof d != "object" || d == null || !XMLValidator.checkRequiredAttributes(d, ["size"])) continue;
-        let c = d;
-        let f = Number.parseInt(String(c.attribute("size") ?? "0"), 10);
-        let maskVisualization = planeMask.createMaskVisualization(f);
+      for (let visualizationNode of maskElement.child("maskVisualization").toArray()) {
+        if (
+          typeof visualizationNode != "object" ||
+          visualizationNode == null ||
+          !XMLValidator.checkRequiredAttributes(visualizationNode, ["size"])
+        )
+          continue;
+        let visualizationElement = visualizationNode;
+        let size = Number.parseInt(String(visualizationElement.attribute("size") ?? "0"), 10);
+        let maskVisualization = planeMask.createMaskVisualization(size);
         if (maskVisualization == null) continue;
-        let b = this.parseMaskBitmaps(c.child("bitmap").toArray(), maskVisualization, graphicAssetCollection);
-        if (b != null) {
-          planeMask.setAssetName(f, b);
+        let assetName = this.parseMaskBitmaps(
+          visualizationElement.child("bitmap").toArray(),
+          maskVisualization,
+          graphicAssetCollection,
+        );
+        if (assetName != null) {
+          planeMask.setAssetName(size, assetName);
         }
       }
-      this._masks.set(s, planeMask);
+      this._masks.set(maskId, planeMask);
     }
   }
-  parseMaskBitmaps(e, planeMaskVisualization, graphicAssetCollection) {
-    let a = null;
-    for (let s of e) {
-      if (typeof s != "object" || s == null || !XMLValidator.checkRequiredAttributes(s, ["assetName"])) continue;
-      let o = s;
-      let d = this.parseNumberAttribute(o, "normalMinX", PlaneMaskVisualization.MIN_NORMAL_COORDINATE_VALUE);
-      let c = this.parseNumberAttribute(o, "normalMaxX", PlaneMaskVisualization.MAX_NORMAL_COORDINATE_VALUE);
-      let f = this.parseNumberAttribute(o, "normalMinY", PlaneMaskVisualization.MIN_NORMAL_COORDINATE_VALUE);
-      let l = this.parseNumberAttribute(o, "normalMaxY", PlaneMaskVisualization.MAX_NORMAL_COORDINATE_VALUE);
-      let b = String(o.attribute("assetName") ?? "");
-      let asset = graphicAssetCollection.getAsset(b);
+  parseMaskBitmaps(bitmapNodes, planeMaskVisualization, graphicAssetCollection) {
+    let unflippedAssetName = null;
+    for (let bitmapNode of bitmapNodes) {
+      if (
+        typeof bitmapNode != "object" ||
+        bitmapNode == null ||
+        !XMLValidator.checkRequiredAttributes(bitmapNode, ["assetName"])
+      )
+        continue;
+      let bitmapElement = bitmapNode;
+      let normalMinX = this.parseNumberAttribute(
+        bitmapElement,
+        "normalMinX",
+        PlaneMaskVisualization.MIN_NORMAL_COORDINATE_VALUE,
+      );
+      let normalMaxX = this.parseNumberAttribute(
+        bitmapElement,
+        "normalMaxX",
+        PlaneMaskVisualization.MAX_NORMAL_COORDINATE_VALUE,
+      );
+      let normalMinY = this.parseNumberAttribute(
+        bitmapElement,
+        "normalMinY",
+        PlaneMaskVisualization.MIN_NORMAL_COORDINATE_VALUE,
+      );
+      let normalMaxY = this.parseNumberAttribute(
+        bitmapElement,
+        "normalMaxY",
+        PlaneMaskVisualization.MAX_NORMAL_COORDINATE_VALUE,
+      );
+      let assetName = String(bitmapElement.attribute("assetName") ?? "");
+      let asset = graphicAssetCollection.getAsset(assetName);
       if (asset != null) {
         if (!asset.flipH) {
-          a = b;
+          unflippedAssetName = assetName;
         }
-        planeMaskVisualization.addBitmap(asset, d, c, f, l);
+        planeMaskVisualization.addBitmap(asset, normalMinX, normalMaxX, normalMinY, normalMaxY);
       }
     }
-    return a;
+    return unflippedAssetName;
   }
-  parseNumberAttribute(e, t, r) {
-    let a = String(e.attribute(t) ?? "");
-    return a.length > 0 ? Number.parseFloat(a) : r;
+  parseNumberAttribute(element, attributeName, defaultValue) {
+    let value = String(element.attribute(attributeName) ?? "");
+    return value.length > 0 ? Number.parseFloat(value) : defaultValue;
   }
 };

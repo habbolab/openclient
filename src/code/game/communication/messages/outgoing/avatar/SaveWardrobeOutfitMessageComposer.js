@@ -3,10 +3,10 @@ var SaveWardrobeOutfitMessageComposer = class {
     __name(this, "SaveWardrobeOutfitMessageComposer");
   }
   _data = [];
-  constructor(e, t, r) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
+  constructor(slotId, figureString, gender) {
+    this._data.push(slotId);
+    this._data.push(figureString);
+    this._data.push(gender);
   }
   dispose() {
     this._data = [];

@@ -5,12 +5,12 @@ var BitmapViewPreset = class extends WiredUIPreset {
   _window;
   _width = 0;
   _height = 0;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e = false) {
+  setupPreset(useOwnGraphicContext = false) {
     this._window = this._presetManager.createLayout("bitmap_wrapper_view");
-    if (e) {
+    if (useOwnGraphicContext) {
       this._window.setParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT, false);
     }
   }
@@ -30,8 +30,8 @@ var BitmapViewPreset = class extends WiredUIPreset {
     this._width = width;
     this._height = height;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
     this._window.width = this._width;
     this._window.height = this._height;
   }

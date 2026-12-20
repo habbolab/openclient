@@ -21,20 +21,20 @@ var CinematicEffectSettingsPreset = class CinematicEffectSettingsPreset extends 
   _content;
   setupPreset() {
     let presetManager = this._presetManager;
-    let t = CinematicEffectSettingsPreset;
-    let r = [
+    let presetClass = CinematicEffectSettingsPreset;
+    let effectIds = [
       0,
-      t._r5037ab8b57ec61,
-      t._r961a17e22452af,
-      t.FLASH,
+      presetClass._r5037ab8b57ec61,
+      presetClass._r961a17e22452af,
+      presetClass.FLASH,
       4,
-      t._rd822018db52fe0,
-      t._r81f2708c40da0c,
-      t.CLEAR,
-      t._rda4de93581fcd8,
-    ].map((s) => new ExpandableDropdownOption(s, `\${wiredfurni.params.cinematic.fx.${s}}`));
+      presetClass._rd822018db52fe0,
+      presetClass._r81f2708c40da0c,
+      presetClass.CLEAR,
+      presetClass._rda4de93581fcd8,
+    ].map((effectId) => new ExpandableDropdownOption(effectId, `\${wiredfurni.params.cinematic.fx.${effectId}}`));
     this._effect = presetManager.createDropdown(
-      new DropdownParam("${wiredfurni.params.cinematic.fx.type}", r, () => this._r56ccc36e09f03f()),
+      new DropdownParam("${wiredfurni.params.cinematic.fx.type}", effectIds, () => this._r56ccc36e09f03f()),
     );
     let textParam = new TextParam(TextParam.MODE_MULTILINE);
     textParam.textColor = this._presetWiredStyle.warningTextColor;
@@ -43,10 +43,10 @@ var CinematicEffectSettingsPreset = class CinematicEffectSettingsPreset extends 
       textParam,
     );
     this._r7e40dc02977e20.visible = false;
-    this._duration = presetManager.createNumberInput(new NumberInputParam(1e3, t._r3155e4b0a0ba0f, 6e4));
+    this._duration = presetManager.createNumberInput(new NumberInputParam(1e3, presetClass._r3155e4b0a0ba0f, 6e4));
     this._r397e8a9900e451 = presetManager.createRadioGroup([
-      new RadioButtonParam(t._reae96dfb34a993, "${wiredfurni.params.cinematic.duration}", this._duration),
-      new RadioButtonParam(t._r9df35d421a9d77, "${wiredfurni.params.cinematic.fx.duration.stay_active}"),
+      new RadioButtonParam(presetClass._reae96dfb34a993, "${wiredfurni.params.cinematic.duration}", this._duration),
+      new RadioButtonParam(presetClass._r9df35d421a9d77, "${wiredfurni.params.cinematic.fx.duration.stay_active}"),
     ]);
     this._strength = presetManager.createNamedNumberInput(
       new NumberInputParam(50, 0, 100),
@@ -66,9 +66,9 @@ var CinematicEffectSettingsPreset = class CinematicEffectSettingsPreset extends 
       ),
     ]);
   }
-  load(e) {
-    this._effect.selectedId = e.getInt(0);
-    let int = e.getInt(1);
+  load(event) {
+    this._effect.selectedId = event.getInt(0);
+    let int = event.getInt(1);
     this._duration.reset();
     if (int > 0) {
       this._duration.value = Math.max(CinematicEffectSettingsPreset._r3155e4b0a0ba0f, int);
@@ -78,38 +78,40 @@ var CinematicEffectSettingsPreset = class CinematicEffectSettingsPreset extends 
       }
     }
     this._r397e8a9900e451.selected = CinematicEffectSettingsPreset._reae96dfb34a993;
-    this._strength.value = e.getInt(2);
-    this._r0a6be979456508.selected = e.getBoolean(3);
+    this._strength.value = event.getInt(2);
+    this._r0a6be979456508.selected = event.getBoolean(3);
     this._r56ccc36e09f03f();
     if (int === 0 && this._r8b33711fecd6ee) {
       this._r397e8a9900e451.selected = CinematicEffectSettingsPreset._r9df35d421a9d77;
     }
   }
   get intParams() {
-    let e =
+    let duration =
       this._r397e8a9900e451.selected === CinematicEffectSettingsPreset._reae96dfb34a993 ? this._duration.value : 0;
-    return [this._effect.selectedId, e, this._strength.value, Number(this._r0a6be979456508.selected)];
+    return [this._effect.selectedId, duration, this._strength.value, Number(this._r0a6be979456508.selected)];
   }
   _r56ccc36e09f03f() {
-    let e = CinematicEffectSettingsPreset;
+    let presetClass = CinematicEffectSettingsPreset;
     let selectedId = this._effect.selectedId;
     this._r7e40dc02977e20.visible =
-      selectedId === e._r961a17e22452af || selectedId === e.FLASH || selectedId === e._rda4de93581fcd8;
-    this._strength.visible = selectedId !== e.CLEAR;
-    this._r0a6be979456508.visible = selectedId === e._rd822018db52fe0;
-    if (this._r397e8a9900e451.selected === e._r9df35d421a9d77 && !this._r8b33711fecd6ee) {
-      this._r397e8a9900e451.selected = e._reae96dfb34a993;
+      selectedId === presetClass._r961a17e22452af ||
+      selectedId === presetClass.FLASH ||
+      selectedId === presetClass._rda4de93581fcd8;
+    this._strength.visible = selectedId !== presetClass.CLEAR;
+    this._r0a6be979456508.visible = selectedId === presetClass._rd822018db52fe0;
+    if (this._r397e8a9900e451.selected === presetClass._r9df35d421a9d77 && !this._r8b33711fecd6ee) {
+      this._r397e8a9900e451.selected = presetClass._reae96dfb34a993;
     }
-    this._r397e8a9900e451.setOptionDisabled(e._r9df35d421a9d77, !this._r8b33711fecd6ee);
+    this._r397e8a9900e451.setOptionDisabled(presetClass._r9df35d421a9d77, !this._r8b33711fecd6ee);
   }
   get _r8b33711fecd6ee() {
-    let e = CinematicEffectSettingsPreset;
+    let presetClass = CinematicEffectSettingsPreset;
     let selectedId = this._effect.selectedId;
     return (
-      selectedId === e._r5037ab8b57ec61 ||
-      selectedId === e._r961a17e22452af ||
-      selectedId === e._r81f2708c40da0c ||
-      selectedId === e._rda4de93581fcd8
+      selectedId === presetClass._r5037ab8b57ec61 ||
+      selectedId === presetClass._r961a17e22452af ||
+      selectedId === presetClass._r81f2708c40da0c ||
+      selectedId === presetClass._rda4de93581fcd8
     );
   }
   get window() {
@@ -118,8 +120,8 @@ var CinematicEffectSettingsPreset = class CinematicEffectSettingsPreset extends 
   get childPresets() {
     return [this._content];
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._content.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._content.resizeToWidth(width);
   }
 };

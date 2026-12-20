@@ -10,38 +10,38 @@ var BitmapDataRenderer = class BitmapDataRenderer extends SkinRenderer {
   static R = 0.212671;
   static G = 0.71516;
   static B = 0.072169;
-  constructor(e) {
-    super(e);
+  constructor(name) {
+    super(name);
   }
-  draw(windowModel, bitmapData, r, a, s) {
-    let o = windowModel;
-    let bitmapData2 = o.bitmapData;
-    let c = bitmapData2;
-    let f = null;
-    let l = null;
-    if (c == null) return;
-    let b = ((windowModel.color & 16711680) >> 16) / 255;
-    let _ = ((windowModel.color & 65280) >> 8) / 255;
-    let u = (windowModel.color & 255) / 255;
-    BitmapDataRenderer.ETCHING_COLOR_TRANSFORM.alphaMultiplier = ((o.etchingColor >> 24) & 255) / 255;
-    BitmapDataRenderer.ETCHING_COLOR_TRANSFORM.redOffset = (o.etchingColor >> 16) & 255;
-    BitmapDataRenderer.ETCHING_COLOR_TRANSFORM.greenOffset = (o.etchingColor >> 8) & 255;
-    BitmapDataRenderer.ETCHING_COLOR_TRANSFORM.blueOffset = o.etchingColor & 255;
-    if (o.greyscale) {
+  draw(windowModel, bitmapData, rectangle, state, s) {
+    let model = windowModel;
+    let bitmapData2 = model.bitmapData;
+    let sourceBitmap = bitmapData2;
+    let rotatedBitmap = null;
+    let filteredBitmap = null;
+    if (sourceBitmap == null) return;
+    let redFactor = ((windowModel.color & 16711680) >> 16) / 255;
+    let greenFactor = ((windowModel.color & 65280) >> 8) / 255;
+    let blueFactor = (windowModel.color & 255) / 255;
+    BitmapDataRenderer.ETCHING_COLOR_TRANSFORM.alphaMultiplier = ((model.etchingColor >> 24) & 255) / 255;
+    BitmapDataRenderer.ETCHING_COLOR_TRANSFORM.redOffset = (model.etchingColor >> 16) & 255;
+    BitmapDataRenderer.ETCHING_COLOR_TRANSFORM.greenOffset = (model.etchingColor >> 8) & 255;
+    BitmapDataRenderer.ETCHING_COLOR_TRANSFORM.blueOffset = model.etchingColor & 255;
+    if (model.greyscale) {
       BitmapDataRenderer.GREYSCALE_FILTER.matrix = [
-        b * BitmapDataRenderer.R,
-        b * BitmapDataRenderer.G,
-        b * BitmapDataRenderer.B,
+        redFactor * BitmapDataRenderer.R,
+        redFactor * BitmapDataRenderer.G,
+        redFactor * BitmapDataRenderer.B,
         0,
         0,
-        _ * BitmapDataRenderer.R,
-        _ * BitmapDataRenderer.G,
-        _ * BitmapDataRenderer.B,
+        greenFactor * BitmapDataRenderer.R,
+        greenFactor * BitmapDataRenderer.G,
+        greenFactor * BitmapDataRenderer.B,
         0,
         0,
-        u * BitmapDataRenderer.R,
-        u * BitmapDataRenderer.G,
-        u * BitmapDataRenderer.B,
+        blueFactor * BitmapDataRenderer.R,
+        blueFactor * BitmapDataRenderer.G,
+        blueFactor * BitmapDataRenderer.B,
         0,
         0,
         0,
@@ -50,13 +50,18 @@ var BitmapDataRenderer = class BitmapDataRenderer extends SkinRenderer {
         1,
         0,
       ];
-      l = c.clone();
-      l.applyFilter(l, l.rect, BitmapDataRenderer.ZERO_POINT, BitmapDataRenderer.GREYSCALE_FILTER);
-      c = l;
+      filteredBitmap = sourceBitmap.clone();
+      filteredBitmap.applyFilter(
+        filteredBitmap,
+        filteredBitmap.rect,
+        BitmapDataRenderer.ZERO_POINT,
+        BitmapDataRenderer.GREYSCALE_FILTER,
+      );
+      sourceBitmap = filteredBitmap;
     } else {
-      BitmapDataRenderer.COLOR_TRANSFORM.redMultiplier = b;
-      BitmapDataRenderer.COLOR_TRANSFORM.greenMultiplier = _;
-      BitmapDataRenderer.COLOR_TRANSFORM.blueMultiplier = u;
+      BitmapDataRenderer.COLOR_TRANSFORM.redMultiplier = redFactor;
+      BitmapDataRenderer.COLOR_TRANSFORM.greenMultiplier = greenFactor;
+      BitmapDataRenderer.COLOR_TRANSFORM.blueMultiplier = blueFactor;
       BitmapDataRenderer.COLOR_TRANSFORM.alphaMultiplier = 1;
       BitmapDataRenderer.COLOR_TRANSFORM.redOffset = 0;
       BitmapDataRenderer.COLOR_TRANSFORM.greenOffset = 0;
@@ -75,96 +80,103 @@ var BitmapDataRenderer = class BitmapDataRenderer extends SkinRenderer {
         BitmapDataRenderer.COLOR_TRANSFORM.blueOffset !== 0 ||
         BitmapDataRenderer.COLOR_TRANSFORM.alphaOffset !== 0
       ) {
-        l = c.clone();
-        l.colorTransform(l.rect, BitmapDataRenderer.COLOR_TRANSFORM);
-        c = l;
+        filteredBitmap = sourceBitmap.clone();
+        filteredBitmap.colorTransform(filteredBitmap.rect, BitmapDataRenderer.COLOR_TRANSFORM);
+        sourceBitmap = filteredBitmap;
       }
     }
-    if (o.rotation !== 0) {
-      let V = c.width / 2;
-      let z = c.height / 2;
-      f = new BitmapData(c.width, c.height, true, 0);
+    if (model.rotation !== 0) {
+      let centerX = sourceBitmap.width / 2;
+      let centerY = sourceBitmap.height / 2;
+      rotatedBitmap = new BitmapData(sourceBitmap.width, sourceBitmap.height, true, 0);
       let flashMatrix = new FlashMatrix();
-      flashMatrix.translate(-V, -z);
-      flashMatrix.rotate((o.rotation / 180) * Math.PI);
-      flashMatrix.translate(V, z);
-      f.draw(c, flashMatrix);
-      c = f;
+      flashMatrix.translate(-centerX, -centerY);
+      flashMatrix.rotate((model.rotation / 180) * Math.PI);
+      flashMatrix.translate(centerX, centerY);
+      rotatedBitmap.draw(sourceBitmap, flashMatrix);
+      sourceBitmap = rotatedBitmap;
     }
-    let p = o.zoomX < 0 !== o.flipX;
-    let m = o.zoomY < 0 !== o.flipY;
-    let v = (o.stretchedX ? windowModel.width : c.width) * o.zoomX;
-    let w = (o.stretchedY ? windowModel.height : c.height) * o.zoomY;
-    let I = Math.abs(v);
-    let C = Math.abs(w);
-    let W = o.wrapX ? Math.floor(windowModel.width / I) + 2 : 1;
-    let T = o.wrapY ? Math.floor(windowModel.height / C) + 2 : 1;
+    let flippedX = model.zoomX < 0 !== model.flipX;
+    let flippedY = model.zoomY < 0 !== model.flipY;
+    let scaledWidth = (model.stretchedX ? windowModel.width : sourceBitmap.width) * model.zoomX;
+    let scaledHeight = (model.stretchedY ? windowModel.height : sourceBitmap.height) * model.zoomY;
+    let drawWidth = Math.abs(scaledWidth);
+    let drawHeight = Math.abs(scaledHeight);
+    let columnCount = model.wrapX ? Math.floor(windowModel.width / drawWidth) + 2 : 1;
+    let rowCount = model.wrapY ? Math.floor(windowModel.height / drawHeight) + 2 : 1;
     switch (
-      ((BitmapDataRenderer.MATRIX.a = (I / c.width) * (p ? -1 : 1)),
-      (BitmapDataRenderer.MATRIX.d = (C / c.height) * (m ? -1 : 1)),
-      o.pivotPoint)
+      ((BitmapDataRenderer.MATRIX.a = (drawWidth / sourceBitmap.width) * (flippedX ? -1 : 1)),
+      (BitmapDataRenderer.MATRIX.d = (drawHeight / sourceBitmap.height) * (flippedY ? -1 : 1)),
+      model.pivotPoint)
     ) {
       case PivotPoint.TOP_LEFT:
       case PivotPoint.CENTER_LEFT:
       case PivotPoint.BOTTOM_LEFT:
-        BitmapDataRenderer.MATRIX.tx = p ? I : 0;
+        BitmapDataRenderer.MATRIX.tx = flippedX ? drawWidth : 0;
         break;
       case PivotPoint.TOP_CENTER:
       case PivotPoint.CENTER:
       case PivotPoint.BOTTOM_CENTER:
-        BitmapDataRenderer.MATRIX.tx = Math.trunc((windowModel.width - I) / 2) + (p ? I : 0);
+        BitmapDataRenderer.MATRIX.tx = Math.trunc((windowModel.width - drawWidth) / 2) + (flippedX ? drawWidth : 0);
         break;
       case PivotPoint.TOP_RIGHT:
       case PivotPoint.CENTER_RIGHT:
       case PivotPoint.BOTTOM_RIGHT:
-        BitmapDataRenderer.MATRIX.tx = p ? windowModel.width : windowModel.width - I;
+        BitmapDataRenderer.MATRIX.tx = flippedX ? windowModel.width : windowModel.width - drawWidth;
         break;
     }
-    let k = BitmapDataRenderer.MATRIX.tx;
-    for (; o.wrapX && k > 0;) k -= I;
-    switch (o.pivotPoint) {
+    let startX = BitmapDataRenderer.MATRIX.tx;
+    for (; model.wrapX && startX > 0;) startX -= drawWidth;
+    switch (model.pivotPoint) {
       case PivotPoint.TOP_LEFT:
       case PivotPoint.TOP_CENTER:
       case PivotPoint.TOP_RIGHT:
-        BitmapDataRenderer.MATRIX.ty = m ? C : 0;
+        BitmapDataRenderer.MATRIX.ty = flippedY ? drawHeight : 0;
         break;
       case PivotPoint.CENTER_LEFT:
       case PivotPoint.CENTER:
       case PivotPoint.CENTER_RIGHT:
-        BitmapDataRenderer.MATRIX.ty = Math.trunc((windowModel.height - C) / 2) + (m ? C : 0);
+        BitmapDataRenderer.MATRIX.ty = Math.trunc((windowModel.height - drawHeight) / 2) + (flippedY ? drawHeight : 0);
         break;
       case PivotPoint.BOTTOM_LEFT:
       case PivotPoint.BOTTOM_CENTER:
       case PivotPoint.BOTTOM_RIGHT:
-        BitmapDataRenderer.MATRIX.ty = m ? windowModel.height : windowModel.height - C;
+        BitmapDataRenderer.MATRIX.ty = flippedY ? windowModel.height : windowModel.height - drawHeight;
         break;
     }
-    let S = BitmapDataRenderer.MATRIX.ty;
-    for (; o.wrapY && S > 0;) S -= C;
+    let startY = BitmapDataRenderer.MATRIX.ty;
+    for (; model.wrapY && startY > 0;) startY -= drawHeight;
     bitmapData.lock();
-    BitmapDataRenderer.MATRIX.ty = S;
-    for (let i = 0; i < T; i++) {
-      BitmapDataRenderer.MATRIX.tx = k;
-      for (let j = 0; j < W; j++) {
+    BitmapDataRenderer.MATRIX.ty = startY;
+    for (let i = 0; i < rowCount; i++) {
+      BitmapDataRenderer.MATRIX.tx = startX;
+      for (let j = 0; j < columnCount; j++) {
         if (BitmapDataRenderer.ETCHING_COLOR_TRANSFORM.alphaMultiplier >= 0.001) {
-          BitmapDataRenderer.MATRIX.tx += o.etchingPoint.x;
-          BitmapDataRenderer.MATRIX.ty += o.etchingPoint.y;
-          bitmapData.draw(c, BitmapDataRenderer.MATRIX, BitmapDataRenderer.ETCHING_COLOR_TRANSFORM, null, null, false);
-          BitmapDataRenderer.MATRIX.tx -= o.etchingPoint.x;
-          BitmapDataRenderer.MATRIX.ty -= o.etchingPoint.y;
+          BitmapDataRenderer.MATRIX.tx += model.etchingPoint.x;
+          BitmapDataRenderer.MATRIX.ty += model.etchingPoint.y;
+          bitmapData.draw(
+            sourceBitmap,
+            BitmapDataRenderer.MATRIX,
+            BitmapDataRenderer.ETCHING_COLOR_TRANSFORM,
+            null,
+            null,
+            false,
+          );
+          BitmapDataRenderer.MATRIX.tx -= model.etchingPoint.x;
+          BitmapDataRenderer.MATRIX.ty -= model.etchingPoint.y;
         }
-        bitmapData.draw(c, BitmapDataRenderer.MATRIX, null, null, null, false);
-        BitmapDataRenderer.MATRIX.tx += I;
+        bitmapData.draw(sourceBitmap, BitmapDataRenderer.MATRIX, null, null, null, false);
+        BitmapDataRenderer.MATRIX.tx += drawWidth;
       }
-      BitmapDataRenderer.MATRIX.ty += C;
+      BitmapDataRenderer.MATRIX.ty += drawHeight;
     }
     bitmapData.unlock();
-    if (l != null && l !== bitmapData2 && l !== f) {
-      l.dispose();
+    if (filteredBitmap != null && filteredBitmap !== bitmapData2 && filteredBitmap !== rotatedBitmap) {
+      filteredBitmap.dispose();
     }
-    f?.dispose();
+    rotatedBitmap?.dispose();
   }
-  isStateDrawable(e) {
-    return e === 0;
+  isStateDrawable(state) {
+    return state === 0;
   }
 };

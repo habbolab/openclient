@@ -14,11 +14,11 @@ var SelectedRoomObjectData = class {
   _animFrame = -1;
   _posture = null;
   constructor(
-    e,
+    id,
     category,
     operation,
-    a,
-    s,
+    loc,
+    dir,
     typeId = 0,
     instanceData = null,
     stuffData = null,
@@ -26,13 +26,13 @@ var SelectedRoomObjectData = class {
     animFrame = -1,
     posture = null,
   ) {
-    this._id = e;
+    this._id = id;
     this._category = category;
     this._operation = operation;
     this._loc = new Vector3d();
-    this._loc.assign(a);
+    this._loc.assign(loc);
     this._dir = new Vector3d();
-    this._dir.assign(s);
+    this._dir.assign(dir);
     this._typeId = typeId;
     this._instanceData = instanceData;
     this._stuffData = stuffData;

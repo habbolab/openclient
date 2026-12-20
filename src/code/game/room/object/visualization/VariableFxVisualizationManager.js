@@ -6,42 +6,42 @@ var VariableFxVisualizationManager = class {
   _configUpdateIds = new HabboMap();
   _updateId = 0;
   _disposed = false;
-  upsertConfig(e, variableFxConfigData) {
-    let config = this.getConfig(e);
-    let a = ++this._updateId;
+  upsertConfig(configId, variableFxConfigData) {
+    let config = this.getConfig(configId);
+    let updateId = ++this._updateId;
     if (config != null && config !== variableFxConfigData) {
       this.disposeConfig(config);
     }
-    if (this._configs.hasKey(e)) {
-      this._configs.replace(e, variableFxConfigData);
+    if (this._configs.hasKey(configId)) {
+      this._configs.replace(configId, variableFxConfigData);
     } else {
-      this._configs.add(e, variableFxConfigData);
+      this._configs.add(configId, variableFxConfigData);
     }
-    if (this._configUpdateIds.hasKey(e)) {
-      this._configUpdateIds.replace(e, a);
+    if (this._configUpdateIds.hasKey(configId)) {
+      this._configUpdateIds.replace(configId, updateId);
     } else {
-      this._configUpdateIds.add(e, a);
+      this._configUpdateIds.add(configId, updateId);
     }
   }
-  removeConfig(e) {
-    let t = this._configs.remove(e);
-    if (t != null) {
-      this.disposeConfig(t);
-      this._configUpdateIds.remove(e);
+  removeConfig(configId) {
+    let config = this._configs.remove(configId);
+    if (config != null) {
+      this.disposeConfig(config);
+      this._configUpdateIds.remove(configId);
       this._updateId++;
     }
   }
-  getConfig(e) {
-    return this._configs.getValue(e) ?? null;
+  getConfig(configId) {
+    return this._configs.getValue(configId) ?? null;
   }
-  getConfigUpdateId(e) {
-    return Number(this._configUpdateIds.getValue(e)) | 0;
+  getConfigUpdateId(configId) {
+    return Number(this._configUpdateIds.getValue(configId)) | 0;
   }
   clear() {
     if (this._configs.length > 0) {
       this._updateId++;
     }
-    for (let e of this._configs.getValues()) this.disposeConfig(e);
+    for (let config of this._configs.getValues()) this.disposeConfig(config);
     this._configs.reset();
     this._configUpdateIds.reset();
   }

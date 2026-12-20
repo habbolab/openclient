@@ -44,20 +44,20 @@ var OfferView = class {
       }
     }
   }
-  setTimeLeft(e) {
+  setTimeLeft(timeLeft) {
     let childByName = this._window?.findChildByName("txt_time_left");
     if (childByName != null) {
-      childByName.text = this._timeLeftText !== "" ? this._timeLeftText.replace("%timeleft%", e) : e;
+      childByName.text = this._timeLeftText !== "" ? this._timeLeftText.replace("%timeleft%", timeLeft) : timeLeft;
     }
   }
-  getLocalization(e, t = null) {
-    let r = this._controller?.catalog.localization?.getLocalization(e, t ?? e) ?? t ?? e;
+  getLocalization(key, fallback = null) {
+    let text = this._controller?.catalog.localization?.getLocalization(key, fallback ?? key) ?? fallback ?? key;
     if (this._offer != null) {
-      r = r.replace("%itemsleft%", String(this._offer.purchaseLimit));
+      text = text.replace("%itemsleft%", String(this._offer.purchaseLimit));
     }
-    return r;
+    return text;
   }
-  onUpdateTimer = __name((e) => {
+  onUpdateTimer = __name((event) => {
     this.updateRemainingTime();
   }, "onUpdateTimer");
 };

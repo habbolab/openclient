@@ -3,16 +3,21 @@ var VariableLeaderboardReplaceSubscriptionMessageComposer = class {
     __name(this, "VariableLeaderboardReplaceSubscriptionMessageComposer");
   }
   _array = [];
-  constructor(e, t, r, a) {
-    e |= 0;
-    t |= 0;
-    if (a == null || a.length > 2) throw new ArgumentError("Invalid Variable leaderboard chunk indices");
-    if (a.length === 0 && (e !== 0 || t !== 0 || r !== "0"))
+  constructor(overlayInstanceId, queryRevision, variableId, chunkIndices) {
+    overlayInstanceId |= 0;
+    queryRevision |= 0;
+    if (chunkIndices == null || chunkIndices.length > 2)
+      throw new ArgumentError("Invalid Variable leaderboard chunk indices");
+    if (chunkIndices.length === 0 && (overlayInstanceId !== 0 || queryRevision !== 0 || variableId !== "0"))
       throw new ArgumentError("Only the room-open request may omit chunk indices");
-    if (a.length > 0 && (a[0] < 0 || (a.length === 2 && (a[1] < 0 || a[0] === a[1]))))
+    if (
+      chunkIndices.length > 0 &&
+      (chunkIndices[0] < 0 ||
+        (chunkIndices.length === 2 && (chunkIndices[1] < 0 || chunkIndices[0] === chunkIndices[1])))
+    )
       throw new ArgumentError("Variable leaderboard chunk indices must be distinct and nonnegative");
-    this._array.push(e, t, r, a.length);
-    for (let s of a) this._array.push(s | 0);
+    this._array.push(overlayInstanceId, queryRevision, variableId, chunkIndices.length);
+    for (let chunkIndex of chunkIndices) this._array.push(chunkIndex | 0);
   }
   getMessageArray() {
     return this._array;

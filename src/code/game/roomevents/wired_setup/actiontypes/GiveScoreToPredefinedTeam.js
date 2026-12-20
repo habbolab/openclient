@@ -25,8 +25,8 @@ var GiveScoreToPredefinedTeam = class extends GiveScore {
     this._teamSelection.selected = triggerable.intParams[2] ?? 1;
   }
   readIntParamsFromForm() {
-    let e = super.readIntParamsFromForm();
-    e.push(this._teamSelection.selected);
-    return e;
+    let intParams = super.readIntParamsFromForm();
+    intParams.push(this._teamSelection.selected);
+    return intParams;
   }
 };

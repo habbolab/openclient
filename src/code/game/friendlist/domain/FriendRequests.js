@@ -11,21 +11,21 @@ var FriendRequests = class {
     this._limit = limit;
     this._clubLimit = clubLimit;
   }
-  clearAndUpdateView(e) {
-    let t = [];
+  clearAndUpdateView(keepOpen) {
+    let toRemove = [];
     for (let r of this._requests)
-      if (!e || r.state !== FriendListFriendRequest.STATE_OPEN) {
-        t.push(r);
+      if (!keepOpen || r.state !== FriendListFriendRequest.STATE_OPEN) {
+        toRemove.push(r);
       }
-    for (let r of t) {
+    for (let r of toRemove) {
       Util.remove(this._requests, r);
       this._deps.view?.removeRequest(r);
       r.dispose();
     }
     this.refreshShading();
   }
-  acceptFailed(e) {
-    let requestByRequesterId = this.getRequestByRequesterId(e);
+  acceptFailed(requesterUserId) {
+    let requestByRequesterId = this.getRequestByRequesterId(requesterUserId);
     if (requestByRequesterId != null) {
       requestByRequesterId.state = FriendListFriendRequest.STATE_FAILED;
       this._deps.view?.refreshRequestEntry(requestByRequesterId);
@@ -38,28 +38,28 @@ var FriendRequests = class {
     this._requests.push(friendRequest);
     this._deps.view?.addRequest(friendRequest);
   }
-  getRequest(e) {
-    for (let t of this._requests) if (t.requestId === e) return t;
+  getRequest(requestId) {
+    for (let request of this._requests) if (request.requestId === requestId) return request;
     return null;
   }
-  getRequestByRequesterId(e) {
-    for (let t of this._requests) if (t.requesterUserId === e) return t;
+  getRequestByRequesterId(requesterUserId) {
+    for (let request of this._requests) if (request.requesterUserId === requesterUserId) return request;
     return null;
   }
   refreshShading() {
-    let e = true;
-    for (let t of this._requests) {
-      e = !e;
-      this._deps.view?.refreshShading(t, e);
+    let shaded = true;
+    for (let request of this._requests) {
+      shaded = !shaded;
+      this._deps.view?.refreshShading(request, shaded);
     }
   }
   getCountOfOpenRequests() {
-    let e = 0;
-    for (let t of this.requests)
-      if (t.state === FriendListFriendRequest.STATE_OPEN) {
-        e++;
+    let count = 0;
+    for (let request of this.requests)
+      if (request.state === FriendListFriendRequest.STATE_OPEN) {
+        count++;
       }
-    return e;
+    return count;
   }
   get requests() {
     return this._requests;

@@ -58,7 +58,7 @@ var NftStorePurchaseOffer = class NftStorePurchaseOffer {
   get pricingModel() {
     return "";
   }
-  set previewCallbackId(e) {}
+  set previewCallbackId(callbackId) {}
   get previewCallbackId() {
     return 0;
   }

@@ -31,12 +31,12 @@ var RedeemItemCodeCatalogWidget = class extends CatalogWidget {
         true)
       : false;
   }
-  onRedeem = __name((t) => {
+  onRedeem = __name((event) => {
     this.redeem();
   }, "onRedeem");
-  windowKeyEventProcessor = __name((t, r) => {
-    let a = t;
-    if (a?.charCode === 13 || a?.keyCode === 13) {
+  windowKeyEventProcessor = __name((event, target) => {
+    let keyEvent = event;
+    if (keyEvent?.charCode === 13 || keyEvent?.keyCode === 13) {
       this.redeem();
     }
   }, "windowKeyEventProcessor");
@@ -56,7 +56,7 @@ var RedeemItemCodeCatalogWidget = class extends CatalogWidget {
       this.onErrorAlertClose,
     );
   }
-  onErrorAlertClose = __name((t, r) => {
-    t?.dispose();
+  onErrorAlertClose = __name((alert, event) => {
+    alert?.dispose();
   }, "onErrorAlertClose");
 };

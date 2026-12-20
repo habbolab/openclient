@@ -2,24 +2,24 @@ var MathUtil = class MathUtil {
   static {
     __name(this, "MathUtil");
   }
-  static normalize(e, t, r) {
-    return (e - t) / (r - t);
+  static normalize(value, min, max) {
+    return (value - min) / (max - min);
   }
-  static lerp(e, t, r) {
-    return e * (r - t) + t;
+  static lerp(amount, from, to) {
+    return amount * (to - from) + from;
   }
-  static clamp(e, t = 0, r = 1) {
-    return Math.max(t, Math.min(r, e));
+  static clamp(value, min = 0, max = 1) {
+    return Math.max(min, Math.min(max, value));
   }
-  static map(e, t, r, a, s) {
-    return MathUtil.lerp(MathUtil.normalize(e, t, r), a, s);
+  static map(value, inMin, inMax, outMin, outMax) {
+    return MathUtil.lerp(MathUtil.normalize(value, inMin, inMax), outMin, outMax);
   }
-  static rectangleTransformMatrix(e, t) {
+  static rectangleTransformMatrix(sourceRectangle, targetRectangle) {
     let flashMatrix = new FlashMatrix();
-    flashMatrix.a = t.width / e.width;
-    flashMatrix.d = t.height / e.height;
-    flashMatrix.tx = t.x - e.x * flashMatrix.a;
-    flashMatrix.ty = t.y - e.y * flashMatrix.d;
+    flashMatrix.a = targetRectangle.width / sourceRectangle.width;
+    flashMatrix.d = targetRectangle.height / sourceRectangle.height;
+    flashMatrix.tx = targetRectangle.x - sourceRectangle.x * flashMatrix.a;
+    flashMatrix.ty = targetRectangle.y - sourceRectangle.y * flashMatrix.d;
     return flashMatrix;
   }
 };

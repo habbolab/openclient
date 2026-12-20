@@ -1,6 +1,6 @@
 var TraxPreviewCatalogWidget = class extends CatalogWidget {
-  constructor(t, soundManager) {
-    super(t);
+  constructor(widgetWindow, soundManager) {
+    super(widgetWindow);
     this._soundManager = soundManager;
     this._listenButton = this._window?.findChildByName("listen");
     if (this._listenButton != null) {
@@ -31,23 +31,23 @@ var TraxPreviewCatalogWidget = class extends CatalogWidget {
     super.closed();
     this._soundManager?.musicController?.stop(HabboMusicPrioritiesEnum.PRIORITY_PURCHASE_PREVIEW);
   }
-  onSelectProduct = __name((t) => {
-    if (t.offer == null) return;
-    let product = t.offer.product;
-    let a = false;
+  onSelectProduct = __name((event) => {
+    if (event.offer == null) return;
+    let product = event.offer.product;
+    let hasPreviewSong = false;
     if (product != null && product.extraParam.length > 0) {
       this._previewSongId = Number.parseInt(product.extraParam, 10);
-      a = true;
+      hasPreviewSong = true;
     }
     if (this._listenButton != null) {
-      if (a) {
+      if (hasPreviewSong) {
         this._listenButton.enable();
       } else {
         this._listenButton.disable();
       }
     }
   }, "onSelectProduct");
-  onClickPlay = __name((t) => {
+  onClickPlay = __name((event) => {
     if (this._soundManager?.musicController != null) {
       this.forceNoFadeoutOnPlayingSong(HabboMusicPrioritiesEnum.PRIORITY_ROOM_PLAYLIST);
       this.forceNoFadeoutOnPlayingSong(HabboMusicPrioritiesEnum.PRIORITY_PURCHASE_PREVIEW);
@@ -61,8 +61,8 @@ var TraxPreviewCatalogWidget = class extends CatalogWidget {
       );
     }
   }, "onClickPlay");
-  forceNoFadeoutOnPlayingSong(t) {
-    let songIdPlayingAtPriority = this._soundManager?.musicController?.getSongIdPlayingAtPriority(t) ?? -1;
+  forceNoFadeoutOnPlayingSong(priority) {
+    let songIdPlayingAtPriority = this._soundManager?.musicController?.getSongIdPlayingAtPriority(priority) ?? -1;
     if (songIdPlayingAtPriority === -1) return;
     let songInfo = this._soundManager?.musicController?.getSongInfo(songIdPlayingAtPriority);
     if (songInfo?.soundObject != null) {

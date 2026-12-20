@@ -3,8 +3,8 @@ var StartAddingToChestMessageComposer = class {
     __name(this, "StartAddingToChestMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(chestId) {
+    this._data.push(chestId);
   }
   get disposed() {
     return false;

@@ -4,10 +4,10 @@ var Queue = class extends Motion {
   }
   _currentMotion;
   _queue = [];
-  constructor(...e) {
-    super(e.length > 0 ? (e[0]?.target ?? null) : null);
-    for (let t of e) this._queue.push(t);
-    this._currentMotion = e[0] ?? null;
+  constructor(...motions) {
+    super(motions.length > 0 ? (motions[0]?.target ?? null) : null);
+    for (let motion of motions) this._queue.push(motion);
+    this._currentMotion = motions[0] ?? null;
     this._complete = this._currentMotion == null;
   }
   get running() {
@@ -17,18 +17,18 @@ var Queue = class extends Motion {
     super.start();
     this._currentMotion?.start();
   }
-  update(e) {
-    super.update(e);
+  update(progress) {
+    super.update(progress);
     if (this._currentMotion?.running) {
-      this._currentMotion.update(e);
+      this._currentMotion.update(progress);
     }
   }
   stop() {
     super.stop();
     this._currentMotion?.stop();
   }
-  tick(e) {
-    if ((super.tick(e), !!this._currentMotion && (this._currentMotion.tick(e), this._currentMotion.complete))) {
+  tick(now) {
+    if ((super.tick(now), !!this._currentMotion && (this._currentMotion.tick(now), this._currentMotion.complete))) {
       this._currentMotion.stop();
       let index = this._queue.indexOf(this._currentMotion);
       index < this._queue.length - 1

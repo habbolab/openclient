@@ -1,56 +1,60 @@
 var gdefTable = { parse: parseGDEFTable };
 var gposSubtableParsers = new Array(10);
 gposSubtableParsers[1] = __name(function () {
-  var e = this.offset + this.relativeOffset;
-  var t = this.parseUShort();
-  if (t === 1) return { posFormat: 1, coverage: this.parsePointer(Parser.coverage), value: this.parseValueRecord() };
-  if (t === 2)
+  var offset = this.offset + this.relativeOffset;
+  var format = this.parseUShort();
+  if (format === 1)
+    return { posFormat: 1, coverage: this.parsePointer(Parser.coverage), value: this.parseValueRecord() };
+  if (format === 2)
     return { posFormat: 2, coverage: this.parsePointer(Parser.coverage), values: this.parseValueRecordList() };
-  check.assert(false, "0x" + e.toString(16) + ": GPOS lookup type 1 format must be 1 or 2.");
+  check.assert(false, "0x" + offset.toString(16) + ": GPOS lookup type 1 format must be 1 or 2.");
 }, "parseLookup1");
 gposSubtableParsers[2] = __name(function () {
-  var e = this.offset + this.relativeOffset;
-  var t = this.parseUShort();
-  check.assert(t === 1 || t === 2, "0x" + e.toString(16) + ": GPOS lookup type 2 format must be 1 or 2.");
-  var r = this.parsePointer(Parser.coverage);
-  var a = this.parseUShort();
-  var s = this.parseUShort();
-  if (t === 1)
+  var offset = this.offset + this.relativeOffset;
+  var format = this.parseUShort();
+  check.assert(
+    format === 1 || format === 2,
+    "0x" + offset.toString(16) + ": GPOS lookup type 2 format must be 1 or 2.",
+  );
+  var coverage = this.parsePointer(Parser.coverage);
+  var valueFormat1 = this.parseUShort();
+  var valueFormat2 = this.parseUShort();
+  if (format === 1)
     return {
-      posFormat: t,
-      coverage: r,
-      valueFormat1: a,
-      valueFormat2: s,
+      posFormat: format,
+      coverage,
+      valueFormat1,
+      valueFormat2,
       pairSets: this.parseList(
         Parser.pointer(
           Parser.list(function () {
             return {
               secondGlyph: this.parseUShort(),
-              value1: this.parseValueRecord(a),
-              value2: this.parseValueRecord(s),
+              value1: this.parseValueRecord(valueFormat1),
+              value2: this.parseValueRecord(valueFormat2),
             };
           }),
         ),
       ),
     };
-  if (t === 2) {
-    var o = this.parsePointer(Parser.classDef);
-    var d = this.parsePointer(Parser.classDef);
-    var c = this.parseUShort();
-    var f = this.parseUShort();
+  if (format === 2) {
+    var classDef1 = this.parsePointer(Parser.classDef);
+    var classDef2 = this.parsePointer(Parser.classDef);
+    var class1Count = this.parseUShort();
+    var class2Count = this.parseUShort();
     return {
-      posFormat: t,
-      coverage: r,
-      valueFormat1: a,
-      valueFormat2: s,
-      classDef1: o,
-      classDef2: d,
-      class1Count: c,
-      class2Count: f,
+      posFormat: format,
+      coverage,
+      valueFormat1,
+      valueFormat2,
+      classDef1,
+      classDef2,
+      class1Count,
+      class2Count,
       classRecords: this.parseList(
-        c,
-        Parser.list(f, function () {
-          return { value1: this.parseValueRecord(a), value2: this.parseValueRecord(s) };
+        class1Count,
+        Parser.list(class2Count, function () {
+          return { value1: this.parseValueRecord(valueFormat1), value2: this.parseValueRecord(valueFormat2) };
         }),
       ),
     };
@@ -77,20 +81,20 @@ gposSubtableParsers[8] = __name(function () {
 gposSubtableParsers[9] = __name(function () {
   return { error: "GPOS Lookup 9 not supported" };
 }, "parseLookup9");
-function parseGposTable(i, e) {
-  e = e || 0;
-  var parser = new Parser(i, e);
-  var r = parser.parseVersion(1);
-  check.argument(r === 1 || r === 1.1, "Unsupported GPOS table version " + r);
-  return r === 1
+function parseGposTable(data, start) {
+  start = start || 0;
+  var parser = new Parser(data, start);
+  var version = parser.parseVersion(1);
+  check.argument(version === 1 || version === 1.1, "Unsupported GPOS table version " + version);
+  return version === 1
     ? {
-        version: r,
+        version,
         scripts: parser.parseScriptList(),
         features: parser.parseFeatureList(),
         lookups: parser.parseLookupList(gposSubtableParsers),
       }
     : {
-        version: r,
+        version,
         scripts: parser.parseScriptList(),
         features: parser.parseFeatureList(),
         lookups: parser.parseLookupList(gposSubtableParsers),

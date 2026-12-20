@@ -3,10 +3,10 @@ var ModToolSanctionComposer = class {
     __name(this, "ModToolSanctionComposer");
   }
   _data = [];
-  constructor(e, t, r) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
+  constructor(issueId, userId, topicId) {
+    this._data.push(issueId);
+    this._data.push(userId);
+    this._data.push(topicId);
   }
   get disposed() {
     return false;

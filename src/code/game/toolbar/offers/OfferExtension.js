@@ -48,12 +48,12 @@ var OfferExtension = class {
       this.refresh();
     }
   }
-  indicateVideoAvailable(e) {
+  indicateVideoAvailable(available) {
     if (this._window == null) return;
-    this._window.visible ||= e;
+    this._window.visible ||= available;
     let childByName = this._window.findChildByName("start_video");
     if (childByName != null) {
-      childByName.visible = e;
+      childByName.visible = available;
       if (this._offerCenter?.showingVideo) {
         childByName.disable();
         childByName.color = 10066329;
@@ -64,9 +64,9 @@ var OfferExtension = class {
     }
     this.refresh();
   }
-  windowProcedure = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK)
-      switch (t.name) {
+  windowProcedure = __name((event, window) => {
+    if (event.type === WindowMouseEvent.CLICK)
+      switch (window.name) {
         case "start_video":
           this._offerCenter?.showVideo();
           break;
@@ -78,9 +78,9 @@ var OfferExtension = class {
   refresh() {
     this._list?.arrangeListItems();
     if (this._window != null && this._list != null) {
-      let e = this._list.getListItemAt(0);
-      let t = this._list.getListItemAt(1);
-      this._window.visible = (e?.visible ?? false) || (t?.visible ?? false);
+      let firstItem = this._list.getListItemAt(0);
+      let secondItem = this._list.getListItemAt(1);
+      this._window.visible = (firstItem?.visible ?? false) || (secondItem?.visible ?? false);
     }
     this._toolbar?.extensionView?.refreshItemWindow();
   }

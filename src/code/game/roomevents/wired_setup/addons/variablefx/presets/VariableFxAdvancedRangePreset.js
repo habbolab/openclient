@@ -36,10 +36,10 @@ var VariableFxAdvancedRangePreset = class extends WiredUIPreset {
     this._variables = variables;
     this.refreshForSourceType(state);
   }
-  applyToState(variableFxEditorState, t = false) {
+  applyToState(variableFxEditorState, finalize = false) {
     if (this.visible) {
-      this._overrideMinPreset.applyToState(variableFxEditorState, t);
-      this._overrideMaxPreset.applyToState(variableFxEditorState, t);
+      this._overrideMinPreset.applyToState(variableFxEditorState, finalize);
+      this._overrideMaxPreset.applyToState(variableFxEditorState, finalize);
     }
   }
   refreshForSourceType(variableFxEditorState) {
@@ -63,9 +63,9 @@ var VariableFxAdvancedRangePreset = class extends WiredUIPreset {
   get window() {
     return this._section.window;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._section.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._section.resizeToWidth(width);
   }
   get childPresets() {
     return [this._section];

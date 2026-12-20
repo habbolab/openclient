@@ -1,5 +1,5 @@
-function forceNearestScaleMode(i) {
-  let source = i?.source;
+function forceNearestScaleMode(texture) {
+  let source = texture?.source;
   if (source != null) {
     source.scaleMode = "nearest";
     if (source.style != null) {

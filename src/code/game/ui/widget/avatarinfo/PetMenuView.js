@@ -20,7 +20,7 @@ var PetMenuView = class PetMenuView extends AvatarContextInfoButtonView {
     this._data = null;
     super.dispose();
   }
-  static setup(petMenuView, t, r, a, s, petInfoData = false) {
+  static setup(petMenuView, userId, userName, roomIndex, userType, petInfoData = false) {
     petMenuView._data = petInfoData instanceof PetInfoData ? petInfoData : null;
     let hasFreeSaddle = petMenuView.widget?.hasFreeSaddle ?? false;
     let isRiding = petMenuView.widget?.isRiding ?? false;
@@ -37,7 +37,7 @@ var PetMenuView = class PetMenuView extends AvatarContextInfoButtonView {
         }
       }
     }
-    AvatarContextInfoButtonView.setup(petMenuView, t, r, a, s, false);
+    AvatarContextInfoButtonView.setup(petMenuView, userId, userName, roomIndex, userType, false);
   }
   updateButtons() {
     let widget = this.widget;
@@ -48,9 +48,9 @@ var PetMenuView = class PetMenuView extends AvatarContextInfoButtonView {
     childByName.procedure = this.buttonEventProcBound;
     childByName.autoArrangeItems = false;
     for (let i = 0; i < childByName.numListItems; i++) {
-      let d = childByName.getListItemAt(i);
-      if (d != null) {
-        d.visible = false;
+      let listItem = childByName.getListItemAt(i);
+      if (listItem != null) {
+        listItem.visible = false;
       }
     }
     let roomSession = widget?.handler?.roomSession ?? null;
@@ -140,50 +140,50 @@ var PetMenuView = class PetMenuView extends AvatarContextInfoButtonView {
   }
   buttonEventProc(windowEvent, windowModel) {
     if (this.disposed || this._window?.disposed !== false) return;
-    let r = false;
-    let a = null;
+    let closeView = false;
+    let message = null;
     if (windowEvent.type === WindowMouseEvent.CLICK) {
       if (windowModel.name === "button")
-        switch (((r = true), windowModel.parent?.name)) {
+        switch (((closeView = true), windowModel.parent?.name)) {
           case "mount":
-            a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.MOUNT_PET, this.userId);
+            message = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.MOUNT_PET, this.userId);
             break;
           case "dismount":
-            a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.DISMOUNT_PET, this.userId);
+            message = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.DISMOUNT_PET, this.userId);
             break;
           case "respect":
             if (this._data != null) {
               this._data.petRespectLeft -= 1;
               this.updateButtons();
             }
-            a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.RESPECT_PET, this.userId);
+            message = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.RESPECT_PET, this.userId);
             break;
           case "treat":
-            a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.TREAT_PET, this.userId);
+            message = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.TREAT_PET, this.userId);
             break;
           case "pass_handitem":
-            a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.GIVE_CARRY_ITEM_TO_PET, this.userId);
+            message = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.GIVE_CARRY_ITEM_TO_PET, this.userId);
             break;
           case "pick_up":
-            a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.PICK_UP_PET, this.userId);
+            message = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.PICK_UP_PET, this.userId);
             break;
           case "wired_inspect":
-            a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.WIRED_INSPECT_PET, this.userId);
+            message = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.WIRED_INSPECT_PET, this.userId);
             break;
         }
       if (windowModel.name === "profile_link") {
-        a = new RoomWidgetOpenProfileMessage(
+        message = new RoomWidgetOpenProfileMessage(
           RoomWidgetOpenProfileMessage.OPEN_USER_PROFILE,
           this.userId,
           "petContextMenu",
         );
       }
-      if (a != null) {
-        this._widget?.messageListener?.processWidgetMessage(a);
+      if (message != null) {
+        this._widget?.messageListener?.processWidgetMessage(message);
       }
       this.updateButtons();
     } else super.buttonEventProc(windowEvent, windowModel);
-    if (r) {
+    if (closeView) {
       this._widget?.removeView(this, false);
     }
   }

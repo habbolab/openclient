@@ -37,10 +37,10 @@ var BotGiveHandItem = class BotGiveHandItem extends DefaultBotActionType {
     );
   }
   onEditStart(triggerable) {
-    let t = triggerable.stringParam !== "";
+    let hasBotName = triggerable.stringParam !== "";
     this._botName.text = triggerable.stringParam;
-    this._botUsageCheckbox.get(0).selected = t;
-    this._botName.window.visible = t;
+    this._botUsageCheckbox.get(0).selected = hasBotName;
+    this._botName.window.visible = hasBotName;
     this.setSelectedHandItemByCode(triggerable.intParams[0] ?? 0);
   }
   readStringParamFromForm() {
@@ -50,32 +50,32 @@ var BotGiveHandItem = class BotGiveHandItem extends DefaultBotActionType {
     let selectedId = this._handItemDropdown.selectedId;
     return [selectedId === -1 ? 0 : selectedId];
   }
-  setSelectedHandItemByCode(e) {
-    this.ensureOptionExists(e);
-    this._handItemDropdown.selectedId = e;
+  setSelectedHandItemByCode(handItemCode) {
+    this.ensureOptionExists(handItemCode);
+    this._handItemDropdown.selectedId = handItemCode;
   }
-  onBotUsageChange = __name((e, t) => {
-    if (e === 0) {
-      this._botName.window.visible = t;
+  onBotUsageChange = __name((optionIndex, selected) => {
+    if (optionIndex === 0) {
+      this._botName.window.visible = selected;
     }
   }, "onBotUsageChange");
-  createOptions(e) {
-    let t = [];
-    for (let r of e) t.push(new ExpandableDropdownOption(r, `\${handitem${r}}`));
-    return t;
+  createOptions(codes) {
+    let options = [];
+    for (let code of codes) options.push(new ExpandableDropdownOption(code, `\${handitem${code}}`));
+    return options;
   }
-  ensureOptionExists(e) {
-    if (e < 0) return;
-    let t = false;
-    for (let r of this._options)
-      if (r.id === e) {
-        t = true;
+  ensureOptionExists(handItemCode) {
+    if (handItemCode < 0) return;
+    let found = false;
+    for (let option of this._options)
+      if (option.id === handItemCode) {
+        found = true;
         break;
       }
-    if (!t) {
-      this._options.push(new ExpandableDropdownOption(e, `\${handitem${e}}`));
+    if (!found) {
+      this._options.push(new ExpandableDropdownOption(handItemCode, `\${handitem${handItemCode}}`));
     }
-    this._handItemDropdown.reinit(this._options, e);
+    this._handItemDropdown.reinit(this._options, handItemCode);
   }
   captureHanditem = __name(() => {
     let number =

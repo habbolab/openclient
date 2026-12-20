@@ -43,15 +43,17 @@ var PetLogic = class PetLogic extends MovingObjectLogic {
   get variableFxLogicManager() {
     return this._roomData == null ? null : this._roomData.variableFxLogicManager;
   }
-  initialize(e) {
-    super.initialize(e);
+  initialize(xml) {
+    super.initialize(xml);
     this._directions = [];
-    if (e == null || this.object == null) return;
-    let t = ["id"];
-    let r = e.child("model").child("directions").child("direction");
-    for (let a of r.toArray())
-      if (!(!(a instanceof Object) || !XMLValidator.checkRequiredAttributes(a, t))) {
-        this._directions.push(Number.parseInt(String(a.attribute("id")), 10));
+    if (xml == null || this.object == null) return;
+    let requiredAttributes = ["id"];
+    let directionNodes = xml.child("model").child("directions").child("direction");
+    for (let directionNode of directionNodes.toArray())
+      if (!(
+        !(directionNode instanceof Object) || !XMLValidator.checkRequiredAttributes(directionNode, requiredAttributes)
+      )) {
+        this._directions.push(Number.parseInt(String(directionNode.attribute("id")), 10));
       }
     this._directions.sort((a, s) => a - s);
     this.object
@@ -144,21 +146,21 @@ var PetLogic = class PetLogic extends MovingObjectLogic {
   mouseEvent(roomSpriteMouseEvent, roomGeometry) {
     if (this.object == null) return;
     let modelController = this.object.getModelController();
-    let a = null;
+    let mouseEventType = null;
     switch (roomSpriteMouseEvent.type) {
       case FlashMouseEvent.CLICK:
-        a = RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_CLICK;
+        mouseEventType = RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_CLICK;
         if (this._debugMode) {
           this.debugMouseEvent(roomSpriteMouseEvent);
         }
         break;
       case FlashMouseEvent.ROLL_OVER:
         this.setVariableFxHolderHovered(true);
-        a = RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_ENTER;
+        mouseEventType = RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_ENTER;
         break;
       case FlashMouseEvent.ROLL_OUT:
         this.setVariableFxHolderHovered(false);
-        a = RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_LEAVE;
+        mouseEventType = RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_LEAVE;
         break;
       case FlashMouseEvent.DOUBLE_CLICK:
         break;
@@ -183,10 +185,10 @@ var PetLogic = class PetLogic extends MovingObjectLogic {
         }
         break;
     }
-    if (a != null && this.eventDispatcher != null) {
+    if (mouseEventType != null && this.eventDispatcher != null) {
       this.eventDispatcher.dispatchEvent?.(
         new RoomObjectMouseEvent(
-          a,
+          mouseEventType,
           this.object,
           roomSpriteMouseEvent.eventId,
           roomSpriteMouseEvent.altKey,
@@ -197,9 +199,9 @@ var PetLogic = class PetLogic extends MovingObjectLogic {
       );
     }
   }
-  update(e) {
-    super.update(e);
-    this._wiredEffectState?.update(e, this.object.getModelController());
+  update(time) {
+    super.update(time);
+    this._wiredEffectState?.update(time, this.object.getModelController());
     if (this._selected && this.object != null && this.eventDispatcher != null) {
       let location = this.object.getLocation();
       if (
@@ -220,17 +222,17 @@ var PetLogic = class PetLogic extends MovingObjectLogic {
     }
     let modelController = this.object?.getModelController();
     if (modelController != null) {
-      this.updateActions(e, modelController);
+      this.updateActions(time, modelController);
     }
   }
   debugMouseEvent(roomSpriteMouseEvent) {
     if (this.object == null) return;
     let modelController = this.object.getModelController();
-    let r;
+    let direction;
     if (!roomSpriteMouseEvent.altKey && !roomSpriteMouseEvent.ctrlKey) {
-      r = this._directions[this._debugDirectionIndex] ?? 0;
-      this.object.setDirection(new Vector3d(r));
-      modelController.setNumber(RoomObjectVariableEnum.HEAD_DIRECTION, r + this._headDirectionDelta);
+      direction = this._directions[this._debugDirectionIndex] ?? 0;
+      this.object.setDirection(new Vector3d(direction));
+      modelController.setNumber(RoomObjectVariableEnum.HEAD_DIRECTION, direction + this._headDirectionDelta);
       this._debugDirectionIndex++;
       if (this._debugDirectionIndex === this._directions.length) {
         this._debugDirectionIndex = 0;
@@ -249,22 +251,22 @@ var PetLogic = class PetLogic extends MovingObjectLogic {
           if (this._headDirectionDelta > 45) {
             this._headDirectionDelta = -45;
           }
-          r = this.object.getDirection()?.x ?? 0;
-          modelController.setNumber(RoomObjectVariableEnum.HEAD_DIRECTION, r + this._headDirectionDelta);
+          direction = this.object.getDirection()?.x ?? 0;
+          modelController.setNumber(RoomObjectVariableEnum.HEAD_DIRECTION, direction + this._headDirectionDelta);
         }
       }
     }
   }
-  updateActions(e, roomObjectModelController) {
-    if (this._gestureEndTimestamp > 0 && e > this._gestureEndTimestamp) {
+  updateActions(time, roomObjectModelController) {
+    if (this._gestureEndTimestamp > 0 && time > this._gestureEndTimestamp) {
       roomObjectModelController.setString(RoomObjectVariableEnum.AVATAR_GESTURE, "");
       this._gestureEndTimestamp = 0;
     }
-    if (this._talkingEndTimestamp > 0 && e > this._talkingEndTimestamp) {
+    if (this._talkingEndTimestamp > 0 && time > this._talkingEndTimestamp) {
       roomObjectModelController.setNumber(RoomObjectVariableEnum.AVATAR_TALK, 0);
       this._talkingEndTimestamp = 0;
     }
-    if (this._petExpressionEndTimestamp > 0 && e > this._petExpressionEndTimestamp) {
+    if (this._petExpressionEndTimestamp > 0 && time > this._petExpressionEndTimestamp) {
       roomObjectModelController.setNumber(RoomObjectVariableEnum.AVATAR_EXPRESSION, 0);
       this._petExpressionEndTimestamp = 0;
     }

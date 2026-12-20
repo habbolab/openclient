@@ -62,12 +62,12 @@ var QuestDetails = class QuestDetails {
       if (this._window == null) return;
       let childByTag = this._window.findChildByTag("close");
       if (childByTag != null) {
-        childByTag.procedure = (...u) => this.onDetailsWindowClose(u[0], u[1]);
+        childByTag.procedure = (...args) => this.onDetailsWindowClose(args[0], args[1]);
       }
       this._window.center();
       let listEntry = this._questEngine.questController.questsList.createListEntry(
-        (...u) => this.onAcceptQuest(u[0], u[1]),
-        (...u) => this.onCancelQuest(u[0], u[1]),
+        (...args) => this.onAcceptQuest(args[0], args[1]),
+        (...args) => this.onCancelQuest(args[0], args[1]),
       );
       listEntry.name = "entry_container";
       listEntry.x = QuestDetails.ENTRY_CONTAINER_LOCATION.x;
@@ -75,42 +75,45 @@ var QuestDetails = class QuestDetails {
       this._window.content?.addChild(listEntry);
       let childByName = this._window.findChildByName("link_region");
       if (childByName != null) {
-        childByName.procedure = (...u) => this.onLinkProc(u[0], u[1]);
+        childByName.procedure = (...args) => this.onLinkProc(args[0], args[1]);
       }
     }
     let childByName = this._window.findChildByName("entry_container");
     if (childByName == null) return;
     this._questEngine.questController.questsList.refreshEntryDetails(childByName, quest);
-    let a = this._quest.waitPeriodSeconds > 0;
+    let waiting = this._quest.waitPeriodSeconds > 0;
     let childByName2 = childByName.findChildByName("hint_txt");
     let textHeight = this.getTextHeight(childByName2);
     if (childByName2 != null) {
-      if (!a) {
+      if (!waiting) {
         childByName2.caption = this._questEngine.getQuestHint(quest);
         childByName2.height = childByName2.textHeight + QuestDetails.TEXT_HEIGHT_SPACING;
         childByName2.initializeLinkStyle();
-        childByName2.addEventListener(WindowLinkEvent.WINDOW_EVENT_LINK, (...l) => this.onClickHtmlLink(l[0]));
+        childByName2.addEventListener(WindowLinkEvent.WINDOW_EVENT_LINK, (...args) => this.onClickHtmlLink(args[0]));
       }
-      childByName2.visible = !a;
+      childByName2.visible = !waiting;
     }
-    let d = this.getTextHeight(childByName2) - textHeight;
-    let c = this.setupLink("link_region", (childByName2?.y ?? 0) + (childByName2?.height ?? 0) + QuestDetails.SPACING);
+    let hintHeightChange = this.getTextHeight(childByName2) - textHeight;
+    let linkHeightChange = this.setupLink(
+      "link_region",
+      (childByName2?.y ?? 0) + (childByName2?.height ?? 0) + QuestDetails.SPACING,
+    );
     let childByName3 = childByName.findChildByName("quest_container");
     if (childByName3 != null) {
-      childByName3.height += d + c;
+      childByName3.height += hintHeightChange + linkHeightChange;
     }
     this._questEngine.questController.questsList.setEntryHeight(childByName);
     this._window.height = childByName.height + QuestDetails.HEADER_SIZE;
     this._window.visible = true;
     this._window.activate();
   }
-  update(e) {
+  update(deltaMs) {
     if (
       this._window == null ||
       !this._window.visible ||
       this._questEngine == null ||
       this._quest == null ||
-      ((this._msecsToRefresh -= e), this._msecsToRefresh > 0)
+      ((this._msecsToRefresh -= deltaMs), this._msecsToRefresh > 0)
     )
       return;
     this._msecsToRefresh = NextQuestTimer.REFRESH_PERIOD_IN_MSECS;
@@ -127,41 +130,41 @@ var QuestDetails = class QuestDetails {
     }
   }
   onClickHtmlLink(windowEvent) {
-    let t = windowEvent;
-    if (t != null) {
-      HabboWebTools.openWebPageAndMinimizeClient(t.link);
+    let linkEvent = windowEvent;
+    if (linkEvent != null) {
+      HabboWebTools.openWebPageAndMinimizeClient(linkEvent.link);
     }
   }
-  setupLink(e, t) {
+  setupLink(linkRegionName, yPosition) {
     if (this._window == null) return 0;
-    let r = this.hasCatalogLink();
-    let a = !r && this.hasNavigatorLink();
-    let s = !r && !a && this.hasRoomLink();
-    let o = r || a || s;
-    let childByName = this._window.findChildByName(e);
+    let hasCatalogLink = this.hasCatalogLink();
+    let hasNavigatorLink = !hasCatalogLink && this.hasNavigatorLink();
+    let hasRoomLink = !hasCatalogLink && !hasNavigatorLink && this.hasRoomLink();
+    let hasAnyLink = hasCatalogLink || hasNavigatorLink || hasRoomLink;
+    let childByName = this._window.findChildByName(linkRegionName);
     if (childByName == null) return 0;
-    childByName.y = t;
-    let c = 0;
-    if (o && !childByName.visible) {
-      c = QuestDetails.SPACING + childByName.height;
+    childByName.y = yPosition;
+    let heightChange = 0;
+    if (hasAnyLink && !childByName.visible) {
+      heightChange = QuestDetails.SPACING + childByName.height;
     }
-    if (!o && childByName.visible) {
-      c = -QuestDetails.SPACING - childByName.height;
+    if (!hasAnyLink && childByName.visible) {
+      heightChange = -QuestDetails.SPACING - childByName.height;
     }
-    childByName.visible = o;
+    childByName.visible = hasAnyLink;
     let childByName2 = childByName.findChildByName("link_catalog");
     let childByName3 = childByName.findChildByName("link_navigator");
-    let b = childByName.findChildByName("link_room");
+    let linkRoom = childByName.findChildByName("link_room");
     if (childByName2 != null) {
-      childByName2.visible = r;
+      childByName2.visible = hasCatalogLink;
     }
     if (childByName3 != null) {
-      childByName3.visible = a;
+      childByName3.visible = hasNavigatorLink;
     }
-    if (b != null) {
-      b.visible = s;
+    if (linkRoom != null) {
+      linkRoom.visible = hasRoomLink;
     }
-    return c;
+    return heightChange;
   }
   hasCatalogLink() {
     return (
@@ -172,9 +175,9 @@ var QuestDetails = class QuestDetails {
   }
   hasNavigatorLink() {
     if (this._questEngine == null || this._quest == null) return false;
-    let e = this._questEngine.hasLocalizedValue(`${this._quest.getCampaignLocalizationKey()}.searchtag`);
+    let hasSearchTag = this._questEngine.hasLocalizedValue(`${this._quest.getCampaignLocalizationKey()}.searchtag`);
     let t = this._questEngine.hasLocalizedValue(`${this._quest.getCampaignLocalizationKey()}.searchtag`);
-    return this._quest.waitPeriodSeconds < 1 && (e || t);
+    return this._quest.waitPeriodSeconds < 1 && (hasSearchTag || t);
   }
   hasRoomLink() {
     return (

@@ -4,22 +4,22 @@ var StaticHeightPreset = class extends WiredUIPreset {
   }
   _window;
   _wrappedPreset;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(wrappedPreset, t) {
+  setupPreset(wrappedPreset, height) {
     this._window = this._presetManager.createLayout("container_view");
     this._wrappedPreset = wrappedPreset;
     this._window.addChild(this._wrappedPreset.window);
-    this._window.height = t;
+    this._window.height = height;
   }
   get window() {
     return this._window;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._window.width = e;
-    this._wrappedPreset.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._window.width = width;
+    this._wrappedPreset.resizeToWidth(width);
   }
   get childPresets() {
     return [this._wrappedPreset];

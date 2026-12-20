@@ -51,18 +51,18 @@ var HabboWayQuizController = class HabboWayQuizController {
   showSafetyQuiz() {
     this._habboHelp?.sendMessage(new GetQuizQuestionsComposer(HabboWayQuizController.SAFETY_QUIZ_CODE));
   }
-  onQuizData = __name((e) => {
-    let t = ClassUtils.getParserAs(e, QuizDataMessageParser);
-    if (t != null) {
+  onQuizData = __name((messageEvent) => {
+    let parser = ClassUtils.getParserAs(messageEvent, QuizDataMessageParser);
+    if (parser != null) {
       this._habboHelp?.closeHabboWay();
       this._habboHelp?.closeSafetyBooklet();
-      this.showWindow(t.quizCode ?? "", t.questionIds ?? []);
+      this.showWindow(parser.quizCode ?? "", parser.questionIds ?? []);
     }
   }, "onQuizData");
-  onQuizResults = __name((e) => {
-    let t = ClassUtils.getParserAs(e, QuizResultsMessageParser);
-    if (t != null) {
-      this._questionIdsForWrongAnswers = t.questionIdsForWrongAnswers ?? [];
+  onQuizResults = __name((messageEvent) => {
+    let parser = ClassUtils.getParserAs(messageEvent, QuizResultsMessageParser);
+    if (parser != null) {
+      this._questionIdsForWrongAnswers = parser.questionIdsForWrongAnswers ?? [];
       if (this._questionIdsForWrongAnswers.length === 0) {
         this.showPage(HabboWayQuizController.PAGE_SUCCESS);
       } else {
@@ -70,7 +70,7 @@ var HabboWayQuizController = class HabboWayQuizController {
       }
     }
   }, "onQuizResults");
-  showWindow(quizCode, t) {
+  showWindow(quizCode, questionIds) {
     this.closeWindow();
     this._modalDialog = this._habboHelp?.getModalXmlWindow("habbo_way_quiz") ?? null;
     this._window = this._modalDialog?.rootWindow;
@@ -89,7 +89,7 @@ var HabboWayQuizController = class HabboWayQuizController {
       this._analysisPane.spacing = 4;
     }
     this._quizCode = quizCode;
-    this._questionIds = [...t];
+    this._questionIds = [...questionIds];
     this._selectedAnswers = new Array(this.questionCount).fill(null);
     this._answerOrders = new Array(this.questionCount).fill(null).map(() => []);
     this.setCurrentQuestion(0);
@@ -121,21 +121,21 @@ var HabboWayQuizController = class HabboWayQuizController {
     this._modalDialog?.dispose();
     this._modalDialog = null;
   }
-  showPage(e) {
+  showPage(page) {
     if (this._window == null) return;
-    this._window.findChildByName("question_pane").visible = e === HabboWayQuizController.PAGE_QUESTION;
-    this._window.findChildByName("success_pane").visible = e === HabboWayQuizController.PAGE_SUCCESS;
-    this._window.findChildByName("failure_pane").visible = e === HabboWayQuizController.PAGE_FAILURE;
+    this._window.findChildByName("question_pane").visible = page === HabboWayQuizController.PAGE_QUESTION;
+    this._window.findChildByName("success_pane").visible = page === HabboWayQuizController.PAGE_SUCCESS;
+    this._window.findChildByName("failure_pane").visible = page === HabboWayQuizController.PAGE_FAILURE;
     if (this._analysisPane != null) {
-      this._analysisPane.visible = e === HabboWayQuizController.PAGE_ANALYSIS;
+      this._analysisPane.visible = page === HabboWayQuizController.PAGE_ANALYSIS;
     }
-    this._window.findChildByName("prev_next_buttons").visible = e === HabboWayQuizController.PAGE_QUESTION;
-    this._window.findChildByName("failure_buttons").visible = e === HabboWayQuizController.PAGE_FAILURE;
+    this._window.findChildByName("prev_next_buttons").visible = page === HabboWayQuizController.PAGE_QUESTION;
+    this._window.findChildByName("failure_buttons").visible = page === HabboWayQuizController.PAGE_FAILURE;
     this._window.findChildByName("exit_button_container").visible =
-      e === HabboWayQuizController.PAGE_SUCCESS || e === HabboWayQuizController.PAGE_ANALYSIS;
+      page === HabboWayQuizController.PAGE_SUCCESS || page === HabboWayQuizController.PAGE_ANALYSIS;
     let childByName = this._window.findChildByName("top_indicator");
     let childByName2 = this._window.findChildByName("indicator_image");
-    switch (e) {
+    switch (page) {
       case HabboWayQuizController.PAGE_QUESTION:
         this._window.caption = this.getFullLocalizationKey("question.title");
         childByName2.visible = true;
@@ -189,23 +189,23 @@ var HabboWayQuizController = class HabboWayQuizController {
         childByName.caption = this.getFullLocalizationKey("analysis.top");
         for (let a of this._questionIdsForWrongAnswers) {
           let index = this._questionIds.indexOf(a);
-          let o = this._selectedAnswers[index] ?? 0;
-          let d = this._analysisItemTemplate?.clone();
-          if (d == null) continue;
-          let c = `\${quiz.${this._quizCode}.`;
-          let f = `.${a}.${o}}`;
-          d.getListItemByName("question").caption = `${c}question.${a}}`;
-          let listItemByName = d.getListItemByName("answer_container");
-          let listItemByName2 = d.getListItemByName("explanation_container");
+          let selectedAnswer = this._selectedAnswers[index] ?? 0;
+          let analysisItem = this._analysisItemTemplate?.clone();
+          if (analysisItem == null) continue;
+          let keyPrefix = `\${quiz.${this._quizCode}.`;
+          let keySuffix = `.${a}.${selectedAnswer}}`;
+          analysisItem.getListItemByName("question").caption = `${keyPrefix}question.${a}}`;
+          let listItemByName = analysisItem.getListItemByName("answer_container");
+          let listItemByName2 = analysisItem.getListItemByName("explanation_container");
           let childByName = listItemByName?.findChildByName("answer");
           let childByName2 = listItemByName2?.findChildByName("explanation");
           if (childByName != null) {
-            childByName.caption = `${c}answer${f}`;
+            childByName.caption = `${keyPrefix}answer${keySuffix}`;
           }
           if (childByName2 != null) {
-            childByName2.caption = `${c}explanation${f}`;
+            childByName2.caption = `${keyPrefix}explanation${keySuffix}`;
           }
-          this._analysisPane?.addListItem(d);
+          this._analysisPane?.addListItem(analysisItem);
         }
         this._analysisPane
           ?.getListItemAt(this._analysisPane.numListItems - 1)
@@ -214,15 +214,15 @@ var HabboWayQuizController = class HabboWayQuizController {
         break;
     }
   }
-  onWindowEvent = __name((e, t) => {
-    if (!(this._disposed || this._window == null || e.type !== WindowMouseEvent.CLICK)) {
-      if ("select" in t) {
-        let r = t;
-        this._selectedAnswers[this._currentQuestion] = Number(r.name);
+  onWindowEvent = __name((windowEvent, target) => {
+    if (!(this._disposed || this._window == null || windowEvent.type !== WindowMouseEvent.CLICK)) {
+      if ("select" in target) {
+        let answer = target;
+        this._selectedAnswers[this._currentQuestion] = Number(answer.name);
         this._window.findChildByName("next_dimmer").visible = false;
         return;
       }
-      switch (t.name) {
+      switch (target.name) {
         case "header_button_close":
         case "exit_button":
           this.closeWindow();
@@ -273,40 +273,45 @@ var HabboWayQuizController = class HabboWayQuizController {
       this._answerList.numSelectables > 0;
     )
       this._answerList.removeSelectable(this._answerList.getSelectableAt(0))?.dispose();
-    let t = this._questionIds[this._currentQuestion];
-    let r = [];
-    let a = 0;
+    let questionId = this._questionIds[this._currentQuestion];
+    let answers = [];
+    let answerCount = 0;
     for (
-      this._questionPane.findChildByName("question").caption = `\${quiz.${this._quizCode}.question.${t}}`;
+      this._questionPane.findChildByName("question").caption = `\${quiz.${this._quizCode}.question.${questionId}}`;
       ;
-      a += 1
+      answerCount += 1
     ) {
       let localization =
-        this._habboHelp?.localization?.getLocalization(`quiz.${this._quizCode}.answer.${t}.${a}`, "") ?? "";
+        this._habboHelp?.localization?.getLocalization(
+          `quiz.${this._quizCode}.answer.${questionId}.${answerCount}`,
+          "",
+        ) ?? "";
       if (localization.length <= 0) break;
       let o = this._answerTemplate.clone();
       o.caption = localization;
-      o.name = a.toString();
-      r.push(o);
+      o.name = answerCount.toString();
+      answers.push(o);
     }
     if (this._answerOrders[this._currentQuestion].length === 0)
-      for (let i = 0; i < a; i += 1) {
-        let o = r.splice(Math.trunc(Math.random() * r.length), 1)[0];
+      for (let i = 0; i < answerCount; i += 1) {
+        let o = answers.splice(Math.trunc(Math.random() * answers.length), 1)[0];
         this._answerList.addSelectable(o);
         this._answerOrders[this._currentQuestion].push(Number(o.name));
       }
-    else for (let s of this._answerOrders[this._currentQuestion]) this._answerList.addSelectable(r[s]);
+    else
+      for (let answerIndex of this._answerOrders[this._currentQuestion])
+        this._answerList.addSelectable(answers[answerIndex]);
     this._answerList.getSelectableByName(String(this._selectedAnswers[this._currentQuestion]))?.select();
   }
   get questionCount() {
     return this._questionIds.length;
   }
-  getFullLocalizationKey(e) {
-    return `\${${this.getRawLocalizationKey(e)}}`;
+  getFullLocalizationKey(key) {
+    return `\${${this.getRawLocalizationKey(key)}}`;
   }
-  getRawLocalizationKey(e) {
+  getRawLocalizationKey(key) {
     return this._quizCode === HabboWayQuizController.HABBO_WAY_QUIZ_CODE
-      ? `habbo.way.quiz.${e}`
-      : `quiz.${this._quizCode}.${e}`;
+      ? `habbo.way.quiz.${key}`
+      : `quiz.${this._quizCode}.${key}`;
   }
 };

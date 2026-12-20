@@ -24,7 +24,7 @@ var RoomGeometry = class RoomGeometry {
   _clipNear = -500;
   _clipFar = 500;
   _displacements = null;
-  constructor(scale, t, r, a = null) {
+  constructor(scale, direction, location, depth = null) {
     this.scale = scale;
     this._x = new Vector3d();
     this._y = new Vector3d();
@@ -39,12 +39,12 @@ var RoomGeometry = class RoomGeometry {
     this.y_scale = 1;
     this._z_scale_internal = Math.sqrt(1 / 2) / Math.sqrt(3 / 4);
     this.z_scale = 1;
-    this.location = new Vector3d(r.x, r.y, r.z);
-    this.direction = new Vector3d(t.x, t.y, t.z);
-    if (a != null) {
-      this.setDepthVector(a);
+    this.location = new Vector3d(location.x, location.y, location.z);
+    this.direction = new Vector3d(direction.x, direction.y, direction.z);
+    if (depth != null) {
+      this.setDepthVector(depth);
     } else {
-      this.setDepthVector(t);
+      this.setDepthVector(direction);
     }
     this._displacements = new HabboMap();
   }
@@ -79,14 +79,14 @@ var RoomGeometry = class RoomGeometry {
     if (this._loc == null) {
       this._loc = new Vector3d();
     }
-    let t = this._loc.x;
-    let r = this._loc.y;
-    let a = this._loc.z;
+    let previousX = this._loc.x;
+    let previousY = this._loc.y;
+    let previousZ = this._loc.z;
     this._loc.assign(vector3d);
     this._loc.x /= this._x_scale;
     this._loc.y /= this._y_scale;
     this._loc.z /= this._z_scale;
-    if (this._loc.x !== t || this._loc.y !== r || this._loc.z !== a) {
+    if (this._loc.x !== previousX || this._loc.y !== previousY || this._loc.z !== previousZ) {
       this._updateId++;
     }
   }
@@ -98,35 +98,35 @@ var RoomGeometry = class RoomGeometry {
     if (this._dir == null) {
       this._dir = new Vector3d();
     }
-    let t = this._dir.x;
-    let r = this._dir.y;
-    let a = this._dir.z;
+    let previousX = this._dir.x;
+    let previousY = this._dir.y;
+    let previousZ = this._dir.z;
     this._dir.assign(vector3d);
     this._direction.assign(vector3d);
-    if (this._dir.x !== t || this._dir.y !== r || this._dir.z !== a) {
+    if (this._dir.x !== previousX || this._dir.y !== previousY || this._dir.z !== previousZ) {
       this._updateId++;
     }
     let vector3d2 = new Vector3d(0, 1, 0);
     let vector3d3 = new Vector3d(0, 0, 1);
-    let d = new Vector3d(1, 0, 0);
-    let c = (vector3d.x / 180) * Math.PI;
-    let f = (vector3d.y / 180) * Math.PI;
-    let l = (vector3d.z / 180) * Math.PI;
-    let b = Math.cos(c);
-    let _ = Math.sin(c);
-    let u = Vector3d.sum(Vector3d.product(vector3d2, b), Vector3d.product(d, -_));
+    let xAxis = new Vector3d(1, 0, 0);
+    let rotationX = (vector3d.x / 180) * Math.PI;
+    let rotationY = (vector3d.y / 180) * Math.PI;
+    let rotationZ = (vector3d.z / 180) * Math.PI;
+    let cosX = Math.cos(rotationX);
+    let sinX = Math.sin(rotationX);
+    let u = Vector3d.sum(Vector3d.product(vector3d2, cosX), Vector3d.product(xAxis, -sinX));
     let p = new Vector3d(vector3d3.x, vector3d3.y, vector3d3.z);
-    let m = Vector3d.sum(Vector3d.product(vector3d2, _), Vector3d.product(d, b));
-    let v = Math.cos(f);
-    let w = Math.sin(f);
+    let m = Vector3d.sum(Vector3d.product(vector3d2, sinX), Vector3d.product(xAxis, cosX));
+    let cosY = Math.cos(rotationY);
+    let sinY = Math.sin(rotationY);
     let I = new Vector3d(u.x, u.y, u.z);
-    let C = Vector3d.sum(Vector3d.product(p, v), Vector3d.product(m, w));
-    let W = Vector3d.sum(Vector3d.product(p, -w), Vector3d.product(m, v));
-    if (l !== 0) {
-      let T = Math.cos(l);
-      let k = Math.sin(l);
-      let S = Vector3d.sum(Vector3d.product(I, T), Vector3d.product(C, k));
-      let V = Vector3d.sum(Vector3d.product(I, -k), Vector3d.product(C, T));
+    let C = Vector3d.sum(Vector3d.product(p, cosY), Vector3d.product(m, sinY));
+    let W = Vector3d.sum(Vector3d.product(p, -sinY), Vector3d.product(m, cosY));
+    if (rotationZ !== 0) {
+      let cosZ = Math.cos(rotationZ);
+      let sinZ = Math.sin(rotationZ);
+      let S = Vector3d.sum(Vector3d.product(I, cosZ), Vector3d.product(C, sinZ));
+      let V = Vector3d.sum(Vector3d.product(I, -sinZ), Vector3d.product(C, cosZ));
       let vector3d = new Vector3d(W.x, W.y, W.z);
       this._x.assign(S);
       this._y.assign(V);
@@ -139,21 +139,21 @@ var RoomGeometry = class RoomGeometry {
       this._directionAxis.assign(this._z);
     }
   }
-  set x_scale(e) {
-    if (this._x_scale !== e * this._x_scale_internal) {
-      this._x_scale = e * this._x_scale_internal;
+  set x_scale(value) {
+    if (this._x_scale !== value * this._x_scale_internal) {
+      this._x_scale = value * this._x_scale_internal;
       this._updateId++;
     }
   }
-  set y_scale(e) {
-    if (this._y_scale !== e * this._y_scale_internal) {
-      this._y_scale = e * this._y_scale_internal;
+  set y_scale(value) {
+    if (this._y_scale !== value * this._y_scale_internal) {
+      this._y_scale = value * this._y_scale_internal;
       this._updateId++;
     }
   }
-  set z_scale(e) {
-    if (this._z_scale !== e * this._z_scale_internal) {
-      this._z_scale = e * this._z_scale_internal;
+  set z_scale(value) {
+    if (this._z_scale !== value * this._z_scale_internal) {
+      this._z_scale = value * this._z_scale_internal;
       this._updateId++;
     }
   }
@@ -170,119 +170,123 @@ var RoomGeometry = class RoomGeometry {
       this._displacements = null;
     }
   }
-  setDisplacement(e, t) {
-    if (e == null || t == null || this._displacements == null) return;
-    let r = `${Math.trunc(Math.round(e.x))}_${Math.trunc(Math.round(e.y))}_${Math.trunc(Math.round(e.z))}`;
-    this._displacements.remove(r);
+  setDisplacement(location, displacement) {
+    if (location == null || displacement == null || this._displacements == null) return;
+    let key = `${Math.trunc(Math.round(location.x))}_${Math.trunc(Math.round(location.y))}_${Math.trunc(Math.round(location.z))}`;
+    this._displacements.remove(key);
     let vector3d = new Vector3d();
-    vector3d.assign(t);
-    this._displacements.add(r, vector3d);
+    vector3d.assign(displacement);
+    this._displacements.add(key, vector3d);
     this._updateId++;
   }
   getDisplacenent(vector3d) {
     if (this._displacements != null && this._displacements.length > 0) {
-      let t = `${Math.trunc(Math.round(vector3d.x))}_${Math.trunc(Math.round(vector3d.y))}_${Math.trunc(Math.round(vector3d.z))}`;
-      return this._displacements.getValue(t) ?? null;
+      let key = `${Math.trunc(Math.round(vector3d.x))}_${Math.trunc(Math.round(vector3d.y))}_${Math.trunc(Math.round(vector3d.z))}`;
+      return this._displacements.getValue(key) ?? null;
     }
     return null;
   }
   setDepthVector(vector3d) {
     let vector3d2 = new Vector3d(0, 1, 0);
     let vector3d3 = new Vector3d(0, 0, 1);
-    let a = new Vector3d(1, 0, 0);
-    let s = (vector3d.x / 180) * Math.PI;
-    let o = (vector3d.y / 180) * Math.PI;
-    let d = (vector3d.z / 180) * Math.PI;
-    let c = Math.cos(s);
-    let f = Math.sin(s);
-    let l = Vector3d.sum(Vector3d.product(vector3d2, c), Vector3d.product(a, -f));
+    let xAxis = new Vector3d(1, 0, 0);
+    let rotationX = (vector3d.x / 180) * Math.PI;
+    let rotationY = (vector3d.y / 180) * Math.PI;
+    let rotationZ = (vector3d.z / 180) * Math.PI;
+    let cosX = Math.cos(rotationX);
+    let sinX = Math.sin(rotationX);
+    let l = Vector3d.sum(Vector3d.product(vector3d2, cosX), Vector3d.product(xAxis, -sinX));
     let b = new Vector3d(vector3d3.x, vector3d3.y, vector3d3.z);
-    let _ = Vector3d.sum(Vector3d.product(vector3d2, f), Vector3d.product(a, c));
-    let u = Math.cos(o);
-    let p = Math.sin(o);
+    let _ = Vector3d.sum(Vector3d.product(vector3d2, sinX), Vector3d.product(xAxis, cosX));
+    let cosY = Math.cos(rotationY);
+    let sinY = Math.sin(rotationY);
     let m = new Vector3d(l.x, l.y, l.z);
-    let v = Vector3d.sum(Vector3d.product(b, u), Vector3d.product(_, p));
-    let w = Vector3d.sum(Vector3d.product(b, -p), Vector3d.product(_, u));
-    if (d !== 0) {
-      let I = Math.cos(d);
-      let C = Math.sin(d);
-      let W = Vector3d.sum(Vector3d.product(m, I), Vector3d.product(v, C));
-      let T = Vector3d.sum(Vector3d.product(m, -C), Vector3d.product(v, I));
+    let v = Vector3d.sum(Vector3d.product(b, cosY), Vector3d.product(_, sinY));
+    let w = Vector3d.sum(Vector3d.product(b, -sinY), Vector3d.product(_, cosY));
+    if (rotationZ !== 0) {
+      let cosZ = Math.cos(rotationZ);
+      let sinZ = Math.sin(rotationZ);
+      let W = Vector3d.sum(Vector3d.product(m, cosZ), Vector3d.product(v, sinZ));
+      let T = Vector3d.sum(Vector3d.product(m, -sinZ), Vector3d.product(v, cosZ));
       let vector3d = new Vector3d(w.x, w.y, w.z);
       this._depth.assign(vector3d);
     } else this._depth.assign(w);
     this._updateId++;
   }
-  adjustLocation(vector3d, t) {
+  adjustLocation(vector3d, offset) {
     if (vector3d == null || this._z == null) return;
-    let r = Vector3d.product(this._z, -t);
-    let vector3d2 = new Vector3d(vector3d.x + r.x, vector3d.y + r.y, vector3d.z + r.z);
+    let offsetVector = Vector3d.product(this._z, -offset);
+    let vector3d2 = new Vector3d(vector3d.x + offsetVector.x, vector3d.y + offsetVector.y, vector3d.z + offsetVector.z);
     this.location = vector3d2;
   }
   getCoordinatePosition(vector3d) {
     if (vector3d == null) return null;
-    let t = Vector3d.scalarProjection(vector3d, this._x);
-    let r = Vector3d.scalarProjection(vector3d, this._y);
-    let a = Vector3d.scalarProjection(vector3d, this._z);
-    return new Vector3d(t, r, a);
+    let projectionX = Vector3d.scalarProjection(vector3d, this._x);
+    let projectionY = Vector3d.scalarProjection(vector3d, this._y);
+    let projectionZ = Vector3d.scalarProjection(vector3d, this._z);
+    return new Vector3d(projectionX, projectionY, projectionZ);
   }
   getScreenPosition(vector3d) {
-    let t = Vector3d.dif(vector3d, this._loc);
-    t.x *= this._x_scale;
-    t.y *= this._y_scale;
-    t.z *= this._z_scale;
-    let r = Vector3d.scalarProjection(t, this._depth);
-    if (r < this._clipNear || r > this._clipFar) return null;
-    let a = Vector3d.scalarProjection(t, this._x);
-    let s = -Vector3d.scalarProjection(t, this._y);
-    a *= this._scale;
-    s *= this._scale;
+    let position = Vector3d.dif(vector3d, this._loc);
+    position.x *= this._x_scale;
+    position.y *= this._y_scale;
+    position.z *= this._z_scale;
+    let depth = Vector3d.scalarProjection(position, this._depth);
+    if (depth < this._clipNear || depth > this._clipFar) return null;
+    let screenX = Vector3d.scalarProjection(position, this._x);
+    let screenY = -Vector3d.scalarProjection(position, this._y);
+    screenX *= this._scale;
+    screenY *= this._scale;
     let displacenent = this.getDisplacenent(vector3d);
     if (displacenent != null) {
-      t = Vector3d.dif(vector3d, this._loc);
-      t.add(displacenent);
-      t.x *= this._x_scale;
-      t.y *= this._y_scale;
-      t.z *= this._z_scale;
-      r = Vector3d.scalarProjection(t, this._depth);
+      position = Vector3d.dif(vector3d, this._loc);
+      position.add(displacenent);
+      position.x *= this._x_scale;
+      position.y *= this._y_scale;
+      position.z *= this._z_scale;
+      depth = Vector3d.scalarProjection(position, this._depth);
     }
-    t.x = a;
-    t.y = s;
-    t.z = r;
-    return t;
+    position.x = screenX;
+    position.y = screenY;
+    position.z = depth;
+    return position;
   }
   getScreenPoint(vector3d) {
     let screenPosition = this.getScreenPosition(vector3d);
     return screenPosition == null ? null : new FlashPoint(screenPosition.x, screenPosition.y);
   }
-  getPlanePosition(e, t, r, a) {
-    let s = e.x / this._scale;
-    let o = -e.y / this._scale;
-    let d = Vector3d.product(this._x, s);
-    d.add(Vector3d.product(this._y, o));
+  getPlanePosition(screenPoint, location, leftSide, rightSide) {
+    let screenX = screenPoint.x / this._scale;
+    let screenY = -screenPoint.y / this._scale;
+    let offset = Vector3d.product(this._x, screenX);
+    offset.add(Vector3d.product(this._y, screenY));
     let vector3d = new Vector3d(this._loc.x * this._x_scale, this._loc.y * this._y_scale, this._loc.z * this._z_scale);
-    vector3d.add(d);
-    let f = this._z;
-    let vector3d2 = new Vector3d(t.x * this._x_scale, t.y * this._y_scale, t.z * this._z_scale);
-    let vector3d3 = new Vector3d(r.x * this._x_scale, r.y * this._y_scale, r.z * this._z_scale);
-    let _ = new Vector3d(a.x * this._x_scale, a.y * this._y_scale, a.z * this._z_scale);
-    let u = Vector3d.crossProduct(vector3d3, _);
-    let p = new Vector3d();
-    p.assign(RoomGeometry.getIntersectionVector(vector3d, f, vector3d2, u));
-    if (p != null) {
-      p.sub(vector3d2);
-      let m = (Vector3d.scalarProjection(p, r) / vector3d3.length) * r.length;
-      let v = (Vector3d.scalarProjection(p, a) / _.length) * a.length;
-      return new FlashPoint(m, v);
+    vector3d.add(offset);
+    let zAxis = this._z;
+    let vector3d2 = new Vector3d(location.x * this._x_scale, location.y * this._y_scale, location.z * this._z_scale);
+    let vector3d3 = new Vector3d(leftSide.x * this._x_scale, leftSide.y * this._y_scale, leftSide.z * this._z_scale);
+    let scaledRightSide = new Vector3d(
+      rightSide.x * this._x_scale,
+      rightSide.y * this._y_scale,
+      rightSide.z * this._z_scale,
+    );
+    let planeNormal = Vector3d.crossProduct(vector3d3, scaledRightSide);
+    let intersection = new Vector3d();
+    intersection.assign(RoomGeometry.getIntersectionVector(vector3d, zAxis, vector3d2, planeNormal));
+    if (intersection != null) {
+      intersection.sub(vector3d2);
+      let planeX = (Vector3d.scalarProjection(intersection, leftSide) / vector3d3.length) * leftSide.length;
+      let planeY = (Vector3d.scalarProjection(intersection, rightSide) / scaledRightSide.length) * rightSide.length;
+      return new FlashPoint(planeX, planeY);
     }
     return null;
   }
-  static getIntersectionVector(e, t, r, a) {
-    let s = Vector3d.dotProduct(t, a);
-    if (Math.abs(s) < 1e-5) return null;
-    let o = Vector3d.dif(e, r);
-    let d = -Vector3d.dotProduct(a, o) / s;
-    return Vector3d.sum(e, Vector3d.product(t, d));
+  static getIntersectionVector(origin, direction, planePoint, planeNormal) {
+    let dot = Vector3d.dotProduct(direction, planeNormal);
+    if (Math.abs(dot) < 1e-5) return null;
+    let difference = Vector3d.dif(origin, planePoint);
+    let distance = -Vector3d.dotProduct(planeNormal, difference) / dot;
+    return Vector3d.sum(origin, Vector3d.product(direction, distance));
   }
   performZoom() {
     if (this.isZoomedIn()) {

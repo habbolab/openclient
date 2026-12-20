@@ -94,17 +94,19 @@ var OfferController = class {
       new SetTargetedOfferStateComposer(targetedOffer.id, TargetedOfferTrackingState.OFFER_OPENED),
     );
   }
-  purchaseTargetedOffer(targetedOffer, t) {
-    this._catalog?.connection?.send(new PurchaseTargetedOfferComposer(targetedOffer.id, t));
-    targetedOffer.purchased(t);
+  purchaseTargetedOffer(targetedOffer, quantity) {
+    this._catalog?.connection?.send(new PurchaseTargetedOfferComposer(targetedOffer.id, quantity));
+    targetedOffer.purchased(quantity);
     if (targetedOffer.purchaseLimit > 0) {
       this.minimizeOffer(targetedOffer);
     } else {
       this.destroyView();
     }
   }
-  sendLogEvent(e, t = "") {
-    this._catalog?.connection?.send(new EventLogMessageComposer("TargetedOffers", "FLASH.UNKNOWN", e, t));
+  sendLogEvent(action, extraString = "") {
+    this._catalog?.connection?.send(
+      new EventLogMessageComposer("TargetedOffers", "FLASH.UNKNOWN", action, extraString),
+    );
   }
   purchaseCredits(targetedOffer) {
     this.sendLogEvent(TargetedOfferLogEventEnum.TARGETED_OFFER_OPEN_CREDITS_PAGE_CLICKED, targetedOffer.identifier);
@@ -117,10 +119,10 @@ var OfferController = class {
       ExtensionFixedSlotsEnum.SLOT_TARGETED_OFFER,
     );
   }
-  showConfirmation(targetedOffer, t) {
+  showConfirmation(targetedOffer, quantity) {
     if (this._confirmWindow == null) {
       this.destroyView();
-      this._confirmWindow = new TargetedOfferPurchaseConfirmationView(this, targetedOffer, t);
+      this._confirmWindow = new TargetedOfferPurchaseConfirmationView(this, targetedOffer, quantity);
     }
   }
   destroyView() {
@@ -136,19 +138,19 @@ var OfferController = class {
     this._confirmWindow?.dispose();
     this._confirmWindow = null;
   }
-  onTargetedOffer = __name((e) => {
-    let t = ClassUtils.getParserAs(e, TargetedOfferParser);
-    if (t == null) return;
-    let r = t?.data != null ? new TargetedOffer(t.data) : null;
-    if (r != null) {
-      if (r.trackingState === TargetedOfferTrackingState.MINIMIZED) {
-        this.minimizeOffer(r);
+  onTargetedOffer = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, TargetedOfferParser);
+    if (parser == null) return;
+    let offer = parser?.data != null ? new TargetedOffer(parser.data) : null;
+    if (offer != null) {
+      if (offer.trackingState === TargetedOfferTrackingState.MINIMIZED) {
+        this.minimizeOffer(offer);
       } else {
-        this.maximizeOffer(r);
+        this.maximizeOffer(offer);
       }
     }
   }, "onTargetedOffer");
-  onTargetedOfferNotFound = __name((e) => {
+  onTargetedOfferNotFound = __name((event) => {
     this._mallOfferExternalInterfaceHelper?.dispose();
     this._mallOfferExternalInterfaceHelper = new MallOfferExternalInterfaceHelper(this);
   }, "onTargetedOfferNotFound");

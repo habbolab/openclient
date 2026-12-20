@@ -23,10 +23,10 @@ var DimmerViewAlphaSlider = class {
     this._sliderBaseBitmap = null;
     this._sliderButtonBitmap = null;
   }
-  setValue(e) {
+  setValue(value) {
     let childByName = this._sliderContainer?.findChildByName("slider_button");
     if (childByName != null) {
-      childByName.x = this.getSliderPosition(e);
+      childByName.x = this.getSliderPosition(value);
     }
   }
   set min(minValue) {
@@ -37,15 +37,15 @@ var DimmerViewAlphaSlider = class {
     this._maxValue = maxValue;
     this.setValue(this._view?.selectedBrightness ?? 0);
   }
-  getSliderPosition(e) {
-    return Math.trunc(this._referenceWidth * ((e - this._minValue) / (this._maxValue - this._minValue)));
+  getSliderPosition(value) {
+    return Math.trunc(this._referenceWidth * ((value - this._minValue) / (this._maxValue - this._minValue)));
   }
-  getValue(e) {
-    return Math.trunc((e / this._referenceWidth) * (this._maxValue - this._minValue)) + this._minValue;
+  getValue(position) {
+    return Math.trunc((position / this._referenceWidth) * (this._maxValue - this._minValue)) + this._minValue;
   }
-  buttonProcedure = __name((e, t) => {
-    if (!(e.type !== WindowMouseEvent.UP && e.type !== WindowMouseEvent.UP_OUTSIDE)) {
-      this._view.selectedBrightness = this.getValue(t.x);
+  buttonProcedure = __name((event, target) => {
+    if (!(event.type !== WindowMouseEvent.UP && event.type !== WindowMouseEvent.UP_OUTSIDE)) {
+      this._view.selectedBrightness = this.getValue(target.x);
     }
   }, "buttonProcedure");
   displaySlider() {
@@ -84,9 +84,9 @@ var DimmerViewAlphaSlider = class {
   }
   storeAssets(assetLibraryCollection) {
     if (assetLibraryCollection == null) return;
-    let t = assetLibraryCollection.getAssetByName("dimmer_slider_base");
-    this._sliderBaseBitmap = t?.content;
-    t = assetLibraryCollection.getAssetByName("dimmer_slider_button");
-    this._sliderButtonBitmap = t?.content;
+    let asset = assetLibraryCollection.getAssetByName("dimmer_slider_base");
+    this._sliderBaseBitmap = asset?.content;
+    asset = assetLibraryCollection.getAssetByName("dimmer_slider_button");
+    this._sliderButtonBitmap = asset?.content;
   }
 };

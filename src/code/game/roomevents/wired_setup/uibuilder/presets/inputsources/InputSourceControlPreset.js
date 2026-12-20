@@ -12,7 +12,7 @@ var InputSourceControlPreset = class extends WiredUIPreset {
   _layoutRefreshCallback = null;
   _furniPicking1Button = null;
   _furniPicking2Button = null;
-  setupPreset(e, t, r = false) {
+  setupPreset(e, t, enableFurniPicking = false) {
     let presetManager = this._presetManager;
     let presetWiredStyle = this._presetWiredStyle;
     this._picker = new WiredInputSourcePicker(this._roomEvents, e | 0, t | 0);
@@ -44,7 +44,7 @@ var InputSourceControlPreset = class extends WiredUIPreset {
       presetWiredStyle.LRContainerTopBottomPadding,
     );
     this.centerTextVertically();
-    if (r) {
+    if (enableFurniPicking) {
       this._furniPicking1Button = presetManager.createMiniAssetIconButtonPreset(
         "furni_picks_1",
         "${wiredfurni.params.furni_picking.tooltip}",
@@ -109,8 +109,8 @@ var InputSourceControlPreset = class extends WiredUIPreset {
       }
     }
   }
-  changeMergedType(e) {
-    this._picker.sourceType = e | 0;
+  changeMergedType(sourceType) {
+    this._picker.sourceType = sourceType | 0;
     this.updateUI();
   }
   get baseSourceType() {
@@ -136,9 +136,9 @@ var InputSourceControlPreset = class extends WiredUIPreset {
   get window() {
     return this._presetContainer.window;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._presetContainer.resizeToWidth(e | 0);
+  resizeToWidth(expectedWidth) {
+    super.resizeToWidth(expectedWidth);
+    this._presetContainer.resizeToWidth(expectedWidth | 0);
     this.centerTextVertically();
   }
   get childPresets() {

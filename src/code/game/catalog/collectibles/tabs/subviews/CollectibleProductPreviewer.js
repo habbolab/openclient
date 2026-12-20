@@ -6,7 +6,7 @@ var CollectibleProductPreviewer = class {
     unknownImageWindow,
     hostWidgetWindow = null,
     placeholderImage = null,
-    d = null,
+    effectWidgetWindow = null,
     avatarRenderManager = null,
   ) {
     this._productPreviewBitmap = productPreviewBitmap;
@@ -15,8 +15,8 @@ var CollectibleProductPreviewer = class {
     this._unknownImageWindow = unknownImageWindow;
     this._hostWidgetWindow = hostWidgetWindow;
     this._placeholderImage = placeholderImage;
-    if (d != null && avatarRenderManager != null) {
-      this._effectPreviewer = new CollectibleEffectPreviewer(d, avatarRenderManager);
+    if (effectWidgetWindow != null && avatarRenderManager != null) {
+      this._effectPreviewer = new CollectibleEffectPreviewer(effectWidgetWindow, avatarRenderManager);
     }
     this.clearPreviewer();
   }
@@ -57,35 +57,35 @@ var CollectibleProductPreviewer = class {
       this.setPreviewImage(unknownHabboRoom1.data);
     }
   }
-  set avatarResult(e) {
+  set avatarResult(figure) {
     this.clearPreviewer();
     let widget = this._hostWidgetWindow?.widget;
     if (!(this._hostWidgetWindow == null || widget == null)) {
       this._hostWidgetWindow.visible = true;
-      widget.figure = e;
+      widget.figure = figure;
     }
   }
-  set badgeResult(e) {
+  set badgeResult(badgeId) {
     this.clearPreviewer();
     let widget = this._badgeImageWidget?.widget;
     if (!(this._badgeImageWidget == null || widget == null)) {
       this._badgeImageWidget.visible = true;
-      widget.badgeId = e;
+      widget.badgeId = badgeId;
     }
   }
-  set petResult(e) {
+  set petResult(figure) {
     this.clearPreviewer();
     let widget = this._petImageWidget?.widget;
     if (!(this._petImageWidget == null || widget == null)) {
       this._petImageWidget.visible = true;
-      widget.figure = e;
+      widget.figure = figure;
     }
   }
-  setEffectResult(e, t) {
+  setEffectResult(figure, effectId) {
     this.clearPreviewer();
     if (this._effectPreviewer != null) {
       this._effectPreviewer.visible = true;
-      this._effectPreviewer.update(e, t);
+      this._effectPreviewer.update(figure, effectId);
     }
   }
   setUnknownImage() {
@@ -100,12 +100,12 @@ var CollectibleProductPreviewer = class {
       this._placeholderImage.visible = true;
     }
   }
-  imageReady(e, bitmapData) {
-    if (this._imageRequestId === e && this._productPreviewBitmap != null) {
+  imageReady(imageId, bitmapData) {
+    if (this._imageRequestId === imageId && this._productPreviewBitmap != null) {
       this.setPreviewImage(bitmapData);
     }
   }
-  imageFailed(e) {}
+  imageFailed(imageId) {}
   dispose() {
     if (!this._disposed) {
       this._disposed = true;

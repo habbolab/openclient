@@ -7,15 +7,15 @@ var ActionType = class {
   _prevents = [];
   _preventHeadTurn = true;
   _isAnimated = true;
-  constructor(e) {
-    this._id = getXmlIntAttribute(e, "value");
-    this._value = getXmlIntAttribute(e, "value");
-    let xmlAttribute = getXmlAttribute(e, "prevents");
+  constructor(xml) {
+    this._id = getXmlIntAttribute(xml, "value");
+    this._value = getXmlIntAttribute(xml, "value");
+    let xmlAttribute = getXmlAttribute(xml, "prevents");
     if (xmlAttribute !== "") {
       this._prevents = xmlAttribute.split(",");
     }
-    this._preventHeadTurn = getXmlBooleanAttribute(e, "preventheadturn", true);
-    let xmlAttribute2 = getXmlAttribute(e, "animated");
+    this._preventHeadTurn = getXmlBooleanAttribute(xml, "preventheadturn", true);
+    let xmlAttribute2 = getXmlAttribute(xml, "animated");
     this._isAnimated = xmlAttribute2 === "" ? true : xmlAttribute2 === "true";
   }
   get id() {

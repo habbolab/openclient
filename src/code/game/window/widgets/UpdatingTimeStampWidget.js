@@ -37,11 +37,11 @@ var UpdatingTimeStampWidget = class UpdatingTimeStampWidget {
   get properties() {
     return [];
   }
-  set properties(e) {}
-  set align(e) {
+  set properties(properties) {}
+  set align(align) {
     let widgetRoot = this._widgetRoot;
     if (widgetRoot?.defaultTextFormat != null) {
-      widgetRoot.defaultTextFormat.align = e;
+      widgetRoot.defaultTextFormat.align = align;
     }
   }
   dispose() {
@@ -70,7 +70,7 @@ var UpdatingTimeStampWidget = class UpdatingTimeStampWidget {
     this._timeStamp = timeStamp;
     this.onTimeStampTimerTick();
   }
-  onTimeStampTimerTick = __name((e = null) => {
+  onTimeStampTimerTick = __name((event = null) => {
     if (!(this._disposed || this._widgetRoot == null || this._windowManager?.localization == null)) {
       this._widgetRoot.caption = FriendlyTime.getFriendlyTime(
         this._windowManager.localization,

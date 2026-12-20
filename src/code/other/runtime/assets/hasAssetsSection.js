@@ -1,4 +1,4 @@
-function hasAssetsSection(i) {
-  return i != null && typeof i == "object" && "assets" in i && typeof i.assets == "object";
+function hasAssetsSection(data) {
+  return data != null && typeof data == "object" && "assets" in data && typeof data.assets == "object";
 }
 __name(hasAssetsSection, "hasAssetsSection");

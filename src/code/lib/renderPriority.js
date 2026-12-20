@@ -1,62 +1,62 @@
 var renderPriority = ["webgl", "webgpu", "canvas"];
-async function autoDetectRenderer(i) {
-  let e = [];
-  if (i.preference) {
-    if (Array.isArray(i.preference)) {
-      e = i.preference.slice();
+async function autoDetectRenderer(options) {
+  let preferences = [];
+  if (options.preference) {
+    if (Array.isArray(options.preference)) {
+      preferences = options.preference.slice();
     } else {
-      e.push(i.preference);
-      renderPriority.forEach((s) => {
-        if (s !== i.preference) {
-          e.push(s);
+      preferences.push(options.preference);
+      renderPriority.forEach((rendererName) => {
+        if (rendererName !== options.preference) {
+          preferences.push(rendererName);
         }
       });
     }
   } else {
-    e = renderPriority.slice();
+    preferences = renderPriority.slice();
   }
-  let t;
-  let r = {};
-  for (let s = 0; s < e.length; s++) {
-    let o = e[s];
-    if (o === "webgpu" && (await isWebGPUSupported())) {
+  let RendererClass;
+  let rendererOptions = {};
+  for (let index = 0; index < preferences.length; index++) {
+    let rendererName = preferences[index];
+    if (rendererName === "webgpu" && (await isWebGPUSupported())) {
       let { WebGPURenderer: d } = await Promise.resolve().then(() => {
         initWebGPURenderer();
         return WebGPURendererModule;
       });
-      t = d;
-      r = { ...i, ...i.webgpu };
+      RendererClass = d;
+      rendererOptions = { ...options, ...options.webgpu };
       break;
     } else if (
-      o === "webgl" &&
+      rendererName === "webgl" &&
       isWebGLSupported(
-        i.failIfMajorPerformanceCaveat ?? AbstractRendererExport.defaultOptions.failIfMajorPerformanceCaveat,
+        options.failIfMajorPerformanceCaveat ?? AbstractRendererExport.defaultOptions.failIfMajorPerformanceCaveat,
       )
     ) {
       let { WebGLRenderer: d } = await Promise.resolve().then(() => {
         initWebGLRenderer();
         return webGLRendererModule;
       });
-      t = d;
-      r = { ...i, ...i.webgl };
+      RendererClass = d;
+      rendererOptions = { ...options, ...options.webgl };
       break;
-    } else if (o === "canvas") {
+    } else if (rendererName === "canvas") {
       let { CanvasRenderer: d } = await Promise.resolve().then(() => {
         initCanvasRenderer();
         return canvasRendererModule;
       });
-      t = d;
-      r = { ...i, ...i.canvasOptions };
+      RendererClass = d;
+      rendererOptions = { ...options, ...options.canvasOptions };
       break;
     }
   }
-  delete r.webgpu;
-  delete r.webgl;
-  delete r.canvasOptions;
-  if (!t) throw new Error("No available renderer for the current environment");
-  let a = new t();
-  await a.init(r);
-  return a;
+  delete rendererOptions.webgpu;
+  delete rendererOptions.webgl;
+  delete rendererOptions.canvasOptions;
+  if (!RendererClass) throw new Error("No available renderer for the current environment");
+  let renderer = new RendererClass();
+  await renderer.init(rendererOptions);
+  return renderer;
 }
 __name(autoDetectRenderer, "autoDetectRenderer");
 initContainer();

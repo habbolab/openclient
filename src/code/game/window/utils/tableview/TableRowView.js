@@ -4,9 +4,9 @@ var TableRowView = class TableRowView {
     this._model = model;
     this._container = this._tableView.rowTemplate.clone();
     this.updateWidth();
-    for (let r of this._tableView.columns) {
-      let tableCell = this.object.getTableCell(r.id);
-      let tableCellView = new TableCellView(this._tableView, this, r.id, tableCell);
+    for (let column of this._tableView.columns) {
+      let tableCell = this.object.getTableCell(column.id);
+      let tableCellView = new TableCellView(this._tableView, this, column.id, tableCell);
       this._cellViews.push(tableCellView);
       this._container.addListItem(tableCellView.container);
     }
@@ -30,30 +30,30 @@ var TableRowView = class TableRowView {
   indexUpdated() {
     this.updateColor();
   }
-  objectUpdated(e, t) {
-    let r = 0;
-    for (let a of this._tableView.columns) {
-      if (t.isPropertyUpdated(a.id, e)) {
-        let tableCell = t.getTableCell(a.id);
-        this._cellViews[r]?.update(tableCell);
+  objectUpdated(previousObject, object) {
+    let columnIndex = 0;
+    for (let column of this._tableView.columns) {
+      if (object.isPropertyUpdated(column.id, previousObject)) {
+        let tableCell = object.getTableCell(column.id);
+        this._cellViews[columnIndex]?.update(tableCell);
       }
-      r += 1;
+      columnIndex += 1;
     }
   }
   reuse(model) {
     this._model = model;
-    let t = 0;
-    for (let r of this._tableView.columns) {
-      let tableCell = this.object.getTableCell(r.id);
-      this._cellViews[t]?.reuse(tableCell);
-      t += 1;
+    let columnIndex = 0;
+    for (let column of this._tableView.columns) {
+      let tableCell = this.object.getTableCell(column.id);
+      this._cellViews[columnIndex]?.reuse(tableCell);
+      columnIndex += 1;
     }
     this.updateColor();
   }
   updateWidth() {
     if (!(this._tableView == null || this.container.width === this._tableView.rowWidth)) {
       this.container.width = this._tableView.rowWidth;
-      for (let e of this._cellViews) e.updateWidth();
+      for (let cellView of this._cellViews) cellView.updateWidth();
     }
   }
   selectedUpdated() {
@@ -67,12 +67,12 @@ var TableRowView = class TableRowView {
     return this._container;
   }
   recycle() {
-    for (let e of this._cellViews) e.recycle();
+    for (let cellView of this._cellViews) cellView.recycle();
     this._model = null;
   }
   dispose() {
     if (!this._disposed) {
-      for (let e of this._cellViews) e.dispose();
+      for (let cellView of this._cellViews) cellView.dispose();
       this._cellViews = [];
       this._container.dispose();
       this._tableView = null;
@@ -83,56 +83,57 @@ var TableRowView = class TableRowView {
   get disposed() {
     return this._disposed;
   }
-  onDown = __name((e) => {
+  onDown = __name((event) => {
     if (!(this._model == null || this._tableView == null)) {
       this._model.hasFocus = true;
       this._tableView.trySelect(this.object, true);
       this.updateColor();
     }
   }, "onDown");
-  onHoverOver = __name((e) => {
+  onHoverOver = __name((event) => {
     if (!(this._model == null || this._tableView == null || this._model.hovered)) {
       this._tableView.onHover(this.object);
     }
   }, "onHoverOver");
-  onHoverOut = __name((e) => {
+  onHoverOut = __name((event) => {
     if (!(this._model == null || this._tableView == null)) {
-      if (this._model.hovered && !TableRowView.windowIsChild(this._container, e.related)) {
+      if (this._model.hovered && !TableRowView.windowIsChild(this._container, event.related)) {
         this._tableView.onHover(null);
       }
     }
   }, "onHoverOut");
-  onClickAway = __name((e) => {
+  onClickAway = __name((event) => {
     if (this._model != null) {
-      this._model.hasFocus = TableRowView.windowIsChild(this._container, e.related);
+      this._model.hasFocus = TableRowView.windowIsChild(this._container, event.related);
       this.updateColor();
     }
   }, "onClickAway");
   updateColor() {
     if (this._model == null) return;
-    let e;
+    let color;
     if (this._model.selected) {
-      e = this._model.hasFocus ? TableRowView.COLOR_SELECTED_FOCUSED : TableRowView.COLOR_SELECTED;
+      color = this._model.hasFocus ? TableRowView.COLOR_SELECTED_FOCUSED : TableRowView.COLOR_SELECTED;
     } else {
-      e = this._model.i % 2 === 0 ? TableRowView.COLOR_EVEN_ROW : TableRowView.COLOR_ODD_ROW;
+      color = this._model.i % 2 === 0 ? TableRowView.COLOR_EVEN_ROW : TableRowView.COLOR_ODD_ROW;
     }
-    this._container.color = 4278190080 ^ e;
+    this._container.color = 4278190080 ^ color;
   }
-  static windowIsChild(e, t) {
-    if (e == null || t == null) return false;
-    if (e === t) return true;
-    if (e.children != null) {
-      for (let r of e.children) if (TableRowView.windowIsChild(r, t)) return true;
-    } else if (e.numChildren != null) {
-      let r = e;
-      for (let i = 0; i < r.numChildren; i += 1) if (TableRowView.windowIsChild(r.getChildAt(i), t)) return true;
-    } else if (e.numListItems != null) {
-      let r = e;
-      for (let i = 0; i < r.numListItems; i += 1) if (TableRowView.windowIsChild(r.getListItemAt(i), t)) return true;
-    } else if (e.numSelectables != null) {
-      let r = e;
+  static windowIsChild(parent, child) {
+    if (parent == null || child == null) return false;
+    if (parent === child) return true;
+    if (parent.children != null) {
+      for (let r of parent.children) if (TableRowView.windowIsChild(r, child)) return true;
+    } else if (parent.numChildren != null) {
+      let r = parent;
+      for (let i = 0; i < r.numChildren; i += 1) if (TableRowView.windowIsChild(r.getChildAt(i), child)) return true;
+    } else if (parent.numListItems != null) {
+      let r = parent;
+      for (let i = 0; i < r.numListItems; i += 1)
+        if (TableRowView.windowIsChild(r.getListItemAt(i), child)) return true;
+    } else if (parent.numSelectables != null) {
+      let r = parent;
       for (let i = 0; i < r.numSelectables; i += 1)
-        if (TableRowView.windowIsChild(r.getSelectableAt(i), t)) return true;
+        if (TableRowView.windowIsChild(r.getSelectableAt(i), child)) return true;
     }
     return false;
   }

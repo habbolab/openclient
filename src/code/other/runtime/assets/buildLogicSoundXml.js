@@ -1,14 +1,14 @@
-function buildLogicSoundXml(i) {
-  if (i == null) return null;
-  let e = [];
-  pushNumberAttribute(e, "id", i.id, true);
-  if (i.noPitch === true) {
-    e.push('nopitch="true"');
+function buildLogicSoundXml(sound) {
+  if (sound == null) return null;
+  let attributes = [];
+  pushNumberAttribute(attributes, "id", sound.id, true);
+  if (sound.noPitch === true) {
+    attributes.push('nopitch="true"');
   }
-  return e.length === 0
+  return attributes.length === 0
     ? null
     : `   <sound>
-      <sample ${e.join(" ")} />
+      <sample ${attributes.join(" ")} />
    </sound>`;
 }
 __name(buildLogicSoundXml, "buildLogicSoundXml");

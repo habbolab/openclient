@@ -21,11 +21,11 @@ var LoadingIcon = class LoadingIcon {
   get disposed() {
     return this._timer == null;
   }
-  setVisible(icon, t) {
+  setVisible(icon, visible) {
     this._icon = icon;
     if (this._icon != null) {
-      this._icon.visible = t;
-      if (t) {
+      this._icon.visible = visible;
+      if (visible) {
         this._icon.style = LoadingIcon.FRAMES[this._loadingIconFrameIndex] ?? 0;
         this._timer?.start();
       } else {
@@ -33,7 +33,7 @@ var LoadingIcon = class LoadingIcon {
       }
     }
   }
-  onLoadingIconTimer = __name((e) => {
+  onLoadingIconTimer = __name((event) => {
     if (this._icon != null) {
       this._loadingIconFrameIndex++;
       if (this._loadingIconFrameIndex >= LoadingIcon.FRAMES.length) {
@@ -42,7 +42,7 @@ var LoadingIcon = class LoadingIcon {
       this._icon.style = LoadingIcon.FRAMES[this._loadingIconFrameIndex] ?? 0;
     }
   }, "onLoadingIconTimer");
-  onLoadingIconTimerBound = __name((...e) => {
-    this.onLoadingIconTimer(e[0]);
+  onLoadingIconTimerBound = __name((...args) => {
+    this.onLoadingIconTimer(args[0]);
   }, "onLoadingIconTimerBound");
 };

@@ -3,21 +3,24 @@ function getComponentInstallers() {
     {
       name: "HabboTrackingLib",
       install: __name(
-        (i) => attachComponent(i, new HabboTrackingBootstrap(i, 0, null), [new IIDHabboTracking()]),
+        (context) => attachComponent(context, new HabboTrackingBootstrap(context, 0, null), [new IIDHabboTracking()]),
         "install",
       ),
     },
     {
       name: "CoreCommunicationFrameworkLib",
       install: __name(
-        (i) => attachComponent(i, new CoreCommunicationManagerBootstrap(i, 0), [new IIDCoreCommunicationManager()]),
+        (context) =>
+          attachComponent(context, new CoreCommunicationManagerBootstrap(context, 0), [
+            new IIDCoreCommunicationManager(),
+          ]),
         "install",
       ),
     },
     {
       name: "HabboRoomObjectLogicLib",
       install: __name(
-        (i) => attachComponent(i, new RoomObjectFactoryBootstrap(i, 0), [new IIDRoomObjectFactory()]),
+        (context) => attachComponent(context, new RoomObjectFactoryBootstrap(context, 0), [new IIDRoomObjectFactory()]),
         "install",
       ),
     },
@@ -25,10 +28,14 @@ function getComponentInstallers() {
       name: "HabboRoomObjectVisualizationLib",
       preloadAssets: preloadRoomObjectVisualizationAssets,
       install: __name(
-        (i) =>
+        (context) =>
           attachComponent(
-            i,
-            new RoomObjectVisualizationFactoryBootstrap(i, 0, requirePreloadedAssetLibrary(roomObjectVisualizationLib)),
+            context,
+            new RoomObjectVisualizationFactoryBootstrap(
+              context,
+              0,
+              requirePreloadedAssetLibrary(roomObjectVisualizationLib),
+            ),
             [new IIDRoomObjectVisualizationFactory()],
           ),
         "install",
@@ -37,19 +44,24 @@ function getComponentInstallers() {
     {
       name: "RoomManagerLib",
       preloadAssets: loadRoomManagerAssetLibraries,
-      install: __name((i) => attachComponent(i, new RoomManagerBootstrap(i, 0), [new IIDRoomManager()]), "install"),
+      install: __name(
+        (context) => attachComponent(context, new RoomManagerBootstrap(context, 0), [new IIDRoomManager()]),
+        "install",
+      ),
     },
     {
       name: "RoomSpriteRendererLib",
       install: __name(
-        (i) => attachComponent(i, new RoomRendererFactoryBootstrap(i, 0), [new IIDRoomRendererFactory()]),
+        (context) =>
+          attachComponent(context, new RoomRendererFactoryBootstrap(context, 0), [new IIDRoomRendererFactory()]),
         "install",
       ),
     },
     {
       name: "HabboRoomSessionManagerLib",
       install: __name(
-        (i) => attachComponent(i, new RoomSessionManagerBootstrap(i, 0), [new IIDHabboRoomSessionManager()]),
+        (context) =>
+          attachComponent(context, new RoomSessionManagerBootstrap(context, 0), [new IIDHabboRoomSessionManager()]),
         "install",
       ),
     },
@@ -57,10 +69,13 @@ function getComponentInstallers() {
       name: "HabboAvatarRenderLib",
       preloadAssets: loadAvatarRenderAssetLibrary,
       install: __name(
-        (i) =>
+        (context) =>
           attachComponent(
-            i,
-            createWithPreloadedLibrary(getAvatarRenderAssetLibrary, (e) => new AvatarRenderManagerBootstrap(i, 0, e)),
+            context,
+            createWithPreloadedLibrary(
+              getAvatarRenderAssetLibrary,
+              (assetLibrary) => new AvatarRenderManagerBootstrap(context, 0, assetLibrary),
+            ),
             [new IIDAvatarRenderManager()],
           ),
         "install",
@@ -69,7 +84,8 @@ function getComponentInstallers() {
     {
       name: "HabboSessionDataManagerLib",
       install: __name(
-        (i) => attachComponent(i, new SessionDataManagerBootstrap(i, 0), [new IIDSessionDataManager()]),
+        (context) =>
+          attachComponent(context, new SessionDataManagerBootstrap(context, 0), [new IIDSessionDataManager()]),
         "install",
       ),
     },
@@ -77,10 +93,14 @@ function getComponentInstallers() {
       name: "HabboConfigurationCom",
       preloadAssets: loadConfigurationManagerLibraries,
       install: __name(
-        (i) =>
+        (context) =>
           attachComponent(
-            i,
-            new HabboConfigurationManagerBootstrap(i, 0, requirePreloadedAssetLibrary(configurationComLibraryHandle)),
+            context,
+            new HabboConfigurationManagerBootstrap(
+              context,
+              0,
+              requirePreloadedAssetLibrary(configurationComLibraryHandle),
+            ),
             [new IIDHabboConfigurationManager()],
           ),
         "install",
@@ -90,8 +110,8 @@ function getComponentInstallers() {
       name: "HabboLocalizationCom",
       preloadAssets: loadLocalizationManagerLibraries,
       install: __name(
-        (i) =>
-          attachComponent(i, createLocalizationManagerBootstrap(i, 0), [
+        (context) =>
+          attachComponent(context, createLocalizationManagerBootstrap(context, 0), [
             new IIDCoreLocalizationManager(),
             new IIDHabboLocalizationManager(),
           ]),
@@ -102,10 +122,14 @@ function getComponentInstallers() {
       name: "HabboWindowManagerCom",
       preloadAssets: preloadWindowManagerAssets,
       install: __name(
-        (i) =>
+        (context) =>
           attachComponent(
-            i,
-            new HabboWindowManagerComponentBootstrap(i, 0, requirePreloadedAssetLibrary(windowManagerComLibraryHandle)),
+            context,
+            new HabboWindowManagerComponentBootstrap(
+              context,
+              0,
+              requirePreloadedAssetLibrary(windowManagerComLibraryHandle),
+            ),
             [new IIDHabboWindowManager(), new IIDCoreWindowManager()],
           ),
         "install",
@@ -114,8 +138,10 @@ function getComponentInstallers() {
     {
       name: "HabboCommunicationCom",
       install: __name(
-        (i) =>
-          attachComponent(i, new HabboCommunicationManagerBootstrap(i, 0, null), [new IIDHabboCommunicationManager()]),
+        (context) =>
+          attachComponent(context, new HabboCommunicationManagerBootstrap(context, 0, null), [
+            new IIDHabboCommunicationManager(),
+          ]),
         "install",
       ),
     },
@@ -123,12 +149,12 @@ function getComponentInstallers() {
       name: "HabboCommunicationDemoCom",
       preloadAssets: loadCommunicationDemoAssetLibrary,
       install: __name(
-        (i) =>
+        (context) =>
           attachComponent(
-            i,
+            context,
             createWithPreloadedLibrary(
               getCommunicationDemoAssetLibrary,
-              (e) => new HabboCommunicationDemoBootstrap(i, 0, e),
+              (assetLibrary) => new HabboCommunicationDemoBootstrap(context, 0, assetLibrary),
             ),
             [],
           ),
@@ -139,10 +165,13 @@ function getComponentInstallers() {
       name: "HabboNavigatorCom",
       preloadAssets: loadNavigatorAssetLibrary,
       install: __name(
-        (i) =>
+        (context) =>
           attachComponent(
-            i,
-            createWithPreloadedLibrary(getNavigatorAssetLibrary, (e) => new HabboNavigatorBootstrap(i, 0, e)),
+            context,
+            createWithPreloadedLibrary(
+              getNavigatorAssetLibrary,
+              (assetLibrary) => new HabboNavigatorBootstrap(context, 0, assetLibrary),
+            ),
             [new IIDHabboNavigator()],
           ),
         "install",
@@ -152,10 +181,13 @@ function getComponentInstallers() {
       name: "HabboFriendListCom",
       preloadAssets: loadFriendListAssetLibrary,
       install: __name(
-        (i) =>
+        (context) =>
           attachComponent(
-            i,
-            createWithPreloadedLibrary(getFriendListAssetLibrary, (e) => new HabboFriendListBootstrap(i, 0, e)),
+            context,
+            createWithPreloadedLibrary(
+              getFriendListAssetLibrary,
+              (assetLibrary) => new HabboFriendListBootstrap(context, 0, assetLibrary),
+            ),
             [new IIDHabboFriendList()],
           ),
         "install",
@@ -165,10 +197,13 @@ function getComponentInstallers() {
       name: "HabboMessengerCom",
       preloadAssets: loadMessengerAssetLibrary,
       install: __name(
-        (i) =>
+        (context) =>
           attachComponent(
-            i,
-            createWithPreloadedLibrary(getMessengerAssetLibrary, (e) => new HabboMessengerBootstrap(i, 0, e)),
+            context,
+            createWithPreloadedLibrary(
+              getMessengerAssetLibrary,
+              (assetLibrary) => new HabboMessengerBootstrap(context, 0, assetLibrary),
+            ),
             [new IIDHabboMessenger()],
           ),
         "install",
@@ -178,10 +213,13 @@ function getComponentInstallers() {
       name: "HabboInventoryCom",
       preloadAssets: loadInventoryAssetLibrary,
       install: __name(
-        (i) =>
+        (context) =>
           attachComponent(
-            i,
-            createWithPreloadedLibrary(getInventoryAssetLibrary, (e) => new HabboInventoryBootstrap(i, 0, e)),
+            context,
+            createWithPreloadedLibrary(
+              getInventoryAssetLibrary,
+              (assetLibrary) => new HabboInventoryBootstrap(context, 0, assetLibrary),
+            ),
             [new IIDHabboInventory()],
           ),
         "install",
@@ -191,10 +229,13 @@ function getComponentInstallers() {
       name: "HabboToolbarCom",
       preloadAssets: loadToolbarAssetLibrary,
       install: __name(
-        (i) =>
+        (context) =>
           attachComponent(
-            i,
-            createWithPreloadedLibrary(getToolbarAssetLibrary, (e) => new HabboToolbarBootstrap(i, 0, e)),
+            context,
+            createWithPreloadedLibrary(
+              getToolbarAssetLibrary,
+              (assetLibrary) => new HabboToolbarBootstrap(context, 0, assetLibrary),
+            ),
             [new IIDHabboToolbar()],
           ),
         "install",
@@ -204,10 +245,13 @@ function getComponentInstallers() {
       name: "HabboCatalogCom",
       preloadAssets: loadCatalogAssetLibrary,
       install: __name(
-        (i) =>
+        (context) =>
           attachComponent(
-            i,
-            createWithPreloadedLibrary(getCatalogAssetLibrary, (e) => new HabboCatalogBootstrap(i, 0, e)),
+            context,
+            createWithPreloadedLibrary(
+              getCatalogAssetLibrary,
+              (assetLibrary) => new HabboCatalogBootstrap(context, 0, assetLibrary),
+            ),
             [new IIDHabboCatalog()],
           ),
         "install",
@@ -215,16 +259,22 @@ function getComponentInstallers() {
     },
     {
       name: "HabboRoomEngineCom",
-      install: __name((i) => attachComponent(i, new RoomEngineBootstrap(i, 0), [new IIDRoomEngine()]), "install"),
+      install: __name(
+        (context) => attachComponent(context, new RoomEngineBootstrap(context, 0), [new IIDRoomEngine()]),
+        "install",
+      ),
     },
     {
       name: "HabboRoomUICom",
       preloadAssets: loadRoomUIAssetLibrary,
       install: __name(
-        (i) =>
+        (context) =>
           attachComponent(
-            i,
-            createWithPreloadedLibrary(getRoomUIAssetLibrary, (e) => new RoomUIBootstrap(i, 0, e)),
+            context,
+            createWithPreloadedLibrary(
+              getRoomUIAssetLibrary,
+              (assetLibrary) => new RoomUIBootstrap(context, 0, assetLibrary),
+            ),
             [new IIDHabboRoomUI()],
           ),
         "install",
@@ -234,12 +284,12 @@ function getComponentInstallers() {
       name: "HabboAvatarEditorCom",
       preloadAssets: loadAvatarEditorAssetLibrary,
       install: __name(
-        (i) =>
+        (context) =>
           attachComponent(
-            i,
+            context,
             createWithPreloadedLibrary(
               getAvatarEditorAssetLibrary,
-              (e) => new HabboAvatarEditorManagerBootstrap(i, 0, e),
+              (assetLibrary) => new HabboAvatarEditorManagerBootstrap(context, 0, assetLibrary),
             ),
             [new IIDHabboAvatarEditor()],
           ),
@@ -250,10 +300,13 @@ function getComponentInstallers() {
       name: "HabboNotificationsCom",
       preloadAssets: loadNotificationsAssetLibrary,
       install: __name(
-        (i) =>
+        (context) =>
           attachComponent(
-            i,
-            createWithPreloadedLibrary(getNotificationsAssetLibrary, (e) => new HabboNotificationsBootstrap(i, 0, e)),
+            context,
+            createWithPreloadedLibrary(
+              getNotificationsAssetLibrary,
+              (assetLibrary) => new HabboNotificationsBootstrap(context, 0, assetLibrary),
+            ),
             [new IIDHabboNotifications()],
           ),
         "install",
@@ -263,10 +316,13 @@ function getComponentInstallers() {
       name: "HabboHelpCom",
       preloadAssets: loadHelpAssetLibrary,
       install: __name(
-        (i) =>
+        (context) =>
           attachComponent(
-            i,
-            createWithPreloadedLibrary(getHelpAssetLibrary, (e) => new HabboHelpBootstrap(i, 0, e)),
+            context,
+            createWithPreloadedLibrary(
+              getHelpAssetLibrary,
+              (assetLibrary) => new HabboHelpBootstrap(context, 0, assetLibrary),
+            ),
             [new IIDHabboHelp()],
           ),
         "install",
@@ -275,7 +331,7 @@ function getComponentInstallers() {
     {
       name: "HabboAdManagerCom",
       install: __name(
-        (i) => attachComponent(i, new AdManagerBootstrap(i, 0, null), [new IIDHabboAdManager()]),
+        (context) => attachComponent(context, new AdManagerBootstrap(context, 0, null), [new IIDHabboAdManager()]),
         "install",
       ),
     },
@@ -283,10 +339,13 @@ function getComponentInstallers() {
       name: "HabboModerationCom",
       preloadAssets: loadModerationAssetLibrary,
       install: __name(
-        (i) =>
+        (context) =>
           attachComponent(
-            i,
-            createWithPreloadedLibrary(getModerationAssetLibrary, (e) => new ModerationManagerBootstrap(i, 0, e)),
+            context,
+            createWithPreloadedLibrary(
+              getModerationAssetLibrary,
+              (assetLibrary) => new ModerationManagerBootstrap(context, 0, assetLibrary),
+            ),
             [new IIDHabboModeration()],
           ),
         "install",
@@ -296,12 +355,12 @@ function getComponentInstallers() {
       name: "HabboUserDefinedRoomEventsCom",
       preloadAssets: loadUserDefinedRoomEventsAssetLibrary,
       install: __name(
-        (i) =>
+        (context) =>
           attachComponent(
-            i,
+            context,
             createWithPreloadedLibrary(
               getUserDefinedRoomEventsAssetLibrary,
-              (e) => new HabboUserDefinedRoomEventsBootstrap(i, 0, e),
+              (assetLibrary) => new HabboUserDefinedRoomEventsBootstrap(context, 0, assetLibrary),
             ),
             [new IIDHabboUserDefinedRoomEvents()],
           ),
@@ -312,12 +371,12 @@ function getComponentInstallers() {
       name: "HabboSoundManagerFlash10Com",
       preloadAssets: loadSoundManagerAssetLibrary,
       install: __name(
-        (i) =>
+        (context) =>
           attachComponent(
-            i,
+            context,
             createWithPreloadedLibrary(
               getSoundManagerAssetLibrary,
-              (e) => new HabboSoundManagerFlash10Bootstrap(i, 0, e),
+              (assetLibrary) => new HabboSoundManagerFlash10Bootstrap(context, 0, assetLibrary),
             ),
             [new IIDHabboSoundManager()],
           ),
@@ -328,10 +387,13 @@ function getComponentInstallers() {
       name: "HabboQuestEngineCom",
       preloadAssets: loadQuestEngineAssetLibrary,
       install: __name(
-        (i) =>
+        (context) =>
           attachComponent(
-            i,
-            createWithPreloadedLibrary(getQuestEngineAssetLibrary, (e) => new HabboQuestEngineBootstrap(i, 0, e)),
+            context,
+            createWithPreloadedLibrary(
+              getQuestEngineAssetLibrary,
+              (assetLibrary) => new HabboQuestEngineBootstrap(context, 0, assetLibrary),
+            ),
             [new IIDHabboQuestEngine()],
           ),
         "install",
@@ -341,10 +403,13 @@ function getComponentInstallers() {
       name: "HabboFriendBarCom",
       preloadAssets: loadFriendBarAssetLibrary,
       install: __name(
-        (i) =>
+        (context) =>
           attachComponent(
-            i,
-            createWithPreloadedLibrary(getFriendBarAssetLibrary, (e) => new HabboFriendBarBootstrap(i, 0, e)),
+            context,
+            createWithPreloadedLibrary(
+              getFriendBarAssetLibrary,
+              (assetLibrary) => new HabboFriendBarBootstrap(context, 0, assetLibrary),
+            ),
             [new IIDHabboFriendBar()],
           ),
         "install",
@@ -354,10 +419,13 @@ function getComponentInstallers() {
       name: "HabboGroupsCom",
       preloadAssets: loadGroupsAssetLibrary,
       install: __name(
-        (i) =>
+        (context) =>
           attachComponent(
-            i,
-            createWithPreloadedLibrary(getGroupsAssetLibrary, (e) => new HabboGroupsManagerBootstrap(i, 0, e)),
+            context,
+            createWithPreloadedLibrary(
+              getGroupsAssetLibrary,
+              (assetLibrary) => new HabboGroupsManagerBootstrap(context, 0, assetLibrary),
+            ),
             [new IIDHabboGroupsManager()],
           ),
         "install",
@@ -367,10 +435,13 @@ function getComponentInstallers() {
       name: "HabboGamesCom",
       preloadAssets: loadGamesAssetLibrary,
       install: __name(
-        (i) =>
+        (context) =>
           attachComponent(
-            i,
-            createWithPreloadedLibrary(getGamesAssetLibrary, (e) => new HabboGameManagerBootstrap(i, 0, e)),
+            context,
+            createWithPreloadedLibrary(
+              getGamesAssetLibrary,
+              (assetLibrary) => new HabboGameManagerBootstrap(context, 0, assetLibrary),
+            ),
             [new IIDHabboGameManager()],
           ),
         "install",
@@ -380,10 +451,13 @@ function getComponentInstallers() {
       name: "HabboFreeFlowChatCom",
       preloadAssets: loadFreeFlowChatAssetLibrary,
       install: __name(
-        (i) =>
+        (context) =>
           attachComponent(
-            i,
-            createWithPreloadedLibrary(getFreeFlowChatAssetLibrary, (e) => new HabboFreeFlowChatBootstrap(i, 0, e)),
+            context,
+            createWithPreloadedLibrary(
+              getFreeFlowChatAssetLibrary,
+              (assetLibrary) => new HabboFreeFlowChatBootstrap(context, 0, assetLibrary),
+            ),
             [new IIDHabboFreeFlowChat()],
           ),
         "install",
@@ -393,10 +467,13 @@ function getComponentInstallers() {
       name: "HabboNewNavigatorCom",
       preloadAssets: loadNewNavigatorAssetLibrary,
       install: __name(
-        (i) =>
+        (context) =>
           attachComponent(
-            i,
-            createWithPreloadedLibrary(getNewNavigatorAssetLibrary, (e) => new HabboNewNavigatorBootstrap(i, 0, e)),
+            context,
+            createWithPreloadedLibrary(
+              getNewNavigatorAssetLibrary,
+              (assetLibrary) => new HabboNewNavigatorBootstrap(context, 0, assetLibrary),
+            ),
             [new IIDHabboNewNavigator()],
           ),
         "install",

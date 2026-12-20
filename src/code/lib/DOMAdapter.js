@@ -9,8 +9,8 @@ var initDOMAdapter = __esm(() => {
     get() {
       return currentAdapter;
     },
-    set(i) {
-      currentAdapter = i;
+    set(adapter) {
+      currentAdapter = adapter;
     },
   };
 });

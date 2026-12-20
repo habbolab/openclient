@@ -3,12 +3,12 @@ var AnimationActionPart = class {
     __name(this, "AnimationActionPart");
   }
   _frames;
-  constructor(e) {
+  constructor(xml) {
     this._frames = [];
-    for (let t of getXmlChildren(e, "frame")) {
-      this._frames.push(new AnimationFrame(t));
-      let r = getXmlIntAttribute(t, "repeats");
-      if (r > 1) for (; --r > 0;) this._frames.push(this._frames[this._frames.length - 1]);
+    for (let frameXml of getXmlChildren(xml, "frame")) {
+      this._frames.push(new AnimationFrame(frameXml));
+      let repeats = getXmlIntAttribute(frameXml, "repeats");
+      if (repeats > 1) for (; --repeats > 0;) this._frames.push(this._frames[this._frames.length - 1]);
     }
   }
   get frames() {

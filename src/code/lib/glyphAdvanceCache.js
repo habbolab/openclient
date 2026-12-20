@@ -1,46 +1,46 @@
 var glyphAdvanceCache = new WeakMap();
-function layoutNormalText(i, e, t, r = true) {
-  if (!Number.isSafeInteger(t) || t <= 0)
+function layoutNormalText(font, text, size, useKerning = true) {
+  if (!Number.isSafeInteger(size) || size <= 0)
     throw new RangeError("the exact native layout currently requires integer size");
-  if (typeof r != "boolean") throw new TypeError("useKerning must be boolean");
-  let { emSquare: swfFont } = i.swfFont;
-  let s = 0;
-  let o = 0;
-  let d = [];
-  for (let f = 0; f < e.length; f++) {
-    let l = e.charCodeAt(f);
-    let b = i.swfGlyphs.get(l);
-    if (!b || b.advance == null)
-      throw new RangeError(`DefineFont3 has no mapped glyph for U+${l.toString(16).padStart(4, "0")}`);
-    d.push({
-      codepoint: l,
-      stringIndex: f,
-      penTwips: s,
-      penX: s / 20,
-      maskPenX: roundToQuarterPixel(s / 20),
-      hasInk: swfGlyphHasInk(i, b, l),
+  if (typeof useKerning != "boolean") throw new TypeError("useKerning must be boolean");
+  let { emSquare: swfFont } = font.swfFont;
+  let penTwips = 0;
+  let rawTextWidth = 0;
+  let placements = [];
+  for (let charIndex = 0; charIndex < text.length; charIndex++) {
+    let codepoint = text.charCodeAt(charIndex);
+    let glyph = font.swfGlyphs.get(codepoint);
+    if (!glyph || glyph.advance == null)
+      throw new RangeError(`DefineFont3 has no mapped glyph for U+${codepoint.toString(16).padStart(4, "0")}`);
+    placements.push({
+      codepoint,
+      stringIndex: charIndex,
+      penTwips,
+      penX: penTwips / 20,
+      maskPenX: roundToQuarterPixel(penTwips / 20),
+      hasInk: swfGlyphHasInk(font, glyph, codepoint),
     });
-    let _ = b.advance;
-    if (r && f + 1 < e.length) {
-      let m = e.charCodeAt(f + 1);
-      _ += i.kerning.get(`${l},${m}`) ?? 0;
+    let advance = glyph.advance;
+    if (useKerning && charIndex + 1 < text.length) {
+      let nextCodepoint = text.charCodeAt(charIndex + 1);
+      advance += font.kerning.get(`${codepoint},${nextCodepoint}`) ?? 0;
     }
-    let u = _ * t * 20;
-    let p = _ * t;
-    assertSafeRun(u);
-    assertSafeRun(p);
-    s += Math.floor(u / swfFont);
-    o += p;
-    assertSafeRun(s);
-    assertSafeRun(o);
+    let advanceTwips = advance * size * 20;
+    let scaledAdvance = advance * size;
+    assertSafeRun(advanceTwips);
+    assertSafeRun(scaledAdvance);
+    penTwips += Math.floor(advanceTwips / swfFont);
+    rawTextWidth += scaledAdvance;
+    assertSafeRun(penTwips);
+    assertSafeRun(rawTextWidth);
   }
-  let c = s / 20;
-  return { placements: d, rawTextWidth: o / swfFont, textWidth: c, fieldWidth: c + 4 };
+  let textWidth = penTwips / 20;
+  return { placements, rawTextWidth: rawTextWidth / swfFont, textWidth, fieldWidth: textWidth + 4 };
 }
 __name(layoutNormalText, "layoutNormalText");
-function resolveOptions(i) {
-  let antiAliasType = i.antiAliasType ?? defaultNormalTextOptions.antiAliasType;
-  let gridFitType = i.gridFitType ?? defaultNormalTextOptions.gridFitType;
+function resolveOptions(options) {
+  let antiAliasType = options.antiAliasType ?? defaultNormalTextOptions.antiAliasType;
+  let gridFitType = options.gridFitType ?? defaultNormalTextOptions.gridFitType;
   if (
     !(antiAliasType === "normal"
       ? gridFitType === "none" || gridFitType === "pixel" || gridFitType === "subpixel"
@@ -49,344 +49,391 @@ function resolveOptions(i) {
     throw new RangeError(
       `unsupported AIR mode ${antiAliasType} + ${gridFitType}; the native path supports advanced + pixel and line-only normal text`,
     );
-  let s = finiteNumber(i.letterSpacing ?? 0, "letterSpacing");
-  if (antiAliasType === "normal" && s !== 0) throw new RangeError("native letterSpacing requires advanced text");
-  let size = i.size;
+  let letterSpacing = finiteNumber(options.letterSpacing ?? 0, "letterSpacing");
+  if (antiAliasType === "normal" && letterSpacing !== 0)
+    throw new RangeError("native letterSpacing requires advanced text");
+  let size = options.size;
   if (!Number.isFinite(size)) throw new TypeError("configuration.size is required");
-  let renderingPipeline = i.renderingPipeline ?? defaultNormalTextOptions.renderingPipeline;
+  let renderingPipeline = options.renderingPipeline ?? defaultNormalTextOptions.renderingPipeline;
   if (renderingPipeline !== "direct" && renderingPipeline !== "habbo-retained")
     throw new RangeError("renderingPipeline must be direct or habbo-retained");
-  let stageQuality = i.stageQuality ?? defaultNormalTextOptions.stageQuality;
+  let stageQuality = options.stageQuality ?? defaultNormalTextOptions.stageQuality;
   if (stageQuality !== "high" && stageQuality !== "low") throw new RangeError("stageQuality must be high or low");
-  let fontStyle = i.fontStyle ?? "normal";
+  let fontStyle = options.fontStyle ?? "normal";
   if (fontStyle !== "normal" && fontStyle !== "italic") throw new RangeError("fontStyle must be normal or italic");
-  let kerning = i.kerning ?? defaultNormalTextOptions.kerning;
+  let kerning = options.kerning ?? defaultNormalTextOptions.kerning;
   if (typeof kerning != "boolean") throw new TypeError("kerning must be boolean");
-  let textAlign = i.textAlign ?? "left";
+  let textAlign = options.textAlign ?? "left";
   if (!["left", "center", "right"].includes(textAlign)) throw new RangeError("textAlign must be left, center or right");
-  let padding = i.padding ?? defaultNormalTextOptions.padding;
+  let padding = options.padding ?? defaultNormalTextOptions.padding;
   if (!Number.isSafeInteger(padding) || padding < 0) throw new RangeError("padding must be a non-negative integer");
-  let u = normalizeTextColor(i.color ?? defaultNormalTextOptions.color, i.alpha);
-  let colorTransform = i.colorTransform;
-  let m;
-  let v;
+  let color = normalizeTextColor(options.color ?? defaultNormalTextOptions.color, options.alpha);
+  let colorTransform = options.colorTransform;
+  let transformedGlyphColor;
+  let transformedLineColor;
   if (colorTransform) {
-    let T = __name((k) => Math.max(0, Math.min(255, Math.trunc(k))), "clamp");
-    v = [
-      T(u[0] * colorTransform.redMultiplier + colorTransform.redOffset),
-      T(u[1] * colorTransform.greenMultiplier + colorTransform.greenOffset),
-      T(u[2] * colorTransform.blueMultiplier + colorTransform.blueOffset),
-      T(u[3] * colorTransform.alphaMultiplier + colorTransform.alphaOffset),
+    let clampByte = __name((k) => Math.max(0, Math.min(255, Math.trunc(k))), "clamp");
+    transformedLineColor = [
+      clampByte(color[0] * colorTransform.redMultiplier + colorTransform.redOffset),
+      clampByte(color[1] * colorTransform.greenMultiplier + colorTransform.greenOffset),
+      clampByte(color[2] * colorTransform.blueMultiplier + colorTransform.blueOffset),
+      clampByte(color[3] * colorTransform.alphaMultiplier + colorTransform.alphaOffset),
     ];
-    m = [...v];
-    m[3] = quantizeAir32AlphaMultiplier(v[3] / 255);
+    transformedGlyphColor = [...transformedLineColor];
+    transformedGlyphColor[3] = quantizeAir32AlphaMultiplier(transformedLineColor[3] / 255);
   }
-  if ((i.backgroundAlpha ?? 1) !== 1)
+  if ((options.backgroundAlpha ?? 1) !== 1)
     throw new RangeError("native translucent backgrounds require an AIR grayscale alpha-mask plane");
-  let w = normalizeOpaqueColor(i.background ?? defaultNormalTextOptions.background, "background");
-  let textDecoration = i.textDecoration ?? null;
+  let background = normalizeOpaqueColor(options.background ?? defaultNormalTextOptions.background, "background");
+  let textDecoration = options.textDecoration ?? null;
   if (textDecoration !== null && textDecoration !== "underline")
     throw new RangeError("textDecoration must be underline or null");
-  let C = textDecoration === "underline";
-  let W = resolveHabboEtching(i.etchingColor, i.etchingPosition);
-  if ((C || W) && renderingPipeline !== "habbo-retained")
+  let hasUnderline = textDecoration === "underline";
+  let etching = resolveHabboEtching(options.etchingColor, options.etchingPosition);
+  if ((hasUnderline || etching) && renderingPipeline !== "habbo-retained")
     throw new RangeError("textDecoration and etching require renderingPipeline=habbo-retained");
-  if ((C || W) && antiAliasType !== "advanced")
+  if ((hasUnderline || etching) && antiAliasType !== "advanced")
     throw new RangeError("Habbo skin effects are currently exact for ADVANCED text only");
   return {
     antiAliasType,
     gridFitType,
-    thickness: finiteNumber(i.thickness ?? 0, "thickness"),
-    sharpness: finiteNumber(i.sharpness ?? 0, "sharpness"),
+    thickness: finiteNumber(options.thickness ?? 0, "thickness"),
+    sharpness: finiteNumber(options.sharpness ?? 0, "sharpness"),
     kerning,
     textAlign,
-    letterSpacing: s,
+    letterSpacing,
     stageQuality,
     fontStyle,
     renderingPipeline,
     size,
     padding,
-    color: u,
-    background: w,
-    transformedGlyphColor: m,
-    transformedLineColor: v,
-    target: i.target,
-    rasterCache: i.rasterCache,
-    underline: C,
-    etching: W,
+    color,
+    background,
+    transformedGlyphColor,
+    transformedLineColor,
+    target: options.target,
+    rasterCache: options.rasterCache,
+    underline: hasUnderline,
+    etching,
   };
 }
 __name(resolveOptions, "resolveOptions");
-function resolveHabboEtching(i, e) {
-  if (i == null) {
-    if (e != null) throw new RangeError("etchingPosition requires etchingColor");
+function resolveHabboEtching(color, position) {
+  if (color == null) {
+    if (position != null) throw new RangeError("etchingPosition requires etchingColor");
     return null;
   }
-  let t = normalizeArgbColor(i, "etchingColor");
-  let r = t >>> 24;
-  if (r === 0) return null;
-  let a = e ?? "bottom";
-  let s = shadowDirectionOffsets[a];
-  if (!s) throw new RangeError(`unsupported etchingPosition ${JSON.stringify(a)}`);
-  let o = (t >>> 16) & 255;
-  let d = (t >>> 8) & 255;
-  let c = t & 255;
+  let argb = normalizeArgbColor(color, "etchingColor");
+  let alpha = argb >>> 24;
+  if (alpha === 0) return null;
+  let etchingPosition = position ?? "bottom";
+  let offset = shadowDirectionOffsets[etchingPosition];
+  if (!offset) throw new RangeError(`unsupported etchingPosition ${JSON.stringify(etchingPosition)}`);
+  let red = (argb >>> 16) & 255;
+  let green = (argb >>> 8) & 255;
+  let blue = argb & 255;
   return {
-    argb: t,
-    position: a,
-    offset: s,
-    glyphColor: [o, d, c, quantizeAir32AlphaMultiplier(r / 255)],
-    lineColor: [o, d, c, r],
+    argb,
+    position: etchingPosition,
+    offset,
+    glyphColor: [red, green, blue, quantizeAir32AlphaMultiplier(alpha / 255)],
+    lineColor: [red, green, blue, alpha],
   };
 }
 __name(resolveHabboEtching, "resolveHabboEtching");
-function resolveLineMetrics(i, e, t = false, r = "high") {
-  let a = floorToTwips((i.metrics.ascent * e) / i.emSquare);
-  let s = floorToTwips((i.metrics.descent * e) / i.emSquare);
-  let o = a + s;
+function resolveLineMetrics(font, size, t = false, r = "high") {
+  let ascent = floorToTwips((font.metrics.ascent * size) / font.emSquare);
+  let descent = floorToTwips((font.metrics.descent * size) / font.emSquare);
+  let textHeight = ascent + descent;
   return {
-    size: e,
-    ascent: a,
-    descent: s,
+    size,
+    ascent,
+    descent,
     leading: 0,
-    textHeight: o,
-    fieldHeight: o + 4,
-    baseline: t ? (r === "low" ? roundTiesEven(a + 2) : roundToQuarterPixel(a + 2)) : roundTiesEven(a + 2),
+    textHeight,
+    fieldHeight: textHeight + 4,
+    baseline: t
+      ? r === "low"
+        ? roundTiesEven(ascent + 2)
+        : roundToQuarterPixel(ascent + 2)
+      : roundTiesEven(ascent + 2),
   };
 }
 __name(resolveLineMetrics, "resolveLineMetrics");
-function rasterizeNormalRun(i, e, t, r, a, s) {
-  let uint16Array = new Uint16Array(a * s);
-  let d = r.padding + t.baseline;
-  for (let c of e.placements) {
-    if (!c.hasInk) continue;
-    let f = requireNativeGlyph(i, c.codepoint);
-    rasterizeAir32NormalImp1(f.imp1, {
+function rasterizeNormalRun(font, layout, metrics, options, width, height) {
+  let uint16Array = new Uint16Array(width * height);
+  let baselineY = options.padding + metrics.baseline;
+  for (let placement of layout.placements) {
+    if (!placement.hasInk) continue;
+    let glyph = requireNativeGlyph(font, placement.codepoint);
+    rasterizeAir32NormalImp1(glyph.imp1, {
       sampleMasks: uint16Array,
-      width: a,
-      height: s,
-      originX: r.padding + 2 + c.maskPenX,
-      baselineY: d,
-      size: t.size,
-      emSquare: i.swfFont.emSquare,
+      width,
+      height,
+      originX: options.padding + 2 + placement.maskPenX,
+      baselineY,
+      size: metrics.size,
+      emSquare: font.swfFont.emSquare,
     });
   }
   return uint16Array;
 }
 __name(rasterizeNormalRun, "rasterizeNormalRun");
-function rasterizeLowNormalRun(i, e, t, r, a, s) {
-  let uint8Array = new Uint8Array(a * s);
-  let d = r.padding + t.baseline;
-  for (let c of e.placements) {
-    if (!c.hasInk) continue;
-    let f = requireNativeGlyph(i, c.codepoint);
-    rasterizeAirLowNormalImp1(f.imp1, {
+function rasterizeLowNormalRun(font, layout, metrics, options, width, height) {
+  let uint8Array = new Uint8Array(width * height);
+  let baselineY = options.padding + metrics.baseline;
+  for (let placement of layout.placements) {
+    if (!placement.hasInk) continue;
+    let glyph = requireNativeGlyph(font, placement.codepoint);
+    rasterizeAirLowNormalImp1(glyph.imp1, {
       coverage: uint8Array,
-      width: a,
-      height: s,
-      originX: r.padding + 2 + roundTiesEven(c.penX),
-      baselineY: d,
-      size: t.size,
-      emSquare: i.swfFont.emSquare,
+      width,
+      height,
+      originX: options.padding + 2 + roundTiesEven(placement.penX),
+      baselineY,
+      size: metrics.size,
+      emSquare: font.swfFont.emSquare,
     });
   }
   return uint8Array;
 }
 __name(rasterizeLowNormalRun, "rasterizeLowNormalRun");
-function compositeNormalCoverage(i, e, t) {
-  if (t[3] !== 255) throw new RangeError("exact AIR32 NORMAL compositing currently requires opaque text");
-  for (let r = 0; r < i.length; r++) {
-    let a = i[r];
-    if (a === 0) continue;
-    let s = normalSampleCountToDensity(normalSampleMaskCount(a));
-    let o = r * 4;
-    for (let j = 0; j < 3; j++) e[o + j] = blendNormalOpaqueComponent(e[o + j], t[j], s);
+function compositeNormalCoverage(coverage, pixels, color) {
+  if (color[3] !== 255) throw new RangeError("exact AIR32 NORMAL compositing currently requires opaque text");
+  for (let pixelIndex = 0; pixelIndex < coverage.length; pixelIndex++) {
+    let sampleMask = coverage[pixelIndex];
+    if (sampleMask === 0) continue;
+    let density = normalSampleCountToDensity(normalSampleMaskCount(sampleMask));
+    let offset = pixelIndex * 4;
+    for (let j = 0; j < 3; j++) pixels[offset + j] = blendNormalOpaqueComponent(pixels[offset + j], color[j], density);
   }
 }
 __name(compositeNormalCoverage, "compositeNormalCoverage");
-function compositeNormalRetainedCoverage(i, e, t) {
-  if (t[3] !== 255) throw new RangeError("exact AIR32 NORMAL retained rendering requires opaque text");
-  for (let r = 0; r < i.length; r++) {
-    let a = i[r];
-    if (a === 0) continue;
-    let s = normalSampleCountToDensity(normalSampleMaskCount(a));
-    setAir32NormalRetainedCoverage(e, r * 4, t, s);
+function compositeNormalRetainedCoverage(coverage, pixels, color) {
+  if (color[3] !== 255) throw new RangeError("exact AIR32 NORMAL retained rendering requires opaque text");
+  for (let pixelIndex = 0; pixelIndex < coverage.length; pixelIndex++) {
+    let sampleMask = coverage[pixelIndex];
+    if (sampleMask === 0) continue;
+    let density = normalSampleCountToDensity(normalSampleMaskCount(sampleMask));
+    setAir32NormalRetainedCoverage(pixels, pixelIndex * 4, color, density);
   }
 }
 __name(compositeNormalRetainedCoverage, "compositeNormalRetainedCoverage");
-function compositeLowNormalCoverage(i, e, t) {
-  requireOpaqueNormalForeground(t, "LOW NORMAL");
-  for (let r = 0; r < i.length; r++) {
-    if (i[r] === 0) continue;
-    let a = r * 4;
-    e[a] = t[0];
-    e[a + 1] = t[1];
-    e[a + 2] = t[2];
+function compositeLowNormalCoverage(coverage, pixels, color) {
+  requireOpaqueNormalForeground(color, "LOW NORMAL");
+  for (let pixelIndex = 0; pixelIndex < coverage.length; pixelIndex++) {
+    if (coverage[pixelIndex] === 0) continue;
+    let offset = pixelIndex * 4;
+    pixels[offset] = color[0];
+    pixels[offset + 1] = color[1];
+    pixels[offset + 2] = color[2];
   }
 }
 __name(compositeLowNormalCoverage, "compositeLowNormalCoverage");
-function compositeLowNormalRetainedCoverage(i, e, t) {
-  requireOpaqueNormalForeground(t, "LOW NORMAL retained");
-  for (let r = 0; r < i.length; r++)
-    if (i[r] !== 0) {
-      setAir32NormalRetainedCoverage(e, r * 4, t, 255);
+function compositeLowNormalRetainedCoverage(coverage, pixels, color) {
+  requireOpaqueNormalForeground(color, "LOW NORMAL retained");
+  for (let pixelIndex = 0; pixelIndex < coverage.length; pixelIndex++)
+    if (coverage[pixelIndex] !== 0) {
+      setAir32NormalRetainedCoverage(pixels, pixelIndex * 4, color, 255);
     }
 }
 __name(compositeLowNormalRetainedCoverage, "compositeLowNormalRetainedCoverage");
-function requireOpaqueNormalForeground(i, e) {
-  if (i[3] !== 255) throw new RangeError(`exact AIR ${e} rendering requires opaque text`);
+function requireOpaqueNormalForeground(color, mode) {
+  if (color[3] !== 255) throw new RangeError(`exact AIR ${mode} rendering requires opaque text`);
 }
 __name(requireOpaqueNormalForeground, "requireOpaqueNormalForeground");
-function lowNormalItalicOverhang(i) {
-  return Math.floor(i * 0.8) / 2;
+function lowNormalItalicOverhang(size) {
+  return Math.floor(size * 0.8) / 2;
 }
 __name(lowNormalItalicOverhang, "lowNormalItalicOverhang");
-function air51AdvancedItalicOverhang(i) {
-  let e = i * Math.fround(0.28) + Math.fround(1.04);
-  return Math.floor(e * 20) / 20;
+function air51AdvancedItalicOverhang(size) {
+  let rawOverhang = size * Math.fround(0.28) + Math.fround(1.04);
+  return Math.floor(rawOverhang * 20) / 20;
 }
 __name(air51AdvancedItalicOverhang, "air51AdvancedItalicOverhang");
-function blendNormalOpaqueComponent(i, e, t) {
-  if (t === 255) return e;
-  let r = e - i;
-  let a = (Math.abs(r) * t) / 256;
-  return i + Math.sign(r) * Math.ceil(a);
+function blendNormalOpaqueComponent(destination, source, density) {
+  if (density === 255) return source;
+  let delta = source - destination;
+  let scaledDelta = (Math.abs(delta) * density) / 256;
+  return destination + Math.sign(delta) * Math.ceil(scaledDelta);
 }
 __name(blendNormalOpaqueComponent, "blendNormalOpaqueComponent");
-function requireNativeGlyph(i, e) {
-  let t = i.profile.glyphs.get(e);
-  if (!t) throw new RangeError(`native profile has no rendered IMP1 glyph for U+${e.toString(16).padStart(4, "0")}`);
-  return t;
+function requireNativeGlyph(font, codepoint) {
+  let glyph = font.profile.glyphs.get(codepoint);
+  if (!glyph)
+    throw new RangeError(`native profile has no rendered IMP1 glyph for U+${codepoint.toString(16).padStart(4, "0")}`);
+  return glyph;
 }
 __name(requireNativeGlyph, "requireNativeGlyph");
-function swfGlyphHasInk(i, e, t) {
+function swfGlyphHasInk(font, glyph, codepoint) {
   return (
-    e.hasInk ??
-    (i.profile.glyphs.has(t) ||
-      e.shape?.contours?.length > 0 ||
-      e.bounds?.xMin !== e.bounds?.xMax ||
-      e.bounds?.yMin !== e.bounds?.yMax)
+    glyph.hasInk ??
+    (font.profile.glyphs.has(codepoint) ||
+      glyph.shape?.contours?.length > 0 ||
+      glyph.bounds?.xMin !== glyph.bounds?.xMax ||
+      glyph.bounds?.yMin !== glyph.bounds?.yMax)
   );
 }
 __name(swfGlyphHasInk, "swfGlyphHasInk");
-function prepareOccurrence(i, e, t, r, a) {
-  let s = r + 2 + e.maskPenX + 0.5;
-  let o = -(r + t.baseline);
+function prepareOccurrence(glyph, placement, metrics, padding, textAlign) {
+  let fittedPenX = padding + 2 + placement.maskPenX + 0.5;
+  let fittedPenY = -(padding + metrics.baseline);
   return {
-    setup: deriveAir32AdvancedPixelSetup(i.imp1, {
-      pointSize: t.size,
-      gridFitType: a === "left" ? "pixel" : "subpixel",
-      fittedPenX: s,
-      fittedPenY: o,
+    setup: deriveAir32AdvancedPixelSetup(glyph.imp1, {
+      pointSize: metrics.size,
+      gridFitType: textAlign === "left" ? "pixel" : "subpixel",
+      fittedPenX,
+      fittedPenY,
     }),
-    deviceAnchorX: r + 2 + e.anchorX,
-    deviceAnchorY: r + t.baseline,
+    deviceAnchorX: padding + 2 + placement.anchorX,
+    deviceAnchorY: padding + metrics.baseline,
   };
 }
 __name(prepareOccurrence, "prepareOccurrence");
-function prepareRetainedOccurrence(i, e, t, r, a) {
-  let s = r + 2 + e.maskPenX + 0.5;
-  let o = -(r + t.baseline);
+function prepareRetainedOccurrence(glyph, placement, metrics, padding, textAlign) {
+  let fittedPenX = padding + 2 + placement.maskPenX + 0.5;
+  let fittedPenY = -(padding + metrics.baseline);
   return {
-    setup: deriveAir32AdvancedRetainedSetup(i.imp1, {
-      pointSize: t.size,
-      gridFitType: a === "left" ? "pixel" : "subpixel",
-      fittedPenX: s,
-      fittedPenY: o,
+    setup: deriveAir32AdvancedRetainedSetup(glyph.imp1, {
+      pointSize: metrics.size,
+      gridFitType: textAlign === "left" ? "pixel" : "subpixel",
+      fittedPenX,
+      fittedPenY,
     }),
-    deviceAnchorX: r + 2 + e.anchorX,
-    deviceAnchorY: r + t.baseline,
+    deviceAnchorX: padding + 2 + placement.anchorX,
+    deviceAnchorY: padding + metrics.baseline,
   };
 }
 __name(prepareRetainedOccurrence, "prepareRetainedOccurrence");
-function rasterizeOccurrence(i, e, t) {
+function rasterizeOccurrence(glyph, setup, cutoffs) {
   let fround = Math.fround;
   return {
-    ...rasterizeAir32Imp1(i.imp1, {
-      width: e.width,
-      height: e.height,
-      rowStride: e.rowStride,
-      matrix: e.matrix,
-      outsideCutoff: fround(t.outside),
-      insideCutoff: fround(t.inside),
+    ...rasterizeAir32Imp1(glyph.imp1, {
+      width: setup.width,
+      height: setup.height,
+      rowStride: setup.rowStride,
+      matrix: setup.matrix,
+      outsideCutoff: fround(cutoffs.outside),
+      insideCutoff: fround(cutoffs.inside),
       useColorReduction: true,
       colorReductionAmount: 0.5,
     }),
-    originX: e.originX,
-    originY: e.originY,
-    matrix: e.matrix,
-    setup: e,
+    originX: setup.originX,
+    originY: setup.originY,
+    matrix: setup.matrix,
+    setup,
   };
 }
 __name(rasterizeOccurrence, "rasterizeOccurrence");
-function rasterizeRetainedOccurrence(i, e, t) {
-  let r = Math.fround(t.outside);
-  let a = Math.fround(t.inside);
-  let s = air32FlattenedPathToLines(air32TransformAndFlattenImp1(i.imp1, e.matrix));
-  let o = rasterizeAir32GrayscaleAdfDistances(s, {
-    width: e.width,
-    height: e.height,
-    outsideCutoff: r,
-    insideCutoff: a,
+function rasterizeRetainedOccurrence(i, setup, cutoffs) {
+  let outsideCutoff = Math.fround(cutoffs.outside);
+  let insideCutoff = Math.fround(cutoffs.inside);
+  let lines = air32FlattenedPathToLines(air32TransformAndFlattenImp1(i.imp1, setup.matrix));
+  let distances = rasterizeAir32GrayscaleAdfDistances(lines, {
+    width: setup.width,
+    height: setup.height,
+    outsideCutoff,
+    insideCutoff,
   });
-  let uint8Array = new Uint8Array(o.values.length);
+  let uint8Array = new Uint8Array(distances.values.length);
   for (let i = 0; i < uint8Array.length; i++) {
-    let f = o.values[i];
-    uint8Array[i] = f < r ? 0 : f >= a || r === a ? 255 : Math.trunc((255 * (f - r)) / (a - r));
+    let distance = distances.values[i];
+    uint8Array[i] =
+      distance < outsideCutoff
+        ? 0
+        : distance >= insideCutoff || outsideCutoff === insideCutoff
+          ? 255
+          : Math.trunc((255 * (distance - outsideCutoff)) / (insideCutoff - outsideCutoff));
   }
-  return { width: e.width, height: e.height, coverage: uint8Array, originX: e.originX, originY: e.originY };
+  return {
+    width: setup.width,
+    height: setup.height,
+    coverage: uint8Array,
+    originX: setup.originX,
+    originY: setup.originY,
+  };
 }
 __name(rasterizeRetainedOccurrence, "rasterizeRetainedOccurrence");
-function renderAdvancedRetainedPass(i, e, t, r, a, s, o, d, c, f, l, b) {
-  let _ = premultiplyAir32Color(c);
+function renderAdvancedRetainedPass(
+  font,
+  layout,
+  metrics,
+  options,
+  width,
+  height,
+  pixels,
+  cutoffs,
+  color,
+  offsetX,
+  offsetY,
+  b,
+) {
+  let premultipliedColor = premultiplyAir32Color(color);
   if (b) {
     compositeRetainedUnderline(
-      o,
-      a,
-      s,
-      r.padding + 2 + f,
-      r.padding + t.baseline + 1 + l,
-      i.swfFont.alignmentZones == null ? Math.floor(e.rawTextWidth * 4) / 4 : Math.ceil(e.rawTextWidth),
+      pixels,
+      width,
+      height,
+      options.padding + 2 + offsetX,
+      options.padding + metrics.baseline + 1 + offsetY,
+      font.swfFont.alignmentZones == null ? Math.floor(layout.rawTextWidth * 4) / 4 : Math.ceil(layout.rawTextWidth),
       b,
     );
   }
-  for (let u of e.placements) {
-    if (!u.hasInk) continue;
-    let rasterCache = r.rasterCache;
-    let m = rasterCache
-      ? JSON.stringify([u.codepoint, t.size, t.baseline, r.padding, u.maskPenX, r.textAlign, d.outside, d.inside])
+  for (let placement of layout.placements) {
+    if (!placement.hasInk) continue;
+    let rasterCache = options.rasterCache;
+    let cacheKey = rasterCache
+      ? JSON.stringify([
+          placement.codepoint,
+          metrics.size,
+          metrics.baseline,
+          options.padding,
+          placement.maskPenX,
+          options.textAlign,
+          cutoffs.outside,
+          cutoffs.inside,
+        ])
       : null;
-    let v = rasterCache?.entries.get(m);
-    if (v) {
-      rasterCache.entries.delete(m);
-      rasterCache.entries.set(m, v);
+    let entry = rasterCache?.entries.get(cacheKey);
+    if (entry) {
+      rasterCache.entries.delete(cacheKey);
+      rasterCache.entries.set(cacheKey, entry);
     } else {
-      let w = requireNativeGlyph(i, u.codepoint);
-      let I = prepareRetainedOccurrence(w, u, t, r.padding, r.textAlign);
-      let C = rasterCache ? glyphCoverageCache.get(i) : null;
-      if (rasterCache && !C) {
-        C = { entries: new Map(), bytes: 0 };
-        glyphCoverageCache.set(i, C);
+      let nativeGlyph = requireNativeGlyph(font, placement.codepoint);
+      let occurrence = prepareRetainedOccurrence(nativeGlyph, placement, metrics, options.padding, options.textAlign);
+      let glyphCache = rasterCache ? glyphCoverageCache.get(font) : null;
+      if (rasterCache && !glyphCache) {
+        glyphCache = { entries: new Map(), bytes: 0 };
+        glyphCoverageCache.set(font, glyphCache);
       }
-      let W = C ? air32GlyphRasterKey(u.codepoint, I.setup, [Math.fround(d.outside), Math.fround(d.inside)]) : null;
-      let T = C?.entries.get(W);
-      if (T) {
-        C.entries.delete(W);
-        C.entries.set(W, T);
+      let glyphKey = glyphCache
+        ? air32GlyphRasterKey(placement.codepoint, occurrence.setup, [
+            Math.fround(cutoffs.outside),
+            Math.fround(cutoffs.inside),
+          ])
+        : null;
+      let coverage = glyphCache?.entries.get(glyphKey);
+      if (coverage) {
+        glyphCache.entries.delete(glyphKey);
+        glyphCache.entries.set(glyphKey, coverage);
       } else {
-        let k = rasterizeRetainedOccurrence(w, I.setup, d);
-        T = { width: k.width, height: k.height, coverage: k.coverage };
-        if (C && T.coverage.byteLength <= 512 * 1024)
-          for (C.entries.set(W, T), C.bytes += T.coverage.byteLength; C.entries.size > 4096 || C.bytes > 512 * 1024;) {
-            let [value, value2] = C.entries.entries().next().value;
-            C.entries.delete(value);
-            C.bytes -= value2.coverage.byteLength;
+        let raster = rasterizeRetainedOccurrence(nativeGlyph, occurrence.setup, cutoffs);
+        coverage = { width: raster.width, height: raster.height, coverage: raster.coverage };
+        if (glyphCache && coverage.coverage.byteLength <= 512 * 1024)
+          for (
+            glyphCache.entries.set(glyphKey, coverage), glyphCache.bytes += coverage.coverage.byteLength;
+            glyphCache.entries.size > 4096 || glyphCache.bytes > 512 * 1024;
+          ) {
+            let [value, value2] = glyphCache.entries.entries().next().value;
+            glyphCache.entries.delete(value);
+            glyphCache.bytes -= value2.coverage.byteLength;
           }
       }
-      v = { ...T, originX: I.setup.originX, originY: I.setup.originY };
-      if (rasterCache && v.coverage.byteLength <= maxCoverageCacheBytes)
+      entry = { ...coverage, originX: occurrence.setup.originX, originY: occurrence.setup.originY };
+      if (rasterCache && entry.coverage.byteLength <= maxCoverageCacheBytes)
         for (
-          rasterCache.entries.set(m, v), rasterCache.bytes += v.coverage.byteLength;
+          rasterCache.entries.set(cacheKey, entry), rasterCache.bytes += entry.coverage.byteLength;
           rasterCache.entries.size > maxCoverageCacheEntries || rasterCache.bytes > maxCoverageCacheBytes;
         ) {
           let [value, value2] = rasterCache.entries.entries().next().value;
@@ -394,153 +441,164 @@ function renderAdvancedRetainedPass(i, e, t, r, a, s, o, d, c, f, l, b) {
           rasterCache.bytes -= value2.coverage.byteLength;
         }
     }
-    compositeRetainedNativeGlyph(v, o, a, s, v.originX + f, v.originY + l, _);
+    compositeRetainedNativeGlyph(
+      entry,
+      pixels,
+      width,
+      height,
+      entry.originX + offsetX,
+      entry.originY + offsetY,
+      premultipliedColor,
+    );
   }
 }
 __name(renderAdvancedRetainedPass, "renderAdvancedRetainedPass");
-function compositeRetainedUnderline(i, e, t, r, a, s, o) {
-  if (a < 0 || a >= t || s <= 0) return;
-  let d = Math.floor(s);
-  for (let b = 0; b < d; b++) {
-    let _ = r + b;
-    if (_ < 0 || _ >= e) continue;
-    let u = (a * e + _) * 4;
-    if (o[3] === 255) {
-      i[u] = o[0];
-      i[u + 1] = o[1];
-      i[u + 2] = o[2];
-      i[u + 3] = 255;
+function compositeRetainedUnderline(pixels, width, height, startX, y, length, color) {
+  if (y < 0 || y >= height || length <= 0) return;
+  let wholeLength = Math.floor(length);
+  for (let offset = 0; offset < wholeLength; offset++) {
+    let x = startX + offset;
+    if (x < 0 || x >= width) continue;
+    let pixelOffset = (y * width + x) * 4;
+    if (color[3] === 255) {
+      pixels[pixelOffset] = color[0];
+      pixels[pixelOffset + 1] = color[1];
+      pixels[pixelOffset + 2] = color[2];
+      pixels[pixelOffset + 3] = 255;
     } else {
-      compositeAir32RetainedCoverage(i, u, o, 255);
+      compositeAir32RetainedCoverage(pixels, pixelOffset, color, 255);
     }
   }
-  let c = s - d;
-  if (c <= 0) return;
-  let f = r + d;
-  if (f < 0 || f >= e) return;
-  let l = Math.round(c * 256);
-  compositeAir32RetainedCoverage(i, (a * e + f) * 4, o, l);
+  let fraction = length - wholeLength;
+  if (fraction <= 0) return;
+  let fractionX = startX + wholeLength;
+  if (fractionX < 0 || fractionX >= width) return;
+  let fractionAlpha = Math.round(fraction * 256);
+  compositeAir32RetainedCoverage(pixels, (y * width + fractionX) * 4, color, fractionAlpha);
 }
 __name(compositeRetainedUnderline, "compositeRetainedUnderline");
-function glyphRunCacheKey(i, e, t, r) {
+function glyphRunCacheKey(i, e, setup, cutoffs) {
   return [
     i,
     e,
-    t.horizontalGrid,
-    ...t.nativeKeyWords,
-    float32Bits(Math.fround(r.outside)),
-    float32Bits(Math.fround(r.inside)),
+    setup.horizontalGrid,
+    ...setup.nativeKeyWords,
+    float32Bits(Math.fround(cutoffs.outside)),
+    float32Bits(Math.fround(cutoffs.inside)),
   ].join(":");
 }
 __name(glyphRunCacheKey, "glyphRunCacheKey");
-function compositeNativeGlyph(i, e, t, r, a, s, o) {
-  let d = premultiplyAir32Color(o);
-  let c = d[3];
-  for (let f = 0; f < i.height; f++) {
-    let l = s + f;
-    if (l < 0 || l >= r) continue;
-    let b = i.height - 1 - f;
-    for (let j = 0; j < i.width; j++) {
-      let u = a + j;
-      if (u < 0 || u >= t) continue;
-      let p = b * i.rowStride + j * 4;
-      let m = [i.pixels[p + 2], i.pixels[p + 1], i.pixels[p]];
-      if ((m[0] | m[1] | m[2]) === 0) continue;
-      let v = (l * t + u) * 4;
-      for (let k = 0; k < 3; k++) e[v + k] = blendAir32Component(e[v + k], d[k], c, m[k]);
+function compositeNativeGlyph(glyph, pixels, width, height, x, y, color) {
+  let premultipliedColor = premultiplyAir32Color(color);
+  let alpha = premultipliedColor[3];
+  for (let row = 0; row < glyph.height; row++) {
+    let destY = y + row;
+    if (destY < 0 || destY >= height) continue;
+    let sourceRow = glyph.height - 1 - row;
+    for (let j = 0; j < glyph.width; j++) {
+      let destX = x + j;
+      if (destX < 0 || destX >= width) continue;
+      let sourceOffset = sourceRow * glyph.rowStride + j * 4;
+      let mask = [glyph.pixels[sourceOffset + 2], glyph.pixels[sourceOffset + 1], glyph.pixels[sourceOffset]];
+      if ((mask[0] | mask[1] | mask[2]) === 0) continue;
+      let destOffset = (destY * width + destX) * 4;
+      for (let k = 0; k < 3; k++)
+        pixels[destOffset + k] = blendAir32Component(pixels[destOffset + k], premultipliedColor[k], alpha, mask[k]);
     }
   }
 }
 __name(compositeNativeGlyph, "compositeNativeGlyph");
-function compositeRetainedNativeGlyph(i, e, t, r, a, s, o) {
-  let [d, c, f, l] = o;
-  let b = Math.max(0, -a);
-  let _ = Math.min(i.width, t - a);
-  let u = Math.max(0, -s);
-  let p = Math.min(i.height, r - s);
-  for (let m = u; m < p; m++) {
-    let v = s + m;
-    let I = (i.height - 1 - m) * i.width + b;
-    let C = (v * t + a + b) * 4;
-    for (let W = b; W < _; W++, I++, C += 4) {
-      let T = i.coverage[I];
-      if (T === 0) continue;
-      let k = e[C];
-      let S = e[C + 1];
-      let V = e[C + 2];
-      let z = e[C + 3];
-      e[C] = k + (((d - ((k * l) >> 8)) * T) >> 8);
-      e[C + 1] = S + (((c - ((S * l) >> 8)) * T) >> 8);
-      e[C + 2] = V + (((f - ((V * l) >> 8)) * T) >> 8);
-      e[C + 3] = z + (((l - ((z * l) >> 8)) * T) >> 8);
+function compositeRetainedNativeGlyph(glyph, pixels, width, height, x, y, color) {
+  let [red, green, blue, alpha] = color;
+  let startX = Math.max(0, -x);
+  let endX = Math.min(glyph.width, width - x);
+  let startY = Math.max(0, -y);
+  let endY = Math.min(glyph.height, height - y);
+  for (let row = startY; row < endY; row++) {
+    let destY = y + row;
+    let sourceIndex = (glyph.height - 1 - row) * glyph.width + startX;
+    let pixelIndex = (destY * width + x + startX) * 4;
+    for (let column = startX; column < endX; column++, sourceIndex++, pixelIndex += 4) {
+      let coverage = glyph.coverage[sourceIndex];
+      if (coverage === 0) continue;
+      let destRed = pixels[pixelIndex];
+      let destGreen = pixels[pixelIndex + 1];
+      let destBlue = pixels[pixelIndex + 2];
+      let destAlpha = pixels[pixelIndex + 3];
+      pixels[pixelIndex] = destRed + (((red - ((destRed * alpha) >> 8)) * coverage) >> 8);
+      pixels[pixelIndex + 1] = destGreen + (((green - ((destGreen * alpha) >> 8)) * coverage) >> 8);
+      pixels[pixelIndex + 2] = destBlue + (((blue - ((destBlue * alpha) >> 8)) * coverage) >> 8);
+      pixels[pixelIndex + 3] = destAlpha + (((alpha - ((destAlpha * alpha) >> 8)) * coverage) >> 8);
     }
   }
 }
 __name(compositeRetainedNativeGlyph, "compositeRetainedNativeGlyph");
-function normalizeTextColor(i, e) {
-  let t;
-  if (Number.isSafeInteger(i) && i >= 0 && i <= 16777215) t = [i >>> 16, (i >>> 8) & 255, i & 255, 255];
+function normalizeTextColor(color, alpha) {
+  let rgba;
+  if (Number.isSafeInteger(color) && color >= 0 && color <= 16777215)
+    rgba = [color >>> 16, (color >>> 8) & 255, color & 255, 255];
   else if (
-    (Array.isArray(i) || ArrayBuffer.isView(i)) &&
-    i.length === 4 &&
-    [...i].every((r) => Number.isInteger(r) && r >= 0 && r <= 255)
+    (Array.isArray(color) || ArrayBuffer.isView(color)) &&
+    color.length === 4 &&
+    [...color].every((r) => Number.isInteger(r) && r >= 0 && r <= 255)
   )
-    t = [...i];
+    rgba = [...color];
   else throw new RangeError("color must be a 24-bit integer or RGBA bytes");
-  if (e !== void 0) {
-    if (!Number.isFinite(e) || e < 0 || e > 1) throw new RangeError("alpha must be from 0 through 1");
-    t[3] = quantizeAir32AlphaMultiplier(e);
+  if (alpha !== void 0) {
+    if (!Number.isFinite(alpha) || alpha < 0 || alpha > 1) throw new RangeError("alpha must be from 0 through 1");
+    rgba[3] = quantizeAir32AlphaMultiplier(alpha);
   }
-  return t;
+  return rgba;
 }
 __name(normalizeTextColor, "normalizeTextColor");
-function normalizeArgbColor(i, e) {
-  let t = i;
-  if (typeof t == "string") {
-    let r = /^#?([0-9a-f]{8})$/i.exec(t);
-    if (!r) throw new RangeError(`${e} must be an 8-digit ARGB color`);
-    t = Number.parseInt(r[1], 16);
+function normalizeArgbColor(color, label) {
+  let value = color;
+  if (typeof value == "string") {
+    let match = /^#?([0-9a-f]{8})$/i.exec(value);
+    if (!match) throw new RangeError(`${label} must be an 8-digit ARGB color`);
+    value = Number.parseInt(match[1], 16);
   }
-  if (!Number.isSafeInteger(t) || t < 0 || t > 4294967295)
-    throw new RangeError(`${e} must be an unsigned 32-bit ARGB color`);
-  return t >>> 0;
+  if (!Number.isSafeInteger(value) || value < 0 || value > 4294967295)
+    throw new RangeError(`${label} must be an unsigned 32-bit ARGB color`);
+  return value >>> 0;
 }
 __name(normalizeArgbColor, "normalizeArgbColor");
-function fillOpaque(i, e) {
-  for (let t = 0; t < i.length; t += 4) {
-    i[t] = e[0];
-    i[t + 1] = e[1];
-    i[t + 2] = e[2];
-    i[t + 3] = 255;
+function fillOpaque(pixels, color) {
+  for (let offset = 0; offset < pixels.length; offset += 4) {
+    pixels[offset] = color[0];
+    pixels[offset + 1] = color[1];
+    pixels[offset + 2] = color[2];
+    pixels[offset + 3] = 255;
   }
 }
 __name(fillOpaque, "fillOpaque");
-function normalizeOpaqueColor(i, e) {
-  if (Number.isSafeInteger(i) && i >= 0 && i <= 16777215) return [i >>> 16, (i >>> 8) & 255, i & 255, 255];
+function normalizeOpaqueColor(color, label) {
+  if (Number.isSafeInteger(color) && color >= 0 && color <= 16777215)
+    return [color >>> 16, (color >>> 8) & 255, color & 255, 255];
   if (
-    (!Array.isArray(i) && !ArrayBuffer.isView(i)) ||
-    i.length !== 4 ||
-    [...i].some((t) => !Number.isInteger(t) || t < 0 || t > 255)
+    (!Array.isArray(color) && !ArrayBuffer.isView(color)) ||
+    color.length !== 4 ||
+    [...color].some((t) => !Number.isInteger(t) || t < 0 || t > 255)
   )
-    throw new RangeError(`${e} must be a 24-bit integer or RGBA bytes`);
-  if (i[3] !== 255) throw new RangeError(`${e} must be opaque in the current native profile`);
-  return [...i];
+    throw new RangeError(`${label} must be a 24-bit integer or RGBA bytes`);
+  if (color[3] !== 255) throw new RangeError(`${label} must be opaque in the current native profile`);
+  return [...color];
 }
 __name(normalizeOpaqueColor, "normalizeOpaqueColor");
-function floorToTwips(i) {
-  return Math.floor(i * 20) / 20;
+function floorToTwips(value) {
+  return Math.floor(value * 20) / 20;
 }
 __name(floorToTwips, "floorToTwips");
-function roundToQuarterPixel(i) {
-  return Math.round(i * 4) / 4;
+function roundToQuarterPixel(value) {
+  return Math.round(value * 4) / 4;
 }
 __name(roundToQuarterPixel, "roundToQuarterPixel");
-function finiteNumber(i, e) {
-  if (!Number.isFinite(i)) throw new TypeError(`${e} must be finite`);
-  return i;
+function finiteNumber(value, label) {
+  if (!Number.isFinite(value)) throw new TypeError(`${label} must be finite`);
+  return value;
 }
 __name(finiteNumber, "finiteNumber");
-function assertSafeRun(i) {
-  if (!Number.isSafeInteger(i)) throw new RangeError("text run is too long for exact DefineFont3 layout");
+function assertSafeRun(value) {
+  if (!Number.isSafeInteger(value)) throw new RangeError("text run is too long for exact DefineFont3 layout");
 }
 __name(assertSafeRun, "assertSafeRun");

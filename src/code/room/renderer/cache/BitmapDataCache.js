@@ -11,10 +11,10 @@ var BitmapDataCache = class {
   onItemReleased = __name(() => {
     this._canCompress = true;
   }, "onItemReleased");
-  constructor(e, t, r = 1) {
-    this._memLimit = e * 1024 * 1024;
-    this._maxMemLimit = t * 1024 * 1024;
-    this._memLimitIncrement = Math.max(0, r * 1024 * 1024);
+  constructor(memLimitMb, maxMemLimitMb, memLimitIncrementMb = 1) {
+    this._memLimit = memLimitMb * 1024 * 1024;
+    this._maxMemLimit = maxMemLimitMb * 1024 * 1024;
+    this._memLimitIncrement = Math.max(0, memLimitIncrementMb * 1024 * 1024);
   }
   get memUsage() {
     return this._memUsage;
@@ -24,9 +24,9 @@ var BitmapDataCache = class {
   }
   dispose() {
     let keys = this._cacheItems.getKeys();
-    for (let t of keys) {
-      this._cacheItems.getValue(t)?.detachReleaseListener();
-      this.removeItem(t);
+    for (let name of keys) {
+      this._cacheItems.getValue(name)?.detachReleaseListener();
+      this.removeItem(name);
     }
     this._cacheItems.dispose();
   }
@@ -38,23 +38,23 @@ var BitmapDataCache = class {
     }
     this._canCompress = false;
     let values = this._cacheItems.getValues();
-    values.sort((t, r) => r.useCount - t.useCount);
+    values.sort((itemA, itemB) => itemB.useCount - itemA.useCount);
     for (let i = values.length - 1; i >= 0; i--) {
-      let r = values[i];
-      if (r.useCount <= 1) this.removeItem(r.name);
+      let item = values[i];
+      if (item.useCount <= 1) this.removeItem(item.name);
       else break;
     }
     this.increaseMemoryLimit();
   }
-  getBitmapData(e) {
-    let value = this._cacheItems.getValue(e) ?? null;
+  getBitmapData(name) {
+    let value = this._cacheItems.getValue(name) ?? null;
     if (value == null) return null;
     let bitmapData = value.bitmapData;
     return bitmapData != null && bitmapData.disposed
       ? (this._cacheItems.remove(value.name), (this._memUsage -= value.memUsage), value.dispose(), null)
       : bitmapData;
   }
-  addBitmapData(e, extendedBitmapData) {
+  addBitmapData(name, extendedBitmapData) {
     if (
       extendedBitmapData == null ||
       extendedBitmapData.width <= 0 ||
@@ -62,7 +62,7 @@ var BitmapDataCache = class {
       extendedBitmapData.disposed
     )
       return;
-    let value = this._cacheItems.getValue(e) ?? null;
+    let value = this._cacheItems.getValue(name) ?? null;
     if (value != null) {
       if (value.bitmapData === extendedBitmapData) return;
       let bitmapData = value.bitmapData;
@@ -70,15 +70,15 @@ var BitmapDataCache = class {
         this._memUsage -= bitmapData.width * bitmapData.height * 4;
       }
       value.bitmapData = extendedBitmapData;
-    } else this._cacheItems.add(e, new BitmapDataCacheItem(extendedBitmapData, e, this.onItemReleased));
+    } else this._cacheItems.add(name, new BitmapDataCacheItem(extendedBitmapData, name, this.onItemReleased));
     this._memUsage += extendedBitmapData.width * extendedBitmapData.height * 4;
     this._canCompress = true;
   }
   increaseMemoryLimit() {
     this._memLimit = Math.min(this._maxMemLimit, this._memLimit + this._memLimitIncrement);
   }
-  removeItem(e) {
-    let value = this._cacheItems.getValue(e) ?? null;
+  removeItem(name) {
+    let value = this._cacheItems.getValue(name) ?? null;
     return value == null || value.useCount > 1
       ? false
       : (this._cacheItems.remove(value.name), (this._memUsage -= value.memUsage), value.dispose(), true);

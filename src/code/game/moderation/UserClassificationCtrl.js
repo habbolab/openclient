@@ -31,8 +31,8 @@ var UserClassificationCtrl = class UserClassificationCtrl {
     }
     this._frame?.findChildByTag("close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
   }
-  onUserClassification(e, classifications) {
-    if (!(e !== this._classificationRequestId || this._disposed)) {
+  onUserClassification(requestId, classifications) {
+    if (!(requestId !== this._classificationRequestId || this._disposed)) {
       this._classifications = classifications;
       if (this._frame != null) {
         this._frame.caption = "";
@@ -67,31 +67,31 @@ var UserClassificationCtrl = class UserClassificationCtrl {
       this._resizeTimer?.stop();
       this._resizeTimer?.removeEventListener(TimerEvent.TIMER, this.onResizeTimer);
       this._resizeTimer = null;
-      for (let e of this._classificationRowWindows) this.storeClassificationRowWindow(e);
+      for (let rowWindow of this._classificationRowWindows) this.storeClassificationRowWindow(rowWindow);
       this._row?.dispose();
       this._row = null;
       this._classificationRowWindows = [];
     }
   }
   populate() {
-    let e = true;
-    for (let t of this._classifications) {
-      this.populateRoomRow(t, e);
-      e = !e;
+    let shaded = true;
+    for (let classification of this._classifications) {
+      this.populateRoomRow(classification, shaded);
+      shaded = !shaded;
     }
   }
-  populateRoomRow(userClassificationData, t) {
+  populateRoomRow(userClassificationData, shaded) {
     let roomRowWindow = this.getRoomRowWindow();
-    let a = t ? 4288861930 : 4294967295;
-    roomRowWindow.color = a;
+    let rowColor = shaded ? 4288861930 : 4294967295;
+    roomRowWindow.color = rowColor;
     let childByName = roomRowWindow.findChildByName("user_name_txt");
     if (childByName != null) {
       childByName.caption = userClassificationData.username;
-      childByName.color = a;
+      childByName.color = rowColor;
     }
     let childByName2 = roomRowWindow.findChildByName("visit_room_txt");
     if (childByName2 != null) {
-      childByName2.color = a;
+      childByName2.color = rowColor;
     }
     let childByName3 = roomRowWindow.findChildByName("user_classification_txt");
     if (childByName3 != null) {
@@ -107,66 +107,66 @@ var UserClassificationCtrl = class UserClassificationCtrl {
         new OpenUserInfo(this._frame, this._main, childByName, userClassificationData.userId);
       }
       if (childByName2 != null) {
-        childByName2.procedure = (c, f) => {
+        childByName2.procedure = (event, window) => {
           this._main.connection?.send(new VisitUserMessageComposer(userClassificationData.username));
-          f?.removeEventListener?.(WindowMouseEvent.CLICK, null);
+          window?.removeEventListener?.(WindowMouseEvent.CLICK, null);
         };
       }
     }
   }
-  addClassificationRowToList(e, itemListWindow) {
-    itemListWindow?.addListItem(e);
-    this._classificationRowWindows.push(e);
+  addClassificationRowToList(rowWindow, itemListWindow) {
+    itemListWindow?.addListItem(rowWindow);
+    this._classificationRowWindows.push(rowWindow);
   }
   getRoomRowWindow() {
     return UserClassificationCtrl.CLASSIFICATION_ROW_POOL.length > 0
       ? UserClassificationCtrl.CLASSIFICATION_ROW_POOL.pop()
       : this._row?.clone();
   }
-  storeClassificationRowWindow(e) {
+  storeClassificationRowWindow(rowWindow) {
     if (
       UserClassificationCtrl.CLASSIFICATION_ROW_POOL.length < UserClassificationCtrl.CLASSIFICATION_ROW_POOL_MAX_SIZE &&
       this._row != null
     ) {
-      let childByName = e.findChildByName("user_name_txt");
-      let childByName2 = e.findChildByName("visit_room_txt");
+      let childByName = rowWindow.findChildByName("user_name_txt");
+      let childByName2 = rowWindow.findChildByName("visit_room_txt");
       if (childByName != null) {
         childByName.procedure = null;
       }
       if (childByName2 != null) {
         childByName2.procedure = null;
       }
-      e.width = this._row.width;
-      e.height = this._row.height;
-      UserClassificationCtrl.CLASSIFICATION_ROW_POOL.push(e);
+      rowWindow.width = this._row.width;
+      rowWindow.height = this._row.height;
+      UserClassificationCtrl.CLASSIFICATION_ROW_POOL.push(rowWindow);
       return;
     }
-    e.dispose();
+    rowWindow.dispose();
   }
-  onClose = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onClose = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.dispose();
     }
   }, "onClose");
-  onWindow = __name((e, t) => {
-    if (!(e.type !== WindowEvent.WINDOW_EVENT_RESIZED || t !== this._frame || this._resizeTimer?.running)) {
+  onWindow = __name((event, window) => {
+    if (!(event.type !== WindowEvent.WINDOW_EVENT_RESIZED || window !== this._frame || this._resizeTimer?.running)) {
       this._resizeTimer?.reset();
       this._resizeTimer?.start();
     }
   }, "onWindow");
   onResizeTimer = __name(() => {
     let childByName = this._list?.parent?.getChildByName("scroller") ?? null;
-    let r = (this._list?.scrollableRegion.height ?? 0) > (this._list?.height ?? 0);
-    let a = 17;
+    let hasOverflow = (this._list?.scrollableRegion.height ?? 0) > (this._list?.height ?? 0);
+    let scrollerWidth = 17;
     if (childByName?.visible ?? false) {
-      if (!r && this._list != null) {
+      if (!hasOverflow && this._list != null) {
         childByName.visible = false;
-        this._list.width += a;
+        this._list.width += scrollerWidth;
       }
     } else {
-      if (r && this._list != null && childByName != null) {
+      if (hasOverflow && this._list != null && childByName != null) {
         childByName.visible = true;
-        this._list.width -= a;
+        this._list.width -= scrollerWidth;
       }
     }
   }, "onResizeTimer");

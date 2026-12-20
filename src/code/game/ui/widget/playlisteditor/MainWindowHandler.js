@@ -2,19 +2,19 @@ var MainWindowHandler = class MainWindowHandler {
   constructor(widget, musicController) {
     this._widget = widget;
     this._musicController = musicController;
-    let r = [
+    let loadableAssets = [
       PlayListEditorWidgetAssetsEnum.MY_MUSIC_TITLE_LOADABLE_ASSET,
       PlayListEditorWidgetAssetsEnum.PLAYLIST_TITLE_LOADABLE_ASSET,
       PlayListEditorWidgetAssetsEnum.PREVIEW_BACKGROUND_LOADABLE_ASSET,
       PlayListEditorWidgetAssetsEnum.GET_MORE_MUSIC_BACKGROUND_LOADABLE_ASSET,
       PlayListEditorWidgetAssetsEnum.ADD_SONGS_BACKGROUND_LOADABLE_ASSET,
     ];
-    for (let a of r) {
-      let imageGalleryAssetBitmap = this._widget.getImageGalleryAssetBitmap(a);
+    for (let assetName of loadableAssets) {
+      let imageGalleryAssetBitmap = this._widget.getImageGalleryAssetBitmap(assetName);
       if (imageGalleryAssetBitmap != null) {
         imageGalleryAssetBitmap.dispose();
       } else {
-        this._widget.retrieveWidgetImage(a);
+        this._widget.retrieveWidgetImage(assetName);
       }
     }
     this.createWindow();
@@ -92,34 +92,34 @@ var MainWindowHandler = class MainWindowHandler {
       this._mainWindow.visible = true;
     }
   }
-  refreshLoadableAsset(e = "") {
-    if (e === "" || e === PlayListEditorWidgetAssetsEnum.MY_MUSIC_TITLE_LOADABLE_ASSET) {
+  refreshLoadableAsset(assetName = "") {
+    if (assetName === "" || assetName === PlayListEditorWidgetAssetsEnum.MY_MUSIC_TITLE_LOADABLE_ASSET) {
       this.assignWindowBitmapByAsset(
         this._myMusicBorder,
         "music_inventory_splash_image",
         PlayListEditorWidgetAssetsEnum.MY_MUSIC_TITLE_LOADABLE_ASSET,
       );
     }
-    if (e === "" || e === PlayListEditorWidgetAssetsEnum.PLAYLIST_TITLE_LOADABLE_ASSET) {
+    if (assetName === "" || assetName === PlayListEditorWidgetAssetsEnum.PLAYLIST_TITLE_LOADABLE_ASSET) {
       this.assignWindowBitmapByAsset(
         this._playlistBorder,
         "playlist_editor_splash_image",
         PlayListEditorWidgetAssetsEnum.PLAYLIST_TITLE_LOADABLE_ASSET,
       );
     }
-    if (e === "" || e === PlayListEditorWidgetAssetsEnum.PREVIEW_BACKGROUND_LOADABLE_ASSET) {
+    if (assetName === "" || assetName === PlayListEditorWidgetAssetsEnum.PREVIEW_BACKGROUND_LOADABLE_ASSET) {
       this._musicInventoryStatusView?.setPreviewPlayingBackgroundImage(
         this._widget.getImageGalleryAssetBitmap(PlayListEditorWidgetAssetsEnum.PREVIEW_BACKGROUND_LOADABLE_ASSET),
       );
     }
-    if (e === "" || e === PlayListEditorWidgetAssetsEnum.GET_MORE_MUSIC_BACKGROUND_LOADABLE_ASSET) {
+    if (assetName === "" || assetName === PlayListEditorWidgetAssetsEnum.GET_MORE_MUSIC_BACKGROUND_LOADABLE_ASSET) {
       this._musicInventoryStatusView?.setGetMoreMusicBackgroundImage(
         this._widget.getImageGalleryAssetBitmap(
           PlayListEditorWidgetAssetsEnum.GET_MORE_MUSIC_BACKGROUND_LOADABLE_ASSET,
         ),
       );
     }
-    if (e === "" || e === PlayListEditorWidgetAssetsEnum.ADD_SONGS_BACKGROUND_LOADABLE_ASSET) {
+    if (assetName === "" || assetName === PlayListEditorWidgetAssetsEnum.ADD_SONGS_BACKGROUND_LOADABLE_ASSET) {
       this._playListStatusView.addSongsBackgroundImage = this._widget.getImageGalleryAssetBitmap(
         PlayListEditorWidgetAssetsEnum.ADD_SONGS_BACKGROUND_LOADABLE_ASSET,
       );
@@ -176,9 +176,9 @@ var MainWindowHandler = class MainWindowHandler {
         break;
     }
   }
-  assignWindowBitmapByAsset(e, t, r) {
-    let childByName = e?.getChildByName(t);
-    let imageGalleryAssetBitmap = this._widget.getImageGalleryAssetBitmap(r);
+  assignWindowBitmapByAsset(border, childName, assetName) {
+    let childByName = border?.getChildByName(childName);
+    let imageGalleryAssetBitmap = this._widget.getImageGalleryAssetBitmap(assetName);
     if (childByName != null && imageGalleryAssetBitmap != null) {
       childByName.bitmap = imageGalleryAssetBitmap;
       childByName.width = imageGalleryAssetBitmap.width;
@@ -246,20 +246,20 @@ var MainWindowHandler = class MainWindowHandler {
   }
   updatePlaylistEditorView() {
     let roomItemPlaylist = this._musicController.getRoomItemPlaylist();
-    let t = [];
-    let r = -1;
+    let entries = [];
+    let playPosition = -1;
     if (roomItemPlaylist != null) {
       for (let i = 0; i < roomItemPlaylist.length; i++) {
         let entry = roomItemPlaylist.getEntry(i);
         if (entry != null) {
-          t.push(entry);
+          entries.push(entry);
         }
       }
-      r = roomItemPlaylist.playPosition;
+      playPosition = roomItemPlaylist.playPosition;
     }
-    this._playListEditorView?.refresh(t, r);
+    this._playListEditorView?.refresh(entries, playPosition);
   }
-  onClose = __name((e) => {
+  onClose = __name((event) => {
     this.hide();
   }, "onClose");
   isPreviewPlaying() {

@@ -4,9 +4,9 @@ var GroupIdAndName = class {
   }
   _id;
   _name;
-  constructor(e, t) {
-    this._id = e | 0;
-    this._name = t == null ? null : String(t);
+  constructor(id, name) {
+    this._id = id | 0;
+    this._name = name == null ? null : String(name);
   }
   get id() {
     return this._id;

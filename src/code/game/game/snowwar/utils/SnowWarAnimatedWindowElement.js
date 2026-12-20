@@ -1,13 +1,24 @@
 var SnowWarAnimatedWindowElement = class {
-  constructor(assetLibraryCollection, chestBasedItemSample, r, a, s = 100, o = false) {
+  constructor(
+    assetLibraryCollection,
+    chestBasedItemSample,
+    framePrefix,
+    frameCount,
+    frameDelay = 100,
+    pingPong = false,
+  ) {
     this._chestBasedItemSample = chestBasedItemSample;
-    for (let i = 1; i <= a; i++)
-      this._frames.push(assetLibraryCollection.getAssetByName(`${r}${i}`)?.content ?? new BitmapData(1, 1, true, 0));
-    if (o)
-      for (let i = a - 1; i > 1; i--)
-        this._frames.push(assetLibraryCollection.getAssetByName(`${r}${i}`)?.content ?? new BitmapData(1, 1, true, 0));
+    for (let i = 1; i <= frameCount; i++)
+      this._frames.push(
+        assetLibraryCollection.getAssetByName(`${framePrefix}${i}`)?.content ?? new BitmapData(1, 1, true, 0),
+      );
+    if (pingPong)
+      for (let i = frameCount - 1; i > 1; i--)
+        this._frames.push(
+          assetLibraryCollection.getAssetByName(`${framePrefix}${i}`)?.content ?? new BitmapData(1, 1, true, 0),
+        );
     this.update();
-    this._timer = new Timer(s);
+    this._timer = new Timer(frameDelay);
     this._timer.addEventListener(TimerEvent.TIMER, this.onTimer);
     this._timer.start();
   }
@@ -34,13 +45,13 @@ var SnowWarAnimatedWindowElement = class {
   get disposed() {
     return this._disposed;
   }
-  onTimer = __name((e) => {
+  onTimer = __name((event) => {
     this.update();
   }, "onTimer");
   update() {
     if (this._chestBasedItemSample == null || this._frames.length === 0) return;
     this._currentFrame = (this._currentFrame + 1) % this._frames.length;
-    let e = this._frames[this._currentFrame];
+    let frame = this._frames[this._currentFrame];
     this._chestBasedItemSample.bitmap ??= new BitmapData(
       this._chestBasedItemSample.width,
       this._chestBasedItemSample.height,
@@ -49,11 +60,11 @@ var SnowWarAnimatedWindowElement = class {
     );
     this._chestBasedItemSample.bitmap.fillRect(this._chestBasedItemSample.bitmap.rect, 0);
     this._chestBasedItemSample.bitmap.copyPixels(
-      e,
-      e.rect,
+      frame,
+      frame.rect,
       new FlashPoint(
-        (this._chestBasedItemSample.width - e.width) / 2,
-        (this._chestBasedItemSample.height - e.height) / 2,
+        (this._chestBasedItemSample.width - frame.width) / 2,
+        (this._chestBasedItemSample.height - frame.height) / 2,
       ),
       null,
       null,

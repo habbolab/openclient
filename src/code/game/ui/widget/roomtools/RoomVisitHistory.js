@@ -32,54 +32,54 @@ var RoomVisitHistory = class RoomVisitHistory {
   goForward() {
     return this.canGoForward_() ? (this._currentIndex++, this._history[this._currentIndex] ?? null) : null;
   }
-  updateRoomName(e, t) {
-    for (let r of this._history)
-      if (r.flatId === e) {
-        r.roomName = t;
+  updateRoomName(flatId, roomName) {
+    for (let entry of this._history)
+      if (entry.flatId === flatId) {
+        entry.roomName = roomName;
       }
   }
-  onRoomEntered(e, t) {
-    this.updateRoomName(e, t);
+  onRoomEntered(flatId, roomName) {
+    this.updateRoomName(flatId, roomName);
     if (this._history.length === 0) {
-      this.appendEntry(e, t);
+      this.appendEntry(flatId, roomName);
       return;
     }
     this.normalizeCurrentIndex();
     let currentRoom = this.currentRoom;
-    if (currentRoom != null && currentRoom.flatId === e) {
-      currentRoom.roomName = t;
+    if (currentRoom != null && currentRoom.flatId === flatId) {
+      currentRoom.roomName = roomName;
       return;
     }
     if (this._currentIndex < this._history.length - 1) {
       this.reverseSuffix(this._currentIndex, this._history.length - 1);
     }
-    let a = this._history.length > 0 ? this._history[this._history.length - 1] : null;
-    if (a != null && a.flatId === e) {
-      a.roomName = t;
+    let lastEntry = this._history.length > 0 ? this._history[this._history.length - 1] : null;
+    if (lastEntry != null && lastEntry.flatId === flatId) {
+      lastEntry.roomName = roomName;
       this._currentIndex = this._history.length - 1;
       return;
     }
-    this.appendEntry(e, t);
+    this.appendEntry(flatId, roomName);
   }
   getRawHistory() {
     return this.copyEntries(this._history);
   }
   getHistoryView() {
-    let e = [];
-    let t = new Set();
+    let view = [];
+    let seenFlatIds = new Set();
     for (let i = this._history.length - 1; i >= 0; i--) {
-      let a = this._history[i];
-      if (a == null) continue;
-      let s = String(a.flatId);
-      if (!t.has(s)) {
-        t.add(s);
-        e.unshift(a.copy());
+      let entry = this._history[i];
+      if (entry == null) continue;
+      let flatIdKey = String(entry.flatId);
+      if (!seenFlatIds.has(flatIdKey)) {
+        seenFlatIds.add(flatIdKey);
+        view.unshift(entry.copy());
       }
     }
-    return e;
+    return view;
   }
-  appendEntry(e, t) {
-    this._history.push(new RoomVisitHistoryEntry(e, t));
+  appendEntry(flatId, roomName) {
+    this._history.push(new RoomVisitHistoryEntry(flatId, roomName));
     this._currentIndex = this._history.length - 1;
     this.trimToMaxLength();
   }
@@ -103,19 +103,22 @@ var RoomVisitHistory = class RoomVisitHistory {
       }
     }
   }
-  reverseSuffix(e, t) {
+  reverseSuffix(startIndex, endIndex) {
     if (this._history.length !== 0)
-      for (e = Math.max(0, e), t = Math.min(t, this._history.length - 1); e < t;) {
-        let r = this._history[e];
-        this._history[e] = this._history[t];
-        this._history[t] = r;
-        e++;
-        t--;
+      for (
+        startIndex = Math.max(0, startIndex), endIndex = Math.min(endIndex, this._history.length - 1);
+        startIndex < endIndex;
+      ) {
+        let swapped = this._history[startIndex];
+        this._history[startIndex] = this._history[endIndex];
+        this._history[endIndex] = swapped;
+        startIndex++;
+        endIndex--;
       }
   }
-  copyEntries(e) {
-    let t = [];
-    for (let r of e) t.push(r.copy());
-    return t;
+  copyEntries(entries) {
+    let copies = [];
+    for (let entry of entries) copies.push(entry.copy());
+    return copies;
   }
 };

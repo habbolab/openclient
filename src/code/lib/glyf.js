@@ -12,27 +12,27 @@ function Hinting(font) {
   this._errorState = 0;
 }
 __name(Hinting, "Hinting");
-function roundOff(i) {
-  return i;
+function roundOff(value) {
+  return value;
 }
 __name(roundOff, "roundOff");
-function roundToGrid(i) {
-  return Math.sign(i) * Math.round(Math.abs(i));
+function roundToGrid(value) {
+  return Math.sign(value) * Math.round(Math.abs(value));
 }
 __name(roundToGrid, "roundToGrid");
-function roundToDoubleGrid(i) {
-  return (Math.sign(i) * Math.round(Math.abs(i * 2))) / 2;
+function roundToDoubleGrid(value) {
+  return (Math.sign(value) * Math.round(Math.abs(value * 2))) / 2;
 }
 __name(roundToDoubleGrid, "roundToDoubleGrid");
-function roundToHalfGrid(i) {
-  return Math.sign(i) * (Math.round(Math.abs(i) + 0.5) - 0.5);
+function roundToHalfGrid(value) {
+  return Math.sign(value) * (Math.round(Math.abs(value) + 0.5) - 0.5);
 }
 __name(roundToHalfGrid, "roundToHalfGrid");
-function roundUpToGrid(i) {
-  return Math.sign(i) * Math.ceil(Math.abs(i));
+function roundUpToGrid(value) {
+  return Math.sign(value) * Math.ceil(Math.abs(value));
 }
 __name(roundUpToGrid, "roundUpToGrid");
-function roundDownToGrid(i) {
-  return Math.sign(i) * Math.floor(Math.abs(i));
+function roundDownToGrid(value) {
+  return Math.sign(value) * Math.floor(Math.abs(value));
 }
 __name(roundDownToGrid, "roundDownToGrid");

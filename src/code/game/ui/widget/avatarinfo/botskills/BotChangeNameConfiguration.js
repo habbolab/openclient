@@ -16,8 +16,8 @@ var BotChangeNameConfiguration = class extends BotSkillConfigurationViewBase {
     this.close();
     super.dispose();
   }
-  open(e, t = null) {
-    super.open(e, t);
+  open(botId, position = null) {
+    super.open(botId, position);
     if (this._window != null) {
       this._window.procedure = this.procedure;
     }
@@ -36,9 +36,9 @@ var BotChangeNameConfiguration = class extends BotSkillConfigurationViewBase {
   deactivateInputs() {
     this._window?.findChildByName("name_input")?.deactivate();
   }
-  procedure = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK)
-      switch (t.name) {
+  procedure = __name((windowEvent, windowModel) => {
+    if (windowEvent.type === WindowMouseEvent.CLICK)
+      switch (windowModel.name) {
         case "save_button":
           this._widget?.handler?.container?.connection?.send(
             new CommandBotComposer(this._botId, BotSkillsEnum.CHANGE_NAME, this._newName),
@@ -49,7 +49,7 @@ var BotChangeNameConfiguration = class extends BotSkillConfigurationViewBase {
           this.close();
           break;
       }
-    if (e.type === WindowKeyboardEvent.WINDOW_EVENT_KEY_UP) {
+    if (windowEvent.type === WindowKeyboardEvent.WINDOW_EVENT_KEY_UP) {
       this._newName = this._window?.findChildByName("name_input")?.text ?? "";
     }
   }, "procedure");

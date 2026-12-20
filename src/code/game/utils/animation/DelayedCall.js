@@ -8,21 +8,21 @@ var DelayedCall = class DelayedCall extends EventDispatcher {
   mCall = null;
   mArgs = null;
   _repeatCount = 1;
-  constructor(callback, t, r = null) {
+  constructor(callback, delay, args = null) {
     super();
-    this.reset(callback, t, r);
+    this.reset(callback, delay, args);
   }
-  reset(mCall, t, mArgs = null) {
+  reset(mCall, totalTime, mArgs = null) {
     this._currentTime = 0;
-    this.mTotalTime = Math.max(t, 1e-4);
+    this.mTotalTime = Math.max(totalTime, 1e-4);
     this.mCall = mCall;
     this.mArgs = mArgs;
     this._repeatCount = 1;
     return this;
   }
-  advanceTime(e) {
+  advanceTime(deltaTime) {
     let currentTime = this._currentTime;
-    this._currentTime += e;
+    this._currentTime += deltaTime;
     if (this._currentTime > this.mTotalTime) {
       this._currentTime = this.mTotalTime;
     }
@@ -33,7 +33,7 @@ var DelayedCall = class DelayedCall extends EventDispatcher {
           this._repeatCount -= 1;
         }
         this._currentTime = 0;
-        this.advanceTime(currentTime + e - this.mTotalTime);
+        this.advanceTime(currentTime + deltaTime - this.mTotalTime);
       } else {
         let mCall = this.mCall;
         let mArgs = this.mArgs;
@@ -42,9 +42,9 @@ var DelayedCall = class DelayedCall extends EventDispatcher {
       }
   }
   complete() {
-    let e = this.mTotalTime - this._currentTime;
-    if (e > 0) {
-      this.advanceTime(e);
+    let remainingTime = this.mTotalTime - this._currentTime;
+    if (remainingTime > 0) {
+      this.advanceTime(remainingTime);
     }
   }
   get isComplete() {
@@ -62,9 +62,9 @@ var DelayedCall = class DelayedCall extends EventDispatcher {
   set repeatCount(repeatCount) {
     this._repeatCount = repeatCount;
   }
-  static fromPool(callback, t, r = null) {
-    let a = DelayedCall._pool.pop();
-    return a ? a.reset(callback, t, r) : new DelayedCall(callback, t, r);
+  static fromPool(callback, delay, args = null) {
+    let pooledCall = DelayedCall._pool.pop();
+    return pooledCall ? pooledCall.reset(callback, delay, args) : new DelayedCall(callback, delay, args);
   }
   static toPool(delayedCall) {
     delayedCall.mCall = null;

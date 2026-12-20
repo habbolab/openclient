@@ -1,7 +1,7 @@
-function normalize(i) {
-  let length = i.length;
+function normalize(vector) {
+  let length = vector.length;
   if (length > 0) {
-    i.div(length);
+    vector.div(length);
   }
 }
 __name(normalize, "normalize");

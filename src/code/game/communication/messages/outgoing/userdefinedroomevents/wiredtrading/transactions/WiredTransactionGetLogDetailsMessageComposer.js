@@ -3,8 +3,8 @@ var WiredTransactionGetLogDetailsMessageComposer = class {
     __name(this, "WiredTransactionGetLogDetailsMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(new Long(e));
+  constructor(transactionId) {
+    this._data.push(new Long(transactionId));
   }
   get disposed() {
     return false;

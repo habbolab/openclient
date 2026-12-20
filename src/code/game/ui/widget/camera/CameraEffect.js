@@ -25,17 +25,17 @@ var CameraEffect = class CameraEffect {
   get value() {
     return this._value;
   }
-  set value(e) {
-    this._value = e | 0;
+  set value(value) {
+    this._value = value | 0;
   }
   static resetAllEffects() {
-    for (let e of CameraEffect._effects?.getValues() ?? []) {
-      e.value = CameraEffect.DEFAULT_EFFECT_STRENGTH * CameraEffect._maxValue;
-      e.setChosen(false);
+    for (let cameraEffect of CameraEffect._effects?.getValues() ?? []) {
+      cameraEffect.value = CameraEffect.DEFAULT_EFFECT_STRENGTH * CameraEffect._maxValue;
+      cameraEffect.setChosen(false);
     }
   }
-  static setMaxValue(e) {
-    CameraEffect._maxValue = e | 0;
+  static setMaxValue(maxValue) {
+    CameraEffect._maxValue = maxValue | 0;
   }
   getEffectStrength() {
     return this.value / CameraEffect._maxValue;
@@ -46,10 +46,12 @@ var CameraEffect = class CameraEffect {
   usesEffectStrength() {
     return this.type !== CameraEffect.TYPE_FRAME;
   }
-  static getEffects(e, localizationManager) {
+  static getEffects(availableEffects, localizationManager) {
     if (CameraEffect._effects == null) {
       CameraEffect._availableEffectNames = [];
-      if (e != null) for (let r of e.split(",")) CameraEffect._availableEffectNames.push(StringUtil.trim(r));
+      if (availableEffects != null)
+        for (let effectName of availableEffects.split(","))
+          CameraEffect._availableEffectNames.push(StringUtil.trim(effectName));
       CameraEffect._localizations = localizationManager;
       CameraEffect.initEffects();
     }
@@ -215,21 +217,23 @@ var CameraEffect = class CameraEffect {
       999,
     );
   }
-  static addEffect(e, t, r, a, s = 0) {
-    if (CameraEffect._availableEffectNames.indexOf(e) >= 0) {
-      CameraEffect._effects?.setProperty(e, new CameraEffect(e, t, r, a, s));
+  static addEffect(name, type, matrixArray, blendmode, achievementLevel = 0) {
+    if (CameraEffect._availableEffectNames.indexOf(name) >= 0) {
+      CameraEffect._effects?.setProperty(name, new CameraEffect(name, type, matrixArray, blendmode, achievementLevel));
     }
   }
-  getColorMatrixFilter(e = false) {
-    if (e || this.matrixArray == null) return new FlashColorMatrixFilter(this.matrixArray ?? void 0);
-    let t = [];
-    let r = [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0];
+  getColorMatrixFilter(unscaled = false) {
+    if (unscaled || this.matrixArray == null) return new FlashColorMatrixFilter(this.matrixArray ?? void 0);
+    let blendedMatrix = [];
+    let identityMatrix = [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0];
     for (let i = 0; i < this.matrixArray.length; i += 1)
-      t.push(this.matrixArray[i] * this.getEffectStrength() + r[i] * (1 - this.getEffectStrength()));
-    return new FlashColorMatrixFilter(t);
+      blendedMatrix.push(
+        this.matrixArray[i] * this.getEffectStrength() + identityMatrix[i] * (1 - this.getEffectStrength()),
+      );
+    return new FlashColorMatrixFilter(blendedMatrix);
   }
-  setChosen(e) {
-    this.isOn = e;
+  setChosen(chosen) {
+    this.isOn = chosen;
     if (this.button != null) {
       this.setSelectionHighlight(this.isOn);
       let childByName = this.button.findChildByName("remove_effect_button");
@@ -244,10 +248,10 @@ var CameraEffect = class CameraEffect {
       }
     }
   }
-  setSelectionHighlight(e) {
+  setSelectionHighlight(selected) {
     let childByName = this.button?.findChildByName("selected_indicator");
     if (childByName != null) {
-      childByName.visible = e;
+      childByName.visible = selected;
     }
   }
   turnOffHighlight() {

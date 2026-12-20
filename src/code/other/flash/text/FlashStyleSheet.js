@@ -3,32 +3,32 @@ var FlashStyleSheet = class {
     __name(this, "FlashStyleSheet");
   }
   _styles = new globalThis.Map();
-  parseCSS(e) {
-    let t = /([^{]+)\{([^}]*)\}/g;
-    let r;
-    for (; (r = t.exec(e)) != null;) {
-      let a = r[1]?.trim();
-      let s = r[2] ?? "";
-      if (!a) continue;
-      let o = {};
-      for (let d of s.split(";")) {
-        let [c, f] = d.split(":");
-        let l = c?.trim();
-        let b = f?.trim();
-        if (!(!l || !b)) {
-          o[this.cssNameToCamelCase(l)] = b;
+  parseCSS(css) {
+    let rulePattern = /([^{]+)\{([^}]*)\}/g;
+    let match;
+    for (; (match = rulePattern.exec(css)) != null;) {
+      let selector = match[1]?.trim();
+      let declarations = match[2] ?? "";
+      if (!selector) continue;
+      let style = {};
+      for (let declaration of declarations.split(";")) {
+        let [rawName, rawValue] = declaration.split(":");
+        let propertyName = rawName?.trim();
+        let propertyValue = rawValue?.trim();
+        if (!(!propertyName || !propertyValue)) {
+          style[this.cssNameToCamelCase(propertyName)] = propertyValue;
         }
       }
-      this._styles.set(a, o);
+      this._styles.set(selector, style);
     }
   }
-  getStyle(e) {
-    return this._styles.get(e) ?? null;
+  getStyle(selector) {
+    return this._styles.get(selector) ?? null;
   }
-  setStyle(e, t) {
-    this._styles.set(e, { ...t });
+  setStyle(selector, style) {
+    this._styles.set(selector, { ...style });
   }
-  cssNameToCamelCase(e) {
-    return e.replace(/-([a-z])/g, (t, r) => r.toUpperCase());
+  cssNameToCamelCase(name) {
+    return name.replace(/-([a-z])/g, (match, letter) => letter.toUpperCase());
   }
 };

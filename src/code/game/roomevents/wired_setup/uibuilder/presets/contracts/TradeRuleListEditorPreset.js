@@ -8,8 +8,8 @@ var TradeRuleListEditorPreset = class TradeRuleListEditorPreset extends WiredUIP
   _addMoreButton;
   _onEditNode = null;
   _onAddNode = null;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
   setupPreset(onEditNode, onAddNode) {
     this._onEditNode = onEditNode;
@@ -21,38 +21,38 @@ var TradeRuleListEditorPreset = class TradeRuleListEditorPreset extends WiredUIP
     this._list.addListItem(this._addMoreButton.window);
     this.refreshAddMoreVisibility();
   }
-  set rules(e) {
+  set rules(rules) {
     this.removeAllRules();
-    let t = e;
-    if (t.length === 0) {
-      t = [new TradeRequirementRule([])];
+    let ruleList = rules;
+    if (ruleList.length === 0) {
+      ruleList = [new TradeRequirementRule([])];
     }
-    let r = 1;
-    for (let a of t) {
+    let ruleNumber = 1;
+    for (let rule of ruleList) {
       let ruleEditorPreset = this._presetManager.createRuleEditorPreset(
         "-",
         this._onEditNode,
         this._onAddNode,
-        r === 1 ? null : this.onRuleRemoved,
+        ruleNumber === 1 ? null : this.onRuleRemoved,
       );
-      ruleEditorPreset.rule = a.deepCopy();
+      ruleEditorPreset.rule = rule.deepCopy();
       this._ruleEditors.push(ruleEditorPreset);
       this._list.addListItemAt(ruleEditorPreset.window, this._list.numListItems - 1);
       ruleEditorPreset.resizeToWidth(this._list.width);
-      r += 1;
+      ruleNumber += 1;
     }
     this.fixNames();
     this.refreshAddMoreVisibility();
   }
   finalizeRules() {
-    let e = [];
-    for (let t of this._ruleEditors) {
-      let r = t.finalizeRule();
-      if (r.nodes.length > 0) {
-        e.push(r);
+    let rules = [];
+    for (let ruleEditor of this._ruleEditors) {
+      let rule = ruleEditor.finalizeRule();
+      if (rule.nodes.length > 0) {
+        rules.push(rule);
       }
     }
-    return e;
+    return rules;
   }
   onAddMore = __name(() => {
     let numListItems = this._list.numListItems;
@@ -73,37 +73,39 @@ var TradeRuleListEditorPreset = class TradeRuleListEditorPreset extends WiredUIP
   refreshAddMoreVisibility() {
     this._addMoreButton.disabled = this._ruleEditors.length >= TradeRuleListEditorPreset.MAX_RULES;
   }
-  onRuleRemoved = __name((e) => {
-    let index = this._ruleEditors.indexOf(e);
+  onRuleRemoved = __name((ruleEditor) => {
+    let index = this._ruleEditors.indexOf(ruleEditor);
     if (index !== -1) {
       this._list.removeListItemAt(index);
       this._ruleEditors.splice(index, 1);
-      e.dispose();
+      ruleEditor.dispose();
       this.fixNames();
       this.refreshAddMoreVisibility();
     }
   }, "onRuleRemoved");
   removeAllRules() {
     for (; this._list.numListItems > 1;) this._list.removeListItemAt(0);
-    for (let e of this._ruleEditors) e.dispose();
+    for (let ruleEditor of this._ruleEditors) ruleEditor.dispose();
     this._ruleEditors = [];
     this.refreshAddMoreVisibility();
   }
   fixNames() {
-    let e = 0;
-    for (let t of this._ruleEditors) {
-      e += 1;
-      t.updateTitle(this.localizations.getLocalizationWithParams("wiredcontracts.payment_rule", "", "i", String(e)));
+    let ruleNumber = 0;
+    for (let ruleEditor of this._ruleEditors) {
+      ruleNumber += 1;
+      ruleEditor.updateTitle(
+        this.localizations.getLocalizationWithParams("wiredcontracts.payment_rule", "", "i", String(ruleNumber)),
+      );
     }
   }
   get window() {
     return this._list;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._list.width = e;
-    for (let t of this._ruleEditors) t.resizeToWidth(e);
-    this._addMoreButton.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._list.width = width;
+    for (let ruleEditor of this._ruleEditors) ruleEditor.resizeToWidth(width);
+    this._addMoreButton.resizeToWidth(width);
   }
   get childPresets() {
     return [...this._ruleEditors, this._addMoreButton];

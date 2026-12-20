@@ -11,17 +11,17 @@ var initVideoSource = __esm(() => {
     static {
       __name(this, "_VideoSource");
     }
-    constructor(e) {
-      super(e);
+    constructor(options) {
+      super(options);
       this.isReady = false;
       this.uploadMethodId = "video";
-      e = { ...VideoSource.defaultOptions, ...e };
+      options = { ...VideoSource.defaultOptions, ...options };
       this._autoUpdate = true;
       this._isConnectedToTicker = false;
-      this._updateFPS = e.updateFPS || 0;
+      this._updateFPS = options.updateFPS || 0;
       this._msToNextUpdate = 0;
-      this.autoPlay = e.autoPlay !== false;
-      this.alphaMode = e.alphaMode ?? "premultiply-alpha-on-upload";
+      this.autoPlay = options.autoPlay !== false;
+      this.alphaMode = options.alphaMode ?? "premultiply-alpha-on-upload";
       this._videoFrameRequestCallback = this._videoFrameRequestCallback.bind(this);
       this._videoFrameRequestCallbackHandle = null;
       this._load = null;
@@ -34,15 +34,15 @@ var initVideoSource = __esm(() => {
       this._onPlayStop = this._onPlayStop.bind(this);
       this._onSeeked = this._onSeeked.bind(this);
       this._onLoadedMetadata = this._onLoadedMetadata.bind(this);
-      if (e.autoLoad !== false) {
+      if (options.autoLoad !== false) {
         this.load();
       }
     }
     updateFrame() {
       if (!this.destroyed) {
         if (this._updateFPS) {
-          let e = TickerExport.shared.elapsedMS * this.resource.playbackRate;
-          this._msToNextUpdate = Math.floor(this._msToNextUpdate - e);
+          let scaledElapsedMs = TickerExport.shared.elapsedMS * this.resource.playbackRate;
+          this._msToNextUpdate = Math.floor(this._msToNextUpdate - scaledElapsedMs);
         }
         if (!this._updateFPS || this._msToNextUpdate <= 0) {
           this._msToNextUpdate = this._updateFPS ? Math.floor(1e3 / this._updateFPS) : 0;
@@ -108,11 +108,11 @@ var initVideoSource = __esm(() => {
       });
       return this._load;
     }
-    _onError(e) {
+    _onError(event) {
       this.resource.removeEventListener("error", this._onError, true);
-      this.emit("error", e);
+      this.emit("error", event);
       if (this._reject) {
-        this._reject(e);
+        this._reject(event);
         this._reject = null;
         this._resolve = null;
       }
@@ -247,8 +247,8 @@ var initVideoSource = __esm(() => {
         }
       }
     }
-    static test(e) {
-      return globalThis.HTMLVideoElement && e instanceof HTMLVideoElement;
+    static test(resource) {
+      return globalThis.HTMLVideoElement && resource instanceof HTMLVideoElement;
     }
   };
   VideoSource.extension = ExtensionType.TextureSource;

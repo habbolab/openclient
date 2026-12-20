@@ -1,27 +1,29 @@
-function createSpriteDisplayObject(i = true) {
+function createSpriteDisplayObject(roundPixels = true) {
   let sprite = new Sprite(Texture.EMPTY);
   let displayObject = new DisplayObject(sprite);
-  sprite.roundPixels = i;
+  sprite.roundPixels = roundPixels;
   displayObject.mouseEnabled = false;
   displayObject.visible = false;
   return displayObject;
 }
 __name(createSpriteDisplayObject, "createSpriteDisplayObject");
-function setDisplayObjectTexture(i, e) {
-  let pixiContainer = i.getPixiContainer();
-  pixiContainer.texture = e ?? Texture.EMPTY;
+function setDisplayObjectTexture(displayObject, texture) {
+  let pixiContainer = displayObject.getPixiContainer();
+  pixiContainer.texture = texture ?? Texture.EMPTY;
   applyNearestScaleMode(pixiContainer.texture);
 }
 __name(setDisplayObjectTexture, "setDisplayObjectTexture");
-function renderDisplayObject(i, target, clear = true, r) {
+function renderDisplayObject(displayObject, target, clear = true, matrix) {
   let applicationRenderer = getApplicationRenderer();
   return applicationRenderer == null
     ? false
     : (applicationRenderer.render({
-        container: i.getPixiContainer(),
+        container: displayObject.getPixiContainer(),
         target,
         clear,
-        ...(r == null ? {} : { transform: new Matrix(r.a, r.b, r.c, r.d, r.tx, r.ty) }),
+        ...(matrix == null
+          ? {}
+          : { transform: new Matrix(matrix.a, matrix.b, matrix.c, matrix.d, matrix.tx, matrix.ty) }),
       }),
       true);
 }

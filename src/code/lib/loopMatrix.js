@@ -1,7 +1,7 @@
-function loopMatrix(i, e) {
+function loopMatrix(columns, rows) {
   return `
-        for (let i = 0; i < ${i * e}; i++) {
-            data[offset + (((i / ${i})|0) * 4) + (i % ${i})] = v[i];
+        for (let i = 0; i < ${columns * rows}; i++) {
+            data[offset + (((i / ${columns})|0) * 4) + (i % ${columns})] = v[i];
         }
     `;
 }

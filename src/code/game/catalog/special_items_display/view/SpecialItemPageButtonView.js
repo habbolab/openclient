@@ -38,7 +38,7 @@ var SpecialItemPageButtonView = class {
   get pageImage() {
     return this._window?.findChildByName("page_image");
   }
-  onClick = __name((e) => {
+  onClick = __name((event) => {
     this._view?.navigateTo(this._index);
   }, "onClick");
 };

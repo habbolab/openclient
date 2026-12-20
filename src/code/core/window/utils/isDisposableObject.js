@@ -1,4 +1,4 @@
-function isDisposableObject(i) {
-  return typeof i == "object" && i !== null && "dispose" in i && typeof i.dispose == "function";
+function isDisposableObject(value) {
+  return typeof value == "object" && value !== null && "dispose" in value && typeof value.dispose == "function";
 }
 __name(isDisposableObject, "isDisposableObject");

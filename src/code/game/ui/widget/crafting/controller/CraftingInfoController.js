@@ -18,114 +18,114 @@ var CraftingInfoController = class CraftingInfoController {
   setIconBitmapData() {
     this._pendingIconListener = null;
   }
-  setState(e, ...t) {
+  setState(state, ...args) {
     if (this._widget?.handler?.container == null) return;
-    let r = "";
-    let a = "";
-    let s = t;
-    if (t.length > 0 && Array.isArray(t[0])) {
-      s = t[0];
+    let infoText = "";
+    let itemName = "";
+    let stateArgs = args;
+    if (args.length > 0 && Array.isArray(args[0])) {
+      stateArgs = args[0];
     }
     let localization = this._widget.handler.container.localization;
-    let d;
-    switch (e) {
+    let furnitureData;
+    switch (state) {
       case CraftingInfoStateEnum.DEFAULT_VIEW:
         this.setIconBitmapData();
-        r = "${crafting.info.start}";
+        infoText = "${crafting.info.start}";
         this.setButtonVisible(false);
         break;
       case CraftingInfoStateEnum.MIXER_EMPTY:
         this.clearIcon();
-        r = "${crafting.info.mixer.empty}";
+        infoText = "${crafting.info.mixer.empty}";
         this.disableButtonWith("${crafting.status.mixer.notavailable}");
         break;
       case CraftingInfoStateEnum.RECIPE_EMPTY:
         this.clearIcon();
-        r = "${crafting.info.product.empty}";
+        infoText = "${crafting.info.product.empty}";
         this.setButtonVisible(false);
         break;
       case CraftingInfoStateEnum.MIXER_HIT:
         this.clearIcon();
-        r = "${crafting.info.mixer.hit}";
+        infoText = "${crafting.info.mixer.hit}";
         this.enableButton();
         break;
       case CraftingInfoStateEnum.MIXER_HIT_PLUS_OTHERS: {
         this.clearIcon();
-        let l = s[0] ?? 0;
-        r =
+        let l = stateArgs[0] ?? 0;
+        infoText =
           localization?.getLocalization("crafting.info.mixer.hit.plus.others", "crafting.info.mixer.hit.plus.others") ??
           "crafting.info.mixer.hit.plus.others";
-        r = r.replace("%number%", String(l));
+        infoText = infoText.replace("%number%", String(l));
         this.enableButton();
         break;
       }
       case CraftingInfoStateEnum.MIXER_OTHERS: {
         this.clearIcon();
-        let l = s[0] ?? 0;
-        r =
+        let l = stateArgs[0] ?? 0;
+        infoText =
           localization?.getLocalization("crafting.info.mixer.others", "crafting.info.mixer.others") ??
           "crafting.info.mixer.others";
-        r = r.replace("%number%", String(l));
+        infoText = infoText.replace("%number%", String(l));
         this.disableButtonWith("${crafting.status.mixer.notavailable}");
         break;
       }
       case CraftingInfoStateEnum.MIXER_NO_HIT:
         this.clearIcon();
-        r = "${crafting.info.mixer.nohit}";
+        infoText = "${crafting.info.mixer.nohit}";
         this.disableButtonWith("${crafting.status.mixer.notavailable}");
         break;
       case CraftingInfoStateEnum.RECIPE_COMPLETE:
-        d = s[0] ?? null;
-        if (d == null) return;
-        this.requestIconFromRoomEngine(d);
-        r =
+        furnitureData = stateArgs[0] ?? null;
+        if (furnitureData == null) return;
+        this.requestIconFromRoomEngine(furnitureData);
+        infoText =
           localization?.getLocalization("crafting.info.product.complete", "crafting.info.product.complete") ??
           "crafting.info.product.complete";
-        a = d.localizedName;
+        itemName = furnitureData.localizedName;
         this.enableButton();
         break;
       case CraftingInfoStateEnum.RECIPE_INCOMPLETE:
-        d = s[0] ?? null;
-        if (d == null) return;
-        this.requestIconFromRoomEngine(d);
-        r =
+        furnitureData = stateArgs[0] ?? null;
+        if (furnitureData == null) return;
+        this.requestIconFromRoomEngine(furnitureData);
+        infoText =
           localization?.getLocalization("crafting.info.product.incomplete", "crafting.info.product.incomplete") ??
           "crafting.info.product.incomplete";
-        a = d.localizedName;
+        itemName = furnitureData.localizedName;
         this.disableButtonWith("${crafting.status.recipe.incomplete}");
         break;
       case CraftingInfoStateEnum.ITEM_NOT_IN_INVENTORY:
-        d = s[0] ?? null;
-        if (d == null) return;
-        this.requestIconFromRoomEngine(d);
-        r =
+        furnitureData = stateArgs[0] ?? null;
+        if (furnitureData == null) return;
+        this.requestIconFromRoomEngine(furnitureData);
+        infoText =
           localization?.getLocalization("crafting.info.mixer.notininventory", "crafting.info.mixer.notininventory") ??
           "crafting.info.mixer.notininventory";
-        r = r.replace("%product%", d.localizedName);
+        infoText = infoText.replace("%product%", furnitureData.localizedName);
         break;
       case CraftingInfoStateEnum.STATE_CRAFTING_RESULT_OK:
-        d = s[0] ?? null;
-        if (d == null) return;
-        this.requestIconFromRoomEngine(d);
-        r =
+        furnitureData = stateArgs[0] ?? null;
+        if (furnitureData == null) return;
+        this.requestIconFromRoomEngine(furnitureData);
+        infoText =
           localization?.getLocalization("crafting.info.result.ok", "crafting.info.result.ok") ??
           "crafting.info.result.ok";
-        a = d.localizedName;
+        itemName = furnitureData.localizedName;
         this.setButtonVisible(false);
         break;
       case CraftingInfoStateEnum.STATE_WORKING:
         this.setIconBitmapData();
-        r = "${crafting.info.working}";
+        infoText = "${crafting.info.working}";
         this.setButtonVisible(false);
         break;
     }
     let childByName = this.mainWindow?.findChildByName("info_text1");
     if (childByName != null) {
-      childByName.text = r;
+      childByName.text = infoText;
     }
     let childByName2 = this.mainWindow?.findChildByName("info_text2");
     if (childByName2 != null) {
-      childByName2.text = a;
+      childByName2.text = itemName;
     }
     false;
   }
@@ -143,35 +143,35 @@ var CraftingInfoController = class CraftingInfoController {
       }
     }
   }
-  disableButtonWith(e) {
+  disableButtonWith(caption) {
     this.setButtonVisible(true);
     let childByName = this.mainWindow?.findChildByName("btn_craft");
     if (!(childByName == null || this._widget == null)) {
       if (this._widget.handler.isOwner) {
-        childByName.caption = e;
+        childByName.caption = caption;
       } else {
         childByName.caption = "${crafting.btn.notowner}";
       }
       childByName.disable();
     }
   }
-  craftingSecretRecipesAvailable(e, t) {
-    if (t) {
-      if (e === 0) {
+  craftingSecretRecipesAvailable(otherCount, hasHit) {
+    if (hasHit) {
+      if (otherCount === 0) {
         this.setState(CraftingInfoStateEnum.MIXER_HIT);
       } else {
-        this.setState(CraftingInfoStateEnum.MIXER_HIT_PLUS_OTHERS, e);
+        this.setState(CraftingInfoStateEnum.MIXER_HIT_PLUS_OTHERS, otherCount);
       }
     } else {
-      if (e > 0) {
-        this.setState(CraftingInfoStateEnum.MIXER_OTHERS, e);
+      if (otherCount > 0) {
+        this.setState(CraftingInfoStateEnum.MIXER_OTHERS, otherCount);
       } else {
         this.setState(CraftingInfoStateEnum.MIXER_NO_HIT);
       }
     }
   }
-  onCraftTriggered = __name((e, t) => {
-    if (e.type === WindowMouseEvent.DOWN) {
+  onCraftTriggered = __name((event, target) => {
+    if (event.type === WindowMouseEvent.DOWN) {
       this.showProgressBar();
     }
   }, "onCraftTriggered");
@@ -183,40 +183,40 @@ var CraftingInfoController = class CraftingInfoController {
     this.setIconBitmapData();
     let roomEngine = this._widget?.handler.container?.roomEngine;
     if (roomEngine == null) return;
-    let r = {
-      imageReady: __name((s, o) => {
-        if (this._pendingIconListener !== r) {
-          o.dispose();
+    let listener = {
+      imageReady: __name((id, bitmapData) => {
+        if (this._pendingIconListener !== listener) {
+          bitmapData.dispose();
           return;
         }
         this.setIconBitmapData();
-        this.alignElements(o);
+        this.alignElements(bitmapData);
       }, "imageReady"),
       imageFailed: __name(() => {
-        if (this._pendingIconListener === r) {
+        if (this._pendingIconListener === listener) {
           this.clearIcon();
         }
       }, "imageFailed"),
     };
-    this._pendingIconListener = r;
-    let a = null;
+    this._pendingIconListener = listener;
+    let icon = null;
     switch (furnitureData.type) {
       case ProductTypeEnum.PRODUCT_TYPE_STUFF:
-        a = roomEngine.getFurnitureIcon(furnitureData.id, r);
+        icon = roomEngine.getFurnitureIcon(furnitureData.id, listener);
         break;
       case ProductTypeEnum.PRODUCT_TYPE_ITEM:
-        a = roomEngine.getWallItemIcon(furnitureData.id, r);
+        icon = roomEngine.getWallItemIcon(furnitureData.id, listener);
         break;
     }
-    if (this._pendingIconListener !== r) {
-      a?.data?.dispose();
+    if (this._pendingIconListener !== listener) {
+      icon?.data?.dispose();
       return;
     }
-    if (a == null || a.id <= 0) {
+    if (icon == null || icon.id <= 0) {
       this.setIconBitmapData();
     }
-    if (a?.data != null) {
-      this.alignElements(a.data);
+    if (icon?.data != null) {
+      this.alignElements(icon.data);
     }
   }
   onIconUpdated() {}
@@ -242,19 +242,19 @@ var CraftingInfoController = class CraftingInfoController {
     }
     this._widget?.doCrafting();
   }
-  alignElements(e) {
+  alignElements(bitmapData) {
     let childByName = this.mainWindow?.findChildByName("furniture_icon");
     if (childByName != null && !childByName.disposed) {
-      childByName.bitmap = e;
+      childByName.bitmap = bitmapData;
       this.onIconUpdated();
     } else {
-      e?.dispose();
+      bitmapData?.dispose();
     }
   }
-  setButtonVisible(e) {
+  setButtonVisible(visible) {
     let childByName = this.mainWindow?.findChildByName("btn_craft") ?? null;
     if (childByName != null) {
-      childByName.visible = e;
+      childByName.visible = visible;
     }
   }
   get mainWindow() {

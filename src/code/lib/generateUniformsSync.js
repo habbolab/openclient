@@ -1,5 +1,5 @@
-function generateUniformsSync(i, e) {
-  let t = [
+function generateUniformsSync(i, syncData) {
+  let sourceLines = [
     `
         var v = null;
         var cv = null;
@@ -9,46 +9,45 @@ function generateUniformsSync(i, e) {
         var name = null;
     `,
   ];
-  for (let r in i.uniforms) {
-    if (!e[r]) {
-      if (i.uniforms[r] instanceof UniformGroupExport) {
-        if (i.uniforms[r].ubo) {
-          t.push(`
-                        renderer.shader.bindUniformBlock(uv.${r}, "${r}");
+  for (let uniformName in i.uniforms) {
+    if (!syncData[uniformName]) {
+      if (i.uniforms[uniformName] instanceof UniformGroupExport) {
+        if (i.uniforms[uniformName].ubo) {
+          sourceLines.push(`
+                        renderer.shader.bindUniformBlock(uv.${uniformName}, "${uniformName}");
                     `);
         } else {
-          t.push(`
-                        renderer.shader.updateUniformGroup(uv.${r});
+          sourceLines.push(`
+                        renderer.shader.updateUniformGroup(uv.${uniformName});
                     `);
         }
       } else {
-        if (i.uniforms[r] instanceof BufferResource) {
-          t.push(`
-                        renderer.shader.bindBufferResource(uv.${r}, "${r}");
+        if (i.uniforms[uniformName] instanceof BufferResource) {
+          sourceLines.push(`
+                        renderer.shader.bindBufferResource(uv.${uniformName}, "${uniformName}");
                     `);
         }
       }
       continue;
     }
-    let a = i.uniformStructures[r];
-    let s = false;
+    let uniformStructure = i.uniformStructures[uniformName];
+    let parserFound = false;
     for (let i = 0; i < uniformParsers.length; i++) {
       let d = uniformParsers[i];
-      if (a.type === d.type && d.test(a)) {
-        t.push(`name = "${r}";`, uniformParsers[i].uniform);
-        s = true;
+      if (uniformStructure.type === d.type && d.test(uniformStructure)) {
+        sourceLines.push(`name = "${uniformName}";`, uniformParsers[i].uniform);
+        parserFound = true;
         break;
       }
     }
-    if (!s) {
-      let d = (a.size === 1 ? uniformToSingleSetters : uniformToArraySetters)[a.type].replace(
-        "location",
-        `ud["${r}"].location`,
-      );
-      t.push(`
-            cu = ud["${r}"];
+    if (!parserFound) {
+      let d = (uniformStructure.size === 1 ? uniformToSingleSetters : uniformToArraySetters)[
+        uniformStructure.type
+      ].replace("location", `ud["${uniformName}"].location`);
+      sourceLines.push(`
+            cu = ud["${uniformName}"];
             cv = cu.value;
-            v = uv["${r}"];
+            v = uv["${uniformName}"];
             ${d};`);
     }
   }
@@ -57,7 +56,7 @@ function generateUniformsSync(i, e) {
     "uv",
     "renderer",
     "syncData",
-    t.join(`
+    sourceLines.join(`
 `),
   );
 }

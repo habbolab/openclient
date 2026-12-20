@@ -1,4 +1,4 @@
-function getXmlNodeName(i) {
-  return i.localName ?? i.tagName;
+function getXmlNodeName(node) {
+  return node.localName ?? node.tagName;
 }
 __name(getXmlNodeName, "getXmlNodeName");

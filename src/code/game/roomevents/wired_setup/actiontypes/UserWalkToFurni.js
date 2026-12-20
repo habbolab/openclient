@@ -8,8 +8,10 @@ var UserWalkToFurni = class extends DefaultActionType {
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    r.addElements(e.createUsageInfoSection("${wiredfurni.params.user_walk_to_furni.usage_info}"));
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    wiredUIBuilder.addElements(
+      presetManager.createUsageInfoSection("${wiredfurni.params.user_walk_to_furni.usage_info}"),
+    );
   }
   furniSelectionTitle(e) {
     return "wiredfurni.params.sources.furni.title.mv.1";

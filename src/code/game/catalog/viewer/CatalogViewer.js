@@ -38,19 +38,27 @@ var CatalogViewer = class {
     this._container = null;
     this._catalogType = "";
   }
-  showCatalogPage(e, t, pageLocalization, a, s, o) {
+  showCatalogPage(pageId, layoutCode, pageLocalization, offers, offerId, acceptSeasonCurrencyAsCredits) {
     if (this._page != null) {
-      if (!this._forceRefresh && this._page.pageId === e) {
-        if (s > -1) {
-          this._page.selectOffer(s);
+      if (!this._forceRefresh && this._page.pageId === pageId) {
+        if (offerId > -1) {
+          this._page.selectOffer(offerId);
         }
         return;
       }
       this.disposeCurrentPage();
     }
-    let catalogPage = new CatalogPage(this, e, t, pageLocalization, a, this.catalog, o);
+    let catalogPage = new CatalogPage(
+      this,
+      pageId,
+      layoutCode,
+      pageLocalization,
+      offers,
+      this.catalog,
+      acceptSeasonCurrencyAsCredits,
+    );
     this._page = catalogPage;
-    this._previousPageId = e > CatalogNavigator.DUMMY_PAGE_ID_FOR_OFFER_SEARCH ? e : this._previousPageId;
+    this._previousPageId = pageId > CatalogNavigator.DUMMY_PAGE_ID_FOR_OFFER_SEARCH ? pageId : this._previousPageId;
     if (catalogPage.window != null && this._container != null) {
       this._container.addChild(catalogPage.window);
       catalogPage.window.height = this._container.height;
@@ -62,7 +70,7 @@ var CatalogViewer = class {
       this._container.visible = true;
     }
     this._forceRefresh = false;
-    catalogPage.selectOffer(s);
+    catalogPage.selectOffer(offerId);
   }
   disposeCurrentPage() {
     if (this._page != null) {
@@ -83,15 +91,15 @@ var CatalogViewer = class {
   getCurrentLayoutCode() {
     return this._page?.layoutCode ?? "";
   }
-  showSearchResults(e, t = false) {
-    let r = t ? this._page?.selectedOffer : null;
-    let product = r?.product;
-    let s =
+  showSearchResults(offers, keepSelection = false) {
+    let selectedOffer = keepSelection ? this._page?.selectedOffer : null;
+    let product = selectedOffer?.product;
+    let matchingOffer =
       product == null
         ? null
-        : e.find(
+        : offers.find(
             (d) =>
-              d.offerId === r?.offerId &&
+              d.offerId === selectedOffer?.offerId &&
               d.product?.productType === product.productType &&
               d.product.productClassId === product.productClassId,
           );
@@ -101,7 +109,7 @@ var CatalogViewer = class {
       -1,
       "default_3x3",
       new PageLocalization(["catalog_header_roombuilder", "credits_v3_teaser"], ["${catalog.search.results}"]),
-      e,
+      offers,
       this.catalog,
       false,
       CatalogPage.MODE_SEARCH,
@@ -113,23 +121,23 @@ var CatalogViewer = class {
       catalogPage.window.height = this._container.height;
       this._container.visible = true;
     }
-    if (s != null) {
-      catalogPage._rd1c34ed2930966(s);
+    if (matchingOffer != null) {
+      catalogPage._rd1c34ed2930966(matchingOffer);
     }
   }
   setForceRefresh() {
     this._forceRefresh = true;
   }
-  setLeftPaneVisibility(e) {
+  setLeftPaneVisibility(visible) {
     let mainContainer = this.mainContainer;
     if (mainContainer == null) return;
     let childByName = mainContainer.findChildByName("navigationContainer");
     if (childByName != null) {
-      childByName.visible = e;
+      childByName.visible = visible;
     }
     let childByName2 = mainContainer.findChildByName("searchContainer");
     if (childByName2 != null) {
-      childByName2.visible = e;
+      childByName2.visible = visible;
     }
   }
 };

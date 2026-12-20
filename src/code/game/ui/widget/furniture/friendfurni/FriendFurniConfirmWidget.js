@@ -17,7 +17,7 @@ var FriendFurniConfirmWidget = class extends RoomWidgetBase {
   get mainWindow() {
     return this._window;
   }
-  open(stuffId, t) {
+  open(stuffId, otherConfirmed) {
     if (this._window != null && this._window.visible && this._stuffId !== -1) {
       this.confirmWidgetHandler.sendLockConfirm(this._stuffId, false);
       this.destroyWindow();
@@ -25,7 +25,7 @@ var FriendFurniConfirmWidget = class extends RoomWidgetBase {
     this._stuffId = stuffId;
     this.createWindow();
     if (this._window != null) {
-      if (t) {
+      if (otherConfirmed) {
         this._window.findChildByName("other_locked_container").height = this._otherLockedContainerHeight;
         this._window.findChildByName("message").visible = false;
       } else {
@@ -34,13 +34,13 @@ var FriendFurniConfirmWidget = class extends RoomWidgetBase {
       this.mainWindow.visible = true;
     }
   }
-  close(e) {
-    if (e === this._stuffId) {
+  close(stuffId) {
+    if (stuffId === this._stuffId) {
       this.destroyWindow();
     }
   }
-  otherConfirmed(e) {
-    if (this._window != null && e === this._stuffId) {
+  otherConfirmed(stuffId) {
+    if (this._window != null && stuffId === this._stuffId) {
       this._window.findChildByName("lock").assetUri = "${image.library.url}furniextras/locked_image.png";
       this._window.findChildByName("message").visible = true;
     }
@@ -62,9 +62,9 @@ var FriendFurniConfirmWidget = class extends RoomWidgetBase {
     this._window?.dispose();
     this._window = null;
   }
-  windowProcedure = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK)
-      switch (t.name) {
+  windowProcedure = __name((windowEvent, windowModel) => {
+    if (windowEvent.type === WindowMouseEvent.CLICK)
+      switch (windowModel.name) {
         case "header_button_close":
         case "cancel_button":
           this.confirmWidgetHandler.sendLockConfirm(this._stuffId, false);

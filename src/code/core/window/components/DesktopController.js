@@ -31,8 +31,8 @@ var DesktopController = class extends ActivatorController {
   get desktop() {
     return this;
   }
-  getGraphicContext(e) {
-    if (e && !this._desktopSelf._graphics) {
+  getGraphicContext(create) {
+    if (create && !this._desktopSelf._graphics) {
       this._desktopSelf._graphics = new GraphicContext(
         `GC {${this._desktopSelf._name}}`,
         GraphicContext.GC_TYPE_DESKTOP,
@@ -44,8 +44,34 @@ var DesktopController = class extends ActivatorController {
     }
     return this._desktopSelf._graphics ?? null;
   }
-  constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
-    super.constructWindow(e, t, r, a, s, o, d, c ?? desktopNullProcedure, f, l, b, _);
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure = null,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
+    super.constructWindow(
+      name,
+      type,
+      style,
+      param,
+      context,
+      rectangle,
+      parent,
+      procedure ?? desktopNullProcedure,
+      properties,
+      tags,
+      id,
+      dynamicStyle,
+    );
     this._desktopSelf._procedure = this.defaultProcedure;
   }
   getActiveWindow() {

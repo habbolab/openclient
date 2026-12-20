@@ -1,12 +1,12 @@
 var runtimeStartTime = Date.now();
 var definitionsByName = new globalThis.Map();
-function getQualifiedClassName(i) {
-  if (typeof i == "string") return i;
-  if (typeof i == "function") return i.name;
-  if (i != null && typeof i == "object") {
-    let e = i.constructor;
-    if (e?.name) return e.name;
+function getQualifiedClassName(value) {
+  if (typeof value == "string") return value;
+  if (typeof value == "function") return value.name;
+  if (value != null && typeof value == "object") {
+    let constructorFunction = value.constructor;
+    if (constructorFunction?.name) return constructorFunction.name;
   }
-  return typeof i;
+  return typeof value;
 }
 __name(getQualifiedClassName, "getQualifiedClassName");

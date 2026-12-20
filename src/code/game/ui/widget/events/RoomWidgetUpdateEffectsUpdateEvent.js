@@ -1,6 +1,6 @@
 var RoomWidgetUpdateEffectsUpdateEvent = class RoomWidgetUpdateEffectsUpdateEvent extends RoomWidgetUpdateEvent {
-  constructor(effects = null, r = false, a = false) {
-    super(RoomWidgetUpdateEffectsUpdateEvent.UPDATE_EFFECTS, r, a);
+  constructor(effects = null, bubbles = false, cancelable = false) {
+    super(RoomWidgetUpdateEffectsUpdateEvent.UPDATE_EFFECTS, bubbles, cancelable);
     this.effects = effects;
   }
   static {

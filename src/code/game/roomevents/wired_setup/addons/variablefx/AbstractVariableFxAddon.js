@@ -26,15 +26,15 @@ var AbstractVariableFxAddon = class extends DefaultAddonType {
   get headerSourceType() {
     return this._state?.sourceType ?? WiredInputSourcePicker.USER_SOURCE;
   }
-  set sourceType(e) {
+  set sourceType(sourceType) {
     if (this._state == null) return;
-    let t = this._state.sourceType !== e;
-    this._state.sourceType = e;
+    let changed = this._state.sourceType !== sourceType;
+    this._state.sourceType = sourceType;
     this._state.sanitize();
     this._visibilitySettingsPreset?.refreshForState(this._state);
     this._advancedRangePreset?.refreshForSourceType(this._state);
     this.variableFxStateChanged(this._state, false);
-    if (t) {
+    if (changed) {
       this.roomEvents.wiredCtrl.resizeFrame();
     }
   }
@@ -72,20 +72,20 @@ var AbstractVariableFxAddon = class extends DefaultAddonType {
     return null;
   }
   onEditStart(triggerable) {
-    let t = (this._state = new VariableFxEditorState());
-    t.categoryId = this.categoryId;
-    this.readIntParams(triggerable.intParams, t);
-    this.readStringParam(triggerable, t);
-    t.overrideMinVariableId = triggerable.variableIds[0];
-    t.overrideMaxVariableId = triggerable.variableIds[1];
-    t.audienceVariableId = triggerable.variableIds[2];
-    t.sanitize();
+    let state = (this._state = new VariableFxEditorState());
+    state.categoryId = this.categoryId;
+    this.readIntParams(triggerable.intParams, state);
+    this.readStringParam(triggerable, state);
+    state.overrideMinVariableId = triggerable.variableIds[0];
+    state.overrideMaxVariableId = triggerable.variableIds[1];
+    state.audienceVariableId = triggerable.variableIds[2];
+    state.sanitize();
     if (this._visualizationSettingsPreset != null) {
-      this._visualizationSettingsPreset.init(t);
-      this._valueRangePreset.init(t);
-      this._visibilitySettingsPreset.init(t, triggerable.wiredContext.roomVariablesList);
-      this._advancedRangePreset.init(t, triggerable.wiredContext.roomVariablesList);
-      this._stackOrderInput.value = t.stackOrder;
+      this._visualizationSettingsPreset.init(state);
+      this._valueRangePreset.init(state);
+      this._visibilitySettingsPreset.init(state, triggerable.wiredContext.roomVariablesList);
+      this._advancedRangePreset.init(state, triggerable.wiredContext.roomVariablesList);
+      this._stackOrderInput.value = state.stackOrder;
     }
   }
   onEditEnd() {
@@ -93,33 +93,33 @@ var AbstractVariableFxAddon = class extends DefaultAddonType {
     this._visibilitySettingsPreset?.closePopups();
   }
   readIntParamsFromForm() {
-    let e = [];
-    this.writeIntParams(e, this.currentState());
-    return e;
+    let intParams = [];
+    this.writeIntParams(intParams, this.currentState());
+    return intParams;
   }
-  readIntParams(e, variableFxEditorState) {
-    variableFxEditorState.sourceType = e[0] | 0;
-    variableFxEditorState.visibility = e[1] | 0;
-    variableFxEditorState.showMode = e[2] | 0;
-    variableFxEditorState.showOnChangeMask = e[3] | 0;
-    variableFxEditorState.showOnMouseHover = e[4] !== 0;
-    variableFxEditorState.showDuration = e[5] | 0;
-    variableFxEditorState.styleId = e[6] | 0;
-    variableFxEditorState.colorId = e[7] | 0;
-    variableFxEditorState.widthId = e[8] | 0;
-    variableFxEditorState.rendererId = e[9] | 0;
-    variableFxEditorState.defaultMinValue = e[11] | 0;
-    variableFxEditorState.defaultMaxValue = e[13] | 0;
-    variableFxEditorState.overrideMinEnabled = e[14] !== 0;
-    variableFxEditorState.overrideMaxEnabled = e[15] !== 0;
-    variableFxEditorState.overrideMinTarget = e[16] | 0;
-    variableFxEditorState.overrideMaxTarget = e[17] | 0;
-    variableFxEditorState.audienceVariableValue = e[19] | 0;
-    variableFxEditorState.segments = e[20] | 0;
-    variableFxEditorState.stackOrder = e[22] | 0;
+  readIntParams(intParams, variableFxEditorState) {
+    variableFxEditorState.sourceType = intParams[0] | 0;
+    variableFxEditorState.visibility = intParams[1] | 0;
+    variableFxEditorState.showMode = intParams[2] | 0;
+    variableFxEditorState.showOnChangeMask = intParams[3] | 0;
+    variableFxEditorState.showOnMouseHover = intParams[4] !== 0;
+    variableFxEditorState.showDuration = intParams[5] | 0;
+    variableFxEditorState.styleId = intParams[6] | 0;
+    variableFxEditorState.colorId = intParams[7] | 0;
+    variableFxEditorState.widthId = intParams[8] | 0;
+    variableFxEditorState.rendererId = intParams[9] | 0;
+    variableFxEditorState.defaultMinValue = intParams[11] | 0;
+    variableFxEditorState.defaultMaxValue = intParams[13] | 0;
+    variableFxEditorState.overrideMinEnabled = intParams[14] !== 0;
+    variableFxEditorState.overrideMaxEnabled = intParams[15] !== 0;
+    variableFxEditorState.overrideMinTarget = intParams[16] | 0;
+    variableFxEditorState.overrideMaxTarget = intParams[17] | 0;
+    variableFxEditorState.audienceVariableValue = intParams[19] | 0;
+    variableFxEditorState.segments = intParams[20] | 0;
+    variableFxEditorState.stackOrder = intParams[22] | 0;
   }
-  writeIntParams(e, variableFxEditorState) {
-    e.push(
+  writeIntParams(intParams, variableFxEditorState) {
+    intParams.push(
       variableFxEditorState.sourceType,
       variableFxEditorState.visibility,
       variableFxEditorState.showMode,
@@ -131,22 +131,22 @@ var AbstractVariableFxAddon = class extends DefaultAddonType {
       variableFxEditorState.widthId,
       variableFxEditorState.rendererId,
     );
-    RoomEventsUtil.pushIntAsLong(e, variableFxEditorState.defaultMinValue);
-    RoomEventsUtil.pushIntAsLong(e, variableFxEditorState.defaultMaxValue);
-    e.push(
+    RoomEventsUtil.pushIntAsLong(intParams, variableFxEditorState.defaultMinValue);
+    RoomEventsUtil.pushIntAsLong(intParams, variableFxEditorState.defaultMaxValue);
+    intParams.push(
       variableFxEditorState.overrideMinEnabled ? 1 : 0,
       variableFxEditorState.overrideMaxEnabled ? 1 : 0,
       variableFxEditorState.overrideMinTarget,
       variableFxEditorState.overrideMaxTarget,
     );
-    RoomEventsUtil.pushIntAsLong(e, variableFxEditorState.audienceVariableValue);
-    e.push(variableFxEditorState.segments);
-    e.push(0);
-    e.push(variableFxEditorState.stackOrder);
+    RoomEventsUtil.pushIntAsLong(intParams, variableFxEditorState.audienceVariableValue);
+    intParams.push(variableFxEditorState.segments);
+    intParams.push(0);
+    intParams.push(variableFxEditorState.stackOrder);
   }
   readVariableIdsFromForm() {
-    let e = this.currentState(true);
-    return [e.overrideMinVariableId, e.overrideMaxVariableId, e.audienceVariableId];
+    let state = this.currentState(true);
+    return [state.overrideMinVariableId, state.overrideMaxVariableId, state.audienceVariableId];
   }
   readStringParamFromForm() {
     return this.writeStringParam(this.currentState());
@@ -165,9 +165,9 @@ var AbstractVariableFxAddon = class extends DefaultAddonType {
         )
       : null;
   }
-  variableFxStateChanged(state, t = true) {
+  variableFxStateChanged(state, refreshPreview = true) {
     this._state = state;
-    if (t) {
+    if (refreshPreview) {
       this._visualizationSettingsPreset?.refreshPreview();
     }
   }

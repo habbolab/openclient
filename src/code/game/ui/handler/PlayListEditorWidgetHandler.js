@@ -116,12 +116,12 @@ var PlayListEditorWidgetHandler = class {
         let t = roomWidgetMessage;
         let roomObject = this._container?.roomEngine?.getRoomObject(t.roomId, t.id, t.category);
         if (roomObject != null && this._container?.roomSession != null) {
-          let a = this._container.isOwnerOfFurniture(roomObject);
+          let isFurniOwner = this._container.isOwnerOfFurniture(roomObject);
           let isRoomOwner =
             this._container.roomSession.isRoomOwner ||
             this._container.roomSession.roomControllerLevel >= RoomControllerLevelEnum.ROOM_CONTROLLER ||
             this._container.sessionDataManager?.isAnyRoomController === true;
-          if (a) {
+          if (isFurniOwner) {
             this._container.events?.dispatchEvent?.(
               new RoomWidgetPlayListEditorEvent(RoomWidgetPlayListEditorEvent.SHOW_PLAYLIST_EDITOR, t.id),
             );
@@ -162,22 +162,25 @@ var PlayListEditorWidgetHandler = class {
   }
   processEvent(event) {
     if (event.type === RoomEngineSoundMachineEvent.JUKEBOX_DISPOSE) {
-      let t = event;
+      let soundMachineEvent = event;
       this._container?.events?.dispatchEvent?.(
-        new RoomWidgetPlayListEditorEvent(RoomWidgetPlayListEditorEvent.HIDE_PLAYLIST_EDITOR, t.objectId),
+        new RoomWidgetPlayListEditorEvent(
+          RoomWidgetPlayListEditorEvent.HIDE_PLAYLIST_EDITOR,
+          soundMachineEvent.objectId,
+        ),
       );
     }
   }
   update() {}
-  onFurniListUpdated = __name((e) => {
-    if (e?.getParser().fragmentNo === 0) {
+  onFurniListUpdated = __name((furniListEvent) => {
+    if (furniListEvent?.getParser().fragmentNo === 0) {
       this._container?.events?.dispatchEvent?.(
         new RoomWidgetPlayListEditorEvent(RoomWidgetPlayListEditorEvent.INVENTORY_UPDATED, -1),
       );
     }
   }, "onFurniListUpdated");
-  processSoundManagerEvent = __name((e) => {
-    switch (e.type) {
+  processSoundManagerEvent = __name((soundManagerEvent) => {
+    switch (soundManagerEvent.type) {
       case SongDiskInventoryReceivedEvent.SONG_DISK_INVENTORY_RECEIVED:
         this._container?.events?.dispatchEvent?.(
           new RoomWidgetPlayListEditorEvent(RoomWidgetPlayListEditorEvent.SONG_DISK_INVENTORY_UPDATED),
@@ -196,9 +199,14 @@ var PlayListEditorWidgetHandler = class {
       case NowPlayingEvent.NOW_PLAYING_SONG_CHANGED:
       case NowPlayingEvent.USER_PLAY_SONG:
       case NowPlayingEvent.USER_STOP_SONG: {
-        let t = e;
+        let nowPlayingEvent = soundManagerEvent;
         this._container?.events?.dispatchEvent?.(
-          new RoomWidgetPlayListEditorNowPlayingEvent(e.type, t.id, t.position, t.priority),
+          new RoomWidgetPlayListEditorNowPlayingEvent(
+            soundManagerEvent.type,
+            nowPlayingEvent.id,
+            nowPlayingEvent.position,
+            nowPlayingEvent.priority,
+          ),
         );
         break;
       }

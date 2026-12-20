@@ -1,6 +1,6 @@
 var RoomWidgetConfirmPetBreedingEvent = class RoomWidgetConfirmPetBreedingEvent extends RoomWidgetUpdateEvent {
-  constructor(nestId, pet1, pet2, rarityCategories, resultPetTypeId, d = false, c = false) {
-    super(RoomWidgetConfirmPetBreedingEvent.CONFIRM_PET_BREEDING, d, c);
+  constructor(nestId, pet1, pet2, rarityCategories, resultPetTypeId, bubbles = false, cancelable = false) {
+    super(RoomWidgetConfirmPetBreedingEvent.CONFIRM_PET_BREEDING, bubbles, cancelable);
     this._nestId = nestId;
     this._pet1 = pet1;
     this._pet2 = pet2;

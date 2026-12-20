@@ -27,8 +27,8 @@ var NftAvatarsView = class {
   }
   update() {
     this._nftAvatarsGrid?.removeGridItems();
-    for (let e of this._model?.nftAvatars ?? []) {
-      let window = e.view.window;
+    for (let nftAvatar of this._model?.nftAvatars ?? []) {
+      let window = nftAvatar.view.window;
       this._nftAvatarsGrid?.addGridItem(window);
       window.procedure = this.nftAvatarsEventProc;
     }
@@ -39,10 +39,10 @@ var NftAvatarsView = class {
   switchCategory(e) {}
   showPalettes(e, t) {}
   reset() {}
-  nftAvatarsEventProc = __name((e, t = null) => {
-    t ??= e.target;
-    if (e.type !== WindowMouseEvent.CLICK || t == null) return;
-    let gridItemIndex = this._nftAvatarsGrid?.getGridItemIndex(t.parent ?? t) ?? -1;
+  nftAvatarsEventProc = __name((event, target = null) => {
+    target ??= event.target;
+    if (event.type !== WindowMouseEvent.CLICK || target == null) return;
+    let gridItemIndex = this._nftAvatarsGrid?.getGridItemIndex(target.parent ?? target) ?? -1;
     if (gridItemIndex >= 0) {
       this._model?.selectNftAvatar(gridItemIndex);
     }

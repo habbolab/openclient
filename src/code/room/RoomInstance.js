@@ -1,6 +1,6 @@
 var RoomInstance = class {
-  constructor(e, container) {
-    this.id = e;
+  constructor(roomId, container) {
+    this.id = roomId;
     this._container = container;
   }
   static {
@@ -14,7 +14,7 @@ var RoomInstance = class {
   _updateCategories = [];
   _renderer = null;
   dispose() {
-    for (let e of this._managers.getValues()) e.dispose();
+    for (let manager of this._managers.getValues()) manager.dispose();
     this._managers.dispose();
     this._renderer?.dispose();
     this._renderer = null;
@@ -25,32 +25,32 @@ var RoomInstance = class {
     this._numberReadOnlyList.length = 0;
     this._stringReadOnlyList.length = 0;
   }
-  hasNumberValue(e) {
-    return this._numberValues.has(e);
+  hasNumberValue(key) {
+    return this._numberValues.has(key);
   }
-  getNumber(e) {
-    return this._numberValues.get(e) ?? Number.NaN;
+  getNumber(key) {
+    return this._numberValues.get(key) ?? Number.NaN;
   }
-  setNumber(e, t, r = false) {
-    if (!this._numberReadOnlyList.includes(e)) {
-      if (r) {
-        this._numberReadOnlyList.push(e);
+  setNumber(key, value, readOnly = false) {
+    if (!this._numberReadOnlyList.includes(key)) {
+      if (readOnly) {
+        this._numberReadOnlyList.push(key);
       }
-      if (this._numberValues.get(e) !== t) {
-        this._numberValues.set(e, t);
+      if (this._numberValues.get(key) !== value) {
+        this._numberValues.set(key, value);
       }
     }
   }
-  getString(e) {
-    return this._stringValues.get(e) ?? null;
+  getString(key) {
+    return this._stringValues.get(key) ?? null;
   }
-  setString(e, t, r = false) {
-    if (!this._stringReadOnlyList.includes(e)) {
-      if (r) {
-        this._stringReadOnlyList.push(e);
+  setString(key, value, readOnly = false) {
+    if (!this._stringReadOnlyList.includes(key)) {
+      if (readOnly) {
+        this._stringReadOnlyList.push(key);
       }
-      if (this._stringValues.get(e) !== t) {
-        this._stringValues.set(e, t);
+      if (this._stringValues.get(key) !== value) {
+        this._stringValues.set(key, value);
       }
     }
   }
@@ -74,45 +74,45 @@ var RoomInstance = class {
           objectManager.getObjectWithIndex(j)?.getEventHandler()?.update(timer);
     }
   }
-  createRoomObject(e, t, r) {
-    return this._container?.createRoomObject(this.id, e, t, r) ?? null;
+  createRoomObject(objectId, type, category) {
+    return this._container?.createRoomObject(this.id, objectId, type, category) ?? null;
   }
-  createObjectInternal(e, t, r, a) {
-    let objectManager = this.createObjectManager(a);
+  createObjectInternal(objectId, t, type, category) {
+    let objectManager = this.createObjectManager(category);
     if (objectManager == null) return null;
-    let object = objectManager.createObject(e, t, r);
+    let object = objectManager.createObject(objectId, t, type);
     if (object != null) {
       this._renderer?.feedRoomObject(object);
     }
     return object;
   }
-  getObject(e, t) {
-    return this.getObjectManager(t)?.getObject(e) ?? null;
+  getObject(objectId, category) {
+    return this.getObjectManager(category)?.getObject(objectId) ?? null;
   }
-  getObjects(e) {
-    return this.getObjectManager(e)?.getObjects() ?? [];
+  getObjects(category) {
+    return this.getObjectManager(category)?.getObjects() ?? [];
   }
-  getObjectWithIndex(e, t) {
-    return this.getObjectManager(t)?.getObjectWithIndex(e) ?? null;
+  getObjectWithIndex(index, category) {
+    return this.getObjectManager(category)?.getObjectWithIndex(index) ?? null;
   }
-  getObjectCount(e) {
-    return this.getObjectManager(e)?.getObjectCount() ?? 0;
+  getObjectCount(category) {
+    return this.getObjectManager(category)?.getObjectCount() ?? 0;
   }
-  getObjectWithIndexAndType(e, t, r) {
-    return this.getObjectManager(r)?.getObjectWithIndexAndType(e, t) ?? null;
+  getObjectWithIndexAndType(index, type, category) {
+    return this.getObjectManager(category)?.getObjectWithIndexAndType(index, type) ?? null;
   }
-  getObjectCountForType(e, t) {
-    return this.getObjectManager(t)?.getObjectCountForType(e) ?? 0;
+  getObjectCountForType(type, category) {
+    return this.getObjectManager(category)?.getObjectCountForType(type) ?? 0;
   }
-  disposeObject(e, t) {
-    let objectManager = this.getObjectManager(t);
-    let object = objectManager?.getObject(e) ?? null;
+  disposeObject(objectId, category) {
+    let objectManager = this.getObjectManager(category);
+    let object = objectManager?.getObject(objectId) ?? null;
     return objectManager == null || object == null
       ? false
-      : (object.tearDown(), this._renderer?.removeRoomObject(object), objectManager.disposeObject(e));
+      : (object.tearDown(), this._renderer?.removeRoomObject(object), objectManager.disposeObject(objectId));
   }
-  disposeObjects(e) {
-    let objectManager = this.getObjectManager(e);
+  disposeObjects(category) {
+    let objectManager = this.getObjectManager(category);
     if (objectManager == null) return 0;
     let objectCount = objectManager.getObjectCount();
     for (let i = 0; i < objectCount; i++) {
@@ -131,10 +131,10 @@ var RoomInstance = class {
     this._renderer.reset();
     let objectManagerIds = this.getObjectManagerIds();
     for (let i = objectManagerIds.length - 1; i >= 0; i--) {
-      let a = objectManagerIds[i];
-      let objectCount = this.getObjectCount(a);
+      let category = objectManagerIds[i];
+      let objectCount = this.getObjectCount(category);
       for (let j = objectCount - 1; j >= 0; j--) {
-        let objectWithIndex = this.getObjectWithIndex(j, a);
+        let objectWithIndex = this.getObjectWithIndex(j, category);
         if (objectWithIndex != null) {
           this._renderer.feedRoomObject(objectWithIndex);
         }
@@ -151,23 +151,23 @@ var RoomInstance = class {
       .filter((e) => !Number.isNaN(e));
   }
   hasUninitializedObjects() {
-    for (let e of this._managers.getValues()) {
-      let objectCount = e.getObjectCount();
-      for (let i = 0; i < objectCount; i++) if (!e.getObjectWithIndex(i)?.isInitialized()) return true;
+    for (let objectManager of this._managers.getValues()) {
+      let objectCount = objectManager.getObjectCount();
+      for (let i = 0; i < objectCount; i++) if (!objectManager.getObjectWithIndex(i)?.isInitialized()) return true;
     }
     return false;
   }
-  createObjectManager(e) {
-    let t = String(e);
-    let value = this._managers.getValue(t) ?? null;
+  createObjectManager(category) {
+    let key = String(category);
+    let value = this._managers.getValue(key) ?? null;
     if (value != null) return value;
-    let a = this._container?.isContentAvailable() ?? null;
-    if (a != null) {
-      this._managers.add(t, a);
+    let objectManager = this._container?.isContentAvailable() ?? null;
+    if (objectManager != null) {
+      this._managers.add(key, objectManager);
     }
-    return a;
+    return objectManager;
   }
-  getObjectManager(e) {
-    return this._managers.getValue(String(e)) ?? null;
+  getObjectManager(category) {
+    return this._managers.getValue(String(category)) ?? null;
   }
 };

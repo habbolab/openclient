@@ -3,8 +3,8 @@ var ForwardToRandomCompetitionRoomMessageComposer = class {
     __name(this, "ForwardToRandomCompetitionRoomMessageComposer");
   }
   _array = [];
-  constructor(e) {
-    this._array.push(e);
+  constructor(goalCode) {
+    this._array.push(goalCode);
   }
   getMessageArray() {
     return this._array ?? [];

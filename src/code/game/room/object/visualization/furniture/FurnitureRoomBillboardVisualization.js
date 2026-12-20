@@ -5,13 +5,13 @@ var FurnitureRoomBillboardVisualization = class extends FurnitureRoomBrandingVis
   getAdClickUrl(roomObjectModel) {
     return roomObjectModel.getString(RoomObjectVariableEnum.FURNITURE_BRANDING_URL);
   }
-  getSpriteXOffset(e, t, r) {
-    return super.getSpriteXOffset(e, t, r) + this._brandingOffsetX;
+  getSpriteXOffset(scale, direction, layerId) {
+    return super.getSpriteXOffset(scale, direction, layerId) + this._brandingOffsetX;
   }
-  getSpriteYOffset(e, t, r) {
-    return super.getSpriteYOffset(e, t, r) + this._brandingOffsetY;
+  getSpriteYOffset(scale, direction, layerId) {
+    return super.getSpriteYOffset(scale, direction, layerId) + this._brandingOffsetY;
   }
-  getSpriteZOffset(e, t, r) {
-    return super.getSpriteZOffset(e, t, r) + this._brandingOffsetZ * -1;
+  getSpriteZOffset(scale, direction, layerId) {
+    return super.getSpriteZOffset(scale, direction, layerId) + this._brandingOffsetZ * -1;
   }
 };

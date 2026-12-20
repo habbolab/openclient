@@ -5,15 +5,15 @@ var MakeOfferMessageComposer = class {
   static OFFER_ITEM_TYPE_FLOOR = 1;
   static OFFER_ITEM_TYPE_WALL = 2;
   _array = [];
-  constructor(e, t, r) {
-    this._array.push(e);
-    this._array.push(t);
-    if (r == null) {
+  constructor(price, itemType, itemRefs) {
+    this._array.push(price);
+    this._array.push(itemType);
+    if (itemRefs == null) {
       this._array.push(0);
       return;
     }
-    this._array.push(r.length);
-    for (let a of r) this._array.push(a);
+    this._array.push(itemRefs.length);
+    for (let itemRef of itemRefs) this._array.push(itemRef);
   }
   getMessageArray() {
     return this._array ?? [];

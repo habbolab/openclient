@@ -33,10 +33,10 @@ var WordQuizView = class WordQuizView {
   get mainWindow() {
     return this._window;
   }
-  createWindow(e, topicText = null) {
+  createWindow(state, topicText = null) {
     this.removeWindow();
-    let r = e === WordQuizView.STATE_QUESTION ? "wordquiz_question_xml" : "wordquiz_result_xml";
-    let content = this._widget?.assets?.getAssetByName(r)?.content;
+    let assetName = state === WordQuizView.STATE_QUESTION ? "wordquiz_question_xml" : "wordquiz_result_xml";
+    let content = this._widget?.assets?.getAssetByName(assetName)?.content;
     if (content == null || this._widget?.windowManager == null) return;
     if (WordQuizView._useContainerWindow) {
       this._window?.buildFromXML(content);
@@ -52,7 +52,7 @@ var WordQuizView = class WordQuizView {
     let childByName = this._window.findChildByName("quiz_topic");
     if (childByName != null) {
       childByName.caption = this._topicText ?? "";
-      childByName.width = Math.min(660, this.getCorrectTextWidth(e, this._topicText) + 6);
+      childByName.width = Math.min(660, this.getCorrectTextWidth(state, this._topicText) + 6);
       childByName.y = 3;
     }
     this.positionWindow();
@@ -73,23 +73,23 @@ var WordQuizView = class WordQuizView {
       }
     }
   }
-  updateCounter(e) {
+  updateCounter(countdown) {
     let childByName = this._window?.findChildByName("countdown");
     if (childByName != null) {
-      childByName.caption = e === "0" ? "" : e;
+      childByName.caption = countdown === "0" ? "" : countdown;
     }
   }
   updateResults(map) {
     if (this._window == null || map == null) return;
-    let t = map.getValue(WordQuizWidget.VALUE_KEY_DISLIKE) ?? 0;
-    let r = this._window.findChildByName("lbl_dislike_count");
-    if (r != null) {
-      r.text = t.toString();
+    let count = map.getValue(WordQuizWidget.VALUE_KEY_DISLIKE) ?? 0;
+    let label = this._window.findChildByName("lbl_dislike_count");
+    if (label != null) {
+      label.text = count.toString();
     }
-    t = map.getValue(WordQuizWidget.VALUE_KEY_LIKE) ?? 0;
-    r = this._window.findChildByName("lbl_like_count");
-    if (r != null) {
-      r.text = t.toString();
+    count = map.getValue(WordQuizWidget.VALUE_KEY_LIKE) ?? 0;
+    label = this._window.findChildByName("lbl_like_count");
+    if (label != null) {
+      label.text = count.toString();
     }
   }
   displayResults(map) {
@@ -99,37 +99,37 @@ var WordQuizView = class WordQuizView {
     this._waitTimer.addEventListener(TimerEvent.TIMER, this.onWaitTimer);
     this._waitTimer.start();
   }
-  getCorrectTextWidth(e, t = null) {
-    let r = e === WordQuizView.STATE_QUESTION ? "wordquiz_question_xml" : "wordquiz_result_xml";
-    let content = this._widget?.assets?.getAssetByName(r)?.content;
-    let o = content != null ? this._widget?.windowManager?.buildFromXML(content) : null;
-    if (o == null) return 0;
-    let childByName = o.findChildByName("quiz_topic");
+  getCorrectTextWidth(state, topicText = null) {
+    let assetName = state === WordQuizView.STATE_QUESTION ? "wordquiz_question_xml" : "wordquiz_result_xml";
+    let content = this._widget?.assets?.getAssetByName(assetName)?.content;
+    let window = content != null ? this._widget?.windowManager?.buildFromXML(content) : null;
+    if (window == null) return 0;
+    let childByName = window.findChildByName("quiz_topic");
     if (childByName != null) {
-      childByName.caption = t ?? "";
+      childByName.caption = topicText ?? "";
       childByName.width = 660;
     }
-    let textWidth = o.findChildByName("quiz_topic")?.textWidth ?? 0;
-    o.dispose();
+    let textWidth = window.findChildByName("quiz_topic")?.textWidth ?? 0;
+    window.dispose();
     return textWidth;
   }
-  onWaitTimer = __name((e) => {
+  onWaitTimer = __name((event) => {
     this.removeWindow();
   }, "onWaitTimer");
-  onLike = __name((e) => {
+  onLike = __name((event) => {
     this._widget?.sendAnswer(1);
   }, "onLike");
-  onDislike = __name((e) => {
+  onDislike = __name((event) => {
     this._widget?.sendAnswer(0);
   }, "onDislike");
-  onDesktopResized = __name((e) => {
+  onDesktopResized = __name((event) => {
     this.positionWindow();
   }, "onDesktopResized");
   positionWindow() {
     if (this._window == null || this._window.numChildren === 0) return;
-    let e = this._window.getChildAt(0);
-    if (e != null) {
-      this._window.x = this._window.desktop.width / 2 - e.width / 2;
+    let child = this._window.getChildAt(0);
+    if (child != null) {
+      this._window.x = this._window.desktop.width / 2 - child.width / 2;
       this._window.y = 6;
     }
   }

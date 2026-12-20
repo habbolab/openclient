@@ -17,7 +17,7 @@ var MouseWheelEnabler = class {
   static getBrowserInfo() {
     return null;
   }
-  static onWheelStageMouseMove = __name((e) => {
+  static onWheelStageMouseMove = __name((event) => {
     this.lastEventTime = Date.now();
   }, "onWheelStageMouseMove");
 };

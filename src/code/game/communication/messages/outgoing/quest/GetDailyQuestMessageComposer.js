@@ -3,9 +3,9 @@ var GetDailyQuestMessageComposer = class {
     __name(this, "GetDailyQuestMessageComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(easy, index) {
+    this._data.push(easy);
+    this._data.push(index);
   }
   getMessageArray() {
     return this._data ?? [];

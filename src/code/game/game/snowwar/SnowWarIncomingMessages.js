@@ -1,6 +1,6 @@
 var snowWarIncomingMessagesDefineProperty = Object.defineProperty;
 var snowWarIncomingMessagesSetName = __name(
-  (i, value) => snowWarIncomingMessagesDefineProperty(i, "name", { value, configurable: true }),
+  (target, value) => snowWarIncomingMessagesDefineProperty(target, "name", { value, configurable: true }),
   "__name",
 );
 var SnowWarIncomingMessages = class {
@@ -63,8 +63,8 @@ var SnowWarIncomingMessages = class {
   get disposed() {
     return this._previewerDisposed;
   }
-  onEnterArena = snowWarIncomingMessagesSetName((e) => {
-    let parser = e.getParser();
+  onEnterArena = snowWarIncomingMessagesSetName((event) => {
+    let parser = event.getParser();
     let snowWarEngine = this._snowWarEngine;
     if (snowWarEngine == null) return;
     snowWarEngine.initArena(parser.gameType, parser.fieldType, parser.teamCount, parser.players, parser.mode);
@@ -75,38 +75,38 @@ var SnowWarIncomingMessages = class {
     }
     snowWarEngine.mainView?.close(false);
   }, "onEnterArena");
-  onEnterArenaFailed = snowWarIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, Game2EnterArenaFailedMessageParser);
-    if (t == null) return;
-    let r = "snowwar.error.generic";
-    if (t.reason === Game2EnterArenaFailedMessageParser.GAME_ALREADY_STARTED) {
-      r = "snowwar.error.game_already_started";
+  onEnterArenaFailed = snowWarIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, Game2EnterArenaFailedMessageParser);
+    if (parser == null) return;
+    let errorKey = "snowwar.error.generic";
+    if (parser.reason === Game2EnterArenaFailedMessageParser.GAME_ALREADY_STARTED) {
+      errorKey = "snowwar.error.game_already_started";
     }
-    this._snowWarEngine?.alert(`\${${r}}`);
+    this._snowWarEngine?.alert(`\${${errorKey}}`);
   }, "onEnterArenaFailed");
-  onArenaEntered = snowWarIncomingMessagesSetName((e) => {}, "onArenaEntered");
-  onStageLoad = snowWarIncomingMessagesSetName((e) => {
+  onArenaEntered = snowWarIncomingMessagesSetName((event) => {}, "onArenaEntered");
+  onStageLoad = snowWarIncomingMessagesSetName((event) => {
     this._snowWarEngine?.initView();
   }, "onStageLoad");
-  onStageStillLoading = snowWarIncomingMessagesSetName((e) => {
-    let parser = e.getParser();
+  onStageStillLoading = snowWarIncomingMessagesSetName((event) => {
+    let parser = event.getParser();
     this._snowWarEngine?.stageLoading(parser.percentage, parser.finishedPlayers);
   }, "onStageStillLoading");
-  onStageStarting = snowWarIncomingMessagesSetName((e) => {
-    let parser = e.getParser();
+  onStageStarting = snowWarIncomingMessagesSetName((event) => {
+    let parser = event.getParser();
     this.initGameObjects(parser.gameObjects);
     this._snowWarEngine?.startStage(parser.countDown);
   }, "onStageStarting");
-  onStageRunning = snowWarIncomingMessagesSetName((e) => {
-    this._snowWarEngine?.stageRunning(e.getParser().timeToStageEnd);
+  onStageRunning = snowWarIncomingMessagesSetName((event) => {
+    this._snowWarEngine?.stageRunning(event.getParser().timeToStageEnd);
   }, "onStageRunning");
-  onStageEnding = snowWarIncomingMessagesSetName((e) => {
-    if (e.getParser().timeToNextState === 0) {
+  onStageEnding = snowWarIncomingMessagesSetName((event) => {
+    if (event.getParser().timeToNextState === 0) {
       this._snowWarEngine?.resetGameSession();
     }
   }, "onStageEnding");
-  onGameEnding = snowWarIncomingMessagesSetName((e) => {
-    let parser = e.getParser();
+  onGameEnding = snowWarIncomingMessagesSetName((event) => {
+    let parser = event.getParser();
     if (parser.generalStats != null && parser.gameResult != null) {
       if (this._snowWarEngine != null) {
         this._snowWarEngine.gameMode = parser.mode;
@@ -115,15 +115,15 @@ var SnowWarIncomingMessages = class {
       this._snowWarEngine?.gameOver(parser.timeToNextState, parser.teams, parser.generalStats, parser.gameResult);
     }
   }, "onGameEnding");
-  onPlayerExitedGameArena = snowWarIncomingMessagesSetName((e) => {}, "onPlayerExitedGameArena");
-  onRejoinGame = snowWarIncomingMessagesSetName((e) => {
-    this._snowWarEngine?.rejoinGame(e.getParser().roomBeforeGame);
+  onPlayerExitedGameArena = snowWarIncomingMessagesSetName((event) => {}, "onPlayerExitedGameArena");
+  onRejoinGame = snowWarIncomingMessagesSetName((event) => {
+    this._snowWarEngine?.rejoinGame(event.getParser().roomBeforeGame);
   }, "onRejoinGame");
-  onPlayerRematches = snowWarIncomingMessagesSetName((e) => {
-    this._snowWarEngine?.playerRematches(e.getParser().userId);
+  onPlayerRematches = snowWarIncomingMessagesSetName((event) => {
+    this._snowWarEngine?.playerRematches(event.getParser().userId);
   }, "onPlayerRematches");
-  onGameDirectoryStatus = snowWarIncomingMessagesSetName((e) => {
-    let parser = e.getParser();
+  onGameDirectoryStatus = snowWarIncomingMessagesSetName((event) => {
+    let parser = event.getParser();
     let snowWarEngine = this._snowWarEngine;
     if (snowWarEngine != null) {
       snowWarEngine.deathMatchEnabled =
@@ -140,79 +140,79 @@ var SnowWarIncomingMessages = class {
       snowWarEngine.onGameDirectoryAvailable(false);
     }
   }, "onGameDirectoryStatus");
-  onAccountGameStatus = snowWarIncomingMessagesSetName((e) => {
-    let parser = e.getParser();
+  onAccountGameStatus = snowWarIncomingMessagesSetName((event) => {
+    let parser = event.getParser();
     this._snowWarEngine?.gamesLeft(parser.gameTypeId, parser.hasUnlimitedGames, parser.freeGamesLeft);
   }, "onAccountGameStatus");
-  onGameCreated = snowWarIncomingMessagesSetName((e) => {
-    let gameLobbyData = e.getParser().gameLobbyData;
+  onGameCreated = snowWarIncomingMessagesSetName((event) => {
+    let gameLobbyData = event.getParser().gameLobbyData;
     if (gameLobbyData != null) {
       this._snowWarEngine?.createLobby(gameLobbyData);
     }
   }, "onGameCreated");
-  onGameStarted = snowWarIncomingMessagesSetName((e) => {
-    let lobbyData = e.getParser().lobbyData;
+  onGameStarted = snowWarIncomingMessagesSetName((event) => {
+    let lobbyData = event.getParser().lobbyData;
     if (lobbyData != null) {
       this._snowWarEngine?.gameStarted(lobbyData);
     }
   }, "onGameStarted");
-  onStartCounter = snowWarIncomingMessagesSetName((e) => {
-    this._snowWarEngine?.startLobbyCounter(e.getParser().countDownLength);
+  onStartCounter = snowWarIncomingMessagesSetName((event) => {
+    this._snowWarEngine?.startLobbyCounter(event.getParser().countDownLength);
   }, "onStartCounter");
-  onStopCounter = snowWarIncomingMessagesSetName((e) => {
+  onStopCounter = snowWarIncomingMessagesSetName((event) => {
     this._snowWarEngine?.stopLobbyCounter();
   }, "onStopCounter");
-  onGameCancelled = snowWarIncomingMessagesSetName((e) => {
+  onGameCancelled = snowWarIncomingMessagesSetName((event) => {
     this._snowWarEngine?.gameCancelled(false);
   }, "onGameCancelled");
-  onInArenaQueue = snowWarIncomingMessagesSetName((e) => {
+  onInArenaQueue = snowWarIncomingMessagesSetName((event) => {
     let lobbyView = this._snowWarEngine?.lobbyView;
     if (lobbyView != null) {
-      lobbyView.numberOfPlayers = e.getParser().position;
+      lobbyView.numberOfPlayers = event.getParser().position;
     }
   }, "onInArenaQueue");
-  onUserJoined = snowWarIncomingMessagesSetName((e) => {
-    let user = e.getParser().user;
+  onUserJoined = snowWarIncomingMessagesSetName((event) => {
+    let user = event.getParser().user;
     if (user != null) {
       this._snowWarEngine?.userJoined(user);
     }
   }, "onUserJoined");
-  onUserLeft = snowWarIncomingMessagesSetName((e) => {
-    this._snowWarEngine?.userLeft(e.getParser().userId);
+  onUserLeft = snowWarIncomingMessagesSetName((event) => {
+    this._snowWarEngine?.userLeft(event.getParser().userId);
   }, "onUserLeft");
-  onGameLongData = snowWarIncomingMessagesSetName((e) => {
-    let gameLobbyData = e.getParser().gameLobbyData;
+  onGameLongData = snowWarIncomingMessagesSetName((event) => {
+    let gameLobbyData = event.getParser().gameLobbyData;
     if (gameLobbyData != null) {
       this._snowWarEngine?.createLobby(gameLobbyData);
     }
   }, "onGameLongData");
-  onJoiningGameFailed = snowWarIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, Game2JoiningGameFailedMessageParser);
-    if (t == null) return;
-    let r = "snowwar.error.generic";
-    switch (t.reason) {
+  onJoiningGameFailed = snowWarIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, Game2JoiningGameFailedMessageParser);
+    if (parser == null) return;
+    let errorKey = "snowwar.error.generic";
+    switch (parser.reason) {
       case Game2JoiningGameFailedMessageParser.USER_HAS_ACTIVE_INSTANCE:
       case Game2JoiningGameFailedMessageParser.USER_HAS_PENDING_INSTANCE_REQUEST:
-        r = "snowwar.error.has_active_instance";
+        errorKey = "snowwar.error.has_active_instance";
         break;
       case Game2JoiningGameFailedMessageParser.USER_HAS_NO_FREE_GAMES_LEFT:
-        r = "snowwar.error.no_free_games_left";
+        errorKey = "snowwar.error.no_free_games_left";
         break;
       case Game2JoiningGameFailedMessageParser.DUPLICATE_MACHINEID:
-        r = "snowwar.error.duplicate_machineid";
+        errorKey = "snowwar.error.duplicate_machineid";
         break;
     }
-    this._snowWarEngine?.alert(`\${${r}}`);
+    this._snowWarEngine?.alert(`\${${errorKey}}`);
   }, "onJoiningGameFailed");
-  onStartingGameFailed = snowWarIncomingMessagesSetName((e) => {
+  onStartingGameFailed = snowWarIncomingMessagesSetName((event) => {
     this._snowWarEngine?.alert("${snowwar.error.generic}");
   }, "onStartingGameFailed");
-  onPlayerBlockStatusChange = snowWarIncomingMessagesSetName((e) => {
-    this._snowWarEngine?.mainView?.changeBlockStatus(e.getParser().playerBlockLength);
+  onPlayerBlockStatusChange = snowWarIncomingMessagesSetName((event) => {
+    this._snowWarEngine?.mainView?.changeBlockStatus(event.getParser().playerBlockLength);
   }, "onPlayerBlockStatusChange");
-  onFullGameStatus = snowWarIncomingMessagesSetName((e) => {
+  onFullGameStatus = snowWarIncomingMessagesSetName((event) => {
     let gameArena = this._snowWarEngine?.gameArena;
-    let fullStatus = e.getParser().fullStatus;
+    let fullStatus = event.getParser().fullStatus;
     let gameStatus = fullStatus?.gameStatus;
     if (!(gameArena == null || fullStatus == null || gameStatus == null)) {
       this._snowWarEngine.gameMode = fullStatus.mode;
@@ -222,32 +222,32 @@ var SnowWarIncomingMessages = class {
       this.handleGameStatus(gameStatus, true);
     }
   }, "onFullGameStatus");
-  onGameStatus = snowWarIncomingMessagesSetName((e) => {
-    this.handleGameStatus(e.getParser().status);
+  onGameStatus = snowWarIncomingMessagesSetName((event) => {
+    this.handleGameStatus(event.getParser().status);
   }, "onGameStatus");
-  initGameObjects(e) {
+  initGameObjects(gameObjectsData) {
     let gameArena = this._snowWarEngine?.gameArena;
-    if (gameArena == null || e == null) return;
+    if (gameArena == null || gameObjectsData == null) return;
     let currentStage = gameArena.getCurrentStage();
     currentStage.removeAllGameObjects();
-    for (let a of e.gameObjects)
-      switch (a.type) {
+    for (let gameObjectData of gameObjectsData.gameObjects)
+      switch (gameObjectData.type) {
         case SnowWarGameObjectData.OBJECT_TYPE_HUMAN: {
-          let s = a;
+          let s = gameObjectData;
           let sessionDataManager = this._snowWarEngine?.sessionDataManager;
-          let d =
+          let isOwnPlayer =
             s.isBot === 0 &&
             (sessionDataManager?.userId != null
               ? s.userId === sessionDataManager.userId
               : s.name === sessionDataManager?.userName);
-          if (d) {
+          if (isOwnPlayer) {
             this._snowWarEngine.ownId = s.id;
           }
           let humanGameObject = new HumanGameObject(currentStage, s, false, this._snowWarEngine);
           currentStage.addGameObject(humanGameObject.gameObjectId, humanGameObject);
           humanGameObject.visualizationMode = SnowWarViewMode.DEFAULT;
           if (
-            d &&
+            isOwnPlayer &&
             this._snowWarEngine?.isGhostEnabled &&
             ((humanGameObject.visualizationMode = this._snowWarEngine.isGhostVisualizationEnabled
               ? SnowWarViewMode.GHOST
@@ -261,7 +261,7 @@ var SnowWarIncomingMessages = class {
           break;
         }
         case SnowWarGameObjectData.OBJECT_TYPE_SNOWBALL: {
-          let s = a;
+          let s = gameObjectData;
           let snowBallGameObject = new SnowBallGameObject(s.id);
           let gameObject = currentStage.getGameObject(s.throwingHuman);
           snowBallGameObject.initializeFromData(s, gameObject);
@@ -269,89 +269,93 @@ var SnowWarIncomingMessages = class {
           break;
         }
         case SnowWarGameObjectData.OBJECT_TYPE_SNOWBALL_MACHINE: {
-          let s = a;
+          let s = gameObjectData;
           let snowballMachineGameObject = new SnowballMachineGameObject(s, currentStage);
           currentStage.addGameObject(s.id, snowballMachineGameObject);
           break;
         }
         case SnowWarGameObjectData.OBJECT_TYPE_SNOWBALL_PILE: {
-          let s = a;
+          let s = gameObjectData;
           let snowballPileGameObject = new SnowballPileGameObject(s, currentStage);
           currentStage.addGameObject(s.id, snowballPileGameObject);
           break;
         }
         case SnowWarGameObjectData.OBJECT_TYPE_TREE: {
-          let s = a;
+          let s = gameObjectData;
           let treeGameObject = new TreeGameObject(s, currentStage);
           currentStage.addGameObject(treeGameObject.gameObjectId, treeGameObject);
           break;
         }
         case SnowWarGameObjectData.OBJECT_TYPE_SNOWMAN_OBJECTIVE: {
-          if (a instanceof SnowmanGameObjectData) {
-            let snowmanObjectiveGameObject = new SnowmanObjectiveGameObject(a, currentStage);
+          if (gameObjectData instanceof SnowmanGameObjectData) {
+            let snowmanObjectiveGameObject = new SnowmanObjectiveGameObject(gameObjectData, currentStage);
             currentStage.addGameObject(snowmanObjectiveGameObject.gameObjectId, snowmanObjectiveGameObject);
           }
           break;
         }
       }
   }
-  handleGameStatus(e, t = false) {
+  handleGameStatus(gameStatus, fullStatus = false) {
     let gameArena = this._snowWarEngine?.gameArena;
-    if (gameArena == null || e == null) return;
-    let turn = e.turn;
-    for (let s of e.events.getKeys()) {
-      let value = e.events.getValue(s) ?? [];
-      for (let d of value) {
+    if (gameArena == null || gameStatus == null) return;
+    let turn = gameStatus.turn;
+    for (let subturn of gameStatus.events.getKeys()) {
+      let value = gameStatus.events.getValue(subturn) ?? [];
+      for (let eventData of value) {
         if (this._snowWarEngine?.gameMode === 2) {
-          gameArena.addGameEvent(turn + 1, s, new DeferredGameEventsEvent(() => this.handleGameEventData(d)));
+          gameArena.addGameEvent(
+            turn + 1,
+            subturn,
+            new DeferredGameEventsEvent(() => this.handleGameEventData(eventData)),
+          );
           continue;
         }
-        let [c, f] = this.handleGameEventData(d);
-        if (c != null) {
-          gameArena.addGameEvent(turn + 1, s, c);
+        let [gameEvent, ghostEvent] = this.handleGameEventData(eventData);
+        if (gameEvent != null) {
+          gameArena.addGameEvent(turn + 1, subturn, gameEvent);
         }
-        if (f != null) {
-          gameArena.addGameEvent(turn + 1, s, f);
+        if (ghostEvent != null) {
+          gameArena.addGameEvent(turn + 1, subturn, ghostEvent);
         }
       }
     }
-    this._snowWarEngine?.nextTurn(turn, e.checksum, t);
+    this._snowWarEngine?.nextTurn(turn, gameStatus.checksum, fullStatus);
   }
   handleGameEventData(event) {
-    let t = null;
-    let r = null;
+    let gameEvent = null;
+    let ghostEvent = null;
     switch (event.id) {
       case SnowWarGameEventData.CREATE_SNOWBALL:
-        t = this.handleCreateSnowballEvent(event);
+        gameEvent = this.handleCreateSnowballEvent(event);
         break;
       case SnowWarGameEventData.HUMAN_GETS_SNOWBALLS_FROM_MACHINE:
-        t = this.handleHumanGetsSnowballFromMachineEvent(event);
+        gameEvent = this.handleHumanGetsSnowballFromMachineEvent(event);
         break;
       case SnowWarGameEventData.HUMAN_STARTS_TO_MAKE_A_SNOWBALL:
-        t = this.handleHumanStartsToMakeASnowball(event);
-        r = this.handleGhostStartsToMakeASnowball(event);
+        gameEvent = this.handleHumanStartsToMakeASnowball(event);
+        ghostEvent = this.handleGhostStartsToMakeASnowball(event);
         break;
       case SnowWarGameEventData.MACHINE_CREATES_SNOWBALL:
-        t = this.handleMachineCreatesSnowballEvent(event);
+        gameEvent = this.handleMachineCreatesSnowballEvent(event);
         break;
       case SnowWarGameEventData.NEW_MOVE_TARGET:
-        t = this.handleNewMoveTargetEvent(event);
+        gameEvent = this.handleNewMoveTargetEvent(event);
         break;
       case SnowWarGameEventData.THROW_SNOWBALL_AT_HUMAN:
-        t = this.handleThrowSnowballAtHuman(event);
-        r = this.handleGhostThrowSnowballAtHuman(event);
+        gameEvent = this.handleThrowSnowballAtHuman(event);
+        ghostEvent = this.handleGhostThrowSnowballAtHuman(event);
         break;
       case SnowWarGameEventData.THROW_SNOWBALL_AT_POSITION:
-        t = this.handleThrowSnowballAtPosition(event);
-        r = this.handleGhostThrowSnowballAtPosition(event);
+        gameEvent = this.handleThrowSnowballAtPosition(event);
+        ghostEvent = this.handleGhostThrowSnowballAtPosition(event);
         break;
       case SnowWarGameEventData.HUMAN_LEFT_GAME:
-        t = this.handleHumanLeftGameEvent(event);
+        gameEvent = this.handleHumanLeftGameEvent(event);
         break;
       case SnowWarGameEventData.SNOWMAN_WAVE:
         if (event instanceof SnowmanWaveEventData) {
           let gameObject = this._snowWarEngine?.gameArena?.getCurrentStage().getGameObject(event.snowmanGameObjectId);
-          t = new SnowmanObjectiveWaveEvent(
+          gameEvent = new SnowmanObjectiveWaveEvent(
             gameObject instanceof SnowmanObjectiveGameObject ? gameObject : null,
             event.currentWave,
             event.waveEnemyCount,
@@ -360,20 +364,20 @@ var SnowWarIncomingMessages = class {
         break;
       case SnowWarGameEventData.CREATE_BOT:
         if (event instanceof CreateBotEventData && this._snowWarEngine != null) {
-          t = new HumanJoinedGameEvent(event.human, this._snowWarEngine);
+          gameEvent = new HumanJoinedGameEvent(event.human, this._snowWarEngine);
         }
         break;
       case SnowWarGameEventData.SNOWMAN_FINISH:
         if (event instanceof SnowmanFinishEventData) {
           let gameObject = this._snowWarEngine?.gameArena?.getCurrentStage().getGameObject(event.snowmanGameObjectId);
-          t = new SnowmanObjectiveFinishedEvent(
+          gameEvent = new SnowmanObjectiveFinishedEvent(
             gameObject instanceof SnowmanObjectiveGameObject ? gameObject : null,
             event.outcome,
           );
         }
         break;
     }
-    return [t, r];
+    return [gameEvent, ghostEvent];
   }
   handleHumanGetsSnowballFromMachineEvent(event) {
     let currentStage = this._snowWarEngine?.gameArena?.getCurrentStage();
@@ -439,11 +443,11 @@ var SnowWarIncomingMessages = class {
       ? new HumanStartsToMakeASnowballEvent(this._snowWarEngine.getGhostPlayer())
       : null;
   }
-  onGameChat = snowWarIncomingMessagesSetName((e) => {
-    let parser = e.getParser();
+  onGameChat = snowWarIncomingMessagesSetName((event) => {
+    let parser = event.getParser();
     this._snowWarEngine?.addChatMessage(parser.userId, parser.chatMessage);
   }, "onGameChat");
-  onSubscriptionStatus = snowWarIncomingMessagesSetName((e) => {
+  onSubscriptionStatus = snowWarIncomingMessagesSetName((event) => {
     let snowWarEngine = this._snowWarEngine;
     if (snowWarEngine != null) {
       snowWarEngine.send(new Game2GetAccountGameStatusMessageComposer(GameTypeEnum.SNOWWAR));
@@ -451,23 +455,23 @@ var SnowWarIncomingMessages = class {
         (snowWarEngine.gameCenterEnabled || snowWarEngine.mainView?.openMainWindow(false));
     }
   }, "onSubscriptionStatus");
-  onRoomEnter = snowWarIncomingMessagesSetName((e) => {
+  onRoomEnter = snowWarIncomingMessagesSetName((event) => {
     this._snowWarEngine?.promoteGame();
   }, "onRoomEnter");
-  onFriendsLeaderboard = snowWarIncomingMessagesSetName((e) => {
-    let parser = e.getParser();
+  onFriendsLeaderboard = snowWarIncomingMessagesSetName((event) => {
+    let parser = event.getParser();
     if (parser.leaderboard != null) {
       this._snowWarEngine?.leaderboard?.addFriendAllTimeData(parser.leaderboard, parser.totalListSize);
     }
   }, "onFriendsLeaderboard");
-  onTotalLeaderboard = snowWarIncomingMessagesSetName((e) => {
-    let parser = e.getParser();
+  onTotalLeaderboard = snowWarIncomingMessagesSetName((event) => {
+    let parser = event.getParser();
     if (parser.leaderboard != null) {
       this._snowWarEngine?.leaderboard?.addAllTimeData(parser.leaderboard, parser.totalListSize);
     }
   }, "onTotalLeaderboard");
-  onTotalGroupLeaderboard = snowWarIncomingMessagesSetName((e) => {
-    let parser = e.getParser();
+  onTotalGroupLeaderboard = snowWarIncomingMessagesSetName((event) => {
+    let parser = event.getParser();
     if (parser.leaderboard != null) {
       this._snowWarEngine?.leaderboard?.addAllTimeGroupData(
         parser.leaderboard,
@@ -476,8 +480,8 @@ var SnowWarIncomingMessages = class {
       );
     }
   }, "onTotalGroupLeaderboard");
-  onWeeklyGroupLeaderboard = snowWarIncomingMessagesSetName((e) => {
-    let parser = e.getParser();
+  onWeeklyGroupLeaderboard = snowWarIncomingMessagesSetName((event) => {
+    let parser = event.getParser();
     if (parser.leaderboard != null) {
       this._snowWarEngine?.leaderboard?.addWeeklyGroupData(
         parser.year,
@@ -490,8 +494,8 @@ var SnowWarIncomingMessages = class {
       );
     }
   }, "onWeeklyGroupLeaderboard");
-  onWeeklyLeaderboard = snowWarIncomingMessagesSetName((e) => {
-    let parser = e.getParser();
+  onWeeklyLeaderboard = snowWarIncomingMessagesSetName((event) => {
+    let parser = event.getParser();
     if (parser.leaderboard != null) {
       this._snowWarEngine?.leaderboard?.addWeeklyData(
         parser.year,
@@ -503,8 +507,8 @@ var SnowWarIncomingMessages = class {
       );
     }
   }, "onWeeklyLeaderboard");
-  onWeeklyFriendsLeaderboard = snowWarIncomingMessagesSetName((e) => {
-    let parser = e.getParser();
+  onWeeklyFriendsLeaderboard = snowWarIncomingMessagesSetName((event) => {
+    let parser = event.getParser();
     if (parser.leaderboard != null) {
       this._snowWarEngine?.leaderboard?.addFriendWeeklyData(
         parser.year,

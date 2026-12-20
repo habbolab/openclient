@@ -7,8 +7,8 @@ var ButtonController = class ButtonController extends InteractiveController {
   get caption() {
     return super.caption;
   }
-  set caption(e) {
-    super.caption = e;
+  set caption(caption) {
+    super.caption = caption;
     let childByName = this.getChildByName(ButtonController.TEXT_FIELD_NAME);
     if (childByName !== null) {
       childByName.caption = this.caption;
@@ -28,16 +28,42 @@ var ButtonController = class ButtonController extends InteractiveController {
   get blend() {
     return super.blend;
   }
-  set blend(e) {
-    super.blend = e;
+  set blend(blend) {
+    super.blend = blend;
     let childByName = this.getChildByName(ButtonController.TEXT_FIELD_NAME);
     let stateFlag = this.getStateFlag(WindowState.WINDOW_STATE_DISABLED);
     if (childByName !== null) {
-      childByName.blend = stateFlag ? e / 2 : e;
+      childByName.blend = stateFlag ? blend / 2 : blend;
     }
   }
-  constructWindow(e, t, r, a, s, o, d, c, f = null, l = null, b = 0, _ = "") {
-    super.constructWindow(e, t, r, a | WindowParam.WINDOW_PARAM_EXPAND_TO_ACCOMMODATE_CHILDREN, s, o, d, c, f, l, b, _);
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
+    super.constructWindow(
+      name,
+      type,
+      style,
+      param | WindowParam.WINDOW_PARAM_EXPAND_TO_ACCOMMODATE_CHILDREN,
+      context,
+      rectangle,
+      parent,
+      procedure,
+      properties,
+      tags,
+      id,
+      dynamicStyle,
+    );
   }
   get properties() {
     let properties = super.properties;
@@ -47,15 +73,15 @@ var ButtonController = class ButtonController extends InteractiveController {
     }
     return properties;
   }
-  set properties(e) {
-    for (let t of e)
-      if (t.key === PropertyKeys.TEXT_STYLE) {
-        let style = TextStyleManager.getStyle(t.value);
+  set properties(properties) {
+    for (let property of properties)
+      if (property.key === PropertyKeys.TEXT_STYLE) {
+        let style = TextStyleManager.getStyle(property.value);
         if (style != null) {
           this.textStyle = style;
         }
       }
-    super.properties = e;
+    super.properties = properties;
   }
   update(windowController, windowEvent) {
     switch (windowEvent.type) {
@@ -80,36 +106,36 @@ var ButtonController = class ButtonController extends InteractiveController {
         break;
     }
     if (windowEvent instanceof WindowTouchEvent) {
-      let r = WindowEvent.UNKNOWN;
+      let mouseEventType = WindowEvent.UNKNOWN;
       switch (windowEvent.type) {
         case WindowTouchEvent.WINDOW_EVENT_TOUCH_BEGIN:
-          r = WindowMouseEvent.DOWN;
+          mouseEventType = WindowMouseEvent.DOWN;
           break;
         case WindowTouchEvent.WINDOW_EVENT_TOUCH_END:
-          r = WindowMouseEvent.UP;
+          mouseEventType = WindowMouseEvent.UP;
           break;
         case WindowTouchEvent.WINDOW_EVENT_TOUCH_TAP:
-          r = WindowMouseEvent.CLICK;
+          mouseEventType = WindowMouseEvent.CLICK;
           break;
       }
-      let a = windowEvent;
-      let s = WindowMouseEvent.allocate(
-        r,
-        a.window,
-        a.related,
-        a.localX,
-        a.localY,
-        a.stageX,
-        a.stageY,
-        a.altKey,
-        a.ctrlKey,
-        a.shiftKey,
+      let touchEvent = windowEvent;
+      let mouseEvent = WindowMouseEvent.allocate(
+        mouseEventType,
+        touchEvent.window,
+        touchEvent.related,
+        touchEvent.localX,
+        touchEvent.localY,
+        touchEvent.stageX,
+        touchEvent.stageY,
+        touchEvent.altKey,
+        touchEvent.ctrlKey,
+        touchEvent.shiftKey,
         true,
         0,
       );
-      let o = super.update(windowController, s);
-      s.recycle();
-      return o;
+      let result = super.update(windowController, mouseEvent);
+      mouseEvent.recycle();
+      return result;
     }
     return super.update(windowController, windowEvent);
   }

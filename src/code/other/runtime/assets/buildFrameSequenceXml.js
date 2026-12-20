@@ -1,19 +1,19 @@
-function buildFrameSequenceXml(i) {
-  let e = [];
-  if (i.loopCount != null) {
-    e.push(`loopCount="${i.loopCount}"`);
+function buildFrameSequenceXml(sequence) {
+  let attributes = [];
+  if (sequence.loopCount != null) {
+    attributes.push(`loopCount="${sequence.loopCount}"`);
   }
-  if (i.random != null) {
-    e.push(`random="${i.random}"`);
+  if (sequence.random != null) {
+    attributes.push(`random="${sequence.random}"`);
   }
-  let t = sortedEntries(i.frames ?? {}).map(([, r]) => buildSequenceFrameXml(r)).join(`
+  let framesXml = sortedEntries(sequence.frames ?? {}).map(([, frame]) => buildSequenceFrameXml(frame)).join(`
 `);
-  return e.length > 0
-    ? `               <frameSequence ${e.join(" ")}>
-${t}
+  return attributes.length > 0
+    ? `               <frameSequence ${attributes.join(" ")}>
+${framesXml}
                </frameSequence>`
     : `               <frameSequence>
-${t}
+${framesXml}
                </frameSequence>`;
 }
 __name(buildFrameSequenceXml, "buildFrameSequenceXml");

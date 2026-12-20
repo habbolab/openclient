@@ -22,26 +22,30 @@ var FloorPlanCache = class FloorPlanCache {
   onOccupiedTiles(roomOccupiedTilesMessageEvent) {
     let parser = roomOccupiedTilesMessageEvent.getParser();
     this.resetReservedTiles();
-    for (let r of parser.occupiedTiles)
-      if (this._reservedTiles?.[r.y]?.[r.x] != null) {
-        this._reservedTiles[r.y][r.x] = true;
+    for (let occupiedTile of parser.occupiedTiles)
+      if (this._reservedTiles?.[occupiedTile.y]?.[occupiedTile.x] != null) {
+        this._reservedTiles[occupiedTile.y][occupiedTile.x] = true;
       }
   }
-  setHeightAt(e, t, r) {
-    if (e < 0 || t < 0 || !this.allowDrawAt(e, t)) return false;
-    for (; e >= this._floorWidth;) if (!this.addColumn()) return false;
-    for (; t >= this._floorHeight;) if (!this.addRow()) return false;
-    return this.isTileReserved(e, t)
+  setHeightAt(x, y, height) {
+    if (x < 0 || y < 0 || !this.allowDrawAt(x, y)) return false;
+    for (; x >= this._floorWidth;) if (!this.addColumn()) return false;
+    for (; y >= this._floorHeight;) if (!this.addRow()) return false;
+    return this.isTileReserved(x, y)
       ? false
-      : ((this._floorPlanCache[t] = this.setCharAt(this._floorPlanCache[t] ?? "", r < 0 ? "x" : r.toString(33), e)),
+      : ((this._floorPlanCache[y] = this.setCharAt(
+          this._floorPlanCache[y] ?? "",
+          height < 0 ? "x" : height.toString(33),
+          x,
+        )),
         true);
   }
-  getHeightAt(e, t) {
-    if (e < 0 || e >= this._floorWidth || t < 0 || t >= this._floorHeight) return -1;
-    let r = (this._floorPlanCache[t] ?? "").charAt(e);
-    if (r === "x") return -1;
-    let a = Number.parseInt(r, 33);
-    return Number.isNaN(a) ? 0 : a;
+  getHeightAt(x, y) {
+    if (x < 0 || x >= this._floorWidth || y < 0 || y >= this._floorHeight) return -1;
+    let heightChar = (this._floorPlanCache[y] ?? "").charAt(x);
+    if (heightChar === "x") return -1;
+    let height = Number.parseInt(heightChar, 33);
+    return Number.isNaN(height) ? 0 : height;
   }
   get floorWidth() {
     return this._floorWidth;
@@ -50,17 +54,17 @@ var FloorPlanCache = class FloorPlanCache {
     return this._floorHeight;
   }
   getData() {
-    return this._floorPlanCache.map((e) => `${e}\r`).join("");
+    return this._floorPlanCache.map((row) => `${row}\r`).join("");
   }
-  isTileReserved(e, t) {
+  isTileReserved(x, y) {
     return this._reservedTiles == null ||
-      this._reservedTiles.length < t + 1 ||
-      (this._reservedTiles[t]?.length ?? 0) < e + 1
+      this._reservedTiles.length < y + 1 ||
+      (this._reservedTiles[y]?.length ?? 0) < x + 1
       ? false
-      : this._reservedTiles[t][e] === true;
+      : this._reservedTiles[y][x] === true;
   }
-  isEntryPoint(e, t) {
-    return this._entryPoint?.x === e && this._entryPoint?.y === t;
+  isEntryPoint(x, y) {
+    return this._entryPoint?.x === x && this._entryPoint?.y === y;
   }
   get entryPoint() {
     return this._entryPoint;
@@ -80,12 +84,12 @@ var FloorPlanCache = class FloorPlanCache {
     }
     this._entryPointDir = entryPointDir;
   }
-  attemptExpandColumns(e) {
-    for (; e >= this.floorWidth;) if (!this.addColumn(true)) return false;
+  attemptExpandColumns(columnIndex) {
+    for (; columnIndex >= this.floorWidth;) if (!this.addColumn(true)) return false;
     return true;
   }
-  attemptExpandRows(e) {
-    for (; e >= this.floorHeight;) if (!this.addRow(true)) return false;
+  attemptExpandRows(rowIndex) {
+    for (; rowIndex >= this.floorHeight;) if (!this.addRow(true)) return false;
     return true;
   }
   initTemporaryCache() {
@@ -106,17 +110,17 @@ var FloorPlanCache = class FloorPlanCache {
   resetReservedTiles() {
     this._reservedTiles = [];
     for (let i = 0; i < this.floorHeight; i += 1) {
-      let t = [];
-      for (let j = 0; j < this.floorWidth; j += 1) t.push(false);
-      this._reservedTiles.push(t);
+      let reservedRow = [];
+      for (let j = 0; j < this.floorWidth; j += 1) reservedRow.push(false);
+      this._reservedTiles.push(reservedRow);
     }
   }
-  updateFloorPlanCache(e = "") {
-    let t = e.split("\r");
+  updateFloorPlanCache(floorPlanData = "") {
+    let rows = floorPlanData.split("\r");
     this._floorPlanCache = [];
-    for (let r of t)
-      if (r.length > 0) {
-        this._floorPlanCache.push(r);
+    for (let row of rows)
+      if (row.length > 0) {
+        this._floorPlanCache.push(row);
       }
     this.checkDimensions();
   }
@@ -125,41 +129,41 @@ var FloorPlanCache = class FloorPlanCache {
     this._floorHeight = -1;
     if (this._floorPlanCache.length === 0) return false;
     let length = this._floorPlanCache[0]?.length ?? 0;
-    let t = 0;
-    for (let r of this._floorPlanCache) {
-      if (r.length === 0) break;
-      t += 1;
+    let rowCount = 0;
+    for (let row of this._floorPlanCache) {
+      if (row.length === 0) break;
+      rowCount += 1;
     }
     this._floorWidth = length;
-    this._floorHeight = t;
+    this._floorHeight = rowCount;
     return true;
   }
-  allowDrawAt(e, t) {
-    return this._floorPlanCache == null || !this.checkSizeLimits(t + 1, e + 1)
+  allowDrawAt(x, y) {
+    return this._floorPlanCache == null || !this.checkSizeLimits(y + 1, x + 1)
       ? false
-      : e === 0 || t === 0
-        ? this.isDoorTileAllowedAt(e, t)
+      : x === 0 || y === 0
+        ? this.isDoorTileAllowedAt(x, y)
         : true;
   }
-  isDoorTileAllowedAt(e, t) {
-    return this.isFirstColumnZeroOrHasDoorAt(e, t) && this.isFirstRowZeroOrHasDoorAt(e, t);
+  isDoorTileAllowedAt(x, y) {
+    return this.isFirstColumnZeroOrHasDoorAt(x, y) && this.isFirstRowZeroOrHasDoorAt(x, y);
   }
-  isFirstColumnZeroOrHasDoorAt(e, t) {
+  isFirstColumnZeroOrHasDoorAt(x, y) {
     for (let i = 0; i < this._floorHeight; i += 1)
-      if (i !== t && (this._floorPlanCache[i] ?? "").substring(0, 1) !== "x") return false;
+      if (i !== y && (this._floorPlanCache[i] ?? "").substring(0, 1) !== "x") return false;
     return true;
   }
-  isFirstRowZeroOrHasDoorAt(e, t) {
+  isFirstRowZeroOrHasDoorAt(x, y) {
     for (let i = 0; i < this._floorWidth; i += 1)
-      if (i !== e && (this._floorPlanCache[0] ?? "").substring(i, i + 1) !== "x") return false;
+      if (i !== x && (this._floorPlanCache[0] ?? "").substring(i, i + 1) !== "x") return false;
     return true;
   }
-  setCharAt(e, t, r) {
-    return e.substring(0, r) + t + e.substring(r + 1);
+  setCharAt(text, char, index) {
+    return text.substring(0, index) + char + text.substring(index + 1);
   }
-  addColumn(e = false) {
+  addColumn(suppressPopup = false) {
     if (!this.checkSizeLimits(this._floorWidth + 1, this._floorHeight)) {
-      if (!this._showedPopup && !e) {
+      if (!this._showedPopup && !suppressPopup) {
         this._bcFloorPlanEditor.windowManager.simpleAlert(
           "${floor.plan.editor.alert}",
           null,
@@ -178,9 +182,9 @@ var FloorPlanCache = class FloorPlanCache {
     this._floorWidth += 1;
     return true;
   }
-  addRow(e = false) {
+  addRow(suppressPopup = false) {
     if (!this.checkSizeLimits(this._floorWidth, this._floorHeight + 1)) {
-      if (!this._showedPopup && !e) {
+      if (!this._showedPopup && !suppressPopup) {
         this._bcFloorPlanEditor.windowManager.simpleAlert(
           "${floor.plan.editor.alert}",
           null,
@@ -191,20 +195,20 @@ var FloorPlanCache = class FloorPlanCache {
       }
       return false;
     }
-    let t = "";
-    for (let i = 0; i < this._floorWidth; i += 1) t += "x";
-    this._floorPlanCache.push(t);
-    let r = [];
-    for (let i = 0; i < this._floorWidth; i += 1) r.push(false);
-    this._reservedTiles.push(r);
+    let emptyRow = "";
+    for (let i = 0; i < this._floorWidth; i += 1) emptyRow += "x";
+    this._floorPlanCache.push(emptyRow);
+    let reservedRow = [];
+    for (let i = 0; i < this._floorWidth; i += 1) reservedRow.push(false);
+    this._reservedTiles.push(reservedRow);
     this._floorHeight += 1;
     return true;
   }
-  checkSizeLimits(e, t) {
+  checkSizeLimits(width, height) {
     return !(
-      (!this._bcFloorPlanEditor.largeFloorPlansAllowed && (e - 1) * (t - 1) > FloorPlanCache.MAX_AREA) ||
-      e > FloorPlanCache.MAX_SIDE_LENGTH ||
-      t > FloorPlanCache.MAX_SIDE_LENGTH
+      (!this._bcFloorPlanEditor.largeFloorPlansAllowed && (width - 1) * (height - 1) > FloorPlanCache.MAX_AREA) ||
+      width > FloorPlanCache.MAX_SIDE_LENGTH ||
+      height > FloorPlanCache.MAX_SIDE_LENGTH
     );
   }
 };

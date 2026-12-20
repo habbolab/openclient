@@ -29,15 +29,15 @@ var FurnitureParticleSystemParticle = class {
   get age() {
     return this._age;
   }
-  init(e, t, r, vector3D, s, o, lifeTime, isEmitter = false, frameAssets = null, fade = false) {
-    this._x = e;
-    this._y = t;
-    this._z = r;
+  init(x, y, z, vector3D, energy, timeStep, lifeTime, isEmitter = false, frameAssets = null, fade = false) {
+    this._x = x;
+    this._y = y;
+    this._z = z;
     this._direction = new Vector3d(vector3D.x, vector3D.y, vector3D.z);
-    this._direction.mul(s);
-    this._lastX = this._x - this._direction.x * o;
-    this._lastY = this._y - this._direction.y * o;
-    this._lastZ = this._z - this._direction.z * o;
+    this._direction.mul(energy);
+    this._lastX = this._x - this._direction.x * timeStep;
+    this._lastY = this._y - this._direction.y * timeStep;
+    this._lastZ = this._z - this._direction.z * timeStep;
     this._age = 0;
     this._hasMoved = false;
     this._lifeTime = lifeTime;
@@ -75,20 +75,20 @@ var FurnitureParticleSystemParticle = class {
   get x() {
     return this._x;
   }
-  set x(e) {
-    this._x = e;
+  set x(x) {
+    this._x = x;
   }
   get y() {
     return this._y;
   }
-  set y(e) {
-    this._y = e;
+  set y(y) {
+    this._y = y;
   }
   get z() {
     return this._z;
   }
-  set z(e) {
-    this._z = e;
+  set z(z) {
+    this._z = z;
   }
   get lastX() {
     return this._lastX;
@@ -117,13 +117,13 @@ var FurnitureParticleSystemParticle = class {
   toString() {
     return [this._x, this._y, this._z].toString();
   }
-  copy(furnitureParticleSystemParticle, t) {
-    this._x = furnitureParticleSystemParticle._x * t;
-    this._y = furnitureParticleSystemParticle._y * t;
-    this._z = furnitureParticleSystemParticle._z * t;
-    this._lastX = furnitureParticleSystemParticle._lastX * t;
-    this._lastY = furnitureParticleSystemParticle._lastY * t;
-    this._lastZ = furnitureParticleSystemParticle._lastZ * t;
+  copy(furnitureParticleSystemParticle, scale) {
+    this._x = furnitureParticleSystemParticle._x * scale;
+    this._y = furnitureParticleSystemParticle._y * scale;
+    this._z = furnitureParticleSystemParticle._z * scale;
+    this._lastX = furnitureParticleSystemParticle._lastX * scale;
+    this._lastY = furnitureParticleSystemParticle._lastY * scale;
+    this._lastZ = furnitureParticleSystemParticle._lastZ * scale;
     this._hasMoved = furnitureParticleSystemParticle.hasMoved;
     this._direction = furnitureParticleSystemParticle._direction;
     this._age = furnitureParticleSystemParticle._age;

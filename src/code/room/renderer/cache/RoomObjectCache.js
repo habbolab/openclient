@@ -8,36 +8,40 @@ var RoomObjectCache = class RoomObjectCache {
   static MAX_SIZE_FOR_AVG_COLOR = 200;
   _data = new Map();
   dispose() {
-    for (let e of this._data.values()) e.dispose();
+    for (let cacheItem of this._data.values()) cacheItem.dispose();
     this._data.clear();
   }
-  getObjectCache(e) {
-    let t = this._data.get(e) ?? null;
-    if (t == null) {
-      t = new RoomObjectCacheItem(this._roomObjectVariableAccurateZ);
-      this._data.set(e, t);
+  getObjectCache(objectId) {
+    let cacheItem = this._data.get(objectId) ?? null;
+    if (cacheItem == null) {
+      cacheItem = new RoomObjectCacheItem(this._roomObjectVariableAccurateZ);
+      this._data.set(objectId, cacheItem);
     }
-    return t;
+    return cacheItem;
   }
-  removeObjectCache(e) {
-    let t = this._data.get(e) ?? null;
-    if (t != null) {
-      t.dispose();
-      this._data.delete(e);
+  removeObjectCache(objectId) {
+    let cacheItem = this._data.get(objectId) ?? null;
+    if (cacheItem != null) {
+      cacheItem.dispose();
+      this._data.delete(objectId);
     }
   }
   getSortableSpriteList() {
-    let e = [];
-    for (let t of this._data.values())
-      for (let r of t.sprites.sprites) {
-        let sprite = r.sprite;
+    let spriteDataList = [];
+    for (let cacheItem of this._data.values())
+      for (let sortableSprite of cacheItem.sprites.sprites) {
+        let sprite = sortableSprite.sprite;
         if (sprite == null || sprite.spriteType === RoomObjectSpriteType.ROOM_PLANE || sprite.libraryAssetName === "")
           continue;
         let roomObjectSpriteData = new RoomObjectSpriteData();
-        roomObjectSpriteData.objectId = t.objectId;
-        roomObjectSpriteData.x = Math.round(r.x - (sprite.nativeTexture != null && sprite.flipH ? sprite.width : 0));
-        roomObjectSpriteData.y = Math.round(r.y - (sprite.nativeTexture != null && sprite.flipV ? sprite.height : 0));
-        roomObjectSpriteData.z = r.z;
+        roomObjectSpriteData.objectId = cacheItem.objectId;
+        roomObjectSpriteData.x = Math.round(
+          sortableSprite.x - (sprite.nativeTexture != null && sprite.flipH ? sprite.width : 0),
+        );
+        roomObjectSpriteData.y = Math.round(
+          sortableSprite.y - (sprite.nativeTexture != null && sprite.flipV ? sprite.height : 0),
+        );
+        roomObjectSpriteData.z = sortableSprite.z;
         roomObjectSpriteData.name = StringUtil.nonNull(sprite.libraryAssetName);
         roomObjectSpriteData.flipH = sprite.flipH;
         roomObjectSpriteData.alpha = sprite.alpha;
@@ -47,12 +51,12 @@ var RoomObjectCache = class RoomObjectCache {
         roomObjectSpriteData.height = sprite.height;
         roomObjectSpriteData.objectType = sprite.objectType;
         roomObjectSpriteData.posture = sprite.assetPosture;
-        let o = this.isSkewedSprite(sprite);
-        if (o) {
+        let skewed = this.isSkewedSprite(sprite);
+        if (skewed) {
           roomObjectSpriteData.skew = sprite.direction % 4 === 0 ? -0.5 : 0.5;
         }
         if (
-          (o ||
+          (skewed ||
             roomObjectSpriteData.name.includes("%image.library.url%") ||
             roomObjectSpriteData.name.includes("%group.badge.url%")) &&
           roomObjectSpriteData.width <= RoomObjectCache.MAX_SIZE_FOR_AVG_COLOR &&
@@ -63,18 +67,18 @@ var RoomObjectCache = class RoomObjectCache {
             roomObjectSpriteData.frame = true;
           }
         }
-        e.push(roomObjectSpriteData);
+        spriteDataList.push(roomObjectSpriteData);
       }
-    return e;
+    return spriteDataList;
   }
   getPlaneSortableSprites() {
-    let e = [];
-    for (let t of this._data.values())
-      for (let r of t.sprites.sprites)
-        if (r.sprite?.spriteType === RoomObjectSpriteType.ROOM_PLANE) {
-          e.push(r);
+    let planeSprites = [];
+    for (let cacheItem of this._data.values())
+      for (let sortableSprite of cacheItem.sprites.sprites)
+        if (sortableSprite.sprite?.spriteType === RoomObjectSpriteType.ROOM_PLANE) {
+          planeSprites.push(sortableSprite);
         }
-    return e;
+    return planeSprites;
   }
   isSkewedSprite(roomObjectSprite) {
     return roomObjectSprite.objectType.length === 0

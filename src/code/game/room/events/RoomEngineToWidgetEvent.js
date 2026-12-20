@@ -1,6 +1,6 @@
 var RoomEngineToWidgetEvent = class extends RoomEngineObjectEvent {
-  constructor(t, r, a, s, param = null, d = false, c = false) {
-    super(t, r, a, s, d, c);
+  constructor(type, roomId, objectId, category, param = null, bubbles = false, cancelable = false) {
+    super(type, roomId, objectId, category, bubbles, cancelable);
     this._param = param;
   }
   static {

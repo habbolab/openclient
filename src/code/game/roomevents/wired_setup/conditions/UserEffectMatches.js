@@ -15,26 +15,31 @@ var UserEffectMatches = class UserEffectMatches extends DefaultConditionType {
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._effectDropdown = e.createDropdown(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._effectDropdown = presetManager.createDropdown(
       new DropdownParam("${wiredfurni.params.user_effect.selection}", null, (a) => {
         if (a instanceof ExpandableDropdownOption) {
           this._r7c0b4c491dd060(a);
         }
       }),
     );
-    r.addElements(e.createSection("${wiredfurni.params.user_effect.selection}", this._effectDropdown));
+    wiredUIBuilder.addElements(
+      presetManager.createSection("${wiredfurni.params.user_effect.selection}", this._effectDropdown),
+    );
   }
   onEditStart(event) {
     this._initializing = true;
     this._rd4951cd18132e1 = event.getBoolean(1);
-    let t = [];
-    for (let r of event.wiredContext._rulesetVariables) {
-      t.push(
-        new ExpandableDropdownOption(r, r === 0 ? this.loc("wiredfurni.params.user_effect.none") : this.loc("fx_" + r)),
+    let options = [];
+    for (let effectId of event.wiredContext._rulesetVariables) {
+      options.push(
+        new ExpandableDropdownOption(
+          effectId,
+          effectId === 0 ? this.loc("wiredfurni.params.user_effect.none") : this.loc("fx_" + effectId),
+        ),
       );
-      if (r === 0) {
-        t.push(
+      if (effectId === 0) {
+        options.push(
           new ExpandableDropdownOption(
             UserEffectMatches._rf09535c96aca76,
             this.loc("wiredfurni.params.user_effect.from_fx_furniture"),
@@ -42,7 +47,7 @@ var UserEffectMatches = class UserEffectMatches extends DefaultConditionType {
         );
       }
     }
-    this._effectDropdown.reinit(t, this._rd4951cd18132e1 ? UserEffectMatches._rf09535c96aca76 : event.getInt(0));
+    this._effectDropdown.reinit(options, this._rd4951cd18132e1 ? UserEffectMatches._rf09535c96aca76 : event.getInt(0));
     this._initializing = false;
   }
   _r7c0b4c491dd060(e) {

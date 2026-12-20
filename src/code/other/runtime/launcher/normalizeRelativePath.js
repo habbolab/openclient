@@ -1,4 +1,4 @@
-function normalizeRelativePath(i) {
-  return i.replace(/\\/g, "/").replace(/^\/+/, "");
+function normalizeRelativePath(path) {
+  return path.replace(/\\/g, "/").replace(/^\/+/, "");
 }
 __name(normalizeRelativePath, "normalizeRelativePath");

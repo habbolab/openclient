@@ -3,8 +3,8 @@ var GetRelationshipStatusInfoMessageComposer = class {
     __name(this, "GetRelationshipStatusInfoMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(userId) {
+    this._data.push(userId);
   }
   getMessageArray() {
     return this._data ?? [];

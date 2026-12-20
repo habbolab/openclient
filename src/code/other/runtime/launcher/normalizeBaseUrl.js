@@ -1,8 +1,8 @@
-function normalizeBaseUrl(i) {
-  return i != null && i !== ""
-    ? i.endsWith("/")
-      ? i
-      : `${i}/`
+function normalizeBaseUrl(baseUrl) {
+  return baseUrl != null && baseUrl !== ""
+    ? baseUrl.endsWith("/")
+      ? baseUrl
+      : `${baseUrl}/`
     : typeof document < "u" && document.baseURI !== ""
       ? new URL("./", document.baseURI).toString()
       : "/";

@@ -1,6 +1,6 @@
-function createOnboardingBitmap(i) {
+function createOnboardingBitmap(assetName) {
   let bitmap = new Bitmap();
-  bitmap.bitmapData = getOnboardingBitmapData(i);
+  bitmap.bitmapData = getOnboardingBitmapData(assetName);
   return bitmap;
 }
 __name(createOnboardingBitmap, "createOnboardingBitmap");

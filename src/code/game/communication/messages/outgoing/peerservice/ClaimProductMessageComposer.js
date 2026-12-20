@@ -3,12 +3,12 @@ var ClaimProductMessageComposer = class {
     __name(this, "ClaimProductMessageComposer");
   }
   _array;
-  constructor(e, t = -1) {
-    t |= 0;
+  constructor(claimId, adoptionType = -1) {
+    adoptionType |= 0;
     this._array = [];
-    this._array.push(e);
-    if (t !== -1) {
-      this._array.push(t);
+    this._array.push(claimId);
+    if (adoptionType !== -1) {
+      this._array.push(adoptionType);
     }
   }
   getMessageArray() {

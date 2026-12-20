@@ -1,16 +1,16 @@
-function bigIntModPow(i, e, t) {
-  if (t === 0n) return 0n;
-  let r = 1n % t;
-  let a = ((i % t) + t) % t;
-  let s = e;
-  for (; s > 0n;) {
-    if ((s & 1n) !== 0n) {
-      r = (r * a) % t;
+function bigIntModPow(base, exponent, modulus) {
+  if (modulus === 0n) return 0n;
+  let result = 1n % modulus;
+  let currentPower = ((base % modulus) + modulus) % modulus;
+  let remainingExponent = exponent;
+  for (; remainingExponent > 0n;) {
+    if ((remainingExponent & 1n) !== 0n) {
+      result = (result * currentPower) % modulus;
     }
-    s >>= 1n;
-    a = (a * a) % t;
+    remainingExponent >>= 1n;
+    currentPower = (currentPower * currentPower) % modulus;
   }
-  return r;
+  return result;
 }
 __name(bigIntModPow, "bigIntModPow");
 bigIntSetFunctionName(bigIntModPow, "bigIntModPow");

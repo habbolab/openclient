@@ -15,27 +15,27 @@ var ItemTypeTableObject = class ItemTypeTableObject {
   get identifier() {
     return `${this._chestItemType.isWallItem ? "1-" : "0-"}${this._displayCode}`;
   }
-  getTableCell(e) {
-    switch (e) {
+  getTableCell(column) {
+    switch (column) {
       case ItemTypeSelectionPreset.COL_FURNI_NAME:
         return new TableCell(TableCell.TYPE_TEXT, this._localizedName, false, true);
       case ItemTypeSelectionPreset.COL_FURNI_CODE:
         return new TableCell(TableCell.TYPE_TEXT, this._displayCode, false, true);
       case ItemTypeSelectionPreset.COL_FURNI_TYPE: {
-        let t = this._chestItemType.isWallItem
+        let placement = this._chestItemType.isWallItem
           ? "${inventory.filter.placement.wall}"
           : "${inventory.filter.placement.floor}";
-        return new TableCell(TableCell.TYPE_TEXT, t);
+        return new TableCell(TableCell.TYPE_TEXT, placement);
       }
       default:
         return new TableCell(TableCell.TYPE_TEXT, "");
     }
   }
-  isPropertyUpdated(e, t) {
-    return e === ItemTypeSelectionPreset.COL_FURNI_NAME && this.isUpdated(t);
+  isPropertyUpdated(column, tableObject) {
+    return column === ItemTypeSelectionPreset.COL_FURNI_NAME && this.isUpdated(tableObject);
   }
-  isUpdated(e) {
-    return e instanceof ItemTypeTableObject && this._localizedName !== e._localizedName;
+  isUpdated(tableObject) {
+    return tableObject instanceof ItemTypeTableObject && this._localizedName !== tableObject._localizedName;
   }
   get chestItemType() {
     return this._chestItemType;
@@ -46,8 +46,12 @@ var ItemTypeTableObject = class ItemTypeTableObject {
   get displayCode() {
     return this._displayCode;
   }
-  matchesSubstring(e, t) {
-    let r = this._rbfe288ce7df3d7 === "tr" ? t : e;
-    return this._localizedNameLower.includes(r) || this._r519b79e83cbbe3.includes(e) || this._displayCode.includes(e);
+  matchesSubstring(searchTerm, normalizedTerm) {
+    let term = this._rbfe288ce7df3d7 === "tr" ? normalizedTerm : searchTerm;
+    return (
+      this._localizedNameLower.includes(term) ||
+      this._r519b79e83cbbe3.includes(searchTerm) ||
+      this._displayCode.includes(searchTerm)
+    );
   }
 };

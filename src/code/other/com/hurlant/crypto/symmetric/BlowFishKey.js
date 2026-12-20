@@ -5,13 +5,13 @@ var BlowFishKey = class {
   _rawKeyBytes;
   _encryptCipher;
   _decryptCipher;
-  constructor(e) {
-    this._rawKeyBytes = e.toUint8Array().slice();
+  constructor(key) {
+    this._rawKeyBytes = key.toUint8Array().slice();
     this._encryptCipher = new Blowfish(this._rawKeyBytes, Blowfish.MODE.ECB, Blowfish.PADDING.NULL);
     this._decryptCipher = new Blowfish(this._rawKeyBytes, Blowfish.MODE.ECB, Blowfish.PADDING.NULL);
   }
-  decrypt(e, t = 0) {
-    this.transform(e, t, "decrypt");
+  decrypt(data, offset = 0) {
+    this.transform(data, offset, "decrypt");
   }
   dispose() {
     if (this._rawKeyBytes != null) {
@@ -22,8 +22,8 @@ var BlowFishKey = class {
     this._decryptCipher = null;
     Memory.gc();
   }
-  encrypt(e, t = 0) {
-    this.transform(e, t, "encrypt");
+  encrypt(data, offset = 0) {
+    this.transform(data, offset, "encrypt");
   }
   getBlockSize() {
     return 8;
@@ -31,13 +31,13 @@ var BlowFishKey = class {
   toString() {
     return "blowfish";
   }
-  transform(e, t, r) {
-    let a = r === "encrypt" ? this._encryptCipher : this._decryptCipher;
-    if (a == null) throw new Error("BlowFishKey has been disposed.");
-    let s = byteArrayToNumbers(e);
-    let o = Uint8Array.from(s.slice(t, t + this.getBlockSize()));
-    let d = r === "encrypt" ? a.encode(o) : a.decode(o, Blowfish.TYPE.UINT8_ARRAY);
-    s.splice(t, d.length, ...Array.from(d));
-    replaceBytes(e, s);
+  transform(data, offset, mode) {
+    let cipher = mode === "encrypt" ? this._encryptCipher : this._decryptCipher;
+    if (cipher == null) throw new Error("BlowFishKey has been disposed.");
+    let numbers = byteArrayToNumbers(data);
+    let block = Uint8Array.from(numbers.slice(offset, offset + this.getBlockSize()));
+    let result = mode === "encrypt" ? cipher.encode(block) : cipher.decode(block, Blowfish.TYPE.UINT8_ARRAY);
+    numbers.splice(offset, result.length, ...Array.from(result));
+    replaceBytes(data, numbers);
   }
 };

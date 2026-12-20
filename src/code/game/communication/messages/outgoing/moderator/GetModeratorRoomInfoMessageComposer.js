@@ -3,8 +3,8 @@ var GetModeratorRoomInfoMessageComposer = class {
     __name(this, "GetModeratorRoomInfoMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(flatId) {
+    this._data.push(flatId);
   }
   get disposed() {
     return false;

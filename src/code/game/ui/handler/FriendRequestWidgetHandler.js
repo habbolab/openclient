@@ -43,12 +43,12 @@ var FriendRequestWidgetHandler = class {
   }
   processEvent(event) {
     if (this._container?.events == null) return;
-    let t = null;
+    let updateEvent = null;
     switch (event.type) {
       case RoomSessionFriendRequestEvent.FRIEND_REQUEST: {
         let r = event;
         if (r == null) return;
-        t = new RoomWidgetFriendRequestUpdateEvent(
+        updateEvent = new RoomWidgetFriendRequestUpdateEvent(
           RoomWidgetFriendRequestUpdateEvent.SHOW_FRIEND_REQUEST,
           r.requestId,
           r.userId,
@@ -60,12 +60,15 @@ var FriendRequestWidgetHandler = class {
       case FriendRequestEvent.DECLINED: {
         let r = event;
         if (r == null) return;
-        t = new RoomWidgetFriendRequestUpdateEvent(RoomWidgetFriendRequestUpdateEvent.HIDE_FRIEND_REQUEST, r.requestId);
+        updateEvent = new RoomWidgetFriendRequestUpdateEvent(
+          RoomWidgetFriendRequestUpdateEvent.HIDE_FRIEND_REQUEST,
+          r.requestId,
+        );
         break;
       }
     }
-    if (t != null) {
-      this._container.events.dispatchEvent?.(t);
+    if (updateEvent != null) {
+      this._container.events.dispatchEvent?.(updateEvent);
     }
   }
   update() {}

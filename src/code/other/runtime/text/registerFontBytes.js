@@ -1,6 +1,6 @@
-function registerFontBytes(i, e, t, r) {
-  let fontKey = createFontKey(i, e, t);
-  fontBytesByKey.set(fontKey, r.slice(0));
+function registerFontBytes(family, weight, style, bytes) {
+  let fontKey = createFontKey(family, weight, style);
+  fontBytesByKey.set(fontKey, bytes.slice(0));
   fontMetricsByKey.delete(fontKey);
   parsedFontsByKey.delete(fontKey);
 }

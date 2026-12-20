@@ -33,15 +33,15 @@ var initColor = __esm(() => {
       this.value = value;
       return this;
     }
-    set value(e) {
-      if (e instanceof Color) {
-        this._value = this._cloneSource(e._value);
-        this._int = e._int;
-        this._components.set(e._components);
+    set value(value) {
+      if (value instanceof Color) {
+        this._value = this._cloneSource(value._value);
+        this._int = value._int;
+        this._components.set(value._components);
       } else {
-        if (e === null) throw new Error("Cannot set Color#value to null");
-        if (this._value === null || !this._isSourceEqual(this._value, e)) {
-          this._value = this._cloneSource(e);
+        if (value === null) throw new Error("Cannot set Color#value to null");
+        if (this._value === null || !this._isSourceEqual(this._value, value)) {
+          this._value = this._cloneSource(value);
           this._normalize(this._value);
         }
       }
@@ -49,211 +49,218 @@ var initColor = __esm(() => {
     get value() {
       return this._value;
     }
-    _cloneSource(e) {
-      return typeof e == "string" || typeof e == "number" || e instanceof Number || e === null
-        ? e
-        : Array.isArray(e) || ArrayBuffer.isView(e)
-          ? e.slice(0)
-          : typeof e == "object" && e !== null
-            ? { ...e }
-            : e;
+    _cloneSource(value) {
+      return typeof value == "string" || typeof value == "number" || value instanceof Number || value === null
+        ? value
+        : Array.isArray(value) || ArrayBuffer.isView(value)
+          ? value.slice(0)
+          : typeof value == "object" && value !== null
+            ? { ...value }
+            : value;
     }
-    _isSourceEqual(e, t) {
-      let r = typeof e;
-      if (r !== typeof t) return false;
-      if (r === "number" || r === "string" || e instanceof Number) return e === t;
-      if ((Array.isArray(e) && Array.isArray(t)) || (ArrayBuffer.isView(e) && ArrayBuffer.isView(t)))
-        return e.length !== t.length ? false : e.every((s, o) => s === t[o]);
-      if (e !== null && t !== null) {
-        let s = Object.keys(e);
-        let o = Object.keys(t);
-        return s.length !== o.length ? false : s.every((d) => e[d] === t[d]);
+    _isSourceEqual(sourceA, sourceB) {
+      let type = typeof sourceA;
+      if (type !== typeof sourceB) return false;
+      if (type === "number" || type === "string" || sourceA instanceof Number) return sourceA === sourceB;
+      if (
+        (Array.isArray(sourceA) && Array.isArray(sourceB)) ||
+        (ArrayBuffer.isView(sourceA) && ArrayBuffer.isView(sourceB))
+      )
+        return sourceA.length !== sourceB.length ? false : sourceA.every((itemA, index) => itemA === sourceB[index]);
+      if (sourceA !== null && sourceB !== null) {
+        let keysA = Object.keys(sourceA);
+        let keysB = Object.keys(sourceB);
+        return keysA.length !== keysB.length ? false : keysA.every((key) => sourceA[key] === sourceB[key]);
       }
-      return e === t;
+      return sourceA === sourceB;
     }
     toRgba() {
-      let [components, components2, components3, a] = this._components;
-      return { r: components, g: components2, b: components3, a };
+      let [components, components2, components3, alpha] = this._components;
+      return { r: components, g: components2, b: components3, a: alpha };
     }
     toRgb() {
       let [components, components2, components3] = this._components;
       return { r: components, g: components2, b: components3 };
     }
     toRgbaString() {
-      let [e, t, r] = this.toUint8RgbArray();
-      return `rgba(${e},${t},${r},${this.alpha})`;
+      let [red, green, blue] = this.toUint8RgbArray();
+      return `rgba(${red},${green},${blue},${this.alpha})`;
     }
-    toUint8RgbArray(e) {
+    toUint8RgbArray(out) {
       let [components, components2, components3] = this._components;
       if (!this._arrayRgb) {
         this._arrayRgb = [];
       }
-      if (!e) {
-        e = this._arrayRgb;
+      if (!out) {
+        out = this._arrayRgb;
       }
-      e[0] = Math.round(components * 255);
-      e[1] = Math.round(components2 * 255);
-      e[2] = Math.round(components3 * 255);
-      return e;
+      out[0] = Math.round(components * 255);
+      out[1] = Math.round(components2 * 255);
+      out[2] = Math.round(components3 * 255);
+      return out;
     }
-    toArray(e) {
+    toArray(out) {
       if (!this._arrayRgba) {
         this._arrayRgba = [];
       }
-      if (!e) {
-        e = this._arrayRgba;
+      if (!out) {
+        out = this._arrayRgba;
       }
-      let [components, components2, components3, s] = this._components;
-      e[0] = components;
-      e[1] = components2;
-      e[2] = components3;
-      e[3] = s;
-      return e;
+      let [components, components2, components3, alpha] = this._components;
+      out[0] = components;
+      out[1] = components2;
+      out[2] = components3;
+      out[3] = alpha;
+      return out;
     }
-    toRgbArray(e) {
+    toRgbArray(out) {
       if (!this._arrayRgb) {
         this._arrayRgb = [];
       }
-      if (!e) {
-        e = this._arrayRgb;
+      if (!out) {
+        out = this._arrayRgb;
       }
       let [components, components2, components3] = this._components;
-      e[0] = components;
-      e[1] = components2;
-      e[2] = components3;
-      return e;
+      out[0] = components;
+      out[1] = components2;
+      out[2] = components3;
+      return out;
     }
     toNumber() {
       return this._int;
     }
     toBgrNumber() {
-      let [e, t, r] = this.toUint8RgbArray();
-      return (r << 16) + (t << 8) + e;
+      let [red, green, blue] = this.toUint8RgbArray();
+      return (blue << 16) + (green << 8) + red;
     }
     toLittleEndianNumber() {
       let int = this._int;
       return (int >> 16) + (int & 65280) + ((int & 255) << 16);
     }
-    multiply(e) {
-      let [components, components2, components3, s] = Color._temp.setValue(e)._components;
+    multiply(value) {
+      let [components, components2, components3, alpha] = Color._temp.setValue(value)._components;
       this._components[0] *= components;
       this._components[1] *= components2;
       this._components[2] *= components3;
-      this._components[3] *= s;
+      this._components[3] *= alpha;
       this._refreshInt();
       this._value = null;
       return this;
     }
-    premultiply(e, t = true) {
-      if (t) {
-        this._components[0] *= e;
-        this._components[1] *= e;
-        this._components[2] *= e;
+    premultiply(alpha, applyToRgb = true) {
+      if (applyToRgb) {
+        this._components[0] *= alpha;
+        this._components[1] *= alpha;
+        this._components[2] *= alpha;
       }
-      this._components[3] = e;
+      this._components[3] = alpha;
       this._refreshInt();
       this._value = null;
       return this;
     }
-    toPremultiplied(e, t = true) {
-      if (e === 1) return (255 << 24) + this._int;
-      if (e === 0) return t ? 0 : this._int;
-      let r = (this._int >> 16) & 255;
-      let a = (this._int >> 8) & 255;
-      let s = this._int & 255;
-      if (t) {
-        r = (r * e + 0.5) | 0;
-        a = (a * e + 0.5) | 0;
-        s = (s * e + 0.5) | 0;
+    toPremultiplied(alpha, applyToRgb = true) {
+      if (alpha === 1) return (255 << 24) + this._int;
+      if (alpha === 0) return applyToRgb ? 0 : this._int;
+      let red = (this._int >> 16) & 255;
+      let green = (this._int >> 8) & 255;
+      let blue = this._int & 255;
+      if (applyToRgb) {
+        red = (red * alpha + 0.5) | 0;
+        green = (green * alpha + 0.5) | 0;
+        blue = (blue * alpha + 0.5) | 0;
       }
-      return ((e * 255) << 24) + (r << 16) + (a << 8) + s;
+      return ((alpha * 255) << 24) + (red << 16) + (green << 8) + blue;
     }
     toHex() {
-      let e = this._int.toString(16);
-      return `#${"000000".substring(0, 6 - e.length) + e}`;
+      let hex = this._int.toString(16);
+      return `#${"000000".substring(0, 6 - hex.length) + hex}`;
     }
     toHexa() {
-      let t = Math.round(this._components[3] * 255).toString(16);
-      return this.toHex() + "00".substring(0, 2 - t.length) + t;
+      let alphaHex = Math.round(this._components[3] * 255).toString(16);
+      return this.toHex() + "00".substring(0, 2 - alphaHex.length) + alphaHex;
     }
-    setAlpha(e) {
-      this._components[3] = this._clamp(e);
+    setAlpha(alpha) {
+      this._components[3] = this._clamp(alpha);
       this._value = null;
       return this;
     }
-    _normalize(e) {
-      let t;
-      let r;
-      let a;
-      let s;
-      if ((typeof e == "number" || e instanceof Number) && e >= 0 && e <= 16777215) {
-        let o = e;
-        t = ((o >> 16) & 255) / 255;
-        r = ((o >> 8) & 255) / 255;
-        a = (o & 255) / 255;
-        s = 1;
-      } else if ((Array.isArray(e) || e instanceof Float32Array) && e.length >= 3 && e.length <= 4) {
-        e = this._clamp(e);
-        [t, r, a, s = 1] = e;
-      } else if ((e instanceof Uint8Array || e instanceof Uint8ClampedArray) && e.length >= 3 && e.length <= 4) {
-        e = this._clamp(e, 0, 255);
-        [t, r, a, s = 255] = e;
-        t /= 255;
-        r /= 255;
-        a /= 255;
-        s /= 255;
-      } else if (typeof e == "string" || typeof e == "object") {
-        if (typeof e == "string") {
-          let d = Color.HEX_PATTERN.exec(e);
-          if (d) {
-            e = `#${d[2]}`;
+    _normalize(value) {
+      let red;
+      let green;
+      let blue;
+      let alpha;
+      if ((typeof value == "number" || value instanceof Number) && value >= 0 && value <= 16777215) {
+        let o = value;
+        red = ((o >> 16) & 255) / 255;
+        green = ((o >> 8) & 255) / 255;
+        blue = (o & 255) / 255;
+        alpha = 1;
+      } else if ((Array.isArray(value) || value instanceof Float32Array) && value.length >= 3 && value.length <= 4) {
+        value = this._clamp(value);
+        [red, green, blue, alpha = 1] = value;
+      } else if (
+        (value instanceof Uint8Array || value instanceof Uint8ClampedArray) &&
+        value.length >= 3 &&
+        value.length <= 4
+      ) {
+        value = this._clamp(value, 0, 255);
+        [red, green, blue, alpha = 255] = value;
+        red /= 255;
+        green /= 255;
+        blue /= 255;
+        alpha /= 255;
+      } else if (typeof value == "string" || typeof value == "object") {
+        if (typeof value == "string") {
+          let match = Color.HEX_PATTERN.exec(value);
+          if (match) {
+            value = `#${match[2]}`;
           }
         }
-        let o = colord(e);
+        let o = colord(value);
         if (o.isValid()) {
-          ({ r: t, g: r, b: a, a: s } = o.rgba);
-          t /= 255;
-          r /= 255;
-          a /= 255;
+          ({ r: red, g: green, b: blue, a: alpha } = o.rgba);
+          red /= 255;
+          green /= 255;
+          blue /= 255;
         }
       }
-      if (t !== void 0) {
-        this._components[0] = t;
-        this._components[1] = r;
-        this._components[2] = a;
-        this._components[3] = s;
+      if (red !== void 0) {
+        this._components[0] = red;
+        this._components[1] = green;
+        this._components[2] = blue;
+        this._components[3] = alpha;
         this._refreshInt();
-      } else throw new Error(`Unable to convert color ${e}`);
+      } else throw new Error(`Unable to convert color ${value}`);
     }
     _refreshInt() {
       this._clamp(this._components);
       let [components, components2, components3] = this._components;
       this._int = ((components * 255) << 16) + ((components2 * 255) << 8) + ((components3 * 255) | 0);
     }
-    _clamp(e, t = 0, r = 1) {
-      return typeof e == "number"
-        ? Math.min(Math.max(e, t), r)
-        : (e.forEach((a, s) => {
-            e[s] = Math.min(Math.max(a, t), r);
+    _clamp(value, min = 0, max = 1) {
+      return typeof value == "number"
+        ? Math.min(Math.max(value, min), max)
+        : (value.forEach((item, index) => {
+            value[index] = Math.min(Math.max(item, min), max);
           }),
-          e);
+          value);
     }
-    static isColorLike(e) {
+    static isColorLike(value) {
       return (
-        typeof e == "number" ||
-        typeof e == "string" ||
-        e instanceof Number ||
-        e instanceof Color ||
-        Array.isArray(e) ||
-        e instanceof Uint8Array ||
-        e instanceof Uint8ClampedArray ||
-        e instanceof Float32Array ||
-        (e.r !== void 0 && e.g !== void 0 && e.b !== void 0) ||
-        (e.r !== void 0 && e.g !== void 0 && e.b !== void 0 && e.a !== void 0) ||
-        (e.h !== void 0 && e.s !== void 0 && e.l !== void 0) ||
-        (e.h !== void 0 && e.s !== void 0 && e.l !== void 0 && e.a !== void 0) ||
-        (e.h !== void 0 && e.s !== void 0 && e.v !== void 0) ||
-        (e.h !== void 0 && e.s !== void 0 && e.v !== void 0 && e.a !== void 0)
+        typeof value == "number" ||
+        typeof value == "string" ||
+        value instanceof Number ||
+        value instanceof Color ||
+        Array.isArray(value) ||
+        value instanceof Uint8Array ||
+        value instanceof Uint8ClampedArray ||
+        value instanceof Float32Array ||
+        (value.r !== void 0 && value.g !== void 0 && value.b !== void 0) ||
+        (value.r !== void 0 && value.g !== void 0 && value.b !== void 0 && value.a !== void 0) ||
+        (value.h !== void 0 && value.s !== void 0 && value.l !== void 0) ||
+        (value.h !== void 0 && value.s !== void 0 && value.l !== void 0 && value.a !== void 0) ||
+        (value.h !== void 0 && value.s !== void 0 && value.v !== void 0) ||
+        (value.h !== void 0 && value.s !== void 0 && value.v !== void 0 && value.a !== void 0)
       );
     }
   };

@@ -28,16 +28,22 @@ var StackedAdditionStack = class StackedAdditionStack {
   get isCachedIdle() {
     return !this._layoutDirty && !this._layoutAnimating && !this._requiresAnimationTick;
   }
-  add(stackedAddition, t, r = 0, a = 0, s = "", o = 0) {
-    for (let d of this._entries)
-      if (d.addition === stackedAddition) {
-        let c = s ?? "";
-        if (d.layer !== t || d.stackOrder !== o || d.createdAt !== r || d.configId !== a || d.variableId !== c) {
-          d.layer = t;
-          d.stackOrder = o | 0;
-          d.createdAt = r;
-          d.configId = a;
-          d.variableId = c;
+  add(stackedAddition, layer, createdAt = 0, configId = 0, variableId = "", stackOrder = 0) {
+    for (let entry of this._entries)
+      if (entry.addition === stackedAddition) {
+        let normalizedVariableId = variableId ?? "";
+        if (
+          entry.layer !== layer ||
+          entry.stackOrder !== stackOrder ||
+          entry.createdAt !== createdAt ||
+          entry.configId !== configId ||
+          entry.variableId !== normalizedVariableId
+        ) {
+          entry.layer = layer;
+          entry.stackOrder = stackOrder | 0;
+          entry.createdAt = createdAt;
+          entry.configId = configId;
+          entry.variableId = normalizedVariableId;
           this._sortNeeded = true;
           this._layoutDirty = true;
           this._requiresAnimationTick = true;
@@ -46,64 +52,64 @@ var StackedAdditionStack = class StackedAdditionStack {
       }
     this.remove(stackedAddition.id);
     stackedAddition.isPartOfStack = true;
-    this._entries.push(new StackedAdditionEntry(stackedAddition, t, r, a, s, o));
+    this._entries.push(new StackedAdditionEntry(stackedAddition, layer, createdAt, configId, variableId, stackOrder));
     this._layoutDirty = true;
     this._sortNeeded = true;
     this._requiresAnimationTick = true;
   }
-  remove(e) {
+  remove(additionId) {
     for (let i = this._entries.length - 1; i >= 0; i--) {
-      let r = this._entries[i];
-      if (r.addition.id === e) {
+      let entry = this._entries[i];
+      if (entry.addition.id === additionId) {
         this._entries.splice(i, 1);
-        r.dispose();
+        entry.dispose();
         this._layoutDirty = true;
         this._requiresAnimationTick = true;
       }
     }
   }
-  get(e) {
-    for (let t of this._entries) if (t.addition.id === e) return t.addition;
+  get(additionId) {
+    for (let entry of this._entries) if (entry.addition.id === additionId) return entry.addition;
     return null;
   }
   getAdditions() {
-    let e = [];
-    for (let t of this._entries) e.push(t.addition);
-    return e;
+    let additions = [];
+    for (let entry of this._entries) additions.push(entry.addition);
+    return additions;
   }
-  getAdditionsByType(e) {
-    let t = [];
-    if (e == null) return t;
-    let qualifiedClassName = getQualifiedClassName(e);
-    for (let a of this._entries)
-      if (getQualifiedClassName(a.addition) === qualifiedClassName) {
-        t.push(a.addition);
+  getAdditionsByType(sample) {
+    let additions = [];
+    if (sample == null) return additions;
+    let qualifiedClassName = getQualifiedClassName(sample);
+    for (let entry of this._entries)
+      if (getQualifiedClassName(entry.addition) === qualifiedClassName) {
+        additions.push(entry.addition);
       }
-    return t;
+    return additions;
   }
-  update(roomObjectSprite, t, r) {
-    for (let s of this._entries) s.addition.update(s.sprite, t);
-    let a = this.layoutAndCompose(roomObjectSprite, getTimer(), false, r | 0);
+  update(roomObjectSprite, scale, stackBottomY) {
+    for (let entry of this._entries) entry.addition.update(entry.sprite, scale);
+    let changed = this.layoutAndCompose(roomObjectSprite, getTimer(), false, stackBottomY | 0);
     this.refreshAnimationTickState();
-    return a;
+    return changed;
   }
-  animate(roomObjectSprite, t) {
-    let r = false;
+  animate(roomObjectSprite, stackBottomY) {
+    let animated = false;
     if (
       this.isCachedIdle &&
       (!this._lastHadVisibleEntries ||
         (roomObjectSprite != null && roomObjectSprite.visible && roomObjectSprite.asset != null))
     )
       return false;
-    for (let s of this._entries)
-      if (s.addition.animate(s.sprite)) {
-        r = true;
+    for (let entry of this._entries)
+      if (entry.addition.animate(entry.sprite)) {
+        animated = true;
       }
     if (this.removeFinishedAdditions()) {
-      r = true;
+      animated = true;
     }
     if (
-      !r &&
+      !animated &&
       !this._layoutDirty &&
       !this._layoutAnimating &&
       (!this._lastHadVisibleEntries ||
@@ -112,24 +118,24 @@ var StackedAdditionStack = class StackedAdditionStack {
       this.refreshAnimationTickState();
       return false;
     }
-    let a = this.layoutAndCompose(roomObjectSprite, getTimer(), true, t | 0) || r;
+    let changed = this.layoutAndCompose(roomObjectSprite, getTimer(), true, stackBottomY | 0) || animated;
     this.refreshAnimationTickState();
-    return a;
+    return changed;
   }
   dispose() {
-    for (let e of this._entries) e.dispose();
+    for (let entry of this._entries) entry.dispose();
     this._entries.length = 0;
     this.disposeBitmap();
     this._disposed = true;
     this._requiresAnimationTick = false;
   }
-  layoutAndCompose(roomObjectSprite, t, r, a) {
+  layoutAndCompose(roomObjectSprite, currentTime, animating, stackBottomY) {
     let stackedAdditionsBounds = new StackedAdditionsBounds();
-    let o = [];
-    let d = 0;
-    let c = null;
-    let f = false;
-    let l = false;
+    let visibleEntries = [];
+    let lastTargetY = 0;
+    let lastLayoutEntry = null;
+    let changed = false;
+    let stillAnimating = false;
     if (roomObjectSprite == null) return false;
     if (this._entries.length === 0) {
       this._layoutDirty = false;
@@ -142,33 +148,36 @@ var StackedAdditionStack = class StackedAdditionStack {
       if (u.sprite.visible && u.sprite.asset != null && u.sprite.alpha > 0) {
         if (u.addition.contributesToStackLayout) {
           u.contributesToLayout = true;
-          let p = c == null ? 0 : d - c.sprite.asset.height - StackedAdditionStack.STACK_SPACING;
-          if (u.setTarget(p, t)) {
-            f = true;
+          let targetY =
+            lastLayoutEntry == null
+              ? 0
+              : lastTargetY - lastLayoutEntry.sprite.asset.height - StackedAdditionStack.STACK_SPACING;
+          if (u.setTarget(targetY, currentTime)) {
+            changed = true;
           }
-          if (r && u.y.update(t)) {
-            f = true;
+          if (animating && u.y.update(currentTime)) {
+            changed = true;
           }
-          if (u.needsAnimationTick(t)) {
-            l = true;
+          if (u.needsAnimationTick(currentTime)) {
+            stillAnimating = true;
           }
-          d = p;
-          c = u;
+          lastTargetY = targetY;
+          lastLayoutEntry = u;
         } else if (u.contributesToLayout) {
           u.contributesToLayout = false;
-          if (u.freezePosition(t)) {
-            f = true;
+          if (u.freezePosition(currentTime)) {
+            changed = true;
           }
         }
-        o.push(u);
+        visibleEntries.push(u);
       }
-    if (o.length === 0) {
+    if (visibleEntries.length === 0) {
       this._layoutDirty = false;
       this._layoutAnimating = false;
       this._lastHadVisibleEntries = false;
       return roomObjectSprite.visible ? ((roomObjectSprite.visible = false), true) : false;
     }
-    for (let u of o)
+    for (let u of visibleEntries)
       stackedAdditionsBounds.add(
         u.sprite.offsetX,
         u.sprite.offsetY + Math.round(u.y.value) - u.sprite.asset.height,
@@ -180,37 +189,37 @@ var StackedAdditionStack = class StackedAdditionStack {
     bitmap_.lock();
     try {
       bitmap_.fillRect(bitmap_.rect, 0);
-      for (let u of o) this.drawEntry(u, stackedAdditionsBounds);
+      for (let u of visibleEntries) this.drawEntry(u, stackedAdditionsBounds);
     } finally {
       bitmap_.unlock();
     }
-    let _ = o[o.length - 1];
+    let topEntry = visibleEntries[visibleEntries.length - 1];
     roomObjectSprite.asset = this._bitmap_;
     roomObjectSprite.offsetX = stackedAdditionsBounds.minX;
-    roomObjectSprite.offsetY = a + stackedAdditionsBounds.minY;
-    roomObjectSprite.relativeDepth = _.sprite.relativeDepth;
+    roomObjectSprite.offsetY = stackBottomY + stackedAdditionsBounds.minY;
+    roomObjectSprite.relativeDepth = topEntry.sprite.relativeDepth;
     roomObjectSprite.alpha = 255;
     roomObjectSprite.visible = true;
     this._layoutDirty = false;
-    this._layoutAnimating = l;
+    this._layoutAnimating = stillAnimating;
     this._lastHadVisibleEntries = true;
-    return f;
+    return changed;
   }
   drawEntry(stackedAdditionEntry, stackedAdditionsBounds) {
     let asset = stackedAdditionEntry.sprite.asset;
-    let a = (stackedAdditionEntry.sprite.offsetX - stackedAdditionsBounds.minX) | 0;
-    let s =
+    let x = (stackedAdditionEntry.sprite.offsetX - stackedAdditionsBounds.minX) | 0;
+    let y =
       (stackedAdditionEntry.sprite.offsetY +
         Math.round(stackedAdditionEntry.y.value) -
         stackedAdditionsBounds.minY -
         asset.height) |
       0;
     if (stackedAdditionEntry.sprite.alpha >= 255 && stackedAdditionEntry.sprite.blendMode === BlendMode.NORMAL) {
-      this._bitmap_.copyPixels(asset, asset.rect, new FlashPoint(a, s), null, null, true);
+      this._bitmap_.copyPixels(asset, asset.rect, new FlashPoint(x, y), null, null, true);
       return;
     }
     let flashMatrix = new FlashMatrix();
-    flashMatrix.translate(a, s);
+    flashMatrix.translate(x, y);
     this._bitmap_.draw(
       asset,
       flashMatrix,
@@ -219,22 +228,22 @@ var StackedAdditionStack = class StackedAdditionStack {
     );
   }
   removeFinishedAdditions() {
-    let e = false;
+    let removed = false;
     for (let i = this._entries.length - 1; i >= 0; i--) {
-      let r = this._entries[i];
-      if (r.addition.isFinished) {
+      let entry = this._entries[i];
+      if (entry.addition.isFinished) {
         this._entries.splice(i, 1);
-        r.dispose();
-        e = true;
+        entry.dispose();
+        removed = true;
         this._layoutDirty = true;
       }
     }
-    return e;
+    return removed;
   }
-  ensureBitmap(e, t) {
-    if (!(this._bitmap_ != null && this._bitmap_.width === e && this._bitmap_.height === t)) {
+  ensureBitmap(width, height) {
+    if (!(this._bitmap_ != null && this._bitmap_.width === width && this._bitmap_.height === height)) {
       this.disposeBitmap();
-      this._bitmap_ = new BitmapData(e, t, true, 0);
+      this._bitmap_ = new BitmapData(width, height, true, 0);
     }
   }
   disposeBitmap() {
@@ -244,17 +253,17 @@ var StackedAdditionStack = class StackedAdditionStack {
     }
   }
   sortEntries() {
-    this._entries.sort((e, t) => {
-      if (e.layer < t.layer) return -1;
-      if (e.layer > t.layer) return 1;
-      if (e.stackOrder > t.stackOrder) return -1;
-      if (e.stackOrder < t.stackOrder) return 1;
-      if (e.createdAt < t.createdAt) return -1;
-      if (e.createdAt > t.createdAt) return 1;
-      if (e.configId < t.configId) return -1;
-      if (e.configId > t.configId) return 1;
-      let r = e.variableId.localeCompare(t.variableId);
-      return r !== 0 ? r : e.addition.id - t.addition.id;
+    this._entries.sort((first, second) => {
+      if (first.layer < second.layer) return -1;
+      if (first.layer > second.layer) return 1;
+      if (first.stackOrder > second.stackOrder) return -1;
+      if (first.stackOrder < second.stackOrder) return 1;
+      if (first.createdAt < second.createdAt) return -1;
+      if (first.createdAt > second.createdAt) return 1;
+      if (first.configId < second.configId) return -1;
+      if (first.configId > second.configId) return 1;
+      let variableOrder = first.variableId.localeCompare(second.variableId);
+      return variableOrder !== 0 ? variableOrder : first.addition.id - second.addition.id;
     });
   }
   sortEntriesIfNeeded() {
@@ -266,13 +275,13 @@ var StackedAdditionStack = class StackedAdditionStack {
     }
   }
   hasLayoutContributingAdditions() {
-    for (let e of this._entries) if (e.addition.contributesToStackLayout) return true;
+    for (let entry of this._entries) if (entry.addition.contributesToStackLayout) return true;
     return false;
   }
   refreshAnimationTickState() {
     this._requiresAnimationTick = false;
-    for (let e of this._entries)
-      if (e.addition.requiresAnimationTick) {
+    for (let entry of this._entries)
+      if (entry.addition.requiresAnimationTick) {
         this._requiresAnimationTick = true;
         return;
       }

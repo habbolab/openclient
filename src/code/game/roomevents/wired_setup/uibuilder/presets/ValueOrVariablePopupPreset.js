@@ -76,26 +76,34 @@ var ValueOrVariablePopupPreset = class ValueOrVariablePopupPreset extends WiredU
     );
     this._picker.configureExternalPopup(anchor, this._externalPopupContent, false);
   }
-  init(unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1, t, r) {
-    r |= 0;
+  init(
+    unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1,
+    initialVariableId,
+    sourceType,
+  ) {
+    sourceType |= 0;
     this._suppressCallbacks = true;
     try {
-      this._selectedSourceType = r | 0;
-      this._picker.init(unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1, t, r);
-      this._targetSelector?.select(r);
+      this._selectedSourceType = sourceType | 0;
+      this._picker.init(
+        unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1,
+        initialVariableId,
+        sourceType,
+      );
+      this._targetSelector?.select(sourceType);
     } finally {
       this._suppressCallbacks = false;
     }
     this.refreshSourceVisibility();
   }
-  reinitTargets(e, t) {
-    t |= 0;
+  reinitTargets(targetOptions, sourceType) {
+    sourceType |= 0;
     this._suppressCallbacks = true;
     try {
-      this._selectedSourceType = t | 0;
-      this._targetOptions = e == null ? [] : e.concat();
-      this.refreshTargetSelector(t);
-      this._picker.variableTarget = t;
+      this._selectedSourceType = sourceType | 0;
+      this._targetOptions = targetOptions == null ? [] : targetOptions.concat();
+      this.refreshTargetSelector(sourceType);
+      this._picker.variableTarget = sourceType;
     } finally {
       this._suppressCallbacks = false;
     }
@@ -107,13 +115,13 @@ var ValueOrVariablePopupPreset = class ValueOrVariablePopupPreset extends WiredU
     this._inputSourceControl = inputSourceControl;
     let sectionParam = new SectionParam();
     sectionParam.titleTextColor = this._presetWiredStyle.softTextColor;
-    for (let s of inputSourceControl.dualPickHeaderOptions) sectionParam.addHeaderOption(s);
-    let a = inputSourceControl.staticHeight(
+    for (let headerOption of inputSourceControl.dualPickHeaderOptions) sectionParam.addHeaderOption(headerOption);
+    let staticHeightPreset = inputSourceControl.staticHeight(
       this._presetWiredStyle.inputSourceListMinHeight + 2 * this._presetWiredStyle.LRContainerTopBottomPadding,
     );
     this._variableSourceSection = this._presetManager.createSection(
       ValueOrVariablePopupPreset.VARIABLE_SOURCE_TITLE,
-      a,
+      staticHeightPreset,
       sectionParam,
     );
     inputSourceControl.layoutRefreshCallback = () => this._variableSourceSection.refreshAlignments();
@@ -133,21 +141,21 @@ var ValueOrVariablePopupPreset = class ValueOrVariablePopupPreset extends WiredU
     this.resizeHeader();
     this.refreshSourceVisibility();
   }
-  updateReferenceVariableOnTargetState(e, t, r) {
+  updateReferenceVariableOnTargetState(selected, available, sourceLocked) {
     if (this._referenceOnTargetSupported) {
-      this._referenceOnTargetSelected = !!e;
-      this._referenceOnTargetAvailable = !!t;
-      this._referenceSourceLocked = !!r;
+      this._referenceOnTargetSelected = !!selected;
+      this._referenceOnTargetAvailable = !!available;
+      this._referenceSourceLocked = !!sourceLocked;
       this.applyReferenceVariableOnTargetState();
     }
   }
-  syncTarget(e) {
-    e |= 0;
+  syncTarget(sourceType) {
+    sourceType |= 0;
     this._suppressCallbacks = true;
     try {
-      this._selectedSourceType = e | 0;
-      this._targetSelector?.select(e);
-      this._picker.variableTarget = e;
+      this._selectedSourceType = sourceType | 0;
+      this._targetSelector?.select(sourceType);
+      this._picker.variableTarget = sourceType;
     } finally {
       this._suppressCallbacks = false;
     }
@@ -177,13 +185,13 @@ var ValueOrVariablePopupPreset = class ValueOrVariablePopupPreset extends WiredU
     return this._picker.selected;
   }
   get eligibleVariables() {
-    let e = [];
-    if (this._picker.filteredVariables == null) return e;
-    for (let t of this._picker.filteredVariables)
-      if (this._variableFilter == null || this._variableFilter(t)) {
-        e.push(t);
+    let variables = [];
+    if (this._picker.filteredVariables == null) return variables;
+    for (let variable of this._picker.filteredVariables)
+      if (this._variableFilter == null || this._variableFilter(variable)) {
+        variables.push(variable);
       }
-    return e;
+    return variables;
   }
   selectSilently(wiredVariable) {
     this._suppressCallbacks = true;
@@ -213,17 +221,17 @@ var ValueOrVariablePopupPreset = class ValueOrVariablePopupPreset extends WiredU
       this._onChangeVariable?.(this._picker.selected, false);
     }
   }
-  onVariableChanged = __name((e) => {
+  onVariableChanged = __name((variable) => {
     if (!this._suppressCallbacks) {
-      this._onChangeVariable?.(e, true);
-      if (e != null) {
+      this._onChangeVariable?.(variable, true);
+      if (variable != null) {
         this._picker.hideExpanded();
       }
     }
   }, "onVariableChanged");
-  onReferenceVariableOnTargetChanged = __name((e, t) => {
+  onReferenceVariableOnTargetChanged = __name((e, selected) => {
     if (!(this._suppressCallbacks || this._onReferenceOnTargetChange == null)) {
-      this._onReferenceOnTargetChange(t);
+      this._onReferenceOnTargetChange(selected);
     }
   }, "onReferenceVariableOnTargetChanged");
   applyReferenceVariableOnTargetState() {
@@ -244,13 +252,13 @@ var ValueOrVariablePopupPreset = class ValueOrVariablePopupPreset extends WiredU
       this._variableSourceSection.disabled = this._referenceSourceLocked;
     }
   }
-  refreshTargetSelector(e) {
-    let t = this._targetTitle != null && this._targetOptions != null && this._targetOptions.length > 1;
+  refreshTargetSelector(sourceType) {
+    let multipleTargets = this._targetTitle != null && this._targetOptions != null && this._targetOptions.length > 1;
     if (this._variableSourceSection != null) {
       if (this._targetSection != null) {
         this.removeTargetSection();
       }
-      if (!t) {
+      if (!multipleTargets) {
         if (this._targetSelector != null) {
           this._targetSelector.visible = false;
         }
@@ -259,29 +267,29 @@ var ValueOrVariablePopupPreset = class ValueOrVariablePopupPreset extends WiredU
       }
       if (this._targetSelector == null) {
         this._targetSelector = this._presetManager.createSourceTypeSelector(
-          new SourceTypeSelectorParam(this._targetOptions, this, e),
+          new SourceTypeSelectorParam(this._targetOptions, this, sourceType),
         );
         this._variableSourceSection.addHeaderOption(this._targetSelector);
       } else {
-        this._targetSelector.reinit(this._targetOptions, e);
+        this._targetSelector.reinit(this._targetOptions, sourceType);
       }
       this._targetSelector.visible = true;
       this.applyReferenceVariableOnTargetState();
       return;
     }
-    if (!t) {
+    if (!multipleTargets) {
       this.removeTargetSection();
       return;
     }
     if (this._targetSection == null) {
       this._targetSelector = this._presetManager.createSourceTypeSelector(
-        new SourceTypeSelectorParam(this._targetOptions, this, e),
+        new SourceTypeSelectorParam(this._targetOptions, this, sourceType),
       );
       this._targetSection = this._presetManager.createSection(this._targetTitle, this._targetSelector);
       this._targetSection.splitterVisible = false;
       this._externalPopupContent.addListItemAt(this._targetSection.window, 0);
     } else {
-      this._targetSelector.reinit(this._targetOptions, e);
+      this._targetSelector.reinit(this._targetOptions, sourceType);
     }
     this.applyReferenceVariableOnTargetState();
   }
@@ -306,35 +314,35 @@ var ValueOrVariablePopupPreset = class ValueOrVariablePopupPreset extends WiredU
     }
   }
   static isEffectivelyAvailable(windowModel) {
-    let t = windowModel;
-    for (; t != null;) {
-      if (!t.visible || !t.isEnabled()) return false;
-      if (t === t.desktop) return true;
-      t = t.parent;
+    let current = windowModel;
+    for (; current != null;) {
+      if (!current.visible || !current.isEnabled()) return false;
+      if (current === current.desktop) return true;
+      current = current.parent;
     }
     return false;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._picker.width = e | 0;
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._picker.width = width | 0;
     this.resizeHeader();
   }
   get window() {
     return this._picker.window;
   }
   get childPresets() {
-    let e = [];
-    for (let t of [
+    let presets = [];
+    for (let preset of [
       this._targetSection,
       this._variableSourceContainer,
       this._variableSourceSplitter,
       this._referenceOnTargetContainer,
       this._referenceOnTargetSplitter,
     ])
-      if (t != null) {
-        e.push(t);
+      if (preset != null) {
+        presets.push(preset);
       }
-    return e;
+    return presets;
   }
   dispose() {
     if (!this.disposed) {

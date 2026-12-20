@@ -3,9 +3,9 @@ var WiredGetVariablesForObjectMessageComposer = class {
     __name(this, "WiredGetVariablesForObjectMessageComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(variableTarget, objectId) {
+    this._data.push(variableTarget);
+    this._data.push(objectId);
   }
   get disposed() {
     return false;

@@ -3,11 +3,11 @@ var SetChestOptionsMessageComposer = class {
     __name(this, "SetChestOptionsMessageComposer");
   }
   _data = [];
-  constructor(e, t, r, a) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
-    this._data.push(a);
+  constructor(chestId, locked, autoLock, capacity) {
+    this._data.push(chestId);
+    this._data.push(locked);
+    this._data.push(autoLock);
+    this._data.push(capacity);
   }
   get disposed() {
     return false;

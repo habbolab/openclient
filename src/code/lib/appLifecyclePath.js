@@ -4,17 +4,17 @@ function installAppLifecycleBridge() {
   if (typeof window > "u") return () => {};
   let urlSearchParams = new URLSearchParams(window.location.search);
   if (urlSearchParams.get("habbo_air_host") !== "app") return () => {};
-  let e = urlSearchParams.get(launchTokenParam) ?? "";
+  let launchToken = urlSearchParams.get(launchTokenParam) ?? "";
   let url = new URL(appLifecyclePath, window.location.href);
-  let r = false;
-  let a = false;
-  let s = 0;
-  let o = false;
-  let d = __name(() => {
-    if (!a) {
-      a = true;
-      r = true;
-      window.clearInterval(s);
+  let closed = false;
+  let staleClosed = false;
+  let heartbeatTimer = 0;
+  let disposed = false;
+  let closeStaleLaunch = __name(() => {
+    if (!staleClosed) {
+      staleClosed = true;
+      closed = true;
+      window.clearInterval(heartbeatTimer);
       console.warn("[HabboAirLauncher] Closing stale app window after a newer launch claimed the lifecycle.");
       try {
         window.close();
@@ -26,48 +26,48 @@ function installAppLifecycleBridge() {
       }, 50);
     }
   }, "closeStaleLaunch");
-  let c = __name((l) => {
+  let sendSignal = __name((action) => {
     let url2 = new URL(url);
-    url2.searchParams.set("action", l);
-    if (e !== "") {
-      url2.searchParams.set(launchTokenParam, e);
+    url2.searchParams.set("action", action);
+    if (launchToken !== "") {
+      url2.searchParams.set(launchTokenParam, launchToken);
     }
-    if (l === "close" && typeof navigator.sendBeacon == "function") {
+    if (action === "close" && typeof navigator.sendBeacon == "function") {
       navigator.sendBeacon(url2, "");
       return;
     }
-    fetch(url2, { method: "POST", cache: "no-store", keepalive: l === "close" })
-      .then(async (_) => {
-        if (!_.ok && _.status !== 409) return;
-        let u = null;
+    fetch(url2, { method: "POST", cache: "no-store", keepalive: action === "close" })
+      .then(async (response) => {
+        if (!response.ok && response.status !== 409) return;
+        let body = null;
         try {
-          u = await _.json();
+          body = await response.json();
         } catch {
-          u = null;
+          body = null;
         }
-        if (_.status === 409 || u?.stale === true) {
-          d();
+        if (response.status === 409 || body?.stale === true) {
+          closeStaleLaunch();
         }
       })
       .catch(() => {});
   }, "sendSignal");
-  c("open");
-  s = window.setInterval(() => {
-    c("heartbeat");
+  sendSignal("open");
+  heartbeatTimer = window.setInterval(() => {
+    sendSignal("heartbeat");
   }, 2e3);
-  let f = __name(() => {
-    if (!r) {
-      r = true;
-      window.clearInterval(s);
-      if (!o) {
-        c("close");
+  let closeLifecycle = __name(() => {
+    if (!closed) {
+      closed = true;
+      window.clearInterval(heartbeatTimer);
+      if (!disposed) {
+        sendSignal("close");
       }
     }
   }, "stopHeartbeat");
-  window.addEventListener("pagehide", f, { once: true });
-  window.addEventListener("beforeunload", f, { once: true });
+  window.addEventListener("pagehide", closeLifecycle, { once: true });
+  window.addEventListener("beforeunload", closeLifecycle, { once: true });
   return () => {
-    o = true;
+    disposed = true;
   };
 }
 __name(installAppLifecycleBridge, "installAppLifecycleBridge");

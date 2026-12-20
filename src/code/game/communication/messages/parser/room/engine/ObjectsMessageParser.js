@@ -10,13 +10,13 @@ var ObjectsMessageParser = class {
   getObjectCount() {
     return this._objects.length;
   }
-  getObject(e) {
-    if (e < 0 || e >= this.getObjectCount()) return null;
-    let t = this._objects[e] ?? null;
-    if (t) {
-      t.setReadOnly();
+  getObject(index) {
+    if (index < 0 || index >= this.getObjectCount()) return null;
+    let object = this._objects[index] ?? null;
+    if (object) {
+      object.setReadOnly();
     }
-    return t;
+    return object;
   }
   parse(wrapper) {
     if (!wrapper) return false;
@@ -26,10 +26,10 @@ var ObjectsMessageParser = class {
     for (let i = 0; i < count; i++) habboMap.add(wrapper.readInteger(), wrapper.readString());
     let count2 = wrapper.readInteger();
     for (let i = 0; i < count2; i++) {
-      let o = ObjectDataParser.parseObjectData(wrapper);
-      if (o) {
-        o.ownerName = habboMap.getValue(o.ownerId) ?? "";
-        this._objects.push(o);
+      let objectData = ObjectDataParser.parseObjectData(wrapper);
+      if (objectData) {
+        objectData.ownerName = habboMap.getValue(objectData.ownerId) ?? "";
+        this._objects.push(objectData);
       }
     }
     return true;

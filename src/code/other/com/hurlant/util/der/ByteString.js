@@ -4,10 +4,10 @@ var ByteString = class extends ByteArray {
   }
   _typeTag;
   _derLength;
-  constructor(e = 4, t = 0) {
+  constructor(typeTag = 4, derLength = 0) {
     super();
-    this._typeTag = e >>> 0;
-    this._derLength = t >>> 0;
+    this._typeTag = typeTag >>> 0;
+    this._derLength = derLength >>> 0;
   }
   getLength() {
     return this._derLength;

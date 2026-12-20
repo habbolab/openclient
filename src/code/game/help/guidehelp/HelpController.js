@@ -45,24 +45,24 @@ var HelpController = class {
   }
   showPendingTicket(pendingGuideTicket) {
     if (this._habboHelp == null) return;
-    let t = "";
-    if (pendingGuideTicket.isGuide) t = "pending_guide_session";
+    let windowName = "";
+    if (pendingGuideTicket.isGuide) windowName = "pending_guide_session";
     else
       switch (pendingGuideTicket.type) {
         case GuideTicketType.NEW_USER_TOUR:
         case GuideTicketType.USER_TOUR:
-          t = "pending_tour_request";
+          windowName = "pending_tour_request";
           break;
         case GuideTicketType.INSTRUCTIONS:
-          t = "pending_instructions_request";
+          windowName = "pending_instructions_request";
           break;
         case GuideTicketType.BULLY_REPORT:
-          t = "pending_bully_request";
+          windowName = "pending_bully_request";
           break;
         default:
           return;
       }
-    this._pendingRequestWindow = this._habboHelp.getXmlWindow(t);
+    this._pendingRequestWindow = this._habboHelp.getXmlWindow(windowName);
     if (
       this._pendingRequestWindow != null &&
       (this._pendingRequestWindow.center(),
@@ -99,11 +99,11 @@ var HelpController = class {
       }
     }
   }
-  windowEventProcedure = __name((e, t) => {
-    if (this._disposed || e.type !== WindowMouseEvent.CLICK) return;
+  windowEventProcedure = __name((windowEvent, windowModel) => {
+    if (this._disposed || windowEvent.type !== WindowMouseEvent.CLICK) return;
     let habboHelp = this._habboHelp;
     if (habboHelp != null)
-      switch (t.name) {
+      switch (windowModel.name) {
         case "header_button_close":
           this.closeWindow();
           break;
@@ -158,33 +158,33 @@ var HelpController = class {
     this._tourPopup?.dispose();
     this._tourPopup = null;
   }
-  tourPopupEventProcedure = __name((e, t) => {
-    if (this._disposed || e.type !== WindowMouseEvent.CLICK) return;
+  tourPopupEventProcedure = __name((windowEvent, windowModel) => {
+    if (this._disposed || windowEvent.type !== WindowMouseEvent.CLICK) return;
     let habboHelp = this._habboHelp;
     if (habboHelp == null) return;
-    let a = Math.trunc((this._tourPopupShowTime - getTimer()) / 1e3);
-    switch (t.name) {
+    let elapsedSeconds = Math.trunc((this._tourPopupShowTime - getTimer()) / 1e3);
+    switch (windowModel.name) {
       case "refuse_tour":
-        habboHelp.tracking?.trackEventLog("Help", "", "tour.new_user.cancel", "", a);
+        habboHelp.tracking?.trackEventLog("Help", "", "tour.new_user.cancel", "", elapsedSeconds);
         habboHelp.trackGoogle("newbieTourWindow", "click_refuseTour");
         this.closeTourPopup();
         break;
       case "header_button_close":
-        habboHelp.tracking?.trackEventLog("Help", "", "tour.new_user.dismiss", "", a);
+        habboHelp.tracking?.trackEventLog("Help", "", "tour.new_user.dismiss", "", elapsedSeconds);
         habboHelp.trackGoogle("newbieTourWindow", "click_closeWindow");
         this.closeTourPopup();
         break;
       case "take_tour":
         this._guideHelp?.createHelpRequest(GuideTicketType.NEW_USER_TOUR);
-        habboHelp.tracking?.trackEventLog("Help", "", "tour.new_user.accept", "", a);
+        habboHelp.tracking?.trackEventLog("Help", "", "tour.new_user.accept", "", elapsedSeconds);
         habboHelp.trackGoogle("newbieTourWindow", "click_acceptTour");
         this.closeTourPopup();
         break;
     }
   }, "tourPopupEventProcedure");
-  onPendingReuqestEvent = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK)
-      switch (t.name) {
+  onPendingReuqestEvent = __name((windowEvent, windowModel) => {
+    if (windowEvent.type === WindowMouseEvent.CLICK)
+      switch (windowModel.name) {
         case "header_button_close":
         case "close_button":
           this._pendingRequestWindow?.dispose();

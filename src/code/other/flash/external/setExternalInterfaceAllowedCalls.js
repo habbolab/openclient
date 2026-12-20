@@ -1,6 +1,6 @@
 var externalInterfaceAllowedCalls = new Set();
 var externalInterfaceRegisteredCallbacks = new Set();
-function setExternalInterfaceAllowedCalls(i) {
-  externalInterfaceAllowedCalls = new Set(i);
+function setExternalInterfaceAllowedCalls(calls) {
+  externalInterfaceAllowedCalls = new Set(calls);
 }
 __name(setExternalInterfaceAllowedCalls, "setExternalInterfaceAllowedCalls");

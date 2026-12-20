@@ -3,9 +3,9 @@ var MoveWallItemMessageComposer = class {
     __name(this, "MoveWallItemMessageComposer");
   }
   _data = [];
-  constructor(e, t, r) {
-    this._data.push(e);
-    this._data.push(r);
+  constructor(objectId, objectCategory, wallLocation) {
+    this._data.push(objectId);
+    this._data.push(wallLocation);
   }
   getMessageArray() {
     return this._data ?? [];

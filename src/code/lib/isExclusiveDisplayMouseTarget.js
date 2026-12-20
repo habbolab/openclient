@@ -1,10 +1,10 @@
-function isExclusiveDisplayMouseTarget(i) {
-  let e = i;
-  for (; e != null;) {
-    if (e.usesExclusiveLauncherDisplayMouseBridge?.() === true) return true;
-    let name = e.constructor?.name ?? "";
+function isExclusiveDisplayMouseTarget(target) {
+  let current = target;
+  for (; current != null;) {
+    if (current.usesExclusiveLauncherDisplayMouseBridge?.() === true) return true;
+    let name = current.constructor?.name ?? "";
     if (name.endsWith("ChatBubble") || name.endsWith("PooledChatBubble")) return true;
-    e = e.parent ?? null;
+    current = current.parent ?? null;
   }
   return false;
 }

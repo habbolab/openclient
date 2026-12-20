@@ -65,8 +65,8 @@ var UserListWidget = class {
   get landingView() {
     return this._landingView;
   }
-  getText(e) {
-    return "${" + e + "}";
+  getText(key) {
+    return "${" + key + "}";
   }
   set avatarOffsetsY(avatarOffsetsY) {
     this._avatarOffsetsY = avatarOffsetsY;
@@ -78,89 +78,89 @@ var UserListWidget = class {
     this._startOffset = startOffset;
   }
   refreshList() {
-    let e = this._startOffset;
+    let offsetX = this._startOffset;
     for (let i = 0; i < 10; i++) {
-      let r = this.getAvatarContainer(i);
-      if (r == null) {
-        r = this.createAvatarContainer(i);
-        this._container?.addChild(r);
-        r.x = e;
-        e += r.width;
+      let avatarContainer = this.getAvatarContainer(i);
+      if (avatarContainer == null) {
+        avatarContainer = this.createAvatarContainer(i);
+        this._container?.addChild(avatarContainer);
+        avatarContainer.x = offsetX;
+        offsetX += avatarContainer.width;
       }
-      let a = this.users?.[i] ?? null;
-      r.visible = a != null;
-      if (a != null) {
-        let widget = r.findChildByName("avatar_image_widget")?.widget;
+      let user = this.users?.[i] ?? null;
+      avatarContainer.visible = user != null;
+      if (user != null) {
+        let widget = avatarContainer.findChildByName("avatar_image_widget")?.widget;
         if (widget != null) {
-          widget.figure = a.figure;
+          widget.figure = user.figure;
         }
       }
     }
   }
-  getAvatarContainer(e) {
-    return this._container?.getChildByID(e);
+  getAvatarContainer(index) {
+    return this._container?.getChildByID(index);
   }
-  createAvatarContainer(e) {
+  createAvatarContainer(index) {
     let xmlWindow = this._landingView?.getXmlWindow("user_entry");
-    this.setupVariation(xmlWindow, e);
+    this.setupVariation(xmlWindow, index);
     xmlWindow.procedure = this.onEntry;
-    xmlWindow.id = e;
-    if (this._avatarContainerWidths.length > e) {
-      xmlWindow.width = this._avatarContainerWidths[e] ?? xmlWindow.width;
+    xmlWindow.id = index;
+    if (this._avatarContainerWidths.length > index) {
+      xmlWindow.width = this._avatarContainerWidths[index] ?? xmlWindow.width;
     }
     let childByName = xmlWindow.findChildByName("extra_link_region");
     if (childByName != null) {
       childByName.visible = this.hasExtraLink();
       childByName.procedure = this.onExtraLink;
-      childByName.id = e;
+      childByName.id = index;
     }
     return xmlWindow;
   }
-  setupVariation(e, t) {
-    let widget = e.findChildByName("avatar_image_widget")?.widget;
-    let s = this._avatarOffsetsY[t] ?? 0;
-    e.y += s + 70;
-    if (s < 0) {
-      e.height += -s;
+  setupVariation(entryWindow, index) {
+    let widget = entryWindow.findChildByName("avatar_image_widget")?.widget;
+    let offsetY = this._avatarOffsetsY[index] ?? 0;
+    entryWindow.y += offsetY + 70;
+    if (offsetY < 0) {
+      entryWindow.height += -offsetY;
     }
     if (widget != null) {
-      widget.direction = this._avatarDirections[t] ?? ImageDirectionEnum.SOUTH_EAST;
+      widget.direction = this._avatarDirections[index] ?? ImageDirectionEnum.SOUTH_EAST;
     }
-    let childByName = e.findChildByName("extra_link_region");
+    let childByName = entryWindow.findChildByName("extra_link_region");
     if (childByName != null) {
-      childByName.y -= s;
+      childByName.y -= offsetY;
     }
   }
   getEntry(windowModel) {
-    let t = windowModel.id;
-    return this.users?.[t] ?? null;
+    let index = windowModel.id;
+    return this.users?.[index] ?? null;
   }
-  onEntry = __name((e, t) => {
-    let entry = this.getEntry(t);
+  onEntry = __name((event, target) => {
+    let entry = this.getEntry(target);
     if (entry != null)
-      switch (e.type) {
+      switch (event.type) {
         case WindowMouseEvent.CLICK:
           this._landingView?.send(new GetExtendedProfileMessageComposer(entry.userId));
           break;
         case WindowMouseEvent.OVER:
-          this.showPopup(entry, t);
+          this.showPopup(entry, target);
           break;
         case WindowMouseEvent.OUT:
           this.backToDefaultPopup();
           break;
       }
   }, "onEntry");
-  onExtraLink = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
-      let entry = this.getEntry(t);
+  onExtraLink = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK) {
+      let entry = this.getEntry(target);
       if (entry != null) {
         this.extraLinkClicked(entry);
       }
       return;
     }
-    let parent = t.parent;
+    let parent = target.parent;
     if (parent != null) {
-      this.onEntry(e, parent);
+      this.onEntry(event, parent);
     }
   }, "onExtraLink");
   showPopup(hallOfFameEntryData, windowModel) {
@@ -179,10 +179,10 @@ var UserListWidget = class {
   }
   backToDefaultPopup() {
     if ((this.users?.length ?? 0) > 0) {
-      let e = this.users?.[0] ?? null;
+      let firstUser = this.users?.[0] ?? null;
       let childByID = this._container?.getChildByID(0);
-      if (e != null && childByID != null) {
-        this.showPopup(e, childByID);
+      if (firstUser != null && childByID != null) {
+        this.showPopup(firstUser, childByID);
       }
     } else if (this._popup != null) {
       this._popup.visible = false;

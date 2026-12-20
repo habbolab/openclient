@@ -45,15 +45,15 @@ var MyReportStatus = class MyReportStatus {
     this._window.center();
     this._window.procedure = this.windowEventHandler;
     this.createTable();
-    let t = ClassUtils.getParserAs(myCfhReportStatusMessageEvent, MyCfhReportStatusMessageParser);
-    if (t != null) {
-      this.setTableObjects(t?.messages ?? null);
+    let parser = ClassUtils.getParserAs(myCfhReportStatusMessageEvent, MyCfhReportStatusMessageParser);
+    if (parser != null) {
+      this.setTableObjects(parser?.messages ?? null);
     }
   }
   createTable() {
     if (this._window == null || this._habboHelp?.windowManager == null || this.reportsTableContainer == null) return;
     this._tableView = new TableView(this._habboHelp.windowManager, this.reportsTableContainer);
-    let e = [
+    let columns = [
       new TableColumn(
         MyReportStatus.COLUMN_REPORT_DATE,
         this.localize("report.status.col.report_date"),
@@ -79,33 +79,35 @@ var MyReportStatus = class MyReportStatus {
         TextFieldAutoSize.LEFT,
       ),
     ];
-    this._tableView.initialize(e, true, false);
+    this._tableView.initialize(columns, true, false);
     this._tableView.onRowHoveredCallback = this.onRowHover;
   }
-  setTableObjects(e) {
+  setTableObjects(messages) {
     if (this._tableView == null) return;
-    let r = [...(e ?? [])]
-      .sort((a, s) => (a.creationTime > s.creationTime ? -1 : a.creationTime < s.creationTime ? 1 : 0))
-      .map((a) => new ReportStatusTableObject(this, a));
-    this._tableView.setObjects(r);
+    let tableObjects = [...(messages ?? [])]
+      .sort((messageA, messageB) =>
+        messageA.creationTime > messageB.creationTime ? -1 : messageA.creationTime < messageB.creationTime ? 1 : 0,
+      )
+      .map((message) => new ReportStatusTableObject(this, message));
+    this._tableView.setObjects(tableObjects);
   }
-  localize(e, t) {
-    return this._habboHelp?.localization?.getLocalization(e, t ?? e) ?? t ?? e;
+  localize(key, defaultValue) {
+    return this._habboHelp?.localization?.getLocalization(key, defaultValue ?? key) ?? defaultValue ?? key;
   }
   clickInfoButton(reportStatusTableObject) {
     this._infoPinned = !this._infoPinned;
     this.setFocusRow(this._infoPinned ? reportStatusTableObject : null);
   }
-  windowEventHandler = __name((e, t) => {
-    if (!(this._disposed || this._window == null || e.type !== WindowMouseEvent.CLICK || t == null)) {
-      if (t.name === "header_button_close") {
+  windowEventHandler = __name((event, target) => {
+    if (!(this._disposed || this._window == null || event.type !== WindowMouseEvent.CLICK || target == null)) {
+      if (target.name === "header_button_close") {
         this.dispose();
       }
     }
   }, "windowEventHandler");
-  onRowHover = __name((e) => {
-    if (e != null && this._shownObject !== e && this._infoPinned) {
-      this.setFocusRow(e);
+  onRowHover = __name((reportStatusTableObject) => {
+    if (reportStatusTableObject != null && this._shownObject !== reportStatusTableObject && this._infoPinned) {
+      this.setFocusRow(reportStatusTableObject);
     }
   }, "onRowHover");
   setFocusRow(shownObject) {
@@ -123,31 +125,31 @@ var MyReportStatus = class MyReportStatus {
   refreshBubbleUI() {
     if (this._shownObject == null) return;
     let message = this._shownObject.message;
-    let t = message.appealStatus !== CfhReportMessage.APPEAL_STATUS_NONE;
-    let r = t ? message.appealResolutionTime !== -1 : message.closeTime !== -1;
-    let a = t
-      ? r
+    let appealed = message.appealStatus !== CfhReportMessage.APPEAL_STATUS_NONE;
+    let resolved = appealed ? message.appealResolutionTime !== -1 : message.closeTime !== -1;
+    let decisionDate = appealed
+      ? resolved
         ? formatReportStatusDate(message.appealResolutionTime)
         : "-"
-      : r
+      : resolved
         ? formatReportStatusDate(message.closeTime)
         : "-";
-    let s = t ? "report.status.info.appealed" : "report.status.info.reported";
-    let o = "";
-    if (r) {
-      o = message.sanctioned ? "report.status.info.action" : "report.status.info.no_action";
+    let createdKey = appealed ? "report.status.info.appealed" : "report.status.info.reported";
+    let actionKey = "";
+    if (resolved) {
+      actionKey = message.sanctioned ? "report.status.info.action" : "report.status.info.no_action";
       this.actionDescText.text = this.localize(
         this.getActionExplanation(message.sanctioned, message.sanctionGivenByAutoModeration, message.appealStatus),
       );
     } else {
-      o = "report.status.info.sanction_pending";
+      actionKey = "report.status.info.sanction_pending";
       this.actionDescText.text = "";
     }
-    this.actionText.text = this.localize(o);
-    this.createdKeyText.text = this.localize(s);
-    this.reportedDateText.text = formatReportStatusDate(t ? message.appealCreationTime : message.creationTime);
-    this.decisionDateText.text = a;
-    if (message.appealStatus === CfhReportMessage.APPEAL_STATUS_NONE && r && !message.sanctioned) {
+    this.actionText.text = this.localize(actionKey);
+    this.createdKeyText.text = this.localize(createdKey);
+    this.reportedDateText.text = formatReportStatusDate(appealed ? message.appealCreationTime : message.creationTime);
+    this.decisionDateText.text = decisionDate;
+    if (message.appealStatus === CfhReportMessage.APPEAL_STATUS_NONE && resolved && !message.sanctioned) {
       this.appealButton?.enable();
     } else {
       this.appealButton?.disable();
@@ -166,27 +168,27 @@ var MyReportStatus = class MyReportStatus {
         this.sanctionInfoText.addEventListener(WindowLinkEvent.WINDOW_EVENT_LINK, this.onClickHtmlLink);
       } else this.sanctionInfoText.text = "";
   }
-  onClickHtmlLink = __name((e) => {
-    if (e instanceof WindowLinkEvent) {
-      HabboWebTools.openWebPageAndMinimizeClient(e.link);
+  onClickHtmlLink = __name((event) => {
+    if (event instanceof WindowLinkEvent) {
+      HabboWebTools.openWebPageAndMinimizeClient(event.link);
     }
   }, "onClickHtmlLink");
-  onClickAppeal = __name((e) => {
+  onClickAppeal = __name((event) => {
     if (this._shownObject != null) {
       this._habboHelp?.sendMessage(new AppealCfhMessageComposer(this._shownObject.message.id));
       this.appealButton?.disable();
     }
   }, "onClickAppeal");
-  getActionExplanation(e, t, r) {
-    return r === CfhReportMessage.APPEAL_STATUS_ACTION
+  getActionExplanation(sanctioned, autoModerated, appealStatus) {
+    return appealStatus === CfhReportMessage.APPEAL_STATUS_ACTION
       ? "report.status.info.appeal.action"
-      : r === CfhReportMessage.APPEAL_STATUS_NO_ACTION
+      : appealStatus === CfhReportMessage.APPEAL_STATUS_NO_ACTION
         ? "report.status.info.appeal.no_action"
-        : t
-          ? e
+        : autoModerated
+          ? sanctioned
             ? "report.status.info.auto_moderated.action"
             : "report.status.info.auto_moderated.no_action"
-          : e
+          : sanctioned
             ? "report.status.info.manually_moderated.action"
             : "report.status.info.manually_moderated.no_action";
   }

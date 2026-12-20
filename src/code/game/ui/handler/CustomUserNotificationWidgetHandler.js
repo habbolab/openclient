@@ -62,8 +62,8 @@ var CustomUserNotificationWidgetHandler = class {
   get disposed() {
     return this._previewerDisposed;
   }
-  onFurnitureUsageRequirementMissingMessage = __name((e) => {
-    let code = e.getParser().code;
+  onFurnitureUsageRequirementMissingMessage = __name((event) => {
+    let code = event.getParser().code;
     if (this._widget != null)
       switch (code) {
         case 1:

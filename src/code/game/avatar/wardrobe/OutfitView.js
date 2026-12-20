@@ -13,7 +13,7 @@ var OutfitView = class {
   _gradientColor = 0;
   _activeGradientColor = 0;
   _active = false;
-  constructor(windowManager, assetSource, r) {
+  constructor(windowManager, assetSource, hasFigure) {
     this._assetSource = assetSource;
     this._windowManager = windowManager;
     let assetByName = this._assetSource.getAssetByName("Outfit");
@@ -25,7 +25,7 @@ var OutfitView = class {
       if (this._gradient != null) {
         this._gradient.visible = false;
       }
-      if (!r) {
+      if (!hasFigure) {
         this._button?.disable();
       }
     }
@@ -43,9 +43,9 @@ var OutfitView = class {
     if (this._bitmap_2 == null) return;
     this._bitmap_2.bitmap?.dispose();
     this._bitmap_2.bitmap = new BitmapData(this._bitmap_2.width, this._bitmap_2.height, true, 16777215);
-    let t = Math.floor((this._bitmap_2.width - bitmapData.width) / 2);
-    let r = this._bitmap_2.height - bitmapData.height;
-    this._bitmap_2.bitmap.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(t, r));
+    let offsetX = Math.floor((this._bitmap_2.width - bitmapData.width) / 2);
+    let offsetY = this._bitmap_2.height - bitmapData.height;
+    this._bitmap_2.bitmap.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(offsetX, offsetY));
   }
   setColors(bgColor, activeBgColor, gradientColor, activeGradientColor) {
     this._bgColor = bgColor;

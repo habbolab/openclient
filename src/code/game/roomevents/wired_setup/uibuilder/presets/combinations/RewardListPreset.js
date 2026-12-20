@@ -11,8 +11,8 @@ var RewardListPreset = class extends WiredUIPreset {
   _maxRewards = 0;
   _probabilityEnabled = true;
   _expectedWidth = 0;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
   setupPreset(maxRewards, displayedRewards) {
     this._maxRewards = maxRewards;
@@ -37,32 +37,34 @@ var RewardListPreset = class extends WiredUIPreset {
     this.setDisplayedRewards(displayedRewards);
     this._displayedRewards = displayedRewards;
   }
-  setDisplayedRewards(e) {
-    let t = Math.max(0, Math.min(this._maxRewards, e));
-    if (t !== this._displayedRewards) {
-      if (t > this._displayedRewards)
-        for (let i = this._displayedRewards; i < t; i += 1) {
-          let a = this._rows[i];
-          this._rowsList.addListItem(a.window);
+  setDisplayedRewards(displayedRewards) {
+    let clampedRewards = Math.max(0, Math.min(this._maxRewards, displayedRewards));
+    if (clampedRewards !== this._displayedRewards) {
+      if (clampedRewards > this._displayedRewards)
+        for (let i = this._displayedRewards; i < clampedRewards; i += 1) {
+          let rewardRow = this._rows[i];
+          this._rowsList.addListItem(rewardRow.window);
           if (this._expectedWidth > 0) {
-            a.resizeToWidth(this._expectedWidth);
+            rewardRow.resizeToWidth(this._expectedWidth);
           }
         }
-      else for (let i = this._displayedRewards - 1; i >= t; i -= 1) this._rowsList.removeListItem(this._rows[i].window);
-      this._displayedRewards = t;
+      else
+        for (let i = this._displayedRewards - 1; i >= clampedRewards; i -= 1)
+          this._rowsList.removeListItem(this._rows[i].window);
+      this._displayedRewards = clampedRewards;
     }
   }
   get displayedRewards() {
     return this._displayedRewards;
   }
-  getRow(e) {
-    return this._rows[e];
+  getRow(index) {
+    return this._rows[index];
   }
   setProbabilityEnabled(probabilityEnabled) {
     if (this._probabilityEnabled !== probabilityEnabled) {
       this._probabilityEnabled = probabilityEnabled;
       this._probabilityHeader.disabled = !probabilityEnabled;
-      for (let t of this._rows) t.setProbabilityVisible(probabilityEnabled);
+      for (let rewardRow of this._rows) rewardRow.setProbabilityVisible(probabilityEnabled);
     }
   }
   resizeToWidth(expectedWidth) {

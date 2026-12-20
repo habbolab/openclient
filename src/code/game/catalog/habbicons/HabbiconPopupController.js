@@ -1,27 +1,27 @@
 var HabbiconPopupController = class HabbiconPopupController {
-  constructor(e, actionClickedCallback, buyClickedCallback, onHide, extraHitTest, configuration, localization) {
+  constructor(window, actionClickedCallback, buyClickedCallback, onHide, extraHitTest, configuration, localization) {
     this._actionClickedCallback = actionClickedCallback;
     this._buyClickedCallback = buyClickedCallback;
     this._onHide = onHide;
     this._extraHitTest = extraHitTest;
     this._configuration = configuration;
     this._localization = localization;
-    this._habbiconPopupLayer = e.findChildByName("habbicon_popup_layer");
-    this._popup = e.findChildByName("habbicon_item_popup");
-    this._habbiconPopupContentList = e.findChildByName("habbicon_popup_content_list");
-    this._habbiconPopupBackground = e.findChildByName("habbicon_popup_background");
-    this._popupTitle = e.findChildByName("habbicon_popup_title");
-    this._habbiconPopupDescription = e.findChildByName("habbicon_popup_description");
-    this._habbiconPopupActionRow = e.findChildByName("habbicon_popup_action_row");
-    this._habbiconPopupActionButton = e.findChildByName("habbicon_popup_action_button");
-    this._habbiconPopupBottomBar = e.findChildByName("habbicon_popup_bottom_bar");
-    this._habbiconPopupPrice = e.findChildByName("habbicon_popup_price");
-    this._habbiconPopupCurrencyIcon = e.findChildByName("habbicon_popup_credits_row");
-    this._habbiconPopupActivityPointsRow = e.findChildByName("habbicon_popup_activity_points_row");
-    this._habbiconPopupActivityPoints = e.findChildByName("habbicon_popup_activity_points");
-    this._habbiconPopupActivityPointsIcon = e.findChildByName("habbicon_popup_activity_points_icon");
-    this._habbiconPopupCreditsIcon = e.findChildByName("habbicon_popup_currency_icon");
-    this._habbiconPopupBuyButton = e.findChildByName("habbicon_popup_buy_button");
+    this._habbiconPopupLayer = window.findChildByName("habbicon_popup_layer");
+    this._popup = window.findChildByName("habbicon_item_popup");
+    this._habbiconPopupContentList = window.findChildByName("habbicon_popup_content_list");
+    this._habbiconPopupBackground = window.findChildByName("habbicon_popup_background");
+    this._popupTitle = window.findChildByName("habbicon_popup_title");
+    this._habbiconPopupDescription = window.findChildByName("habbicon_popup_description");
+    this._habbiconPopupActionRow = window.findChildByName("habbicon_popup_action_row");
+    this._habbiconPopupActionButton = window.findChildByName("habbicon_popup_action_button");
+    this._habbiconPopupBottomBar = window.findChildByName("habbicon_popup_bottom_bar");
+    this._habbiconPopupPrice = window.findChildByName("habbicon_popup_price");
+    this._habbiconPopupCurrencyIcon = window.findChildByName("habbicon_popup_credits_row");
+    this._habbiconPopupActivityPointsRow = window.findChildByName("habbicon_popup_activity_points_row");
+    this._habbiconPopupActivityPoints = window.findChildByName("habbicon_popup_activity_points");
+    this._habbiconPopupActivityPointsIcon = window.findChildByName("habbicon_popup_activity_points_icon");
+    this._habbiconPopupCreditsIcon = window.findChildByName("habbicon_popup_currency_icon");
+    this._habbiconPopupBuyButton = window.findChildByName("habbicon_popup_buy_button");
     this._habbiconPopupActionButton?.addEventListener(WindowMouseEvent.CLICK, this.onPopupActionButtonClicked);
     this._habbiconPopupBuyButton?.addEventListener(WindowMouseEvent.CLICK, this.onPopupBuyClicked);
     this.hide(false);
@@ -64,13 +64,13 @@ var HabbiconPopupController = class HabbiconPopupController {
       this._ignoreClicksUntil = (getTimer() + 75) | 0;
     }
   }
-  hide(e = true) {
-    let t = this._popup != null && this._popup.visible;
+  hide(notify = true) {
+    let wasVisible = this._popup != null && this._popup.visible;
     if (this._popup) {
       this._popup.visible = false;
     }
     this._activeTile = null;
-    if (e && t && this._onHide != null) {
+    if (notify && wasVisible && this._onHide != null) {
       this._onHide();
     }
   }
@@ -98,7 +98,7 @@ var HabbiconPopupController = class HabbiconPopupController {
   get activeTile() {
     return this._activeTile;
   }
-  configurePopup(habbiconEntryModel, t) {
+  configurePopup(habbiconEntryModel, mode) {
     if (
       !this._popup ||
       !this._popupTitle ||
@@ -109,27 +109,27 @@ var HabbiconPopupController = class HabbiconPopupController {
     )
       return;
     this._popupTitle.caption = habbiconEntryModel?.name?.length ? habbiconEntryModel.name : "Habbicon";
-    let r = t === HabbiconPopupMode.PURCHASE || t === HabbiconPopupMode.INFO;
-    let a = t === HabbiconPopupMode.PURCHASE;
-    let s = !a && t !== HabbiconPopupMode.INFO;
-    this._habbiconPopupDescription.visible = r;
-    this._habbiconPopupBottomBar.visible = a;
-    this._habbiconPopupActionRow.visible = s;
-    if (r) {
-      this._habbiconPopupDescription.caption = this.resolveDescription(habbiconEntryModel, t);
+    let hasDescription = mode === HabbiconPopupMode.PURCHASE || mode === HabbiconPopupMode.INFO;
+    let isPurchase = mode === HabbiconPopupMode.PURCHASE;
+    let showsActionRow = !isPurchase && mode !== HabbiconPopupMode.INFO;
+    this._habbiconPopupDescription.visible = hasDescription;
+    this._habbiconPopupBottomBar.visible = isPurchase;
+    this._habbiconPopupActionRow.visible = showsActionRow;
+    if (hasDescription) {
+      this._habbiconPopupDescription.caption = this.resolveDescription(habbiconEntryModel, mode);
     }
-    let o = "";
-    switch (t) {
+    let actionCaption = "";
+    switch (mode) {
       case HabbiconPopupMode.CLAIM:
-        o = this.localize("habbicon_reward.claim", "Claim");
+        actionCaption = this.localize("habbicon_reward.claim", "Claim");
         this._habbiconPopupActionButton.color = 106753;
         break;
       case HabbiconPopupMode.REMOVE_FAVORITE:
-        o = this.localize("habbicon.favourite.remove", "Remove from favourites");
+        actionCaption = this.localize("habbicon.favourite.remove", "Remove from favourites");
         this._habbiconPopupActionButton.color = HabbiconPopupController.ACTION_BUTTON_COLOR;
         break;
       case HabbiconPopupMode.ADD_FAVORITE:
-        o = this.localize("habbicon.favourite.add", "Add to favourites");
+        actionCaption = this.localize("habbicon.favourite.add", "Add to favourites");
         this._habbiconPopupActionButton.color = 106753;
         break;
       default:
@@ -148,16 +148,16 @@ var HabbiconPopupController = class HabbiconPopupController {
           );
           this._habbiconPopupActivityPointsIcon.fitToSize();
           this._habbiconPopupActivityPointsIcon.center();
-          let d = Math.max(
+          let priceWidth = Math.max(
             this._habbiconPopupCurrencyIcon.visible ? this._habbiconPopupPrice.width : 0,
             this._habbiconPopupActivityPointsRow.visible ? this._habbiconPopupActivityPoints.width : 0,
           );
-          this._habbiconPopupCreditsIcon.parent.x = d + 4;
-          this._habbiconPopupActivityPointsIcon.parent.x = d + 4;
+          this._habbiconPopupCreditsIcon.parent.x = priceWidth + 4;
+          this._habbiconPopupActivityPointsIcon.parent.x = priceWidth + 4;
         }
     }
-    if (s) {
-      this._habbiconPopupActionButton.caption = o;
+    if (showsActionRow) {
+      this._habbiconPopupActionButton.caption = actionCaption;
     }
   }
   arrangePopupLists() {
@@ -172,39 +172,39 @@ var HabbiconPopupController = class HabbiconPopupController {
     habbiconTileView.window.getGlobalRectangle(flashRectangle);
     let flashRectangle2 = new FlashRectangle();
     this._habbiconPopupLayer.getGlobalRectangle(flashRectangle2);
-    let a = Math.trunc(flashRectangle.x - flashRectangle2.x + (flashRectangle.width - this._popup.width) * 0.5);
-    let s = Math.trunc(
+    let popupX = Math.trunc(flashRectangle.x - flashRectangle2.x + (flashRectangle.width - this._popup.width) * 0.5);
+    let maxX = Math.trunc(
       Math.max(
         HabbiconPopupController.HABBICON_POPUP_HORIZONTAL_MARGIN,
         this._habbiconPopupLayer.width - this._popup.width - HabbiconPopupController.HABBICON_POPUP_HORIZONTAL_MARGIN,
       ),
     );
-    a = Math.max(HabbiconPopupController.HABBICON_POPUP_HORIZONTAL_MARGIN, Math.min(s, a));
-    let o = Math.trunc(
+    popupX = Math.max(HabbiconPopupController.HABBICON_POPUP_HORIZONTAL_MARGIN, Math.min(maxX, popupX));
+    let popupY = Math.trunc(
       flashRectangle.y -
         flashRectangle2.y -
         this._popup.height +
         HabbiconPopupController.HABBICON_POPUP_VERTICAL_OFFSET,
     );
-    let d = Math.trunc(Math.max(0, this._habbiconPopupLayer.height - this._popup.height));
-    o = Math.max(0, Math.min(d, o));
-    this._popup.x = a;
-    this._popup.y = o;
+    let maxY = Math.trunc(Math.max(0, this._habbiconPopupLayer.height - this._popup.height));
+    popupY = Math.max(0, Math.min(maxY, popupY));
+    this._popup.x = popupX;
+    this._popup.y = popupY;
   }
-  onPopupActionButtonClicked = __name((e) => {
+  onPopupActionButtonClicked = __name((event) => {
     if (this._actionClickedCallback != null && this._activeTile?.item) {
       this._actionClickedCallback(this._activeTile, HabbiconPopupMode.resolve(this._activeTile.item));
     }
   }, "onPopupActionButtonClicked");
-  onPopupBuyClicked = __name((e) => {
+  onPopupBuyClicked = __name((event) => {
     if (this._buyClickedCallback != null && this._activeTile?.item) {
       this._buyClickedCallback(this._activeTile);
     }
   }, "onPopupBuyClicked");
-  resolveDescription(habbiconEntryModel, t) {
-    return habbiconEntryModel == null || t === HabbiconPopupMode.PURCHASE
+  resolveDescription(habbiconEntryModel, mode) {
+    return habbiconEntryModel == null || mode === HabbiconPopupMode.PURCHASE
       ? this.localize("habbicon.popup.desc.not_owned", "Not owned")
-      : t === HabbiconPopupMode.INFO && habbiconEntryModel.isReward
+      : mode === HabbiconPopupMode.INFO && habbiconEntryModel.isReward
         ? habbiconEntryModel.owned || habbiconEntryModel.favorite
           ? this.localize("generic.owned", "Owned")
           : habbiconEntryModel.claimable
@@ -214,9 +214,9 @@ var HabbiconPopupController = class HabbiconPopupController {
           ? this.localize("generic.owned", "Owned")
           : this.localize("habbicon.popup.desc.not_owned", "Not owned");
   }
-  onStageMouseDown = __name((e) => {
+  onStageMouseDown = __name((event) => {
     if (!this.visible || getTimer() <= this._ignoreClicksUntil) return;
-    let flashPoint = new FlashPoint(e.stageX, e.stageY);
+    let flashPoint = new FlashPoint(event.stageX, event.stageY);
     if (!(
       this.isPointInsideWindow(this._popup, flashPoint) ||
       (this._extraHitTest != null && this._extraHitTest(flashPoint))
@@ -224,16 +224,16 @@ var HabbiconPopupController = class HabbiconPopupController {
       this.hide();
     }
   }, "onStageMouseDown");
-  onStageMouseWheel = __name((e) => {
+  onStageMouseWheel = __name((event) => {
     if (this.visible) {
       this.hide();
     }
   }, "onStageMouseWheel");
-  isPointInsideWindow(windowModel, t) {
-    if (!windowModel || !t) return false;
+  isPointInsideWindow(windowModel, point) {
+    if (!windowModel || !point) return false;
     let flashRectangle = new FlashRectangle();
     windowModel.getGlobalRectangle(flashRectangle);
-    return flashRectangle.containsPoint(t);
+    return flashRectangle.containsPoint(point);
   }
   dispose() {
     if (!this._disposed) {
@@ -270,8 +270,8 @@ var HabbiconPopupController = class HabbiconPopupController {
   get disposed() {
     return this._disposed;
   }
-  localize(e, t) {
-    let r = this._localization != null ? this._localization.getLocalization(e, t) : t;
-    return r != null && r.length > 0 ? r : t;
+  localize(key, defaultText) {
+    let text = this._localization != null ? this._localization.getLocalization(key, defaultText) : defaultText;
+    return text != null && text.length > 0 ? text : defaultText;
   }
 };

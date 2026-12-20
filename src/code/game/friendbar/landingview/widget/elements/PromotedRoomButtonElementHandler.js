@@ -3,9 +3,9 @@ var PromotedRoomButtonElementHandler = class extends AbstractButtonElementHandle
     __name(this, "PromotedRoomButtonElementHandler");
   }
   _categoryCode = "";
-  initialize(landingView, windowModel, r, genericWidget) {
-    super.initialize(landingView, windowModel, r, genericWidget);
-    this._categoryCode = r[2] ?? "";
+  initialize(landingView, windowModel, parts, genericWidget) {
+    super.initialize(landingView, windowModel, parts, genericWidget);
+    this._categoryCode = parts[2] ?? "";
   }
   onClick() {
     this.landingView.goToRoom(this._categoryCode);

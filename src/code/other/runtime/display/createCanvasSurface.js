@@ -1,11 +1,11 @@
-function createCanvasSurface(i, e) {
-  let t = Math.max(1, Math.ceil(i));
-  let r = Math.max(1, Math.ceil(e));
-  if (typeof OffscreenCanvas < "u") return new OffscreenCanvas(t, r);
+function createCanvasSurface(width, height) {
+  let canvasWidth = Math.max(1, Math.ceil(width));
+  let canvasHeight = Math.max(1, Math.ceil(height));
+  if (typeof OffscreenCanvas < "u") return new OffscreenCanvas(canvasWidth, canvasHeight);
   if (typeof document < "u") {
     let element = document.createElement("canvas");
-    element.width = t;
-    element.height = r;
+    element.width = canvasWidth;
+    element.height = canvasHeight;
     return element;
   }
   return null;

@@ -32,14 +32,14 @@ var VariableInfoBubbleView = class VariableInfoBubbleView {
   get category() {
     return this._category;
   }
-  updateValue(e) {
+  updateValue(valueText) {
     if (this._state !== VariableInfoBubbleView.STATE_IDLE) {
-      this.valueText.text = e;
+      this.valueText.text = valueText;
     }
   }
-  setActive(e, objectId, category, isUserObject) {
+  setActive(valueText, objectId, category, isUserObject) {
     if (this._state === VariableInfoBubbleView.STATE_IDLE) {
-      this.valueText.text = e;
+      this.valueText.text = valueText;
       this._objectId = objectId;
       this._category = category;
       this._isUserObject = isUserObject;
@@ -55,7 +55,7 @@ var VariableInfoBubbleView = class VariableInfoBubbleView {
     this._state = VariableInfoBubbleView.STATE_IDLE;
     this.hide();
   }
-  update(e) {
+  update(deltaTime) {
     if (this._state === VariableInfoBubbleView.STATE_IDLE) return;
     let roomEngine = this._roomEvents.roomEngine;
     let roomDesktop = this._roomEvents.roomDesktop;
@@ -78,21 +78,21 @@ var VariableInfoBubbleView = class VariableInfoBubbleView {
     }
     if (roomObjectBoundingRectangle == null || roomObjectScreenLocation == null) return;
     let offset = this.getOffset(roomObjectBoundingRectangle);
-    let c = roomObjectScreenLocation.y - roomObjectBoundingRectangle.top;
-    this._locationStack.addValue(c);
-    let f = this._locationStack.getMax();
-    if (f < this._maxStack - VariableInfoBubbleView.BUBBLE_DROP_SPEED) {
-      f = this._maxStack - VariableInfoBubbleView.BUBBLE_DROP_SPEED;
+    let objectTopOffset = roomObjectScreenLocation.y - roomObjectBoundingRectangle.top;
+    this._locationStack.addValue(objectTopOffset);
+    let maxOffset = this._locationStack.getMax();
+    if (maxOffset < this._maxStack - VariableInfoBubbleView.BUBBLE_DROP_SPEED) {
+      maxOffset = this._maxStack - VariableInfoBubbleView.BUBBLE_DROP_SPEED;
     }
-    let l = roomObjectScreenLocation.y - f;
-    this._maxStack = f;
-    let _ = roomObjectBoundingRectangle.top + offset - this.getMaximumVerticalLead(roomObjectBoundingRectangle);
-    let u = l + offset;
-    if (u < _) {
-      u = _;
+    let bubbleBaseY = roomObjectScreenLocation.y - maxOffset;
+    this._maxStack = maxOffset;
+    let minimumY = roomObjectBoundingRectangle.top + offset - this.getMaximumVerticalLead(roomObjectBoundingRectangle);
+    let bubbleY = bubbleBaseY + offset;
+    if (bubbleY < minimumY) {
+      bubbleY = minimumY;
     }
     this._window.x = roomObjectScreenLocation.x - this._window.width / 2;
-    this._window.y = u;
+    this._window.y = bubbleY;
     if (this._state === VariableInfoBubbleView.STATE_ACTIVATING) {
       this._state = VariableInfoBubbleView.STATE_ACTIVE;
       this.show();
@@ -124,16 +124,16 @@ var VariableInfoBubbleView = class VariableInfoBubbleView {
   get valueText() {
     return this._window.findChildByName("value");
   }
-  getOffset(e) {
-    let t = -this._window.height;
+  getOffset(boundingRectangle) {
+    let verticalOffset = -this._window.height;
     if (this._isUserObject) {
-      t -= 10;
+      verticalOffset -= 10;
     } else {
-      t -= 4;
+      verticalOffset -= 4;
     }
-    return t;
+    return verticalOffset;
   }
-  getMaximumVerticalLead(e) {
-    return Math.trunc(e.height * VariableInfoBubbleView.MAX_VERTICAL_LEAD_RATIO);
+  getMaximumVerticalLead(boundingRectangle) {
+    return Math.trunc(boundingRectangle.height * VariableInfoBubbleView.MAX_VERTICAL_LEAD_RATIO);
   }
 };

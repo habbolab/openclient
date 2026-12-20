@@ -1,10 +1,10 @@
-function cloneAssetLibraryForLogin(i, e) {
-  let assetLibrary = new AssetLibrary(e, i.manifest);
-  for (let r of i.nameArray) {
-    let assetByName = i.getAssetByName(r);
+function cloneAssetLibraryForLogin(sourceLibrary, e) {
+  let assetLibrary = new AssetLibrary(e, sourceLibrary.manifest);
+  for (let assetName of sourceLibrary.nameArray) {
+    let assetByName = sourceLibrary.getAssetByName(assetName);
     let declaration = assetByName?.declaration;
     if (assetByName == null || declaration == null) continue;
-    let asset = assetLibrary.createAsset(r, declaration);
+    let asset = assetLibrary.createAsset(assetName, declaration);
     asset?.setUnknownContent(cloneAssetContentForLogin(assetByName.content));
   }
   return assetLibrary;

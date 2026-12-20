@@ -5,29 +5,29 @@ var initToLocalGlobalMixin = __esm(() => {
   initPoint();
   initMatrixAndBoundsPool();
   toLocalGlobalMixin = {
-    getGlobalPosition(i = new Point(), e = false) {
+    getGlobalPosition(point = new Point(), skipUpdate = false) {
       if (this.parent) {
-        this.parent.toGlobal(this._position, i, e);
+        this.parent.toGlobal(this._position, point, skipUpdate);
       } else {
-        i.x = this._position.x;
-        i.y = this._position.y;
+        point.x = this._position.x;
+        point.y = this._position.y;
       }
-      return i;
+      return point;
     },
-    toGlobal(i, e, t = false) {
-      let globalTransform = this.getGlobalTransform(matrixPool.get(), t);
-      e = globalTransform.apply(i, e);
+    toGlobal(position, point, skipUpdate = false) {
+      let globalTransform = this.getGlobalTransform(matrixPool.get(), skipUpdate);
+      point = globalTransform.apply(position, point);
       matrixPool.return(globalTransform);
-      return e;
+      return point;
     },
-    toLocal(i, e, t, r) {
-      if (e) {
-        i = e.toGlobal(i, t, r);
+    toLocal(position, from, point, skipUpdate) {
+      if (from) {
+        position = from.toGlobal(position, point, skipUpdate);
       }
-      let globalTransform = this.getGlobalTransform(matrixPool.get(), r);
-      t = globalTransform.applyInverse(i, t);
+      let globalTransform = this.getGlobalTransform(matrixPool.get(), skipUpdate);
+      point = globalTransform.applyInverse(position, point);
       matrixPool.return(globalTransform);
-      return t;
+      return point;
     },
   };
 });

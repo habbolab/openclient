@@ -10,8 +10,8 @@ var UserRegistry = class UserRegistry {
   getRegistry() {
     return this._registry;
   }
-  getEntry(e) {
-    return this._registry.getValue(e) ?? null;
+  getEntry(userId) {
+    return this._registry.getValue(userId) ?? null;
   }
   registerRoom(roomId, roomName) {
     this._roomId = roomId;
@@ -20,15 +20,15 @@ var UserRegistry = class UserRegistry {
       this.addRoomNameForMissing();
     }
   }
-  registerUser(e, t, r = "") {
-    if (this._registry.getValue(e) != null) {
-      this._registry.remove(e);
+  registerUser(userId, userName, figure = "") {
+    if (this._registry.getValue(userId) != null) {
+      this._registry.remove(userId);
     }
-    let userRegistryItem = new UserRegistryItem(e, t, r, this._roomId, this._roomName);
+    let userRegistryItem = new UserRegistryItem(userId, userName, figure, this._roomId, this._roomName);
     if (this._roomName === "") {
-      this._usersMissingRoomName.push(e);
+      this._usersMissingRoomName.push(userId);
     }
-    this._registry.add(e, userRegistryItem);
+    this._registry.add(userId, userRegistryItem);
     this.purgeUserIndex();
   }
   get roomName() {
@@ -46,9 +46,9 @@ var UserRegistry = class UserRegistry {
   }
   addRoomNameForMissing() {
     for (; this._usersMissingRoomName.length > 0;) {
-      let e = this._usersMissingRoomName.shift();
-      if (e == null) continue;
-      let value = this._registry.getValue(e);
+      let userId = this._usersMissingRoomName.shift();
+      if (userId == null) continue;
+      let value = this._registry.getValue(userId);
       if (value != null && value.roomId === this._roomId) {
         value.roomName = this._roomName;
       }

@@ -33,12 +33,12 @@ var GenericEventQueue = class {
     this._end = false;
   }
   next() {
-    let e = null;
+    let event = null;
     if (this._index < this._eventArray.length) {
-      e = this._eventArray[this._index] ?? null;
+      event = this._eventArray[this._index] ?? null;
       this._index++;
     }
-    return e;
+    return event;
   }
   remove() {
     this._eventArray.splice(this._index - 1, 1);

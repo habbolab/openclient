@@ -40,75 +40,79 @@ var RareTeaser = class {
   }
   refresh() {
     let currentDay = this._questEngine?.questController.seasonalCalendarWindow?.currentDay ?? 0;
-    let t = -1;
+    let daysUntilUnlock = -1;
     for (let i = 1; i <= this._teaserDays.length; i++) {
-      let a = this._teaserDays[i - 1] > currentDay;
+      let locked = this._teaserDays[i - 1] > currentDay;
       if (this.getFurniPic(i)) {
-        this.getFurniPic(i).visible = !a;
+        this.getFurniPic(i).visible = !locked;
       }
       if (this.getLockIcon(i)) {
-        this.getLockIcon(i).visible = a;
+        this.getLockIcon(i).visible = locked;
       }
       if (this.getOpenBg(i)) {
-        this.getOpenBg(i).visible = !a;
+        this.getOpenBg(i).visible = !locked;
       }
       if (this.getLockedBg(i)) {
-        this.getLockedBg(i).visible = a;
+        this.getLockedBg(i).visible = locked;
       }
       if (this.getClickRegion(i)) {
-        this.getClickRegion(i).visible = !a;
+        this.getClickRegion(i).visible = !locked;
       }
-      if (a && t === -1) {
-        t = this._teaserDays[i - 1] - currentDay;
+      if (locked && daysUntilUnlock === -1) {
+        daysUntilUnlock = this._teaserDays[i - 1] - currentDay;
       }
     }
     if (this._window?.findChildByName("teaser_info")) {
-      this._window.findChildByName("teaser_info").visible = t !== -1;
+      this._window.findChildByName("teaser_info").visible = daysUntilUnlock !== -1;
     }
-    this._questEngine?.localization.registerParameter("quests.seasonalcalendar.rareteaser.info", "days", `${t}`);
+    this._questEngine?.localization.registerParameter(
+      "quests.seasonalcalendar.rareteaser.info",
+      "days",
+      `${daysUntilUnlock}`,
+    );
   }
-  parseInts(e) {
-    let r = (this._questEngine?.localization.getLocalization(e, "") ?? "").split(",");
-    let a = [];
-    for (let s of r)
-      if (!Number.isNaN(Number(s))) {
-        a.push(Number.parseInt(s, 10));
+  parseInts(key) {
+    let parts = (this._questEngine?.localization.getLocalization(key, "") ?? "").split(",");
+    let values = [];
+    for (let part of parts)
+      if (!Number.isNaN(Number(part))) {
+        values.push(Number.parseInt(part, 10));
       }
-    return a;
+    return values;
   }
-  parseStrings(e) {
-    return (this._questEngine?.localization.getLocalization(e, "") ?? "").split(",").filter((a) => a !== "");
+  parseStrings(key) {
+    return (this._questEngine?.localization.getLocalization(key, "") ?? "").split(",").filter((a) => a !== "");
   }
-  getFurniPic(e) {
-    return this.getRare(e)?.findChildByName("furni_pic");
+  getFurniPic(index) {
+    return this.getRare(index)?.findChildByName("furni_pic");
   }
-  getLockIcon(e) {
-    return this.getRare(e)?.findChildByName("locked_icon") ?? null;
+  getLockIcon(index) {
+    return this.getRare(index)?.findChildByName("locked_icon") ?? null;
   }
-  getLockedBg(e) {
-    return this.getRare(e)?.findChildByName("locked_bg") ?? null;
+  getLockedBg(index) {
+    return this.getRare(index)?.findChildByName("locked_bg") ?? null;
   }
-  getOpenBg(e) {
-    return this.getRare(e)?.findChildByName("open_bg") ?? null;
+  getOpenBg(index) {
+    return this.getRare(index)?.findChildByName("open_bg") ?? null;
   }
-  getClickRegion(e) {
-    return this.getRare(e)?.findChildByName("click_region") ?? null;
+  getClickRegion(index) {
+    return this.getRare(index)?.findChildByName("click_region") ?? null;
   }
-  getRare(e) {
-    return this._window?.findChildByName(`rare_cont_${e}`);
+  getRare(index) {
+    return this._window?.findChildByName(`rare_cont_${index}`);
   }
-  onFirstSlot = __name((e) => {
-    this.onSlot(e, 0);
+  onFirstSlot = __name((event) => {
+    this.onSlot(event, 0);
   }, "onFirstSlot");
-  onSecondSlot = __name((e) => {
-    this.onSlot(e, 1);
+  onSecondSlot = __name((event) => {
+    this.onSlot(event, 1);
   }, "onSecondSlot");
-  onThirdSlot = __name((e) => {
-    this.onSlot(e, 2);
+  onThirdSlot = __name((event) => {
+    this.onSlot(event, 2);
   }, "onThirdSlot");
-  onSlot(windowEvent, t) {
-    if (windowEvent.type === WindowMouseEvent.CLICK && this._pages[t] != null) {
-      this._questEngine?.catalog?.openCatalogPage(this._pages[t]);
+  onSlot(windowEvent, slotIndex) {
+    if (windowEvent.type === WindowMouseEvent.CLICK && this._pages[slotIndex] != null) {
+      this._questEngine?.catalog?.openCatalogPage(this._pages[slotIndex]);
     }
   }
 };

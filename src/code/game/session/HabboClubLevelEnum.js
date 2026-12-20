@@ -5,10 +5,10 @@ var HabboClubLevelEnum = class HabboClubLevelEnum {
   static CLUB = 1;
   static NO_CLUB = 0;
   static VIP = 2;
-  static HasClub(e) {
-    return e >= HabboClubLevelEnum.CLUB;
+  static HasClub(clubLevel) {
+    return clubLevel >= HabboClubLevelEnum.CLUB;
   }
-  static HasVip(e) {
-    return e >= HabboClubLevelEnum.CLUB;
+  static HasVip(clubLevel) {
+    return clubLevel >= HabboClubLevelEnum.CLUB;
   }
 };

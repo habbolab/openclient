@@ -4,27 +4,27 @@ var requireCbc = __commonJS((wbt) => {
   var Syt = requireMinimalisticAssert();
   var Pyt = requireInherits();
   var ale = {};
-  function Lyt(i) {
-    Syt.equal(i.length, 8, "Invalid IV length");
+  function Lyt(iv) {
+    Syt.equal(iv.length, 8, "Invalid IV length");
     this.iv = new Array(8);
-    for (var e = 0; e < this.iv.length; e++) this.iv[e] = i[e];
+    for (var index = 0; index < this.iv.length; index++) this.iv[index] = iv[index];
   }
   __name(Lyt, "CBCState");
-  function Dyt(i) {
-    function e(s) {
-      i.call(this, s);
+  function Dyt(Base) {
+    function CBC(options) {
+      Base.call(this, options);
       this._cbcInit();
     }
-    __name(e, "CBC");
-    Pyt(e, i);
-    for (var t = Object.keys(ale), r = 0; r < t.length; r++) {
-      var a = t[r];
-      e.prototype[a] = ale[a];
+    __name(CBC, "CBC");
+    Pyt(CBC, Base);
+    for (var keys = Object.keys(ale), index = 0; index < keys.length; index++) {
+      var key = keys[index];
+      CBC.prototype[key] = ale[key];
     }
-    e.create = __name(function (o) {
-      return new e(o);
+    CBC.create = __name(function (options) {
+      return new CBC(options);
     }, "create");
-    return e;
+    return CBC;
   }
   __name(Dyt, "instantiate");
   wbt.instantiate = Dyt;
@@ -32,18 +32,18 @@ var requireCbc = __commonJS((wbt) => {
     var lyt = new Lyt(this.options.iv);
     this._cbcState = lyt;
   }, "_cbcInit");
-  ale._update = __name(function (e, t, r, a) {
+  ale._update = __name(function (input, inputOffset, output, outputOffset) {
     var cbcState = this._cbcState;
     var prototype = this.constructor.super_.prototype;
-    var d = cbcState.iv;
+    var iv = cbcState.iv;
     if (this.type === "encrypt") {
-      for (var c = 0; c < this.blockSize; c++) d[c] ^= e[t + c];
-      prototype._update.call(this, d, 0, r, a);
-      for (var c = 0; c < this.blockSize; c++) d[c] = r[a + c];
+      for (var index = 0; index < this.blockSize; index++) iv[index] ^= input[inputOffset + index];
+      prototype._update.call(this, iv, 0, output, outputOffset);
+      for (var index = 0; index < this.blockSize; index++) iv[index] = output[outputOffset + index];
     } else {
-      prototype._update.call(this, e, t, r, a);
-      for (var c = 0; c < this.blockSize; c++) r[a + c] ^= d[c];
-      for (var c = 0; c < this.blockSize; c++) d[c] = e[t + c];
+      prototype._update.call(this, input, inputOffset, output, outputOffset);
+      for (var index = 0; index < this.blockSize; index++) output[outputOffset + index] ^= iv[index];
+      for (var index = 0; index < this.blockSize; index++) iv[index] = input[inputOffset + index];
     }
   }, "_update");
 });

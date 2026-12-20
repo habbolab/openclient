@@ -12,16 +12,18 @@ var VariableTableObject = class {
   get variable() {
     return this._variable;
   }
-  isPropertyUpdated(e, t) {
-    let variable = t.variable;
-    return e === WiredMenuOverviewTab.LIST_COLUMN_NAME ? this._variable.variableName !== variable.variableName : false;
+  isPropertyUpdated(column, other) {
+    let variable = other.variable;
+    return column === WiredMenuOverviewTab.LIST_COLUMN_NAME
+      ? this._variable.variableName !== variable.variableName
+      : false;
   }
-  isUpdated(e) {
-    let variable = e.variable;
+  isUpdated(other) {
+    let variable = other.variable;
     return this._variable.variableName !== variable.variableName;
   }
-  getTableCell(e) {
-    return e === WiredMenuOverviewTab.LIST_COLUMN_NAME
+  getTableCell(column) {
+    return column === WiredMenuOverviewTab.LIST_COLUMN_NAME
       ? new TableCell(TableCell.TYPE_TEXT, this.variable.variableName)
       : new TableCell(TableCell.TYPE_TEXT, "");
   }

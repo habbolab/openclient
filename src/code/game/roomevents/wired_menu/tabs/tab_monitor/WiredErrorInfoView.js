@@ -47,8 +47,8 @@ var WiredErrorInfoView = class {
       desktop?.removeChild(this._window);
     }
   }
-  onWindowClose = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onWindowClose = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.hide();
     }
   }, "onWindowClose");

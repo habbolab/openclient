@@ -15,8 +15,8 @@ var ItemTypeSelectionSection = class extends AbstractSectionPreset {
     this.initializeSection("${wiredcontracts.element.itemtype.selection}", this._itemTypeSelectionPreset, sectionParam);
     this._itemTypeSelectionPreset.addListener(this.onItemTypeSelected);
   }
-  onItemTypeSelected = __name((e) => {
-    this._previewer.item = e;
+  onItemTypeSelected = __name((chestItemType) => {
+    this._previewer.item = chestItemType;
   }, "onItemTypeSelected");
   get selectedItem() {
     return this._itemTypeSelectionPreset.selectedItem;

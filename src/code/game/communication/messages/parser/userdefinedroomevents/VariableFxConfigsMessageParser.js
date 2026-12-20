@@ -12,22 +12,39 @@ var VariableFxConfigsMessageParser = class {
     this._configs = [];
     for (let i = 0; i < count; i++) {
       let habboMap = new HabboMap();
-      let s = wrapper.readInteger();
-      let o = wrapper.readBoolean();
-      let d = wrapper.readInteger();
-      let c = wrapper.readInteger();
-      let f = wrapper.readBoolean();
-      let l = wrapper.readInteger();
-      let b = wrapper.readInteger();
-      let _ = wrapper.readInteger();
-      let u = wrapper.readInteger();
-      let p = wrapper.readInteger();
-      let m = wrapper.readInteger();
-      let v = wrapper.readLong();
-      let w = wrapper.readLong();
+      let configId = wrapper.readInteger();
+      let isUserFx = wrapper.readBoolean();
+      let showMode = wrapper.readInteger();
+      let showOnChangeMask = wrapper.readInteger();
+      let showOnMouseHover = wrapper.readBoolean();
+      let showDuration = wrapper.readInteger();
+      let categoryId = wrapper.readInteger();
+      let variableFxStyleId = wrapper.readInteger();
+      let colorId = wrapper.readInteger();
+      let widthId = wrapper.readInteger();
+      let rendererId = wrapper.readInteger();
+      let defaultMinValue = wrapper.readLong();
+      let defaultMaxValue = wrapper.readLong();
       let count = wrapper.readInteger();
       for (let j = 0; j < count; j++) habboMap.add(wrapper.readString(), wrapper.readString());
-      this._configs.push(new VariableFxConfigUpdateData(s, o, d, c, f, l, b, _, u, p, m, v, w, habboMap));
+      this._configs.push(
+        new VariableFxConfigUpdateData(
+          configId,
+          isUserFx,
+          showMode,
+          showOnChangeMask,
+          showOnMouseHover,
+          showDuration,
+          categoryId,
+          variableFxStyleId,
+          colorId,
+          widthId,
+          rendererId,
+          defaultMinValue,
+          defaultMaxValue,
+          habboMap,
+        ),
+      );
     }
     return true;
   }

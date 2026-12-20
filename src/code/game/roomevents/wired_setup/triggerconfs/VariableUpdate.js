@@ -26,14 +26,17 @@ var VariableUpdate = class VariableUpdate extends DefaultTriggerConf {
     return TriggerConfCodes.VARIABLE_UPDATE;
   }
   onEditStart(triggerable) {
-    let t = triggerable.variableIds[0];
-    let r = WiredInputSourcePicker.USER_SOURCE;
-    let variableById = RoomEventsUtil.findVariableById(triggerable.wiredContext.roomVariablesList.variables ?? [], t);
+    let variableId = triggerable.variableIds[0];
+    let variableTarget = WiredInputSourcePicker.USER_SOURCE;
+    let variableById = RoomEventsUtil.findVariableById(
+      triggerable.wiredContext.roomVariablesList.variables ?? [],
+      variableId,
+    );
     if (variableById != null) {
-      r = variableById.variableTarget;
+      variableTarget = variableById.variableTarget;
     }
-    this._section1.getSourceTypeSelector().select(r);
-    this._picker.init(triggerable.wiredContext.roomVariablesList, t, r);
+    this._section1.getSourceTypeSelector().select(variableTarget);
+    this._picker.init(triggerable.wiredContext.roomVariablesList, variableId, variableTarget);
     this.onChangeVariable(this._picker.selected);
     this._optionGroup.get(VariableUpdate.CREATED_INDEX).selected = triggerable.getBoolean(VariableUpdate.CREATED_INDEX);
     this._optionGroup.get(VariableUpdate.VALUE_CHANGED_INDEX).selected = triggerable.getBoolean(
@@ -52,25 +55,28 @@ var VariableUpdate = class VariableUpdate extends DefaultTriggerConf {
         : VariableUpdate.SINGLE_VARIABLE_MODE;
     this.onVariableSelectionModeChange(this._variableSelectionMode.selected);
   }
-  onChangeVariable = __name((e) => {
-    let t = e == null || e.canCreateAndDelete;
-    let r =
-      e != null &&
-      (e.variableType === WiredVariableType.VARIABLE_TYPE_REFERENCE ||
-        e.availabilityType === VariableAvailabilityType.REFERENCE_SHARED);
-    let a =
-      e != null && (e.variableType === WiredVariableType.DYNAMIC || e.variableType === WiredVariableType.INTERNAL);
-    let s = e == null || e.hasValue;
-    this._optionGroup.get(VariableUpdate.CREATED_INDEX).disabled = !t && !r && !a;
-    this._optionGroup.get(VariableUpdate.VALUE_CHANGED_INDEX).disabled = !s && !a;
-    this._optionGroup.get(VariableUpdate.DELETED_INDEX).disabled = !t && !r && !a;
-    let d =
-      e != null &&
-      e.variableTarget === WiredVariableTarget.GLOBAL &&
-      (e.availabilityType === WiredVariableAvailabilityType.PERMANENT_SHARED ||
-        e.availabilityType === WiredVariableAvailabilityType.REFERENCE);
-    this._changeOriginGroup.get(VariableUpdate.ORIGIN_OTHER_ROOM).disabled = !d;
-    this._changeOriginGroup.get(VariableUpdate.ORIGIN_EXTERNAL).disabled = e == null || !e.isPersisted;
+  onChangeVariable = __name((variable) => {
+    let canCreateAndDelete = variable == null || variable.canCreateAndDelete;
+    let isReference =
+      variable != null &&
+      (variable.variableType === WiredVariableType.VARIABLE_TYPE_REFERENCE ||
+        variable.availabilityType === VariableAvailabilityType.REFERENCE_SHARED);
+    let isDynamicOrInternal =
+      variable != null &&
+      (variable.variableType === WiredVariableType.DYNAMIC || variable.variableType === WiredVariableType.INTERNAL);
+    let hasValue = variable == null || variable.hasValue;
+    this._optionGroup.get(VariableUpdate.CREATED_INDEX).disabled =
+      !canCreateAndDelete && !isReference && !isDynamicOrInternal;
+    this._optionGroup.get(VariableUpdate.VALUE_CHANGED_INDEX).disabled = !hasValue && !isDynamicOrInternal;
+    this._optionGroup.get(VariableUpdate.DELETED_INDEX).disabled =
+      !canCreateAndDelete && !isReference && !isDynamicOrInternal;
+    let canChangeFromOtherRoom =
+      variable != null &&
+      variable.variableTarget === WiredVariableTarget.GLOBAL &&
+      (variable.availabilityType === WiredVariableAvailabilityType.PERMANENT_SHARED ||
+        variable.availabilityType === WiredVariableAvailabilityType.REFERENCE);
+    this._changeOriginGroup.get(VariableUpdate.ORIGIN_OTHER_ROOM).disabled = !canChangeFromOtherRoom;
+    this._changeOriginGroup.get(VariableUpdate.ORIGIN_EXTERNAL).disabled = variable == null || !variable.isPersisted;
   }, "onChangeVariable");
   get inputMode() {
     return DefaultTriggerConf.INPUTS_TYPE_UI_BUILDER;
@@ -94,7 +100,7 @@ var VariableUpdate = class VariableUpdate extends DefaultTriggerConf {
       this._picker,
       new SectionParam(sourceTypeSelectorParam),
     );
-    let o = [
+    let checkboxOptions = [
       new CheckboxOptionParam(this.l("variables.trigger_options.0"), VariableUpdate.CREATED_INDEX),
       new CheckboxOptionParam(this.l("variables.trigger_options.1"), VariableUpdate.VALUE_CHANGED_INDEX),
       new CheckboxOptionParam(this.l("variables.trigger_options.2"), VariableUpdate.DELETED_INDEX),
@@ -104,14 +110,14 @@ var VariableUpdate = class VariableUpdate extends DefaultTriggerConf {
       new CheckboxOptionParam(this.l("variables.trigger_options.1.1"), 1),
       new CheckboxOptionParam(this.l("variables.trigger_options.1.2"), 2),
     ]);
-    o[1].extra2 = this._subOptionGroup;
-    this._optionGroup = presetManager.createCheckboxGroup(o);
+    checkboxOptions[1].extra2 = this._subOptionGroup;
+    this._optionGroup = presetManager.createCheckboxGroup(checkboxOptions);
     let section2 = presetManager.createSection(
       this.l("variables.trigger_options"),
       this._optionGroup,
       SectionParam.COLLAPSED,
     );
-    let c = [];
+    let originOptions = [];
     for (let i = 0; i < VariableUpdate.CHANGE_ORIGIN_OPTIONS; i += 1) {
       let checkboxOptionParam = new CheckboxOptionParam(`\${wiredfurni.params.variables.trigger_origin.${i}}`);
       if (VariableUpdate.CHANGE_ORIGIN_INFO_INDEXES.indexOf(i) !== -1) {
@@ -122,9 +128,9 @@ var VariableUpdate = class VariableUpdate extends DefaultTriggerConf {
           textParam,
         );
       }
-      c.push(checkboxOptionParam);
+      originOptions.push(checkboxOptionParam);
     }
-    this._changeOriginGroup = presetManager.createCheckboxGroup(c);
+    this._changeOriginGroup = presetManager.createCheckboxGroup(originOptions);
     let section3 = presetManager.createSection(
       "${wiredfurni.params.variables.trigger_origin}",
       this._changeOriginGroup,
@@ -151,10 +157,10 @@ var VariableUpdate = class VariableUpdate extends DefaultTriggerConf {
   get forceFurniSelection() {
     return true;
   }
-  onVariableSelectionModeChange = __name((e) => {
-    this._section1.disabled = (e | 0) === VariableUpdate.PICKED_VARIABLE_BOXES_MODE;
+  onVariableSelectionModeChange = __name((mode) => {
+    this._section1.disabled = (mode | 0) === VariableUpdate.PICKED_VARIABLE_BOXES_MODE;
   }, "onVariableSelectionModeChange");
-  set sourceType(e) {
-    this._picker.variableTarget = e;
+  set sourceType(sourceType) {
+    this._picker.variableTarget = sourceType;
   }
 };

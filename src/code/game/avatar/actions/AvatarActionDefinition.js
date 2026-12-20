@@ -19,29 +19,29 @@ var AvatarActionDefinition = class AvatarActionDefinition {
   _types = new Map();
   _params = new Map();
   _defaultParameterValue = "";
-  constructor(e = null) {
-    if (e != null) {
-      this.createFromXml(e);
+  constructor(xml = null) {
+    if (xml != null) {
+      this.createFromXml(xml);
     }
   }
-  createFromXml(e) {
-    this._id = getXmlAttribute(e, "id");
-    this._state = getXmlAttribute(e, "state");
-    this._precedence = getXmlIntAttribute(e, "precedence");
-    this._activePartSet = getXmlAttribute(e, "activepartset");
-    this._assetPartDefinition = getXmlAttribute(e, "assetpartdefinition");
-    this._lay = getXmlAttribute(e, "lay");
-    this._geometryType = getXmlAttribute(e, "geometrytype");
-    this._isMain = getXmlBooleanAttribute(e, "main");
-    this._isDefault = getXmlBooleanAttribute(e, "isdefault");
-    this._isAnimation = getXmlBooleanAttribute(e, "animation");
-    this._startFromFrameZero = getXmlAttribute(e, "startfromframezero") === "true";
-    this._preventHeadTurn = getXmlAttribute(e, "preventheadturn") === "true";
-    let xmlAttribute = getXmlAttribute(e, "prevents");
+  createFromXml(xml) {
+    this._id = getXmlAttribute(xml, "id");
+    this._state = getXmlAttribute(xml, "state");
+    this._precedence = getXmlIntAttribute(xml, "precedence");
+    this._activePartSet = getXmlAttribute(xml, "activepartset");
+    this._assetPartDefinition = getXmlAttribute(xml, "assetpartdefinition");
+    this._lay = getXmlAttribute(xml, "lay");
+    this._geometryType = getXmlAttribute(xml, "geometrytype");
+    this._isMain = getXmlBooleanAttribute(xml, "main");
+    this._isDefault = getXmlBooleanAttribute(xml, "isdefault");
+    this._isAnimation = getXmlBooleanAttribute(xml, "animation");
+    this._startFromFrameZero = getXmlAttribute(xml, "startfromframezero") === "true";
+    this._preventHeadTurn = getXmlAttribute(xml, "preventheadturn") === "true";
+    let xmlAttribute = getXmlAttribute(xml, "prevents");
     if (xmlAttribute !== "") {
       this._prevents = xmlAttribute.split(",");
     }
-    for (let r of getXmlChildren(e, "param")) {
+    for (let r of getXmlChildren(xml, "param")) {
       let xmlAttribute = getXmlAttribute(r, "id");
       let xmlAttribute2 = getXmlAttribute(r, "value");
       if (xmlAttribute === "default") {
@@ -50,31 +50,31 @@ var AvatarActionDefinition = class AvatarActionDefinition {
         this._params.set(xmlAttribute, xmlAttribute2);
       }
     }
-    for (let r of getXmlChildren(e, "type")) {
+    for (let r of getXmlChildren(xml, "type")) {
       let xmlAttribute = getXmlAttribute(r, "id");
       this._types.set(xmlAttribute, new ActionType(r));
     }
   }
-  setOffsets(e, t, r) {
+  setOffsets(size, direction, offset) {
     if (this._canvasOffsets == null) {
       this._canvasOffsets = new HabboMap();
     }
-    let a = this._canvasOffsets.getValue(e);
-    if (a == null) {
-      a = new HabboMap();
-      this._canvasOffsets.add(e, a);
+    let directionOffsets = this._canvasOffsets.getValue(size);
+    if (directionOffsets == null) {
+      directionOffsets = new HabboMap();
+      this._canvasOffsets.add(size, directionOffsets);
     }
-    a.remove(t);
-    a.add(t, r);
+    directionOffsets.remove(direction);
+    directionOffsets.add(direction, offset);
   }
-  getOffsets(e, t) {
-    return this._canvasOffsets?.getValue(e)?.getValue(t) ?? null;
+  getOffsets(size, direction) {
+    return this._canvasOffsets?.getValue(size)?.getValue(direction) ?? null;
   }
-  getParameterValue(e) {
-    return e === "" ? "" : (this._params.get(e) ?? this._defaultParameterValue);
+  getParameterValue(parameterId) {
+    return parameterId === "" ? "" : (this._params.get(parameterId) ?? this._defaultParameterValue);
   }
-  getTypePrevents(e) {
-    return e === "" ? [] : (this._types.get(e)?.prevents ?? []);
+  getTypePrevents(typeId) {
+    return typeId === "" ? [] : (this._types.get(typeId)?.prevents ?? []);
   }
   get id() {
     return this._id;
@@ -106,14 +106,14 @@ var AvatarActionDefinition = class AvatarActionDefinition {
   get isAnimation() {
     return this._isAnimation;
   }
-  getPrevents(e = "") {
-    return this._prevents.concat(this.getTypePrevents(e));
+  getPrevents(typeId = "") {
+    return this._prevents.concat(this.getTypePrevents(typeId));
   }
-  getPreventHeadTurn(e = "") {
-    return e === "" ? this._preventHeadTurn : (this._types.get(e)?.preventHeadTurn ?? this._preventHeadTurn);
+  getPreventHeadTurn(typeId = "") {
+    return typeId === "" ? this._preventHeadTurn : (this._types.get(typeId)?.preventHeadTurn ?? this._preventHeadTurn);
   }
-  isAnimated(e) {
-    return e === "" ? true : (this._types.get(e)?.isAnimated ?? true);
+  isAnimated(typeId) {
+    return typeId === "" ? true : (this._types.get(typeId)?.isAnimated ?? true);
   }
   get startFromFrameZero() {
     return this._startFromFrameZero;

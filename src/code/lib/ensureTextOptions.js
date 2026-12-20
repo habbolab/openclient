@@ -1,10 +1,10 @@
-function ensureTextOptions(i, e) {
-  let t = i[0] ?? {};
-  if (typeof t == "string" || i[1]) {
-    deprecation(v8_0_0, `use new ${e}({ text: "hi!", style }) instead`);
-    t = { text: t, style: i[1] };
+function ensureTextOptions(args, className) {
+  let options = args[0] ?? {};
+  if (typeof options == "string" || args[1]) {
+    deprecation(v8_0_0, `use new ${className}({ text: "hi!", style }) instead`);
+    options = { text: options, style: args[1] };
   }
-  return t;
+  return options;
 }
 __name(ensureTextOptions, "ensureTextOptions");
 initColor();

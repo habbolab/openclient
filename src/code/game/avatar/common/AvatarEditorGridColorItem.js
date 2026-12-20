@@ -49,14 +49,14 @@ var AvatarEditorGridColorItem = class AvatarEditorGridColorItem {
   get isDisabledForWearing() {
     return this._isDisabledForWearing;
   }
-  onMouseOut = __name((e) => {
+  onMouseOut = __name((event) => {
     if (this._border != null) {
       this._border.assetUri = this._isSelected
         ? AvatarEditorGridColorItem.SELECTED_ASSET
         : AvatarEditorGridColorItem.UNSELECTED_ASSET;
     }
   }, "onMouseOut");
-  onMouseOver = __name((e) => {
+  onMouseOver = __name((event) => {
     if (this._border != null) {
       this._border.assetUri = AvatarEditorGridColorItem.SELECTED_ASSET;
     }
@@ -69,11 +69,11 @@ var AvatarEditorGridColorItem = class AvatarEditorGridColorItem {
     if (content == null || childByTag == null || this._partColor == null) return;
     let colorTransform = this._partColor.colorTransform;
     if (colorTransform == null) return;
-    let s = content.clone();
-    childByTag.bitmap = new BitmapData(s.width, s.height, true, 0);
-    s.colorTransform(s.rect, colorTransform);
-    childByTag.bitmap.copyPixels(s, s.rect, new FlashPoint(0, 0));
-    s.dispose();
+    let colorBitmap = content.clone();
+    childByTag.bitmap = new BitmapData(colorBitmap.width, colorBitmap.height, true, 0);
+    colorBitmap.colorTransform(colorBitmap.rect, colorTransform);
+    childByTag.bitmap.copyPixels(colorBitmap, colorBitmap.rect, new FlashPoint(0, 0));
+    colorBitmap.dispose();
   }
   updateThumbData() {
     if (this._window == null || this._window.disposed) return;

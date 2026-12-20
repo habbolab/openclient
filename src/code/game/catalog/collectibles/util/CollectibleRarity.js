@@ -10,10 +10,10 @@ var CollectibleRarity = class CollectibleRarity {
     legendary: 8526848,
     "legendary+": 11167744,
   };
-  static getRarityColor(e) {
-    let t = e.toUpperCase();
-    return Object.prototype.hasOwnProperty.call(CollectibleRarity.rarityColors, t)
-      ? (CollectibleRarity.rarityColors[t] ?? 8947848)
+  static getRarityColor(rarity) {
+    let rarityKey = rarity.toUpperCase();
+    return Object.prototype.hasOwnProperty.call(CollectibleRarity.rarityColors, rarityKey)
+      ? (CollectibleRarity.rarityColors[rarityKey] ?? 8947848)
       : 8947848;
   }
 };

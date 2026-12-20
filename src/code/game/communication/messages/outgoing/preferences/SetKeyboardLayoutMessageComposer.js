@@ -3,8 +3,8 @@ var SetKeyboardLayoutMessageComposer = class {
     __name(this, "SetKeyboardLayoutMessageComposer");
   }
   _array;
-  constructor(e) {
-    this._array = [e | 0];
+  constructor(keyboardLayout) {
+    this._array = [keyboardLayout | 0];
   }
   getMessageArray() {
     return this._array;

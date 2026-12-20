@@ -1,6 +1,6 @@
 var ShopCollectibleItemRenderer = class extends AbstractCollectibleItemRenderer {
-  constructor(collectiblesController, offer, a, shopTab) {
-    super(collectiblesController, new BaseItemWrapper(offer.productInfo), a);
+  constructor(collectiblesController, offer, clickTarget, shopTab) {
+    super(collectiblesController, new BaseItemWrapper(offer.productInfo), clickTarget);
     this._offer = offer;
     this._shopTab = shopTab;
     this.refreshVisuals();

@@ -1,22 +1,22 @@
-function buildArc(i, e, t, r, a, s, o, d) {
-  let c = Math.abs(a - s);
-  if ((!o && a > s) || (o && s > a)) {
-    c = 2 * Math.PI - c;
+function buildArc(points, centerX, centerY, radius, startAngle, endAngle, counterClockwise, segments) {
+  let angleSpan = Math.abs(startAngle - endAngle);
+  if ((!counterClockwise && startAngle > endAngle) || (counterClockwise && endAngle > startAngle)) {
+    angleSpan = 2 * Math.PI - angleSpan;
   }
-  if (!d) {
-    d = Math.max(6, Math.floor(6 * Math.pow(r, 1 / 3) * (c / Math.PI)));
+  if (!segments) {
+    segments = Math.max(6, Math.floor(6 * Math.pow(radius, 1 / 3) * (angleSpan / Math.PI)));
   }
-  d = Math.max(d, 3);
-  let f = c / d;
-  let l = a;
-  f *= o ? -1 : 1;
-  for (let b = 0; b < d + 1; b++) {
-    let _ = Math.cos(l);
-    let u = Math.sin(l);
-    let p = e + _ * r;
-    let m = t + u * r;
-    i.push(p, m);
-    l += f;
+  segments = Math.max(segments, 3);
+  let angleStep = angleSpan / segments;
+  let angle = startAngle;
+  angleStep *= counterClockwise ? -1 : 1;
+  for (let step = 0; step < segments + 1; step++) {
+    let cosine = Math.cos(angle);
+    let sine = Math.sin(angle);
+    let pointX = centerX + cosine * radius;
+    let pointY = centerY + sine * radius;
+    points.push(pointX, pointY);
+    angle += angleStep;
   }
 }
 var initBuildArc = __esm(() => {

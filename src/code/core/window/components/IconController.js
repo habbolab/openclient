@@ -5,8 +5,8 @@ var IconController = class extends WindowController {
   get style() {
     return super.style;
   }
-  set style(e) {
-    super.style = e;
+  set style(style) {
+    super.style = style;
   }
   fitToSize() {
     let context = this.context;

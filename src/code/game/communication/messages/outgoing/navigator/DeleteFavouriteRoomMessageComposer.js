@@ -3,8 +3,8 @@ var DeleteFavouriteRoomMessageComposer = class {
     __name(this, "DeleteFavouriteRoomMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(roomId) {
+    this._data.push(roomId);
   }
   get disposed() {
     return false;

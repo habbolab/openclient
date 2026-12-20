@@ -28,8 +28,8 @@ var initDOMPipe = __esm(() => {
         this._attachedDomElements.push(attachedDomElement);
       }
     }
-    updateRenderable(e) {}
-    validateRenderable(e) {
+    updateRenderable(renderable) {}
+    validateRenderable(renderable) {
       return true;
     }
     postrender() {
@@ -39,26 +39,26 @@ var initDOMPipe = __esm(() => {
         return;
       }
       this._canvasObserver.ensureAttached();
-      for (let t = 0; t < attachedDomElements.length; t++) {
-        let r = attachedDomElements[t];
-        let element = r.element;
-        if (!r.parent || r.globalDisplayStatus < 7) {
+      for (let index = 0; index < attachedDomElements.length; index++) {
+        let attachedDomElement = attachedDomElements[index];
+        let element = attachedDomElement.element;
+        if (!attachedDomElement.parent || attachedDomElement.globalDisplayStatus < 7) {
           element?.remove();
-          attachedDomElements.splice(t, 1);
-          t--;
+          attachedDomElements.splice(index, 1);
+          index--;
         } else {
           if (!this._domElement.contains(element)) {
             element.style.position = "absolute";
             element.style.pointerEvents = "auto";
             this._domElement.appendChild(element);
           }
-          let worldTransform = r.worldTransform;
-          let anchor = r._anchor;
-          let d = r.width * anchor.x;
-          let c = r.height * anchor.y;
-          element.style.transformOrigin = `${d}px ${c}px`;
-          element.style.transform = `matrix(${worldTransform.a}, ${worldTransform.b}, ${worldTransform.c}, ${worldTransform.d}, ${worldTransform.tx - d}, ${worldTransform.ty - c})`;
-          element.style.opacity = r.groupAlpha.toString();
+          let worldTransform = attachedDomElement.worldTransform;
+          let anchor = attachedDomElement._anchor;
+          let originX = attachedDomElement.width * anchor.x;
+          let originY = attachedDomElement.height * anchor.y;
+          element.style.transformOrigin = `${originX}px ${originY}px`;
+          element.style.transform = `matrix(${worldTransform.a}, ${worldTransform.b}, ${worldTransform.c}, ${worldTransform.d}, ${worldTransform.tx - originX}, ${worldTransform.ty - originY})`;
+          element.style.opacity = attachedDomElement.groupAlpha.toString();
         }
       }
     }

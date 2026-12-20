@@ -11,41 +11,45 @@ function HintingState(env, prog) {
   }
 }
 __name(HintingState, "State");
-Hinting.prototype.exec = function (i, e) {
-  if (typeof e != "number") throw new Error("Point size is not a number!");
+Hinting.prototype.exec = function (glyph, ppem) {
+  if (typeof ppem != "number") throw new Error("Point size is not a number!");
   if (!(this._errorState > 2)) {
     var font = this.font;
-    var r = this._prepState;
-    if (!r || r.ppem !== e) {
-      var a = this._fpgmState;
-      if (!a) {
+    var prepState = this._prepState;
+    if (!prepState || prepState.ppem !== ppem) {
+      var fpgmState = this._fpgmState;
+      if (!fpgmState) {
         HintingState.prototype = defaultHintingState;
-        a = this._fpgmState = new HintingState("fpgm", font.tables.fpgm);
-        a.funcs = [];
-        a.font = font;
+        fpgmState = this._fpgmState = new HintingState("fpgm", font.tables.fpgm);
+        fpgmState.funcs = [];
+        fpgmState.font = font;
         if (exports.DEBUG) {
-          a.step = -1;
+          fpgmState.step = -1;
         }
         try {
-          exec(a);
+          exec(fpgmState);
         } catch {
           this._errorState = 3;
           return;
         }
       }
-      HintingState.prototype = a;
-      r = this._prepState = new HintingState("prep", font.tables.prep);
-      r.ppem = e;
+      HintingState.prototype = fpgmState;
+      prepState = this._prepState = new HintingState("prep", font.tables.prep);
+      prepState.ppem = ppem;
       var cvt = font.tables.cvt;
       if (cvt)
-        for (var o = (r.cvt = new Array(cvt.length)), d = e / font.unitsPerEm, c = 0; c < cvt.length; c++)
-          o[c] = cvt[c] * d;
-      else r.cvt = [];
+        for (
+          var scaledCvt = (prepState.cvt = new Array(cvt.length)), scale = ppem / font.unitsPerEm, cvtIndex = 0;
+          cvtIndex < cvt.length;
+          cvtIndex++
+        )
+          scaledCvt[cvtIndex] = cvt[cvtIndex] * scale;
+      else prepState.cvt = [];
       if (exports.DEBUG) {
-        r.step = -1;
+        prepState.step = -1;
       }
       try {
-        exec(r);
+        exec(prepState);
       } catch {
         this._errorState < 2;
         this._errorState = 2;
@@ -53,7 +57,7 @@ Hinting.prototype.exec = function (i, e) {
     }
     if (!(this._errorState > 1))
       try {
-        return execGlyph(i, r);
+        return execGlyph(glyph, prepState);
       } catch {
         this._errorState < 1;
         this._errorState = 1;
@@ -61,1216 +65,1252 @@ Hinting.prototype.exec = function (i, e) {
       }
   }
 };
-execGlyph = __name(function (i, e) {
-  var t = e.ppem / e.font.unitsPerEm;
-  var r = t;
-  var components = i.components;
-  var s;
-  var o;
-  var d;
-  HintingState.prototype = e;
+execGlyph = __name(function (glyph, prepState) {
+  var xScale = prepState.ppem / prepState.font.unitsPerEm;
+  var yScale = xScale;
+  var components = glyph.components;
+  var contours;
+  var zone;
+  var state;
+  HintingState.prototype = prepState;
   if (!components) {
-    d = new HintingState("glyf", i.instructions);
+    state = new HintingState("glyf", glyph.instructions);
     if (exports.DEBUG) {
-      d.step = -1;
+      state.step = -1;
     }
-    execComponent(i, d, t, r);
-    o = d.gZone;
+    execComponent(glyph, state, xScale, yScale);
+    zone = state.gZone;
   } else {
-    var font = e.font;
-    o = [];
-    s = [];
-    for (var f = 0; f < components.length; f++) {
-      var l = components[f];
-      var b = font.glyphs.get(l.glyphIndex);
-      d = new HintingState("glyf", b.instructions);
+    var font = prepState.font;
+    zone = [];
+    contours = [];
+    for (var componentIndex = 0; componentIndex < components.length; componentIndex++) {
+      var component = components[componentIndex];
+      var componentGlyph = font.glyphs.get(component.glyphIndex);
+      state = new HintingState("glyf", componentGlyph.instructions);
       if (exports.DEBUG) {
-        d.step = -1;
+        state.step = -1;
       }
-      execComponent(b, d, t, r);
+      execComponent(componentGlyph, state, xScale, yScale);
       for (
-        var _ = Math.round(l.dx * t), u = Math.round(l.dy * r), p = d.gZone, m = d.contours, v = 0;
-        v < p.length;
-        v++
+        var dx = Math.round(component.dx * xScale),
+          dy = Math.round(component.dy * yScale),
+          componentZone = state.gZone,
+          componentContours = state.contours,
+          pointIndex = 0;
+        pointIndex < componentZone.length;
+        pointIndex++
       ) {
-        var w = p[v];
-        w.xTouched = w.yTouched = false;
-        w.xo = w.x = w.x + _;
-        w.yo = w.y = w.y + u;
+        var point = componentZone[pointIndex];
+        point.xTouched = point.yTouched = false;
+        point.xo = point.x = point.x + dx;
+        point.yo = point.y = point.y + dy;
       }
-      var I = o.length;
-      o.push.apply(o, p);
-      for (var C = 0; C < m.length; C++) s.push(m[C] + I);
+      var pointOffset = zone.length;
+      zone.push.apply(zone, componentZone);
+      for (var contourIndex = 0; contourIndex < componentContours.length; contourIndex++)
+        contours.push(componentContours[contourIndex] + pointOffset);
     }
-    if (i.instructions && !d.inhibitGridFit) {
-      d = new HintingState("glyf", i.instructions);
-      d.gZone = d.z0 = d.z1 = d.z2 = o;
-      d.contours = s;
-      o.push(new HPoint(0, 0), new HPoint(Math.round(i.advanceWidth * t), 0));
+    if (glyph.instructions && !state.inhibitGridFit) {
+      state = new HintingState("glyf", glyph.instructions);
+      state.gZone = state.z0 = state.z1 = state.z2 = zone;
+      state.contours = contours;
+      zone.push(new HPoint(0, 0), new HPoint(Math.round(glyph.advanceWidth * xScale), 0));
       if (exports.DEBUG) {
-        d.step = -1;
+        state.step = -1;
       }
-      exec(d);
-      o.length -= 2;
+      exec(state);
+      zone.length -= 2;
     }
   }
-  return o;
+  return zone;
 }, "execGlyph");
-execComponent = __name(function (i, e, t, r) {
+execComponent = __name(function (glyph, state, xScale, yScale) {
   for (
-    var points = i.points || [],
+    var points = glyph.points || [],
       length = points.length,
-      o = (e.gZone = e.z0 = e.z1 = e.z2 = []),
-      d = (e.contours = []),
-      c,
-      f = 0;
-    f < length;
-    f++
+      zone = (state.gZone = state.z0 = state.z1 = state.z2 = []),
+      contours = (state.contours = []),
+      point,
+      pointIndex = 0;
+    pointIndex < length;
+    pointIndex++
   ) {
-    c = points[f];
-    o[f] = new HPoint(c.x * t, c.y * r, c.lastPointOfContour, c.onCurve);
+    point = points[pointIndex];
+    zone[pointIndex] = new HPoint(point.x * xScale, point.y * yScale, point.lastPointOfContour, point.onCurve);
   }
-  for (var l, b, _ = 0; _ < length; _++) {
-    c = o[_];
-    if (!l) {
-      l = c;
-      d.push(_);
+  for (var contourStart, nextPoint, index = 0; index < length; index++) {
+    point = zone[index];
+    if (!contourStart) {
+      contourStart = point;
+      contours.push(index);
     }
-    if (c.lastPointOfContour) {
-      c.nextPointOnContour = l;
-      l.prevPointOnContour = c;
-      l = void 0;
+    if (point.lastPointOfContour) {
+      point.nextPointOnContour = contourStart;
+      contourStart.prevPointOnContour = point;
+      contourStart = void 0;
     } else {
-      b = o[_ + 1];
-      c.nextPointOnContour = b;
-      b.prevPointOnContour = c;
+      nextPoint = zone[index + 1];
+      point.nextPointOnContour = nextPoint;
+      nextPoint.prevPointOnContour = point;
     }
   }
-  if (!e.inhibitGridFit) {
-    if (exports.DEBUG) for (var u = 0; u < length; u++);
-    o.push(new HPoint(0, 0), new HPoint(Math.round(i.advanceWidth * t), 0));
-    exec(e);
-    o.length -= 2;
+  if (!state.inhibitGridFit) {
+    if (exports.DEBUG) for (var i = 0; i < length; i++);
+    zone.push(new HPoint(0, 0), new HPoint(Math.round(glyph.advanceWidth * xScale), 0));
+    exec(state);
+    zone.length -= 2;
     if (exports.DEBUG) for (var p = 0; p < length; p++);
   }
 }, "execComponent");
-exec = __name(function (i) {
-  var prog = i.prog;
+exec = __name(function (state) {
+  var prog = state.prog;
   if (prog) {
     var length = prog.length;
-    var r;
-    for (i.ip = 0; i.ip < length; i.ip++) {
+    var handler;
+    for (state.ip = 0; state.ip < length; state.ip++) {
       if (exports.DEBUG) {
-        i.step++;
+        state.step++;
       }
-      r = instructionTable[prog[i.ip]];
-      if (!r) throw new Error("unknown instruction: 0x" + Number(prog[i.ip]).toString(16));
-      r(i);
+      handler = instructionTable[prog[state.ip]];
+      if (!handler) throw new Error("unknown instruction: 0x" + Number(prog[state.ip]).toString(16));
+      handler(state);
     }
   }
 }, "exec");
-function initTZone(i) {
-  for (var e = (i.tZone = new Array(i.gZone.length)), t = 0; t < e.length; t++) e[t] = new HPoint(0, 0);
+function initTZone(state) {
+  for (var tZone = (state.tZone = new Array(state.gZone.length)), index = 0; index < tZone.length; index++)
+    tZone[index] = new HPoint(0, 0);
 }
 __name(initTZone, "initTZone");
-function skip(i, e) {
-  var prog = i.prog;
-  var r = i.ip;
-  var a = 1;
-  var s;
+function skip(state, stopAtElse) {
+  var prog = state.prog;
+  var position = state.ip;
+  var depth = 1;
+  var opcode;
   do
-    if (((s = prog[++r]), s === 88)) a++;
-    else if (s === 89) a--;
-    else if (s === 64) r += prog[r + 1] + 1;
-    else if (s === 65) r += 2 * prog[r + 1] + 1;
-    else if (s >= 176 && s <= 183) r += s - 176 + 1;
-    else if (s >= 184 && s <= 191) r += (s - 184 + 1) * 2;
-    else if (e && a === 1 && s === 27) break;
-  while (a > 0);
-  i.ip = r;
+    if (((opcode = prog[++position]), opcode === 88)) depth++;
+    else if (opcode === 89) depth--;
+    else if (opcode === 64) position += prog[position + 1] + 1;
+    else if (opcode === 65) position += 2 * prog[position + 1] + 1;
+    else if (opcode >= 176 && opcode <= 183) position += opcode - 176 + 1;
+    else if (opcode >= 184 && opcode <= 191) position += (opcode - 184 + 1) * 2;
+    else if (stopAtElse && depth === 1 && opcode === 27) break;
+  while (depth > 0);
+  state.ip = position;
 }
 __name(skip, "skip");
-function SVTCA(i, e) {
+function SVTCA(vector, state) {
   exports.DEBUG;
-  e.fv = e.pv = e.dpv = i;
+  state.fv = state.pv = state.dpv = vector;
 }
 __name(SVTCA, "SVTCA");
-function SPVTCA(i, e) {
+function SPVTCA(vector, state) {
   exports.DEBUG;
-  e.pv = e.dpv = i;
+  state.pv = state.dpv = vector;
 }
 __name(SPVTCA, "SPVTCA");
-function SFVTCA(i, e) {
+function SFVTCA(vector, state) {
   exports.DEBUG;
-  e.fv = i;
+  state.fv = vector;
 }
 __name(SFVTCA, "SFVTCA");
-function SPVTL(i, e) {
-  var stack = e.stack;
-  var r = stack.pop();
-  var a = stack.pop();
-  var s = e.z2[r];
-  var o = e.z1[a];
+function SPVTL(perpendicular, state) {
+  var stack = state.stack;
+  var point2Index = stack.pop();
+  var point1Index = stack.pop();
+  var point2 = state.z2[point2Index];
+  var point1 = state.z1[point1Index];
   exports.DEBUG;
-  var d;
-  var c;
-  if (i) {
-    d = s.y - o.y;
-    c = o.x - s.x;
+  var dx;
+  var dy;
+  if (perpendicular) {
+    dx = point2.y - point1.y;
+    dy = point1.x - point2.x;
   } else {
-    d = o.x - s.x;
-    c = o.y - s.y;
+    dx = point1.x - point2.x;
+    dy = point1.y - point2.y;
   }
-  e.pv = e.dpv = getUnitVector(d, c);
+  state.pv = state.dpv = getUnitVector(dx, dy);
 }
 __name(SPVTL, "SPVTL");
-function SFVTL(i, e) {
-  var stack = e.stack;
-  var r = stack.pop();
-  var a = stack.pop();
-  var s = e.z2[r];
-  var o = e.z1[a];
+function SFVTL(perpendicular, state) {
+  var stack = state.stack;
+  var point2Index = stack.pop();
+  var point1Index = stack.pop();
+  var point2 = state.z2[point2Index];
+  var point1 = state.z1[point1Index];
   exports.DEBUG;
-  var d;
-  var c;
-  if (i) {
-    d = s.y - o.y;
-    c = o.x - s.x;
+  var dx;
+  var dy;
+  if (perpendicular) {
+    dx = point2.y - point1.y;
+    dy = point1.x - point2.x;
   } else {
-    d = o.x - s.x;
-    c = o.y - s.y;
+    dx = point1.x - point2.x;
+    dy = point1.y - point2.y;
   }
-  e.fv = getUnitVector(d, c);
+  state.fv = getUnitVector(dx, dy);
 }
 __name(SFVTL, "SFVTL");
-function SPVFS(i) {
-  var stack = i.stack;
-  var t = stack.pop();
-  var r = stack.pop();
+function SPVFS(state) {
+  var stack = state.stack;
+  var y = stack.pop();
+  var x = stack.pop();
   exports.DEBUG;
-  i.pv = i.dpv = getUnitVector(r, t);
+  state.pv = state.dpv = getUnitVector(x, y);
 }
 __name(SPVFS, "SPVFS");
-function SFVFS(i) {
-  var stack = i.stack;
-  var t = stack.pop();
-  var r = stack.pop();
+function SFVFS(state) {
+  var stack = state.stack;
+  var y = stack.pop();
+  var x = stack.pop();
   exports.DEBUG;
-  i.fv = getUnitVector(r, t);
+  state.fv = getUnitVector(x, y);
 }
 __name(SFVFS, "SFVFS");
-function GPV(i) {
-  var stack = i.stack;
-  var t = i.pv;
+function GPV(state) {
+  var stack = state.stack;
+  var vector = state.pv;
   exports.DEBUG;
-  stack.push(t.x * 16384);
-  stack.push(t.y * 16384);
+  stack.push(vector.x * 16384);
+  stack.push(vector.y * 16384);
 }
 __name(GPV, "GPV");
-function GFV(i) {
-  var stack = i.stack;
-  var t = i.fv;
+function GFV(state) {
+  var stack = state.stack;
+  var vector = state.fv;
   exports.DEBUG;
-  stack.push(t.x * 16384);
-  stack.push(t.y * 16384);
+  stack.push(vector.x * 16384);
+  stack.push(vector.y * 16384);
 }
 __name(GFV, "GFV");
-function SFVTPV(i) {
-  i.fv = i.pv;
+function SFVTPV(state) {
+  state.fv = state.pv;
   exports.DEBUG;
 }
 __name(SFVTPV, "SFVTPV");
-function ISECT(i) {
-  var stack = i.stack;
-  var t = stack.pop();
-  var r = stack.pop();
-  var a = stack.pop();
-  var s = stack.pop();
-  var o = stack.pop();
-  var d = i.z0;
-  var c = i.z1;
-  var f = d[t];
-  var l = d[r];
-  var b = c[a];
-  var _ = c[s];
-  var u = i.z2[o];
+function ISECT(state) {
+  var stack = state.stack;
+  var b1Index = stack.pop();
+  var b0Index = stack.pop();
+  var a1Index = stack.pop();
+  var a0Index = stack.pop();
+  var pointIndex = stack.pop();
+  var zone0 = state.z0;
+  var zone1 = state.z1;
+  var b1 = zone0[b1Index];
+  var b0 = zone0[b0Index];
+  var a1 = zone1[a1Index];
+  var a0 = zone1[a0Index];
+  var point = state.z2[pointIndex];
   exports.DEBUG;
-  var p = f.x;
-  var m = f.y;
-  var v = l.x;
-  var w = l.y;
-  var I = b.x;
-  var C = b.y;
-  var W = _.x;
-  var T = _.y;
-  var k = (p - v) * (C - T) - (m - w) * (I - W);
-  var S = p * w - m * v;
-  var V = I * T - C * W;
-  u.x = (S * (I - W) - V * (p - v)) / k;
-  u.y = (S * (C - T) - V * (m - w)) / k;
+  var b1x = b1.x;
+  var b1y = b1.y;
+  var b0x = b0.x;
+  var b0y = b0.y;
+  var a1x = a1.x;
+  var a1y = a1.y;
+  var a0x = a0.x;
+  var a0y = a0.y;
+  var denominator = (b1x - b0x) * (a1y - a0y) - (b1y - b0y) * (a1x - a0x);
+  var bCross = b1x * b0y - b1y * b0x;
+  var aCross = a1x * a0y - a1y * a0x;
+  point.x = (bCross * (a1x - a0x) - aCross * (b1x - b0x)) / denominator;
+  point.y = (bCross * (a1y - a0y) - aCross * (b1y - b0y)) / denominator;
 }
 __name(ISECT, "ISECT");
-function SRP0(i) {
-  i.rp0 = i.stack.pop();
+function SRP0(state) {
+  state.rp0 = state.stack.pop();
   exports.DEBUG;
 }
 __name(SRP0, "SRP0");
-function SRP1(i) {
-  i.rp1 = i.stack.pop();
+function SRP1(state) {
+  state.rp1 = state.stack.pop();
   exports.DEBUG;
 }
 __name(SRP1, "SRP1");
-function SRP2(i) {
-  i.rp2 = i.stack.pop();
+function SRP2(state) {
+  state.rp2 = state.stack.pop();
   exports.DEBUG;
 }
 __name(SRP2, "SRP2");
-function SZP0(i) {
-  var e = i.stack.pop();
-  switch ((exports.DEBUG, (i.zp0 = e), e)) {
+function SZP0(state) {
+  var zone = state.stack.pop();
+  switch ((exports.DEBUG, (state.zp0 = zone), zone)) {
     case 0:
-      if (!i.tZone) {
-        initTZone(i);
+      if (!state.tZone) {
+        initTZone(state);
       }
-      i.z0 = i.tZone;
+      state.z0 = state.tZone;
       break;
     case 1:
-      i.z0 = i.gZone;
+      state.z0 = state.gZone;
       break;
     default:
       throw new Error("Invalid zone pointer");
   }
 }
 __name(SZP0, "SZP0");
-function SZP1(i) {
-  var e = i.stack.pop();
-  switch ((exports.DEBUG, (i.zp1 = e), e)) {
+function SZP1(state) {
+  var zone = state.stack.pop();
+  switch ((exports.DEBUG, (state.zp1 = zone), zone)) {
     case 0:
-      if (!i.tZone) {
-        initTZone(i);
+      if (!state.tZone) {
+        initTZone(state);
       }
-      i.z1 = i.tZone;
+      state.z1 = state.tZone;
       break;
     case 1:
-      i.z1 = i.gZone;
+      state.z1 = state.gZone;
       break;
     default:
       throw new Error("Invalid zone pointer");
   }
 }
 __name(SZP1, "SZP1");
-function SZP2(i) {
-  var e = i.stack.pop();
-  switch ((exports.DEBUG, (i.zp2 = e), e)) {
+function SZP2(state) {
+  var zone = state.stack.pop();
+  switch ((exports.DEBUG, (state.zp2 = zone), zone)) {
     case 0:
-      if (!i.tZone) {
-        initTZone(i);
+      if (!state.tZone) {
+        initTZone(state);
       }
-      i.z2 = i.tZone;
+      state.z2 = state.tZone;
       break;
     case 1:
-      i.z2 = i.gZone;
+      state.z2 = state.gZone;
       break;
     default:
       throw new Error("Invalid zone pointer");
   }
 }
 __name(SZP2, "SZP2");
-function SZPS(i) {
-  var e = i.stack.pop();
-  switch ((exports.DEBUG, (i.zp0 = i.zp1 = i.zp2 = e), e)) {
+function SZPS(state) {
+  var zone = state.stack.pop();
+  switch ((exports.DEBUG, (state.zp0 = state.zp1 = state.zp2 = zone), zone)) {
     case 0:
-      if (!i.tZone) {
-        initTZone(i);
+      if (!state.tZone) {
+        initTZone(state);
       }
-      i.z0 = i.z1 = i.z2 = i.tZone;
+      state.z0 = state.z1 = state.z2 = state.tZone;
       break;
     case 1:
-      i.z0 = i.z1 = i.z2 = i.gZone;
+      state.z0 = state.z1 = state.z2 = state.gZone;
       break;
     default:
       throw new Error("Invalid zone pointer");
   }
 }
 __name(SZPS, "SZPS");
-function SLOOP(i) {
-  i.loop = i.stack.pop();
+function SLOOP(state) {
+  state.loop = state.stack.pop();
   exports.DEBUG;
 }
 __name(SLOOP, "SLOOP");
-function RTG(i) {
+function RTG(state) {
   exports.DEBUG;
-  i.round = roundToGrid;
+  state.round = roundToGrid;
 }
 __name(RTG, "RTG");
-function RTHG(i) {
+function RTHG(state) {
   exports.DEBUG;
-  i.round = roundToHalfGrid;
+  state.round = roundToHalfGrid;
 }
 __name(RTHG, "RTHG");
-function SMD(i) {
-  var e = i.stack.pop();
+function SMD(state) {
+  var distance = state.stack.pop();
   exports.DEBUG;
-  i.minDis = e / 64;
+  state.minDis = distance / 64;
 }
 __name(SMD, "SMD");
-function ELSE(i) {
+function ELSE(state) {
   exports.DEBUG;
-  skip(i, false);
+  skip(state, false);
 }
 __name(ELSE, "ELSE");
-function JMPR(i) {
-  var e = i.stack.pop();
+function JMPR(state) {
+  var offset = state.stack.pop();
   exports.DEBUG;
-  i.ip += e - 1;
+  state.ip += offset - 1;
 }
 __name(JMPR, "JMPR");
-function SCVTCI(i) {
-  var e = i.stack.pop();
+function SCVTCI(state) {
+  var cutIn = state.stack.pop();
   exports.DEBUG;
-  i.cvCutIn = e / 64;
+  state.cvCutIn = cutIn / 64;
 }
 __name(SCVTCI, "SCVTCI");
-function DUP(i) {
-  var stack = i.stack;
+function DUP(state) {
+  var stack = state.stack;
   exports.DEBUG;
   stack.push(stack[stack.length - 1]);
 }
 __name(DUP, "DUP");
-function POP(i) {
+function POP(state) {
   exports.DEBUG;
-  i.stack.pop();
+  state.stack.pop();
 }
 __name(POP, "POP");
-function CLEAR(i) {
+function CLEAR(state) {
   exports.DEBUG;
-  i.stack.length = 0;
+  state.stack.length = 0;
 }
 __name(CLEAR, "CLEAR");
-function SWAP(i) {
-  var stack = i.stack;
-  var t = stack.pop();
-  var r = stack.pop();
+function SWAP(state) {
+  var stack = state.stack;
+  var top = stack.pop();
+  var second = stack.pop();
   exports.DEBUG;
-  stack.push(t);
-  stack.push(r);
+  stack.push(top);
+  stack.push(second);
 }
 __name(SWAP, "SWAP");
-function DEPTH(i) {
-  var stack = i.stack;
+function DEPTH(state) {
+  var stack = state.stack;
   exports.DEBUG;
   stack.push(stack.length);
 }
 __name(DEPTH, "DEPTH");
-function LOOPCALL(i) {
-  var stack = i.stack;
-  var t = stack.pop();
-  var r = stack.pop();
+function LOOPCALL(state) {
+  var stack = state.stack;
+  var functionIndex = stack.pop();
+  var count = stack.pop();
   exports.DEBUG;
-  var a = i.ip;
-  var prog = i.prog;
-  i.prog = i.funcs[t];
-  for (var o = 0; o < r; o++) {
-    exec(i);
+  var returnIp = state.ip;
+  var prog = state.prog;
+  state.prog = state.funcs[functionIndex];
+  for (var callIndex = 0; callIndex < count; callIndex++) {
+    exec(state);
     exports.DEBUG;
   }
-  i.ip = a;
-  i.prog = prog;
+  state.ip = returnIp;
+  state.prog = prog;
 }
 __name(LOOPCALL, "LOOPCALL");
-function CALL(i) {
-  var e = i.stack.pop();
+function CALL(state) {
+  var functionIndex = state.stack.pop();
   exports.DEBUG;
-  var t = i.ip;
-  var prog = i.prog;
-  i.prog = i.funcs[e];
-  exec(i);
-  i.ip = t;
-  i.prog = prog;
+  var returnIp = state.ip;
+  var prog = state.prog;
+  state.prog = state.funcs[functionIndex];
+  exec(state);
+  state.ip = returnIp;
+  state.prog = prog;
   exports.DEBUG;
 }
 __name(CALL, "CALL");
-function CINDEX(i) {
-  var stack = i.stack;
-  var t = stack.pop();
+function CINDEX(state) {
+  var stack = state.stack;
+  var index = stack.pop();
   exports.DEBUG;
-  stack.push(stack[stack.length - t]);
+  stack.push(stack[stack.length - index]);
 }
 __name(CINDEX, "CINDEX");
-function MINDEX(i) {
-  var stack = i.stack;
-  var t = stack.pop();
+function MINDEX(state) {
+  var stack = state.stack;
+  var index = stack.pop();
   exports.DEBUG;
-  stack.push(stack.splice(stack.length - t, 1)[0]);
+  stack.push(stack.splice(stack.length - index, 1)[0]);
 }
 __name(MINDEX, "MINDEX");
-function FDEF(i) {
-  if (i.env !== "fpgm") throw new Error("FDEF not allowed here");
-  var stack = i.stack;
-  var prog = i.prog;
-  var r = i.ip;
-  var a = stack.pop();
-  var s = r;
-  for (exports.DEBUG; prog[++r] !== 45;);
-  i.ip = r;
-  i.funcs[a] = prog.slice(s + 1, r);
+function FDEF(state) {
+  if (state.env !== "fpgm") throw new Error("FDEF not allowed here");
+  var stack = state.stack;
+  var prog = state.prog;
+  var position = state.ip;
+  var functionIndex = stack.pop();
+  var start = position;
+  for (exports.DEBUG; prog[++position] !== 45;);
+  state.ip = position;
+  state.funcs[functionIndex] = prog.slice(start + 1, position);
 }
 __name(FDEF, "FDEF");
-function MDAP(i, e) {
-  var t = e.stack.pop();
-  var r = e.z0[t];
-  var a = e.fv;
-  var s = e.pv;
+function MDAP(round, state) {
+  var pointIndex = state.stack.pop();
+  var point = state.z0[pointIndex];
+  var freedomVector = state.fv;
+  var projectionVector = state.pv;
   exports.DEBUG;
-  var o = s.distance(r, HPZero);
-  if (i) {
-    o = e.round(o);
+  var distance = projectionVector.distance(point, HPZero);
+  if (round) {
+    distance = state.round(distance);
   }
-  a.setRelative(r, HPZero, o, s);
-  a.touch(r);
-  e.rp0 = e.rp1 = t;
+  freedomVector.setRelative(point, HPZero, distance, projectionVector);
+  freedomVector.touch(point);
+  state.rp0 = state.rp1 = pointIndex;
 }
 __name(MDAP, "MDAP");
-function IUP(i, e) {
-  var t = e.z2;
-  var r = t.length - 2;
-  var a;
-  var s;
-  var o;
+function IUP(axis, state) {
+  var zone = state.z2;
+  var pointCount = zone.length - 2;
+  var point;
+  var prevTouched;
+  var nextTouched;
   exports.DEBUG;
-  for (var d = 0; d < r; d++) {
-    a = t[d];
-    !i.touched(a) &&
-      ((s = a.prevTouched(i)),
-      s !== a &&
-        ((o = a.nextTouched(i)),
-        s === o && i.setRelative(a, a, i.distance(s, s, false, true), i, true),
-        i.interpolate(a, s, o, i)));
+  for (var index = 0; index < pointCount; index++) {
+    point = zone[index];
+    !axis.touched(point) &&
+      ((prevTouched = point.prevTouched(axis)),
+      prevTouched !== point &&
+        ((nextTouched = point.nextTouched(axis)),
+        prevTouched === nextTouched &&
+          axis.setRelative(point, point, axis.distance(prevTouched, prevTouched, false, true), axis, true),
+        axis.interpolate(point, prevTouched, nextTouched, axis)));
   }
 }
 __name(IUP, "IUP");
-function SHP(i, e) {
+function SHP(useRp1, state) {
   for (
-    var stack = e.stack, r = i ? e.rp1 : e.rp2, a = (i ? e.z0 : e.z1)[r], s = e.fv, o = e.pv, d = e.loop, c = e.z2;
-    d--;
+    var stack = state.stack,
+      refIndex = useRp1 ? state.rp1 : state.rp2,
+      refPoint = (useRp1 ? state.z0 : state.z1)[refIndex],
+      freedomVector = state.fv,
+      projectionVector = state.pv,
+      loopCount = state.loop,
+      zone = state.z2;
+    loopCount--;
   ) {
-    var f = stack.pop();
-    var l = c[f];
-    var b = o.distance(a, a, false, true);
-    s.setRelative(l, l, b, o);
-    s.touch(l);
+    var pointIndex = stack.pop();
+    var point = zone[pointIndex];
+    var distance = projectionVector.distance(refPoint, refPoint, false, true);
+    freedomVector.setRelative(point, point, distance, projectionVector);
+    freedomVector.touch(point);
     exports.DEBUG;
   }
-  e.loop = 1;
+  state.loop = 1;
 }
 __name(SHP, "SHP");
-function SHC(i, e) {
-  var stack = e.stack;
-  var r = i ? e.rp1 : e.rp2;
-  var a = (i ? e.z0 : e.z1)[r];
-  var s = e.fv;
-  var o = e.pv;
-  var d = stack.pop();
-  var c = e.z2[e.contours[d]];
-  var f = c;
+function SHC(useRp1, state) {
+  var stack = state.stack;
+  var refIndex = useRp1 ? state.rp1 : state.rp2;
+  var refPoint = (useRp1 ? state.z0 : state.z1)[refIndex];
+  var freedomVector = state.fv;
+  var projectionVector = state.pv;
+  var contourIndex = stack.pop();
+  var firstPoint = state.z2[state.contours[contourIndex]];
+  var current = firstPoint;
   exports.DEBUG;
-  var l = o.distance(a, a, false, true);
+  var distance = projectionVector.distance(refPoint, refPoint, false, true);
   do {
-    if (f !== a) {
-      s.setRelative(f, f, l, o);
+    if (current !== refPoint) {
+      freedomVector.setRelative(current, current, distance, projectionVector);
     }
-    f = f.nextPointOnContour;
-  } while (f !== c);
+    current = current.nextPointOnContour;
+  } while (current !== firstPoint);
 }
 __name(SHC, "SHC");
-function SHZ(i, e) {
-  var stack = e.stack;
-  var r = i ? e.rp1 : e.rp2;
-  var a = (i ? e.z0 : e.z1)[r];
-  var s = e.fv;
-  var o = e.pv;
-  var d = stack.pop();
+function SHZ(useRp1, state) {
+  var stack = state.stack;
+  var refIndex = useRp1 ? state.rp1 : state.rp2;
+  var refPoint = (useRp1 ? state.z0 : state.z1)[refIndex];
+  var freedomVector = state.fv;
+  var projectionVector = state.pv;
+  var zoneIndex = stack.pop();
   exports.DEBUG;
-  var c;
-  switch (d) {
+  var zone;
+  switch (zoneIndex) {
     case 0:
-      c = e.tZone;
+      zone = state.tZone;
       break;
     case 1:
-      c = e.gZone;
+      zone = state.gZone;
       break;
     default:
       throw new Error("Invalid zone");
   }
-  for (var f, l = o.distance(a, a, false, true), b = c.length - 2, _ = 0; _ < b; _++) {
-    f = c[_];
-    s.setRelative(f, f, l, o);
+  for (
+    var point,
+      distance = projectionVector.distance(refPoint, refPoint, false, true),
+      pointCount = zone.length - 2,
+      index = 0;
+    index < pointCount;
+    index++
+  ) {
+    point = zone[index];
+    freedomVector.setRelative(point, point, distance, projectionVector);
   }
 }
 __name(SHZ, "SHZ");
-function SHPIX(i) {
-  for (var stack = i.stack, t = i.loop, r = i.fv, a = stack.pop() / 64, s = i.z2; t--;) {
-    var o = stack.pop();
-    var d = s[o];
+function SHPIX(state) {
+  for (
+    var stack = state.stack,
+      loopCount = state.loop,
+      freedomVector = state.fv,
+      amount = stack.pop() / 64,
+      zone = state.z2;
+    loopCount--;
+  ) {
+    var pointIndex = stack.pop();
+    var point = zone[pointIndex];
     exports.DEBUG;
-    r.setRelative(d, d, a);
-    r.touch(d);
+    freedomVector.setRelative(point, point, amount);
+    freedomVector.touch(point);
   }
-  i.loop = 1;
+  state.loop = 1;
 }
 __name(SHPIX, "SHPIX");
-function IP_(i) {
+function IP_(state) {
   for (
-    var stack = i.stack,
-      rp1 = i.rp1,
-      rp2 = i.rp2,
-      a = i.loop,
-      s = i.z0[rp1],
-      o = i.z1[rp2],
-      d = i.fv,
-      dpv = i.dpv,
-      f = i.z2;
-    a--;
+    var stack = state.stack,
+      rp1 = state.rp1,
+      rp2 = state.rp2,
+      loopCount = state.loop,
+      refPoint1 = state.z0[rp1],
+      refPoint2 = state.z1[rp2],
+      freedomVector = state.fv,
+      dpv = state.dpv,
+      zone = state.z2;
+    loopCount--;
   ) {
-    var l = stack.pop();
-    var b = f[l];
+    var pointIndex = stack.pop();
+    var point = zone[pointIndex];
     exports.DEBUG;
-    d.interpolate(b, s, o, dpv);
-    d.touch(b);
+    freedomVector.interpolate(point, refPoint1, refPoint2, dpv);
+    freedomVector.touch(point);
   }
-  i.loop = 1;
+  state.loop = 1;
 }
 __name(IP_, "IP");
-function MSIRP(i, e) {
-  var stack = e.stack;
-  var r = stack.pop() / 64;
-  var a = stack.pop();
-  var s = e.z1[a];
-  var o = e.z0[e.rp0];
-  var d = e.fv;
-  var c = e.pv;
-  d.setRelative(s, o, r, c);
-  d.touch(s);
+function MSIRP(setRp0, state) {
+  var stack = state.stack;
+  var distance = stack.pop() / 64;
+  var pointIndex = stack.pop();
+  var point = state.z1[pointIndex];
+  var refPoint = state.z0[state.rp0];
+  var freedomVector = state.fv;
+  var projectionVector = state.pv;
+  freedomVector.setRelative(point, refPoint, distance, projectionVector);
+  freedomVector.touch(point);
   exports.DEBUG;
-  e.rp1 = e.rp0;
-  e.rp2 = a;
-  if (i) {
-    e.rp0 = a;
+  state.rp1 = state.rp0;
+  state.rp2 = pointIndex;
+  if (setRp0) {
+    state.rp0 = pointIndex;
   }
 }
 __name(MSIRP, "MSIRP");
-function ALIGNRP(i) {
-  for (var stack = i.stack, rp0 = i.rp0, r = i.z0[rp0], a = i.loop, s = i.fv, o = i.pv, d = i.z1; a--;) {
-    var c = stack.pop();
-    var f = d[c];
+function ALIGNRP(state) {
+  for (
+    var stack = state.stack,
+      rp0 = state.rp0,
+      refPoint = state.z0[rp0],
+      loopCount = state.loop,
+      freedomVector = state.fv,
+      projectionVector = state.pv,
+      zone = state.z1;
+    loopCount--;
+  ) {
+    var pointIndex = stack.pop();
+    var point = zone[pointIndex];
     exports.DEBUG;
-    s.setRelative(f, r, 0, o);
-    s.touch(f);
+    freedomVector.setRelative(point, refPoint, 0, projectionVector);
+    freedomVector.touch(point);
   }
-  i.loop = 1;
+  state.loop = 1;
 }
 __name(ALIGNRP, "ALIGNRP");
-function RTDG(i) {
+function RTDG(state) {
   exports.DEBUG;
-  i.round = roundToDoubleGrid;
+  state.round = roundToDoubleGrid;
 }
 __name(RTDG, "RTDG");
-function MIAP(i, e) {
-  var stack = e.stack;
-  var r = stack.pop();
-  var a = stack.pop();
-  var s = e.z0[a];
-  var o = e.fv;
-  var d = e.pv;
-  var c = e.cvt[r];
+function MIAP(useCvtCutIn, state) {
+  var stack = state.stack;
+  var cvtIndex = stack.pop();
+  var pointIndex = stack.pop();
+  var point = state.z0[pointIndex];
+  var freedomVector = state.fv;
+  var projectionVector = state.pv;
+  var cvtValue = state.cvt[cvtIndex];
   exports.DEBUG;
-  var f = d.distance(s, HPZero);
-  if (i) {
-    if (Math.abs(f - c) < e.cvCutIn) {
-      f = c;
+  var distance = projectionVector.distance(point, HPZero);
+  if (useCvtCutIn) {
+    if (Math.abs(distance - cvtValue) < state.cvCutIn) {
+      distance = cvtValue;
     }
-    f = e.round(f);
+    distance = state.round(distance);
   }
-  o.setRelative(s, HPZero, f, d);
-  if (e.zp0 === 0) {
-    s.xo = s.x;
-    s.yo = s.y;
+  freedomVector.setRelative(point, HPZero, distance, projectionVector);
+  if (state.zp0 === 0) {
+    point.xo = point.x;
+    point.yo = point.y;
   }
-  o.touch(s);
-  e.rp0 = e.rp1 = a;
+  freedomVector.touch(point);
+  state.rp0 = state.rp1 = pointIndex;
 }
 __name(MIAP, "MIAP");
-function NPUSHB(i) {
-  var prog = i.prog;
-  var t = i.ip;
-  var stack = i.stack;
-  var a = prog[++t];
+function NPUSHB(state) {
+  var prog = state.prog;
+  var position = state.ip;
+  var stack = state.stack;
+  var count = prog[++position];
   exports.DEBUG;
-  for (var s = 0; s < a; s++) stack.push(prog[++t]);
-  i.ip = t;
+  for (var index = 0; index < count; index++) stack.push(prog[++position]);
+  state.ip = position;
 }
 __name(NPUSHB, "NPUSHB");
-function NPUSHW(i) {
-  var e = i.ip;
-  var prog = i.prog;
-  var stack = i.stack;
-  var a = prog[++e];
+function NPUSHW(state) {
+  var position = state.ip;
+  var prog = state.prog;
+  var stack = state.stack;
+  var count = prog[++position];
   exports.DEBUG;
-  for (var s = 0; s < a; s++) {
-    var o = (prog[++e] << 8) | prog[++e];
-    if (o & 32768) {
-      o = -((o ^ 65535) + 1);
+  for (var index = 0; index < count; index++) {
+    var word = (prog[++position] << 8) | prog[++position];
+    if (word & 32768) {
+      word = -((word ^ 65535) + 1);
     }
-    stack.push(o);
+    stack.push(word);
   }
-  i.ip = e;
+  state.ip = position;
 }
 __name(NPUSHW, "NPUSHW");
-function WS_(i) {
-  var stack = i.stack;
-  var t = i.store;
-  if (!t) {
-    t = i.store = [];
+function WS_(state) {
+  var stack = state.stack;
+  var store = state.store;
+  if (!store) {
+    store = state.store = [];
   }
-  var r = stack.pop();
-  var a = stack.pop();
+  var value = stack.pop();
+  var index = stack.pop();
   exports.DEBUG;
-  t[a] = r;
+  store[index] = value;
 }
 __name(WS_, "WS");
-function RS_(i) {
-  var stack = i.stack;
-  var store = i.store;
-  var r = stack.pop();
+function RS_(state) {
+  var stack = state.stack;
+  var store = state.store;
+  var index = stack.pop();
   exports.DEBUG;
-  var a = (store && store[r]) || 0;
-  stack.push(a);
+  var value = (store && store[index]) || 0;
+  stack.push(value);
 }
 __name(RS_, "RS");
-function WCVTP(i) {
-  var stack = i.stack;
-  var t = stack.pop();
-  var r = stack.pop();
+function WCVTP(state) {
+  var stack = state.stack;
+  var value = stack.pop();
+  var index = stack.pop();
   exports.DEBUG;
-  i.cvt[r] = t / 64;
+  state.cvt[index] = value / 64;
 }
 __name(WCVTP, "WCVTP");
-function RCVT(i) {
-  var stack = i.stack;
-  var t = stack.pop();
+function RCVT(state) {
+  var stack = state.stack;
+  var index = stack.pop();
   exports.DEBUG;
-  stack.push(i.cvt[t] * 64);
+  stack.push(state.cvt[index] * 64);
 }
 __name(RCVT, "RCVT");
-function GC_(i, e) {
-  var stack = e.stack;
-  var r = stack.pop();
-  var a = e.z2[r];
+function GC_(useOriginal, state) {
+  var stack = state.stack;
+  var pointIndex = stack.pop();
+  var point = state.z2[pointIndex];
   exports.DEBUG;
-  stack.push(e.dpv.distance(a, HPZero, i, false) * 64);
+  stack.push(state.dpv.distance(point, HPZero, useOriginal, false) * 64);
 }
 __name(GC_, "GC");
-function MD_(i, e) {
-  var stack = e.stack;
-  var r = stack.pop();
-  var a = stack.pop();
-  var s = e.z1[r];
-  var o = e.z0[a];
-  var d = e.dpv.distance(o, s, i, i);
+function MD_(useOriginal, state) {
+  var stack = state.stack;
+  var point1Index = stack.pop();
+  var point0Index = stack.pop();
+  var point1 = state.z1[point1Index];
+  var point0 = state.z0[point0Index];
+  var distance = state.dpv.distance(point0, point1, useOriginal, useOriginal);
   exports.DEBUG;
-  e.stack.push(Math.round(d * 64));
+  state.stack.push(Math.round(distance * 64));
 }
 __name(MD_, "MD");
-function MPPEM(i) {
+function MPPEM(state) {
   exports.DEBUG;
-  i.stack.push(i.ppem);
+  state.stack.push(state.ppem);
 }
 __name(MPPEM, "MPPEM");
-function FLIPON(i) {
+function FLIPON(state) {
   exports.DEBUG;
-  i.autoFlip = true;
+  state.autoFlip = true;
 }
 __name(FLIPON, "FLIPON");
-function LT_(i) {
-  var stack = i.stack;
-  var t = stack.pop();
-  var r = stack.pop();
+function LT_(state) {
+  var stack = state.stack;
+  var right = stack.pop();
+  var left = stack.pop();
   exports.DEBUG;
-  stack.push(r < t ? 1 : 0);
+  stack.push(left < right ? 1 : 0);
 }
 __name(LT_, "LT");
-function LTEQ(i) {
-  var stack = i.stack;
-  var t = stack.pop();
-  var r = stack.pop();
+function LTEQ(state) {
+  var stack = state.stack;
+  var right = stack.pop();
+  var left = stack.pop();
   exports.DEBUG;
-  stack.push(r <= t ? 1 : 0);
+  stack.push(left <= right ? 1 : 0);
 }
 __name(LTEQ, "LTEQ");
-function GT_(i) {
-  var stack = i.stack;
-  var t = stack.pop();
-  var r = stack.pop();
+function GT_(state) {
+  var stack = state.stack;
+  var right = stack.pop();
+  var left = stack.pop();
   exports.DEBUG;
-  stack.push(r > t ? 1 : 0);
+  stack.push(left > right ? 1 : 0);
 }
 __name(GT_, "GT");
-function GTEQ(i) {
-  var stack = i.stack;
-  var t = stack.pop();
-  var r = stack.pop();
+function GTEQ(state) {
+  var stack = state.stack;
+  var right = stack.pop();
+  var left = stack.pop();
   exports.DEBUG;
-  stack.push(r >= t ? 1 : 0);
+  stack.push(left >= right ? 1 : 0);
 }
 __name(GTEQ, "GTEQ");
-function EQ_(i) {
-  var stack = i.stack;
-  var t = stack.pop();
-  var r = stack.pop();
+function EQ_(state) {
+  var stack = state.stack;
+  var right = stack.pop();
+  var left = stack.pop();
   exports.DEBUG;
-  stack.push(t === r ? 1 : 0);
+  stack.push(right === left ? 1 : 0);
 }
 __name(EQ_, "EQ");
-function NEQ(i) {
-  var stack = i.stack;
-  var t = stack.pop();
-  var r = stack.pop();
+function NEQ(state) {
+  var stack = state.stack;
+  var right = stack.pop();
+  var left = stack.pop();
   exports.DEBUG;
-  stack.push(t !== r ? 1 : 0);
+  stack.push(right !== left ? 1 : 0);
 }
 __name(NEQ, "NEQ");
-function ODD(i) {
-  var stack = i.stack;
-  var t = stack.pop();
+function ODD(state) {
+  var stack = state.stack;
+  var value = stack.pop();
   exports.DEBUG;
-  stack.push(Math.trunc(t) % 2 ? 1 : 0);
+  stack.push(Math.trunc(value) % 2 ? 1 : 0);
 }
 __name(ODD, "ODD");
-function EVEN(i) {
-  var stack = i.stack;
-  var t = stack.pop();
+function EVEN(state) {
+  var stack = state.stack;
+  var value = stack.pop();
   exports.DEBUG;
-  stack.push(Math.trunc(t) % 2 ? 0 : 1);
+  stack.push(Math.trunc(value) % 2 ? 0 : 1);
 }
 __name(EVEN, "EVEN");
-function IF_(i) {
-  var e = i.stack.pop();
+function IF_(state) {
+  var condition = state.stack.pop();
   exports.DEBUG;
-  if (!e) {
-    skip(i, true);
+  if (!condition) {
+    skip(state, true);
     exports.DEBUG;
   }
 }
 __name(IF_, "IF");
-function EIF(i) {
+function EIF(state) {
   exports.DEBUG;
 }
 __name(EIF, "EIF");
-function AND(i) {
-  var stack = i.stack;
-  var t = stack.pop();
-  var r = stack.pop();
+function AND(state) {
+  var stack = state.stack;
+  var right = stack.pop();
+  var left = stack.pop();
   exports.DEBUG;
-  stack.push(t && r ? 1 : 0);
+  stack.push(right && left ? 1 : 0);
 }
 __name(AND, "AND");
-function OR_(i) {
-  var stack = i.stack;
-  var t = stack.pop();
-  var r = stack.pop();
+function OR_(state) {
+  var stack = state.stack;
+  var right = stack.pop();
+  var left = stack.pop();
   exports.DEBUG;
-  stack.push(t || r ? 1 : 0);
+  stack.push(right || left ? 1 : 0);
 }
 __name(OR_, "OR");
-function NOT(i) {
-  var stack = i.stack;
-  var t = stack.pop();
+function NOT(state) {
+  var stack = state.stack;
+  var value = stack.pop();
   exports.DEBUG;
-  stack.push(t ? 0 : 1);
+  stack.push(value ? 0 : 1);
 }
 __name(NOT, "NOT");
-function DELTAP123(i, e) {
-  var stack = e.stack;
-  var r = stack.pop();
-  var a = e.fv;
-  var s = e.pv;
-  var ppem = e.ppem;
-  var d = e.deltaBase + (i - 1) * 16;
-  var deltaShift = e.deltaShift;
-  var f = e.z0;
+function DELTAP123(range, state) {
+  var stack = state.stack;
+  var count = stack.pop();
+  var freedomVector = state.fv;
+  var projectionVector = state.pv;
+  var ppem = state.ppem;
+  var base = state.deltaBase + (range - 1) * 16;
+  var deltaShift = state.deltaShift;
+  var zone = state.z0;
   exports.DEBUG;
-  for (var l = 0; l < r; l++) {
-    var b = stack.pop();
-    var _ = stack.pop();
-    var u = d + ((_ & 240) >> 4);
-    if (u === ppem) {
-      var p = (_ & 15) - 8;
-      if (p >= 0) {
-        p++;
+  for (var index = 0; index < count; index++) {
+    var pointIndex = stack.pop();
+    var deltaArg = stack.pop();
+    var deltaPpem = base + ((deltaArg & 240) >> 4);
+    if (deltaPpem === ppem) {
+      var step = (deltaArg & 15) - 8;
+      if (step >= 0) {
+        step++;
       }
       exports.DEBUG;
-      var m = f[b];
-      a.setRelative(m, m, p * deltaShift, s);
+      var point = zone[pointIndex];
+      freedomVector.setRelative(point, point, step * deltaShift, projectionVector);
     }
   }
 }
 __name(DELTAP123, "DELTAP123");
-function SDB(i) {
-  var stack = i.stack;
-  var t = stack.pop();
+function SDB(state) {
+  var stack = state.stack;
+  var base = stack.pop();
   exports.DEBUG;
-  i.deltaBase = t;
+  state.deltaBase = base;
 }
 __name(SDB, "SDB");
-function SDS(i) {
-  var stack = i.stack;
-  var t = stack.pop();
+function SDS(state) {
+  var stack = state.stack;
+  var shift = stack.pop();
   exports.DEBUG;
-  i.deltaShift = Math.pow(0.5, t);
+  state.deltaShift = Math.pow(0.5, shift);
 }
 __name(SDS, "SDS");
-function ADD(i) {
-  var stack = i.stack;
-  var t = stack.pop();
-  var r = stack.pop();
+function ADD(state) {
+  var stack = state.stack;
+  var right = stack.pop();
+  var left = stack.pop();
   exports.DEBUG;
-  stack.push(r + t);
+  stack.push(left + right);
 }
 __name(ADD, "ADD");
-function SUB(i) {
-  var stack = i.stack;
-  var t = stack.pop();
-  var r = stack.pop();
+function SUB(state) {
+  var stack = state.stack;
+  var right = stack.pop();
+  var left = stack.pop();
   exports.DEBUG;
-  stack.push(r - t);
+  stack.push(left - right);
 }
 __name(SUB, "SUB");
-function DIV(i) {
-  var stack = i.stack;
-  var t = stack.pop();
-  var r = stack.pop();
+function DIV(state) {
+  var stack = state.stack;
+  var right = stack.pop();
+  var left = stack.pop();
   exports.DEBUG;
-  stack.push((r * 64) / t);
+  stack.push((left * 64) / right);
 }
 __name(DIV, "DIV");
-function MUL(i) {
-  var stack = i.stack;
-  var t = stack.pop();
-  var r = stack.pop();
+function MUL(state) {
+  var stack = state.stack;
+  var right = stack.pop();
+  var left = stack.pop();
   exports.DEBUG;
-  stack.push((r * t) / 64);
+  stack.push((left * right) / 64);
 }
 __name(MUL, "MUL");
-function ABS(i) {
-  var stack = i.stack;
-  var t = stack.pop();
+function ABS(state) {
+  var stack = state.stack;
+  var value = stack.pop();
   exports.DEBUG;
-  stack.push(Math.abs(t));
+  stack.push(Math.abs(value));
 }
 __name(ABS, "ABS");
-function NEG(i) {
-  var stack = i.stack;
-  var t = stack.pop();
+function NEG(state) {
+  var stack = state.stack;
+  var value = stack.pop();
   exports.DEBUG;
-  stack.push(-t);
+  stack.push(-value);
 }
 __name(NEG, "NEG");
-function FLOOR(i) {
-  var stack = i.stack;
-  var t = stack.pop();
+function FLOOR(state) {
+  var stack = state.stack;
+  var value = stack.pop();
   exports.DEBUG;
-  stack.push(Math.floor(t / 64) * 64);
+  stack.push(Math.floor(value / 64) * 64);
 }
 __name(FLOOR, "FLOOR");
-function CEILING(i) {
-  var stack = i.stack;
-  var t = stack.pop();
+function CEILING(state) {
+  var stack = state.stack;
+  var value = stack.pop();
   exports.DEBUG;
-  stack.push(Math.ceil(t / 64) * 64);
+  stack.push(Math.ceil(value / 64) * 64);
 }
 __name(CEILING, "CEILING");
-function ROUND(i, e) {
-  var stack = e.stack;
-  var r = stack.pop();
+function ROUND(i, state) {
+  var stack = state.stack;
+  var value = stack.pop();
   exports.DEBUG;
-  stack.push(e.round(r / 64) * 64);
+  stack.push(state.round(value / 64) * 64);
 }
 __name(ROUND, "ROUND");
-function WCVTF(i) {
-  var stack = i.stack;
-  var t = stack.pop();
-  var r = stack.pop();
+function WCVTF(state) {
+  var stack = state.stack;
+  var value = stack.pop();
+  var index = stack.pop();
   exports.DEBUG;
-  i.cvt[r] = (t * i.ppem) / i.font.unitsPerEm;
+  state.cvt[index] = (value * state.ppem) / state.font.unitsPerEm;
 }
 __name(WCVTF, "WCVTF");
-function DELTAC123(i, e) {
-  var stack = e.stack;
-  var r = stack.pop();
-  var ppem = e.ppem;
-  var s = e.deltaBase + (i - 1) * 16;
-  var deltaShift = e.deltaShift;
+function DELTAC123(range, state) {
+  var stack = state.stack;
+  var count = stack.pop();
+  var ppem = state.ppem;
+  var base = state.deltaBase + (range - 1) * 16;
+  var deltaShift = state.deltaShift;
   exports.DEBUG;
-  for (var d = 0; d < r; d++) {
-    var c = stack.pop();
-    var f = stack.pop();
-    var l = s + ((f & 240) >> 4);
-    if (l === ppem) {
-      var b = (f & 15) - 8;
-      if (b >= 0) {
-        b++;
+  for (var index = 0; index < count; index++) {
+    var cvtIndex = stack.pop();
+    var deltaArg = stack.pop();
+    var deltaPpem = base + ((deltaArg & 240) >> 4);
+    if (deltaPpem === ppem) {
+      var step = (deltaArg & 15) - 8;
+      if (step >= 0) {
+        step++;
       }
-      var _ = b * deltaShift;
+      var delta = step * deltaShift;
       exports.DEBUG;
-      e.cvt[c] += _;
+      state.cvt[cvtIndex] += delta;
     }
   }
 }
 __name(DELTAC123, "DELTAC123");
-function SROUND(i) {
-  var e = i.stack.pop();
+function SROUND(state) {
+  var value = state.stack.pop();
   exports.DEBUG;
-  i.round = roundSuper;
-  var t;
-  switch (e & 192) {
+  state.round = roundSuper;
+  var period;
+  switch (value & 192) {
     case 0:
-      t = 0.5;
+      period = 0.5;
       break;
     case 64:
-      t = 1;
+      period = 1;
       break;
     case 128:
-      t = 2;
+      period = 2;
       break;
     default:
       throw new Error("invalid SROUND value");
   }
-  switch (((i.srPeriod = t), e & 48)) {
+  switch (((state.srPeriod = period), value & 48)) {
     case 0:
-      i.srPhase = 0;
+      state.srPhase = 0;
       break;
     case 16:
-      i.srPhase = 0.25 * t;
+      state.srPhase = 0.25 * period;
       break;
     case 32:
-      i.srPhase = 0.5 * t;
+      state.srPhase = 0.5 * period;
       break;
     case 48:
-      i.srPhase = 0.75 * t;
+      state.srPhase = 0.75 * period;
       break;
     default:
       throw new Error("invalid SROUND value");
   }
-  e &= 15;
-  if (e === 0) {
-    i.srThreshold = 0;
+  value &= 15;
+  if (value === 0) {
+    state.srThreshold = 0;
   } else {
-    i.srThreshold = (e / 8 - 0.5) * t;
+    state.srThreshold = (value / 8 - 0.5) * period;
   }
 }
 __name(SROUND, "SROUND");
-function S45ROUND(i) {
-  var e = i.stack.pop();
+function S45ROUND(state) {
+  var value = state.stack.pop();
   exports.DEBUG;
-  i.round = roundSuper;
-  var t;
-  switch (e & 192) {
+  state.round = roundSuper;
+  var period;
+  switch (value & 192) {
     case 0:
-      t = Math.sqrt(2) / 2;
+      period = Math.sqrt(2) / 2;
       break;
     case 64:
-      t = Math.sqrt(2);
+      period = Math.sqrt(2);
       break;
     case 128:
-      t = 2 * Math.sqrt(2);
+      period = 2 * Math.sqrt(2);
       break;
     default:
       throw new Error("invalid S45ROUND value");
   }
-  switch (((i.srPeriod = t), e & 48)) {
+  switch (((state.srPeriod = period), value & 48)) {
     case 0:
-      i.srPhase = 0;
+      state.srPhase = 0;
       break;
     case 16:
-      i.srPhase = 0.25 * t;
+      state.srPhase = 0.25 * period;
       break;
     case 32:
-      i.srPhase = 0.5 * t;
+      state.srPhase = 0.5 * period;
       break;
     case 48:
-      i.srPhase = 0.75 * t;
+      state.srPhase = 0.75 * period;
       break;
     default:
       throw new Error("invalid S45ROUND value");
   }
-  e &= 15;
-  if (e === 0) {
-    i.srThreshold = 0;
+  value &= 15;
+  if (value === 0) {
+    state.srThreshold = 0;
   } else {
-    i.srThreshold = (e / 8 - 0.5) * t;
+    state.srThreshold = (value / 8 - 0.5) * period;
   }
 }
 __name(S45ROUND, "S45ROUND");
-function ROFF(i) {
+function ROFF(state) {
   exports.DEBUG;
-  i.round = roundOff;
+  state.round = roundOff;
 }
 __name(ROFF, "ROFF");
-function RUTG(i) {
+function RUTG(state) {
   exports.DEBUG;
-  i.round = roundUpToGrid;
+  state.round = roundUpToGrid;
 }
 __name(RUTG, "RUTG");
-function RDTG(i) {
+function RDTG(state) {
   exports.DEBUG;
-  i.round = roundDownToGrid;
+  state.round = roundDownToGrid;
 }
 __name(RDTG, "RDTG");
-function SCANCTRL(i) {
-  var e = i.stack.pop();
+function SCANCTRL(state) {
+  var value = state.stack.pop();
   exports.DEBUG;
 }
 __name(SCANCTRL, "SCANCTRL");
-function SDPVTL(i, e) {
-  var stack = e.stack;
-  var r = stack.pop();
-  var a = stack.pop();
-  var s = e.z2[r];
-  var o = e.z1[a];
+function SDPVTL(perpendicular, state) {
+  var stack = state.stack;
+  var point2Index = stack.pop();
+  var point1Index = stack.pop();
+  var point2 = state.z2[point2Index];
+  var point1 = state.z1[point1Index];
   exports.DEBUG;
-  var d;
-  var c;
-  if (i) {
-    d = s.y - o.y;
-    c = o.x - s.x;
+  var dx;
+  var dy;
+  if (perpendicular) {
+    dx = point2.y - point1.y;
+    dy = point1.x - point2.x;
   } else {
-    d = o.x - s.x;
-    c = o.y - s.y;
+    dx = point1.x - point2.x;
+    dy = point1.y - point2.y;
   }
-  e.dpv = getUnitVector(d, c);
+  state.dpv = getUnitVector(dx, dy);
 }
 __name(SDPVTL, "SDPVTL");
-function GETINFO(i) {
-  var stack = i.stack;
-  var t = stack.pop();
-  var r = 0;
+function GETINFO(state) {
+  var stack = state.stack;
+  var selector = stack.pop();
+  var result = 0;
   exports.DEBUG;
-  if (t & 1) {
-    r = 35;
+  if (selector & 1) {
+    result = 35;
   }
-  if (t & 32) {
-    r |= 4096;
+  if (selector & 32) {
+    result |= 4096;
   }
-  stack.push(r);
+  stack.push(result);
 }
 __name(GETINFO, "GETINFO");
-function ROLL(i) {
-  var stack = i.stack;
-  var t = stack.pop();
-  var r = stack.pop();
-  var a = stack.pop();
+function ROLL(state) {
+  var stack = state.stack;
+  var top = stack.pop();
+  var middle = stack.pop();
+  var bottom = stack.pop();
   exports.DEBUG;
-  stack.push(r);
-  stack.push(t);
-  stack.push(a);
+  stack.push(middle);
+  stack.push(top);
+  stack.push(bottom);
 }
 __name(ROLL, "ROLL");
-function MAX(i) {
-  var stack = i.stack;
-  var t = stack.pop();
-  var r = stack.pop();
+function MAX(state) {
+  var stack = state.stack;
+  var right = stack.pop();
+  var left = stack.pop();
   exports.DEBUG;
-  stack.push(Math.max(r, t));
+  stack.push(Math.max(left, right));
 }
 __name(MAX, "MAX");
-function MIN(i) {
-  var stack = i.stack;
-  var t = stack.pop();
-  var r = stack.pop();
+function MIN(state) {
+  var stack = state.stack;
+  var right = stack.pop();
+  var left = stack.pop();
   exports.DEBUG;
-  stack.push(Math.min(r, t));
+  stack.push(Math.min(left, right));
 }
 __name(MIN, "MIN");
-function SCANTYPE(i) {
-  var e = i.stack.pop();
+function SCANTYPE(state) {
+  var value = state.stack.pop();
   exports.DEBUG;
 }
 __name(SCANTYPE, "SCANTYPE");
-function INSTCTRL(i) {
-  var e = i.stack.pop();
-  var t = i.stack.pop();
-  switch ((exports.DEBUG, e)) {
+function INSTCTRL(state) {
+  var selector = state.stack.pop();
+  var value = state.stack.pop();
+  switch ((exports.DEBUG, selector)) {
     case 1:
-      i.inhibitGridFit = !!t;
+      state.inhibitGridFit = !!value;
       return;
     case 2:
-      i.ignoreCvt = !!t;
+      state.ignoreCvt = !!value;
       return;
     default:
       throw new Error("invalid INSTCTRL[] selector");
   }
 }
 __name(INSTCTRL, "INSTCTRL");
-function PUSHB(i, e) {
-  var stack = e.stack;
-  var prog = e.prog;
-  var a = e.ip;
+function PUSHB(count, state) {
+  var stack = state.stack;
+  var prog = state.prog;
+  var position = state.ip;
   exports.DEBUG;
-  for (var s = 0; s < i; s++) stack.push(prog[++a]);
-  e.ip = a;
+  for (var index = 0; index < count; index++) stack.push(prog[++position]);
+  state.ip = position;
 }
 __name(PUSHB, "PUSHB");
-function PUSHW(i, e) {
-  var t = e.ip;
-  var prog = e.prog;
-  var stack = e.stack;
+function PUSHW(count, state) {
+  var position = state.ip;
+  var prog = state.prog;
+  var stack = state.stack;
   exports.DEBUG;
-  for (var s = 0; s < i; s++) {
-    var o = (prog[++t] << 8) | prog[++t];
-    if (o & 32768) {
-      o = -((o ^ 65535) + 1);
+  for (var index = 0; index < count; index++) {
+    var word = (prog[++position] << 8) | prog[++position];
+    if (word & 32768) {
+      word = -((word ^ 65535) + 1);
     }
-    stack.push(o);
+    stack.push(word);
   }
-  e.ip = t;
+  state.ip = position;
 }
 __name(PUSHW, "PUSHW");
-function MDRP_MIRP(i, e, t, r, a, s) {
-  var stack = s.stack;
-  var d = i && stack.pop();
-  var c = stack.pop();
-  var rp0 = s.rp0;
-  var l = s.z0[rp0];
-  var b = s.z1[c];
-  var minDis = s.minDis;
-  var u = s.fv;
-  var dpv = s.dpv;
-  var m;
-  var v;
-  var w;
-  var I;
-  v = m = dpv.distance(b, l, true, true);
-  w = v >= 0 ? 1 : -1;
-  v = Math.abs(v);
-  if (i) {
-    I = s.cvt[d];
-    if (r && Math.abs(v - I) < s.cvCutIn) {
-      v = I;
+function MDRP_MIRP(isMirp, setRp0, keepMinDistance, round, a, state) {
+  var stack = state.stack;
+  var cvtIndex = isMirp && stack.pop();
+  var pointIndex = stack.pop();
+  var rp0 = state.rp0;
+  var refPoint = state.z0[rp0];
+  var point = state.z1[pointIndex];
+  var minDis = state.minDis;
+  var freedomVector = state.fv;
+  var dpv = state.dpv;
+  var measured;
+  var distance;
+  var sign;
+  var cvtDistance;
+  distance = measured = dpv.distance(point, refPoint, true, true);
+  sign = distance >= 0 ? 1 : -1;
+  distance = Math.abs(distance);
+  if (isMirp) {
+    cvtDistance = state.cvt[cvtIndex];
+    if (round && Math.abs(distance - cvtDistance) < state.cvCutIn) {
+      distance = cvtDistance;
     }
   }
-  if (t && v < minDis) {
-    v = minDis;
+  if (keepMinDistance && distance < minDis) {
+    distance = minDis;
   }
-  if (r) {
-    v = s.round(v);
+  if (round) {
+    distance = state.round(distance);
   }
-  u.setRelative(b, l, w * v, dpv);
-  u.touch(b);
+  freedomVector.setRelative(point, refPoint, sign * distance, dpv);
+  freedomVector.touch(point);
   exports.DEBUG;
-  s.rp1 = s.rp0;
-  s.rp2 = c;
-  if (e) {
-    s.rp0 = c;
+  state.rp1 = state.rp0;
+  state.rp2 = pointIndex;
+  if (setRp0) {
+    state.rp0 = pointIndex;
   }
 }
 __name(MDRP_MIRP, "MDRP_MIRP");
@@ -1566,9 +1606,9 @@ function TokenizerEvent(eventId) {
   this.subscribers = [];
 }
 __name(TokenizerEvent, "Event");
-function initializeCoreEvents(i) {
-  var e = this;
-  var t = [
+function initializeCoreEvents(eventHandlers) {
+  var tokenizer = this;
+  var eventNames = [
     "start",
     "end",
     "next",
@@ -1583,126 +1623,131 @@ function initializeCoreEvents(i) {
     "composeRUD",
     "updateContextsRanges",
   ];
-  t.forEach(function (a) {
-    Object.defineProperty(e.events, a, { value: new TokenizerEvent(a) });
+  eventNames.forEach(function (eventName) {
+    Object.defineProperty(tokenizer.events, eventName, { value: new TokenizerEvent(eventName) });
   });
-  if (i) {
-    t.forEach(function (a) {
-      var s = i[a];
-      if (typeof s == "function") {
-        e.events[a].subscribe(s);
+  if (eventHandlers) {
+    eventNames.forEach(function (eventName) {
+      var handler = eventHandlers[eventName];
+      if (typeof handler == "function") {
+        tokenizer.events[eventName].subscribe(handler);
       }
     });
   }
-  var r = ["insertToken", "removeToken", "removeRange", "replaceToken", "replaceRange", "composeRUD"];
-  r.forEach(function (a) {
-    e.events[a].subscribe(e.updateContextsRanges);
+  var updateEventNames = ["insertToken", "removeToken", "removeRange", "replaceToken", "replaceRange", "composeRUD"];
+  updateEventNames.forEach(function (eventName) {
+    tokenizer.events[eventName].subscribe(tokenizer.updateContextsRanges);
   });
 }
 __name(initializeCoreEvents, "initializeCoreEvents");
-function Tokenizer(i) {
+function Tokenizer(events) {
   this.tokens = [];
   this.registeredContexts = {};
   this.contextCheckers = [];
   this.events = {};
   this.registeredModifiers = [];
-  initializeCoreEvents.call(this, i);
+  initializeCoreEvents.call(this, events);
 }
 __name(Tokenizer, "Tokenizer");
-TokenizerToken.prototype.setState = function (i, e) {
-  this.state[i] = e;
-  this.activeState = { key: i, value: this.state[i] };
+TokenizerToken.prototype.setState = function (key, value) {
+  this.state[key] = value;
+  this.activeState = { key, value: this.state[key] };
   return this.activeState;
 };
-TokenizerToken.prototype.getState = function (i) {
-  return this.state[i] || null;
+TokenizerToken.prototype.getState = function (key) {
+  return this.state[key] || null;
 };
-Tokenizer.prototype.inboundIndex = function (i) {
-  return i >= 0 && i < this.tokens.length;
+Tokenizer.prototype.inboundIndex = function (index) {
+  return index >= 0 && index < this.tokens.length;
 };
-Tokenizer.prototype.composeRUD = function (i) {
-  var e = this;
-  var t = true;
-  var r = i.map(function (s) {
-    return e[s[0]].apply(e, s.slice(1).concat(t));
+Tokenizer.prototype.composeRUD = function (operations) {
+  var tokenizer = this;
+  var silent = true;
+  var results = operations.map(function (operation) {
+    return tokenizer[operation[0]].apply(tokenizer, operation.slice(1).concat(silent));
   });
-  var a = __name(function (s) {
-    return typeof s == "object" && s.hasOwnProperty("FAIL");
+  var hasFailObject = __name(function (result) {
+    return typeof result == "object" && result.hasOwnProperty("FAIL");
   }, "hasFAILObject");
-  if (r.every(a))
-    return { FAIL: "composeRUD: one or more operations hasn't completed successfully", report: r.filter(a) };
+  if (results.every(hasFailObject))
+    return {
+      FAIL: "composeRUD: one or more operations hasn't completed successfully",
+      report: results.filter(hasFailObject),
+    };
   this.dispatch("composeRUD", [
-    r.filter(function (s) {
-      return !a(s);
+    results.filter(function (result) {
+      return !hasFailObject(result);
     }),
   ]);
 };
-Tokenizer.prototype.replaceRange = function (i, e, t, r) {
-  e = e !== null ? e : this.tokens.length;
-  var a = t.every(function (o) {
-    return o instanceof TokenizerToken;
+Tokenizer.prototype.replaceRange = function (startIndex, deleteCount, tokens, silent) {
+  deleteCount = deleteCount !== null ? deleteCount : this.tokens.length;
+  var allValid = tokens.every(function (token) {
+    return token instanceof TokenizerToken;
   });
-  if (!isNaN(i) && this.inboundIndex(i) && a) {
-    var s = this.tokens.splice.apply(this.tokens, [i, e].concat(t));
-    if (!r) {
-      this.dispatch("replaceToken", [i, e, t]);
+  if (!isNaN(startIndex) && this.inboundIndex(startIndex) && allValid) {
+    var removed = this.tokens.splice.apply(this.tokens, [startIndex, deleteCount].concat(tokens));
+    if (!silent) {
+      this.dispatch("replaceToken", [startIndex, deleteCount, tokens]);
     }
-    return [s, t];
+    return [removed, tokens];
   } else return { FAIL: "replaceRange: invalid tokens or startIndex." };
 };
-Tokenizer.prototype.replaceToken = function (i, e, t) {
-  if (!isNaN(i) && this.inboundIndex(i) && e instanceof TokenizerToken) {
-    var r = this.tokens.splice(i, 1, e);
-    if (!t) {
-      this.dispatch("replaceToken", [i, e]);
+Tokenizer.prototype.replaceToken = function (index, token, silent) {
+  if (!isNaN(index) && this.inboundIndex(index) && token instanceof TokenizerToken) {
+    var removed = this.tokens.splice(index, 1, token);
+    if (!silent) {
+      this.dispatch("replaceToken", [index, token]);
     }
-    return [r[0], e];
+    return [removed[0], token];
   } else return { FAIL: "replaceToken: invalid token or index." };
 };
-Tokenizer.prototype.removeRange = function (i, e, t) {
-  e = isNaN(e) ? this.tokens.length : e;
-  var r = this.tokens.splice(i, e);
-  if (!t) {
-    this.dispatch("removeRange", [r, i, e]);
+Tokenizer.prototype.removeRange = function (startIndex, count, silent) {
+  count = isNaN(count) ? this.tokens.length : count;
+  var removed = this.tokens.splice(startIndex, count);
+  if (!silent) {
+    this.dispatch("removeRange", [removed, startIndex, count]);
   }
-  return r;
+  return removed;
 };
-Tokenizer.prototype.removeToken = function (i, e) {
-  if (!isNaN(i) && this.inboundIndex(i)) {
-    var t = this.tokens.splice(i, 1);
-    if (!e) {
-      this.dispatch("removeToken", [t, i]);
+Tokenizer.prototype.removeToken = function (index, silent) {
+  if (!isNaN(index) && this.inboundIndex(index)) {
+    var removed = this.tokens.splice(index, 1);
+    if (!silent) {
+      this.dispatch("removeToken", [removed, index]);
     }
-    return t;
+    return removed;
   } else return { FAIL: "removeToken: invalid token index." };
 };
-Tokenizer.prototype.insertToken = function (i, e, t) {
-  var r = i.every(function (a) {
-    return a instanceof TokenizerToken;
+Tokenizer.prototype.insertToken = function (tokens, index, silent) {
+  var allValid = tokens.every(function (token) {
+    return token instanceof TokenizerToken;
   });
-  return r
-    ? (this.tokens.splice.apply(this.tokens, [e, 0].concat(i)), t || this.dispatch("insertToken", [i, e]), i)
+  return allValid
+    ? (this.tokens.splice.apply(this.tokens, [index, 0].concat(tokens)),
+      silent || this.dispatch("insertToken", [tokens, index]),
+      tokens)
     : { FAIL: "insertToken: invalid token(s)." };
 };
-Tokenizer.prototype.registerModifier = function (i, e, t) {
-  this.events.newToken.subscribe(function (r, a) {
-    var s = [r, a];
-    var o = e === null || e.apply(this, s) === true;
-    var d = [r, a];
-    if (o) {
-      var c = t.apply(this, d);
-      r.setState(i, c);
+Tokenizer.prototype.registerModifier = function (modifierId, condition, modifier) {
+  this.events.newToken.subscribe(function (token, contextParams) {
+    var conditionArgs = [token, contextParams];
+    var conditionMet = condition === null || condition.apply(this, conditionArgs) === true;
+    var modifierArgs = [token, contextParams];
+    if (conditionMet) {
+      var modifierResult = modifier.apply(this, modifierArgs);
+      token.setState(modifierId, modifierResult);
     }
   });
-  this.registeredModifiers.push(i);
+  this.registeredModifiers.push(modifierId);
 };
-TokenizerEvent.prototype.subscribe = function (i) {
-  return typeof i == "function"
-    ? this.subscribers.push(i) - 1
+TokenizerEvent.prototype.subscribe = function (handler) {
+  return typeof handler == "function"
+    ? this.subscribers.push(handler) - 1
     : { FAIL: "invalid '" + this.eventId + "' event handler" };
 };
-TokenizerEvent.prototype.unsubscribe = function (i) {
-  this.subscribers.splice(i, 1);
+TokenizerEvent.prototype.unsubscribe = function (index) {
+  this.subscribers.splice(index, 1);
 };
 ContextParams.prototype.setCurrentIndex = function (index) {
   this.index = index;
@@ -1710,156 +1755,156 @@ ContextParams.prototype.setCurrentIndex = function (index) {
   this.backtrack = this.context.slice(0, index);
   this.lookahead = this.context.slice(index + 1);
 };
-ContextParams.prototype.get = function (i) {
+ContextParams.prototype.get = function (offset) {
   switch (true) {
-    case i === 0:
+    case offset === 0:
       return this.current;
-    case i < 0 && Math.abs(i) <= this.backtrack.length:
-      return this.backtrack.slice(i)[0];
-    case i > 0 && i <= this.lookahead.length:
-      return this.lookahead[i - 1];
+    case offset < 0 && Math.abs(offset) <= this.backtrack.length:
+      return this.backtrack.slice(offset)[0];
+    case offset > 0 && offset <= this.lookahead.length:
+      return this.lookahead[offset - 1];
     default:
       return null;
   }
 };
-Tokenizer.prototype.rangeToText = function (i) {
-  if (i instanceof ContextRange)
-    return this.getRangeTokens(i)
-      .map(function (e) {
-        return e.char;
+Tokenizer.prototype.rangeToText = function (range) {
+  if (range instanceof ContextRange)
+    return this.getRangeTokens(range)
+      .map(function (token) {
+        return token.char;
       })
       .join("");
 };
 Tokenizer.prototype.getText = function () {
   return this.tokens
-    .map(function (i) {
-      return i.char;
+    .map(function (token) {
+      return token.char;
     })
     .join("");
 };
-Tokenizer.prototype.getContext = function (i) {
-  var e = this.registeredContexts[i];
-  return e || null;
+Tokenizer.prototype.getContext = function (contextName) {
+  var context = this.registeredContexts[contextName];
+  return context || null;
 };
-Tokenizer.prototype.on = function (i, e) {
-  var t = this.events[i];
-  return t ? t.subscribe(e) : null;
+Tokenizer.prototype.on = function (eventId, handler) {
+  var event = this.events[eventId];
+  return event ? event.subscribe(handler) : null;
 };
-Tokenizer.prototype.dispatch = function (i, e) {
-  var t = this;
-  var r = this.events[i];
-  if (r instanceof TokenizerEvent) {
-    r.subscribers.forEach(function (a) {
-      a.apply(t, e || []);
+Tokenizer.prototype.dispatch = function (eventId, args) {
+  var tokenizer = this;
+  var event = this.events[eventId];
+  if (event instanceof TokenizerEvent) {
+    event.subscribers.forEach(function (subscriber) {
+      subscriber.apply(tokenizer, args || []);
     });
   }
 };
-Tokenizer.prototype.registerContextChecker = function (i, e, t) {
-  if (this.getContext(i)) return { FAIL: "context name '" + i + "' is already registered." };
-  if (typeof e != "function") return { FAIL: "missing context start check." };
-  if (typeof t != "function") return { FAIL: "missing context end check." };
-  var contextChecker = new ContextChecker(i, e, t);
-  this.registeredContexts[i] = contextChecker;
+Tokenizer.prototype.registerContextChecker = function (contextName, checkStart, checkEnd) {
+  if (this.getContext(contextName)) return { FAIL: "context name '" + contextName + "' is already registered." };
+  if (typeof checkStart != "function") return { FAIL: "missing context start check." };
+  if (typeof checkEnd != "function") return { FAIL: "missing context end check." };
+  var contextChecker = new ContextChecker(contextName, checkStart, checkEnd);
+  this.registeredContexts[contextName] = contextChecker;
   this.contextCheckers.push(contextChecker);
   return contextChecker;
 };
-Tokenizer.prototype.getRangeTokens = function (i) {
-  var e = i.startIndex + i.endOffset;
-  return [].concat(this.tokens.slice(i.startIndex, e));
+Tokenizer.prototype.getRangeTokens = function (range) {
+  var endIndex = range.startIndex + range.endOffset;
+  return [].concat(this.tokens.slice(range.startIndex, endIndex));
 };
-Tokenizer.prototype.getContextRanges = function (i) {
-  var context = this.getContext(i);
-  return context ? context.ranges : { FAIL: "context checker '" + i + "' is not registered." };
+Tokenizer.prototype.getContextRanges = function (contextName) {
+  var context = this.getContext(contextName);
+  return context ? context.ranges : { FAIL: "context checker '" + contextName + "' is not registered." };
 };
 Tokenizer.prototype.resetContextsRanges = function () {
   var registeredContexts = this.registeredContexts;
-  for (var e in registeredContexts)
-    if (registeredContexts.hasOwnProperty(e)) {
-      var t = registeredContexts[e];
-      t.ranges = [];
+  for (var contextName in registeredContexts)
+    if (registeredContexts.hasOwnProperty(contextName)) {
+      var context = registeredContexts[contextName];
+      context.ranges = [];
     }
 };
 Tokenizer.prototype.updateContextsRanges = function () {
   this.resetContextsRanges();
   for (
-    var i = this.tokens.map(function (r) {
-        return r.char;
+    var chars = this.tokens.map(function (token) {
+        return token.char;
       }),
-      e = 0;
-    e < i.length;
-    e++
+      index = 0;
+    index < chars.length;
+    index++
   ) {
-    var t = new ContextParams(i, e);
-    this.runContextCheck(t);
+    var contextParams = new ContextParams(chars, index);
+    this.runContextCheck(contextParams);
   }
   this.dispatch("updateContextsRanges", [this.registeredContexts]);
 };
-Tokenizer.prototype.setEndOffset = function (i, e) {
-  var startIndex = this.getContext(e).openRange.startIndex;
-  var contextRange = new ContextRange(startIndex, i, e);
-  var ranges = this.getContext(e).ranges;
-  contextRange.rangeId = e + "." + ranges.length;
+Tokenizer.prototype.setEndOffset = function (endOffset, contextName) {
+  var startIndex = this.getContext(contextName).openRange.startIndex;
+  var contextRange = new ContextRange(startIndex, endOffset, contextName);
+  var ranges = this.getContext(contextName).ranges;
+  contextRange.rangeId = contextName + "." + ranges.length;
   ranges.push(contextRange);
-  this.getContext(e).openRange = null;
+  this.getContext(contextName).openRange = null;
   return contextRange;
 };
-Tokenizer.prototype.runContextCheck = function (i) {
-  var e = this;
-  var index = i.index;
-  this.contextCheckers.forEach(function (r) {
-    var contextName = r.contextName;
-    var s = e.getContext(contextName).openRange;
-    if (!s && r.checkStart(i)) {
-      s = new ContextRange(index, null, contextName);
-      e.getContext(contextName).openRange = s;
-      e.dispatch("contextStart", [contextName, index]);
+Tokenizer.prototype.runContextCheck = function (contextParams) {
+  var tokenizer = this;
+  var index = contextParams.index;
+  this.contextCheckers.forEach(function (checker) {
+    var contextName = checker.contextName;
+    var openRange = tokenizer.getContext(contextName).openRange;
+    if (!openRange && checker.checkStart(contextParams)) {
+      openRange = new ContextRange(index, null, contextName);
+      tokenizer.getContext(contextName).openRange = openRange;
+      tokenizer.dispatch("contextStart", [contextName, index]);
     }
-    if (s && r.checkEnd(i)) {
-      var o = index - s.startIndex + 1;
-      var d = e.setEndOffset(o, contextName);
-      e.dispatch("contextEnd", [contextName, d]);
+    if (openRange && checker.checkEnd(contextParams)) {
+      var endOffset = index - openRange.startIndex + 1;
+      var contextRange = tokenizer.setEndOffset(endOffset, contextName);
+      tokenizer.dispatch("contextEnd", [contextName, contextRange]);
     }
   });
 };
-Tokenizer.prototype.tokenize = function (i) {
+Tokenizer.prototype.tokenize = function (text) {
   this.tokens = [];
   this.resetContextsRanges();
-  var e = Array.from(i);
+  var chars = Array.from(text);
   this.dispatch("start");
-  for (var t = 0; t < e.length; t++) {
-    var r = e[t];
-    var a = new ContextParams(e, t);
-    this.dispatch("next", [a]);
-    this.runContextCheck(a);
-    var s = new TokenizerToken(r);
-    this.tokens.push(s);
-    this.dispatch("newToken", [s, a]);
+  for (var index = 0; index < chars.length; index++) {
+    var char = chars[index];
+    var contextParams = new ContextParams(chars, index);
+    this.dispatch("next", [contextParams]);
+    this.runContextCheck(contextParams);
+    var token = new TokenizerToken(char);
+    this.tokens.push(token);
+    this.dispatch("newToken", [token, contextParams]);
   }
   this.dispatch("end", [this.tokens]);
   return this.tokens;
 };
-function isArabicChar(i) {
-  return /[\u0600-\u065F\u066A-\u06D2\u06FA-\u06FF]/.test(i);
+function isArabicChar(char) {
+  return /[\u0600-\u065F\u066A-\u06D2\u06FA-\u06FF]/.test(char);
 }
 __name(isArabicChar, "isArabicChar");
-function isIsolatedArabicChar(i) {
+function isIsolatedArabicChar(char) {
   return /[\u0630\u0690\u0621\u0631\u0661\u0671\u0622\u0632\u0672\u0692\u06C2\u0623\u0673\u0693\u06C3\u0624\u0694\u06C4\u0625\u0675\u0695\u06C5\u06E5\u0676\u0696\u06C6\u0627\u0677\u0697\u06C7\u0648\u0688\u0698\u06C8\u0689\u0699\u06C9\u068A\u06CA\u066B\u068B\u06CB\u068C\u068D\u06CD\u06FD\u068E\u06EE\u06FE\u062F\u068F\u06CF\u06EF]/.test(
-    i,
+    char,
   );
 }
 __name(isIsolatedArabicChar, "isIsolatedArabicChar");
-function isTashkeelArabicChar(i) {
+function isTashkeelArabicChar(char) {
   return /[\u0600-\u0605\u060C-\u060E\u0610-\u061B\u061E\u064B-\u065F\u0670\u06D6-\u06DC\u06DF-\u06E4\u06E7\u06E8\u06EA-\u06ED]/.test(
-    i,
+    char,
   );
 }
 __name(isTashkeelArabicChar, "isTashkeelArabicChar");
-function isLatinChar(i) {
-  return /[A-z]/.test(i);
+function isLatinChar(char) {
+  return /[A-z]/.test(char);
 }
 __name(isLatinChar, "isLatinChar");
-function isWhiteSpace(i) {
-  return /\s/.test(i);
+function isWhiteSpace(char) {
+  return /\s/.test(char);
 }
 __name(isWhiteSpace, "isWhiteSpace");
 function FeatureQuery(font) {
@@ -1867,23 +1912,23 @@ function FeatureQuery(font) {
   this.features = {};
 }
 __name(FeatureQuery, "FeatureQuery");
-function SubstitutionAction(i) {
-  this.id = i.id;
-  this.tag = i.tag;
-  this.substitution = i.substitution;
+function SubstitutionAction(options) {
+  this.id = options.id;
+  this.tag = options.tag;
+  this.substitution = options.substitution;
 }
 __name(SubstitutionAction, "SubstitutionAction");
-function lookupCoverage(i, e) {
-  if (!i) return -1;
-  switch (e.format) {
+function lookupCoverage(glyph, coverage) {
+  if (!glyph) return -1;
+  switch (coverage.format) {
     case 1:
-      return e.glyphs.indexOf(i);
+      return coverage.glyphs.indexOf(glyph);
     case 2:
-      for (var ranges = e.ranges, r = 0; r < ranges.length; r++) {
-        var a = ranges[r];
-        if (i >= a.start && i <= a.end) {
-          var s = i - a.start;
-          return a.index + s;
+      for (var ranges = coverage.ranges, rangeIndex = 0; rangeIndex < ranges.length; rangeIndex++) {
+        var range = ranges[rangeIndex];
+        if (glyph >= range.start && glyph <= range.end) {
+          var offset = glyph - range.start;
+          return range.index + offset;
         }
       }
       break;
@@ -1893,273 +1938,291 @@ function lookupCoverage(i, e) {
   return -1;
 }
 __name(lookupCoverage, "lookupCoverage");
-function singleSubstitutionFormat1(i, e) {
-  var t = lookupCoverage(i, e.coverage);
-  return t === -1 ? null : i + e.deltaGlyphId;
+function singleSubstitutionFormat1(glyph, subtable) {
+  var coverageIndex = lookupCoverage(glyph, subtable.coverage);
+  return coverageIndex === -1 ? null : glyph + subtable.deltaGlyphId;
 }
 __name(singleSubstitutionFormat1, "singleSubstitutionFormat1");
-function singleSubstitutionFormat2(i, e) {
-  var t = lookupCoverage(i, e.coverage);
-  return t === -1 ? null : e.substitute[t];
+function singleSubstitutionFormat2(glyph, subtable) {
+  var coverageIndex = lookupCoverage(glyph, subtable.coverage);
+  return coverageIndex === -1 ? null : subtable.substitute[coverageIndex];
 }
 __name(singleSubstitutionFormat2, "singleSubstitutionFormat2");
-function lookupCoverageList(i, e) {
-  for (var t = [], r = 0; r < i.length; r++) {
-    var a = i[r];
-    var s = e.current;
-    s = Array.isArray(s) ? s[0] : s;
-    var o = lookupCoverage(s, a);
-    if (o !== -1) {
-      t.push(o);
+function lookupCoverageList(coverageTables, contextParams) {
+  for (var indexes = [], tableIndex = 0; tableIndex < coverageTables.length; tableIndex++) {
+    var coverage = coverageTables[tableIndex];
+    var glyph = contextParams.current;
+    glyph = Array.isArray(glyph) ? glyph[0] : glyph;
+    var coverageIndex = lookupCoverage(glyph, coverage);
+    if (coverageIndex !== -1) {
+      indexes.push(coverageIndex);
     }
   }
-  return t.length !== i.length ? -1 : t;
+  return indexes.length !== coverageTables.length ? -1 : indexes;
 }
 __name(lookupCoverageList, "lookupCoverageList");
-function chainingSubstitutionFormat3(i, e) {
-  var t = e.inputCoverage.length + e.lookaheadCoverage.length + e.backtrackCoverage.length;
-  if (i.context.length < t) return [];
-  var r = lookupCoverageList(e.inputCoverage, i);
-  if (r === -1) return [];
-  var a = e.inputCoverage.length - 1;
-  if (i.lookahead.length < e.lookaheadCoverage.length) return [];
-  for (var s = i.lookahead.slice(a); s.length && isTashkeelArabicChar(s[0].char);) s.shift();
-  var contextParams = new ContextParams(s, 0);
-  var d = lookupCoverageList(e.lookaheadCoverage, contextParams);
-  var c = [].concat(i.backtrack);
-  for (c.reverse(); c.length && isTashkeelArabicChar(c[0].char);) c.shift();
-  if (c.length < e.backtrackCoverage.length) return [];
-  var contextParams2 = new ContextParams(c, 0);
-  var l = lookupCoverageList(e.backtrackCoverage, contextParams2);
-  var b =
-    r.length === e.inputCoverage.length &&
-    d.length === e.lookaheadCoverage.length &&
-    l.length === e.backtrackCoverage.length;
-  var _ = [];
-  if (b)
-    for (var u = 0; u < e.lookupRecords.length; u++)
+function chainingSubstitutionFormat3(sourceParams, subtable) {
+  var requiredLength =
+    subtable.inputCoverage.length + subtable.lookaheadCoverage.length + subtable.backtrackCoverage.length;
+  if (sourceParams.context.length < requiredLength) return [];
+  var inputIndexes = lookupCoverageList(subtable.inputCoverage, sourceParams);
+  if (inputIndexes === -1) return [];
+  var lastInputIndex = subtable.inputCoverage.length - 1;
+  if (sourceParams.lookahead.length < subtable.lookaheadCoverage.length) return [];
+  for (
+    var lookahead = sourceParams.lookahead.slice(lastInputIndex);
+    lookahead.length && isTashkeelArabicChar(lookahead[0].char);
+  )
+    lookahead.shift();
+  var contextParams = new ContextParams(lookahead, 0);
+  var lookaheadIndexes = lookupCoverageList(subtable.lookaheadCoverage, contextParams);
+  var backtrack = [].concat(sourceParams.backtrack);
+  for (backtrack.reverse(); backtrack.length && isTashkeelArabicChar(backtrack[0].char);) backtrack.shift();
+  if (backtrack.length < subtable.backtrackCoverage.length) return [];
+  var contextParams2 = new ContextParams(backtrack, 0);
+  var backtrackIndexes = lookupCoverageList(subtable.backtrackCoverage, contextParams2);
+  var allMatched =
+    inputIndexes.length === subtable.inputCoverage.length &&
+    lookaheadIndexes.length === subtable.lookaheadCoverage.length &&
+    backtrackIndexes.length === subtable.backtrackCoverage.length;
+  var substitutions = [];
+  if (allMatched)
+    for (var recordIndex = 0; recordIndex < subtable.lookupRecords.length; recordIndex++)
       for (
-        var p = e.lookupRecords[u], m = p.lookupListIndex, v = this.getLookupByIndex(m), w = 0;
-        w < v.subtables.length;
-        w++
+        var record = subtable.lookupRecords[recordIndex],
+          lookupListIndex = record.lookupListIndex,
+          lookup = this.getLookupByIndex(lookupListIndex),
+          subtableIndex = 0;
+        subtableIndex < lookup.subtables.length;
+        subtableIndex++
       ) {
-        var I = v.subtables[w];
-        var C = this.getLookupMethod(v, I);
-        var W = this.getSubstitutionType(v, I);
-        if (W === "12")
-          for (var T = 0; T < r.length; T++) {
-            var k = i.get(T);
-            var S = C(k);
-            if (S) {
-              _.push(S);
+        var lookupSubtable = lookup.subtables[subtableIndex];
+        var lookupMethod = this.getLookupMethod(lookup, lookupSubtable);
+        var substitutionType = this.getSubstitutionType(lookup, lookupSubtable);
+        if (substitutionType === "12")
+          for (var inputIndex = 0; inputIndex < inputIndexes.length; inputIndex++) {
+            var glyph = sourceParams.get(inputIndex);
+            var substitution = lookupMethod(glyph);
+            if (substitution) {
+              substitutions.push(substitution);
             }
           }
       }
-  return _;
+  return substitutions;
 }
 __name(chainingSubstitutionFormat3, "chainingSubstitutionFormat3");
-function ligatureSubstitutionFormat1(i, e) {
-  var current = i.current;
-  var r = lookupCoverage(current, e.coverage);
-  if (r === -1) return null;
-  for (var a, s = e.ligatureSets[r], o = 0; o < s.length; o++) {
-    a = s[o];
-    for (var d = 0; d < a.components.length; d++) {
-      var c = i.lookahead[d];
-      var f = a.components[d];
-      if (c !== f) break;
-      if (d === a.components.length - 1) return a;
+function ligatureSubstitutionFormat1(contextParams, subtable) {
+  var current = contextParams.current;
+  var coverageIndex = lookupCoverage(current, subtable.coverage);
+  if (coverageIndex === -1) return null;
+  for (
+    var ligature, ligatureSet = subtable.ligatureSets[coverageIndex], ligatureIndex = 0;
+    ligatureIndex < ligatureSet.length;
+    ligatureIndex++
+  ) {
+    ligature = ligatureSet[ligatureIndex];
+    for (var componentIndex = 0; componentIndex < ligature.components.length; componentIndex++) {
+      var lookaheadGlyph = contextParams.lookahead[componentIndex];
+      var component = ligature.components[componentIndex];
+      if (lookaheadGlyph !== component) break;
+      if (componentIndex === ligature.components.length - 1) return ligature;
     }
   }
   return null;
 }
 __name(ligatureSubstitutionFormat1, "ligatureSubstitutionFormat1");
-function decompositionSubstitutionFormat1(i, e) {
-  var t = lookupCoverage(i, e.coverage);
-  return t === -1 ? null : e.sequences[t];
+function decompositionSubstitutionFormat1(glyph, subtable) {
+  var coverageIndex = lookupCoverage(glyph, subtable.coverage);
+  return coverageIndex === -1 ? null : subtable.sequences[coverageIndex];
 }
 __name(decompositionSubstitutionFormat1, "decompositionSubstitutionFormat1");
 FeatureQuery.prototype.getDefaultScriptFeaturesIndexes = function () {
   for (var scripts = this.font.tables.gsub.scripts, i = 0; i < scripts.length; i++) {
-    var t = scripts[i];
-    if (t.tag === "DFLT") return t.script.defaultLangSys.featureIndexes;
+    var script = scripts[i];
+    if (script.tag === "DFLT") return script.script.defaultLangSys.featureIndexes;
   }
   return [];
 };
-FeatureQuery.prototype.getScriptFeaturesIndexes = function (i) {
+FeatureQuery.prototype.getScriptFeaturesIndexes = function (scriptTag) {
   var tables = this.font.tables;
   if (!tables.gsub) return [];
-  if (!i) return this.getDefaultScriptFeaturesIndexes();
-  for (var scripts = this.font.tables.gsub.scripts, r = 0; r < scripts.length; r++) {
-    var a = scripts[r];
-    if (a.tag === i && a.script.defaultLangSys) return a.script.defaultLangSys.featureIndexes;
-    var s = a.langSysRecords;
-    if (s)
-      for (var o = 0; o < s.length; o++) {
-        var d = s[o];
-        if (d.tag === i) {
-          var c = d.langSys;
-          return c.featureIndexes;
+  if (!scriptTag) return this.getDefaultScriptFeaturesIndexes();
+  for (var scripts = this.font.tables.gsub.scripts, scriptIndex = 0; scriptIndex < scripts.length; scriptIndex++) {
+    var script = scripts[scriptIndex];
+    if (script.tag === scriptTag && script.script.defaultLangSys) return script.script.defaultLangSys.featureIndexes;
+    var langSysRecords = script.langSysRecords;
+    if (langSysRecords)
+      for (var langIndex = 0; langIndex < langSysRecords.length; langIndex++) {
+        var langSysRecord = langSysRecords[langIndex];
+        if (langSysRecord.tag === scriptTag) {
+          var langSys = langSysRecord.langSys;
+          return langSys.featureIndexes;
         }
       }
   }
   return this.getDefaultScriptFeaturesIndexes();
 };
-FeatureQuery.prototype.mapTagsToFeatures = function (i, e) {
-  for (var t = {}, r = 0; r < i.length; r++) {
-    var a = i[r].tag;
-    var s = i[r].feature;
-    t[a] = s;
+FeatureQuery.prototype.mapTagsToFeatures = function (features, script) {
+  for (var tags = {}, index = 0; index < features.length; index++) {
+    var tag = features[index].tag;
+    var feature = features[index].feature;
+    tags[tag] = feature;
   }
-  this.features[e].tags = t;
+  this.features[script].tags = tags;
 };
-FeatureQuery.prototype.getScriptFeatures = function (i) {
-  var e = this.features[i];
-  if (this.features.hasOwnProperty(i)) return e;
-  var scriptFeaturesIndexes = this.getScriptFeaturesIndexes(i);
+FeatureQuery.prototype.getScriptFeatures = function (script) {
+  var features = this.features[script];
+  if (this.features.hasOwnProperty(script)) return features;
+  var scriptFeaturesIndexes = this.getScriptFeaturesIndexes(script);
   if (!scriptFeaturesIndexes) return null;
   var gsub = this.font.tables.gsub;
-  e = scriptFeaturesIndexes.map(function (a) {
-    return gsub.features[a];
+  features = scriptFeaturesIndexes.map(function (index) {
+    return gsub.features[index];
   });
-  this.features[i] = e;
-  this.mapTagsToFeatures(e, i);
-  return e;
+  this.features[script] = features;
+  this.mapTagsToFeatures(features, script);
+  return features;
 };
-FeatureQuery.prototype.getSubstitutionType = function (i, e) {
-  var t = i.lookupType.toString();
-  var r = e.substFormat.toString();
-  return t + r;
+FeatureQuery.prototype.getSubstitutionType = function (lookup, subtable) {
+  var lookupType = lookup.lookupType.toString();
+  var substFormat = subtable.substFormat.toString();
+  return lookupType + substFormat;
 };
-FeatureQuery.prototype.getLookupMethod = function (i, e) {
-  var t = this;
-  var substitutionType = this.getSubstitutionType(i, e);
+FeatureQuery.prototype.getLookupMethod = function (lookup, subtable) {
+  var featureQuery = this;
+  var substitutionType = this.getSubstitutionType(lookup, subtable);
   switch (substitutionType) {
     case "11":
-      return function (a) {
-        return singleSubstitutionFormat1.apply(t, [a, e]);
+      return function (glyph) {
+        return singleSubstitutionFormat1.apply(featureQuery, [glyph, subtable]);
       };
     case "12":
-      return function (a) {
-        return singleSubstitutionFormat2.apply(t, [a, e]);
+      return function (glyph) {
+        return singleSubstitutionFormat2.apply(featureQuery, [glyph, subtable]);
       };
     case "63":
-      return function (a) {
-        return chainingSubstitutionFormat3.apply(t, [a, e]);
+      return function (contextParams) {
+        return chainingSubstitutionFormat3.apply(featureQuery, [contextParams, subtable]);
       };
     case "41":
-      return function (a) {
-        return ligatureSubstitutionFormat1.apply(t, [a, e]);
+      return function (contextParams) {
+        return ligatureSubstitutionFormat1.apply(featureQuery, [contextParams, subtable]);
       };
     case "21":
-      return function (a) {
-        return decompositionSubstitutionFormat1.apply(t, [a, e]);
+      return function (glyph) {
+        return decompositionSubstitutionFormat1.apply(featureQuery, [glyph, subtable]);
       };
     default:
-      throw new Error("lookupType: " + i.lookupType + " - substFormat: " + e.substFormat + " is not yet supported");
+      throw new Error(
+        "lookupType: " + lookup.lookupType + " - substFormat: " + subtable.substFormat + " is not yet supported",
+      );
   }
 };
-FeatureQuery.prototype.lookupFeature = function (i) {
-  var e = i.contextParams;
-  var index = e.index;
-  var feature = this.getFeature({ tag: i.tag, script: i.script });
+FeatureQuery.prototype.lookupFeature = function (query) {
+  var contextParams = query.contextParams;
+  var index = contextParams.index;
+  var feature = this.getFeature({ tag: query.tag, script: query.script });
   if (!feature)
     return new Error(
       "font '" +
         this.font.names.fullName.en +
         "' doesn't support feature '" +
-        i.tag +
+        query.tag +
         "' for script '" +
-        i.script +
+        query.script +
         "'.",
     );
   for (
-    var featureLookups = this.getFeatureLookups(feature), s = [].concat(e.context), o = 0;
-    o < featureLookups.length;
-    o++
+    var featureLookups = this.getFeatureLookups(feature), context = [].concat(contextParams.context), lookupIndex = 0;
+    lookupIndex < featureLookups.length;
+    lookupIndex++
   )
-    for (var d = featureLookups[o], c = this.getLookupSubtables(d), f = 0; f < c.length; f++) {
-      var l = c[f];
-      var b = this.getSubstitutionType(d, l);
-      var _ = this.getLookupMethod(d, l);
-      var u = void 0;
-      switch (b) {
+    for (
+      var lookup = featureLookups[lookupIndex], subtables = this.getLookupSubtables(lookup), subtableIndex = 0;
+      subtableIndex < subtables.length;
+      subtableIndex++
+    ) {
+      var subtable = subtables[subtableIndex];
+      var substitutionType = this.getSubstitutionType(lookup, subtable);
+      var lookupMethod = this.getLookupMethod(lookup, subtable);
+      var substitution = void 0;
+      switch (substitutionType) {
         case "11":
-          u = _(e.current);
-          if (u) {
-            s.splice(index, 1, new SubstitutionAction({ id: 11, tag: i.tag, substitution: u }));
+          substitution = lookupMethod(contextParams.current);
+          if (substitution) {
+            context.splice(index, 1, new SubstitutionAction({ id: 11, tag: query.tag, substitution }));
           }
           break;
         case "12":
-          u = _(e.current);
-          if (u) {
-            s.splice(index, 1, new SubstitutionAction({ id: 12, tag: i.tag, substitution: u }));
+          substitution = lookupMethod(contextParams.current);
+          if (substitution) {
+            context.splice(index, 1, new SubstitutionAction({ id: 12, tag: query.tag, substitution }));
           }
           break;
         case "63":
-          u = _(e);
-          if (Array.isArray(u) && u.length) {
-            s.splice(index, 1, new SubstitutionAction({ id: 63, tag: i.tag, substitution: u }));
+          substitution = lookupMethod(contextParams);
+          if (Array.isArray(substitution) && substitution.length) {
+            context.splice(index, 1, new SubstitutionAction({ id: 63, tag: query.tag, substitution }));
           }
           break;
         case "41":
-          u = _(e);
-          if (u) {
-            s.splice(index, 1, new SubstitutionAction({ id: 41, tag: i.tag, substitution: u }));
+          substitution = lookupMethod(contextParams);
+          if (substitution) {
+            context.splice(index, 1, new SubstitutionAction({ id: 41, tag: query.tag, substitution }));
           }
           break;
         case "21":
-          u = _(e.current);
-          if (u) {
-            s.splice(index, 1, new SubstitutionAction({ id: 21, tag: i.tag, substitution: u }));
+          substitution = lookupMethod(contextParams.current);
+          if (substitution) {
+            context.splice(index, 1, new SubstitutionAction({ id: 21, tag: query.tag, substitution }));
           }
           break;
       }
-      e = new ContextParams(s, index);
-      !(Array.isArray(u) && !u.length) && (u = null);
+      contextParams = new ContextParams(context, index);
+      !(Array.isArray(substitution) && !substitution.length) && (substitution = null);
     }
-  return s.length ? s : null;
+  return context.length ? context : null;
 };
-FeatureQuery.prototype.supports = function (i) {
-  if (!i.script) return false;
-  this.getScriptFeatures(i.script);
-  var e = this.features.hasOwnProperty(i.script);
-  if (!i.tag) return e;
-  var t = this.features[i.script].some(function (r) {
-    return r.tag === i.tag;
+FeatureQuery.prototype.supports = function (query) {
+  if (!query.script) return false;
+  this.getScriptFeatures(query.script);
+  var hasScript = this.features.hasOwnProperty(query.script);
+  if (!query.tag) return hasScript;
+  var hasTag = this.features[query.script].some(function (feature) {
+    return feature.tag === query.tag;
   });
-  return e && t;
+  return hasScript && hasTag;
 };
-FeatureQuery.prototype.getLookupSubtables = function (i) {
-  return i.subtables || null;
+FeatureQuery.prototype.getLookupSubtables = function (lookup) {
+  return lookup.subtables || null;
 };
-FeatureQuery.prototype.getLookupByIndex = function (i) {
+FeatureQuery.prototype.getLookupByIndex = function (index) {
   var lookups = this.font.tables.gsub.lookups;
-  return lookups[i] || null;
+  return lookups[index] || null;
 };
-FeatureQuery.prototype.getFeatureLookups = function (i) {
-  return i.lookupListIndexes.map(this.getLookupByIndex.bind(this));
+FeatureQuery.prototype.getFeatureLookups = function (feature) {
+  return feature.lookupListIndexes.map(this.getLookupByIndex.bind(this));
 };
-FeatureQuery.prototype.getFeature = __name(function (e) {
+FeatureQuery.prototype.getFeature = __name(function (query) {
   if (!this.font) return { FAIL: "No font was found" };
-  if (!this.features.hasOwnProperty(e.script)) {
-    this.getScriptFeatures(e.script);
+  if (!this.features.hasOwnProperty(query.script)) {
+    this.getScriptFeatures(query.script);
   }
-  var t = this.features[e.script];
-  return t
-    ? t.tags[e.tag]
-      ? this.features[e.script].tags[e.tag]
+  var scriptFeatures = this.features[query.script];
+  return scriptFeatures
+    ? scriptFeatures.tags[query.tag]
+      ? this.features[query.script].tags[query.tag]
       : null
-    : { FAIL: "No feature for script " + e.script };
+    : { FAIL: "No feature for script " + query.script };
 }, "getFeature");
-function arabicWordStartCheck(i) {
-  var current = i.current;
-  var t = i.get(-1);
-  return (t === null && isArabicChar(current)) || (!isArabicChar(t) && isArabicChar(current));
+function arabicWordStartCheck(contextParams) {
+  var current = contextParams.current;
+  var previous = contextParams.get(-1);
+  return (previous === null && isArabicChar(current)) || (!isArabicChar(previous) && isArabicChar(current));
 }
 __name(arabicWordStartCheck, "arabicWordStartCheck");
-function arabicWordEndCheck(i) {
-  var e = i.get(1);
-  return e === null || !isArabicChar(e);
+function arabicWordEndCheck(contextParams) {
+  var next = contextParams.get(1);
+  return next === null || !isArabicChar(next);
 }
 __name(arabicWordEndCheck, "arabicWordEndCheck");

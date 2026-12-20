@@ -1,10 +1,10 @@
-function resolveHttpRequestUrl(i, e) {
-  if (i === "" || httpRequestUrlResolver == null) return i;
+function resolveHttpRequestUrl(url, e) {
+  if (url === "" || httpRequestUrlResolver == null) return url;
   try {
-    let t = httpRequestUrlResolver(i, e);
-    return t === "" ? i : t;
+    let resolvedUrl = httpRequestUrlResolver(url, e);
+    return resolvedUrl === "" ? url : resolvedUrl;
   } catch {
-    return i;
+    return url;
   }
 }
 __name(resolveHttpRequestUrl, "resolveHttpRequestUrl");

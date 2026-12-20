@@ -16,50 +16,69 @@ var MarketPlaceOffersParser = class MarketPlaceOffersParser {
   }
   parse(wrapper) {
     this._offers = [];
-    let t = "";
+    let extraData = "";
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) {
-      let s = null;
-      let o = false;
-      let d = false;
-      let c = null;
-      let f = 0;
-      let l = wrapper.readInteger();
-      let b = wrapper.readInteger();
-      let _ = wrapper.readInteger();
-      let u = 0;
-      if (_ === MarketPlaceOffersParser.FURNITYPE_STUFF || _ === MarketPlaceOffersParser.FAKE_FURNITYPE_USABLE) {
-        u = wrapper.readInteger();
-        s = ObjectDataParser.parseStuffData(wrapper);
-        o = _ === MarketPlaceOffersParser.FAKE_FURNITYPE_USABLE;
-        if (o) {
-          d = wrapper.readBoolean();
-          _ = MarketPlaceOffersParser.FURNITYPE_STUFF;
+      let stuffData = null;
+      let isUsable = false;
+      let isUsed = false;
+      let productCode = null;
+      let nftFurniType = 0;
+      let offerId = wrapper.readInteger();
+      let status = wrapper.readInteger();
+      let furniType = wrapper.readInteger();
+      let furniId = 0;
+      if (
+        furniType === MarketPlaceOffersParser.FURNITYPE_STUFF ||
+        furniType === MarketPlaceOffersParser.FAKE_FURNITYPE_USABLE
+      ) {
+        furniId = wrapper.readInteger();
+        stuffData = ObjectDataParser.parseStuffData(wrapper);
+        isUsable = furniType === MarketPlaceOffersParser.FAKE_FURNITYPE_USABLE;
+        if (isUsable) {
+          isUsed = wrapper.readBoolean();
+          furniType = MarketPlaceOffersParser.FURNITYPE_STUFF;
         }
-      } else if (_ === MarketPlaceOffersParser.FURNITYPE_WALL) {
-        u = wrapper.readInteger();
-        t = wrapper.readString();
-      } else if (_ === MarketPlaceOffersParser.FAKE_FURNITYPE_UNIQUE) {
-        u = wrapper.readInteger();
-        s = StuffDataFactory.getStuffDataWrapperForType(LegacyStuffData.FORMAT_KEY);
-        if (!s) return false;
-        s.uniqueSerialNumber = wrapper.readInteger();
-        s.uniqueSeriesSize = wrapper.readInteger();
-        _ = MarketPlaceOffersParser.FURNITYPE_STUFF;
-      } else if (_ === MarketPlaceOffersParser.FURNITYPE_NFT) {
-        c = wrapper.readString();
-        u = wrapper.readInteger();
-        f = wrapper.readInteger();
+      } else if (furniType === MarketPlaceOffersParser.FURNITYPE_WALL) {
+        furniId = wrapper.readInteger();
+        extraData = wrapper.readString();
+      } else if (furniType === MarketPlaceOffersParser.FAKE_FURNITYPE_UNIQUE) {
+        furniId = wrapper.readInteger();
+        stuffData = StuffDataFactory.getStuffDataWrapperForType(LegacyStuffData.FORMAT_KEY);
+        if (!stuffData) return false;
+        stuffData.uniqueSerialNumber = wrapper.readInteger();
+        stuffData.uniqueSeriesSize = wrapper.readInteger();
+        furniType = MarketPlaceOffersParser.FURNITYPE_STUFF;
+      } else if (furniType === MarketPlaceOffersParser.FURNITYPE_NFT) {
+        productCode = wrapper.readString();
+        furniId = wrapper.readInteger();
+        nftFurniType = wrapper.readInteger();
       }
-      let p = wrapper.readInteger();
-      let m = wrapper.readInteger();
-      let v = wrapper.readInteger();
-      let w = wrapper.readInteger();
-      let marketPlaceOffer = new MarketPlaceOffer(l, u, _, t, s, p, b, m, v, w, Number.NaN, o, d, c, f);
+      let price = wrapper.readInteger();
+      let timeLeftMinutes = wrapper.readInteger();
+      let averagePrice = wrapper.readInteger();
+      let offerCount = wrapper.readInteger();
+      let marketPlaceOffer = new MarketPlaceOffer(
+        offerId,
+        furniId,
+        furniType,
+        extraData,
+        stuffData,
+        price,
+        status,
+        timeLeftMinutes,
+        averagePrice,
+        offerCount,
+        Number.NaN,
+        isUsable,
+        isUsed,
+        productCode,
+        nftFurniType,
+      );
       if (i < MarketPlaceOffersParser.MAX_LIST_LENGTH) {
         this._offers.push(marketPlaceOffer);
       }
-      t = "";
+      extraData = "";
     }
     this._totalItemsFound = wrapper.readInteger();
     return true;

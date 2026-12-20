@@ -11,7 +11,7 @@ var RoomWidgetFactory = class {
   dispose() {
     this._host = null;
   }
-  createWidget(e, roomWidgetHandler) {
+  createWidget(widgetType, roomWidgetHandler) {
     let host = this._host;
     let windowManager = host?.windowManager ?? null;
     let assets = host?.assets ?? null;
@@ -19,7 +19,7 @@ var RoomWidgetFactory = class {
     let d = assets;
     let c = localization;
     if (host == null || windowManager == null) return null;
-    switch (e) {
+    switch (widgetType) {
       case RoomWidgetEnum.CHAT_INPUT_WIDGET:
         return new RoomChatInputWidget(
           roomWidgetHandler,
@@ -35,9 +35,9 @@ var RoomWidgetFactory = class {
             },
             friendBarView: host.friendBarView,
             toolbar: host.toolbar,
-            context: { createLinkEvent: __name((f) => host.context.createLinkEvent(f), "createLinkEvent") },
-            getProperty: __name((f, l) => host.getProperty(f) || (l ?? ""), "getProperty"),
-            getBoolean: __name((f) => host.getBoolean(f), "getBoolean"),
+            context: { createLinkEvent: __name((link) => host.context.createLinkEvent(link), "createLinkEvent") },
+            getProperty: __name((key, defaultValue) => host.getProperty(key) || (defaultValue ?? ""), "getProperty"),
+            getBoolean: __name((key) => host.getBoolean(key), "getBoolean"),
           },
           host.desktop,
         );

@@ -3,8 +3,8 @@ var GetCollectibleMintTokensMessageComposer = class {
     __name(this, "GetCollectibleMintTokensMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(walletAddress) {
+    this._data.push(walletAddress);
   }
   getMessageArray() {
     return this._data;

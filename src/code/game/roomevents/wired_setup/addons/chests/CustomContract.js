@@ -32,44 +32,56 @@ var CustomContract = class extends DefaultAddonType {
     return DefaultAddonType.INPUTS_TYPE_UI_BUILDER;
   }
   onEditStart(triggerable) {
-    let t = triggerable.variableIds[0] ?? WiredVariable.NO_VARIABLE_ID;
+    let paymentVariableId = triggerable.variableIds[0] ?? WiredVariable.NO_VARIABLE_ID;
     let boolean = triggerable.getBoolean(0);
     let int = triggerable.getInt(1);
     let int2 = triggerable.getInt(2);
-    let o = triggerable.getInt(3);
+    let paymentNumberValue = triggerable.getInt(3);
     let int3 = triggerable.getInt(4);
     if (boolean) {
       if (int2 === 0) {
-        t = WiredVariable.NO_VARIABLE_ID;
+        paymentVariableId = WiredVariable.NO_VARIABLE_ID;
       } else {
-        o = 1;
+        paymentNumberValue = 1;
       }
     } else {
-      t = WiredVariable.NO_VARIABLE_ID;
-      o = 1;
+      paymentVariableId = WiredVariable.NO_VARIABLE_ID;
+      paymentNumberValue = 1;
     }
     this._enablePaymentCheckbox.get(0).selected = boolean;
     this._paymentType.selected = int;
-    this._paymentAmountSection.init(triggerable.wiredContext.roomVariablesList, t, int3, int2, o);
-    let c = triggerable.variableIds[1] ?? WiredVariable.NO_VARIABLE_ID;
+    this._paymentAmountSection.init(
+      triggerable.wiredContext.roomVariablesList,
+      paymentVariableId,
+      int3,
+      int2,
+      paymentNumberValue,
+    );
+    let rewardVariableId = triggerable.variableIds[1] ?? WiredVariable.NO_VARIABLE_ID;
     let boolean2 = triggerable.getBoolean(5);
-    let l = triggerable.getInt(6);
-    let b = triggerable.getInt(7);
-    let _ = triggerable.getInt(8);
-    let u = triggerable.getInt(9);
+    let rewardType = triggerable.getInt(6);
+    let rewardOption = triggerable.getInt(7);
+    let rewardNumberValue = triggerable.getInt(8);
+    let rewardTarget = triggerable.getInt(9);
     if (boolean2) {
-      if (b === 0) {
-        c = WiredVariable.NO_VARIABLE_ID;
+      if (rewardOption === 0) {
+        rewardVariableId = WiredVariable.NO_VARIABLE_ID;
       } else {
-        _ = 1;
+        rewardNumberValue = 1;
       }
     } else {
-      c = WiredVariable.NO_VARIABLE_ID;
-      _ = 1;
+      rewardVariableId = WiredVariable.NO_VARIABLE_ID;
+      rewardNumberValue = 1;
     }
     this._enableRewardCheckbox.get(0).selected = boolean2;
-    this._rewardType.selected = l;
-    this._rewardAmountSection.init(triggerable.wiredContext.roomVariablesList, c, u, b, _);
+    this._rewardType.selected = rewardType;
+    this._rewardAmountSection.init(
+      triggerable.wiredContext.roomVariablesList,
+      rewardVariableId,
+      rewardTarget,
+      rewardOption,
+      rewardNumberValue,
+    );
     this.onPaymentSelectedChanged(0, boolean);
     this.onRewardSelectedChanged(0, boolean2);
   }
@@ -144,7 +156,7 @@ var CustomContract = class extends DefaultAddonType {
       [checkboxOptionParam2],
       this.onRewardSelectedChanged,
     );
-    let _ = presetManager.createSection(
+    let rewardSection = presetManager.createSection(
       "${wiredfurni.params.custom_contract.reward}",
       this._enableRewardCheckbox,
       SectionParam.COLLAPSED,
@@ -152,7 +164,7 @@ var CustomContract = class extends DefaultAddonType {
     wiredUIBuilder.addElements(
       usageWarningSection,
       section2,
-      _,
+      rewardSection,
       presetManager.createWrapperPreset(wiredStyle.createSplitterView(), false),
     );
   }
@@ -163,15 +175,15 @@ var CustomContract = class extends DefaultAddonType {
     this._paymentAmountSection.onEditInitialized();
     this._rewardAmountSection.onEditInitialized();
   }
-  isInputSourceDisabled(e, t) {
-    return t === WiredInputSourcePicker.MERGED_SOURCE && e === 0
+  isInputSourceDisabled(e, sourceType) {
+    return sourceType === WiredInputSourcePicker.MERGED_SOURCE && e === 0
       ? !this._enablePaymentCheckbox.get(0).selected
-      : t === WiredInputSourcePicker.MERGED_SOURCE && e === 1
+      : sourceType === WiredInputSourcePicker.MERGED_SOURCE && e === 1
         ? !this._enableRewardCheckbox.get(0).selected
-        : t === WiredInputSourcePicker.FURNI_SOURCE && e === 0
+        : sourceType === WiredInputSourcePicker.FURNI_SOURCE && e === 0
           ? !this._enablePaymentCheckbox.get(0).selected ||
             this._paymentType.selected !== TradeRequirementNode.TYPE_FURNI
-          : t === WiredInputSourcePicker.FURNI_SOURCE && e === 1
+          : sourceType === WiredInputSourcePicker.FURNI_SOURCE && e === 1
             ? !this._enableRewardCheckbox.get(0).selected ||
               this._rewardType.selected !== TradeRequirementNode.TYPE_FURNI
             : false;
@@ -190,11 +202,11 @@ var CustomContract = class extends DefaultAddonType {
       [3, 1],
     ];
   }
-  setMergedType(e, t) {
+  setMergedType(e, target) {
     if (e === 0) {
-      this._paymentAmountSection.target = t;
+      this._paymentAmountSection.target = target;
     } else {
-      this._rewardAmountSection.target = t;
+      this._rewardAmountSection.target = target;
     }
   }
   getMergedType(e) {

@@ -6,13 +6,13 @@ var SubmitCompetitionRoomElementHandler = class extends AbstractButtonElementHan
   _goalCode = "";
   _isPartOf = false;
   _targetId = 0;
-  initialize(landingView, windowModel, r, genericWidget) {
-    super.initialize(landingView, windowModel, r, genericWidget);
-    this._submittedKey = r[2] ?? "";
-    this._goalCode = r[3] ?? "";
+  initialize(landingView, windowModel, parts, genericWidget) {
+    super.initialize(landingView, windowModel, parts, genericWidget);
+    this._submittedKey = parts[2] ?? "";
+    this._goalCode = parts[3] ?? "";
     landingView.communicationManager?.addHabboConnectionMessageEvent(
-      new IsUserPartOfCompetitionMessageEvent((s) => {
-        this.onInfo(s);
+      new IsUserPartOfCompetitionMessageEvent((event) => {
+        this.onInfo(event);
       }),
     );
   }

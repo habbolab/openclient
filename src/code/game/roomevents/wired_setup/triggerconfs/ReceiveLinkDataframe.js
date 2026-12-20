@@ -35,8 +35,8 @@ var ReceiveLinkDataframe = class extends DefaultTriggerConf {
   readVariableIdsFromForm() {
     return this._dataframe.readVariableIds();
   }
-  furniSelectionTitle(e) {
-    return e === 0 ? "wiredfurni.params.link.endpoints" : "wiredfurni.params.link.source_furni";
+  furniSelectionTitle(selectionIndex) {
+    return selectionIndex === 0 ? "wiredfurni.params.link.endpoints" : "wiredfurni.params.link.source_furni";
   }
   get forceHidePickFurniInstructions() {
     return true;

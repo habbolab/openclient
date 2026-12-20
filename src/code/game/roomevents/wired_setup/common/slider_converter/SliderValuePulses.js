@@ -2,12 +2,12 @@ var SliderValuePulses = class {
   static {
     __name(this, "SliderValuePulses");
   }
-  toIntParam(e) {
-    return Math.round(Number(e) * 2);
+  toIntParam(input) {
+    return Math.round(Number(input) * 2);
   }
-  toString(e) {
-    let t = Math.floor(e / 2);
-    return e % 2 === 0 ? String(t) : `${t}.5`;
+  toString(value) {
+    let wholePulses = Math.floor(value / 2);
+    return value % 2 === 0 ? String(wholePulses) : `${wholePulses}.5`;
   }
   get precision() {
     return 1;

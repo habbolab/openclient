@@ -25,15 +25,15 @@ var ProductContainer = class ProductContainer extends ProductGridItem {
       return this._products[0].productType === ProductTypeEnum.PRODUCT_TYPE_BADGE
         ? this._products[1]
         : this._products[0];
-    let t = Product.stripAddonProducts(this._products);
-    return t.length > 0 ? t[0] : null;
+    let strippedProducts = Product.stripAddonProducts(this._products);
+    return strippedProducts.length > 0 ? strippedProducts[0] : null;
   }
   get offer() {
     return this._offer;
   }
   dispose() {
     if (!this.disposed) {
-      for (let t of this._products) t.dispose();
+      for (let product of this._products) product.dispose();
       this._products = [];
       super.dispose();
     }
@@ -42,8 +42,8 @@ var ProductContainer = class ProductContainer extends ProductGridItem {
     return false;
   }
   initProductIcon(roomEngine, stuffData = null) {}
-  set view(t) {
-    super.view = t;
+  set view(view) {
+    super.view = view;
     if (this._view != null) {
       if (
         this.catalog != null &&
@@ -53,10 +53,10 @@ var ProductContainer = class ProductContainer extends ProductGridItem {
       )
         this.setAddOnIcon("catalog_icon_badge_included");
       else if ((this._offer.productContainer?.products.length ?? 0) === 2)
-        for (let r of this._offer.productContainer?.products ?? [])
+        for (let product of this._offer.productContainer?.products ?? [])
           if (
-            r.productType === ProductTypeEnum.PRODUCT_TYPE_EFFECT &&
-            r.productClassId === Product.EFFECT_CLASSID_NINJA_DISAPPEAR
+            product.productType === ProductTypeEnum.PRODUCT_TYPE_EFFECT &&
+            product.productClassId === Product.EFFECT_CLASSID_NINJA_DISAPPEAR
           ) {
             this.setAddOnIcon("catalog_icon_ninja_effect_included");
           }
@@ -73,11 +73,11 @@ var ProductContainer = class ProductContainer extends ProductGridItem {
     this.setIconImage(bitmapData, true);
   }
   imageFailed(t) {}
-  setClubIconLevel(t) {
+  setClubIconLevel(clubLevel) {
     if (this.view == null) return;
     let childByName = this.view.findChildByName("clubLevelIcon");
     if (childByName != null)
-      switch (t) {
+      switch (clubLevel) {
         case HabboClubLevelEnum.NO_CLUB:
           childByName.visible = false;
           break;
@@ -92,23 +92,23 @@ var ProductContainer = class ProductContainer extends ProductGridItem {
           break;
       }
   }
-  avatarImageReady(t) {
+  avatarImageReady(figure) {
     if (!this.disposed) {
-      for (let r of this.products)
-        if (r.productType === ProductTypeEnum.PRODUCT_TYPE_RENTABLE_BOT && r.extraParam === t) {
-          this.setIconImage(this.renderAvatarImage(r.extraParam, this), true);
+      for (let product of this.products)
+        if (product.productType === ProductTypeEnum.PRODUCT_TYPE_RENTABLE_BOT && product.extraParam === figure) {
+          this.setIconImage(this.renderAvatarImage(product.extraParam, this), true);
           return;
         }
     }
   }
   createCurrencyIndicators(catalog) {
     if (this._offer.priceInCredits > 0) {
-      let a =
+      let amountText =
         this._offer.priceInActivityPoints > 0
           ? this._view?.findChildByName(ProductContainer.ELEMENT_AMOUNT_TEXT_LEFT)
           : this._view?.findChildByName(ProductContainer.ELEMENT_AMOUNT_TEXT_RIGHT);
-      if (a != null) {
-        a.text = `${this._offer.priceInCredits}`;
+      if (amountText != null) {
+        amountText.text = `${this._offer.priceInCredits}`;
       }
     }
     if (this._offer.priceInActivityPoints > 0) {
@@ -132,9 +132,9 @@ var ProductContainer = class ProductContainer extends ProductGridItem {
     }
     this._view?.findChildByName(ProductContainer.ELEMENT_TOTAL_PRICE_CONTAINER)?.arrangeListItems();
   }
-  setAddOnIcon(t) {
+  setAddOnIcon(assetName) {
     let childByName = this._view?.findChildByName("badge_add_on");
-    let content = this.catalog?.assets.getAssetByName(t)?.content;
+    let content = this.catalog?.assets.getAssetByName(assetName)?.content;
     if (!(childByName == null || content == null)) {
       childByName.bitmap = content;
       childByName.width = content.width;

@@ -3,12 +3,12 @@ var CustomTimerElementHandler = class extends AbstractTimerElementHandler {
     __name(this, "CustomTimerElementHandler");
   }
   _timeStr = "";
-  initialize(landingView, windowModel, r, genericWidget) {
-    super.initialize(landingView, windowModel, r, genericWidget);
-    this._timeStr = r[6] ?? "";
+  initialize(landingView, windowModel, params, genericWidget) {
+    super.initialize(landingView, windowModel, params, genericWidget);
+    this._timeStr = params[6] ?? "";
     landingView.communicationManager?.addHabboConnectionMessageEvent(
-      new SecondsUntilMessageEvent((s) => {
-        this.onTime(s);
+      new SecondsUntilMessageEvent((event) => {
+        this.onTime(event);
       }),
     );
   }

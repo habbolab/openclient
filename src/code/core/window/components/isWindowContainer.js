@@ -1,10 +1,12 @@
-function isWindowContainer(i) {
-  if (i === null) return false;
-  let e = i;
-  return typeof e.getChildAt == "function" && typeof e.numChildren == "number" && "iterator" in e;
+function isWindowContainer(window) {
+  if (window === null) return false;
+  let candidate = window;
+  return (
+    typeof candidate.getChildAt == "function" && typeof candidate.numChildren == "number" && "iterator" in candidate
+  );
 }
 __name(isWindowContainer, "isWindowContainer_");
-function isDesktopWindow(i) {
-  return i === null ? false : typeof i.getActiveWindow == "function";
+function isDesktopWindow(window) {
+  return window === null ? false : typeof window.getActiveWindow == "function";
 }
 __name(isDesktopWindow, "isDesktopWindow");

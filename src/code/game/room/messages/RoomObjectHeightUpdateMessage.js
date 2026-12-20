@@ -1,6 +1,6 @@
 var RoomObjectHeightUpdateMessage = class extends RoomObjectUpdateMessage {
-  constructor(t, r, height) {
-    super(t, r);
+  constructor(loc, dir, height) {
+    super(loc, dir);
     this._height = height;
   }
   static {

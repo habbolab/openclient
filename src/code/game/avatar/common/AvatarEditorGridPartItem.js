@@ -61,7 +61,8 @@ var AvatarEditorGridPartItem = class AvatarEditorGridPartItem {
     this._useColors = useColors;
     this._isDisabledForWearing = isDisabledForWearing;
     this._iconImage = partSet == null ? new BitmapData(1, 1, true, 16777215) : null;
-    for (let d of partSet?.parts ?? []) this._colorLayerCount = Math.max(this._colorLayerCount, d.colorLayerIndex);
+    for (let part of partSet?.parts ?? [])
+      this._colorLayerCount = Math.max(this._colorLayerCount, part.colorLayerIndex);
     this._renderManager = this._model.controller.manager.avatarRenderManager_;
     this._window.addEventListener?.(WindowMouseEvent.OVER, this.onMouseOver);
     this._window.addEventListener?.(WindowMouseEvent.OUT, this.onMouseOut);
@@ -123,7 +124,7 @@ var AvatarEditorGridPartItem = class AvatarEditorGridPartItem {
       this.updateThumbVisualization();
     }
   }
-  onMouseOut = __name((e) => {
+  onMouseOut = __name((event) => {
     if (!this._isSelected && this._bGCOLOR != null) {
       this._bGCOLOR.visible = false;
     }
@@ -131,7 +132,7 @@ var AvatarEditorGridPartItem = class AvatarEditorGridPartItem {
       this._bGCOLOR.blend = 1;
     }
   }, "onMouseOut");
-  onMouseOver = __name((e) => {
+  onMouseOver = __name((event) => {
     if (!this._isSelected && this._bGCOLOR != null) {
       this._bGCOLOR.visible = true;
       this._bGCOLOR.blend = 0.5;
@@ -142,18 +143,18 @@ var AvatarEditorGridPartItem = class AvatarEditorGridPartItem {
     if (this._window == null || this._window.disposed) return;
     let childByName = this._window.findChildByName("bitmap");
     if (childByName != null) {
-      let a = null;
+      let thumb = null;
       if (this._iconImage != null && !this._useColors) {
-        a = this._iconImage;
+        thumb = this._iconImage;
       } else {
-        a = this.renderThumb();
+        thumb = this.renderThumb();
       }
-      if (a != null) {
+      if (thumb != null) {
         let bitmap = childByName.bitmap ?? new BitmapData(childByName.width, childByName.height, true, 16777215);
         bitmap.fillRect(bitmap.rect, 16777215);
-        let o = Math.trunc((bitmap.width - a.width) / 2);
-        let d = Math.trunc((bitmap.height - a.height) / 2);
-        bitmap.copyPixels(a, a.rect, new FlashPoint(o, d), null, null, true);
+        let offsetX = Math.trunc((bitmap.width - thumb.width) / 2);
+        let offsetY = Math.trunc((bitmap.height - thumb.height) / 2);
+        bitmap.copyPixels(thumb, thumb.rect, new FlashPoint(offsetX, offsetY), null, null, true);
         if (this._isDisabledForWearing) {
           this.setAlpha(bitmap, 0.2);
         }
@@ -198,33 +199,38 @@ var AvatarEditorGridPartItem = class AvatarEditorGridPartItem {
       this._renderManager.downloadFigure(figureContainer, this);
       return false;
     }
-    let t = 0;
-    let r = false;
-    let a = new FlashRectangle();
-    for (let s of this._partSet.parts) {
-      let o = null;
-      if (r)
-        o = TypeCast.as({
-          value: this._renderManager.getAssetByName(this.getAssetName(s, t)),
+    let directionIndex = 0;
+    let directionFound = false;
+    let bounds = new FlashRectangle();
+    for (let part of this._partSet.parts) {
+      let asset = null;
+      if (directionFound)
+        asset = TypeCast.as({
+          value: this._renderManager.getAssetByName(this.getAssetName(part, directionIndex)),
           classType: BitmapDataAsset,
         });
       else
-        for (t = 0; !r && t < AvatarEditorGridPartItem.THUMB_DIRECTIONS.length;) {
-          o = TypeCast.as({
-            value: this._renderManager.getAssetByName(this.getAssetName(s, t)),
+        for (
+          directionIndex = 0;
+          !directionFound && directionIndex < AvatarEditorGridPartItem.THUMB_DIRECTIONS.length;
+        ) {
+          asset = TypeCast.as({
+            value: this._renderManager.getAssetByName(this.getAssetName(part, directionIndex)),
             classType: BitmapDataAsset,
           });
-          if (o?.content != null) {
-            r = true;
+          if (asset?.content != null) {
+            directionFound = true;
           } else {
-            t++;
+            directionIndex++;
           }
         }
-      if (o?.content != null) {
-        a = a.union(new FlashRectangle(-o.offset.x, -o.offset.y, o.rectangle.width, o.rectangle.height));
+      if (asset?.content != null) {
+        bounds = bounds.union(
+          new FlashRectangle(-asset.offset.x, -asset.offset.y, asset.rectangle.width, asset.rectangle.height),
+        );
       }
     }
-    return a.width > 0 ? ((this._layerBounds = a), true) : false;
+    return bounds.width > 0 ? ((this._layerBounds = bounds), true) : false;
   }
   renderThumb() {
     if (this._partSet == null || this._model == null) return null;
@@ -239,62 +245,73 @@ var AvatarEditorGridPartItem = class AvatarEditorGridPartItem {
     }
     if (this._renderManager == null || this._layerBounds == null) return null;
     let bitmapData = new BitmapData(this._layerBounds.width, this._layerBounds.height, true, 16777215);
-    let t = 0;
-    let r = false;
-    let a = [...this._partSet.parts].sort(this.sortByDrawOrder);
-    for (let s of a) {
-      let o = null;
-      if (r)
-        o = TypeCast.as({
-          value: this._renderManager.getAssetByName(this.getAssetName(s, t)),
+    let directionIndex = 0;
+    let directionFound = false;
+    let parts = [...this._partSet.parts].sort(this.sortByDrawOrder);
+    for (let part of parts) {
+      let asset = null;
+      if (directionFound)
+        asset = TypeCast.as({
+          value: this._renderManager.getAssetByName(this.getAssetName(part, directionIndex)),
           classType: BitmapDataAsset,
         });
       else
-        for (t = 0; !r && t < AvatarEditorGridPartItem.THUMB_DIRECTIONS.length;) {
-          o = TypeCast.as({
-            value: this._renderManager.getAssetByName(this.getAssetName(s, t)),
+        for (
+          directionIndex = 0;
+          !directionFound && directionIndex < AvatarEditorGridPartItem.THUMB_DIRECTIONS.length;
+        ) {
+          asset = TypeCast.as({
+            value: this._renderManager.getAssetByName(this.getAssetName(part, directionIndex)),
             classType: BitmapDataAsset,
           });
-          if (o?.content != null) {
-            r = true;
+          if (asset?.content != null) {
+            directionFound = true;
           } else {
-            t++;
+            directionIndex++;
           }
         }
-      if (o?.content == null) continue;
-      let content = o.content;
-      let c = -o.offset.x - this._layerBounds.x;
-      let f = -o.offset.y - this._layerBounds.y;
-      let l = null;
-      if (this._useColors && s.colorLayerIndex > 0) {
-        l = this._colors?.[s.colorLayerIndex - 1]?.colorTransform ?? null;
+      if (asset?.content == null) continue;
+      let content = asset.content;
+      let offsetX = -asset.offset.x - this._layerBounds.x;
+      let offsetY = -asset.offset.y - this._layerBounds.y;
+      let colorTransform = null;
+      if (this._useColors && part.colorLayerIndex > 0) {
+        colorTransform = this._colors?.[part.colorLayerIndex - 1]?.colorTransform ?? null;
       }
-      if (l != null) {
-        let flashRectangle = new FlashRectangle(c, f, o.rectangle.width, o.rectangle.height);
+      if (colorTransform != null) {
+        let flashRectangle = new FlashRectangle(offsetX, offsetY, asset.rectangle.width, asset.rectangle.height);
         bitmapData.draw(
           content,
-          new FlashMatrix(1, 0, 0, 1, -o.rectangle.x + c, -o.rectangle.y + f),
-          l,
+          new FlashMatrix(1, 0, 0, 1, -asset.rectangle.x + offsetX, -asset.rectangle.y + offsetY),
+          colorTransform,
           null,
           flashRectangle,
         );
-      } else bitmapData.copyPixels(content, o.rectangle, new FlashPoint(c, f), null, null, true);
+      } else bitmapData.copyPixels(content, asset.rectangle, new FlashPoint(offsetX, offsetY), null, null, true);
     }
     return bitmapData;
   }
-  setAlpha(bitmapData, t) {
+  setAlpha(bitmapData, alpha) {
     let flashRectangle = new FlashRectangle(0, 0, bitmapData.width, bitmapData.height);
     let colorTransform = new ColorTransform();
-    colorTransform.alphaMultiplier = t;
+    colorTransform.alphaMultiplier = alpha;
     bitmapData.colorTransform(flashRectangle, colorTransform);
     return bitmapData;
   }
-  sortByDrawOrder = __name((e, t) => {
-    let index = AvatarEditorGridPartItem.DRAW_ORDER.indexOf(e.type);
-    let index2 = AvatarEditorGridPartItem.DRAW_ORDER.indexOf(t.type);
-    return index < index2 ? -1 : index > index2 ? 1 : e.index < t.index ? -1 : e.index > t.index ? 1 : 0;
+  sortByDrawOrder = __name((partA, partB) => {
+    let index = AvatarEditorGridPartItem.DRAW_ORDER.indexOf(partA.type);
+    let index2 = AvatarEditorGridPartItem.DRAW_ORDER.indexOf(partB.type);
+    return index < index2
+      ? -1
+      : index > index2
+        ? 1
+        : partA.index < partB.index
+          ? -1
+          : partA.index > partB.index
+            ? 1
+            : 0;
   }, "sortByDrawOrder");
-  getAssetName(e, t) {
-    return `${FigureData.SCALE}_${FigureData.ACTION}_${e.type}_${e.id}_${AvatarEditorGridPartItem.THUMB_DIRECTIONS[t]}_${FigureData.DEFAULT_FRAME}`;
+  getAssetName(part, directionIndex) {
+    return `${FigureData.SCALE}_${FigureData.ACTION}_${part.type}_${part.id}_${AvatarEditorGridPartItem.THUMB_DIRECTIONS[directionIndex]}_${FigureData.DEFAULT_FRAME}`;
   }
 };

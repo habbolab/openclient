@@ -1,6 +1,6 @@
 var FriendEntity = class FriendEntity {
-  constructor(e, name, realName, motto, gender, online, allowFollow, figure, categoryId, lastAccess) {
-    this.id = e;
+  constructor(id, name, realName, motto, gender, online, allowFollow, figure, categoryId, lastAccess) {
+    this.id = id;
     this.name = name;
     this.realName = realName;
     this.motto = motto;

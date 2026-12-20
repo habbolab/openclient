@@ -10,9 +10,9 @@ var NavigatorNamedCountsParser = class {
   parse(wrapper) {
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) {
-      let a = wrapper.readString();
-      let s = wrapper.readInteger();
-      this._namedCounts.set(a, s);
+      let name = wrapper.readString();
+      let count = wrapper.readInteger();
+      this._namedCounts.set(name, count);
     }
     return true;
   }

@@ -13,8 +13,8 @@ var FurnitureValRandomizerVisualization = class FurnitureValRandomizerVisualizat
     super();
     super.setAnimation(FurnitureValRandomizerVisualization.ANIMATION_ID_OFF);
   }
-  setAnimation(e) {
-    if (e === 0) {
+  setAnimation(animationId) {
+    if (animationId === 0) {
       if (!this._running) {
         this._running = true;
         this._animationStateQueue = [
@@ -24,19 +24,19 @@ var FurnitureValRandomizerVisualization = class FurnitureValRandomizerVisualizat
       }
       return;
     }
-    if (e > 0 && e <= FurnitureValRandomizerVisualization.ANIMATION_ID_OFFSET_SLOW2) {
+    if (animationId > 0 && animationId <= FurnitureValRandomizerVisualization.ANIMATION_ID_OFFSET_SLOW2) {
       if (this._running) {
         this._running = false;
         if (this.direction === 2) {
           this._animationStateQueue = [
-            FurnitureValRandomizerVisualization.ANIMATION_ID_OFFSET_SLOW1 + 5 - e,
-            FurnitureValRandomizerVisualization.ANIMATION_ID_OFFSET_SLOW2 + 5 - e,
+            FurnitureValRandomizerVisualization.ANIMATION_ID_OFFSET_SLOW1 + 5 - animationId,
+            FurnitureValRandomizerVisualization.ANIMATION_ID_OFFSET_SLOW2 + 5 - animationId,
             FurnitureValRandomizerVisualization.ANIMATION_ID_OFF,
           ];
         } else {
           this._animationStateQueue = [
-            FurnitureValRandomizerVisualization.ANIMATION_ID_OFFSET_SLOW1 + e,
-            FurnitureValRandomizerVisualization.ANIMATION_ID_OFFSET_SLOW2 + e,
+            FurnitureValRandomizerVisualization.ANIMATION_ID_OFFSET_SLOW1 + animationId,
+            FurnitureValRandomizerVisualization.ANIMATION_ID_OFFSET_SLOW2 + animationId,
             FurnitureValRandomizerVisualization.ANIMATION_ID_OFF,
           ];
         }
@@ -45,10 +45,10 @@ var FurnitureValRandomizerVisualization = class FurnitureValRandomizerVisualizat
       super.setAnimation(FurnitureValRandomizerVisualization.ANIMATION_ID_OFF);
     }
   }
-  updateAnimation(e) {
+  updateAnimation(scale) {
     if (super.getLastFramePlayed(11) && this._animationStateQueue.length > 0) {
       super.setAnimation(this._animationStateQueue.shift());
     }
-    return super.updateAnimation(e);
+    return super.updateAnimation(scale);
   }
 };

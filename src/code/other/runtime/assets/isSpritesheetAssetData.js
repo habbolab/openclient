@@ -1,11 +1,11 @@
-function isSpritesheetAssetData(i) {
-  if (i == null || typeof i != "object") return false;
-  let e = i;
+function isSpritesheetAssetData(value) {
+  if (value == null || typeof value != "object") return false;
+  let data = value;
   return (
-    e.assets != null &&
-    typeof e.assets == "object" &&
-    e.spritesheet?.frames != null &&
-    typeof e.spritesheet.frames == "object"
+    data.assets != null &&
+    typeof data.assets == "object" &&
+    data.spritesheet?.frames != null &&
+    typeof data.spritesheet.frames == "object"
   );
 }
 __name(isSpritesheetAssetData, "isSpritesheetAssetData");

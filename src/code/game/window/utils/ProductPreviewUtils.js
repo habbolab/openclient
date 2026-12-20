@@ -2,22 +2,22 @@ var ProductPreviewUtils = class {
   static {
     __name(this, "ProductPreviewUtils");
   }
-  static categoryMapping(e, t) {
-    return e === "S"
+  static categoryMapping(productType, classId) {
+    return productType === "S"
       ? 1
-      : e === "I"
-        ? t === 3001
+      : productType === "I"
+        ? classId === 3001
           ? FurniCategory.WALL_PAPER
-          : t === 3002
+          : classId === 3002
             ? FurniCategory.FLOOR
-            : t === 4057
+            : classId === 4057
               ? FurniCategory.LANDSCAPE
               : 1
         : 1;
   }
-  static createChatItemPreview(e, t, r = null) {
-    let a = r ?? e.sessionDataManager?.userName ?? null;
-    let freeFlowChat = e.freeFlowChat;
-    return a != null ? (freeFlowChat?.createPreviewBitmap?.(a, t) ?? null) : null;
+  static createChatItemPreview(windowManager, chatStyleId, userNameOverride = null) {
+    let userName = userNameOverride ?? windowManager.sessionDataManager?.userName ?? null;
+    let freeFlowChat = windowManager.freeFlowChat;
+    return userName != null ? (freeFlowChat?.createPreviewBitmap?.(userName, chatStyleId) ?? null) : null;
   }
 };

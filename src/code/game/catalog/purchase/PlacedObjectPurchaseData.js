@@ -1,11 +1,11 @@
 var PlacedObjectPurchaseData = class {
-  constructor(roomId, objectId, category, wallLocation, s, o, direction, unknownIHabboCatalog1) {
+  constructor(roomId, objectId, category, wallLocation, positionX, positionY, direction, unknownIHabboCatalog1) {
     this._roomId = roomId;
     this._objectId = objectId;
     this._category = category;
     this._wallLocation = wallLocation;
-    this._x = s;
-    this._y = o;
+    this._x = positionX;
+    this._y = positionY;
     this._direction = direction;
     this.setOfferData(unknownIHabboCatalog1);
   }

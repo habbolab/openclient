@@ -16,8 +16,8 @@ var HabboFriendList = class HabboFriendList extends Component {
   _laf;
   _categories;
   _searchResults;
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
     this._messengerInitRequested ??= false;
     this._categories = new FriendCategories(new FriendCategoriesDeps(this));
     this._searchResults = new AvatarSearchResults(new AvatarSearchDeps(this));
@@ -85,14 +85,14 @@ var HabboFriendList = class HabboFriendList extends Component {
   send(messageComposer) {
     this._communication?.connection.send(messageComposer);
   }
-  trackGoogle(e, t, r = -1) {
-    this._tracking?.trackGoogle(e, t, r);
+  trackGoogle(category, action, value = -1) {
+    this._tracking?.trackGoogle(category, action, value);
   }
-  getText(e) {
-    return this._localization?.getLocalization(e) ?? e;
+  getText(key) {
+    return this._localization?.getLocalization(key) ?? key;
   }
-  registerParameter(e, t, r) {
-    this._localization?.registerParameter(e, t, r);
+  registerParameter(key, name, value) {
+    this._localization?.registerParameter(key, name, value);
   }
   close() {
     this._view?.close();
@@ -173,8 +173,8 @@ var HabboFriendList = class HabboFriendList extends Component {
   getFriendCount(e, t) {
     return this._view == null ? 0 : this._categories.getFriendCount(e, t);
   }
-  getFriend(e) {
-    return this._view == null ? null : this._categories.findFriend(e);
+  getFriend(friendId) {
+    return this._view == null ? null : this._categories.findFriend(friendId);
   }
   getFriends() {
     return this._categories?.getFriends() ?? [];
@@ -188,31 +188,31 @@ var HabboFriendList = class HabboFriendList extends Component {
   isEmbeddedMinimailEnabled() {
     return this.getProperty("client.minimail.embed.enabled") === "true";
   }
-  canBeAskedForAFriend(e) {
+  canBeAskedForAFriend(avatarId) {
     return (
       this._view != null &&
       this._friendRequests != null &&
-      this.getFriend(e) == null &&
-      !this._searchResults.isFriendRequestSent(e) &&
+      this.getFriend(avatarId) == null &&
+      !this._searchResults.isFriendRequestSent(avatarId) &&
       this._categories.getFriendCount(false) < this._friendRequests.limit
     );
   }
-  askForAFriend(e, t) {
+  askForAFriend(avatarId, avatarName) {
     return this._view == null
       ? false
-      : this._searchResults.isFriendRequestSent(e)
+      : this._searchResults.isFriendRequestSent(avatarId)
         ? true
-        : this.canBeAskedForAFriend(e)
-          ? (this.send(new RequestFriendMessageComposer(t)),
-            this._searchResults.setFriendRequestSent(e),
+        : this.canBeAskedForAFriend(avatarId)
+          ? (this.send(new RequestFriendMessageComposer(avatarName)),
+            this._searchResults.setFriendRequestSent(avatarId),
             this.send(new FriendRequestQuestCompleteMessageComposer()),
             true)
           : false;
   }
-  openHabboWebPage(e, t, r, a) {
-    HabboWebTools.navigateToURL(this.getProperty(e, t), "habboMain");
+  openHabboWebPage(propertyKey, t, x, y) {
+    HabboWebTools.navigateToURL(this.getProperty(propertyKey, t), "habboMain");
     this._openedToWebPopup ??= new OpenedToWebPopup(this);
-    this._openedToWebPopup.show(r, a);
+    this._openedToWebPopup.show(x, y);
   }
   showLimitReachedAlert() {
     if (this._friendRequests != null) {
@@ -221,30 +221,30 @@ var HabboFriendList = class HabboFriendList extends Component {
       this.simpleAlert("${friendlist.listfull.title}", "${friendlist.listfull.text}");
     }
   }
-  showFriendRequestSentAlert(e) {
-    this.registerParameter("friendlist.friendrequestsent.text", "user_name", e);
+  showFriendRequestSentAlert(userName) {
+    this.registerParameter("friendlist.friendrequestsent.text", "user_name", userName);
     this.simpleAlert("${friendlist.friendrequestsent.title}", "${friendlist.friendrequestsent.text}");
   }
-  getXmlWindow(e) {
-    let content = this.assets.getAssetByName(`${e}_xml`)?.content ?? null;
+  getXmlWindow(name) {
+    let content = this.assets.getAssetByName(`${name}_xml`)?.content ?? null;
     return content == null ? null : (this._windowManager?.buildFromXML(content) ?? null);
   }
-  getButtonImage(e) {
-    return this.assets.getAssetByName(`${e}_png`)?.content?.clone() ?? null;
+  getButtonImage(name) {
+    return this.assets.getAssetByName(`${name}_png`)?.content?.clone() ?? null;
   }
-  getSmallGroupBadgeBitmap(e) {
-    return this._sessionData?.getGroupBadgeSmallImage(e) ?? null;
+  getSmallGroupBadgeBitmap(badgeCode) {
+    return this._sessionData?.getGroupBadgeSmallImage(badgeCode) ?? null;
   }
-  getAvatarFaceBitmap(e) {
+  getAvatarFaceBitmap(figure) {
     let avatarImage =
       this._avatarManager?.createAvatarImage(
-        e,
+        figure,
         this.getBoolean("zoom.enabled") ? AvatarScaleType.LARGE : AvatarScaleType.SMALL,
         null,
         this,
       ) ?? null;
     if (avatarImage == null) return null;
-    let r = HabboFaceFocuser.focusUserFace(
+    let faceImage = HabboFaceFocuser.focusUserFace(
       avatarImage,
       AvatarSetType.HEAD,
       2,
@@ -253,38 +253,38 @@ var HabboFriendList = class HabboFriendList extends Component {
       20,
     );
     avatarImage.dispose();
-    return r;
+    return faceImage;
   }
-  refreshText(e, t, r, a) {
-    let childByName = e.getChildByName(t);
+  refreshText(container, name, visible, caption) {
+    let childByName = container.getChildByName(name);
     if (childByName != null) {
-      childByName.visible = r;
-      if (r) {
-        childByName.caption = a;
+      childByName.visible = visible;
+      if (visible) {
+        childByName.caption = caption;
       }
     }
   }
-  refreshButton(e, t, r, callback, s) {
-    let childByName = e.findChildByName(t);
+  refreshButton(container, name, visible, callback, id) {
+    let childByName = container.findChildByName(name);
     if (childByName != null) {
-      if (!r) {
+      if (!visible) {
         childByName.visible = false;
         return;
       }
-      this.prepareButton(childByName, t, callback, s);
+      this.prepareButton(childByName, name, callback, id);
       childByName.visible = true;
     }
   }
-  refreshRelationshipRegion(e, t, r, callback, s) {
-    let childByName = e.findChildByName(t);
+  refreshRelationshipRegion(container, name, status, callback, id) {
+    let childByName = container.findChildByName(name);
     let childByTag = childByName?.findChildByTag("bitmap");
     if (childByTag) {
       childByTag.assetUri =
-        r === RelationshipStatusEnum.HEART
+        status === RelationshipStatusEnum.HEART
           ? "relationship_status_heart"
-          : r === RelationshipStatusEnum.SMILE
+          : status === RelationshipStatusEnum.SMILE
             ? "relationship_status_smile"
-            : r === RelationshipStatusEnum.BOBBA
+            : status === RelationshipStatusEnum.BOBBA
               ? "relationship_status_bobba"
               : "relationship_status_none";
     }
@@ -292,26 +292,26 @@ var HabboFriendList = class HabboFriendList extends Component {
       childByTag.visible = true;
     }
     if (childByName != null) {
-      childByName.id = s;
+      childByName.id = id;
       childByName.procedure = callback;
-      childByName.visible = s > 0 && this.getBoolean("relationship.status.enabled");
+      childByName.visible = id > 0 && this.getBoolean("relationship.status.enabled");
     }
   }
-  refreshIcon(e, t, r, callback, s) {
-    let childByName = e.findChildByName(t);
+  refreshIcon(container, name, visible, callback, id) {
+    let childByName = container.findChildByName(name);
     if (childByName != null) {
-      childByName.visible = r;
-      if (r) {
-        childByName.id = s;
+      childByName.visible = visible;
+      if (visible) {
+        childByName.id = id;
         childByName.procedure = callback;
       }
     }
   }
-  simpleAlert(e, t) {
+  simpleAlert(title, text) {
     if (this._windowManager != null) {
-      this._windowManager.simpleAlert(e, "", t);
+      this._windowManager.simpleAlert(title, "", text);
     } else {
-      new SimpleAlertView(this, e, t).show();
+      new SimpleAlertView(this, title, text).show();
     }
   }
   acceptFriendRequest(e) {
@@ -326,11 +326,11 @@ var HabboFriendList = class HabboFriendList extends Component {
   declineAllFriendRequests() {
     this._tabs?.findTab(FriendListTabId.TABID_FRIEND_REQUESTS)?.tabView?.declineAllRequests();
   }
-  setRelationshipStatus(e, t) {
-    this.send(new SetRelationshipStatusMessageComposer(e, t));
+  setRelationshipStatus(friendId, status) {
+    this.send(new SetRelationshipStatusMessageComposer(friendId, status));
   }
-  getRelationshipStatus(e) {
-    return this._categories.findFriend(e)?.relationshipStatus ?? RelationshipStatusEnum.NONE;
+  getRelationshipStatus(friendId) {
+    return this._categories.findFriend(friendId)?.relationshipStatus ?? RelationshipStatusEnum.NONE;
   }
   openFriendListWithTab(currentTabId) {
     if (this._view == null || this._tabs == null) return;
@@ -343,20 +343,20 @@ var HabboFriendList = class HabboFriendList extends Component {
     this._view.mainWindow?.activate();
     this._currentTabId = currentTabId;
   }
-  prepareButton(windowModel, t, callback, a) {
-    windowModel.id = a;
-    let s = null;
+  prepareButton(windowModel, name, callback, id) {
+    windowModel.id = id;
+    let bitmapWindow = null;
     if ("bitmap" in windowModel) {
-      s = windowModel;
+      bitmapWindow = windowModel;
     } else {
-      s = windowModel.findChildByTag?.("bitmap");
+      bitmapWindow = windowModel.findChildByTag?.("bitmap");
     }
-    if (s?.bitmap != null) return;
-    let buttonImage = this.getButtonImage(t);
-    if (s != null && buttonImage != null) {
-      s.bitmap = buttonImage;
-      s.width = buttonImage.width;
-      s.height = buttonImage.height;
+    if (bitmapWindow?.bitmap != null) return;
+    let buttonImage = this.getButtonImage(name);
+    if (bitmapWindow != null && buttonImage != null) {
+      bitmapWindow.bitmap = buttonImage;
+      bitmapWindow.width = buttonImage.width;
+      bitmapWindow.height = buttonImage.height;
     }
     windowModel.procedure = callback;
   }
@@ -381,7 +381,7 @@ var HabboFriendList = class HabboFriendList extends Component {
   onFriendsListFragment(messageEvent) {
     let parser = ClassUtils.asType(messageEvent, FriendListFragmentMessageEvent)?.getParser() ?? null;
     if (parser != null) {
-      for (let a of parser.friendFragment) this._categories.addFriend(new Friend(a));
+      for (let friendData of parser.friendFragment) this._categories.addFriend(new Friend(friendData));
       if (parser.fragmentNo === parser.totalFragments - 1) {
         this._categories.sort();
         this._friendListLoaded = true;
@@ -392,12 +392,16 @@ var HabboFriendList = class HabboFriendList extends Component {
     }
   }
   onMessengerInit(messageEvent) {
-    let t = ClassUtils.getParserAs(messageEvent, MessengerInitMessageParser);
-    if (t != null) {
+    let parser = ClassUtils.getParserAs(messageEvent, MessengerInitMessageParser);
+    if (parser != null) {
       this._messengerInitRequested = true;
       this._messengerInitialized = true;
       this._view = new FriendListView(this);
-      this._friendRequests = new FriendRequests(new FriendRequestsDeps(this), t.userFriendLimit, t.extendedFriendLimit);
+      this._friendRequests = new FriendRequests(
+        new FriendRequestsDeps(this),
+        parser.userFriendLimit,
+        parser.extendedFriendLimit,
+      );
       this._categories.addCategory(new FriendCategory(FriendCategory.CATID_ONLINE, this.getText("friendlist.friends")));
       this._categories.addCategory(
         new FriendCategory(FriendCategory.CATID_OFFLINE, this.getText("friendlist.friends.offlinecaption")),
@@ -412,24 +416,24 @@ var HabboFriendList = class HabboFriendList extends Component {
       this.registerListeners();
     }
   }
-  sendFriendListUpdate = __name((e) => {
+  sendFriendListUpdate = __name((event) => {
     this.send(new FriendListUpdateMessageComposer());
   }, "sendFriendListUpdate");
-  onFriendRequests = __name((e) => {
+  onFriendRequests = __name((messageEvent) => {
     if (this._friendRequests == null || this._tabs == null || this._view == null) return;
-    let t = ClassUtils.getParserAs(e, FriendRequestsMessageParser);
-    if (t != null) {
+    let parser = ClassUtils.getParserAs(messageEvent, FriendRequestsMessageParser);
+    if (parser != null) {
       this._friendRequests.clearAndUpdateView(false);
-      for (let r of t.reqs) this._friendRequests.addRequest(new FriendListFriendRequest(r));
-      if (t.reqs.length > 0) {
+      for (let request of parser.reqs) this._friendRequests.addRequest(new FriendListFriendRequest(request));
+      if (parser.reqs.length > 0) {
         this._tabs.findTab(FriendListTabId.TABID_FRIEND_REQUESTS)?.setNewMessageArrived(true);
       }
       this._view.refresh("friendRequests");
     }
   }, "onFriendRequests");
-  onNewFriendRequest = __name((e) => {
+  onNewFriendRequest = __name((messageEvent) => {
     if (this._friendRequests == null || this._tabs == null || this._view == null) return;
-    let parser = ClassUtils.asType(e, NewFriendRequestEvent)?.getParser() ?? null;
+    let parser = ClassUtils.asType(messageEvent, NewFriendRequestEvent)?.getParser() ?? null;
     if (parser == null) return;
     let req = parser.req;
     if (req == null) return;
@@ -438,29 +442,29 @@ var HabboFriendList = class HabboFriendList extends Component {
     this._tabs.findTab(FriendListTabId.TABID_FRIEND_REQUESTS)?.setNewMessageArrived(true);
     this._view.refresh("newFriendRequest");
   }, "onNewFriendRequest");
-  onAcceptFriendResult = __name((e) => {
-    let t = ClassUtils.getParserAs(e, AcceptFriendResultMessageParser);
-    if (t != null)
-      for (let r of t.failures) {
-        this._friendRequests?.acceptFailed(r.senderId);
-        this.showAlertView(r.errorCode, r.senderId);
+  onAcceptFriendResult = __name((messageEvent) => {
+    let parser = ClassUtils.getParserAs(messageEvent, AcceptFriendResultMessageParser);
+    if (parser != null)
+      for (let failure of parser.failures) {
+        this._friendRequests?.acceptFailed(failure.senderId);
+        this.showAlertView(failure.errorCode, failure.senderId);
       }
   }, "onAcceptFriendResult");
-  onHabboSearchResult = __name((e) => {
-    let t = ClassUtils.getParserAs(e, HabboSearchResultMessageParser);
-    if (t != null) {
-      this._searchResults.searchReceived(t.friends, t.others);
+  onHabboSearchResult = __name((messageEvent) => {
+    let parser = ClassUtils.getParserAs(messageEvent, HabboSearchResultMessageParser);
+    if (parser != null) {
+      this._searchResults.searchReceived(parser.friends, parser.others);
       this._view?.refresh("search");
     }
   }, "onHabboSearchResult");
-  onMessengerError = __name((e) => {
-    let parser = ClassUtils.asType(e, MessengerErrorEvent)?.getParser() ?? null;
+  onMessengerError = __name((messageEvent) => {
+    let parser = ClassUtils.asType(messageEvent, MessengerErrorEvent)?.getParser() ?? null;
     if (parser != null) {
       this.showAlertView(parser.errorCode, parser.clientMessageId);
     }
   }, "onMessengerError");
-  onRoomInviteError = __name((e) => {
-    let parser = ClassUtils.asType(e, RoomInviteErrorEvent)?.getParser() ?? null;
+  onRoomInviteError = __name((messageEvent) => {
+    let parser = ClassUtils.asType(messageEvent, RoomInviteErrorEvent)?.getParser() ?? null;
     if (parser != null) {
       this.simpleAlert(
         "${friendlist.alert.title}",
@@ -468,21 +472,21 @@ var HabboFriendList = class HabboFriendList extends Component {
       );
     }
   }, "onRoomInviteError");
-  onFriendListUpdate = __name((e) => {
-    this._categories.onFriendListUpdate(e);
+  onFriendListUpdate = __name((messageEvent) => {
+    this._categories.onFriendListUpdate(messageEvent);
     this._view?.refresh("friendListUpdate");
   }, "onFriendListUpdate");
-  onFollowFriendFailed = __name((e) => {
-    let parser = ClassUtils.asType(e, FollowFriendFailedEvent)?.getParser() ?? null;
+  onFollowFriendFailed = __name((messageEvent) => {
+    let parser = ClassUtils.asType(messageEvent, FollowFriendFailedEvent)?.getParser() ?? null;
     if (parser != null) {
       this.simpleAlert("${friendlist.alert.title}", this.getFollowFriendErrorText(parser.errorCode));
     }
   }, "onFollowFriendFailed");
-  onUserRights = __name((e) => {
+  onUserRights = __name((messageEvent) => {
     if (this._sessionData == null || this._friendRequests == null) return;
-    let t = this._sessionData.hasVip || this._sessionData.hasClub ? this._friendRequests.clubLimit : 0;
-    if (t > this._friendRequests.limit) {
-      this._friendRequests.limit = t;
+    let clubLimit = this._sessionData.hasVip || this._sessionData.hasClub ? this._friendRequests.clubLimit : 0;
+    if (clubLimit > this._friendRequests.limit) {
+      this._friendRequests.limit = clubLimit;
     }
   }, "onUserRights");
   requestMessengerInit() {
@@ -494,64 +498,66 @@ var HabboFriendList = class HabboFriendList extends Component {
       }
     }
   }
-  showAlertView(e, t = 0) {
-    let r =
-      e === 1
+  showAlertView(errorCode, clientMessageId = 0) {
+    let message =
+      errorCode === 1
         ? "${friendlist.error.friendlistownlimit}"
-        : e === 2
+        : errorCode === 2
           ? "${friendlist.error.friendlistlimitofrequester}"
-          : e === 3
+          : errorCode === 3
             ? "${friendlist.error.friend_requests_disabled}"
-            : e === 4
+            : errorCode === 4
               ? "${friendlist.error.requestnotfound}"
-              : e === 7
+              : errorCode === 7
                 ? "${friendlist.error.blocked_by_them}"
-                : e === 8
+                : errorCode === 8
                   ? "${friendlist.error.blocked_by_you}"
-                  : `Received messenger error: msg: ${t}, errorCode: ${e}`;
-    this.simpleAlert("${friendlist.alert.title}", r);
+                  : `Received messenger error: msg: ${clientMessageId}, errorCode: ${errorCode}`;
+    this.simpleAlert("${friendlist.alert.title}", message);
   }
-  getFollowFriendErrorText(e) {
-    return e === 0
+  getFollowFriendErrorText(errorCode) {
+    return errorCode === 0
       ? "${friendlist.followerror.notfriend}"
-      : e === 1
+      : errorCode === 1
         ? "${friendlist.followerror.offline}"
-        : e === 2
+        : errorCode === 2
           ? "${friendlist.followerror.hotelview}"
-          : e === 3
+          : errorCode === 3
             ? "${friendlist.followerror.prevented}"
-            : `Unknown follow friend error ${e}`;
+            : `Unknown follow friend error ${errorCode}`;
   }
-  trackFriendListEvent(e) {
-    this.events.dispatchEvent?.(new FlashEvent(e));
+  trackFriendListEvent(type) {
+    this.events.dispatchEvent?.(new FlashEvent(type));
   }
-  avatarImageReady(e) {
+  avatarImageReady(figure) {
     if (!this.disposed)
-      for (let t of this._categories.getAllFriends().values()) {
-        if (t.disposed || t.figure !== e) continue;
-        t.face = t.isGroupFriend() ? this.getSmallGroupBadgeBitmap(t.figure) : this.getAvatarFaceBitmap(t.figure);
-        let childByName = t.view?.getChildByName(HabboFriendList.AVATAR_FACE_NAME);
-        if (t.face != null && childByName?.bitmap != null) {
+      for (let friend of this._categories.getAllFriends().values()) {
+        if (friend.disposed || friend.figure !== figure) continue;
+        friend.face = friend.isGroupFriend()
+          ? this.getSmallGroupBadgeBitmap(friend.figure)
+          : this.getAvatarFaceBitmap(friend.figure);
+        let childByName = friend.view?.getChildByName(HabboFriendList.AVATAR_FACE_NAME);
+        if (friend.face != null && childByName?.bitmap != null) {
           childByName.bitmap.fillRect(childByName.bitmap.rect, 0);
-          childByName.bitmap.copyPixels(t.face, t.face.rect, new FlashPoint(0, 0), null, null, true);
+          childByName.bitmap.copyPixels(friend.face, friend.face.rect, new FlashPoint(0, 0), null, null, true);
           childByName.invalidate();
         }
       }
   }
-  linkReceived(e) {
-    let t = e.split("/");
-    if (!(t.length < 2)) {
-      if (t[1] === "open") {
+  linkReceived(link) {
+    let parts = link.split("/");
+    if (!(parts.length < 2)) {
+      if (parts[1] === "open") {
         this.openFriendList();
         return;
       }
-      if (t[1] === "openchat" && t.length >= 3 && this._messenger != null) {
-        let r = t[2].split(":");
-        if (r.length < 2) return;
-        let a = Number(r[0]) === this._avatarId ? Number(r[1]) : Number(r[0]);
-        if (a > 0) {
+      if (parts[1] === "openchat" && parts.length >= 3 && this._messenger != null) {
+        let avatarIds = parts[2].split(":");
+        if (avatarIds.length < 2) return;
+        let friendId = Number(avatarIds[0]) === this._avatarId ? Number(avatarIds[1]) : Number(avatarIds[0]);
+        if (friendId > 0) {
           this.openFriendList();
-          this._messenger.startConversation(a);
+          this._messenger.startConversation(friendId);
         }
       }
     }

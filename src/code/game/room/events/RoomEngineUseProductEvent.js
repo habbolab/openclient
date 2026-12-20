@@ -1,6 +1,15 @@
 var RoomEngineUseProductEvent = class extends RoomEngineObjectEvent {
-  constructor(t, r, a, s, inventoryStripId = -1, furnitureTypeId = -1, c = false, f = false) {
-    super(t, r, a, s, c, f);
+  constructor(
+    type,
+    roomId,
+    objectId,
+    category,
+    inventoryStripId = -1,
+    furnitureTypeId = -1,
+    bubbles = false,
+    cancelable = false,
+  ) {
+    super(type, roomId, objectId, category, bubbles, cancelable);
     this._inventoryStripId = inventoryStripId;
     this._furnitureTypeId = furnitureTypeId;
   }

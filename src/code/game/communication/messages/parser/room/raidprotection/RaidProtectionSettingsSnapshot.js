@@ -33,9 +33,9 @@ var RaidProtectionSettingsSnapshot = class RaidProtectionSettingsSnapshot {
   static readFromMessage(wrapper) {
     return RaidProtectionSettingsSnapshot.readAfterRoomId(wrapper.readInteger(), wrapper);
   }
-  static readAfterRoomId(e, wrapper) {
+  static readAfterRoomId(roomId, wrapper) {
     return new RaidProtectionSettingsSnapshot(
-      e,
+      roomId,
       wrapper.readBoolean(),
       wrapper.readInteger(),
       wrapper.readInteger(),

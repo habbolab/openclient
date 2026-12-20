@@ -20,12 +20,12 @@ var RoomQueueStatusMessageParser = class {
     this._flatId = wrapper.readInteger();
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) {
-      let a = wrapper.readString();
-      let s = wrapper.readInteger();
+      let name = wrapper.readString();
+      let target = wrapper.readInteger();
       if (i === 0) {
-        this._activeTarget = s;
+        this._activeTarget = target;
       }
-      let roomQueueSet = new RoomQueueSet(a, s);
+      let roomQueueSet = new RoomQueueSet(name, target);
       let count = wrapper.readInteger();
       for (let j = 0; j < count; j++) roomQueueSet.addQueue(wrapper.readString(), wrapper.readInteger());
       this._queueSets.add(roomQueueSet.target, roomQueueSet);
@@ -35,7 +35,7 @@ var RoomQueueStatusMessageParser = class {
   getQueueSetTargets() {
     return this._queueSets.getKeys();
   }
-  getQueueSet(e) {
-    return this._queueSets.getValue(e) ?? null;
+  getQueueSet(target) {
+    return this._queueSets.getValue(target) ?? null;
   }
 };

@@ -3,9 +3,9 @@ var SetChatStylePreferenceComposer = class {
     __name(this, "SetChatStylePreferenceComposer");
   }
   _array = [];
-  constructor(e, t = 0) {
-    this._array.push(e);
-    this._array.push(t);
+  constructor(chatStyle, chatFontSizeMode = 0) {
+    this._array.push(chatStyle);
+    this._array.push(chatFontSizeMode);
   }
   getMessageArray() {
     return this._array ?? [];

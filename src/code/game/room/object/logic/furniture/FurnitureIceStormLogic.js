@@ -7,15 +7,16 @@ var FurnitureIceStormLogic = class extends FurnitureMultiStateLogic {
   _nextStateTimestamp = 0;
   processUpdateMessage(roomObjectUpdateMessage) {
     if (roomObjectUpdateMessage == null) return;
-    let t = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
-    if (t != null) {
-      this.processDelayedDataUpdate(t);
+    let dataUpdateMessage =
+      roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
+    if (dataUpdateMessage != null) {
+      this.processDelayedDataUpdate(dataUpdateMessage);
       return;
     }
     super.processUpdateMessage(roomObjectUpdateMessage);
   }
-  update(e) {
-    if (this._nextStateTimestamp > 0 && e >= this._nextStateTimestamp) {
+  update(time) {
+    if (this._nextStateTimestamp > 0 && time >= this._nextStateTimestamp) {
       this._nextStateTimestamp = 0;
       let legacyStuffData = new LegacyStuffData();
       legacyStuffData.setString(String(this._nextState));
@@ -23,20 +24,20 @@ var FurnitureIceStormLogic = class extends FurnitureMultiStateLogic {
         new RoomObjectDataUpdateMessage(this._nextState, legacyStuffData, this._nextStateExtra),
       );
     }
-    super.update(e);
+    super.update(time);
   }
-  processDelayedDataUpdate(e) {
-    let t = Math.floor(e.state / 1e3);
-    let r = e.state % 1e3;
-    if (r === 0) {
+  processDelayedDataUpdate(dataUpdateMessage) {
+    let state = Math.floor(dataUpdateMessage.state / 1e3);
+    let delay = dataUpdateMessage.state % 1e3;
+    if (delay === 0) {
       this._nextStateTimestamp = 0;
       let legacyStuffData = new LegacyStuffData();
-      legacyStuffData.setString(String(t));
-      super.processUpdateMessage(new RoomObjectDataUpdateMessage(t, legacyStuffData, e.extra));
+      legacyStuffData.setString(String(state));
+      super.processUpdateMessage(new RoomObjectDataUpdateMessage(state, legacyStuffData, dataUpdateMessage.extra));
       return;
     }
-    this._nextState = t;
-    this._nextStateExtra = e.extra;
-    this._nextStateTimestamp = this.lastUpdateTime + r;
+    this._nextState = state;
+    this._nextStateExtra = dataUpdateMessage.extra;
+    this._nextStateTimestamp = this.lastUpdateTime + delay;
   }
 };

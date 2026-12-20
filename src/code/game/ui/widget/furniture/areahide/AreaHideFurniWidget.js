@@ -37,25 +37,25 @@ var AreaHideFurniWidget = class AreaHideFurniWidget extends RoomWidgetBase {
     this.destroyWindow();
     super.dispose();
   }
-  open(areaHideFurniId, t, rootX, rootY, width, length, d, c, f) {
+  open(areaHideFurniId, isOn, rootX, rootY, width, length, invisibility, wallItemsEnabled, invertEnabled) {
     this._areaHideFurniId = areaHideFurniId;
-    this._isOn = t;
+    this._isOn = isOn;
     this._rootX = rootX;
     this._rootY = rootY;
     this._width = width;
     this._length = length;
     this.createWindow();
-    this.invisibilityCheckbox.isSelected = d;
-    this.wallItemsEnabledCheckbox.isSelected = c;
-    this.invertEnabledCheckbox.isSelected = f;
+    this.invisibilityCheckbox.isSelected = invisibility;
+    this.wallItemsEnabledCheckbox.isSelected = wallItemsEnabled;
+    this.invertEnabledCheckbox.isSelected = invertEnabled;
     this._hasUnsavedChanges = false;
     this._isSelectingArea = false;
     this.updateAreaSelecting();
     this.refreshUI();
   }
-  updateStatus(e, t) {
-    if (this.isActive && e === this._areaHideFurniId && t !== this._isOn) {
-      this._isOn = t;
+  updateStatus(furniId, isOn) {
+    if (this.isActive && furniId === this._areaHideFurniId && isOn !== this._isOn) {
+      this._isOn = isOn;
       this.updateAreaSelecting();
       this.refreshUI();
     }
@@ -128,26 +128,26 @@ var AreaHideFurniWidget = class AreaHideFurniWidget extends RoomWidgetBase {
       AreaHideFurniWidget.disableElement(!this._areaSelectionActive, this.clearButton);
     }
   }
-  disableContents(e) {
-    AreaHideFurniWidget.disableElement(e, this.selectButton);
-    AreaHideFurniWidget.disableElement(e, this.clearButton);
-    AreaHideFurniWidget.disableElement(e, this.applyButton);
-    AreaHideFurniWidget.disableElement(e, this.invisibilityCheckbox);
-    this.invisibilityCheckbox.blend = e ? 0.5 : 1;
-    AreaHideFurniWidget.disableElement(e, this.wallItemsEnabledCheckbox);
-    this.wallItemsEnabledCheckbox.blend = e ? 0.5 : 1;
-    AreaHideFurniWidget.disableElement(e, this.invertEnabledCheckbox);
-    this.invertEnabledCheckbox.blend = e ? 0.5 : 1;
-    for (let t of AreaHideFurniWidget._textNames) {
-      let childByName = this._window?.findChildByName(t);
+  disableContents(disabled) {
+    AreaHideFurniWidget.disableElement(disabled, this.selectButton);
+    AreaHideFurniWidget.disableElement(disabled, this.clearButton);
+    AreaHideFurniWidget.disableElement(disabled, this.applyButton);
+    AreaHideFurniWidget.disableElement(disabled, this.invisibilityCheckbox);
+    this.invisibilityCheckbox.blend = disabled ? 0.5 : 1;
+    AreaHideFurniWidget.disableElement(disabled, this.wallItemsEnabledCheckbox);
+    this.wallItemsEnabledCheckbox.blend = disabled ? 0.5 : 1;
+    AreaHideFurniWidget.disableElement(disabled, this.invertEnabledCheckbox);
+    this.invertEnabledCheckbox.blend = disabled ? 0.5 : 1;
+    for (let textName of AreaHideFurniWidget._textNames) {
+      let childByName = this._window?.findChildByName(textName);
       if (childByName != null) {
-        childByName.blend = e ? 0.5 : 1;
+        childByName.blend = disabled ? 0.5 : 1;
       }
     }
   }
-  static disableElement(e, windowModel) {
+  static disableElement(disabled, windowModel) {
     if (windowModel != null) {
-      if (e) {
+      if (disabled) {
         windowModel.disable();
       } else {
         windowModel.enable();
@@ -194,16 +194,16 @@ var AreaHideFurniWidget = class AreaHideFurniWidget extends RoomWidgetBase {
     );
     this._hasUnsavedChanges = false;
   }
-  onSettingsChanged = __name((e) => {
+  onSettingsChanged = __name((event) => {
     this._hasUnsavedChanges = true;
     if (AreaHideFurniWidget.AUTO_SAVE) {
       this.updateData();
     }
     this.refreshUI();
   }, "onSettingsChanged");
-  windowProcedure = __name((e, t) => {
-    if (!(t == null || e.type !== WindowMouseEvent.CLICK))
-      switch (t.name) {
+  windowProcedure = __name((event, target) => {
+    if (!(target == null || event.type !== WindowMouseEvent.CLICK))
+      switch (target.name) {
         case "apply_button":
           this.onClickApply();
           break;

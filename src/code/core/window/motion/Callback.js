@@ -10,8 +10,8 @@ var Callback = class extends Motion {
   get running() {
     return this._running && this._callback != null;
   }
-  tick(e) {
-    super.tick(e);
+  tick(now) {
+    super.tick(now);
     if (!this._callback) return;
     let callback = this._callback;
     this._callback = null;

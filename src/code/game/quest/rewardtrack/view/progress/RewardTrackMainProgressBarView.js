@@ -3,12 +3,12 @@ var RewardTrackMainProgressBarView = class extends RewardTrackProgressBarViewBas
     __name(this, "RewardTrackMainProgressBarView");
   }
   _shape;
-  constructor(e) {
-    super(e);
-    this._shape = e.findChildByName("shape");
+  constructor(container) {
+    super(container);
+    this._shape = container.findChildByName("shape");
   }
-  refreshByX(e, t) {
-    this.setRatio(Math.trunc(e) / this._container.width, t);
+  refreshByX(x, animate) {
+    this.setRatio(Math.trunc(x) / this._container.width, animate);
   }
   render() {
     super.render();

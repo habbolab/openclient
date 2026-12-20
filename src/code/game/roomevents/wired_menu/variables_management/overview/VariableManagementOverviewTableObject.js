@@ -16,8 +16,8 @@ var VariableManagementOverviewTableObject = class {
   get variable() {
     return this._variable;
   }
-  getTableCell(e) {
-    switch (e) {
+  getTableCell(columnId) {
+    switch (columnId) {
       case VariableManagementOverviewView.LOG_COLUMN_USERTYPE:
         return new TableCell(
           TableCell.TYPE_TEXT,
@@ -52,21 +52,22 @@ var VariableManagementOverviewTableObject = class {
         return new TableCell(TableCell.TYPE_TEXT, "");
     }
   }
-  isPropertyUpdated(e, t) {
-    let r = t;
-    return e === VariableManagementOverviewView.LOG_COLUMN_CREATION_TIME
-      ? this._element.storage.creationTime !== r.element.storage.creationTime
-      : e === VariableManagementOverviewView.LOG_COLUMN_LAST_UPDATE_TIME
-        ? this._element.storage.lastUpdateTime !== r.element.storage.lastUpdateTime
-        : e === VariableManagementOverviewView.LOG_COLUMN_VALUE
-          ? this._element.storage.value !== r.element.storage.value || this._variable.hasValue !== r.variable.hasValue
+  isPropertyUpdated(columnId, tableObject) {
+    let otherObject = tableObject;
+    return columnId === VariableManagementOverviewView.LOG_COLUMN_CREATION_TIME
+      ? this._element.storage.creationTime !== otherObject.element.storage.creationTime
+      : columnId === VariableManagementOverviewView.LOG_COLUMN_LAST_UPDATE_TIME
+        ? this._element.storage.lastUpdateTime !== otherObject.element.storage.lastUpdateTime
+        : columnId === VariableManagementOverviewView.LOG_COLUMN_VALUE
+          ? this._element.storage.value !== otherObject.element.storage.value ||
+            this._variable.hasValue !== otherObject.variable.hasValue
           : false;
   }
-  isUpdated(e) {
+  isUpdated(tableObject) {
     return (
-      this.isPropertyUpdated(VariableManagementOverviewView.LOG_COLUMN_CREATION_TIME, e) ||
-      this.isPropertyUpdated(VariableManagementOverviewView.LOG_COLUMN_LAST_UPDATE_TIME, e) ||
-      this.isPropertyUpdated(VariableManagementOverviewView.LOG_COLUMN_VALUE, e)
+      this.isPropertyUpdated(VariableManagementOverviewView.LOG_COLUMN_CREATION_TIME, tableObject) ||
+      this.isPropertyUpdated(VariableManagementOverviewView.LOG_COLUMN_LAST_UPDATE_TIME, tableObject) ||
+      this.isPropertyUpdated(VariableManagementOverviewView.LOG_COLUMN_VALUE, tableObject)
     );
   }
   onClickUsername = __name(() => {
@@ -75,8 +76,8 @@ var VariableManagementOverviewTableObject = class {
   onClickManage = __name(() => {
     this._controller.send(new WiredGetUserPermanentVariablesComposer(this._element.entityType, this._element.entityId));
   }, "onClickManage");
-  localize(e) {
-    return this.localization.getLocalization(e);
+  localize(key) {
+    return this.localization.getLocalization(key);
   }
   get localization() {
     return this._controller.localizationManager;

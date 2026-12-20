@@ -294,18 +294,18 @@ var MeMenuWidgetHandler = class {
   }
   processEvent(event) {}
   update() {}
-  onHabboToolbarEvent = __name((e) => {
-    if (!(this.disposed || this._container?.events == null) && e.type === HabboToolbarEvent.TOOLBAR_CLICK)
-      switch (e.iconId) {
+  onHabboToolbarEvent = __name((event) => {
+    if (!(this.disposed || this._container?.events == null) && event.type === HabboToolbarEvent.TOOLBAR_CLICK)
+      switch (event.iconId) {
         case HabboToolbarIconEnum.MEMENU:
           break;
       }
   }, "onHabboToolbarEvent");
-  onAvatarEffectsChanged = __name((e = null) => {
+  onAvatarEffectsChanged = __name((event = null) => {
     let avatarEffects = this._inventory?.getAvatarEffects() ?? [];
     this._container?.events?.dispatchEvent?.(new RoomWidgetUpdateEffectsUpdateEvent(avatarEffects));
   }, "onAvatarEffectsChanged");
-  onHabboClubSubscriptionChanged = __name((e = null) => {
+  onHabboClubSubscriptionChanged = __name((event = null) => {
     if (this._inventory != null) {
       let hasClub = this._container?.sessionDataManager?.hasClub ?? false;
       this._container?.events?.dispatchEvent?.(
@@ -319,13 +319,13 @@ var MeMenuWidgetHandler = class {
       );
     }
   }, "onHabboClubSubscriptionChanged");
-  onCreditBalance = __name((e) => {
+  onCreditBalance = __name((event) => {
     this._container?.events?.dispatchEvent?.(
-      new RoomWidgetPurseUpdateEvent(RoomWidgetPurseUpdateEvent.CREDIT_BALANCE, e.balance),
+      new RoomWidgetPurseUpdateEvent(RoomWidgetPurseUpdateEvent.CREDIT_BALANCE, event.balance),
     );
   }, "onCreditBalance");
-  onHelpTutorialEvent = __name((e) => {
-    switch (e.type) {
+  onHelpTutorialEvent = __name((event) => {
+    switch (event.type) {
       case HabboHelpTutorialEvent.AVATAR_EDITOR_TUTORIAL_START:
         this._container?.events?.dispatchEvent?.(
           new RoomWidgetTutorialEvent(RoomWidgetTutorialEvent.AVATAR_EDITOR_TUTORIAL_START),
@@ -336,12 +336,12 @@ var MeMenuWidgetHandler = class {
         break;
     }
   }, "onHelpTutorialEvent");
-  onMiniMailNewMessage = __name((e) => {
+  onMiniMailNewMessage = __name((event) => {
     this._container?.events?.dispatchEvent?.(
       new RoomWidgetMiniMailUpdateEvent(RoomWidgetMiniMailUpdateEvent.NEW_MESSAGE_NOTIFICATION),
     );
   }, "onMiniMailNewMessage");
-  onMiniMailUnreadCount = __name((e) => {
+  onMiniMailUnreadCount = __name((event) => {
     this._container?.events?.dispatchEvent?.(
       new RoomWidgetMiniMailUpdateEvent(RoomWidgetMiniMailUpdateEvent.UNREAD_MINI_MAIL),
     );

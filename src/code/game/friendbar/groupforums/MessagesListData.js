@@ -12,7 +12,7 @@ var MessagesListData = class {
     this._startIndex = startIndex;
     this._totalMessages = totalMessages;
     this._messages = messages;
-    for (let s of messages) this._messagesById.add(s.messageId, s);
+    for (let message of messages) this._messagesById.add(message.messageId, message);
   }
   get threadId() {
     return this._threadId;

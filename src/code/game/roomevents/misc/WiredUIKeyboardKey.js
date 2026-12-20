@@ -1,9 +1,9 @@
 var WiredUIKeyboardKey = class WiredUIKeyboardKey {
-  constructor(e, code, r826120877b490e, r28b11583d3766a) {
+  constructor(template, code, r826120877b490e, r28b11583d3766a) {
     this.code = code;
     this._r826120877b490e = r826120877b490e;
     this._r28b11583d3766a = r28b11583d3766a;
-    this._window = e.clone();
+    this._window = template.clone();
     this._window.name = WiredUIKeyboardLayout._rae37d8d4b335ac(code);
     WiredUIKeyboardKey._r5ca2c486dd1735(this._window, code);
     this._window.addEventListener(WindowMouseEvent.DOWN, this.onMouseDown);
@@ -18,45 +18,45 @@ var WiredUIKeyboardKey = class WiredUIKeyboardKey {
   _rc156a8e39b60f9 = false;
   _disposed = false;
   _r670d2cefc3ac8f = 0;
-  static _r5ca2c486dd1735(e, t) {
-    if (t < 37 || t > 40) {
-      e.caption = WiredUIKeyboardLayout.label(t);
+  static _r5ca2c486dd1735(keyWindow, code) {
+    if (code < 37 || code > 40) {
+      keyWindow.caption = WiredUIKeyboardLayout.label(code);
       return;
     }
-    e.caption = "";
-    let r = t === 38 || t === 40;
-    let a = e.context.create(
+    keyWindow.caption = "";
+    let isVertical = code === 38 || code === 40;
+    let arrow = keyWindow.context.create(
       "key_arrow",
       "",
       WindowType.WINDOW_TYPE_ICON,
-      [2, 1, 3, 0][t - 37],
+      [2, 1, 3, 0][code - 37],
       WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT |
         WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_CENTER |
         WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_CENTER,
-      new FlashRectangle(0, 0, r ? 9 : 10, r ? 10 : 9),
+      new FlashRectangle(0, 0, isVertical ? 9 : 10, isVertical ? 10 : 9),
       null,
-      e,
+      keyWindow,
       0,
     );
-    a.color = 4278190080;
-    a.center();
+    arrow.color = 4278190080;
+    arrow.center();
   }
   onMouseDown = __name(() => this._r826120877b490e(this, false), "onMouseDown");
   _rfc5c82916cebc0 = __name(() => this._r28b11583d3766a(this, false), "_rfc5c82916cebc0");
   get held() {
     return this._r66315c6f95342e || this._rc156a8e39b60f9;
   }
-  press(e) {
+  press(fromKeyboard) {
     let held = this.held;
-    if (e) {
+    if (fromKeyboard) {
       this._r66315c6f95342e = true;
     } else {
       this._rc156a8e39b60f9 = true;
     }
     return !held;
   }
-  release(e) {
-    if (e) {
+  release(fromKeyboard) {
+    if (fromKeyboard) {
       this._r66315c6f95342e = false;
     } else {
       this._rc156a8e39b60f9 = false;
@@ -67,19 +67,19 @@ var WiredUIKeyboardKey = class WiredUIKeyboardKey {
     this._r670d2cefc3ac8f = 0;
     this.setPressed(false);
   }
-  setPressed(e) {
-    this._window.setStateFlag(WindowState.WINDOW_STATE_PRESSED, e);
-    this._window.color = e ? 4290306812 : 4294967295;
+  setPressed(pressed) {
+    this._window.setStateFlag(WindowState.WINDOW_STATE_PRESSED, pressed);
+    this._window.color = pressed ? 4290306812 : 4294967295;
   }
-  _r474facda3b8955(e) {
-    this._window.limits.minWidth = this._window.limits.maxWidth = e;
-    this._window.width = e;
+  _r474facda3b8955(width) {
+    this._window.limits.minWidth = this._window.limits.maxWidth = width;
+    this._window.width = width;
   }
-  set enabled(e) {
-    WindowUtils.disableSection(this._window, !e);
+  set enabled(enabled) {
+    WindowUtils.disableSection(this._window, !enabled);
     let childByName = this._window.getChildByName("key_arrow");
     if (childByName) {
-      WindowUtils.disableSection(childByName, !e);
+      WindowUtils.disableSection(childByName, !enabled);
     }
   }
   get window() {

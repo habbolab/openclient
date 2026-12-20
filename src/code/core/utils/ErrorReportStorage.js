@@ -5,22 +5,22 @@ var ErrorReportStorage = class {
   static _errorData = new HabboMap();
   static _debugData = new HabboMap();
   static getDebugData() {
-    let e = "";
+    let debugData = "";
     for (let i = 0; i < this._debugData.length; i++) {
       let withIndex = this._debugData.getWithIndex(i) ?? "";
-      e = i === 0 ? withIndex : `${e} ** ${withIndex}`;
+      debugData = i === 0 ? withIndex : `${debugData} ** ${withIndex}`;
     }
-    return e.length > 400 ? e.slice(e.length - 400) : e;
+    return debugData.length > 400 ? debugData.slice(debugData.length - 400) : debugData;
   }
-  static addDebugData(e, t) {
-    this._debugData.remove(e);
-    this._debugData.add(e, t);
+  static addDebugData(key, value) {
+    this._debugData.remove(key);
+    this._debugData.add(key, value);
   }
-  static setParameter(e, t) {
-    this._errorData.setProperty(e, t);
+  static setParameter(name, value) {
+    this._errorData.setProperty(name, value);
   }
-  static getParameter(e) {
-    return this._errorData.getProperty(e) ?? "";
+  static getParameter(name) {
+    return this._errorData.getProperty(name) ?? "";
   }
   static getParameterNames() {
     return this._errorData.getKeys();

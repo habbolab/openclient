@@ -1,6 +1,6 @@
 var UseProductItem = class {
   constructor(
-    e,
+    id,
     category,
     name,
     requestRoomObjectId,
@@ -8,7 +8,7 @@ var UseProductItem = class {
     requestInventoryStripId = -1,
     replace = false,
   ) {
-    this._id = e;
+    this._id = id;
     this._category = category;
     this._name = name;
     this._requestRoomObjectId = requestRoomObjectId;

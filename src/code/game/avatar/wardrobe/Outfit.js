@@ -7,11 +7,11 @@ var Outfit = class Outfit {
   _gender;
   _view;
   _previewerDisposed = false;
-  constructor(controller, figure, r) {
+  constructor(controller, figure, gender) {
     this._controller = controller;
     this._view = new OutfitView(controller.manager.windowManager, controller.manager.assets, figure !== "");
     this._figure = figure;
-    this._gender = Outfit.normalizeGender(r);
+    this._gender = Outfit.normalizeGender(gender);
     this.update();
   }
   dispose() {

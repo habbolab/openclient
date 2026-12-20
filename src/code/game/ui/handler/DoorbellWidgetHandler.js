@@ -22,9 +22,9 @@ var DoorbellWidgetHandler = class {
   }
   processWidgetMessage(roomWidgetMessage) {
     if (roomWidgetMessage.type === RoomWidgetLetUserInMessage.LET_USER_IN) {
-      let t = roomWidgetMessage instanceof RoomWidgetLetUserInMessage ? roomWidgetMessage : null;
-      if (t == null) return null;
-      this._container?.roomSession?.letUserIn(t.userName, t.canEnter);
+      let letUserInMessage = roomWidgetMessage instanceof RoomWidgetLetUserInMessage ? roomWidgetMessage : null;
+      if (letUserInMessage == null) return null;
+      this._container?.roomSession?.letUserIn(letUserInMessage.userName, letUserInMessage.canEnter);
     }
     return null;
   }
@@ -32,24 +32,24 @@ var DoorbellWidgetHandler = class {
     return [RoomSessionDoorbellEvent.DOORBELL, RoomSessionDoorbellEvent.REJECTED, RoomSessionDoorbellEvent.ACCEPTED];
   }
   processEvent(event) {
-    let t = null;
+    let doorbellEvent = null;
     switch (event.type) {
       case RoomSessionDoorbellEvent.DOORBELL:
-        t = event;
+        doorbellEvent = event;
         this._container?.events?.dispatchEvent?.(
-          new RoomWidgetDoorbellEvent(RoomWidgetDoorbellEvent.RINGING, t.userName),
+          new RoomWidgetDoorbellEvent(RoomWidgetDoorbellEvent.RINGING, doorbellEvent.userName),
         );
         break;
       case RoomSessionDoorbellEvent.REJECTED:
-        t = event;
+        doorbellEvent = event;
         this._container?.events?.dispatchEvent?.(
-          new RoomWidgetDoorbellEvent(RoomWidgetDoorbellEvent.REJECTED, t.userName),
+          new RoomWidgetDoorbellEvent(RoomWidgetDoorbellEvent.REJECTED, doorbellEvent.userName),
         );
         break;
       case RoomSessionDoorbellEvent.ACCEPTED:
-        t = event;
+        doorbellEvent = event;
         this._container?.events?.dispatchEvent?.(
-          new RoomWidgetDoorbellEvent(RoomWidgetDoorbellEvent.ACCEPTED, t.userName),
+          new RoomWidgetDoorbellEvent(RoomWidgetDoorbellEvent.ACCEPTED, doorbellEvent.userName),
         );
         break;
     }

@@ -12,14 +12,14 @@ var WindowLinkEvent = class WindowLinkEvent extends WindowEvent {
   get link() {
     return this._link;
   }
-  static allocate(e, t, r) {
-    let a = WindowLinkEvent.LINK_EVENT_POOL.pop() ?? new WindowLinkEvent();
-    a._link = e;
-    a._window = t;
-    a._related = r;
-    a._recycled = false;
-    a._pool = WindowLinkEvent.LINK_EVENT_POOL;
-    return a;
+  static allocate(link, window, related) {
+    let windowEvent = WindowLinkEvent.LINK_EVENT_POOL.pop() ?? new WindowLinkEvent();
+    windowEvent._link = link;
+    windowEvent._window = window;
+    windowEvent._related = related;
+    windowEvent._recycled = false;
+    windowEvent._pool = WindowLinkEvent.LINK_EVENT_POOL;
+    return windowEvent;
   }
   clone() {
     return WindowLinkEvent.allocate(this._link, this.window, this.related);

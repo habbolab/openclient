@@ -5,8 +5,8 @@ var ObjectData = class {
   _id;
   _state;
   _data;
-  constructor(e, state, data) {
-    this._id = e;
+  constructor(id, state, data) {
+    this._id = id;
     this._state = state;
     this._data = data;
   }

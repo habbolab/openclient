@@ -13,25 +13,26 @@ var RoomToolsHistory = class RoomToolsHistory {
   static SPACING = 2;
   _window;
   _items = [];
-  populate(e) {
+  populate(entries) {
     this.clearItems();
-    let t = null;
-    for (let r of e) {
+    let previousItem = null;
+    for (let entry of entries) {
       let content = this._assets?.getAssetByName("room_tools_history_item_xml")?.content;
-      let s = content != null ? this._windowManager?.buildFromXML(content) : null;
-      if (!(s == null || this._window == null)) {
-        this._window.addChild(s);
-        s.findChildByName("room_name").caption = r.roomName;
-        s.y = t != null ? t.bottom + RoomToolsHistory.SPACING : RoomToolsHistory.PADDING;
-        s.x = RoomToolsHistory.PADDING;
-        s.id = r.flatId;
-        s.procedure = this.onClick;
-        t = s;
-        this._items.push(s);
+      let item = content != null ? this._windowManager?.buildFromXML(content) : null;
+      if (!(item == null || this._window == null)) {
+        this._window.addChild(item);
+        item.findChildByName("room_name").caption = entry.roomName;
+        item.y = previousItem != null ? previousItem.bottom + RoomToolsHistory.SPACING : RoomToolsHistory.PADDING;
+        item.x = RoomToolsHistory.PADDING;
+        item.id = entry.flatId;
+        item.procedure = this.onClick;
+        previousItem = item;
+        this._items.push(item);
       }
     }
     if (this._window != null) {
-      this._window.height = t != null ? t.bottom + 2 * RoomToolsHistory.PADDING : 2 * RoomToolsHistory.PADDING;
+      this._window.height =
+        previousItem != null ? previousItem.bottom + 2 * RoomToolsHistory.PADDING : 2 * RoomToolsHistory.PADDING;
     }
   }
   dispose() {
@@ -46,15 +47,15 @@ var RoomToolsHistory = class RoomToolsHistory {
   get window() {
     return this._window;
   }
-  onClick = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
-      this._handler?.goToPrivateRoom(t.id);
+  onClick = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK) {
+      this._handler?.goToPrivateRoom(target.id);
     }
   }, "onClick");
   clearItems() {
-    for (let e of this._items) {
-      e.procedure = null;
-      e.dispose();
+    for (let item of this._items) {
+      item.procedure = null;
+      item.dispose();
     }
     this._items.length = 0;
   }

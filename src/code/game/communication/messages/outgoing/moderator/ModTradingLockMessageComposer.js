@@ -4,13 +4,13 @@ var ModTradingLockMessageComposer = class ModTradingLockMessageComposer {
   }
   static NO_ISSUE_ID = -1;
   _data = [];
-  constructor(e, t, r, a, s) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
-    this._data.push(a);
-    if (s !== ModTradingLockMessageComposer.NO_ISSUE_ID) {
-      this._data.push(s);
+  constructor(userId, message, durationMinutes, topicId, issueId) {
+    this._data.push(userId);
+    this._data.push(message);
+    this._data.push(durationMinutes);
+    this._data.push(topicId);
+    if (issueId !== ModTradingLockMessageComposer.NO_ISSUE_ID) {
+      this._data.push(issueId);
     }
   }
   get disposed() {

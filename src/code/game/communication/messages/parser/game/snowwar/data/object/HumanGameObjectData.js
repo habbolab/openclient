@@ -19,8 +19,8 @@ var HumanGameObjectData = class HumanGameObjectData extends SnowWarGameObjectDat
   get sex() {
     return this._sex;
   }
-  constructor(e, t) {
-    super(e, t);
+  constructor(objectType, objectId) {
+    super(objectType, objectId);
   }
   parse(wrapper) {
     this.parseVariables(wrapper, HumanGameObjectData.NUMBER_OF_VARIABLES);

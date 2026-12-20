@@ -5,21 +5,21 @@ var VariableLeaderboardColumnHeaderView = class VariableLeaderboardColumnHeaderV
   static USERNAME_TEXT_OFFSET = 0;
   _window;
   _disposed = false;
-  constructor(e) {
-    this._window = e.clone();
+  constructor(headerTemplate) {
+    this._window = headerTemplate.clone();
   }
-  setColumn(e, t, r, a, s) {
-    e |= 0;
-    a |= 0;
-    s |= 0;
-    this._window.x = a;
-    this._window.width = s;
-    let o = e === VariableLeaderboardColumnType.USERNAME;
+  setColumn(columnType, label, sortMode, x, width) {
+    columnType |= 0;
+    x |= 0;
+    width |= 0;
+    this._window.x = x;
+    this._window.width = width;
+    let isUsername = columnType === VariableLeaderboardColumnType.USERNAME;
     let headerText = this.headerText;
-    headerText.x = o ? VariableLeaderboardColumnHeaderView.USERNAME_TEXT_OFFSET : 0;
-    headerText.width = s - headerText.x;
-    headerText.text = t;
-    headerText.autoSize = o ? TextFieldAutoSize.NONE : TextFieldAutoSize.CENTER;
+    headerText.x = isUsername ? VariableLeaderboardColumnHeaderView.USERNAME_TEXT_OFFSET : 0;
+    headerText.width = width - headerText.x;
+    headerText.text = label;
+    headerText.autoSize = isUsername ? TextFieldAutoSize.NONE : TextFieldAutoSize.CENTER;
     this._window.visible = true;
   }
   hide() {

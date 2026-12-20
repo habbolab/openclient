@@ -14,28 +14,28 @@ var DropShadowFilter = class DropShadowFilter extends FilterExport {
   static {
     __name(this, "_DropShadowFilter");
   }
-  constructor(e) {
-    e = { ...DropShadowFilter.DEFAULT_OPTIONS, ...e };
-    let t = GpuProgram.from({
+  constructor(options) {
+    options = { ...DropShadowFilter.DEFAULT_OPTIONS, ...options };
+    let gpuProgram = GpuProgram.from({
       vertex: { source: wgslVertex, entryPoint: "mainVertex" },
       fragment: { source: dropShadowWgsl, entryPoint: "mainFragment" },
     });
-    let r = GlProgramExport.from({
+    let glProgram = GlProgramExport.from({
       vertex: defaultFilterVert,
       fragment: dropShadowFragment,
       name: "drop-shadow-filter",
     });
     super({
-      gpuProgram: t,
-      glProgram: r,
+      gpuProgram,
+      glProgram,
       resources: {
         dropShadowUniforms: {
-          uAlpha: { value: e.alpha, type: "f32" },
+          uAlpha: { value: options.alpha, type: "f32" },
           uColor: { value: new Float32Array(3), type: "vec3<f32>" },
-          uOffset: { value: e.offset, type: "vec2<f32>" },
+          uOffset: { value: options.offset, type: "vec2<f32>" },
         },
       },
-      resolution: e.resolution,
+      resolution: options.resolution,
     });
     dropShadowPublicField(this, "uniforms");
     dropShadowPublicField(this, "shadowOnly", false);
@@ -44,10 +44,10 @@ var DropShadowFilter = class DropShadowFilter extends FilterExport {
     dropShadowPublicField(this, "_basePass");
     this.uniforms = this.resources.dropShadowUniforms.uniforms;
     this._color = new ___a();
-    this.color = e.color ?? 0;
+    this.color = options.color ?? 0;
     this._blurFilter = new KawaseBlurFilterExport({
-      strength: e.kernels ?? e.blur,
-      quality: e.kernels ? void 0 : e.quality,
+      strength: options.kernels ?? options.blur,
+      quality: options.kernels ? void 0 : options.quality,
     });
     this._basePass = new FilterExport({
       gpuProgram: GpuProgram.from({
@@ -82,101 +82,101 @@ var DropShadowFilter = class DropShadowFilter extends FilterExport {
       }),
       resources: {},
     });
-    Object.assign(this, e);
+    Object.assign(this, options);
   }
-  apply(e, t, r, a) {
-    let sameSizeTexture = TexturePool.getSameSizeTexture(t);
-    e.applyFilter(this, t, sameSizeTexture, true);
-    this._blurFilter.apply(e, sameSizeTexture, r, a);
+  apply(filterManager, input, output, clearMode) {
+    let sameSizeTexture = TexturePool.getSameSizeTexture(input);
+    filterManager.applyFilter(this, input, sameSizeTexture, true);
+    this._blurFilter.apply(filterManager, sameSizeTexture, output, clearMode);
     if (!this.shadowOnly) {
-      e.applyFilter(this._basePass, t, r, false);
+      filterManager.applyFilter(this._basePass, input, output, false);
     }
     TexturePool.returnTexture(sameSizeTexture);
   }
   get offset() {
     return this.uniforms.uOffset;
   }
-  set offset(e) {
-    this.uniforms.uOffset = e;
+  set offset(value) {
+    this.uniforms.uOffset = value;
     this._updatePadding();
   }
   get offsetX() {
     return this.offset.x;
   }
-  set offsetX(e) {
-    this.offset.x = e;
+  set offsetX(value) {
+    this.offset.x = value;
     this._updatePadding();
   }
   get offsetY() {
     return this.offset.y;
   }
-  set offsetY(e) {
-    this.offset.y = e;
+  set offsetY(value) {
+    this.offset.y = value;
     this._updatePadding();
   }
   get color() {
     return this._color.value;
   }
-  set color(e) {
-    this._color.setValue(e);
-    let [t, r, a] = this._color.toArray();
-    this.uniforms.uColor[0] = t;
-    this.uniforms.uColor[1] = r;
-    this.uniforms.uColor[2] = a;
+  set color(value) {
+    this._color.setValue(value);
+    let [red, green, blue] = this._color.toArray();
+    this.uniforms.uColor[0] = red;
+    this.uniforms.uColor[1] = green;
+    this.uniforms.uColor[2] = blue;
   }
   get alpha() {
     return this.uniforms.uAlpha;
   }
-  set alpha(e) {
-    this.uniforms.uAlpha = e;
+  set alpha(value) {
+    this.uniforms.uAlpha = value;
   }
   get blur() {
     return this._blurFilter.strength;
   }
-  set blur(e) {
-    this._blurFilter.strength = e;
+  set blur(value) {
+    this._blurFilter.strength = value;
     this._updatePadding();
   }
   get quality() {
     return this._blurFilter.quality;
   }
-  set quality(e) {
-    this._blurFilter.quality = e;
+  set quality(value) {
+    this._blurFilter.quality = value;
     this._updatePadding();
   }
   get kernels() {
     return this._blurFilter.kernels;
   }
-  set kernels(e) {
-    this._blurFilter.kernels = e;
+  set kernels(value) {
+    this._blurFilter.kernels = value;
   }
   get pixelSize() {
     return this._blurFilter.pixelSize;
   }
-  set pixelSize(e) {
-    if (typeof e == "number") {
-      e = { x: e, y: e };
+  set pixelSize(value) {
+    if (typeof value == "number") {
+      value = { x: value, y: value };
     }
-    if (Array.isArray(e)) {
-      e = { x: e[0], y: e[1] };
+    if (Array.isArray(value)) {
+      value = { x: value[0], y: value[1] };
     }
-    this._blurFilter.pixelSize = e;
+    this._blurFilter.pixelSize = value;
   }
   get pixelSizeX() {
     return this._blurFilter.pixelSizeX;
   }
-  set pixelSizeX(e) {
-    this._blurFilter.pixelSizeX = e;
+  set pixelSizeX(value) {
+    this._blurFilter.pixelSizeX = value;
   }
   get pixelSizeY() {
     return this._blurFilter.pixelSizeY;
   }
-  set pixelSizeY(e) {
-    this._blurFilter.pixelSizeY = e;
+  set pixelSizeY(value) {
+    this._blurFilter.pixelSizeY = value;
   }
   _updatePadding() {
-    let e = Math.max(Math.abs(this.offsetX), Math.abs(this.offsetY));
-    this.padding = e + this.blur * 2 + this.quality * 4;
+    let maxOffset = Math.max(Math.abs(this.offsetX), Math.abs(this.offsetY));
+    this.padding = maxOffset + this.blur * 2 + this.quality * 4;
   }
 };
 dropShadowPublicField(DropShadowFilter, "DEFAULT_OPTIONS", {

@@ -1,46 +1,48 @@
-function extractStructAndGroups(i) {
-  let e = /(^|[^/])@(group|binding)\(\d+\)[^;]+;/g;
-  let t = /@group\((\d+)\)/;
-  let r = /@binding\((\d+)\)/;
-  let a = /var(<[^>]+>)? (\w+)/;
-  let s = /:\s*([\w<>]+)/;
-  let o = /struct\s+(\w+)\s*{([^}]+)}/g;
-  let d = /(\w+)\s*:\s*([\w\<\>]+)/g;
-  let c = /struct\s+(\w+)/;
-  let f = i.match(e)?.map((b) => {
-    let _ = b.match(a);
-    let u = _?.[1] ?? "";
-    let p;
-    if (u === "<uniform>") {
-      p = "uniform";
+function extractStructAndGroups(wgsl) {
+  let groupBindingRegex = /(^|[^/])@(group|binding)\(\d+\)[^;]+;/g;
+  let groupRegex = /@group\((\d+)\)/;
+  let bindingRegex = /@binding\((\d+)\)/;
+  let varRegex = /var(<[^>]+>)? (\w+)/;
+  let typeRegex = /:\s*([\w<>]+)/;
+  let structRegex = /struct\s+(\w+)\s*{([^}]+)}/g;
+  let memberRegex = /(\w+)\s*:\s*([\w\<\>]+)/g;
+  let structNameRegex = /struct\s+(\w+)/;
+  let groups = wgsl.match(groupBindingRegex)?.map((declaration) => {
+    let varMatch = declaration.match(varRegex);
+    let varModifier = varMatch?.[1] ?? "";
+    let accessMode;
+    if (varModifier === "<uniform>") {
+      accessMode = "uniform";
     } else {
-      if (u.startsWith("<storage")) {
-        p = "storage";
+      if (varModifier.startsWith("<storage")) {
+        accessMode = "storage";
       }
     }
     return {
-      group: parseInt(b.match(t)[1], 10),
-      binding: parseInt(b.match(r)[1], 10),
-      name: _[2],
-      accessMode: p,
-      type: b.match(s)[1],
+      group: parseInt(declaration.match(groupRegex)[1], 10),
+      binding: parseInt(declaration.match(bindingRegex)[1], 10),
+      name: varMatch[2],
+      accessMode,
+      type: declaration.match(typeRegex)[1],
     };
   });
-  if (!f) return { groups: [], structs: [] };
-  let l =
-    i
-      .match(o)
-      ?.map((b) => {
-        let _ = b.match(c)[1];
-        let u = b.match(d).reduce((p, m) => {
-          let [v, w] = m.split(":");
-          p[v.trim()] = w.trim();
-          return p;
+  if (!groups) return { groups: [], structs: [] };
+  let structs =
+    wgsl
+      .match(structRegex)
+      ?.map((structSource) => {
+        let structName = structSource.match(structNameRegex)[1];
+        let membersByName = structSource.match(memberRegex).reduce((members, member) => {
+          let [memberName, memberType] = member.split(":");
+          members[memberName.trim()] = memberType.trim();
+          return members;
         }, {});
-        return u ? { name: _, members: u } : null;
+        return membersByName ? { name: structName, members: membersByName } : null;
       })
-      .filter(({ name: b }) => f.some((_) => _.type === b || _.type.includes(`<${b}>`))) ?? [];
-  return { groups: f, structs: l };
+      .filter(({ name: structName }) =>
+        groups.some((group) => group.type === structName || group.type.includes(`<${structName}>`)),
+      ) ?? [];
+  return { groups, structs };
 }
 var initExtractStructAndGroups = __esm(() => {
   "use strict";

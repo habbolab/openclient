@@ -12,8 +12,8 @@ var DailyTaskView = class DailyTaskView {
       new FlashPoint(0, 0),
       true,
     );
-    for (let r of this._dailyTask.rewards) {
-      let dailyTaskRewardView = new DailyTaskRewardView(r, this._controller);
+    for (let reward of this._dailyTask.rewards) {
+      let dailyTaskRewardView = new DailyTaskRewardView(reward, this._controller);
       this._rewardViews.push(dailyTaskRewardView);
       this.rewardsList?.addListItem(dailyTaskRewardView.window);
     }
@@ -44,8 +44,8 @@ var DailyTaskView = class DailyTaskView {
   get window() {
     return this._window;
   }
-  updateStatusAndRepeatsUI(e = true) {
-    if (this._dailyTask.status === DailyTaskInfo.STATUS_COMPLETED && this.progressBarContainer?.visible && e) {
+  updateStatusAndRepeatsUI(animate = true) {
+    if (this._dailyTask.status === DailyTaskInfo.STATUS_COMPLETED && this.progressBarContainer?.visible && animate) {
       this._progressBar?.refresh(
         this._dailyTask.requiredRepeats,
         this._dailyTask.requiredRepeats,
@@ -107,9 +107,9 @@ var DailyTaskView = class DailyTaskView {
       this.progressBarContainer.visible = false;
     }
   }
-  update(e) {
+  update(delta) {
     if (this.progressBarContainer?.visible) {
-      this._progressBar?.updateView(e);
+      this._progressBar?.updateView(delta);
     }
     if (this._waitingForProgressAnimation && this._progressBar?.isUpdating === false) {
       this._waitingForProgressAnimation = false;
@@ -119,7 +119,7 @@ var DailyTaskView = class DailyTaskView {
   dispose() {
     if (!this._disposed) {
       this.claimButton?.removeEventListener(WindowMouseEvent.CLICK, this.onClaimClicked);
-      for (let e of this._rewardViews) e.dispose();
+      for (let rewardView of this._rewardViews) rewardView.dispose();
       this._rewardViews = [];
       this._progressBar?.dispose();
       this._progressBar = null;
@@ -164,8 +164,8 @@ var DailyTaskView = class DailyTaskView {
   get imageUrl() {
     return `${DailyTaskView.TASK_IMAGE_BASE_URL}${this._dailyTask.taskCode}${this._dailyTask.imageVersion}.png`;
   }
-  localize(e) {
-    return this._controller.localizationManager?.getLocalization(e, e) ?? e;
+  localize(key) {
+    return this._controller.localizationManager?.getLocalization(key, key) ?? key;
   }
   get taskNameBorder() {
     return this._window?.findChildByName("task_name_cont");

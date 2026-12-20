@@ -112,17 +112,19 @@ var IssueMessageData = class {
   }
   dispose() {
     if (!this.disposed) {
-      for (let e of this._patterns) e.dispose();
+      for (let pattern of this._patterns) pattern.dispose();
       this._patterns = [];
       this._previewerDisposed = true;
     }
   }
-  getOpenTime(e) {
-    let t = Math.floor((this._issueAgeInMilliseconds + e - this._creationTimeInMilliseconds) / 1e3);
-    let r = Math.floor(t / 60);
-    let a = r % 60;
-    let s = Math.floor(r / 60);
-    let o = `${a < 10 ? "0" : ""}${a}`;
-    return `${`${s < 10 ? "0" : ""}${s}`}:${o}`;
+  getOpenTime(currentTimeInMilliseconds) {
+    let totalSeconds = Math.floor(
+      (this._issueAgeInMilliseconds + currentTimeInMilliseconds - this._creationTimeInMilliseconds) / 1e3,
+    );
+    let totalMinutes = Math.floor(totalSeconds / 60);
+    let minutes = totalMinutes % 60;
+    let hours = Math.floor(totalMinutes / 60);
+    let minutesText = `${minutes < 10 ? "0" : ""}${minutes}`;
+    return `${`${hours < 10 ? "0" : ""}${hours}`}:${minutesText}`;
   }
 };

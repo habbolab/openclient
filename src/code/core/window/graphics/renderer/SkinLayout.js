@@ -34,22 +34,22 @@ var SkinLayout = class extends ChildEntityArray {
     let numChildren = this.numChildren;
     for (let i = 0; i < numChildren; i++) this.removeChildAt(0)?.dispose();
   }
-  calculateActualRect(e) {
-    let t;
-    let r;
+  calculateActualRect(rect) {
+    let region;
+    let child;
     let numChildren = this.numChildren;
-    e.x = 4294967295;
-    e.y = 4294967295;
-    e.width = 0;
-    e.height = 0;
+    rect.x = 4294967295;
+    rect.y = 4294967295;
+    rect.width = 0;
+    rect.height = 0;
     for (let i = 0; i < numChildren; i++) {
-      r = this.getChildAt(i);
-      t = r?.region ?? null;
-      if (t != null) {
-        e.x = Math.min(e.left, t.left);
-        e.y = Math.min(e.top, t.top);
-        e.width = Math.max(e.right, t.right) - e.x;
-        e.height = Math.max(e.bottom, t.bottom) - e.y;
+      child = this.getChildAt(i);
+      region = child?.region ?? null;
+      if (region != null) {
+        rect.x = Math.min(rect.left, region.left);
+        rect.y = Math.min(rect.top, region.top);
+        rect.width = Math.max(rect.right, region.right) - rect.x;
+        rect.height = Math.max(rect.bottom, region.bottom) - rect.y;
       }
     }
   }
@@ -61,15 +61,15 @@ var SkinLayout = class extends ChildEntityArray {
     return true;
   }
   calculateWidth() {
-    let e = 0;
+    let width = 0;
     let numChildren = this.numChildren;
     for (let i = 0; i < numChildren; i++) {
       let region = this.getChildAt(i)?.region ?? null;
-      if (region != null && region.right > e) {
-        e = region.right;
+      if (region != null && region.right > width) {
+        width = region.right;
       }
     }
-    return e;
+    return width;
   }
   isFixedHeight() {
     let numChildren = this.numChildren;
@@ -79,50 +79,50 @@ var SkinLayout = class extends ChildEntityArray {
     return true;
   }
   calculateHeight() {
-    let e = 0;
+    let height = 0;
     let numChildren = this.numChildren;
     for (let i = 0; i < numChildren; i++) {
       let region = this.getChildAt(i)?.region ?? null;
-      if (region != null && region.bottom > e) {
-        e = region.bottom;
+      if (region != null && region.bottom > height) {
+        height = region.bottom;
       }
     }
-    return e;
+    return height;
   }
-  getDefaultRegion(e, t) {
-    let childByName = this.getChildByName(e);
-    if (childByName == null || childByName.region == null) throw new Error(`Entity not found: ${e}!`);
-    t.x = childByName.region.x;
-    t.y = childByName.region.y;
-    t.width = childByName.region.width;
-    t.height = childByName.region.height;
+  getDefaultRegion(name, rect) {
+    let childByName = this.getChildByName(name);
+    if (childByName == null || childByName.region == null) throw new Error(`Entity not found: ${name}!`);
+    rect.x = childByName.region.x;
+    rect.y = childByName.region.y;
+    rect.width = childByName.region.width;
+    rect.height = childByName.region.height;
   }
   addChild(unknownICoreWindowUtils3) {
-    let t = unknownICoreWindowUtils3;
-    if (t.region != null) {
-      this._width = t.region.right > this._width ? t.region.right : this._width;
-      this._height = t.region.bottom > this._height ? t.region.bottom : this._height;
+    let entity = unknownICoreWindowUtils3;
+    if (entity.region != null) {
+      this._width = entity.region.right > this._width ? entity.region.right : this._width;
+      this._height = entity.region.bottom > this._height ? entity.region.bottom : this._height;
     }
     return super.addChild(unknownICoreWindowUtils3);
   }
-  addChildAt(unknownICoreWindowUtils3, t) {
-    let r = unknownICoreWindowUtils3;
-    if (r.region != null) {
-      this._width = r.region.right > this._width ? r.region.right : this._width;
-      this._height = r.region.bottom > this._height ? r.region.bottom : this._height;
+  addChildAt(unknownICoreWindowUtils3, index) {
+    let entity = unknownICoreWindowUtils3;
+    if (entity.region != null) {
+      this._width = entity.region.right > this._width ? entity.region.right : this._width;
+      this._height = entity.region.bottom > this._height ? entity.region.bottom : this._height;
     }
-    return super.addChildAt(unknownICoreWindowUtils3, t);
+    return super.addChildAt(unknownICoreWindowUtils3, index);
   }
   removeChild(unknownICoreWindowUtils3) {
-    let t = super.removeChild(unknownICoreWindowUtils3);
+    let removed = super.removeChild(unknownICoreWindowUtils3);
     this._width = this.calculateWidth();
     this._height = this.calculateHeight();
-    return t;
+    return removed;
   }
-  removeChildAt(e) {
-    let t = super.removeChildAt(e);
+  removeChildAt(index) {
+    let removed = super.removeChildAt(index);
     this._width = this.calculateWidth();
     this._height = this.calculateHeight();
-    return t;
+    return removed;
   }
 };

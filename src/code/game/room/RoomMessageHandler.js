@@ -21,9 +21,9 @@ var RoomMessageHandler = class RoomMessageHandler {
     this._roomCreator = roomCreator;
     this._roomPlaneParser = new RoomPlaneParser();
   }
-  wrapMessageHandler(e) {
-    return (...t) => {
-      e(t[0]);
+  wrapMessageHandler(handler) {
+    return (...args) => {
+      handler(args[0]);
     };
   }
   dispose() {
@@ -44,7 +44,7 @@ var RoomMessageHandler = class RoomMessageHandler {
     this._currentRoomId = 0;
     this._latestEntryTileEvent = null;
   }
-  getRoomId(e) {
+  getRoomId(messageEvent) {
     return this._currentRoomId;
   }
   set connection(connection) {
@@ -214,9 +214,9 @@ var RoomMessageHandler = class RoomMessageHandler {
       "${" + parser.confirmTitle + "}",
       "${" + parser.confirmBody + "}",
       0,
-      (a, s) => {
-        a.dispose();
-        if (s.type === WindowEvent.WINDOW_EVENT_OK) {
+      (window, windowEvent) => {
+        window.dispose();
+        if (windowEvent.type === WindowEvent.WINDOW_EVENT_OK) {
           messageEvent.connection?.send(pickupObjectMessageComposer);
         }
       },
@@ -226,7 +226,7 @@ var RoomMessageHandler = class RoomMessageHandler {
     if (!(messageEvent instanceof BuildersClubPlacementWarningMessageEvent)) return;
     let parser = messageEvent.getParser();
     if (parser == null) return;
-    let r =
+    let composer =
       parser.typeCode === BuildersClubPlacementWarningMessageParser.PLACEMENT_TYPE_FLOOR
         ? new BuildersClubPlaceRoomItemMessageComposer(
             parser.pageId,
@@ -244,12 +244,17 @@ var RoomMessageHandler = class RoomMessageHandler {
             parser.wallLocation,
             true,
           );
-    this._roomCreator?.windowManager?.confirm("${generic.alert.title}", "${room.confirm.hide_room}", 0, (a, s) => {
-      a.dispose();
-      if (s.type === WindowEvent.WINDOW_EVENT_OK) {
-        messageEvent.connection?.send(r);
-      }
-    });
+    this._roomCreator?.windowManager?.confirm(
+      "${generic.alert.title}",
+      "${room.confirm.hide_room}",
+      0,
+      (window, windowEvent) => {
+        window.dispose();
+        if (windowEvent.type === WindowEvent.WINDOW_EVENT_OK) {
+          messageEvent.connection?.send(composer);
+        }
+      },
+    );
   }
   onOwnUserEvent(messageEvent) {
     if (messageEvent instanceof UserObjectEvent) {
@@ -350,10 +355,10 @@ var RoomMessageHandler = class RoomMessageHandler {
     if (legacyGeometry == null) return;
     this._roomPlaneParser.reset();
     this._roomPlaneParser.initializeTileMap(parser.width, parser.height);
-    let a = -1;
-    let s = -1;
-    let o = 0;
-    let d = 0;
+    let doorX = -1;
+    let doorY = -1;
+    let doorZ = 0;
+    let doorDirection = 0;
     let parser2 = this._latestEntryTileEvent?.getParser() ?? null;
     if (this._roomCreator.getFurniStackingHeightMap(this._currentRoomId) == null) return;
     for (let i = 0; i < parser.height; i++)
@@ -369,27 +374,27 @@ var RoomMessageHandler = class RoomMessageHandler {
             parser.getTileHeight(j - 1, i) === RoomPlaneParser.TILE_BLOCKED &&
             parser.getTileHeight(j, i + 1) === RoomPlaneParser.TILE_BLOCKED
           ) {
-            a = j + 0.5;
-            s = i;
-            o = tileHeight;
-            d = 90;
+            doorX = j + 0.5;
+            doorY = i;
+            doorZ = tileHeight;
+            doorDirection = 90;
           }
           if (
             parser.getTileHeight(j, i - 1) === RoomPlaneParser.TILE_BLOCKED &&
             parser.getTileHeight(j - 1, i) === RoomPlaneParser.TILE_BLOCKED &&
             parser.getTileHeight(j + 1, i) === RoomPlaneParser.TILE_BLOCKED
           ) {
-            a = j;
-            s = i + 0.5;
-            o = tileHeight;
-            d = 180;
+            doorX = j;
+            doorY = i + 0.5;
+            doorZ = tileHeight;
+            doorDirection = 180;
           }
         }
         this._roomPlaneParser.setTileHeight(j, i, tileHeight);
       }
-    this._roomPlaneParser.setTileHeight(Math.floor(a), Math.floor(s), o);
+    this._roomPlaneParser.setTileHeight(Math.floor(doorX), Math.floor(doorY), doorZ);
     this._roomPlaneParser.initializeFromTileData(parser.fixedWallsHeight);
-    this._roomPlaneParser.setTileHeight(Math.floor(a), Math.floor(s), o + this._roomPlaneParser.wallHeight);
+    this._roomPlaneParser.setTileHeight(Math.floor(doorX), Math.floor(doorY), doorZ + this._roomPlaneParser.wallHeight);
     legacyGeometry.scale = parser.scale;
     legacyGeometry.initialize(parser.width, parser.height, this._roomPlaneParser.floorHeight);
     for (let i = parser.height - 1; i >= 0; i--)
@@ -397,7 +402,7 @@ var RoomMessageHandler = class RoomMessageHandler {
         legacyGeometry.setTileHeight(j, i, this._roomPlaneParser.getTileHeight(j, i));
     let xml = this._roomPlaneParser.getXML();
     let xmlElement = createXmlElement("doors");
-    xmlElement.appendChildElement("door", { x: a, y: s, z: o, dir: d });
+    xmlElement.appendChildElement("door", { x: doorX, y: doorY, z: doorZ, dir: doorDirection });
     xml.appendChild(xmlElement);
     let vector3d = new Vector3d(parser.cameraInitX, parser.cameraInitY, parser.cameraInitZ);
     this._roomCreator.initializeRoom(this._currentRoomId, xml, vector3d, parser.areaHideData);
@@ -454,45 +459,51 @@ var RoomMessageHandler = class RoomMessageHandler {
   }
   onFurniRecolorUpdate(furniRecolorUpdateMessageEvent) {
     if (this._roomCreator != null)
-      for (let t of furniRecolorUpdateMessageEvent.getParser().updates)
-        this._roomCreator.updateFurnitureColor(this._currentRoomId, t.furniIds, t.red, t.green, t.blue);
+      for (let update of furniRecolorUpdateMessageEvent.getParser().updates)
+        this._roomCreator.updateFurnitureColor(
+          this._currentRoomId,
+          update.furniIds,
+          update.red,
+          update.green,
+          update.blue,
+        );
   }
   onObjectRemove(messageEvent) {
     if (!(messageEvent instanceof ObjectRemoveMessageEvent) || this._roomCreator == null) return;
     let parser = messageEvent.getParser();
     let currentRoomId = this._currentRoomId;
-    let a = parser.id;
+    let objectId = parser.id;
     let delay = parser.delay;
-    let o = parser.isExpired ? -1 : parser.pickerId;
+    let pickerId = parser.isExpired ? -1 : parser.pickerId;
     let byInvisibleFurniManager = parser.byInvisibleFurniManager;
     if (delay > 0) {
       setTimeout(() => {
-        this._roomCreator.disposeObjectFurniture(currentRoomId, a, o, true, byInvisibleFurniManager);
+        this._roomCreator.disposeObjectFurniture(currentRoomId, objectId, pickerId, true, byInvisibleFurniManager);
       }, delay);
     } else {
-      this._roomCreator.disposeObjectFurniture(currentRoomId, a, o, true, byInvisibleFurniManager);
+      this._roomCreator.disposeObjectFurniture(currentRoomId, objectId, pickerId, true, byInvisibleFurniManager);
     }
   }
   onObjectRemoveMultiple(messageEvent) {
     if (!(messageEvent instanceof ObjectRemoveMultipleMessageEvent) || this._roomCreator == null) return;
     let parser = messageEvent.getParser();
-    for (let r of parser.ids)
+    for (let objectId of parser.ids)
       this._roomCreator.disposeObjectFurniture(
         this._currentRoomId,
-        r,
+        objectId,
         parser.pickerId,
         false,
         parser.byInvisibleFurniManager,
       );
     this._roomCreator.refreshTileObjectMap(this._currentRoomId, "RoomEngine.onObjectRemoveMultiple()");
   }
-  addActiveObject(e, objectMessageData) {
+  addActiveObject(roomId, objectMessageData) {
     if (objectMessageData == null || this._roomCreator == null) return;
     let vector3d = new Vector3d(objectMessageData.x, objectMessageData.y, objectMessageData.z);
     let vector3d2 = new Vector3d(objectMessageData.dir);
     if (objectMessageData.staticClass != null) {
       this._roomCreator.addObjectFurnitureByName(
-        e,
+        roomId,
         objectMessageData.id,
         objectMessageData.staticClass,
         vector3d,
@@ -503,7 +514,7 @@ var RoomMessageHandler = class RoomMessageHandler {
       );
     } else {
       this._roomCreator.addObjectFurniture(
-        e,
+        roomId,
         objectMessageData.id,
         objectMessageData.type,
         vector3d,
@@ -544,8 +555,13 @@ var RoomMessageHandler = class RoomMessageHandler {
   onItemRemoveMultiple(messageEvent) {
     if (!(messageEvent instanceof ItemRemoveMultipleMessageEvent)) return;
     let parser = messageEvent.getParser();
-    for (let r of parser.itemIds)
-      this._roomCreator?.disposeObjectWallItem(this._currentRoomId, r, parser.pickerId, parser.byInvisibleFurniManager);
+    for (let itemId of parser.itemIds)
+      this._roomCreator?.disposeObjectWallItem(
+        this._currentRoomId,
+        itemId,
+        parser.pickerId,
+        parser.byInvisibleFurniManager,
+      );
   }
   onItemUpdate(messageEvent) {
     if (!(messageEvent instanceof ItemUpdateMessageEvent) || this._roomCreator == null) return;
@@ -584,11 +600,11 @@ var RoomMessageHandler = class RoomMessageHandler {
     let parser = messageEvent.getParser();
     this._roomCreator?.updateObjectWallItemData(this._currentRoomId, parser.id, parser.itemData);
   }
-  addWallItem(e, itemMessageData) {
+  addWallItem(roomId, itemMessageData) {
     if (itemMessageData == null || this._roomCreator == null) return;
-    let legacyGeometry = this._roomCreator.getLegacyGeometry(e);
+    let legacyGeometry = this._roomCreator.getLegacyGeometry(roomId);
     if (legacyGeometry == null) return;
-    let a = itemMessageData.isOldFormat
+    let location = itemMessageData.isOldFormat
       ? legacyGeometry.getLocationOldFormat(itemMessageData.y, itemMessageData.z, itemMessageData.dir)
       : legacyGeometry.getLocation(
           itemMessageData.wallX,
@@ -599,10 +615,10 @@ var RoomMessageHandler = class RoomMessageHandler {
         );
     let vector3d = new Vector3d(legacyGeometry.getDirection(itemMessageData.dir));
     this._roomCreator.addObjectWallItem(
-      e,
+      roomId,
       itemMessageData.id,
       itemMessageData.type,
-      a,
+      location,
       vector3d,
       itemMessageData.state,
       itemMessageData.data,
@@ -668,89 +684,93 @@ var RoomMessageHandler = class RoomMessageHandler {
     for (let i = 0; i < parser.userUpdateCount; i++) {
       let userUpdateData = parser.getUserUpdateData(i);
       if (userUpdateData == null) continue;
-      let d = userUpdateData.localZ;
+      let height = userUpdateData.localZ;
       if (number !== 0) {
-        d /= number;
+        height /= number;
       }
-      let vector3d = new Vector3d(userUpdateData.x, userUpdateData.y, userUpdateData.z + d);
+      let vector3d = new Vector3d(userUpdateData.x, userUpdateData.y, userUpdateData.z + height);
       let vector3d2 = new Vector3d(userUpdateData.dir);
-      let l = userUpdateData.isMoving
+      let targetLocation = userUpdateData.isMoving
         ? new Vector3d(userUpdateData.targetX, userUpdateData.targetY, userUpdateData.targetZ)
         : null;
       this._roomCreator.updateObjectUser(
         this._currentRoomId,
         userUpdateData.id,
         vector3d,
-        l,
+        targetLocation,
         userUpdateData.canStandUp,
-        d,
+        height,
         vector3d2,
         userUpdateData.dirHead,
         Number.NaN,
         userUpdateData.skipPositionUpdate,
         userUpdateData.isMoving ? userUpdateData.jumpingPower : 0,
       );
-      let b = true;
-      let _ = false;
-      let u = RoomObjectVariableEnum.AVATAR_POSTURE_DEFAULT;
-      let p = "";
-      let m = false;
-      let v = false;
+      let useDefaultPosture = true;
+      let hasPosture = false;
+      let posture = RoomObjectVariableEnum.AVATAR_POSTURE_DEFAULT;
+      let postureParameter = "";
+      let isSwimming = false;
+      let isWaveOrMove = false;
       this._roomCreator.updateObjectUserFlatControl(this._currentRoomId, userUpdateData.id, null);
       let length = userUpdateData.actions.length;
-      for (let I of userUpdateData.actions)
-        switch (I.actionType) {
+      for (let action of userUpdateData.actions)
+        switch (action.actionType) {
           case "flatctrl":
-            this._roomCreator.updateObjectUserFlatControl(this._currentRoomId, userUpdateData.id, I.actionParameter);
+            this._roomCreator.updateObjectUserFlatControl(
+              this._currentRoomId,
+              userUpdateData.id,
+              action.actionParameter,
+            );
             break;
           case "sign":
             if (length === 1) {
-              b = false;
+              useDefaultPosture = false;
             }
             this._roomCreator.updateObjectUserAction(
               this._currentRoomId,
               userUpdateData.id,
               RoomObjectVariableEnum.AVATAR_SIGN,
-              Number.parseInt(I.actionParameter, 10),
+              Number.parseInt(action.actionParameter, 10),
             );
             break;
           case "gst":
             if (length === 1) {
-              b = false;
+              useDefaultPosture = false;
             }
-            this._roomCreator.updateObjectPetGesture(this._currentRoomId, userUpdateData.id, I.actionParameter);
+            this._roomCreator.updateObjectPetGesture(this._currentRoomId, userUpdateData.id, action.actionParameter);
             break;
           case "wav":
           case "mv":
-            v = true;
-            _ = true;
-            u = I.actionType;
-            p = I.actionParameter;
+            isWaveOrMove = true;
+            hasPosture = true;
+            posture = action.actionType;
+            postureParameter = action.actionParameter;
             break;
           case "swim":
-            m = true;
-            _ = true;
-            u = I.actionType;
-            p = I.actionParameter;
+            isSwimming = true;
+            hasPosture = true;
+            posture = action.actionType;
+            postureParameter = action.actionParameter;
             break;
           case "wf":
             break;
           case "trd":
             break;
           default:
-            _ = true;
-            u = I.actionType;
-            p = I.actionParameter;
+            hasPosture = true;
+            posture = action.actionType;
+            postureParameter = action.actionParameter;
             break;
         }
-      if (!v && m) {
-        _ = true;
-        u = "float";
+      if (!isWaveOrMove && isSwimming) {
+        hasPosture = true;
+        posture = "float";
       }
-      if (_) {
-        this._roomCreator.updateObjectUserPosture(this._currentRoomId, userUpdateData.id, u, p);
+      if (hasPosture) {
+        this._roomCreator.updateObjectUserPosture(this._currentRoomId, userUpdateData.id, posture, postureParameter);
       } else {
-        if (b) {
+        if (useDefaultPosture) {
           this._roomCreator.updateObjectUserPosture(
             this._currentRoomId,
             userUpdateData.id,
@@ -856,9 +876,15 @@ var RoomMessageHandler = class RoomMessageHandler {
     let parser = messageEvent.getParser();
     this._roomCreator.updateObjectFurniture(this._currentRoomId, parser.id, null, null, 1, null);
     this._roomCreator.updateObjectFurniture(this._currentRoomId, parser.id, null, null, 2, null);
-    for (let r of parser.objectList)
-      if (r != null) {
-        this._roomCreator.updateObjectFurnitureLocation(this._currentRoomId, r.id, r.loc, null, r.target);
+    for (let slideObject of parser.objectList)
+      if (slideObject != null) {
+        this._roomCreator.updateObjectFurnitureLocation(
+          this._currentRoomId,
+          slideObject.id,
+          slideObject.loc,
+          null,
+          slideObject.target,
+        );
       }
     if (parser.avatar != null) {
       this._roomCreator.updateObjectUser(
@@ -995,16 +1021,16 @@ var RoomMessageHandler = class RoomMessageHandler {
     let vector3d2 = new Vector3d(vector3d.x, vector3d.y, vector3d.z + 0.01);
     let screenPosition2 = roomGeometry.getScreenPosition(vector3d2);
     if (screenPosition2 == null) return vector3d;
-    let o = screenPosition.y;
-    let d = (o - screenPosition2.y) * 100;
-    let c = o - Math.round(o);
-    let f = vector3d.z + c / d;
-    return new Vector3d(vector3d.x, vector3d.y, f);
+    let screenY = screenPosition.y;
+    let pixelsPerUnit = (screenY - screenPosition2.y) * 100;
+    let subPixelOffset = screenY - Math.round(screenY);
+    let z = vector3d.z + subPixelOffset / pixelsPerUnit;
+    return new Vector3d(vector3d.x, vector3d.y, z);
   }
   onWiredWallItemMove(wiredWallItemMoveMessageData) {
     let legacyGeometry = this._roomCreator?.getLegacyGeometry(this._currentRoomId);
     if (legacyGeometry == null) return;
-    let r = wiredWallItemMoveMessageData.isDirectionRight
+    let direction = wiredWallItemMoveMessageData.isDirectionRight
       ? LegacyWallGeometry.DIRECTION_RIGHT
       : LegacyWallGeometry.DIRECTION_LEFT;
     let location = legacyGeometry.getLocation(
@@ -1012,14 +1038,14 @@ var RoomMessageHandler = class RoomMessageHandler {
       wiredWallItemMoveMessageData.oldWallY,
       wiredWallItemMoveMessageData.oldOffsetX,
       wiredWallItemMoveMessageData.oldOffsetY,
-      r,
+      direction,
     );
     let location2 = legacyGeometry.getLocation(
       wiredWallItemMoveMessageData.newWallX,
       wiredWallItemMoveMessageData.newWallY,
       wiredWallItemMoveMessageData.newOffsetX,
       wiredWallItemMoveMessageData.newOffsetY,
-      r,
+      direction,
     );
     this._roomCreator?.updateObjectWallItemLocation(
       this._currentRoomId,
@@ -1030,9 +1056,9 @@ var RoomMessageHandler = class RoomMessageHandler {
     );
   }
   onWiredUserMove(wiredUserMoveMessageData) {
-    let t = false;
+    let canStandUp = false;
     if (wiredUserMoveMessageData.moveType === SlideObjectMessageData.MOVE_TYPE_SLIDE) {
-      t =
+      canStandUp =
         ((
           this._roomCreator
             ?.getRoom(this._currentRoomId)
@@ -1042,16 +1068,16 @@ var RoomMessageHandler = class RoomMessageHandler {
           ?.getNumber(RoomObjectVariableEnum.AVATAR_CAN_STAND_UP) ?? 0) > 0;
     }
     let vector3d = new Vector3d((wiredUserMoveMessageData.bodyDirection % 8) * 45);
-    let a = (wiredUserMoveMessageData.headDirection % 8) * 45;
+    let headDirection = (wiredUserMoveMessageData.headDirection % 8) * 45;
     this._roomCreator?.updateObjectUser(
       this._currentRoomId,
       wiredUserMoveMessageData.userIndex,
       this.roundLocation(wiredUserMoveMessageData.source),
       this.roundLocation(wiredUserMoveMessageData.target),
-      t,
+      canStandUp,
       0,
       vector3d,
-      a,
+      headDirection,
       wiredUserMoveMessageData.animationTime,
       false,
       wiredUserMoveMessageData.jumpPower,
@@ -1060,54 +1086,60 @@ var RoomMessageHandler = class RoomMessageHandler {
   }
   onUserDirectionUpdate(userDirectionUpdateMessageData) {
     let vector3d = new Vector3d((userDirectionUpdateMessageData.bodyDirection % 8) * 45);
-    let r = (userDirectionUpdateMessageData.bodyDirection % 8) * 45;
-    this._roomCreator?.updateObjectUserDir(this._currentRoomId, userDirectionUpdateMessageData.userIndex, vector3d, r);
+    let headDirection = (userDirectionUpdateMessageData.bodyDirection % 8) * 45;
+    this._roomCreator?.updateObjectUserDir(
+      this._currentRoomId,
+      userDirectionUpdateMessageData.userIndex,
+      vector3d,
+      headDirection,
+    );
   }
-  setUserMovePosture(e, t) {
+  setUserMovePosture(objectId, moveType) {
     let object =
-      this._roomCreator?.getRoom(this._currentRoomId)?.getObject(e, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ??
-      null;
+      this._roomCreator
+        ?.getRoom(this._currentRoomId)
+        ?.getObject(objectId, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ?? null;
     if (object == null || object.getType() === RoomObjectUserTypes.MONSTERPLANT) return;
     let model = object.getModel();
-    let o = null;
-    switch (t) {
+    let posture = null;
+    switch (moveType) {
       case SlideObjectMessageData.MOVE_TYPE_MOVE:
-        o = "mv";
+        posture = "mv";
         break;
       case SlideObjectMessageData.MOVE_TYPE_SLIDE: {
         let string = model?.getString(RoomObjectVariableEnum.AVATAR_POSTURE) ?? "";
-        o = string === "mv" ? "std" : string;
+        posture = string === "mv" ? "std" : string;
         break;
       }
     }
-    if (o != null) {
-      this._roomCreator?.updateObjectUserPosture(this._currentRoomId, e, o);
+    if (posture != null) {
+      this._roomCreator?.updateObjectUserPosture(this._currentRoomId, objectId, posture);
     }
   }
-  styleIsNotification(e) {
+  styleIsNotification(styleId) {
     return (
-      e === RoomMessageHandler.NOTIFICATION_STYLE_ID ||
-      (e >= RoomMessageHandler.NOTIFICATION_RANGE_START && e < RoomMessageHandler.NOTIFICATION_STYLE_END)
+      styleId === RoomMessageHandler.NOTIFICATION_STYLE_ID ||
+      (styleId >= RoomMessageHandler.NOTIFICATION_RANGE_START && styleId < RoomMessageHandler.NOTIFICATION_STYLE_END)
     );
   }
   onChat(messageEvent) {
     if (this._roomCreator == null) return;
-    let t = null;
+    let parser = null;
     let session = this._roomCreator.roomSessionManager?.getSession(this._currentRoomId) ?? null;
-    if (messageEvent instanceof ChatMessageEvent) t = messageEvent.getParser();
+    if (messageEvent instanceof ChatMessageEvent) parser = messageEvent.getParser();
     else if (messageEvent instanceof WhisperMessageEvent) {
-      t = messageEvent.getParser();
-      if (t != null && session != null && t.userId === session.ownUserRoomId) return;
+      parser = messageEvent.getParser();
+      if (parser != null && session != null && parser.userId === session.ownUserRoomId) return;
     } else if (messageEvent instanceof ShoutMessageEvent) {
-      t = messageEvent.getParser();
+      parser = messageEvent.getParser();
     }
-    if (!(t == null || t.userId < 0 || this.styleIsNotification(t.styleId))) {
-      this._roomCreator.updateObjectUserGesture(this._currentRoomId, t.userId, t.gesture);
+    if (!(parser == null || parser.userId < 0 || this.styleIsNotification(parser.styleId))) {
+      this._roomCreator.updateObjectUserGesture(this._currentRoomId, parser.userId, parser.gesture);
       this._roomCreator.updateObjectUserAction(
         this._currentRoomId,
-        t.userId,
+        parser.userId,
         RoomObjectVariableEnum.AVATAR_TALK,
-        Math.ceil(t.text.length / 10),
+        Math.ceil(parser.text.length / 10),
       );
     }
   }
@@ -1248,12 +1280,12 @@ var RoomMessageHandler = class RoomMessageHandler {
         );
         break;
       case RoomMessageHandler.EFFECT_ROOM_DISCO: {
-        let r = 0;
-        let a = [29371, 16731195, 16764980, 10092288, 29371, 16731195, 16764980, 10092288, 0];
-        let timer = new Timer(1e3, a.length + 1);
+        let colorIndex = 0;
+        let colors = [29371, 16731195, 16764980, 10092288, 29371, 16731195, 16764980, 10092288, 0];
+        let timer = new Timer(1e3, colors.length + 1);
         timer.addEventListener(TimerEvent.TIMER, () => {
-          let o = a[r++];
-          this._roomCreator?.updateObjectRoomColor(this._currentRoomId, o, 176, r === a.length);
+          let color = colors[colorIndex++];
+          this._roomCreator?.updateObjectRoomColor(this._currentRoomId, color, 176, colorIndex === colors.length);
         });
         timer.start();
         break;
@@ -1277,17 +1309,17 @@ var RoomMessageHandler = class RoomMessageHandler {
     this._guideId = -1;
     this._guideRequesterId = -1;
   }
-  setUserGuideStatus(e, t) {
+  setUserGuideStatus(userId, status) {
     let userDataByType =
       (
         this._roomCreator?.roomSessionManager?.getSession(this._currentRoomId) ?? null
-      )?.userDataManager?.getUserDataByType(e, RoomObjectTypeEnum.OBJECT_TYPE_USER) ?? null;
+      )?.userDataManager?.getUserDataByType(userId, RoomObjectTypeEnum.OBJECT_TYPE_USER) ?? null;
     if (userDataByType != null) {
       this._roomCreator?.updateObjectUserAction(
         this._currentRoomId,
         userDataByType.roomObjectId,
         RoomObjectVariableEnum.AVATAR_GUIDE_STATUS,
-        t,
+        status,
       );
     }
   }

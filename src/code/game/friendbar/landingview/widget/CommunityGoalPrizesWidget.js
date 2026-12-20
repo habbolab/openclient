@@ -22,18 +22,18 @@ var CommunityGoalPrizesWidget = class {
   initialize() {
     this._container = this._landingView?.getXmlWindow("achievement_competition_prizes");
     this._landingView?.communicationManager?.addHabboConnectionMessageEvent(
-      new CommunityGoalProgressMessageEvent((e) => {
-        this.onCommunityGoalProgress(e);
+      new CommunityGoalProgressMessageEvent((messageEvent) => {
+        this.onCommunityGoalProgress(messageEvent);
       }),
     );
     this._landingView?.communicationManager?.addHabboConnectionMessageEvent(
-      new UserObjectEvent((e) => {
-        this.onUserObject(e);
+      new UserObjectEvent((messageEvent) => {
+        this.onUserObject(messageEvent);
       }),
     );
     this._landingView?.communicationManager?.addHabboConnectionMessageEvent(
-      new UserChangeMessageEvent((e) => {
-        this.onUserChange(e);
+      new UserChangeMessageEvent((messageEvent) => {
+        this.onUserChange(messageEvent);
       }),
     );
   }
@@ -67,17 +67,17 @@ var CommunityGoalPrizesWidget = class {
     this._container.findChildByName("rank_3_txt").caption = this.getCompetitionSpecificText("rank3");
     this._container.findChildByName("user_rank_border").visible =
       !this._data.hasGoalExpired || this._data.personalContributionRank > 0;
-    let e = this._data.hasGoalExpired
+    let rankKey = this._data.hasGoalExpired
       ? "yourfinalrank"
       : this._data.personalContributionRank > 0
         ? "yourrank"
         : "youarenotranked";
     this._landingView?.localizationManager?.registerParameter(
-      this.getKey(e),
+      this.getKey(rankKey),
       "rank",
       String(this._data.personalContributionRank),
     );
-    this._container.findChildByName("user_rank_txt").caption = this.getText(e);
+    this._container.findChildByName("user_rank_txt").caption = this.getText(rankKey);
     this._container.findChildByName("user_rank_info_txt").visible = !this._data.hasGoalExpired;
     this._container.findChildByName("user_rank_info_txt").caption = this.getCompetitionSpecificText(
       this._data.personalContributionRank > 0 ? "yourrankinfo" : "youarenotrankedinfo",
@@ -87,39 +87,45 @@ var CommunityGoalPrizesWidget = class {
       childByName.assetUri = "${image.library.url}reception/" + this._data.goalCode + "Reward.png";
     }
   }
-  setPrizeRankLimits(e) {
+  setPrizeRankLimits(prizeRank) {
     if (this._data == null || this._container == null) return;
-    let t = 1;
-    for (let i = 0; i < e; i++) t += this.resolveStartRank(e - i);
-    let r = 0;
-    for (let i = 0; i < e; i++) r += this.resolveEndRank(e - i);
-    let a = t === r ? this.getKey("rank") : this.getKey("ranks");
+    let startRank = 1;
+    for (let i = 0; i < prizeRank; i++) startRank += this.resolveStartRank(prizeRank - i);
+    let endRank = 0;
+    for (let i = 0; i < prizeRank; i++) endRank += this.resolveEndRank(prizeRank - i);
+    let rankKey = startRank === endRank ? this.getKey("rank") : this.getKey("ranks");
     let localizationWithParams =
-      this._landingView?.localizationManager?.getLocalizationWithParams(a, "", "start", String(t), "end", String(r)) ??
-      "";
-    this._container.findChildByName("rank_" + e + "_info_txt").caption = localizationWithParams;
+      this._landingView?.localizationManager?.getLocalizationWithParams(
+        rankKey,
+        "",
+        "start",
+        String(startRank),
+        "end",
+        String(endRank),
+      ) ?? "";
+    this._container.findChildByName("rank_" + prizeRank + "_info_txt").caption = localizationWithParams;
   }
-  resolveStartRank(e) {
-    return this._data?.rewardUserLimits?.[e - 2] ?? 0;
+  resolveStartRank(rank) {
+    return this._data?.rewardUserLimits?.[rank - 2] ?? 0;
   }
-  resolveEndRank(e) {
-    return this._data?.rewardUserLimits?.[e - 1] ?? 0;
+  resolveEndRank(rank) {
+    return this._data?.rewardUserLimits?.[rank - 1] ?? 0;
   }
   onCommunityGoalProgress(communityGoalProgressMessageEvent) {
     this._data = communityGoalProgressMessageEvent.getParser()?.data ?? null;
     this.refreshContent();
   }
-  getKey(e) {
-    return "landing.view.competition.prizes." + e;
+  getKey(suffix) {
+    return "landing.view.competition.prizes." + suffix;
   }
-  getCompetitionSpecificKey(e) {
-    return this.getKey((this._data?.goalCode ?? "") + "." + e);
+  getCompetitionSpecificKey(suffix) {
+    return this.getKey((this._data?.goalCode ?? "") + "." + suffix);
   }
-  getCompetitionSpecificText(e) {
-    return "${" + this.getCompetitionSpecificKey(e) + "}";
+  getCompetitionSpecificText(suffix) {
+    return "${" + this.getCompetitionSpecificKey(suffix) + "}";
   }
-  getText(e) {
-    return "${" + this.getKey(e) + "}";
+  getText(suffix) {
+    return "${" + this.getKey(suffix) + "}";
   }
   onUserObject(userObjectEvent) {
     this._figure = userObjectEvent.getParser()?.figure ?? "";

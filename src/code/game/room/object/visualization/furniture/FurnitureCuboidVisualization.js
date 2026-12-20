@@ -10,21 +10,21 @@ var FurnitureCuboidVisualization = class extends RoomObjectSpriteVisualization {
     super.dispose();
     this._assetSource?.dispose();
     this._assetSource = null;
-    for (let e of this._planes) e.dispose();
+    for (let plane of this._planes) plane.dispose();
     this._planes = [];
   }
   initialize(roomObjectVisualizationData) {
     this.reset();
     return true;
   }
-  update(roomGeometry, t, r, a) {
+  update(roomGeometry, time, update, skipUpdate) {
     let object = this.object;
     if (!(object == null || roomGeometry == null)) {
       if (this._assetSource == null) {
         this._assetSource = new AssetLibrary(`furniture cuboid visualization - ${object.getInstanceId()}`);
       }
       this.initializePlanes();
-      this.updatePlanes(roomGeometry, t);
+      this.updatePlanes(roomGeometry, time);
     }
   }
   defineSprites() {
@@ -55,51 +55,51 @@ var FurnitureCuboidVisualization = class extends RoomObjectSpriteVisualization {
     this._planesInitialized = true;
     this.defineSprites();
   }
-  updatePlanes(roomGeometry, t) {
+  updatePlanes(roomGeometry, time) {
     let object = this.object;
     if (object == null || this._assetSource == null) return;
     this._assetNameVersion++;
-    let a = t;
+    let planeGeometryUpdate = time;
     for (let i = 0; i < this._planes.length; i++) {
-      let o = false;
-      let d = `plane ${i} ${roomGeometry.scale}`;
-      let c = this._assetSource.getAssetByName(d);
-      if (c == null) {
-        c = new BitmapDataAsset(this._assetSource.getAssetTypeDeclarationByClass(BitmapDataAsset));
-        this._assetSource.setAsset(d, c);
+      let bitmapChanged = false;
+      let assetName = `plane ${i} ${roomGeometry.scale}`;
+      let asset = this._assetSource.getAssetByName(assetName);
+      if (asset == null) {
+        asset = new BitmapDataAsset(this._assetSource.getAssetTypeDeclarationByClass(BitmapDataAsset));
+        this._assetSource.setAsset(assetName, asset);
       }
-      let f = this._planes[i] ?? null;
-      if (f != null) {
-        let b = object.getDirection()?.x ?? 0;
-        f.setRotation(Math.trunc(b / 45) === 2 || Math.trunc(b / 45) === 6);
-        if (f.update(roomGeometry, a)) {
-          let bitmapData = f.bitmapData;
-          let content = c?.content;
+      let plane = this._planes[i] ?? null;
+      if (plane != null) {
+        let directionX = object.getDirection()?.x ?? 0;
+        plane.setRotation(Math.trunc(directionX / 45) === 2 || Math.trunc(directionX / 45) === 6);
+        if (plane.update(roomGeometry, planeGeometryUpdate)) {
+          let bitmapData = plane.bitmapData;
+          let content = asset?.content;
           if (bitmapData == null) {
-            c = null;
+            asset = null;
           } else {
             if (content != null && content !== bitmapData) {
               content.dispose();
             }
-            c?.setUnknownContent(bitmapData);
+            asset?.setUnknownContent(bitmapData);
           }
-          o = true;
+          bitmapChanged = true;
         }
-      } else c = null;
+      } else asset = null;
       let sprite = this.getSprite(i);
       if (sprite != null) {
-        if (f != null) {
-          let offset = f.offset;
+        if (plane != null) {
+          let offset = plane.offset;
           sprite.offsetX = -offset.x;
           sprite.offsetY = -offset.y;
-          sprite.color = f.color;
-          sprite.visible = f.visible;
+          sprite.color = plane.color;
+          sprite.visible = plane.visible;
         } else sprite.visible = false;
-        sprite.asset = c != null ? c.content : null;
-        if (o) {
-          sprite.assetName = `${d}_${object.getInstanceId()}_${this._assetNameVersion}`;
+        sprite.asset = asset != null ? asset.content : null;
+        if (bitmapChanged) {
+          sprite.assetName = `${assetName}_${object.getInstanceId()}_${this._assetNameVersion}`;
         }
-        sprite.relativeDepth = f?.relativeDepth ?? 0;
+        sprite.relativeDepth = plane?.relativeDepth ?? 0;
       }
     }
   }

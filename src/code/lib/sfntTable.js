@@ -1,47 +1,47 @@
 var sfntTable = { make: makeSfntTable, fontToTable: fontToSfntTable, computeCheckSum: computeCheckSum };
-function searchTag(i, e) {
-  for (var t = 0, r = i.length - 1; t <= r;) {
-    var a = (t + r) >>> 1;
-    var s = i[a].tag;
-    if (s === e) return a;
-    if (s < e) {
-      t = a + 1;
+function searchTag(records, tag) {
+  for (var low = 0, high = records.length - 1; low <= high;) {
+    var mid = (low + high) >>> 1;
+    var midTag = records[mid].tag;
+    if (midTag === tag) return mid;
+    if (midTag < tag) {
+      low = mid + 1;
     } else {
-      r = a - 1;
+      high = mid - 1;
     }
   }
-  return -t - 1;
+  return -low - 1;
 }
 __name(searchTag, "searchTag");
-function binSearch(i, e) {
-  for (var t = 0, r = i.length - 1; t <= r;) {
-    var a = (t + r) >>> 1;
-    var s = i[a];
-    if (s === e) return a;
-    if (s < e) {
-      t = a + 1;
+function binSearch(values, target) {
+  for (var low = 0, high = values.length - 1; low <= high;) {
+    var mid = (low + high) >>> 1;
+    var midValue = values[mid];
+    if (midValue === target) return mid;
+    if (midValue < target) {
+      low = mid + 1;
     } else {
-      r = a - 1;
+      high = mid - 1;
     }
   }
-  return -t - 1;
+  return -low - 1;
 }
 __name(binSearch, "binSearch");
-function searchRange(i, e) {
-  for (var t, r = 0, a = i.length - 1; r <= a;) {
-    var s = (r + a) >>> 1;
-    t = i[s];
-    var o = t.start;
-    if (o === e) return t;
-    if (o < e) {
-      r = s + 1;
+function searchRange(ranges, glyphId) {
+  for (var range, low = 0, high = ranges.length - 1; low <= high;) {
+    var mid = (low + high) >>> 1;
+    range = ranges[mid];
+    var start = range.start;
+    if (start === glyphId) return range;
+    if (start < glyphId) {
+      low = mid + 1;
     } else {
-      a = s - 1;
+      high = mid - 1;
     }
   }
-  if (r > 0) {
-    t = i[r - 1];
-    return e > t.end ? 0 : t;
+  if (low > 0) {
+    range = ranges[low - 1];
+    return glyphId > range.end ? 0 : range;
   }
 }
 __name(searchRange, "searchRange");
@@ -53,141 +53,148 @@ __name(Layout, "Layout");
 Layout.prototype = {
   searchTag: searchTag,
   binSearch: binSearch,
-  getTable: __name(function (i) {
-    var e = this.font.tables[this.tableName];
-    if (!e && i) {
-      e = this.font.tables[this.tableName] = this.createDefaultTable();
+  getTable: __name(function (create) {
+    var layoutTable = this.font.tables[this.tableName];
+    if (!layoutTable && create) {
+      layoutTable = this.font.tables[this.tableName] = this.createDefaultTable();
     }
-    return e;
+    return layoutTable;
   }, "getTable"),
   getScriptNames: __name(function () {
     var table = this.getTable();
     return table
-      ? table.scripts.map(function (e) {
-          return e.tag;
+      ? table.scripts.map(function (script) {
+          return script.tag;
         })
       : [];
   }, "getScriptNames"),
   getDefaultScriptName: __name(function () {
     var table = this.getTable();
     if (table) {
-      for (var e = false, i = 0; i < table.scripts.length; i++) {
-        var r = table.scripts[i].tag;
-        if (r === "DFLT") return r;
-        if (r === "latn") {
-          e = true;
+      for (var hasLatn = false, i = 0; i < table.scripts.length; i++) {
+        var tag = table.scripts[i].tag;
+        if (tag === "DFLT") return tag;
+        if (tag === "latn") {
+          hasLatn = true;
         }
       }
-      if (e) return "latn";
+      if (hasLatn) return "latn";
     }
   }, "getDefaultScriptName"),
-  getScriptTable: __name(function (i, e) {
-    var table = this.getTable(e);
+  getScriptTable: __name(function (scriptTag, create) {
+    var table = this.getTable(create);
     if (table) {
-      i = i || "DFLT";
+      scriptTag = scriptTag || "DFLT";
       var scripts = table.scripts;
-      var a = searchTag(table.scripts, i);
-      if (a >= 0) return scripts[a].script;
-      if (e) {
-        var s = {
-          tag: i,
+      var index = searchTag(table.scripts, scriptTag);
+      if (index >= 0) return scripts[index].script;
+      if (create) {
+        var scriptRecord = {
+          tag: scriptTag,
           script: { defaultLangSys: { reserved: 0, reqFeatureIndex: 65535, featureIndexes: [] }, langSysRecords: [] },
         };
-        scripts.splice(-1 - a, 0, s);
-        return s.script;
+        scripts.splice(-1 - index, 0, scriptRecord);
+        return scriptRecord.script;
       }
     }
   }, "getScriptTable"),
-  getLangSysTable: __name(function (i, e, t) {
-    var scriptTable = this.getScriptTable(i, t);
+  getLangSysTable: __name(function (scriptTag, langTag, create) {
+    var scriptTable = this.getScriptTable(scriptTag, create);
     if (scriptTable) {
-      if (!e || e === "dflt" || e === "DFLT") return scriptTable.defaultLangSys;
-      var a = searchTag(scriptTable.langSysRecords, e);
-      if (a >= 0) return scriptTable.langSysRecords[a].langSys;
-      if (t) {
-        var s = { tag: e, langSys: { reserved: 0, reqFeatureIndex: 65535, featureIndexes: [] } };
-        scriptTable.langSysRecords.splice(-1 - a, 0, s);
-        return s.langSys;
+      if (!langTag || langTag === "dflt" || langTag === "DFLT") return scriptTable.defaultLangSys;
+      var index = searchTag(scriptTable.langSysRecords, langTag);
+      if (index >= 0) return scriptTable.langSysRecords[index].langSys;
+      if (create) {
+        var langSysRecord = { tag: langTag, langSys: { reserved: 0, reqFeatureIndex: 65535, featureIndexes: [] } };
+        scriptTable.langSysRecords.splice(-1 - index, 0, langSysRecord);
+        return langSysRecord.langSys;
       }
     }
   }, "getLangSysTable"),
-  getFeatureTable: __name(function (i, e, t, r) {
-    var langSysTable = this.getLangSysTable(i, e, r);
+  getFeatureTable: __name(function (scriptTag, langTag, featureTag, create) {
+    var langSysTable = this.getLangSysTable(scriptTag, langTag, create);
     if (langSysTable) {
       for (
-        var s,
+        var featureRecord,
           featureIndexes = langSysTable.featureIndexes,
           features = this.font.tables[this.tableName].features,
-          c = 0;
-        c < featureIndexes.length;
-        c++
+          i = 0;
+        i < featureIndexes.length;
+        i++
       )
-        if (((s = features[featureIndexes[c]]), s.tag === t)) return s.feature;
-      if (r) {
+        if (((featureRecord = features[featureIndexes[i]]), featureRecord.tag === featureTag))
+          return featureRecord.feature;
+      if (create) {
         var length = features.length;
-        check.assert(length === 0 || t >= features[length - 1].tag, "Features must be added in alphabetical order.");
-        s = { tag: t, feature: { params: 0, lookupListIndexes: [] } };
-        features.push(s);
+        check.assert(
+          length === 0 || featureTag >= features[length - 1].tag,
+          "Features must be added in alphabetical order.",
+        );
+        featureRecord = { tag: featureTag, feature: { params: 0, lookupListIndexes: [] } };
+        features.push(featureRecord);
         featureIndexes.push(length);
-        return s.feature;
+        return featureRecord.feature;
       }
     }
   }, "getFeatureTable"),
-  getLookupTables: __name(function (i, e, t, r, a) {
-    var featureTable = this.getFeatureTable(i, e, t, a);
-    var o = [];
+  getLookupTables: __name(function (scriptTag, langTag, featureTag, lookupType, create) {
+    var featureTable = this.getFeatureTable(scriptTag, langTag, featureTag, create);
+    var lookupTables = [];
     if (featureTable) {
       for (
-        var d,
+        var lookup,
           lookupListIndexes = featureTable.lookupListIndexes,
           lookups = this.font.tables[this.tableName].lookups,
-          l = 0;
-        l < lookupListIndexes.length;
-        l++
+          i = 0;
+        i < lookupListIndexes.length;
+        i++
       ) {
-        d = lookups[lookupListIndexes[l]];
-        if (d.lookupType === r) {
-          o.push(d);
+        lookup = lookups[lookupListIndexes[i]];
+        if (lookup.lookupType === lookupType) {
+          lookupTables.push(lookup);
         }
       }
-      if (o.length === 0 && a) {
-        d = { lookupType: r, lookupFlag: 0, subtables: [], markFilteringSet: void 0 };
+      if (lookupTables.length === 0 && create) {
+        lookup = { lookupType, lookupFlag: 0, subtables: [], markFilteringSet: void 0 };
         var length = lookups.length;
-        lookups.push(d);
+        lookups.push(lookup);
         lookupListIndexes.push(length);
-        return [d];
+        return [lookup];
       }
     }
-    return o;
+    return lookupTables;
   }, "getLookupTables"),
-  getGlyphClass: __name(function (i, e) {
-    switch (i.format) {
+  getGlyphClass: __name(function (classDef, glyphId) {
+    switch (classDef.format) {
       case 1:
-        return i.startGlyph <= e && e < i.startGlyph + i.classes.length ? i.classes[e - i.startGlyph] : 0;
+        return classDef.startGlyph <= glyphId && glyphId < classDef.startGlyph + classDef.classes.length
+          ? classDef.classes[glyphId - classDef.startGlyph]
+          : 0;
       case 2:
-        var t = searchRange(i.ranges, e);
-        return t ? t.classId : 0;
+        var range = searchRange(classDef.ranges, glyphId);
+        return range ? range.classId : 0;
     }
   }, "getGlyphClass"),
-  getCoverageIndex: __name(function (i, e) {
-    switch (i.format) {
+  getCoverageIndex: __name(function (coverage, glyphId) {
+    switch (coverage.format) {
       case 1:
-        var t = binSearch(i.glyphs, e);
-        return t >= 0 ? t : -1;
+        var index = binSearch(coverage.glyphs, glyphId);
+        return index >= 0 ? index : -1;
       case 2:
-        var r = searchRange(i.ranges, e);
-        return r ? r.index + e - r.start : -1;
+        var range = searchRange(coverage.ranges, glyphId);
+        return range ? range.index + glyphId - range.start : -1;
     }
   }, "getCoverageIndex"),
-  expandCoverage: __name(function (i) {
-    if (i.format === 1) return i.glyphs;
-    for (var e = [], ranges = i.ranges, r = 0; r < ranges.length; r++)
-      for (var a = ranges[r], s = a.start, o = a.end, d = s; d <= o; d++) e.push(d);
-    return e;
+  expandCoverage: __name(function (coverage) {
+    if (coverage.format === 1) return coverage.glyphs;
+    for (var glyphs = [], ranges = coverage.ranges, i = 0; i < ranges.length; i++)
+      for (var range = ranges[i], start = range.start, end = range.end, glyphId = start; glyphId <= end; glyphId++)
+        glyphs.push(glyphId);
+    return glyphs;
   }, "expandCoverage"),
 };
-function Position(i) {
-  Layout.call(this, i, "gpos");
+function Position(font) {
+  Layout.call(this, font, "gpos");
 }
 __name(Position, "Position");
 Position.prototype = Layout.prototype;
@@ -195,50 +202,50 @@ Position.prototype.init = function () {
   var defaultScriptName = this.getDefaultScriptName();
   this.defaultKerningTables = this.getKerningTables(defaultScriptName);
 };
-Position.prototype.getKerningValue = function (i, e, t) {
-  for (var r = 0; r < i.length; r++)
-    for (var a = i[r].subtables, s = 0; s < a.length; s++) {
-      var o = a[s];
-      var d = this.getCoverageIndex(o.coverage, e);
-      if (!(d < 0))
-        switch (o.posFormat) {
+Position.prototype.getKerningValue = function (kerningLookups, leftGlyph, rightGlyph) {
+  for (var i = 0; i < kerningLookups.length; i++)
+    for (var subtables = kerningLookups[i].subtables, s = 0; s < subtables.length; s++) {
+      var subtable = subtables[s];
+      var coverageIndex = this.getCoverageIndex(subtable.coverage, leftGlyph);
+      if (!(coverageIndex < 0))
+        switch (subtable.posFormat) {
           case 1:
-            for (var c = o.pairSets[d], f = 0; f < c.length; f++) {
-              var l = c[f];
-              if (l.secondGlyph === t) return (l.value1 && l.value1.xAdvance) || 0;
+            for (var pairSet = subtable.pairSets[coverageIndex], f = 0; f < pairSet.length; f++) {
+              var pair = pairSet[f];
+              if (pair.secondGlyph === rightGlyph) return (pair.value1 && pair.value1.xAdvance) || 0;
             }
             break;
           case 2:
-            var b = this.getGlyphClass(o.classDef1, e);
-            var _ = this.getGlyphClass(o.classDef2, t);
-            var u = o.classRecords[b][_];
-            return (u.value1 && u.value1.xAdvance) || 0;
+            var class1 = this.getGlyphClass(subtable.classDef1, leftGlyph);
+            var class2 = this.getGlyphClass(subtable.classDef2, rightGlyph);
+            var classRecord = subtable.classRecords[class1][class2];
+            return (classRecord.value1 && classRecord.value1.xAdvance) || 0;
         }
     }
   return 0;
 };
-Position.prototype.getKerningTables = function (i, e) {
-  if (this.font.tables.gpos) return this.getLookupTables(i, e, "kern", 2);
+Position.prototype.getKerningTables = function (scriptTag, langTag) {
+  if (this.font.tables.gpos) return this.getLookupTables(scriptTag, langTag, "kern", 2);
 };
-function Substitution(i) {
-  Layout.call(this, i, "gsub");
+function Substitution(font) {
+  Layout.call(this, font, "gsub");
 }
 __name(Substitution, "Substitution");
-function arraysEqual(i, e) {
-  var length = i.length;
-  if (length !== e.length) return false;
-  for (var r = 0; r < length; r++) if (i[r] !== e[r]) return false;
+function arraysEqual(first, second) {
+  var length = first.length;
+  if (length !== second.length) return false;
+  for (var i = 0; i < length; i++) if (first[i] !== second[i]) return false;
   return true;
 }
 __name(arraysEqual, "arraysEqual");
-function getSubstFormat(i, e, t) {
-  for (var subtables = i.subtables, a = 0; a < subtables.length; a++) {
-    var s = subtables[a];
-    if (s.substFormat === e) return s;
+function getSubstFormat(lookupTable, substFormat, defaultSubtable) {
+  for (var subtables = lookupTable.subtables, i = 0; i < subtables.length; i++) {
+    var subtable = subtables[i];
+    if (subtable.substFormat === substFormat) return subtable;
   }
-  if (t) {
-    subtables.push(t);
-    return t;
+  if (defaultSubtable) {
+    subtables.push(defaultSubtable);
+    return defaultSubtable;
   }
 }
 __name(getSubstFormat, "getSubstFormat");
@@ -256,405 +263,480 @@ Substitution.prototype.createDefaultTable = function () {
     lookups: [],
   };
 };
-Substitution.prototype.getSingle = function (i, e, t) {
-  for (var r = [], lookupTables = this.getLookupTables(e, t, i, 1), s = 0; s < lookupTables.length; s++)
-    for (var o = lookupTables[s].subtables, d = 0; d < o.length; d++) {
-      var c = o[d];
-      var f = this.expandCoverage(c.coverage);
+Substitution.prototype.getSingle = function (featureTag, scriptTag, langTag) {
+  for (
+    var substitutions = [], lookupTables = this.getLookupTables(scriptTag, langTag, featureTag, 1), i = 0;
+    i < lookupTables.length;
+    i++
+  )
+    for (var subtables = lookupTables[i].subtables, d = 0; d < subtables.length; d++) {
+      var subtable = subtables[d];
+      var glyphs = this.expandCoverage(subtable.coverage);
       var l = void 0;
-      if (c.substFormat === 1) {
-        var b = c.deltaGlyphId;
-        for (l = 0; l < f.length; l++) {
-          var _ = f[l];
-          r.push({ sub: _, by: _ + b });
+      if (subtable.substFormat === 1) {
+        var deltaGlyphId = subtable.deltaGlyphId;
+        for (l = 0; l < glyphs.length; l++) {
+          var glyphId = glyphs[l];
+          substitutions.push({ sub: glyphId, by: glyphId + deltaGlyphId });
         }
       } else {
-        var u = c.substitute;
-        for (l = 0; l < f.length; l++) r.push({ sub: f[l], by: u[l] });
+        var substitute = subtable.substitute;
+        for (l = 0; l < glyphs.length; l++) substitutions.push({ sub: glyphs[l], by: substitute[l] });
       }
     }
-  return r;
+  return substitutions;
 };
-Substitution.prototype.getMultiple = function (i, e, t) {
-  for (var r = [], lookupTables = this.getLookupTables(e, t, i, 2), s = 0; s < lookupTables.length; s++)
-    for (var o = lookupTables[s].subtables, d = 0; d < o.length; d++) {
-      var c = o[d];
-      var f = this.expandCoverage(c.coverage);
+Substitution.prototype.getMultiple = function (featureTag, scriptTag, langTag) {
+  for (
+    var substitutions = [], lookupTables = this.getLookupTables(scriptTag, langTag, featureTag, 2), i = 0;
+    i < lookupTables.length;
+    i++
+  )
+    for (var subtables = lookupTables[i].subtables, d = 0; d < subtables.length; d++) {
+      var subtable = subtables[d];
+      var glyphs = this.expandCoverage(subtable.coverage);
       var l = void 0;
-      for (l = 0; l < f.length; l++) {
-        var b = f[l];
-        var _ = c.sequences[l];
-        r.push({ sub: b, by: _ });
+      for (l = 0; l < glyphs.length; l++) {
+        var glyphId = glyphs[l];
+        var sequence = subtable.sequences[l];
+        substitutions.push({ sub: glyphId, by: sequence });
       }
     }
-  return r;
+  return substitutions;
 };
-Substitution.prototype.getAlternates = function (i, e, t) {
-  for (var r = [], lookupTables = this.getLookupTables(e, t, i, 3), s = 0; s < lookupTables.length; s++)
-    for (var o = lookupTables[s].subtables, d = 0; d < o.length; d++)
-      for (var c = o[d], f = this.expandCoverage(c.coverage), l = c.alternateSets, b = 0; b < f.length; b++)
-        r.push({ sub: f[b], by: l[b] });
-  return r;
+Substitution.prototype.getAlternates = function (featureTag, scriptTag, langTag) {
+  for (
+    var substitutions = [], lookupTables = this.getLookupTables(scriptTag, langTag, featureTag, 3), i = 0;
+    i < lookupTables.length;
+    i++
+  )
+    for (var subtables = lookupTables[i].subtables, d = 0; d < subtables.length; d++)
+      for (
+        var subtable = subtables[d],
+          glyphs = this.expandCoverage(subtable.coverage),
+          alternateSets = subtable.alternateSets,
+          b = 0;
+        b < glyphs.length;
+        b++
+      )
+        substitutions.push({ sub: glyphs[b], by: alternateSets[b] });
+  return substitutions;
 };
-Substitution.prototype.getLigatures = function (i, e, t) {
-  for (var r = [], lookupTables = this.getLookupTables(e, t, i, 4), s = 0; s < lookupTables.length; s++)
-    for (var o = lookupTables[s].subtables, d = 0; d < o.length; d++)
-      for (var c = o[d], f = this.expandCoverage(c.coverage), l = c.ligatureSets, b = 0; b < f.length; b++)
-        for (var _ = f[b], u = l[b], p = 0; p < u.length; p++) {
-          var m = u[p];
-          r.push({ sub: [_].concat(m.components), by: m.ligGlyph });
+Substitution.prototype.getLigatures = function (featureTag, scriptTag, langTag) {
+  for (
+    var substitutions = [], lookupTables = this.getLookupTables(scriptTag, langTag, featureTag, 4), i = 0;
+    i < lookupTables.length;
+    i++
+  )
+    for (var subtables = lookupTables[i].subtables, d = 0; d < subtables.length; d++)
+      for (
+        var subtable = subtables[d],
+          glyphs = this.expandCoverage(subtable.coverage),
+          ligatureSets = subtable.ligatureSets,
+          b = 0;
+        b < glyphs.length;
+        b++
+      )
+        for (var firstGlyph = glyphs[b], ligatureSet = ligatureSets[b], p = 0; p < ligatureSet.length; p++) {
+          var ligature = ligatureSet[p];
+          substitutions.push({ sub: [firstGlyph].concat(ligature.components), by: ligature.ligGlyph });
         }
-  return r;
+  return substitutions;
 };
-Substitution.prototype.addSingle = function (i, e, t, r) {
-  var a = this.getLookupTables(t, r, i, 1, true)[0];
-  var substFormat = getSubstFormat(a, 2, { substFormat: 2, coverage: { format: 1, glyphs: [] }, substitute: [] });
+Substitution.prototype.addSingle = function (featureTag, substitution, scriptTag, langTag) {
+  var lookupTable = this.getLookupTables(scriptTag, langTag, featureTag, 1, true)[0];
+  var substFormat = getSubstFormat(lookupTable, 2, {
+    substFormat: 2,
+    coverage: { format: 1, glyphs: [] },
+    substitute: [],
+  });
   check.assert(
     substFormat.coverage.format === 1,
     "Single: unable to modify coverage table format " + substFormat.coverage.format,
   );
-  var sub = e.sub;
-  var d = this.binSearch(substFormat.coverage.glyphs, sub);
-  if (d < 0) {
-    d = -1 - d;
-    substFormat.coverage.glyphs.splice(d, 0, sub);
-    substFormat.substitute.splice(d, 0, 0);
+  var sub = substitution.sub;
+  var index = this.binSearch(substFormat.coverage.glyphs, sub);
+  if (index < 0) {
+    index = -1 - index;
+    substFormat.coverage.glyphs.splice(index, 0, sub);
+    substFormat.substitute.splice(index, 0, 0);
   }
-  substFormat.substitute[d] = e.by;
+  substFormat.substitute[index] = substitution.by;
 };
-Substitution.prototype.addMultiple = function (i, e, t, r) {
-  check.assert(e.by instanceof Array && e.by.length > 1, 'Multiple: "by" must be an array of two or more ids');
-  var a = this.getLookupTables(t, r, i, 2, true)[0];
-  var substFormat = getSubstFormat(a, 1, { substFormat: 1, coverage: { format: 1, glyphs: [] }, sequences: [] });
+Substitution.prototype.addMultiple = function (featureTag, substitution, scriptTag, langTag) {
+  check.assert(
+    substitution.by instanceof Array && substitution.by.length > 1,
+    'Multiple: "by" must be an array of two or more ids',
+  );
+  var lookupTable = this.getLookupTables(scriptTag, langTag, featureTag, 2, true)[0];
+  var substFormat = getSubstFormat(lookupTable, 1, {
+    substFormat: 1,
+    coverage: { format: 1, glyphs: [] },
+    sequences: [],
+  });
   check.assert(
     substFormat.coverage.format === 1,
     "Multiple: unable to modify coverage table format " + substFormat.coverage.format,
   );
-  var sub = e.sub;
-  var d = this.binSearch(substFormat.coverage.glyphs, sub);
-  if (d < 0) {
-    d = -1 - d;
-    substFormat.coverage.glyphs.splice(d, 0, sub);
-    substFormat.sequences.splice(d, 0, 0);
+  var sub = substitution.sub;
+  var index = this.binSearch(substFormat.coverage.glyphs, sub);
+  if (index < 0) {
+    index = -1 - index;
+    substFormat.coverage.glyphs.splice(index, 0, sub);
+    substFormat.sequences.splice(index, 0, 0);
   }
-  substFormat.sequences[d] = e.by;
+  substFormat.sequences[index] = substitution.by;
 };
-Substitution.prototype.addAlternate = function (i, e, t, r) {
-  var a = this.getLookupTables(t, r, i, 3, true)[0];
-  var substFormat = getSubstFormat(a, 1, { substFormat: 1, coverage: { format: 1, glyphs: [] }, alternateSets: [] });
+Substitution.prototype.addAlternate = function (featureTag, substitution, scriptTag, langTag) {
+  var lookupTable = this.getLookupTables(scriptTag, langTag, featureTag, 3, true)[0];
+  var substFormat = getSubstFormat(lookupTable, 1, {
+    substFormat: 1,
+    coverage: { format: 1, glyphs: [] },
+    alternateSets: [],
+  });
   check.assert(
     substFormat.coverage.format === 1,
     "Alternate: unable to modify coverage table format " + substFormat.coverage.format,
   );
-  var sub = e.sub;
-  var d = this.binSearch(substFormat.coverage.glyphs, sub);
-  if (d < 0) {
-    d = -1 - d;
-    substFormat.coverage.glyphs.splice(d, 0, sub);
-    substFormat.alternateSets.splice(d, 0, 0);
+  var sub = substitution.sub;
+  var index = this.binSearch(substFormat.coverage.glyphs, sub);
+  if (index < 0) {
+    index = -1 - index;
+    substFormat.coverage.glyphs.splice(index, 0, sub);
+    substFormat.alternateSets.splice(index, 0, 0);
   }
-  substFormat.alternateSets[d] = e.by;
+  substFormat.alternateSets[index] = substitution.by;
 };
-Substitution.prototype.addLigature = function (i, e, t, r) {
-  var a = this.getLookupTables(t, r, i, 4, true)[0];
-  var s = a.subtables[0];
-  if (!s) {
-    s = { substFormat: 1, coverage: { format: 1, glyphs: [] }, ligatureSets: [] };
-    a.subtables[0] = s;
+Substitution.prototype.addLigature = function (featureTag, substitution, scriptTag, langTag) {
+  var lookupTable = this.getLookupTables(scriptTag, langTag, featureTag, 4, true)[0];
+  var subtable = lookupTable.subtables[0];
+  if (!subtable) {
+    subtable = { substFormat: 1, coverage: { format: 1, glyphs: [] }, ligatureSets: [] };
+    lookupTable.subtables[0] = subtable;
   }
-  check.assert(s.coverage.format === 1, "Ligature: unable to modify coverage table format " + s.coverage.format);
-  var o = e.sub[0];
-  var d = e.sub.slice(1);
-  var c = { ligGlyph: e.by, components: d };
-  var f = this.binSearch(s.coverage.glyphs, o);
-  if (f >= 0) {
-    for (var l = s.ligatureSets[f], b = 0; b < l.length; b++) if (arraysEqual(l[b].components, d)) return;
-    l.push(c);
+  check.assert(
+    subtable.coverage.format === 1,
+    "Ligature: unable to modify coverage table format " + subtable.coverage.format,
+  );
+  var firstGlyph = substitution.sub[0];
+  var components = substitution.sub.slice(1);
+  var ligature = { ligGlyph: substitution.by, components };
+  var index = this.binSearch(subtable.coverage.glyphs, firstGlyph);
+  if (index >= 0) {
+    for (var ligatureSet = subtable.ligatureSets[index], i = 0; i < ligatureSet.length; i++)
+      if (arraysEqual(ligatureSet[i].components, components)) return;
+    ligatureSet.push(ligature);
   } else {
-    f = -1 - f;
-    s.coverage.glyphs.splice(f, 0, o);
-    s.ligatureSets.splice(f, 0, [c]);
+    index = -1 - index;
+    subtable.coverage.glyphs.splice(index, 0, firstGlyph);
+    subtable.ligatureSets.splice(index, 0, [ligature]);
   }
 };
-Substitution.prototype.getFeature = function (i, e, t) {
-  if (/ss\d\d/.test(i)) return this.getSingle(i, e, t);
-  switch (i) {
+Substitution.prototype.getFeature = function (featureTag, scriptTag, langTag) {
+  if (/ss\d\d/.test(featureTag)) return this.getSingle(featureTag, scriptTag, langTag);
+  switch (featureTag) {
     case "aalt":
     case "salt":
-      return this.getSingle(i, e, t).concat(this.getAlternates(i, e, t));
+      return this.getSingle(featureTag, scriptTag, langTag).concat(this.getAlternates(featureTag, scriptTag, langTag));
     case "dlig":
     case "liga":
     case "rlig":
-      return this.getLigatures(i, e, t);
+      return this.getLigatures(featureTag, scriptTag, langTag);
     case "ccmp":
-      return this.getMultiple(i, e, t).concat(this.getLigatures(i, e, t));
+      return this.getMultiple(featureTag, scriptTag, langTag).concat(this.getLigatures(featureTag, scriptTag, langTag));
     case "stch":
-      return this.getMultiple(i, e, t);
+      return this.getMultiple(featureTag, scriptTag, langTag);
   }
 };
-Substitution.prototype.add = function (i, e, t, r) {
-  if (/ss\d\d/.test(i)) return this.addSingle(i, e, t, r);
-  switch (i) {
+Substitution.prototype.add = function (featureTag, substitution, scriptTag, langTag) {
+  if (/ss\d\d/.test(featureTag)) return this.addSingle(featureTag, substitution, scriptTag, langTag);
+  switch (featureTag) {
     case "aalt":
     case "salt":
-      return typeof e.by == "number" ? this.addSingle(i, e, t, r) : this.addAlternate(i, e, t, r);
+      return typeof substitution.by == "number"
+        ? this.addSingle(featureTag, substitution, scriptTag, langTag)
+        : this.addAlternate(featureTag, substitution, scriptTag, langTag);
     case "dlig":
     case "liga":
     case "rlig":
-      return this.addLigature(i, e, t, r);
+      return this.addLigature(featureTag, substitution, scriptTag, langTag);
     case "ccmp":
-      return e.by instanceof Array ? this.addMultiple(i, e, t, r) : this.addLigature(i, e, t, r);
+      return substitution.by instanceof Array
+        ? this.addMultiple(featureTag, substitution, scriptTag, langTag)
+        : this.addLigature(featureTag, substitution, scriptTag, langTag);
   }
 };
 function isBrowser() {
   return typeof window < "u";
 }
 __name(isBrowser, "isBrowser");
-function nodeBufferToArrayBuffer(i) {
-  for (var arrayBuffer = new ArrayBuffer(i.length), uint8Array = new Uint8Array(arrayBuffer), r = 0; r < i.length; ++r)
-    uint8Array[r] = i[r];
+function nodeBufferToArrayBuffer(nodeBuffer) {
+  for (
+    var arrayBuffer = new ArrayBuffer(nodeBuffer.length), uint8Array = new Uint8Array(arrayBuffer), i = 0;
+    i < nodeBuffer.length;
+    ++i
+  )
+    uint8Array[i] = nodeBuffer[i];
   return arrayBuffer;
 }
 __name(nodeBufferToArrayBuffer, "nodeBufferToArrayBuffer");
-function arrayBufferToNodeBuffer(i) {
-  for (var buffer = new Buffer(i.byteLength), uint8Array = new Uint8Array(i), r = 0; r < buffer.length; ++r)
-    buffer[r] = uint8Array[r];
+function arrayBufferToNodeBuffer(arrayBuffer) {
+  for (
+    var buffer = new Buffer(arrayBuffer.byteLength), uint8Array = new Uint8Array(arrayBuffer), i = 0;
+    i < buffer.length;
+    ++i
+  )
+    buffer[i] = uint8Array[i];
   return buffer;
 }
 __name(arrayBufferToNodeBuffer, "arrayBufferToNodeBuffer");
-function checkArgument(i, e) {
-  if (!i) throw e;
+function checkArgument(condition, message) {
+  if (!condition) throw message;
 }
 __name(checkArgument, "checkArgument");
-function parseGlyphCoordinate(i, e, t, r, a) {
-  var s;
-  if ((e & r) > 0) {
-    s = i.parseByte();
-    if ((e & a) === 0) {
-      s = -s;
+function parseGlyphCoordinate(parser, flag, previousValue, shortVectorBitMask, sameBitMask) {
+  var value;
+  if ((flag & shortVectorBitMask) > 0) {
+    value = parser.parseByte();
+    if ((flag & sameBitMask) === 0) {
+      value = -value;
     }
-    s = t + s;
+    value = previousValue + value;
   } else {
-    if ((e & a) > 0) {
-      s = t;
+    if ((flag & sameBitMask) > 0) {
+      value = previousValue;
     } else {
-      s = t + i.parseShort();
+      value = previousValue + parser.parseShort();
     }
   }
-  return s;
+  return value;
 }
 __name(parseGlyphCoordinate, "parseGlyphCoordinate");
-function parseGlyph(i, e, t) {
-  var r = new opentypeParse.Parser(e, t);
-  i.numberOfContours = r.parseShort();
-  i._xMin = r.parseShort();
-  i._yMin = r.parseShort();
-  i._xMax = r.parseShort();
-  i._yMax = r.parseShort();
-  var a;
-  var s;
-  if (i.numberOfContours > 0) {
-    for (var o = (i.endPointIndices = []), d = 0; d < i.numberOfContours; d += 1) o.push(r.parseUShort());
-    i.instructionLength = r.parseUShort();
-    i.instructions = [];
-    for (var c = 0; c < i.instructionLength; c += 1) i.instructions.push(r.parseByte());
-    var f = o[o.length - 1] + 1;
-    a = [];
-    for (var l = 0; l < f; l += 1)
-      if (((s = r.parseByte()), a.push(s), (s & 8) > 0))
-        for (var b = r.parseByte(), _ = 0; _ < b; _ += 1) {
-          a.push(s);
+function parseGlyph(glyph, data, start) {
+  var parser = new opentypeParse.Parser(data, start);
+  glyph.numberOfContours = parser.parseShort();
+  glyph._xMin = parser.parseShort();
+  glyph._yMin = parser.parseShort();
+  glyph._xMax = parser.parseShort();
+  glyph._yMax = parser.parseShort();
+  var flags;
+  var flag;
+  if (glyph.numberOfContours > 0) {
+    for (var endPointIndices = (glyph.endPointIndices = []), i = 0; i < glyph.numberOfContours; i += 1)
+      endPointIndices.push(parser.parseUShort());
+    glyph.instructionLength = parser.parseUShort();
+    glyph.instructions = [];
+    for (var c = 0; c < glyph.instructionLength; c += 1) glyph.instructions.push(parser.parseByte());
+    var numberOfCoordinates = endPointIndices[endPointIndices.length - 1] + 1;
+    flags = [];
+    for (var l = 0; l < numberOfCoordinates; l += 1)
+      if (((flag = parser.parseByte()), flags.push(flag), (flag & 8) > 0))
+        for (var repeatCount = parser.parseByte(), _ = 0; _ < repeatCount; _ += 1) {
+          flags.push(flag);
           l += 1;
         }
-    check.argument(a.length === f, "Bad flags.");
-    if (o.length > 0) {
-      var u = [];
-      var p;
-      if (f > 0) {
-        for (var m = 0; m < f; m += 1) {
-          s = a[m];
-          p = {};
-          p.onCurve = !!(s & 1);
-          p.lastPointOfContour = o.indexOf(m) >= 0;
-          u.push(p);
+    check.argument(flags.length === numberOfCoordinates, "Bad flags.");
+    if (endPointIndices.length > 0) {
+      var points = [];
+      var point;
+      if (numberOfCoordinates > 0) {
+        for (var m = 0; m < numberOfCoordinates; m += 1) {
+          flag = flags[m];
+          point = {};
+          point.onCurve = !!(flag & 1);
+          point.lastPointOfContour = endPointIndices.indexOf(m) >= 0;
+          points.push(point);
         }
-        for (var v = 0, w = 0; w < f; w += 1) {
-          s = a[w];
-          p = u[w];
-          p.x = parseGlyphCoordinate(r, s, v, 2, 16);
-          v = p.x;
+        for (var currentX = 0, w = 0; w < numberOfCoordinates; w += 1) {
+          flag = flags[w];
+          point = points[w];
+          point.x = parseGlyphCoordinate(parser, flag, currentX, 2, 16);
+          currentX = point.x;
         }
-        for (var I = 0, C = 0; C < f; C += 1) {
-          s = a[C];
-          p = u[C];
-          p.y = parseGlyphCoordinate(r, s, I, 4, 32);
-          I = p.y;
+        for (var currentY = 0, C = 0; C < numberOfCoordinates; C += 1) {
+          flag = flags[C];
+          point = points[C];
+          point.y = parseGlyphCoordinate(parser, flag, currentY, 4, 32);
+          currentY = point.y;
         }
       }
-      i.points = u;
-    } else i.points = [];
-  } else if (i.numberOfContours === 0) i.points = [];
+      glyph.points = points;
+    } else glyph.points = [];
+  } else if (glyph.numberOfContours === 0) glyph.points = [];
   else {
-    i.isComposite = true;
-    i.points = [];
-    i.components = [];
-    for (var W = true; W;) {
-      a = r.parseUShort();
-      var T = { glyphIndex: r.parseUShort(), xScale: 1, scale01: 0, scale10: 0, yScale: 1, dx: 0, dy: 0 };
-      if ((a & 1) > 0) {
-        if ((a & 2) > 0) {
-          T.dx = r.parseShort();
-          T.dy = r.parseShort();
+    glyph.isComposite = true;
+    glyph.points = [];
+    glyph.components = [];
+    for (var moreComponents = true; moreComponents;) {
+      flags = parser.parseUShort();
+      var component = { glyphIndex: parser.parseUShort(), xScale: 1, scale01: 0, scale10: 0, yScale: 1, dx: 0, dy: 0 };
+      if ((flags & 1) > 0) {
+        if ((flags & 2) > 0) {
+          component.dx = parser.parseShort();
+          component.dy = parser.parseShort();
         } else {
-          T.matchedPoints = [r.parseUShort(), r.parseUShort()];
+          component.matchedPoints = [parser.parseUShort(), parser.parseUShort()];
         }
       } else {
-        if ((a & 2) > 0) {
-          T.dx = r.parseChar();
-          T.dy = r.parseChar();
+        if ((flags & 2) > 0) {
+          component.dx = parser.parseChar();
+          component.dy = parser.parseChar();
         } else {
-          T.matchedPoints = [r.parseByte(), r.parseByte()];
+          component.matchedPoints = [parser.parseByte(), parser.parseByte()];
         }
       }
-      if ((a & 8) > 0) {
-        T.xScale = T.yScale = r.parseF2Dot14();
+      if ((flags & 8) > 0) {
+        component.xScale = component.yScale = parser.parseF2Dot14();
       } else {
-        if ((a & 64) > 0) {
-          T.xScale = r.parseF2Dot14();
-          T.yScale = r.parseF2Dot14();
+        if ((flags & 64) > 0) {
+          component.xScale = parser.parseF2Dot14();
+          component.yScale = parser.parseF2Dot14();
         } else {
-          if ((a & 128) > 0) {
-            T.xScale = r.parseF2Dot14();
-            T.scale01 = r.parseF2Dot14();
-            T.scale10 = r.parseF2Dot14();
-            T.yScale = r.parseF2Dot14();
+          if ((flags & 128) > 0) {
+            component.xScale = parser.parseF2Dot14();
+            component.scale01 = parser.parseF2Dot14();
+            component.scale10 = parser.parseF2Dot14();
+            component.yScale = parser.parseF2Dot14();
           }
         }
       }
-      i.components.push(T);
-      W = !!(a & 32);
+      glyph.components.push(component);
+      moreComponents = !!(flags & 32);
     }
-    if (a & 256) {
-      i.instructionLength = r.parseUShort();
-      i.instructions = [];
-      for (var k = 0; k < i.instructionLength; k += 1) i.instructions.push(r.parseByte());
+    if (flags & 256) {
+      glyph.instructionLength = parser.parseUShort();
+      glyph.instructions = [];
+      for (var k = 0; k < glyph.instructionLength; k += 1) glyph.instructions.push(parser.parseByte());
     }
   }
 }
 __name(parseGlyph, "parseGlyph");
-function transformPoints(i, e) {
-  for (var t = [], r = 0; r < i.length; r += 1) {
-    var a = i[r];
-    var s = {
-      x: e.xScale * a.x + e.scale01 * a.y + e.dx,
-      y: e.scale10 * a.x + e.yScale * a.y + e.dy,
-      onCurve: a.onCurve,
-      lastPointOfContour: a.lastPointOfContour,
+function transformPoints(points, transform) {
+  for (var transformedPoints = [], i = 0; i < points.length; i += 1) {
+    var point = points[i];
+    var transformedPoint = {
+      x: transform.xScale * point.x + transform.scale01 * point.y + transform.dx,
+      y: transform.scale10 * point.x + transform.yScale * point.y + transform.dy,
+      onCurve: point.onCurve,
+      lastPointOfContour: point.lastPointOfContour,
     };
-    t.push(s);
+    transformedPoints.push(transformedPoint);
   }
-  return t;
+  return transformedPoints;
 }
 __name(transformPoints, "transformPoints");
-function getContours(i) {
-  for (var e = [], t = [], r = 0; r < i.length; r += 1) {
-    var a = i[r];
-    t.push(a);
-    if (a.lastPointOfContour) {
-      e.push(t);
-      t = [];
+function getContours(points) {
+  for (var contours = [], currentContour = [], i = 0; i < points.length; i += 1) {
+    var point = points[i];
+    currentContour.push(point);
+    if (point.lastPointOfContour) {
+      contours.push(currentContour);
+      currentContour = [];
     }
   }
-  check.argument(t.length === 0, "There are still points left in the current contour.");
-  return e;
+  check.argument(currentContour.length === 0, "There are still points left in the current contour.");
+  return contours;
 }
 __name(getContours, "getContours");
-function getPath(i) {
+function getPath(points) {
   var path = new Path();
-  if (!i) return path;
-  for (var contours = getContours(i), r = 0; r < contours.length; ++r) {
-    var a = contours[r];
-    var s = null;
-    var o = a[a.length - 1];
-    var d = a[0];
-    if (o.onCurve) path.moveTo(o.x, o.y);
-    else if (d.onCurve) path.moveTo(d.x, d.y);
+  if (!points) return path;
+  for (var contours = getContours(points), i = 0; i < contours.length; ++i) {
+    var contour = contours[i];
+    var previous = null;
+    var current = contour[contour.length - 1];
+    var next = contour[0];
+    if (current.onCurve) path.moveTo(current.x, current.y);
+    else if (next.onCurve) path.moveTo(next.x, next.y);
     else {
-      var c = { x: (o.x + d.x) * 0.5, y: (o.y + d.y) * 0.5 };
-      path.moveTo(c.x, c.y);
+      var midPoint = { x: (current.x + next.x) * 0.5, y: (current.y + next.y) * 0.5 };
+      path.moveTo(midPoint.x, midPoint.y);
     }
-    for (var f = 0; f < a.length; ++f)
-      if (((s = o), (o = d), (d = a[(f + 1) % a.length]), o.onCurve)) path.lineTo(o.x, o.y);
+    for (var f = 0; f < contour.length; ++f)
+      if (((previous = current), (current = next), (next = contour[(f + 1) % contour.length]), current.onCurve))
+        path.lineTo(current.x, current.y);
       else {
-        var l = s;
-        var b = d;
-        if (!s.onCurve) {
-          l = { x: (o.x + s.x) * 0.5, y: (o.y + s.y) * 0.5 };
+        var l = previous;
+        var endPoint = next;
+        if (!previous.onCurve) {
+          l = { x: (current.x + previous.x) * 0.5, y: (current.y + previous.y) * 0.5 };
         }
-        if (!d.onCurve) {
-          b = { x: (o.x + d.x) * 0.5, y: (o.y + d.y) * 0.5 };
+        if (!next.onCurve) {
+          endPoint = { x: (current.x + next.x) * 0.5, y: (current.y + next.y) * 0.5 };
         }
-        path.quadraticCurveTo(o.x, o.y, b.x, b.y);
+        path.quadraticCurveTo(current.x, current.y, endPoint.x, endPoint.y);
       }
     path.closePath();
   }
   return path;
 }
 __name(getPath, "getPath");
-function buildPath(i, e) {
-  if (e.isComposite)
-    for (var t = 0; t < e.components.length; t += 1) {
-      var r = e.components[t];
-      var a = i.get(r.glyphIndex);
-      a.getPath();
-      if (a.points) {
-        var s = void 0;
-        if (r.matchedPoints === void 0) s = transformPoints(a.points, r);
+function buildPath(glyphSet, glyph) {
+  if (glyph.isComposite)
+    for (var i = 0; i < glyph.components.length; i += 1) {
+      var component = glyph.components[i];
+      var componentGlyph = glyphSet.get(component.glyphIndex);
+      componentGlyph.getPath();
+      if (componentGlyph.points) {
+        var transformedPoints = void 0;
+        if (component.matchedPoints === void 0) transformedPoints = transformPoints(componentGlyph.points, component);
         else {
-          if (r.matchedPoints[0] > e.points.length - 1 || r.matchedPoints[1] > a.points.length - 1)
-            throw Error("Matched points out of range in " + e.name);
-          var o = e.points[r.matchedPoints[0]];
-          var d = a.points[r.matchedPoints[1]];
-          var c = { xScale: r.xScale, scale01: r.scale01, scale10: r.scale10, yScale: r.yScale, dx: 0, dy: 0 };
-          d = transformPoints([d], c)[0];
-          c.dx = o.x - d.x;
-          c.dy = o.y - d.y;
-          s = transformPoints(a.points, c);
+          if (
+            component.matchedPoints[0] > glyph.points.length - 1 ||
+            component.matchedPoints[1] > componentGlyph.points.length - 1
+          )
+            throw Error("Matched points out of range in " + glyph.name);
+          var anchorPoint = glyph.points[component.matchedPoints[0]];
+          var componentPoint = componentGlyph.points[component.matchedPoints[1]];
+          var transform = {
+            xScale: component.xScale,
+            scale01: component.scale01,
+            scale10: component.scale10,
+            yScale: component.yScale,
+            dx: 0,
+            dy: 0,
+          };
+          componentPoint = transformPoints([componentPoint], transform)[0];
+          transform.dx = anchorPoint.x - componentPoint.x;
+          transform.dy = anchorPoint.y - componentPoint.y;
+          transformedPoints = transformPoints(componentGlyph.points, transform);
         }
-        e.points = e.points.concat(s);
+        glyph.points = glyph.points.concat(transformedPoints);
       }
     }
-  return getPath(e.points);
+  return getPath(glyph.points);
 }
 __name(buildPath, "buildPath");
-function parseGlyfTableAll(i, e, t, r) {
-  for (var a = new glyphset.GlyphSet(r), s = 0; s < t.length - 1; s += 1) {
-    var o = t[s];
-    var d = t[s + 1];
-    if (o !== d) {
-      a.push(s, glyphset.ttfGlyphLoader(r, s, parseGlyph, i, e + o, buildPath));
+function parseGlyfTableAll(data, start, loca, font) {
+  for (var glyphSet = new glyphset.GlyphSet(font), i = 0; i < loca.length - 1; i += 1) {
+    var offset = loca[i];
+    var nextOffset = loca[i + 1];
+    if (offset !== nextOffset) {
+      glyphSet.push(i, glyphset.ttfGlyphLoader(font, i, parseGlyph, data, start + offset, buildPath));
     } else {
-      a.push(s, glyphset.glyphLoader(r, s));
+      glyphSet.push(i, glyphset.glyphLoader(font, i));
     }
   }
-  return a;
+  return glyphSet;
 }
 __name(parseGlyfTableAll, "parseGlyfTableAll");
-function parseGlyfTableOnLowMemory(i, e, t, r) {
-  var a = new glyphset.GlyphSet(r);
-  r._push = function (s) {
-    var o = t[s];
-    var d = t[s + 1];
-    if (o !== d) {
-      a.push(s, glyphset.ttfGlyphLoader(r, s, parseGlyph, i, e + o, buildPath));
+function parseGlyfTableOnLowMemory(data, start, loca, font) {
+  var glyphSet = new glyphset.GlyphSet(font);
+  font._push = function (index) {
+    var offset = loca[index];
+    var nextOffset = loca[index + 1];
+    if (offset !== nextOffset) {
+      glyphSet.push(index, glyphset.ttfGlyphLoader(font, index, parseGlyph, data, start + offset, buildPath));
     } else {
-      a.push(s, glyphset.glyphLoader(r, s));
+      glyphSet.push(index, glyphset.glyphLoader(font, index));
     }
   };
-  return a;
+  return glyphSet;
 }
 __name(parseGlyfTableOnLowMemory, "parseGlyfTableOnLowMemory");
-function parseGlyfTable(i, e, t, r, a) {
-  return a.lowMemory ? parseGlyfTableOnLowMemory(i, e, t, r) : parseGlyfTableAll(i, e, t, r);
+function parseGlyfTable(data, start, loca, font, options) {
+  return options.lowMemory
+    ? parseGlyfTableOnLowMemory(data, start, loca, font)
+    : parseGlyfTableAll(data, start, loca, font);
 }
 __name(parseGlyfTable, "parseGlyfTable");

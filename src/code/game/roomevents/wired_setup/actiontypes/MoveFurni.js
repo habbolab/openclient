@@ -16,37 +16,50 @@ var MoveFurni = class extends DefaultActionType {
     radioButtonParam2.iconAssetName = "move_0";
     let radioButtonParam3 = new RadioButtonParam(8, "");
     radioButtonParam3.iconAssetName = "move_1";
-    let d = new RadioButtonParam(5, "");
-    d.iconAssetName = "move_2";
-    let c = new RadioButtonParam(9, "");
-    c.iconAssetName = "move_3";
-    let f = new RadioButtonParam(6, "");
-    f.iconAssetName = "move_4";
-    let l = new RadioButtonParam(10, "");
-    l.iconAssetName = "move_5";
-    let b = new RadioButtonParam(7, "");
-    b.iconAssetName = "move_6";
-    let _ = new RadioButtonParam(11, "");
-    _.iconAssetName = "move_7";
-    let u = new RadioButtonParam(2, "");
-    u.iconAssetName = "move_diag";
-    let p = new RadioButtonParam(3, "");
-    p.iconAssetName = "move_vrt";
-    let m = new RadioButtonParam(1, "");
-    m.iconAssetName = "move_rnd";
+    let moveParam2 = new RadioButtonParam(5, "");
+    moveParam2.iconAssetName = "move_2";
+    let moveParam3 = new RadioButtonParam(9, "");
+    moveParam3.iconAssetName = "move_3";
+    let moveParam4 = new RadioButtonParam(6, "");
+    moveParam4.iconAssetName = "move_4";
+    let moveParam5 = new RadioButtonParam(10, "");
+    moveParam5.iconAssetName = "move_5";
+    let moveParam6 = new RadioButtonParam(7, "");
+    moveParam6.iconAssetName = "move_6";
+    let moveParam7 = new RadioButtonParam(11, "");
+    moveParam7.iconAssetName = "move_7";
+    let diagonalParam = new RadioButtonParam(2, "");
+    diagonalParam.iconAssetName = "move_diag";
+    let verticalParam = new RadioButtonParam(3, "");
+    verticalParam.iconAssetName = "move_vrt";
+    let randomParam = new RadioButtonParam(1, "");
+    randomParam.iconAssetName = "move_rnd";
     this._moveGroup = presetManager.createRadioGroup(
-      [radioButtonParam, radioButtonParam2, radioButtonParam3, d, c, f, l, b, _, u, p, m],
+      [
+        radioButtonParam,
+        radioButtonParam2,
+        radioButtonParam3,
+        moveParam2,
+        moveParam3,
+        moveParam4,
+        moveParam5,
+        moveParam6,
+        moveParam7,
+        diagonalParam,
+        verticalParam,
+        randomParam,
+      ],
       null,
       4,
     );
     this._moveGroup.selected = 0;
-    let v = new RadioButtonParam(0, this.l("rotatefurni.0"));
-    let w = new RadioButtonParam(1, this.l("rotatefurni.1"));
-    w.iconAssetName = "rotate_cw";
-    let I = new RadioButtonParam(2, this.l("rotatefurni.2"));
-    I.iconAssetName = "rotate_ccw";
-    let C = new RadioButtonParam(3, this.l("rotatefurni.3"));
-    this._rotateGroup = presetManager.createRadioGroup([v, w, I, C]);
+    let rotateNoneParam = new RadioButtonParam(0, this.l("rotatefurni.0"));
+    let rotateCwParam = new RadioButtonParam(1, this.l("rotatefurni.1"));
+    rotateCwParam.iconAssetName = "rotate_cw";
+    let rotateCcwParam = new RadioButtonParam(2, this.l("rotatefurni.2"));
+    rotateCcwParam.iconAssetName = "rotate_ccw";
+    let rotateParam3 = new RadioButtonParam(3, this.l("rotatefurni.3"));
+    this._rotateGroup = presetManager.createRadioGroup([rotateNoneParam, rotateCwParam, rotateCcwParam, rotateParam3]);
     this._rotateGroup.selected = 0;
     wiredUIBuilder.addElements(
       presetManager.createSection(this.l("movefurni"), this._moveGroup),

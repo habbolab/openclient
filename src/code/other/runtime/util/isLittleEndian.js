@@ -1,4 +1,4 @@
-function isLittleEndian(i) {
-  return i === "littleEndian";
+function isLittleEndian(endianness) {
+  return endianness === "littleEndian";
 }
 __name(isLittleEndian, "isLittleEndian");

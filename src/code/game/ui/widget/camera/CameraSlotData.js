@@ -16,8 +16,8 @@ var CameraSlotData = class {
   getDateTime() {
     return this._date?.getTime() ?? 0;
   }
-  addLeadingZero(e) {
-    let t = e.toString();
-    return t.length === 1 ? `0${t}` : t;
+  addLeadingZero(value) {
+    let text = value.toString();
+    return text.length === 1 ? `0${text}` : text;
   }
 };

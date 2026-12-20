@@ -3,8 +3,8 @@ var SetOnlineIndicatorPreferenceMessageComposer = class {
     __name(this, "SetOnlineIndicatorPreferenceMessageComposer");
   }
   _array = [];
-  constructor(e) {
-    this._array.push(e);
+  constructor(onlineIndicator) {
+    this._array.push(onlineIndicator);
   }
   getMessageArray() {
     return this._array;

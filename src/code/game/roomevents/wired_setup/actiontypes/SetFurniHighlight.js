@@ -48,7 +48,7 @@ var SetFurniHighlight = class SetFurniHighlight extends DefaultActionType {
       "${wiredfurni.params.furni_visualization.audience}",
       this._audienceDropdown,
     );
-    let s = [
+    let typeOptions = [
       new ExpandableDropdownOption(FurniHighlightType.OUTLINE, "${wiredfurni.params.set_furni_highlight.type.0}"),
       new ExpandableDropdownOption(FurniHighlightType.SOFT_GLOW, "${wiredfurni.params.set_furni_highlight.type.1}"),
       new ExpandableDropdownOption(FurniHighlightType.DARKEN, "${wiredfurni.params.set_furni_highlight.type.2}"),
@@ -60,10 +60,10 @@ var SetFurniHighlight = class SetFurniHighlight extends DefaultActionType {
       ),
     ];
     if (!this.hasDarkenLevels) {
-      s.splice(2, 1);
+      typeOptions.splice(2, 1);
     }
     this._highlightTypePicker = presetManager.createDropdown(
-      new DropdownParam("${wiredfurni.params.set_furni_highlight.type}", s, (event) =>
+      new DropdownParam("${wiredfurni.params.set_furni_highlight.type}", typeOptions, (event) =>
         this.onHighlightTypeChanged(event),
       ),
     );
@@ -108,7 +108,10 @@ var SetFurniHighlight = class SetFurniHighlight extends DefaultActionType {
         (event) => this.onAnimationChanged(event),
       ),
     );
-    let f = presetManager.createSection("${wiredfurni.params.set_furni_highlight.animation}", this._animationDropdown);
+    let animationSection = presetManager.createSection(
+      "${wiredfurni.params.set_furni_highlight.animation}",
+      this._animationDropdown,
+    );
     this._easingDropdown = presetManager.createDropdown(
       new DropdownParam("${wiredfurni.params.set_furni_highlight.easing}", [
         new ExpandableDropdownOption(
@@ -138,7 +141,7 @@ var SetFurniHighlight = class SetFurniHighlight extends DefaultActionType {
       this._easingDropdown,
     );
     this._easingSection.disabled = true;
-    wiredUIBuilder.addElements(section, section2, section3, this._colorSection, f, this._easingSection);
+    wiredUIBuilder.addElements(section, section2, section3, this._colorSection, animationSection, this._easingSection);
   }
   onEditStart(triggerable) {
     this._targetUsers = triggerable.getBoolean(6);
@@ -149,24 +152,24 @@ var SetFurniHighlight = class SetFurniHighlight extends DefaultActionType {
     this._audienceDropdown.selectedId = boolean
       ? SetFurniHighlight.AUDIENCE_EVERYONE
       : SetFurniHighlight.AUDIENCE_SELECTED_USERS;
-    let r = triggerable.getInt(1);
-    let a = triggerable.getInt(2);
-    let s = triggerable.getInt(3) >>> 0;
-    if (r === FurniHighlightType.DARKEN && !this.hasDarkenLevels) {
-      r = FurniHighlightType.OUTLINE;
-      a = 0;
-      s = SetFurniHighlight.HIGHLIGHT_COLORS[0];
+    let highlightType = triggerable.getInt(1);
+    let strength = triggerable.getInt(2);
+    let color = triggerable.getInt(3) >>> 0;
+    if (highlightType === FurniHighlightType.DARKEN && !this.hasDarkenLevels) {
+      highlightType = FurniHighlightType.OUTLINE;
+      strength = 0;
+      color = SetFurniHighlight.HIGHLIGHT_COLORS[0];
     }
-    this._highlightTypePicker.selectedId = r;
-    this.updateStrengthOptions(r, r === FurniHighlightType.BRIGHTEN ? a * 2 : a);
-    this.updateColorAvailability(r);
-    this._activeColorPalette.color = s;
-    let o =
+    this._highlightTypePicker.selectedId = highlightType;
+    this.updateStrengthOptions(highlightType, highlightType === FurniHighlightType.BRIGHTEN ? strength * 2 : strength);
+    this.updateColorAvailability(highlightType);
+    this._activeColorPalette.color = color;
+    let animationMode =
       Math.max(FurniHighlightAnimationMode.STEADY, Math.min(triggerable.getInt(4), FurniHighlightAnimationMode.PULSE)) |
       0;
-    this.updateAnimationOptions(r, o);
+    this.updateAnimationOptions(highlightType, animationMode);
     this._easingDropdown.selectedId = triggerable.getInt(5);
-    this.updateHighlightWarning(r);
+    this.updateHighlightWarning(highlightType);
     this.updateEasingAvailability(this._animationDropdown.selectedId);
   }
   readIntParamsFromForm() {
@@ -214,105 +217,113 @@ var SetFurniHighlight = class SetFurniHighlight extends DefaultActionType {
       );
     }
   }
-  updateHighlightWarning(e) {
-    this._highlightWarning.visible = !this._targetUsers && e === FurniHighlightType.COLOR_TINT;
+  updateHighlightWarning(highlightType) {
+    this._highlightWarning.visible = !this._targetUsers && highlightType === FurniHighlightType.COLOR_TINT;
   }
   get darkenLevels() {
     let property = this.roomEvents.getProperty("wired.furni_highlight.darken_levels");
     return (property ?? "0,10,20,30,40,50,60,70,80,90,100").split(",");
   }
   get hasDarkenLevels() {
-    for (let e of this.darkenLevels) if ((Number(e) | 0) > 0) return true;
+    for (let level of this.darkenLevels) if ((Number(level) | 0) > 0) return true;
     return false;
   }
-  updateStrengthOptions(e, t) {
-    e |= 0;
-    t |= 0;
-    if (e === FurniHighlightType.DARKEN) {
+  updateStrengthOptions(highlightType, currentStrength) {
+    highlightType |= 0;
+    currentStrength |= 0;
+    if (highlightType === FurniHighlightType.DARKEN) {
       let darkenLevels = this.darkenLevels;
-      let o = [];
-      let d = Number(darkenLevels[0]) | 0;
+      let darkenOptions = [];
+      let closestLevel = Number(darkenLevels[0]) | 0;
       for (let i = 0; i < darkenLevels.length; i++) {
-        let f = Number(darkenLevels[i]) | 0;
-        o.push(
+        let level = Number(darkenLevels[i]) | 0;
+        darkenOptions.push(
           new ExpandableDropdownOption(
-            f,
-            f === 0 ? "${wiredfurni.params.set_furni_highlight.off}" : this.levelLabel(i),
+            level,
+            level === 0 ? "${wiredfurni.params.set_furni_highlight.off}" : this.levelLabel(i),
           ),
         );
-        if (Math.abs(f - t) < Math.abs(d - t)) {
-          d = f;
+        if (Math.abs(level - currentStrength) < Math.abs(closestLevel - currentStrength)) {
+          closestLevel = level;
         }
       }
-      this._strengthDropdown.reinit(o, d);
+      this._strengthDropdown.reinit(darkenOptions, closestLevel);
       return;
     }
-    if (e === FurniHighlightType.BRIGHTEN) {
+    if (highlightType === FurniHighlightType.BRIGHTEN) {
       this._strengthDropdown.reinit(
         [
           new ExpandableDropdownOption(0, "${wiredfurni.params.set_furni_highlight.off}"),
           new ExpandableDropdownOption(76, "${wiredfurni.params.set_furni_highlight.on}"),
         ],
-        t > 0 ? 76 : 0,
+        currentStrength > 0 ? 76 : 0,
       );
       return;
     }
-    let r = e === FurniHighlightType.COLOR_TINT ? 25 : 100;
-    let a = [];
-    for (let i = 0; i <= 100; i += r)
-      a.push(
+    let step = highlightType === FurniHighlightType.COLOR_TINT ? 25 : 100;
+    let strengthOptions = [];
+    for (let i = 0; i <= 100; i += step)
+      strengthOptions.push(
         new ExpandableDropdownOption(
           i,
           i === 0
             ? "${wiredfurni.params.set_furni_highlight.off}"
-            : r === 100
+            : step === 100
               ? "${wiredfurni.params.set_furni_highlight.on}"
-              : this.levelLabel(i / r),
+              : this.levelLabel(i / step),
         ),
       );
-    this._strengthDropdown.reinit(a, Math.round(Math.max(0, Math.min(100, t)) / r) * r);
+    this._strengthDropdown.reinit(
+      strengthOptions,
+      Math.round(Math.max(0, Math.min(100, currentStrength)) / step) * step,
+    );
   }
-  updateColorAvailability(e) {
+  updateColorAvailability(highlightType) {
     let color = this._activeColorPalette.color;
-    this._activeColorPalette = e === FurniHighlightType.COLOR_TINT ? this._tintColorPalette : this._fullColorPalette;
+    this._activeColorPalette =
+      highlightType === FurniHighlightType.COLOR_TINT ? this._tintColorPalette : this._fullColorPalette;
     this._fullColorPalette.visible = this._activeColorPalette === this._fullColorPalette;
     this._tintColorPalette.visible = this._activeColorPalette === this._tintColorPalette;
     this._activeColorPalette.color = color;
-    this._colorSection.disabled = e === FurniHighlightType.BRIGHTEN || e === FurniHighlightType.DARKEN;
+    this._colorSection.disabled =
+      highlightType === FurniHighlightType.BRIGHTEN || highlightType === FurniHighlightType.DARKEN;
   }
-  levelLabel(e) {
+  levelLabel(level) {
     return this.roomEvents.localization.getLocalizationWithParams(
       "wiredfurni.params.set_furni_highlight.level",
       "",
       "level",
-      String(e | 0),
+      String(level | 0),
     );
   }
-  updateAnimationOptions(e, t) {
-    let r = [];
-    if (e !== FurniHighlightType.BRIGHTEN) {
-      r.push(
+  updateAnimationOptions(highlightType, animationMode) {
+    let animationOptions = [];
+    if (highlightType !== FurniHighlightType.BRIGHTEN) {
+      animationOptions.push(
         new ExpandableDropdownOption(
           FurniHighlightAnimationMode.STEADY,
           "${wiredfurni.params.set_furni_highlight.animation.0}",
         ),
       );
     }
-    r.push(
+    animationOptions.push(
       new ExpandableDropdownOption(
         FurniHighlightAnimationMode.PULSE,
         "${wiredfurni.params.set_furni_highlight.animation.1}",
       ),
     );
-    this._animationDropdown.reinit(r, e === FurniHighlightType.BRIGHTEN ? FurniHighlightAnimationMode.PULSE : t);
+    this._animationDropdown.reinit(
+      animationOptions,
+      highlightType === FurniHighlightType.BRIGHTEN ? FurniHighlightAnimationMode.PULSE : animationMode,
+    );
   }
-  updateEasingAvailability(e) {
-    this._easingSection.disabled = e !== FurniHighlightAnimationMode.STEADY;
+  updateEasingAvailability(animationMode) {
+    this._easingSection.disabled = animationMode !== FurniHighlightAnimationMode.STEADY;
   }
-  isInputSourceDisabled(e, t) {
+  isInputSourceDisabled(selectionIndex, sourceType) {
     return (
-      t === WiredInputSourcePicker.MERGED_SOURCE &&
-      e === 1 &&
+      sourceType === WiredInputSourcePicker.MERGED_SOURCE &&
+      selectionIndex === 1 &&
       this._audienceDropdown.selectedId === SetFurniHighlight.AUDIENCE_EVERYONE
     );
   }
@@ -322,25 +333,27 @@ var SetFurniHighlight = class SetFurniHighlight extends DefaultActionType {
       [-1, 0],
     ];
   }
-  mergedSelectionTitle(e) {
-    return e === 0
+  mergedSelectionTitle(selectionIndex) {
+    return selectionIndex === 0
       ? "wiredfurni.params.sources.merged.title.target"
       : "wiredfurni.params.visualization.visibility_audience";
   }
-  mergedSourceOptions(e) {
-    return e === 0 ? super.mergedSourceOptions(e) : [WiredInputSourcePicker.USER_SOURCE];
+  mergedSourceOptions(selectionIndex) {
+    return selectionIndex === 0 ? super.mergedSourceOptions(selectionIndex) : [WiredInputSourcePicker.USER_SOURCE];
   }
-  hasCustomTypePicker(e) {
-    return e === 1;
+  hasCustomTypePicker(selectionIndex) {
+    return selectionIndex === 1;
   }
-  setMergedType(e, t) {
-    if (e === 0) {
-      this._targetUsers = t === WiredInputSourcePicker.USER_SOURCE;
+  setMergedType(selectionIndex, sourceType) {
+    if (selectionIndex === 0) {
+      this._targetUsers = sourceType === WiredInputSourcePicker.USER_SOURCE;
       this.updateHighlightWarning(this._highlightTypePicker.selectedId);
     }
   }
-  getMergedType(e) {
-    return e === 1 || this._targetUsers ? WiredInputSourcePicker.USER_SOURCE : WiredInputSourcePicker.FURNI_SOURCE;
+  getMergedType(selectionIndex) {
+    return selectionIndex === 1 || this._targetUsers
+      ? WiredInputSourcePicker.USER_SOURCE
+      : WiredInputSourcePicker.FURNI_SOURCE;
   }
   get forceHidePickFurniInstructions() {
     return true;

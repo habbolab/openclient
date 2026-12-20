@@ -1,5 +1,5 @@
-function getXmlDescendants(i, e) {
-  let t = toXmlElement(i);
-  return t == null ? [] : Array.from(t.getElementsByTagName(e));
+function getXmlDescendants(xml, tagName) {
+  let element = toXmlElement(xml);
+  return element == null ? [] : Array.from(element.getElementsByTagName(tagName));
 }
 __name(getXmlDescendants, "getXmlDescendants");

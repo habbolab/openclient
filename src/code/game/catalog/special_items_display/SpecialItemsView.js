@@ -121,9 +121,9 @@ var SpecialItemsView = class SpecialItemsView {
   resetToFirstElement() {
     if ((this._controller?.items.length ?? 0) === 0) return;
     this.selectedPage = 0;
-    let e = this._controller.items[0];
+    let firstItem = this._controller.items[0];
     this._plaqueItemIndex = -1;
-    this.setItemPlaque(e);
+    this.setItemPlaque(firstItem);
     this._targetItemIndex = 0;
     this._isAnimating = false;
     this._rotationPosition = 0;
@@ -135,7 +135,7 @@ var SpecialItemsView = class SpecialItemsView {
     this.markItemVisited(this._targetItemIndex);
   }
   updateRotationAnimation() {
-    for (let e of this._itemViews) e.updateRotation(this._rotationPosition);
+    for (let itemView of this._itemViews) itemView.updateRotation(this._rotationPosition);
   }
   setItemPlaque(abstractSpecialItem) {
     if (abstractSpecialItem.index === this._plaqueItemIndex) return;
@@ -151,13 +151,13 @@ var SpecialItemsView = class SpecialItemsView {
       widget.productInfo = abstractSpecialItem;
     }
   }
-  navigateTo(e, t = false, rotatingBackwards = false) {
-    this._targetItemIndex = e;
-    this.selectedPage = e;
-    this.markItemVisited(e);
-    if (!t) {
+  navigateTo(itemIndex, keepExtraCycles = false, rotatingBackwards = false) {
+    this._targetItemIndex = itemIndex;
+    this.selectedPage = itemIndex;
+    this.markItemVisited(itemIndex);
+    if (!keepExtraCycles) {
       this._extraCycles = 0;
-      rotatingBackwards = this._rotationPosition > e;
+      rotatingBackwards = this._rotationPosition > itemIndex;
     }
     this._rotatingBackwards = rotatingBackwards;
     if (!this._isAnimating) {
@@ -165,49 +165,49 @@ var SpecialItemsView = class SpecialItemsView {
       this._isAnimating = true;
     }
   }
-  update(e) {
+  update(deltaTime) {
     if (!this._isAnimating) return;
     let totalElements = this.totalElements;
     if (totalElements <= 0) {
       this._isAnimating = false;
       return;
     }
-    let r = 1e3 / Math.max(e, 1);
-    let a = this._targetItemIndex - this._rotationPosition;
-    if (a > 0 && this._rotatingBackwards) {
-      a -= totalElements;
+    let framesPerSecond = 1e3 / Math.max(deltaTime, 1);
+    let distance = this._targetItemIndex - this._rotationPosition;
+    if (distance > 0 && this._rotatingBackwards) {
+      distance -= totalElements;
     } else {
-      if (a < 0 && !this._rotatingBackwards) {
-        a += totalElements;
+      if (distance < 0 && !this._rotatingBackwards) {
+        distance += totalElements;
       }
     }
     if ((!this._rotatingBackwards && this._extraCycles > 0) || (this._rotatingBackwards && this._extraCycles < 0)) {
-      a += this._extraCycles * totalElements;
+      distance += this._extraCycles * totalElements;
     }
-    let s = Math.abs(a) * 2;
-    if (s > this._rotationSpeed) {
-      s = this._rotationSpeed * 0.95 + s * 0.05;
+    let targetSpeed = Math.abs(distance) * 2;
+    if (targetSpeed > this._rotationSpeed) {
+      targetSpeed = this._rotationSpeed * 0.95 + targetSpeed * 0.05;
     } else {
-      s = this._rotationSpeed * 0.85 + s * 0.15;
+      targetSpeed = this._rotationSpeed * 0.85 + targetSpeed * 0.15;
     }
-    s = Math.max(0.05, s);
-    let d = s / r;
+    targetSpeed = Math.max(0.05, targetSpeed);
+    let step = targetSpeed / framesPerSecond;
     if (this._rotatingBackwards) {
-      d *= -1;
+      step *= -1;
     }
-    this._rotationSpeed = s;
-    if ((!this._rotatingBackwards && d > a) || (this._rotatingBackwards && d < a)) {
+    this._rotationSpeed = targetSpeed;
+    if ((!this._rotatingBackwards && step > distance) || (this._rotatingBackwards && step < distance)) {
       this._isAnimating = false;
       this._rotationPosition = this._targetItemIndex;
       this._extraCycles = 0;
     } else {
-      this._rotationPosition += d;
+      this._rotationPosition += step;
       if (this._extraCycles !== 0) {
-        let c = a % totalElements;
-        if (this._extraCycles > 0 && !this._rotatingBackwards && d > c) {
+        let wrappedDistance = distance % totalElements;
+        if (this._extraCycles > 0 && !this._rotatingBackwards && step > wrappedDistance) {
           this._extraCycles -= 1;
         } else {
-          if (this._extraCycles < 0 && this._rotatingBackwards && d < c) {
+          if (this._extraCycles < 0 && this._rotatingBackwards && step < wrappedDistance) {
             this._extraCycles += 1;
           }
         }
@@ -274,7 +274,7 @@ var SpecialItemsView = class SpecialItemsView {
   }
   clearPages() {
     this.pageList?.removeListItems();
-    for (let e of this._pages) e.dispose();
+    for (let page of this._pages) page.dispose();
     this._pages = [];
     this._selectedPageButton = null;
   }
@@ -293,18 +293,18 @@ var SpecialItemsView = class SpecialItemsView {
     }
   }
   clearElements() {
-    for (let e of this._itemViews) {
-      if (e.window != null) {
-        this.itemRotation?.removeChild(e.window);
+    for (let itemView of this._itemViews) {
+      if (itemView.window != null) {
+        this.itemRotation?.removeChild(itemView.window);
       }
-      e.dispose();
+      itemView.dispose();
     }
     this._itemViews = [];
   }
   initializeElements() {
     this.clearElements();
-    for (let e of this._controller?.items ?? []) {
-      let specialItemElementView = new SpecialItemElementView(this, e);
+    for (let item of this._controller?.items ?? []) {
+      let specialItemElementView = new SpecialItemElementView(this, item);
       if (specialItemElementView.window != null) {
         this.itemRotation?.addChild(specialItemElementView.window);
       }
@@ -319,11 +319,11 @@ var SpecialItemsView = class SpecialItemsView {
       }
       return;
     }
-    let e = 0;
+    let plaqueFocus = 0;
     if (this._plaqueItemIndex !== -1 && this._plaqueItemIndex < this._itemViews.length) {
-      e = this._itemViews[this._plaqueItemIndex].focusValue;
+      plaqueFocus = this._itemViews[this._plaqueItemIndex].focusValue;
     }
-    if (this._plaqueItemIndex !== this._targetItemIndex && this._plaqueItemIndex !== -1 && e === 0) {
+    if (this._plaqueItemIndex !== this._targetItemIndex && this._plaqueItemIndex !== -1 && plaqueFocus === 0) {
       this._plaqueItemIndex = -1;
     }
     if (
@@ -331,31 +331,31 @@ var SpecialItemsView = class SpecialItemsView {
       this._extraCycles === 0 &&
       this._rotationSpeed < Math.min(2, this.totalElements - 1)
     ) {
-      let t = this._itemViews[this._targetItemIndex];
-      let focusValue = t?.focusValue ?? 0;
-      if (focusValue > e && t != null) {
-        e = focusValue;
-        this.setItemPlaque(t.item);
+      let targetView = this._itemViews[this._targetItemIndex];
+      let focusValue = targetView?.focusValue ?? 0;
+      if (focusValue > plaqueFocus && targetView != null) {
+        plaqueFocus = focusValue;
+        this.setItemPlaque(targetView.item);
       }
     }
-    this.plaqueAndSpotlightBlend = e;
+    this.plaqueAndSpotlightBlend = plaqueFocus;
   }
   set plaqueAndSpotlightBlend(plaqueBlend) {
-    let t = 0.4;
+    let spotlightBlend = 0.4;
     if (plaqueBlend > 0.8) {
-      t = 0.4 + ((plaqueBlend - 0.8) / 0.2) * 0.6;
+      spotlightBlend = 0.4 + ((plaqueBlend - 0.8) / 0.2) * 0.6;
     }
     if (
-      Math.abs(this._spotlightBlend - t) > SpecialItemsView.BLEND_BUFFERING ||
-      (t === 0.4 && this._spotlightBlend !== 0.4) ||
-      (t === 1 && this._spotlightBlend !== 1)
+      Math.abs(this._spotlightBlend - spotlightBlend) > SpecialItemsView.BLEND_BUFFERING ||
+      (spotlightBlend === 0.4 && this._spotlightBlend !== 0.4) ||
+      (spotlightBlend === 1 && this._spotlightBlend !== 1)
     ) {
-      this._spotlightBlend = t;
+      this._spotlightBlend = spotlightBlend;
       if (this.spotlightBaseImg != null) {
-        this.spotlightBaseImg.blend = t;
+        this.spotlightBaseImg.blend = spotlightBlend;
       }
       if (this.spotlightImg != null) {
-        this.spotlightImg.blend = t;
+        this.spotlightImg.blend = spotlightBlend;
       }
     }
     if (!(
@@ -384,19 +384,19 @@ var SpecialItemsView = class SpecialItemsView {
       childByName2.blend = plaqueBlend;
     }
   }
-  set selectedPage(e) {
+  set selectedPage(pageIndex) {
     if (this._selectedPageButton != null) {
       this._selectedPageButton.selected = false;
       this._selectedPageButton = null;
     }
-    if (e >= 0 && e < this._pages.length) {
-      this._selectedPageButton = this._pages[e];
+    if (pageIndex >= 0 && pageIndex < this._pages.length) {
+      this._selectedPageButton = this._pages[pageIndex];
       this._selectedPageButton.selected = true;
     }
   }
-  markItemVisited(e) {
-    if (!(e < 0 || e >= this._visitedItems.length || this._visitedItems[e])) {
-      this._visitedItems[e] = true;
+  markItemVisited(itemIndex) {
+    if (!(itemIndex < 0 || itemIndex >= this._visitedItems.length || this._visitedItems[itemIndex])) {
+      this._visitedItems[itemIndex] = true;
       this._visitedItemCount += 1;
       if (this._visitedItemCount === this._visitedItems.length) {
         this.reevaluateClaimableState();
@@ -458,31 +458,35 @@ var SpecialItemsView = class SpecialItemsView {
   get itemScrollArea() {
     return this._window?.findChildByName("item_scroll_area");
   }
-  onClose = __name((e) => {
+  onClose = __name((event) => {
     this.hide();
   }, "onClose");
-  onClaimClick = __name((e) => {
+  onClaimClick = __name((event) => {
     if ((this._controller?.claimState ?? 0) === SpecialItemsController.CLAIM_STATE_CLAIMABLE) {
       this._controller?.makeClaim();
     }
   }, "onClaimClick");
-  onNextClick = __name((e) => {
-    let t = this._isAnimating && !this._rotatingBackwards;
+  onNextClick = __name((event) => {
+    let wasAnimatingForward = this._isAnimating && !this._rotatingBackwards;
     this.navigateTo((this._targetItemIndex + 1) % this.totalElements, true, false);
     this._extraCycles = Math.max(0, this._extraCycles);
     if (
-      t &&
+      wasAnimatingForward &&
       ((this._rotationPosition > this._targetItemIndex - 1 && this._rotationPosition < this._targetItemIndex) ||
         (this._rotationPosition > this.totalElements - 1 && this._targetItemIndex === 0))
     ) {
       this._extraCycles += 1;
     }
   }, "onNextClick");
-  onPreviousClick = __name((e) => {
-    let t = this._isAnimating && this._rotatingBackwards;
+  onPreviousClick = __name((event) => {
+    let wasAnimatingBackward = this._isAnimating && this._rotatingBackwards;
     this.navigateTo((this._targetItemIndex - 1 + this.totalElements) % this.totalElements, true, true);
     this._extraCycles = Math.min(0, this._extraCycles);
-    if (t && this._rotationPosition > this._targetItemIndex && this._rotationPosition < this._targetItemIndex + 1) {
+    if (
+      wasAnimatingBackward &&
+      this._rotationPosition > this._targetItemIndex &&
+      this._rotationPosition < this._targetItemIndex + 1
+    ) {
       this._extraCycles -= 1;
     }
   }, "onPreviousClick");

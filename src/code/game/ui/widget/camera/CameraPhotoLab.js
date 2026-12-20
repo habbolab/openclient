@@ -21,14 +21,14 @@ var CameraPhotoLab = class CameraPhotoLab {
   _captionText = "";
   _isZoomed = false;
   _disposed = false;
-  static preloadEffects(e, t, localizationManager) {
-    let a = [];
-    let effects = CameraEffect.getEffects(t, localizationManager);
-    for (let o of effects.getValues())
-      if (o.type === CameraEffect.TYPE_COMPOSITE || o.type === CameraEffect.TYPE_FRAME) {
-        a.push(o.name);
+  static preloadEffects(baseUrl, availableEffects, localizationManager) {
+    let fxImageNames = [];
+    let effects = CameraEffect.getEffects(availableEffects, localizationManager);
+    for (let effect of effects.getValues())
+      if (effect.type === CameraEffect.TYPE_COMPOSITE || effect.type === CameraEffect.TYPE_FRAME) {
+        fxImageNames.push(effect.name);
       }
-    CameraFxPreloader.init(e, a);
+    CameraFxPreloader.init(baseUrl, fxImageNames);
   }
   get disposed() {
     return this._disposed;
@@ -85,12 +85,12 @@ var CameraPhotoLab = class CameraPhotoLab {
     if (childByName3 != null) {
       childByName3.width = childByName3.textWidth + CameraPhotoLab.TEXT_WIDTH_MARGIN;
     }
-    let f = this._window?.findChildByName("save_click_catcher");
-    if (f != null) {
+    let saveClickCatcher = this._window?.findChildByName("save_click_catcher");
+    if (saveClickCatcher != null) {
       let flashSprite = new FlashSprite();
       flashSprite.graphics.beginFill(16711680, 0);
-      flashSprite.graphics.drawRect(0, 0, f.width, f.height);
-      f.setDisplayObject(flashSprite);
+      flashSprite.graphics.drawRect(0, 0, saveClickCatcher.width, saveClickCatcher.height);
+      saveClickCatcher.setDisplayObject(flashSprite);
       flashSprite.addEventListener(FlashMouseEvent.CLICK, this.offerSaveAsFile);
     }
     this.buildTypeButtons();
@@ -98,10 +98,10 @@ var CameraPhotoLab = class CameraPhotoLab {
     this._sliderEffectInfo = this._window?.findChildByName("slider_effect_info");
     CameraEffect.resetAllEffects();
   }
-  setCaptionText(e) {
+  setCaptionText(text) {
     let childByName = this._window?.findChildByName("captionInput");
     if (childByName) {
-      childByName.text = e;
+      childByName.text = text;
     }
   }
   show() {
@@ -131,23 +131,23 @@ var CameraPhotoLab = class CameraPhotoLab {
     CameraPhotoLab._purchaseConfirmationDialog?.loadRenderedPhoto(e);
   }
   getEffectDataJson() {
-    let e = [];
+    let effectData = [];
     for (let t of this._effectsByName.getValues())
       if (t.isOn && t.type !== CameraEffect.TYPE_FRAME) {
-        e.push({ name: t.name, alpha: (t.getEffectStrength() * 255) | 0 });
+        effectData.push({ name: t.name, alpha: (t.getEffectStrength() * 255) | 0 });
       }
     for (let t of this._effectsByName.getValues())
       if (t.isOn && t.type === CameraEffect.TYPE_FRAME) {
-        e.push({ name: t.name });
+        effectData.push({ name: t.name });
       }
-    return JSON.stringify(e);
+    return JSON.stringify(effectData);
   }
   getZoom() {
     return this._isZoomed ? 2 : 1;
   }
-  setSelectedFxValue(e) {
+  setSelectedFxValue(value) {
     if (this._selectedEffect != null) {
-      this._selectedEffect.value = e;
+      this._selectedEffect.value = value;
       this.updateSliderEffectInfo();
       this.renderAllEffects();
     }
@@ -167,15 +167,15 @@ var CameraPhotoLab = class CameraPhotoLab {
   }
   buildTypeButtons() {
     if (this._typeButtons.length > 0 || this._window == null || this._itemGrid == null) return;
-    let e = (this._window.margins.left ?? 0) + this._itemGrid.x;
-    let t = 6;
-    let r = 2;
+    let gridLeft = (this._window.margins.left ?? 0) + this._itemGrid.x;
+    let gap = 6;
+    let buttonCount = 2;
     let typeButton = this.createTypeButton(CameraEffect.TYPE_COLORMATRIX, "camera_icon_colorfilter");
-    typeButton.x = e + (this._itemGrid.width - (r * (typeButton.width + t) - t)) / 2;
+    typeButton.x = gridLeft + (this._itemGrid.width - (buttonCount * (typeButton.width + gap) - gap)) / 2;
     typeButton.y = 50;
     this._window.addChild(typeButton);
     let typeButton2 = this.createTypeButton(CameraEffect.TYPE_COMPOSITE, "camera_icon_compositefilter");
-    typeButton2.x = typeButton.right + t;
+    typeButton2.x = typeButton.right + gap;
     typeButton2.y = typeButton.y;
     this._window.addChild(typeButton2);
   }
@@ -185,26 +185,26 @@ var CameraPhotoLab = class CameraPhotoLab {
       setTimeout(() => this.buildFilterButtons(), 200);
       return;
     }
-    let e = 0;
+    let achievementLevel = 0;
     let questEngine = this._widget.handler.roomDesktop?.questEngine;
     if (questEngine != null) {
-      e = questEngine.getAchievementLevel("explore", "ACH_CameraPhotoCount");
-      if (e === 0) {
-        e = questEngine.getAchievementLevel("archive", "ACH_CameraPhotoCount");
+      achievementLevel = questEngine.getAchievementLevel("explore", "ACH_CameraPhotoCount");
+      if (achievementLevel === 0) {
+        achievementLevel = questEngine.getAchievementLevel("archive", "ACH_CameraPhotoCount");
       }
     }
     let effects = CameraEffect.getEffects(
       this._widget.component?.getProperty("camera.available.effects") ?? "",
       this._widget.localizations,
     );
-    for (let s of effects.getValues()) {
-      let fxButton = this.createFxButton(s, this._sourceImage.clone(), e);
+    for (let effect of effects.getValues()) {
+      let fxButton = this.createFxButton(effect, this._sourceImage.clone(), achievementLevel);
       if (fxButton != null) {
-        let d = s.description;
-        if (e < s.achievementLevel) {
-          d = `${this._widget.localizations?.getLocalization("camera.effect.required.level", "camera.effect.required.level") ?? ""} ${s.achievementLevel}`;
+        let tooltipCaption = effect.description;
+        if (achievementLevel < effect.achievementLevel) {
+          tooltipCaption = `${this._widget.localizations?.getLocalization("camera.effect.required.level", "camera.effect.required.level") ?? ""} ${effect.achievementLevel}`;
         }
-        fxButton.toolTipCaption = d;
+        fxButton.toolTipCaption = tooltipCaption;
       }
     }
     let childByName = this._window.findChildByName("slider_container");
@@ -213,30 +213,30 @@ var CameraPhotoLab = class CameraPhotoLab {
     CameraEffect.setMaxValue(this._fxStrengthSlider.getScale());
     this.setFilterType(CameraEffect.TYPE_COLORMATRIX);
   }
-  createTypeButton(e, t) {
+  createTypeButton(type, iconName) {
     let xmlWindow = this._widget?.getXmlWindow("camera_typebutton");
     let childByName = xmlWindow?.findChildByName("icon");
-    let assetByName = this._widget?.windowManager?.assets.getAssetByName(t);
+    let assetByName = this._widget?.windowManager?.assets.getAssetByName(iconName);
     if (childByName != null && assetByName?.content instanceof BitmapData) {
       childByName.bitmap = assetByName.content.clone();
     }
     if (xmlWindow != null) {
-      xmlWindow.name = `typebutton,${e}`;
-      xmlWindow.toolTipCaption = e;
-      this._typeButtons.add(e, xmlWindow);
+      xmlWindow.name = `typebutton,${type}`;
+      xmlWindow.toolTipCaption = type;
+      this._typeButtons.add(type, xmlWindow);
     }
     return xmlWindow;
   }
-  createFxButton(cameraEffect, bitmapData, r) {
+  createFxButton(cameraEffect, bitmapData, achievementLevel) {
     let xmlWindow = this._widget?.getXmlWindow("camera_filterbutton");
     if (xmlWindow == null) return null;
-    if (r >= cameraEffect.achievementLevel) {
+    if (achievementLevel >= cameraEffect.achievementLevel) {
       let childByName = xmlWindow.findChildByName("content");
       if (childByName != null) {
         childByName.bitmap = new BitmapData(Math.max(1, childByName.width), Math.max(1, childByName.height), true, 0);
-        let o = childByName.width / bitmapData.width;
+        let scale = childByName.width / bitmapData.width;
         let flashMatrix = new FlashMatrix();
-        switch ((flashMatrix.scale(o, o), cameraEffect.type)) {
+        switch ((flashMatrix.scale(scale, scale), cameraEffect.type)) {
           case CameraEffect.TYPE_COLORMATRIX:
             bitmapData.applyFilter(
               bitmapData,
@@ -274,10 +274,10 @@ var CameraPhotoLab = class CameraPhotoLab {
     this._effectsByName.setProperty(xmlWindow.name, cameraEffect);
     return xmlWindow;
   }
-  effectButtonClick = __name((e, t) => {
-    if (e.type !== WindowMouseEvent.CLICK) return;
-    if (t.name === "remove_effect_button") {
-      let property = this._effectsByName.getProperty(t.parent?.name ?? "");
+  effectButtonClick = __name((event, target) => {
+    if (event.type !== WindowMouseEvent.CLICK) return;
+    if (target.name === "remove_effect_button") {
+      let property = this._effectsByName.getProperty(target.parent?.name ?? "");
       if (property != null) {
         property.setChosen(false);
         if (this._selectedEffect === property) {
@@ -288,17 +288,17 @@ var CameraPhotoLab = class CameraPhotoLab {
       }
       return;
     }
-    let property = this._effectsByName.getProperty(t.name);
+    let property = this._effectsByName.getProperty(target.name);
     if (property != null) {
       this.setActiveEffect(property);
     }
   }, "effectButtonClick");
-  captionProcedure = __name((e, t) => {
-    if (e.type === WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN) {
-      let r = e;
-      this._captionInputKeyEvents = r.ctrlKey || r.charCode === 0 ? 0 : this._captionInputKeyEvents + 1;
-    } else if (e.type === WindowKeyboardEvent.WINDOW_EVENT_KEY_UP) this._captionInputKeyEvents = 0;
-    else if (e.type === WindowEvent.WINDOW_EVENT_CHANGE) {
+  captionProcedure = __name((event, target) => {
+    if (event.type === WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN) {
+      let keyEvent = event;
+      this._captionInputKeyEvents = keyEvent.ctrlKey || keyEvent.charCode === 0 ? 0 : this._captionInputKeyEvents + 1;
+    } else if (event.type === WindowKeyboardEvent.WINDOW_EVENT_KEY_UP) this._captionInputKeyEvents = 0;
+    else if (event.type === WindowEvent.WINDOW_EVENT_CHANGE) {
       let childByName = this._window?.findChildByName("captionInput");
       if (this._captionInputKeyEvents === 1) {
         this._captionText = childByName?.text ?? "";
@@ -319,7 +319,7 @@ var CameraPhotoLab = class CameraPhotoLab {
     }
     let text = this._window?.findChildByName("captionInput")?.text ?? "";
     CameraPhotoLab._purchaseConfirmationDialog = new PhotoPurchaseConfirmationDialog(this._widget, text);
-    let t = this._widget?.sendPhotoData() ?? false;
+    let photoDataSent = this._widget?.sendPhotoData() ?? false;
     CameraPhotoLab._purchaseConfirmationDialog.setPrices(
       this._widget?.handler.creditPrice ?? 0,
       this._widget?.handler.ducketPrice ?? 0,
@@ -330,41 +330,41 @@ var CameraPhotoLab = class CameraPhotoLab {
       "camera",
       "stories.photo.purchase_dialog_opened",
     );
-    if (!t) {
+    if (!photoDataSent) {
       CameraPhotoLab._purchaseConfirmationDialog.setRenderingFailed();
       this._widget?.windowManager?.alert("${generic.alert.title}", "${camera.alert.too_much_stuff}", 0, null);
     }
     this.hide();
   }
   offerSaveAsFile = __name(() => {
-    let e = this._imageWrapper?.bitmap?.clone();
-    if (e == null) return;
-    let t;
+    let bitmap = this._imageWrapper?.bitmap?.clone();
+    if (bitmap == null) return;
+    let pngBytes;
     try {
-      t = PNGEncoder.encode(e);
+      pngBytes = PNGEncoder.encode(bitmap);
     } finally {
-      e.dispose();
+      bitmap.dispose();
     }
     let date = new Date();
-    let a = `Habbo_${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}_${String(date.getHours()).padStart(2, "0")}-${String(date.getMinutes()).padStart(2, "0")}-${String(date.getSeconds()).padStart(2, "0")}.png`;
+    let fileName = `Habbo_${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}_${String(date.getHours()).padStart(2, "0")}-${String(date.getMinutes()).padStart(2, "0")}-${String(date.getSeconds()).padStart(2, "0")}.png`;
     try {
-      this._file.save(t, a);
+      this._file.save(pngBytes, fileName);
     } catch {}
   }, "offerSaveAsFile");
   logChosenEffects() {
-    for (let e of this._effectsByName.getValues())
-      if (e.isOn) {
+    for (let effect of this._effectsByName.getValues())
+      if (effect.isOn) {
         this._widget?.handler.containerRef?.habboTracking?.trackEventLog(
           "Stories",
           "camera",
           "stories.photo.effect.chosen",
-          e.name,
+          effect.name,
         );
       }
   }
-  windowEventHandler = __name((e, t) => {
-    if (!(this._disposed || this._window == null || e.type !== WindowMouseEvent.CLICK)) {
-      switch (t.name) {
+  windowEventHandler = __name((event, target) => {
+    if (!(this._disposed || this._window == null || event.type !== WindowMouseEvent.CLICK)) {
+      switch (target.name) {
         case "cancel_button":
           this._widget?.startTakingPhoto("effectEditorCancel");
           this.dispose();
@@ -394,8 +394,8 @@ var CameraPhotoLab = class CameraPhotoLab {
           this._selectedEffect?.turnOffHighlight();
           break;
       }
-      if (t.name.indexOf("typebutton") !== -1) {
-        this.setFilterType(t.name.split(",")[1] ?? "");
+      if (target.name.indexOf("typebutton") !== -1) {
+        this.setFilterType(target.name.split(",")[1] ?? "");
       }
     }
   }, "windowEventHandler");
@@ -416,50 +416,50 @@ var CameraPhotoLab = class CameraPhotoLab {
     this.renderAllEffects();
   }
   turnOffOtherEffectsOfSameType(cameraEffect) {
-    for (let t of this._effectsByName.getValues())
-      if (t.type === cameraEffect.type && t !== cameraEffect) {
-        t.setChosen(false);
+    for (let effect of this._effectsByName.getValues())
+      if (effect.type === cameraEffect.type && effect !== cameraEffect) {
+        effect.setChosen(false);
       }
   }
-  setFilterType(e) {
+  setFilterType(type) {
     this._selectedEffect?.turnOffHighlight();
     this._itemGrid?.removeGridItems();
-    for (let t of this._effectsByName.getValues())
-      if (t.type === e && t.button != null) {
-        this._itemGrid?.addGridItem(t.button);
+    for (let effect of this._effectsByName.getValues())
+      if (effect.type === type && effect.button != null) {
+        this._itemGrid?.addGridItem(effect.button);
       }
-    this.highlightSelectedButtonType(e);
+    this.highlightSelectedButtonType(type);
   }
-  highlightSelectedButtonType(e) {
-    for (let t of this._typeButtons.getValues()) {
-      let childByName = t.findChildByName("active_border");
+  highlightSelectedButtonType(type) {
+    for (let typeButton of this._typeButtons.getValues()) {
+      let childByName = typeButton.findChildByName("active_border");
       if (childByName) {
-        childByName.visible = t.name === `typebutton,${e}`;
+        childByName.visible = typeButton.name === `typebutton,${type}`;
       }
     }
   }
   renderAllEffects() {
     if (this._sourceImage == null || this._imageWrapper == null) return;
-    let e = this._sourceImage.clone();
+    let renderedImage = this._sourceImage.clone();
     if (this._isZoomed) {
       let flashMatrix = new FlashMatrix();
       flashMatrix.a = 2;
       flashMatrix.d = 2;
-      flashMatrix.tx = -e.width / 2;
-      flashMatrix.ty = -e.height / 2;
-      let bitmapData = new BitmapData(e.width, e.height);
-      bitmapData.draw(e, flashMatrix);
-      e = bitmapData;
+      flashMatrix.tx = -renderedImage.width / 2;
+      flashMatrix.ty = -renderedImage.height / 2;
+      let bitmapData = new BitmapData(renderedImage.width, renderedImage.height);
+      bitmapData.draw(renderedImage, flashMatrix);
+      renderedImage = bitmapData;
     }
     for (let t of this._effectsByName.getValues())
       if (t.isOn) {
         if (t.type === CameraEffect.TYPE_COLORMATRIX)
-          e.applyFilter(e, e.rect, new FlashPoint(0, 0), t.getColorMatrixFilter());
+          renderedImage.applyFilter(renderedImage, renderedImage.rect, new FlashPoint(0, 0), t.getColorMatrixFilter());
         else if (t.type === CameraEffect.TYPE_COMPOSITE) {
           let image = CameraFxPreloader.getImage(t.name);
           if (image != null) {
             let colorTransform = new ColorTransform(1, 1, 1, t.getEffectStrength());
-            e.draw(image, void 0, colorTransform, t.blendmode ?? BlendMode.NORMAL);
+            renderedImage.draw(image, void 0, colorTransform, t.blendmode ?? BlendMode.NORMAL);
           }
         }
       }
@@ -467,10 +467,10 @@ var CameraPhotoLab = class CameraPhotoLab {
       if (t.isOn && t.type === CameraEffect.TYPE_FRAME) {
         let image = CameraFxPreloader.getImage(t.name);
         if (image != null) {
-          e.draw(image);
+          renderedImage.draw(image);
         }
       }
-    this._imageWrapper.bitmap = e;
+    this._imageWrapper.bitmap = renderedImage;
     this._imageWrapper.invalidate();
   }
 };

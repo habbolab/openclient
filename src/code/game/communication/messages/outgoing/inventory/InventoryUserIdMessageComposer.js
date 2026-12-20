@@ -3,7 +3,7 @@ var InventoryUserIdMessageComposer = class {
     __name(this, "InventoryUserIdMessageComposer");
   }
   _userId = Number.NaN;
-  constructor(e) {}
+  constructor(userId) {}
   getMessageArray() {
     return [this._userId];
   }

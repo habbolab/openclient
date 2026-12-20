@@ -8,38 +8,38 @@ var MenuPreset = class extends WiredUIPreset {
   _spacerTemplate;
   _itemViews;
   _menuAnchor = null;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e, menuAnchor) {
+  setupPreset(menuEntries, menuAnchor) {
     this._menuAnchor = menuAnchor;
     this._container = this._presetWiredStyle.createQuickMenu();
     let menuList = this.menuList;
-    let a = this._container.width - menuList.width;
-    let s = this._container.height - menuList.height;
+    let listWidthOffset = this._container.width - menuList.width;
+    let listHeightOffset = this._container.height - menuList.height;
     this._menuItemTemplate = menuList.removeListItem(menuList.findChildByName("menu_item_template"));
     this._spacerTemplate = menuList.removeListItem(menuList.findChildByName("spacer_template"));
     this._itemViews = [];
-    let o = 0;
-    for (let d of e) {
-      let c = d instanceof MenuItem ? d : null;
-      let f = d instanceof MenuSpacer ? d : null;
-      if (c != null) {
-        let menuItemView = new MenuItemView(this, c);
+    let maxRequestedMinWidth = 0;
+    for (let entry of menuEntries) {
+      let menuItem = entry instanceof MenuItem ? entry : null;
+      let spacer = entry instanceof MenuSpacer ? entry : null;
+      if (menuItem != null) {
+        let menuItemView = new MenuItemView(this, menuItem);
         this._itemViews.push(menuItemView);
         menuList.addListItem(menuItemView.window);
-        if (menuItemView.requestedMinWidth > o) {
-          o = menuItemView.requestedMinWidth;
+        if (menuItemView.requestedMinWidth > maxRequestedMinWidth) {
+          maxRequestedMinWidth = menuItemView.requestedMinWidth;
         }
-      } else if (f != null) {
+      } else if (spacer != null) {
         menuList.addListItem(this._spacerTemplate.clone());
       }
     }
-    this._container.width = o + a + this._presetWiredStyle.menuRightOffset;
-    this._container.height = menuList.height + s;
+    this._container.width = maxRequestedMinWidth + listWidthOffset + this._presetWiredStyle.menuRightOffset;
+    this._container.height = menuList.height + listHeightOffset;
     this._container.addEventListener(WindowEvent.WINDOW_EVENT_DEACTIVATED, this.onDeactivate);
   }
-  onDeactivate = __name((e) => {
+  onDeactivate = __name((event) => {
     this.requestClose();
   }, "onDeactivate");
   requestOpen() {
@@ -56,24 +56,24 @@ var MenuPreset = class extends WiredUIPreset {
     let desktop = this._roomEvents.windowManager.getDesktop(1);
     desktop?.removeChild(this._container);
   }
-  setSelected(e, t) {
-    this._itemViews[e].selected = t;
+  setSelected(index, selected) {
+    this._itemViews[index].selected = selected;
   }
-  getSelected(e) {
-    return this._itemViews[e].selected;
+  getSelected(index) {
+    return this._itemViews[index].selected;
   }
-  setDisabled(e, t) {
-    this._itemViews[e].disabled = t;
+  setDisabled(index, disabled) {
+    this._itemViews[index].disabled = disabled;
   }
-  isItemDisabled(e) {
-    return this._itemViews[e].disabled;
+  isItemDisabled(index) {
+    return this._itemViews[index].disabled;
   }
   get window() {
     return this._container;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._container.width = e;
+  resizeToWidth(expectedWidth) {
+    super.resizeToWidth(expectedWidth);
+    this._container.width = expectedWidth;
   }
   hasStaticWidth() {
     return false;
@@ -87,7 +87,7 @@ var MenuPreset = class extends WiredUIPreset {
   dispose() {
     if (!this.disposed) {
       super.dispose();
-      for (let e of this._itemViews) e.dispose();
+      for (let itemView of this._itemViews) itemView.dispose();
       this._itemViews = null;
       this._container.dispose();
       this._container = null;

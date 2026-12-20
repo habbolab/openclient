@@ -1,6 +1,6 @@
 var RoomWidgetTrophyDataUpdateEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, color, name, date, message, viewType, c = false, f = false) {
-    super(t, c, f);
+  constructor(type, color, name, date, message, viewType, bubbles = false, cancelable = false) {
+    super(type, bubbles, cancelable);
     this.color = color;
     this.name = name;
     this.date = date;

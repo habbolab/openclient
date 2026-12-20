@@ -11,33 +11,36 @@ var PlayTraxSound = class extends DefaultActionType {
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._r21e887347bcd19 = e._r980a8884768755(this.mergedSourceOptions(0), this._r471f253d773a6a.bind(this));
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._r21e887347bcd19 = presetManager._r980a8884768755(
+      this.mergedSourceOptions(0),
+      this._r471f253d773a6a.bind(this),
+    );
     let textParam = new TextParam(TextParam.MODE_MULTILINE);
-    textParam.textColor = t.softTextColor;
-    this._r777db4cfe592b1 = e.createRadioGroup(
+    textParam.textColor = wiredStyle.softTextColor;
+    this._r777db4cfe592b1 = presetManager.createRadioGroup(
       [
         new RadioButtonParam(
           0,
           "${wiredfurni.params.trax_sound.configured}",
           null,
-          e.createText("${wiredfurni.params.trax_sound.pack_required}", textParam),
+          presetManager.createText("${wiredfurni.params.trax_sound.pack_required}", textParam),
         ),
         new RadioButtonParam(1, "${wiredfurni.params.trax_sound.custom_pack}"),
       ],
       this._r4bbe151824f26e.bind(this),
     );
-    this._r6c727d55952ee1 = e.createRadioGroup(
+    this._r6c727d55952ee1 = presetManager.createRadioGroup(
       [
         new RadioButtonParam(0, "${wiredfurni.params.trax_sound.everyone}"),
         new RadioButtonParam(1, "${wiredfurni.params.trax_sound.custom_audience}"),
       ],
       this.onAudienceChanged.bind(this),
     );
-    r.addElements(
+    wiredUIBuilder.addElements(
       this._r21e887347bcd19,
-      e.createSection("${wiredfurni.params.trax_sound.pack_source}", this._r777db4cfe592b1),
-      e.createSection("${wiredfurni.params.trax_sound.audience}", this._r6c727d55952ee1),
+      presetManager.createSection("${wiredfurni.params.trax_sound.pack_source}", this._r777db4cfe592b1),
+      presetManager.createSection("${wiredfurni.params.trax_sound.audience}", this._r6c727d55952ee1),
     );
   }
   onEditStart(event) {
@@ -86,25 +89,25 @@ var PlayTraxSound = class extends DefaultActionType {
   mergedSelections() {
     return [[1, 1]];
   }
-  mergedSelectionTitle(e) {
+  mergedSelectionTitle(mergedIndex) {
     return "wiredfurni.params.sources.merged.title.variables_reference";
   }
-  setMergedType(e, t) {
-    this._r21e887347bcd19.operand.target = t;
+  setMergedType(mergedIndex, sourceType) {
+    this._r21e887347bcd19.operand.target = sourceType;
   }
-  getMergedType(e) {
+  getMergedType(mergedIndex) {
     return this._r21e887347bcd19.operand.target;
   }
-  getCustomSourcesForMergedType(e) {
+  getCustomSourcesForMergedType(mergedIndex) {
     return [VariableExtraSourceTypes.GLOBAL_SOURCE, VariableExtraSourceTypes.CONTEXT_SOURCE];
   }
-  hasCustomTypePicker(e) {
+  hasCustomTypePicker(mergedIndex) {
     return true;
   }
-  isInputSourceDisabled(e, t) {
-    return t === WiredInputSourcePicker.MERGED_SOURCE
+  isInputSourceDisabled(mergedIndex, sourceType) {
+    return sourceType === WiredInputSourcePicker.MERGED_SOURCE
       ? this._r21e887347bcd19.operand.isSourcePickingDisabled()
-      : t === WiredInputSourcePicker.FURNI_SOURCE
+      : sourceType === WiredInputSourcePicker.FURNI_SOURCE
         ? this._r777db4cfe592b1.selected === 0
         : this._r6c727d55952ee1.selected === 0;
   }

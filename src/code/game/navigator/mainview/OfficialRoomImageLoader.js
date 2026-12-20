@@ -32,8 +32,8 @@ var OfficialRoomImageLoader = class {
       this._navigator = null;
     }
   }
-  onImageReady = __name((...e) => {
-    if (!(this._disposed || e[0].target == null)) {
+  onImageReady = __name((...args) => {
+    if (!(this._disposed || args[0].target == null)) {
       this.setImage();
     }
   }, "onImageReady");
@@ -55,8 +55,8 @@ var OfficialRoomImageLoader = class {
     }
     this.dispose();
   }
-  onImageLoadError = __name((...e) => {
-    let t = e[0];
+  onImageLoadError = __name((...args) => {
+    let event = args[0];
     this.dispose();
   }, "onImageLoadError");
 };

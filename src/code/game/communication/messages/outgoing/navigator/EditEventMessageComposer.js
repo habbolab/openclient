@@ -3,10 +3,10 @@ var EditEventMessageComposer = class {
     __name(this, "EditEventMessageComposer");
   }
   _data = [];
-  constructor(e, t, r) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
+  constructor(adId, name, description) {
+    this._data.push(adId);
+    this._data.push(name);
+    this._data.push(description);
   }
   get disposed() {
     return false;

@@ -25,12 +25,12 @@ var RewardContract = class extends AbstractContract {
     ]);
     let simpleListView = presetManager.createSimpleListView(true, [this._rewardText, this._showByDefault]);
     let section2 = presetManager.createSection("${wiredcontracts.reward_contract.reward_popup}", simpleListView);
-    let o = [
+    let categoryOptions = [
       new ExpandableDropdownOption(11, "${wiredfurni.params.earnings_category.11}"),
       new ExpandableDropdownOption(13, "${wiredfurni.params.earnings_category.13}"),
     ];
     this._earningsCategoryDropdown = presetManager.createDropdown(
-      new DropdownParam("${wiredcontracts.reward_contract.earnings_category}", o),
+      new DropdownParam("${wiredcontracts.reward_contract.earnings_category}", categoryOptions),
     );
     this._earningsCategorySection = presetManager.createSection(
       "${wiredcontracts.reward_contract.earnings_category}",
@@ -48,8 +48,8 @@ var RewardContract = class extends AbstractContract {
     this._earningsCategorySection.disabled = !this.hasCreditNode();
   }, "onRulesChange");
   hasCreditNode() {
-    let e = this._rewardRuleEditor.finalizeRule();
-    for (let t of e.nodes) if (t.type === TradeRequirementNode.TYPE_COIN) return true;
+    let rule = this._rewardRuleEditor.finalizeRule();
+    for (let node of rule.nodes) if (node.type === TradeRequirementNode.TYPE_COIN) return true;
     return false;
   }
   createNewDefinitionFromUI() {
@@ -68,11 +68,11 @@ var RewardContract = class extends AbstractContract {
       this.showFrame();
     }
   }
-  addContentsToComposer(e) {
-    super.addContentsToComposer(e);
-    e.push(new Short(this._earningsCategoryDropdown.selectedId));
-    e.push(this._showByDefault.get(0).selected);
-    e.push(this._rewardText.text);
+  addContentsToComposer(contents) {
+    super.addContentsToComposer(contents);
+    contents.push(new Short(this._earningsCategoryDropdown.selectedId));
+    contents.push(this._showByDefault.get(0).selected);
+    contents.push(this._rewardText.text);
   }
   contractType() {
     return WiredContractContentsMessageParser.CONTRACT_TYPE_REWARD;

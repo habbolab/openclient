@@ -3,8 +3,8 @@ var GetCurrentTimingCodeMessageComposer = class {
     __name(this, "GetCurrentTimingCodeMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(schedulingStr) {
+    this._data.push(schedulingStr);
   }
   getMessageArray() {
     return this._data ?? [];

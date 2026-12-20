@@ -8,22 +8,22 @@ var GlowRenderFilter = class extends FilterExport {
   _blurPasses = [];
   _owner;
   _displayAlpha = 1;
-  constructor(e, owner) {
-    let blurFilter = new BlurFilter(e.blurX, e.blurY, e.quality);
-    let glowUniforms = createGlowUniforms(e, false);
-    let s = GlProgramExport.from({
+  constructor(glowParams, owner) {
+    let blurFilter = new BlurFilter(glowParams.blurX, glowParams.blurY, glowParams.quality);
+    let glowUniforms = createGlowUniforms(glowParams, false);
+    let glProgram = GlProgramExport.from({
       vertex: filterVertexSource,
       fragment: glowFragmentSource,
       name: "habbo-flash-glow",
       preferredFragmentPrecision: "highp",
     });
-    let o = GpuProgram.from({
+    let gpuProgram = GpuProgram.from({
       vertex: { source: glowWgslSource, entryPoint: "mainVertex" },
       fragment: { source: glowWgslSource, entryPoint: "mainFragment" },
     });
     super({
-      glProgram: s,
-      gpuProgram: o,
+      glProgram,
+      gpuProgram,
       resources: { glowUniforms, uSourceTexture: Texture.EMPTY.source },
       padding: Math.ceil(Math.max(0, blurFilter.blurX - 1, blurFilter.blurY - 1) / 2) * blurFilter.quality,
       resolution: 1,
@@ -31,10 +31,10 @@ var GlowRenderFilter = class extends FilterExport {
     });
     this._glowUniforms = glowUniforms;
     this._owner = owner;
-    this._normalizationUniforms = createGlowUniforms(e, true);
+    this._normalizationUniforms = createGlowUniforms(glowParams, true);
     this._normalizationFilter = new FilterExport({
-      glProgram: s,
-      gpuProgram: o,
+      glProgram,
+      gpuProgram,
       resources: { glowUniforms: this._normalizationUniforms, uSourceTexture: Texture.EMPTY.source },
       blendMode: "none",
       resolution: 1,
@@ -48,49 +48,49 @@ var GlowRenderFilter = class extends FilterExport {
         this._blurPasses.push(new createBoxBlurFilter(blurFilter.blurY, false));
       }
     }
-    for (let d of this._blurPasses) d.blendMode = "none";
+    for (let blurPass of this._blurPasses) blurPass.blendMode = "none";
   }
-  habboUpdateDisplayAlpha(e) {
-    this._displayAlpha = Math.max(0, Math.min(1, e));
+  habboUpdateDisplayAlpha(alpha) {
+    this._displayAlpha = Math.max(0, Math.min(1, alpha));
   }
-  apply(e, t, r, a) {
-    let s = Math.max(0, Math.min(1, this._owner?.getGlobalAlpha() ?? this._displayAlpha));
-    this._glowUniforms.uniforms.uGlow[3] = s;
-    let o = [];
+  apply(filterManager, input, output, clearMode) {
+    let globalAlpha = Math.max(0, Math.min(1, this._owner?.getGlobalAlpha() ?? this._displayAlpha));
+    this._glowUniforms.uniforms.uGlow[3] = globalAlpha;
+    let pooledTextures = [];
     try {
-      let d = t;
-      if (s !== 1) {
-        d = TexturePool.getSameSizeTexture(t);
-        o.push(d);
-        this._normalizationUniforms.uniforms.uGlow[3] = s;
-        this._normalizationFilter.apply(e, t, d, true);
+      let d = input;
+      if (globalAlpha !== 1) {
+        d = TexturePool.getSameSizeTexture(input);
+        pooledTextures.push(d);
+        this._normalizationUniforms.uniforms.uGlow[3] = globalAlpha;
+        this._normalizationFilter.apply(filterManager, input, d, true);
       }
-      let c = d;
+      let blurredTexture = d;
       if (this._blurPasses.length > 0) {
-        let sameSizeTexture = TexturePool.getSameSizeTexture(t);
-        let sameSizeTexture2 = TexturePool.getSameSizeTexture(t);
-        o.push(sameSizeTexture, sameSizeTexture2);
-        for (let b of this._blurPasses) {
-          let _ = c === sameSizeTexture ? sameSizeTexture2 : sameSizeTexture;
-          b.apply(e, c, _, true);
-          c = _;
+        let sameSizeTexture = TexturePool.getSameSizeTexture(input);
+        let sameSizeTexture2 = TexturePool.getSameSizeTexture(input);
+        pooledTextures.push(sameSizeTexture, sameSizeTexture2);
+        for (let blurPass of this._blurPasses) {
+          let targetTexture = blurredTexture === sameSizeTexture ? sameSizeTexture2 : sameSizeTexture;
+          blurPass.apply(filterManager, blurredTexture, targetTexture, true);
+          blurredTexture = targetTexture;
         }
       }
       this.resources.uSourceTexture = d.source;
-      e.applyFilter(this, c, r, a);
+      filterManager.applyFilter(this, blurredTexture, output, clearMode);
     } finally {
       this.resources.uSourceTexture = Texture.EMPTY.source;
-      for (let d of o) TexturePool.returnTexture(d);
+      for (let d of pooledTextures) TexturePool.returnTexture(d);
     }
   }
-  destroy(e = false) {
+  destroy(destroyOptions = false) {
     if (!this._destroyed) {
       this._normalizationFilter.destroy();
       this._normalizationUniforms.buffer?.destroy();
       this._glowUniforms.buffer?.destroy();
-      for (let t of this._blurPasses) t.destroy();
+      for (let blurPass of this._blurPasses) blurPass.destroy();
       this._blurPasses.length = 0;
-      super.destroy(e);
+      super.destroy(destroyOptions);
     }
   }
 };

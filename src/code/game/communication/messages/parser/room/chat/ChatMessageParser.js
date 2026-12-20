@@ -66,10 +66,11 @@ var ChatMessageParser = class {
     this._text = wrapper.readString();
     this._gesture = wrapper.readInteger();
     this._styleId = wrapper.readInteger();
-    let t = wrapper.readInteger();
-    if (t > 0) {
+    let linkCount = wrapper.readInteger();
+    if (linkCount > 0) {
       this._links = [];
-      for (let i = 0; i < t; i++) this._links.push([wrapper.readString(), wrapper.readString(), wrapper.readBoolean()]);
+      for (let i = 0; i < linkCount; i++)
+        this._links.push([wrapper.readString(), wrapper.readString(), wrapper.readBoolean()]);
     }
     this._trackingId = wrapper.readInteger();
     if (wrapper.bytesAvailable) {
@@ -82,14 +83,14 @@ var ChatMessageParser = class {
       this._hideUsername = wrapper.readBoolean();
     }
     if (wrapper.bytesAvailable >= 8) {
-      let r = wrapper.readInteger();
-      let a = wrapper.readInteger();
+      let locationX = wrapper.readInteger();
+      let locationY = wrapper.readInteger();
       let s = wrapper.bytesAvailable >= 4;
       if (s) {
         this._r0552acefbd38e5 = wrapper.readInteger();
       }
-      if (!s || r !== -1 || a !== -1) {
-        this._location = new FlashPoint(r, a);
+      if (!s || locationX !== -1 || locationY !== -1) {
+        this._location = new FlashPoint(locationX, locationY);
       }
     }
     return true;

@@ -3,12 +3,38 @@ var SubstituteParentController = class extends WindowController {
     __name(this, "SubstituteParentController");
   }
   static NAME = "_CONTEXT_SUBSTITUTE_PARENT";
-  constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
-    super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure = null,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
+    super.constructWindow(
+      name,
+      type,
+      style,
+      param,
+      context,
+      rectangle,
+      parent,
+      procedure,
+      properties,
+      tags,
+      id,
+      dynamicStyle,
+    );
     this._children = [];
     this._pixelHitTestEnabled = false;
   }
-  getGraphicContext(e) {
+  getGraphicContext(create) {
     return null;
   }
   setupGraphicsContext() {
@@ -18,36 +44,36 @@ var SubstituteParentController = class extends WindowController {
     this._children.push(windowModel);
     return windowModel;
   }
-  addChildAt(windowModel, t) {
-    let r = windowModel;
-    let parent = r.parent;
+  addChildAt(windowModel, index) {
+    let child = windowModel;
+    let parent = child.parent;
     if (parent !== null) {
-      parent.removeChild(r);
+      parent.removeChild(child);
     }
-    this._children.splice(t, 0, windowModel);
-    r.parent = this;
+    this._children.splice(index, 0, windowModel);
+    child.parent = this;
     return windowModel;
   }
-  getChildAt(e) {
-    return this._children && e < this._children.length ? this._children[e] : null;
+  getChildAt(index) {
+    return this._children && index < this._children.length ? this._children[index] : null;
   }
-  getChildByID(e) {
+  getChildByID(id) {
     if (this._children) {
-      for (let t of this._children) if (t.id === e) return t;
+      for (let child of this._children) if (child.id === id) return child;
     }
     return null;
   }
-  getChildByName(e) {
+  getChildByName(name) {
     if (this._children) {
-      for (let t of this._children) if (t.name === e) return t;
+      for (let child of this._children) if (child.name === name) return child;
     }
     return null;
   }
-  findChildByName(e) {
+  findChildByName(name) {
     if (this._children) {
-      for (let t of this._children) if (t.name === e) return t;
+      for (let t of this._children) if (t.name === name) return t;
       for (let t of this._children) {
-        let childByName = t.findChildByName(e);
+        let childByName = t.findChildByName(name);
         if (childByName) return childByName;
       }
     }
@@ -57,30 +83,30 @@ var SubstituteParentController = class extends WindowController {
     let index = this._children.indexOf(windowModel);
     return index > -1 ? (this._children.splice(index, 1), (windowModel.parent = null), windowModel) : null;
   }
-  setChildIndex(windowModel, t) {
+  setChildIndex(windowModel, newIndex) {
     let index = this._children.indexOf(windowModel);
-    if (index > -1 && t !== index) {
+    if (index > -1 && newIndex !== index) {
       this._children.splice(index, 1);
-      this._children.splice(t, 0, windowModel);
+      this._children.splice(newIndex, 0, windowModel);
     }
   }
-  swapChildren(e, t) {
-    if (e === null || t === null || e === t) return;
-    let r = this._children.indexOf(e);
-    if (r < 0) return;
-    let a = this._children.indexOf(t);
-    if (!(a < 0)) {
-      if (a < r) {
-        [e, t] = [t, e];
-        [r, a] = [a, r];
+  swapChildren(firstChild, secondChild) {
+    if (firstChild === null || secondChild === null || firstChild === secondChild) return;
+    let firstIndex = this._children.indexOf(firstChild);
+    if (firstIndex < 0) return;
+    let secondIndex = this._children.indexOf(secondChild);
+    if (!(secondIndex < 0)) {
+      if (secondIndex < firstIndex) {
+        [firstChild, secondChild] = [secondChild, firstChild];
+        [firstIndex, secondIndex] = [secondIndex, firstIndex];
       }
-      this._children.splice(a, 1);
-      this._children.splice(r, 1);
-      this._children.splice(r, 0, t);
-      this._children.splice(a, 0, e);
+      this._children.splice(secondIndex, 1);
+      this._children.splice(firstIndex, 1);
+      this._children.splice(firstIndex, 0, secondChild);
+      this._children.splice(secondIndex, 0, firstChild);
     }
   }
-  swapChildrenAt(e, t) {
-    this.swapChildren(this._children[e], this._children[t]);
+  swapChildrenAt(firstIndex, secondIndex) {
+    this.swapChildren(this._children[firstIndex], this._children[secondIndex]);
   }
 };

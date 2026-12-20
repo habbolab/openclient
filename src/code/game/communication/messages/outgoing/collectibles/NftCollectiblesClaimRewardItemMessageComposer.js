@@ -3,9 +3,9 @@ var NftCollectiblesClaimRewardItemMessageComposer = class {
     __name(this, "NftCollectiblesClaimRewardItemMessageComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(collectionId, walletAddress) {
+    this._data.push(collectionId);
+    this._data.push(walletAddress);
   }
   getMessageArray() {
     return this._data;

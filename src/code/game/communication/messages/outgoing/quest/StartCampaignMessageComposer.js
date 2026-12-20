@@ -3,8 +3,8 @@ var StartCampaignMessageComposer = class {
     __name(this, "StartCampaignMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(campaignName) {
+    this._data.push(campaignName);
   }
   getMessageArray() {
     return this._data ?? [];

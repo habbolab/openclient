@@ -9,9 +9,9 @@ var ClockReachTime = class extends DefaultTriggerConf {
   }
   readIntParamsFromForm() {
     let value = this._sliderSeconds.value;
-    let t = Math.floor(value / 2);
-    let r = value % 2;
-    return [t, this._sliderMinutes.value, r];
+    let seconds = Math.floor(value / 2);
+    let halfSecond = value % 2;
+    return [seconds, this._sliderMinutes.value, halfSecond];
   }
   get inputMode() {
     return DefaultTriggerConf.INPUTS_TYPE_UI_BUILDER;
@@ -38,10 +38,10 @@ var ClockReachTime = class extends DefaultTriggerConf {
     wiredUIBuilder.addElements(this._sliderMinutes, this._sliderSeconds);
   }
   onEditStart(triggerable) {
-    let t = triggerable.intParams[0];
-    let r = triggerable.intParams[1];
-    let a = triggerable.intParams[2];
-    this._sliderSeconds.value = t * 2 + a;
-    this._sliderMinutes.value = r;
+    let seconds = triggerable.intParams[0];
+    let minutes = triggerable.intParams[1];
+    let halfSecond = triggerable.intParams[2];
+    this._sliderSeconds.value = seconds * 2 + halfSecond;
+    this._sliderMinutes.value = minutes;
   }
 };

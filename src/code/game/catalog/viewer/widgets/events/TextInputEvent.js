@@ -1,6 +1,6 @@
 var TextInputEvent = class extends CatalogWidgetEvent {
-  constructor(text, r = false, a = false) {
-    super(CatalogWidgetEventEnum.TEXT_INPUT, r, a);
+  constructor(text, bubbles = false, cancelable = false) {
+    super(CatalogWidgetEventEnum.TEXT_INPUT, bubbles, cancelable);
     this._text = text;
   }
   static {

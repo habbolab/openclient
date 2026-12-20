@@ -14,8 +14,8 @@ var MessageEditorPreset = class extends WiredUIPreset {
   _popoutButton;
   _row;
   _popup = null;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
   setupPreset(param, previewStyle, previewBubbleWidth, previewChatType, previewUsername, textFilter = null) {
     this._param = param;
@@ -36,8 +36,8 @@ var MessageEditorPreset = class extends WiredUIPreset {
   get text() {
     return this._compactEditor.text;
   }
-  set text(e) {
-    this._compactEditor.text = e;
+  set text(text) {
+    this._compactEditor.text = text;
   }
   hideEditor() {
     this._popup?.hide();
@@ -68,21 +68,21 @@ var MessageEditorPreset = class extends WiredUIPreset {
     this._popup.setTextReferences(this._placeholderNames);
     this._popup.open(this._compactEditor.text);
   }
-  onCompactTextChanged = __name((e) => {
+  onCompactTextChanged = __name((text) => {
     if (!this._syncingText) {
       this._syncingText = true;
       try {
-        this._popup?.syncText(e);
+        this._popup?.syncText(text);
       } finally {
         this._syncingText = false;
       }
     }
   }, "onCompactTextChanged");
-  onPopupTextChanged = __name((e) => {
+  onPopupTextChanged = __name((text) => {
     if (!this._syncingText) {
       this._syncingText = true;
       try {
-        this._compactEditor.text = e;
+        this._compactEditor.text = text;
       } finally {
         this._syncingText = false;
       }
@@ -91,9 +91,9 @@ var MessageEditorPreset = class extends WiredUIPreset {
   get window() {
     return this._row.window;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._row.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._row.resizeToWidth(width);
   }
   get childPresets() {
     return this._popup == null ? [this._row] : [this._row, this._popup];

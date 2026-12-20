@@ -51,50 +51,50 @@ var initGlStateSystem = __esm(() => {
         this._frontFaceDirty = true;
       }
     }
-    contextChange(e) {
-      this.gl = e;
-      this.blendModesMap = mapWebGLBlendModesToPixi(e);
+    contextChange(gl) {
+      this.gl = gl;
+      this.blendModesMap = mapWebGLBlendModesToPixi(gl);
       this.resetState();
     }
-    set(e) {
-      if (!e) {
-        e = this.defaultState;
+    set(state) {
+      if (!state) {
+        state = this.defaultState;
       }
-      if (this.stateId !== e.data) {
-        let t = this.stateId ^ e.data;
-        let r = 0;
-        for (; t;) {
-          if (t & 1) {
-            this.map[r].call(this, !!(e.data & (1 << r)));
+      if (this.stateId !== state.data) {
+        let changes = this.stateId ^ state.data;
+        let bitIndex = 0;
+        for (; changes;) {
+          if (changes & 1) {
+            this.map[bitIndex].call(this, !!(state.data & (1 << bitIndex)));
           }
-          t >>= 1;
-          r++;
+          changes >>= 1;
+          bitIndex++;
         }
-        this.stateId = e.data;
+        this.stateId = state.data;
       }
-      for (let i = 0; i < this.checks.length; i++) this.checks[i](this, e);
+      for (let i = 0; i < this.checks.length; i++) this.checks[i](this, state);
     }
-    forceState(e) {
-      if (!e) {
-        e = this.defaultState;
+    forceState(state) {
+      if (!state) {
+        state = this.defaultState;
       }
-      for (let i = 0; i < this.map.length; i++) this.map[i].call(this, !!(e.data & (1 << i)));
-      for (let i = 0; i < this.checks.length; i++) this.checks[i](this, e);
-      this.stateId = e.data;
+      for (let i = 0; i < this.map.length; i++) this.map[i].call(this, !!(state.data & (1 << i)));
+      for (let i = 0; i < this.checks.length; i++) this.checks[i](this, state);
+      this.stateId = state.data;
     }
-    setBlend(e) {
-      this._updateCheck(GlStateSystem._checkBlendMode, e);
-      this.gl[e ? "enable" : "disable"](this.gl.BLEND);
+    setBlend(enabled) {
+      this._updateCheck(GlStateSystem._checkBlendMode, enabled);
+      this.gl[enabled ? "enable" : "disable"](this.gl.BLEND);
     }
-    setOffset(e) {
-      this._updateCheck(GlStateSystem._checkPolygonOffset, e);
-      this.gl[e ? "enable" : "disable"](this.gl.POLYGON_OFFSET_FILL);
+    setOffset(enabled) {
+      this._updateCheck(GlStateSystem._checkPolygonOffset, enabled);
+      this.gl[enabled ? "enable" : "disable"](this.gl.POLYGON_OFFSET_FILL);
     }
-    setDepthTest(e) {
-      this.gl[e ? "enable" : "disable"](this.gl.DEPTH_TEST);
+    setDepthTest(enabled) {
+      this.gl[enabled ? "enable" : "disable"](this.gl.DEPTH_TEST);
     }
-    setDepthMask(e) {
-      this.gl.depthMask(e);
+    setDepthMask(enabled) {
+      this.gl.depthMask(enabled);
     }
     get depthMaskEnabled() {
       return !!(this.stateId & (1 << GL_STATE_DEPTH_MASK));
@@ -109,10 +109,10 @@ var initGlStateSystem = __esm(() => {
     setFrontFace(frontFace) {
       this._frontFace = frontFace;
       this._frontFaceDirty = false;
-      let t = this._invertFrontFace ? !frontFace : frontFace;
-      if (this._glFrontFace !== t) {
-        this._glFrontFace = t;
-        this.gl.frontFace(this.gl[t ? "CW" : "CCW"]);
+      let glFrontFace = this._invertFrontFace ? !frontFace : frontFace;
+      if (this._glFrontFace !== glFrontFace) {
+        this._glFrontFace = glFrontFace;
+        this.gl.frontFace(this.gl[glFrontFace ? "CW" : "CCW"]);
       }
     }
     setBlendMode(blendMode) {
@@ -121,25 +121,25 @@ var initGlStateSystem = __esm(() => {
       }
       if (blendMode === this.blendMode) return;
       this.blendMode = blendMode;
-      let t = this.blendModesMap[blendMode];
-      let r = this.gl;
-      if (t.length === 2) {
-        r.blendFunc(t[0], t[1]);
+      let glBlendMode = this.blendModesMap[blendMode];
+      let gl = this.gl;
+      if (glBlendMode.length === 2) {
+        gl.blendFunc(glBlendMode[0], glBlendMode[1]);
       } else {
-        r.blendFuncSeparate(t[0], t[1], t[2], t[3]);
+        gl.blendFuncSeparate(glBlendMode[0], glBlendMode[1], glBlendMode[2], glBlendMode[3]);
       }
-      if (t.length === 6) {
+      if (glBlendMode.length === 6) {
         this._blendEq = true;
-        r.blendEquationSeparate(t[4], t[5]);
+        gl.blendEquationSeparate(glBlendMode[4], glBlendMode[5]);
       } else {
         if (this._blendEq) {
           this._blendEq = false;
-          r.blendEquationSeparate(r.FUNC_ADD, r.FUNC_ADD);
+          gl.blendEquationSeparate(gl.FUNC_ADD, gl.FUNC_ADD);
         }
       }
     }
-    setPolygonOffset(e, t) {
-      this.gl.polygonOffset(e, t);
+    setPolygonOffset(factor, units) {
+      this.gl.polygonOffset(factor, units);
     }
     resetState() {
       this._glFrontFace = false;
@@ -154,21 +154,21 @@ var initGlStateSystem = __esm(() => {
       this.blendMode = "";
       this.setBlendMode("normal");
     }
-    _updateCheck(check, t) {
+    _updateCheck(check, enabled) {
       let index = this.checks.indexOf(check);
-      if (t && index === -1) {
+      if (enabled && index === -1) {
         this.checks.push(check);
       } else {
-        if (!t && index !== -1) {
+        if (!enabled && index !== -1) {
           this.checks.splice(index, 1);
         }
       }
     }
-    static _checkBlendMode(e, t) {
-      e.setBlendMode(t.blendMode);
+    static _checkBlendMode(stateSystem, state) {
+      stateSystem.setBlendMode(state.blendMode);
     }
-    static _checkPolygonOffset(e, t) {
-      e.setPolygonOffset(1, t.polygonOffset);
+    static _checkPolygonOffset(stateSystem, state) {
+      stateSystem.setPolygonOffset(1, state.polygonOffset);
     }
     destroy() {
       this.gl = null;

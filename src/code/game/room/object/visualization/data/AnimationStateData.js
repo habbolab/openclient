@@ -47,8 +47,8 @@ var AnimationStateData = class {
     this._layerCount = layerCount;
     this.resetAnimationFrames();
   }
-  resetAnimationFrames(e = true) {
-    if (e || this._frames == null) {
+  resetAnimationFrames(recycle = true) {
+    if (recycle || this._frames == null) {
       this.recycleFrames();
       this._frames = [];
     }
@@ -57,44 +57,51 @@ var AnimationStateData = class {
     this._animationOver = false;
     this._frameCounter = 0;
     for (let i = 0; i < this._layerCount; i++) {
-      if (e || this._frames.length <= i) this._frames[i] = null;
+      if (recycle || this._frames.length <= i) this._frames[i] = null;
       else {
-        let r = this._frames[i];
-        if (r != null) {
-          r.recycle();
-          this._frames[i] = FurnitureAnimationFrame.allocate(r.id, r.x, r.y, r.repeats, 0, r.isLastFrame);
+        let frame = this._frames[i];
+        if (frame != null) {
+          frame.recycle();
+          this._frames[i] = FurnitureAnimationFrame.allocate(
+            frame.id,
+            frame.x,
+            frame.y,
+            frame.repeats,
+            0,
+            frame.isLastFrame,
+          );
         }
       }
       this._lastFramePlayed[i] = false;
       this._animationPlayed[i] = false;
     }
   }
-  getFrame(e) {
-    return e >= 0 && e < this._layerCount ? (this._frames[e] ?? null) : null;
+  getFrame(layerId) {
+    return layerId >= 0 && layerId < this._layerCount ? (this._frames[layerId] ?? null) : null;
   }
-  setFrame(e, animationFrame) {
-    if (e >= 0 && e < this._layerCount) {
-      (this._frames[e] ?? null)?.recycle();
-      this._frames[e] = animationFrame;
+  setFrame(layerId, animationFrame) {
+    if (layerId >= 0 && layerId < this._layerCount) {
+      (this._frames[layerId] ?? null)?.recycle();
+      this._frames[layerId] = animationFrame;
     }
   }
-  getAnimationPlayed(e) {
-    return e >= 0 && e < this._layerCount ? (this._animationPlayed[e] ?? false) : true;
+  getAnimationPlayed(layerId) {
+    return layerId >= 0 && layerId < this._layerCount ? (this._animationPlayed[layerId] ?? false) : true;
   }
-  setAnimationPlayed(e, t) {
-    if (e >= 0 && e < this._layerCount) {
-      this._animationPlayed[e] = t;
+  setAnimationPlayed(layerId, played) {
+    if (layerId >= 0 && layerId < this._layerCount) {
+      this._animationPlayed[layerId] = played;
     }
   }
-  getLastFramePlayed(e) {
-    return e >= 0 && e < this._layerCount ? (this._lastFramePlayed[e] ?? false) : true;
+  getLastFramePlayed(layerId) {
+    return layerId >= 0 && layerId < this._layerCount ? (this._lastFramePlayed[layerId] ?? false) : true;
   }
-  setLastFramePlayed(e, t) {
-    if (e >= 0 && e < this._layerCount) {
-      this._lastFramePlayed[e] = t;
+  setLastFramePlayed(layerId, played) {
+    if (layerId >= 0 && layerId < this._layerCount) {
+      this._lastFramePlayed[layerId] = played;
     }
   }
   recycleFrames() {
-    if (this._frames != null) for (let e of this._frames) e?.recycle();
+    if (this._frames != null) for (let frame of this._frames) frame?.recycle();
   }
 };

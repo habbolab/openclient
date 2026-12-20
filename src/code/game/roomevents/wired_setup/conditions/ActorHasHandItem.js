@@ -35,32 +35,32 @@ var ActorHasHandItem = class ActorHasHandItem extends DefaultConditionType {
   onEditStart(triggerable) {
     this.setSelectedHandItemByCode(triggerable.intParams[0]);
   }
-  createOptions(e) {
-    let t = [];
-    for (let r of e) t.push(new ExpandableDropdownOption(r, `\${handitem${r}}`));
-    return t;
+  createOptions(codes) {
+    let options = [];
+    for (let code of codes) options.push(new ExpandableDropdownOption(code, `\${handitem${code}}`));
+    return options;
   }
-  ensureOptionExists(e) {
-    if (e < 0) return;
-    let t = false;
-    for (let a of this._options)
-      if (a.id === e) {
-        t = true;
+  ensureOptionExists(code) {
+    if (code < 0) return;
+    let found = false;
+    for (let option of this._options)
+      if (option.id === code) {
+        found = true;
         break;
       }
-    if (!t) {
-      this._options.push(new ExpandableDropdownOption(e, `\${handitem${e}}`));
+    if (!found) {
+      this._options.push(new ExpandableDropdownOption(code, `\${handitem${code}}`));
     }
-    let r = -1;
+    let selectedIndex = -1;
     for (let i = 0; i < this._options.length; i += 1)
-      if (this._options[i].id === e) {
-        r = i;
+      if (this._options[i].id === code) {
+        selectedIndex = i;
       }
-    this._handItemDropdown.reinit(this._options, r);
+    this._handItemDropdown.reinit(this._options, selectedIndex);
   }
-  setSelectedHandItemByCode(e) {
-    this.ensureOptionExists(e);
-    this._handItemDropdown.selectedId = e;
+  setSelectedHandItemByCode(code) {
+    this.ensureOptionExists(code);
+    this._handItemDropdown.selectedId = code;
   }
   captureHanditem = __name(() => {
     let number = this.roomEvents.roomEngine

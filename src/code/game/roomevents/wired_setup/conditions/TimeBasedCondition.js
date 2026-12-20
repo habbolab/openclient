@@ -7,8 +7,8 @@ var TimeBasedCondition = class extends DefaultConditionType {
   _timezoneSection = null;
   _timezoneValues = null;
   onEditStart(triggerable) {
-    let t = triggerable.stringParam === "" ? this._lastTimezone : triggerable.stringParam;
-    this.updateTimezoneOptions(t);
+    let timezone = triggerable.stringParam === "" ? this._lastTimezone : triggerable.stringParam;
+    this.updateTimezoneOptions(timezone);
   }
   createTimezoneSection(presetManager) {
     this._timezoneDropdown = presetManager.createDropdown(
@@ -18,45 +18,45 @@ var TimeBasedCondition = class extends DefaultConditionType {
     this._timezoneSection.visible = this._timezoneValues != null && this._timezoneValues.length > 1;
     return this._timezoneSection;
   }
-  updateTimezoneOptions(e) {
+  updateTimezoneOptions(timezone) {
     if (this._timezoneDropdown == null) {
-      this.buildTimezoneOptions(e);
+      this.buildTimezoneOptions(timezone);
       return;
     }
-    let t = this.buildTimezoneOptions(e);
-    let r = t.length > 0 ? 0 : -1;
-    this._timezoneDropdown.reinit(t, r);
+    let options = this.buildTimezoneOptions(timezone);
+    let selectedId = options.length > 0 ? 0 : -1;
+    this._timezoneDropdown.reinit(options, selectedId);
     if (this._timezoneSection != null) {
-      this._timezoneSection.visible = t.length > 1;
+      this._timezoneSection.visible = options.length > 1;
     }
   }
-  buildTimezoneOptions(e) {
-    let timezones = this.getTimezones(e);
+  buildTimezoneOptions(firstTimezone) {
+    let timezones = this.getTimezones(firstTimezone);
     this._timezoneValues = timezones;
-    let r = [];
-    for (let i = 0; i < timezones.length; i += 1) r.push(new ExpandableDropdownOption(i, timezones[i]));
-    return r;
+    let options = [];
+    for (let i = 0; i < timezones.length; i += 1) options.push(new ExpandableDropdownOption(i, timezones[i]));
+    return options;
   }
-  getTimezones(e) {
+  getTimezones(firstTimezone) {
     let roomEngine = this.roomEvents.roomEngine;
-    let r = roomEngine == null ? null : roomEngine.getProperty("wired.timezones");
-    let a = r == null || r === "" ? ["UTC"] : r.split(",");
-    let s = [];
-    if (e !== "") {
-      s.push(e);
+    let timezoneProperty = roomEngine == null ? null : roomEngine.getProperty("wired.timezones");
+    let available = timezoneProperty == null || timezoneProperty === "" ? ["UTC"] : timezoneProperty.split(",");
+    let timezones = [];
+    if (firstTimezone !== "") {
+      timezones.push(firstTimezone);
     }
-    for (let o of a)
-      if (o !== e) {
-        s.push(o);
+    for (let timezone of available)
+      if (timezone !== firstTimezone) {
+        timezones.push(timezone);
       }
-    return s;
+    return timezones;
   }
   readStringParamFromForm() {
     if (this._timezoneDropdown == null || this._timezoneValues == null) return "";
     let selectedId = this._timezoneDropdown.selectedId;
     if (selectedId < 0 || selectedId >= this._timezoneValues.length) return "";
-    let t = this._timezoneValues[selectedId];
-    this._lastTimezone = t;
-    return t;
+    let timezone = this._timezoneValues[selectedId];
+    this._lastTimezone = timezone;
+    return timezone;
   }
 };

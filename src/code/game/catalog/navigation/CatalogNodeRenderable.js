@@ -10,8 +10,8 @@ var CatalogNodeRenderable = class CatalogNodeRenderable extends CatalogNode {
   _itemNormalColor = 0;
   _itemSelectedEtchingColor = 0;
   _renderDepth = -1;
-  constructor(catalogNavigator, nodeData, r, catalogNode) {
-    super(catalogNavigator, nodeData, r, catalogNode);
+  constructor(catalogNavigator, nodeData, depth, catalogNode) {
+    super(catalogNavigator, nodeData, depth, catalogNode);
   }
   get window() {
     return this._window;
@@ -31,28 +31,28 @@ var CatalogNodeRenderable = class CatalogNodeRenderable extends CatalogNode {
     this._childList = null;
     super.dispose();
   }
-  addToList(e) {
+  addToList(itemListWindow) {
     if (this._window == null || this._renderDepth !== this.depth) {
       this.createWindow(this.depth);
       this.setInactiveLook();
     }
     if (this._window != null) {
-      e.addListItem(this._window);
+      itemListWindow.addListItem(this._window);
       if (this.isBranch) {
         if (this._childList == null) {
           this.createChildList();
         }
         if (this._childList != null) {
-          e.addListItem(this._childList);
+          itemListWindow.addListItem(this._childList);
           this.refreshChildren();
         }
       }
-      e.arrangeListItems();
+      itemListWindow.arrangeListItems();
     }
   }
-  addSearchResultToList(itemListWindow, t) {
-    if (this._window == null || this._renderDepth !== t) {
-      this.createWindow(t);
+  addSearchResultToList(itemListWindow, renderDepth) {
+    if (this._window == null || this._renderDepth !== renderDepth) {
+      this.createWindow(renderDepth);
       this.setInactiveLook();
     }
     if (this._window != null) {
@@ -100,9 +100,9 @@ var CatalogNodeRenderable = class CatalogNodeRenderable extends CatalogNode {
     if (this._childList == null) return;
     this._childList.height = 0;
     for (let i = 0; i < this._childList.numListItems; i++) {
-      let r = this._childList.getListItemAt(i);
-      if (r?.visible) {
-        this._childList.height += r.height;
+      let item = this._childList.getListItemAt(i);
+      if (item?.visible) {
+        this._childList.height += item.height;
       }
     }
     (this.parent instanceof CatalogNodeRenderable ? this.parent : null)?.updateChildListHeight();
@@ -113,11 +113,11 @@ var CatalogNodeRenderable = class CatalogNodeRenderable extends CatalogNode {
   refreshChildren() {
     if (this._childList != null) {
       this._childList.removeListItems();
-      for (let e of this.children) {
-        let t = e instanceof CatalogNodeRenderable ? e : null;
-        if (t != null && t.visible) {
-          t.addToList(this._childList);
-          t.setInactiveLook();
+      for (let child of this.children) {
+        let renderable = child instanceof CatalogNodeRenderable ? child : null;
+        if (renderable != null && renderable.visible) {
+          renderable.addToList(this._childList);
+          renderable.setInactiveLook();
         }
       }
       this._childList.arrangeListItems();
@@ -128,17 +128,17 @@ var CatalogNodeRenderable = class CatalogNodeRenderable extends CatalogNode {
       this.createChildList();
     }
     if (this._childList == null) return;
-    for (let t of this.children)
-      if (t.visible && t instanceof CatalogNodeRenderable) {
-        t.addToList(this._childList);
+    for (let child of this.children)
+      if (child.visible && child instanceof CatalogNodeRenderable) {
+        child.addToList(this._childList);
       }
     this._childList.visible = true;
-    let e = 0;
+    let visibleCount = 0;
     for (let i = 0; i < this._childList.numListItems; i++)
       if (this._childList.getListItemAt(i)?.visible) {
-        e++;
+        visibleCount++;
       }
-    this._childList.height = e * 21;
+    this._childList.height = visibleCount * 21;
   }
   removeChildren() {
     if (this._childList != null) {

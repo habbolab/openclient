@@ -1,6 +1,6 @@
 var MutedBubble = class {
-  constructor(e, avatar) {
-    this.id = e;
+  constructor(id, avatar) {
+    this.id = id;
     this._avatar = avatar;
   }
   static {
@@ -23,27 +23,27 @@ var MutedBubble = class {
     }
     return false;
   }
-  update(roomObjectSprite, t) {
+  update(roomObjectSprite, scale) {
     if (roomObjectSprite == null || this._avatar == null) return;
     roomObjectSprite.visible = true;
     roomObjectSprite.relativeDepth = this.relativeDepth;
     roomObjectSprite.alpha = 255;
-    let r = -15;
-    let a = -110;
-    let s = 64;
-    if (t < 48) {
+    let offsetX = -15;
+    let offsetY = -110;
+    let postureOffset = 64;
+    if (scale < 48) {
       this._asset = this._avatar.getAvatarRendererAsset("user_muted_small_png");
-      r = -12;
-      a = -66;
-      s = 32;
+      offsetX = -12;
+      offsetY = -66;
+      postureOffset = 32;
     } else {
       this._asset = this._avatar.getAvatarRendererAsset("user_muted_png");
     }
     if (this._avatar.posture === AvatarAction.POSTURE_SIT) {
-      a += s / 2;
+      offsetY += postureOffset / 2;
     } else {
       if (this._avatar.posture === AvatarAction.POSTURE_LAY) {
-        a += s;
+        offsetY += postureOffset;
       }
     }
     let nativeTexture = this._asset?.nativeTexture ?? null;
@@ -53,8 +53,8 @@ var MutedBubble = class {
     }
     roomObjectSprite.asset = null;
     roomObjectSprite.nativeTexture = nativeTexture;
-    roomObjectSprite.offsetX = r;
-    roomObjectSprite.offsetY = a;
+    roomObjectSprite.offsetX = offsetX;
+    roomObjectSprite.offsetY = offsetY;
     roomObjectSprite.relativeDepth = -0.02;
   }
 };

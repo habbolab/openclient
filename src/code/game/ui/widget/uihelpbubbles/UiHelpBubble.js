@@ -41,39 +41,39 @@ var UiHelpBubble = class {
       this._window.activate();
     }
   }
-  setModal(e) {
-    if (this._bitmap_3 == null || this._modal == null || e == null) return;
+  setModal(rectangle) {
+    if (this._bitmap_3 == null || this._modal == null || rectangle == null) return;
     let bitmapData = new BitmapData(this._modal.width, this._modal.height, true, 4292870144);
-    let bitmapData2 = new BitmapData(e.width, e.height, true, 16777215);
-    bitmapData.copyPixels(bitmapData2, bitmapData2.rect, new FlashPoint(e.x, e.y));
+    let bitmapData2 = new BitmapData(rectangle.width, rectangle.height, true, 16777215);
+    bitmapData.copyPixels(bitmapData2, bitmapData2.rect, new FlashPoint(rectangle.x, rectangle.y));
     this._bitmap_3.bitmap = bitmapData;
     this._bitmap_3.invalidate();
   }
-  setPosition(e) {
+  setPosition(point) {
     if (this._window != null) {
-      this._window.y = e.y;
-      this._window.x = e.x - this._window.width / 2;
+      this._window.y = point.y;
+      this._window.x = point.x - this._window.width / 2;
     }
   }
-  setArrowPos(e, t) {
+  setArrowPos(direction, pointerOffset) {
     if (this._bubble != null) {
-      this._bubble.direction = e;
-      this._bubble.pointerOffset = t - 8;
+      this._bubble.direction = direction;
+      this._bubble.pointerOffset = pointerOffset - 8;
     }
   }
   setCallback(callbackWindow) {
     if (this._iconListener != null) return;
     this._callbackWindow = callbackWindow;
-    let t = this._hasNextBubble ? this.onNext : this.onProceed;
-    this._iconListener = t;
-    this._callbackWindow.addEventListener(WindowMouseEvent.CLICK, t);
+    let listener = this._hasNextBubble ? this.onNext : this.onProceed;
+    this._iconListener = listener;
+    this._callbackWindow.addEventListener(WindowMouseEvent.CLICK, listener);
   }
   onLastBubble(lastBubbleWindow) {
     if (this._iconListener != null) return;
     this._lastBubbleWindow = lastBubbleWindow;
-    let t = this._hasNextBubble ? this.onNext : this.onProceed;
-    this._iconListener = t;
-    this._lastBubbleWindow.addEventListener(WindowMouseEvent.CLICK, t);
+    let listener = this._hasNextBubble ? this.onNext : this.onProceed;
+    this._iconListener = listener;
+    this._lastBubbleWindow.addEventListener(WindowMouseEvent.CLICK, listener);
   }
   getWindow() {
     return this._window;
@@ -127,17 +127,17 @@ var UiHelpBubble = class {
     }
     this._window.visible = true;
   }
-  onActivateBubble = __name((e) => {
+  onActivateBubble = __name((event) => {
     this._modal?.deactivate();
     this._window?.activate();
   }, "onActivateBubble");
-  onNext = __name((e) => {
+  onNext = __name((event) => {
     if (this._modal != null) {
       this._modal.visible = false;
     }
     this._widget?.removeHelpBubble(this._id);
   }, "onNext");
-  onProceed = __name((e) => {
+  onProceed = __name((event) => {
     this._widget?.sendScriptProceedMessage();
     if (this._modal != null) {
       this._modal.visible = false;

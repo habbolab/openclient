@@ -1,5 +1,5 @@
-function sortChildren(i, e) {
-  return i._zIndex - e._zIndex;
+function sortChildren(childA, childB) {
+  return childA._zIndex - childB._zIndex;
 }
 var sortMixin;
 var initSortMixin = __esm(() => {

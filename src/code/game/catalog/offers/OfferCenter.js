@@ -44,7 +44,7 @@ var OfferCenter = class OfferCenter {
         this._window = null;
       }
       if (this._providers != null) {
-        for (let e of this._providers) e.dispose();
+        for (let provider of this._providers) provider.dispose();
         this._providers = null;
       }
       if (this._pollTimer != null) {
@@ -90,25 +90,25 @@ var OfferCenter = class OfferCenter {
   }
   onPollTimer = __name(() => {
     if (this._providers != null)
-      for (let e of this._providers)
-        if (e.enabled) {
-          e.load();
+      for (let provider of this._providers)
+        if (provider.enabled) {
+          provider.load();
         }
   }, "onPollTimer");
   getNextProvider() {
     if (this._providers == null) return null;
-    for (let e of this._providers) if (e.enabled && e.videoAvailable) return e;
+    for (let provider of this._providers) if (provider.enabled && provider.videoAvailable) return provider;
     return null;
   }
-  onOfferRewardDelivered = __name((e) => {
-    let t = ClassUtils.getParserAs(e, OfferRewardDeliveredMessageParser);
-    if (t != null) {
-      this.addReward(t.name ?? "", t.contentType ?? "", t.classId);
+  onOfferRewardDelivered = __name((message) => {
+    let parser = ClassUtils.getParserAs(message, OfferRewardDeliveredMessageParser);
+    if (parser != null) {
+      this.addReward(parser.name ?? "", parser.contentType ?? "", parser.classId);
     }
   }, "onOfferRewardDelivered");
-  windowProcedure = __name((e, t) => {
-    if (!(e.type !== WindowMouseEvent.CLICK || !this.visible)) {
-      if (t.name === "header_button_close") {
+  windowProcedure = __name((event, window) => {
+    if (!(event.type !== WindowMouseEvent.CLICK || !this.visible)) {
+      if (window.name === "header_button_close") {
         this.hide();
       }
     }
@@ -121,8 +121,8 @@ var OfferCenter = class OfferCenter {
       this._window = null;
     }
   }
-  addReward(e, t, r) {
-    let offerReward = new OfferReward(e, t, r);
+  addReward(name, contentType, classId) {
+    let offerReward = new OfferReward(name, contentType, classId);
     this._rewards?.unshift(offerReward);
     if (this.visible) {
       let childByName = this._window?.findChildByName("reward_list");
@@ -137,8 +137,8 @@ var OfferCenter = class OfferCenter {
     let childByName = this._window?.findChildByName("reward_list");
     if (childByName != null) {
       childByName.destroyListItems();
-      for (let t of this._rewards ?? []) {
-        let rewardItem = this.createRewardItem(t);
+      for (let offerReward of this._rewards ?? []) {
+        let rewardItem = this.createRewardItem(offerReward);
         if (rewardItem != null) {
           childByName.addListItem(rewardItem);
         }
@@ -146,20 +146,20 @@ var OfferCenter = class OfferCenter {
     }
   }
   createRewardItem(offerReward) {
-    let t = this._rewardTemplate?.clone();
-    if (t == null) return null;
-    let childByName = t.findChildByName("reward_date");
-    let childByName2 = t.findChildByName("reward_name");
+    let rewardItem = this._rewardTemplate?.clone();
+    if (rewardItem == null) return null;
+    let childByName = rewardItem.findChildByName("reward_date");
+    let childByName2 = rewardItem.findChildByName("reward_name");
     if (childByName != null) {
       childByName.caption = new Date().toLocaleString();
     }
     if (childByName2 != null) {
       childByName2.caption = offerReward.name;
     }
-    let childByName3 = t.findChildByName("reward_icon");
+    let childByName3 = rewardItem.findChildByName("reward_icon");
     if (childByName3 != null) {
       this._catalog?.displayProductIcon(offerReward.contentType, offerReward.classId, childByName3);
     }
-    return t;
+    return rewardItem;
   }
 };

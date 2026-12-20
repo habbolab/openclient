@@ -56,29 +56,29 @@ var RoomPreviewerWidget = class RoomPreviewerWidget {
   get scale() {
     return this._scale;
   }
-  set scale(e) {
-    this._scale = Math.trunc(e);
+  set scale(scale) {
+    this._scale = Math.trunc(scale);
     this.refresh();
   }
   get offsetX() {
     return this._offsetX;
   }
-  set offsetX(e) {
-    this._offsetX = Math.trunc(e);
+  set offsetX(offsetX) {
+    this._offsetX = Math.trunc(offsetX);
     this.refresh();
   }
   get offsetY() {
     return this._offsetY;
   }
-  set offsetY(e) {
-    this._offsetY = Math.trunc(e);
+  set offsetY(offsetY) {
+    this._offsetY = Math.trunc(offsetY);
     this.refresh();
   }
   get zoom() {
     return this._zoom;
   }
-  set zoom(e) {
-    this._zoom = Math.trunc(e);
+  set zoom(zoom) {
+    this._zoom = Math.trunc(zoom);
     this.refresh();
   }
   get properties() {
@@ -91,20 +91,20 @@ var RoomPreviewerWidget = class RoomPreviewerWidget {
           RoomPreviewerWidget.ZOOM_DEFAULT.withValue(this._zoom),
         ];
   }
-  set properties(e) {
-    for (let t of e)
-      switch (t.key) {
+  set properties(properties) {
+    for (let property of properties)
+      switch (property.key) {
         case RoomPreviewerWidget.SCALE_KEY:
-          this.scale = Number(t.value);
+          this.scale = Number(property.value);
           break;
         case RoomPreviewerWidget.OFFSET_X_KEY:
-          this.offsetX = Number(t.value);
+          this.offsetX = Number(property.value);
           break;
         case RoomPreviewerWidget.OFFSET_Y_KEY:
-          this.offsetY = Number(t.value);
+          this.offsetY = Number(property.value);
           break;
         case RoomPreviewerWidget.ZOOM_KEY:
-          this.zoom = Number(t.value);
+          this.zoom = Number(property.value);
           break;
       }
   }
@@ -152,11 +152,11 @@ var RoomPreviewerWidget = class RoomPreviewerWidget {
   toString() {
     return "RoomPreviewerWidget";
   }
-  onRoomInitialized = __name((e) => {
+  onRoomInitialized = __name((event) => {
     if (
-      e.type !== RoomEngineEvent.ROOM_INITIALIZED ||
+      event.type !== RoomEngineEvent.ROOM_INITIALIZED ||
       this._roomPreviewer == null ||
-      e.roomId !== this._roomPreviewer.previewRoomId
+      event.roomId !== this._roomPreviewer.previewRoomId
     )
       return;
     this._roomPreviewer.reset(false);
@@ -181,8 +181,8 @@ var RoomPreviewerWidget = class RoomPreviewerWidget {
       displayObject.y = this.offsetY;
     }
   }
-  onResizeCanvas = __name((e) => {
-    let window = e.window;
+  onResizeCanvas = __name((event) => {
+    let window = event.window;
     if (window != null) {
       this._roomPreviewer?.modifyRoomCanvas(window.width, window.height);
     }

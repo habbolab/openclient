@@ -30,10 +30,10 @@ var ClothingChangeFurnitureWidget = class ClothingChangeFurnitureWidget extends 
       eventDispatcher.removeEventListener?.(RoomWidgetClothingChangeUpdateEvent.SHOW_CLOTHING_EDITOR, this.onUpdate);
     }
   }
-  onUpdate = __name((e) => {
-    switch (e.type) {
+  onUpdate = __name((event) => {
+    switch (event.type) {
       case RoomWidgetClothingChangeUpdateEvent.SHOW_GENDER_SELECTION:
-        this.showGenderSelectionInterface(e);
+        this.showGenderSelectionInterface(event);
         break;
     }
   }, "onUpdate");
@@ -60,26 +60,26 @@ var ClothingChangeFurnitureWidget = class ClothingChangeFurnitureWidget extends 
     this._genderSelectionWindow?.buildFromXML(assetByName.content);
     this._genderSelectionWindow?.addEventListener(WindowMouseEvent.CLICK, this.onGenderSelectionMouseEvent);
     this._genderSelectionWindow?.center();
-    let r = this._genderSelectionWindow?.findChildByTag("close");
-    if (r != null) {
-      r.procedure = this.onGenderSelectionWindowClose;
+    let element = this._genderSelectionWindow?.findChildByTag("close");
+    if (element != null) {
+      element.procedure = this.onGenderSelectionWindowClose;
     }
-    r = this._genderSelectionWindow?.findChildByName(ClothingChangeFurnitureWidget.ELEM_BOY) ?? null;
-    r?.addEventListener(WindowMouseEvent.CLICK, this.onGenderSelectionMouseEvent);
-    r = this._genderSelectionWindow?.findChildByName(ClothingChangeFurnitureWidget.ELEM_GIRL) ?? null;
-    r?.addEventListener(WindowMouseEvent.CLICK, this.onGenderSelectionMouseEvent);
+    element = this._genderSelectionWindow?.findChildByName(ClothingChangeFurnitureWidget.ELEM_BOY) ?? null;
+    element?.addEventListener(WindowMouseEvent.CLICK, this.onGenderSelectionMouseEvent);
+    element = this._genderSelectionWindow?.findChildByName(ClothingChangeFurnitureWidget.ELEM_GIRL) ?? null;
+    element?.addEventListener(WindowMouseEvent.CLICK, this.onGenderSelectionMouseEvent);
   }
   hideGenderSelectionInterface() {
     this._genderSelectionWindow?.dispose();
     this._genderSelectionWindow = null;
   }
-  onGenderSelectionWindowClose = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onGenderSelectionWindowClose = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.hideGenderSelectionInterface();
     }
   }, "onGenderSelectionWindowClose");
-  onGenderSelectionMouseEvent = __name((e) => {
-    switch (e.target?.name ?? "") {
+  onGenderSelectionMouseEvent = __name((event) => {
+    switch (event.target?.name ?? "") {
       case ClothingChangeFurnitureWidget.ELEM_BOY:
         this.requestEditor(ClothingChangeFurnitureWidget.MALE);
         this.hideGenderSelectionInterface();
@@ -94,11 +94,11 @@ var ClothingChangeFurnitureWidget = class ClothingChangeFurnitureWidget extends 
         break;
     }
   }, "onGenderSelectionMouseEvent");
-  requestEditor(e) {
+  requestEditor(gender) {
     this.messageListener?.processWidgetMessage(
       new RoomWidgetClothingChangeMessage(
         RoomWidgetClothingChangeMessage.REQUEST_EDITOR,
-        e,
+        gender,
         this._objectId,
         this._objectCategory,
         this._roomId,

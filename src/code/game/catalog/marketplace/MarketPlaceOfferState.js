@@ -5,7 +5,7 @@ var MarketPlaceOfferState = class MarketPlaceOfferState {
   static OPEN = 1;
   static SOLD = 2;
   static EXPIRED = 3;
-  static isClearable(e) {
-    return e === MarketPlaceOfferState.SOLD || e === MarketPlaceOfferState.EXPIRED;
+  static isClearable(state) {
+    return state === MarketPlaceOfferState.SOLD || state === MarketPlaceOfferState.EXPIRED;
   }
 };

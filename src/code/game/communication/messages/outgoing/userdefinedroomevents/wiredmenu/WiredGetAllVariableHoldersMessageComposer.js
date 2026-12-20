@@ -3,8 +3,8 @@ var WiredGetAllVariableHoldersMessageComposer = class {
     __name(this, "WiredGetAllVariableHoldersMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(variableId) {
+    this._data.push(variableId);
   }
   get disposed() {
     return false;

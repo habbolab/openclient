@@ -1,6 +1,6 @@
 var RoomWidgetPresentOpenMessage = class extends RoomWidgetMessage {
-  constructor(t, objectId) {
-    super(t);
+  constructor(type, objectId) {
+    super(type);
     this.objectId = objectId;
   }
   static {

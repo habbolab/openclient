@@ -15,11 +15,11 @@ var StickieFurniWidget = class StickieFurniWidget extends RoomWidgetBase {
   _controller = false;
   _stickieBitmap = null;
   _windowName = "stickieui_container";
-  onObjectUpdateBound = __name((e) => {
-    this.onObjectUpdate(e);
+  onObjectUpdateBound = __name((roomWidgetStickieDataUpdateEvent) => {
+    this.onObjectUpdate(roomWidgetStickieDataUpdateEvent);
   }, "onObjectUpdateBound");
-  onMouseEventBound = __name((e) => {
-    this.onMouseEvent(e);
+  onMouseEventBound = __name((windowMouseEvent) => {
+    this.onMouseEvent(windowMouseEvent);
   }, "onMouseEventBound");
   get window() {
     return this._window;
@@ -81,51 +81,51 @@ var StickieFurniWidget = class StickieFurniWidget extends RoomWidgetBase {
       childByName.text = this._text;
       childByName.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, this.onTextWindowEvent);
     }
-    let r = this._window?.findChildByTag("bg");
-    if (r != null) {
-      let a = null;
-      let s = this._objectType.replace("post_it", "stickie");
-      let assetByName = this.assets?.getAssetByName(s) ?? null;
+    let element = this._window?.findChildByTag("bg");
+    if (element != null) {
+      let stickieAsset = null;
+      let assetName = this._objectType.replace("post_it", "stickie");
+      let assetByName = this.assets?.getAssetByName(assetName) ?? null;
       if (assetByName instanceof BitmapDataAsset) {
-        a = assetByName;
+        stickieAsset = assetByName;
       } else {
-        a = this.assets?.getAssetByName("stickie_blanco");
-        r.color = Number.parseInt(`0xFF${this._colorHex}`, 16);
+        stickieAsset = this.assets?.getAssetByName("stickie_blanco");
+        element.color = Number.parseInt(`0xFF${this._colorHex}`, 16);
       }
-      let d = a?.content;
+      let bitmap = stickieAsset?.content;
       if (this._stickieBitmap != null) {
-        d = this._stickieBitmap;
+        bitmap = this._stickieBitmap;
       }
-      if (d != null) {
-        r.bitmap?.dispose();
-        r.bitmap = new BitmapData(r.width, r.height, true, 0);
-        r.bitmap.copyPixels(d, d.rect, new FlashPoint(0, 0));
+      if (bitmap != null) {
+        element.bitmap?.dispose();
+        element.bitmap = new BitmapData(element.width, element.height, true, 0);
+        element.bitmap.copyPixels(bitmap, bitmap.rect, new FlashPoint(0, 0));
       }
     }
-    r = this._window?.findChildByTag("close_button");
-    if (r != null) {
+    element = this._window?.findChildByTag("close_button");
+    if (element != null) {
       let content = this.assets?.getAssetByName("stickie_close")?.content;
       if (content != null) {
-        r.bitmap?.dispose();
-        r.bitmap = new BitmapData(r.width, r.height, true, 0);
-        r.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
+        element.bitmap?.dispose();
+        element.bitmap = new BitmapData(element.width, element.height, true, 0);
+        element.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
       }
-      r.addEventListener(WindowMouseEvent.CLICK, this.onMouseEventBound);
+      element.addEventListener(WindowMouseEvent.CLICK, this.onMouseEventBound);
     }
-    r = this._window?.findChildByTag("delete_button");
-    if (r != null && this._controller) {
+    element = this._window?.findChildByTag("delete_button");
+    if (element != null && this._controller) {
       let content = this.assets?.getAssetByName("stickie_remove")?.content;
       if (content != null) {
-        r.bitmap?.dispose();
-        r.bitmap = new BitmapData(r.width, r.height, true, 0);
-        r.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
+        element.bitmap?.dispose();
+        element.bitmap = new BitmapData(element.width, element.height, true, 0);
+        element.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
       }
-      r.addEventListener(WindowMouseEvent.CLICK, this.onMouseEventBound);
+      element.addEventListener(WindowMouseEvent.CLICK, this.onMouseEventBound);
     }
     this.setColorButtons(this._controller && this._objectType === "post_it");
   }
-  hideInterface(e = true) {
-    if (e) {
+  hideInterface(sendUpdate = true) {
+    if (sendUpdate) {
       this.sendUpdate();
     }
     this._window?.dispose();
@@ -150,15 +150,15 @@ var StickieFurniWidget = class StickieFurniWidget extends RoomWidgetBase {
       );
     }
   }
-  sendSetColor(e) {
+  sendSetColor(color) {
     if (this._objectId === -1) return;
     this.storeTextFromField();
-    let t = e.toString(16).toUpperCase();
-    if (t.length > 6) {
-      t = t.slice(t.length - 6);
+    let colorHex = color.toString(16).toUpperCase();
+    if (colorHex.length > 6) {
+      colorHex = colorHex.slice(colorHex.length - 6);
     }
-    if (t !== this._colorHex) {
-      this._colorHex = t;
+    if (colorHex !== this._colorHex) {
+      this._colorHex = colorHex;
       this.messageListener?.processWidgetMessage(
         new RoomWidgetStickieSendUpdateMessage(
           RoomWidgetStickieSendUpdateMessage.STICKIE_SEND_UPDATE,
@@ -194,18 +194,18 @@ var StickieFurniWidget = class StickieFurniWidget extends RoomWidgetBase {
         break;
     }
   }
-  setColorButtons(e) {
-    for (let t of StickieFurniWidget.COLOR_BUTTON_NAMES) {
-      let childByName = this._window?.findChildByName(t);
+  setColorButtons(visible) {
+    for (let buttonName of StickieFurniWidget.COLOR_BUTTON_NAMES) {
+      let childByName = this._window?.findChildByName(buttonName);
       if (childByName != null) {
-        childByName.visible = e;
-        if (e) {
+        childByName.visible = visible;
+        if (visible) {
           childByName.addEventListener(WindowMouseEvent.CLICK, this.onMouseEventBound);
         }
       }
     }
   }
-  onTextWindowEvent = __name((e) => {
+  onTextWindowEvent = __name((windowEvent) => {
     let childByName = this._window?.findChildByName("text");
     if (childByName != null) {
       childByName.maxChars = StickieFurniWidget.FIELD_MAX_CHARS;

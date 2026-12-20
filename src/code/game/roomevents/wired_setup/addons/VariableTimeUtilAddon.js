@@ -23,7 +23,7 @@ var VariableTimeUtilAddon = class VariableTimeUtilAddon extends DefaultAddonType
       ]),
     );
     let section = presetManager.createSection(this.l("choose_type"), this._modeDropdown);
-    let s = [
+    let subVariableParams = [
       new SubVariableParam(1, "milliseconds_of_seconds"),
       new SubVariableParam(2, "seconds_of_minute"),
       new SubVariableParam(3, "minute_of_hour"),
@@ -35,13 +35,16 @@ var VariableTimeUtilAddon = class VariableTimeUtilAddon extends DefaultAddonType
       new SubVariableParam(9, "month_of_year"),
       new SubVariableParam(10, "year"),
     ];
-    this._subVariableCreator = presetManager.createSubVariableCreator("wiredfurni.params.time_util.subvariable.", s);
+    this._subVariableCreator = presetManager.createSubVariableCreator(
+      "wiredfurni.params.time_util.subvariable.",
+      subVariableParams,
+    );
     let section2 = presetManager.createSection(
       this.loc("wiredfurni.params.create_subvariables"),
       this._subVariableCreator,
       SectionParam.EXPANDED,
     );
-    let d = [
+    let advancedSubVariableParams = [
       new SubVariableParam(20, "millisecond"),
       new SubVariableParam(21, "second"),
       new SubVariableParam(22, "minute"),
@@ -52,7 +55,7 @@ var VariableTimeUtilAddon = class VariableTimeUtilAddon extends DefaultAddonType
     ];
     this._advancedSubVariableCreator = presetManager.createSubVariableCreator(
       "wiredfurni.params.time_util.subvariable.",
-      d,
+      advancedSubVariableParams,
     );
     let section3 = presetManager.createSection(
       this.l("create_subvariables.advanced"),
@@ -70,34 +73,36 @@ var VariableTimeUtilAddon = class VariableTimeUtilAddon extends DefaultAddonType
     this._subVariableCreator.mask = int & 65535;
     this._advancedSubVariableCreator.mask = int & 4294901760;
     let variables = triggerable.wiredContext.rulesetVariables?.variables ?? [];
-    let o = [];
+    let options = [];
     if (this.showValue(variables, int2)) {
-      o.push(new ExpandableDropdownOption(VariableTimeUtilAddon.TYPE_VALUE, this.l("time_util.mode.0")));
+      options.push(new ExpandableDropdownOption(VariableTimeUtilAddon.TYPE_VALUE, this.l("time_util.mode.0")));
     }
     if (this.showCreationTime(variables, int2)) {
-      o.push(new ExpandableDropdownOption(VariableTimeUtilAddon.TYPE_CREATION_TIME, this.l("time_util.mode.1")));
+      options.push(new ExpandableDropdownOption(VariableTimeUtilAddon.TYPE_CREATION_TIME, this.l("time_util.mode.1")));
     }
     if (this.showLastUpdateTime(variables, int2)) {
-      o.push(new ExpandableDropdownOption(VariableTimeUtilAddon.TYPE_LAST_UPDATE_TIME, this.l("time_util.mode.2")));
+      options.push(
+        new ExpandableDropdownOption(VariableTimeUtilAddon.TYPE_LAST_UPDATE_TIME, this.l("time_util.mode.2")),
+      );
     }
-    this._modeDropdown.reinit(o, int2);
+    this._modeDropdown.reinit(options, int2);
   }
   readIntParamsFromForm() {
     return [this._subVariableCreator.mask | this._advancedSubVariableCreator.mask, this._modeDropdown.selectedId];
   }
-  showCreationTime(e, t) {
-    if (t === VariableTimeUtilAddon.TYPE_CREATION_TIME || e.length === 0) return true;
-    for (let r of e) if (r.canReadCreationTime) return true;
+  showCreationTime(variables, mode) {
+    if (mode === VariableTimeUtilAddon.TYPE_CREATION_TIME || variables.length === 0) return true;
+    for (let variable of variables) if (variable.canReadCreationTime) return true;
     return false;
   }
-  showLastUpdateTime(e, t) {
-    if (t === VariableTimeUtilAddon.TYPE_LAST_UPDATE_TIME || e.length === 0) return true;
-    for (let r of e) if (r.canReadLastUpdateTime) return true;
+  showLastUpdateTime(variables, mode) {
+    if (mode === VariableTimeUtilAddon.TYPE_LAST_UPDATE_TIME || variables.length === 0) return true;
+    for (let variable of variables) if (variable.canReadLastUpdateTime) return true;
     return false;
   }
-  showValue(e, t) {
-    if (t === VariableTimeUtilAddon.TYPE_VALUE || e.length === 0) return true;
-    for (let r of e) if (r.hasValue) return true;
+  showValue(variables, mode) {
+    if (mode === VariableTimeUtilAddon.TYPE_VALUE || variables.length === 0) return true;
+    for (let variable of variables) if (variable.hasValue) return true;
     return false;
   }
 };

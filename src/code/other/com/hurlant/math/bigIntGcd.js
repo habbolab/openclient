@@ -1,8 +1,8 @@
-function bigIntGcd(i, e) {
-  let t = i < 0n ? -i : i;
-  let r = e < 0n ? -e : e;
-  for (; r !== 0n;) [t, r] = [r, t % r];
-  return t;
+function bigIntGcd(first, second) {
+  let left = first < 0n ? -first : first;
+  let right = second < 0n ? -second : second;
+  for (; right !== 0n;) [left, right] = [right, left % right];
+  return left;
 }
 __name(bigIntGcd, "bigIntGcd");
 bigIntSetFunctionName(bigIntGcd, "bigIntGcd");

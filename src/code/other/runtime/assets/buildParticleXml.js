@@ -1,22 +1,22 @@
-function buildParticleXml(i) {
-  let e = [];
-  if (i.isEmitter != null) {
-    e.push(`is_emitter="${i.isEmitter ? "true" : "false"}"`);
+function buildParticleXml(particle) {
+  let attributes = [];
+  if (particle.isEmitter != null) {
+    attributes.push(`is_emitter="${particle.isEmitter ? "true" : "false"}"`);
   }
-  pushNumberAttribute(e, "lifetime", i.lifeTime, true);
-  if (i.fade != null) {
-    e.push(`fade="${i.fade ? "true" : "false"}"`);
+  pushNumberAttribute(attributes, "lifetime", particle.lifeTime, true);
+  if (particle.fade != null) {
+    attributes.push(`fade="${particle.fade ? "true" : "false"}"`);
   }
-  let t = (i.frames ?? [])
-    .filter((r) => r !== "")
-    .map((r) => `                  <frame name="${escapeXmlAttribute(r)}" />`);
-  return e.length === 0 && t.length === 0
+  let frameXml = (particle.frames ?? [])
+    .filter((frameName) => frameName !== "")
+    .map((frameName) => `                  <frame name="${escapeXmlAttribute(frameName)}" />`);
+  return attributes.length === 0 && frameXml.length === 0
     ? ""
-    : t.length > 0
-      ? `               <particle${e.length > 0 ? ` ${e.join(" ")}` : ""}>
-${t.join(`
+    : frameXml.length > 0
+      ? `               <particle${attributes.length > 0 ? ` ${attributes.join(" ")}` : ""}>
+${frameXml.join(`
 `)}
                </particle>`
-      : `               <particle${e.length > 0 ? ` ${e.join(" ")}` : ""} />`;
+      : `               <particle${attributes.length > 0 ? ` ${attributes.join(" ")}` : ""} />`;
 }
 __name(buildParticleXml, "buildParticleXml");

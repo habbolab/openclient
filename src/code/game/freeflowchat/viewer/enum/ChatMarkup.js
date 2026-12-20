@@ -28,116 +28,121 @@ var ChatMarkup = class ChatMarkup {
     ["pink", 16745919],
   ];
   static _ra9d7927d45928c = ChatMarkup.COLOUR_ARRAY.map(([e]) => e);
-  static getColourArray(e) {
-    return e === 16777215 ? ChatMarkup.COLOUR_ARRAY_FOR_WHITE : ChatMarkup.COLOUR_ARRAY;
+  static getColourArray(color) {
+    return color === 16777215 ? ChatMarkup.COLOUR_ARRAY_FOR_WHITE : ChatMarkup.COLOUR_ARRAY;
   }
-  static toHexColor(e) {
-    return `#${e.toString(16).padStart(6, "0").toUpperCase()}`;
+  static toHexColor(color) {
+    return `#${color.toString(16).padStart(6, "0").toUpperCase()}`;
   }
-  static getHexColorForTag(e, t) {
-    for (let [r, a] of ChatMarkup.getColourArray(t)) if (r === e) return ChatMarkup.toHexColor(a);
+  static getHexColorForTag(tag, color) {
+    for (let [colourTag, colourValue] of ChatMarkup.getColourArray(color))
+      if (colourTag === tag) return ChatMarkup.toHexColor(colourValue);
     return null;
   }
-  static applyColourToChat(e, t) {
-    for (let [r, a] of ChatMarkup.getColourArray(t))
-      if (e.indexOf(`@${r}@`) === 0) {
-        let s = e.substring(r.length + 2);
-        if (s.charAt(0) === " ") {
-          s = s.substring(1);
+  static applyColourToChat(text, color) {
+    for (let [colourTag, colourValue] of ChatMarkup.getColourArray(color))
+      if (text.indexOf(`@${colourTag}@`) === 0) {
+        let remainder = text.substring(colourTag.length + 2);
+        if (remainder.charAt(0) === " ") {
+          remainder = remainder.substring(1);
         }
-        return `<font color="${ChatMarkup.toHexColor(a)}">${s}</font>`;
+        return `<font color="${ChatMarkup.toHexColor(colourValue)}">${remainder}</font>`;
       }
-    return e;
+    return text;
   }
-  static tokenize(e) {
-    let t = [];
-    let r = "";
-    let a = false;
-    for (let i = 0; i < e.length; i++) {
-      let o = e.charAt(i);
-      if (o === "[") {
-        if (r.length > 0) {
-          t.push(r);
-          r = "";
+  static tokenize(text) {
+    let tokens = [];
+    let currentToken = "";
+    let insideMarkup = false;
+    for (let i = 0; i < text.length; i++) {
+      let char = text.charAt(i);
+      if (char === "[") {
+        if (currentToken.length > 0) {
+          tokens.push(currentToken);
+          currentToken = "";
         }
-        a = true;
-        r += o;
+        insideMarkup = true;
+        currentToken += char;
       } else {
-        if (o === "]" && a) {
-          r += o;
-          t.push(r);
-          r = "";
-          a = false;
+        if (char === "]" && insideMarkup) {
+          currentToken += char;
+          tokens.push(currentToken);
+          currentToken = "";
+          insideMarkup = false;
         } else {
-          r += o;
+          currentToken += char;
         }
       }
     }
-    if (r.length > 0) {
-      t.push(r);
+    if (currentToken.length > 0) {
+      tokens.push(currentToken);
     }
-    return t;
+    return tokens;
   }
-  static hasTableTabMarkup(e) {
-    for (let t of this.tokenize(e)) if (this.isOpeningTableTabToken(t)) return true;
+  static hasTableTabMarkup(text) {
+    for (let token of this.tokenize(text)) if (this.isOpeningTableTabToken(token)) return true;
     return false;
   }
-  static escapeTableTabMarker(e) {
-    return e == null ? null : e.split(this.TABLE_TAB_MARKER).join(this.ESCAPED_TABLE_TAB_MARKER);
+  static escapeTableTabMarker(text) {
+    return text == null ? null : text.split(this.TABLE_TAB_MARKER).join(this.ESCAPED_TABLE_TAB_MARKER);
   }
-  static applyToElements(e, t, r = false) {
-    if (e.length === 0) return "";
-    if (r) {
-      e = this.escapeTableTabMarker(e);
+  static applyToElements(text, color, escapeTableTabs = false) {
+    if (text.length === 0) return "";
+    if (escapeTableTabs) {
+      text = this.escapeTableTabMarker(text);
     }
-    let a = ChatMarkup.tokenize(e);
-    let s = [];
-    for (let i = 0; i < a.length; i++) {
-      let d = a[i];
-      if (this.isMarkupToken(d)) {
-        let c = d.substring(1, d.length - 1).toLowerCase();
-        let f = c.charAt(0) === "/";
-        if (r && this.isOpeningTableTabToken(d)) {
-          this.trimHorizontalWhitespaceAroundTab(a, i);
-          a[i] = this.TABLE_TAB_MARKER;
-        } else if (f) {
-          c = c.substring(1);
-          if (s.length > 0 && s[s.length - 1]?.tag === c) {
-            let l = s.pop();
-            if (c === "b" || c === "i" || c === "u") {
-              a[l.index] = `<${c}>`;
-              a[i] = `</${c}>`;
+    let tokens = ChatMarkup.tokenize(text);
+    let openTags = [];
+    for (let i = 0; i < tokens.length; i++) {
+      let token = tokens[i];
+      if (this.isMarkupToken(token)) {
+        let tag = token.substring(1, token.length - 1).toLowerCase();
+        let isClosing = tag.charAt(0) === "/";
+        if (escapeTableTabs && this.isOpeningTableTabToken(token)) {
+          this.trimHorizontalWhitespaceAroundTab(tokens, i);
+          tokens[i] = this.TABLE_TAB_MARKER;
+        } else if (isClosing) {
+          tag = tag.substring(1);
+          if (openTags.length > 0 && openTags[openTags.length - 1]?.tag === tag) {
+            let openTag = openTags.pop();
+            if (tag === "b" || tag === "i" || tag === "u") {
+              tokens[openTag.index] = `<${tag}>`;
+              tokens[i] = `</${tag}>`;
             } else {
-              let hexColorForTag = ChatMarkup.getHexColorForTag(c, t);
+              let hexColorForTag = ChatMarkup.getHexColorForTag(tag, color);
               if (hexColorForTag != null) {
-                a[l.index] = `<font color="${hexColorForTag}">`;
-                a[i] = "</font>";
+                tokens[openTag.index] = `<font color="${hexColorForTag}">`;
+                tokens[i] = "</font>";
               }
             }
           }
-        } else if (c === "b" || c === "i" || c === "u" || ChatMarkup._ra9d7927d45928c.includes(c)) {
-          s.push({ tag: c, index: i });
+        } else if (tag === "b" || tag === "i" || tag === "u" || ChatMarkup._ra9d7927d45928c.includes(tag)) {
+          openTags.push({ tag, index: i });
         }
       }
     }
-    return a.join("");
+    return tokens.join("");
   }
-  static isMarkupToken(e) {
+  static isMarkupToken(token) {
     return (
-      e.charAt(0) === "[" && e.charAt(e.length - 1) === "]" && (e.charAt(1) === "/" || (e.length > 2 && e.length <= 10))
+      token.charAt(0) === "[" &&
+      token.charAt(token.length - 1) === "]" &&
+      (token.charAt(1) === "/" || (token.length > 2 && token.length <= 10))
     );
   }
-  static isOpeningTableTabToken(e) {
+  static isOpeningTableTabToken(token) {
     return (
-      this.isMarkupToken(e) && e.charAt(1) !== "/" && e.substring(1, e.length - 1).toLowerCase() === this.TABLE_TAB_TAG
+      this.isMarkupToken(token) &&
+      token.charAt(1) !== "/" &&
+      token.substring(1, token.length - 1).toLowerCase() === this.TABLE_TAB_TAG
     );
   }
-  static trimHorizontalWhitespaceAroundTab(e, t) {
-    if (t > 0) {
-      e[t - 1] = String(e[t - 1]).replace(this.TRAILING_WHITESPACE, "");
+  static trimHorizontalWhitespaceAroundTab(tokens, index) {
+    if (index > 0) {
+      tokens[index - 1] = String(tokens[index - 1]).replace(this.TRAILING_WHITESPACE, "");
     }
-    if (t + 1 < e.length) {
-      e[t + 1] = String(e[t + 1]).replace(this.LEADING_WHITESPACE, "");
+    if (index + 1 < tokens.length) {
+      tokens[index + 1] = String(tokens[index + 1]).replace(this.LEADING_WHITESPACE, "");
     }
   }
 };

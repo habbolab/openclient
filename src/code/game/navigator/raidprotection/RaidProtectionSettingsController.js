@@ -9,7 +9,7 @@ var RaidProtectionSettingsController = class RaidProtectionSettingsController ex
       new RaidProtectionSettingsEvent((event) => this.onSettings(event)),
       new RaidProtectionSettingsResultEvent((event) => this.onResult(event)),
     ];
-    for (let s of this._events) this._navigator.communication.addHabboConnectionMessageEvent(s);
+    for (let messageEvent of this._events) this._navigator.communication.addHabboConnectionMessageEvent(messageEvent);
     let events = this._navigator.roomSessionManager.events;
     events.addEventListener(RoomSessionEvent.CREATED, this.onSession);
     events.addEventListener(RoomSessionEvent.STARTED, this.onSession);
@@ -44,28 +44,28 @@ var RaidProtectionSettingsController = class RaidProtectionSettingsController ex
   get isFeatureEnabled() {
     return this._isFeatureEnabled;
   }
-  canManage(t) {
-    return this._isFeatureEnabled && this.isLiveCurrentRoom(t) && this._capabilities.get(t) === true;
+  canManage(roomId) {
+    return this._isFeatureEnabled && this.isLiveCurrentRoom(roomId) && this._capabilities.get(roomId) === true;
   }
-  openFromLink(t) {
-    if (t === null || !/^\d+$/.test(t)) return;
-    let r = Number(t);
-    if (r <= 0 || r > 2147483647) return;
-    let a = Math.trunc(r);
+  openFromLink(roomIdText) {
+    if (roomIdText === null || !/^\d+$/.test(roomIdText)) return;
+    let roomIdNumber = Number(roomIdText);
+    if (roomIdNumber <= 0 || roomIdNumber > 2147483647) return;
+    let roomId = Math.trunc(roomIdNumber);
     if (!(
       !this._isFeatureEnabled ||
-      !this.isCurrentEnteredRoom(a) ||
-      !this.canManage(a) ||
-      this._requestedSettingsRoomId === a
+      !this.isCurrentEnteredRoom(roomId) ||
+      !this.canManage(roomId) ||
+      this._requestedSettingsRoomId === roomId
     )) {
-      this._requestedSettingsRoomId = a;
+      this._requestedSettingsRoomId = roomId;
       this._view?.hide();
-      this.send(new GetRaidProtectionSettingsComposer(a));
+      this.send(new GetRaidProtectionSettingsComposer(roomId));
     }
   }
   requestSave(pendingSaveData) {
-    let r = pendingSaveData === null ? null : (this._settings.get(pendingSaveData.roomId) ?? null);
-    if (!(r === null || !this.valid(pendingSaveData))) {
+    let currentSettings = pendingSaveData === null ? null : (this._settings.get(pendingSaveData.roomId) ?? null);
+    if (!(currentSettings === null || !this.valid(pendingSaveData))) {
       if (
         !this._isFeatureEnabled ||
         !this.isCurrentEnteredRoom(pendingSaveData.roomId) ||
@@ -75,12 +75,14 @@ var RaidProtectionSettingsController = class RaidProtectionSettingsController ex
         return;
       }
       if (this._savingRoomId === 0) {
-        if (!r.enabled && pendingSaveData.enabled) {
+        if (!currentSettings.enabled && pendingSaveData.enabled) {
           this._pendingSaveData = pendingSaveData;
-          this._pendingSavePreviousData = r;
+          this._pendingSavePreviousData = currentSettings;
           this._view.setSaveOutstanding(true);
           let localization = this._navigator.localization.getLocalization(
-            r.incidentActive ? "raid.protection.settings.confirm.active" : "raid.protection.settings.confirm.inactive",
+            currentSettings.incidentActive
+              ? "raid.protection.settings.confirm.active"
+              : "raid.protection.settings.confirm.inactive",
           );
           this._confirmWindow = this._navigator.windowManager.confirm(
             "${raid.protection.settings.confirm.title}",
@@ -99,15 +101,15 @@ var RaidProtectionSettingsController = class RaidProtectionSettingsController ex
     this.cancelConfirmation();
     this._view?.hide();
   }
-  onConfirmation = __name((t, r) => {
-    t.dispose();
+  onConfirmation = __name((window, event) => {
+    window.dispose();
     this._confirmWindow = null;
     let pendingSaveData = this._pendingSaveData;
     let pendingSavePreviousData = this._pendingSavePreviousData;
     this._pendingSaveData = null;
     this._pendingSavePreviousData = null;
     if (
-      r.type === WindowEvent.WINDOW_EVENT_OK &&
+      event.type === WindowEvent.WINDOW_EVENT_OK &&
       pendingSaveData !== null &&
       pendingSavePreviousData !== null &&
       this._settings.get(pendingSaveData.roomId) === pendingSavePreviousData &&
@@ -155,43 +157,43 @@ var RaidProtectionSettingsController = class RaidProtectionSettingsController ex
     }
   }
   onSettings(raidProtectionSettingsEvent) {
-    let r = RaidProtectionSettingsData.fromSnapshot(raidProtectionSettingsEvent.getParser().settings);
-    if (!(!this._isFeatureEnabled || !this.isCurrentEnteredRoom(r.roomId) || !this.canManage(r.roomId))) {
+    let settings = RaidProtectionSettingsData.fromSnapshot(raidProtectionSettingsEvent.getParser().settings);
+    if (!(!this._isFeatureEnabled || !this.isCurrentEnteredRoom(settings.roomId) || !this.canManage(settings.roomId))) {
       this.cancelConfirmation();
-      this._settings.set(r.roomId, r);
-      if (this._requestedSettingsRoomId === r.roomId) {
+      this._settings.set(settings.roomId, settings);
+      if (this._requestedSettingsRoomId === settings.roomId) {
         this._requestedSettingsRoomId = 0;
         this._view ??= new RaidProtectionSettingsView(this, this._navigator);
-        this._view.update(r);
+        this._view.update(settings);
         this._view.show();
       } else {
-        if (this._view?.isShowingRoom(r.roomId)) {
-          this._view.update(r);
+        if (this._view?.isShowingRoom(settings.roomId)) {
+          this._view.update(settings);
         }
       }
     }
   }
   onResult(raidProtectionSettingsResultEvent) {
     let resultCode = raidProtectionSettingsResultEvent.getParser().resultCode;
-    let a = RaidProtectionSettingsData.fromSnapshot(raidProtectionSettingsResultEvent.getParser().settings);
+    let settings = RaidProtectionSettingsData.fromSnapshot(raidProtectionSettingsResultEvent.getParser().settings);
     if (!(
-      a.roomId !== this._savingRoomId ||
+      settings.roomId !== this._savingRoomId ||
       !this._isFeatureEnabled ||
-      !this.isCurrentEnteredRoom(a.roomId) ||
-      !this.canManage(a.roomId)
+      !this.isCurrentEnteredRoom(settings.roomId) ||
+      !this.canManage(settings.roomId)
     )) {
       this.completePendingSave();
-      this._settings.set(a.roomId, a);
-      if (this._view?.isShowingRoom(a.roomId)) {
-        this._view.update(a);
+      this._settings.set(settings.roomId, settings);
+      if (this._view?.isShowingRoom(settings.roomId)) {
+        this._view.update(settings);
         if (resultCode === 0) {
           this.close();
         }
       }
     }
   }
-  onSession = __name((t) => {
-    this.handleSessionEvent(t);
+  onSession = __name((event) => {
+    this.handleSessionEvent(event);
   }, "onSession");
   handleSessionEvent(event) {
     if (event.type === RoomSessionEvent.ENDED) {
@@ -225,54 +227,54 @@ var RaidProtectionSettingsController = class RaidProtectionSettingsController ex
       RaidProtectionSettingsController.SENSITIVITY_VALUES.indexOf(raidProtectionSettingsData.guardSensitivity) !== -1
     );
   }
-  isLiveCurrentRoom(t) {
-    let session = this._navigator.roomSessionManager.getSession(t);
+  isLiveCurrentRoom(roomId) {
+    let session = this._navigator.roomSessionManager.getSession(roomId);
     return (
-      t > 0 &&
-      this._navigator.data.currentRoomId === t &&
+      roomId > 0 &&
+      this._navigator.data.currentRoomId === roomId &&
       session !== null &&
       session.state === RoomSessionEvent.STARTED
     );
   }
-  isCurrentEnteredRoom(t) {
+  isCurrentEnteredRoom(roomId) {
     return (
-      this.isLiveCurrentRoom(t) &&
+      this.isLiveCurrentRoom(roomId) &&
       this._navigator.data.enteredGuestRoom !== null &&
-      this._navigator.data.enteredGuestRoom.flatId === t
+      this._navigator.data.enteredGuestRoom.flatId === roomId
     );
   }
-  clearOtherRooms(t) {
+  clearOtherRooms(roomId) {
     for (let r of this._capabilities.keys())
-      if (r !== t) {
+      if (r !== roomId) {
         this.clearRoom(r);
       }
     for (let r of this._settings.keys())
-      if (r !== t) {
+      if (r !== roomId) {
         this.clearRoom(r);
       }
-    if (this._requestedSettingsRoomId !== 0 && this._requestedSettingsRoomId !== t) {
+    if (this._requestedSettingsRoomId !== 0 && this._requestedSettingsRoomId !== roomId) {
       this._requestedSettingsRoomId = 0;
     }
-    if (this._savingRoomId !== 0 && this._savingRoomId !== t) {
+    if (this._savingRoomId !== 0 && this._savingRoomId !== roomId) {
       this.completePendingSave();
     }
-    if (this._pendingSaveData && this._pendingSaveData.roomId !== t) {
+    if (this._pendingSaveData && this._pendingSaveData.roomId !== roomId) {
       this.cancelConfirmation();
     }
   }
-  clearRoom(t) {
-    this._capabilities.delete(t);
-    this._settings.delete(t);
-    if (this._requestedSettingsRoomId === t) {
+  clearRoom(roomId) {
+    this._capabilities.delete(roomId);
+    this._settings.delete(roomId);
+    if (this._requestedSettingsRoomId === roomId) {
       this._requestedSettingsRoomId = 0;
     }
-    if (this._savingRoomId === t) {
+    if (this._savingRoomId === roomId) {
       this.completePendingSave();
     }
-    if (this._pendingSaveData?.roomId === t) {
+    if (this._pendingSaveData?.roomId === roomId) {
       this.cancelConfirmation();
     }
-    if (this._view?.isShowingRoom(t)) {
+    if (this._view?.isShowingRoom(roomId)) {
       this._view.hide();
     }
   }
@@ -305,7 +307,8 @@ var RaidProtectionSettingsController = class RaidProtectionSettingsController ex
   dispose() {
     if (this._disposed) return;
     this._disposed = true;
-    for (let r of this._events) this._navigator.communication.removeHabboConnectionMessageEvent(r);
+    for (let messageEvent of this._events)
+      this._navigator.communication.removeHabboConnectionMessageEvent(messageEvent);
     let events = this._navigator.roomSessionManager.events;
     events.removeEventListener(RoomSessionEvent.CREATED, this.onSession);
     events.removeEventListener(RoomSessionEvent.STARTED, this.onSession);

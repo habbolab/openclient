@@ -2,7 +2,7 @@ var requireCipher = __commonJS((sVi, pbt) => {
   "use strict";
 
   var Ayt = requireMinimalisticAssert();
-  function Ju(options) {
+  function Cipher(options) {
     this.options = options;
     this.type = this.options.type;
     this.blockSize = 8;
@@ -11,87 +11,91 @@ var requireCipher = __commonJS((sVi, pbt) => {
     this.bufferOff = 0;
     this.padding = options.padding !== false;
   }
-  __name(Ju, "Cipher");
-  pbt.exports = Ju;
-  Ju.prototype._init = __name(function () {}, "_init");
-  Ju.prototype.update = __name(function (e) {
-    return e.length === 0 ? [] : this.type === "decrypt" ? this._updateDecrypt(e) : this._updateEncrypt(e);
+  __name(Cipher, "Cipher");
+  pbt.exports = Cipher;
+  Cipher.prototype._init = __name(function () {}, "_init");
+  Cipher.prototype.update = __name(function (data) {
+    return data.length === 0 ? [] : this.type === "decrypt" ? this._updateDecrypt(data) : this._updateEncrypt(data);
   }, "update");
-  Ju.prototype._buffer = __name(function (e, t) {
-    for (var r = Math.min(this.buffer.length - this.bufferOff, e.length - t), i = 0; i < r; i++)
-      this.buffer[this.bufferOff + i] = e[t + i];
-    this.bufferOff += r;
-    return r;
+  Cipher.prototype._buffer = __name(function (data, offset) {
+    for (var count = Math.min(this.buffer.length - this.bufferOff, data.length - offset), i = 0; i < count; i++)
+      this.buffer[this.bufferOff + i] = data[offset + i];
+    this.bufferOff += count;
+    return count;
   }, "_buffer");
-  Ju.prototype._flushBuffer = __name(function (e, t) {
-    this._update(this.buffer, 0, e, t);
+  Cipher.prototype._flushBuffer = __name(function (out, outOffset) {
+    this._update(this.buffer, 0, out, outOffset);
     this.bufferOff = 0;
     return this.blockSize;
   }, "_flushBuffer");
-  Ju.prototype._updateEncrypt = __name(function (e) {
-    var t = 0;
-    var r = 0;
-    var a = ((this.bufferOff + e.length) / this.blockSize) | 0;
-    var s = new Array(a * this.blockSize);
+  Cipher.prototype._updateEncrypt = __name(function (data) {
+    var inputOffset = 0;
+    var outputOffset = 0;
+    var blockCount = ((this.bufferOff + data.length) / this.blockSize) | 0;
+    var out = new Array(blockCount * this.blockSize);
     if (this.bufferOff !== 0) {
-      t += this._buffer(e, t);
+      inputOffset += this._buffer(data, inputOffset);
       if (this.bufferOff === this.buffer.length) {
-        r += this._flushBuffer(s, r);
+        outputOffset += this._flushBuffer(out, outputOffset);
       }
     }
-    for (var o = e.length - ((e.length - t) % this.blockSize); t < o; t += this.blockSize) {
-      this._update(e, t, s, r);
-      r += this.blockSize;
-    }
-    for (; t < e.length; t++, this.bufferOff++) this.buffer[this.bufferOff] = e[t];
-    return s;
-  }, "_updateEncrypt");
-  Ju.prototype._updateDecrypt = __name(function (e) {
     for (
-      var t = 0,
-        r = 0,
-        i = Math.ceil((this.bufferOff + e.length) / this.blockSize) - 1,
-        s = new Array(i * this.blockSize);
+      var end = data.length - ((data.length - inputOffset) % this.blockSize);
+      inputOffset < end;
+      inputOffset += this.blockSize
+    ) {
+      this._update(data, inputOffset, out, outputOffset);
+      outputOffset += this.blockSize;
+    }
+    for (; inputOffset < data.length; inputOffset++, this.bufferOff++) this.buffer[this.bufferOff] = data[inputOffset];
+    return out;
+  }, "_updateEncrypt");
+  Cipher.prototype._updateDecrypt = __name(function (data) {
+    for (
+      var inputOffset = 0,
+        outputOffset = 0,
+        i = Math.ceil((this.bufferOff + data.length) / this.blockSize) - 1,
+        out = new Array(i * this.blockSize);
       i > 0;
       i--
     ) {
-      t += this._buffer(e, t);
-      r += this._flushBuffer(s, r);
+      inputOffset += this._buffer(data, inputOffset);
+      outputOffset += this._flushBuffer(out, outputOffset);
     }
-    t += this._buffer(e, t);
-    return s;
+    inputOffset += this._buffer(data, inputOffset);
+    return out;
   }, "_updateDecrypt");
-  Ju.prototype.final = __name(function (e) {
-    var t;
-    if (e) {
-      t = this.update(e);
+  Cipher.prototype.final = __name(function (data) {
+    var head;
+    if (data) {
+      head = this.update(data);
     }
-    var r;
+    var tail;
     if (this.type === "encrypt") {
-      r = this._finalEncrypt();
+      tail = this._finalEncrypt();
     } else {
-      r = this._finalDecrypt();
+      tail = this._finalDecrypt();
     }
-    return t ? t.concat(r) : r;
+    return head ? head.concat(tail) : tail;
   }, "final");
-  Ju.prototype._pad = __name(function (e, t) {
-    if (t === 0) return false;
-    for (; t < e.length;) e[t++] = 0;
+  Cipher.prototype._pad = __name(function (buffer, offset) {
+    if (offset === 0) return false;
+    for (; offset < buffer.length;) buffer[offset++] = 0;
     return true;
   }, "_pad");
-  Ju.prototype._finalEncrypt = __name(function () {
+  Cipher.prototype._finalEncrypt = __name(function () {
     if (!this._pad(this.buffer, this.bufferOff)) return [];
-    var e = new Array(this.blockSize);
-    this._update(this.buffer, 0, e, 0);
-    return e;
+    var out = new Array(this.blockSize);
+    this._update(this.buffer, 0, out, 0);
+    return out;
   }, "_finalEncrypt");
-  Ju.prototype._unpad = __name(function (e) {
-    return e;
+  Cipher.prototype._unpad = __name(function (buffer) {
+    return buffer;
   }, "_unpad");
-  Ju.prototype._finalDecrypt = __name(function () {
+  Cipher.prototype._finalDecrypt = __name(function () {
     Ayt.equal(this.bufferOff, this.blockSize, "Not enough data to decrypt");
-    var e = new Array(this.blockSize);
-    this._flushBuffer(e, 0);
-    return this._unpad(e);
+    var out = new Array(this.blockSize);
+    this._flushBuffer(out, 0);
+    return this._unpad(out);
   }, "_finalDecrypt");
 });

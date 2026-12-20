@@ -8,8 +8,8 @@ var initViewContainer = __esm(() => {
     static {
       __name(this, "ViewContainer");
     }
-    constructor(e) {
-      super(e);
+    constructor(options) {
+      super(options);
       this.canBundle = true;
       this.allowChildren = false;
       this._roundPixels = 0;
@@ -19,7 +19,7 @@ var initViewContainer = __esm(() => {
       this._gcLastUsed = -1;
       this._bounds = new Bounds(0, 1, 0, 0);
       this._boundsDirty = true;
-      this.autoGarbageCollect = e.autoGarbageCollect ?? true;
+      this.autoGarbageCollect = options.autoGarbageCollect ?? true;
     }
     get bounds() {
       return this._boundsDirty ? (this.updateBounds(), (this._boundsDirty = false), this._bounds) : this._bounds;
@@ -27,13 +27,13 @@ var initViewContainer = __esm(() => {
     get roundPixels() {
       return !!this._roundPixels;
     }
-    set roundPixels(e) {
-      this._roundPixels = e ? 1 : 0;
+    set roundPixels(value) {
+      this._roundPixels = value ? 1 : 0;
     }
-    containsPoint(e) {
+    containsPoint(point) {
       let bounds = this.bounds;
-      let { x: r, y: a } = e;
-      return r >= bounds.minX && r <= bounds.maxX && a >= bounds.minY && a <= bounds.maxY;
+      let { x, y } = point;
+      return x >= bounds.minX && x <= bounds.maxX && y >= bounds.minY && y <= bounds.maxY;
     }
     onViewUpdate() {
       this._didViewChangeTick++;
@@ -47,27 +47,27 @@ var initViewContainer = __esm(() => {
     }
     unload() {
       this.emit("unload", this);
-      for (let e in this._gpuData) this._gpuData[e]?.destroy();
+      for (let key in this._gpuData) this._gpuData[key]?.destroy();
       this._gpuData = Object.create(null);
       this.onViewUpdate();
     }
-    destroy(e) {
+    destroy(options) {
       this.unload();
-      super.destroy(e);
+      super.destroy(options);
       this._bounds = null;
     }
-    collectRenderablesSimple(e, t, r) {
-      let { renderPipes: a } = t;
-      a.blendMode.pushBlendMode(this, this.groupBlendMode, e);
-      let o = a[this.renderPipeId];
-      if (o?.addRenderable) {
-        o.addRenderable(this, e);
+    collectRenderablesSimple(instructionSet, renderer, currentLayer) {
+      let { renderPipes } = renderer;
+      renderPipes.blendMode.pushBlendMode(this, this.groupBlendMode, instructionSet);
+      let pipe = renderPipes[this.renderPipeId];
+      if (pipe?.addRenderable) {
+        pipe.addRenderable(this, instructionSet);
       }
       this.didViewUpdate = false;
       let children = this.children;
       let length = children.length;
-      for (let i = 0; i < length; i++) children[i].collectRenderables(e, t, r);
-      a.blendMode.popBlendMode(e);
+      for (let i = 0; i < length; i++) children[i].collectRenderables(instructionSet, renderer, currentLayer);
+      renderPipes.blendMode.popBlendMode(instructionSet);
     }
   };
 });

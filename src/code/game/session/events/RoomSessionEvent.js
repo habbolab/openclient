@@ -1,6 +1,6 @@
 var RoomSessionEvent = class extends FlashEvent {
-  constructor(t, roomSession, openLandingPage = true, s = false, o = false) {
-    super(t, s, o);
+  constructor(type, roomSession, openLandingPage = true, bubbles = false, cancelable = false) {
+    super(type, bubbles, cancelable);
     this._roomSession = roomSession;
     this._openLandingPage = openLandingPage;
   }

@@ -25,7 +25,7 @@ var WelcomeScreenController = class {
     this._habboHelp = null;
     this._disposed = true;
   }
-  showWelcomeScreen(targetIconId, t, alignment, toolbarWindowId) {
+  showWelcomeScreen(targetIconId, captionKey, alignment, toolbarWindowId) {
     if (this._disposed) return;
     this._targetIconId = targetIconId;
     this._alignment = alignment;
@@ -35,7 +35,7 @@ var WelcomeScreenController = class {
     }
     let childByName = this._window?.findChildByName("text");
     if (childByName != null) {
-      childByName.caption = `\${${t}}`;
+      childByName.caption = `\${${captionKey}}`;
       childByName.height = childByName.textHeight + 5;
     }
     this.updatePosition();
@@ -45,16 +45,16 @@ var WelcomeScreenController = class {
       this._window.activate();
     }
   }
-  update(e) {
+  update(time) {
     if (this._window == null || this._habboHelp == null) {
       this._habboHelp?.removeUpdateReceiver(this);
       return;
     }
-    let t = this._targetLoc.x - this._window.x;
-    let r = this._targetLoc.y - this._window.y;
-    if (Math.sqrt(t * t + r * r) > 5) {
-      this._window.x += t * 0.5;
-      this._window.y += r * 0.5;
+    let deltaX = this._targetLoc.x - this._window.x;
+    let deltaY = this._targetLoc.y - this._window.y;
+    if (Math.sqrt(deltaX * deltaX + deltaY * deltaY) > 5) {
+      this._window.x += deltaX * 0.5;
+      this._window.y += deltaY * 0.5;
     } else {
       this._window.x = this._targetLoc.x;
       this._window.y = this._targetLoc.y;

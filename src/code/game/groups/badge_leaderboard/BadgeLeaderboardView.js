@@ -15,64 +15,64 @@ var BadgeLeaderboardView = class BadgeLeaderboardView {
   _rankingEntryTemplate = null;
   _entryViews = null;
   _rankTypeExtendedImageBaseY = 0;
-  setDropdownOptions(e, t) {
+  setDropdownOptions(options, selectionIndex) {
     let hiddenDropdown = this.hiddenDropdown;
     if (hiddenDropdown != null) {
       hiddenDropdown.procedure = null;
-      hiddenDropdown.populate(e);
-      hiddenDropdown.selection = t;
+      hiddenDropdown.populate(options);
+      hiddenDropdown.selection = selectionIndex;
       hiddenDropdown.procedure = this.onDropdownSelection;
     }
   }
-  setFrameStyle(e) {
-    if (this._window != null && this._window.style !== e) {
-      this._window.style = e;
+  setFrameStyle(style) {
+    if (this._window != null && this._window.style !== style) {
+      this._window.style = style;
     }
   }
   openDropdownMenu() {
     this.hiddenDropdown?.openMenu();
     this.hiddenDropdown?.activate();
   }
-  setTitle(e) {
-    for (let t of this.titleTexts) t.text = e;
+  setTitle(title) {
+    for (let titleText of this.titleTexts) titleText.text = title;
   }
-  setInfo(e, t) {
+  setInfo(assetUri, infoText) {
     if (this.rankTypeExtendedImage != null) {
-      this.rankTypeExtendedImage.assetUri = e;
+      this.rankTypeExtendedImage.assetUri = assetUri;
     }
     if (this.rankTypeInfoText != null) {
-      this.rankTypeInfoText.text = t;
+      this.rankTypeInfoText.text = infoText;
     }
   }
-  setRankTypeExtendedImageYOffset(e) {
+  setRankTypeExtendedImageYOffset(yOffset) {
     if (this.rankTypeExtendedImage != null) {
-      this.rankTypeExtendedImage.y = this._rankTypeExtendedImageBaseY + e;
+      this.rankTypeExtendedImage.y = this._rankTypeExtendedImageBaseY + yOffset;
     }
   }
-  setPagerEnabled(e, t) {
+  setPagerEnabled(previousEnabled, nextEnabled) {
     if (this.previousButton != null) {
-      if (e) {
+      if (previousEnabled) {
         this.previousButton.enable();
       } else {
         this.previousButton.disable();
       }
     }
     if (this.nextButton != null) {
-      if (t) {
+      if (nextEnabled) {
         this.nextButton.enable();
       } else {
         this.nextButton.disable();
       }
     }
   }
-  setEntryVisible(e, t) {
-    if (e >= 0 && e < (this._entryViews?.length ?? 0) && this._entryViews?.[e]?.window) {
-      this._entryViews[e].window.visible = t;
+  setEntryVisible(index, visible) {
+    if (index >= 0 && index < (this._entryViews?.length ?? 0) && this._entryViews?.[index]?.window) {
+      this._entryViews[index].window.visible = visible;
     }
   }
-  setOwnEntryVisible(e) {
+  setOwnEntryVisible(visible) {
     if (this.ownContainer != null) {
-      this.ownContainer.visible = e;
+      this.ownContainer.visible = visible;
     }
   }
   hide() {
@@ -107,7 +107,7 @@ var BadgeLeaderboardView = class BadgeLeaderboardView {
     if (!this._disposed) {
       this.hide();
       if (this._entryViews != null) {
-        for (let e of this._entryViews) e.dispose();
+        for (let entryView of this._entryViews) entryView.dispose();
         this._entryViews = null;
       }
       this._rankingEntryTemplate?.dispose();
@@ -173,7 +173,7 @@ var BadgeLeaderboardView = class BadgeLeaderboardView {
       this._window?.findChildByName("title_txt_shadow_2"),
       this._window?.findChildByName("title_txt_shadow_3"),
       this._window?.findChildByName("title_txt"),
-    ].filter((e) => e != null);
+    ].filter((text) => text != null);
   }
   get dropdownRegion() {
     return this._window?.findChildByName("dropdown_region");
@@ -202,34 +202,34 @@ var BadgeLeaderboardView = class BadgeLeaderboardView {
   get nextButton() {
     return this._window?.findChildByName("next_btn");
   }
-  onClose = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onClose = __name((windowEvent, windowModel) => {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
       this.hide();
     }
   }, "onClose");
-  onDropdownOpen = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onDropdownOpen = __name((windowEvent, windowModel) => {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
       this._controller?.onDropdownOpenClicked();
     }
   }, "onDropdownOpen");
-  onDropdownSelection = __name((e, t) => {
-    if (e.type === WindowEvent.WINDOW_EVENT_SELECTED) {
+  onDropdownSelection = __name((windowEvent, windowModel) => {
+    if (windowEvent.type === WindowEvent.WINDOW_EVENT_SELECTED) {
       this._controller?.onDropdownSelectionChanged(this.hiddenDropdown?.selection ?? 0);
     }
   }, "onDropdownSelection");
-  onPreviousPage = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onPreviousPage = __name((windowEvent, windowModel) => {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
       this._controller?.onPreviousPageClicked();
     }
   }, "onPreviousPage");
-  onNextPage = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onNextPage = __name((windowEvent, windowModel) => {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
       this._controller?.onNextPageClicked();
     }
   }, "onNextPage");
-  onProfileClicked = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
-      this._controller?.onProfileRegionClicked(t.id);
+  onProfileClicked = __name((windowEvent, windowModel) => {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
+      this._controller?.onProfileRegionClicked(windowModel.id);
     }
   }, "onProfileClicked");
 };

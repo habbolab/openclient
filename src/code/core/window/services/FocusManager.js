@@ -5,12 +5,12 @@ var FocusManager = class {
   _disposed = false;
   _displayStage;
   _array;
-  onActivateEvent = __name((...e) => {
+  onActivateEvent = __name((...args) => {
     if (this._displayStage?.focus == null) {
       this.resolveNextFocusTarget();
     }
   }, "onActivateEvent");
-  onFocusEvent = __name((...e) => {
+  onFocusEvent = __name((...args) => {
     if (this._displayStage?.focus == null) {
       this.resolveNextFocusTarget();
     }
@@ -56,11 +56,11 @@ var FocusManager = class {
   }
   resolveNextFocusTarget() {
     for (let i = this._array.length - 1; i >= 0; i -= 1) {
-      let t = this._array[i];
-      if (t.disposed) this._array.splice(i, 1);
+      let textFieldController = this._array[i];
+      if (textFieldController.disposed) this._array.splice(i, 1);
       else {
-        t.focus();
-        return t;
+        textFieldController.focus();
+        return textFieldController;
       }
     }
     return null;

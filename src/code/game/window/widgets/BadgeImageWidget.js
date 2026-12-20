@@ -83,34 +83,34 @@ var BadgeImageWidget = class BadgeImageWidget {
   }
   get properties() {
     if (this._disposed || this._bitmap_ == null) return [];
-    let e = [
+    let properties = [
       BadgeImageWidget.TYPE_DEFAULT.withValue(this._type),
       BadgeImageWidget.BADGE_ID_DEFAULT.withValue(this._badgeId),
     ];
-    for (let t of this._bitmap_.properties)
-      if (t.key !== PropertyKeys.ASSET_URI) {
-        e.push(t.withNameSpace(BadgeImageWidget.TYPE));
+    for (let property of this._bitmap_.properties)
+      if (property.key !== PropertyKeys.ASSET_URI) {
+        properties.push(property.withNameSpace(BadgeImageWidget.TYPE));
       }
-    return e;
+    return properties;
   }
-  set properties(e) {
+  set properties(properties) {
     this._refreshing = true;
-    let t = [];
-    for (let r of e) {
-      switch (r.key) {
+    let bitmapProperties = [];
+    for (let property of properties) {
+      switch (property.key) {
         case BadgeImageWidget.TYPE_KEY:
-          this.type = String(r.value);
+          this.type = String(property.value);
           break;
         case BadgeImageWidget.BADGE_ID_KEY:
-          this.badgeId = String(r.value);
+          this.badgeId = String(property.value);
           break;
       }
-      if (r.key !== `${BadgeImageWidget.TYPE}:${PropertyKeys.ASSET_URI}`) {
-        t.push(r.withoutNameSpace());
+      if (property.key !== `${BadgeImageWidget.TYPE}:${PropertyKeys.ASSET_URI}`) {
+        bitmapProperties.push(property.withoutNameSpace());
       }
     }
     if (this._bitmap_ != null) {
-      this._bitmap_.properties = t;
+      this._bitmap_.properties = bitmapProperties;
     }
     this._refreshing = false;
     this.refresh();
@@ -138,16 +138,16 @@ var BadgeImageWidget = class BadgeImageWidget {
   }
   set groupId(groupId) {
     this._groupId = groupId;
-    let t = this._type === BadgeImageTypeEnum.GROUP && this._groupId > 0;
+    let isGroupBadge = this._type === BadgeImageTypeEnum.GROUP && this._groupId > 0;
     let communication = this._windowManager?.communication ?? null;
     if (communication != null) {
-      if (!t && this._groupBadgesEvent != null) {
+      if (!isGroupBadge && this._groupBadgesEvent != null) {
         communication.removeHabboConnectionMessageEvent(this._groupDetailsChangedEvent);
         communication.removeHabboConnectionMessageEvent(this._groupBadgesEvent);
         this._groupDetailsChangedEvent = null;
         this._groupBadgesEvent = null;
       } else {
-        if (t && this._groupBadgesEvent == null) {
+        if (isGroupBadge && this._groupBadgesEvent == null) {
           this._groupDetailsChangedEvent = new GroupDetailsChangedMessageEvent(this.onGroupDetailsChanged);
           this._groupBadgesEvent = new HabboGroupBadgesMessageEvent(this.onHabboGroupBadges);
           communication.addHabboConnectionMessageEvent(this._groupDetailsChangedEvent);
@@ -168,80 +168,80 @@ var BadgeImageWidget = class BadgeImageWidget {
   get bitmapData() {
     return this._bitmap_?.bitmapData ?? null;
   }
-  set bitmapData(e) {
+  set bitmapData(bitmapData) {
     if (this._bitmap_ != null) {
-      this._bitmap_.bitmapData = e;
+      this._bitmap_.bitmapData = bitmapData;
     }
   }
   get pivotPoint() {
     return this._bitmap_?.pivotPoint ?? PivotPoint.CENTER;
   }
-  set pivotPoint(e) {
+  set pivotPoint(pivotPoint) {
     if (this._bitmap_ != null) {
-      this._bitmap_.pivotPoint = e;
+      this._bitmap_.pivotPoint = pivotPoint;
       this._bitmap_.invalidate();
     }
   }
   get stretchedX() {
     return this._bitmap_?.stretchedX ?? false;
   }
-  set stretchedX(e) {
+  set stretchedX(stretchedX) {
     if (this._bitmap_ != null) {
-      this._bitmap_.stretchedX = e;
+      this._bitmap_.stretchedX = stretchedX;
       this._bitmap_.invalidate();
     }
   }
   get stretchedY() {
     return this._bitmap_?.stretchedY ?? false;
   }
-  set stretchedY(e) {
+  set stretchedY(stretchedY) {
     if (this._bitmap_ != null) {
-      this._bitmap_.stretchedY = e;
+      this._bitmap_.stretchedY = stretchedY;
       this._bitmap_.invalidate();
     }
   }
   get zoomX() {
     return this._bitmap_?.zoomX ?? 1;
   }
-  set zoomX(e) {
+  set zoomX(zoomX) {
     if (this._bitmap_ != null) {
-      this._bitmap_.zoomX = e;
+      this._bitmap_.zoomX = zoomX;
       this._bitmap_.invalidate();
     }
   }
   get zoomY() {
     return this._bitmap_?.zoomY ?? 1;
   }
-  set zoomY(e) {
+  set zoomY(zoomY) {
     if (this._bitmap_ != null) {
-      this._bitmap_.zoomY = e;
+      this._bitmap_.zoomY = zoomY;
       this._bitmap_.invalidate();
     }
   }
   get greyscale() {
     return this._bitmap_?.greyscale ?? false;
   }
-  set greyscale(e) {
+  set greyscale(greyscale) {
     if (this._bitmap_ != null) {
-      this._bitmap_.greyscale = e;
+      this._bitmap_.greyscale = greyscale;
       this._bitmap_.invalidate();
     }
   }
   get etchingColor() {
     return this._bitmap_?.etchingColor ?? 0;
   }
-  set etchingColor(e) {
+  set etchingColor(etchingColor) {
     if (this._bitmap_ != null) {
-      this._bitmap_.etchingColor = e;
+      this._bitmap_.etchingColor = etchingColor;
       this._bitmap_.invalidate();
     }
   }
   get fitSizeToContents() {
     return this._bitmap_?.fitSizeToContents ?? false;
   }
-  set fitSizeToContents(e) {
+  set fitSizeToContents(fitSizeToContents) {
     if (this._bitmap_ != null) {
-      this._bitmap_.fitSizeToContents = e;
+      this._bitmap_.fitSizeToContents = fitSizeToContents;
       this._bitmap_.invalidate();
     }
   }
@@ -257,9 +257,9 @@ var BadgeImageWidget = class BadgeImageWidget {
     }
     this._bitmap_.invalidate();
   }
-  playGlow(e, glowDurationMs = 500, r = 1.04) {
+  playGlow(color, glowDurationMs = 500, r = 1.04) {
     if (this._disposed || this._bitmap_ == null || this._widgetWindow == null) return;
-    this._glowColor = e & 16777215;
+    this._glowColor = color & 16777215;
     if (glowDurationMs <= 0) {
       glowDurationMs = BadgeImageWidget.GLOW_DURATION_MS;
     }
@@ -291,12 +291,12 @@ var BadgeImageWidget = class BadgeImageWidget {
       this._isGlowing = false;
     }
   }
-  receiveAsset(soundAsset, t) {
+  receiveAsset(soundAsset, assetUri) {
     if (
       this._disposed ||
       this._pendingGlowAssetUri == null ||
       this._windowManager?.resourceManager == null ||
-      !this._windowManager.resourceManager.isSameAsset(this._pendingGlowAssetUri, t) ||
+      !this._windowManager.resourceManager.isSameAsset(this._pendingGlowAssetUri, assetUri) ||
       this._bitmap_ == null ||
       this._bitmap_.assetUri !== this._pendingGlowAssetUri ||
       this.bitmapData == null
@@ -313,33 +313,33 @@ var BadgeImageWidget = class BadgeImageWidget {
   get wrapX() {
     return false;
   }
-  set wrapX(e) {}
+  set wrapX(wrapX) {}
   get wrapY() {
     return false;
   }
-  set wrapY(e) {}
+  set wrapY(wrapY) {}
   get flipX() {
     return this._bitmap_?.flipX ?? false;
   }
-  set flipX(e) {
+  set flipX(flipX) {
     if (this._bitmap_ != null) {
-      this._bitmap_.flipX = e;
+      this._bitmap_.flipX = flipX;
       this._bitmap_.invalidate();
     }
   }
   get flipY() {
     return this._bitmap_?.flipY ?? false;
   }
-  set flipY(e) {
+  set flipY(flipY) {
     if (this._bitmap_ != null) {
-      this._bitmap_.flipY = e;
+      this._bitmap_.flipY = flipY;
       this._bitmap_.invalidate();
     }
   }
   get rotation() {
     return 0;
   }
-  set rotation(e) {}
+  set rotation(rotation) {}
   onClick = __name(() => {
     if (this._groupId > 0) {
       this._windowManager?.communication?.connection?.send(
@@ -362,34 +362,34 @@ var BadgeImageWidget = class BadgeImageWidget {
         return "";
     }
   }
-  static replaceGifWithPng(e) {
-    return e.replace(/\.gif(?=([?#].*)?$)/i, ".png");
+  static replaceGifWithPng(url) {
+    return url.replace(/\.gif(?=([?#].*)?$)/i, ".png");
   }
-  forceRefresh(e, badgeId) {
-    if (e === this._groupId) {
+  forceRefresh(groupId, badgeId) {
+    if (groupId === this._groupId) {
       this._badgeId = badgeId;
       this._windowManager?.resourceManager?.removeAsset(this.assetUri);
       this.refresh();
     }
   }
-  applyGlowStrength(e) {
+  applyGlowStrength(strength) {
     if (this._widgetWindow == null) return;
-    e = BadgeImageWidget.clamp01(e);
-    let t = this._glowRestoreFilters != null ? this._glowRestoreFilters.concat() : [];
-    if (e > 0.001 && this._glowColor >= 0) {
-      t.push(this.createOuterGlowFilter(this._glowColor, e));
-      t.push(this.createInnerGlowFilter(this._glowColor, e));
-      t.push(this.createColorTintFilter(this._glowColor, e));
+    strength = BadgeImageWidget.clamp01(strength);
+    let filters = this._glowRestoreFilters != null ? this._glowRestoreFilters.concat() : [];
+    if (strength > 0.001 && this._glowColor >= 0) {
+      filters.push(this.createOuterGlowFilter(this._glowColor, strength));
+      filters.push(this.createInnerGlowFilter(this._glowColor, strength));
+      filters.push(this.createColorTintFilter(this._glowColor, strength));
     }
-    this._widgetWindow.filters = t;
+    this._widgetWindow.filters = filters;
   }
-  startGlowAnimation(e, t) {
-    this._glowColor = e & 16777215;
+  startGlowAnimation(color, durationMs) {
+    this._glowColor = color & 16777215;
     this._glowRestoreFilters = this._widgetWindow?.filters != null ? [...this._widgetWindow.filters] : [];
     this._isGlowing = true;
     this.applyGlowStrength(0);
-    let r = Math.max(1, Math.trunc(t / BadgeImageWidget.GLOW_TICK_INTERVAL_MS));
-    this._glowTimer = new Timer(BadgeImageWidget.GLOW_TICK_INTERVAL_MS, r);
+    let tickCount = Math.max(1, Math.trunc(durationMs / BadgeImageWidget.GLOW_TICK_INTERVAL_MS));
+    this._glowTimer = new Timer(BadgeImageWidget.GLOW_TICK_INTERVAL_MS, tickCount);
     this._glowTimer.addEventListener(TimerEvent.TIMER, this.onGlowTick);
     this._glowTimer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onGlowComplete);
     this._glowTimer.start();
@@ -404,44 +404,53 @@ var BadgeImageWidget = class BadgeImageWidget {
     this._pendingGlowColor = BadgeImageWidget.NO_GLOW_COLOR;
     this._glowDurationMs = BadgeImageWidget.GLOW_DURATION_MS;
   }
-  createOuterGlowFilter(e, t) {
-    return new GlowFilter(e, BadgeImageWidget.GLOW_MAX_ALPHA * t, 4 + t * 4, 4 + t * 4, 1 + t * 1.2, 2, false, false);
-  }
-  createInnerGlowFilter(e, t) {
+  createOuterGlowFilter(color, strength) {
     return new GlowFilter(
-      e,
-      BadgeImageWidget.INNER_GLOW_MAX_ALPHA * t,
-      2 + t * 2,
-      2 + t * 2,
-      0.8 + t * 0.6,
+      color,
+      BadgeImageWidget.GLOW_MAX_ALPHA * strength,
+      4 + strength * 4,
+      4 + strength * 4,
+      1 + strength * 1.2,
+      2,
+      false,
+      false,
+    );
+  }
+  createInnerGlowFilter(color, strength) {
+    return new GlowFilter(
+      color,
+      BadgeImageWidget.INNER_GLOW_MAX_ALPHA * strength,
+      2 + strength * 2,
+      2 + strength * 2,
+      0.8 + strength * 0.6,
       1,
       true,
       false,
     );
   }
-  createColorTintFilter(e, t) {
-    let r = ((e >> 16) & 255) / 255;
-    let a = ((e >> 8) & 255) / 255;
-    let s = (e & 255) / 255;
-    let o = BadgeImageWidget.COLOR_MATRIX_MIX_MAX * t;
-    let d = o * 0.05;
-    let c = BadgeImageWidget.COLOR_MATRIX_OFFSET_MAX * t;
+  createColorTintFilter(color, strength) {
+    let red = ((color >> 16) & 255) / 255;
+    let green = ((color >> 8) & 255) / 255;
+    let blue = (color & 255) / 255;
+    let mix = BadgeImageWidget.COLOR_MATRIX_MIX_MAX * strength;
+    let crossMix = mix * 0.05;
+    let offset = BadgeImageWidget.COLOR_MATRIX_OFFSET_MAX * strength;
     return new FlashColorMatrixFilter([
-      1 - o + o * r,
-      d * a,
-      d * s,
+      1 - mix + mix * red,
+      crossMix * green,
+      crossMix * blue,
       0,
-      r * c,
-      d * r,
-      1 - o + o * a,
-      d * s,
+      red * offset,
+      crossMix * red,
+      1 - mix + mix * green,
+      crossMix * blue,
       0,
-      a * c,
-      d * r,
-      d * a,
-      1 - o + o * s,
+      green * offset,
+      crossMix * red,
+      crossMix * green,
+      1 - mix + mix * blue,
       0,
-      s * c,
+      blue * offset,
       0,
       0,
       0,
@@ -449,31 +458,31 @@ var BadgeImageWidget = class BadgeImageWidget {
       0,
     ]);
   }
-  static easeInOutCubic(e, t, r, a) {
-    let s = e / a;
-    let o = -(s * 1.75 - 0.7) * (s * 1.75 - 0.7) + 1;
-    return t + r * o;
+  static easeInOutCubic(time, start, change, duration) {
+    let progress = time / duration;
+    let eased = -(progress * 1.75 - 0.7) * (progress * 1.75 - 0.7) + 1;
+    return start + change * eased;
   }
-  static clamp01(e) {
-    return e < 0 ? 0 : e > 1 ? 1 : e;
+  static clamp01(value) {
+    return value < 0 ? 0 : value > 1 ? 1 : value;
   }
-  onGlowTick = __name((e) => {
+  onGlowTick = __name((event) => {
     if (this._glowTimer == null) return;
-    let t = BadgeImageWidget.easeInOutCubic(this._glowTimer.currentCount, 0, 1, this._glowTimer.repeatCount);
-    this.applyGlowStrength(t);
+    let strength = BadgeImageWidget.easeInOutCubic(this._glowTimer.currentCount, 0, 1, this._glowTimer.repeatCount);
+    this.applyGlowStrength(strength);
   }, "onGlowTick");
-  onGlowComplete = __name((e) => {
+  onGlowComplete = __name((event) => {
     this.clearGlow();
   }, "onGlowComplete");
-  onPendingGlowTimeout = __name((e) => {
+  onPendingGlowTimeout = __name((event) => {
     this.cancelPendingGlow();
   }, "onPendingGlowTimeout");
-  onGroupDetailsChanged = __name((e) => {
-    this.forceRefresh(e.groupId, this._badgeId);
+  onGroupDetailsChanged = __name((event) => {
+    this.forceRefresh(event.groupId, this._badgeId);
   }, "onGroupDetailsChanged");
-  onHabboGroupBadges = __name((e) => {
-    if (e.badges.hasKey(this._groupId)) {
-      this.forceRefresh(this._groupId, e.badges.getValue(this._groupId) ?? "");
+  onHabboGroupBadges = __name((event) => {
+    if (event.badges.hasKey(this._groupId)) {
+      this.forceRefresh(this._groupId, event.badges.getValue(this._groupId) ?? "");
     }
   }, "onHabboGroupBadges");
 };

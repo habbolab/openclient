@@ -20,7 +20,7 @@ var UnclaimedTasksView = class {
   _disposed = false;
   tasksCleared() {
     this.tasksList?.removeListItems();
-    for (let e of this._taskViews) e.dispose();
+    for (let taskView of this._taskViews) taskView.dispose();
     this._taskViews = [];
   }
   taskAdded(dailyTaskInfo) {
@@ -28,11 +28,11 @@ var UnclaimedTasksView = class {
     this._taskViews.push(dailyTaskView);
     this.tasksList?.addListItem(dailyTaskView.window);
   }
-  taskUpdated(e) {
-    this.getTaskViewById(e)?.updateStatusAndRepeatsUI();
+  taskUpdated(taskId) {
+    this.getTaskViewById(taskId)?.updateStatusAndRepeatsUI();
   }
-  getTaskViewById(e) {
-    return this._taskViews.find((t) => t.dailyTask.taskId === e) ?? null;
+  getTaskViewById(taskId) {
+    return this._taskViews.find((taskView) => taskView.dailyTask.taskId === taskId) ?? null;
   }
   show() {
     if (this._window != null) {
@@ -54,7 +54,7 @@ var UnclaimedTasksView = class {
   }
   dispose() {
     if (!this._disposed) {
-      for (let e of this._taskViews) e.dispose();
+      for (let taskView of this._taskViews) taskView.dispose();
       this._taskViews = [];
       this.hide();
       this.closeButton?.removeEventListener(WindowMouseEvent.CLICK, this.onWindowClose);
@@ -68,8 +68,8 @@ var UnclaimedTasksView = class {
   get disposed() {
     return this._disposed;
   }
-  onWindowClose = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onWindowClose = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.hide();
     }
   }, "onWindowClose");

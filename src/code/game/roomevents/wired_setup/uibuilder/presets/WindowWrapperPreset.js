@@ -4,8 +4,8 @@ var WindowWrapperPreset = class extends WiredUIPreset {
   }
   _window;
   _staticWidth = false;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, presetWiredStyle) {
+    super(roomEvents, presetManager, presetWiredStyle);
   }
   setupPreset(window, staticWidth) {
     this._window = window;
@@ -20,9 +20,9 @@ var WindowWrapperPreset = class extends WiredUIPreset {
   get staticWidth() {
     return this._staticWidth ? this._window.width : -1;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._window.width = e;
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._window.width = width;
   }
   dispose() {
     if (!this.disposed) {

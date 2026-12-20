@@ -11,9 +11,9 @@ var DesktopLayoutManager = class DesktopLayoutManager {
     this._layoutContainer?.dispose();
     this._layoutContainer = null;
   }
-  setLayout(e, windowManagerComponent, r) {
-    if (e == null || windowManagerComponent == null) throw new Error("Unable to set room desktop layout.");
-    this._layoutContainer = windowManagerComponent.buildFromXML(e, 0);
+  setLayout(layoutXml, windowManagerComponent, r) {
+    if (layoutXml == null || windowManagerComponent == null) throw new Error("Unable to set room desktop layout.");
+    this._layoutContainer = windowManagerComponent.buildFromXML(layoutXml, 0);
     if (this._layoutContainer == null) throw new Error("Failed to build layout from XML.");
     this._layoutContainer.width = this._layoutContainer.desktop.width;
     this._layoutContainer.height = this._layoutContainer.desktop.height;
@@ -23,48 +23,48 @@ var DesktopLayoutManager = class DesktopLayoutManager {
       childByTag.y -= DesktopLayoutManager.BOTTOM_MARGIN;
     }
     for (let i = 0; i < this._layoutContainer.numChildren; i++) {
-      let d = this._layoutContainer.getChildAt(i);
-      let c =
+      let child = this._layoutContainer.getChildAt(i);
+      let alignFlags =
         WindowParam.WINDOW_PARAM_ON_ACCOMMODATE_ALIGN_BOTTOM | WindowParam.WINDOW_PARAM_ON_ACCOMMODATE_ALIGN_RIGHT;
-      if (d != null && d.testParamFlag(c)) {
-        d.addEventListener(WindowEvent.WINDOW_EVENT_CHILD_RESIZED, this.trimContainer);
+      if (child != null && child.testParamFlag(alignFlags)) {
+        child.addEventListener(WindowEvent.WINDOW_EVENT_CHILD_RESIZED, this.trimContainer);
       }
     }
   }
-  trimContainer = __name((e) => {
-    let window = e.window;
+  trimContainer = __name((event) => {
+    let window = event.window;
     if (window == null || window.numChildren !== 1) return;
-    let r = window.getChildAt(0);
-    if (r != null) {
-      window.width = r.width;
-      window.height = r.height;
+    let child = window.getChildAt(0);
+    if (child != null) {
+      window.width = child.width;
+      window.height = child.height;
     }
   }, "trimContainer");
-  getWidgetContainer(e, windowModel) {
+  getWidgetContainer(widgetType, windowModel) {
     if (windowModel == null || this._layoutContainer == null) return null;
     if (
-      e === RoomWidgetEnum.HIGH_SCORE_DISPLAY ||
-      e === RoomWidgetEnum.WORD_QUIZZ ||
-      e === RoomWidgetEnum.FURNITURE_LABEL
+      widgetType === RoomWidgetEnum.HIGH_SCORE_DISPLAY ||
+      widgetType === RoomWidgetEnum.WORD_QUIZZ ||
+      widgetType === RoomWidgetEnum.FURNITURE_LABEL
     )
       return this._layoutContainer.getChildByName("background_widgets");
-    if (e === RoomWidgetEnum.CHAT_INPUT_WIDGET) return windowModel.desktop;
-    let r = null;
-    for (let a of windowModel.tags) {
-      let s = String(a);
-      if (s.indexOf(DesktopLayoutManager.ROOM_WIDGET) === 0) {
-        r = s;
+    if (widgetType === RoomWidgetEnum.CHAT_INPUT_WIDGET) return windowModel.desktop;
+    let widgetTag = null;
+    for (let tag of windowModel.tags) {
+      let tagName = String(tag);
+      if (tagName.indexOf(DesktopLayoutManager.ROOM_WIDGET) === 0) {
+        widgetTag = tagName;
         break;
       }
     }
-    return r == null ? null : this._layoutContainer.getChildByTag(r);
+    return widgetTag == null ? null : this._layoutContainer.getChildByTag(widgetTag);
   }
-  addWidgetWindow(e, windowModel) {
+  addWidgetWindow(widgetType, windowModel) {
     if (windowModel == null) return false;
-    let widgetContainer = this.getWidgetContainer(e, windowModel);
+    let widgetContainer = this.getWidgetContainer(widgetType, windowModel);
     return widgetContainer == null
       ? false
-      : e === RoomWidgetEnum.CHAT_INPUT_WIDGET
+      : widgetType === RoomWidgetEnum.CHAT_INPUT_WIDGET
         ? (widgetContainer.addChild(windowModel), true)
         : ((windowModel.x = 0),
           (windowModel.y = 0),
@@ -73,8 +73,8 @@ var DesktopLayoutManager = class DesktopLayoutManager {
           (widgetContainer.height = windowModel.height),
           true);
   }
-  removeWidgetWindow(e, windowModel) {
-    let widgetContainer = this.getWidgetContainer(e, windowModel);
+  removeWidgetWindow(widgetType, windowModel) {
+    let widgetContainer = this.getWidgetContainer(widgetType, windowModel);
     if (widgetContainer != null && windowModel != null) {
       widgetContainer.removeChild(windowModel);
     }

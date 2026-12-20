@@ -90,17 +90,17 @@ var FurnitureImageWidget = class FurnitureImageWidget {
           ),
         ];
   }
-  set properties(e) {
-    for (let t of e)
-      switch (t.key) {
+  set properties(properties) {
+    for (let property of properties)
+      switch (property.key) {
         case FurnitureImageWidget.FURNITURE_TYPE_KEY:
-          this.furnitureType = String(t.value);
+          this.furnitureType = String(property.value);
           break;
         case FurnitureImageWidget.SCALE_KEY:
-          this.scale = Number(t.value);
+          this.scale = Number(property.value);
           break;
         case FurnitureImageWidget.DIRECTION_KEY:
-          this.direction = FurnitureImageWidget.DIRECTIONS.indexOf(String(t.value));
+          this.direction = FurnitureImageWidget.DIRECTIONS.indexOf(String(property.value));
           break;
       }
   }
@@ -114,8 +114,8 @@ var FurnitureImageWidget = class FurnitureImageWidget {
   get scale() {
     return this._scale;
   }
-  set scale(e) {
-    this._scale = Math.trunc(e);
+  set scale(scale) {
+    this._scale = Math.trunc(scale);
     this.refresh();
   }
   get direction() {
@@ -125,19 +125,19 @@ var FurnitureImageWidget = class FurnitureImageWidget {
     this._direction = direction;
     this.refresh();
   }
-  imageReady(e, bitmapData) {
-    if (this._pendingImageRequests.getValue(e) === this._furnitureType) {
+  imageReady(imageId, bitmapData) {
+    if (this._pendingImageRequests.getValue(imageId) === this._furnitureType) {
       this.refresh();
     }
   }
-  imageFailed(e) {}
+  imageFailed(imageId) {}
   refresh() {
     if (this._bitmap_ == null) return;
     this._bitmap_.bitmap = null;
     let roomEngine = this._windowManager?.roomEngine ?? null;
     if (roomEngine != null) {
       let furnitureTypeId = roomEngine.getFurnitureTypeId(this._furnitureType);
-      let s =
+      let imageResult =
         this._itemType === FurnitureImageWidget.ITEM_TYPE_FLOOR
           ? roomEngine.getFurnitureImage(
               furnitureTypeId,
@@ -158,14 +158,14 @@ var FurnitureImageWidget = class FurnitureImageWidget {
               0,
               this._stuffData?.getLegacyString() ?? "",
             );
-      if (s != null) {
-        this.applyImageResult(s);
+      if (imageResult != null) {
+        this.applyImageResult(imageResult);
       }
     }
     let bitmap = this._bitmap_.bitmap;
     if (bitmap == null || bitmap.width < 2) {
-      let a = `placeholder_furni${this._scale === 32 ? "_small" : ""}_png`;
-      this._bitmap_.bitmap = this._windowManager?.assets.getAssetByName(a)?.content;
+      let assetName = `placeholder_furni${this._scale === 32 ? "_small" : ""}_png`;
+      this._bitmap_.bitmap = this._windowManager?.assets.getAssetByName(assetName)?.content;
       this._bitmap_.disposesBitmap = false;
     }
     this._bitmap_.invalidate();
@@ -175,13 +175,13 @@ var FurnitureImageWidget = class FurnitureImageWidget {
       this._widgetWindow.height = bitmap2.height;
     }
   }
-  applyImageResult(e) {
+  applyImageResult(imageResult) {
     if (this._bitmap_ != null) {
-      this._pendingImageRequests.remove(e.id);
-      if (e.id > 0) {
-        this._pendingImageRequests.add(e.id, this._furnitureType);
+      this._pendingImageRequests.remove(imageResult.id);
+      if (imageResult.id > 0) {
+        this._pendingImageRequests.add(imageResult.id, this._furnitureType);
       }
-      this._bitmap_.bitmap = e.data;
+      this._bitmap_.bitmap = imageResult.data;
       this._bitmap_.disposesBitmap = true;
     }
   }

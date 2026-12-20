@@ -32,27 +32,27 @@ var BlockedUsersManager = class {
   initBlockList() {
     this._sessionDataManager?.send(new BlockListInitComposer());
   }
-  blockUser(e) {
-    this._sessionDataManager?.send(new BlockUserMessageComposer(e));
+  blockUser(userId) {
+    this._sessionDataManager?.send(new BlockUserMessageComposer(userId));
   }
-  unblockUser(e) {
-    this._sessionDataManager?.send(new UnblockUserMessageComposer(e));
+  unblockUser(userId) {
+    this._sessionDataManager?.send(new UnblockUserMessageComposer(userId));
   }
-  isBlocked(e) {
-    return this._blockedUsersManagerBlockedUserIds.has(e);
+  isBlocked(userId) {
+    return this._blockedUsersManagerBlockedUserIds.has(userId);
   }
-  onBlockList = __name((e) => {
+  onBlockList = __name((event) => {
     this._blockedUsersManagerBlockedUserIds.clear();
-    for (let t of e.blockedUserIds) this._blockedUsersManagerBlockedUserIds.add(t);
+    for (let blockedUserId of event.blockedUserIds) this._blockedUsersManagerBlockedUserIds.add(blockedUserId);
   }, "onBlockList");
-  onBlockUpdate = __name((e) => {
-    switch (e.result) {
+  onBlockUpdate = __name((event) => {
+    switch (event.result) {
       case BlockUserUpdateMessageEvent.BLOCKED:
-        this._blockedUsersManagerBlockedUserIds.add(e.userId);
+        this._blockedUsersManagerBlockedUserIds.add(event.userId);
         this._sessionDataManager?.notifications?.addItem("${notification.blocked_player}", NotificationType.INFO);
         break;
       case BlockUserUpdateMessageEvent.UNBLOCKED:
-        this._blockedUsersManagerBlockedUserIds.delete(e.userId);
+        this._blockedUsersManagerBlockedUserIds.delete(event.userId);
         this._sessionDataManager?.notifications?.addItem("${notification.unblocked_player}", NotificationType.INFO);
         break;
     }

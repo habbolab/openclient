@@ -1,24 +1,24 @@
-function inferBundleAssetMimeType(i) {
-  let e = i.toLowerCase();
-  return e.endsWith(".json")
+function inferBundleAssetMimeType(fileName) {
+  let lowerCaseName = fileName.toLowerCase();
+  return lowerCaseName.endsWith(".json")
     ? "application/json"
-    : e.endsWith(".xml")
+    : lowerCaseName.endsWith(".xml")
       ? "text/xml"
-      : e.endsWith(".txt")
+      : lowerCaseName.endsWith(".txt")
         ? "text/plain"
-        : e.endsWith(".html") || e.endsWith(".htm")
+        : lowerCaseName.endsWith(".html") || lowerCaseName.endsWith(".htm")
           ? "text/html"
-          : e.endsWith(".png")
+          : lowerCaseName.endsWith(".png")
             ? "image/png"
-            : e.endsWith(".jpg") || e.endsWith(".jpeg")
+            : lowerCaseName.endsWith(".jpg") || lowerCaseName.endsWith(".jpeg")
               ? "image/jpeg"
-              : e.endsWith(".gif")
+              : lowerCaseName.endsWith(".gif")
                 ? "image/gif"
                 : "application/octet-stream";
 }
 __name(inferBundleAssetMimeType, "inferMimeTypeFromFileName");
-function inferLibraryNameFromAssets(i) {
-  let e = i.find((t) => t.mimeType === "application/json");
-  return e ? stripExtension(e.name) : "asset-library";
+function inferLibraryNameFromAssets(assets) {
+  let jsonAsset = assets.find((asset) => asset.mimeType === "application/json");
+  return jsonAsset ? stripExtension(jsonAsset.name) : "asset-library";
 }
 __name(inferLibraryNameFromAssets, "inferLibraryNameFromAssets");

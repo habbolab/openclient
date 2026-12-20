@@ -1,7 +1,7 @@
 var TLSError = class extends Error {
-  constructor(t, r) {
-    super(t);
-    this.id = r;
+  constructor(message, errorId) {
+    super(message);
+    this.id = errorId;
     this.name = "TLSError";
   }
   static {

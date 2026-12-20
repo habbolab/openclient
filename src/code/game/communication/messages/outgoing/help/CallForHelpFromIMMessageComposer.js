@@ -3,14 +3,14 @@ var CallForHelpFromIMMessageComposer = class {
     __name(this, "CallForHelpFromIMMessageComposer");
   }
   _data = [];
-  constructor(e, t, r, a, s, o) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
-    this._data.push(a.length / 2);
-    this._data = this._data.concat(a);
-    this._data.push(s);
-    this._data.push(o);
+  constructor(message, topicId, reportedUserId, chatEntries, name, email) {
+    this._data.push(message);
+    this._data.push(topicId);
+    this._data.push(reportedUserId);
+    this._data.push(chatEntries.length / 2);
+    this._data = this._data.concat(chatEntries);
+    this._data.push(name);
+    this._data.push(email);
   }
   get disposed() {
     return false;

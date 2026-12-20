@@ -1,6 +1,6 @@
 var HabbiconBubble = class HabbiconBubble {
-  constructor(e, habbiconId, triggerSequence, avatar) {
-    this._id = e;
+  constructor(id, habbiconId, triggerSequence, avatar) {
+    this._id = id;
     this._habbiconId = habbiconId;
     this._triggerSequence = triggerSequence;
     this._avatar = avatar;
@@ -117,7 +117,7 @@ var HabbiconBubble = class HabbiconBubble {
     this._avatar = null;
   }
   update(roomObjectSprite, scale) {
-    let r = !this._initialized;
+    let isFirstUpdate = !this._initialized;
     if (!roomObjectSprite) return;
     if (this._isFinished || (this._finishTime > 0 && getTimer() >= this._finishTime)) {
       this._isFinished = true;
@@ -126,7 +126,7 @@ var HabbiconBubble = class HabbiconBubble {
       return;
     }
     this._scale = scale;
-    if (r) {
+    if (isFirstUpdate) {
       this._runtimeAsset = HabbiconAssetManager.getRuntimeAsset(this._habbiconId);
       this._assetIsAnimated = this._runtimeAsset != null && !!this._runtimeAsset.animated;
       this._bubbleStartTime = getTimer();
@@ -141,26 +141,27 @@ var HabbiconBubble = class HabbiconBubble {
       );
       this._initialized = true;
     }
-    let a = getTimer() - this._bubbleStartTime;
-    let s = scale < 48 ? 32 : 64;
-    let o = scale < 48 ? HabbiconBubble.ROOM_SMALL_OFFSET_X : HabbiconBubble.ROOM_LARGE_OFFSET_X;
-    let d = this._isPartOfStack
+    let elapsed = getTimer() - this._bubbleStartTime;
+    let postureOffset = scale < 48 ? 32 : 64;
+    let offsetX = scale < 48 ? HabbiconBubble.ROOM_SMALL_OFFSET_X : HabbiconBubble.ROOM_LARGE_OFFSET_X;
+    let offsetY = this._isPartOfStack
       ? 0
       : scale < 48
         ? HabbiconBubble.ROOM_SMALL_OFFSET_Y
         : HabbiconBubble.ROOM_LARGE_OFFSET_Y;
     if (!this._isPartOfStack && this._avatar.posture === "sit") {
-      d += s / 2;
+      offsetY += postureOffset / 2;
     } else {
       if (!this._isPartOfStack && this._avatar.posture === "lay") {
-        d += s;
+        offsetY += postureOffset;
       }
     }
     roomObjectSprite.asset = this._bitmap_;
-    roomObjectSprite.offsetX = o + this.resolveFrameAnchorCompensationX();
-    roomObjectSprite.offsetY = d + this.getIntroOffsetY(a) + this.resolveStackAwareFrameAnchorCompensationY();
+    roomObjectSprite.offsetX = offsetX + this.resolveFrameAnchorCompensationX();
+    roomObjectSprite.offsetY =
+      offsetY + this.getIntroOffsetY(elapsed) + this.resolveStackAwareFrameAnchorCompensationY();
     roomObjectSprite.relativeDepth = this._relativeDepth;
-    if (r) {
+    if (isFirstUpdate) {
       roomObjectSprite.visible = true;
       roomObjectSprite.alpha = 255;
       this._cachedSpriteOffset = 0;
@@ -171,56 +172,57 @@ var HabbiconBubble = class HabbiconBubble {
   animate(roomObjectSprite) {
     if (!roomObjectSprite) return false;
     let timer = getTimer();
-    let r = timer - this._bubbleStartTime;
+    let elapsed = timer - this._bubbleStartTime;
     this._runtimeAsset = HabbiconAssetManager.getRuntimeAsset(this._habbiconId);
     if (this._runtimeAsset != null && !!this._runtimeAsset.animated !== this._assetIsAnimated) {
       this._assetIsAnimated = !!this._runtimeAsset.animated;
       this.configureTiming();
     }
-    let a = this.resolveFrameIndex(r);
-    let s = false;
-    if (this._runtimeAsset != null && a !== this._frameIndex) {
-      this._frameIndex = a;
-      s = true;
+    let frameIndex = this.resolveFrameIndex(elapsed);
+    let changed = false;
+    if (this._runtimeAsset != null && frameIndex !== this._frameIndex) {
+      this._frameIndex = frameIndex;
+      changed = true;
     }
-    let o = this.resolveAlpha(timer);
-    let d = this.resolveBackgroundAlpha(timer);
-    if (o !== this._lastComposedSourceAlpha || d !== this._lastComposedBackgroundAlpha) {
-      s = true;
+    let sourceAlpha = this.resolveAlpha(timer);
+    let backgroundAlpha = this.resolveBackgroundAlpha(timer);
+    if (sourceAlpha !== this._lastComposedSourceAlpha || backgroundAlpha !== this._lastComposedBackgroundAlpha) {
+      changed = true;
     }
-    if (s) {
-      this.applyFrame(this.resolveBitmap(this._scale, o, d));
+    if (changed) {
+      this.applyFrame(this.resolveBitmap(this._scale, sourceAlpha, backgroundAlpha));
     }
     if (this._bitmap_ != null) {
       roomObjectSprite.asset = this._bitmap_;
     }
     roomObjectSprite.relativeDepth = this._relativeDepth;
-    let c = this._isPartOfStack
+    let offsetY = this._isPartOfStack
       ? 0
       : this._scale < 48
         ? HabbiconBubble.ROOM_SMALL_OFFSET_Y
         : HabbiconBubble.ROOM_LARGE_OFFSET_Y;
     if (!this._isPartOfStack && this._avatar.posture === "sit") {
-      c += 32;
+      offsetY += 32;
     } else {
       if (!this._isPartOfStack && this._avatar.posture === "lay") {
-        c += 64;
+        offsetY += 64;
       }
     }
-    roomObjectSprite.offsetY = c + this.getIntroOffsetY(r) + this.resolveStackAwareFrameAnchorCompensationY();
+    roomObjectSprite.offsetY =
+      offsetY + this.getIntroOffsetY(elapsed) + this.resolveStackAwareFrameAnchorCompensationY();
     roomObjectSprite.offsetX =
       (this._scale < 48 ? HabbiconBubble.ROOM_SMALL_OFFSET_X : HabbiconBubble.ROOM_LARGE_OFFSET_X) +
       this.resolveFrameAnchorCompensationX();
     return timer >= this._finishTime
       ? ((this._isFinished = true), (roomObjectSprite.alpha = 0), (roomObjectSprite.visible = false), true)
       : (roomObjectSprite.alpha !== 255 && (roomObjectSprite.alpha = 255),
-        (roomObjectSprite.visible = Math.max(o, d) > 0),
+        (roomObjectSprite.visible = Math.max(sourceAlpha, backgroundAlpha) > 0),
         true);
   }
-  resolveBitmap(e, lastComposedSourceAlpha = -1, lastComposedBackgroundAlpha = -1) {
-    let a;
-    let s = e < 48 ? 20 : 40;
-    let o = e < 48;
+  resolveBitmap(scale, lastComposedSourceAlpha = -1, lastComposedBackgroundAlpha = -1) {
+    let bitmap;
+    let size = scale < 48 ? 20 : 40;
+    let isSmall = scale < 48;
     if (lastComposedSourceAlpha < 0) {
       lastComposedSourceAlpha = this.resolveAlpha(getTimer());
     }
@@ -229,7 +231,7 @@ var HabbiconBubble = class HabbiconBubble {
     }
     this._resolvedBitmapIsShared = false;
     this._resolvedBitmapHasPadding = false;
-    this._resolvedBitmapSize = s;
+    this._resolvedBitmapSize = size;
     if (
       this._runtimeAsset != null &&
       Array.isArray(this._runtimeAsset.frames) &&
@@ -239,33 +241,33 @@ var HabbiconBubble = class HabbiconBubble {
       if (this._frameIndex < 0 || this._frameIndex >= frames.length) {
         this._frameIndex = 0;
       }
-      a = o ? frames[this._frameIndex].smallBitmap : frames[this._frameIndex].bitmap;
-    } else a = HabbiconAssetManager.getPreviewBitmap(this._habbiconId, o);
-    if (a != null) {
+      bitmap = isSmall ? frames[this._frameIndex].smallBitmap : frames[this._frameIndex].bitmap;
+    } else bitmap = HabbiconAssetManager.getPreviewBitmap(this._habbiconId, isSmall);
+    if (bitmap != null) {
       this._resolvedBitmapIsShared = false;
       this._resolvedBitmapHasPadding = true;
       this._resolvedBitmapSize =
-        a.width + HabbiconBubble.OUTLINE_THICKNESS * 2 + HabbiconBubble.BACKGROUND_SHADOW_PADDING * 2;
+        bitmap.width + HabbiconBubble.OUTLINE_THICKNESS * 2 + HabbiconBubble.BACKGROUND_SHADOW_PADDING * 2;
       this._lastComposedSourceAlpha = lastComposedSourceAlpha;
       this._lastComposedBackgroundAlpha = lastComposedBackgroundAlpha;
-      let d = this.createOutlineBitmapCacheKey(o);
+      let cacheKey = this.createOutlineBitmapCacheKey(isSmall);
       if (this.shouldMirrorHabbicon()) {
-        d += ":mirrored";
-        a = HabbiconBubble.getMirroredBitmap(a, d);
+        cacheKey += ":mirrored";
+        bitmap = HabbiconBubble.getMirroredBitmap(bitmap, cacheKey);
       }
-      let outlineBitmap = HabbiconBubble.getOutlineBitmap(a, d);
+      let outlineBitmap = HabbiconBubble.getOutlineBitmap(bitmap, cacheKey);
       return this.composeBitmap(
-        a,
+        bitmap,
         outlineBitmap,
-        HabbiconBubble.getBackgroundShadowBitmap(outlineBitmap, d),
+        HabbiconBubble.getBackgroundShadowBitmap(outlineBitmap, cacheKey),
         this._bitmap_,
         lastComposedSourceAlpha,
         lastComposedBackgroundAlpha,
       );
     }
-    return this._bitmap_ != null && !this._bitmapIsShared && this._bitmapSize === s
+    return this._bitmap_ != null && !this._bitmapIsShared && this._bitmapSize === size
       ? this._bitmap_
-      : this.createBitmap(s, this.seededColor(this._habbiconId * 37));
+      : this.createBitmap(size, this.seededColor(this._habbiconId * 37));
   }
   applyFrame(bitmapData) {
     this.setBitmap(bitmapData, this._resolvedBitmapIsShared, this._resolvedBitmapSize, this._resolvedBitmapHasPadding);
@@ -286,26 +288,30 @@ var HabbiconBubble = class HabbiconBubble {
     this._bitmapHasPadding = bitmapHasPadding;
   }
   configureTiming() {
-    let e = Math.max(
+    let iconDuration = Math.max(
       HabbiconBubble.DEFAULT_VISIBLE_DURATION_MS,
       HabbiconBubble.FADE_IN_DURATION_MS + HabbiconBubble.FADE_OUT_DURATION_MS,
     );
-    let t = Math.max(
+    let backgroundDuration = Math.max(
       HabbiconBubble.BACKGROUND_VISIBLE_DURATION_MS,
       HabbiconBubble.FADE_IN_DURATION_MS + HabbiconBubble.BACKGROUND_FADE_OUT_DURATION_MS,
     );
-    let r = this._runtimeAsset != null ? this._runtimeAsset.playbackDurationMs | 0 : 0;
+    let playbackDuration = this._runtimeAsset != null ? this._runtimeAsset.playbackDurationMs | 0 : 0;
     let a = false;
-    let s = this._bubbleStartTime + (a ? r : e);
-    let o = a ? s : s - HabbiconBubble.FADE_OUT_DURATION_MS;
-    this._iconEndTime = s;
-    this._backgroundEndTime = a ? o + HabbiconBubble.BACKGROUND_FADE_OUT_DURATION_MS : this._bubbleStartTime + t;
-    this._backgroundFadeOutStartTime = a ? o : this._backgroundEndTime - HabbiconBubble.BACKGROUND_FADE_OUT_DURATION_MS;
-    this._finishTime = Math.max(s, this._backgroundEndTime);
-    this._fadeStartTime = o;
+    let iconEndTime = this._bubbleStartTime + (a ? playbackDuration : iconDuration);
+    let fadeStartTime = a ? iconEndTime : iconEndTime - HabbiconBubble.FADE_OUT_DURATION_MS;
+    this._iconEndTime = iconEndTime;
+    this._backgroundEndTime = a
+      ? fadeStartTime + HabbiconBubble.BACKGROUND_FADE_OUT_DURATION_MS
+      : this._bubbleStartTime + backgroundDuration;
+    this._backgroundFadeOutStartTime = a
+      ? fadeStartTime
+      : this._backgroundEndTime - HabbiconBubble.BACKGROUND_FADE_OUT_DURATION_MS;
+    this._finishTime = Math.max(iconEndTime, this._backgroundEndTime);
+    this._fadeStartTime = fadeStartTime;
   }
-  resolveFrameIndex(e) {
-    let currentStep = this.getCurrentStep(e);
+  resolveFrameIndex(elapsed) {
+    let currentStep = this.getCurrentStep(elapsed);
     return this._runtimeAsset == null ||
       this._runtimeAsset.frames == null ||
       this._runtimeAsset.frames.length === 0 ||
@@ -313,48 +319,48 @@ var HabbiconBubble = class HabbiconBubble {
       ? 0
       : Math.max(0, Math.min(currentStep.sourceFrame | 0, this._runtimeAsset.frames.length - 1));
   }
-  getCurrentStep(e) {
+  getCurrentStep(elapsed) {
     if (this._runtimeAsset == null || !Array.isArray(this._runtimeAsset.steps) || this._runtimeAsset.steps.length === 0)
       return null;
     let steps = this._runtimeAsset.steps;
     if (steps.length === 1) return steps[0];
-    let r = 0;
-    for (let s of steps) r += Math.max(1, s.durationMs | 0);
-    if (r <= 0) return steps[0];
-    let a = e;
-    if (this._runtimeAsset.animated) a %= r;
-    else if (a >= r) return steps[steps.length - 1];
-    r = 0;
-    for (let s of steps) if (((r += Math.max(1, s.durationMs | 0)), a < r)) return s;
+    let totalDuration = 0;
+    for (let s of steps) totalDuration += Math.max(1, s.durationMs | 0);
+    if (totalDuration <= 0) return steps[0];
+    let position = elapsed;
+    if (this._runtimeAsset.animated) position %= totalDuration;
+    else if (position >= totalDuration) return steps[steps.length - 1];
+    totalDuration = 0;
+    for (let s of steps) if (((totalDuration += Math.max(1, s.durationMs | 0)), position < totalDuration)) return s;
     return steps[steps.length - 1];
   }
-  getIntroOffsetY(e) {
-    let t = Math.min(1, Math.max(0, e / HabbiconBubble.INTRO_DURATION_MS));
-    return Math.round((1 - t) * HabbiconBubble.INTRO_START_OFFSET_Y);
+  getIntroOffsetY(elapsed) {
+    let progress = Math.min(1, Math.max(0, elapsed / HabbiconBubble.INTRO_DURATION_MS));
+    return Math.round((1 - progress) * HabbiconBubble.INTRO_START_OFFSET_Y);
   }
-  resolveAlpha(e) {
-    let t = Math.min(1, Math.max(0, (e - this._bubbleStartTime) / HabbiconBubble.FADE_IN_DURATION_MS));
-    let r =
-      e < this._fadeStartTime
+  resolveAlpha(time) {
+    let fadeIn = Math.min(1, Math.max(0, (time - this._bubbleStartTime) / HabbiconBubble.FADE_IN_DURATION_MS));
+    let fadeOut =
+      time < this._fadeStartTime
         ? 1
-        : 1 - Math.min(1, Math.max(0, (e - this._fadeStartTime) / HabbiconBubble.FADE_OUT_DURATION_MS));
-    return this._iconEndTime > 0 && e >= this._iconEndTime ? 0 : Math.round(255 * Math.min(t, r));
+        : 1 - Math.min(1, Math.max(0, (time - this._fadeStartTime) / HabbiconBubble.FADE_OUT_DURATION_MS));
+    return this._iconEndTime > 0 && time >= this._iconEndTime ? 0 : Math.round(255 * Math.min(fadeIn, fadeOut));
   }
-  resolveBackgroundAlpha(e) {
-    let t = Math.min(1, Math.max(0, (e - this._bubbleStartTime) / HabbiconBubble.FADE_IN_DURATION_MS));
-    let r =
+  resolveBackgroundAlpha(time) {
+    let fadeIn = Math.min(1, Math.max(0, (time - this._bubbleStartTime) / HabbiconBubble.FADE_IN_DURATION_MS));
+    let fadeOut =
       HabbiconBubble.BACKGROUND_FADE_OUT_DURATION_MS <= 0
-        ? e < this._backgroundEndTime
+        ? time < this._backgroundEndTime
           ? 1
           : 0
-        : e < this._backgroundFadeOutStartTime
+        : time < this._backgroundFadeOutStartTime
           ? 1
           : 1 -
             Math.min(
               1,
-              Math.max(0, (e - this._backgroundFadeOutStartTime) / HabbiconBubble.BACKGROUND_FADE_OUT_DURATION_MS),
+              Math.max(0, (time - this._backgroundFadeOutStartTime) / HabbiconBubble.BACKGROUND_FADE_OUT_DURATION_MS),
             );
-    return Math.round(255 * Math.min(t, r));
+    return Math.round(255 * Math.min(fadeIn, fadeOut));
   }
   resolveFrameAnchorCompensationX() {
     return this._bitmap_ == null
@@ -379,27 +385,27 @@ var HabbiconBubble = class HabbiconBubble {
   resolveStackAwareFrameAnchorCompensationY() {
     return this._isPartOfStack ? 0 : this.resolveFrameAnchorCompensationY();
   }
-  resolveBaseDimension(e) {
-    let t = this._runtimeAsset[e] | 0;
-    return this._scale < 48 ? Math.max(1, Math.round(t * 0.5)) : Math.max(1, t);
+  resolveBaseDimension(key) {
+    let baseSize = this._runtimeAsset[key] | 0;
+    return this._scale < 48 ? Math.max(1, Math.round(baseSize * 0.5)) : Math.max(1, baseSize);
   }
-  createBitmap(e, t) {
-    let bitmapData = new BitmapData(e, e, true, 0);
-    let a = Math.trunc(Math.max(2, e / 8));
-    let s = Math.trunc(Math.max(1, e / 4));
+  createBitmap(size, color) {
+    let bitmapData = new BitmapData(size, size, true, 0);
+    let border = Math.trunc(Math.max(2, size / 8));
+    let inset = Math.trunc(Math.max(1, size / 4));
     bitmapData.fillRect(bitmapData.rect, 0);
-    bitmapData.fillRect(new FlashRectangle(a, a, e - a * 2, e - a * 2), 4278190080 | t);
-    bitmapData.fillRect(new FlashRectangle(s, s, e - s * 2, e - s * 2), 4294967295);
+    bitmapData.fillRect(new FlashRectangle(border, border, size - border * 2, size - border * 2), 4278190080 | color);
+    bitmapData.fillRect(new FlashRectangle(inset, inset, size - inset * 2, size - inset * 2), 4294967295);
     return bitmapData;
   }
-  createOutlineBitmapCacheKey(e) {
-    let r =
+  createOutlineBitmapCacheKey(isSmall) {
+    let kind =
       this._runtimeAsset != null && Array.isArray(this._runtimeAsset.frames) && this._runtimeAsset.frames.length > 0
         ? this._runtimeAsset.animated
           ? "animated"
           : "runtime"
         : "preview";
-    return this._habbiconId + ":" + r + ":" + (e ? "small" : "large") + ":" + this._frameIndex;
+    return this._habbiconId + ":" + kind + ":" + (isSmall ? "small" : "large") + ":" + this._frameIndex;
   }
   shouldMirrorHabbicon() {
     if (!this._mirrorResolved) {
@@ -410,36 +416,41 @@ var HabbiconBubble = class HabbiconBubble {
     }
     return this._shouldMirror;
   }
-  composeBitmap(e, t, r, a, s, o) {
-    let d;
-    if (a != null && !this._bitmapIsShared && a.width === r.width && a.height === r.height) {
-      d = a;
-      d.fillRect(d.rect, 0);
+  composeBitmap(iconBitmap, outlineBitmap, shadowBitmap, reusableBitmap, sourceAlpha, backgroundAlpha) {
+    let composed;
+    if (
+      reusableBitmap != null &&
+      !this._bitmapIsShared &&
+      reusableBitmap.width === shadowBitmap.width &&
+      reusableBitmap.height === shadowBitmap.height
+    ) {
+      composed = reusableBitmap;
+      composed.fillRect(composed.rect, 0);
     } else {
-      d = new BitmapData(r.width, r.height, true, 0);
+      composed = new BitmapData(shadowBitmap.width, shadowBitmap.height, true, 0);
     }
-    HabbiconBubble.drawBitmapLayer(d, r, 0, 0, o);
+    HabbiconBubble.drawBitmapLayer(composed, shadowBitmap, 0, 0, backgroundAlpha);
     HabbiconBubble.drawBitmapLayer(
-      d,
-      t,
+      composed,
+      outlineBitmap,
       HabbiconBubble.BACKGROUND_SHADOW_PADDING,
       HabbiconBubble.BACKGROUND_SHADOW_PADDING,
-      o,
+      backgroundAlpha,
     );
     HabbiconBubble.drawBitmapLayer(
-      d,
-      e,
+      composed,
+      iconBitmap,
       HabbiconBubble.OUTLINE_AND_SHADOW_PADDING,
       HabbiconBubble.OUTLINE_AND_SHADOW_PADDING,
-      s,
+      sourceAlpha,
     );
-    return d;
+    return composed;
   }
-  static getOutlineBitmap(bitmapData, t) {
-    return (this._outlineBitmapCache[t] ??= this.createOutlineBitmap(bitmapData));
+  static getOutlineBitmap(bitmapData, cacheKey) {
+    return (this._outlineBitmapCache[cacheKey] ??= this.createOutlineBitmap(bitmapData));
   }
-  static getMirroredBitmap(bitmapData, t) {
-    return (this._mirroredBitmapCache[t] ??= this.createMirroredBitmap(bitmapData));
+  static getMirroredBitmap(bitmapData, cacheKey) {
+    return (this._mirroredBitmapCache[cacheKey] ??= this.createMirroredBitmap(bitmapData));
   }
   static createMirroredBitmap(bitmapData) {
     let bitmapData2 = new BitmapData(bitmapData.width, bitmapData.height, true, 0);
@@ -469,8 +480,8 @@ var HabbiconBubble = class HabbiconBubble {
     bitmapData3.dispose();
     return bitmapData2;
   }
-  static getBackgroundShadowBitmap(bitmapData, t) {
-    return (this._backgroundShadowBitmapCache[t] ??= this.createBackgroundShadowBitmap(bitmapData));
+  static getBackgroundShadowBitmap(bitmapData, cacheKey) {
+    return (this._backgroundShadowBitmapCache[cacheKey] ??= this.createBackgroundShadowBitmap(bitmapData));
   }
   static createBackgroundShadowBitmap(bitmapData) {
     let bitmapData2 = new BitmapData(
@@ -480,7 +491,12 @@ var HabbiconBubble = class HabbiconBubble {
       0,
     );
     let bitmapData3 = new BitmapData(bitmapData2.width, bitmapData2.height, true, 0);
-    let a = new BitmapData(bitmapData.width, bitmapData.height, true, 4278190080 | this.BACKGROUND_SHADOW_COLOR);
+    let alphaSource = new BitmapData(
+      bitmapData.width,
+      bitmapData.height,
+      true,
+      4278190080 | this.BACKGROUND_SHADOW_COLOR,
+    );
     let blurFilter = new BlurFilter(
       this.BACKGROUND_SHADOW_BLUR,
       this.BACKGROUND_SHADOW_BLUR,
@@ -490,26 +506,32 @@ var HabbiconBubble = class HabbiconBubble {
       this.BACKGROUND_SHADOW_PADDING + this.BACKGROUND_SHADOW_OFFSET_X,
       this.BACKGROUND_SHADOW_PADDING + this.BACKGROUND_SHADOW_OFFSET_Y,
     );
-    a.copyChannel(bitmapData, bitmapData.rect, new FlashPoint(), BitmapDataChannel.ALPHA, BitmapDataChannel.ALPHA);
-    bitmapData3.copyPixels(a, a.rect, flashPoint, null, null, true);
+    alphaSource.copyChannel(
+      bitmapData,
+      bitmapData.rect,
+      new FlashPoint(),
+      BitmapDataChannel.ALPHA,
+      BitmapDataChannel.ALPHA,
+    );
+    bitmapData3.copyPixels(alphaSource, alphaSource.rect, flashPoint, null, null, true);
     bitmapData3.colorTransform(bitmapData3.rect, new ColorTransform(1, 1, 1, this.BACKGROUND_SHADOW_ALPHA));
     bitmapData2.applyFilter(bitmapData3, bitmapData3.rect, new FlashPoint(), blurFilter);
-    a.dispose();
+    alphaSource.dispose();
     bitmapData3.dispose();
     return bitmapData2;
   }
-  static drawBitmapLayer(e, t, r, a, s) {
-    if (s <= 0) return;
-    if (s >= 255) {
-      e.copyPixels(t, t.rect, new FlashPoint(r, a), null, null, true);
+  static drawBitmapLayer(target, layer, x, y, alpha) {
+    if (alpha <= 0) return;
+    if (alpha >= 255) {
+      target.copyPixels(layer, layer.rect, new FlashPoint(x, y), null, null, true);
       return;
     }
     let flashMatrix = new FlashMatrix();
-    flashMatrix.translate(r, a);
-    e.draw(t, flashMatrix, new ColorTransform(1, 1, 1, s / 255));
+    flashMatrix.translate(x, y);
+    target.draw(layer, flashMatrix, new ColorTransform(1, 1, 1, alpha / 255));
   }
-  seededColor(e) {
-    switch (e % 6) {
+  seededColor(seed) {
+    switch (seed % 6) {
       case 0:
         return 16371247;
       case 1:

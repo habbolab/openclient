@@ -30,8 +30,8 @@ var GenericWidgetElementType = class GenericWidgetElementType {
   static BUYVIPBUTTON = "buyvipbutton";
   static COMMUNITYGOALSCORE = "communitygoalscore";
   static INTERNAL_LINK_BUTTON = "internallinkbutton";
-  static createHandler(e) {
-    switch (e) {
+  static createHandler(elementType) {
+    switch (elementType) {
       case GenericWidgetElementType.CAPTION:
       case GenericWidgetElementType.SUBCAPTION:
       case GenericWidgetElementType.BODYTEXT:

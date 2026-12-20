@@ -1,6 +1,6 @@
 var CollectibleItemRenderer = class extends AbstractCollectibleItemRenderer {
-  constructor(collectiblesController, collectibleItem, a, collectionView) {
-    super(collectiblesController, new CollectionItemWrapper(collectibleItem), a);
+  constructor(collectiblesController, collectibleItem, clickTarget, collectionView) {
+    super(collectiblesController, new CollectionItemWrapper(collectibleItem), clickTarget);
     this._collectionView = collectionView;
     this.refreshVisuals();
   }

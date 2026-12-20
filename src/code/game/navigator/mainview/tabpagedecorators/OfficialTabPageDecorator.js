@@ -5,10 +5,10 @@ var OfficialTabPageDecorator = class {
   static {
     __name(this, "OfficialTabPageDecorator");
   }
-  refreshCustomContent(e) {}
+  refreshCustomContent(container) {}
   tabSelected() {}
-  refreshFooter(e) {
-    this._navigator.officialRoomEntryManager?.refreshAdFooter(e);
+  refreshFooter(container) {
+    this._navigator.officialRoomEntryManager?.refreshAdFooter(container);
   }
   navigatorOpenedWhileInTab() {
     this._navigator.mainViewCtrl?.startSearch(Tabs.TAB_OFFICIAL, Tabs.SEARCHTYPE_OFFICIALROOMS, "-1", 4);
@@ -16,8 +16,8 @@ var OfficialTabPageDecorator = class {
   get filterCategory() {
     return null;
   }
-  setSubSelection(e) {}
-  processSearchParam(e) {
-    return e;
+  setSubSelection(searchType) {}
+  processSearchParam(searchParam) {
+    return searchParam;
   }
 };

@@ -17,51 +17,51 @@ var initGlShaderSystem = __esm(() => {
       this._shaderSyncFunctions = Object.create(null);
       this._renderer = renderer;
     }
-    contextChange(e) {
-      this._gl = e;
+    contextChange(gl) {
+      this._gl = gl;
       this._programDataHash = Object.create(null);
       this._shaderSyncFunctions = Object.create(null);
       this._activeProgram = null;
     }
-    bind(e, t) {
-      this._setProgram(e.glProgram);
-      if (t) return;
+    bind(shader, skipSync) {
+      this._setProgram(shader.glProgram);
+      if (skipSync) return;
       defaultSyncData.textureCount = 0;
       defaultSyncData.blockIndex = 0;
-      let r = this._shaderSyncFunctions[e.glProgram._key];
-      if (!r) {
-        r = this._shaderSyncFunctions[e.glProgram._key] = this._generateShaderSync(e, this);
+      let syncFunction = this._shaderSyncFunctions[shader.glProgram._key];
+      if (!syncFunction) {
+        syncFunction = this._shaderSyncFunctions[shader.glProgram._key] = this._generateShaderSync(shader, this);
       }
-      this._renderer.buffer.nextBindBase(!!e.glProgram.transformFeedbackVaryings);
-      r(this._renderer, e, defaultSyncData);
+      this._renderer.buffer.nextBindBase(!!shader.glProgram.transformFeedbackVaryings);
+      syncFunction(this._renderer, shader, defaultSyncData);
     }
-    updateUniformGroup(e) {
-      this._renderer.uniformGroup.updateUniformGroup(e, this._activeProgram, defaultSyncData);
+    updateUniformGroup(uniformGroup) {
+      this._renderer.uniformGroup.updateUniformGroup(uniformGroup, this._activeProgram, defaultSyncData);
     }
-    bindUniformBlock(e, t, r = 0) {
+    bindUniformBlock(uniformGroup, name, bindingIndex = 0) {
       let buffer = this._renderer.buffer;
-      let s = this._getProgramData(this._activeProgram);
-      let bufferResource = e._bufferResource;
+      let programData = this._getProgramData(this._activeProgram);
+      let bufferResource = uniformGroup._bufferResource;
       if (!bufferResource) {
-        this._renderer.ubo.updateUniformGroup(e);
+        this._renderer.ubo.updateUniformGroup(uniformGroup);
       }
-      let buffer2 = e.buffer;
-      let c = buffer.updateBuffer(buffer2);
-      let f = buffer.freeLocationForBufferBase(c);
+      let buffer2 = uniformGroup.buffer;
+      let glBuffer = buffer.updateBuffer(buffer2);
+      let bufferLocation = buffer.freeLocationForBufferBase(glBuffer);
       if (bufferResource) {
-        let { offset: b, size: _ } = e;
+        let { offset: b, size: _ } = uniformGroup;
         if (b === 0 && _ === buffer2.data.byteLength) {
-          buffer.bindBufferBase(c, f);
+          buffer.bindBufferBase(glBuffer, bufferLocation);
         } else {
-          buffer.bindBufferRange(c, f, b);
+          buffer.bindBufferRange(glBuffer, bufferLocation, b);
         }
-      } else if (buffer.getLastBindBaseLocation(c) !== f) {
-        buffer.bindBufferBase(c, f);
+      } else if (buffer.getLastBindBaseLocation(glBuffer) !== bufferLocation) {
+        buffer.bindBufferBase(glBuffer, bufferLocation);
       }
-      let index = this._activeProgram._uniformBlockData[t].index;
-      if (s.uniformBlockBindings[r] !== f) {
-        s.uniformBlockBindings[r] = f;
-        this._renderer.gl.uniformBlockBinding(s.program, index, f);
+      let index = this._activeProgram._uniformBlockData[name].index;
+      if (programData.uniformBlockBindings[bindingIndex] !== bufferLocation) {
+        programData.uniformBlockBindings[bindingIndex] = bufferLocation;
+        this._renderer.gl.uniformBlockBinding(programData.program, index, bufferLocation);
       }
     }
     _setProgram(activeProgram) {
@@ -70,12 +70,12 @@ var initGlShaderSystem = __esm(() => {
       let t = this._getProgramData(activeProgram);
       this._gl.useProgram(t.program);
     }
-    _getProgramData(e) {
-      return this._programDataHash[e._key] || this._createProgramData(e);
+    _getProgramData(program) {
+      return this._programDataHash[program._key] || this._createProgramData(program);
     }
-    _createProgramData(e) {
-      let key = e._key;
-      this._programDataHash[key] = generateProgram(this._gl, e);
+    _createProgramData(program) {
+      let key = program._key;
+      this._programDataHash[key] = generateProgram(this._gl, program);
       return this._programDataHash[key];
     }
     destroy() {
@@ -86,8 +86,8 @@ var initGlShaderSystem = __esm(() => {
       this._renderer = null;
       this._gl = null;
     }
-    _generateShaderSync(e, t) {
-      return generateShaderSyncCode(e, t);
+    _generateShaderSync(shader, shaderSystem) {
+      return generateShaderSyncCode(shader, shaderSystem);
     }
     resetState() {
       this._activeProgram = null;

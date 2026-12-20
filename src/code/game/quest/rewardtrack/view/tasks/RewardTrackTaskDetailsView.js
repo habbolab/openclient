@@ -20,43 +20,50 @@ var RewardTrackTaskDetailsView = class {
       this.taskNameRegion.addEventListener(WindowMouseEvent.CLICK, this.onTaskNameClicked);
     }
   }
-  selectTask(task, t) {
+  selectTask(task, shouldAnimate) {
     this._task = task;
     this._window.visible = true;
     this.taskNameText.text = this.localize("reward_track." + task.track.id + ".task." + task.id + ".name");
     this.taskDescriptionText.text = this.localize("reward_track." + task.track.id + ".task." + task.id + ".desc");
     this.taskImage.assetUri = this._controller.getTaskIconAssetName(task);
     this.taskHintText.text = this.localize("reward_track." + task.track.id + ".task." + task.id + ".hint.desc");
-    let r = "reward_track." + task.track.id + ".task." + task.id + ".hint";
-    this._hintInternalLink = this._controller.getProperty(r + ".internal_link");
+    let hintKey = "reward_track." + task.track.id + ".task." + task.id + ".hint";
+    this._hintInternalLink = this._controller.getProperty(hintKey + ".internal_link");
     this.hintButton.visible = this._hintInternalLink !== "";
-    this.hintButton.caption = "${" + r + ".button_text}";
-    this.rebuildLevels(t);
+    this.hintButton.caption = "${" + hintKey + ".button_text}";
+    this.rebuildLevels(shouldAnimate);
     this.scrollActiveLevelIntoView();
   }
   clear() {
     this._task = null;
     this._window.visible = false;
     this.levelsList.removeListItems();
-    for (let e of this._levelViews) e.recycle();
+    for (let levelView of this._levelViews) levelView.recycle();
     this._levelViews = [];
   }
-  refresh(e) {
-    for (let t of this._levelViews) t.refresh(e);
+  refresh(shouldAnimate) {
+    for (let levelView of this._levelViews) levelView.refresh(shouldAnimate);
   }
   update(e) {
-    for (let t of this._levelViews) t.update(e);
+    for (let levelView of this._levelViews) levelView.update(e);
   }
-  rebuildLevels(e) {
+  rebuildLevels(shouldAnimate) {
     this.levelsList.removeListItems();
-    for (let t of this._levelViews) t.recycle();
+    for (let oldLevelView of this._levelViews) oldLevelView.recycle();
     this._levelViews = [];
     for (let i = 0; i < this._task.levels.length; i++) {
-      let r = this._task.levels[i];
-      let a = RewardTrackTaskLevelView.create(this._taskLevelTemplate, this._controller, this._task, r, i, this._theme);
-      this._levelViews.push(a);
-      this.levelsList.addListItem(a.window);
-      a.refresh(e);
+      let level = this._task.levels[i];
+      let levelView = RewardTrackTaskLevelView.create(
+        this._taskLevelTemplate,
+        this._controller,
+        this._task,
+        level,
+        i,
+        this._theme,
+      );
+      this._levelViews.push(levelView);
+      this.levelsList.addListItem(levelView.window);
+      levelView.refresh(shouldAnimate);
     }
   }
   scrollActiveLevelIntoView() {
@@ -64,20 +71,20 @@ var RewardTrackTaskDetailsView = class {
       this.levelsList.scrollV = 0;
       return;
     }
-    let e = this._levelViews[this._task.activeLevelIndex];
+    let activeLevelView = this._levelViews[this._task.activeLevelIndex];
     let visibleRegion = this.levelsList.visibleRegion;
-    let r = Math.trunc(e.window.y);
-    let a = Math.trunc(r + e.window.height);
-    let s = Math.trunc(visibleRegion.y);
-    if (r < visibleRegion.y) {
-      s = r;
+    let levelTop = Math.trunc(activeLevelView.window.y);
+    let levelBottom = Math.trunc(levelTop + activeLevelView.window.height);
+    let scrollTop = Math.trunc(visibleRegion.y);
+    if (levelTop < visibleRegion.y) {
+      scrollTop = levelTop;
     } else {
-      if (a > visibleRegion.bottom) {
-        s = Math.trunc(a - visibleRegion.height);
+      if (levelBottom > visibleRegion.bottom) {
+        scrollTop = Math.trunc(levelBottom - visibleRegion.height);
       }
     }
-    if (s !== visibleRegion.y) {
-      this.levelsList.scrollV = s / this.levelsList.maxScrollV;
+    if (scrollTop !== visibleRegion.y) {
+      this.levelsList.scrollV = scrollTop / this.levelsList.maxScrollV;
     }
   }
   onHintClicked = __name(() => {
@@ -88,8 +95,8 @@ var RewardTrackTaskDetailsView = class {
   onTaskNameClicked = __name(() => {
     this._controller.copyTaskId(this._task.id);
   }, "onTaskNameClicked");
-  localize(e) {
-    return this._controller.localizationManager.getLocalization(e, e);
+  localize(key) {
+    return this._controller.localizationManager.getLocalization(key, key);
   }
   dispose() {
     if (!this._disposed) {
@@ -97,7 +104,7 @@ var RewardTrackTaskDetailsView = class {
       this.hintButton.removeEventListener(WindowMouseEvent.CLICK, this.onHintClicked);
       this.taskNameRegion.removeEventListener(WindowMouseEvent.CLICK, this.onTaskNameClicked);
       this.levelsList.removeListItems();
-      for (let e of this._levelViews) e.recycle();
+      for (let levelView of this._levelViews) levelView.recycle();
       this._levelViews = null;
       this._controller = null;
       this._window = null;

@@ -2,16 +2,19 @@ var SliderValueSecondsTwentieth = class {
   static {
     __name(this, "SliderValueSecondsTwentieth");
   }
-  toIntParam(e) {
-    return Math.round(Number(e) * 20) | 0;
+  toIntParam(input) {
+    return Math.round(Number(input) * 20) | 0;
   }
-  toString(e) {
-    let t = ((e | 0) * 50) | 0;
-    let r = (t / 1e3) | 0;
-    let a = t % 1e3;
-    if (a === 0) return String(r);
-    let s = a % 100 === 0 ? String(a / 100) : (a < 100 ? "0" : "") + String(a / 10);
-    return `${r}.${s}`;
+  toString(value) {
+    let totalMilliseconds = ((value | 0) * 50) | 0;
+    let wholeSeconds = (totalMilliseconds / 1e3) | 0;
+    let remainderMilliseconds = totalMilliseconds % 1e3;
+    if (remainderMilliseconds === 0) return String(wholeSeconds);
+    let fraction =
+      remainderMilliseconds % 100 === 0
+        ? String(remainderMilliseconds / 100)
+        : (remainderMilliseconds < 100 ? "0" : "") + String(remainderMilliseconds / 10);
+    return `${wholeSeconds}.${fraction}`;
   }
   get precision() {
     return 2;

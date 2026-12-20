@@ -44,18 +44,18 @@ var WiredChestWiredUpdateConfirmationView = class {
     if (furnitureImage?.data != null) {
       this.showChestPreview(furnitureImage.data);
     }
-    let r = null;
+    let errorKey = null;
     if (this._isRookieChest) {
-      r = "wiredchests.upgrade.wired.error.reason.rookie_chest";
+      errorKey = "wiredchests.upgrade.wired.error.reason.rookie_chest";
     }
-    this.errorText.visible = r != null;
-    if (r != null) {
+    this.errorText.visible = errorKey != null;
+    if (errorKey != null) {
       this.buyButton.disable();
       this.errorText.text = chestController.localization.getLocalizationWithParams(
         "wiredchests.upgrade.wired.error",
         "",
         "reason",
-        chestController.localization.getLocalization(r),
+        chestController.localization.getLocalization(errorKey),
       );
     }
   }
@@ -74,15 +74,15 @@ var WiredChestWiredUpdateConfirmationView = class {
       this._windowManager.getDesktop(WiredChestWrapperView.DESKTOP_WINDOW_LAYER)?.removeChild(this._window);
     }
   }
-  onWindowClose = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onWindowClose = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.hide();
     }
   }, "onWindowClose");
-  imageReady(e, bitmapData) {
+  imageReady(imageId, bitmapData) {
     this.showChestPreview(bitmapData);
   }
-  imageFailed(e) {
+  imageFailed(imageId) {
     this.showChestPreview(null);
   }
   dispose() {

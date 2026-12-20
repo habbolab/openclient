@@ -5,8 +5,8 @@ var LoyaltyVipBuyCatalogWidget = class extends CatalogWidget {
   _controller = null;
   _offers = [];
   _catalog;
-  constructor(e, catalog) {
-    super(e);
+  constructor(window, catalog) {
+    super(window);
     this._catalog = catalog;
   }
   get isGift() {
@@ -28,18 +28,18 @@ var LoyaltyVipBuyCatalogWidget = class extends CatalogWidget {
       : false;
   }
   reset() {
-    for (let e of this._offers) e.dispose();
+    for (let offer of this._offers) offer.dispose();
     this._offers = [];
   }
-  initClubType(e) {
+  initClubType(clubLevel) {
     if (this.disposed) return;
     let localization = this._catalog.localization;
     let purse = this._catalog.getPurse();
     if (purse != null && localization != null) {
-      let s = (purse.clubPeriods ?? 0) * 31 + (purse.clubDays ?? 0);
-      localization.registerParameter("catalog.vip.extend.info", "days", String(s));
+      let totalDays = (purse.clubPeriods ?? 0) * 31 + (purse.clubDays ?? 0);
+      localization.registerParameter("catalog.vip.extend.info", "days", String(totalDays));
     }
-    if (this._window != null && e === HabboClubLevelEnum.VIP) {
+    if (this._window != null && clubLevel === HabboClubLevelEnum.VIP) {
       if (this._window.findChildByName("vip_title")) {
         this._window.findChildByName("vip_title").caption = "${catalog.vip.extend.title}";
       }
@@ -54,15 +54,15 @@ var LoyaltyVipBuyCatalogWidget = class extends CatalogWidget {
       childByName.mouseThreshold = 0;
     }
   }
-  onBenefits = __name((e) => {
+  onBenefits = __name((event) => {
     this._catalog.utils.showVipBenefits();
   }, "onBenefits");
   showOffer(clubBuyOfferData) {
     if (this.disposed || !clubBuyOfferData.vip) return;
     clubBuyOfferData.page = this.page;
-    let t;
+    let vipBuyItem;
     try {
-      t = new VipBuyItem(clubBuyOfferData, this._catalog, "HabboCatalogBuy");
+      vipBuyItem = new VipBuyItem(clubBuyOfferData, this._catalog, "HabboCatalogBuy");
     } catch {
       ErrorReportStorage.addDebugData(
         "LoyaltyVipBuyCatalogWidget",
@@ -71,9 +71,9 @@ var LoyaltyVipBuyCatalogWidget = class extends CatalogWidget {
       return;
     }
     let childByName = this._window?.findChildByName("item_list_vip");
-    if (childByName != null && t.window != null) {
-      childByName.addListItem(t.window);
+    if (childByName != null && vipBuyItem.window != null) {
+      childByName.addListItem(vipBuyItem.window);
     }
-    this._offers.push(t);
+    this._offers.push(vipBuyItem);
   }
 };

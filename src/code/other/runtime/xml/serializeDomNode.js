@@ -1,4 +1,8 @@
-function serializeDomNode(i) {
-  return i == null ? "" : typeof XMLSerializer < "u" ? new XMLSerializer().serializeToString(i) : (i.textContent ?? "");
+function serializeDomNode(node) {
+  return node == null
+    ? ""
+    : typeof XMLSerializer < "u"
+      ? new XMLSerializer().serializeToString(node)
+      : (node.textContent ?? "");
 }
 __name(serializeDomNode, "serializeDomNode");

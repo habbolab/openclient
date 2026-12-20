@@ -8,16 +8,16 @@ var PetData = class {
   level;
   rarityLevel;
   room = null;
-  constructor(wrapper, { includesRoom: t = true } = {}) {
+  constructor(wrapper, { includesRoom: includesRoom = true } = {}) {
     this.id = wrapper.readInteger();
     this.name = wrapper.readString();
     this.figureData = new InventoryPetFigureData(wrapper);
     this.level = wrapper.readInteger();
     this.rarityLevel = wrapper.readInteger();
-    if (!t) return;
-    let r = wrapper.readInteger();
-    if (r !== -1) {
-      this.room = { id: r, name: wrapper.readString(), description: wrapper.readString() };
+    if (!includesRoom) return;
+    let roomId = wrapper.readInteger();
+    if (roomId !== -1) {
+      this.room = { id: roomId, name: wrapper.readString(), description: wrapper.readString() };
     }
   }
   get typeId() {

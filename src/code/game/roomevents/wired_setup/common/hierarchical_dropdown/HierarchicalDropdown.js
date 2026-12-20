@@ -31,29 +31,29 @@ var HierarchicalDropdown = class HierarchicalDropdown {
     this._options = options;
     this.select(selectedValue);
   }
-  select(e, t = false) {
+  select(value, notify = false) {
     this.close();
-    let r = e == null ? null : this.findOptionPath(this._options, e);
-    this._selectedPath = r ?? [];
+    let optionPath = value == null ? null : this.findOptionPath(this._options, value);
+    this._selectedPath = optionPath ?? [];
     this.updateCaption();
-    if (t && r) {
-      this._onSelect?.(r[r.length - 1], r.slice());
+    if (notify && optionPath) {
+      this._onSelect?.(optionPath[optionPath.length - 1], optionPath.slice());
     }
-    return r != null;
+    return optionPath != null;
   }
-  findOptionPath(e, t) {
-    for (let r of e) {
-      if (!r.isBranch && r.value === t) return [r];
-      if (r.isBranch) {
-        let optionPath = this.findOptionPath(r.children, t);
-        if (optionPath) return [r, ...optionPath];
+  findOptionPath(options, value) {
+    for (let option of options) {
+      if (!option.isBranch && option.value === value) return [option];
+      if (option.isBranch) {
+        let optionPath = this.findOptionPath(option.children, value);
+        if (optionPath) return [option, ...optionPath];
       }
     }
     return null;
   }
   updateCaption() {
     this.selectionLabel.text = this._selectedPath.length
-      ? this._selectedPath.map((e) => e.label).join(" > ")
+      ? this._selectedPath.map((option) => option.label).join(" > ")
       : this._caption;
   }
   onSelectorClick = __name(() => {
@@ -66,102 +66,105 @@ var HierarchicalDropdown = class HierarchicalDropdown {
   open() {
     if (this._open || !this._enabled || !this.window.isEnabled() || !this._options.length || !this.isOnDesktop())
       return;
-    let e = (this._desktop = this.window.desktop);
-    e.addChild(this._popup);
-    this._popup.rectangle = new FlashRectangle(0, 0, e.width, e.height);
+    let desktop = (this._desktop = this.window.desktop);
+    desktop.addChild(this._popup);
+    this._popup.rectangle = new FlashRectangle(0, 0, desktop.width, desktop.height);
     let flashRectangle = new FlashRectangle();
     let flashRectangle2 = new FlashRectangle();
     this.window.getGlobalRectangle(flashRectangle);
-    e.getGlobalRectangle(flashRectangle2);
-    let a = this.showColumn(0, this._options, []);
-    a.window.x = Math.max(0, Math.min(flashRectangle.left - flashRectangle2.left, e.width - a.window.width));
-    let s = flashRectangle.bottom - flashRectangle2.top;
-    if (s + a.window.height > e.height) {
-      s = flashRectangle.top - flashRectangle2.top - a.window.height;
+    desktop.getGlobalRectangle(flashRectangle2);
+    let column = this.showColumn(0, this._options, []);
+    column.window.x = Math.max(
+      0,
+      Math.min(flashRectangle.left - flashRectangle2.left, desktop.width - column.window.width),
+    );
+    let columnY = flashRectangle.bottom - flashRectangle2.top;
+    if (columnY + column.window.height > desktop.height) {
+      columnY = flashRectangle.top - flashRectangle2.top - column.window.height;
     }
-    a.window.y = Math.max(0, s);
+    column.window.y = Math.max(0, columnY);
     this._open = true;
     this._popup.visible = true;
     this._popup.activate();
     this.watchAncestors();
-    this._displayStage = e.getDisplayObject().stage;
+    this._displayStage = desktop.getDisplayObject().stage;
     this._displayStage?.addEventListener(FlashKeyboardEvent.KEY_DOWN, this.onKeyDown);
     this._displayStage?.addEventListener(FlashMouseEvent.MOUSE_DOWN, this.onStageMouseDownOverField);
   }
-  showColumn(e, t, r) {
-    if (e === this._columns.length) {
-      let hierarchicalDropdownColumn = new HierarchicalDropdownColumn(this, this._columnTemplate, e);
+  showColumn(depth, options, path) {
+    if (depth === this._columns.length) {
+      let hierarchicalDropdownColumn = new HierarchicalDropdownColumn(this, this._columnTemplate, depth);
       this._columns.push(hierarchicalDropdownColumn);
       this._popup.addChild(hierarchicalDropdownColumn.window);
     }
-    let a = this._columns[e];
+    let column = this._columns[depth];
     let desktop = this._desktop;
-    let o = Math.min(desktop.width, Math.max(180, Math.min(280, this.window.width)));
-    a.show(
-      t,
-      r,
+    let columnWidth = Math.min(desktop.width, Math.max(180, Math.min(280, this.window.width)));
+    column.show(
+      options,
+      path,
       this._rowTemplate,
-      o,
+      columnWidth,
       Math.min(HierarchicalDropdown.MAX_COLUMN_HEIGHT, desktop.height),
       this.selectedValue,
     );
-    this._popup.setChildIndex(a.window, this._popup.numChildren - 1);
-    return a;
+    this._popup.setChildIndex(column.window, this._popup.numChildren - 1);
+    return column;
   }
-  expand(e, t) {
-    this.clearColumnsFrom(e.depth + 1);
-    if (!t.option.isBranch) return;
-    let r = this.showColumn(e.depth + 1, t.option.children, [...e.path, t.option]);
+  expand(column, row) {
+    this.clearColumnsFrom(column.depth + 1);
+    if (!row.option.isBranch) return;
+    let childColumn = this.showColumn(column.depth + 1, row.option.children, [...column.path, row.option]);
     let flashPoint = new FlashPoint();
-    t.window.getGlobalPosition(flashPoint);
+    row.window.getGlobalPosition(flashPoint);
     this._popup.convertPointFromGlobalToLocalSpace(flashPoint);
-    let s = e.window.right - 1;
+    let childX = column.window.right - 1;
     let desktop = this._desktop;
-    if (s + r.window.width > desktop.width) {
-      s = e.window.x - r.window.width + 1;
+    if (childX + childColumn.window.width > desktop.width) {
+      childX = column.window.x - childColumn.window.width + 1;
     }
-    r.window.x = Math.max(0, s);
-    r.window.y = Math.max(0, Math.min(flashPoint.y - 2, desktop.height - r.window.height));
+    childColumn.window.x = Math.max(0, childX);
+    childColumn.window.y = Math.max(0, Math.min(flashPoint.y - 2, desktop.height - childColumn.window.height));
   }
-  clearColumnsFrom(e) {
-    for (let i = this._columns.length - 1; i >= e; i--) this._columns[i].clear();
+  clearColumnsFrom(depth) {
+    for (let i = this._columns.length - 1; i >= depth; i--) this._columns[i].clear();
   }
-  choose(e, selectedPath) {
+  choose(option, selectedPath) {
     this._selectedPath = selectedPath;
     this.updateCaption();
     this.close();
-    this._onSelect?.(e, selectedPath.slice());
+    this._onSelect?.(option, selectedPath.slice());
   }
-  onStageMouseDownOverField = __name((e) => {
-    let flashPoint = new FlashPoint(e.stageX, e.stageY);
+  onStageMouseDownOverField = __name((event) => {
+    let flashPoint = new FlashPoint(event.stageX, event.stageY);
     if (!(
       this.window.hitTestGlobalPoint(flashPoint) ||
-      this._columns.some((r) => r.window.visible && r.window.hitTestGlobalPoint(flashPoint))
+      this._columns.some((column) => column.window.visible && column.window.hitTestGlobalPoint(flashPoint))
     )) {
       this.close();
     }
   }, "onStageMouseDownOverField");
-  onKeyDown = __name((e) => {
-    if (e.keyCode === Keyboard.ESCAPE) {
-      e.stopPropagation();
+  onKeyDown = __name((event) => {
+    if (event.keyCode === Keyboard.ESCAPE) {
+      event.stopPropagation();
       this.close();
     }
   }, "onKeyDown");
   isOnDesktop() {
-    for (let e = this.window; e; e = e.parent) {
-      if (!e.visible || e.disposed) return false;
-      if (e === this.window.desktop) return true;
+    for (let ancestor = this.window; ancestor; ancestor = ancestor.parent) {
+      if (!ancestor.visible || ancestor.disposed) return false;
+      if (ancestor === this.window.desktop) return true;
     }
     return false;
   }
   watchAncestors() {
-    for (let e = this.window; e; e = e.parent) {
-      this._watchedAncestors.push(e);
-      e.addEventListener(WindowEvent.WINDOW_EVENT_CHILD_VISIBILITY, this.onAncestorVisibilityChanged);
-      e.addEventListener(WindowEvent.WINDOW_EVENT_PARENT_REMOVED, this.onAncestorChanged);
-      e.addEventListener(WindowEvent.WINDOW_EVENT_DESTROY, this.onAncestorChanged);
-      e.addEventListener(WindowEvent.WINDOW_EVENT_RELOCATED, this.onAncestorChanged);
-      e.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onAncestorChanged);
+    for (let ancestor = this.window; ancestor; ancestor = ancestor.parent) {
+      this._watchedAncestors.push(ancestor);
+      ancestor.addEventListener(WindowEvent.WINDOW_EVENT_CHILD_VISIBILITY, this.onAncestorVisibilityChanged);
+      ancestor.addEventListener(WindowEvent.WINDOW_EVENT_PARENT_REMOVED, this.onAncestorChanged);
+      ancestor.addEventListener(WindowEvent.WINDOW_EVENT_DESTROY, this.onAncestorChanged);
+      ancestor.addEventListener(WindowEvent.WINDOW_EVENT_RELOCATED, this.onAncestorChanged);
+      ancestor.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onAncestorChanged);
     }
   }
   onAncestorVisibilityChanged = __name(() => {
@@ -175,12 +178,12 @@ var HierarchicalDropdown = class HierarchicalDropdown {
   close() {
     if (this._open) {
       this._open = false;
-      for (let e of this._watchedAncestors) {
-        e.removeEventListener(WindowEvent.WINDOW_EVENT_CHILD_VISIBILITY, this.onAncestorVisibilityChanged);
-        e.removeEventListener(WindowEvent.WINDOW_EVENT_PARENT_REMOVED, this.onAncestorChanged);
-        e.removeEventListener(WindowEvent.WINDOW_EVENT_DESTROY, this.onAncestorChanged);
-        e.removeEventListener(WindowEvent.WINDOW_EVENT_RELOCATED, this.onAncestorChanged);
-        e.removeEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onAncestorChanged);
+      for (let ancestor of this._watchedAncestors) {
+        ancestor.removeEventListener(WindowEvent.WINDOW_EVENT_CHILD_VISIBILITY, this.onAncestorVisibilityChanged);
+        ancestor.removeEventListener(WindowEvent.WINDOW_EVENT_PARENT_REMOVED, this.onAncestorChanged);
+        ancestor.removeEventListener(WindowEvent.WINDOW_EVENT_DESTROY, this.onAncestorChanged);
+        ancestor.removeEventListener(WindowEvent.WINDOW_EVENT_RELOCATED, this.onAncestorChanged);
+        ancestor.removeEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onAncestorChanged);
       }
       this._watchedAncestors.length = 0;
       this._displayStage?.removeEventListener(FlashKeyboardEvent.KEY_DOWN, this.onKeyDown);
@@ -191,9 +194,9 @@ var HierarchicalDropdown = class HierarchicalDropdown {
       this._popup.deactivate();
     }
   }
-  resizeToWidth(e) {
+  resizeToWidth(width) {
     this.close();
-    this.window.width = e;
+    this.window.width = width;
   }
   set caption(caption) {
     this._caption = caption;
@@ -225,7 +228,7 @@ var HierarchicalDropdown = class HierarchicalDropdown {
     if (!this._disposed) {
       this.close();
       this.selector.removeEventListener(WindowMouseEvent.CLICK, this.onSelectorClick);
-      for (let e of this._columns) e.dispose();
+      for (let column of this._columns) column.dispose();
       this._popup.dispose();
       this._columnTemplate.dispose();
       this._rowTemplate.dispose();

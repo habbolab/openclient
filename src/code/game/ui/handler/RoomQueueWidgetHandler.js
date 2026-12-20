@@ -54,36 +54,38 @@ var RoomQueueWidgetHandler = class {
     if (this._container?.events != null)
       switch (event.type) {
         case RoomSessionQueueEvent.QUEUE_STATUS: {
-          let t = event;
-          if (t == null) return;
-          let r = null;
-          switch (t.queueSetTarget) {
+          let queueEvent = event;
+          if (queueEvent == null) return;
+          let updateType = null;
+          switch (queueEvent.queueSetTarget) {
             case RoomSessionQueueEvent.QUEUE_TARGET_VISITOR:
-              r = RoomWidgetRoomQueueUpdateEvent.VISITOR_QUEUE_STATUS;
+              updateType = RoomWidgetRoomQueueUpdateEvent.VISITOR_QUEUE_STATUS;
               break;
             case RoomSessionQueueEvent.QUEUE_TARGET_SPECTATOR:
-              r = RoomWidgetRoomQueueUpdateEvent.SPECTATOR_QUEUE_STATUS;
+              updateType = RoomWidgetRoomQueueUpdateEvent.SPECTATOR_QUEUE_STATUS;
               break;
           }
-          if (r == null) return;
-          let a = true;
+          if (updateType == null) return;
+          let hasClub = true;
           if (this._container.inventory != null) {
-            a = this._container.inventory.clubDays > 0;
+            hasClub = this._container.inventory.clubDays > 0;
           }
-          let queueTypes = t.queueTypes;
-          let o = 0;
-          let d = false;
+          let queueTypes = queueEvent.queueTypes;
+          let queueSize = 0;
+          let isClubQueue = false;
           if (queueTypes.length > 1) {
-            if (a && t.queueTypes.indexOf(RoomSessionQueueEvent.QUEUE_TYPE_CLUB) !== -1) {
-              o = t.getQueueSize(RoomSessionQueueEvent.QUEUE_TYPE_CLUB) + 1;
-              d = true;
+            if (hasClub && queueEvent.queueTypes.indexOf(RoomSessionQueueEvent.QUEUE_TYPE_CLUB) !== -1) {
+              queueSize = queueEvent.getQueueSize(RoomSessionQueueEvent.QUEUE_TYPE_CLUB) + 1;
+              isClubQueue = true;
             } else {
-              o = t.getQueueSize(RoomSessionQueueEvent.QUEUE_TYPE_NORMAL) + 1;
+              queueSize = queueEvent.getQueueSize(RoomSessionQueueEvent.QUEUE_TYPE_NORMAL) + 1;
             }
           } else {
-            o = t.getQueueSize(queueTypes[0]) + 1;
+            queueSize = queueEvent.getQueueSize(queueTypes[0]) + 1;
           }
-          this._container.events.dispatchEvent?.(new RoomWidgetRoomQueueUpdateEvent(r, o, a, t.isActive, d));
+          this._container.events.dispatchEvent?.(
+            new RoomWidgetRoomQueueUpdateEvent(updateType, queueSize, hasClub, queueEvent.isActive, isClubQueue),
+          );
           break;
         }
       }

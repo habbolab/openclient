@@ -2,8 +2,8 @@ var AbstractView = class extends Component {
   static {
     __name(this, "AbstractView");
   }
-  constructor(e, t, assetLibraryCollection) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags, assetLibraryCollection) {
+    super(context, flags, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([

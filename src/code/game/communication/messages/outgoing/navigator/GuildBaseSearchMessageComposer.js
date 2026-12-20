@@ -3,8 +3,8 @@ var GuildBaseSearchMessageComposer = class {
     __name(this, "GuildBaseSearchMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(adIndex) {
+    this._data.push(adIndex);
   }
   get disposed() {
     return false;

@@ -4,16 +4,16 @@ var AnimationManager = class {
   }
   _animations = new Map();
   constructor() {}
-  registerAnimation(avatarStructure, t) {
-    let xmlAttribute = getXmlAttribute(t, "name");
-    this._animations.set(xmlAttribute, new AvatarAnimation(avatarStructure, t));
+  registerAnimation(avatarStructure, xml) {
+    let xmlAttribute = getXmlAttribute(xml, "name");
+    this._animations.set(xmlAttribute, new AvatarAnimation(avatarStructure, xml));
     return true;
   }
-  getAnimation(e) {
-    return this._animations.get(e) ?? null;
+  getAnimation(name) {
+    return this._animations.get(name) ?? null;
   }
-  getLayerData(e, t, r) {
-    return this._animations.get(e)?.getLayerData(t, r) ?? null;
+  getLayerData(animationName, frameIndex, layerId) {
+    return this._animations.get(animationName)?.getLayerData(frameIndex, layerId) ?? null;
   }
   get animations() {
     return this._animations;

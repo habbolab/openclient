@@ -3,8 +3,8 @@ var RentableSpaceCancelRentMessageComposer = class {
     __name(this, "RentableSpaceCancelRentMessageComposer");
   }
   _data;
-  constructor(e) {
-    this._data = [e];
+  constructor(objectId) {
+    this._data = [objectId];
   }
   getMessageArray() {
     return this._data ?? [];

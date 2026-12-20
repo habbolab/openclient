@@ -34,8 +34,8 @@ var WindowModel = class WindowModel {
   _disposed = false;
   _dynamicStyle = "";
   constructor() {}
-  constructModel(e, name, type, style, param, context, d, tags = null, dynamicStyle = "") {
-    this._id = e;
+  constructModel(id, name, type, style, param, context, rectangle, tags = null, dynamicStyle = "") {
+    this._id = id;
     this._name = name;
     this._type = type;
     this._param = param;
@@ -44,12 +44,12 @@ var WindowModel = class WindowModel {
     this._tags = tags;
     this._context = context;
     this._dynamicStyle = dynamicStyle;
-    this._x = d.x;
-    this._y = d.y;
-    this._modelWidth = d.width;
-    this._modelHeight = d.height;
-    this._initialRectangle = d.clone();
-    this._previousRectangle = d.clone();
+    this._x = rectangle.x;
+    this._y = rectangle.y;
+    this._modelWidth = rectangle.width;
+    this._modelHeight = rectangle.height;
+    this._initialRectangle = rectangle.clone();
+    this._previousRectangle = rectangle.clone();
   }
   get x() {
     return this._x;
@@ -165,7 +165,7 @@ var WindowModel = class WindowModel {
       this._modelHeight = 0;
     }
   }
-  invalidate(e = null) {}
+  invalidate(region = null) {}
   getInitialWidth() {
     return this._initialRectangle.width;
   }
@@ -190,16 +190,16 @@ var WindowModel = class WindowModel {
   getMaximizedHeight() {
     return this._maximizedRectangle?.height ?? Number.MAX_SAFE_INTEGER;
   }
-  testTypeFlag(e, t = 0) {
-    return t > 0 ? ((this._type & t) ^ e) === 0 : (this._type & e) === e;
+  testTypeFlag(flag, mask = 0) {
+    return mask > 0 ? ((this._type & mask) ^ flag) === 0 : (this._type & flag) === flag;
   }
-  testStateFlag(e, t = 0) {
-    return t > 0 ? ((this._state & t) ^ e) === 0 : (this._state & e) === e;
+  testStateFlag(flag, mask = 0) {
+    return mask > 0 ? ((this._state & mask) ^ flag) === 0 : (this._state & flag) === flag;
   }
-  testStyleFlag(e, t = 0) {
-    return t > 0 ? ((this._style & t) ^ e) === 0 : (this._style & e) === e;
+  testStyleFlag(flag, mask = 0) {
+    return mask > 0 ? ((this._style & mask) ^ flag) === 0 : (this._style & flag) === flag;
   }
-  testParamFlag(e, t = 0) {
-    return t > 0 ? ((this._param & t) ^ e) === 0 : (this._param & e) === e;
+  testParamFlag(flag, mask = 0) {
+    return mask > 0 ? ((this._param & mask) ^ flag) === 0 : (this._param & flag) === flag;
   }
 };

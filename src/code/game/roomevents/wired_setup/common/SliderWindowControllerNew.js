@@ -17,14 +17,14 @@ var SliderWindowControllerNew = class extends EventDispatcherWrapper {
     this._sliderContainer?.dispose();
     this._sliderContainer = null;
   }
-  setValue(currentValue, r = true, a = true) {
+  setValue(currentValue, updatePosition = true, dispatchChange = true) {
     currentValue = Math.max(this._minValue, currentValue);
     currentValue = Math.min(this._maxValue, currentValue);
     this._currentValue = currentValue;
-    if (r) {
+    if (updatePosition) {
       this.updateSliderPosition();
     }
-    if (a) {
+    if (dispatchChange) {
       this.dispatchEvent(new FlashEvent(FlashEvent.CHANGE));
     }
   }
@@ -57,23 +57,23 @@ var SliderWindowControllerNew = class extends EventDispatcherWrapper {
     }
     childByName?.parent?.invalidate();
   }
-  getSliderPosition(t) {
-    return Math.trunc(this.referenceWidth * ((t - this._minValue) / (this._maxValue - this._minValue)));
+  getSliderPosition(value) {
+    return Math.trunc(this.referenceWidth * ((value - this._minValue) / (this._maxValue - this._minValue)));
   }
-  getValueAtPosition(t) {
-    return (t / this.referenceWidth) * (this._maxValue - this._minValue) + this._minValue;
+  getValueAtPosition(position) {
+    return (position / this.referenceWidth) * (this._maxValue - this._minValue) + this._minValue;
   }
-  sliderProcedure = __name((t, r) => {
-    if (t.type === WindowMouseEvent.DOWN) {
+  sliderProcedure = __name((event, window) => {
+    if (event.type === WindowMouseEvent.DOWN) {
       this._sliderDragging = true;
     }
-    if (this._sliderDragging && (t.type === WindowMouseEvent.UP || t.type === WindowMouseEvent.UP_OUTSIDE)) {
+    if (this._sliderDragging && (event.type === WindowMouseEvent.UP || event.type === WindowMouseEvent.UP_OUTSIDE)) {
       this._sliderDragging = false;
     }
-    if (!(!this._sliderDragging || t.type !== WindowEvent.WINDOW_EVENT_RELOCATED) && this._stepValue !== 0) {
-      let valueAtPosition = this.getValueAtPosition(r.x);
-      let s = Math.round(valueAtPosition / this._stepValue) * this._stepValue;
-      this.setValue(s, false);
+    if (!(!this._sliderDragging || event.type !== WindowEvent.WINDOW_EVENT_RELOCATED) && this._stepValue !== 0) {
+      let valueAtPosition = this.getValueAtPosition(window.x);
+      let steppedValue = Math.round(valueAtPosition / this._stepValue) * this._stepValue;
+      this.setValue(steppedValue, false);
     }
   }, "sliderProcedure");
   get referenceWidth() {

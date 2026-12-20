@@ -13,9 +13,9 @@ var ErrorDataTableObject = class ErrorDataTableObject {
   get identifier() {
     return String(this._data.errorId);
   }
-  isPropertyUpdated(e, t) {
-    let data = t.data;
-    switch (e) {
+  isPropertyUpdated(column, other) {
+    let data = other.data;
+    switch (column) {
       case WiredMenuMonitorTab.LOG_COLUMN_QUANTITY:
         return this._data.throwCount !== data.throwCount;
       case WiredMenuMonitorTab.LOG_COLUMN_LATEST:
@@ -24,12 +24,12 @@ var ErrorDataTableObject = class ErrorDataTableObject {
         return false;
     }
   }
-  isUpdated(e) {
-    let data = e.data;
+  isUpdated(other) {
+    let data = other.data;
     return this._data.msSinceLastOccurrence !== data.msSinceLastOccurrence || this._data.throwCount !== data.throwCount;
   }
-  getTableCell(e) {
-    switch (e) {
+  getTableCell(column) {
+    switch (column) {
       case WiredMenuMonitorTab.LOG_COLUMN_TYPE:
         return new TableCell(TableCell.TYPE_LINK, this._data.errorName, false, false, null, this.onLinkClicked);
       case WiredMenuMonitorTab.LOG_COLUMN_CATEGORY:
@@ -57,21 +57,21 @@ var ErrorDataTableObject = class ErrorDataTableObject {
     this._monitorTab.onErrorLinkClicked(this._data);
   }, "onLinkClicked");
   get timestampString() {
-    let e = Date.now() - this._data.msSinceLastOccurrence;
-    e -= e % 1e3;
-    return ErrorDataTableObject.convertTimestamp(e);
+    let timestamp = Date.now() - this._data.msSinceLastOccurrence;
+    timestamp -= timestamp % 1e3;
+    return ErrorDataTableObject.convertTimestamp(timestamp);
   }
-  static convertTimestamp(e) {
-    let date = new Date(e);
+  static convertTimestamp(timestamp) {
+    let date = new Date(timestamp);
     let fullYear = date.getFullYear();
-    let a = date.getMonth() + 1;
+    let month = date.getMonth() + 1;
     let date2 = date.getDate();
     let hours = date.getHours();
     let minutes = date.getMinutes();
     let seconds = date.getSeconds();
-    return `${fullYear}-${ErrorDataTableObject.addLeadingZero(a)}-${ErrorDataTableObject.addLeadingZero(date2)} ${ErrorDataTableObject.addLeadingZero(hours)}:${ErrorDataTableObject.addLeadingZero(minutes)}:${ErrorDataTableObject.addLeadingZero(seconds)}`;
+    return `${fullYear}-${ErrorDataTableObject.addLeadingZero(month)}-${ErrorDataTableObject.addLeadingZero(date2)} ${ErrorDataTableObject.addLeadingZero(hours)}:${ErrorDataTableObject.addLeadingZero(minutes)}:${ErrorDataTableObject.addLeadingZero(seconds)}`;
   }
-  static addLeadingZero(e) {
-    return e < 10 ? `0${e}` : String(e);
+  static addLeadingZero(value) {
+    return value < 10 ? `0${value}` : String(value);
   }
 };

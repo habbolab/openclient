@@ -48,9 +48,9 @@ var NewVariablePicker = class NewVariablePicker {
     this._externalPopupAnchor = externalPopupAnchor;
     this._externalPopupContent = externalPopupContent;
     this._collapseOnSelect = collapseOnSelect;
-    for (let a of [WindowMouseEvent.DOWN, WindowMouseEvent.CLICK, WindowEvent.WINDOW_EVENT_CHILD_ACTIVATED]) {
-      externalPopupAnchor.addEventListener(a, this.cancelDeferredDeactivate);
-      this.expandedWindowWrapper.addEventListener(a, this.cancelDeferredDeactivate);
+    for (let eventType of [WindowMouseEvent.DOWN, WindowMouseEvent.CLICK, WindowEvent.WINDOW_EVENT_CHILD_ACTIVATED]) {
+      externalPopupAnchor.addEventListener(eventType, this.cancelDeferredDeactivate);
+      this.expandedWindowWrapper.addEventListener(eventType, this.cancelDeferredDeactivate);
     }
     if (externalPopupContent != null) {
       this.mainContainer.addListItemAt(externalPopupContent, 0);
@@ -59,9 +59,9 @@ var NewVariablePicker = class NewVariablePicker {
   detachExternalPopup() {
     this.cancelDeferredDeactivate();
     if (this._externalPopupAnchor != null)
-      for (let e of [WindowMouseEvent.DOWN, WindowMouseEvent.CLICK, WindowEvent.WINDOW_EVENT_CHILD_ACTIVATED]) {
-        this._externalPopupAnchor.removeEventListener(e, this.cancelDeferredDeactivate);
-        this.expandedWindowWrapper.removeEventListener(e, this.cancelDeferredDeactivate);
+      for (let eventType of [WindowMouseEvent.DOWN, WindowMouseEvent.CLICK, WindowEvent.WINDOW_EVENT_CHILD_ACTIVATED]) {
+        this._externalPopupAnchor.removeEventListener(eventType, this.cancelDeferredDeactivate);
+        this.expandedWindowWrapper.removeEventListener(eventType, this.cancelDeferredDeactivate);
       }
     if (this._externalPopupContent != null && this.mainContainer.getListItemIndex(this._externalPopupContent) !== -1) {
       this.mainContainer.removeListItem(this._externalPopupContent);
@@ -116,8 +116,8 @@ var NewVariablePicker = class NewVariablePicker {
   get inputField() {
     return this._inputFieldRegion.findChildByName("input_field");
   }
-  set width(e) {
-    this._container.width = e;
+  set width(width) {
+    this._container.width = width;
   }
   init(allVariables, initialVariableId, variableTarget) {
     variableTarget |= 0;
@@ -151,11 +151,11 @@ var NewVariablePicker = class NewVariablePicker {
       }
     }
   }
-  filteredVariableById(e) {
-    for (let t of this._filteredVariables) if (t.variableId === e) return t;
+  filteredVariableById(variableId) {
+    for (let variable of this._filteredVariables) if (variable.variableId === variableId) return variable;
     return null;
   }
-  select(selected, t = false) {
+  select(selected, silent = false) {
     if (this._externalPopupAnchor == null || this._collapseOnSelect) {
       this.collapseView();
     }
@@ -163,7 +163,7 @@ var NewVariablePicker = class NewVariablePicker {
     this._selected = selected;
     this.inputField.text = selected == null ? "" : selected.variableName;
     this.updatePlaceholder();
-    if (!t && this._onChangeVariable != null) {
+    if (!silent && this._onChangeVariable != null) {
       this._onChangeVariable(selected);
     }
     this._queryChanged = false;
@@ -213,23 +213,24 @@ var NewVariablePicker = class NewVariablePicker {
       this._expandedWindowWrapper.findChildByName("expanded_view").style = 105;
     }
   }
-  findVariableById(e) {
-    for (let t of this._filteredVariables) if (t.variableId === e) return t;
+  findVariableById(variableId) {
+    for (let variable of this._filteredVariables) if (variable.variableId === variableId) return variable;
     return null;
   }
   get filteredAllVariables() {
     if (this._allVariables == null || this._allVariables.variables == null) return [];
-    let e = [];
-    for (let t of this._allVariables.variables)
+    let variables = [];
+    for (let variable of this._allVariables.variables)
       if (
-        (this._variableFilter == null || this._showFilteredVariables || this._variableFilter(t)) &&
-        t.variableName !== "" &&
-        (t.variableTarget === this._variableTarget || this._variableTarget === NewVariablePicker.UNSPECIFIED_TYPE)
+        (this._variableFilter == null || this._showFilteredVariables || this._variableFilter(variable)) &&
+        variable.variableName !== "" &&
+        (variable.variableTarget === this._variableTarget ||
+          this._variableTarget === NewVariablePicker.UNSPECIFIED_TYPE)
       ) {
-        if (t.isInvisible && this._initialVariableId !== t.variableId) continue;
-        e.push(t);
+        if (variable.isInvisible && this._initialVariableId !== variable.variableId) continue;
+        variables.push(variable);
       }
-    return e;
+    return variables;
   }
   updateSelected() {
     if (!this._queryChanged) {
@@ -239,16 +240,16 @@ var NewVariablePicker = class NewVariablePicker {
       }
       return;
     }
-    let e = this.filteredVariableByDisplayName(this.inputField.text);
-    if (e != null && this._selected !== e) {
-      this.select(e);
+    let variable = this.filteredVariableByDisplayName(this.inputField.text);
+    if (variable != null && this._selected !== variable) {
+      this.select(variable);
     }
     if (this.inputField.text === "" && this._selected != null) {
       this.select(null);
     }
   }
-  collapseView(e = false) {
-    if (!(!this._isExpanded && !e)) {
+  collapseView(force = false) {
+    if (!(!this._isExpanded && !force)) {
       this._isExpanded = false;
       this.collapsedView.visible = true;
       this.expandedWindowWrapper.visible = false;
@@ -298,18 +299,18 @@ var NewVariablePicker = class NewVariablePicker {
           ? TabButtonConfigs.INTERNAL_TAB_ID
           : TabButtonConfigs.USER_CREATED_TAB_ID;
   }
-  moveInputField(e) {
+  moveInputField(wrapper) {
     this.inputFieldRegion.parent.removeChild(this.inputFieldRegion);
-    e.addChild(this.inputFieldRegion);
-    this.inputFieldRegion.width = e.width;
-    this.inputFieldRegion.height = e.height;
+    wrapper.addChild(this.inputFieldRegion);
+    this.inputFieldRegion.width = wrapper.width;
+    this.inputFieldRegion.height = wrapper.height;
   }
-  filteredVariableByDisplayName(e) {
-    for (let t of this._filteredVariables) {
-      if (this._variableFilter != null && !this._variableFilter(t)) continue;
-      if (t.variableName.toLowerCase() === e.toLowerCase()) return t;
-      let variableName = t.variableName;
-      if (e.toLowerCase() === variableName.toLowerCase()) return t;
+  filteredVariableByDisplayName(displayName) {
+    for (let variable of this._filteredVariables) {
+      if (this._variableFilter != null && !this._variableFilter(variable)) continue;
+      if (variable.variableName.toLowerCase() === displayName.toLowerCase()) return variable;
+      let variableName = variable.variableName;
+      if (displayName.toLowerCase() === variableName.toLowerCase()) return variable;
     }
     return null;
   }
@@ -317,7 +318,7 @@ var NewVariablePicker = class NewVariablePicker {
     this.cancelSearchButton.visible = this.inputField.text.length > 0;
     this.inputPlaceholderText.visible = this.inputField.text.length === 0;
   }
-  onDeactivate = __name((e) => {
+  onDeactivate = __name((event) => {
     if (this._isExpanded) {
       if (this._externalPopupAnchor != null) {
         this.cancelDeferredDeactivate();
@@ -331,7 +332,7 @@ var NewVariablePicker = class NewVariablePicker {
     this._deferredDeactivateTimer = null;
     this.completeDeactivation();
   }, "onDeferredDeactivate");
-  cancelDeferredDeactivate = __name((...e) => {
+  cancelDeferredDeactivate = __name((...args) => {
     if (this._deferredDeactivateTimer != null) {
       clearTimeout(this._deferredDeactivateTimer);
       this._deferredDeactivateTimer = null;
@@ -339,9 +340,9 @@ var NewVariablePicker = class NewVariablePicker {
   }, "cancelDeferredDeactivate");
   completeDeactivation() {
     if (this._queryChanged) {
-      let e = this.filteredVariableByDisplayName(this.inputField.text);
-      if (e != null) {
-        this.select(e);
+      let variable = this.filteredVariableByDisplayName(this.inputField.text);
+      if (variable != null) {
+        this.select(variable);
       } else {
         this.select(this._selected);
       }
@@ -349,12 +350,12 @@ var NewVariablePicker = class NewVariablePicker {
     }
     this.collapseView();
   }
-  onKeyUp = __name((e) => {
-    if (e.keyCode === 27) this.hideExpanded();
-    else if (e.keyCode === 13) {
-      let t = this.filteredVariableByDisplayName(this.inputField.text);
-      if (t != null) {
-        this.select(t);
+  onKeyUp = __name((event) => {
+    if (event.keyCode === 27) this.hideExpanded();
+    else if (event.keyCode === 13) {
+      let variable = this.filteredVariableByDisplayName(this.inputField.text);
+      if (variable != null) {
+        this.select(variable);
         return;
       }
       if (this.inputField.text === "") {
@@ -375,23 +376,23 @@ var NewVariablePicker = class NewVariablePicker {
       }
     }
   }, "onKeyUp");
-  onExpandedKeyUp = __name((e) => {
-    if (e.keyCode === 27 && this._isExpanded) {
+  onExpandedKeyUp = __name((event) => {
+    if (event.keyCode === 27 && this._isExpanded) {
       this.hideExpanded();
     }
   }, "onExpandedKeyUp");
-  onChangeQuery = __name((e) => {
+  onChangeQuery = __name((event) => {
     if (this._isExpanded && this._expandedView != null) {
       this._expandedView.selectTab(this._expandedView.tabById(TabButtonConfigs.SEARCH_TAB_ID), true);
     }
     this.updatePlaceholder();
     this._queryChanged = true;
   }, "onChangeQuery");
-  onTextRegionClick = __name((e) => {
+  onTextRegionClick = __name((event) => {
     this.inputField.focus();
     this.expandView();
   }, "onTextRegionClick");
-  onCancelSearch = __name((e) => {
+  onCancelSearch = __name((event) => {
     this.inputField.text = "";
     this.select(null);
     this.updatePlaceholder();
@@ -416,9 +417,9 @@ var NewVariablePicker = class NewVariablePicker {
   get searchWrapperExpanded() {
     return this._expandedWindowWrapper.findChildByName("search_wrapper_expanded");
   }
-  set expandedBackgroundColor(e) {
+  set expandedBackgroundColor(color) {
     this.mainContainer.background = true;
-    this.mainContainer.color = (4278190080 | e) >>> 0;
+    this.mainContainer.color = (4278190080 | color) >>> 0;
   }
   get mainContainer() {
     return this._expandedWindowWrapper.findChildByName("main_cont");

@@ -31,14 +31,14 @@ var NuxOfferOldUserView = class {
     childByName?.addEventListener(WindowMouseEvent.CLICK, this.onReject);
     childByName2?.addEventListener(WindowMouseEvent.CLICK, this.onVerify);
   }
-  onClose = __name((e) => {
+  onClose = __name((event) => {
     this.hide();
   }, "onClose");
-  onVerify = __name((e) => {
+  onVerify = __name((event) => {
     this._component?.onVerify();
     this.hide();
   }, "onVerify");
-  onReject = __name((e) => {
+  onReject = __name((event) => {
     this._component?.onReject();
   }, "onReject");
 };

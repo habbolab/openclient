@@ -51,25 +51,25 @@ var LevelDetailsRenderer = class LevelDetailsRenderer {
   get isContinuous() {
     return this._progressRenderer.isContinuous;
   }
-  updateData(context, t) {
+  updateData(context, timeMs) {
     this._context = context;
-    let r = this.resolveLevelProgressSample(context);
-    this.updateLevelProgressTarget(context, r, t);
-    this.updateNumberProgressTarget(context, r);
-    this.updateProgressRendererData(context, t);
+    let levelProgressSample = this.resolveLevelProgressSample(context);
+    this.updateLevelProgressTarget(context, levelProgressSample, timeMs);
+    this.updateNumberProgressTarget(context, levelProgressSample);
+    this.updateProgressRendererData(context, timeMs);
   }
-  needsUpdate(e) {
+  needsUpdate(timeMs) {
     return this.isConfigPrebakeDisposed()
       ? false
-      : this._levelProgress.needsUpdate(e, this.levelProgressPathPixelScale) ||
-          this._progressRenderer.needsUpdate(e) ||
+      : this._levelProgress.needsUpdate(timeMs, this.levelProgressPathPixelScale) ||
+          this._progressRenderer.needsUpdate(timeMs) ||
           this.hasRenderChange() ||
           this.hasFinalNumberRenderChange();
   }
-  update(e) {
+  update(timeMs) {
     return this.isConfigPrebakeDisposed() ||
-      (this._levelProgress.update(e) && this.updateProgressRendererData(this._context, e),
-      !this._progressRenderer.update(e) && !this.hasRenderChange() && !this.hasFinalNumberRenderChange())
+      (this._levelProgress.update(timeMs) && this.updateProgressRendererData(this._context, timeMs),
+      !this._progressRenderer.update(timeMs) && !this.hasRenderChange() && !this.hasFinalNumberRenderChange())
       ? false
       : (this.ensureFrameBitmap(),
         this.renderFrame(),
@@ -121,13 +121,13 @@ var LevelDetailsRenderer = class LevelDetailsRenderer {
     );
   }
   createPrebake(variableFxRendererContext) {
-    let t = VariableFxColorType.resolvePaintColor(
+    let paintColor = VariableFxColorType.resolvePaintColor(
       variableFxRendererContext.config.color,
       variableFxRendererContext.config.extra,
     );
-    let r = this.resolveBadgeAssets(!!t.isMetallic);
+    let badgeAssets = this.resolveBadgeAssets(!!paintColor.isMetallic);
     let layer = this.getLayer(LevelDetailsRenderer.LEVEL_DETAILS_ASSET_NAMES.background);
-    let levelBadgePainter = new LevelBadgePainter(r, {
+    let levelBadgePainter = new LevelBadgePainter(badgeAssets, {
       height: LevelDetailsRenderer.BADGE_HEIGHT,
       width: LevelDetailsRenderer.BADGE_WIDTH,
       x: LevelDetailsRenderer.BADGE_X,
@@ -139,19 +139,23 @@ var LevelDetailsRenderer = class LevelDetailsRenderer {
       new LevelDetailsNumberPainter(this.getLayer(LevelDetailsRenderer.LEVEL_DETAILS_ASSET_NAMES.numbersSmall)),
     );
   }
-  resolveBadgeAssets(e) {
+  resolveBadgeAssets(isMetallic) {
     let LEVEL_DETAILS_ASSET_NAMES = LevelDetailsRenderer.LEVEL_DETAILS_ASSET_NAMES;
     return {
       background: null,
-      darkening: this.getLayer(e ? LEVEL_DETAILS_ASSET_NAMES.darkeningMetallic : LEVEL_DETAILS_ASSET_NAMES.darkening),
+      darkening: this.getLayer(
+        isMetallic ? LEVEL_DETAILS_ASSET_NAMES.darkeningMetallic : LEVEL_DETAILS_ASSET_NAMES.darkening,
+      ),
       frame: this.getLayer(LEVEL_DETAILS_ASSET_NAMES.frame),
-      lighting: this.getLayer(e ? LEVEL_DETAILS_ASSET_NAMES.lightingMetallic : LEVEL_DETAILS_ASSET_NAMES.lighting),
+      lighting: this.getLayer(
+        isMetallic ? LEVEL_DETAILS_ASSET_NAMES.lightingMetallic : LEVEL_DETAILS_ASSET_NAMES.lighting,
+      ),
       numbers: this.getLayer(LEVEL_DETAILS_ASSET_NAMES.numbers),
     };
   }
-  getLayer(e) {
-    let bitmapData = this._context.assetProvider?.getBitmapData(e);
-    if (bitmapData == null) throw new Error("Missing Variable FX level details layer '" + e + "'.");
+  getLayer(assetName) {
+    let bitmapData = this._context.assetProvider?.getBitmapData(assetName);
+    if (bitmapData == null) throw new Error("Missing Variable FX level details layer '" + assetName + "'.");
     return bitmapData;
   }
   ensureFrameBitmap() {
@@ -218,12 +222,12 @@ var LevelDetailsRenderer = class LevelDetailsRenderer {
     }
   }
   getCurrentBadgeRender() {
-    let e = this.digitCount + ":" + String(this.displayedFrameArgb);
-    return this._badgeRender != null && this._badgeRenderKey === e
+    let badgeKey = this.digitCount + ":" + String(this.displayedFrameArgb);
+    return this._badgeRender != null && this._badgeRenderKey === badgeKey
       ? this._badgeRender
       : (this.disposeCurrentBadgeRender(),
         (this._badgeRender = this._prebake.badgePainter.createBadgeRender(this.digitCount, this.displayedFrameArgb)),
-        (this._badgeRenderKey = e),
+        (this._badgeRenderKey = badgeKey),
         this._badgeRender);
   }
   disposeCurrentBadgeRender() {
@@ -260,17 +264,17 @@ var LevelDetailsRenderer = class LevelDetailsRenderer {
     );
   }
   createCurrentNumberRenderPlan() {
-    let e = this._numberProgress.resolveDisplay(this._levelProgress.displayedPath);
-    return this._prebake.numberPainter.createRenderPlan(e.currentText, e.maxText, this.progressFrameWidth);
+    let display = this._numberProgress.resolveDisplay(this._levelProgress.displayedPath);
+    return this._prebake.numberPainter.createRenderPlan(display.currentText, display.maxText, this.progressFrameWidth);
   }
-  resolveNumberX(e) {
-    return this.progressX + (((this.progressFrameWidth - (e.width | 0)) / 2) | 0);
+  resolveNumberX(renderPlan) {
+    return this.progressX + (((this.progressFrameWidth - (renderPlan.width | 0)) / 2) | 0);
   }
-  updateProgressRendererData(variableFxRendererContext, t) {
-    this._progressRenderer.updateData(this.createProgressRendererContext(variableFxRendererContext), t);
+  updateProgressRendererData(variableFxRendererContext, timeMs) {
+    this._progressRenderer.updateData(this.createProgressRendererContext(variableFxRendererContext), timeMs);
   }
   createProgressRendererConfig(variableFxRendererContext) {
-    let t =
+    let color =
       variableFxRendererContext.config.color === VariableFxColorType.DYNAMIC_LEVELLING
         ? VariableFxColorType.DYNAMIC_DELEGATED
         : variableFxRendererContext.config.color;
@@ -279,7 +283,7 @@ var LevelDetailsRenderer = class LevelDetailsRenderer {
       VariableFxRendererType.CLASSIC_MINI_PROGRESS,
       VariableFxRendererType.CLASSIC_MINI_PROGRESS,
       variableFxRendererContext.config.width,
-      t,
+      color,
       0,
       1,
       this.createProgressRendererConfigExtra(variableFxRendererContext),
@@ -290,13 +294,13 @@ var LevelDetailsRenderer = class LevelDetailsRenderer {
   }
   createProgressRendererConfigExtra(variableFxRendererContext) {
     let habboMap = new HabboMap();
-    let r = VariableFxColorType.readExtra(variableFxRendererContext.config.extra, "color");
-    let a = VariableFxColorType.readExtra(variableFxRendererContext.config.extra, "metallic");
-    if (r != null) {
-      habboMap.add("color", r);
+    let colorExtra = VariableFxColorType.readExtra(variableFxRendererContext.config.extra, "color");
+    let metallicExtra = VariableFxColorType.readExtra(variableFxRendererContext.config.extra, "metallic");
+    if (colorExtra != null) {
+      habboMap.add("color", colorExtra);
     }
-    if (a != null) {
-      habboMap.add("metallic", a);
+    if (metallicExtra != null) {
+      habboMap.add("metallic", metallicExtra);
     }
     return habboMap;
   }
@@ -312,69 +316,69 @@ var LevelDetailsRenderer = class LevelDetailsRenderer {
       variableFxRendererContext.rendererRegistry,
     );
   }
-  updateLevelProgressTarget(variableFxRendererContext, levelProgressPathSample, r) {
+  updateLevelProgressTarget(variableFxRendererContext, levelProgressPathSample, timeMs) {
     if (!this._levelProgressInitialized || variableFxRendererContext.status.isInitialize) {
-      this._levelProgress.snapTo(levelProgressPathSample, r);
+      this._levelProgress.snapTo(levelProgressPathSample, timeMs);
       this._levelProgressInitialized = true;
       return;
     }
-    this._levelProgress.setTarget(levelProgressPathSample, r);
+    this._levelProgress.setTarget(levelProgressPathSample, timeMs);
   }
   updateNumberProgressTarget(variableFxRendererContext, levelProgressPathSample) {
-    let r = {
+    let numberTarget = {
       maxValue: variableFxRendererContext.effectiveMaxValue,
       pathSample: levelProgressPathSample,
       value: Math.min(variableFxRendererContext.effectiveMaxValue, variableFxRendererContext.status.value),
     };
     if (variableFxRendererContext.status.isInitialize) {
-      this._numberProgress.snapTo(r);
+      this._numberProgress.snapTo(numberTarget);
       return;
     }
-    this._numberProgress.setTarget(r, this._levelProgress.displayedPath);
+    this._numberProgress.setTarget(numberTarget, this._levelProgress.displayedPath);
   }
   resolveLevelProgressSample(variableFxRendererContext) {
-    let t = Number(VariableFxColorType.readExtra(variableFxRendererContext.status.extra, "current_level"));
-    let r = Number(VariableFxColorType.readExtra(variableFxRendererContext.status.extra, "max_level"));
-    let a =
+    let currentLevel = Number(VariableFxColorType.readExtra(variableFxRendererContext.status.extra, "current_level"));
+    let maxLevel = Number(VariableFxColorType.readExtra(variableFxRendererContext.status.extra, "max_level"));
+    let isMaxed =
       String(VariableFxColorType.readExtra(variableFxRendererContext.status.extra, "is_maxed")).toLowerCase() ===
       "true";
-    let s = LevelProgressPathAnimator.resolveLevelProgressSampleProgress(
+    let progress = LevelProgressPathAnimator.resolveLevelProgressSampleProgress(
       variableFxRendererContext.progress,
       variableFxRendererContext.status.value,
       variableFxRendererContext.effectiveMinValue,
       variableFxRendererContext.effectiveMaxValue,
-      a,
+      isMaxed,
     );
-    return new LevelProgressPathSample(t, s, a, Number.isFinite(r) ? r : null);
+    return new LevelProgressPathSample(currentLevel, progress, isMaxed, Number.isFinite(maxLevel) ? maxLevel : null);
   }
   createDisplayedLevelStatusExtra() {
     let habboMap = new HabboMap();
     habboMap.add("max_level", VariableFxColorType.readExtra(this._context.status.extra, "max_level"));
     habboMap.add("is_maxed", VariableFxColorType.readExtra(this._context.status.extra, "is_maxed"));
     habboMap.add("current_level", String(this._levelProgress.displayedLevel));
-    let t = VariableFxColorType.readExtra(this._context.status.extra, "delegated_color");
-    if (t != null) {
-      habboMap.add("delegated_color", t);
+    let delegatedColor = VariableFxColorType.readExtra(this._context.status.extra, "delegated_color");
+    if (delegatedColor != null) {
+      habboMap.add("delegated_color", delegatedColor);
     }
     return habboMap;
   }
   createProgressRendererStatusExtra() {
     let habboMap = new HabboMap();
     if (this._progressRendererConfig.color !== VariableFxColorType.DYNAMIC_DELEGATED) {
-      let t =
+      let delegatedColor =
         this._progressRendererConfig.color === VariableFxColorType.DYNAMIC_TEAM_COLOR
           ? VariableFxColorType.readExtra(this._context.status.extra, "delegated_color")
           : null;
-      if (t != null) {
-        habboMap.add("delegated_color", t);
+      if (delegatedColor != null) {
+        habboMap.add("delegated_color", delegatedColor);
       }
       return habboMap;
     }
     habboMap.add("delegated_color", this.formatRgbHex(this.displayedFrameArgb & 16777215));
     return habboMap;
   }
-  resolveClassicProgressBarFrameWidth(e) {
-    switch (e) {
+  resolveClassicProgressBarFrameWidth(width) {
+    switch (width) {
       case VariableFxWidth.EXTRA_SMALL:
         return 29;
       case VariableFxWidth.SMALL:
@@ -389,9 +393,9 @@ var LevelDetailsRenderer = class LevelDetailsRenderer {
         return 61;
     }
   }
-  formatRgbHex(e) {
-    let t = (e & 16777215).toString(16);
-    for (; t.length < 6;) t = "0" + t;
-    return "#" + t;
+  formatRgbHex(rgb) {
+    let hex = (rgb & 16777215).toString(16);
+    for (; hex.length < 6;) hex = "0" + hex;
+    return "#" + hex;
   }
 };

@@ -27,14 +27,14 @@ var HabboGroupInfoManager = class {
       this._sessionDataManager = null;
     }
   }
-  getBadgeId(e) {
-    return this._badges.getValue(e) ?? "";
+  getBadgeId(groupId) {
+    return this._badges.getValue(groupId) ?? "";
   }
-  onRoomReady = __name((e) => {
+  onRoomReady = __name((event) => {
     this._sessionDataManager?.send(new GetHabboGroupBadgesMessageComposer());
   }, "onRoomReady");
-  onHabboGroupBadges = __name((e) => {
-    let badges = e.badges;
+  onHabboGroupBadges = __name((event) => {
+    let badges = event.badges;
     for (let i = 0; i < badges.length; i++) {
       let key = badges.getKey(i);
       this._badges.remove(key);

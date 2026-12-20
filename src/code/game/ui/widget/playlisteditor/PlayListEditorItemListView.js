@@ -16,17 +16,17 @@ var PlayListEditorItemListView = class {
   destroy() {
     this._widgetItemList?.destroyListItems();
   }
-  refresh(e, t) {
-    if (!(this._widgetItemList == null || e == null)) {
+  refresh(songs, playingItemIndex) {
+    if (!(this._widgetItemList == null || songs == null)) {
       this._playingItemIndex = -1;
       this._items = [];
       this._widgetItemList.destroyListItems();
-      for (let r of e) {
+      for (let songInfo of songs) {
         let playListEditorItem = new PlayListEditorItem(
           this._widget,
-          r.name,
-          r.creator,
-          this._widget.getDiskColorTransformFromSongData(r.songData),
+          songInfo.name,
+          songInfo.creator,
+          this._widget.getDiskColorTransformFromSongData(songInfo.songData),
         );
         if (playListEditorItem.window != null) {
           playListEditorItem.window.procedure = this.itemEventProc;
@@ -37,12 +37,12 @@ var PlayListEditorItemListView = class {
           this._items.push(playListEditorItem);
         }
       }
-      this.setItemIndexPlaying(t);
+      this.setItemIndexPlaying(playingItemIndex);
     }
   }
   setItemIndexPlaying(playingItemIndex) {
     if (playingItemIndex < 0) {
-      for (let t of this._items) t.setIconState(PlayListEditorItem.ICON_STATE_NORMAL);
+      for (let item of this._items) item.setIconState(PlayListEditorItem.ICON_STATE_NORMAL);
       return;
     }
     if (!(playingItemIndex >= this._items.length)) {
@@ -60,10 +60,10 @@ var PlayListEditorItemListView = class {
       this._selectedItemIndex = -1;
     }
   }
-  itemEventProc = __name((e, t) => {
-    let r = e.type === WindowMouseEvent.DOUBLE_CLICK;
-    if (e.type !== WindowMouseEvent.CLICK && !r) return;
-    if (t.name === "button_remove_from_playlist" || r) {
+  itemEventProc = __name((event, target) => {
+    let isDoubleClick = event.type === WindowMouseEvent.DOUBLE_CLICK;
+    if (event.type !== WindowMouseEvent.CLICK && !isDoubleClick) return;
+    if (target.name === "button_remove_from_playlist" || isDoubleClick) {
       this._selectedItem?.deselect();
       if (this._selectedItemIndex > -1) {
         this._widget.sendRemoveFromPlayListMessage(this._selectedItemIndex);
@@ -73,7 +73,7 @@ var PlayListEditorItemListView = class {
       return;
     }
     this._selectedItem?.deselect();
-    let listItemIndex = this._widgetItemList?.getListItemIndex(e.window) ?? -1;
+    let listItemIndex = this._widgetItemList?.getListItemIndex(event.window) ?? -1;
     if (listItemIndex !== -1) {
       this._selectedItemIndex = listItemIndex;
       this._selectedItem = this._items[listItemIndex] ?? null;

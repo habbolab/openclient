@@ -29,8 +29,8 @@ var ClubBuyController = class {
   onOffers(clubOffersMessageParser) {
     if (this._disposed) return;
     this.reset();
-    let t = 0;
-    let r = null;
+    let vipOfferCount = 0;
+    let lastVipOffer = null;
     for (let s of clubOffersMessageParser.offers) {
       let clubBuyOfferData = new ClubBuyOfferData(
         s.offerId,
@@ -49,14 +49,14 @@ var ClubBuyController = class {
       );
       this._offers.push(clubBuyOfferData);
       if (s.vip) {
-        t++;
-        r = clubBuyOfferData;
+        vipOfferCount++;
+        lastVipOffer = clubBuyOfferData;
       }
     }
-    if (t === 1 && r != null) {
-      r.upgradeHcPeriodToVip = true;
+    if (vipOfferCount === 1 && lastVipOffer != null) {
+      lastVipOffer.upgradeHcPeriodToVip = true;
     }
-    this._offers.sort((s, o) => s.months - o.months);
+    this._offers.sort((offerA, offerB) => offerA.months - offerB.months);
     if (this._visualization == null) return;
     this._visualization.reset();
     this._visualization.initClubType(this.getClubType());
@@ -77,13 +77,13 @@ var ClubBuyController = class {
   requestOffers(e) {
     this._catalog?.getHabboClubOffers(e);
   }
-  showConfirmation(clubBuyOfferData, t) {
+  showConfirmation(clubBuyOfferData, pageId) {
     this.closeConfirmation();
-    this._confirmationDialog = new ClubBuyConfirmationDialog(this, clubBuyOfferData, t);
+    this._confirmationDialog = new ClubBuyConfirmationDialog(this, clubBuyOfferData, pageId);
   }
-  confirmSelection(clubBuyOfferData, t) {
+  confirmSelection(clubBuyOfferData, pageId) {
     if (this._catalog?.connection != null) {
-      this._catalog.purchaseProduct(t, clubBuyOfferData.offerId);
+      this._catalog.purchaseProduct(pageId, clubBuyOfferData.offerId);
       this.closeConfirmation();
     }
   }
@@ -93,11 +93,11 @@ var ClubBuyController = class {
   }
   getClubType() {
     let purse = this.getPurse();
-    let t = HabboClubLevelEnum.NO_CLUB;
+    let clubType = HabboClubLevelEnum.NO_CLUB;
     if ((purse?.hasClubLeft ?? false) || (purse?.clubDays ?? 0) > 0) {
-      t = purse?.isVIP ? HabboClubLevelEnum.VIP : HabboClubLevelEnum.CLUB;
+      clubType = purse?.isVIP ? HabboClubLevelEnum.VIP : HabboClubLevelEnum.CLUB;
     }
-    return t;
+    return clubType;
   }
   get hasClub() {
     return (this.getPurse()?.clubDays ?? 0) > 0;
@@ -120,18 +120,18 @@ var ClubBuyController = class {
   getPurse() {
     return this._catalog?.getPurse() ?? null;
   }
-  getPromotedMonths(e) {
-    let t = [];
-    let r = e ? "catalog.vip.gift.promo" : "catalog.vip.buy.promo";
-    if (!this._catalog?.propertyExists(r)) return t;
-    let property = this._catalog.getProperty(r, null);
-    if (property.length === 0) return t;
-    for (let s of property.split(",")) {
-      let o = Number.parseInt(s, 10);
-      if (!Number.isNaN(o) && o > 0) {
-        t.push(o);
+  getPromotedMonths(isGift) {
+    let promotedMonths = [];
+    let propertyKey = isGift ? "catalog.vip.gift.promo" : "catalog.vip.buy.promo";
+    if (!this._catalog?.propertyExists(propertyKey)) return promotedMonths;
+    let property = this._catalog.getProperty(propertyKey, null);
+    if (property.length === 0) return promotedMonths;
+    for (let part of property.split(",")) {
+      let monthCount = Number.parseInt(part, 10);
+      if (!Number.isNaN(monthCount) && monthCount > 0) {
+        promotedMonths.push(monthCount);
       }
     }
-    return t;
+    return promotedMonths;
   }
 };

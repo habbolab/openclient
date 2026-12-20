@@ -1,6 +1,6 @@
 var PurchaseCatalogWidget = class extends CatalogWidget {
-  constructor(t, catalog) {
-    super(t);
+  constructor(window, catalog) {
+    super(window);
     this._catalog = catalog;
   }
   static {
@@ -75,16 +75,16 @@ var PurchaseCatalogWidget = class extends CatalogWidget {
     this.events?.addEventListener?.(CatalogWidgetEventEnum.TOGGLE, this.onToggleWidget);
     return true;
   }
-  onToggleWidget = __name((t) => {
-    if (t.widgetId === CatalogWidgetEnum.PURCHASE) {
-      this._enabled = t.enabled;
+  onToggleWidget = __name((event) => {
+    if (event.widgetId === CatalogWidgetEnum.PURCHASE) {
+      this._enabled = event.enabled;
       if (this.window != null) {
         this.window.visible = this._enabled;
       }
     }
   }, "onToggleWidget");
-  onPurchaseOverride = __name((t) => {
-    this._purchaseCallback = t.callback;
+  onPurchaseOverride = __name((event) => {
+    this._purchaseCallback = event.callback;
   }, "onPurchaseOverride");
   attachStub(unknownIHabboCatalog1) {
     if (this._purchaseStub != null && this._window != null) {
@@ -110,9 +110,9 @@ var PurchaseCatalogWidget = class extends CatalogWidget {
       }
     }
   }
-  onSelectProduct = __name((t) => {
+  onSelectProduct = __name((event) => {
     this._quantity = 1;
-    this._offer = t.offer;
+    this._offer = event.offer;
     let childByName = this._window?.findChildByName("selection_information");
     let childByName2 = this._window?.findChildByName("default_buttons");
     if (childByName != null) {
@@ -153,22 +153,22 @@ var PurchaseCatalogWidget = class extends CatalogWidget {
     }
     return false;
   }
-  enableBuyButton(t) {
+  enableBuyButton(enabled) {
     if (this._catalog?.sessionDataManager?.isAccountSafetyLocked()) {
-      t = false;
+      enabled = false;
     }
-    this.enableButton("buy_button", t);
+    this.enableButton("buy_button", enabled);
   }
-  enableGiftButton(t) {
+  enableGiftButton(enabled) {
     if (this._catalog?.sessionDataManager?.isAccountSafetyLocked()) {
-      t = false;
+      enabled = false;
     }
-    this.enableButton("gift_button", t);
+    this.enableButton("gift_button", enabled);
   }
-  enableButton(t, r) {
-    let childByName = this._window?.findChildByName(t);
+  enableButton(buttonName, enabled) {
+    let childByName = this._window?.findChildByName(buttonName);
     if (childByName != null) {
-      if (r) {
+      if (enabled) {
         childByName.enable();
         childByName.blend = 1;
       } else {
@@ -177,14 +177,14 @@ var PurchaseCatalogWidget = class extends CatalogWidget {
       }
     }
   }
-  onSetParameter = __name((t) => {
-    this._additionalParameters = t.parameter;
+  onSetParameter = __name((event) => {
+    this._additionalParameters = event.parameter;
     this.enableBuyButton(this.canPurchaseSelectedOffer);
     this.enableGiftButton(
       this._offer != null && this._offer.giftable && this.canPurchaseSelectedOffer && this._quantity === 1,
     );
   }, "onSetParameter");
-  onPurchase = __name((t, r = false) => {
+  onPurchase = __name((event, isGift = false) => {
     if (this._catalog?.isHabbiconOfferOwned(this._offer)) {
       this._catalog.showHabbiconAlreadyOwnedAlert();
       return;
@@ -193,7 +193,7 @@ var PurchaseCatalogWidget = class extends CatalogWidget {
       this._catalog?.openClubCenter();
       return;
     }
-    this._catalog.purchaseWillBeGift(r);
+    this._catalog.purchaseWillBeGift(isGift);
     if (this._purchaseCallback == null) {
       if (this._offer != null) {
         let roomAdPurchaseData = this._catalog.roomAdPurchaseData;
@@ -232,13 +232,13 @@ var PurchaseCatalogWidget = class extends CatalogWidget {
           null,
         );
       }
-    } else this._purchaseCallback(t);
+    } else this._purchaseCallback(event);
   }, "onPurchase");
-  onGift = __name((t) => {
-    this.onPurchase(t, true);
+  onGift = __name((event) => {
+    this.onPurchase(event, true);
     HabboTracking.getInstance()?.trackEventLog("Catalog", "click", "client.buy_as_gift.clicked");
   }, "onGift");
-  initPurchase = __name((t) => {
+  initPurchase = __name((event) => {
     if (this._offer != null) {
       if (this._catalog?.isHabbiconOfferOwned(this._offer)) {
         this._catalog.showHabbiconAlreadyOwnedAlert();
@@ -256,16 +256,16 @@ var PurchaseCatalogWidget = class extends CatalogWidget {
       );
     }
   }, "initPurchase");
-  onBuyClub = __name((t) => {
+  onBuyClub = __name((event) => {
     this._catalog?.rememberPageDuringVipPurchase(this.page?.pageId ?? 0);
     this._catalog?.openClubCenter();
     HabboTracking.getInstance()?.trackEventLog("Catalog", "click", "BUY_CLUB");
   }, "onBuyClub");
-  onSetPreviewerStuffData = __name((t) => {
-    this._purchaseStuffData = t.stuffData;
+  onSetPreviewerStuffData = __name((event) => {
+    this._purchaseStuffData = event.stuffData;
   }, "onSetPreviewerStuffData");
-  onSpinnerValueChanged = __name((t) => {
-    this._quantity = t.value;
+  onSpinnerValueChanged = __name((event) => {
+    this._quantity = event.value;
     if (this._quantity > 1) {
       this.enableGiftButton(false);
     } else {
@@ -274,12 +274,12 @@ var PurchaseCatalogWidget = class extends CatalogWidget {
       }
     }
   }, "onSpinnerValueChanged");
-  onExtraParamRequired = __name((t) => {
+  onExtraParamRequired = __name((event) => {
     this._extraParamRequired = true;
     this.enableBuyButton(this.canPurchaseSelectedOffer);
     this.enableGiftButton(this._offer != null && this.canPurchaseSelectedOffer && this._quantity === 1);
   }, "onExtraParamRequired");
-  onErrorAlertClose = __name((t, r) => {
-    t?.dispose();
+  onErrorAlertClose = __name((alertDialog, r) => {
+    alertDialog?.dispose();
   }, "onErrorAlertClose");
 };

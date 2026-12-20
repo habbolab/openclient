@@ -29,12 +29,12 @@ var RoomChatSettings = class RoomChatSettings {
     this._scrollSpeed = scrollSpeed;
     this._floodSensitivity = floodSensitivity;
   }
-  static fromFloodSensitivity(e) {
+  static fromFloodSensitivity(floodSensitivity) {
     return new RoomChatSettings(
       RoomChatSettings.CHAT_MODE_FREE_FLOW,
       RoomChatSettings.CHAT_BUBBLE_WIDTH_NORMAL,
       RoomChatSettings.CHAT_SCROLL_SPEED_NORMAL,
-      e,
+      floodSensitivity,
     );
   }
   get mode() {

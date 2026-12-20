@@ -18,9 +18,9 @@ var CustomUserNotificationWidget = class CustomUserNotificationWidget extends Ro
     this.close();
     super.dispose();
   }
-  open(e = "") {
+  open(type = "") {
     if (this._window != null) return;
-    switch (e) {
+    switch (type) {
       case CustomUserNotificationWidget.TYPE_VIPHOPPER:
         this.buildWindow("viprequired_xml");
         this.setVipRequiredSpecificLocalization("viphopper");
@@ -49,38 +49,38 @@ var CustomUserNotificationWidget = class CustomUserNotificationWidget extends Ro
       window.procedure = this.eventProc;
     }
   }
-  buildWindow(e) {
-    let content = this.assets?.getAssetByName(e)?.content;
+  buildWindow(assetName) {
+    let content = this.assets?.getAssetByName(assetName)?.content;
     if (content != null) {
       this._window = this.windowManager?.buildFromXML(content);
     }
   }
-  setVipRequiredSpecificLocalization(e) {
+  setVipRequiredSpecificLocalization(localizationPrefix) {
     let childByName = this._window?.findChildByName("title");
     let childByName2 = this._window?.findChildByName("bodytext");
     if (childByName != null) {
-      childByName.caption = "${" + e + ".viprequired.title}";
+      childByName.caption = "${" + localizationPrefix + ".viprequired.title}";
     }
     if (childByName2 != null) {
-      childByName2.caption = "${" + e + ".viprequired.bodytext}";
+      childByName2.caption = "${" + localizationPrefix + ".viprequired.bodytext}";
     }
   }
-  setText(e) {
-    let t = "respect.giving.failed.no." + e;
-    let r = this._notificationHandler.container?.localization?.getLocalization(t) ?? "";
+  setText(reason) {
+    let localizationKey = "respect.giving.failed.no." + reason;
+    let text = this._notificationHandler.container?.localization?.getLocalization(localizationKey) ?? "";
     let property = this._notificationHandler.container?.config?.getProperty("respect.talent.show.min.audience") ?? null;
     if (property != null) {
-      r = r.replace("%users%", property);
+      text = text.replace("%users%", property);
     }
     let childByName = this._window?.findChildByName("body_txt");
     if (childByName != null) {
-      childByName.caption = r;
+      childByName.caption = text;
     }
   }
-  setBitmapUrl(e) {
+  setBitmapUrl(reason) {
     let childByName = this._window?.content?.getChildByName("respectFailedNotificationBitmap");
     if (childByName != null) {
-      childByName.assetUri = "${image.library.url}notifications/habbo_talent_show_" + e + ".png";
+      childByName.assetUri = "${image.library.url}notifications/habbo_talent_show_" + reason + ".png";
     }
   }
   close() {
@@ -89,9 +89,9 @@ var CustomUserNotificationWidget = class CustomUserNotificationWidget extends Ro
       this._window = null;
     }
   }
-  eventProc = __name((e, t) => {
-    if (!(e.type !== WindowMouseEvent.CLICK || t == null)) {
-      switch (t.name) {
+  eventProc = __name((windowMouseEvent, target) => {
+    if (!(windowMouseEvent.type !== WindowMouseEvent.CLICK || target == null)) {
+      switch (target.name) {
         case "buy_vip":
           this._notificationHandler.container?.catalog?.openClubCenter();
           this.close();
@@ -107,32 +107,32 @@ var CustomUserNotificationWidget = class CustomUserNotificationWidget extends Ro
           this.close();
           break;
       }
-      if (t.tags.indexOf("close") !== -1) {
+      if (target.tags.indexOf("close") !== -1) {
         this.close();
       }
     }
   }, "eventProc");
-  openVipBenefits(e) {
-    e?.showVipBenefits();
+  openVipBenefits(catalog) {
+    catalog?.showVipBenefits();
   }
   openCostumes() {
     let avatarEffects = this._notificationHandler.container?.inventory?.getAvatarEffects() ?? [];
-    let t = false;
-    for (let a of avatarEffects)
-      if (a.subType === AvatarEffectSubTypeEnum.COSTUME) {
-        t = true;
+    let hasCostume = false;
+    for (let effect of avatarEffects)
+      if (effect.subType === AvatarEffectSubTypeEnum.COSTUME) {
+        hasCostume = true;
         break;
       }
     let avatarEditor = this._notificationHandler.container?.avatarEditor ?? null;
-    if (t) {
+    if (hasCostume) {
       this.openCostumeEditor(avatarEditor);
     } else {
       this._notificationHandler.container?.catalog?.openCatalogPage("costumes");
     }
   }
-  openCostumeEditor(e) {
-    if (e != null) {
-      e.openEditor(
+  openCostumeEditor(avatarEditor) {
+    if (avatarEditor != null) {
+      avatarEditor.openEditor(
         AvatarEditorInstanceId.OWN_AVATAR_EDITOR,
         null,
         null,
@@ -140,7 +140,7 @@ var CustomUserNotificationWidget = class CustomUserNotificationWidget extends Ro
         null,
         AvatarEditorFigureCategory.EFFECTS,
       );
-      e.loadOwnAvatarInEditor(AvatarEditorInstanceId.OWN_AVATAR_EDITOR);
+      avatarEditor.loadOwnAvatarInEditor(AvatarEditorInstanceId.OWN_AVATAR_EDITOR);
     }
   }
 };

@@ -33,41 +33,46 @@ var PollWidget = class extends RoomWidgetBase {
       eventDispatcher.removeEventListener?.(RoomWidgetPollUpdateEvent.CONTENT, this.showPollContent);
     }
   }
-  showPollOffer = __name((e) => {
-    let t = e;
-    let r = t.id;
-    let a = this._pollSessions?.getValue(r) ?? null;
-    if (a == null) {
-      a = new PollSession(r, this);
-      this._pollSessions?.add(r, a);
+  showPollOffer = __name((event) => {
+    let offerEvent = event;
+    let pollId = offerEvent.id;
+    let session = this._pollSessions?.getValue(pollId) ?? null;
+    if (session == null) {
+      session = new PollSession(pollId, this);
+      this._pollSessions?.add(pollId, session);
     }
-    a.showOffer(t.headline, t.summary);
+    session.showOffer(offerEvent.headline, offerEvent.summary);
   }, "showPollOffer");
-  showPollError = __name((e) => {
-    let t = e;
-    this.windowManager?.alert("${win_error}", t.summary, 0, (r, a) => {
-      r.dispose();
+  showPollError = __name((event) => {
+    let errorEvent = event;
+    this.windowManager?.alert("${win_error}", errorEvent.summary, 0, (alertDialog, dialogEvent) => {
+      alertDialog.dispose();
     });
   }, "showPollError");
-  showPollContent = __name((e) => {
-    let t = e;
-    if (t == null) return;
-    let value = this._pollSessions?.getValue(t.id) ?? null;
-    value?.showContent(t.startMessage, t.endMessage, t.questionArray ?? [], t.npsPoll);
+  showPollContent = __name((event) => {
+    let contentEvent = event;
+    if (contentEvent == null) return;
+    let value = this._pollSessions?.getValue(contentEvent.id) ?? null;
+    value?.showContent(
+      contentEvent.startMessage,
+      contentEvent.endMessage,
+      contentEvent.questionArray ?? [],
+      contentEvent.npsPoll,
+    );
   }, "showPollContent");
-  pollFinished(e) {
-    let value = this._pollSessions?.getValue(e) ?? null;
+  pollFinished(pollId) {
+    let value = this._pollSessions?.getValue(pollId) ?? null;
     if (value != null) {
       value.showThanks();
       value.dispose();
-      this._pollSessions?.remove(e);
+      this._pollSessions?.remove(pollId);
     }
   }
-  pollCancelled(e) {
-    let value = this._pollSessions?.getValue(e) ?? null;
+  pollCancelled(pollId) {
+    let value = this._pollSessions?.getValue(pollId) ?? null;
     if (value != null) {
       value.dispose();
-      this._pollSessions?.remove(e);
+      this._pollSessions?.remove(pollId);
     }
   }
 };

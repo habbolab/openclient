@@ -9,31 +9,33 @@ var RoomObjectManager = class {
     this._objects.dispose();
     this._objectsPerType.dispose();
   }
-  createObject(e, t, r) {
-    return this.addObject(String(e), r, new RoomObject(e, t, r));
+  createObject(objectId, t, type) {
+    return this.addObject(String(objectId), type, new RoomObject(objectId, t, type));
   }
-  getObject(e) {
-    return this._objects.getValue(String(e)) ?? null;
+  getObject(objectId) {
+    return this._objects.getValue(String(objectId)) ?? null;
   }
   getObjects() {
     return this._objects.getValues();
   }
-  getObjectWithIndex(e) {
-    return this._objects.getWithIndex(e) ?? null;
+  getObjectWithIndex(index) {
+    return this._objects.getWithIndex(index) ?? null;
   }
   getObjectCount() {
     return this._objects.length;
   }
-  getObjectCountForType(e) {
-    return this.getObjectsForType(e, false)?.length ?? 0;
+  getObjectCountForType(type) {
+    return this.getObjectsForType(type, false)?.length ?? 0;
   }
-  getObjectWithIndexAndType(e, t) {
-    return this.getObjectsForType(t, false)?.getWithIndex(e) ?? null;
+  getObjectWithIndexAndType(index, type) {
+    return this.getObjectsForType(type, false)?.getWithIndex(index) ?? null;
   }
-  disposeObject(e) {
-    let t = String(e);
-    let r = this._objects.remove(t) ?? null;
-    return r == null ? false : (this.getObjectsForType(r.getType(), false)?.remove(t), r.dispose(), true);
+  disposeObject(objectId) {
+    let key = String(objectId);
+    let object = this._objects.remove(key) ?? null;
+    return object == null
+      ? false
+      : (this.getObjectsForType(object.getType(), false)?.remove(key), object.dispose(), true);
   }
   reset() {
     for (let i = 0; i < this._objects.length; i++) this._objects.getWithIndex(i)?.dispose();
@@ -41,19 +43,19 @@ var RoomObjectManager = class {
     for (let i = 0; i < this._objectsPerType.length; i++) this._objectsPerType.getWithIndex(i)?.dispose();
     this._objectsPerType.reset();
   }
-  addObject(e, t, roomObjectController) {
-    return this._objects.getValue(e) != null
+  addObject(key, type, roomObjectController) {
+    return this._objects.getValue(key) != null
       ? (roomObjectController.dispose(), null)
-      : (this._objects.add(e, roomObjectController),
-        this.getObjectsForType(t)?.add(e, roomObjectController),
+      : (this._objects.add(key, roomObjectController),
+        this.getObjectsForType(type)?.add(key, roomObjectController),
         roomObjectController);
   }
-  getObjectsForType(e, t = true) {
-    let r = this._objectsPerType.getValue(e) ?? null;
-    if (r == null && t) {
-      r = new HabboMap();
-      this._objectsPerType.add(e, r);
+  getObjectsForType(type, create = true) {
+    let objects = this._objectsPerType.getValue(type) ?? null;
+    if (objects == null && create) {
+      objects = new HabboMap();
+      this._objectsPerType.add(type, objects);
     }
-    return r;
+    return objects;
   }
 };

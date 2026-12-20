@@ -4,13 +4,13 @@ var BadgeBaseAndLevel = class {
   }
   _base = "";
   _level = 1;
-  constructor(e) {
-    let t = e.length - 1;
-    for (; t > 0 && this.isNumber(e.charAt(t));) t -= 1;
-    this._base = e.substring(0, t + 1);
-    let r = e.substring(t + 1);
-    if (r.length > 0) {
-      this._level = Number.parseInt(r, 10);
+  constructor(badgeId) {
+    let baseEnd = badgeId.length - 1;
+    for (; baseEnd > 0 && this.isNumber(badgeId.charAt(baseEnd));) baseEnd -= 1;
+    this._base = badgeId.substring(0, baseEnd + 1);
+    let levelText = badgeId.substring(baseEnd + 1);
+    if (levelText.length > 0) {
+      this._level = Number.parseInt(levelText, 10);
     }
   }
   get base() {
@@ -19,14 +19,14 @@ var BadgeBaseAndLevel = class {
   get level() {
     return this._level;
   }
-  set level(e) {
-    this._level = Math.max(1, e);
+  set level(level) {
+    this._level = Math.max(1, level);
   }
   get badgeId() {
     return `${this._base}${this._level}`;
   }
-  isNumber(e) {
-    let t = e.charCodeAt(0);
-    return t >= 48 && t <= 57;
+  isNumber(character) {
+    let charCode = character.charCodeAt(0);
+    return charCode >= 48 && charCode <= 57;
   }
 };

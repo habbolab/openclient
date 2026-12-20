@@ -1,7 +1,7 @@
 var RoomWidgetPetCommandsUpdateEvent = class RoomWidgetPetCommandsUpdateEvent extends RoomWidgetUpdateEvent {
-  constructor(t, allCommands, enabledCommands, s = false, o = false) {
-    super(RoomWidgetPetCommandsUpdateEvent.PET_COMMANDS, s, o);
-    this._id = t;
+  constructor(id, allCommands, enabledCommands, bubbles = false, cancelable = false) {
+    super(RoomWidgetPetCommandsUpdateEvent.PET_COMMANDS, bubbles, cancelable);
+    this._id = id;
     this._allCommands = allCommands;
     this._enabledCommands = enabledCommands;
   }

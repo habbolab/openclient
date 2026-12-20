@@ -1,4 +1,4 @@
-function isBuildersClubProductCode(i) {
-  return i.startsWith("builders_club") || i.startsWith("loyalty_bc");
+function isBuildersClubProductCode(productCode) {
+  return productCode.startsWith("builders_club") || productCode.startsWith("loyalty_bc");
 }
 __name(isBuildersClubProductCode, "isBuildersClubProductCode");

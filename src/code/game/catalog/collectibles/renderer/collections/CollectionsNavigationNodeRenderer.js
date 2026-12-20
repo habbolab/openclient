@@ -53,11 +53,11 @@ var CollectionsNavigationNodeRenderer = class {
     this._window?.addEventListener(WindowMouseEvent.OVER, this.onOver);
     this._window?.addEventListener(WindowMouseEvent.OUT, this.onOut);
   }
-  setProgressLook(e = false) {
+  setProgressLook(showProgress = false) {
     let collectedItemCount = this._nftCollection.collectedItemCount;
     let totalItemCount = this._nftCollection.totalItemCount;
     if (this.progressContainer != null) {
-      this.progressContainer.visible = collectedItemCount > 0 && e;
+      this.progressContainer.visible = collectedItemCount > 0 && showProgress;
     }
     if (this.progressColorHint != null) {
       this.progressColorHint.visible = collectedItemCount > 0;
@@ -67,21 +67,23 @@ var CollectionsNavigationNodeRenderer = class {
     if (this.progressColorHint != null) {
       this.progressColorHint.color = (color | 4278190080) >>> 0;
     }
-    if (e) {
-      let s = Math.floor((this._nftCollection.collectedItemCount * 100) / this._nftCollection.totalItemCount);
+    if (showProgress) {
+      let progressPercent = Math.floor(
+        (this._nftCollection.collectedItemCount * 100) / this._nftCollection.totalItemCount,
+      );
       if (this.progressColor != null) {
         this.progressColor.color = color;
       }
       if (this.progressText != null) {
-        this.progressText.caption = `${s}%`;
+        this.progressText.caption = `${progressPercent}%`;
       }
     }
   }
-  onOut = __name((e) => {
+  onOut = __name((event) => {
     this._hovered = false;
     this.updateLook();
   }, "onOut");
-  onOver = __name((e) => {
+  onOver = __name((event) => {
     this._hovered = true;
     this.updateLook();
   }, "onOver");
@@ -127,7 +129,7 @@ var CollectionsNavigationNodeRenderer = class {
   get progressColorHint() {
     return this._window?.findChildByName("progress_color_hint");
   }
-  onButtonClicked = __name((e) => {
+  onButtonClicked = __name((event) => {
     this._collectionsWidget.activateCollection(this);
   }, "onButtonClicked");
 };

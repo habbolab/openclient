@@ -34,21 +34,21 @@ var TargetedOfferPurchaseConfirmationView = class extends OfferView {
   static {
     __name(this, "TargetedOfferPurchaseConfirmationView");
   }
-  setDisclaimerAccepted(t) {
+  setDisclaimerAccepted(accepted) {
     let childByName = this._window?.findChildByName("select_button");
     if (childByName != null) {
-      if (t) {
+      if (accepted) {
         childByName.enable();
       } else {
         childByName.disable();
       }
     }
   }
-  onInput = __name((t, r) => {
-    if (!(t.type !== WindowMouseEvent.DOWN || this._controller == null || this._offer == null))
-      switch (r.name) {
+  onInput = __name((event, target) => {
+    if (!(event.type !== WindowMouseEvent.DOWN || this._controller == null || this._offer == null))
+      switch (target.name) {
         case "spending_disclaimer":
-          this.setDisclaimerAccepted(r.isSelected);
+          this.setDisclaimerAccepted(target.isSelected);
           break;
         case "header_button_close":
         case "cancel_button":

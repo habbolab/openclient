@@ -13,10 +13,10 @@ var HabboGroupBrowserEntryData = class HabboGroupBrowserEntryData extends HabboG
   _r1a3bb10bc46251 = "";
   _rfc224fd4cc7081 = 0;
   creationDate = "";
-  constructor(wrapper = null, t = HabboGroupBrowserEntryData.ALL) {
+  constructor(wrapper = null, mode = HabboGroupBrowserEntryData.ALL) {
     super(wrapper);
     if (wrapper != null)
-      switch (t) {
+      switch (mode) {
         case HabboGroupBrowserEntryData._r5d98e69577a1e4:
           this._reaf86645649809 = wrapper.readInteger();
           this._rb2032b854dff7d = wrapper.readInteger();

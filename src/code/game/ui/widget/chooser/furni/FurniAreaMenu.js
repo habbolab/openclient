@@ -10,97 +10,108 @@ var FurniAreaMenu = class FurniAreaMenu {
     __name(this, "FurniAreaMenu");
   }
   _hoveredRow = null;
-  static open(e, t, r, a, s) {
-    let container = t.container;
+  static open(widget, handler, userHandler, objects, globalPoint) {
+    let container = handler.container;
     let roomEngine = container?.roomEngine;
     let roomId = container?.roomSession?.roomId;
-    let content = e.assets?.getAssetByName("furni_area_menu")?.content;
-    if (a.length === 0 || roomEngine == null || roomId == null || !(content instanceof xmlFactory)) return null;
-    let l = e.windowManager?.buildFromXML(content);
-    if (!(l instanceof ScrollableItemListWindow) || l.parent == null) {
-      l?.dispose();
+    let content = widget.assets?.getAssetByName("furni_area_menu")?.content;
+    if (objects.length === 0 || roomEngine == null || roomId == null || !(content instanceof xmlFactory)) return null;
+    let listWindow = widget.windowManager?.buildFromXML(content);
+    if (!(listWindow instanceof ScrollableItemListWindow) || listWindow.parent == null) {
+      listWindow?.dispose();
       return null;
     }
-    let b = l.removeListItemAt(0);
-    if (!(b instanceof RegionController)) {
-      b?.dispose();
-      l.dispose();
+    let rowTemplate = listWindow.removeListItemAt(0);
+    if (!(rowTemplate instanceof RegionController)) {
+      rowTemplate?.dispose();
+      listWindow.dispose();
       return null;
     }
-    let _ = s.clone();
-    l.parent.convertPointFromGlobalToLocalSpace(_);
-    let furniAreaMenu = new FurniAreaMenu(e, l, _, b.height, b.color);
+    let anchor = globalPoint.clone();
+    listWindow.parent.convertPointFromGlobalToLocalSpace(anchor);
+    let furniAreaMenu = new FurniAreaMenu(widget, listWindow, anchor, rowTemplate.height, rowTemplate.color);
     let config = container?.config;
-    let m = "overlapping.furni.selector.closeafterclick.desktop.enabled";
-    let v = !config?.propertyExists(m) || config.getBoolean(m);
-    let w = r != null && !r.isChooserDisabled();
-    for (let { object: I, category: C } of a) {
-      let W = C === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER;
-      let T = W ? (w ? r.createChooserItem(I.getId()) : null) : t.createChooserItem(I, C);
-      if (T == null || (!W && T.id <= 0)) continue;
-      let k = W && r?.isUserBlocked(T.id);
-      let S = k
+    let closeAfterClickKey = "overlapping.furni.selector.closeafterclick.desktop.enabled";
+    let closeAfterClick = !config?.propertyExists(closeAfterClickKey) || config.getBoolean(closeAfterClickKey);
+    let userChooserEnabled = userHandler != null && !userHandler.isChooserDisabled();
+    for (let { object: roomObject, category } of objects) {
+      let isUser = category === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER;
+      let chooserItem = isUser
+        ? userChooserEnabled
+          ? userHandler.createChooserItem(roomObject.getId())
+          : null
+        : handler.createChooserItem(roomObject, category);
+      if (chooserItem == null || (!isUser && chooserItem.id <= 0)) continue;
+      let isBlocked = isUser && userHandler?.isUserBlocked(chooserItem.id);
+      let rowCaption = isBlocked
         ? (container?.localization?.getLocalization("infostand.blocked_user", "Blocked user") ?? "Blocked user")
-        : T.name;
-      let V = b.clone();
-      V.name = `${C}-${T.id}`;
-      V.toolTipCaption = S;
-      let childByName = V.findChildByName("furni_name");
+        : chooserItem.name;
+      let row = rowTemplate.clone();
+      row.name = `${category}-${chooserItem.id}`;
+      row.toolTipCaption = rowCaption;
+      let childByName = row.findChildByName("furni_name");
       if (childByName != null) {
-        childByName.caption = S;
+        childByName.caption = rowCaption;
       }
-      V.setMouseCursorForState(WindowState.WINDOW_STATE_HOVERING, MouseCursorType.ARROW_LINK);
-      let X = __name(() => furniAreaMenu.hoverRow(V, T), "hoverFurniRow");
-      V.addEventListener(WindowMouseEvent.OVER, X);
-      V.addEventListener(WindowMouseEvent.MOVE, X);
-      V.addEventListener(WindowMouseEvent.OUT, () => {
-        if (furniAreaMenu._hoveredRow === V) {
+      row.setMouseCursorForState(WindowState.WINDOW_STATE_HOVERING, MouseCursorType.ARROW_LINK);
+      let hoverHandler = __name(() => furniAreaMenu.hoverRow(row, chooserItem), "hoverFurniRow");
+      row.addEventListener(WindowMouseEvent.OVER, hoverHandler);
+      row.addEventListener(WindowMouseEvent.MOVE, hoverHandler);
+      row.addEventListener(WindowMouseEvent.OUT, () => {
+        if (furniAreaMenu._hoveredRow === row) {
           furniAreaMenu.clearHover();
         }
       });
-      V.addEventListener(WindowMouseEvent.CLICK, () => {
+      row.addEventListener(WindowMouseEvent.CLICK, () => {
         furniAreaMenu.clearHover();
-        if (v) {
-          e.closeAreaMenu();
+        if (closeAfterClick) {
+          widget.closeAreaMenu();
         }
-        !(W && r?.isChooserDisabled()) && e.choose(T.id, C);
+        !(isUser && userHandler?.isChooserDisabled()) && widget.choose(chooserItem.id, category);
       });
-      l.addListItem(V);
-      if (!k) {
-        FurniAreaMenu.loadRowIcon(V, I, C, roomEngine, roomId, container?.avatarRenderManager_ ?? null);
+      listWindow.addListItem(row);
+      if (!isBlocked) {
+        FurniAreaMenu.loadRowIcon(
+          row,
+          roomObject,
+          category,
+          roomEngine,
+          roomId,
+          container?.avatarRenderManager_ ?? null,
+        );
       }
     }
-    b.dispose();
-    return l.numListItems === 0
+    rowTemplate.dispose();
+    return listWindow.numListItems === 0
       ? (furniAreaMenu.dispose(), null)
       : (furniAreaMenu.layout(),
-        l.scrollableWindow.addEventListener(WindowEvent.WINDOW_EVENT_SCROLL, () => furniAreaMenu.clearHover()),
-        l.activate(),
+        listWindow.scrollableWindow.addEventListener(WindowEvent.WINDOW_EVENT_SCROLL, () => furniAreaMenu.clearHover()),
+        listWindow.activate(),
         furniAreaMenu);
   }
-  static loadRowIcon(e, t, r, a, s, o) {
-    let childByName = e.findChildByName("furni_icon");
-    let childByName2 = e.findChildByName("placeholder");
+  static loadRowIcon(row, roomObject, category, roomEngine, roomId, avatarRenderManager) {
+    let childByName = row.findChildByName("furni_icon");
+    let childByName2 = row.findChildByName("placeholder");
     if (!(childByName instanceof BitmapWrapperController)) return;
-    let f =
-      r === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER &&
-      RoomObjectUserTypes.getVisualizationType(t.getType()) === RoomObjectUserTypes.USER;
+    let isUserAvatar =
+      category === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER &&
+      RoomObjectUserTypes.getVisualizationType(roomObject.getType()) === RoomObjectUserTypes.USER;
     childByName.disposesBitmap = true;
-    let l = __name((u) => {
+    let paint = __name((bitmap) => {
       if (childByName.disposed) {
-        u.dispose();
+        bitmap.dispose();
         return;
       }
-      let p = f ? 1 : Math.min(1, childByName.width / u.width, childByName.height / u.height);
-      childByName.zoomX = childByName.zoomY = p;
-      childByName.bitmap = u;
+      let scale = isUserAvatar ? 1 : Math.min(1, childByName.width / bitmap.width, childByName.height / bitmap.height);
+      childByName.zoomX = childByName.zoomY = scale;
+      childByName.bitmap = bitmap;
       if (childByName2 != null) {
         childByName2.visible = false;
       }
     }, "paint");
-    if (f) {
-      let string = t.getModel()?.getString(RoomObjectVariableEnum.AVATAR_FIGURE);
-      if (!string || o == null) return;
+    if (isUserAvatar) {
+      let string = roomObject.getModel()?.getString(RoomObjectVariableEnum.AVATAR_FIGURE);
+      if (!string || avatarRenderManager == null) return;
       let p = {
         get disposed() {
           return childByName.disposed;
@@ -108,10 +119,10 @@ var FurniAreaMenu = class FurniAreaMenu {
         dispose() {},
         avatarImageReady() {
           if (childByName.disposed) return;
-          let avatarImage = o.createAvatarImage(string, AvatarScaleType.LARGE, null, p);
+          let avatarImage = avatarRenderManager.createAvatarImage(string, AvatarScaleType.LARGE, null, p);
           if (avatarImage != null) {
             if (!avatarImage.isPlaceholder()) {
-              l(HabboFaceFocuser.focusUserFace(avatarImage, AvatarSetType.HEAD, ImageDirectionEnum.SOUTH, 1));
+              paint(HabboFaceFocuser.focusUserFace(avatarImage, AvatarSetType.HEAD, ImageDirectionEnum.SOUTH, 1));
             }
             avatarImage.dispose();
           }
@@ -120,26 +131,36 @@ var FurniAreaMenu = class FurniAreaMenu {
       p.avatarImageReady();
       return;
     }
-    let b = { imageReady: __name((u, p) => l(p), "imageReady"), imageFailed: __name(() => {}, "imageFailed") };
-    let _;
-    if (r === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER)
-      _ = a.getRoomObjectImage(s, t.getId(), r, new Vector3d(180), 64, b);
+    let imageListener = {
+      imageReady: __name((u, bitmap) => paint(bitmap), "imageReady"),
+      imageFailed: __name(() => {}, "imageFailed"),
+    };
+    let imageResult;
+    if (category === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER)
+      imageResult = roomEngine.getRoomObjectImage(
+        roomId,
+        roomObject.getId(),
+        category,
+        new Vector3d(180),
+        64,
+        imageListener,
+      );
     else {
-      let model = t.getModel();
+      let model = roomObject.getModel();
       if (model == null) return;
       let number = model.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID);
       if (!Number.isFinite(number)) return;
-      _ =
-        r === RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
-          ? a.getWallItemIcon(number, b, model.getString(RoomObjectVariableEnum.FURNITURE_EXTRAS))
-          : a.getFurnitureIcon(number, b);
+      imageResult =
+        category === RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
+          ? roomEngine.getWallItemIcon(number, imageListener, model.getString(RoomObjectVariableEnum.FURNITURE_EXTRAS))
+          : roomEngine.getFurnitureIcon(number, imageListener);
     }
-    if (_?.data != null) {
-      l(_.data);
+    if (imageResult?.data != null) {
+      paint(imageResult.data);
     }
   }
-  remove(e, t) {
-    let listItemByName = this._list.getListItemByName(`${t}-${e}`);
+  remove(objectId, category) {
+    let listItemByName = this._list.getListItemByName(`${category}-${objectId}`);
     if (listItemByName != null) {
       this.clearHover();
       this._list.removeListItem(listItemByName);
@@ -151,14 +172,14 @@ var FurniAreaMenu = class FurniAreaMenu {
       }
     }
   }
-  hoverRow(hoveredRow, t) {
+  hoverRow(hoveredRow, chooserItem) {
     if (this._hoveredRow !== hoveredRow) {
       if (this._hoveredRow != null) {
         this._hoveredRow.color = this._rowColor;
       }
       this._hoveredRow = hoveredRow;
       hoveredRow.color = 4283327600;
-      this._widget.itemHoverCallback?.(this, t);
+      this._widget.itemHoverCallback?.(this, chooserItem);
     }
   }
   clearHover() {
@@ -172,17 +193,17 @@ var FurniAreaMenu = class FurniAreaMenu {
     let list = this._list;
     let parent = list.parent;
     if (parent == null) return;
-    let r = Math.min(8, list.numListItems);
-    list.height = Math.min(parent.height, r * this._rowHeight + (r - 1) * list.spacing);
+    let visibleRows = Math.min(8, list.numListItems);
+    list.height = Math.min(parent.height, visibleRows * this._rowHeight + (visibleRows - 1) * list.spacing);
     list.width = Math.min(list.width, parent.width);
     for (let i = 0; i < list.numListItems; i++) {
-      let o = list.getListItemAt(i);
-      if (o != null) {
-        o.width = list.scrollableWindow.width;
+      let item = list.getListItemAt(i);
+      if (item != null) {
+        item.width = list.scrollableWindow.width;
       }
     }
-    let a = this._anchor.x + 12;
-    list.x = Math.max(0, a + list.width <= parent.width ? a : this._anchor.x - list.width - 12);
+    let preferredX = this._anchor.x + 12;
+    list.x = Math.max(0, preferredX + list.width <= parent.width ? preferredX : this._anchor.x - list.width - 12);
     list.y = Math.max(
       0,
       Math.min(

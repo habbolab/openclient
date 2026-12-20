@@ -2,10 +2,10 @@ var MoveEntityInFlatMessageComposer = class {
   static {
     __name(this, "MoveEntityInFlatMessageComposer");
   }
-  constructor(userIndex, t, r, direction) {
+  constructor(userIndex, x, y, direction) {
     this._userIndex = userIndex;
-    this._x = t;
-    this._y = r;
+    this._x = x;
+    this._y = y;
     this._direction = direction;
   }
   getMessageArray() {

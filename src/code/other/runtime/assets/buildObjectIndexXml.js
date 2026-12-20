@@ -1,11 +1,11 @@
-function buildObjectIndexXml(i, e) {
-  let t = [`type="${escapeXmlAttribute(i)}"`];
-  if (e.visualizationType != null && e.visualizationType !== "") {
-    t.push(`visualization="${escapeXmlAttribute(e.visualizationType)}"`);
+function buildObjectIndexXml(objectType, definition) {
+  let attributes = [`type="${escapeXmlAttribute(objectType)}"`];
+  if (definition.visualizationType != null && definition.visualizationType !== "") {
+    attributes.push(`visualization="${escapeXmlAttribute(definition.visualizationType)}"`);
   }
-  if (e.logicType != null && e.logicType !== "") {
-    t.push(`logic="${escapeXmlAttribute(e.logicType)}"`);
+  if (definition.logicType != null && definition.logicType !== "") {
+    attributes.push(`logic="${escapeXmlAttribute(definition.logicType)}"`);
   }
-  return withXmlDeclaration(`<object ${t.join(" ")} />`);
+  return withXmlDeclaration(`<object ${attributes.join(" ")} />`);
 }
 __name(buildObjectIndexXml, "buildObjectIndexXml");

@@ -11,12 +11,12 @@ var VariableFxLevellingProgressAddon = class extends AbstractVariableFxAddon {
   createTopInfoPreset(presetManager) {
     return presetManager.createUsageInfoSection("${wiredfurni.params.variablefx.levelling_progress.info}");
   }
-  readIntParams(e, variableFxEditorState) {
-    super.readIntParams(e, variableFxEditorState);
-    variableFxEditorState.subRendererId = e[21] | 0;
+  readIntParams(intParams, variableFxEditorState) {
+    super.readIntParams(intParams, variableFxEditorState);
+    variableFxEditorState.subRendererId = intParams[21] | 0;
   }
-  writeIntParams(e, variableFxEditorState) {
-    super.writeIntParams(e, variableFxEditorState);
-    e[21] = variableFxEditorState.subRendererId;
+  writeIntParams(intParams, variableFxEditorState) {
+    super.writeIntParams(intParams, variableFxEditorState);
+    intParams[21] = variableFxEditorState.subRendererId;
   }
 };

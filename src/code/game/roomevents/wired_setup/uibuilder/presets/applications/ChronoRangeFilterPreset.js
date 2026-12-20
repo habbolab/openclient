@@ -10,26 +10,26 @@ var ChronoRangeFilterPreset = class ChronoRangeFilterPreset extends WiredUIPrese
   _rangeMinInput;
   _rangeMaxInput;
   _defaultValue = 0;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, presetWiredStyle) {
+    super(roomEvents, presetManager, presetWiredStyle);
   }
-  setupPreset(e, t, r, defaultValue, s, o, d) {
+  setupPreset(skipLabel, exactLabel, rangeLabel, defaultValue, min, max, width) {
     this._defaultValue = defaultValue;
-    this._exactInput = this._presetManager.createNumberInput(new NumberInputParam(defaultValue, s, o, d));
-    this._rangeMinInput = this._presetManager.createNumberInput(new NumberInputParam(defaultValue, s, o, d));
-    this._rangeMaxInput = this._presetManager.createNumberInput(new NumberInputParam(defaultValue, s, o, d));
+    this._exactInput = this._presetManager.createNumberInput(new NumberInputParam(defaultValue, min, max, width));
+    this._rangeMinInput = this._presetManager.createNumberInput(new NumberInputParam(defaultValue, min, max, width));
+    this._rangeMaxInput = this._presetManager.createNumberInput(new NumberInputParam(defaultValue, min, max, width));
     let text = this._presetManager.createText("-", new TextParam(TextParam.MODE_STRETCH));
     let simpleListView = this._presetManager.createSimpleListView(
       false,
       [this._rangeMinInput, text, this._rangeMaxInput],
       true,
     );
-    let l = [
-      new RadioButtonParam(ChronoRangeFilterPreset.MODE_SKIP, e),
-      new RadioButtonParam(ChronoRangeFilterPreset.MODE_EXACT, t, this._exactInput),
-      new RadioButtonParam(ChronoRangeFilterPreset.MODE_RANGE, r, simpleListView),
+    let radioOptions = [
+      new RadioButtonParam(ChronoRangeFilterPreset.MODE_SKIP, skipLabel),
+      new RadioButtonParam(ChronoRangeFilterPreset.MODE_EXACT, exactLabel, this._exactInput),
+      new RadioButtonParam(ChronoRangeFilterPreset.MODE_RANGE, rangeLabel, simpleListView),
     ];
-    this._radioGroup = this._presetManager.createRadioGroup(l);
+    this._radioGroup = this._presetManager.createRadioGroup(radioOptions);
     this._radioGroup.selected = ChronoRangeFilterPreset.MODE_SKIP;
   }
   applyFilter(chronoFieldRangeFilter) {
@@ -52,16 +52,22 @@ var ChronoRangeFilterPreset = class ChronoRangeFilterPreset extends WiredUIPrese
     this._rangeMaxInput.value = chronoFieldRangeFilter.max;
     this._exactInput.value = this._defaultValue;
   }
-  getFilter(e) {
+  getFilter(name) {
     return this._radioGroup.selected === ChronoRangeFilterPreset.MODE_SKIP
-      ? new ChronoFieldRangeFilter(e, false, this._defaultValue, this._defaultValue, this._defaultValue)
+      ? new ChronoFieldRangeFilter(name, false, this._defaultValue, this._defaultValue, this._defaultValue)
       : this._radioGroup.selected === ChronoRangeFilterPreset.MODE_EXACT
-        ? new ChronoFieldRangeFilter(e, true, this._exactInput.value, this._exactInput.value, this._defaultValue)
-        : new ChronoFieldRangeFilter(e, true, this._rangeMinInput.value, this._rangeMaxInput.value, this._defaultValue);
+        ? new ChronoFieldRangeFilter(name, true, this._exactInput.value, this._exactInput.value, this._defaultValue)
+        : new ChronoFieldRangeFilter(
+            name,
+            true,
+            this._rangeMinInput.value,
+            this._rangeMaxInput.value,
+            this._defaultValue,
+          );
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._radioGroup.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._radioGroup.resizeToWidth(width);
   }
   get window() {
     return this._radioGroup.window;

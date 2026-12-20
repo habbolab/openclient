@@ -44,7 +44,7 @@ var CreditTradingItem = class CreditTradingItem extends GroupItem {
   createWindow() {
     this._window = this._model.createItemWindow(CreditTradingItem.CREDITS_THUMB_WINDOW_LAYOUT);
   }
-  static getCreditItemIcon(t) {
-    return t?.getAssetByName("inventory_furni_icon_credits")?.content?.clone() ?? null;
+  static getCreditItemIcon(assets) {
+    return assets?.getAssetByName("inventory_furni_icon_credits")?.content?.clone() ?? null;
   }
 };

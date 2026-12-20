@@ -35,30 +35,30 @@ var HoverBitmapWidget = class HoverBitmapWidget {
     return EmptyIterator.INSTANCE;
   }
   get properties() {
-    let e = [];
-    if (this._disposed) return e;
-    e.push(HoverBitmapWidget.NORMAL_ASSET_DEFAULT.withValue(this._normalAsset));
-    e.push(HoverBitmapWidget.HOVER_ASSET_DEFAULT.withValue(this._hoverAsset));
+    let properties = [];
+    if (this._disposed) return properties;
+    properties.push(HoverBitmapWidget.NORMAL_ASSET_DEFAULT.withValue(this._normalAsset));
+    properties.push(HoverBitmapWidget.HOVER_ASSET_DEFAULT.withValue(this._hoverAsset));
     if (this._bitmap_ != null)
-      for (let t of this._bitmap_.properties)
-        if (t.key !== PropertyKeys.ASSET_URI) {
-          e.push(t);
+      for (let property of this._bitmap_.properties)
+        if (property.key !== PropertyKeys.ASSET_URI) {
+          properties.push(property);
         }
-    return e;
+    return properties;
   }
-  set properties(e) {
+  set properties(properties) {
     if (!this._disposed) {
-      for (let t of e)
-        switch (t.key) {
+      for (let property of properties)
+        switch (property.key) {
           case HoverBitmapWidget.NORMAL_ASSET_KEY:
-            this.normalAsset = String(t.value ?? "");
+            this.normalAsset = String(property.value ?? "");
             break;
           case HoverBitmapWidget.HOVER_ASSET_KEY:
-            this.hoverAsset = String(t.value ?? "");
+            this.hoverAsset = String(property.value ?? "");
             break;
         }
       if (this._bitmap_ != null) {
-        this._bitmap_.properties = e;
+        this._bitmap_.properties = properties;
         this._bitmap_.invalidate();
       }
     }
@@ -98,13 +98,13 @@ var HoverBitmapWidget = class HoverBitmapWidget {
       this._disposed = true;
     }
   }
-  onWindowMouseOver = __name((e) => {
+  onWindowMouseOver = __name((event) => {
     this._isHovering = true;
     if (this._bitmap_ != null) {
       this._bitmap_.assetUri = this._hoverAsset;
     }
   }, "onWindowMouseOver");
-  onWindowMouseOut = __name((e) => {
+  onWindowMouseOut = __name((event) => {
     this._isHovering = false;
     if (this._bitmap_ != null) {
       this._bitmap_.assetUri = this._normalAsset;

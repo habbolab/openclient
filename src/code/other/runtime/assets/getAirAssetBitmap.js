@@ -1,24 +1,25 @@
-function getAirAssetBitmap(i) {
-  let e = airAssetBitmapCache.get(i);
-  if (e != null) return e.clone();
+function getAirAssetBitmap(assetName) {
+  let cachedBitmap = airAssetBitmapCache.get(assetName);
+  if (cachedBitmap != null) return cachedBitmap.clone();
   let airAssetLibrary = getAirAssetLibrary();
-  if (airAssetLibrary == null) throw new Error(`HabboAir asset library is not loaded. Tried to resolve "${i}".`);
-  let content = airAssetLibrary.getAssetByName(i)?.content;
-  if (content == null) throw new Error(`HabboAir asset "${i}" is missing from the preloaded asset library.`);
-  let s;
+  if (airAssetLibrary == null)
+    throw new Error(`HabboAir asset library is not loaded. Tried to resolve "${assetName}".`);
+  let content = airAssetLibrary.getAssetByName(assetName)?.content;
+  if (content == null) throw new Error(`HabboAir asset "${assetName}" is missing from the preloaded asset library.`);
+  let bitmapData;
   if (content instanceof BitmapData) {
-    s = content.clone();
+    bitmapData = content.clone();
   } else {
-    s = airAssetImageDecoder.decode(toAssetByteArray(content));
+    bitmapData = airAssetImageDecoder.decode(toAssetByteArray(content));
   }
-  airAssetBitmapCache.set(i, s);
-  return s.clone();
+  airAssetBitmapCache.set(assetName, bitmapData);
+  return bitmapData.clone();
 }
 __name(getAirAssetBitmap, "getAirAssetBitmap");
-function toAssetByteArray(i) {
-  if (i instanceof ByteArray) return i.clone();
-  if (i instanceof Uint8Array) return ByteArray.fromBytesCopy(i.slice());
-  if (typeof i == "string") return ByteArray.fromUTF8String(i);
-  throw new Error(`Unsupported HabboAir asset content type: ${typeof i}`);
+function toAssetByteArray(content) {
+  if (content instanceof ByteArray) return content.clone();
+  if (content instanceof Uint8Array) return ByteArray.fromBytesCopy(content.slice());
+  if (typeof content == "string") return ByteArray.fromUTF8String(content);
+  throw new Error(`Unsupported HabboAir asset content type: ${typeof content}`);
 }
 __name(toAssetByteArray, "assetContentToByteArray");

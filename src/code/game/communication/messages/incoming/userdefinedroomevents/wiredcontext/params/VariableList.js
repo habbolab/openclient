@@ -8,10 +8,10 @@ var VariableList = class VariableList extends BaseVariableList {
     this._variables = variables;
   }
   static createFromMessage(wrapper) {
-    let t = [];
+    let variables = [];
     let count = wrapper.readInteger();
-    for (let i = 0; i < count; i++) t.push(new WiredVariable(wrapper));
-    return new VariableList(t);
+    for (let i = 0; i < count; i++) variables.push(new WiredVariable(wrapper));
+    return new VariableList(variables);
   }
   get variables() {
     return this._variables;

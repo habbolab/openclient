@@ -4,9 +4,9 @@ var VariableLeaderboardChoiceData = class {
   }
   _variableId;
   _displayName;
-  constructor(e, t) {
-    this._variableId = e == null ? null : String(e);
-    this._displayName = t == null ? null : String(t);
+  constructor(variableId, displayName) {
+    this._variableId = variableId == null ? null : String(variableId);
+    this._displayName = displayName == null ? null : String(displayName);
   }
   get variableId() {
     return this._variableId;

@@ -3,8 +3,8 @@ var Byte = class {
     __name(this, "Byte");
   }
   _intValue;
-  constructor(e) {
-    this._intValue = e | 0;
+  constructor(value) {
+    this._intValue = value | 0;
   }
   get value() {
     return this._intValue;

@@ -135,25 +135,29 @@ var MarketplaceModel = class MarketplaceModel {
   set nftEnabled(nftEnabled) {
     this._nftEnabled = nftEnabled;
   }
-  set nftOfferMinPrice(e) {
-    this._nftOfferMinPrice = e | 0;
+  set nftOfferMinPrice(price) {
+    this._nftOfferMinPrice = price | 0;
   }
-  set nftOfferMaxPrice(e) {
-    this._nftOfferMaxPrice = e | 0;
+  set nftOfferMaxPrice(price) {
+    this._nftOfferMaxPrice = price | 0;
   }
-  set nftExpirationMinutes(e) {
-    this._nftExpirationMinutes = e | 0;
+  set nftExpirationMinutes(minutes) {
+    this._nftExpirationMinutes = minutes | 0;
   }
-  set nftSellingFeePercentage(e) {
-    this._nftSellingFeePercentage = e | 0;
+  set nftSellingFeePercentage(percentage) {
+    this._nftSellingFeePercentage = percentage | 0;
   }
-  set nftHalfTaxLimit(e) {
-    this._nftHalfTaxLimit = e | 0;
+  set nftHalfTaxLimit(limit) {
+    this._nftHalfTaxLimit = limit | 0;
   }
-  makeNftOffer(e) {
+  makeNftOffer(price) {
     if (this._nftOfferItem != null) {
       this.send(
-        new MakeNftMarketplaceOfferMessageComposer(this._nftOfferItem.isWallItem ? 2 : 1, this._nftOfferItem.ref, e),
+        new MakeNftMarketplaceOfferMessageComposer(
+          this._nftOfferItem.isWallItem ? 2 : 1,
+          this._nftOfferItem.ref,
+          price,
+        ),
       );
       this.releaseItems();
     }
@@ -174,9 +178,9 @@ var MarketplaceModel = class MarketplaceModel {
       this._view.showMakeNftOffer(nftOfferItem);
     }
   }
-  setNftItemStats(e) {
-    if (!(e == null || !this.isNftOffer || !this._view)) {
-      this._view.updateItemStats(e, this._averagePricePeriod);
+  setNftItemStats(marketplaceItemStats) {
+    if (!(marketplaceItemStats == null || !this.isNftOffer || !this._view)) {
+      this._view.updateItemStats(marketplaceItemStats, this._averagePricePeriod);
     }
   }
   get bulkOfferLimit() {
@@ -196,9 +200,9 @@ var MarketplaceModel = class MarketplaceModel {
   releaseItems() {
     this._view?._r96d92c9a324430();
     if (this._controller?.furniModel != null && this._offerItems != null && this._offerGroup != null) {
-      let e = new Set();
-      for (let t of this._offerItems) e.add(t.id);
-      this._controller.furniModel.removeLocksFor(this._offerGroup, e);
+      let itemIds = new Set();
+      for (let furnitureItem of this._offerItems) itemIds.add(furnitureItem.id);
+      this._controller.furniModel.removeLocksFor(this._offerGroup, itemIds);
     }
     this._offerItems = null;
     this._offerGroup = null;
@@ -224,17 +228,17 @@ var MarketplaceModel = class MarketplaceModel {
     this.send(new BuyMarketplaceTokensMessageComposer());
     this._tokenPurchasePending = true;
   }
-  makeOffer(e, t, r = null) {
+  makeOffer(price, amount, recipientId = null) {
     if (this._offerItems == null || this._offerItems.length === 0) return;
-    let a = Math.max(1, Math.min(Math.trunc(t), this._offerItems.length));
-    let s = [];
-    for (let i = 0; i < a; i++) s.push(this._offerItems[i].ref);
-    let o = this._offerItems[0].isWallItem
+    let offerCount = Math.max(1, Math.min(Math.trunc(amount), this._offerItems.length));
+    let itemRefs = [];
+    for (let i = 0; i < offerCount; i++) itemRefs.push(this._offerItems[i].ref);
+    let itemType = this._offerItems[0].isWallItem
       ? MakeOfferMessageComposer.OFFER_ITEM_TYPE_WALL
       : MakeOfferMessageComposer.OFFER_ITEM_TYPE_FLOOR;
-    if (r == null) this.send(new MakeOfferMessageComposer(e, o, s));
-    else if (this._controller?.friendList?.getFriend(r) != null)
-      this.send(new MakePrivateOfferMessageComposer(e, o, s, r));
+    if (recipientId == null) this.send(new MakeOfferMessageComposer(price, itemType, itemRefs));
+    else if (this._controller?.friendList?.getFriend(recipientId) != null)
+      this.send(new MakePrivateOfferMessageComposer(price, itemType, itemRefs, recipientId));
     else {
       let localization = this._controller?.localization;
       this._view?.showAlert(
@@ -249,25 +253,25 @@ var MarketplaceModel = class MarketplaceModel {
   getItemStats() {
     let offerItem = this.getOfferItem();
     if (offerItem == null) return;
-    let t = this.resolveStatsRequestCategory(offerItem);
-    let r = null;
+    let statsCategory = this.resolveStatsRequestCategory(offerItem);
+    let posterId = null;
     if (offerItem.category === FurniCategory.POSTER) {
       if (offerItem.stuffData != null) {
-        r = offerItem.stuffData.getLegacyString();
+        posterId = offerItem.stuffData.getLegacyString();
       } else {
         if (!Number.isNaN(offerItem.extra)) {
-          r = String(Math.trunc(offerItem.extra));
+          posterId = String(Math.trunc(offerItem.extra));
         }
       }
     }
-    this._itemStatsCategory = t;
+    this._itemStatsCategory = statsCategory;
     this._itemStatsFurniId = offerItem.type;
-    this.send(new GetMarketplaceItemStatsComposer(t, offerItem.type, r));
+    this.send(new GetMarketplaceItemStatsComposer(statsCategory, offerItem.type, posterId));
   }
-  proceedOfferMaking(e, t) {
+  proceedOfferMaking(result, t) {
     this._tokenPurchasePending = false;
     if (!(this._offerGroup == null || this._offerItems != null))
-      switch (e) {
+      switch (result) {
         case 1:
           if (this._controller?.furniModel == null) {
             this.releaseItems();
@@ -309,8 +313,8 @@ var MarketplaceModel = class MarketplaceModel {
           break;
       }
   }
-  endOfferMaking(e) {
-    this._view?.showResult(e);
+  endOfferMaking(result) {
+    this._view?.showResult(result);
   }
   setItemStats(marketplaceItemStats) {
     if (marketplaceItemStats != null) {
@@ -322,11 +326,11 @@ var MarketplaceModel = class MarketplaceModel {
       }
     }
   }
-  setAveragePrice(e, t, r) {
+  setAveragePrice(furniCategoryId, furniTypeId, averagePrice) {
     let marketplaceItemStats = new MarketplaceItemStats();
-    marketplaceItemStats.furniCategoryId = e;
-    marketplaceItemStats.furniTypeId = t;
-    marketplaceItemStats.averagePrice = r;
+    marketplaceItemStats.furniCategoryId = furniCategoryId;
+    marketplaceItemStats.furniTypeId = furniTypeId;
+    marketplaceItemStats.averagePrice = averagePrice;
     this.setItemStats(marketplaceItemStats);
   }
   resolveStatsRequestCategory(furnitureItem) {
@@ -353,19 +357,19 @@ var MarketplaceModel = class MarketplaceModel {
         : null;
   }
   getOfferItemRefs() {
-    let e = [];
-    if (this._offerItems == null) return e;
-    for (let t of this._offerItems) e.push(t.ref);
-    return e;
+    let refs = [];
+    if (this._offerItems == null) return refs;
+    for (let furnitureItem of this._offerItems) refs.push(furnitureItem.ref);
+    return refs;
   }
   getWindowContainer() {
     return null;
   }
-  categorySwitch(e) {}
-  subCategorySwitch(e) {}
+  categorySwitch(category) {}
+  subCategorySwitch(subCategory) {}
   closingInventoryView() {}
   updateView() {}
-  selectItemById(e) {}
+  selectItemById(itemId) {}
   send(messageComposer) {
     if (messageComposer != null && this._communication?.connection != null) {
       this._communication.connection.send(messageComposer);

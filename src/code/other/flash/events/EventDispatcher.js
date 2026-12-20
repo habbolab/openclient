@@ -6,52 +6,52 @@ var EventDispatcher = class {
     __name(this, "EventDispatcher");
   }
   _listeners = new globalThis.Map();
-  addEventListener(e, t, r = false, a = 0, s = false) {
-    let o = this._listeners.get(e) ?? [];
-    if (!o.some((d) => d.listener === t && d.useCapture === r)) {
-      o.push({ listener: t, useCapture: r, priority: a | 0 });
-      o.sort((d, c) => c.priority - d.priority);
-      this._listeners.set(e, o);
+  addEventListener(type, listener, useCapture = false, priority = 0, useWeakReference = false) {
+    let listeners = this._listeners.get(type) ?? [];
+    if (!listeners.some((entry) => entry.listener === listener && entry.useCapture === useCapture)) {
+      listeners.push({ listener, useCapture, priority: priority | 0 });
+      listeners.sort((first, second) => second.priority - first.priority);
+      this._listeners.set(type, listeners);
     }
   }
-  removeEventListener(e, t, r = false) {
-    let a = this._listeners.get(e);
-    if (!a) return;
-    let index = a.findIndex((o) => o.listener === t && o.useCapture === r);
+  removeEventListener(type, listener, useCapture = false) {
+    let listeners = this._listeners.get(type);
+    if (!listeners) return;
+    let index = listeners.findIndex((entry) => entry.listener === listener && entry.useCapture === useCapture);
     if (index >= 0) {
-      a.splice(index, 1);
+      listeners.splice(index, 1);
     }
-    if (a.length === 0) {
-      this._listeners.delete(e);
+    if (listeners.length === 0) {
+      this._listeners.delete(type);
     }
   }
-  hasEventListener(e) {
-    return (this._listeners.get(e)?.length ?? 0) > 0;
+  hasEventListener(type) {
+    return (this._listeners.get(type)?.length ?? 0) > 0;
   }
-  dispatchEvent(e) {
-    return this.dispatchToListeners(e, false);
+  dispatchEvent(event) {
+    return this.dispatchToListeners(event, false);
   }
-  dispatchCaptureEvent(e) {
-    return this.dispatchToListeners(e, true);
+  dispatchCaptureEvent(event) {
+    return this.dispatchToListeners(event, true);
   }
-  hasCaptureListener(e) {
-    return this._listeners.get(e)?.some((t) => t.useCapture) ?? false;
+  hasCaptureListener(type) {
+    return this._listeners.get(type)?.some((entry) => entry.useCapture) ?? false;
   }
-  dispatchToListeners(e, t) {
-    if (!(e instanceof FlashEvent)) return false;
-    if (e.target == null) {
-      e.target = this._dispatchTarget ?? this;
+  dispatchToListeners(event, useCapture) {
+    if (!(event instanceof FlashEvent)) return false;
+    if (event.target == null) {
+      event.target = this._dispatchTarget ?? this;
     }
-    e.currentTarget = this._dispatchTarget ?? this;
-    for (let r of [...(this._listeners.get(e.type) ?? [])]) {
-      if (r.useCapture !== t) continue;
-      let listener = r.listener;
-      listener(e);
-      if (e.isImmediatePropagationStopped) break;
+    event.currentTarget = this._dispatchTarget ?? this;
+    for (let entry of [...(this._listeners.get(event.type) ?? [])]) {
+      if (entry.useCapture !== useCapture) continue;
+      let listener = entry.listener;
+      listener(event);
+      if (event.isImmediatePropagationStopped) break;
     }
-    return !e.isDefaultPrevented();
+    return !event.isDefaultPrevented();
   }
-  willTrigger(e) {
-    return this.hasEventListener(e);
+  willTrigger(type) {
+    return this.hasEventListener(type);
   }
 };

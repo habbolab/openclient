@@ -27,85 +27,87 @@ var CategoryBaseModel = class {
   }
   reset() {
     this._isInitialized = false;
-    for (let e of this._categories?.getValues() ?? []) e.dispose();
+    for (let categoryData of this._categories?.getValues() ?? []) categoryData.dispose();
     this._categories = new HabboMap();
     this._view?.reset();
   }
-  initCategory(e) {
-    if (this._categories == null || this._categories.getValue(e) != null) return;
-    let t = this._controller?.generateDataContent(this, e) ?? null;
-    if (t != null) {
-      this._categories.add(e, t);
-      this.updateSelectionsFromFigure(e);
+  initCategory(categoryId) {
+    if (this._categories == null || this._categories.getValue(categoryId) != null) return;
+    let categoryData = this._controller?.generateDataContent(this, categoryId) ?? null;
+    if (categoryData != null) {
+      this._categories.add(categoryId, categoryData);
+      this.updateSelectionsFromFigure(categoryId);
     }
   }
-  switchCategory(e = "") {
+  switchCategory(categoryId = "") {
     if (!this._isInitialized) {
       this.init();
     }
-    this._view?.switchCategory(e);
+    this._view?.switchCategory(categoryId);
   }
-  updateSelectionsFromFigure(e) {
+  updateSelectionsFromFigure(categoryId) {
     if (this._categories == null || this._controller?.figureData == null) return;
-    let value = this._categories.getValue(e) ?? null;
+    let value = this._categories.getValue(categoryId) ?? null;
     if (value == null) return;
-    let partSetId = this._controller.figureData.getPartSetId(e);
-    let colourIds = this._controller.figureData.getColourIds(e) ?? [];
+    let partSetId = this._controller.figureData.getPartSetId(categoryId);
+    let colourIds = this._controller.figureData.getColourIds(categoryId) ?? [];
     value.selectPartId(partSetId);
     value.selectColorIds(colourIds);
-    this._view?.showPalettes(e, colourIds.length);
+    this._view?.showPalettes(categoryId, colourIds.length);
   }
-  hasClubItemsOverLevel(e) {
-    for (let t of this._categories?.getValues() ?? []) if (t.hasClubSelectionsOverLevel(e)) return true;
+  hasClubItemsOverLevel(clubLevel) {
+    for (let categoryData of this._categories?.getValues() ?? [])
+      if (categoryData.hasClubSelectionsOverLevel(clubLevel)) return true;
     return false;
   }
   hasInvalidSellableItems(inventory) {
-    for (let t of this._categories?.getValues() ?? []) if (t.hasInvalidSellableItems(inventory)) return true;
+    for (let categoryData of this._categories?.getValues() ?? [])
+      if (categoryData.hasInvalidSellableItems(inventory)) return true;
     return false;
   }
-  stripClubItemsOverLevel(e) {
+  stripClubItemsOverLevel(clubLevel) {
     if (this._categories == null) return false;
-    let t = false;
-    for (let r of this._categories.getKeys()) {
-      let value = this._categories.getValue(r);
+    let hasChanged = false;
+    for (let categoryId of this._categories.getKeys()) {
+      let value = this._categories.getValue(categoryId);
       if (value == null) continue;
-      let s = false;
-      if (value.stripClubItemsOverLevel(e)) {
-        s = true;
+      let isChanged = false;
+      if (value.stripClubItemsOverLevel(clubLevel)) {
+        isChanged = true;
       }
-      if (value.stripClubColorsOverLevel(e)) {
-        s = true;
+      if (value.stripClubColorsOverLevel(clubLevel)) {
+        isChanged = true;
       }
-      if (s) {
+      if (isChanged) {
         let currentPart = value.getCurrentPart();
         if (currentPart != null && this._controller?.figureData != null) {
-          this._controller.figureData.savePartData(r, currentPart.id, value.getSelectedColorIds() ?? [], true);
+          this._controller.figureData.savePartData(categoryId, currentPart.id, value.getSelectedColorIds() ?? [], true);
         }
-        t = true;
+        hasChanged = true;
       }
     }
-    return t;
+    return hasChanged;
   }
   stripInvalidSellableItems() {
     if (this._categories == null || this._controller == null) return false;
-    let e = false;
-    for (let t of this._categories.getKeys()) {
-      let value = this._categories.getValue(t);
+    let hasChanged = false;
+    for (let categoryId of this._categories.getKeys()) {
+      let value = this._categories.getValue(categoryId);
       if (value != null && value.stripInvalidSellableItems(this._controller.manager.inventory)) {
         let currentPart = value.getCurrentPart();
         if (currentPart != null && this._controller.figureData != null) {
-          this._controller.figureData.savePartData(t, currentPart.id, value.getSelectedColorIds() ?? [], true);
+          this._controller.figureData.savePartData(categoryId, currentPart.id, value.getSelectedColorIds() ?? [], true);
         }
-        e = true;
+        hasChanged = true;
       }
     }
-    return e;
+    return hasChanged;
   }
-  selectPart(e, t) {
-    let value = this._categories?.getValue(e) ?? null;
+  selectPart(categoryId, partIndex) {
+    let value = this._categories?.getValue(categoryId) ?? null;
     if (value == null || this._controller == null) return;
     let selectedPartIndex = value.selectedPartIndex;
-    value.selectPartIndex(t);
+    value.selectPartIndex(partIndex);
     let currentPart = value.getCurrentPart();
     if (currentPart != null) {
       if (currentPart.isDisabledForWearing) {
@@ -113,23 +115,23 @@ var CategoryBaseModel = class {
         this._controller.openHabboClubAdWindow();
         return;
       }
-      this._view?.showPalettes(e, currentPart.colorLayerCount);
-      this._controller.figureData.savePartData(e, currentPart.id, value.getSelectedColorIds() ?? [], true);
+      this._view?.showPalettes(categoryId, currentPart.colorLayerCount);
+      this._controller.figureData.savePartData(categoryId, currentPart.id, value.getSelectedColorIds() ?? [], true);
     }
   }
-  selectColor(e, t, r) {
-    let value = this._categories?.getValue(e) ?? null;
+  selectColor(categoryId, colorIndex, paletteIndex) {
+    let value = this._categories?.getValue(categoryId) ?? null;
     if (value == null || this._controller == null) return;
-    let currentColorIndex = value.getCurrentColorIndex(r);
-    value.selectColorIndex(t, r);
-    let selectedColor = value.getSelectedColor(r);
+    let currentColorIndex = value.getCurrentColorIndex(paletteIndex);
+    value.selectColorIndex(colorIndex, paletteIndex);
+    let selectedColor = value.getSelectedColor(paletteIndex);
     if (selectedColor != null) {
       if (selectedColor.isDisabledForWearing) {
-        value.selectColorIndex(currentColorIndex, r);
+        value.selectColorIndex(currentColorIndex, paletteIndex);
         this._controller.openHabboClubAdWindow();
         return;
       }
-      this._controller.figureData.savePartSetColourId(e, value.getSelectedColorIds() ?? [], true);
+      this._controller.figureData.savePartSetColourId(categoryId, value.getSelectedColorIds() ?? [], true);
     }
   }
   get controller() {
@@ -142,10 +144,10 @@ var CategoryBaseModel = class {
     }
     return this._view?.getWindowContainer() ?? null;
   }
-  getCategoryData(e) {
+  getCategoryData(categoryId) {
     if (!this._isInitialized) {
       this.init();
     }
-    return this._categories?.getValue(e) ?? null;
+    return this._categories?.getValue(categoryId) ?? null;
   }
 };

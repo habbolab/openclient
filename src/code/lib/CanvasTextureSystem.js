@@ -9,31 +9,32 @@ var initCanvasTextureSystem = __esm(() => {
     static {
       __name(this, "CanvasTextureSystem");
     }
-    constructor(e) {}
+    constructor(renderer) {}
     init() {}
-    initSource(e) {}
-    generateCanvas(e) {
+    initSource(source) {}
+    generateCanvas(texture) {
       let canvas = DOMAdapter.get().createCanvas();
       let context = canvas.getContext("2d");
-      let canvasSource = canvasUtils.getCanvasSource(e);
+      let canvasSource = canvasUtils.getCanvasSource(texture);
       if (!canvasSource) return canvas;
-      let frame = e.frame;
-      let resolution = e.source._resolution ?? e.source.resolution ?? 1;
-      let d = frame.x * resolution;
-      let c = frame.y * resolution;
-      let f = frame.width * resolution;
-      let l = frame.height * resolution;
-      canvas.width = Math.ceil(f);
-      canvas.height = Math.ceil(l);
-      context.drawImage(canvasSource, d, c, f, l, 0, 0, f, l);
+      let frame = texture.frame;
+      let resolution = texture.source._resolution ?? texture.source.resolution ?? 1;
+      let sourceX = frame.x * resolution;
+      let sourceY = frame.y * resolution;
+      let sourceWidth = frame.width * resolution;
+      let sourceHeight = frame.height * resolution;
+      canvas.width = Math.ceil(sourceWidth);
+      canvas.height = Math.ceil(sourceHeight);
+      context.drawImage(canvasSource, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, sourceWidth, sourceHeight);
       return canvas;
     }
-    getPixels(e) {
-      let t = this.generateCanvas(e);
+    getPixels(texture) {
+      let canvas = this.generateCanvas(texture);
       return {
-        pixels: t.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, t.width, t.height).data,
-        width: t.width,
-        height: t.height,
+        pixels: canvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, canvas.width, canvas.height)
+          .data,
+        width: canvas.width,
+        height: canvas.height,
       };
     }
     destroy() {}

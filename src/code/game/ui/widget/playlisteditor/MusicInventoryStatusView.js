@@ -15,7 +15,7 @@ var MusicInventoryStatusView = class MusicInventoryStatusView {
   _previewPlayTrackName = null;
   _previewPlayAuthorName = null;
   destroy() {
-    for (let e of this._windows.getValues()) e.destroy();
+    for (let subWindow of this._windows.getValues()) subWindow.destroy();
     this._windows.dispose();
     this._previewPlayTrackName = null;
     this._previewPlayAuthorName = null;
@@ -36,50 +36,51 @@ var MusicInventoryStatusView = class MusicInventoryStatusView {
       this._currentView = currentView;
     }
   }
-  set songName(e) {
+  set songName(songName) {
     if (this._previewPlayTrackName != null) {
-      this._previewPlayTrackName.text = e;
+      this._previewPlayTrackName.text = songName;
     }
   }
-  set authorName(e) {
+  set authorName(authorName) {
     if (this._previewPlayAuthorName != null) {
-      this._previewPlayAuthorName.text = e;
+      this._previewPlayAuthorName.text = authorName;
     }
   }
-  setPreviewPlayingBackgroundImage(bitmapData, t = true) {
+  setPreviewPlayingBackgroundImage(bitmapData, disposeBitmap = true) {
     this.blitBackgroundImage(MusicInventoryStatusView.PREVIEW_PLAYING, "preview_play_background_image", bitmapData);
-    if (t && bitmapData != null) {
+    if (disposeBitmap && bitmapData != null) {
       bitmapData.dispose();
     }
   }
-  setGetMoreMusicBackgroundImage(bitmapData, t = true) {
+  setGetMoreMusicBackgroundImage(bitmapData, disposeBitmap = true) {
     this.blitBackgroundImage(MusicInventoryStatusView.BUY_MORE, "get_more_music_background_image", bitmapData);
-    if (t && bitmapData != null) {
+    if (disposeBitmap && bitmapData != null) {
       bitmapData.dispose();
     }
   }
   createWindows() {
-    let e = this._widget.assets?.getAssetByName("playlisteditor_inventory_subwindow_play_preview");
-    let t = this._widget.windowManager?.buildFromXML(e?.content);
-    if (t != null) {
-      this._windows.add(MusicInventoryStatusView.PREVIEW_PLAYING, t);
-      this._previewPlayTrackName = t.getChildByName("preview_play_track_name");
-      this._previewPlayAuthorName = t.getChildByName("preview_play_author_name");
-      t.getChildByName("stop_preview_button")?.addEventListener(WindowMouseEvent.CLICK, this.onStopPreviewClicked);
+    let asset = this._widget.assets?.getAssetByName("playlisteditor_inventory_subwindow_play_preview");
+    let subWindow = this._widget.windowManager?.buildFromXML(asset?.content);
+    if (subWindow != null) {
+      this._windows.add(MusicInventoryStatusView.PREVIEW_PLAYING, subWindow);
+      this._previewPlayTrackName = subWindow.getChildByName("preview_play_track_name");
+      this._previewPlayAuthorName = subWindow.getChildByName("preview_play_author_name");
+      subWindow
+        .getChildByName("stop_preview_button")
+        ?.addEventListener(WindowMouseEvent.CLICK, this.onStopPreviewClicked);
       this.setPreviewPlayingBackgroundImage(
         this._widget.getImageGalleryAssetBitmap(PlayListEditorWidgetAssetsEnum.PREVIEW_BACKGROUND_LOADABLE_ASSET),
       );
-      this.assignAssetByNameToElement("jb_icon_disc", t.getChildByName("song_name_icon_bitmap"));
-      this.assignAssetByNameToElement("jb_icon_composer", t.getChildByName("author_name_icon_bitmap"));
+      this.assignAssetByNameToElement("jb_icon_disc", subWindow.getChildByName("song_name_icon_bitmap"));
+      this.assignAssetByNameToElement("jb_icon_composer", subWindow.getChildByName("author_name_icon_bitmap"));
     }
-    e = this._widget.assets?.getAssetByName("playlisteditor_inventory_subwindow_get_more_music");
-    t = this._widget.windowManager?.buildFromXML(e?.content);
-    if (t != null) {
-      this._windows.add(MusicInventoryStatusView.BUY_MORE, t);
-      t.getChildByName("open_catalog_button")?.addEventListener(
-        WindowMouseEvent.CLICK,
-        this.onOpenCatalogButtonClicked,
-      );
+    asset = this._widget.assets?.getAssetByName("playlisteditor_inventory_subwindow_get_more_music");
+    subWindow = this._widget.windowManager?.buildFromXML(asset?.content);
+    if (subWindow != null) {
+      this._windows.add(MusicInventoryStatusView.BUY_MORE, subWindow);
+      subWindow
+        .getChildByName("open_catalog_button")
+        ?.addEventListener(WindowMouseEvent.CLICK, this.onOpenCatalogButtonClicked);
       this.setGetMoreMusicBackgroundImage(
         this._widget.getImageGalleryAssetBitmap(
           PlayListEditorWidgetAssetsEnum.GET_MORE_MUSIC_BACKGROUND_LOADABLE_ASSET,
@@ -87,23 +88,23 @@ var MusicInventoryStatusView = class MusicInventoryStatusView {
       );
     }
   }
-  blitBackgroundImage(e, t, bitmapData) {
-    let childByName = (this._windows.getValue(e) ?? null)?.getChildByName(t);
+  blitBackgroundImage(viewName, elementName, bitmapData) {
+    let childByName = (this._windows.getValue(viewName) ?? null)?.getChildByName(elementName);
     if (childByName == null || bitmapData == null) return;
     let bitmapData2 = new BitmapData(childByName.width, childByName.height, false, 4294967295);
     bitmapData2.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(0, 0));
     childByName.bitmap = bitmapData2;
   }
-  assignAssetByNameToElement(e, bitmapWrapperController) {
-    let content = this._widget.assets?.getAssetByName(e)?.content;
+  assignAssetByNameToElement(assetName, bitmapWrapperController) {
+    let content = this._widget.assets?.getAssetByName(assetName)?.content;
     if (bitmapWrapperController != null && content != null) {
       bitmapWrapperController.bitmap = content.clone();
     }
   }
-  onOpenCatalogButtonClicked = __name((e) => {
+  onOpenCatalogButtonClicked = __name((event) => {
     this._widget.openSongDiskShopCataloguePage();
   }, "onOpenCatalogButtonClicked");
-  onStopPreviewClicked = __name((e) => {
+  onStopPreviewClicked = __name((event) => {
     this._widget.stopUserSong();
   }, "onStopPreviewClicked");
 };

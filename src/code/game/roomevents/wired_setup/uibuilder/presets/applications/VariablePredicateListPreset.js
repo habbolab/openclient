@@ -1,22 +1,22 @@
 var VariablePredicateListPreset = class VariablePredicateListPreset extends WiredUIPreset {
-  constructor(t, r, a, claimedSourceId, o, r81689d722ae387) {
-    super(t, r, a);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle, claimedSourceId, o, r81689d722ae387) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
     this._claimedSourceId = claimedSourceId;
     this._r81689d722ae387 = r81689d722ae387;
     let textParam = new TextParam(TextParam.MODE_MULTILINE);
-    textParam.textColor = a.softTextColor;
-    this._hint = r.createText(r81689d722ae387, textParam);
-    this._counter = r.createText("", new TextParam(TextParam.MODE_STRETCH));
+    textParam.textColor = wiredStyle.softTextColor;
+    this._hint = presetManager.createText(r81689d722ae387, textParam);
+    this._counter = presetManager.createText("", new TextParam(TextParam.MODE_STRETCH));
     this._rows = [
-      r._rb221244412ad14(claimedSourceId, o, this._rdc463d5cad5d6c(0)),
-      r._rb221244412ad14(claimedSourceId + 4, o, this._rdc463d5cad5d6c(1)),
-      r._rb221244412ad14(claimedSourceId + 8, o, this._rdc463d5cad5d6c(2)),
+      presetManager._rb221244412ad14(claimedSourceId, o, this._rdc463d5cad5d6c(0)),
+      presetManager._rb221244412ad14(claimedSourceId + 4, o, this._rdc463d5cad5d6c(1)),
+      presetManager._rb221244412ad14(claimedSourceId + 8, o, this._rdc463d5cad5d6c(2)),
     ];
-    this._r9ae7b73cff2da1 = r.createButton(
+    this._r9ae7b73cff2da1 = presetManager.createButton(
       "${wiredfurni.context_menu.conditions.add}",
       this._rf083df82c7bf3f.bind(this),
     );
-    this._content = r.createSimpleListView(true, [
+    this._content = presetManager.createSimpleListView(true, [
       this._hint,
       this._rows[0],
       this._rows[1],
@@ -26,7 +26,7 @@ var VariablePredicateListPreset = class VariablePredicateListPreset extends Wire
     this._content.spacing = 5;
     let sectionParam = new SectionParam();
     sectionParam.addHeaderOption(this._counter);
-    this._section = r.createSection(o, this._content, sectionParam);
+    this._section = presetManager.createSection(o, this._content, sectionParam);
     this.refresh();
   }
   static {
@@ -44,68 +44,68 @@ var VariablePredicateListPreset = class VariablePredicateListPreset extends Wire
       this._rows[i].init(t, 1 + (this._claimedSourceId / 2 + i * 2) * 7);
     this.refresh();
   }
-  condition(t) {
-    return this._rows[t];
+  condition(index) {
+    return this._rows[index];
   }
   _r47b8971a9a2a3e(t) {
     for (let r of this._rows) r._r47b8971a9a2a3e(t);
   }
   get validationError() {
-    for (let t of this._rows) {
-      let validationError = t.validationError;
+    for (let row of this._rows) {
+      let validationError = row.validationError;
       if (validationError != null) return validationError;
     }
     return null;
   }
   _rf083df82c7bf3f() {
     for (let i = 0; i < VariablePredicateListPreset._r3e285c48db3d99; i++) {
-      let r = this._rows[i];
-      if (!r.enabled) {
-        r.reset();
-        r.enabled = true;
+      let row = this._rows[i];
+      if (!row.enabled) {
+        row.reset();
+        row.enabled = true;
         this.refresh();
         this._r11d78ba396a65d(i);
         this._roomEvents.wiredCtrl.resizeFrame();
-        r.open();
+        row.open();
         return;
       }
     }
   }
-  _rdc463d5cad5d6c(t) {
+  _rdc463d5cad5d6c(index) {
     return () => {
-      this._rows[t].reset();
+      this._rows[index].reset();
       this.refresh();
-      this._r11d78ba396a65d(t);
+      this._r11d78ba396a65d(index);
       this._roomEvents.wiredCtrl.resizeFrame();
     };
   }
-  _r11d78ba396a65d(t) {
-    let r = this._claimedSourceId + t * 4;
-    this._roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, r);
-    this._roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, r + 1);
+  _r11d78ba396a65d(index) {
+    let sourceId = this._claimedSourceId + index * 4;
+    this._roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, sourceId);
+    this._roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, sourceId + 1);
   }
   refresh() {
-    let t = 0;
-    for (let r of this._rows) {
-      r.visible = r.enabled;
-      if (r.enabled) {
-        t++;
+    let count = 0;
+    for (let row of this._rows) {
+      row.visible = row.enabled;
+      if (row.enabled) {
+        count++;
       }
     }
-    this._r9ae7b73cff2da1.visible = t < VariablePredicateListPreset._r3e285c48db3d99;
-    this._hint.text = t === 0 ? this._r81689d722ae387 : "${wiredfurni.context_menu.conditions.all}";
+    this._r9ae7b73cff2da1.visible = count < VariablePredicateListPreset._r3e285c48db3d99;
+    this._hint.text = count === 0 ? this._r81689d722ae387 : "${wiredfurni.context_menu.conditions.all}";
     this._counter.text = this.localizations.getLocalizationWithParams(
       "wiredfurni.context_menu.conditions.count",
       "",
       "count",
-      String(t),
+      String(count),
       "max",
       String(VariablePredicateListPreset._r3e285c48db3d99),
     );
     this._section.resize();
   }
   close() {
-    for (let t of this._rows) t.close();
+    for (let row of this._rows) row.close();
   }
   get window() {
     return this._section.window;
@@ -113,9 +113,9 @@ var VariablePredicateListPreset = class VariablePredicateListPreset extends Wire
   get childPresets() {
     return [this._section];
   }
-  resizeToWidth(t) {
-    super.resizeToWidth(t);
-    this._section.resizeToWidth(t);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._section.resizeToWidth(width);
   }
   dispose() {
     if (!this.disposed) {

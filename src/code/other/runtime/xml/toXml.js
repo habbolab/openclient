@@ -1,10 +1,14 @@
-function toXml(i) {
-  if (typeof i == "string") {
-    let t = i.length === 0 ? null : parseXmlElement(i);
-    t?.remove();
-    return new XML(t);
+function toXml(source) {
+  if (typeof source == "string") {
+    let element = source.length === 0 ? null : parseXmlElement(source);
+    element?.remove();
+    return new XML(element);
   }
-  let e = coerceToXml(i);
-  return e instanceof XML ? e.clone() : typeof e == "string" ? new XML(parseXmlElement(e)) : new XML(null);
+  let coerced = coerceToXml(source);
+  return coerced instanceof XML
+    ? coerced.clone()
+    : typeof coerced == "string"
+      ? new XML(parseXmlElement(coerced))
+      : new XML(null);
 }
 __name(toXml, "toXml");

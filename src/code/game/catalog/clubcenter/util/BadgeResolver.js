@@ -15,17 +15,17 @@ var BadgeResolver = class BadgeResolver {
     "HC4",
     "HC5",
   ];
-  static resolveClubBadgeId(e) {
-    let t = null;
-    for (let r of BadgeResolver.CLUB_BADGES)
-      if (e.indexOf(r) > -1) {
-        t = r;
+  static resolveClubBadgeId(badgeIds) {
+    let resolvedBadge = null;
+    for (let clubBadge of BadgeResolver.CLUB_BADGES)
+      if (badgeIds.indexOf(clubBadge) > -1) {
+        resolvedBadge = clubBadge;
       }
-    return t;
+    return resolvedBadge;
   }
-  static resolveBadgeBitmap(e, callback, sessionDataManager) {
-    if (e == null || sessionDataManager == null) return null;
-    let badgeImage = sessionDataManager.requestBadgeImage(e);
+  static resolveBadgeBitmap(badgeId, callback, sessionDataManager) {
+    if (badgeId == null || sessionDataManager == null) return null;
+    let badgeImage = sessionDataManager.requestBadgeImage(badgeId);
     if (badgeImage == null && callback != null) {
       sessionDataManager.events.addEventListener?.(BadgeImageReadyEvent.BADGE_READY, callback);
     }

@@ -20,64 +20,65 @@ var GroupDetailsView = class {
       this._disposed = true;
     }
   }
-  update(e, t) {
-    this.groupName.caption = e.groupName;
-    this.description.caption = e.description;
+  update(groupDetails, canDelete) {
+    this.groupName.caption = groupDetails.groupName;
+    this.description.caption = groupDetails.description;
     this.description.visible = this.description.caption.length > 0;
-    this._rbbbe17c28758d4.caption = "${groups.detail.type." + e.type + "}";
-    this._r2fbbb098b4c428.visible = e.membersCanDecorate;
+    this._rbbbe17c28758d4.caption = "${groups.detail.type." + groupDetails.type + "}";
+    this._r2fbbb098b4c428.visible = groupDetails.membersCanDecorate;
     let localization = this._manager.localization;
     this._r4ff3c75e3729cc.caption = localization.getLocalizationWithParams(
       "groups.detail.created",
       "",
       "date",
-      e.creationDate,
+      groupDetails.creationDate,
     );
-    this.ownerName.caption = e.ownerName;
-    this._r125fbc5b606819.visible = e.ownerName.length > 0;
-    this._r125fbc5b606819.toolTipCaption = e.ownerName;
+    this.ownerName.caption = groupDetails.ownerName;
+    this._r125fbc5b606819.visible = groupDetails.ownerName.length > 0;
+    this._r125fbc5b606819.toolTipCaption = groupDetails.ownerName;
     let widget = this._rc1a214228965e1.widget;
-    widget.badgeId = e.badgeCode;
-    widget.groupId = e.groupId;
-    this._r0ef66379b7db6f.visible = e.roomId > -1;
-    this._rf70e53fc7f80f5.visible = e.isGuild && (e.isOwner || e.isAdmin);
-    this._r11f2e848750756.visible = e.joiningAllowed;
-    this._r88c5cd95b3a6df.visible = e.requestMembershipAllowed;
+    widget.badgeId = groupDetails.badgeCode;
+    widget.groupId = groupDetails.groupId;
+    this._r0ef66379b7db6f.visible = groupDetails.roomId > -1;
+    this._rf70e53fc7f80f5.visible = groupDetails.isGuild && (groupDetails.isOwner || groupDetails.isAdmin);
+    this._r11f2e848750756.visible = groupDetails.joiningAllowed;
+    this._r88c5cd95b3a6df.visible = groupDetails.requestMembershipAllowed;
     this._r78446114aff017.visible =
-      e.status === HabboGroupDetailsData.STATUS_NOT_MEMBER && e.type === HabboGroupDetailsData.TYPE_PRIVATE;
+      groupDetails.status === HabboGroupDetailsData.STATUS_NOT_MEMBER &&
+      groupDetails.type === HabboGroupDetailsData.TYPE_PRIVATE;
     this._r0ec5396ab851ab(false);
     this._r752b05f5bffb75.caption = localization.getLocalizationWithParams(
       "groups.members",
       "",
       "count",
-      String(e.totalMembers),
+      String(groupDetails.totalMembers),
     );
-    WindowUtils.disableSection(this._r5524f298379d5d, !e.hasBoard);
-    this._r606b31685f4a3e.visible = e.pendingMemberCount > 0;
+    WindowUtils.disableSection(this._r5524f298379d5d, !groupDetails.hasBoard);
+    this._r606b31685f4a3e.visible = groupDetails.pendingMemberCount > 0;
     this._r902de41ebd2181.caption = localization.getLocalizationWithParams(
       "groups.detail.pending",
       "",
       "count",
-      String(e.pendingMemberCount),
+      String(groupDetails.pendingMemberCount),
     );
-    this._rf543dac7ad27ca.visible = e.leaveAllowed;
-    this.deleteButton.visible = t;
-    this._r8fbda5362a5179.visible = e.isGuild && e.isOwner;
-    this._r587d23747015e1.assetUri = e.isOwner
+    this._rf543dac7ad27ca.visible = groupDetails.leaveAllowed;
+    this.deleteButton.visible = canDelete;
+    this._r8fbda5362a5179.visible = groupDetails.isGuild && groupDetails.isOwner;
+    this._r587d23747015e1.assetUri = groupDetails.isOwner
       ? "newnavigator_icon_group_owner"
-      : e.isAdmin
+      : groupDetails.isAdmin
         ? "newnavigator_icon_group_admin"
         : "group_groups_small_icon";
-    if (e.isOwner) {
+    if (groupDetails.isOwner) {
       this._r86549eb40ac888.caption = "${groups.detail.role.owner}";
     } else {
-      if (e.isAdmin) {
+      if (groupDetails.isAdmin) {
         this._r86549eb40ac888.caption = "${groups.detail.role.admin}";
       } else {
-        if (e.status === HabboGroupDetailsData.STATUS_MEMBER) {
+        if (groupDetails.status === HabboGroupDetailsData.STATUS_MEMBER) {
           this._r86549eb40ac888.caption = "${groups.detail.role.member}";
         } else {
-          if (e.status === HabboGroupDetailsData.STATUS_PENDING) {
+          if (groupDetails.status === HabboGroupDetailsData.STATUS_PENDING) {
             this._r86549eb40ac888.caption = "${group.membershippending}";
           } else {
             this._r86549eb40ac888.caption = "${groups.detail.not_member}";
@@ -86,9 +87,9 @@ var GroupDetailsView = class {
       }
     }
   }
-  _r0ec5396ab851ab(e) {
-    WindowUtils.disableSection(this._r11f2e848750756, e);
-    WindowUtils.disableSection(this._r88c5cd95b3a6df, e);
+  _r0ec5396ab851ab(disabled) {
+    WindowUtils.disableSection(this._r11f2e848750756, disabled);
+    WindowUtils.disableSection(this._r88c5cd95b3a6df, disabled);
   }
   get groupName() {
     return this._window.findChildByName("group_name");

@@ -65,9 +65,9 @@ var MysteryBoxToolbarExtension = class MysteryBoxToolbarExtension {
     this._handler = null;
     this._disposed = true;
   }
-  windowProcedure = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK)
-      switch (e.target?.name) {
+  windowProcedure = __name((windowEvent, windowModel) => {
+    if (windowEvent.type === WindowMouseEvent.CLICK)
+      switch (windowEvent.target?.name) {
         case "minimize_region":
           this.setMinimised(true);
           break;
@@ -82,43 +82,43 @@ var MysteryBoxToolbarExtension = class MysteryBoxToolbarExtension {
           break;
       }
   }, "windowProcedure");
-  setKeyColors(e, t) {
+  setKeyColors(boxColor, keyColor) {
     if (this._window == null) return;
-    let r = e !== "";
-    this._window.findChildByName("box_colour").visible = r;
-    this._window.findChildByName("box_overlay").visible = r;
-    this._window.findChildByName("small_box").visible = r && this.minimised;
-    this._window.findChildByName("box_region").toolTipCaption = r
-      ? `\${mysterybox.tracker.box.${e.toLowerCase()}}`
+    let hasBox = boxColor !== "";
+    this._window.findChildByName("box_colour").visible = hasBox;
+    this._window.findChildByName("box_overlay").visible = hasBox;
+    this._window.findChildByName("small_box").visible = hasBox && this.minimised;
+    this._window.findChildByName("box_region").toolTipCaption = hasBox
+      ? `\${mysterybox.tracker.box.${boxColor.toLowerCase()}}`
       : "";
-    if (r) {
-      let s = MysteryBoxToolbarExtension.KEY_COLORS.get(e.toLowerCase()) ?? 0;
+    if (hasBox) {
+      let s = MysteryBoxToolbarExtension.KEY_COLORS.get(boxColor.toLowerCase()) ?? 0;
       this._window.findChildByName("box_colour").color = s;
       this._window.findChildByName("small_box").color = s;
     }
-    let a = t !== "";
-    this._window.findChildByName("key_colour").visible = a;
-    this._window.findChildByName("key_overlay").visible = a;
-    this._window.findChildByName("small_key").visible = a && this.minimised;
-    this._window.findChildByName("key_region").toolTipCaption = a
-      ? `\${mysterybox.tracker.key.${t.toLowerCase()}}`
+    let hasKey = keyColor !== "";
+    this._window.findChildByName("key_colour").visible = hasKey;
+    this._window.findChildByName("key_overlay").visible = hasKey;
+    this._window.findChildByName("small_key").visible = hasKey && this.minimised;
+    this._window.findChildByName("key_region").toolTipCaption = hasKey
+      ? `\${mysterybox.tracker.key.${keyColor.toLowerCase()}}`
       : "";
-    if (a) {
-      let s = MysteryBoxToolbarExtension.KEY_COLORS.get(t.toLowerCase()) ?? 0;
+    if (hasKey) {
+      let s = MysteryBoxToolbarExtension.KEY_COLORS.get(keyColor.toLowerCase()) ?? 0;
       this._window.findChildByName("key_colour").color = s;
       this._window.findChildByName("small_key").color = s;
     }
   }
-  onKeysUpdated = __name((e) => {
-    this.setKeyColors(e.boxColor, e.keyColor);
+  onKeysUpdated = __name((event) => {
+    this.setKeyColors(event.boxColor, event.keyColor);
   }, "onKeysUpdated");
   get minimised() {
     return this._handler?.container?.config?.getBoolean(MysteryBoxToolbarExtension.MINIMISED_CONFIG_KEY) ?? false;
   }
-  setMinimised(e) {
+  setMinimised(minimised) {
     let container = this._handler?.container;
     if (!(container == null || this._window == null)) {
-      if (e) {
+      if (minimised) {
         this._window.findChildByName("minimize_region").visible = false;
         this._window.findChildByName("maximize_region").visible = true;
         this._window.findChildByName("small_box").visible =
@@ -133,7 +133,7 @@ var MysteryBoxToolbarExtension = class MysteryBoxToolbarExtension {
         this._window.findChildByName("small_key").visible = false;
         this._window.height = 137;
       }
-      container.config?.setProperty(MysteryBoxToolbarExtension.MINIMISED_CONFIG_KEY, String(e));
+      container.config?.setProperty(MysteryBoxToolbarExtension.MINIMISED_CONFIG_KEY, String(minimised));
     }
   }
 };

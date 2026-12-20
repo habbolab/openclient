@@ -3,12 +3,12 @@ var NewUserExperienceGetGiftsMessageComposer = class {
     __name(this, "NewUserExperienceGetGiftsMessageComposer");
   }
   _array = [];
-  constructor(e) {
-    this._array.push(e.length * 3);
-    for (let t of e) {
-      this._array.push(t.dayIndex);
-      this._array.push(t.stepIndex);
-      this._array.push(t.giftIndex);
+  constructor(gifts) {
+    this._array.push(gifts.length * 3);
+    for (let gift of gifts) {
+      this._array.push(gift.dayIndex);
+      this._array.push(gift.stepIndex);
+      this._array.push(gift.giftIndex);
     }
   }
   get disposed() {

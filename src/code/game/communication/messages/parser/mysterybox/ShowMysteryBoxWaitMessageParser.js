@@ -5,7 +5,7 @@ var ShowMysteryBoxWaitMessageParser = class {
   flush() {
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     return true;
   }
 };

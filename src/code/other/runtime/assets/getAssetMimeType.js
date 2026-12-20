@@ -1,4 +1,4 @@
-function getAssetMimeType(i) {
-  return i.declaration?.mimeType ?? "application/octet-stream";
+function getAssetMimeType(asset) {
+  return asset.declaration?.mimeType ?? "application/octet-stream";
 }
 __name(getAssetMimeType, "getAssetMimeType");

@@ -51,8 +51,8 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
   get debugText() {
     return null;
   }
-  init(t) {
-    this._suggestedLoginActions = t ?? [];
+  init(suggestedLoginActions) {
+    this._suggestedLoginActions = suggestedLoginActions ?? [];
     this.stage?.addEventListener(FlashEvent.RESIZE, this.onStageResize);
     this._background = new HcOnboardingBackground();
     this.addChild(this._background);
@@ -127,14 +127,18 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
   setHcVisibility(showHcItems) {
     this._showHcItems = showHcItems;
   }
-  getLocalization(t, r = null) {
-    return this._localizationManager == null ? (r ?? t) : this._localizationManager.getLocalization(t, r ?? t);
+  getLocalization(key, defaultValue = null) {
+    return this._localizationManager == null
+      ? (defaultValue ?? key)
+      : this._localizationManager.getLocalization(key, defaultValue ?? key);
   }
-  getProperty(t, r = null) {
-    return this._localizationManager == null ? (r ?? "") : this._localizationManager.getProperty(t) || r || "";
+  getProperty(key, defaultValue = null) {
+    return this._localizationManager == null
+      ? (defaultValue ?? "")
+      : this._localizationManager.getProperty(key) || defaultValue || "";
   }
-  showErrorMessage(t) {
-    let textField = LoaderUI.createTextField(t, 9, 16777215, true);
+  showErrorMessage(message) {
+    let textField = LoaderUI.createTextField(message, 9, 16777215, true);
     let balloon = LoaderUI.createBalloon(textField.width + 30, textField.height + 17, -1, true, 11411485);
     LoaderUI.addEtching(textField);
     if (this._errorBalloon != null && this._mainSprite?.contains(this._errorBalloon)) {
@@ -179,8 +183,8 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
     this._nameChangeCompleted = nameChangeCompleted;
     this._avatarEditor?.nameChangeCompleted(nameChangeCompleted);
   }
-  showHideButtons(t) {
-    this._avatarEditor?.showHideButtons(t);
+  showHideButtons(nameIsCorrect) {
+    this._avatarEditor?.showHideButtons(nameIsCorrect);
   }
   showPickRoomHeader() {
     if (this._headerTextField != null) {
@@ -206,7 +210,7 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
   get isRoomPickingNeeded() {
     return this._suggestedLoginActions.includes(OnBoardingHcFlow.NEW_ROOM_SELECT);
   }
-  onStageResize = __name((t) => {
+  onStageResize = __name((event) => {
     if (!this._previewerDisposed) {
       this.layoutMainElements();
     }
@@ -236,13 +240,13 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
       this._headerTextField = textField;
     }
     if (this._mainSprite == null) return;
-    let t = this._mainSprite.width + 20;
-    if ((this.stage?.stageWidth ?? 0) > t) {
-      let r = Math.trunc(((this.stage?.stageWidth ?? 0) - t) / 2);
-      if (r < OnBoardingHcFlow.MAIN_AREA_MARGIN) {
-        r = OnBoardingHcFlow.MAIN_AREA_MARGIN;
+    let requiredWidth = this._mainSprite.width + 20;
+    if ((this.stage?.stageWidth ?? 0) > requiredWidth) {
+      let mainSpriteX = Math.trunc(((this.stage?.stageWidth ?? 0) - requiredWidth) / 2);
+      if (mainSpriteX < OnBoardingHcFlow.MAIN_AREA_MARGIN) {
+        mainSpriteX = OnBoardingHcFlow.MAIN_AREA_MARGIN;
       }
-      this._mainSprite.x = r;
+      this._mainSprite.x = mainSpriteX;
     } else this._mainSprite.x = OnBoardingHcFlow.MAIN_AREA_MARGIN;
     if (this._avatarEditor != null) {
       this._avatarEditor.x = OnBoardingHcFlow.MAIN_AREA_MARGIN;

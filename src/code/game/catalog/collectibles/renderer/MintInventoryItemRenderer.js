@@ -1,6 +1,6 @@
 var MintInventoryItemRenderer = class extends AbstractCollectibleItemRenderer {
-  constructor(collectiblesController, collectiblesProductItem, a, mintInventoryListWidget, o) {
-    super(collectiblesController, new MintableItemWrapper(collectiblesProductItem, o), a);
+  constructor(collectiblesController, collectiblesProductItem, clickTarget, mintInventoryListWidget, amount) {
+    super(collectiblesController, new MintableItemWrapper(collectiblesProductItem, amount), clickTarget);
     this._mintInventoryListWidget = mintInventoryListWidget;
     this.refreshVisuals();
   }

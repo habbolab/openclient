@@ -37,8 +37,8 @@ var IssueBrowser = class IssueBrowser {
       this._activeIssueView.update();
     }
   }
-  createWindow(e) {
-    let assetByName = this._assets.getAssetByName(e);
+  createWindow(assetName) {
+    let assetByName = this._assets.getAssetByName(assetName);
     return assetByName == null || assetByName.content == null
       ? null
       : this._windowManager.buildFromXML(assetByName.content);
@@ -79,8 +79,8 @@ var IssueBrowser = class IssueBrowser {
     }
     this.selectView(IssueBrowser.OPEN_ISSUES);
   }
-  selectView(e) {
-    let view = this.getView(e);
+  selectView(viewName) {
+    let view = this.getView(viewName);
     if (this._activeIssueView !== view) {
       if (this._activeIssueView != null) {
         this._activeIssueView.visible = false;
@@ -93,8 +93,8 @@ var IssueBrowser = class IssueBrowser {
         this._activeIssueView.update());
     }
   }
-  getView(e) {
-    switch (e) {
+  getView(viewName) {
+    switch (viewName) {
       case IssueBrowser.MY_ISSUES:
         return this._myIssuesView;
       case IssueBrowser.OPEN_ISSUES:
@@ -105,9 +105,9 @@ var IssueBrowser = class IssueBrowser {
         return null;
     }
   }
-  onTabSelected = __name((e) => {
-    if (e.window != null) {
-      this.selectView(e.window.name);
+  onTabSelected = __name((event) => {
+    if (event.window != null) {
+      this.selectView(event.window.name);
     }
   }, "onTabSelected");
   onClose = __name(() => {

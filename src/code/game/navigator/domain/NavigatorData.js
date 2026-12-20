@@ -211,9 +211,9 @@ var NavigatorData = class {
   set categories(allCategories) {
     this._allCategories = allCategories;
     this._visibleCategories = [];
-    for (let t of this._allCategories)
-      if (t.visible) {
-        this._visibleCategories.push(t);
+    for (let category of this._allCategories)
+      if (category.visible) {
+        this._visibleCategories.push(category);
       }
   }
   get allCategories() {
@@ -222,16 +222,16 @@ var NavigatorData = class {
   get visibleCategories() {
     return this._visibleCategories;
   }
-  getCategoryById(e) {
-    for (let t of this._allCategories) if (t.nodeId === e) return t;
+  getCategoryById(nodeId) {
+    for (let category of this._allCategories) if (category.nodeId === nodeId) return category;
     return null;
   }
   set eventCategories(allEventCategories) {
     this._allEventCategories = allEventCategories;
     this._visibleEventCategories = [];
-    for (let t of this._allEventCategories)
-      if (t.visible) {
-        this._visibleEventCategories.push(t);
+    for (let category of this._allEventCategories)
+      if (category.visible) {
+        this._visibleEventCategories.push(category);
       }
   }
   get allEventCategories() {
@@ -240,19 +240,19 @@ var NavigatorData = class {
   get visibleEventCategories() {
     return this._visibleEventCategories;
   }
-  getEventCategoryById(e) {
-    for (let t of this._allEventCategories) if (t.categoryId === e) return t;
+  getEventCategoryById(categoryId) {
+    for (let category of this._allEventCategories) if (category.categoryId === categoryId) return category;
     return null;
   }
   onFavourites(favouritesMessageParser) {
     this._favouriteLimit = favouritesMessageParser.limit;
     this._favouriteCount = favouritesMessageParser.favouriteRoomIds.length;
     this._favouritesByRoomId = new Map();
-    for (let t of favouritesMessageParser.favouriteRoomIds) this._favouritesByRoomId.set(t, "yes");
+    for (let roomId of favouritesMessageParser.favouriteRoomIds) this._favouritesByRoomId.set(roomId, "yes");
   }
-  favouriteChanged(e, t) {
-    this._favouritesByRoomId.set(e, t ? "yes" : null);
-    this._favouriteCount += t ? 1 : -1;
+  favouriteChanged(roomId, isFavourite) {
+    this._favouritesByRoomId.set(roomId, isFavourite ? "yes" : null);
+    this._favouriteCount += isFavourite ? 1 : -1;
   }
   isCurrentRoomFavourite() {
     let flatId = this._enteredGuestRoom?.flatId ?? -1;
@@ -261,14 +261,14 @@ var NavigatorData = class {
   isCurrentRoomHome() {
     return this._enteredGuestRoom == null ? false : this._homeRoomId === this._enteredGuestRoom.flatId;
   }
-  isRoomFavourite(e) {
-    return this._favouritesByRoomId.get(e) != null;
+  isRoomFavourite(roomId) {
+    return this._favouritesByRoomId.get(roomId) != null;
   }
   isFavouritesFull() {
     return this._favouriteCount >= this._favouriteLimit;
   }
-  isRoomHome(e) {
-    return e === this._homeRoomId;
+  isRoomHome(roomId) {
+    return roomId === this._homeRoomId;
   }
   startLoading() {
     this._loading = true;

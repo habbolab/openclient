@@ -3,10 +3,10 @@ var UserUpdateMessageData = class {
     __name(this, "UserUpdateMessageData");
   }
   constructor(
-    e,
-    t,
-    r,
-    a,
+    id,
+    x,
+    y,
+    z,
     localZ,
     dir,
     dirHead,
@@ -21,10 +21,10 @@ var UserUpdateMessageData = class {
     r4bf070f206f77c,
   ) {
     this._r4bf070f206f77c = r4bf070f206f77c;
-    this._id = e;
-    this._x = t;
-    this._y = r;
-    this._z = a;
+    this._id = id;
+    this._x = x;
+    this._y = y;
+    this._z = z;
     this._localZ = localZ;
     this._dir = dir;
     this._dirHead = dirHead;

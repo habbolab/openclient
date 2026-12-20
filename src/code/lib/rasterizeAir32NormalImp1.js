@@ -1,238 +1,240 @@
 var ___ar = Object.freeze([0.125, 0.375, 0.625, 0.875]);
-function rasterizeAir32NormalImp1(
-  i,
-  { sampleMasks: e, width: t, height: r, originX: a, baselineY: s, size: o, emSquare: d },
-) {
-  validateRasterArguments(i, { sampleMasks: e, width: t, height: r, originX: a, baselineY: s, size: o, emSquare: d });
+function rasterizeAir32NormalImp1(i, { sampleMasks, width, height, originX, baselineY, size, emSquare }) {
+  validateRasterArguments(i, { sampleMasks, width, height, originX, baselineY, size, emSquare });
   if (i.pathType !== 0) throw new RangeError("exact AIR32 NORMAL rasterization currently supports filled IMP1 paths");
-  let f = (20 * (o / d)) / i.normalizationFactor;
-  let l = transformLineCommands(i, a, s, f);
-  if (l.length === 0) return e;
-  let { firstX: b, lastX: _, firstY: u, lastY: p } = rasterBounds(l, t, r);
-  for (let i = u; i < p; i++)
-    for (let j = b; j < _; j++) {
-      let w = 0;
-      let I = 1;
-      for (let C of ___ar) {
-        let W = i + C;
-        for (let T of ___ar) {
-          if (hasNonZeroWinding(l, j + T, W)) {
-            w |= I;
+  let scale = (20 * (size / emSquare)) / i.normalizationFactor;
+  let lines = transformLineCommands(i, originX, baselineY, scale);
+  if (lines.length === 0) return sampleMasks;
+  let { firstX, lastX, firstY, lastY } = rasterBounds(lines, width, height);
+  for (let i = firstY; i < lastY; i++)
+    for (let j = firstX; j < lastX; j++) {
+      let mask = 0;
+      let bit = 1;
+      for (let sampleOffsetY of ___ar) {
+        let y = i + sampleOffsetY;
+        for (let sampleOffsetX of ___ar) {
+          if (hasNonZeroWinding(lines, j + sampleOffsetX, y)) {
+            mask |= bit;
           }
-          I <<= 1;
+          bit <<= 1;
         }
       }
-      e[i * t + j] |= w;
+      sampleMasks[i * width + j] |= mask;
     }
-  return e;
+  return sampleMasks;
 }
 __name(rasterizeAir32NormalImp1, "rasterizeAir32NormalImp1");
-function rasterizeAirLowNormalImp1(
-  i,
-  { coverage: e, width: t, height: r, originX: a, baselineY: s, size: o, emSquare: d },
-) {
-  validateLowRasterArguments(i, { coverage: e, width: t, height: r, originX: a, baselineY: s, size: o, emSquare: d });
+function rasterizeAirLowNormalImp1(i, { coverage, width, height, originX, baselineY, size, emSquare }) {
+  validateLowRasterArguments(i, { coverage, width, height, originX, baselineY, size, emSquare });
   validateLineOnlyImp1(i);
-  let f = (20 * (o / d)) / i.normalizationFactor;
-  let l = transformLineCommands(i, a, s, f);
-  if (l.length === 0) return e;
-  let { firstX: b, lastX: _, firstY: u, lastY: p } = rasterBounds(l, t, r);
-  for (let i = u; i < p; i++) {
-    let v = i + 0.5;
-    for (let j = b; j < _; j++)
-      if (hasNonZeroWinding(l, j + 0.5, v)) {
-        e[i * t + j] = 255;
+  let scale = (20 * (size / emSquare)) / i.normalizationFactor;
+  let lines = transformLineCommands(i, originX, baselineY, scale);
+  if (lines.length === 0) return coverage;
+  let { firstX, lastX, firstY, lastY } = rasterBounds(lines, width, height);
+  for (let i = firstY; i < lastY; i++) {
+    let sampleY = i + 0.5;
+    for (let j = firstX; j < lastX; j++)
+      if (hasNonZeroWinding(lines, j + 0.5, sampleY)) {
+        coverage[i * width + j] = 255;
       }
   }
-  return e;
+  return coverage;
 }
 __name(rasterizeAirLowNormalImp1, "rasterizeAirLowNormalImp1");
-function normalSampleMaskCount(i) {
-  if (!Number.isSafeInteger(i) || i < 0 || i > 65535)
+function normalSampleMaskCount(mask) {
+  if (!Number.isSafeInteger(mask) || mask < 0 || mask > 65535)
     throw new RangeError("NORMAL sample mask must be an unsigned 16-bit integer");
-  let e = i;
-  e = e - ((e >>> 1) & 21845);
-  e = (e & 13107) + ((e >>> 2) & 13107);
-  e = (e + (e >>> 4)) & 3855;
-  return (e + (e >>> 8)) & 31;
+  let count = mask;
+  count = count - ((count >>> 1) & 21845);
+  count = (count & 13107) + ((count >>> 2) & 13107);
+  count = (count + (count >>> 4)) & 3855;
+  return (count + (count >>> 8)) & 31;
 }
 __name(normalSampleMaskCount, "normalSampleMaskCount");
-function transformLineCommands(i, e, t, r) {
-  let a = [];
-  let s = null;
-  for (let o of i.commands) {
-    let d = { x: e + (o.x - i.referenceX) * r, y: t + (i.referenceY - o.y) * r };
-    if (o.opcode === 0) {
-      s = d;
+function transformLineCommands(glyph, originX, baselineY, scale) {
+  let lines = [];
+  let start = null;
+  for (let command of glyph.commands) {
+    let point = {
+      x: originX + (command.x - glyph.referenceX) * scale,
+      y: baselineY + (glyph.referenceY - command.y) * scale,
+    };
+    if (command.opcode === 0) {
+      start = point;
       continue;
     }
-    if (o.opcode === 2)
+    if (command.opcode === 2)
       throw new RangeError("exact AIR32 NORMAL rasterization currently requires line-only IMP1 outlines");
-    if (o.opcode !== 1) throw new RangeError(`unsupported IMP1 opcode ${o.opcode}`);
-    if (s === null) throw new Error("IMP1 line command precedes its move command");
-    a.push({ fromX: s.x, fromY: s.y, toX: d.x, toY: d.y });
-    s = d;
+    if (command.opcode !== 1) throw new RangeError(`unsupported IMP1 opcode ${command.opcode}`);
+    if (start === null) throw new Error("IMP1 line command precedes its move command");
+    lines.push({ fromX: start.x, fromY: start.y, toX: point.x, toY: point.y });
+    start = point;
   }
-  return a;
+  return lines;
 }
 __name(transformLineCommands, "transformLineCommands");
-function rasterBounds(i, e, t) {
-  let r = 1 / 0;
-  let a = -1 / 0;
-  let s = 1 / 0;
-  let o = -1 / 0;
-  for (let d of i) {
-    r = Math.min(r, d.fromX, d.toX);
-    a = Math.max(a, d.fromX, d.toX);
-    s = Math.min(s, d.fromY, d.toY);
-    o = Math.max(o, d.fromY, d.toY);
+function rasterBounds(lines, width, height) {
+  let minX = 1 / 0;
+  let maxX = -1 / 0;
+  let minY = 1 / 0;
+  let maxY = -1 / 0;
+  for (let line of lines) {
+    minX = Math.min(minX, line.fromX, line.toX);
+    maxX = Math.max(maxX, line.fromX, line.toX);
+    minY = Math.min(minY, line.fromY, line.toY);
+    maxY = Math.max(maxY, line.fromY, line.toY);
   }
   return {
-    firstX: Math.max(0, Math.floor(r) - 1),
-    lastX: Math.min(e, Math.ceil(a) + 1),
-    firstY: Math.max(0, Math.floor(s) - 1),
-    lastY: Math.min(t, Math.ceil(o) + 1),
+    firstX: Math.max(0, Math.floor(minX) - 1),
+    lastX: Math.min(width, Math.ceil(maxX) + 1),
+    firstY: Math.max(0, Math.floor(minY) - 1),
+    lastY: Math.min(height, Math.ceil(maxY) + 1),
   };
 }
 __name(rasterBounds, "rasterBounds");
-function hasNonZeroWinding(i, e, t) {
-  let r = 0;
-  for (let a of i) {
-    let s = a.toX - a.fromX;
-    let o = a.toY - a.fromY;
-    let d = s * (t - a.fromY) - (e - a.fromX) * o;
-    if (a.fromY <= t) {
-      if (a.toY > t && d > 0) {
-        r++;
+function hasNonZeroWinding(lines, x, y) {
+  let winding = 0;
+  for (let line of lines) {
+    let dx = line.toX - line.fromX;
+    let dy = line.toY - line.fromY;
+    let cross = dx * (y - line.fromY) - (x - line.fromX) * dy;
+    if (line.fromY <= y) {
+      if (line.toY > y && cross > 0) {
+        winding++;
       }
     } else {
-      if (a.toY <= t && d < 0) {
-        r--;
+      if (line.toY <= y && cross < 0) {
+        winding--;
       }
     }
   }
-  return r !== 0;
+  return winding !== 0;
 }
 __name(hasNonZeroWinding, "hasNonZeroWinding");
-function validateRasterArguments(i, e) {
+function validateRasterArguments(glyph, options) {
   if (
-    !i ||
-    !Array.isArray(i.commands) ||
-    !Number.isFinite(i.normalizationFactor) ||
-    i.normalizationFactor === 0 ||
-    !Number.isFinite(i.referenceX) ||
-    !Number.isFinite(i.referenceY)
+    !glyph ||
+    !Array.isArray(glyph.commands) ||
+    !Number.isFinite(glyph.normalizationFactor) ||
+    glyph.normalizationFactor === 0 ||
+    !Number.isFinite(glyph.referenceX) ||
+    !Number.isFinite(glyph.referenceY)
   )
     throw new TypeError("imp1 must be a parsed, normalized IMP1 glyph");
-  let { sampleMasks: t, width: r, height: a } = e;
+  let { sampleMasks, width, height } = options;
   if (
-    !(t instanceof Uint16Array) ||
-    !Number.isSafeInteger(r) ||
-    r <= 0 ||
-    !Number.isSafeInteger(a) ||
-    a <= 0 ||
-    t.length !== r * a
+    !(sampleMasks instanceof Uint16Array) ||
+    !Number.isSafeInteger(width) ||
+    width <= 0 ||
+    !Number.isSafeInteger(height) ||
+    height <= 0 ||
+    sampleMasks.length !== width * height
   )
     throw new TypeError("sampleMasks must be a width-by-height Uint16Array");
-  for (let s of ["originX", "baselineY", "size", "emSquare"])
-    if (!Number.isFinite(e[s])) throw new TypeError(`${s} must be finite`);
-  if (e.size <= 0 || e.emSquare <= 0) throw new RangeError("size and emSquare must be positive");
+  for (let key of ["originX", "baselineY", "size", "emSquare"])
+    if (!Number.isFinite(options[key])) throw new TypeError(`${key} must be finite`);
+  if (options.size <= 0 || options.emSquare <= 0) throw new RangeError("size and emSquare must be positive");
 }
 __name(validateRasterArguments, "validateRasterArguments");
-function validateLowRasterArguments(i, e) {
+function validateLowRasterArguments(glyph, options) {
   if (
-    !i ||
-    !Array.isArray(i.commands) ||
-    !Number.isFinite(i.normalizationFactor) ||
-    i.normalizationFactor === 0 ||
-    !Number.isFinite(i.referenceX) ||
-    !Number.isFinite(i.referenceY)
+    !glyph ||
+    !Array.isArray(glyph.commands) ||
+    !Number.isFinite(glyph.normalizationFactor) ||
+    glyph.normalizationFactor === 0 ||
+    !Number.isFinite(glyph.referenceX) ||
+    !Number.isFinite(glyph.referenceY)
   )
     throw new TypeError("imp1 must be a parsed, normalized IMP1 glyph");
-  let { coverage: t, width: r, height: a } = e;
+  let { coverage, width, height } = options;
   if (
-    !(t instanceof Uint8Array) ||
-    !Number.isSafeInteger(r) ||
-    r <= 0 ||
-    !Number.isSafeInteger(a) ||
-    a <= 0 ||
-    t.length !== r * a
+    !(coverage instanceof Uint8Array) ||
+    !Number.isSafeInteger(width) ||
+    width <= 0 ||
+    !Number.isSafeInteger(height) ||
+    height <= 0 ||
+    coverage.length !== width * height
   )
     throw new TypeError("coverage must be a width-by-height Uint8Array");
-  for (let s of ["originX", "baselineY", "size", "emSquare"])
-    if (!Number.isFinite(e[s])) throw new TypeError(`${s} must be finite`);
-  if (e.size <= 0 || e.emSquare <= 0) throw new RangeError("size and emSquare must be positive");
+  for (let key of ["originX", "baselineY", "size", "emSquare"])
+    if (!Number.isFinite(options[key])) throw new TypeError(`${key} must be finite`);
+  if (options.size <= 0 || options.emSquare <= 0) throw new RangeError("size and emSquare must be positive");
 }
 __name(validateLowRasterArguments, "validateLowRasterArguments");
-function validateLineOnlyImp1(i) {
-  if (i.pathType !== 0) throw new RangeError("exact AIR LOW NORMAL rasterization currently supports filled IMP1 paths");
+function validateLineOnlyImp1(glyph) {
+  if (glyph.pathType !== 0)
+    throw new RangeError("exact AIR LOW NORMAL rasterization currently supports filled IMP1 paths");
 }
 __name(validateLineOnlyImp1, "validateLineOnlyImp1");
-function createAir32RetainedBitmap(i, e) {
-  if (!Number.isSafeInteger(i) || i < 1 || !Number.isSafeInteger(e) || e < 1)
+function createAir32RetainedBitmap(width, height) {
+  if (!Number.isSafeInteger(width) || width < 1 || !Number.isSafeInteger(height) || height < 1)
     throw new RangeError("retained bitmap dimensions must be positive integers");
-  return new Uint8ClampedArray(i * e * 4);
+  return new Uint8ClampedArray(width * height * 4);
 }
 __name(createAir32RetainedBitmap, "createAir32RetainedBitmap");
-function compositeAir32RetainedCoverage(i, e, t, r) {
-  if (!(i instanceof Uint8Array || i instanceof Uint8ClampedArray))
+function compositeAir32RetainedCoverage(destination, offset, color, coverage) {
+  if (!(destination instanceof Uint8Array || destination instanceof Uint8ClampedArray))
     throw new TypeError("destination must be an 8-bit typed array");
-  if (!Number.isSafeInteger(e) || e < 0 || e + 3 >= i.length)
+  if (!Number.isSafeInteger(offset) || offset < 0 || offset + 3 >= destination.length)
     throw new RangeError("retained destination offset is out of bounds");
-  if (!Number.isInteger(r) || r < 0 || r > 255) throw new RangeError("coverage must be an 8-bit integer");
-  if (r === 0) return;
-  let a = premultiplyAir32Color(t);
-  let s = a[3];
-  for (let o = 0; o < 3; o++) i[e + o] = blendAir32Component(i[e + o], a[o], s, r);
-  i[e + 3] = blendAir32Component(i[e + 3], s, s, r);
+  if (!Number.isInteger(coverage) || coverage < 0 || coverage > 255)
+    throw new RangeError("coverage must be an 8-bit integer");
+  if (coverage === 0) return;
+  let premultiplied = premultiplyAir32Color(color);
+  let alpha = premultiplied[3];
+  for (let i = 0; i < 3; i++)
+    destination[offset + i] = blendAir32Component(destination[offset + i], premultiplied[i], alpha, coverage);
+  destination[offset + 3] = blendAir32Component(destination[offset + 3], alpha, alpha, coverage);
 }
 __name(compositeAir32RetainedCoverage, "compositeAir32RetainedCoverage");
-function setAir32NormalRetainedCoverage(i, e, t, r) {
-  if (!(i instanceof Uint8Array || i instanceof Uint8ClampedArray))
+function setAir32NormalRetainedCoverage(destination, offset, color, coverage) {
+  if (!(destination instanceof Uint8Array || destination instanceof Uint8ClampedArray))
     throw new TypeError("destination must be an 8-bit typed array");
-  if (!Number.isSafeInteger(e) || e < 0 || e + 3 >= i.length)
+  if (!Number.isSafeInteger(offset) || offset < 0 || offset + 3 >= destination.length)
     throw new RangeError("retained destination offset is out of bounds");
-  if (!Number.isInteger(r) || r < 0 || r > 255) throw new RangeError("coverage must be an 8-bit integer");
-  if (r === 0) return;
-  let a = normalizeOpaqueForeground(t);
-  i[e] = (a[0] * (r + 1)) >> 8;
-  i[e + 1] = (a[1] * (r + 1)) >> 8;
-  i[e + 2] = (a[2] * (r + 1)) >> 8;
-  i[e + 3] = r;
+  if (!Number.isInteger(coverage) || coverage < 0 || coverage > 255)
+    throw new RangeError("coverage must be an 8-bit integer");
+  if (coverage === 0) return;
+  let foreground = normalizeOpaqueForeground(color);
+  destination[offset] = (foreground[0] * (coverage + 1)) >> 8;
+  destination[offset + 1] = (foreground[1] * (coverage + 1)) >> 8;
+  destination[offset + 2] = (foreground[2] * (coverage + 1)) >> 8;
+  destination[offset + 3] = coverage;
 }
 __name(setAir32NormalRetainedCoverage, "setAir32NormalRetainedCoverage");
-function compositeAir32RetainedToOpaque(i, e) {
-  if (!(i instanceof Uint8Array || i instanceof Uint8ClampedArray) || i.length % 4 !== 0)
+function compositeAir32RetainedToOpaque(retained, background) {
+  if (!(retained instanceof Uint8Array || retained instanceof Uint8ClampedArray) || retained.length % 4 !== 0)
     throw new TypeError("retained must contain premultiplied RGBA bytes");
-  let t = normalizeOpaqueBackground(e);
-  let uint8ClampedArray = new Uint8ClampedArray(i.length);
-  for (let a = 0; a < i.length; a += 4) {
-    let o = 256 - i[a + 3];
-    for (let j = 0; j < 3; j++) uint8ClampedArray[a + j] = Math.min(255, i[a + j] + ((t[j] * o) >> 8));
-    uint8ClampedArray[a + 3] = 255;
+  let backgroundBytes = normalizeOpaqueBackground(background);
+  let uint8ClampedArray = new Uint8ClampedArray(retained.length);
+  for (let i = 0; i < retained.length; i += 4) {
+    let inverseAlpha = 256 - retained[i + 3];
+    for (let j = 0; j < 3; j++)
+      uint8ClampedArray[i + j] = Math.min(255, retained[i + j] + ((backgroundBytes[j] * inverseAlpha) >> 8));
+    uint8ClampedArray[i + 3] = 255;
   }
   return uint8ClampedArray;
 }
 __name(compositeAir32RetainedToOpaque, "compositeAir32RetainedToOpaque");
-function normalizeOpaqueForeground(i) {
+function normalizeOpaqueForeground(color) {
   if (
-    (!Array.isArray(i) && !ArrayBuffer.isView(i)) ||
-    i.length !== 4 ||
-    [...i].some((e) => !Number.isInteger(e) || e < 0 || e > 255)
+    (!Array.isArray(color) && !ArrayBuffer.isView(color)) ||
+    color.length !== 4 ||
+    [...color].some((channel) => !Number.isInteger(channel) || channel < 0 || channel > 255)
   )
     throw new RangeError("foreground must contain RGBA bytes");
-  if (i[3] !== 255) throw new RangeError("exact AIR32 NORMAL retained rendering requires opaque text");
-  return i;
+  if (color[3] !== 255) throw new RangeError("exact AIR32 NORMAL retained rendering requires opaque text");
+  return color;
 }
 __name(normalizeOpaqueForeground, "normalizeOpaqueForeground");
-function normalizeOpaqueBackground(i) {
+function normalizeOpaqueBackground(color) {
   if (
-    (!Array.isArray(i) && !ArrayBuffer.isView(i)) ||
-    i.length !== 4 ||
-    [...i].some((e) => !Number.isInteger(e) || e < 0 || e > 255)
+    (!Array.isArray(color) && !ArrayBuffer.isView(color)) ||
+    color.length !== 4 ||
+    [...color].some((channel) => !Number.isInteger(channel) || channel < 0 || channel > 255)
   )
     throw new RangeError("background must contain RGBA bytes");
-  if (i[3] !== 255) throw new RangeError("retained destination background must be opaque");
-  return i;
+  if (color[3] !== 255) throw new RangeError("retained destination background must be opaque");
+  return color;
 }
 __name(normalizeOpaqueBackground, "normalizeOpaqueBackground");

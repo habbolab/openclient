@@ -6,8 +6,8 @@ var FurnitureBadgeDisplayVisualization = class FurnitureBadgeDisplayVisualizatio
   _badgeAssetNameNormalScale = "";
   _badgeAssetNameSmallScale = "";
   _badgeVisibleInState = -1;
-  updateModel(e) {
-    let t = super.updateModel(e);
+  updateModel(scale) {
+    let changed = super.updateModel(scale);
     let model = this.object?.getModel();
     if (
       model != null &&
@@ -22,44 +22,50 @@ var FurnitureBadgeDisplayVisualization = class FurnitureBadgeDisplayVisualizatio
       if (model.hasNumber(RoomObjectVariableEnum.FURNITURE_BADGE_VISIBLE_IN_STATE)) {
         this._badgeVisibleInState = model.getNumber(RoomObjectVariableEnum.FURNITURE_BADGE_VISIBLE_IN_STATE);
       }
-      t = true;
+      changed = true;
     }
-    return t;
+    return changed;
   }
-  getSpriteAssetName(e, t) {
-    return this.getSpriteTag(e, this.direction, t) !== FurnitureBadgeDisplayVisualization.BADGE_SPRITE_TAG ||
+  getSpriteAssetName(scale, layerId) {
+    return this.getSpriteTag(scale, this.direction, layerId) !== FurnitureBadgeDisplayVisualization.BADGE_SPRITE_TAG ||
       (this._badgeVisibleInState !== -1 && (this.object?.getState(0) ?? 0) !== this._badgeVisibleInState)
-      ? super.getSpriteAssetName(e, t)
-      : e === 32
+      ? super.getSpriteAssetName(scale, layerId)
+      : scale === 32
         ? this._badgeAssetNameSmallScale
         : this._badgeAssetNameNormalScale;
   }
-  getSpriteXOffset(e, t, r) {
-    let a = super.getSpriteXOffset(e, t, r);
-    if (this.getSpriteTag(e, t, r) === FurnitureBadgeDisplayVisualization.BADGE_SPRITE_TAG) {
-      let asset = this.getAsset(e === 32 ? this._badgeAssetNameSmallScale : this._badgeAssetNameNormalScale, r);
+  getSpriteXOffset(scale, direction, layerId) {
+    let spriteXOffset = super.getSpriteXOffset(scale, direction, layerId);
+    if (this.getSpriteTag(scale, direction, layerId) === FurnitureBadgeDisplayVisualization.BADGE_SPRITE_TAG) {
+      let asset = this.getAsset(
+        scale === 32 ? this._badgeAssetNameSmallScale : this._badgeAssetNameNormalScale,
+        layerId,
+      );
       if (asset != null) {
-        if (e === 64) {
-          a += (40 - asset.width) / 2;
-          if (t === 2 && (this.type === "china_c24_resolution1" || this.type === "china_c24_resolution2")) {
-            a -= 40;
+        if (scale === 64) {
+          spriteXOffset += (40 - asset.width) / 2;
+          if (direction === 2 && (this.type === "china_c24_resolution1" || this.type === "china_c24_resolution2")) {
+            spriteXOffset -= 40;
           }
         } else {
-          a += (20 - asset.width) / 2;
+          spriteXOffset += (20 - asset.width) / 2;
         }
       }
     }
-    return a;
+    return spriteXOffset;
   }
-  getSpriteYOffset(e, t, r) {
-    let a = super.getSpriteYOffset(e, t, r);
-    if (this.getSpriteTag(e, t, r) === FurnitureBadgeDisplayVisualization.BADGE_SPRITE_TAG) {
-      let asset = this.getAsset(e === 32 ? this._badgeAssetNameSmallScale : this._badgeAssetNameNormalScale, r);
+  getSpriteYOffset(scale, direction, layerId) {
+    let spriteYOffset = super.getSpriteYOffset(scale, direction, layerId);
+    if (this.getSpriteTag(scale, direction, layerId) === FurnitureBadgeDisplayVisualization.BADGE_SPRITE_TAG) {
+      let asset = this.getAsset(
+        scale === 32 ? this._badgeAssetNameSmallScale : this._badgeAssetNameNormalScale,
+        layerId,
+      );
       if (asset != null) {
-        a += e === 64 ? (40 - asset.height) / 2 : (20 - asset.height) / 2;
+        spriteYOffset += scale === 64 ? (40 - asset.height) / 2 : (20 - asset.height) / 2;
       }
     }
-    return a;
+    return spriteYOffset;
   }
   getLibraryAssetNameForSprite(graphicAsset, roomObjectSprite) {
     return roomObjectSprite.tag === FurnitureBadgeDisplayVisualization.BADGE_SPRITE_TAG

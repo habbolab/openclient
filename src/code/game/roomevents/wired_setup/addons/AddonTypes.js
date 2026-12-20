@@ -43,8 +43,8 @@ var AddonTypes = class {
     this._types.push(new LinkSpeakerAddon());
     this._types.push(new ContextMenuAddon());
   }
-  getElementByCode(e) {
-    for (let t of this._types) if (t.code === e) return t;
+  getElementByCode(code) {
+    for (let addonType of this._types) if (addonType.code === code) return addonType;
     return null;
   }
   getKey() {

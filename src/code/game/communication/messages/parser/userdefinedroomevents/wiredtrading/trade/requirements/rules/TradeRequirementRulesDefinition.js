@@ -9,17 +9,17 @@ var TradeRequirementRulesDefinition = class TradeRequirementRulesDefinition {
     this._youGetRule = youGetRule;
   }
   static readFromMessage(wrapper) {
-    let t = null;
-    let r = null;
+    let youGiveRule = null;
+    let youGetRule = null;
     if (wrapper.readBoolean()) {
-      t = [];
+      youGiveRule = [];
       let count = wrapper.readInteger();
-      for (let i = 0; i < count; i += 1) t.push(TradeRequirementRule.readFromMessage(wrapper));
+      for (let i = 0; i < count; i += 1) youGiveRule.push(TradeRequirementRule.readFromMessage(wrapper));
     }
     if (wrapper.readBoolean()) {
-      r = TradeRequirementRule.readFromMessage(wrapper);
+      youGetRule = TradeRequirementRule.readFromMessage(wrapper);
     }
-    return new TradeRequirementRulesDefinition(t, r);
+    return new TradeRequirementRulesDefinition(youGiveRule, youGetRule);
   }
   get youGiveRule() {
     return this._youGiveRule;
@@ -27,27 +27,27 @@ var TradeRequirementRulesDefinition = class TradeRequirementRulesDefinition {
   get youGetRule() {
     return this._youGetRule;
   }
-  addToComposer(e) {
-    e.push(this._youGiveRule !== null);
+  addToComposer(composer) {
+    composer.push(this._youGiveRule !== null);
     if (this._youGiveRule !== null) {
-      e.push(this._youGiveRule.length);
-      for (let t of this._youGiveRule) t.addToComposer(e);
+      composer.push(this._youGiveRule.length);
+      for (let rule of this._youGiveRule) rule.addToComposer(composer);
     }
-    e.push(this._youGetRule !== null);
+    composer.push(this._youGetRule !== null);
     if (this._youGetRule !== null) {
-      this._youGetRule.addToComposer(e);
+      this._youGetRule.addToComposer(composer);
     }
   }
   deepCopy() {
-    let e = null;
-    let t = null;
+    let youGiveRule = null;
+    let youGetRule = null;
     if (this._youGiveRule !== null) {
-      e = [];
-      for (let r of this._youGiveRule) e.push(r.deepCopy());
+      youGiveRule = [];
+      for (let rule of this._youGiveRule) youGiveRule.push(rule.deepCopy());
     }
     if (this._youGetRule !== null) {
-      t = this._youGetRule.deepCopy();
+      youGetRule = this._youGetRule.deepCopy();
     }
-    return new TradeRequirementRulesDefinition(e, t);
+    return new TradeRequirementRulesDefinition(youGiveRule, youGetRule);
   }
 };

@@ -16,9 +16,9 @@ var MeMenuSoundSettingsView = class {
   _furniVolume = 1;
   _traxVolume = 1;
   _rdc9f11e338ebd1 = 1;
-  init(widget, t) {
+  init(widget, windowName) {
     this._widget = widget;
-    this.createWindow(t);
+    this.createWindow(windowName);
   }
   dispose() {
     this.saveVolume(this._genericVolume, this._furniVolume, this._traxVolume, this._rdc9f11e338ebd1);
@@ -82,24 +82,24 @@ var MeMenuSoundSettingsView = class {
     this._traxVolumeItem?.setValue(this._traxVolume);
     this._r714fe698403c5a?.setValue(this._rdc9f11e338ebd1);
   }
-  saveVolume(e, t, r, a, s = true) {
+  saveVolume(uiVolume, furniVolume, traxVolume, a, store = true) {
     let roomWidgetStoreSettingsMessage = new RoomWidgetStoreSettingsMessage(
-      s ? RoomWidgetStoreSettingsMessage.STORE_SOUND_SETTING : RoomWidgetStoreSettingsMessage.PREVIEW_SOUND_SETTING,
+      store ? RoomWidgetStoreSettingsMessage.STORE_SOUND_SETTING : RoomWidgetStoreSettingsMessage.PREVIEW_SOUND_SETTING,
     );
-    roomWidgetStoreSettingsMessage.genericVolume = e !== -1 ? e : this._genericVolume;
-    roomWidgetStoreSettingsMessage.furniVolume = t !== -1 ? t : this._furniVolume;
-    roomWidgetStoreSettingsMessage.traxVolume = r !== -1 ? r : this._traxVolume;
+    roomWidgetStoreSettingsMessage.genericVolume = uiVolume !== -1 ? uiVolume : this._genericVolume;
+    roomWidgetStoreSettingsMessage.furniVolume = furniVolume !== -1 ? furniVolume : this._furniVolume;
+    roomWidgetStoreSettingsMessage.traxVolume = traxVolume !== -1 ? traxVolume : this._traxVolume;
     roomWidgetStoreSettingsMessage._r9d1c425126fae4 = a !== -1 ? a : this._rdc9f11e338ebd1;
     this._widget?.messageListener?.processWidgetMessage(roomWidgetStoreSettingsMessage);
   }
   updateUnseenItemCount(e, t) {}
-  createWindow(e) {
+  createWindow(windowName) {
     let assetByName = this._widget?.assets?.getAssetByName("memenu_settings");
     if (assetByName != null) {
       this._window = this._widget?.windowManager?.buildFromXML(assetByName.content);
     }
     if (this._window == null) throw new Error("Failed to construct sound settings window from XML!");
-    this._window.name = e;
+    this._window.name = windowName;
     for (let i = 0; i < this._window.numChildren; i++)
       this._window.getChildAt(i)?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
     this._soundsOffIconColor = this._widget?.assets?.getAssetByName("sounds_off_color")?.content?.clone() ?? null;
@@ -130,8 +130,8 @@ var MeMenuSoundSettingsView = class {
       new RoomWidgetGetSettingsMessage(RoomWidgetGetSettingsMessage.GET_SETTINGS),
     );
   }
-  onButtonClicked = __name((e) => {
-    switch (e.target?.name) {
+  onButtonClicked = __name((event) => {
+    switch (event.target?.name) {
       case "back_btn":
         this._widget?.changeView(MeMenuWidget.SETTINGS_VIEW);
         break;

@@ -11,16 +11,16 @@ var PaddedContainerPreset = class extends WiredUIPreset {
   _stretchMode = false;
   _cachedWidth = 0;
   _ignoreListeners = false;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, presetWiredStyle) {
+    super(roomEvents, presetManager, presetWiredStyle);
   }
-  setupPreset(child, left, top, right, bottom, o = null, stretchMode = false) {
+  setupPreset(child, left, top, right, bottom, customWindow = null, stretchMode = false) {
     this._left = left;
     this._top = top;
     this._right = right;
     this._bottom = bottom;
     this._stretchMode = stretchMode;
-    this._window = o ?? this._presetManager.createLayout("growing_container_view");
+    this._window = customWindow ?? this._presetManager.createLayout("growing_container_view");
     this._window.addChild(child.window);
     this._child = child;
     this._child.window.x = this._left;

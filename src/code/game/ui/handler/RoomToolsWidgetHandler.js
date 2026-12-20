@@ -83,19 +83,19 @@ var RoomToolsWidgetHandler = class {
   get canRate() {
     return this._navigator?.canRateRoom() ?? false;
   }
-  onRoomInfo = __name((e) => {
-    let t = ClassUtils.getParserAs(e, GetGuestRoomResultMessageParser);
-    if (t == null) return;
-    let data = t?.data;
+  onRoomInfo = __name((guestRoomResultEvent) => {
+    let parser = ClassUtils.getParserAs(guestRoomResultEvent, GetGuestRoomResultMessageParser);
+    if (parser == null) return;
+    let data = parser?.data;
     if (data != null) {
       this._widget?.updateRoomData(data);
     }
-    if (t?.enterRoom === true && data != null && this._widget != null) {
-      let a = data.showOwner
+    if (parser?.enterRoom === true && data != null && this._widget != null) {
+      let ownerText = data.showOwner
         ? `${this._widget.localizations?.getLocalizationWithParams("room.tool.room.owner.prefix", "By") ?? "By"} ${data.ownerName}`
         : (this._widget.localizations?.getLocalizationWithParams("room.tool.public.room", "Public room") ??
           "Public room");
-      this._widget.showRoomInfo(true, data.roomName, a, data.tags);
+      this._widget.showRoomInfo(true, data.roomName, ownerText, data.tags);
       this._widget.storeRoomData(data);
       this._widget.enterNewRoom(data.flatId);
     }

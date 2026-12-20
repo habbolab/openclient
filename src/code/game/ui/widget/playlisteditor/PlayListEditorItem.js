@@ -52,8 +52,8 @@ var PlayListEditorItem = class PlayListEditorItem {
       childByName3.visible = false;
     }
   }
-  setIconState(e) {
-    switch (e) {
+  setIconState(iconState) {
+    switch (iconState) {
       case PlayListEditorItem.ICON_STATE_NORMAL:
         this.diskColor = this._colorTransform;
         break;
@@ -69,20 +69,20 @@ var PlayListEditorItem = class PlayListEditorItem {
   set diskColor(colorTransform) {
     let content = this._widget.assets?.getAssetByName("icon_cd_small")?.content;
     if (content == null) return;
-    let a = content.clone();
-    a.colorTransform(content.rect, colorTransform);
-    this.diskIconBitmap = a;
+    let diskBitmap = content.clone();
+    diskBitmap.colorTransform(content.rect, colorTransform);
+    this.diskIconBitmap = diskBitmap;
   }
-  set trackName(e) {
+  set trackName(trackName) {
     let childByName = this._window?.getChildByName("song_title_text");
     if (childByName != null) {
-      childByName.text = e;
+      childByName.text = trackName;
     }
   }
-  set trackAuthor(e) {
+  set trackAuthor(trackAuthor) {
     let childByName = this._window?.getChildByName("song_author_text");
     if (childByName != null) {
-      childByName.text = e;
+      childByName.text = trackAuthor;
     }
   }
   createWindow() {
@@ -96,11 +96,11 @@ var PlayListEditorItem = class PlayListEditorItem {
     }
     this.assignAssetByNameToElement("jb_icon_disc", this._window.getChildByName("song_name_icon_bitmap"));
     this.assignAssetByNameToElement("jb_icon_composer", this._window.getChildByName("author_name_icon_bitmap"));
-    let a = this._window.getChildByName("action_buttons");
-    if (a != null) {
-      a = a.getChildByName("button_border");
-      if (a != null) {
-        this._removeButton = a.getChildByName("button_remove_from_playlist");
+    let buttonContainer = this._window.getChildByName("action_buttons");
+    if (buttonContainer != null) {
+      buttonContainer = buttonContainer.getChildByName("button_border");
+      if (buttonContainer != null) {
+        this._removeButton = buttonContainer.getChildByName("button_remove_from_playlist");
       }
     }
   }
@@ -122,8 +122,8 @@ var PlayListEditorItem = class PlayListEditorItem {
       childByName.height = bitmapData.height;
     }
   }
-  assignAssetByNameToElement(e, bitmapWrapperController) {
-    let content = this._widget.assets?.getAssetByName(e)?.content;
+  assignAssetByNameToElement(assetName, bitmapWrapperController) {
+    let content = this._widget.assets?.getAssetByName(assetName)?.content;
     if (bitmapWrapperController != null && content != null) {
       bitmapWrapperController.bitmap = content.clone();
     }

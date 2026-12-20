@@ -57,27 +57,28 @@ var RoomSessionHandler = class RoomSessionHandler extends BaseHandler {
   }
   onRoomQueueStatus(roomQueueStatusMessageEvent) {
     let parser = roomQueueStatusMessageEvent.getParser();
-    let r = parser == null ? null : this.listener?.getSession(parser.flatId);
-    if (parser == null || r == null) return;
+    let session = parser == null ? null : this.listener?.getSession(parser.flatId);
+    if (parser == null || session == null) return;
     let activeTarget = parser.activeTarget;
-    for (let s of parser.getQueueSetTargets()) {
-      let queueSet = parser.getQueueSet(s);
+    for (let target of parser.getQueueSetTargets()) {
+      let queueSet = parser.getQueueSet(target);
       if (queueSet == null) continue;
       let roomSessionQueueEvent = new RoomSessionQueueEvent(
-        r,
+        session,
         queueSet.name,
         queueSet.target,
         queueSet.target === activeTarget,
       );
-      for (let c of queueSet.queueTypes) roomSessionQueueEvent.addQueue(c, queueSet.getQueueSize(c));
+      for (let queueType of queueSet.queueTypes)
+        roomSessionQueueEvent.addQueue(queueType, queueSet.getQueueSize(queueType));
       this.dispatch(roomSessionQueueEvent);
     }
   }
   onYouAreSpectator(youAreSpectatorMessageEvent) {
     let parser = youAreSpectatorMessageEvent.getParser();
-    let r = parser == null ? null : this.listener?.getSession(parser.flatId);
-    if (r != null) {
-      r.isSpectatorMode = true;
+    let session = parser == null ? null : this.listener?.getSession(parser.flatId);
+    if (session != null) {
+      session.isSpectatorMode = true;
     }
   }
 };

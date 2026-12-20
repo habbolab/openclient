@@ -3,7 +3,7 @@ var ExtensionViewEvent = class extends FlashEvent {
     __name(this, "ExtensionViewEvent");
   }
   static EXTENSION_VIEW_RESIZED = "EVE_EXTENSION_VIEW_RESIZED";
-  constructor(...e) {
-    super(...e);
+  constructor(...args) {
+    super(...args);
   }
 };

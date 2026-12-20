@@ -1,6 +1,6 @@
 var PlaneMaterialCellMatrix = class PlaneMaterialCellMatrix {
   constructor(
-    e,
+    requestedColumnCount,
     repeatMode = PlaneMaterialCellMatrix.REPEAT_MODE_DEFAULT,
     alignMode = PlaneMaterialCellMatrix.ALIGN_DEFAULT,
     normalMinX = PlaneMaterialCellMatrix.MIN_NORMAL_COORDINATE_VALUE,
@@ -12,8 +12,8 @@ var PlaneMaterialCellMatrix = class PlaneMaterialCellMatrix {
     this.normalMaxX = normalMaxX;
     this.normalMinY = normalMinY;
     this.normalMaxY = normalMaxY;
-    let c = Math.max(1, e);
-    for (let i = 0; i < c; i++) this._columns.push(null);
+    let columnCount = Math.max(1, requestedColumnCount);
+    for (let i = 0; i < columnCount; i++) this._columns.push(null);
     this._repeatMode = repeatMode;
     this._alignMode = alignMode;
     if (this._repeatMode === PlaneMaterialCellMatrix.REPEAT_MODE_RANDOM) {
@@ -68,22 +68,22 @@ var PlaneMaterialCellMatrix = class PlaneMaterialCellMatrix {
         this._cachedBitmapNormal.z = 0;
       }
       this._cachedBitmapHeight = 0;
-      for (let e of this._columns) e?.clearCache();
+      for (let column of this._columns) column?.clearCache();
       this._isCached = false;
     }
   }
-  createColumn(e, t, r, a = PlaneMaterialCellColumn.REPEAT_MODE_ALL) {
-    if (e < 0 || e >= this._columns.length) return false;
-    let planeMaterialCellColumn = new PlaneMaterialCellColumn(t, r, a);
-    this._columns[e]?.dispose();
-    this._columns[e] = planeMaterialCellColumn;
+  createColumn(index, width, cells, a = PlaneMaterialCellColumn.REPEAT_MODE_ALL) {
+    if (index < 0 || index >= this._columns.length) return false;
+    let planeMaterialCellColumn = new PlaneMaterialCellColumn(width, cells, a);
+    this._columns[index]?.dispose();
+    this._columns[index] = planeMaterialCellColumn;
     if (!planeMaterialCellColumn.isStatic) {
       this._isStatic = false;
     }
     return true;
   }
-  render(bitmapData, t, cachedBitmapHeight, vector3d, s, o, d, c) {
-    t = Math.max(1, t);
+  render(bitmapData, width, cachedBitmapHeight, vector3d, s, offsetX, offsetY, c) {
+    width = Math.max(1, width);
     cachedBitmapHeight = Math.max(1, cachedBitmapHeight);
     let rendererContextGeneration = getRendererContextGeneration();
     if (rendererContextGeneration !== this._rendererContextGeneration) {
@@ -97,7 +97,7 @@ var PlaneMaterialCellMatrix = class PlaneMaterialCellMatrix {
       if (this._cachedRenderTexture != null) {
         if (
           !PlaneMaterialCellMatrix.isDestroyedTexture(this._cachedRenderTexture) &&
-          this._cachedRenderTexture.width === t &&
+          this._cachedRenderTexture.width === width &&
           this._cachedRenderTexture.height === cachedBitmapHeight &&
           Vector3d.isEqual(this._cachedBitmapNormal, vector3d)
         )
@@ -108,7 +108,7 @@ var PlaneMaterialCellMatrix = class PlaneMaterialCellMatrix {
     } else if (this._cachedRenderTexture != null)
       if (
         !PlaneMaterialCellMatrix.isDestroyedTexture(this._cachedRenderTexture) &&
-        this._cachedRenderTexture.width === t &&
+        this._cachedRenderTexture.width === width &&
         this._cachedRenderTexture.height === cachedBitmapHeight
       ) {
         if (!clearRenderTexture(this._cachedRenderTexture)) return null;
@@ -120,194 +120,194 @@ var PlaneMaterialCellMatrix = class PlaneMaterialCellMatrix {
     this._cachedBitmapNormal.assign(vector3d);
     if (this._cachedRenderTexture == null) {
       this._cachedBitmapHeight = cachedBitmapHeight;
-      this._cachedRenderTexture = createNearestRenderTexture(t, cachedBitmapHeight);
+      this._cachedRenderTexture = createNearestRenderTexture(width, cachedBitmapHeight);
     } else if (!clearRenderTexture(this._cachedRenderTexture)) return null;
     if (!s) {
       this._cachedBitmapHeight = cachedBitmapHeight;
       return fillRenderTexture(this._cachedRenderTexture, 16777215, 1) ? this._cachedRenderTexture : null;
     }
-    let l = [];
-    for (let _ of this._columns) {
-      let u = _?.renderTexture(cachedBitmapHeight, vector3d, o, d) ?? null;
-      if (u != null) {
-        l.push(u);
+    let columnTextures = [];
+    for (let column of this._columns) {
+      let columnTexture = column?.renderTexture(cachedBitmapHeight, vector3d, offsetX, offsetY) ?? null;
+      if (columnTexture != null) {
+        columnTextures.push(columnTexture);
       }
     }
-    if (l.length === 0) return this._cachedRenderTexture;
-    let b = 0;
+    if (columnTextures.length === 0) return this._cachedRenderTexture;
+    let renderedHeight = 0;
     switch (this._repeatMode) {
       case PlaneMaterialCellMatrix.REPEAT_MODE_BORDERS:
-        b = this.renderRepeatBorders(this._cachedRenderTexture, l);
+        renderedHeight = this.renderRepeatBorders(this._cachedRenderTexture, columnTextures);
         break;
       case PlaneMaterialCellMatrix.REPEAT_MODE_CENTER:
-        b = this.renderRepeatCenter(this._cachedRenderTexture, l);
+        renderedHeight = this.renderRepeatCenter(this._cachedRenderTexture, columnTextures);
         break;
       case PlaneMaterialCellMatrix.REPEAT_MODE_FIRST:
-        b = this.renderRepeatFirst(this._cachedRenderTexture, l);
+        renderedHeight = this.renderRepeatFirst(this._cachedRenderTexture, columnTextures);
         break;
       case PlaneMaterialCellMatrix.REPEAT_MODE_LAST:
-        b = this.renderRepeatLast(this._cachedRenderTexture, l);
+        renderedHeight = this.renderRepeatLast(this._cachedRenderTexture, columnTextures);
         break;
       case PlaneMaterialCellMatrix.REPEAT_MODE_RANDOM:
-        b = this.renderRepeatRandom(this._cachedRenderTexture, l);
+        renderedHeight = this.renderRepeatRandom(this._cachedRenderTexture, columnTextures);
         break;
       default:
-        b = this.renderRepeatNone_(this._cachedRenderTexture, l);
+        renderedHeight = this.renderRepeatNone_(this._cachedRenderTexture, columnTextures);
         break;
     }
-    this._cachedBitmapHeight = b;
+    this._cachedBitmapHeight = renderedHeight;
     return this._cachedRenderTexture;
   }
-  getColumns(e) {
+  getColumns(width) {
     if (this._repeatMode !== PlaneMaterialCellMatrix.REPEAT_MODE_RANDOM) return this._columns;
-    let t = [];
-    let r = 0;
-    for (; r < e;) {
-      let a = this._columns[PlaneMaterialCellMatrix.nextRandomColumnIndex(this._columns.length)] ?? null;
-      if (a == null) break;
-      t.push(a);
-      if (a.width > 1) r += a.width;
+    let columns = [];
+    let totalWidth = 0;
+    for (; totalWidth < width;) {
+      let column = this._columns[PlaneMaterialCellMatrix.nextRandomColumnIndex(this._columns.length)] ?? null;
+      if (column == null) break;
+      columns.push(column);
+      if (column.width > 1) totalWidth += column.width;
       else break;
     }
-    return t;
+    return columns;
   }
-  getColumnsWidth(e) {
-    let t = 0;
-    for (let r of e) t += r.width;
-    return t;
+  getColumnsWidth(columns) {
+    let width = 0;
+    for (let column of columns) width += column.width;
+    return width;
   }
-  renderColumns(bitmapData, t, r, a) {
-    let s = 0;
-    for (let i = 0; i < t.length; i++) {
-      let d = a ? t[i] : t[t.length - 1 - i];
-      if (d == null) continue;
-      if (!a) {
-        r -= d.width;
+  renderColumns(bitmapData, columns, x, isForward) {
+    let maxHeight = 0;
+    for (let i = 0; i < columns.length; i++) {
+      let column = isForward ? columns[i] : columns[columns.length - 1 - i];
+      if (column == null) continue;
+      if (!isForward) {
+        x -= column.width;
       }
-      let c = this._alignMode === PlaneMaterialCellMatrix.ALIGN_BOTTOM ? bitmapData.height - d.height : 0;
-      if (!drawTextureToRenderTexture(bitmapData, d, r, c)) return { x: r, y: s };
-      if (a) {
-        r += d.width;
+      let columnY = this._alignMode === PlaneMaterialCellMatrix.ALIGN_BOTTOM ? bitmapData.height - column.height : 0;
+      if (!drawTextureToRenderTexture(bitmapData, column, x, columnY)) return { x, y: maxHeight };
+      if (isForward) {
+        x += column.width;
       }
-      if (d.height > s) {
-        s = d.height;
-      }
-    }
-    return { x: r, y: s };
-  }
-  renderRepeatNone_(e, t) {
-    let r = 0;
-    let a = 0;
-    for (; r < e.width;) {
-      let s = this.renderColumns(e, t, r, true);
-      if (s.x === r) break;
-      r = s.x;
-      a = Math.max(a, s.y);
-    }
-    return a;
-  }
-  renderRepeatBorders(bitmapData, t) {
-    if (t.length === 0) return 0;
-    let r = t[0];
-    let a = t[t.length - 1];
-    let s = t.length > 2 ? t.slice(1, t.length - 1) : [];
-    let o = 0;
-    let d = 0;
-    if (s.length > 0) {
-      let columnsWidth = this.getColumnsWidth(s);
-      let f = Math.max(0, Math.floor((bitmapData.width - columnsWidth) / 2));
-      let l = this.renderColumns(bitmapData, s, f, true);
-      o = f + columnsWidth;
-      d = Math.max(d, l.y);
-      let b = f;
-      for (; b > 0 && r != null;) {
-        b -= r.width;
-        let _ = this.renderColumns(bitmapData, [r], b, true);
-        d = Math.max(d, _.y);
-      }
-      for (; o < bitmapData.width && a != null;) {
-        let _ = this.renderColumns(bitmapData, [a], o, true);
-        if (_.x === o) break;
-        o = _.x;
-        d = Math.max(d, _.y);
-      }
-      return d;
-    }
-    return this.renderRepeatNone_(bitmapData, t);
-  }
-  renderRepeatCenter(bitmapData, t) {
-    if (t.length === 0) return 0;
-    let r = Math.floor(t.length / 2);
-    let a = t.slice(0, r);
-    let s = t.slice(t.length % 2 === 0 ? r : r + 1);
-    let o = t.length % 2 === 1 ? [t[r]] : [];
-    let columnsWidth = this.getColumnsWidth(a);
-    let columnsWidth2 = this.getColumnsWidth(s);
-    let columnsWidth3 = this.getColumnsWidth(o);
-    let l = bitmapData.width - columnsWidth - columnsWidth2;
-    let b = columnsWidth + Math.max(0, Math.floor((l - columnsWidth3) / 2));
-    let _ = 0;
-    if (a.length > 0) {
-      let u = this.renderColumns(bitmapData, a, 0, true);
-      _ = Math.max(_, u.y);
-    }
-    if (o.length > 0) {
-      let u = b;
-      for (; u < b + l;) {
-        let p = this.renderColumns(bitmapData, o, u, true);
-        if (p.x === u) break;
-        u = p.x;
-        _ = Math.max(_, p.y);
+      if (column.height > maxHeight) {
+        maxHeight = column.height;
       }
     }
-    if (s.length > 0) {
-      let u = this.renderColumns(bitmapData, s, bitmapData.width, false);
-      _ = Math.max(_, u.y);
-    }
-    return _;
+    return { x, y: maxHeight };
   }
-  renderRepeatFirst(bitmapData, t) {
-    if (t.length === 0) return 0;
-    let r = 0;
-    let a = this.renderColumns(bitmapData, t, r, true);
-    let s = a.y;
-    r = a.x;
-    let o = t[0];
-    for (; o != null && r < bitmapData.width;) {
-      let d = this.renderColumns(bitmapData, [o], r, true);
-      if (d.x === r) break;
-      r = d.x;
-      s = Math.max(s, d.y);
+  renderRepeatNone_(bitmapData, columns) {
+    let x = 0;
+    let maxHeight = 0;
+    for (; x < bitmapData.width;) {
+      let result = this.renderColumns(bitmapData, columns, x, true);
+      if (result.x === x) break;
+      x = result.x;
+      maxHeight = Math.max(maxHeight, result.y);
     }
-    return s;
+    return maxHeight;
   }
-  renderRepeatLast(bitmapData, t) {
-    if (t.length === 0) return 0;
-    let r = bitmapData.width;
-    let a = this.renderColumns(bitmapData, t, r, false);
-    let s = a.y;
-    r = a.x;
-    let o = t[t.length - 1];
-    for (; o != null && r > 0;) {
-      let d = this.renderColumns(bitmapData, [o], r, false);
-      if (d.x === r) break;
-      r = d.x;
-      s = Math.max(s, d.y);
+  renderRepeatBorders(bitmapData, columns) {
+    if (columns.length === 0) return 0;
+    let firstColumn = columns[0];
+    let lastColumn = columns[columns.length - 1];
+    let middleColumns = columns.length > 2 ? columns.slice(1, columns.length - 1) : [];
+    let x = 0;
+    let maxHeight = 0;
+    if (middleColumns.length > 0) {
+      let columnsWidth = this.getColumnsWidth(middleColumns);
+      let startX = Math.max(0, Math.floor((bitmapData.width - columnsWidth) / 2));
+      let middleResult = this.renderColumns(bitmapData, middleColumns, startX, true);
+      x = startX + columnsWidth;
+      maxHeight = Math.max(maxHeight, middleResult.y);
+      let leftX = startX;
+      for (; leftX > 0 && firstColumn != null;) {
+        leftX -= firstColumn.width;
+        let _ = this.renderColumns(bitmapData, [firstColumn], leftX, true);
+        maxHeight = Math.max(maxHeight, _.y);
+      }
+      for (; x < bitmapData.width && lastColumn != null;) {
+        let _ = this.renderColumns(bitmapData, [lastColumn], x, true);
+        if (_.x === x) break;
+        x = _.x;
+        maxHeight = Math.max(maxHeight, _.y);
+      }
+      return maxHeight;
     }
-    return s;
+    return this.renderRepeatNone_(bitmapData, columns);
   }
-  renderRepeatRandom(bitmapData, t) {
-    let r = 0;
-    let a = 0;
-    for (; r < bitmapData.width;) {
-      let s = t[PlaneMaterialCellMatrix.nextRandomColumnIndex(t.length)] ?? null;
-      if (s == null) break;
-      let o = this.renderColumns(bitmapData, [s], r, true);
-      if (o.x === r) break;
-      r = o.x;
-      a = Math.max(a, o.y);
+  renderRepeatCenter(bitmapData, columns) {
+    if (columns.length === 0) return 0;
+    let centerIndex = Math.floor(columns.length / 2);
+    let leftColumns = columns.slice(0, centerIndex);
+    let rightColumns = columns.slice(columns.length % 2 === 0 ? centerIndex : centerIndex + 1);
+    let centerColumns = columns.length % 2 === 1 ? [columns[centerIndex]] : [];
+    let columnsWidth = this.getColumnsWidth(leftColumns);
+    let columnsWidth2 = this.getColumnsWidth(rightColumns);
+    let columnsWidth3 = this.getColumnsWidth(centerColumns);
+    let freeWidth = bitmapData.width - columnsWidth - columnsWidth2;
+    let centerX = columnsWidth + Math.max(0, Math.floor((freeWidth - columnsWidth3) / 2));
+    let maxHeight = 0;
+    if (leftColumns.length > 0) {
+      let u = this.renderColumns(bitmapData, leftColumns, 0, true);
+      maxHeight = Math.max(maxHeight, u.y);
     }
-    return a;
+    if (centerColumns.length > 0) {
+      let u = centerX;
+      for (; u < centerX + freeWidth;) {
+        let centerResult = this.renderColumns(bitmapData, centerColumns, u, true);
+        if (centerResult.x === u) break;
+        u = centerResult.x;
+        maxHeight = Math.max(maxHeight, centerResult.y);
+      }
+    }
+    if (rightColumns.length > 0) {
+      let u = this.renderColumns(bitmapData, rightColumns, bitmapData.width, false);
+      maxHeight = Math.max(maxHeight, u.y);
+    }
+    return maxHeight;
+  }
+  renderRepeatFirst(bitmapData, columns) {
+    if (columns.length === 0) return 0;
+    let x = 0;
+    let firstResult = this.renderColumns(bitmapData, columns, x, true);
+    let maxHeight = firstResult.y;
+    x = firstResult.x;
+    let firstColumn = columns[0];
+    for (; firstColumn != null && x < bitmapData.width;) {
+      let result = this.renderColumns(bitmapData, [firstColumn], x, true);
+      if (result.x === x) break;
+      x = result.x;
+      maxHeight = Math.max(maxHeight, result.y);
+    }
+    return maxHeight;
+  }
+  renderRepeatLast(bitmapData, columns) {
+    if (columns.length === 0) return 0;
+    let x = bitmapData.width;
+    let lastResult = this.renderColumns(bitmapData, columns, x, false);
+    let maxHeight = lastResult.y;
+    x = lastResult.x;
+    let lastColumn = columns[columns.length - 1];
+    for (; lastColumn != null && x > 0;) {
+      let result = this.renderColumns(bitmapData, [lastColumn], x, false);
+      if (result.x === x) break;
+      x = result.x;
+      maxHeight = Math.max(maxHeight, result.y);
+    }
+    return maxHeight;
+  }
+  renderRepeatRandom(bitmapData, columns) {
+    let x = 0;
+    let maxHeight = 0;
+    for (; x < bitmapData.width;) {
+      let column = columns[PlaneMaterialCellMatrix.nextRandomColumnIndex(columns.length)] ?? null;
+      if (column == null) break;
+      let result = this.renderColumns(bitmapData, [column], x, true);
+      if (result.x === x) break;
+      x = result.x;
+      maxHeight = Math.max(maxHeight, result.y);
+    }
+    return maxHeight;
   }
   static nextRandomColumnIndex(e) {
     return Randomizer.getValues(1, 0, e * 17631)[0] % e;

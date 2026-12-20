@@ -5,17 +5,17 @@ var CategoriesTabPageDecorator = class {
   static {
     __name(this, "CategoriesTabPageDecorator");
   }
-  refreshCustomContent(e) {}
+  refreshCustomContent(container) {}
   tabSelected() {}
-  refreshFooter(e) {}
-  setSubSelection(e) {}
+  refreshFooter(container) {}
+  setSubSelection(searchType) {}
   navigatorOpenedWhileInTab() {
     this._navigator.mainViewCtrl?.startSearch(Tabs.TAB_CATEGORIES, Tabs.SEARCHTYPE_CATEGORIES);
   }
   get filterCategory() {
     return null;
   }
-  processSearchParam(e) {
+  processSearchParam(searchParam) {
     return "";
   }
 };

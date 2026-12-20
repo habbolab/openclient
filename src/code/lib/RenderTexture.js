@@ -8,12 +8,16 @@ var initRenderTexture = __esm(() => {
     static {
       __name(this, "RenderTexture");
     }
-    static create(e) {
-      let { dynamic: t, textureOptions: r, ...a } = e;
-      return new RenderTexture({ ...r, source: new TextureSourceRef(a), dynamic: t ?? false });
+    static create(options) {
+      let { dynamic, textureOptions, ...sourceOptions } = options;
+      return new RenderTexture({
+        ...textureOptions,
+        source: new TextureSourceRef(sourceOptions),
+        dynamic: dynamic ?? false,
+      });
     }
-    resize(e, t, r) {
-      this.source.resize(e, t, r);
+    resize(width, height, resolution) {
+      this.source.resize(width, height, resolution);
       return this;
     }
   };

@@ -4,8 +4,8 @@ var DropBounce = class extends Interval {
   }
   _height;
   _offset = 0;
-  constructor(windowModel, t, height) {
-    super(windowModel, t);
+  constructor(windowModel, duration, height) {
+    super(windowModel, duration);
     this._height = height;
   }
   start() {
@@ -15,20 +15,20 @@ var DropBounce = class extends Interval {
       this.target.y = this._offset - this._height;
     }
   }
-  update(e) {
-    super.update(e);
+  update(progress) {
+    super.update(progress);
     if (this.target) {
-      this.target.y = this._offset - this._height + this.getBounceOffset(e) * this._height;
+      this.target.y = this._offset - this._height + this.getBounceOffset(progress) * this._height;
     }
   }
-  getBounceOffset(e) {
-    return e < 0.364
-      ? 7.5625 * e * e
-      : e < 0.727
-        ? ((e -= 0.545), 7.5625 * e * e + 0.75)
-        : e < 0.909
-          ? ((e -= 0.9091), 7.5625 * e * e + 0.9375)
-          : ((e -= 0.955), 7.5625 * e * e + 0.984375);
+  getBounceOffset(progress) {
+    return progress < 0.364
+      ? 7.5625 * progress * progress
+      : progress < 0.727
+        ? ((progress -= 0.545), 7.5625 * progress * progress + 0.75)
+        : progress < 0.909
+          ? ((progress -= 0.9091), 7.5625 * progress * progress + 0.9375)
+          : ((progress -= 0.955), 7.5625 * progress * progress + 0.984375);
   }
   stop() {
     if (this.target) {

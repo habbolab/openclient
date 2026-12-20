@@ -1,7 +1,7 @@
 var RoomSessionPollEvent = class extends RoomSessionEvent {
-  constructor(t, roomSession, a) {
-    super(t, roomSession);
-    this._id = a;
+  constructor(type, roomSession, pollId) {
+    super(type, roomSession);
+    this._id = pollId;
   }
   static {
     __name(this, "RoomSessionPollEvent");

@@ -1,34 +1,34 @@
-function blurCanvas(i, e) {
-  if (e.quality === 0 || (e.blurX <= 1 && e.blurY <= 1)) return i;
+function blurCanvas(i, blurSettings) {
+  if (blurSettings.quality === 0 || (blurSettings.blurX <= 1 && blurSettings.blurY <= 1)) return i;
   let applicationRenderer = getApplicationRenderer();
   if (applicationRenderer?.render == null || applicationRenderer.extract == null) return null;
-  if (applicationRenderer.name === "canvas") return blurCanvasPixels(i, e);
-  let r = [];
-  let a = null;
-  let s = null;
-  let o = null;
+  if (applicationRenderer.name === "canvas") return blurCanvasPixels(i, blurSettings);
+  let blurFilters = [];
+  let texture = null;
+  let sprite = null;
+  let renderTexture = null;
   try {
-    for (let i = 0; i < e.quality; i++) {
-      if (e.blurX > 1) {
-        r.push(new createBoxBlurFilter(e.blurX, true));
+    for (let i = 0; i < blurSettings.quality; i++) {
+      if (blurSettings.blurX > 1) {
+        blurFilters.push(new createBoxBlurFilter(blurSettings.blurX, true));
       }
-      if (e.blurY > 1) {
-        r.push(new createBoxBlurFilter(e.blurY, false));
+      if (blurSettings.blurY > 1) {
+        blurFilters.push(new createBoxBlurFilter(blurSettings.blurY, false));
       }
     }
-    a = createCanvasTexture(i);
-    a.source.update();
-    setNearestScaleMode(a);
-    s = new Sprite(a);
-    s.filters = r;
-    o = RenderTexture.create({ width: i.width, height: i.height, resolution: 1 });
-    applicationRenderer.render({ container: s, target: o, clear: true });
-    return extractTextureCanvas(o);
+    texture = createCanvasTexture(i);
+    texture.source.update();
+    setNearestScaleMode(texture);
+    sprite = new Sprite(texture);
+    sprite.filters = blurFilters;
+    renderTexture = RenderTexture.create({ width: i.width, height: i.height, resolution: 1 });
+    applicationRenderer.render({ container: sprite, target: renderTexture, clear: true });
+    return extractTextureCanvas(renderTexture);
   } finally {
-    s?.destroy();
-    o?.destroy(true);
-    a?.destroy(true);
-    for (let d of r) d.destroy();
+    sprite?.destroy();
+    renderTexture?.destroy(true);
+    texture?.destroy(true);
+    for (let blurFilter of blurFilters) blurFilter.destroy();
   }
 }
 __name(blurCanvas, "blurCanvas");

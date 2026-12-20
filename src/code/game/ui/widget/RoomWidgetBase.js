@@ -23,7 +23,7 @@ var RoomWidgetBase = class {
   get disposed() {
     return this._disposed;
   }
-  initialize(e = 0) {}
+  initialize(state = 0) {}
   dispose() {
     if (!this.disposed) {
       this._messageListener = null;

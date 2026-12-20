@@ -75,11 +75,11 @@ var Direction360 = class Direction360 {
   intValue() {
     return this._currentDirectionValue;
   }
-  setIntValue(e) {
-    this._currentDirectionValue = Direction360.validateDirection360Value(e);
+  setIntValue(value) {
+    this._currentDirectionValue = Direction360.validateDirection360Value(value);
   }
-  rotateDirection(e) {
-    this._currentDirectionValue = Direction360.validateDirection360Value(this._currentDirectionValue + e);
+  rotateDirection(degrees) {
+    this._currentDirectionValue = Direction360.validateDirection360Value(this._currentDirectionValue + degrees);
   }
   toString() {
     return `[${this._currentDirectionValue}]`;
@@ -87,9 +87,11 @@ var Direction360 = class Direction360 {
   direction8Value() {
     return Direction360.direction360ValueToDirection8(this._currentDirectionValue);
   }
-  static direction360ValueToDirection8(e) {
+  static direction360ValueToDirection8(direction360Value) {
     return Direction8.getDirection8(
-      Direction8.validateDirection8Value(JavaMathUtil.javaDiv(Direction360.validateDirection360Value(e - 22) / 45) + 1),
+      Direction8.validateDirection8Value(
+        JavaMathUtil.javaDiv(Direction360.validateDirection360Value(direction360Value - 22) / 45) + 1,
+      ),
     );
   }
   static direction8ToDirection360Value(direction8) {
@@ -120,51 +122,51 @@ var Direction360 = class Direction360 {
   getBaseVectorYComponent() {
     return Direction360.BASE_VECTOR_COMPONENT_TABLES[1][this._currentDirectionValue];
   }
-  static getBaseVectorXComponent(e) {
-    return Direction360.BASE_VECTOR_COMPONENT_TABLES[0][Direction360.validateDirection360Value(e)];
+  static getBaseVectorXComponent(direction360Value) {
+    return Direction360.BASE_VECTOR_COMPONENT_TABLES[0][Direction360.validateDirection360Value(direction360Value)];
   }
-  static getBaseVectorYComponent(e) {
-    return Direction360.BASE_VECTOR_COMPONENT_TABLES[1][Direction360.validateDirection360Value(e)];
+  static getBaseVectorYComponent(direction360Value) {
+    return Direction360.BASE_VECTOR_COMPONENT_TABLES[1][Direction360.validateDirection360Value(direction360Value)];
   }
-  static getAngleFromComponents(e, t) {
-    let r;
-    return Direction360.absoluteValue(e) <= Direction360.absoluteValue(t)
-      ? (t === 0 && (t = 1),
-        (e *= 256),
-        (r = JavaMathUtil.javaDiv(e / t)),
-        r < 0 && (r = -r),
-        r > 255 && (r = 255),
-        t < 0
-          ? e > 0
-            ? Direction360.componentToAngleArray[r]
-            : 360 - Direction360.componentToAngleArray[r]
-          : e > 0
-            ? 180 - Direction360.componentToAngleArray[r]
-            : 180 + Direction360.componentToAngleArray[r])
-      : (e === 0 && (e = 1),
-        (t *= 256),
-        (r = JavaMathUtil.javaDiv(t / e)),
-        r < 0 && (r = -r),
-        r > 255 && (r = 255),
-        t < 0
-          ? e > 0
-            ? 90 - Direction360.componentToAngleArray[r]
-            : 270 + Direction360.componentToAngleArray[r]
-          : e > 0
-            ? 90 + Direction360.componentToAngleArray[r]
-            : 270 - Direction360.componentToAngleArray[r]);
+  static getAngleFromComponents(xComponent, yComponent) {
+    let ratioIndex;
+    return Direction360.absoluteValue(xComponent) <= Direction360.absoluteValue(yComponent)
+      ? (yComponent === 0 && (yComponent = 1),
+        (xComponent *= 256),
+        (ratioIndex = JavaMathUtil.javaDiv(xComponent / yComponent)),
+        ratioIndex < 0 && (ratioIndex = -ratioIndex),
+        ratioIndex > 255 && (ratioIndex = 255),
+        yComponent < 0
+          ? xComponent > 0
+            ? Direction360.componentToAngleArray[ratioIndex]
+            : 360 - Direction360.componentToAngleArray[ratioIndex]
+          : xComponent > 0
+            ? 180 - Direction360.componentToAngleArray[ratioIndex]
+            : 180 + Direction360.componentToAngleArray[ratioIndex])
+      : (xComponent === 0 && (xComponent = 1),
+        (yComponent *= 256),
+        (ratioIndex = JavaMathUtil.javaDiv(yComponent / xComponent)),
+        ratioIndex < 0 && (ratioIndex = -ratioIndex),
+        ratioIndex > 255 && (ratioIndex = 255),
+        yComponent < 0
+          ? xComponent > 0
+            ? 90 - Direction360.componentToAngleArray[ratioIndex]
+            : 270 + Direction360.componentToAngleArray[ratioIndex]
+          : xComponent > 0
+            ? 90 + Direction360.componentToAngleArray[ratioIndex]
+            : 270 - Direction360.componentToAngleArray[ratioIndex]);
   }
-  static absoluteValue(e) {
-    return e < 0 ? -e : e;
+  static absoluteValue(value) {
+    return value < 0 ? -value : value;
   }
-  static validateDirection360Value(e) {
-    if (e > 359) {
-      e %= 360;
+  static validateDirection360Value(direction360Value) {
+    if (direction360Value > 359) {
+      direction360Value %= 360;
     } else {
-      if (e < 0) {
-        e = 360 + (e % 360);
+      if (direction360Value < 0) {
+        direction360Value = 360 + (direction360Value % 360);
       }
     }
-    return e;
+    return direction360Value;
   }
 };

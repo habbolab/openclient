@@ -9,36 +9,36 @@ var PetsGridItem = class PetsGridItem {
     let content = this._assets.getAssetByName("inventory_thumb_xml")?.content;
     if (content == null || ((this._window = assetLibraryCollection.buildFromXML(content)), this._window == null))
       return;
-    this._window.procedure = (...u) => this.eventHandler(u[0], u[1]);
-    let c = 64;
-    let f = 3;
-    let l = false;
-    let b = null;
+    this._window.procedure = (...args) => this.eventHandler(args[0], args[1]);
+    let size = 64;
+    let direction = 3;
+    let fullImage = false;
+    let posture = null;
     if (this._petData.typeId === PetTypeEnum.HORSE) {
-      c = 32;
-      f = 2;
-      l = true;
+      size = 32;
+      direction = 2;
+      fullImage = true;
     } else {
       if (this._petData.typeId === PetTypeEnum.COW) {
-        c = 64;
-        f = 3;
-        l = true;
+        size = 64;
+        direction = 3;
+        fullImage = true;
       } else {
         if (this._petData.typeId === PetTypeEnum.GNOME || this._petData.typeId === PetTypeEnum.LEPRECHAUN) {
-          c = 32;
-          f = 3;
-          l = true;
+          size = 32;
+          direction = 3;
+          fullImage = true;
         } else {
           if (this._petData.typeId === PetTypeEnum.MONSTERPLANT) {
-            c = 32;
-            f = 2;
-            l = true;
-            b = this._petData.level >= 7 ? "std" : `grw${this._petData.level}`;
+            size = 32;
+            direction = 2;
+            fullImage = true;
+            posture = this._petData.level >= 7 ? "std" : `grw${this._petData.level}`;
           }
         }
       }
     }
-    let petImage = this._petsView.getPetImage(this._petData, f, l, this, c, b);
+    let petImage = this._petsView.getPetImage(this._petData, direction, fullImage, this, size, posture);
     this.setPetImage(petImage);
     this.updateRarityOverlay();
     this.updateStatusGraphics();

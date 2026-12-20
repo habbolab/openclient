@@ -14,19 +14,19 @@ var FurnitureLabelData = class FurnitureLabelData {
   _visibility;
   _alwaysOpen;
   constructor(
-    e,
+    furnitureId,
     text,
-    r = FurnitureLabelData.TYPE_LABEL,
-    a = FurnitureLabelData.DEFAULT_COLOR,
-    s = FurnitureLabelData.VISIBILITY_WIRED_INSPECTORS,
-    o = false,
+    type = FurnitureLabelData.TYPE_LABEL,
+    bubbleColor = FurnitureLabelData.DEFAULT_COLOR,
+    visibility = FurnitureLabelData.VISIBILITY_WIRED_INSPECTORS,
+    alwaysOpen = false,
   ) {
-    this._type = r | 0;
-    this._furnitureId = e | 0;
+    this._type = type | 0;
+    this._furnitureId = furnitureId | 0;
     this._text = text;
-    this._bubbleColor = a | 0;
-    this._visibility = s | 0;
-    this._alwaysOpen = !!o;
+    this._bubbleColor = bubbleColor | 0;
+    this._visibility = visibility | 0;
+    this._alwaysOpen = !!alwaysOpen;
   }
   get type() {
     return this._type;

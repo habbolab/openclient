@@ -1,6 +1,6 @@
 var ExtraInfoBundlesInfoItem = class extends ExtraInfoListItem {
-  constructor(bundlePurchaseExtraInfoWidget, r, extraInfoItemData, catalog) {
-    super(bundlePurchaseExtraInfoWidget, r, extraInfoItemData, ExtraInfoListItem.ALIGN_OVERLAY, true);
+  constructor(bundlePurchaseExtraInfoWidget, itemId, extraInfoItemData, catalog) {
+    super(bundlePurchaseExtraInfoWidget, itemId, extraInfoItemData, ExtraInfoListItem.ALIGN_OVERLAY, true);
     this._catalog = catalog;
   }
   static {
@@ -16,8 +16,8 @@ var ExtraInfoBundlesInfoItem = class extends ExtraInfoListItem {
     }
     return this._window;
   }
-  windowProcedure = __name((t, r) => {
-    if (t.type === WindowMouseEvent.CLICK) {
+  windowProcedure = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this._widget?.events?.dispatchEvent?.(
         new CatalogWidgetBundleDisplayExtraInfoEvent(
           CatalogWidgetBundleDisplayExtraInfoEvent.ITEM_CLICKED,

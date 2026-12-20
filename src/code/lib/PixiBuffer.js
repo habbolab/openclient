@@ -9,9 +9,9 @@ var initBuffer = __esm(() => {
     static {
       __name(this, "Buffer");
     }
-    constructor(e) {
-      let { data: t, size: r } = e;
-      let { usage: a, label: s, shrinkToFit: o } = e;
+    constructor(options) {
+      let { data, size } = options;
+      let { usage, label, shrinkToFit } = options;
       super();
       this._gpuData = Object.create(null);
       this._gcLastUsed = -1;
@@ -24,20 +24,20 @@ var initBuffer = __esm(() => {
       this._dataInt32 = null;
       this.shrinkToFit = true;
       this.destroyed = false;
-      if (t instanceof Array) {
-        t = new Float32Array(t);
+      if (data instanceof Array) {
+        data = new Float32Array(data);
       }
-      this._data = t;
-      r ?? (r = t?.byteLength);
-      let d = !!t;
-      this.descriptor = { size: r, usage: a, mappedAtCreation: d, label: s };
-      this.shrinkToFit = o ?? true;
+      this._data = data;
+      size ?? (size = data?.byteLength);
+      let mappedAtCreation = !!data;
+      this.descriptor = { size, usage, mappedAtCreation, label };
+      this.shrinkToFit = shrinkToFit ?? true;
     }
     get data() {
       return this._data;
     }
-    set data(e) {
-      this.setDataWithSize(e, e.length, true);
+    set data(data) {
+      this.setDataWithSize(data, data.length, true);
     }
     get dataInt32() {
       if (!this._dataInt32) {
@@ -48,19 +48,19 @@ var initBuffer = __esm(() => {
     get static() {
       return !!(this.descriptor.usage & BufferUsage.STATIC);
     }
-    set static(e) {
-      if (e) {
+    set static(value) {
+      if (value) {
         this.descriptor.usage |= BufferUsage.STATIC;
       } else {
         this.descriptor.usage &= ~BufferUsage.STATIC;
       }
     }
-    setDataWithSize(data, t, r) {
+    setDataWithSize(data, size, emitUpdate) {
       this._updateID++;
-      this._updateSize = t * data.BYTES_PER_ELEMENT;
+      this._updateSize = size * data.BYTES_PER_ELEMENT;
       this._updateOffset = 0;
       if (this._data === data) {
-        if (r) {
+        if (emitUpdate) {
           this.emit("update", this);
         }
         return;
@@ -70,7 +70,7 @@ var initBuffer = __esm(() => {
       this._dataInt32 = null;
       if (!data2 || data2.length !== data.length) {
         if (!this.shrinkToFit && data2 && data.byteLength < data2.byteLength) {
-          if (r) {
+          if (emitUpdate) {
             this.emit("update", this);
           }
         } else {
@@ -80,19 +80,19 @@ var initBuffer = __esm(() => {
         }
         return;
       }
-      if (r) {
+      if (emitUpdate) {
         this.emit("update", this);
       }
     }
-    update(e, t) {
-      this._updateSize = e ?? this._updateSize;
-      this._updateOffset = t || 0;
+    update(size, offset) {
+      this._updateSize = size ?? this._updateSize;
+      this._updateOffset = offset || 0;
       this._updateID++;
       this.emit("update", this);
     }
     unload() {
       this.emit("unload", this);
-      for (let e in this._gpuData) this._gpuData[e]?.destroy();
+      for (let key in this._gpuData) this._gpuData[key]?.destroy();
       this._gpuData = Object.create(null);
       if (!this.destroyed) {
         this._resourceId = uid("resource");

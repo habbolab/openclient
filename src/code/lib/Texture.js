@@ -16,15 +16,15 @@ var initTexture = __esm(() => {
       __name(this, "Texture");
     }
     constructor({
-      source: e,
+      source: textureSource,
       label,
-      frame: r,
-      orig: a,
+      frame,
+      orig,
       trim,
       defaultAnchor,
       defaultBorders,
-      rotate: c,
-      dynamic: f,
+      rotate,
+      dynamic,
     } = {}) {
       super();
       this.uid = uid("texture");
@@ -34,21 +34,21 @@ var initTexture = __esm(() => {
       this.dynamic = false;
       this.isTexture = true;
       this.label = label;
-      this.source = e?.source ?? new TextureSourceRef();
-      this.noFrame = !r;
-      if (r) this.frame.copyFrom(r);
+      this.source = textureSource?.source ?? new TextureSourceRef();
+      this.noFrame = !frame;
+      if (frame) this.frame.copyFrom(frame);
       else {
         let { width: source, height: source2 } = this._source;
         this.frame.width = source;
         this.frame.height = source2;
       }
-      this.orig = a || this.frame;
+      this.orig = orig || this.frame;
       this.trim = trim;
-      this.rotate = c ?? 0;
+      this.rotate = rotate ?? 0;
       this.defaultAnchor = defaultAnchor;
       this.defaultBorders = defaultBorders;
       this.destroyed = false;
-      this.dynamic = f || false;
+      this.dynamic = dynamic || false;
       this.updateUvs();
     }
     set source(source) {
@@ -75,45 +75,45 @@ var initTexture = __esm(() => {
       return this.orig.height;
     }
     updateUvs() {
-      let { uvs: e, frame: t } = this;
+      let { uvs, frame } = this;
       let { width: source, height: source2 } = this._source;
-      let s = t.x / source;
-      let o = t.y / source2;
-      let d = t.width / source;
-      let c = t.height / source2;
-      let f = this.rotate;
-      if (f) {
-        let l = d / 2;
-        let b = c / 2;
-        let _ = s + l;
-        let u = o + b;
-        f = groupD8.add(f, groupD8.NW);
-        e.x0 = _ + l * groupD8.uX(f);
-        e.y0 = u + b * groupD8.uY(f);
-        f = groupD8.add(f, 2);
-        e.x1 = _ + l * groupD8.uX(f);
-        e.y1 = u + b * groupD8.uY(f);
-        f = groupD8.add(f, 2);
-        e.x2 = _ + l * groupD8.uX(f);
-        e.y2 = u + b * groupD8.uY(f);
-        f = groupD8.add(f, 2);
-        e.x3 = _ + l * groupD8.uX(f);
-        e.y3 = u + b * groupD8.uY(f);
+      let frameX = frame.x / source;
+      let frameY = frame.y / source2;
+      let frameWidth = frame.width / source;
+      let frameHeight = frame.height / source2;
+      let rotate = this.rotate;
+      if (rotate) {
+        let halfWidth = frameWidth / 2;
+        let halfHeight = frameHeight / 2;
+        let centerX = frameX + halfWidth;
+        let centerY = frameY + halfHeight;
+        rotate = groupD8.add(rotate, groupD8.NW);
+        uvs.x0 = centerX + halfWidth * groupD8.uX(rotate);
+        uvs.y0 = centerY + halfHeight * groupD8.uY(rotate);
+        rotate = groupD8.add(rotate, 2);
+        uvs.x1 = centerX + halfWidth * groupD8.uX(rotate);
+        uvs.y1 = centerY + halfHeight * groupD8.uY(rotate);
+        rotate = groupD8.add(rotate, 2);
+        uvs.x2 = centerX + halfWidth * groupD8.uX(rotate);
+        uvs.y2 = centerY + halfHeight * groupD8.uY(rotate);
+        rotate = groupD8.add(rotate, 2);
+        uvs.x3 = centerX + halfWidth * groupD8.uX(rotate);
+        uvs.y3 = centerY + halfHeight * groupD8.uY(rotate);
       } else {
-        e.x0 = s;
-        e.y0 = o;
-        e.x1 = s + d;
-        e.y1 = o;
-        e.x2 = s + d;
-        e.y2 = o + c;
-        e.x3 = s;
-        e.y3 = o + c;
+        uvs.x0 = frameX;
+        uvs.y0 = frameY;
+        uvs.x1 = frameX + frameWidth;
+        uvs.y1 = frameY;
+        uvs.x2 = frameX + frameWidth;
+        uvs.y2 = frameY + frameHeight;
+        uvs.x3 = frameX;
+        uvs.y3 = frameY + frameHeight;
       }
     }
-    destroy(e = false) {
+    destroy(destroySource = false) {
       if (this._source) {
         this._source.off("resize", this.update, this);
-        if (e) {
+        if (destroySource) {
           this._source.destroy();
           this._source = null;
         }

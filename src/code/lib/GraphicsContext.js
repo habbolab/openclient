@@ -58,35 +58,35 @@ var initGraphicsContext = __esm(() => {
     get fillStyle() {
       return this._fillStyle;
     }
-    set fillStyle(e) {
-      this._fillStyle = toFillStyle(e, GraphicsContext.defaultFillStyle);
+    set fillStyle(style) {
+      this._fillStyle = toFillStyle(style, GraphicsContext.defaultFillStyle);
     }
     get strokeStyle() {
       return this._strokeStyle;
     }
-    set strokeStyle(e) {
-      this._strokeStyle = toStrokeStyle(e, GraphicsContext.defaultStrokeStyle);
+    set strokeStyle(style) {
+      this._strokeStyle = toStrokeStyle(style, GraphicsContext.defaultStrokeStyle);
     }
-    setFillStyle(e) {
-      this._fillStyle = toFillStyle(e, GraphicsContext.defaultFillStyle);
+    setFillStyle(style) {
+      this._fillStyle = toFillStyle(style, GraphicsContext.defaultFillStyle);
       return this;
     }
-    setStrokeStyle(e) {
-      this._strokeStyle = toFillStyle(e, GraphicsContext.defaultStrokeStyle);
+    setStrokeStyle(style) {
+      this._strokeStyle = toFillStyle(style, GraphicsContext.defaultStrokeStyle);
       return this;
     }
-    texture(e, t, r, a, s, o) {
+    texture(texture, tint, dx, dy, dw, dh) {
       this.instructions.push({
         action: "texture",
         data: {
-          image: e,
-          dx: r || 0,
-          dy: a || 0,
-          dw: s || e.frame.width,
-          dh: o || e.frame.height,
+          image: texture,
+          dx: dx || 0,
+          dy: dy || 0,
+          dw: dw || texture.frame.width,
+          dh: dh || texture.frame.height,
           transform: this._transform.clone(),
           alpha: this._fillStyle.alpha,
-          style: t || t === 0 ? ___a.shared.setValue(t).toNumber() : 16777215,
+          style: tint || tint === 0 ? ___a.shared.setValue(tint).toNumber() : 16777215,
         },
       });
       this.onUpdate();
@@ -96,25 +96,25 @@ var initGraphicsContext = __esm(() => {
       this._activePath = new GraphicsPath();
       return this;
     }
-    fill(e, t) {
-      let r;
-      let a = this.instructions[this.instructions.length - 1];
-      if (this._tick === 0 && a?.action === "stroke") {
-        r = a.data.path;
+    fill(style, alpha) {
+      let path;
+      let lastInstruction = this.instructions[this.instructions.length - 1];
+      if (this._tick === 0 && lastInstruction?.action === "stroke") {
+        path = lastInstruction.data.path;
       } else {
-        r = this._activePath.clone();
+        path = this._activePath.clone();
       }
-      return r
-        ? (e != null &&
-            (t !== void 0 &&
-              typeof e == "number" &&
+      return path
+        ? (style != null &&
+            (alpha !== void 0 &&
+              typeof style == "number" &&
               (deprecation(
                 v8_0_0,
                 "GraphicsContext.fill(color, alpha) is deprecated, use GraphicsContext.fill({ color, alpha }) instead",
               ),
-              (e = { color: e, alpha: t })),
-            (this._fillStyle = toFillStyle(e, GraphicsContext.defaultFillStyle))),
-          this.instructions.push({ action: "fill", data: { style: this.fillStyle, path: r } }),
+              (style = { color: style, alpha })),
+            (this._fillStyle = toFillStyle(style, GraphicsContext.defaultFillStyle))),
+          this.instructions.push({ action: "fill", data: { style: this.fillStyle, path } }),
           this.onUpdate(),
           this._initNextPathLocation(),
           (this._tick = 0),
@@ -126,17 +126,17 @@ var initGraphicsContext = __esm(() => {
       this._activePath.clear();
       this._activePath.moveTo(lastPoint, lastPoint2);
     }
-    stroke(e) {
-      let t;
-      let r = this.instructions[this.instructions.length - 1];
-      if (this._tick === 0 && r?.action === "fill") {
-        t = r.data.path;
+    stroke(style) {
+      let path;
+      let lastInstruction = this.instructions[this.instructions.length - 1];
+      if (this._tick === 0 && lastInstruction?.action === "fill") {
+        path = lastInstruction.data.path;
       } else {
-        t = this._activePath.clone();
+        path = this._activePath.clone();
       }
-      return t
-        ? (e != null && (this._strokeStyle = toStrokeStyle(e, GraphicsContext.defaultStrokeStyle)),
-          this.instructions.push({ action: "stroke", data: { style: this.strokeStyle, path: t } }),
+      return path
+        ? (style != null && (this._strokeStyle = toStrokeStyle(style, GraphicsContext.defaultStrokeStyle)),
+          this.instructions.push({ action: "stroke", data: { style: this.strokeStyle, path } }),
           this.onUpdate(),
           this._initNextPathLocation(),
           (this._tick = 0),
@@ -145,68 +145,68 @@ var initGraphicsContext = __esm(() => {
     }
     cut() {
       for (let i = 0; i < 2; i++) {
-        let t = this.instructions[this.instructions.length - 1 - i];
-        let r = this._activePath.clone();
-        if (t && (t.action === "stroke" || t.action === "fill"))
-          if (t.data.hole) t.data.hole.addPath(r);
+        let instruction = this.instructions[this.instructions.length - 1 - i];
+        let pathCopy = this._activePath.clone();
+        if (instruction && (instruction.action === "stroke" || instruction.action === "fill"))
+          if (instruction.data.hole) instruction.data.hole.addPath(pathCopy);
           else {
-            t.data.hole = r;
+            instruction.data.hole = pathCopy;
             break;
           }
       }
       this._initNextPathLocation();
       return this;
     }
-    arc(e, t, r, a, s, o) {
+    arc(x, y, radius, startAngle, endAngle, counterclockwise) {
       this._tick++;
       let transform = this._transform;
       this._activePath.arc(
-        transform.a * e + transform.c * t + transform.tx,
-        transform.b * e + transform.d * t + transform.ty,
-        r,
-        a,
-        s,
-        o,
+        transform.a * x + transform.c * y + transform.tx,
+        transform.b * x + transform.d * y + transform.ty,
+        radius,
+        startAngle,
+        endAngle,
+        counterclockwise,
       );
       return this;
     }
-    arcTo(e, t, r, a, s) {
+    arcTo(x1, y1, x2, y2, radius) {
       this._tick++;
       let transform = this._transform;
       this._activePath.arcTo(
-        transform.a * e + transform.c * t + transform.tx,
-        transform.b * e + transform.d * t + transform.ty,
-        transform.a * r + transform.c * a + transform.tx,
-        transform.b * r + transform.d * a + transform.ty,
-        s,
+        transform.a * x1 + transform.c * y1 + transform.tx,
+        transform.b * x1 + transform.d * y1 + transform.ty,
+        transform.a * x2 + transform.c * y2 + transform.tx,
+        transform.b * x2 + transform.d * y2 + transform.ty,
+        radius,
       );
       return this;
     }
-    arcToSvg(e, t, r, a, s, o, d) {
+    arcToSvg(rx, ry, xAxisRotation, largeArcFlag, sweepFlag, x, y) {
       this._tick++;
       let transform = this._transform;
       this._activePath.arcToSvg(
-        e,
-        t,
-        r,
-        a,
-        s,
-        transform.a * o + transform.c * d + transform.tx,
-        transform.b * o + transform.d * d + transform.ty,
+        rx,
+        ry,
+        xAxisRotation,
+        largeArcFlag,
+        sweepFlag,
+        transform.a * x + transform.c * y + transform.tx,
+        transform.b * x + transform.d * y + transform.ty,
       );
       return this;
     }
-    bezierCurveTo(e, t, r, a, s, o, d) {
+    bezierCurveTo(cp1x, cp1y, cp2x, cp2y, x, y, smoothness) {
       this._tick++;
       let transform = this._transform;
       this._activePath.bezierCurveTo(
-        transform.a * e + transform.c * t + transform.tx,
-        transform.b * e + transform.d * t + transform.ty,
-        transform.a * r + transform.c * a + transform.tx,
-        transform.b * r + transform.d * a + transform.ty,
-        transform.a * s + transform.c * o + transform.tx,
-        transform.b * s + transform.d * o + transform.ty,
-        d,
+        transform.a * cp1x + transform.c * cp1y + transform.tx,
+        transform.b * cp1x + transform.d * cp1y + transform.ty,
+        transform.a * cp2x + transform.c * cp2y + transform.tx,
+        transform.b * cp2x + transform.d * cp2y + transform.ty,
+        transform.a * x + transform.c * y + transform.tx,
+        transform.b * x + transform.d * y + transform.ty,
+        smoothness,
       );
       return this;
     }
@@ -215,108 +215,108 @@ var initGraphicsContext = __esm(() => {
       this._activePath?.closePath();
       return this;
     }
-    ellipse(e, t, r, a) {
+    ellipse(x, y, radiusX, radiusY) {
       this._tick++;
-      this._activePath.ellipse(e, t, r, a, this._transform.clone());
+      this._activePath.ellipse(x, y, radiusX, radiusY, this._transform.clone());
       return this;
     }
-    circle(e, t, r) {
+    circle(x, y, radius) {
       this._tick++;
-      this._activePath.circle(e, t, r, this._transform.clone());
+      this._activePath.circle(x, y, radius, this._transform.clone());
       return this;
     }
-    path(e) {
+    path(path) {
       this._tick++;
-      this._activePath.addPath(e, this._transform.clone());
+      this._activePath.addPath(path, this._transform.clone());
       return this;
     }
-    lineTo(e, t) {
+    lineTo(x, y) {
       this._tick++;
       let transform = this._transform;
       this._activePath.lineTo(
-        transform.a * e + transform.c * t + transform.tx,
-        transform.b * e + transform.d * t + transform.ty,
+        transform.a * x + transform.c * y + transform.tx,
+        transform.b * x + transform.d * y + transform.ty,
       );
       return this;
     }
-    moveTo(e, t) {
+    moveTo(x, y) {
       this._tick++;
       let transform = this._transform;
       let instructions = this._activePath.instructions;
-      let s = transform.a * e + transform.c * t + transform.tx;
-      let o = transform.b * e + transform.d * t + transform.ty;
+      let transformedX = transform.a * x + transform.c * y + transform.tx;
+      let transformedY = transform.b * x + transform.d * y + transform.ty;
       return instructions.length === 1 && instructions[0].action === "moveTo"
-        ? ((instructions[0].data[0] = s), (instructions[0].data[1] = o), this)
-        : (this._activePath.moveTo(s, o), this);
+        ? ((instructions[0].data[0] = transformedX), (instructions[0].data[1] = transformedY), this)
+        : (this._activePath.moveTo(transformedX, transformedY), this);
     }
-    quadraticCurveTo(e, t, r, a, s) {
+    quadraticCurveTo(cpx, cpy, x, y, smoothing) {
       this._tick++;
       let transform = this._transform;
       this._activePath.quadraticCurveTo(
-        transform.a * e + transform.c * t + transform.tx,
-        transform.b * e + transform.d * t + transform.ty,
-        transform.a * r + transform.c * a + transform.tx,
-        transform.b * r + transform.d * a + transform.ty,
-        s,
+        transform.a * cpx + transform.c * cpy + transform.tx,
+        transform.b * cpx + transform.d * cpy + transform.ty,
+        transform.a * x + transform.c * y + transform.tx,
+        transform.b * x + transform.d * y + transform.ty,
+        smoothing,
       );
       return this;
     }
-    rect(e, t, r, a) {
+    rect(x, y, width, height) {
       this._tick++;
-      this._activePath.rect(e, t, r, a, this._transform.clone());
+      this._activePath.rect(x, y, width, height, this._transform.clone());
       return this;
     }
-    roundRect(e, t, r, a, s) {
+    roundRect(x, y, width, height, radius) {
       this._tick++;
-      this._activePath.roundRect(e, t, r, a, s, this._transform.clone());
+      this._activePath.roundRect(x, y, width, height, radius, this._transform.clone());
       return this;
     }
-    poly(e, t) {
+    poly(points, close) {
       this._tick++;
-      this._activePath.poly(e, t, this._transform.clone());
+      this._activePath.poly(points, close, this._transform.clone());
       return this;
     }
-    regularPoly(e, t, r, a, s = 0, o) {
+    regularPoly(x, y, radius, sides, rotation = 0, transform) {
       this._tick++;
-      this._activePath.regularPoly(e, t, r, a, s, o);
+      this._activePath.regularPoly(x, y, radius, sides, rotation, transform);
       return this;
     }
-    roundPoly(e, t, r, a, s, o) {
+    roundPoly(x, y, radius, sides, corner, rotation) {
       this._tick++;
-      this._activePath.roundPoly(e, t, r, a, s, o);
+      this._activePath.roundPoly(x, y, radius, sides, corner, rotation);
       return this;
     }
-    roundShape(e, t, r, a) {
+    roundShape(points, radius, useQuadratic, smoothness) {
       this._tick++;
-      this._activePath.roundShape(e, t, r, a);
+      this._activePath.roundShape(points, radius, useQuadratic, smoothness);
       return this;
     }
-    filletRect(e, t, r, a, s) {
+    filletRect(x, y, width, height, fillet) {
       this._tick++;
-      this._activePath.filletRect(e, t, r, a, s);
+      this._activePath.filletRect(x, y, width, height, fillet);
       return this;
     }
-    chamferRect(e, t, r, a, s, o) {
+    chamferRect(x, y, width, height, chamfer, transform) {
       this._tick++;
-      this._activePath.chamferRect(e, t, r, a, s, o);
+      this._activePath.chamferRect(x, y, width, height, chamfer, transform);
       return this;
     }
-    star(e, t, r, a, s = 0, o = 0) {
+    star(x, y, points, radius, innerRadius = 0, rotation = 0) {
       this._tick++;
-      this._activePath.star(e, t, r, a, s, o, this._transform.clone());
+      this._activePath.star(x, y, points, radius, innerRadius, rotation, this._transform.clone());
       return this;
     }
-    svg(e) {
+    svg(svg) {
       this._tick++;
-      SVGParser(e, this);
+      SVGParser(svg, this);
       return this;
     }
     restore() {
-      let e = this._stateStack.pop();
-      if (e) {
-        this._transform = e.transform;
-        this._fillStyle = e.fillStyle;
-        this._strokeStyle = e.strokeStyle;
+      let state = this._stateStack.pop();
+      if (state) {
+        this._transform = state.transform;
+        this._fillStyle = state.fillStyle;
+        this._strokeStyle = state.strokeStyle;
       }
       return this;
     }
@@ -335,26 +335,28 @@ var initGraphicsContext = __esm(() => {
       this._transform.identity();
       return this;
     }
-    rotate(e) {
-      this._transform.rotate(e);
+    rotate(angle) {
+      this._transform.rotate(angle);
       return this;
     }
-    scale(e, t = e) {
-      this._transform.scale(e, t);
+    scale(x, y = x) {
+      this._transform.scale(x, y);
       return this;
     }
-    setTransform(e, t, r, a, s, o) {
-      return e instanceof Matrix
-        ? (this._transform.set(e.a, e.b, e.c, e.d, e.tx, e.ty), this)
-        : (this._transform.set(e, t, r, a, s, o), this);
+    setTransform(matrixOrA, b, c, d, tx, ty) {
+      return matrixOrA instanceof Matrix
+        ? (this._transform.set(matrixOrA.a, matrixOrA.b, matrixOrA.c, matrixOrA.d, matrixOrA.tx, matrixOrA.ty), this)
+        : (this._transform.set(matrixOrA, b, c, d, tx, ty), this);
     }
-    transform(e, t, r, a, s, o) {
-      return e instanceof Matrix
-        ? (this._transform.append(e), this)
-        : (graphicsContextTempMatrix.set(e, t, r, a, s, o), this._transform.append(graphicsContextTempMatrix), this);
+    transform(matrixOrA, b, c, d, tx, ty) {
+      return matrixOrA instanceof Matrix
+        ? (this._transform.append(matrixOrA), this)
+        : (graphicsContextTempMatrix.set(matrixOrA, b, c, d, tx, ty),
+          this._transform.append(graphicsContextTempMatrix),
+          this);
     }
-    translate(e, t = e) {
-      this._transform.translate(e, t);
+    translate(x, y = x) {
+      this._transform.translate(x, y);
       return this;
     }
     clear() {
@@ -375,24 +377,29 @@ var initGraphicsContext = __esm(() => {
       let bounds = this._bounds;
       bounds.clear();
       for (let i = 0; i < this.instructions.length; i++) {
-        let r = this.instructions[i];
-        let action = r.action;
+        let instruction = this.instructions[i];
+        let action = instruction.action;
         if (action === "fill") {
-          let data = r.data;
+          let data = instruction.data;
           bounds.addBounds(data.path.bounds);
         } else if (action === "texture") {
-          let data = r.data;
+          let data = instruction.data;
           bounds.addFrame(data.dx, data.dy, data.dx + data.dw, data.dy + data.dh, data.transform);
         }
         if (action === "stroke") {
-          let data = r.data;
+          let data = instruction.data;
           let alignment = data.style.alignment;
-          let d = data.style.width * (1 - alignment);
+          let padding = data.style.width * (1 - alignment);
           if (data.style.join === "miter") {
-            d *= getMaxMiterRatio(data.path, data.style.miterLimit);
+            padding *= getMaxMiterRatio(data.path, data.style.miterLimit);
           }
           let bounds2 = data.path.bounds;
-          bounds.addFrame(bounds2.minX - d, bounds2.minY - d, bounds2.maxX + d, bounds2.maxY + d);
+          bounds.addFrame(
+            bounds2.minX - padding,
+            bounds2.minY - padding,
+            bounds2.maxX + padding,
+            bounds2.maxY + padding,
+          );
         }
       }
       if (!bounds.isValid) {
@@ -400,47 +407,47 @@ var initGraphicsContext = __esm(() => {
       }
       return bounds;
     }
-    containsPoint(e) {
-      if (!this.bounds.containsPoint(e.x, e.y)) return false;
+    containsPoint(point) {
+      if (!this.bounds.containsPoint(point.x, point.y)) return false;
       let instructions = this.instructions;
-      let r = false;
+      let hit = false;
       for (let i = 0; i < instructions.length; i++) {
-        let s = instructions[i];
-        let data = s.data;
+        let instruction = instructions[i];
+        let data = instruction.data;
         let path = data.path;
-        if (!s.action || !path) continue;
+        if (!instruction.action || !path) continue;
         let style = data.style;
         let shapePrimitives = path.shapePath.shapePrimitives;
         for (let j = 0; j < shapePrimitives.length; j++) {
           let shape = shapePrimitives[j].shape;
           if (!style || !shape) continue;
           let transform = shapePrimitives[j].transform;
-          let u = transform ? transform.applyInverse(e, __q_r) : e;
-          if (s.action === "fill") r = shape.contains(u.x, u.y);
+          let localPoint = transform ? transform.applyInverse(point, __q_r) : point;
+          if (instruction.action === "fill") hit = shape.contains(localPoint.x, localPoint.y);
           else {
-            let m = style;
-            r = shape.strokeContains(u.x, u.y, m.width, m.alignment);
+            let strokeStyle = style;
+            hit = shape.strokeContains(localPoint.x, localPoint.y, strokeStyle.width, strokeStyle.alignment);
           }
           let hole = data.hole;
           if (hole) {
             let shapePrimitives = hole.shapePath?.shapePrimitives;
             if (shapePrimitives)
               for (let k = 0; k < shapePrimitives.length; k++)
-                if (shapePrimitives[k].shape.contains(u.x, u.y)) {
-                  r = false;
+                if (shapePrimitives[k].shape.contains(localPoint.x, localPoint.y)) {
+                  hit = false;
                 }
           }
-          if (r) return true;
+          if (hit) return true;
         }
       }
-      return r;
+      return hit;
     }
     unload() {
       this.emit("unload", this);
-      for (let e in this._gpuData) this._gpuData[e]?.destroy();
+      for (let gpuKey in this._gpuData) this._gpuData[gpuKey]?.destroy();
       this._gpuData = Object.create(null);
     }
-    destroy(e = false) {
+    destroy(options = false) {
       if (this.destroyed) return;
       this.destroyed = true;
       this._stateStack.length = 0;
@@ -448,20 +455,20 @@ var initGraphicsContext = __esm(() => {
       this.unload();
       this.emit("destroy", this);
       this.removeAllListeners();
-      if (typeof e == "boolean" ? e : e?.texture) {
-        let r = typeof e == "boolean" ? e : e?.textureSource;
+      if (typeof options == "boolean" ? options : options?.texture) {
+        let destroyTextureSource = typeof options == "boolean" ? options : options?.textureSource;
         if (this._fillStyle.texture) {
           if (this._fillStyle.fill && "uid" in this._fillStyle.fill) {
             this._fillStyle.fill.destroy();
           } else {
-            this._fillStyle.texture.destroy(r);
+            this._fillStyle.texture.destroy(destroyTextureSource);
           }
         }
         if (this._strokeStyle.texture) {
           if (this._strokeStyle.fill && "uid" in this._strokeStyle.fill) {
             this._strokeStyle.fill.destroy();
           } else {
-            this._strokeStyle.texture.destroy(r);
+            this._strokeStyle.texture.destroy(destroyTextureSource);
           }
         }
       }

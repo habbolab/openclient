@@ -8,9 +8,9 @@ var FrankRecyclerEmotion = class FrankRecyclerEmotion {
     if (FrankRecyclerEmotion._bitmapPool.length > 0) {
       this._bitmap_ = FrankRecyclerEmotion._bitmapPool.pop() ?? this._bitmap_;
     }
-    let t = ["franks_emotions_blush", "franks_emotions_heart"];
-    let r = t[Math.floor(Math.random() * t.length)] ?? t[0];
-    this._bitmap_.assetUri = r;
+    let assetUris = ["franks_emotions_blush", "franks_emotions_heart"];
+    let assetUri = assetUris[Math.floor(Math.random() * assetUris.length)] ?? assetUris[0];
+    this._bitmap_.assetUri = assetUri;
     this._bitmap_.x += Math.floor(Math.random() * 70) - 20;
     this._velocityY = -(Math.random() * 80 + 30);
     this._bitmap_.blend = 0;
@@ -23,23 +23,23 @@ var FrankRecyclerEmotion = class FrankRecyclerEmotion {
   _startTime = 0;
   _initialY = 0;
   _velocityY;
-  static createFromTemplate(e) {
-    if (e == null) return new FrankRecyclerEmotion(null);
-    let t = null;
+  static createFromTemplate(template) {
+    if (template == null) return new FrankRecyclerEmotion(null);
+    let bitmap = null;
     if (FrankRecyclerEmotion._bitmapPool.length > 0) {
-      t = FrankRecyclerEmotion._bitmapPool.pop() ?? null;
-      if (t != null) {
-        t.y = e.y;
+      bitmap = FrankRecyclerEmotion._bitmapPool.pop() ?? null;
+      if (bitmap != null) {
+        bitmap.y = template.y;
       }
     }
-    if (t == null) {
-      t = e.clone();
+    if (bitmap == null) {
+      bitmap = template.clone();
     }
-    return new FrankRecyclerEmotion(t);
+    return new FrankRecyclerEmotion(bitmap);
   }
-  start(e) {
-    if (!(this._bitmap_ == null || e == null)) {
-      e.addChild(this._bitmap_);
+  start(container) {
+    if (!(this._bitmap_ == null || container == null)) {
+      container.addChild(this._bitmap_);
       this._startTime = Date.now();
       this._initialY = this._bitmap_.y;
       this._timer = new Timer(1e3 / 60);
@@ -47,7 +47,7 @@ var FrankRecyclerEmotion = class FrankRecyclerEmotion {
       this._timer.start();
     }
   }
-  onTick = __name((e) => {
+  onTick = __name((event) => {
     if (this._bitmap_ == null) {
       this.stop();
       return;
@@ -57,12 +57,12 @@ var FrankRecyclerEmotion = class FrankRecyclerEmotion {
       this._bitmap_ = null;
       return;
     }
-    let t = (Date.now() - this._startTime) / 1e3;
-    let r = Math.min(1, t * 1.25);
-    if (r > this._bitmap_.blend + 0.1 || (this._bitmap_.blend < 1 && r === 1)) {
-      this._bitmap_.blend = r;
+    let elapsedSeconds = (Date.now() - this._startTime) / 1e3;
+    let targetBlend = Math.min(1, elapsedSeconds * 1.25);
+    if (targetBlend > this._bitmap_.blend + 0.1 || (this._bitmap_.blend < 1 && targetBlend === 1)) {
+      this._bitmap_.blend = targetBlend;
     }
-    this._bitmap_.y = this._initialY + this._velocityY * t;
+    this._bitmap_.y = this._initialY + this._velocityY * elapsedSeconds;
     if (this._bitmap_.y >= -50) return;
     let bitmap_ = this._bitmap_;
     this.stop();

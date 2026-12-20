@@ -11,7 +11,7 @@ var RadioButton = class extends FlashSprite {
   _skinOff;
   _unselectedFontColor;
   _style;
-  constructor(caption, group, style = 1, a = null, s = null, unselectedFontColor = 0) {
+  constructor(caption, group, style = 1, skinOn = null, skinOff = null, unselectedFontColor = 0) {
     super();
     this._caption = caption;
     this._group = group;
@@ -19,7 +19,7 @@ var RadioButton = class extends FlashSprite {
     this.mouseChildren = false;
     this.buttonMode = true;
     this._unselectedFontColor = unselectedFontColor;
-    let d = style === LoaderUI.STYLE_HITCH;
+    let isHitch = style === LoaderUI.STYLE_HITCH;
     switch (
       ((this._captionElement = LoaderUI.createTextField(
         this._caption,
@@ -28,20 +28,20 @@ var RadioButton = class extends FlashSprite {
         true,
         false,
         false,
-        d,
+        isHitch,
       )),
       (this._captionElement.alpha = style === LoaderUI.STYLE_HITCH ? 0.7 : 1),
       style === LoaderUI.STYLE_ILLUMINA && LoaderUI.addEtching(this._captionElement),
       style)
     ) {
       case LoaderUI.STYLE_HITCH:
-        this._skinOn = a ?? getLoaderUiBitmapData("radio_button_on_hitch_png");
-        this._skinOff = s ?? getLoaderUiBitmapData("radio_button_off_hitch_png");
+        this._skinOn = skinOn ?? getLoaderUiBitmapData("radio_button_on_hitch_png");
+        this._skinOff = skinOff ?? getLoaderUiBitmapData("radio_button_off_hitch_png");
         break;
       case LoaderUI.STYLE_ILLUMINA:
       default:
-        this._skinOn = a ?? getLoaderUiBitmapData("radio_button_on_png");
-        this._skinOff = s ?? getLoaderUiBitmapData("radio_button_off_png");
+        this._skinOn = skinOn ?? getLoaderUiBitmapData("radio_button_on_png");
+        this._skinOff = skinOff ?? getLoaderUiBitmapData("radio_button_off_png");
         break;
     }
     this._radioMark = new Bitmap(this._skinOff);
@@ -55,11 +55,11 @@ var RadioButton = class extends FlashSprite {
     }
     this.addEventListener(FlashMouseEvent.MOUSE_DOWN, this.onMouseDown);
   }
-  onMouseDown = __name((e) => {
+  onMouseDown = __name((event) => {
     this.addEventListener(FlashMouseEvent.MOUSE_UP, this.onMouseUp);
   }, "onMouseDown");
-  onMouseUp = __name((e) => {
-    e.stopImmediatePropagation();
+  onMouseUp = __name((event) => {
+    event.stopImmediatePropagation();
     this.removeEventListener(FlashMouseEvent.MOUSE_UP, this.onMouseUp);
     this.selected = true;
   }, "onMouseUp");
@@ -88,16 +88,16 @@ var RadioButton = class extends FlashSprite {
     if (this._selected !== selected) {
       this._selected = selected;
       if (this._selected && this._group != null) {
-        for (let t of this._group.buttons)
-          if (t !== this) {
-            t.selected = false;
+        for (let button of this._group.buttons)
+          if (button !== this) {
+            button.selected = false;
             if (this._unselectedFontColor !== 0) {
-              t._captionElement.textColor = this._unselectedFontColor;
-              t._captionElement.alpha = 0.6;
+              button._captionElement.textColor = this._unselectedFontColor;
+              button._captionElement.alpha = 0.6;
             }
           } else {
-            t._captionElement.textColor = this._style === LoaderUI.STYLE_HITCH ? 15201722 : 0;
-            t._captionElement.alpha = 0.7;
+            button._captionElement.textColor = this._style === LoaderUI.STYLE_HITCH ? 15201722 : 0;
+            button._captionElement.alpha = 0.7;
           }
         this._group.performSelectedAction();
       }

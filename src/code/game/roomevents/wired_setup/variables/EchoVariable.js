@@ -36,13 +36,16 @@ var EchoVariable = class EchoVariable extends NewDefaultVariableType {
     return [this._chooseVariableSection.finalizeSelection];
   }
   onEditStart(triggerable) {
-    let t = triggerable.variableIds[0];
-    let r = WiredInputSourcePicker.USER_SOURCE;
-    let variableById = RoomEventsUtil.findVariableById(triggerable.wiredContext.roomVariablesList.variables ?? [], t);
+    let variableId = triggerable.variableIds[0];
+    let variableTarget = WiredInputSourcePicker.USER_SOURCE;
+    let variableById = RoomEventsUtil.findVariableById(
+      triggerable.wiredContext.roomVariablesList.variables ?? [],
+      variableId,
+    );
     if (variableById != null) {
-      r = variableById.variableTarget;
+      variableTarget = variableById.variableTarget;
     }
-    this._chooseVariableSection.init(triggerable.wiredContext.roomVariablesList, t, r);
+    this._chooseVariableSection.init(triggerable.wiredContext.roomVariablesList, variableId, variableTarget);
     this._latestSelectedVariable = this._chooseVariableSection.selected;
     this.initialVariableName = triggerable.stringParam;
   }

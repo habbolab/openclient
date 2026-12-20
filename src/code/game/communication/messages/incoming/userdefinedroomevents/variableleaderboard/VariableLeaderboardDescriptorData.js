@@ -13,48 +13,62 @@ var VariableLeaderboardDescriptorData = class VariableLeaderboardDescriptorData 
   _columns;
   _choices;
   _defaultVariableId;
-  constructor(e, t, title, description, location, o, d, c, defaultVariableId, l) {
-    this._overlayInstanceId = e | 0;
-    this._queryRevision = t | 0;
+  constructor(
+    overlayInstanceId,
+    queryRevision,
+    title,
+    description,
+    location,
+    sortMode,
+    columns,
+    choices,
+    defaultVariableId,
+    pageSizeOption,
+  ) {
+    this._overlayInstanceId = overlayInstanceId | 0;
+    this._queryRevision = queryRevision | 0;
     this._title = title;
     this._description = description;
     this._location = location;
-    this._sortMode = o | 0;
-    this._pageSizeOption = l | 0;
-    this._columns = d.slice();
-    this._choices = c.slice();
+    this._sortMode = sortMode | 0;
+    this._pageSizeOption = pageSizeOption | 0;
+    this._columns = columns.slice();
+    this._choices = choices.slice();
     this._defaultVariableId = defaultVariableId;
   }
   static fromMessage(wrapper) {
-    let t = wrapper.readInteger();
-    let r = wrapper.readInteger();
-    let a = wrapper.readString();
-    let s = wrapper.readString();
+    let overlayInstanceId = wrapper.readInteger();
+    let queryRevision = wrapper.readInteger();
+    let title = wrapper.readString();
+    let description = wrapper.readString();
     let variableLeaderboardLocationData = new VariableLeaderboardLocationData(
       wrapper.readInteger(),
       wrapper.readInteger(),
       wrapper.readInteger(),
       wrapper.readInteger(),
     );
-    let d = wrapper.readInteger();
-    let c = wrapper.readInteger();
-    if (c < 1 || c > 4) return null;
-    let f = [];
-    for (let i = 0; i < c; i++)
-      f.push(new VariableLeaderboardColumnData(wrapper.readInteger(), wrapper.readString(), wrapper.readInteger()));
-    let l = wrapper.readInteger();
-    if (l < 0 || l > 10) return null;
-    let b = [];
-    for (let i = 0; i < l; i++) b.push(new VariableLeaderboardChoiceData(wrapper.readString(), wrapper.readString()));
+    let sortMode = wrapper.readInteger();
+    let columnCount = wrapper.readInteger();
+    if (columnCount < 1 || columnCount > 4) return null;
+    let columns = [];
+    for (let i = 0; i < columnCount; i++)
+      columns.push(
+        new VariableLeaderboardColumnData(wrapper.readInteger(), wrapper.readString(), wrapper.readInteger()),
+      );
+    let choiceCount = wrapper.readInteger();
+    if (choiceCount < 0 || choiceCount > 10) return null;
+    let choices = [];
+    for (let i = 0; i < choiceCount; i++)
+      choices.push(new VariableLeaderboardChoiceData(wrapper.readString(), wrapper.readString()));
     return new VariableLeaderboardDescriptorData(
-      t,
-      r,
-      a,
-      s,
+      overlayInstanceId,
+      queryRevision,
+      title,
+      description,
       variableLeaderboardLocationData,
-      d,
-      f,
-      b,
+      sortMode,
+      columns,
+      choices,
       wrapper.readString(),
       wrapper.readInteger(),
     );

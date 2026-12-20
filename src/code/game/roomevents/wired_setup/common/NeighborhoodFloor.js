@@ -14,11 +14,11 @@ var NeighborhoodFloor = class NeighborhoodFloor {
   get floorPlanCache() {
     return this._floorPlanCache;
   }
-  setOccupied(e, t, r) {
-    this._floorPlanCache[Math.trunc(e)][Math.trunc(t)] = r;
+  setOccupied(floorX, floorY, occupied) {
+    this._floorPlanCache[Math.trunc(floorX)][Math.trunc(floorY)] = occupied;
   }
-  isOccupied(e, t) {
-    return !!this._floorPlanCache[Math.trunc(e)][Math.trunc(t)];
+  isOccupied(floorX, floorY) {
+    return !!this._floorPlanCache[Math.trunc(floorX)][Math.trunc(floorY)];
   }
   occupationHasChanged() {
     this._onOccupationChanged?.();
@@ -51,7 +51,7 @@ var NeighborhoodFloor = class NeighborhoodFloor {
   }
   clearTemporaryCache() {
     if (this._floorPlanCacheBuffer != null) {
-      this._floorPlanCache = this._floorPlanCacheBuffer.map((e) => e.concat());
+      this._floorPlanCache = this._floorPlanCacheBuffer.map((column) => column.concat());
     }
   }
   submitTemporaryCache() {

@@ -3,8 +3,8 @@ var SetIgnoreRoomInvitesMessageComposer = class {
     __name(this, "SetIgnoreRoomInvitesMessageComposer");
   }
   _array = [];
-  constructor(e) {
-    this._array.push(e);
+  constructor(ignoreRoomInvites) {
+    this._array.push(ignoreRoomInvites);
   }
   getMessageArray() {
     return this._array ?? [];

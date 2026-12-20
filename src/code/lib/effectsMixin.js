@@ -18,7 +18,7 @@ var initEffectsMixin = __esm(() => {
     addEffect(effect) {
       if (this.effects.indexOf(effect) === -1) {
         this.effects.push(effect);
-        this.effects.sort((t, r) => t.priority - r.priority);
+        this.effects.sort((first, second) => first.priority - second.priority);
         this._markStructureAsChanged();
         this._updateIsSimple();
       }
@@ -31,16 +31,16 @@ var initEffectsMixin = __esm(() => {
         this._updateIsSimple();
       }
     },
-    set mask(i) {
+    set mask(mask) {
       let maskEffect = this._maskEffect;
-      if (maskEffect?.mask !== i) {
+      if (maskEffect?.mask !== mask) {
         if (maskEffect) {
           this.removeEffect(maskEffect);
           MaskEffectManager.returnMaskEffect(maskEffect);
           this._maskEffect = null;
         }
-        if (i != null) {
-          this._maskEffect = MaskEffectManager.getMaskEffect(i);
+        if (mask != null) {
+          this._maskEffect = MaskEffectManager.getMaskEffect(mask);
           this.addEffect(this._maskEffect);
         }
       }
@@ -48,41 +48,41 @@ var initEffectsMixin = __esm(() => {
     get mask() {
       return this._maskEffect?.mask;
     },
-    setMask(i) {
-      this._maskOptions = { ...this._maskOptions, ...i };
-      if (i.mask) {
-        this.mask = i.mask;
+    setMask(options) {
+      this._maskOptions = { ...this._maskOptions, ...options };
+      if (options.mask) {
+        this.mask = options.mask;
       }
       this._markStructureAsChanged();
     },
-    set filters(i) {
-      if (!Array.isArray(i) && i) {
-        i = [i];
+    set filters(filters) {
+      if (!Array.isArray(filters) && filters) {
+        filters = [filters];
       }
       let filterEffect = this._filterEffect || (this._filterEffect = new FilterEffect());
-      i = i;
-      let t = i?.length > 0;
-      let r = filterEffect.filters?.length > 0;
-      let a = t !== r;
-      i = Array.isArray(i) ? i.slice(0) : i;
-      filterEffect.filters = Object.freeze(i);
-      if (a) {
-        if (t) {
+      filters = filters;
+      let hasFilters = filters?.length > 0;
+      let hadFilters = filterEffect.filters?.length > 0;
+      let changed = hasFilters !== hadFilters;
+      filters = Array.isArray(filters) ? filters.slice(0) : filters;
+      filterEffect.filters = Object.freeze(filters);
+      if (changed) {
+        if (hasFilters) {
           this.addEffect(filterEffect);
         } else {
           this.removeEffect(filterEffect);
-          filterEffect.filters = i ?? null;
+          filterEffect.filters = filters ?? null;
         }
       }
     },
     get filters() {
       return this._filterEffect?.filters;
     },
-    set filterArea(i) {
+    set filterArea(filterArea) {
       if (!this._filterEffect) {
         this._filterEffect = new FilterEffect();
       }
-      this._filterEffect.filterArea = i;
+      this._filterEffect.filterArea = filterArea;
     },
     get filterArea() {
       return this._filterEffect?.filterArea;

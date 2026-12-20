@@ -4,81 +4,81 @@ var substitutions = {
   63: applyChainingSubstitutionFormat3,
   41: applyLigatureSubstitutionFormat1,
 };
-function applySubstitution(i, e, t) {
-  if (i instanceof SubstitutionAction && substitutions[i.id]) {
-    substitutions[i.id](i, e, t);
+function applySubstitution(action, tokens, index) {
+  if (action instanceof SubstitutionAction && substitutions[action.id]) {
+    substitutions[action.id](action, tokens, index);
   }
 }
 __name(applySubstitution, "applySubstitution");
-function willConnectPrev(i) {
-  for (var e = [].concat(i.backtrack), t = e.length - 1; t >= 0; t--) {
-    var r = e[t];
-    var a = isIsolatedArabicChar(r);
-    var s = isTashkeelArabicChar(r);
-    if (!a && !s) return true;
-    if (a) return false;
+function willConnectPrev(context) {
+  for (var backtrack = [].concat(context.backtrack), i = backtrack.length - 1; i >= 0; i--) {
+    var char = backtrack[i];
+    var isIsolated = isIsolatedArabicChar(char);
+    var isTashkeel = isTashkeelArabicChar(char);
+    if (!isIsolated && !isTashkeel) return true;
+    if (isIsolated) return false;
   }
   return false;
 }
 __name(willConnectPrev, "willConnectPrev");
-function willConnectNext(i) {
-  if (isIsolatedArabicChar(i.current)) return false;
-  for (var e = 0; e < i.lookahead.length; e++) {
-    var t = i.lookahead[e];
-    var r = isTashkeelArabicChar(t);
-    if (!r) return true;
+function willConnectNext(context) {
+  if (isIsolatedArabicChar(context.current)) return false;
+  for (var i = 0; i < context.lookahead.length; i++) {
+    var char = context.lookahead[i];
+    var isTashkeel = isTashkeelArabicChar(char);
+    if (!isTashkeel) return true;
   }
   return false;
 }
 __name(willConnectNext, "willConnectNext");
-function arabicPresentationForms(i) {
-  var e = this;
-  var t = "arab";
-  var r = this.featuresTags[t];
-  var rangeTokens = this.tokenizer.getRangeTokens(i);
+function arabicPresentationForms(range) {
+  var self = this;
+  var scriptTag = "arab";
+  var features = this.featuresTags[scriptTag];
+  var rangeTokens = this.tokenizer.getRangeTokens(range);
   if (rangeTokens.length !== 1) {
     var contextParams = new ContextParams(
-      rangeTokens.map(function (d) {
-        return d.getState("glyphIndex");
+      rangeTokens.map(function (token) {
+        return token.getState("glyphIndex");
       }),
       0,
     );
     var contextParams2 = new ContextParams(
-      rangeTokens.map(function (d) {
-        return d.char;
+      rangeTokens.map(function (token) {
+        return token.char;
       }),
       0,
     );
-    rangeTokens.forEach(function (d, c) {
-      if (!isTashkeelArabicChar(d.char)) {
-        contextParams.setCurrentIndex(c);
-        contextParams2.setCurrentIndex(c);
-        var f = 0;
+    rangeTokens.forEach(function (token, index) {
+      if (!isTashkeelArabicChar(token.char)) {
+        contextParams.setCurrentIndex(index);
+        contextParams2.setCurrentIndex(index);
+        var joinFlags = 0;
         if (willConnectPrev(contextParams2)) {
-          f |= 1;
+          joinFlags |= 1;
         }
         if (willConnectNext(contextParams2)) {
-          f |= 2;
+          joinFlags |= 2;
         }
-        var l;
-        switch (f) {
+        var feature;
+        switch (joinFlags) {
           case 1:
-            l = "fina";
+            feature = "fina";
             break;
           case 2:
-            l = "init";
+            feature = "init";
             break;
           case 3:
-            l = "medi";
+            feature = "medi";
             break;
         }
-        if (r.indexOf(l) !== -1) {
-          var b = e.query.lookupFeature({ tag: l, script: t, contextParams });
-          if (b instanceof Error) return console.info(b.message);
-          b.forEach(function (_, u) {
-            if (_ instanceof SubstitutionAction) {
-              applySubstitution(_, rangeTokens, u);
-              contextParams.context[u] = _.substitution;
+        if (features.indexOf(feature) !== -1) {
+          var lookups = self.query.lookupFeature({ tag: feature, script: scriptTag, contextParams });
+          if (lookups instanceof Error) return console.info(lookups.message);
+          lookups.forEach(function (lookup, index) {
+            if (lookup instanceof SubstitutionAction) {
+              applySubstitution(lookup, rangeTokens, index);
+              contextParams.context[index] = lookup.substitution;
             }
           });
         }
@@ -87,38 +87,38 @@ function arabicPresentationForms(i) {
   }
 }
 __name(arabicPresentationForms, "arabicPresentationForms");
-function getContextParams(i, e) {
-  var t = i.map(function (r) {
-    return r.activeState.value;
+function getContextParams(tokens, index) {
+  var values = tokens.map(function (token) {
+    return token.activeState.value;
   });
-  return new ContextParams(t, e || 0);
+  return new ContextParams(values, index || 0);
 }
 __name(getContextParams, "getContextParams");
-function arabicRequiredLigatures(i) {
-  var e = this;
-  var t = "arab";
-  var rangeTokens = this.tokenizer.getRangeTokens(i);
-  var a = getContextParams(rangeTokens);
-  a.context.forEach(function (s, o) {
-    a.setCurrentIndex(o);
-    var d = e.query.lookupFeature({ tag: "rlig", script: t, contextParams: a });
-    if (d.length) {
-      d.forEach(function (c) {
-        return applySubstitution(c, rangeTokens, o);
+function arabicRequiredLigatures(range) {
+  var self = this;
+  var scriptTag = "arab";
+  var rangeTokens = this.tokenizer.getRangeTokens(range);
+  var contextParams = getContextParams(rangeTokens);
+  contextParams.context.forEach(function (value, index) {
+    contextParams.setCurrentIndex(index);
+    var lookups = self.query.lookupFeature({ tag: "rlig", script: scriptTag, contextParams });
+    if (lookups.length) {
+      lookups.forEach(function (lookup) {
+        return applySubstitution(lookup, rangeTokens, index);
       });
-      a = getContextParams(rangeTokens);
+      contextParams = getContextParams(rangeTokens);
     }
   });
 }
 __name(arabicRequiredLigatures, "arabicRequiredLigatures");
-function latinWordStartCheck(i) {
-  var current = i.current;
-  var t = i.get(-1);
-  return (t === null && isLatinChar(current)) || (!isLatinChar(t) && isLatinChar(current));
+function latinWordStartCheck(context) {
+  var current = context.current;
+  var previous = context.get(-1);
+  return (previous === null && isLatinChar(current)) || (!isLatinChar(previous) && isLatinChar(current));
 }
 __name(latinWordStartCheck, "latinWordStartCheck");
-function latinWordEndCheck(i) {
-  var e = i.get(1);
-  return e === null || !isLatinChar(e);
+function latinWordEndCheck(context) {
+  var next = context.get(1);
+  return next === null || !isLatinChar(next);
 }
 __name(latinWordEndCheck, "latinWordEndCheck");

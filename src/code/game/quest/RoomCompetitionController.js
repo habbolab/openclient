@@ -48,10 +48,13 @@ var RoomCompetitionController = class RoomCompetitionController {
     }
   }
   onCompetitionEntrySubmitResult(competitionEntrySubmitResultMessageEvent) {
-    let t = ClassUtils.getParserAs(competitionEntrySubmitResultMessageEvent, CompetitionEntrySubmitResultMessageParser);
-    if (t != null && t.result !== CompetitionEntrySubmitResultMessageParser.ROOM_TOO_OLD) {
-      this.refreshContent(t.goalId, true, t.goalCode, `${t.result}`);
-      this._result = t.result;
+    let parser = ClassUtils.getParserAs(
+      competitionEntrySubmitResultMessageEvent,
+      CompetitionEntrySubmitResultMessageParser,
+    );
+    if (parser != null && parser.result !== CompetitionEntrySubmitResultMessageParser.ROOM_TOO_OLD) {
+      this.refreshContent(parser.goalId, true, parser.goalCode, `${parser.result}`);
+      this._result = parser.result;
       if (this._result === CompetitionEntrySubmitResultMessageParser.ASK_FOR_CONFIRM) {
         this.setInfoRegionProc(null);
         if (this.getActionButton) {
@@ -108,12 +111,12 @@ var RoomCompetitionController = class RoomCompetitionController {
       }
     }
   }
-  refreshContent(competitionGoalId, submit, goalCode, a) {
+  refreshContent(competitionGoalId, submit, goalCode, resultCode) {
     this._competitionGoalId = competitionGoalId;
     this._goalCode = goalCode;
     this._submit = submit;
     this.prepare();
-    this.setTexts(submit ? "submit" : "vote", a);
+    this.setTexts(submit ? "submit" : "vote", resultCode);
     if (this.getActionButton != null) {
       this.getActionButton.visible = true;
     }
@@ -129,25 +132,25 @@ var RoomCompetitionController = class RoomCompetitionController {
       this._window.findChildByName("normal_container").visible = true;
     }
   }
-  imageReady(e, bitmapData) {
-    let value = this._pendingFurniImageWindows.getValue(e);
+  imageReady(requestId, bitmapData) {
+    let value = this._pendingFurniImageWindows.getValue(requestId);
     if (value != null) {
       this.setRequiredFurniImage(value, bitmapData);
-      this._pendingFurniImageWindows.remove(e);
+      this._pendingFurniImageWindows.remove(requestId);
     }
   }
-  imageFailed(e) {}
+  imageFailed(requestId) {}
   onRoomExit() {
     this.close();
   }
   onRoomEnter(roomEntryInfoMessageEvent) {
     this.close();
-    let t = ClassUtils.getParserAs(roomEntryInfoMessageEvent, RoomEntryInfoMessageParser);
-    if (t == null) return;
-    let r =
+    let parser = ClassUtils.getParserAs(roomEntryInfoMessageEvent, RoomEntryInfoMessageParser);
+    if (parser == null) return;
+    let canShow =
       this._questEngine?.getInteger("new.identity", 0) === 0 || !this._questEngine?.getBoolean("new.identity.hide.ui");
-    if (!this._dontShowAgain && r) {
-      this._submit = t.owner;
+    if (!this._dontShowAgain && canShow) {
+      this._submit = parser.owner;
       this._questEngine?.send(new RoomCompetitionInitMessageComposer());
     }
   }
@@ -167,22 +170,22 @@ var RoomCompetitionController = class RoomCompetitionController {
   set dontShowAgain(dontShowAgain) {
     this._dontShowAgain = dontShowAgain;
   }
-  setText(windowModel, t, r) {
+  setText(windowModel, keyPrefix, resultCode) {
     if (windowModel == null || this._questEngine == null) return;
-    let a = `${t}.${r}`;
-    let s = this._questEngine.localization.getLocalization(a, "");
-    if (s === "") {
-      a = t;
-      s = this._questEngine.localization.getLocalization(a, "");
+    let key = `${keyPrefix}.${resultCode}`;
+    let text = this._questEngine.localization.getLocalization(key, "");
+    if (text === "") {
+      key = keyPrefix;
+      text = this._questEngine.localization.getLocalization(key, "");
     }
-    if (s === "") {
+    if (text === "") {
       windowModel.visible = false;
       return;
     }
     windowModel.visible = true;
-    this._questEngine.localization.registerParameter(a, "competition_name", this.getCompetitionName());
-    this._questEngine.localization.registerParameter(a, "votes", `${this._remainingVotes}`);
-    windowModel.caption = `\${${a}}`;
+    this._questEngine.localization.registerParameter(key, "competition_name", this.getCompetitionName());
+    this._questEngine.localization.registerParameter(key, "votes", `${this._remainingVotes}`);
+    windowModel.caption = `\${${key}}`;
   }
   setInfoRegionProc(callback) {
     if (this.getInfoRegion != null) {
@@ -209,30 +212,39 @@ var RoomCompetitionController = class RoomCompetitionController {
     this._window.activate();
   }
   refreshRequiredFurnis(competitionEntrySubmitResultMessageEvent) {
-    let t = ClassUtils.getParserAs(competitionEntrySubmitResultMessageEvent, CompetitionEntrySubmitResultMessageParser);
-    if (t == null) return;
-    let requiredFurnis = t.requiredFurnis ?? [];
+    let parser = ClassUtils.getParserAs(
+      competitionEntrySubmitResultMessageEvent,
+      CompetitionEntrySubmitResultMessageParser,
+    );
+    if (parser == null) return;
+    let requiredFurnis = parser.requiredFurnis ?? [];
     for (let i = 0; i < requiredFurnis.length; i++) {
-      let s = requiredFurnis[i];
-      let o = s.split("*");
-      let d = o[0];
-      let c = o.length > 1 ? o[1] : "";
+      let requiredFurni = requiredFurnis[i];
+      let parts = requiredFurni.split("*");
+      let furniType = parts[0];
+      let furniParam = parts.length > 1 ? parts[1] : "";
       let requiredFurniWindow = this.getRequiredFurniWindow(i + 1);
       if (requiredFurniWindow == null) continue;
       requiredFurniWindow.visible = true;
       if (requiredFurniWindow.findChildByName("tick_icon")) {
-        requiredFurniWindow.findChildByName("tick_icon").visible = !t.isMissing(s);
+        requiredFurniWindow.findChildByName("tick_icon").visible = !parser.isMissing(requiredFurni);
       }
       let genericRoomObjectImage =
-        this._questEngine?.roomEngine?.getGenericRoomObjectImage(d, c, new Vector3d(180, 0, 0), 1, this) ?? null;
+        this._questEngine?.roomEngine?.getGenericRoomObjectImage(
+          furniType,
+          furniParam,
+          new Vector3d(180, 0, 0),
+          1,
+          this,
+        ) ?? null;
       if ((genericRoomObjectImage?.id ?? 0) !== 0) {
         this._pendingFurniImageWindows.add(genericRoomObjectImage.id, i);
       }
       this.setRequiredFurniImage(i, genericRoomObjectImage?.data ?? null);
     }
   }
-  setRequiredFurniImage(e, bitmapData) {
-    let requiredFurniWindow = this.getRequiredFurniWindow(e + 1);
+  setRequiredFurniImage(index, bitmapData) {
+    let requiredFurniWindow = this.getRequiredFurniWindow(index + 1);
     let childByName = requiredFurniWindow?.findChildByName("furni_icon");
     if (requiredFurniWindow == null || childByName == null) return;
     let bitmapData2 = new BitmapData(childByName.width, childByName.height, true, 0);
@@ -246,14 +258,14 @@ var RoomCompetitionController = class RoomCompetitionController {
     childByName.bitmap = bitmapData2;
   }
   getCompetitionName() {
-    let e = `roomcompetition.${this._goalCode}.name`;
-    return this._questEngine?.localization.getLocalization(e, e) ?? e;
+    let key = `roomcompetition.${this._goalCode}.name`;
+    return this._questEngine?.localization.getLocalization(key, key) ?? key;
   }
-  setTexts(e, t) {
-    this.setText(this.captionText, `roomcompetition.caption.${e}`, t);
-    this.setText(this.infoText, `roomcompetition.info.${e}`, t);
-    this.setText(this.getActionButton, `roomcompetition.button.${e}`, t);
-    this.setText(this.getButtonInfoText, `roomcompetition.buttoninfo.${e}`, t);
+  setTexts(mode, resultCode) {
+    this.setText(this.captionText, `roomcompetition.caption.${mode}`, resultCode);
+    this.setText(this.infoText, `roomcompetition.info.${mode}`, resultCode);
+    this.setText(this.getActionButton, `roomcompetition.button.${mode}`, resultCode);
+    this.setText(this.getButtonInfoText, `roomcompetition.buttoninfo.${mode}`, resultCode);
     this.onResize();
   }
   onResize() {
@@ -270,41 +282,41 @@ var RoomCompetitionController = class RoomCompetitionController {
   prepare() {
     let questEngine = this._questEngine;
     if (this._window != null || questEngine == null) return;
-    let t = 1;
-    this._window = questEngine.getXmlWindow("RoomCompetition", t);
+    let contextId = 1;
+    this._window = questEngine.getXmlWindow("RoomCompetition", contextId);
     if (this._window?.findChildByName("close_region")) {
       this._window.findChildByName("close_region").procedure = this.onClose;
     }
     questEngine.windowManager
-      .getWindowContext(t)
+      .getWindowContext(contextId)
       ?.getDesktopWindow()
       ?.addEventListener?.(WindowEvent.WINDOW_EVENT_RESIZED, this.onDesktopResized);
     if (this._window?.findChildByName("dont_show_again_region")) {
       this._window.findChildByName("dont_show_again_region").procedure = this.onDontShowAgain;
     }
   }
-  onCatalogLink = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onCatalogLink = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this._questEngine?.catalog?.openCatalogPage(
         this._questEngine.getProperty(`competition.${this._goalCode}.catalogPage`),
       );
     }
   }, "onCatalogLink");
-  onOpenNavigator = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onOpenNavigator = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this._questEngine?.navigator?.legacyNavigator?.openNavigator();
     }
   }, "onOpenNavigator");
-  onGoToHotelView = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK && this._questEngine?.toolbar?.events != null) {
+  onGoToHotelView = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK && this._questEngine?.toolbar?.events != null) {
       let habboToolbarEvent = new HabboToolbarEvent(HabboToolbarEvent.TOOLBAR_CLICK);
       habboToolbarEvent.iconId = HabboToolbarIconEnum.RECEPTION;
       this._questEngine.toolbar.events.dispatchEvent?.(habboToolbarEvent);
     }
   }, "onGoToHotelView");
-  onAlertIgnored = __name((e) => {}, "onAlertIgnored");
-  onTalents = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK && this._questEngine != null) {
+  onAlertIgnored = __name((event) => {}, "onAlertIgnored");
+  onTalents = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK && this._questEngine != null) {
       this._questEngine.tracking?.trackTalentTrackOpen(
         this._questEngine.sessionDataManager.currentTalentTrack,
         "roomcompetition",
@@ -314,8 +326,8 @@ var RoomCompetitionController = class RoomCompetitionController {
       );
     }
   }, "onTalents");
-  onAccept = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onAccept = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this._questEngine?.send(
         new SubmitRoomToCompetitionMessageComposer(
           this._goalCode,
@@ -324,8 +336,8 @@ var RoomCompetitionController = class RoomCompetitionController {
       );
     }
   }, "onAccept");
-  onSubmit = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onSubmit = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this._questEngine?.send(
         new SubmitRoomToCompetitionMessageComposer(
           this._goalCode,
@@ -334,8 +346,8 @@ var RoomCompetitionController = class RoomCompetitionController {
       );
     }
   }, "onSubmit");
-  onConfirm = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onConfirm = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this._questEngine?.send(
         new SubmitRoomToCompetitionMessageComposer(
           this._goalCode,
@@ -344,20 +356,23 @@ var RoomCompetitionController = class RoomCompetitionController {
       );
     }
   }, "onConfirm");
-  onVote = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onVote = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this._questEngine?.send(new VoteForRoomMessageComposer(this._goalCode));
     }
   }, "onVote");
-  onClose = __name((e) => {
-    if (e.type !== WindowMouseEvent.CLICK || this._window == null || this._questEngine == null) return;
+  onClose = __name((event) => {
+    if (event.type !== WindowMouseEvent.CLICK || this._window == null || this._questEngine == null) return;
     if (this._submit && this._result === CompetitionEntrySubmitResultMessageParser.SUBMITTED) {
       this.close();
       return;
     }
-    let t = `roomcompetition.dontshowagain.info.${this._submit ? "submit" : "vote"}`;
+    let key = `roomcompetition.dontshowagain.info.${this._submit ? "submit" : "vote"}`;
     if (this._window.findChildByName("dont_show_info_txt")) {
-      this._window.findChildByName("dont_show_info_txt").caption = this._questEngine.localization.getLocalization(t, t);
+      this._window.findChildByName("dont_show_info_txt").caption = this._questEngine.localization.getLocalization(
+        key,
+        key,
+      );
     }
     if (this._window.findChildByName("dont_show_again_container")) {
       this._window.findChildByName("dont_show_again_container").visible = true;
@@ -368,8 +383,8 @@ var RoomCompetitionController = class RoomCompetitionController {
     this._hideTimer.reset();
     this._hideTimer.start();
   }, "onClose");
-  onDontShowAgain = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onDontShowAgain = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this._dontShowAgain = true;
       this.close();
     }
@@ -406,12 +421,12 @@ var RoomCompetitionController = class RoomCompetitionController {
   get submitImage() {
     return this._window?.findChildByName("submit_image") ?? null;
   }
-  getRequiredFurniWindow(e) {
+  getRequiredFurniWindow(windowNumber) {
     let childByName = this._window?.findChildByName("required_furnis_itemgrid");
-    let r = childByName?.getGridItemAt(0);
-    if (childByName == null || r == null) return null;
-    if (childByName.numGridItems < e)
-      for (let i = 0; i < e - childByName.numGridItems; i++) childByName.addGridItem(r.clone());
-    return childByName.getGridItemAt(e - 1);
+    let templateItem = childByName?.getGridItemAt(0);
+    if (childByName == null || templateItem == null) return null;
+    if (childByName.numGridItems < windowNumber)
+      for (let i = 0; i < windowNumber - childByName.numGridItems; i++) childByName.addGridItem(templateItem.clone());
+    return childByName.getGridItemAt(windowNumber - 1);
   }
 };

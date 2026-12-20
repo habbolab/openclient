@@ -5,11 +5,17 @@ var AssetBundleHttpFetcher = class {
   static {
     __name(this, "AssetBundleHttpFetcher");
   }
-  async fetchBytes(e, signal) {
-    let r = this._resolveUrl(e);
-    let a = await fetch(r, { signal });
-    let s = await a.arrayBuffer();
-    return { url: e, ok: a.ok, status: a.status, contentType: a.headers.get("content-type"), bytes: new Uint8Array(s) };
+  async fetchBytes(url, signal) {
+    let resolvedUrl = this._resolveUrl(url);
+    let response = await fetch(resolvedUrl, { signal });
+    let buffer = await response.arrayBuffer();
+    return {
+      url,
+      ok: response.ok,
+      status: response.status,
+      contentType: response.headers.get("content-type"),
+      bytes: new Uint8Array(buffer),
+    };
   }
 };
 var AssetBundleLibrarySource = class {
@@ -19,20 +25,20 @@ var AssetBundleLibrarySource = class {
   static {
     __name(this, "AssetBundleLibrarySource");
   }
-  async load(e) {
-    let t = e.directHabUrl != null ? [e.directHabUrl] : getBundleUrlCandidates(e.sourceUrl);
-    if (t.length === 0)
-      throw new Error(`No HAB URL is available for asset library "${e.libraryName}" from ${e.sourceUrl}.`);
-    let r = [];
-    for (let a of t) {
-      let bytes = await this._fetcher.fetchBytes(a, e.signal);
+  async load(request) {
+    let candidates = request.directHabUrl != null ? [request.directHabUrl] : getBundleUrlCandidates(request.sourceUrl);
+    if (candidates.length === 0)
+      throw new Error(`No HAB URL is available for asset library "${request.libraryName}" from ${request.sourceUrl}.`);
+    let failures = [];
+    for (let url of candidates) {
+      let bytes = await this._fetcher.fetchBytes(url, request.signal);
       if (!bytes.ok) {
-        r.push(`${bytes.url} (status ${bytes.status})`);
+        failures.push(`${bytes.url} (status ${bytes.status})`);
         continue;
       }
-      let o = parseAssetBundle(bytes.bytes, bytes.url);
-      return finalizeLibraryBundle(o, e, bytes.url);
+      let bundle = parseAssetBundle(bytes.bytes, bytes.url);
+      return finalizeLibraryBundle(bundle, request, bytes.url);
     }
-    throw new Error(`Failed to load HAB asset library "${e.libraryName}": ${r.join(", ")}.`);
+    throw new Error(`Failed to load HAB asset library "${request.libraryName}": ${failures.join(", ")}.`);
   }
 };

@@ -62,33 +62,33 @@ var VariableFxPreviewPreset = class VariableFxPreviewPreset extends WiredUIPrese
     this.renderCurrentFrame(timer, true);
     this.startAnimation();
   }
-  renderCurrentFrame(e, t = false) {
+  renderCurrentFrame(timer, updateScale = false) {
     if (this._visualizer == null) {
       this.updatePreviewScale(null);
       this._bitmapViewPreset.bitmapWindow.bitmap = null;
       return false;
     }
-    let r = this._visualizer.update(e);
+    let changed = this._visualizer.update(timer);
     let frame = this._visualizer.frame;
-    if (t) {
+    if (updateScale) {
       this.updatePreviewScale(frame);
     }
-    return !r && this._bitmapViewPreset.bitmapWindow.bitmap === frame.bitmapData
+    return !changed && this._bitmapViewPreset.bitmapWindow.bitmap === frame.bitmapData
       ? false
-      : ((this._bitmapViewPreset.bitmapWindow.bitmap = frame.bitmapData), r);
+      : ((this._bitmapViewPreset.bitmapWindow.bitmap = frame.bitmapData), changed);
   }
   updatePreviewScale(variableFxFrame) {
-    let t = 1;
+    let scale = 1;
     if (
       variableFxFrame?.bitmapData != null &&
       variableFxFrame.width * VariableFxPreviewPreset.PREVIEW_ZOOM <= VariableFxPreviewPreset.PREVIEW_WIDTH &&
       variableFxFrame.height * VariableFxPreviewPreset.PREVIEW_ZOOM <= VariableFxPreviewPreset.PREVIEW_HEIGHT
     ) {
-      t = VariableFxPreviewPreset.PREVIEW_ZOOM;
+      scale = VariableFxPreviewPreset.PREVIEW_ZOOM;
     }
-    this._bitmapViewPreset.bitmapWindow.zoomX = t;
-    this._bitmapViewPreset.bitmapWindow.zoomY = t;
-    this._zoom = t;
+    this._bitmapViewPreset.bitmapWindow.zoomX = scale;
+    this._bitmapViewPreset.bitmapWindow.zoomY = scale;
+    this._zoom = scale;
   }
   startAnimation() {
     if (this._animationTimer != null && !this._animationTimer.running) {
@@ -118,9 +118,9 @@ var VariableFxPreviewPreset = class VariableFxPreviewPreset extends WiredUIPrese
   get window() {
     return this._bitmapViewPreset.window;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._bitmapViewPreset.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._bitmapViewPreset.resizeToWidth(width);
   }
   hasStaticWidth() {
     return true;

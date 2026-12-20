@@ -13,9 +13,9 @@ var initBatchTextureArray = __esm(() => {
     }
     clear() {
       for (let i = 0; i < this.count; i++) {
-        let t = this.textures[i];
+        let texture = this.textures[i];
         this.textures[i] = null;
-        delete this.ids[t.uid];
+        delete this.ids[texture.uid];
       }
       this.count = 0;
     }

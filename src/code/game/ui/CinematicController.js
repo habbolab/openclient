@@ -51,18 +51,18 @@ var CinematicController = class CinematicController {
     this._desktop = desktop;
     this._assets = assets;
     this._messageEvents = [
-      new WiredCinematicOperationsMessageEvent((r) => {
-        if (r instanceof WiredCinematicOperationsMessageEvent) {
-          this._r640a3e63d6a456(r);
+      new WiredCinematicOperationsMessageEvent((event) => {
+        if (event instanceof WiredCinematicOperationsMessageEvent) {
+          this._r640a3e63d6a456(event);
         }
       }),
-      new WiredPermissionsEvent((r) => {
-        if (r instanceof WiredPermissionsEvent) {
-          this.onWiredPermissions(r);
+      new WiredPermissionsEvent((event) => {
+        if (event instanceof WiredPermissionsEvent) {
+          this.onWiredPermissions(event);
         }
       }),
     ];
-    for (let r of this._messageEvents) this._desktop.connection?.addMessageEvent(r);
+    for (let messageEvent of this._messageEvents) this._desktop.connection?.addMessageEvent(messageEvent);
   }
   get _r1aca1df93842e3() {
     return this._r71cded217e5ed8 && !this._r3afb096f5dd8e3;
@@ -81,49 +81,55 @@ var CinematicController = class CinematicController {
       this._desktop.connection?.send(new WiredCinematicSkipMessageComposer());
     }
   }
-  _re8f0257aaca573(e, t) {
-    e.fillRect(e.rect, this._desktop.roomBackgroundColor);
-    return this.engine.snapshotRoomCanvasToBitmap(this.roomId, this.canvasId, e, t, false);
+  _re8f0257aaca573(bitmapData, matrix) {
+    bitmapData.fillRect(bitmapData.rect, this._desktop.roomBackgroundColor);
+    return this.engine.snapshotRoomCanvasToBitmap(this.roomId, this.canvasId, bitmapData, matrix, false);
   }
-  _rd8402a042181f5(e, t) {
+  _rd8402a042181f5(bitmapData, center) {
     if (this._re59073ce91bb5b == null) return false;
     let map = new Map();
-    let a;
+    let roomObject;
     if (this._re59073ce91bb5b.shape === CinematicDarknessState._r97e93b5c1e0626) {
-      a = this.engine.getRoomObject(this.roomId, this._re59073ce91bb5b.targetId, this._re59073ce91bb5b.targetCategory);
-      if (a != null) {
-        map.set(a, 1);
+      roomObject = this.engine.getRoomObject(
+        this.roomId,
+        this._re59073ce91bb5b.targetId,
+        this._re59073ce91bb5b.targetCategory,
+      );
+      if (roomObject != null) {
+        map.set(roomObject, 1);
       }
     } else {
-      let s = this._re59073ce91bb5b.radius * this._r34acfea44ef7c5;
-      let o = s * this._re59073ce91bb5b.verticalScale;
-      for (let d of [
+      let radiusX = this._re59073ce91bb5b.radius * this._r34acfea44ef7c5;
+      let radiusY = radiusX * this._re59073ce91bb5b.verticalScale;
+      for (let category of [
         RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
         RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM,
         RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
       ]) {
-        let roomObjectCount = this.engine.getRoomObjectCount(this.roomId, d);
+        let roomObjectCount = this.engine.getRoomObjectCount(this.roomId, category);
         for (let i = 0; i < roomObjectCount; i++) {
-          a = this.engine.getRoomObjectWithIndex(this.roomId, i, d);
-          if (a == null) continue;
+          roomObject = this.engine.getRoomObjectWithIndex(this.roomId, i, category);
+          if (roomObject == null) continue;
           let roomObjectScreenLocation = this.engine.getRoomObjectScreenLocation(
             this.roomId,
-            a.getId(),
-            d,
+            roomObject.getId(),
+            category,
             this.canvasId,
           );
           if (roomObjectScreenLocation != null) {
-            let b = (roomObjectScreenLocation.x - t.x) / s;
-            let _ = (roomObjectScreenLocation.y - t.y) / o;
-            let u = this._re59073ce91bb5b._rdec3ecf2f01292(Math.sqrt(b * b + _ * _));
-            if (u > 0) {
-              map.set(a, u);
+            let normalizedX = (roomObjectScreenLocation.x - center.x) / radiusX;
+            let normalizedY = (roomObjectScreenLocation.y - center.y) / radiusY;
+            let falloff = this._re59073ce91bb5b._rdec3ecf2f01292(
+              Math.sqrt(normalizedX * normalizedX + normalizedY * normalizedY),
+            );
+            if (falloff > 0) {
+              map.set(roomObject, falloff);
             }
           }
         }
       }
     }
-    return this.engine._re436a9f3b2abab(this.roomId, this.canvasId, e, map);
+    return this.engine._re436a9f3b2abab(this.roomId, this.canvasId, bitmapData, map);
   }
   onWiredPermissions(event) {
     this._r5e8616628218fd = event.getParser().canModify;
@@ -135,7 +141,7 @@ var CinematicController = class CinematicController {
     this._r4d400aef9787cc = r3013800ebc9e4f.height;
     this.engine.events?.addEventListener?.(RoomEngineObjectEvent.REMOVED, this._rf9f8b0b9fc5ca3);
     this.engine.events?.addEventListener?.(RoomEngineEvent._re358aef6c51284, this._rad117057120d8c);
-    for (let r of this._purchasePending) this._r666d70629ed566(r);
+    for (let operation of this._purchasePending) this._r666d70629ed566(operation);
     this._purchasePending.length = 0;
   }
   dispose() {
@@ -169,23 +175,23 @@ var CinematicController = class CinematicController {
       this._raebe424b253804 = null;
     }
   }
-  _r640a3e63d6a456(e) {
-    let parser = e.getParser();
+  _r640a3e63d6a456(event) {
+    let parser = event.getParser();
     if (parser != null && parser.roomId === this.roomId)
-      for (let r of parser.operations)
+      for (let operation of parser.operations)
         if (this._r3013800ebc9e4f == null) {
-          this._purchasePending.push(r);
+          this._purchasePending.push(operation);
         } else {
-          this._r666d70629ed566(r);
+          this._r666d70629ed566(operation);
         }
   }
-  _r666d70629ed566(e) {
+  _r666d70629ed566(operation) {
     if (!(
       !this._r71cded217e5ed8 &&
-      e.actionCode !== CinematicOperation._r14bd52e01f604d &&
-      e.actionCode !== CinematicOperation.STOP &&
-      e.actionCode !== CinematicOperation.FX &&
-      e.actionCode !== CinematicOperation._r0616d1e3f7fa63
+      operation.actionCode !== CinematicOperation._r14bd52e01f604d &&
+      operation.actionCode !== CinematicOperation.STOP &&
+      operation.actionCode !== CinematicOperation.FX &&
+      operation.actionCode !== CinematicOperation._r0616d1e3f7fa63
     )) {
       switch (
         (this._view == null &&
@@ -198,7 +204,7 @@ var CinematicController = class CinematicController {
             this._desktop.windowManager,
           )),
         this.engine._rcc45fc0daf7b74(this.roomId, new FlashPoint(), this.canvasId),
-        e.actionCode)
+        operation.actionCode)
       ) {
         case CinematicOperation._r14bd52e01f604d:
           if (!this._r71cded217e5ed8 && !this._r8eac5e02bf72f8) {
@@ -207,24 +213,24 @@ var CinematicController = class CinematicController {
           }
           this._r71cded217e5ed8 = true;
           this._r8eac5e02bf72f8 = false;
-          this._rc30f36f9af8908 = e.getBoolean(7);
-          this._r3afb096f5dd8e3 = this._rc30f36f9af8908 && e.getBoolean(1);
-          this._rff95f26d534bb4 = e.getBoolean(2);
-          this._r9f97e311b88214 = e.getBoolean(6);
+          this._rc30f36f9af8908 = operation.getBoolean(7);
+          this._r3afb096f5dd8e3 = this._rc30f36f9af8908 && operation.getBoolean(1);
+          this._rff95f26d534bb4 = operation.getBoolean(2);
+          this._r9f97e311b88214 = operation.getBoolean(6);
           this.engine._r107a03737f1130(
             this.roomId,
             true,
-            e.getBoolean(0),
+            operation.getBoolean(0),
             this._rff95f26d534bb4,
-            e.getBoolean(8),
-            e.getBoolean(9),
+            operation.getBoolean(8),
+            operation.getBoolean(9),
           );
-          this._r2ab067af3f8091(e.getInt(3) / 100, e.getInt(4));
+          this._r2ab067af3f8091(operation.getInt(3) / 100, operation.getInt(4));
           this.updateReservedCount();
           break;
         case CinematicOperation.STOP:
-          for (let r of this._r5fbe704d1b0478) r.close();
-          if (e.getBoolean(1)) {
+          for (let speech of this._r5fbe704d1b0478) speech.close();
+          if (operation.getBoolean(1)) {
             this._r6df07e0e9f01e9();
             if (this._re59073ce91bb5b != null) {
               this._rbfa471cf404606(0);
@@ -237,7 +243,10 @@ var CinematicController = class CinematicController {
           this._rab03bc42f055ef = 0;
           this._r8eac5e02bf72f8 = true;
           this.engine._r107a03737f1130(this.roomId, true, true, true, true, true);
-          this._r2ab067af3f8091((this._r5a061c5a19393b * this._r960ae0a03f961a) / this.geometry.scale, e.getInt(0));
+          this._r2ab067af3f8091(
+            (this._r5a061c5a19393b * this._r960ae0a03f961a) / this.geometry.scale,
+            operation.getInt(0),
+          );
           if (this._r0e1f558123b178 === 0) {
             this._r22b29300e3e2a3();
           }
@@ -245,115 +254,121 @@ var CinematicController = class CinematicController {
           break;
         case CinematicOperation._r89239025ad1aef:
           if (!this._r71cded217e5ed8) break;
-          this._rab03bc42f055ef = e.getInt(0);
+          this._rab03bc42f055ef = operation.getInt(0);
           this._r90fa7fefa032ef = 0;
-          this._r0878c10e958f5a = e.getInt(1);
+          this._r0878c10e958f5a = operation.getInt(1);
           break;
         case CinematicOperation.MOVE:
           if (!this._r71cded217e5ed8) break;
           this._r6ac7361c2fc600 = -1;
           this._r07f44386336ef2 = this._re61e27670ae297();
-          this._moveTarget = new Vector3d(e.getInt(2) / 1e3, e.getInt(3) / 1e3, e.getInt(4) / 1e3);
-          this._r233a5bd8eacbcc = e.getInt(5);
-          this._reb44bd73e2e59b = e.getInt(6);
+          this._moveTarget = new Vector3d(
+            operation.getInt(2) / 1e3,
+            operation.getInt(3) / 1e3,
+            operation.getInt(4) / 1e3,
+          );
+          this._r233a5bd8eacbcc = operation.getInt(5);
+          this._reb44bd73e2e59b = operation.getInt(6);
           this._refdf3d29979356 = null;
-          this._r72b5aa8251d318 = Math.max(100, e.getInt(0));
+          this._r72b5aa8251d318 = Math.max(100, operation.getInt(0));
           this._rfd154de74cd4b3 = 0;
-          let t = [
+          let transitions = [
             Transitions.LINEAR,
             Transitions.LINEAR,
             Transitions.EASE_IN,
             Transitions.EASE_OUT,
             Transitions.EASE_IN_OUT,
           ];
-          this._r9b3acf91d61343 = Transitions.getTransition(t[e.getInt(1)]);
+          this._r9b3acf91d61343 = Transitions.getTransition(transitions[operation.getInt(1)]);
           break;
         case CinematicOperation._rf747ba81aa6797:
           if (!this._r71cded217e5ed8) break;
           this._moveTarget = null;
-          this._rae4e3dd02b9abb = e.getInt(0);
-          this._r6ac7361c2fc600 = e.getInt(1);
+          this._rae4e3dd02b9abb = operation.getInt(0);
+          this._r6ac7361c2fc600 = operation.getInt(1);
           break;
         case CinematicOperation.ZOOM:
           if (!this._r71cded217e5ed8) break;
-          this._r2ab067af3f8091(e.getInt(1) / 100, e.getInt(0));
+          this._r2ab067af3f8091(operation.getInt(1) / 100, operation.getInt(0));
           break;
         case CinematicOperation.FX:
-          this._rdb17aa4b85090a(e);
+          this._rdb17aa4b85090a(operation);
           break;
         case CinematicOperation._r0616d1e3f7fa63:
-          this._r7f6294bf2b2ff9(e);
+          this._r7f6294bf2b2ff9(operation);
           break;
         case CinematicOperation._r09ec78b0dfbc01:
         case CinematicOperation._r2c0dba6b999425:
-          this._r9a244614145847(e);
+          this._r9a244614145847(operation);
           break;
       }
       this.update(0);
     }
   }
-  _r7f6294bf2b2ff9(e) {
-    let t = e.getInt(0) === CinematicDarknessState._rf4f87f75da2c37;
+  _r7f6294bf2b2ff9(operation) {
+    let active = operation.getInt(0) === CinematicDarknessState._rf4f87f75da2c37;
     if (this._re59073ce91bb5b == null) {
-      if (!t) return;
+      if (!active) return;
       this._re59073ce91bb5b = new CinematicDarknessState();
     }
-    let r = e.getInt(5) === CinematicDarknessState._r21bfad0274c8cc ? 1 : 0.2;
-    this._rbfa471cf404606(t ? e.getInt(1) / 100 : 0, r);
-    if (t) {
-      let a = this._re59073ce91bb5b.opacity > 0 ? this._r006c886d4a2903 : null;
-      this._re59073ce91bb5b.targetCategory = e.getInt(6);
-      this._re59073ce91bb5b.targetId = e.getInt(7);
-      this._re59073ce91bb5b.shape = e.getInt(3);
+    let duration = operation.getInt(5) === CinematicDarknessState._r21bfad0274c8cc ? 1 : 0.2;
+    this._rbfa471cf404606(active ? operation.getInt(1) / 100 : 0, duration);
+    if (active) {
+      let previousCenter = this._re59073ce91bb5b.opacity > 0 ? this._r006c886d4a2903 : null;
+      this._re59073ce91bb5b.targetCategory = operation.getInt(6);
+      this._re59073ce91bb5b.targetId = operation.getInt(7);
+      this._re59073ce91bb5b.shape = operation.getInt(3);
       this._re59073ce91bb5b.centerOffsetX = this._re59073ce91bb5b.centerOffsetY = 0;
-      let int = e.getInt(2);
-      let o =
+      let radius = operation.getInt(2);
+      let verticalScale =
         this._re59073ce91bb5b.shape === CinematicDarknessState._r841c54f18e4ced ||
         this._re59073ce91bb5b._r6f5e4627092fc3
           ? 0.5
           : 1;
-      let int2 = e.getInt(4);
-      let c =
-        int2 === CinematicDarknessState._r6b53457dc05710
+      let innerRatioCode = operation.getInt(4);
+      let innerRatio =
+        innerRatioCode === CinematicDarknessState._r6b53457dc05710
           ? 224
-          : int2 === CinematicDarknessState._rafb1efb8276ad9
+          : innerRatioCode === CinematicDarknessState._rafb1efb8276ad9
             ? 64
             : 0;
       if (this._re59073ce91bb5b.opacity === 0) {
-        this._re59073ce91bb5b.radius = int;
-        this._re59073ce91bb5b.verticalScale = o;
-        this._re59073ce91bb5b.innerRatio = c;
+        this._re59073ce91bb5b.radius = radius;
+        this._re59073ce91bb5b.verticalScale = verticalScale;
+        this._re59073ce91bb5b.innerRatio = innerRatio;
       }
       let r006c886d4a2903 = this._r006c886d4a2903;
-      if (a != null && r006c886d4a2903 != null) {
-        let l = this.geometry.scale * this._r3739e2a3fdae6b;
-        this._re59073ce91bb5b.centerOffsetX = (a.x - r006c886d4a2903.x) / l;
-        this._re59073ce91bb5b.centerOffsetY = (a.y - r006c886d4a2903.y) / l;
+      if (previousCenter != null && r006c886d4a2903 != null) {
+        let scale = this.geometry.scale * this._r3739e2a3fdae6b;
+        this._re59073ce91bb5b.centerOffsetX = (previousCenter.x - r006c886d4a2903.x) / scale;
+        this._re59073ce91bb5b.centerOffsetY = (previousCenter.y - r006c886d4a2903.y) / scale;
       }
-      this._re59073ce91bb5b.transition.animate("radius", int);
-      this._re59073ce91bb5b.transition.animate("verticalScale", o);
-      this._re59073ce91bb5b.transition.animate("innerRatio", c);
+      this._re59073ce91bb5b.transition.animate("radius", radius);
+      this._re59073ce91bb5b.transition.animate("verticalScale", verticalScale);
+      this._re59073ce91bb5b.transition.animate("innerRatio", innerRatio);
     }
   }
-  _r9a244614145847(e) {
-    let t = e.actionCode === CinematicOperation._r2c0dba6b999425;
-    for (let r of this._r5fbe704d1b0478)
-      if (r.matches(e.getInt(0), e.getInt(1))) {
-        if (t) {
-          r.close();
+  _r9a244614145847(operation) {
+    let closing = operation.actionCode === CinematicOperation._r2c0dba6b999425;
+    for (let speech of this._r5fbe704d1b0478)
+      if (speech.matches(operation.getInt(0), operation.getInt(1))) {
+        if (closing) {
+          speech.close();
         } else {
-          r.replace(e);
+          speech.replace(operation);
         }
         return;
       }
-    if (!t) {
-      this._r5fbe704d1b0478.push(new CinematicSpeechController(this._desktop, this._r3013800ebc9e4f, this._assets, e));
+    if (!closing) {
+      this._r5fbe704d1b0478.push(
+        new CinematicSpeechController(this._desktop, this._r3013800ebc9e4f, this._assets, operation),
+      );
     }
   }
-  _rbfa471cf404606(e, t = 0.2) {
+  _rbfa471cf404606(opacity, duration = 0.2) {
     if (this._re59073ce91bb5b != null) {
-      this._re59073ce91bb5b.transition = new Tween(this._re59073ce91bb5b, t, Transitions.LINEAR);
-      this._re59073ce91bb5b.transition.animate("opacity", e);
+      this._re59073ce91bb5b.transition = new Tween(this._re59073ce91bb5b, duration, Transitions.LINEAR);
+      this._re59073ce91bb5b.transition.animate("opacity", opacity);
       this._re59073ce91bb5b.transition.animate("centerOffsetX", 0);
       this._re59073ce91bb5b.transition.animate("centerOffsetY", 0);
     }
@@ -367,13 +382,16 @@ var CinematicController = class CinematicController {
       this.canvasId,
     );
     if (roomObjectScreenLocation != null) {
-      let t = this._raf3ba81c4870e9(this._re59073ce91bb5b.targetId, this._re59073ce91bb5b.targetCategory);
-      if (t != null) {
-        let a = (this._re59073ce91bb5b.verticalScale * 2 - 1) * this._r3739e2a3fdae6b;
-        roomObjectScreenLocation.offset(t.x * a, t.y * a);
+      let boundsCenter = this._raf3ba81c4870e9(this._re59073ce91bb5b.targetId, this._re59073ce91bb5b.targetCategory);
+      if (boundsCenter != null) {
+        let offsetScale = (this._re59073ce91bb5b.verticalScale * 2 - 1) * this._r3739e2a3fdae6b;
+        roomObjectScreenLocation.offset(boundsCenter.x * offsetScale, boundsCenter.y * offsetScale);
       }
-      let r = this.geometry.scale * this._r3739e2a3fdae6b;
-      roomObjectScreenLocation.offset(this._re59073ce91bb5b.centerOffsetX * r, this._re59073ce91bb5b.centerOffsetY * r);
+      let geometryScale = this.geometry.scale * this._r3739e2a3fdae6b;
+      roomObjectScreenLocation.offset(
+        this._re59073ce91bb5b.centerOffsetX * geometryScale,
+        this._re59073ce91bb5b.centerOffsetY * geometryScale,
+      );
     }
     return roomObjectScreenLocation;
   }
@@ -390,59 +408,59 @@ var CinematicController = class CinematicController {
       this.setScale(this._r58cd6f0314f276);
     }
   }
-  _rdb17aa4b85090a(e) {
-    let int = e.getInt(0);
-    if (!this._r71cded217e5ed8 && CinematicEffect._r3b5879cf083e71(int)) return;
-    let r = e.getInt(1);
+  _rdb17aa4b85090a(operation) {
+    let effectType = operation.getInt(0);
+    if (!this._r71cded217e5ed8 && CinematicEffect._r3b5879cf083e71(effectType)) return;
+    let durationMs = operation.getInt(1);
     if (!(
-      r === 0 &&
-      (int === CinematicEffect._r5037ab8b57ec61 ||
-        int === CinematicEffect._r961a17e22452af ||
-        int === CinematicEffect._r81f2708c40da0c ||
-        int === CinematicEffect._rda4de93581fcd8)
+      durationMs === 0 &&
+      (effectType === CinematicEffect._r5037ab8b57ec61 ||
+        effectType === CinematicEffect._r961a17e22452af ||
+        effectType === CinematicEffect._r81f2708c40da0c ||
+        effectType === CinematicEffect._rda4de93581fcd8)
     )) {
-      r = Math.max(CinematicController._r9b4a26ba136efc, r);
+      durationMs = Math.max(CinematicController._r9b4a26ba136efc, durationMs);
     }
-    if (int === CinematicEffect.CLEAR) {
-      this._r6df07e0e9f01e9(r);
+    if (effectType === CinematicEffect.CLEAR) {
+      this._r6df07e0e9f01e9(durationMs);
       return;
     }
-    let s = e.getInt(2) / 100;
-    for (let d of this._effects)
-      if (d.type === int) {
-        if (s > 0) {
-          d.shake = e.getBoolean(3);
+    let strength = operation.getInt(2) / 100;
+    for (let effect of this._effects)
+      if (effect.type === effectType) {
+        if (strength > 0) {
+          effect.shake = operation.getBoolean(3);
         }
-        this._r2af11b64dad921(d, s, r);
+        this._r2af11b64dad921(effect, strength, durationMs);
         return;
       }
-    if (s === 0) return;
+    if (strength === 0) return;
     let cinematicEffect = new CinematicEffect();
-    cinematicEffect.type = int;
+    cinematicEffect.type = effectType;
     cinematicEffect.strength = 0;
-    cinematicEffect.shake = e.getBoolean(3);
-    this._r2af11b64dad921(cinematicEffect, s, r);
+    cinematicEffect.shake = operation.getBoolean(3);
+    this._r2af11b64dad921(cinematicEffect, strength, durationMs);
     this._effects.push(cinematicEffect);
   }
-  _r6df07e0e9f01e9(e = 1e3) {
-    for (let t of this._effects) this._r2af11b64dad921(t, 0, e);
+  _r6df07e0e9f01e9(durationMs = 1e3) {
+    for (let effect of this._effects) this._r2af11b64dad921(effect, 0, durationMs);
   }
-  _r2af11b64dad921(e, t, r) {
-    e.strength *= e.opacity;
-    e.opacity = 1;
-    e.duration = r;
-    e._r237ed42c1a2288 = 0;
-    let a = Math.max(CinematicController._r15290ff75e28ed, r);
-    if (t > 0) {
-      a =
-        e.type === CinematicEffect._r94c38b025278c7
-          ? r / 2
-          : r === 0
+  _r2af11b64dad921(effect, strength, durationMs) {
+    effect.strength *= effect.opacity;
+    effect.opacity = 1;
+    effect.duration = durationMs;
+    effect._r237ed42c1a2288 = 0;
+    let fadeMs = Math.max(CinematicController._r15290ff75e28ed, durationMs);
+    if (strength > 0) {
+      fadeMs =
+        effect.type === CinematicEffect._r94c38b025278c7
+          ? durationMs / 2
+          : durationMs === 0
             ? CinematicController._r15290ff75e28ed
-            : Math.min(CinematicController._r15290ff75e28ed, r / 2);
+            : Math.min(CinematicController._r15290ff75e28ed, durationMs / 2);
     }
-    e.transition = new Tween(e, a / 1e3, Transitions.LINEAR);
-    e.transition.animate("strength", t);
+    effect.transition = new Tween(effect, fadeMs / 1e3, Transitions.LINEAR);
+    effect.transition.animate("strength", strength);
   }
   _r7a39dd66504df3() {
     return this._r29f4509ffe27a1
@@ -452,26 +470,30 @@ var CinematicController = class CinematicController {
         true)
       : false;
   }
-  _rad117057120d8c = __name((e) => {
-    if (e instanceof RoomEngineEvent && e.roomId === this.roomId) {
+  _rad117057120d8c = __name((event) => {
+    if (event instanceof RoomEngineEvent && event.roomId === this.roomId) {
       this._r7a39dd66504df3();
     }
   }, "_rad117057120d8c");
-  _rf9f8b0b9fc5ca3 = __name((e) => {
-    if (e instanceof RoomEngineObjectEvent) {
-      if (e.roomId === this.roomId)
-        for (let t of this._r5fbe704d1b0478)
-          if (t.matches(e.category, e.objectId)) {
-            t.cancel();
+  _rf9f8b0b9fc5ca3 = __name((event) => {
+    if (event instanceof RoomEngineObjectEvent) {
+      if (event.roomId === this.roomId)
+        for (let speech of this._r5fbe704d1b0478)
+          if (speech.matches(event.category, event.objectId)) {
+            speech.cancel();
           }
-      if (e.roomId === this.roomId && e.objectId === this._r6ac7361c2fc600 && e.category === this._rae4e3dd02b9abb) {
+      if (
+        event.roomId === this.roomId &&
+        event.objectId === this._r6ac7361c2fc600 &&
+        event.category === this._rae4e3dd02b9abb
+      ) {
         this._r6ac7361c2fc600 = -1;
       }
       if (
-        e.roomId === this.roomId &&
+        event.roomId === this.roomId &&
         this._re59073ce91bb5b != null &&
-        e.objectId === this._re59073ce91bb5b.targetId &&
-        e.category === this._re59073ce91bb5b.targetCategory
+        event.objectId === this._re59073ce91bb5b.targetId &&
+        event.category === this._re59073ce91bb5b.targetCategory
       ) {
         this._re59073ce91bb5b.targetId = -1;
       }
@@ -489,7 +511,7 @@ var CinematicController = class CinematicController {
     this._r4d400aef9787cc = r4d400aef9787cc;
     this.update(0);
   }
-  update(e) {
+  update(deltaMs) {
     if (
       this._view == null ||
       (!this._r71cded217e5ed8 &&
@@ -503,7 +525,7 @@ var CinematicController = class CinematicController {
       return;
     this.engine._rcc45fc0daf7b74(this.roomId, new FlashPoint(), this.canvasId);
     if (this._r0e1f558123b178 > 0) {
-      this._r3d0246a921758a += e;
+      this._r3d0246a921758a += deltaMs;
       let o = Math.min(1, this._r3d0246a921758a / this._r0e1f558123b178);
       this.setScale(
         Math.exp(
@@ -518,7 +540,7 @@ var CinematicController = class CinematicController {
       }
     }
     if (this._r71cded217e5ed8 && this._moveTarget != null) {
-      this._rfd154de74cd4b3 += e;
+      this._rfd154de74cd4b3 += deltaMs;
       let o = this._r72b5aa8251d318 === 0 ? 1 : Math.min(1, this._rfd154de74cd4b3 / this._r72b5aa8251d318);
       let screenPoint = this.geometry.getScreenPoint(this._moveTarget);
       if (screenPoint != null) {
@@ -535,11 +557,11 @@ var CinematicController = class CinematicController {
             this._refdf3d29979356.y * this.geometry.scale,
           );
         }
-        let c = this._r9b3acf91d61343(o);
+        let easedProgress = this._r9b3acf91d61343(o);
         this._rf2347a347fb053(
           new FlashPoint(
-            this._r07f44386336ef2.x + (screenPoint.x - this._r07f44386336ef2.x) * c,
-            this._r07f44386336ef2.y + (screenPoint.y - this._r07f44386336ef2.y) * c,
+            this._r07f44386336ef2.x + (screenPoint.x - this._r07f44386336ef2.x) * easedProgress,
+            this._r07f44386336ef2.y + (screenPoint.y - this._r07f44386336ef2.y) * easedProgress,
           ),
         );
       }
@@ -547,7 +569,7 @@ var CinematicController = class CinematicController {
         this._moveTarget = null;
       }
     }
-    if (this._r71cded217e5ed8 && this._r6ac7361c2fc600 >= 0 && e > 0) {
+    if (this._r71cded217e5ed8 && this._r6ac7361c2fc600 >= 0 && deltaMs > 0) {
       let roomObjectScreenLocation = this.engine.getRoomObjectScreenLocation(
         this.roomId,
         this._r6ac7361c2fc600,
@@ -564,23 +586,23 @@ var CinematicController = class CinematicController {
           this._view.height / 2 - roomObjectScreenLocation.y,
         );
         if (flashPoint.x !== 0 || flashPoint.y !== 0) {
-          let f = Math.min(
+          let followFactor = Math.min(
             1,
             Math.max(
-              1 - Math.exp((-CinematicController._rc592a3ccf95915 * e) / 1e3),
-              (CinematicController._rbfaf6e924249aa * e) / 1e3 / Math.hypot(flashPoint.x, flashPoint.y),
+              1 - Math.exp((-CinematicController._rc592a3ccf95915 * deltaMs) / 1e3),
+              (CinematicController._rbfaf6e924249aa * deltaMs) / 1e3 / Math.hypot(flashPoint.x, flashPoint.y),
             ),
           );
           let roomCanvasScreenOffset = this.engine.getRoomCanvasScreenOffset(this.roomId, this.canvasId);
-          roomCanvasScreenOffset.x += flashPoint.x * f;
-          roomCanvasScreenOffset.y += flashPoint.y * f;
+          roomCanvasScreenOffset.x += flashPoint.x * followFactor;
+          roomCanvasScreenOffset.y += flashPoint.y * followFactor;
           this.engine.setRoomCanvasScreenOffset(this.roomId, this.canvasId, roomCanvasScreenOffset);
         }
       } else this._r6ac7361c2fc600 = -1;
     }
     let flashPoint = new FlashPoint();
     if (this._rab03bc42f055ef > 0) {
-      this._r90fa7fefa032ef += e;
+      this._r90fa7fefa032ef += deltaMs;
       let o = Math.max(0, 1 - this._r90fa7fefa032ef / this._rab03bc42f055ef);
       let d = this._r0878c10e958f5a * this.engine.getRoomCanvasScale(this.roomId, this.canvasId);
       flashPoint.x += Math.sin(this._r90fa7fefa032ef * 0.113) * d * o;
@@ -589,9 +611,9 @@ var CinematicController = class CinematicController {
         this._rab03bc42f055ef = 0;
       }
     }
-    this._r0e79dc48821067(e, flashPoint);
+    this._r0e79dc48821067(deltaMs, flashPoint);
     if (this._re59073ce91bb5b != null) {
-      this._re59073ce91bb5b.transition.advanceTime(e / 1e3);
+      this._re59073ce91bb5b.transition.advanceTime(deltaMs / 1e3);
       if (this._re59073ce91bb5b.transition.isComplete && this._re59073ce91bb5b.opacity === 0) {
         this._re59073ce91bb5b = null;
       }
@@ -603,93 +625,100 @@ var CinematicController = class CinematicController {
     }
     this.engine._rcc45fc0daf7b74(this.roomId, flashPoint, this.canvasId);
     this._rc8c3ce37426370 = this._r71cded217e5ed8
-      ? Math.min(1, this._rc8c3ce37426370 + e / CinematicController._r85d41f7c5cb307)
-      : Math.max(0, this._rc8c3ce37426370 - e / CinematicController._r85d41f7c5cb307);
-    this._view.render(this._rc8c3ce37426370, this._effects, e, this._re59073ce91bb5b);
-    let r = Math.round(this._view.height * 0.12 * this._rc8c3ce37426370);
+      ? Math.min(1, this._rc8c3ce37426370 + deltaMs / CinematicController._r85d41f7c5cb307)
+      : Math.max(0, this._rc8c3ce37426370 - deltaMs / CinematicController._r85d41f7c5cb307);
+    this._view.render(this._rc8c3ce37426370, this._effects, deltaMs, this._re59073ce91bb5b);
+    let barHeight = Math.round(this._view.height * 0.12 * this._rc8c3ce37426370);
     let flashRectangle = new FlashRectangle(
       12,
-      r + 12,
+      barHeight + 12,
       Math.max(1, this._view.width - 24),
-      Math.max(1, this._view.height - r * 2 - 24),
+      Math.max(1, this._view.height - barHeight * 2 - 24),
     );
-    let s = [];
+    let occupiedRects = [];
     for (let i = this._r5fbe704d1b0478.length - 1; i >= 0; i--) {
       let d = this._r5fbe704d1b0478[i];
-      d.update(e, flashRectangle, s);
+      d.update(deltaMs, flashRectangle, occupiedRects);
       if (d.complete) {
         d.dispose();
         this._r5fbe704d1b0478.splice(i, 1);
       }
     }
-    if (r > 0) {
-      this.engine.setMouseEventsDisabledRect("cinematic.top", new FlashRectangle(0, 0, this._view.width, r));
+    if (barHeight > 0) {
+      this.engine.setMouseEventsDisabledRect("cinematic.top", new FlashRectangle(0, 0, this._view.width, barHeight));
       this.engine.setMouseEventsDisabledRect(
         "cinematic.bottom",
-        new FlashRectangle(0, this._view.height - r, this._view.width, r),
+        new FlashRectangle(0, this._view.height - barHeight, this._view.width, barHeight),
       );
     } else {
       this.engine.removeMouseEventsDisabledRect("cinematic.top");
       this.engine.removeMouseEventsDisabledRect("cinematic.bottom");
     }
   }
-  _r0e79dc48821067(e, t) {
+  _r0e79dc48821067(deltaMs, offset) {
     for (let i = this._effects.length - 1; i >= 0; i--) {
-      let a = this._effects[i];
-      if (!this._r71cded217e5ed8 && CinematicEffect._r3b5879cf083e71(a.type)) {
+      let effect = this._effects[i];
+      if (!this._r71cded217e5ed8 && CinematicEffect._r3b5879cf083e71(effect.type)) {
         this._effects.splice(i, 1);
         continue;
       }
-      a.elapsed += e;
-      a._r237ed42c1a2288 += e;
-      let s = a.duration === 0 ? 0 : Math.min(1, a._r237ed42c1a2288 / a.duration);
-      let o = a.transition.getEndValue("strength") === 0;
-      a.transition.advanceTime(e / 1e3);
-      if (a.transition.isComplete && o) {
+      effect.elapsed += deltaMs;
+      effect._r237ed42c1a2288 += deltaMs;
+      let progress = effect.duration === 0 ? 0 : Math.min(1, effect._r237ed42c1a2288 / effect.duration);
+      let fadingOut = effect.transition.getEndValue("strength") === 0;
+      effect.transition.advanceTime(deltaMs / 1e3);
+      if (effect.transition.isComplete && fadingOut) {
         this._effects.splice(i, 1);
         continue;
       }
-      if (!o) {
-        if (a.duration > 0 && s >= 1) {
+      if (!fadingOut) {
+        if (effect.duration > 0 && progress >= 1) {
           this._effects.splice(i, 1);
           continue;
         }
         if (
-          a.type === CinematicEffect._r8222b4fb2b1bee ||
-          a.type === CinematicEffect.FLASH ||
-          a.type === CinematicEffect._rd822018db52fe0
+          effect.type === CinematicEffect._r8222b4fb2b1bee ||
+          effect.type === CinematicEffect.FLASH ||
+          effect.type === CinematicEffect._rd822018db52fe0
         ) {
-          let c = a.transition.totalTime * 1e3;
-          let f = Math.max(0, (a._r237ed42c1a2288 - c) / (a.duration - c));
-          a.opacity = Math.pow(1 - f, 2);
-        } else if (a.type === CinematicEffect._r94c38b025278c7) {
-          a.opacity = s < 0.5 ? 1 : Math.sin(s * Math.PI);
+          let c = effect.transition.totalTime * 1e3;
+          let fade = Math.max(0, (effect._r237ed42c1a2288 - c) / (effect.duration - c));
+          effect.opacity = Math.pow(1 - fade, 2);
+        } else if (effect.type === CinematicEffect._r94c38b025278c7) {
+          effect.opacity = progress < 0.5 ? 1 : Math.sin(progress * Math.PI);
         } else {
-          a.opacity = 1;
-          if (a.duration > 0) {
-            a.opacity = Math.min(1, (a.duration - a._r237ed42c1a2288) / CinematicController._r15290ff75e28ed);
+          effect.opacity = 1;
+          if (effect.duration > 0) {
+            effect.opacity = Math.min(
+              1,
+              (effect.duration - effect._r237ed42c1a2288) / CinematicController._r15290ff75e28ed,
+            );
           }
         }
       }
-      let d = a.opacity * a.strength;
-      if (a.type === CinematicEffect._r961a17e22452af) {
-        let c = d * this.engine.getRoomCanvasScale(this.roomId, this.canvasId);
-        t.x += Math.sin(a.elapsed * 0.0018) * 36 * c;
-        t.y += Math.sin(a.elapsed * 0.0024) * 18 * c;
-      } else if (a.type === CinematicEffect._rd822018db52fe0 && a.shake) {
-        t.x += Math.sin(a.elapsed * 0.13) * 12 * d;
-        t.y += Math.sin(a.elapsed * 0.17) * 12 * d;
+      let intensity = effect.opacity * effect.strength;
+      if (effect.type === CinematicEffect._r961a17e22452af) {
+        let c = intensity * this.engine.getRoomCanvasScale(this.roomId, this.canvasId);
+        offset.x += Math.sin(effect.elapsed * 0.0018) * 36 * c;
+        offset.y += Math.sin(effect.elapsed * 0.0024) * 18 * c;
+      } else if (effect.type === CinematicEffect._rd822018db52fe0 && effect.shake) {
+        offset.x += Math.sin(effect.elapsed * 0.13) * 12 * intensity;
+        offset.y += Math.sin(effect.elapsed * 0.17) * 12 * intensity;
       }
     }
   }
-  _raf3ba81c4870e9(e, t, r = false) {
-    let roomObject = this.engine.getRoomObject(this.roomId, e, t);
+  _raf3ba81c4870e9(objectId, category, useFigureBounds = false) {
+    let roomObject = this.engine.getRoomObject(this.roomId, objectId, category);
     if (roomObject == null) return null;
     let visualization = roomObject.getVisualization();
     if (visualization == null) return null;
-    let o =
-      r && visualization instanceof AvatarVisualization ? visualization.figureBounds : visualization.boundingRectangle;
-    return o == null || o.isEmpty() ? null : new FlashPoint(o.x + o.width / 2, o.y + o.height / 2);
+    let bounds =
+      useFigureBounds && visualization instanceof AvatarVisualization
+        ? visualization.figureBounds
+        : visualization.boundingRectangle;
+    return bounds == null || bounds.isEmpty()
+      ? null
+      : new FlashPoint(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
   }
   _re61e27670ae297() {
     let roomCanvasScreenOffset = this.engine.getRoomCanvasScreenOffset(this.roomId, this.canvasId);
@@ -698,13 +727,13 @@ var CinematicController = class CinematicController {
       (this._view.height / 2 - roomCanvasScreenOffset.y) / this._r3739e2a3fdae6b - this._view.height / 2,
     );
   }
-  _rf2347a347fb053(e) {
+  _rf2347a347fb053(focus) {
     this.engine.setRoomCanvasScreenOffset(
       this.roomId,
       this.canvasId,
       new FlashPoint(
-        this._view.width / 2 - (e.x + this._view.width / 2) * this._r3739e2a3fdae6b,
-        this._view.height / 2 - (e.y + this._view.height / 2) * this._r3739e2a3fdae6b,
+        this._view.width / 2 - (focus.x + this._view.width / 2) * this._r3739e2a3fdae6b,
+        this._view.height / 2 - (focus.y + this._view.height / 2) * this._r3739e2a3fdae6b,
       ),
     );
   }
@@ -720,8 +749,8 @@ var CinematicController = class CinematicController {
     }
     this.setScale(this._r5a061c5a19393b);
   }
-  setScale(e) {
-    this.engine.setRoomCanvasScale(this.roomId, this.canvasId, e, null, null, false, true);
+  setScale(scale) {
+    this.engine.setRoomCanvasScale(this.roomId, this.canvasId, scale, null, null, false, true);
   }
   updateReservedCount() {
     if (this._desktop.freeFlowChat != null) {

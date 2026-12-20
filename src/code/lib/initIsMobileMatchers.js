@@ -1,43 +1,52 @@
-function createMatch(i) {
-  return function (e) {
-    return e.test(i);
+function createMatch(userAgent) {
+  return function (regex) {
+    return regex.test(userAgent);
   };
 }
-function isMobile(i) {
-  var e = { userAgent: "", platform: "", maxTouchPoints: 0 };
-  if (!i && typeof navigator < "u") {
-    e = { userAgent: navigator.userAgent, platform: navigator.platform, maxTouchPoints: navigator.maxTouchPoints || 0 };
+function isMobile(userAgentOrNavigator) {
+  var navigatorInfo = { userAgent: "", platform: "", maxTouchPoints: 0 };
+  if (!userAgentOrNavigator && typeof navigator < "u") {
+    navigatorInfo = {
+      userAgent: navigator.userAgent,
+      platform: navigator.platform,
+      maxTouchPoints: navigator.maxTouchPoints || 0,
+    };
   } else {
-    if (typeof i == "string") {
-      e.userAgent = i;
+    if (typeof userAgentOrNavigator == "string") {
+      navigatorInfo.userAgent = userAgentOrNavigator;
     } else {
-      if (i && i.userAgent) {
-        e = { userAgent: i.userAgent, platform: i.platform, maxTouchPoints: i.maxTouchPoints || 0 };
+      if (userAgentOrNavigator && userAgentOrNavigator.userAgent) {
+        navigatorInfo = {
+          userAgent: userAgentOrNavigator.userAgent,
+          platform: userAgentOrNavigator.platform,
+          maxTouchPoints: userAgentOrNavigator.maxTouchPoints || 0,
+        };
       }
     }
   }
-  var t = e.userAgent;
-  var r = t.split("[FBAN");
-  if (typeof r[1] < "u") {
-    t = r[0];
+  var userAgent = navigatorInfo.userAgent;
+  var parts = userAgent.split("[FBAN");
+  if (typeof parts[1] < "u") {
+    userAgent = parts[0];
   }
-  r = t.split("Twitter");
-  if (typeof r[1] < "u") {
-    t = r[0];
+  parts = userAgent.split("Twitter");
+  if (typeof parts[1] < "u") {
+    userAgent = parts[0];
   }
-  var match = createMatch(t);
-  var s = {
+  var match = createMatch(userAgent);
+  var result = {
     apple: {
       phone: match(appleIphone) && !match(windowsPhone),
       ipod: match(appleIpod),
-      tablet: !match(appleIphone) && (match(appleTablet) || isAppleTabletOnIos13(e)) && !match(windowsPhone),
+      tablet:
+        !match(appleIphone) && (match(appleTablet) || isAppleTabletOnIos13(navigatorInfo)) && !match(windowsPhone),
       universal: match(appleUniversal),
       device:
         (match(appleIphone) ||
           match(appleIpod) ||
           match(appleTablet) ||
           match(appleUniversal) ||
-          isAppleTabletOnIos13(e)) &&
+          isAppleTabletOnIos13(navigatorInfo)) &&
         !match(windowsPhone),
     },
     amazon: {
@@ -79,10 +88,10 @@ function isMobile(i) {
     phone: false,
     tablet: false,
   };
-  s.any = s.apple.device || s.android.device || s.windows.device || s.other.device;
-  s.phone = s.apple.phone || s.android.phone || s.windows.phone;
-  s.tablet = s.apple.tablet || s.android.tablet || s.windows.tablet;
-  return s;
+  result.any = result.apple.device || result.android.device || result.windows.device || result.other.device;
+  result.phone = result.apple.phone || result.android.phone || result.windows.phone;
+  result.tablet = result.apple.tablet || result.android.tablet || result.windows.tablet;
+  return result;
 }
 var appleIphone;
 var appleIpod;
@@ -118,12 +127,12 @@ var initIsMobileMatchers = __esm(() => {
   otherOpera = /Opera Mini/i;
   otherChrome = /\b(CriOS|Chrome)(?:.+)Mobile/i;
   otherFirefox = /Mobile(?:.+)Firefox\b/i;
-  isAppleTabletOnIos13 = __name(function (i) {
+  isAppleTabletOnIos13 = __name(function (navigatorInfo) {
     return (
-      typeof i < "u" &&
-      i.platform === "MacIntel" &&
-      typeof i.maxTouchPoints == "number" &&
-      i.maxTouchPoints > 1 &&
+      typeof navigatorInfo < "u" &&
+      navigatorInfo.platform === "MacIntel" &&
+      typeof navigatorInfo.maxTouchPoints == "number" &&
+      navigatorInfo.maxTouchPoints > 1 &&
       typeof MSStream > "u"
     );
   }, "isAppleTabletOnIos13");

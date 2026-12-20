@@ -1,47 +1,54 @@
-function buildAdaptiveQuadratic(i, e, t, r, a, s, o, d) {
-  let f = Math.min(0.99, Math.max(0, d ?? GraphicsContextSystemExport.defaultOptions.bezierSmoothness));
-  let l = (__F_r - f) / 1;
-  l *= l;
-  beginAdaptiveQuadratic(e, t, r, a, s, o, i, l);
-  return i;
+function buildAdaptiveQuadratic(points, startX, startY, controlX, controlY, endX, endY, smoothness) {
+  let clampedSmoothness = Math.min(
+    0.99,
+    Math.max(0, smoothness ?? GraphicsContextSystemExport.defaultOptions.bezierSmoothness),
+  );
+  let distanceToleranceSquared = (__F_r - clampedSmoothness) / 1;
+  distanceToleranceSquared *= distanceToleranceSquared;
+  beginAdaptiveQuadratic(startX, startY, controlX, controlY, endX, endY, points, distanceToleranceSquared);
+  return points;
 }
-function beginAdaptiveQuadratic(i, e, t, r, a, s, o, d) {
-  recursiveAdaptiveQuadratic(o, i, e, t, r, a, s, d, 0);
-  o.push(a, s);
+function beginAdaptiveQuadratic(startX, startY, controlX, controlY, endX, endY, points, distanceTolerance) {
+  recursiveAdaptiveQuadratic(points, startX, startY, controlX, controlY, endX, endY, distanceTolerance, 0);
+  points.push(endX, endY);
 }
-function recursiveAdaptiveQuadratic(i, e, t, r, a, s, o, d, c) {
-  if (c > __N_r) return;
-  let f = Math.PI;
-  let l = (e + r) / 2;
-  let b = (t + a) / 2;
-  let _ = (r + s) / 2;
-  let u = (a + o) / 2;
-  let p = (l + _) / 2;
-  let m = (b + u) / 2;
-  let v = s - e;
-  let w = o - t;
-  let I = Math.abs((r - s) * w - (a - o) * v);
-  if (I > __O_r) {
-    if (I * I <= d * (v * v + w * w)) {
+function recursiveAdaptiveQuadratic(points, x1, y1, x2, y2, x3, y3, distanceTolerance, level) {
+  if (level > __N_r) return;
+  let pi = Math.PI;
+  let x12 = (x1 + x2) / 2;
+  let y12 = (y1 + y2) / 2;
+  let x23 = (x2 + x3) / 2;
+  let y23 = (y2 + y3) / 2;
+  let x123 = (x12 + x23) / 2;
+  let y123 = (y12 + y23) / 2;
+  let deltaX = x3 - x1;
+  let deltaY = y3 - y1;
+  let cross = Math.abs((x2 - x3) * deltaY - (y2 - y3) * deltaX);
+  if (cross > __O_r) {
+    if (cross * cross <= distanceTolerance * (deltaX * deltaX + deltaY * deltaY)) {
       if (quadraticAngleTolerance < __H_r) {
-        i.push(p, m);
+        points.push(x123, y123);
         return;
       }
-      let C = Math.abs(Math.atan2(o - a, s - r) - Math.atan2(a - t, r - e));
-      if (C >= f) {
-        C = 2 * f - C;
+      let angleDelta = Math.abs(Math.atan2(y3 - y2, x3 - x2) - Math.atan2(y2 - y1, x2 - x1));
+      if (angleDelta >= pi) {
+        angleDelta = 2 * pi - angleDelta;
       }
-      if (C < quadraticAngleTolerance) {
-        i.push(p, m);
+      if (angleDelta < quadraticAngleTolerance) {
+        points.push(x123, y123);
         return;
       }
     }
-  } else if (((v = p - (e + s) / 2), (w = m - (t + o) / 2), v * v + w * w <= d)) {
-    i.push(p, m);
+  } else if (
+    ((deltaX = x123 - (x1 + x3) / 2),
+    (deltaY = y123 - (y1 + y3) / 2),
+    deltaX * deltaX + deltaY * deltaY <= distanceTolerance)
+  ) {
+    points.push(x123, y123);
     return;
   }
-  recursiveAdaptiveQuadratic(i, e, t, l, b, p, m, d, c + 1);
-  recursiveAdaptiveQuadratic(i, p, m, _, u, s, o, d, c + 1);
+  recursiveAdaptiveQuadratic(points, x1, y1, x12, y12, x123, y123, distanceTolerance, level + 1);
+  recursiveAdaptiveQuadratic(points, x123, y123, x23, y23, x3, y3, distanceTolerance, level + 1);
 }
 var __N_r;
 var __O_r;

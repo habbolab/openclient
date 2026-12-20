@@ -10,10 +10,10 @@ var WiredUserVisualizationStateMessageParser = class {
     return true;
   }
   parse(wrapper) {
-    let t = wrapper.readInteger();
-    if (t < 0) return false;
+    let count = wrapper.readInteger();
+    if (count < 0) return false;
     this._transparencies = [];
-    for (let i = 0; i < t; i++)
+    for (let i = 0; i < count; i++)
       this._transparencies.push(
         new UserTransparencyData(
           wrapper.readInteger(),
@@ -22,10 +22,10 @@ var WiredUserVisualizationStateMessageParser = class {
           wrapper.readInteger(),
         ),
       );
-    t = wrapper.readInteger();
-    if (t < 0) return false;
+    count = wrapper.readInteger();
+    if (count < 0) return false;
     this._highlights = [];
-    for (let i = 0; i < t; i++)
+    for (let i = 0; i < count; i++)
       this._highlights.push(
         new UserHighlightData(
           wrapper.readInteger(),

@@ -9,14 +9,20 @@ var PrizeLevelContainer = class {
     this._prizeLevelId = prizeLevelMessageData.prizeLevelId;
     this._probabilityDenominator = prizeLevelMessageData.probabilityDenominator;
     this._prizes = [];
-    for (let r of prizeLevelMessageData.prizes) {
-      let a;
-      if (r.isDeal) a = new DealPrizeContainer(r.subProducts, this._prizeLevelId, catalog);
+    for (let prizeData of prizeLevelMessageData.prizes) {
+      let prizeContainer;
+      if (prizeData.isDeal) prizeContainer = new DealPrizeContainer(prizeData.subProducts, this._prizeLevelId, catalog);
       else {
-        let furnitureData = catalog?.getFurnitureData(r.productItemTypeId, r.productItemType) ?? null;
-        a = new PrizeContainer(r.productItemType, r.productItemTypeId, furnitureData, this._prizeLevelId, catalog);
+        let furnitureData = catalog?.getFurnitureData(prizeData.productItemTypeId, prizeData.productItemType) ?? null;
+        prizeContainer = new PrizeContainer(
+          prizeData.productItemType,
+          prizeData.productItemTypeId,
+          furnitureData,
+          this._prizeLevelId,
+          catalog,
+        );
       }
-      this._prizes.push(a);
+      this._prizes.push(prizeContainer);
     }
   }
   get prizeLevelId() {

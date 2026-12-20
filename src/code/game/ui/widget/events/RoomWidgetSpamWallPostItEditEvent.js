@@ -1,6 +1,6 @@
 var RoomWidgetSpamWallPostItEditEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, objectId, location, objectType, o = false, d = false) {
-    super(t, o, d);
+  constructor(type, objectId, location, objectType, bubbles = false, cancelable = false) {
+    super(type, bubbles, cancelable);
     this.objectId = objectId;
     this.location = location;
     this.objectType = objectType;

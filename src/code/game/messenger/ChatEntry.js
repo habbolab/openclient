@@ -58,15 +58,15 @@ var ChatEntry = class {
     return this._messageId;
   }
   get secondsSinceSent() {
-    let e = Math.floor((getTimer() - this._clientReceiveTime) / 1e3);
-    return this._secondsSinceSent + e;
+    let elapsedSeconds = Math.floor((getTimer() - this._clientReceiveTime) / 1e3);
+    return this._secondsSinceSent + elapsedSeconds;
   }
   sentTimeStamp() {
     return Date.now() - this.secondsSinceSent * 1e3;
   }
-  prefixMessageWith(e) {
+  prefixMessageWith(prefix) {
     if (this._message.type === IlluminaChatBubbleMessage.TYPE_TEXT) {
-      this._message = IlluminaChatBubbleMessage.text(`${e}
+      this._message = IlluminaChatBubbleMessage.text(`${prefix}
 ${this.messageText}`);
     }
   }

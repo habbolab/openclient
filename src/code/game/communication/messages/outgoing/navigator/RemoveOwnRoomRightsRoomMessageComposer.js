@@ -3,8 +3,8 @@ var RemoveOwnRoomRightsRoomMessageComposer = class {
     __name(this, "RemoveOwnRoomRightsRoomMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(roomId) {
+    this._data.push(roomId);
   }
   get disposed() {
     return false;

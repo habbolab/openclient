@@ -33,8 +33,8 @@ var RoomSettingsFlatInfo = class {
   get id() {
     return this._id;
   }
-  set id(e) {
-    this._id = e;
+  set id(id) {
+    this._id = id;
   }
   get ownerName() {
     return this._ownerName;

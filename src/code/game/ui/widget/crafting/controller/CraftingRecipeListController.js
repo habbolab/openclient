@@ -13,66 +13,71 @@ var CraftingRecipeListController = class extends CraftingGridControllerBase {
     super.dispose();
   }
   clearItems() {
-    for (let e of this._items) e.dispose();
+    for (let item of this._items) item.dispose();
     this._items.length = 0;
     this.container?.destroyGridItems();
   }
-  populateRecipeItems(e) {
+  populateRecipeItems(items) {
     if (this.container == null) return;
     let itemTemplate = this.getItemTemplate();
     if (!(itemTemplate == null || this._widget == null)) {
       this.container.removeGridItems();
-      for (let r of e) {
-        let craftingRecipeItemRenderer = new CraftingRecipeItemRenderer(r, itemTemplate.clone(), this._widget);
+      for (let item of items) {
+        let craftingRecipeItemRenderer = new CraftingRecipeItemRenderer(item, itemTemplate.clone(), this._widget);
         this.container.addGridItem(craftingRecipeItemRenderer.window);
         this._items.push(craftingRecipeItemRenderer);
       }
     }
   }
-  showRecipe(recipeItem, t) {
+  showRecipe(recipeItem, ingredients) {
     if (this._widget == null) return;
     this._recipeItem = recipeItem;
-    if (t == null) {
+    if (ingredients == null) {
       this._widget.setInfoState(CraftingInfoStateEnum.RECIPE_INCOMPLETE);
       return;
     }
     this._widget.mixerCtrl.clearItems();
-    let r = true;
-    let a = [];
-    for (let s of t) {
-      let o = false;
-      let d = this._widget.sessionDataManager?.getFloorItemDataByName(s.furnitureClassName) ?? null;
+    let allAvailable = true;
+    let missingNames = [];
+    for (let ingredient of ingredients) {
+      let isWallItem = false;
+      let furnitureData =
+        this._widget.sessionDataManager?.getFloorItemDataByName(ingredient.furnitureClassName) ?? null;
       if (
-        d == null &&
-        ((d = this._widget.sessionDataManager?.getWallItemDataByName(s.furnitureClassName) ?? null),
-        (o = true),
-        d == null)
+        furnitureData == null &&
+        ((furnitureData =
+          this._widget.sessionDataManager?.getWallItemDataByName(ingredient.furnitureClassName) ?? null),
+        (isWallItem = true),
+        furnitureData == null)
       )
         return;
-      let c = [
-        ...(this._widget.handler.container?.inventory?.getNonRentedInventoryIds(InventoryCategory.FURNITURE, d.id, o) ??
-          []),
+      let inventoryIds = [
+        ...(this._widget.handler.container?.inventory?.getNonRentedInventoryIds(
+          InventoryCategory.FURNITURE,
+          furnitureData.id,
+          isWallItem,
+        ) ?? []),
       ];
-      if (c.length < s.count) {
-        r = false;
+      if (inventoryIds.length < ingredient.count) {
+        allAvailable = false;
       }
-      for (let i = 0; i < s.count; i += 1) {
-        let craftingFurnitureItem = new CraftingFurnitureItem(null, null, d);
-        let b = 0;
-        if (c.length > 0) {
-          b = c.shift() ?? 0;
+      for (let i = 0; i < ingredient.count; i += 1) {
+        let craftingFurnitureItem = new CraftingFurnitureItem(null, null, furnitureData);
+        let inventoryId = 0;
+        if (inventoryIds.length > 0) {
+          inventoryId = inventoryIds.shift() ?? 0;
         } else {
-          if (a.indexOf(d.localizedName) === -1) {
-            a.push(d.localizedName);
+          if (missingNames.indexOf(furnitureData.localizedName) === -1) {
+            missingNames.push(furnitureData.localizedName);
           }
         }
-        this._widget.mixerCtrl.addItemToMixer(craftingFurnitureItem, b);
+        this._widget.mixerCtrl.addItemToMixer(craftingFurnitureItem, inventoryId);
       }
     }
-    if (r) {
+    if (allAvailable) {
       this._widget.setInfoState(CraftingInfoStateEnum.RECIPE_COMPLETE, this._recipeItem.furnitureData);
     } else {
-      this._widget.setInfoState(CraftingInfoStateEnum.RECIPE_INCOMPLETE, this._recipeItem.furnitureData, a);
+      this._widget.setInfoState(CraftingInfoStateEnum.RECIPE_INCOMPLETE, this._recipeItem.furnitureData, missingNames);
     }
   }
   get container() {

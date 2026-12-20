@@ -10,7 +10,7 @@ var HabboMusicController = class HabboMusicController {
     this._messageEvents.push(
       new UserSongDisksInventoryMessageEvent(HabboMusicController.wrapMessageListener(this.onSongDiskInventoryMessage)),
     );
-    for (let s of this._messageEvents) this._connection?.addMessageEvent(s);
+    for (let messageEvent of this._messageEvents) this._connection?.addMessageEvent(messageEvent);
     this._roomEvents?.addEventListener?.(RoomEngineSoundMachineEvent.JUKEBOX_INIT, this.onJukeboxInit);
     this._roomEvents?.addEventListener?.(RoomEngineSoundMachineEvent.JUKEBOX_DISPOSE, this.onJukeboxDispose);
     this._roomEvents?.addEventListener?.(RoomEngineSoundMachineEvent.SOUND_MACHINE_INIT, this.onSoundMachineInit);
@@ -54,8 +54,8 @@ var HabboMusicController = class HabboMusicController {
   get events() {
     return this._events;
   }
-  onSongFinishedPlayingEvent = __name((e) => {
-    if (this.getSongIdPlayingAtPriority(this._playingPriority) === e.id) {
+  onSongFinishedPlayingEvent = __name((event) => {
+    if (this.getSongIdPlayingAtPriority(this._playingPriority) === event.id) {
       if (
         this.getTopRequestPriority() === this._playingPriority &&
         this.getSongRequestCountAtPriority(this._playingPriority) === this._playingRequestCount
@@ -65,7 +65,9 @@ var HabboMusicController = class HabboMusicController {
       let playingPriority = this._playingPriority;
       this.playSongWithHighestPriority();
       if (playingPriority >= HabboMusicPrioritiesEnum.PRIORITY_SONG_PLAY) {
-        this._events.dispatchEvent?.(new NowPlayingEvent(NowPlayingEvent.USER_STOP_SONG, playingPriority, e.id, -1));
+        this._events.dispatchEvent?.(
+          new NowPlayingEvent(NowPlayingEvent.USER_STOP_SONG, playingPriority, event.id, -1),
+        );
       }
     }
   }, "onSongFinishedPlayingEvent");
@@ -74,9 +76,9 @@ var HabboMusicController = class HabboMusicController {
       this._soundManager = null;
       this._pendingSongInfoRequests = [];
       if (this._connection != null)
-        for (let e of this._messageEvents) {
-          this._connection.removeMessageEvent(e);
-          e.dispose();
+        for (let messageEvent of this._messageEvents) {
+          this._connection.removeMessageEvent(messageEvent);
+          messageEvent.dispose();
         }
       this._messageEvents = [];
       this._connection = null;
@@ -109,57 +111,70 @@ var HabboMusicController = class HabboMusicController {
       this._disposed = true;
     }
   }
-  getRoomItemPlaylist(e = -1) {
-    return this._r615c8051eb1749.has(e) ? this._roomItemPlaylist : (this._r5a184d9d655f80 ?? this._roomItemPlaylist);
+  getRoomItemPlaylist(objectId = -1) {
+    return this._r615c8051eb1749.has(objectId)
+      ? this._roomItemPlaylist
+      : (this._r5a184d9d655f80 ?? this._roomItemPlaylist);
   }
-  static wrapMessageListener(e) {
-    return (...t) => {
-      e(t[0]);
+  static wrapMessageListener(listener) {
+    return (...args) => {
+      listener(args[0]);
     };
   }
-  addSongStartRequest(e, t, r, a, s, o) {
-    return e < 0 || e >= HabboMusicPrioritiesEnum.PRIORITY_COUNT
+  addSongStartRequest(priority, songId, startPos, playLength, fadeInSeconds, fadeOutSeconds) {
+    return priority < 0 || priority >= HabboMusicPrioritiesEnum.PRIORITY_COUNT
       ? false
-      : ((this._songStartRequests[e] = new SongStartRequestData(t, r, a, s, o)),
-        (this._songRequestCounts[e] += 1),
+      : ((this._songStartRequests[priority] = new SongStartRequestData(
+          songId,
+          startPos,
+          playLength,
+          fadeInSeconds,
+          fadeOutSeconds,
+        )),
+        (this._songRequestCounts[priority] += 1),
         true);
   }
-  getSongStartRequest(e) {
-    return this._songStartRequests[e] ?? null;
+  getSongStartRequest(priority) {
+    return this._songStartRequests[priority] ?? null;
   }
-  getSongIdRequestedAtPriority(e) {
-    return e < 0 || e >= HabboMusicPrioritiesEnum.PRIORITY_COUNT ? -1 : (this._songStartRequests[e]?.songId ?? -1);
+  getSongIdRequestedAtPriority(priority) {
+    return priority < 0 || priority >= HabboMusicPrioritiesEnum.PRIORITY_COUNT
+      ? -1
+      : (this._songStartRequests[priority]?.songId ?? -1);
   }
-  getSongRequestCountAtPriority(e) {
-    return e < 0 || e >= HabboMusicPrioritiesEnum.PRIORITY_COUNT ? -1 : (this._songRequestCounts[e] ?? -1);
+  getSongRequestCountAtPriority(priority) {
+    return priority < 0 || priority >= HabboMusicPrioritiesEnum.PRIORITY_COUNT
+      ? -1
+      : (this._songRequestCounts[priority] ?? -1);
   }
   getTopRequestPriority() {
     for (let i = this._songStartRequests.length - 1; i >= 0; i--) if (this._songStartRequests[i] != null) return i;
     return -1;
   }
-  resetSongStartRequest(e) {
-    if (e >= 0 && e < HabboMusicPrioritiesEnum.PRIORITY_COUNT) {
-      this._songStartRequests[e] = null;
+  resetSongStartRequest(priority) {
+    if (priority >= 0 && priority < HabboMusicPrioritiesEnum.PRIORITY_COUNT) {
+      this._songStartRequests[priority] = null;
     }
   }
-  reRequestSongAtPriority(e) {
-    if (e >= 0 && e < this._songRequestCounts.length) {
-      this._songRequestCounts[e] += 1;
+  reRequestSongAtPriority(priority) {
+    if (priority >= 0 && priority < this._songRequestCounts.length) {
+      this._songRequestCounts[priority] += 1;
     }
   }
-  processSongEntryForPlaying(e) {
-    let songDataEntry = this.getSongDataEntry(e);
+  processSongEntryForPlaying(songId) {
+    let songDataEntry = this.getSongDataEntry(songId);
     return songDataEntry == null
-      ? (this.addSongInfoRequest(e), false)
+      ? (this.addSongInfoRequest(songId), false)
       : (songDataEntry.soundObject == null &&
           (songDataEntry.soundObject =
             this._soundManager?.loadTraxSong(songDataEntry.id, songDataEntry.songData) ?? null),
         songDataEntry.soundObject?.ready ?? false);
   }
-  playSong(e, t, r = 0, a = 0, s = 0.5, o = 0.5) {
-    return !this.addSongStartRequest(t, e, r, a, s, o) || !this.processSongEntryForPlaying(e)
+  playSong(songId, priority, startPos = 0, playLength = 0, fadeInSeconds = 0.5, fadeOutSeconds = 0.5) {
+    return !this.addSongStartRequest(priority, songId, startPos, playLength, fadeInSeconds, fadeOutSeconds) ||
+      !this.processSongEntryForPlaying(songId)
       ? false
-      : (t >= this._playingPriority && this.playSongObject(t, e), true);
+      : (priority >= this._playingPriority && this.playSongObject(priority, songId), true);
   }
   playSongWithHighestPriority() {
     this._playingPriority = -1;
@@ -171,21 +186,21 @@ var HabboMusicController = class HabboMusicController {
       if (songIdRequestedAtPriority >= 0 && this.playSongObject(i, songIdRequestedAtPriority)) return;
     }
   }
-  stop(e) {
-    let t = e === this._playingPriority;
-    let r = this.getTopRequestPriority() === e;
-    this.resetSongStartRequest(e);
-    if (t) {
-      this.stopSongAtPriority(e);
+  stop(priority) {
+    let isPlayingPriority = priority === this._playingPriority;
+    let isTopRequest = this.getTopRequestPriority() === priority;
+    this.resetSongStartRequest(priority);
+    if (isPlayingPriority) {
+      this.stopSongAtPriority(priority);
     } else {
-      if (r) {
+      if (isTopRequest) {
         this.reRequestSongAtPriority(this._playingPriority);
       }
     }
   }
-  stopSongAtPriority(e) {
-    if (e === this._playingPriority && this._playingPriority >= 0) {
-      let songIdPlayingAtPriority = this.getSongIdPlayingAtPriority(e);
+  stopSongAtPriority(priority) {
+    if (priority === this._playingPriority && this._playingPriority >= 0) {
+      let songIdPlayingAtPriority = this.getSongIdPlayingAtPriority(priority);
       if (songIdPlayingAtPriority >= 0) {
         let songDataEntry = this.getSongDataEntry(songIdPlayingAtPriority);
         this.stopSongDataEntry(songDataEntry);
@@ -197,16 +212,16 @@ var HabboMusicController = class HabboMusicController {
   stopSongDataEntry(songDataEntry) {
     songDataEntry?.soundObject?.stop();
   }
-  getSongDataEntry(e) {
-    return this._songDataEntries.getValue(e) ?? null;
+  getSongDataEntry(songId) {
+    return this._songDataEntries.getValue(songId) ?? null;
   }
-  updateVolume(e) {
+  updateVolume(volume) {
     for (let i = 0; i < HabboMusicPrioritiesEnum.PRIORITY_COUNT; i++) {
       let songIdPlayingAtPriority = this.getSongIdPlayingAtPriority(i);
       if (songIdPlayingAtPriority >= 0) {
         let songDataEntry = this.getSongDataEntry(songIdPlayingAtPriority);
         if (songDataEntry?.soundObject != null) {
-          songDataEntry.soundObject.volume = e;
+          songDataEntry.soundObject.volume = volume;
         }
       }
     }
@@ -220,22 +235,22 @@ var HabboMusicController = class HabboMusicController {
       }
     }
   }
-  addSongInfoRequest(e) {
-    this.requestSong(e, true);
+  addSongInfoRequest(songId) {
+    this.requestSong(songId, true);
   }
-  requestSongInfoWithoutSamples(e) {
-    this.requestSong(e, false);
+  requestSongInfoWithoutSamples(songId) {
+    this.requestSong(songId, false);
   }
-  requestSong(e, t) {
-    if (this._samplesRequestedBySong.getValue(e) == null) {
-      this._samplesRequestedBySong.add(e, t);
-      this._pendingSongInfoRequests.push(e);
+  requestSong(songId, withSamples) {
+    if (this._samplesRequestedBySong.getValue(songId) == null) {
+      this._samplesRequestedBySong.add(songId, withSamples);
+      this._pendingSongInfoRequests.push(songId);
     }
   }
-  getSongInfo(e) {
-    let songDataEntry = this.getSongDataEntry(e);
+  getSongInfo(songId) {
+    let songDataEntry = this.getSongDataEntry(songId);
     if (songDataEntry == null) {
-      this.requestSongInfoWithoutSamples(e);
+      this.requestSongInfoWithoutSamples(songId);
     }
     return songDataEntry;
   }
@@ -245,23 +260,23 @@ var HabboMusicController = class HabboMusicController {
   getSongDiskInventorySize() {
     return this._songDiskInventory.length;
   }
-  getSongDiskInventoryDiskId(e) {
-    return this._songDiskInventory.getKey(e) ?? -1;
+  getSongDiskInventoryDiskId(index) {
+    return this._songDiskInventory.getKey(index) ?? -1;
   }
-  getSongDiskInventorySongId(e) {
-    return this._songDiskInventory.getWithIndex(e) ?? -1;
+  getSongDiskInventorySongId(index) {
+    return this._songDiskInventory.getWithIndex(index) ?? -1;
   }
-  getSongIdPlayingAtPriority(e) {
-    return e !== this._playingPriority ? -1 : this._playingSongId;
+  getSongIdPlayingAtPriority(priority) {
+    return priority !== this._playingPriority ? -1 : this._playingSongId;
   }
-  samplesUnloaded(e) {
+  samplesUnloaded(unloadedSampleIds) {
     for (let i = 0; i < this._songDataEntries.length; i++) {
       let withIndex = this._songDataEntries.getWithIndex(i);
       let soundObject = withIndex?.soundObject;
       if (withIndex != null && withIndex.id !== this._playingSongId && soundObject != null && soundObject.ready) {
         let sampleIds = soundObject.traxData.getSampleIds();
-        for (let o of e)
-          if (sampleIds.includes(o)) {
+        for (let sampleId of unloadedSampleIds)
+          if (sampleIds.includes(sampleId)) {
             withIndex.soundObject = null;
             soundObject.dispose();
           }
@@ -269,54 +284,54 @@ var HabboMusicController = class HabboMusicController {
     }
   }
   get samplesIdsInUse() {
-    let e = [];
-    for (let t of this._songStartRequests)
-      if (t != null) {
-        let value = this._songDataEntries.getValue(t.songId);
+    let sampleIds = [];
+    for (let songStartRequest of this._songStartRequests)
+      if (songStartRequest != null) {
+        let value = this._songDataEntries.getValue(songStartRequest.songId);
         if (value != null) {
           let soundObject = value.soundObject;
           if (soundObject != null) {
-            e = e.concat(soundObject.traxData.getSampleIds());
+            sampleIds = sampleIds.concat(soundObject.traxData.getSampleIds());
           }
         }
       }
-    return e;
+    return sampleIds;
   }
-  sendNextSongRequestMessage = __name((e) => {
+  sendNextSongRequestMessage = __name((event) => {
     if (!(this._pendingSongInfoRequests.length < 1 || this._connection == null)) {
       this._connection.send(new GetSongInfoMessageComposer(this._pendingSongInfoRequests));
       this._pendingSongInfoRequests = [];
     }
   }, "sendNextSongRequestMessage");
-  onSongInfoMessage = __name((e) => {
-    let t = e;
-    let r = ClassUtils.getParserAs(t, TraxSongInfoMessageParser);
-    if (r == null) return;
-    let songs = r.songs;
-    for (let s of songs) {
-      let o = this.getSongDataEntry(s.id) == null;
-      let d = this.areSamplesRequested(s.id);
-      if (o) {
-        let c = null;
-        if (d) {
-          c = this._soundManager?.loadTraxSong(s.id, s.data) ?? null;
+  onSongInfoMessage = __name((event) => {
+    let message = event;
+    let parser = ClassUtils.getParserAs(message, TraxSongInfoMessageParser);
+    if (parser == null) return;
+    let songs = parser.songs;
+    for (let song of songs) {
+      let isNewSong = this.getSongDataEntry(song.id) == null;
+      let samplesRequested = this.areSamplesRequested(song.id);
+      if (isNewSong) {
+        let soundObject = null;
+        if (samplesRequested) {
+          soundObject = this._soundManager?.loadTraxSong(song.id, song.data) ?? null;
         }
-        let songDataEntry = new SongDataEntry(s.id, s.length, s.name, s.creator, c);
-        songDataEntry.songData = s.data;
-        this._songDataEntries.add(s.id, songDataEntry);
+        let songDataEntry = new SongDataEntry(song.id, song.length, song.name, song.creator, soundObject);
+        songDataEntry.songData = song.data;
+        this._songDataEntries.add(song.id, songDataEntry);
         let topRequestPriority = this.getTopRequestPriority();
         let songIdRequestedAtPriority = this.getSongIdRequestedAtPriority(topRequestPriority);
         for (
-          c != null &&
-            c.ready &&
-            s.id === songIdRequestedAtPriority &&
+          soundObject != null &&
+            soundObject.ready &&
+            song.id === songIdRequestedAtPriority &&
             this.playSongObject(topRequestPriority, songIdRequestedAtPriority),
             this._events.dispatchEvent?.(
-              new SongInfoReceivedEvent(SongInfoReceivedEvent.TRAX_SONG_INFO_RECEIVED, s.id),
+              new SongInfoReceivedEvent(SongInfoReceivedEvent.TRAX_SONG_INFO_RECEIVED, song.id),
             );
-          this._pendingDiskSongIds.includes(s.id);
+          this._pendingDiskSongIds.includes(song.id);
         ) {
-          this._pendingDiskSongIds.splice(this._pendingDiskSongIds.indexOf(s.id), 1);
+          this._pendingDiskSongIds.splice(this._pendingDiskSongIds.indexOf(song.id), 1);
           if (this._pendingDiskSongIds.length === 0) {
             this._events.dispatchEvent?.(
               new SongDiskInventoryReceivedEvent(SongDiskInventoryReceivedEvent.SONG_DISK_INVENTORY_RECEIVED),
@@ -329,31 +344,31 @@ var HabboMusicController = class HabboMusicController {
   playSongObject(playingPriority, playingSongId) {
     if (playingSongId === -1 || playingPriority < 0 || playingPriority >= HabboMusicPrioritiesEnum.PRIORITY_COUNT)
       return false;
-    let r = this.stopSongAtPriority(this._playingPriority);
+    let stoppedSong = this.stopSongAtPriority(this._playingPriority);
     let songDataEntry = this.getSongDataEntry(playingSongId);
     if (songDataEntry == null) return false;
     let soundObject = songDataEntry.soundObject;
     if (soundObject == null || !soundObject.ready) return false;
-    if (r) return true;
+    if (stoppedSong) return true;
     soundObject.volume = this._soundManager?.traxVolume ?? 1;
-    let o = HabboMusicController.SKIP_POSITION_SET;
-    let d = 0;
-    let c = 2;
-    let f = 1;
+    let startPos = HabboMusicController.SKIP_POSITION_SET;
+    let playLength = 0;
+    let fadeInSeconds = 2;
+    let fadeOutSeconds = 1;
     let songStartRequest = this.getSongStartRequest(playingPriority);
     if (songStartRequest != null) {
-      o = songStartRequest.startPos;
-      d = songStartRequest.playLength;
-      c = songStartRequest.fadeInSeconds;
-      f = songStartRequest.fadeOutSeconds;
+      startPos = songStartRequest.startPos;
+      playLength = songStartRequest.playLength;
+      fadeInSeconds = songStartRequest.fadeInSeconds;
+      fadeOutSeconds = songStartRequest.fadeOutSeconds;
     }
-    return o >= songDataEntry.length / 1e3
+    return startPos >= songDataEntry.length / 1e3
       ? false
-      : (o === HabboMusicController.SKIP_POSITION_SET && (o = 0),
-        (soundObject.fadeInSeconds = c),
-        (soundObject.fadeOutSeconds = f),
-        (soundObject.position = o),
-        soundObject.play(d),
+      : (startPos === HabboMusicController.SKIP_POSITION_SET && (startPos = 0),
+        (soundObject.fadeInSeconds = fadeInSeconds),
+        (soundObject.fadeOutSeconds = fadeOutSeconds),
+        (soundObject.position = startPos),
+        soundObject.play(playLength),
         (this._playingPriority = playingPriority),
         (this._playingRequestCount = this.getSongRequestCountAtPriority(playingPriority)),
         (this._playingSongId = playingSongId),
@@ -375,17 +390,17 @@ var HabboMusicController = class HabboMusicController {
       this._previousNotificationTime = timer;
     }
   }
-  areSamplesRequested(e) {
-    return this._samplesRequestedBySong.getValue(e) ?? false;
+  areSamplesRequested(songId) {
+    return this._samplesRequestedBySong.getValue(songId) ?? false;
   }
-  onSongDiskInventoryMessage = __name((e) => {
-    let t = e;
-    let r = ClassUtils.getParserAs(t, UserSongDisksInventoryMessageParser);
-    if (r != null) {
+  onSongDiskInventoryMessage = __name((event) => {
+    let message = event;
+    let parser = ClassUtils.getParserAs(message, UserSongDisksInventoryMessageParser);
+    if (parser != null) {
       this._songDiskInventory.reset();
-      for (let i = 0; i < r.songDiskCount; i++) {
-        let diskId = r.getDiskId(i);
-        let songId = r.getSongId(i);
+      for (let i = 0; i < parser.songDiskCount; i++) {
+        let diskId = parser.getDiskId(i);
+        let songId = parser.getSongId(i);
         this._songDiskInventory.add(diskId, songId);
         if (this._songDataEntries.getValue(songId) == null) {
           this._pendingDiskSongIds.push(songId);
@@ -399,8 +414,8 @@ var HabboMusicController = class HabboMusicController {
       }
     }
   }, "onSongDiskInventoryMessage");
-  onSoundMachineInit = __name((e) => {
-    this._r615c8051eb1749.add(e.objectId);
+  onSoundMachineInit = __name((event) => {
+    this._r615c8051eb1749.add(event.objectId);
     this._roomItemPlaylist ??= new SoundMachinePlayListController(
       this._soundManager,
       this,
@@ -409,19 +424,19 @@ var HabboMusicController = class HabboMusicController {
       this._connection,
     );
   }, "onSoundMachineInit");
-  onSoundMachineDispose = __name((e) => {
-    if (this._r615c8051eb1749.delete(e.objectId) && this._r615c8051eb1749.size === 0) {
+  onSoundMachineDispose = __name((event) => {
+    if (this._r615c8051eb1749.delete(event.objectId) && this._r615c8051eb1749.size === 0) {
       this._roomItemPlaylist?.dispose();
       this._roomItemPlaylist = null;
     }
   }, "onSoundMachineDispose");
-  onJukeboxInit = __name((e) => {
-    this.disposeRoomPlaylist.add(e.objectId);
+  onJukeboxInit = __name((event) => {
+    this.disposeRoomPlaylist.add(event.objectId);
     this._r5a184d9d655f80 ??= new JukeboxPlayListController(this._soundManager, this, this._events, this._connection);
     this._connection?.send(new GetNowPlayingMessageComposer());
   }, "onJukeboxInit");
-  onJukeboxDispose = __name((e) => {
-    if (this.disposeRoomPlaylist.delete(e.objectId) && this.disposeRoomPlaylist.size === 0) {
+  onJukeboxDispose = __name((event) => {
+    if (this.disposeRoomPlaylist.delete(event.objectId) && this.disposeRoomPlaylist.size === 0) {
       this._r5a184d9d655f80?.dispose();
       this._r5a184d9d655f80 = null;
     }

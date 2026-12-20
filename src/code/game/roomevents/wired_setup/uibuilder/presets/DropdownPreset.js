@@ -8,15 +8,15 @@ var DropdownPreset = class extends WiredUIPreset {
   constructor(e, t, r) {
     super(e, t, r);
   }
-  setupPreset(e) {
+  setupPreset(params) {
     this._container = this._presetWiredStyle.createDropdown();
-    this._container.caption = e.caption;
-    this._staticWidth = e.staticWidth;
+    this._container.caption = params.caption;
+    this._staticWidth = params.staticWidth;
     if (this._staticWidth >= 0) {
       this._container.width = this._staticWidth;
     }
-    this._controller = new ExpandableDropdown(this._container, e.showMoreLocalization, e.onChangeCallback);
-    this._controller.init(e.options ?? [], -1);
+    this._controller = new ExpandableDropdown(this._container, params.showMoreLocalization, params.onChangeCallback);
+    this._controller.init(params.options ?? [], -1);
   }
   get selectedId() {
     return this._controller.selectedOptionId;
@@ -24,11 +24,11 @@ var DropdownPreset = class extends WiredUIPreset {
   get selected() {
     return this._controller.selectedOption;
   }
-  set selectedId(e) {
-    this._controller.selectedOptionId = e;
+  set selectedId(id) {
+    this._controller.selectedOptionId = id;
   }
-  reinit(e, t) {
-    this._controller.init(e, t);
+  reinit(options, selectedId) {
+    this._controller.init(options, selectedId);
   }
   reset() {
     this.reinit([], -1);
@@ -42,9 +42,9 @@ var DropdownPreset = class extends WiredUIPreset {
   get window() {
     return this._container;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._container.width = this._staticWidth >= 0 ? this._staticWidth : e;
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._container.width = this._staticWidth >= 0 ? this._staticWidth : width;
   }
   hasStaticWidth() {
     return this._staticWidth >= 0;

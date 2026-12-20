@@ -3,10 +3,10 @@ var RecycleItemsMessageComposer = class {
     __name(this, "RecycleItemsMessageComposer");
   }
   _recycledItemsData;
-  constructor(e) {
+  constructor(itemIds) {
     this._recycledItemsData = [];
-    this._recycledItemsData.push(e.length);
-    this._recycledItemsData = this._recycledItemsData.concat(e);
+    this._recycledItemsData.push(itemIds.length);
+    this._recycledItemsData = this._recycledItemsData.concat(itemIds);
   }
   dispose() {}
   getMessageArray() {

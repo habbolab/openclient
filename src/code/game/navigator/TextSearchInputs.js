@@ -1,7 +1,7 @@
 var TextSearchInputs = class {
-  constructor(navigator, t) {
+  constructor(navigator, window) {
     this._navigator = navigator;
-    let childByName = t.findChildByName("search_str");
+    let childByName = window.findChildByName("search_str");
     this._searchStr = new TextFieldManager(
       this._navigator,
       childByName,
@@ -9,9 +9,9 @@ var TextSearchInputs = class {
       this.searchRooms,
       this._navigator?.getText("navigator.search.info") ?? null,
     );
-    NavigatorUtil.setProc(t, "search_but", this.onSearchButtonClick);
+    NavigatorUtil.setProc(window, "search_but", this.onSearchButtonClick);
     true &&
-      ((this._searchType = t.findChildByName("search_type")),
+      ((this._searchType = window.findChildByName("search_type")),
       this._searchType != null &&
         (this._searchType.populate([
           this._navigator?.getText("${navigator.navisel.bydefault}") ?? "",
@@ -35,10 +35,10 @@ var TextSearchInputs = class {
   get searchStr() {
     return this._searchStr;
   }
-  setText(e, t) {
-    this._searchStr?.setText(e);
+  setText(text, searchType) {
+    this._searchStr?.setText(text);
     if (this._searchType != null)
-      switch (t) {
+      switch (searchType) {
         case 8:
           this._searchType.selection = 0;
           break;
@@ -56,10 +56,10 @@ var TextSearchInputs = class {
           break;
       }
   }
-  onSearchButtonClick = __name((...e) => {
-    let t = e[0];
-    let r = e[1];
-    if (t.type === WindowMouseEvent.CLICK) {
+  onSearchButtonClick = __name((...args) => {
+    let event = args[0];
+    let window = args[1];
+    if (event.type === WindowMouseEvent.CLICK) {
       this.searchRooms();
     }
   }, "onSearchButtonClick");

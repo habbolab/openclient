@@ -1,4 +1,4 @@
-function cloneXmlListItem(i) {
-  return i instanceof XML ? i.clone() : String(i);
+function cloneXmlListItem(item) {
+  return item instanceof XML ? item.clone() : String(item);
 }
 __name(cloneXmlListItem, "cloneXmlListItem");

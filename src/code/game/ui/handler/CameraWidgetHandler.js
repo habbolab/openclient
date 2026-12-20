@@ -7,8 +7,8 @@ var CameraWidgetHandler = class {
       new CameraPublishStatusMessageEvent(this.onPublishStatus),
       new CompetitionStatusMessageEvent(this.onCompetitionStatus),
       new InitCameraMessageEvent(this._initCameraEvent),
-      new ConfigurationItemStatesMessageEvent((t) => {
-        if (t instanceof ConfigurationItemStatesMessageEvent && t.getParser().isHanditemControlBlocked) {
+      new ConfigurationItemStatesMessageEvent((event) => {
+        if (event instanceof ConfigurationItemStatesMessageEvent && event.getParser().isHanditemControlBlocked) {
           this._widget?.hide();
         }
       }),
@@ -79,7 +79,7 @@ var CameraWidgetHandler = class {
   dispose() {
     if (!this._disposed) {
       this.container = null;
-      for (let e of this._messageEvents) e.dispose();
+      for (let messageEvent of this._messageEvents) messageEvent.dispose();
       this._messageEvents.length = 0;
       this._disposed = true;
       this._container = null;
@@ -95,10 +95,10 @@ var CameraWidgetHandler = class {
   get linkPattern() {
     return "camera/";
   }
-  linkReceived(e) {
-    let t = e.split("/");
-    if (!(t.length < 2)) {
-      if (t[1] === "open") {
+  linkReceived(link) {
+    let linkParts = link.split("/");
+    if (!(linkParts.length < 2)) {
+      if (linkParts[1] === "open") {
         this.openCamera(HabboToolbarEvent.CAMERA_LAUNCH_ORIGIN_CHAT);
       }
     }
@@ -116,35 +116,35 @@ var CameraWidgetHandler = class {
       this._linkTrackerComponent = null;
     }
   }
-  openCamera(e) {
+  openCamera(iconName) {
     if (this._container?.toolbar == null || !this._container.sessionDataManager?.isPerkAllowed(PerkEnum.CAMERA)) return;
     let habboToolbarEvent = new HabboToolbarEvent(HabboToolbarEvent.CAMERA_TOGGLE);
-    habboToolbarEvent.iconName = e;
+    habboToolbarEvent.iconName = iconName;
     this._container.toolbar.events.dispatchEvent?.(habboToolbarEvent);
   }
-  _initCameraEvent = __name((e) => {
-    let parser = e.getParser();
+  _initCameraEvent = __name((event) => {
+    let parser = event.getParser();
     this._creditPrice = parser.getCreditPrice();
     this._ducketPrice = parser.getDucketPrice();
     this._publishDucketPrice = parser.getPublishDucketPrice();
   }, "_initCameraEvent");
-  onPurchaseOK = __name((e) => {
+  onPurchaseOK = __name((event) => {
     this._widget?.purchaseSuccessful();
   }, "onPurchaseOK");
-  onPublishStatus = __name((e) => {
-    this._widget?.publishingStatus(e);
+  onPublishStatus = __name((event) => {
+    this._widget?.publishingStatus(event);
   }, "onPublishStatus");
-  onCompetitionStatus = __name((e) => {
-    this._widget?.competitionStatus(e);
+  onCompetitionStatus = __name((event) => {
+    this._widget?.competitionStatus(event);
   }, "onCompetitionStatus");
-  onCameraStorageUrlEvent = __name((e) => {
-    let url = e.getParser().url;
+  onCameraStorageUrlEvent = __name((event) => {
+    let url = event.getParser().url;
     this._widget?.setRenderedPhotoUrl(url);
   }, "onCameraStorageUrlEvent");
-  onCameraRequested = __name((e) => {
-    let t = e;
-    if (t?.type === HabboToolbarEvent.CAMERA_TOGGLE && t.iconName != null) {
-      this._widget?.startTakingPhoto(t.iconName);
+  onCameraRequested = __name((event) => {
+    let toolbarEvent = event;
+    if (toolbarEvent?.type === HabboToolbarEvent.CAMERA_TOGGLE && toolbarEvent.iconName != null) {
+      this._widget?.startTakingPhoto(toolbarEvent.iconName);
     }
   }, "onCameraRequested");
   confirmPhotoPurchase() {

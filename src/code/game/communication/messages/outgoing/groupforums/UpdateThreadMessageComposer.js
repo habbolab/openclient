@@ -3,8 +3,8 @@ var UpdateThreadMessageComposer = class {
     __name(this, "UpdateThreadMessageComposer");
   }
   _array = [];
-  constructor(e, t, r, a) {
-    this._array = [e, t, a, r];
+  constructor(groupId, threadId, r, a) {
+    this._array = [groupId, threadId, a, r];
   }
   getMessageArray() {
     return this._array ?? [];

@@ -34,7 +34,7 @@ var RandomTeleportContextMenuView = class extends FurnitureContextInfoView {
   }
   buttonEventProc(windowEvent, windowModel) {
     if (this.disposed || this._window?.disposed !== false) return;
-    let r = false;
+    let removeAfterClick = false;
     if (windowEvent.type === WindowMouseEvent.CLICK) {
       if (windowModel.name === "button" && windowModel.parent?.name === "use") {
         this._widget?.messageListener?.processWidgetMessage(
@@ -45,11 +45,11 @@ var RandomTeleportContextMenuView = class extends FurnitureContextInfoView {
           ),
         );
       }
-      r = true;
+      removeAfterClick = true;
     } else {
       super.buttonEventProc(windowEvent, windowModel);
     }
-    if (r) {
+    if (removeAfterClick) {
       this._widget?.removeView(this, false);
     }
   }

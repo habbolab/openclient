@@ -1,7 +1,10 @@
 var tinyInflate = tinf_uncompress;
-function derive(i, e, t, r, a) {
+function derive(start, control1, control2, end, progress) {
   return (
-    Math.pow(1 - a, 3) * i + 3 * Math.pow(1 - a, 2) * a * e + 3 * (1 - a) * Math.pow(a, 2) * t + Math.pow(a, 3) * r
+    Math.pow(1 - progress, 3) * start +
+    3 * Math.pow(1 - progress, 2) * progress * control1 +
+    3 * (1 - progress) * Math.pow(progress, 2) * control2 +
+    Math.pow(progress, 3) * end
   );
 }
 __name(derive, "derive");
@@ -15,91 +18,91 @@ __name(BoundingBox, "BoundingBox");
 BoundingBox.prototype.isEmpty = function () {
   return isNaN(this.x1) || isNaN(this.y1) || isNaN(this.x2) || isNaN(this.y2);
 };
-BoundingBox.prototype.addPoint = function (i, e) {
-  if (typeof i == "number") {
+BoundingBox.prototype.addPoint = function (x, y) {
+  if (typeof x == "number") {
     if (isNaN(this.x1) || isNaN(this.x2)) {
-      this.x1 = i;
-      this.x2 = i;
+      this.x1 = x;
+      this.x2 = x;
     }
-    if (i < this.x1) {
-      this.x1 = i;
+    if (x < this.x1) {
+      this.x1 = x;
     }
-    if (i > this.x2) {
-      this.x2 = i;
+    if (x > this.x2) {
+      this.x2 = x;
     }
   }
-  if (typeof e == "number") {
+  if (typeof y == "number") {
     if (isNaN(this.y1) || isNaN(this.y2)) {
-      this.y1 = e;
-      this.y2 = e;
+      this.y1 = y;
+      this.y2 = y;
     }
-    if (e < this.y1) {
-      this.y1 = e;
+    if (y < this.y1) {
+      this.y1 = y;
     }
-    if (e > this.y2) {
-      this.y2 = e;
+    if (y > this.y2) {
+      this.y2 = y;
     }
   }
 };
-BoundingBox.prototype.addX = function (i) {
-  this.addPoint(i, null);
+BoundingBox.prototype.addX = function (x) {
+  this.addPoint(x, null);
 };
-BoundingBox.prototype.addY = function (i) {
-  this.addPoint(null, i);
+BoundingBox.prototype.addY = function (y) {
+  this.addPoint(null, y);
 };
-BoundingBox.prototype.addBezier = function (i, e, t, r, a, s, o, d) {
-  var c = [i, e];
-  var f = [t, r];
-  var l = [a, s];
-  var b = [o, d];
-  this.addPoint(i, e);
-  this.addPoint(o, d);
-  for (var _ = 0; _ <= 1; _++) {
-    var u = 6 * c[_] - 12 * f[_] + 6 * l[_];
-    var p = -3 * c[_] + 9 * f[_] - 9 * l[_] + 3 * b[_];
-    var m = 3 * f[_] - 3 * c[_];
-    if (p === 0) {
-      if (u === 0) continue;
-      var v = -m / u;
-      if (0 < v && v < 1) {
-        if (_ === 0) {
-          this.addX(derive(c[_], f[_], l[_], b[_], v));
+BoundingBox.prototype.addBezier = function (x0, y0, x1, y1, x2, y2, x3, y3) {
+  var startCoords = [x0, y0];
+  var control1Coords = [x1, y1];
+  var control2Coords = [x2, y2];
+  var endCoords = [x3, y3];
+  this.addPoint(x0, y0);
+  this.addPoint(x3, y3);
+  for (var axis = 0; axis <= 1; axis++) {
+    var coeffB = 6 * startCoords[axis] - 12 * control1Coords[axis] + 6 * control2Coords[axis];
+    var coeffA = -3 * startCoords[axis] + 9 * control1Coords[axis] - 9 * control2Coords[axis] + 3 * endCoords[axis];
+    var coeffC = 3 * control1Coords[axis] - 3 * startCoords[axis];
+    if (coeffA === 0) {
+      if (coeffB === 0) continue;
+      var root = -coeffC / coeffB;
+      if (0 < root && root < 1) {
+        if (axis === 0) {
+          this.addX(derive(startCoords[axis], control1Coords[axis], control2Coords[axis], endCoords[axis], root));
         }
-        if (_ === 1) {
-          this.addY(derive(c[_], f[_], l[_], b[_], v));
+        if (axis === 1) {
+          this.addY(derive(startCoords[axis], control1Coords[axis], control2Coords[axis], endCoords[axis], root));
         }
       }
       continue;
     }
-    var w = Math.pow(u, 2) - 4 * m * p;
-    if (!(w < 0)) {
-      var I = (-u + Math.sqrt(w)) / (2 * p);
-      if (0 < I && I < 1) {
-        if (_ === 0) {
-          this.addX(derive(c[_], f[_], l[_], b[_], I));
+    var discriminant = Math.pow(coeffB, 2) - 4 * coeffC * coeffA;
+    if (!(discriminant < 0)) {
+      var root1 = (-coeffB + Math.sqrt(discriminant)) / (2 * coeffA);
+      if (0 < root1 && root1 < 1) {
+        if (axis === 0) {
+          this.addX(derive(startCoords[axis], control1Coords[axis], control2Coords[axis], endCoords[axis], root1));
         }
-        if (_ === 1) {
-          this.addY(derive(c[_], f[_], l[_], b[_], I));
+        if (axis === 1) {
+          this.addY(derive(startCoords[axis], control1Coords[axis], control2Coords[axis], endCoords[axis], root1));
         }
       }
-      var C = (-u - Math.sqrt(w)) / (2 * p);
-      if (0 < C && C < 1) {
-        if (_ === 0) {
-          this.addX(derive(c[_], f[_], l[_], b[_], C));
+      var root2 = (-coeffB - Math.sqrt(discriminant)) / (2 * coeffA);
+      if (0 < root2 && root2 < 1) {
+        if (axis === 0) {
+          this.addX(derive(startCoords[axis], control1Coords[axis], control2Coords[axis], endCoords[axis], root2));
         }
-        if (_ === 1) {
-          this.addY(derive(c[_], f[_], l[_], b[_], C));
+        if (axis === 1) {
+          this.addY(derive(startCoords[axis], control1Coords[axis], control2Coords[axis], endCoords[axis], root2));
         }
       }
     }
   }
 };
-BoundingBox.prototype.addQuad = function (i, e, t, r, a, s) {
-  var o = i + 0.6666666666666666 * (t - i);
-  var d = e + (2 / 3) * (r - e);
-  var c = o + (1 / 3) * (a - i);
-  var f = d + (1 / 3) * (s - e);
-  this.addBezier(i, e, o, d, c, f, a, s);
+BoundingBox.prototype.addQuad = function (startX, startY, controlX, controlY, endX, endY) {
+  var control1X = startX + 0.6666666666666666 * (controlX - startX);
+  var control1Y = startY + (2 / 3) * (controlY - startY);
+  var control2X = control1X + (1 / 3) * (endX - startX);
+  var control2Y = control1Y + (1 / 3) * (endY - startY);
+  this.addBezier(startX, startY, control1X, control1Y, control2X, control2Y, endX, endY);
 };
 function Path() {
   this.commands = [];
@@ -108,64 +111,68 @@ function Path() {
   this.strokeWidth = 1;
 }
 __name(Path, "Path");
-Path.prototype.moveTo = function (i, e) {
-  this.commands.push({ type: "M", x: i, y: e });
+Path.prototype.moveTo = function (x, y) {
+  this.commands.push({ type: "M", x, y });
 };
-Path.prototype.lineTo = function (i, e) {
-  this.commands.push({ type: "L", x: i, y: e });
+Path.prototype.lineTo = function (x, y) {
+  this.commands.push({ type: "L", x, y });
 };
-Path.prototype.curveTo = Path.prototype.bezierCurveTo = function (i, e, t, r, a, s) {
-  this.commands.push({ type: "C", x1: i, y1: e, x2: t, y2: r, x: a, y: s });
+Path.prototype.curveTo = Path.prototype.bezierCurveTo = function (x1, y1, x2, y2, x, y) {
+  this.commands.push({ type: "C", x1, y1, x2, y2, x, y });
 };
-Path.prototype.quadTo = Path.prototype.quadraticCurveTo = function (i, e, t, r) {
-  this.commands.push({ type: "Q", x1: i, y1: e, x: t, y: r });
+Path.prototype.quadTo = Path.prototype.quadraticCurveTo = function (x1, y1, x, y) {
+  this.commands.push({ type: "Q", x1, y1, x, y });
 };
 Path.prototype.close = Path.prototype.closePath = function () {
   this.commands.push({ type: "Z" });
 };
-Path.prototype.extend = function (i) {
-  if (i.commands) i = i.commands;
-  else if (i instanceof BoundingBox) {
-    var e = i;
-    this.moveTo(e.x1, e.y1);
-    this.lineTo(e.x2, e.y1);
-    this.lineTo(e.x2, e.y2);
-    this.lineTo(e.x1, e.y2);
+Path.prototype.extend = function (source) {
+  if (source.commands) source = source.commands;
+  else if (source instanceof BoundingBox) {
+    var boundingBox = source;
+    this.moveTo(boundingBox.x1, boundingBox.y1);
+    this.lineTo(boundingBox.x2, boundingBox.y1);
+    this.lineTo(boundingBox.x2, boundingBox.y2);
+    this.lineTo(boundingBox.x1, boundingBox.y2);
     this.close();
     return;
   }
-  Array.prototype.push.apply(this.commands, i);
+  Array.prototype.push.apply(this.commands, source);
 };
 Path.prototype.getBoundingBox = function () {
-  for (var boundingBox = new BoundingBox(), e = 0, t = 0, r = 0, a = 0, i = 0; i < this.commands.length; i++) {
-    var o = this.commands[i];
-    switch (o.type) {
+  for (
+    var boundingBox = new BoundingBox(), startX = 0, startY = 0, currentX = 0, currentY = 0, i = 0;
+    i < this.commands.length;
+    i++
+  ) {
+    var command = this.commands[i];
+    switch (command.type) {
       case "M":
-        boundingBox.addPoint(o.x, o.y);
-        e = r = o.x;
-        t = a = o.y;
+        boundingBox.addPoint(command.x, command.y);
+        startX = currentX = command.x;
+        startY = currentY = command.y;
         break;
       case "L":
-        boundingBox.addPoint(o.x, o.y);
-        r = o.x;
-        a = o.y;
+        boundingBox.addPoint(command.x, command.y);
+        currentX = command.x;
+        currentY = command.y;
         break;
       case "Q":
-        boundingBox.addQuad(r, a, o.x1, o.y1, o.x, o.y);
-        r = o.x;
-        a = o.y;
+        boundingBox.addQuad(currentX, currentY, command.x1, command.y1, command.x, command.y);
+        currentX = command.x;
+        currentY = command.y;
         break;
       case "C":
-        boundingBox.addBezier(r, a, o.x1, o.y1, o.x2, o.y2, o.x, o.y);
-        r = o.x;
-        a = o.y;
+        boundingBox.addBezier(currentX, currentY, command.x1, command.y1, command.x2, command.y2, command.x, command.y);
+        currentX = command.x;
+        currentY = command.y;
         break;
       case "Z":
-        r = e;
-        a = t;
+        currentX = startX;
+        currentY = startY;
         break;
       default:
-        throw new Error("Unexpected path command " + o.type);
+        throw new Error("Unexpected path command " + command.type);
     }
   }
   if (boundingBox.isEmpty()) {
@@ -173,24 +180,24 @@ Path.prototype.getBoundingBox = function () {
   }
   return boundingBox;
 };
-Path.prototype.draw = function (i) {
-  i.beginPath();
-  for (var e = 0; e < this.commands.length; e += 1) {
-    var t = this.commands[e];
-    if (t.type === "M") {
-      i.moveTo(t.x, t.y);
+Path.prototype.draw = function (context) {
+  context.beginPath();
+  for (var i = 0; i < this.commands.length; i += 1) {
+    var command = this.commands[i];
+    if (command.type === "M") {
+      context.moveTo(command.x, command.y);
     } else {
-      if (t.type === "L") {
-        i.lineTo(t.x, t.y);
+      if (command.type === "L") {
+        context.lineTo(command.x, command.y);
       } else {
-        if (t.type === "C") {
-          i.bezierCurveTo(t.x1, t.y1, t.x2, t.y2, t.x, t.y);
+        if (command.type === "C") {
+          context.bezierCurveTo(command.x1, command.y1, command.x2, command.y2, command.x, command.y);
         } else {
-          if (t.type === "Q") {
-            i.quadraticCurveTo(t.x1, t.y1, t.x, t.y);
+          if (command.type === "Q") {
+            context.quadraticCurveTo(command.x1, command.y1, command.x, command.y);
           } else {
-            if (t.type === "Z") {
-              i.closePath();
+            if (command.type === "Z") {
+              context.closePath();
             }
           }
         }
@@ -198,86 +205,86 @@ Path.prototype.draw = function (i) {
     }
   }
   if (this.fill) {
-    i.fillStyle = this.fill;
-    i.fill();
+    context.fillStyle = this.fill;
+    context.fill();
   }
   if (this.stroke) {
-    i.strokeStyle = this.stroke;
-    i.lineWidth = this.strokeWidth;
-    i.stroke();
+    context.strokeStyle = this.stroke;
+    context.lineWidth = this.strokeWidth;
+    context.stroke();
   }
 };
-Path.prototype.toPathData = function (i) {
-  i = i !== void 0 ? i : 2;
-  function e(o) {
-    return Math.round(o) === o ? "" + Math.round(o) : o.toFixed(i);
+Path.prototype.toPathData = function (decimalPlaces) {
+  decimalPlaces = decimalPlaces !== void 0 ? decimalPlaces : 2;
+  function floatToString(value) {
+    return Math.round(value) === value ? "" + Math.round(value) : value.toFixed(decimalPlaces);
   }
-  __name(e, "floatToString");
-  function t() {
-    for (var o = arguments, d = "", i = 0; i < arguments.length; i += 1) {
-      var f = o[i];
-      if (f >= 0 && i > 0) {
-        d += " ";
+  __name(floatToString, "floatToString");
+  function packValues() {
+    for (var args = arguments, result = "", i = 0; i < arguments.length; i += 1) {
+      var value = args[i];
+      if (value >= 0 && i > 0) {
+        result += " ";
       }
-      d += e(f);
+      result += floatToString(value);
     }
-    return d;
+    return result;
   }
-  __name(t, "packValues");
-  for (var r = "", a = 0; a < this.commands.length; a += 1) {
-    var s = this.commands[a];
-    if (s.type === "M") {
-      r += "M" + t(s.x, s.y);
+  __name(packValues, "packValues");
+  for (var pathData = "", i = 0; i < this.commands.length; i += 1) {
+    var command = this.commands[i];
+    if (command.type === "M") {
+      pathData += "M" + packValues(command.x, command.y);
     } else {
-      if (s.type === "L") {
-        r += "L" + t(s.x, s.y);
+      if (command.type === "L") {
+        pathData += "L" + packValues(command.x, command.y);
       } else {
-        if (s.type === "C") {
-          r += "C" + t(s.x1, s.y1, s.x2, s.y2, s.x, s.y);
+        if (command.type === "C") {
+          pathData += "C" + packValues(command.x1, command.y1, command.x2, command.y2, command.x, command.y);
         } else {
-          if (s.type === "Q") {
-            r += "Q" + t(s.x1, s.y1, s.x, s.y);
+          if (command.type === "Q") {
+            pathData += "Q" + packValues(command.x1, command.y1, command.x, command.y);
           } else {
-            if (s.type === "Z") {
-              r += "Z";
+            if (command.type === "Z") {
+              pathData += "Z";
             }
           }
         }
       }
     }
   }
-  return r;
+  return pathData;
 };
-Path.prototype.toSVG = function (i) {
-  var e = '<path d="';
-  e += this.toPathData(i);
-  e += '"';
+Path.prototype.toSVG = function (decimalPlaces) {
+  var svg = '<path d="';
+  svg += this.toPathData(decimalPlaces);
+  svg += '"';
   if (this.fill && this.fill !== "black") {
     if (this.fill === null) {
-      e += ' fill="none"';
+      svg += ' fill="none"';
     } else {
-      e += ' fill="' + this.fill + '"';
+      svg += ' fill="' + this.fill + '"';
     }
   }
   if (this.stroke) {
-    e += ' stroke="' + this.stroke + '" stroke-width="' + this.strokeWidth + '"';
+    svg += ' stroke="' + this.stroke + '" stroke-width="' + this.strokeWidth + '"';
   }
-  e += "/>";
-  return e;
+  svg += "/>";
+  return svg;
 };
-Path.prototype.toDOMElement = function (i) {
-  var e = this.toPathData(i);
+Path.prototype.toDOMElement = function (decimalPlaces) {
+  var pathData = this.toPathData(decimalPlaces);
   var elementNS = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  elementNS.setAttribute("d", e);
+  elementNS.setAttribute("d", pathData);
   return elementNS;
 };
-function fail(i) {
-  throw new Error(i);
+function fail(message) {
+  throw new Error(message);
 }
 __name(fail, "fail");
-function argument(i, e) {
-  if (!i) {
-    fail(e);
+function argument(condition, message) {
+  if (!condition) {
+    fail(message);
   }
 }
 __name(argument, "argument");

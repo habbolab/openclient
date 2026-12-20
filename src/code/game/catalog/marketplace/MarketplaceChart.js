@@ -1,9 +1,9 @@
 var MarketplaceChart = class {
-  constructor(e, t) {
-    this._x = e;
-    this._y = t;
-    this._x = e.slice();
-    this._y = t.slice();
+  constructor(xValues, yValues) {
+    this._x = xValues;
+    this._y = yValues;
+    this._x = xValues.slice();
+    this._y = yValues.slice();
   }
   static {
     __name(this, "MarketplaceChart");
@@ -12,16 +12,16 @@ var MarketplaceChart = class {
   _plotHeight = 0;
   _xMin = -30;
   _yMax = 0;
-  draw(e, t) {
-    let bitmapData = new BitmapData(e, t, true, 16777215);
+  draw(width, height) {
+    let bitmapData = new BitmapData(width, height, true, 16777215);
     if (!this.available) return bitmapData;
     this._yMax = 0;
-    for (let l of this._y)
-      if (l > this._yMax) {
-        this._yMax = l;
+    for (let value of this._y)
+      if (value > this._yMax) {
+        this._yMax = value;
       }
-    let a = Math.pow(10, Math.max(this._yMax.toString().length - 1, 0));
-    this._yMax = Math.ceil(this._yMax / a) * a;
+    let magnitude = Math.pow(10, Math.max(this._yMax.toString().length - 1, 0));
+    this._yMax = Math.ceil(this._yMax / magnitude) * magnitude;
     let textField = new TextField();
     textField.embedFonts = true;
     let flashTextFormat = new FlashTextFormat();
@@ -30,8 +30,8 @@ var MarketplaceChart = class {
     textField.defaultTextFormat = flashTextFormat;
     textField.text = this._yMax.toString();
     bitmapData.draw(textField);
-    this._chartWidth = e - textField.textWidth - 2;
-    this._plotHeight = t - textField.textHeight;
+    this._chartWidth = width - textField.textWidth - 2;
+    this._plotHeight = height - textField.textHeight;
     let textWidth = textField.textWidth;
     textField.text = "0";
     bitmapData.draw(textField, {
@@ -40,21 +40,21 @@ var MarketplaceChart = class {
       c: 0,
       d: 1,
       tx: textWidth - textField.textWidth + 1,
-      ty: t - textField.textHeight - 1,
+      ty: height - textField.textHeight - 1,
     });
     let context = bitmapData.getSyncedSurfaceCanvas?.()?.getContext?.("2d") ?? null;
     if (context == null) return bitmapData;
     context.save();
-    context.translate(e - this._chartWidth, (t - this._plotHeight) / 2);
+    context.translate(width - this._chartWidth, (height - this._plotHeight) / 2);
     context.strokeStyle = "#cccccc";
     context.lineWidth = 1;
     context.beginPath();
     context.moveTo(0, 0);
     context.lineTo(0, this._plotHeight);
     for (let i = 0; i <= 5; i++) {
-      let b = ((this._plotHeight - 1) / 5) * i;
-      context.moveTo(0, b);
-      context.lineTo(this._chartWidth - 1, b);
+      let lineY = ((this._plotHeight - 1) / 5) * i;
+      context.moveTo(0, lineY);
+      context.lineTo(this._chartWidth - 1, lineY);
     }
     context.stroke();
     context.strokeStyle = "#0000ff";
@@ -69,10 +69,10 @@ var MarketplaceChart = class {
   get available() {
     return this._x != null && this._y != null && this._x.length > 1;
   }
-  getX(e) {
-    return this._chartWidth + (this._chartWidth / -this._xMin) * this._x[e];
+  getX(index) {
+    return this._chartWidth + (this._chartWidth / -this._xMin) * this._x[index];
   }
-  getY(e) {
-    return this._plotHeight - (this._plotHeight / this._yMax) * this._y[e];
+  getY(index) {
+    return this._plotHeight - (this._plotHeight / this._yMax) * this._y[index];
   }
 };

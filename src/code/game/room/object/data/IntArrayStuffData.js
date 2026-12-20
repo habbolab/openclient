@@ -21,20 +21,20 @@ var IntArrayStuffData = class IntArrayStuffData extends StuffDataBase {
     roomObjectModelController.setNumberArray(RoomObjectVariableEnum.FURNITURE_DATA, this._data);
   }
   getLegacyString() {
-    let e = this._data[IntArrayStuffData.STATE_DEFAULT_INDEX];
-    return e != null ? String(e) : "";
+    let value = this._data[IntArrayStuffData.STATE_DEFAULT_INDEX];
+    return value != null ? String(value) : "";
   }
-  getValue(e) {
-    return this._data[e] ?? -1;
+  getValue(index) {
+    return this._data[index] ?? -1;
   }
   setArray(data) {
     this._data = data;
   }
   compare(stuffData) {
-    let t = stuffData;
-    if (!(t instanceof IntArrayStuffData)) return false;
+    let intArrayStuffData = stuffData;
+    if (!(intArrayStuffData instanceof IntArrayStuffData)) return false;
     for (let i = 0; i < this._data.length; i++)
-      if (i !== IntArrayStuffData.STATE_DEFAULT_INDEX && this._data[i] !== t.getValue(i)) return false;
+      if (i !== IntArrayStuffData.STATE_DEFAULT_INDEX && this._data[i] !== intArrayStuffData.getValue(i)) return false;
     return true;
   }
 };

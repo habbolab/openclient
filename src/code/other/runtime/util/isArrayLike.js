@@ -1,4 +1,4 @@
-function isArrayLike(i) {
-  return typeof i == "object" && i != null && "length" in i;
+function isArrayLike(value) {
+  return typeof value == "object" && value != null && "length" in value;
 }
 __name(isArrayLike, "isArrayLike");

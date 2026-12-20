@@ -3,8 +3,8 @@ var MysteryBoxWaitingCanceledMessageComposer = class {
     __name(this, "MysteryBoxWaitingCanceledMessageComposer");
   }
   _array = [];
-  constructor(e) {
-    this._array.push(e);
+  constructor(ownerId) {
+    this._array.push(ownerId);
   }
   getMessageArray() {
     return this._array ?? [];

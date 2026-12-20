@@ -2,8 +2,8 @@ var WindowUtils = class {
   static {
     __name(this, "WindowUtils");
   }
-  static disableButton(windowModel, t) {
-    if (t) {
+  static disableButton(windowModel, disabled) {
+    if (disabled) {
       windowModel.disable();
     } else {
       windowModel.enable();
@@ -12,76 +12,86 @@ var WindowUtils = class {
   static getBlend(windowModel) {
     return this.isBackgroundController(windowModel) ? ((windowModel.color >>> 24) & 255) / 255 : windowModel.blend;
   }
-  static setBlend(windowModel, t) {
+  static setBlend(windowModel, blend) {
     if (this.isBackgroundController(windowModel)) {
-      let r = Math.max(0, Math.min(255, Math.trunc(t * 255)));
-      windowModel.color = (windowModel.color & 16777215) | (r << 24);
+      let alpha = Math.max(0, Math.min(255, Math.trunc(blend * 255)));
+      windowModel.color = (windowModel.color & 16777215) | (alpha << 24);
       return;
     }
-    windowModel.blend = t;
+    windowModel.blend = blend;
   }
-  static disableSection(windowModel, t = true, r = 0.5) {
+  static disableSection(windowModel, disable = true, disabledBlend = 0.5) {
     if (windowModel.tags.indexOf("DO_NOT_DISABLE") !== -1) return;
-    let a = -1;
+    let originalBlend = -1;
     for (let c of windowModel.tags)
       if (c.startsWith("BLEND=")) {
-        a = Number(c.substring(6));
+        originalBlend = Number(c.substring(6));
       }
-    if (a === -1) {
-      a = this.getBlend(windowModel);
-      let c = `BLEND=${a}`;
+    if (originalBlend === -1) {
+      originalBlend = this.getBlend(windowModel);
+      let c = `BLEND=${originalBlend}`;
       if (windowModel.tags.indexOf(c) === -1) {
         windowModel.tags.push(c);
       }
     }
-    let s = t && windowModel.tags.indexOf("INVIS_ON_DISABLE") !== -1 ? 0 : t ? a * r : a;
-    let o = windowModel.tags.indexOf("#icon") !== -1;
-    let d = !windowModel.getParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT);
+    let targetBlend =
+      disable && windowModel.tags.indexOf("INVIS_ON_DISABLE") !== -1
+        ? 0
+        : disable
+          ? originalBlend * disabledBlend
+          : originalBlend;
+    let isIcon = windowModel.tags.indexOf("#icon") !== -1;
+    let hasOwnGraphicContext = !windowModel.getParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT);
     if (!this.isEnableableWindow(windowModel))
       if (
         this.isWindowContainer(windowModel) ||
         this.isItemListWindow(windowModel) ||
         this.isSelectorWindow(windowModel)
       ) {
-        if (this.hasChildren(windowModel)) for (let c of windowModel.children) this.disableSection(c, t, d ? 1 : r);
+        if (this.hasChildren(windowModel))
+          for (let c of windowModel.children) this.disableSection(c, disable, hasOwnGraphicContext ? 1 : disabledBlend);
         else if (this.isWindowContainer(windowModel))
           for (let i = 0; i < windowModel.numChildren; i++) {
-            let f = windowModel.getChildAt(i);
-            if (f != null) {
-              this.disableSection(f, t, d ? 1 : r);
+            let child = windowModel.getChildAt(i);
+            if (child != null) {
+              this.disableSection(child, disable, hasOwnGraphicContext ? 1 : disabledBlend);
             }
           }
-        if (this.hasBackgroundProperty(windowModel) || this.isBackgroundController(windowModel) || d) {
-          this.setBlend(windowModel, s);
+        if (
+          this.hasBackgroundProperty(windowModel) ||
+          this.isBackgroundController(windowModel) ||
+          hasOwnGraphicContext
+        ) {
+          this.setBlend(windowModel, targetBlend);
         }
-      } else if (!o && !this.isEnableableWindow(windowModel)) {
-        this.setBlend(windowModel, s);
+      } else if (!isIcon && !this.isEnableableWindow(windowModel)) {
+        this.setBlend(windowModel, targetBlend);
       }
-    if (t) {
+    if (disable) {
       windowModel.disable();
     } else {
       windowModel.enable();
     }
   }
-  static hasChildren(e) {
-    return Array.isArray(e.children);
+  static hasChildren(windowModel) {
+    return Array.isArray(windowModel.children);
   }
-  static isWindowContainer(e) {
-    return e instanceof ContainerController || e instanceof TabContainerButtonController;
+  static isWindowContainer(windowModel) {
+    return windowModel instanceof ContainerController || windowModel instanceof TabContainerButtonController;
   }
-  static isBackgroundController(e) {
-    return e instanceof BackgroundController;
+  static isBackgroundController(windowModel) {
+    return windowModel instanceof BackgroundController;
   }
-  static hasBackgroundProperty(e) {
-    return e instanceof BorderController;
+  static hasBackgroundProperty(windowModel) {
+    return windowModel instanceof BorderController;
   }
-  static isEnableableWindow(e) {
-    return e instanceof ButtonController;
+  static isEnableableWindow(windowModel) {
+    return windowModel instanceof ButtonController;
   }
-  static isItemListWindow(e) {
-    return e instanceof ItemListController;
+  static isItemListWindow(windowModel) {
+    return windowModel instanceof ItemListController;
   }
-  static isSelectorWindow(e) {
-    return e instanceof SelectorController;
+  static isSelectorWindow(windowModel) {
+    return windowModel instanceof SelectorController;
   }
 };

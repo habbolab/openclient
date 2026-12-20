@@ -9,7 +9,7 @@ var Offer = class Offer {
     priceInSilver,
     giftable,
     clubLevel = HabboClubLevelEnum.NO_CLUB,
-    l,
+    products,
     bundlePurchaseAllowed,
     catalog,
   ) {
@@ -25,22 +25,22 @@ var Offer = class Offer {
     this._bundlePurchaseAllowed = bundlePurchaseAllowed;
     this._catalog = catalog;
     this._isSingleChatStyle =
-      (l.length === 1 && l[0].productType === ProductTypeEnum.PRODUCT_TYPE_CHAT_STYLE) ||
-      (l.length === 2 &&
-        ((l[0].productType === ProductTypeEnum.PRODUCT_TYPE_CHAT_STYLE &&
-          l[1].productType === ProductTypeEnum.PRODUCT_TYPE_BADGE) ||
-          (l[0].productType === ProductTypeEnum.PRODUCT_TYPE_BADGE &&
-            l[1].productType === ProductTypeEnum.PRODUCT_TYPE_CHAT_STYLE)));
-    this.analyzePricingModel(l);
+      (products.length === 1 && products[0].productType === ProductTypeEnum.PRODUCT_TYPE_CHAT_STYLE) ||
+      (products.length === 2 &&
+        ((products[0].productType === ProductTypeEnum.PRODUCT_TYPE_CHAT_STYLE &&
+          products[1].productType === ProductTypeEnum.PRODUCT_TYPE_BADGE) ||
+          (products[0].productType === ProductTypeEnum.PRODUCT_TYPE_BADGE &&
+            products[1].productType === ProductTypeEnum.PRODUCT_TYPE_CHAT_STYLE)));
+    this.analyzePricingModel(products);
     this.analyzePriceType();
-    this.createProductContainer(l);
-    for (let u of l) {
-      if (u.productType === ProductTypeEnum.PRODUCT_TYPE_BADGE) {
-        this._badgeCode = u.extraParam;
+    this.createProductContainer(products);
+    for (let product of products) {
+      if (product.productType === ProductTypeEnum.PRODUCT_TYPE_BADGE) {
+        this._badgeCode = product.extraParam;
         break;
       }
-      if (!this._isSingleChatStyle && u.productType === ProductTypeEnum.PRODUCT_TYPE_CHAT_STYLE) {
-        this._extraChatBubbleCode = u.extraParam;
+      if (!this._isSingleChatStyle && product.productType === ProductTypeEnum.PRODUCT_TYPE_CHAT_STYLE) {
+        this._extraChatBubbleCode = product.extraParam;
         break;
       }
     }
@@ -147,7 +147,7 @@ var Offer = class Offer {
     return this._disposed;
   }
   clone() {
-    let e = [];
+    let products = [];
     let productData = this._catalog.getProductData(this.localizationId);
     for (let a of this._productContainer?.products ?? []) {
       let furnitureData = this._catalog.getFurnitureData(a.productClassId, a.productType);
@@ -163,7 +163,7 @@ var Offer = class Offer {
         a.uniqueLimitedItemSeriesSize,
         a.uniqueLimitedItemsLeft,
       );
-      e.push(product);
+      products.push(product);
     }
     let offer = new Offer(
       this.offerId,
@@ -175,7 +175,7 @@ var Offer = class Offer {
       this.priceInSilver,
       this.giftable,
       this.clubLevel,
-      e,
+      products,
       this.bundlePurchaseAllowed,
       this._catalog,
     );
@@ -198,32 +198,33 @@ var Offer = class Offer {
   get priceInEmerald() {
     return 0;
   }
-  createProductContainer(e) {
+  createProductContainer(products) {
     switch (this._pricingModel) {
       case Offer.PRICING_MODEL_SINGLE:
-        this._productContainer = new SingleProductContainer(this, e, this._catalog);
+        this._productContainer = new SingleProductContainer(this, products, this._catalog);
         break;
       case Offer.PRICING_MODEL_MULTI:
-        this._productContainer = new MultiProductContainer(this, e, this._catalog);
+        this._productContainer = new MultiProductContainer(this, products, this._catalog);
         break;
       case Offer.PRICING_MODEL_BUNDLE:
-        this._productContainer = new BundleProductContainer(this, e, this._catalog);
+        this._productContainer = new BundleProductContainer(this, products, this._catalog);
         break;
       default:
-        this._productContainer = new ProductContainer(this, e, this._catalog);
+        this._productContainer = new ProductContainer(this, products, this._catalog);
         break;
     }
   }
-  analyzePricingModel(e) {
+  analyzePricingModel(products) {
     if (this._isSingleChatStyle) {
       this._pricingModel = Offer.PRICING_MODEL_SINGLE;
       return;
     }
-    let t = Product.stripAddonProducts(e);
-    if (t.length === 1) {
-      this._pricingModel = t[0].productCount === 1 ? Offer.PRICING_MODEL_SINGLE : Offer.PRICING_MODEL_MULTI;
+    let strippedProducts = Product.stripAddonProducts(products);
+    if (strippedProducts.length === 1) {
+      this._pricingModel =
+        strippedProducts[0].productCount === 1 ? Offer.PRICING_MODEL_SINGLE : Offer.PRICING_MODEL_MULTI;
     } else {
-      if (t.length > 1) {
+      if (strippedProducts.length > 1) {
         this._pricingModel = Offer.PRICING_MODEL_BUNDLE;
       } else {
         this._pricingModel = Offer.PRICING_MODEL_UNKNOWN;

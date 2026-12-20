@@ -7,26 +7,26 @@ var FurnitureHockeyScoreLogic = class extends FurnitureLogic {
   }
   mouseEvent(roomSpriteMouseEvent, roomGeometry) {
     if (roomSpriteMouseEvent == null || roomGeometry == null || this.object == null) return;
-    let r = null;
+    let newState = null;
     switch (roomSpriteMouseEvent.type) {
       case FlashMouseEvent.DOUBLE_CLICK:
         if (roomSpriteMouseEvent.spriteTag === "off") {
-          r = 3;
+          newState = 3;
         }
         break;
       case FlashMouseEvent.CLICK:
         if (roomSpriteMouseEvent.spriteTag === "inc") {
-          r = 2;
+          newState = 2;
         } else {
           if (roomSpriteMouseEvent.spriteTag === "dec") {
-            r = 1;
+            newState = 1;
           }
         }
         break;
     }
-    if (r != null) {
+    if (newState != null) {
       this.eventDispatcher?.dispatchEvent?.(
-        new RoomObjectStateChangeEvent(RoomObjectStateChangeEvent.ROOM_OBJECT_STATE_CHANGE, this.object, r),
+        new RoomObjectStateChangeEvent(RoomObjectStateChangeEvent.ROOM_OBJECT_STATE_CHANGE, this.object, newState),
       );
       return;
     }

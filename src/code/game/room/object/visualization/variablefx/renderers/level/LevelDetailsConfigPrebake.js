@@ -10,18 +10,18 @@ var LevelDetailsConfigPrebake = class {
   disposed = false;
   _backgroundPrebakes = {};
   _progressRendererConfig = null;
-  getBackgroundPrebake(e, t) {
-    let r = Math.max(1, e | 0);
-    let a = Math.max(1, t | 0);
-    if (r > LevelBadgePainter.MAX_SHARED_BADGE_PREBAKE_DIGITS)
-      return { bitmapData: this.createBackgroundPrebake(a), ownsPrebake: true };
-    let s = String(r);
-    let o = this._backgroundPrebakes[s];
-    if (o == null) {
-      o = this.createBackgroundPrebake(a);
-      this._backgroundPrebakes[s] = o;
+  getBackgroundPrebake(digitCount, frameWidth) {
+    let safeDigitCount = Math.max(1, digitCount | 0);
+    let safeFrameWidth = Math.max(1, frameWidth | 0);
+    if (safeDigitCount > LevelBadgePainter.MAX_SHARED_BADGE_PREBAKE_DIGITS)
+      return { bitmapData: this.createBackgroundPrebake(safeFrameWidth), ownsPrebake: true };
+    let cacheKey = String(safeDigitCount);
+    let prebake = this._backgroundPrebakes[cacheKey];
+    if (prebake == null) {
+      prebake = this.createBackgroundPrebake(safeFrameWidth);
+      this._backgroundPrebakes[cacheKey] = prebake;
     }
-    return { bitmapData: o, ownsPrebake: false };
+    return { bitmapData: prebake, ownsPrebake: false };
   }
   getOrCreateProgressRendererConfig(callback) {
     if (this._progressRendererConfig == null) {
@@ -37,7 +37,7 @@ var LevelDetailsConfigPrebake = class {
         this.numberPainter.dispose();
         this.numberPainter = null;
       }
-      for (let e in this._backgroundPrebakes) this._backgroundPrebakes[e]?.dispose();
+      for (let cacheKey in this._backgroundPrebakes) this._backgroundPrebakes[cacheKey]?.dispose();
       this._backgroundPrebakes = {};
       if (this._progressRendererConfig != null) {
         VariableFxConfigRendererPrebake.disposeConfigPrebake(this._progressRendererConfig);
@@ -45,8 +45,8 @@ var LevelDetailsConfigPrebake = class {
       }
     }
   }
-  createBackgroundPrebake(e) {
-    let bitmapData = new BitmapData(e, LevelDetailsRenderer.FRAME_HEIGHT, true, 0);
+  createBackgroundPrebake(frameWidth) {
+    let bitmapData = new BitmapData(frameWidth, LevelDetailsRenderer.FRAME_HEIGHT, true, 0);
     bitmapData.lock();
     try {
       let variableFxBitmapComposer = new VariableFxBitmapComposer(bitmapData);
@@ -55,7 +55,7 @@ var LevelDetailsConfigPrebake = class {
         this.background,
         LevelDetailsRenderer.BACKGROUND_SLICE_LEFT_WIDTH,
         LevelDetailsRenderer.BACKGROUND_SLICE_RIGHT_WIDTH,
-        e,
+        frameWidth,
         0,
         0,
         BlendMode.NORMAL,

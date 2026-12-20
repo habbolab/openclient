@@ -1,16 +1,16 @@
-function getCanvasTexture(i, e) {
-  if (!canvasTextureCache.has(i)) {
-    let texture = new Texture({ source: new CanvasSource({ resource: i, ...e }) });
-    let r = __name(() => {
-      if (canvasTextureCache.get(i) === texture) {
-        canvasTextureCache.delete(i);
+function getCanvasTexture(canvas, sourceOptions) {
+  if (!canvasTextureCache.has(canvas)) {
+    let texture = new Texture({ source: new CanvasSource({ resource: canvas, ...sourceOptions }) });
+    let onDestroy = __name(() => {
+      if (canvasTextureCache.get(canvas) === texture) {
+        canvasTextureCache.delete(canvas);
       }
     }, "onDestroy");
-    texture.once("destroy", r);
-    texture.source.once("destroy", r);
-    canvasTextureCache.set(i, texture);
+    texture.once("destroy", onDestroy);
+    texture.source.once("destroy", onDestroy);
+    canvasTextureCache.set(canvas, texture);
   }
-  return canvasTextureCache.get(i);
+  return canvasTextureCache.get(canvas);
 }
 var canvasTextureCache;
 var initGetCanvasTexture = __esm(() => {

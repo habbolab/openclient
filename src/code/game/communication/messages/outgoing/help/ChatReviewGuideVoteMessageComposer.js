@@ -3,8 +3,8 @@ var ChatReviewGuideVoteMessageComposer = class {
     __name(this, "ChatReviewGuideVoteMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data = [e];
+  constructor(vote) {
+    this._data = [vote];
   }
   get disposed() {
     return this._data === null;

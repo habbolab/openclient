@@ -1,15 +1,15 @@
-function getBundleUrlCandidates(a) {
-  let e = [];
-  let r = toGeneratedBundleUrl(a);
-  let t = toSiblingBundleUrl(a);
+function getBundleUrlCandidates(bundleName) {
+  let candidates = [];
+  let generatedUrl = toGeneratedBundleUrl(bundleName);
+  let siblingUrl = toSiblingBundleUrl(bundleName);
   // patch 059-release-layout
-  if (r != null) {
-    e.push(r);
+  if (generatedUrl != null) {
+    candidates.push(generatedUrl);
   }
-  if (t != null && !e.includes(t)) {
-    e.push(t);
+  if (siblingUrl != null && !candidates.includes(siblingUrl)) {
+    candidates.push(siblingUrl);
   }
   // end patch 059-release-layout
-  return e;
+  return candidates;
 }
 __name(getBundleUrlCandidates, "getBundleUrlCandidates");

@@ -114,9 +114,9 @@ var MainView = class MainView {
     }
     this.show();
   }
-  show(e = false) {
+  show(force = false) {
     if (this._messengerWindow != null) {
-      if (e || this.visibleAvatarCount > 0) {
+      if (force || this.visibleAvatarCount > 0) {
         this._messengerWindow.visible = true;
         this._messengerWindow.activate();
       }
@@ -134,35 +134,35 @@ var MainView = class MainView {
   hideTransientSelectors() {
     this.hideHabbiconPicker();
   }
-  startConversation(e, t = true, chatEntry = null) {
-    if (!this._chatEntries.has(e)) {
-      this._chatEntries.set(e, []);
+  startConversation(conversationId, activate = true, chatEntry = null) {
+    if (!this._chatEntries.has(conversationId)) {
+      this._chatEntries.set(conversationId, []);
       if (!this._moderationInfoShown) {
-        this.recordNotificationMessage(e, "${messenger.moderationinfo}");
+        this.recordNotificationMessage(conversationId, "${messenger.moderationinfo}");
         this._moderationInfoShown = true;
       }
-      let friend = this._messenger?.getFriend(e, chatEntry) ?? null;
+      let friend = this._messenger?.getFriend(conversationId, chatEntry) ?? null;
       if (friend == null) {
         ErrorReportStorage.addDebugData(
           "Messenger Mainview",
-          `User got start conversation request from nonexistent friend, id: ${e}`,
+          `User got start conversation request from nonexistent friend, id: ${conversationId}`,
         );
-        this._chatEntries.delete(e);
+        this._chatEntries.delete(conversationId);
         return;
       }
       if (!friend.online) {
-        this.recordNotificationMessage(e, "${messenger.notification.persisted_messages}");
+        this.recordNotificationMessage(conversationId, "${messenger.notification.persisted_messages}");
       }
-      let s = this._avatarTemplate?.clone();
-      if (s == null || this._avatarList == null) return;
-      MainView.setAvatarVisibilityTag(s, true);
-      s.blend = 0;
-      s.id = e;
-      if (e < 0) {
-        s.name = `${e}`;
+      let avatarWrapper = this._avatarTemplate?.clone();
+      if (avatarWrapper == null || this._avatarList == null) return;
+      MainView.setAvatarVisibilityTag(avatarWrapper, true);
+      avatarWrapper.blend = 0;
+      avatarWrapper.id = conversationId;
+      if (conversationId < 0) {
+        avatarWrapper.name = `${conversationId}`;
       }
-      let childByName = s.findChildByName("avatar_image");
-      let childByName2 = s.findChildByName("group_badge_image");
+      let childByName = avatarWrapper.findChildByName("avatar_image");
+      let childByName2 = avatarWrapper.findChildByName("group_badge_image");
       if (friend.id > 0) {
         let widget = childByName?.widget;
         if (widget != null) {
@@ -187,118 +187,144 @@ var MainView = class MainView {
           childByName.visible = false;
         }
       }
-      let childByName3 = s.findChildByName("avatar_click_region");
+      let childByName3 = avatarWrapper.findChildByName("avatar_click_region");
       if (childByName3 != null) {
         childByName3.caption = friend.name;
       }
-      this._avatarList.addChild(s);
+      this._avatarList.addChild(avatarWrapper);
       this.refreshAvatarList();
     }
-    if (t || !this.isOpen) {
-      this.selectConversation(e);
+    if (activate || !this.isOpen) {
+      this.selectConversation(conversationId);
     }
-    this.refreshChatCount(t);
+    this.refreshChatCount(activate);
   }
-  addConsoleMessage(e, t, r, a, s, o, d, c, f, l) {
-    let bubbleMessage = this.createBubbleMessage(t, r, a);
-    if (d > 0) {
-      this.onConfirmOwnChatMessage(o, bubbleMessage, d);
+  addConsoleMessage(
+    chatId,
+    messageType,
+    messageText,
+    habbiconId,
+    secondsSinceSent,
+    messageId,
+    confirmationId,
+    senderId,
+    senderName,
+    senderFigure,
+  ) {
+    let bubbleMessage = this.createBubbleMessage(messageType, messageText, habbiconId);
+    if (confirmationId > 0) {
+      this.onConfirmOwnChatMessage(messageId, bubbleMessage, confirmationId);
     } else {
-      this.recordChatMessage(e, bubbleMessage, true, s, c, f, l, o);
+      this.recordChatMessage(
+        chatId,
+        bubbleMessage,
+        true,
+        secondsSinceSent,
+        senderId,
+        senderName,
+        senderFigure,
+        messageId,
+      );
     }
   }
-  addRoomInvite(e, t) {
+  addRoomInvite(senderId, messageText) {
     this.recordInvitationMessage(
-      e,
-      `${this._messenger?.getText("messenger.invitation") ?? "messenger.invitation"} ${t}`,
+      senderId,
+      `${this._messenger?.getText("messenger.invitation") ?? "messenger.invitation"} ${messageText}`,
       true,
     );
   }
-  setFollowingAllowed(e, t) {
-    if (e === this._currentConversationId) {
+  setFollowingAllowed(conversationId, followingAllowed) {
+    if (conversationId === this._currentConversationId) {
       this.refreshButtons();
     }
   }
-  onInstantMessageError(e, t, r) {
-    let a = MainView.ERROR_MESSAGES.get(t);
-    if (a != null) {
-      if (r.length > 0) {
-        let s = a.replace(/[${}]/g, "");
-        this.recordNotificationMessage(e, `${this._messenger?.getText(s) ?? s}: ${r}`);
+  onInstantMessageError(userId, errorCode, message) {
+    let errorText = MainView.ERROR_MESSAGES.get(errorCode);
+    if (errorText != null) {
+      if (message.length > 0) {
+        let localizationKey = errorText.replace(/[${}]/g, "");
+        this.recordNotificationMessage(
+          userId,
+          `${this._messenger?.getText(localizationKey) ?? localizationKey}: ${message}`,
+        );
         return;
       }
-      this.recordNotificationMessage(e, a);
+      this.recordNotificationMessage(userId, errorText);
     }
   }
-  setOnlineStatus(e, t) {
-    if (this._chatEntries.has(e)) {
-      this.recordInfoMessage(e, t ? "${messenger.notification.online}" : "${messenger.notification.offline}");
+  setOnlineStatus(conversationId, online) {
+    if (this._chatEntries.has(conversationId)) {
+      this.recordInfoMessage(
+        conversationId,
+        online ? "${messenger.notification.online}" : "${messenger.notification.offline}",
+      );
     }
   }
-  loadMessageHistory(e, t) {
+  loadMessageHistory(chatId, historyFragment) {
     let userId = this._messenger?.sessionDataManager?.userId ?? 0;
-    let a = [];
-    for (let o of t) {
-      if (this._confirmedMessageIds.has(o.messageId)) continue;
-      let d = o.senderId | 0;
-      a.push(
+    let entries = [];
+    for (let historyMessage of historyFragment) {
+      if (this._confirmedMessageIds.has(historyMessage.messageId)) continue;
+      let senderId = historyMessage.senderId | 0;
+      entries.push(
         new ChatEntry(
-          d === userId ? ChatEntry.TYPE_OWN_CHAT : ChatEntry.TYPE_OTHER_CHAT,
-          e,
-          this.createBubbleMessage(o.messageType, o.message, o.habbiconId),
-          o.secondsSinceSent,
-          d,
-          o.senderName,
-          o.senderFigure,
-          o.messageId,
+          senderId === userId ? ChatEntry.TYPE_OWN_CHAT : ChatEntry.TYPE_OTHER_CHAT,
+          chatId,
+          this.createBubbleMessage(historyMessage.messageType, historyMessage.message, historyMessage.habbiconId),
+          historyMessage.secondsSinceSent,
+          senderId,
+          historyMessage.senderName,
+          historyMessage.senderFigure,
+          historyMessage.messageId,
         ),
       );
     }
-    if (a.length === 0) return;
-    let s = this._chatEntries.get(e) ?? [];
-    this._chatEntries.set(e, a.concat(s));
-    if (e === this._currentConversationId) {
+    if (entries.length === 0) return;
+    let existingEntries = this._chatEntries.get(chatId) ?? [];
+    this._chatEntries.set(chatId, entries.concat(existingEntries));
+    if (chatId === this._currentConversationId) {
       if (this._firstRenderedEntryIndex !== -1) {
-        this._firstRenderedEntryIndex += a.length;
+        this._firstRenderedEntryIndex += entries.length;
       }
       this.addMissingChatEntries();
     }
   }
-  onInput(widgetWindowController, t) {
-    if (t === "" || this._messenger == null) return;
-    let r = this._nextConfirmationId++;
-    this._messenger.send(new SendMsgMessageComposer(this._currentConversationId, t, r));
+  onInput(widgetWindowController, text) {
+    if (text === "" || this._messenger == null) return;
+    let confirmationId = this._nextConfirmationId++;
+    this._messenger.send(new SendMsgMessageComposer(this._currentConversationId, text, confirmationId));
     let widget = widgetWindowController.widget;
     if (widget != null) {
       widget.message = "";
     }
-    let s = this._chatEntries.get(this._currentConversationId) ?? [];
-    if (s.length === 0 || (s.length === 1 && s[0]?.type === ChatEntry.TYPE_NOTIFICATION)) {
+    let entries = this._chatEntries.get(this._currentConversationId) ?? [];
+    if (entries.length === 0 || (entries.length === 1 && entries[0]?.type === ChatEntry.TYPE_NOTIFICATION)) {
       this._messenger.playSendSound();
     }
     this.recordChatMessage(
       this._currentConversationId,
-      IlluminaChatBubbleMessage.text(MainView.escapeExternalKeys(t)),
+      IlluminaChatBubbleMessage.text(MainView.escapeExternalKeys(text)),
       false,
       0,
       this._messenger.sessionDataManager?.userId ?? 0,
       this._messenger.sessionDataManager?.userName ?? "",
       this._messenger.sessionDataManager?.figure ?? "",
       "",
-      r,
+      confirmationId,
     );
   }
-  hideConversation(e) {
-    MainView.setAvatarVisibilityTag(this.getAvatarWrapper(e), false);
+  hideConversation(conversationId) {
+    MainView.setAvatarVisibilityTag(this.getAvatarWrapper(conversationId), false);
     if (this.visibleAvatarCount === 0) {
       this.selectConversation(MainView.NO_CONVERSATION);
       this.hide();
     } else if (this._avatarList != null)
       for (let i = 0; i < this._avatarList.numChildren; i += 1) {
-        let r = this._avatarList.getChildAt(i);
-        if (MainView.avatarVisible(r)) {
+        let avatar = this._avatarList.getChildAt(i);
+        if (MainView.avatarVisible(avatar)) {
           this._firstVisibleAvatarIndex = 0;
-          this.selectConversation(r?.id ?? MainView.NO_CONVERSATION);
+          this.selectConversation(avatar?.id ?? MainView.NO_CONVERSATION);
           break;
         }
       }
@@ -320,138 +346,179 @@ var MainView = class MainView {
     this._messenger?.localization?.registerParameter("messenger.window.input.default", "friend_name", name);
     this._frame?.invalidate();
   }
-  refreshChatCount(e = false) {
+  refreshChatCount(ignoreUnread = false) {
     this._messenger?.localization?.registerParameter(
       "messenger.window.title",
       "open_chat_count",
       `${this.visibleAvatarCount}`,
     );
-    this._messenger?.conversationCountUpdated(this.visibleAvatarCount, this.hasUnreadChat && !e);
+    this._messenger?.conversationCountUpdated(this.visibleAvatarCount, this.hasUnreadChat && !ignoreUnread);
   }
-  createBubbleMessage(e, t, r) {
-    return e === InstantMessageContentData.TYPE_HABBICON
-      ? IlluminaChatBubbleMessage.habbicon(r)
-      : IlluminaChatBubbleMessage.text(t);
+  createBubbleMessage(messageType, messageText, habbiconId) {
+    return messageType === InstantMessageContentData.TYPE_HABBICON
+      ? IlluminaChatBubbleMessage.habbicon(habbiconId)
+      : IlluminaChatBubbleMessage.text(messageText);
   }
-  recordChatMessage(e, illuminaChatBubbleMessage, r, a, s, o, d, c = "", f = 0) {
-    if (r) {
+  recordChatMessage(
+    conversationId,
+    illuminaChatBubbleMessage,
+    incoming,
+    secondsSinceSent,
+    senderId,
+    senderName,
+    senderFigure,
+    messageId = "",
+    confirmationId = 0,
+  ) {
+    if (incoming) {
       this.recordChatEntry(
-        e,
-        new ChatEntry(ChatEntry.TYPE_OTHER_CHAT, e, illuminaChatBubbleMessage, a, s, o, d, c),
+        conversationId,
+        new ChatEntry(
+          ChatEntry.TYPE_OTHER_CHAT,
+          conversationId,
+          illuminaChatBubbleMessage,
+          secondsSinceSent,
+          senderId,
+          senderName,
+          senderFigure,
+          messageId,
+        ),
         true,
       );
       return;
     }
-    let chatEntry = new ChatEntry(ChatEntry.TYPE_OWN_CHAT, e, illuminaChatBubbleMessage, a, s, o, d, c, f);
-    if (f > 0) {
-      this._awaitConfirmationEntries.set(f, chatEntry);
+    let chatEntry = new ChatEntry(
+      ChatEntry.TYPE_OWN_CHAT,
+      conversationId,
+      illuminaChatBubbleMessage,
+      secondsSinceSent,
+      senderId,
+      senderName,
+      senderFigure,
+      messageId,
+      confirmationId,
+    );
+    if (confirmationId > 0) {
+      this._awaitConfirmationEntries.set(confirmationId, chatEntry);
     }
-    this.recordChatEntry(e, chatEntry);
+    this.recordChatEntry(conversationId, chatEntry);
   }
-  onConfirmOwnChatMessage(e, illuminaChatBubbleMessage, r) {
-    let a = this._awaitConfirmationEntries.get(r);
-    if (a == null) return;
-    a.isConfirmed(illuminaChatBubbleMessage, e);
-    this._confirmedMessageIds.set(e, true);
+  onConfirmOwnChatMessage(messageId, illuminaChatBubbleMessage, confirmationId) {
+    let chatEntry = this._awaitConfirmationEntries.get(confirmationId);
+    if (chatEntry == null) return;
+    chatEntry.isConfirmed(illuminaChatBubbleMessage, messageId);
+    this._confirmedMessageIds.set(messageId, true);
     let numListItems = this._conversationList?.numListItems ?? 0;
-    let o = false;
-    for (let d = 0; d < numListItems && !o; d += 1) {
-      let widget = this._conversationList?.getListItemAt(d)?.widget;
+    let confirmed = false;
+    for (let itemIndex = 0; itemIndex < numListItems && !confirmed; itemIndex += 1) {
+      let widget = this._conversationList?.getListItemAt(itemIndex)?.widget;
       if (widget != null) {
         for (let j = 0; j < widget.numMessages; j += 1)
-          if (widget.getMessageAwaitingConfirmationId(j) === r) {
+          if (widget.getMessageAwaitingConfirmationId(j) === confirmationId) {
             widget.clearAwaitingConfirmationId(j);
             widget.setMessage(j, illuminaChatBubbleMessage);
-            o = true;
+            confirmed = true;
             break;
           }
       }
     }
-    this._awaitConfirmationEntries.delete(r);
+    this._awaitConfirmationEntries.delete(confirmationId);
   }
-  recordNotificationMessage(e, t) {
-    this.recordChatEntry(e, new ChatEntry(ChatEntry.TYPE_NOTIFICATION, 0, IlluminaChatBubbleMessage.text(t), 0));
+  recordNotificationMessage(conversationId, text) {
+    this.recordChatEntry(
+      conversationId,
+      new ChatEntry(ChatEntry.TYPE_NOTIFICATION, 0, IlluminaChatBubbleMessage.text(text), 0),
+    );
   }
-  recordInfoMessage(e, t, r = false) {
-    this.recordChatEntry(e, new ChatEntry(ChatEntry.TYPE_INFO, 0, IlluminaChatBubbleMessage.text(t), 0), r);
+  recordInfoMessage(conversationId, text, markUnread = false) {
+    this.recordChatEntry(
+      conversationId,
+      new ChatEntry(ChatEntry.TYPE_INFO, 0, IlluminaChatBubbleMessage.text(text), 0),
+      markUnread,
+    );
   }
-  recordInvitationMessage(e, t, r = false) {
-    this.recordChatEntry(e, new ChatEntry(ChatEntry.TYPE_INVITATION, 0, IlluminaChatBubbleMessage.text(t), 0), r);
+  recordInvitationMessage(conversationId, text, markUnread = false) {
+    this.recordChatEntry(
+      conversationId,
+      new ChatEntry(ChatEntry.TYPE_INVITATION, 0, IlluminaChatBubbleMessage.text(text), 0),
+      markUnread,
+    );
   }
-  recordChatEntry(e, chatEntry, r = false) {
+  recordChatEntry(conversationId, chatEntry, markUnread = false) {
     if (this._messenger == null) return;
     if (chatEntry.messageId !== "") {
       if (this._confirmedMessageIds.has(chatEntry.messageId)) return;
       this._confirmedMessageIds.set(chatEntry.messageId, true);
     }
-    if (!this._chatEntries.has(e))
-      if (e > 0) this.startConversation(e, false, chatEntry.type === ChatEntry.TYPE_OTHER_CHAT ? chatEntry : null);
+    if (!this._chatEntries.has(conversationId))
+      if (conversationId > 0)
+        this.startConversation(conversationId, false, chatEntry.type === ChatEntry.TYPE_OTHER_CHAT ? chatEntry : null);
       else return;
-    let a = this._chatEntries.get(e);
-    if (a == null) return;
-    let s = a.length > 0 ? (a[a.length - 1] ?? null) : null;
-    a.push(chatEntry);
-    let avatarWrapper = this.getAvatarWrapper(e);
+    let entries = this._chatEntries.get(conversationId);
+    if (entries == null) return;
+    let previousEntry = entries.length > 0 ? (entries[entries.length - 1] ?? null) : null;
+    entries.push(chatEntry);
+    let avatarWrapper = this.getAvatarWrapper(conversationId);
     if (avatarWrapper != null) {
       MainView.setAvatarVisibilityTag(avatarWrapper, true);
       this.refreshAvatarList();
     }
-    if (e === this._currentConversationId) {
-      this.addToConversationAndCombine(chatEntry, s, false);
+    if (conversationId === this._currentConversationId) {
+      this.addToConversationAndCombine(chatEntry, previousEntry, false);
       this._conversationList?.arrangeListItems();
       if (this._conversationList != null) {
         this._conversationList.scrollV = 1;
       }
-      if (!this.isOpen && r) {
-        this.setChatIndicatorVisibility(e, true);
+      if (!this.isOpen && markUnread) {
+        this.setChatIndicatorVisibility(conversationId, true);
       }
     } else {
-      if (r) {
-        this.setChatIndicatorVisibility(e, true);
+      if (markUnread) {
+        this.setChatIndicatorVisibility(conversationId, true);
       }
       if (this.visibleAvatarCount === 1) {
-        this.selectConversation(e);
+        this.selectConversation(conversationId);
       }
     }
     this.refreshChatCount();
   }
-  shouldCombineWithPreviousEntry(e, t, r) {
-    if (e > 0)
+  shouldCombineWithPreviousEntry(conversationId, chatEntry, previousEntry) {
+    if (conversationId > 0)
       return (
-        t.type === r.type &&
-        (t.type === ChatEntry.TYPE_OWN_CHAT || t.type === ChatEntry.TYPE_OTHER_CHAT) &&
-        t.sentTimeStamp() < r.sentTimeStamp() + MainView.COMBINE_MESSAGES_TIME_WINDOW_MS
+        chatEntry.type === previousEntry.type &&
+        (chatEntry.type === ChatEntry.TYPE_OWN_CHAT || chatEntry.type === ChatEntry.TYPE_OTHER_CHAT) &&
+        chatEntry.sentTimeStamp() < previousEntry.sentTimeStamp() + MainView.COMBINE_MESSAGES_TIME_WINDOW_MS
       );
-    let a = t.type === ChatEntry.TYPE_OTHER_CHAT && r.senderId === t.senderId;
+    let sameSender = chatEntry.type === ChatEntry.TYPE_OTHER_CHAT && previousEntry.senderId === chatEntry.senderId;
     return (
-      t.type === r.type &&
-      (t.type === ChatEntry.TYPE_OWN_CHAT || a) &&
-      t.sentTimeStamp() < r.sentTimeStamp() + MainView.COMBINE_MESSAGES_TIME_WINDOW_MS
+      chatEntry.type === previousEntry.type &&
+      (chatEntry.type === ChatEntry.TYPE_OWN_CHAT || sameSender) &&
+      chatEntry.sentTimeStamp() < previousEntry.sentTimeStamp() + MainView.COMBINE_MESSAGES_TIME_WINDOW_MS
     );
   }
-  createChatEntryWindow(e, t = false) {
-    switch (e.type) {
+  createChatEntryWindow(chatEntry, prepend = false) {
+    switch (chatEntry.type) {
       case ChatEntry.TYPE_INFO: {
         let r = this._msgInfoTemplate?.clone();
         let childByName = r?.findChildByName("content");
         if (childByName != null) {
           childByName.limits.minWidth = this.conversationItemWidth;
           childByName.limits.maxWidth = this.conversationItemWidth;
-          childByName.caption = e.messageText;
+          childByName.caption = chatEntry.messageText;
         }
         return r;
       }
       case ChatEntry.TYPE_NOTIFICATION:
       case ChatEntry.TYPE_INVITATION: {
-        let a = (
-          e.type === ChatEntry.TYPE_NOTIFICATION ? this._msgNotificationTemplate : this._msgInvitationTemplate
+        let notificationWindow = (
+          chatEntry.type === ChatEntry.TYPE_NOTIFICATION ? this._msgNotificationTemplate : this._msgInvitationTemplate
         )?.clone();
-        let childByName = a?.findChildByName("content");
+        let childByName = notificationWindow?.findChildByName("content");
         if (childByName != null) {
           childByName.width = this.conversationItemWidth - MainView.NOTIFICATION_ICON_WIDTH;
-          childByName.caption = e.messageText;
+          childByName.caption = chatEntry.messageText;
         }
-        return a;
+        return notificationWindow;
       }
       case ChatEntry.TYPE_OTHER_CHAT:
       case ChatEntry.TYPE_OWN_CHAT: {
@@ -460,21 +527,21 @@ var MainView = class MainView {
         r.width = this.conversationItemWidth;
         let widget = r.widget;
         if (widget == null) return r;
-        if (e.type === ChatEntry.TYPE_OTHER_CHAT) {
+        if (chatEntry.type === ChatEntry.TYPE_OTHER_CHAT) {
           widget.flipped = true;
-          widget.appendMessage(e.message);
-          widget.timeStamp = e.sentTimeStamp();
-          widget.figure = e.senderFigure ?? "";
-          widget.userId = e.senderId;
-          widget.userName = e.senderName ?? "";
+          widget.appendMessage(chatEntry.message);
+          widget.timeStamp = chatEntry.sentTimeStamp();
+          widget.figure = chatEntry.senderFigure ?? "";
+          widget.userId = chatEntry.senderId;
+          widget.userName = chatEntry.senderName ?? "";
         } else {
           widget.flipped = false;
-          widget.appendMessage(e.message, false, e.awaitConfirmationId);
-          widget.timeStamp = e.sentTimeStamp();
+          widget.appendMessage(chatEntry.message, false, chatEntry.awaitConfirmationId);
+          widget.timeStamp = chatEntry.sentTimeStamp();
           widget.figure = this._messenger?.sessionDataManager?.figure ?? "";
           widget.userName = this._messenger?.sessionDataManager?.userName ?? "";
           let friend = this._messenger?.getFriend(this._currentConversationId) ?? null;
-          if (!t && friend != null && !friend.online && (friend.persistedMessageUser || friend.pocketHabboUser)) {
+          if (!prepend && friend != null && !friend.online && (friend.persistedMessageUser || friend.pocketHabboUser)) {
             widget.friendOnlineStatus = false;
           }
         }
@@ -487,18 +554,18 @@ var MainView = class MainView {
   adjustListItemWidths() {
     if (this._conversationList != null) {
       for (let i = 0; i < this._conversationList.numListItems; i += 1) {
-        let t = this._conversationList.getListItemAt(i);
-        switch (t?.name) {
+        let listItem = this._conversationList.getListItemAt(i);
+        switch (listItem?.name) {
           case "msg_notification":
           case "msg_invitation": {
-            let childByName = t.findChildByName("content");
+            let childByName = listItem.findChildByName("content");
             if (childByName != null) {
               childByName.width = this.conversationItemWidth - MainView.NOTIFICATION_ICON_WIDTH;
             }
             break;
           }
           case "msg_info": {
-            let childByName = t.findChildByName("content");
+            let childByName = listItem.findChildByName("content");
             if (childByName != null) {
               childByName.limits.minWidth = this.conversationItemWidth;
               childByName.limits.maxWidth = this.conversationItemWidth;
@@ -506,23 +573,27 @@ var MainView = class MainView {
             break;
           }
         }
-        if (t != null) {
-          t.width = this.conversationItemWidth;
+        if (listItem != null) {
+          listItem.width = this.conversationItemWidth;
         }
       }
       this._conversationList.arrangeListItems();
       this._frame?.invalidate();
     }
   }
-  requestHistory(e) {
-    let t = this._chatEntries.get(e);
-    if (t == null) return;
-    let r = t.length > 0 ? (t[0]?.messageId ?? "") : "";
+  requestHistory(conversationId) {
+    let entries = this._chatEntries.get(conversationId);
+    if (entries == null) return;
+    let oldestMessageId = entries.length > 0 ? (entries[0]?.messageId ?? "") : "";
     let timer = getTimer();
-    let s = this._historyFetchesTimestamps.get(e);
-    if (!(s != null && s.messageId === r && s.time + MainView.HISTORY_REQUEST_COOLDOWN_MS > timer)) {
-      this._historyFetchesTimestamps.set(e, { messageId: r, time: timer });
-      this._messenger?.send(new GetMessengerHistoryComposer(e, r));
+    let lastFetch = this._historyFetchesTimestamps.get(conversationId);
+    if (!(
+      lastFetch != null &&
+      lastFetch.messageId === oldestMessageId &&
+      lastFetch.time + MainView.HISTORY_REQUEST_COOLDOWN_MS > timer
+    )) {
+      this._historyFetchesTimestamps.set(conversationId, { messageId: oldestMessageId, time: timer });
+      this._messenger?.send(new GetMessengerHistoryComposer(conversationId, oldestMessageId));
     }
   }
   refreshConversationList() {
@@ -536,30 +607,33 @@ var MainView = class MainView {
     }
     this._updatingConversationList = false;
   }
-  addToConversationAndCombine(e, t, r = false) {
-    let a = false;
-    if (t != null && this.shouldCombineWithPreviousEntry(this._currentConversationId, e, t)) {
-      let s = r ? 0 : (this._conversationList?.numListItems ?? 1) - 1;
-      let widget = (s >= 0 ? this._conversationList?.getListItemAt(s) : null)?.widget;
+  addToConversationAndCombine(chatEntry, previousEntry, prepend = false) {
+    let combined = false;
+    if (
+      previousEntry != null &&
+      this.shouldCombineWithPreviousEntry(this._currentConversationId, chatEntry, previousEntry)
+    ) {
+      let listIndex = prepend ? 0 : (this._conversationList?.numListItems ?? 1) - 1;
+      let widget = (listIndex >= 0 ? this._conversationList?.getListItemAt(listIndex) : null)?.widget;
       if (widget != null) {
-        widget.appendMessage(e.message, r, e.awaitConfirmationId);
-        if (!r) {
-          widget.timeStamp = e.sentTimeStamp();
+        widget.appendMessage(chatEntry.message, prepend, chatEntry.awaitConfirmationId);
+        if (!prepend) {
+          widget.timeStamp = chatEntry.sentTimeStamp();
         }
-        a = true;
+        combined = true;
       }
     }
-    if (!a) {
-      let chatEntryWindow = this.createChatEntryWindow(e, r);
+    if (!combined) {
+      let chatEntryWindow = this.createChatEntryWindow(chatEntry, prepend);
       if (chatEntryWindow != null) {
-        if (r) {
+        if (prepend) {
           this._conversationList?.addListItemAt(chatEntryWindow, 0);
         } else {
           this._conversationList?.addListItem(chatEntryWindow);
         }
       }
     }
-    return a;
+    return combined;
   }
   addMissingChatEntries() {
     if (
@@ -579,29 +653,31 @@ var MainView = class MainView {
     }
     this._updatingConversationList = false;
   }
-  scrollBack(e = false) {
-    let t = this._chatEntries.get(this._currentConversationId);
-    if (t == null) {
+  scrollBack(initial = false) {
+    let entries = this._chatEntries.get(this._currentConversationId);
+    if (entries == null) {
       this.requestHistory(this._currentConversationId);
       return;
     }
-    let r = this._firstRenderedEntryIndex === -1 ? t.length : this._firstRenderedEntryIndex;
-    let a = e ? MainView.INITIAL_SCROLL_BACK_MULTIPLIER : 1;
-    let s = 0;
-    let o = false;
-    let d = 0;
-    let c = this._firstRenderedEntryIndex === -1 ? null : (t[this._firstRenderedEntryIndex] ?? null);
-    for (let i = r - 1; i >= 0; i -= 1) {
-      let l = t[i];
+    let startIndex = this._firstRenderedEntryIndex === -1 ? entries.length : this._firstRenderedEntryIndex;
+    let multiplier = initial ? MainView.INITIAL_SCROLL_BACK_MULTIPLIER : 1;
+    let newItemCount = 0;
+    let scrollBackDone = false;
+    let renderedMessageCount = 0;
+    let renderedEntry = this._firstRenderedEntryIndex === -1 ? null : (entries[this._firstRenderedEntryIndex] ?? null);
+    for (let i = startIndex - 1; i >= 0; i -= 1) {
+      let entry = entries[i];
       if (
-        l != null &&
-        ((o && (c == null || !this.shouldCombineWithPreviousEntry(this._currentConversationId, l, c))) ||
-          (this.addToConversationAndCombine(l, c, true) || (s += 1),
-          (c = l),
-          (d += 1),
+        entry != null &&
+        ((scrollBackDone &&
+          (renderedEntry == null ||
+            !this.shouldCombineWithPreviousEntry(this._currentConversationId, entry, renderedEntry))) ||
+          (this.addToConversationAndCombine(entry, renderedEntry, true) || (newItemCount += 1),
+          (renderedEntry = entry),
+          (renderedMessageCount += 1),
           (this._firstRenderedEntryIndex = i),
-          s >= MainView.SCROLL_BACK_ITEM_COUNT * a && (o = true),
-          d >= MainView.CHAT_ITEM_RENDER_MAX_MESSAGES_SIZE * a))
+          newItemCount >= MainView.SCROLL_BACK_ITEM_COUNT * multiplier && (scrollBackDone = true),
+          renderedMessageCount >= MainView.CHAT_ITEM_RENDER_MAX_MESSAGES_SIZE * multiplier))
       )
         break;
     }
@@ -611,35 +687,35 @@ var MainView = class MainView {
   }
   refreshAvatarList() {
     if (this._avatarList == null || this._frame == null) return;
-    let e = 0;
-    let t = 0;
+    let offsetX = 0;
+    let visibleIndex = 0;
     this._avatarsOverflow = false;
     for (let i = 0; i < this._avatarList.numChildren; i += 1) {
-      let o = this._avatarList.getChildAt(i);
-      if (o == null) continue;
-      let d = o.id === this._currentConversationId;
-      if (!d && o.name.length > 0) {
-        d = Number(o.name) === this._currentConversationId;
+      let avatar = this._avatarList.getChildAt(i);
+      if (avatar == null) continue;
+      let isSelected = avatar.id === this._currentConversationId;
+      if (!isSelected && avatar.name.length > 0) {
+        isSelected = Number(avatar.name) === this._currentConversationId;
       }
-      if (d) {
-        MainView.setAvatarVisibilityTag(o, true);
+      if (isSelected) {
+        MainView.setAvatarVisibilityTag(avatar, true);
       }
-      let c = MainView.avatarVisible(o);
-      if (t < this._firstVisibleAvatarIndex || !c || this._avatarsOverflow) {
-        o.visible = false;
+      let isVisible = MainView.avatarVisible(avatar);
+      if (visibleIndex < this._firstVisibleAvatarIndex || !isVisible || this._avatarsOverflow) {
+        avatar.visible = false;
       } else {
-        if (e + o.width > this._avatarList.width) {
-          o.visible = false;
+        if (offsetX + avatar.width > this._avatarList.width) {
+          avatar.visible = false;
           this._avatarsOverflow = true;
         } else {
-          o.visible = true;
-          o.blend = d ? 1 : 0;
-          o.x = e;
-          e += o.width;
+          avatar.visible = true;
+          avatar.blend = isSelected ? 1 : 0;
+          avatar.x = offsetX;
+          offsetX += avatar.width;
         }
       }
-      if (c) {
-        t += 1;
+      if (isVisible) {
+        visibleIndex += 1;
       }
     }
     let childByName = this._frame.findChildByName("avatars_scroll_left");
@@ -655,40 +731,40 @@ var MainView = class MainView {
     this._frame?.findChildByName("button_strip")?.arrangeListItems();
   }
   get visibleAvatarCount() {
-    let e = 0;
-    if (this._avatarList == null) return e;
+    let count = 0;
+    if (this._avatarList == null) return count;
     for (let i = 0; i < this._avatarList.numChildren; i += 1) {
-      let r = this._avatarList.getChildAt(i);
-      if (MainView.avatarVisible(r)) {
-        e += 1;
+      let avatar = this._avatarList.getChildAt(i);
+      if (MainView.avatarVisible(avatar)) {
+        count += 1;
       }
     }
-    return e;
+    return count;
   }
   get hasUnreadChat() {
     if (this._avatarList == null) return false;
     for (let i = 0; i < this._avatarList.numChildren; i += 1) {
-      let t = this._avatarList.getChildAt(i);
-      if (MainView.avatarVisible(t) && t?.findChildByName("chat_indicator")?.visible) return true;
+      let avatar = this._avatarList.getChildAt(i);
+      if (MainView.avatarVisible(avatar) && avatar?.findChildByName("chat_indicator")?.visible) return true;
     }
     return false;
   }
   get conversationItemWidth() {
     return (this._frame?.width ?? 27) - 27;
   }
-  getAvatarWrapper(e) {
-    return this._avatarList?.getChildByID(e);
+  getAvatarWrapper(conversationId) {
+    return this._avatarList?.getChildByID(conversationId);
   }
-  setChatIndicatorVisibility(e, t) {
-    let childByName = this.getAvatarWrapper(e)?.findChildByName("chat_indicator");
+  setChatIndicatorVisibility(conversationId, visible) {
+    let childByName = this.getAvatarWrapper(conversationId)?.findChildByName("chat_indicator");
     if (childByName != null) {
-      childByName.visible = t;
+      childByName.visible = visible;
     }
   }
-  messengerWindowProcedure = __name((e, t) => {
-    switch (e.type) {
+  messengerWindowProcedure = __name((event, target) => {
+    switch (event.type) {
       case WindowEvent.WINDOW_EVENT_RESIZE:
-        if (t === this._frame) {
+        if (target === this._frame) {
           this.adjustListItemWidths();
           this.refreshAvatarList();
           if (this._habbiconPicker?.visible) {
@@ -697,16 +773,16 @@ var MainView = class MainView {
         }
         break;
       case WindowEvent.WINDOW_EVENT_RELOCATED:
-        if (t.name === "_CONTAINER" && !this._updatingConversationList) {
+        if (target.name === "_CONTAINER" && !this._updatingConversationList) {
           this.addMissingChatEntries();
         }
         break;
       case WindowMouseEvent.CLICK: {
-        let r = true;
-        switch (t.name) {
+        let closePicker = true;
+        switch (target.name) {
           case "avatar_click_region":
-            if (t.parent != null) {
-              this.selectConversation(t.parent.id);
+            if (target.parent != null) {
+              this.selectConversation(target.parent.id);
             }
             break;
           case "avatars_scroll_left":
@@ -762,16 +838,16 @@ var MainView = class MainView {
             break;
           case "habbicon_button":
             this.toggleHabbiconPicker();
-            r = false;
+            closePicker = false;
             break;
         }
-        if (r) {
-          this.hideHabbiconPickerIfOutside(t);
+        if (closePicker) {
+          this.hideHabbiconPickerIfOutside(target);
         }
         break;
       }
       case WindowMouseEvent.CLICK_AWAY:
-        this.hideHabbiconPickerIfOutside(e.related);
+        this.hideHabbiconPickerIfOutside(event.related);
         break;
     }
   }, "messengerWindowProcedure");
@@ -823,31 +899,31 @@ var MainView = class MainView {
       this._habbiconPicker.hide();
     }
   }
-  onHabbiconSelected = __name((e, t) => {
-    if (this._currentConversationId === MainView.NO_CONVERSATION || e <= 0 || this._messenger == null) return;
-    let r = this._nextConfirmationId++;
-    this._messenger.send(new SendHabbiconMessageComposer(this._currentConversationId, e, r));
-    let a = this._chatEntries.get(this._currentConversationId) ?? [];
-    if (a.length === 0 || (a.length === 1 && a[0]?.type === ChatEntry.TYPE_NOTIFICATION)) {
+  onHabbiconSelected = __name((habbiconId, shiftKey) => {
+    if (this._currentConversationId === MainView.NO_CONVERSATION || habbiconId <= 0 || this._messenger == null) return;
+    let confirmationId = this._nextConfirmationId++;
+    this._messenger.send(new SendHabbiconMessageComposer(this._currentConversationId, habbiconId, confirmationId));
+    let entries = this._chatEntries.get(this._currentConversationId) ?? [];
+    if (entries.length === 0 || (entries.length === 1 && entries[0]?.type === ChatEntry.TYPE_NOTIFICATION)) {
       this._messenger.playSendSound();
     }
     this.recordChatMessage(
       this._currentConversationId,
-      IlluminaChatBubbleMessage.habbicon(e),
+      IlluminaChatBubbleMessage.habbicon(habbiconId),
       false,
       0,
       this._messenger.sessionDataManager?.userId ?? 0,
       this._messenger.sessionDataManager?.userName ?? "",
       this._messenger.sessionDataManager?.figure ?? "",
       "",
-      r,
+      confirmationId,
     );
-    this._messenger.habbiconController?.noteHabbiconUsed(e);
+    this._messenger.habbiconController?.noteHabbiconUsed(habbiconId);
   }, "onHabbiconSelected");
-  static isWindowInTree(e, t) {
-    for (; e != null;) {
-      if (e === t) return true;
-      e = e.parent;
+  static isWindowInTree(windowModel, root) {
+    for (; windowModel != null;) {
+      if (windowModel === root) return true;
+      windowModel = windowModel.parent;
     }
     return false;
   }
@@ -860,18 +936,18 @@ var MainView = class MainView {
   static avatarVisible(windowModel) {
     return windowModel != null && !windowModel.tags.includes(MainView.HIDDEN);
   }
-  static setAvatarVisibilityTag(windowModel, t) {
+  static setAvatarVisibilityTag(windowModel, visible) {
     if (windowModel == null) return;
-    let r = MainView.avatarVisible(windowModel);
-    if (r && !t) windowModel.tags.push(MainView.HIDDEN);
-    else if (!r && t) {
+    let currentlyVisible = MainView.avatarVisible(windowModel);
+    if (currentlyVisible && !visible) windowModel.tags.push(MainView.HIDDEN);
+    else if (!currentlyVisible && visible) {
       let index = windowModel.tags.indexOf(MainView.HIDDEN);
       if (index >= 0) {
         windowModel.tags.splice(index, 1);
       }
     }
   }
-  static escapeExternalKeys(e) {
-    return e.search("\\${") === 0 ? ` ${e}` : e;
+  static escapeExternalKeys(text) {
+    return text.search("\\${") === 0 ? ` ${text}` : text;
   }
 };

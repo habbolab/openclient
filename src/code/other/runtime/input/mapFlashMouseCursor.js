@@ -1,5 +1,5 @@
-function mapFlashMouseCursor(i) {
-  switch (i) {
+function mapFlashMouseCursor(cursor) {
+  switch (cursor) {
     case MouseCursor.BUTTON:
     case MouseCursor.HAND:
       return "pointer";

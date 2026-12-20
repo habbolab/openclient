@@ -1,15 +1,15 @@
-function nextPow2(i) {
-  i += i === 0 ? 1 : 0;
-  --i;
-  i |= i >>> 1;
-  i |= i >>> 2;
-  i |= i >>> 4;
-  i |= i >>> 8;
-  i |= i >>> 16;
-  return i + 1;
+function nextPow2(value) {
+  value += value === 0 ? 1 : 0;
+  --value;
+  value |= value >>> 1;
+  value |= value >>> 2;
+  value |= value >>> 4;
+  value |= value >>> 8;
+  value |= value >>> 16;
+  return value + 1;
 }
-function isPow2(i) {
-  return !(i & (i - 1)) && !!i;
+function isPow2(value) {
+  return !(value & (value - 1)) && !!value;
 }
 var initPow2 = __esm(() => {
   "use strict";

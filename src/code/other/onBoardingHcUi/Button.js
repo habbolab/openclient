@@ -23,11 +23,11 @@ var Button = class extends LocalizedSprite {
   _currentlyEditing = false;
   _alignRight = false;
   _icon;
-  constructor(e, rectangle, fitWidthToText, action, glowColour = 16777215) {
+  constructor(caption, rectangle, fitWidthToText, action, glowColour = 16777215) {
     super();
-    this.removeOldLocalization(e);
-    this._caption = e;
-    this._localizedText = e;
+    this.removeOldLocalization(caption);
+    this._caption = caption;
+    this._localizedText = caption;
     this.checkLocalization(this._caption);
     this._rectangle = rectangle;
     this._fitWidthToText = fitWidthToText;
@@ -45,16 +45,16 @@ var Button = class extends LocalizedSprite {
   set centred(centred) {
     this._centred = centred;
   }
-  set x(e) {
-    super.x = e;
-    this._rectangle.x = e;
+  set x(x) {
+    super.x = x;
+    this._rectangle.x = x;
   }
   get x() {
     return super.x;
   }
-  set y(e) {
-    super.y = e;
-    this._rectangle.y = e;
+  set y(y) {
+    super.y = y;
+    this._rectangle.y = y;
   }
   get y() {
     return super.y;
@@ -83,7 +83,7 @@ var Button = class extends LocalizedSprite {
   set alignRight(alignRight) {
     this._alignRight = alignRight;
   }
-  onAddedToStage = __name((e = null) => {
+  onAddedToStage = __name((event = null) => {
     for (
       this.x = this._rectangle.x,
         this.y = this._rectangle.y,
@@ -155,24 +155,24 @@ var Button = class extends LocalizedSprite {
     this.addEventListener(FlashMouseEvent.MOUSE_OVER, this.onMouseOver);
     this.addEventListener(FlashMouseEvent.MOUSE_OUT, this.onMouseOut);
   }, "onAddedToStage");
-  handleRemovedFromStage = __name((e) => {
+  handleRemovedFromStage = __name((event) => {
     this.stage?.removeEventListener(FlashMouseEvent.MOUSE_UP, this.onStageMouseUp);
     this.removeEventListener(FlashMouseEvent.MOUSE_DOWN, this.onMouseDown);
     this.removeEventListener(FlashMouseEvent.MOUSE_UP, this.onMouseUp);
     this.removeEventListener(FlashMouseEvent.MOUSE_OVER, this.onMouseOver);
     this.removeEventListener(FlashMouseEvent.MOUSE_OUT, this.onMouseOut);
   }, "handleRemovedFromStage");
-  onMouseOut = __name((e) => {
+  onMouseOut = __name((event) => {
     this._hover = false;
     this.refresh();
   }, "onMouseOut");
-  onMouseOver = __name((e) => {
+  onMouseOver = __name((event) => {
     if (this._active) {
       this._hover = true;
       this.refresh();
     }
   }, "onMouseOver");
-  onMouseDown = __name((e) => {
+  onMouseDown = __name((event) => {
     if (this._active) {
       this.stage?.addEventListener(FlashMouseEvent.MOUSE_UP, this.onStageMouseUp);
       this.addEventListener(FlashMouseEvent.MOUSE_UP, this.onMouseUp);
@@ -180,15 +180,15 @@ var Button = class extends LocalizedSprite {
       this.refresh();
     }
   }, "onMouseDown");
-  onMouseUp = __name((e) => {
-    e.stopImmediatePropagation();
+  onMouseUp = __name((event) => {
+    event.stopImmediatePropagation();
     this.stage?.removeEventListener(FlashMouseEvent.MOUSE_UP, this.onStageMouseUp);
     this.removeEventListener(FlashMouseEvent.MOUSE_UP, this.onMouseUp);
     this._pressed = false;
     this.refresh();
     this._action(this);
   }, "onMouseUp");
-  onStageMouseUp = __name((e) => {
+  onStageMouseUp = __name((event) => {
     this.stage?.removeEventListener(FlashMouseEvent.MOUSE_UP, this.onStageMouseUp);
     this.removeEventListener(FlashMouseEvent.MOUSE_UP, this.onMouseUp);
     this._pressed = false;
@@ -203,16 +203,16 @@ var Button = class extends LocalizedSprite {
       this._editingBackground == null
     )
       return;
-    let e = this._active ? ((this._pressed && this._hover) || this._selected ? 2 : 1) : 3;
+    let state = this._active ? ((this._pressed && this._hover) || this._selected ? 2 : 1) : 3;
     if (this._currentlyEditing) {
-      e = 4;
+      state = 4;
     }
-    this._defaultBackground.visible = e === 1 && (this._rolloverBackground == null || !this._hover);
-    this._pressedBackground.visible = e === 2;
-    this._inactiveBackground.visible = e === 3;
-    this._editingBackground.visible = e === 4;
+    this._defaultBackground.visible = state === 1 && (this._rolloverBackground == null || !this._hover);
+    this._pressedBackground.visible = state === 2;
+    this._inactiveBackground.visible = state === 3;
+    this._editingBackground.visible = state === 4;
     if (this._rolloverBackground != null) {
-      this._rolloverBackground.visible = e === 1 && this._hover;
+      this._rolloverBackground.visible = state === 1 && this._hover;
       this.filters = [];
     } else {
       this.filters = this._hover ? [new GlowFilter(this._glowColour, 0.7, 10, 10)] : [];

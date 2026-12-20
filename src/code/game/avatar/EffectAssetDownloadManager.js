@@ -35,8 +35,8 @@ var EffectAssetDownloadManager = class EffectAssetDownloadManager extends EventD
       this._mapAssetLoader = this._assets.loadAssetFromFile("effectmap", urlRequest, "text/xml");
       this.addMapLoaderEventListeners();
     } else {
-      let f = assetByName;
-      this.loadEffectMapData(toXmlElementForEffectAssets(f.content));
+      let effectMapAsset = assetByName;
+      this.loadEffectMapData(toXmlElementForEffectAssets(effectMapAsset.content));
     }
     this._downloadShiftTimer = new Timer(EffectAssetDownloadManager.DOWNLOAD_SHIFT_INTERVAL_MS, 1);
     this._downloadShiftTimer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onNextDownloadTimeout);
@@ -47,7 +47,8 @@ var EffectAssetDownloadManager = class EffectAssetDownloadManager extends EventD
     }
   }
   loadMandatoryLibs() {
-    for (let e of this._missingMandatoryLibs.slice()) for (let t of this._map.get(e) ?? []) this.addToQueue(t);
+    for (let effectId of this._missingMandatoryLibs.slice())
+      for (let library of this._map.get(effectId) ?? []) this.addToQueue(library);
   }
   addMapLoaderEventListeners() {
     if (this._mapAssetLoader != null) {
@@ -64,104 +65,104 @@ var EffectAssetDownloadManager = class EffectAssetDownloadManager extends EventD
       this._mapAssetLoader.removeEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this.onConfigurationError);
     }
   }
-  onConfigurationComplete = __name((e) => {
+  onConfigurationComplete = __name((event) => {
     if (this.disposed) return;
-    let target = e.target;
+    let target = event.target;
     this.loadEffectMapData(toXmlElementForEffectAssets(target?.assetLoader?.content));
   }, "onConfigurationComplete");
-  onConfigurationError = __name((e) => {
+  onConfigurationError = __name((event) => {
     if (this.disposed) return;
     this._mapRetriesLeft--;
     if (this._mapRetriesLeft <= 0) {
       HabboWebTools.logEventLog(`Effect download error ${this._mapUrl}`);
       return;
     }
-    let t = this._mapUrl.includes("?")
+    let retryUrl = this._mapUrl.includes("?")
       ? `${this._mapUrl}&retry=${this._mapRetriesLeft}`
       : `${this._mapUrl}?retry=${this._mapRetriesLeft}`;
     this.removeMapLoaderEventListeners();
-    this._mapAssetLoader = this._assets.loadAssetFromFile("effectmap", new URLRequest(t), "text/xml");
+    this._mapAssetLoader = this._assets.loadAssetFromFile("effectmap", new URLRequest(retryUrl), "text/xml");
     this.addMapLoaderEventListeners();
   }, "onConfigurationError");
-  loadEffectMapData(e) {
-    if (e != null) {
-      this.generateMap(e);
+  loadEffectMapData(effectMapElement) {
+    if (effectMapElement != null) {
+      this.generateMap(effectMapElement);
       this.loadMandatoryLibs();
       this._mapReady = true;
       this.dispatchEvent(new FlashEvent(FlashEvent.COMPLETE));
     }
   }
-  generateMap(e) {
-    for (let t of Array.from(e.getElementsByTagName("effect"))) {
+  generateMap(effectMapElement) {
+    for (let effectElement of Array.from(effectMapElement.getElementsByTagName("effect"))) {
       let effectAssetDownloadLibrary = new EffectAssetDownloadLibrary(
-        t.getAttribute("lib") ?? "",
+        effectElement.getAttribute("lib") ?? "",
         "0",
         this._libraryDownloadUrl,
         this._assets,
         this._libraryNameTemplate,
       );
       effectAssetDownloadLibrary.addEventListener(FlashEvent.COMPLETE, this.libraryComplete);
-      let attribute = t.getAttribute("id") ?? "";
-      let s = this._map.get(attribute) ?? [];
-      s.push(effectAssetDownloadLibrary);
-      this._map.set(attribute, s);
+      let attribute = effectElement.getAttribute("id") ?? "";
+      let libraries = this._map.get(attribute) ?? [];
+      libraries.push(effectAssetDownloadLibrary);
+      this._map.set(attribute, libraries);
     }
   }
-  libraryComplete = __name((e) => {
+  libraryComplete = __name((event) => {
     if (this.disposed) return;
-    let target = e.target;
+    let target = event.target;
     if (target == null) return;
-    let r = target.animation?.toDomElement();
-    if (r != null) {
-      this._avatarStructure.registerAnimation(r);
+    let animationElement = target.animation?.toDomElement();
+    if (animationElement != null) {
+      this._avatarStructure.registerAnimation(animationElement);
     }
-    let a = [];
-    for (let [s, o] of this._pendingLibrariesByEffectId.entries())
-      if (o.every((c) => c.isReady)) {
-        a.push(s);
+    let readyEffectIds = [];
+    for (let [s, libraries] of this._pendingLibrariesByEffectId.entries())
+      if (libraries.every((library) => library.isReady)) {
+        readyEffectIds.push(s);
         for (let c of this._listeners.get(s) ?? [])
           if (c != null && !c.disposed) {
             c.avatarEffectReady(Number.parseInt(s, 10));
           }
         this._listeners.delete(s);
       }
-    for (let s of a) this._pendingLibrariesByEffectId.delete(s);
-    this._currentDownloads = this._currentDownloads.filter((s) => s.name !== target.name);
-    if (a.length > 0) {
+    for (let s of readyEffectIds) this._pendingLibrariesByEffectId.delete(s);
+    this._currentDownloads = this._currentDownloads.filter((library) => library.name !== target.name);
+    if (readyEffectIds.length > 0) {
       this.dispatchEvent(new LibraryLoadedEvent(EffectAssetDownloadManager.LIBRARY_LOADED, target.name));
     }
     this._downloadShiftTimer.start();
   }, "libraryComplete");
-  isReady(e) {
+  isReady(effectId) {
     return !this._mapReady || !readIsReadyFlagForEffects(this._avatarStructure.renderManager)
       ? false
-      : this.getLibsToDownload(e).length === 0;
+      : this.getLibsToDownload(effectId).length === 0;
   }
-  loadEffectData(e, t) {
+  loadEffectData(effectId, listener) {
     if (!this._mapReady || !readIsReadyFlagForEffects(this._avatarStructure.renderManager)) {
-      this._initDownloadBuffer.push([e, t]);
+      this._initDownloadBuffer.push([effectId, listener]);
       return;
     }
-    let libsToDownload = this.getLibsToDownload(e);
+    let libsToDownload = this.getLibsToDownload(effectId);
     if (libsToDownload.length > 0) {
-      if (t != null && !t.disposed) {
-        let a = this._listeners.get(String(e)) ?? [];
-        a.push(t);
-        this._listeners.set(String(e), a);
+      if (listener != null && !listener.disposed) {
+        let a = this._listeners.get(String(effectId)) ?? [];
+        a.push(listener);
+        this._listeners.set(String(effectId), a);
       }
-      this._pendingLibrariesByEffectId.set(String(e), libsToDownload);
+      this._pendingLibrariesByEffectId.set(String(effectId), libsToDownload);
       for (let a of libsToDownload) this.addToQueue(a);
-    } else if (t != null && !t.disposed) {
-      t.avatarEffectReady(e);
+    } else if (listener != null && !listener.disposed) {
+      listener.avatarEffectReady(effectId);
     }
   }
-  getLibsToDownload(e) {
-    let t = [];
-    for (let r of this._map.get(String(e)) ?? [])
-      if (!r.isReady && !t.includes(r)) {
-        t.push(r);
+  getLibsToDownload(effectId) {
+    let libraries = [];
+    for (let library of this._map.get(String(effectId)) ?? [])
+      if (!library.isReady && !libraries.includes(library)) {
+        libraries.push(library);
       }
-    return t;
+    return libraries;
   }
   processPending() {
     for (
@@ -169,10 +170,10 @@ var EffectAssetDownloadManager = class EffectAssetDownloadManager extends EventD
       this._pendingDownloadQueue.length > 0 &&
       this._currentDownloads.length < EffectAssetDownloadManager.MAX_SIMULTANEOUS_DOWNLOADS;
     ) {
-      let e = this._pendingDownloadQueue.shift();
-      if (e != null) {
-        e.startDownloading();
-        this._currentDownloads.push(e);
+      let library = this._pendingDownloadQueue.shift();
+      if (library != null) {
+        library.startDownloading();
+        this._currentDownloads.push(library);
       }
     }
   }
@@ -186,11 +187,11 @@ var EffectAssetDownloadManager = class EffectAssetDownloadManager extends EventD
       this.processPending();
     }
   }
-  onNextDownloadTimeout = __name((e = null) => {
+  onNextDownloadTimeout = __name((event = null) => {
     this.processPending();
   }, "onNextDownloadTimeout");
-  purgeInitDownloadBuffer = __name((e) => {
-    for (let [t, r] of this._initDownloadBuffer) this.loadEffectData(t, r);
+  purgeInitDownloadBuffer = __name((event) => {
+    for (let [effectId, listener] of this._initDownloadBuffer) this.loadEffectData(effectId, listener);
     this._initDownloadBuffer = [];
   }, "purgeInitDownloadBuffer");
   get map() {

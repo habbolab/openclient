@@ -27,7 +27,7 @@ void main(void)
 }
 `;
 function createBrightnessToAlphaFilter() {
-  let i = `in vec2 vTextureCoord;
+  let fragmentSource = `in vec2 vTextureCoord;
 uniform sampler2D uTexture;
 out vec4 finalColor;
 void main(void) {
@@ -35,7 +35,7 @@ void main(void) {
   float alpha = max(max(color.r, color.g), color.b);
   finalColor = vec4(alpha > 0.0 ? color.rgb / alpha : vec3(0.0), alpha);
 }`;
-  let e = `struct GlobalFilterUniforms {
+  let wgslSource = `struct GlobalFilterUniforms {
   uInputSize: vec4<f32>, uInputPixel: vec4<f32>, uInputClamp: vec4<f32>,
   uOutputFrame: vec4<f32>, uGlobalFrame: vec4<f32>, uOutputTexture: vec4<f32>,
 };
@@ -57,10 +57,10 @@ struct VSOutput {
   return vec4(color.rgb / max(alpha, 0.00001), alpha);
 }`;
   return new FilterExport({
-    glProgram: GlProgramExport.from({ vertex: filterVertexSource, fragment: i }),
+    glProgram: GlProgramExport.from({ vertex: filterVertexSource, fragment: fragmentSource }),
     gpuProgram: GpuProgram.from({
-      vertex: { source: e, entryPoint: "mainVertex" },
-      fragment: { source: e, entryPoint: "mainFragment" },
+      vertex: { source: wgslSource, entryPoint: "mainVertex" },
+      fragment: { source: wgslSource, entryPoint: "mainFragment" },
     }),
     blendMode: "add-npm",
     padding: 0,

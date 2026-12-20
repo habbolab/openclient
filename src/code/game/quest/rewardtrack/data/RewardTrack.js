@@ -33,17 +33,17 @@ var RewardTrack = class {
     for (let t of rewardTrackData.prizes) this._prizes.push(new RewardTrackPrize(t));
     this.refreshDerivedState();
   }
-  updateProgress(e, t, points) {
+  updateProgress(taskId, progressCount, points) {
     this._points = points;
-    let taskById = this.getTaskById(e);
+    let taskById = this.getTaskById(taskId);
     if (taskById !== null) {
-      taskById.progressCount = t;
+      taskById.progressCount = progressCount;
     }
     this.refreshDerivedState();
     return taskById;
   }
-  markPrizeClaimed(e) {
-    let prizeById = this.getPrizeById(e);
+  markPrizeClaimed(prizeId) {
+    let prizeById = this.getPrizeById(prizeId);
     if (prizeById !== null) {
       prizeById.claimed = true;
     }
@@ -57,59 +57,59 @@ var RewardTrack = class {
   }
   refreshDerivedState() {
     for (let r of this._prizes) r.refreshAvailability(this);
-    let e = true;
-    let t = true;
+    let freePrizesClaimed = true;
+    let premiumPrizesClaimed = true;
     for (let r of this._prizes) {
       if (!r.premium && !r.claimed) {
-        e = false;
+        freePrizesClaimed = false;
       }
       if (r.premium && !r.claimed) {
-        t = false;
+        premiumPrizesClaimed = false;
       }
     }
-    this._complete = e;
-    this._premiumComplete = !this._hasPremiumConfig || (e && t);
+    this._complete = freePrizesClaimed;
+    this._premiumComplete = !this._hasPremiumConfig || (freePrizesClaimed && premiumPrizesClaimed);
   }
-  getTaskById(e) {
-    for (let t of this._tasks) if (t.id === e) return t;
+  getTaskById(taskId) {
+    for (let task of this._tasks) if (task.id === taskId) return task;
     return null;
   }
-  getPrizeById(e) {
-    for (let t of this._prizes) if (t.id === e) return t;
+  getPrizeById(prizeId) {
+    for (let prize of this._prizes) if (prize.id === prizeId) return prize;
     return null;
   }
   get completedTaskCount() {
-    let e = 0;
-    for (let t of this._tasks)
-      if (t.isComplete) {
-        e++;
+    let count = 0;
+    for (let task of this._tasks)
+      if (task.isComplete) {
+        count++;
       }
-    return e;
+    return count;
   }
   get totalTaskCount() {
     return this._tasks.length;
   }
   get claimedPrizeCount() {
-    let e = 0;
-    for (let t of this._prizes)
-      if (t.claimed) {
-        e++;
+    let count = 0;
+    for (let prize of this._prizes)
+      if (prize.claimed) {
+        count++;
       }
-    return e;
+    return count;
   }
   get totalPrizeCount() {
     return this._prizes.length;
   }
   get hasPremiumPrizes() {
-    for (let e of this._prizes) if (e.premium) return true;
+    for (let prize of this._prizes) if (prize.premium) return true;
     return false;
   }
   get hasPremiumTasks() {
-    for (let e of this._tasks) if (e.premium) return true;
+    for (let task of this._tasks) if (task.premium) return true;
     return false;
   }
   get hasPremiumLevels() {
-    for (let e of this._tasks) if (e.hasPremiumLevels) return true;
+    for (let task of this._tasks) if (task.hasPremiumLevels) return true;
     return false;
   }
   get id() {

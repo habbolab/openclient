@@ -3,9 +3,9 @@ var PurchaseTargetedOfferComposer = class {
     __name(this, "PurchaseTargetedOfferComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(offerId, quantity) {
+    this._data.push(offerId);
+    this._data.push(quantity);
   }
   getMessageArray() {
     return this._data ?? [];

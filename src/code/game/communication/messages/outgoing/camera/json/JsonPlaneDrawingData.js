@@ -11,14 +11,14 @@ var JsonPlaneDrawingData = class {
   get z() {
     return this._z;
   }
-  set z(e) {
-    this._z = e;
+  set z(z) {
+    this._z = z;
   }
   get cornerPoints() {
     return this._points;
   }
-  addCornerPoint(e, t) {
-    this._points.push(new JsonPoint(e, t));
+  addCornerPoint(x, y) {
+    this._points.push(new JsonPoint(x, y));
   }
   get masks() {
     return this._masks;
@@ -29,8 +29,8 @@ var JsonPlaneDrawingData = class {
   get color() {
     return this._color;
   }
-  set color(e) {
-    this._color = e >>> 0;
+  set color(color) {
+    this._color = color >>> 0;
   }
   get bottomAligned() {
     return this._isBottomAligned;

@@ -3,15 +3,15 @@ var CallForHelpMessageComposer = class {
     __name(this, "CallForHelpMessageComposer");
   }
   _data = [];
-  constructor(e, t, r, a, s, o, d) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
-    this._data.push(a);
-    this._data.push(s.length / 2);
-    this._data = this._data.concat(s);
-    this._data.push(o);
-    this._data.push(d);
+  constructor(message, topicId, reportedUserId, roomId, chatEntries, name, email) {
+    this._data.push(message);
+    this._data.push(topicId);
+    this._data.push(reportedUserId);
+    this._data.push(roomId);
+    this._data.push(chatEntries.length / 2);
+    this._data = this._data.concat(chatEntries);
+    this._data.push(name);
+    this._data.push(email);
   }
   get disposed() {
     return false;

@@ -1,6 +1,15 @@
 var RoomWidgetPetPackageUpdateEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, objectId, image, nameValidationStatus, nameValidationInfo, typeId, c = false, f = false) {
-    super(t, c, f);
+  constructor(
+    type,
+    objectId,
+    image,
+    nameValidationStatus,
+    nameValidationInfo,
+    typeId,
+    bubbles = false,
+    cancelable = false,
+  ) {
+    super(type, bubbles, cancelable);
     this._objectId = objectId;
     this._image = image;
     this._nameValidationStatus = nameValidationStatus;

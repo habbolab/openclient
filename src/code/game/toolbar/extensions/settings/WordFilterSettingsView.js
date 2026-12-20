@@ -56,15 +56,15 @@ var WordFilterSettingsView = class {
     this._badWordList = this._window.findChildByName("wordlist");
     this._toolbar.connection?.send(new GetCustomFilterMessageComposer());
   }
-  onModifyCustomFilter = __name((e) => {
-    let t = ClassUtils.getParserAs(e, ModifyCustomFilterResultMessageEventParser);
-    if (t != null) {
-      if (t.result === ModifyCustomFilterResultMessageEvent.RESULT_WORD_ADDED) {
-        if (!this._badWords.includes(t.word)) {
-          this._badWords.push(t.word);
+  onModifyCustomFilter = __name((messageEvent) => {
+    let parser = ClassUtils.getParserAs(messageEvent, ModifyCustomFilterResultMessageEventParser);
+    if (parser != null) {
+      if (parser.result === ModifyCustomFilterResultMessageEvent.RESULT_WORD_ADDED) {
+        if (!this._badWords.includes(parser.word)) {
+          this._badWords.push(parser.word);
         }
-      } else if (t.result === ModifyCustomFilterResultMessageEvent.RESULT_WORD_REMOVED) {
-        let index = this._badWords.indexOf(t.word);
+      } else if (parser.result === ModifyCustomFilterResultMessageEvent.RESULT_WORD_REMOVED) {
+        let index = this._badWords.indexOf(parser.word);
         if (index !== -1) {
           this._badWords.splice(index, 1);
         }
@@ -72,12 +72,12 @@ var WordFilterSettingsView = class {
       this.refreshBadWords();
     }
   }, "onModifyCustomFilter");
-  onCustomWords = __name((e) => {
-    let t = ClassUtils.getParserAs(e, GetCustomFilterResultMessageEventParser);
-    if (t != null) {
-      for (let r of t.words)
-        if (!this._badWords.includes(r)) {
-          this._badWords.push(r);
+  onCustomWords = __name((messageEvent) => {
+    let parser = ClassUtils.getParserAs(messageEvent, GetCustomFilterResultMessageEventParser);
+    if (parser != null) {
+      for (let word of parser.words)
+        if (!this._badWords.includes(word)) {
+          this._badWords.push(word);
         }
       this._badWordList?.removeListItems();
       this.refreshBadWords();
@@ -86,34 +86,34 @@ var WordFilterSettingsView = class {
   refreshBadWords() {
     if (this._badWordList != null) {
       this._badWordList.autoArrangeItems = false;
-      for (let e = 0; ; e++) {
-        let t = this._badWordList.getListItemAt(e);
-        if (t == null) {
-          if (this._badWords[e] == null) break;
-          t = this.getListEntry(e);
-          this._badWordList.addListItem(t);
+      for (let index = 0; ; index++) {
+        let item = this._badWordList.getListItemAt(index);
+        if (item == null) {
+          if (this._badWords[index] == null) break;
+          item = this.getListEntry(index);
+          this._badWordList.addListItem(item);
         }
-        if (this._badWords[e] != null) {
-          t.color = this.getBgColor(e, false);
-          this.refreshEntryDetails(t, this._badWords[e]);
-          t.visible = true;
-          t.height = 20;
+        if (this._badWords[index] != null) {
+          item.color = this.getBgColor(index, false);
+          this.refreshEntryDetails(item, this._badWords[index]);
+          item.visible = true;
+          item.height = 20;
         } else {
-          t.height = 0;
-          t.visible = false;
+          item.height = 0;
+          item.visible = false;
         }
       }
       this._badWordList.autoArrangeItems = true;
       this._badWordList.invalidate();
     }
   }
-  refreshEntryDetails(e, t) {
-    e.findChildByName("text").caption = t;
+  refreshEntryDetails(entry, word) {
+    entry.findChildByName("text").caption = word;
   }
-  onCloseButtonClick = __name((e) => {
+  onCloseButtonClick = __name((event) => {
     this.disposeWindow();
   }, "onCloseButtonClick");
-  onAddWordClick = __name((e) => {
+  onAddWordClick = __name((event) => {
     if (this._toolbar == null || this._addWordInput == null) return;
     let text = this._addWordInput.text;
     if (text.length > 0 && !this._badWords.includes(text)) {
@@ -122,7 +122,7 @@ var WordFilterSettingsView = class {
       this._selectedRow = -1;
     }
   }, "onAddWordClick");
-  onRemoveWordClick = __name((e) => {
+  onRemoveWordClick = __name((event) => {
     if (this._toolbar == null || this._badWordList == null || this._selectedRow < 0) return;
     let caption = this._badWordList.getListItemAt(this._selectedRow)?.findChildByName("text")?.caption ?? "";
     if (caption.length !== 0) {
@@ -132,43 +132,43 @@ var WordFilterSettingsView = class {
   }, "onRemoveWordClick");
   refreshColorsAfterClick(itemListWindow) {
     for (let i = 0; i < this._badWords.length; i++) {
-      let r = itemListWindow.getListItemAt(i);
-      if (r != null) {
-        r.color = this.getBgColor(i, false);
+      let item = itemListWindow.getListItemAt(i);
+      if (item != null) {
+        item.color = this.getBgColor(i, false);
       }
     }
   }
-  getListEntry(e) {
+  getListEntry(index) {
     if (this._toolbar == null) throw new Error("Toolbar is not available.");
     let assetByName = this._toolbar.assets.getAssetByName("custom_word_filter_item_xml");
-    let r = this._toolbar.windowManager.buildFromXML(assetByName?.content);
-    if (r == null) throw new Error(`Failed to construct custom word filter item ${e}.`);
-    let childByName = r.findChildByName("bg_region");
+    let entry = this._toolbar.windowManager.buildFromXML(assetByName?.content);
+    if (entry == null) throw new Error(`Failed to construct custom word filter item ${index}.`);
+    let childByName = entry.findChildByName("bg_region");
     childByName?.addEventListener(WindowMouseEvent.CLICK, this.onBgMouseClick);
     childByName?.addEventListener(WindowMouseEvent.OVER, this.onBgMouseOver);
     childByName?.addEventListener(WindowMouseEvent.OUT, this.onBgMouseOut);
-    r.id = e;
-    return r;
+    entry.id = index;
+    return entry;
   }
-  getBgColor(e, t) {
-    return e === this._selectedRow ? 4288329945 : t ? 4290173439 : e % 2 !== 0 ? 4294967295 : 4293519841;
+  getBgColor(index, hovered) {
+    return index === this._selectedRow ? 4288329945 : hovered ? 4290173439 : index % 2 !== 0 ? 4294967295 : 4293519841;
   }
-  onBgMouseClick = __name((e) => {
-    let parent = e.target?.parent;
-    let parentByName = e.target?.findParentByName("wordlist");
+  onBgMouseClick = __name((event) => {
+    let parent = event.target?.parent;
+    let parentByName = event.target?.findParentByName("wordlist");
     this._selectedRow = parent?.id ?? -1;
     if (parentByName != null) {
       this.refreshColorsAfterClick(parentByName);
     }
   }, "onBgMouseClick");
-  onBgMouseOver = __name((e) => {
-    let parent = e.target?.parent;
+  onBgMouseOver = __name((event) => {
+    let parent = event.target?.parent;
     if (parent != null) {
       parent.color = this.getBgColor(-1, true);
     }
   }, "onBgMouseOver");
-  onBgMouseOut = __name((e) => {
-    let parent = e.target?.parent;
+  onBgMouseOut = __name((event) => {
+    let parent = event.target?.parent;
     if (parent != null) {
       parent.color = this.getBgColor(parent.id, false);
     }
@@ -180,9 +180,9 @@ var WordFilterSettingsView = class {
   }
   removeMessageEvents() {
     if (this._toolbar != null) {
-      for (let e of this._messageEvents) {
-        this._toolbar.communicationManager.removeHabboConnectionMessageEvent(e);
-        e.dispose();
+      for (let messageEvent of this._messageEvents) {
+        this._toolbar.communicationManager.removeHabboConnectionMessageEvent(messageEvent);
+        messageEvent.dispose();
       }
       this._messageEvents = [];
     }

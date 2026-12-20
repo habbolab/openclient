@@ -14,50 +14,72 @@ var MarketPlaceOwnOffersParser = class MarketPlaceOwnOffersParser {
   parse(wrapper) {
     this._offers = [];
     this._creditsWaiting = wrapper.readInteger();
-    let t = "";
+    let extraData = "";
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) {
-      let s = null;
-      let o = null;
-      let d = 0;
-      let c = wrapper.readInteger();
-      let f = wrapper.readInteger();
-      let l = wrapper.readInteger();
-      let b = 0;
-      if (l === MarketPlaceOffersParser.FURNITYPE_STUFF || l === MarketPlaceOffersParser.FAKE_FURNITYPE_USABLE) {
-        b = wrapper.readInteger();
-        s = ObjectDataParser.parseStuffData(wrapper);
-        if (l === MarketPlaceOffersParser.FAKE_FURNITYPE_USABLE) {
+      let stuffData = null;
+      let productCode = null;
+      let nftFurniType = 0;
+      let offerId = wrapper.readInteger();
+      let status = wrapper.readInteger();
+      let furniType = wrapper.readInteger();
+      let furniId = 0;
+      if (
+        furniType === MarketPlaceOffersParser.FURNITYPE_STUFF ||
+        furniType === MarketPlaceOffersParser.FAKE_FURNITYPE_USABLE
+      ) {
+        furniId = wrapper.readInteger();
+        stuffData = ObjectDataParser.parseStuffData(wrapper);
+        if (furniType === MarketPlaceOffersParser.FAKE_FURNITYPE_USABLE) {
           wrapper.readBoolean();
-          l = MarketPlaceOffersParser.FURNITYPE_STUFF;
+          furniType = MarketPlaceOffersParser.FURNITYPE_STUFF;
         }
-      } else if (l === MarketPlaceOffersParser.FURNITYPE_WALL) {
-        b = wrapper.readInteger();
-        t = wrapper.readString();
-      } else if (l === MarketPlaceOffersParser.FAKE_FURNITYPE_UNIQUE) {
-        b = wrapper.readInteger();
-        s = StuffDataFactory.getStuffDataWrapperForType(LegacyStuffData.FORMAT_KEY);
-        if (!s) return false;
-        s.uniqueSerialNumber = wrapper.readInteger();
-        s.uniqueSeriesSize = wrapper.readInteger();
-        l = MarketPlaceOffersParser.FURNITYPE_STUFF;
-      } else if (l === MarketPlaceOffersParser.FURNITYPE_NFT) {
-        o = wrapper.readString();
-        b = wrapper.readInteger();
-        d = wrapper.readInteger();
+      } else if (furniType === MarketPlaceOffersParser.FURNITYPE_WALL) {
+        furniId = wrapper.readInteger();
+        extraData = wrapper.readString();
+      } else if (furniType === MarketPlaceOffersParser.FAKE_FURNITYPE_UNIQUE) {
+        furniId = wrapper.readInteger();
+        stuffData = StuffDataFactory.getStuffDataWrapperForType(LegacyStuffData.FORMAT_KEY);
+        if (!stuffData) return false;
+        stuffData.uniqueSerialNumber = wrapper.readInteger();
+        stuffData.uniqueSeriesSize = wrapper.readInteger();
+        furniType = MarketPlaceOffersParser.FURNITYPE_STUFF;
+      } else if (furniType === MarketPlaceOffersParser.FURNITYPE_NFT) {
+        productCode = wrapper.readString();
+        furniId = wrapper.readInteger();
+        nftFurniType = wrapper.readInteger();
       }
-      let _ = wrapper.readInteger();
-      let u = wrapper.readInteger();
-      let p = wrapper.readInteger();
-      let m = Number.NaN;
-      if (f === MarketPlaceOwnOffersParser._newPrice || f === MarketPlaceOwnOffersParser.OFFER_STATUS_EXPIRED) {
-        m = wrapper.readLong();
+      let price = wrapper.readInteger();
+      let timeLeftMinutes = wrapper.readInteger();
+      let averagePrice = wrapper.readInteger();
+      let statusTime = Number.NaN;
+      if (
+        status === MarketPlaceOwnOffersParser._newPrice ||
+        status === MarketPlaceOwnOffersParser.OFFER_STATUS_EXPIRED
+      ) {
+        statusTime = wrapper.readLong();
       }
-      let marketPlaceOffer = new MarketPlaceOffer(c, b, l, t, s, _, f, u, p, -1, m, false, false, o, d);
+      let marketPlaceOffer = new MarketPlaceOffer(
+        offerId,
+        furniId,
+        furniType,
+        extraData,
+        stuffData,
+        price,
+        status,
+        timeLeftMinutes,
+        averagePrice,
+        -1,
+        statusTime,
+        false,
+        false,
+        productCode,
+        nftFurniType,
+      );
       if (i < MarketPlaceOwnOffersParser.MAX_LIST_LENGTH) {
         this._offers.push(marketPlaceOffer);
       }
-      t = "";
+      extraData = "";
     }
     return true;
   }

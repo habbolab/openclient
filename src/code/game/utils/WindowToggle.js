@@ -102,8 +102,8 @@ var WindowToggle = class WindowToggle {
     let flashRectangle2 = new FlashRectangle();
     windowModel.getGlobalRectangle(flashRectangle);
     for (let i = childIndex + 1; i < numChildren; i++) {
-      let c = desktop.getChildAt(i);
-      if (c?.visible && (c.getGlobalRectangle(flashRectangle2), flashRectangle.intersects(flashRectangle2)))
+      let child = desktop.getChildAt(i);
+      if (child?.visible && (child.getGlobalRectangle(flashRectangle2), flashRectangle.intersects(flashRectangle2)))
         return true;
     }
     return false;

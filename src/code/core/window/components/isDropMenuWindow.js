@@ -1,6 +1,6 @@
-function isDropMenuWindow(i) {
-  if (i === null) return false;
-  let e = i;
-  return typeof e.openMenu == "function" && "selection" in e;
+function isDropMenuWindow(window) {
+  if (window === null) return false;
+  let candidate = window;
+  return typeof candidate.openMenu == "function" && "selection" in candidate;
 }
 __name(isDropMenuWindow, "isDropMenuWindow_");

@@ -20,18 +20,18 @@ var Transitions = class Transitions {
   static EASE_OUT_IN_ELASTIC = "easeOutInElastic";
   static LINEAR = "linear";
   static _transitionsByName = null;
-  constructor(...e) {}
-  static getTransition(e) {
+  constructor(...args) {}
+  static getTransition(name) {
     if (Transitions._transitionsByName == null) {
       Transitions.registerDefaults();
     }
-    return Transitions._transitionsByName?.get(e) ?? null;
+    return Transitions._transitionsByName?.get(name) ?? null;
   }
-  static register(e, callback) {
+  static register(name, callback) {
     if (Transitions._transitionsByName == null) {
       Transitions.registerDefaults();
     }
-    Transitions._transitionsByName?.set(e, callback);
+    Transitions._transitionsByName?.set(name, callback);
   }
   static registerDefaults() {
     Transitions._transitionsByName = new Map();
@@ -53,85 +53,85 @@ var Transitions = class Transitions {
     Transitions.register(Transitions.EASE_IN_OUT_BOUNCE, Transitions.easeInOutBounce);
     Transitions.register(Transitions.EASE_OUT_IN_BOUNCE, Transitions.easeOutInBounce);
   }
-  static linear(e) {
-    return e;
+  static linear(ratio) {
+    return ratio;
   }
-  static easeIn(e) {
-    return e * e * e;
+  static easeIn(ratio) {
+    return ratio * ratio * ratio;
   }
-  static easeOut(e) {
-    let t = e - 1;
-    return t * t * t + 1;
+  static easeOut(ratio) {
+    let shifted = ratio - 1;
+    return shifted * shifted * shifted + 1;
   }
-  static easeInOut(e) {
-    return Transitions.easeCombined(Transitions.easeIn, Transitions.easeOut, e);
+  static easeInOut(ratio) {
+    return Transitions.easeCombined(Transitions.easeIn, Transitions.easeOut, ratio);
   }
-  static easeOutIn(e) {
-    return Transitions.easeCombined(Transitions.easeOut, Transitions.easeIn, e);
+  static easeOutIn(ratio) {
+    return Transitions.easeCombined(Transitions.easeOut, Transitions.easeIn, ratio);
   }
-  static easeInBack(e) {
-    return Math.pow(e, 2) * ((1.70158 + 1) * e - 1.70158);
+  static easeInBack(ratio) {
+    return Math.pow(ratio, 2) * ((1.70158 + 1) * ratio - 1.70158);
   }
-  static easeOutBack(e) {
-    let t = e - 1;
-    let r = 1.70158;
-    return Math.pow(t, 2) * ((r + 1) * t + r) + 1;
+  static easeOutBack(ratio) {
+    let shifted = ratio - 1;
+    let overshoot = 1.70158;
+    return Math.pow(shifted, 2) * ((overshoot + 1) * shifted + overshoot) + 1;
   }
-  static easeInOutBack(e) {
-    return Transitions.easeCombined(Transitions.easeInBack, Transitions.easeOutBack, e);
+  static easeInOutBack(ratio) {
+    return Transitions.easeCombined(Transitions.easeInBack, Transitions.easeOutBack, ratio);
   }
-  static easeOutInBack(e) {
-    return Transitions.easeCombined(Transitions.easeOutBack, Transitions.easeInBack, e);
+  static easeOutInBack(ratio) {
+    return Transitions.easeCombined(Transitions.easeOutBack, Transitions.easeInBack, ratio);
   }
-  static easeInElastic(e) {
-    if (e === 0 || e === 1) return e;
-    let t = 0.3;
-    let r = t / 4;
-    let a = e - 1;
-    return -1 * Math.pow(2, 10 * a) * Math.sin(((a - r) * (2 * Math.PI)) / t);
+  static easeInElastic(ratio) {
+    if (ratio === 0 || ratio === 1) return ratio;
+    let period = 0.3;
+    let shift = period / 4;
+    let shifted = ratio - 1;
+    return -1 * Math.pow(2, 10 * shifted) * Math.sin(((shifted - shift) * (2 * Math.PI)) / period);
   }
-  static easeOutElastic(e) {
-    if (e === 0 || e === 1) return e;
-    let t = 0.3;
-    let r = t / 4;
-    return Math.pow(2, -10 * e) * Math.sin(((e - r) * (2 * Math.PI)) / t) + 1;
+  static easeOutElastic(ratio) {
+    if (ratio === 0 || ratio === 1) return ratio;
+    let period = 0.3;
+    let shift = period / 4;
+    return Math.pow(2, -10 * ratio) * Math.sin(((ratio - shift) * (2 * Math.PI)) / period) + 1;
   }
-  static easeInOutElastic(e) {
-    return Transitions.easeCombined(Transitions.easeInElastic, Transitions.easeOutElastic, e);
+  static easeInOutElastic(ratio) {
+    return Transitions.easeCombined(Transitions.easeInElastic, Transitions.easeOutElastic, ratio);
   }
-  static easeOutInElastic(e) {
-    return Transitions.easeCombined(Transitions.easeOutElastic, Transitions.easeInElastic, e);
+  static easeOutInElastic(ratio) {
+    return Transitions.easeCombined(Transitions.easeOutElastic, Transitions.easeInElastic, ratio);
   }
-  static easeInBounce(e) {
-    return 1 - Transitions.easeOutBounce(1 - e);
+  static easeInBounce(ratio) {
+    return 1 - Transitions.easeOutBounce(1 - ratio);
   }
-  static easeOutBounce(e) {
-    let a;
-    if (e < 1 / 2.75) {
-      a = 7.5625 * Math.pow(e, 2);
+  static easeOutBounce(ratio) {
+    let result;
+    if (ratio < 1 / 2.75) {
+      result = 7.5625 * Math.pow(ratio, 2);
     } else {
-      if (e < 2 / 2.75) {
-        e -= 1.5 / 2.75;
-        a = 7.5625 * Math.pow(e, 2) + 0.75;
+      if (ratio < 2 / 2.75) {
+        ratio -= 1.5 / 2.75;
+        result = 7.5625 * Math.pow(ratio, 2) + 0.75;
       } else {
-        if (e < 2.5 / 2.75) {
-          e -= 2.25 / 2.75;
-          a = 7.5625 * Math.pow(e, 2) + 0.9375;
+        if (ratio < 2.5 / 2.75) {
+          ratio -= 2.25 / 2.75;
+          result = 7.5625 * Math.pow(ratio, 2) + 0.9375;
         } else {
-          e -= 2.625 / 2.75;
-          a = 7.5625 * Math.pow(e, 2) + 0.984375;
+          ratio -= 2.625 / 2.75;
+          result = 7.5625 * Math.pow(ratio, 2) + 0.984375;
         }
       }
     }
-    return a;
+    return result;
   }
-  static easeInOutBounce(e) {
-    return Transitions.easeCombined(Transitions.easeInBounce, Transitions.easeOutBounce, e);
+  static easeInOutBounce(ratio) {
+    return Transitions.easeCombined(Transitions.easeInBounce, Transitions.easeOutBounce, ratio);
   }
-  static easeOutInBounce(e) {
-    return Transitions.easeCombined(Transitions.easeOutBounce, Transitions.easeInBounce, e);
+  static easeOutInBounce(ratio) {
+    return Transitions.easeCombined(Transitions.easeOutBounce, Transitions.easeInBounce, ratio);
   }
-  static easeCombined(e, t, r) {
-    return r < 0.5 ? 0.5 * e(r * 2) : 0.5 * t((r - 0.5) * 2) + 0.5;
+  static easeCombined(easeIn, easeOut, ratio) {
+    return ratio < 0.5 ? 0.5 * easeIn(ratio * 2) : 0.5 * easeOut((ratio - 0.5) * 2) + 0.5;
   }
 };

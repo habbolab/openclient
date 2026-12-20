@@ -1,6 +1,6 @@
 var RoomSessionDanceEvent = class RoomSessionDanceEvent extends RoomSessionEvent {
-  constructor(roomSession, userId, danceStyle, s = false, o = false) {
-    super(RoomSessionDanceEvent.DANCE, roomSession, s, o);
+  constructor(roomSession, userId, danceStyle, openLandingPage = false, bubbles = false) {
+    super(RoomSessionDanceEvent.DANCE, roomSession, openLandingPage, bubbles);
     this._userId = userId;
     this._danceStyle = danceStyle;
   }

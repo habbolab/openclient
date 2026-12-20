@@ -1,6 +1,6 @@
 var TraxChannelItem = class {
-  constructor(e, length) {
-    this._id = e;
+  constructor(id, length) {
+    this._id = id;
     this._length = length;
   }
   static {

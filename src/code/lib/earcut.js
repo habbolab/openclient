@@ -1,469 +1,493 @@
-function earcut(i, e, t = 2) {
-  let r = e && e.length;
-  let a = r ? e[0] * t : i.length;
-  let s = linkedList(i, 0, a, t, true);
-  let o = [];
-  if (!s || s.next === s.prev) return o;
-  let d;
-  let c;
-  let f;
-  if (r) {
-    s = eliminateHoles(i, e, s, t);
+function earcut(data, holeIndices, dim = 2) {
+  let hasHoles = holeIndices && holeIndices.length;
+  let outerLen = hasHoles ? holeIndices[0] * dim : data.length;
+  let outerNode = linkedList(data, 0, outerLen, dim, true);
+  let triangles = [];
+  if (!outerNode || outerNode.next === outerNode.prev) return triangles;
+  let minX;
+  let minY;
+  let invSize;
+  if (hasHoles) {
+    outerNode = eliminateHoles(data, holeIndices, outerNode, dim);
   }
-  if (i.length > 80 * t) {
-    d = i[0];
-    c = i[1];
-    let l = d;
-    let b = c;
-    for (let _ = t; _ < a; _ += t) {
-      let u = i[_];
-      let p = i[_ + 1];
-      if (u < d) {
-        d = u;
+  if (data.length > 80 * dim) {
+    minX = data[0];
+    minY = data[1];
+    let maxX = minX;
+    let maxY = minY;
+    for (let offset = dim; offset < outerLen; offset += dim) {
+      let x = data[offset];
+      let y = data[offset + 1];
+      if (x < minX) {
+        minX = x;
       }
-      if (p < c) {
-        c = p;
+      if (y < minY) {
+        minY = y;
       }
-      if (u > l) {
-        l = u;
+      if (x > maxX) {
+        maxX = x;
       }
-      if (p > b) {
-        b = p;
+      if (y > maxY) {
+        maxY = y;
       }
     }
-    f = Math.max(l - d, b - c);
-    f = f !== 0 ? 32767 / f : 0;
+    invSize = Math.max(maxX - minX, maxY - minY);
+    invSize = invSize !== 0 ? 32767 / invSize : 0;
   }
-  earcutLinked(s, o, t, d, c, f, 0);
-  return o;
+  earcutLinked(outerNode, triangles, dim, minX, minY, invSize, 0);
+  return triangles;
 }
-function linkedList(i, e, t, r, a) {
-  let s;
-  if (a === signedArea(i, e, t, r) > 0) for (let o = e; o < t; o += r) s = insertNode((o / r) | 0, i[o], i[o + 1], s);
-  else for (let o = t - r; o >= e; o -= r) s = insertNode((o / r) | 0, i[o], i[o + 1], s);
-  if (s && equals(s, s.next)) {
-    removeNode(s);
-    s = s.next;
+function linkedList(data, start, end, dim, clockwise) {
+  let last;
+  if (clockwise === signedArea(data, start, end, dim) > 0)
+    for (let i = start; i < end; i += dim) last = insertNode((i / dim) | 0, data[i], data[i + 1], last);
+  else for (let i = end - dim; i >= start; i -= dim) last = insertNode((i / dim) | 0, data[i], data[i + 1], last);
+  if (last && equals(last, last.next)) {
+    removeNode(last);
+    last = last.next;
   }
-  return s;
+  return last;
 }
-function filterPoints(i, e) {
-  if (!i) return i;
-  if (!e) {
-    e = i;
+function filterPoints(start, end) {
+  if (!start) return start;
+  if (!end) {
+    end = start;
   }
-  let t = i;
-  let r;
+  let node = start;
+  let again;
   do
-    if (((r = false), !t.steiner && (equals(t, t.next) || area(t.prev, t, t.next) === 0))) {
-      removeNode(t);
-      t = e = t.prev;
-      if (t === t.next) break;
-      r = true;
-    } else t = t.next;
-  while (r || t !== e);
-  return e;
+    if (((again = false), !node.steiner && (equals(node, node.next) || area(node.prev, node, node.next) === 0))) {
+      removeNode(node);
+      node = end = node.prev;
+      if (node === node.next) break;
+      again = true;
+    } else node = node.next;
+  while (again || node !== end);
+  return end;
 }
-function earcutLinked(i, e, t, r, a, s, o) {
-  if (!i) return;
-  if (!o && s) {
-    indexCurve(i, r, a, s);
+function earcutLinked(ear, triangles, dim, minX, minY, invSize, pass) {
+  if (!ear) return;
+  if (!pass && invSize) {
+    indexCurve(ear, minX, minY, invSize);
   }
-  let d = i;
-  for (; i.prev !== i.next;) {
-    let prev = i.prev;
-    let next = i.next;
-    if (s ? isEarHashed(i, r, a, s) : isEar(i)) {
-      e.push(prev.i, i.i, next.i);
-      removeNode(i);
-      i = next.next;
-      d = next.next;
+  let stop = ear;
+  for (; ear.prev !== ear.next;) {
+    let prev = ear.prev;
+    let next = ear.next;
+    if (invSize ? isEarHashed(ear, minX, minY, invSize) : isEar(ear)) {
+      triangles.push(prev.i, ear.i, next.i);
+      removeNode(ear);
+      ear = next.next;
+      stop = next.next;
       continue;
     }
-    i = next;
-    if (i === d) {
-      if (o) {
-        if (o === 1) {
-          i = cureLocalIntersections(filterPoints(i), e);
-          earcutLinked(i, e, t, r, a, s, 2);
+    ear = next;
+    if (ear === stop) {
+      if (pass) {
+        if (pass === 1) {
+          ear = cureLocalIntersections(filterPoints(ear), triangles);
+          earcutLinked(ear, triangles, dim, minX, minY, invSize, 2);
         } else {
-          if (o === 2) {
-            splitEarcut(i, e, t, r, a, s);
+          if (pass === 2) {
+            splitEarcut(ear, triangles, dim, minX, minY, invSize);
           }
         }
       } else {
-        earcutLinked(filterPoints(i), e, t, r, a, s, 1);
+        earcutLinked(filterPoints(ear), triangles, dim, minX, minY, invSize, 1);
       }
       break;
     }
   }
 }
-function isEar(i) {
-  let prev = i.prev;
-  let t = i;
-  let next = i.next;
-  if (area(prev, t, next) >= 0) return false;
-  let a = prev.x;
-  let s = t.x;
-  let o = next.x;
-  let d = prev.y;
-  let c = t.y;
-  let f = next.y;
-  let l = Math.min(a, s, o);
-  let b = Math.min(d, c, f);
-  let _ = Math.max(a, s, o);
-  let u = Math.max(d, c, f);
-  let p = next.next;
-  for (; p !== prev;) {
+function isEar(ear) {
+  let prev = ear.prev;
+  let center = ear;
+  let next = ear.next;
+  if (area(prev, center, next) >= 0) return false;
+  let ax = prev.x;
+  let bx = center.x;
+  let cx = next.x;
+  let ay = prev.y;
+  let by = center.y;
+  let cy = next.y;
+  let minTX = Math.min(ax, bx, cx);
+  let minTY = Math.min(ay, by, cy);
+  let maxTX = Math.max(ax, bx, cx);
+  let maxTY = Math.max(ay, by, cy);
+  let node = next.next;
+  for (; node !== prev;) {
     if (
-      p.x >= l &&
-      p.x <= _ &&
-      p.y >= b &&
-      p.y <= u &&
-      pointInTriangleExceptFirst(a, d, s, c, o, f, p.x, p.y) &&
-      area(p.prev, p, p.next) >= 0
+      node.x >= minTX &&
+      node.x <= maxTX &&
+      node.y >= minTY &&
+      node.y <= maxTY &&
+      pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, node.x, node.y) &&
+      area(node.prev, node, node.next) >= 0
     )
       return false;
-    p = p.next;
+    node = node.next;
   }
   return true;
 }
-function isEarHashed(i, e, t, r) {
-  let prev = i.prev;
-  let s = i;
-  let next = i.next;
-  if (area(prev, s, next) >= 0) return false;
-  let d = prev.x;
-  let c = s.x;
-  let f = next.x;
-  let l = prev.y;
-  let b = s.y;
-  let _ = next.y;
-  let u = Math.min(d, c, f);
-  let p = Math.min(l, b, _);
-  let m = Math.max(d, c, f);
-  let v = Math.max(l, b, _);
-  let w = zOrder(u, p, e, t, r);
-  let I = zOrder(m, v, e, t, r);
-  let C = i.prevZ;
-  let W = i.nextZ;
-  for (; C && C.z >= w && W && W.z <= I;) {
+function isEarHashed(ear, minX, minY, invSize) {
+  let prev = ear.prev;
+  let center = ear;
+  let next = ear.next;
+  if (area(prev, center, next) >= 0) return false;
+  let ax = prev.x;
+  let bx = center.x;
+  let cx = next.x;
+  let ay = prev.y;
+  let by = center.y;
+  let cy = next.y;
+  let minTX = Math.min(ax, bx, cx);
+  let minTY = Math.min(ay, by, cy);
+  let maxTX = Math.max(ax, bx, cx);
+  let maxTY = Math.max(ay, by, cy);
+  let minZ = zOrder(minTX, minTY, minX, minY, invSize);
+  let maxZ = zOrder(maxTX, maxTY, minX, minY, invSize);
+  let prevNode = ear.prevZ;
+  let nextNode = ear.nextZ;
+  for (; prevNode && prevNode.z >= minZ && nextNode && nextNode.z <= maxZ;) {
     if (
-      (C.x >= u &&
-        C.x <= m &&
-        C.y >= p &&
-        C.y <= v &&
-        C !== prev &&
-        C !== next &&
-        pointInTriangleExceptFirst(d, l, c, b, f, _, C.x, C.y) &&
-        area(C.prev, C, C.next) >= 0) ||
-      ((C = C.prevZ),
-      W.x >= u &&
-        W.x <= m &&
-        W.y >= p &&
-        W.y <= v &&
-        W !== prev &&
-        W !== next &&
-        pointInTriangleExceptFirst(d, l, c, b, f, _, W.x, W.y) &&
-        area(W.prev, W, W.next) >= 0)
+      (prevNode.x >= minTX &&
+        prevNode.x <= maxTX &&
+        prevNode.y >= minTY &&
+        prevNode.y <= maxTY &&
+        prevNode !== prev &&
+        prevNode !== next &&
+        pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, prevNode.x, prevNode.y) &&
+        area(prevNode.prev, prevNode, prevNode.next) >= 0) ||
+      ((prevNode = prevNode.prevZ),
+      nextNode.x >= minTX &&
+        nextNode.x <= maxTX &&
+        nextNode.y >= minTY &&
+        nextNode.y <= maxTY &&
+        nextNode !== prev &&
+        nextNode !== next &&
+        pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, nextNode.x, nextNode.y) &&
+        area(nextNode.prev, nextNode, nextNode.next) >= 0)
     )
       return false;
-    W = W.nextZ;
+    nextNode = nextNode.nextZ;
   }
-  for (; C && C.z >= w;) {
+  for (; prevNode && prevNode.z >= minZ;) {
     if (
-      C.x >= u &&
-      C.x <= m &&
-      C.y >= p &&
-      C.y <= v &&
-      C !== prev &&
-      C !== next &&
-      pointInTriangleExceptFirst(d, l, c, b, f, _, C.x, C.y) &&
-      area(C.prev, C, C.next) >= 0
+      prevNode.x >= minTX &&
+      prevNode.x <= maxTX &&
+      prevNode.y >= minTY &&
+      prevNode.y <= maxTY &&
+      prevNode !== prev &&
+      prevNode !== next &&
+      pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, prevNode.x, prevNode.y) &&
+      area(prevNode.prev, prevNode, prevNode.next) >= 0
     )
       return false;
-    C = C.prevZ;
+    prevNode = prevNode.prevZ;
   }
-  for (; W && W.z <= I;) {
+  for (; nextNode && nextNode.z <= maxZ;) {
     if (
-      W.x >= u &&
-      W.x <= m &&
-      W.y >= p &&
-      W.y <= v &&
-      W !== prev &&
-      W !== next &&
-      pointInTriangleExceptFirst(d, l, c, b, f, _, W.x, W.y) &&
-      area(W.prev, W, W.next) >= 0
+      nextNode.x >= minTX &&
+      nextNode.x <= maxTX &&
+      nextNode.y >= minTY &&
+      nextNode.y <= maxTY &&
+      nextNode !== prev &&
+      nextNode !== next &&
+      pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, nextNode.x, nextNode.y) &&
+      area(nextNode.prev, nextNode, nextNode.next) >= 0
     )
       return false;
-    W = W.nextZ;
+    nextNode = nextNode.nextZ;
   }
   return true;
 }
-function cureLocalIntersections(i, e) {
-  let t = i;
+function cureLocalIntersections(start, triangles) {
+  let node = start;
   do {
-    let prev = t.prev;
-    let next = t.next.next;
+    let prev = node.prev;
+    let next = node.next.next;
     if (
       !equals(prev, next) &&
-      intersects(prev, t, t.next, next) &&
+      intersects(prev, node, node.next, next) &&
       locallyInside(prev, next) &&
       locallyInside(next, prev)
     ) {
-      e.push(prev.i, t.i, next.i);
-      removeNode(t);
-      removeNode(t.next);
-      t = i = next;
+      triangles.push(prev.i, node.i, next.i);
+      removeNode(node);
+      removeNode(node.next);
+      node = start = next;
     }
-    t = t.next;
-  } while (t !== i);
-  return filterPoints(t);
+    node = node.next;
+  } while (node !== start);
+  return filterPoints(node);
 }
-function splitEarcut(i, e, t, r, a, s) {
-  let o = i;
+function splitEarcut(start, triangles, dim, minX, minY, invSize) {
+  let node = start;
   do {
-    let d = o.next.next;
-    for (; d !== o.prev;) {
-      if (o.i !== d.i && isValidDiagonal(o, d)) {
-        let c = splitPolygon(o, d);
-        o = filterPoints(o, o.next);
-        c = filterPoints(c, c.next);
-        earcutLinked(o, e, t, r, a, s, 0);
-        earcutLinked(c, e, t, r, a, s, 0);
+    let diagonalEnd = node.next.next;
+    for (; diagonalEnd !== node.prev;) {
+      if (node.i !== diagonalEnd.i && isValidDiagonal(node, diagonalEnd)) {
+        let splitHalf = splitPolygon(node, diagonalEnd);
+        node = filterPoints(node, node.next);
+        splitHalf = filterPoints(splitHalf, splitHalf.next);
+        earcutLinked(node, triangles, dim, minX, minY, invSize, 0);
+        earcutLinked(splitHalf, triangles, dim, minX, minY, invSize, 0);
         return;
       }
-      d = d.next;
+      diagonalEnd = diagonalEnd.next;
     }
-    o = o.next;
-  } while (o !== i);
+    node = node.next;
+  } while (node !== start);
 }
-function eliminateHoles(i, e, t, r) {
-  let a = [];
-  for (let s = 0, length = e.length; s < length; s++) {
-    let d = e[s] * r;
-    let c = s < length - 1 ? e[s + 1] * r : i.length;
-    let f = linkedList(i, d, c, r, false);
-    if (f === f.next) {
-      f.steiner = true;
+function eliminateHoles(i, holeIndices, outerNode, dim) {
+  let queue = [];
+  for (let holeIndex = 0, length = holeIndices.length; holeIndex < length; holeIndex++) {
+    let start = holeIndices[holeIndex] * dim;
+    let end = holeIndex < length - 1 ? holeIndices[holeIndex + 1] * dim : i.length;
+    let list = linkedList(i, start, end, dim, false);
+    if (list === list.next) {
+      list.steiner = true;
     }
-    a.push(getLeftmost(f));
+    queue.push(getLeftmost(list));
   }
-  a.sort(compareXYSlope);
-  for (let i = 0; i < a.length; i++) t = eliminateHole(a[i], t);
-  return t;
+  queue.sort(compareXYSlope);
+  for (let i = 0; i < queue.length; i++) outerNode = eliminateHole(queue[i], outerNode);
+  return outerNode;
 }
-function compareXYSlope(i, e) {
-  let t = i.x - e.x;
-  if (t === 0 && ((t = i.y - e.y), t === 0)) {
-    let r = (i.next.y - i.y) / (i.next.x - i.x);
-    let a = (e.next.y - e.y) / (e.next.x - e.x);
-    t = r - a;
+function compareXYSlope(first, second) {
+  let delta = first.x - second.x;
+  if (delta === 0 && ((delta = first.y - second.y), delta === 0)) {
+    let firstSlope = (first.next.y - first.y) / (first.next.x - first.x);
+    let secondSlope = (second.next.y - second.y) / (second.next.x - second.x);
+    delta = firstSlope - secondSlope;
   }
-  return t;
+  return delta;
 }
-function eliminateHole(i, e) {
-  let holeBridge = findHoleBridge(i, e);
-  if (!holeBridge) return e;
-  let r = splitPolygon(holeBridge, i);
-  filterPoints(r, r.next);
+function eliminateHole(hole, outerNode) {
+  let holeBridge = findHoleBridge(hole, outerNode);
+  if (!holeBridge) return outerNode;
+  let bridgeCopy = splitPolygon(holeBridge, hole);
+  filterPoints(bridgeCopy, bridgeCopy.next);
   return filterPoints(holeBridge, holeBridge.next);
 }
-function findHoleBridge(i, e) {
-  let t = e;
-  let r = i.x;
-  let a = i.y;
-  let s = -1 / 0;
-  let o;
-  if (equals(i, t)) return t;
+function findHoleBridge(hole, outerNode) {
+  let node = outerNode;
+  let hx = hole.x;
+  let hy = hole.y;
+  let qx = -1 / 0;
+  let bridge;
+  if (equals(hole, node)) return node;
   do {
-    if (equals(i, t.next)) return t.next;
-    if (a <= t.y && a >= t.next.y && t.next.y !== t.y) {
-      let b = t.x + ((a - t.y) * (t.next.x - t.x)) / (t.next.y - t.y);
-      if (b <= r && b > s && ((s = b), (o = t.x < t.next.x ? t : t.next), b === r)) return o;
+    if (equals(hole, node.next)) return node.next;
+    if (hy <= node.y && hy >= node.next.y && node.next.y !== node.y) {
+      let b = node.x + ((hy - node.y) * (node.next.x - node.x)) / (node.next.y - node.y);
+      if (b <= hx && b > qx && ((qx = b), (bridge = node.x < node.next.x ? node : node.next), b === hx)) return bridge;
     }
-    t = t.next;
-  } while (t !== e);
-  if (!o) return null;
-  let d = o;
-  let c = o.x;
-  let f = o.y;
-  let l = 1 / 0;
-  t = o;
+    node = node.next;
+  } while (node !== outerNode);
+  if (!bridge) return null;
+  let stop = bridge;
+  let mx = bridge.x;
+  let my = bridge.y;
+  let tanMin = 1 / 0;
+  node = bridge;
   do {
-    if (r >= t.x && t.x >= c && r !== t.x && pointInTriangle(a < f ? r : s, a, c, f, a < f ? s : r, a, t.x, t.y)) {
-      let b = Math.abs(a - t.y) / (r - t.x);
-      if (locallyInside(t, i) && (b < l || (b === l && (t.x > o.x || (t.x === o.x && sectorContainsSector(o, t)))))) {
-        o = t;
-        l = b;
+    if (
+      hx >= node.x &&
+      node.x >= mx &&
+      hx !== node.x &&
+      pointInTriangle(hy < my ? hx : qx, hy, mx, my, hy < my ? qx : hx, hy, node.x, node.y)
+    ) {
+      let b = Math.abs(hy - node.y) / (hx - node.x);
+      if (
+        locallyInside(node, hole) &&
+        (b < tanMin ||
+          (b === tanMin && (node.x > bridge.x || (node.x === bridge.x && sectorContainsSector(bridge, node)))))
+      ) {
+        bridge = node;
+        tanMin = b;
       }
     }
-    t = t.next;
-  } while (t !== d);
-  return o;
+    node = node.next;
+  } while (node !== stop);
+  return bridge;
 }
-function sectorContainsSector(i, e) {
-  return area(i.prev, i, e.prev) < 0 && area(e.next, i, i.next) < 0;
+function sectorContainsSector(first, second) {
+  return area(first.prev, first, second.prev) < 0 && area(second.next, first, first.next) < 0;
 }
-function indexCurve(i, e, t, r) {
-  let a = i;
+function indexCurve(start, minX, minY, invSize) {
+  let node = start;
   do {
-    if (a.z === 0) {
-      a.z = zOrder(a.x, a.y, e, t, r);
+    if (node.z === 0) {
+      node.z = zOrder(node.x, node.y, minX, minY, invSize);
     }
-    a.prevZ = a.prev;
-    a.nextZ = a.next;
-    a = a.next;
-  } while (a !== i);
-  a.prevZ.nextZ = null;
-  a.prevZ = null;
-  sortLinked(a);
+    node.prevZ = node.prev;
+    node.nextZ = node.next;
+    node = node.next;
+  } while (node !== start);
+  node.prevZ.nextZ = null;
+  node.prevZ = null;
+  sortLinked(node);
 }
-function sortLinked(i) {
-  let e;
-  let t = 1;
+function sortLinked(list) {
+  let numMerges;
+  let inSize = 1;
   do {
-    let r = i;
-    let a;
-    i = null;
-    let s = null;
-    for (e = 0; r;) {
-      e++;
-      let o = r;
-      let d = 0;
-      for (let f = 0; f < t && (d++, (o = o.nextZ), !!o); f++);
-      let c = t;
-      for (; d > 0 || (c > 0 && o);) {
-        if (d !== 0 && (c === 0 || !o || r.z <= o.z)) {
-          a = r;
-          r = r.nextZ;
-          d--;
+    let leftNode = list;
+    let selected;
+    list = null;
+    let tail = null;
+    for (numMerges = 0; leftNode;) {
+      numMerges++;
+      let rightNode = leftNode;
+      let leftSize = 0;
+      for (let step = 0; step < inSize && (leftSize++, (rightNode = rightNode.nextZ), !!rightNode); step++);
+      let rightSize = inSize;
+      for (; leftSize > 0 || (rightSize > 0 && rightNode);) {
+        if (leftSize !== 0 && (rightSize === 0 || !rightNode || leftNode.z <= rightNode.z)) {
+          selected = leftNode;
+          leftNode = leftNode.nextZ;
+          leftSize--;
         } else {
-          a = o;
-          o = o.nextZ;
-          c--;
+          selected = rightNode;
+          rightNode = rightNode.nextZ;
+          rightSize--;
         }
-        if (s) {
-          s.nextZ = a;
+        if (tail) {
+          tail.nextZ = selected;
         } else {
-          i = a;
+          list = selected;
         }
-        a.prevZ = s;
-        s = a;
+        selected.prevZ = tail;
+        tail = selected;
       }
-      r = o;
+      leftNode = rightNode;
     }
-    s.nextZ = null;
-    t *= 2;
-  } while (e > 1);
-  return i;
+    tail.nextZ = null;
+    inSize *= 2;
+  } while (numMerges > 1);
+  return list;
 }
-function zOrder(i, e, t, r, a) {
-  i = ((i - t) * a) | 0;
-  e = ((e - r) * a) | 0;
-  i = (i | (i << 8)) & 16711935;
-  i = (i | (i << 4)) & 252645135;
-  i = (i | (i << 2)) & 858993459;
-  i = (i | (i << 1)) & 1431655765;
-  e = (e | (e << 8)) & 16711935;
-  e = (e | (e << 4)) & 252645135;
-  e = (e | (e << 2)) & 858993459;
-  e = (e | (e << 1)) & 1431655765;
-  return i | (e << 1);
+function zOrder(x, y, minX, minY, invSize) {
+  x = ((x - minX) * invSize) | 0;
+  y = ((y - minY) * invSize) | 0;
+  x = (x | (x << 8)) & 16711935;
+  x = (x | (x << 4)) & 252645135;
+  x = (x | (x << 2)) & 858993459;
+  x = (x | (x << 1)) & 1431655765;
+  y = (y | (y << 8)) & 16711935;
+  y = (y | (y << 4)) & 252645135;
+  y = (y | (y << 2)) & 858993459;
+  y = (y | (y << 1)) & 1431655765;
+  return x | (y << 1);
 }
-function getLeftmost(i) {
-  let e = i;
-  let t = i;
+function getLeftmost(start) {
+  let node = start;
+  let leftmost = start;
   do {
-    if (e.x < t.x || (e.x === t.x && e.y < t.y)) {
-      t = e;
+    if (node.x < leftmost.x || (node.x === leftmost.x && node.y < leftmost.y)) {
+      leftmost = node;
     }
-    e = e.next;
-  } while (e !== i);
-  return t;
+    node = node.next;
+  } while (node !== start);
+  return leftmost;
 }
-function pointInTriangle(i, e, t, r, a, s, o, d) {
+function pointInTriangle(ax, ay, bx, by, cx, cy, px, py) {
   return (
-    (a - o) * (e - d) >= (i - o) * (s - d) &&
-    (i - o) * (r - d) >= (t - o) * (e - d) &&
-    (t - o) * (s - d) >= (a - o) * (r - d)
+    (cx - px) * (ay - py) >= (ax - px) * (cy - py) &&
+    (ax - px) * (by - py) >= (bx - px) * (ay - py) &&
+    (bx - px) * (cy - py) >= (cx - px) * (by - py)
   );
 }
-function pointInTriangleExceptFirst(i, e, t, r, a, s, o, d) {
-  return !(i === o && e === d) && pointInTriangle(i, e, t, r, a, s, o, d);
+function pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, px, py) {
+  return !(ax === px && ay === py) && pointInTriangle(ax, ay, bx, by, cx, cy, px, py);
 }
-function isValidDiagonal(i, e) {
+function isValidDiagonal(first, second) {
   return (
-    i.next.i !== e.i &&
-    i.prev.i !== e.i &&
-    !intersectsPolygon(i, e) &&
-    ((locallyInside(i, e) &&
-      locallyInside(e, i) &&
-      middleInside(i, e) &&
-      (area(i.prev, i, e.prev) || area(i, e.prev, e))) ||
-      (equals(i, e) && area(i.prev, i, i.next) > 0 && area(e.prev, e, e.next) > 0))
+    first.next.i !== second.i &&
+    first.prev.i !== second.i &&
+    !intersectsPolygon(first, second) &&
+    ((locallyInside(first, second) &&
+      locallyInside(second, first) &&
+      middleInside(first, second) &&
+      (area(first.prev, first, second.prev) || area(first, second.prev, second))) ||
+      (equals(first, second) && area(first.prev, first, first.next) > 0 && area(second.prev, second, second.next) > 0))
   );
 }
-function area(i, e, t) {
-  return (e.y - i.y) * (t.x - e.x) - (e.x - i.x) * (t.y - e.y);
+function area(first, second, third) {
+  return (second.y - first.y) * (third.x - second.x) - (second.x - first.x) * (third.y - second.y);
 }
-function equals(i, e) {
-  return i.x === e.x && i.y === e.y;
+function equals(first, second) {
+  return first.x === second.x && first.y === second.y;
 }
-function intersects(i, e, t, r) {
-  let a = sign(area(i, e, t));
-  let s = sign(area(i, e, r));
-  let o = sign(area(t, r, i));
-  let d = sign(area(t, r, e));
+function intersects(firstStart, firstEnd, secondStart, secondEnd) {
+  let orientation1 = sign(area(firstStart, firstEnd, secondStart));
+  let orientation2 = sign(area(firstStart, firstEnd, secondEnd));
+  let orientation3 = sign(area(secondStart, secondEnd, firstStart));
+  let orientation4 = sign(area(secondStart, secondEnd, firstEnd));
   return !!(
-    (a !== s && o !== d) ||
-    (a === 0 && onSegment(i, t, e)) ||
-    (s === 0 && onSegment(i, r, e)) ||
-    (o === 0 && onSegment(t, i, r)) ||
-    (d === 0 && onSegment(t, e, r))
+    (orientation1 !== orientation2 && orientation3 !== orientation4) ||
+    (orientation1 === 0 && onSegment(firstStart, secondStart, firstEnd)) ||
+    (orientation2 === 0 && onSegment(firstStart, secondEnd, firstEnd)) ||
+    (orientation3 === 0 && onSegment(secondStart, firstStart, secondEnd)) ||
+    (orientation4 === 0 && onSegment(secondStart, firstEnd, secondEnd))
   );
 }
-function onSegment(i, e, t) {
+function onSegment(start, point, end) {
   return (
-    e.x <= Math.max(i.x, t.x) && e.x >= Math.min(i.x, t.x) && e.y <= Math.max(i.y, t.y) && e.y >= Math.min(i.y, t.y)
+    point.x <= Math.max(start.x, end.x) &&
+    point.x >= Math.min(start.x, end.x) &&
+    point.y <= Math.max(start.y, end.y) &&
+    point.y >= Math.min(start.y, end.y)
   );
 }
-function sign(i) {
-  return i > 0 ? 1 : i < 0 ? -1 : 0;
+function sign(value) {
+  return value > 0 ? 1 : value < 0 ? -1 : 0;
 }
-function intersectsPolygon(i, e) {
-  let t = i;
+function intersectsPolygon(first, second) {
+  let node = first;
   do {
-    if (t.i !== i.i && t.next.i !== i.i && t.i !== e.i && t.next.i !== e.i && intersects(t, t.next, i, e)) return true;
-    t = t.next;
-  } while (t !== i);
+    if (
+      node.i !== first.i &&
+      node.next.i !== first.i &&
+      node.i !== second.i &&
+      node.next.i !== second.i &&
+      intersects(node, node.next, first, second)
+    )
+      return true;
+    node = node.next;
+  } while (node !== first);
   return false;
 }
-function locallyInside(i, e) {
-  return area(i.prev, i, i.next) < 0
-    ? area(i, e, i.next) >= 0 && area(i, i.prev, e) >= 0
-    : area(i, e, i.prev) < 0 || area(i, i.next, e) < 0;
+function locallyInside(first, second) {
+  return area(first.prev, first, first.next) < 0
+    ? area(first, second, first.next) >= 0 && area(first, first.prev, second) >= 0
+    : area(first, second, first.prev) < 0 || area(first, first.next, second) < 0;
 }
-function middleInside(i, e) {
-  let t = i;
-  let r = false;
-  let a = (i.x + e.x) / 2;
-  let s = (i.y + e.y) / 2;
+function middleInside(first, second) {
+  let node = first;
+  let inside = false;
+  let midX = (first.x + second.x) / 2;
+  let midY = (first.y + second.y) / 2;
   do {
-    if (t.y > s != t.next.y > s && t.next.y !== t.y && a < ((t.next.x - t.x) * (s - t.y)) / (t.next.y - t.y) + t.x) {
-      r = !r;
+    if (
+      node.y > midY != node.next.y > midY &&
+      node.next.y !== node.y &&
+      midX < ((node.next.x - node.x) * (midY - node.y)) / (node.next.y - node.y) + node.x
+    ) {
+      inside = !inside;
     }
-    t = t.next;
-  } while (t !== i);
-  return r;
+    node = node.next;
+  } while (node !== first);
+  return inside;
 }
-function splitPolygon(i, e) {
-  let node = createNode(i.i, i.x, i.y);
-  let node2 = createNode(e.i, e.x, e.y);
-  let next = i.next;
-  let prev = e.prev;
-  i.next = e;
-  e.prev = i;
+function splitPolygon(first, second) {
+  let node = createNode(first.i, first.x, first.y);
+  let node2 = createNode(second.i, second.x, second.y);
+  let next = first.next;
+  let prev = second.prev;
+  first.next = second;
+  second.prev = first;
   node.next = next;
   next.prev = node;
   node2.next = node;
@@ -472,39 +496,39 @@ function splitPolygon(i, e) {
   node2.prev = prev;
   return node2;
 }
-function insertNode(i, e, t, r) {
-  let node = createNode(i, e, t);
-  if (r) {
-    node.next = r.next;
-    node.prev = r;
-    r.next.prev = node;
-    r.next = node;
+function insertNode(index, x, y, last) {
+  let node = createNode(index, x, y);
+  if (last) {
+    node.next = last.next;
+    node.prev = last;
+    last.next.prev = node;
+    last.next = node;
   } else {
     node.prev = node;
     node.next = node;
   }
   return node;
 }
-function removeNode(i) {
-  i.next.prev = i.prev;
-  i.prev.next = i.next;
-  if (i.prevZ) {
-    i.prevZ.nextZ = i.nextZ;
+function removeNode(node) {
+  node.next.prev = node.prev;
+  node.prev.next = node.next;
+  if (node.prevZ) {
+    node.prevZ.nextZ = node.nextZ;
   }
-  if (i.nextZ) {
-    i.nextZ.prevZ = i.prevZ;
+  if (node.nextZ) {
+    node.nextZ.prevZ = node.prevZ;
   }
 }
-function createNode(i, e, t) {
-  return { i, x: e, y: t, prev: null, next: null, z: 0, prevZ: null, nextZ: null, steiner: false };
+function createNode(index, x, y) {
+  return { i: index, x, y, prev: null, next: null, z: 0, prevZ: null, nextZ: null, steiner: false };
 }
-function signedArea(i, e, t, r) {
-  let a = 0;
-  for (let s = e, o = t - r; s < t; s += r) {
-    a += (i[o] - i[s]) * (i[s + 1] + i[o + 1]);
-    o = s;
+function signedArea(data, start, end, dim) {
+  let sum = 0;
+  for (let index = start, previousIndex = end - dim; index < end; index += dim) {
+    sum += (data[previousIndex] - data[index]) * (data[index + 1] + data[previousIndex + 1]);
+    previousIndex = index;
   }
-  return a;
+  return sum;
 }
 var initEarcut = __esm(() => {
   "use strict";

@@ -17,15 +17,15 @@ var QuestAnimation = class {
   dispose() {
     this._canvas = null;
     if (this._sprites != null) {
-      for (let e of this._sprites) e.dispose();
+      for (let sprite of this._sprites) sprite.dispose();
       this._sprites = null;
     }
   }
   get disposed() {
     return this._canvas == null;
   }
-  addObject(e) {
-    this._sprites?.push(e);
+  addObject(sprite) {
+    this._sprites?.push(sprite);
   }
   stop() {
     this._playing = false;
@@ -36,15 +36,15 @@ var QuestAnimation = class {
   restart() {
     this._elapsedAnimationMsecs = 0;
     this._playing = true;
-    for (let e of this._sprites ?? []) e.onAnimationStart();
+    for (let sprite of this._sprites ?? []) sprite.onAnimationStart();
     this.draw();
     if (this._canvas != null) {
       this._canvas.visible = true;
     }
   }
-  update(e) {
+  update(elapsedMsecs) {
     if (this._playing) {
-      this._elapsedAnimationMsecs += e;
+      this._elapsedAnimationMsecs += elapsedMsecs;
       this.draw();
     }
   }
@@ -53,18 +53,18 @@ var QuestAnimation = class {
     let bitmap = canvas?.bitmap;
     if (canvas == null || bitmap == null) return;
     bitmap.fillRect(bitmap.rect, 0);
-    let r = false;
+    let stillPlaying = false;
     if (this._playing) {
-      for (let a of this._sprites ?? [])
-        if (!a.isFinished(this._elapsedAnimationMsecs)) {
-          r = true;
-          let bitmap2 = a.getBitmap(this._elapsedAnimationMsecs);
+      for (let sprite of this._sprites ?? [])
+        if (!sprite.isFinished(this._elapsedAnimationMsecs)) {
+          stillPlaying = true;
+          let bitmap2 = sprite.getBitmap(this._elapsedAnimationMsecs);
           if (bitmap2 != null) {
-            bitmap.copyPixels(bitmap2, bitmap2.rect, a.getPosition(this._elapsedAnimationMsecs));
+            bitmap.copyPixels(bitmap2, bitmap2.rect, sprite.getPosition(this._elapsedAnimationMsecs));
           }
         }
     }
     canvas.invalidate();
-    this._playing = r;
+    this._playing = stillPlaying;
   }
 };

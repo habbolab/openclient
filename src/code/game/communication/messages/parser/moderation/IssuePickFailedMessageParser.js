@@ -22,10 +22,27 @@ var IssuePickFailedMessageParser = class {
     this._issues = [];
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) {
-      let a = wrapper.readInteger();
-      let s = wrapper.readInteger();
-      let o = wrapper.readString();
-      let issueMessageData = new IssueMessageData(a, 0, 0, 0, 0, 0, 0, 0, null, 0, null, s, o, null, 0, []);
+      let issueId = wrapper.readInteger();
+      let pickerUserId = wrapper.readInteger();
+      let pickerUserName = wrapper.readString();
+      let issueMessageData = new IssueMessageData(
+        issueId,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        null,
+        0,
+        null,
+        pickerUserId,
+        pickerUserName,
+        null,
+        0,
+        [],
+      );
       this._issues.push(issueMessageData);
     }
     this._retryEnabled = wrapper.readBoolean();

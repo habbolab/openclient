@@ -9,11 +9,11 @@ var VariableLeaderboardColumnRowPreset = class VariableLeaderboardColumnRowPrese
   _columnWidthDropdown;
   _row;
   _refreshing = false;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e, onChange) {
-    this._index = e | 0;
+  setupPreset(index, onChange) {
+    this._index = index | 0;
     this._onChange = onChange;
     let presetManager = this._presetManager;
     this._typePicker = presetManager.createDropdown(new DropdownParam("", [], (event) => this.onTypeChanged(event)));
@@ -45,10 +45,10 @@ var VariableLeaderboardColumnRowPreset = class VariableLeaderboardColumnRowPrese
       true,
     );
   }
-  initialize(variableLeaderboardColumnData, t, r) {
+  initialize(variableLeaderboardColumnData, typeOptions, typeLocked) {
     this._refreshing = true;
-    this._typePicker.reinit(t, variableLeaderboardColumnData.type);
-    this._typePicker.disabled = !!r;
+    this._typePicker.reinit(typeOptions, variableLeaderboardColumnData.type);
+    this._typePicker.disabled = !!typeLocked;
     this._labelInput.text = variableLeaderboardColumnData.label;
     this._columnWidthDropdown.reinit(
       VariableLeaderboardColumnRowPreset.widthOptions(),
@@ -56,10 +56,10 @@ var VariableLeaderboardColumnRowPreset = class VariableLeaderboardColumnRowPrese
     );
     this._refreshing = false;
   }
-  refreshTypeOptions(e, t) {
+  refreshTypeOptions(typeOptions, typeLocked) {
     this._refreshing = true;
-    this._typePicker.reinit(e, this._typePicker.selectedId);
-    this._typePicker.disabled = !!t;
+    this._typePicker.reinit(typeOptions, this._typePicker.selectedId);
+    this._typePicker.disabled = !!typeLocked;
     this._refreshing = false;
   }
   get column() {
@@ -74,17 +74,17 @@ var VariableLeaderboardColumnRowPreset = class VariableLeaderboardColumnRowPrese
   get label() {
     return this._labelInput.text;
   }
-  set label(e) {
+  set label(label) {
     this._refreshing = true;
-    this._labelInput.text = e;
+    this._labelInput.text = label;
     this._refreshing = false;
   }
   get width() {
     return this._columnWidthDropdown.selectedId;
   }
-  set width(e) {
+  set width(width) {
     this._refreshing = true;
-    this._columnWidthDropdown.selectedId = e | 0;
+    this._columnWidthDropdown.selectedId = width | 0;
     this._refreshing = false;
   }
   onTypeChanged(expandableDropdownOption) {
@@ -122,9 +122,9 @@ var VariableLeaderboardColumnRowPreset = class VariableLeaderboardColumnRowPrese
       ),
     ];
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._row.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._row.resizeToWidth(width);
   }
   get window() {
     return this._row.window;

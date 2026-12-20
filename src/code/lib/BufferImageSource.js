@@ -9,28 +9,28 @@ var initBufferImageSource = __esm(() => {
     static {
       __name(this, "BufferImageSource");
     }
-    constructor(e) {
-      let depth = e.depth ?? e.arrayLayerCount ?? 1;
-      let resource = e.resource || new Float32Array(e.width * e.height * depth * 4);
-      let a = e.format;
-      if (!a) {
+    constructor(options) {
+      let depth = options.depth ?? options.arrayLayerCount ?? 1;
+      let resource = options.resource || new Float32Array(options.width * options.height * depth * 4);
+      let format = options.format;
+      if (!format) {
         if (resource instanceof Float32Array) {
-          a = "rgba32float";
+          format = "rgba32float";
         } else {
           if (resource instanceof Int32Array || resource instanceof Uint32Array) {
-            a = "rgba32uint";
+            format = "rgba32uint";
           } else {
             if (resource instanceof Int16Array || resource instanceof Uint16Array) {
-              a = "rgba16uint";
+              format = "rgba16uint";
             } else {
               resource instanceof Int8Array;
-              a = "bgra8unorm";
+              format = "bgra8unorm";
             }
           }
         }
       }
-      let s = isIntegerFormat(a) || depth > 1;
-      super({ ...(s && { alphaMode: "no-premultiply-alpha" }), ...e, resource, format: a });
+      let noPremultiply = isIntegerFormat(format) || depth > 1;
+      super({ ...(noPremultiply && { alphaMode: "no-premultiply-alpha" }), ...options, resource, format });
       this.uploadMethodId = "buffer";
       this._updateStart = 0;
       this._updateEnd = 1 / 0;
@@ -44,16 +44,16 @@ var initBufferImageSource = __esm(() => {
       this._updateStart = 0;
       this._updateEnd = 1 / 0;
     }
-    static test(e) {
+    static test(resource) {
       return (
-        e instanceof Int8Array ||
-        e instanceof Uint8Array ||
-        e instanceof Uint8ClampedArray ||
-        e instanceof Int16Array ||
-        e instanceof Uint16Array ||
-        e instanceof Int32Array ||
-        e instanceof Uint32Array ||
-        e instanceof Float32Array
+        resource instanceof Int8Array ||
+        resource instanceof Uint8Array ||
+        resource instanceof Uint8ClampedArray ||
+        resource instanceof Int16Array ||
+        resource instanceof Uint16Array ||
+        resource instanceof Int32Array ||
+        resource instanceof Uint32Array ||
+        resource instanceof Float32Array
       );
     }
   };

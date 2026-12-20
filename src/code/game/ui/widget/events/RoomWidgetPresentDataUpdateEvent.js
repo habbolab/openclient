@@ -1,17 +1,17 @@
 var RoomWidgetPresentDataUpdateEvent = class extends RoomWidgetUpdateEvent {
   constructor(
-    t,
+    type,
     objectId,
     text,
     controller = false,
     iconBitmapData = null,
     purchaserName = null,
     purchaserFigure = null,
-    f = false,
-    l = false,
+    bubbles = false,
+    cancelable = false,
     trustedSender = false,
   ) {
-    super(t, f, l);
+    super(type, bubbles, cancelable);
     this._objectId = objectId;
     this._text = text;
     this._controller = controller;

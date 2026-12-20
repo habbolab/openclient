@@ -2,15 +2,15 @@ var Clear;
 var initClear = __esm(() => {
   "use strict";
 
-  Clear = ((i) => {
-    i[(i.NONE = 0)] = "NONE";
-    i[(i.COLOR = 16384)] = "COLOR";
-    i[(i.STENCIL = 1024)] = "STENCIL";
-    i[(i.DEPTH = 256)] = "DEPTH";
-    i[(i.COLOR_DEPTH = 16640)] = "COLOR_DEPTH";
-    i[(i.COLOR_STENCIL = 17408)] = "COLOR_STENCIL";
-    i[(i.DEPTH_STENCIL = 1280)] = "DEPTH_STENCIL";
-    i[(i.ALL = 17664)] = "ALL";
-    return i;
+  Clear = ((enumObject) => {
+    enumObject[(enumObject.NONE = 0)] = "NONE";
+    enumObject[(enumObject.COLOR = 16384)] = "COLOR";
+    enumObject[(enumObject.STENCIL = 1024)] = "STENCIL";
+    enumObject[(enumObject.DEPTH = 256)] = "DEPTH";
+    enumObject[(enumObject.COLOR_DEPTH = 16640)] = "COLOR_DEPTH";
+    enumObject[(enumObject.COLOR_STENCIL = 17408)] = "COLOR_STENCIL";
+    enumObject[(enumObject.DEPTH_STENCIL = 1280)] = "DEPTH_STENCIL";
+    enumObject[(enumObject.ALL = 17664)] = "ALL";
+    return enumObject;
   })(Clear || {});
 });

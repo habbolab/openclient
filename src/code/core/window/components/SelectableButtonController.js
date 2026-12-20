@@ -6,18 +6,18 @@ var SelectableButtonController = class extends ButtonController {
     return this;
   }
   get selector() {
-    let e = this.parent;
-    for (; e != null;) {
-      if (isSelectorWindowForSelectableButton(e)) return e;
-      e = e.parent;
+    let ancestor = this.parent;
+    for (; ancestor != null;) {
+      if (isSelectorWindowForSelectableButton(ancestor)) return ancestor;
+      ancestor = ancestor.parent;
     }
     return null;
   }
   get isSelected() {
     return this._selectableSelf.testStateFlag(WindowState.WINDOW_STATE_SELECTED);
   }
-  set isSelected(e) {
-    this._selectableSelf.setStateFlag(WindowState.WINDOW_STATE_SELECTED, e);
+  set isSelected(isSelected) {
+    this._selectableSelf.setStateFlag(WindowState.WINDOW_STATE_SELECTED, isSelected);
   }
   update(windowController, windowEvent) {
     if (
@@ -25,46 +25,46 @@ var SelectableButtonController = class extends ButtonController {
       this.parent != null &&
       !isSelectorWindowForSelectableButton(this.parent)
     ) {
-      let r = this.parent.parent;
-      let a = this;
-      for (; r != null;) {
-        if (isSelectorWindowForSelectableButton(r)) {
-          let s = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_CHILD_ACTIVATED, a, null);
-          r.update(this, s);
-          s.recycle();
+      let ancestor = this.parent.parent;
+      let selectable = this;
+      for (; ancestor != null;) {
+        if (isSelectorWindowForSelectableButton(ancestor)) {
+          let activatedEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_CHILD_ACTIVATED, selectable, null);
+          ancestor.update(this, activatedEvent);
+          activatedEvent.recycle();
           break;
         }
-        r = r.parent;
+        ancestor = ancestor.parent;
       }
     }
     return super.update(windowController, windowEvent);
   }
   select() {
     if (this._selectableSelf.getStateFlag(WindowState.WINDOW_STATE_SELECTED)) return true;
-    let e = this;
-    let t = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_SELECT, e, null, true);
-    this.update(this, t);
-    return t.isDefaultPrevented()
-      ? (t.recycle(), false)
-      : (t.recycle(),
+    let selectable = this;
+    let windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_SELECT, selectable, null, true);
+    this.update(this, windowEvent);
+    return windowEvent.isDefaultPrevented()
+      ? (windowEvent.recycle(), false)
+      : (windowEvent.recycle(),
         this._selectableSelf.setStateFlag(WindowState.WINDOW_STATE_SELECTED, true),
-        (t = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_SELECTED, e, null)),
-        this.update(this, t),
-        t.recycle(),
+        (windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_SELECTED, selectable, null)),
+        this.update(this, windowEvent),
+        windowEvent.recycle(),
         true);
   }
   unselect() {
     if (!this._selectableSelf.getStateFlag(WindowState.WINDOW_STATE_SELECTED)) return true;
-    let e = this;
-    let t = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_UNSELECT, e, null, true);
-    this.update(this, t);
-    return t.isDefaultPrevented()
-      ? (t.recycle(), false)
-      : (t.recycle(),
+    let selectable = this;
+    let windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_UNSELECT, selectable, null, true);
+    this.update(this, windowEvent);
+    return windowEvent.isDefaultPrevented()
+      ? (windowEvent.recycle(), false)
+      : (windowEvent.recycle(),
         this._selectableSelf.setStateFlag(WindowState.WINDOW_STATE_SELECTED, false),
-        (t = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_UNSELECTED, e, null)),
-        this.update(this, t),
-        t.recycle(),
+        (windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_UNSELECTED, selectable, null)),
+        this.update(this, windowEvent),
+        windowEvent.recycle(),
         true);
   }
 };

@@ -8,54 +8,54 @@ var ByteArray = class ByteArray {
   position = 0;
   endian = "bigEndian";
   objectEncoding = 0;
-  constructor(e) {
+  constructor(source) {
     this._bytes = new Uint8Array(0);
     this._length = 0;
-    if (e == null) return;
-    if (e instanceof Uint8Array) {
-      this._bytes = e.slice();
-      this._length = e.length;
+    if (source == null) return;
+    if (source instanceof Uint8Array) {
+      this._bytes = source.slice();
+      this._length = source.length;
       return;
     }
-    if (isByteTypedArray(e)) {
-      let uint8Array = new Uint8Array(e.buffer, e.byteOffset, e.byteLength);
+    if (isByteTypedArray(source)) {
+      let uint8Array = new Uint8Array(source.buffer, source.byteOffset, source.byteLength);
       this._bytes = uint8Array.slice();
       this._length = uint8Array.length;
       return;
     }
-    if (isArrayLike(e)) {
-      let r = toNonNegativeInt(Number(e.length ?? 0));
-      let uint8Array = new Uint8Array(r);
-      for (let i = 0; i < r; i++) uint8Array[i] = clampByte(Number(e[i] ?? 0));
+    if (isArrayLike(source)) {
+      let arrayLength = toNonNegativeInt(Number(source.length ?? 0));
+      let uint8Array = new Uint8Array(arrayLength);
+      for (let i = 0; i < arrayLength; i++) uint8Array[i] = clampByte(Number(source[i] ?? 0));
       this._bytes = uint8Array;
       this._length = uint8Array.length;
       return;
     }
-    let t = Array.from(e, (r) => clampByte(Number(r)));
-    this._bytes = Uint8Array.from(t);
+    let clampedBytes = Array.from(source, (byte) => clampByte(Number(byte)));
+    this._bytes = Uint8Array.from(clampedBytes);
     this._length = this._bytes.length;
   }
-  static fromBytesCopy(e) {
-    return ByteArray.createFromBytes(e, true);
+  static fromBytesCopy(bytes) {
+    return ByteArray.createFromBytes(bytes, true);
   }
-  static wrapBytes(e) {
-    return ByteArray.createFromBytes(e, false);
+  static wrapBytes(bytes) {
+    return ByteArray.createFromBytes(bytes, false);
   }
-  static fromUTF8String(e) {
-    return ByteArray.createFromBytes(utf8Encoder.encode(e), false);
+  static fromUTF8String(text) {
+    return ByteArray.createFromBytes(utf8Encoder.encode(text), false);
   }
   get length() {
     return this._length;
   }
-  set length(e) {
-    let t = toNonNegativeInt(e);
-    if (t > this._length) {
-      this.ensureCapacity(t);
-      this._bytes.fill(0, this._length, t);
+  set length(value) {
+    let newLength = toNonNegativeInt(value);
+    if (newLength > this._length) {
+      this.ensureCapacity(newLength);
+      this._bytes.fill(0, this._length, newLength);
     }
-    this._length = t;
-    if (this.position > t) {
-      this.position = t;
+    this._length = newLength;
+    if (this.position > newLength) {
+      this.position = newLength;
     }
   }
   get bytesAvailable() {
@@ -64,12 +64,12 @@ var ByteArray = class ByteArray {
   [Symbol.iterator]() {
     return this.getBytesView()[Symbol.iterator]();
   }
-  push(...e) {
+  push(...values) {
     let length = this._length;
-    let length2 = e.length;
+    let length2 = values.length;
     if (length2 === 0) return this._length;
     this.ensureCapacity(length + length2);
-    for (let i = 0; i < length2; i++) this._bytes[length + i] = clampByte(e[i] ?? 0);
+    for (let i = 0; i < length2; i++) this._bytes[length + i] = clampByte(values[i] ?? 0);
     this._length = length + length2;
     return this._length;
   }
@@ -89,9 +89,9 @@ var ByteArray = class ByteArray {
     return (this.readUnsignedByte() << 24) >> 24;
   }
   readUnsignedByte() {
-    let e = this._bytes[this.position] ?? 0;
+    let value = this._bytes[this.position] ?? 0;
     this.position += 1;
-    return e;
+    return value;
   }
   readBoolean() {
     return this.readUnsignedByte() !== 0;
@@ -117,154 +117,161 @@ var ByteArray = class ByteArray {
   readUTF() {
     return this.readUTFBytes(this.readShort() & 65535);
   }
-  readUTFBytes(e = this.bytesAvailable) {
-    return utf8Decoder.decode(this.readBytesView(clampToRange(e, this.bytesAvailable)));
+  readUTFBytes(byteCount = this.bytesAvailable) {
+    return utf8Decoder.decode(this.readBytesView(clampToRange(byteCount, this.bytesAvailable)));
   }
-  readMultiByte(e, t) {
-    let r = this.readBytesView(clampToRange(e, this.bytesAvailable));
-    let a = t.toLowerCase().replaceAll("-", "_");
-    return a === "shift_jis" || a === "sjis" ? ShiftJisCodec.decode(r) : utf8Decoder.decode(r);
+  readMultiByte(byteCount, charSet) {
+    let bytesView = this.readBytesView(clampToRange(byteCount, this.bytesAvailable));
+    let normalizedCharSet = charSet.toLowerCase().replaceAll("-", "_");
+    return normalizedCharSet === "shift_jis" || normalizedCharSet === "sjis"
+      ? ShiftJisCodec.decode(bytesView)
+      : utf8Decoder.decode(bytesView);
   }
   readObject() {
-    let e = this.readUTF();
-    return e.length === 0 ? null : JSON.parse(e);
+    let json = this.readUTF();
+    return json.length === 0 ? null : JSON.parse(json);
   }
-  readBytes(e, t = 0, r = 0) {
-    if (e instanceof ByteArray) {
-      let s = e;
-      let o = resolveByteCount(r, this.bytesAvailable);
-      let d = this.readBytesView(o);
-      s.assignBytes(t, d);
+  readBytes(target, offset = 0, length = 0) {
+    if (target instanceof ByteArray) {
+      let targetByteArray = target;
+      let byteCount = resolveByteCount(length, this.bytesAvailable);
+      let bytesView = this.readBytesView(byteCount);
+      targetByteArray.assignBytes(offset, bytesView);
       return;
     }
-    let a = resolveByteCount(typeof e == "number" ? e : r, this.bytesAvailable);
-    return ByteArray.createFromBytes(this.readBytesView(a), true);
+    let byteCount = resolveByteCount(typeof target == "number" ? target : length, this.bytesAvailable);
+    return ByteArray.createFromBytes(this.readBytesView(byteCount), true);
   }
-  writeByte(e) {
-    let t = this.ensureWritableLength(1);
-    this._bytes[t] = clampByte(e);
-    this.position = t + 1;
+  writeByte(value) {
+    let writeOffset = this.ensureWritableLength(1);
+    this._bytes[writeOffset] = clampByte(value);
+    this.position = writeOffset + 1;
   }
-  writeBoolean(e) {
-    this.writeByte(e ? 1 : 0);
+  writeBoolean(value) {
+    this.writeByte(value ? 1 : 0);
   }
-  writeShort(e) {
-    let t = this.ensureWritableLength(2);
-    this.getDataView().setInt16(t, e, isLittleEndian(this.endian));
-    this.position = t + 2;
+  writeShort(value) {
+    let writeOffset = this.ensureWritableLength(2);
+    this.getDataView().setInt16(writeOffset, value, isLittleEndian(this.endian));
+    this.position = writeOffset + 2;
   }
-  writeUnsignedShort(e) {
-    let t = this.ensureWritableLength(2);
-    this.getDataView().setUint16(t, e & 65535, isLittleEndian(this.endian));
-    this.position = t + 2;
+  writeUnsignedShort(value) {
+    let writeOffset = this.ensureWritableLength(2);
+    this.getDataView().setUint16(writeOffset, value & 65535, isLittleEndian(this.endian));
+    this.position = writeOffset + 2;
   }
-  writeUnsignedInt(e) {
-    let t = this.ensureWritableLength(4);
-    this.getDataView().setUint32(t, e >>> 0, isLittleEndian(this.endian));
-    this.position = t + 4;
+  writeUnsignedInt(value) {
+    let writeOffset = this.ensureWritableLength(4);
+    this.getDataView().setUint32(writeOffset, value >>> 0, isLittleEndian(this.endian));
+    this.position = writeOffset + 4;
   }
-  writeInt(e) {
-    let t = this.ensureWritableLength(4);
-    this.getDataView().setInt32(t, e | 0, isLittleEndian(this.endian));
-    this.position = t + 4;
+  writeInt(value) {
+    let writeOffset = this.ensureWritableLength(4);
+    this.getDataView().setInt32(writeOffset, value | 0, isLittleEndian(this.endian));
+    this.position = writeOffset + 4;
   }
-  writeFloat(e) {
-    let t = this.ensureWritableLength(4);
-    this.getDataView().setFloat32(t, e, isLittleEndian(this.endian));
-    this.position = t + 4;
+  writeFloat(value) {
+    let writeOffset = this.ensureWritableLength(4);
+    this.getDataView().setFloat32(writeOffset, value, isLittleEndian(this.endian));
+    this.position = writeOffset + 4;
   }
-  writeDouble(e) {
-    let t = this.ensureWritableLength(8);
-    this.getDataView().setFloat64(t, e, isLittleEndian(this.endian));
-    this.position = t + 8;
+  writeDouble(value) {
+    let writeOffset = this.ensureWritableLength(8);
+    this.getDataView().setFloat64(writeOffset, value, isLittleEndian(this.endian));
+    this.position = writeOffset + 8;
   }
-  writeUTF(e) {
-    let t = utf8Encoder.encode(e);
-    this.writeShort(t.length);
-    this.writeRawBytes(t);
+  writeUTF(text) {
+    let encodedBytes = utf8Encoder.encode(text);
+    this.writeShort(encodedBytes.length);
+    this.writeRawBytes(encodedBytes);
   }
-  writeUTFBytes(e) {
-    this.writeRawBytes(utf8Encoder.encode(e));
+  writeUTFBytes(text) {
+    this.writeRawBytes(utf8Encoder.encode(text));
   }
-  writeMultiByte(e, t) {
-    let r = t.toLowerCase().replaceAll("-", "_");
-    this.writeRawBytes(r === "shift_jis" || r === "sjis" ? ShiftJisCodec.encode(e) : utf8Encoder.encode(e));
+  writeMultiByte(text, charSet) {
+    let normalizedCharSet = charSet.toLowerCase().replaceAll("-", "_");
+    this.writeRawBytes(
+      normalizedCharSet === "shift_jis" || normalizedCharSet === "sjis"
+        ? ShiftJisCodec.encode(text)
+        : utf8Encoder.encode(text),
+    );
   }
-  writeObject(e) {
-    this.writeUTF(JSON.stringify(e ?? null));
+  writeObject(value) {
+    this.writeUTF(JSON.stringify(value ?? null));
   }
-  writeBytes(e, t = 0, r = 0) {
-    let a = Math.max(0, t | 0);
-    let s = r > 0 ? Math.min(e.length, a + r) : e.length;
-    let o = Math.max(0, s - a);
-    if (o === 0) return;
-    let d = this.ensureWritableLength(o);
-    this._bytes.set(e.getBytesView(a, s), d);
-    this.position = d + o;
+  writeBytes(source, offset = 0, length = 0) {
+    let startIndex = Math.max(0, offset | 0);
+    let endIndex = length > 0 ? Math.min(source.length, startIndex + length) : source.length;
+    let byteCount = Math.max(0, endIndex - startIndex);
+    if (byteCount === 0) return;
+    let writeOffset = this.ensureWritableLength(byteCount);
+    this._bytes.set(source.getBytesView(startIndex, endIndex), writeOffset);
+    this.position = writeOffset + byteCount;
   }
   toString() {
     return utf8Decoder.decode(this.getBytesView());
   }
-  static createFromBytes(e, t) {
-    let r = Object.create(ByteArray.prototype);
-    r._bytes = t ? e.slice() : e;
-    r._length = e.length;
-    r._view = null;
-    r.position = 0;
-    r.endian = "bigEndian";
-    r.objectEncoding = 0;
-    return r;
+  static createFromBytes(bytes, copy) {
+    let byteArray = Object.create(ByteArray.prototype);
+    byteArray._bytes = copy ? bytes.slice() : bytes;
+    byteArray._length = bytes.length;
+    byteArray._view = null;
+    byteArray.position = 0;
+    byteArray.endian = "bigEndian";
+    byteArray.objectEncoding = 0;
+    return byteArray;
   }
-  getBytesView(e = 0, t = this._length) {
-    let r = Math.max(0, Math.min(this._length, e | 0));
-    let a = Math.max(r, Math.min(this._length, t | 0));
-    return this._bytes.subarray(r, a);
+  getBytesView(start = 0, end = this._length) {
+    let startIndex = Math.max(0, Math.min(this._length, start | 0));
+    let endIndex = Math.max(startIndex, Math.min(this._length, end | 0));
+    return this._bytes.subarray(startIndex, endIndex);
   }
-  readBytesView(e) {
-    let t = Math.min(this.position, this.length);
-    let r = Math.min(this.length, t + Math.max(0, e));
-    let bytesView = this.getBytesView(t, r);
-    this.position = r;
+  readBytesView(byteCount) {
+    let startIndex = Math.min(this.position, this.length);
+    let endIndex = Math.min(this.length, startIndex + Math.max(0, byteCount));
+    let bytesView = this.getBytesView(startIndex, endIndex);
+    this.position = endIndex;
     return bytesView;
   }
-  ensureWritableLength(e) {
-    let t = Math.max(0, this.position | 0);
-    let r = t + Math.max(0, e);
-    if (r > this.length) {
-      this.length = r;
+  ensureWritableLength(byteCount) {
+    let writeOffset = Math.max(0, this.position | 0);
+    let requiredLength = writeOffset + Math.max(0, byteCount);
+    if (requiredLength > this.length) {
+      this.length = requiredLength;
     }
-    return t;
+    return writeOffset;
   }
-  ensureCapacity(e) {
-    if (e <= this._bytes.length) return;
-    let t = Math.max(8, this._bytes.length);
-    for (; t < e;) t *= 2;
-    let uint8Array = new Uint8Array(t);
+  ensureCapacity(capacity) {
+    if (capacity <= this._bytes.length) return;
+    let newCapacity = Math.max(8, this._bytes.length);
+    for (; newCapacity < capacity;) newCapacity *= 2;
+    let uint8Array = new Uint8Array(newCapacity);
     uint8Array.set(this.getBytesView());
     this._bytes = uint8Array;
     this._view = null;
   }
-  assignBytes(e, t) {
+  assignBytes(offset, bytes) {
     let position = this.position;
-    let a = Math.max(0, e | 0);
-    let s = a + t.length;
-    if (a > this._length) {
-      this.length = a;
+    let startIndex = Math.max(0, offset | 0);
+    let endIndex = startIndex + bytes.length;
+    if (startIndex > this._length) {
+      this.length = startIndex;
     }
-    this.ensureCapacity(s);
-    this._bytes.set(t, a);
-    if (s > this._length) {
-      this._length = s;
+    this.ensureCapacity(endIndex);
+    this._bytes.set(bytes, startIndex);
+    if (endIndex > this._length) {
+      this._length = endIndex;
     }
     this.position = position;
   }
-  writeRawBytes(e) {
-    let length = e.length;
-    let r = this.ensureWritableLength(length);
-    if (e instanceof Uint8Array) this._bytes.set(e, r);
-    else if (isByteTypedArray(e)) this._bytes.set(new Uint8Array(e.buffer, e.byteOffset, e.byteLength), r);
-    else for (let i = 0; i < length; i++) this._bytes[r + i] = clampByte(Number(e[i] ?? 0));
-    this.position = r + length;
+  writeRawBytes(bytes) {
+    let length = bytes.length;
+    let writeOffset = this.ensureWritableLength(length);
+    if (bytes instanceof Uint8Array) this._bytes.set(bytes, writeOffset);
+    else if (isByteTypedArray(bytes))
+      this._bytes.set(new Uint8Array(bytes.buffer, bytes.byteOffset, bytes.byteLength), writeOffset);
+    else for (let i = 0; i < length; i++) this._bytes[writeOffset + i] = clampByte(Number(bytes[i] ?? 0));
+    this.position = writeOffset + length;
   }
   getDataView() {
     if (
@@ -277,11 +284,11 @@ var ByteArray = class ByteArray {
     }
     return this._view;
   }
-  resolveReadOffset(e) {
-    let t = Math.min(this.position, this.length);
-    let r = Math.min(this.length, t + Math.max(0, e));
-    this.position = r;
-    if (r - t < e) throw new RangeError("End of file was encountered.");
-    return t;
+  resolveReadOffset(byteCount) {
+    let startIndex = Math.min(this.position, this.length);
+    let endIndex = Math.min(this.length, startIndex + Math.max(0, byteCount));
+    this.position = endIndex;
+    if (endIndex - startIndex < byteCount) throw new RangeError("End of file was encountered.");
+    return startIndex;
   }
 };

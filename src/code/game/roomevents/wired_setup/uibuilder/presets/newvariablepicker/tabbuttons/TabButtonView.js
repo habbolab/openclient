@@ -1,9 +1,9 @@
 var TabButtonView = class TabButtonView {
-  constructor(parent, tabConfig, r) {
+  constructor(parent, tabConfig, width) {
     this._parent = parent;
     this._tabConfig = tabConfig;
     this._window = this._parent.tabButtonTemplate.clone();
-    this._window.width = r;
+    this._window.width = width;
     this._window.toolTipCaption = this._parent.roomEvents.localization.getLocalization(this._tabConfig.tooltipCaption);
     this.image.assetUri = this._tabConfig.assetUri;
     this._window.addEventListener(WindowMouseEvent.CLICK, this.onClick);
@@ -46,14 +46,14 @@ var TabButtonView = class TabButtonView {
       this._disposed = true;
     }
   }
-  onClick = __name((e) => {
+  onClick = __name((event) => {
     this._parent.selectTab(this);
   }, "onClick");
-  onOut = __name((e) => {
+  onOut = __name((event) => {
     this._hovered = false;
     this.updateColoring();
   }, "onOut");
-  onOver = __name((e) => {
+  onOver = __name((event) => {
     this._hovered = true;
     this.updateColoring();
   }, "onOver");

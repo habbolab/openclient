@@ -46,11 +46,11 @@ var ItemGridCatalogWidget = class extends CatalogWidget {
   init() {
     if (!super.init()) return false;
     this.attachWidgetView(CatalogWidgetEnum.ITEM_GRID);
-    let t = this._window?.tags.indexOf("FIXED") !== -1;
-    let r = this._window?.getChildAt(0) ?? null;
-    if (!t && r != null && this._window != null) {
-      r.width = this._window.width;
-      r.height = this._window.height;
+    let isFixed = this._window?.tags.indexOf("FIXED") !== -1;
+    let firstChild = this._window?.getChildAt(0) ?? null;
+    if (!isFixed && firstChild != null && this._window != null) {
+      firstChild.width = this._window.width;
+      firstChild.height = this._window.height;
     }
     this._itemGrid = this.window?.findChildByName("itemGrid");
     if (this._itemGrid) {
@@ -60,17 +60,17 @@ var ItemGridCatalogWidget = class extends CatalogWidget {
     this._gridItemLayout = this.getAssetXML("gridItem");
     this._gridItemLayoutSinglePrice = this.getAssetXML("grid_item_with_price_single");
     this._gridItemLayoutMultiPrice = this.getAssetXML("grid_item_with_price_multi");
-    let a = this.populateItemGrid();
+    let offersToLoad = this.populateItemGrid();
     if (this._useGraphicsLoadTimer) {
       this._timer = new Timer(25);
       // patch 003-spaces-grid-icons
-      this._loadGraphicsTimerListener = (s) =>
-        this.loadItemGridGraphics(s, this.page?.layoutCode === "spaces_new" ? null : a);
+      this._loadGraphicsTimerListener = (timerEvent) =>
+        this.loadItemGridGraphics(timerEvent, this.page?.layoutCode === "spaces_new" ? null : offersToLoad);
       // end patch 003-spaces-grid-icons
       this._timer.addEventListener(TimerEvent.TIMER, this._loadGraphicsTimerListener);
       this._timer.start();
     } else {
-      this.loadItemGridGraphics(null, a);
+      this.loadItemGridGraphics(null, offersToLoad);
     }
     this.events?.addEventListener?.(CatalogWidgetEventEnum.GUILD_SELECTED, this.onGuildSelected);
     this.events?.addEventListener?.(CatalogWidgetEventEnum.COLOUR_INDEX, this.onColourIndex);
@@ -79,7 +79,7 @@ var ItemGridCatalogWidget = class extends CatalogWidget {
   get selectedOffer() {
     return this._selectedGridItem?.offer ?? null;
   }
-  select(selectedGridItem, r) {
+  select(selectedGridItem, updateColours) {
     this._selectedGridItem?.deactivate();
     this._selectedGridItem = selectedGridItem;
     selectedGridItem.activate();
@@ -87,14 +87,14 @@ var ItemGridCatalogWidget = class extends CatalogWidget {
     if (childByName != null) {
       childByName.color = this._catalogType === "NORMAL" ? 6538729 : 16758076;
     }
-    let s = selectedGridItem;
-    if (s == null || s.isLazy) return;
-    let offer = s.offer;
+    let gridItem = selectedGridItem;
+    if (gridItem == null || gridItem.isLazy) return;
+    let offer = gridItem.offer;
     this.events?.dispatchEvent?.(new SelectProductEvent(offer));
     if (offer.product?.productType === ProductTypeEnum.PRODUCT_TYPE_ITEM) {
       this.events?.dispatchEvent?.(new SetExtraPurchaseParameterEvent(offer.product.extraParam));
     }
-    if (r) {
+    if (updateColours) {
       this.events?.dispatchEvent?.(
         new CatalogWidgetColoursEvent(
           this.getCurrentItemColors(),
@@ -119,37 +119,38 @@ var ItemGridCatalogWidget = class extends CatalogWidget {
     }
   }
   populateItemGrid() {
-    let t = this.page?.layoutCode === "default_3x3_color_grouping";
-    let r = {};
-    let a = [];
+    let isColourGrouping = this.page?.layoutCode === "default_3x3_color_grouping";
+    let groupIndexByName = {};
+    let displayedOffers = [];
     for (let o of this.page?.offers ?? []) {
-      if (!t || !o.product?.furnitureData || !o.product.isColorable) {
-        a.push(o);
+      if (!isColourGrouping || !o.product?.furnitureData || !o.product.isColorable) {
+        displayedOffers.push(o);
         continue;
       }
-      let [d, c] = o.product.furnitureData.fullName.split("*");
-      let f = Number(c);
+      let [d, colourIndexText] = o.product.furnitureData.fullName.split("*");
+      let colourIndex = Number(colourIndexText);
       this._itemColors[d] ??= [];
-      let l = 16777215;
-      for (let b of o.product.furnitureData.colours)
-        if (b !== 16777215) {
-          l = b;
+      let colour = 16777215;
+      for (let furnitureColour of o.product.furnitureData.colours)
+        if (furnitureColour !== 16777215) {
+          colour = furnitureColour;
         }
-      if (this._itemColors[d].indexOf(l) === -1) {
-        this._itemColors[d][f] = l;
+      if (this._itemColors[d].indexOf(colour) === -1) {
+        this._itemColors[d][colourIndex] = colour;
       }
-      if (r[d] == null) {
-        r[d] = a.length;
-        a.push(o);
+      if (groupIndexByName[d] == null) {
+        groupIndexByName[d] = displayedOffers.length;
+        displayedOffers.push(o);
       } else {
-        if (d.indexOf("bc_") === 0 && (l === 16777215 || l === 16777214)) {
-          a[r[d]] = o;
+        if (d.indexOf("bc_") === 0 && (colour === 16777215 || colour === 16777214)) {
+          displayedOffers[groupIndexByName[d]] = o;
         }
       }
     }
-    let s = [];
+    let gridOffers = [];
     for (let o of this.page?.offers ?? []) {
-      let d = !t || !o.product?.furnitureData || !o.product.isColorable || a.indexOf(o) !== -1;
+      let d =
+        !isColourGrouping || !o.product?.furnitureData || !o.product.isColorable || displayedOffers.indexOf(o) !== -1;
       if (d) {
         let gridItem = this.createGridItem(o.gridItem);
         if (gridItem != null && o.gridItem != null) {
@@ -165,23 +166,25 @@ var ItemGridCatalogWidget = class extends CatalogWidget {
         o.productContainer.setBundleCounter?.(this._bundleCounter);
       }
       if (d) {
-        s.push(o);
+        gridOffers.push(o);
       }
     }
-    return s;
+    return gridOffers;
   }
   resetTimer() {
     this._timer?.reset();
     this._offerInitIndex = 0;
   }
-  loadItemGridGraphics(timerEvent = null, r = null) {
+  loadItemGridGraphics(timerEvent = null, offers = null) {
     if (this.disposed) return;
-    r ??= this.page?.offers ?? [];
-    let length = r.length;
+    offers ??= this.page?.offers ?? [];
+    let length = offers.length;
     if (!(length <= 0)) {
       for (let i = 0; i < 3; i++)
         if (
-          (this._offerInitIndex >= 0 && this._offerInitIndex < length && this.loadGraphics(r[this._offerInitIndex]),
+          (this._offerInitIndex >= 0 &&
+            this._offerInitIndex < length &&
+            this.loadGraphics(offers[this._offerInitIndex]),
           this._offerInitIndex++,
           this._offerInitIndex >= length)
         ) {
@@ -192,30 +195,35 @@ var ItemGridCatalogWidget = class extends CatalogWidget {
   }
   createGridItem(productGridItem) {
     if (productGridItem == null || this._itemGrid == null) return null;
-    let r = productGridItem;
-    let offer = r?.offer ?? null;
-    let s = offer != null && (offer.priceInCredits > 0 || offer.priceInActivityPoints > 0 || offer.priceInSilver > 0);
-    let o = this._gridItemLayout;
-    if (s && this._catalogType !== CatalogType.BUILDER) {
-      o =
+    let productContainer = productGridItem;
+    let offer = productContainer?.offer ?? null;
+    let hasPrice =
+      offer != null && (offer.priceInCredits > 0 || offer.priceInActivityPoints > 0 || offer.priceInSilver > 0);
+    let layout = this._gridItemLayout;
+    if (hasPrice && this._catalogType !== CatalogType.BUILDER) {
+      layout =
         offer != null && offer.priceInCredits > 0 && offer.priceInActivityPoints > 0
           ? this._gridItemLayoutMultiPrice
           : this._gridItemLayoutSinglePrice;
     }
-    if (o == null) return null;
+    if (layout == null) return null;
     let catalog = this.page?.viewer.catalog;
-    let c = catalog?.windowManager.buildFromXML(o);
-    if (c != null) {
-      this._itemGrid.addGridItem(c);
-      productGridItem.view = c;
-      if (catalog != null && this._catalogType !== CatalogType.BUILDER && r instanceof ProductContainer) {
-        r.createCurrencyIndicators(catalog);
+    let itemView = catalog?.windowManager.buildFromXML(layout);
+    if (itemView != null) {
+      this._itemGrid.addGridItem(itemView);
+      productGridItem.view = itemView;
+      if (
+        catalog != null &&
+        this._catalogType !== CatalogType.BUILDER &&
+        productContainer instanceof ProductContainer
+      ) {
+        productContainer.createCurrencyIndicators(catalog);
       }
     }
-    return c;
+    return itemView;
   }
   loadGraphics(unknownIHabboCatalog1) {
-    let r = null;
+    let stuffData = null;
     if (this._selectedGuildId !== CatalogWidgetGuildSelectedEvent.NO_GUILD_SELECTED) {
       let stringArrayStuffData = new StringArrayStuffData();
       stringArrayStuffData.setArray([
@@ -225,66 +233,66 @@ var ItemGridCatalogWidget = class extends CatalogWidget {
         this._selectedGuildColor1,
         this._selectedGuildColor2,
       ]);
-      r = stringArrayStuffData;
+      stuffData = stringArrayStuffData;
     }
-    unknownIHabboCatalog1.productContainer?.initProductIcon(this.page?.viewer.roomEngine ?? null, r);
+    unknownIHabboCatalog1.productContainer?.initProductIcon(this.page?.viewer.roomEngine ?? null, stuffData);
     if (unknownIHabboCatalog1.productContainer != null) {
       unknownIHabboCatalog1.productContainer.grid = this;
     }
   }
   getCurrentItemColors() {
-    let t = null;
-    for (let a of this.page?.offers ?? [])
-      if (a.gridItem === this._selectedGridItem) {
-        t = a;
+    let selectedOffer = null;
+    for (let offer of this.page?.offers ?? [])
+      if (offer.gridItem === this._selectedGridItem) {
+        selectedOffer = offer;
         break;
       }
-    if (t?.product?.isColorable !== true || t.product.furnitureData == null) return [];
-    let r = t.product.furnitureData.fullName.split("*")[0];
-    return this._itemColors[r] ?? [];
+    if (selectedOffer?.product?.isColorable !== true || selectedOffer.product.furnitureData == null) return [];
+    let baseName = selectedOffer.product.furnitureData.fullName.split("*")[0];
+    return this._itemColors[baseName] ?? [];
   }
   getCurrentItemColourIndex() {
-    let t = null;
-    for (let r of this.page?.offers ?? [])
-      if (r.gridItem === this._selectedGridItem) {
-        t = r;
+    let selectedOffer = null;
+    for (let offer of this.page?.offers ?? [])
+      if (offer.gridItem === this._selectedGridItem) {
+        selectedOffer = offer;
         break;
       }
-    return t?.product?.isColorable !== true || t.product.furnitureData == null
+    return selectedOffer?.product?.isColorable !== true || selectedOffer.product.furnitureData == null
       ? 0
-      : Math.max(t.product.furnitureData.colourIndex - 1, 0);
+      : Math.max(selectedOffer.product.furnitureData.colourIndex - 1, 0);
   }
-  onGuildSelected = __name((t) => {
+  onGuildSelected = __name((event) => {
     if (!(this.disposed || this._itemGrid == null)) {
-      this._selectedGuildId = t.guildId;
-      this._selectedGuildColor1 = t.color1;
-      this._selectedGuildColor2 = t.color2;
-      this._selectedGuildBadgeCode = t.badgeCode;
+      this._selectedGuildId = event.guildId;
+      this._selectedGuildColor1 = event.color1;
+      this._selectedGuildColor2 = event.color2;
+      this._selectedGuildBadgeCode = event.badgeCode;
       this._itemGrid.destroyGridItems();
-      for (let r of this.page?.offers ?? []) {
-        let gridItem = this.createGridItem(r.gridItem);
-        if (gridItem != null && r.gridItem != null) {
-          r.gridItem.view = gridItem;
-          r.gridItem.grid = this;
+      for (let offer of this.page?.offers ?? []) {
+        let gridItem = this.createGridItem(offer.gridItem);
+        if (gridItem != null && offer.gridItem != null) {
+          offer.gridItem.view = gridItem;
+          offer.gridItem.grid = this;
         }
-        this.loadGraphics(r);
+        this.loadGraphics(offer);
       }
     }
   }, "onGuildSelected");
-  onColourIndex = __name((t) => {
-    let r = null;
+  onColourIndex = __name((event) => {
+    let selectedOffer = null;
     for (let o of this.page?.offers ?? [])
       if (o.gridItem === this._selectedGridItem && o.gridItem?.view != null) {
-        r = o;
+        selectedOffer = o;
         break;
       }
-    if (r?.product?.isColorable !== true || r.product.furnitureData == null) return;
-    let view = r.gridItem?.view ?? null;
+    if (selectedOffer?.product?.isColorable !== true || selectedOffer.product.furnitureData == null) return;
+    let view = selectedOffer.gridItem?.view ?? null;
     if (view == null) return;
-    r.gridItem.view = null;
-    let s = `${r.product.furnitureData.fullName.split("*")[0]}*${t.index + 1}`;
+    selectedOffer.gridItem.view = null;
+    let fullName = `${selectedOffer.product.furnitureData.fullName.split("*")[0]}*${event.index + 1}`;
     for (let o of this.page?.offers ?? [])
-      if (o.product?.furnitureData?.fullName === s && o.gridItem != null) {
+      if (o.product?.furnitureData?.fullName === fullName && o.gridItem != null) {
         o.gridItem.view = view;
         this.select(o.gridItem, false);
         this.loadGraphics(o);

@@ -11,8 +11,8 @@ var RentableBotInfoData = class {
   _botSkills = [];
   _botSkillsWithCommands = [];
   _name = "";
-  set id(e) {
-    this._id = e;
+  set id(id) {
+    this._id = id;
   }
   set roomIndex(roomIndex) {
     this._roomIndex = roomIndex;
@@ -74,9 +74,9 @@ var RentableBotInfoData = class {
     this.botSkills = roomWidgetRentableBotInfoUpdateEvent.botSkills;
     this._name = roomWidgetRentableBotInfoUpdateEvent.name;
   }
-  cloneAndSetSkillsWithCommands(e) {
+  cloneAndSetSkillsWithCommands(skillsWithCommands) {
     this._botSkills = [];
-    for (let t of e) this.botSkills.push(t.id);
-    this._botSkillsWithCommands = e.concat();
+    for (let skill of skillsWithCommands) this.botSkills.push(skill.id);
+    this._botSkillsWithCommands = skillsWithCommands.concat();
   }
 };

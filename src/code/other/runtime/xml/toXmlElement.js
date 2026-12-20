@@ -1,4 +1,4 @@
-function toXmlElement(i) {
-  return i == null ? null : i instanceof Element ? i : i.toDomElement();
+function toXmlElement(source) {
+  return source == null ? null : source instanceof Element ? source : source.toDomElement();
 }
 __name(toXmlElement, "toXmlElement");

@@ -7,11 +7,11 @@ var FurnitureSoundBlockVisualization = class extends AnimatedFurnitureVisualizat
   get frameIncrease() {
     return this._frameIncrease;
   }
-  updateAnimations(e) {
+  updateAnimations(scale) {
     this._frameIncreaseRemainder +=
       this.object?.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_SOUNDBLOCK_RELATIVE_ANIMATION_SPEED) ?? 0;
     this._frameIncrease = Math.trunc(this._frameIncreaseRemainder);
     this._frameIncreaseRemainder -= this._frameIncrease;
-    return super.updateAnimations(e);
+    return super.updateAnimations(scale);
   }
 };

@@ -1,6 +1,6 @@
-function bytesToBase64(i) {
-  let e = "";
-  for (let t = 0; t < i.length; t++) e += String.fromCharCode(i[t] ?? 0);
-  return typeof btoa == "function" ? btoa(e) : "";
+function bytesToBase64(bytes) {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i] ?? 0);
+  return typeof btoa == "function" ? btoa(binary) : "";
 }
 __name(bytesToBase64, "bytesToBase64");

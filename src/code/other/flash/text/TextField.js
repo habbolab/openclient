@@ -110,23 +110,23 @@ var TextField = class TextField extends DisplayObject {
   constructor() {
     let pixiText = new PixiText({ text: "", resolution: 1, roundPixels: true });
     super();
-    let t =
+    let texture =
       this._textSurfaceCanvas != null
         ? Texture.from({ resource: this._textSurfaceCanvas, autoGarbageCollect: true }, true)
         : Texture.EMPTY;
-    t.dynamic = true;
-    let sprite = new Sprite(t);
+    texture.dynamic = true;
+    let sprite = new Sprite(texture);
     let graphics = new Graphics();
     let graphics2 = new Graphics();
     let graphics3 = new Graphics();
-    let d = new Graphics();
+    let graphics4 = new Graphics();
     this._pixiText = pixiText;
     this._surfaceSprite = sprite;
     this._underlineGraphics = graphics;
     this._selectionGraphics = graphics2;
     this._contentMask = graphics3;
-    this._selectionMask = d;
-    this._textSurfaceTexture = t;
+    this._selectionMask = graphics4;
+    this._textSurfaceTexture = texture;
     this.getPixiContainer().addChild(this._pixiText);
     this.getPixiContainer().addChild(this._surfaceSprite);
     this.getPixiContainer().addChild(this._underlineGraphics);
@@ -215,50 +215,50 @@ var TextField = class TextField extends DisplayObject {
   isSurfaceRendered() {
     return this.needsSurfaceRendering();
   }
-  setVisibleClipRect(e) {
-    let t =
-      e == null
+  setVisibleClipRect(rect) {
+    let clipRect =
+      rect == null
         ? null
-        : new FlashRectangle(Math.trunc(e.x), Math.trunc(e.y), Math.trunc(e.width), Math.trunc(e.height));
-    if (!this.rectanglesEqual(this._visibleClipRect, t)) {
-      this._visibleClipRect = t;
+        : new FlashRectangle(Math.trunc(rect.x), Math.trunc(rect.y), Math.trunc(rect.width), Math.trunc(rect.height));
+    if (!this.rectanglesEqual(this._visibleClipRect, clipRect)) {
+      this._visibleClipRect = clipRect;
       if (this.needsSurfaceRendering()) {
         this.renderTextSurface();
         this.updateChrome();
       }
     }
   }
-  applyMaskTarget(e) {
+  applyMaskTarget(maskTarget) {
     this._surfaceSprite.mask = this._contentMask;
     this._underlineGraphics.mask = this._contentMask;
-    this.getPixiContainer().mask = e;
+    this.getPixiContainer().mask = maskTarget;
   }
   get text() {
     return this._text;
   }
-  set text(e) {
-    let t = this._rb95fa6edd5c267();
+  set text(text) {
+    let previousScroll = this._rb95fa6edd5c267();
     this._appliedTextFormat = null;
     this._inlineImages.clear();
     this._htmlText = "";
     this._htmlHasFormatting = false;
     this._htmlRuns = null;
     this._linkRanges = [];
-    this.setHtmlPlainText(e, t);
+    this.setHtmlPlainText(text, previousScroll);
   }
   get htmlText() {
     return this._htmlText;
   }
-  set htmlText(e) {
-    let t = this._rb95fa6edd5c267();
+  set htmlText(htmlText) {
+    let previousScroll = this._rb95fa6edd5c267();
     this._appliedTextFormat = null;
-    this._htmlText = e ?? "";
-    let r = HtmlTextParser.parseHtmlText(this._htmlText, this._styleSheet);
-    this._linkRanges = r.linkRanges;
-    this._htmlRuns = r.runs;
-    this._htmlHasFormatting = r.hasFormatting;
-    this._inlineImages.set(r.images, this.allowedImageHosts);
-    this.setHtmlPlainText(r.text, t);
+    this._htmlText = htmlText ?? "";
+    let parsed = HtmlTextParser.parseHtmlText(this._htmlText, this._styleSheet);
+    this._linkRanges = parsed.linkRanges;
+    this._htmlRuns = parsed.runs;
+    this._htmlHasFormatting = parsed.hasFormatting;
+    this._inlineImages.set(parsed.images, this.allowedImageHosts);
+    this.setHtmlPlainText(parsed.text, previousScroll);
   }
   get styleSheet() {
     return this._styleSheet;
@@ -297,8 +297,8 @@ var TextField = class TextField extends DisplayObject {
           ? this._fieldWidth
           : this.getPlainLayout().width;
   }
-  set width(e) {
-    this._fieldWidth = Math.max(0, e);
+  set width(width) {
+    this._fieldWidth = Math.max(0, width);
     this.invalidateTextLayout();
     this.updateStyle();
   }
@@ -311,9 +311,9 @@ var TextField = class TextField extends DisplayObject {
         ? this._fieldHeight
         : this.getPlainLayout().height;
   }
-  set height(e) {
+  set height(height) {
     if (this.autoSize === TextFieldAutoSize.NONE) {
-      this._fieldHeight = Math.max(0, e);
+      this._fieldHeight = Math.max(0, height);
       this.invalidateTextLayout();
       this.updateStyle();
     }
@@ -324,12 +324,12 @@ var TextField = class TextField extends DisplayObject {
   set autoSize(autoSize) {
     if (this._autoSize === autoSize) return;
     let autoSize2 = this._autoSize;
-    let r = autoSize2 === TextFieldAutoSize.NONE ? this._fieldWidth : this.width;
-    let a = autoSize2 === TextFieldAutoSize.NONE ? this._fieldHeight : this.height;
+    let previousWidth = autoSize2 === TextFieldAutoSize.NONE ? this._fieldWidth : this.width;
+    let previousHeight = autoSize2 === TextFieldAutoSize.NONE ? this._fieldHeight : this.height;
     this._autoSize = autoSize;
     if (autoSize === TextFieldAutoSize.NONE && autoSize2 !== TextFieldAutoSize.NONE) {
-      this._fieldWidth = r;
-      this._fieldHeight = a;
+      this._fieldWidth = previousWidth;
+      this._fieldHeight = previousHeight;
     }
     this.invalidateTextLayout();
     this.updateStyle();
@@ -354,10 +354,10 @@ var TextField = class TextField extends DisplayObject {
   get scrollH() {
     return this._scrollH;
   }
-  set scrollH(e) {
-    let t = Math.max(0, Math.min(Math.trunc(e), this.maxScrollH));
-    if (this._scrollH !== t) {
-      this._scrollH = t;
+  set scrollH(scrollH) {
+    let clampedScrollH = Math.max(0, Math.min(Math.trunc(scrollH), this.maxScrollH));
+    if (this._scrollH !== clampedScrollH) {
+      this._scrollH = clampedScrollH;
       this.resetCaretBlink();
       this.updateStyle();
       this.dispatchEvent(new FlashEvent(FlashEvent.SCROLL));
@@ -366,10 +366,10 @@ var TextField = class TextField extends DisplayObject {
   get scrollV() {
     return this._scrollV;
   }
-  set scrollV(e) {
-    let t = Math.max(1, Math.min(Math.trunc(e), this.maxScrollV));
-    if (this._scrollV !== t) {
-      this._scrollV = t;
+  set scrollV(scrollV) {
+    let clampedScrollV = Math.max(1, Math.min(Math.trunc(scrollV), this.maxScrollV));
+    if (this._scrollV !== clampedScrollV) {
+      this._scrollV = clampedScrollV;
       this.resetCaretBlink();
       this.updateStyle();
       this.dispatchEvent(new FlashEvent(FlashEvent.SCROLL));
@@ -385,9 +385,9 @@ var TextField = class TextField extends DisplayObject {
     return this.getScrollWindow().bottomScrollV;
   }
   get maxScrollH() {
-    let e = Math.max(1, this.width - (TextField.GUTTER_LEFT + this.getRightGutter()));
-    let t = Math.max(0, this.textWidth - e);
-    return Math.ceil(t);
+    let viewWidth = Math.max(1, this.width - (TextField.GUTTER_LEFT + this.getRightGutter()));
+    let overflow = Math.max(0, this.textWidth - viewWidth);
+    return Math.ceil(overflow);
   }
   get maxScrollV() {
     return this.getScrollWindow().maxScrollV;
@@ -401,8 +401,8 @@ var TextField = class TextField extends DisplayObject {
   get caretIndex() {
     return this._caretIndex;
   }
-  set caretIndex(e) {
-    this.setCaretIndex(e);
+  set caretIndex(caretIndex) {
+    this.setCaretIndex(caretIndex);
   }
   get editable() {
     return this._editable;
@@ -416,18 +416,18 @@ var TextField = class TextField extends DisplayObject {
   replaceRangeWithText() {
     return this.selectable && this.isMouseInteractive();
   }
-  _r48648951991421(e, t, r) {
+  _r48648951991421(beginIndex, endIndex, text) {
     return this.canEditSelection()
-      ? (this.setSelection(e, t), r.length > 0 ? this.insertText(r) : this.deleteSelectedText())
+      ? (this.setSelection(beginIndex, endIndex), text.length > 0 ? this.insertText(text) : this.deleteSelectedText())
       : false;
   }
-  appendText(e) {
-    this.text = this._text + e;
+  appendText(text) {
+    this.text = this._text + text;
   }
-  replaceText(e, t, r) {
-    let a = Math.max(0, e);
-    let s = Math.max(a, t);
-    this.text = this._text.slice(0, a) + r + this._text.slice(s);
+  replaceText(beginIndex, endIndex, newText) {
+    let clampedBegin = Math.max(0, beginIndex);
+    let clampedEnd = Math.max(clampedBegin, endIndex);
+    this.text = this._text.slice(0, clampedBegin) + newText + this._text.slice(clampedEnd);
   }
   getTextFormat(e = -1, t = -1) {
     return this.activeTextFormat.clone();
@@ -435,16 +435,16 @@ var TextField = class TextField extends DisplayObject {
   get activeTextFormat() {
     return this._appliedTextFormat ?? this.defaultTextFormat;
   }
-  setTextFormat(e, t = -1, r = -1) {
+  setTextFormat(textFormat, t = -1, r = -1) {
     if (this.length) {
-      this._appliedTextFormat = this.activeTextFormat.withChanges(e);
+      this._appliedTextFormat = this.activeTextFormat.withChanges(textFormat);
       this.invalidateTextLayout();
       this.updateStyle();
     }
   }
-  setSelection(e, t) {
-    this._selectionBeginIndex = Math.max(0, Math.min(e, this.length));
-    this._selectionEndIndex = Math.max(this._selectionBeginIndex, Math.min(t, this.length));
+  setSelection(beginIndex, endIndex) {
+    this._selectionBeginIndex = Math.max(0, Math.min(beginIndex, this.length));
+    this._selectionEndIndex = Math.max(this._selectionBeginIndex, Math.min(endIndex, this.length));
     this._selectionAnchorIndex = this._selectionBeginIndex;
     this._selectionFocusIndex = this._selectionEndIndex;
     this._caretIndex = this._selectionEndIndex;
@@ -452,27 +452,27 @@ var TextField = class TextField extends DisplayObject {
     this.ensureCaretVisible();
     this.updateChrome();
   }
-  setCaretIndex(e, t = false) {
-    let r = Math.max(0, Math.min(Math.trunc(e), this.length));
-    this._caretIndex = r;
-    if (!t) {
-      this._selectionAnchorIndex = r;
-      this._selectionFocusIndex = r;
-      this._selectionBeginIndex = r;
-      this._selectionEndIndex = r;
+  setCaretIndex(index, keepSelection = false) {
+    let clampedIndex = Math.max(0, Math.min(Math.trunc(index), this.length));
+    this._caretIndex = clampedIndex;
+    if (!keepSelection) {
+      this._selectionAnchorIndex = clampedIndex;
+      this._selectionFocusIndex = clampedIndex;
+      this._selectionBeginIndex = clampedIndex;
+      this._selectionEndIndex = clampedIndex;
     }
     this.resetCaretBlink();
     this.ensureCaretVisible();
     this.updateChrome();
   }
-  setSelectionRange(e, t) {
-    let r = Math.max(0, Math.min(Math.trunc(e), this.length));
-    let a = Math.max(0, Math.min(Math.trunc(t), this.length));
-    this._selectionAnchorIndex = r;
-    this._selectionFocusIndex = a;
-    this._selectionBeginIndex = Math.min(r, a);
-    this._selectionEndIndex = Math.max(r, a);
-    this._caretIndex = a;
+  setSelectionRange(anchorIndex, focusIndex) {
+    let clampedAnchorIndex = Math.max(0, Math.min(Math.trunc(anchorIndex), this.length));
+    let clampedFocusIndex = Math.max(0, Math.min(Math.trunc(focusIndex), this.length));
+    this._selectionAnchorIndex = clampedAnchorIndex;
+    this._selectionFocusIndex = clampedFocusIndex;
+    this._selectionBeginIndex = Math.min(clampedAnchorIndex, clampedFocusIndex);
+    this._selectionEndIndex = Math.max(clampedAnchorIndex, clampedFocusIndex);
+    this._caretIndex = clampedFocusIndex;
     this.resetCaretBlink();
     this.ensureCaretVisible();
     this.updateChrome();
@@ -493,42 +493,42 @@ var TextField = class TextField extends DisplayObject {
   isEditableInput() {
     return this.isInputField() && this._editable;
   }
-  sanitizeInputText(e) {
-    let t = e ?? "";
+  sanitizeInputText(text) {
+    let sanitized = text ?? "";
     if (!this.multiline) {
-      t = t.replace(/[\r\n]+/g, "");
+      sanitized = sanitized.replace(/[\r\n]+/g, "");
     }
     if (this.restrict != null && this.restrict.length > 0) {
       let regExp = new RegExp(`[^${this.restrict}]`, "g");
-      t = t.replace(regExp, "");
+      sanitized = sanitized.replace(regExp, "");
     }
-    return t;
+    return sanitized;
   }
-  replaceSelectedText(e) {
-    let t = this.sanitizeInputText(e);
+  replaceSelectedText(requestedText) {
+    let sanitized = this.sanitizeInputText(requestedText);
     let selectionBeginIndex = this._selectionBeginIndex;
     let selectionEndIndex = this._selectionEndIndex;
     let text = this._text;
-    let o = text.slice(0, selectionBeginIndex) + t + text.slice(selectionEndIndex);
-    if (this.maxChars > 0 && o.length > this.maxChars) {
-      let d = Math.max(0, this.maxChars - (text.length - (selectionEndIndex - selectionBeginIndex)));
-      if (d <= 0) return false;
-      let c = t.slice(0, d);
-      let f = this.inputTextFilter?.(c) ?? c;
-      return f.length > 0 && this.replaceSelectedText(f);
+    let newText = text.slice(0, selectionBeginIndex) + sanitized + text.slice(selectionEndIndex);
+    if (this.maxChars > 0 && newText.length > this.maxChars) {
+      let remaining = Math.max(0, this.maxChars - (text.length - (selectionEndIndex - selectionBeginIndex)));
+      if (remaining <= 0) return false;
+      let truncated = sanitized.slice(0, remaining);
+      let filtered = this.inputTextFilter?.(truncated) ?? truncated;
+      return filtered.length > 0 && this.replaceSelectedText(filtered);
     }
-    return this.inputTextFilter != null && this.inputTextFilter(o) !== o
+    return this.inputTextFilter != null && this.inputTextFilter(newText) !== newText
       ? false
-      : o === text
-        ? (this.setCaretIndex(selectionBeginIndex + t.length), false)
-        : ((this._text = o),
+      : newText === text
+        ? (this.setCaretIndex(selectionBeginIndex + sanitized.length), false)
+        : ((this._text = newText),
           this._inlineImages.clear(),
           (this._htmlText = ""),
           (this._htmlHasFormatting = false),
           (this._htmlRuns = null),
           (this._linkRanges = []),
           this.invalidateTextLayout(),
-          (this._selectionBeginIndex = selectionBeginIndex + t.length),
+          (this._selectionBeginIndex = selectionBeginIndex + sanitized.length),
           (this._selectionEndIndex = this._selectionBeginIndex),
           (this._selectionAnchorIndex = this._selectionBeginIndex),
           (this._selectionFocusIndex = this._selectionEndIndex),
@@ -540,33 +540,40 @@ var TextField = class TextField extends DisplayObject {
           this.updateChrome(),
           true);
   }
-  insertText(e) {
+  insertText(text) {
     if (!this.isEditableInput()) return false;
-    let t = this.sanitizeInputText(this.inputTextFilter?.(e) ?? e);
-    if (t.length === 0) return false;
-    let flashTextEvent = new FlashTextEvent(FlashTextEvent.TEXT_INPUT, true, true, t);
+    let sanitized = this.sanitizeInputText(this.inputTextFilter?.(text) ?? text);
+    if (sanitized.length === 0) return false;
+    let flashTextEvent = new FlashTextEvent(FlashTextEvent.TEXT_INPUT, true, true, sanitized);
     return !this.dispatchEvent(flashTextEvent) || flashTextEvent.isDefaultPrevented()
       ? false
       : this.replaceSelectedText(flashTextEvent.text);
   }
   deleteSelectedText() {
     if (!this.hasSelectedText()) return false;
-    let e = this._text.slice(0, this._selectionBeginIndex) + this._text.slice(this._selectionEndIndex);
-    let t = this.inputTextFilter?.(e) ?? e;
-    let r = this._selectionBeginIndex;
-    if (t !== e) for (r = 0; r < this._selectionBeginIndex && r < t.length && e[r] === t[r];) r++;
-    this._text = t;
+    let remainingText = this._text.slice(0, this._selectionBeginIndex) + this._text.slice(this._selectionEndIndex);
+    let filteredText = this.inputTextFilter?.(remainingText) ?? remainingText;
+    let caretIndex = this._selectionBeginIndex;
+    if (filteredText !== remainingText)
+      for (
+        caretIndex = 0;
+        caretIndex < this._selectionBeginIndex &&
+        caretIndex < filteredText.length &&
+        remainingText[caretIndex] === filteredText[caretIndex];
+      )
+        caretIndex++;
+    this._text = filteredText;
     this._inlineImages.clear();
     this._htmlText = "";
     this._htmlHasFormatting = false;
     this._htmlRuns = null;
     this._linkRanges = [];
     this.invalidateTextLayout();
-    this._caretIndex = r;
-    this._selectionBeginIndex = r;
-    this._selectionEndIndex = r;
-    this._selectionAnchorIndex = r;
-    this._selectionFocusIndex = r;
+    this._caretIndex = caretIndex;
+    this._selectionBeginIndex = caretIndex;
+    this._selectionEndIndex = caretIndex;
+    this._selectionAnchorIndex = caretIndex;
+    this._selectionFocusIndex = caretIndex;
     this.resetCaretBlink();
     this.updateStyle();
     this.dispatchEvent(new FlashEvent(FlashEvent.CHANGE));
@@ -574,60 +581,65 @@ var TextField = class TextField extends DisplayObject {
     this.updateChrome();
     return true;
   }
-  moveCaretTo(e, t = false) {
-    let r = Math.max(0, Math.min(Math.trunc(e), this.length));
-    if (t) {
-      this.setSelectionRange(this._selectionAnchorIndex, r);
+  moveCaretTo(index, extendSelection = false) {
+    let clampedIndex = Math.max(0, Math.min(Math.trunc(index), this.length));
+    if (extendSelection) {
+      this.setSelectionRange(this._selectionAnchorIndex, clampedIndex);
       return;
     }
-    this.setCaretIndex(r);
+    this.setCaretIndex(clampedIndex);
   }
-  dispatchEvent(e) {
-    let t = super.dispatchEvent(e);
+  dispatchEvent(event) {
+    let dispatched = super.dispatchEvent(event);
     if (!(
-      !(e instanceof FlashKeyboardEvent) ||
-      e.target !== this ||
-      e.isDefaultPrevented() ||
-      e.handledByNativeInput
+      !(event instanceof FlashKeyboardEvent) ||
+      event.target !== this ||
+      event.isDefaultPrevented() ||
+      event.handledByNativeInput
     )) {
-      if (e.type === FlashKeyboardEvent.KEY_DOWN) {
-        this.handleKeyDown(e);
+      if (event.type === FlashKeyboardEvent.KEY_DOWN) {
+        this.handleKeyDown(event);
       }
     }
-    return t;
+    return dispatched;
   }
-  getLinkAtPoint(e, t) {
+  getLinkAtPoint(x, y) {
     if (this._linkRanges.length === 0) return null;
-    let charIndexAtPoint = this.getCharIndexAtPoint(e, t);
+    let charIndexAtPoint = this.getCharIndexAtPoint(x, y);
     if (charIndexAtPoint < 0) return null;
-    for (let a of this._linkRanges) if (charIndexAtPoint >= a.start && charIndexAtPoint < a.end) return a.href;
+    for (let linkRange of this._linkRanges)
+      if (charIndexAtPoint >= linkRange.start && charIndexAtPoint < linkRange.end) return linkRange.href;
     return null;
   }
-  onFocusIn = __name((e) => {
+  onFocusIn = __name((event) => {
     this._hasFocus = true;
     this.resetCaretBlink();
     this.ensureCaretVisible();
     this.updateStyle();
   }, "onFocusIn");
-  onFocusOut = __name((e) => {
+  onFocusOut = __name((event) => {
     this._hasFocus = false;
     this._dragSelecting = false;
     this._stageDragActive = false;
     this._caretVisible = false;
     this.updateStyle();
   }, "onFocusOut");
-  onEnterFrame = __name((e) => {
+  onEnterFrame = __name((event) => {
     this.refreshMasksOnMove();
     if (TextField._hoveredField === this && !this.isMouseInteractive()) {
       this.releaseCursor();
     }
     if (!this._hasFocus || (!this.selectable && !this.isEditableInput())) return;
-    let t = Date.now();
-    let r =
-      t - this._caretResetTime < 500 ? true : t - this._caretBlinkTime < 500 ? this._caretVisible : !this._caretVisible;
-    if (r !== this._caretVisible) {
-      this._caretVisible = r;
-      this._caretBlinkTime = t;
+    let now = Date.now();
+    let caretVisible =
+      now - this._caretResetTime < 500
+        ? true
+        : now - this._caretBlinkTime < 500
+          ? this._caretVisible
+          : !this._caretVisible;
+    if (caretVisible !== this._caretVisible) {
+      this._caretVisible = caretVisible;
+      this._caretBlinkTime = now;
       this.drawSelectionAndCaret();
       return;
     }
@@ -717,23 +729,23 @@ var TextField = class TextField extends DisplayObject {
         break;
     }
     if (!this.isEditableInput()) return;
-    let t = event.charCode > 0 ? String.fromCharCode(event.charCode) : "";
-    if (t.length === 1) {
-      this.insertText(t);
+    let char = event.charCode > 0 ? String.fromCharCode(event.charCode) : "";
+    if (char.length === 1) {
+      this.insertText(char);
     }
   }
-  onMouseDown = __name((e) => {
+  onMouseDown = __name((event) => {
     if (!this.replaceRangeWithText()) return;
-    let localMousePoint = this.getLocalMousePoint(e);
+    let localMousePoint = this.getLocalMousePoint(event);
     this.resetCaretBlink();
     this.requestStageFocus();
     let caretIndexAtPoint = this.getCaretIndexAtPoint(localMousePoint.x, localMousePoint.y);
-    let eventClickCount = this.getEventClickCount(e);
+    let eventClickCount = this.getEventClickCount(event);
     this._dragSelecting = true;
     this._stageDragActive = this.stage != null;
     this._dragSelectionUnit = "character";
     this._dragAnchorRange = null;
-    if (e.shiftKey) {
+    if (event.shiftKey) {
       this.setSelectionRange(this._selectionAnchorIndex, caretIndexAtPoint);
       return;
     }
@@ -753,9 +765,9 @@ var TextField = class TextField extends DisplayObject {
     }
     this.setSelectionRange(caretIndexAtPoint, caretIndexAtPoint);
   }, "onMouseDown");
-  onMouseMove = __name((e) => {
+  onMouseMove = __name((event) => {
     if (!this._dragSelecting || !this.selectable || !this.isMouseInteractive()) return;
-    let localMousePoint = this.getLocalMousePoint(e);
+    let localMousePoint = this.getLocalMousePoint(event);
     this.resetCaretBlink();
     if (this._dragSelectionUnit === "word" && this._dragAnchorRange != null) {
       this.extendWordSelectionTo(localMousePoint.x, localMousePoint.y);
@@ -767,62 +779,62 @@ var TextField = class TextField extends DisplayObject {
     }
     this.setSelectionRange(this._selectionAnchorIndex, this.getCaretIndexAtPoint(localMousePoint.x, localMousePoint.y));
   }, "onMouseMove");
-  onMouseUp = __name((e) => {
+  onMouseUp = __name((event) => {
     this._dragSelecting = false;
     this._stageDragActive = false;
     this._dragSelectionUnit = "character";
     this._dragAnchorRange = null;
     this.resetCaretBlink();
   }, "onMouseUp");
-  onFieldDoubleClick = __name((e) => {
-    if (!this.selectable || !this.isMouseInteractive() || e.clickCount >= 2) return;
-    let localMousePoint = this.getLocalMousePoint(e);
+  onFieldDoubleClick = __name((event) => {
+    if (!this.selectable || !this.isMouseInteractive() || event.clickCount >= 2) return;
+    let localMousePoint = this.getLocalMousePoint(event);
     this.requestStageFocus();
     this.selectWordAtPoint(localMousePoint.x, localMousePoint.y);
   }, "onFieldDoubleClick");
-  onPointerOver = __name((e) => {
+  onPointerOver = __name((event) => {
     if (this.isMouseInteractive()) {
       TextField._hoveredField = this;
       this.updateCursor();
     }
   }, "onPointerOver");
-  onPointerOut = __name((e) => {
+  onPointerOut = __name((event) => {
     this.releaseCursor();
   }, "onPointerOut");
-  onStageMouseDownOverField = __name((e) => {
-    if (this.isStageEventOverField(e)) {
+  onStageMouseDownOverField = __name((event) => {
+    if (this.isStageEventOverField(event)) {
       this._stageDragActive = true;
-      this.onMouseDown(this.createLocalMouseEvent(FlashMouseEvent.MOUSE_DOWN, e, true));
+      this.onMouseDown(this.createLocalMouseEvent(FlashMouseEvent.MOUSE_DOWN, event, true));
     }
   }, "onStageMouseDownOverField");
-  onStageMouseMoveWhileDragging = __name((e) => {
+  onStageMouseMoveWhileDragging = __name((event) => {
     if (this._stageDragActive) {
-      this.onMouseMove(this.createLocalMouseEvent(FlashMouseEvent.MOUSE_MOVE, e, true));
+      this.onMouseMove(this.createLocalMouseEvent(FlashMouseEvent.MOUSE_MOVE, event, true));
     }
   }, "onStageMouseMoveWhileDragging");
-  onStageMouseUp = __name((e) => {
+  onStageMouseUp = __name((event) => {
     if (this._stageDragActive) {
       this._stageDragActive = false;
-      this.onMouseUp(this.createLocalMouseEvent(FlashMouseEvent.MOUSE_UP, e, false));
+      this.onMouseUp(this.createLocalMouseEvent(FlashMouseEvent.MOUSE_UP, event, false));
     }
   }, "onStageMouseUp");
-  onStageDoubleClick = __name((e) => {
-    if (this.isStageEventOverField(e)) {
-      this.onFieldDoubleClick(this.createLocalMouseEvent(FlashMouseEvent.DOUBLE_CLICK, e, false));
+  onStageDoubleClick = __name((event) => {
+    if (this.isStageEventOverField(event)) {
+      this.onFieldDoubleClick(this.createLocalMouseEvent(FlashMouseEvent.DOUBLE_CLICK, event, false));
     }
   }, "onStageDoubleClick");
-  onPointerDown = __name((e) => {
-    if (!TextField._r5e01667e27f8b9(e)) return;
-    let pointerGlobalPosition = TextField.getPointerGlobalPosition(e);
+  onPointerDown = __name((event) => {
+    if (!TextField._r5e01667e27f8b9(event)) return;
+    let pointerGlobalPosition = TextField.getPointerGlobalPosition(event);
     if (pointerGlobalPosition == null) return;
-    let r = this.getPixiContainer().toLocal(pointerGlobalPosition);
+    let localPoint = this.getPixiContainer().toLocal(pointerGlobalPosition);
     this.onMouseDown(
       new FlashMouseEvent(
         FlashMouseEvent.MOUSE_DOWN,
         false,
         false,
-        r.x,
-        r.y,
+        localPoint.x,
+        localPoint.y,
         null,
         false,
         false,
@@ -831,21 +843,21 @@ var TextField = class TextField extends DisplayObject {
         0,
         pointerGlobalPosition.x,
         pointerGlobalPosition.y,
-        TextField.getPointerClickCount(e),
+        TextField.getPointerClickCount(event),
       ),
     );
   }, "onPointerDown");
-  onPointerMove = __name((e) => {
-    let pointerGlobalPosition = TextField.getPointerGlobalPosition(e);
+  onPointerMove = __name((event) => {
+    let pointerGlobalPosition = TextField.getPointerGlobalPosition(event);
     if (pointerGlobalPosition == null) return;
-    let r = this.getPixiContainer().toLocal(pointerGlobalPosition);
+    let localPoint = this.getPixiContainer().toLocal(pointerGlobalPosition);
     this.onMouseMove(
       new FlashMouseEvent(
         FlashMouseEvent.MOUSE_MOVE,
         false,
         false,
-        r.x,
-        r.y,
+        localPoint.x,
+        localPoint.y,
         null,
         false,
         false,
@@ -854,22 +866,22 @@ var TextField = class TextField extends DisplayObject {
         0,
         pointerGlobalPosition.x,
         pointerGlobalPosition.y,
-        TextField.getPointerClickCount(e),
+        TextField.getPointerClickCount(event),
       ),
     );
   }, "onPointerMove");
-  onPointerUp = __name((e) => {
-    if ((e?.button ?? 0) !== 0) return;
-    let pointerGlobalPosition = TextField.getPointerGlobalPosition(e);
+  onPointerUp = __name((event) => {
+    if ((event?.button ?? 0) !== 0) return;
+    let pointerGlobalPosition = TextField.getPointerGlobalPosition(event);
     if (pointerGlobalPosition == null) return;
-    let r = this.getPixiContainer().toLocal(pointerGlobalPosition);
+    let localPoint = this.getPixiContainer().toLocal(pointerGlobalPosition);
     this.onMouseUp(
       new FlashMouseEvent(
         FlashMouseEvent.MOUSE_UP,
         false,
         false,
-        r.x,
-        r.y,
+        localPoint.x,
+        localPoint.y,
         null,
         false,
         false,
@@ -878,22 +890,22 @@ var TextField = class TextField extends DisplayObject {
         0,
         pointerGlobalPosition.x,
         pointerGlobalPosition.y,
-        TextField.getPointerClickCount(e),
+        TextField.getPointerClickCount(event),
       ),
     );
   }, "onPointerUp");
-  onPointerDoubleClick = __name((e) => {
-    if (!TextField._r5e01667e27f8b9(e)) return;
-    let pointerGlobalPosition = TextField.getPointerGlobalPosition(e);
+  onPointerDoubleClick = __name((event) => {
+    if (!TextField._r5e01667e27f8b9(event)) return;
+    let pointerGlobalPosition = TextField.getPointerGlobalPosition(event);
     if (pointerGlobalPosition == null) return;
-    let r = this.getPixiContainer().toLocal(pointerGlobalPosition);
+    let localPoint = this.getPixiContainer().toLocal(pointerGlobalPosition);
     this.onFieldDoubleClick(
       new FlashMouseEvent(
         FlashMouseEvent.DOUBLE_CLICK,
         false,
         false,
-        r.x,
-        r.y,
+        localPoint.x,
+        localPoint.y,
         null,
         false,
         false,
@@ -902,13 +914,13 @@ var TextField = class TextField extends DisplayObject {
         0,
         pointerGlobalPosition.x,
         pointerGlobalPosition.y,
-        TextField.getPointerClickCount(e),
+        TextField.getPointerClickCount(event),
       ),
     );
   }, "onPointerDoubleClick");
-  selectWordAtPoint(e, t) {
+  selectWordAtPoint(x, y) {
     if (!this.selectable) return;
-    let wordRangeAtPoint = this.getWordRangeAtPoint(e, t);
+    let wordRangeAtPoint = this.getWordRangeAtPoint(x, y);
     this.setSelectionRange(wordRangeAtPoint.start, wordRangeAtPoint.end);
   }
   requestStageFocus() {
@@ -917,50 +929,52 @@ var TextField = class TextField extends DisplayObject {
       stage.focus = this;
     }
   }
-  addStageListeners(e) {
-    if (e != null) {
-      e.addEventListener(FlashMouseEvent.MOUSE_DOWN, this.onStageMouseDownOverField);
-      e.addEventListener(FlashMouseEvent.MOUSE_MOVE, this.onStageMouseMoveWhileDragging);
-      e.addEventListener(FlashMouseEvent.MOUSE_UP, this.onStageMouseUp);
-      e.addEventListener(FlashMouseEvent.DOUBLE_CLICK, this.onStageDoubleClick);
+  addStageListeners(stage) {
+    if (stage != null) {
+      stage.addEventListener(FlashMouseEvent.MOUSE_DOWN, this.onStageMouseDownOverField);
+      stage.addEventListener(FlashMouseEvent.MOUSE_MOVE, this.onStageMouseMoveWhileDragging);
+      stage.addEventListener(FlashMouseEvent.MOUSE_UP, this.onStageMouseUp);
+      stage.addEventListener(FlashMouseEvent.DOUBLE_CLICK, this.onStageDoubleClick);
     }
   }
-  removeStageListeners(e) {
-    if (e != null) {
-      e.removeEventListener(FlashMouseEvent.MOUSE_DOWN, this.onStageMouseDownOverField);
-      e.removeEventListener(FlashMouseEvent.MOUSE_MOVE, this.onStageMouseMoveWhileDragging);
-      e.removeEventListener(FlashMouseEvent.MOUSE_UP, this.onStageMouseUp);
-      e.removeEventListener(FlashMouseEvent.DOUBLE_CLICK, this.onStageDoubleClick);
+  removeStageListeners(stage) {
+    if (stage != null) {
+      stage.removeEventListener(FlashMouseEvent.MOUSE_DOWN, this.onStageMouseDownOverField);
+      stage.removeEventListener(FlashMouseEvent.MOUSE_MOVE, this.onStageMouseMoveWhileDragging);
+      stage.removeEventListener(FlashMouseEvent.MOUSE_UP, this.onStageMouseUp);
+      stage.removeEventListener(FlashMouseEvent.DOUBLE_CLICK, this.onStageDoubleClick);
     }
   }
-  isStageEventOverField(e) {
+  isStageEventOverField(event) {
     if (!this.selectable || !this.isMouseInteractive() || this.stage == null) return false;
     let pixiContainer = this.getPixiContainer();
-    for (let r = this.stage.resolveNativeHitTarget(e); r != null; r = r.parent) if (r === pixiContainer) return true;
+    for (let target = this.stage.resolveNativeHitTarget(event); target != null; target = target.parent)
+      if (target === pixiContainer) return true;
     return false;
   }
   resetCaretBlink() {
-    let e = Date.now();
+    let now = Date.now();
     this._caretVisible = this.selectable || this.isEditableInput();
-    this._caretResetTime = e;
-    this._caretBlinkTime = e;
+    this._caretResetTime = now;
+    this._caretBlinkTime = now;
   }
   updateCursor() {
-    let e =
+    let cursor =
       this._linkRanges.length > 0
         ? MouseCursor.BUTTON
         : this.isInputField() && this._editable
           ? MouseCursor.IBEAM
           : MouseCursor.AUTO;
     let pixiContainer = this.getPixiContainer();
-    pixiContainer.cursor = e === MouseCursor.BUTTON ? "pointer" : e === MouseCursor.IBEAM ? "text" : "default";
+    pixiContainer.cursor =
+      cursor === MouseCursor.BUTTON ? "pointer" : cursor === MouseCursor.IBEAM ? "text" : "default";
     if (TextField._hoveredField === this) {
       if (!this.isMouseInteractive()) {
         this.releaseCursor();
         return;
       }
-      this._appliedCursor = e;
-      Mouse.cursor = e;
+      this._appliedCursor = cursor;
+      Mouse.cursor = cursor;
     }
   }
   releaseCursor() {
@@ -973,12 +987,12 @@ var TextField = class TextField extends DisplayObject {
   }
   isMouseInteractive() {
     if (this._fieldDisposed || !this.mouseEnabled) return false;
-    for (let e = this; e != null; e = e.parent)
-      if (!e.visible || (e.parent != null && !e.parent.mouseChildren)) return false;
+    for (let node = this; node != null; node = node.parent)
+      if (!node.visible || (node.parent != null && !node.parent.mouseChildren)) return false;
     return true;
   }
   getFieldRect() {
-    let e = Math.max(
+    let width = Math.max(
       1,
       this.autoSize === TextFieldAutoSize.NONE
         ? this._fieldWidth
@@ -986,7 +1000,7 @@ var TextField = class TextField extends DisplayObject {
           ? this.getRichLayout().width
           : this.getPlainLayout().width,
     );
-    let t = Math.max(
+    let height = Math.max(
       1,
       this.autoSize === TextFieldAutoSize.NONE
         ? this._fieldHeight
@@ -994,44 +1008,44 @@ var TextField = class TextField extends DisplayObject {
           ? this.getRichLayout().height
           : this.getPlainLayout().height,
     );
-    return new FlashRectangle(0, 0, e, t);
+    return new FlashRectangle(0, 0, width, height);
   }
-  getLocalMousePoint(e) {
-    return this.stage != null && Number.isFinite(e.stageX) && Number.isFinite(e.stageY)
-      ? this.globalToLocal(new FlashPoint(e.stageX, e.stageY))
-      : new FlashPoint(e.localX, e.localY);
+  getLocalMousePoint(event) {
+    return this.stage != null && Number.isFinite(event.stageX) && Number.isFinite(event.stageY)
+      ? this.globalToLocal(new FlashPoint(event.stageX, event.stageY))
+      : new FlashPoint(event.localX, event.localY);
   }
-  createLocalMouseEvent(e, t, r) {
-    let localMousePoint = this.getLocalMousePoint(t);
+  createLocalMouseEvent(type, event, buttonDown) {
+    let localMousePoint = this.getLocalMousePoint(event);
     return new FlashMouseEvent(
-      e,
+      type,
       false,
       false,
       localMousePoint.x,
       localMousePoint.y,
       null,
-      t.ctrlKey,
-      t.altKey,
-      t.shiftKey,
-      r,
-      t.delta,
-      t.stageX,
-      t.stageY,
-      t.clickCount,
+      event.ctrlKey,
+      event.altKey,
+      event.shiftKey,
+      buttonDown,
+      event.delta,
+      event.stageX,
+      event.stageY,
+      event.clickCount,
     );
   }
-  getEventClickCount(e) {
-    return e.clickCount > 0 ? Math.max(1, Math.trunc(e.clickCount)) : 1;
+  getEventClickCount(event) {
+    return event.clickCount > 0 ? Math.max(1, Math.trunc(event.clickCount)) : 1;
   }
   async pasteFromClipboard() {
-    let e = await globalThis.navigator?.clipboard?.readText?.();
-    if (typeof e == "string" && e.length > 0) {
-      this.insertText(e);
+    let text = await globalThis.navigator?.clipboard?.readText?.();
+    if (typeof text == "string" && text.length > 0) {
+      this.insertText(text);
     }
   }
-  getCharBoundaries(e) {
-    if (e < 0 || e >= this.length) return null;
-    let charLayoutRect = this.getCharLayoutRect(e);
+  getCharBoundaries(index) {
+    if (index < 0 || index >= this.length) return null;
+    let charLayoutRect = this.getCharLayoutRect(index);
     return new FlashRectangle(
       charLayoutRect.x - this.scrollH,
       charLayoutRect.y - this.getScrollOffsetY(),
@@ -1039,66 +1053,66 @@ var TextField = class TextField extends DisplayObject {
       charLayoutRect.height,
     );
   }
-  getCharIndexAtPoint(e, t) {
+  getCharIndexAtPoint(x, y) {
     if (
       this.usesRichLayout() &&
       this.getRichLayout().images?.some(
-        (o) =>
-          e + this.scrollH >= TextField.GUTTER_LEFT + o.x &&
-          e + this.scrollH < TextField.GUTTER_LEFT + o.x + o.width &&
-          t + this.getScrollOffsetY() >= TextField.GUTTER_TOP + o.y &&
-          t + this.getScrollOffsetY() < TextField.GUTTER_TOP + o.y + o.height,
+        (image) =>
+          x + this.scrollH >= TextField.GUTTER_LEFT + image.x &&
+          x + this.scrollH < TextField.GUTTER_LEFT + image.x + image.width &&
+          y + this.getScrollOffsetY() >= TextField.GUTTER_TOP + image.y &&
+          y + this.getScrollOffsetY() < TextField.GUTTER_TOP + image.y + image.height,
       )
     )
       return -1;
     let layoutLines = this.getLayoutLines();
-    let a = e + this.scrollH;
-    let s = t + this.getScrollOffsetY();
-    for (let o of layoutLines)
-      if (s >= o.y && s < o.y + o.height) {
+    let contentX = x + this.scrollH;
+    let contentY = y + this.getScrollOffsetY();
+    for (let line of layoutLines)
+      if (contentY >= line.y && contentY < line.y + line.height) {
         if (!this.usesRichLayout()) {
-          let lineGlyphPositions = this.getLineGlyphPositions(o);
-          let lineLeft = this.getLineLeft(o);
-          for (let i = 0; i < o.text.length; i++) {
-            let l = lineLeft + lineGlyphPositions[i];
-            let b = lineLeft + Math.max(lineGlyphPositions[i] + 1, lineGlyphPositions[i + 1]);
-            if (a >= l && a < b) return o.start + i;
+          let lineGlyphPositions = this.getLineGlyphPositions(line);
+          let lineLeft = this.getLineLeft(line);
+          for (let i = 0; i < line.text.length; i++) {
+            let glyphLeft = lineLeft + lineGlyphPositions[i];
+            let glyphRight = lineLeft + Math.max(lineGlyphPositions[i] + 1, lineGlyphPositions[i + 1]);
+            if (contentX >= glyphLeft && contentX < glyphRight) return line.start + i;
           }
-          return o.start + Math.max(0, o.text.length - 1);
+          return line.start + Math.max(0, line.text.length - 1);
         }
-        for (let i = 0; i < o.text.length; i++) {
-          let charLayoutRect = this.getCharLayoutRect(o.start + i);
-          if (a >= charLayoutRect.x && a < charLayoutRect.x + charLayoutRect.width) return o.start + i;
+        for (let i = 0; i < line.text.length; i++) {
+          let charLayoutRect = this.getCharLayoutRect(line.start + i);
+          if (contentX >= charLayoutRect.x && contentX < charLayoutRect.x + charLayoutRect.width) return line.start + i;
         }
-        return this.getRichLayout().images?.length ? -1 : o.start + Math.max(0, o.text.length - 1);
+        return this.getRichLayout().images?.length ? -1 : line.start + Math.max(0, line.text.length - 1);
       }
     return -1;
   }
-  getFirstCharInParagraph(e) {
-    let t = Math.max(0, Math.min(e, this.length));
-    let r = this._text.lastIndexOf(
+  getFirstCharInParagraph(index) {
+    let clampedIndex = Math.max(0, Math.min(index, this.length));
+    let newlineIndex = this._text.lastIndexOf(
       `
 `,
-      Math.max(0, t - 1),
+      Math.max(0, clampedIndex - 1),
     );
-    return r >= 0 ? r + 1 : 0;
+    return newlineIndex >= 0 ? newlineIndex + 1 : 0;
   }
   getImageReference(e) {
     return null;
   }
-  getLineIndexAtPoint(e, t) {
+  getLineIndexAtPoint(x, y) {
     let layoutLines = this.getLayoutLines();
-    let a = t + this.getScrollOffsetY();
-    return layoutLines.findIndex((s) => a >= s.y && a < s.y + s.height);
+    let contentY = y + this.getScrollOffsetY();
+    return layoutLines.findIndex((line) => contentY >= line.y && contentY < line.y + line.height);
   }
-  getLineIndexOfChar(e) {
-    return this.getLayoutLines().findIndex((t) => e >= t.start && e < t.start + t.text.length);
+  getLineIndexOfChar(index) {
+    return this.getLayoutLines().findIndex((line) => index >= line.start && index < line.start + line.text.length);
   }
-  getLineLength(e) {
-    return this.getLayoutLine(e)?.text.length ?? 0;
+  getLineLength(lineIndex) {
+    return this.getLayoutLine(lineIndex)?.text.length ?? 0;
   }
-  getLineMetrics(e) {
-    let layoutLine = this.getLayoutLine(e);
+  getLineMetrics(lineIndex) {
+    let layoutLine = this.getLayoutLine(lineIndex);
     let metrics = layoutLine?.metrics ?? this.getStyleLineMetrics();
     return this.usesNativeFont()
       ? new TextLineMetrics(
@@ -1111,14 +1125,14 @@ var TextField = class TextField extends DisplayObject {
         )
       : createTextLineMetrics(layoutLine?.width ?? 0, metrics, this.getLeading());
   }
-  getLineOffset(e) {
-    return this.getLayoutLine(e)?.start ?? -1;
+  getLineOffset(lineIndex) {
+    return this.getLayoutLine(lineIndex)?.start ?? -1;
   }
-  getLineText(e) {
-    return this.getLayoutLine(e)?.text ?? "";
+  getLineText(lineIndex) {
+    return this.getLayoutLine(lineIndex)?.text ?? "";
   }
-  getParagraphLength(e) {
-    let firstCharInParagraph = this.getFirstCharInParagraph(e);
+  getParagraphLength(charIndex) {
+    let firstCharInParagraph = this.getFirstCharInParagraph(charIndex);
     let index = this._text.indexOf(
       `
 `,
@@ -1126,81 +1140,81 @@ var TextField = class TextField extends DisplayObject {
     );
     return (index >= 0 ? index : this.length) - firstCharInParagraph;
   }
-  previousCaretIndex(e) {
-    return Math.max(0, Math.min(this.length, Math.trunc(e) - 1));
+  previousCaretIndex(index) {
+    return Math.max(0, Math.min(this.length, Math.trunc(index) - 1));
   }
-  nextCaretIndex(e) {
-    return Math.max(0, Math.min(this.length, Math.trunc(e) + 1));
+  nextCaretIndex(index) {
+    return Math.max(0, Math.min(this.length, Math.trunc(index) + 1));
   }
-  previousWordBoundary(e) {
-    let t = Math.max(0, Math.min(this.length, Math.trunc(e)));
-    for (; t > 0 && this.isWordSeparator(this._text.charAt(t - 1));) t--;
-    for (; t > 0 && !this.isWordSeparator(this._text.charAt(t - 1));) t--;
-    return t;
+  previousWordBoundary(index) {
+    let position = Math.max(0, Math.min(this.length, Math.trunc(index)));
+    for (; position > 0 && this.isWordSeparator(this._text.charAt(position - 1));) position--;
+    for (; position > 0 && !this.isWordSeparator(this._text.charAt(position - 1));) position--;
+    return position;
   }
-  nextWordBoundary(e) {
-    let t = Math.max(0, Math.min(this.length, Math.trunc(e)));
-    for (; t < this.length && this.isWordSeparator(this._text.charAt(t));) t++;
-    for (; t < this.length && !this.isWordSeparator(this._text.charAt(t));) t++;
-    return t;
+  nextWordBoundary(index) {
+    let position = Math.max(0, Math.min(this.length, Math.trunc(index)));
+    for (; position < this.length && this.isWordSeparator(this._text.charAt(position));) position++;
+    for (; position < this.length && !this.isWordSeparator(this._text.charAt(position));) position++;
+    return position;
   }
-  isWordSeparator(e) {
-    return e.length === 0 || TextField.WORD_SEPARATOR_PATTERN.test(e);
+  isWordSeparator(char) {
+    return char.length === 0 || TextField.WORD_SEPARATOR_PATTERN.test(char);
   }
-  getWordRangeAtPoint(e, t) {
+  getWordRangeAtPoint(x, y) {
     if (this.length === 0) return { start: 0, end: 0 };
-    let charIndexAtPoint = this.getCharIndexAtPoint(e, t);
+    let charIndexAtPoint = this.getCharIndexAtPoint(x, y);
     if (charIndexAtPoint >= 0 && !this.isWordSeparator(this._text.charAt(charIndexAtPoint)))
       return this.getWordRangeAt(charIndexAtPoint, "forward");
-    let caretIndexAtPoint = this.getCaretIndexAtPoint(e, t);
-    let s = caretIndexAtPoint <= 0 ? "forward" : "backward";
-    return this.getWordRangeAtCaret(caretIndexAtPoint, s);
+    let caretIndexAtPoint = this.getCaretIndexAtPoint(x, y);
+    let direction = caretIndexAtPoint <= 0 ? "forward" : "backward";
+    return this.getWordRangeAtCaret(caretIndexAtPoint, direction);
   }
-  getWordRangeAt(e, t) {
+  getWordRangeAt(index, direction) {
     if (this.length === 0) return { start: 0, end: 0 };
-    let r = Math.max(0, Math.min(Math.trunc(e), this.length - 1));
-    if (this.isWordSeparator(this._text.charAt(r)))
-      if (t === "forward") {
-        for (; r < this.length && this.isWordSeparator(this._text.charAt(r));) r++;
-        if (r >= this.length) return { start: this.length, end: this.length };
+    let position = Math.max(0, Math.min(Math.trunc(index), this.length - 1));
+    if (this.isWordSeparator(this._text.charAt(position)))
+      if (direction === "forward") {
+        for (; position < this.length && this.isWordSeparator(this._text.charAt(position));) position++;
+        if (position >= this.length) return { start: this.length, end: this.length };
       } else {
-        for (; r >= 0 && this.isWordSeparator(this._text.charAt(r));) r--;
-        if (r < 0) return { start: 0, end: 0 };
+        for (; position >= 0 && this.isWordSeparator(this._text.charAt(position));) position--;
+        if (position < 0) return { start: 0, end: 0 };
       }
-    let a = r;
-    let s = r + 1;
-    for (; a > 0 && !this.isWordSeparator(this._text.charAt(a - 1));) a--;
-    for (; s < this.length && !this.isWordSeparator(this._text.charAt(s));) s++;
-    return { start: a, end: s };
+    let start = position;
+    let end = position + 1;
+    for (; start > 0 && !this.isWordSeparator(this._text.charAt(start - 1));) start--;
+    for (; end < this.length && !this.isWordSeparator(this._text.charAt(end));) end++;
+    return { start, end };
   }
-  getWordRangeAtCaret(e, t) {
-    let r = Math.max(0, Math.min(Math.trunc(e), this.length));
+  getWordRangeAtCaret(caretIndex, direction) {
+    let clampedIndex = Math.max(0, Math.min(Math.trunc(caretIndex), this.length));
     return this.length === 0
       ? { start: 0, end: 0 }
-      : t === "backward"
-        ? r <= 0
+      : direction === "backward"
+        ? clampedIndex <= 0
           ? { start: 0, end: 0 }
-          : this.getWordRangeAt(r - 1, "backward")
-        : r >= this.length
+          : this.getWordRangeAt(clampedIndex - 1, "backward")
+        : clampedIndex >= this.length
           ? { start: this.length, end: this.length }
-          : this.getWordRangeAt(r, "forward");
+          : this.getWordRangeAt(clampedIndex, "forward");
   }
-  getLineRangeAtPoint(e, t) {
+  getLineRangeAtPoint(x, y) {
     let layoutLines = this.getLayoutLines();
     if (layoutLines.length === 0) return { start: 0, end: 0 };
-    let lineIndexAtPoint = this.getLineIndexAtPoint(e, t);
-    let s =
+    let lineIndexAtPoint = this.getLineIndexAtPoint(x, y);
+    let line =
       lineIndexAtPoint >= 0
         ? layoutLines[lineIndexAtPoint]
-        : t < layoutLines[0].y
+        : y < layoutLines[0].y
           ? layoutLines[0]
           : layoutLines[layoutLines.length - 1];
-    return s == null ? { start: 0, end: 0 } : { start: s.start, end: s.start + s.text.length };
+    return line == null ? { start: 0, end: 0 } : { start: line.start, end: line.start + line.text.length };
   }
-  extendWordSelectionTo(e, t) {
+  extendWordSelectionTo(x, y) {
     let dragAnchorRange = this._dragAnchorRange;
     if (dragAnchorRange == null) return;
-    let caretIndexAtPoint = this.getCaretIndexAtPoint(e, t);
+    let caretIndexAtPoint = this.getCaretIndexAtPoint(x, y);
     if (caretIndexAtPoint < dragAnchorRange.start) {
       this.selectFromAnchorRange(dragAnchorRange, this.getWordRangeAtCaret(caretIndexAtPoint, "backward"));
       return;
@@ -1211,130 +1225,135 @@ var TextField = class TextField extends DisplayObject {
     }
     this.setSelectionRange(dragAnchorRange.start, dragAnchorRange.end);
   }
-  extendLineSelectionTo(e, t) {
+  extendLineSelectionTo(x, y) {
     let dragAnchorRange = this._dragAnchorRange;
     if (dragAnchorRange != null) {
-      this.selectFromAnchorRange(dragAnchorRange, this.getLineRangeAtPoint(e, t));
+      this.selectFromAnchorRange(dragAnchorRange, this.getLineRangeAtPoint(x, y));
     }
   }
-  selectFromAnchorRange(e, t) {
-    if (t.end <= e.start) {
-      this.setSelectionRange(e.end, t.start);
+  selectFromAnchorRange(anchorRange, range) {
+    if (range.end <= anchorRange.start) {
+      this.setSelectionRange(anchorRange.end, range.start);
       return;
     }
-    if (t.start >= e.end) {
-      this.setSelectionRange(e.start, t.end);
+    if (range.start >= anchorRange.end) {
+      this.setSelectionRange(anchorRange.start, range.end);
       return;
     }
-    if (t.start < e.start) {
-      this.setSelectionRange(e.end, t.start);
+    if (range.start < anchorRange.start) {
+      this.setSelectionRange(anchorRange.end, range.start);
       return;
     }
-    if (t.end > e.end) {
-      this.setSelectionRange(e.start, t.end);
+    if (range.end > anchorRange.end) {
+      this.setSelectionRange(anchorRange.start, range.end);
       return;
     }
-    this.setSelectionRange(e.start, e.end);
+    this.setSelectionRange(anchorRange.start, anchorRange.end);
   }
-  getLineStartIndex(e) {
-    return this.getLayoutLineOfIndex(e)?.start ?? 0;
+  getLineStartIndex(index) {
+    return this.getLayoutLineOfIndex(index)?.start ?? 0;
   }
-  getLineEndIndex(e) {
-    let layoutLineOfIndex = this.getLayoutLineOfIndex(e);
+  getLineEndIndex(index) {
+    let layoutLineOfIndex = this.getLayoutLineOfIndex(index);
     return layoutLineOfIndex == null ? this.length : layoutLineOfIndex.start + layoutLineOfIndex.text.length;
   }
-  getIndexOneLineUp(e) {
-    let lineNumberOfIndex = this.getLineNumberOfIndex(e);
-    if (lineNumberOfIndex <= 0) return this.getLineStartIndex(e);
-    let caretViewRect = this.getCaretViewRect(e);
+  getIndexOneLineUp(index) {
+    let lineNumberOfIndex = this.getLineNumberOfIndex(index);
+    if (lineNumberOfIndex <= 0) return this.getLineStartIndex(index);
+    let caretViewRect = this.getCaretViewRect(index);
     let layoutLine = this.getLayoutLine(lineNumberOfIndex - 1);
     return layoutLine == null
-      ? this.getLineStartIndex(e)
+      ? this.getLineStartIndex(index)
       : this.getCaretIndexInLine(layoutLine, caretViewRect.x + this.scrollH);
   }
-  getIndexOneLineDown(e) {
-    let lineNumberOfIndex = this.getLineNumberOfIndex(e);
+  getIndexOneLineDown(index) {
+    let lineNumberOfIndex = this.getLineNumberOfIndex(index);
     let layoutLines = this.getLayoutLines();
-    if (lineNumberOfIndex < 0 || lineNumberOfIndex >= layoutLines.length - 1) return this.getLineEndIndex(e);
-    let caretViewRect = this.getCaretViewRect(e);
-    let s = layoutLines[lineNumberOfIndex + 1] ?? null;
-    return s == null ? this.getLineEndIndex(e) : this.getCaretIndexInLine(s, caretViewRect.x + this.scrollH);
+    if (lineNumberOfIndex < 0 || lineNumberOfIndex >= layoutLines.length - 1) return this.getLineEndIndex(index);
+    let caretViewRect = this.getCaretViewRect(index);
+    let nextLine = layoutLines[lineNumberOfIndex + 1] ?? null;
+    return nextLine == null
+      ? this.getLineEndIndex(index)
+      : this.getCaretIndexInLine(nextLine, caretViewRect.x + this.scrollH);
   }
-  getLineNumberOfIndex(e) {
-    let t = Math.max(0, Math.min(Math.trunc(e), this.length));
+  getLineNumberOfIndex(index) {
+    let clampedIndex = Math.max(0, Math.min(Math.trunc(index), this.length));
     let layoutLines = this.getLayoutLines();
     for (let i = 0; i < layoutLines.length; i++) {
-      let s = layoutLines[i];
-      let o = s.start + s.text.length;
-      let d = layoutLines[i + 1] ?? null;
-      if (t < s.start || t < o) return i;
-      if (t === o) {
-        if (d != null && d.start === t) continue;
+      let line = layoutLines[i];
+      let lineEnd = line.start + line.text.length;
+      let nextLine = layoutLines[i + 1] ?? null;
+      if (clampedIndex < line.start || clampedIndex < lineEnd) return i;
+      if (clampedIndex === lineEnd) {
+        if (nextLine != null && nextLine.start === clampedIndex) continue;
         return i;
       }
     }
     return Math.max(0, layoutLines.length - 1);
   }
-  getLayoutLineOfIndex(e) {
+  getLayoutLineOfIndex(index) {
     let layoutLines = this.getLayoutLines();
-    let r = Math.max(0, Math.min(Math.trunc(e), this.length));
+    let clampedIndex = Math.max(0, Math.min(Math.trunc(index), this.length));
     for (let i = 0; i < layoutLines.length; i++) {
-      let s = layoutLines[i];
-      let o = s.start + s.text.length;
-      let d = layoutLines[i + 1] ?? null;
-      if (r < s.start || r < o) return s;
-      if (r === o) {
-        if (d != null && d.start === r) continue;
-        return s;
+      let line = layoutLines[i];
+      let lineEnd = line.start + line.text.length;
+      let nextLine = layoutLines[i + 1] ?? null;
+      if (clampedIndex < line.start || clampedIndex < lineEnd) return line;
+      if (clampedIndex === lineEnd) {
+        if (nextLine != null && nextLine.start === clampedIndex) continue;
+        return line;
       }
     }
     return layoutLines[layoutLines.length - 1] ?? null;
   }
-  getCaretIndexAtPoint(e, t) {
+  getCaretIndexAtPoint(x, y) {
     let layoutLines = this.getLayoutLines();
     if (layoutLines.length === 0) return 0;
-    let lineIndexAtPoint = this.getLineIndexAtPoint(e, t);
-    let s =
+    let lineIndexAtPoint = this.getLineIndexAtPoint(x, y);
+    let line =
       lineIndexAtPoint >= 0
         ? layoutLines[lineIndexAtPoint]
-        : t < layoutLines[0].y
+        : y < layoutLines[0].y
           ? layoutLines[0]
           : layoutLines[layoutLines.length - 1];
-    return s == null ? 0 : this.getCaretIndexInLine(s, e + this.scrollH);
+    return line == null ? 0 : this.getCaretIndexInLine(line, x + this.scrollH);
   }
-  getCaretIndexInLine(e, t) {
-    if (e.text.length === 0) return e.start;
-    let lineLeft = this.getLineLeft(e);
-    let a = t - lineLeft;
+  getCaretIndexInLine(layoutLine, x) {
+    if (layoutLine.text.length === 0) return layoutLine.start;
+    let lineLeft = this.getLineLeft(layoutLine);
+    let relativeX = x - lineLeft;
     if (!this.usesRichLayout()) {
-      let lineGlyphPositions = this.getLineGlyphPositions(e);
-      for (let i = 0; i < e.text.length; i++) {
-        let d = lineGlyphPositions[i];
-        let c = Math.max(d + 1, lineGlyphPositions[i + 1]);
-        let f = d + (c - d) / 2;
-        if (a < f) return e.start + i;
+      let lineGlyphPositions = this.getLineGlyphPositions(layoutLine);
+      for (let i = 0; i < layoutLine.text.length; i++) {
+        let glyphLeft = lineGlyphPositions[i];
+        let c = Math.max(glyphLeft + 1, lineGlyphPositions[i + 1]);
+        let glyphMiddle = glyphLeft + (c - glyphLeft) / 2;
+        if (relativeX < glyphMiddle) return layoutLine.start + i;
       }
-      return e.start + e.text.length;
+      return layoutLine.start + layoutLine.text.length;
     }
-    for (let i = 0; i < e.text.length; i++) {
-      let o = e.start + i;
-      let charLayoutRect = this.getCharLayoutRect(o);
+    for (let i = 0; i < layoutLine.text.length; i++) {
+      let charIndex = layoutLine.start + i;
+      let charLayoutRect = this.getCharLayoutRect(charIndex);
       let c = charLayoutRect.x + Math.max(1, charLayoutRect.width) / 2;
-      if (t < c) return o;
+      if (x < c) return charIndex;
     }
-    return e.start + e.text.length;
+    return layoutLine.start + layoutLine.text.length;
   }
-  getCaretLayoutRect(e) {
-    let layoutLineOfIndex = this.getLayoutLineOfIndex(e);
+  getCaretLayoutRect(index) {
+    let layoutLineOfIndex = this.getLayoutLineOfIndex(index);
     if (layoutLineOfIndex == null)
       return { x: TextField.GUTTER_LEFT, y: TextField.GUTTER_TOP, width: 1, height: this.getDefaultLineHeight() };
-    let r = Math.max(0, Math.min(Math.trunc(e) - layoutLineOfIndex.start, layoutLineOfIndex.text.length));
-    let a = this.getLineLeft(layoutLineOfIndex) + this.getOffsetXInLine(layoutLineOfIndex, r);
-    let s = layoutLineOfIndex.y;
-    return { x: Math.round(a), y: Math.round(s), width: 1, height: layoutLineOfIndex.height };
+    let offsetInLine = Math.max(
+      0,
+      Math.min(Math.trunc(index) - layoutLineOfIndex.start, layoutLineOfIndex.text.length),
+    );
+    let x = this.getLineLeft(layoutLineOfIndex) + this.getOffsetXInLine(layoutLineOfIndex, offsetInLine);
+    let y = layoutLineOfIndex.y;
+    return { x: Math.round(x), y: Math.round(y), width: 1, height: layoutLineOfIndex.height };
   }
-  getCaretViewRect(e) {
-    let caretLayoutRect = this.getCaretLayoutRect(e);
+  getCaretViewRect(index) {
+    let caretLayoutRect = this.getCaretLayoutRect(index);
     return {
       x: Math.round(caretLayoutRect.x - this.scrollH),
       y: Math.round(caretLayoutRect.y - this.getScrollOffsetY()),
@@ -1342,61 +1361,61 @@ var TextField = class TextField extends DisplayObject {
       height: caretLayoutRect.height,
     };
   }
-  getSelectionRects(e, t) {
-    let r = Math.max(0, Math.min(e, t));
-    let a = Math.max(r, Math.max(e, t));
-    if (r === a) return [];
-    let s = [];
-    for (let o of this.getLayoutLines()) {
-      let start = o.start;
-      let c = o.start + o.text.length;
-      let f = Math.max(r, start);
-      let l = Math.min(a, c);
-      if (f >= l) continue;
-      let b = f - start;
-      let _ = l - start;
-      let u = this.getLineLeft(o) + this.getOffsetXInLine(o, b) - this.scrollH;
-      let p = this.getLineLeft(o) + this.getOffsetXInLine(o, _) - this.scrollH;
-      s.push({
-        x: Math.round(u),
-        y: Math.round(o.y - this.getScrollOffsetY()),
-        width: Math.max(1, Math.round(p - u)),
-        height: o.height,
+  getSelectionRects(beginIndex, endIndex) {
+    let rangeStart = Math.max(0, Math.min(beginIndex, endIndex));
+    let rangeEnd = Math.max(rangeStart, Math.max(beginIndex, endIndex));
+    if (rangeStart === rangeEnd) return [];
+    let rects = [];
+    for (let line of this.getLayoutLines()) {
+      let start = line.start;
+      let lineEnd = line.start + line.text.length;
+      let clippedStart = Math.max(rangeStart, start);
+      let clippedEnd = Math.min(rangeEnd, lineEnd);
+      if (clippedStart >= clippedEnd) continue;
+      let startOffset = clippedStart - start;
+      let endOffset = clippedEnd - start;
+      let left = this.getLineLeft(line) + this.getOffsetXInLine(line, startOffset) - this.scrollH;
+      let right = this.getLineLeft(line) + this.getOffsetXInLine(line, endOffset) - this.scrollH;
+      rects.push({
+        x: Math.round(left),
+        y: Math.round(line.y - this.getScrollOffsetY()),
+        width: Math.max(1, Math.round(right - left)),
+        height: line.height,
       });
     }
-    return s;
+    return rects;
   }
   ensureCaretVisible() {
     if (!this.selectable && !this.isEditableInput()) return;
     let caretLayoutRect = this.getCaretLayoutRect(this._caretIndex);
     let activeLayout = this.getActiveLayout();
     let scrollWindow = this.getScrollWindow(activeLayout);
-    let a = Math.max(1, this.width - (TextField.GUTTER_LEFT + this.getRightGutter()));
+    let viewWidth = Math.max(1, this.width - (TextField.GUTTER_LEFT + this.getRightGutter()));
     let activeVisibleTextHeight = this.getActiveVisibleTextHeight();
     let GUTTER_LEFT = TextField.GUTTER_LEFT;
-    let d = TextField.GUTTER_LEFT + a - 1;
-    let c = Math.max(0, Math.ceil(caretLayoutRect.x - d));
-    let f = Math.max(0, Math.floor(caretLayoutRect.x - GUTTER_LEFT));
-    if (this.scrollH < c) {
-      this.scrollH = c;
+    let rightEdge = TextField.GUTTER_LEFT + viewWidth - 1;
+    let minScrollH = Math.max(0, Math.ceil(caretLayoutRect.x - rightEdge));
+    let maxScrollH = Math.max(0, Math.floor(caretLayoutRect.x - GUTTER_LEFT));
+    if (this.scrollH < minScrollH) {
+      this.scrollH = minScrollH;
     } else {
-      if (this.scrollH > f) {
-        this.scrollH = f;
+      if (this.scrollH > maxScrollH) {
+        this.scrollH = maxScrollH;
       }
     }
     let lineNumberOfIndex = this.getLineNumberOfIndex(this._caretIndex);
-    let b = activeLayout.lines[lineNumberOfIndex] ?? null;
+    let caretLine = activeLayout.lines[lineNumberOfIndex] ?? null;
     if (lineNumberOfIndex < scrollWindow.firstVisibleLine) {
       this.scrollV = Math.max(1, lineNumberOfIndex + 1);
       return;
     }
-    if (b == null) {
+    if (caretLine == null) {
       this.scrollV = Math.max(1, lineNumberOfIndex + 1);
       return;
     }
-    if (!this.isLineVisible(b, scrollWindow.scrollOffsetY, activeVisibleTextHeight)) {
-      let _ = this.computeScrollOffsetForLine(b, activeLayout, activeVisibleTextHeight);
-      this.scrollV = this.scrollVForOffset(_, activeLayout);
+    if (!this.isLineVisible(caretLine, scrollWindow.scrollOffsetY, activeVisibleTextHeight)) {
+      let scrollOffset = this.computeScrollOffsetForLine(caretLine, activeLayout, activeVisibleTextHeight);
+      this.scrollV = this.scrollVForOffset(scrollOffset, activeLayout);
     }
   }
   getScrollOffsetY() {
@@ -1417,87 +1436,93 @@ var TextField = class TextField extends DisplayObject {
   getActiveLayout() {
     return this.usesRichLayout() ? this.getRichLayout() : this.getPlainLayout();
   }
-  getTextTopForOffset(e = this.getScrollOffsetY()) {
+  getTextTopForOffset(scrollOffsetY = this.getScrollOffsetY()) {
     return TextField.GUTTER_TOP;
   }
-  getPlainVisibleTextHeight(e = this.getPlainLayout(), t = this.getScrollOffsetY()) {
-    return this.getVisibleTextHeight(e, t);
+  getPlainVisibleTextHeight(layout = this.getPlainLayout(), scrollOffsetY = this.getScrollOffsetY()) {
+    return this.getVisibleTextHeight(layout, scrollOffsetY);
   }
-  getTextTop(e = this.getScrollOffsetY()) {
-    return this.getTextTopForOffset(e);
+  getTextTop(scrollOffsetY = this.getScrollOffsetY()) {
+    return this.getTextTopForOffset(scrollOffsetY);
   }
-  getPositionedPlainLines(e = this.getPlainLayout(), t = this.getTextTop()) {
-    return t === TextField.GUTTER_TOP && e.positionedLines != null
-      ? e.positionedLines
-      : e.lines.map((r) => ({
-          text: r.text,
-          start: r.start,
-          width: r.width,
-          height: r.height,
-          y: r.y + t,
-          metrics: r.metrics,
-          fragments: r.fragments,
-          measureGlyphPositions: r.measureGlyphPositions,
+  getPositionedPlainLines(layout = this.getPlainLayout(), textTop = this.getTextTop()) {
+    return textTop === TextField.GUTTER_TOP && layout.positionedLines != null
+      ? layout.positionedLines
+      : layout.lines.map((line) => ({
+          text: line.text,
+          start: line.start,
+          width: line.width,
+          height: line.height,
+          y: line.y + textTop,
+          metrics: line.metrics,
+          fragments: line.fragments,
+          measureGlyphPositions: line.measureGlyphPositions,
         }));
   }
-  findLineIndexAtOffset(e, t) {
-    let r = 0;
-    for (let a = 1; a < t.length && t[a].y <= e; a++) r = a;
-    return r;
+  findLineIndexAtOffset(offsetY, lines) {
+    let lineIndex = 0;
+    for (let index = 1; index < lines.length && lines[index].y <= offsetY; index++) lineIndex = index;
+    return lineIndex;
   }
-  scrollVForOffset(e, t = this.getActiveLayout()) {
-    let lines = t.lines;
-    return lines.length === 0 ? 1 : Math.min(this.computeMaxScrollV(t), this.findLineIndexAtOffset(e, lines) + 1);
+  scrollVForOffset(offsetY, layout = this.getActiveLayout()) {
+    let lines = layout.lines;
+    return lines.length === 0
+      ? 1
+      : Math.min(this.computeMaxScrollV(layout), this.findLineIndexAtOffset(offsetY, lines) + 1);
   }
-  computeMaxScrollV(e = this.getActiveLayout()) {
-    let lines = e.lines;
+  computeMaxScrollV(layout = this.getActiveLayout()) {
+    let lines = layout.lines;
     if (lines.length === 0) return 1;
     if (!this.usesRichLayout()) {
-      let a = this.countVisibleLines(e);
-      return Math.max(1, lines.length - a + 1);
+      let visibleLineCount = this.countVisibleLines(layout);
+      return Math.max(1, lines.length - visibleLineCount + 1);
     }
-    let r = this.computeMaxScrollOffsetY(e);
-    return this.findLineIndexAtOffset(r, lines) + 1;
+    let maxScrollOffsetY = this.computeMaxScrollOffsetY(layout);
+    return this.findLineIndexAtOffset(maxScrollOffsetY, lines) + 1;
   }
-  computeMaxScrollOffsetY(e = this.getActiveLayout()) {
+  computeMaxScrollOffsetY(layout = this.getActiveLayout()) {
     if (!this.usesRichLayout()) {
-      let t = this.computeMaxScrollV(e);
-      let r = e.lines[Math.max(0, t - 1)] ?? null;
-      return Math.max(0, r?.y ?? 0);
+      let maxScrollV = this.computeMaxScrollV(layout);
+      let line = layout.lines[Math.max(0, maxScrollV - 1)] ?? null;
+      return Math.max(0, line?.y ?? 0);
     }
-    return Math.max(0, e.textHeight - this.getVisibleTextHeight(e, 0));
+    return Math.max(0, layout.textHeight - this.getVisibleTextHeight(layout, 0));
   }
-  getVisibleLineHeight(e, t, r) {
-    let a = t;
-    let s = t + r;
-    let o = Math.max(e.y, a);
-    let d = Math.min(e.y + e.height, s);
-    return Math.max(0, d - o);
+  getVisibleLineHeight(line, scrollOffsetY, visibleHeight) {
+    let windowTop = scrollOffsetY;
+    let windowBottom = scrollOffsetY + visibleHeight;
+    let visibleTop = Math.max(line.y, windowTop);
+    let visibleBottom = Math.min(line.y + line.height, windowBottom);
+    return Math.max(0, visibleBottom - visibleTop);
   }
-  getMinVisibleLineHeight(e, t) {
-    let r = Math.min(e.height, t);
-    return Math.max(1, r - 0.5);
+  getMinVisibleLineHeight(line, visibleHeight) {
+    let cappedHeight = Math.min(line.height, visibleHeight);
+    return Math.max(1, cappedHeight - 0.5);
   }
-  isLineVisible(e, t, r) {
-    return this.getVisibleLineHeight(e, t, r) >= this.getMinVisibleLineHeight(e, r);
+  isLineVisible(line, scrollOffsetY, visibleHeight) {
+    return (
+      this.getVisibleLineHeight(line, scrollOffsetY, visibleHeight) >= this.getMinVisibleLineHeight(line, visibleHeight)
+    );
   }
-  computeScrollOffsetForLine(e, t, r) {
-    let a = this.computeMaxScrollOffsetY(t);
-    return this.usesRichLayout() ? Math.max(0, Math.min(e.y + e.height - r, a)) : Math.max(0, Math.min(e.y, a));
+  computeScrollOffsetForLine(line, layout, visibleHeight) {
+    let maxScrollOffsetY = this.computeMaxScrollOffsetY(layout);
+    return this.usesRichLayout()
+      ? Math.max(0, Math.min(line.y + line.height - visibleHeight, maxScrollOffsetY))
+      : Math.max(0, Math.min(line.y, maxScrollOffsetY));
   }
-  countVisibleLines(e = this.getPlainLayout()) {
-    let lines = e.lines;
+  countVisibleLines(layout = this.getPlainLayout()) {
+    let lines = layout.lines;
     if (lines.length === 0) return 1;
-    let visibleTextHeight = this.getVisibleTextHeight(e, 0);
-    let a = 0;
-    for (let s of lines) {
-      if (!this.isLineVisible(s, 0, visibleTextHeight)) break;
-      a++;
+    let visibleTextHeight = this.getVisibleTextHeight(layout, 0);
+    let count = 0;
+    for (let line of lines) {
+      if (!this.isLineVisible(line, 0, visibleTextHeight)) break;
+      count++;
     }
-    return Math.max(1, a);
+    return Math.max(1, count);
   }
-  getScrollWindow(e = this.getActiveLayout()) {
-    let lines = e.lines;
+  getScrollWindow(layout = this.getActiveLayout()) {
+    let lines = layout.lines;
     if (lines.length === 0)
       return {
         firstVisibleLine: 0,
@@ -1508,100 +1533,106 @@ var TextField = class TextField extends DisplayObject {
         maxScrollV: 1,
       };
     if (!this.usesRichLayout()) {
-      let b = this.computeMaxScrollV(e);
-      let _ = Math.max(0, Math.min(this._scrollV - 1, b - 1));
-      let u = Math.max(0, lines[_]?.y ?? 0);
-      let visibleTextHeight = this.getVisibleTextHeight(e, u);
-      let m = _;
-      for (; m < lines.length && this.isLineVisible(lines[m], u, visibleTextHeight);) m++;
-      if (m === _) {
-        m = Math.min(lines.length, _ + 1);
+      let maxScrollV = this.computeMaxScrollV(layout);
+      let firstVisibleLine = Math.max(0, Math.min(this._scrollV - 1, maxScrollV - 1));
+      let scrollOffsetY = Math.max(0, lines[firstVisibleLine]?.y ?? 0);
+      let visibleTextHeight = this.getVisibleTextHeight(layout, scrollOffsetY);
+      let endVisibleLine = firstVisibleLine;
+      for (
+        ;
+        endVisibleLine < lines.length && this.isLineVisible(lines[endVisibleLine], scrollOffsetY, visibleTextHeight);
+      )
+        endVisibleLine++;
+      if (endVisibleLine === firstVisibleLine) {
+        endVisibleLine = Math.min(lines.length, firstVisibleLine + 1);
       }
       return {
-        firstVisibleLine: _,
-        endVisibleLine: m,
-        visibleLineCount: Math.max(1, m - _),
-        scrollOffsetY: u,
-        bottomScrollV: Math.max(1, m),
-        maxScrollV: b,
+        firstVisibleLine,
+        endVisibleLine,
+        visibleLineCount: Math.max(1, endVisibleLine - firstVisibleLine),
+        scrollOffsetY,
+        bottomScrollV: Math.max(1, endVisibleLine),
+        maxScrollV,
       };
     }
-    let r = this.computeMaxScrollV(e);
-    let a = Math.max(0, Math.min(this._scrollV - 1, r - 1));
-    let s = this.computeMaxScrollOffsetY(e);
-    let o = Math.max(0, lines[a]?.y ?? 0);
-    let d = a === r - 1 ? s : o;
-    let visibleTextHeight = this.getVisibleTextHeight(e, d);
-    let f = d + visibleTextHeight;
-    let l = a;
-    for (; l < lines.length && !(lines[l].y >= f);) l++;
-    if (l === a) {
-      l = Math.min(lines.length, a + 1);
+    let maxScrollV = this.computeMaxScrollV(layout);
+    let firstLine = Math.max(0, Math.min(this._scrollV - 1, maxScrollV - 1));
+    let maxOffsetY = this.computeMaxScrollOffsetY(layout);
+    let firstLineY = Math.max(0, lines[firstLine]?.y ?? 0);
+    let offsetY = firstLine === maxScrollV - 1 ? maxOffsetY : firstLineY;
+    let visibleTextHeight = this.getVisibleTextHeight(layout, offsetY);
+    let bottomY = offsetY + visibleTextHeight;
+    let endLine = firstLine;
+    for (; endLine < lines.length && !(lines[endLine].y >= bottomY);) endLine++;
+    if (endLine === firstLine) {
+      endLine = Math.min(lines.length, firstLine + 1);
     }
     return {
-      firstVisibleLine: a,
-      endVisibleLine: l,
-      visibleLineCount: Math.max(1, l - a),
-      scrollOffsetY: d,
-      bottomScrollV: Math.max(1, l),
-      maxScrollV: r,
+      firstVisibleLine: firstLine,
+      endVisibleLine: endLine,
+      visibleLineCount: Math.max(1, endLine - firstLine),
+      scrollOffsetY: offsetY,
+      bottomScrollV: Math.max(1, endLine),
+      maxScrollV,
     };
   }
-  getLineLeft(e) {
+  getLineLeft(line) {
     let contentWidth = this.getContentWidth();
-    return TextField.GUTTER_LEFT + this.getAlignOffset(e.width, contentWidth);
+    return TextField.GUTTER_LEFT + this.getAlignOffset(line.width, contentWidth);
   }
-  getLineGlyphPositions(e) {
-    if (e.measureGlyphPositions != null) return e.measureGlyphPositions;
-    let t = NativeFontText.measureGlyphPositions(e.text, this.toNativeTextFormat());
-    if (t) {
-      e.measureGlyphPositions = t;
-      return t;
+  getLineGlyphPositions(line) {
+    if (line.measureGlyphPositions != null) return line.measureGlyphPositions;
+    let nativePositions = NativeFontText.measureGlyphPositions(line.text, this.toNativeTextFormat());
+    if (nativePositions) {
+      line.measureGlyphPositions = nativePositions;
+      return nativePositions;
     }
-    let r = new Array(e.text.length + 1);
-    r[0] = 0;
-    for (let i = 1; i <= e.text.length; i++) r[i] = this.measureTextWidth(e.text.slice(0, i));
-    e.measureGlyphPositions = r;
-    return r;
+    let positions = new Array(line.text.length + 1);
+    positions[0] = 0;
+    for (let i = 1; i <= line.text.length; i++) positions[i] = this.measureTextWidth(line.text.slice(0, i));
+    line.measureGlyphPositions = positions;
+    return positions;
   }
-  getOffsetXInLine(e, t) {
-    let r = Math.max(0, Math.min(Math.trunc(t), e.text.length));
+  getOffsetXInLine(line, offset) {
+    let clampedOffset = Math.max(0, Math.min(Math.trunc(offset), line.text.length));
     if (this.usesRichLayout()) {
-      let fragments = e.fragments ?? [];
-      let s = 0;
-      let o = e.start + r;
-      for (let d of fragments) {
-        if (o <= d.start) break;
-        let c = Math.min(o, d.end);
-        let f = Math.max(d.start, 0);
-        let l = d.text.slice(0, Math.max(0, c - f));
-        s = d.x + (d.text === "	" ? d.width : this.measureStyledTextWidth(l, d.style));
-        if (o < d.end) break;
+      let fragments = line.fragments ?? [];
+      let x = 0;
+      let charIndex = line.start + clampedOffset;
+      for (let fragment of fragments) {
+        if (charIndex <= fragment.start) break;
+        let fragmentEnd = Math.min(charIndex, fragment.end);
+        let fragmentStart = Math.max(fragment.start, 0);
+        let fragmentText = fragment.text.slice(0, Math.max(0, fragmentEnd - fragmentStart));
+        x =
+          fragment.x +
+          (fragment.text === "	" ? fragment.width : this.measureStyledTextWidth(fragmentText, fragment.style));
+        if (charIndex < fragment.end) break;
       }
-      return s;
+      return x;
     }
-    return this.getLineGlyphPositions(e)[r];
+    return this.getLineGlyphPositions(line)[clampedOffset];
   }
   updateStyle() {
-    let e = this.displayAsPassword ? "*".repeat(this._text.length) : this._text;
+    let displayText = this.displayAsPassword ? "*".repeat(this._text.length) : this._text;
     let font = this.activeTextFormat.font ?? TextField.DEFAULT_FONT_FAMILY;
     let fontSize = this.getFontSize();
-    let a = toRgb24(
+    let color = toRgb24(
       this._textColor ?? (typeof this.activeTextFormat.color == "number" ? this.activeTextFormat.color : 0),
     );
-    let s = Math.max(1, this._fieldWidth - (TextField.GUTTER_LEFT + this.getRightGutter()));
-    let o = this.needsSurfaceRendering();
-    let d = this.usesLineWrapping(o);
-    let c = d && this.hasFixedSize();
-    let f = d ? this.getWrappedText(c) : e;
+    let wrapWidth = Math.max(1, this._fieldWidth - (TextField.GUTTER_LEFT + this.getRightGutter()));
+    let surfaceRendering = this.needsSurfaceRendering();
+    let lineWrapping = this.usesLineWrapping(surfaceRendering);
+    let fixedSize = lineWrapping && this.hasFixedSize();
+    let wrappedText = lineWrapping ? this.getWrappedText(fixedSize) : displayText;
     this._pixiText.style = new PixiTextStyleRef({
       fontFamily: font,
       fontSize,
-      fill: a,
+      fill: color,
       fontWeight: this.activeTextFormat.bold ? "bold" : "normal",
       fontStyle: this.activeTextFormat.italic ? "italic" : "normal",
-      wordWrap: this.wordWrap && !d,
-      wordWrapWidth: this.wordWrap && !d && this._fieldWidth > 0 ? s : void 0,
+      wordWrap: this.wordWrap && !lineWrapping,
+      wordWrapWidth: this.wordWrap && !lineWrapping && this._fieldWidth > 0 ? wrapWidth : void 0,
       align: typeof this.activeTextFormat.align == "string" ? this.activeTextFormat.align : "left",
       breakWords: false,
       stroke: { width: 0, join: "miter", miterLimit: 10 },
@@ -1615,7 +1646,7 @@ var TextField = class TextField extends DisplayObject {
       textureStyle.scaleMode = "nearest";
     }
     this.updateCursor();
-    if (o) {
+    if (surfaceRendering) {
       this._pixiText.visible = false;
       this._surfaceSprite.visible = true;
       this._pixiText.text = "";
@@ -1624,9 +1655,9 @@ var TextField = class TextField extends DisplayObject {
       this._surfaceSprite.visible = false;
       this.positionSurfaceSprite(1, 0);
       this._pixiText.visible = true;
-      this._pixiText.text = f;
+      this._pixiText.text = wrappedText;
       this._pixiText.x = Math.round(TextField.GUTTER_LEFT - this.scrollH);
-      this._pixiText.y = c ? this.getTextTop() : this.getTextTop() - this.getScrollOffsetY();
+      this._pixiText.y = fixedSize ? this.getTextTop() : this.getTextTop() - this.getScrollOffsetY();
     }
     this.updateChrome();
     this.refreshMasksOnMove(true);
@@ -1639,51 +1670,59 @@ var TextField = class TextField extends DisplayObject {
       this.hasSelectedText()
       ? false
       : this.usesRichLayout()
-        ? this.resolveRunStyles().every((e) =>
-            NativeFontText.supports(this.toNativeTextFormat(e.style), e.text.replace(/[\r\n]/g, "")),
+        ? this.resolveRunStyles().every((run) =>
+            NativeFontText.supports(this.toNativeTextFormat(run.style), run.text.replace(/[\r\n]/g, "")),
           )
         : NativeFontText.supports(
             this.toNativeTextFormat(),
             (this.displayAsPassword ? "*".repeat(this._text.length) : this._text).replace(/[\r\n]/g, ""),
           );
   }
-  drawNativeTextInto(e, t, r, a, s) {
-    if (!this.canDrawNativeDirect() || !Number.isInteger(t) || !Number.isInteger(r)) return false;
-    let o = Math.max(0, t, Math.ceil(s?.x ?? 0));
-    let d = Math.max(0, r, Math.ceil(s?.y ?? 0));
-    let c = this.autoSize === TextFieldAutoSize.NONE ? 0 : 2;
-    let f = Math.min(e.canvas.width, t + Math.ceil(this.width) + c, Math.floor(s?.right ?? e.canvas.width));
-    let l = Math.min(e.canvas.height, r + this.getSurfaceHeight(), Math.floor(s?.bottom ?? e.canvas.height));
-    if (f <= o || l <= d) return true;
-    if ((f - o) * (l - d) > 2 * 1024 * 1024) return false;
-    let imageData = e.getImageData(o, d, f - o, l - d);
+  drawNativeTextInto(context, x, y, colorTransform, clipRect) {
+    if (!this.canDrawNativeDirect() || !Number.isInteger(x) || !Number.isInteger(y)) return false;
+    let left = Math.max(0, x, Math.ceil(clipRect?.x ?? 0));
+    let top = Math.max(0, y, Math.ceil(clipRect?.y ?? 0));
+    let padding = this.autoSize === TextFieldAutoSize.NONE ? 0 : 2;
+    let right = Math.min(
+      context.canvas.width,
+      x + Math.ceil(this.width) + padding,
+      Math.floor(clipRect?.right ?? context.canvas.width),
+    );
+    let bottom = Math.min(
+      context.canvas.height,
+      y + this.getSurfaceHeight(),
+      Math.floor(clipRect?.bottom ?? context.canvas.height),
+    );
+    if (right <= left || bottom <= top) return true;
+    if ((right - left) * (bottom - top) > 2 * 1024 * 1024) return false;
+    let imageData = context.getImageData(left, top, right - left, bottom - top);
     NativeFontText.premultiply(imageData.data);
     let activeLayout = this.getActiveLayout();
     let scrollWindow = this.getScrollWindow(activeLayout);
-    let p = __name((m, v, w, I) => {
-      let C = { ...this.toNativeTextFormat(v), ...(a ? { colorTransform: a } : {}) };
-      let W = NativeFontText.metrics(C);
-      NativeFontText.renderIntoTarget(m, C, {
+    let renderText = __name((text, style, textX, baselineY) => {
+      let nativeFormat = { ...this.toNativeTextFormat(style), ...(colorTransform ? { colorTransform } : {}) };
+      let metrics = NativeFontText.metrics(nativeFormat);
+      NativeFontText.renderIntoTarget(text, nativeFormat, {
         pixels: imageData.data,
         width: imageData.width,
         height: imageData.height,
-        offsetX: t + Math.round(w) - 2 - o,
-        offsetY: r + Math.round(I) - (W.baseline + 2) - d,
+        offsetX: x + Math.round(textX) - 2 - left,
+        offsetY: y + Math.round(baselineY) - (metrics.baseline + 2) - top,
       });
     }, "render");
     for (let i = scrollWindow.firstVisibleLine; i < scrollWindow.endVisibleLine; i++) {
-      let v = activeLayout.lines[i];
-      let w = TextField.GUTTER_TOP + v.y + v.metrics.baseline - scrollWindow.scrollOffsetY;
-      let I = TextField.GUTTER_LEFT + this.getAlignOffset(v.width, this.getContentWidth()) - this.scrollH;
+      let line = activeLayout.lines[i];
+      let baselineY = TextField.GUTTER_TOP + line.y + line.metrics.baseline - scrollWindow.scrollOffsetY;
+      let lineLeft = TextField.GUTTER_LEFT + this.getAlignOffset(line.width, this.getContentWidth()) - this.scrollH;
       if (this.usesRichLayout()) {
-        for (let C of v.fragments)
-          if (C.text !== "	") {
-            p(C.text, C.style, I + C.x, w);
+        for (let fragment of line.fragments)
+          if (fragment.text !== "	") {
+            renderText(fragment.text, fragment.style, lineLeft + fragment.x, baselineY);
           }
-      } else p(v.text, this.getBaseTextStyle(), I, w);
+      } else renderText(line.text, this.getBaseTextStyle(), lineLeft, baselineY);
     }
     NativeFontText.unpremultiply(imageData.data);
-    e.putImageData(imageData, o, d);
+    context.putImageData(imageData, left, top);
     return true;
   }
   renderToCanvas(renderColorTransform = null) {
@@ -1696,69 +1735,77 @@ var TextField = class TextField extends DisplayObject {
     }
   }
   renderFieldCanvas() {
-    let e = Math.max(1, Math.ceil(this.width || 1));
-    let t = Math.max(1, Math.ceil(this.height || 1));
+    let width = Math.max(1, Math.ceil(this.width || 1));
+    let height = Math.max(1, Math.ceil(this.height || 1));
     let surfaceHeight = this.getSurfaceHeight();
-    let canvasSurface = createCanvasSurface(e, surfaceHeight);
+    let canvasSurface = createCanvasSurface(width, surfaceHeight);
     let canvasContext2d = getCanvasContext2d(canvasSurface);
     if (canvasSurface == null || canvasContext2d == null) return null;
     let supersampleScale = this.getSupersampleScale();
     if (supersampleScale <= 1) {
-      this.paintField(canvasSurface, canvasContext2d, e, t);
+      this.paintField(canvasSurface, canvasContext2d, width, height);
       return canvasSurface;
     }
     let canvasSurface2 = createCanvasSurface(
-      Math.max(1, Math.ceil(e * supersampleScale)),
+      Math.max(1, Math.ceil(width * supersampleScale)),
       Math.max(1, Math.ceil(surfaceHeight * supersampleScale)),
     );
     let canvasContext2d2 = getCanvasContext2d(canvasSurface2);
     return canvasSurface2 == null || canvasContext2d2 == null
-      ? (this.paintField(canvasSurface, canvasContext2d, e, t), canvasSurface)
-      : (this.paintField(canvasSurface2, canvasContext2d2, e, t, supersampleScale),
+      ? (this.paintField(canvasSurface, canvasContext2d, width, height), canvasSurface)
+      : (this.paintField(canvasSurface2, canvasContext2d2, width, height, supersampleScale),
         canvasContext2d.setTransform(1, 0, 0, 1, 0, 0),
-        canvasContext2d.clearRect(0, 0, e, t),
+        canvasContext2d.clearRect(0, 0, width, height),
         (canvasContext2d.imageSmoothingEnabled = true),
         (canvasContext2d.imageSmoothingQuality = "high"),
-        canvasContext2d.drawImage(canvasSurface2, 0, 0, e, surfaceHeight),
-        this.paintsUnderlinesSeparately() && this.paintUnderlineRects(canvasContext2d, e, t),
+        canvasContext2d.drawImage(canvasSurface2, 0, 0, width, surfaceHeight),
+        this.paintsUnderlinesSeparately() && this.paintUnderlineRects(canvasContext2d, width, height),
         canvasSurface);
   }
-  onPointerTap = __name((e) => {
-    if (!TextField._r5e01667e27f8b9(e) || this._linkRanges.length === 0) return;
-    let pointerGlobalPosition = TextField.getPointerGlobalPosition(e);
+  onPointerTap = __name((event) => {
+    if (!TextField._r5e01667e27f8b9(event) || this._linkRanges.length === 0) return;
+    let pointerGlobalPosition = TextField.getPointerGlobalPosition(event);
     if (pointerGlobalPosition == null) return;
-    let r = this.getPixiContainer().toLocal(pointerGlobalPosition);
-    let charIndexAtPoint = this.getCharIndexAtPoint(r.x, r.y);
+    let localPoint = this.getPixiContainer().toLocal(pointerGlobalPosition);
+    let charIndexAtPoint = this.getCharIndexAtPoint(localPoint.x, localPoint.y);
     if (!(charIndexAtPoint < 0)) {
-      for (let s of this._linkRanges)
-        if (!(charIndexAtPoint < s.start || charIndexAtPoint >= s.end)) {
-          this.dispatchEvent(new FlashTextEvent(FlashTextEvent.LINK, false, false, s.href));
+      for (let linkRange of this._linkRanges)
+        if (!(charIndexAtPoint < linkRange.start || charIndexAtPoint >= linkRange.end)) {
+          this.dispatchEvent(new FlashTextEvent(FlashTextEvent.LINK, false, false, linkRange.href));
           break;
         }
     }
   }, "onPointerTap");
-  static _r5e01667e27f8b9(e) {
-    let t = e;
-    return (t?.button ?? 0) === 0 && !isMacControlClick(t);
+  static _r5e01667e27f8b9(event) {
+    let mouseEvent = event;
+    return (mouseEvent?.button ?? 0) === 0 && !isMacControlClick(mouseEvent);
   }
-  static getPointerClickCount(e) {
-    let t = Number(e?.detail);
-    return !Number.isFinite(t) || t <= 0 ? 0 : Math.trunc(t);
+  static getPointerClickCount(event) {
+    let detail = Number(event?.detail);
+    return !Number.isFinite(detail) || detail <= 0 ? 0 : Math.trunc(detail);
   }
-  static getPointerGlobalPosition(e) {
-    let global = e?.global ?? e?.data?.global ?? null;
+  static getPointerGlobalPosition(event) {
+    let global = event?.global ?? event?.data?.global ?? null;
     return global == null ? null : { x: global.x, y: global.y };
   }
   updateChrome() {
-    let e = this.needsSurfaceRendering();
-    let t = this.resolveMaskTarget();
-    let r = Math.max(
+    let surfaceRendering = this.needsSurfaceRendering();
+    let maskTarget = this.resolveMaskTarget();
+    let width = Math.max(
       1,
-      this.autoSize === TextFieldAutoSize.NONE ? this._fieldWidth : e ? this.getSurfaceWidth() : this._pixiText.width,
+      this.autoSize === TextFieldAutoSize.NONE
+        ? this._fieldWidth
+        : surfaceRendering
+          ? this.getSurfaceWidth()
+          : this._pixiText.width,
     );
-    let a = Math.max(
+    let height = Math.max(
       1,
-      this.autoSize === TextFieldAutoSize.NONE ? this._fieldHeight : e ? this.getLayoutHeight() : this._pixiText.height,
+      this.autoSize === TextFieldAutoSize.NONE
+        ? this._fieldHeight
+        : surfaceRendering
+          ? this.getLayoutHeight()
+          : this._pixiText.height,
     );
     this.graphics.clear();
     this.graphics.endFill();
@@ -1766,53 +1813,56 @@ var TextField = class TextField extends DisplayObject {
     this._underlineGraphics.clear();
     if (this.background) {
       this.graphics.beginFill(this.backgroundColor);
-      this.graphics.drawRect(0, 0, r, a);
+      this.graphics.drawRect(0, 0, width, height);
       this.graphics.endFill();
     }
     if (this.border) {
       this.graphics.lineStyle(1, this.borderColor);
-      this.graphics.drawRect(0.5, 0.5, Math.max(0, r - 1), Math.max(0, a - 1));
+      this.graphics.drawRect(0.5, 0.5, Math.max(0, width - 1), Math.max(0, height - 1));
       this.graphics.lineStyle(0, 0, 0);
     }
     if (!this.needsSurfaceRendering() && this.activeTextFormat.underline === true) {
       this.drawPlainUnderlines();
     }
     if (this.paintsUnderlinesSeparately()) {
-      this.drawUnderlineRects(r, a);
+      this.drawUnderlineRects(width, height);
     }
-    let s = Math.max(1, r - (TextField.GUTTER_LEFT + this.getRightGutter()));
-    let o = e ? null : this.getPlainLayout();
-    let d = e ? 0 : this.getScrollOffsetY();
-    let c =
-      !e && o != null
-        ? this.getPlainVisibleTextHeight(o, d)
+    let viewWidth = Math.max(1, width - (TextField.GUTTER_LEFT + this.getRightGutter()));
+    let plainLayout = surfaceRendering ? null : this.getPlainLayout();
+    let scrollOffsetY = surfaceRendering ? 0 : this.getScrollOffsetY();
+    let visibleHeight =
+      !surfaceRendering && plainLayout != null
+        ? this.getPlainVisibleTextHeight(plainLayout, scrollOffsetY)
         : Math.max(1, this.getSurfaceHeight() - TextField.GUTTER_TOP);
-    let f = e ? TextField.GUTTER_TOP : this.getTextTopForOffset(d);
+    let textTop = surfaceRendering ? TextField.GUTTER_TOP : this.getTextTopForOffset(scrollOffsetY);
     let pixiContainer = this.getPixiContainer();
-    let b = e ? this._visibleClipRect : null;
+    let clipRect = surfaceRendering ? this._visibleClipRect : null;
     pixiContainer.hitArea = {
-      contains: __name((_, u) => _ >= 0 && u >= 0 && _ < r && u < a && (b == null || b.contains(_, u)), "contains"),
+      contains: __name(
+        (x, y) => x >= 0 && y >= 0 && x < width && y < height && (clipRect == null || clipRect.contains(x, y)),
+        "contains",
+      ),
     };
     this._contentMask.clear();
-    this.fillRectOn(this._contentMask, TextField.GUTTER_LEFT, f, s, c, 16777215, 1);
-    this.applyMaskTarget(t);
+    this.fillRectOn(this._contentMask, TextField.GUTTER_LEFT, textTop, viewWidth, visibleHeight, 16777215, 1);
+    this.applyMaskTarget(maskTarget);
     this._selectionMask.clear();
     this.fillRectOn(
       this._selectionMask,
       TextField.GUTTER_LEFT,
-      f,
-      s + (this.isInputField() ? TextField.INPUT_CARET_MARGIN : 0),
-      c,
+      textTop,
+      viewWidth + (this.isInputField() ? TextField.INPUT_CARET_MARGIN : 0),
+      visibleHeight,
       16777215,
       1,
     );
     this.drawSelectionAndCaret();
   }
   onMasksRefreshed() {}
-  fillRectOn(e, t, r, a, s, o, alpha = 1) {
-    e.rect(t, r, a, s).fill({ color: toRgb24(o), alpha });
+  fillRectOn(graphics, x, y, width, height, color, alpha = 1) {
+    graphics.rect(x, y, width, height).fill({ color: toRgb24(color), alpha });
   }
-  refreshMasksOnMove(e = false) {
+  refreshMasksOnMove(force = false) {
     if (!this.needsSurfaceRendering()) {
       this._lastMaskWorldX = Number.NaN;
       this._lastMaskWorldY = Number.NaN;
@@ -1824,11 +1874,11 @@ var TextField = class TextField extends DisplayObject {
       return;
     }
     let worldTransform = this._surfaceSprite.worldTransform ?? null;
-    let r = worldTransform?.tx ?? 0;
-    let a = worldTransform?.ty ?? 0;
-    if (!(!e && this._lastMaskWorldX === r && this._lastMaskWorldY === a)) {
-      this._lastMaskWorldX = r;
-      this._lastMaskWorldY = a;
+    let worldX = worldTransform?.tx ?? 0;
+    let worldY = worldTransform?.ty ?? 0;
+    if (!(!force && this._lastMaskWorldX === worldX && this._lastMaskWorldY === worldY)) {
+      this._lastMaskWorldX = worldX;
+      this._lastMaskWorldY = worldY;
       this._surfaceSprite.mask = null;
       this._surfaceSprite.mask = this._contentMask;
       this._underlineGraphics.mask = null;
@@ -1841,9 +1891,10 @@ var TextField = class TextField extends DisplayObject {
       if (this.hasSelectedText()) {
         let selectionRects = this.getSelectionRects(this._selectionBeginIndex, this._selectionEndIndex);
         if (selectionRects.length > 0) {
-          let t = this.isInputField() ? 689407 : 30935;
-          let r = this._hasFocus ? t : 8947848;
-          for (let a of selectionRects) this.fillRectOn(this._selectionGraphics, a.x, a.y, a.width, a.height, r, 0.35);
+          let baseColor = this.isInputField() ? 689407 : 30935;
+          let color = this._hasFocus ? baseColor : 8947848;
+          for (let rect of selectionRects)
+            this.fillRectOn(this._selectionGraphics, rect.x, rect.y, rect.width, rect.height, color, 0.35);
         }
       }
       if (this._hasFocus && this._caretVisible && (this.isInputField() || this.selectable)) {
@@ -1869,73 +1920,81 @@ var TextField = class TextField extends DisplayObject {
   getLineHeight() {
     return Math.max(1, this.getStyleLineMetrics().lineHeight);
   }
-  getStyleLineMetrics(e = this.getBaseTextStyle()) {
-    let t = NativeFontText.metrics(this.toNativeTextFormat(e));
-    if (t) return t;
-    let fontFamily = e.fontFamily;
-    let a = e.bold ? "700" : "400";
-    let s = e.italic ? "italic" : "normal";
-    let fontVerticalMetrics = getFontVerticalMetrics(fontFamily, a, s);
+  getStyleLineMetrics(style = this.getBaseTextStyle()) {
+    let nativeMetrics = NativeFontText.metrics(this.toNativeTextFormat(style));
+    if (nativeMetrics) return nativeMetrics;
+    let fontFamily = style.fontFamily;
+    let weight = style.bold ? "700" : "400";
+    let fontStyle = style.italic ? "italic" : "normal";
+    let fontVerticalMetrics = getFontVerticalMetrics(fontFamily, weight, fontStyle);
     if (fontVerticalMetrics != null) {
-      let c = scaleFontMetrics(fontVerticalMetrics, e.fontSize, e.leading);
-      this.logFontMetrics(fontFamily, a, s, e.fontSize, e.leading, fontVerticalMetrics, c);
-      return c;
+      let scaledMetrics = scaleFontMetrics(fontVerticalMetrics, style.fontSize, style.leading);
+      this.logFontMetrics(
+        fontFamily,
+        weight,
+        fontStyle,
+        style.fontSize,
+        style.leading,
+        fontVerticalMetrics,
+        scaledMetrics,
+      );
+      return scaledMetrics;
     }
-    let d = this.measureCanvasFontMetrics(e);
-    this.logFontMetrics(fontFamily, a, s, e.fontSize, e.leading, null, d);
-    return d;
+    let canvasMetrics = this.measureCanvasFontMetrics(style);
+    this.logFontMetrics(fontFamily, weight, fontStyle, style.fontSize, style.leading, null, canvasMetrics);
+    return canvasMetrics;
   }
-  measureCanvasFontMetrics(e) {
-    let t = CanvasTextMetricsExport.measureFont(this.toCanvasFont(e));
-    let r = Math.max(0, t.ascent ?? e.fontSize);
-    let a = Math.max(0, t.descent ?? 0);
-    return { ascent: r, descent: a, lineGap: 0, lineHeight: r + a + e.leading, baseline: r };
+  measureCanvasFontMetrics(style) {
+    let measured = CanvasTextMetricsExport.measureFont(this.toCanvasFont(style));
+    let ascent = Math.max(0, measured.ascent ?? style.fontSize);
+    let descent = Math.max(0, measured.descent ?? 0);
+    return { ascent, descent, lineGap: 0, lineHeight: ascent + descent + style.leading, baseline: ascent };
   }
-  logFontMetrics(e, t, r, a, s, o, pixelMetrics) {
+  logFontMetrics(family, weight, style, fontSize, leading, parsedMetrics, pixelMetrics) {
     if (!TextField.LOG_FONT_METRICS) return;
-    let c = [e, t, r, o?.source ?? "fallback-canvas", a, s].join("|");
-    if (this._lastMetricsLogKey !== c) {
-      this._lastMetricsLogKey = c;
+    let key = [family, weight, style, parsedMetrics?.source ?? "fallback-canvas", fontSize, leading].join("|");
+    if (this._lastMetricsLogKey !== key) {
+      this._lastMetricsLogKey = key;
       console.debug("[TextField.fontMetrics]", {
-        family: e,
-        weight: t,
-        style: r,
-        fontSize: a,
-        leading: s,
-        source: o?.source ?? "fallback-canvas",
-        parsedMetrics: o,
+        family,
+        weight,
+        style,
+        fontSize,
+        leading,
+        source: parsedMetrics?.source ?? "fallback-canvas",
+        parsedMetrics,
         pixelMetrics,
       });
     }
   }
   getLayoutLines() {
     return this.usesRichLayout()
-      ? this.getRichLayout().lines.map((e) => ({
-          text: e.text,
-          start: e.start,
-          width: e.width,
-          height: e.height,
-          y: e.y + TextField.GUTTER_TOP,
-          metrics: e.metrics,
-          fragments: e.fragments,
-          measureGlyphPositions: e.measureGlyphPositions,
+      ? this.getRichLayout().lines.map((line) => ({
+          text: line.text,
+          start: line.start,
+          width: line.width,
+          height: line.height,
+          y: line.y + TextField.GUTTER_TOP,
+          metrics: line.metrics,
+          fragments: line.fragments,
+          measureGlyphPositions: line.measureGlyphPositions,
         }))
       : this.getPositionedPlainLines();
   }
-  getLayoutLine(e) {
-    return this.getLayoutLines()[e] ?? null;
+  getLayoutLine(index) {
+    return this.getLayoutLines()[index] ?? null;
   }
-  getCharLayoutRect(e) {
-    if (this.usesRichLayout()) return this.getRichCharLayoutRect(e);
+  getCharLayoutRect(index) {
+    if (this.usesRichLayout()) return this.getRichCharLayoutRect(index);
     let layoutLines = this.getLayoutLines();
-    for (let r of layoutLines) {
-      let a = r.start + r.text.length;
-      if (e >= r.start && e < a) {
-        let s = e - r.start;
-        let lineGlyphPositions = this.getLineGlyphPositions(r);
-        let d = this.getLineLeft(r) + lineGlyphPositions[s];
-        let c = Math.max(1, lineGlyphPositions[s + 1] - lineGlyphPositions[s]);
-        return { x: d, y: r.y, width: c, height: r.height };
+    for (let line of layoutLines) {
+      let lineEnd = line.start + line.text.length;
+      if (index >= line.start && index < lineEnd) {
+        let offset = index - line.start;
+        let lineGlyphPositions = this.getLineGlyphPositions(line);
+        let x = this.getLineLeft(line) + lineGlyphPositions[offset];
+        let width = Math.max(1, lineGlyphPositions[offset + 1] - lineGlyphPositions[offset]);
+        return { x, y: line.y, width, height: line.height };
       }
     }
     return {
@@ -1945,134 +2004,134 @@ var TextField = class TextField extends DisplayObject {
       height: this.getStyleLineMetrics().lineHeight,
     };
   }
-  wrapParagraph(e, t, r) {
-    if (e.length === 0) return [{ text: "", start: t, width: 0 }];
-    let a = e.split(/(\s+)/).filter((_) => _.length > 0);
-    let s = [];
-    let o = "";
-    let d = 0;
-    let c = t;
-    let f = t;
-    let l = __name(() => {
-      s.push({ text: o, start: c, width: d });
-      o = "";
-      d = 0;
-      c = f;
+  wrapParagraph(paragraph, start, maxWidth) {
+    if (paragraph.length === 0) return [{ text: "", start, width: 0 }];
+    let words = paragraph.split(/(\s+)/).filter((part) => part.length > 0);
+    let lines = [];
+    let lineText = "";
+    let lineWidth = 0;
+    let lineStart = start;
+    let nextStart = start;
+    let pushLine = __name(() => {
+      lines.push({ text: lineText, start: lineStart, width: lineWidth });
+      lineText = "";
+      lineWidth = 0;
+      lineStart = nextStart;
     }, "pushLine");
-    let b = __name((_) => this.measureTextWidth(o + _), "lineWidthWith");
-    for (let _ of a) {
-      let u = /^\s+$/.test(_);
-      let p = _;
-      for (; p.length > 0;) {
-        let m = b(p);
-        if (m <= r) {
-          o += p;
-          d = m;
-          f += p.length;
-          p = "";
+    let lineWidthWith = __name((text) => this.measureTextWidth(lineText + text), "lineWidthWith");
+    for (let word of words) {
+      let isWhitespace = /^\s+$/.test(word);
+      let remaining = word;
+      for (; remaining.length > 0;) {
+        let fullWidth = lineWidthWith(remaining);
+        if (fullWidth <= maxWidth) {
+          lineText += remaining;
+          lineWidth = fullWidth;
+          nextStart += remaining.length;
+          remaining = "";
           break;
         }
-        if (o.length > 0) {
-          if (u) {
-            let I = this.countFittingChars(o, p, r);
-            if (I > 0) {
-              let C = p.slice(0, I);
-              o += C;
-              d = this.measureTextWidth(o);
-              f += I;
-              p = p.slice(I);
+        if (lineText.length > 0) {
+          if (isWhitespace) {
+            let fitCount = this.countFittingChars(lineText, remaining, maxWidth);
+            if (fitCount > 0) {
+              let prefix = remaining.slice(0, fitCount);
+              lineText += prefix;
+              lineWidth = this.measureTextWidth(lineText);
+              nextStart += fitCount;
+              remaining = remaining.slice(fitCount);
             }
           }
-          l();
+          pushLine();
           continue;
         }
-        let v = this.countFittingChars("", p, r);
-        if (v <= 0) {
-          v = 1;
+        let charCount = this.countFittingChars("", remaining, maxWidth);
+        if (charCount <= 0) {
+          charCount = 1;
         }
-        let w = p.slice(0, v);
-        o = w;
-        d = this.measureTextWidth(w);
-        f += v;
-        p = p.slice(v);
-        l();
+        let chunk = remaining.slice(0, charCount);
+        lineText = chunk;
+        lineWidth = this.measureTextWidth(chunk);
+        nextStart += charCount;
+        remaining = remaining.slice(charCount);
+        pushLine();
       }
     }
-    if (o.length > 0 || s.length === 0) {
-      s.push({ text: o, start: c, width: d });
+    if (lineText.length > 0 || lines.length === 0) {
+      lines.push({ text: lineText, start: lineStart, width: lineWidth });
     }
-    return s;
+    return lines;
   }
-  countFittingChars(e, t, r) {
-    let a = 0;
-    let s = t.length;
-    for (; a < s;) {
-      let o = Math.floor((a + s + 1) / 2);
-      let d = e + t.slice(0, o);
-      if (this.measureTextWidth(d) <= r) {
-        a = o;
+  countFittingChars(prefix, text, maxWidth) {
+    let low = 0;
+    let high = text.length;
+    for (; low < high;) {
+      let mid = Math.floor((low + high + 1) / 2);
+      let candidate = prefix + text.slice(0, mid);
+      if (this.measureTextWidth(candidate) <= maxWidth) {
+        low = mid;
       } else {
-        s = o - 1;
+        high = mid - 1;
       }
     }
-    return a;
+    return low;
   }
-  measureTextWidth(e) {
-    return this.measureStyledTextWidth(e, this.getBaseTextStyle());
+  measureTextWidth(text) {
+    return this.measureStyledTextWidth(text, this.getBaseTextStyle());
   }
-  measureStyledTextWidth(e, t) {
-    if (e.length === 0) return 0;
-    let r = `${this.createStyleKey(t)}|${e}`;
-    let a = this._textWidthCache.get(r);
-    if (a != null) return a;
-    let s = NativeFontText.measure(e, this.toNativeTextFormat(t));
-    if (s != null) {
-      this.storeTextWidth(r, s);
-      return s;
+  measureStyledTextWidth(text, style) {
+    if (text.length === 0) return 0;
+    let cacheKey = `${this.createStyleKey(style)}|${text}`;
+    let cachedWidth = this._textWidthCache.get(cacheKey);
+    if (cachedWidth != null) return cachedWidth;
+    let nativeWidth = NativeFontText.measure(text, this.toNativeTextFormat(style));
+    if (nativeWidth != null) {
+      this.storeTextWidth(cacheKey, nativeWidth);
+      return nativeWidth;
     }
-    let o = this._pixelFontRenderer.measureTextWidth(e, this.toPixelFontStyle(t));
-    if (o != null) {
-      this.storeTextWidth(r, o);
-      return o;
+    let pixelWidth = this._pixelFontRenderer.measureTextWidth(text, this.toPixelFontStyle(style));
+    if (pixelWidth != null) {
+      this.storeTextWidth(cacheKey, pixelWidth);
+      return pixelWidth;
     }
     let measureContext = TextField._measureContext;
     if (measureContext == null) return 0;
-    measureContext.font = this.toCanvasFont(t);
-    let c = measureContext.measureText(e);
-    let f = Number(this.activeTextFormat.letterSpacing ?? 0);
-    let l = f !== 0 && e.length > 1 ? f * (e.length - 1) : 0;
-    let b = Math.max(0, Math.ceil(c.width + l));
-    this.storeTextWidth(r, b);
-    return b;
+    measureContext.font = this.toCanvasFont(style);
+    let metrics = measureContext.measureText(text);
+    let letterSpacing = Number(this.activeTextFormat.letterSpacing ?? 0);
+    let spacingTotal = letterSpacing !== 0 && text.length > 1 ? letterSpacing * (text.length - 1) : 0;
+    let width = Math.max(0, Math.ceil(metrics.width + spacingTotal));
+    this.storeTextWidth(cacheKey, width);
+    return width;
   }
-  toCanvasFont(e) {
-    let fontSize = e.fontSize;
-    let fontFamily = e.fontFamily;
-    let a = e.italic ? "italic " : "";
-    let s = e.bold ? "bold " : "";
-    return `${a}${s}${fontSize}px ${fontFamily}`;
+  toCanvasFont(style) {
+    let fontSize = style.fontSize;
+    let fontFamily = style.fontFamily;
+    let italic = style.italic ? "italic " : "";
+    let bold = style.bold ? "bold " : "";
+    return `${italic}${bold}${fontSize}px ${fontFamily}`;
   }
   getLetterSpacing() {
     return Number(this.activeTextFormat.letterSpacing ?? 0);
   }
-  toPixelFontStyle(e) {
+  toPixelFontStyle(style) {
     return {
-      fontFamily: e.fontFamily,
-      fontSize: e.fontSize,
-      bold: e.bold,
-      italic: e.italic,
-      color: e.color,
+      fontFamily: style.fontFamily,
+      fontSize: style.fontSize,
+      bold: style.bold,
+      italic: style.italic,
+      color: style.color,
       antiAliasType: this.antiAliasType,
       letterSpacing: this.getLetterSpacing(),
     };
   }
-  createStyleKey(e) {
+  createStyleKey(style) {
     return [
-      e.fontFamily,
-      e.fontSize,
-      e.bold === true ? 1 : 0,
-      e.italic === true ? 1 : 0,
-      e.leading,
+      style.fontFamily,
+      style.fontSize,
+      style.bold === true ? 1 : 0,
+      style.italic === true ? 1 : 0,
+      style.leading,
       this.getLetterSpacing(),
       this.antiAliasType,
       this.gridFitType,
@@ -2083,9 +2142,9 @@ var TextField = class TextField extends DisplayObject {
       NativeFontText.revision,
     ].join("|");
   }
-  storeTextWidth(e, t) {
+  storeTextWidth(key, width) {
     for (
-      this._textWidthCache.has(e) && this._textWidthCache.delete(e), this._textWidthCache.set(e, t);
+      this._textWidthCache.has(key) && this._textWidthCache.delete(key), this._textWidthCache.set(key, width);
       this._textWidthCache.size > TextField.TEXT_WIDTH_CACHE_LIMIT;
     ) {
       let value = this._textWidthCache.keys().next().value;
@@ -2098,50 +2157,53 @@ var TextField = class TextField extends DisplayObject {
       ? { _reb14f6651129bb: this.maxScrollH, _rfe0437ee73e83e: this.maxScrollV }
       : null;
   }
-  setHtmlPlainText(e, t) {
-    let r = e ?? "";
+  setHtmlPlainText(text, previousScroll) {
+    let plainText = text ?? "";
     if (this.restrict != null && this.restrict.length > 0) {
       let regExp = new RegExp(`[^${this.restrict}]`, "g");
-      r = r.replace(regExp, "");
+      plainText = plainText.replace(regExp, "");
     }
     if (this.maxChars > 0) {
-      r = r.slice(0, this.maxChars);
+      plainText = plainText.slice(0, this.maxChars);
     }
-    this._text = r;
-    if (this._selectionBeginIndex > r.length) {
-      this._selectionBeginIndex = r.length;
+    this._text = plainText;
+    if (this._selectionBeginIndex > plainText.length) {
+      this._selectionBeginIndex = plainText.length;
     }
-    if (this._selectionEndIndex > r.length) {
-      this._selectionEndIndex = r.length;
+    if (this._selectionEndIndex > plainText.length) {
+      this._selectionEndIndex = plainText.length;
     }
-    if (this._caretIndex > r.length) {
-      this._caretIndex = r.length;
+    if (this._caretIndex > plainText.length) {
+      this._caretIndex = plainText.length;
     }
-    if (this._selectionAnchorIndex > r.length) {
-      this._selectionAnchorIndex = r.length;
+    if (this._selectionAnchorIndex > plainText.length) {
+      this._selectionAnchorIndex = plainText.length;
     }
-    if (this._selectionFocusIndex > r.length) {
-      this._selectionFocusIndex = r.length;
+    if (this._selectionFocusIndex > plainText.length) {
+      this._selectionFocusIndex = plainText.length;
     }
     this._selectionAnchorIndex = this._selectionBeginIndex;
     this._selectionFocusIndex = this._selectionEndIndex;
     this.invalidateTextLayout();
-    let a = false;
-    if (t !== null) {
+    let scrollChanged = false;
+    if (previousScroll !== null) {
       let maxScrollH = this.maxScrollH;
       let maxScrollV = this.maxScrollV;
-      let d = Math.min(this._scrollH, maxScrollH);
-      let c = Math.min(this._scrollV, maxScrollV);
-      let f = d !== this._scrollH || c !== this._scrollV;
-      this._scrollH = d;
-      this._scrollV = c;
-      if (f) {
+      let clampedScrollH = Math.min(this._scrollH, maxScrollH);
+      let clampedScrollV = Math.min(this._scrollV, maxScrollV);
+      let scrollClamped = clampedScrollH !== this._scrollH || clampedScrollV !== this._scrollV;
+      this._scrollH = clampedScrollH;
+      this._scrollV = clampedScrollV;
+      if (scrollClamped) {
         this.resetCaretBlink();
       }
-      a = f || maxScrollH !== t._reb14f6651129bb || maxScrollV !== t._rfe0437ee73e83e;
+      scrollChanged =
+        scrollClamped ||
+        maxScrollH !== previousScroll._reb14f6651129bb ||
+        maxScrollV !== previousScroll._rfe0437ee73e83e;
     }
     this.updateStyle();
-    if (a) {
+    if (scrollChanged) {
       this.dispatchEvent(new FlashEvent(FlashEvent.SCROLL));
     }
   }
@@ -2154,37 +2216,37 @@ var TextField = class TextField extends DisplayObject {
   needsSurfaceRendering() {
     return this.usesNativeFont() || this.usesRichLayout() || this.usesPixelFont() || this.usesSupersampling();
   }
-  usesLineWrapping(e) {
-    return !e && this.wordWrap && this._fieldWidth > 0;
+  usesLineWrapping(surfaceRendering) {
+    return !surfaceRendering && this.wordWrap && this._fieldWidth > 0;
   }
   hasFixedSize() {
     return this.autoSize === TextFieldAutoSize.NONE;
   }
-  getVisiblePlainLines(e = this.getPlainLayout()) {
-    let scrollWindow = this.getScrollWindow(e);
-    return this.getPositionedPlainLines(e).slice(scrollWindow.firstVisibleLine, scrollWindow.endVisibleLine);
+  getVisiblePlainLines(layout = this.getPlainLayout()) {
+    let scrollWindow = this.getScrollWindow(layout);
+    return this.getPositionedPlainLines(layout).slice(scrollWindow.firstVisibleLine, scrollWindow.endVisibleLine);
   }
-  getWrappedText(e = false) {
-    return e
-      ? this.getVisiblePlainLines().map((t) => t.text).join(`
+  getWrappedText(visibleOnly = false) {
+    return visibleOnly
+      ? this.getVisiblePlainLines().map((line) => line.text).join(`
 `)
-      : this.getLayoutLines().map((t) => t.text).join(`
+      : this.getLayoutLines().map((line) => line.text).join(`
 `);
   }
-  getClippedSurfaceRect(e, t) {
-    let r = Math.max(1, Math.trunc(e));
-    let a = Math.max(1, Math.trunc(t));
-    if (this._visibleClipRect == null) return new FlashRectangle(0, 0, r, a);
-    let s = Math.max(0, Math.min(r - 1, Math.trunc(this._visibleClipRect.x)));
-    let o = Math.max(0, Math.min(a - 1, Math.trunc(this._visibleClipRect.y)));
-    let d = Math.max(1, Math.min(r - s, Math.trunc(this._visibleClipRect.width)));
-    let c = Math.max(1, Math.min(a - o, Math.trunc(this._visibleClipRect.height)));
-    return new FlashRectangle(s, o, d, c);
+  getClippedSurfaceRect(width, height) {
+    let clampedWidth = Math.max(1, Math.trunc(width));
+    let clampedHeight = Math.max(1, Math.trunc(height));
+    if (this._visibleClipRect == null) return new FlashRectangle(0, 0, clampedWidth, clampedHeight);
+    let clipX = Math.max(0, Math.min(clampedWidth - 1, Math.trunc(this._visibleClipRect.x)));
+    let clipY = Math.max(0, Math.min(clampedHeight - 1, Math.trunc(this._visibleClipRect.y)));
+    let clipWidth = Math.max(1, Math.min(clampedWidth - clipX, Math.trunc(this._visibleClipRect.width)));
+    let clipHeight = Math.max(1, Math.min(clampedHeight - clipY, Math.trunc(this._visibleClipRect.height)));
+    return new FlashRectangle(clipX, clipY, clipWidth, clipHeight);
   }
-  rectanglesEqual(e, t) {
-    return e == null || t == null
-      ? e == null && t == null
-      : e.x === t.x && e.y === t.y && e.width === t.width && e.height === t.height;
+  rectanglesEqual(first, second) {
+    return first == null || second == null
+      ? first == null && second == null
+      : first.x === second.x && first.y === second.y && first.width === second.width && first.height === second.height;
   }
   usesSupersampling() {
     return TextField.SUPERSAMPLE_SCALE > 1 && !this.usesNativeFont() && !this.usesPixelFont();
@@ -2192,27 +2254,27 @@ var TextField = class TextField extends DisplayObject {
   getSupersampleScale() {
     return this.usesSupersampling() ? TextField.SUPERSAMPLE_SCALE : 1;
   }
-  getInverseScale(e) {
-    return 1 / Math.max(1, e);
+  getInverseScale(scale) {
+    return 1 / Math.max(1, scale);
   }
-  getVerticalScaleFor(e) {
-    return this.usesNativeFont(e) || !this.usesSupersampling()
+  getVerticalScaleFor(style) {
+    return this.usesNativeFont(style) || !this.usesSupersampling()
       ? 1
-      : TextField._verticalCalibration.getCalibratedScaleY(this.toCalibrationRequest(e));
+      : TextField._verticalCalibration.getCalibratedScaleY(this.toCalibrationRequest(style));
   }
-  applyBaselineShift(e, t, r) {
-    if (this.usesNativeFont(r) || !this.usesSupersampling()) return e;
-    let a = this.toCalibrationRequest(r);
-    let baselineShift = TextField._verticalCalibration.getBaselineShift(a);
-    return TextVerticalCalibration.positiveDifference(e, baselineShift);
+  applyBaselineShift(baselineY, ascent, style) {
+    if (this.usesNativeFont(style) || !this.usesSupersampling()) return baselineY;
+    let request = this.toCalibrationRequest(style);
+    let baselineShift = TextField._verticalCalibration.getBaselineShift(request);
+    return TextVerticalCalibration.positiveDifference(baselineY, baselineShift);
   }
-  toCalibrationRequest(e) {
-    let t = { ...e, italic: false };
+  toCalibrationRequest(style) {
+    let normalStyle = { ...style, italic: false };
     return {
-      fontFamily: t.fontFamily,
-      fontSize: t.fontSize,
-      bold: t.bold,
-      font: this.toCanvasFont(t),
+      fontFamily: normalStyle.fontFamily,
+      fontSize: normalStyle.fontSize,
+      bold: normalStyle.bold,
+      font: this.toCanvasFont(normalStyle),
       textRenderScale: this.getSupersampleScale(),
       supersampleScale: Math.max(this.getSupersampleScale(), TextField.CALIBRATION_SUPERSAMPLE_SCALE),
     };
@@ -2220,10 +2282,10 @@ var TextField = class TextField extends DisplayObject {
   usesPixelFont() {
     return this._pixelFontRenderer.supportsFontFamily(this.activeTextFormat.font);
   }
-  toNativeTextFormat(e = this.getBaseTextStyle()) {
+  toNativeTextFormat(style = this.getBaseTextStyle()) {
     return {
       ...(this._renderColorTransform ? { colorTransform: this._renderColorTransform } : {}),
-      ...e,
+      ...style,
       antiAliasType: this.antiAliasType,
       gridFitType: this.gridFitType,
       sharpness: this.sharpness,
@@ -2234,11 +2296,11 @@ var TextField = class TextField extends DisplayObject {
       stageQuality: (this.stage?.quality ?? TextField.defaultStageQuality).toLowerCase() === "low" ? "low" : "high",
     };
   }
-  usesNativeFont(e = this.getBaseTextStyle()) {
-    return NativeFontText.supports(this.toNativeTextFormat(e));
+  usesNativeFont(style = this.getBaseTextStyle()) {
+    return NativeFontText.supports(this.toNativeTextFormat(style));
   }
-  canDrawNativeText(e, t) {
-    return this.antiAliasType === "advanced" && NativeFontText.supports(this.toNativeTextFormat(e), t);
+  canDrawNativeText(style, text) {
+    return this.antiAliasType === "advanced" && NativeFontText.supports(this.toNativeTextFormat(style), text);
   }
   getRightGutter() {
     return this.usesNativeFont() ? 2 : TextField.GUTTER_RIGHT;
@@ -2246,15 +2308,17 @@ var TextField = class TextField extends DisplayObject {
   getBottomGutter() {
     return this.usesNativeFont() ? 2 : TextField.GUTTER_BOTTOM;
   }
-  toFieldWidth(e) {
+  toFieldWidth(textWidth) {
     return this.usesNativeFont()
       ? Math.round(
-          (e + 4 + (this._text.length ? NativeFontText.getItalicOverhang(this.toNativeTextFormat()) : 0)) * 20,
+          (textWidth + 4 + (this._text.length ? NativeFontText.getItalicOverhang(this.toNativeTextFormat()) : 0)) * 20,
         ) / 20
-      : Math.ceil(e + TextField.GUTTER_LEFT + this.getRightGutter());
+      : Math.ceil(textWidth + TextField.GUTTER_LEFT + this.getRightGutter());
   }
-  toFieldHeight(e) {
-    return this.usesNativeFont() ? e + 4 : Math.ceil(e + TextField.GUTTER_TOP + this.getBottomGutter());
+  toFieldHeight(textHeight) {
+    return this.usesNativeFont()
+      ? textHeight + 4
+      : Math.ceil(textHeight + TextField.GUTTER_TOP + this.getBottomGutter());
   }
   invalidateTextLayout() {
     this._richLayoutCache = null;
@@ -2273,16 +2337,16 @@ var TextField = class TextField extends DisplayObject {
       styleKey: this.createStyleKey(this.getBaseTextStyle()),
     };
   }
-  layoutStateEquals(e, t) {
+  layoutStateEquals(previous, current) {
     return (
-      e != null &&
-      e.text === t.text &&
-      e.multiline === t.multiline &&
-      e.wordWrap === t.wordWrap &&
-      e.autoSize === t.autoSize &&
-      e.explicitWidth === t.explicitWidth &&
-      e.explicitHeight === t.explicitHeight &&
-      e.styleKey === t.styleKey
+      previous != null &&
+      previous.text === current.text &&
+      previous.multiline === current.multiline &&
+      previous.wordWrap === current.wordWrap &&
+      previous.autoSize === current.autoSize &&
+      previous.explicitWidth === current.explicitWidth &&
+      previous.explicitHeight === current.explicitHeight &&
+      previous.styleKey === current.styleKey
     );
   }
   getBaseTextStyle() {
@@ -2305,8 +2369,8 @@ var TextField = class TextField extends DisplayObject {
     return this.usesRichLayout() ? this.getRichLayout().height : this.getPlainLayout().height;
   }
   getSurfaceHeight() {
-    let e = Math.max(1, Math.ceil(this.height || 1));
-    return this.autoSize === TextFieldAutoSize.NONE ? e + TextField.SURFACE_EXTRA_HEIGHT : e;
+    let height = Math.max(1, Math.ceil(this.height || 1));
+    return this.autoSize === TextFieldAutoSize.NONE ? height + TextField.SURFACE_EXTRA_HEIGHT : height;
   }
   getLayoutWidth() {
     return this.autoSize === TextFieldAutoSize.NONE
@@ -2326,33 +2390,33 @@ var TextField = class TextField extends DisplayObject {
       return;
     }
     this._surfaceRenderPending = false;
-    let e = Math.max(
+    let width = Math.max(
       1,
       Math.ceil(this.autoSize === TextFieldAutoSize.NONE ? this._fieldWidth : this.getSurfaceWidth()),
     );
-    let t = Math.max(
+    let height = Math.max(
       1,
       Math.ceil(this.autoSize === TextFieldAutoSize.NONE ? this._fieldHeight : this.getLayoutHeight()),
     );
     let supersampleScale = this.getSupersampleScale();
-    let a = Math.max(1, Math.ceil(e * supersampleScale));
+    let canvasWidth = Math.max(1, Math.ceil(width * supersampleScale));
     let surfaceHeight = this.getSurfaceHeight();
-    let o = Math.max(1, Math.ceil(surfaceHeight * supersampleScale));
+    let canvasHeight = Math.max(1, Math.ceil(surfaceHeight * supersampleScale));
     if (this._textSurfaceCanvas == null) {
-      this._textSurfaceCanvas = createCanvasSurface(a, o);
+      this._textSurfaceCanvas = createCanvasSurface(canvasWidth, canvasHeight);
       this._surfaceContext = this._textSurfaceCanvas != null ? getCanvasContext2d(this._textSurfaceCanvas) : null;
     }
     if (this._textSurfaceCanvas == null || this._surfaceContext == null) return;
-    if (this._textSurfaceCanvas.width !== a || this._textSurfaceCanvas.height !== o) {
-      this._textSurfaceCanvas.width = a;
-      this._textSurfaceCanvas.height = o;
+    if (this._textSurfaceCanvas.width !== canvasWidth || this._textSurfaceCanvas.height !== canvasHeight) {
+      this._textSurfaceCanvas.width = canvasWidth;
+      this._textSurfaceCanvas.height = canvasHeight;
     }
-    this.paintField(this._textSurfaceCanvas, this._surfaceContext, e, t, supersampleScale, false);
+    this.paintField(this._textSurfaceCanvas, this._surfaceContext, width, height, supersampleScale, false);
     let textSurfaceTexture = this._textSurfaceTexture;
     textSurfaceTexture.source?.update?.();
     textSurfaceTexture.update?.();
-    this.updateSurfaceTextureFrame(e, surfaceHeight, supersampleScale);
-    this.positionSurfaceSprite(supersampleScale, e, surfaceHeight);
+    this.updateSurfaceTextureFrame(width, surfaceHeight, supersampleScale);
+    this.positionSurfaceSprite(supersampleScale, width, surfaceHeight);
   }
   onAddedToPixiParent = __name(() => {
     if (this._surfaceRenderPending && !this._fieldDisposed) {
@@ -2360,13 +2424,13 @@ var TextField = class TextField extends DisplayObject {
       this.refreshMasksOnMove(true);
     }
   }, "onAddedToPixiParent");
-  updateSurfaceTextureFrame(e, t, r) {
-    let clippedSurfaceRect = this.getClippedSurfaceRect(e, t);
+  updateSurfaceTextureFrame(width, height, scale) {
+    let clippedSurfaceRect = this.getClippedSurfaceRect(width, height);
     if (!(
       clippedSurfaceRect.x > 0 ||
       clippedSurfaceRect.y > 0 ||
-      clippedSurfaceRect.width < e ||
-      clippedSurfaceRect.height < t
+      clippedSurfaceRect.width < width ||
+      clippedSurfaceRect.height < height
     )) {
       this._clippedSurfaceTexture?.destroy(false);
       this._clippedSurfaceTexture = null;
@@ -2376,10 +2440,10 @@ var TextField = class TextField extends DisplayObject {
     this._clippedSurfaceTexture?.destroy(false);
     this._clippedSurfaceTexture = null;
     let rectangle = new Rectangle(
-      clippedSurfaceRect.x * r,
-      clippedSurfaceRect.y * r,
-      clippedSurfaceRect.width * r,
-      clippedSurfaceRect.height * r,
+      clippedSurfaceRect.x * scale,
+      clippedSurfaceRect.y * scale,
+      clippedSurfaceRect.width * scale,
+      clippedSurfaceRect.height * scale,
     );
     let rectangle2 = new Rectangle(0, 0, rectangle.width, rectangle.height);
     let texture = new Texture({
@@ -2391,10 +2455,10 @@ var TextField = class TextField extends DisplayObject {
     this._clippedSurfaceTexture = texture;
     this._surfaceSprite.texture = texture;
   }
-  positionSurfaceSprite(e, t = 0, r = 0) {
+  positionSurfaceSprite(scale, width = 0, height = 0) {
     let surfaceSprite = this._surfaceSprite;
-    let inverseScale = this.getInverseScale(e);
-    let clippedSurfaceRect = this.getClippedSurfaceRect(t, r);
+    let inverseScale = this.getInverseScale(scale);
+    let clippedSurfaceRect = this.getClippedSurfaceRect(width, height);
     if (surfaceSprite.scale?.set != null) {
       surfaceSprite.scale.set(inverseScale, inverseScale);
     } else {
@@ -2408,53 +2472,53 @@ var TextField = class TextField extends DisplayObject {
     surfaceSprite.roundPixels = true;
     let source = this._textSurfaceTexture.source;
     if (source != null) {
-      source.scaleMode = e > 1 ? "linear" : "nearest";
+      source.scaleMode = scale > 1 ? "linear" : "nearest";
     }
   }
-  paintField(e, t, r, a, s = 1, o = !this.isInputField()) {
-    t.setTransform(1, 0, 0, 1, 0, 0);
-    t.clearRect(0, 0, e.width, e.height);
-    t.imageSmoothingEnabled = false;
-    t.setTransform(s, 0, 0, s, 0, 0);
+  paintField(canvas, context, width, height, scale = 1, drawSelection = !this.isInputField()) {
+    context.setTransform(1, 0, 0, 1, 0, 0);
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.imageSmoothingEnabled = false;
+    context.setTransform(scale, 0, 0, scale, 0, 0);
     if (this.background) {
-      t.fillStyle = `#${toRgb24(this.backgroundColor).toString(16).padStart(6, "0")}`;
-      t.fillRect(0, 0, r, a);
+      context.fillStyle = `#${toRgb24(this.backgroundColor).toString(16).padStart(6, "0")}`;
+      context.fillRect(0, 0, width, height);
     }
     if (this.border) {
-      t.strokeStyle = `#${toRgb24(this.borderColor).toString(16).padStart(6, "0")}`;
-      t.lineWidth = 1;
-      t.strokeRect(0.5, 0.5, Math.max(0, r - 1), Math.max(0, a - 1));
+      context.strokeStyle = `#${toRgb24(this.borderColor).toString(16).padStart(6, "0")}`;
+      context.lineWidth = 1;
+      context.strokeRect(0.5, 0.5, Math.max(0, width - 1), Math.max(0, height - 1));
     }
-    t.textBaseline = "alphabetic";
+    context.textBaseline = "alphabetic";
     if (this.usesRichLayout()) {
-      this.paintRichLayout(t, r, a, s, o);
-      t.setTransform(1, 0, 0, 1, 0, 0);
+      this.paintRichLayout(context, width, height, scale, drawSelection);
+      context.setTransform(1, 0, 0, 1, 0, 0);
       return;
     }
     let plainLayout = this.getPlainLayout();
     let baseTextStyle = this.getBaseTextStyle();
     let positionedPlainLines = this.getPositionedPlainLines(plainLayout);
     let scrollWindow = this.getScrollWindow(plainLayout);
-    if (o && (this.alwaysShowSelection || this._hasFocus) && this.hasSelectedText()) {
-      let b = this._hasFocus ? "rgba(0, 120, 215, 0.35)" : "rgba(136, 136, 136, 0.35)";
+    if (drawSelection && (this.alwaysShowSelection || this._hasFocus) && this.hasSelectedText()) {
+      let selectionColor = this._hasFocus ? "rgba(0, 120, 215, 0.35)" : "rgba(136, 136, 136, 0.35)";
       for (let _ of this.getSelectionRects(this._selectionBeginIndex, this._selectionEndIndex))
-        if (!(_.y + _.height < 0 || _.y > a)) {
-          t.fillStyle = b;
-          t.fillRect(_.x, _.y, _.width, _.height);
+        if (!(_.y + _.height < 0 || _.y > height)) {
+          context.fillStyle = selectionColor;
+          context.fillRect(_.x, _.y, _.width, _.height);
         }
     }
-    t.font = this.toCanvasFont(baseTextStyle);
-    t.fillStyle = `#${toRgb24(baseTextStyle.color).toString(16).padStart(6, "0")}`;
+    context.font = this.toCanvasFont(baseTextStyle);
+    context.fillStyle = `#${toRgb24(baseTextStyle.color).toString(16).padStart(6, "0")}`;
     for (let i = scrollWindow.firstVisibleLine; i < scrollWindow.endVisibleLine; i++) {
       let _ = positionedPlainLines[i];
       let metrics = _.metrics ?? this.getStyleLineMetrics(baseTextStyle);
       let p = _.y + metrics.baseline - scrollWindow.scrollOffsetY;
-      let m = this.usesNativeFont(baseTextStyle) ? p : Math.round(p);
-      let v = Math.round(this.getLineLeft(_) - this.scrollH);
-      let w = this.getVerticalScaleFor(baseTextStyle);
-      let I = this.applyBaselineShift(m, metrics.ascent, baseTextStyle);
-      this.drawWithVerticalScale(t, s, I, w, () => {
-        this.drawTextRun(t, baseTextStyle, _.text, v, m, metrics);
+      let baselineY = this.usesNativeFont(baseTextStyle) ? p : Math.round(p);
+      let lineLeft = Math.round(this.getLineLeft(_) - this.scrollH);
+      let verticalScale = this.getVerticalScaleFor(baseTextStyle);
+      let shiftedBaselineY = this.applyBaselineShift(baselineY, metrics.ascent, baseTextStyle);
+      this.drawWithVerticalScale(context, scale, shiftedBaselineY, verticalScale, () => {
+        this.drawTextRun(context, baseTextStyle, _.text, lineLeft, baselineY, metrics);
       });
       if (
         !this.paintsUnderlinesSeparately() &&
@@ -2462,108 +2526,113 @@ var TextField = class TextField extends DisplayObject {
         baseTextStyle.underline &&
         _.text.trim().length > 0
       ) {
-        let C = Math.round(m + Math.max(1, Math.round(metrics.descent * 0.5))) + 0.5;
-        t.beginPath();
-        t.strokeStyle = `#${toRgb24(baseTextStyle.color).toString(16).padStart(6, "0")}`;
-        t.lineWidth = 1;
-        t.moveTo(v, C);
-        t.lineTo(Math.round(v + _.width + TextField.UNDERLINE_EXTRA_WIDTH), C);
-        t.stroke();
+        let underlineY = Math.round(baselineY + Math.max(1, Math.round(metrics.descent * 0.5))) + 0.5;
+        context.beginPath();
+        context.strokeStyle = `#${toRgb24(baseTextStyle.color).toString(16).padStart(6, "0")}`;
+        context.lineWidth = 1;
+        context.moveTo(lineLeft, underlineY);
+        context.lineTo(Math.round(lineLeft + _.width + TextField.UNDERLINE_EXTRA_WIDTH), underlineY);
+        context.stroke();
       }
     }
-    if (o && this.selectable && this._hasFocus) {
+    if (drawSelection && this.selectable && this._hasFocus) {
       let caretViewRect = this.getCaretViewRect(this._caretIndex);
       let _ = Math.round(caretViewRect.x);
-      let u = Math.round(caretViewRect.y);
+      let caretY = Math.round(caretViewRect.y);
       let p = Math.max(1, caretViewRect.height);
       if (this._caretVisible) {
-        t.fillStyle = `#${toRgb24(this.textColor).toString(16).padStart(6, "0")}`;
-        t.fillRect(_, u, 1, p);
+        context.fillStyle = `#${toRgb24(this.textColor).toString(16).padStart(6, "0")}`;
+        context.fillRect(_, caretY, 1, p);
       }
     }
   }
   drawPlainUnderlines() {
     let layoutLines = this.getLayoutLines();
-    let t = Math.max(1, this.width - (TextField.GUTTER_LEFT + this.getRightGutter()));
-    let r = toRgb24(this.textColor);
-    this.graphics.beginFill(r);
-    for (let a of layoutLines) {
-      if (a.text.trim().length === 0 || a.width <= 0) continue;
-      let alignOffset = this.getAlignOffset(a.width, t);
-      let o = Math.round(TextField.GUTTER_LEFT + alignOffset - this.scrollH);
-      let d =
+    let contentWidth = Math.max(1, this.width - (TextField.GUTTER_LEFT + this.getRightGutter()));
+    let color = toRgb24(this.textColor);
+    this.graphics.beginFill(color);
+    for (let line of layoutLines) {
+      if (line.text.trim().length === 0 || line.width <= 0) continue;
+      let alignOffset = this.getAlignOffset(line.width, contentWidth);
+      let x = Math.round(TextField.GUTTER_LEFT + alignOffset - this.scrollH);
+      let y =
         Math.round(
-          a.y +
-            (a.metrics?.baseline ?? a.height) +
-            Math.max(1, Math.round((a.metrics?.descent ?? 0) * 0.5)) -
+          line.y +
+            (line.metrics?.baseline ?? line.height) +
+            Math.max(1, Math.round((line.metrics?.descent ?? 0) * 0.5)) -
             this.getScrollOffsetY(),
         ) + 0.5;
-      this.graphics.drawRect(o, d, Math.max(1, Math.round(a.width) + TextField.UNDERLINE_EXTRA_WIDTH), 1);
+      this.graphics.drawRect(x, y, Math.max(1, Math.round(line.width) + TextField.UNDERLINE_EXTRA_WIDTH), 1);
     }
     this.graphics.endFill();
   }
-  paintRichLayout(e, t, r, a, s) {
+  paintRichLayout(context, width, height, scale, drawSelection) {
     let richLayout = this.getRichLayout();
     let scrollWindow = this.getScrollWindow(richLayout);
-    if (s && (this.alwaysShowSelection || this._hasFocus) && this.hasSelectedText())
+    if (drawSelection && (this.alwaysShowSelection || this._hasFocus) && this.hasSelectedText())
       for (let c of this.getSelectionRects(this._selectionBeginIndex, this._selectionEndIndex))
-        if (!(c.y + c.height < 0 || c.y > r)) {
-          e.fillStyle = this._hasFocus ? "rgba(0, 120, 215, 0.35)" : "rgba(136, 136, 136, 0.35)";
-          e.fillRect(c.x, c.y, c.width, c.height);
+        if (!(c.y + c.height < 0 || c.y > height)) {
+          context.fillStyle = this._hasFocus ? "rgba(0, 120, 215, 0.35)" : "rgba(136, 136, 136, 0.35)";
+          context.fillRect(c.x, c.y, c.width, c.height);
         }
     for (let i = scrollWindow.firstVisibleLine; i < scrollWindow.endVisibleLine; i++) {
       let f = richLayout.lines[i];
       let alignOffset = this.getAlignOffset(f.width, this.getContentWidth());
-      let b = TextField.GUTTER_TOP + f.y + f.metrics.baseline - scrollWindow.scrollOffsetY;
-      let _ = this.usesNativeFont() ? b : Math.round(b);
-      for (let u of f.fragments) {
-        if (u.text === "	") continue;
-        let p = Math.round(TextField.GUTTER_LEFT + alignOffset + u.x - this.scrollH);
-        let m = toRgb24(u.style.color);
-        let v = this.getVerticalScaleFor(u.style);
-        let w = this.applyBaselineShift(_, f.metrics.ascent, u.style);
-        this.drawWithVerticalScale(e, a, w, v, () => {
-          e.font = this.toCanvasFont(u.style);
-          e.fillStyle = `#${m.toString(16).padStart(6, "0")}`;
-          this.drawTextRun(e, u.style, u.text, p, _, f.metrics);
+      let baselineY = TextField.GUTTER_TOP + f.y + f.metrics.baseline - scrollWindow.scrollOffsetY;
+      let roundedBaselineY = this.usesNativeFont() ? baselineY : Math.round(baselineY);
+      for (let fragment of f.fragments) {
+        if (fragment.text === "	") continue;
+        let x = Math.round(TextField.GUTTER_LEFT + alignOffset + fragment.x - this.scrollH);
+        let color = toRgb24(fragment.style.color);
+        let verticalScale = this.getVerticalScaleFor(fragment.style);
+        let shiftedBaselineY = this.applyBaselineShift(roundedBaselineY, f.metrics.ascent, fragment.style);
+        this.drawWithVerticalScale(context, scale, shiftedBaselineY, verticalScale, () => {
+          context.font = this.toCanvasFont(fragment.style);
+          context.fillStyle = `#${color.toString(16).padStart(6, "0")}`;
+          this.drawTextRun(context, fragment.style, fragment.text, x, roundedBaselineY, f.metrics);
         });
         if (
           !this.paintsUnderlinesSeparately() &&
-          !this.canDrawNativeText(u.style, u.text) &&
-          u.style.underline &&
-          u.text.trim().length > 0
+          !this.canDrawNativeText(fragment.style, fragment.text) &&
+          fragment.style.underline &&
+          fragment.text.trim().length > 0
         ) {
-          let I = Math.round(_ + Math.max(1, Math.round(f.metrics.descent * 0.5))) + 0.5;
-          e.beginPath();
-          e.strokeStyle = `#${m.toString(16).padStart(6, "0")}`;
-          e.lineWidth = 1;
-          e.moveTo(p, I);
-          e.lineTo(Math.round(p + u.width + TextField.UNDERLINE_EXTRA_WIDTH), I);
-          e.stroke();
+          let underlineY = Math.round(roundedBaselineY + Math.max(1, Math.round(f.metrics.descent * 0.5))) + 0.5;
+          context.beginPath();
+          context.strokeStyle = `#${color.toString(16).padStart(6, "0")}`;
+          context.lineWidth = 1;
+          context.moveTo(x, underlineY);
+          context.lineTo(Math.round(x + fragment.width + TextField.UNDERLINE_EXTRA_WIDTH), underlineY);
+          context.stroke();
         }
       }
     }
     for (let c of richLayout.images ?? []) {
       let f = TextField.GUTTER_TOP + c.y - scrollWindow.scrollOffsetY;
-      if (!(f + c.height < 0 || f > r || c.entry.bitmap == null)) {
-        e.drawImage(c.entry.bitmap, TextField.GUTTER_LEFT + c.x - this.scrollH, f, c.width, c.height);
+      if (!(f + c.height < 0 || f > height || c.entry.bitmap == null)) {
+        context.drawImage(c.entry.bitmap, TextField.GUTTER_LEFT + c.x - this.scrollH, f, c.width, c.height);
       }
     }
-    if (s && this.selectable && this._hasFocus) {
+    if (drawSelection && this.selectable && this._hasFocus) {
       let caretViewRect = this.getCaretViewRect(this._caretIndex);
-      e.fillStyle = `#${toRgb24(this.textColor).toString(16).padStart(6, "0")}`;
+      context.fillStyle = `#${toRgb24(this.textColor).toString(16).padStart(6, "0")}`;
       if (this._caretVisible) {
-        e.fillRect(Math.round(caretViewRect.x), Math.round(caretViewRect.y), 1, Math.max(1, caretViewRect.height));
+        context.fillRect(
+          Math.round(caretViewRect.x),
+          Math.round(caretViewRect.y),
+          1,
+          Math.max(1, caretViewRect.height),
+        );
       }
     }
-    e.setTransform(1, 0, 0, 1, 0, 0);
+    context.setTransform(1, 0, 0, 1, 0, 0);
   }
-  getAlignOffset(e, t) {
+  getAlignOffset(width, contentWidth) {
     switch (this.activeTextFormat.align) {
       case "center":
-        return Math.max(0, (t - e) / 2);
+        return Math.max(0, (contentWidth - width) / 2);
       case "right":
-        return Math.max(0, t - e);
+        return Math.max(0, contentWidth - width);
       default:
         return 0;
     }
@@ -2846,117 +2915,131 @@ var TextField = class TextField extends DisplayObject {
     let baseTextStyle = this.getBaseTextStyle();
     return HtmlTextParser.resolveRunStyles(this._htmlRuns, this._text, baseTextStyle, this.styleSheet);
   }
-  getStyleLineHeight(e) {
-    return this.getStyleLineMetrics(e).lineHeight;
+  getStyleLineHeight(style) {
+    return this.getStyleLineMetrics(style).lineHeight;
   }
   getDefaultLineHeight() {
     return this.getStyleLineMetrics().lineHeight;
   }
-  drawTextRun(e, t, r, a, s, o) {
-    if (NativeFontText.draw(e, r, a, s, this.toNativeTextFormat(t))) return;
-    let d = __name(() => {
-      e.fillText(r, a, Math.round(s));
+  drawTextRun(context, style, text, x, baselineY, metrics) {
+    if (NativeFontText.draw(context, text, x, baselineY, this.toNativeTextFormat(style))) return;
+    let fillRun = __name(() => {
+      context.fillText(text, x, Math.round(baselineY));
     }, "fillRun");
-    if (!this._pixelFontRenderer.drawPixelText(e, r, a, s, o, this.toPixelFontStyle(t), d)) {
-      d();
+    if (
+      !this._pixelFontRenderer.drawPixelText(
+        context,
+        text,
+        x,
+        baselineY,
+        metrics,
+        this.toPixelFontStyle(style),
+        fillRun,
+      )
+    ) {
+      fillRun();
     }
   }
-  drawWithVerticalScale(e, t, r, a, s) {
-    if (!Number.isFinite(a) || Math.abs(a - 1) <= Number.EPSILON) {
-      s();
+  drawWithVerticalScale(context, scale, baselineY, verticalScale, draw) {
+    if (!Number.isFinite(verticalScale) || Math.abs(verticalScale - 1) <= Number.EPSILON) {
+      draw();
       return;
     }
-    let o = Math.max(1, t);
-    let d = o * o * a;
-    let c = Math.max(0, r);
-    let f = o * c * (1 - o * a);
-    e.save();
-    e.setTransform(o, 0, 0, d, 0, f);
-    s();
-    e.restore();
+    let safeScale = Math.max(1, scale);
+    let scaleY = safeScale * safeScale * verticalScale;
+    let anchorY = Math.max(0, baselineY);
+    let translateY = safeScale * anchorY * (1 - safeScale * verticalScale);
+    context.save();
+    context.setTransform(safeScale, 0, 0, scaleY, 0, translateY);
+    draw();
+    context.restore();
   }
   paintsUnderlinesSeparately() {
     return this.usesSupersampling();
   }
-  drawUnderlineRects(e, t) {
-    let r = this.collectUnderlineRects(e, t);
-    if (r.length !== 0) for (let a of r) this.fillRectOn(this._underlineGraphics, a.x, a.y, a.width, 1, a.color);
+  drawUnderlineRects(width, height) {
+    let rects = this.collectUnderlineRects(width, height);
+    if (rects.length !== 0)
+      for (let rect of rects) this.fillRectOn(this._underlineGraphics, rect.x, rect.y, rect.width, 1, rect.color);
   }
-  paintUnderlineRects(e, t, r) {
-    let a = this.collectUnderlineRects(t, r);
-    if (a.length !== 0) {
-      e.save();
-      e.setTransform(1, 0, 0, 1, 0, 0);
-      e.imageSmoothingEnabled = false;
-      for (let s of a) {
-        e.fillStyle = `#${toRgb24(s.color).toString(16).padStart(6, "0")}`;
-        e.fillRect(s.x, s.y, s.width, 1);
+  paintUnderlineRects(context, width, height) {
+    let rects = this.collectUnderlineRects(width, height);
+    if (rects.length !== 0) {
+      context.save();
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.imageSmoothingEnabled = false;
+      for (let rect of rects) {
+        context.fillStyle = `#${toRgb24(rect.color).toString(16).padStart(6, "0")}`;
+        context.fillRect(rect.x, rect.y, rect.width, 1);
       }
-      e.restore();
+      context.restore();
     }
   }
-  collectUnderlineRects(e, t) {
+  collectUnderlineRects(width, height) {
     if (!this.needsSurfaceRendering()) return [];
-    if (this.usesRichLayout()) return this.collectRichUnderlineRects(e, t);
+    if (this.usesRichLayout()) return this.collectRichUnderlineRects(width, height);
     let baseTextStyle = this.getBaseTextStyle();
     if (!baseTextStyle.underline) return [];
-    let a = [];
+    let rects = [];
     let plainLayout = this.getPlainLayout();
     let positionedPlainLines = this.getPositionedPlainLines(plainLayout);
     let scrollWindow = this.getScrollWindow(plainLayout);
     for (let i = scrollWindow.firstVisibleLine; i < scrollWindow.endVisibleLine; i++) {
-      let f = positionedPlainLines[i];
-      let metrics = f.metrics ?? this.getStyleLineMetrics(baseTextStyle);
-      if (f.text.trim().length === 0 || f.width <= 0) continue;
-      let b = Math.round(this.getLineLeft(f) - this.scrollH);
+      let line = positionedPlainLines[i];
+      let metrics = line.metrics ?? this.getStyleLineMetrics(baseTextStyle);
+      if (line.text.trim().length === 0 || line.width <= 0) continue;
+      let x = Math.round(this.getLineLeft(line) - this.scrollH);
       let underlineY = this.getUnderlineY(
-        Math.round(f.y + metrics.baseline - scrollWindow.scrollOffsetY),
+        Math.round(line.y + metrics.baseline - scrollWindow.scrollOffsetY),
         metrics.descent,
       );
-      this.pushUnderlineRect(a, b, underlineY, f.width, baseTextStyle.color, e, t);
+      this.pushUnderlineRect(rects, x, underlineY, line.width, baseTextStyle.color, width, height);
     }
-    return a;
+    return rects;
   }
-  collectRichUnderlineRects(e, t) {
+  collectRichUnderlineRects(width, height) {
     let richLayout = this.getRichLayout();
-    let a = [];
+    let rects = [];
     let scrollWindow = this.getScrollWindow(richLayout);
     for (let i = scrollWindow.firstVisibleLine; i < scrollWindow.endVisibleLine; i++) {
-      let d = richLayout.lines[i];
-      let alignOffset = this.getAlignOffset(d.width, this.getContentWidth());
-      let f = Math.round(TextField.GUTTER_TOP + d.y + d.metrics.baseline - scrollWindow.scrollOffsetY);
-      let underlineY = this.getUnderlineY(f, d.metrics.descent);
-      for (let b of d.fragments) {
-        if (!b.style.underline || b.text.trim().length === 0 || b.width <= 0) continue;
-        let _ = Math.round(TextField.GUTTER_LEFT + alignOffset + b.x - this.scrollH);
-        this.pushUnderlineRect(a, _, underlineY, b.width, b.style.color, e, t);
+      let line = richLayout.lines[i];
+      let alignOffset = this.getAlignOffset(line.width, this.getContentWidth());
+      let baselineY = Math.round(TextField.GUTTER_TOP + line.y + line.metrics.baseline - scrollWindow.scrollOffsetY);
+      let underlineY = this.getUnderlineY(baselineY, line.metrics.descent);
+      for (let fragment of line.fragments) {
+        if (!fragment.style.underline || fragment.text.trim().length === 0 || fragment.width <= 0) continue;
+        let x = Math.round(TextField.GUTTER_LEFT + alignOffset + fragment.x - this.scrollH);
+        this.pushUnderlineRect(rects, x, underlineY, fragment.width, fragment.style.color, width, height);
       }
     }
-    return a;
+    return rects;
   }
-  pushUnderlineRect(e, t, r, a, color, o, d) {
-    let c = Math.round(r);
-    let f = Math.max(0, Math.round(t));
-    let l = Math.min(o, Math.round(t + Math.max(1, a) + TextField.UNDERLINE_EXTRA_WIDTH));
-    if (!(c < 0 || c >= d || l <= f)) {
-      e.push({ x: f, y: c, width: l - f, color });
+  pushUnderlineRect(rects, x, y, width, color, surfaceWidth, surfaceHeight) {
+    let top = Math.round(y);
+    let left = Math.max(0, Math.round(x));
+    let right = Math.min(surfaceWidth, Math.round(x + Math.max(1, width) + TextField.UNDERLINE_EXTRA_WIDTH));
+    if (!(top < 0 || top >= surfaceHeight || right <= left)) {
+      rects.push({ x: left, y: top, width: right - left, color });
     }
   }
-  getUnderlineY(e, t) {
-    return Math.round(e + Math.max(1, Math.round(t * 0.5)));
+  getUnderlineY(baselineY, descent) {
+    return Math.round(baselineY + Math.max(1, Math.round(descent * 0.5)));
   }
-  getRichCharLayoutRect(e) {
+  getRichCharLayoutRect(index) {
     let richLayout = this.getRichLayout();
-    for (let r of richLayout.lines) {
-      let alignOffset = this.getAlignOffset(r.width, this.getContentWidth());
-      for (let s of r.fragments) {
-        if (e < s.start || e >= s.end) continue;
-        let o = e - s.start;
-        let d = s.text.slice(0, o);
-        let c = s.text.charAt(o);
-        let f = TextField.GUTTER_LEFT + alignOffset + s.x + this.measureStyledTextWidth(d, s.style);
-        let l = Math.max(1, s.text === "	" ? s.width : this.measureStyledTextWidth(c, s.style));
-        return { x: f, y: TextField.GUTTER_TOP + r.y, width: l, height: r.height };
+    for (let line of richLayout.lines) {
+      let alignOffset = this.getAlignOffset(line.width, this.getContentWidth());
+      for (let fragment of line.fragments) {
+        if (index < fragment.start || index >= fragment.end) continue;
+        let offset = index - fragment.start;
+        let before = fragment.text.slice(0, offset);
+        let char = fragment.text.charAt(offset);
+        let x = TextField.GUTTER_LEFT + alignOffset + fragment.x + this.measureStyledTextWidth(before, fragment.style);
+        let width = Math.max(
+          1,
+          fragment.text === "	" ? fragment.width : this.measureStyledTextWidth(char, fragment.style),
+        );
+        return { x, y: TextField.GUTTER_TOP + line.y, width, height: line.height };
       }
     }
     return { x: 0, y: 0, width: Math.max(1, this.measureTextWidth(" ")), height: this.getDefaultLineHeight() };

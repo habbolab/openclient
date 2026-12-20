@@ -1,6 +1,6 @@
 var RoomWidgetRoomViewUpdateEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, rect = null, positionDelta = null, scale = 0, o = false, d = false) {
-    super(t, o, d);
+  constructor(type, rect = null, positionDelta = null, scale = 0, bubbles = false, cancelable = false) {
+    super(type, bubbles, cancelable);
     this.scale = scale;
     this._rect = rect;
     this._positionDelta = positionDelta;

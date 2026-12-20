@@ -23,8 +23,8 @@ var BossHealthBarRenderer = class BossHealthBarRenderer extends ClassicProgressB
   get overlaySlice() {
     return BossHealthBarRenderer.BOSS_HEALTH_BAR_OVERLAY_SLICE;
   }
-  resolveFrameWidth(e) {
-    switch (e) {
+  resolveFrameWidth(width) {
+    switch (width) {
       case VariableFxWidth.LARGE:
         return 100;
       case VariableFxWidth.BIG_MAHOOSIVE_CHONKY:
@@ -33,15 +33,27 @@ var BossHealthBarRenderer = class BossHealthBarRenderer extends ClassicProgressB
         return 150;
     }
   }
-  resolveIconOverlayLayout(e, variableFxConfiguredIcon) {
-    let r = VariableFxConfiguredIcon.resolveAlignment(this.context);
-    return r === VariableFxIconAlignment.LEFT
-      ? super.resolveIconOverlayLayout(e, variableFxConfiguredIcon)
-      : VariableFxConfiguredIcon.resolveBarIconOverlayLayout(e.width | 0, e.height | 0, variableFxConfiguredIcon, r, 0);
+  resolveIconOverlayLayout(layout, variableFxConfiguredIcon) {
+    let alignment = VariableFxConfiguredIcon.resolveAlignment(this.context);
+    return alignment === VariableFxIconAlignment.LEFT
+      ? super.resolveIconOverlayLayout(layout, variableFxConfiguredIcon)
+      : VariableFxConfiguredIcon.resolveBarIconOverlayLayout(
+          layout.width | 0,
+          layout.height | 0,
+          variableFxConfiguredIcon,
+          alignment,
+          0,
+        );
   }
-  drawIconOverlay(variableFxBitmapComposer, t, variableFxIconOverlayLayout, variableFxConfiguredIcon) {
+  drawIconOverlay(variableFxBitmapComposer, layout, variableFxIconOverlayLayout, variableFxConfiguredIcon) {
     if (variableFxConfiguredIcon != null)
-      for (let s of variableFxIconOverlayLayout.iconPlacements)
-        variableFxBitmapComposer.drawLayer(variableFxConfiguredIcon.bitmapData, s.x, s.y, BlendMode.NORMAL, 255);
+      for (let placement of variableFxIconOverlayLayout.iconPlacements)
+        variableFxBitmapComposer.drawLayer(
+          variableFxConfiguredIcon.bitmapData,
+          placement.x,
+          placement.y,
+          BlendMode.NORMAL,
+          255,
+        );
   }
 };

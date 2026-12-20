@@ -46,18 +46,18 @@ var ChooserFurniView = class ChooserFurniView {
       }
     }
   }
-  onClearClicked = __name((e) => {
+  onClearClicked = __name((event) => {
     if (!(this._ignoreListeners || this.searchTextInput == null)) {
       this.searchTextInput.text = "";
       this.onSearchChanged(null);
     }
   }, "onClearClicked");
-  onUsernameChanged = __name((e) => {
+  onUsernameChanged = __name((event) => {
     if (!this._ignoreListeners) {
       this.populateWithFilters();
     }
   }, "onUsernameChanged");
-  onSearchChanged = __name((e) => {
+  onSearchChanged = __name((event) => {
     if (this._ignoreListeners || this.searchTextInput == null) return;
     let text = this.searchTextInput.text ?? "";
     if (this.clearButton != null) {
@@ -69,25 +69,25 @@ var ChooserFurniView = class ChooserFurniView {
     this.populateWithFilters();
   }, "onSearchChanged");
   populateWithFilters() {
-    let e = (this.searchTextInput?.text ?? "").toLowerCase().split(" ");
+    let searchTerms = (this.searchTextInput?.text ?? "").toLowerCase().split(" ");
     let selection = this.usernameDropDown?.selection ?? 0;
-    let r = this.usernameDropDown?.enumerateSelection() ?? [];
-    let a = selection > 0 ? String(r[selection]) : null;
-    let s = [];
-    e: for (let o of this._widget.items ?? []) {
-      for (let d of e) if (o.lowerCaseName.indexOf(d) === -1) continue e;
-      if (!(a != null && o.owner !== a)) {
-        s.push(o);
+    let owners = this.usernameDropDown?.enumerateSelection() ?? [];
+    let selectedOwner = selection > 0 ? String(owners[selection]) : null;
+    let filteredItems = [];
+    e: for (let item of this._widget.items ?? []) {
+      for (let term of searchTerms) if (item.lowerCaseName.indexOf(term) === -1) continue e;
+      if (!(selectedOwner != null && item.owner !== selectedOwner)) {
+        filteredItems.push(item);
       }
     }
-    this.populate(s);
+    this.populate(filteredItems);
     if (this.amountIndicator != null) {
       this.amountIndicator.text =
         this._widget.localizations?.getLocalizationWithParams(
           "new_furni_chooser.amount_indicator",
           "",
           "amount",
-          s.length.toString(),
+          filteredItems.length.toString(),
         ) ?? "";
     }
   }
@@ -95,22 +95,22 @@ var ChooserFurniView = class ChooserFurniView {
     let usernameDropDown = this.usernameDropDown;
     if (usernameDropDown == null) return;
     this._ignoreListeners = true;
-    let t = new Set();
-    let r = [];
-    r.push(this.localize("new_furni_chooser.owner_selector.default"));
-    for (let s of this._widget.items ?? [])
-      if (!t.has(s.owner)) {
-        r.push(s.owner ?? "");
-        t.add(s.owner);
+    let seenOwners = new Set();
+    let owners = [];
+    owners.push(this.localize("new_furni_chooser.owner_selector.default"));
+    for (let item of this._widget.items ?? [])
+      if (!seenOwners.has(item.owner)) {
+        owners.push(item.owner ?? "");
+        seenOwners.add(item.owner);
       }
-    let a = usernameDropDown.enumerateSelection();
+    let currentItems = usernameDropDown.enumerateSelection();
     if (
-      usernameDropDown.numMenuItems !== r.length ||
-      (usernameDropDown.numMenuItems === 1 && String(a[0] ?? "") === "")
+      usernameDropDown.numMenuItems !== owners.length ||
+      (usernameDropDown.numMenuItems === 1 && String(currentItems[0] ?? "") === "")
     ) {
-      usernameDropDown.populate(r);
+      usernameDropDown.populate(owners);
       usernameDropDown.selection = 0;
-      if (r.length <= 2) {
+      if (owners.length <= 2) {
         usernameDropDown.disable();
         usernameDropDown.blend = 0.5;
       } else {
@@ -120,16 +120,16 @@ var ChooserFurniView = class ChooserFurniView {
     }
     this._ignoreListeners = false;
   }
-  populate(e) {
-    let t = [];
-    for (let r of e) t.push(new FurniChooserTableObject(r));
-    this._tableView?.setObjects(t);
+  populate(items) {
+    let tableObjects = [];
+    for (let item of items) tableObjects.push(new FurniChooserTableObject(item));
+    this._tableView?.setObjects(tableObjects);
   }
   createTable() {
     let tableViewContainer = this.tableViewContainer;
     if (tableViewContainer == null || this._widget.windowManager == null) return;
     this._tableView = new TableView(this._widget.windowManager, tableViewContainer, true);
-    let t = [
+    let columns = [
       new TableColumn(
         ChooserFurniView.COLUMN_FURNI_NAME,
         this.localize("new_furni_chooser.col.name"),
@@ -149,7 +149,7 @@ var ChooserFurniView = class ChooserFurniView {
         TextFieldAutoSize.LEFT,
       ),
     ];
-    this._tableView.initialize(t, true, true);
+    this._tableView.initialize(columns, true, true);
     this._tableView.onRowClickedCallback = this.onListItemClicked;
     this._tableView.onRowHoveredCallback = (event) => {
       this._widget.itemHoverCallback?.(this, event?.chooserItem ?? null);
@@ -164,17 +164,17 @@ var ChooserFurniView = class ChooserFurniView {
       this._window = null;
     }
   }
-  onListItemClicked = __name((e) => {
-    let chooserItem = e?.chooserItem ?? null;
+  onListItemClicked = __name((event) => {
+    let chooserItem = event?.chooserItem ?? null;
     if (chooserItem != null) {
       this._widget.choose(chooserItem.id, chooserItem.category);
     }
   }, "onListItemClicked");
-  onClose = __name((e) => {
+  onClose = __name((event) => {
     this.hideWindow();
   }, "onClose");
-  localize(e) {
-    return this._widget.localizations?.getLocalization(e, e) ?? e;
+  localize(key) {
+    return this._widget.localizations?.getLocalization(key, key) ?? key;
   }
   get closeButton() {
     return this._window?.findChildByTag("close") ?? null;

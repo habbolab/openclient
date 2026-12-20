@@ -14,38 +14,38 @@ var GameDataResources = class GameDataResources {
   _productDataHash = "";
   _figurePartListUrl = "";
   _figurePartListHash = "";
-  static parse(e) {
-    let t = JSON.parse(e);
+  static parse(json) {
+    let parsed = JSON.parse(json);
     let gameDataResources = new GameDataResources();
-    for (let a of t.hashes ?? [])
-      switch ((gameDataResources.setResource(a.name, a.url, a.hash), a.name)) {
+    for (let entry of parsed.hashes ?? [])
+      switch ((gameDataResources.setResource(entry.name, entry.url, entry.hash), entry.name)) {
         case "external_texts":
-          gameDataResources._externalTextsUrl = a.url;
-          gameDataResources._externalTextsHash = a.hash;
+          gameDataResources._externalTextsUrl = entry.url;
+          gameDataResources._externalTextsHash = entry.hash;
           break;
         case "external_variables":
-          gameDataResources._externalVariablesUrl = a.url;
-          gameDataResources._externalVariablesHash = a.hash;
+          gameDataResources._externalVariablesUrl = entry.url;
+          gameDataResources._externalVariablesHash = entry.hash;
           break;
         case "furnidata":
-          gameDataResources._furniDataUrl = a.url;
-          gameDataResources._furniDataHash = a.hash;
+          gameDataResources._furniDataUrl = entry.url;
+          gameDataResources._furniDataHash = entry.hash;
           break;
         case "productdata":
-          gameDataResources._productDataUrl = a.url;
-          gameDataResources._productDataHash = a.hash;
+          gameDataResources._productDataUrl = entry.url;
+          gameDataResources._productDataHash = entry.hash;
           break;
         case "figurepartlist_json":
-          gameDataResources._figurePartListUrl = a.url;
-          gameDataResources._figurePartListHash = a.hash;
+          gameDataResources._figurePartListUrl = entry.url;
+          gameDataResources._figurePartListHash = entry.hash;
           break;
       }
     return gameDataResources;
   }
-  setResource(e, t, r) {
-    if (e) {
-      this._resourceUrls.set(e, t);
-      this._resourceHashes.set(e, r);
+  setResource(name, url, hash) {
+    if (name) {
+      this._resourceUrls.set(name, url);
+      this._resourceHashes.set(name, hash);
     }
   }
   isValid() {
@@ -84,11 +84,11 @@ var GameDataResources = class GameDataResources {
   getProductDataHash() {
     return this._productDataHash;
   }
-  getResourceUrl(e) {
-    return this._resourceUrls.get(e) ?? null;
+  getResourceUrl(name) {
+    return this._resourceUrls.get(name) ?? null;
   }
-  getResourceHash(e) {
-    return this._resourceHashes.get(e) ?? null;
+  getResourceHash(name) {
+    return this._resourceHashes.get(name) ?? null;
   }
   getFigurePartListUrl() {
     return this._figurePartListUrl;

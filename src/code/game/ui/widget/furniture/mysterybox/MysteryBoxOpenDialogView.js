@@ -53,23 +53,23 @@ var MysteryBoxOpenDialogView = class {
       this.connection?.send(new UseFurnitureMessageComposer(object.getId()));
     }
   }
-  imageReady(e, rewardBitmap) {
-    if (e === this._pendingImageId) {
+  imageReady(imageId, rewardBitmap) {
+    if (imageId === this._pendingImageId) {
       this._pendingImageId = -1;
       this.rewardBitmap = rewardBitmap;
     }
   }
-  imageFailed(e) {}
-  onShowMysteryBoxWait = __name((e) => {
+  imageFailed(imageId) {}
+  onShowMysteryBoxWait = __name((event) => {
     this.showWaitWindow();
   }, "onShowMysteryBoxWait");
-  onCancelMysteryBoxWait = __name((e) => {
+  onCancelMysteryBoxWait = __name((event) => {
     this.closeWindow();
   }, "onCancelMysteryBoxWait");
-  onGotMysteryBoxPrize = __name((e) => {
-    let t = ClassUtils.getParserAs(e, GotMysteryBoxPrizeMessageParser);
-    if (t != null && t?.contentType != null) {
-      this.showRewardWindow(t.contentType, t.classId);
+  onGotMysteryBoxPrize = __name((messageEvent) => {
+    let parser = ClassUtils.getParserAs(messageEvent, GotMysteryBoxPrizeMessageParser);
+    if (parser != null && parser?.contentType != null) {
+      this.showRewardWindow(parser.contentType, parser.classId);
     }
   }, "onGotMysteryBoxPrize");
   showWaitWindow() {
@@ -83,26 +83,30 @@ var MysteryBoxOpenDialogView = class {
     )
       return;
     this._window.procedure = this.waitWindowProcedure;
-    let t = this._object != null && (this._widget?.handler.container?.isOwnerOfFurniture(this._object) ?? false);
-    let r = t ? "mysterybox.dialog.owner." : "mysterybox.dialog.other.";
-    this._window.caption = `\${${r}title}`;
-    this._window.findChildByName("subtitle_text").caption = `\${${r}subtitle}`;
-    this._window.findChildByName("waiting_text").caption = `\${${r}waiting}`;
-    this._window.findChildByName("cancel_button").caption = `\${${r}cancel}`;
-    this._window.findChildByName("reward_base").assetUri = t ? "mysterybox_box_base" : "mysterybox_key_base";
-    this._window.findChildByName("reward_overlay").assetUri = t ? "mysterybox_box_overlay" : "mysterybox_key_overlay";
-    this._window.findChildByName("needed_base").assetUri = t ? "mysterybox_key_base" : "mysterybox_box_base";
-    this._window.findChildByName("needed_overlay").assetUri = t ? "mysterybox_key_overlay" : "mysterybox_box_overlay";
+    let isOwner = this._object != null && (this._widget?.handler.container?.isOwnerOfFurniture(this._object) ?? false);
+    let localizationPrefix = isOwner ? "mysterybox.dialog.owner." : "mysterybox.dialog.other.";
+    this._window.caption = `\${${localizationPrefix}title}`;
+    this._window.findChildByName("subtitle_text").caption = `\${${localizationPrefix}subtitle}`;
+    this._window.findChildByName("waiting_text").caption = `\${${localizationPrefix}waiting}`;
+    this._window.findChildByName("cancel_button").caption = `\${${localizationPrefix}cancel}`;
+    this._window.findChildByName("reward_base").assetUri = isOwner ? "mysterybox_box_base" : "mysterybox_key_base";
+    this._window.findChildByName("reward_overlay").assetUri = isOwner
+      ? "mysterybox_box_overlay"
+      : "mysterybox_key_overlay";
+    this._window.findChildByName("needed_base").assetUri = isOwner ? "mysterybox_key_base" : "mysterybox_box_base";
+    this._window.findChildByName("needed_overlay").assetUri = isOwner
+      ? "mysterybox_key_overlay"
+      : "mysterybox_box_overlay";
     let sessionDataManager = this._widget?.handler.container?.sessionDataManager ?? null;
-    let s = t ? (sessionDataManager?.mysteryBoxColor ?? "") : (sessionDataManager?.mysteryKeyColor ?? "");
-    if (s === "") return;
-    let o = MysteryBoxToolbarExtension.KEY_COLORS.get(s.toLowerCase()) ?? 0;
-    this._window.findChildByName("reward_base").color = o;
-    this._window.findChildByName("needed_base").color = o;
+    let colorName = isOwner ? (sessionDataManager?.mysteryBoxColor ?? "") : (sessionDataManager?.mysteryKeyColor ?? "");
+    if (colorName === "") return;
+    let color = MysteryBoxToolbarExtension.KEY_COLORS.get(colorName.toLowerCase()) ?? 0;
+    this._window.findChildByName("reward_base").color = color;
+    this._window.findChildByName("needed_base").color = color;
   }
-  waitWindowProcedure = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK)
-      switch (e.target?.name) {
+  waitWindowProcedure = __name((windowEvent, windowModel) => {
+    if (windowEvent.type === WindowMouseEvent.CLICK)
+      switch (windowEvent.target?.name) {
         case "header_button_close":
         case "cancel_button":
           this.closeWindow();
@@ -116,7 +120,7 @@ var MysteryBoxOpenDialogView = class {
           break;
       }
   }, "waitWindowProcedure");
-  showRewardWindow(e, t) {
+  showRewardWindow(productType, classId) {
     this.closeWindow();
     let content = this._widget?.assets?.getAssetByName("mystery_box_reward")?.content;
     if (
@@ -128,31 +132,37 @@ var MysteryBoxOpenDialogView = class {
       return;
     this._window.procedure = this.rewardWindowProcedure;
     this._pendingImageId = -1;
-    let a = null;
-    switch (e) {
+    let imageResult = null;
+    switch (productType) {
       case ProductTypeEnum.PRODUCT_TYPE_STUFF:
-        a =
-          this._widget?.handler.container?.roomEngine?.getFurnitureImage(t, new Vector3d(90, 0, 0), 64, this, 0) ??
-          null;
+        imageResult =
+          this._widget?.handler.container?.roomEngine?.getFurnitureImage(
+            classId,
+            new Vector3d(90, 0, 0),
+            64,
+            this,
+            0,
+          ) ?? null;
         break;
       case ProductTypeEnum.PRODUCT_TYPE_ITEM:
-        a =
-          this._widget?.handler.container?.roomEngine?.getWallItemImage(t, new Vector3d(90, 0, 0), 64, this, 0) ?? null;
+        imageResult =
+          this._widget?.handler.container?.roomEngine?.getWallItemImage(classId, new Vector3d(90, 0, 0), 64, this, 0) ??
+          null;
         break;
       case ProductTypeEnum.PRODUCT_TYPE_EFFECT:
-        this.rewardBitmap = this._widget?.handler.container?.catalog?.getPixelEffectIcon(t) ?? null;
+        this.rewardBitmap = this._widget?.handler.container?.catalog?.getPixelEffectIcon(classId) ?? null;
         break;
       case ProductTypeEnum.PRODUCT_TYPE_CLUB:
-        this.rewardBitmap = this._widget?.handler.container?.catalog?.getSubscriptionProductIcon(t) ?? null;
+        this.rewardBitmap = this._widget?.handler.container?.catalog?.getSubscriptionProductIcon(classId) ?? null;
         break;
       default:
         return;
     }
-    if (a != null) {
-      if (a.data != null) {
-        this.rewardBitmap = a.data;
+    if (imageResult != null) {
+      if (imageResult.data != null) {
+        this.rewardBitmap = imageResult.data;
       }
-      this._pendingImageId = a.id;
+      this._pendingImageId = imageResult.id;
     }
   }
   set rewardBitmap(bitmapData) {
@@ -166,9 +176,9 @@ var MysteryBoxOpenDialogView = class {
       childByName2.width++;
     }
   }
-  rewardWindowProcedure = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK)
-      switch (e.target?.name) {
+  rewardWindowProcedure = __name((windowEvent, windowModel) => {
+    if (windowEvent.type === WindowMouseEvent.CLICK)
+      switch (windowEvent.target?.name) {
         case "header_button_close":
         case "close_button":
           this.closeWindow();

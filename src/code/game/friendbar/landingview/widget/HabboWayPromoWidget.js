@@ -21,8 +21,8 @@ var HabboWayPromoWidget = class {
     this._container = this._landingView?.getXmlWindow("habbo_way_promo");
     this._container?.findChildByName("go_button")?.addEventListener(WindowMouseEvent.CLICK, this.onGoButton);
     this._landingView?.communicationManager?.addHabboConnectionMessageEvent(
-      new CommunityGoalProgressMessageEvent((e) => {
-        this.onCommunityGoalProgress(e);
+      new CommunityGoalProgressMessageEvent((event) => {
+        this.onCommunityGoalProgress(event);
       }),
     );
   }
@@ -30,24 +30,24 @@ var HabboWayPromoWidget = class {
     this._landingView?.send(new GetCommunityGoalProgressMessageComposer());
     this.refreshContent();
   }
-  onGoButton = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onGoButton = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this._landingView?.habboHelp?.showHabboWay();
     }
   }, "onGoButton");
   onCommunityGoalProgress(communityGoalProgressMessageEvent) {
-    let t = ClassUtils.getParserAs(communityGoalProgressMessageEvent, CommunityGoalProgressMessageParser);
-    if (t != null) {
-      this._promoCommunityTotalScore = t?.data?.communityTotalScore ?? 0;
+    let parser = ClassUtils.getParserAs(communityGoalProgressMessageEvent, CommunityGoalProgressMessageParser);
+    if (parser != null) {
+      this._promoCommunityTotalScore = parser?.data?.communityTotalScore ?? 0;
       this.refreshContent();
     }
   }
   refreshContent() {
-    let e = String(this._promoCommunityTotalScore);
-    for (; e.length < 8;) e = "0" + e;
+    let scoreText = String(this._promoCommunityTotalScore);
+    for (; scoreText.length < 8;) scoreText = "0" + scoreText;
     let childByName = this._container?.findChildByName("counter_txt");
     if (childByName != null) {
-      childByName.caption = e;
+      childByName.caption = scoreText;
     }
   }
 };

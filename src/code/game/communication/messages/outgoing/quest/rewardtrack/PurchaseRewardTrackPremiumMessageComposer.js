@@ -3,8 +3,8 @@ var PurchaseRewardTrackPremiumMessageComposer = class {
     __name(this, "PurchaseRewardTrackPremiumMessageComposer");
   }
   _array = [];
-  constructor(e) {
-    this._array.push(e);
+  constructor(trackId) {
+    this._array.push(trackId);
   }
   getMessageArray() {
     return this._array;

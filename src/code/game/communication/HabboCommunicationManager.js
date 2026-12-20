@@ -6,9 +6,9 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
     __tv(this, "HabboCommunicationManager");
   }
   static MAX_CONNECTION_ATTEMPTS = 2;
-  constructor(e, t = 0, assetLibraryCollection = null) {
+  constructor(context, flags = 0, assetLibraryCollection = null) {
     let a = __li;
-    super(e, t, assetLibraryCollection);
+    super(context, flags, assetLibraryCollection);
     this._communication ??= null;
     this._messages ??= new HabboMessages();
     this._host ??= "";
@@ -27,7 +27,7 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
     this._mode ??= HabboConnectionType.NORMAL_MODE;
     this._firstConnectAttempt ??= true;
     this._communicationConfiguration ??= null;
-    e.events?.addEventListener?.("unload", this.onContextUnload);
+    context.events?.addEventListener?.("unload", this.onContextUnload);
     this._tryNextPortTimer.addEventListener(TimerEvent.TIMER, this.onTryNextPort);
   }
   get dependencies() {
@@ -236,8 +236,8 @@ var HabboCommunicationManager = class HabboCommunicationManager extends Componen
   initializeEncryption() {
     return new ArcFour();
   }
-  initializeKeyExchange(e, t) {
-    return new DiffieHellman(e, t);
+  initializeKeyExchange(prime, generator) {
+    return new DiffieHellman(prime, generator);
   }
   createHabboWebApiSession(listener, apiBaseUrl) {
     let r = __li;

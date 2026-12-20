@@ -3,9 +3,9 @@ var PopularRoomsSearchMessageComposer = class {
     __name(this, "PopularRoomsSearchMessageComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(searchParam, adIndex) {
+    this._data.push(searchParam);
+    this._data.push(adIndex);
   }
   get disposed() {
     return false;

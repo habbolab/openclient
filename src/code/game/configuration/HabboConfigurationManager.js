@@ -18,11 +18,11 @@ var HabboConfigurationManager = class HabboConfigurationManager extends Componen
   _readOnlyProperties;
   _useHttps;
   _environmentId;
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
     this.lock();
-    this._skipExternalVariables = (t & HabboConfigurationFlags.SKIP_EXTERNAL_VARIABLES) > 0;
-    this._skipLocalizations = (t & HabboConfigurationFlags.SKIP_LOCALIZATIONS) > 0;
+    this._skipExternalVariables = (flags & HabboConfigurationFlags.SKIP_EXTERNAL_VARIABLES) > 0;
+    this._skipLocalizations = (flags & HabboConfigurationFlags.SKIP_LOCALIZATIONS) > 0;
     this._configurationProperties = new Map();
     this._initialized = false;
     this._readOnlyProperties = new Set();
@@ -30,9 +30,9 @@ var HabboConfigurationManager = class HabboConfigurationManager extends Componen
     this._environmentId = null;
     this.context.configuration = this;
     this.resetAll();
-    let a = this.readStoredEnvironmentId();
-    if (a != null && !this.propertyExists(HabboProperty.ENVIRONMENT_ID)) {
-      this.updateEnvironmentId(a);
+    let storedEnvironmentId = this.readStoredEnvironmentId();
+    if (storedEnvironmentId != null && !this.propertyExists(HabboProperty.ENVIRONMENT_ID)) {
+      this.updateEnvironmentId(storedEnvironmentId);
     }
   }
   get dependencies() {
@@ -93,88 +93,88 @@ var HabboConfigurationManager = class HabboConfigurationManager extends Componen
       }
     }
   }
-  propertyExists(e) {
-    return this._configurationProperties.has(e);
+  propertyExists(key) {
+    return this._configurationProperties.has(key);
   }
-  getProperty(e, t = null) {
-    let r = this._configurationProperties.get(e) ?? "";
-    return r.length === 0
+  getProperty(key, params = null) {
+    let value = this._configurationProperties.get(key) ?? "";
+    return value.length === 0
       ? ""
-      : ((r = this.interpolate(r)),
-        r.startsWith("//") &&
-          (r = `${this._useHttps || HabboConfigurationManager.IMAGES_HOST_PATTERN.test(r) ? "https:" : "http:"}${r}`),
-        (r = this.updateUrlProtocol(r)),
-        t != null && (r = this.fillParams(r, t)),
-        r);
+      : ((value = this.interpolate(value)),
+        value.startsWith("//") &&
+          (value = `${this._useHttps || HabboConfigurationManager.IMAGES_HOST_PATTERN.test(value) ? "https:" : "http:"}${value}`),
+        (value = this.updateUrlProtocol(value)),
+        params != null && (value = this.fillParams(value, params)),
+        value);
   }
-  setProperty(e, environmentId, r = false, a = false) {
-    if (this._readOnlyProperties.has(e) && !r) return;
+  setProperty(key, environmentId, readOnly = false, a = false) {
+    if (this._readOnlyProperties.has(key) && !readOnly) return;
     false;
-    if (e === HabboProperty.ENVIRONMENT_ID) {
+    if (key === HabboProperty.ENVIRONMENT_ID) {
       this._environmentId = environmentId;
       AssetLibrary.setCacheNamespace(environmentId);
     }
-    let s = environmentId;
-    this._configurationProperties.set(e, s);
-    if (r) {
-      this._readOnlyProperties.add(e);
+    let value = environmentId;
+    this._configurationProperties.set(key, value);
+    if (readOnly) {
+      this._readOnlyProperties.add(key);
     }
   }
-  getBoolean(e) {
-    let t = this._configurationProperties.get(e);
-    if (t == null) return false;
-    let r = t.toLowerCase();
-    return r === "1" || r === "true";
+  getBoolean(key) {
+    let value = this._configurationProperties.get(key);
+    if (value == null) return false;
+    let lowered = value.toLowerCase();
+    return lowered === "1" || lowered === "true";
   }
-  getInteger(e, t) {
-    let r = Number.parseInt(this._configurationProperties.get(e) ?? "", 10);
-    return Number.isNaN(r) ? t : r;
+  getInteger(key, defaultValue) {
+    let parsed = Number.parseInt(this._configurationProperties.get(key) ?? "", 10);
+    return Number.isNaN(parsed) ? defaultValue : parsed;
   }
-  updateUrlProtocol(e) {
-    return this._useHttps ? e.replace("http://", "https://").replace(":8090/", ":8443/") : e;
+  updateUrlProtocol(url) {
+    return this._useHttps ? url.replace("http://", "https://").replace(":8090/", ":8443/") : url;
   }
-  interpolate(e) {
-    if (e == null) return "";
-    let t = e;
-    let r = /\${([^}]*)}/g;
-    for (let i = 0; i < HabboConfigurationManager.INTERPOLATION_DEPTH_LIMIT; i++) {
-      let s;
-      let o = 0;
-      let d = "";
-      for (r.lastIndex = 0; (s = r.exec(t)) != null;) {
-        let c = s[1] ?? "";
-        if (!this.propertyExists(c)) return "";
-        d += t.substring(o, s.index);
-        d += this.getProperty(c);
-        o = s.index + s[0].length;
+  interpolate(text) {
+    if (text == null) return "";
+    let current = text;
+    let pattern = /\${([^}]*)}/g;
+    for (let depth = 0; depth < HabboConfigurationManager.INTERPOLATION_DEPTH_LIMIT; depth++) {
+      let match;
+      let lastIndex = 0;
+      let result = "";
+      for (pattern.lastIndex = 0; (match = pattern.exec(current)) != null;) {
+        let propertyName = match[1] ?? "";
+        if (!this.propertyExists(propertyName)) return "";
+        result += current.substring(lastIndex, match.index);
+        result += this.getProperty(propertyName);
+        lastIndex = match.index + match[0].length;
       }
-      d += t.substring(o);
-      if (d === t) break;
-      t = d;
+      result += current.substring(lastIndex);
+      if (result === current) break;
+      current = result;
     }
-    return t;
+    return current;
   }
   initConfigurationDownload() {
     this._initialized = false;
-    let e =
+    let assetName =
       this._localization == null
         ? this.getProperty(HabboProperty.EXTERNAL_VARIABLES)
         : `variables_${this._localization.getActiveLocalizationId().toLowerCase()}_${this._localization.getExternalVariablesHash()}`;
-    if (e.length === 0) {
+    if (assetName.length === 0) {
       this.onConfigurationError(null);
       return;
     }
-    if (this.assets.hasAsset(e)) {
-      let assetByName = this.assets.getAssetByName(e);
+    if (this.assets.hasAsset(assetName)) {
+      let assetByName = this.assets.getAssetByName(assetName);
       if (assetByName != null) {
         this.assets.removeAsset(assetByName)?.dispose();
       }
     }
-    let t =
+    let url =
       this._localization == null
-        ? e
+        ? assetName
         : `${this._localization.getExternalVariablesUrl()}/${this._localization.getExternalVariablesHash()}`;
-    let assetFromFile = this.assets.loadAssetFromFile(e, new URLRequest(t), "text/plain");
+    let assetFromFile = this.assets.loadAssetFromFile(assetName, new URLRequest(url), "text/plain");
     assetFromFile.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.configurationCompleteListener);
     assetFromFile.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this.configurationErrorListener);
   }
@@ -184,7 +184,7 @@ var HabboConfigurationManager = class HabboConfigurationManager extends Componen
     }
   }
   updateEnvironmentVariables() {
-    let e = [
+    let keys = [
       HabboProperty.CONNECTION_INFO_HOST,
       HabboProperty.CONNECTION_INFO_PORT,
       HabboProperty.URL_PREFIX,
@@ -198,47 +198,50 @@ var HabboConfigurationManager = class HabboConfigurationManager extends Componen
       HabboProperty.FACEBOOK_APPLICATION_ID,
       HabboProperty.WEB_TERMS_OF_SERVICE_LINK,
     ];
-    for (let t of e) {
-      let r = this._configurationProperties.get(t) ?? "";
-      let a = `${t}.${this._environmentId ?? ""}`;
-      if (this._configurationProperties.has(a)) {
-        let s = this._configurationProperties.get(a) ?? "";
-        this._configurationProperties.set(t, s);
-      } else if (r.length > 0) {
-        this._configurationProperties.set(t, r);
+    for (let key of keys) {
+      let defaultValue = this._configurationProperties.get(key) ?? "";
+      let environmentKey = `${key}.${this._environmentId ?? ""}`;
+      if (this._configurationProperties.has(environmentKey)) {
+        let environmentValue = this._configurationProperties.get(environmentKey) ?? "";
+        this._configurationProperties.set(key, environmentValue);
+      } else if (defaultValue.length > 0) {
+        this._configurationProperties.set(key, defaultValue);
       }
     }
   }
-  fillParams(e, t) {
-    let r = e;
-    for (let [a, s] of t.entries())
-      r = r.replaceAll(`${HabboConfigurationManager.REPLACE_CHAR}${a}${HabboConfigurationManager.REPLACE_CHAR}`, s);
-    return r;
+  fillParams(text, params) {
+    let result = text;
+    for (let [name, value] of params.entries())
+      result = result.replaceAll(
+        `${HabboConfigurationManager.REPLACE_CHAR}${name}${HabboConfigurationManager.REPLACE_CHAR}`,
+        value,
+      );
+    return result;
   }
-  parseConfiguration(e, t = false) {
-    let r = e.split(/\n\r{1,}|\n{1,}|\r{1,}/gm);
-    let a = false;
-    for (let s of r) {
-      if (s.startsWith("#") || s === "") continue;
-      let o = s.split("=");
-      if (o.length < 2 || o[0]?.length === 0 || o[1]?.length === 0) continue;
-      let d = (o.shift() ?? "").trim();
-      let c = o.join("=").trim();
+  parseConfiguration(text, t = false) {
+    let lines = text.split(/\n\r{1,}|\n{1,}|\r{1,}/gm);
+    let readOnly = false;
+    for (let line of lines) {
+      if (line.startsWith("#") || line === "") continue;
+      let parts = line.split("=");
+      if (parts.length < 2 || parts[0]?.length === 0 || parts[1]?.length === 0) continue;
+      let name = (parts.shift() ?? "").trim();
+      let value = parts.join("=").trim();
       false;
-      if (d === "configuration.readonly" && c === "true") {
-        a = true;
+      if (name === "configuration.readonly" && value === "true") {
+        readOnly = true;
       }
-      this.setProperty(d, c, a);
+      this.setProperty(name, value, readOnly);
     }
   }
   initEmbeddedConfigurations() {
-    let e = this.readStoredEnvironmentId();
-    if (!(e == null || e.length === 0))
-      for (let [t, r] of this._configurationProperties.entries()) {
-        let a = `.${e}`;
-        if (!t.endsWith(a)) continue;
-        let s = t.slice(0, -a.length);
-        this._configurationProperties.set(s, r);
+    let environmentId = this.readStoredEnvironmentId();
+    if (!(environmentId == null || environmentId.length === 0))
+      for (let [key, value] of this._configurationProperties.entries()) {
+        let suffix = `.${environmentId}`;
+        if (!key.endsWith(suffix)) continue;
+        let baseKey = key.slice(0, -suffix.length);
+        this._configurationProperties.set(baseKey, value);
       }
   }
   get configurationErrorListener() {
@@ -263,28 +266,28 @@ var HabboConfigurationManager = class HabboConfigurationManager extends Componen
     let target = event.target;
     if (target == null) return;
     let content = target.assetLoader.content;
-    let a = "";
+    let text = "";
     if (content instanceof ByteArray) {
       content.position = 0;
-      a = content.readUTFBytes(content.length);
+      text = content.readUTFBytes(content.length);
     } else {
       if (content instanceof Uint8Array) {
-        a = ByteArray.fromBytesCopy(content).readUTFBytes(content.length);
+        text = ByteArray.fromBytesCopy(content).readUTFBytes(content.length);
       } else {
         if (typeof content == "string") {
-          a = content;
+          text = content;
         }
       }
     }
-    if (a.length > 0) {
-      this.parseConfiguration(a);
+    if (text.length > 0) {
+      this.parseConfiguration(text);
     }
     this.updateHabbiconsAssetRoot();
     let assetByName = this.assets.getAssetByName(target.assetName);
     if (assetByName != null) {
       this.assets.removeAsset(assetByName)?.dispose();
     }
-    if (a.length === 0) {
+    if (text.length === 0) {
       Core.error(
         `Could not load external variables, got empty data from URL ${this.getProperty(HabboProperty.EXTERNAL_VARIABLES)}. Client startup failed!`,
         false,
@@ -320,10 +323,10 @@ var HabboConfigurationManager = class HabboConfigurationManager extends Componen
       let property = this.getProperty(HabboConfigurationManager.HABBICONS_EXTERNAL_HASH);
       if (property != null && property !== "") {
         this.setProperty(HabboConfigurationManager.HABBICONS_ASSET_HASH, property);
-        let t = this.propertyExists(HabboConfigurationManager.HABBICONS_URL)
+        let assetRoot = this.propertyExists(HabboConfigurationManager.HABBICONS_URL)
           ? this.getProperty(HabboConfigurationManager.HABBICONS_URL)
           : HabboConfigurationManager.HABBICONS_DEFAULT_ROOT;
-        this.setProperty(HabboConfigurationManager.HABBICONS_ASSET_ROOT, t);
+        this.setProperty(HabboConfigurationManager.HABBICONS_ASSET_ROOT, assetRoot);
         return;
       }
     }
@@ -356,29 +359,29 @@ var HabboConfigurationManager = class HabboConfigurationManager extends Componen
   parseLocalizationVariables() {
     this.parseConfigurationAsset("localization_configuration");
   }
-  parseConfigurationAsset(e, t = false) {
-    let assetByName = this.assets.getAssetByName(e);
+  parseConfigurationAsset(assetName, t = false) {
+    let assetByName = this.assets.getAssetByName(assetName);
     if (assetByName == null) return;
     let content = assetByName.content;
     this.parseConfiguration(typeof content == "string" ? content : String(content), t);
   }
   parseArguments() {
     let context = this.context;
-    for (let [t, r] of context.arguments.entries()) {
-      let a = String(t).replaceAll("_", ".");
-      let s = String(r ?? "");
-      this.setProperty(a, s);
-      if (this._environmentId == null && a === HabboProperty.ENVIRONMENT_ID) {
-        this._environmentId = s;
+    for (let [argumentName, argumentValue] of context.arguments.entries()) {
+      let propertyName = String(argumentName).replaceAll("_", ".");
+      let propertyValue = String(argumentValue ?? "");
+      this.setProperty(propertyName, propertyValue);
+      if (this._environmentId == null && propertyName === HabboProperty.ENVIRONMENT_ID) {
+        this._environmentId = propertyValue;
       }
     }
     context.clearArguments();
   }
   readStoredEnvironmentId() {
-    let t = this.context.readStringFromProxy(CommunicationUtils.SOL_PROPERTY_ENVIRONMENT);
-    return t == null || t.length === 0 ? null : t;
+    let environmentId = this.context.readStringFromProxy(CommunicationUtils.SOL_PROPERTY_ENVIRONMENT);
+    return environmentId == null || environmentId.length === 0 ? null : environmentId;
   }
-  storeEnvironmentId(e) {
-    this.context.writeStringToProxy(CommunicationUtils.SOL_PROPERTY_ENVIRONMENT, e);
+  storeEnvironmentId(environmentId) {
+    this.context.writeStringToProxy(CommunicationUtils.SOL_PROPERTY_ENVIRONMENT, environmentId);
   }
 };

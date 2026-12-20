@@ -3,8 +3,8 @@ var WiredLinkSaveConfigurationMessageComposer = class {
     __name(this, "WiredLinkSaveConfigurationMessageComposer");
   }
   _array;
-  constructor(e, t, r) {
-    this._array = [e | 0, t, r];
+  constructor(furniId, savedNetworkId, receiveLocal) {
+    this._array = [furniId | 0, savedNetworkId, receiveLocal];
   }
   getMessageArray() {
     return this._array;

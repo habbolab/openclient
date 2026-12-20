@@ -4,10 +4,10 @@ var TextPreset = class extends WiredUIPreset {
   }
   _settings;
   _window;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, presetWiredStyle) {
+    super(roomEvents, presetManager, presetWiredStyle);
   }
-  setupPreset(e, settings) {
+  setupPreset(text, settings) {
     this._settings = settings;
     this._window = this.createView();
     if (this._settings.fontSize !== -1) {
@@ -16,7 +16,7 @@ var TextPreset = class extends WiredUIPreset {
     if (this._settings.textColor !== TextParam.NO_COLOR_OVERRIDE) {
       this._window.textColor = this._settings.textColor;
     }
-    this._window.text = e;
+    this._window.text = text;
     this.initializeMode(settings);
   }
   initializeMode(textParam) {
@@ -41,8 +41,8 @@ var TextPreset = class extends WiredUIPreset {
   get text() {
     return this._window.text;
   }
-  set text(e) {
-    this._window.text = e;
+  set text(text) {
+    this._window.text = text;
   }
   hasStaticWidth() {
     return this.canStretch;
@@ -54,10 +54,10 @@ var TextPreset = class extends WiredUIPreset {
   get window() {
     return this._window;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
     if (!this.canStretch) {
-      this._window.width = e;
+      this._window.width = width;
     }
   }
   get canStretch() {
@@ -66,11 +66,11 @@ var TextPreset = class extends WiredUIPreset {
   get width() {
     return this._window.width;
   }
-  set width(e) {
+  set width(width) {
     if (this._settings.mode === TextParam.MODE_STRETCH) {
       this._window.autoSize = TextFieldAutoSize.NONE;
     }
-    this._window.width = e;
+    this._window.width = width;
   }
   get fontSize() {
     return this._window.fontSize;

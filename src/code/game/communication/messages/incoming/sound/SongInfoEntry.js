@@ -3,8 +3,8 @@ var SongInfoEntry = class extends PlayListEntry {
     __name(this, "SongInfoEntry");
   }
   _songData;
-  constructor(e, t, r, a, songData) {
-    super(e, t, r, a);
+  constructor(songId, songLength, songName, creator, songData) {
+    super(songId, songLength, songName, creator);
     this._songData = songData;
   }
   get data() {

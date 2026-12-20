@@ -3,8 +3,8 @@ var ChatReviewGuideDecidesOnOfferMessageComposer = class {
     __name(this, "ChatReviewGuideDecidesOnOfferMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data = [e];
+  constructor(accepted) {
+    this._data = [accepted];
   }
   get disposed() {
     return this._data === null;

@@ -1,8 +1,8 @@
 var CatalogWidgetBundleDisplayExtraInfoEvent = class extends FlashEvent {
-  constructor(t, data = null, a = -1) {
-    super(t);
+  constructor(type, data = null, id = -1) {
+    super(type);
     this._data = data;
-    this._id = a;
+    this._id = id;
   }
   static {
     __name(this, "CatalogWidgetBundleDisplayExtraInfoEvent");

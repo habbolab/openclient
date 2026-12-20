@@ -41,10 +41,10 @@ var RewardClaimsTab = class {
     }
     this.requestClaimsForWallets(event);
   }
-  update(e) {
+  update(deltaTime) {
     if (this.isReady || this._loadingIcon == null) return;
-    let t = CollectiblesView.LOADING_ICON_ROTATION_SPEED * (e / 1e3);
-    this._loadingIcon.rotation += t;
+    let rotationStep = CollectiblesView.LOADING_ICON_ROTATION_SPEED * (deltaTime / 1e3);
+    this._loadingIcon.rotation += rotationStep;
     this._loadingIcon.rotation %= 360;
     this._loadingIcon.invalidate();
   }
@@ -70,13 +70,13 @@ var RewardClaimsTab = class {
       new NftClaimsMessageEvent(this.onNftClaimsMessage),
       new NftClaimResultMessageEvent(this.onNftClaimResultMessage),
     ];
-    for (let e of this._messageEvents) this._collectiblesController.addMessageEvent(e);
+    for (let messageEvent of this._messageEvents) this._collectiblesController.addMessageEvent(messageEvent);
   }
-  requestClaimsForWallets(e) {
-    for (let t of e) this.requestClaimsForWallet(t);
+  requestClaimsForWallets(walletAddresses) {
+    for (let walletAddress of walletAddresses) this.requestClaimsForWallet(walletAddress);
   }
-  requestClaimsForWallet(e) {
-    this._walletRequestQueue.push(e);
+  requestClaimsForWallet(walletAddress) {
+    this._walletRequestQueue.push(walletAddress);
     if (this._loadingIntervalId == null) {
       this._loadingIntervalId = globalThis.setInterval(() => {
         this.processNextRequest();
@@ -85,33 +85,33 @@ var RewardClaimsTab = class {
   }
   processNextRequest() {
     if (this._isRequestInProgress || this._walletRequestQueue.length === 0) return;
-    let e = this._walletRequestQueue.shift() ?? null;
-    if (e != null) {
-      this._collectiblesController.send(new GetNftClaimsMessageComposer(e));
+    let walletAddress = this._walletRequestQueue.shift() ?? null;
+    if (walletAddress != null) {
+      this._collectiblesController.send(new GetNftClaimsMessageComposer(walletAddress));
       this._isRequestInProgress = true;
     }
   }
   updateClaimButtonState() {
-    let e = (this._rewardItemList?.numListItems ?? 0) > 0;
-    let t = !this._claimInProgress && !this._isRequestInProgress;
-    if (e && t) {
+    let hasItems = (this._rewardItemList?.numListItems ?? 0) > 0;
+    let canClaim = !this._claimInProgress && !this._isRequestInProgress;
+    if (hasItems && canClaim) {
       this.claimButton?.enable();
     } else {
       this.claimButton?.disable();
     }
   }
-  onClaimClicked = __name((e) => {
+  onClaimClicked = __name((event) => {
     this.claimButton?.disable();
     this._claimInProgress = true;
     this._collectiblesController.send(new ClaimNftClaimsMessageComposer());
     this.setReady(false);
   }, "onClaimClicked");
-  onNftClaimsMessage = __name((e) => {
-    let t = ClassUtils.getParserAs(e, NftClaimsMessageEventParser);
-    if (t != null) {
-      for (let r of t?.nftClaims ?? [])
-        if (r.claimedAmount < r.claimLimit) {
-          this.createRewardItem(r);
+  onNftClaimsMessage = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, NftClaimsMessageEventParser);
+    if (parser != null) {
+      for (let claim of parser?.nftClaims ?? [])
+        if (claim.claimedAmount < claim.claimLimit) {
+          this.createRewardItem(claim);
         }
       this._isRequestInProgress = false;
       if (this._walletRequestQueue.length === 0) {
@@ -124,22 +124,22 @@ var RewardClaimsTab = class {
       }
     }
   }, "onNftClaimsMessage");
-  onNftClaimResultMessage = __name((e) => {
-    let t = ClassUtils.getParserAs(e, NftClaimResultMessageEventParser);
-    if (t != null) {
+  onNftClaimResultMessage = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, NftClaimResultMessageEventParser);
+    if (parser != null) {
       this._collectiblesController.notifications.addItem(
-        t?.success
+        parser?.success
           ? this.localization("collectibles.claiming.success")
           : this._collectiblesController.localizationManager.getLocalizationWithParams(
               "collectibles.claiming.failed",
               "",
               "id",
-              String(t?.resultCode ?? ""),
+              String(parser?.resultCode ?? ""),
             ),
         NotificationType.INFO,
         "icon_curator_stamp_large_png",
       );
-      if (t?.success) {
+      if (parser?.success) {
         this.clearItems();
       }
       this._claimInProgress = false;
@@ -149,26 +149,26 @@ var RewardClaimsTab = class {
   }, "onNftClaimResultMessage");
   createRewardItem(nftClaim) {
     if (nftClaim == null || this._rewardTemplate == null || this._rewardItemList == null) return;
-    let t = this._rewardTemplate.clone();
-    if (t == null) return;
+    let listItem = this._rewardTemplate.clone();
+    if (listItem == null) return;
     let rewardCollectibleItemRenderer = new RewardCollectibleItemRenderer(
       this._collectiblesController,
       nftClaim,
-      t,
+      listItem,
       this,
     );
     this._listItems.push(rewardCollectibleItemRenderer);
-    this._rewardItemList.addListItem(t);
+    this._rewardItemList.addListItem(listItem);
     rewardCollectibleItemRenderer.updateVisuals();
     rewardCollectibleItemRenderer.updateExpiresText(this.formatDate(nftClaim.validTo));
   }
   setReady(isReady) {
-    let t = (this._rewardItemList?.numListItems ?? 0) > 0;
+    let hasItems = (this._rewardItemList?.numListItems ?? 0) > 0;
     if (this.loadedContainer != null) {
-      this.loadedContainer.visible = isReady && t;
+      this.loadedContainer.visible = isReady && hasItems;
     }
     if (this.noContentContainer != null) {
-      this.noContentContainer.visible = isReady && !t;
+      this.noContentContainer.visible = isReady && !hasItems;
     }
     if (this.loadingContainer != null) {
       this.loadingContainer.visible = !isReady;
@@ -180,24 +180,24 @@ var RewardClaimsTab = class {
   }
   removeMessageEvents() {
     if (this._messageEvents != null) {
-      for (let e of this._messageEvents) {
-        this._collectiblesController.removeMessageEvent(e);
-        e.dispose();
+      for (let messageEvent of this._messageEvents) {
+        this._collectiblesController.removeMessageEvent(messageEvent);
+        messageEvent.dispose();
       }
       this._messageEvents = null;
     }
   }
   clearItems() {
-    for (let e of this._listItems) e.dispose();
+    for (let itemRenderer of this._listItems) itemRenderer.dispose();
     this._listItems = [];
     this._rewardItemList?.destroyListItems();
   }
-  formatDate(e) {
-    let date = new Date(e);
-    let r = String(date.getDate()).padStart(2, "0");
-    let a = String(date.getMonth() + 1).padStart(2, "0");
-    let s = String(date.getFullYear());
-    return `${r}/${a}/${s}`;
+  formatDate(timestamp) {
+    let date = new Date(timestamp);
+    let day = String(date.getDate()).padStart(2, "0");
+    let month = String(date.getMonth() + 1).padStart(2, "0");
+    let year = String(date.getFullYear());
+    return `${day}/${month}/${year}`;
   }
   localization(e) {
     return this._collectiblesController.localizationManager.getLocalization(e);

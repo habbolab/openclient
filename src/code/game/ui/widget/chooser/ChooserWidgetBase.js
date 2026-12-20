@@ -10,9 +10,9 @@ var ChooserWidgetBase = class extends RoomWidgetBase {
     this.itemHoverCallback = null;
     super.dispose();
   }
-  choose(e, t) {
+  choose(objectId, category) {
     this.messageListener?.processWidgetMessage(
-      new RoomWidgetRoomObjectMessage(RoomWidgetRoomObjectMessage.SELECT_OBJECT, e, t),
+      new RoomWidgetRoomObjectMessage(RoomWidgetRoomObjectMessage.SELECT_OBJECT, objectId, category),
     );
   }
 };

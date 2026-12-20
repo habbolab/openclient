@@ -8,13 +8,13 @@ var UserHighlightData = class {
   _color;
   _animationMode;
   _easingMode;
-  constructor(e, t, r, a, s, o) {
-    this._roomIndex = e | 0;
-    this._highlightType = t | 0;
-    this._strength = r | 0;
-    this._color = a | 0;
-    this._animationMode = s | 0;
-    this._easingMode = o | 0;
+  constructor(roomIndex, highlightType, strength, color, animationMode, easingMode) {
+    this._roomIndex = roomIndex | 0;
+    this._highlightType = highlightType | 0;
+    this._strength = strength | 0;
+    this._color = color | 0;
+    this._animationMode = animationMode | 0;
+    this._easingMode = easingMode | 0;
   }
   get roomIndex() {
     return this._roomIndex;

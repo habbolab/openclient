@@ -29,7 +29,7 @@ var DailyTasksView = class DailyTasksView {
   _unclaimedTasksView;
   _previewerDisposed = false;
   initialize() {
-    for (let e of this._controller.tasks) this.taskAdded(e);
+    for (let dailyTaskInfo of this._controller.tasks) this.taskAdded(dailyTaskInfo);
     this.taskAmountChanged();
   }
   show() {
@@ -46,24 +46,24 @@ var DailyTasksView = class DailyTasksView {
     }
   }
   taskAmountChanged() {
-    let e = (this._unclaimedTasksView?.taskViews.length ?? 0) > 0;
+    let hasUnclaimedTasks = (this._unclaimedTasksView?.taskViews.length ?? 0) > 0;
     if (this.extraCont != null) {
-      this.extraCont.visible = e;
+      this.extraCont.visible = hasUnclaimedTasks;
     }
-    let t = e ? (this.extraCont?.height ?? 0) + (this.mainContainer?.spacing ?? 0) : 0;
+    let listTop = hasUnclaimedTasks ? (this.extraCont?.height ?? 0) + (this.mainContainer?.spacing ?? 0) : 0;
     if (this.tasksList != null) {
-      this.tasksList.y = t;
+      this.tasksList.y = listTop;
       this.tasksList.height =
         Math.min(Math.max(this._taskViews.length, 1), 4) * ((this.taskTemplate?.height ?? 0) + this.tasksList.spacing) -
         this.tasksList.spacing;
     }
     if (this.hcInfoBar != null) {
-      this.hcInfoBar.y = t + (this.tasksList?.height ?? 0) + (this.mainContainer?.spacing ?? 0);
+      this.hcInfoBar.y = listTop + (this.tasksList?.height ?? 0) + (this.mainContainer?.spacing ?? 0);
     }
     if (this._window != null) {
       this._window.height =
         33 +
-        t +
+        listTop +
         (this.tasksList?.height ?? 0) +
         (this.mainContainer?.spacing ?? 0) +
         (this.hcInfoBar?.height ?? 0) +
@@ -82,7 +82,7 @@ var DailyTasksView = class DailyTasksView {
   }
   tasksCleared() {
     this.tasksList?.removeListItems();
-    for (let e of this._taskViews) e.dispose();
+    for (let taskView of this._taskViews) taskView.dispose();
     this._taskViews = [];
     this._unclaimedTasksView?.tasksCleared();
   }
@@ -95,34 +95,34 @@ var DailyTasksView = class DailyTasksView {
     this._taskViews.push(dailyTaskView);
     this.tasksList?.addListItem(dailyTaskView.window);
   }
-  taskUpdated(e) {
-    let taskViewById = this.getTaskViewById(e);
+  taskUpdated(taskId) {
+    let taskViewById = this.getTaskViewById(taskId);
     if (taskViewById == null) {
-      this._unclaimedTasksView?.taskUpdated(e);
+      this._unclaimedTasksView?.taskUpdated(taskId);
       return;
     }
     taskViewById.updateStatusAndRepeatsUI();
   }
-  getTaskViewById(e) {
-    return this._taskViews.find((t) => t.dailyTask.taskId === e) ?? null;
+  getTaskViewById(taskId) {
+    return this._taskViews.find((taskView) => taskView.dailyTask.taskId === taskId) ?? null;
   }
-  update(e) {
-    for (let a of this._taskViews) a.update(e);
-    let t = 0;
+  update(delta) {
+    for (let a of this._taskViews) a.update(delta);
+    let maxSecondsLeft = 0;
     for (let a of this._controller.tasks)
-      if (a.secondsLeft > t) {
-        t = a.secondsLeft;
+      if (a.secondsLeft > maxSecondsLeft) {
+        maxSecondsLeft = a.secondsLeft;
       }
-    let r = getTimer() > this._lastTitleUpdateTime + DailyTasksView.TITLE_UPDATE_INTERVAL_MS;
-    if (this.isShowing() && r && this._window != null) {
-      if (t > 0) {
-        this._window.caption = `${this._controller.localizationManager.getLocalization("dailytasks.title")} - ${this._controller.localizationManager.getLocalizationWithParams("dailytasks.refreshes", "Refresh in %time", "time", FriendlyTime.getFriendlyTime(this._controller.localizationManager, t))}`;
+    let titleDue = getTimer() > this._lastTitleUpdateTime + DailyTasksView.TITLE_UPDATE_INTERVAL_MS;
+    if (this.isShowing() && titleDue && this._window != null) {
+      if (maxSecondsLeft > 0) {
+        this._window.caption = `${this._controller.localizationManager.getLocalization("dailytasks.title")} - ${this._controller.localizationManager.getLocalizationWithParams("dailytasks.refreshes", "Refresh in %time", "time", FriendlyTime.getFriendlyTime(this._controller.localizationManager, maxSecondsLeft))}`;
       } else {
         this._window.caption = this._controller.localizationManager.getLocalization("dailytasks.title");
       }
       this._lastTitleUpdateTime = getTimer();
     }
-    if (this._controller.tasks.length === 0 || t < -5) {
+    if (this._controller.tasks.length === 0 || maxSecondsLeft < -5) {
       this._controller.requestTasks();
     }
   }
@@ -130,7 +130,7 @@ var DailyTasksView = class DailyTasksView {
     if (!this._previewerDisposed) {
       this._unclaimedTasksView?.dispose();
       this._unclaimedTasksView = null;
-      for (let e of this._taskViews) e.dispose();
+      for (let taskView of this._taskViews) taskView.dispose();
       this._taskViews = [];
       this._taskTemplate = null;
       this._rewardTemplate = null;
@@ -152,8 +152,8 @@ var DailyTasksView = class DailyTasksView {
   get rewardTemplate() {
     return this._rewardTemplate;
   }
-  onWindowClose = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onWindowClose = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.hide();
     }
   }, "onWindowClose");

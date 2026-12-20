@@ -21,8 +21,8 @@ var HabboGameManager = class extends Component {
   _gameCenterEnabledForStaff = false;
   _isHotelClosed = false;
   _activeGame = -1;
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
     this.queueInterface(new IIDHabboWindowManager(), this.onWindowManagerReady);
     this.queueInterface(new IIDHabboCommunicationManager(), this.onHabboCommunicationReady);
     this.queueInterface(new IIDHabboConfigurationManager(), this.onConfigurationReady);
@@ -37,7 +37,7 @@ var HabboGameManager = class extends Component {
     this.queueInterface(new IIDHabboHelp(), this.onHabboHelpReady);
     this.queueInterface(new IIDHabboInventory(), this.onHabboInventory);
     this.queueInterface(new IIDHabboNavigator(), this.onHabboNavigator);
-    this._snowWarEngine = new SnowWarEngine(this, e, 0, assetLibraryCollection);
+    this._snowWarEngine = new SnowWarEngine(this, context, 0, assetLibraryCollection);
   }
   dispose() {
     if (!this.disposed) {
@@ -141,8 +141,8 @@ var HabboGameManager = class extends Component {
     this.initGameDirectoryConnection();
     this.send(new Game2StartSnowWarMessageComposer(e));
   }
-  startQuickSnowWarGame(e = 2, t = snowStormModeFromTeamCount(e)) {
-    this.send(new Game2QuickJoinGameMessageComposer(e, t));
+  startQuickSnowWarGame(teamCount = 2, gameMode = snowStormModeFromTeamCount(teamCount)) {
+    this.send(new Game2QuickJoinGameMessageComposer(teamCount, gameMode));
   }
   onSnowWarArenaSessionEnded() {
     if (this._snowWarEngine?.isGameStarting !== true) {
@@ -156,75 +156,75 @@ var HabboGameManager = class extends Component {
   handleClickOnTile(roomObjectTileMouseEvent) {
     this._snowWarEngine?.handleClickOnTile(roomObjectTileMouseEvent);
   }
-  handleClickOnHuman(e, t, r) {
-    this._snowWarEngine?.handleClickOnHuman(e, t, r);
+  handleClickOnHuman(gameObjectId, altKey, shiftKey) {
+    this._snowWarEngine?.handleClickOnHuman(gameObjectId, altKey, shiftKey);
   }
-  handleMouseOverOnHuman(e, t, r) {
-    this._snowWarEngine?.handleMouseOverOnHuman(e, t, r);
+  handleMouseOverOnHuman(gameObjectId, t, r) {
+    this._snowWarEngine?.handleMouseOverOnHuman(gameObjectId, t, r);
   }
   send(messageComposer) {
     this._communication?.connection?.send(messageComposer);
   }
-  onWindowManagerReady = __name((e = null, windowManager = null) => {
+  onWindowManagerReady = __name((identifier = null, windowManager = null) => {
     this._windowManager = windowManager;
     if (this._windowManager != null) {
       SnowWarWindowUtils.init(this.assets, this._windowManager);
     }
   }, "onWindowManagerReady");
-  onHabboCommunicationReady = __name((e = null, communication = null) => {
+  onHabboCommunicationReady = __name((identifier = null, communication = null) => {
     this._communication = communication;
     if (this._communication != null) {
       this._incomingMessages = new GameIncomingMessages(this);
     }
   }, "onHabboCommunicationReady");
-  onConfigurationReady = __name((e = null, t = null) => {
+  onConfigurationReady = __name((identifier = null, t = null) => {
     this._gameCenterEnabled = this.getBoolean("game.center.enabled");
     this._gameCenterEnabledForStaff = this.getBoolean("game.center.enabled.forStaff");
   }, "onConfigurationReady");
-  onLocalizationManagerReady = __name((e = null, localization = null) => {
+  onLocalizationManagerReady = __name((identifier = null, localization = null) => {
     this._localization = localization;
   }, "onLocalizationManagerReady");
-  onSessionDataManagerReady = __name((e = null, sessionDataManager = null) => {
+  onSessionDataManagerReady = __name((identifier = null, sessionDataManager = null) => {
     this._sessionDataManager = sessionDataManager;
   }, "onSessionDataManagerReady");
-  onRoomSessionManagerReady = __name((e = null, roomSessionManager = null) => {
+  onRoomSessionManagerReady = __name((identifier = null, roomSessionManager = null) => {
     this._roomSessionManager = roomSessionManager;
   }, "onRoomSessionManagerReady");
-  onAvatarRenderedReady = __name((e = null, avatarManager = null) => {
+  onAvatarRenderedReady = __name((identifier = null, avatarManager = null) => {
     this._avatarManager = avatarManager;
   }, "onAvatarRenderedReady");
-  onToolbarReady = __name((e = null, toolbar = null) => {
+  onToolbarReady = __name((identifier = null, toolbar = null) => {
     this._toolbar = toolbar;
     this._toolbar?.events.addEventListener?.(HabboToolbarEvent.TOOLBAR_CLICK, this.onToolbarClick);
   }, "onToolbarReady");
-  onCatalogReady = __name((e = null, catalog = null) => {
+  onCatalogReady = __name((identifier = null, catalog = null) => {
     this._catalog = catalog;
   }, "onCatalogReady");
-  onLandingViewReady = __name((e = null, landingView = null) => {
+  onLandingViewReady = __name((identifier = null, landingView = null) => {
     if (!this.disposed) {
       this._landingView = landingView;
     }
   }, "onLandingViewReady");
-  onRoomEngineReady = __name((e = null, roomEngine = null) => {
+  onRoomEngineReady = __name((identifier = null, roomEngine = null) => {
     this._roomEngine = roomEngine;
   }, "onRoomEngineReady");
-  onHabboHelpReady = __name((e = null, habboHelp = null) => {
+  onHabboHelpReady = __name((identifier = null, habboHelp = null) => {
     if (!this.disposed) {
       this._habboHelp = habboHelp;
     }
   }, "onHabboHelpReady");
-  onHabboInventory = __name((e = null, inventory = null) => {
+  onHabboInventory = __name((identifier = null, inventory = null) => {
     if (!this.disposed) {
       this._inventory = inventory;
     }
   }, "onHabboInventory");
-  onHabboNavigator = __name((e = null, navigator = null) => {
+  onHabboNavigator = __name((identifier = null, navigator = null) => {
     if (!this.disposed) {
       this._navigator = navigator;
     }
   }, "onHabboNavigator");
-  onToolbarClick = __name((e) => {
-    switch (e.iconId) {
+  onToolbarClick = __name((event) => {
+    switch (event.iconId) {
       case HabboToolbarIconEnum.GAMES:
         this.initGameDirectoryConnection();
         this.send(new GetSnowWarGameTokensOfferComposer());

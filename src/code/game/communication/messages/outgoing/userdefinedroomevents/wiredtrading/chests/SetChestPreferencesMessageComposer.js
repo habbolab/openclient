@@ -3,10 +3,10 @@ var SetChestPreferencesMessageComposer = class {
     __name(this, "SetChestPreferencesMessageComposer");
   }
   _data = [];
-  constructor(e, t, r, a, s, o, d, c, f) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
+  constructor(chestId, name, description, a, s, o, d, c, f) {
+    this._data.push(chestId);
+    this._data.push(name);
+    this._data.push(description);
     this._data.push(a);
     this._data.push(s);
     this._data.push(o);

@@ -137,9 +137,9 @@ var initAccessibilitySystem = __esm(() => {
           e._accessibleActive = false;
         }
         for (let e in this._pools) {
-          this._pools[e].forEach((r) => {
-            if (r.parentNode) {
-              r.parentNode.removeChild(r);
+          this._pools[e].forEach((element) => {
+            if (element.parentNode) {
+              element.parentNode.removeChild(element);
             }
           });
           delete this._pools[e];
@@ -151,49 +151,51 @@ var initAccessibilitySystem = __esm(() => {
         this._children = [];
       }
     }
-    _updateAccessibleObjects(e) {
-      if (!e.visible || !e.accessibleChildren) return;
-      if (e.accessible) {
-        if (!e._accessibleActive) {
-          this._addChild(e);
+    _updateAccessibleObjects(container) {
+      if (!container.visible || !container.accessibleChildren) return;
+      if (container.accessible) {
+        if (!container._accessibleActive) {
+          this._addChild(container);
         }
-        e._renderId = this._renderId;
+        container._renderId = this._renderId;
       }
-      let children = e.children;
+      let children = container.children;
       if (children) for (let i = 0; i < children.length; i++) this._updateAccessibleObjects(children[i]);
     }
-    init(e) {
-      let r = { accessibilityOptions: { ...AccessibilitySystem.defaultOptions, ...(e?.accessibilityOptions || {}) } };
-      this.debug = r.accessibilityOptions.debug;
-      this._activateOnTab = r.accessibilityOptions.activateOnTab;
-      this._deactivateOnMouseMove = r.accessibilityOptions.deactivateOnMouseMove;
+    init(options) {
+      let config = {
+        accessibilityOptions: { ...AccessibilitySystem.defaultOptions, ...(options?.accessibilityOptions || {}) },
+      };
+      this.debug = config.accessibilityOptions.debug;
+      this._activateOnTab = config.accessibilityOptions.activateOnTab;
+      this._deactivateOnMouseMove = config.accessibilityOptions.deactivateOnMouseMove;
       if (this._activateOnTab) {
         globalThis.addEventListener("keydown", this._boundOnKeyDown, false);
       }
-      if (r.accessibilityOptions.enabledByDefault) {
+      if (config.accessibilityOptions.enabledByDefault) {
         this._activate();
       }
       this._renderer.runners.postrender.remove(this);
     }
     postrender() {
-      let e = performance.now();
+      let now = performance.now();
       if (
-        (this._mobileInfo.android.device && e < this._androidUpdateCount) ||
-        ((this._androidUpdateCount = e + this._androidUpdateFrequency),
+        (this._mobileInfo.android.device && now < this._androidUpdateCount) ||
+        ((this._androidUpdateCount = now + this._androidUpdateFrequency),
         (!this._renderer.renderingToScreen || !this._renderer.view.canvas) && !this._isRunningTests)
       )
         return;
-      let t = new Set();
+      let activeIndices = new Set();
       if (this._renderer.lastObjectRendered) {
         this._updateAccessibleObjects(this._renderer.lastObjectRendered);
-        for (let r of this._children)
-          if (r._renderId === this._renderId) {
-            t.add(this._children.indexOf(r));
+        for (let child of this._children)
+          if (child._renderId === this._renderId) {
+            activeIndices.add(this._children.indexOf(child));
           }
       }
       for (let i = this._children.length - 1; i >= 0; i--) {
         let a = this._children[i];
-        if (!t.has(i)) {
+        if (!activeIndices.has(i)) {
           if (a._accessibleDiv && a._accessibleDiv.parentNode) {
             a._accessibleDiv.parentNode.removeChild(a._accessibleDiv);
             this._getPool(a.accessibleType).push(a._accessibleDiv);
@@ -227,42 +229,42 @@ var initAccessibilitySystem = __esm(() => {
       }
       this._renderId++;
     }
-    _updateDebugHTML(e) {
-      e.innerHTML = `type: ${e.type}</br> title : ${e.title}</br> tabIndex: ${e.tabIndex}`;
+    _updateDebugHTML(element) {
+      element.innerHTML = `type: ${element.type}</br> title : ${element.title}</br> tabIndex: ${element.tabIndex}`;
     }
-    _capHitArea(e) {
-      if (e.x < 0) {
-        e.width += e.x;
-        e.x = 0;
+    _capHitArea(hitArea) {
+      if (hitArea.x < 0) {
+        hitArea.width += hitArea.x;
+        hitArea.x = 0;
       }
-      if (e.y < 0) {
-        e.height += e.y;
-        e.y = 0;
+      if (hitArea.y < 0) {
+        hitArea.height += hitArea.y;
+        hitArea.y = 0;
       }
       let { width: renderer, height: renderer2 } = this._renderer;
-      if (e.x + e.width > renderer) {
-        e.width = renderer - e.x;
+      if (hitArea.x + hitArea.width > renderer) {
+        hitArea.width = renderer - hitArea.x;
       }
-      if (e.y + e.height > renderer2) {
-        e.height = renderer2 - e.y;
+      if (hitArea.y + hitArea.height > renderer2) {
+        hitArea.height = renderer2 - hitArea.y;
       }
     }
-    _addChild(e) {
-      let r = this._getPool(e.accessibleType).pop();
-      if (r) {
-        r.innerHTML = "";
-        r.removeAttribute("title");
-        r.removeAttribute("aria-label");
-        r.tabIndex = 0;
+    _addChild(container) {
+      let element = this._getPool(container.accessibleType).pop();
+      if (element) {
+        element.innerHTML = "";
+        element.removeAttribute("title");
+        element.removeAttribute("aria-label");
+        element.tabIndex = 0;
       } else {
-        if (e.accessibleType === "button") {
-          r = document.createElement("button");
+        if (container.accessibleType === "button") {
+          element = document.createElement("button");
           if (!this.debug) {
-            r.style.color = "transparent";
+            element.style.color = "transparent";
           }
         } else {
-          r = document.createElement(e.accessibleType);
-          r.style.cssText = `
+          element = document.createElement(container.accessibleType);
+          element.style.cssText = `
                         color: transparent;
                         pointer-events: none;
                         padding: 0;
@@ -277,84 +279,84 @@ var initAccessibilitySystem = __esm(() => {
                         -ms-user-select: none;
                     `;
         }
-        r.style.width = `${DIV_TOUCH_SIZE}px`;
-        r.style.height = `${DIV_TOUCH_SIZE}px`;
-        r.style.backgroundColor = this.debug ? "rgba(255,255,255,0.5)" : "transparent";
-        r.style.position = "absolute";
-        r.style.zIndex = DIV_TOUCH_ZINDEX.toString();
-        r.style.borderStyle = "none";
+        element.style.width = `${DIV_TOUCH_SIZE}px`;
+        element.style.height = `${DIV_TOUCH_SIZE}px`;
+        element.style.backgroundColor = this.debug ? "rgba(255,255,255,0.5)" : "transparent";
+        element.style.position = "absolute";
+        element.style.zIndex = DIV_TOUCH_ZINDEX.toString();
+        element.style.borderStyle = "none";
         if (navigator.userAgent.toLowerCase().includes("chrome")) {
-          r.setAttribute("aria-live", "off");
+          element.setAttribute("aria-live", "off");
         } else {
-          r.setAttribute("aria-live", "polite");
+          element.setAttribute("aria-live", "polite");
         }
         if (navigator.userAgent.match(/rv:.*Gecko\//)) {
-          r.setAttribute("aria-relevant", "additions");
+          element.setAttribute("aria-relevant", "additions");
         } else {
-          r.setAttribute("aria-relevant", "text");
+          element.setAttribute("aria-relevant", "text");
         }
-        r.addEventListener("click", this._onClick.bind(this));
-        r.addEventListener("focus", this._onFocus.bind(this));
-        r.addEventListener("focusout", this._onFocusOut.bind(this));
+        element.addEventListener("click", this._onClick.bind(this));
+        element.addEventListener("focus", this._onFocus.bind(this));
+        element.addEventListener("focusout", this._onFocusOut.bind(this));
       }
-      r.style.pointerEvents = e.accessiblePointerEvents;
-      r.type = e.accessibleType;
-      if (e.accessibleText) {
-        r.innerText = e.accessibleText;
+      element.style.pointerEvents = container.accessiblePointerEvents;
+      element.type = container.accessibleType;
+      if (container.accessibleText) {
+        element.innerText = container.accessibleText;
       }
-      if (e.accessibleTitle && e.accessibleTitle !== null) {
-        r.title = e.accessibleTitle;
+      if (container.accessibleTitle && container.accessibleTitle !== null) {
+        element.title = container.accessibleTitle;
       } else {
-        if (!e.accessibleHint || e.accessibleHint === null) {
-          r.title = `container ${e.tabIndex}`;
+        if (!container.accessibleHint || container.accessibleHint === null) {
+          element.title = `container ${container.tabIndex}`;
         }
       }
-      if (e.accessibleHint && e.accessibleHint !== null) {
-        r.setAttribute("aria-label", e.accessibleHint);
+      if (container.accessibleHint && container.accessibleHint !== null) {
+        element.setAttribute("aria-label", container.accessibleHint);
       }
-      if (e.interactive) {
-        r.tabIndex = e.tabIndex;
+      if (container.interactive) {
+        element.tabIndex = container.tabIndex;
       } else {
-        r.tabIndex = 0;
+        element.tabIndex = 0;
       }
       if (this.debug) {
-        this._updateDebugHTML(r);
+        this._updateDebugHTML(element);
       }
-      e._accessibleActive = true;
-      e._accessibleDiv = r;
-      r.container = e;
-      this._children.push(e);
-      this._div.appendChild(e._accessibleDiv);
+      container._accessibleActive = true;
+      container._accessibleDiv = element;
+      element.container = container;
+      this._children.push(container);
+      this._div.appendChild(container._accessibleDiv);
     }
-    _dispatchEvent(e, t) {
-      let { container: target } = e.target;
+    _dispatchEvent(event, eventTypes) {
+      let { container: target } = event.target;
       let rootBoundary = this._renderer.events.rootBoundary;
-      let s = Object.assign(new FederatedEvent(rootBoundary), { target });
+      let federatedEvent = Object.assign(new FederatedEvent(rootBoundary), { target });
       rootBoundary.rootTarget = this._renderer.lastObjectRendered;
-      t.forEach((o) => rootBoundary.dispatchEvent(s, o));
+      eventTypes.forEach((eventType) => rootBoundary.dispatchEvent(federatedEvent, eventType));
     }
-    _onClick(e) {
-      this._dispatchEvent(e, ["click", "pointertap", "tap"]);
+    _onClick(event) {
+      this._dispatchEvent(event, ["click", "pointertap", "tap"]);
     }
-    _onFocus(e) {
-      if (!e.target.getAttribute("aria-live")) {
-        e.target.setAttribute("aria-live", "assertive");
+    _onFocus(event) {
+      if (!event.target.getAttribute("aria-live")) {
+        event.target.setAttribute("aria-live", "assertive");
       }
-      this._dispatchEvent(e, ["mouseover"]);
+      this._dispatchEvent(event, ["mouseover"]);
     }
-    _onFocusOut(e) {
-      if (!e.target.getAttribute("aria-live")) {
-        e.target.setAttribute("aria-live", "polite");
+    _onFocusOut(event) {
+      if (!event.target.getAttribute("aria-live")) {
+        event.target.setAttribute("aria-live", "polite");
       }
-      this._dispatchEvent(e, ["mouseout"]);
+      this._dispatchEvent(event, ["mouseout"]);
     }
-    _onKeyDown(e) {
-      if (!(e.keyCode !== KEY_CODE_TAB || !this._activateOnTab)) {
+    _onKeyDown(event) {
+      if (!(event.keyCode !== KEY_CODE_TAB || !this._activateOnTab)) {
         this._activate();
       }
     }
-    _onMouseMove(e) {
-      if (!(e.movementX === 0 && e.movementY === 0)) {
+    _onMouseMove(event) {
+      if (!(event.movementX === 0 && event.movementY === 0)) {
         this._deactivate();
       }
     }
@@ -373,18 +375,18 @@ var initAccessibilitySystem = __esm(() => {
       globalThis.document.removeEventListener("mousemove", this._boundOnMouseMove, true);
       this._boundOnMouseMove = null;
     }
-    setAccessibilityEnabled(e) {
-      if (e) {
+    setAccessibilityEnabled(enabled) {
+      if (enabled) {
         this._activate();
       } else {
         this._deactivate();
       }
     }
-    _getPool(e) {
-      if (!this._pools[e]) {
-        this._pools[e] = [];
+    _getPool(accessibleType) {
+      if (!this._pools[accessibleType]) {
+        this._pools[accessibleType] = [];
       }
-      return this._pools[e];
+      return this._pools[accessibleType];
     }
   };
   AccessibilitySystem.extension = {

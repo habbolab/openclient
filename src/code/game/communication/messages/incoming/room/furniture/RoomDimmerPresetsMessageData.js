@@ -8,8 +8,8 @@ var RoomDimmerPresetsMessageData = class {
   _light = 0;
   _lighting = false;
   _readOnly = false;
-  constructor(e) {
-    this._id = e;
+  constructor(id) {
+    this._id = id;
   }
   setReadOnly() {
     this._readOnly = true;

@@ -10,7 +10,7 @@ var RoomEngineSoundMachineEvent = class extends RoomEngineObjectEvent {
   static JUKEBOX_SWITCHED_ON = "ROSM_JUKEBOX_SWITCHED_ON";
   static JUKEBOX_SWITCHED_OFF = "ROSM_JUKEBOX_SWITCHED_OFF";
   static JUKEBOX_DISPOSE = "ROSM_JUKEBOX_DISPOSE";
-  constructor(e, t, r, a, s = false, o = false) {
-    super(e, t, r, a, s, o);
+  constructor(type, roomId, objectId, category, bubbles = false, cancelable = false) {
+    super(type, roomId, objectId, category, bubbles, cancelable);
   }
 };

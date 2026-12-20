@@ -2,9 +2,9 @@ var ConnectedAccountsSettingsView = class {
   constructor(toolbar) {
     this._toolbar = toolbar;
     this._messages = [
-      new LinkedAccountsMessageEvent((t) => {
-        if (t instanceof LinkedAccountsMessageEvent) {
-          this._identities = t.identities;
+      new LinkedAccountsMessageEvent((event) => {
+        if (event instanceof LinkedAccountsMessageEvent) {
+          this._identities = event.identities;
           this._accountsLoaded = true;
           if (this._pendingRequest === "list") {
             this._pendingRequest = null;
@@ -17,13 +17,14 @@ var ConnectedAccountsSettingsView = class {
           this.refresh();
         }
       }),
-      new UnlinkAccountResultMessageEvent((t) => {
-        if (t instanceof UnlinkAccountResultMessageEvent && this._pendingRequest === "unlink") {
-          this.onUnlinkResult(t.status);
+      new UnlinkAccountResultMessageEvent((event) => {
+        if (event instanceof UnlinkAccountResultMessageEvent && this._pendingRequest === "unlink") {
+          this.onUnlinkResult(event.status);
         }
       }),
     ];
-    for (let t of this._messages) this._toolbar.communicationManager.addHabboConnectionMessageEvent(t);
+    for (let messageEvent of this._messages)
+      this._toolbar.communicationManager.addHabboConnectionMessageEvent(messageEvent);
   }
   static {
     __name(this, "ConnectedAccountsSettingsView");
@@ -44,13 +45,13 @@ var ConnectedAccountsSettingsView = class {
     }
     let assetByName = this._toolbar.assets.getAssetByName("me_menu_account_connections_xml");
     if (!(assetByName instanceof XmlAsset) || !(assetByName.content instanceof xmlFactory)) return;
-    let t = this._toolbar.windowManager.buildFromXML(assetByName.content);
-    if (t != null) {
-      this._window = t;
-      this._accounts = t.findChildByName("accounts");
+    let settingsWindow = this._toolbar.windowManager.buildFromXML(assetByName.content);
+    if (settingsWindow != null) {
+      this._window = settingsWindow;
+      this._accounts = settingsWindow.findChildByName("accounts");
       this._rowTemplate = this._accounts?.removeListItemAt(0) ?? null;
-      t.caption = this.localize("memenu.settings.accounts.title", "Connected accounts");
-      t.procedure = this.onWindowEvent;
+      settingsWindow.caption = this.localize("memenu.settings.accounts.title", "Connected accounts");
+      settingsWindow.procedure = this.onWindowEvent;
       this.setCaption("methods_heading", this.localize("settings.identification.signin_methods", "Sign-in methods"));
       this.setCaption(
         "account_empty",
@@ -61,13 +62,14 @@ var ConnectedAccountsSettingsView = class {
         this.localize("memenu.settings.accounts.link_mobile", "Use the Habbo mobile app to link Google or Facebook."),
       );
       this.requestLinkedAccounts();
-      t.center();
-      t.activate();
+      settingsWindow.center();
+      settingsWindow.activate();
     }
   }
   dispose() {
     this.close();
-    for (let e of this._messages) this._toolbar.communicationManager.removeHabboConnectionMessageEvent(e);
+    for (let messageEvent of this._messages)
+      this._toolbar.communicationManager.removeHabboConnectionMessageEvent(messageEvent);
     this._identities = [];
   }
   close() {
@@ -80,13 +82,13 @@ var ConnectedAccountsSettingsView = class {
     this._rowTemplate = null;
     this._identitiesByUnlinkButton.clear();
   }
-  localize(e, t) {
-    return this._toolbar.localization?.getLocalization(e, t) ?? t;
+  localize(key, defaultValue) {
+    return this._toolbar.localization?.getLocalization(key, defaultValue) ?? defaultValue;
   }
-  setCaption(e, t) {
-    let childByName = this._window?.findChildByName(e);
+  setCaption(name, caption) {
+    let childByName = this._window?.findChildByName(name);
     if (childByName != null) {
-      childByName.caption = t;
+      childByName.caption = caption;
     }
   }
   refresh() {
@@ -96,38 +98,38 @@ var ConnectedAccountsSettingsView = class {
     let scrollV = accounts.scrollV;
     accounts.destroyListItems();
     this._identitiesByUnlinkButton.clear();
-    for (let o of this._identities) {
+    for (let identity of this._identities) {
       let d = rowTemplate.clone();
       let childByName = d.findChildByName("provider");
       let childByName2 = d.findChildByName("email");
       let childByName3 = d.findChildByName("unlink");
       if (childByName != null) {
-        childByName.caption = this.getProviderName(o.provider);
-        if (o.email === "") {
+        childByName.caption = this.getProviderName(identity.provider);
+        if (identity.email === "") {
           childByName.y = 19;
         }
       }
       if (childByName2 != null) {
-        childByName2.caption = o.email;
+        childByName2.caption = identity.email;
       }
-      let b = d.findChildByName("google_icon");
-      let _ = d.findChildByName("facebook_icon");
-      if (o.provider === LinkedAccountProvider.GOOGLE && b != null) {
+      let googleIcon = d.findChildByName("google_icon");
+      let facebookIcon = d.findChildByName("facebook_icon");
+      if (identity.provider === LinkedAccountProvider.GOOGLE && googleIcon != null) {
         let assetByName = this._toolbar.assets.getAssetByName("account_provider_google_png");
         if (assetByName instanceof BitmapDataAsset && assetByName.content instanceof BitmapData) {
-          b.disposesBitmap = false;
-          b.bitmap = assetByName.content;
-          b.visible = true;
+          googleIcon.disposesBitmap = false;
+          googleIcon.bitmap = assetByName.content;
+          googleIcon.visible = true;
         }
-      } else if (_ != null) {
-        _.visible = true;
+      } else if (facebookIcon != null) {
+        facebookIcon.visible = true;
       }
       if (childByName3 != null) {
         childByName3.caption = this.localize("settings.identification.unlink_action", "Unlink");
         if (!this._accountsLoaded || this._pendingRequest != null) {
           childByName3.disable();
         }
-        this._identitiesByUnlinkButton.set(childByName3, o);
+        this._identitiesByUnlinkButton.set(childByName3, identity);
       }
       accounts.addListItem(d);
     }
@@ -145,8 +147,8 @@ var ConnectedAccountsSettingsView = class {
       childByName.visible = this._accountsLoaded && this._identities.length === 0 && this._pendingRequest == null;
     }
   }
-  getProviderName(e) {
-    return e === LinkedAccountProvider.GOOGLE ? "Google" : "Facebook";
+  getProviderName(provider) {
+    return provider === LinkedAccountProvider.GOOGLE ? "Google" : "Facebook";
   }
   requestLinkedAccounts() {
     if (this._pendingRequest !== "unlink") {
@@ -167,40 +169,48 @@ var ConnectedAccountsSettingsView = class {
     }
     this.refresh();
   }
-  onWindowEvent = __name((e, t) => {
-    if (!(e instanceof WindowEvent) || e.type !== WindowMouseEvent.CLICK || typeof t != "object" || t == null) return;
-    if ("name" in t && t.name === "header_button_close") {
+  onWindowEvent = __name((event, target) => {
+    if (
+      !(event instanceof WindowEvent) ||
+      event.type !== WindowMouseEvent.CLICK ||
+      typeof target != "object" ||
+      target == null
+    )
+      return;
+    if ("name" in target && target.name === "header_button_close") {
       this.close();
       return;
     }
-    let r = this._identitiesByUnlinkButton.get(t);
-    if (r != null) {
-      this.confirmUnlink(r);
+    let identity = this._identitiesByUnlinkButton.get(target);
+    if (identity != null) {
+      this.confirmUnlink(identity);
     }
   }, "onWindowEvent");
-  confirmUnlink(e) {
+  confirmUnlink(identity) {
     if (!this._accountsLoaded || this._pendingRequest != null || this._confirm != null) return;
-    let t = this.localize(
+    let message = this.localize(
       "memenu.settings.accounts.unlink_confirm",
       "Unlink the %provider% sign-in method from your Habbo account?",
-    ).replace("%provider%", this.getProviderName(e.provider));
+    ).replace("%provider%", this.getProviderName(identity.provider));
     this._confirm = this._toolbar.windowManager.confirmWithModal(
       this.localize("memenu.settings.accounts.unlink_title", "Unlink account"),
-      t,
+      message,
       HabboAlertDialogFlag.BUTTON_OK |
         HabboAlertDialogFlag.BUTTON_CANCEL |
         HabboAlertDialogFlag.TEXT_TITLE |
         HabboAlertDialogFlag.TEXT_SUMMARY,
-      (r, a) => {
+      (dialog, event) => {
         if (
-          !(a instanceof WindowEvent) ||
-          (r.dispose(), (this._confirm = null), a.type !== WindowEvent.WINDOW_EVENT_OK || !this._identities.includes(e))
+          !(event instanceof WindowEvent) ||
+          (dialog.dispose(),
+          (this._confirm = null),
+          event.type !== WindowEvent.WINDOW_EVENT_OK || !this._identities.includes(identity))
         )
           return;
         let connection = this._toolbar.communicationManager.connection;
         this._pendingRequest = "unlink";
         this.setCaption("account_status", "");
-        if (connection?.send(new UnlinkAccountMessageComposer(e)) !== true) {
+        if (connection?.send(new UnlinkAccountMessageComposer(identity)) !== true) {
           this.onUnlinkResult(null);
           return;
         }
@@ -210,28 +220,28 @@ var ConnectedAccountsSettingsView = class {
   }
   onUnlinkResult(event) {
     this._pendingRequest = event === LinkedAccountStatus.SUCCESS ? "refresh" : null;
-    let t;
+    let message;
     switch (event) {
       case LinkedAccountStatus.SUCCESS:
-        t = this.localize("memenu.settings.accounts.unlink_success", "The account was unlinked.");
+        message = this.localize("memenu.settings.accounts.unlink_success", "The account was unlinked.");
         break;
       case LinkedAccountStatus.SAFETY_LOCKED:
-        t = this.localize(
+        message = this.localize(
           "memenu.settings.accounts.unlink_locked",
           "Unlock your account before unlinking a sign-in method.",
         );
         break;
       case LinkedAccountStatus.LAST_AUTHENTICATION_METHOD:
-        t = this.localize(
+        message = this.localize(
           "memenu.settings.accounts.unlink_last",
           "Add a second sign-in method before unlinking this one.",
         );
         break;
       default:
-        t = this.localize("memenu.settings.accounts.unlink_failed", "The account could not be unlinked.");
+        message = this.localize("memenu.settings.accounts.unlink_failed", "The account could not be unlinked.");
         break;
     }
-    this.setCaption("account_status", t);
+    this.setCaption("account_status", message);
     this.refresh();
   }
 };

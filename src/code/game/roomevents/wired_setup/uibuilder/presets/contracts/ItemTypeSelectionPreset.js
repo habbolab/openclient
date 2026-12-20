@@ -90,11 +90,11 @@ var ItemTypeSelectionPreset = class ItemTypeSelectionPreset extends WiredUIPrese
         ),
       );
     }
-    let a = -1;
+    let posterTypeId = -1;
     for (let s of allWallItemDatas) {
       if (s.fullName === "") continue;
       if (s.className === ItemTypeSelectionPreset.TYPE_POSTER) {
-        a = s.id;
+        posterTypeId = s.id;
         continue;
       }
       let o = s.localizedName;
@@ -111,17 +111,19 @@ var ItemTypeSelectionPreset = class ItemTypeSelectionPreset extends WiredUIPrese
         ),
       );
     }
-    if (a !== -1)
+    if (posterTypeId !== -1)
       for (let s of ItemTypeSelectionPreset.POSTER_IDS) {
         let o = `${ItemTypeSelectionPreset.TYPE_POSTER}*${s}`;
-        let { name: d, language: c } = this._r982f16804e2569(s);
-        this._showingAll.push(new ItemTypeTableObject(new ChestItemType(true, a, String(s)), d, o, "", c));
+        let { name: d, language: posterLanguage } = this._r982f16804e2569(s);
+        this._showingAll.push(
+          new ItemTypeTableObject(new ChestItemType(true, posterTypeId, String(s)), d, o, "", posterLanguage),
+        );
       }
     this._allFurnis.sort(ItemTypeSelectionPreset.compareNames);
   }
   createTableView() {
     this._tableView = new TableView(this._roomEvents.windowManager, this._tableContainer, false, false);
-    let e = [
+    let columns = [
       new TableColumn(
         ItemTypeSelectionPreset.COL_FURNI_NAME,
         "${wiredcontracts.element.itemtype.col.furni_name}",
@@ -141,12 +143,12 @@ var ItemTypeSelectionPreset = class ItemTypeSelectionPreset extends WiredUIPrese
         TextFieldAutoSize.LEFT,
       ),
     ];
-    this._tableView.initialize(e, true, true);
+    this._tableView.initialize(columns, true, true);
     this._tableView.onRowClickedCallback = this.onListItemClicked;
   }
-  onListItemClicked = __name((e) => {
-    if (e != null) {
-      this.selectedItem = e.chestItemType;
+  onListItemClicked = __name((tableObject) => {
+    if (tableObject != null) {
+      this.selectedItem = tableObject.chestItemType;
     }
   }, "onListItemClicked");
   get selectedItem() {
@@ -171,24 +173,30 @@ var ItemTypeSelectionPreset = class ItemTypeSelectionPreset extends WiredUIPrese
       this.updateFilters();
     }
   }, "onSearchChanged");
-  _r982f16804e2569(e) {
-    let t = `poster_${e}_name`;
+  _r982f16804e2569(posterId) {
+    let localizationKey = `poster_${posterId}_name`;
     let localization = this._roomEvents.localization;
-    let a = localization._r3d86b014dec240(t, "");
-    return a
-      ? { name: a, language: localization.getActiveLocalizationDefinition?.()?.languageCode }
-      : { name: localization._r003f477508e8e2(t, t) };
+    let posterName = localization._r3d86b014dec240(localizationKey, "");
+    return posterName
+      ? { name: posterName, language: localization.getActiveLocalizationDefinition?.()?.languageCode }
+      : { name: localization._r003f477508e8e2(localizationKey, localizationKey) };
   }
   _r9e166d1e3e98d2 = __name(() => {
-    let e = false;
-    for (let [t, r] of this._showingAll.entries()) {
-      let { name: a, language: s } = this._r982f16804e2569(r.chestItemType.legacyPosterId);
-      if (a !== r.localizedName || (r._rbfe288ce7df3d7 === "tr") != (s === "tr")) {
-        this._showingAll[t] = new ItemTypeTableObject(r.chestItemType, a, r.displayCode, "", s);
-        e = true;
+    let changed = false;
+    for (let [index, posterObject] of this._showingAll.entries()) {
+      let { name, language } = this._r982f16804e2569(posterObject.chestItemType.legacyPosterId);
+      if (name !== posterObject.localizedName || (posterObject._rbfe288ce7df3d7 === "tr") != (language === "tr")) {
+        this._showingAll[index] = new ItemTypeTableObject(
+          posterObject.chestItemType,
+          name,
+          posterObject.displayCode,
+          "",
+          language,
+        );
+        changed = true;
       }
     }
-    if (e) {
+    if (changed) {
       this._r0b958e6b93af88(true);
     }
   }, "_r9e166d1e3e98d2");
@@ -199,44 +207,56 @@ var ItemTypeSelectionPreset = class ItemTypeSelectionPreset extends WiredUIPrese
   }, "_rf895dd3dc85e72");
   updateFilters() {
     let text = this._searchPreset.text;
-    let t = text.length < 2 ? "" : text;
-    if (t !== this._searchText) {
-      this._searchText = t;
-      this._searchTerms = t === "" ? [] : t.toLowerCase().split(" ");
-      this._r4c2398cf6f7b19 = t === "" ? [] : StringUtil.toAlphaNumericLow(t, "tr").split(" ");
+    let searchText = text.length < 2 ? "" : text;
+    if (searchText !== this._searchText) {
+      this._searchText = searchText;
+      this._searchTerms = searchText === "" ? [] : searchText.toLowerCase().split(" ");
+      this._r4c2398cf6f7b19 = searchText === "" ? [] : StringUtil.toAlphaNumericLow(searchText, "tr").split(" ");
       this._r362de2d0c3714b =
-        this._searchTerms.length === 0 ? this._allFurnis : this._allFurnis.filter((r) => this.matchesSearch(r));
+        this._searchTerms.length === 0
+          ? this._allFurnis
+          : this._allFurnis.filter((tableObject) => this.matchesSearch(tableObject));
       this._r0b958e6b93af88();
     }
   }
-  matchesSearch(e) {
-    return this._searchTerms.every((t, r) => e.matchesSubstring(t, this._r4c2398cf6f7b19[r]));
+  matchesSearch(tableObject) {
+    return this._searchTerms.every((term, index) => tableObject.matchesSubstring(term, this._r4c2398cf6f7b19[index]));
   }
-  _r0b958e6b93af88(e = false) {
-    let t = this._showingAll.filter((o) => this.matchesSearch(o)).sort(ItemTypeSelectionPreset.compareNames);
+  _r0b958e6b93af88(onlyUpdate = false) {
+    let posters = this._showingAll
+      .filter((tableObject) => this.matchesSearch(tableObject))
+      .sort(ItemTypeSelectionPreset.compareNames);
     let r362de2d0c3714b = this._r362de2d0c3714b;
-    let a = [];
-    let s = 0;
-    for (let o of t) {
-      for (; s < r362de2d0c3714b.length && ItemTypeSelectionPreset.compareNames(r362de2d0c3714b[s], o) <= 0;)
-        a.push(r362de2d0c3714b[s++]);
-      a.push(o);
+    let merged = [];
+    let furniIndex = 0;
+    for (let o of posters) {
+      for (
+        ;
+        furniIndex < r362de2d0c3714b.length &&
+        ItemTypeSelectionPreset.compareNames(r362de2d0c3714b[furniIndex], o) <= 0;
+      )
+        merged.push(r362de2d0c3714b[furniIndex++]);
+      merged.push(o);
     }
-    for (; s < r362de2d0c3714b.length;) a.push(r362de2d0c3714b[s++]);
+    for (; furniIndex < r362de2d0c3714b.length;) merged.push(r362de2d0c3714b[furniIndex++]);
     if (
-      e &&
-      a.length === this._rc81436e08e8d97.length &&
-      a.every((o, d) => o === this._rc81436e08e8d97[d] || o.identifier === this._rc81436e08e8d97[d].identifier)
+      onlyUpdate &&
+      merged.length === this._rc81436e08e8d97.length &&
+      merged.every(
+        (tableObject, index) =>
+          tableObject === this._rc81436e08e8d97[index] ||
+          tableObject.identifier === this._rc81436e08e8d97[index].identifier,
+      )
     ) {
-      for (let [o, d] of a.entries())
-        if (d !== this._rc81436e08e8d97[o]) {
-          this._tableView.updateObject(d);
+      for (let [o, tableObject] of merged.entries())
+        if (tableObject !== this._rc81436e08e8d97[o]) {
+          this._tableView.updateObject(tableObject);
         }
     } else {
-      this._tableView.setObjects(a);
+      this._tableView.setObjects(merged);
       this.refreshShowCount();
     }
-    this._rc81436e08e8d97 = a;
+    this._rc81436e08e8d97 = merged;
   }
   static compareNames(e, t) {
     return e.localizedName.localeCompare(t.localizedName);
@@ -249,40 +269,40 @@ var ItemTypeSelectionPreset = class ItemTypeSelectionPreset extends WiredUIPrese
       return;
     }
     let sessionDataManager = this._roomEvents.sessionDataManager;
-    let r = selectedItem.isWallItem
+    let itemData = selectedItem.isWallItem
       ? sessionDataManager.getWallItemData(selectedItem.typeId)
       : sessionDataManager.getFloorItemData(selectedItem.typeId);
-    if (r == null) {
+    if (itemData == null) {
       this._selectedItem = null;
       this._furniCodeInput.text = "";
       this.notifyListeners(null);
       return;
     }
-    if (selectedItem.isWallItem && r.className === ItemTypeSelectionPreset.TYPE_POSTER) {
+    if (selectedItem.isWallItem && itemData.className === ItemTypeSelectionPreset.TYPE_POSTER) {
       this._furniCodeInput.text = `${ItemTypeSelectionPreset.TYPE_POSTER}*${selectedItem.legacyPosterId}`;
       return;
     }
-    this._furniCodeInput.text = r.fullName;
+    this._furniCodeInput.text = itemData.fullName;
   }
   addListener(callback) {
     this._listeners.push(callback);
   }
   notifyListeners(chestItemType) {
-    for (let t of this._listeners) t(chestItemType);
+    for (let listener of this._listeners) listener(chestItemType);
   }
   get window() {
     return this._selectionList;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._selectionList.width = e;
-    this._furniCodeInput.resizeToWidth(e);
-    this._searchPreset.resizeToWidth(e);
-    this._showCountText.resizeToWidth(e);
+  resizeToWidth(targetWidth) {
+    super.resizeToWidth(targetWidth);
+    this._selectionList.width = targetWidth;
+    this._furniCodeInput.resizeToWidth(targetWidth);
+    this._searchPreset.resizeToWidth(targetWidth);
+    this._showCountText.resizeToWidth(targetWidth);
     let width = this._tableContainer.width;
-    let r = e;
-    if (width !== r) {
-      this._tableContainer.width = r;
+    let newWidth = targetWidth;
+    if (width !== newWidth) {
+      this._tableContainer.width = newWidth;
       this._tableView.resizeHorizontally();
     }
   }

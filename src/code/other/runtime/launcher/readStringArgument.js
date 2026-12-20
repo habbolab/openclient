@@ -1,5 +1,5 @@
-function readStringArgument(i, e) {
-  let t = i.get(e);
-  return t == null ? "" : String(t);
+function readStringArgument(argumentMap, key) {
+  let value = argumentMap.get(key);
+  return value == null ? "" : String(value);
 }
 __name(readStringArgument, "readStringArgument");

@@ -1,8 +1,8 @@
 var FlashTouchEvent = class extends FlashEvent {
   constructor(
-    t = "",
-    r = false,
-    a = false,
+    type = "",
+    bubbles = false,
+    cancelable = false,
     touchPointID = 0,
     isPrimaryTouchPoint = true,
     stageX = 0,
@@ -17,7 +17,7 @@ var FlashTouchEvent = class extends FlashEvent {
     commandKey = false,
     controlKey = false,
   ) {
-    super(t, r, a);
+    super(type, bubbles, cancelable);
     this.touchPointID = touchPointID;
     this.isPrimaryTouchPoint = isPrimaryTouchPoint;
     this.stageX = stageX;

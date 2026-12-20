@@ -1,194 +1,194 @@
-function SVGParser(i, e) {
+function SVGParser(i, context) {
   if (typeof i == "string") {
     let element = document.createElement("div");
     element.innerHTML = i.trim();
     i = element.querySelector("svg");
   }
-  let t = { context: e, defs: {}, path: new GraphicsPath() };
-  parseSVGDefinitions(i, t);
+  let state = { context, defs: {}, path: new GraphicsPath() };
+  parseSVGDefinitions(i, state);
   let children = i.children;
-  let { fillStyle: a, strokeStyle: s } = parseSVGStyle(i, t);
+  let { fillStyle, strokeStyle } = parseSVGStyle(i, state);
   for (let i = 0; i < children.length; i++) {
-    let d = children[i];
-    if (d.nodeName.toLowerCase() !== "defs") {
-      renderChildren(d, t, a, s);
+    let child = children[i];
+    if (child.nodeName.toLowerCase() !== "defs") {
+      renderChildren(child, state, fillStyle, strokeStyle);
     }
   }
-  return e;
+  return context;
 }
-function renderChildren(i, e, t, r) {
+function renderChildren(i, state, fillStyle, strokeStyle) {
   let children = i.children;
-  let { fillStyle: s, strokeStyle: o } = parseSVGStyle(i, e);
-  if (s && t) {
-    t = { ...t, ...s };
+  let { fillStyle: childFillStyle, strokeStyle: childStrokeStyle } = parseSVGStyle(i, state);
+  if (childFillStyle && fillStyle) {
+    fillStyle = { ...fillStyle, ...childFillStyle };
   } else {
-    if (s) {
-      t = s;
+    if (childFillStyle) {
+      fillStyle = childFillStyle;
     }
   }
-  if (o && r) {
-    r = { ...r, ...o };
+  if (childStrokeStyle && strokeStyle) {
+    strokeStyle = { ...strokeStyle, ...childStrokeStyle };
   } else {
-    if (o) {
-      r = o;
+    if (childStrokeStyle) {
+      strokeStyle = childStrokeStyle;
     }
   }
-  let d = !t && !r;
-  if (d) {
-    t = { color: 0 };
+  let hasNoStyle = !fillStyle && !strokeStyle;
+  if (hasNoStyle) {
+    fillStyle = { color: 0 };
   }
-  let c;
-  let f;
-  let l;
-  let b;
-  let _;
-  let u;
-  let p;
-  let m;
-  let v;
-  let w;
-  let I;
-  let C;
-  let W;
-  let T;
-  let k;
-  let S;
-  let V;
+  let x;
+  let y;
+  let x1;
+  let y1;
+  let x2;
+  let y2;
+  let centerX;
+  let centerY;
+  let radius;
+  let radiusX;
+  let radiusY;
+  let points;
+  let pointsAttribute;
+  let pathData;
+  let svgPath;
+  let width;
+  let height;
   switch (i.nodeName.toLowerCase()) {
     case "path": {
-      T = i.getAttribute("d");
+      pathData = i.getAttribute("d");
       let attribute = i.getAttribute("fill-rule");
-      let X = extractSubpaths(T);
-      let Y = attribute === "evenodd";
-      let te = X.length > 1;
-      if (Y && te) {
-        let ce = X.map((me) => ({ path: me, area: calculatePathArea(me) }));
-        ce.sort((me, Ye) => Ye.area - me.area);
-        if (X.length > 3 || !checkForNestedPattern(ce))
+      let subpaths = extractSubpaths(pathData);
+      let isEvenOdd = attribute === "evenodd";
+      let hasMultipleSubpaths = subpaths.length > 1;
+      if (isEvenOdd && hasMultipleSubpaths) {
+        let ce = subpaths.map((subpath) => ({ path: subpath, area: calculatePathArea(subpath) }));
+        ce.sort((first, second) => second.area - first.area);
+        if (subpaths.length > 3 || !checkForNestedPattern(ce))
           for (let i = 0; i < ce.length; i++) {
             let Ye = ce[i];
             let Ct = i === 0;
-            e.context.beginPath();
+            state.context.beginPath();
             let graphicsPath = new GraphicsPath(void 0, true);
             appendSVGPath(Ye.path, graphicsPath);
-            e.context.path(graphicsPath);
+            state.context.path(graphicsPath);
             if (Ct) {
-              if (t) {
-                e.context.fill(t);
+              if (fillStyle) {
+                state.context.fill(fillStyle);
               }
-              if (r) {
-                e.context.stroke(r);
+              if (strokeStyle) {
+                state.context.stroke(strokeStyle);
               }
             } else {
-              e.context.cut();
+              state.context.cut();
             }
           }
         else
           for (let i = 0; i < ce.length; i++) {
             let Ye = ce[i];
             let Ct = i % 2 === 1;
-            e.context.beginPath();
+            state.context.beginPath();
             let graphicsPath = new GraphicsPath(void 0, true);
             appendSVGPath(Ye.path, graphicsPath);
-            e.context.path(graphicsPath);
+            state.context.path(graphicsPath);
             if (Ct) {
-              e.context.cut();
+              state.context.cut();
             } else {
-              if (t) {
-                e.context.fill(t);
+              if (fillStyle) {
+                state.context.fill(fillStyle);
               }
-              if (r) {
-                e.context.stroke(r);
+              if (strokeStyle) {
+                state.context.stroke(strokeStyle);
               }
             }
           }
       } else {
         let ce = attribute ? attribute === "evenodd" : true;
-        k = new GraphicsPath(T, ce);
-        e.context.path(k);
-        if (t) {
-          e.context.fill(t);
+        svgPath = new GraphicsPath(pathData, ce);
+        state.context.path(svgPath);
+        if (fillStyle) {
+          state.context.fill(fillStyle);
         }
-        if (r) {
-          e.context.stroke(r);
+        if (strokeStyle) {
+          state.context.stroke(strokeStyle);
         }
       }
       break;
     }
     case "circle":
-      p = parseSVGFloatAttribute(i, "cx", 0);
-      m = parseSVGFloatAttribute(i, "cy", 0);
-      v = parseSVGFloatAttribute(i, "r", 0);
-      e.context.ellipse(p, m, v, v);
-      if (t) {
-        e.context.fill(t);
+      centerX = parseSVGFloatAttribute(i, "cx", 0);
+      centerY = parseSVGFloatAttribute(i, "cy", 0);
+      radius = parseSVGFloatAttribute(i, "r", 0);
+      state.context.ellipse(centerX, centerY, radius, radius);
+      if (fillStyle) {
+        state.context.fill(fillStyle);
       }
-      if (r) {
-        e.context.stroke(r);
+      if (strokeStyle) {
+        state.context.stroke(strokeStyle);
       }
       break;
     case "rect":
-      c = parseSVGFloatAttribute(i, "x", 0);
-      f = parseSVGFloatAttribute(i, "y", 0);
-      S = parseSVGFloatAttribute(i, "width", 0);
-      V = parseSVGFloatAttribute(i, "height", 0);
-      w = parseSVGFloatAttribute(i, "rx", 0);
-      I = parseSVGFloatAttribute(i, "ry", 0);
-      if (w || I) {
-        e.context.roundRect(c, f, S, V, w || I);
+      x = parseSVGFloatAttribute(i, "x", 0);
+      y = parseSVGFloatAttribute(i, "y", 0);
+      width = parseSVGFloatAttribute(i, "width", 0);
+      height = parseSVGFloatAttribute(i, "height", 0);
+      radiusX = parseSVGFloatAttribute(i, "rx", 0);
+      radiusY = parseSVGFloatAttribute(i, "ry", 0);
+      if (radiusX || radiusY) {
+        state.context.roundRect(x, y, width, height, radiusX || radiusY);
       } else {
-        e.context.rect(c, f, S, V);
+        state.context.rect(x, y, width, height);
       }
-      if (t) {
-        e.context.fill(t);
+      if (fillStyle) {
+        state.context.fill(fillStyle);
       }
-      if (r) {
-        e.context.stroke(r);
+      if (strokeStyle) {
+        state.context.stroke(strokeStyle);
       }
       break;
     case "ellipse":
-      p = parseSVGFloatAttribute(i, "cx", 0);
-      m = parseSVGFloatAttribute(i, "cy", 0);
-      w = parseSVGFloatAttribute(i, "rx", 0);
-      I = parseSVGFloatAttribute(i, "ry", 0);
-      e.context.beginPath();
-      e.context.ellipse(p, m, w, I);
-      if (t) {
-        e.context.fill(t);
+      centerX = parseSVGFloatAttribute(i, "cx", 0);
+      centerY = parseSVGFloatAttribute(i, "cy", 0);
+      radiusX = parseSVGFloatAttribute(i, "rx", 0);
+      radiusY = parseSVGFloatAttribute(i, "ry", 0);
+      state.context.beginPath();
+      state.context.ellipse(centerX, centerY, radiusX, radiusY);
+      if (fillStyle) {
+        state.context.fill(fillStyle);
       }
-      if (r) {
-        e.context.stroke(r);
+      if (strokeStyle) {
+        state.context.stroke(strokeStyle);
       }
       break;
     case "line":
-      l = parseSVGFloatAttribute(i, "x1", 0);
-      b = parseSVGFloatAttribute(i, "y1", 0);
-      _ = parseSVGFloatAttribute(i, "x2", 0);
-      u = parseSVGFloatAttribute(i, "y2", 0);
-      e.context.beginPath();
-      e.context.moveTo(l, b);
-      e.context.lineTo(_, u);
-      if (r) {
-        e.context.stroke(r);
+      x1 = parseSVGFloatAttribute(i, "x1", 0);
+      y1 = parseSVGFloatAttribute(i, "y1", 0);
+      x2 = parseSVGFloatAttribute(i, "x2", 0);
+      y2 = parseSVGFloatAttribute(i, "y2", 0);
+      state.context.beginPath();
+      state.context.moveTo(x1, y1);
+      state.context.lineTo(x2, y2);
+      if (strokeStyle) {
+        state.context.stroke(strokeStyle);
       }
       break;
     case "polygon":
-      W = i.getAttribute("points");
-      C = W.match(/-?\d+/g).map((z) => parseInt(z, 10));
-      e.context.poly(C, true);
-      if (t) {
-        e.context.fill(t);
+      pointsAttribute = i.getAttribute("points");
+      points = pointsAttribute.match(/-?\d+/g).map((numberText) => parseInt(numberText, 10));
+      state.context.poly(points, true);
+      if (fillStyle) {
+        state.context.fill(fillStyle);
       }
-      if (r) {
-        e.context.stroke(r);
+      if (strokeStyle) {
+        state.context.stroke(strokeStyle);
       }
       break;
     case "polyline":
-      W = i.getAttribute("points");
-      C = W.match(/-?\d+/g).map((z) => parseInt(z, 10));
-      e.context.poly(C, false);
-      if (r) {
-        e.context.stroke(r);
+      pointsAttribute = i.getAttribute("points");
+      points = pointsAttribute.match(/-?\d+/g).map((numberText) => parseInt(numberText, 10));
+      state.context.poly(points, false);
+      if (strokeStyle) {
+        state.context.stroke(strokeStyle);
       }
       break;
     case "g":
@@ -199,10 +199,10 @@ function renderChildren(i, e, t, r) {
       break;
     }
   }
-  if (d) {
-    t = null;
+  if (hasNoStyle) {
+    fillStyle = null;
   }
-  for (let i = 0; i < children.length; i++) renderChildren(children[i], e, t, r);
+  for (let i = 0; i < children.length; i++) renderChildren(children[i], state, fillStyle, strokeStyle);
 }
 var initSVGParser = __esm(() => {
   "use strict";

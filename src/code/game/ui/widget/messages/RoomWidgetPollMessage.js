@@ -1,7 +1,7 @@
 var RoomWidgetPollMessage = class extends RoomWidgetMessage {
-  constructor(t, r) {
-    super(t);
-    this.id = r;
+  constructor(type, id) {
+    super(type);
+    this.id = id;
   }
   static {
     __name(this, "RoomWidgetPollMessage");

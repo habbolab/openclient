@@ -1,6 +1,6 @@
 var RoomSessionQueueEvent = class RoomSessionQueueEvent extends RoomSessionEvent {
-  constructor(roomSession, name, target, isActive = false, o = false, d = false) {
-    super(RoomSessionQueueEvent.QUEUE_STATUS, roomSession, o, d);
+  constructor(roomSession, name, target, isActive = false, openLandingPage = false, bubbles = false) {
+    super(RoomSessionQueueEvent.QUEUE_STATUS, roomSession, openLandingPage, bubbles);
     this._name = name;
     this._target = target;
     this._isActive = isActive;
@@ -26,10 +26,10 @@ var RoomSessionQueueEvent = class RoomSessionQueueEvent extends RoomSessionEvent
   get queueTypes() {
     return this._queues.getKeys();
   }
-  getQueueSize(t) {
-    return this._queues.getValue(t) ?? 0;
+  getQueueSize(queueType) {
+    return this._queues.getValue(queueType) ?? 0;
   }
-  addQueue(t, r) {
-    this._queues.add(t, r);
+  addQueue(queueType, size) {
+    this._queues.add(queueType, size);
   }
 };

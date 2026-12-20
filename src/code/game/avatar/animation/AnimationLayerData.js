@@ -15,17 +15,18 @@ var AnimationLayerData = class {
   _type;
   _base;
   _items = new HabboMap();
-  constructor(e, type, actionDefinition) {
-    this._id = getXmlAttribute(e, "id");
-    this._animationFrame = getXmlIntAttribute(e, "frame");
-    this._frameSourceIsCounter = getXmlAttribute(e, "frameSource") === "counter";
-    this._dx = getXmlIntAttribute(e, "dx");
-    this._dy = getXmlIntAttribute(e, "dy");
-    this._dz = getXmlIntAttribute(e, "dz");
-    this._directionOffset = getXmlIntAttribute(e, "dd");
+  constructor(xml, type, actionDefinition) {
+    this._id = getXmlAttribute(xml, "id");
+    this._animationFrame = getXmlIntAttribute(xml, "frame");
+    this._frameSourceIsCounter = getXmlAttribute(xml, "frameSource") === "counter";
+    this._dx = getXmlIntAttribute(xml, "dx");
+    this._dy = getXmlIntAttribute(xml, "dy");
+    this._dz = getXmlIntAttribute(xml, "dz");
+    this._directionOffset = getXmlIntAttribute(xml, "dd");
     this._type = type;
-    this._base = getXmlAttribute(e, "base");
-    for (let a of getXmlChildren(e, "item")) this._items.add(getXmlAttribute(a, "id"), getXmlAttribute(a, "base"));
+    this._base = getXmlAttribute(xml, "base");
+    for (let itemXml of getXmlChildren(xml, "item"))
+      this._items.add(getXmlAttribute(itemXml, "id"), getXmlAttribute(itemXml, "base"));
     if (actionDefinition != null) {
       this._action = new ActiveActionData(actionDefinition.state, this.base);
       this._action.definition = actionDefinition;
@@ -35,9 +36,9 @@ var AnimationLayerData = class {
     return this._items;
   }
   baseAsInt() {
-    let e = 0;
-    for (let i = 0; i < this._base.length; i++) e += this._base.charCodeAt(i);
-    return e;
+    let sum = 0;
+    for (let i = 0; i < this._base.length; i++) sum += this._base.charCodeAt(i);
+    return sum;
   }
   get id() {
     return this._id;

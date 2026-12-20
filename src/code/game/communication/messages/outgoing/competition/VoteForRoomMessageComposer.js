@@ -3,8 +3,8 @@ var VoteForRoomMessageComposer = class {
     __name(this, "VoteForRoomMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(goalCode) {
+    this._data.push(goalCode);
   }
   getMessageArray() {
     return this._data ?? [];

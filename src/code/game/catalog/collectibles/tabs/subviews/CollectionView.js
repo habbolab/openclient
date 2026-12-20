@@ -46,7 +46,7 @@ var CollectionView = class CollectionView {
   get nftCollection() {
     return this._nftCollection;
   }
-  claimingFinished(e, t) {
+  claimingFinished(isBonus, success) {
     if (
       this._previewStatus === CollectionView.PREVIEW_STATUS_REWARD ||
       this._previewStatus === CollectionView.PREVIEW_STATUS_BONUS
@@ -54,16 +54,16 @@ var CollectionView = class CollectionView {
       this.initCollectionPreview();
     }
   }
-  updateBonusProgressBar(e = true, t = 0) {
-    this._progressUpdateElapsed += t;
+  updateBonusProgressBar(force = true, deltaTime = 0) {
+    this._progressUpdateElapsed += deltaTime;
     if (this._previewStatus !== CollectionView.PREVIEW_STATUS_BONUS) return;
     let releasedTime = this._nftCollection.releasedTime;
     let snapshotTime = this._nftCollection.snapshotTime;
-    let s = Date.now();
+    let now = Date.now();
     if (
-      e ||
+      force ||
       this._progressUpdateElapsed >= CollectionView.PROGRESS_BAR_UPDATE_THRESHOLD ||
-      (this.hasBonusClaimWindow(releasedTime, snapshotTime) && s >= snapshotTime && !this._expiredBonusClaimShown)
+      (this.hasBonusClaimWindow(releasedTime, snapshotTime) && now >= snapshotTime && !this._expiredBonusClaimShown)
     ) {
       this._progressUpdateElapsed = 0;
       if (!this.hasBonusClaimWindow(releasedTime, snapshotTime)) {
@@ -82,44 +82,44 @@ var CollectionView = class CollectionView {
       if (this.completionHeaderContainer != null) {
         this.completionHeaderContainer.height = 60;
       }
-      if (s >= snapshotTime) {
+      if (now >= snapshotTime) {
         this.showExpiredBonusClaimState(snapshotTime);
         this._expiredBonusClaimShown = true;
         return;
       }
       this._expiredBonusClaimShown = false;
-      this.showActiveBonusClaimTimer(releasedTime, snapshotTime, s);
+      this.showActiveBonusClaimTimer(releasedTime, snapshotTime, now);
     }
   }
-  hasBonusClaimWindow(e, t) {
-    return !Number.isNaN(e) && !Number.isNaN(t) && e !== -1 && t !== -1;
+  hasBonusClaimWindow(releasedTime, snapshotTime) {
+    return !Number.isNaN(releasedTime) && !Number.isNaN(snapshotTime) && releasedTime !== -1 && snapshotTime !== -1;
   }
-  showActiveBonusClaimTimer(e, t, r) {
+  showActiveBonusClaimTimer(releasedTime, snapshotTime, now) {
     if (this.completionProgressBarTop != null) {
       this.completionProgressBarTop.color = CollectionView.BONUS_PROGRESS_ACTIVE_TOP_COLOR;
     }
     if (this.completionProgressBarBottom != null) {
       this.completionProgressBarBottom.color = CollectionView.BONUS_PROGRESS_ACTIVE_BOTTOM_COLOR;
     }
-    let a = Math.max(0, t - r);
-    let s = t - e;
-    let o = s <= 0 ? 1 : Math.min(1, Math.max(0, a / s));
+    let remaining = Math.max(0, snapshotTime - now);
+    let duration = snapshotTime - releasedTime;
+    let remainingRatio = duration <= 0 ? 1 : Math.min(1, Math.max(0, remaining / duration));
     let width = this.completionProgressBarPadded?.width ?? 0;
-    let c = Math.trunc(width * o);
+    let fillWidth = Math.trunc(width * remainingRatio);
     if (this.completionProgressBarTop != null) {
-      this.completionProgressBarTop.width = c;
+      this.completionProgressBarTop.width = fillWidth;
       this.completionProgressBarTop.invalidate();
     }
     if (this.completionProgressBarBottom != null) {
-      this.completionProgressBarBottom.width = c;
+      this.completionProgressBarBottom.width = fillWidth;
       this.completionProgressBarBottom.invalidate();
     }
     if (this.completionProgressBarText != null) {
-      let friendlyTime = FriendlyTime.getFriendlyTime(this.localization, a / 1e3);
+      let friendlyTime = FriendlyTime.getFriendlyTime(this.localization, remaining / 1e3);
       this.completionProgressBarText.caption = `${this.localization.getLocalizationWithParams("collectibles.preview.time_left", "")}: ${friendlyTime}`;
     }
   }
-  showExpiredBonusClaimState(e) {
+  showExpiredBonusClaimState(snapshotTime) {
     let width = this.completionProgressBarPadded?.width ?? 0;
     if (this.completionProgressBarTop != null) {
       this.completionProgressBarTop.color = CollectionView.BONUS_PROGRESS_EXPIRED_TOP_COLOR;
@@ -131,14 +131,14 @@ var CollectionView = class CollectionView {
       this.completionProgressBarBottom.width = width;
       this.completionProgressBarBottom.invalidate();
     }
-    let date = new Date(e);
-    let a = `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}/${String(date.getFullYear()).padStart(4, "0")}`;
+    let date = new Date(snapshotTime);
+    let dateText = `${String(date.getDate()).padStart(2, "0")}/${String(date.getMonth() + 1).padStart(2, "0")}/${String(date.getFullYear()).padStart(4, "0")}`;
     if (this.completionProgressBarText != null) {
       this.completionProgressBarText.caption = this.localization.getLocalizationWithParams(
         "collectibles.preview.bonus_claim_ended",
         "Bonus item claim period ended - %date%",
         "date",
-        a,
+        dateText,
       );
     }
   }
@@ -187,8 +187,8 @@ var CollectionView = class CollectionView {
     }
   }
   initCollectionPreview() {
-    let e = this.initRewardClaim();
-    let t = this._nftCollection.collectedItemCount === this._nftCollection.totalItemCount;
+    let rewardItem = this.initRewardClaim();
+    let isComplete = this._nftCollection.collectedItemCount === this._nftCollection.totalItemCount;
     if (this.collectionProgressContainer != null) {
       this.collectionProgressContainer.visible = true;
     }
@@ -204,7 +204,7 @@ var CollectionView = class CollectionView {
     }
     if (this.collectionProgressRewardText != null) {
       this.collectionProgressRewardText.caption = this.localization.getLocalizationWithParams(
-        t ? "collectibles.preview.reward_collected" : "collectibles.preview.reward",
+        isComplete ? "collectibles.preview.reward_collected" : "collectibles.preview.reward",
         "",
         "amount",
         `<font color="#FFC800">${this._nftCollection.collectionBoostScore}</font>`,
@@ -217,10 +217,10 @@ var CollectionView = class CollectionView {
       this.productProgressContainer.visible = false;
     }
     this.setProductInfoVisible(false);
-    if (e == null) {
+    if (rewardItem == null) {
       this._previewer.setPlaceholder();
     } else {
-      this._collectionsWidget.controller.previewImage(new CollectionItemWrapper(e), this._previewer);
+      this._collectionsWidget.controller.previewImage(new CollectionItemWrapper(rewardItem), this._previewer);
     }
   }
   initRewardClaim() {
@@ -238,8 +238,8 @@ var CollectionView = class CollectionView {
               this.completionContainer != null && (this.completionContainer.visible = false),
               null);
   }
-  initRewardItem(collectibleItem, t, r) {
-    this._previewStatus = r ? CollectionView.PREVIEW_STATUS_BONUS : CollectionView.PREVIEW_STATUS_REWARD;
+  initRewardItem(collectibleItem, isClaimable, isBonus) {
+    this._previewStatus = isBonus ? CollectionView.PREVIEW_STATUS_BONUS : CollectionView.PREVIEW_STATUS_REWARD;
     if (this.completionContainer != null) {
       this.completionContainer.visible = true;
     }
@@ -249,25 +249,25 @@ var CollectionView = class CollectionView {
       );
     }
     if (this.completionProgressBar != null) {
-      this.completionProgressBar.visible = r;
+      this.completionProgressBar.visible = isBonus;
     }
     if (this.completionHeaderContainer != null) {
-      this.completionHeaderContainer.height = r ? 60 : 38;
+      this.completionHeaderContainer.height = isBonus ? 60 : 38;
     }
-    if (r) {
+    if (isBonus) {
       this.updateBonusProgressBar();
     }
-    let a = r ? this._nftCollection.claimingBonusStatus : this._nftCollection.claimingRewardStatus;
+    let claimStatus = isBonus ? this._nftCollection.claimingBonusStatus : this._nftCollection.claimingRewardStatus;
     if (this.claimButton != null) {
-      this.claimButton.visible = t;
-      if (a === NftCollection.CLAIM_STATUS_IDLE) {
+      this.claimButton.visible = isClaimable;
+      if (claimStatus === NftCollection.CLAIM_STATUS_IDLE) {
         this.claimButton.enable();
       } else {
         this.claimButton.disable();
       }
     }
   }
-  onClickClaim = __name((e) => {
+  onClickClaim = __name((event) => {
     if (this._collectionsWidget.activeWallet != null) {
       if (this._previewStatus === CollectionView.PREVIEW_STATUS_BONUS) {
         this._nftCollection.claimBonusAwaiting();
@@ -332,46 +332,51 @@ var CollectionView = class CollectionView {
     this.addInfoEntry(this.localization.getLocalization("collectibles.item.rarity"), collectibleItem.rarity);
     this.addInfoEntry(this.localization.getLocalization("collectibles.item.xp"), `${collectibleItem.score}`);
   }
-  addInfoEntry(e, t) {
-    let r = this._collectionsWidget.productInfoEntryTemplate?.clone();
-    if (r == null) return;
-    let childByName = r.findChildByName("product_info_key");
-    let childByName2 = r.findChildByName("product_info_value");
+  addInfoEntry(key, value) {
+    let entry = this._collectionsWidget.productInfoEntryTemplate?.clone();
+    if (entry == null) return;
+    let childByName = entry.findChildByName("product_info_key");
+    let childByName2 = entry.findChildByName("product_info_value");
     if (childByName != null) {
-      childByName.caption = e;
+      childByName.caption = key;
     }
     if (childByName2 != null) {
-      childByName2.caption = t;
+      childByName2.caption = value;
     }
-    this.productInfoList?.addListItem(r);
+    this.productInfoList?.addListItem(entry);
   }
   clearInfoEntries() {
     this.productInfoList?.removeListItems();
   }
-  setProductInfoVisible(e) {
+  setProductInfoVisible(isVisible) {
     if (this.productInfoContainer != null) {
-      this.productInfoContainer.visible = e;
+      this.productInfoContainer.visible = isVisible;
     }
   }
-  onProductNameUnhover = __name((e) => {
+  onProductNameUnhover = __name((event) => {
     this.setProductInfoVisible(false);
   }, "onProductNameUnhover");
-  onProductNameHover = __name((e) => {
+  onProductNameHover = __name((event) => {
     this.setProductInfoVisible(true);
   }, "onProductNameHover");
   populateGridItems() {
     this.clearGridItems();
     let gridItemTemplate = this._collectionsWidget.gridItemTemplate;
-    for (let t of this._nftCollection.items) {
-      let r = gridItemTemplate?.clone();
-      if (r == null) continue;
-      let collectibleItemRenderer = new CollectibleItemRenderer(this._collectionsWidget.controller, t, r, this);
-      this.itemGrid?.addGridItem(r);
+    for (let item of this._nftCollection.items) {
+      let gridItem = gridItemTemplate?.clone();
+      if (gridItem == null) continue;
+      let collectibleItemRenderer = new CollectibleItemRenderer(
+        this._collectionsWidget.controller,
+        item,
+        gridItem,
+        this,
+      );
+      this.itemGrid?.addGridItem(gridItem);
       this._gridItems.push(collectibleItemRenderer);
     }
   }
   clearGridItems() {
-    for (let e of this._gridItems) e.dispose();
+    for (let itemRenderer of this._gridItems) itemRenderer.dispose();
     this._gridItems = [];
     this.itemGrid?.destroyGridItems();
   }

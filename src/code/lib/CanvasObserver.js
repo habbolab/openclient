@@ -8,7 +8,7 @@ var initCanvasObserver = __esm(() => {
     static {
       __name(this, "CanvasObserver");
     }
-    constructor(e) {
+    constructor(options) {
       this._lastTransform = "";
       this._observer = null;
       this._tickerAttached = false;
@@ -17,18 +17,18 @@ var initCanvasObserver = __esm(() => {
         let boundingClientRect = this._canvas.getBoundingClientRect();
         let width = this._canvas.width;
         let height = this._canvas.height;
-        let s = (boundingClientRect.width / width) * this._renderer.resolution;
-        let o = (boundingClientRect.height / height) * this._renderer.resolution;
+        let scaleX = (boundingClientRect.width / width) * this._renderer.resolution;
+        let scaleY = (boundingClientRect.height / height) * this._renderer.resolution;
         let left = boundingClientRect.left;
         let top = boundingClientRect.top;
-        let f = `translate(${left}px, ${top}px) scale(${s}, ${o})`;
-        if (f !== this._lastTransform) {
-          this._domElement.style.transform = f;
-          this._lastTransform = f;
+        let transform = `translate(${left}px, ${top}px) scale(${scaleX}, ${scaleY})`;
+        if (transform !== this._lastTransform) {
+          this._domElement.style.transform = transform;
+          this._lastTransform = transform;
         }
       };
-      this._domElement = e.domElement;
-      this._renderer = e.renderer;
+      this._domElement = options.domElement;
+      this._renderer = options.renderer;
       !(globalThis.OffscreenCanvas && this._renderer.canvas instanceof OffscreenCanvas) &&
         ((this._canvas = this._renderer.canvas), this._attachObserver());
     }
@@ -47,17 +47,17 @@ var initCanvasObserver = __esm(() => {
           this._observer.disconnect();
           this._observer = null;
         }
-        this._observer = new ResizeObserver((e) => {
-          for (let t of e) {
-            if (t.target !== this._canvas) continue;
+        this._observer = new ResizeObserver((entries) => {
+          for (let entry of entries) {
+            if (entry.target !== this._canvas) continue;
             let width = this.canvas.width;
             let height = this.canvas.height;
-            let s = (t.contentRect.width / width) * this._renderer.resolution;
-            let o = (t.contentRect.height / height) * this._renderer.resolution;
-            if (this._lastScaleX !== s || this._lastScaleY !== o) {
+            let scaleX = (entry.contentRect.width / width) * this._renderer.resolution;
+            let scaleY = (entry.contentRect.height / height) * this._renderer.resolution;
+            if (this._lastScaleX !== scaleX || this._lastScaleY !== scaleY) {
               this.updateTranslation();
-              this._lastScaleX = s;
-              this._lastScaleY = o;
+              this._lastScaleX = scaleX;
+              this._lastScaleY = scaleY;
             }
           }
         });

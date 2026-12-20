@@ -4,8 +4,8 @@ var GuideSessionIsTypingMessageComposer = class {
   }
   _data = [];
   _disposed = false;
-  constructor(e) {
-    this._data.push(e);
+  constructor(isTyping) {
+    this._data.push(isTyping);
   }
   get disposed() {
     return this._disposed;

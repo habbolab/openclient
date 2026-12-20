@@ -31,11 +31,11 @@ var NewVariablePickerHelper = class NewVariablePickerHelper {
       value2.pop();
     }
   }
-  getHistory(e) {
+  getHistory(variableTarget) {
     let roomId = this._roomEvents.roomId;
     if (roomId === 0 || !this._historyByRoom.hasKey(roomId)) return [];
     let value = this._historyByRoom.getValue(roomId);
-    return value.hasKey(e) ? value.getValue(e) : [];
+    return value.hasKey(variableTarget) ? value.getValue(variableTarget) : [];
   }
   acquireNodeView(wiredStyle) {
     if (this._nodeViewPool.hasKey(wiredStyle)) {

@@ -5,9 +5,35 @@ var WidgetWindowController = class extends WindowController {
   _widgetFactory = null;
   _widgetType = "";
   _widget = null;
-  constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
-    this._widgetFactory = s.getWidgetFactory();
-    super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
+  constructWindow(
+    name,
+    type,
+    style,
+    paramFlags,
+    context,
+    rectangle,
+    parent,
+    procedure = null,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
+    this._widgetFactory = context.getWidgetFactory();
+    super.constructWindow(
+      name,
+      type,
+      style,
+      paramFlags,
+      context,
+      rectangle,
+      parent,
+      procedure,
+      properties,
+      tags,
+      id,
+      dynamicStyle,
+    );
   }
   dispose() {
     if (!this.disposed) {
@@ -20,34 +46,34 @@ var WidgetWindowController = class extends WindowController {
     }
   }
   get properties() {
-    let e = this._widget != null ? [...this._widget.properties] : [];
-    e.unshift(this.createProperty(PropertyKeys.WIDGET_TYPE, this._widgetType));
-    return [...super.properties, ...e];
+    let widgetProperties = this._widget != null ? [...this._widget.properties] : [];
+    widgetProperties.unshift(this.createProperty(PropertyKeys.WIDGET_TYPE, this._widgetType));
+    return [...super.properties, ...widgetProperties];
   }
-  set properties(e) {
-    for (let t of e)
-      if (t.key === PropertyKeys.WIDGET_TYPE) {
-        let r = String(t.value);
-        if (this._widgetType !== r || this._widget == null) {
+  set properties(properties) {
+    for (let property of properties)
+      if (property.key === PropertyKeys.WIDGET_TYPE) {
+        let widgetType = String(property.value);
+        if (this._widgetType !== widgetType || this._widget == null) {
           if (this._widget != null) {
             this.removeChildAt(0);
             this._widget.dispose();
           }
-          this._widget = this._widgetFactory?.createWidget(r, this) ?? null;
-          this._widgetType = r;
+          this._widget = this._widgetFactory?.createWidget(widgetType, this) ?? null;
+          this._widgetType = widgetType;
         }
         break;
       }
     if (this._widget != null) {
-      this._widget.properties = e;
+      this._widget.properties = properties;
     }
-    super.properties = e;
+    super.properties = properties;
   }
-  set color(e) {
-    super.color = e;
-    let t = [];
-    this.groupChildrenWithTag(WindowController.TAG_COLORIZE, t, -1);
-    for (let r of t) r.color = e;
+  set color(color) {
+    super.color = color;
+    let colorizedChildren = [];
+    this.groupChildrenWithTag(WindowController.TAG_COLORIZE, colorizedChildren, -1);
+    for (let child of colorizedChildren) child.color = color;
   }
   get color() {
     return super.color;

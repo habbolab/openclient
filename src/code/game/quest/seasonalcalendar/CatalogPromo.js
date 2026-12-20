@@ -33,9 +33,9 @@ var CatalogPromo = class {
   get disposed() {
     return this._questEngine == null;
   }
-  onActivityPoints(e, t) {
-    if (e === this.getActivityPointType()) {
-      this._questEngine?.localization.registerParameter("quests.seasonalcalendar.promo.balance", "amount", `${t}`);
+  onActivityPoints(activityPointType, amount) {
+    if (activityPointType === this.getActivityPointType()) {
+      this._questEngine?.localization.registerParameter("quests.seasonalcalendar.promo.balance", "amount", `${amount}`);
       if (this._window != null) {
         this.refresh();
       }
@@ -63,9 +63,9 @@ var CatalogPromo = class {
     if (childByName != null && childByName2 != null) {
       childByName2.x = childByName.x + childByName.width;
       for (let i = 0; i < childByName2.numChildren; i++) {
-        let o = childByName2.getChildAt(i);
-        if (o != null) {
-          o.visible = false;
+        let child = childByName2.getChildAt(i);
+        if (child != null) {
+          child.visible = false;
         }
       }
       let childByName3 = childByName2.findChildByName(`currency_icon_${this.getActivityPointType()}`);
@@ -74,9 +74,9 @@ var CatalogPromo = class {
       }
     }
     if (this._productData == null) return;
-    let r = null;
+    let furniImage = null;
     if (this._productData.productType === CatalogPageMessageProductData.PRODUCT_TYPE_ITEM) {
-      r =
+      furniImage =
         this._questEngine?.roomEngine?.getWallItemImage(
           this._productData.furniClassId,
           new Vector3d(90, 0, 0),
@@ -87,7 +87,7 @@ var CatalogPromo = class {
         ) ?? null;
     } else {
       if (this._productData.productType === CatalogPageMessageProductData.PRODUCT_TYPE_STUFF) {
-        r =
+        furniImage =
           this._questEngine?.roomEngine?.getFurnitureImage(
             this._productData.furniClassId,
             new Vector3d(90, 0, 0),
@@ -96,14 +96,14 @@ var CatalogPromo = class {
           ) ?? null;
       }
     }
-    if (r?.data != null) {
-      this.setPromoFurniImage(r.data);
+    if (furniImage?.data != null) {
+      this.setPromoFurniImage(furniImage.data);
     }
   }
-  imageReady(e, bitmapData) {
+  imageReady(imageId, bitmapData) {
     this.setPromoFurniImage(bitmapData);
   }
-  imageFailed(e) {}
+  imageFailed(imageId) {}
   productDataReady() {
     let pendingDailyOfferEvent = this._pendingDailyOfferEvent;
     this._pendingDailyOfferEvent = null;
@@ -113,11 +113,11 @@ var CatalogPromo = class {
   }
   getActivityPointType() {
     let property = this._questEngine?.configuration?.getProperty("seasonalQuestCalendar.currency") ?? "";
-    let t = Number(property);
-    return Number.isNaN(t) ? 0 : t;
+    let currency = Number(property);
+    return Number.isNaN(currency) ? 0 : currency;
   }
-  onBuyButton = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK && this._offerId !== -1) {
+  onBuyButton = __name((event, window) => {
+    if (event.type === WindowMouseEvent.CLICK && this._offerId !== -1) {
       this._questEngine?.catalog?.openCatalogPageById(this._pageId, this._offerId, CatalogType.NORMAL);
     }
   }, "onBuyButton");
@@ -134,15 +134,15 @@ var CatalogPromo = class {
       }
     }
   }, "onDailyOfferMessage");
-  showDailyOffer(e, t) {
+  showDailyOffer(productData, event) {
     let childByName = this._window?.findChildByName("promo_info");
     if (childByName != null) {
-      childByName.text = e.name;
+      childByName.text = productData.name;
     }
-    this._pageId = t.pageId;
-    this._offerId = t.offer.offerId;
-    if (t.offer.products.length > 0) {
-      this._productData = t.offer.products[0] ?? null;
+    this._pageId = event.pageId;
+    this._offerId = event.offer.offerId;
+    if (event.offer.products.length > 0) {
+      this._productData = event.offer.products[0] ?? null;
       this.refresh();
     }
   }
@@ -150,26 +150,26 @@ var CatalogPromo = class {
     let childByName = this._window?.findChildByName("furni_preview");
     if (childByName == null) return;
     let bitmapData2 = new BitmapData(childByName.width, childByName.height, true, 0);
-    let a = bitmapData.rect.clone();
-    if (a.width > bitmapData2.rect.width) {
-      a.x = (a.width - bitmapData2.rect.width) / 2;
-      a.width = bitmapData2.rect.width;
+    let sourceRect = bitmapData.rect.clone();
+    if (sourceRect.width > bitmapData2.rect.width) {
+      sourceRect.x = (sourceRect.width - bitmapData2.rect.width) / 2;
+      sourceRect.width = bitmapData2.rect.width;
     }
-    if (a.height > bitmapData2.rect.height) {
-      a.y = (a.height - bitmapData2.rect.height) / 2;
-      a.height = bitmapData2.rect.height;
+    if (sourceRect.height > bitmapData2.rect.height) {
+      sourceRect.y = (sourceRect.height - bitmapData2.rect.height) / 2;
+      sourceRect.height = bitmapData2.rect.height;
     }
     let flashPoint = new FlashPoint(0, 0);
-    if (bitmapData2.rect.width > a.width) {
-      flashPoint.x = (bitmapData2.rect.width - a.width) / 2;
+    if (bitmapData2.rect.width > sourceRect.width) {
+      flashPoint.x = (bitmapData2.rect.width - sourceRect.width) / 2;
     }
-    if (bitmapData2.rect.height > a.height) {
-      flashPoint.y = (bitmapData2.rect.height - a.height) / 2;
+    if (bitmapData2.rect.height > sourceRect.height) {
+      flashPoint.y = (bitmapData2.rect.height - sourceRect.height) / 2;
     }
-    bitmapData2.copyPixels(bitmapData, a, flashPoint);
+    bitmapData2.copyPixels(bitmapData, sourceRect, flashPoint);
     childByName.bitmap = bitmapData2;
   }
-  onCatalogPublished = __name((e) => {
+  onCatalogPublished = __name((event) => {
     this._connection?.send(new GetSeasonalCalendarDailyComposer());
   }, "onCatalogPublished");
 };

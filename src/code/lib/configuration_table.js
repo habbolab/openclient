@@ -10,20 +10,20 @@ var configuration_table = [
   new Config(32, 128, 258, 1024, deflate_slow),
   new Config(32, 258, 258, 4096, deflate_slow),
 ];
-var lm_init = __name((i) => {
-  i.window_size = 2 * i.w_size;
-  zero(i.head);
-  i.max_lazy_match = configuration_table[i.level].max_lazy;
-  i.good_match = configuration_table[i.level].good_length;
-  i.nice_match = configuration_table[i.level].nice_length;
-  i.max_chain_length = configuration_table[i.level].max_chain;
-  i.strstart = 0;
-  i.block_start = 0;
-  i.lookahead = 0;
-  i.insert = 0;
-  i.match_length = i.prev_length = DEFLATE_MIN_MATCH - 1;
-  i.match_available = 0;
-  i.ins_h = 0;
+var lm_init = __name((state) => {
+  state.window_size = 2 * state.w_size;
+  zero(state.head);
+  state.max_lazy_match = configuration_table[state.level].max_lazy;
+  state.good_match = configuration_table[state.level].good_length;
+  state.nice_match = configuration_table[state.level].nice_length;
+  state.max_chain_length = configuration_table[state.level].max_chain;
+  state.strstart = 0;
+  state.block_start = 0;
+  state.lookahead = 0;
+  state.insert = 0;
+  state.match_length = state.prev_length = DEFLATE_MIN_MATCH - 1;
+  state.match_available = 0;
+  state.ins_h = 0;
 }, "lm_init");
 function DeflateState() {
   this.strm = null;

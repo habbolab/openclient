@@ -3,10 +3,10 @@ var WiredSetRoomSettingsMessageComposer = class {
     __name(this, "WiredSetRoomSettingsMessageComposer");
   }
   _data = [];
-  constructor(e, t, r) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
+  constructor(modifyPermissionMask, readPermissionMask, timezone) {
+    this._data.push(modifyPermissionMask);
+    this._data.push(readPermissionMask);
+    this._data.push(timezone);
   }
   get disposed() {
     return false;

@@ -28,8 +28,8 @@ var CitizenshipPopupController = class {
     this._modalDialog = this._habboTalent?.getModalXmlWindow("citizenship_welcome") ?? null;
     let rootWindow = this._modalDialog?.rootWindow;
     if (rootWindow == null) return;
-    rootWindow.procedure = (r, a) => {
-      this.onWindowEvent(r, a);
+    rootWindow.procedure = (windowEvent, windowModel) => {
+      this.onWindowEvent(windowEvent, windowModel);
     };
     let childByName = rootWindow.findChildByName("header_button_close");
     if (childByName != null) {

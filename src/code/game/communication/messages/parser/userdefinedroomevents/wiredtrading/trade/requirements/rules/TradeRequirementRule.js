@@ -7,21 +7,21 @@ var TradeRequirementRule = class TradeRequirementRule {
     this._nodes = nodes;
   }
   static readFromMessage(wrapper) {
-    let t = [];
+    let nodes = [];
     let count = wrapper.readInteger();
-    for (let i = 0; i < count; i += 1) t.push(TradeRequirementNode.readFromMessage(wrapper));
-    return new TradeRequirementRule(t);
+    for (let i = 0; i < count; i += 1) nodes.push(TradeRequirementNode.readFromMessage(wrapper));
+    return new TradeRequirementRule(nodes);
   }
   get nodes() {
     return this._nodes;
   }
-  addToComposer(e) {
-    e.push(this._nodes.length);
-    for (let t of this._nodes) t.addToComposer(e);
+  addToComposer(composer) {
+    composer.push(this._nodes.length);
+    for (let node of this._nodes) node.addToComposer(composer);
   }
   deepCopy() {
-    let e = [];
-    for (let t of this._nodes) e.push(t.deepCopy());
-    return new TradeRequirementRule(e);
+    let nodes = [];
+    for (let node of this._nodes) nodes.push(node.deepCopy());
+    return new TradeRequirementRule(nodes);
   }
 };

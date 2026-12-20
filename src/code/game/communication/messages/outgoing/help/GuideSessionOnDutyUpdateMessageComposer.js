@@ -4,8 +4,8 @@ var GuideSessionOnDutyUpdateMessageComposer = class {
   }
   _data = [];
   _disposed = false;
-  constructor(e, t, r, a) {
-    this._data = [e, t, r, a];
+  constructor(onDuty, handleTourRequests, handleHelpRequests, handleChatReviews) {
+    this._data = [onDuty, handleTourRequests, handleHelpRequests, handleChatReviews];
   }
   get disposed() {
     return this._disposed;

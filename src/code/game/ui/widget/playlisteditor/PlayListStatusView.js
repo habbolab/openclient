@@ -13,7 +13,7 @@ var PlayListStatusView = class PlayListStatusView {
   _windows = new HabboMap();
   _currentView = "";
   destroy() {
-    for (let e of this._windows.getValues()) e.destroy();
+    for (let subWindow of this._windows.getValues()) subWindow.destroy();
     this._windows.dispose();
   }
   selectView(currentView) {
@@ -26,18 +26,18 @@ var PlayListStatusView = class PlayListStatusView {
       this._currentView = currentView;
     }
   }
-  set nowPlayingTrackName(e) {
+  set nowPlayingTrackName(trackName) {
     if (this._currentView !== PlayListStatusView.NOW_PLAYING) return;
     let childByName = (this._windows.getValue(this._currentView) ?? null)?.getChildByName("now_playing_track_name");
     if (childByName != null) {
-      childByName.text = e;
+      childByName.text = trackName;
     }
   }
-  set nowPlayingAuthorName(e) {
+  set nowPlayingAuthorName(authorName) {
     if (this._currentView !== PlayListStatusView.NOW_PLAYING) return;
     let childByName = (this._windows.getValue(this._currentView) ?? null)?.getChildByName("now_playing_author_name");
     if (childByName != null) {
-      childByName.text = e;
+      childByName.text = authorName;
     }
   }
   set addSongsBackgroundImage(bitmapData) {
@@ -52,35 +52,35 @@ var PlayListStatusView = class PlayListStatusView {
     }
   }
   createWindows() {
-    let e = this._widget.assets?.getAssetByName("playlisteditor_playlist_subwindow_add_songs");
-    let t = this._widget.windowManager?.buildFromXML(e?.content);
-    if (t != null) {
-      this._windows.add(PlayListStatusView.ADD_SONGS, t);
+    let asset = this._widget.assets?.getAssetByName("playlisteditor_playlist_subwindow_add_songs");
+    let subWindow = this._widget.windowManager?.buildFromXML(asset?.content);
+    if (subWindow != null) {
+      this._windows.add(PlayListStatusView.ADD_SONGS, subWindow);
     }
-    e = this._widget.assets?.getAssetByName("playlisteditor_playlist_subwindow_play_now");
-    t = this._widget.windowManager?.buildFromXML(e?.content);
-    if (t != null) {
-      this._windows.add(PlayListStatusView.START_PLAYBACK, t);
-      t.getChildByName("play_now_button")?.addEventListener(WindowMouseEvent.CLICK, this.onPlayPauseClicked);
+    asset = this._widget.assets?.getAssetByName("playlisteditor_playlist_subwindow_play_now");
+    subWindow = this._widget.windowManager?.buildFromXML(asset?.content);
+    if (subWindow != null) {
+      this._windows.add(PlayListStatusView.START_PLAYBACK, subWindow);
+      subWindow.getChildByName("play_now_button")?.addEventListener(WindowMouseEvent.CLICK, this.onPlayPauseClicked);
     }
-    e = this._widget.assets?.getAssetByName("playlisteditor_playlist_subwindow_nowplaying");
-    t = this._widget.windowManager?.buildFromXML(e?.content);
-    if (t != null) {
-      this._windows.add(PlayListStatusView.NOW_PLAYING, t);
-      let childByName = t.getChildByName("button_pause");
+    asset = this._widget.assets?.getAssetByName("playlisteditor_playlist_subwindow_nowplaying");
+    subWindow = this._widget.windowManager?.buildFromXML(asset?.content);
+    if (subWindow != null) {
+      this._windows.add(PlayListStatusView.NOW_PLAYING, subWindow);
+      let childByName = subWindow.getChildByName("button_pause");
       childByName?.addEventListener(WindowMouseEvent.CLICK, this.onPlayPauseClicked);
       this.assignAssetToElement("icon_pause_large", childByName?.getChildByName("pause_image"));
-      this.assignAssetToElement("jb_icon_disc", t.getChildByName("song_name_icon_bitmap"));
-      this.assignAssetToElement("jb_icon_composer", t.getChildByName("author_name_icon_bitmap"));
+      this.assignAssetToElement("jb_icon_disc", subWindow.getChildByName("song_name_icon_bitmap"));
+      this.assignAssetToElement("jb_icon_composer", subWindow.getChildByName("author_name_icon_bitmap"));
     }
   }
-  assignAssetToElement(e, bitmapWrapperController) {
-    let content = this._widget.assets?.getAssetByName(e)?.content;
+  assignAssetToElement(assetName, bitmapWrapperController) {
+    let content = this._widget.assets?.getAssetByName(assetName)?.content;
     if (bitmapWrapperController != null && content != null) {
       bitmapWrapperController.bitmap = content.clone();
     }
   }
-  onPlayPauseClicked = __name((e) => {
+  onPlayPauseClicked = __name((event) => {
     this._widget.sendTogglePlayPauseStateMessage();
   }, "onPlayPauseClicked");
 };

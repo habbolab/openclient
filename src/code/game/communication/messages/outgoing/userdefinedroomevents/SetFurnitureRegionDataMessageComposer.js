@@ -16,7 +16,7 @@ var SetFurnitureRegionDataMessageComposer = class {
     );
     let areas = furnitureRegionData.areas;
     this._array.push(areas.length);
-    for (let r of areas) this._array.push(r.x | 0, r.y | 0, r.width | 0, r.height | 0);
+    for (let area of areas) this._array.push(area.x | 0, area.y | 0, area.width | 0, area.height | 0);
   }
   getMessageArray() {
     return this._array;

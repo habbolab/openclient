@@ -17,9 +17,9 @@ var MiscModel = class extends CategoryBaseModel {
       this._view.init();
     }
   }
-  ensureEmptyCategory(e) {
-    if (this._categories != null && this._categories.getValue(e) == null) {
-      this._categories.add(e, new CategoryData([], []));
+  ensureEmptyCategory(categoryId) {
+    if (this._categories != null && this._categories.getValue(categoryId) == null) {
+      this._categories.add(categoryId, new CategoryData([], []));
     }
   }
 };

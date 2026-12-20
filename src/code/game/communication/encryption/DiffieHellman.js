@@ -13,27 +13,27 @@ var DiffieHellman = class DiffieHellman {
   _publicKey = null;
   _serverPublicKey = null;
   _sharedKey = null;
-  init(e, t = 16) {
+  init(privateKeyText, radix = 16) {
     var r = __xc;
     this._privateKey = new BigInteger();
-    this._privateKey.fromRadix(e, t);
+    this._privateKey.fromRadix(privateKeyText, radix);
     this._publicKey = this._generator.modPow(this._privateKey, this._prime);
     return true;
   }
-  generateSharedKey(e, t = 16) {
+  generateSharedKey(serverPublicKeyText, radix = 16) {
     var r = __xc;
     this._serverPublicKey = new BigInteger();
-    this._serverPublicKey.fromRadix(e, t);
+    this._serverPublicKey.fromRadix(serverPublicKeyText, radix);
     this._sharedKey = this._serverPublicKey.modPow(this._privateKey, this._prime);
-    return this.getSharedKey(t);
+    return this.getSharedKey(radix);
   }
-  getPublicKey(e = 16) {
+  getPublicKey(radix = 16) {
     var t = __xc;
-    return this._publicKey?.toRadix(e) ?? "";
+    return this._publicKey?.toRadix(radix) ?? "";
   }
-  getSharedKey(e = 16) {
+  getSharedKey(radix = 16) {
     var t = __xc;
-    return this._sharedKey?.toRadix(e) ?? "";
+    return this._sharedKey?.toRadix(radix) ?? "";
   }
   isSharedKeyValid() {
     var e = __xc;

@@ -1,48 +1,48 @@
 var AchievementCategories = class AchievementCategories {
-  constructor(e, questEngine) {
+  constructor(achievementDataList, questEngine) {
     this._questEngine = questEngine;
-    let r = null;
+    let miscCategory = null;
     let achievementCategory = new AchievementCategory(AchievementCategories.ACHIEVEMENT_CATEGORY_ARCHIVED);
     this._categoriesByCode.set(AchievementCategories.ACHIEVEMENT_CATEGORY_ARCHIVED, achievementCategory);
     let achievementCategory2 = new AchievementCategory(AchievementCategories.ACHIEVEMENT_CATEGORY_WIRED_GAMES);
     this._categoriesByCode.set(AchievementCategories.ACHIEVEMENT_CATEGORY_WIRED_GAMES, achievementCategory2);
-    let o = [];
+    let newAchievements = [];
     let newAchievementCodes = this.getNewAchievementCodes();
-    for (let c of e) {
+    for (let achievementData of achievementDataList) {
       if (
-        c.category === "" ||
-        (c.state === AchievementCategories.ACHIEVEMENT_CONTROL_BY_WIRED &&
-          c.category !== AchievementCategories.ACHIEVEMENT_CATEGORY_WIRED_GAMES)
+        achievementData.category === "" ||
+        (achievementData.state === AchievementCategories.ACHIEVEMENT_CONTROL_BY_WIRED &&
+          achievementData.category !== AchievementCategories.ACHIEVEMENT_CATEGORY_WIRED_GAMES)
       )
         continue;
       let f =
-        c.state === AchievementCategories.ACHIEVEMENT_ARCHIVED
+        achievementData.state === AchievementCategories.ACHIEVEMENT_ARCHIVED
           ? (this._categoriesByCode.get(AchievementCategories.ACHIEVEMENT_CATEGORY_ARCHIVED) ?? null)
-          : (this._categoriesByCode.get(c.category) ?? null);
+          : (this._categoriesByCode.get(achievementData.category) ?? null);
       if (f == null) {
-        f = new AchievementCategory(c.category);
-        this._categoriesByCode.set(c.category, f);
-        if (c.category !== "misc") {
+        f = new AchievementCategory(achievementData.category);
+        this._categoriesByCode.set(achievementData.category, f);
+        if (achievementData.category !== "misc") {
           this._categoryList.push(f);
         } else {
-          r = f;
+          miscCategory = f;
         }
       }
-      f.add(c);
-      if (this.achievementIsNew(newAchievementCodes, c)) {
-        o.push(c);
+      f.add(achievementData);
+      if (this.achievementIsNew(newAchievementCodes, achievementData)) {
+        newAchievements.push(achievementData);
       }
     }
-    if (r != null) {
-      this._categoryList.push(r);
+    if (miscCategory != null) {
+      this._categoryList.push(miscCategory);
     }
     this._categoryList.push(achievementCategory);
     this._categoryList.push(achievementCategory2);
-    if (o.length > 0) {
+    if (newAchievements.length > 0) {
       let achievementCategory = new AchievementCategory(AchievementCategories.ACHIEVEMENT_CATEGORY_NEW);
       this._categoriesByCode.set(AchievementCategories.ACHIEVEMENT_CATEGORY_NEW, achievementCategory);
       this._categoryList.push(achievementCategory);
-      for (let f of o) achievementCategory.add(f);
+      for (let f of newAchievements) achievementCategory.add(f);
     }
   }
   static {
@@ -65,21 +65,21 @@ var AchievementCategories = class AchievementCategories {
     return this._categoryList;
   }
   getMaxProgress() {
-    let e = 0;
-    for (let t of this._categoryList) e += t.getMaxProgress();
-    return e;
+    let total = 0;
+    for (let category of this._categoryList) total += category.getMaxProgress();
+    return total;
   }
   getProgress() {
-    let e = 0;
-    for (let t of this._categoryList) e += t.getProgress();
-    return e;
+    let total = 0;
+    for (let category of this._categoryList) total += category.getProgress();
+    return total;
   }
-  getCategoryByCode(e) {
-    for (let t of this._categoryList) if (t.code === e) return t;
+  getCategoryByCode(code) {
+    for (let category of this._categoryList) if (category.code === code) return category;
     return null;
   }
-  achievementIsNew(e, achievementData) {
-    return e.indexOf(achievementData.code) !== -1;
+  achievementIsNew(newAchievementCodes, achievementData) {
+    return newAchievementCodes.indexOf(achievementData.code) !== -1;
   }
   getNewAchievementCodes() {
     let property = this._questEngine.getProperty("achievements.new");

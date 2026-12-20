@@ -1,6 +1,6 @@
 var RoomEngineObjectSamplePlaybackEvent = class extends RoomEngineObjectEvent {
-  constructor(t, r, a, s, sampleId, pitch = 1, c = false, f = false) {
-    super(t, r, a, s);
+  constructor(type, roomId, objectId, category, sampleId, pitch = 1, bubbles = false, cancelable = false) {
+    super(type, roomId, objectId, category);
     this._sampleId = sampleId;
     this._pitch = pitch;
   }

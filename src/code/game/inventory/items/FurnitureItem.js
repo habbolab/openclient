@@ -86,11 +86,11 @@ var FurnitureItem = class {
   get secondsToExpiration() {
     if (this._secondsToExpiration === -1) return -1;
     if (!this._hasRentPeriodStarted) return this._secondsToExpiration;
-    let e = this._secondsToExpiration - Math.floor((getTimer() - this._expirationTimeStamp) / 1e3);
-    if (e < 0) {
-      e = 0;
+    let seconds = this._secondsToExpiration - Math.floor((getTimer() - this._expirationTimeStamp) / 1e3);
+    if (seconds < 0) {
+      seconds = 0;
     }
-    return e;
+    return seconds;
   }
   get creationDay() {
     return this._creationDay;

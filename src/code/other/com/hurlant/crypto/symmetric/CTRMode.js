@@ -5,28 +5,29 @@ var CTRMode = class extends IVMode {
   constructor(e, t = null) {
     super(e, t);
   }
-  encrypt(e) {
-    this.padding?.pad(e);
-    this.core(e, byteArrayToNumbers(this.getIV4e()));
+  encrypt(data) {
+    this.padding?.pad(data);
+    this.core(data, byteArrayToNumbers(this.getIV4e()));
   }
-  decrypt(e) {
-    this.core(e, byteArrayToNumbers(this.getIV4d()));
-    this.padding?.unpad(e);
+  decrypt(data) {
+    this.core(data, byteArrayToNumbers(this.getIV4d()));
+    this.padding?.unpad(data);
   }
   toString() {
     return `${this.key?.toString() ?? ""}-ctr`;
   }
-  core(e, t) {
-    let r = byteArrayToNumbers(e);
-    let a = t.slice();
-    for (let i = 0; i < r.length; i += this.blockSize) {
-      let o = toByteArray(a);
-      this.key?.encrypt(o);
-      let d = byteArrayToNumbers(o);
-      for (let c = 0; c < this.blockSize && i + c < r.length; c++) r[i + c] = (r[i + c] ?? 0) ^ (d[c] ?? 0);
-      incrementCounterBlock(a);
+  core(data, iv) {
+    let numbers = byteArrayToNumbers(data);
+    let counter = iv.slice();
+    for (let i = 0; i < numbers.length; i += this.blockSize) {
+      let block = toByteArray(counter);
+      this.key?.encrypt(block);
+      let keystream = byteArrayToNumbers(block);
+      for (let c = 0; c < this.blockSize && i + c < numbers.length; c++)
+        numbers[i + c] = (numbers[i + c] ?? 0) ^ (keystream[c] ?? 0);
+      incrementCounterBlock(counter);
     }
-    replaceBytes(e, r);
-    e.position = 0;
+    replaceBytes(data, numbers);
+    data.position = 0;
   }
 };

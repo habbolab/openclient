@@ -105,28 +105,31 @@ var InfoStandWidget = class InfoStandWidget extends RoomWidgetBase {
   get rentableBotData() {
     return this._rentableBotData;
   }
-  getXmlWindow(e) {
-    let t = null;
+  getXmlWindow(assetName) {
+    let xmlWindow = null;
     try {
-      let assetByName = this.assets?.getAssetByName(e) ?? null;
-      t = this.windowManager?.buildFromXML(assetByName?.content);
+      let assetByName = this.assets?.getAssetByName(assetName) ?? null;
+      xmlWindow = this.windowManager?.buildFromXML(assetByName?.content);
     } catch (error) {}
-    return t;
+    return xmlWindow;
   }
-  favouriteGroupUpdated(e, t, r, a) {
+  favouriteGroupUpdated(userRoomId, groupId, r, groupName) {
     if (
-      !(this.userData.userRoomId !== e || !this.mainContainer.findChildByName(InfoStandWidget.USER_VIEW)?.visible) &&
-      (this._userView?.clearGroupBadge(), t !== -1)
+      !(
+        this.userData.userRoomId !== userRoomId ||
+        !this.mainContainer.findChildByName(InfoStandWidget.USER_VIEW)?.visible
+      ) &&
+      (this._userView?.clearGroupBadge(), groupId !== -1)
     ) {
-      let groupBadgeId = this.handlerContainer?.sessionDataManager?.getGroupBadgeId(t) ?? "";
-      this.userData.groupId = t;
+      let groupBadgeId = this.handlerContainer?.sessionDataManager?.getGroupBadgeId(groupId) ?? "";
+      this.userData.groupId = groupId;
       this.userData.groupBadgeId = groupBadgeId;
-      this.userData.groupName = a;
+      this.userData.groupName = groupName;
       this._userView?.setGroupBadge(groupBadgeId);
     }
   }
-  setRelationshipStatus(e, map) {
-    if (this._userData.userId === e) {
+  setRelationshipStatus(userId, map) {
+    if (this._userData.userId === userId) {
       this._userView?.setRelationshipStatuses(map);
     }
   }
@@ -206,56 +209,56 @@ var InfoStandWidget = class InfoStandWidget extends RoomWidgetBase {
       super.unregisterUpdateEvents(eventDispatcher);
     }
   }
-  updateUserData(e, t, r, a, s, o = -1) {
-    if (e === this.userData.userId) {
-      this.userData.badgesRank = o;
+  updateUserData(userId, figure, achievementScore, motto, editable, badgesRank = -1) {
+    if (userId === this.userData.userId) {
+      this.userData.badgesRank = badgesRank;
       if (this.userData.isBot()) {
-        this._botView?.setFigure(t);
+        this._botView?.setFigure(figure);
       } else {
-        this._userView?.setFigure(t);
-        this._userView?.setMotto(a, s);
+        this._userView?.setFigure(figure);
+        this._userView?.setMotto(motto, editable);
         this._userView?.updateWornCollectibles(this.userData.userRoomId);
         if (this.isActivityDisplayEnabled && this._userView) {
-          this._userView.achievementScore = r;
+          this._userView.achievementScore = achievementScore;
         }
         if (this._userView) {
-          this._userView.badgesRank = o;
+          this._userView.badgesRank = badgesRank;
         }
       }
     }
   }
-  refreshBadges(e, t = null) {
-    if (e !== this.userData.userId) return;
-    let r = t ?? [];
-    if (this.areSelectedBadgesEqual(this.userData.selectedBadges, r)) return;
-    let badgeCodesFromSelectedBadges = this.getBadgeCodesFromSelectedBadges(r);
+  refreshBadges(userId, newSelectedBadges = null) {
+    if (userId !== this.userData.userId) return;
+    let selectedBadges = newSelectedBadges ?? [];
+    if (this.areSelectedBadgesEqual(this.userData.selectedBadges, selectedBadges)) return;
+    let badgeCodesFromSelectedBadges = this.getBadgeCodesFromSelectedBadges(selectedBadges);
     this.userData.badges = badgeCodesFromSelectedBadges;
-    this.userData.selectedBadges = r;
+    this.userData.selectedBadges = selectedBadges;
     if (this.userData.isBot()) {
       this._botView?.updateBadges(this.userData.badges);
     } else {
       this._userView?.updateBadges(this.userData.badges, this.userData.selectedBadges, true);
     }
   }
-  refreshBadge(e) {
-    let badgeSlot = this.userData.getBadgeSlot(e);
+  refreshBadge(badgeCode) {
+    let badgeSlot = this.userData.getBadgeSlot(badgeCode);
     if (badgeSlot >= 0) {
       let selectedBadge = this.userData.getSelectedBadge(badgeSlot);
       if (this.userData.isBot()) {
-        this._botView?.setBadge(badgeSlot, e);
+        this._botView?.setBadge(badgeSlot, badgeCode);
       } else {
-        this._userView?.setBadge(badgeSlot, e, selectedBadge);
+        this._userView?.setBadge(badgeSlot, badgeCode, selectedBadge);
       }
       return;
     }
-    if (e === this.userData.groupBadgeId) {
-      this._userView?.setGroupBadge(e);
+    if (badgeCode === this.userData.groupBadgeId) {
+      this._userView?.setGroupBadge(badgeCode);
     }
   }
   requestItemToMover() {
     let roomEngine = this.handlerContainer?.roomEngine ?? null;
     if (roomEngine == null) return;
-    let t = null;
+    let stuffData = null;
     this._placementExtraParam = this.furniData.extraParam;
     let roomSession = this.handlerContainer.roomSession;
     if (this.furniData.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE && roomSession != null) {
@@ -263,17 +266,17 @@ var InfoStandWidget = class InfoStandWidget extends RoomWidgetBase {
       if (roomObject != null) {
         let number = roomObject.getModel().getNumber(RoomObjectVariableEnum.FURNITURE_RECOLORABLE_COLOR);
         if (!isNaN(number)) {
-          let o = number >>> 0;
-          let d = String((o >> 16) & 255);
-          let c = String((o >> 8) & 255);
-          let f = String(o & 255);
-          this._placementExtraParam = [d, c, f].join(",");
+          let color = number >>> 0;
+          let red = String((color >> 16) & 255);
+          let green = String((color >> 8) & 255);
+          let blue = String(color & 255);
+          this._placementExtraParam = [red, green, blue].join(",");
           let stringToStringMap = roomObject.getModel().getStringToStringMap(RoomObjectVariableEnum.FURNITURE_DATA);
-          let b = stringToStringMap != null ? stringToStringMap.clone() : new HabboMap();
-          b.add("r", d);
-          b.add("g", c);
-          b.add("b", f);
-          t = new MapStuffData(b);
+          let stuffMap = stringToStringMap != null ? stringToStringMap.clone() : new HabboMap();
+          stuffMap.add("r", red);
+          stuffMap.add("g", green);
+          stuffMap.add("b", blue);
+          stuffData = new MapStuffData(stuffMap);
         }
       }
     }
@@ -283,25 +286,26 @@ var InfoStandWidget = class InfoStandWidget extends RoomWidgetBase {
       this.furniData.category,
       this.furniData.classId,
       this._placementExtraParam,
-      t,
+      stuffData,
       -1,
       -1,
       null,
       true,
     );
   }
-  setObjectData(e) {
-    this._handler?.setObjectData?.(e);
+  setObjectData(objectData) {
+    this._handler?.setObjectData?.(objectData);
   }
-  openTeleportRelink(e) {
+  openTeleportRelink(furniId) {
     let handlerContainer = this.handlerContainer;
     let roomId = handlerContainer?.roomSession?.roomId;
     let connection = handlerContainer?.connection;
     if (handlerContainer == null || connection == null || roomId == null || this.openRecolor?.isOpen) return;
     let roomObject =
-      handlerContainer.roomEngine?.getRoomObject(roomId, e, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE) ?? null;
+      handlerContainer.roomEngine?.getRoomObject(roomId, furniId, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE) ??
+      null;
     if (TeleportRelinkView.getRelinkableName(handlerContainer, roomObject) == null) return;
-    let teleportRelinkView = new TeleportRelinkView(this, handlerContainer, connection, roomId, e);
+    let teleportRelinkView = new TeleportRelinkView(this, handlerContainer, connection, roomId, furniId);
     this.openRecolor = teleportRelinkView.open() ? teleportRelinkView : null;
   }
   openPetRename() {
@@ -314,11 +318,11 @@ var InfoStandWidget = class InfoStandWidget extends RoomWidgetBase {
       (petData.type === PetTypeEnum.MONSTERPLANT && petData.canRevive)
     )
       return;
-    let r = petData.id;
-    let petRenameView = new PetRenameView(this, connection, r, petData.name, () => {
-      if (this._petView?.window?.visible && this.petData.id === r) {
+    let petId = petData.id;
+    let petRenameView = new PetRenameView(this, connection, petId, petData.name, () => {
+      if (this._petView?.window?.visible && this.petData.id === petId) {
         this.messageListener?.processWidgetMessage(
-          new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.REQUEST_PET_UPDATE, r),
+          new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.REQUEST_PET_UPDATE, petId),
         );
       }
     });
@@ -336,10 +340,10 @@ var InfoStandWidget = class InfoStandWidget extends RoomWidgetBase {
   refreshContainer() {
     let mainContainer = this.mainContainer;
     for (let i = 0; i < mainContainer.numChildren; i++) {
-      let r = mainContainer.getChildAt(i);
-      if (r?.visible) {
-        mainContainer.width = r.width;
-        mainContainer.height = r.height;
+      let child = mainContainer.getChildAt(i);
+      if (child?.visible) {
+        mainContainer.width = child.width;
+        mainContainer.height = child.height;
       }
     }
   }
@@ -347,7 +351,7 @@ var InfoStandWidget = class InfoStandWidget extends RoomWidgetBase {
     this.close();
     super.release();
   }
-  onUpdateTimer = __name((e) => {
+  onUpdateTimer = __name((event) => {
     if (this._petView != null) {
       this.messageListener?.processWidgetMessage(
         new RoomWidgetUserActionMessage(
@@ -357,112 +361,126 @@ var InfoStandWidget = class InfoStandWidget extends RoomWidgetBase {
       );
     }
   }, "onUpdateTimer");
-  onUserInfo = __name((e) => {
-    let t = (this._userView?.window?.visible ?? false) && this._userData.userId === e.webID;
+  onUserInfo = __name((event) => {
+    let isCurrentUser = (this._userView?.window?.visible ?? false) && this._userData.userId === event.webID;
     let badges = this.userData.badges;
     let selectedBadges = this.userData.selectedBadges;
-    let s = this.shouldPreserveDisplayedBadges(t, badges, selectedBadges, e.badges, e.selectedBadges);
-    let o = this.shouldPlayGlowForUserInfo(t, badges, selectedBadges, e.badges, e.selectedBadges);
-    this.userData.setData(e);
-    if (s) {
+    let preserveBadges = this.shouldPreserveDisplayedBadges(
+      isCurrentUser,
+      badges,
+      selectedBadges,
+      event.badges,
+      event.selectedBadges,
+    );
+    let playGlowEffect = this.shouldPlayGlowForUserInfo(
+      isCurrentUser,
+      badges,
+      selectedBadges,
+      event.badges,
+      event.selectedBadges,
+    );
+    this.userData.setData(event);
+    if (preserveBadges) {
       this.userData.badges = badges;
       this.userData.selectedBadges = selectedBadges;
     }
-    !this.handlerContainer?.sessionDataManager?.isBlocked(e.webID) &&
-      (this._userView?.update(e, o, s), this.selectView(InfoStandWidget.USER_VIEW), this._periodicUpdateTimer?.stop());
+    !this.handlerContainer?.sessionDataManager?.isBlocked(event.webID) &&
+      (this._userView?.update(event, playGlowEffect, preserveBadges),
+      this.selectView(InfoStandWidget.USER_VIEW),
+      this._periodicUpdateTimer?.stop());
   }, "onUserInfo");
-  onBotInfo = __name((e) => {
-    this.userData.setData(e);
-    this._botView?.update(e);
+  onBotInfo = __name((event) => {
+    this.userData.setData(event);
+    this._botView?.update(event);
     this.selectView(InfoStandWidget.BOT_VIEW);
     this._periodicUpdateTimer?.stop();
   }, "onBotInfo");
-  onRentableBotInfo = __name((e) => {
-    this.rentableBotData.setData(e);
-    this._rentableBotView?.update(e);
+  onRentableBotInfo = __name((event) => {
+    this.rentableBotData.setData(event);
+    this._rentableBotView?.update(event);
     this.selectView(InfoStandWidget.RENTABLE_BOT_VIEW);
     this._periodicUpdateTimer?.stop();
   }, "onRentableBotInfo");
-  onFurniInfo = __name((e) => {
-    this.furniData.setData(e);
-    if (e.extraParam === RoomWidgetInfostandExtraParamEnum.INFOSTAND_EXTRAPARAM_JUKEBOX) {
-      this._jukeboxView?.update(e);
+  onFurniInfo = __name((event) => {
+    this.furniData.setData(event);
+    if (event.extraParam === RoomWidgetInfostandExtraParamEnum.INFOSTAND_EXTRAPARAM_JUKEBOX) {
+      this._jukeboxView?.update(event);
       this.selectView(InfoStandWidget.JUKEBOX_VIEW);
     } else {
-      if (e.extraParam?.indexOf(RoomWidgetInfostandExtraParamEnum.INFOSTAND_EXTRAPARAM_SONGDISK) !== -1) {
-        this._songDiskView?.update(e);
+      if (event.extraParam?.indexOf(RoomWidgetInfostandExtraParamEnum.INFOSTAND_EXTRAPARAM_SONGDISK) !== -1) {
+        this._songDiskView?.update(event);
         this.selectView(InfoStandWidget.SONGDISK_VIEW);
       } else {
-        if (e.extraParam?.indexOf(RoomWidgetInfostandExtraParamEnum.INFOSTAND_EXTRAPARAM_CRACKABLE_FURNI) !== -1) {
-          this._crackableFurniView?.update(e);
+        if (event.extraParam?.indexOf(RoomWidgetInfostandExtraParamEnum.INFOSTAND_EXTRAPARAM_CRACKABLE_FURNI) !== -1) {
+          this._crackableFurniView?.update(event);
           this.selectView(InfoStandWidget.CRACKABLE_FURNI_VIEW);
         } else {
-          this._furniView?.update(e);
+          this._furniView?.update(event);
           this.selectView(InfoStandWidget.FURNI_VIEW);
         }
       }
     }
     this._periodicUpdateTimer?.stop();
   }, "onFurniInfo");
-  onPetInfo = __name((e) => {
-    this.petData.setData(e);
-    this.userData.petRespectLeft = e.petRespectLeft;
+  onPetInfo = __name((event) => {
+    this.petData.setData(event);
+    this.userData.petRespectLeft = event.petRespectLeft;
     this._petView?.update(this.petData);
     this.selectView(InfoStandWidget.PET_VIEW);
     this._periodicUpdateTimer?.start();
   }, "onPetInfo");
-  onPetFigureUpdate = __name((e) => {
-    this._petView?.updateImage(e.petId, e.image);
+  onPetFigureUpdate = __name((event) => {
+    this._petView?.updateImage(event.petId, event.image);
   }, "onPetFigureUpdate");
-  onPetCommands = __name((e) => {
-    let t = e.allCommands.slice();
-    let r = e.enabledCommands.slice();
+  onPetCommands = __name((event) => {
+    let allCommands = event.allCommands.slice();
+    let enabledCommands = event.enabledCommands.slice();
     if (
       (this.petData.type === PetTypeEnum.DOG && !(this._config?.getBoolean("nest.breeding.dog.enabled") ?? false)) ||
       (this.petData.type === PetTypeEnum.CAT && !(this._config?.getBoolean("nest.breeding.cat.enabled") ?? false)) ||
       (this.petData.type === PetTypeEnum.PIG && !(this._config?.getBoolean("nest.breeding.pig.enabled") ?? false))
     ) {
-      let index = t.indexOf(46);
+      let index = allCommands.indexOf(46);
       if (index !== -1) {
-        t.splice(index, 1);
+        allCommands.splice(index, 1);
       }
-      let index2 = r.indexOf(46);
+      let index2 = enabledCommands.indexOf(46);
       if (index2 !== -1) {
-        r.splice(index2, 1);
+        enabledCommands.splice(index2, 1);
       }
     }
-    this._petView?.updateEnabledTrainingCommands(e.id, new CommandConfiguration(t, r));
+    this._petView?.updateEnabledTrainingCommands(event.id, new CommandConfiguration(allCommands, enabledCommands));
   }, "onPetCommands");
-  onOpenPetTraining = __name((e) => {
+  onOpenPetTraining = __name((event) => {
     this._petView?.openTrainView();
   }, "onOpenPetTraining");
-  onClosePetTraining = __name((e) => {
+  onClosePetTraining = __name((event) => {
     this._petView?.closeTrainView();
   }, "onClosePetTraining");
-  onRoomObjectPlaced = __name((e) => {
-    if (!(e.placementSource !== RoomObjectPlacementSource.INFO_STAND || !e.placedInRoom)) {
-      switch (e.category) {
+  onRoomObjectPlaced = __name((event) => {
+    if (!(event.placementSource !== RoomObjectPlacementSource.INFO_STAND || !event.placedInRoom)) {
+      switch (event.category) {
         case RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE:
-          if (!e.placedOnFloor) return;
+          if (!event.placedOnFloor) return;
           this.handlerContainer?.connection?.send(
             new BuildersClubPlaceRoomItemMessageComposer(
               InfoStandWidget.PLACEMENT_PAGE_ID,
               this.furniData.bcOfferId,
               this._placementExtraParam,
-              e.x,
-              e.y,
-              e.direction,
+              event.x,
+              event.y,
+              event.direction,
             ),
           );
           break;
         case RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM:
-          if (!e.placedOnWall) return;
+          if (!event.placedOnWall) return;
           this.handlerContainer?.connection?.send(
             new BuildersClubPlaceWallItemMessageComposer(
               InfoStandWidget.PLACEMENT_PAGE_ID,
               this.furniData.bcOfferId,
               this._placementExtraParam,
-              e.wallLocation,
+              event.wallLocation,
             ),
           );
           break;
@@ -472,50 +490,50 @@ var InfoStandWidget = class InfoStandWidget extends RoomWidgetBase {
       this.requestItemToMover();
     }
   }, "onRoomObjectPlaced");
-  onRoomObjectSelected = __name((e) => {
+  onRoomObjectSelected = __name((event) => {
     let roomWidgetRoomObjectMessage = new RoomWidgetRoomObjectMessage(
       RoomWidgetRoomObjectMessage.GET_OBJECT_INFO,
-      e.id,
-      e.category,
+      event.id,
+      event.category,
     );
     this.messageListener?.processWidgetMessage(roomWidgetRoomObjectMessage);
   }, "onRoomObjectSelected");
-  onRoomObjectRemoved = __name((e) => {
-    if (e.type === RoomWidgetRoomObjectUpdateEvent.FURNI_REMOVED) {
-      this._recolorController?.onFurnitureRemoved(e.id, e.category);
+  onRoomObjectRemoved = __name((event) => {
+    if (event.type === RoomWidgetRoomObjectUpdateEvent.FURNI_REMOVED) {
+      this._recolorController?.onFurnitureRemoved(event.id, event.category);
     }
-    let t = false;
-    switch (e.type) {
+    let shouldClose = false;
+    switch (event.type) {
       case RoomWidgetRoomObjectUpdateEvent.FURNI_REMOVED:
-        t = e.id === this._furniData.id;
+        shouldClose = event.id === this._furniData.id;
         break;
       case RoomWidgetRoomObjectUpdateEvent.USER_REMOVED:
         if (this._userView?.window?.visible) {
-          t = e.id === this._userData.userRoomId;
+          shouldClose = event.id === this._userData.userRoomId;
           break;
         }
         if (this._petView?.window?.visible) {
-          t = e.id === this._petData.roomIndex;
+          shouldClose = event.id === this._petData.roomIndex;
           break;
         }
         if (this._botView?.window?.visible) {
-          t = e.id === this._userData.userRoomId;
+          shouldClose = event.id === this._userData.userRoomId;
           break;
         }
         if (this._rentableBotView?.window?.visible) {
-          t = e.id === this._rentableBotData.userRoomId;
+          shouldClose = event.id === this._rentableBotData.userRoomId;
         }
         break;
     }
-    if (t) {
+    if (shouldClose) {
       this.close();
     }
   }, "onRoomObjectRemoved");
-  onSongUpdate = __name((e) => {
-    this._jukeboxView?.updateSongInfo(e);
-    this._songDiskView?.updateSongInfo(e);
+  onSongUpdate = __name((event) => {
+    this._jukeboxView?.updateSongInfo(event);
+    this._songDiskView?.updateSongInfo(event);
   }, "onSongUpdate");
-  onClose = __name((e) => {
+  onClose = __name((event) => {
     this.close();
     this._periodicUpdateTimer?.stop();
   }, "onClose");
@@ -525,15 +543,15 @@ var InfoStandWidget = class InfoStandWidget extends RoomWidgetBase {
     let mainContainer = this._mainContainer;
     if (mainContainer != null)
       for (let i = 0; i < mainContainer.numChildren; i++) {
-        let r = mainContainer.getChildAt(i);
-        if (r != null) {
-          r.visible = false;
+        let child = mainContainer.getChildAt(i);
+        if (child != null) {
+          child.visible = false;
         }
       }
   }
-  selectView(e) {
+  selectView(viewName) {
     this.hideChildren();
-    let childByName = this.mainContainer.getChildByName(e);
+    let childByName = this.mainContainer.getChildByName(viewName);
     if (childByName != null) {
       childByName.visible = true;
       this.mainContainer.visible = true;
@@ -541,64 +559,72 @@ var InfoStandWidget = class InfoStandWidget extends RoomWidgetBase {
       this.mainContainer.height = childByName.height;
     }
   }
-  getBadgeCodesFromSelectedBadges(e) {
-    let t = [];
-    for (let r of e ?? [])
-      if (!(r == null || r.slotIndex < 0)) {
-        t[r.slotIndex] = r.badgeCode;
+  getBadgeCodesFromSelectedBadges(selectedBadges) {
+    let badgeCodes = [];
+    for (let selectedBadge of selectedBadges ?? [])
+      if (!(selectedBadge == null || selectedBadge.slotIndex < 0)) {
+        badgeCodes[selectedBadge.slotIndex] = selectedBadge.badgeCode;
       }
-    return t;
+    return badgeCodes;
   }
-  shouldPreserveDisplayedBadges(e, t, r, a, s) {
-    return e
-      ? this.hasSelectedBadges(r) && !this.hasSelectedBadges(s)
+  shouldPreserveDisplayedBadges(isCurrentUser, badges, selectedBadges, newBadges, newSelectedBadges) {
+    return isCurrentUser
+      ? this.hasSelectedBadges(selectedBadges) && !this.hasSelectedBadges(newSelectedBadges)
         ? true
-        : this.areDisplayedBadgesEqual(t, r, a, s)
+        : this.areDisplayedBadgesEqual(badges, selectedBadges, newBadges, newSelectedBadges)
       : false;
   }
-  shouldPlayGlowForUserInfo(e, t, r, a, s) {
-    return e
-      ? this.hasSelectedBadges(r) && !this.hasSelectedBadges(s)
+  shouldPlayGlowForUserInfo(isCurrentUser, badges, selectedBadges, newBadges, newSelectedBadges) {
+    return isCurrentUser
+      ? this.hasSelectedBadges(selectedBadges) && !this.hasSelectedBadges(newSelectedBadges)
         ? false
-        : !this.areDisplayedBadgesEqual(t, r, a, s)
+        : !this.areDisplayedBadgesEqual(badges, selectedBadges, newBadges, newSelectedBadges)
       : true;
   }
-  areDisplayedBadgesEqual(e, t, r, a) {
-    let s = this.hasSelectedBadges(t);
-    let o = this.hasSelectedBadges(a);
-    return s || o ? s && o && this.areSelectedBadgesEqual(t, a) : this.areBadgeCodesEqual(e, r);
+  areDisplayedBadgesEqual(badges, selectedBadges, newBadges, newSelectedBadges) {
+    let hasSelected = this.hasSelectedBadges(selectedBadges);
+    let newHasSelected = this.hasSelectedBadges(newSelectedBadges);
+    return hasSelected || newHasSelected
+      ? hasSelected && newHasSelected && this.areSelectedBadgesEqual(selectedBadges, newSelectedBadges)
+      : this.areBadgeCodesEqual(badges, newBadges);
   }
-  hasSelectedBadges(e) {
-    return e != null && e.length > 0;
+  hasSelectedBadges(selectedBadges) {
+    return selectedBadges != null && selectedBadges.length > 0;
   }
-  areBadgeCodesEqual(e, t) {
-    let r = e ?? [];
-    let a = t ?? [];
-    if (r.length !== a.length) return false;
-    for (let i = 0; i < r.length; i++) if (r[i] !== a[i]) return false;
+  areBadgeCodesEqual(badgeCodes, otherBadgeCodes) {
+    let codes = badgeCodes ?? [];
+    let otherCodes = otherBadgeCodes ?? [];
+    if (codes.length !== otherCodes.length) return false;
+    for (let i = 0; i < codes.length; i++) if (codes[i] !== otherCodes[i]) return false;
     return true;
   }
-  areSelectedBadgesEqual(e, t) {
-    let r = e ?? [];
-    let a = t ?? [];
-    if (r.length !== a.length) return false;
+  areSelectedBadgesEqual(selectedBadges, otherSelectedBadges) {
+    let badges = selectedBadges ?? [];
+    let otherBadges = otherSelectedBadges ?? [];
+    if (badges.length !== otherBadges.length) return false;
     for (let i = 0; i < 5; i++)
-      if (!this.areSelectedBadgeEntriesEqual(this.getSelectedBadgeBySlot(r, i), this.getSelectedBadgeBySlot(a, i)))
+      if (
+        !this.areSelectedBadgeEntriesEqual(
+          this.getSelectedBadgeBySlot(badges, i),
+          this.getSelectedBadgeBySlot(otherBadges, i),
+        )
+      )
         return false;
     return true;
   }
-  areSelectedBadgeEntriesEqual(e, t) {
-    return e === t
+  areSelectedBadgeEntriesEqual(entry, otherEntry) {
+    return entry === otherEntry
       ? true
-      : e == null || t == null
+      : entry == null || otherEntry == null
         ? false
-        : e.slotIndex === t.slotIndex &&
-          e.badgeCode === t.badgeCode &&
-          e.ownerCount === t.ownerCount &&
-          e.badgeRarityId === t.badgeRarityId;
+        : entry.slotIndex === otherEntry.slotIndex &&
+          entry.badgeCode === otherEntry.badgeCode &&
+          entry.ownerCount === otherEntry.ownerCount &&
+          entry.badgeRarityId === otherEntry.badgeRarityId;
   }
-  getSelectedBadgeBySlot(e, t) {
-    for (let r of e ?? []) if (r instanceof SelectedBadgeData && r.slotIndex === t) return r;
+  getSelectedBadgeBySlot(selectedBadges, slotIndex) {
+    for (let selectedBadge of selectedBadges ?? [])
+      if (selectedBadge instanceof SelectedBadgeData && selectedBadge.slotIndex === slotIndex) return selectedBadge;
     return null;
   }
 };

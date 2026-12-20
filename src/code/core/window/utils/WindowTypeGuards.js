@@ -2,106 +2,118 @@ var WindowTypeGuards = class WindowTypeGuards {
   static {
     __name(this, "WindowTypeGuards");
   }
-  static isWindow(e) {
-    if (e == null) return false;
-    let t = e;
-    return typeof t.dispose == "function" && typeof t.name == "string";
+  static isWindow(candidate) {
+    if (candidate == null) return false;
+    let windowLike = candidate;
+    return typeof windowLike.dispose == "function" && typeof windowLike.name == "string";
   }
-  static isWindowContainer(e) {
-    if (e == null) return false;
-    let t = e;
-    return typeof t.addChild == "function" && typeof t.getChildAt == "function" && typeof t.numChildren == "number";
-  }
-  static isTextWindow(e) {
-    return e != null && "text" in e;
-  }
-  static isLabelWindow(e) {
-    return WindowTypeGuards.isTextWindow(e);
-  }
-  static isTextFieldWindow(e) {
-    if (e == null) return false;
-    let t = e;
-    return typeof t.setSelection == "function" && "text" in t;
-  }
-  static isItemListWindow(e) {
-    if (e == null) return false;
-    let t = e;
+  static isWindowContainer(candidate) {
+    if (candidate == null) return false;
+    let windowLike = candidate;
     return (
-      typeof t.addListItem == "function" &&
-      typeof t.getListItemAt == "function" &&
-      typeof t.removeListItemAt == "function"
+      typeof windowLike.addChild == "function" &&
+      typeof windowLike.getChildAt == "function" &&
+      typeof windowLike.numChildren == "number"
     );
   }
-  static isItemGridWindow(e) {
-    if (e == null) return false;
-    let t = e;
+  static isTextWindow(candidate) {
+    return candidate != null && "text" in candidate;
+  }
+  static isLabelWindow(candidate) {
+    return WindowTypeGuards.isTextWindow(candidate);
+  }
+  static isTextFieldWindow(candidate) {
+    if (candidate == null) return false;
+    let windowLike = candidate;
+    return typeof windowLike.setSelection == "function" && "text" in windowLike;
+  }
+  static isItemListWindow(candidate) {
+    if (candidate == null) return false;
+    let windowLike = candidate;
     return (
-      typeof t.addGridItem == "function" &&
-      typeof t.getGridItemAt == "function" &&
-      typeof t.removeGridItemAt == "function"
+      typeof windowLike.addListItem == "function" &&
+      typeof windowLike.getListItemAt == "function" &&
+      typeof windowLike.removeListItemAt == "function"
     );
   }
-  static isScrollableItemListWindow(e) {
-    return WindowTypeGuards.isItemListWindow(e) && "autoHideScrollBar" in e;
-  }
-  static isDropMenuWindow(e) {
-    if (e == null) return false;
-    let t = e;
+  static isItemGridWindow(candidate) {
+    if (candidate == null) return false;
+    let windowLike = candidate;
     return (
-      typeof t.populate == "function" && typeof t.enumerateSelection == "function" && typeof t.openMenu == "function"
+      typeof windowLike.addGridItem == "function" &&
+      typeof windowLike.getGridItemAt == "function" &&
+      typeof windowLike.removeGridItemAt == "function"
     );
   }
-  static isCheckBoxWindow(e) {
-    if (e == null) return false;
-    let t = e;
+  static isScrollableItemListWindow(candidate) {
+    return WindowTypeGuards.isItemListWindow(candidate) && "autoHideScrollBar" in candidate;
+  }
+  static isDropMenuWindow(candidate) {
+    if (candidate == null) return false;
+    let windowLike = candidate;
     return (
-      t.type === WindowType.WINDOW_TYPE_CHECKBOX && typeof t.select == "function" && typeof t.unselect == "function"
+      typeof windowLike.populate == "function" &&
+      typeof windowLike.enumerateSelection == "function" &&
+      typeof windowLike.openMenu == "function"
     );
   }
-  static isEnableableWindow(e) {
-    return e != null && typeof e.enable == "function";
+  static isCheckBoxWindow(candidate) {
+    if (candidate == null) return false;
+    let windowLike = candidate;
+    return (
+      windowLike.type === WindowType.WINDOW_TYPE_CHECKBOX &&
+      typeof windowLike.select == "function" &&
+      typeof windowLike.unselect == "function"
+    );
   }
-  static isSelectableWindow(e) {
-    if (e == null) return false;
-    let t = e;
-    return typeof t.select == "function" && typeof t.unselect == "function" && typeof t.selector < "u";
+  static isEnableableWindow(candidate) {
+    return candidate != null && typeof candidate.enable == "function";
   }
-  static isSelectorWindow(e) {
-    if (e == null) return false;
-    let t = e;
-    return typeof t.getSelected == "function" && typeof t.setSelected == "function";
+  static isSelectableWindow(candidate) {
+    if (candidate == null) return false;
+    let windowLike = candidate;
+    return (
+      typeof windowLike.select == "function" &&
+      typeof windowLike.unselect == "function" &&
+      typeof windowLike.selector < "u"
+    );
   }
-  static isTabContextWindow(e) {
-    if (e == null) return false;
-    let t = e;
-    return typeof t.getTabItemAt == "function" && typeof t.removeTabItem == "function";
+  static isSelectorWindow(candidate) {
+    if (candidate == null) return false;
+    let windowLike = candidate;
+    return typeof windowLike.getSelected == "function" && typeof windowLike.setSelected == "function";
   }
-  static isRegionWindow(e) {
-    if (e == null) return false;
-    let t = e;
-    return typeof t.addChild == "function" && typeof t.addEventListener == "function";
+  static isTabContextWindow(candidate) {
+    if (candidate == null) return false;
+    let windowLike = candidate;
+    return typeof windowLike.getTabItemAt == "function" && typeof windowLike.removeTabItem == "function";
   }
-  static isWidgetWindow(e) {
-    return e != null && "widget" in e;
+  static isRegionWindow(candidate) {
+    if (candidate == null) return false;
+    let windowLike = candidate;
+    return typeof windowLike.addChild == "function" && typeof windowLike.addEventListener == "function";
   }
-  static isFrameController(e) {
-    return e != null && "helpPage" in e;
+  static isWidgetWindow(candidate) {
+    return candidate != null && "widget" in candidate;
   }
-  static isHeaderWindow(e) {
-    if (e == null) return false;
-    let t = e;
-    return "title" in t && "controls" in t;
+  static isFrameController(candidate) {
+    return candidate != null && "helpPage" in candidate;
   }
-  static hasBackgroundProperty(e) {
-    return e != null && "background" in e;
+  static isHeaderWindow(candidate) {
+    if (candidate == null) return false;
+    let windowLike = candidate;
+    return "title" in windowLike && "controls" in windowLike;
   }
-  static isBitmapWrapperWindow(e) {
-    return e != null && "bitmap" in e;
+  static hasBackgroundProperty(candidate) {
+    return candidate != null && "background" in candidate;
   }
-  static isStaticBitmapWrapperWindow(e) {
-    return e != null && "assetUri" in e;
+  static isBitmapWrapperWindow(candidate) {
+    return candidate != null && "bitmap" in candidate;
   }
-  static hasStyleProperty(e) {
-    return e != null && "style" in e;
+  static isStaticBitmapWrapperWindow(candidate) {
+    return candidate != null && "assetUri" in candidate;
+  }
+  static hasStyleProperty(candidate) {
+    return candidate != null && "style" in candidate;
   }
 };

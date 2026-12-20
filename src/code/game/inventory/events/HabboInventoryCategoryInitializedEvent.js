@@ -4,8 +4,8 @@ var HabboInventoryCategoryInitializedEvent = class HabboInventoryCategoryInitial
   }
   static HABBO_INVENTORY_CATEGORY_INITIALIZED = "HABBO_INVENTORY_CATEGORY_INITIALIZED";
   _category;
-  constructor(category, t = false, r = false) {
-    super(HabboInventoryCategoryInitializedEvent.HABBO_INVENTORY_CATEGORY_INITIALIZED, t, r);
+  constructor(category, bubbles = false, cancelable = false) {
+    super(HabboInventoryCategoryInitializedEvent.HABBO_INVENTORY_CATEGORY_INITIALIZED, bubbles, cancelable);
     this._category = category;
   }
   get category() {

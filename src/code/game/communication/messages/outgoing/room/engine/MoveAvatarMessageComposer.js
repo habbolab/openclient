@@ -2,9 +2,9 @@ var MoveAvatarMessageComposer = class {
   static {
     __name(this, "MoveAvatarMessageComposer");
   }
-  constructor(e, t) {
-    this._x = e;
-    this._y = t;
+  constructor(x, y) {
+    this._x = x;
+    this._y = y;
   }
   getMessageArray() {
     return [this._x, this._y];

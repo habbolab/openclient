@@ -15,8 +15,8 @@ var GuildSettingsCtrl = class GuildSettingsCtrl {
   _rbTypeExclusive = null;
   _rbTypePrivate = null;
   _cbMemberRights = null;
-  prepare(e) {
-    let childByName = e.findChildByName("step_cont_5");
+  prepare(window) {
+    let childByName = window.findChildByName("step_cont_5");
     if (childByName != null) {
       this._guildSelector = childByName.findChildByName("group_type_selector");
       this._rbTypeRegular = childByName.findChildByName("rb_type_regular");
@@ -81,27 +81,27 @@ var GuildSettingsCtrl = class GuildSettingsCtrl {
   get isInitialized() {
     return this._data != null;
   }
-  onRegularGuildType = __name((e, t) => {
-    if (e.type === WindowEvent.WINDOW_EVENT_SELECT && this._data != null) {
+  onRegularGuildType = __name((event, target) => {
+    if (event.type === WindowEvent.WINDOW_EVENT_SELECT && this._data != null) {
       this._data.guildType = GuildSettingsCtrl.TYPE_REGULAR;
     }
   }, "onRegularGuildType");
-  onExclusiveGuildType = __name((e, t) => {
-    if (e.type === WindowEvent.WINDOW_EVENT_SELECT && this._data != null) {
+  onExclusiveGuildType = __name((event, target) => {
+    if (event.type === WindowEvent.WINDOW_EVENT_SELECT && this._data != null) {
       this._data.guildType = GuildSettingsCtrl.TYPE_EXCLUSIVE;
     }
   }, "onExclusiveGuildType");
-  onPrivateGuildType = __name((e, t) => {
-    if (e.type === WindowEvent.WINDOW_EVENT_SELECT && this._data != null) {
+  onPrivateGuildType = __name((event, target) => {
+    if (event.type === WindowEvent.WINDOW_EVENT_SELECT && this._data != null) {
       this._data.guildType = GuildSettingsCtrl.TYPE_PRIVATE;
     }
   }, "onPrivateGuildType");
-  onMembersHaveRights = __name((e, t) => {
+  onMembersHaveRights = __name((event, target) => {
     if (this._data != null) {
-      if (e.type === WindowEvent.WINDOW_EVENT_SELECT) {
+      if (event.type === WindowEvent.WINDOW_EVENT_SELECT) {
         this._data.rightsLevel = GuildSettingsCtrl.RIGHTS_MEMBERS;
       }
-      if (e.type === WindowEvent.WINDOW_EVENT_UNSELECT) {
+      if (event.type === WindowEvent.WINDOW_EVENT_UNSELECT) {
         this._data.rightsLevel = GuildSettingsCtrl.RIGHTS_ADMINS;
       }
     }

@@ -126,23 +126,23 @@ var HabboLoginDemoScreen = class HabboLoginDemoScreen extends EventDispatcherWra
     }
   }
   showLoginScreen() {}
-  showRegistrationError(t) {
+  showRegistrationError(errorData) {
     this.showErrorMessage("Registration error");
   }
-  showInvalidLoginError(t) {
+  showInvalidLoginError(errorData) {
     this.showErrorMessage("Invalid login");
   }
-  nameCheckResponse(t, r) {}
+  nameCheckResponse(response, isNameCheck) {}
   showCaptchaError() {
     this.showErrorMessage("Captcha required, please add your IP to Housekeeping property to avoid this.");
   }
-  showAccountError(t) {
+  showAccountError(errorData) {
     this.showErrorMessage("Error with account during login");
   }
   showLoadingScreen() {
     this.dispose();
   }
-  saveLooksError(t) {
+  saveLooksError(errorData) {
     this.showErrorMessage("Save looks error ");
   }
   showTOS() {
@@ -189,17 +189,17 @@ var HabboLoginDemoScreen = class HabboLoginDemoScreen extends EventDispatcherWra
         this.dispatchEvent(new FlashEvent(HabboLoginDemoScreen.AVATAR_SELECTED)),
         true);
   }
-  showSelectAvatar(t) {}
-  showPromoAvatars(t) {}
+  showSelectAvatar(response) {}
+  showPromoAvatars(looks) {}
   showSelectRoom() {}
-  showDisconnectedWithText(t) {
+  showDisconnectedWithText(text) {
     this.showErrorMessage("Hotel is closed");
   }
   showDisconnected(reason, message) {
     this.showErrorMessage(`Disconnected reason: ${message} (${reason})`);
   }
-  getProperty(key, r) {
-    return this._configurationComponent?.getProperty(key, r) ?? "";
+  getProperty(key, defaultValue) {
+    return this._configurationComponent?.getProperty(key, defaultValue) ?? "";
   }
   createCaptchaView() {
     return new DemoCaptchaView();
@@ -281,7 +281,7 @@ var HabboLoginDemoScreen = class HabboLoginDemoScreen extends EventDispatcherWra
       this.onEnvironmentSelected,
     );
   }
-  onEnvironmentSelected = __name((t = null) => {
+  onEnvironmentSelected = __name((event = null) => {
     this.dispatchEvent(new FlashEvent(HabboLoginDemoScreen.ENVIRONMENT_SELECTED));
     this._loginBtn?.disable();
     if (this._loginBtn != null) {
@@ -325,7 +325,7 @@ var HabboLoginDemoScreen = class HabboLoginDemoScreen extends EventDispatcherWra
       this._loginBtn?.disable();
     }
   }, "windowEventProcessor");
-  windowEventProcessorCheckbox = __name((t = null, r = null) => {
+  windowEventProcessorCheckbox = __name((event = null, r = null) => {
     this._loginBtn?.enable();
   }, "windowEventProcessorCheckbox");
   listEventHandler = __name((event, window) => {

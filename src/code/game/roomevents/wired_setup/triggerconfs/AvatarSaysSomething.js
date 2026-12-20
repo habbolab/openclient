@@ -52,7 +52,7 @@ var AvatarSaysSomething = class extends DefaultTriggerConf {
     this._chatTriggerTypeGroup.selected = intParams[1];
     this.onTriggerTypeChange(this._chatTriggerTypeGroup.selected);
   }
-  onTriggerTypeChange = __name((e) => {
-    RoomEventsUtil.disableSection(this._chatInput.window, e === 2);
+  onTriggerTypeChange = __name((triggerType) => {
+    RoomEventsUtil.disableSection(this._chatInput.window, triggerType === 2);
   }, "onTriggerTypeChange");
 };

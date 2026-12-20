@@ -1,14 +1,14 @@
 var LandingViewAvatarImageWidget = class {
   constructor(landingView) {
     this._landingView = landingView;
-    this._userObjectEvent = new UserObjectEvent((t) => {
-      this.onUserObject(t);
+    this._userObjectEvent = new UserObjectEvent((event) => {
+      this.onUserObject(event);
     });
-    this._userChangeMessageEvent = new UserChangeMessageEvent((t) => {
-      this.onUserChange(t);
+    this._userChangeMessageEvent = new UserChangeMessageEvent((event) => {
+      this.onUserChange(event);
     });
-    this._figureUpdateEvent = new FigureUpdateEvent((t) => {
-      this.refreshAvatarInfo(t.figure);
+    this._figureUpdateEvent = new FigureUpdateEvent((event) => {
+      this.refreshAvatarInfo(event.figure);
     });
     this._landingView?.communicationManager?.addHabboConnectionMessageEvent(this._userObjectEvent);
     this._landingView?.communicationManager?.addHabboConnectionMessageEvent(this._userChangeMessageEvent);
@@ -65,14 +65,14 @@ var LandingViewAvatarImageWidget = class {
       this.refreshAvatarInfo(event.figure);
     }
   }
-  _r79016bc6f47884 = __name((e) => {
-    this.refreshAvatarInfo(e.figure);
+  _r79016bc6f47884 = __name((event) => {
+    this.refreshAvatarInfo(event.figure);
   }, "_r79016bc6f47884");
-  refreshAvatarInfo(e = null) {
-    e ??= this._landingView?.sessionDataManager?.figure ?? null;
+  refreshAvatarInfo(figure = null) {
+    figure ??= this._landingView?.sessionDataManager?.figure ?? null;
     let widget = this._hostWidgetWindow?.widget;
-    if (widget != null && e != null) {
-      widget.figure = e;
+    if (widget != null && figure != null) {
+      widget.figure = figure;
     }
   }
 };

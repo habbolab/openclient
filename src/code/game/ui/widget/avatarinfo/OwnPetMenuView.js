@@ -10,8 +10,8 @@ var OwnPetMenuView = class OwnPetMenuView extends AvatarContextInfoButtonView {
   _mode = OwnPetMenuView.MODE_NORMAL;
   _saddleFurnitureData = null;
   _monsterPlantRevivalFurnitureData = null;
-  constructor(e) {
-    super(e);
+  constructor(avatarInfoWidget) {
+    super(avatarInfoWidget);
     this._fadeAfterDelay = false;
   }
   dispose() {
@@ -20,7 +20,7 @@ var OwnPetMenuView = class OwnPetMenuView extends AvatarContextInfoButtonView {
     this._monsterPlantRevivalFurnitureData = null;
     super.dispose();
   }
-  static setup(ownPetMenuView, t, r, a, s, petInfoData = false) {
+  static setup(ownPetMenuView, userId, userName, roomIndex, userType, petInfoData = false) {
     ownPetMenuView._data = petInfoData instanceof PetInfoData ? petInfoData : null;
     let hasFreeSaddle = ownPetMenuView.widget?.hasFreeSaddle ?? false;
     let isRiding = ownPetMenuView.widget?.isRiding ?? false;
@@ -37,7 +37,7 @@ var OwnPetMenuView = class OwnPetMenuView extends AvatarContextInfoButtonView {
         }
       }
     }
-    AvatarContextInfoButtonView.setup(ownPetMenuView, t, r, a, s, false);
+    AvatarContextInfoButtonView.setup(ownPetMenuView, userId, userName, roomIndex, userType, false);
   }
   updateWindow() {
     let widget = this.widget;
@@ -152,9 +152,9 @@ var OwnPetMenuView = class OwnPetMenuView extends AvatarContextInfoButtonView {
               this.showButton("compost");
             }
           } else {
-            let r = Number(data.energy);
+            let energy = Number(data.energy);
             let a = Number(data.energyMax);
-            this.showButton("treat", true, a > 0 ? r / a < 0.98 : false);
+            this.showButton("treat", true, a > 0 ? energy / a < 0.98 : false);
             if (data.level === data.levelMax && data.canBreed) {
               this.showButton("toggle_breeding_permission");
               this.enableCheckbox("toggle_breeding_permission", data.hasBreedingPermission);
@@ -183,117 +183,130 @@ var OwnPetMenuView = class OwnPetMenuView extends AvatarContextInfoButtonView {
   }
   buttonEventProc(windowEvent, windowModel) {
     if (this.disposed || this._window?.disposed !== false || this._data == null) return;
-    let r = false;
-    let a = null;
-    let s;
+    let closeView = false;
+    let message = null;
+    let checkbox;
     if (windowEvent.type === WindowMouseEvent.CLICK) {
       if (windowModel.name === "button")
-        switch (((r = true), windowModel.parent?.name)) {
+        switch (((closeView = true), windowModel.parent?.name)) {
           case "respect":
             this._data.petRespectLeft -= 1;
             this.updateButtons();
-            a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.RESPECT_PET, this.petId);
+            message = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.RESPECT_PET, this.petId);
             break;
           case "treat":
-            a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.TREAT_PET, this.petId);
+            message = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.TREAT_PET, this.petId);
             break;
           case "pass_handitem":
-            a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.GIVE_CARRY_ITEM_TO_PET, this.petId);
+            message = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.GIVE_CARRY_ITEM_TO_PET, this.petId);
             break;
           case "wired_inspect":
-            a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.WIRED_INSPECT_PET, this.petId);
+            message = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.WIRED_INSPECT_PET, this.petId);
             break;
           case "train":
             this.widget?.openTrainingView();
             break;
           case "pick_up":
-            a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.PICK_UP_PET, this.petId);
+            message = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.PICK_UP_PET, this.petId);
             this.widget?.closeTrainingView();
             break;
           case "mount":
-            a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.MOUNT_PET, this.petId);
+            message = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.MOUNT_PET, this.petId);
             break;
           case "toggle_riding_permission":
-            a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.TOGGLE_PET_RIDING_PERMISSION, this.petId);
-            s = this.getCheckbox("toggle_riding_permission");
-            if (s != null) {
-              this.enableCheckbox("toggle_riding_permission", !s.isSelected);
+            message = new RoomWidgetUserActionMessage(
+              RoomWidgetUserActionMessage.TOGGLE_PET_RIDING_PERMISSION,
+              this.petId,
+            );
+            checkbox = this.getCheckbox("toggle_riding_permission");
+            if (checkbox != null) {
+              this.enableCheckbox("toggle_riding_permission", !checkbox.isSelected);
             }
             break;
           case "toggle_breeding_permission":
-            a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.TOGGLE_PET_BREEDING_PERMISSION, this.petId);
-            s = this.getCheckbox("toggle_breeding_permission");
-            if (s != null) {
-              this.enableCheckbox("toggle_breeding_permission", !s.isSelected);
+            message = new RoomWidgetUserActionMessage(
+              RoomWidgetUserActionMessage.TOGGLE_PET_BREEDING_PERMISSION,
+              this.petId,
+            );
+            checkbox = this.getCheckbox("toggle_breeding_permission");
+            if (checkbox != null) {
+              this.enableCheckbox("toggle_breeding_permission", !checkbox.isSelected);
             }
             break;
           case "dismount":
-            a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.DISMOUNT_PET, this.petId);
+            message = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.DISMOUNT_PET, this.petId);
             break;
           case "saddle_off":
-            a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.SADDLE_OFF, this.petId);
+            message = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.SADDLE_OFF, this.petId);
             break;
           case "breed":
             if (this._mode === OwnPetMenuView.MODE_NORMAL) {
-              let d = `pet.command.${RoomWidgetPetCommandMessage.BREED_TRAIN_COMMAND_ID}`;
-              let localization = this.widget?.localization?.getLocalization(d) ?? "";
-              a = new RoomWidgetPetCommandMessage(
+              let commandKey = `pet.command.${RoomWidgetPetCommandMessage.BREED_TRAIN_COMMAND_ID}`;
+              let localization = this.widget?.localization?.getLocalization(commandKey) ?? "";
+              message = new RoomWidgetPetCommandMessage(
                 RoomWidgetPetCommandMessage.PET_COMMAND,
                 this._data.id,
                 `${this._data.name} ${localization}`,
               );
             } else if (this._mode === OwnPetMenuView.MODE_MONSTERPLANT) {
-              a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.REQUEST_BREED_PET, this.petId);
+              message = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.REQUEST_BREED_PET, this.petId);
             }
             break;
           case "harvest":
-            a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.HARVEST_PET, this.petId);
+            message = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.HARVEST_PET, this.petId);
             break;
           case "revive":
             this.openCatalogPage(this._monsterPlantRevivalFurnitureData);
-            a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.REVIVE_PET, this.petId);
+            message = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.REVIVE_PET, this.petId);
             break;
           case "compost":
-            a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.COMPOST_PLANT, this.petId);
+            message = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.COMPOST_PLANT, this.petId);
             break;
           case "buy_saddle":
             this.openCatalogPage(this._saddleFurnitureData);
             break;
         }
       else if (windowModel.name === "profile_link") {
-        a = new RoomWidgetOpenProfileMessage(
+        message = new RoomWidgetOpenProfileMessage(
           RoomWidgetOpenProfileMessage.OPEN_USER_PROFILE,
           this.petId,
           "ownPetContextMenu",
         );
       } else {
         if (windowModel.name === "toggle_riding_permission_checkbox") {
-          r = true;
-          a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.TOGGLE_PET_RIDING_PERMISSION, this.petId);
+          closeView = true;
+          message = new RoomWidgetUserActionMessage(
+            RoomWidgetUserActionMessage.TOGGLE_PET_RIDING_PERMISSION,
+            this.petId,
+          );
         } else {
           if (windowModel.name === "toggle_breeding_permission_checkbox") {
-            r = true;
-            a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.TOGGLE_PET_BREEDING_PERMISSION, this.petId);
+            closeView = true;
+            message = new RoomWidgetUserActionMessage(
+              RoomWidgetUserActionMessage.TOGGLE_PET_BREEDING_PERMISSION,
+              this.petId,
+            );
           }
         }
       }
-      if (a != null) {
-        this._widget?.messageListener?.processWidgetMessage(a);
+      if (message != null) {
+        this._widget?.messageListener?.processWidgetMessage(message);
       }
     } else super.buttonEventProc(windowEvent, windowModel);
-    if (r) {
+    if (closeView) {
       this._widget?.removeView(this, false);
     }
   }
   get petId() {
     return this.userId;
   }
-  findFurnitureData(e, t) {
+  findFurnitureData(furniCategory, petType) {
     let floorItemsDataByCategory =
-      this.widget?.handler?.container?.sessionDataManager?.getFloorItemsDataByCategory(e) ?? [];
-    for (let a of floorItemsDataByCategory) {
-      let s = a.customParams.split(" ");
-      if ((s.length >= 1 ? Number.parseInt(s[0] ?? "-1", 10) : -1) === t) return a;
+      this.widget?.handler?.container?.sessionDataManager?.getFloorItemsDataByCategory(furniCategory) ?? [];
+    for (let furnitureData of floorItemsDataByCategory) {
+      let customParams = furnitureData.customParams.split(" ");
+      if ((customParams.length >= 1 ? Number.parseInt(customParams[0] ?? "-1", 10) : -1) === petType)
+        return furnitureData;
     }
     return null;
   }
@@ -308,20 +321,20 @@ var OwnPetMenuView = class OwnPetMenuView extends AvatarContextInfoButtonView {
         ),
         true);
   }
-  enableCheckbox(e, t) {
-    let checkbox = this.getCheckbox(e);
+  enableCheckbox(buttonName, selected) {
+    let checkbox = this.getCheckbox(buttonName);
     if (checkbox != null) {
-      if (t) {
+      if (selected) {
         checkbox.select();
       } else {
         checkbox.unselect();
       }
     }
   }
-  getCheckbox(e) {
+  getCheckbox(buttonName) {
     if (this._buttons == null) return null;
-    let listItemByName = this._buttons.getListItemByName(e);
-    return listItemByName == null ? null : listItemByName.findChildByName(`${e}_checkbox`);
+    let listItemByName = this._buttons.getListItemByName(buttonName);
+    return listItemByName == null ? null : listItemByName.findChildByName(`${buttonName}_checkbox`);
   }
   get widget() {
     return this._widget;

@@ -35,21 +35,21 @@ var initGpuBufferSystem = __esm(() => {
       this._gpu = gpu;
       this.destroyAll();
     }
-    getGPUBuffer(e) {
-      e._gcLastUsed = this._renderer.gc.now;
-      return e._gpuData[this._renderer.uid]?.gpuBuffer || this.createGPUBuffer(e);
+    getGPUBuffer(buffer) {
+      buffer._gcLastUsed = this._renderer.gc.now;
+      return buffer._gpuData[this._renderer.uid]?.gpuBuffer || this.createGPUBuffer(buffer);
     }
-    updateBuffer(e) {
-      let gpuBuffer = this.getGPUBuffer(e);
-      let data = e.data;
-      if (e._updateID && data) {
-        e._updateID = 0;
+    updateBuffer(buffer) {
+      let gpuBuffer = this.getGPUBuffer(buffer);
+      let data = buffer.data;
+      if (buffer._updateID && data) {
+        buffer._updateID = 0;
         this._gpu.device.queue.writeBuffer(
           gpuBuffer,
-          e._updateOffset,
+          buffer._updateOffset,
           data.buffer,
-          data.byteOffset + e._updateOffset,
-          ((e._updateSize || data.byteLength) + 3) & -4,
+          data.byteOffset + buffer._updateOffset,
+          ((buffer._updateSize || data.byteLength) + 3) & -4,
         );
       }
       return gpuBuffer;
@@ -61,17 +61,22 @@ var initGpuBufferSystem = __esm(() => {
       event.off("update", this.updateBuffer, this);
       event.off("change", this.onBufferChange, this);
     }
-    createGPUBuffer(e) {
-      let buffer = this._gpu.device.createBuffer(e.descriptor);
-      e._updateID = 0;
-      if (e.data) {
-        fastCopy(e.data.buffer, buffer.getMappedRange(), e.data.byteOffset, e.data.byteLength);
+    createGPUBuffer(bufferSource) {
+      let buffer = this._gpu.device.createBuffer(bufferSource.descriptor);
+      bufferSource._updateID = 0;
+      if (bufferSource.data) {
+        fastCopy(
+          bufferSource.data.buffer,
+          buffer.getMappedRange(),
+          bufferSource.data.byteOffset,
+          bufferSource.data.byteLength,
+        );
         buffer.unmap();
       }
-      e._gpuData[this._renderer.uid] = new GpuBufferData(buffer);
-      if (this._managedBuffers.add(e)) {
-        e.on("update", this.updateBuffer, this);
-        e.on("change", this.onBufferChange, this);
+      bufferSource._gpuData[this._renderer.uid] = new GpuBufferData(buffer);
+      if (this._managedBuffers.add(bufferSource)) {
+        bufferSource.on("update", this.updateBuffer, this);
+        bufferSource.on("change", this.onBufferChange, this);
       }
       return buffer;
     }

@@ -13,64 +13,64 @@ var AnimatedPetVisualizationData = class extends AnimatedFurnitureVisualizationD
   get isAllowedToTurnHead() {
     return this._isAllowedToTurnHead;
   }
-  defineVisualizations(e) {
-    let t = e.child("graphics").toArray()[0];
-    if (t != null && typeof t == "object" && "attribute" in t) {
-      this._isAllowedToTurnHead = String(t.attribute("disableheadturn") ?? "") !== "1";
+  defineVisualizations(xml) {
+    let graphics = xml.child("graphics").toArray()[0];
+    if (graphics != null && typeof graphics == "object" && "attribute" in graphics) {
+      this._isAllowedToTurnHead = String(graphics.attribute("disableheadturn") ?? "") !== "1";
     } else {
       this._isAllowedToTurnHead = true;
     }
-    return super.defineVisualizations(e);
+    return super.defineVisualizations(xml);
   }
-  createSizeData(e, t, r) {
-    return e > 1 ? new PetAnimationSizeData(t, r) : new AnimationSizeData(t, r);
+  createSizeData(size, layerCount, angle) {
+    return size > 1 ? new PetAnimationSizeData(layerCount, angle) : new AnimationSizeData(layerCount, angle);
   }
-  processVisualizationElement(sizeData, t) {
-    if (sizeData == null || t == null) return false;
-    let r = sizeData instanceof PetAnimationSizeData ? sizeData : null;
-    switch (String(t.name())) {
+  processVisualizationElement(sizeData, element) {
+    if (sizeData == null || element == null) return false;
+    let petSizeData = sizeData instanceof PetAnimationSizeData ? sizeData : null;
+    switch (String(element.name())) {
       case "postures":
-        return r?.definePostures(t) ?? false;
+        return petSizeData?.definePostures(element) ?? false;
       case "gestures":
-        return r?.defineGestures(t) ?? false;
+        return petSizeData?.defineGestures(element) ?? false;
       default:
-        return super.processVisualizationElement(sizeData, t);
+        return super.processVisualizationElement(sizeData, element);
     }
   }
-  getAnimationForPosture(e, t) {
-    let sizeData = this.getSizeData(e);
+  getAnimationForPosture(size, posture) {
+    let sizeData = this.getSizeData(size);
     return sizeData instanceof PetAnimationSizeData
-      ? sizeData.getAnimationForPosture(t)
+      ? sizeData.getAnimationForPosture(posture)
       : PetAnimationSizeData.ANIMATION_NOT_DEFINED;
   }
-  getGestureDisabled(e, t) {
-    let sizeData = this.getSizeData(e);
-    return sizeData instanceof PetAnimationSizeData ? sizeData.getGestureDisabled(t) : false;
+  getGestureDisabled(size, posture) {
+    let sizeData = this.getSizeData(size);
+    return sizeData instanceof PetAnimationSizeData ? sizeData.getGestureDisabled(posture) : false;
   }
-  getAnimationForGesture(e, t) {
-    let sizeData = this.getSizeData(e);
+  getAnimationForGesture(size, gesture) {
+    let sizeData = this.getSizeData(size);
     return sizeData instanceof PetAnimationSizeData
-      ? sizeData.getAnimationForGesture(t)
+      ? sizeData.getAnimationForGesture(gesture)
       : PetAnimationSizeData.ANIMATION_NOT_DEFINED;
   }
-  getPostureForAnimation(e, t, r) {
-    let sizeData = this.getSizeData(e);
-    return sizeData instanceof PetAnimationSizeData ? sizeData.getPostureForAnimation(t, r) : null;
+  getPostureForAnimation(size, index, fallbackToDefault) {
+    let sizeData = this.getSizeData(size);
+    return sizeData instanceof PetAnimationSizeData ? sizeData.getPostureForAnimation(index, fallbackToDefault) : null;
   }
-  getGestureForAnimation(e, t) {
-    let sizeData = this.getSizeData(e);
-    return sizeData instanceof PetAnimationSizeData ? sizeData.getGestureForAnimation(t) : null;
+  getGestureForAnimation(size, index) {
+    let sizeData = this.getSizeData(size);
+    return sizeData instanceof PetAnimationSizeData ? sizeData.getGestureForAnimation(index) : null;
   }
-  getGestureForAnimationId(e, t) {
-    let sizeData = this.getSizeData(e);
-    return sizeData instanceof PetAnimationSizeData ? sizeData.getGestureForAnimationId(t) : null;
+  getGestureForAnimationId(size, animationId) {
+    let sizeData = this.getSizeData(size);
+    return sizeData instanceof PetAnimationSizeData ? sizeData.getGestureForAnimationId(animationId) : null;
   }
-  getPostureCount(e) {
-    let sizeData = this.getSizeData(e);
+  getPostureCount(size) {
+    let sizeData = this.getSizeData(size);
     return sizeData instanceof PetAnimationSizeData ? sizeData.getPostureCount() : 0;
   }
-  getGestureCount(e) {
-    let sizeData = this.getSizeData(e);
+  getGestureCount(size) {
+    let sizeData = this.getSizeData(size);
     return sizeData instanceof PetAnimationSizeData ? sizeData.getGestureCount() : 0;
   }
 };

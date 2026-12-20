@@ -1,4 +1,4 @@
-function isTextColorWindow(i) {
-  return i != null && typeof i == "object" && "textColor" in i;
+function isTextColorWindow(candidate) {
+  return candidate != null && typeof candidate == "object" && "textColor" in candidate;
 }
 __name(isTextColorWindow, "isTextColorWindow");

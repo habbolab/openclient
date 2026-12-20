@@ -149,60 +149,60 @@ var LeaderboardViewController = class LeaderboardViewController {
     this.updateWeekSelection();
     this.populateList();
   }
-  addAllTimeData(e, t) {
-    this._totalLeaderboardTable?.addEntries(e, t);
+  addAllTimeData(entries, totalListSize) {
+    this._totalLeaderboardTable?.addEntries(entries, totalListSize);
     if (this._state === LeaderboardViewController.STATE_ALLTIME && this.visible) {
       this.populateList();
     }
     this.updateWeekSelection();
   }
-  addAllTimeGroupData(e, t, r) {
-    this._totalGroupLeaderboardTable?.addGroupEntries(e, t, r);
+  addAllTimeGroupData(entries, totalListSize, favouriteGroupId) {
+    this._totalGroupLeaderboardTable?.addGroupEntries(entries, totalListSize, favouriteGroupId);
     if (this._state === LeaderboardViewController.STATE_GROUP_ALLTIME && this.visible) {
       this.populateList();
     }
     this.updateWeekSelection();
   }
-  addWeeklyData(e, t, r, a, s, secondsUntilWeeklyReset) {
+  addWeeklyData(year, week, entries, totalListSize, maxOffset, secondsUntilWeeklyReset) {
     this.disposeWeeklyResetTimer();
     this._secondsUntilWeeklyReset = secondsUntilWeeklyReset;
-    this._selectedWeekText = `${e}/${t}`;
+    this._selectedWeekText = `${year}/${week}`;
     if (this._weeklyTotalLeaderboardTable != null) {
-      this._weeklyTotalLeaderboardTable.maxOffset = s;
-      this._weeklyTotalLeaderboardTable.addEntries(r, a);
+      this._weeklyTotalLeaderboardTable.maxOffset = maxOffset;
+      this._weeklyTotalLeaderboardTable.addEntries(entries, totalListSize);
     }
     if (this._state === LeaderboardViewController.STATE_WEEKLY && this.visible) {
       this.populateList();
     }
     this.updateWeekSelection();
   }
-  addWeeklyGroupData(e, t, r, a, s, secondsUntilWeeklyReset, d) {
+  addWeeklyGroupData(year, week, entries, totalListSize, maxOffset, secondsUntilWeeklyReset, favouriteGroupId) {
     this.disposeWeeklyResetTimer();
     this._secondsUntilWeeklyReset = secondsUntilWeeklyReset;
-    this._selectedWeekText = `${e}/${t}`;
+    this._selectedWeekText = `${year}/${week}`;
     if (this._weeklyGroupLeaderboardTable != null) {
-      this._weeklyGroupLeaderboardTable.maxOffset = s;
-      this._weeklyGroupLeaderboardTable.addGroupEntries(r, a, d);
+      this._weeklyGroupLeaderboardTable.maxOffset = maxOffset;
+      this._weeklyGroupLeaderboardTable.addGroupEntries(entries, totalListSize, favouriteGroupId);
     }
     if (this._state === LeaderboardViewController.STATE_GROUP_WEEKLY && this.visible) {
       this.populateList();
     }
     this.updateWeekSelection();
   }
-  addFriendAllTimeData(e, t) {
-    this._friendsLeaderboardTable?.addEntries(e, t);
+  addFriendAllTimeData(entries, totalListSize) {
+    this._friendsLeaderboardTable?.addEntries(entries, totalListSize);
     if (this._state === LeaderboardViewController.STATE_FRIENDS_ALLTIME && this.visible) {
       this.populateList();
     }
     this.updateWeekSelection();
   }
-  addFriendWeeklyData(e, t, r, a, s, secondsUntilWeeklyReset) {
+  addFriendWeeklyData(year, week, entries, totalListSize, maxOffset, secondsUntilWeeklyReset) {
     this.disposeWeeklyResetTimer();
     this._secondsUntilWeeklyReset = secondsUntilWeeklyReset;
-    this._selectedWeekText = `${e}/${t}`;
+    this._selectedWeekText = `${year}/${week}`;
     if (this._weeklyFriendLeaderboardTable != null) {
-      this._weeklyFriendLeaderboardTable.maxOffset = s;
-      this._weeklyFriendLeaderboardTable.addEntries(r, a);
+      this._weeklyFriendLeaderboardTable.maxOffset = maxOffset;
+      this._weeklyFriendLeaderboardTable.addEntries(entries, totalListSize);
     }
     if (this._state === LeaderboardViewController.STATE_FRIENDS_WEEKLY && this.visible) {
       this.populateList();
@@ -212,12 +212,12 @@ var LeaderboardViewController = class LeaderboardViewController {
   hide() {
     this.visible = false;
   }
-  avatarImageReady(e) {
+  avatarImageReady(figure) {
     if (this._disposed) return;
-    let t = this._avatarPlaceholders.get(e) ?? null;
-    if (t != null && !t.disposed) {
-      this._avatarPlaceholders.delete(e);
-      this.setAvatarImage(t, e);
+    let placeholder = this._avatarPlaceholders.get(figure) ?? null;
+    if (placeholder != null && !placeholder.disposed) {
+      this._avatarPlaceholders.delete(figure);
+      this.setAvatarImage(placeholder, figure);
     }
   }
   get visible() {
@@ -243,8 +243,8 @@ var LeaderboardViewController = class LeaderboardViewController {
       this._weeklyResetTimer = null;
     }
   }
-  startWeeklyResetTimer(e) {
-    this._weeklyResetTimer = new Timer(6e4, e);
+  startWeeklyResetTimer(repeatCount) {
+    this._weeklyResetTimer = new Timer(6e4, repeatCount);
     this._weeklyResetTimer.addEventListener(TimerEvent.TIMER, this.onTick);
     this._weeklyResetTimer.start();
   }
@@ -277,21 +277,21 @@ var LeaderboardViewController = class LeaderboardViewController {
   sendGetAllTimeGroupData() {
     this._totalGroupLeaderboardTable?.revertToDefaultView(this._selectedGame);
   }
-  sendGetWeeklyData(e) {
+  sendGetWeeklyData(offset) {
     if (this._weeklyTotalLeaderboardTable != null) {
-      this._weeklyTotalLeaderboardTable.offset = e;
+      this._weeklyTotalLeaderboardTable.offset = offset;
     }
     this._weeklyTotalLeaderboardTable?.revertToDefaultView(this._selectedGame);
   }
-  sendGetGroupWeeklyData(e) {
+  sendGetGroupWeeklyData(offset) {
     if (this._weeklyGroupLeaderboardTable != null) {
-      this._weeklyGroupLeaderboardTable.offset = e;
+      this._weeklyGroupLeaderboardTable.offset = offset;
     }
     this._weeklyGroupLeaderboardTable?.revertToDefaultView(this._selectedGame);
   }
-  sendGetFriendsWeeklyData(e) {
+  sendGetFriendsWeeklyData(offset) {
     if (this._weeklyFriendLeaderboardTable != null) {
-      this._weeklyFriendLeaderboardTable.offset = e;
+      this._weeklyFriendLeaderboardTable.offset = offset;
     }
     this._weeklyFriendLeaderboardTable?.revertToDefaultView(this._selectedGame);
   }
@@ -434,31 +434,35 @@ var LeaderboardViewController = class LeaderboardViewController {
   showTimeUntilWeeklyReset() {
     if (this._window == null) return;
     SnowWarWindowUtils.showElement(this._window, "reset_text");
-    let e = "snowwar.leaderboard.weekly_reset";
-    this._gameEngine.localization?.registerParameter(e, "days", `${this.convertToDays(this._secondsUntilWeeklyReset)}`);
+    let localizationKey = "snowwar.leaderboard.weekly_reset";
     this._gameEngine.localization?.registerParameter(
-      e,
+      localizationKey,
+      "days",
+      `${this.convertToDays(this._secondsUntilWeeklyReset)}`,
+    );
+    this._gameEngine.localization?.registerParameter(
+      localizationKey,
       "hours",
       `${this.convertToHours(this._secondsUntilWeeklyReset)}`,
     );
     this._gameEngine.localization?.registerParameter(
-      e,
+      localizationKey,
       "minutes",
       `${this.convertToMinutes(this._secondsUntilWeeklyReset)}`,
     );
-    SnowWarWindowUtils.setCaption(this._window?.findChildByName("reset_text") ?? null, `\${${e}}`);
+    SnowWarWindowUtils.setCaption(this._window?.findChildByName("reset_text") ?? null, `\${${localizationKey}}`);
   }
-  convertToDays(e) {
-    return Math.floor(e / 60 / 24);
+  convertToDays(totalMinutes) {
+    return Math.floor(totalMinutes / 60 / 24);
   }
-  convertToHours(e) {
-    let t = this.convertToDays(e);
-    return Math.floor((e - t * 24 * 60) / 60);
+  convertToHours(totalMinutes) {
+    let days = this.convertToDays(totalMinutes);
+    return Math.floor((totalMinutes - days * 24 * 60) / 60);
   }
-  convertToMinutes(e) {
-    let t = this.convertToDays(e);
-    let r = this.convertToHours(e);
-    return e - t * 24 * 60 - r * 60;
+  convertToMinutes(totalMinutes) {
+    let days = this.convertToDays(totalMinutes);
+    let hours = this.convertToHours(totalMinutes);
+    return totalMinutes - days * 24 * 60 - hours * 60;
   }
   getData() {
     return this.getCurrentLeaderboard()?.getVisibleEntries() ?? null;
@@ -496,8 +500,8 @@ var LeaderboardViewController = class LeaderboardViewController {
       c.findChildByName("rank").caption = d.rank.toString();
       c.findChildByName("score").caption = d.score.toString();
       c.findChildByName("name").caption = d.name;
-      let f = d.gender === "g";
-      if (f) {
+      let isGroup = d.gender === "g";
+      if (isGroup) {
         this.setGroupBadgeImage(c.findChildByName("avatarImage"), d.figure);
       } else {
         this.setAvatarImage(c.findChildByName("avatarImage"), d.figure, d.gender);
@@ -505,19 +509,23 @@ var LeaderboardViewController = class LeaderboardViewController {
       let b =
         (this._state === LeaderboardViewController.STATE_ALLTIME ||
           this._state === LeaderboardViewController.STATE_GROUP_ALLTIME) &&
-        ((!f && d.userId === userId) || (f && d.userId === favouriteGroupId));
-      if ((!f && d.userId !== userId) || (f && d.userId !== favouriteGroupId) || (b && i < data.length - 1)) {
+        ((!isGroup && d.userId === userId) || (isGroup && d.userId === favouriteGroupId));
+      if (
+        (!isGroup && d.userId !== userId) ||
+        (isGroup && d.userId !== favouriteGroupId) ||
+        (b && i < data.length - 1)
+      ) {
         c.findChildByName("highlight").visible = false;
         c.findChildByName("divider").visible = false;
-        let u = this._list.getListItemAt(this._list.numListItems - 1);
-        if (u != null) {
-          u.findChildByName("divider").visible = false;
+        let previousItem = this._list.getListItemAt(this._list.numListItems - 1);
+        if (previousItem != null) {
+          previousItem.findChildByName("divider").visible = false;
         }
       }
       let childByName = c.findChildByName("imageRegion");
       if (childByName != null) {
         childByName.id = d.userId;
-        childByName.addEventListener(WindowMouseEvent.CLICK, f ? this.onGroupImageRegion : this.onImageRegion);
+        childByName.addEventListener(WindowMouseEvent.CLICK, isGroup ? this.onGroupImageRegion : this.onImageRegion);
       }
       this._list.addListItem(c);
     }
@@ -532,22 +540,22 @@ var LeaderboardViewController = class LeaderboardViewController {
       if (viewSize > 0 && d !== 0) {
         let c = this._list.getListItemAt(this._list.numListItems - 1);
         for (let i = 0; i < d - 1; i++) {
-          let l = window.clone();
-          if (l == null) continue;
-          l.findChildByName("rank").caption = "";
-          l.findChildByName("score").caption = "";
-          l.findChildByName("name").caption = "";
-          l.findChildByName("highlight").visible = false;
-          l.findChildByName("divider").visible = false;
+          let emptyItem = window.clone();
+          if (emptyItem == null) continue;
+          emptyItem.findChildByName("rank").caption = "";
+          emptyItem.findChildByName("score").caption = "";
+          emptyItem.findChildByName("name").caption = "";
+          emptyItem.findChildByName("highlight").visible = false;
+          emptyItem.findChildByName("divider").visible = false;
           let b = this._list.getListItemAt(this._list.numListItems - 1);
           if (b != null) {
             b.findChildByName("divider").visible = false;
           }
-          let childByName = l.findChildByName("imageRegion");
+          let childByName = emptyItem.findChildByName("imageRegion");
           if (childByName != null) {
-            l.removeChild(childByName);
+            emptyItem.removeChild(childByName);
           }
-          this._list.addListItem(l);
+          this._list.addListItem(emptyItem);
         }
         if (c != null) {
           this._list.addListItem(c);
@@ -555,37 +563,42 @@ var LeaderboardViewController = class LeaderboardViewController {
       }
     }
     window.dispose();
-    let s = this._list.getListItemAt(this._list.numListItems - 1);
-    if (s != null) {
-      s.findChildByName("divider").visible = false;
+    let finalItem = this._list.getListItemAt(this._list.numListItems - 1);
+    if (finalItem != null) {
+      finalItem.findChildByName("divider").visible = false;
     }
     this._list.visible = true;
     this._listBorder.visible = true;
     this.updateScrollButtons();
     this._window?.invalidate();
   }
-  setGroupBadgeImage(bitmapWrapperController, t) {
-    let groupBadgeImage = this._gameEngine.sessionDataManager?.getGroupBadgeImage(t) ?? null;
+  setGroupBadgeImage(bitmapWrapperController, badgeCode) {
+    let groupBadgeImage = this._gameEngine.sessionDataManager?.getGroupBadgeImage(badgeCode) ?? null;
     if (bitmapWrapperController != null && groupBadgeImage != null) {
-      this._avatarPlaceholders.set(t, bitmapWrapperController);
+      this._avatarPlaceholders.set(badgeCode, bitmapWrapperController);
       SnowWarWindowUtils.setElementImage(bitmapWrapperController, groupBadgeImage);
       groupBadgeImage.dispose();
     }
   }
-  setAvatarImage(bitmapWrapperController, t, r = null) {
+  setAvatarImage(bitmapWrapperController, figure, gender = null) {
     if (bitmapWrapperController == null) return;
-    let avatarImage = this._gameEngine.avatarManager?.createAvatarImage(t, AvatarScaleType.LARGE, r ?? void 0, this);
-    let s = null;
+    let avatarImage = this._gameEngine.avatarManager?.createAvatarImage(
+      figure,
+      AvatarScaleType.LARGE,
+      gender ?? void 0,
+      this,
+    );
+    let headImage = null;
     if (avatarImage != null) {
       avatarImage.setDirection(AvatarSetType.FULL, 2);
-      s = avatarImage.getCroppedImage(AvatarSetType.HEAD);
+      headImage = avatarImage.getCroppedImage(AvatarSetType.HEAD);
       if (avatarImage.isPlaceholder()) {
-        this._avatarPlaceholders.set(t, bitmapWrapperController);
+        this._avatarPlaceholders.set(figure, bitmapWrapperController);
       }
       avatarImage.dispose();
     }
-    SnowWarWindowUtils.setElementImage(bitmapWrapperController, s);
-    s?.dispose();
+    SnowWarWindowUtils.setElementImage(bitmapWrapperController, headImage);
+    headImage?.dispose();
   }
   updateScrollButtons() {
     let currentLeaderboard = this.getCurrentLeaderboard();
@@ -598,13 +611,13 @@ var LeaderboardViewController = class LeaderboardViewController {
       }
     }
   }
-  getBitmap(e) {
-    return this._gameEngine.assets?.getAssetByName(e)?.content;
+  getBitmap(assetName) {
+    return this._gameEngine.assets?.getAssetByName(assetName)?.content;
   }
-  onClose = __name((e) => {
+  onClose = __name((event) => {
     this.hide();
   }, "onClose");
-  onChangeView = __name((e) => {
+  onChangeView = __name((event) => {
     switch (this._state) {
       case LeaderboardViewController.STATE_ALLTIME:
         this.showAllTime();
@@ -618,7 +631,7 @@ var LeaderboardViewController = class LeaderboardViewController {
         break;
     }
   }, "onChangeView");
-  onChangeFriendsView = __name((e) => {
+  onChangeFriendsView = __name((event) => {
     switch (this._state) {
       case LeaderboardViewController.STATE_FRIENDS_ALLTIME:
         this.showFriendsAllTime();
@@ -632,7 +645,7 @@ var LeaderboardViewController = class LeaderboardViewController {
         break;
     }
   }, "onChangeFriendsView");
-  onChangeGroupView = __name((e) => {
+  onChangeGroupView = __name((event) => {
     switch (this._state) {
       case LeaderboardViewController.STATE_GROUP_ALLTIME:
         this.showGroupAllTime();
@@ -646,7 +659,7 @@ var LeaderboardViewController = class LeaderboardViewController {
         break;
     }
   }, "onChangeGroupView");
-  onAllTimeButtonDown = __name((e) => {
+  onAllTimeButtonDown = __name((event) => {
     switch (this._state) {
       case LeaderboardViewController.STATE_WEEKLY:
         this.showAllTime();
@@ -659,7 +672,7 @@ var LeaderboardViewController = class LeaderboardViewController {
         break;
     }
   }, "onAllTimeButtonDown");
-  onThisWeekButtonDown = __name((e) => {
+  onThisWeekButtonDown = __name((event) => {
     switch (this._state) {
       case LeaderboardViewController.STATE_FRIENDS_ALLTIME:
         this.showFriendsWeekly();
@@ -672,31 +685,34 @@ var LeaderboardViewController = class LeaderboardViewController {
         break;
     }
   }, "onThisWeekButtonDown");
-  onScrollButton = __name((e) => {
-    let t = e.window === this._scrollUp ? "up" : "down";
-    let r = "normal";
-    switch (e.type) {
+  onScrollButton = __name((event) => {
+    let direction = event.window === this._scrollUp ? "up" : "down";
+    let buttonState = "normal";
+    switch (event.type) {
       case WindowMouseEvent.CLICK:
-        if (e.window === this._scrollUp) {
+        if (event.window === this._scrollUp) {
           this.onScrollUp();
         } else {
           this.onScrollDown();
         }
         return;
       case WindowMouseEvent.OUT:
-        r = "normal";
+        buttonState = "normal";
         break;
       case WindowMouseEvent.OVER:
-        r = "hilite";
+        buttonState = "hilite";
         break;
       case WindowMouseEvent.DOWN:
-        r = "click";
+        buttonState = "click";
         break;
       case WindowMouseEvent.UP:
-        r = "normal";
+        buttonState = "normal";
         break;
     }
-    SnowWarWindowUtils.setElementImage(e.window?.getChildAt(0) ?? null, this.getBitmap(`scroll_${t}_${r}`));
+    SnowWarWindowUtils.setElementImage(
+      event.window?.getChildAt(0) ?? null,
+      this.getBitmap(`scroll_${direction}_${buttonState}`),
+    );
   }, "onScrollButton");
   onScrollUp() {
     if (this.getCurrentLeaderboard()?.scrollUp()) {
@@ -708,7 +724,7 @@ var LeaderboardViewController = class LeaderboardViewController {
       this.populateList();
     }
   }
-  onNextWeekButton = __name((e) => {
+  onNextWeekButton = __name((event) => {
     if (this._nextWeek?.visible)
       switch (this._state) {
         case LeaderboardViewController.STATE_WEEKLY:
@@ -722,7 +738,7 @@ var LeaderboardViewController = class LeaderboardViewController {
           break;
       }
   }, "onNextWeekButton");
-  onPreviousWeekButton = __name((e) => {
+  onPreviousWeekButton = __name((event) => {
     if (this._previousWeek?.visible)
       switch (this._state) {
         case LeaderboardViewController.STATE_WEEKLY:
@@ -736,7 +752,7 @@ var LeaderboardViewController = class LeaderboardViewController {
           break;
       }
   }, "onPreviousWeekButton");
-  onTick = __name((e) => {
+  onTick = __name((event) => {
     if (
       !this._nextWeek?.visible &&
       (this._state === LeaderboardViewController.STATE_WEEKLY ||
@@ -749,10 +765,10 @@ var LeaderboardViewController = class LeaderboardViewController {
       this.showTimeUntilWeeklyReset();
     }
   }, "onTick");
-  onImageRegion = __name((e) => {
-    this._gameEngine.groupsManager?.showExtendedProfile(e.window?.id ?? 0);
+  onImageRegion = __name((event) => {
+    this._gameEngine.groupsManager?.showExtendedProfile(event.window?.id ?? 0);
   }, "onImageRegion");
-  onGroupImageRegion = __name((e) => {
-    this._gameEngine.groupsManager?.showGroupBadgeInfo(false, e.window?.id ?? 0);
+  onGroupImageRegion = __name((event) => {
+    this._gameEngine.groupsManager?.showGroupBadgeInfo(false, event.window?.id ?? 0);
   }, "onGroupImageRegion");
 };

@@ -27,64 +27,68 @@ var RoomEntryElementFactory = class {
   get rowEntryTemplateHeight() {
     return this._rowEntryTemplate?.height ?? 0;
   }
-  getNewRowElement(guestRoomData, t, r = -1) {
+  getNewRowElement(guestRoomData, backgroundColor, width = -1) {
     if (!this._rowEntryTemplate) throw new Error("Row entry template must be set before rendering.");
-    let a = this._rowEntryTemplate.clone();
-    if (r !== -1) {
-      a.width = r;
+    let element = this._rowEntryTemplate.clone();
+    if (width !== -1) {
+      element.width = width;
     }
-    a.color = RoomEntryUtils.getModulatedBackgroundColor(t, a.color);
-    this.updateCommonEntryElements(a, guestRoomData, false);
-    this.requireChildWindow(a, "grouphome_icon").visible = guestRoomData.groupBadgeCode !== "";
-    return a;
+    element.color = RoomEntryUtils.getModulatedBackgroundColor(backgroundColor, element.color);
+    this.updateCommonEntryElements(element, guestRoomData, false);
+    this.requireChildWindow(element, "grouphome_icon").visible = guestRoomData.groupBadgeCode !== "";
+    return element;
   }
   getNewTileElement(guestRoomData, t) {
     if (!this._tileEntryTemplate) throw new Error("Tile entry template must be set before rendering.");
-    let r = this._tileEntryTemplate.clone();
-    this.updateCommonEntryElements(r, guestRoomData, true);
+    let element = this._tileEntryTemplate.clone();
+    this.updateCommonEntryElements(element, guestRoomData, true);
     if (guestRoomData.groupBadgeCode !== "") {
-      this.requireChildWindow(r, "room_group_badge").visible = true;
-      this.requireChildWindow(r, "room_group_badge").widget.badgeId = guestRoomData.groupBadgeCode;
+      this.requireChildWindow(element, "room_group_badge").visible = true;
+      this.requireChildWindow(element, "room_group_badge").widget.badgeId = guestRoomData.groupBadgeCode;
     }
     if (guestRoomData.officialRoomPicRef != null) {
       if (this._navigator.getBoolean("new.navigator.official.room.thumbnails.in.amazon")) {
-        this.requireChildWindow(r, "room_pic_placeholder").assetUri =
+        this.requireChildWindow(element, "room_pic_placeholder").assetUri =
           this._navigator.getProperty("navigator.thumbnail.url_base") + guestRoomData.officialRoomPicRef;
       } else {
-        this.requireChildWindow(r, "room_pic_placeholder").assetUri =
+        this.requireChildWindow(element, "room_pic_placeholder").assetUri =
           this._navigator.getProperty("image.library.url") + guestRoomData.officialRoomPicRef;
       }
     } else {
-      this.requireChildWindow(r, "room_pic_placeholder").assetUri =
+      this.requireChildWindow(element, "room_pic_placeholder").assetUri =
         this._navigator.getProperty("navigator.thumbnail.url_base") + guestRoomData.flatId + ".png";
     }
-    return r;
+    return element;
   }
   getNewTileContainerElement() {
     if (!this._tileContainerTemplate) throw new Error("Tile container template must be set before rendering.");
     return this._tileContainerTemplate.clone();
   }
-  updateCommonEntryElements(e, guestRoomData, r) {
-    let a = this.requireChildWindow(e, "room_usercount");
-    let s = this.requireChildWindow(e, "room_name");
-    let o = this.requireChildWindow(e, "go_to_room_region");
-    let d = this.requireChildWindow(e, "info_popup_click_region");
-    a.caption = guestRoomData.userCount.toString();
-    s.caption = ViewMode.isEventViewMode(this._viewMode) ? guestRoomData.roomAdName : guestRoomData.roomName;
-    o.id = guestRoomData.flatId;
-    o.addEventListener(WindowMouseEvent.CLICK, this.wrapCallback(this.onGoButtonClicked.bind(this)));
-    o.addEventListener(
+  updateCommonEntryElements(element, guestRoomData, isTile) {
+    let userCountWindow = this.requireChildWindow(element, "room_usercount");
+    let roomNameWindow = this.requireChildWindow(element, "room_name");
+    let goToRoomRegion = this.requireChildWindow(element, "go_to_room_region");
+    let infoClickRegion = this.requireChildWindow(element, "info_popup_click_region");
+    userCountWindow.caption = guestRoomData.userCount.toString();
+    roomNameWindow.caption = ViewMode.isEventViewMode(this._viewMode)
+      ? guestRoomData.roomAdName
+      : guestRoomData.roomName;
+    goToRoomRegion.id = guestRoomData.flatId;
+    goToRoomRegion.addEventListener(WindowMouseEvent.CLICK, this.wrapCallback(this.onGoButtonClicked.bind(this)));
+    goToRoomRegion.addEventListener(
       WindowMouseEvent.OVER,
-      this.wrapCallback(r ? this.onGoToRoomMouseOver.bind(this) : this.onGoToRoomRowMouseOver.bind(this)),
+      this.wrapCallback(isTile ? this.onGoToRoomMouseOver.bind(this) : this.onGoToRoomRowMouseOver.bind(this)),
     );
-    d.id = guestRoomData.flatId;
-    d.addEventListener(WindowMouseEvent.CLICK, this.wrapCallback(this.onRoomInfoClick.bind(this)));
-    d.addEventListener(WindowMouseEvent.OVER, this.wrapCallback(this.onRoomInfoMouseOver.bind(this)));
-    this.requireChildWindow(e, "room_info_usercount_border").color = UserCountColorUtil.getUserCountColor(
+    infoClickRegion.id = guestRoomData.flatId;
+    infoClickRegion.addEventListener(WindowMouseEvent.CLICK, this.wrapCallback(this.onRoomInfoClick.bind(this)));
+    infoClickRegion.addEventListener(WindowMouseEvent.OVER, this.wrapCallback(this.onRoomInfoMouseOver.bind(this)));
+    this.requireChildWindow(element, "room_info_usercount_border").color = UserCountColorUtil.getUserCountColor(
       guestRoomData.userCount,
       guestRoomData.maxUserCount,
     );
-    this.requireChildWindow(e, "doormode_icon").assetUri = RoomEntryUtils.getDoorModeIconAsset(guestRoomData.doorMode);
+    this.requireChildWindow(element, "doormode_icon").assetUri = RoomEntryUtils.getDoorModeIconAsset(
+      guestRoomData.doorMode,
+    );
   }
   onGoButtonClicked(windowEvent) {
     let window = windowEvent.window;
@@ -154,12 +158,12 @@ var RoomEntryElementFactory = class {
       );
     }
   }
-  requireChildWindow(e, t) {
-    let childByName = e.findChildByName(t);
-    if (childByName == null) throw new Error(`Missing room entry child window: ${t}`);
+  requireChildWindow(parent, name) {
+    let childByName = parent.findChildByName(name);
+    if (childByName == null) throw new Error(`Missing room entry child window: ${name}`);
     return childByName;
   }
-  wrapCallback(e) {
-    return e;
+  wrapCallback(callback) {
+    return callback;
   }
 };

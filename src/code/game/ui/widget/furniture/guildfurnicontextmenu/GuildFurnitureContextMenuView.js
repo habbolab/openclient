@@ -65,7 +65,7 @@ var GuildFurnitureContextMenuView = class extends FurnitureContextInfoView {
   }
   buttonEventProc(windowEvent, windowModel) {
     if (this.disposed || this._window?.disposed !== false) return;
-    let a = false;
+    let shouldRemoveView = false;
     if (windowEvent.type === WindowMouseEvent.CLICK) {
       if (windowModel.name === "button")
         switch (windowModel.parent?.name) {
@@ -84,9 +84,9 @@ var GuildFurnitureContextMenuView = class extends FurnitureContextInfoView {
       if (windowModel.name === "profile_link") {
         this._groupsManager?.openGroupInfo(this._guildId);
       }
-      a = true;
+      shouldRemoveView = true;
     } else super.buttonEventProc(windowEvent, windowModel);
-    if (a) {
+    if (shouldRemoveView) {
       this._widget?.removeView(this, false);
     }
   }

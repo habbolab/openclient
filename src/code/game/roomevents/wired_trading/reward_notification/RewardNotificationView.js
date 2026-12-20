@@ -31,9 +31,9 @@ var RewardNotificationView = class RewardNotificationView extends AbstractUbuntu
     this.framePreset.resizeToWidth(276);
     this.framePreset.title = "${wiredrewards.title}";
   }
-  onClickNode = __name((e) => {
+  onClickNode = __name((node) => {
     this._parentController.context.createLinkEvent(
-      e.type === TradeRequirementNode.TYPE_COIN ? "habboUI/open/vault" : "inventory/open",
+      node.type === TradeRequirementNode.TYPE_COIN ? "habboUI/open/vault" : "inventory/open",
     );
   }, "onClickNode");
   onClickButton = __name(() => {
@@ -46,22 +46,22 @@ var RewardNotificationView = class RewardNotificationView extends AbstractUbuntu
   get isBoundToParentRect() {
     return true;
   }
-  show(contents, t, r, viewIndex) {
+  show(contents, offsetX, offsetY, viewIndex) {
     this._contents = contents;
     this._textPreset.text =
       (contents.rewardText ?? "").length === 0 ? "${wiredrewards.desc_default}" : contents.rewardText;
     this._nodeOverview.rule = contents.rewardContents;
     this._earningsHtml.visible = RewardNotificationView.hasCreditNode(contents.rewardContents);
     this.showFrame();
-    this.window.x += t;
-    this.window.y += r;
+    this.window.x += offsetX;
+    this.window.y += offsetY;
     this._viewIndex = viewIndex;
   }
   get viewIndex() {
     return this._viewIndex;
   }
   static hasCreditNode(tradeRequirementRule) {
-    for (let t of tradeRequirementRule.nodes) if (t.type === TradeRequirementNode.TYPE_COIN) return true;
+    for (let node of tradeRequirementRule.nodes) if (node.type === TradeRequirementNode.TYPE_COIN) return true;
     return false;
   }
   get contents() {

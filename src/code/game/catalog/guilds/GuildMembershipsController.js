@@ -23,9 +23,9 @@ var GuildMembershipsController = class {
     }
   }
   onGuildMembershipsMessageEvent(guildMembershipsMessageEvent) {
-    let t = guildMembershipsMessageEvent.guilds.slice(0, guildMembershipsMessageEvent.guilds.length);
+    let guilds = guildMembershipsMessageEvent.guilds.slice(0, guildMembershipsMessageEvent.guilds.length);
     if (this._guildSelectorWidget != null && !this._guildSelectorWidget.disposed) {
-      this._guildSelectorWidget.populateAndSelectFavorite(t);
+      this._guildSelectorWidget.populateAndSelectFavorite(guilds);
       this._guildSelectorWidget.selectFirstOffer();
     }
   }

@@ -9,28 +9,28 @@ var HierarchicalDropdownRow = class HierarchicalDropdownRow {
   _hovered = false;
   _selected = false;
   window;
-  constructor(e) {
-    this.window = e.clone();
+  constructor(template) {
+    this.window = template.clone();
     this.window.addEventListener(WindowMouseEvent.OVER, () => this._column?.hover(this));
     this.window.addEventListener(WindowMouseEvent.CLICK, () => this._column?.choose(this));
   }
-  static obtain(e, t, r, a, s) {
-    let o = this.POOL.pop() ?? new HierarchicalDropdownRow(e);
-    o._column = t;
-    o._option = r;
-    o._index = a;
-    o._selected = s;
-    o.labelTextField.text = r.label;
-    o.arrow.visible = r.isBranch;
-    o.window.interactiveCursorDisabled = !r.isBranch && r.value == null;
-    o.labelTextField.blend = o.window.interactiveCursorDisabled ? 0.5 : 1;
-    o.updateColor();
-    return o;
+  static obtain(template, column, option, index, selected) {
+    let row = this.POOL.pop() ?? new HierarchicalDropdownRow(template);
+    row._column = column;
+    row._option = option;
+    row._index = index;
+    row._selected = selected;
+    row.labelTextField.text = option.label;
+    row.arrow.visible = option.isBranch;
+    row.window.interactiveCursorDisabled = !option.isBranch && option.value == null;
+    row.labelTextField.blend = row.window.interactiveCursorDisabled ? 0.5 : 1;
+    row.updateColor();
+    return row;
   }
-  resizeToWidth(e) {
-    this.window.width = e;
-    this.labelTextField.width = Math.max(0, e - 30);
-    this.arrow.x = e - 16;
+  resizeToWidth(width) {
+    this.window.width = width;
+    this.labelTextField.width = Math.max(0, width - 30);
+    this.arrow.x = width - 16;
   }
   set hovered(hovered) {
     this._hovered = hovered;

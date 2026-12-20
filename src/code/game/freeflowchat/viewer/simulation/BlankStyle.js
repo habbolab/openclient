@@ -27,11 +27,11 @@ var BlankStyle = class {
   get pointerOffsetToBubbleBottom() {
     return ChatFlowStage.MOVE_UP_AMOUNT_PIXELS;
   }
-  getPointerLeftMargin(e) {
-    return e;
+  getPointerLeftMargin(margin) {
+    return margin;
   }
-  getPointerRightMargin(e) {
-    return e;
+  getPointerRightMargin(margin) {
+    return margin;
   }
   get faceOffset() {
     return null;

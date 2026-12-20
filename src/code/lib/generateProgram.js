@@ -1,40 +1,43 @@
-function generateProgram(i, e) {
-  let t = compileShader(i, i.VERTEX_SHADER, e.vertex);
-  let r = compileShader(i, i.FRAGMENT_SHADER, e.fragment);
-  let program = i.createProgram();
-  i.attachShader(program, t);
-  i.attachShader(program, r);
-  let transformFeedbackVaryings = e.transformFeedbackVaryings;
+function generateProgram(gl, glProgram) {
+  let vertexShader = compileShader(gl, gl.VERTEX_SHADER, glProgram.vertex);
+  let fragmentShader = compileShader(gl, gl.FRAGMENT_SHADER, glProgram.fragment);
+  let program = gl.createProgram();
+  gl.attachShader(program, vertexShader);
+  gl.attachShader(program, fragmentShader);
+  let transformFeedbackVaryings = glProgram.transformFeedbackVaryings;
   if (transformFeedbackVaryings) {
-    if (typeof i.transformFeedbackVaryings != "function") {
+    if (typeof gl.transformFeedbackVaryings != "function") {
       warn("TransformFeedback is not supported but TransformFeedbackVaryings are given.");
     } else {
-      i.transformFeedbackVaryings(
+      gl.transformFeedbackVaryings(
         program,
         transformFeedbackVaryings.names,
-        transformFeedbackVaryings.bufferMode === "separate" ? i.SEPARATE_ATTRIBS : i.INTERLEAVED_ATTRIBS,
+        transformFeedbackVaryings.bufferMode === "separate" ? gl.SEPARATE_ATTRIBS : gl.INTERLEAVED_ATTRIBS,
       );
     }
   }
-  i.linkProgram(program);
-  if (!i.getProgramParameter(program, i.LINK_STATUS)) {
-    logProgramError(i, program, t, r);
+  gl.linkProgram(program);
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    logProgramError(gl, program, vertexShader, fragmentShader);
   }
-  e._attributeData = extractAttributesFromGlProgram(
+  glProgram._attributeData = extractAttributesFromGlProgram(
     program,
-    i,
-    !/^[ \t]*#[ \t]*version[ \t]+300[ \t]+es[ \t]*$/m.test(e.vertex),
+    gl,
+    !/^[ \t]*#[ \t]*version[ \t]+300[ \t]+es[ \t]*$/m.test(glProgram.vertex),
   );
-  e._uniformData = getUniformData(program, i);
-  e._uniformBlockData = getUboData(program, i);
-  i.deleteShader(t);
-  i.deleteShader(r);
-  let o = {};
-  for (let c in e._uniformData) {
-    let f = e._uniformData[c];
-    o[c] = { location: i.getUniformLocation(program, c), value: defaultValue(f.type, f.size) };
+  glProgram._uniformData = getUniformData(program, gl);
+  glProgram._uniformBlockData = getUboData(program, gl);
+  gl.deleteShader(vertexShader);
+  gl.deleteShader(fragmentShader);
+  let uniforms = {};
+  for (let name in glProgram._uniformData) {
+    let uniform = glProgram._uniformData[name];
+    uniforms[name] = {
+      location: gl.getUniformLocation(program, name),
+      value: defaultValue(uniform.type, uniform.size),
+    };
   }
-  return new GlProgramData(program, o);
+  return new GlProgramData(program, uniforms);
 }
 var initGenerateProgram = __esm(() => {
   "use strict";

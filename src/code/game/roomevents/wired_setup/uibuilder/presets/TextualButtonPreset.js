@@ -5,19 +5,19 @@ var TextualButtonPreset = class extends WiredUIPreset {
   _container;
   _textPreset;
   _messageListener = null;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, presetWiredStyle) {
+    super(roomEvents, presetManager, presetWiredStyle);
   }
-  setupPreset(e, messageListener) {
+  setupPreset(text, messageListener) {
     this._messageListener = messageListener;
     this._container = this._presetManager.createLayout("growing_container_view");
-    this._textPreset = this._presetManager.createText(e, new TextParam(TextParam.MODE_STRETCH, false, 0, true));
+    this._textPreset = this._presetManager.createText(text, new TextParam(TextParam.MODE_STRETCH, false, 0, true));
     this._container.addChild(this._textPreset.window);
     this._container.addEventListener(WindowMouseEvent.CLICK, this.onClick);
     this._container.mouseThreshold = 0;
   }
-  set text(e) {
-    this._textPreset.text = e;
+  set text(text) {
+    this._textPreset.text = text;
   }
   onClick = __name((...e) => {
     this._messageListener?.();
@@ -25,9 +25,9 @@ var TextualButtonPreset = class extends WiredUIPreset {
   get window() {
     return this._container;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._container.width = e;
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._container.width = width;
   }
   hasStaticWidth() {
     return true;

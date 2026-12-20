@@ -14,16 +14,16 @@ var TeleportRelinkView = class TeleportRelinkView {
   _confirm = null;
   _targets = [];
   _purchasePending = false;
-  _result = new TeleportRelinkResultMessageEvent((e) => {
-    if (e instanceof TeleportRelinkResultMessageEvent) {
-      this.onResult(e);
+  _result = new TeleportRelinkResultMessageEvent((event) => {
+    if (event instanceof TeleportRelinkResultMessageEvent) {
+      this.onResult(event);
     }
   });
-  static getRelinkableName(e, t) {
-    if (t == null || !e.isOwnerOfFurniture(t)) return null;
-    let number = t.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID);
-    let a = number == null ? null : e.sessionDataManager?.getFloorItemData(number);
-    return a?.canRelink === true ? a.localizedName || a.className : null;
+  static getRelinkableName(container, roomObject) {
+    if (roomObject == null || !container.isOwnerOfFurniture(roomObject)) return null;
+    let number = roomObject.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID);
+    let furniData = number == null ? null : container.sessionDataManager?.getFloorItemData(number);
+    return furniData?.canRelink === true ? furniData.localizedName || furniData.className : null;
   }
   get isOpen() {
     return this._window != null;
@@ -40,10 +40,10 @@ var TeleportRelinkView = class TeleportRelinkView {
       let relinkableName = TeleportRelinkView.getRelinkableName(this._container, roomObjectWithIndex);
       if (relinkableName != null) {
         let location = roomObjectWithIndex.getLocation();
-        let l = location != null ? ` (${location.x}, ${location.y})` : "";
+        let locationText = location != null ? ` (${location.x}, ${location.y})` : "";
         this._targets.push({
           id: roomObjectWithIndex.getId(),
-          label: `${relinkableName}${l} #${roomObjectWithIndex.getId()}`,
+          label: `${relinkableName}${locationText} #${roomObjectWithIndex.getId()}`,
         });
       }
     }
@@ -65,7 +65,7 @@ var TeleportRelinkView = class TeleportRelinkView {
     }
     this._selector.populate([
       this.text("teleport.relink.select.target", "Select teleport"),
-      ...this._targets.map((o) => o.label),
+      ...this._targets.map((target) => target.label),
     ]);
     this._selector.selection = 0;
     if (this._targets.length === 0) {
@@ -88,37 +88,38 @@ var TeleportRelinkView = class TeleportRelinkView {
     this._targets = [];
     this._purchasePending = false;
   }
-  text(e, t) {
-    return this._host.localizations?.getLocalization(e, t) ?? t;
+  text(key, defaultText) {
+    return this._host.localizations?.getLocalization(key, defaultText) ?? defaultText;
   }
-  onObjectSelected = __name((e) => {
+  onObjectSelected = __name((event) => {
     if (
-      !(e instanceof RoomEngineObjectEvent) ||
+      !(event instanceof RoomEngineObjectEvent) ||
       this._purchasePending ||
       this._selector == null ||
-      e.roomId !== this._roomId ||
-      e.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE
+      event.roomId !== this._roomId ||
+      event.category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE
     )
       return;
-    let index = this._targets.findIndex((r) => r.id === e.objectId);
+    let index = this._targets.findIndex((target) => target.id === event.objectId);
     if (index >= 0) {
       this._selector.selection = index + 1;
       this._confirm?.enable();
     }
   }, "onObjectSelected");
-  onWindowEvent = __name((e, t) => {
-    if (!(!(e instanceof WindowEvent) || this._purchasePending)) {
-      if (e.type === WindowMouseEvent.CLICK && t === this._confirm) {
+  onWindowEvent = __name((event, target) => {
+    if (!(!(event instanceof WindowEvent) || this._purchasePending)) {
+      if (event.type === WindowMouseEvent.CLICK && target === this._confirm) {
         this.submit();
       } else {
         if (
-          e.type === WindowMouseEvent.CLICK &&
+          event.type === WindowMouseEvent.CLICK &&
           this._window != null &&
-          (t === this._window.findChildByTag("close") || t === this._window.findChildByName("teleport_relink_cancel"))
+          (target === this._window.findChildByTag("close") ||
+            target === this._window.findChildByName("teleport_relink_cancel"))
         ) {
           this.dispose();
         } else {
-          if (e.type === WindowEvent.WINDOW_EVENT_SELECTED && t === this._selector) {
+          if (event.type === WindowEvent.WINDOW_EVENT_SELECTED && target === this._selector) {
             if ((this._selector?.selection ?? 0) > 0) {
               this._confirm?.enable();
             } else {
@@ -130,12 +131,12 @@ var TeleportRelinkView = class TeleportRelinkView {
     }
   }, "onWindowEvent");
   submit() {
-    let e = this._targets[(this._selector?.selection ?? 0) - 1];
-    if (e == null || this._container.roomSession?.roomId !== this._roomId) return;
+    let target = this._targets[(this._selector?.selection ?? 0) - 1];
+    if (target == null || this._container.roomSession?.roomId !== this._roomId) return;
     let roomEngine = this._container.roomEngine;
     let OBJECT_CATEGORY_FURNITURE = RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE;
     let roomObject = roomEngine?.getRoomObject(this._roomId, this._claimedSourceId, OBJECT_CATEGORY_FURNITURE) ?? null;
-    let roomObject2 = roomEngine?.getRoomObject(this._roomId, e.id, OBJECT_CATEGORY_FURNITURE) ?? null;
+    let roomObject2 = roomEngine?.getRoomObject(this._roomId, target.id, OBJECT_CATEGORY_FURNITURE) ?? null;
     if (
       TeleportRelinkView.getRelinkableName(this._container, roomObject) == null ||
       TeleportRelinkView.getRelinkableName(this._container, roomObject2) == null
@@ -144,7 +145,7 @@ var TeleportRelinkView = class TeleportRelinkView {
       this.showResult(false);
       return;
     }
-    this._purchasePending = this._connection.send(new RelinkTeleportMessageComposer(this._claimedSourceId, e.id));
+    this._purchasePending = this._connection.send(new RelinkTeleportMessageComposer(this._claimedSourceId, target.id));
     if (this._purchasePending) {
       this._confirm?.disable();
       this._selector?.disable();
@@ -157,10 +158,10 @@ var TeleportRelinkView = class TeleportRelinkView {
       this.showResult(parser);
     }
   }
-  showResult(e) {
+  showResult(success) {
     this._host.windowManager?.alert(
       this.text("teleport.relink", "Relink teleport"),
-      e
+      success
         ? this.text("teleport.relink.success", "Teleports linked.")
         : this.text("teleport.relink.failure", "The teleports could not be linked."),
       0,

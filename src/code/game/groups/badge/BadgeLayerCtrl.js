@@ -40,8 +40,8 @@ var BadgeLayerCtrl = class BadgeLayerCtrl {
     }
     this._partButton = childByName2?.findChildByName("part_button");
     if (this._partButton != null) {
-      this._partButton.procedure = (a, s) => {
-        this.onPartPreviewButtonClick(a, s);
+      this._partButton.procedure = (windowEvent, windowModel) => {
+        this.onPartPreviewButtonClick(windowEvent, windowModel);
       };
     }
     this._positionContainer = this._layerWindow.findChildByName("position_container");
@@ -68,8 +68,8 @@ var BadgeLayerCtrl = class BadgeLayerCtrl {
       }
     }
     let badgeColors = this._manager.guildEditorData?.badgeColors ?? null;
-    this._colorGridCtrl = new ColorGridCtrl(this._manager, (a) => {
-      this.onColorSelected(a);
+    this._colorGridCtrl = new ColorGridCtrl(this._manager, (colorGridCtrl) => {
+      this.onColorSelected(colorGridCtrl);
     });
     this._colorGridCtrl.createAndAttach(this._layerWindow, "color_selector", badgeColors);
     if (this._layerOptions.layerIndex_ === BadgeLayerCtrl.BASE_LAYER_INDEX) {
@@ -98,31 +98,31 @@ var BadgeLayerCtrl = class BadgeLayerCtrl {
   setLayerOptions(badgeLayerOptions) {
     if (badgeLayerOptions.layerIndex_ !== this._layerOptions.layerIndex_)
       throw new Error("Tried to set layer option with invalid layerIndex value");
-    let t = false;
+    let changed = false;
     let layerOptions = this._layerOptions;
     this._layerOptions = badgeLayerOptions.clone();
     if (!this._layerOptions.isGridEqual(layerOptions)) {
       this.updatePositionPicker(false);
-      t = true;
+      changed = true;
     }
     if (layerOptions.colorIndex !== this._layerOptions.colorIndex) {
       this._colorGridCtrl?.setSelectedColorIndex(this._layerOptions.colorIndex, false);
       this._layerOptions.colorIndex = this._colorGridCtrl?.selectedColorIndex ?? this._layerOptions.colorIndex;
-      t = true;
+      changed = true;
     }
-    if (t || layerOptions.partIndex !== this._layerOptions.partIndex) {
+    if (changed || layerOptions.partIndex !== this._layerOptions.partIndex) {
       this.updateSelectedPart();
     }
   }
   updateSelectedPart() {
-    let e = this._parentCtrl?.badgeSelectPartCtrl?.getPartItemImage(this.layerOptions) ?? null;
-    if (e == null) {
-      e = this._addPartImage;
+    let partItemImage = this._parentCtrl?.badgeSelectPartCtrl?.getPartItemImage(this.layerOptions) ?? null;
+    if (partItemImage == null) {
+      partItemImage = this._addPartImage;
     }
-    !(e == null || this._partPreview == null) &&
+    !(partItemImage == null || this._partPreview == null) &&
       (this._partPreview.bitmap?.dispose(),
-      (this._partPreview.bitmap = new BitmapData(e.width, e.height)),
-      this._partPreview.bitmap.copyPixels(e, e.rect, new FlashPoint()),
+      (this._partPreview.bitmap = new BitmapData(partItemImage.width, partItemImage.height)),
+      this._partPreview.bitmap.copyPixels(partItemImage, partItemImage.rect, new FlashPoint()),
       this._parentCtrl?.onPartChanged(this));
   }
   onColorSelected(colorGridCtrl) {
@@ -131,20 +131,20 @@ var BadgeLayerCtrl = class BadgeLayerCtrl {
       this.updateSelectedPart();
     }
   }
-  updatePositionPicker(e = true) {
+  updatePositionPicker(updatePart = true) {
     if (this._positionPicker != null) {
       this._positionPicker.x = this._layerOptions.gridX * 14 + 1;
       this._positionPicker.y = this._layerOptions.gridY * 14 + 1;
     }
-    if (e) {
+    if (updatePart) {
       this.updateSelectedPart();
     }
   }
   onPositionGridClick(windowEvent, windowModel) {
     if (windowEvent.type !== WindowMouseEvent.CLICK || this._positionPicker == null) return;
-    let r = windowEvent;
-    this._layerOptions.gridX = Math.min(2, Math.max(0, Math.floor(r.localX / 14)));
-    this._layerOptions.gridY = Math.min(2, Math.max(0, Math.floor(r.localY / 14)));
+    let mouseEvent = windowEvent;
+    this._layerOptions.gridX = Math.min(2, Math.max(0, Math.floor(mouseEvent.localX / 14)));
+    this._layerOptions.gridY = Math.min(2, Math.max(0, Math.floor(mouseEvent.localY / 14)));
     this.updatePositionPicker();
   }
   onPartPreviewButtonClick(windowEvent, windowModel) {

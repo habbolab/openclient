@@ -26,8 +26,8 @@ var TriggerOnce = class extends DefaultTriggerConf {
   readIntParamsFromForm() {
     return [this._slider.value];
   }
-  static getSecsFromPulses(e) {
-    let t = Math.floor(e / 2);
-    return e % 2 === 0 ? `${t}` : `${t}.5`;
+  static getSecsFromPulses(pulses) {
+    let wholeSeconds = Math.floor(pulses / 2);
+    return pulses % 2 === 0 ? `${wholeSeconds}` : `${wholeSeconds}.5`;
   }
 };

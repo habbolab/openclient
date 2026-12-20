@@ -15,9 +15,9 @@ var ValueOrVariableInputPreset = class ValueOrVariableInputPreset extends WiredU
   _fieldMargin = 0;
   _width = -1;
   _originalInputColor = 0;
-  setupPreset(onVariableRegionClick, t = -1) {
+  setupPreset(onVariableRegionClick, width = -1) {
     this._onVariableRegionClick = onVariableRegionClick;
-    this._width = t | 0;
+    this._width = width | 0;
     this._textChangeListeners = [];
     this._anchorWindow = this._presetWiredStyle.createTextInputView();
     this._anchorWindow.enableLookupCache();
@@ -45,22 +45,22 @@ var ValueOrVariableInputPreset = class ValueOrVariableInputPreset extends WiredU
   get text() {
     return this._textField.text;
   }
-  set text(e) {
-    this._textField.text = e;
+  set text(text) {
+    this._textField.text = text;
     this.onTextChanged();
   }
-  setTextSilently(e) {
+  setTextSilently(text) {
     this._silentTextChange = true;
-    this._textField.text = e;
+    this._textField.text = text;
     this._cachedText = this._textField.text;
     this._silentTextChange = false;
   }
-  setTargetIndicator(e, t) {
-    e |= 0;
-    this._showing = !!t;
-    this.targetTypeRegion.visible = t;
-    if (t) {
-      let typeNameForSource = WiredInputSourcePicker.getTypeNameForSource(e);
+  setTargetIndicator(sourceType, showing) {
+    sourceType |= 0;
+    this._showing = !!showing;
+    this.targetTypeRegion.visible = showing;
+    if (showing) {
+      let typeNameForSource = WiredInputSourcePicker.getTypeNameForSource(sourceType);
       this.targetTypeRegion.toolTipCaption = this._roomEvents.localization.getLocalization(
         `wiredfurni.params.sourcetype.${typeNameForSource}`,
       );
@@ -69,21 +69,23 @@ var ValueOrVariableInputPreset = class ValueOrVariableInputPreset extends WiredU
         this.targetTypeRegion,
         this._roomEvents.getButtonImage(`icon_source_${typeNameForSource}`),
       );
-      let a = RoomEventsUtil.lightenColor(WiredInputSourcePicker.getColorForSourceType(e), 1.26);
-      this.targetTypeBitmap.filters = [new GlowFilter(a, 0.7, 10, 10, 3.5, BitmapFilterQuality.LOW)];
+      let glowColor = RoomEventsUtil.lightenColor(WiredInputSourcePicker.getColorForSourceType(sourceType), 1.26);
+      this.targetTypeBitmap.filters = [new GlowFilter(glowColor, 0.7, 10, 10, 3.5, BitmapFilterQuality.LOW)];
     } else {
       this.targetTypeRegion.toolTipCaption = "";
       this.targetTypeBitmap.filters = [];
     }
     this.layoutInput();
   }
-  setInvalid(e) {
-    let t = e != null && e.length > 0;
+  setInvalid(errorMessage) {
+    let invalid = errorMessage != null && errorMessage.length > 0;
     if (!(this.warningDisplay == null || this.errorText == null)) {
-      this._anchorWindow.color = t ? this._presetWiredStyle.invalidInputBackgroundColor : this._originalInputColor;
-      this.warningDisplay.visible = t;
-      if (t) {
-        this.errorText.text = e;
+      this._anchorWindow.color = invalid
+        ? this._presetWiredStyle.invalidInputBackgroundColor
+        : this._originalInputColor;
+      this.warningDisplay.visible = invalid;
+      if (invalid) {
+        this.errorText.text = errorMessage;
       }
     }
   }
@@ -98,7 +100,7 @@ var ValueOrVariableInputPreset = class ValueOrVariableInputPreset extends WiredU
       this._textField.text !== this._cachedText &&
       ((this._cachedText = this._textField.text), !this._silentTextChange)
     )
-      for (let t of this._textChangeListeners) t(this._cachedText);
+      for (let listener of this._textChangeListeners) listener(this._cachedText);
   }, "onTextChanged");
   onVariableRegionClicked = __name((...e) => {
     this._onVariableRegionClick?.();
@@ -116,16 +118,16 @@ var ValueOrVariableInputPreset = class ValueOrVariableInputPreset extends WiredU
     this.variableRegion.height = this._anchorWindow.height;
     ValueOrVariableInputPreset.centerBitmap(this.targetTypeBitmap, this.targetTypeRegion);
     ValueOrVariableInputPreset.centerBitmap(this.variableBitmap, this.variableRegion);
-    let e = this._showing ? ValueOrVariableInputPreset.ICONS_WIDTH : ValueOrVariableInputPreset.ICON_WIDTH;
-    this._textField.width = Math.max(0, this._anchorWindow.width - this._fieldMargin - e);
+    let iconsWidth = this._showing ? ValueOrVariableInputPreset.ICONS_WIDTH : ValueOrVariableInputPreset.ICON_WIDTH;
+    this._textField.width = Math.max(0, this._anchorWindow.width - this._fieldMargin - iconsWidth);
   }
   static centerBitmap(bitmapWrapperController, regionWindow) {
     bitmapWrapperController.x = (regionWindow.width - bitmapWrapperController.width) / 2;
     bitmapWrapperController.y = (regionWindow.height - bitmapWrapperController.height) / 2;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._anchorWindow.width = this.hasStaticWidth() ? this.staticWidth : e | 0;
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._anchorWindow.width = this.hasStaticWidth() ? this.staticWidth : width | 0;
     this.layoutInput();
   }
   hasStaticWidth() {

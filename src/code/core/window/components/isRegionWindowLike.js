@@ -1,4 +1,4 @@
-function isRegionWindowLike(i) {
-  return i !== null && typeof i.addEventListener == "function";
+function isRegionWindowLike(window) {
+  return window !== null && typeof window.addEventListener == "function";
 }
 __name(isRegionWindowLike, "isRegionWindow_");

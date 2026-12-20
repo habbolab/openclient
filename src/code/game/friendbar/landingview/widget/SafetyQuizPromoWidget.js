@@ -34,8 +34,8 @@ var SafetyQuizPromoWidget = class {
   get disposed() {
     return this._disposed;
   }
-  widgetProcedure = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  widgetProcedure = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this._landingView?.habboHelp?.showSafetyBooklet();
     }
   }, "widgetProcedure");

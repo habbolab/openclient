@@ -51,11 +51,11 @@ var EffectBoxOpenDialogView = class EffectBoxOpenDialogView {
       this._window?.center();
     }
   }
-  addClickListener(e) {
-    this._window?.findChildByName(e)?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
+  addClickListener(elementName) {
+    this._window?.findChildByName(elementName)?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
   }
-  onMouseClick = __name((e) => {
-    switch (e.target?.name) {
+  onMouseClick = __name((event) => {
+    switch (event.target?.name) {
       case EffectBoxOpenDialogView.ELEM_CLOSE_BUTTON:
       case EffectBoxOpenDialogView.ELEM_CANCEL:
         this.close();

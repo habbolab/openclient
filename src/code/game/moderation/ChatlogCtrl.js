@@ -1,9 +1,9 @@
 var ChatlogCtrl = class ChatlogCtrl {
-  constructor(msg, main, type, i, relatedIssue = null, frame = null, list = null, embedded = false) {
+  constructor(msg, main, type, id, relatedIssue = null, frame = null, list = null, embedded = false) {
     this._msg = msg;
     this._main = main;
     this._type = type;
-    this._id = i;
+    this._id = id;
     this._relatedIssue = relatedIssue;
     this._embedded = embedded;
     this._frame = frame;
@@ -57,8 +57,8 @@ var ChatlogCtrl = class ChatlogCtrl {
   hide() {
     this.dispose();
   }
-  onChatlog(e, r, t, rooms, s) {
-    if (!(r !== this._type || t !== this._id || this._disposed)) {
+  onChatlog(caption, type, id, rooms, hilitedUsers) {
+    if (!(type !== this._type || id !== this._id || this._disposed)) {
       for (let o of this._contentLines) this.recycleContentLine(o);
       for (let o of this._headers) o.dispose();
       this._contentLines = [];
@@ -66,11 +66,11 @@ var ChatlogCtrl = class ChatlogCtrl {
       this._main.messageHandler.removeChatlogListener(this);
       this._rooms = rooms;
       this._hilitedUserIds = new Map();
-      for (let [o, d] of s) this._hilitedUserIds.set(Number(o), Number(d));
+      for (let [o, hiliteType] of hilitedUsers) this._hilitedUserIds.set(Number(o), Number(hiliteType));
       this.populate();
       this.onResizeTimer();
       if (!this._embedded && this._frame != null) {
-        this._frame.caption = e;
+        this._frame.caption = caption;
         this._frame.visible = true;
       }
     }
@@ -81,8 +81,8 @@ var ChatlogCtrl = class ChatlogCtrl {
   getId() {
     return `${this._id}`;
   }
-  setId(e) {
-    this._id = e;
+  setId(id) {
+    this._id = id;
   }
   getFrame() {
     return this._frame;
@@ -118,7 +118,7 @@ var ChatlogCtrl = class ChatlogCtrl {
     if (this._list != null) {
       this._list.autoArrangeItems = false;
       this._list.removeListItems();
-      for (let e of this._rooms) this.populateEvidence(e);
+      for (let chatRecordData of this._rooms) this.populateEvidence(chatRecordData);
       this._list.autoArrangeItems = true;
     }
   }
@@ -230,48 +230,52 @@ var ChatlogCtrl = class ChatlogCtrl {
         break;
     }
     this.addHeaderLineToList(headerLine);
-    let o = true;
-    let d = -1;
+    let alternate = true;
+    let firstHighlightIndex = -1;
     for (let i = 0; i < chatRecordData.chatlog.length; i++) {
-      let f = chatRecordData.chatlog[i];
-      this.populateContentLine(f, o);
-      o = !o;
-      if (f.hasHighlighting && d === -1) {
-        d = i;
+      let chatlineData = chatRecordData.chatlog[i];
+      this.populateContentLine(chatlineData, alternate);
+      alternate = !alternate;
+      if (chatlineData.hasHighlighting && firstHighlightIndex === -1) {
+        firstHighlightIndex = i;
       }
     }
-    if (d > -1 && this._list != null && ((this._list.autoArrangeItems = true), this._list.maxScrollV > 0)) {
-      let c = this._list.getListItemAt(d);
+    if (
+      firstHighlightIndex > -1 &&
+      this._list != null &&
+      ((this._list.autoArrangeItems = true), this._list.maxScrollV > 0)
+    ) {
+      let c = this._list.getListItemAt(firstHighlightIndex);
       if (c != null) {
         this._list.scrollV = c.y / this._list.maxScrollV;
       }
     }
   }
-  addContentLineToList(e) {
-    this._list?.addListItem(e);
-    this._contentLines.push(e);
+  addContentLineToList(contentLine) {
+    this._list?.addListItem(contentLine);
+    this._contentLines.push(contentLine);
   }
-  addHeaderLineToList(e) {
-    this._list?.addListItem(e);
-    this._headers.push(e);
+  addHeaderLineToList(headerLine) {
+    this._list?.addListItem(headerLine);
+    this._headers.push(headerLine);
   }
   createContentLine() {
     return ChatlogCtrl.CHAT_LINE_POOL.length > 0 ? ChatlogCtrl.CHAT_LINE_POOL.pop() : this._chatLineTemplate?.clone();
   }
-  recycleContentLine(e) {
+  recycleContentLine(contentLine) {
     if (ChatlogCtrl.CHAT_LINE_POOL.length < ChatlogCtrl.CHAT_LINE_POOL_MAX_SIZE && this._chatLineTemplate != null) {
-      e.findChildByName("chatter_txt")?.removeEventListener(WindowMouseEvent.CLICK, this.onUserClick);
-      e.width = this._chatLineTemplate.width;
-      e.height = this._chatLineTemplate.height - 10;
-      ChatlogCtrl.CHAT_LINE_POOL.push(e);
+      contentLine.findChildByName("chatter_txt")?.removeEventListener(WindowMouseEvent.CLICK, this.onUserClick);
+      contentLine.width = this._chatLineTemplate.width;
+      contentLine.height = this._chatLineTemplate.height - 10;
+      ChatlogCtrl.CHAT_LINE_POOL.push(contentLine);
       return;
     }
-    e.dispose();
+    contentLine.dispose();
   }
   createHeaderLine() {
     return this._headerRowTemplate?.clone();
   }
-  populateContentLine(chatlineData, r) {
+  populateContentLine(chatlineData, alternate) {
     let contentLine = this.createContentLine();
     let childByName = contentLine.findChildByName("time_txt");
     let childByName2 = contentLine.findChildByName("chatter_txt");
@@ -279,13 +283,13 @@ var ChatlogCtrl = class ChatlogCtrl {
     if (childByName != null) {
       childByName.caption = chatlineData.timeStamp;
     }
-    let d = this._hilitedUserIds.get(chatlineData.chatterId);
+    let hilite = this._hilitedUserIds.get(chatlineData.chatterId);
     contentLine.color =
-      d != null
-        ? d === 0
+      hilite != null
+        ? hilite === 0
           ? ChatlogCtrl.CHAT_REPORTED_USER_COLOUR
           : ChatlogCtrl.CHAT_REPORTEE_COLOUR
-        : r
+        : alternate
           ? 4291030266
           : 4294967295;
     if (chatlineData.chatterId > 0) {
@@ -323,20 +327,20 @@ var ChatlogCtrl = class ChatlogCtrl {
       childByName3.color = contentLine.color;
       // end patch 007-modtools-chatlog-text
       childByName3.text = chatlineData.msg;
-      let c = Math.max(childByName?.height ?? 0, childByName3.textHeight + 5);
-      childByName3.height = c;
+      let lineHeight = Math.max(childByName?.height ?? 0, childByName3.textHeight + 5);
+      childByName3.height = lineHeight;
       if (childByName2 != null) {
-        childByName2.height = c;
+        childByName2.height = lineHeight;
       }
       if (childByName != null) {
-        childByName.height = c;
+        childByName.height = lineHeight;
       }
-      contentLine.height = c;
+      contentLine.height = lineHeight;
     }
     this.addContentLineToList(contentLine);
   }
-  onUserClick = __name((e) => {
-    let caption = e.target?.caption ?? "";
+  onUserClick = __name((event) => {
+    let caption = event.target?.caption ?? "";
     let value = this._chatterIdsByName.getValue(caption);
     if (value != null) {
       this._main.windowTracker.show(
@@ -348,13 +352,13 @@ var ChatlogCtrl = class ChatlogCtrl {
       );
     }
   }, "onUserClick");
-  onClose = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onClose = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.dispose();
     }
   }, "onClose");
-  onWindow = __name((e, r) => {
-    if (!(e.type !== WindowEvent.WINDOW_EVENT_RESIZED || r !== this._frame)) {
+  onWindow = __name((event, window) => {
+    if (!(event.type !== WindowEvent.WINDOW_EVENT_RESIZED || window !== this._frame)) {
       this._resizeTimer?.reset();
       this._resizeTimer?.start();
     }
@@ -367,13 +371,13 @@ var ChatlogCtrl = class ChatlogCtrl {
     if (this._list != null) {
       this._list.autoArrangeItems = false;
       for (let i = 0; i < this._list.numListItems; i++) {
-        let r = this._list.getListItemAt(i);
-        if (r == null || r.name !== "chatline") continue;
-        let childByName = r.findChildByName("msg_txt");
+        let listItem = this._list.getListItemAt(i);
+        if (listItem == null || listItem.name !== "chatline") continue;
+        let childByName = listItem.findChildByName("msg_txt");
         if (childByName != null) {
-          childByName.width = r.width - childByName.x;
+          childByName.width = listItem.width - childByName.x;
           childByName.height = childByName.textHeight + 5;
-          r.height = childByName.height;
+          listItem.height = childByName.height;
         }
       }
       this._list.autoArrangeItems = true;
@@ -381,14 +385,14 @@ var ChatlogCtrl = class ChatlogCtrl {
   }
   refreshScrollBarVisibility() {
     let childByName = this._list?.parent?.getChildByName("scroller") ?? null;
-    let t = (this._list?.scrollableRegion.height ?? 0) > (this._list?.height ?? 0);
-    let i = 22;
+    let needsScrollBar = (this._list?.scrollableRegion.height ?? 0) > (this._list?.height ?? 0);
+    let scrollBarWidth = 22;
     return (childByName?.visible ?? false)
-      ? !t && this._list != null
-        ? ((childByName.visible = false), (this._list.width += i), true)
+      ? !needsScrollBar && this._list != null
+        ? ((childByName.visible = false), (this._list.width += scrollBarWidth), true)
         : false
-      : t && this._list != null && childByName != null
-        ? ((childByName.visible = true), (this._list.width -= i), true)
+      : needsScrollBar && this._list != null && childByName != null
+        ? ((childByName.visible = true), (this._list.width -= scrollBarWidth), true)
         : false;
   }
 };

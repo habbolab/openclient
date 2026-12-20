@@ -32,25 +32,26 @@ var WiredLinkConnectionsView = class {
   _networkName = "";
   _deleteConfirmDialog = null;
   _disposed = false;
-  showLoading(networkId, t) {
+  showLoading(networkId, networkName) {
     this.closeDeleteDialog();
     this._networkId = networkId;
-    this.nameInput.text = t;
-    this.updateName(t);
+    this.nameInput.text = networkName;
+    this.updateName(networkName);
     this._linkTableView.clear();
     this.statusText.text = "${wiredlink.loading.connections}";
     this.statusText.textColor = 5592405;
     this._window.visible = true;
     this._window.activate();
   }
-  showConnections(e) {
-    let t = [];
-    for (let r of e) t.push(new WiredLinkConnectionTableObject(this._controller, r));
-    this._linkTableView.setObjects(t, true);
+  showConnections(connections) {
+    let tableObjects = [];
+    for (let connection of connections)
+      tableObjects.push(new WiredLinkConnectionTableObject(this._controller, connection));
+    this._linkTableView.setObjects(tableObjects, true);
     this.statusText.text = "";
   }
-  showError(e) {
-    this.statusText.text = `\${wiredlink.error.${e | 0}}`;
+  showError(errorCode) {
+    this.statusText.text = `\${wiredlink.error.${errorCode | 0}}`;
     this.statusText.textColor = 11351092;
   }
   updateName(networkName) {
@@ -65,27 +66,27 @@ var WiredLinkConnectionsView = class {
       networkName,
     );
   }
-  networkRenamed(e) {
-    this.updateName(e);
+  networkRenamed(networkName) {
+    this.updateName(networkName);
     this.statusText.text = "";
   }
-  onNameKeyDown = __name((...e) => {
-    if (e[0].keyCode === 13) {
+  onNameKeyDown = __name((...args) => {
+    if (args[0].keyCode === 13) {
       this._controller.renameNetwork(this._networkId, this.nameInput.text);
     }
   }, "onNameKeyDown");
-  onWindowEvent = __name((...e) => {
-    let t = e[0];
-    let r = e[1];
-    if (t.type === WindowMouseEvent.CLICK) {
-      if (r.name === "header_button_close") {
+  onWindowEvent = __name((...args) => {
+    let event = args[0];
+    let target = args[1];
+    if (event.type === WindowMouseEvent.CLICK) {
+      if (target.name === "header_button_close") {
         this.hide();
         return;
       }
-      if (r.name === "rename_btn") {
+      if (target.name === "rename_btn") {
         this._controller.renameNetwork(this._networkId, this.nameInput.text);
       }
-      if (this._deleteConfirmDialog == null && (r.name === "delete_btn" || r.name === "delete_caption")) {
+      if (this._deleteConfirmDialog == null && (target.name === "delete_btn" || target.name === "delete_caption")) {
         this._deleteConfirmDialog = this._windowManager.confirm(
           "${wiredlink.delete.title}",
           "${wiredlink.delete.confirm}",
@@ -95,10 +96,10 @@ var WiredLinkConnectionsView = class {
       }
     }
   }, "onWindowEvent");
-  onDeleteConfirmed = __name((...e) => {
-    let t = e[1];
+  onDeleteConfirmed = __name((...args) => {
+    let event = args[1];
     this.closeDeleteDialog();
-    if (t.type === WindowEvent.WINDOW_EVENT_OK) {
+    if (event.type === WindowEvent.WINDOW_EVENT_OK) {
       this._controller.deleteNetwork(this._networkId);
     }
   }, "onDeleteConfirmed");

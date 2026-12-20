@@ -24,11 +24,11 @@ var PlayListMessageParser = class {
     this._playList = wrapper.readInteger();
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) {
-      let a = wrapper.readInteger();
-      let s = wrapper.readInteger();
-      let o = wrapper.readString();
-      let d = wrapper.readString();
-      this._r5c6ee8ddb52235.push(new PlayListEntry(a, s, o, d));
+      let songId = wrapper.readInteger();
+      let songLength = wrapper.readInteger();
+      let songName = wrapper.readString();
+      let creator = wrapper.readString();
+      this._r5c6ee8ddb52235.push(new PlayListEntry(songId, songLength, songName, creator));
     }
     this._furniId = wrapper.bytesAvailable >= 4 ? wrapper.readInteger() : -1;
     return true;

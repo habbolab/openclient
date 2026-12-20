@@ -3,7 +3,7 @@ var FurnitureRecolorController = class {
     this._widget = widget;
     this._connection = this.container.connection;
     this._messageEvents = [new FurniRecolorUpdateMessageEvent(this.onFurniRecolorUpdate)];
-    for (let t of this._messageEvents) this._connection.addMessageEvent(t);
+    for (let messageEvent of this._messageEvents) this._connection.addMessageEvent(messageEvent);
   }
   static {
     __name(this, "FurnitureRecolorController");
@@ -15,10 +15,10 @@ var FurnitureRecolorController = class {
   _pendingColor = NaN;
   _messageEvents;
   _disposed = false;
-  open(e, t) {
-    if (t !== RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE || !this.hasRights) return;
+  open(furniId, category) {
+    if (category !== RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE || !this.hasRights) return;
     this._roomId = this.container.roomSession.roomId;
-    this._furniId = e | 0;
+    this._furniId = furniId | 0;
     let furniture = this.furniture;
     if (furniture == null) return;
     let number = furniture.getModel().getNumber(RoomObjectVariableEnum.FURNITURE_RECOLORABLE_COLOR);
@@ -29,8 +29,8 @@ var FurnitureRecolorController = class {
     }
   }
   collectRoomColors() {
-    let e = [];
-    let t = new Set();
+    let colors = [];
+    let seenColors = new Set();
     let roomObjectCount = this.container.roomEngine.getRoomObjectCount(
       this._roomId,
       RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
@@ -43,43 +43,47 @@ var FurnitureRecolorController = class {
       );
       if (roomObjectWithIndex == null) continue;
       let number = roomObjectWithIndex.getModel().getNumber(RoomObjectVariableEnum.FURNITURE_RECOLORABLE_COLOR);
-      if (!isNaN(number) && this.allowedColors.indexOf(number >>> 0) >= 0 && !t.has(number)) {
-        t.add(number);
-        e.push(number >>> 0);
+      if (!isNaN(number) && this.allowedColors.indexOf(number >>> 0) >= 0 && !seenColors.has(number)) {
+        seenColors.add(number);
+        colors.push(number >>> 0);
       }
     }
-    return e.sort((a, s) => a - s);
+    return colors.sort((colorA, colorB) => colorA - colorB);
   }
-  apply(pendingColor, t) {
+  apply(pendingColor, scope) {
     pendingColor >>>= 0;
-    t |= 0;
+    scope |= 0;
     if (!this.hasRights || this.container.roomSession.roomId !== this._roomId || this.furniture == null) {
       this._view.hide();
       return;
     }
     if (!(this.allowedColors.indexOf(pendingColor) < 0)) {
       this._pendingColor = pendingColor;
-      this.send(new RecolorFurnitureMessageComposer(this._furniId, t, pendingColor));
+      this.send(new RecolorFurnitureMessageComposer(this._furniId, scope, pendingColor));
     }
   }
-  onFurniRecolorUpdate = __name((e) => {
+  onFurniRecolorUpdate = __name((messageEvent) => {
     if (!(
       isNaN(this._pendingColor) ||
       this.container.roomSession == null ||
       this.container.roomSession.roomId !== this._roomId
     ))
-      for (let t of e.getParser().updates) {
-        let r = ((t.red << 16) | (t.green << 8) | t.blue) >>> 0;
-        if (r === this._pendingColor && t.furniIds.indexOf(this._furniId) >= 0) {
+      for (let update of messageEvent.getParser().updates) {
+        let color = ((update.red << 16) | (update.green << 8) | update.blue) >>> 0;
+        if (color === this._pendingColor && update.furniIds.indexOf(this._furniId) >= 0) {
           this._pendingColor = NaN;
-          this._view.updateOriginalColor(r);
+          this._view.updateOriginalColor(color);
           this._view.updateRoomColors(this.collectRoomColors());
           return;
         }
       }
   }, "onFurniRecolorUpdate");
-  onFurnitureRemoved(e, t) {
-    if (this._view != null && e === this._furniId && t === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE) {
+  onFurnitureRemoved(furniId, category) {
+    if (
+      this._view != null &&
+      furniId === this._furniId &&
+      category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE
+    ) {
       this._view.hide();
     }
   }
@@ -106,8 +110,8 @@ var FurnitureRecolorController = class {
   get allowedColors() {
     let furniture = this.furniture;
     if (furniture == null) return [];
-    let t = furniture.getModel().getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID) | 0;
-    let floorItemData = this.container.sessionDataManager.getFloorItemData(t);
+    let typeId = furniture.getModel().getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID) | 0;
+    let floorItemData = this.container.sessionDataManager.getFloorItemData(typeId);
     return floorItemData == null
       ? []
       : RecolorableFurniturePalette.getColors(this._widget.config, floorItemData.className);
@@ -130,7 +134,7 @@ var FurnitureRecolorController = class {
   dispose() {
     if (!this._disposed) {
       this._disposed = true;
-      for (let e of this._messageEvents) this._connection.removeMessageEvent(e);
+      for (let messageEvent of this._messageEvents) this._connection.removeMessageEvent(messageEvent);
       this._messageEvents = null;
       this._connection = null;
       this._view?.dispose();

@@ -1,11 +1,11 @@
-function addGrayscaleKeyAlpha(i, e) {
-  let uint8Array = new Uint8Array(i.length * 2);
-  let r = 0;
-  let a = 0;
-  for (; r < i.length;) {
-    let s = i[r++] ?? 0;
-    uint8Array[a++] = s;
-    uint8Array[a++] = s === e ? 0 : 255;
+function addGrayscaleKeyAlpha(gray, keyValue) {
+  let uint8Array = new Uint8Array(gray.length * 2);
+  let readIndex = 0;
+  let writeIndex = 0;
+  for (; readIndex < gray.length;) {
+    let value = gray[readIndex++] ?? 0;
+    uint8Array[writeIndex++] = value;
+    uint8Array[writeIndex++] = value === keyValue ? 0 : 255;
   }
   return uint8Array;
 }

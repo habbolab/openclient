@@ -1,11 +1,11 @@
 function checkForNestedPattern(i) {
   if (i.length <= 2) return true;
-  let e = i.map((d) => d.area).sort((d, c) => c - d);
-  let [t, r] = e;
-  let a = e[e.length - 1];
-  let s = t / r;
-  let o = r / a;
-  return !(s > 3 && o < 2);
+  let areas = i.map((d) => d.area).sort((d, c) => c - d);
+  let [largestArea, secondLargestArea] = areas;
+  let smallestArea = areas[areas.length - 1];
+  let topRatio = largestArea / secondLargestArea;
+  let bottomRatio = secondLargestArea / smallestArea;
+  return !(topRatio > 3 && bottomRatio < 2);
 }
 var initCheckForNestedPattern = __esm(() => {
   "use strict";

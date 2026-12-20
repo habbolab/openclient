@@ -3,8 +3,8 @@ var BuyGuildWidget = class extends CatalogWidget {
     __name(this, "BuyGuildWidget");
   }
   _button = null;
-  constructor(e) {
-    super(e);
+  constructor(window) {
+    super(window);
   }
   init() {
     return super.init()
@@ -18,7 +18,7 @@ var BuyGuildWidget = class extends CatalogWidget {
     this._button = null;
     super.dispose();
   }
-  onButtonClicked = __name((e) => {
+  onButtonClicked = __name((event) => {
     let catalog = this.page?.viewer.catalog;
     HabboTracking.getInstance()?.trackGoogle("groupPurchase", "catalogBuyClicked");
     catalog?.connection?.send(new GetGuildCreationInfoMessageComposer());

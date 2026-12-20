@@ -34,29 +34,29 @@ var CameraFxStrengthSlider = class {
   getScale() {
     return this._referenceWidth;
   }
-  setValue(e) {
+  setValue(value) {
     let childByName = this._sliderContainer?.findChildByName("slider_button") ?? null;
     if (childByName != null) {
-      childByName.x = e | 0;
+      childByName.x = value | 0;
     }
   }
-  buttonProcedure = __name((e, t) => {
-    if (e.type === WindowEvent.WINDOW_EVENT_RELOCATED) {
+  buttonProcedure = __name((event, target) => {
+    if (event.type === WindowEvent.WINDOW_EVENT_RELOCATED) {
       if (this._activeBaseArea != null) {
-        this._activeBaseArea.width = (t.x / this._referenceWidth) * this._sliderBaseWidth;
+        this._activeBaseArea.width = (target.x / this._referenceWidth) * this._sliderBaseWidth;
       }
     } else {
-      if (e.type === WindowMouseEvent.UP || e.type === WindowMouseEvent.UP_OUTSIDE) {
-        this._view?.setSelectedFxValue(t.x);
+      if (event.type === WindowMouseEvent.UP || event.type === WindowMouseEvent.UP_OUTSIDE) {
+        this._view?.setSelectedFxValue(target.x);
       }
     }
   }, "buttonProcedure");
-  shaftProcedure = __name((e, t) => {
-    let r = e;
-    if (e.type === WindowMouseEvent.DOWN && t.name === "shaft_click_area") {
-      let a = (r.localX - this._sliderStartOffset) | 0;
-      this.setValue(a);
-      this._view?.setSelectedFxValue(a);
+  shaftProcedure = __name((event, target) => {
+    let mouseEvent = event;
+    if (event.type === WindowMouseEvent.DOWN && target.name === "shaft_click_area") {
+      let sliderValue = (mouseEvent.localX - this._sliderStartOffset) | 0;
+      this.setValue(sliderValue);
+      this._view?.setSelectedFxValue(sliderValue);
     }
   }, "shaftProcedure");
   displaySlider() {

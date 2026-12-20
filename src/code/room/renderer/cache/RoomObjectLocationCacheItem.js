@@ -17,7 +17,7 @@ var RoomObjectLocationCacheItem = class {
   dispose() {}
   getScreenLocation(roomObject, roomGeometry) {
     if (roomObject == null || roomGeometry == null) return null;
-    let r = false;
+    let locationChanged = false;
     let location = roomObject.getLocation();
     if (location == null) return null;
     if (roomGeometry.updateId !== this._geometryUpdateId || roomObject.getUpdateID() !== this._cachedObjectUpdateId) {
@@ -30,18 +30,18 @@ var RoomObjectLocationCacheItem = class {
       ) {
         this._geometryUpdateId = roomGeometry.updateId;
         this._objectLocation.assign(location);
-        r = true;
+        locationChanged = true;
       }
     }
-    this._locationChanged = r;
-    if (!r) return this._cachedScreenLocation;
+    this._locationChanged = locationChanged;
+    if (!locationChanged) return this._cachedScreenLocation;
     let screenPosition = roomGeometry.getScreenPosition(location);
     if (screenPosition == null) return null;
-    let o =
+    let accurateZ =
       this._roomObjectVariableAccurateZ == null
         ? Number.NaN
         : (roomObject.getModel()?.getNumber(this._roomObjectVariableAccurateZ) ?? Number.NaN);
-    if (Number.isNaN(o) || o === 0) {
+    if (Number.isNaN(accurateZ) || accurateZ === 0) {
       if (
         ((this._roundedLocation.x = Math.round(location.x)),
         (this._roundedLocation.y = Math.round(location.y)),

@@ -1,5 +1,5 @@
 var RewardTrackTaskFilterButtonView = class RewardTrackTaskFilterButtonView {
-  constructor(window, filter, r, owner, theme) {
+  constructor(window, filter, labelKey, owner, theme) {
     this._window = window;
     this._filter = filter;
     this._owner = owner;
@@ -9,7 +9,7 @@ var RewardTrackTaskFilterButtonView = class RewardTrackTaskFilterButtonView {
     this._defaultNotSelectedBorderColor = this.notSelectedShape.strokeColor;
     this.selectedView.setParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR, false);
     this.selectedView.interactiveCursorDisabled = true;
-    this.buttonText.text = "${" + r + "}";
+    this.buttonText.text = "${" + labelKey + "}";
     this._window.addEventListener(WindowMouseEvent.CLICK, this._onClick);
     this._window.addEventListener(WindowMouseEvent.OVER, this.onWindowMouseOver);
     this._window.addEventListener(WindowMouseEvent.OUT, this.onWindowMouseOut);

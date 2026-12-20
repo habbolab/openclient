@@ -3,34 +3,47 @@ var WallRasterizer = class extends PlaneRasterizer {
     __name(this, "WallRasterizer");
   }
   initializePlanes() {
-    let e = this.data?.child("walls") ?? null;
-    if (e?.length() != null && e.length() > 0) {
-      this.parseWalls(e.toArray()[0]);
+    let wallsElement = this.data?.child("walls") ?? null;
+    if (wallsElement?.length() != null && wallsElement.length() > 0) {
+      this.parseWalls(wallsElement.toArray()[0]);
     }
   }
-  render(bitmapData, t, r, a, s, vector3d, d, c = 0, f = 0, l = 0, b = 0, _ = 0) {
-    let u = this.getPlane(t);
-    if (u == null) {
-      u = this.getPlane(PlaneRasterizer.DEFAULT_TYPE);
+  render(
+    bitmapData,
+    type,
+    width,
+    height,
+    scale,
+    vector3d,
+    useTexture,
+    offsetX = 0,
+    offsetY = 0,
+    maxX = 0,
+    maxY = 0,
+    timeSinceStartMs = 0,
+  ) {
+    let plane = this.getPlane(type);
+    if (plane == null) {
+      plane = this.getPlane(PlaneRasterizer.DEFAULT_TYPE);
     }
-    if (u == null) return null;
-    let p = u.render(bitmapData, r, a, s, vector3d, d);
-    return p != null ? new PlaneBitmapData(p, -1) : null;
+    if (plane == null) return null;
+    let renderedTexture = plane.render(bitmapData, width, height, scale, vector3d, useTexture);
+    return renderedTexture != null ? new PlaneBitmapData(renderedTexture, -1) : null;
   }
-  getTextureIdentifier(e, vector3d) {
+  getTextureIdentifier(scale, vector3d) {
     return vector3d != null
-      ? `${e}_${vector3d.x}_${vector3d.y}_${vector3d.z}`
-      : super.getTextureIdentifier(e, vector3d);
+      ? `${scale}_${vector3d.x}_${vector3d.y}_${vector3d.z}`
+      : super.getTextureIdentifier(scale, vector3d);
   }
-  parseWalls(e) {
-    if (e != null)
-      for (let t of e.child("wall").toArray()) {
-        let r = t;
-        let a = String(r.attribute("id") ?? "");
-        if (a.length === 0) continue;
+  parseWalls(wallsElement) {
+    if (wallsElement != null)
+      for (let wallNode of wallsElement.child("wall").toArray()) {
+        let wallElement = wallNode;
+        let planeId = String(wallElement.attribute("id") ?? "");
+        if (planeId.length === 0) continue;
         let wallPlane = new WallPlane();
-        this.parseVisualizations(wallPlane, r.child("visualization").toArray());
-        if (!this.addPlane(a, wallPlane)) {
+        this.parseVisualizations(wallPlane, wallElement.child("visualization").toArray());
+        if (!this.addPlane(planeId, wallPlane)) {
           wallPlane.dispose();
         }
       }

@@ -1,6 +1,6 @@
 var GuideStatusBubble = class {
-  constructor(e, avatar, status) {
-    this.id = e;
+  constructor(id, avatar, status) {
+    this.id = id;
     this._avatar = avatar;
     this._status = status;
   }
@@ -24,27 +24,28 @@ var GuideStatusBubble = class {
     }
     return false;
   }
-  update(roomObjectSprite, t) {
+  update(roomObjectSprite, scale) {
     if (roomObjectSprite == null || this._avatar == null) return;
     roomObjectSprite.visible = true;
     roomObjectSprite.relativeDepth = this.relativeDepth;
     roomObjectSprite.alpha = 255;
-    let r = -19;
-    let a = -120;
-    let s = 64;
-    let o = this._status === AvatarGuideStatus.GUIDE ? "user_guide_bubble_png" : "user_guide_requester_bubble_png";
-    if (t < 48) {
-      this._asset = this._avatar.getAvatarRendererAsset(o);
-      a = -80;
-      s = 32;
+    let offsetX = -19;
+    let offsetY = -120;
+    let postureOffset = 64;
+    let assetName =
+      this._status === AvatarGuideStatus.GUIDE ? "user_guide_bubble_png" : "user_guide_requester_bubble_png";
+    if (scale < 48) {
+      this._asset = this._avatar.getAvatarRendererAsset(assetName);
+      offsetY = -80;
+      postureOffset = 32;
     } else {
-      this._asset = this._avatar.getAvatarRendererAsset(o);
+      this._asset = this._avatar.getAvatarRendererAsset(assetName);
     }
     if (this._avatar.posture === AvatarAction.POSTURE_SIT) {
-      a += s / 2;
+      offsetY += postureOffset / 2;
     } else {
       if (this._avatar.posture === AvatarAction.POSTURE_LAY) {
-        a += s;
+        offsetY += postureOffset;
       }
     }
     let nativeTexture = this._asset?.nativeTexture ?? null;
@@ -54,8 +55,8 @@ var GuideStatusBubble = class {
     }
     roomObjectSprite.asset = null;
     roomObjectSprite.nativeTexture = nativeTexture;
-    roomObjectSprite.offsetX = r;
-    roomObjectSprite.offsetY = a;
+    roomObjectSprite.offsetX = offsetX;
+    roomObjectSprite.offsetY = offsetY;
     roomObjectSprite.relativeDepth = -0.02;
   }
 };

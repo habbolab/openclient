@@ -22,35 +22,36 @@ var SlideObjectBundleMessageParser = class {
   }
   parse(wrapper) {
     if (!wrapper) return false;
-    let t = wrapper.readInteger();
-    let r = wrapper.readInteger();
-    let a = wrapper.readInteger();
-    let s = wrapper.readInteger();
+    let startX = wrapper.readInteger();
+    let startY = wrapper.readInteger();
+    let targetX = wrapper.readInteger();
+    let targetY = wrapper.readInteger();
     let count = wrapper.readInteger();
     this._objectList = [];
     for (let i = 0; i < count; i++) {
       let f = wrapper.readInteger();
       let l = Number(wrapper.readString());
-      let b = Number(wrapper.readString());
-      let vector3d = new Vector3d(t, r, l);
-      let vector3d2 = new Vector3d(a, s, b);
+      let targetZ = Number(wrapper.readString());
+      let vector3d = new Vector3d(startX, startY, l);
+      let vector3d2 = new Vector3d(targetX, targetY, targetZ);
       this._objectList.push(new SlideObjectMessageData(f, vector3d, vector3d2));
     }
     this._id = wrapper.readInteger();
     if (!wrapper.bytesAvailable) return true;
-    let d = wrapper.readInteger();
-    switch (d) {
+    let avatarMoveType = wrapper.readInteger();
+    switch (avatarMoveType) {
       case 0:
         break;
       case 1:
       case 2: {
-        let c = wrapper.readInteger();
+        let avatarId = wrapper.readInteger();
         let f = Number(wrapper.readString());
         let l = Number(wrapper.readString());
-        let vector3d = new Vector3d(t, r, f);
-        let vector3d2 = new Vector3d(a, s, l);
-        let u = d === 1 ? SlideObjectMessageData.MOVE_TYPE_MOVE : SlideObjectMessageData.MOVE_TYPE_SLIDE;
-        this._avatar = new SlideObjectMessageData(c, vector3d, vector3d2, u);
+        let vector3d = new Vector3d(startX, startY, f);
+        let vector3d2 = new Vector3d(targetX, targetY, l);
+        let avatarMoveTypeValue =
+          avatarMoveType === 1 ? SlideObjectMessageData.MOVE_TYPE_MOVE : SlideObjectMessageData.MOVE_TYPE_SLIDE;
+        this._avatar = new SlideObjectMessageData(avatarId, vector3d, vector3d2, avatarMoveTypeValue);
         break;
       }
       default:

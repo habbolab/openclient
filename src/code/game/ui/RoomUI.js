@@ -19,8 +19,8 @@ var RoomUI = class RoomUI extends Component {
   _desktopRoomId = 0;
   _freeFlowChatAttached = false;
   _isInRoom = false;
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
     this._roomWidgetFactory = new RoomWidgetFactory(this);
     this.registerUpdateReceiver(this, 0);
   }
@@ -31,15 +31,36 @@ var RoomUI = class RoomUI extends Component {
     return this._desktop;
   }
   get dependencies() {
-    let e = __name((l) => this.roomEngineEventHandler(l), "roomEngineEventHandlerCallback");
-    let t = __name((l) => this.roomEventHandler(l), "roomEventHandlerCallback");
-    let r = __name((l) => this.furnitureLabelEventHandler(l), "furnitureLabelEventHandlerCallback");
-    let a = __name((l) => this.roomObjectEventHandler(l), "roomObjectEventHandlerCallback");
-    let s = __name((l) => this.roomSessionStateEventHandler(l), "roomSessionStateEventHandlerCallback");
-    let o = __name((l) => this.roomSessionEventHandler(l), "roomSessionEventHandlerCallback");
-    let d = __name((l) => this.roomSessionDialogEventHandler(l), "roomSessionDialogEventHandlerCallback");
-    let c = __name((l) => this.sessionDataEventHandler(l), "friendBarEventHandlerCallback");
-    let f = __name((l) => this.friendBarEventHandler(l), "_ie9b9c9b8bedeab");
+    let roomEngineEventHandlerCallback = __name(
+      (event) => this.roomEngineEventHandler(event),
+      "roomEngineEventHandlerCallback",
+    );
+    let roomEventHandlerCallback = __name((event) => this.roomEventHandler(event), "roomEventHandlerCallback");
+    let furnitureLabelEventHandlerCallback = __name(
+      (event) => this.furnitureLabelEventHandler(event),
+      "furnitureLabelEventHandlerCallback",
+    );
+    let roomObjectEventHandlerCallback = __name(
+      (event) => this.roomObjectEventHandler(event),
+      "roomObjectEventHandlerCallback",
+    );
+    let roomSessionStateEventHandlerCallback = __name(
+      (event) => this.roomSessionStateEventHandler(event),
+      "roomSessionStateEventHandlerCallback",
+    );
+    let roomSessionEventHandlerCallback = __name(
+      (event) => this.roomSessionEventHandler(event),
+      "roomSessionEventHandlerCallback",
+    );
+    let roomSessionDialogEventHandlerCallback = __name(
+      (event) => this.roomSessionDialogEventHandler(event),
+      "roomSessionDialogEventHandlerCallback",
+    );
+    let sessionDataEventHandlerCallback = __name(
+      (event) => this.sessionDataEventHandler(event),
+      "friendBarEventHandlerCallback",
+    );
+    let friendBarEventHandlerCallback = __name((event) => this.friendBarEventHandler(event), "_ie9b9c9b8bedeab");
     return super.dependencies.concat([
       new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
         this._windowManager = windowManager;
@@ -51,62 +72,71 @@ var RoomUI = class RoomUI extends Component {
         },
         true,
         [
-          { type: RoomEngineEvent.ROOM_ENGINE_INITIALIZED, callback: e },
-          { type: RoomEngineEvent.ROOM_INITIALIZED, callback: t },
-          { type: RoomEngineEvent.ROOM_OBJECTS_INITIALIZED, callback: e },
-          { type: RoomEngineEvent.ROOM_DISPOSED, callback: t },
-          { type: RoomEngineEvent.ROOM_ENGINE_NORMAL_MODE, callback: e },
-          { type: RoomEngineEvent.ROOM_ENGINE_GAME_MODE, callback: e },
-          { type: RoomEngineEvent.ROOM_ENTRANCE_AFTER_SPECTATE, callback: t },
-          { type: RoomEngineRoomColorEvent.ROOM_COLOR, callback: t },
-          { type: RoomEngineZoomEvent.ROOM_ZOOM, callback: t },
-          { type: RoomEngineHSLColorEnableEvent.ROOM_BACKGROUND_COLOR, callback: t },
-          { type: RoomEngineDimmerStateEvent.DIMMER_STATE, callback: t },
-          { type: RoomEngineObjectEvent.SELECTED, callback: a },
-          { type: RoomEngineObjectEvent.DESELECTED, callback: a },
-          { type: RoomEngineObjectEvent.ADDED, callback: a },
-          { type: RoomEngineFurnitureLabelEvent.FURNITURE_LABEL_UPDATED, callback: r },
-          { type: RoomEngineObjectEvent.REMOVED, callback: a },
-          { type: RoomEngineObjectEvent.PLACED, callback: a },
-          { type: RoomEngineObjectEvent.REQUEST_MOVE, callback: a },
-          { type: RoomEngineObjectEvent.REQUEST_ROTATE, callback: a },
-          { type: RoomEngineObjectEvent.REQUEST_PICKUP, callback: a },
-          { type: RoomEngineObjectEvent.MOUSE_ENTER, callback: a },
-          { type: RoomEngineObjectEvent.MOUSE_LEAVE, callback: a },
-          { type: RoomEngineToWidgetEvent.REQUEST_OPEN_WIDGET, callback: a },
-          { type: RoomEngineToWidgetEvent.REQUEST_CLOSE_WIDGET, callback: a },
-          { type: RoomEngineToWidgetEvent.REQUEST_OPEN_FURNI_CONTEXT_MENU, callback: a },
-          { type: RoomEngineToWidgetEvent.REQUEST_CLOSE_FURNI_CONTEXT_MENU, callback: a },
-          { type: RoomEngineToWidgetEvent.REQUEST_CREDITFURNI, callback: a },
-          { type: RoomEngineToWidgetEvent.REQUEST_STICKIE, callback: a },
-          { type: RoomEngineToWidgetEvent.REQUEST_PRESENT, callback: a },
-          { type: RoomEngineToWidgetEvent.REQUEST_TROPHY, callback: a },
-          { type: RoomEngineToWidgetEvent.REQUEST_TEASER, callback: a },
-          { type: RoomEngineToWidgetEvent.REQUEST_ECOTRONBOX, callback: a },
-          { type: RoomEngineToWidgetEvent.REQUEST_PLACEHOLDER, callback: a },
-          { type: RoomEngineToWidgetEvent.REQUEST_DIMMER, callback: a },
-          { type: RoomEngineToWidgetEvent.REMOVE_DIMMER, callback: a },
-          { type: RoomEngineToWidgetEvent.REQUEST_CLOTHING_CHANGE, callback: a },
-          { type: RoomEngineToWidgetEvent.REQUEST_PLAYLIST_EDITOR, callback: a },
-          { type: RoomEngineToWidgetEvent.REQUEST_MANNEQUIN, callback: a },
-          { type: RoomEngineToWidgetEvent.REQUEST_BACKGROUND_COLOR, callback: a },
-          { type: RoomEngineToWidgetEvent.REQUEST_AREA_HIDE, callback: a },
-          { type: RoomEngineAreaHideStateWidgetEvent.UPDATE_STATE_AREA_HIDE, callback: a },
-          { type: RoomEngineUseProductEvent.USE_PRODUCT_FROM_INVENTORY, callback: a },
-          { type: RoomEngineUseProductEvent.USE_PRODUCT_FROM_ROOM, callback: a },
-          { type: RoomEngineSoundMachineEvent.JUKEBOX_DISPOSE, callback: a },
-          { type: RoomEngineRoomAdEvent.FURNI_CLICK, callback: a },
-          { type: RoomEngineRoomAdEvent.FURNI_DOUBLE_CLICK, callback: a },
-          { type: RoomEngineRoomAdEvent.TOOLTIP_SHOW, callback: a },
-          { type: RoomEngineRoomAdEvent.TOOLTIP_HIDE, callback: a },
-          { type: RoomEngineToWidgetEvent.REQUEST_ACHIEVEMENT_RESOLUTION_ENGRAVING, callback: a },
-          { type: RoomEngineToWidgetEvent.REQUEST_BADGE_DISPLAY_ENGRAVING, callback: a },
-          { type: RoomEngineToWidgetEvent.REQUEST_ACHIEVEMENT_RESOLUTION_FAILED, callback: a },
-          { type: RoomEngineToWidgetEvent.REQUEST_FRIEND_FURNITURE_ENGRAVING, callback: a },
-          { type: RoomEngineToWidgetEvent.REQUEST_HIGH_SCORE_DISPLAY, callback: a },
-          { type: RoomEngineToWidgetEvent.REQUEST_HIDE_HIGH_SCORE_DISPLAY, callback: a },
-          { type: RoomEngineToWidgetEvent.REQUEST_INTERNAL_LINK, callback: a },
-          { type: RoomEngineToWidgetEvent.REQUEST_ROOM_LINK, callback: a },
+          { type: RoomEngineEvent.ROOM_ENGINE_INITIALIZED, callback: roomEngineEventHandlerCallback },
+          { type: RoomEngineEvent.ROOM_INITIALIZED, callback: roomEventHandlerCallback },
+          { type: RoomEngineEvent.ROOM_OBJECTS_INITIALIZED, callback: roomEngineEventHandlerCallback },
+          { type: RoomEngineEvent.ROOM_DISPOSED, callback: roomEventHandlerCallback },
+          { type: RoomEngineEvent.ROOM_ENGINE_NORMAL_MODE, callback: roomEngineEventHandlerCallback },
+          { type: RoomEngineEvent.ROOM_ENGINE_GAME_MODE, callback: roomEngineEventHandlerCallback },
+          { type: RoomEngineEvent.ROOM_ENTRANCE_AFTER_SPECTATE, callback: roomEventHandlerCallback },
+          { type: RoomEngineRoomColorEvent.ROOM_COLOR, callback: roomEventHandlerCallback },
+          { type: RoomEngineZoomEvent.ROOM_ZOOM, callback: roomEventHandlerCallback },
+          { type: RoomEngineHSLColorEnableEvent.ROOM_BACKGROUND_COLOR, callback: roomEventHandlerCallback },
+          { type: RoomEngineDimmerStateEvent.DIMMER_STATE, callback: roomEventHandlerCallback },
+          { type: RoomEngineObjectEvent.SELECTED, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineObjectEvent.DESELECTED, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineObjectEvent.ADDED, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineFurnitureLabelEvent.FURNITURE_LABEL_UPDATED, callback: furnitureLabelEventHandlerCallback },
+          { type: RoomEngineObjectEvent.REMOVED, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineObjectEvent.PLACED, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineObjectEvent.REQUEST_MOVE, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineObjectEvent.REQUEST_ROTATE, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineObjectEvent.REQUEST_PICKUP, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineObjectEvent.MOUSE_ENTER, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineObjectEvent.MOUSE_LEAVE, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineToWidgetEvent.REQUEST_OPEN_WIDGET, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineToWidgetEvent.REQUEST_CLOSE_WIDGET, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineToWidgetEvent.REQUEST_OPEN_FURNI_CONTEXT_MENU, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineToWidgetEvent.REQUEST_CLOSE_FURNI_CONTEXT_MENU, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineToWidgetEvent.REQUEST_CREDITFURNI, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineToWidgetEvent.REQUEST_STICKIE, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineToWidgetEvent.REQUEST_PRESENT, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineToWidgetEvent.REQUEST_TROPHY, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineToWidgetEvent.REQUEST_TEASER, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineToWidgetEvent.REQUEST_ECOTRONBOX, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineToWidgetEvent.REQUEST_PLACEHOLDER, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineToWidgetEvent.REQUEST_DIMMER, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineToWidgetEvent.REMOVE_DIMMER, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineToWidgetEvent.REQUEST_CLOTHING_CHANGE, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineToWidgetEvent.REQUEST_PLAYLIST_EDITOR, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineToWidgetEvent.REQUEST_MANNEQUIN, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineToWidgetEvent.REQUEST_BACKGROUND_COLOR, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineToWidgetEvent.REQUEST_AREA_HIDE, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineAreaHideStateWidgetEvent.UPDATE_STATE_AREA_HIDE, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineUseProductEvent.USE_PRODUCT_FROM_INVENTORY, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineUseProductEvent.USE_PRODUCT_FROM_ROOM, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineSoundMachineEvent.JUKEBOX_DISPOSE, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineRoomAdEvent.FURNI_CLICK, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineRoomAdEvent.FURNI_DOUBLE_CLICK, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineRoomAdEvent.TOOLTIP_SHOW, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineRoomAdEvent.TOOLTIP_HIDE, callback: roomObjectEventHandlerCallback },
+          {
+            type: RoomEngineToWidgetEvent.REQUEST_ACHIEVEMENT_RESOLUTION_ENGRAVING,
+            callback: roomObjectEventHandlerCallback,
+          },
+          { type: RoomEngineToWidgetEvent.REQUEST_BADGE_DISPLAY_ENGRAVING, callback: roomObjectEventHandlerCallback },
+          {
+            type: RoomEngineToWidgetEvent.REQUEST_ACHIEVEMENT_RESOLUTION_FAILED,
+            callback: roomObjectEventHandlerCallback,
+          },
+          {
+            type: RoomEngineToWidgetEvent.REQUEST_FRIEND_FURNITURE_ENGRAVING,
+            callback: roomObjectEventHandlerCallback,
+          },
+          { type: RoomEngineToWidgetEvent.REQUEST_HIGH_SCORE_DISPLAY, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineToWidgetEvent.REQUEST_HIDE_HIGH_SCORE_DISPLAY, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineToWidgetEvent.REQUEST_INTERNAL_LINK, callback: roomObjectEventHandlerCallback },
+          { type: RoomEngineToWidgetEvent.REQUEST_ROOM_LINK, callback: roomObjectEventHandlerCallback },
         ],
       ),
       new ComponentDependency(
@@ -116,42 +146,69 @@ var RoomUI = class RoomUI extends Component {
         },
         true,
         [
-          { type: RoomSessionEvent.CREATED, callback: s },
-          { type: RoomSessionEvent.STARTED, callback: s },
-          { type: RoomSessionEvent.ENDED, callback: s },
-          { type: RoomSessionEvent.SESSION_ROOM_DATA, callback: s },
-          { type: RoomSessionChatEvent.ROOM_SESSION_CHAT_EVENT, callback: o },
-          { type: RoomSessionChatEvent.ROOM_SESSION_FLOODCONTROL_EVENT, callback: o },
-          { type: RoomSessionUserBadgesEvent.USER_BADGES, callback: o },
-          { type: RoomSessionDoorbellEvent.DOORBELL, callback: o },
-          { type: RoomSessionDoorbellEvent.REJECTED, callback: o },
-          { type: RoomSessionDoorbellEvent.ACCEPTED, callback: o },
-          { type: RoomSessionPresentEvent.ROOM_SESSION_PRESENT_OPENED, callback: o },
-          { type: RoomSessionPetPackageEvent.ROOM_SESSION_OPEN_PET_PACKAGE_REQUESTED, callback: o },
-          { type: RoomSessionPetPackageEvent.ROOM_SESSION_OPEN_PET_PACKAGE_RESULT, callback: o },
-          { type: RoomSessionQueueEvent.QUEUE_STATUS, callback: o },
-          { type: RoomSessionPollEvent.CONTENT, callback: o },
-          { type: RoomSessionPollEvent.ERROR, callback: o },
-          { type: RoomSessionPollEvent.OFFER, callback: o },
-          { type: RoomSessionWordQuizEvent.QUESTION_ANSWERED, callback: o },
-          { type: RoomSessionWordQuizEvent.FINISHED, callback: o },
-          { type: RoomSessionWordQuizEvent.NEW_QUESTION, callback: o },
-          { type: RoomSessionDimmerPresetsEvent.ROOM_DIMMER_PRESETS, callback: o },
-          { type: RoomSessionFriendRequestEvent.FRIEND_REQUEST, callback: o },
-          { type: RoomSessionUserDataUpdateEvent.USER_DATA_UPDATED, callback: o },
-          { type: RoomSessionDanceEvent.DANCE, callback: o },
-          { type: RoomSessionErrorMessageEvent.MAX_NUMBER_OF_PETS, callback: d },
-          { type: RoomSessionErrorMessageEvent.MAX_NUMBER_OF_OWN_PETS, callback: d },
-          { type: RoomSessionErrorMessageEvent.KICKED_BY_OWNER, callback: d },
-          { type: RoomSessionErrorMessageEvent.PETS_FORBIDDEN_IN_HOTEL, callback: d },
-          { type: RoomSessionErrorMessageEvent.PETS_FORBIDDEN_IN_FLAT, callback: d },
-          { type: RoomSessionErrorMessageEvent.NO_FREE_TILES_FOR_PET, callback: d },
-          { type: RoomSessionErrorMessageEvent.SELECTED_TILE_NOT_FREE_FOR_PET, callback: d },
-          { type: RoomSessionErrorMessageEvent.BOTS_FORBIDDEN_IN_HOTEL, callback: d },
-          { type: RoomSessionErrorMessageEvent.BOTS_FORBIDDEN_IN_FLAT, callback: d },
-          { type: RoomSessionErrorMessageEvent.BOT_LIMIT_REACHED, callback: d },
-          { type: RoomSessionErrorMessageEvent.SELECTED_TILE_NOT_FREE_FOR_BOT, callback: d },
-          { type: RoomSessionErrorMessageEvent.BOT_NAME_NOT_ACCEPTED, callback: d },
+          { type: RoomSessionEvent.CREATED, callback: roomSessionStateEventHandlerCallback },
+          { type: RoomSessionEvent.STARTED, callback: roomSessionStateEventHandlerCallback },
+          { type: RoomSessionEvent.ENDED, callback: roomSessionStateEventHandlerCallback },
+          { type: RoomSessionEvent.SESSION_ROOM_DATA, callback: roomSessionStateEventHandlerCallback },
+          { type: RoomSessionChatEvent.ROOM_SESSION_CHAT_EVENT, callback: roomSessionEventHandlerCallback },
+          { type: RoomSessionChatEvent.ROOM_SESSION_FLOODCONTROL_EVENT, callback: roomSessionEventHandlerCallback },
+          { type: RoomSessionUserBadgesEvent.USER_BADGES, callback: roomSessionEventHandlerCallback },
+          { type: RoomSessionDoorbellEvent.DOORBELL, callback: roomSessionEventHandlerCallback },
+          { type: RoomSessionDoorbellEvent.REJECTED, callback: roomSessionEventHandlerCallback },
+          { type: RoomSessionDoorbellEvent.ACCEPTED, callback: roomSessionEventHandlerCallback },
+          { type: RoomSessionPresentEvent.ROOM_SESSION_PRESENT_OPENED, callback: roomSessionEventHandlerCallback },
+          {
+            type: RoomSessionPetPackageEvent.ROOM_SESSION_OPEN_PET_PACKAGE_REQUESTED,
+            callback: roomSessionEventHandlerCallback,
+          },
+          {
+            type: RoomSessionPetPackageEvent.ROOM_SESSION_OPEN_PET_PACKAGE_RESULT,
+            callback: roomSessionEventHandlerCallback,
+          },
+          { type: RoomSessionQueueEvent.QUEUE_STATUS, callback: roomSessionEventHandlerCallback },
+          { type: RoomSessionPollEvent.CONTENT, callback: roomSessionEventHandlerCallback },
+          { type: RoomSessionPollEvent.ERROR, callback: roomSessionEventHandlerCallback },
+          { type: RoomSessionPollEvent.OFFER, callback: roomSessionEventHandlerCallback },
+          { type: RoomSessionWordQuizEvent.QUESTION_ANSWERED, callback: roomSessionEventHandlerCallback },
+          { type: RoomSessionWordQuizEvent.FINISHED, callback: roomSessionEventHandlerCallback },
+          { type: RoomSessionWordQuizEvent.NEW_QUESTION, callback: roomSessionEventHandlerCallback },
+          { type: RoomSessionDimmerPresetsEvent.ROOM_DIMMER_PRESETS, callback: roomSessionEventHandlerCallback },
+          { type: RoomSessionFriendRequestEvent.FRIEND_REQUEST, callback: roomSessionEventHandlerCallback },
+          { type: RoomSessionUserDataUpdateEvent.USER_DATA_UPDATED, callback: roomSessionEventHandlerCallback },
+          { type: RoomSessionDanceEvent.DANCE, callback: roomSessionEventHandlerCallback },
+          { type: RoomSessionErrorMessageEvent.MAX_NUMBER_OF_PETS, callback: roomSessionDialogEventHandlerCallback },
+          {
+            type: RoomSessionErrorMessageEvent.MAX_NUMBER_OF_OWN_PETS,
+            callback: roomSessionDialogEventHandlerCallback,
+          },
+          { type: RoomSessionErrorMessageEvent.KICKED_BY_OWNER, callback: roomSessionDialogEventHandlerCallback },
+          {
+            type: RoomSessionErrorMessageEvent.PETS_FORBIDDEN_IN_HOTEL,
+            callback: roomSessionDialogEventHandlerCallback,
+          },
+          {
+            type: RoomSessionErrorMessageEvent.PETS_FORBIDDEN_IN_FLAT,
+            callback: roomSessionDialogEventHandlerCallback,
+          },
+          { type: RoomSessionErrorMessageEvent.NO_FREE_TILES_FOR_PET, callback: roomSessionDialogEventHandlerCallback },
+          {
+            type: RoomSessionErrorMessageEvent.SELECTED_TILE_NOT_FREE_FOR_PET,
+            callback: roomSessionDialogEventHandlerCallback,
+          },
+          {
+            type: RoomSessionErrorMessageEvent.BOTS_FORBIDDEN_IN_HOTEL,
+            callback: roomSessionDialogEventHandlerCallback,
+          },
+          {
+            type: RoomSessionErrorMessageEvent.BOTS_FORBIDDEN_IN_FLAT,
+            callback: roomSessionDialogEventHandlerCallback,
+          },
+          { type: RoomSessionErrorMessageEvent.BOT_LIMIT_REACHED, callback: roomSessionDialogEventHandlerCallback },
+          {
+            type: RoomSessionErrorMessageEvent.SELECTED_TILE_NOT_FREE_FOR_BOT,
+            callback: roomSessionDialogEventHandlerCallback,
+          },
+          { type: RoomSessionErrorMessageEvent.BOT_NAME_NOT_ACCEPTED, callback: roomSessionDialogEventHandlerCallback },
         ],
       ),
       new ComponentDependency(
@@ -161,10 +218,10 @@ var RoomUI = class RoomUI extends Component {
         },
         false,
         [
-          { type: PerksUpdatedEvent.PERKS_UPDATED, callback: c },
-          { type: SessionDataPreferencesEvent.UPDATED, callback: c },
-          { type: SessionDataToWidgetEvent.PURCHASABLE_STYLES_UPDATED, callback: c },
-          { type: UserNameUpdateEvent.NAME_UPDATE, callback: c },
+          { type: PerksUpdatedEvent.PERKS_UPDATED, callback: sessionDataEventHandlerCallback },
+          { type: SessionDataPreferencesEvent.UPDATED, callback: sessionDataEventHandlerCallback },
+          { type: SessionDataToWidgetEvent.PURCHASABLE_STYLES_UPDATED, callback: sessionDataEventHandlerCallback },
+          { type: UserNameUpdateEvent.NAME_UPDATE, callback: sessionDataEventHandlerCallback },
         ],
       ),
       new ComponentDependency(new IIDHabboFriendList(), (friendList) => {
@@ -217,17 +274,17 @@ var RoomUI = class RoomUI extends Component {
         [
           {
             type: InterstitialEvent.INTERSTITIAL_NOT_SHOWN,
-            callback: __name((l) => this.interstitialNotAvailableEventHandler(l), "callback"),
+            callback: __name((event) => this.interstitialNotAvailableEventHandler(event), "callback"),
           },
           {
             type: InterstitialEvent.INTERSTITIAL_COMPLETE,
-            callback: __name((l) => this.interstitialCompleteEventHandler(l), "callback"),
+            callback: __name((event) => this.interstitialCompleteEventHandler(event), "callback"),
           },
           {
             type: InterstitialEvent.INTERSTITIAL_SHOW,
-            callback: __name((l) => this.interstitialShowEventHandler(l), "callback"),
+            callback: __name((event) => this.interstitialShowEventHandler(event), "callback"),
           },
-          { type: AdEvent.ROOM_AD_SHOW, callback: __name((l) => this.adEventHandler(l), "callback") },
+          { type: AdEvent.ROOM_AD_SHOW, callback: __name((event) => this.adEventHandler(event), "callback") },
         ],
       ),
       new ComponentDependency(new IIDHabboLocalizationManager(), (localization) => {
@@ -263,7 +320,7 @@ var RoomUI = class RoomUI extends Component {
           this._gameManager = gameManager;
         },
         false,
-        [{ type: GameChatEvent.GAME_CHAT, callback: __name((l) => this.gameEventHandler(l), "callback") }],
+        [{ type: GameChatEvent.GAME_CHAT, callback: __name((event) => this.gameEventHandler(event), "callback") }],
       ),
       new ComponentDependency(new IIDHabboFriendBar(), (friendBar) => {
         this._friendBar = friendBar;
@@ -274,7 +331,7 @@ var RoomUI = class RoomUI extends Component {
           this._friendBarView = friendBarView;
         },
         false,
-        [{ type: FriendBarResizeEvent.FRIENDBAR_RESIZE_EVENT, callback: f }],
+        [{ type: FriendBarResizeEvent.FRIENDBAR_RESIZE_EVENT, callback: friendBarEventHandlerCallback }],
       ),
       new ComponentDependency(new IIDHabboLandingView(), (landingView) => {
         this._landingView = landingView;
@@ -292,7 +349,7 @@ var RoomUI = class RoomUI extends Component {
   }
   initComponent() {
     super.initComponent();
-    let e = __name((event) => this.onPerkAllowances(event), "onPerkAllowancesCallback");
+    let onPerkAllowancesCallback = __name((event) => this.onPerkAllowances(event), "onPerkAllowancesCallback");
     let t = null;
     if (t != null && this._windowManager != null) {
       this._avatarEffectSelector = new AvatarEffectSelector(this._windowManager);
@@ -302,7 +359,7 @@ var RoomUI = class RoomUI extends Component {
     }
     if (this._communication != null) {
       this._perkAllowancesMessageEvent = this._communication.addHabboConnectionMessageEvent(
-        new PerkAllowancesMessageEvent(e),
+        new PerkAllowancesMessageEvent(onPerkAllowancesCallback),
       );
     }
   }
@@ -346,16 +403,16 @@ var RoomUI = class RoomUI extends Component {
         : ((activeRoomSession == null ? null : ChatStyleSelector.changedStyleId) ??
           this._freeFlowChat.preferedChatStyle);
   }
-  createNamePreviewBitmap(e, t, r) {
+  createNamePreviewBitmap(userName, styleId, width) {
     let activeRoomSession = this.activeRoomSession;
     return this._desktop != null && activeRoomSession == null
       ? null
-      : (this._freeFlowChat?.createNamePreviewBitmap(e, t, r, activeRoomSession?.roomId) ?? null);
+      : (this._freeFlowChat?.createNamePreviewBitmap(userName, styleId, width, activeRoomSession?.roomId) ?? null);
   }
-  createChatMessagePreviewBitmap(e, t, r, a, s) {
+  createChatMessagePreviewBitmap(text, userName, styleId, chatType, s) {
     return this._freeFlowChat == null
       ? null
-      : this._freeFlowChat.createChatMessagePreviewBitmap(e, t, r | 0, a | 0, s | 0);
+      : this._freeFlowChat.createChatMessagePreviewBitmap(text, userName, styleId | 0, chatType | 0, s | 0);
   }
   get friendBarView() {
     return this._friendBarView;
@@ -433,15 +490,15 @@ var RoomUI = class RoomUI extends Component {
     this._isInRoom = false;
     this._interstitialShowing = false;
   }
-  getActiveCanvasId(e) {
+  getActiveCanvasId(roomId) {
     return 1;
   }
-  update(e) {
-    this._desktop?.update(e);
+  update(deltaTime) {
+    this._desktop?.update(deltaTime);
   }
-  set visible(e) {
+  set visible(visible) {
     if (this._desktop != null) {
-      this._desktop.visible = e;
+      this._desktop.visible = visible;
     }
   }
   onRoomUseHabbicon(habbiconControllerEvent) {
@@ -461,8 +518,8 @@ var RoomUI = class RoomUI extends Component {
       );
     }
   }
-  hideWidget(e) {
-    this._desktop?.processEvent(new HideRoomWidgetEvent(e));
+  hideWidget(widgetType) {
+    this._desktop?.processEvent(new HideRoomWidgetEvent(widgetType));
   }
   showGamePlayerName(e, t, r, a) {
     this._desktop?.showGamePlayerName(e, t, r, a);
@@ -490,11 +547,11 @@ var RoomUI = class RoomUI extends Component {
       super.dispose();
     }
   }
-  roomSessionStateEventHandler = __name((e) => {
-    switch (e.type) {
+  roomSessionStateEventHandler = __name((event) => {
+    switch (event.type) {
       case RoomSessionEvent.CREATED:
-        this.createDesktop(e.session);
-        if (e.session.isGameSession) {
+        this.createDesktop(event.session);
+        if (event.session.isGameSession) {
           this._toolbar?.setToolbarState(HabboToolbarEnum.TOOLBAR_STATE_HIDDEN);
           if (this._friendBar != null) {
             this._friendBar.visible = false;
@@ -504,76 +561,76 @@ var RoomUI = class RoomUI extends Component {
         break;
       case RoomSessionEvent.STARTED:
       case RoomSessionEvent.SESSION_ROOM_DATA:
-        this.defineToolbarState(e.session);
+        this.defineToolbarState(event.session);
         this._landingView?.disable();
         break;
       case RoomSessionEvent.ENDED:
         this.disposeDesktop();
-        if (e.session.isGameSession) {
+        if (event.session.isGameSession) {
           if (this._friendBar != null) {
             this._friendBar.visible = true;
           }
           this._gameManager?.onSnowWarArenaSessionEnded();
         } else {
-          if (e.openLandingPage) {
+          if (event.openLandingPage) {
             this._landingView?.activate();
           }
         }
         break;
     }
   }, "roomSessionStateEventHandler");
-  roomSessionEventHandler = __name((e) => {
-    this._desktop?.processEvent(e);
+  roomSessionEventHandler = __name((event) => {
+    this._desktop?.processEvent(event);
   }, "roomSessionEventHandler");
   sessionDataEventHandler(sessionDataEvent) {
     this._desktop?.processEvent(sessionDataEvent);
   }
-  roomSessionDialogEventHandler = __name((e) => {
-    let t = null;
-    let r = "${error.title}";
-    switch (e.type) {
+  roomSessionDialogEventHandler = __name((event) => {
+    let message = null;
+    let title = "${error.title}";
+    switch (event.type) {
       case RoomSessionErrorMessageEvent.MAX_NUMBER_OF_PETS:
-        t = "${room.error.max_pets}";
+        message = "${room.error.max_pets}";
         break;
       case RoomSessionErrorMessageEvent.MAX_NUMBER_OF_OWN_PETS:
-        t = "${room.error.max_own_pets}";
+        message = "${room.error.max_own_pets}";
         break;
       case RoomSessionErrorMessageEvent.KICKED_BY_OWNER:
-        t = "${room.error.kicked}";
-        r = "${generic.alert.title}";
+        message = "${room.error.kicked}";
+        title = "${generic.alert.title}";
         break;
       case RoomSessionErrorMessageEvent.PETS_FORBIDDEN_IN_HOTEL:
-        t = "${room.error.pets.forbidden_in_hotel}";
+        message = "${room.error.pets.forbidden_in_hotel}";
         break;
       case RoomSessionErrorMessageEvent.PETS_FORBIDDEN_IN_FLAT:
-        t = "${room.error.pets.forbidden_in_flat}";
+        message = "${room.error.pets.forbidden_in_flat}";
         break;
       case RoomSessionErrorMessageEvent.NO_FREE_TILES_FOR_PET:
-        t = "${room.error.pets.no_free_tiles}";
+        message = "${room.error.pets.no_free_tiles}";
         break;
       case RoomSessionErrorMessageEvent.SELECTED_TILE_NOT_FREE_FOR_PET:
-        t = "${room.error.pets.selected_tile_not_free}";
+        message = "${room.error.pets.selected_tile_not_free}";
         break;
       case RoomSessionErrorMessageEvent.BOTS_FORBIDDEN_IN_HOTEL:
-        t = "${room.error.bots.forbidden_in_hotel}";
+        message = "${room.error.bots.forbidden_in_hotel}";
         break;
       case RoomSessionErrorMessageEvent.BOTS_FORBIDDEN_IN_FLAT:
-        t = "${room.error.bots.forbidden_in_flat}";
+        message = "${room.error.bots.forbidden_in_flat}";
         break;
       case RoomSessionErrorMessageEvent.BOT_LIMIT_REACHED:
-        t = "${room.error.max_bots}";
+        message = "${room.error.max_bots}";
         break;
       case RoomSessionErrorMessageEvent.SELECTED_TILE_NOT_FREE_FOR_BOT:
-        t = "${room.error.bots.selected_tile_not_free}";
+        message = "${room.error.bots.selected_tile_not_free}";
         break;
       case RoomSessionErrorMessageEvent.BOT_NAME_NOT_ACCEPTED:
-        t = "${room.error.bots.name.not.accepted}";
+        message = "${room.error.bots.name.not.accepted}";
         break;
     }
-    if (t != null) {
-      this._windowManager?.alert(r, t, 0, (...a) => {
-        let [s] = a;
-        s?.dispose?.();
+    if (message != null) {
+      this._windowManager?.alert(title, message, 0, (...args) => {
+        let [dialog] = args;
+        dialog?.dispose?.();
       });
     }
   }, "roomSessionDialogEventHandler");
@@ -597,13 +654,16 @@ var RoomUI = class RoomUI extends Component {
   adEventHandler(adEvent) {
     this._desktop?.processEvent(adEvent);
   }
-  friendBarEventHandler = __name((e) => {
-    this._desktop?.processEvent(e);
+  friendBarEventHandler = __name((event) => {
+    this._desktop?.processEvent(event);
   }, "friendBarEventHandler");
-  roomEngineEventHandler = __name((e) => {
-    this._desktop?.roomEngineEventHandler(e);
-    let t = e;
-    if (t.roomId === this._desktopRoomId && t.type === RoomEngineEvent.ROOM_OBJECTS_INITIALIZED) {
+  roomEngineEventHandler = __name((event) => {
+    this._desktop?.roomEngineEventHandler(event);
+    let roomEngineEvent = event;
+    if (
+      roomEngineEvent.roomId === this._desktopRoomId &&
+      roomEngineEvent.type === RoomEngineEvent.ROOM_OBJECTS_INITIALIZED
+    ) {
       if (this._interstitialShowing) {
         (this._roomSessionManager?.getSession(this._desktopRoomId) ?? null)?.sendAvatarExpressionMessage(
           AvatarExpressionEnum.IDLE.ordinal,
@@ -611,7 +671,7 @@ var RoomUI = class RoomUI extends Component {
       }
       this._interstitialShowing = false;
     }
-    if (t.roomId === this._desktopRoomId && t.type === RoomEngineEvent.ROOM_DISPOSED) {
+    if (roomEngineEvent.roomId === this._desktopRoomId && roomEngineEvent.type === RoomEngineEvent.ROOM_DISPOSED) {
       this._interstitialShowing = false;
     }
   }, "roomEngineEventHandler");
@@ -620,23 +680,23 @@ var RoomUI = class RoomUI extends Component {
       this._desktop?.furnitureLabelEventHandler(roomEngineFurnitureLabelEvent);
     }
   }
-  roomObjectEventHandler = __name((e) => {
-    this._desktop?.roomObjectEventHandler(e);
+  roomObjectEventHandler = __name((event) => {
+    this._desktop?.roomObjectEventHandler(event);
   }, "roomObjectEventHandler");
-  roomEventHandler = __name((e) => {
-    let t = e;
-    if (!RoomId.isRoomPreviewerId(t.roomId)) {
+  roomEventHandler = __name((event) => {
+    let roomEngineEvent = event;
+    if (!RoomId.isRoomPreviewerId(roomEngineEvent.roomId)) {
       if (this._desktop == null && this._roomSessionManager != null) {
-        let session = this._roomSessionManager.getSession(t.roomId);
+        let session = this._roomSessionManager.getSession(roomEngineEvent.roomId);
         if (session != null) {
           this.createDesktop(session);
         }
       }
-      if (t.type === RoomEngineEvent.ROOM_INITIALIZED && this._desktop != null) {
-        let activeCanvasId = this.getActiveCanvasId(t.roomId);
+      if (roomEngineEvent.type === RoomEngineEvent.ROOM_INITIALIZED && this._desktop != null) {
+        let activeCanvasId = this.getActiveCanvasId(roomEngineEvent.roomId);
         this._desktop.createRoomView(activeCanvasId);
-        if (this._roomEngine != null && !RoomId.isRoomPreviewerId(t.roomId)) {
-          this._roomEngine.setActiveRoom(t.roomId);
+        if (this._roomEngine != null && !RoomId.isRoomPreviewerId(roomEngineEvent.roomId)) {
+          this._roomEngine.setActiveRoom(roomEngineEvent.roomId);
           this._desktop.initCameraLocation(activeCanvasId);
         }
         if (this._freeFlowChat != null) {
@@ -705,7 +765,7 @@ var RoomUI = class RoomUI extends Component {
         this._isInRoom = true;
         return;
       }
-      if (t.type === RoomEngineEvent.ROOM_ENTRANCE_AFTER_SPECTATE && this._desktop != null) {
+      if (roomEngineEvent.type === RoomEngineEvent.ROOM_ENTRANCE_AFTER_SPECTATE && this._desktop != null) {
         this._desktop.enterAfterSpectate();
         this._desktop.disposeWidget(RoomWidgetEnum.ROOM_QUEUE);
         this._desktop.createWidget(RoomWidgetEnum.ME_MENU_WIDGET);
@@ -716,8 +776,8 @@ var RoomUI = class RoomUI extends Component {
         }
         return;
       }
-      if (t.type === RoomEngineRoomColorEvent.ROOM_COLOR && this._desktop != null) {
-        let r = t;
+      if (roomEngineEvent.type === RoomEngineRoomColorEvent.ROOM_COLOR && this._desktop != null) {
+        let r = roomEngineEvent;
         if (r.bgOnly) {
           this._desktop.setRoomViewColor(16777215, 255);
         } else {
@@ -725,8 +785,8 @@ var RoomUI = class RoomUI extends Component {
         }
         return;
       }
-      if (t.type === RoomEngineZoomEvent.ROOM_ZOOM) {
-        let r = t;
+      if (roomEngineEvent.type === RoomEngineZoomEvent.ROOM_ZOOM) {
+        let r = roomEngineEvent;
         if (
           (r.isFlipForced && this._roomEngine?._rcd3705bdcee63e) ||
           (this._desktop != null && !this._desktop._rc366822b81495c())
@@ -734,20 +794,20 @@ var RoomUI = class RoomUI extends Component {
           return;
         let activeRoomId = this._roomEngine?.activeRoomId ?? 0;
         let activeCanvasId = this.getActiveCanvasId(activeRoomId);
-        let o = r.level < 1 ? 0.5 : 1 << (Math.min(5, Math.floor(r.level)) - 1);
+        let canvasScale = r.level < 1 ? 0.5 : 1 << (Math.min(5, Math.floor(r.level)) - 1);
         if (this._desktop != null && !r.isFlipForced) {
-          this._desktop.animateRoomCanvasScale(o);
+          this._desktop.animateRoomCanvasScale(canvasScale);
         } else {
-          this._roomEngine?.setRoomCanvasScale(activeRoomId, activeCanvasId, o, null, null, r.isFlipForced);
+          this._roomEngine?.setRoomCanvasScale(activeRoomId, activeCanvasId, canvasScale, null, null, r.isFlipForced);
         }
         return;
       }
-      if (t.type === RoomEngineDimmerStateEvent.DIMMER_STATE) {
-        this._desktop?.processEvent(e);
+      if (roomEngineEvent.type === RoomEngineDimmerStateEvent.DIMMER_STATE) {
+        this._desktop?.processEvent(event);
         return;
       }
-      if (t.type === RoomEngineHSLColorEnableEvent.ROOM_BACKGROUND_COLOR && this._desktop != null) {
-        let r = t;
+      if (roomEngineEvent.type === RoomEngineHSLColorEnableEvent.ROOM_BACKGROUND_COLOR && this._desktop != null) {
+        let r = roomEngineEvent;
         if (r.enable) {
           this._desktop.setRoomBackgroundColor(r.hue, r.saturation, r.lightness);
         } else {
@@ -755,7 +815,7 @@ var RoomUI = class RoomUI extends Component {
         }
         return;
       }
-      if (t.type === RoomEngineEvent.ROOM_DISPOSED) {
+      if (roomEngineEvent.type === RoomEngineEvent.ROOM_DISPOSED) {
         this.disposeDesktop();
       }
     }
@@ -763,15 +823,15 @@ var RoomUI = class RoomUI extends Component {
   gameEventHandler(event) {
     this._desktop?.processEvent(event);
   }
-  createDesktopWidget(e, t = 0) {
+  createDesktopWidget(widgetType, widgetState = 0) {
     if (this._desktop == null) return;
-    let r = RoomUI._reuseRoomDesktopWidgetTypes.indexOf(e) !== -1;
-    let a = r ? (this._reusableDesktopWidgets[e] ?? null) : null;
-    let widget = this._desktop.createWidget(e, r, a);
-    if (r && a == null && widget != null) {
-      this._reusableDesktopWidgets[e] = widget;
+    let reusable = RoomUI._reuseRoomDesktopWidgetTypes.indexOf(widgetType) !== -1;
+    let reusedWidget = reusable ? (this._reusableDesktopWidgets[widgetType] ?? null) : null;
+    let widget = this._desktop.createWidget(widgetType, reusable, reusedWidget);
+    if (reusable && reusedWidget == null && widget != null) {
+      this._reusableDesktopWidgets[widgetType] = widget;
     }
-    widget?.initialize(t);
+    widget?.initialize(widgetState);
   }
   defineToolbarState(roomSession) {
     if (this._toolbar != null) {
@@ -786,12 +846,14 @@ var RoomUI = class RoomUI extends Component {
       this._toolbar.setToolbarState(HabboToolbarEnum.TOOLBAR_STATE_ROOM_VIEW);
     }
   }
-  onPerkAllowances = __name((e) => {
+  onPerkAllowances = __name((event) => {
     if (this._freeFlowChat != null && this._isInRoom && !this._freeFlowChatAttached) {
       setTimeout(() => this.delayedAddToStageFreeFlowChat(), 250);
     }
     if (this._isInRoom && this._desktop != null) {
-      this._desktop.processEvent(new RoomDesktopMouseZoomEnableEvent(e.getParser().isPerkAllowed(PerkEnum.MOUSE_ZOOM)));
+      this._desktop.processEvent(
+        new RoomDesktopMouseZoomEnableEvent(event.getParser().isPerkAllowed(PerkEnum.MOUSE_ZOOM)),
+      );
     }
   }, "onPerkAllowances");
   delayedAddToStageFreeFlowChat() {

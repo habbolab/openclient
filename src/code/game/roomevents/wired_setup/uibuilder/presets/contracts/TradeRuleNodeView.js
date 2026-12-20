@@ -51,11 +51,11 @@ var TradeRuleNodeView = class TradeRuleNodeView {
     let widget = this.iconWidget.widget;
     if (this._node.type === TradeRequirementNode.TYPE_FURNI) {
       this.iconWidget.visible = true;
-      let t = null;
+      let productInfo = null;
       if (this._node.itemType != null) {
-        t = new ChestItemTypeRenderableWrapper(this._node.itemType);
+        productInfo = new ChestItemTypeRenderableWrapper(this._node.itemType);
       }
-      widget.productInfo = t;
+      widget.productInfo = productInfo;
       this.coinsIcon.visible = false;
     } else {
       this.iconWidget.visible = false;

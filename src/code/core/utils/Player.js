@@ -13,14 +13,14 @@ var Player = class Player {
     return Player._playerInfo.operatingSystem;
   }
   static detectPlayerInfo() {
-    let e = "Unknown";
+    let operatingSystem = "Unknown";
     if (typeof navigator < "u") {
-      e = navigator.platform || navigator.userAgent || e;
+      operatingSystem = navigator.platform || navigator.userAgent || operatingSystem;
     } else {
       if (typeof process < "u") {
-        e = process.platform;
+        operatingSystem = process.platform;
       }
     }
-    return { majorVersion: 10, majorRevision: 1, operatingSystem: e };
+    return { majorVersion: 10, majorRevision: 1, operatingSystem };
   }
 };

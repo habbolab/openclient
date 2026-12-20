@@ -5,10 +5,10 @@ var UpdateRoomFilterMessageComposer = class {
   static ADD_BAD_WORD = true;
   static REMOVE_BAD_WORD = false;
   _array = [];
-  constructor(e, t, r) {
-    this._array.push(e);
-    this._array.push(t);
-    this._array.push(r);
+  constructor(roomId, addBadWord, badWord) {
+    this._array.push(roomId);
+    this._array.push(addBadWord);
+    this._array.push(badWord);
   }
   getMessageArray() {
     return this._array ?? [];

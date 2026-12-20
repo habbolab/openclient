@@ -3,8 +3,8 @@ var GetRoomSettingsMessageComposer = class {
     __name(this, "GetRoomSettingsMessageComposer");
   }
   _array = [];
-  constructor(e) {
-    this._array.push(e);
+  constructor(roomId) {
+    this._array.push(roomId);
   }
   getMessageArray() {
     return this._array ?? [];

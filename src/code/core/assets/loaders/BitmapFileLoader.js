@@ -5,8 +5,8 @@ var BitmapFileLoader = class extends BinaryFileLoader {
   _loaderContext = {};
   _decodedContent = null;
   _contentStale = true;
-  constructor(e, urlRequest = null, r = -1) {
-    super(e, urlRequest, r);
+  constructor(type, urlRequest = null, id = -1) {
+    super(type, urlRequest, id);
   }
   get content() {
     if (!this._contentStale) return this._decodedContent;
@@ -16,9 +16,9 @@ var BitmapFileLoader = class extends BinaryFileLoader {
     this._decodedContent = null;
     if (this._type === "image/png")
       try {
-        let t = loadedBytes.clone();
-        t.position = 0;
-        this._decodedContent = new Bitmap(new PngBitmapDataDecoder().decode(t));
+        let pngBytes = loadedBytes.clone();
+        pngBytes.position = 0;
+        this._decodedContent = new Bitmap(new PngBitmapDataDecoder().decode(pngBytes));
       } catch {
         this._decodedContent = null;
       }

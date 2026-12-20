@@ -39,29 +39,29 @@ var LibraryLoaderQueue = class LibraryLoaderQueue extends EventDispatcherWrapper
       this.next();
     }
   }
-  findLibraryLoaderByURL(t, r = true) {
+  findLibraryLoaderByURL(libraryUrl, ignoreQuery = true) {
     if (this.disposed) return null;
-    let a = r ? (t.split("?")[0] ?? t) : t;
-    for (let s of this._loaders) {
-      let url = s.url ?? "";
-      if ((r ? (url.split("?")[0] ?? url) : url) === a) return s;
+    let normalizedUrl = ignoreQuery ? (libraryUrl.split("?")[0] ?? libraryUrl) : libraryUrl;
+    for (let libraryLoader of this._loaders) {
+      let url = libraryLoader.url ?? "";
+      if ((ignoreQuery ? (url.split("?")[0] ?? url) : url) === normalizedUrl) return libraryLoader;
     }
     return null;
   }
   next() {
     if (!this.disposed)
       for (; this._loaders.length < LibraryLoaderQueue.MAX_SIMULTANEOUS_DOWNLOADS && this._queue.length > 0;) {
-        let t = this._queue.shift();
-        this._loaders.push(t);
-        t.resume();
+        let libraryLoader = this._queue.shift();
+        this._loaders.push(libraryLoader);
+        libraryLoader.resume();
       }
   }
-  isUrlInQueue(t, r = true) {
+  isUrlInQueue(libraryUrl, ignoreQuery = true) {
     if (this.disposed) return false;
-    let a = r ? (t.split("?")[0] ?? t) : t;
-    for (let s of this._queue) {
-      let url = s.url ?? "";
-      if ((r ? (url.split("?")[0] ?? url) : url) === a) return true;
+    let normalizedUrl = ignoreQuery ? (libraryUrl.split("?")[0] ?? libraryUrl) : libraryUrl;
+    for (let libraryLoader of this._queue) {
+      let url = libraryLoader.url ?? "";
+      if ((ignoreQuery ? (url.split("?")[0] ?? url) : url) === normalizedUrl) return true;
     }
     return false;
   }
@@ -79,25 +79,25 @@ var LibraryLoaderQueue = class LibraryLoaderQueue extends EventDispatcherWrapper
       this._loaders.splice(index2, 1);
     }
   }
-  libraryLoadedHandler = __name((t) => {
-    let target = t.target;
+  libraryLoadedHandler = __name((event) => {
+    let target = event.target;
     if (target != null) {
       this.removeLoader(target);
     }
     this.next();
   }, "libraryLoadedHandler");
-  loadProgressHandler = __name((t) => {
+  loadProgressHandler = __name((event) => {
     this._debug;
   }, "loadProgressHandler");
-  loaderDisposeHandler = __name((t) => {
-    let target = t.target;
+  loaderDisposeHandler = __name((event) => {
+    let target = event.target;
     if (target != null) {
       this.removeLoader(target);
     }
     this.next();
   }, "loaderDisposeHandler");
-  loadErrorHandler = __name((t) => {
-    let target = t.target;
+  loadErrorHandler = __name((event) => {
+    let target = event.target;
     if (target != null) {
       this.removeLoader(target);
     }

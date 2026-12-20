@@ -21,9 +21,13 @@ var WiredUIIsOpen = class extends DefaultConditionType {
   onEditStart(event) {
     this._option.get(0).selected = event.getInt(0) !== 0;
   }
-  buildInputs(e, t, r) {
-    this._option = e.createCheckboxGroup([new CheckboxOptionParam("${wiredfurni.params.ui_is_open.option}")]);
-    r.addElements(e.createSection("${wired.ui.window_id}", this._option, SectionParam.COLLAPSED));
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._option = presetManager.createCheckboxGroup([
+      new CheckboxOptionParam("${wiredfurni.params.ui_is_open.option}"),
+    ]);
+    wiredUIBuilder.addElements(
+      presetManager.createSection("${wired.ui.window_id}", this._option, SectionParam.COLLAPSED),
+    );
   }
   advancedAlwaysVisible() {
     return true;

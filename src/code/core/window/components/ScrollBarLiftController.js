@@ -11,20 +11,46 @@ var ScrollBarLiftController = class extends InteractiveController {
   get scrollbarOffsetY() {
     return this._scrollbarOffsetY;
   }
-  set scrollbarOffsetX(e) {}
-  set scrollbarOffsetY(e) {}
-  constructWindow(e, t, r, a, s, o, d, c, f = null, l = null, b = 0, _ = "") {
-    a |= WindowParam.WINDOW_PARAM_BOUND_TO_PARENT_RECT;
-    a |= WindowParam.WINDOW_PARAM_MOUSE_DRAGGING_TARGET;
-    a |= WindowParam.WINDOW_PARAM_MOUSE_DRAGGING_TRIGGER;
-    super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
-    let u = d;
-    for (; u !== null;)
-      if (isScrollbarWindow(u)) {
-        this._scrollBar = u;
-        u = null;
+  set scrollbarOffsetX(scrollbarOffsetX) {}
+  set scrollbarOffsetY(scrollbarOffsetY) {}
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
+    param |= WindowParam.WINDOW_PARAM_BOUND_TO_PARENT_RECT;
+    param |= WindowParam.WINDOW_PARAM_MOUSE_DRAGGING_TARGET;
+    param |= WindowParam.WINDOW_PARAM_MOUSE_DRAGGING_TRIGGER;
+    super.constructWindow(
+      name,
+      type,
+      style,
+      param,
+      context,
+      rectangle,
+      parent,
+      procedure,
+      properties,
+      tags,
+      id,
+      dynamicStyle,
+    );
+    let ancestor = parent;
+    for (; ancestor !== null;)
+      if (isScrollbarWindow(ancestor)) {
+        this._scrollBar = ancestor;
+        ancestor = null;
       } else {
-        u = u.parent;
+        ancestor = ancestor.parent;
       }
     if (this._scrollBar?.horizontal) {
       this.limits.minWidth = this.width;
@@ -32,14 +58,14 @@ var ScrollBarLiftController = class extends InteractiveController {
       this.limits.minHeight = this.height;
     }
   }
-  offset(e, t) {
-    super.offset(e, t);
+  offset(offsetX, offsetY) {
+    super.offset(offsetX, offsetY);
     this._scrollbarOffsetX = this.x !== 0 ? this.x / Number(this._parent.width - this.width) : 0;
     this._scrollbarOffsetY = this.y !== 0 ? this.y / Number(this._parent.height - this.height) : 0;
     if (this._parent !== this._scrollBar && this._scrollBar !== null) {
-      let r = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_CHILD_RELOCATED, this, null);
-      this._scrollBar.update(this, r);
-      r.recycle();
+      let event = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_CHILD_RELOCATED, this, null);
+      this._scrollBar.update(this, event);
+      event.recycle();
     }
   }
 };

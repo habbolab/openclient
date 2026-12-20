@@ -18,8 +18,8 @@ var InfoStandFurniData = class {
   _availableForBuildersClub = false;
   _bcOfferId = -1;
   _tradeable = false;
-  set id(e) {
-    this._id = e;
+  set id(id) {
+    this._id = id;
   }
   set category(category) {
     this._category = category;

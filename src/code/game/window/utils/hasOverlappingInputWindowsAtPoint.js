@@ -1,14 +1,18 @@
-function hasOverlappingInputWindowsAtPoint(i, e, t, r) {
-  if (i == null) return false;
-  let flashPoint = new FlashPoint(e, t);
-  let s = typeof r == "number" ? [r] : r;
-  for (let o of s) {
-    let desktop = i.getDesktop(o);
+function hasOverlappingInputWindowsAtPoint(windowManager, x, y, desktopIndexOrIndexes) {
+  if (windowManager == null) return false;
+  let flashPoint = new FlashPoint(x, y);
+  let desktopIndexes = typeof desktopIndexOrIndexes == "number" ? [desktopIndexOrIndexes] : desktopIndexOrIndexes;
+  for (let desktopIndex of desktopIndexes) {
+    let desktop = windowManager.getDesktop(desktopIndex);
     if (desktop == null) continue;
-    let c = desktop;
-    let f = [];
-    c.groupParameterFilteredChildrenUnderPoint?.(flashPoint, f, WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR);
-    if (f.length > 1) return true;
+    let desktopWindow = desktop;
+    let windowsUnderPoint = [];
+    desktopWindow.groupParameterFilteredChildrenUnderPoint?.(
+      flashPoint,
+      windowsUnderPoint,
+      WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR,
+    );
+    if (windowsUnderPoint.length > 1) return true;
   }
   return false;
 }

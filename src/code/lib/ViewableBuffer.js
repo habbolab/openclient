@@ -56,8 +56,8 @@ var initViewableBuffer = __esm(() => {
       }
       return this._bigUint64Array;
     }
-    view(e) {
-      return this[`${e}View`];
+    view(type) {
+      return this[`${type}View`];
     }
     destroy() {
       this.rawBinaryData = null;
@@ -71,8 +71,8 @@ var initViewableBuffer = __esm(() => {
       this._float64Array = null;
       this._bigUint64Array = null;
     }
-    static sizeOf(e) {
-      switch (e) {
+    static sizeOf(type) {
+      switch (type) {
         case "int8":
         case "uint8":
           return 1;
@@ -84,7 +84,7 @@ var initViewableBuffer = __esm(() => {
         case "float32":
           return 4;
         default:
-          throw new Error(`${e} isn't a valid view type`);
+          throw new Error(`${type} isn't a valid view type`);
       }
     }
   };

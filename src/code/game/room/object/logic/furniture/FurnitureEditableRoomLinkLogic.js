@@ -2,16 +2,16 @@ var FurnitureEditableRoomLinkLogic = class extends FurnitureLogic {
   static {
     __name(this, "FurnitureEditableRoomLinkLogic");
   }
-  initialize(e) {
-    super.initialize(e);
-    if (e == null || this.object == null) return;
-    let t = e.child("action");
-    if (t.length() !== 0) {
-      let [r] = t.toArray();
-      if (r != null && r instanceof Object && "attribute" in r) {
+  initialize(xml) {
+    super.initialize(xml);
+    if (xml == null || this.object == null) return;
+    let actions = xml.child("action");
+    if (actions.length() !== 0) {
+      let [action] = actions.toArray();
+      if (action != null && action instanceof Object && "attribute" in action) {
         this.object
           .getModelController()
-          .setString(RoomObjectVariableEnum.FURNITURE_INTERNAL_LINK, String(r.attribute("link")));
+          .setString(RoomObjectVariableEnum.FURNITURE_INTERNAL_LINK, String(action.attribute("link")));
       }
     }
   }
@@ -29,9 +29,9 @@ var FurnitureEditableRoomLinkLogic = class extends FurnitureLogic {
       );
     }
   }
-  setAnimationState(e) {
+  setAnimationState(state) {
     if (this.object == null) return;
-    this.object.getModelController()?.setNumber(RoomObjectVariableEnum.FURNITURE_AUTOMATIC_STATE_INDEX, e, false);
+    this.object.getModelController()?.setNumber(RoomObjectVariableEnum.FURNITURE_AUTOMATIC_STATE_INDEX, state, false);
   }
   onFakeAnimationOver = __name(() => {
     this.setAnimationState(0);

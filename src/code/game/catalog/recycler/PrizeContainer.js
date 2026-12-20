@@ -29,11 +29,11 @@ var PrizeContainer = class extends PrizeGridItem {
   }
   get title() {
     if (this._furnitureData == null) {
-      let e = null;
+      let productData = null;
       if (this._productItemType === ProductTypeEnum.PRODUCT_TYPE_CHAT_STYLE) {
-        e = this.catalog?.getProductData(`chat_bubble_${this.productItemTypeId}`) ?? null;
+        productData = this.catalog?.getProductData(`chat_bubble_${this.productItemTypeId}`) ?? null;
       }
-      return e?.name ?? "";
+      return productData?.name ?? "";
     }
     return this._furnitureData.localizedName;
   }

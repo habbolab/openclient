@@ -7,31 +7,31 @@ var ButtonPreset = class ButtonPreset extends WiredUIPreset {
   _container;
   _onClick = null;
   _mode = 0;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e, onClick, mode = 0) {
+  setupPreset(caption, onClick, mode = 0) {
     this._onClick = onClick;
     this._container = this._presetWiredStyle.createButton();
-    this._container.caption = e;
+    this._container.caption = caption;
     this._mode = mode;
     this._container.addEventListener(WindowMouseEvent.CLICK, this.buttonClicked);
   }
-  buttonClicked = __name((...e) => {
+  buttonClicked = __name((...args) => {
     this._onClick?.();
   }, "buttonClicked");
-  set buttonText(e) {
-    this._container.caption = e;
+  set buttonText(text) {
+    this._container.caption = text;
   }
   get window() {
     return this._container;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
     if (this._mode === ButtonPreset.MODE_SCALE) {
-      this._container.limits.minWidth = e;
-      this._container.limits.maxWidth = e;
-      this._container.width = e;
+      this._container.limits.minWidth = width;
+      this._container.limits.maxWidth = width;
+      this._container.width = width;
     }
   }
   hasStaticWidth() {

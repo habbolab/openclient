@@ -28,8 +28,8 @@ var StatesMatch = class extends DefaultConditionType {
     for (let i = 0; i < 4; i += 1) this._stateOptions.get(i).selected = triggerable.getBoolean(i);
   }
   readIntParamsFromForm() {
-    let e = [];
-    for (let i = 0; i < 4; i += 1) e.push(this._stateOptions.get(i).selected ? 1 : 0);
-    return e;
+    let intParams = [];
+    for (let i = 0; i < 4; i += 1) intParams.push(this._stateOptions.get(i).selected ? 1 : 0);
+    return intParams;
   }
 };

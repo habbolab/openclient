@@ -24,49 +24,49 @@ var CellTemplate = class {
   clone() {
     return this._template.clone();
   }
-  createHighlightBorder(e) {
-    return this.fixAlignmentsAndAdd(this._highlightBorderTemplate, e);
+  createHighlightBorder(container) {
+    return this.fixAlignmentsAndAdd(this._highlightBorderTemplate, container);
   }
-  createElementText(e) {
-    return this.fixAlignmentsAndAdd(this._elementText, e);
+  createElementText(container) {
+    return this.fixAlignmentsAndAdd(this._elementText, container);
   }
-  createElementInput(e) {
-    return this.fixAlignmentsAndAdd(this._elementInput, e);
+  createElementInput(container) {
+    return this.fixAlignmentsAndAdd(this._elementInput, container);
   }
-  createLinkContainer(e) {
-    return this.fixAlignmentsAndAdd(this._linkContainer, e);
+  createLinkContainer(container) {
+    return this.fixAlignmentsAndAdd(this._linkContainer, container);
   }
-  createExtraButton(e) {
-    return this.fixAlignmentsAndAdd(this._extraButton, e);
+  createExtraButton(container) {
+    return this.fixAlignmentsAndAdd(this._extraButton, container);
   }
-  fixAlignmentsAndAdd(windowModel, t) {
-    let r = t.width - this._template.width;
-    let a = windowModel.clone();
+  fixAlignmentsAndAdd(windowModel, container) {
+    let widthDelta = container.width - this._template.width;
+    let clonedWindow = windowModel.clone();
     let param = windowModel.param;
-    let o = windowModel.x;
-    let d = windowModel.width;
-    let c = param & WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MASK;
-    if (c === WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_STRECH) {
-      d += r;
+    let x = windowModel.x;
+    let width = windowModel.width;
+    let horizontalScaleMode = param & WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MASK;
+    if (horizontalScaleMode === WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_STRECH) {
+      width += widthDelta;
     } else {
-      if (c === WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MOVE) {
-        o += r;
+      if (horizontalScaleMode === WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MOVE) {
+        x += widthDelta;
       } else {
-        if (c === WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_CENTER) {
+        if (horizontalScaleMode === WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_CENTER) {
           if (
-            t.width < windowModel.width &&
+            container.width < windowModel.width &&
             windowModel.getParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT)
           ) {
-            o = 0;
+            x = 0;
           } else {
-            o = Math.floor(t.width / 2) - Math.floor(d / 2);
+            x = Math.floor(container.width / 2) - Math.floor(width / 2);
           }
         }
       }
     }
-    a.x = o;
-    a.width = d;
-    t.addChild(a);
-    return a;
+    clonedWindow.x = x;
+    clonedWindow.width = width;
+    container.addChild(clonedWindow);
+    return clonedWindow;
   }
 };

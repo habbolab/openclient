@@ -1,20 +1,22 @@
-function buildParticleSystemXml(i) {
-  let e = [];
-  let t = [];
-  pushNumberAttribute(e, "size", i.size, true);
-  pushNumberAttribute(e, "canvas_id", i.canvasId, true);
-  pushNumberAttribute(e, "offset_y", i.offsetY);
-  pushNumberAttribute(e, "blend", i.blend);
-  pushStringAttribute(e, "bgcolor", i.bgColor);
-  let r = (i.emitters ?? []).map((a) => buildParticleEmitterXml(a)).filter((a) => a !== "");
-  t.push(...r);
-  return e.length === 0 && t.length === 0
+function buildParticleSystemXml(particleSystem) {
+  let attributes = [];
+  let children = [];
+  pushNumberAttribute(attributes, "size", particleSystem.size, true);
+  pushNumberAttribute(attributes, "canvas_id", particleSystem.canvasId, true);
+  pushNumberAttribute(attributes, "offset_y", particleSystem.offsetY);
+  pushNumberAttribute(attributes, "blend", particleSystem.blend);
+  pushStringAttribute(attributes, "bgcolor", particleSystem.bgColor);
+  let emitterXml = (particleSystem.emitters ?? [])
+    .map((emitter) => buildParticleEmitterXml(emitter))
+    .filter((emitter) => emitter !== "");
+  children.push(...emitterXml);
+  return attributes.length === 0 && children.length === 0
     ? ""
-    : t.length > 0
-      ? `      <particlesystem${e.length > 0 ? ` ${e.join(" ")}` : ""}>
-${t.join(`
+    : children.length > 0
+      ? `      <particlesystem${attributes.length > 0 ? ` ${attributes.join(" ")}` : ""}>
+${children.join(`
 `)}
       </particlesystem>`
-      : `      <particlesystem${e.length > 0 ? ` ${e.join(" ")}` : ""} />`;
+      : `      <particlesystem${attributes.length > 0 ? ` ${attributes.join(" ")}` : ""} />`;
 }
 __name(buildParticleSystemXml, "buildParticleSystemXml");

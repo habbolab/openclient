@@ -30,7 +30,7 @@ var AchievementResolutionProgressView = class AchievementResolutionProgressView 
   get visible() {
     return this._window?.visible === true;
   }
-  show(stuffId, achievementId, badgeCode, a, s, o) {
+  show(stuffId, achievementId, badgeCode, progress, total, secondsLeft) {
     if (this._controller != null) {
       if (this._window == null) {
         this.createWindow();
@@ -43,10 +43,10 @@ var AchievementResolutionProgressView = class AchievementResolutionProgressView 
         this._stuffId = stuffId;
         this._achievementId = achievementId;
         this._badgeCode = badgeCode;
-        this.setProgress(a, s);
+        this.setProgress(progress, total);
         this.setBadge(this._badgeCode);
         this.setLocalizations();
-        this.setCountdown(o);
+        this.setCountdown(secondsLeft);
         this._window.visible = true;
       }
     }
@@ -56,31 +56,35 @@ var AchievementResolutionProgressView = class AchievementResolutionProgressView 
       this._window.visible = false;
     }
   }
-  setProgress(e, t) {
+  setProgress(progress, total) {
     if (this._window == null || this._controller == null) return;
-    let r = Math.min(1, t > 0 ? e / t : 0);
-    if (r > 0) {
+    let ratio = Math.min(1, total > 0 ? progress / total : 0);
+    if (ratio > 0) {
       this._window.setVisibleChildren(true, [
         AchievementResolutionProgressView.PROGRESSBAR_LEFT,
         AchievementResolutionProgressView.PROGRESSBAR_MID,
       ]);
       let childByName = this._window.findChildByName(AchievementResolutionProgressView.PROGRESSBAR_RIGHT);
       if (childByName != null) {
-        childByName.visible = r === 1;
+        childByName.visible = ratio === 1;
       }
     }
     let childByName = this._window.findChildByName(AchievementResolutionProgressView.PROGRESSBAR_MID);
     if (childByName != null) {
-      childByName.width = this._progressBarFullWidth * r;
+      childByName.width = this._progressBarFullWidth * ratio;
     }
     this._controller.questEngine.localization.registerParameter(
       "resolution.progress.progress",
       "progress",
-      e.toString(),
+      progress.toString(),
     );
-    this._controller.questEngine.localization.registerParameter("resolution.progress.progress", "total", t.toString());
+    this._controller.questEngine.localization.registerParameter(
+      "resolution.progress.progress",
+      "total",
+      total.toString(),
+    );
   }
-  setBadge(e) {
+  setBadge(badgeCode) {
     if (this._window == null) return;
     let childByName = this._window.findChildByName("achievement_badge");
     let widget = childByName?.widget;
@@ -89,7 +93,7 @@ var AchievementResolutionProgressView = class AchievementResolutionProgressView 
       childByName2.assetUri = "common_loading_icon";
     }
     if (widget != null) {
-      widget.badgeId = e;
+      widget.badgeId = badgeCode;
     }
     if (childByName != null) {
       childByName.visible = true;
@@ -106,11 +110,11 @@ var AchievementResolutionProgressView = class AchievementResolutionProgressView 
       childByName2.caption = this._controller.questEngine.localization.getBadgeDesc(this._badgeCode);
     }
   }
-  setCountdown(e) {
+  setCountdown(secondsLeft) {
     if (this._window == null) return;
     let widget = this._window.findChildByName("time_left_widget")?.widget;
     if (widget != null) {
-      widget.seconds = e;
+      widget.seconds = secondsLeft;
       widget.running = true;
     }
   }
@@ -125,10 +129,10 @@ var AchievementResolutionProgressView = class AchievementResolutionProgressView 
     let childByName = this._window.findChildByName("reset_button");
     let childByName2 = this._window.findChildByName(AchievementResolutionProgressView.PROGRESSBAR_MID);
     if (childByTag != null) {
-      childByTag.procedure = (...a) => this.onWindowClose(a[0], a[1]);
+      childByTag.procedure = (...args) => this.onWindowClose(args[0], args[1]);
     }
     if (childByName != null) {
-      childByName.procedure = (...a) => this.onResetButton(a[0], a[1]);
+      childByName.procedure = (...args) => this.onResetButton(args[0], args[1]);
     }
     this._progressBarFullWidth = childByName2?.width ?? 0;
   }

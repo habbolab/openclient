@@ -1,10 +1,10 @@
-function cloneArgumentValue(i) {
-  return i instanceof Map
-    ? cloneArgumentMap(i)
-    : Array.isArray(i)
-      ? i.map((e) => cloneArgumentValue(e))
-      : i != null && typeof i == "object"
-        ? { ...i }
-        : i;
+function cloneArgumentValue(value) {
+  return value instanceof Map
+    ? cloneArgumentMap(value)
+    : Array.isArray(value)
+      ? value.map((item) => cloneArgumentValue(item))
+      : value != null && typeof value == "object"
+        ? { ...value }
+        : value;
 }
 __name(cloneArgumentValue, "cloneArgumentValue");

@@ -473,16 +473,16 @@ var windowsLanguages = {
   1144: "ii",
   1130: "yo",
 };
-function getLanguageCode(i, e, t) {
-  switch (i) {
+function getLanguageCode(platformId, languageId, ltag) {
+  switch (platformId) {
     case 0:
-      if (e === 65535) return "und";
-      if (t) return t[e];
+      if (languageId === 65535) return "und";
+      if (ltag) return ltag[languageId];
       break;
     case 1:
-      return macLanguages[e];
+      return macLanguages[languageId];
     case 3:
-      return windowsLanguages[e];
+      return windowsLanguages[languageId];
   }
 }
 __name(getLanguageCode, "getLanguageCode");

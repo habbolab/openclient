@@ -50,41 +50,41 @@ var initCanvasGraphicsContextSystem = __esm(() => {
       this._renderer = renderer;
       this._managedContexts = new GCManagedHash({ renderer, type: "resource", name: "graphicsContext" });
     }
-    init(e) {
+    init(options) {
       CanvasGraphicsContextSystem.defaultOptions.bezierSmoothness =
-        e?.bezierSmoothness ?? CanvasGraphicsContextSystem.defaultOptions.bezierSmoothness;
+        options?.bezierSmoothness ?? CanvasGraphicsContextSystem.defaultOptions.bezierSmoothness;
     }
-    getContextRenderData(e) {
-      return this.getGpuContext(e).graphicsData || this._initContextRenderData(e);
+    getContextRenderData(context) {
+      return this.getGpuContext(context).graphicsData || this._initContextRenderData(context);
     }
-    updateGpuContext(e) {
-      let gpuData = e._gpuData;
-      let r = !!gpuData[this._renderer.uid];
-      let a = gpuData[this._renderer.uid] || this._initContext(e);
-      if (e.dirty || !r) {
-        if (r) {
-          a.reset();
+    updateGpuContext(context) {
+      let gpuData = context._gpuData;
+      let hadGpuContext = !!gpuData[this._renderer.uid];
+      let gpuContext = gpuData[this._renderer.uid] || this._initContext(context);
+      if (context.dirty || !hadGpuContext) {
+        if (hadGpuContext) {
+          gpuContext.reset();
         }
-        a.isBatchable = false;
-        e.dirty = false;
+        gpuContext.isBatchable = false;
+        context.dirty = false;
       }
-      return a;
+      return gpuContext;
     }
-    getGpuContext(e) {
-      return e._gpuData[this._renderer.uid] || this._initContext(e);
+    getGpuContext(context) {
+      return context._gpuData[this._renderer.uid] || this._initContext(context);
     }
-    _initContextRenderData(e) {
+    _initContextRenderData(context) {
       let canvasGraphicsContextRenderData = new CanvasGraphicsContextRenderData();
-      let gpuContext = this.getGpuContext(e);
+      let gpuContext = this.getGpuContext(context);
       gpuContext.graphicsData = canvasGraphicsContextRenderData;
       canvasGraphicsContextRenderData.init();
       return canvasGraphicsContextRenderData;
     }
-    _initContext(e) {
+    _initContext(context) {
       let canvasGraphicsContext = new CanvasGraphicsContext();
-      canvasGraphicsContext.context = e;
-      e._gpuData[this._renderer.uid] = canvasGraphicsContext;
-      this._managedContexts.add(e);
+      canvasGraphicsContext.context = context;
+      context._gpuData[this._renderer.uid] = canvasGraphicsContext;
+      this._managedContexts.add(context);
       return canvasGraphicsContext;
     }
     destroy() {

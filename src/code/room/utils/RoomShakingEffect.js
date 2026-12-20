@@ -12,9 +12,9 @@ var RoomShakingEffect = class RoomShakingEffect {
   static _startDelayMs = 20 * 1e3;
   static _effectDuration = 5e3;
   static _visualizationTimeout = null;
-  static init(e, t) {
-    RoomShakingEffect._startDelayMs = e;
-    RoomShakingEffect._effectDuration = t;
+  static init(startDelayMs, effectDuration) {
+    RoomShakingEffect._startDelayMs = startDelayMs;
+    RoomShakingEffect._effectDuration = effectDuration;
     RoomShakingEffect._initializationTimeMs = Date.now();
     RoomShakingEffect._state = RoomShakingEffect.STATE_START_DELAY;
   }
@@ -29,13 +29,13 @@ var RoomShakingEffect = class RoomShakingEffect {
         RoomShakingEffect.turnVisualizationOff();
       }, RoomShakingEffect._effectDuration);
     }
-    let e = Date.now() - RoomShakingEffect._initializationTimeMs;
-    if (e > RoomShakingEffect._startDelayMs + RoomShakingEffect._effectDuration) {
+    let elapsedMs = Date.now() - RoomShakingEffect._initializationTimeMs;
+    if (elapsedMs > RoomShakingEffect._startDelayMs + RoomShakingEffect._effectDuration) {
       RoomShakingEffect._state = RoomShakingEffect.STATE_OVER;
       return;
     }
     RoomShakingEffect._visualizationOn = true;
-    if (e < RoomShakingEffect._startDelayMs) {
+    if (elapsedMs < RoomShakingEffect._startDelayMs) {
       RoomShakingEffect._state = RoomShakingEffect.STATE_START_DELAY;
       return;
     }

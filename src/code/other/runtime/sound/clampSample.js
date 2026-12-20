@@ -1,4 +1,4 @@
-function clampSample(i) {
-  return i < -1 ? -1 : i > 1 ? 1 : i;
+function clampSample(sample) {
+  return sample < -1 ? -1 : sample > 1 ? 1 : sample;
 }
 __name(clampSample, "clampSample");

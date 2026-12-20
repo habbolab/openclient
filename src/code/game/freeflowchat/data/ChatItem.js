@@ -38,7 +38,7 @@ var ChatItem = class {
     this._chatType = roomSessionChatEvent.chatType;
     this._style = roomSessionChatEvent.style;
     this._links = Array.isArray(roomSessionChatEvent.links)
-      ? roomSessionChatEvent.links.map((f) => (Array.isArray(f) ? [...f] : f))
+      ? roomSessionChatEvent.links.map((link) => (Array.isArray(link) ? [...link] : link))
       : null;
     this._forcedColor = forcedColor;
     this._forcedScreenLocation = forcedScreenLocation;
@@ -53,8 +53,8 @@ var ChatItem = class {
   get tableTabMarkupEnabled() {
     return this._tableTabMarkupEnabled;
   }
-  set tableTabMarkupEnabled(e) {
-    this._tableTabMarkupEnabled = !!e;
+  set tableTabMarkupEnabled(enabled) {
+    this._tableTabMarkupEnabled = !!enabled;
   }
   get hideUsername() {
     return this._hideUsername;

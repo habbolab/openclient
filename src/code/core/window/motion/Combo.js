@@ -4,30 +4,30 @@ var Combo = class extends Motion {
   }
   _runningMotions = [];
   _completedMotions = [];
-  constructor(...e) {
-    super(e.length > 0 ? (e[0]?.target ?? null) : null);
-    for (let t of e) this._runningMotions.push(t);
+  constructor(...motions) {
+    super(motions.length > 0 ? (motions[0]?.target ?? null) : null);
+    for (let motion of motions) this._runningMotions.push(motion);
   }
   start() {
     super.start();
-    for (let e of this._runningMotions) e.start();
+    for (let motion of this._runningMotions) motion.start();
   }
-  tick(e) {
-    super.tick(e);
-    let t = this._completedMotions.pop();
-    for (; t;) {
-      let index = this._runningMotions.indexOf(t);
+  tick(now) {
+    super.tick(now);
+    let completedMotion = this._completedMotions.pop();
+    for (; completedMotion;) {
+      let index = this._runningMotions.indexOf(completedMotion);
       if (index >= 0) {
         this._runningMotions.splice(index, 1);
       }
-      if (t.running) {
-        t.stop();
+      if (completedMotion.running) {
+        completedMotion.stop();
       }
-      t = this._completedMotions.pop();
+      completedMotion = this._completedMotions.pop();
     }
     for (let r of this._runningMotions) {
       if (r.running) {
-        r.tick(e);
+        r.tick(now);
       }
       if (r.complete) {
         this._completedMotions.push(r);

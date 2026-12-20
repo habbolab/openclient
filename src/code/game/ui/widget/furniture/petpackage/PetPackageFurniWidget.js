@@ -44,57 +44,57 @@ var PetPackageFurniWidget = class extends RoomWidgetBase {
       );
     }
   }
-  onObjectUpdate = __name((e) => {
-    switch (e.type) {
+  onObjectUpdate = __name((event) => {
+    switch (event.type) {
       case RoomWidgetPetPackageUpdateEvent.OPEN_PET_PACKAGE_REQUESTED:
         this.hideInterface();
-        this._objectId = e.objectId;
-        this._petPackageImage = e.image;
-        this._typeId = e.typeId;
+        this._objectId = event.objectId;
+        this._petPackageImage = event.image;
+        this._typeId = event.typeId;
         this.showInterface();
         this.showPetImage();
         break;
       case RoomWidgetPetPackageUpdateEvent.OPEN_PET_PACKAGE_RESULT: {
         if (!this._openPetPackageRequested) return;
         this._openPetPackageRequested = false;
-        let nameValidationStatus = e.nameValidationStatus;
-        let nameValidationInfo = e.nameValidationInfo;
-        let a = "bobba";
+        let nameValidationStatus = event.nameValidationStatus;
+        let nameValidationInfo = event.nameValidationInfo;
+        let errorKey = "bobba";
         switch (nameValidationStatus) {
           case 0:
             this.hideInterface();
             return;
           case 1:
-            a = "long";
+            errorKey = "long";
             break;
           case 2:
-            a = "short";
+            errorKey = "short";
             break;
           case 3:
-            a = "chars";
+            errorKey = "chars";
             break;
         }
-        let s = this.constructErrorMessage(a, nameValidationInfo);
-        this.windowManager?.alert("${widgets.petpackage.alert.petname.title}", s, 0, (o, d) => o.dispose());
+        let message = this.constructErrorMessage(errorKey, nameValidationInfo);
+        this.windowManager?.alert("${widgets.petpackage.alert.petname.title}", message, 0, (o, d) => o.dispose());
         break;
       }
       case RoomWidgetPetPackageUpdateEvent.OPEN_PET_PACKAGE_UPDATE_PET_IMAGE:
-        if (e.objectId !== this._objectId) return;
-        this._petPackageImage = e.image;
+        if (event.objectId !== this._objectId) return;
+        this._petPackageImage = event.image;
         this.showPetImage();
         break;
     }
   }, "onObjectUpdate");
-  constructErrorMessage(e, t) {
-    let r = `catalog.alert.petname.${e}`;
-    let a = `${r}.additionalInfo`;
-    this.localizations?.registerParameter(a, "additional_info", t ?? "");
-    let s = this.localizations?.getLocalization(r) ?? "";
-    let localization = this.localizations?.getLocalization(a) ?? "";
-    if ((t?.length ?? 0) > 0 && localization.length > 0) {
-      s = localization;
+  constructErrorMessage(errorKey, additionalInfo) {
+    let localizationKey = `catalog.alert.petname.${errorKey}`;
+    let additionalInfoKey = `${localizationKey}.additionalInfo`;
+    this.localizations?.registerParameter(additionalInfoKey, "additional_info", additionalInfo ?? "");
+    let message = this.localizations?.getLocalization(localizationKey) ?? "";
+    let localization = this.localizations?.getLocalization(additionalInfoKey) ?? "";
+    if ((additionalInfo?.length ?? 0) > 0 && localization.length > 0) {
+      message = localization;
     }
-    return s;
+    return message;
   }
   hideInterface() {
     this._window?.dispose();
@@ -105,8 +105,8 @@ var PetPackageFurniWidget = class extends RoomWidgetBase {
   }
   showInterface() {
     if (this._objectId < 0) return;
-    let e = this._petPackageImage != null ? "petpackage" : "petpackage_new";
-    let assetByName = this.assets?.getAssetByName(e);
+    let assetName = this._petPackageImage != null ? "petpackage" : "petpackage_new";
+    let assetByName = this.assets?.getAssetByName(assetName);
     if (assetByName?.content == null) return;
     this._window?.dispose();
     this._window = this.windowManager?.buildFromXML(assetByName.content);
@@ -129,13 +129,13 @@ var PetPackageFurniWidget = class extends RoomWidgetBase {
     );
     childByName.bitmap.copyPixels(this._petPackageImage, this._petPackageImage.rect, flashPoint);
   }
-  onWindowClose = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onWindowClose = __name((windowEvent) => {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
       this.hideInterface();
     }
   }, "onWindowClose");
-  onMouseEvent = __name((e) => {
-    switch (e.target?.name ?? "") {
+  onMouseEvent = __name((event) => {
+    switch (event.target?.name ?? "") {
       case "pick_name":
         this.sendOpenPetPackage();
         break;

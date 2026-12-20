@@ -62,7 +62,7 @@ var AvatarView = class extends FlashSprite {
     this._avatarImages = [];
     this._accounts = accounts;
     for (let i = 0; i < accounts.length; i++) {
-      let a = accounts[i];
+      let account = accounts[i];
       if (i > 6) break;
       let flashSprite = new FlashSprite();
       let bitmap = new Bitmap(getAirAssetBitmap("placeholder_avatar_png"));
@@ -73,7 +73,7 @@ var AvatarView = class extends FlashSprite {
       flashSprite.addEventListener(FlashMouseEvent.CLICK, this.onAvatarClick);
       flashSprite.x = (i + 1) * this._spaceBetweenImages + i * 100;
       flashSprite.y = 50;
-      this.loadAvatarImage(flashSprite, bitmap, a);
+      this.loadAvatarImage(flashSprite, bitmap, account);
     }
     if (accounts.length > 0) {
       this.updateDescription();
@@ -94,14 +94,14 @@ var AvatarView = class extends FlashSprite {
       }
     }
   }
-  async loadAvatarImage(t, r, a) {
+  async loadAvatarImage(sprite, placeholder, account) {
     try {
-      let bitmapDataFromUrl = await ImageLoader.loadBitmapDataFromUrl(this.getAvatarUrl(a));
+      let bitmapDataFromUrl = await ImageLoader.loadBitmapDataFromUrl(this.getAvatarUrl(account));
       if (bitmapDataFromUrl == null) return;
-      if (t.contains(r)) {
-        t.removeChild(r);
+      if (sprite.contains(placeholder)) {
+        sprite.removeChild(placeholder);
       }
-      t.addChild(new Bitmap(bitmapDataFromUrl));
+      sprite.addChild(new Bitmap(bitmapDataFromUrl));
       if (this._avatarGlow != null) {
         this._avatarGlow.visible = true;
       }
@@ -164,30 +164,30 @@ var AvatarView = class extends FlashSprite {
   onAvatarImageError(event) {}
   updateDescription() {
     if (this._accounts.length === 0 || this._avatarName == null || this._descriptionField == null) return;
-    let t = this._accounts[this._selectedAvatarIndex];
-    if (t != null) {
-      this._avatarName.text = t.name;
-      this._descriptionField.text = t.motto;
+    let account = this._accounts[this._selectedAvatarIndex];
+    if (account != null) {
+      this._avatarName.text = account.name;
+      this._descriptionField.text = account.motto;
     }
   }
   hilightAvatar(displayObject) {
     if (this._avatarGlow == null || this._avatarHalo == null) return;
-    let r = displayObject.x + displayObject.width / 2;
-    let a = displayObject.y + displayObject.height / 2;
-    this._avatarGlow.x = r - this._avatarGlow.width / 2;
-    this._avatarGlow.y = a - this._avatarGlow.height / 2 + 15;
-    this._avatarHalo.x = r - this._avatarHalo.width / 2;
-    this._avatarHalo.y = a + this._avatarHalo.height - 40;
+    let centerX = displayObject.x + displayObject.width / 2;
+    let centerY = displayObject.y + displayObject.height / 2;
+    this._avatarGlow.x = centerX - this._avatarGlow.width / 2;
+    this._avatarGlow.y = centerY - this._avatarGlow.height / 2 + 15;
+    this._avatarHalo.x = centerX - this._avatarHalo.width / 2;
+    this._avatarHalo.y = centerY + this._avatarHalo.height - 40;
   }
   getAvatarUrl(avatarData) {
-    let r = `${this._baseUrl}/habbo-imaging/avatarimage?user=${avatarData.name}`;
+    let url = `${this._baseUrl}/habbo-imaging/avatarimage?user=${avatarData.name}`;
     if (this._baseUrl.includes("local") || this._baseUrl.includes("127.0.0.1")) {
-      r = `https://www.habbo.com/habbo-imaging/avatarimage?size=m&figure=${avatarData.figure}&direction=2`;
+      url = `https://www.habbo.com/habbo-imaging/avatarimage?size=m&figure=${avatarData.figure}&direction=2`;
     }
-    return r;
+    return url;
   }
-  onAvatarClick = __name((t) => {
-    let currentTarget = t.currentTarget;
+  onAvatarClick = __name((event) => {
+    let currentTarget = event.currentTarget;
     this._selectedAvatarIndex = Number.parseInt(currentTarget?.name ?? "0", 10) || 0;
     this.updateDescription();
     this.hilightAvatar(this._avatarImages[this._selectedAvatarIndex]);
@@ -195,21 +195,21 @@ var AvatarView = class extends FlashSprite {
       this._saveButton.active = true;
     }
   }, "onAvatarClick");
-  onCancel = __name((t) => {
+  onCancel = __name((event) => {
     this._context.showScreen(LoginFlow.SCREEN_LOGIN);
   }, "onCancel");
-  onChooseAvatar = __name((t) => {
-    let r = this._accounts[this._selectedAvatarIndex];
-    if (r != null) {
-      this._context.loginWithAvatar(r);
+  onChooseAvatar = __name((event) => {
+    let account = this._accounts[this._selectedAvatarIndex];
+    if (account != null) {
+      this._context.loginWithAvatar(account);
     }
   }, "onChooseAvatar");
-  onAddedToStage = __name((t) => {
+  onAddedToStage = __name((event) => {
     let timer = new Timer(20, 1);
     timer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onAlignElements);
     timer.start();
   }, "onAddedToStage");
-  onAlignElements = __name((t) => {
+  onAlignElements = __name((event) => {
     if (!(this._saveButton == null || this._cancelButton == null || this._infoContainer == null)) {
       LoaderUI.lineUpVerticallyRevers(this._saveButton, 20, this._infoContainer);
       LoaderUI.alignAnchors(this._infoContainer, 0, LoaderUI.ANCHOR_RIGHT, this._saveButton);

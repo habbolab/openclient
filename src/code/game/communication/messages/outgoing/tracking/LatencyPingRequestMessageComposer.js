@@ -3,8 +3,8 @@ var LatencyPingRequestMessageComposer = class {
     __name(this, "LatencyPingRequestMessageComposer");
   }
   _id;
-  constructor(e) {
-    this._id = e;
+  constructor(id) {
+    this._id = id;
   }
   getMessageArray() {
     return [this._id];

@@ -1,4 +1,4 @@
-function fontFaceKeyOfEntry(i) {
-  return fontFaceKey(i.family, i.weight ?? "400", i.style ?? "normal");
+function fontFaceKeyOfEntry(entry) {
+  return fontFaceKey(entry.family, entry.weight ?? "400", entry.style ?? "normal");
 }
 __name(fontFaceKeyOfEntry, "fontFaceKeyOfEntry");

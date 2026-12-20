@@ -16,17 +16,17 @@ var WiredUserPermanentVariablesList = class {
     this._entityId = wrapper.readInteger();
     this._entityName = wrapper.readString();
     this._entityFigure = wrapper.readString();
-    let t = 0;
-    let r = "";
-    let a = "";
+    let ownerId = 0;
+    let ownerName = "";
+    let ownerFigure = "";
     if (this._entityType !== RoomObjectTypeEnum.OBJECT_TYPE_USER) {
-      t = wrapper.readInteger();
-      r = wrapper.readString();
-      a = wrapper.readString();
+      ownerId = wrapper.readInteger();
+      ownerName = wrapper.readString();
+      ownerFigure = wrapper.readString();
     }
-    this._ownerId = t;
-    this._ownerName = r;
-    this._ownerFigure = a;
+    this._ownerId = ownerId;
+    this._ownerName = ownerName;
+    this._ownerFigure = ownerFigure;
     this._variableStorage = [];
     this._variableIds = new Map();
     let count = wrapper.readInteger();

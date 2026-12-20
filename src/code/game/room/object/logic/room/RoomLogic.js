@@ -20,27 +20,27 @@ var RoomLogic = class extends ObjectLogicBase {
     this._bitmapMaskParser = null;
     this._backgroundColorTransitioner = null;
   }
-  initialize(e) {
-    if (e == null || this.object == null || this._planeParser == null || !this._planeParser.initializeFromXML(e))
+  initialize(xml) {
+    if (xml == null || this.object == null || this._planeParser == null || !this._planeParser.initializeFromXML(xml))
       return;
     let model = this.object.getModel();
     if (model != null) {
-      model.setString(RoomObjectVariableEnum.ROOM_PLANE_XML, e.toString());
+      model.setString(RoomObjectVariableEnum.ROOM_PLANE_XML, xml.toString());
       model.setNumber(RoomObjectVariableEnum.ROOM_BACKGROUND_COLOR, 16777215);
       model.setNumber(RoomObjectVariableEnum.ROOM_FLOOR_VISIBILITY, 1);
       model.setNumber(RoomObjectVariableEnum.ROOM_WALL_VISIBILITY, 1);
       model.setNumber(RoomObjectVariableEnum.ROOM_LANDSCAPE_VISIBILITY, 1);
     }
   }
-  update(e) {
-    super.update(e);
-    this.updateBackgroundColor(e);
+  update(time) {
+    super.update(time);
+    this.updateBackgroundColor(time);
     if (this._floorHolesChanged && this.object != null && this._planeParser != null) {
       let model = this.object.getModel();
       if (model != null) {
         let xml = this._planeParser.getXML();
         model.setString(RoomObjectVariableEnum.ROOM_PLANE_XML, xml.toString());
-        model.setNumber(RoomObjectVariableEnum.ROOM_FLOOR_HOLE_UPDATE_TIME, e);
+        model.setNumber(RoomObjectVariableEnum.ROOM_FLOOR_HOLE_UPDATE_TIME, time);
         this._planeParser.initializeFromXML(xml);
       }
       this._floorHolesChanged = false;
@@ -79,23 +79,23 @@ var RoomLogic = class extends ObjectLogicBase {
       return;
     let model = this.object.getModel();
     if (model == null) return;
-    let a = 0;
+    let planeIndex = 0;
     let spriteTag = roomSpriteMouseEvent.spriteTag;
     if (spriteTag != null && spriteTag.indexOf("@") >= 0) {
-      a = Number.parseInt(spriteTag.slice(spriteTag.indexOf("@") + 1), 10);
+      planeIndex = Number.parseInt(spriteTag.slice(spriteTag.indexOf("@") + 1), 10);
     }
-    if (a < 1 || a > this._planeParser.planeCount) {
+    if (planeIndex < 1 || planeIndex > this._planeParser.planeCount) {
       if (roomSpriteMouseEvent.type === FlashMouseEvent.ROLL_OUT) {
         model.setNumber(RoomObjectVariableEnum.ROOM_SELECTED_PLANE, 0);
       }
       return;
     }
-    a -= 1;
-    let planeLocation = this._planeParser.getPlaneLocation(a);
-    let planeLeftSide = this._planeParser.getPlaneLeftSide(a);
-    let planeRightSide = this._planeParser.getPlaneRightSide(a);
-    let planeNormalDirection = this._planeParser.getPlaneNormalDirection(a);
-    let planeType = this._planeParser.getPlaneType(a);
+    planeIndex -= 1;
+    let planeLocation = this._planeParser.getPlaneLocation(planeIndex);
+    let planeLeftSide = this._planeParser.getPlaneLeftSide(planeIndex);
+    let planeRightSide = this._planeParser.getPlaneRightSide(planeIndex);
+    let planeNormalDirection = this._planeParser.getPlaneNormalDirection(planeIndex);
+    let planeType = this._planeParser.getPlaneType(planeIndex);
     if (planeLocation == null || planeLeftSide == null || planeRightSide == null || planeNormalDirection == null)
       return;
     let length = planeLeftSide.length;
@@ -111,42 +111,44 @@ var RoomLogic = class extends ObjectLogicBase {
       model.setNumber(RoomObjectVariableEnum.ROOM_SELECTED_PLANE, 0);
       return;
     }
-    let p = Vector3d.product(planeLeftSide, planePosition.x / length) ?? new Vector3d();
-    let m = Vector3d.product(planeRightSide, planePosition.y / length2);
-    if (m == null) {
+    let worldLocation = Vector3d.product(planeLeftSide, planePosition.x / length) ?? new Vector3d();
+    let rightSideOffset = Vector3d.product(planeRightSide, planePosition.y / length2);
+    if (rightSideOffset == null) {
       model.setNumber(RoomObjectVariableEnum.ROOM_SELECTED_PLANE, 0);
       return;
     }
-    p.add(m);
-    p.add(planeLocation);
+    worldLocation.add(rightSideOffset);
+    worldLocation.add(planeLocation);
     if (planePosition.x >= 0 && planePosition.x < length && planePosition.y >= 0 && planePosition.y < length2) {
-      model.setNumber(RoomObjectVariableEnum.ROOM_SELECTED_X, p.x);
-      model.setNumber(RoomObjectVariableEnum.ROOM_SELECTED_Y, p.y);
-      model.setNumber(RoomObjectVariableEnum.ROOM_SELECTED_Z, p.z);
-      model.setNumber(RoomObjectVariableEnum.ROOM_SELECTED_PLANE, a + 1);
+      model.setNumber(RoomObjectVariableEnum.ROOM_SELECTED_X, worldLocation.x);
+      model.setNumber(RoomObjectVariableEnum.ROOM_SELECTED_Y, worldLocation.y);
+      model.setNumber(RoomObjectVariableEnum.ROOM_SELECTED_Z, worldLocation.z);
+      model.setNumber(RoomObjectVariableEnum.ROOM_SELECTED_PLANE, planeIndex + 1);
     } else {
       model.setNumber(RoomObjectVariableEnum.ROOM_SELECTED_PLANE, 0);
       return;
     }
     if (this.eventDispatcher == null) return;
-    let v = "";
+    let mouseEventType = "";
     if (
       roomSpriteMouseEvent.type === FlashMouseEvent.MOUSE_MOVE ||
       roomSpriteMouseEvent.type === FlashMouseEvent.ROLL_OVER
     )
-      v = RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_MOVE;
-    else if (roomSpriteMouseEvent.type === FlashMouseEvent.CLICK) v = RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_CLICK;
-    else if (roomSpriteMouseEvent.type === FlashMouseEvent.MOUSE_DOWN) v = RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_DOWN;
+      mouseEventType = RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_MOVE;
+    else if (roomSpriteMouseEvent.type === FlashMouseEvent.CLICK)
+      mouseEventType = RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_CLICK;
+    else if (roomSpriteMouseEvent.type === FlashMouseEvent.MOUSE_DOWN)
+      mouseEventType = RoomObjectMouseEvent.ROOM_OBJECT_MOUSE_DOWN;
     else return;
     if (planeType === RoomPlaneData.PLANE_FLOOR) {
       this.eventDispatcher?.dispatchEvent?.(
         new RoomObjectTileMouseEvent(
-          v,
+          mouseEventType,
           this.object,
           roomSpriteMouseEvent.eventId,
-          p.x,
-          p.y,
-          p.z,
+          worldLocation.x,
+          worldLocation.y,
+          worldLocation.z,
           roomSpriteMouseEvent.altKey,
           roomSpriteMouseEvent.ctrlKey,
           roomSpriteMouseEvent.shiftKey,
@@ -155,30 +157,30 @@ var RoomLogic = class extends ObjectLogicBase {
       return;
     }
     if (planeType === RoomPlaneData.PLANE_WALL || planeType === RoomPlaneData.PLANE_LANDSCAPE) {
-      let w = planeNormalDirection.x + 90;
-      if (w > 360) {
-        w -= 360;
+      let wallDirection = planeNormalDirection.x + 90;
+      if (wallDirection > 360) {
+        wallDirection -= 360;
       }
-      let I = (planeLeftSide.length * planePosition.x) / length;
-      let C = (planeRightSide.length * planePosition.y) / length2;
+      let wallX = (planeLeftSide.length * planePosition.x) / length;
+      let wallY = (planeRightSide.length * planePosition.y) / length2;
       this.eventDispatcher?.dispatchEvent?.(
         new RoomObjectWallMouseEvent(
-          v,
+          mouseEventType,
           this.object,
           roomSpriteMouseEvent.eventId,
           planeLocation,
           planeLeftSide,
           planeRightSide,
-          I,
-          C,
-          w,
+          wallX,
+          wallY,
+          wallDirection,
         ),
       );
     }
   }
-  updateBackgroundColor(e) {
+  updateBackgroundColor(time) {
     if (!(this.object == null || this._backgroundColorTransitioner == null)) {
-      if (this._backgroundColorTransitioner.updateColor(e)) {
+      if (this._backgroundColorTransitioner.updateColor(time)) {
         this.object
           .getModel()
           ?.setNumber(RoomObjectVariableEnum.ROOM_BACKGROUND_COLOR, this._backgroundColorTransitioner.color);
@@ -203,14 +205,14 @@ var RoomLogic = class extends ObjectLogicBase {
   }
   updatePlaneMasks(roomObjectRoomMaskUpdateMessage, roomObjectModelController) {
     if (this._bitmapMaskParser == null) return;
-    let r = false;
+    let maskChanged = false;
     switch (roomObjectRoomMaskUpdateMessage.type) {
       case RoomObjectRoomMaskUpdateMessage.ADD_MASK: {
         let a =
           roomObjectRoomMaskUpdateMessage.maskCategory === RoomObjectRoomMaskUpdateMessage.MASK_CATEGORY_HOLE
             ? RoomPlaneBitmapMaskData.MASK_CATEGORY_HOLE
             : RoomPlaneBitmapMaskData.MASK_CATEGORY_WINDOW;
-        r = this._bitmapMaskParser.addMask(
+        maskChanged = this._bitmapMaskParser.addMask(
           roomObjectRoomMaskUpdateMessage.maskId,
           roomObjectRoomMaskUpdateMessage.maskType,
           roomObjectRoomMaskUpdateMessage.maskLocation,
@@ -219,23 +221,23 @@ var RoomLogic = class extends ObjectLogicBase {
         break;
       }
       case RoomObjectRoomMaskUpdateMessage.REMOVE_MASK:
-        r = this._bitmapMaskParser.removeMask(roomObjectRoomMaskUpdateMessage.maskId);
+        maskChanged = this._bitmapMaskParser.removeMask(roomObjectRoomMaskUpdateMessage.maskId);
         break;
     }
-    if (r) {
+    if (maskChanged) {
       let a = this._bitmapMaskParser.getXML().toXMLString();
       roomObjectModelController.setString(RoomObjectVariableEnum.ROOM_PLANE_MASK_XML, a);
     }
   }
   updatePlaneVisibilities(roomObjectRoomPlaneVisibilityUpdateMessage, roomObjectModelController) {
-    let r = roomObjectRoomPlaneVisibilityUpdateMessage.visible ? 1 : 0;
+    let visibility = roomObjectRoomPlaneVisibilityUpdateMessage.visible ? 1 : 0;
     switch (roomObjectRoomPlaneVisibilityUpdateMessage.type) {
       case RoomObjectRoomPlaneVisibilityUpdateMessage.FLOOR_VISIBILITY:
-        roomObjectModelController.setNumber(RoomObjectVariableEnum.ROOM_FLOOR_VISIBILITY, r);
+        roomObjectModelController.setNumber(RoomObjectVariableEnum.ROOM_FLOOR_VISIBILITY, visibility);
         break;
       case RoomObjectRoomPlaneVisibilityUpdateMessage.WALL_VISIBILITY:
-        roomObjectModelController.setNumber(RoomObjectVariableEnum.ROOM_WALL_VISIBILITY, r);
-        roomObjectModelController.setNumber(RoomObjectVariableEnum.ROOM_LANDSCAPE_VISIBILITY, r);
+        roomObjectModelController.setNumber(RoomObjectVariableEnum.ROOM_WALL_VISIBILITY, visibility);
+        roomObjectModelController.setNumber(RoomObjectVariableEnum.ROOM_LANDSCAPE_VISIBILITY, visibility);
         break;
     }
   }
@@ -255,15 +257,22 @@ var RoomLogic = class extends ObjectLogicBase {
         break;
     }
   }
-  updateFloorHoles(e) {
+  updateFloorHoles(floorHoleMessage) {
     if (this._planeParser != null)
-      switch (e.type) {
+      switch (floorHoleMessage.type) {
         case RoomObjectRoomFloorHoleUpdateMessage.ADD_HOLE:
-          this._planeParser.addFloorHole(e.id, e.x, e.y, e.width, e.height, e.invert);
+          this._planeParser.addFloorHole(
+            floorHoleMessage.id,
+            floorHoleMessage.x,
+            floorHoleMessage.y,
+            floorHoleMessage.width,
+            floorHoleMessage.height,
+            floorHoleMessage.invert,
+          );
           this._floorHolesChanged = true;
           break;
         case RoomObjectRoomFloorHoleUpdateMessage.REMOVE_HOLE:
-          this._planeParser.removeFloorHole(e.id);
+          this._planeParser.removeFloorHole(floorHoleMessage.id);
           this._floorHolesChanged = true;
           break;
       }
@@ -273,8 +282,8 @@ var RoomLogic = class extends ObjectLogicBase {
       RoomObjectVariableEnum.ROOM_COLORIZE_BG_ONLY,
       Number(roomObjectRoomColorUpdateMessage.bgOnly),
     );
-    let r = roomObjectRoomColorUpdateMessage.bgOnly ? roomObjectRoomColorUpdateMessage.color : 16777215;
-    let a = roomObjectRoomColorUpdateMessage.bgOnly ? roomObjectRoomColorUpdateMessage.light : 255;
-    this._backgroundColorTransitioner?.startTransition(r, a, getTimer());
+    let color = roomObjectRoomColorUpdateMessage.bgOnly ? roomObjectRoomColorUpdateMessage.color : 16777215;
+    let light = roomObjectRoomColorUpdateMessage.bgOnly ? roomObjectRoomColorUpdateMessage.light : 255;
+    this._backgroundColorTransitioner?.startTransition(color, light, getTimer());
   }
 };

@@ -112,11 +112,11 @@ var CallForHelpManager = class CallForHelpManager {
     }
     this.reportUser(reportedUserId, HabboHelp.REPORT_TYPE_EMERGENCY, 123);
   }
-  reportUser(reportedUserId, t, preselectedTopic) {
+  reportUser(reportedUserId, reportType, preselectedTopic) {
     this._reportedUserId = reportedUserId;
     this._reportedRoomId = -1;
     this._preselectedTopic = preselectedTopic;
-    this._habboHelp?.queryForPendingCallsForHelp(t);
+    this._habboHelp?.queryForPendingCallsForHelp(reportType);
   }
   reportRoom(reportedRoomId, reportedRoomName, reportedRoomDescription) {
     this._reportedRoomId = reportedRoomId;
@@ -136,11 +136,13 @@ var CallForHelpManager = class CallForHelpManager {
     this._reportedMessageId = reportedMessageId;
     this._habboHelp?.queryForPendingCallsForHelp(HabboHelp.REPORT_TYPE_MESSAGE);
   }
-  reportSelfie(e, t, r, a, s) {
-    this._habboHelp?.sendMessage(new CallForHelpFromSelfieMessageComposer(e, r, a, t, s));
+  reportSelfie(e, message, r, a, s) {
+    this._habboHelp?.sendMessage(new CallForHelpFromSelfieMessageComposer(e, r, a, message, s));
   }
-  reportPhoto(e, t, r, a, s) {
-    this._habboHelp?.setReportMessage(new CallForHelpFromPhotoMessageComposer(e, r, a, t, s, "", ""));
+  reportPhoto(extraDataId, topicId, roomId, reportedUserId, roomObjectId) {
+    this._habboHelp?.setReportMessage(
+      new CallForHelpFromPhotoMessageComposer(extraDataId, roomId, reportedUserId, topicId, roomObjectId, "", ""),
+    );
     this._habboHelp?.queryForPendingCallsForHelp(HabboHelp.REPORT_TYPE_PHOTO);
   }
   openEmergencyHelpRequest() {
@@ -188,11 +190,11 @@ var CallForHelpManager = class CallForHelpManager {
         break;
     }
   }
-  showPendingRequest(e) {
+  showPendingRequest(requestMessage) {
     this.closeWindow();
     this._window = this._habboHelp?.getXmlWindow("pending_request");
     if (this._window != null) {
-      this._window.findChildByName("request_message").caption = e;
+      this._window.findChildByName("request_message").caption = requestMessage;
       this._window.center();
       this._window.procedure = this.onPendingReuqestEvent;
     }
@@ -201,52 +203,52 @@ var CallForHelpManager = class CallForHelpManager {
     this.closeWindow();
     this._chatReportController?.show(this._habboHelp?.ownUserId ?? 0, this._reportedUserId, this._reportType);
   }
-  showPanels(e, t) {
+  showPanels(showUserPanel, showRoomPanel) {
     if (this._window == null) return;
     let childByName = this._window.findChildByName("room_panel");
     let childByName2 = this._window.findChildByName("user_panel");
-    let s = e || t;
-    this._window.findChildByName("submit_box_wide").visible = s;
-    this._window.findChildByName("submit_box_narrow").visible = !s;
-    this._window.findChildByName("separator").visible = s;
+    let showWideSubmitBox = showUserPanel || showRoomPanel;
+    this._window.findChildByName("submit_box_wide").visible = showWideSubmitBox;
+    this._window.findChildByName("submit_box_narrow").visible = !showWideSubmitBox;
+    this._window.findChildByName("separator").visible = showWideSubmitBox;
     if (childByName) {
-      childByName.visible = t;
+      childByName.visible = showRoomPanel;
     }
     if (childByName2) {
-      childByName2.visible = e;
+      childByName2.visible = showUserPanel;
     }
-    if (t && childByName != null) {
+    if (showRoomPanel && childByName != null) {
       childByName.getListItemByName("room_name").caption = this._reportedRoomName ?? "";
       childByName.getListItemByName("room_description").caption = this._reportedRoomDescription ?? "";
     }
-    if (e) {
+    if (showUserPanel) {
       this.populateUserList();
     }
-    if (!s) {
+    if (!showWideSubmitBox) {
       this._window.width = 301;
     }
   }
   populateUserList() {
     if (this._window == null || this._habboHelp == null) return;
     let childByName = this._window.findChildByName("user_list");
-    let t = childByName?.getListItemAt(0);
-    if (childByName == null || t == null) return;
+    let userItemTemplate = childByName?.getListItemAt(0);
+    if (childByName == null || userItemTemplate == null) return;
     childByName.removeListItems();
-    let r = 0;
-    for (let a of this._habboHelp.userRegistry.getRegistry().getKeys()) {
-      let value = this._habboHelp.userRegistry.getRegistry().getValue(a);
+    let insertIndex = 0;
+    for (let userKey of this._habboHelp.userRegistry.getRegistry().getKeys()) {
+      let value = this._habboHelp.userRegistry.getRegistry().getValue(userKey);
       if (value == null) continue;
-      let o = t.clone();
-      let d = value.userId === this._reportedUserId;
-      o.name = `${value.userId}`;
-      o.blend = d ? 1 : 0;
-      o.procedure = this.onUserSelectEvent;
-      o.findChildByName("user_name").caption = value.userName;
-      o.findChildByName("room_name").id = value.roomId;
-      if (d) {
+      let userItem = userItemTemplate.clone();
+      let isReportedUser = value.userId === this._reportedUserId;
+      userItem.name = `${value.userId}`;
+      userItem.blend = isReportedUser ? 1 : 0;
+      userItem.procedure = this.onUserSelectEvent;
+      userItem.findChildByName("user_name").caption = value.userName;
+      userItem.findChildByName("room_name").id = value.roomId;
+      if (isReportedUser) {
         this._reportedRoomId = value.roomId;
       }
-      o.findChildByName("room_name").caption =
+      userItem.findChildByName("room_name").caption =
         value.roomName !== ""
           ? (this._habboHelp.localization?.getLocalizationWithParams(
               "help.emergency.main.step.two.room.name",
@@ -255,10 +257,10 @@ var CallForHelpManager = class CallForHelpManager {
               value.roomName,
             ) ?? "")
           : "";
-      (o.findChildByName("user_avatar")?.widget).figure = value.figure;
-      childByName.addListItemAt(o, r);
-      if (d) {
-        r = 1;
+      (userItem.findChildByName("user_avatar")?.widget).figure = value.figure;
+      childByName.addListItemAt(userItem, insertIndex);
+      if (isReportedUser) {
+        insertIndex = 1;
       }
     }
   }
@@ -266,9 +268,9 @@ var CallForHelpManager = class CallForHelpManager {
     let childByName = this._window?.findChildByName("user_list");
     if (childByName != null)
       for (let i = 0; i < childByName.numListItems; i++) {
-        let r = childByName.getListItemAt(i);
-        if (r != null) {
-          r.blend = Number(r.name) === this._reportedUserId ? 1 : 0;
+        let userItem = childByName.getListItemAt(i);
+        if (userItem != null) {
+          userItem.blend = Number(userItem.name) === this._reportedUserId ? 1 : 0;
         }
       }
   }
@@ -276,9 +278,9 @@ var CallForHelpManager = class CallForHelpManager {
     this._window?.dispose();
     this._window = null;
   }
-  onEmergencyHelpRequestEvent = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK)
-      switch (t.name) {
+  onEmergencyHelpRequestEvent = __name((windowEvent, target) => {
+    if (windowEvent.type === WindowMouseEvent.CLICK)
+      switch (target.name) {
         case "submit_button":
           if (!this.saveEmergencyHelpRequestData()) return;
           this.basicInfoDone();
@@ -288,9 +290,9 @@ var CallForHelpManager = class CallForHelpManager {
           break;
       }
   }, "onEmergencyHelpRequestEvent");
-  onBullyReportEvent = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK)
-      switch (t.name) {
+  onBullyReportEvent = __name((windowEvent, target) => {
+    if (windowEvent.type === WindowMouseEvent.CLICK)
+      switch (target.name) {
         case "submit_button":
           if (this._reportedUserId > 0) {
             this._habboHelp?.sendMessage(new IgnoreUserMessageComposer(this._reportedUserId));
@@ -312,9 +314,9 @@ var CallForHelpManager = class CallForHelpManager {
           break;
       }
   }, "onBullyReportEvent");
-  onChatReportEvent = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK)
-      switch (t.name) {
+  onChatReportEvent = __name((windowEvent, target) => {
+    if (windowEvent.type === WindowMouseEvent.CLICK)
+      switch (target.name) {
         case "submit_button":
           if ((this._chatReportController?.collectSelectedEntries(this._reportType, -1).length ?? 0) === 0) {
             this._habboHelp?.windowManager?.alert("${generic.alert.title}", "${help.cfh.error.chatmissing}", 0, null);
@@ -329,39 +331,43 @@ var CallForHelpManager = class CallForHelpManager {
           break;
       }
   }, "onChatReportEvent");
-  onUserSelectEvent = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
-      this.selectUserToReport(t);
+  onUserSelectEvent = __name((windowEvent, target) => {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
+      this.selectUserToReport(target);
     }
   }, "onUserSelectEvent");
-  selectUserToReport(e) {
-    if (this._window == null || this._window.name !== CallForHelpManager.EMERGENCY_HELP_REQUEST_TITLE || e == null)
+  selectUserToReport(userItem) {
+    if (
+      this._window == null ||
+      this._window.name !== CallForHelpManager.EMERGENCY_HELP_REQUEST_TITLE ||
+      userItem == null
+    )
       return;
-    let t = Number(e.name);
-    if (this._reportedUserId === t) {
+    let userId = Number(userItem.name);
+    if (this._reportedUserId === userId) {
       this._reportedUserId = 0;
       this._reportedRoomId = -1;
     } else {
-      this._reportedUserId = t;
-      this._reportedRoomId = e.findChildByName("room_name")?.id ?? -1;
+      this._reportedUserId = userId;
+      this._reportedRoomId = userItem.findChildByName("room_name")?.id ?? -1;
     }
     this.refreshUserList();
   }
   basicInfoDone() {
-    let e = this.isChatSelectionRequired();
+    let chatSelectionRequired = this.isChatSelectionRequired();
     if (this._reportType === HabboHelp.REPORT_TYPE_IM) {
       if (!this._habboHelp?.instantMessageRegistry.hasUserChatted(this._reportedUserId)) {
         this._habboHelp?.windowManager?.alert("${generic.alert.title}", "${help.cfh.error.nochathistory}", 0, null);
       }
     } else if (
-      e &&
+      chatSelectionRequired &&
       !this._habboHelp?.chatRegistry.hasContentWithoutChatFromUser(this._habboHelp.ownUserId ?? 0) &&
       (this._habboHelp?.chatRegistry.hasContentWithoutChatFromUser(this._reportedUserId) ?? false)
     ) {
       this._habboHelp?.windowManager?.alert("${generic.alert.title}", "${help.cfh.error.nochathistory}", 0, null);
       return;
     }
-    if (e) {
+    if (chatSelectionRequired) {
       this.showChatReportTool();
       return;
     }
@@ -422,7 +428,7 @@ var CallForHelpManager = class CallForHelpManager {
     switch ((this.closeWindow(), this._reportType)) {
       case HabboHelp.REPORT_TYPE_EMERGENCY:
       case HabboHelp.REPORT_TYPE_ROOM: {
-        let e =
+        let roomId =
           (this._chatReportController?.reportedRoomId ?? 0) <= 0
             ? this._reportedRoomId
             : (this._chatReportController?.reportedRoomId ?? this._reportedRoomId);
@@ -431,7 +437,7 @@ var CallForHelpManager = class CallForHelpManager {
             this._message,
             this._selectedTopicId,
             this._reportedUserId,
-            e,
+            roomId,
             this._chatReportController?.collectSelectedEntries(this._reportType, -1) ?? [],
             "",
             "",
@@ -479,15 +485,15 @@ var CallForHelpManager = class CallForHelpManager {
     }
     this._habboHelp?.ignoreAndUnfriendReportedUser(this._selectedTopicId);
   }
-  onFriendReportConfirmation = __name((e, t) => {
-    if (t.type === WindowEvent.WINDOW_EVENT_OK) {
+  onFriendReportConfirmation = __name((dialog, windowEvent) => {
+    if (windowEvent.type === WindowEvent.WINDOW_EVENT_OK) {
       this.basicInfoDone();
     }
-    e.dispose();
+    dialog.dispose();
   }, "onFriendReportConfirmation");
-  onPendingReuqestEvent = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK)
-      switch (t.name) {
+  onPendingReuqestEvent = __name((windowEvent, target) => {
+    if (windowEvent.type === WindowMouseEvent.CLICK)
+      switch (target.name) {
         case "keep_button":
         case "header_button_close":
           this.closeWindow();
@@ -498,29 +504,29 @@ var CallForHelpManager = class CallForHelpManager {
           break;
       }
   }, "onPendingReuqestEvent");
-  onCallForHelpReply = __name((e) => {
-    let t = ClassUtils.getParserAs(e, CallForHelpReplyMessageParser);
-    if (t != null) {
-      this._habboHelp?.windowManager?.alert("${help.cfh.reply.title}", t.message ?? "", 0, null);
+  onCallForHelpReply = __name((messageEvent) => {
+    let parser = ClassUtils.getParserAs(messageEvent, CallForHelpReplyMessageParser);
+    if (parser != null) {
+      this._habboHelp?.windowManager?.alert("${help.cfh.reply.title}", parser.message ?? "", 0, null);
     }
   }, "onCallForHelpReply");
-  onCallForHelpResult = __name((e) => {
-    let t = ClassUtils.getParserAs(e, CallForHelpResultMessageParser);
-    if (t == null) return;
-    let r = t.messageText === "" ? "${help.cfh.sent.text}" : t.messageText;
-    this._habboHelp?.windowManager?.alert("${help.cfh.sent.title}", r, 0, null);
+  onCallForHelpResult = __name((messageEvent) => {
+    let parser = ClassUtils.getParserAs(messageEvent, CallForHelpResultMessageParser);
+    if (parser == null) return;
+    let messageText = parser.messageText === "" ? "${help.cfh.sent.text}" : parser.messageText;
+    this._habboHelp?.windowManager?.alert("${help.cfh.sent.title}", messageText, 0, null);
   }, "onCallForHelpResult");
-  onIssueClose = __name((e) => {
-    let t = ClassUtils.getParserAs(e, IssueCloseNotificationMessageParser);
-    if (t == null) return;
-    let r = t.messageText;
-    if (r === "") {
-      r = `\${help.cfh.closed.${CallForHelpManager.getCloseReasonKey(t.closeReason)}}`;
+  onIssueClose = __name((messageEvent) => {
+    let parser = ClassUtils.getParserAs(messageEvent, IssueCloseNotificationMessageParser);
+    if (parser == null) return;
+    let messageText = parser.messageText;
+    if (messageText === "") {
+      messageText = `\${help.cfh.closed.${CallForHelpManager.getCloseReasonKey(parser.closeReason)}}`;
     }
-    this._habboHelp?.windowManager?.alert("${mod.alert.title}", r, 0, null);
+    this._habboHelp?.windowManager?.alert("${mod.alert.title}", messageText, 0, null);
   }, "onIssueClose");
-  static getCloseReasonKey(e) {
-    return e === 1 ? "useless" : e === 2 ? "abusive" : "resolved";
+  static getCloseReasonKey(closeReason) {
+    return closeReason === 1 ? "useless" : closeReason === 2 ? "abusive" : "resolved";
   }
   deletePendingCallsForHelp() {
     this._habboHelp?.sendMessage(new DeletePendingCallsForHelpMessageComposer());

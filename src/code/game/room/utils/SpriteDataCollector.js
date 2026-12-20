@@ -9,21 +9,21 @@ var SpriteDataCollector = class SpriteDataCollector {
   _firstSpriteZ = Number.NaN;
   _spriteCount = 0;
   externalImageCount = 0;
-  getFurniData(e, roomRenderingCanvas, roomEngine, a) {
-    let s = [];
+  getFurniData(viewPort, roomRenderingCanvas, roomEngine, excludedObjectId) {
+    let spriteDataObjects = [];
     let o = roomEngine;
-    let d = roomRenderingCanvas.getSortableSpriteList();
+    let sortableSprites = roomRenderingCanvas.getSortableSpriteList();
     let roomObjects = o.getRoomObjects?.(roomEngine.activeRoomId, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ?? [];
     for (let f of roomObjects) {
-      if (f.getId() === a) continue;
+      if (f.getId() === excludedObjectId) continue;
       let spriteList = f.getVisualization()?.getSpriteList() ?? null;
       if (spriteList == null) continue;
-      let _ = 0;
-      let u = 0;
-      for (let m of d)
+      let avatarZ = 0;
+      let avatarY = 0;
+      for (let m of sortableSprites)
         if (m.name === `avatar_${f.getId()}`) {
-          _ = m.z;
-          u = (m.y + m.height - roomRenderingCanvas.geometry.scale / 4) | 0;
+          avatarZ = m.z;
+          avatarY = (m.y + m.height - roomRenderingCanvas.geometry.scale / 4) | 0;
           break;
         }
       let roomObjectScreenLocation = roomEngine.getRoomObjectScreenLocation(
@@ -33,192 +33,196 @@ var SpriteDataCollector = class SpriteDataCollector {
         roomRenderingCanvas.getId(),
       );
       if (roomObjectScreenLocation != null) {
-        if (u === 0) {
-          u = roomObjectScreenLocation.y | 0;
+        if (avatarY === 0) {
+          avatarY = roomObjectScreenLocation.y | 0;
         }
         for (let m of spriteList) {
           m.x += roomObjectScreenLocation.x - roomRenderingCanvas.screenOffsetX;
-          m.y += u;
-          m.z += _;
+          m.y += avatarY;
+          m.z += avatarZ;
           if (m.name.indexOf("h_std_fx29_") === 0 || m.name.indexOf("h_std_fx185_") === 0) {
             m.y += SpriteDataCollector.AVATAR_WATER_EFFECT_MAGIC_Y_OFFSET;
           }
-          d.push(m);
+          sortableSprites.push(m);
         }
       }
     }
-    d = this.addMannequinSprites(d, o);
-    d.sort(SpriteDataCollector.sortSpriteDataObjects);
-    for (let f of d)
+    sortableSprites = this.addMannequinSprites(sortableSprites, o);
+    sortableSprites.sort(SpriteDataCollector.sortSpriteDataObjects);
+    for (let f of sortableSprites)
       if (
         f.name != null &&
         f.name.length > 0 &&
         f.name.indexOf("tile_cursor_") !== 0 &&
-        SpriteDataCollector.isSpriteInViewPort(f, e, roomRenderingCanvas) &&
-        (a < 0 || f.objectId !== a)
+        SpriteDataCollector.isSpriteInViewPort(f, viewPort, roomRenderingCanvas) &&
+        (excludedObjectId < 0 || f.objectId !== excludedObjectId)
       ) {
-        s.push(this.getSpriteDataObject(f, e, roomRenderingCanvas, o));
+        spriteDataObjects.push(this.getSpriteDataObject(f, viewPort, roomRenderingCanvas, o));
         if (!this._firstSpriteZ) {
           this._firstSpriteZ = f.z;
         }
         this._spriteCount++;
       }
-    return JSON.stringify(s);
+    return JSON.stringify(spriteDataObjects);
   }
-  addMannequinSprites(e, t) {
-    let r = [];
-    for (let a of e)
-      if (a.objectType === "boutique_mannequin1" && a.name.indexOf("mannequin_") === 0) {
-        let roomObject = t.getRoomObject(t.activeRoomId, a.objectId, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE);
+  addMannequinSprites(sprites, roomEngine) {
+    let resultSprites = [];
+    for (let sprite of sprites)
+      if (sprite.objectType === "boutique_mannequin1" && sprite.name.indexOf("mannequin_") === 0) {
+        let roomObject = roomEngine.getRoomObject(
+          roomEngine.activeRoomId,
+          sprite.objectId,
+          RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
+        );
         if (roomObject != null) {
           let spriteList = roomObject.getVisualization()?.getSpriteList() ?? null;
           if (spriteList != null)
-            for (let d of spriteList) {
-              d.x += a.x + a.width / 2 + SpriteDataCollector.MANNEQUIN_MAGIC_X_OFFSET;
-              d.y += a.y + a.height + SpriteDataCollector.MANNEQUIN_MAGIC_Y_OFFSET;
-              d.z += a.z;
-              r.push(d);
+            for (let mannequinSprite of spriteList) {
+              mannequinSprite.x += sprite.x + sprite.width / 2 + SpriteDataCollector.MANNEQUIN_MAGIC_X_OFFSET;
+              mannequinSprite.y += sprite.y + sprite.height + SpriteDataCollector.MANNEQUIN_MAGIC_Y_OFFSET;
+              mannequinSprite.z += sprite.z;
+              resultSprites.push(mannequinSprite);
             }
         }
-      } else r.push(a);
-    return r;
+      } else resultSprites.push(sprite);
+    return resultSprites;
   }
   getRenderingModifiersJson(e) {
     return JSON.stringify({});
   }
-  getSpriteDataObject(roomObjectSpriteData, t, roomRenderingCanvas, roomEngine) {
-    let s = {
+  getSpriteDataObject(roomObjectSpriteData, viewPort, roomRenderingCanvas, roomEngine) {
+    let spriteData = {
       name: roomObjectSpriteData.name,
-      x: roomObjectSpriteData.x - t.x + roomRenderingCanvas.screenOffsetX,
-      y: roomObjectSpriteData.y - t.y + roomRenderingCanvas.screenOffsetY,
+      x: roomObjectSpriteData.x - viewPort.x + roomRenderingCanvas.screenOffsetX,
+      y: roomObjectSpriteData.y - viewPort.y + roomRenderingCanvas.screenOffsetY,
       z: roomObjectSpriteData.z,
     };
-    let o = roomObjectSpriteData.name;
-    let d = null;
+    let spriteName = roomObjectSpriteData.name;
+    let paletteName = null;
     if (roomObjectSpriteData.name.indexOf("@") !== -1) {
-      let f = roomObjectSpriteData.name.split("@");
-      o = f[0];
-      d = f[1] ?? null;
+      let nameParts = roomObjectSpriteData.name.split("@");
+      spriteName = nameParts[0];
+      paletteName = nameParts[1] ?? null;
     }
-    if (d != null && roomObjectSpriteData.objectType) {
-      let b =
+    if (paletteName != null && roomObjectSpriteData.objectType) {
+      let paletteSource =
         (
           (
             roomEngine.roomContentLoader?.getGraphicAssetCollection(roomObjectSpriteData.objectType) ?? null
-          )?.getPaletteXML(d) ?? null
+          )?.getPaletteXML(paletteName) ?? null
         )
           ?.attribute("source")
           .toString() ?? "";
-      if (b) {
-        s.paletteSourceName = b;
+      if (paletteSource) {
+        spriteData.paletteSourceName = paletteSource;
       }
     }
     let property = roomEngine.configuration?.getProperty("image.library.url") ?? "";
-    o = o.replace("%image.library.url%", property);
-    if (o.indexOf("%group.badge.url%") !== -1) {
+    spriteName = spriteName.replace("%image.library.url%", property);
+    if (spriteName.indexOf("%group.badge.url%") !== -1) {
       let property = roomEngine.configuration?.getProperty("group.badge.url") ?? "";
-      o = o.replace("%group.badge.url%", "");
-      o = property.replace("%imagerdata%", o);
+      spriteName = spriteName.replace("%group.badge.url%", "");
+      spriteName = property.replace("%imagerdata%", spriteName);
     }
-    s.name = o;
+    spriteData.name = spriteName;
     if (roomObjectSpriteData.alpha && String(roomObjectSpriteData.alpha) !== "255") {
-      s.alpha = roomObjectSpriteData.alpha;
+      spriteData.alpha = roomObjectSpriteData.alpha;
     }
     if (roomObjectSpriteData.flipH) {
-      s.flipH = roomObjectSpriteData.flipH;
+      spriteData.flipH = roomObjectSpriteData.flipH;
     }
     if (roomObjectSpriteData.skew) {
-      s.skew = roomObjectSpriteData.skew;
+      spriteData.skew = roomObjectSpriteData.skew;
     }
     if (roomObjectSpriteData.frame) {
-      s.frame = roomObjectSpriteData.frame;
+      spriteData.frame = roomObjectSpriteData.frame;
     }
     if (roomObjectSpriteData.color && roomObjectSpriteData.color.length > 0) {
-      s.color = Number(roomObjectSpriteData.color) | 0;
+      spriteData.color = Number(roomObjectSpriteData.color) | 0;
     }
     if (roomObjectSpriteData.blendMode && roomObjectSpriteData.blendMode !== "normal") {
-      s.blendMode = roomObjectSpriteData.blendMode;
+      spriteData.blendMode = roomObjectSpriteData.blendMode;
     }
-    if (o.indexOf("http") === 0) {
-      s.width = roomObjectSpriteData.width;
-      s.height = roomObjectSpriteData.height;
+    if (spriteName.indexOf("http") === 0) {
+      spriteData.width = roomObjectSpriteData.width;
+      spriteData.height = roomObjectSpriteData.height;
       this.externalImageCount++;
       if (this.externalImageCount > SpriteDataCollector.MAX_EXTERNAL_IMAGE_COUNT) {
-        s.name = "box";
+        spriteData.name = "box";
       }
     }
     if (roomObjectSpriteData.posture) {
-      s.posture = roomObjectSpriteData.posture;
+      spriteData.posture = roomObjectSpriteData.posture;
     }
-    return s;
+    return spriteData;
   }
-  static sortSpriteDataObjects(e, t) {
-    return e.z < t.z ? 1 : (e.z > t.z, -1);
+  static sortSpriteDataObjects(spriteA, spriteB) {
+    return spriteA.z < spriteB.z ? 1 : (spriteA.z > spriteB.z, -1);
   }
-  static isSpriteInViewPort(roomObjectSpriteData, t, roomRenderingCanvas) {
+  static isSpriteInViewPort(roomObjectSpriteData, viewPort, roomRenderingCanvas) {
     return new FlashRectangle(
       roomObjectSpriteData.x + roomRenderingCanvas.screenOffsetX,
       roomObjectSpriteData.y + roomRenderingCanvas.screenOffsetY,
       roomObjectSpriteData.width,
       roomObjectSpriteData.height,
-    ).intersects(t);
+    ).intersects(viewPort);
   }
-  makeBackgroundPlane(e, t, r) {
-    let a = SpriteDataCollector.sortQuadPoints(
+  makeBackgroundPlane(viewPort, t, planeDrawingDatas) {
+    let cornerPoints = SpriteDataCollector.sortQuadPoints(
       new FlashPoint(0, 0),
-      new FlashPoint(e.width, 0),
-      new FlashPoint(0, e.height),
-      new FlashPoint(e.width, e.height),
+      new FlashPoint(viewPort.width, 0),
+      new FlashPoint(0, viewPort.height),
+      new FlashPoint(viewPort.width, viewPort.height),
     );
-    let s;
-    if (r.length > 0) {
-      s = r[0].z;
+    let z;
+    if (planeDrawingDatas.length > 0) {
+      z = planeDrawingDatas[0].z;
       if (this._firstSpriteZ) {
-        s = Math.max(this._firstSpriteZ, s);
+        z = Math.max(this._firstSpriteZ, z);
       }
     } else {
-      s = this._firstSpriteZ ? this._firstSpriteZ : 0;
+      z = this._firstSpriteZ ? this._firstSpriteZ : 0;
     }
-    s += this._spriteCount * 1.776104 + r.length * 2.31743;
+    z += this._spriteCount * 1.776104 + planeDrawingDatas.length * 2.31743;
     let planeDrawingData = new PlaneDrawingData(null, t);
-    planeDrawingData.cornerPoints = a;
-    planeDrawingData.z = s;
+    planeDrawingData.cornerPoints = cornerPoints;
+    planeDrawingData.z = z;
     return planeDrawingData;
   }
-  sortRoomPlanes(e, t) {
+  sortRoomPlanes(planes, roomRenderingCanvas) {
     let habboMap = new HabboMap();
-    let a = 1;
+    let baseZ = 1;
     if (this._firstSpriteZ) {
-      a += this._firstSpriteZ;
+      baseZ += this._firstSpriteZ;
     }
-    for (let d of e) habboMap.add(d.uniqueId, { plane: d, z: a });
-    let s = [...t.getPlaneSortableSprites()];
-    s.sort((d, c) => d.z - c.z);
-    s.reverse();
-    let o = [];
-    for (let d of s) {
-      let c = habboMap.remove(d.sprite?.planeId ?? -1) ?? null;
-      if (c != null) {
-        c.z = d.z;
-        o.push(c);
+    for (let d of planes) habboMap.add(d.uniqueId, { plane: d, z: baseZ });
+    let sortableSprites = [...roomRenderingCanvas.getPlaneSortableSprites()];
+    sortableSprites.sort((d, c) => d.z - c.z);
+    sortableSprites.reverse();
+    let sortedPlanes = [];
+    for (let d of sortableSprites) {
+      let planeEntry = habboMap.remove(d.sprite?.planeId ?? -1) ?? null;
+      if (planeEntry != null) {
+        planeEntry.z = d.z;
+        sortedPlanes.push(planeEntry);
       }
     }
-    return o.concat(habboMap.getValues());
+    return sortedPlanes.concat(habboMap.getValues());
   }
-  getRoomPlanes(e, roomRenderingCanvas, roomEngine, a) {
-    let s = [];
+  getRoomPlanes(viewPort, roomRenderingCanvas, roomEngine, a) {
+    let planeDrawingDatas = [];
     let visualization = roomEngine
       .getRoomObject(roomEngine.activeRoomId, -1, RoomObjectCategoryEnum.OBJECT_CATEGORY_ROOM)
       ?.getVisualization();
     if (visualization != null) {
       let geometry = roomRenderingCanvas.geometry;
-      let f = this.sortRoomPlanes(visualization.planes, roomRenderingCanvas);
+      let sortedPlanes = this.sortRoomPlanes(visualization.planes, roomRenderingCanvas);
       let stage = Core.instance?.displayObjectContainer_?.stage ?? null;
-      let b = stage?.stageWidth != null ? stage.stageWidth / 2 : 0;
-      let _ = stage?.stageHeight != null ? stage.stageHeight / 2 : 0;
-      for (let u of f) {
-        let plane = u.plane;
-        let m = [];
+      let halfStageWidth = stage?.stageWidth != null ? stage.stageWidth / 2 : 0;
+      let halfStageHeight = stage?.stageHeight != null ? stage.stageHeight / 2 : 0;
+      for (let sortedPlane of sortedPlanes) {
+        let plane = sortedPlane.plane;
+        let screenPoints = [];
         let location = plane.location;
         let leftSide = plane.leftSide;
         let rightSide = plane.rightSide;
@@ -226,77 +230,82 @@ var SpriteDataCollector = class SpriteDataCollector {
         let C = location;
         let W = leftSide;
         let T = rightSide;
-        let k = Vector3d.sum(C, W);
-        let S = Vector3d.sum(C, T);
-        let V = k != null ? Vector3d.sum(k, T) : null;
-        if (k == null || S == null || V == null) continue;
+        let leftCorner = Vector3d.sum(C, W);
+        let rightCorner = Vector3d.sum(C, T);
+        let oppositeCorner = leftCorner != null ? Vector3d.sum(leftCorner, T) : null;
+        if (leftCorner == null || rightCorner == null || oppositeCorner == null) continue;
         let screenPoint = geometry.getScreenPoint(C);
-        let screenPoint2 = geometry.getScreenPoint(k);
-        let screenPoint3 = geometry.getScreenPoint(S);
-        let te = geometry.getScreenPoint(V);
-        if (screenPoint == null || screenPoint2 == null || screenPoint3 == null || te == null) continue;
-        m.push(screenPoint, screenPoint2, screenPoint3, te);
-        let J = 0;
-        let ce = 0;
-        for (let me of m) {
-          me.offset(b, _);
+        let screenPoint2 = geometry.getScreenPoint(leftCorner);
+        let screenPoint3 = geometry.getScreenPoint(rightCorner);
+        let screenPoint4 = geometry.getScreenPoint(oppositeCorner);
+        if (screenPoint == null || screenPoint2 == null || screenPoint3 == null || screenPoint4 == null) continue;
+        screenPoints.push(screenPoint, screenPoint2, screenPoint3, screenPoint4);
+        let horizontalOutside = 0;
+        let verticalOutside = 0;
+        for (let me of screenPoints) {
+          me.offset(halfStageWidth, halfStageHeight);
           me.offset(roomRenderingCanvas.screenOffsetX, roomRenderingCanvas.screenOffsetY);
-          me.offset(-e.x, -e.y);
+          me.offset(-viewPort.x, -viewPort.y);
           if (me.x < 0) {
-            J--;
+            horizontalOutside--;
           } else {
-            if (me.x >= e.width) {
-              J++;
+            if (me.x >= viewPort.width) {
+              horizontalOutside++;
             }
           }
           if (me.y < 0) {
-            ce--;
+            verticalOutside--;
           } else {
-            if (me.y >= e.height) {
-              ce++;
+            if (me.y >= viewPort.height) {
+              verticalOutside++;
             }
           }
         }
-        if (Math.abs(J) === 4 || Math.abs(ce) === 4) continue;
-        let Ue = SpriteDataCollector.sortQuadPoints(screenPoint, screenPoint2, screenPoint3, te);
+        if (Math.abs(horizontalOutside) === 4 || Math.abs(verticalOutside) === 4) continue;
+        let sortedCornerPoints = SpriteDataCollector.sortQuadPoints(
+          screenPoint,
+          screenPoint2,
+          screenPoint3,
+          screenPoint4,
+        );
         for (let me of plane.getDrawingDatas(geometry)) {
-          me.cornerPoints = Ue;
-          me.z = u.z;
-          s.push(me);
+          me.cornerPoints = sortedCornerPoints;
+          me.z = sortedPlane.z;
+          planeDrawingDatas.push(me);
         }
       }
-      s.unshift(this.makeBackgroundPlane(e, a, s));
+      planeDrawingDatas.unshift(this.makeBackgroundPlane(viewPort, a, planeDrawingDatas));
     }
-    return s;
+    return planeDrawingDatas;
   }
-  static sortQuadPoints(e, t, r, a) {
-    let s = [e, t, r, a];
-    if (e.x === t.x) {
-      s[1] = r;
-      s[2] = t;
+  static sortQuadPoints(first, second, third, fourth) {
+    let points = [first, second, third, fourth];
+    if (first.x === second.x) {
+      points[1] = third;
+      points[2] = second;
     } else {
-      if (e.x === r.x) {
-        s[1] = t;
-        s[2] = r;
+      if (first.x === third.x) {
+        points[1] = second;
+        points[2] = third;
       } else {
-        if ((t.x < e.x && t.y > e.y) || (t.x > e.x && t.y < e.y)) {
-          s[1] = r;
-          s[2] = t;
+        if ((second.x < first.x && second.y > first.y) || (second.x > first.x && second.y < first.y)) {
+          points[1] = third;
+          points[2] = second;
         } else {
-          s[1] = t;
-          s[2] = r;
+          points[1] = second;
+          points[2] = third;
         }
       }
     }
-    s[3] = a;
-    if (s[0].x < s[1].x) {
-      [s[0], s[1]] = [s[1], s[0]];
-      [s[2], s[3]] = [s[3], s[2]];
+    points[3] = fourth;
+    if (points[0].x < points[1].x) {
+      [points[0], points[1]] = [points[1], points[0]];
+      [points[2], points[3]] = [points[3], points[2]];
     }
-    if (s[0].y < s[2].y) {
-      [s[0], s[2]] = [s[2], s[0]];
-      [s[1], s[3]] = [s[3], s[1]];
+    if (points[0].y < points[2].y) {
+      [points[0], points[2]] = [points[2], points[0]];
+      [points[1], points[3]] = [points[3], points[1]];
     }
-    return s;
+    return points;
   }
 };

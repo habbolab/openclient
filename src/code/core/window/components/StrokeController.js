@@ -16,139 +16,165 @@ var StrokeController = class StrokeController extends WindowController {
   get radius() {
     return this._radius;
   }
-  set radius(e) {
-    let t = StrokeController.clampNumber(e);
-    if (this._radius !== t) {
-      this._radius = t;
+  set radius(radius) {
+    let clampedRadius = StrokeController.clampNumber(radius);
+    if (this._radius !== clampedRadius) {
+      this._radius = clampedRadius;
       this.invalidate();
     }
   }
   get strokeThickness() {
     return this._strokeThickness;
   }
-  set strokeThickness(e) {
-    let t = StrokeController.clampNumber(e);
-    if (this._strokeThickness !== t) {
-      this._strokeThickness = t;
+  set strokeThickness(strokeThickness) {
+    let clampedThickness = StrokeController.clampNumber(strokeThickness);
+    if (this._strokeThickness !== clampedThickness) {
+      this._strokeThickness = clampedThickness;
       this.invalidate();
     }
   }
   get sides() {
     return this._sides;
   }
-  set sides(e) {
-    this.setSidesMask(StrokeController.sidesFromString(e));
+  set sides(sides) {
+    this.setSidesMask(StrokeController.sidesFromString(sides));
   }
   get sideMask() {
     return this._sideMask;
   }
-  set sideMask(e) {
-    this.setSidesMask(StrokeController.normalizeSideMask(e));
+  set sideMask(sideMask) {
+    this.setSidesMask(StrokeController.normalizeSideMask(sideMask));
   }
-  constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure = null,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
     this._radius = 0;
     this._strokeThickness = 0;
     this._sides = StrokeController.SIDES_ALL;
     this._sideMask = StrokeController.SIDE_MASK_ALL;
-    super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
+    super.constructWindow(
+      name,
+      type,
+      style,
+      param,
+      context,
+      rectangle,
+      parent,
+      procedure,
+      properties,
+      tags,
+      id,
+      dynamicStyle,
+    );
   }
-  static sidesFromString(e) {
-    if (e == null) return this.SIDE_MASK_ALL;
-    let t = e.trim().toLowerCase();
-    if (t === "" || t === this.SIDES_ALL) return this.SIDE_MASK_ALL;
-    let r = 0;
-    for (let a of t.split(","))
-      switch (a.trim()) {
+  static sidesFromString(sides) {
+    if (sides == null) return this.SIDE_MASK_ALL;
+    let normalizedSides = sides.trim().toLowerCase();
+    if (normalizedSides === "" || normalizedSides === this.SIDES_ALL) return this.SIDE_MASK_ALL;
+    let mask = 0;
+    for (let side of normalizedSides.split(","))
+      switch (side.trim()) {
         case this.SIDES_ALL:
           return this.SIDE_MASK_ALL;
         case "top":
-          r |= this.SIDE_TOP;
+          mask |= this.SIDE_TOP;
           break;
         case "right":
-          r |= this.SIDE_RIGHT;
+          mask |= this.SIDE_RIGHT;
           break;
         case "bottom":
-          r |= this.SIDE_BOTTOM;
+          mask |= this.SIDE_BOTTOM;
           break;
         case "left":
-          r |= this.SIDE_LEFT;
+          mask |= this.SIDE_LEFT;
           break;
       }
-    return r === 0 ? this.SIDE_MASK_ALL : r;
+    return mask === 0 ? this.SIDE_MASK_ALL : mask;
   }
   get properties() {
-    let e = [...super.properties];
-    e.push(this.createProperty(PropertyKeys.RADIUS, this._radius));
-    e.push(this.createProperty(PropertyKeys.STROKE_THICKNESS, this._strokeThickness));
-    e.push(this.createProperty(PropertyKeys.SIDES, this._sides));
-    return e;
+    let properties = [...super.properties];
+    properties.push(this.createProperty(PropertyKeys.RADIUS, this._radius));
+    properties.push(this.createProperty(PropertyKeys.STROKE_THICKNESS, this._strokeThickness));
+    properties.push(this.createProperty(PropertyKeys.SIDES, this._sides));
+    return properties;
   }
-  set properties(e) {
-    let t = false;
-    for (let r of e)
-      switch (r.key) {
+  set properties(properties) {
+    let changed = false;
+    for (let property of properties)
+      switch (property.key) {
         case PropertyKeys.RADIUS: {
-          let a = StrokeController.clampNumber(Number(r.value));
+          let a = StrokeController.clampNumber(Number(property.value));
           if (this._radius !== a) {
             this._radius = a;
-            t = true;
+            changed = true;
           }
           break;
         }
         case PropertyKeys.STROKE_THICKNESS: {
-          let a = StrokeController.clampNumber(Number(r.value));
+          let a = StrokeController.clampNumber(Number(property.value));
           if (this._strokeThickness !== a) {
             this._strokeThickness = a;
-            t = true;
+            changed = true;
           }
           break;
         }
         case PropertyKeys.SIDES:
-          if (this.updateSides(StrokeController.sidesFromString(String(r.value)))) {
-            t = true;
+          if (this.updateSides(StrokeController.sidesFromString(String(property.value)))) {
+            changed = true;
           }
           break;
       }
-    if (t) {
+    if (changed) {
       this.invalidate();
     }
-    super.properties = e;
+    super.properties = properties;
   }
-  static clampNumber(e) {
-    return Number.isNaN(e) ? 0 : Math.max(0, e);
+  static clampNumber(value) {
+    return Number.isNaN(value) ? 0 : Math.max(0, value);
   }
-  static normalizeSideMask(e) {
-    let t = (e >>> 0) & this.SIDE_MASK_ALL;
-    return t === 0 ? this.SIDE_MASK_ALL : t;
+  static normalizeSideMask(sideMask) {
+    let mask = (sideMask >>> 0) & this.SIDE_MASK_ALL;
+    return mask === 0 ? this.SIDE_MASK_ALL : mask;
   }
-  static sidesToString(e) {
-    e = this.normalizeSideMask(e);
-    if (e === this.SIDE_MASK_ALL) return this.SIDES_ALL;
-    let t = [];
-    if ((e & this.SIDE_TOP) !== 0) {
-      t.push(this.SIDE_NAMES[0]);
+  static sidesToString(sideMask) {
+    sideMask = this.normalizeSideMask(sideMask);
+    if (sideMask === this.SIDE_MASK_ALL) return this.SIDES_ALL;
+    let sideNames = [];
+    if ((sideMask & this.SIDE_TOP) !== 0) {
+      sideNames.push(this.SIDE_NAMES[0]);
     }
-    if ((e & this.SIDE_RIGHT) !== 0) {
-      t.push(this.SIDE_NAMES[1]);
+    if ((sideMask & this.SIDE_RIGHT) !== 0) {
+      sideNames.push(this.SIDE_NAMES[1]);
     }
-    if ((e & this.SIDE_BOTTOM) !== 0) {
-      t.push(this.SIDE_NAMES[2]);
+    if ((sideMask & this.SIDE_BOTTOM) !== 0) {
+      sideNames.push(this.SIDE_NAMES[2]);
     }
-    if ((e & this.SIDE_LEFT) !== 0) {
-      t.push(this.SIDE_NAMES[3]);
+    if ((sideMask & this.SIDE_LEFT) !== 0) {
+      sideNames.push(this.SIDE_NAMES[3]);
     }
-    return t.join(",");
+    return sideNames.join(",");
   }
-  setSidesMask(e) {
-    if (this.updateSides(e)) {
+  setSidesMask(sideMask) {
+    if (this.updateSides(sideMask)) {
       this.invalidate();
     }
   }
   updateSides(sideMask) {
     sideMask = StrokeController.normalizeSideMask(sideMask);
-    let t = StrokeController.sidesToString(sideMask);
-    return this._sideMask !== sideMask || this._sides !== t
-      ? ((this._sideMask = sideMask), (this._sides = t), true)
+    let sides = StrokeController.sidesToString(sideMask);
+    return this._sideMask !== sideMask || this._sides !== sides
+      ? ((this._sideMask = sideMask), (this._sides = sides), true)
       : false;
   }
 };

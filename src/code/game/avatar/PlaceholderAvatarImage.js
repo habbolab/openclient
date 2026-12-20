@@ -7,29 +7,29 @@ var PlaceholderAvatarImage = class PlaceholderAvatarImage extends AvatarImage {
   constructor(avatarStructure, assetAliasCollection, avatarFigureContainer, a, effectAssetDownloadManager) {
     super(avatarStructure, assetAliasCollection, avatarFigureContainer, a, effectAssetDownloadManager, null);
   }
-  getFullImage(e) {
-    return PlaceholderAvatarImage._fullImageCache.get(e) ?? null;
+  getFullImage(cacheKey) {
+    return PlaceholderAvatarImage._fullImageCache.get(cacheKey) ?? null;
   }
-  getFullImageTopCropY(e) {
-    return PlaceholderAvatarImage._fullImageTopCropYCache.get(e) ?? -1;
+  getFullImageTopCropY(cacheKey) {
+    return PlaceholderAvatarImage._fullImageTopCropYCache.get(cacheKey) ?? -1;
   }
-  cacheFullImage(e, bitmapData, r) {
-    PlaceholderAvatarImage._fullImageCache.get(e)?.dispose();
-    PlaceholderAvatarImage._fullImageCache.set(e, bitmapData);
-    PlaceholderAvatarImage._fullImageTopCropYCache.set(e, r | 0);
+  cacheFullImage(cacheKey, bitmapData, topCropY) {
+    PlaceholderAvatarImage._fullImageCache.get(cacheKey)?.dispose();
+    PlaceholderAvatarImage._fullImageCache.set(cacheKey, bitmapData);
+    PlaceholderAvatarImage._fullImageTopCropYCache.set(cacheKey, topCropY | 0);
   }
-  appendAction(e, ...t) {
-    let r = typeof t[0] == "string" ? t[0] : String(t[0] ?? "");
-    switch (e) {
+  appendAction(actionType, ...actionArguments) {
+    let actionValue = typeof actionArguments[0] == "string" ? actionArguments[0] : String(actionArguments[0] ?? "");
+    switch (actionType) {
       case AvatarAction.POSTURE:
-        switch (r) {
+        switch (actionValue) {
           case AvatarAction.POSTURE_LAY:
           case AvatarAction.POSTURE_WALK:
           case AvatarAction.POSTURE_STAND:
           case AvatarAction.POSTURE_SWIM:
           case AvatarAction.POSTURE_FLOAT:
           case AvatarAction.POSTURE_SIT:
-            return super.appendAction(e, ...t);
+            return super.appendAction(actionType, ...actionArguments);
         }
         break;
       case AvatarAction.EFFECT:
@@ -40,7 +40,7 @@ var PlaceholderAvatarImage = class PlaceholderAvatarImage extends AvatarImage {
       case AvatarAction.USE_OBJECT:
       case AvatarAction.EXPRESSION_BLOW_A_KISS:
       case AvatarAction.EXPRESSION_67:
-        this.addActionData(e, r);
+        this.addActionData(actionType, actionValue);
         break;
     }
     return true;

@@ -2,178 +2,180 @@ var requireEventemitter3 = __commonJS((JQr, rVe) => {
   "use strict";
 
   var Y0t = Object.prototype.hasOwnProperty;
-  var vl = "~";
-  function DJ() {}
-  __name(DJ, "Events");
+  var prefix = "~";
+  function Events() {}
+  __name(Events, "Events");
   if (Object.create) {
-    DJ.prototype = Object.create(null);
-    if (!new DJ().__proto__) {
-      vl = false;
+    Events.prototype = Object.create(null);
+    if (!new Events().__proto__) {
+      prefix = false;
     }
   }
-  function X0t(i, context, t) {
-    this.fn = i;
+  function X0t(fn, context, once) {
+    this.fn = fn;
     this.context = context;
-    this.once = t || false;
+    this.once = once || false;
   }
   __name(X0t, "EE");
-  function SKe(i, e, t, r, a) {
-    if (typeof t != "function") throw new TypeError("The listener must be a function");
-    var x0t = new X0t(t, r || i, a);
-    var o = vl ? vl + e : e;
-    if (i._events[o]) {
-      if (i._events[o].fn) {
-        i._events[o] = [i._events[o], x0t];
+  function SKe(emitter, event, listener, context, once) {
+    if (typeof listener != "function") throw new TypeError("The listener must be a function");
+    var x0t = new X0t(listener, context || emitter, once);
+    var eventKey = prefix ? prefix + event : event;
+    if (emitter._events[eventKey]) {
+      if (emitter._events[eventKey].fn) {
+        emitter._events[eventKey] = [emitter._events[eventKey], x0t];
       } else {
-        i._events[o].push(x0t);
+        emitter._events[eventKey].push(x0t);
       }
     } else {
-      i._events[o] = x0t;
-      i._eventsCount++;
+      emitter._events[eventKey] = x0t;
+      emitter._eventsCount++;
     }
-    return i;
+    return emitter;
   }
   __name(SKe, "addListener");
-  function Gse(i, e) {
-    if (--i._eventsCount === 0) {
-      i._events = new DJ();
+  function Gse(emitter, eventKey) {
+    if (--emitter._eventsCount === 0) {
+      emitter._events = new Events();
     } else {
-      delete i._events[e];
+      delete emitter._events[eventKey];
     }
   }
   __name(Gse, "clearEvent");
-  function Bf() {
-    this._events = new DJ();
+  function EventEmitter() {
+    this._events = new Events();
     this._eventsCount = 0;
   }
-  __name(Bf, "EventEmitter");
-  Bf.prototype.eventNames = __name(function () {
-    var e = [];
-    var t;
-    var r;
-    if (this._eventsCount === 0) return e;
-    for (r in (t = this._events))
-      if (Y0t.call(t, r)) {
-        e.push(vl ? r.slice(1) : r);
+  __name(EventEmitter, "EventEmitter");
+  EventEmitter.prototype.eventNames = __name(function () {
+    var names = [];
+    var events;
+    var key;
+    if (this._eventsCount === 0) return names;
+    for (key in (events = this._events))
+      if (Y0t.call(events, key)) {
+        names.push(prefix ? key.slice(1) : key);
       }
-    return Object.getOwnPropertySymbols ? e.concat(Object.getOwnPropertySymbols(t)) : e;
+    return Object.getOwnPropertySymbols ? names.concat(Object.getOwnPropertySymbols(events)) : names;
   }, "eventNames");
-  Bf.prototype.listeners = __name(function (e) {
-    var t = vl ? vl + e : e;
-    var r = this._events[t];
-    if (!r) return [];
-    if (r.fn) return [r.fn];
-    for (var i = 0, length = r.length, o = new Array(length); i < length; i++) o[i] = r[i].fn;
-    return o;
+  EventEmitter.prototype.listeners = __name(function (event) {
+    var eventKey = prefix ? prefix + event : event;
+    var handlers = this._events[eventKey];
+    if (!handlers) return [];
+    if (handlers.fn) return [handlers.fn];
+    for (var i = 0, length = handlers.length, fns = new Array(length); i < length; i++) fns[i] = handlers[i].fn;
+    return fns;
   }, "listeners");
-  Bf.prototype.listenerCount = __name(function (e) {
-    var t = vl ? vl + e : e;
-    var r = this._events[t];
-    return r ? (r.fn ? 1 : r.length) : 0;
+  EventEmitter.prototype.listenerCount = __name(function (event) {
+    var eventKey = prefix ? prefix + event : event;
+    var handlers = this._events[eventKey];
+    return handlers ? (handlers.fn ? 1 : handlers.length) : 0;
   }, "listenerCount");
-  Bf.prototype.emit = __name(function (e, t, r, a, s, o) {
-    var d = vl ? vl + e : e;
-    if (!this._events[d]) return false;
-    var c = this._events[d];
+  EventEmitter.prototype.emit = __name(function (event, arg1, arg2, arg3, arg4, arg5) {
+    var eventKey = prefix ? prefix + event : event;
+    if (!this._events[eventKey]) return false;
+    var listeners = this._events[eventKey];
     var length = arguments.length;
-    var l;
-    var b;
-    if (c.fn) {
-      switch ((c.once && this.removeListener(e, c.fn, void 0, true), length)) {
+    var args;
+    var index;
+    if (listeners.fn) {
+      switch ((listeners.once && this.removeListener(event, listeners.fn, void 0, true), length)) {
         case 1:
-          c.fn.call(c.context);
+          listeners.fn.call(listeners.context);
           return true;
         case 2:
-          c.fn.call(c.context, t);
+          listeners.fn.call(listeners.context, arg1);
           return true;
         case 3:
-          c.fn.call(c.context, t, r);
+          listeners.fn.call(listeners.context, arg1, arg2);
           return true;
         case 4:
-          c.fn.call(c.context, t, r, a);
+          listeners.fn.call(listeners.context, arg1, arg2, arg3);
           return true;
         case 5:
-          c.fn.call(c.context, t, r, a, s);
+          listeners.fn.call(listeners.context, arg1, arg2, arg3, arg4);
           return true;
         case 6:
-          c.fn.call(c.context, t, r, a, s, o);
+          listeners.fn.call(listeners.context, arg1, arg2, arg3, arg4, arg5);
           return true;
       }
-      for (b = 1, l = new Array(length - 1); b < length; b++) l[b - 1] = arguments[b];
-      c.fn.apply(c.context, l);
+      for (index = 1, args = new Array(length - 1); index < length; index++) args[index - 1] = arguments[index];
+      listeners.fn.apply(listeners.context, args);
     } else {
-      var length2 = c.length;
-      var u;
-      for (b = 0; b < length2; b++)
-        switch ((c[b].once && this.removeListener(e, c[b].fn, void 0, true), length)) {
+      var length2 = listeners.length;
+      var argIndex;
+      for (index = 0; index < length2; index++)
+        switch ((listeners[index].once && this.removeListener(event, listeners[index].fn, void 0, true), length)) {
           case 1:
-            c[b].fn.call(c[b].context);
+            listeners[index].fn.call(listeners[index].context);
             break;
           case 2:
-            c[b].fn.call(c[b].context, t);
+            listeners[index].fn.call(listeners[index].context, arg1);
             break;
           case 3:
-            c[b].fn.call(c[b].context, t, r);
+            listeners[index].fn.call(listeners[index].context, arg1, arg2);
             break;
           case 4:
-            c[b].fn.call(c[b].context, t, r, a);
+            listeners[index].fn.call(listeners[index].context, arg1, arg2, arg3);
             break;
           default:
-            if (!l) for (u = 1, l = new Array(length - 1); u < length; u++) l[u - 1] = arguments[u];
-            c[b].fn.apply(c[b].context, l);
+            if (!args)
+              for (argIndex = 1, args = new Array(length - 1); argIndex < length; argIndex++)
+                args[argIndex - 1] = arguments[argIndex];
+            listeners[index].fn.apply(listeners[index].context, args);
         }
     }
     return true;
   }, "emit");
-  Bf.prototype.on = __name(function (e, t, r) {
-    return SKe(this, e, t, r, false);
+  EventEmitter.prototype.on = __name(function (event, listener, context) {
+    return SKe(this, event, listener, context, false);
   }, "on");
-  Bf.prototype.once = __name(function (e, t, r) {
-    return SKe(this, e, t, r, true);
+  EventEmitter.prototype.once = __name(function (event, listener, context) {
+    return SKe(this, event, listener, context, true);
   }, "once");
-  Bf.prototype.removeListener = __name(function (e, t, r, a) {
-    var s = vl ? vl + e : e;
-    if (!this._events[s]) return this;
-    if (!t) {
-      Gse(this, s);
+  EventEmitter.prototype.removeListener = __name(function (event, fn, context, once) {
+    var eventKey = prefix ? prefix + event : event;
+    if (!this._events[eventKey]) return this;
+    if (!fn) {
+      Gse(this, eventKey);
       return this;
     }
-    var o = this._events[s];
-    if (o.fn) {
-      if (o.fn === t && (!a || o.once) && (!r || o.context === r)) {
-        Gse(this, s);
+    var listeners = this._events[eventKey];
+    if (listeners.fn) {
+      if (listeners.fn === fn && (!once || listeners.once) && (!context || listeners.context === context)) {
+        Gse(this, eventKey);
       }
     } else {
-      for (var i = 0, c = [], length = o.length; i < length; i++)
-        if (o[i].fn !== t || (a && !o[i].once) || (r && o[i].context !== r)) {
-          c.push(o[i]);
+      for (var i = 0, remaining = [], length = listeners.length; i < length; i++)
+        if (listeners[i].fn !== fn || (once && !listeners[i].once) || (context && listeners[i].context !== context)) {
+          remaining.push(listeners[i]);
         }
-      if (c.length) {
-        this._events[s] = c.length === 1 ? c[0] : c;
+      if (remaining.length) {
+        this._events[eventKey] = remaining.length === 1 ? remaining[0] : remaining;
       } else {
-        Gse(this, s);
+        Gse(this, eventKey);
       }
     }
     return this;
   }, "removeListener");
-  Bf.prototype.removeAllListeners = __name(function (e) {
-    var t;
-    if (e) {
-      t = vl ? vl + e : e;
-      if (this._events[t]) {
-        Gse(this, t);
+  EventEmitter.prototype.removeAllListeners = __name(function (event) {
+    var eventKey;
+    if (event) {
+      eventKey = prefix ? prefix + event : event;
+      if (this._events[eventKey]) {
+        Gse(this, eventKey);
       }
     } else {
-      this._events = new DJ();
+      this._events = new Events();
       this._eventsCount = 0;
     }
     return this;
   }, "removeAllListeners");
-  Bf.prototype.off = Bf.prototype.removeListener;
-  Bf.prototype.addListener = Bf.prototype.on;
-  Bf.prefixed = vl;
-  Bf.EventEmitter = Bf;
+  EventEmitter.prototype.off = EventEmitter.prototype.removeListener;
+  EventEmitter.prototype.addListener = EventEmitter.prototype.on;
+  EventEmitter.prefixed = prefix;
+  EventEmitter.EventEmitter = EventEmitter;
   if (typeof rVe < "u") {
-    rVe.exports = Bf;
+    rVe.exports = EventEmitter;
   }
 });

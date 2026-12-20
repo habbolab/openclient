@@ -27,13 +27,13 @@ var WiredUISafetyWarningView = class WiredUISafetyWarningView {
     this._timer.start();
   }
   _re00b444b41f43e = __name(() => {
-    let e = WiredUISafetyWarningView._r0b6e2d059f34e9 - this._timer.currentCount;
-    if (e > 0) {
+    let secondsLeft = WiredUISafetyWarningView._r0b6e2d059f34e9 - this._timer.currentCount;
+    if (secondsLeft > 0) {
       this._rc00b2c0ed6ef83.caption = this._controller.roomEvents.localization.getLocalizationWithParams(
         "wired.ui.safety.countdown",
         "",
         "seconds",
-        String(e),
+        String(secondsLeft),
       );
     } else {
       this._rc00b2c0ed6ef83.caption = "${wired.ui.safety.acknowledge}";

@@ -11,18 +11,18 @@ var FriendRemoveView = class extends AlertView {
     this._selected = [];
     super.dispose();
   }
-  setupContent(e) {
-    let childByName = e.findChildByName("cancel");
-    let childByName2 = e.findChildByName("ok");
+  setupContent(content) {
+    let childByName = content.findChildByName("cancel");
+    let childByName2 = content.findChildByName("ok");
     if (childByName != null) {
       childByName.procedure = this.onClose.bind(this);
     }
     if (childByName2 != null) {
       childByName2.procedure = this.onRemove.bind(this);
     }
-    let a = this._selected.map((o) => o.name);
-    let s = Util.arrayToString(a);
-    this.host?.registerParameter("friendlist.removefriendconfirm.userlist", "user_names", s);
+    let names = this._selected.map((o) => o.name);
+    let userNames = Util.arrayToString(names);
+    this.host?.registerParameter("friendlist.removefriendconfirm.userlist", "user_names", userNames);
   }
   onRemove(windowEvent, windowModel) {
     if (windowEvent.type !== WindowMouseEvent.CLICK) return;

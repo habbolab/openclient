@@ -1,21 +1,21 @@
-function getUniformData(i, e) {
-  let t = {};
-  let programParameter = e.getProgramParameter(i, e.ACTIVE_UNIFORMS);
-  for (let a = 0; a < programParameter; a++) {
-    let activeUniform = e.getActiveUniform(i, a);
-    let o = activeUniform.name.replace(/\[.*?\]$/, "");
-    let d = !!activeUniform.name.match(/\[.*?\]$/);
-    let c = mapType(e, activeUniform.type);
-    t[o] = {
-      name: o,
-      index: a,
-      type: c,
+function getUniformData(program, gl) {
+  let uniformData = {};
+  let programParameter = gl.getProgramParameter(program, gl.ACTIVE_UNIFORMS);
+  for (let uniformIndex = 0; uniformIndex < programParameter; uniformIndex++) {
+    let activeUniform = gl.getActiveUniform(program, uniformIndex);
+    let uniformName = activeUniform.name.replace(/\[.*?\]$/, "");
+    let isArray = !!activeUniform.name.match(/\[.*?\]$/);
+    let uniformType = mapType(gl, activeUniform.type);
+    uniformData[uniformName] = {
+      name: uniformName,
+      index: uniformIndex,
+      type: uniformType,
       size: activeUniform.size,
-      isArray: d,
-      value: defaultValue(c, activeUniform.size),
+      isArray,
+      value: defaultValue(uniformType, activeUniform.size),
     };
   }
-  return t;
+  return uniformData;
 }
 var initGetUniformData = __esm(() => {
   "use strict";

@@ -4,8 +4,8 @@ var VerifyCodeMessageComposer = class {
   }
   static NO_ISSUE_ID = -1;
   _array = [];
-  constructor(e) {
-    this._array.push(e);
+  constructor(verificationCode) {
+    this._array.push(verificationCode);
   }
   get disposed() {
     return false;

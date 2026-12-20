@@ -61,22 +61,22 @@ var AvatarImage = class AvatarImage {
   _cachedBodyPartsAvatarSet = null;
   _effectManager;
   _effectListener;
-  constructor(avatarStructure, assets, figure, a, effectManager, effectListener) {
+  constructor(avatarStructure, assets, figure, scale, effectManager, effectListener) {
     this._effectManager = effectManager;
     this._avatarStructure = avatarStructure;
     this._assets = assets;
-    this._scale = a ?? AvatarScaleType.LARGE;
+    this._scale = scale ?? AvatarScaleType.LARGE;
     this._effectListener = effectListener;
-    let d = false;
+    let isLargeToSmall = false;
     if (this._scale === AvatarScaleType.LARGE_TO_SMALL) {
-      d = true;
+      isLargeToSmall = true;
       this._scale = AvatarScaleType.SMALL;
     }
     if (figure == null) {
       figure = new AvatarFigureContainer("hr-893-45.hd-180-2.ch-210-66.lg-270-82.sh-300-91.wa-2007-.ri-1-");
     }
     this._figure = figure;
-    this._cache = new AvatarImageCache(this._avatarStructure, this, this._assets, this._scale, d);
+    this._cache = new AvatarImageCache(this._avatarStructure, this, this._assets, this._scale, isLargeToSmall);
     this.setDirection(AvatarImage.DEFAULT_AVATAR_SET, AvatarImage.DEFAULT_DIR);
     this._actions = [];
     this._defaultAction = new ActiveActionData(AvatarAction.POSTURE_STAND);
@@ -107,7 +107,7 @@ var AvatarImage = class AvatarImage {
       this.disposeTextures();
       this._cache?.dispose();
       this._cache = null;
-      for (let e of this._fullImageCache.getValues()) e?.dispose();
+      for (let fullImage of this._fullImageCache.getValues()) fullImage?.dispose();
       this._fullImageCache.dispose();
       this._image = null;
       this._fullImageTopCropYCache.dispose();
@@ -125,33 +125,33 @@ var AvatarImage = class AvatarImage {
   getScale() {
     return this._scale;
   }
-  getPartColor(e) {
+  getPartColor(partType) {
     return this._avatarStructure == null || this._figure == null
       ? null
-      : this._avatarStructure.getPartColor(this._figure, e);
+      : this._avatarStructure.getPartColor(this._figure, partType);
   }
-  setDirection(e, t) {
-    t |= 0;
-    if (this._avatarStructure?.isMainAvatarSet(e)) {
-      this._requestedDirection = t;
+  setDirection(avatarSet, direction) {
+    direction |= 0;
+    if (this._avatarStructure?.isMainAvatarSet(avatarSet)) {
+      this._requestedDirection = direction;
     }
-    if (e === AvatarSetType.HEAD || e === AvatarSetType.FULL) {
-      this._requestedHeadDirection = t;
+    if (avatarSet === AvatarSetType.HEAD || avatarSet === AvatarSetType.FULL) {
+      this._requestedHeadDirection = direction;
     }
-    this.setDirectionWithOffset(e, t);
+    this.setDirectionWithOffset(avatarSet, direction);
   }
-  setDirectionWithOffset(e, t) {
-    t = AvatarImage.normalizeDirection((t + this._directionOffset) | 0);
-    if (this._avatarStructure?.isMainAvatarSet(e)) {
-      this._mainDirection = t;
+  setDirectionWithOffset(avatarSet, direction) {
+    direction = AvatarImage.normalizeDirection((direction + this._directionOffset) | 0);
+    if (this._avatarStructure?.isMainAvatarSet(avatarSet)) {
+      this._mainDirection = direction;
     }
-    if (e === AvatarSetType.HEAD || e === AvatarSetType.FULL) {
-      if (e === AvatarSetType.HEAD && this.isHeadTurnPreventedByAction()) {
-        t = this._mainDirection;
+    if (avatarSet === AvatarSetType.HEAD || avatarSet === AvatarSetType.FULL) {
+      if (avatarSet === AvatarSetType.HEAD && this.isHeadTurnPreventedByAction()) {
+        direction = this._mainDirection;
       }
-      this._headDirection = t;
+      this._headDirection = direction;
     }
-    this._cache?.setDirection(e, t);
+    this._cache?.setDirection(avatarSet, direction);
     this.disposeRenderedImage();
   }
   setDirectionOffset(directionOffset) {
@@ -164,12 +164,15 @@ var AvatarImage = class AvatarImage {
       }
     }
   }
-  static normalizeDirection(e) {
-    let t = AvatarDirectionAngle.MAX_DIRECTION - AvatarDirectionAngle.MIN_DIRECTION + 1;
-    return ((((e - AvatarDirectionAngle.MIN_DIRECTION) % t) + t) % t) + AvatarDirectionAngle.MIN_DIRECTION;
+  static normalizeDirection(direction) {
+    let directionCount = AvatarDirectionAngle.MAX_DIRECTION - AvatarDirectionAngle.MIN_DIRECTION + 1;
+    return (
+      ((((direction - AvatarDirectionAngle.MIN_DIRECTION) % directionCount) + directionCount) % directionCount) +
+      AvatarDirectionAngle.MIN_DIRECTION
+    );
   }
-  setDirectionAngle(e, t) {
-    this.setDirection(e, Math.trunc(t / 45));
+  setDirectionAngle(avatarSet, angle) {
+    this.setDirection(avatarSet, Math.trunc(angle / 45));
   }
   getSprites() {
     return this._sprites;
@@ -179,14 +182,14 @@ var AvatarImage = class AvatarImage {
   }
   getLayerData(spriteDataContainer) {
     if (this._avatarStructure == null || spriteDataContainer.animation == null) return null;
-    let t = this._frameCounter;
+    let frame = this._frameCounter;
     if (spriteDataContainer.animation.id === this._effectAnimationId) {
-      t -= this._effectAnimationStartFrame;
+      frame -= this._effectAnimationStartFrame;
     }
-    return this._avatarStructure.getBodyPartData(spriteDataContainer.animation.id, t, spriteDataContainer.id);
+    return this._avatarStructure.getBodyPartData(spriteDataContainer.animation.id, frame, spriteDataContainer.id);
   }
-  updateAnimationByFrames(e = 1) {
-    this._frameCounter = (this._frameCounter + (e | 0)) | 0;
+  updateAnimationByFrames(frames = 1) {
+    this._frameCounter = (this._frameCounter + (frames | 0)) | 0;
     this.updateDirectionOffset();
     this.disposeRenderedImage();
   }
@@ -200,17 +203,17 @@ var AvatarImage = class AvatarImage {
     this.disposeRenderedImage();
   }
   updateDirectionOffset() {
-    let e = 0;
+    let directionOffset = 0;
     if (this._directionAnimationId != null) {
       let animation = this._avatarStructure?.getAnimation(this._directionAnimationId);
       if (animation != null) {
-        e = animation.getDirectionOffset(
+        directionOffset = animation.getDirectionOffset(
           (this._frameCounter - this._directionAnimationStartFrame) | 0,
           this._directionAnimationActionName,
         );
       }
     }
-    this.setDirectionOffset(e);
+    this.setDirectionOffset(directionOffset);
   }
   getFullImageCacheKey() {
     if (!this._useFullImageCache) return null;
@@ -228,8 +231,8 @@ var AvatarImage = class AvatarImage {
         if (e.actionType === "fx" && ["33", "34", "35", "36"].includes(e.actionParameter))
           return `${this._mainDirection}${this._currentActionsStr}0`;
         if (e.actionType === "fx" && ["38", "39"].includes(e.actionParameter)) {
-          let t = this._frameCounter % 11;
-          return `${this._mainDirection}_${this._headDirection}${this._currentActionsStr}${t}`;
+          let frameIndex = this._frameCounter % 11;
+          return `${this._mainDirection}_${this._headDirection}${this._currentActionsStr}${frameIndex}`;
         }
       }
     return null;
@@ -252,27 +255,27 @@ var AvatarImage = class AvatarImage {
     }
     return this._cachedBodyParts;
   }
-  getAvatarPartsForCamera(e) {
+  getAvatarPartsForCamera(avatarSet) {
     if (
       this._mainAction == null ||
       this._avatarStructure?.getCanvas(this._scale, this._mainAction.definition?.geometryType ?? "") == null
     )
       return;
-    let bodyParts = this.getBodyParts(e, this._mainAction.definition?.geometryType ?? "", this._mainDirection);
+    let bodyParts = this.getBodyParts(avatarSet, this._mainAction.definition?.geometryType ?? "", this._mainDirection);
     for (let i = bodyParts.length - 1; i >= 0; i--)
       this._cache?.getImageContainer(bodyParts[i], this._frameCounter, true);
   }
-  getImage(e, t, r = 1) {
-    return this.getImageInternal(e, t, r, false);
+  getImage(avatarSet, cloneImage, resampleFactor = 1) {
+    return this.getImageInternal(avatarSet, cloneImage, resampleFactor, false);
   }
-  getImageWithCroppedTop(e, t, r = 1) {
-    return this.getImageInternal(e, t, r, true);
+  getImageWithCroppedTop(avatarSet, cloneImage, resampleFactor = 1) {
+    return this.getImageInternal(avatarSet, cloneImage, resampleFactor, true);
   }
-  getImageInternal(e, t, r, a) {
+  getImageInternal(avatarSet, cloneImage, resampleFactor, cropTop) {
     if (!this._changes && this._image != null)
-      if (a) {
+      if (cropTop) {
         if (this._imageTopCropY < 0) this._changes = true;
-        else return this.getCroppedTopImage(t);
+        else return this.getCroppedTopImage(cloneImage);
       } else return this._image;
     if (this._mainAction == null) return null;
     if (!this._actionsSorted) {
@@ -289,7 +292,7 @@ var AvatarImage = class AvatarImage {
         this._imageTopCropY = Math.max(0, this.getFullImageTopCropY(fullImageCacheKey));
         this._image = fullImage;
         this._isCachedImage = true;
-        return a ? this.getCroppedTopImage(t) : t ? fullImage.clone() : this._image;
+        return cropTop ? this.getCroppedTopImage(cloneImage) : cloneImage ? fullImage.clone() : this._image;
       }
     }
     let canvas = this._avatarStructure?.getCanvas(this._scale, this._mainAction.definition?.geometryType ?? "");
@@ -307,23 +310,23 @@ var AvatarImage = class AvatarImage {
       this._isCachedImage = false;
     }
     this._imageTopCropY = -1;
-    let bodyParts = this.getBodyParts(e, this._mainAction.definition?.geometryType ?? "", this._mainDirection);
+    let bodyParts = this.getBodyParts(avatarSet, this._mainAction.definition?.geometryType ?? "", this._mainDirection);
     let image = this._image;
-    let f = true;
-    let l = canvas.height;
+    let allCacheable = true;
+    let topY = canvas.height;
     image.lock();
     try {
       image.fillRect(image.rect, 0);
       for (let i = bodyParts.length - 1; i >= 0; i--) {
-        let _ = bodyParts[i];
-        let imageContainer = this._cache?.getImageContainer(_, this._frameCounter) ?? null;
+        let bodyPartId = bodyParts[i];
+        let imageContainer = this._cache?.getImageContainer(bodyPartId, this._frameCounter) ?? null;
         if (imageContainer == null) continue;
-        f = f && imageContainer.isCacheable;
+        allCacheable = allCacheable && imageContainer.isCacheable;
         let image2 = imageContainer.image;
-        let m = imageContainer.regPoint.add(canvas.offset).add(canvas.regPoint);
+        let position = imageContainer.regPoint.add(canvas.offset).add(canvas.regPoint);
         if (image2 != null) {
-          image.copyPixels(image2, image2.rect, m, null, null, true);
-          l = Math.trunc(Math.min(l, m.y));
+          image.copyPixels(image2, image2.rect, position, null, null, true);
+          topY = Math.trunc(Math.min(topY, position.y));
         }
       }
       if (this._avatarSpriteData != null && !this._avatarSpriteData.paletteIsGrayscale) {
@@ -332,11 +335,11 @@ var AvatarImage = class AvatarImage {
     } finally {
       image.unlock();
     }
-    this._imageTopCropY = l === canvas.height ? 0 : Math.max(0, Math.min(canvas.height - 1, l));
+    this._imageTopCropY = topY === canvas.height ? 0 : Math.max(0, Math.min(canvas.height - 1, topY));
     if (this._avatarSpriteData?.paletteIsGrayscale) {
-      let b = this.convertToGrayscale(image);
+      let grayscaleImage = this.convertToGrayscale(image);
       image.dispose();
-      this._image = b;
+      this._image = grayscaleImage;
       this._image.paletteMap(
         this._image,
         this._image.rect,
@@ -346,44 +349,44 @@ var AvatarImage = class AvatarImage {
         [],
       );
     }
-    if (fullImageCacheKey != null && f) {
+    if (fullImageCacheKey != null && allCacheable) {
       this.cacheFullImage(fullImageCacheKey, this._image.clone(), this._imageTopCropY);
     }
-    if (r !== 1) {
-      this._image = BitmapHelper.resampleBitmapData(this._image, r);
+    if (resampleFactor !== 1) {
+      this._image = BitmapHelper.resampleBitmapData(this._image, resampleFactor);
       this._imageTopCropY = Math.max(
         0,
-        Math.min(this._image.height - 1, Math.trunc(Math.round(this._imageTopCropY * r))),
+        Math.min(this._image.height - 1, Math.trunc(Math.round(this._imageTopCropY * resampleFactor))),
       );
     }
     this._changes = false;
-    return a ? this.getCroppedTopImage(t) : t ? this._image.clone() : this._image;
+    return cropTop ? this.getCroppedTopImage(cloneImage) : cloneImage ? this._image.clone() : this._image;
   }
-  getCroppedTopImage(e) {
+  getCroppedTopImage(cloneImage) {
     if (this._image == null) return null;
     if (this._imageTopCropY <= 0) {
       this.disposeCroppedTopImage();
-      return e ? this._image.clone() : this._image;
+      return cloneImage ? this._image.clone() : this._image;
     }
-    let t = Math.max(1, this._image.height - this._imageTopCropY);
+    let croppedHeight = Math.max(1, this._image.height - this._imageTopCropY);
     if (
       this._reusableBitmap == null ||
       this._reusableBitmap.width !== this._image.width ||
-      this._reusableBitmap.height !== t
+      this._reusableBitmap.height !== croppedHeight
     ) {
       this.disposeCroppedTopImage();
-      this._reusableBitmap = new BitmapData(this._image.width, t, true, 0);
+      this._reusableBitmap = new BitmapData(this._image.width, croppedHeight, true, 0);
     }
     let reusableBitmap = this._reusableBitmap;
     reusableBitmap.lock();
     try {
       reusableBitmap.fillRect(reusableBitmap.rect, 0);
-      let flashRectangle = new FlashRectangle(0, this._imageTopCropY, this._image.width, t);
+      let flashRectangle = new FlashRectangle(0, this._imageTopCropY, this._image.width, croppedHeight);
       reusableBitmap.copyPixels(this._image, flashRectangle, AvatarImage.DEFAULT_POINT, null, null, true);
     } finally {
       reusableBitmap.unlock();
     }
-    return e ? reusableBitmap.clone() : reusableBitmap;
+    return cloneImage ? reusableBitmap.clone() : reusableBitmap;
   }
   disposeCroppedTopImage() {
     if (this._reusableBitmap != null) {
@@ -391,14 +394,15 @@ var AvatarImage = class AvatarImage {
       this._reusableBitmap = null;
     }
   }
-  getImageTexture(e, t = 1) {
-    if (t !== 1 || this._cache == null || this._mainAction == null) return this.getImage(e, false, t)?.texture ?? null;
+  getImageTexture(avatarSet, resampleFactor = 1) {
+    if (resampleFactor !== 1 || this._cache == null || this._mainAction == null)
+      return this.getImage(avatarSet, false, resampleFactor)?.texture ?? null;
     if (!this._actionsSorted) {
       this.endActionAppends();
     }
     let applicationRenderer = getApplicationRenderer();
     if (applicationRenderer?.name === "canvas" && this._avatarSpriteData?.paletteIsGrayscale)
-      return this.getImage(e, false, t)?.texture ?? null;
+      return this.getImage(avatarSet, false, resampleFactor)?.texture ?? null;
     if (this._outputTexture != null) return this._outputTexture;
     let canvas = this._avatarStructure?.getCanvas(this._scale, this._mainAction.definition?.geometryType ?? "");
     if (canvas == null || applicationRenderer?.render == null) return null;
@@ -409,19 +413,19 @@ var AvatarImage = class AvatarImage {
     ) {
       this.disposeTextures();
     }
-    let bodyParts = this.getBodyParts(e, this._mainAction.definition?.geometryType ?? "", this._mainDirection);
+    let bodyParts = this.getBodyParts(avatarSet, this._mainAction.definition?.geometryType ?? "", this._mainDirection);
     let container = new Container();
-    let d = [];
+    let hitMaskParts = [];
     try {
       for (let i = bodyParts.length - 1; i >= 0; i--) {
-        let l = bodyParts[i];
-        let nativeImageContainer = this._cache.getNativeImageContainer(l, this._frameCounter);
+        let bodyPartId = bodyParts[i];
+        let nativeImageContainer = this._cache.getNativeImageContainer(bodyPartId, this._frameCounter);
         if (nativeImageContainer == null) continue;
         let nativeTexture = nativeImageContainer.nativeTexture;
         if (nativeTexture == null) return null;
-        let u = nativeImageContainer.regPoint.add(canvas.offset).add(canvas.regPoint);
+        let position = nativeImageContainer.regPoint.add(canvas.offset).add(canvas.regPoint);
         let sprite = new Sprite(nativeTexture);
-        sprite.position.set(u.x, u.y);
+        sprite.position.set(position.x, position.y);
         let spriteTint = this.getSpriteTint();
         if (spriteTint != null) {
           sprite.tint = spriteTint;
@@ -431,10 +435,10 @@ var AvatarImage = class AvatarImage {
           sprite.alpha = spriteAlphaMultiplier;
         }
         container.addChild(sprite);
-        d.push({
+        hitMaskParts.push({
           texture: nativeTexture,
-          x: Math.round(u.x),
-          y: Math.round(u.y),
+          x: Math.round(position.x),
+          y: Math.round(position.y),
           width: Math.max(1, Math.round(nativeTexture.width)),
           height: Math.max(1, Math.round(nativeTexture.height)),
           flipH: false,
@@ -451,21 +455,21 @@ var AvatarImage = class AvatarImage {
         this._renderTexture,
         Math.max(1, Math.round(canvas.width)),
         Math.max(1, Math.round(canvas.height)),
-        d,
+        hitMaskParts,
       );
-      let c = this._renderTexture;
+      let outputTexture = this._renderTexture;
       if (this._avatarSpriteData?.paletteIsGrayscale) {
-        let f = renderPaletteMap(this._renderTexture, this._avatarSpriteData.reds, [], []);
-        if (f == null) return null;
-        AvatarImage.copyAlphaHitMaskProvider(c, f);
+        let paletteTexture = renderPaletteMap(this._renderTexture, this._avatarSpriteData.reds, [], []);
+        if (paletteTexture == null) return null;
+        AvatarImage.copyAlphaHitMaskProvider(outputTexture, paletteTexture);
         if (this._outputTexture != null && this._outputTexture !== this._renderTexture) {
           AvatarImage.destroyTexture(this._outputTexture);
         }
-        c = f;
+        outputTexture = paletteTexture;
       } else if (this._outputTexture != null && this._outputTexture !== this._renderTexture) {
         AvatarImage.destroyTexture(this._outputTexture);
       }
-      this._outputTexture = c;
+      this._outputTexture = outputTexture;
       return this._outputTexture;
     } finally {
       container.destroy({ children: true });
@@ -478,11 +482,12 @@ var AvatarImage = class AvatarImage {
       : new FlashPoint(imageContainer.regPoint.x, imageContainer.regPoint.y);
   }
   getFaceOffset(e) {
-    let t = this._effectAnimationId == null ? null : this._avatarStructure?.getAnimation(this._effectAnimationId);
-    if (t == null) return 0;
+    let animation =
+      this._effectAnimationId == null ? null : this._avatarStructure?.getAnimation(this._effectAnimationId);
+    if (animation == null) return 0;
     let action = this._cache?.getBodyPartCache(AvatarBodyPartType.HEAD)?.getAction() ?? null;
-    let a = t._rec31441fc2bca5(action, this._mainDirection, e);
-    return this._scale === AvatarScaleType.LARGE ? a : a / 2;
+    let offset = animation._rec31441fc2bca5(action, this._mainDirection, e);
+    return this._scale === AvatarScaleType.LARGE ? offset : offset / 2;
   }
   _rfd9d83285a55e6(e) {
     let imageContainer = this._cache?.getImageContainer(AvatarBodyPartType.HEAD, this._frameCounter) ?? null;
@@ -490,7 +495,7 @@ var AvatarImage = class AvatarImage {
       ? new FlashPoint(0, 0)
       : new FlashPoint(imageContainer.faceOffset.x, imageContainer.faceOffset.y);
   }
-  getCroppedImage(e, t = 1) {
+  getCroppedImage(avatarSet, resampleFactor = 1) {
     if (this._mainAction == null) return null;
     if (!this._actionsSorted) {
       this.endActionAppends();
@@ -499,9 +504,12 @@ var AvatarImage = class AvatarImage {
     if (canvas == null) return null;
     let bitmapData = new BitmapData(canvas.width, canvas.height, true, 16777215);
     let bodyParts =
-      this._avatarStructure?.getBodyParts(e, this._mainAction.definition?.geometryType ?? "", this._mainDirection) ??
-      [];
-    let o = null;
+      this._avatarStructure?.getBodyParts(
+        avatarSet,
+        this._mainAction.definition?.geometryType ?? "",
+        this._mainDirection,
+      ) ?? [];
+    let bounds = null;
     let flashRectangle = new FlashRectangle();
     for (let i = bodyParts.length - 1; i >= 0; i--) {
       let imageContainer = this._cache?.getImageContainer(bodyParts[i], this._frameCounter) ?? null;
@@ -517,37 +525,37 @@ var AvatarImage = class AvatarImage {
       flashRectangle.y = regPoint.y;
       flashRectangle.width = image.width;
       flashRectangle.height = image.height;
-      o = o == null ? flashRectangle.clone() : o.union(flashRectangle);
+      bounds = bounds == null ? flashRectangle.clone() : bounds.union(flashRectangle);
     }
-    if (o == null) {
-      o = new FlashRectangle(0, 0, 1, 1);
+    if (bounds == null) {
+      bounds = new FlashRectangle(0, 0, 1, 1);
     }
-    let c = new BitmapData(o.width, o.height, true, 16777215);
-    c.copyPixels(bitmapData, o, AvatarImage.DEFAULT_POINT, null, null, true);
+    let croppedImage = new BitmapData(bounds.width, bounds.height, true, 16777215);
+    croppedImage.copyPixels(bitmapData, bounds, AvatarImage.DEFAULT_POINT, null, null, true);
     bitmapData.dispose();
-    if (t !== 1) {
-      c = BitmapHelper.resampleBitmapData(c, t);
+    if (resampleFactor !== 1) {
+      croppedImage = BitmapHelper.resampleBitmapData(croppedImage, resampleFactor);
     }
-    return c;
+    return croppedImage;
   }
-  getFullImage(e) {
-    return this._fullImageCache.getValue(e) ?? null;
+  getFullImage(cacheKey) {
+    return this._fullImageCache.getValue(cacheKey) ?? null;
   }
-  getFullImageTopCropY(e) {
-    return this._fullImageTopCropYCache.getValue(e) ?? -1;
+  getFullImageTopCropY(cacheKey) {
+    return this._fullImageTopCropYCache.getValue(cacheKey) ?? -1;
   }
-  cacheFullImage(e, bitmapData, r) {
-    this._fullImageCache.getValue(e)?.dispose();
-    this._fullImageCache.remove(e);
-    this._fullImageTopCropYCache.remove(e);
-    this._fullImageCache.add(e, bitmapData);
-    this._fullImageTopCropYCache.add(e, r | 0);
+  cacheFullImage(cacheKey, bitmapData, topCropY) {
+    this._fullImageCache.getValue(cacheKey)?.dispose();
+    this._fullImageCache.remove(cacheKey);
+    this._fullImageTopCropYCache.remove(cacheKey);
+    this._fullImageCache.add(cacheKey, bitmapData);
+    this._fullImageTopCropYCache.add(cacheKey, topCropY | 0);
   }
-  getAsset(e) {
-    return TypeCast.as({ value: this._assets?.getAssetByName(e) ?? null, classType: BitmapDataAsset });
+  getAsset(name) {
+    return TypeCast.as({ value: this._assets?.getAssetByName(name) ?? null, classType: BitmapDataAsset });
   }
-  getAssetTexture(e) {
-    return this.getAsset(e)?.nativeTexture ?? null;
+  getAssetTexture(name) {
+    return this.getAsset(name)?.nativeTexture ?? null;
   }
   getDirection() {
     return this._mainDirection;
@@ -560,27 +568,27 @@ var AvatarImage = class AvatarImage {
   }
   endActionAppends() {
     if (this.sortActions()) {
-      for (let e of this._sortedActions)
-        if (e.actionType === AvatarAction.EFFECT) {
-          let t = Number.parseInt(e.actionParameter, 10);
+      for (let action of this._sortedActions)
+        if (action.actionType === AvatarAction.EFFECT) {
+          let effectId = Number.parseInt(action.actionParameter, 10);
           if (
-            this._avatarStructure?.getAnimation(`${e.definition.state}.${e.actionParameter}`) == null &&
-            !Number.isNaN(t) &&
-            !(this._effectManager?.isReady(t) ?? true)
+            this._avatarStructure?.getAnimation(`${action.definition.state}.${action.actionParameter}`) == null &&
+            !Number.isNaN(effectId) &&
+            !(this._effectManager?.isReady(effectId) ?? true)
           ) {
-            this._effectManager?.loadEffectData(t, this);
+            this._effectManager?.loadEffectData(effectId, this);
           }
         }
       this.resetActions();
       this.setActionsToParts();
     }
   }
-  appendAction(e, ...t) {
+  appendAction(actionType, ...actionArgs) {
     this._actionsSorted = false;
-    let r = typeof t[0] == "string" ? t[0] : String(t[0] ?? "");
-    switch (e) {
+    let actionParameter = typeof actionArgs[0] == "string" ? actionArgs[0] : String(actionArgs[0] ?? "");
+    switch (actionType) {
       case AvatarAction.POSTURE:
-        switch (r) {
+        switch (actionParameter) {
           case AvatarAction.POSTURE_LAY:
             if (this._mainDirection === 0) {
               this.setDirection(AvatarSetType.FULL, 4);
@@ -591,7 +599,7 @@ var AvatarImage = class AvatarImage {
           case AvatarAction.POSTURE_STAND:
           case AvatarAction.POSTURE_SIT:
             this._useFullImageCache = true;
-            this.addActionData(r);
+            this.addActionData(actionParameter);
             break;
           case AvatarAction.POSTURE_SWIM:
           case AvatarAction.POSTURE_FLOAT:
@@ -599,14 +607,14 @@ var AvatarImage = class AvatarImage {
           case AvatarAction.POSTURE_SNOWWAR_PICK:
           case AvatarAction.POSTURE_SNOWWAR_THROW:
             this._useFullImageCache = false;
-            this.addActionData(r);
+            this.addActionData(actionParameter);
             break;
           case AvatarAction.POSTURE_SNOWWAR_DIE_FRONT:
           case AvatarAction.POSTURE_SNOWWAR_DIE_BACK:
             this._useFullImageCache = false;
             this.addActionData(
-              r,
-              t[1] === AvatarAction.SNOWWAR_DIE_HOLD_PARAMETER ? AvatarAction.SNOWWAR_DIE_HOLD_PARAMETER : "",
+              actionParameter,
+              actionArgs[1] === AvatarAction.SNOWWAR_DIE_HOLD_PARAMETER ? AvatarAction.SNOWWAR_DIE_HOLD_PARAMETER : "",
             );
             break;
           default:
@@ -614,17 +622,17 @@ var AvatarImage = class AvatarImage {
         }
         break;
       case AvatarAction.GESTURE:
-        switch (r) {
+        switch (actionParameter) {
           case AvatarAction.GESTURE_AGGRAVATED:
           case AvatarAction.GESTURE_SAD:
           case AvatarAction.GESTURE_SMILE:
           case AvatarAction.GESTURE_SURPRISED:
-            this.addActionData(r);
+            this.addActionData(actionParameter);
             break;
         }
         break;
       case AvatarAction.EFFECT:
-        if (["33", "34", "35", "36", "38", "39"].includes(r)) {
+        if (["33", "34", "35", "36", "38", "39"].includes(actionParameter)) {
           this._useFullImageCache = true;
         }
       case AvatarAction.DANCE:
@@ -641,33 +649,40 @@ var AvatarImage = class AvatarImage {
       case AvatarAction.EXPRESSION_SNOWBOARD_OLLIE:
       case AvatarAction.EXPRESSION_SNOWBORD_360:
       case AvatarAction.EXPRESSION_RIDE_JUMP:
-        this.addActionData(e, r);
+        this.addActionData(actionType, actionParameter);
         break;
       case AvatarAction.CARRY_OBJECT:
       case AvatarAction.USE_OBJECT: {
         let parameterValue =
-          (this._avatarStructure?.getActionDefinitionWithState(e) ?? null)?.getParameterValue(r) ?? r;
-        this.addActionData(e, parameterValue);
+          (this._avatarStructure?.getActionDefinitionWithState(actionType) ?? null)?.getParameterValue(
+            actionParameter,
+          ) ?? actionParameter;
+        this.addActionData(actionType, parameterValue);
         break;
       }
     }
     return true;
   }
-  addActionData(e, t = "") {
-    for (let a of this._actions) if (a.actionType === e && a.actionParameter === t) return;
-    let r = this._frameCounter;
-    if (e === AvatarAction.EFFECT && t === this._effectIdInUse.toString() && this._effectAnimationId != null) {
-      r = this._effectAnimationStartFrame;
+  addActionData(actionType, actionParameter = "") {
+    for (let action of this._actions)
+      if (action.actionType === actionType && action.actionParameter === actionParameter) return;
+    let startFrame = this._frameCounter;
+    if (
+      actionType === AvatarAction.EFFECT &&
+      actionParameter === this._effectIdInUse.toString() &&
+      this._effectAnimationId != null
+    ) {
+      startFrame = this._effectAnimationStartFrame;
     }
     if (
-      t === AvatarAction.SNOWWAR_DIE_HOLD_PARAMETER &&
-      (e === AvatarAction.POSTURE_SNOWWAR_DIE_FRONT || e === AvatarAction.POSTURE_SNOWWAR_DIE_BACK) &&
-      this._mainAction?.actionType === e &&
-      this._mainAction.actionParameter === t
+      actionParameter === AvatarAction.SNOWWAR_DIE_HOLD_PARAMETER &&
+      (actionType === AvatarAction.POSTURE_SNOWWAR_DIE_FRONT || actionType === AvatarAction.POSTURE_SNOWWAR_DIE_BACK) &&
+      this._mainAction?.actionType === actionType &&
+      this._mainAction.actionParameter === actionParameter
     ) {
-      r = this._mainAction.startFrame;
+      startFrame = this._mainAction.startFrame;
     }
-    this._actions.push(new ActiveActionData(e, t, r));
+    this._actions.push(new ActiveActionData(actionType, actionParameter, startFrame));
   }
   isAnimating() {
     return this._isAnimating || this._animationFrameCount > 1;
@@ -692,72 +707,75 @@ var AvatarImage = class AvatarImage {
     return true;
   }
   isHeadTurnPreventedByAction() {
-    for (let e of this._sortedActions ?? []) {
-      let actionDefinitionWithState = this._avatarStructure?.getActionDefinitionWithState(e.actionType) ?? null;
+    for (let action of this._sortedActions ?? []) {
+      let actionDefinitionWithState = this._avatarStructure?.getActionDefinitionWithState(action.actionType) ?? null;
       if (
-        !(e.actionType === AvatarAction.SLEEP && this._mainAction?.actionType !== AvatarAction.POSTURE_LAY) &&
+        !(action.actionType === AvatarAction.SLEEP && this._mainAction?.actionType !== AvatarAction.POSTURE_LAY) &&
         actionDefinitionWithState != null &&
-        actionDefinitionWithState.getPreventHeadTurn(e.actionParameter)
+        actionDefinitionWithState.getPreventHeadTurn(action.actionParameter)
       )
         return true;
     }
     return false;
   }
   sortActions() {
-    let e = false;
+    let actionsChanged = false;
     this._currentActionsStr = "";
     this._sortedActions = this._avatarStructure?.sortActions(this._actions) ?? [];
     this._animationFrameCount = this._avatarStructure?.maxFrames(this._sortedActions) ?? 0;
     if (this._sortedActions.length === 0) {
       this._canvasOffsets = [0, 0, 0];
       if (this._lastActionsStr !== "") {
-        e = true;
+        actionsChanged = true;
         this._lastActionsStr = "";
       }
     } else {
-      let t = false;
-      let r = false;
+      let effectChanged = false;
+      let hasEffect = false;
       this._canvasOffsets = this._avatarStructure?.getCanvasOffsets(
         this._sortedActions,
         this._scale,
         this._mainDirection,
       ) ?? [0, 0, 0];
-      for (let a of this._sortedActions)
-        if (((this._currentActionsStr += a.actionType + a.actionParameter), a.actionType === AvatarAction.EFFECT)) {
-          let s = Number.parseInt(a.actionParameter, 10);
-          if (this._effectIdInUse !== s) {
-            t = true;
+      for (let action of this._sortedActions)
+        if (
+          ((this._currentActionsStr += action.actionType + action.actionParameter),
+          action.actionType === AvatarAction.EFFECT)
+        ) {
+          let effectId = Number.parseInt(action.actionParameter, 10);
+          if (this._effectIdInUse !== effectId) {
+            effectChanged = true;
           }
-          this._effectIdInUse = s;
-          r = true;
+          this._effectIdInUse = effectId;
+          hasEffect = true;
         }
-      if (!r) {
+      if (!hasEffect) {
         if (this._effectIdInUse > -1) {
-          t = true;
+          effectChanged = true;
         }
         this._effectIdInUse = -1;
       }
-      if (t) {
+      if (effectChanged) {
         this._cache?.disposeInactiveActions(0);
       }
       if (this._lastActionsStr !== this._currentActionsStr) {
-        e = true;
+        actionsChanged = true;
         this._lastActionsStr = this._currentActionsStr;
       }
     }
     this._actionsSorted = true;
-    return e;
+    return actionsChanged;
   }
   setActionsToParts() {
     if (this._sortedActions.length === 0) return;
-    let e = this._sortedActions.map((r) => r.actionType);
+    let actionTypes = this._sortedActions.map((action) => action.actionType);
     for (let r of this._sortedActions) {
       if (!r.definition?.isAnimation) continue;
       let animation = this._avatarStructure?.getAnimation(`${r.definition.state}.${r.actionParameter}`);
       if (animation?.hasOverriddenActions())
-        for (let s of animation.overriddenActionNames() ?? [])
-          if (e.includes(s)) {
-            r.overridingAction = animation.overridingAction(s) ?? "";
+        for (let overriddenActionName of animation.overriddenActionNames() ?? [])
+          if (actionTypes.includes(overriddenActionName)) {
+            r.overridingAction = animation.overridingAction(overriddenActionName) ?? "";
           }
       if (animation?.resetOnToggle) {
         this._animationHasResetOnToggle = true;
@@ -794,13 +812,13 @@ var AvatarImage = class AvatarImage {
     }
     this.updateDirectionOffset();
   }
-  setActionToParts(mainAction, t) {
+  setActionToParts(mainAction, timer) {
     if (!(mainAction.definition == null || mainAction.definition.assetPartDefinition === "")) {
       if (mainAction.definition.isMain) {
         this._mainAction = mainAction;
         this._cache?.setGeometryType(mainAction.definition.geometryType);
       }
-      this._cache?.setAction(mainAction, t);
+      this._cache?.setAction(mainAction, timer);
       this.disposeRenderedImage();
     }
   }
@@ -824,10 +842,10 @@ var AvatarImage = class AvatarImage {
       colorTransform.blueOffset !== 0
     )
       return null;
-    let t = Math.max(0, Math.min(255, Math.round(colorTransform.redMultiplier * 255)));
-    let r = Math.max(0, Math.min(255, Math.round(colorTransform.greenMultiplier * 255)));
-    let a = Math.max(0, Math.min(255, Math.round(colorTransform.blueMultiplier * 255)));
-    return ((t << 16) | (r << 8) | a) >>> 0;
+    let red = Math.max(0, Math.min(255, Math.round(colorTransform.redMultiplier * 255)));
+    let green = Math.max(0, Math.min(255, Math.round(colorTransform.greenMultiplier * 255)));
+    let blue = Math.max(0, Math.min(255, Math.round(colorTransform.blueMultiplier * 255)));
+    return ((red << 16) | (green << 8) | blue) >>> 0;
   }
   getSpriteAlphaMultiplier() {
     return this._avatarSpriteData?.colorTransform?.alphaMultiplier ?? 1;
@@ -849,120 +867,120 @@ var AvatarImage = class AvatarImage {
     }
     this._outputTexture = null;
   }
-  static destroyTexture(e) {
-    e.destroy?.(true);
+  static destroyTexture(texture) {
+    texture.destroy?.(true);
   }
-  static attachCompositeHitMask(e, t, r, a) {
-    let source = e.source;
+  static attachCompositeHitMask(texture, width, height, parts) {
+    let source = texture.source;
     if (source != null) {
       source.hitMask = void 0;
-      source._alphaHitMaskProvider = () => AvatarImage.buildCompositeHitMask(t, r, a);
+      source._alphaHitMaskProvider = () => AvatarImage.buildCompositeHitMask(width, height, parts);
     }
   }
-  static copyAlphaHitMaskProvider(e, t) {
-    let source = e.source;
-    let source2 = t.source;
+  static copyAlphaHitMaskProvider(sourceTexture, targetTexture) {
+    let source = sourceTexture.source;
+    let source2 = targetTexture.source;
     if (!(source == null || source2 == null)) {
       source2.hitMask = void 0;
       source2._alphaHitMaskProvider = source._alphaHitMaskProvider ?? null;
     }
   }
-  static buildCompositeHitMask(e, t, r) {
-    let a = Math.max(1, e) * Math.max(1, t);
-    let uint32Array = new Uint32Array(Math.ceil(a / 32));
-    for (let o of r) {
-      let d = Math.max(1, Math.round(o.width));
-      let c = Math.max(1, Math.round(o.height));
-      for (let i = 0; i < c; i++) {
-        let l = o.y + i;
-        if (!(l < 0 || l >= t))
-          for (let j = 0; j < d; j++) {
-            let _ = o.x + j;
-            if (_ < 0 || _ >= e) continue;
-            let u = o.flipH ? d - 1 - j : j;
-            if (!AvatarImage.isTexturePixelOpaque(o.texture, u, i)) continue;
-            let p = _ + l * e;
-            let m = p % 32;
-            let v = (p / 32) | 0;
-            uint32Array[v] |= 1 << m;
+  static buildCompositeHitMask(width, height, parts) {
+    let pixelCount = Math.max(1, width) * Math.max(1, height);
+    let uint32Array = new Uint32Array(Math.ceil(pixelCount / 32));
+    for (let part of parts) {
+      let partWidth = Math.max(1, Math.round(part.width));
+      let partHeight = Math.max(1, Math.round(part.height));
+      for (let i = 0; i < partHeight; i++) {
+        let canvasY = part.y + i;
+        if (!(canvasY < 0 || canvasY >= height))
+          for (let j = 0; j < partWidth; j++) {
+            let canvasX = part.x + j;
+            if (canvasX < 0 || canvasX >= width) continue;
+            let textureX = part.flipH ? partWidth - 1 - j : j;
+            if (!AvatarImage.isTexturePixelOpaque(part.texture, textureX, i)) continue;
+            let pixelIndex = canvasX + canvasY * width;
+            let bitOffset = pixelIndex % 32;
+            let wordIndex = (pixelIndex / 32) | 0;
+            uint32Array[wordIndex] |= 1 << bitOffset;
           }
       }
     }
     return uint32Array;
   }
-  static isTexturePixelOpaque(e, t, r) {
-    let source = e.source;
+  static isTexturePixelOpaque(texture, localX, localY) {
+    let source = texture.source;
     if (source == null) return false;
     if (source.hitMask == null && source._alphaHitMaskProvider != null) {
       source.hitMask = source._alphaHitMaskProvider() ?? void 0;
     }
     let hitMask = source.hitMask;
     if (hitMask == null) return false;
-    let o = t + e.frame.x;
-    let d = r + e.frame.y;
-    if (e.trim != null) {
-      o -= e.trim.x;
-      d -= e.trim.y;
+    let frameX = localX + texture.frame.x;
+    let frameY = localY + texture.frame.y;
+    if (texture.trim != null) {
+      frameX -= texture.trim.x;
+      frameY -= texture.trim.y;
     }
     let resolution = source.resolution ?? 1;
-    let f = Math.max(1, Math.round((source.width ?? e.width) * resolution));
-    let l = Math.round(o * resolution);
-    let b = Math.round(d * resolution);
-    if (l < 0 || b < 0) return false;
-    let _ = l + b * f;
-    let u = _ % 32;
-    let p = (_ / 32) | 0;
-    return (hitMask[p] & (1 << u)) !== 0;
+    let sourceWidth = Math.max(1, Math.round((source.width ?? texture.width) * resolution));
+    let pixelX = Math.round(frameX * resolution);
+    let pixelY = Math.round(frameY * resolution);
+    if (pixelX < 0 || pixelY < 0) return false;
+    let pixelIndex = pixelX + pixelY * sourceWidth;
+    let bitOffset = pixelIndex % 32;
+    let wordIndex = (pixelIndex / 32) | 0;
+    return (hitMask[wordIndex] & (1 << bitOffset)) !== 0;
   }
   get avatarSpriteData() {
     return this._avatarSpriteData;
   }
-  convertToGrayscale(bitmapData, t = AvatarImage.CHANNELS_EQUAL) {
-    let r = 0.33;
-    let a = 0.33;
-    let s = 0.33;
-    switch (t) {
+  convertToGrayscale(bitmapData, channels = AvatarImage.CHANNELS_EQUAL) {
+    let red = 0.33;
+    let green = 0.33;
+    let blue = 0.33;
+    switch (channels) {
       case AvatarImage.CHANNELS_UNIQUE:
-        r = 0.3;
-        a = 0.59;
-        s = 0.11;
+        red = 0.3;
+        green = 0.59;
+        blue = 0.11;
         break;
       case AvatarImage.CHANNELS_RED:
-        r = 1;
-        a = 0;
-        s = 0;
+        red = 1;
+        green = 0;
+        blue = 0;
         break;
       case AvatarImage.CHANNELS_GREEN:
-        r = 0;
-        a = 1;
-        s = 0;
+        red = 0;
+        green = 1;
+        blue = 0;
         break;
       case AvatarImage.CHANNELS_BLUE:
-        r = 0;
-        a = 0;
-        s = 1;
+        red = 0;
+        green = 0;
+        blue = 1;
         break;
       case "CHANNELS_DESATURATED":
       case AvatarImage.CHANNELS_SATURATED:
-        r = 0.3086;
-        a = 0.6094;
-        s = 0.082;
+        red = 0.3086;
+        green = 0.6094;
+        blue = 0.082;
         break;
     }
     let flashColorMatrixFilter = new FlashColorMatrixFilter([
-      r,
-      a,
-      s,
+      red,
+      green,
+      blue,
       0,
       0,
-      r,
-      a,
-      s,
+      red,
+      green,
+      blue,
       0,
       0,
-      r,
-      a,
-      s,
+      red,
+      green,
+      blue,
       0,
       0,
       0,
@@ -994,20 +1012,20 @@ var AvatarImage = class AvatarImage {
   disposeInactiveActionCache() {
     this._cache?.disposeInactiveActions();
   }
-  avatarEffectReady(e) {
-    if (e === this._effectIdInUse) {
+  avatarEffectReady(effectId) {
+    if (effectId === this._effectIdInUse) {
       this.resetActions();
       this.setActionsToParts();
       this._animationHasResetOnToggle = true;
       this.disposeRenderedImage();
       if (this._effectListener != null && !this._effectListener.disposed) {
-        this._effectListener.avatarEffectReady(e);
+        this._effectListener.avatarEffectReady(effectId);
       }
     }
   }
   resetCache() {
     this._cache?.reset();
-    for (let e of this._fullImageCache.getValues()) e?.dispose();
+    for (let fullImage of this._fullImageCache.getValues()) fullImage?.dispose();
     this._fullImageCache.dispose();
     this._fullImageCache = new HabboMap();
     this._fullImageTopCropYCache.dispose();

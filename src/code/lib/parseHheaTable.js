@@ -1,25 +1,25 @@
 var ___tr = { parse: parseHeadTable, make: makeHeadTable };
-function parseHheaTable(i, e) {
-  var t = {};
-  var r = new opentypeParse.Parser(i, e);
-  t.version = r.parseVersion();
-  t.ascender = r.parseShort();
-  t.descender = r.parseShort();
-  t.lineGap = r.parseShort();
-  t.advanceWidthMax = r.parseUShort();
-  t.minLeftSideBearing = r.parseShort();
-  t.minRightSideBearing = r.parseShort();
-  t.xMaxExtent = r.parseShort();
-  t.caretSlopeRise = r.parseShort();
-  t.caretSlopeRun = r.parseShort();
-  t.caretOffset = r.parseShort();
-  r.relativeOffset += 8;
-  t.metricDataFormat = r.parseShort();
-  t.numberOfHMetrics = r.parseUShort();
-  return t;
+function parseHheaTable(data, start) {
+  var hhea = {};
+  var parser = new opentypeParse.Parser(data, start);
+  hhea.version = parser.parseVersion();
+  hhea.ascender = parser.parseShort();
+  hhea.descender = parser.parseShort();
+  hhea.lineGap = parser.parseShort();
+  hhea.advanceWidthMax = parser.parseUShort();
+  hhea.minLeftSideBearing = parser.parseShort();
+  hhea.minRightSideBearing = parser.parseShort();
+  hhea.xMaxExtent = parser.parseShort();
+  hhea.caretSlopeRise = parser.parseShort();
+  hhea.caretSlopeRun = parser.parseShort();
+  hhea.caretOffset = parser.parseShort();
+  parser.relativeOffset += 8;
+  hhea.metricDataFormat = parser.parseShort();
+  hhea.numberOfHMetrics = parser.parseUShort();
+  return hhea;
 }
 __name(parseHheaTable, "parseHheaTable");
-function makeHheaTable(i) {
+function makeHheaTable(options) {
   return new table.Table(
     "hhea",
     [
@@ -41,7 +41,7 @@ function makeHheaTable(i) {
       { name: "metricDataFormat", type: "SHORT", value: 0 },
       { name: "numberOfHMetrics", type: "USHORT", value: 0 },
     ],
-    i,
+    options,
   );
 }
 __name(makeHheaTable, "makeHheaTable");

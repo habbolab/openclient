@@ -6,8 +6,8 @@ var IssueCategoryNames = class {
   static setLocalizationManager(localizations) {
     this._localizations = localizations;
   }
-  static getSourceName(e) {
-    switch (e) {
+  static getSourceName(categoryId) {
+    switch (categoryId) {
       case 1:
       case 2:
         return "Normal";
@@ -39,12 +39,12 @@ var IssueCategoryNames = class {
         return "Unknown";
     }
   }
-  static getCategoryName(e) {
+  static getCategoryName(categoryId) {
     if (this._localizations != null) {
-      let localization = this._localizations.getLocalization(`help.cfh.topic.${e}`);
+      let localization = this._localizations.getLocalization(`help.cfh.topic.${categoryId}`);
       if (!StringUtil.isEmpty(localization)) return localization;
     }
-    switch (e) {
+    switch (categoryId) {
       case 0:
         return "Automatic";
       case 101:

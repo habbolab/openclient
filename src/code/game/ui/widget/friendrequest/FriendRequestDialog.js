@@ -58,9 +58,9 @@ var FriendRequestDialog = class {
     this._window.procedure = this.windowEventHandler;
     this._window.visible = false;
   }
-  windowEventHandler = __name((e) => {
-    if (e != null)
-      switch (e.type) {
+  windowEventHandler = __name((event) => {
+    if (event != null)
+      switch (event.type) {
         case WindowMouseEvent.OVER:
           this._isMouseOver = true;
           break;
@@ -76,9 +76,9 @@ var FriendRequestDialog = class {
           break;
       }
   }, "windowEventHandler");
-  setImageAsset(bitmapWrapperController, t) {
+  setImageAsset(bitmapWrapperController, assetName) {
     if (bitmapWrapperController == null || this._widget?.assets == null) return;
-    let content = this._widget.assets.getAssetByName(t)?.content;
+    let content = this._widget.assets.getAssetByName(assetName)?.content;
     if (content != null) {
       bitmapWrapperController.bitmap?.dispose();
       bitmapWrapperController.bitmap = new BitmapData(
@@ -99,24 +99,27 @@ var FriendRequestDialog = class {
       this._window.activate();
     }
   }
-  set targetRect(e) {
-    if (e == null) {
+  set targetRect(rectangle) {
+    if (rectangle == null) {
       this._widget?.ignoreRequest(this._requestId);
       return;
     }
     if (this._isMouseOver || this._friendRequestDialogIsMouseDown) return;
-    let t = true;
+    let windowExisted = true;
     if (this._window == null) {
       this.createWindow();
-      t = false;
+      windowExisted = false;
     }
     if (this._window == null) return;
-    let flashPoint = new FlashPoint(e.left + e.width / 2 - this._window.width / 2, e.top - this._window.height + 10);
-    let a = FlashPoint.distance(this._window.position, flashPoint);
-    if (t && a > 5) {
-      let s = FlashPoint.interpolate(this._window.position, flashPoint, 0.5);
-      this._window.x = s.x;
-      this._window.y = s.y;
+    let flashPoint = new FlashPoint(
+      rectangle.left + rectangle.width / 2 - this._window.width / 2,
+      rectangle.top - this._window.height + 10,
+    );
+    let distance = FlashPoint.distance(this._window.position, flashPoint);
+    if (windowExisted && distance > 5) {
+      let position = FlashPoint.interpolate(this._window.position, flashPoint, 0.5);
+      this._window.x = position.x;
+      this._window.y = position.y;
     } else {
       this._window.x = flashPoint.x;
       this._window.y = flashPoint.y;
@@ -129,55 +132,55 @@ var FriendRequestDialog = class {
       this._wasDeactivated = false;
     }
   }
-  onDeactivated = __name((e) => {
+  onDeactivated = __name((event) => {
     this._wasDeactivated = true;
   }, "onDeactivated");
-  onClose = __name((e) => {
+  onClose = __name((event) => {
     this._widget?.ignoreRequest(this._requestId);
   }, "onClose");
-  onAccept = __name((e) => {
+  onAccept = __name((event) => {
     this._widget?.acceptRequest(this._requestId);
   }, "onAccept");
-  onDecline = __name((e) => {
+  onDecline = __name((event) => {
     this._widget?.declineRequest(this._requestId);
   }, "onDecline");
-  onProfile = __name((e) => {
+  onProfile = __name((event) => {
     if (this._window == null || this._widget == null) return;
-    let t;
-    if (e.type === WindowMouseEvent.CLICK) {
+    let textWindow;
+    if (event.type === WindowMouseEvent.CLICK) {
       this._widget.showProfile(this._userId, "instantFriendRequest_name");
     }
-    if (e.type === WindowMouseEvent.OVER) {
-      t = this._window.findChildByName("text");
-      if (t != null) {
-        t.underline = true;
+    if (event.type === WindowMouseEvent.OVER) {
+      textWindow = this._window.findChildByName("text");
+      if (textWindow != null) {
+        textWindow.underline = true;
       }
     }
-    if (e.type === WindowMouseEvent.OUT) {
-      t = this._window.findChildByName("text");
-      if (t != null) {
-        t.underline = false;
+    if (event.type === WindowMouseEvent.OUT) {
+      textWindow = this._window.findChildByName("text");
+      if (textWindow != null) {
+        textWindow.underline = false;
       }
     }
   }, "onProfile");
-  onProfileIcon = __name((e) => {
+  onProfileIcon = __name((event) => {
     if (this._window == null || this._widget == null) return;
-    let t;
-    if (e.type === WindowMouseEvent.CLICK) {
+    let iconWindow;
+    if (event.type === WindowMouseEvent.CLICK) {
       this._widget.showProfile(this._userId, "instantFriendRequest_icon");
     }
-    if (e.type === WindowMouseEvent.OVER) {
-      t = this._window.findChildByName("profile_icon");
-      if (t != null) {
-        t.style = 22;
-        t.invalidate();
+    if (event.type === WindowMouseEvent.OVER) {
+      iconWindow = this._window.findChildByName("profile_icon");
+      if (iconWindow != null) {
+        iconWindow.style = 22;
+        iconWindow.invalidate();
       }
     }
-    if (e.type === WindowMouseEvent.OUT) {
-      t = this._window.findChildByName("profile_icon");
-      if (t != null) {
-        t.style = 21;
-        t.invalidate();
+    if (event.type === WindowMouseEvent.OUT) {
+      iconWindow = this._window.findChildByName("profile_icon");
+      if (iconWindow != null) {
+        iconWindow.style = 21;
+        iconWindow.invalidate();
       }
     }
   }, "onProfileIcon");

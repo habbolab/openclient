@@ -7,14 +7,17 @@ var WiredTransactionDetailsController = class extends Component {
   _messageEvents;
   _view = null;
   _details = null;
-  constructor(roomEvents, t, r = 0, assetLibraryCollection = null) {
-    super(t, r, assetLibraryCollection);
+  constructor(roomEvents, context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
     this._roomEvents = roomEvents;
     this._messageEvents = [new WiredTransactionLogDetailsMessageEvent((event) => this.onTransactionDetails(event))];
-    for (let s of this._messageEvents) this.addMessageEvent(s);
+    for (let messageEvent of this._messageEvents) this.addMessageEvent(messageEvent);
   }
   get dependencies() {
-    let e = __name((t) => this.roomEventHandler(t), "roomEventHandlerCallback");
+    let roomEventCallback = __name(
+      (roomEngineEvent) => this.roomEventHandler(roomEngineEvent),
+      "roomEventHandlerCallback",
+    );
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
@@ -38,7 +41,7 @@ var WiredTransactionDetailsController = class extends Component {
           this._roomEngine = roomEngine;
         },
         false,
-        [{ type: RoomEngineEvent.ROOM_DISPOSED, callback: e }],
+        [{ type: RoomEngineEvent.ROOM_DISPOSED, callback: roomEventCallback }],
       ),
     ]);
   }
@@ -70,7 +73,7 @@ var WiredTransactionDetailsController = class extends Component {
     if (!this._previewerDisposed) {
       this._view?.dispose();
       this._view = null;
-      for (let e of this._messageEvents ?? []) this.removeMessageEvent(e);
+      for (let messageEvent of this._messageEvents ?? []) this.removeMessageEvent(messageEvent);
       this._messageEvents = null;
       this._details = null;
       this._communicationManager = null;
@@ -94,8 +97,8 @@ var WiredTransactionDetailsController = class extends Component {
       this._view.show();
     }
   }
-  roomEventHandler = __name((e) => {
-    if (this._roomEngine != null && e.type === RoomEngineEvent.ROOM_DISPOSED) {
+  roomEventHandler = __name((roomEngineEvent) => {
+    if (this._roomEngine != null && roomEngineEvent.type === RoomEngineEvent.ROOM_DISPOSED) {
       this._view?.hide();
     }
   }, "roomEventHandler");

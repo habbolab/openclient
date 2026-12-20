@@ -69,10 +69,10 @@ var UserNameReservationsMessageParser = class {
   }
   parse(wrapper) {
     let count = wrapper.readInteger();
-    let r = [];
+    let reservations = [];
     for (let i = 0; i < count; i++)
-      r.push({ reservedNameId: wrapper.readInteger(), reservedName: wrapper.readString() });
-    this._reservations = r;
+      reservations.push({ reservedNameId: wrapper.readInteger(), reservedName: wrapper.readString() });
+    this._reservations = reservations;
     return true;
   }
 };

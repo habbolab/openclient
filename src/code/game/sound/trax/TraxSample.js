@@ -20,10 +20,10 @@ var TraxSample = class TraxSample extends TraxSampleData {
   get disposed() {
     return this._disposed;
   }
-  constructor(e, t, r = TraxSample.SAMPLE_FREQUENCY_44KHZ, a = TraxSample.SAMPLE_SCALE_16BIT) {
-    super(t);
-    let s = 65536;
-    switch (r) {
+  constructor(byteArray, id, frequency = TraxSample.SAMPLE_FREQUENCY_44KHZ, scale = TraxSample.SAMPLE_SCALE_16BIT) {
+    super(id);
+    let valueRange = 65536;
+    switch (frequency) {
       case TraxSample.SAMPLE_FREQUENCY_22KHZ:
         this._sampleRepeats = 2;
         break;
@@ -34,48 +34,48 @@ var TraxSample = class TraxSample extends TraxSampleData {
         this._sampleRepeats = 1;
         break;
     }
-    switch (a) {
+    switch (scale) {
       case TraxSample.SAMPLE_SCALE_8BIT:
         this._samplesPerValue = 4;
-        s = 256;
+        valueRange = 256;
         break;
       default:
         this._samplesPerValue = 2;
-        s = 65536;
+        valueRange = 65536;
         break;
     }
-    let o = this._samplesPerValue * this._sampleRepeats;
-    let d = Math.floor(e.length / 8);
-    d = Math.floor(d / o) * o;
-    this._sampleData = new Int32Array(d / o);
-    let c = 1 / (Number(s) / 2);
-    e.position = 0;
-    let f = 0;
-    let l = d / this._sampleRepeats;
-    for (let i = 0; i < l; i++) {
-      let _ = e.readFloat();
-      e.readFloat();
+    let samplesPerEntry = this._samplesPerValue * this._sampleRepeats;
+    let sampleCount = Math.floor(byteArray.length / 8);
+    sampleCount = Math.floor(sampleCount / samplesPerEntry) * samplesPerEntry;
+    this._sampleData = new Int32Array(sampleCount / samplesPerEntry);
+    let quantStep = 1 / (Number(valueRange) / 2);
+    byteArray.position = 0;
+    let packed = 0;
+    let frameCount = sampleCount / this._sampleRepeats;
+    for (let i = 0; i < frameCount; i++) {
+      let value = byteArray.readFloat();
+      byteArray.readFloat();
       for (let j = 2; j <= this._sampleRepeats; j++) {
-        let m = e.readFloat();
-        e.readFloat();
-        let v = Number(j);
-        _ = (_ * (v - 1)) / v + Number(m) / v;
+        let nextValue = byteArray.readFloat();
+        byteArray.readFloat();
+        let divisor = Number(j);
+        value = (value * (divisor - 1)) / divisor + Number(nextValue) / divisor;
       }
-      if (i >= l - 1 - TraxSample.FADEOUT_LENGTH) {
-        _ *= (l - i - 1) / Number(TraxSample.FADEOUT_LENGTH);
+      if (i >= frameCount - 1 - TraxSample.FADEOUT_LENGTH) {
+        value *= (frameCount - i - 1) / Number(TraxSample.FADEOUT_LENGTH);
       }
-      let u = Math.trunc((_ + 1) / c);
-      if (u < 0) {
-        u = 0;
+      let quantized = Math.trunc((value + 1) / quantStep);
+      if (quantized < 0) {
+        quantized = 0;
       } else {
-        if (u >= s) {
-          u = s - 1;
+        if (quantized >= valueRange) {
+          quantized = valueRange - 1;
         }
       }
-      f = (Math.imul(f, s) + u) | 0;
+      packed = (Math.imul(packed, valueRange) + quantized) | 0;
       if (i % this._samplesPerValue === this._samplesPerValue - 1) {
-        this._sampleData[Math.floor(i / this._samplesPerValue)] = f;
-        f = 0;
+        this._sampleData[Math.floor(i / this._samplesPerValue)] = packed;
+        packed = 0;
       }
     }
   }
@@ -94,7 +94,7 @@ var TraxSample = class TraxSample extends TraxSampleData {
       this._usageTimeStamp = usageTimeStamp;
     }
   }
-  isUsedFromSong(e) {
-    return this._usedInSongs?.includes(e) ?? false;
+  isUsedFromSong(songId) {
+    return this._usedInSongs?.includes(songId) ?? false;
   }
 };

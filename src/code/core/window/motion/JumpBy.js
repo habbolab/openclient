@@ -8,11 +8,11 @@ var JumpBy = class extends Interval {
   _deltaY;
   _height;
   _numJumps;
-  constructor(windowModel, t, deltaX, deltaY, s, numJumps) {
-    super(windowModel, t);
+  constructor(windowModel, duration, deltaX, deltaY, height, numJumps) {
+    super(windowModel, duration);
     this._deltaX = deltaX;
     this._deltaY = deltaY;
-    this._height = -s;
+    this._height = -height;
     this._numJumps = numJumps;
   }
   start() {
@@ -22,12 +22,14 @@ var JumpBy = class extends Interval {
       this._initialY = this.target.y;
     }
   }
-  update(e) {
-    super.update(e);
+  update(progress) {
+    super.update(progress);
     if (this.target) {
-      this.target.x = this._initialX + this._deltaX * e;
+      this.target.x = this._initialX + this._deltaX * progress;
       this.target.y =
-        this._initialY + this._height * Math.abs(Math.sin(e * Math.PI * this._numJumps)) + this._deltaY * e;
+        this._initialY +
+        this._height * Math.abs(Math.sin(progress * Math.PI * this._numJumps)) +
+        this._deltaY * progress;
     }
   }
 };

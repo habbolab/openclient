@@ -1,21 +1,21 @@
-function checkChildrenDidChange(i, e) {
+function checkChildrenDidChange(i, cache) {
   let children = i.children;
   for (let i = 0; i < children.length; i++) {
-    let a = children[i];
-    let uid = a.uid;
-    let o = ((a._didViewChangeTick & 65535) << 16) | (a._didContainerChangeTick & 65535);
-    let index = e.index;
-    if (e.data[index] !== uid || e.data[index + 1] !== o) {
-      e.data[e.index] = uid;
-      e.data[e.index + 1] = o;
-      e.didChange = true;
+    let child = children[i];
+    let uid = child.uid;
+    let changeTick = ((child._didViewChangeTick & 65535) << 16) | (child._didContainerChangeTick & 65535);
+    let index = cache.index;
+    if (cache.data[index] !== uid || cache.data[index + 1] !== changeTick) {
+      cache.data[cache.index] = uid;
+      cache.data[cache.index + 1] = changeTick;
+      cache.didChange = true;
     }
-    e.index = index + 2;
-    if (a.children.length) {
-      checkChildrenDidChange(a, e);
+    cache.index = index + 2;
+    if (child.children.length) {
+      checkChildrenDidChange(child, cache);
     }
   }
-  return e.didChange;
+  return cache.didChange;
 }
 var initCheckChildrenDidChange = __esm(() => {
   "use strict";

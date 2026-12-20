@@ -34,26 +34,26 @@ var MonsterPlantSeedConfirmationView = class MonsterPlantSeedConfirmationView {
       this._widget = null;
     }
   }
-  open(e) {
+  open(objectId) {
     let roomId = this._widget?.handler.roomSession?.roomId ?? 0;
     let roomObject = this._widget?.handler.roomEngine?.getRoomObject(
       roomId,
-      e,
+      objectId,
       RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
     );
     if (roomObject != null) {
       this._furnitureData = this._widget?.handler.getFurniData(roomObject) ?? null;
       this._requestObjectId = roomObject.getId();
     }
-    let a = MonsterPlantSeedConfirmationView.PRODUCT_PAGE_UKNOWN;
+    let productPage = MonsterPlantSeedConfirmationView.PRODUCT_PAGE_UKNOWN;
     switch (this._furnitureData?.category) {
       case FurniCategory.MONSTERPLANT_SEED:
-        a = MonsterPlantSeedConfirmationView.PRODUCT_PAGE_SEED;
+        productPage = MonsterPlantSeedConfirmationView.PRODUCT_PAGE_SEED;
         break;
       default:
         break;
     }
-    this.setWindowContent(a);
+    this.setWindowContent(productPage);
     if (this._window != null) {
       this._window.visible = true;
     }
@@ -63,17 +63,17 @@ var MonsterPlantSeedConfirmationView = class MonsterPlantSeedConfirmationView {
       this._window.visible = false;
     }
   }
-  imageReady(e, bitmapData) {
-    if (!this.disposed && this._previewCallbackId === e) {
+  imageReady(callbackId, bitmapData) {
+    if (!this.disposed && this._previewCallbackId === callbackId) {
       this.updatePreviewImage(bitmapData);
       this._previewCallbackId = 0;
     }
   }
-  imageFailed(e) {}
-  setWindowContent(e) {
+  imageFailed(callbackId) {}
+  setWindowContent(productPage) {
     if (this._widget == null || this._windowManager == null || this._assets == null || this._furnitureData == null)
       return;
-    let t = new BitmapData(10, 10);
+    let previewImage = new BitmapData(10, 10);
     this._widget.localizations?.registerParameter(
       "useproduct.widget.title.plant_seed",
       "name",
@@ -96,40 +96,40 @@ var MonsterPlantSeedConfirmationView = class MonsterPlantSeedConfirmationView {
       if (window.content.numChildren > 0) {
         window.content.removeChildAt(0);
       }
-      let window2 = this.createWindow(e);
+      let window2 = this.createWindow(productPage);
       if (window2 != null) {
         window.content.addChild(window2);
       }
     }
-    switch (e) {
+    switch (productPage) {
       case MonsterPlantSeedConfirmationView.PRODUCT_PAGE_SEED:
         this.addClickListener(MonsterPlantSeedConfirmationView.ELEM_SAVE_BUTTON);
         this.addClickListener(MonsterPlantSeedConfirmationView.ELEM_CANCEL);
-        t = this.resolvePreviewImage(this._furnitureData) ?? t;
+        previewImage = this.resolvePreviewImage(this._furnitureData) ?? previewImage;
         break;
       default:
-        throw new Error(`Invalid type for use product confirmation content apply: ${e}`);
+        throw new Error(`Invalid type for use product confirmation content apply: ${productPage}`);
     }
-    this.updatePreviewImage(t);
+    this.updatePreviewImage(previewImage);
     this._window?.invalidate();
   }
-  createWindow(e) {
-    let t = null;
-    switch (e) {
+  createWindow(productPage) {
+    let assetName = null;
+    switch (productPage) {
       case MonsterPlantSeedConfirmationView.PRODUCT_PAGE_SEED:
-        t = "use_product_controller_plant_seed_xml";
+        assetName = "use_product_controller_plant_seed_xml";
         break;
       default:
-        throw new Error(`Invalid type for view content creation: ${e}`);
+        throw new Error(`Invalid type for view content creation: ${productPage}`);
     }
-    let content = this._assets?.getAssetByName(t)?.content;
+    let content = this._assets?.getAssetByName(assetName)?.content;
     return content == null ? null : this._windowManager?.buildFromXML(content);
   }
   resolvePreviewImage(furnitureData) {
-    let t = null;
+    let imageResult = null;
     switch (furnitureData.category) {
       case FurniCategory.MONSTERPLANT_SEED:
-        t =
+        imageResult =
           this._widget?.handler.roomEngine?.getFurnitureImage(
             this._furnitureData?.id ?? 0,
             new Vector3d(90, 0, 0),
@@ -145,7 +145,7 @@ var MonsterPlantSeedConfirmationView = class MonsterPlantSeedConfirmationView {
       default:
         break;
     }
-    return t != null ? ((this._previewCallbackId = t.id), t.data) : null;
+    return imageResult != null ? ((this._previewCallbackId = imageResult.id), imageResult.data) : null;
   }
   updatePreviewImage(bitmapData) {
     if (!(this._window == null || bitmapData == null)) {
@@ -153,9 +153,9 @@ var MonsterPlantSeedConfirmationView = class MonsterPlantSeedConfirmationView {
       this.setPreviewImage("preview_image");
     }
   }
-  setPreviewImage(e) {
+  setPreviewImage(elementName) {
     if (this._window == null || this._assets == null) return;
-    let childByName = this._window.findChildByName(e);
+    let childByName = this._window.findChildByName(elementName);
     if (childByName == null) return;
     let assetByName = this._assets.getAssetByName(childByName.bitmapAssetName);
     if (assetByName != null) {
@@ -163,11 +163,11 @@ var MonsterPlantSeedConfirmationView = class MonsterPlantSeedConfirmationView {
       childByName.bitmap = assetByName.content;
     }
   }
-  addClickListener(e) {
-    this._window?.findChildByName(e)?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
+  addClickListener(elementName) {
+    this._window?.findChildByName(elementName)?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
   }
-  onMouseClick = __name((e) => {
-    switch (e.target?.name) {
+  onMouseClick = __name((event) => {
+    switch (event.target?.name) {
       case MonsterPlantSeedConfirmationView.ELEM_CLOSE_BUTTON:
       case MonsterPlantSeedConfirmationView.ELEM_CANCEL:
       case MonsterPlantSeedConfirmationView.ELEM_OK_BUTTON:

@@ -22,24 +22,29 @@ var CinematicSpeechView = class CinematicSpeechView {
   _r40e51d74e4b664 = false;
   _r8a58d3512b232d = null;
   _r2b1c7a1717e3fb = false;
-  static obtain(e, t, r) {
-    let a = this.POOL.pop() ?? new CinematicSpeechView(t, r);
-    a._active = true;
-    a._window.visible = false;
-    a._window.blend = 0;
-    e.addChild(a._window);
-    return a;
+  static obtain(container, assets, windowManager) {
+    let view = this.POOL.pop() ?? new CinematicSpeechView(assets, windowManager);
+    view._active = true;
+    view._window.visible = false;
+    view._window.blend = 0;
+    container.addChild(view._window);
+    return view;
   }
-  constructor(e, t) {
-    let content = e.getAssetByName("cinematic_speech_xml")?.content;
+  constructor(assets, windowManager) {
+    let content = assets.getAssetByName("cinematic_speech_xml")?.content;
     if (!(content instanceof xmlFactory)) throw new Error("Missing cinematic speech layout");
-    this._window = t.buildFromXML(content);
+    this._window = windowManager.buildFromXML(content);
     this._frame.mouseEnabled = false;
     this._frame.mouseChildren = false;
     this.frame.setDisplayObject(this._frame);
     this.furni.disposesBitmap = true;
-    this._window.procedure = (a) => {
-      if (a instanceof WindowEvent && a.type === WindowMouseEvent.CLICK && this._active && this.nextButton.visible) {
+    this._window.procedure = (event) => {
+      if (
+        event instanceof WindowEvent &&
+        event.type === WindowMouseEvent.CLICK &&
+        this._active &&
+        this.nextButton.visible
+      ) {
         this._r8a58d3512b232d?.();
       }
     };
@@ -65,42 +70,42 @@ var CinematicSpeechView = class CinematicSpeechView {
       CinematicSpeechView.POOL.push(this);
     }
   }
-  _r0bc6dd91242ca9(e) {
-    this._rc59366072187b7.text = e.name;
-    this.avatar.visible = e.type !== RoomObjectTypeEnum.OBJECT_TYPE_PET;
+  _r0bc6dd91242ca9(userData) {
+    this._rc59366072187b7.text = userData.name;
+    this.avatar.visible = userData.type !== RoomObjectTypeEnum.OBJECT_TYPE_PET;
     this.pet.visible = !this.avatar.visible;
     this.furni.visible = false;
     this._pendingImageId = -1;
     if (this.pet.visible) {
-      this.pet.widget.figure = e.figure;
+      this.pet.widget.figure = userData.figure;
     } else {
-      this.avatar.widget.figure = e.figure;
+      this.avatar.widget.figure = userData.figure;
     }
   }
-  _rb698bfd61f085b(e, t, r, a, s) {
-    this._rc59366072187b7.text = e;
+  _rb698bfd61f085b(name, roomEngine, roomId, objectId, objectCategory) {
+    this._rc59366072187b7.text = name;
     this.avatar.visible = this.pet.visible = false;
     this.furni.visible = true;
     this.furni.bitmap = null;
-    let roomObjectImage = t.getRoomObjectImage(r, a, s, new Vector3d(), 1, this);
+    let roomObjectImage = roomEngine.getRoomObjectImage(roomId, objectId, objectCategory, new Vector3d(), 1, this);
     this._pendingImageId = roomObjectImage?.id ?? -1;
     if (roomObjectImage?.data) {
       this.furni.bitmap = roomObjectImage.data;
     }
   }
-  imageReady(e, t) {
-    if (this._active && e === this._pendingImageId) {
-      this.furni.bitmap = t;
+  imageReady(imageId, bitmap) {
+    if (this._active && imageId === this._pendingImageId) {
+      this.furni.bitmap = bitmap;
     } else {
-      t.dispose();
+      bitmap.dispose();
     }
   }
-  imageFailed(e) {}
-  setText(e) {
-    let t = e.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-    this._rc4d8c361f72507 = ChatMarkup.hasTableTabMarkup(t);
+  imageFailed(imageId) {}
+  setText(text) {
+    let escaped = text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    this._rc4d8c361f72507 = ChatMarkup.hasTableTabMarkup(escaped);
     this._r6f74c290a21fd0 = ChatMarkup.applyColourToChat(
-      ChatMarkup.applyToElements(t, CinematicSpeechView._r7070969bdaa1df, this._rc4d8c361f72507),
+      ChatMarkup.applyToElements(escaped, CinematicSpeechView._r7070969bdaa1df, this._rc4d8c361f72507),
       CinematicSpeechView._r7070969bdaa1df,
     );
     this.characters_ = this._r9aefcbb5a25840 = -1;
@@ -123,11 +128,11 @@ var CinematicSpeechView = class CinematicSpeechView {
   get text() {
     return this._text;
   }
-  _rbbb391cb83d563(e) {
+  _rbbb391cb83d563(fontSize) {
     let r3e7a72a697656e = this._r3e7a72a697656e;
     let textField = r3e7a72a697656e.textField;
     let defaultTextFormat = r3e7a72a697656e.defaultTextFormat;
-    defaultTextFormat.size = e;
+    defaultTextFormat.size = fontSize;
     defaultTextFormat.tabStops = [];
     ChatTabLayout.apply(
       textField,
@@ -135,45 +140,47 @@ var CinematicSpeechView = class CinematicSpeechView {
       defaultTextFormat,
       null,
       textField.width,
-      e / 20,
+      fontSize / 20,
       this._rc4d8c361f72507,
     );
     this._r13014e74706b6a = textField.htmlText;
     this._text = textField.text;
     r3e7a72a697656e.htmlText = this._r13014e74706b6a;
   }
-  measure(e) {
-    if (this._r9aefcbb5a25840 === e.width && this._r4aaaf6682714d8 === e.height) return;
-    this._r9aefcbb5a25840 = e.width;
-    this._r4aaaf6682714d8 = e.height;
-    let t = Math.min(420, e.width);
-    let r = this._r40e51d74e4b664 ? 28 : 0;
-    this._window.width = t;
+  measure(viewport) {
+    if (this._r9aefcbb5a25840 === viewport.width && this._r4aaaf6682714d8 === viewport.height) return;
+    this._r9aefcbb5a25840 = viewport.width;
+    this._r4aaaf6682714d8 = viewport.height;
+    let windowWidth = Math.min(420, viewport.width);
+    let buttonRowHeight = this._r40e51d74e4b664 ? 28 : 0;
+    this._window.width = windowWidth;
     this._r3e7a72a697656e.x = this._r2b1c7a1717e3fb ? 22 : 88;
-    this._r3e7a72a697656e.width = Math.max(40, t - 110);
+    this._r3e7a72a697656e.width = Math.max(40, windowWidth - 110);
     this._rbbb391cb83d563(20);
-    if (this._r3e7a72a697656e.textHeight + 76 + r > e.height && t < e.width) {
-      t = Math.min(560, e.width);
-      this._window.width = t;
-      this._r3e7a72a697656e.width = t - 110;
+    if (this._r3e7a72a697656e.textHeight + 76 + buttonRowHeight > viewport.height && windowWidth < viewport.width) {
+      windowWidth = Math.min(560, viewport.width);
+      this._window.width = windowWidth;
+      this._r3e7a72a697656e.width = windowWidth - 110;
       this._rbbb391cb83d563(20);
     }
-    for (let a = 19; a >= 14 && this._r3e7a72a697656e.textHeight + 76 + r > e.height; a--) this._rbbb391cb83d563(a);
+    for (let a = 19; a >= 14 && this._r3e7a72a697656e.textHeight + 76 + buttonRowHeight > viewport.height; a--)
+      this._rbbb391cb83d563(a);
     this._rd26cdeb6cd7d21 = [0];
     for (let a of this._r13014e74706b6a.matchAll(/<[^>]+>|&(?:amp|lt|gt);|[\s\S]/g))
       if (!a[0].startsWith("<")) {
         this._rd26cdeb6cd7d21.push(a.index + a[0].length);
       }
     this._r3e7a72a697656e.height = Math.ceil(this._r3e7a72a697656e.textHeight) + 6;
-    this._r836348acd2ae72 = Math.max(100, this._r3e7a72a697656e.y + this._r3e7a72a697656e.height + 18) + r;
+    this._r836348acd2ae72 =
+      Math.max(100, this._r3e7a72a697656e.y + this._r3e7a72a697656e.height + 18) + buttonRowHeight;
     this._window.height = this._r836348acd2ae72 + 14;
     this.nextButton.width = Math.max(60, this._r82e4fc8f9c1962.textWidth + 12);
     this._r82e4fc8f9c1962.width = this.nextButton.width;
-    this.nextButton.x = t - this.nextButton.width - 22;
+    this.nextButton.x = windowWidth - this.nextButton.width - 22;
     this.nextButton.y = this._r836348acd2ae72 - 36;
-    this._rc59366072187b7.width = t - 44;
-    this.portrait.x = this._r2b1c7a1717e3fb ? t - this.portrait.width - 16 : 16;
-    this.portrait.y = 34 + Math.max(0, (this._r836348acd2ae72 - r - 52 - this.portrait.height) / 2);
+    this._rc59366072187b7.width = windowWidth - 44;
+    this.portrait.x = this._r2b1c7a1717e3fb ? windowWidth - this.portrait.width - 16 : 16;
+    this.portrait.y = 34 + Math.max(0, (this._r836348acd2ae72 - buttonRowHeight - 52 - this.portrait.height) / 2);
     this.frame.width = this._window.width;
     this.frame.height = this._window.height;
     this.characters_ = -1;
@@ -200,20 +207,20 @@ var CinematicSpeechView = class CinematicSpeechView {
   hide() {
     this._window.visible = false;
   }
-  render(e, t, r) {
-    this._window.x = Math.round(e.x);
-    this._window.y = Math.round(e.y + (1 - r) * 5);
-    this._window.blend = r;
-    this._window.visible = r > 0;
-    let a = Math.round(Math.max(24, Math.min(this.width - 24, t.x - this._window.x)));
-    let s = t.y < e.y + this.height / 2;
-    let o = Math.min(this._rc59366072187b7.textWidth + 22, this.width - 26);
-    let d = this._r2b1c7a1717e3fb ? this.width - o - 12 : 12;
-    this._rc59366072187b7.width = Math.min(o, this.width - 44);
-    this._rc59366072187b7.x = d + 10;
-    let c = [this.width, this.height, a, s, o].join(":");
-    if (c === this._ra4b4dcb3e9af1c) return;
-    this._ra4b4dcb3e9af1c = c;
+  render(position, anchor, blend) {
+    this._window.x = Math.round(position.x);
+    this._window.y = Math.round(position.y + (1 - blend) * 5);
+    this._window.blend = blend;
+    this._window.visible = blend > 0;
+    let pointerX = Math.round(Math.max(24, Math.min(this.width - 24, anchor.x - this._window.x)));
+    let pointerAbove = anchor.y < position.y + this.height / 2;
+    let nameWidth = Math.min(this._rc59366072187b7.textWidth + 22, this.width - 26);
+    let nameX = this._r2b1c7a1717e3fb ? this.width - nameWidth - 12 : 12;
+    this._rc59366072187b7.width = Math.min(nameWidth, this.width - 44);
+    this._rc59366072187b7.x = nameX + 10;
+    let cacheKey = [this.width, this.height, pointerX, pointerAbove, nameWidth].join(":");
+    if (cacheKey === this._ra4b4dcb3e9af1c) return;
+    this._ra4b4dcb3e9af1c = cacheKey;
     let graphics = this._frame.graphics;
     graphics.clear();
     graphics.beginFill(0, 0.22);
@@ -225,26 +232,26 @@ var CinematicSpeechView = class CinematicSpeechView {
     graphics.beginFill(CinematicSpeechView._rdf7e822b7217a1);
     CinematicSpeechView._r3cc844691fe058(graphics, 2, 24, this.width - 7, this._r836348acd2ae72 - 26);
     graphics.endFill();
-    let l = s ? 24 : this._r836348acd2ae72 - 2;
+    let pointerY = pointerAbove ? 24 : this._r836348acd2ae72 - 2;
     graphics.beginFill(CinematicSpeechView._r7070969bdaa1df);
-    CinematicSpeechView._rbf85c6c96bd8ea(graphics, a, l, 11, s);
+    CinematicSpeechView._rbf85c6c96bd8ea(graphics, pointerX, pointerY, 11, pointerAbove);
     graphics.endFill();
     graphics.beginFill(CinematicSpeechView._rdf7e822b7217a1);
-    CinematicSpeechView._rbf85c6c96bd8ea(graphics, a, l, 8, s);
+    CinematicSpeechView._rbf85c6c96bd8ea(graphics, pointerX, pointerY, 8, pointerAbove);
     graphics.endFill();
     graphics.beginFill(CinematicSpeechView._r7070969bdaa1df);
-    CinematicSpeechView._r3cc844691fe058(graphics, d, 0, o, 28);
+    CinematicSpeechView._r3cc844691fe058(graphics, nameX, 0, nameWidth, 28);
     graphics.endFill();
   }
-  static _rbf85c6c96bd8ea(e, t, r, a, s) {
-    for (let i = 0; i < a; i++) e.drawRect(t - a + i, r + (s ? -i - 1 : i), (a - i) * 2, 1);
+  static _rbf85c6c96bd8ea(graphics, x, y, size, pointsUp) {
+    for (let i = 0; i < size; i++) graphics.drawRect(x - size + i, y + (pointsUp ? -i - 1 : i), (size - i) * 2, 1);
   }
-  static _r3cc844691fe058(e, t, r, a, s) {
-    e.drawRect(t + 4, r, a - 8, 2);
-    e.drawRect(t + 2, r + 2, a - 4, 2);
-    e.drawRect(t, r + 4, a, s - 8);
-    e.drawRect(t + 2, r + s - 4, a - 4, 2);
-    e.drawRect(t + 4, r + s - 2, a - 8, 2);
+  static _r3cc844691fe058(graphics, x, y, width, height) {
+    graphics.drawRect(x + 4, y, width - 8, 2);
+    graphics.drawRect(x + 2, y + 2, width - 4, 2);
+    graphics.drawRect(x, y + 4, width, height - 8);
+    graphics.drawRect(x + 2, y + height - 4, width - 4, 2);
+    graphics.drawRect(x + 4, y + height - 2, width - 8, 2);
   }
   get nextButton() {
     return this._window.findChildByName("next");

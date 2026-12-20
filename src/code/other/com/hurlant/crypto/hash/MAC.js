@@ -13,30 +13,30 @@ var MAC = class {
     this._macBits = macBits;
     this.initMacPads();
   }
-  setPadSize(e) {}
+  setPadSize(size) {}
   getHashSize() {
     return this._macBits !== 0 ? this._macBits / 8 : (this._macHash?.getHashSize() ?? 0);
   }
-  compute(e, t) {
+  compute(key, message) {
     if (this._macHash == null) throw new Error("MAC has been disposed.");
     this.initMacPads();
     this._innerHashInput.length = 0;
     this._outerHashInput.length = 0;
     this._innerHashInput.position = 0;
     this._outerHashInput.position = 0;
-    this._innerHashInput.writeBytes(e);
+    this._innerHashInput.writeBytes(key);
     this._innerHashInput.writeBytes(this._innerPad ?? new ByteArray());
-    this._innerHashInput.writeBytes(t);
-    let r = this._macHash.hash(this._innerHashInput);
-    this._outerHashInput.writeBytes(e);
+    this._innerHashInput.writeBytes(message);
+    let innerHash = this._macHash.hash(this._innerHashInput);
+    this._outerHashInput.writeBytes(key);
     this._outerHashInput.writeBytes(this._outerPad ?? new ByteArray());
-    this._outerHashInput.writeBytes(r);
-    let a = this._macHash.hash(this._outerHashInput);
-    if (this._macBits > 0 && this._macBits < 8 * a.length) {
-      a.length = this._macBits / 8;
+    this._outerHashInput.writeBytes(innerHash);
+    let result = this._macHash.hash(this._outerHashInput);
+    if (this._macBits > 0 && this._macBits < 8 * result.length) {
+      result.length = this._macBits / 8;
     }
-    a.position = 0;
-    return a;
+    result.position = 0;
+    return result;
   }
   dispose() {
     this._macHash = null;

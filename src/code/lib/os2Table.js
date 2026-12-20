@@ -4,42 +4,42 @@ var os2Table = {
   unicodeRanges: unicodeRanges,
   getUnicodeRange: getUnicodeRange,
 };
-function parsePostTable(i, e) {
-  var t = {};
-  var r = new opentypeParse.Parser(i, e);
+function parsePostTable(data, start) {
+  var post = {};
+  var parser = new opentypeParse.Parser(data, start);
   switch (
-    ((t.version = r.parseVersion()),
-    (t.italicAngle = r.parseFixed()),
-    (t.underlinePosition = r.parseShort()),
-    (t.underlineThickness = r.parseShort()),
-    (t.isFixedPitch = r.parseULong()),
-    (t.minMemType42 = r.parseULong()),
-    (t.maxMemType42 = r.parseULong()),
-    (t.minMemType1 = r.parseULong()),
-    (t.maxMemType1 = r.parseULong()),
-    t.version)
+    ((post.version = parser.parseVersion()),
+    (post.italicAngle = parser.parseFixed()),
+    (post.underlinePosition = parser.parseShort()),
+    (post.underlineThickness = parser.parseShort()),
+    (post.isFixedPitch = parser.parseULong()),
+    (post.minMemType42 = parser.parseULong()),
+    (post.maxMemType42 = parser.parseULong()),
+    (post.minMemType1 = parser.parseULong()),
+    (post.maxMemType1 = parser.parseULong()),
+    post.version)
   ) {
     case 1:
-      t.names = standardNames.slice();
+      post.names = standardNames.slice();
       break;
     case 2:
-      t.numberOfGlyphs = r.parseUShort();
-      t.glyphNameIndex = new Array(t.numberOfGlyphs);
-      for (var a = 0; a < t.numberOfGlyphs; a++) t.glyphNameIndex[a] = r.parseUShort();
-      t.names = [];
-      for (var s = 0; s < t.numberOfGlyphs; s++)
-        if (t.glyphNameIndex[s] >= standardNames.length) {
-          var o = r.parseChar();
-          t.names.push(r.parseString(o));
+      post.numberOfGlyphs = parser.parseUShort();
+      post.glyphNameIndex = new Array(post.numberOfGlyphs);
+      for (var i = 0; i < post.numberOfGlyphs; i++) post.glyphNameIndex[i] = parser.parseUShort();
+      post.names = [];
+      for (var s = 0; s < post.numberOfGlyphs; s++)
+        if (post.glyphNameIndex[s] >= standardNames.length) {
+          var nameLength = parser.parseChar();
+          post.names.push(parser.parseString(nameLength));
         }
       break;
     case 2.5:
-      t.numberOfGlyphs = r.parseUShort();
-      t.offset = new Array(t.numberOfGlyphs);
-      for (var d = 0; d < t.numberOfGlyphs; d++) t.offset[d] = r.parseChar();
+      post.numberOfGlyphs = parser.parseUShort();
+      post.offset = new Array(post.numberOfGlyphs);
+      for (var d = 0; d < post.numberOfGlyphs; d++) post.offset[d] = parser.parseChar();
       break;
   }
-  return t;
+  return post;
 }
 __name(parsePostTable, "parsePostTable");
 function makePostTable() {

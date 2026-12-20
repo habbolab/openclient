@@ -2,14 +2,14 @@ var SingleProductContainer = class extends ProductContainer {
   static {
     __name(this, "SingleProductContainer");
   }
-  constructor(unknownIHabboCatalog1, t, catalog) {
-    super(unknownIHabboCatalog1, t, catalog);
+  constructor(unknownIHabboCatalog1, products, catalog) {
+    super(unknownIHabboCatalog1, products, catalog);
   }
   initProductIcon(roomEngine, stuffData = null) {
-    let a =
+    let iconImage =
       this.firstProduct?.initIcon(this, this, this, this.offer, this.targetIcon, stuffData, this.onPreviewImageReady) ??
       null;
-    this.setIconImage(a, true);
+    this.setIconImage(iconImage, true);
   }
   enableLimitedItemLayout() {
     let childByName = this._view?.findChildByName("unique_item_background_bitmap");
@@ -28,8 +28,8 @@ var SingleProductContainer = class extends ProductContainer {
       childByName3.visible = (this.firstProduct?.uniqueLimitedItemsLeft ?? 0) === 0;
     }
   }
-  set view(e) {
-    super.view = e;
+  set view(view) {
+    super.view = view;
     if (this.offer.product?.isUniqueLimitedItem) {
       this.enableLimitedItemLayout();
     }
@@ -40,8 +40,8 @@ var SingleProductContainer = class extends ProductContainer {
   get useWideView() {
     return this.offer instanceof Offer ? this.offer.isSingleChatStyle : false;
   }
-  onPreviewImageReady = __name((e) => {
-    let target = e.target;
+  onPreviewImageReady = __name((event) => {
+    let target = event.target;
     if (!this.disposed && this.offer.page?.viewer.catalog != null && target?.assetName != null) {
       this.catalog?.setImageFromAsset(this.targetIcon, target.assetName, null);
     }

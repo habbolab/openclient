@@ -21,8 +21,11 @@ var PetPackageFurniWidgetHandler = class {
     switch (roomWidgetMessage.type) {
       case RoomWidgetOpenPetPackageMessage.WIDGET_MESSAGE_OPEN_PET_PACKAGE: {
         if (!(roomWidgetMessage instanceof RoomWidgetOpenPetPackageMessage)) break;
-        let t = roomWidgetMessage;
-        this._container?.roomSession?.sendOpenPetPackageMessage(t.objectId, t.name);
+        let openPetPackageMessage = roomWidgetMessage;
+        this._container?.roomSession?.sendOpenPetPackageMessage(
+          openPetPackageMessage.objectId,
+          openPetPackageMessage.name,
+        );
         break;
       }
     }
@@ -41,7 +44,7 @@ var PetPackageFurniWidgetHandler = class {
           let t = event;
           this._objectId = t.objectId;
           let petImage = this.getPetImage(t.figureData);
-          let a = t.figureData == null ? -1 : t.figureData.typeId;
+          let petTypeId = t.figureData == null ? -1 : t.figureData.typeId;
           this._container.events.dispatchEvent?.(
             new RoomWidgetPetPackageUpdateEvent(
               RoomWidgetPetPackageUpdateEvent.OPEN_PET_PACKAGE_REQUESTED,
@@ -49,7 +52,7 @@ var PetPackageFurniWidgetHandler = class {
               petImage,
               -1,
               null,
-              a,
+              petTypeId,
             ),
           );
           break;
@@ -92,12 +95,12 @@ var PetPackageFurniWidgetHandler = class {
   imageFailed(e) {}
   getPetImage(petFigureData) {
     if (petFigureData == null) return null;
-    let t = Number.parseInt(petFigureData.color, 16);
+    let petColor = Number.parseInt(petFigureData.color, 16);
     return (
       this._container?.roomEngine?.getPetImage(
         petFigureData.typeId,
         petFigureData.paletteId,
-        t,
+        petColor,
         new Vector3d(90),
         64,
         this,

@@ -17,8 +17,8 @@ var WiredMenuController = class WiredMenuController extends Component {
   _wiredWhisperDisabled = false;
   _uiStyle = "volter";
   _previewerDisposed = false;
-  constructor(roomEvents, t, r = 0, assetLibraryCollection = null) {
-    super(t, r, assetLibraryCollection);
+  constructor(roomEvents, context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
     this._roomEvents = roomEvents;
     this._messageEvents = [
       new WiredPermissionsEvent((event) => this.onWiredPermissions(event)),
@@ -26,24 +26,27 @@ var WiredMenuController = class WiredMenuController extends Component {
       new YouAreControllerMessageEvent((event) => this.onControllerMessageEvent(event)),
       new WiredMenuErrorEvent((event) => this.onWiredMenuErrorEvent(event)),
     ];
-    for (let s of this._messageEvents) this.addMessageEvent(s);
+    for (let messageEvent of this._messageEvents) this.addMessageEvent(messageEvent);
     this._variableManagementOverviewController = new VariableManagementOverviewController(
       roomEvents,
-      t,
+      context,
       0,
       assetLibraryCollection,
     );
     this._variableManagementDetailController = new VariableManagementDetailController(
       roomEvents,
-      t,
+      context,
       0,
       assetLibraryCollection,
     );
-    this._roomLogListController = new WiredRoomLogListController(roomEvents, t, 0, assetLibraryCollection);
+    this._roomLogListController = new WiredRoomLogListController(roomEvents, context, 0, assetLibraryCollection);
   }
   get dependencies() {
-    let e = __name((r) => this.roomEventHandler(r), "roomEventHandlerCallback");
-    let t = __name((r) => this.roomSessionEventHandler(r), "roomSessionEventHandlerCallback");
+    let roomEventCallback = __name((event) => this.roomEventHandler(event), "roomEventHandlerCallback");
+    let roomSessionEventCallback = __name(
+      (event) => this.roomSessionEventHandler(event),
+      "roomSessionEventHandlerCallback",
+    );
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
@@ -67,10 +70,10 @@ var WiredMenuController = class WiredMenuController extends Component {
           this._roomEngine = roomEngine;
         },
         false,
-        [{ type: RoomEngineEvent.ROOM_DISPOSED, callback: e }],
+        [{ type: RoomEngineEvent.ROOM_DISPOSED, callback: roomEventCallback }],
       ),
       new ComponentDependency(new IIDHabboRoomSessionManager(), null, false, [
-        { type: RoomSessionEvent.STARTED, callback: t },
+        { type: RoomSessionEvent.STARTED, callback: roomSessionEventCallback },
       ]),
     ]);
   }
@@ -143,27 +146,27 @@ var WiredMenuController = class WiredMenuController extends Component {
   get playTestMode() {
     return this._playTestMode;
   }
-  linkReceived(e) {
+  linkReceived(link) {
     if (!this.isEnabled || !this.hasReadPermission) {
       this.windowManager.alert("${wiredmenu.invalid_room.title}", "${wiredmenu.invalid_room.desc}", 0, null);
       return;
     }
-    let t = e.split("/");
-    if (!(t.length < 2)) {
-      if (t[1] === "open") {
+    let parts = link.split("/");
+    if (!(parts.length < 2)) {
+      if (parts[1] === "open") {
         this.showView();
-        if (t.length >= 3) {
-          this.view.selectTab(t[2]);
-          if (t[2] === WiredMenuTabConfigs.TAB_INSPECTION_ID) {
-            this.routeInspectionLink(e);
+        if (parts.length >= 3) {
+          this.view.selectTab(parts[2]);
+          if (parts[2] === WiredMenuTabConfigs.TAB_INSPECTION_ID) {
+            this.routeInspectionLink(link);
           } else {
-            if (t[2] === WiredMenuTabConfigs.TAB_OVERVIEW_ID) {
-              this.routeOverviewLink(e);
+            if (parts[2] === WiredMenuTabConfigs.TAB_OVERVIEW_ID) {
+              this.routeOverviewLink(link);
             }
           }
         }
       }
-      if (t[1] === "logs") {
+      if (parts[1] === "logs") {
         if (!this.isShowing()) {
           this.showView();
           this.view.selectTab(WiredMenuTabConfigs.TAB_MONITOR_ID);
@@ -176,25 +179,25 @@ var WiredMenuController = class WiredMenuController extends Component {
       }
     }
   }
-  routeInspectionLink(e) {
-    let t = e.split("/");
-    if (t.length < 5) return;
+  routeInspectionLink(link) {
+    let parts = link.split("/");
+    if (parts.length < 5) return;
     let activeTab = this.view.activeTab;
     if (activeTab == null) return;
-    let a = Number.parseInt(t[4], 10);
-    if (t[3] === String(WiredObjectInspectionData.INSPECTION_TYPE_FURNI)) {
-      activeTab.inspectFurni(a, true);
+    let objectId = Number.parseInt(parts[4], 10);
+    if (parts[3] === String(WiredObjectInspectionData.INSPECTION_TYPE_FURNI)) {
+      activeTab.inspectFurni(objectId, true);
     } else {
-      if (t[3] === String(WiredObjectInspectionData.INSPECTION_TYPE_USER)) {
-        activeTab.inspectUser(a, true);
+      if (parts[3] === String(WiredObjectInspectionData.INSPECTION_TYPE_USER)) {
+        activeTab.inspectUser(objectId, true);
       }
     }
   }
-  routeOverviewLink(e) {
-    let t = e.split("/");
-    if (t.length < 4) return;
+  routeOverviewLink(link) {
+    let parts = link.split("/");
+    if (parts.length < 4) return;
     let activeTab = this.view.activeTab;
-    activeTab?.jumpToVariableByName(t[3]);
+    activeTab?.jumpToVariableByName(parts[3]);
   }
   toggleView() {
     if (this.isShowing()) {
@@ -205,9 +208,9 @@ var WiredMenuController = class WiredMenuController extends Component {
   }
   isRoomOwnerOrStaff() {
     if (this._roomEvents.roomSession == null) return false;
-    let t = this._sessionDataManager.hasSecurity(SecurityLevelEnum.EMPLOYEE);
+    let isStaff = this._sessionDataManager.hasSecurity(SecurityLevelEnum.EMPLOYEE);
     let isRoomOwner = this._roomEvents.roomSession.isRoomOwner;
-    return t || isRoomOwner;
+    return isStaff || isRoomOwner;
   }
   send(messageComposer) {
     this._communicationManager.connection.send(messageComposer);
@@ -222,40 +225,40 @@ var WiredMenuController = class WiredMenuController extends Component {
       this._communicationManager.removeHabboConnectionMessageEvent(messageEvent);
     }
   }
-  setPlayTestMode(playTestMode, t = false, r = false) {
+  setPlayTestMode(playTestMode, showNotification = false, sendToServer = false) {
     let roomSession = this._roomEvents.roomSession;
     if (roomSession != null) {
       roomSession.playTestMode = playTestMode;
     }
-    if (this._playTestMode !== playTestMode && t) {
+    if (this._playTestMode !== playTestMode && showNotification) {
       this._playTestMode = playTestMode;
-      let s = `wiredmenu.settings.preferences.notification.playtest.${playTestMode ? "enabled" : "disabled"}`;
+      let localizationKey = `wiredmenu.settings.preferences.notification.playtest.${playTestMode ? "enabled" : "disabled"}`;
       this._roomEvents.notifications.addItem(
-        this.localizationManager.getLocalization(s),
+        this.localizationManager.getLocalization(localizationKey),
         NotificationType.INFO,
         "icon_wired_notification_png",
         "wiredmenu/open/settings",
       );
-      if (r && (this.sendPreferences(), this._view != null)) {
+      if (sendToServer && (this.sendPreferences(), this._view != null)) {
         let activeTab = this._view.activeTab;
         if (activeTab == null) return;
         activeTab.updatePreferencesUI();
       }
-    } else if (!t) {
+    } else if (!showNotification) {
       this._playTestMode = playTestMode;
     }
   }
-  furniSelected(e) {
+  furniSelected(furniId) {
     if (!(!this.isEnabled || this._view == null || this._view.disposed)) {
       if (this._view.activeTabId === WiredMenuTabConfigs.TAB_INSPECTION_ID) {
-        this._view.activeTab.inspectFurni(e);
+        this._view.activeTab.inspectFurni(furniId);
       }
     }
   }
-  userSelected(e) {
+  userSelected(userId) {
     if (!(!this.isEnabled || this._view == null || this._view.disposed)) {
       if (this._view.activeTabId === WiredMenuTabConfigs.TAB_INSPECTION_ID) {
-        this._view.activeTab.inspectUser(e);
+        this._view.activeTab.inspectUser(userId);
       }
     }
   }
@@ -284,7 +287,7 @@ var WiredMenuController = class WiredMenuController extends Component {
       this._roomLogListController = null;
       this._view?.dispose();
       this._view = null;
-      for (let e of this._messageEvents ?? []) this.removeMessageEvent(e);
+      for (let messageEvent of this._messageEvents ?? []) this.removeMessageEvent(messageEvent);
       this._messageEvents = null;
       this._communicationManager = null;
       this._sessionDataManager = null;
@@ -312,19 +315,19 @@ var WiredMenuController = class WiredMenuController extends Component {
   isShowing() {
     return this._view != null && !this._view.disposed && this._view.isShowing();
   }
-  roomEventHandler = __name((e) => {
-    if (this._roomEngine != null && e.type === RoomEngineEvent.ROOM_DISPOSED) {
+  roomEventHandler = __name((event) => {
+    if (this._roomEngine != null && event.type === RoomEngineEvent.ROOM_DISPOSED) {
       this._view?.dispose();
       this._view = null;
     }
   }, "roomEventHandler");
   onWiredPermissions(wiredPermissionsEvent) {
-    let t = ClassUtils.getParserAs(wiredPermissionsEvent, WiredPermissionsMessageParser);
-    if (t == null) return;
+    let parser = ClassUtils.getParserAs(wiredPermissionsEvent, WiredPermissionsMessageParser);
+    if (parser == null) return;
     let hasReadPermission = this.hasReadPermission;
     let hasWritePermission = this.hasWritePermission;
-    this._canModify = t.canModify;
-    this._canRead = t.canRead;
+    this._canModify = parser.canModify;
+    this._canRead = parser.canRead;
     if (hasReadPermission !== this.hasReadPermission || hasWritePermission !== this.hasWritePermission) {
       this.events.dispatchEvent(new WiredMenuEvent(WiredMenuEvent.PERMISSIONS_CHANGED));
     }
@@ -339,13 +342,13 @@ var WiredMenuController = class WiredMenuController extends Component {
     this._roomEvents.wiredChest.onPermissionsChanged();
   }
   onAccountPreferences(accountPreferencesEvent) {
-    let t = ClassUtils.getParserAs(accountPreferencesEvent, AccountPreferencesParser);
-    if (t != null) {
-      this._wiredMenuButton = t.wiredMenuButton;
-      this._wiredInspectButton = t.wiredInspectButton;
-      this.setPlayTestMode(t.playTestMode);
-      this._wiredWhisperDisabled = t.wiredWhisperDisabled;
-      this.uiStyle = t._r1916d89907795e;
+    let parser = ClassUtils.getParserAs(accountPreferencesEvent, AccountPreferencesParser);
+    if (parser != null) {
+      this._wiredMenuButton = parser.wiredMenuButton;
+      this._wiredInspectButton = parser.wiredInspectButton;
+      this.setPlayTestMode(parser.playTestMode);
+      this._wiredWhisperDisabled = parser.wiredWhisperDisabled;
+      this.uiStyle = parser._r1916d89907795e;
     }
   }
   onControllerMessageEvent(messageEvent) {
@@ -359,18 +362,18 @@ var WiredMenuController = class WiredMenuController extends Component {
     }
   }
   onWiredMenuErrorEvent(wiredMenuErrorEvent) {
-    let t = ClassUtils.getParserAs(wiredMenuErrorEvent, WiredMenuErrorMessageParser);
-    if (!(t == null || WiredMenuController.SHOW_NOTIFICATION_FOR_ERROR.indexOf(t.errorCode) === -1)) {
+    let parser = ClassUtils.getParserAs(wiredMenuErrorEvent, WiredMenuErrorMessageParser);
+    if (!(parser == null || WiredMenuController.SHOW_NOTIFICATION_FOR_ERROR.indexOf(parser.errorCode) === -1)) {
       this._roomEvents.notifications.addItem(
-        `\${wiredmenu.error_message.${t.errorCode}}`,
+        `\${wiredmenu.error_message.${parser.errorCode}}`,
         NotificationType.INFO,
         "icon_wired_error_png",
       );
     }
   }
-  roomSessionEventHandler = __name((e) => {
-    if (e.type === RoomSessionEvent.STARTED) {
-      e.session.playTestMode = this._playTestMode;
+  roomSessionEventHandler = __name((event) => {
+    if (event.type === RoomSessionEvent.STARTED) {
+      event.session.playTestMode = this._playTestMode;
     }
   }, "roomSessionEventHandler");
 };

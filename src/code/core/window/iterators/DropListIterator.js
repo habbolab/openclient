@@ -10,26 +10,26 @@ var DropListIterator = class extends FlashProxy {
   get length() {
     return this._iteratedWindow.numMenuItems;
   }
-  indexOf(e) {
-    return this._iteratedWindow.getMenuItemIndex(e);
+  indexOf(menuItem) {
+    return this._iteratedWindow.getMenuItemIndex(menuItem);
   }
-  getProperty(e) {
-    return this._iteratedWindow.getMenuItemAt(Number(e));
+  getProperty(index) {
+    return this._iteratedWindow.getMenuItemAt(Number(index));
   }
-  setProperty(e, t) {
-    let r = t;
-    let menuItemIndex = this._iteratedWindow.getMenuItemIndex(r);
-    if (menuItemIndex !== e) {
+  setProperty(index, value) {
+    let menuItem = value;
+    let menuItemIndex = this._iteratedWindow.getMenuItemIndex(menuItem);
+    if (menuItemIndex !== index) {
       if (menuItemIndex > -1) {
-        this._iteratedWindow.removeMenuItem(r);
+        this._iteratedWindow.removeMenuItem(menuItem);
       }
-      this._iteratedWindow.addMenuItemAt(r, Number(e));
+      this._iteratedWindow.addMenuItemAt(menuItem, Number(index));
     }
   }
-  nextNameIndex(e) {
-    return e < this._iteratedWindow.numMenuItems ? e + 1 : 0;
+  nextNameIndex(index) {
+    return index < this._iteratedWindow.numMenuItems ? index + 1 : 0;
   }
-  nextValue(e) {
-    return this._iteratedWindow.getMenuItemAt(Number(e) - 1);
+  nextValue(index) {
+    return this._iteratedWindow.getMenuItemAt(Number(index) - 1);
   }
 };

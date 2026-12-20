@@ -11,10 +11,10 @@ var FreezeUser = class extends DefaultActionType {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
   buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
-    let a = [];
-    for (let i = 0; i <= 4; i += 1) a.push(new ExpandableDropdownOption(i, this.l(`freeze.effect.${i}`)));
+    let effectOptions = [];
+    for (let i = 0; i <= 4; i += 1) effectOptions.push(new ExpandableDropdownOption(i, this.l(`freeze.effect.${i}`)));
     this._effectDropdown = presetManager.createDropdown(
-      new DropdownParam("${wiredfurni.params.freeze.effect_selection}", a),
+      new DropdownParam("${wiredfurni.params.freeze.effect_selection}", effectOptions),
     );
     this._cancelCheckbox = presetManager.createCheckboxGroup([
       new CheckboxOptionParam(this.l("freeze.cancel_on_teleport"), 0),

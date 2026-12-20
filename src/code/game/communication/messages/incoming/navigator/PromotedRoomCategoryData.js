@@ -51,7 +51,7 @@ var PromotedRoomCategoryData = class {
       this._disposed = true;
       this._bestRoom?.dispose();
       this._bestRoom = null;
-      if (this._rooms) for (let e of this._rooms) e.dispose();
+      if (this._rooms) for (let room of this._rooms) room.dispose();
       this._rooms = null;
     }
   }

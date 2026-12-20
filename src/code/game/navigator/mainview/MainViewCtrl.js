@@ -141,55 +141,59 @@ var MainViewCtrl = class MainViewCtrl {
     this.refreshFooter();
     this._customContent.height = NavigatorUtil.getLowestPoint(this._customContent);
     this._customFooter.height = NavigatorUtil.getLowestPoint(this._customFooter);
-    let e = this._listContent.y;
+    let previousListY = this._listContent.y;
     NavigatorUtil.moveChildrenToColumn(this._content, ["custom_content", "list_content"], this._customContent.y, 8);
     this._listContent.height =
-      this._listContent.height + e - this._listContent.y - this._customFooter.height + this._lastFooterHeight;
+      this._listContent.height +
+      previousListY -
+      this._listContent.y -
+      this._customFooter.height +
+      this._lastFooterHeight;
     NavigatorUtil.moveChildrenToColumn(this._content, ["list_content", "custom_footer"], this._listContent.y, 0);
     this._lastFooterHeight = this._customFooter.height;
     this.onResizeTimer();
   }
-  reloadRoomList(e) {
+  reloadRoomList(searchType) {
     ErrorReportStorage.addDebugData("MainViewCtrl", "Reloading RoomList");
     if (
       this.isOpen() &&
       this._navigator?.data.guestRoomSearchResults != null &&
-      this._navigator.data.guestRoomSearchResults.searchType === e
+      this._navigator.data.guestRoomSearchResults.searchType === searchType
     ) {
       let selected = this._navigator.tabs.getSelected();
       if (selected != null) {
-        this.startSearch(selected.id, e, "");
+        this.startSearch(selected.id, searchType, "");
       }
       return true;
     }
     return false;
   }
-  startSearch(e, t, r = "-1", a = MainViewCtrl.SEARCH_REQUEST_ROOMS) {
+  startSearch(tabId, searchType, searchParam = "-1", requestType = MainViewCtrl.SEARCH_REQUEST_ROOMS) {
     let navigator = this._navigator;
     if (navigator == null) return;
     let selected = navigator.tabs.getSelected();
-    navigator.tabs.setSelectedTab(e);
+    navigator.tabs.setSelectedTab(tabId);
     let selected2 = navigator.tabs.getSelected();
     if (!(selected == null || selected2 == null)) {
       ErrorReportStorage.addDebugData("StartSearch", `Start search ${selected.id} => ${selected2.id}`);
-      if (this._isPhaseOneNavigator && r.startsWith("#")) {
-        t = Tabs.SEARCHTYPE_TAG_SEARCH;
-        r = r.substring(1);
+      if (this._isPhaseOneNavigator && searchParam.startsWith("#")) {
+        searchType = Tabs.SEARCHTYPE_TAG_SEARCH;
+        searchParam = searchParam.substring(1);
       }
       this._selectedTabChanged = selected !== selected2;
       if (selected !== selected2) {
         selected2.tabPageDecorator.tabSelected();
       }
       navigator.data.startLoading();
-      if (a === MainViewCtrl.SEARCH_REQUEST_ROOMS) {
-        let searchMsg = this.getSearchMsg(t, r);
+      if (requestType === MainViewCtrl.SEARCH_REQUEST_ROOMS) {
+        let searchMsg = this.getSearchMsg(searchType, searchParam);
         if (searchMsg != null) {
           navigator.send(searchMsg);
         }
-      } else if (a === MainViewCtrl.SEARCH_REQUEST_POPULAR_TAGS) {
+      } else if (requestType === MainViewCtrl.SEARCH_REQUEST_POPULAR_TAGS) {
         navigator.send(new GetPopularRoomTagsMessageComposer());
       } else {
-        a === MainViewCtrl.SEARCH_REQUEST_NONE ||
+        requestType === MainViewCtrl.SEARCH_REQUEST_NONE ||
           navigator.send(new GetOfficialRoomsMessageComposer(navigator.data.adIndex));
       }
       if (this.isOpen()) {
@@ -209,18 +213,23 @@ var MainViewCtrl = class MainViewCtrl {
       }
       this._loadingTicks = 0;
       navigator.registerUpdateReceiver(this, 2);
-      this.sendTrackingEvent(t);
+      this.sendTrackingEvent(searchType);
       navigator.data.competitionRoomsData = null;
-      if (this._isPhaseOneNavigator && this.searchInput != null && r !== "-1" && t !== Tabs.SEARCHTYPE_POPULAR_ROOMS) {
-        this.searchInput.setText(r, t);
+      if (
+        this._isPhaseOneNavigator &&
+        this.searchInput != null &&
+        searchParam !== "-1" &&
+        searchType !== Tabs.SEARCHTYPE_POPULAR_ROOMS
+      ) {
+        this.searchInput.setText(searchParam, searchType);
       }
     }
   }
-  update(e) {
+  update(deltaTime) {
     if (this._listContent == null || this._navigator == null) return;
-    let t = e / 150;
+    let blendStep = deltaTime / 150;
     if (this._blendStage === MainViewCtrl.BLEND_STAGE_FADING_OUT) {
-      let r = Math.min(1, Math.max(0, this._listContent.blend - t));
+      let r = Math.min(1, Math.max(0, this._listContent.blend - blendStep));
       this._listContent.blend = r;
       if (this._customContent != null) {
         this._customContent.blend = this._selectedTabChanged ? r : 1;
@@ -246,7 +255,7 @@ var MainViewCtrl = class MainViewCtrl {
       if (this._loadingText != null) {
         this._loadingText.visible = false;
       }
-      let r = Math.min(1, Math.max(0, this._listContent.blend + t));
+      let r = Math.min(1, Math.max(0, this._listContent.blend + blendStep));
       this._listContent.blend = r;
       if (this._customContent != null) {
         this._customContent.blend = this._selectedTabChanged ? r : 1;
@@ -259,11 +268,11 @@ var MainViewCtrl = class MainViewCtrl {
       }
     }
   }
-  openAtPosition(e) {
+  openAtPosition(position) {
     this.reloadData();
     if (this._mainWindow != null) {
-      if (e != null) {
-        this._mainWindow.position = e;
+      if (position != null) {
+        this._mainWindow.position = position;
       } else {
         if (this._mainWindow.position.x === 0) {
           this._mainWindow.position = this.DEFAULT_VIEW_LOCATION();
@@ -317,14 +326,14 @@ var MainViewCtrl = class MainViewCtrl {
   }
   createSearchInput() {
     if (this._mainWindow == null) return;
-    let e = "search_header";
+    let containerName = "search_header";
     if (this._searchInput == null) {
-      let childByName = this._mainWindow.findChildByName(e);
+      let childByName = this._mainWindow.findChildByName(containerName);
       if (childByName != null) {
         this._searchInput = new TextSearchInputs(this._navigator, childByName);
       }
     }
-    let childByName = this._mainWindow.findChildByName(e);
+    let childByName = this._mainWindow.findChildByName(containerName);
     if (childByName != null) {
       childByName.visible = true;
     }
@@ -354,39 +363,39 @@ var MainViewCtrl = class MainViewCtrl {
     this._navigator.tabs.getSelected()?.tabPageDecorator.refreshFooter(this._customFooter);
     this._customFooter.visible = NavigatorUtil.hasVisibleChildren(this._customFooter);
   }
-  refreshListContent(e) {
+  refreshListContent(doRefresh) {
     if (this._listContent == null || this._navigator == null) return;
     NavigatorUtil.hideChildren(this._listContent);
     let selected = this._navigator.tabs.getSelected();
     if (selected == null) return;
-    let r =
+    let showRoomAds =
       this._navigator.data.guestRoomSearchArrived && selected.defaultSearchType === Tabs.SEARCHTYPE_TOP_PROMOTIONS;
-    this.refreshRoomAds(e, r);
-    this.refreshGuestRooms(e, !r);
-    this.refreshPopularTags(e, this._navigator.data.popularTagsArrived);
-    this.refreshOfficialRooms(e, this._navigator.data.officialRoomsArrived);
+    this.refreshRoomAds(doRefresh, showRoomAds);
+    this.refreshGuestRooms(doRefresh, !showRoomAds);
+    this.refreshPopularTags(doRefresh, this._navigator.data.popularTagsArrived);
+    this.refreshOfficialRooms(doRefresh, this._navigator.data.officialRoomsArrived);
   }
-  refreshGuestRooms(e, t) {
-    this.refreshList(e, t, this._guestRooms, "guest_rooms");
+  refreshGuestRooms(doRefresh, show) {
+    this.refreshList(doRefresh, show, this._guestRooms, "guest_rooms");
   }
-  refreshPopularTags(e, t) {
-    this.refreshList(e, t, this._popularTagsListCtrl, "popular_tags");
+  refreshPopularTags(doRefresh, show) {
+    this.refreshList(doRefresh, show, this._popularTagsListCtrl, "popular_tags");
   }
-  refreshOfficialRooms(e, t) {
-    this.refreshList(e, t, this._officialRooms, "official_rooms");
+  refreshOfficialRooms(doRefresh, show) {
+    this.refreshList(doRefresh, show, this._officialRooms, "official_rooms");
   }
-  refreshRoomAds(e, t) {
-    this.refreshList(e, t, this._roomAdListCtrl, "room_ads");
+  refreshRoomAds(doRefresh, show) {
+    this.refreshList(doRefresh, show, this._roomAdListCtrl, "room_ads");
   }
-  refreshCategoryList(e, t) {
-    this.refreshList(e, t, this._categoryListCtrl, "categories_container");
+  refreshCategoryList(doRefresh, show) {
+    this.refreshList(doRefresh, show, this._categoryListCtrl, "categories_container");
   }
-  refreshList(e, t, viewCtrl, a) {
-    if (!(!t || this._listContent == null)) {
+  refreshList(doRefresh, show, viewCtrl, containerName) {
+    if (!(!show || this._listContent == null)) {
       if (viewCtrl.content == null) {
-        viewCtrl.content = this._listContent.findChildByName(a);
+        viewCtrl.content = this._listContent.findChildByName(containerName);
       }
-      if (e) {
+      if (doRefresh) {
         viewCtrl.refresh();
       }
       if (viewCtrl.content != null) {
@@ -394,11 +403,11 @@ var MainViewCtrl = class MainViewCtrl {
       }
     }
   }
-  onWindowClose = __name((e) => {
+  onWindowClose = __name((event) => {
     this.close();
   }, "onWindowClose");
-  onTabSelected = __name((e) => {
-    let target = e.target;
+  onTabSelected = __name((event) => {
+    let target = event.target;
     if (target == null || this._navigator == null) return;
     if (this._ignoreNextTabSelect) {
       this._ignoreNextTabSelect = false;
@@ -440,9 +449,9 @@ var MainViewCtrl = class MainViewCtrl {
           break;
       }
   }, "onTabSelected");
-  sendTrackingEvent(e) {
+  sendTrackingEvent(searchType) {
     if (this._navigator != null)
-      switch (e) {
+      switch (searchType) {
         case Tabs.SEARCHTYPE_MY_FAVOURITES:
           this._navigator.events.dispatchEvent?.(
             new FlashEvent(HabboNavigatorTrackingEvent.HABBO_NAVIGATOR_TRACKING_EVENT_SEARCHTYPE_MY_FAVOURITES),
@@ -504,9 +513,9 @@ var MainViewCtrl = class MainViewCtrl {
           break;
       }
   }
-  getSearchMsg(e, t) {
+  getSearchMsg(searchType, searchParam) {
     let adIndex = this._navigator?.data.adIndex ?? 0;
-    switch (e) {
+    switch (searchType) {
       case Tabs.SEARCHTYPE_MY_FAVOURITES:
         return new MyFavouriteRoomsSearchMessageComposer();
       case Tabs.SEARCHTYPE_MY_FRIENDS_ROOMS:
@@ -516,19 +525,19 @@ var MainViewCtrl = class MainViewCtrl {
       case Tabs.SEARCHTYPE_MY_ROOMS:
         return new MyRoomsSearchMessageComposer();
       case Tabs.SEARCHTYPE_POPULAR_ROOMS:
-        return new PopularRoomsSearchMessageComposer(t, adIndex);
+        return new PopularRoomsSearchMessageComposer(searchParam, adIndex);
       case Tabs.SEARCHTYPE_ROOMS_WHERE_MY_FRIENDS_ARE:
         return new RoomsWhereMyFriendsAreSearchMessageComposer();
       case Tabs.SEARCHTYPE_ROOMS_WITH_HIGHEST_SCORE:
         return new RoomsWithHighestScoreSearchMessageComposer(adIndex);
       case Tabs.SEARCHTYPE_TAG_SEARCH:
-        return new RoomTextSearchMessageComposer(`tag:${t}`);
+        return new RoomTextSearchMessageComposer(`tag:${searchParam}`);
       case Tabs.SEARCHTYPE_TEXT_SEARCH:
-        return new RoomTextSearchMessageComposer(t);
+        return new RoomTextSearchMessageComposer(searchParam);
       case Tabs.SEARCHTYPE_GROUP_NAME_SEARCH:
-        return new RoomTextSearchMessageComposer(`group:${t}`);
+        return new RoomTextSearchMessageComposer(`group:${searchParam}`);
       case Tabs.SEARCHTYPE_ROOM_NAME_SEARCH:
-        return new RoomTextSearchMessageComposer(`roomname:${t}`);
+        return new RoomTextSearchMessageComposer(`roomname:${searchParam}`);
       case Tabs.SEARCHTYPE_GUILD_BASES:
         return new GuildBaseSearchMessageComposer(adIndex);
       case Tabs.SEARCHTYPE_COMPETITION_ROOMS: {
@@ -539,13 +548,13 @@ var MainViewCtrl = class MainViewCtrl {
       }
       case Tabs.SEARCHTYPE_TOP_PROMOTIONS:
       case Tabs.SEARCHTYPE_NEW_ROOM_ADS:
-        return new RoomAdSearchMessageComposer(adIndex, e);
+        return new RoomAdSearchMessageComposer(adIndex, searchType);
       case Tabs.SEARCHTYPE_ROOMS_WITH_RIGHTS:
         return new MyRoomRightsSearchMessageComposer();
       case Tabs.SEARCHTYPE_MY_GUILD_BASES:
         return new MyGuildBasesSearchMessageComposer();
       case Tabs.SEARCHTYPE_BY_OWNER:
-        return new RoomTextSearchMessageComposer(`owner:${t}`);
+        return new RoomTextSearchMessageComposer(`owner:${searchParam}`);
       case Tabs.SEARCHTYPE_RECOMMENDED_ROOMS:
         return new MyRecommendedRoomsMessageComposer();
       case Tabs.SEARCHTYPE_MY_FREQUENT_HISTORY:
@@ -554,13 +563,13 @@ var MainViewCtrl = class MainViewCtrl {
         return null;
     }
   }
-  onWindowResized = __name((e) => {
-    if (!(e.target !== this._mainWindow || this._resizeTimer == null || this._resizeTimer.running)) {
+  onWindowResized = __name((event) => {
+    if (!(event.target !== this._mainWindow || this._resizeTimer == null || this._resizeTimer.running)) {
       this._resizeTimer.reset();
       this._resizeTimer.start();
     }
   }, "onWindowResized");
-  onResizeTimer = __name((e) => {
+  onResizeTimer = __name((event) => {
     MainViewCtrl.refreshScrollbar(this._popularTagsListCtrl, false);
     MainViewCtrl.refreshScrollbar(this._guestRooms, false);
     MainViewCtrl.refreshScrollbar(this._roomAdListCtrl, false);
@@ -574,23 +583,23 @@ var MainViewCtrl = class MainViewCtrl {
     let childByName = viewCtrl.content.findChildByName("item_list");
     let childByName2 = viewCtrl.content.findChildByName("scroller");
     if (childByName == null || childByName2 == null) return;
-    let s = childByName.scrollableRegion.height > childByName.height;
+    let needsScrollbar = childByName.scrollableRegion.height > childByName.height;
     if (childByName2.visible) {
-      if (!s) {
+      if (!needsScrollbar) {
         childByName2.visible = false;
         childByName.width += MainViewCtrl.SCROLLBAR_WIDTH;
       }
     } else {
-      if (s) {
+      if (needsScrollbar) {
         childByName2.visible = true;
         childByName.width -= MainViewCtrl.SCROLLBAR_WIDTH;
       }
     }
   }
-  static stretchNewEntryIfNeeded(viewCtrl, t) {
+  static stretchNewEntryIfNeeded(viewCtrl, entry) {
     let childByName = viewCtrl.content?.findChildByName("scroller");
     if (!(childByName == null || childByName.visible)) {
-      t.width += MainViewCtrl.SCROLLBAR_WIDTH;
+      entry.width += MainViewCtrl.SCROLLBAR_WIDTH;
     }
   }
 };

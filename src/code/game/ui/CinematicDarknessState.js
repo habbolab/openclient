@@ -25,13 +25,13 @@ var CinematicDarknessState = class CinematicDarknessState {
       this.shape === CinematicDarknessState._r97e93b5c1e0626 || this.shape === CinematicDarknessState._ra97366b79d9f7c
     );
   }
-  _rdec3ecf2f01292(e) {
-    let t = Math.round(this.innerRatio);
-    if (t >= 254) return e < 1 ? 1 : 0;
-    let r = Math.max(0, Math.min(1, (e * 255 - t) / (255 - t)));
-    return 1 - CinematicDarknessState._r3f6c8725fff95f(r);
+  _rdec3ecf2f01292(distance) {
+    let inner = Math.round(this.innerRatio);
+    if (inner >= 254) return distance < 1 ? 1 : 0;
+    let ratio = Math.max(0, Math.min(1, (distance * 255 - inner) / (255 - inner)));
+    return 1 - CinematicDarknessState._r3f6c8725fff95f(ratio);
   }
-  static _r3f6c8725fff95f(e) {
-    return e * e * e * (e * (e * 6 - 15) + 10);
+  static _r3f6c8725fff95f(value) {
+    return value * value * value * (value * (value * 6 - 15) + 10);
   }
 };

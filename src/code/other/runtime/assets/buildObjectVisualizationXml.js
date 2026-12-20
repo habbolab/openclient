@@ -1,11 +1,12 @@
-function buildObjectVisualizationXml(i, e) {
-  if (e.visualizations == null || e.visualizations.length === 0) return getPlaceholderVisualizationXml(i);
-  let t = i;
-  let r = e.visualizations.map((a) => buildVisualizationSizeXml(a)).join(`
+function buildObjectVisualizationXml(objectType, definition) {
+  if (definition.visualizations == null || definition.visualizations.length === 0)
+    return getPlaceholderVisualizationXml(objectType);
+  let visualizationType = objectType;
+  let sizeXml = definition.visualizations.map((visualization) => buildVisualizationSizeXml(visualization)).join(`
 `);
-  return withXmlDeclaration(`<visualizationData${t !== "" ? ` type="${escapeXmlAttribute(t)}"` : ""}>
+  return withXmlDeclaration(`<visualizationData${visualizationType !== "" ? ` type="${escapeXmlAttribute(visualizationType)}"` : ""}>
    <graphics>
-${r}
+${sizeXml}
    </graphics>
 </visualizationData>`);
 }

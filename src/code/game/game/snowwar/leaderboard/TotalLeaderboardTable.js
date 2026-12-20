@@ -11,12 +11,12 @@ var TotalLeaderboardTable = class extends LeaderboardTable {
     super.dispose();
     this._ownEntry = null;
   }
-  addEntries(e, t) {
-    this._ownEntry = e.pop() ?? null;
-    super.addEntries(e, t);
+  addEntries(entries, totalListSize) {
+    this._ownEntry = entries.pop() ?? null;
+    super.addEntries(entries, totalListSize);
   }
-  getMessageComposer(e, t, r) {
-    return new Game2GetTotalLeaderboardComposer(e, t, r, this._viewSize, this._windowSize);
+  getMessageComposer(gameType, startRank, scrollDirection) {
+    return new Game2GetTotalLeaderboardComposer(gameType, startRank, scrollDirection, this._viewSize, this._windowSize);
   }
   getVisibleEntries() {
     let visibleEntries = super.getVisibleEntries();

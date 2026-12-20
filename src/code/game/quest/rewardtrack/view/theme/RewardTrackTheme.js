@@ -17,8 +17,8 @@ var RewardTrackTheme = class RewardTrackTheme {
   static RECOLORABLE_LIGHT = "RECOLORABLE_LIGHT";
   static RECOLORABLE_MEDIUM = "RECOLORABLE_MEDIUM";
   static RECOLORABLE_DARK = "RECOLORABLE_DARK";
-  static resolve(e) {
-    switch (e) {
+  static resolve(key) {
+    switch (key) {
       case RewardTrackTheme.ORANGE:
         return new RewardTrackTheme(RewardTrackTheme.ORANGE, 13203736, 16768946, 16773078, 16764817);
       case RewardTrackTheme.FOREST_GREEN:
@@ -34,8 +34,8 @@ var RewardTrackTheme = class RewardTrackTheme {
   applyTo(windowModel) {
     this.applyColor(windowModel);
     if ("numChildren" in windowModel && typeof windowModel.getChildAt == "function") {
-      let t = windowModel;
-      for (let i = 0; i < t.numChildren; i++) this.applyTo(t.getChildAt(i));
+      let container = windowModel;
+      for (let i = 0; i < container.numChildren; i++) this.applyTo(container.getChildAt(i));
     }
   }
   applyColor(windowModel) {

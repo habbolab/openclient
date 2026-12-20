@@ -90,9 +90,9 @@ var VerificationCodeInputView = class VerificationCodeInputView {
     }
     this._inputTextNeedsClearing = true;
   }
-  onInputButtons = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK)
-      switch (t.name) {
+  onInputButtons = __name((event, window) => {
+    if (event.type === WindowMouseEvent.CLICK)
+      switch (window.name) {
         case "header_button_close":
         case "wait_link":
           this._component?.setVerifyViewMinimized(true);
@@ -123,16 +123,16 @@ var VerificationCodeInputView = class VerificationCodeInputView {
           break;
       }
   }, "onInputButtons");
-  onWaitTimer = __name((e = null) => {
+  onWaitTimer = __name((event = null) => {
     if (this._component == null || this._window == null) return;
-    let t = this._component.localizationManager.getLocalization("phone.number.verify.wait.remaining", "");
-    let r = Math.max(0, Math.trunc((this._component.retryEnableTime - getTimer()) / 1e3));
-    t = t.replace("{0}", `${r}`);
+    let text = this._component.localizationManager.getLocalization("phone.number.verify.wait.remaining", "");
+    let secondsRemaining = Math.max(0, Math.trunc((this._component.retryEnableTime - getTimer()) / 1e3));
+    text = text.replace("{0}", `${secondsRemaining}`);
     let childByName = this._window.findChildByName("retry_wait_label");
     if (childByName != null) {
-      childByName.text = t;
+      childByName.text = text;
     }
-    if (r === 0) {
+    if (secondsRemaining === 0) {
       this._waitTimer?.stop();
       this._waitTimer = null;
       this.showRetry();

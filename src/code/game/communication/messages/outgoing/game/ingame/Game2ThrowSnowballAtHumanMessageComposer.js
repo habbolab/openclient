@@ -3,11 +3,11 @@ var Game2ThrowSnowballAtHumanMessageComposer = class {
     __name(this, "Game2ThrowSnowballAtHumanMessageComposer");
   }
   _data = [];
-  constructor(e, t, r, a) {
+  constructor(e, t, turnNumber, subturn) {
     this._data.push(e);
     this._data.push(t);
-    this._data.push(r);
-    this._data.push(a);
+    this._data.push(turnNumber);
+    this._data.push(subturn);
   }
   getMessageArray() {
     return this._data;

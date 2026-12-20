@@ -12,8 +12,8 @@ var OwnAvatarMenuView = class OwnAvatarMenuView extends AvatarContextInfoButtonV
   static _newUserMenuShown = false;
   _data = null;
   _mode = OwnAvatarMenuView.MODE_NORMAL;
-  gridEventProcBound = __name((e, t) => {
-    this.gridEventProc(e, t);
+  gridEventProcBound = __name((windowEvent, windowModel) => {
+    this.gridEventProc(windowEvent, windowModel);
   }, "gridEventProcBound");
   constructor(avatarInfoWidget) {
     super(avatarInfoWidget);
@@ -23,7 +23,7 @@ var OwnAvatarMenuView = class OwnAvatarMenuView extends AvatarContextInfoButtonV
     this._data = null;
     super.dispose();
   }
-  static setup(ownAvatarMenuView, t, r, a, s, avatarInfoData = false) {
+  static setup(ownAvatarMenuView, userId, userName, roomIndex, userType, avatarInfoData = false) {
     let widget = ownAvatarMenuView.widget;
     if (!(ownAvatarMenuView == null || widget == null)) {
       ownAvatarMenuView._data = avatarInfoData instanceof AvatarInfoData ? avatarInfoData : null;
@@ -45,7 +45,7 @@ var OwnAvatarMenuView = class OwnAvatarMenuView extends AvatarContextInfoButtonV
           }
         }
       }
-      AvatarContextInfoButtonView.setup(ownAvatarMenuView, t, r, a, s, false);
+      AvatarContextInfoButtonView.setup(ownAvatarMenuView, userId, userName, roomIndex, userType, false);
     }
   }
   updateWindow() {
@@ -95,9 +95,9 @@ var OwnAvatarMenuView = class OwnAvatarMenuView extends AvatarContextInfoButtonV
     if (this._window == null || this._data == null || this._buttons == null || widget == null) return;
     this._buttons.autoArrangeItems = false;
     for (let i = 0; i < this._buttons.numListItems; i++) {
-      let a = this._buttons.getListItemAt(i);
-      if (a != null) {
-        a.visible = false;
+      let listItem = this._buttons.getListItemAt(i);
+      if (listItem != null) {
+        listItem.visible = false;
       }
     }
     let isCurrentUserRiding = widget.isCurrentUserRiding;
@@ -184,37 +184,37 @@ var OwnAvatarMenuView = class OwnAvatarMenuView extends AvatarContextInfoButtonV
   }
   gridEventProc(windowEvent, windowModel) {
     if (this.disposed || this._window?.disposed !== false) return;
-    let r = false;
+    let closeView = false;
     if (windowEvent.type === WindowMouseEvent.CLICK) {
       if (windowModel.name === "button") {
-        r = true;
+        closeView = true;
         let name = windowModel.parent?.name ?? "";
-        let s = name.lastIndexOf("_");
-        let o = s >= 0 ? name.slice(0, s) : "";
-        let d = s >= 0 ? Number.parseInt(name.slice(s + 1), 10) : 0;
-        if (o === "sign") {
-          this.widget?.sendSignRequest(d);
-          this.widget?.handler?.container?.habboTracking?.trackEventLog("OwnAvatarMenu", "click", "sign", "", d);
+        let underscoreIndex = name.lastIndexOf("_");
+        let prefix = underscoreIndex >= 0 ? name.slice(0, underscoreIndex) : "";
+        let signId = underscoreIndex >= 0 ? Number.parseInt(name.slice(underscoreIndex + 1), 10) : 0;
+        if (prefix === "sign") {
+          this.widget?.sendSignRequest(signId);
+          this.widget?.handler?.container?.habboTracking?.trackEventLog("OwnAvatarMenu", "click", "sign", "", signId);
         }
       }
     } else super.buttonEventProc(windowEvent, windowModel);
-    if (r) {
+    if (closeView) {
       this._widget?.removeView(this, false);
     }
   }
   buttonEventProc(windowEvent, windowModel) {
     if (this.disposed || this._window?.disposed !== false) return;
-    let r = false;
-    let a = null;
+    let closeView = false;
+    let message = null;
     if (windowEvent.type === WindowMouseEvent.CLICK) {
       if (windowModel.name === "button") {
         if ((windowModel.getChildByName("icon_vip")?.visible ?? false) && !this.widget?.hasVip) {
           this._widget?.catalog?.openClubCenter();
           return;
         }
-        switch (((r = true), windowModel.parent?.name)) {
+        switch (((closeView = true), windowModel.parent?.name)) {
           case "change_name":
-            a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.START_NAME_CHANGE);
+            message = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.START_NAME_CHANGE);
             break;
           case "decorate":
             if (this.decorateModeSupported() && this.widget != null) {
@@ -226,28 +226,28 @@ var OwnAvatarMenuView = class OwnAvatarMenuView extends AvatarContextInfoButtonV
             this.widget?.handler?.container?.habboTracking?.trackEventLog("OwnAvatarMenu", "click", "clothes");
             break;
           case "expressions":
-            r = false;
+            closeView = false;
             this.changeMode(OwnAvatarMenuView.MODE_EXPRESSIONS);
             break;
           case "sit":
-            a = new RoomWidgetChangePostureMessage(RoomWidgetChangePostureMessage.POSTURE_SIT);
+            message = new RoomWidgetChangePostureMessage(RoomWidgetChangePostureMessage.POSTURE_SIT);
             this.widget?.handler?.container?.habboTracking?.trackEventLog("OwnAvatarMenu", "click", "sit");
             break;
           case "stand":
-            a = new RoomWidgetChangePostureMessage(RoomWidgetChangePostureMessage.POSTURE_STAND);
+            message = new RoomWidgetChangePostureMessage(RoomWidgetChangePostureMessage.POSTURE_STAND);
             this.widget?.handler?.container?.habboTracking?.trackEventLog("OwnAvatarMenu", "click", "stand");
             break;
           case "wave":
-            a = new RoomWidgetAvatarExpressionMessage(AvatarExpressionEnum.WAVE);
+            message = new RoomWidgetAvatarExpressionMessage(AvatarExpressionEnum.WAVE);
             this.widget?.handler?.container?.habboTracking?.trackEventLog("OwnAvatarMenu", "click", "wave");
             break;
           case "blow":
-            a = new RoomWidgetAvatarExpressionMessage(AvatarExpressionEnum.BLOW);
+            message = new RoomWidgetAvatarExpressionMessage(AvatarExpressionEnum.BLOW);
             this.widget?.handler?.container?.habboTracking?.trackEventLog("OwnAvatarMenu", "click", "blow");
             break;
           case "67":
             if (this.widget?.configuration?.getBoolean(OwnAvatarMenuView.EXPRESSION_67_ENABLED_KEY) ?? false) {
-              a = new RoomWidgetAvatarExpressionMessage(AvatarExpressionEnum.EXPRESSION_67);
+              message = new RoomWidgetAvatarExpressionMessage(AvatarExpressionEnum.EXPRESSION_67);
               this.widget?.handler?.container?.habboTracking?.trackEventLog("OwnAvatarMenu", "click", "67");
             }
             break;
@@ -255,72 +255,72 @@ var OwnAvatarMenuView = class OwnAvatarMenuView extends AvatarContextInfoButtonV
             false;
             break;
           case "laugh":
-            a = new RoomWidgetAvatarExpressionMessage(AvatarExpressionEnum.LAUGH);
+            message = new RoomWidgetAvatarExpressionMessage(AvatarExpressionEnum.LAUGH);
             this.widget?.handler?.container?.habboTracking?.trackEventLog("OwnAvatarMenu", "click", "laugh");
             break;
           case "idle":
-            a = new RoomWidgetAvatarExpressionMessage(AvatarExpressionEnum.IDLE);
+            message = new RoomWidgetAvatarExpressionMessage(AvatarExpressionEnum.IDLE);
             this.widget?.handler?.container?.habboTracking?.trackEventLog("OwnAvatarMenu", "click", "idle");
             break;
           case "dance_menu":
-            r = false;
+            closeView = false;
             this.changeMode(OwnAvatarMenuView.MODE_CLUB_DANCES);
             break;
           case "dance":
-            a = new RoomWidgetDanceMessage(1);
+            message = new RoomWidgetDanceMessage(1);
             this.widget?.handler?.container?.habboTracking?.trackEventLog("OwnAvatarMenu", "click", "dance_start");
             break;
           case "dance_stop":
-            a = new RoomWidgetDanceMessage(0);
+            message = new RoomWidgetDanceMessage(0);
             this.widget?.handler?.container?.habboTracking?.trackEventLog("OwnAvatarMenu", "click", "dance_stop");
             break;
           case "dance_1":
           case "dance_2":
           case "dance_3":
           case "dance_4":
-            a = new RoomWidgetDanceMessage(Number.parseInt((windowModel.parent?.name ?? "").slice(-1), 10));
+            message = new RoomWidgetDanceMessage(Number.parseInt((windowModel.parent?.name ?? "").slice(-1), 10));
             this.widget?.handler?.container?.habboTracking?.trackEventLog("OwnAvatarMenu", "click", "dance_start");
             break;
           case "effects":
-            a = new RoomWidgetRequestWidgetMessage(RoomWidgetRequestWidgetMessage.REQUEST_EFFECTS);
+            message = new RoomWidgetRequestWidgetMessage(RoomWidgetRequestWidgetMessage.REQUEST_EFFECTS);
             this.widget?.handler?.container?.habboTracking?.trackEventLog("OwnAvatarMenu", "click", "effects");
             break;
           case "signs":
-            r = false;
+            closeView = false;
             this.changeMode(OwnAvatarMenuView.MODE_SIGNS);
             break;
           case "back":
-            r = false;
+            closeView = false;
             this.changeMode(OwnAvatarMenuView.MODE_NORMAL);
             break;
           case "more":
-            r = false;
+            closeView = false;
             if (this.widget != null) {
               this.widget.useMinimizedOwnAvatarMenu = false;
             }
             this.changeMode(OwnAvatarMenuView.MODE_NORMAL);
             break;
           case "handitem":
-            a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.DROP_CARRY_ITEM, this._userId);
+            message = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.DROP_CARRY_ITEM, this._userId);
             break;
           case "wired_inspect":
-            a = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.WIRED_INSPECT, this._userId);
+            message = new RoomWidgetUserActionMessage(RoomWidgetUserActionMessage.WIRED_INSPECT, this._userId);
             break;
         }
       }
       if (windowModel.name === "profile_link") {
-        r = true;
-        a = new RoomWidgetOpenProfileMessage(
+        closeView = true;
+        message = new RoomWidgetOpenProfileMessage(
           RoomWidgetOpenProfileMessage.OPEN_USER_PROFILE,
           this.userId,
           "ownAvatarContextMenu",
         );
       }
-      if (a != null) {
-        this._widget?.messageListener?.processWidgetMessage(a);
+      if (message != null) {
+        this._widget?.messageListener?.processWidgetMessage(message);
       }
     } else super.buttonEventProc(windowEvent, windowModel);
-    if (r && !this._disposed) {
+    if (closeView && !this._disposed) {
       this._widget?.removeView(this, false);
     }
   }

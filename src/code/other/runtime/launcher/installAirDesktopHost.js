@@ -1,5 +1,5 @@
 var airDesktopHost = null;
-function installAirDesktopHost(i) {
-  airDesktopHost = i;
+function installAirDesktopHost(host) {
+  airDesktopHost = host;
 }
 __name(installAirDesktopHost, "installAirDesktopHost");

@@ -9,12 +9,12 @@ var CalendarItem = class CalendarItem {
   static IMAGE_CLOSED = "campaign_calendar_day_generic_button";
   static IMAGE_ACTIVATED = "campaign_calendar_day_generic_activated";
   static ICON_LOCKED = "campaign_calendar_generic_lock";
-  static populateItem(e, campaignCalendarData, r) {
-    let a = e.clone();
-    let childByName = a.findChildByName("bitmap_bg");
-    let childByName2 = a.findChildByName("bitmap_opened_bg");
-    let childByName3 = a.findChildByName("bitmap_lock");
-    switch (this.resolveDayState(campaignCalendarData, r)) {
+  static populateItem(template, campaignCalendarData, day) {
+    let item = template.clone();
+    let childByName = item.findChildByName("bitmap_bg");
+    let childByName2 = item.findChildByName("bitmap_opened_bg");
+    let childByName3 = item.findChildByName("bitmap_lock");
+    switch (this.resolveDayState(campaignCalendarData, day)) {
       case CalendarItem.STATE_LOCKED_AVAILABLE:
         if (childByName) {
           childByName.assetUri = CalendarItem.IMAGE_CLOSED;
@@ -50,41 +50,41 @@ var CalendarItem = class CalendarItem {
         }
         break;
     }
-    return a;
+    return item;
   }
-  static updateState(e, campaignCalendarData, r, a) {
-    let childByName = e.findChildByName("bitmap_bg");
+  static updateState(item, campaignCalendarData, day, selectedDay) {
+    let childByName = item.findChildByName("bitmap_bg");
     if (
       childByName != null &&
-      r === a &&
-      this.resolveDayState(campaignCalendarData, r) === CalendarItem.STATE_LOCKED_AVAILABLE
+      day === selectedDay &&
+      this.resolveDayState(campaignCalendarData, day) === CalendarItem.STATE_LOCKED_AVAILABLE
     ) {
       this.showWiggleEffect(childByName);
     }
   }
-  static updateThumbnail(e, t) {
-    let childByName = e.findChildByName("bitmap_bg");
-    let childByName2 = e.findChildByName("bitmap_opened_bg");
-    let childByName3 = e.findChildByName("bitmap_icon");
-    let o = e.findChildByName("bitmap_icon2");
+  static updateThumbnail(item, icon) {
+    let childByName = item.findChildByName("bitmap_bg");
+    let childByName2 = item.findChildByName("bitmap_opened_bg");
+    let childByName3 = item.findChildByName("bitmap_icon");
+    let childByName4 = item.findChildByName("bitmap_icon2");
     if (childByName) {
       childByName.assetUri = CalendarItem.IMAGE_ACTIVATED;
     }
     if (childByName3) {
       childByName3.y = -6;
     }
-    if (o) {
-      o.y = -6;
+    if (childByName4) {
+      childByName4.y = -6;
     }
     if (childByName2) {
       childByName2.visible = true;
     }
-    if (typeof t == "string") {
+    if (typeof icon == "string") {
       if (childByName3) {
-        childByName3.assetUri = t;
+        childByName3.assetUri = icon;
       }
-      if (o) {
-        o.bitmap = null;
+      if (childByName4) {
+        childByName4.bitmap = null;
       }
       if (childByName3) {
         this.showWiggleEffect(childByName3);
@@ -94,25 +94,25 @@ var CalendarItem = class CalendarItem {
     if (childByName3) {
       childByName3.assetUri = "";
     }
-    if (o) {
-      o.bitmap = t;
+    if (childByName4) {
+      childByName4.bitmap = icon;
     }
     if (childByName3) {
       this.showWiggleEffect(childByName3);
     }
-    if (o) {
-      this.showWiggleEffect(o);
+    if (childByName4) {
+      this.showWiggleEffect(childByName4);
     }
   }
   static showWiggleEffect(windowModel) {
     new CalendarItemWiggle(windowModel);
   }
-  static resolveDayState(campaignCalendarData, t) {
-    return campaignCalendarData.openedDays.includes(t)
+  static resolveDayState(campaignCalendarData, day) {
+    return campaignCalendarData.openedDays.includes(day)
       ? CalendarItem.STATE_UNLOCKED
-      : t > campaignCalendarData.currentDay
+      : day > campaignCalendarData.currentDay
         ? CalendarItem.STATE_LOCKED_FUTURE
-        : campaignCalendarData.missedDays.includes(t)
+        : campaignCalendarData.missedDays.includes(day)
           ? CalendarItem.STATE_LOCKED_EXPIRED
           : CalendarItem.STATE_LOCKED_AVAILABLE;
   }

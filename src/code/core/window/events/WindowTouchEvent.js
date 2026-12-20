@@ -21,26 +21,40 @@ var WindowTouchEvent = class WindowTouchEvent extends WindowEvent {
   sizeY = 0;
   stageX = 0;
   stageY = 0;
-  static allocate(e, t, r, a = 0, s = 0, o = 0, d = 0, c = 0, f = 0, l = 0, b = false, _ = false, u = false) {
-    let p = WindowTouchEvent.TOUCH_EVENT_POOL.pop() ?? new WindowTouchEvent();
-    p._type = e;
-    p._window = t;
-    p._related = r;
-    p._recycled = false;
-    p._cancelable = typeof a == "boolean" ? a : false;
-    p._isDefaultPrevented = false;
-    p._pool = WindowTouchEvent.TOUCH_EVENT_POOL;
-    p.sizeX = o;
-    p.sizeY = d;
-    p.localX = typeof a == "number" ? a : 0;
-    p.localY = s;
-    p.stageX = c;
-    p.stageY = f;
-    p.pressure = l;
-    p.altKey = b;
-    p.ctrlKey = _;
-    p.shiftKey = u;
-    return p;
+  static allocate(
+    type,
+    window,
+    related,
+    a = 0,
+    localY = 0,
+    sizeX = 0,
+    sizeY = 0,
+    stageX = 0,
+    stageY = 0,
+    pressure = 0,
+    altKey = false,
+    ctrlKey = false,
+    shiftKey = false,
+  ) {
+    let windowEvent = WindowTouchEvent.TOUCH_EVENT_POOL.pop() ?? new WindowTouchEvent();
+    windowEvent._type = type;
+    windowEvent._window = window;
+    windowEvent._related = related;
+    windowEvent._recycled = false;
+    windowEvent._cancelable = typeof a == "boolean" ? a : false;
+    windowEvent._isDefaultPrevented = false;
+    windowEvent._pool = WindowTouchEvent.TOUCH_EVENT_POOL;
+    windowEvent.sizeX = sizeX;
+    windowEvent.sizeY = sizeY;
+    windowEvent.localX = typeof a == "number" ? a : 0;
+    windowEvent.localY = localY;
+    windowEvent.stageX = stageX;
+    windowEvent.stageY = stageY;
+    windowEvent.pressure = pressure;
+    windowEvent.altKey = altKey;
+    windowEvent.ctrlKey = ctrlKey;
+    windowEvent.shiftKey = shiftKey;
+    return windowEvent;
   }
   clone() {
     return WindowTouchEvent.allocate(

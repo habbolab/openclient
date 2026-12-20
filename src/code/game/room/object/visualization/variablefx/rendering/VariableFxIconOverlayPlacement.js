@@ -1,7 +1,7 @@
 var VariableFxIconOverlayPlacement = class {
-  constructor(e, t) {
-    this.x = e;
-    this.y = t;
+  constructor(x, y) {
+    this.x = x;
+    this.y = y;
     this.x |= 0;
     this.y |= 0;
   }

@@ -36,44 +36,44 @@ var ExtraDataManager = class ExtraDataManager {
   }
   async handleBatch() {
     if (this.inputVisualizationQueue.length === 0) return;
-    let e = "";
-    let t = [];
+    let extraDataUrl = "";
+    let externalImageUUIDs = [];
     for (let r = 0; r < ExtraDataManager.BATCH_MAX_QUERY_AMOUNT && this.inputVisualizationQueue.length > 0; r++) {
-      let a = this.inputVisualizationQueue.shift();
-      if (a == null) continue;
-      let externalImageUUID = a.getExternalImageUUID();
+      let visualization = this.inputVisualizationQueue.shift();
+      if (visualization == null) continue;
+      let externalImageUUID = visualization.getExternalImageUUID();
       if (externalImageUUID.length !== 0) {
-        t.push(externalImageUUID);
-        e = a.getExtraDataUrl();
-        this.outputVisualizationQueue.push(a);
+        externalImageUUIDs.push(externalImageUUID);
+        extraDataUrl = visualization.getExtraDataUrl();
+        this.outputVisualizationQueue.push(visualization);
       }
     }
-    if (!(t.length === 0 || e.length === 0))
+    if (!(externalImageUUIDs.length === 0 || extraDataUrl.length === 0))
       try {
-        let r = await fetch(e, {
+        let r = await fetch(extraDataUrl, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(t),
+          body: JSON.stringify(externalImageUUIDs),
         });
         if (!r.ok) throw new Error(`Failed with HTTP ${r.status}`);
         this.processExtraDataResponse(await r.text());
       } catch {}
   }
-  processExtraDataResponse(e) {
-    if (e.length !== 0)
+  processExtraDataResponse(responseText) {
+    if (responseText.length !== 0)
       try {
-        let t = JSON.parse(e);
-        for (let r of t) {
-          let a = typeof r.id == "string" ? r.id : null;
-          if (a != null)
-            for (let s of [...this.outputVisualizationQueue])
-              if (s.getExternalImageUUID() === a) {
-                if (r.status === ExtraDataManager.STATUS_REJECTED) {
-                  s.onUrlFromExtraDataService(ExtraDataManager.STATUS_REJECTED);
+        let entries = JSON.parse(responseText);
+        for (let entry of entries) {
+          let entryId = typeof entry.id == "string" ? entry.id : null;
+          if (entryId != null)
+            for (let visualization of [...this.outputVisualizationQueue])
+              if (visualization.getExternalImageUUID() === entryId) {
+                if (entry.status === ExtraDataManager.STATUS_REJECTED) {
+                  visualization.onUrlFromExtraDataService(ExtraDataManager.STATUS_REJECTED);
                 } else {
-                  s.onUrlFromExtraDataService(typeof r.url == "string" ? r.url : "");
+                  visualization.onUrlFromExtraDataService(typeof entry.url == "string" ? entry.url : "");
                 }
-                this.removeFurniFromManager(s);
+                this.removeFurniFromManager(visualization);
               }
         }
       } catch {}

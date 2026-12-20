@@ -83,20 +83,20 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
     if (!(this._historyBuffer == null || this._rootDisplayObject == null)) {
       this.deactivateView();
       this._bufferDisplays = new Array(this._historyBuffer.entries.length);
-      for (let i = 0, t = -this._topY; i < this._historyBuffer.entries.length; i++) {
+      for (let i = 0, offsetY = -this._topY; i < this._historyBuffer.entries.length; i++) {
         let bitmapSpriteWithUserId = new BitmapSpriteWithUserId();
-        let a = this._historyBuffer.entries[i];
-        bitmapSpriteWithUserId.roomId = a.roomId;
-        bitmapSpriteWithUserId.userIndex = a.userIndex;
-        bitmapSpriteWithUserId.webId = a.webId;
-        bitmapSpriteWithUserId.bitmapData = a.bitmap;
-        bitmapSpriteWithUserId.canIgnore = a.canIgnore;
-        bitmapSpriteWithUserId.userName = a.userName;
-        t -= a.overlap.y;
-        bitmapSpriteWithUserId.y = t;
+        let entry = this._historyBuffer.entries[i];
+        bitmapSpriteWithUserId.roomId = entry.roomId;
+        bitmapSpriteWithUserId.userIndex = entry.userIndex;
+        bitmapSpriteWithUserId.webId = entry.webId;
+        bitmapSpriteWithUserId.bitmapData = entry.bitmap;
+        bitmapSpriteWithUserId.canIgnore = entry.canIgnore;
+        bitmapSpriteWithUserId.userName = entry.userName;
+        offsetY -= entry.overlap.y;
+        bitmapSpriteWithUserId.y = offsetY;
         bitmapSpriteWithUserId.x = ChatHistoryLayoutEnum.LEFT_MARGIN;
-        t += bitmapSpriteWithUserId.bitmapData.height;
-        t -= ChatHistoryLayoutEnum.ENTRY_VERTICAL_OVERLAP;
+        offsetY += bitmapSpriteWithUserId.bitmapData.height;
+        offsetY -= ChatHistoryLayoutEnum.ENTRY_VERTICAL_OVERLAP;
         this._bufferDisplays[i] = bitmapSpriteWithUserId;
         this._rootDisplayObject.addChild(bitmapSpriteWithUserId);
       }
@@ -109,11 +109,11 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
   }
   deactivateView() {
     if (!(this.disposed || this._rootDisplayObject == null)) {
-      for (let e of this._bufferDisplays) {
-        if (e.parent === this._rootDisplayObject) {
-          this._rootDisplayObject.removeChild(e);
+      for (let sprite of this._bufferDisplays) {
+        if (sprite.parent === this._rootDisplayObject) {
+          this._rootDisplayObject.removeChild(sprite);
         }
-        e.bitmapData = null;
+        sprite.bitmapData = null;
       }
       if (this._ignoreTargetSprite != null && this._ignore?.parent === this._rootDisplayObject) {
         this._rootDisplayObject.removeChild(this._ignore);
@@ -150,28 +150,28 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
   get bufferHeight() {
     return this._historyBuffer.totalHeight;
   }
-  set topY(e) {
-    this.setTopY(e, false);
+  set topY(topY) {
+    this.setTopY(topY, false);
   }
-  setTopY(e, t) {
-    let r = e - this._topY;
-    this._topY = Math.trunc(e);
+  setTopY(topY, fromSmoothScroller) {
+    let topDelta = topY - this._topY;
+    this._topY = Math.trunc(topY);
     for (
-      let a = 0, s = -this._topY;
-      a < this._historyBuffer.entries.length && !(this._bufferDisplays.length <= a);
-      a++
+      let index = 0, offsetY = -this._topY;
+      index < this._historyBuffer.entries.length && !(this._bufferDisplays.length <= index);
+      index++
     ) {
-      let o = this._historyBuffer.entries[a];
-      s -= o.overlap.y;
-      this._bufferDisplays[a].y = s;
-      s += o.bitmap.height - ChatHistoryLayoutEnum.ENTRY_VERTICAL_OVERLAP;
+      let entry = this._historyBuffer.entries[index];
+      offsetY -= entry.overlap.y;
+      this._bufferDisplays[index].y = offsetY;
+      offsetY += entry.bitmap.height - ChatHistoryLayoutEnum.ENTRY_VERTICAL_OVERLAP;
     }
     if (this._ignoreTargetSprite != null && this._ignore != null) {
       this._ignore.y = this._ignoreTargetSprite.y + (this._ignoreTargetSprite.height - this._ignore.height) / 2;
     }
     this._scrollBar?.updateThumbTrack();
-    if (!t && this._chatHistoryScrollViewSmoothScroller?.isScrolling) {
-      this._chatHistoryScrollViewSmoothScroller.adjustStartPosition(r);
+    if (!fromSmoothScroller && this._chatHistoryScrollViewSmoothScroller?.isScrolling) {
+      this._chatHistoryScrollViewSmoothScroller.adjustStartPosition(topDelta);
     }
   }
   addHistoryEntry(chatHistoryEntryBitmapBubble) {
@@ -197,12 +197,12 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
     }
     this._scrollBar?.updateThumbTrack();
   }
-  scrollUpAndSpliceTopItem(e) {
+  scrollUpAndSpliceTopItem(removedHeight) {
     if (!(this._rootDisplayObject == null || this._bufferDisplays.length < 1)) {
       this._rootDisplayObject.removeChild(this._bufferDisplays[0]);
       this._bufferDisplays[0].bitmapData = null;
       this._bufferDisplays.splice(0, 1);
-      for (let t of this._bufferDisplays) t.y -= e;
+      for (let sprite of this._bufferDisplays) sprite.y -= removedHeight;
       this._scrollBar?.updateThumbTrack();
     }
   }
@@ -229,13 +229,13 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
       }
     }
   }
-  set viewBottom(e) {
+  set viewBottom(viewBottom) {
     if (this._rootDisplayObject != null) {
-      this._rootDisplayObject.y = e - this._viewPort.height;
+      this._rootDisplayObject.y = viewBottom - this._viewPort.height;
     }
     if (this._scrollBar != null) {
-      this._scrollBar.height = e;
-      this._scrollBar.displayObject.y = this._viewPort.height - e;
+      this._scrollBar.height = viewBottom;
+      this._scrollBar.displayObject.y = this._viewPort.height - viewBottom;
     }
   }
   set viewWidth(visibleWidth) {
@@ -257,11 +257,11 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
   get isMostRecentHistoryMode() {
     return this._mostRecentHistoryMode || this.isViewingMostRecentChatsWithBuffer();
   }
-  beginUserScrollInteraction(e = true) {
+  beginUserScrollInteraction(stopWheelScroll = true) {
     this._mostRecentHistoryMode = false;
     this.cancelSpringback();
     this.cancelAutoScrollToLatest();
-    if (e) {
+    if (stopWheelScroll) {
       this.endScrollWheel(false);
     }
   }
@@ -270,25 +270,26 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
     this.cancelSpringback();
     this.cancelAutoScrollToLatest();
   }
-  update(e) {
+  update(deltaMs) {
     if (this._autoScrollToLatestActive) {
-      this._autoScrollElapsedMs += e;
-      let s = Math.min(1, this._autoScrollElapsedMs / ChatHistoryScrollView.AUTO_SCROLL_TO_LATEST_DURATION_MS);
-      let o = 1 - Math.pow(1 - s, 3);
-      let d = this._autoScrollStartTopY + (this._autoScrollTargetTopY - this._autoScrollStartTopY) * o;
-      this.topY = Math.round(d);
-      if (s >= 1) {
+      this._autoScrollElapsedMs += deltaMs;
+      let progress = Math.min(1, this._autoScrollElapsedMs / ChatHistoryScrollView.AUTO_SCROLL_TO_LATEST_DURATION_MS);
+      let easedProgress = 1 - Math.pow(1 - progress, 3);
+      let nextTopY =
+        this._autoScrollStartTopY + (this._autoScrollTargetTopY - this._autoScrollStartTopY) * easedProgress;
+      this.topY = Math.round(nextTopY);
+      if (progress >= 1) {
         this.topY = this._autoScrollTargetTopY;
         this.cancelAutoScrollToLatest();
       }
     }
     if (!this._springbackActive) return;
-    this._springbackElapsedMs += e;
-    let t = Math.min(1, this._springbackElapsedMs / ChatHistoryScrollView.SPRINGBACK_DURATION_MS);
-    let r = 1 - Math.pow(1 - t, 3);
-    let a = this._springbackStartTopY + (this._springbackTargetTopY - this._springbackStartTopY) * r;
-    this.topY = Math.round(a);
-    if (t >= 1) {
+    this._springbackElapsedMs += deltaMs;
+    let progress = Math.min(1, this._springbackElapsedMs / ChatHistoryScrollView.SPRINGBACK_DURATION_MS);
+    let easedProgress = 1 - Math.pow(1 - progress, 3);
+    let nextTopY = this._springbackStartTopY + (this._springbackTargetTopY - this._springbackStartTopY) * easedProgress;
+    this.topY = Math.round(nextTopY);
+    if (progress >= 1) {
       this.topY = this._springbackTargetTopY;
       this.cancelSpringback();
     }
@@ -312,11 +313,11 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
   }
   updateClipMask() {
     if (this._clipMask == null || this._viewPort == null || this._rootDisplayObject == null) return;
-    let e = Math.max(0, Math.min(this._viewPort.width, this._visibleWidth));
+    let maskWidth = Math.max(0, Math.min(this._viewPort.width, this._visibleWidth));
     this._clipMask.graphics.clear();
-    !(e <= 0) &&
+    !(maskWidth <= 0) &&
       (this._clipMask.graphics.beginFill(16777215),
-      this._clipMask.graphics.drawRect(0, 0, e, this._viewPort.height),
+      this._clipMask.graphics.drawRect(0, 0, maskWidth, this._viewPort.height),
       this._clipMask.graphics.endFill(),
       (this._rootDisplayObject.mask = this._clipMask));
   }
@@ -331,28 +332,28 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
   }
   updateScrollBarPosition() {
     if (this._scrollBar == null || this._viewPort == null) return;
-    let e = this._visibleWidth > 0 ? this._visibleWidth : this._viewPort.width;
+    let availableWidth = this._visibleWidth > 0 ? this._visibleWidth : this._viewPort.width;
     this._scrollBar.displayObject.x = Math.max(
       0,
-      e - this._scrollBar.displayObject.width - ChatHistoryScrollBar.RIGHT_MARGIN,
+      availableWidth - this._scrollBar.displayObject.width - ChatHistoryScrollBar.RIGHT_MARGIN,
     );
   }
-  findSpriteAtY(e) {
-    for (let t of this._bufferDisplays) if (e >= t.y && e <= t.y + t.height) return t;
+  findSpriteAtY(y) {
+    for (let sprite of this._bufferDisplays) if (y >= sprite.y && y <= sprite.y + sprite.height) return sprite;
     return null;
   }
-  mouseDragEventHandler = __name((e) => {
+  mouseDragEventHandler = __name((event) => {
     if (this._rootDisplayObject?.stage == null || this._scrollBar == null || this._chatStage == null) return;
-    let t = e;
-    switch (t.type) {
+    let mouseEvent = event;
+    switch (mouseEvent.type) {
       case FlashMouseEvent.MOUSE_DOWN:
         if (
-          t.stageY < this._rootDisplayObject.y + this._viewPort.height &&
-          t.stageX < this._scrollBar.displayObject.x
+          mouseEvent.stageY < this._rootDisplayObject.y + this._viewPort.height &&
+          mouseEvent.stageX < this._scrollBar.displayObject.x
         ) {
           this.beginUserScrollInteraction();
           this._scrollBar.cancelScroll();
-          this._dragStartStageY = t.stageY;
+          this._dragStartStageY = mouseEvent.stageY;
           this._dragStartTopY = this.topY;
           this._isDraggingHistory = true;
           this._chatStage.addEventListener(FlashMouseEvent.MOUSE_MOVE, this.mouseDragEventHandler);
@@ -360,22 +361,22 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
         }
         break;
       case FlashMouseEvent.MOUSE_MOVE: {
-        let r = t.stageY - this._dragStartStageY;
+        let r = mouseEvent.stageY - this._dragStartStageY;
         this.topY = this._dragStartTopY - r;
-        e.stopImmediatePropagation();
+        event.stopImmediatePropagation();
         break;
       }
       case FlashMouseEvent.MOUSE_UP: {
         this._chatStage.removeEventListener(FlashMouseEvent.MOUSE_MOVE, this.mouseDragEventHandler);
         this._chatStage.removeEventListener(FlashMouseEvent.MOUSE_UP, this.mouseDragEventHandler);
         this._isDraggingHistory = false;
-        let r = t.stageY - this._dragStartStageY;
+        let r = mouseEvent.stageY - this._dragStartStageY;
         if (r < 1 && r > -1) {
-          if (this.hitIgnore(t.stageX, t.stageY)) {
+          if (this.hitIgnore(mouseEvent.stageX, mouseEvent.stageY)) {
             this.startSpringbackIfNeeded();
             break;
           }
-          let spriteAtY = this.findSpriteAtY(t.stageY);
+          let spriteAtY = this.findSpriteAtY(mouseEvent.stageY);
           if (spriteAtY != null) {
             this.onEntrySpriteClicked(spriteAtY);
             this.moveIgnore(spriteAtY);
@@ -388,15 +389,15 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
         break;
     }
   }, "mouseDragEventHandler");
-  mouseWheelEventHandler = __name((e) => {
+  mouseWheelEventHandler = __name((event) => {
     this.beginUserScrollInteraction(false);
-    this.scrollWithWheel(e.delta);
-    e.stopImmediatePropagation();
+    this.scrollWithWheel(event.delta);
+    event.stopImmediatePropagation();
   }, "mouseWheelEventHandler");
-  endScrollWheel(e = true) {
+  endScrollWheel(startSpringback = true) {
     if (this.isScrollingWithWheel) {
       this._chatHistoryScrollViewSmoothScroller?.stop();
-      if (e && !this._isDraggingHistory) {
+      if (startSpringback && !this._isDraggingHistory) {
         this.startSpringbackIfNeeded();
       }
     }
@@ -404,11 +405,11 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
   get isScrollingWithWheel() {
     return this._chatHistoryScrollViewSmoothScroller?.isScrolling ?? false;
   }
-  scrollWithWheel(e) {
+  scrollWithWheel(delta) {
     this.cancelSpringback();
-    this._chatHistoryScrollViewSmoothScroller?.scrollWithWheel(e);
+    this._chatHistoryScrollViewSmoothScroller?.scrollWithWheel(delta);
   }
-  onAddedToStage = __name((e) => {
+  onAddedToStage = __name((event) => {
     let stage = this._rootDisplayObject?.stage ?? null;
     if (stage != null) {
       this.viewPort = new FlashRectangle(
@@ -419,7 +420,7 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
       );
     }
   }, "onAddedToStage");
-  onDisplayStageResized = __name((e) => {
+  onDisplayStageResized = __name((event) => {
     if (this._chatStage != null) {
       this.viewPort = new FlashRectangle(
         0,
@@ -430,8 +431,8 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
     }
   }, "onDisplayStageResized");
   getScrollTopY = __name(() => this._topY, "getScrollTopY");
-  setSmoothScrollTopY = __name((e) => {
-    this.setTopY(Math.round(e), true);
+  setSmoothScrollTopY = __name((scrollTopY) => {
+    this.setTopY(Math.round(scrollTopY), true);
   }, "setSmoothScrollTopY");
   getWheelScrollAxisSize = __name(() => 1, "getWheelScrollAxisSize");
   onWheelScrollCompleted = __name(() => {
@@ -461,14 +462,14 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
       this._ignoreTargetSprite = ignoreTargetSprite;
     }
   }
-  hitIgnore(e, t) {
+  hitIgnore(stageX, stageY) {
     if (
       this._ignoreTargetSprite == null ||
       this._ignore == null ||
-      e < this._ignore.x ||
-      e > this._ignore.x + this._ignore.width ||
-      t < this._ignore.y ||
-      t > this._ignore.y + this._ignore.height
+      stageX < this._ignore.x ||
+      stageX > this._ignore.x + this._ignore.width ||
+      stageY < this._ignore.y ||
+      stageY > this._ignore.y + this._ignore.height
     )
       return false;
     this._component.localizations?.registerParameter(
@@ -486,9 +487,9 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
     );
     return true;
   }
-  ignoreConfirmDialogEventProcessor = __name((e, t) => {
-    e.dispose();
-    if (t.type === WindowEvent.WINDOW_EVENT_OK) {
+  ignoreConfirmDialogEventProcessor = __name((dialog, event) => {
+    dialog.dispose();
+    if (event.type === WindowEvent.WINDOW_EVENT_OK) {
       this._component.sessionDataManager?.ignoreUser(this._ignoreTargetSprite?.webId ?? 0);
     }
     if (this._ignoreTargetSprite != null && this._ignore?.parent === this._rootDisplayObject) {
@@ -511,14 +512,14 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
   startAutoScrollToLatest() {
     if (this._viewPort == null) return;
     this.cancelSpringback();
-    let e = this.bufferHeight - this._viewPort.height + this._mostRecentBottomPadding;
-    if (e === this._topY) {
+    let targetTopY = this.bufferHeight - this._viewPort.height + this._mostRecentBottomPadding;
+    if (targetTopY === this._topY) {
       this.cancelAutoScrollToLatest();
       return;
     }
     this._autoScrollToLatestActive = true;
     this._autoScrollStartTopY = this._topY;
-    this._autoScrollTargetTopY = e;
+    this._autoScrollTargetTopY = targetTopY;
     this._autoScrollElapsedMs = 0;
   }
   syncMostRecentHistoryMode() {
@@ -540,15 +541,15 @@ var ChatHistoryScrollView = class ChatHistoryScrollView {
   }
   getSpringbackTargetTopY() {
     if (this._viewPort == null || this.bufferHeight <= 0) return Number.NaN;
-    let e = Math.min(ChatHistoryScrollView.SPRINGBACK_MIN_VISIBLE_TOP, this.bufferHeight);
-    let t = Math.min(ChatHistoryScrollView.SPRINGBACK_MIN_VISIBLE_BOTTOM, this.bufferHeight);
-    if (e <= 0 && t <= 0) return Number.NaN;
-    if (e > 0) {
-      let r = e - this._viewPort.height;
+    let minVisibleTop = Math.min(ChatHistoryScrollView.SPRINGBACK_MIN_VISIBLE_TOP, this.bufferHeight);
+    let minVisibleBottom = Math.min(ChatHistoryScrollView.SPRINGBACK_MIN_VISIBLE_BOTTOM, this.bufferHeight);
+    if (minVisibleTop <= 0 && minVisibleBottom <= 0) return Number.NaN;
+    if (minVisibleTop > 0) {
+      let r = minVisibleTop - this._viewPort.height;
       if (this._topY < r) return r;
     }
-    if (t > 0) {
-      let r = this.bufferHeight - t;
+    if (minVisibleBottom > 0) {
+      let r = this.bufferHeight - minVisibleBottom;
       if (this._topY > r) return r;
     }
     return Number.NaN;

@@ -88,28 +88,28 @@ var SsoTokenView = class extends FlashSprite {
     this._saveButton.active = false;
     this.addChild(this._saveButton);
   }
-  validateToken(t) {
+  validateToken(result) {
     let text = this._tokenField?.text ?? "";
     if (text.length === 0) return false;
-    let a = text.split(".");
-    if (a.length !== 3 && a.length !== 4) return false;
-    let s = String(a[0] ?? "").replace("hh", "");
-    s = s.replace("br", "pt");
-    s = s.replace("us", "en");
-    t.push(s);
-    t.push(String(a[1] ?? ""));
-    t.push(String(a[2] ?? ""));
+    let parts = text.split(".");
+    if (parts.length !== 3 && parts.length !== 4) return false;
+    let environmentId = String(parts[0] ?? "").replace("hh", "");
+    environmentId = environmentId.replace("br", "pt");
+    environmentId = environmentId.replace("us", "en");
+    result.push(environmentId);
+    result.push(String(parts[1] ?? ""));
+    result.push(String(parts[2] ?? ""));
     return true;
   }
-  onInputKeyboardEvent = __name((t) => {
-    if (t.charCode === Keyboard.ENTER && this._saveButton?.active) {
+  onInputKeyboardEvent = __name((event) => {
+    if (event.charCode === Keyboard.ENTER && this._saveButton?.active) {
       this.onLogin(null);
     }
   }, "onInputKeyboardEvent");
-  onInputChange = __name((t) => {
-    let r = [];
-    if (this.validateToken(r)) {
-      this._context.updateEnvironment(r[0] ?? "", true);
+  onInputChange = __name((event) => {
+    let parts = [];
+    if (this.validateToken(parts)) {
+      this._context.updateEnvironment(parts[0] ?? "", true);
       if (this._saveButton != null) {
         this._saveButton.active = true;
       }
@@ -119,25 +119,25 @@ var SsoTokenView = class extends FlashSprite {
       }
     }
   }, "onInputChange");
-  onLogin = __name((t) => {
-    let r = [];
-    if (this.validateToken(r)) {
-      this._context.initLoginWithSsoToken(r[0] ?? "", `${r[1] ?? ""}.${r[2] ?? ""}`);
+  onLogin = __name((event) => {
+    let parts = [];
+    if (this.validateToken(parts)) {
+      this._context.initLoginWithSsoToken(parts[0] ?? "", `${parts[1] ?? ""}.${parts[2] ?? ""}`);
     } else {
       if (this._saveButton != null) {
         this._saveButton.active = false;
       }
     }
   }, "onLogin");
-  onCancel = __name((t) => {
+  onCancel = __name((event) => {
     this._context.showScreen(LoginFlow.SCREEN_ENVIRONMENT);
   }, "onCancel");
-  onAddedToStage = __name((t) => {
+  onAddedToStage = __name((event) => {
     let timer = new Timer(20, 1);
     timer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onAlignElements);
     timer.start();
   }, "onAddedToStage");
-  onAlignElements = __name((t) => {
+  onAlignElements = __name((event) => {
     if (!(this._tokenField == null || this._saveButton == null || this._cancelButton == null)) {
       LoaderUI.alignAnchors(this._tokenField, 0, LoaderUI.ANCHOR_RIGHT, this._saveButton);
       LoaderUI.alignAnchors(this._saveButton, -20 - this._cancelButton.width, LoaderUI.ANCHOR_LEFT, this._cancelButton);

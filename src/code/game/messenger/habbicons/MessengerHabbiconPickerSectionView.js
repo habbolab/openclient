@@ -1,24 +1,42 @@
 var MessengerHabbiconPickerSectionView = class MessengerHabbiconPickerSectionView {
-  constructor(e, type, key, a, s, o, windowManagerComponent, c, f) {
+  constructor(
+    template,
+    type,
+    key,
+    title,
+    entries,
+    selectCallback,
+    windowManagerComponent,
+    unseenCallback,
+    wheelHandler,
+  ) {
     this._type = type;
     this._key = key;
-    this._window = e.clone();
-    this.sectionTitle.caption = a;
-    let l = this.habbiconGrid.getGridItemAt(0);
+    this._window = template.clone();
+    this.sectionTitle.caption = title;
+    let tileTemplate = this.habbiconGrid.getGridItemAt(0);
     this.habbiconGrid.removeGridItems();
-    let length = s.length;
-    let _ = Math.max(1, Math.ceil(length / MessengerHabbiconPickerSectionView.GRID_COLUMNS));
-    let u = _ * MessengerHabbiconPickerSectionView.GRID_COLUMNS;
-    for (let i = 0; i < u; i++) {
-      let m = i < length ? s[i] : null;
-      let messengerHabbiconPickerTileView = new MessengerHabbiconPickerTileView(l, m, o, windowManagerComponent, c, f);
+    let length = entries.length;
+    let rowCount = Math.max(1, Math.ceil(length / MessengerHabbiconPickerSectionView.GRID_COLUMNS));
+    let slotCount = rowCount * MessengerHabbiconPickerSectionView.GRID_COLUMNS;
+    for (let i = 0; i < slotCount; i++) {
+      let entry = i < length ? entries[i] : null;
+      let messengerHabbiconPickerTileView = new MessengerHabbiconPickerTileView(
+        tileTemplate,
+        entry,
+        selectCallback,
+        windowManagerComponent,
+        unseenCallback,
+        wheelHandler,
+      );
       this._tileViews.push(messengerHabbiconPickerTileView);
       this.habbiconGrid.addGridItem(messengerHabbiconPickerTileView.window);
     }
     this.habbiconGrid.height =
-      _ * MessengerHabbiconPickerSectionView.SLOT_SIZE + (_ - 1) * MessengerHabbiconPickerSectionView.SLOT_SPACING;
+      rowCount * MessengerHabbiconPickerSectionView.SLOT_SIZE +
+      (rowCount - 1) * MessengerHabbiconPickerSectionView.SLOT_SPACING;
     this._window.height = 20 + this.habbiconGrid.height + 2;
-    l.dispose();
+    tileTemplate.dispose();
     this._window.visible = true;
   }
   static {
@@ -39,12 +57,12 @@ var MessengerHabbiconPickerSectionView = class MessengerHabbiconPickerSectionVie
   get key() {
     return this._key;
   }
-  clearUnseenCounterForHabbicon(e) {
-    for (let t of this._tileViews) t.clearUnseenCounterForHabbicon(e);
+  clearUnseenCounterForHabbicon(habbiconId) {
+    for (let tileView of this._tileViews) tileView.clearUnseenCounterForHabbicon(habbiconId);
   }
   dispose() {
     if (!this._disposed) {
-      for (let e of this._tileViews) e.dispose();
+      for (let tileView of this._tileViews) tileView.dispose();
       this._tileViews.length = 0;
       if (this._window != null) {
         if (this._window.parent != null) {

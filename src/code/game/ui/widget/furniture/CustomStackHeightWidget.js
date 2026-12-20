@@ -36,7 +36,7 @@ var CustomStackHeightWidget = class CustomStackHeightWidget extends RoomWidgetBa
   get mainWindow() {
     return this._window;
   }
-  open(furniId, lastKnownHeight, r, a) {
+  open(furniId, lastKnownHeight, isWalkMode, isMultiWalk) {
     this._furniId = furniId;
     lastKnownHeight = Math.min(lastKnownHeight, CustomStackHeightWidget.MAX_HEIGHT);
     this.resetInteractionState();
@@ -44,22 +44,22 @@ var CustomStackHeightWidget = class CustomStackHeightWidget extends RoomWidgetBa
       this.createWindow();
     }
     if (this._window == null) return;
-    this.walkTileContainer.visible = r;
-    if (r) {
+    this.walkTileContainer.visible = isWalkMode;
+    if (isWalkMode) {
       this._ignoreCheckboxEvents = true;
-      if (a) {
+      if (isMultiWalk) {
         this.multiWalkCheckbox.select();
       } else {
         this.multiWalkCheckbox.unselect();
       }
       this._ignoreCheckboxEvents = false;
     }
-    this._window.height = r ? this._window.limits.maxHeight : this._window.limits.minHeight;
-    let s = r ? "walk" : "stack";
+    this._window.height = isWalkMode ? this._window.limits.maxHeight : this._window.limits.minHeight;
+    let heightType = isWalkMode ? "walk" : "stack";
     this._lastKnownHeight = lastKnownHeight;
-    this._window.caption = this.localizations?.getLocalization(`widget.custom.${s}.height.title`) ?? "";
+    this._window.caption = this.localizations?.getLocalization(`widget.custom.${heightType}.height.title`) ?? "";
     this._window.findChildByName("height_text").caption =
-      this.localizations?.getLocalization(`widget.custom.${s}.height.text`) ?? "";
+      this.localizations?.getLocalization(`widget.custom.${heightType}.height.text`) ?? "";
     this.setInputHeightCaption(lastKnownHeight.toString());
     this.updateSlider();
     this._window.visible = true;
@@ -70,11 +70,11 @@ var CustomStackHeightWidget = class CustomStackHeightWidget extends RoomWidgetBa
       this._window.visible = false;
     }
   }
-  updateHeight(e, t) {
-    if (this._furniId === e) {
-      this._lastKnownHeight = t;
+  updateHeight(furniId, height) {
+    if (this._furniId === furniId) {
+      this._lastKnownHeight = height;
       if (this.canApplyLiveHeight()) {
-        this.altitude = t;
+        this.altitude = height;
       }
     }
   }
@@ -95,7 +95,7 @@ var CustomStackHeightWidget = class CustomStackHeightWidget extends RoomWidgetBa
       }
     }
   }
-  onMultiWalkChange = __name((e) => {
+  onMultiWalkChange = __name((event) => {
     if (!this._ignoreCheckboxEvents) {
       this.handler.container?.connection?.send(
         new SetCustomStackingHeightComposer([this._furniId, this.currentHeight, this.multiWalkMode]),
@@ -116,10 +116,10 @@ var CustomStackHeightWidget = class CustomStackHeightWidget extends RoomWidgetBa
     }
     this.resetInteractionState();
   }
-  windowProcedure = __name((e, t) => {
-    if (!(t == null || this._window == null))
-      if (e.type === WindowMouseEvent.CLICK)
-        switch (t.name) {
+  windowProcedure = __name((event, target) => {
+    if (!(target == null || this._window == null))
+      if (event.type === WindowMouseEvent.CLICK)
+        switch (target.name) {
           case "button_floor_level":
             this.cancelPendingSliderSend();
             this.discardInputHeightEdit();
@@ -146,22 +146,22 @@ var CustomStackHeightWidget = class CustomStackHeightWidget extends RoomWidgetBa
             break;
           case "slider":
             this.discardInputHeightEdit();
-            this.sliderButton.x = this.clampSliderButtonX(e.localX);
+            this.sliderButton.x = this.clampSliderButtonX(event.localX);
             this.updateHeightSelection();
             this.sendCurrentHeight();
             this._lastSliderSendTime = getTimer();
             break;
         }
-      else if (e.type === WindowMouseEvent.DOWN)
-        switch (t.name) {
+      else if (event.type === WindowMouseEvent.DOWN)
+        switch (target.name) {
           case "slider_button":
             this._isDraggingSlider = true;
             this.discardInputHeightEdit();
             this._sliderChangedDuringDrag = false;
             break;
         }
-      else if (e.type === WindowMouseEvent.UP || e.type === WindowMouseEvent.UP_OUTSIDE)
-        switch (t.name) {
+      else if (event.type === WindowMouseEvent.UP || event.type === WindowMouseEvent.UP_OUTSIDE)
+        switch (target.name) {
           case "slider_button":
             this._isDraggingSlider = false;
             if (this._sliderChangedDuringDrag) {
@@ -169,8 +169,8 @@ var CustomStackHeightWidget = class CustomStackHeightWidget extends RoomWidgetBa
             }
             break;
         }
-      else if (e.type === WindowMouseEvent.DOUBLE_CLICK)
-        switch (t.name) {
+      else if (event.type === WindowMouseEvent.DOUBLE_CLICK)
+        switch (target.name) {
           case "slider_button":
             this.discardInputHeightEdit();
             this.updateHeightSelection(true);
@@ -178,8 +178,8 @@ var CustomStackHeightWidget = class CustomStackHeightWidget extends RoomWidgetBa
             this._lastSliderSendTime = getTimer();
             break;
         }
-      else if (e.type === WindowEvent.WINDOW_EVENT_RELOCATED)
-        switch (t.name) {
+      else if (event.type === WindowEvent.WINDOW_EVENT_RELOCATED)
+        switch (target.name) {
           case "slider_button":
             this.updateHeightSelection();
             if (this._isDraggingSlider) {
@@ -188,7 +188,11 @@ var CustomStackHeightWidget = class CustomStackHeightWidget extends RoomWidgetBa
             }
             break;
         }
-      else if (e.type === WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN && t.name === "input_height" && e.keyCode === 13) {
+      else if (
+        event.type === WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN &&
+        target.name === "input_height" &&
+        event.keyCode === 13
+      ) {
         this.cancelPendingSliderSend();
         this._hasUnsavedInputChanges = false;
         this.updateSlider();
@@ -198,8 +202,8 @@ var CustomStackHeightWidget = class CustomStackHeightWidget extends RoomWidgetBa
   sendCurrentHeight() {
     this.handler.container?.connection?.send(new SetCustomStackingHeightComposer([this._furniId, this.currentHeight]));
   }
-  sendAdjacentHeightRequest(e) {
-    this.handler.container?.connection?.send(new SetAdjacentCustomStackingHeightComposer(this._furniId, e));
+  sendAdjacentHeightRequest(moveDown) {
+    this.handler.container?.connection?.send(new SetAdjacentCustomStackingHeightComposer(this._furniId, moveDown));
   }
   get currentHeight() {
     return (this.currentHeightValue * 100) | 0;
@@ -208,22 +212,23 @@ var CustomStackHeightWidget = class CustomStackHeightWidget extends RoomWidgetBa
     return this.multiWalkCheckbox.isSelected;
   }
   updateSlider() {
-    let t = this.currentHeightValue / CustomStackHeightWidget.SLIDER_RANGE;
-    t = Math.min(t, 1);
-    let r = this.slider.width - CustomStackHeightWidget.SLIDER_BUTTON_WIDTH;
+    let sliderRatio = this.currentHeightValue / CustomStackHeightWidget.SLIDER_RANGE;
+    sliderRatio = Math.min(sliderRatio, 1);
+    let sliderTravel = this.slider.width - CustomStackHeightWidget.SLIDER_BUTTON_WIDTH;
     this._window.procedure = null;
-    this.sliderButton.x = r * t;
+    this.sliderButton.x = sliderTravel * sliderRatio;
     this._window.procedure = this.windowProcedure;
   }
-  updateHeightSelection(e = false) {
-    let t = e ? 1 : 100;
-    let r = this.slider.width - CustomStackHeightWidget.SLIDER_BUTTON_WIDTH;
-    let s = (this.clampSliderButtonX(this.sliderButton.x) / r) * CustomStackHeightWidget.SLIDER_RANGE * t;
-    this.setInputHeightCaption((Math.trunc(s) / t).toString());
+  updateHeightSelection(snapToWhole = false) {
+    let scale = snapToWhole ? 1 : 100;
+    let sliderTravel = this.slider.width - CustomStackHeightWidget.SLIDER_BUTTON_WIDTH;
+    let selectedHeight =
+      (this.clampSliderButtonX(this.sliderButton.x) / sliderTravel) * CustomStackHeightWidget.SLIDER_RANGE * scale;
+    this.setInputHeightCaption((Math.trunc(selectedHeight) / scale).toString());
   }
-  set altitude(e) {
+  set altitude(altitude) {
     if (this._window != null) {
-      this.setInputHeightCaption(e.toString());
+      this.setInputHeightCaption(altitude.toString());
       this.updateSlider();
     }
   }
@@ -243,15 +248,15 @@ var CustomStackHeightWidget = class CustomStackHeightWidget extends RoomWidgetBa
     return this._window?.findChildByName("slider_button");
   }
   get currentHeightValue() {
-    let e = Number.parseFloat(this.inputHeightField.caption);
-    return Number.isNaN(e) ? 0 : e;
+    let value = Number.parseFloat(this.inputHeightField.caption);
+    return Number.isNaN(value) ? 0 : value;
   }
-  onInputHeightChange = __name((e) => {
+  onInputHeightChange = __name((event) => {
     if (!this._ignoreInputChangeEvents) {
       this._hasUnsavedInputChanges = true;
     }
   }, "onInputHeightChange");
-  onInputHeightUnfocus = __name((e) => {
+  onInputHeightUnfocus = __name((event) => {
     if (this._hasUnsavedInputChanges && !Number.isNaN(this._lastKnownHeight)) {
       this.altitude = this._lastKnownHeight;
     }
@@ -267,16 +272,16 @@ var CustomStackHeightWidget = class CustomStackHeightWidget extends RoomWidgetBa
   }
   scheduleSliderSend() {
     if (this._sliderSendTimer == null) return;
-    let e = getTimer() - this._lastSliderSendTime;
-    if (e >= CustomStackHeightWidget.SLIDER_LIVE_UPDATE_INTERVAL_MS) {
+    let elapsed = getTimer() - this._lastSliderSendTime;
+    if (elapsed >= CustomStackHeightWidget.SLIDER_LIVE_UPDATE_INTERVAL_MS) {
       this.sendPendingSliderHeight();
       return;
     }
     this._sliderSendTimer.reset();
-    this._sliderSendTimer.delay = Math.max(1, CustomStackHeightWidget.SLIDER_LIVE_UPDATE_INTERVAL_MS - e);
+    this._sliderSendTimer.delay = Math.max(1, CustomStackHeightWidget.SLIDER_LIVE_UPDATE_INTERVAL_MS - elapsed);
     this._sliderSendTimer.start();
   }
-  onSliderSendTimer = __name((e) => {
+  onSliderSendTimer = __name((event) => {
     this.sendPendingSliderHeight();
   }, "onSliderSendTimer");
   sendPendingSliderHeight() {
@@ -312,12 +317,12 @@ var CustomStackHeightWidget = class CustomStackHeightWidget extends RoomWidgetBa
   discardInputHeightEdit() {
     this._hasUnsavedInputChanges = false;
   }
-  setInputHeightCaption(e) {
+  setInputHeightCaption(caption) {
     this._ignoreInputChangeEvents = true;
-    this.inputHeightField.caption = e;
+    this.inputHeightField.caption = caption;
     this._ignoreInputChangeEvents = false;
   }
-  clampSliderButtonX(e) {
-    return Math.max(0, Math.min(e, this.slider.width - CustomStackHeightWidget.SLIDER_BUTTON_WIDTH));
+  clampSliderButtonX(x) {
+    return Math.max(0, Math.min(x, this.slider.width - CustomStackHeightWidget.SLIDER_BUTTON_WIDTH));
   }
 };

@@ -19,9 +19,9 @@ var InfoStandRentableBotView = class InfoStandRentableBotView {
   _infostandElementList = null;
   _botId = 0;
   _userRoomId = 0;
-  constructor(widget, t) {
+  constructor(widget, windowName) {
     this._widget = widget;
-    this.createWindow(t);
+    this.createWindow(windowName);
   }
   dispose() {
     this._widget = null;
@@ -55,18 +55,18 @@ var InfoStandRentableBotView = class InfoStandRentableBotView {
     }
     this.updateRentExpireField();
     this.setCarryItem(roomWidgetRentableBotInfoUpdateEvent.carryItem);
-    let t =
+    let badge =
       Array.isArray(roomWidgetRentableBotInfoUpdateEvent.badges) &&
       typeof roomWidgetRentableBotInfoUpdateEvent.badges[0] == "string"
         ? roomWidgetRentableBotInfoUpdateEvent.badges[0]
         : "";
-    this.setBadge(t);
+    this.setBadge(badge);
     this.setFigure(roomWidgetRentableBotInfoUpdateEvent.figure);
     let playTestMode = (this._widget?.handlerContainer?.roomSession ?? null)?.playTestMode ?? false;
-    let s =
+    let canPick =
       roomWidgetRentableBotInfoUpdateEvent.ownerId > -1 &&
       (roomWidgetRentableBotInfoUpdateEvent.amIOwner || roomWidgetRentableBotInfoUpdateEvent.amIAnyRoomController);
-    let o =
+    let canMove =
       roomWidgetRentableBotInfoUpdateEvent.ownerId > -1 &&
       !playTestMode &&
       (roomWidgetRentableBotInfoUpdateEvent.myRoomControllerLevel >= RoomControllerLevelEnum.ROOM_CONTROLLER ||
@@ -75,26 +75,28 @@ var InfoStandRentableBotView = class InfoStandRentableBotView {
     this.showButton("whisper", false);
     this.showButton("ignore", false);
     this.showButton("unignore", false);
-    this.showButton("move", o);
-    this.showButton("rotate", o);
-    this.showButton("pick", s);
+    this.showButton("move", canMove);
+    this.showButton("rotate", canMove);
+    this.showButton("pick", canPick);
     this.updateWindow();
   }
-  setCarryItem(e) {
+  setCarryItem(carryItemId) {
     let listItemByName = this._infostandElementList?.getListItemByName(InfoStandRentableBotView.FIELD_HAND_ITEM);
     let listItemByName2 = this._infostandElementList?.getListItemByName(InfoStandRentableBotView.ELEM_HANDITEM_SPACER);
     if (listItemByName == null || listItemByName2 == null || this._widget == null) return;
-    if (e > 0 && e < 999999) {
-      let localization = this._widget.localizations?.getLocalization(`handitem${e}`, `handitem${e}`) ?? `handitem${e}`;
+    if (carryItemId > 0 && carryItemId < 999999) {
+      let localization =
+        this._widget.localizations?.getLocalization(`handitem${carryItemId}`, `handitem${carryItemId}`) ??
+        `handitem${carryItemId}`;
       this._widget.localizations?.registerParameter("infostand.text.handitem", "item", localization);
       listItemByName.text = this._widget.localizations?.getLocalization("infostand.text.handitem") ?? "";
     }
     listItemByName.height = listItemByName.textHeight + 5;
     let visible = listItemByName.visible;
-    let s = e > 0 && e < 999999;
-    listItemByName.visible = s;
-    listItemByName2.visible = s;
-    if (s !== visible) {
+    let hasCarryItem = carryItemId > 0 && carryItemId < 999999;
+    listItemByName.visible = hasCarryItem;
+    listItemByName2.visible = hasCarryItem;
+    if (hasCarryItem !== visible) {
       this._infostandElementList?.arrangeListItems();
     }
     this.updateWindow();
@@ -126,91 +128,91 @@ var InfoStandRentableBotView = class InfoStandRentableBotView {
     this.setFieldText(InfoStandRentableBotView.FIELD_EXPIRE_TIME, false, "N/A");
     this.setFieldText(InfoStandRentableBotView.FIELD_EXPIRE_HEADER, false, "");
   }
-  createWindow(e) {
+  createWindow(windowName) {
     let assetByName = this._widget?.assets?.getAssetByName("rentable_bot_view");
     this._window = this._widget?.windowManager?.buildFromXML(assetByName?.content);
     if (this._window == null) throw new Error("Failed to construct window from XML!");
     this._border = this._window.getListItemByName("info_border");
     this._infostandElementList = this._border?.findChildByName("infostand_element_list");
-    this._window.name = e;
+    this._window.name = windowName;
     this._widget?.mainContainer.addChild(this._window);
     this._border?.findChildByTag("close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
     this._buttonsContainer = this._window.getListItemByName("button_list");
     if (this._buttonsContainer == null) return;
-    let a = [];
-    this._buttonsContainer.groupChildrenWithTag("CMD_BUTTON", a, -1);
-    for (let s of a) s.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
-    for (let s of a) {
+    let commandButtons = [];
+    this._buttonsContainer.groupChildrenWithTag("CMD_BUTTON", commandButtons, -1);
+    for (let s of commandButtons) s.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
+    for (let s of commandButtons) {
       if (s.parent != null) {
         s.parent.width = s.width;
       }
       s.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onButtonResized);
     }
   }
-  setFieldText(e, t, r) {
-    let a = this._infostandElementList?.getListItemByName(e);
-    if (a == null) {
-      a = this._infostandElementList?.getListItemByName("description_container")?.findChildByName(e);
+  setFieldText(fieldName, visible, text) {
+    let field = this._infostandElementList?.getListItemByName(fieldName);
+    if (field == null) {
+      field = this._infostandElementList?.getListItemByName("description_container")?.findChildByName(fieldName);
     }
-    if (a != null) {
-      a.text = r;
-      a.visible = t;
+    if (field != null) {
+      field.text = text;
+      field.visible = visible;
     }
   }
-  setFigure(e) {
+  setFigure(figure) {
     let widget = this._border?.findChildByName("avatar_image")?.widget;
     if (widget != null) {
-      widget.figure = e;
+      widget.figure = figure;
     }
   }
-  setBadge(e) {
+  setBadge(badgeId) {
     let widget = this._border?.findChildByName("badge")?.widget;
     if (widget != null) {
-      widget.badgeId = e;
+      widget.badgeId = badgeId;
     }
   }
-  showButton(e, t) {
-    let childByName = this._buttonsContainer?.getChildByName(e);
+  showButton(name, visible) {
+    let childByName = this._buttonsContainer?.getChildByName(name);
     if (childByName != null) {
-      childByName.visible = t;
+      childByName.visible = visible;
       this.arrangeButtons();
     }
   }
   arrangeButtons() {
     if (this._buttonsContainer == null) return;
     this._buttonsContainer.width = InfoStandRentableBotView.BUTTONS_MAX_WIDTH;
-    let e = [];
-    this._buttonsContainer.groupChildrenWithTag("CMD_BUTTON_REGION", e, -1);
-    e.reverse();
-    let t = InfoStandRentableBotView.BUTTONS_MAX_WIDTH;
-    let r = 0;
-    for (let a of e)
-      if (a.visible) {
-        if (t - a.width < 0) {
-          t = InfoStandRentableBotView.BUTTONS_MAX_WIDTH;
-          r += InfoStandRentableBotView.BUTTON_HEIGHT + InfoStandRentableBotView.BUTTON_MARGIN;
+    let buttonRegions = [];
+    this._buttonsContainer.groupChildrenWithTag("CMD_BUTTON_REGION", buttonRegions, -1);
+    buttonRegions.reverse();
+    let offsetX = InfoStandRentableBotView.BUTTONS_MAX_WIDTH;
+    let offsetY = 0;
+    for (let region of buttonRegions)
+      if (region.visible) {
+        if (offsetX - region.width < 0) {
+          offsetX = InfoStandRentableBotView.BUTTONS_MAX_WIDTH;
+          offsetY += InfoStandRentableBotView.BUTTON_HEIGHT + InfoStandRentableBotView.BUTTON_MARGIN;
         }
-        a.x = t - a.width;
-        a.y = r;
-        t = a.x - InfoStandRentableBotView.BUTTON_MARGIN;
+        region.x = offsetX - region.width;
+        region.y = offsetY;
+        offsetX = region.x - InfoStandRentableBotView.BUTTON_MARGIN;
       }
-    this._buttonsContainer.height = r + InfoStandRentableBotView.BUTTON_HEIGHT;
+    this._buttonsContainer.height = offsetY + InfoStandRentableBotView.BUTTON_HEIGHT;
     this.updateWindow();
   }
-  onButtonClicked = __name((e) => {
-    let target = e.target;
+  onButtonClicked = __name((event) => {
+    let target = event.target;
     if (target == null) return;
-    let r = null;
+    let message = null;
     switch (target.name) {
       case "move":
-        r = new RoomWidgetFurniActionMessage(
+        message = new RoomWidgetFurniActionMessage(
           RoomWidgetFurniActionMessage.MOVE,
           this._userRoomId,
           RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
         );
         break;
       case "rotate":
-        r = new RoomWidgetFurniActionMessage(
+        message = new RoomWidgetFurniActionMessage(
           RoomWidgetFurniActionMessage.ROTATE,
           this._userRoomId,
           RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
@@ -222,17 +224,17 @@ var InfoStandRentableBotView = class InfoStandRentableBotView {
       default:
         return;
     }
-    if (r != null) {
-      this._widget?.messageListener?.processWidgetMessage(r);
+    if (message != null) {
+      this._widget?.messageListener?.processWidgetMessage(message);
     }
   }, "onButtonClicked");
-  onButtonResized = __name((e) => {
-    let parent = e.window?.parent;
-    if (parent != null && parent.tags.indexOf("CMD_BUTTON_REGION") > -1 && e.window != null) {
-      parent.width = e.window.width;
+  onButtonResized = __name((event) => {
+    let parent = event.window?.parent;
+    if (parent != null && parent.tags.indexOf("CMD_BUTTON_REGION") > -1 && event.window != null) {
+      parent.width = event.window.width;
     }
   }, "onButtonResized");
-  onClose = __name((e) => {
+  onClose = __name((event) => {
     this._widget?.close();
   }, "onClose");
 };

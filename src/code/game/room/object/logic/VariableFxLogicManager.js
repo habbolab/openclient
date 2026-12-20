@@ -13,11 +13,11 @@ var VariableFxLogicManager = class {
       this._configs.add(variableFxLogicConfig.configId, variableFxLogicConfig);
     }
   }
-  getConfig(e) {
-    return this._configs.getValue(e) ?? null;
+  getConfig(configId) {
+    return this._configs.getValue(configId) ?? null;
   }
-  removeConfig(e) {
-    if (this._configs.remove(e) != null) {
+  removeConfig(configId) {
+    if (this._configs.remove(configId) != null) {
       this._updateId++;
     }
   }

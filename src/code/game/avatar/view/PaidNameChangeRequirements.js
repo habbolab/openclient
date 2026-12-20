@@ -1,27 +1,36 @@
 var paidNameChangeRequirementKeys = ["cooldown", "club", "funds", "slots"];
 var PaidNameChangeRequirements = class {
-  constructor(offer, reservationCount, r, a) {
+  constructor(offer, reservationCount, clubLevel, purse) {
     this._offer = offer;
     this._reservationCount = reservationCount;
-    let s = offer;
+    let currentOffer = offer;
     this._requirementsMet = {
-      cooldown: s != null && s.daysLeft <= 0,
-      club: HabboClubLevelEnum.HasClub(r),
+      cooldown: currentOffer != null && currentOffer.daysLeft <= 0,
+      club: HabboClubLevelEnum.HasClub(clubLevel),
       funds:
-        s != null &&
-        (s.credits <= 0 || (a != null && a.credits >= s.credits)) &&
-        (s.currency <= 0 || (a != null && a.getActivityPointsForType(s.nameChangeActivityPointType) >= s.currency)),
+        currentOffer != null &&
+        (currentOffer.credits <= 0 || (purse != null && purse.credits >= currentOffer.credits)) &&
+        (currentOffer.currency <= 0 ||
+          (purse != null &&
+            purse.getActivityPointsForType(currentOffer.nameChangeActivityPointType) >= currentOffer.currency)),
       slots:
-        s != null && (s.reservationLimit <= 0 || (reservationCount != null && reservationCount < s.reservationLimit)),
+        currentOffer != null &&
+        (currentOffer.reservationLimit <= 0 ||
+          (reservationCount != null && reservationCount < currentOffer.reservationLimit)),
     };
-    if (s) {
-      if (s.isNameChangeBanned) {
+    if (currentOffer) {
+      if (currentOffer.isNameChangeBanned) {
         this.blockingReason = "banned";
       } else {
-        if ((reservationCount == null && s.reservationLimit > 0) || (a == null && (s.credits > 0 || s.currency > 0))) {
+        if (
+          (reservationCount == null && currentOffer.reservationLimit > 0) ||
+          (purse == null && (currentOffer.credits > 0 || currentOffer.currency > 0))
+        ) {
           this.blockingReason = "loading";
         } else {
-          this.blockingReason = paidNameChangeRequirementKeys.find((o) => !this._requirementsMet[o]);
+          this.blockingReason = paidNameChangeRequirementKeys.find(
+            (requirementKey) => !this._requirementsMet[requirementKey],
+          );
         }
       }
     } else {
@@ -33,98 +42,102 @@ var PaidNameChangeRequirements = class {
   }
   _requirementsMet;
   blockingReason;
-  daysLeft(e) {
+  daysLeft(localize) {
     let daysLeft = this._offer?.daysLeft ?? 0;
     return daysLeft === 1
-      ? e("avatareditor.name.one_day_left", "1 day left")
-      : e("avatareditor.name.days_left", `${daysLeft} days left`, "days", String(daysLeft));
+      ? localize("avatareditor.name.one_day_left", "1 day left")
+      : localize("avatareditor.name.days_left", `${daysLeft} days left`, "days", String(daysLeft));
   }
-  notice(e, t, r) {
-    switch (e) {
+  notice(reason, localize, price) {
+    switch (reason) {
       case "cooldown": {
         let daysLeft = this._offer?.daysLeft ?? 0;
-        let s = t(
+        let cooldownText = localize(
           "profile.requirements.requirement02",
           "Wait 30 days after creating your avatar or changing your name.",
         ).replace(/\[x\]/gi, String(daysLeft));
-        return [this.daysLeft(t), s];
+        return [this.daysLeft(localize), cooldownText];
       }
       case "club":
         return [
-          t("avatareditor.name.club_required", "Habbo Club required"),
-          t("avatareditor.name.join_club", "You need an active Habbo Club membership to change your name."),
+          localize("avatareditor.name.club_required", "Habbo Club required"),
+          localize("avatareditor.name.join_club", "You need an active Habbo Club membership to change your name."),
         ];
       case "funds":
         return [
-          t("avatareditor.name.insufficient_balance", "Insufficient balance"),
-          t("avatareditor.name.required_price", `Changing your name costs ${r}.`, "price", r),
+          localize("avatareditor.name.insufficient_balance", "Insufficient balance"),
+          localize("avatareditor.name.required_price", `Changing your name costs ${price}.`, "price", price),
         ];
       case "slots":
         return [
-          t("avatareditor.name.slots_full", "Reserved names full"),
-          t("avatareditor.name.reserved_limit", "Release a reserved name before changing your username."),
+          localize("avatareditor.name.slots_full", "Reserved names full"),
+          localize("avatareditor.name.reserved_limit", "Release a reserved name before changing your username."),
         ];
       case "banned":
         return [
-          t("avatareditor.name.change_restricted", "Name change restricted"),
-          t("profile.namechange.notification.banned", "You are banned from changing your name."),
+          localize("avatareditor.name.change_restricted", "Name change restricted"),
+          localize("profile.namechange.notification.banned", "You are banned from changing your name."),
         ];
       case "unavailable":
         return [
-          t("avatareditor.name.change_unavailable", "Name change unavailable"),
-          t("avatareditor.name.unavailable", "Username changes are unavailable."),
+          localize("avatareditor.name.change_unavailable", "Name change unavailable"),
+          localize("avatareditor.name.unavailable", "Username changes are unavailable."),
         ];
     }
   }
-  render(e, t, r, a) {
+  render(panel, costs, price, localize) {
     let blockingReason = this.blockingReason;
     if (!blockingReason || blockingReason === "loading") return;
-    let o = __name((W) => {
-      let childByName = e.findChildByName(W);
-      if (!childByName) throw new Error(`Missing name change requirements control: ${W}`);
+    let findControl = __name((controlName) => {
+      let childByName = panel.findChildByName(controlName);
+      if (!childByName) throw new Error(`Missing name change requirements control: ${controlName}`);
       return childByName;
     }, "find");
-    let [d, c] = this.notice(blockingReason, a, r);
-    let f = o("requirements_title");
-    f.caption = a("avatareditor.name.requirements", "Name change requirements");
-    let l = o("requirement_notice");
-    l.y = Math.max(37, f.y + this.textHeight(f) + 6);
-    let b = o("notice_icon");
-    let _ = blockingReason !== "unavailable" && blockingReason !== "banned";
-    if (WindowTypeGuards.isStaticBitmapWrapperWindow(b)) {
-      b.assetUri = _ ? "common_check_mark_grey" : "inventory_trading_trading_locked_icon";
+    let [titleText, detailText] = this.notice(blockingReason, localize, price);
+    let requirementsTitle = findControl("requirements_title");
+    requirementsTitle.caption = localize("avatareditor.name.requirements", "Name change requirements");
+    let requirementNotice = findControl("requirement_notice");
+    requirementNotice.y = Math.max(37, requirementsTitle.y + this.textHeight(requirementsTitle) + 6);
+    let noticeIcon = findControl("notice_icon");
+    let showsRequirements = blockingReason !== "unavailable" && blockingReason !== "banned";
+    if (WindowTypeGuards.isStaticBitmapWrapperWindow(noticeIcon)) {
+      noticeIcon.assetUri = showsRequirements ? "common_check_mark_grey" : "inventory_trading_trading_locked_icon";
     }
-    let u = o("notice_title");
-    u.caption = d;
-    let p = o("notice_detail");
-    p.y = Math.max(23, u.y + this.textHeight(u));
-    p.caption = c;
-    l.height = Math.max(62, p.y + this.textHeight(p) + 5);
-    let m = l.bottom + 10;
+    let noticeTitle = findControl("notice_title");
+    noticeTitle.caption = titleText;
+    let noticeDetail = findControl("notice_detail");
+    noticeDetail.y = Math.max(23, noticeTitle.y + this.textHeight(noticeTitle));
+    noticeDetail.caption = detailText;
+    requirementNotice.height = Math.max(62, noticeDetail.y + this.textHeight(noticeDetail) + 5);
+    let nextY = requirementNotice.bottom + 10;
     let reservationLimit = this._offer?.reservationLimit ?? 0;
-    for (let W of paidNameChangeRequirementKeys) {
-      let T = o(`requirement_${W}`);
+    for (let requirementKey of paidNameChangeRequirementKeys) {
+      let requirementRow = findControl(`requirement_${requirementKey}`);
       if (
-        !WindowTypeGuards.isWindowContainer(T) ||
-        ((T.visible = _ && blockingReason !== W && (W !== "slots" || reservationLimit > 0)), !T.visible)
+        !WindowTypeGuards.isWindowContainer(requirementRow) ||
+        ((requirementRow.visible =
+          showsRequirements &&
+          blockingReason !== requirementKey &&
+          (requirementKey !== "slots" || reservationLimit > 0)),
+        !requirementRow.visible)
       )
         continue;
-      T.y = m;
-      let childByName = T.findChildByName("mark");
+      requirementRow.y = nextY;
+      let childByName = requirementRow.findChildByName("mark");
       if (WindowTypeGuards.isStaticBitmapWrapperWindow(childByName)) {
-        childByName.assetUri = this._requirementsMet[W] ? "common_check_mark" : "common_check_mark_grey";
+        childByName.assetUri = this._requirementsMet[requirementKey] ? "common_check_mark" : "common_check_mark_grey";
       }
-      let childByName2 = T.findChildByName("label");
+      let childByName2 = requirementRow.findChildByName("label");
       if (childByName2)
-        switch (W) {
+        switch (requirementKey) {
           case "club":
-            childByName2.caption = a("profile.requirements.requirement01", "Active Habbo Club membership");
+            childByName2.caption = localize("profile.requirements.requirement01", "Active Habbo Club membership");
             break;
           case "cooldown":
-            childByName2.caption = a("avatareditor.name.wait_complete", "30-day waiting period complete");
+            childByName2.caption = localize("avatareditor.name.wait_complete", "30-day waiting period complete");
             break;
           case "slots":
-            childByName2.caption = a(
+            childByName2.caption = localize(
               "avatareditor.name.slots_used",
               `${this._reservationCount} of ${reservationLimit} reserved name slots used`,
               "count",
@@ -134,29 +147,29 @@ var PaidNameChangeRequirements = class {
             );
             break;
         }
-      if (W === "funds") {
-        if (t.parent !== T) {
-          T.addChild(t);
+      if (requirementKey === "funds") {
+        if (costs.parent !== requirementRow) {
+          requirementRow.addChild(costs);
         }
-        t.x = 28;
-        t.y = 1;
+        costs.x = 28;
+        costs.y = 1;
       }
-      T.height = Math.max(24, childByName2 ? this.textHeight(childByName2) + 1 : t.height + 1);
-      m = T.bottom + 4;
+      requirementRow.height = Math.max(24, childByName2 ? this.textHeight(childByName2) + 1 : costs.height + 1);
+      nextY = requirementRow.bottom + 4;
     }
-    let w = o("requirements_divider");
-    w.y = Math.max(191, m - 2);
-    let I = o("manage_reserved");
-    I.visible = (this._reservationCount ?? 0) > 0;
-    I.y = w.y + 10;
-    let C = o("close_requirements");
-    C.y = w.y + 6;
-    e.height = C.bottom + 2;
+    let divider = findControl("requirements_divider");
+    divider.y = Math.max(191, nextY - 2);
+    let manageReserved = findControl("manage_reserved");
+    manageReserved.visible = (this._reservationCount ?? 0) > 0;
+    manageReserved.y = divider.y + 10;
+    let closeButton = findControl("close_requirements");
+    closeButton.y = divider.y + 6;
+    panel.height = closeButton.bottom + 2;
   }
-  textHeight(e) {
-    if (WindowTypeGuards.isTextWindow(e)) {
-      e.height = Math.ceil(e.textHeight) + 4;
+  textHeight(control) {
+    if (WindowTypeGuards.isTextWindow(control)) {
+      control.height = Math.ceil(control.textHeight) + 4;
     }
-    return e.height;
+    return control.height;
   }
 };

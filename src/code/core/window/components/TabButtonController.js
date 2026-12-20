@@ -8,16 +8,42 @@ var TabButtonController = class TabButtonController extends SelectableController
   get caption() {
     return super.caption;
   }
-  set caption(e) {
-    super.caption = e;
+  set caption(caption) {
+    super.caption = caption;
     let childByTag = this.findChildByTag(TabButtonController.LABEL_TAG);
     if (childByTag !== null) {
-      childByTag.caption = e;
+      childByTag.caption = caption;
     }
   }
-  constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
-    a |= WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR;
-    super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure = null,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
+    param |= WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR;
+    super.constructWindow(
+      name,
+      type,
+      style,
+      param,
+      context,
+      rectangle,
+      parent,
+      procedure,
+      properties,
+      tags,
+      id,
+      dynamicStyle,
+    );
   }
   update(windowController, windowEvent) {
     if (windowEvent.type === WindowEvent.WINDOW_EVENT_CHILD_RESIZED) {

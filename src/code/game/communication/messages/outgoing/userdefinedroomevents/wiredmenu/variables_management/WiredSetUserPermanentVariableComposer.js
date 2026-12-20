@@ -3,12 +3,12 @@ var WiredSetUserPermanentVariableComposer = class {
     __name(this, "WiredSetUserPermanentVariableComposer");
   }
   _data = [];
-  constructor(e, t, r, a, s) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
-    this._data.push(a);
-    this._data.push(s);
+  constructor(entityType, entityId, variableId, value, action) {
+    this._data.push(entityType);
+    this._data.push(entityId);
+    this._data.push(variableId);
+    this._data.push(value);
+    this._data.push(action);
   }
   get disposed() {
     return false;

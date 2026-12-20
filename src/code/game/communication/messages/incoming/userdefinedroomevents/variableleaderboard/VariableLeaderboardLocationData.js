@@ -6,11 +6,11 @@ var VariableLeaderboardLocationData = class {
   _tileY;
   _offsetX;
   _altitude;
-  constructor(e, t, r, a) {
-    this._tileX = e | 0;
-    this._tileY = t | 0;
-    this._offsetX = r | 0;
-    this._altitude = a | 0;
+  constructor(tileX, tileY, offsetX, altitude) {
+    this._tileX = tileX | 0;
+    this._tileY = tileY | 0;
+    this._offsetX = offsetX | 0;
+    this._altitude = altitude | 0;
   }
   get tileX() {
     return this._tileX;

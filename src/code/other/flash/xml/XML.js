@@ -8,23 +8,23 @@ var XML = class XML {
   clone() {
     return new XML(this._node?.cloneNode(true) ?? null);
   }
-  attribute(e) {
+  attribute(name) {
     if (!(this._node instanceof Element)) return createXmlList([]);
-    let attributeNode = this._node.getAttributeNode(e);
+    let attributeNode = this._node.getAttributeNode(name);
     return createXmlList(attributeNode != null ? [attributeNode.value] : []);
   }
-  child(e) {
+  child(name) {
     return this._node instanceof Element
       ? createXmlList(
           Array.from(this._node.children)
-            .filter((t) => t.tagName === e)
-            .map((t) => new XML(t)),
+            .filter((element) => element.tagName === name)
+            .map((element) => new XML(element)),
         )
       : createXmlList([]);
   }
   children() {
     return this._node instanceof Element
-      ? createXmlList(Array.from(this._node.children).map((e) => new XML(e)))
+      ? createXmlList(Array.from(this._node.children).map((element) => new XML(element)))
       : createXmlList([]);
   }
   localName() {
@@ -37,27 +37,27 @@ var XML = class XML {
   name() {
     return this.localName();
   }
-  appendChild(e) {
+  appendChild(child) {
     if (!(this._node instanceof Element)) return this;
-    let t = coerceToXml(e);
-    if (t instanceof XML) {
-      let r = t.toDomNode();
+    let coercedChild = coerceToXml(child);
+    if (coercedChild instanceof XML) {
+      let r = coercedChild.toDomNode();
       if (r != null) {
         this._node.appendChild(importDomNode(r, this._node.ownerDocument));
       }
-    } else if (typeof t == "string" && t.length > 0) {
-      let r = parseXmlElement(t);
+    } else if (typeof coercedChild == "string" && coercedChild.length > 0) {
+      let r = parseXmlElement(coercedChild);
       if (r != null) {
         this._node.appendChild(importDomNode(r, this._node.ownerDocument));
       } else {
-        this._node.appendChild(this._node.ownerDocument.createTextNode(t));
+        this._node.appendChild(this._node.ownerDocument.createTextNode(coercedChild));
       }
     }
     return this;
   }
-  appendChildElement(e, t = null) {
+  appendChildElement(name, attributes = null) {
     if (!(this._node instanceof Element)) return new XML(null);
-    let domElement = createDomElement(e, t, this._node.ownerDocument);
+    let domElement = createDomElement(name, attributes, this._node.ownerDocument);
     this._node.appendChild(domElement);
     return new XML(domElement);
   }

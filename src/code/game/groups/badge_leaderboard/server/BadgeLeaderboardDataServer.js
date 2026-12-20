@@ -18,23 +18,23 @@ var BadgeLeaderboardDataServer = class BadgeLeaderboardDataServer {
   _activeRequestId = 0;
   _activeDeliveredChunkSyncTime = -1;
   _deliveredRequestId = -1;
-  requestPage(e, t, activePage, activeCallback) {
+  requestPage(type, rarity, activePage, activeCallback) {
     if (this._disposed || activeCallback == null) return;
     if (activePage < 0) {
       activePage = 0;
     }
-    let context = this.getContext(e, t);
+    let context = this.getContext(type, rarity);
     this._activeContextKey = context.key;
     this._activePage = activePage;
     this._activeCallback = activeCallback;
     this._activeRequestId++;
     this._activeDeliveredChunkSyncTime = -1;
     this._deliveredRequestId = -1;
-    let o = this.resolvePage(context, activePage);
-    if (o != null) {
-      this.deliverPage(o);
-      if (o.isStale) {
-        this.synchronizeChunk(context, o.chunkIndex);
+    let resolvedPage = this.resolvePage(context, activePage);
+    if (resolvedPage != null) {
+      this.deliverPage(resolvedPage);
+      if (resolvedPage.isStale) {
+        this.synchronizeChunk(context, resolvedPage.chunkIndex);
       }
     } else {
       let chunkIndex = this.getChunkIndex(activePage);
@@ -43,7 +43,7 @@ var BadgeLeaderboardDataServer = class BadgeLeaderboardDataServer {
       } else {
         this.deliverPage(
           new BadgeLeaderboardResolvedPage(
-            new BadgeLeaderboardPageData(e, t, activePage, context.totalEntries, [], context.ownEntry),
+            new BadgeLeaderboardPageData(type, rarity, activePage, context.totalEntries, [], context.ownEntry),
             chunkIndex,
             -1,
             false,
@@ -91,9 +91,9 @@ var BadgeLeaderboardDataServer = class BadgeLeaderboardDataServer {
     return this._disposed;
   }
   deliverActivePageIfAvailable(badgeLeaderboardDataServerContext) {
-    let t = this.resolvePage(badgeLeaderboardDataServerContext, this._activePage);
-    if (t != null) {
-      this.deliverPage(t);
+    let resolvedPage = this.resolvePage(badgeLeaderboardDataServerContext, this._activePage);
+    if (resolvedPage != null) {
+      this.deliverPage(resolvedPage);
     }
   }
   deliverPage(badgeLeaderboardResolvedPage) {
@@ -112,83 +112,86 @@ var BadgeLeaderboardDataServer = class BadgeLeaderboardDataServer {
       this._activeCallback(badgeLeaderboardResolvedPage.data);
     }
   }
-  resolvePage(badgeLeaderboardDataServerContext, t) {
-    let chunkIndex = this.getChunkIndex(t);
-    let a = badgeLeaderboardDataServerContext.chunks.get(chunkIndex) ?? null;
-    if (a == null) return null;
-    let o = (t % BadgeLeaderboardDataServer.PAGES_PER_CHUNK) * BadgeLeaderboardDataServer.PAGE_SIZE;
-    let d = [];
-    let c = Math.max(0, Math.min(BadgeLeaderboardDataServer.PAGE_SIZE, a.entries.length - o));
-    for (let i = 0; i < c; i++) d.push(a.entries[o + i]);
-    let ownEntry = a.ownEntry ?? badgeLeaderboardDataServerContext.ownEntry;
-    let l = getTimer() - a.lastSynchronizedAt > BadgeLeaderboardDataServer.CHUNK_REFRESH_INTERVAL_MS;
+  resolvePage(badgeLeaderboardDataServerContext, page) {
+    let chunkIndex = this.getChunkIndex(page);
+    let chunk = badgeLeaderboardDataServerContext.chunks.get(chunkIndex) ?? null;
+    if (chunk == null) return null;
+    let offset = (page % BadgeLeaderboardDataServer.PAGES_PER_CHUNK) * BadgeLeaderboardDataServer.PAGE_SIZE;
+    let entries = [];
+    let count = Math.max(0, Math.min(BadgeLeaderboardDataServer.PAGE_SIZE, chunk.entries.length - offset));
+    for (let i = 0; i < count; i++) entries.push(chunk.entries[offset + i]);
+    let ownEntry = chunk.ownEntry ?? badgeLeaderboardDataServerContext.ownEntry;
+    let isStale = getTimer() - chunk.lastSynchronizedAt > BadgeLeaderboardDataServer.CHUNK_REFRESH_INTERVAL_MS;
     return new BadgeLeaderboardResolvedPage(
       new BadgeLeaderboardPageData(
         badgeLeaderboardDataServerContext.type,
         badgeLeaderboardDataServerContext.rarity,
-        t,
-        a.totalEntries,
-        d,
+        page,
+        chunk.totalEntries,
+        entries,
         ownEntry,
       ),
       chunkIndex,
-      a.lastSynchronizedAt,
-      l,
+      chunk.lastSynchronizedAt,
+      isStale,
     );
   }
-  prefetchAroundPage(badgeLeaderboardDataServerContext, t) {
-    let chunkIndex = this.getChunkIndex(t);
+  prefetchAroundPage(badgeLeaderboardDataServerContext, page) {
+    let chunkIndex = this.getChunkIndex(page);
     if (
-      (chunkIndex + 1) * BadgeLeaderboardDataServer.PAGES_PER_CHUNK - 1 - t >
+      (chunkIndex + 1) * BadgeLeaderboardDataServer.PAGES_PER_CHUNK - 1 - page >
       BadgeLeaderboardDataServer.PREFETCH_BOUNDARY_DISTANCE
     )
       return;
-    let s = chunkIndex + 1;
-    if (!this.canChunkExist(badgeLeaderboardDataServerContext, s)) return;
-    let o = badgeLeaderboardDataServerContext.chunks.get(s) ?? null;
-    if (o == null || getTimer() - o.lastSynchronizedAt > BadgeLeaderboardDataServer.CHUNK_REFRESH_INTERVAL_MS) {
-      this.synchronizeChunk(badgeLeaderboardDataServerContext, s);
+    let nextChunkIndex = chunkIndex + 1;
+    if (!this.canChunkExist(badgeLeaderboardDataServerContext, nextChunkIndex)) return;
+    let nextChunk = badgeLeaderboardDataServerContext.chunks.get(nextChunkIndex) ?? null;
+    if (
+      nextChunk == null ||
+      getTimer() - nextChunk.lastSynchronizedAt > BadgeLeaderboardDataServer.CHUNK_REFRESH_INTERVAL_MS
+    ) {
+      this.synchronizeChunk(badgeLeaderboardDataServerContext, nextChunkIndex);
     }
   }
-  synchronizeChunk(badgeLeaderboardDataServerContext, t) {
+  synchronizeChunk(badgeLeaderboardDataServerContext, chunkIndex) {
     if (!(
       this._disposed ||
       badgeLeaderboardDataServerContext == null ||
       this._sendMessageCallback == null ||
-      !this.canChunkExist(badgeLeaderboardDataServerContext, t) ||
-      (badgeLeaderboardDataServerContext.inFlightChunkIndices.get(t) ?? false)
+      !this.canChunkExist(badgeLeaderboardDataServerContext, chunkIndex) ||
+      (badgeLeaderboardDataServerContext.inFlightChunkIndices.get(chunkIndex) ?? false)
     )) {
-      badgeLeaderboardDataServerContext.inFlightChunkIndices.set(t, true);
+      badgeLeaderboardDataServerContext.inFlightChunkIndices.set(chunkIndex, true);
       this._sendMessageCallback(
         new GetBadgeLeaderboardMessageComposer(
           badgeLeaderboardDataServerContext.type,
           badgeLeaderboardDataServerContext.rarity,
-          t,
+          chunkIndex,
           BadgeLeaderboardDataServer.CHUNK_SIZE,
         ),
       );
     }
   }
-  canChunkExist(badgeLeaderboardDataServerContext, t) {
-    return t < 0
+  canChunkExist(badgeLeaderboardDataServerContext, chunkIndex) {
+    return chunkIndex < 0
       ? false
       : badgeLeaderboardDataServerContext.totalEntries < 0
         ? true
-        : t * BadgeLeaderboardDataServer.CHUNK_SIZE < badgeLeaderboardDataServerContext.totalEntries;
+        : chunkIndex * BadgeLeaderboardDataServer.CHUNK_SIZE < badgeLeaderboardDataServerContext.totalEntries;
   }
-  getContext(e, t) {
-    let contextKey = this.getContextKey(e, t);
-    let a = this._contexts.get(contextKey) ?? null;
-    if (a == null) {
-      a = new BadgeLeaderboardDataServerContext(e, t, contextKey);
-      this._contexts.set(contextKey, a);
+  getContext(type, rarity) {
+    let contextKey = this.getContextKey(type, rarity);
+    let context = this._contexts.get(contextKey) ?? null;
+    if (context == null) {
+      context = new BadgeLeaderboardDataServerContext(type, rarity, contextKey);
+      this._contexts.set(contextKey, context);
     }
-    return a;
+    return context;
   }
-  getChunkIndex(e) {
-    return Math.trunc(e / BadgeLeaderboardDataServer.PAGES_PER_CHUNK);
+  getChunkIndex(page) {
+    return Math.trunc(page / BadgeLeaderboardDataServer.PAGES_PER_CHUNK);
   }
-  getContextKey(e, t) {
-    return `${e}:${t}`;
+  getContextKey(type, rarity) {
+    return `${type}:${rarity}`;
   }
 };

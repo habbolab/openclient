@@ -6,8 +6,8 @@ var SendWarning = class SendWarning extends AbstractModToolTab {
   static B = 40;
   _shortWarningAlertShown = false;
   _longWarningAlertShown = false;
-  constructor(newModerationTool, t) {
-    super(newModerationTool, t);
+  constructor(newModerationTool, window) {
+    super(newModerationTool, window);
     this.sendWarningButton.addEventListener(WindowMouseEvent.CLICK, this.onSendWarningClick);
   }
   onSendWarningClick = __name(() => {
@@ -41,8 +41,8 @@ var SendWarning = class SendWarning extends AbstractModToolTab {
       }
     }
   }, "onSendWarningClick");
-  onAlertConfirm = __name((e, t) => {
-    e.dispose();
+  onAlertConfirm = __name((alert, event) => {
+    alert.dispose();
     if (this._shortWarningAlertShown && this._longWarningAlertShown) {
       this.tool.setToolCompletion(2);
     }

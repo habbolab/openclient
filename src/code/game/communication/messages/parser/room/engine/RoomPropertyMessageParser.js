@@ -26,20 +26,20 @@ var RoomPropertyMessageParser = class {
     return true;
   }
   parse(wrapper) {
-    let t = wrapper.readString();
-    let r = wrapper.readString();
-    switch (t) {
+    let propertyName = wrapper.readString();
+    let propertyValue = wrapper.readString();
+    switch (propertyName) {
       case "floor":
-        this._floorType = r;
+        this._floorType = propertyValue;
         break;
       case "wallpaper":
-        this._wallType = r;
+        this._wallType = propertyValue;
         break;
       case "landscape":
-        this._landscapeType = r;
+        this._landscapeType = propertyValue;
         break;
       case "landscapeanim":
-        this._animatedLandscapeType = r;
+        this._animatedLandscapeType = propertyValue;
         break;
     }
     return true;

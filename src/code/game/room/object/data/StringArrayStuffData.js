@@ -23,17 +23,18 @@ var StringArrayStuffData = class StringArrayStuffData extends StuffDataBase {
   getLegacyString() {
     return this._data[StringArrayStuffData.STATE_DEFAULT_INDEX] ?? "";
   }
-  getValue(e) {
-    return this._data[e] ?? "";
+  getValue(index) {
+    return this._data[index] ?? "";
   }
   setArray(data) {
     this._data = data;
   }
   compare(stuffData) {
-    let t = stuffData;
-    if (!(t instanceof StringArrayStuffData)) return false;
+    let stringArrayStuffData = stuffData;
+    if (!(stringArrayStuffData instanceof StringArrayStuffData)) return false;
     for (let i = 0; i < this._data.length; i++)
-      if (i !== StringArrayStuffData.STATE_DEFAULT_INDEX && this._data[i] !== t.getValue(i)) return false;
+      if (i !== StringArrayStuffData.STATE_DEFAULT_INDEX && this._data[i] !== stringArrayStuffData.getValue(i))
+        return false;
     return true;
   }
 };

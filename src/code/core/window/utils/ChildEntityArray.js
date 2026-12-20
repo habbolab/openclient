@@ -10,46 +10,46 @@ var ChildEntityArray = class extends ChildEntityArrayReader {
     this._array.push(unknownICoreWindowUtils3);
     return unknownICoreWindowUtils3;
   }
-  addChildAt(unknownICoreWindowUtils3, t) {
-    this._array.splice(t, 0, unknownICoreWindowUtils3);
+  addChildAt(unknownICoreWindowUtils3, index) {
+    this._array.splice(index, 0, unknownICoreWindowUtils3);
     return unknownICoreWindowUtils3;
   }
-  removeChildAt(e) {
-    let t = this._array[e] ?? null;
-    return t != null ? (this._array.splice(e, 1), t) : null;
+  removeChildAt(index) {
+    let child = this._array[index] ?? null;
+    return child != null ? (this._array.splice(index, 1), child) : null;
   }
-  setChildIndex(unknownICoreWindowUtils3, t) {
+  setChildIndex(unknownICoreWindowUtils3, newIndex) {
     let index = this._array.indexOf(unknownICoreWindowUtils3);
-    if (index > -1 && t !== index) {
+    if (index > -1 && newIndex !== index) {
       this._array.splice(index, 1);
-      this._array.splice(t, 0, unknownICoreWindowUtils3);
+      this._array.splice(newIndex, 0, unknownICoreWindowUtils3);
     }
   }
-  swapChildren(e, t) {
-    if (e == null || t == null || e === t) return;
-    let r = this._array.indexOf(e);
-    if (r < 0) return;
-    let a = this._array.indexOf(t);
-    if (!(a < 0)) {
-      if (a < r) {
-        let s = e;
-        e = t;
-        t = s;
-        let o = r;
-        r = a;
-        a = o;
+  swapChildren(firstChild, secondChild) {
+    if (firstChild == null || secondChild == null || firstChild === secondChild) return;
+    let firstIndex = this._array.indexOf(firstChild);
+    if (firstIndex < 0) return;
+    let secondIndex = this._array.indexOf(secondChild);
+    if (!(secondIndex < 0)) {
+      if (secondIndex < firstIndex) {
+        let swapChild = firstChild;
+        firstChild = secondChild;
+        secondChild = swapChild;
+        let swapIndex = firstIndex;
+        firstIndex = secondIndex;
+        secondIndex = swapIndex;
       }
-      this._array.splice(a, 1);
-      this._array.splice(r, 1);
-      this._array.splice(r, 0, t);
-      this._array.splice(a, 0, e);
+      this._array.splice(secondIndex, 1);
+      this._array.splice(firstIndex, 1);
+      this._array.splice(firstIndex, 0, secondChild);
+      this._array.splice(secondIndex, 0, firstChild);
     }
   }
-  swapChildrenAt(e, t) {
-    let r = this._array[e];
-    let a = this._array[t];
-    if (r != null && a != null) {
-      this.swapChildren(r, a);
+  swapChildrenAt(firstIndex, secondIndex) {
+    let firstChild = this._array[firstIndex];
+    let secondChild = this._array[secondIndex];
+    if (firstChild != null && secondChild != null) {
+      this.swapChildren(firstChild, secondChild);
     }
   }
 };

@@ -31,23 +31,23 @@ var DoorbellView = class {
   get mainWindow() {
     return this._frame;
   }
-  createListItem(e, t) {
+  createListItem(userName, index) {
     let assetByName = this._doorbell?.assets?.getAssetByName("doorbell_list_entry");
-    let a = this._doorbell?.windowManager?.buildFromXML(assetByName?.content);
-    if (a == null) throw new Error("Failed to construct window from XML!");
-    let childByName = a.findChildByName("user_name");
+    let listItem = this._doorbell?.windowManager?.buildFromXML(assetByName?.content);
+    if (listItem == null) throw new Error("Failed to construct window from XML!");
+    let childByName = listItem.findChildByName("user_name");
     if (childByName != null) {
-      childByName.caption = e;
+      childByName.caption = userName;
     }
-    a.name = e;
-    if (t % 2 === 0) {
-      a.color = 4294967295;
+    listItem.name = userName;
+    if (index % 2 === 0) {
+      listItem.color = 4294967295;
     }
-    let o = a.findChildByName("accept");
-    o?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
-    o = a.findChildByName("deny");
-    o?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
-    return a;
+    let button = listItem.findChildByName("accept");
+    button?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
+    button = listItem.findChildByName("deny");
+    button?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
+    return listItem;
   }
   hide() {
     this._frame?.dispose();
@@ -64,11 +64,11 @@ var DoorbellView = class {
     let childByTag = this._frame.findChildByTag("close");
     childByTag?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
   }
-  onClose = __name((e) => {
+  onClose = __name((event) => {
     this._doorbell?.denyAll();
   }, "onClose");
-  onButtonClicked = __name((e) => {
-    let window = e.window;
+  onButtonClicked = __name((event) => {
+    let window = event.window;
     if (window == null) return;
     let name = window.parent?.name ?? "";
     switch (window.name) {

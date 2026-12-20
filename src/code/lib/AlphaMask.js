@@ -10,13 +10,13 @@ var initAlphaMask = __esm(() => {
     static {
       __name(this, "AlphaMask");
     }
-    constructor(e) {
+    constructor(options) {
       this.priority = 0;
       this.inverse = false;
       this.channel = "red";
       this.pipe = "alphaMask";
-      if (e?.mask) {
-        this.init(e.mask);
+      if (options?.mask) {
+        this.init(options.mask);
       }
     }
     init(mask) {
@@ -32,23 +32,23 @@ var initAlphaMask = __esm(() => {
         this.mask = null;
       }
     }
-    addBounds(e, t) {
+    addBounds(bounds, skipUpdateTransform) {
       if (!this.inverse) {
-        addMaskBounds(this.mask, e, t);
+        addMaskBounds(this.mask, bounds, skipUpdateTransform);
       }
     }
-    addLocalBounds(e, t) {
-      addMaskLocalBounds(this.mask, e, t);
+    addLocalBounds(bounds, localRoot) {
+      addMaskLocalBounds(this.mask, bounds, localRoot);
     }
-    containsPoint(e, t) {
+    containsPoint(point, hitTestFn) {
       let mask = this.mask;
-      return t(mask, e);
+      return hitTestFn(mask, point);
     }
     destroy() {
       this.reset();
     }
-    static test(e) {
-      return e instanceof Sprite;
+    static test(mask) {
+      return mask instanceof Sprite;
     }
   };
   AlphaMask.extension = ExtensionType.MaskEffect;

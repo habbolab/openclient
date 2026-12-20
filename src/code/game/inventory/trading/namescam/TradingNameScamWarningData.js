@@ -7,12 +7,12 @@ var TradingNameScamWarningData = class {
   _tradedUserFigure;
   _similarInRoom;
   _similarInFriends;
-  constructor(tradedUserId, t, r, a, s) {
+  constructor(tradedUserId, tradedUserName, tradedUserFigure, similarInRoom, similarInFriends) {
     this._tradedUserId = tradedUserId;
-    this._tradedUserName = t ?? "";
-    this._tradedUserFigure = r ?? "";
-    this._similarInRoom = a != null ? a.slice() : [];
-    this._similarInFriends = s != null ? s.slice() : [];
+    this._tradedUserName = tradedUserName ?? "";
+    this._tradedUserFigure = tradedUserFigure ?? "";
+    this._similarInRoom = similarInRoom != null ? similarInRoom.slice() : [];
+    this._similarInFriends = similarInFriends != null ? similarInFriends.slice() : [];
   }
   get tradedUserId() {
     return this._tradedUserId;

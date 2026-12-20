@@ -31,28 +31,28 @@ var StackedHealthPointsRenderer = class StackedHealthPointsRenderer {
   get isContinuous() {
     return false;
   }
-  updateData(context, t) {
+  updateData(context, timeMs) {
     this._context = context;
     this._fillArgb = this.resolveFillArgb(context);
     this._targetHeartCount = this.resolveTargetHeartCount();
     if (!this._initialized || context.status.isInitialize) {
-      this._heartCountAnimator.snapTo(this._targetHeartCount, t);
+      this._heartCountAnimator.snapTo(this._targetHeartCount, timeMs);
       this._initialized = true;
       return;
     }
-    this._heartCountAnimator.setTarget(this._targetHeartCount, t);
+    this._heartCountAnimator.setTarget(this._targetHeartCount, timeMs);
   }
-  needsUpdate(e) {
+  needsUpdate(timeMs) {
     return (
       this._frame.bitmapData == null ||
       this._frame.width !== this.frameWidth ||
       this._frame.height !== this.frameHeight ||
       this.createRenderedSignature() !== this._renderedSignature ||
-      this._heartCountAnimator.needsUpdate(e, 1)
+      this._heartCountAnimator.needsUpdate(timeMs, 1)
     );
   }
-  update(e) {
-    return !this._heartCountAnimator.update(e) && !this.needsUpdate(e)
+  update(timeMs) {
+    return !this._heartCountAnimator.update(timeMs) && !this.needsUpdate(timeMs)
       ? false
       : (this.ensureFrameBitmap(),
         this.renderFrame(),
@@ -93,8 +93,8 @@ var StackedHealthPointsRenderer = class StackedHealthPointsRenderer {
   get frameHeight() {
     return this.rowCount * this.heartHeight + (this.rowCount - 1) * StackedHealthPointsRenderer.VERTICAL_SPACING;
   }
-  static resolveStackedHealthPointsPerRow(e) {
-    return e === VariableFxWidth.LARGE ? 5 : 3;
+  static resolveStackedHealthPointsPerRow(width) {
+    return width === VariableFxWidth.LARGE ? 5 : 3;
   }
   ensureFrameBitmap() {
     if (
@@ -119,9 +119,9 @@ var StackedHealthPointsRenderer = class StackedHealthPointsRenderer {
         let variableFxBitmapComposer = new VariableFxBitmapComposer(bitmapData);
         variableFxBitmapComposer.clear(0);
         for (let i = 0; i < this.renderHeartCount; i++) {
-          let a = this.resolveHeartOpacity(i);
-          if (a > 0) {
-            this.drawHeart(variableFxBitmapComposer, i, a);
+          let opacity = this.resolveHeartOpacity(i);
+          if (opacity > 0) {
+            this.drawHeart(variableFxBitmapComposer, i, opacity);
           }
         }
       } finally {
@@ -129,31 +129,35 @@ var StackedHealthPointsRenderer = class StackedHealthPointsRenderer {
       }
     }
   }
-  drawHeart(variableFxBitmapComposer, t, r) {
-    let a = (t / this.heartsPerRow) | 0;
-    let s = t % this.heartsPerRow;
+  drawHeart(variableFxBitmapComposer, heartIndex, opacity) {
+    let rowIndex = (heartIndex / this.heartsPerRow) | 0;
+    let columnIndex = heartIndex % this.heartsPerRow;
     variableFxBitmapComposer.drawLayer(
       this._prebake.getOrCreateHeartPrebake(this._fillArgb >>> 0),
-      s * (this.heartWidth + StackedHealthPointsRenderer.HORIZONTAL_SPACING),
-      (this.rowCount - a - 1) * (this.heartHeight + StackedHealthPointsRenderer.VERTICAL_SPACING),
+      columnIndex * (this.heartWidth + StackedHealthPointsRenderer.HORIZONTAL_SPACING),
+      (this.rowCount - rowIndex - 1) * (this.heartHeight + StackedHealthPointsRenderer.VERTICAL_SPACING),
       BlendMode.NORMAL,
-      r,
+      opacity,
     );
   }
-  resolveHeartOpacity(e) {
-    return Math.max(0, Math.min(255, Math.round((this._heartCountAnimator.getOpacity(e) + 1e-9) * 255)));
+  resolveHeartOpacity(heartIndex) {
+    return Math.max(0, Math.min(255, Math.round((this._heartCountAnimator.getOpacity(heartIndex) + 1e-9) * 255)));
   }
   createRenderedSignature() {
-    let e = [];
-    for (let i = 0; i < this.renderHeartCount; i++) e.push(this.resolveHeartOpacity(i));
-    return this.frameWidth + "x" + this.frameHeight + ":" + this._fillArgb + ":" + e.join(",");
+    let opacities = [];
+    for (let i = 0; i < this.renderHeartCount; i++) opacities.push(this.resolveHeartOpacity(i));
+    return this.frameWidth + "x" + this.frameHeight + ":" + this._fillArgb + ":" + opacities.join(",");
   }
   resolveTargetHeartCount() {
-    let e = this._context.status.value - this._context.effectiveMinValue;
-    let t = this._context.effectiveMaxValue - this._context.effectiveMinValue;
-    return !Number.isFinite(e) || !Number.isFinite(t)
+    let valueOffset = this._context.status.value - this._context.effectiveMinValue;
+    let valueRange = this._context.effectiveMaxValue - this._context.effectiveMinValue;
+    return !Number.isFinite(valueOffset) || !Number.isFinite(valueRange)
       ? 0
-      : Math.min(Math.max(0, e | 0), Math.max(0, t | 0), this.heartsPerRow * StackedHealthPointsRenderer.MAX_ROWS);
+      : Math.min(
+          Math.max(0, valueOffset | 0),
+          Math.max(0, valueRange | 0),
+          this.heartsPerRow * StackedHealthPointsRenderer.MAX_ROWS,
+        );
   }
   createPrebake(variableFxRendererContext) {
     return new StackedHealthPointsHeartPrebake(this.resolveAssets(variableFxRendererContext));
@@ -183,9 +187,9 @@ var StackedHealthPointsRenderer = class StackedHealthPointsRenderer {
       ],
     };
   }
-  getLayer(variableFxRendererContext, t) {
-    let bitmapData = variableFxRendererContext.assetProvider?.getBitmapData(t);
-    if (bitmapData == null) throw new Error("Missing Variable FX stacked health points layer '" + t + "'.");
+  getLayer(variableFxRendererContext, assetName) {
+    let bitmapData = variableFxRendererContext.assetProvider?.getBitmapData(assetName);
+    if (bitmapData == null) throw new Error("Missing Variable FX stacked health points layer '" + assetName + "'.");
     return bitmapData;
   }
   resolveFillArgb(variableFxRendererContext) {

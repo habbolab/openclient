@@ -9,8 +9,8 @@ var TransactionTableObject = class {
   get identifier() {
     return `${this._transactionInfo.transactionId}`;
   }
-  getTableCell(e) {
-    switch (e) {
+  getTableCell(column) {
+    switch (column) {
       case WiredTransactionLogsView.LOG_COLUMN_TYPE:
         return new TableCell(
           TableCell.TYPE_TEXT,
@@ -64,23 +64,23 @@ var TransactionTableObject = class {
   onClickDetails = __name(() => {
     this._controller.send(new WiredTransactionGetLogDetailsMessageComposer(this._transactionInfo.transactionId));
   }, "onClickDetails");
-  localize(e) {
-    return this.localization.getLocalization(e);
+  localize(key) {
+    return this.localization.getLocalization(key);
   }
-  summarize(e, t) {
-    return e <= 0 && t <= 0
+  summarize(furniCount, coinsCount) {
+    return furniCount <= 0 && coinsCount <= 0
       ? "-"
-      : e > 0 && t === 0
-        ? this.localization.getLocalizationWithParams("wiredchests.logs.only_furni", "", "amount", `${e}`)
-        : e === 0 && t > 0
-          ? this.localization.getLocalizationWithParams("wiredchests.logs.only_coins", "", "amount", `${t}`)
+      : furniCount > 0 && coinsCount === 0
+        ? this.localization.getLocalizationWithParams("wiredchests.logs.only_furni", "", "amount", `${furniCount}`)
+        : furniCount === 0 && coinsCount > 0
+          ? this.localization.getLocalizationWithParams("wiredchests.logs.only_coins", "", "amount", `${coinsCount}`)
           : this.localization.getLocalizationWithParams(
               "wiredchests.logs.furni_and_coins",
               "",
               "amount",
-              `${e}`,
+              `${furniCount}`,
               "amount2",
-              `${t}`,
+              `${coinsCount}`,
             );
   }
   get localization() {

@@ -1,211 +1,230 @@
-var roundSuper = __name(function (i) {
+var roundSuper = __name(function (value) {
   var srPeriod = this.srPeriod;
   var srPhase = this.srPhase;
   var srThreshold = this.srThreshold;
-  var a = 1;
-  if (i < 0) {
-    i = -i;
-    a = -1;
+  var sign = 1;
+  if (value < 0) {
+    value = -value;
+    sign = -1;
   }
-  i += srThreshold - srPhase;
-  i = Math.trunc(i / srPeriod) * srPeriod;
-  i += srPhase;
-  return i < 0 ? srPhase * a : i * a;
+  value += srThreshold - srPhase;
+  value = Math.trunc(value / srPeriod) * srPeriod;
+  value += srPhase;
+  return value < 0 ? srPhase * sign : value * sign;
 }, "roundSuper");
 var xUnitVector = {
   x: 1,
   y: 0,
   axis: "x",
-  distance: __name(function (i, e, t, r) {
-    return (t ? i.xo : i.x) - (r ? e.xo : e.x);
+  distance: __name(function (pointA, pointB, originalA, originalB) {
+    return (originalA ? pointA.xo : pointA.x) - (originalB ? pointB.xo : pointB.x);
   }, "distance"),
-  interpolate: __name(function (i, e, t, r) {
-    var a;
-    var s;
-    var o;
-    var d;
-    var c;
-    var f;
-    var l;
-    if (!r || r === this) {
-      a = i.xo - e.xo;
-      s = i.xo - t.xo;
-      c = e.x - e.xo;
-      f = t.x - t.xo;
-      o = Math.abs(a);
-      d = Math.abs(s);
-      l = o + d;
-      if (l === 0) {
-        i.x = i.xo + (c + f) / 2;
+  interpolate: __name(function (point, referenceA, referenceB, vector) {
+    var distanceA;
+    var distanceB;
+    var absDistanceA;
+    var absDistanceB;
+    var shiftA;
+    var shiftB;
+    var totalDistance;
+    if (!vector || vector === this) {
+      distanceA = point.xo - referenceA.xo;
+      distanceB = point.xo - referenceB.xo;
+      shiftA = referenceA.x - referenceA.xo;
+      shiftB = referenceB.x - referenceB.xo;
+      absDistanceA = Math.abs(distanceA);
+      absDistanceB = Math.abs(distanceB);
+      totalDistance = absDistanceA + absDistanceB;
+      if (totalDistance === 0) {
+        point.x = point.xo + (shiftA + shiftB) / 2;
         return;
       }
-      i.x = i.xo + (c * d + f * o) / l;
+      point.x = point.xo + (shiftA * absDistanceB + shiftB * absDistanceA) / totalDistance;
       return;
     }
-    a = r.distance(i, e, true, true);
-    s = r.distance(i, t, true, true);
-    c = r.distance(e, e, false, true);
-    f = r.distance(t, t, false, true);
-    o = Math.abs(a);
-    d = Math.abs(s);
-    l = o + d;
-    if (l === 0) {
-      xUnitVector.setRelative(i, i, (c + f) / 2, r, true);
+    distanceA = vector.distance(point, referenceA, true, true);
+    distanceB = vector.distance(point, referenceB, true, true);
+    shiftA = vector.distance(referenceA, referenceA, false, true);
+    shiftB = vector.distance(referenceB, referenceB, false, true);
+    absDistanceA = Math.abs(distanceA);
+    absDistanceB = Math.abs(distanceB);
+    totalDistance = absDistanceA + absDistanceB;
+    if (totalDistance === 0) {
+      xUnitVector.setRelative(point, point, (shiftA + shiftB) / 2, vector, true);
       return;
     }
-    xUnitVector.setRelative(i, i, (c * d + f * o) / l, r, true);
+    xUnitVector.setRelative(
+      point,
+      point,
+      (shiftA * absDistanceB + shiftB * absDistanceA) / totalDistance,
+      vector,
+      true,
+    );
   }, "interpolate"),
   normalSlope: Number.NEGATIVE_INFINITY,
-  setRelative: __name(function (i, e, t, r, a) {
-    if (!r || r === this) {
-      i.x = (a ? e.xo : e.x) + t;
+  setRelative: __name(function (point, source, offset, vector, useOriginal) {
+    if (!vector || vector === this) {
+      point.x = (useOriginal ? source.xo : source.x) + offset;
       return;
     }
-    var s = a ? e.xo : e.x;
-    var o = a ? e.yo : e.y;
-    var d = s + t * r.x;
-    var c = o + t * r.y;
-    i.x = d + (i.y - c) / r.normalSlope;
+    var baseX = useOriginal ? source.xo : source.x;
+    var baseY = useOriginal ? source.yo : source.y;
+    var targetX = baseX + offset * vector.x;
+    var targetY = baseY + offset * vector.y;
+    point.x = targetX + (point.y - targetY) / vector.normalSlope;
   }, "setRelative"),
   slope: 0,
-  touch: __name(function (i) {
-    i.xTouched = true;
+  touch: __name(function (point) {
+    point.xTouched = true;
   }, "touch"),
-  touched: __name(function (i) {
-    return i.xTouched;
+  touched: __name(function (point) {
+    return point.xTouched;
   }, "touched"),
-  untouch: __name(function (i) {
-    i.xTouched = false;
+  untouch: __name(function (point) {
+    point.xTouched = false;
   }, "untouch"),
 };
 var yUnitVector = {
   x: 0,
   y: 1,
   axis: "y",
-  distance: __name(function (i, e, t, r) {
-    return (t ? i.yo : i.y) - (r ? e.yo : e.y);
+  distance: __name(function (pointA, pointB, originalA, originalB) {
+    return (originalA ? pointA.yo : pointA.y) - (originalB ? pointB.yo : pointB.y);
   }, "distance"),
-  interpolate: __name(function (i, e, t, r) {
-    var a;
-    var s;
-    var o;
-    var d;
-    var c;
-    var f;
-    var l;
-    if (!r || r === this) {
-      a = i.yo - e.yo;
-      s = i.yo - t.yo;
-      c = e.y - e.yo;
-      f = t.y - t.yo;
-      o = Math.abs(a);
-      d = Math.abs(s);
-      l = o + d;
-      if (l === 0) {
-        i.y = i.yo + (c + f) / 2;
+  interpolate: __name(function (point, referenceA, referenceB, vector) {
+    var distanceA;
+    var distanceB;
+    var absDistanceA;
+    var absDistanceB;
+    var shiftA;
+    var shiftB;
+    var totalDistance;
+    if (!vector || vector === this) {
+      distanceA = point.yo - referenceA.yo;
+      distanceB = point.yo - referenceB.yo;
+      shiftA = referenceA.y - referenceA.yo;
+      shiftB = referenceB.y - referenceB.yo;
+      absDistanceA = Math.abs(distanceA);
+      absDistanceB = Math.abs(distanceB);
+      totalDistance = absDistanceA + absDistanceB;
+      if (totalDistance === 0) {
+        point.y = point.yo + (shiftA + shiftB) / 2;
         return;
       }
-      i.y = i.yo + (c * d + f * o) / l;
+      point.y = point.yo + (shiftA * absDistanceB + shiftB * absDistanceA) / totalDistance;
       return;
     }
-    a = r.distance(i, e, true, true);
-    s = r.distance(i, t, true, true);
-    c = r.distance(e, e, false, true);
-    f = r.distance(t, t, false, true);
-    o = Math.abs(a);
-    d = Math.abs(s);
-    l = o + d;
-    if (l === 0) {
-      yUnitVector.setRelative(i, i, (c + f) / 2, r, true);
+    distanceA = vector.distance(point, referenceA, true, true);
+    distanceB = vector.distance(point, referenceB, true, true);
+    shiftA = vector.distance(referenceA, referenceA, false, true);
+    shiftB = vector.distance(referenceB, referenceB, false, true);
+    absDistanceA = Math.abs(distanceA);
+    absDistanceB = Math.abs(distanceB);
+    totalDistance = absDistanceA + absDistanceB;
+    if (totalDistance === 0) {
+      yUnitVector.setRelative(point, point, (shiftA + shiftB) / 2, vector, true);
       return;
     }
-    yUnitVector.setRelative(i, i, (c * d + f * o) / l, r, true);
+    yUnitVector.setRelative(
+      point,
+      point,
+      (shiftA * absDistanceB + shiftB * absDistanceA) / totalDistance,
+      vector,
+      true,
+    );
   }, "interpolate"),
   normalSlope: 0,
-  setRelative: __name(function (i, e, t, r, a) {
-    if (!r || r === this) {
-      i.y = (a ? e.yo : e.y) + t;
+  setRelative: __name(function (point, source, offset, vector, useOriginal) {
+    if (!vector || vector === this) {
+      point.y = (useOriginal ? source.yo : source.y) + offset;
       return;
     }
-    var s = a ? e.xo : e.x;
-    var o = a ? e.yo : e.y;
-    var d = s + t * r.x;
-    var c = o + t * r.y;
-    i.y = c + r.normalSlope * (i.x - d);
+    var baseX = useOriginal ? source.xo : source.x;
+    var baseY = useOriginal ? source.yo : source.y;
+    var targetX = baseX + offset * vector.x;
+    var targetY = baseY + offset * vector.y;
+    point.y = targetY + vector.normalSlope * (point.x - targetX);
   }, "setRelative"),
   slope: Number.POSITIVE_INFINITY,
-  touch: __name(function (i) {
-    i.yTouched = true;
+  touch: __name(function (point) {
+    point.yTouched = true;
   }, "touch"),
-  touched: __name(function (i) {
-    return i.yTouched;
+  touched: __name(function (point) {
+    return point.yTouched;
   }, "touched"),
-  untouch: __name(function (i) {
-    i.yTouched = false;
+  untouch: __name(function (point) {
+    point.yTouched = false;
   }, "untouch"),
 };
 Object.freeze(xUnitVector);
 Object.freeze(yUnitVector);
-function UnitVector(i, e) {
-  this.x = i;
-  this.y = e;
+function UnitVector(unitX, unitY) {
+  this.x = unitX;
+  this.y = unitY;
   this.axis = void 0;
-  this.slope = e / i;
-  this.normalSlope = -i / e;
+  this.slope = unitY / unitX;
+  this.normalSlope = -unitX / unitY;
   Object.freeze(this);
 }
 __name(UnitVector, "UnitVector");
-UnitVector.prototype.distance = function (i, e, t, r) {
-  return this.x * xUnitVector.distance(i, e, t, r) + this.y * yUnitVector.distance(i, e, t, r);
+UnitVector.prototype.distance = function (pointA, pointB, originalA, originalB) {
+  return (
+    this.x * xUnitVector.distance(pointA, pointB, originalA, originalB) +
+    this.y * yUnitVector.distance(pointA, pointB, originalA, originalB)
+  );
 };
-UnitVector.prototype.interpolate = function (i, e, t, r) {
-  var a;
-  var s;
-  var o;
-  var d;
-  var c;
-  var f;
-  var l;
-  o = r.distance(i, e, true, true);
-  d = r.distance(i, t, true, true);
-  a = r.distance(e, e, false, true);
-  s = r.distance(t, t, false, true);
-  c = Math.abs(o);
-  f = Math.abs(d);
-  l = c + f;
-  if (l === 0) {
-    this.setRelative(i, i, (a + s) / 2, r, true);
+UnitVector.prototype.interpolate = function (point, referenceA, referenceB, vector) {
+  var shiftA;
+  var shiftB;
+  var distanceA;
+  var distanceB;
+  var absDistanceA;
+  var absDistanceB;
+  var totalDistance;
+  distanceA = vector.distance(point, referenceA, true, true);
+  distanceB = vector.distance(point, referenceB, true, true);
+  shiftA = vector.distance(referenceA, referenceA, false, true);
+  shiftB = vector.distance(referenceB, referenceB, false, true);
+  absDistanceA = Math.abs(distanceA);
+  absDistanceB = Math.abs(distanceB);
+  totalDistance = absDistanceA + absDistanceB;
+  if (totalDistance === 0) {
+    this.setRelative(point, point, (shiftA + shiftB) / 2, vector, true);
     return;
   }
-  this.setRelative(i, i, (a * f + s * c) / l, r, true);
+  this.setRelative(point, point, (shiftA * absDistanceB + shiftB * absDistanceA) / totalDistance, vector, true);
 };
-UnitVector.prototype.setRelative = function (i, e, t, r, a) {
-  r = r || this;
-  var s = a ? e.xo : e.x;
-  var o = a ? e.yo : e.y;
-  var d = s + t * r.x;
-  var c = o + t * r.y;
-  var normalSlope = r.normalSlope;
+UnitVector.prototype.setRelative = function (point, source, offset, vector, useOriginal) {
+  vector = vector || this;
+  var baseX = useOriginal ? source.xo : source.x;
+  var baseY = useOriginal ? source.yo : source.y;
+  var targetX = baseX + offset * vector.x;
+  var targetY = baseY + offset * vector.y;
+  var normalSlope = vector.normalSlope;
   var slope = this.slope;
-  var b = i.x;
-  var _ = i.y;
-  i.x = (slope * b - normalSlope * d + c - _) / (slope - normalSlope);
-  i.y = slope * (i.x - b) + _;
+  var pointX = point.x;
+  var pointY = point.y;
+  point.x = (slope * pointX - normalSlope * targetX + targetY - pointY) / (slope - normalSlope);
+  point.y = slope * (point.x - pointX) + pointY;
 };
-UnitVector.prototype.touch = function (i) {
-  i.xTouched = true;
-  i.yTouched = true;
+UnitVector.prototype.touch = function (point) {
+  point.xTouched = true;
+  point.yTouched = true;
 };
-function getUnitVector(i, e) {
-  var t = Math.sqrt(i * i + e * e);
-  i /= t;
-  e /= t;
-  return i === 1 && e === 0 ? xUnitVector : i === 0 && e === 1 ? yUnitVector : new UnitVector(i, e);
+function getUnitVector(vectorX, vectorY) {
+  var length = Math.sqrt(vectorX * vectorX + vectorY * vectorY);
+  vectorX /= length;
+  vectorY /= length;
+  return vectorX === 1 && vectorY === 0
+    ? xUnitVector
+    : vectorX === 0 && vectorY === 1
+      ? yUnitVector
+      : new UnitVector(vectorX, vectorY);
 }
 __name(getUnitVector, "getUnitVector");
-function HPoint(i, e, lastPointOfContour, onCurve) {
-  this.x = this.xo = Math.round(i * 64) / 64;
-  this.y = this.yo = Math.round(e * 64) / 64;
+function HPoint(rawX, rawY, lastPointOfContour, onCurve) {
+  this.x = this.xo = Math.round(rawX * 64) / 64;
+  this.y = this.yo = Math.round(rawY * 64) / 64;
   this.lastPointOfContour = lastPointOfContour;
   this.onCurve = onCurve;
   this.prevPointOnContour = void 0;
@@ -215,11 +234,11 @@ function HPoint(i, e, lastPointOfContour, onCurve) {
   Object.preventExtensions(this);
 }
 __name(HPoint, "HPoint");
-HPoint.prototype.nextTouched = function (i) {
-  for (var e = this.nextPointOnContour; !i.touched(e) && e !== this;) e = e.nextPointOnContour;
-  return e;
+HPoint.prototype.nextTouched = function (vector) {
+  for (var point = this.nextPointOnContour; !vector.touched(point) && point !== this;) point = point.nextPointOnContour;
+  return point;
 };
-HPoint.prototype.prevTouched = function (i) {
-  for (var e = this.prevPointOnContour; !i.touched(e) && e !== this;) e = e.prevPointOnContour;
-  return e;
+HPoint.prototype.prevTouched = function (vector) {
+  for (var point = this.prevPointOnContour; !vector.touched(point) && point !== this;) point = point.prevPointOnContour;
+  return point;
 };

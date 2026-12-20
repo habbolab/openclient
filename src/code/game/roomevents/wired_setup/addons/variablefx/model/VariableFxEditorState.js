@@ -24,8 +24,8 @@ var VariableFxEditorState = class VariableFxEditorState {
   get stackOrder() {
     return this._stackOrder;
   }
-  set stackOrder(e) {
-    this._stackOrder = e | 0;
+  set stackOrder(value) {
+    this._stackOrder = value | 0;
   }
   subRendererId = 0;
   iconAlignment = 0;
@@ -120,33 +120,37 @@ var VariableFxEditorState = class VariableFxEditorState {
   }
   toRuntimeConfig() {
     let category = VariableFxEditorMetadata.getCategory(this.categoryId);
-    let t = this.currentStyle();
-    let r = VariableFxEditorMetadata.optionIn(t.colorOptions, this.colorId, t.defaultColor);
-    let a = VariableFxEditorMetadata.optionIn(t.widthOptions, this.widthId, t.defaultWidth);
-    let s = VariableFxEditorMetadata.optionIn(t.rendererOptions, this.rendererId, t.defaultRenderer);
-    let o = VariableFxEditorState.copyExtra(t.extra);
+    let style = this.currentStyle();
+    let colorOption = VariableFxEditorMetadata.optionIn(style.colorOptions, this.colorId, style.defaultColor);
+    let widthOption = VariableFxEditorMetadata.optionIn(style.widthOptions, this.widthId, style.defaultWidth);
+    let rendererOption = VariableFxEditorMetadata.optionIn(
+      style.rendererOptions,
+      this.rendererId,
+      style.defaultRenderer,
+    );
+    let extra = VariableFxEditorState.copyExtra(style.extra);
     if (this.segments > 0) {
-      o.setProperty("segments", this.segments);
+      extra.setProperty("segments", this.segments);
     }
     if (this.categoryId === VariableFxIdResolver.CATEGORY_LEVELLING_PROGRESS_ID) {
-      o.setProperty("sub_renderer", this.subRendererId);
+      extra.setProperty("sub_renderer", this.subRendererId);
     } else {
       if (this.categoryId === VariableFxIdResolver.CATEGORY_NUMBER_DISPLAY_ID) {
         if (this.icon.length > 0) {
-          o.setProperty("icon", this.icon);
+          extra.setProperty("icon", this.icon);
         }
-        o.setProperty("icon_alignment", VariableFxEditorState.iconAlignmentRuntimeValue(this.iconAlignment));
+        extra.setProperty("icon_alignment", VariableFxEditorState.iconAlignmentRuntimeValue(this.iconAlignment));
       }
     }
     return new VariableFxConfigData(
       category.runtimeCategory,
-      t.runtimeStyle,
-      s.runtimeValue,
-      a.runtimeValue,
-      r.runtimeValue,
+      style.runtimeStyle,
+      rendererOption.runtimeValue,
+      widthOption.runtimeValue,
+      colorOption.runtimeValue,
       this.defaultMinValue,
       this.defaultMaxValue,
-      o,
+      extra,
       category.id,
       this.styleId,
       this.rendererId,
@@ -158,20 +162,20 @@ var VariableFxEditorState = class VariableFxEditorState {
       ? this.subRendererId
       : this.rendererId;
   }
-  sanitizeOverrideTarget(e) {
-    return e === VariableExtraSourceTypes.GLOBAL_SOURCE ? VariableExtraSourceTypes.GLOBAL_SOURCE : this.sourceType;
+  sanitizeOverrideTarget(target) {
+    return target === VariableExtraSourceTypes.GLOBAL_SOURCE ? VariableExtraSourceTypes.GLOBAL_SOURCE : this.sourceType;
   }
-  static sanitizeIconAlignment(e) {
-    switch (e) {
+  static sanitizeIconAlignment(alignment) {
+    switch (alignment) {
       case VariableFxIconAlignmentIds.RIGHT:
       case VariableFxIconAlignmentIds.DOUBLE:
-        return e;
+        return alignment;
       default:
         return VariableFxIconAlignmentIds.LEFT;
     }
   }
-  static iconAlignmentRuntimeValue(e) {
-    switch (this.sanitizeIconAlignment(e)) {
+  static iconAlignmentRuntimeValue(alignment) {
+    switch (this.sanitizeIconAlignment(alignment)) {
       case VariableFxIconAlignmentIds.RIGHT:
         return "right";
       case VariableFxIconAlignmentIds.DOUBLE:
@@ -183,10 +187,10 @@ var VariableFxEditorState = class VariableFxEditorState {
   static copyExtra(map) {
     let habboMap = new HabboMap();
     if (map == null) return habboMap;
-    for (let r of map.getKeys()) habboMap.setProperty(r, map.getValue(r));
+    for (let key of map.getKeys()) habboMap.setProperty(key, map.getValue(key));
     return habboMap;
   }
-  static clamp(e, t, r) {
-    return Math.max(t, Math.min(r, e)) | 0;
+  static clamp(value, min, max) {
+    return Math.max(min, Math.min(max, value)) | 0;
   }
 };

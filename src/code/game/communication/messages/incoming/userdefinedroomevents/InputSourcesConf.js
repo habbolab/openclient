@@ -16,32 +16,32 @@ var InputSourcesConf = class InputSourcesConf {
     this._defaultUserSources = InputSourcesConf.readDefaultSources(wrapper);
   }
   static readAllowedSources(wrapper) {
-    let t = [];
+    let sources = [];
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) {
-      t[i] = [];
+      sources[i] = [];
       let count = wrapper.readInteger();
-      for (let j = 0; j < count; j++) t[i][j] = wrapper.readInteger();
+      for (let j = 0; j < count; j++) sources[i][j] = wrapper.readInteger();
     }
-    return t;
+    return sources;
   }
   static readDefaultSources(wrapper) {
-    let t = [];
+    let sources = [];
     let count = wrapper.readInteger();
-    for (let i = 0; i < count; i++) t.push(wrapper.readInteger());
-    return t;
+    for (let i = 0; i < count; i++) sources.push(wrapper.readInteger());
+    return sources;
   }
   get amountFurniSelections() {
     return this._allowedFurniSources.length;
   }
-  getAllowedFurniSources(e) {
-    return this._allowedFurniSources[e];
+  getAllowedFurniSources(index) {
+    return this._allowedFurniSources[index];
   }
   get amountUserSelections() {
     return this._allowedUserSources.length;
   }
-  getAllowedUserSources(e) {
-    return this._allowedUserSources[e];
+  getAllowedUserSources(index) {
+    return this._allowedUserSources[index];
   }
   get defaultFurniSources() {
     return this._defaultFurniSources;
@@ -49,9 +49,11 @@ var InputSourcesConf = class InputSourcesConf {
   get defaultUserSources() {
     return this._defaultUserSources;
   }
-  isUsingAdvancedSettings(e, t) {
-    for (let i = 0; i < this._defaultFurniSources.length; i++) if (this._defaultFurniSources[i] !== e[i]) return true;
-    for (let i = 0; i < this._defaultUserSources.length; i++) if (this._defaultUserSources[i] !== t[i]) return true;
+  isUsingAdvancedSettings(furniSources, userSources) {
+    for (let i = 0; i < this._defaultFurniSources.length; i++)
+      if (this._defaultFurniSources[i] !== furniSources[i]) return true;
+    for (let i = 0; i < this._defaultUserSources.length; i++)
+      if (this._defaultUserSources[i] !== userSources[i]) return true;
     return false;
   }
   allowFurniSelection() {
@@ -67,21 +69,21 @@ var InputSourcesConf = class InputSourcesConf {
     return false;
   }
   isDualFurniPickingMode() {
-    let e = false;
-    let t = false;
+    let hasFirstPick = false;
+    let hasSecondPick = false;
     for (let i = 0; i < this.amountFurniSelections; i++) {
       let allowedFurniSources = this.getAllowedFurniSources(i);
       if (
         allowedFurniSources.indexOf(InputSourcesConf.FURNI_SOURCE_FURNI_PICKS_1) !== -1 ||
         allowedFurniSources.indexOf(InputSourcesConf.FURNI_SOURCE_SNAPSHOT) !== -1
       ) {
-        e = true;
+        hasFirstPick = true;
       }
       if (allowedFurniSources.indexOf(InputSourcesConf.FURNI_SOURCE_FURNI_PICKS_2) !== -1) {
-        t = true;
+        hasSecondPick = true;
       }
     }
-    return e && t;
+    return hasFirstPick && hasSecondPick;
   }
   isFurniSelectionDefault() {
     return this._defaultFurniSources.indexOf(100) !== -1 || this._defaultFurniSources.indexOf(101) !== -1;

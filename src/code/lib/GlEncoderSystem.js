@@ -11,19 +11,19 @@ var initGlEncoderSystem = __esm(() => {
       this.commandFinished = Promise.resolve();
       this._renderer = renderer;
     }
-    setGeometry(e, t) {
-      this._renderer.geometry.bind(e, t.glProgram);
+    setGeometry(geometry, shader) {
+      this._renderer.geometry.bind(geometry, shader.glProgram);
     }
     finishRenderPass() {}
-    draw(e) {
+    draw(options) {
       let renderer = this._renderer;
-      let { geometry: r, shader: a, state: s, skipSync: o, topology: d, size: c, start: f, instanceCount: l } = e;
-      renderer.shader.bind(a, o);
-      renderer.geometry.bind(r, renderer.shader._activeProgram);
-      if (s) {
-        renderer.state.set(s);
+      let { geometry, shader, state, skipSync, topology, size, start, instanceCount } = options;
+      renderer.shader.bind(shader, skipSync);
+      renderer.geometry.bind(geometry, renderer.shader._activeProgram);
+      if (state) {
+        renderer.state.set(state);
       }
-      renderer.geometry.draw(d, c, f, l ?? r.instanceCount);
+      renderer.geometry.draw(topology, size, start, instanceCount ?? geometry.instanceCount);
     }
     destroy() {
       this._renderer = null;

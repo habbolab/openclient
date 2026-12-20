@@ -59,11 +59,11 @@ var TradingItemListParser = class {
         (this._secondUserNumCredits = wrapper.readInteger()),
         true);
   }
-  parseItemData(wrapper, t) {
-    let r = wrapper.readInteger();
-    for (; r > 0;) {
-      t.push(new ItemDataStructure(wrapper));
-      r--;
+  parseItemData(wrapper, items) {
+    let remaining = wrapper.readInteger();
+    for (; remaining > 0;) {
+      items.push(new ItemDataStructure(wrapper));
+      remaining--;
     }
     return true;
   }

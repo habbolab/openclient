@@ -7,14 +7,14 @@ var HTMLTextController = class HTMLTextController extends TextFieldController {
   _linkTarget = PropertyKeys.HTML_LINK_TARGET_VALUE;
   _htmlStyleSheetString = null;
   _styleSheet = null;
-  _linkClickListener = __name((e) => {
-    this.immediateClickHandler(e);
+  _linkClickListener = __name((event) => {
+    this.immediateClickHandler(event);
   }, "_linkClickListener");
   _fieldScrollListener = __name(() => {
     this.refreshTextImage();
   }, "_fieldScrollListener");
-  static set defaultLinkTarget(e) {
-    HTMLTextController._defaultLinkTarget = e;
+  static set defaultLinkTarget(defaultLinkTarget) {
+    HTMLTextController._defaultLinkTarget = defaultLinkTarget;
   }
   static get defaultLinkTarget() {
     return HTMLTextController._defaultLinkTarget;
@@ -30,11 +30,37 @@ var HTMLTextController = class HTMLTextController extends TextFieldController {
   get htmlStyleSheetString() {
     return this._htmlStyleSheetString;
   }
-  set htmlStyleSheetString(e) {
-    HTMLTextController.setHtmlStyleSheetString(this, e);
+  set htmlStyleSheetString(htmlStyleSheetString) {
+    HTMLTextController.setHtmlStyleSheetString(this, htmlStyleSheetString);
   }
-  constructWindow(e, t, r, a, s, o, d, c, f = null, l = null, b = 0, _ = "") {
-    super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
+    super.constructWindow(
+      name,
+      type,
+      style,
+      param,
+      context,
+      rectangle,
+      parent,
+      procedure,
+      properties,
+      tags,
+      id,
+      dynamicStyle,
+    );
     this.immediateClickMode = true;
     this._field.addEventListener(FlashEvent.SCROLL, this._fieldScrollListener);
     if ("allowedImageHosts" in this._field) {
@@ -104,9 +130,9 @@ var HTMLTextController = class HTMLTextController extends TextFieldController {
       }
     }
   }
-  set localization(e) {
-    if (e != null && this._field != null) {
-      this._field.htmlText = this.limitStringLength(HTMLTextController.convertLinksToEvents(e));
+  set localization(localization) {
+    if (localization != null && this._field != null) {
+      this._field.htmlText = this.limitStringLength(HTMLTextController.convertLinksToEvents(localization));
       this.refreshTextImage();
     }
   }
@@ -130,42 +156,42 @@ var HTMLTextController = class HTMLTextController extends TextFieldController {
     }
   }
   get properties() {
-    let e = InteractiveController.writeInteractiveWindowProperties(this, super.properties);
-    e.push(this.createProperty(PropertyKeys.EDITABLE, this._field.type === TextFieldType.INPUT));
-    e.push(this.createProperty(PropertyKeys.FOCUS_CAPTURER, this._focusCapturer));
-    e.push(this.createProperty(PropertyKeys.SELECTABLE, this._field.selectable));
-    e.push(this.createProperty(PropertyKeys.DISPLAY_AS_PASSWORD, this._field.displayAsPassword));
-    e.push(this.createProperty(PropertyKeys.DISPLAY_RAW, this._displayRaw));
-    e.push(this.createProperty(PropertyKeys.HTML_LINK_TARGET, this._linkTarget));
-    return e;
+    let properties = InteractiveController.writeInteractiveWindowProperties(this, super.properties);
+    properties.push(this.createProperty(PropertyKeys.EDITABLE, this._field.type === TextFieldType.INPUT));
+    properties.push(this.createProperty(PropertyKeys.FOCUS_CAPTURER, this._focusCapturer));
+    properties.push(this.createProperty(PropertyKeys.SELECTABLE, this._field.selectable));
+    properties.push(this.createProperty(PropertyKeys.DISPLAY_AS_PASSWORD, this._field.displayAsPassword));
+    properties.push(this.createProperty(PropertyKeys.DISPLAY_RAW, this._displayRaw));
+    properties.push(this.createProperty(PropertyKeys.HTML_LINK_TARGET, this._linkTarget));
+    return properties;
   }
-  set properties(e) {
-    for (let t of e)
-      switch (t.key) {
+  set properties(properties) {
+    for (let property of properties)
+      switch (property.key) {
         case PropertyKeys.HTML_LINK_TARGET:
-          this._linkTarget = String(t.value);
+          this._linkTarget = String(property.value);
           break;
         case HTMLTextController.HTML_STYLESHEET_KEY:
-          this.htmlStyleSheetString = t.value == null ? null : String(t.value);
+          this.htmlStyleSheetString = property.value == null ? null : String(property.value);
           break;
       }
-    super.properties = e;
+    super.properties = properties;
   }
   initializeLinkStyle() {
     let flashStyleSheet = new FlashStyleSheet();
-    let t = {};
-    t.color = "#0051a4";
-    let r = {};
-    r.textDecoration = "underline";
-    r.color = "#006de0";
-    let a = {};
-    a.color = "#0053ad";
-    let s = {};
-    s.textDecoration = "underline";
-    flashStyleSheet.setStyle("a:link", r);
-    flashStyleSheet.setStyle("a:hover", t);
-    flashStyleSheet.setStyle("a:active", a);
-    flashStyleSheet.setStyle(".visited", s);
+    let hoverStyle = {};
+    hoverStyle.color = "#0051a4";
+    let linkStyle = {};
+    linkStyle.textDecoration = "underline";
+    linkStyle.color = "#006de0";
+    let activeStyle = {};
+    activeStyle.color = "#0053ad";
+    let visitedStyle = {};
+    visitedStyle.textDecoration = "underline";
+    flashStyleSheet.setStyle("a:link", linkStyle);
+    flashStyleSheet.setStyle("a:hover", hoverStyle);
+    flashStyleSheet.setStyle("a:active", activeStyle);
+    flashStyleSheet.setStyle(".visited", visitedStyle);
     this.styleSheet = flashStyleSheet;
   }
   dispose() {
@@ -177,35 +203,35 @@ var HTMLTextController = class HTMLTextController extends TextFieldController {
   }
   immediateClickHandler(event) {
     if (event instanceof FlashTextEvent) {
-      let t = WindowLinkEvent.allocate(event.text, this, null);
+      let linkEvent = WindowLinkEvent.allocate(event.text, this, null);
       if (this._events) {
-        this._events.dispatchEvent(t);
+        this._events.dispatchEvent(linkEvent);
       }
-      let r = false;
-      for (let a of this._context?.linkEventTrackers ?? [])
-        if (a.linkPattern.length > 0) {
-          if (t.link.substring(0, a.linkPattern.length) === a.linkPattern) {
-            a.linkReceived(t.link);
-            r = true;
+      let handled = false;
+      for (let tracker of this._context?.linkEventTrackers ?? [])
+        if (tracker.linkPattern.length > 0) {
+          if (linkEvent.link.substring(0, tracker.linkPattern.length) === tracker.linkPattern) {
+            tracker.linkReceived(linkEvent.link);
+            handled = true;
           }
         } else {
-          a.linkReceived(t.link);
+          tracker.linkReceived(linkEvent.link);
         }
-      if (!t.isWindowOperationPrevented()) {
+      if (!linkEvent.isWindowOperationPrevented()) {
         let procedure = this.procedure;
-        procedure?.(t, this);
+        procedure?.(linkEvent, this);
       }
-      if (!r && !t.isWindowOperationPrevented() && this.linkTarget !== LinkTarget.INTERNAL) {
+      if (!handled && !linkEvent.isWindowOperationPrevented() && this.linkTarget !== LinkTarget.INTERNAL) {
         HTMLTextController.openWebPage(event.text, this.linkTarget);
       }
       event.stopImmediatePropagation();
-      t.recycle();
+      linkEvent.recycle();
     } else super.immediateClickHandler(event);
   }
-  static setHtmlStyleSheetString(htmlTextController, t) {
+  static setHtmlStyleSheetString(htmlTextController, styleSheetString) {
     if (
-      !(htmlTextController == null || htmlTextController._htmlStyleSheetString === t) &&
-      ((htmlTextController._htmlStyleSheetString = t),
+      !(htmlTextController == null || htmlTextController._htmlStyleSheetString === styleSheetString) &&
+      ((htmlTextController._htmlStyleSheetString = styleSheetString),
       (htmlTextController._styleSheet = null),
       htmlTextController._htmlStyleSheetString != null)
     ) {
@@ -214,12 +240,12 @@ var HTMLTextController = class HTMLTextController extends TextFieldController {
       htmlTextController._styleSheet = flashStyleSheet;
     }
   }
-  static convertLinksToEvents(e) {
-    let t = e.replace(/<a[^>]+(http:\/\/[^"']+)['"][^>]*>(.*)<\/a>/gi, "<a href='event:$1'>$2</a>");
-    t = t.replace(/<a[^>]+(https:\/\/[^"']+)['"][^>]*>(.*)<\/a>/gi, "<a href='event:$1'>$2</a>");
-    return t;
+  static convertLinksToEvents(html) {
+    let converted = html.replace(/<a[^>]+(http:\/\/[^"']+)['"][^>]*>(.*)<\/a>/gi, "<a href='event:$1'>$2</a>");
+    converted = converted.replace(/<a[^>]+(https:\/\/[^"']+)['"][^>]*>(.*)<\/a>/gi, "<a href='event:$1'>$2</a>");
+    return converted;
   }
-  static openWebPage(e, t) {
-    navigateToURL(new URLRequest(e), t ?? HTMLTextController._defaultLinkTarget, true);
+  static openWebPage(url, target) {
+    navigateToURL(new URLRequest(url), target ?? HTMLTextController._defaultLinkTarget, true);
   }
 };

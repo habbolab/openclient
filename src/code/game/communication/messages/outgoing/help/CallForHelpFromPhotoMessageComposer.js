@@ -3,8 +3,8 @@ var CallForHelpFromPhotoMessageComposer = class {
     __name(this, "CallForHelpFromPhotoMessageComposer");
   }
   _data = [];
-  constructor(e, t, r, a, s, o, d) {
-    this._data = [e, t, r, a, s, o, d];
+  constructor(extraDataId, roomId, reportedUserId, topicId, roomObjectId, name, email) {
+    this._data = [extraDataId, roomId, reportedUserId, topicId, roomObjectId, name, email];
   }
   get disposed() {
     return false;

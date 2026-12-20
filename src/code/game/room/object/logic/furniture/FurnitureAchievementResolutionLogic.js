@@ -18,8 +18,9 @@ var FurnitureAchievementResolutionLogic = class FurnitureAchievementResolutionLo
   }
   processUpdateMessage(roomObjectUpdateMessage) {
     super.processUpdateMessage(roomObjectUpdateMessage);
-    let t = roomObjectUpdateMessage instanceof RoomObjectGroupBadgeUpdateMessage ? roomObjectUpdateMessage : null;
-    if (t != null && t.assetName !== "loading_icon" && this.object != null) {
+    let groupBadgeMessage =
+      roomObjectUpdateMessage instanceof RoomObjectGroupBadgeUpdateMessage ? roomObjectUpdateMessage : null;
+    if (groupBadgeMessage != null && groupBadgeMessage.assetName !== "loading_icon" && this.object != null) {
       this.object
         .getModelController()
         .setNumber(
@@ -27,8 +28,8 @@ var FurnitureAchievementResolutionLogic = class FurnitureAchievementResolutionLo
           FurnitureAchievementResolutionLogic.BADGE_VISIBLE_IN_STATE,
         );
     }
-    let r = roomObjectUpdateMessage instanceof RoomObjectSelectedMessage ? roomObjectUpdateMessage : null;
-    if (r != null && !r.selected && this.object != null) {
+    let selectedMessage = roomObjectUpdateMessage instanceof RoomObjectSelectedMessage ? roomObjectUpdateMessage : null;
+    if (selectedMessage != null && !selectedMessage.selected && this.object != null) {
       this.eventDispatcher?.dispatchEvent?.(
         new RoomObjectWidgetRequestEvent(RoomObjectWidgetRequestEvent.CLOSE_FURNI_CONTEXT_MENU, this.object),
       );
@@ -36,26 +37,26 @@ var FurnitureAchievementResolutionLogic = class FurnitureAchievementResolutionLo
   }
   useObject() {
     if (this.object == null) return;
-    let e = null;
+    let requestType = null;
     switch (this.object.getState(0)) {
       case FurnitureAchievementResolutionLogic.STATE_RESOLUTION_NOT_STARTED:
       case FurnitureAchievementResolutionLogic.STATE_RESOLUTION_IN_PROGRESS:
-        e = RoomObjectWidgetRequestEvent.ACHIEVEMENT_RESOLUTION_OPEN;
+        requestType = RoomObjectWidgetRequestEvent.ACHIEVEMENT_RESOLUTION_OPEN;
         break;
       case FurnitureAchievementResolutionLogic.STATE_RESOLUTION_ACHIEVED:
-        e = RoomObjectWidgetRequestEvent.ACHIEVEMENT_RESOLUTION_ENGRAVING;
+        requestType = RoomObjectWidgetRequestEvent.ACHIEVEMENT_RESOLUTION_ENGRAVING;
         break;
       case FurnitureAchievementResolutionLogic.STATE_RESOLUTION_FAILED:
-        e = RoomObjectWidgetRequestEvent.ACHIEVEMENT_RESOLUTION_FAILED;
+        requestType = RoomObjectWidgetRequestEvent.ACHIEVEMENT_RESOLUTION_FAILED;
         break;
     }
-    if (e != null) {
-      this.eventDispatcher?.dispatchEvent?.(new RoomObjectWidgetRequestEvent(e, this.object));
+    if (requestType != null) {
+      this.eventDispatcher?.dispatchEvent?.(new RoomObjectWidgetRequestEvent(requestType, this.object));
     }
   }
-  updateBadge(e) {
-    if (e !== FurnitureAchievementResolutionLogic.ACH_NOT_SET) {
-      super.updateBadge(e);
+  updateBadge(badgeId) {
+    if (badgeId !== FurnitureAchievementResolutionLogic.ACH_NOT_SET) {
+      super.updateBadge(badgeId);
     }
   }
 };

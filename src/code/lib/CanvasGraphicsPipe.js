@@ -19,18 +19,18 @@ var initCanvasGraphicsPipe = __esm(() => {
     contextChange() {
       this._adaptor.contextChange(this.renderer);
     }
-    validateRenderable(e) {
+    validateRenderable(graphics) {
       return false;
     }
-    addRenderable(e, t) {
-      this._managedGraphics.add(e);
-      this.renderer.renderPipes.batch.break(t);
-      t.add(e);
+    addRenderable(graphics, instructionSet) {
+      this._managedGraphics.add(graphics);
+      this.renderer.renderPipes.batch.break(instructionSet);
+      instructionSet.add(graphics);
     }
-    updateRenderable(e) {}
-    execute(e) {
-      if (e.isRenderable) {
-        this._adaptor.execute(this, e);
+    updateRenderable(graphics) {}
+    execute(graphics) {
+      if (graphics.isRenderable) {
+        this._adaptor.execute(this, graphics);
       }
     }
     destroy() {

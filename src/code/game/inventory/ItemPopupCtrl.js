@@ -8,13 +8,13 @@ var ItemPopupCtrl = class ItemPopupCtrl {
     this._popupWindow.visible = false;
     this._openDelayTimer.addEventListener(TimerEvent.TIMER, this._displayTimerListener);
     this._hideDelayTimer.addEventListener(TimerEvent.TIMER, this._hideTimerListener);
-    let s = this._assets.getAssetByName("popup_arrow_right_png");
-    if (s?.content instanceof BitmapData) {
-      this._arrowRightBitmap = s.content;
+    let arrowAsset = this._assets.getAssetByName("popup_arrow_right_png");
+    if (arrowAsset?.content instanceof BitmapData) {
+      this._arrowRightBitmap = arrowAsset.content;
     }
-    s = this._assets.getAssetByName("popup_arrow_left_png");
-    if (s?.content instanceof BitmapData) {
-      this._arrowLeftBitmap = s.content;
+    arrowAsset = this._assets.getAssetByName("popup_arrow_left_png");
+    if (arrowAsset?.content instanceof BitmapData) {
+      this._arrowLeftBitmap = arrowAsset.content;
     }
   }
   static {
@@ -51,7 +51,7 @@ var ItemPopupCtrl = class ItemPopupCtrl {
   }
   updateContent(
     parent,
-    t,
+    itemName,
     bitmapData = null,
     productDisplayInfo = null,
     stuffData = null,
@@ -70,12 +70,12 @@ var ItemPopupCtrl = class ItemPopupCtrl {
     this._loadingExtraData = false;
     let childByName = this._popupWindow.findChildByName("item_name_text");
     if (childByName != null) {
-      childByName.caption = t;
+      childByName.caption = itemName;
     }
     let childByName2 = this._popupWindow.findChildByName("nft_image");
     let childByName3 = this._popupWindow.findChildByName("nft_overlay_icon");
-    let b = this._popupWindow.findChildByName("unique_item_overlay_widget");
-    let _ = this._popupWindow.findChildByName("item_image");
+    let uniqueOverlay = this._popupWindow.findChildByName("unique_item_overlay_widget");
+    let itemImage = this._popupWindow.findChildByName("item_image");
     let widget = childByName2?.widget;
     if (productDisplayInfo != null) {
       if (childByName2 != null) {
@@ -84,11 +84,11 @@ var ItemPopupCtrl = class ItemPopupCtrl {
       if (childByName3 != null) {
         childByName3.visible = true;
       }
-      if (b != null) {
-        b.visible = false;
+      if (uniqueOverlay != null) {
+        uniqueOverlay.visible = false;
       }
-      if (_ != null) {
-        _.visible = false;
+      if (itemImage != null) {
+        itemImage.visible = false;
       }
       if (widget != null) {
         widget.productInfo = productDisplayInfo;
@@ -105,14 +105,14 @@ var ItemPopupCtrl = class ItemPopupCtrl {
     if (childByName3 != null) {
       childByName3.visible = false;
     }
-    if (_ != null) {
-      _.visible = true;
+    if (itemImage != null) {
+      itemImage.visible = true;
     }
-    if (d && this._inventory != null && _ != null) {
-      if (b != null) {
-        b.visible = false;
+    if (d && this._inventory != null && itemImage != null) {
+      if (uniqueOverlay != null) {
+        uniqueOverlay.visible = false;
       }
-      _.bitmap = new BitmapData(1, 1, true, 16777215);
+      itemImage.bitmap = new BitmapData(1, 1, true, 16777215);
       if (stuffData != null) {
         this._loadingExtraData = true;
         let jsonValue = stuffData.getJSONValue("id");
@@ -120,8 +120,8 @@ var ItemPopupCtrl = class ItemPopupCtrl {
         else {
           let jsonValue = stuffData.getJSONValue("w");
           if (!StringUtil.isBlank(jsonValue)) {
-            let w = this._inventory.getProperty("stories.image_url_base") + jsonValue;
-            this.loadImage(w);
+            let imageUrl = this._inventory.getProperty("stories.image_url_base") + jsonValue;
+            this.loadImage(imageUrl);
           }
         }
       }
@@ -141,21 +141,21 @@ var ItemPopupCtrl = class ItemPopupCtrl {
       null,
       true,
     );
-    if (_ != null) {
-      _.bitmap = bitmapData2;
-      _.width = _.bitmap.width;
-      _.height = _.bitmap.height;
-      _.x = (this._popupWindow.width - _.width) / 2;
-      this._popupWindow.height = _.bottom + 10;
+    if (itemImage != null) {
+      itemImage.bitmap = bitmapData2;
+      itemImage.width = itemImage.bitmap.width;
+      itemImage.height = itemImage.bitmap.height;
+      itemImage.x = (this._popupWindow.width - itemImage.width) / 2;
+      this._popupWindow.height = itemImage.bottom + 10;
     }
-    if (stuffData != null && stuffData.uniqueSerialNumber > 0 && b != null) {
-      let widget = b.widget;
+    if (stuffData != null && stuffData.uniqueSerialNumber > 0 && uniqueOverlay != null) {
+      let widget = uniqueOverlay.widget;
       if (widget != null) {
         widget.serialNumber = stuffData.uniqueSerialNumber;
         widget.seriesSize = stuffData.uniqueSeriesSize;
       }
-    } else if (b != null) {
-      b.visible = false;
+    } else if (uniqueOverlay != null) {
+      uniqueOverlay.visible = false;
     }
   }
   show() {
@@ -199,33 +199,33 @@ var ItemPopupCtrl = class ItemPopupCtrl {
     this._openDelayTimer.reset();
     this._hideDelayTimer.start();
   }
-  loadExtraData(e) {
+  loadExtraData(extraDataId) {
     if (this._inventory == null) return;
-    let t = this._inventory.getProperty("extra_data_service_url") + e;
+    let url = this._inventory.getProperty("extra_data_service_url") + extraDataId;
     let urlLoader = new URLLoader();
     urlLoader.addEventListener(FlashEvent.COMPLETE, this._extraDataLoadedListener);
-    urlLoader.load(new URLRequest(t));
+    urlLoader.load(new URLRequest(url));
   }
   onExtraDataLoaded(event) {
     let target = event.target;
-    let r = typeof target?.data == "string" ? target.data : "";
+    let data = typeof target?.data == "string" ? target.data : "";
     target?.removeEventListener(FlashEvent.COMPLETE, this._extraDataLoadedListener);
-    if (!(!this._loadingExtraData || StringUtil.isBlank(r)))
+    if (!(!this._loadingExtraData || StringUtil.isBlank(data)))
       try {
-        let a = JSON.parse(r);
-        let s = typeof a.url == "string" ? a.url : "";
-        if (!StringUtil.isBlank(s)) {
-          this.loadImage(s);
+        let extraData = JSON.parse(data);
+        let imageUrl = typeof extraData.url == "string" ? extraData.url : "";
+        if (!StringUtil.isBlank(imageUrl)) {
+          this.loadImage(imageUrl);
         }
       } catch {
         return;
       }
   }
-  loadImage(e) {
-    if (StringUtil.isBlank(e)) return;
+  loadImage(imageUrl) {
+    if (StringUtil.isBlank(imageUrl)) return;
     let bitmapFileLoader = new BitmapFileLoader("image/png");
     bitmapFileLoader.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this._extImageLoadedListener);
-    bitmapFileLoader.load(new URLRequest(e));
+    bitmapFileLoader.load(new URLRequest(imageUrl));
   }
   onExtImageLoaded(assetLoaderEvent) {
     if (this._popupWindow == null || !this._loadingExtraData || this._assets == null) return;
@@ -233,28 +233,28 @@ var ItemPopupCtrl = class ItemPopupCtrl {
     let childByName = this._popupWindow.findChildByName("item_image");
     if (target == null || childByName == null) return;
     target.removeEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this._extImageLoadedListener);
-    let a = new PngBitmapDataDecoder().decode(target.bytes);
+    let image = new PngBitmapDataDecoder().decode(target.bytes);
     let bitmapData = new BitmapData(
-      Math.min(ItemPopupCtrl.IMAGE_MAX_WIDTH, a.width),
-      Math.min(ItemPopupCtrl.IMAGE_MAX_HEIGHT, a.height),
+      Math.min(ItemPopupCtrl.IMAGE_MAX_WIDTH, image.width),
+      Math.min(ItemPopupCtrl.IMAGE_MAX_HEIGHT, image.height),
       true,
       16777215,
     );
-    let o = ItemPopupCtrl.IMAGE_MAX_WIDTH / Math.max(1, a.width);
+    let scale = ItemPopupCtrl.IMAGE_MAX_WIDTH / Math.max(1, image.width);
     let flashMatrix = new FlashMatrix();
-    flashMatrix.scale(o, o);
-    bitmapData.draw(a, flashMatrix);
+    flashMatrix.scale(scale, scale);
+    bitmapData.draw(image, flashMatrix);
     childByName.bitmap = bitmapData;
     childByName.width = childByName.bitmap.width;
     childByName.height = childByName.bitmap.height;
     childByName.x = (this._popupWindow.width - childByName.width) / 2;
     this._popupWindow.height = childByName.bottom + 10;
   }
-  refreshArrow(e = ItemPopupCtrl.LOCATION_RIGHT) {
+  refreshArrow(popupLocation = ItemPopupCtrl.LOCATION_RIGHT) {
     if (this._popupWindow == null || this._popupWindow.disposed) return;
     let childByName = this._popupWindow.findChildByName("arrow_pointer");
     if (!(childByName == null || this._arrowLeftBitmap == null || this._arrowRightBitmap == null)) {
-      switch (e) {
+      switch (popupLocation) {
         case ItemPopupCtrl.LOCATION_LEFT:
           childByName.bitmap = this._arrowRightBitmap.clone();
           childByName.width = this._arrowRightBitmap.width;

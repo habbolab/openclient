@@ -10,16 +10,16 @@ var BadgeRarity = class BadgeRarity {
   static LEGENDARY = 5;
   static UNIQUE = 6;
   static UNCOMMON_GLOW_COLOR = 11759111;
-  static isRareOrHigher(e) {
-    return e >= BadgeRarity.RARE;
+  static isRareOrHigher(rarity) {
+    return rarity >= BadgeRarity.RARE;
   }
-  static isStandaloneTier(e, t = false) {
-    return BadgeRarity.isRareOrHigher(e) || (t && e === BadgeRarity.UNCOMMON);
+  static isStandaloneTier(rarity, showUncommon = false) {
+    return BadgeRarity.isRareOrHigher(rarity) || (showUncommon && rarity === BadgeRarity.UNCOMMON);
   }
-  static getLocalizationKey(e, t = false) {
-    switch (e) {
+  static getLocalizationKey(rarity, showUncommon = false) {
+    switch (rarity) {
       case BadgeRarity.UNCOMMON:
-        return t ? "badge.rarity.uncommon" : "";
+        return showUncommon ? "badge.rarity.uncommon" : "";
       case BadgeRarity.RARE:
         return "badge.rarity.rare";
       case BadgeRarity.VERY_RARE:
@@ -34,13 +34,15 @@ var BadgeRarity = class BadgeRarity {
         return "";
     }
   }
-  static getLabelLocalizationKey(e, t = false) {
-    return BadgeRarity.isStandaloneTier(e, t) ? BadgeRarity.getLocalizationKey(e, t) : "badge.rarity.common";
+  static getLabelLocalizationKey(rarity, showUncommon = false) {
+    return BadgeRarity.isStandaloneTier(rarity, showUncommon)
+      ? BadgeRarity.getLocalizationKey(rarity, showUncommon)
+      : "badge.rarity.common";
   }
-  static getDisplayColor(e, t = false) {
-    switch (e) {
+  static getDisplayColor(rarity, showUncommon = false) {
+    switch (rarity) {
       case BadgeRarity.UNCOMMON:
-        return t ? 16758605 : 0;
+        return showUncommon ? 16758605 : 0;
       case BadgeRarity.RARE:
         return 8780159;
       case BadgeRarity.VERY_RARE:
@@ -55,32 +57,34 @@ var BadgeRarity = class BadgeRarity {
         return 0;
     }
   }
-  static getGlowColor(e, t = false) {
-    return t && e === BadgeRarity.UNCOMMON ? BadgeRarity.UNCOMMON_GLOW_COLOR : BadgeRarity.getDisplayColor(e, t);
+  static getGlowColor(rarity, showUncommon = false) {
+    return showUncommon && rarity === BadgeRarity.UNCOMMON
+      ? BadgeRarity.UNCOMMON_GLOW_COLOR
+      : BadgeRarity.getDisplayColor(rarity, showUncommon);
   }
-  static getWhiteBackgroundTagColor(e, t = false) {
-    switch (e) {
+  static getWhiteBackgroundTagColor(rarity, showUncommon = false) {
+    switch (rarity) {
       case BadgeRarity.COMMON:
         return 7829367;
       case BadgeRarity.UNCOMMON:
-        return t ? BadgeRarity.getDisplayColor(e, t) : 7829367;
+        return showUncommon ? BadgeRarity.getDisplayColor(rarity, showUncommon) : 7829367;
       case BadgeRarity.RARE:
-        return BadgeRarity.darkenColor(BadgeRarity.getDisplayColor(e, t), 0.35);
+        return BadgeRarity.darkenColor(BadgeRarity.getDisplayColor(rarity, showUncommon), 0.35);
       case BadgeRarity.VERY_RARE:
-        return BadgeRarity.darkenColor(BadgeRarity.getDisplayColor(e, t), 0.2);
+        return BadgeRarity.darkenColor(BadgeRarity.getDisplayColor(rarity, showUncommon), 0.2);
       case BadgeRarity.MYTHICAL:
-        return BadgeRarity.darkenColor(BadgeRarity.getDisplayColor(e, t), 0.15);
+        return BadgeRarity.darkenColor(BadgeRarity.getDisplayColor(rarity, showUncommon), 0.15);
       case BadgeRarity.LEGENDARY:
-        return BadgeRarity.darkenColor(BadgeRarity.getDisplayColor(e, t), 0.1);
+        return BadgeRarity.darkenColor(BadgeRarity.getDisplayColor(rarity, showUncommon), 0.1);
       default:
-        return BadgeRarity.getDisplayColor(e, t);
+        return BadgeRarity.getDisplayColor(rarity, showUncommon);
     }
   }
-  static darkenColor(e, t) {
-    let r = 1 - t;
-    let a = Math.trunc(((e >> 16) & 255) * r);
-    let s = Math.trunc(((e >> 8) & 255) * r);
-    let o = Math.trunc((e & 255) * r);
-    return (a << 16) | (s << 8) | o;
+  static darkenColor(color, amount) {
+    let factor = 1 - amount;
+    let red = Math.trunc(((color >> 16) & 255) * factor);
+    let green = Math.trunc(((color >> 8) & 255) * factor);
+    let blue = Math.trunc((color & 255) * factor);
+    return (red << 16) | (green << 8) | blue;
   }
 };

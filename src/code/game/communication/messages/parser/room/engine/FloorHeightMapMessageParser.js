@@ -39,10 +39,10 @@ var FloorHeightMapMessageParser = class {
   get text() {
     return this._text;
   }
-  getTileHeight(e, t) {
-    return e < 0 || e >= this.width || t < 0 || t >= this.height
+  getTileHeight(x, y) {
+    return x < 0 || x >= this.width || y < 0 || y >= this.height
       ? RoomPlaneParser.TILE_BLOCKED
-      : (this._heightMap[t]?.[e] ?? RoomPlaneParser.TILE_BLOCKED);
+      : (this._heightMap[y]?.[x] ?? RoomPlaneParser.TILE_BLOCKED);
   }
   flush() {
     this._heightMap = [];
@@ -55,37 +55,37 @@ var FloorHeightMapMessageParser = class {
   }
   parse(wrapper) {
     if (!wrapper) return false;
-    let t = wrapper.readBoolean();
+    let isSmallScale = wrapper.readBoolean();
     this._fixedWallsHeight = wrapper.readInteger();
     this._text = wrapper.readString();
-    let r = this._text.split("\r");
-    let a = r.length;
-    if (a > 0 && r[a - 1] === "") {
-      a--;
+    let rows = this._text.split("\r");
+    let rowCount = rows.length;
+    if (rowCount > 0 && rows[rowCount - 1] === "") {
+      rowCount--;
     }
-    let s = 0;
-    for (let i = 0; i < a; i++) s = Math.max(s, r[i]?.length ?? 0);
+    let maxRowLength = 0;
+    for (let i = 0; i < rowCount; i++) maxRowLength = Math.max(maxRowLength, rows[i]?.length ?? 0);
     this._heightMap = [];
-    for (let i = 0; i < a; i++) {
+    for (let i = 0; i < rowCount; i++) {
       let c = [];
-      for (let j = 0; j < s; j++) c.push(RoomPlaneParser.TILE_BLOCKED);
+      for (let j = 0; j < maxRowLength; j++) c.push(RoomPlaneParser.TILE_BLOCKED);
       this._heightMap.push(c);
     }
-    this._width = s;
-    this._height = a;
-    for (let i = 0; i < a; i++) {
-      let c = r[i] ?? "";
-      let f = this._heightMap[i];
-      if (f)
+    this._width = maxRowLength;
+    this._height = rowCount;
+    for (let i = 0; i < rowCount; i++) {
+      let c = rows[i] ?? "";
+      let heightRow = this._heightMap[i];
+      if (heightRow)
         for (let j = 0; j < c.length; j++) {
-          let b = c.charAt(j);
-          if (b !== "x" && b !== "X") {
-            let _ = Number.parseInt(b, 36);
-            f[j] = Number.isNaN(_) ? 0 : _;
-          } else f[j] = RoomPlaneParser.TILE_BLOCKED;
+          let tileChar = c.charAt(j);
+          if (tileChar !== "x" && tileChar !== "X") {
+            let tileHeight = Number.parseInt(tileChar, 36);
+            heightRow[j] = Number.isNaN(tileHeight) ? 0 : tileHeight;
+          } else heightRow[j] = RoomPlaneParser.TILE_BLOCKED;
         }
     }
-    this._scale = t ? 32 : 64;
+    this._scale = isSmallScale ? 32 : 64;
     this._areaHideData = [];
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) this._areaHideData.push(new AreaHideMessageData(wrapper));

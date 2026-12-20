@@ -11,7 +11,8 @@ var ProgMenuController = class ProgMenuController extends AbstractSubMenuControl
     super(toolbar, bottomBarLeft, "prog_menu_view_xml", HabboToolbarIconEnum.PROGRESSION);
     this._introductionTemplate = this.window.findChildByName("introduction").clone();
     this._messageEvents = [new RewardTracksMessageEvent((event) => this.onRewardTracks(event))];
-    for (let r of this._messageEvents) toolbar.communicationManager.addHabboConnectionMessageEvent(r);
+    for (let messageEvent of this._messageEvents)
+      toolbar.communicationManager.addHabboConnectionMessageEvent(messageEvent);
     if (toolbar.getBoolean("toolbar.hide.quests")) {
       this.setQuestsVisibility(false);
     }
@@ -19,15 +20,15 @@ var ProgMenuController = class ProgMenuController extends AbstractSubMenuControl
       this.setDailyTasksVisibility(false);
     }
   }
-  set unseenAchievementsCount(e) {
-    this.setUnseenItemCount("achievements", e);
+  set unseenAchievementsCount(count) {
+    this.setUnseenItemCount("achievements", count);
   }
   set unseenRewardTrackRewardsCounts(rewardTrackUnseenCounts) {
     this._rewardTrackUnseenCounts = rewardTrackUnseenCounts;
     this.refreshRewardTrackUnseenCounts();
   }
-  set unseenDailyTaskCount(e) {
-    this.setUnseenItemCount("dailytasks", e);
+  set unseenDailyTaskCount(count) {
+    this.setUnseenItemCount("dailytasks", count);
   }
   onSubMenuItemClick(event) {
     if (event.indexOf(ProgMenuController.REWARD_TRACK_ITEM_PREFIX) === 0) {
@@ -62,30 +63,30 @@ var ProgMenuController = class ProgMenuController extends AbstractSubMenuControl
   }
   onRewardTracks(rewardTracksMessageEvent) {
     let parser = rewardTracksMessageEvent.getParser();
-    let r = [];
+    let trackIds = [];
     if (!parser.disabled)
       for (let a of parser.tracks)
         if (a.id !== "introduction") {
-          r.push(a.id);
+          trackIds.push(a.id);
         }
     for (let i = this._rewardTrackItems.length - 1; i >= 0; i--) {
       let s = this._rewardTrackItems[i];
-      if (r.indexOf(s.name.substr(ProgMenuController.REWARD_TRACK_ITEM_PREFIX.length)) === -1) {
+      if (trackIds.indexOf(s.name.substr(ProgMenuController.REWARD_TRACK_ITEM_PREFIX.length)) === -1) {
         this.unseenItemCounters.remove(s.name);
         s.dispose();
         this._rewardTrackItems.splice(i, 1);
       }
     }
-    for (let a of r) {
+    for (let a of trackIds) {
       let s = ProgMenuController.REWARD_TRACK_ITEM_PREFIX + a;
       if (this.menuItems.getChildByName(s) === null) {
-        let o = this._introductionTemplate.clone();
-        o.name = s;
-        o.findChildByName("introduction_icon_color").name = s + "_icon_color";
-        o.findChildByName("introduction_icon_grey").name = s + "_icon_grey";
-        o.findChildByName("field_text").text = "${widget.progmenu.rewardtrack." + a + "}";
-        this.menuItems.addChildAt(o, this.menuItems.numChildren - 1);
-        this._rewardTrackItems.push(o);
+        let trackItem = this._introductionTemplate.clone();
+        trackItem.name = s;
+        trackItem.findChildByName("introduction_icon_color").name = s + "_icon_color";
+        trackItem.findChildByName("introduction_icon_grey").name = s + "_icon_grey";
+        trackItem.findChildByName("field_text").text = "${widget.progmenu.rewardtrack." + a + "}";
+        this.menuItems.addChildAt(trackItem, this.menuItems.numChildren - 1);
+        this._rewardTrackItems.push(trackItem);
       }
     }
     this.refreshRewardTrackUnseenCounts();
@@ -93,9 +94,9 @@ var ProgMenuController = class ProgMenuController extends AbstractSubMenuControl
   }
   refreshRewardTrackUnseenCounts() {
     this.setUnseenItemCount("introduction", Number(this._rewardTrackUnseenCounts.getValue("introduction")) | 0);
-    for (let e of this._rewardTrackItems) {
-      let t = e.name.substr(ProgMenuController.REWARD_TRACK_ITEM_PREFIX.length);
-      this.setUnseenItemCount(e.name, Number(this._rewardTrackUnseenCounts.getValue(t)) | 0);
+    for (let rewardTrackItem of this._rewardTrackItems) {
+      let trackId = rewardTrackItem.name.substr(ProgMenuController.REWARD_TRACK_ITEM_PREFIX.length);
+      this.setUnseenItemCount(rewardTrackItem.name, Number(this._rewardTrackUnseenCounts.getValue(trackId)) | 0);
     }
   }
   dispose() {
@@ -116,16 +117,16 @@ var ProgMenuController = class ProgMenuController extends AbstractSubMenuControl
   get menuItems() {
     return this.window.findChildByName("menu_items");
   }
-  setQuestsVisibility(e) {
+  setQuestsVisibility(visible) {
     let childByName = this.window.findChildByName("quests");
     if (childByName != null) {
-      childByName.visible = e;
+      childByName.visible = visible;
     }
   }
-  setDailyTasksVisibility(e) {
+  setDailyTasksVisibility(visible) {
     let childByName = this.window.findChildByName("dailytasks");
     if (childByName != null) {
-      childByName.visible = e;
+      childByName.visible = visible;
     }
   }
 };

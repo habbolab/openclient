@@ -159,8 +159,8 @@ var RoomSession = class RoomSession {
     this._openConnectionComposer = null;
     this._roomModerationSettings = null;
   }
-  trackEventLogOncePerSession(e, t, r) {
-    this._habboTracking?.trackEventLogOncePerSession(e, t, r);
+  trackEventLogOncePerSession(category, type, action) {
+    this._habboTracking?.trackEventLogOncePerSession(category, type, action);
   }
   start() {
     return this._state !== RoomSessionEvent.CREATED || this._connection == null
@@ -194,155 +194,173 @@ var RoomSession = class RoomSession {
       ? false
       : (this._connection.send(this._openConnectionComposer), (this._openConnectionComposer = null), true);
   }
-  sendChatMessage(e, t = 0) {
+  sendChatMessage(text, styleId = 0) {
     if (this._connection != null) {
       if (this._isGameSession) {
-        this._connection.send(new Game2GameChatMessageComposer(e));
+        this._connection.send(new Game2GameChatMessageComposer(text));
         return;
       }
-      e = e.replace(/&#[0-9]+;/g, "");
-      this._connection.send(new ChatMessageComposer(e, t, this._chatTrackingId));
+      text = text.replace(/&#[0-9]+;/g, "");
+      this._connection.send(new ChatMessageComposer(text, styleId, this._chatTrackingId));
       this._chatSendTimes.add(this._chatTrackingId, getTimer());
       this._chatTrackingId++;
     }
   }
-  sendChangeMottoMessage(e) {
-    this._connection?.send(new ChangeMottoMessageComposer(e));
+  sendChangeMottoMessage(motto) {
+    this._connection?.send(new ChangeMottoMessageComposer(motto));
   }
-  receivedChatWithTrackingId(e) {
-    let t = this._chatSendTimes.remove(e);
-    if (t != null) {
+  receivedChatWithTrackingId(chatTrackingId) {
+    let sendTime = this._chatSendTimes.remove(chatTrackingId);
+    if (sendTime != null) {
       let timer = getTimer();
-      if (timer - t > RoomSession.CHAT_LAG_THRESHOLD_MS) {
+      if (timer - sendTime > RoomSession.CHAT_LAG_THRESHOLD_MS) {
         this._habboTracking?.chatLagDetected(timer);
       }
     }
   }
-  sendShoutMessage(e, t = 0) {
-    this._connection?.send(new ShoutMessageComposer(e, t));
+  sendShoutMessage(text, styleId = 0) {
+    this._connection?.send(new ShoutMessageComposer(text, styleId));
   }
-  sendWhisperMessage(e, t, r = 0) {
-    this._connection?.send(new WhisperMessageComposer(e, t, r));
+  sendWhisperMessage(recipientName, text, styleId = 0) {
+    this._connection?.send(new WhisperMessageComposer(recipientName, text, styleId));
   }
-  sendChatTypingMessage(e) {
+  sendChatTypingMessage(isTyping) {
     if (this._connection != null) {
-      this._connection.send(e ? new StartTypingMessageComposer() : new CancelTypingMessageComposer());
+      this._connection.send(isTyping ? new StartTypingMessageComposer() : new CancelTypingMessageComposer());
     }
   }
-  sendAvatarExpressionMessage(e) {
-    this._connection?.send(new AvatarExpressionMessageComposer(e));
+  sendAvatarExpressionMessage(typeCode) {
+    this._connection?.send(new AvatarExpressionMessageComposer(typeCode));
   }
-  sendSignMessage(e) {
-    if (e >= 0 && e <= 17) {
-      this._connection?.send(new SignMessageComposer(e));
+  sendSignMessage(signId) {
+    if (signId >= 0 && signId <= 17) {
+      this._connection?.send(new SignMessageComposer(signId));
     }
   }
-  sendDanceMessage(e) {
-    this._connection?.send(new DanceMessageComposer(e));
+  sendDanceMessage(style) {
+    this._connection?.send(new DanceMessageComposer(style));
   }
-  sendChangePostureMessage(e) {
-    this._connection?.send(new ChangePostureMessageComposer(e));
+  sendChangePostureMessage(posture) {
+    this._connection?.send(new ChangePostureMessageComposer(posture));
   }
-  sendCreditFurniRedeemMessage(e) {
-    this._connection?.send(new CreditFurniRedeemMessageComposer(e));
+  sendCreditFurniRedeemMessage(objectId) {
+    this._connection?.send(new CreditFurniRedeemMessageComposer(objectId));
   }
-  sendPresentOpenMessage(e) {
-    this._connection?.send(new PresentOpenMessageComposer(e));
+  sendPresentOpenMessage(objectId) {
+    this._connection?.send(new PresentOpenMessageComposer(objectId));
   }
-  sendOpenPetPackageMessage(e, t) {
-    this._connection?.send(new OpenPetPackageMessageComposer(e, t));
+  sendOpenPetPackageMessage(objectId, petName) {
+    this._connection?.send(new OpenPetPackageMessageComposer(objectId, petName));
   }
-  sendRoomDimmerGetPresetsMessage(e) {
-    this._connection?.send(new RoomDimmerGetPresetsMessageComposer(e));
+  sendRoomDimmerGetPresetsMessage(objectId) {
+    this._connection?.send(new RoomDimmerGetPresetsMessageComposer(objectId));
   }
-  sendRoomDimmerSavePresetMessage(e, t, r, a, s, o, d = false) {
-    let c = `000000${r.toString(16).toUpperCase()}`;
-    let f = `#${c.substring(c.length - 6)}`;
-    this._connection?.send(new RoomDimmerSavePresetMessageComposer(e, t, f, a, s, o, d));
+  sendRoomDimmerSavePresetMessage(
+    presetNumber,
+    effectTypeId,
+    presetColor,
+    presetBrightness,
+    applyPreset,
+    objectId,
+    lighting = false,
+  ) {
+    let paddedHexColor = `000000${presetColor.toString(16).toUpperCase()}`;
+    let hexColor = `#${paddedHexColor.substring(paddedHexColor.length - 6)}`;
+    this._connection?.send(
+      new RoomDimmerSavePresetMessageComposer(
+        presetNumber,
+        effectTypeId,
+        hexColor,
+        presetBrightness,
+        applyPreset,
+        objectId,
+        lighting,
+      ),
+    );
   }
-  sendRoomDimmerChangeStateMessage(e) {
-    this._connection?.send(new RoomDimmerChangeStateMessageComposer(e));
+  sendRoomDimmerChangeStateMessage(objectId) {
+    this._connection?.send(new RoomDimmerChangeStateMessageComposer(objectId));
   }
-  sendConversionPoint(e, t, r, a = null, s = 0) {
-    this._connection?.send(new EventLogMessageComposer(e, t, r, a ?? void 0, s));
+  sendConversionPoint(category, type, action, extraString = null, extraInt = 0) {
+    this._connection?.send(new EventLogMessageComposer(category, type, action, extraString ?? void 0, extraInt));
   }
-  sendPollStartMessage(e) {
-    this._connection?.send(new PollStartComposer(e));
+  sendPollStartMessage(pollId) {
+    this._connection?.send(new PollStartComposer(pollId));
   }
-  sendPollRejectMessage(e) {
-    this._connection?.send(new PollRejectComposer(e));
+  sendPollRejectMessage(pollId) {
+    this._connection?.send(new PollRejectComposer(pollId));
   }
-  sendPollAnswerMessage(e, t, r) {
-    this._connection?.send(new PollAnswerComposer(e, t, r));
+  sendPollAnswerMessage(pollId, questionId, answers) {
+    this._connection?.send(new PollAnswerComposer(pollId, questionId, answers));
   }
-  sendPeerUsersClassificationMessage(e) {
-    this._connection?.send(new PeerUsersClassificationMessageComposer(e));
+  sendPeerUsersClassificationMessage(classificationData) {
+    this._connection?.send(new PeerUsersClassificationMessageComposer(classificationData));
   }
-  sendRoomUsersClassificationMessage(e) {
-    this._connection?.send(new RoomUsersClassificationMessageComposer(e));
+  sendRoomUsersClassificationMessage(classificationData) {
+    this._connection?.send(new RoomUsersClassificationMessageComposer(classificationData));
   }
-  sendVisitFlatMessage(e) {
-    this._connection?.send(new OpenFlatConnectionMessageComposer(e));
+  sendVisitFlatMessage(roomId) {
+    this._connection?.send(new OpenFlatConnectionMessageComposer(roomId));
   }
-  sendVisitUserMessage(e) {
-    this._connection?.send(new VisitUserMessageComposer(e));
+  sendVisitUserMessage(username) {
+    this._connection?.send(new VisitUserMessageComposer(username));
   }
-  ambassadorAlert(e) {
-    this._connection?.send(new AmbassadorAlertMessageComposer(e));
+  ambassadorAlert(userId) {
+    this._connection?.send(new AmbassadorAlertMessageComposer(userId));
   }
-  kickUser(e) {
-    this._connection?.send(new KickUserMessageComposer(e));
+  kickUser(userId) {
+    this._connection?.send(new KickUserMessageComposer(userId));
   }
-  banUserWithDuration(e, t) {
-    this._connection?.send(new BanUserWithDurationMessageComposer(e, t, this.roomId));
+  banUserWithDuration(userId, banType) {
+    this._connection?.send(new BanUserWithDurationMessageComposer(userId, banType, this.roomId));
   }
-  muteUser(e, t) {
-    this._connection?.send(new MuteUserMessageComposer(e, t, this.roomId));
+  muteUser(userId, muteMinutes) {
+    this._connection?.send(new MuteUserMessageComposer(userId, muteMinutes, this.roomId));
   }
-  unmuteUser(e) {
-    this._connection?.send(new UnmuteUserMessageComposer(e, this.roomId));
+  unmuteUser(userId) {
+    this._connection?.send(new UnmuteUserMessageComposer(userId, this.roomId));
   }
-  assignRights(e) {
-    this._connection?.send(new AssignRightsMessageComposer(e));
+  assignRights(userId) {
+    this._connection?.send(new AssignRightsMessageComposer(userId));
   }
-  removeRights(e) {
-    this._connection?.send(new RemoveRightsMessageComposer([e]));
+  removeRights(userId) {
+    this._connection?.send(new RemoveRightsMessageComposer([userId]));
   }
-  letUserIn(e, t) {
-    this._connection?.send(new LetUserInMessageComposer(e, t));
+  letUserIn(userName, canEnter) {
+    this._connection?.send(new LetUserInMessageComposer(userName, canEnter));
   }
-  pickUpPet(e) {
-    this._connection?.send(new RemovePetFromFlatMessageComposer(e));
+  pickUpPet(petId) {
+    this._connection?.send(new RemovePetFromFlatMessageComposer(petId));
   }
-  mountPet(e) {
-    this._connection?.send(new MountPetMessageComposer(e, true));
+  mountPet(petId) {
+    this._connection?.send(new MountPetMessageComposer(petId, true));
   }
-  togglePetRidingPermission(e) {
-    this._connection?.send(new TogglePetRidingPermissionMessageComposer(e));
+  togglePetRidingPermission(petId) {
+    this._connection?.send(new TogglePetRidingPermissionMessageComposer(petId));
   }
-  togglePetBreedingPermission(e) {
-    this._connection?.send(new TogglePetBreedingPermissionMessageComposer(e));
+  togglePetBreedingPermission(petId) {
+    this._connection?.send(new TogglePetBreedingPermissionMessageComposer(petId));
   }
-  dismountPet(e) {
-    this._connection?.send(new MountPetMessageComposer(e, false));
+  dismountPet(petId) {
+    this._connection?.send(new MountPetMessageComposer(petId, false));
   }
-  removeSaddleFromPet(e) {
-    this._connection?.send(new RemoveSaddleFromPetMessageComposer(e));
+  removeSaddleFromPet(petId) {
+    this._connection?.send(new RemoveSaddleFromPetMessageComposer(petId));
   }
-  harvestPet(e) {
-    this._connection?.send(new HarvestPetMessageComposer(e));
+  harvestPet(petId) {
+    this._connection?.send(new HarvestPetMessageComposer(petId));
   }
-  compostPlant(e) {
-    this._connection?.send(new CompostPlantMessageComposer(e));
+  compostPlant(petId) {
+    this._connection?.send(new CompostPlantMessageComposer(petId));
   }
-  requestPetCommands(e) {
-    this._connection?.send(new GetPetCommandsMessageComposer(e));
+  requestPetCommands(petId) {
+    this._connection?.send(new GetPetCommandsMessageComposer(petId));
   }
   useProductForPet(e, t) {
     this._connection?.send(new CustomizePetWithFurniComposer(e, t));
   }
-  plantSeed(e) {
-    this._connection?.send(new UseFurnitureMessageComposer(e));
+  plantSeed(objectId) {
+    this._connection?.send(new UseFurnitureMessageComposer(objectId));
   }
   sendScriptProceed() {
     this._connection?.send(new NewUserExperienceScriptProceedComposer());
@@ -350,22 +368,27 @@ var RoomSession = class RoomSession {
   quit() {
     this._connection?.send(new QuitMessageComposer());
   }
-  changeQueue(e) {
-    this._connection?.send(new ChangeQueueMessageComposer(e));
+  changeQueue(targetQueue) {
+    this._connection?.send(new ChangeQueueMessageComposer(targetQueue));
   }
-  sendUpdateClothingChangeFurniture(e, t, r) {
+  sendUpdateClothingChangeFurniture(objectId, gender, clothingFigure) {
     if (this._connection == null) return;
-    let setClothingChangeDataMessageComposer = new SetClothingChangeDataMessageComposer(e, t, r);
+    let setClothingChangeDataMessageComposer = new SetClothingChangeDataMessageComposer(
+      objectId,
+      gender,
+      clothingFigure,
+    );
     this._connection.send(setClothingChangeDataMessageComposer);
     setClothingChangeDataMessageComposer.dispose();
   }
   get roomControllerLevel() {
     return this._playTestMode ? RoomControllerLevelEnum.NOT_CONTROLLER : this._roomControllerLevel;
   }
-  set roomControllerLevel(e) {
+  set roomControllerLevel(roomControllerLevel) {
     this._roomControllerLevel =
-      e >= RoomControllerLevelEnum.NOT_CONTROLLER && e <= RoomControllerLevelEnum.MODERATOR
-        ? e
+      roomControllerLevel >= RoomControllerLevelEnum.NOT_CONTROLLER &&
+      roomControllerLevel <= RoomControllerLevelEnum.MODERATOR
+        ? roomControllerLevel
         : RoomControllerLevelEnum.NOT_CONTROLLER;
   }
   get isPrivateRoom() {

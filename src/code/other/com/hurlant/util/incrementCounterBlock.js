@@ -1,4 +1,8 @@
-function incrementCounterBlock(i) {
-  for (let e = i.length - 1; e >= 0 && ((i[e] = wrapByte((i[e] ?? 0) + 1)), i[e] === 0); e--);
+function incrementCounterBlock(counterBlock) {
+  for (
+    let index = counterBlock.length - 1;
+    index >= 0 && ((counterBlock[index] = wrapByte((counterBlock[index] ?? 0) + 1)), counterBlock[index] === 0);
+    index--
+  );
 }
 __name(incrementCounterBlock, "incrementCounterBlock");

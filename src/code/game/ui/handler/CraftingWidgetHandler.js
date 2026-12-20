@@ -62,14 +62,14 @@ var CraftingWidgetHandler = class {
         new CraftingResultMessageEvent(this.onCraftingResultMessage),
         new CraftingRecipesAvailableMessageEvent(this.onCraftingRecipesAvailableMessage),
       ];
-      for (let e of this._messageEvents) this._container.connection.addMessageEvent(e);
+      for (let messageEvent of this._messageEvents) this._container.connection.addMessageEvent(messageEvent);
     }
   }
   removeMessageEvents() {
     if (this._container?.connection != null && this._messageEvents != null)
-      for (let e of this._messageEvents) {
-        this._container.connection.removeMessageEvent(e);
-        e.dispose();
+      for (let messageEvent of this._messageEvents) {
+        this._container.connection.removeMessageEvent(messageEvent);
+        messageEvent.dispose();
       }
     this.removeInventoryUpdateEvent();
     this._container?.inventory?.events?.removeEventListener?.(
@@ -86,17 +86,17 @@ var CraftingWidgetHandler = class {
       }
     }
   }
-  onFurniListParsed = __name((e) => {
-    let t = e;
-    if (this._waitingForCraftableProducts && t?.category === InventoryCategory.FURNITURE) {
+  onFurniListParsed = __name((event) => {
+    let furniListParsedEvent = event;
+    if (this._waitingForCraftableProducts && furniListParsedEvent?.category === InventoryCategory.FURNITURE) {
       this.getCraftableProducts();
     }
   }, "onFurniListParsed");
   getCraftableProducts() {
     this._container?.connection?.send(new GetCraftableProductsComposer(this._craftingFurniId));
   }
-  onCraftableProductsMessage = __name((e) => {
-    let parser = e.getParser();
+  onCraftableProductsMessage = __name((event) => {
+    let parser = event.getParser();
     this._waitingForCraftableProducts = false;
     if (this._widget != null) {
       if (!parser.hasData()) {
@@ -113,22 +113,23 @@ var CraftingWidgetHandler = class {
       this._inventoryDirty = false;
     }
   }, "onCraftableProductsMessage");
-  getCraftingRecipe(craftingRecipeCode, t) {
+  getCraftingRecipe(craftingRecipeCode, productCode) {
     if (!(this._container?.sessionDataManager == null || craftingRecipeCode == null)) {
-      this._craftingRecipeProductData = t != null ? this._container.sessionDataManager.getProductData(t) : null;
+      this._craftingRecipeProductData =
+        productCode != null ? this._container.sessionDataManager.getProductData(productCode) : null;
       this._craftingRecipeCode = craftingRecipeCode;
       this._container.connection?.send(new GetCraftingRecipeComposer(craftingRecipeCode));
     }
   }
-  onCraftingRecipeMessage = __name((e) => {
-    let t = e;
-    this._widget?.showCraftingRecipe(t.getParser().ingredients);
+  onCraftingRecipeMessage = __name((event) => {
+    let recipeEvent = event;
+    this._widget?.showCraftingRecipe(recipeEvent.getParser().ingredients);
   }, "onCraftingRecipeMessage");
-  getCraftingRecipesAvailable(e) {
-    this._container?.connection?.send(new GetCraftingRecipesAvailableComposer(this._craftingFurniId, e));
+  getCraftingRecipesAvailable(ingredients) {
+    this._container?.connection?.send(new GetCraftingRecipesAvailableComposer(this._craftingFurniId, ingredients));
   }
-  onCraftingRecipesAvailableMessage = __name((e) => {
-    let parser = e.getParser();
+  onCraftingRecipesAvailableMessage = __name((event) => {
+    let parser = event.getParser();
     this._widget?.infoCtrl?.craftingSecretRecipesAvailable(parser.count, parser.recipeComplete);
   }, "onCraftingRecipesAvailableMessage");
   doCraftingWithRecipe() {
@@ -144,8 +145,8 @@ var CraftingWidgetHandler = class {
     this.registerForFurniListInvalidate();
     this._container?.connection?.send(new CraftSecretComposer(this._craftingFurniId, selectedIngredients));
   }
-  onCraftingResultMessage = __name((e) => {
-    let parser = e.getParser();
+  onCraftingResultMessage = __name((event) => {
+    let parser = event.getParser();
     this._craftingInProgress = false;
     if (!parser.success) {
       this._widget?.clearMixerItems();
@@ -170,7 +171,7 @@ var CraftingWidgetHandler = class {
       this._container.connection.addMessageEvent(this._furniListInvalidateEvent);
     }
   }
-  onFurniListInvalidate = __name((e) => {
+  onFurniListInvalidate = __name((event) => {
     this._container?.connection?.send(new RequestFurniInventoryComposer());
     this._container?.connection?.send(new GetCraftableProductsComposer(this._craftingFurniId));
     this.removeInventoryUpdateEvent();
@@ -192,9 +193,13 @@ var CraftingWidgetHandler = class {
   }
   processEvent(event) {
     if (this._container?.roomEngine == null || this._widget == null) return;
-    let t = event;
-    if (t == null) return;
-    let roomObject = this._container.roomEngine.getRoomObject(t.roomId, t.objectId, t.category);
+    let roomEngineEvent = event;
+    if (roomEngineEvent == null) return;
+    let roomObject = this._container.roomEngine.getRoomObject(
+      roomEngineEvent.roomId,
+      roomEngineEvent.objectId,
+      roomEngineEvent.category,
+    );
     switch (event.type) {
       case RoomEngineToWidgetEvent.REQUEST_OPEN_WIDGET:
         if (this._widget.window != null) return;

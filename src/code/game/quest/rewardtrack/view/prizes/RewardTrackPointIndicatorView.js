@@ -6,8 +6,8 @@ var RewardTrackPointIndicatorView = class {
   _requiredPoints = 0;
   _window;
   _disposed = false;
-  constructor(e) {
-    this._window = e.clone();
+  constructor(template) {
+    this._window = template.clone();
   }
   initialize(track, requiredPoints) {
     this._track = track;

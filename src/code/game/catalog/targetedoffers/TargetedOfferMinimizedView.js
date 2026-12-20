@@ -15,13 +15,13 @@ var TargetedOfferMinimizedView = class TargetedOfferMinimizedView extends OfferV
     let childByName = this._window.findChildByName("txt_title");
     let childByName2 = this._window.findChildByName("bmp_icon");
     let property = this._controller.catalog.getProperty("image.library.url");
-    let d =
+    let iconImageUrl =
       targetedOffer.iconImageUrl.length > 0 ? targetedOffer.iconImageUrl : TargetedOfferMinimizedView.IMAGE_DEFAULT_URL;
     if (childByName != null) {
       childByName.text = this.getLocalization(targetedOffer.title);
     }
     if (childByName2 != null) {
-      childByName2.assetUri = `${property}${d}`;
+      childByName2.assetUri = `${property}${iconImageUrl}`;
     }
     this._timeLeftText = this.getLocalization("targeted.offer.minimized.timeleft", "");
     if (this._offer?.expirationTime === 0) {
@@ -37,8 +37,8 @@ var TargetedOfferMinimizedView = class TargetedOfferMinimizedView extends OfferV
   get window() {
     return this._window;
   }
-  onInput = __name((e, t) => {
-    if (!(e.type !== WindowMouseEvent.DOWN || this._controller == null || this._offer == null)) {
+  onInput = __name((event, target) => {
+    if (!(event.type !== WindowMouseEvent.DOWN || this._controller == null || this._offer == null)) {
       this._controller.maximizeOffer(this._offer);
     }
   }, "onInput");

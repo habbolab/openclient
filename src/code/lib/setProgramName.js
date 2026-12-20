@@ -1,17 +1,17 @@
-function setProgramName(i, { name: e = "pixi-program" }, t = true) {
-  e = e.replace(/\s+/g, "-");
-  e += t ? "-fragment" : "-vertex";
-  let r = t ? fragmentNameCache : vertexNameCache;
-  if (r[e]) {
-    r[e]++;
-    e += `-${r[e]}`;
+function setProgramName(source, { name: name = "pixi-program" }, isFragment = true) {
+  name = name.replace(/\s+/g, "-");
+  name += isFragment ? "-fragment" : "-vertex";
+  let nameCache = isFragment ? fragmentNameCache : vertexNameCache;
+  if (nameCache[name]) {
+    nameCache[name]++;
+    name += `-${nameCache[name]}`;
   } else {
-    r[e] = 1;
+    nameCache[name] = 1;
   }
-  return i.indexOf("#define SHADER_NAME") !== -1
-    ? i
-    : `${`#define SHADER_NAME ${e}`}
-${i}`;
+  return source.indexOf("#define SHADER_NAME") !== -1
+    ? source
+    : `${`#define SHADER_NAME ${name}`}
+${source}`;
 }
 var fragmentNameCache;
 var vertexNameCache;

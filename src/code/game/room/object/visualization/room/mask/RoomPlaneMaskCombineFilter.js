@@ -141,32 +141,32 @@ var RoomPlaneMaskCombineFilter = class extends FilterExport {
   }
   _maskSprite;
   _filterUniforms;
-  constructor(e) {
-    let style = e.style ?? e.source.style ?? Texture.EMPTY.source.style;
+  constructor(maskTexture) {
+    let style = maskTexture.style ?? maskTexture.source.style ?? Texture.EMPTY.source.style;
     let uniformGroupExport = new UniformGroupExport({ uMaskMatrix: { value: new Matrix(), type: "mat3x3<f32>" } });
-    let s = GlProgramExport.from({
+    let glProgram = GlProgramExport.from({
       vertex: planeMaskCombineVertexSource,
       fragment: planeMaskCombineFragmentSource,
       name: "habbo-room-plane-mask-combine-filter",
     });
-    let o = GpuProgram.from({
+    let gpuProgram = GpuProgram.from({
       vertex: { source: planeMaskCombineGpuSource, entryPoint: "mainVertex" },
       fragment: { source: planeMaskCombineGpuSource, entryPoint: "mainFragment" },
       name: "habbo-room-plane-mask-combine-filter",
     });
     super({
-      glProgram: s,
-      gpuProgram: o,
-      resources: { filterUniforms: uniformGroupExport, uMaskTexture: e.source, uMaskSampler: style },
+      glProgram,
+      gpuProgram,
+      resources: { filterUniforms: uniformGroupExport, uMaskTexture: maskTexture.source, uMaskSampler: style },
     });
     this._filterUniforms = uniformGroupExport;
-    this._maskSprite = new Sprite(e);
+    this._maskSprite = new Sprite(maskTexture);
     this._maskSprite.renderable = false;
   }
-  apply(e, t, r, a) {
-    e.calculateSpriteMatrix(this.resources.filterUniforms.uniforms.uMaskMatrix, this._maskSprite);
+  apply(filterManager, input, output, clearMode) {
+    filterManager.calculateSpriteMatrix(this.resources.filterUniforms.uniforms.uMaskMatrix, this._maskSprite);
     this.resources.uMaskTexture = this._maskSprite.texture.source;
-    e.applyFilter(this, t, r, a);
+    filterManager.applyFilter(this, input, output, clearMode);
   }
   destroy() {
     this._filterUniforms.buffer?.destroy();

@@ -2,8 +2,8 @@ var CraftingInventoryItemRenderer = class extends FurniThumbnailRendererBase {
   static {
     __name(this, "CraftingInventoryItemRenderer");
   }
-  constructor(craftingFurnitureItem, t, craftingWidget) {
-    super(craftingFurnitureItem, t, craftingWidget);
+  constructor(craftingFurnitureItem, window, craftingWidget) {
+    super(craftingFurnitureItem, window, craftingWidget);
   }
   onTriggered() {
     if (

@@ -21,41 +21,41 @@ var VariableLeaderboardConfig = class VariableLeaderboardConfig {
   constructor(
     title,
     description,
-    r,
-    a,
-    s,
+    columns,
+    sortMode,
+    filterEnabled,
     filterVariableId,
-    d,
-    c,
+    comparisonEnabled,
+    operandKind,
     globalOperandVariableId,
     literal,
-    b,
+    displayOverrides,
     location,
-    u = 0,
+    pageSizeOption = 0,
   ) {
     if (
       title == null ||
       description == null ||
-      r == null ||
+      columns == null ||
       filterVariableId == null ||
       globalOperandVariableId == null ||
       literal == null ||
-      b == null ||
+      displayOverrides == null ||
       location == null
     )
       throw new ArgumentError("Variable leaderboard configuration fields must not be null.");
     this._title = title;
     this._description = description;
-    this._columns = r.slice();
-    this._sortMode = a | 0;
-    this._pageSizeOption = u | 0;
-    this._filterEnabled = !!s;
+    this._columns = columns.slice();
+    this._sortMode = sortMode | 0;
+    this._pageSizeOption = pageSizeOption | 0;
+    this._filterEnabled = !!filterEnabled;
     this._filterVariableId = filterVariableId;
-    this._comparisonEnabled = !!d;
-    this._operandKind = c | 0;
+    this._comparisonEnabled = !!comparisonEnabled;
+    this._operandKind = operandKind | 0;
     this._globalOperandVariableId = globalOperandVariableId;
     this._literal = literal;
-    this._displayOverrides = VariableLeaderboardConfig.copyDisplayOverrides(b);
+    this._displayOverrides = VariableLeaderboardConfig.copyDisplayOverrides(displayOverrides);
     this._location = location;
   }
   get title() {
@@ -79,8 +79,8 @@ var VariableLeaderboardConfig = class VariableLeaderboardConfig {
   get entriesPerPage() {
     return VariableLeaderboardDescriptorData.PAGE_SIZE_OPTIONS[this._pageSizeOption];
   }
-  setPageSizeOption(e) {
-    this._pageSizeOption = e | 0;
+  setPageSizeOption(pageSizeOption) {
+    this._pageSizeOption = pageSizeOption | 0;
   }
   get filterVariableId() {
     return this._filterVariableId;
@@ -103,47 +103,47 @@ var VariableLeaderboardConfig = class VariableLeaderboardConfig {
   get location() {
     return this._location;
   }
-  displayOverrideFor(e) {
-    return e == null || !Object.prototype.hasOwnProperty.call(this._displayOverrides, e)
+  displayOverrideFor(variableId) {
+    return variableId == null || !Object.prototype.hasOwnProperty.call(this._displayOverrides, variableId)
       ? null
-      : this._displayOverrides[e];
+      : this._displayOverrides[variableId];
   }
   setInformation(title, description) {
     this._title = title;
     this._description = description;
   }
-  setColumns(e) {
-    this._columns = e.slice();
+  setColumns(columns) {
+    this._columns = columns.slice();
   }
-  setSortMode(e) {
-    this._sortMode = e | 0;
+  setSortMode(sortMode) {
+    this._sortMode = sortMode | 0;
   }
-  setFilter(e, filterVariableId, r, a, globalOperandVariableId, literal) {
-    this._filterEnabled = !!e;
+  setFilter(filterEnabled, filterVariableId, comparisonEnabled, operandKind, globalOperandVariableId, literal) {
+    this._filterEnabled = !!filterEnabled;
     this._filterVariableId = filterVariableId;
-    this._comparisonEnabled = !!r;
-    this._operandKind = a | 0;
+    this._comparisonEnabled = !!comparisonEnabled;
+    this._operandKind = operandKind | 0;
     this._globalOperandVariableId = globalOperandVariableId;
     this._literal = literal;
   }
-  setDisplayOverrides(e) {
-    this._displayOverrides = VariableLeaderboardConfig.copyDisplayOverrides(e);
+  setDisplayOverrides(displayOverrides) {
+    this._displayOverrides = VariableLeaderboardConfig.copyDisplayOverrides(displayOverrides);
   }
   setLocation(location) {
     this._location = location;
   }
-  static copyDisplayOverrides(e) {
-    let t = Object.create(null);
-    for (let r of Object.keys(e)) {
-      let a = e[r];
-      if (typeof a != "string") throw new ArgumentError("Variable leaderboard display override must be a String.");
-      if (a.length > 0) {
-        t[r] = a;
+  static copyDisplayOverrides(displayOverrides) {
+    let copy = Object.create(null);
+    for (let variableId of Object.keys(displayOverrides)) {
+      let name = displayOverrides[variableId];
+      if (typeof name != "string") throw new ArgumentError("Variable leaderboard display override must be a String.");
+      if (name.length > 0) {
+        copy[variableId] = name;
       }
     }
-    return t;
+    return copy;
   }
-  static compareSerializedIds(e, t) {
-    return e < t ? -1 : e > t ? 1 : 0;
+  static compareSerializedIds(left, right) {
+    return left < right ? -1 : left > right ? 1 : 0;
   }
 };

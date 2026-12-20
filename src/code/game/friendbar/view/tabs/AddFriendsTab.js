@@ -15,43 +15,43 @@ var AddFriendsTab = class AddFriendsTab extends Tab {
   static POOL = [];
   static _windowPool = [];
   static allocate() {
-    let e = AddFriendsTab.POOL.length > 0 ? AddFriendsTab.POOL.pop() : new AddFriendsTab();
-    e._recycled = false;
-    e._window = e.allocateEntityWindow();
-    return e;
+    let tab = AddFriendsTab.POOL.length > 0 ? AddFriendsTab.POOL.pop() : new AddFriendsTab();
+    tab._recycled = false;
+    tab._window = tab.allocateEntityWindow();
+    return tab;
   }
   allocateEntityWindow() {
-    let t =
+    let entityWindow =
       AddFriendsTab._windowPool.pop() ??
       null ??
       Tab.WINDOWING.buildFromXML(Tab.ASSETS.getAssetByName(AddFriendsTab.ADD_FRIENDS_TAB_RESOURCE)?.content);
-    if (t == null) return null;
-    let childByName = t.findChildByName(AddFriendsTab.HEADER);
-    t.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
-    t.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
-    t.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
+    if (entityWindow == null) return null;
+    let childByName = entityWindow.findChildByName(AddFriendsTab.HEADER);
+    entityWindow.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
+    entityWindow.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
+    entityWindow.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
     childByName?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
     childByName?.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
     childByName?.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
     if (AddFriendsTab._expandedTabHeight < 0) {
-      AddFriendsTab._expandedTabHeight = t.height;
+      AddFriendsTab._expandedTabHeight = entityWindow.height;
     }
-    t.height = Tab.HEIGHT;
-    let childByName2 = t.findChildByName(AddFriendsTab.ICON);
+    entityWindow.height = Tab.HEIGHT;
+    let childByName2 = entityWindow.findChildByName(AddFriendsTab.ICON);
     if (childByName2 != null) {
       childByName2.disposesBitmap = false;
       childByName2.bitmap = Tab.ASSETS.getAssetByName(AddFriendsTab.ICON_RESOURCE)?.content;
     }
-    t.findChildByName(AddFriendsTab.BUTTON)?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClick);
-    let childByName3 = t.findChildByName(AddFriendsTab.TEXT);
+    entityWindow.findChildByName(AddFriendsTab.BUTTON)?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClick);
+    let childByName3 = entityWindow.findChildByName(AddFriendsTab.TEXT);
     if (childByName3 != null) {
       childByName3.visible = false;
     }
-    return t;
+    return entityWindow;
   }
-  select(e) {
+  select(animate) {
     if (!this.selected && this._window != null) {
-      if (e && Tab.MOTIONS_ENABLED && Motions.getMotionByTarget(this._window) == null) {
+      if (animate && Tab.MOTIONS_ENABLED && Motions.getMotionByTarget(this._window) == null) {
         Motions.runMotion(
           new Combo(
             new EaseOut(
@@ -78,7 +78,7 @@ var AddFriendsTab = class AddFriendsTab extends Tab {
       if (childByName != null) {
         childByName.visible = true;
       }
-      super.select(e);
+      super.select(animate);
     }
   }
   deselect(e) {
@@ -122,25 +122,25 @@ var AddFriendsTab = class AddFriendsTab extends Tab {
       this._window.color = this.exposed ? AddFriendsTab.EXPOSED_COLOR : AddFriendsTab.DEFAULT_COLOR;
     }
   }
-  releaseEntityWindow(e) {
-    if (e.disposed) return;
-    e.procedure = null;
-    e.removeEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
-    e.removeEventListener(WindowMouseEvent.OVER, this.onMouseOver);
-    e.removeEventListener(WindowMouseEvent.OUT, this.onMouseOut);
-    let childByName = e.findChildByName(AddFriendsTab.HEADER);
+  releaseEntityWindow(entityWindow) {
+    if (entityWindow.disposed) return;
+    entityWindow.procedure = null;
+    entityWindow.removeEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
+    entityWindow.removeEventListener(WindowMouseEvent.OVER, this.onMouseOver);
+    entityWindow.removeEventListener(WindowMouseEvent.OUT, this.onMouseOut);
+    let childByName = entityWindow.findChildByName(AddFriendsTab.HEADER);
     childByName?.removeEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
     childByName?.removeEventListener(WindowMouseEvent.OVER, this.onMouseOver);
     childByName?.removeEventListener(WindowMouseEvent.OUT, this.onMouseOut);
-    e.findChildByName(AddFriendsTab.BUTTON)?.removeEventListener(WindowMouseEvent.CLICK, this.onButtonClick);
-    let childByName2 = e.findChildByName(AddFriendsTab.TEXT);
+    entityWindow.findChildByName(AddFriendsTab.BUTTON)?.removeEventListener(WindowMouseEvent.CLICK, this.onButtonClick);
+    let childByName2 = entityWindow.findChildByName(AddFriendsTab.TEXT);
     if (childByName2 != null) {
       childByName2.visible = false;
     }
-    e.width = Tab.WIDTH;
-    e.height = Tab.HEIGHT;
-    if (!AddFriendsTab._windowPool.includes(e)) {
-      AddFriendsTab._windowPool.push(e);
+    entityWindow.width = Tab.WIDTH;
+    entityWindow.height = Tab.HEIGHT;
+    if (!AddFriendsTab._windowPool.includes(entityWindow)) {
+      AddFriendsTab._windowPool.push(entityWindow);
     }
   }
   onButtonClick = __name((e) => {

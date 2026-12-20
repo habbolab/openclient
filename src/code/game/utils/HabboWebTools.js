@@ -28,31 +28,31 @@ var HabboWebTools = class HabboWebTools {
       this.callExternalInterface("FlashExternalInterface.logEventLog", e);
     } catch {}
   }
-  static openWebPage(e, t = "") {
-    if (t == null || t === "") {
-      t = HabboWebTools.WINDOW_HABBO_MAIN;
+  static openWebPage(url, target = "") {
+    if (target == null || target === "") {
+      target = HabboWebTools.WINDOW_HABBO_MAIN;
     }
-    if (!e) return;
-    let r = this.resolveUrl(e);
+    if (!url) return;
+    let resolvedUrl = this.resolveUrl(url);
     if (!this.isExternalInterfaceAvailable()) {
-      this.navigateToURL(r, t);
+      this.navigateToURL(resolvedUrl, target);
       return;
     }
     try {
       let userAgent = this.getUserAgent();
       if (userAgent.includes("firefox") || userAgent.includes("msie")) {
-        this.openWindow(r, t);
+        this.openWindow(resolvedUrl, target);
       } else {
-        this.navigateToURL(r, t);
+        this.navigateToURL(resolvedUrl, target);
       }
     } catch {}
   }
-  static openPage(e) {
+  static openPage(url) {
     try {
       if (this.isExternalInterfaceAvailable()) {
-        this.callExternalInterface("FlashExternalInterface.openPage", e);
+        this.callExternalInterface("FlashExternalInterface.openPage", url);
       } else {
-        this.navigateToURL(this.resolveUrl(e), HabboWebTools.WINDOW_HABBO_MAIN);
+        this.navigateToURL(this.resolveUrl(url), HabboWebTools.WINDOW_HABBO_MAIN);
       }
     } catch {}
   }
@@ -63,15 +63,15 @@ var HabboWebTools = class HabboWebTools {
       }
     } catch {}
   }
-  static openWebPageAndMinimizeClient(e) {
+  static openWebPageAndMinimizeClient(url) {
     try {
       if (this.isExternalInterfaceAvailable() && this._isSpaWeb) {
-        this.openPage(e);
+        this.openPage(url);
         return;
       }
-      this.navigateToURL(this.resolveUrl(e), HabboWebTools.WINDOW_HABBO_MAIN);
+      this.navigateToURL(this.resolveUrl(url), HabboWebTools.WINDOW_HABBO_MAIN);
       if (this.isExternalInterfaceAvailable()) {
-        this.callExternalInterface("FlashExternalInterface.openWebPageAndMinimizeClient", e);
+        this.callExternalInterface("FlashExternalInterface.openWebPageAndMinimizeClient", url);
       }
     } catch {}
   }
@@ -82,35 +82,35 @@ var HabboWebTools = class HabboWebTools {
       }
     } catch {}
   }
-  static openWebHabblet(e, t = null) {
+  static openWebHabblet(habbletName, t = null) {
     try {
       if (this.isExternalInterfaceAvailable()) {
-        this.callExternalInterface("FlashExternalInterface.openHabblet", e, t);
+        this.callExternalInterface("FlashExternalInterface.openHabblet", habbletName, t);
         return;
       }
-      let r = "";
-      switch (e) {
+      let url = "";
+      switch (habbletName) {
         case HabboWebTools.HABBLET_AVATARS:
-          r = `${this._baseUrl}/settings/avatars`;
+          url = `${this._baseUrl}/settings/avatars`;
           break;
         case HabboWebTools.HABBLET_PRIVACY:
-          r = `${this._baseUrl}/settings/privacy`;
+          url = `${this._baseUrl}/settings/privacy`;
           break;
         case HabboWebTools.HABBLET_NEWS:
-          r = `${this._baseUrl}/community/category/all/1/`;
+          url = `${this._baseUrl}/community/category/all/1/`;
           break;
         default:
           break;
       }
-      if (r.length > 0) {
-        this.navigateToURL(r, HabboWebTools.WINDOW_HABBO_MAIN);
+      if (url.length > 0) {
+        this.navigateToURL(url, HabboWebTools.WINDOW_HABBO_MAIN);
       }
     } catch {}
   }
-  static closeWebHabblet(e, t = null) {
+  static closeWebHabblet(habbletName, t = null) {
     try {
       if (this.isExternalInterfaceAvailable()) {
-        this.callExternalInterface("FlashExternalInterface.closeHabblet", e, t);
+        this.callExternalInterface("FlashExternalInterface.closeHabblet", habbletName, t);
       }
     } catch {}
   }
@@ -135,17 +135,17 @@ var HabboWebTools = class HabboWebTools {
       }
     } catch {}
   }
-  static navigateToURL(e, t = null) {
-    if (!(!e || e.length === 0)) {
-      this.openWindow(e, t ?? HabboWebTools.WINDOW_SELF);
+  static navigateToURL(url, target = null) {
+    if (!(!url || url.length === 0)) {
+      this.openWindow(url, target ?? HabboWebTools.WINDOW_SELF);
     }
   }
-  static openExternalWebLink(e) {
+  static openExternalWebLink(url) {
     try {
       if (this.isExternalInterfaceAvailable()) {
-        this.callExternalInterface("FlashExternalInterface.openExternalLink", this.escapeUrl(e));
+        this.callExternalInterface("FlashExternalInterface.openExternalLink", this.escapeUrl(url));
       } else {
-        this.navigateToURL(e, HabboWebTools.WINDOW_HABBO_MAIN);
+        this.navigateToURL(url, HabboWebTools.WINDOW_HABBO_MAIN);
       }
     } catch {}
   }
@@ -224,10 +224,10 @@ var HabboWebTools = class HabboWebTools {
       }
     } catch {}
   }
-  static updateFigure(e) {
+  static updateFigure(figure) {
     try {
       if (this.isExternalInterfaceAvailable() && this._isSpaWeb) {
-        this.callExternalInterface("FlashExternalInterface.updateFigure", e);
+        this.callExternalInterface("FlashExternalInterface.updateFigure", figure);
       }
     } catch {}
   }
@@ -245,33 +245,33 @@ var HabboWebTools = class HabboWebTools {
   static getUserAgent() {
     return typeof navigator < "u" ? navigator.userAgent.toLowerCase() : "";
   }
-  static resolveUrl(e) {
-    if (!e || e.startsWith("http")) return e;
-    let t = this._baseUrl.endsWith("/") ? this._baseUrl.slice(0, -1) : this._baseUrl;
-    let r = e.startsWith("/") ? e.slice(1) : e;
-    return t.length > 0 ? `${t}/${r}` : r;
+  static resolveUrl(url) {
+    if (!url || url.startsWith("http")) return url;
+    let baseUrl = this._baseUrl.endsWith("/") ? this._baseUrl.slice(0, -1) : this._baseUrl;
+    let path = url.startsWith("/") ? url.slice(1) : url;
+    return baseUrl.length > 0 ? `${baseUrl}/${path}` : path;
   }
-  static openWindow(e, t) {
-    navigateToURL(new URLRequest(e), t);
+  static openWindow(url, target) {
+    navigateToURL(new URLRequest(url), target);
   }
-  static escapeUrl(e) {
+  static escapeUrl(url) {
     let escape = globalThis.escape;
-    return escape != null ? escape(e) : encodeURIComponent(e);
+    return escape != null ? escape(url) : encodeURIComponent(url);
   }
-  static callExternalInterface(e, ...t) {
-    let externalCallable = this.getExternalCallable(e);
-    if (externalCallable != null) return externalCallable(...t);
+  static callExternalInterface(name, ...args) {
+    let externalCallable = this.getExternalCallable(name);
+    if (externalCallable != null) return externalCallable(...args);
   }
-  static getExternalFunction(e) {
-    let t = globalThis;
-    for (let r of e.split(".")) {
-      if (t == null || (typeof t != "object" && typeof t != "function")) return;
-      t = t[r];
+  static getExternalFunction(path) {
+    let current = globalThis;
+    for (let key of path.split(".")) {
+      if (current == null || (typeof current != "object" && typeof current != "function")) return;
+      current = current[key];
     }
-    return t;
+    return current;
   }
-  static getExternalCallable(e) {
-    let externalFunction = this.getExternalFunction(e);
+  static getExternalCallable(path) {
+    let externalFunction = this.getExternalFunction(path);
     return typeof externalFunction == "function" ? externalFunction : null;
   }
 };

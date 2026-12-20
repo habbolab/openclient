@@ -3,8 +3,12 @@ var HabboNotificationItemView = class HabboNotificationItemView {
     this._localizations = localizations;
     this._styleConfig = styleConfig;
     this._viewConfig = viewConfig;
-    let d = soundAsset;
-    if (d == null || ((this._window = windowManagerComponent.buildFromXML(d.content, 1)), this._window == null)) return;
+    let layoutAsset = soundAsset;
+    if (
+      layoutAsset == null ||
+      ((this._window = windowManagerComponent.buildFromXML(layoutAsset.content, 1)), this._window == null)
+    )
+      return;
     let window = this._window;
     let desktopWindow = window.context?.getDesktopWindow?.() ?? null;
     window.tags.push("notificationview");
@@ -113,12 +117,12 @@ var HabboNotificationItemView = class HabboNotificationItemView {
       this.setNotificationIcon(badgeImageReadyEvent.badgeImage);
     }
   }
-  update(e) {
-    switch ((this.animatePosition(e), this._state)) {
+  update(deltaTime) {
+    switch ((this.animatePosition(deltaTime), this._state)) {
       case HabboNotificationItemView.STATE_IDLE:
         break;
       case HabboNotificationItemView.STATE_FADE_IN: {
-        this._fadeInElapsed += e;
+        this._fadeInElapsed += deltaTime;
         let t = this._fadeInElapsed / Number(this._viewConfig.getValue("time_fade_in") ?? 1);
         if (this._fadeInElapsed > Number(this._viewConfig.getValue("time_fade_in") ?? 0)) {
           this.startDisplay();
@@ -127,13 +131,13 @@ var HabboNotificationItemView = class HabboNotificationItemView {
         break;
       }
       case HabboNotificationItemView.STATE_DISPLAY:
-        this._displayElapsed += e;
+        this._displayElapsed += deltaTime;
         if (this._displayElapsed > this.displayTime && !this._hovering && !this.staysVisible) {
           this.startFadeOut();
         }
         break;
       case HabboNotificationItemView.STATE_FADE_OUT: {
-        this._fadeOutElapsed += e;
+        this._fadeOutElapsed += deltaTime;
         let t = 1 - this._fadeOutElapsed / Number(this._viewConfig.getValue("time_fade_out") ?? 1);
         this.adjustBlend(t);
         if (this._fadeOutElapsed > Number(this._viewConfig.getValue("time_fade_out") ?? 0)) {
@@ -142,7 +146,7 @@ var HabboNotificationItemView = class HabboNotificationItemView {
         break;
       }
       case HabboNotificationItemView.STATE_SWIPE_OUT: {
-        this._swipeOutElapsed += e;
+        this._swipeOutElapsed += deltaTime;
         let t = this._swipeOutElapsed / Number(this._viewConfig.getValue("time_swipe_out") ?? 1);
         this.adjustSwipeOut(t);
         if (this._swipeOutElapsed > Number(this._viewConfig.getValue("time_swipe_out") ?? 0)) {
@@ -162,14 +166,14 @@ var HabboNotificationItemView = class HabboNotificationItemView {
       this.startFadeOut();
     }
   }
-  reposition(e = -1) {
+  reposition(verticalPosition = -1) {
     if (this._window == null) return;
     let window = this._window;
     let desktopWindow = window.context?.getDesktopWindow?.();
     if (desktopWindow != null) {
-      if (e !== -1) {
-        this._margin = e;
-        this._targetMargin = e;
+      if (verticalPosition !== -1) {
+        this._margin = verticalPosition;
+        this._targetMargin = verticalPosition;
       }
       window.x = desktopWindow.width - window.width - HabboNotificationItemView.SIDE_MARGIN;
       window.y = this._margin;
@@ -208,7 +212,7 @@ var HabboNotificationItemView = class HabboNotificationItemView {
     }
     this.showNormalNotification(notificationItem);
   }
-  onToggleButtonClicked = __name((e) => {
+  onToggleButtonClicked = __name((event) => {
     if (this._state !== HabboNotificationItemView.STATE_DISPLAY) return;
     let childByTag = this._window?.findChildByTag("button");
     this._isStopped = !this._isStopped;
@@ -220,16 +224,16 @@ var HabboNotificationItemView = class HabboNotificationItemView {
   showNftOpeningNotification(item) {
     this.setNotificationText(item.content);
     let extraDataValue = getExtraDataValue(item.style.extraData, NotificationExtraDataKey.PRODUCT, 0);
-    let r = String(getExtraDataValue(item.style.extraData, NotificationExtraDataKey.RARITY, 1) ?? "");
-    let a = Number(getExtraDataValue(item.style.extraData, NotificationExtraDataKey.RARITY_COLOR, 2) ?? 0);
+    let rarity = String(getExtraDataValue(item.style.extraData, NotificationExtraDataKey.RARITY, 1) ?? "");
+    let rarityColor = Number(getExtraDataValue(item.style.extraData, NotificationExtraDataKey.RARITY_COLOR, 2) ?? 0);
     let widget = this._window?.findChildByName("icon_widget")?.widget;
     if (widget != null) {
       widget.productInfo = extraDataValue;
     }
     let childByName = this._window?.findChildByName("rarity_text");
     if (childByName != null) {
-      childByName.caption = `${this._localizations.getLocalization("collectibles.item.rarity")}: ${r}`;
-      childByName.color = a;
+      childByName.caption = `${this._localizations.getLocalization("collectibles.item.rarity")}: ${rarity}`;
+      childByName.color = rarityColor;
     }
     this._item = item;
     this.reposition();
@@ -248,18 +252,18 @@ var HabboNotificationItemView = class HabboNotificationItemView {
     this.reposition();
     this.startFadeIn();
   }
-  setNotificationText(e) {
+  setNotificationText(text) {
     let childByTag = this._window?.findChildByTag("notification_text");
     if (!(childByTag == null || this._window == null)) {
       if (this._viewConfig.hasKey("height")) {
         this._window.height = 0;
-        childByTag.text = e;
+        childByTag.text = text;
         childByTag.height = childByTag.textHeight + this._resizeMargin;
         if (this._window.height < this._initialHeight) {
           this._window.height = this._initialHeight;
         }
       } else {
-        childByTag.text = e;
+        childByTag.text = text;
       }
     }
   }
@@ -270,25 +274,25 @@ var HabboNotificationItemView = class HabboNotificationItemView {
       childByTag.bitmap = null;
       return;
     }
-    let r;
+    let paddedIcon;
     if (bitmapData.width < childByTag.width && bitmapData.height < childByTag.height) {
-      r = new BitmapData(childByTag.width, childByTag.height, true, 0);
+      paddedIcon = new BitmapData(childByTag.width, childByTag.height, true, 0);
       let a = (childByTag.width - bitmapData.width) / 2;
-      let s = (childByTag.height - bitmapData.height) / 2;
-      r.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(a, s));
+      let offsetY = (childByTag.height - bitmapData.height) / 2;
+      paddedIcon.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(a, offsetY));
     } else if (bitmapData.width < bitmapData.height) {
-      r = new BitmapData(bitmapData.height, bitmapData.height, true, 0);
+      paddedIcon = new BitmapData(bitmapData.height, bitmapData.height, true, 0);
       let a = (bitmapData.height - bitmapData.width) / 2;
-      r.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(a, 0));
+      paddedIcon.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(a, 0));
     } else if (bitmapData.width > bitmapData.height) {
-      r = new BitmapData(bitmapData.width, bitmapData.width, true, 0);
+      paddedIcon = new BitmapData(bitmapData.width, bitmapData.width, true, 0);
       let a = (bitmapData.width - bitmapData.height) / 2;
-      r.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(0, a));
+      paddedIcon.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(0, a));
     } else {
-      r = new BitmapData(bitmapData.width, bitmapData.height);
-      r.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(0, 0));
+      paddedIcon = new BitmapData(bitmapData.width, bitmapData.height);
+      paddedIcon.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(0, 0));
     }
-    childByTag.bitmap = r;
+    childByTag.bitmap = paddedIcon;
   }
   startFadeIn() {
     this._fadeInElapsed = 0;
@@ -313,22 +317,22 @@ var HabboNotificationItemView = class HabboNotificationItemView {
       this._window.visible = false;
     }
   }
-  onWindowEvent = __name((e, t) => {
-    if (e == null) return;
-    let target = e.target;
-    if (e.type === WindowMouseEvent.CLICK && target?.tags.indexOf("slide_notification_away") !== -1) {
+  onWindowEvent = __name((event, window) => {
+    if (event == null) return;
+    let target = event.target;
+    if (event.type === WindowMouseEvent.CLICK && target?.tags.indexOf("slide_notification_away") !== -1) {
       if (!this.staysVisible) {
         this.startSwipeOut();
       }
       return;
     }
-    if (e.type === WindowMouseEvent.OVER) {
+    if (event.type === WindowMouseEvent.OVER) {
       this._hovering = true;
     } else {
-      if (e.type === WindowMouseEvent.OUT) {
+      if (event.type === WindowMouseEvent.OUT) {
         this._hovering = false;
       } else {
-        if (e.type === WindowMouseEvent.CLICK && this._item != null) {
+        if (event.type === WindowMouseEvent.CLICK && this._item != null) {
           this._item.ExecuteUiLinks();
           if (!this.staysVisible) {
             this.startFadeOut();
@@ -337,36 +341,36 @@ var HabboNotificationItemView = class HabboNotificationItemView {
       }
     }
   }, "onWindowEvent");
-  onRoomViewResized = __name((e) => {
+  onRoomViewResized = __name((event) => {
     this.reposition();
   }, "onRoomViewResized");
-  adjustBlend(e) {
-    this._blend = Math.min(1, Math.max(0, e));
+  adjustBlend(blend) {
+    this._blend = Math.min(1, Math.max(0, blend));
     if (this._window != null) {
       this._window.blend = this._blend;
     }
   }
-  adjustSwipeOut(e) {
+  adjustSwipeOut(progress) {
     if (this._window != null) {
-      this._window.x = this._swipeStartX + e * Number(this._viewConfig.getValue("distance_swipe_out") ?? 0);
+      this._window.x = this._swipeStartX + progress * Number(this._viewConfig.getValue("distance_swipe_out") ?? 0);
     }
   }
-  animatePosition(e) {
+  animatePosition(deltaTime) {
     if (this._window == null || this._margin === this._targetMargin) return;
-    let t = this._targetMargin - this._margin;
-    let r = e / HabboNotificationItemView.MOVE_DURATION_MS;
-    if (r > 1) {
-      r = 1;
+    let distance = this._targetMargin - this._margin;
+    let progress = deltaTime / HabboNotificationItemView.MOVE_DURATION_MS;
+    if (progress > 1) {
+      progress = 1;
     }
-    let a = 1 - (1 - r) * (1 - r);
-    let s = Math.round(t * a);
-    if (s === 0) {
-      s = t > 0 ? 1 : -1;
+    let easedProgress = 1 - (1 - progress) * (1 - progress);
+    let step = Math.round(distance * easedProgress);
+    if (step === 0) {
+      step = distance > 0 ? 1 : -1;
     }
-    if (Math.abs(s) >= Math.abs(t)) {
+    if (Math.abs(step) >= Math.abs(distance)) {
       this._margin = this._targetMargin;
     } else {
-      this._margin += s;
+      this._margin += step;
     }
     this._window.y = this._margin;
   }

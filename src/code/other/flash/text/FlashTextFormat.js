@@ -52,33 +52,33 @@ var FlashTextFormat = class FlashTextFormat {
   get size() {
     return this._size;
   }
-  set size(e) {
-    if (e == null) {
+  set size(value) {
+    if (value == null) {
       this._size = null;
       return;
     }
-    let t = Number(e);
-    this._size = Number.isFinite(t) ? roundTiesEven(t) | 0 : Number.isNaN(t) ? 0 : -1;
+    let numericSize = Number(value);
+    this._size = Number.isFinite(numericSize) ? roundTiesEven(numericSize) | 0 : Number.isNaN(numericSize) ? 0 : -1;
   }
-  withChanges(e) {
+  withChanges(changes) {
     let flashTextFormat = new FlashTextFormat(
-      e.font ?? this.font,
-      e.size ?? this.size,
-      e.color ?? this.color,
-      e.bold ?? this.bold,
-      e.italic ?? this.italic,
-      e.underline ?? this.underline,
-      e.url ?? this.url,
-      e.target ?? this.target,
-      e.align ?? this.align,
-      e.leftMargin ?? this.leftMargin,
-      e.rightMargin ?? this.rightMargin,
-      e.indent ?? this.indent,
-      e.leading ?? this.leading,
+      changes.font ?? this.font,
+      changes.size ?? this.size,
+      changes.color ?? this.color,
+      changes.bold ?? this.bold,
+      changes.italic ?? this.italic,
+      changes.underline ?? this.underline,
+      changes.url ?? this.url,
+      changes.target ?? this.target,
+      changes.align ?? this.align,
+      changes.leftMargin ?? this.leftMargin,
+      changes.rightMargin ?? this.rightMargin,
+      changes.indent ?? this.indent,
+      changes.leading ?? this.leading,
     );
-    flashTextFormat.kerning = e.kerning ?? this.kerning;
-    flashTextFormat.letterSpacing = e.letterSpacing ?? this.letterSpacing;
-    flashTextFormat.tabStops = e.tabStops ?? this.tabStops;
+    flashTextFormat.kerning = changes.kerning ?? this.kerning;
+    flashTextFormat.letterSpacing = changes.letterSpacing ?? this.letterSpacing;
+    flashTextFormat.tabStops = changes.tabStops ?? this.tabStops;
     return flashTextFormat;
   }
   clone() {

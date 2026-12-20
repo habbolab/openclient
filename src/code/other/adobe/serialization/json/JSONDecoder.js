@@ -6,9 +6,9 @@ var JSONDecoder = class {
   _tokenizer;
   _token = null;
   _value;
-  constructor(e, strict) {
+  constructor(jsonString, strict) {
     this._strict = strict;
-    this._tokenizer = new JSONTokenizer(e, strict);
+    this._tokenizer = new JSONTokenizer(jsonString, strict);
     this.nextToken();
     this._value = this.parseValue();
     if (strict && this.nextToken() != null) {
@@ -33,60 +33,60 @@ var JSONDecoder = class {
     }
   }
   parseArray() {
-    let e = [];
+    let array = [];
     this.nextValidToken();
-    let t = this._token?.type;
-    if (t === JSONTokenType.RIGHT_BRACKET) return e;
-    if (!this._strict && t === JSONTokenType.COMMA) {
+    let tokenType = this._token?.type;
+    if (tokenType === JSONTokenType.RIGHT_BRACKET) return array;
+    if (!this._strict && tokenType === JSONTokenType.COMMA) {
       this.nextValidToken();
-      t = this._token?.type;
-      if (t === JSONTokenType.RIGHT_BRACKET) return e;
+      tokenType = this._token?.type;
+      if (tokenType === JSONTokenType.RIGHT_BRACKET) return array;
       this._tokenizer.parseError(`Leading commas are not supported.  Expecting ']' but found ${this._token?.value}`);
     }
     for (;;) {
-      e.push(this.parseValue());
+      array.push(this.parseValue());
       this.nextValidToken();
-      t = this._token?.type;
-      if (t === JSONTokenType.RIGHT_BRACKET) return e;
-      if (t === JSONTokenType.COMMA) {
+      tokenType = this._token?.type;
+      if (tokenType === JSONTokenType.RIGHT_BRACKET) return array;
+      if (tokenType === JSONTokenType.COMMA) {
         this.nextToken();
-        t = this._token?.type;
-        if (!this._strict && (this.checkValidToken(), t === JSONTokenType.RIGHT_BRACKET)) return e;
+        tokenType = this._token?.type;
+        if (!this._strict && (this.checkValidToken(), tokenType === JSONTokenType.RIGHT_BRACKET)) return array;
       } else this._tokenizer.parseError(`Expecting ] or , but found ${this._token?.value}`);
     }
   }
   parseObject() {
-    let e = {};
+    let object = {};
     this.nextValidToken();
-    let t = this._token?.type;
-    if (t === JSONTokenType.RIGHT_BRACE) return e;
-    if (!this._strict && t === JSONTokenType.COMMA) {
+    let tokenType = this._token?.type;
+    if (tokenType === JSONTokenType.RIGHT_BRACE) return object;
+    if (!this._strict && tokenType === JSONTokenType.COMMA) {
       this.nextValidToken();
-      t = this._token?.type;
-      if (t === JSONTokenType.RIGHT_BRACE) return e;
+      tokenType = this._token?.type;
+      if (tokenType === JSONTokenType.RIGHT_BRACE) return object;
       this._tokenizer.parseError(`Leading commas are not supported.  Expecting '}' but found ${this._token?.value}`);
     }
     for (;;) {
-      t = this._token?.type;
-      if (t !== JSONTokenType.STRING) {
+      tokenType = this._token?.type;
+      if (tokenType !== JSONTokenType.STRING) {
         this._tokenizer.parseError(`Expecting string but found ${this._token?.value}`);
       }
       let token = this._token;
-      let a = String(token?.value);
+      let key = String(token?.value);
       this.nextValidToken();
-      t = this._token?.type;
-      if (t !== JSONTokenType.COLON) {
+      tokenType = this._token?.type;
+      if (tokenType !== JSONTokenType.COLON) {
         this._tokenizer.parseError(`Expecting : but found ${this._token?.value}`);
       }
       this.nextToken();
-      e[a] = this.parseValue();
+      object[key] = this.parseValue();
       this.nextValidToken();
-      t = this._token?.type;
-      if (t === JSONTokenType.RIGHT_BRACE) return e;
-      if (t === JSONTokenType.COMMA) {
+      tokenType = this._token?.type;
+      if (tokenType === JSONTokenType.RIGHT_BRACE) return object;
+      if (tokenType === JSONTokenType.COMMA) {
         this.nextToken();
-        t = this._token?.type;
-        if (!this._strict && (this.checkValidToken(), t === JSONTokenType.RIGHT_BRACE)) return e;
+        tokenType = this._token?.type;
+        if (!this._strict && (this.checkValidToken(), tokenType === JSONTokenType.RIGHT_BRACE)) return object;
       } else this._tokenizer.parseError(`Expecting } or , but found ${this._token?.value}`);
     }
   }

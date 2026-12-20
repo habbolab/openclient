@@ -1,51 +1,52 @@
-function renderPaletteMap(i, e, t, r, a) {
+function renderPaletteMap(sourceTexture, redPalette, greenPalette, bluePalette, alphaPalette) {
   let applicationRenderer = getApplicationRenderer();
   if (applicationRenderer?.render == null) return null;
-  let o = null;
-  let d = null;
-  let c = null;
-  let f = null;
-  let l = null;
+  let redTexture = null;
+  let greenTexture = null;
+  let blueTexture = null;
+  let alphaTexture = null;
+  let renderTexture = null;
   try {
-    let paletteCanvas = createPaletteCanvas(e, BitmapDataChannel.RED);
-    let paletteCanvas2 = createPaletteCanvas(t, BitmapDataChannel.GREEN);
-    let paletteCanvas3 = createPaletteCanvas(r, BitmapDataChannel.BLUE);
-    let p = createPaletteCanvas(a, BitmapDataChannel.ALPHA);
-    if (paletteCanvas == null || paletteCanvas2 == null || paletteCanvas3 == null || p == null) return null;
-    o = createCanvasTexture(paletteCanvas);
-    d = createCanvasTexture(paletteCanvas2);
-    c = createCanvasTexture(paletteCanvas3);
-    f = createCanvasTexture(p);
-    o.source.update();
-    d.source.update();
-    c.source.update();
-    f.source.update();
-    let paletteMapFilter = new PaletteMapFilter(o, d, c, f);
-    let sprite = new Sprite(i);
+    let paletteCanvas = createPaletteCanvas(redPalette, BitmapDataChannel.RED);
+    let paletteCanvas2 = createPaletteCanvas(greenPalette, BitmapDataChannel.GREEN);
+    let paletteCanvas3 = createPaletteCanvas(bluePalette, BitmapDataChannel.BLUE);
+    let paletteCanvas4 = createPaletteCanvas(alphaPalette, BitmapDataChannel.ALPHA);
+    if (paletteCanvas == null || paletteCanvas2 == null || paletteCanvas3 == null || paletteCanvas4 == null)
+      return null;
+    redTexture = createCanvasTexture(paletteCanvas);
+    greenTexture = createCanvasTexture(paletteCanvas2);
+    blueTexture = createCanvasTexture(paletteCanvas3);
+    alphaTexture = createCanvasTexture(paletteCanvas4);
+    redTexture.source.update();
+    greenTexture.source.update();
+    blueTexture.source.update();
+    alphaTexture.source.update();
+    let paletteMapFilter = new PaletteMapFilter(redTexture, greenTexture, blueTexture, alphaTexture);
+    let sprite = new Sprite(sourceTexture);
     sprite.filters = [paletteMapFilter];
     sprite.position.set(0, 0);
-    sprite.width = Math.max(1, Math.round(i.orig.width));
-    sprite.height = Math.max(1, Math.round(i.orig.height));
-    l = RenderTexture.create({
-      width: Math.max(1, Math.round(i.orig.width)),
-      height: Math.max(1, Math.round(i.orig.height)),
-      resolution: i.source.resolution,
+    sprite.width = Math.max(1, Math.round(sourceTexture.orig.width));
+    sprite.height = Math.max(1, Math.round(sourceTexture.orig.height));
+    renderTexture = RenderTexture.create({
+      width: Math.max(1, Math.round(sourceTexture.orig.width)),
+      height: Math.max(1, Math.round(sourceTexture.orig.height)),
+      resolution: sourceTexture.source.resolution,
     });
     try {
-      applicationRenderer.render({ container: sprite, target: l, clear: true });
+      applicationRenderer.render({ container: sprite, target: renderTexture, clear: true });
     } finally {
       sprite.destroy();
       paletteMapFilter.destroy();
     }
-    return l;
+    return renderTexture;
   } catch {
-    l?.destroy(true);
+    renderTexture?.destroy(true);
     return null;
   } finally {
-    o?.destroy(true);
-    d?.destroy(true);
-    c?.destroy(true);
-    f?.destroy(true);
+    redTexture?.destroy(true);
+    greenTexture?.destroy(true);
+    blueTexture?.destroy(true);
+    alphaTexture?.destroy(true);
   }
 }
 __name(renderPaletteMap, "renderPaletteMap");

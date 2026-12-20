@@ -26,18 +26,18 @@ var InitiateTransaction = class extends DefaultActionType {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
   onEditStart(triggerable) {
-    let t = triggerable.variableIds[0] ?? WiredVariable.NO_VARIABLE_ID;
+    let variableId = triggerable.variableIds[0] ?? WiredVariable.NO_VARIABLE_ID;
     let int = triggerable.getInt(0);
     this._transactionMode.selected = int;
-    let a = triggerable.getInt(1);
+    let amount = triggerable.getInt(1);
     let int2 = triggerable.getInt(2);
     let int3 = triggerable.getInt(3);
     if (int2 === 0) {
-      t = WiredVariable.NO_VARIABLE_ID;
+      variableId = WiredVariable.NO_VARIABLE_ID;
     } else {
-      a = 1;
+      amount = 1;
     }
-    this._amountSection.init(triggerable.wiredContext.roomVariablesList, t, int3, int2, a);
+    this._amountSection.init(triggerable.wiredContext.roomVariablesList, variableId, int3, int2, amount);
     this._timeoutCheckbox.get(0).selected = triggerable.getBoolean(4);
     this._timeoutInput.value = triggerable.getInt(5);
     this.onModeChange(int);
@@ -72,43 +72,47 @@ var InitiateTransaction = class extends DefaultActionType {
   onEditInitialized() {
     this._amountSection.onEditInitialized();
   }
-  isInputSourceDisabled(e, t) {
-    return t === WiredInputSourcePicker.MERGED_SOURCE && e === 0 ? this._amountSection.disabled : false;
+  isInputSourceDisabled(selectionIndex, sourceType) {
+    return sourceType === WiredInputSourcePicker.MERGED_SOURCE && selectionIndex === 0
+      ? this._amountSection.disabled
+      : false;
   }
-  mergedSelectionTitle(e) {
+  mergedSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.merged.title.variables_reference";
   }
-  furniSelectionTitle(e) {
-    return e === 0 ? "wiredfurni.params.sources.furni.title.chests" : "wiredfurni.params.sources.furni.title.contracts";
+  furniSelectionTitle(selectionIndex) {
+    return selectionIndex === 0
+      ? "wiredfurni.params.sources.furni.title.chests"
+      : "wiredfurni.params.sources.furni.title.contracts";
   }
   mergedSelections() {
     return [[2, 1]];
   }
-  setMergedType(e, t) {
-    this._amountSection.target = t;
+  setMergedType(selectionIndex, mergedType) {
+    this._amountSection.target = mergedType;
   }
-  getMergedType(e) {
+  getMergedType(selectionIndex) {
     return this._amountSection.target;
   }
   get forceHidePickFurniInstructions() {
     return true;
   }
-  getCustomSourcesForMergedType(e) {
+  getCustomSourcesForMergedType(selectionIndex) {
     return [VariableExtraSourceTypes.GLOBAL_SOURCE, VariableExtraSourceTypes.CONTEXT_SOURCE];
   }
-  hasCustomTypePicker(e) {
+  hasCustomTypePicker(selectionIndex) {
     return true;
   }
   advancedAlwaysVisible() {
     return true;
   }
-  onModeChange = __name((e) => {
-    let t = e === TradeRequirementRulesType.AUTO_MULTIPLIER;
-    let r = e === TradeRequirementRulesType.NO_MULTIPLIER;
-    this._amountSection.sectionTitle = t
+  onModeChange = __name((mode) => {
+    let isAutoMultiplier = mode === TradeRequirementRulesType.AUTO_MULTIPLIER;
+    let isNoMultiplier = mode === TradeRequirementRulesType.NO_MULTIPLIER;
+    this._amountSection.sectionTitle = isAutoMultiplier
       ? "${wiredfurni.params.contract.multiplier_selection2}"
       : "${wiredfurni.params.contract.multiplier_selection}";
-    this._amountSection.disabled = r;
+    this._amountSection.disabled = isNoMultiplier;
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, 0);
   }, "onModeChange");
 };

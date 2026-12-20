@@ -3,10 +3,10 @@ var ResetUnseenItemIdsComposer = class {
     __name(this, "ResetUnseenItemIdsComposer");
   }
   _array = [];
-  constructor(e, t) {
-    this._array.push(e);
-    this._array.push(t.length);
-    this._array = this._array.concat(t);
+  constructor(category, itemIds) {
+    this._array.push(category);
+    this._array.push(itemIds.length);
+    this._array = this._array.concat(itemIds);
   }
   getMessageArray() {
     return this._array ?? [];

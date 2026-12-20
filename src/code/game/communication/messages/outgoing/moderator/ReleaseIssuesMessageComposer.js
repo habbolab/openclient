@@ -3,9 +3,9 @@ var ReleaseIssuesMessageComposer = class {
     __name(this, "ReleaseIssuesMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e.length);
-    for (let t of e) this._data.push(t);
+  constructor(issueIds) {
+    this._data.push(issueIds.length);
+    for (let issueId of issueIds) this._data.push(issueId);
   }
   get disposed() {
     return false;

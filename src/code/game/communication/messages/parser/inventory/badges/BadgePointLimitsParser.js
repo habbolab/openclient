@@ -10,9 +10,9 @@ var BadgePointLimitsParser = class {
   parse(wrapper) {
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) {
-      let a = wrapper.readString();
+      let achievementName = wrapper.readString();
       let count = wrapper.readInteger();
-      for (let j = 0; j < count; j++) this._data.push(new BadgeAndPointLimit(a, wrapper));
+      for (let j = 0; j < count; j++) this._data.push(new BadgeAndPointLimit(achievementName, wrapper));
     }
     return true;
   }

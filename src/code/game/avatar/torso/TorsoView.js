@@ -48,9 +48,9 @@ var TorsoView = class extends CategoryBaseView {
       this.updateGridView(this._currentCategoryId);
     }
   }
-  windowEventProc = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK)
-      switch (t.name) {
+  windowEventProc = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK)
+      switch (target.name) {
         case "tab_jacket":
           this.switchCategory(AvatarFigurePartType.COAT_CHEST);
           break;
@@ -64,17 +64,17 @@ var TorsoView = class extends CategoryBaseView {
           this.switchCategory(AvatarFigurePartType.CHEST_PRINT);
           break;
       }
-    else if (e.type === WindowMouseEvent.OVER) {
-      if (["tab_jacket", "tab_prints", "tab_shirt", "tab_accessories"].includes(t.name)) {
-        this.activateTab(t.name);
+    else if (event.type === WindowMouseEvent.OVER) {
+      if (["tab_jacket", "tab_prints", "tab_shirt", "tab_accessories"].includes(target.name)) {
+        this.activateTab(target.name);
       }
     } else {
       if (
-        e.type === WindowMouseEvent.OUT &&
-        ["tab_jacket", "tab_prints", "tab_shirt", "tab_accessories"].includes(t.name) &&
-        this._currentTabName !== t.name
+        event.type === WindowMouseEvent.OUT &&
+        ["tab_jacket", "tab_prints", "tab_shirt", "tab_accessories"].includes(target.name) &&
+        this._currentTabName !== target.name
       ) {
-        this.inactivateTab(t.name);
+        this.inactivateTab(target.name);
       }
     }
   }, "windowEventProc");

@@ -1,10 +1,10 @@
 var canvasBoundsRect = new Rectangle();
-function countSpaces(i) {
-  let e = 0;
-  for (let t = 0; t < i.length; t++)
-    if (i.charCodeAt(t) === 32) {
-      e++;
+function countSpaces(text) {
+  let spaceCount = 0;
+  for (let i = 0; i < text.length; i++)
+    if (text.charCodeAt(i) === 32) {
+      spaceCount++;
     }
-  return e;
+  return spaceCount;
 }
 __name(countSpaces, "countSpaces");

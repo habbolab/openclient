@@ -7,62 +7,63 @@ var InlineTextImages = class {
   }
   _entries = [];
   clear() {
-    for (let e of this._entries) {
-      e.abort.abort();
-      e.bitmap?.close();
-      e.bitmap = null;
+    for (let entry of this._entries) {
+      entry.abort.abort();
+      entry.bitmap?.close();
+      entry.bitmap = null;
     }
     this._entries = [];
   }
-  set(e, t) {
+  set(images, allowedHosts) {
     this.clear();
-    this._entries = e.map((image) => ({ image, bitmap: null, abort: new AbortController() }));
-    for (let r of this._entries) {
-      let a;
+    this._entries = images.map((image) => ({ image, bitmap: null, abort: new AbortController() }));
+    for (let entry of this._entries) {
+      let url;
       try {
-        a = new URL(r.image.src, globalThis.location?.href);
+        url = new URL(entry.image.src, globalThis.location?.href);
       } catch {
         continue;
       }
-      if (!(!["http:", "https:"].includes(a.protocol) || !t.includes(a.hostname))) {
-        this.load(r, a.href);
+      if (!(!["http:", "https:"].includes(url.protocol) || !allowedHosts.includes(url.hostname))) {
+        this.load(entry, url.href);
       }
     }
   }
-  content(e) {
-    let t = [];
-    let r = 0;
-    for (let a of e) {
-      let s = a.start;
-      for (; r < this._entries.length && this._entries[r].image.start <= a.end;) {
-        let o = this._entries[r++];
-        let start = o.image.start;
-        if (start > s) {
-          t.push({
+  content(runs) {
+    let parts = [];
+    let entryIndex = 0;
+    for (let run of runs) {
+      let cursor = run.start;
+      for (; entryIndex < this._entries.length && this._entries[entryIndex].image.start <= run.end;) {
+        let entry = this._entries[entryIndex++];
+        let start = entry.image.start;
+        if (start > cursor) {
+          parts.push({
             kind: "text",
-            run: { ...a, start: s, end: start, text: a.text.slice(s - a.start, start - a.start) },
+            run: { ...run, start: cursor, end: start, text: run.text.slice(cursor - run.start, start - run.start) },
           });
         }
-        t.push({ kind: "image", entry: o });
-        s = start;
+        parts.push({ kind: "image", entry });
+        cursor = start;
       }
-      if (a.end > s) {
-        t.push({ kind: "text", run: { ...a, start: s, text: a.text.slice(s - a.start) } });
+      if (run.end > cursor) {
+        parts.push({ kind: "text", run: { ...run, start: cursor, text: run.text.slice(cursor - run.start) } });
       }
     }
-    for (; r < this._entries.length; r++) t.push({ kind: "image", entry: this._entries[r] });
-    return t;
+    for (; entryIndex < this._entries.length; entryIndex++)
+      parts.push({ kind: "image", entry: this._entries[entryIndex] });
+    return parts;
   }
-  async load(e, t) {
+  async load(entry, url) {
     try {
-      let r = await fetch(resolveHttpRequestUrl(t), { signal: e.abort.signal });
-      if (!r.ok) return;
-      let imageBitmap = await createImageBitmap(await r.blob());
-      if (e.abort.signal.aborted) {
+      let response = await fetch(resolveHttpRequestUrl(url), { signal: entry.abort.signal });
+      if (!response.ok) return;
+      let imageBitmap = await createImageBitmap(await response.blob());
+      if (entry.abort.signal.aborted) {
         imageBitmap.close();
         return;
       }
-      e.bitmap = imageBitmap;
+      entry.bitmap = imageBitmap;
       this._onImageLoaded();
     } catch {}
   }

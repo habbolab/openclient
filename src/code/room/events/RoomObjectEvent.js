@@ -1,6 +1,6 @@
 var RoomObjectEvent = class extends FlashEvent {
-  constructor(t, object, a = false, s = false) {
-    super(t, a, s);
+  constructor(type, object, bubbles = false, cancelable = false) {
+    super(type, bubbles, cancelable);
     this._object = object;
   }
   static {

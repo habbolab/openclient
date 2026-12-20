@@ -10,10 +10,10 @@ var ApiKeySection = class extends AbstractSectionPreset {
   _clearButton = null;
   _copyButton = null;
   _key = null;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, wiredStyle) {
+    super(roomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e, onGenerateKey, onKeyChange = null) {
+  setupPreset(isWrite, onGenerateKey, onKeyChange = null) {
     this._onGenerateKey = onGenerateKey;
     this._onKeyChange = onKeyChange;
     this._generateButton = this._presetManager.createButton("${wiredfurni.params.web_api.generate}", onGenerateKey);
@@ -23,11 +23,11 @@ var ApiKeySection = class extends AbstractSectionPreset {
     let textAreaParam = new TextAreaParam(30, -1, -1, -1, -1, "", null, null, false, true);
     this._key = this._presetManager.createTextArea(textAreaParam);
     this._mainContainer = this._presetManager.createSimpleListView(true, [this._buttons, this._key]);
-    let s = e ? "${wiredfurni.params.web_api.write.title}" : "${wiredfurni.params.web_api.read.title}";
-    this.initializeSection(s, this._mainContainer);
+    let title = isWrite ? "${wiredfurni.params.web_api.write.title}" : "${wiredfurni.params.web_api.read.title}";
+    this.initializeSection(title, this._mainContainer);
   }
-  set key(e) {
-    this._key.text = e;
+  set key(key) {
+    this._key.text = key;
     this.onKeyTextChanged();
   }
   get key() {

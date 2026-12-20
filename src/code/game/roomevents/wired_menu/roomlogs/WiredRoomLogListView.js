@@ -27,19 +27,19 @@ var WiredRoomLogListView = class WiredRoomLogListView extends PagedTableView {
   static INT_MAX_VALUE = 2147483647;
   _ignoreDropmenuEvents = false;
   _autoRefreshTimer = null;
-  displayNewPage(t) {
+  displayNewPage(isAutoRefresh) {
     if (this._controller.page == null) return;
     let page = this._controller.page;
-    if (!t) {
+    if (!isAutoRefresh) {
       this.sourceOption = page.logSourceFilter;
       this.levelOption = page.logLevelFilter;
       this.filterInput.text = page.query ?? "";
     }
     this.onPageLoaded();
-    let a = [];
-    for (let s of page.elements) a.push(new WiredRoomLogListTableObject(this._controller, s));
-    this._tableView.setObjects(a);
-    if (!t) {
+    let tableObjects = [];
+    for (let element of page.elements) tableObjects.push(new WiredRoomLogListTableObject(this._controller, element));
+    this._tableView.setObjects(tableObjects);
+    if (!isAutoRefresh) {
       this._tableView.scrollToTop();
       this._window.activate();
     }
@@ -63,7 +63,7 @@ var WiredRoomLogListView = class WiredRoomLogListView extends PagedTableView {
   }
   createTable() {
     this._tableView = new TableView(this._windowManager, this.tableViewContainer, true);
-    let t = [
+    let columns = [
       new TableColumn(
         WiredRoomLogListView.LOG_COLUMN_TIMESTAMP,
         this.loc("wiredmenu.logs_overview.col.timestamp"),
@@ -73,7 +73,7 @@ var WiredRoomLogListView = class WiredRoomLogListView extends PagedTableView {
       new TableColumn(WiredRoomLogListView.LOG_COLUMN_LEVEL, this.loc("wiredmenu.logs_overview.col.level"), 0.08),
       new TableColumn(WiredRoomLogListView.LOG_COLUMN_MESSAGE, this.loc("wiredmenu.logs_overview.col.message"), 0.64),
     ];
-    this._tableView.initialize(t, true, true);
+    this._tableView.initialize(columns, true, true);
   }
   calculateLastPage() {
     return this._controller.page == null
@@ -92,11 +92,16 @@ var WiredRoomLogListView = class WiredRoomLogListView extends PagedTableView {
   totalEntries() {
     return this._controller.page?.totalEntries ?? -1;
   }
-  requestPage(t) {
-    return this.requestPageWithFilters(t, WiredRoomLogListView.INT_MAX_VALUE, WiredRoomLogListView.INT_MAX_VALUE, null);
+  requestPage(pageIndex) {
+    return this.requestPageWithFilters(
+      pageIndex,
+      WiredRoomLogListView.INT_MAX_VALUE,
+      WiredRoomLogListView.INT_MAX_VALUE,
+      null,
+    );
   }
-  onFilterInputDown = __name((t) => {
-    if (t.keyCode === 13) {
+  onFilterInputDown = __name((event) => {
+    if (event.keyCode === 13) {
       this.updateFilters();
     }
   }, "onFilterInputDown");
@@ -107,38 +112,47 @@ var WiredRoomLogListView = class WiredRoomLogListView extends PagedTableView {
     }
     this._autoRefreshTimer.start();
   }
-  onAutoRefresh = __name((t) => {
+  onAutoRefresh = __name((event) => {
     if (!this.autoRefreshCheckbox.isSelected || !this.isShowing()) return;
     let page = this._controller.page;
     if (page != null) {
       this.requestPageWithFilters(page.currentPage, page.logSourceFilter, page.logLevelFilter, page.query ?? "", true);
     }
   }, "onAutoRefresh");
-  requestPageWithFilters(t, r, a, s, o = false) {
-    if (!super.requestPage(t)) return false;
+  requestPageWithFilters(pageIndex, logSourceFilter, logLevelFilter, query, isAutoRefresh = false) {
+    if (!super.requestPage(pageIndex)) return false;
     let page = this._controller.page;
     return page == null
       ? false
-      : (r === WiredRoomLogListView.INT_MAX_VALUE && (r = page.logSourceFilter),
-        a === WiredRoomLogListView.INT_MAX_VALUE && (a = page.logLevelFilter),
-        s == null && (s = ""),
-        this._controller.send(new WiredGetRoomLogsComposer(t, WiredRoomLogsConfig.PAGE_SIZE, a, r, s), o),
+      : (logSourceFilter === WiredRoomLogListView.INT_MAX_VALUE && (logSourceFilter = page.logSourceFilter),
+        logLevelFilter === WiredRoomLogListView.INT_MAX_VALUE && (logLevelFilter = page.logLevelFilter),
+        query == null && (query = ""),
+        this._controller.send(
+          new WiredGetRoomLogsComposer(
+            pageIndex,
+            WiredRoomLogsConfig.PAGE_SIZE,
+            logLevelFilter,
+            logSourceFilter,
+            query,
+          ),
+          isAutoRefresh,
+        ),
         this.onPageLoaded(),
         true);
   }
-  onSelectFilter = __name((t) => {
+  onSelectFilter = __name((event) => {
     if (!(this._ignoreDropmenuEvents || this.canRequestNewPage(false))) {
-      t.preventWindowOperation();
+      event.preventWindowOperation();
     }
   }, "onSelectFilter");
-  onSelectedFilter = __name((t) => {
+  onSelectedFilter = __name((event) => {
     if (!this._ignoreDropmenuEvents) {
       this.updateFilters();
     }
   }, "onSelectedFilter");
-  updateFilters(t = true) {
+  updateFilters(firstAttempt = true) {
     if (!this.canRequestNewPage(false)) {
-      if (!t) {
+      if (!firstAttempt) {
         this._autoRefreshTimer?.reset();
         this._autoRefreshTimer?.start();
         globalThis.setTimeout(() => {
@@ -151,17 +165,17 @@ var WiredRoomLogListView = class WiredRoomLogListView extends PagedTableView {
     this._autoRefreshTimer?.start();
     this.requestPageWithFilters(1, this.sourceOption, this.levelOption, this.filterInput.text);
   }
-  set levelOption(t) {
+  set levelOption(level) {
     this._ignoreDropmenuEvents = true;
-    this.logLevelMenu.selection = t + 1;
+    this.logLevelMenu.selection = level + 1;
     this._ignoreDropmenuEvents = false;
   }
   get levelOption() {
     return this.logLevelMenu.selection - 1;
   }
-  set sourceOption(t) {
+  set sourceOption(source) {
     this._ignoreDropmenuEvents = true;
-    this.logSourceMenu.selection = t + 1;
+    this.logSourceMenu.selection = source + 1;
     this._ignoreDropmenuEvents = false;
   }
   get sourceOption() {

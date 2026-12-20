@@ -10,7 +10,7 @@ var RoomToolsInfoCtrl = class RoomToolsInfoCtrl extends RoomToolsCtrlBase {
   constructor(roomToolsWidget, windowManagerComponent, assetLibraryCollection) {
     super(roomToolsWidget, windowManagerComponent, assetLibraryCollection);
   }
-  showRoomInfo(e, t, r, roomToolsInfoCtrlRoomTags) {
+  showRoomInfo(e, roomName, ownerName, roomToolsInfoCtrlRoomTags) {
     if (this._window == null) {
       let content = this._assets?.getAssetByName("room_tools_info_xml")?.content;
       this._window = content != null ? this._widget?.windowManager?.buildFromXML(content) : null;
@@ -23,8 +23,8 @@ var RoomToolsInfoCtrl = class RoomToolsInfoCtrl extends RoomToolsCtrlBase {
     this.clearCollapseTimer();
     this._isCollapsed = true;
     this.updatePosition();
-    this._window.findChildByName("room_name").caption = t;
-    this._window.findChildByName("room_owner").caption = r;
+    this._window.findChildByName("room_name").caption = roomName;
+    this._window.findChildByName("room_owner").caption = ownerName;
     if (roomToolsInfoCtrlRoomTags != null) {
       this._roomToolsInfoCtrlRoomTags = roomToolsInfoCtrlRoomTags;
       this._window.findChildByName("tag1_border").visible = roomToolsInfoCtrlRoomTags.length >= 1;
@@ -40,14 +40,14 @@ var RoomToolsInfoCtrl = class RoomToolsInfoCtrl extends RoomToolsCtrlBase {
   }
   updatePosition() {
     if (this._window == null) return;
-    let e =
+    let x =
       (this._isCollapsed ? -this._window.width : 0) + this._widget.getRoomToolbarRight() + RoomToolsInfoCtrl.MARGIN;
-    let t = this._window.desktop.height - RoomToolsCtrlBase.DISTANCE_FROM_BOTTOM - this._window.height;
+    let y = this._window.desktop.height - RoomToolsCtrlBase.DISTANCE_FROM_BOTTOM - this._window.height;
     let chatInputY = this._widget.getChatInputY();
-    if (chatInputY < t + this._window.height) {
-      t = chatInputY - this._window.height - RoomToolsInfoCtrl.MARGIN;
+    if (chatInputY < y + this._window.height) {
+      y = chatInputY - this._window.height - RoomToolsInfoCtrl.MARGIN;
     }
-    this._window.position = new FlashPoint(e, t);
+    this._window.position = new FlashPoint(x, y);
   }
   hide() {
     this.cancelCurrentMotion();
@@ -64,18 +64,18 @@ var RoomToolsInfoCtrl = class RoomToolsInfoCtrl extends RoomToolsCtrlBase {
     )
       return;
     this._window.visible = true;
-    let t =
+    let x =
       (this._isCollapsed ? -this._window.width : 0) + this._widget.getRoomToolbarRight() + RoomToolsInfoCtrl.MARGIN;
     this.cancelCurrentMotion();
     this._windowMotion = new Queue(
-      new EaseOut(new MoveTo(this._window, RoomToolsCtrlBase.COLLAPSE_MOVE_DURATION_MS, t, this._window.y), 1),
+      new EaseOut(new MoveTo(this._window, RoomToolsCtrlBase.COLLAPSE_MOVE_DURATION_MS, x, this._window.y), 1),
       new Callback(this.motionComplete),
     );
     Motions.runMotion(this._windowMotion);
   }
-  setToolbarCollapsed(e) {
+  setToolbarCollapsed(isCollapsed) {
     if (this._window != null) {
-      this.setCollapsed(e);
+      this.setCollapsed(isCollapsed);
       this.cancelCurrentMotion();
       this._windowMotion = new EaseOut(
         new MoveTo(
@@ -98,21 +98,21 @@ var RoomToolsInfoCtrl = class RoomToolsInfoCtrl extends RoomToolsCtrlBase {
       this._windowMotion = null;
     }
   }
-  motionComplete = __name((e) => {
+  motionComplete = __name((event) => {
     this._windowMotion = null;
     if (this._isCollapsed && this._window != null) {
       this._window.visible = false;
     }
   }, "motionComplete");
-  trimTag(e) {
-    return e.length > 16 ? `${e.slice(0, 16)}...` : e;
+  trimTag(tag) {
+    return tag.length > 16 ? `${tag.slice(0, 16)}...` : tag;
   }
-  onWindowEvent = __name((e, t) => {
-    if (e.type === WindowEvent.WINDOW_EVENT_PARENT_RESIZED) {
+  onWindowEvent = __name((event, target) => {
+    if (event.type === WindowEvent.WINDOW_EVENT_PARENT_RESIZED) {
       this.updatePosition();
       return;
     }
-    switch (e.type) {
+    switch (event.type) {
       case WindowMouseEvent.CLICK:
         this.setCollapsed(true);
         break;
@@ -123,29 +123,29 @@ var RoomToolsInfoCtrl = class RoomToolsInfoCtrl extends RoomToolsCtrlBase {
         this.collapseIfPending();
         break;
     }
-    if (!(e instanceof WindowMouseEvent) || this._window == null) return;
-    let r = null;
-    let a = "";
-    if (t.name === "tag1_region") {
-      r = this._window.findChildByName("tag1");
-      a = this._roomToolsInfoCtrlRoomTags[0] ?? "";
+    if (!(event instanceof WindowMouseEvent) || this._window == null) return;
+    let tagLabel = null;
+    let tag = "";
+    if (target.name === "tag1_region") {
+      tagLabel = this._window.findChildByName("tag1");
+      tag = this._roomToolsInfoCtrlRoomTags[0] ?? "";
     } else {
-      if (t.name === "tag2_region") {
-        r = this._window.findChildByName("tag2");
-        a = this._roomToolsInfoCtrlRoomTags[1] ?? "";
+      if (target.name === "tag2_region") {
+        tagLabel = this._window.findChildByName("tag2");
+        tag = this._roomToolsInfoCtrlRoomTags[1] ?? "";
       }
     }
-    if (r != null)
-      switch (e.type) {
+    if (tagLabel != null)
+      switch (event.type) {
         case WindowMouseEvent.HOVERING:
         case WindowMouseEvent.OVER:
-          r.textColor = RoomToolsInfoCtrl.TAG_COLOR_HOVER;
+          tagLabel.textColor = RoomToolsInfoCtrl.TAG_COLOR_HOVER;
           break;
         case WindowMouseEvent.OUT:
-          r.textColor = RoomToolsInfoCtrl.TAG_COLOR;
+          tagLabel.textColor = RoomToolsInfoCtrl.TAG_COLOR;
           break;
         case WindowMouseEvent.CLICK:
-          this.handler?.navigator?.performTagSearch(a);
+          this.handler?.navigator?.performTagSearch(tag);
           break;
       }
   }, "onWindowEvent");

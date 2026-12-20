@@ -7,16 +7,16 @@ var initShaderOverrides = __esm(() => {
     static {
       __name(this, "ShaderOverrides");
     }
-    constructor(e) {
-      this.data = { ...e };
-      let t = Object.keys(e)
+    constructor(data) {
+      this.data = { ...data };
+      let signature = Object.keys(data)
         .sort()
-        .map((r) => `${r}:${e[r]}`)
+        .map((key) => `${key}:${data[key]}`)
         .join("|");
-      this.id = createIdFromString(t, "shader-overrides");
+      this.id = createIdFromString(signature, "shader-overrides");
     }
-    static from(e) {
-      return e instanceof ShaderOverrides ? e : new ShaderOverrides(e);
+    static from(overrides) {
+      return overrides instanceof ShaderOverrides ? overrides : new ShaderOverrides(overrides);
     }
   };
 });

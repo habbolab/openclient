@@ -22,9 +22,9 @@ var WiredTradeRequirementsModel = class {
   get view() {
     return this._view;
   }
-  setRequirements(tradeRequirement, t) {
+  setRequirements(tradeRequirement, bubbleVisible) {
     this._requirementWrapper = new TradeRequirementWrapper(tradeRequirement);
-    this._view?.requirementsUpdated(tradeRequirement, t);
+    this._view?.requirementsUpdated(tradeRequirement, bubbleVisible);
   }
   requirementsStateUpdated() {
     this._view?.requirementsStateUpdated();

@@ -5,8 +5,34 @@ var BackgroundController = class extends WindowController {
   get iterator() {
     return new ContainerIterator(this);
   }
-  constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
-    super.constructWindow(e, t, r, a, s, o, d, c ?? void 0, f ?? void 0, l ?? void 0, b, _);
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure = null,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
+    super.constructWindow(
+      name,
+      type,
+      style,
+      param,
+      context,
+      rectangle,
+      parent,
+      procedure ?? void 0,
+      properties ?? void 0,
+      tags ?? void 0,
+      id,
+      dynamicStyle,
+    );
     this.background = true;
     this.color = 4294967295;
   }

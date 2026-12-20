@@ -25,10 +25,10 @@ var BreedPetView = class BreedPetView extends AvatarContextInfoButtonView {
     this._useProductItem = null;
     super.dispose();
   }
-  static setup(breedPetView, t, r, a, s, useProductItem = false, d = false) {
+  static setup(breedPetView, userId, userName, roomIndex, userType, useProductItem = false, canBreed = false) {
     breedPetView._useProductItem = useProductItem instanceof UseProductItem ? useProductItem : null;
-    breedPetView._canBreed = d;
-    AvatarContextInfoButtonView.setup(breedPetView, t, r, a, s, false);
+    breedPetView._canBreed = canBreed;
+    AvatarContextInfoButtonView.setup(breedPetView, userId, userName, roomIndex, userType, false);
   }
   resolveMode() {
     this._mode = BreedPetView.MODE_NORMAL;
@@ -65,9 +65,9 @@ var BreedPetView = class BreedPetView extends AvatarContextInfoButtonView {
     if (!(this._window == null || this._buttons == null)) {
       this._buttons.autoArrangeItems = false;
       for (let i = 0; i < this._buttons.numListItems; i++) {
-        let t = this._buttons.getListItemAt(i);
-        if (t != null) {
-          t.visible = false;
+        let listItem = this._buttons.getListItemAt(i);
+        if (listItem != null) {
+          listItem.visible = false;
         }
       }
       if (this._mode === BreedPetView.MODE_NORMAL && this._canBreed) {
@@ -79,10 +79,10 @@ var BreedPetView = class BreedPetView extends AvatarContextInfoButtonView {
   }
   buttonEventProc(windowEvent, windowModel) {
     if (this.disposed || this._window?.disposed !== false) return;
-    let r = false;
+    let shouldRemoveViews = false;
     if (windowEvent.type === WindowMouseEvent.CLICK) {
       if (windowModel.name === "button") {
-        r = true;
+        shouldRemoveViews = true;
         if (windowModel.parent?.name === "breed") {
           this.widget?.showBreedMonsterPlantsConfirmationView(
             this._useProductItem?.requestRoomObjectId ?? 0,
@@ -94,7 +94,7 @@ var BreedPetView = class BreedPetView extends AvatarContextInfoButtonView {
     } else {
       super.buttonEventProc(windowEvent, windowModel);
     }
-    if (r) {
+    if (shouldRemoveViews) {
       this.widget?.removeBreedPetViews();
     }
   }

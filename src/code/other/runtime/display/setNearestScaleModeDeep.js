@@ -1,7 +1,7 @@
-function setNearestScaleModeDeep(i) {
-  if (i == null || typeof i != "object") return;
-  let e = i;
-  forceNearestScaleMode(e.texture ?? null);
-  if (Array.isArray(e.children)) for (let t of e.children) setNearestScaleModeDeep(t);
+function setNearestScaleModeDeep(displayObject) {
+  if (displayObject == null || typeof displayObject != "object") return;
+  let node = displayObject;
+  forceNearestScaleMode(node.texture ?? null);
+  if (Array.isArray(node.children)) for (let child of node.children) setNearestScaleModeDeep(child);
 }
 __name(setNearestScaleModeDeep, "setNearestScaleModeDeep");

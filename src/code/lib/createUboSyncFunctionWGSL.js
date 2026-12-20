@@ -1,5 +1,5 @@
-function createUboSyncFunctionWGSL(i) {
-  return compileBufferSync(i, uboSyncFunctionsWGSL, generateArraySyncWGSL);
+function createUboSyncFunctionWGSL(uboElements) {
+  return compileBufferSync(uboElements, uboSyncFunctionsWGSL, generateArraySyncWGSL);
 }
 var initCreateUboSyncFunctionWGSL = __esm(() => {
   "use strict";

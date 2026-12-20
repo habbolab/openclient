@@ -3,8 +3,8 @@ var HabboCommunicationDemo = class extends Component {
   static {
     __name(this, "HabboCommunicationDemo");
   }
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
     this._loginView ??= null;
     this._logoutInProgress ??= false;
     this._externalVariablesUrl ??= "";
@@ -20,10 +20,10 @@ var HabboCommunicationDemo = class extends Component {
     this._disconnected ??= false;
     this._autoLogin ??= false;
     this._reconnecting ??= false;
-    this._errorPopupCtrl ??= new ErrorPopupCtrl(e, 0, assetLibraryCollection);
+    this._errorPopupCtrl ??= new ErrorPopupCtrl(context, 0, assetLibraryCollection);
     this._debugAutoHotelLoginStarted ??= false;
     this._debugAutoHotelAccountSelected ??= false;
-    e.events.addEventListener?.("unload", this.getBoundCallback("unloading"));
+    context.events.addEventListener?.("unload", this.getBoundCallback("unloading"));
   }
   get communication() {
     return this._communication;
@@ -217,7 +217,7 @@ var HabboCommunicationDemo = class extends Component {
     }
     this.onBufferedDisconnected(reason, message);
   }
-  handleErrorMessage(errorCode, t) {
+  handleErrorMessage(errorCode, messageId) {
     switch (errorCode) {
       case 0:
         this.localization.registerParameter("connection.server.error.desc", "errorCode", String(errorCode));
@@ -253,7 +253,7 @@ var HabboCommunicationDemo = class extends Component {
         break;
     }
   }
-  handleLoginFailedHotelClosedMessage(e, t) {
+  handleLoginFailedHotelClosedMessage(event, t) {
     this._loginView?.showDisconnectedWithText(DisconnectReasonEvent.HOTEL_CLOSED);
   }
   prepareProperties() {

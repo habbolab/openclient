@@ -1,6 +1,6 @@
 var RoomWidgetCreditFurniUpdateEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, objectId, creditValue, isNftCredit, o = false, d = false) {
-    super(t, o, d);
+  constructor(type, objectId, creditValue, isNftCredit, bubbles = false, cancelable = false) {
+    super(type, bubbles, cancelable);
     this.objectId = objectId;
     this.creditValue = creditValue;
     this.isNftCredit = isNftCredit;

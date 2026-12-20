@@ -17,13 +17,13 @@ var ActionDelaySection = class ActionDelaySection extends AbstractSectionPreset 
   _content;
   _ignoreListeners = false;
   setupPreset() {
-    let e = ActionDelaySection;
+    let sectionClass = ActionDelaySection;
     this._mode = this._presetManager.createMiniIconDropdownPreset(
       new DropdownParam(
         "",
         [
-          new ExpandableDropdownOption(e.MODE_STANDARD, this.l("delay.mode.standard")),
-          new ExpandableDropdownOption(e.MODE_PRECISE, this.l("delay.mode.precise")),
+          new ExpandableDropdownOption(sectionClass.MODE_STANDARD, this.l("delay.mode.standard")),
+          new ExpandableDropdownOption(sectionClass.MODE_PRECISE, this.l("delay.mode.precise")),
         ],
         this.onModeChange,
         "",
@@ -32,21 +32,25 @@ var ActionDelaySection = class ActionDelaySection extends AbstractSectionPreset 
       "delay_standard",
       "",
     );
-    this._standardSlider = this._presetManager.createSliderPreset(e.STANDARD_MIN, e.STANDARD_MAX, 1);
-    this._preciseSlider = this._presetManager.createSliderPreset(e.PRECISE_MIN, e.PRECISE_MAX, 1);
+    this._standardSlider = this._presetManager.createSliderPreset(
+      sectionClass.STANDARD_MIN,
+      sectionClass.STANDARD_MAX,
+      1,
+    );
+    this._preciseSlider = this._presetManager.createSliderPreset(sectionClass.PRECISE_MIN, sectionClass.PRECISE_MAX, 1);
     this._delayInput = this._presetManager.createNumberInput(
       new NumberInputParam(
-        e.STANDARD_MIN,
-        e.STANDARD_MIN,
-        e.STANDARD_MAX,
+        sectionClass.STANDARD_MIN,
+        sectionClass.STANDARD_MIN,
+        sectionClass.STANDARD_MAX,
         40,
-        e.CONVERTER_PULSES.precision,
-        e.CONVERTER_PULSES.endsWithFive,
+        sectionClass.CONVERTER_PULSES.precision,
+        sectionClass.CONVERTER_PULSES.endsWithFive,
       ),
     );
     this._delayInput.onValueChange = this.onTextValueChange;
-    this._standardSlider.value = e.STANDARD_MIN;
-    this._preciseSlider.value = e.PRECISE_MIN;
+    this._standardSlider.value = sectionClass.STANDARD_MIN;
+    this._preciseSlider.value = sectionClass.PRECISE_MIN;
     this._standardSlider.addEventListener(FlashEvent.CHANGE, this.onDelayChange);
     this._preciseSlider.addEventListener(FlashEvent.CHANGE, this.onDelayChange);
     this._content = this._presetManager.createSimpleListView(true, [this._standardSlider, this._preciseSlider]);
@@ -55,7 +59,7 @@ var ActionDelaySection = class ActionDelaySection extends AbstractSectionPreset 
     sectionParam.titleYOffset = this._presetWiredStyle.namedInputOffset;
     sectionParam.addHeaderOption(this._mode);
     this.initializeSection(this.l("delay.seconds"), this._content, sectionParam);
-    this._mode.selectedId = e.MODE_STANDARD;
+    this._mode.selectedId = sectionClass.MODE_STANDARD;
     this.updateModeVisibility();
   }
   get encodedDelay() {
@@ -65,33 +69,33 @@ var ActionDelaySection = class ActionDelaySection extends AbstractSectionPreset 
         : this._standardSlider.value) | 0
     );
   }
-  set encodedDelay(e) {
-    e |= 0;
+  set encodedDelay(encodedDelay) {
+    encodedDelay |= 0;
     let ignoreListeners = this._ignoreListeners;
     this._ignoreListeners = true;
     this._standardSlider.value = ActionDelaySection.STANDARD_MIN;
     this._preciseSlider.value = ActionDelaySection.PRECISE_MIN;
-    if (e < 0) {
+    if (encodedDelay < 0) {
       this._mode.selectedId = ActionDelaySection.MODE_PRECISE;
-      this._preciseSlider.value = Math.abs(e) / 50;
+      this._preciseSlider.value = Math.abs(encodedDelay) / 50;
     } else {
       this._mode.selectedId = ActionDelaySection.MODE_STANDARD;
-      this._standardSlider.value = e;
+      this._standardSlider.value = encodedDelay;
     }
     this.updateModeVisibility();
     this._ignoreListeners = ignoreListeners;
   }
-  onModeChange = __name((...e) => {
+  onModeChange = __name((...args) => {
     this.updateModeVisibility();
   }, "onModeChange");
-  onTextValueChange = __name((e) => {
+  onTextValueChange = __name((value) => {
     if (!this._ignoreListeners) {
       this._ignoreListeners = true;
-      this.activeDelay.value = e | 0;
+      this.activeDelay.value = value | 0;
       this._ignoreListeners = false;
     }
   }, "onTextValueChange");
-  onDelayChange = __name((...e) => {
+  onDelayChange = __name((...args) => {
     if (!this._ignoreListeners) {
       this._ignoreListeners = true;
       this._delayInput.value = this.activeDelay.value;
@@ -102,22 +106,22 @@ var ActionDelaySection = class ActionDelaySection extends AbstractSectionPreset 
     return this._mode.selectedId === ActionDelaySection.MODE_PRECISE ? this._preciseSlider : this._standardSlider;
   }
   updateModeVisibility() {
-    let e = ActionDelaySection;
-    let t = this._mode.selectedId === e.MODE_PRECISE;
-    let r = t ? e.CONVERTER_PRECISE_DELAY : e.CONVERTER_PULSES;
+    let sectionClass = ActionDelaySection;
+    let isPrecise = this._mode.selectedId === sectionClass.MODE_PRECISE;
+    let converter = isPrecise ? sectionClass.CONVERTER_PRECISE_DELAY : sectionClass.CONVERTER_PULSES;
     let ignoreListeners = this._ignoreListeners;
     this._ignoreListeners = true;
     this._delayInput.setValidation(
-      t ? e.PRECISE_MIN : e.STANDARD_MIN,
-      t ? e.PRECISE_MAX : e.STANDARD_MAX,
-      r.precision,
-      r.endsWithFive,
+      isPrecise ? sectionClass.PRECISE_MIN : sectionClass.STANDARD_MIN,
+      isPrecise ? sectionClass.PRECISE_MAX : sectionClass.STANDARD_MAX,
+      converter.precision,
+      converter.endsWithFive,
     );
     this._delayInput.value = this.activeDelay.value;
     this._ignoreListeners = ignoreListeners;
-    this._mode.assetName = t ? "delay_precise" : "delay_standard";
-    this._standardSlider.visible = !t;
-    this._preciseSlider.visible = t;
+    this._mode.assetName = isPrecise ? "delay_precise" : "delay_standard";
+    this._standardSlider.visible = !isPrecise;
+    this._preciseSlider.visible = isPrecise;
   }
   dispose() {
     if (!this.disposed) {

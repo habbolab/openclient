@@ -3,9 +3,9 @@ var GetRoomChatlogMessageComposer = class {
     __name(this, "GetRoomChatlogMessageComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(roomType, roomId) {
+    this._data.push(roomType);
+    this._data.push(roomId);
   }
   get disposed() {
     return false;

@@ -34,14 +34,14 @@ var RoomQueueWidget = class extends RoomWidgetBase {
     this._window?.dispose();
     this._window = null;
   }
-  onQueueStatus = __name((e) => {
-    if (e != null) {
-      if (e.isActive) {
-        this._activeTarget = e.type;
-        this._numberOfPlayers = e.position;
+  onQueueStatus = __name((event) => {
+    if (event != null) {
+      if (event.isActive) {
+        this._activeTarget = event.type;
+        this._numberOfPlayers = event.position;
       }
-      this._hasClub = e.hasHabboClub;
-      this._isClubQueue = e.isClubQueue;
+      this._hasClub = event.hasHabboClub;
+      this._isClubQueue = event.isClubQueue;
       this.localizations?.registerParameter("room.queue.position", "position", this._numberOfPlayers.toString());
       this.localizations?.registerParameter("room.queue.position.hc", "position", this._numberOfPlayers.toString());
       this.localizations?.registerParameter(
@@ -63,14 +63,14 @@ var RoomQueueWidget = class extends RoomWidgetBase {
     this._window = this.windowManager?.buildFromXML(assetByName?.content);
     if (this._window == null) return false;
     this._window.visible = false;
-    let t = this._window.findChildByTag("close");
-    t?.addEventListener(WindowMouseEvent.CLICK, this.exitQueue);
-    t = this._window.findChildByName("cancel_button");
-    t?.addEventListener(WindowMouseEvent.CLICK, this.exitQueue);
-    t = this._window.findChildByName("link_text");
-    t?.addEventListener(WindowMouseEvent.CLICK, this.openLink);
-    t = this._window.findChildByName("change_button");
-    t?.addEventListener(WindowMouseEvent.CLICK, this.changeQueue);
+    let element = this._window.findChildByTag("close");
+    element?.addEventListener(WindowMouseEvent.CLICK, this.exitQueue);
+    element = this._window.findChildByName("cancel_button");
+    element?.addEventListener(WindowMouseEvent.CLICK, this.exitQueue);
+    element = this._window.findChildByName("link_text");
+    element?.addEventListener(WindowMouseEvent.CLICK, this.openLink);
+    element = this._window.findChildByName("change_button");
+    element?.addEventListener(WindowMouseEvent.CLICK, this.changeQueue);
     return true;
   }
   showInterface() {
@@ -93,24 +93,24 @@ var RoomQueueWidget = class extends RoomWidgetBase {
     }
     this._window.visible = true;
   }
-  exitQueue = __name((e) => {
+  exitQueue = __name((event) => {
     if (this.messageListener != null) {
       this.messageListener.processWidgetMessage(new RoomWidgetRoomQueueMessage(RoomWidgetRoomQueueMessage.EXIT_QUEUE));
       this.removeWindow();
     }
   }, "exitQueue");
-  openLink = __name((e) => {
+  openLink = __name((event) => {
     this.messageListener?.processWidgetMessage(new RoomWidgetRoomQueueMessage(RoomWidgetRoomQueueMessage.CLUB_LINK));
   }, "openLink");
-  changeQueue = __name((e) => {
+  changeQueue = __name((event) => {
     if (this.messageListener == null) return;
-    let t;
+    let message;
     if (this._activeTarget === RoomWidgetRoomQueueUpdateEvent.VISITOR_QUEUE_STATUS) {
-      t = new RoomWidgetRoomQueueMessage(RoomWidgetRoomQueueMessage.CHANGE_TO_SPECTATOR_QUEUE);
+      message = new RoomWidgetRoomQueueMessage(RoomWidgetRoomQueueMessage.CHANGE_TO_SPECTATOR_QUEUE);
     } else {
-      t = new RoomWidgetRoomQueueMessage(RoomWidgetRoomQueueMessage.CHANGE_TO_VISITOR_QUEUE);
+      message = new RoomWidgetRoomQueueMessage(RoomWidgetRoomQueueMessage.CHANGE_TO_VISITOR_QUEUE);
     }
-    this.messageListener.processWidgetMessage(t);
+    this.messageListener.processWidgetMessage(message);
     this.removeWindow();
   }, "changeQueue");
 };

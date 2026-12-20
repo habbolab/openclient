@@ -21,8 +21,8 @@ var RaidProtectionSettingsView = class RaidProtectionSettingsView {
   get visible() {
     return this._window !== null && this._window.visible;
   }
-  isShowingRoom(e) {
-    return this.visible && this._data !== null && this._data.roomId === e;
+  isShowingRoom(roomId) {
+    return this.visible && this._data !== null && this._data.roomId === roomId;
   }
   update(data) {
     this.ensureWindow();
@@ -90,19 +90,19 @@ var RaidProtectionSettingsView = class RaidProtectionSettingsView {
         "${raid.protection.settings.sensitivity.medium}",
         "${raid.protection.settings.sensitivity.high}",
       ]);
-      for (let e of this.controls) {
-        e.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onControlChanged);
-        e.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECTED, this.onControlChanged);
+      for (let control of this.controls) {
+        control.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onControlChanged);
+        control.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECTED, this.onControlChanged);
       }
       this.saveButton.addEventListener(WindowMouseEvent.CLICK, this.onSave);
       this.cancelButton.addEventListener(WindowMouseEvent.CLICK, this.onCancelClicked);
       this._window.findChildByTag("close").addEventListener(WindowMouseEvent.CLICK, this.onCancelClicked);
     }
   }
-  durationLabels(e) {
-    let t = [];
-    for (let r of e) t.push("${raid.protection.settings.duration." + r + "}");
-    return t;
+  durationLabels(durations) {
+    let labels = [];
+    for (let duration of durations) labels.push("${raid.protection.settings.duration." + duration + "}");
+    return labels;
   }
   onControlChanged = __name(() => {
     if (!this._updatingControls) {
@@ -111,9 +111,9 @@ var RaidProtectionSettingsView = class RaidProtectionSettingsView {
   }, "onControlChanged");
   onSave = __name(() => {
     if (this._data === null) return;
-    let e = this.collectDraft();
-    if (e !== null) {
-      this._controller.requestSave(e);
+    let draft = this.collectDraft();
+    if (draft !== null) {
+      this._controller.requestSave(draft);
     }
   }, "onSave");
   onCancelClicked = __name(() => {
@@ -147,16 +147,16 @@ var RaidProtectionSettingsView = class RaidProtectionSettingsView {
   refreshState() {
     if (this._window === null) return;
     let isSelected = this.enabledCheckbox.isSelected;
-    let t =
+    let isKick =
       this.actionDropdown.selection ===
       RaidProtectionSettingsView.ACTION_VALUES.indexOf(RaidProtectionSettingsData.ACTION_KICK);
     WindowUtils.disableSection(this.protectionControls, !isSelected);
-    WindowUtils.disableSection(this.banDurationSection, !isSelected || t);
+    WindowUtils.disableSection(this.banDurationSection, !isSelected || isKick);
     WindowUtils.disableSection(this.guardControls, !isSelected || !this.guardEnabledCheckbox.isSelected);
     WindowUtils.disableSection(this.saveButton, this._saveOutstanding);
   }
-  setChecked(unknownICoreWindowComponents2, t) {
-    if (t) {
+  setChecked(unknownICoreWindowComponents2, checked) {
+    if (checked) {
       unknownICoreWindowComponents2.select();
     } else {
       unknownICoreWindowComponents2.unselect();
@@ -166,9 +166,9 @@ var RaidProtectionSettingsView = class RaidProtectionSettingsView {
     if (!this._disposed) {
       this._disposed = true;
       if (this._window) {
-        for (let e of this.controls) {
-          e.removeEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onControlChanged);
-          e.removeEventListener(WindowEvent.WINDOW_EVENT_UNSELECTED, this.onControlChanged);
+        for (let control of this.controls) {
+          control.removeEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onControlChanged);
+          control.removeEventListener(WindowEvent.WINDOW_EVENT_UNSELECTED, this.onControlChanged);
         }
         this.saveButton.removeEventListener(WindowMouseEvent.CLICK, this.onSave);
         this.cancelButton.removeEventListener(WindowMouseEvent.CLICK, this.onCancelClicked);

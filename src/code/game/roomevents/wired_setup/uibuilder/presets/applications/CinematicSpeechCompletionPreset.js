@@ -7,12 +7,12 @@ var CinematicSpeechCompletionPreset = class extends WiredUIPreset {
   _operationDropdown;
   _r16b76f2246ad53;
   _r090ab6fe661829;
-  setupPreset(e) {
+  setupPreset(targets) {
     let presetManager = this._presetManager;
     let textParam = new TextParam(TextParam.MODE_MULTILINE);
     textParam.textColor = this._presetWiredStyle.softTextColor;
     this._variable = presetManager.createVariablePicker(
-      (a) => a.variableTarget === WiredInputSourcePicker.USER_SOURCE && a.canWriteValue,
+      (variable) => variable.variableTarget === WiredInputSourcePicker.USER_SOURCE && variable.canWriteValue,
     );
     this._operationDropdown = presetManager.createDropdown(
       new DropdownParam(
@@ -25,7 +25,7 @@ var CinematicSpeechCompletionPreset = class extends WiredUIPreset {
     );
     this._r16b76f2246ad53 = presetManager.createValueOrVariableSection(
       2,
-      e,
+      targets,
       this.l("variables.reference_value"),
       -2147483648,
       2147483647,
@@ -34,7 +34,7 @@ var CinematicSpeechCompletionPreset = class extends WiredUIPreset {
     );
     this._r090ab6fe661829 = presetManager.createCheckboxGroup(
       ["next", "timeout", "replaced", "wired", "speaker_left"].map(
-        (a, s) => new CheckboxOptionParam(this.l(`cinematic.speech.completion.${a}`), s),
+        (key, index) => new CheckboxOptionParam(this.l(`cinematic.speech.completion.${key}`), index),
       ),
     );
     this._content = presetManager.createSimpleListView(true, [
@@ -48,17 +48,17 @@ var CinematicSpeechCompletionPreset = class extends WiredUIPreset {
       this._r090ab6fe661829,
     ]);
   }
-  init(e) {
-    this._variable.init(e.wiredContext.roomVariablesList, e.variableIds[0], WiredInputSourcePicker.USER_SOURCE);
+  init(event) {
+    this._variable.init(event.wiredContext.roomVariablesList, event.variableIds[0], WiredInputSourcePicker.USER_SOURCE);
     this._r16b76f2246ad53.init(
-      e.wiredContext.roomVariablesList,
-      e.variableIds[1],
-      e.getInt(9),
-      e.getInt(7),
-      e.getInt(8),
+      event.wiredContext.roomVariablesList,
+      event.variableIds[1],
+      event.getInt(9),
+      event.getInt(7),
+      event.getInt(8),
     );
-    this._operationDropdown.selectedId = e.getInt(6);
-    this._r090ab6fe661829.mask = e.getInt(11);
+    this._operationDropdown.selectedId = event.getInt(6);
+    this._r090ab6fe661829.mask = event.getInt(11);
     this._rb5e838e0927ee1();
   }
   onEditInitialized() {
@@ -96,8 +96,8 @@ var CinematicSpeechCompletionPreset = class extends WiredUIPreset {
   get childPresets() {
     return [this._content];
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._content.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._content.resizeToWidth(width);
   }
 };

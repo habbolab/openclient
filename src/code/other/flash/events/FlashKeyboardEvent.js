@@ -1,8 +1,8 @@
 var FlashKeyboardEvent = class extends FlashEvent {
   constructor(
-    t = "",
-    r = false,
-    a = false,
+    type = "",
+    bubbles = false,
+    cancelable = false,
     charCode = 0,
     keyCode = 0,
     keyLocation = 0,
@@ -12,7 +12,7 @@ var FlashKeyboardEvent = class extends FlashEvent {
     commandKey = false,
     shortcutModifierKey = false,
   ) {
-    super(t, r, a);
+    super(type, bubbles, cancelable);
     this.charCode = charCode;
     this.keyCode = keyCode;
     this.keyLocation = keyLocation;

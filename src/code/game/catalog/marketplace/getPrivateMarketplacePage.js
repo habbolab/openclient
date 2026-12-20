@@ -1,4 +1,4 @@
-function getPrivateMarketplacePage(i) {
-  return privateMarketplacePages.find((e) => e.pageId === i);
+function getPrivateMarketplacePage(pageId) {
+  return privateMarketplacePages.find((page) => page.pageId === pageId);
 }
 __name(getPrivateMarketplacePage, "getPrivateMarketplacePage");

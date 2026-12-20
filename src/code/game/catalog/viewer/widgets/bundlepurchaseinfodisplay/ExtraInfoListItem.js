@@ -1,7 +1,7 @@
 var ExtraInfoListItem = class ExtraInfoListItem {
-  constructor(widget, t, data, alignment = ExtraInfoListItem.ALIGN_TOP, alwaysOnTop = false) {
+  constructor(widget, itemId, data, alignment = ExtraInfoListItem.ALIGN_TOP, alwaysOnTop = false) {
     this._widget = widget;
-    this._id = t;
+    this._id = itemId;
     this._data = data;
     this._alignment = alignment;
     this._alwaysOnTop = alwaysOnTop;
@@ -26,8 +26,8 @@ var ExtraInfoListItem = class ExtraInfoListItem {
   get id() {
     return this._id;
   }
-  set id(e) {
-    this._id = e;
+  set id(itemId) {
+    this._id = itemId;
   }
   get data() {
     return this._data;

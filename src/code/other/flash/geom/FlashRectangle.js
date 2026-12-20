@@ -1,7 +1,7 @@
 var FlashRectangle = class FlashRectangle {
-  constructor(e = 0, t = 0, width = 0, height = 0) {
-    this.x = e;
-    this.y = t;
+  constructor(x = 0, y = 0, width = 0, height = 0) {
+    this.x = x;
+    this.y = y;
     this.width = width;
     this.height = height;
   }
@@ -11,76 +11,83 @@ var FlashRectangle = class FlashRectangle {
   get left() {
     return this.x;
   }
-  set left(e) {
-    this.width += this.x - e;
-    this.x = e;
+  set left(value) {
+    this.width += this.x - value;
+    this.x = value;
   }
   get top() {
     return this.y;
   }
-  set top(e) {
-    this.height += this.y - e;
-    this.y = e;
+  set top(value) {
+    this.height += this.y - value;
+    this.y = value;
   }
   get right() {
     return this.x + this.width;
   }
-  set right(e) {
-    this.width = e - this.x;
+  set right(value) {
+    this.width = value - this.x;
   }
   get bottom() {
     return this.y + this.height;
   }
-  set bottom(e) {
-    this.height = e - this.y;
+  set bottom(value) {
+    this.height = value - this.y;
   }
   get topLeft() {
     return new FlashPoint(this.left, this.top);
   }
-  set topLeft(e) {
-    this.x = e.x;
-    this.y = e.y;
+  set topLeft(point) {
+    this.x = point.x;
+    this.y = point.y;
   }
   clone() {
     return new FlashRectangle(this.x, this.y, this.width, this.height);
   }
-  equals(e) {
-    return this.x === e.x && this.y === e.y && this.width === e.width && this.height === e.height;
+  equals(other) {
+    return this.x === other.x && this.y === other.y && this.width === other.width && this.height === other.height;
   }
-  contains(e, t) {
-    return e >= this.left && e < this.right && t >= this.top && t < this.bottom;
+  contains(x, y) {
+    return x >= this.left && x < this.right && y >= this.top && y < this.bottom;
   }
-  containsPoint(e) {
-    return this.contains(e.x, e.y);
+  containsPoint(point) {
+    return this.contains(point.x, point.y);
   }
-  offset(e, t) {
-    this.x += e;
-    this.y += t;
+  offset(deltaX, deltaY) {
+    this.x += deltaX;
+    this.y += deltaY;
   }
-  inflate(e, t) {
-    this.x -= e;
-    this.y -= t;
-    this.width += e * 2;
-    this.height += t * 2;
+  inflate(deltaX, deltaY) {
+    this.x -= deltaX;
+    this.y -= deltaY;
+    this.width += deltaX * 2;
+    this.height += deltaY * 2;
   }
-  intersection(e) {
-    let t = Math.max(this.left, e.left);
-    let r = Math.max(this.top, e.top);
-    let a = Math.min(this.right, e.right);
-    let s = Math.min(this.bottom, e.bottom);
-    return a <= t || s <= r ? new FlashRectangle() : new FlashRectangle(t, r, a - t, s - r);
+  intersection(other) {
+    let left = Math.max(this.left, other.left);
+    let top = Math.max(this.top, other.top);
+    let right = Math.min(this.right, other.right);
+    let bottom = Math.min(this.bottom, other.bottom);
+    return right <= left || bottom <= top
+      ? new FlashRectangle()
+      : new FlashRectangle(left, top, right - left, bottom - top);
   }
-  union(e) {
-    if (this.isEmpty()) return e.clone();
-    if (e.isEmpty()) return this.clone();
-    let t = Math.min(this.left, e.left);
-    let r = Math.min(this.top, e.top);
-    let a = Math.max(this.right, e.right);
-    let s = Math.max(this.bottom, e.bottom);
-    return new FlashRectangle(t, r, a - t, s - r);
+  union(other) {
+    if (this.isEmpty()) return other.clone();
+    if (other.isEmpty()) return this.clone();
+    let left = Math.min(this.left, other.left);
+    let top = Math.min(this.top, other.top);
+    let right = Math.max(this.right, other.right);
+    let bottom = Math.max(this.bottom, other.bottom);
+    return new FlashRectangle(left, top, right - left, bottom - top);
   }
-  intersects(e) {
-    return !(this.right <= e.left || this.left >= e.right || this.bottom <= e.top || this.top >= e.bottom);
+  intersects(other) {
+    return !(
+      this.right <= other.left ||
+      this.left >= other.right ||
+      this.bottom <= other.top ||
+      this.top >= other.bottom
+    );
   }
   isEmpty() {
     return this.width <= 0 || this.height <= 0;

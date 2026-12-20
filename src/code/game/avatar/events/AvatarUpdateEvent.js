@@ -4,8 +4,8 @@ var AvatarUpdateEvent = class AvatarUpdateEvent extends FlashEvent {
   }
   static AVATAR_FIGURE_UPDATED = "AVATAR_FIGURE_UPDATED";
   _figure;
-  constructor(figure, t = false, r = false) {
-    super(AvatarUpdateEvent.AVATAR_FIGURE_UPDATED, t, r);
+  constructor(figure, bubbles = false, cancelable = false) {
+    super(AvatarUpdateEvent.AVATAR_FIGURE_UPDATED, bubbles, cancelable);
     this._figure = figure;
   }
   get figure() {

@@ -2,8 +2,8 @@ var EffectsView = class extends CategoryBaseView {
   static {
     __name(this, "EffectsView");
   }
-  constructor(e) {
-    super(e);
+  constructor(model) {
+    super(model);
   }
   init() {
     if (this._window == null) {
@@ -22,22 +22,22 @@ var EffectsView = class extends CategoryBaseView {
     this.updateGridView(this._currentCategoryId);
     this._model?.selectPart(this._currentCategoryId, -1);
   }
-  switchCategory(e) {
+  switchCategory(categoryId) {
     if (!(this._window == null || this._window.disposed)) {
-      this._currentCategoryId = e === "" ? this._currentCategoryId : e;
+      this._currentCategoryId = categoryId === "" ? this._currentCategoryId : categoryId;
       if (!this._isInitialized) {
         this.init();
       }
       this.updateGridView(this._currentCategoryId);
     }
   }
-  updateSelectionVisual(e, t, r) {
-    this._model?.controller.view.effectsGridView?.updateSelection_(t, r);
+  updateSelectionVisual(categoryId, gridIndex, isSelected) {
+    this._model?.controller.view.effectsGridView?.updateSelection_(gridIndex, isSelected);
   }
-  getGridIndex(e) {
-    return this._model?.controller.view.effectsGridView?.getGridIndex(e) ?? -1;
+  getGridIndex(effectType) {
+    return this._model?.controller.view.effectsGridView?.getGridIndex(effectType) ?? -1;
   }
-  updateGridView(e) {
-    this._model?.controller.view.effectsGridView.initFromList(this._model, e);
+  updateGridView(categoryId) {
+    this._model?.controller.view.effectsGridView.initFromList(this._model, categoryId);
   }
 };

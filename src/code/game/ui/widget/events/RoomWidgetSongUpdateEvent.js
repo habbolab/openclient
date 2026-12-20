@@ -1,6 +1,6 @@
 var RoomWidgetSongUpdateEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, songId, songName, songAuthor, o = false, d = false) {
-    super(t, o, d);
+  constructor(type, songId, songName, songAuthor, bubbles = false, cancelable = false) {
+    super(type, bubbles, cancelable);
     this.songId = songId;
     this.songName = songName;
     this.songAuthor = songAuthor;

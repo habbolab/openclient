@@ -1,6 +1,6 @@
 var UnseenAchievementsCountUpdateEvent = class UnseenAchievementsCountUpdateEvent extends FlashEvent {
-  constructor(count, r = false, a = false) {
-    super(UnseenAchievementsCountUpdateEvent.TYPE, r, a);
+  constructor(count, bubbles = false, cancelable = false) {
+    super(UnseenAchievementsCountUpdateEvent.TYPE, bubbles, cancelable);
     this._count = count;
   }
   static {

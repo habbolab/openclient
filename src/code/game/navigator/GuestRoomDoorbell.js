@@ -8,7 +8,7 @@ var GuestRoomDoorbell = class {
   _window = null;
   _roomData = null;
   _isWaitingAtDoor = false;
-  show(roomData, t = null, isWaitingAtDoor = false) {
+  show(roomData, position = null, isWaitingAtDoor = false) {
     if (
       roomData == null ||
       ((this._roomData = roomData),
@@ -17,9 +17,9 @@ var GuestRoomDoorbell = class {
       this._window == null)
     )
       return;
-    if (t != null) {
-      t.offset(-(this._window.width / 2), -(this._window.height / 2));
-      this._window.setGlobalPosition(t);
+    if (position != null) {
+      position.offset(-(this._window.width / 2), -(this._window.height / 2));
+      this._window.setGlobalPosition(position);
     }
     this._window.visible = true;
     this._window.activate();
@@ -61,10 +61,10 @@ var GuestRoomDoorbell = class {
       this._window.visible = false;
     }
   }
-  showButton(e, t) {
-    let childByName = this._window?.findChildByName(e);
+  showButton(name, visible) {
+    let childByName = this._window?.findChildByName(name);
     if (childByName != null) {
-      childByName.visible = t;
+      childByName.visible = visible;
     }
   }
   createWindow() {
@@ -79,19 +79,19 @@ var GuestRoomDoorbell = class {
     childByName2?.addEventListener(WindowMouseEvent.CLICK, this.close);
     childByTag?.addEventListener(WindowMouseEvent.CLICK, this.close);
   }
-  setText(e, t) {
-    let childByName = this._window?.findChildByName(e);
+  setText(name, text) {
+    let childByName = this._window?.findChildByName(name);
     if (childByName != null) {
-      childByName.caption = t;
+      childByName.caption = text;
     }
   }
-  ringDoorbell = __name((e) => {
+  ringDoorbell = __name((event) => {
     if (this._roomData != null) {
       this._navigator?.goToRoom(this._roomData.flatId, true);
       this.hide();
     }
   }, "ringDoorbell");
-  close = __name((e) => {
+  close = __name((event) => {
     if (this._window != null) {
       if (this._isWaitingAtDoor) {
         this._navigator?.send(new QuitMessageComposer());

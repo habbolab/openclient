@@ -1,9 +1,9 @@
 var LevelProgressPathSample = class LevelProgressPathSample {
-  constructor(e, t, isMaxed, a) {
+  constructor(level, progress, isMaxed, maxLevel) {
     this.isMaxed = isMaxed;
-    this.level = LevelProgressPathSample.normalizeLevel(e);
-    this.progress = LevelProgressPathSample.normalizeProgress(t);
-    this.maxLevel = LevelProgressPathSample.normalizeMaxLevel(a);
+    this.level = LevelProgressPathSample.normalizeLevel(level);
+    this.progress = LevelProgressPathSample.normalizeProgress(progress);
+    this.maxLevel = LevelProgressPathSample.normalizeMaxLevel(maxLevel);
   }
   static {
     __name(this, "LevelProgressPathSample");
@@ -19,14 +19,14 @@ var LevelProgressPathSample = class LevelProgressPathSample {
       levelProgressPathSample.maxLevel,
     );
   }
-  static normalizeLevel(e) {
-    return !Number.isFinite(e) || e < 0 ? 0 : e | 0;
+  static normalizeLevel(level) {
+    return !Number.isFinite(level) || level < 0 ? 0 : level | 0;
   }
-  static normalizeProgress(e) {
-    return Number.isFinite(e) ? Math.max(0, Math.min(1, e)) : 0;
+  static normalizeProgress(progress) {
+    return Number.isFinite(progress) ? Math.max(0, Math.min(1, progress)) : 0;
   }
-  static normalizeMaxLevel(e) {
-    let t = Number(e);
-    return e == null || !Number.isFinite(t) || t < 0 ? null : t | 0;
+  static normalizeMaxLevel(maxLevel) {
+    let numericMaxLevel = Number(maxLevel);
+    return maxLevel == null || !Number.isFinite(numericMaxLevel) || numericMaxLevel < 0 ? null : numericMaxLevel | 0;
   }
 };

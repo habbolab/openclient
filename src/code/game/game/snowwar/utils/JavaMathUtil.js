@@ -2,7 +2,7 @@ var JavaMathUtil = class {
   static {
     __name(this, "JavaMathUtil");
   }
-  static javaDiv(e) {
-    return e >= 0 ? Math.floor(e) : Math.ceil(e);
+  static javaDiv(value) {
+    return value >= 0 ? Math.floor(value) : Math.ceil(value);
   }
 };

@@ -2,8 +2,8 @@ var HitchNameChangeDialog = class extends NameChangeDialog {
   static {
     __name(this, "HitchNameChangeDialog");
   }
-  constructor(onBoardingHcFlow, sprite, r) {
-    super(onBoardingHcFlow, sprite, r);
+  constructor(onBoardingHcFlow, sprite, dialogWidth) {
+    super(onBoardingHcFlow, sprite, dialogWidth);
   }
   init() {
     this._style = LoaderUI.STYLE_HITCH;
@@ -14,9 +14,9 @@ var HitchNameChangeDialog = class extends NameChangeDialog {
       this._style,
     );
     this._container?.addChild(this._dialogFrame);
-    let e = 330;
+    let inputWidth = 330;
     let flashSprite = new FlashSprite();
-    this._inputFieldBackground = NineSplitSprite.INPUT_FIELD_HITCH.render(e, 31);
+    this._inputFieldBackground = NineSplitSprite.INPUT_FIELD_HITCH.render(inputWidth, 31);
     flashSprite.addChild(this._inputFieldBackground);
     this._dialogFrame.addChild(flashSprite);
     let textField = LoaderUI.createTextField(
@@ -37,8 +37,8 @@ var HitchNameChangeDialog = class extends NameChangeDialog {
       false,
       true,
     );
-    textField.width = e - 32;
-    textField2.width = e - 32;
+    textField.width = inputWidth - 32;
+    textField2.width = inputWidth - 32;
     this._errorContainer = new FlashSprite();
     let balloon = LoaderUI.createBalloon(295, 230, 45, false, 995918, "down");
     balloon.y = 90;

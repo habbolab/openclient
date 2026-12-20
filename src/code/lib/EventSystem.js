@@ -39,11 +39,11 @@ var initEventSystem = __esm(() => {
       this.features = new Proxy(
         { ...EventSystem.defaultEventFeatures },
         {
-          set: __name((t, r, a) => {
-            if (r === "globalMove") {
-              this.rootBoundary.enableGlobalMoveEvents = a;
+          set: __name((target, key, value) => {
+            if (key === "globalMove") {
+              this.rootBoundary.enableGlobalMoveEvents = value;
             }
-            t[r] = a;
+            target[key] = value;
             return true;
           }, "set"),
         },
@@ -58,12 +58,12 @@ var initEventSystem = __esm(() => {
     static get defaultEventMode() {
       return this._defaultEventMode;
     }
-    init(e) {
+    init(options) {
       let { canvas: renderer, resolution: renderer2 } = this.renderer;
       this.setTargetElement(renderer);
       this.resolution = renderer2;
-      EventSystem._defaultEventMode = e.eventMode ?? "passive";
-      Object.assign(this.features, e.eventFeatures ?? {});
+      EventSystem._defaultEventMode = options.eventMode ?? "passive";
+      Object.assign(this.features, options.eventFeatures ?? {});
       this.rootBoundary.enableGlobalMoveEvents = this.features.globalMove;
     }
     resolutionChange(resolution) {
@@ -79,31 +79,31 @@ var initEventSystem = __esm(() => {
       if (!currentCursor) {
         currentCursor = "default";
       }
-      let t = true;
+      let canUseDom = true;
       if (globalThis.OffscreenCanvas && this.domElement instanceof OffscreenCanvas) {
-        t = false;
+        canUseDom = false;
       }
       if (this._currentCursor === currentCursor) return;
       this._currentCursor = currentCursor;
-      let r = this.cursorStyles[currentCursor];
-      if (r)
-        switch (typeof r) {
+      let cursorStyle = this.cursorStyles[currentCursor];
+      if (cursorStyle)
+        switch (typeof cursorStyle) {
           case "string":
-            if (t) {
-              this.domElement.style.cursor = r;
+            if (canUseDom) {
+              this.domElement.style.cursor = cursorStyle;
             }
             break;
           case "function":
-            r(currentCursor);
+            cursorStyle(currentCursor);
             break;
           case "object":
-            if (t) {
-              Object.assign(this.domElement.style, r);
+            if (canUseDom) {
+              Object.assign(this.domElement.style, cursorStyle);
             }
             break;
         }
       else if (
-        t &&
+        canUseDom &&
         typeof currentCursor == "string" &&
         !Object.prototype.hasOwnProperty.call(this.cursorStyles, currentCursor)
       ) {
@@ -113,72 +113,76 @@ var initEventSystem = __esm(() => {
     get pointer() {
       return this._rootPointerEvent;
     }
-    _onPointerDown(e) {
+    _onPointerDown(nativeEvent) {
       if (!this.features.click) return;
       this.rootBoundary.rootTarget = this.renderer.lastObjectRendered;
-      let t = this._normalizeToPointerData(e);
-      if (this.autoPreventDefault && t[0].isNormalized && (e.cancelable || !("cancelable" in e))) {
-        e.preventDefault();
+      let events = this._normalizeToPointerData(nativeEvent);
+      if (
+        this.autoPreventDefault &&
+        events[0].isNormalized &&
+        (nativeEvent.cancelable || !("cancelable" in nativeEvent))
+      ) {
+        nativeEvent.preventDefault();
       }
-      for (let i = 0, length = t.length; i < length; i++) {
-        let s = t[i];
-        let o = this._bootstrapEvent(this._rootPointerEvent, s);
-        this.rootBoundary.mapEvent(o);
+      for (let i = 0, length = events.length; i < length; i++) {
+        let pointerData = events[i];
+        let rootEvent = this._bootstrapEvent(this._rootPointerEvent, pointerData);
+        this.rootBoundary.mapEvent(rootEvent);
       }
       this.setCursor(this.rootBoundary.cursor);
     }
-    _onPointerMove(e) {
+    _onPointerMove(nativeEvent) {
       if (!this.features.move) return;
       this.rootBoundary.rootTarget = this.renderer.lastObjectRendered;
       EventsTicker.pointerMoved();
-      let t = this._normalizeToPointerData(e);
-      for (let i = 0, length = t.length; i < length; i++) {
-        let s = this._bootstrapEvent(this._rootPointerEvent, t[i]);
-        this.rootBoundary.mapEvent(s);
+      let events = this._normalizeToPointerData(nativeEvent);
+      for (let i = 0, length = events.length; i < length; i++) {
+        let rootEvent = this._bootstrapEvent(this._rootPointerEvent, events[i]);
+        this.rootBoundary.mapEvent(rootEvent);
       }
       this.setCursor(this.rootBoundary.cursor);
     }
-    _onPointerUp(e) {
+    _onPointerUp(nativeEvent) {
       if (!this.features.click) return;
       this.rootBoundary.rootTarget = this.renderer.lastObjectRendered;
-      let t = e.target;
-      if (e.composedPath && e.composedPath().length > 0) {
-        t = e.composedPath()[0];
+      let target = nativeEvent.target;
+      if (nativeEvent.composedPath && nativeEvent.composedPath().length > 0) {
+        target = nativeEvent.composedPath()[0];
       }
-      let r = t !== this.domElement ? "outside" : "";
-      let a = this._normalizeToPointerData(e);
-      for (let i = 0, length = a.length; i < length; i++) {
-        let d = this._bootstrapEvent(this._rootPointerEvent, a[i]);
-        d.type += r;
-        this.rootBoundary.mapEvent(d);
-      }
-      this.setCursor(this.rootBoundary.cursor);
-    }
-    _onPointerOverOut(e) {
-      if (!this.features.click) return;
-      this.rootBoundary.rootTarget = this.renderer.lastObjectRendered;
-      let t = this._normalizeToPointerData(e);
-      for (let i = 0, length = t.length; i < length; i++) {
-        let s = this._bootstrapEvent(this._rootPointerEvent, t[i]);
-        this.rootBoundary.mapEvent(s);
+      let outsideSuffix = target !== this.domElement ? "outside" : "";
+      let events = this._normalizeToPointerData(nativeEvent);
+      for (let i = 0, length = events.length; i < length; i++) {
+        let rootEvent = this._bootstrapEvent(this._rootPointerEvent, events[i]);
+        rootEvent.type += outsideSuffix;
+        this.rootBoundary.mapEvent(rootEvent);
       }
       this.setCursor(this.rootBoundary.cursor);
     }
-    _onContextMenu(e) {
+    _onPointerOverOut(nativeEvent) {
       if (!this.features.click) return;
       this.rootBoundary.rootTarget = this.renderer.lastObjectRendered;
-      let t = this._normalizeToPointerData(e);
-      for (let i = 0, length = t.length; i < length; i++) {
-        let s = this._bootstrapEvent(this._rootContextMenuEvent, t[i]);
-        this.rootBoundary.mapEvent(s);
+      let events = this._normalizeToPointerData(nativeEvent);
+      for (let i = 0, length = events.length; i < length; i++) {
+        let rootEvent = this._bootstrapEvent(this._rootPointerEvent, events[i]);
+        this.rootBoundary.mapEvent(rootEvent);
+      }
+      this.setCursor(this.rootBoundary.cursor);
+    }
+    _onContextMenu(nativeEvent) {
+      if (!this.features.click) return;
+      this.rootBoundary.rootTarget = this.renderer.lastObjectRendered;
+      let events = this._normalizeToPointerData(nativeEvent);
+      for (let i = 0, length = events.length; i < length; i++) {
+        let rootEvent = this._bootstrapEvent(this._rootContextMenuEvent, events[i]);
+        this.rootBoundary.mapEvent(rootEvent);
       }
       this.setCursor(this.rootBoundary.cursor);
     }
     onWheel(event) {
       if (!this.features.wheel) return;
-      let t = this.normalizeWheelEvent(event);
+      let rootEvent = this.normalizeWheelEvent(event);
       this.rootBoundary.rootTarget = this.renderer.lastObjectRendered;
-      this.rootBoundary.mapEvent(t);
+      this.rootBoundary.mapEvent(rootEvent);
     }
     setTargetElement(domElement) {
       this._removeEvents();
@@ -259,170 +263,170 @@ var initEventSystem = __esm(() => {
       this.domElement = null;
       this._eventsAdded = false;
     }
-    mapPositionToPoint(e, t, r) {
-      let a = this.domElement.isConnected
+    mapPositionToPoint(point, clientX, clientY) {
+      let rect = this.domElement.isConnected
         ? this.domElement.getBoundingClientRect()
         : { x: 0, y: 0, width: this.domElement.width, height: this.domElement.height, left: 0, top: 0 };
-      let s = 1 / this.resolution;
-      e.x = (t - a.left) * (this.domElement.width / a.width) * s;
-      e.y = (r - a.top) * (this.domElement.height / a.height) * s;
+      let scale = 1 / this.resolution;
+      point.x = (clientX - rect.left) * (this.domElement.width / rect.width) * scale;
+      point.y = (clientY - rect.top) * (this.domElement.height / rect.height) * scale;
     }
-    _normalizeToPointerData(e) {
-      let t = [];
-      if (this.supportsTouchEvents && e instanceof TouchEvent)
-        for (let i = 0, length = e.changedTouches.length; i < length; i++) {
-          let s = e.changedTouches[i];
-          if (typeof s.button > "u") {
-            s.button = 0;
+    _normalizeToPointerData(event) {
+      let normalized = [];
+      if (this.supportsTouchEvents && event instanceof TouchEvent)
+        for (let i = 0, length = event.changedTouches.length; i < length; i++) {
+          let touch = event.changedTouches[i];
+          if (typeof touch.button > "u") {
+            touch.button = 0;
           }
-          if (typeof s.buttons > "u") {
-            s.buttons = 1;
+          if (typeof touch.buttons > "u") {
+            touch.buttons = 1;
           }
-          if (typeof s.isPrimary > "u") {
-            s.isPrimary = e.touches.length === 1 && e.type === "touchstart";
+          if (typeof touch.isPrimary > "u") {
+            touch.isPrimary = event.touches.length === 1 && event.type === "touchstart";
           }
-          if (typeof s.width > "u") {
-            s.width = s.radiusX || 1;
+          if (typeof touch.width > "u") {
+            touch.width = touch.radiusX || 1;
           }
-          if (typeof s.height > "u") {
-            s.height = s.radiusY || 1;
+          if (typeof touch.height > "u") {
+            touch.height = touch.radiusY || 1;
           }
-          if (typeof s.tiltX > "u") {
-            s.tiltX = 0;
+          if (typeof touch.tiltX > "u") {
+            touch.tiltX = 0;
           }
-          if (typeof s.tiltY > "u") {
-            s.tiltY = 0;
+          if (typeof touch.tiltY > "u") {
+            touch.tiltY = 0;
           }
-          if (typeof s.pointerType > "u") {
-            s.pointerType = "touch";
+          if (typeof touch.pointerType > "u") {
+            touch.pointerType = "touch";
           }
-          if (typeof s.pointerId > "u") {
-            s.pointerId = s.identifier || 0;
+          if (typeof touch.pointerId > "u") {
+            touch.pointerId = touch.identifier || 0;
           }
-          if (typeof s.pressure > "u") {
-            s.pressure = s.force || 0.5;
+          if (typeof touch.pressure > "u") {
+            touch.pressure = touch.force || 0.5;
           }
-          if (typeof s.twist > "u") {
-            s.twist = 0;
+          if (typeof touch.twist > "u") {
+            touch.twist = 0;
           }
-          if (typeof s.tangentialPressure > "u") {
-            s.tangentialPressure = 0;
+          if (typeof touch.tangentialPressure > "u") {
+            touch.tangentialPressure = 0;
           }
-          if (typeof s.layerX > "u") {
-            s.layerX = s.offsetX = s.clientX;
+          if (typeof touch.layerX > "u") {
+            touch.layerX = touch.offsetX = touch.clientX;
           }
-          if (typeof s.layerY > "u") {
-            s.layerY = s.offsetY = s.clientY;
+          if (typeof touch.layerY > "u") {
+            touch.layerY = touch.offsetY = touch.clientY;
           }
-          s.isNormalized = true;
-          s.type = e.type;
-          s.altKey ?? (s.altKey = e.altKey);
-          s.ctrlKey ?? (s.ctrlKey = e.ctrlKey);
-          s.metaKey ?? (s.metaKey = e.metaKey);
-          s.shiftKey ?? (s.shiftKey = e.shiftKey);
-          t.push(s);
+          touch.isNormalized = true;
+          touch.type = event.type;
+          touch.altKey ?? (touch.altKey = event.altKey);
+          touch.ctrlKey ?? (touch.ctrlKey = event.ctrlKey);
+          touch.metaKey ?? (touch.metaKey = event.metaKey);
+          touch.shiftKey ?? (touch.shiftKey = event.shiftKey);
+          normalized.push(touch);
         }
       else if (
         !globalThis.MouseEvent ||
-        (e instanceof MouseEvent && (!this.supportsPointerEvents || !(e instanceof globalThis.PointerEvent)))
+        (event instanceof MouseEvent && (!this.supportsPointerEvents || !(event instanceof globalThis.PointerEvent)))
       ) {
-        let r = e;
-        if (typeof r.isPrimary > "u") {
-          r.isPrimary = true;
+        let mouseEvent = event;
+        if (typeof mouseEvent.isPrimary > "u") {
+          mouseEvent.isPrimary = true;
         }
-        if (typeof r.width > "u") {
-          r.width = 1;
+        if (typeof mouseEvent.width > "u") {
+          mouseEvent.width = 1;
         }
-        if (typeof r.height > "u") {
-          r.height = 1;
+        if (typeof mouseEvent.height > "u") {
+          mouseEvent.height = 1;
         }
-        if (typeof r.tiltX > "u") {
-          r.tiltX = 0;
+        if (typeof mouseEvent.tiltX > "u") {
+          mouseEvent.tiltX = 0;
         }
-        if (typeof r.tiltY > "u") {
-          r.tiltY = 0;
+        if (typeof mouseEvent.tiltY > "u") {
+          mouseEvent.tiltY = 0;
         }
-        if (typeof r.pointerType > "u") {
-          r.pointerType = "mouse";
+        if (typeof mouseEvent.pointerType > "u") {
+          mouseEvent.pointerType = "mouse";
         }
-        if (typeof r.pointerId > "u") {
-          r.pointerId = MOUSE_POINTER_ID;
+        if (typeof mouseEvent.pointerId > "u") {
+          mouseEvent.pointerId = MOUSE_POINTER_ID;
         }
-        if (typeof r.pressure > "u") {
-          r.pressure = 0.5;
+        if (typeof mouseEvent.pressure > "u") {
+          mouseEvent.pressure = 0.5;
         }
-        if (typeof r.twist > "u") {
-          r.twist = 0;
+        if (typeof mouseEvent.twist > "u") {
+          mouseEvent.twist = 0;
         }
-        if (typeof r.tangentialPressure > "u") {
-          r.tangentialPressure = 0;
+        if (typeof mouseEvent.tangentialPressure > "u") {
+          mouseEvent.tangentialPressure = 0;
         }
-        r.isNormalized = true;
-        t.push(r);
-      } else t.push(e);
-      return t;
+        mouseEvent.isNormalized = true;
+        normalized.push(mouseEvent);
+      } else normalized.push(event);
+      return normalized;
     }
-    normalizeWheelEvent(e) {
+    normalizeWheelEvent(nativeEvent) {
       let rootWheelEvent = this._rootWheelEvent;
-      this._transferMouseData(rootWheelEvent, e);
-      rootWheelEvent.deltaX = e.deltaX;
-      rootWheelEvent.deltaY = e.deltaY;
-      rootWheelEvent.deltaZ = e.deltaZ;
-      rootWheelEvent.deltaMode = e.deltaMode;
-      this.mapPositionToPoint(rootWheelEvent.screen, e.clientX, e.clientY);
+      this._transferMouseData(rootWheelEvent, nativeEvent);
+      rootWheelEvent.deltaX = nativeEvent.deltaX;
+      rootWheelEvent.deltaY = nativeEvent.deltaY;
+      rootWheelEvent.deltaZ = nativeEvent.deltaZ;
+      rootWheelEvent.deltaMode = nativeEvent.deltaMode;
+      this.mapPositionToPoint(rootWheelEvent.screen, nativeEvent.clientX, nativeEvent.clientY);
       rootWheelEvent.global.copyFrom(rootWheelEvent.screen);
       rootWheelEvent.offset.copyFrom(rootWheelEvent.screen);
-      rootWheelEvent.nativeEvent = e;
-      rootWheelEvent.type = e.type;
+      rootWheelEvent.nativeEvent = nativeEvent;
+      rootWheelEvent.type = nativeEvent.type;
       return rootWheelEvent;
     }
-    _bootstrapEvent(e, t) {
-      e.originalEvent = null;
-      e.nativeEvent = t;
-      e.pointerId = t.pointerId;
-      e.width = t.width;
-      e.height = t.height;
-      e.isPrimary = t.isPrimary;
-      e.pointerType = t.pointerType;
-      e.pressure = t.pressure;
-      e.tangentialPressure = t.tangentialPressure;
-      e.tiltX = t.tiltX;
-      e.tiltY = t.tiltY;
-      e.twist = t.twist;
-      this._transferMouseData(e, t);
-      this.mapPositionToPoint(e.screen, t.clientX, t.clientY);
-      e.global.copyFrom(e.screen);
-      e.offset.copyFrom(e.screen);
-      e.isTrusted = t.isTrusted;
-      if (e.type === "pointerleave") {
-        e.type = "pointerout";
+    _bootstrapEvent(rootEvent, nativeEvent) {
+      rootEvent.originalEvent = null;
+      rootEvent.nativeEvent = nativeEvent;
+      rootEvent.pointerId = nativeEvent.pointerId;
+      rootEvent.width = nativeEvent.width;
+      rootEvent.height = nativeEvent.height;
+      rootEvent.isPrimary = nativeEvent.isPrimary;
+      rootEvent.pointerType = nativeEvent.pointerType;
+      rootEvent.pressure = nativeEvent.pressure;
+      rootEvent.tangentialPressure = nativeEvent.tangentialPressure;
+      rootEvent.tiltX = nativeEvent.tiltX;
+      rootEvent.tiltY = nativeEvent.tiltY;
+      rootEvent.twist = nativeEvent.twist;
+      this._transferMouseData(rootEvent, nativeEvent);
+      this.mapPositionToPoint(rootEvent.screen, nativeEvent.clientX, nativeEvent.clientY);
+      rootEvent.global.copyFrom(rootEvent.screen);
+      rootEvent.offset.copyFrom(rootEvent.screen);
+      rootEvent.isTrusted = nativeEvent.isTrusted;
+      if (rootEvent.type === "pointerleave") {
+        rootEvent.type = "pointerout";
       }
-      if (e.type.startsWith("mouse")) {
-        e.type = e.type.replace("mouse", "pointer");
+      if (rootEvent.type.startsWith("mouse")) {
+        rootEvent.type = rootEvent.type.replace("mouse", "pointer");
       }
-      if (e.type.startsWith("touch")) {
-        e.type = TOUCH_TO_POINTER[e.type] || e.type;
+      if (rootEvent.type.startsWith("touch")) {
+        rootEvent.type = TOUCH_TO_POINTER[rootEvent.type] || rootEvent.type;
       }
-      return e;
+      return rootEvent;
     }
-    _transferMouseData(e, t) {
-      e.isTrusted = t.isTrusted;
-      e.srcElement = t.srcElement;
-      e.timeStamp = performance.now();
-      e.type = t.type;
-      e.altKey = t.altKey;
-      e.button = t.button;
-      e.buttons = t.buttons;
-      e.client.x = t.clientX;
-      e.client.y = t.clientY;
-      e.ctrlKey = t.ctrlKey;
-      e.metaKey = t.metaKey;
-      e.movement.x = t.movementX;
-      e.movement.y = t.movementY;
-      e.page.x = t.pageX;
-      e.page.y = t.pageY;
-      e.relatedTarget = null;
-      e.shiftKey = t.shiftKey;
+    _transferMouseData(target, source) {
+      target.isTrusted = source.isTrusted;
+      target.srcElement = source.srcElement;
+      target.timeStamp = performance.now();
+      target.type = source.type;
+      target.altKey = source.altKey;
+      target.button = source.button;
+      target.buttons = source.buttons;
+      target.client.x = source.clientX;
+      target.client.y = source.clientY;
+      target.ctrlKey = source.ctrlKey;
+      target.metaKey = source.metaKey;
+      target.movement.x = source.movementX;
+      target.movement.y = source.movementY;
+      target.page.x = source.pageX;
+      target.page.y = source.pageY;
+      target.relatedTarget = null;
+      target.shiftKey = source.shiftKey;
     }
   };
   EventSystem.extension = {

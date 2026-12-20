@@ -3,8 +3,8 @@ var ScrGetUserInfoMessageComposer = class {
     __name(this, "ScrGetUserInfoMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(productType) {
+    this._data.push(productType);
   }
   get disposed() {
     return this._data === null;

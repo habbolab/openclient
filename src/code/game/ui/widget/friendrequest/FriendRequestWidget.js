@@ -14,7 +14,7 @@ var FriendRequestWidget = class extends RoomWidgetBase {
       this._component?.removeUpdateReceiver(this);
       this._component = null;
       if (this._requests != null) {
-        for (let e of this._requests.getValues()) e?.dispose();
+        for (let request of this._requests.getValues()) request?.dispose();
         this._requests.dispose();
         this._requests = null;
       }
@@ -34,14 +34,17 @@ var FriendRequestWidget = class extends RoomWidgetBase {
       eventDispatcher.removeEventListener?.(RoomWidgetFriendRequestUpdateEvent.HIDE_FRIEND_REQUEST, this.eventHandler);
     }
   }
-  eventHandler = __name((e) => {
-    if (e != null) {
-      switch (e.type) {
+  eventHandler = __name((event) => {
+    if (event != null) {
+      switch (event.type) {
         case RoomWidgetFriendRequestUpdateEvent.SHOW_FRIEND_REQUEST:
-          this.addRequest(e.requestId, new FriendRequestDialog(this, e.requestId, e.userId, e.userName ?? ""));
+          this.addRequest(
+            event.requestId,
+            new FriendRequestDialog(this, event.requestId, event.userId, event.userName ?? ""),
+          );
           break;
         case RoomWidgetFriendRequestUpdateEvent.HIDE_FRIEND_REQUEST:
-          this.removeRequest(e.requestId);
+          this.removeRequest(event.requestId);
           break;
       }
       this.checkUpdateNeed();
@@ -56,58 +59,58 @@ var FriendRequestWidget = class extends RoomWidgetBase {
       }
     }
   }
-  update(e) {
+  update(time) {
     if (!(this._requests == null || this.messageListener == null))
-      for (let t of this._requests.getValues()) {
-        if (t == null) continue;
-        let r = this.messageListener.processWidgetMessage(
+      for (let request of this._requests.getValues()) {
+        if (request == null) continue;
+        let location = this.messageListener.processWidgetMessage(
           new RoomWidgetGetObjectLocationMessage(
             RoomWidgetGetObjectLocationMessage.WIDGET_MESSAGE_GET_OBJECT_LOCATION,
-            t.userId,
+            request.userId,
             RoomObjectTypeEnum.OBJECT_TYPE_USER,
           ),
         );
-        if (r != null) {
-          t.targetRect = r.rectangle;
+        if (location != null) {
+          request.targetRect = location.rectangle;
         }
       }
   }
-  acceptRequest(e) {
+  acceptRequest(requestId) {
     if (this.messageListener != null) {
       this.messageListener.processWidgetMessage(
-        new RoomWidgetFriendRequestMessage(RoomWidgetFriendRequestMessage.ACCEPT, e),
+        new RoomWidgetFriendRequestMessage(RoomWidgetFriendRequestMessage.ACCEPT, requestId),
       );
-      this.removeRequest(e);
+      this.removeRequest(requestId);
     }
   }
-  declineRequest(e) {
+  declineRequest(requestId) {
     if (this.messageListener != null) {
       this.messageListener.processWidgetMessage(
-        new RoomWidgetFriendRequestMessage(RoomWidgetFriendRequestMessage.DECLINE, e),
+        new RoomWidgetFriendRequestMessage(RoomWidgetFriendRequestMessage.DECLINE, requestId),
       );
-      this.removeRequest(e);
+      this.removeRequest(requestId);
     }
   }
-  ignoreRequest(e) {
-    this.removeRequest(e);
+  ignoreRequest(requestId) {
+    this.removeRequest(requestId);
   }
-  addRequest(e, friendRequestDialog) {
+  addRequest(requestId, friendRequestDialog) {
     if (!(this._requests == null || friendRequestDialog == null)) {
-      this._requests.add(e, friendRequestDialog);
+      this._requests.add(requestId, friendRequestDialog);
     }
   }
-  removeRequest(e) {
+  removeRequest(requestId) {
     if (this._requests == null) return;
-    let value = this._requests.getValue(e) ?? null;
+    let value = this._requests.getValue(requestId) ?? null;
     if (value != null) {
-      this._requests.remove(e);
+      this._requests.remove(requestId);
       value.dispose();
       this.checkUpdateNeed();
     }
   }
-  showProfile(e, t) {
+  showProfile(userId, source) {
     this.messageListener?.processWidgetMessage(
-      new RoomWidgetOpenProfileMessage(RoomWidgetOpenProfileMessage.OPEN_USER_PROFILE, e, t),
+      new RoomWidgetOpenProfileMessage(RoomWidgetOpenProfileMessage.OPEN_USER_PROFILE, userId, source),
     );
   }
 };

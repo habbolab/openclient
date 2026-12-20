@@ -1,6 +1,6 @@
 var QuestsListEvent = class QuestsListEvent extends FlashEvent {
-  constructor(t, quests, openWindow, s = false, o = false) {
-    super(t, s, o);
+  constructor(type, quests, openWindow, bubbles = false, cancelable = false) {
+    super(type, bubbles, cancelable);
     this._quests = quests;
     this._openWindow = openWindow;
   }

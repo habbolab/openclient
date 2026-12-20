@@ -3,8 +3,8 @@ var ActivateQuestMessageComposer = class {
     __name(this, "ActivateQuestMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(questId) {
+    this._data.push(questId);
   }
   getMessageArray() {
     return this._data ?? [];

@@ -17,10 +17,10 @@ var Interval = class extends Motion {
     this._complete = false;
     this._startTimeMs = getTimer();
   }
-  tick(e) {
-    let t = (e - this._startTimeMs) / this._duration;
-    if (t < 1) {
-      this.update(t);
+  tick(now) {
+    let progress = (now - this._startTimeMs) / this._duration;
+    if (progress < 1) {
+      this.update(progress);
     } else {
       this.update(1);
       this._complete = true;

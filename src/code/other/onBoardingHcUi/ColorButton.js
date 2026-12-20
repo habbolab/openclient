@@ -6,8 +6,8 @@ var ColorButton = class extends Button {
   _club = false;
   _color = -1;
   _colorBmd;
-  constructor(e, t, callback, a = 16777215, color = 16777215) {
-    super("", new FlashRectangle(e, t, 44, 46), false, callback, a);
+  constructor(x, y, callback, glowColour = 16777215, color = 16777215) {
+    super("", new FlashRectangle(x, y, 44, 46), false, callback, glowColour);
     this._colorBmd = getLoaderUiBitmapData("button_color_inside_png");
     this._color = color;
     if (color > 0) {

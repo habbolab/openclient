@@ -36,9 +36,9 @@ var SafetyBookletController = class SafetyBookletController {
     this._modalDialog?.dispose();
     this._modalDialog = null;
   }
-  onWindowEvent = __name((e, t) => {
-    if (!(this._disposed || this._window == null || e.type !== WindowMouseEvent.CLICK))
-      switch (t.name) {
+  onWindowEvent = __name((event, target) => {
+    if (!(this._disposed || this._window == null || event.type !== WindowMouseEvent.CLICK))
+      switch (target.name) {
         case "header_button_close":
           this.closeWindow();
           break;

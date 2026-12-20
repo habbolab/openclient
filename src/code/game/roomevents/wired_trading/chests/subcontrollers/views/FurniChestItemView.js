@@ -42,9 +42,9 @@ var FurniChestItemView = class FurniChestItemView {
     this.updateUI();
   }
   initializeUI() {
-    let e = this.peek();
-    if (e != null) {
-      FurniChestItemView.initChestBasedIconUI(this, e);
+    let chestStorage = this.peek();
+    if (chestStorage != null) {
+      FurniChestItemView.initChestBasedIconUI(this, chestStorage);
       this.updateUI();
       this.updateColoring();
     }
@@ -59,19 +59,19 @@ var FurniChestItemView = class FurniChestItemView {
     }
     furniChestItemView.furniIcon.visible = true;
     let stuffData = chestStorage.stuffData;
-    let a = stuffData.uniqueSerialNumber > 0;
-    furniChestItemView.ltdBackgroundBitmap.visible = a;
-    furniChestItemView.ltdOverlayWidget.visible = a;
-    if (a) {
+    let isLimitedEdition = stuffData.uniqueSerialNumber > 0;
+    furniChestItemView.ltdBackgroundBitmap.visible = isLimitedEdition;
+    furniChestItemView.ltdOverlayWidget.visible = isLimitedEdition;
+    if (isLimitedEdition) {
       let widget = furniChestItemView.ltdOverlayWidget.widget;
       if (widget != null) {
         widget.serialNumber = stuffData.uniqueSerialNumber;
         widget.seriesSize = stuffData.uniqueSeriesSize;
       }
     }
-    let s = chestStorage.specialType === FurniCategory.MONSTERPLANT_SEED;
-    furniChestItemView.rarityOverlayWidget.visible = s;
-    if (s) {
+    let isMonsterPlantSeed = chestStorage.specialType === FurniCategory.MONSTERPLANT_SEED;
+    furniChestItemView.rarityOverlayWidget.visible = isMonsterPlantSeed;
+    if (isMonsterPlantSeed) {
       let widget = furniChestItemView.rarityOverlayWidget.widget;
       if (widget != null) {
         widget.rarityLevel = stuffData.rarityLevel;

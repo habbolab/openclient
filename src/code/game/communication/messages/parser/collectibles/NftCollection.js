@@ -39,15 +39,15 @@ var NftCollection = class NftCollection {
     this._collectionScore = wrapper.readInteger();
     this._collectionTotalScore = wrapper.readInteger();
     this._collectionBoostScore = wrapper.readInteger();
-    let r = wrapper.readBoolean();
-    this._bonusItem = r ? new CollectibleItem(wrapper) : null;
-    let a = wrapper.readBoolean();
-    this._rewardItem = a ? new CollectibleItem(wrapper) : null;
+    let hasBonusItem = wrapper.readBoolean();
+    this._bonusItem = hasBonusItem ? new CollectibleItem(wrapper) : null;
+    let hasRewardItem = wrapper.readBoolean();
+    this._rewardItem = hasRewardItem ? new CollectibleItem(wrapper) : null;
     this._releasedTime = wrapper.readLong();
     this._snapshotTime = wrapper.readLong();
     this._status = wrapper.readShort();
-    this._bonusItemClaim = r ? new CollectibleItemClaim(wrapper) : null;
-    this._rewardItemClaim = a ? new CollectibleItemClaim(wrapper) : null;
+    this._bonusItemClaim = hasBonusItem ? new CollectibleItemClaim(wrapper) : null;
+    this._rewardItemClaim = hasRewardItem ? new CollectibleItemClaim(wrapper) : null;
   }
   get items() {
     return this._items;
@@ -109,15 +109,15 @@ var NftCollection = class NftCollection {
   claimBonusAwaiting() {
     this._claimingBonusStatus = NftCollection.CLAIM_STATUS_AWAITING;
   }
-  claimRewardFinished(e) {
+  claimRewardFinished(success) {
     this._claimingRewardStatus = NftCollection.CLAIM_STATUS_IDLE;
-    if (e && this.rewardItemClaim != null) {
+    if (success && this.rewardItemClaim != null) {
       this.rewardItemClaim.claimedAmount += 1;
     }
   }
-  claimBonusFinished(e) {
+  claimBonusFinished(success) {
     this._claimingBonusStatus = NftCollection.CLAIM_STATUS_IDLE;
-    if (e && this.bonusItemClaim != null) {
+    if (success && this.bonusItemClaim != null) {
       this.bonusItemClaim.claimedAmount += 1;
     }
   }

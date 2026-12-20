@@ -38,36 +38,36 @@ var SendLinkDataframe = class extends DefaultActionType {
   readVariableIdsFromForm() {
     return this._dataframe.readVariableIds();
   }
-  furniSelectionTitle(e) {
-    return e === 0 ? "wiredfurni.params.link.endpoints" : "wiredfurni.params.link.source_furni";
+  furniSelectionTitle(index) {
+    return index === 0 ? "wiredfurni.params.link.endpoints" : "wiredfurni.params.link.source_furni";
   }
   userSelectionTitle(e) {
     return "wiredfurni.params.link.source_users";
   }
   mergedSelections() {
-    let e = [];
-    for (let i = 0; i < LinkDataframeCodec.MAX_ROWS; i++) e.push([i + 1, i]);
-    return e;
+    let rows = [];
+    for (let i = 0; i < LinkDataframeCodec.MAX_ROWS; i++) rows.push([i + 1, i]);
+    return rows;
   }
-  setMergedType(e, t) {
-    this._dataframe.setTarget(e, t);
+  setMergedType(mergedIndex, sourceType) {
+    this._dataframe.setTarget(mergedIndex, sourceType);
   }
-  getMergedType(e) {
+  getMergedType(mergedIndex) {
     return this._dataframe == null || this._dataframe.disposed
       ? WiredInputSourcePicker.FURNI_SOURCE
-      : this._dataframe.getTarget(e);
+      : this._dataframe.getTarget(mergedIndex);
   }
-  hasCustomTypePicker(e) {
+  hasCustomTypePicker(mergedIndex) {
     return true;
   }
-  getCustomSourcesForMergedType(e) {
+  getCustomSourcesForMergedType(mergedIndex) {
     return [VariableExtraSourceTypes.GLOBAL_SOURCE, VariableExtraSourceTypes.CONTEXT_SOURCE];
   }
-  mergedSelectionTitle(e) {
+  mergedSelectionTitle(mergedIndex) {
     return "wiredfurni.params.sources.merged.title.variables_reference";
   }
-  isInputSourceDisabled(e, t) {
-    return t === WiredInputSourcePicker.MERGED_SOURCE && this._dataframe.isSourcePickingDisabled(e);
+  isInputSourceDisabled(mergedIndex, sourceType) {
+    return sourceType === WiredInputSourcePicker.MERGED_SOURCE && this._dataframe.isSourcePickingDisabled(mergedIndex);
   }
   get forceHidePickFurniInstructions() {
     return true;

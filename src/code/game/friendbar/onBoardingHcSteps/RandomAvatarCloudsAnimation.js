@@ -46,8 +46,8 @@ var RandomAvatarCloudsAnimation = class extends FlashSprite {
       this._cloudAnimationTimer.addEventListener(TimerEvent.TIMER, this.onAnimateTimer);
     }
     this._cloudAnimationTimer.reset();
-    let e = Math.round(Math.random() * (this._verticalSpeedOptions.length - 1));
-    this._verticalSpeed = this._verticalSpeedOptions[e] ?? 0;
+    let speedIndex = Math.round(Math.random() * (this._verticalSpeedOptions.length - 1));
+    this._verticalSpeed = this._verticalSpeedOptions[speedIndex] ?? 0;
     this._cloudAnimationTimer.start();
   }
   resetAnimation() {
@@ -68,12 +68,12 @@ var RandomAvatarCloudsAnimation = class extends FlashSprite {
       this._rightCloud.visible = true;
     }
   }
-  setCloudFrame(e, t) {
-    if (e.numChildren > 0) {
-      if (e.getChildAt(0) === t) return;
-      e.removeChildAt(0);
+  setCloudFrame(cloud, frame) {
+    if (cloud.numChildren > 0) {
+      if (cloud.getChildAt(0) === frame) return;
+      cloud.removeChildAt(0);
     }
-    e.addChild(t);
+    cloud.addChild(frame);
   }
   onAddedToStage = __name((e) => {
     if (this._bottomCloud == null) {
@@ -108,12 +108,12 @@ var RandomAvatarCloudsAnimation = class extends FlashSprite {
       this._rightCloud.visible = false;
       return;
     }
-    let t = Math.round(Math.random() * 10) % 2 !== 0;
-    let r = t ? this._downFrames : this._altFrames;
-    let a = t ? this._altFrames : this._rightFrames;
-    this.setCloudFrame(this._bottomCloud, r[this._animationFrame]);
+    let swapFrames = Math.round(Math.random() * 10) % 2 !== 0;
+    let bottomFrames = swapFrames ? this._downFrames : this._altFrames;
+    let rightFrames = swapFrames ? this._altFrames : this._rightFrames;
+    this.setCloudFrame(this._bottomCloud, bottomFrames[this._animationFrame]);
     this.setCloudFrame(this._leftCloud, this._leftFrames[this._animationFrame]);
-    this.setCloudFrame(this._rightCloud, a[this._animationFrame]);
+    this.setCloudFrame(this._rightCloud, rightFrames[this._animationFrame]);
     this._rightCloud.x += 10 + Math.random() * 5;
     this._rightCloud.y -= this._verticalSpeed;
     this._leftCloud.x -= 10 + Math.random() * 5;

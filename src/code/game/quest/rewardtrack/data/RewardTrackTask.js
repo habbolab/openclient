@@ -7,7 +7,7 @@ var RewardTrackTask = class {
     this._progressCount = rewardTrackTaskData.progressCount;
     this._premium = rewardTrackTaskData.premium;
     this._levels = [];
-    for (let r of rewardTrackTaskData.taskRewards) this._levels.push(new RewardTrackTaskLevel(r));
+    for (let taskReward of rewardTrackTaskData.taskRewards) this._levels.push(new RewardTrackTaskLevel(taskReward));
   }
   static {
     __name(this, "RewardTrackTask");
@@ -19,7 +19,7 @@ var RewardTrackTask = class {
   _premium;
   _levels;
   get isComplete() {
-    for (let e of this._levels) if (this._progressCount < e.requiredCount) return false;
+    for (let level of this._levels) if (this._progressCount < level.requiredCount) return false;
     return true;
   }
   get hasProgress() {
@@ -41,7 +41,7 @@ var RewardTrackTask = class {
       : Math.max(0, Math.min(1, this._progressCount / rewardTrackTaskLevel.requiredCount));
   }
   get hasPremiumLevels() {
-    for (let e of this._levels) if (e.premium) return true;
+    for (let level of this._levels) if (level.premium) return true;
     return false;
   }
   get track() {

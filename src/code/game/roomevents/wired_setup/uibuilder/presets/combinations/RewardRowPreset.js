@@ -40,20 +40,20 @@ var RewardRowPreset = class extends WiredUIPreset {
   get code() {
     return this._codeInput.text;
   }
-  set code(e) {
-    this._codeInput.text = e ?? "";
+  set code(code) {
+    this._codeInput.text = code ?? "";
   }
   get probabilityText() {
     return this._probabilityInput.text;
   }
-  set probabilityText(e) {
-    this._probabilityInput.text = e ?? "";
+  set probabilityText(probabilityText) {
+    this._probabilityInput.text = probabilityText ?? "";
   }
   get isBadge() {
     return this._badgeCheckbox.isSelected;
   }
-  set isBadge(e) {
-    RoomEventsUtil.select(this._badgeCheckbox, e);
+  set isBadge(isBadge) {
+    RoomEventsUtil.select(this._badgeCheckbox, isBadge);
   }
   clear() {
     this.code = "";
@@ -64,10 +64,10 @@ var RewardRowPreset = class extends WiredUIPreset {
     this._probabilityVisible = probabilityVisible;
     this._probabilityInput.disabled = !this._probabilityVisible;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._mainWindow.width = e;
-    this._listViewPreset.resizeToWidth(e);
+  resizeToWidth(expectedWidth) {
+    super.resizeToWidth(expectedWidth);
+    this._mainWindow.width = expectedWidth;
+    this._listViewPreset.resizeToWidth(expectedWidth);
     this._mainWindow.height = this._listViewPreset.window.height;
   }
   get window() {

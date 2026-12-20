@@ -1,8 +1,8 @@
-function buildColorLayerAttributes(i, e) {
-  let t = [`id="${escapeXmlAttribute(i)}"`];
-  if (e.color != null && Number.isFinite(e.color)) {
-    t.push(`color="${Math.trunc(e.color).toString(16).toUpperCase()}"`);
+function buildColorLayerAttributes(id, layer) {
+  let attributes = [`id="${escapeXmlAttribute(id)}"`];
+  if (layer.color != null && Number.isFinite(layer.color)) {
+    attributes.push(`color="${Math.trunc(layer.color).toString(16).toUpperCase()}"`);
   }
-  return ` ${t.join(" ")}`;
+  return ` ${attributes.join(" ")}`;
 }
 __name(buildColorLayerAttributes, "buildColorLayerAttributes");

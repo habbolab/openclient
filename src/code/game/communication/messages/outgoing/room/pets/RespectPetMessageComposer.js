@@ -3,8 +3,8 @@ var RespectPetMessageComposer = class {
     __name(this, "RespectPetMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(petId) {
+    this._data.push(petId);
   }
   get disposed() {
     return false;

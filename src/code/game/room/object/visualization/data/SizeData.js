@@ -38,161 +38,182 @@ var SizeData = class SizeData {
   get layerCount() {
     return this._layerCount;
   }
-  defineLayers(e) {
-    return e == null || this._defaultDirection == null
+  defineLayers(xml) {
+    return xml == null || this._defaultDirection == null
       ? false
-      : this.defineDirection(this._defaultDirection, e.child("layer"));
+      : this.defineDirection(this._defaultDirection, xml.child("layer"));
   }
-  defineDirections(e) {
-    if (e == null || this._directions == null || this._defaultDirection == null) return false;
-    let t = ["id"];
-    for (let r of e.child("direction").toArray()) {
-      if (!(r instanceof Object) || !("attribute" in r) || !XMLValidator.checkRequiredAttributes(r, t)) return false;
-      let a = r;
-      let s = Number.parseInt(String(a.attribute("id") ?? "0"), 10);
-      let o = String(s);
-      if (this._directions.getValue(o) != null) return false;
+  defineDirections(xml) {
+    if (xml == null || this._directions == null || this._defaultDirection == null) return false;
+    let requiredAttributes = ["id"];
+    for (let directionItem of xml.child("direction").toArray()) {
+      if (
+        !(directionItem instanceof Object) ||
+        !("attribute" in directionItem) ||
+        !XMLValidator.checkRequiredAttributes(directionItem, requiredAttributes)
+      )
+        return false;
+      let directionXml = directionItem;
+      let directionId = Number.parseInt(String(directionXml.attribute("id") ?? "0"), 10);
+      let directionKey = String(directionId);
+      if (this._directions.getValue(directionKey) != null) return false;
       let directionData = new DirectionData(this._layerCount);
       directionData.copyValues(this._defaultDirection);
-      if (!this.defineDirection(directionData, a.child("layer"))) {
+      if (!this.defineDirection(directionData, directionXml.child("layer"))) {
         directionData.dispose();
         return false;
       }
-      this._directions.add(o, directionData);
+      this._directions.add(directionKey, directionData);
       this._lastDirection = -1;
       this._lastDirectionData = null;
     }
     return true;
   }
-  defineColors(e) {
-    if (e == null || this._colors == null) return true;
-    let t = ["id"];
-    let r = ["id", "color"];
-    for (let a of e.child("color").toArray()) {
-      if (!(a instanceof Object) || !("attribute" in a) || !XMLValidator.checkRequiredAttributes(a, t)) return false;
-      let s = a;
-      let o = String(s.attribute("id") ?? "");
-      if (this._colors.getValue(o) != null) return false;
+  defineColors(xml) {
+    if (xml == null || this._colors == null) return true;
+    let idAttributes = ["id"];
+    let colorLayerAttributes = ["id", "color"];
+    for (let colorItem of xml.child("color").toArray()) {
+      if (
+        !(colorItem instanceof Object) ||
+        !("attribute" in colorItem) ||
+        !XMLValidator.checkRequiredAttributes(colorItem, idAttributes)
+      )
+        return false;
+      let colorXml = colorItem;
+      let colorId = String(colorXml.attribute("id") ?? "");
+      if (this._colors.getValue(colorId) != null) return false;
       let colorData = new ColorData(this._layerCount);
-      for (let c of s.child("colorLayer").toArray()) {
-        if (!(c instanceof Object) || !("attribute" in c) || !XMLValidator.checkRequiredAttributes(c, r)) {
+      for (let layerItem of colorXml.child("colorLayer").toArray()) {
+        if (
+          !(layerItem instanceof Object) ||
+          !("attribute" in layerItem) ||
+          !XMLValidator.checkRequiredAttributes(layerItem, colorLayerAttributes)
+        ) {
           colorData.dispose();
           return false;
         }
-        let f = c;
-        let l = Number.parseInt(String(f.attribute("id") ?? "0"), 10);
-        let b = Number.parseInt(String(f.attribute("color") ?? "0"), 16);
-        colorData.setColor(b, l);
+        let layerXml = layerItem;
+        let layerId = Number.parseInt(String(layerXml.attribute("id") ?? "0"), 10);
+        let colorValue = Number.parseInt(String(layerXml.attribute("color") ?? "0"), 16);
+        colorData.setColor(colorValue, layerId);
       }
-      this._colors.add(o, colorData);
+      this._colors.add(colorId, colorData);
     }
     return true;
   }
-  getDirectionValue(e) {
+  getDirectionValue(direction) {
     if (this._directions == null) return SizeData.DEFAULT_DIRECTION;
-    let t = Math.trunc((((e % 360) + 360 + this._angle / 2) % 360) / this._angle);
-    if (this._directions.getValue(String(t)) != null) return t;
-    t = ((e % 360) + 360) % 360;
-    let r = -1;
-    let a = -1;
+    let directionValue = Math.trunc((((direction % 360) + 360 + this._angle / 2) % 360) / this._angle);
+    if (this._directions.getValue(String(directionValue)) != null) return directionValue;
+    directionValue = ((direction % 360) + 360) % 360;
+    let smallestDifference = -1;
+    let closestIndex = -1;
     for (let i = 0; i < this._directions.length; i++) {
       let key = this._directions.getKey(i);
-      let c = (Number.parseInt(String(key ?? "0"), 10) * this._angle - t + 360) % 360;
-      if (c > 180) {
-        c = 360 - c;
+      let difference = (Number.parseInt(String(key ?? "0"), 10) * this._angle - directionValue + 360) % 360;
+      if (difference > 180) {
+        difference = 360 - difference;
       }
-      if (c < r || r < 0) {
-        r = c;
-        a = i;
+      if (difference < smallestDifference || smallestDifference < 0) {
+        smallestDifference = difference;
+        closestIndex = i;
       }
     }
-    return a >= 0 ? Number.parseInt(String(this._directions.getKey(a) ?? "0"), 10) : SizeData.DEFAULT_DIRECTION;
+    return closestIndex >= 0
+      ? Number.parseInt(String(this._directions.getKey(closestIndex) ?? "0"), 10)
+      : SizeData.DEFAULT_DIRECTION;
   }
-  getTag(e, t) {
-    return this.getDirectionData(e)?.getTag(t) ?? LayerData.DEFAULT_TAG;
+  getTag(direction, layerId) {
+    return this.getDirectionData(direction)?.getTag(layerId) ?? LayerData.DEFAULT_TAG;
   }
-  getInk(e, t) {
-    return this.getDirectionData(e)?.getInk(t) ?? LayerData.DEFAULT_INK;
+  getInk(direction, layerId) {
+    return this.getDirectionData(direction)?.getInk(layerId) ?? LayerData.DEFAULT_INK;
   }
-  getAlpha(e, t) {
-    return this.getDirectionData(e)?.getAlpha(t) ?? LayerData.DEFAULT_ALPHA;
+  getAlpha(direction, layerId) {
+    return this.getDirectionData(direction)?.getAlpha(layerId) ?? LayerData.DEFAULT_ALPHA;
   }
-  getColor(e, t) {
-    return this._colors?.getValue(String(t))?.getColor(e) ?? ColorData.DEFAULT_COLOR;
+  getColor(layerId, colorId) {
+    return this._colors?.getValue(String(colorId))?.getColor(layerId) ?? ColorData.DEFAULT_COLOR;
   }
-  getIgnoreMouse(e, t) {
-    return this.getDirectionData(e)?.getIgnoreMouse(t) ?? LayerData.DEFAULT_IGNORE_MOUSE;
+  getIgnoreMouse(direction, layerId) {
+    return this.getDirectionData(direction)?.getIgnoreMouse(layerId) ?? LayerData.DEFAULT_IGNORE_MOUSE;
   }
-  getXOffset(e, t) {
-    return this.getDirectionData(e)?.getXOffset(t) ?? LayerData.DEFAULT_X_OFFSET;
+  getXOffset(direction, layerId) {
+    return this.getDirectionData(direction)?.getXOffset(layerId) ?? LayerData.DEFAULT_X_OFFSET;
   }
-  getYOffset(e, t) {
-    return this.getDirectionData(e)?.getYOffset(t) ?? LayerData.DEFAULT_Y_OFFSET;
+  getYOffset(direction, layerId) {
+    return this.getDirectionData(direction)?.getYOffset(layerId) ?? LayerData.DEFAULT_Y_OFFSET;
   }
-  getZOffset(e, t) {
-    return this.getDirectionData(e)?.getZOffset(t) ?? LayerData.DEFAULT_Z_OFFSET;
+  getZOffset(direction, layerId) {
+    return this.getDirectionData(direction)?.getZOffset(layerId) ?? LayerData.DEFAULT_Z_OFFSET;
   }
   getDirectionData(lastDirection) {
     if (lastDirection === this._lastDirection && this._lastDirectionData != null) return this._lastDirectionData;
-    let t = this._directions?.getValue(String(lastDirection)) ?? null;
-    if (t == null) {
-      t = this._defaultDirection;
+    let directionData = this._directions?.getValue(String(lastDirection)) ?? null;
+    if (directionData == null) {
+      directionData = this._defaultDirection;
     }
     this._lastDirection = lastDirection;
-    this._lastDirectionData = t;
-    return t;
+    this._lastDirectionData = directionData;
+    return directionData;
   }
-  defineDirection(directionData, t) {
-    if (directionData == null || t == null) return false;
-    let r = ["id"];
-    for (let a of t.toArray()) {
-      if (!(a instanceof Object) || !("attribute" in a) || !XMLValidator.checkRequiredAttributes(a, r)) return false;
-      let s = a;
-      let o = Number.parseInt(String(s.attribute("id") ?? "0"), 10);
-      if (o < 0 || o >= this._layerCount) return false;
-      let d = String(s.attribute("tag") ?? "");
-      switch ((d.length > 0 && directionData.setTag(o, d), String(s.attribute("ink") ?? ""))) {
+  defineDirection(directionData, layersXml) {
+    if (directionData == null || layersXml == null) return false;
+    let requiredAttributes = ["id"];
+    for (let layerItem of layersXml.toArray()) {
+      if (
+        !(layerItem instanceof Object) ||
+        !("attribute" in layerItem) ||
+        !XMLValidator.checkRequiredAttributes(layerItem, requiredAttributes)
+      )
+        return false;
+      let layerXml = layerItem;
+      let layerId = Number.parseInt(String(layerXml.attribute("id") ?? "0"), 10);
+      if (layerId < 0 || layerId >= this._layerCount) return false;
+      let tag = String(layerXml.attribute("tag") ?? "");
+      switch ((tag.length > 0 && directionData.setTag(layerId, tag), String(layerXml.attribute("ink") ?? ""))) {
         case "ADD":
-          directionData.setInk(o, LayerData.INK_ADD);
+          directionData.setInk(layerId, LayerData.INK_ADD);
           break;
         case "SUBTRACT":
-          directionData.setInk(o, LayerData.INK_SUBTRACT);
+          directionData.setInk(layerId, LayerData.INK_SUBTRACT);
           break;
         case "DARKEN":
-          directionData.setInk(o, LayerData.INK_DARKEN);
+          directionData.setInk(layerId, LayerData.INK_DARKEN);
           break;
         case "DIFFERENCE":
-          directionData.setInk(o, LayerData.INK_DIFFERENCE);
+          directionData.setInk(layerId, LayerData.INK_DIFFERENCE);
           break;
         case "MULTIPLY":
-          directionData.setInk(o, LayerData.INK_MULTIPLY);
+          directionData.setInk(layerId, LayerData.INK_MULTIPLY);
           break;
         case "INVERT":
-          directionData.setInk(o, LayerData.INK_INVERT);
+          directionData.setInk(layerId, LayerData.INK_INVERT);
           break;
         case "SCREEN":
-          directionData.setInk(o, LayerData.INK_SCREEN);
+          directionData.setInk(layerId, LayerData.INK_SCREEN);
           break;
       }
-      let c = String(s.attribute("alpha") ?? "");
-      if (c.length > 0) {
-        directionData.setAlpha(o, Number.parseInt(c, 10));
+      let alpha = String(layerXml.attribute("alpha") ?? "");
+      if (alpha.length > 0) {
+        directionData.setAlpha(layerId, Number.parseInt(alpha, 10));
       }
-      let f = String(s.attribute("ignoreMouse") ?? "");
-      if (f.length > 0) {
-        directionData.setIgnoreMouse(o, Number.parseInt(f, 10) !== 0);
+      let ignoreMouse = String(layerXml.attribute("ignoreMouse") ?? "");
+      if (ignoreMouse.length > 0) {
+        directionData.setIgnoreMouse(layerId, Number.parseInt(ignoreMouse, 10) !== 0);
       }
-      let l = String(s.attribute("x") ?? "");
-      if (l.length > 0) {
-        directionData.setXOffset(o, Number.parseInt(l, 10));
+      let xOffset = String(layerXml.attribute("x") ?? "");
+      if (xOffset.length > 0) {
+        directionData.setXOffset(layerId, Number.parseInt(xOffset, 10));
       }
-      let b = String(s.attribute("y") ?? "");
-      if (b.length > 0) {
-        directionData.setYOffset(o, Number.parseInt(b, 10));
+      let yOffset = String(layerXml.attribute("y") ?? "");
+      if (yOffset.length > 0) {
+        directionData.setYOffset(layerId, Number.parseInt(yOffset, 10));
       }
-      let _ = String(s.attribute("z") ?? "");
-      if (_.length > 0) {
-        directionData.setZOffset(o, Number.parseInt(_, 10) / -1e3);
+      let zOffset = String(layerXml.attribute("z") ?? "");
+      if (zOffset.length > 0) {
+        directionData.setZOffset(layerId, Number.parseInt(zOffset, 10) / -1e3);
       }
     }
     return true;

@@ -11,8 +11,8 @@ var MessageEditorToolbarPreset = class MessageEditorToolbarPreset extends WiredU
   _onPlaceholderSelected;
   _onDropdownOpenChanged;
   _placeholderDropdown;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
   setupPreset(onTagRequested, onColorRequested, onAlignRequested, onPlaceholderSelected, onDropdownOpenChanged) {
     this._onTagRequested = onTagRequested;
@@ -58,31 +58,32 @@ var MessageEditorToolbarPreset = class MessageEditorToolbarPreset extends WiredU
     this._placeholderDropdown.window.addEventListener(WindowEvent.WINDOW_EVENT_EXPANDED, this.onDropdownExpanded);
     this._placeholderDropdown.window.addEventListener(WindowEvent.WINDOW_EVENT_COLLAPSE, this.onDropdownCollapsed);
   }
-  setTextReferences(e) {
-    let t = e.map((r, a) => new ExpandableDropdownOption(a, r));
-    this._placeholderDropdown.reinit(t, -1);
-    if (t.length > 0) {
+  setTextReferences(placeholderNames) {
+    let options = placeholderNames.map((name, index) => new ExpandableDropdownOption(index, name));
+    this._placeholderDropdown.reinit(options, -1);
+    if (options.length > 0) {
       this.placeholderButton.enable();
     } else {
       this.placeholderButton.disable();
     }
   }
-  layoutControls(e) {
-    let t = this.alignButton.width + this.placeholderButton.width + MessageEditorToolbarPreset.REFERENCE_BUTTON_SPACING;
-    this.alignButton.x = (e - t) / 2;
+  layoutControls(width) {
+    let buttonsWidth =
+      this.alignButton.width + this.placeholderButton.width + MessageEditorToolbarPreset.REFERENCE_BUTTON_SPACING;
+    this.alignButton.x = (width - buttonsWidth) / 2;
     this.placeholderButton.x =
       this.alignButton.x + this.alignButton.width + MessageEditorToolbarPreset.REFERENCE_BUTTON_SPACING;
-    this.counter.x = e - this.counter.width;
+    this.counter.x = width - this.counter.width;
     this._placeholderDropdown.window.x =
       this.placeholderButton.x + this.placeholderButton.width - this._placeholderDropdown.window.width;
     this._placeholderDropdown.window.y = this.placeholderButton.y + this.placeholderButton.height;
     this._placeholderDropdown.visible = false;
   }
-  updateCounter(e, t) {
-    this.counter.text = `${e | 0}/${t | 0}`;
+  updateCounter(length, maxLength) {
+    this.counter.text = `${length | 0}/${maxLength | 0}`;
   }
-  set colorIndicator(e) {
-    this.colorLabel.textColor = e >>> 0;
+  set colorIndicator(color) {
+    this.colorLabel.textColor = color >>> 0;
   }
   get colorIndicator() {
     return this.colorLabel.textColor;
@@ -90,39 +91,39 @@ var MessageEditorToolbarPreset = class MessageEditorToolbarPreset extends WiredU
   get colorButtonWindow() {
     return this.colorButton;
   }
-  onBoldClicked = __name((...e) => {
+  onBoldClicked = __name((...args) => {
     this._onTagRequested("b");
   }, "onBoldClicked");
-  onItalicClicked = __name((...e) => {
+  onItalicClicked = __name((...args) => {
     this._onTagRequested("i");
   }, "onItalicClicked");
-  onUnderlineClicked = __name((...e) => {
+  onUnderlineClicked = __name((...args) => {
     this._onTagRequested("u");
   }, "onUnderlineClicked");
-  onColorClicked = __name((...e) => {
+  onColorClicked = __name((...args) => {
     this._onColorRequested();
   }, "onColorClicked");
-  onAlignClicked = __name((...e) => {
+  onAlignClicked = __name((...args) => {
     this._onAlignRequested();
   }, "onAlignClicked");
-  onPlaceholderClicked = __name((...e) => {
+  onPlaceholderClicked = __name((...args) => {
     this._placeholderDropdown.requestOpen();
     this._placeholderDropdown.visible = false;
   }, "onPlaceholderClicked");
-  onDropdownExpanded = __name((...e) => {
+  onDropdownExpanded = __name((...args) => {
     this._onDropdownOpenChanged(true);
   }, "onDropdownExpanded");
-  onDropdownCollapsed = __name((...e) => {
+  onDropdownCollapsed = __name((...args) => {
     this._onDropdownOpenChanged(false);
   }, "onDropdownCollapsed");
   onPlaceholderOptionSelected(expandableDropdownOption) {
     this._onPlaceholderSelected(expandableDropdownOption.displayString);
     this._placeholderDropdown.selectedId = -1;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._container.width = e;
-    this.layoutControls(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._container.width = width;
+    this.layoutControls(width);
   }
   get window() {
     return this._container;

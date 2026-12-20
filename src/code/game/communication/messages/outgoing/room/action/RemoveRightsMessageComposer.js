@@ -3,9 +3,9 @@ var RemoveRightsMessageComposer = class {
     __name(this, "RemoveRightsMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e.length);
-    for (let t of e) this._data.push(t);
+  constructor(userIds) {
+    this._data.push(userIds.length);
+    for (let userId of userIds) this._data.push(userId);
   }
   get disposed() {
     return false;

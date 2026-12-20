@@ -5,10 +5,10 @@ var WiredFurnitureTransparencyData = class {
   _transparency;
   _allowClickThrough;
   _easingMode;
-  constructor(e, t, r) {
-    this._transparency = e | 0;
-    this._allowClickThrough = !!t;
-    this._easingMode = r | 0;
+  constructor(transparency, allowClickThrough, easingMode) {
+    this._transparency = transparency | 0;
+    this._allowClickThrough = !!allowClickThrough;
+    this._easingMode = easingMode | 0;
   }
   get transparency() {
     return this._transparency;

@@ -10,8 +10,8 @@ var TextInputPreset = class extends WiredUIPreset {
   _cachedText = "";
   _onChange = null;
   _fieldMargin = 0;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
   setupPreset(param) {
     this._container = this._presetManager.createLayout("growing_container_view");
@@ -45,12 +45,12 @@ var TextInputPreset = class extends WiredUIPreset {
     this._textField.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, this.textHasChanged);
     this.textHasChanged();
   }
-  textHasChanged = __name((...e) => {
+  textHasChanged = __name((...args) => {
     if (this._placeholder != null) {
       this._placeholder.window.visible = this._textField.text.length === 0;
     }
     if (this._textField.text !== this._cachedText) {
-      if (this._onChange != null) for (let t of this._onChange) t(this._textField.text);
+      if (this._onChange != null) for (let listener of this._onChange) listener(this._textField.text);
       this._cachedText = this._textField.text;
     }
     this.updateWarn();
@@ -58,16 +58,16 @@ var TextInputPreset = class extends WiredUIPreset {
   get text() {
     return this._textField.text;
   }
-  set text(e) {
-    this._textField.text = e;
+  set text(text) {
+    this._textField.text = text;
     this.textHasChanged();
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    let t = this._param.width >= 0 ? this._param.width + this._fieldMargin : e;
-    this._anchorWindow.width = t;
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    let anchorWidth = this._param.width >= 0 ? this._param.width + this._fieldMargin : width;
+    this._anchorWindow.width = anchorWidth;
     if (this._placeholder != null) {
-      this._placeholder.resizeToWidth(t - this._fieldMargin);
+      this._placeholder.resizeToWidth(anchorWidth - this._fieldMargin);
     }
   }
   get window() {
@@ -93,22 +93,22 @@ var TextInputPreset = class extends WiredUIPreset {
     if (!this._param.showCharacterLimit) return false;
     let maxCharacters = this._param.maxCharacters;
     if (maxCharacters <= 10) return false;
-    let t = Math.min(30, Math.max(6, Math.trunc(maxCharacters / 5)));
-    return this._textField.text.length > maxCharacters - t;
+    let warnMargin = Math.min(30, Math.max(6, Math.trunc(maxCharacters / 5)));
+    return this._textField.text.length > maxCharacters - warnMargin;
   }
   updateWarn() {
     if (this.charLimitWarnArea == null) return;
-    let e = this.shouldShowWarn();
-    this.charLimitWarnArea.visible = e;
-    if (e) {
+    let show = this.shouldShowWarn();
+    this.charLimitWarnArea.visible = show;
+    if (show) {
       this.limitText.text = `${this._textField.text.length}/${this._param.maxCharacters}`;
     }
   }
-  addEventListener(e, callback) {
-    this._textField.addEventListener(e, callback);
+  addEventListener(type, callback) {
+    this._textField.addEventListener(type, callback);
   }
-  removeEventListener(e, callback) {
-    this._textField.removeEventListener(e, callback);
+  removeEventListener(type, callback) {
+    this._textField.removeEventListener(type, callback);
   }
   dispose() {
     if (!this.disposed) {

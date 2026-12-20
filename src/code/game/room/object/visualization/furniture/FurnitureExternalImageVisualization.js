@@ -24,11 +24,11 @@ var FurnitureExternalImageVisualization = class extends ExternalIsometricImageFu
   }
   getImage(e, t) {
     if (this.assetCollection == null) return new BitmapData(1, 1, true, 0);
-    let r = this.getFullThumbnailAssetName(t, 32);
-    if (this.assetCollection.getAsset(r) == null && this.object != null) {
-      r = `${this.object.getType()}_icon_a`;
+    let assetName = this.getFullThumbnailAssetName(t, 32);
+    if (this.assetCollection.getAsset(assetName) == null && this.object != null) {
+      assetName = `${this.object.getType()}_icon_a`;
     }
-    let content = this.assetCollection.getAsset(r)?.asset?.content;
+    let content = this.assetCollection.getAsset(assetName)?.asset?.content;
     return content != null ? content.clone() : new BitmapData(1, 1, true, 0);
   }
   getExternalImageUUID() {
@@ -73,33 +73,33 @@ var FurnitureExternalImageVisualization = class extends ExternalIsometricImageFu
   getLibraryAssetNameForSprite(graphicAsset, roomObjectSprite) {
     return this._url ?? "";
   }
-  buildThumbnailUrl(e, t) {
-    if (e == null || e.length === 0) return null;
-    if (e === ExtraDataManager.STATUS_REJECTED) return e;
-    let r = e;
-    if (!r.startsWith("http")) {
-      r = this._baseUrl + t + r;
+  buildThumbnailUrl(url, pathPrefix) {
+    if (url == null || url.length === 0) return null;
+    if (url === ExtraDataManager.STATUS_REJECTED) return url;
+    let fullUrl = url;
+    if (!fullUrl.startsWith("http")) {
+      fullUrl = this._baseUrl + pathPrefix + fullUrl;
     }
-    r = r.replace(".png", "_small.png");
-    if (!r.includes(".png")) {
-      r += "_small.png";
+    fullUrl = fullUrl.replace(".png", "_small.png");
+    if (!fullUrl.includes(".png")) {
+      fullUrl += "_small.png";
     }
-    return r;
+    return fullUrl;
   }
-  getJsonValue(e, t, r) {
-    let a = JSON.parse(e);
-    let s = a[t];
-    if ((s == null || s === "") && r != null) {
-      s = a[r];
+  getJsonValue(json, key, fallbackKey) {
+    let data = JSON.parse(json);
+    let value = data[key];
+    if ((value == null || value === "") && fallbackKey != null) {
+      value = data[fallbackKey];
     }
-    return typeof s == "string" ? s : null;
+    return typeof value == "string" ? value : null;
   }
-  async loadExtraData(e) {
-    let t = await fetch(this._extraDataUrl + e);
-    if (!t.ok) return;
-    let r = await t.text();
-    if (r.length === 0) return;
-    let jsonValue = this.getJsonValue(r, "w", "url");
+  async loadExtraData(uuid) {
+    let response = await fetch(this._extraDataUrl + uuid);
+    if (!response.ok) return;
+    let text = await response.text();
+    if (text.length === 0) return;
+    let jsonValue = this.getJsonValue(text, "w", "url");
     this._url = this.buildThumbnailUrl(jsonValue, this._thumbnailPathPrefix);
   }
 };

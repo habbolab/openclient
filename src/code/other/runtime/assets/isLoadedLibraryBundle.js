@@ -1,11 +1,11 @@
-function isLoadedLibraryBundle(i) {
+function isLoadedLibraryBundle(value) {
   return (
-    i != null &&
-    typeof i == "object" &&
-    "assets" in i &&
-    Array.isArray(i.assets) &&
-    "manifest" in i &&
-    "sourceType" in i
+    value != null &&
+    typeof value == "object" &&
+    "assets" in value &&
+    Array.isArray(value.assets) &&
+    "manifest" in value &&
+    "sourceType" in value
   );
 }
 __name(isLoadedLibraryBundle, "isLoadedLibraryBundle");

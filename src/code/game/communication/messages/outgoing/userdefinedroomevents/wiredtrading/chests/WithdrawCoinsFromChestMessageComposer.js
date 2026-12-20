@@ -3,9 +3,9 @@ var WithdrawCoinsFromChestMessageComposer = class {
     __name(this, "WithdrawCoinsFromChestMessageComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(chestId, amount) {
+    this._data.push(chestId);
+    this._data.push(amount);
   }
   get disposed() {
     return false;

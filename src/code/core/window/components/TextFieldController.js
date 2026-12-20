@@ -14,33 +14,59 @@ var TextFieldController = class TextFieldController extends TextController {
   _filters;
   _filtersChanged = false;
   _mouseCursorByState = new Map();
-  constructWindow(e, t, r, a, s, o, d, c, f = null, l = null, b = 0, _ = "") {
-    let u = true;
-    if (f != null) {
-      for (let p of f)
-        if (p.key === PropertyKeys.EDITABLE) {
-          u = p.value;
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
+    let editable = true;
+    if (properties != null) {
+      for (let property of properties)
+        if (property.key === PropertyKeys.EDITABLE) {
+          editable = property.value;
           break;
         }
     }
-    if (u) {
-      a &= ~WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT;
-      a |= WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR;
+    if (editable) {
+      param &= ~WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT;
+      param |= WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR;
     }
-    this._x = o.x;
-    this._y = o.y;
-    this._modelWidth = o.width;
-    this._modelHeight = o.height;
+    this._x = rectangle.x;
+    this._y = rectangle.y;
+    this._modelWidth = rectangle.width;
+    this._modelHeight = rectangle.height;
     this._field = this.getGraphicContext(true).getDisplayObject();
     this._field.antiAliasType = ___i.ADVANCED;
     this._field.gridFitType = GridFitType.PIXEL;
-    if (u) {
+    if (editable) {
       this._field.addEventListener(FlashEvent.ADDED_TO_STAGE, this.onAddedToStageEvent);
     }
-    super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
+    super.constructWindow(
+      name,
+      type,
+      style,
+      param,
+      context,
+      rectangle,
+      parent,
+      procedure,
+      properties,
+      tags,
+      id,
+      dynamicStyle,
+    );
     this._etchingFilter ??= new FlashDropShadowFilter(1, 90, 16777215, 1, 0, 0);
     this._filters ??= [];
-    if (u) {
+    if (editable) {
       this._field.addEventListener(FlashTextEvent.TEXT_INPUT, this.onTextInputEvent);
       this._field.addEventListener(FlashKeyboardEvent.KEY_DOWN, this.onKeyDownEvent);
       this._field.addEventListener(FlashKeyboardEvent.KEY_UP, this.onKeyUpEvent);
@@ -92,36 +118,36 @@ var TextFieldController = class TextFieldController extends TextController {
   get immediateClickMode() {
     return super.immediateClickMode;
   }
-  set immediateClickMode(e) {
-    super.immediateClickMode = e;
+  set immediateClickMode(immediateClickMode) {
+    super.immediateClickMode = immediateClickMode;
   }
   get inputTextFilter() {
     return this._field.inputTextFilter;
   }
-  set inputTextFilter(e) {
-    this._field.inputTextFilter = e;
+  set inputTextFilter(inputTextFilter) {
+    this._field.inputTextFilter = inputTextFilter;
   }
   get selectable() {
     return this._field.selectable;
   }
-  set selectable(e) {
-    this._field.selectable = e;
+  set selectable(selectable) {
+    this._field.selectable = selectable;
   }
   get displayAsPassword() {
     return this._field.displayAsPassword;
   }
-  set displayAsPassword(e) {
-    this._field.displayAsPassword = e;
+  set displayAsPassword(displayAsPassword) {
+    this._field.displayAsPassword = displayAsPassword;
   }
   get mouseCursorType() {
     return 0;
   }
-  set mouseCursorType(e) {}
+  set mouseCursorType(mouseCursorType) {}
   get toolTipCaption() {
     return this._toolTipCaption ?? "";
   }
-  set toolTipCaption(e) {
-    this._toolTipCaption = e ?? "";
+  set toolTipCaption(toolTipCaption) {
+    this._toolTipCaption = toolTipCaption ?? "";
   }
   get toolTipDelay() {
     return this._toolTipDelay ?? 0;
@@ -156,28 +182,32 @@ var TextFieldController = class TextFieldController extends TextController {
   ensureCaretVisible() {
     let caretIndex = this._field.caretIndex;
     if (caretIndex < 0) return;
-    let t = caretIndex === this._field.length ? this._field.numLines : this._field.getLineIndexOfChar(caretIndex) + 1;
-    if (t < this._field.scrollV) {
-      this._field.scrollV = t;
+    let caretLine =
+      caretIndex === this._field.length ? this._field.numLines : this._field.getLineIndexOfChar(caretIndex) + 1;
+    if (caretLine < this._field.scrollV) {
+      this._field.scrollV = caretLine;
     } else {
-      if (t > this._field.bottomScrollV) {
-        this._field.scrollV = Math.min(this._field.maxScrollV, this._field.scrollV + t - this._field.bottomScrollV);
+      if (caretLine > this._field.bottomScrollV) {
+        this._field.scrollV = Math.min(
+          this._field.maxScrollV,
+          this._field.scrollV + caretLine - this._field.bottomScrollV,
+        );
       }
     }
   }
-  setMouseCursorForState(e, t) {
-    let r = this._mouseCursorByState.get(e) ?? MouseCursorType.DEFAULT;
-    if (t === MouseCursorType.DEFAULT || t === -1) {
-      this._mouseCursorByState.delete(e);
+  setMouseCursorForState(state, cursorType) {
+    let previousCursorType = this._mouseCursorByState.get(state) ?? MouseCursorType.DEFAULT;
+    if (cursorType === MouseCursorType.DEFAULT || cursorType === -1) {
+      this._mouseCursorByState.delete(state);
     } else {
-      this._mouseCursorByState.set(e, t);
+      this._mouseCursorByState.set(state, cursorType);
     }
-    return r;
+    return previousCursorType;
   }
-  getMouseCursorByState(e) {
-    let t = this._mouseCursorByState.get(e) ?? MouseCursorType.DEFAULT;
-    return t !== MouseCursorType.DEFAULT
-      ? t
+  getMouseCursorByState(state) {
+    let cursorType = this._mouseCursorByState.get(state) ?? MouseCursorType.DEFAULT;
+    return cursorType !== MouseCursorType.DEFAULT
+      ? cursorType
       : !this._interactiveCursorDisabled && this.selectable && this.isEnabled()
         ? MouseCursorType.IBEAM
         : MouseCursorType.DEFAULT;
@@ -188,8 +218,8 @@ var TextFieldController = class TextFieldController extends TextController {
   hideToolTip() {
     throw new Error("Unimplemented method!");
   }
-  set autoSize(e) {
-    super.autoSize = e;
+  set autoSize(autoSize) {
+    super.autoSize = autoSize;
     this.refreshAutoSize();
   }
   set background(background) {
@@ -197,11 +227,11 @@ var TextFieldController = class TextFieldController extends TextController {
     this._background = background;
     this._fillColor = this._background ? this._fillColor | this._alphaColor : this._fillColor & 16777215;
   }
-  setSelection(e, t) {
-    this._field.setSelection(e, t);
+  setSelection(beginIndex, endIndex) {
+    this._field.setSelection(beginIndex, endIndex);
   }
-  getGraphicContext(e) {
-    if (e && !this._graphics) {
+  getGraphicContext(create) {
+    if (create && !this._graphics) {
       this._graphics = new GraphicContext(`GC {${this._name}}`, GraphicContext.GC_TYPE_TEXTFIELD, this.rectangle);
     }
     return this._graphics;
@@ -226,16 +256,16 @@ var TextFieldController = class TextFieldController extends TextController {
       super.dispose();
     }
   }
-  set text(e) {
-    super.text = e;
+  set text(text) {
+    super.text = text;
     this.refreshAutoSize();
   }
   focus() {
-    let e = super.focus();
-    if (e && this._field.stage && this._field.stage.focus !== this._field) {
+    let focused = super.focus();
+    if (focused && this._field.stage && this._field.stage.focus !== this._field) {
       this._field.stage.focus = this._field;
     }
-    return e;
+    return focused;
   }
   unfocus() {
     if (this._field.stage?.focus === this._field) {
@@ -244,7 +274,7 @@ var TextFieldController = class TextFieldController extends TextController {
     return super.unfocus();
   }
   update(windowController, windowEvent) {
-    let r = super.update(windowController, windowEvent);
+    let result = super.update(windowController, windowEvent);
     switch (windowEvent.type) {
       case WindowEvent.WINDOW_EVENT_ACTIVATED:
       case WindowMouseEvent.DOWN:
@@ -260,17 +290,17 @@ var TextFieldController = class TextFieldController extends TextController {
     if (windowController === this) {
       InteractiveController.processInteractiveWindowEvents(this, windowEvent);
     }
-    return r;
+    return result;
   }
   refreshAutoSize() {
     if (
       !(!this._initialized || this.autoSize === TextFieldAutoSize.NONE || !this.allowsAutoSizeRefresh()) &&
       (this._modelWidth !== this._field.width || this._modelHeight !== this._field.height)
     ) {
-      let e = this._field.localToGlobal(new FlashPoint(this._field.x, this._field.y));
+      let globalPosition = this._field.localToGlobal(new FlashPoint(this._field.x, this._field.y));
       let flashPoint = new FlashPoint();
       this.getGlobalPosition(flashPoint);
-      let flashPoint2 = new FlashPoint(e.x - flashPoint.x, e.y - flashPoint.y);
+      let flashPoint2 = new FlashPoint(globalPosition.x - flashPoint.x, globalPosition.y - flashPoint.y);
       this.setRectangle(this._x + flashPoint2.x, this._y + flashPoint2.y, this._field.width, this._field.height);
     }
   }
@@ -285,17 +315,17 @@ var TextFieldController = class TextFieldController extends TextController {
   get filters() {
     return this._filters;
   }
-  set etchingColor(e) {
+  set etchingColor(etchingColor) {
     this._filtersChanged = true;
-    super.etchingColor = e;
+    super.etchingColor = etchingColor;
   }
-  refreshTextImage(e = false) {
-    let t = false;
+  refreshTextImage(suppressResizeEvent = false) {
+    let resized = false;
     this.updateFilters();
     if (this._modelWidth !== this._field.width) {
       if (this.autoSize !== TextFieldAutoSize.NONE) {
         this.width = this._field.width;
-        t = true;
+        resized = true;
       } else {
         this._field.width = this.width;
       }
@@ -303,85 +333,85 @@ var TextFieldController = class TextFieldController extends TextController {
     if (this._modelHeight !== this._field.height) {
       if (this.autoSize !== TextFieldAutoSize.NONE) {
         this.height = this._field.height;
-        t = true;
+        resized = true;
       } else {
         this._field.height = this.height;
       }
     }
-    if (!t && !e && this._events) {
-      let r = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_RESIZED, this, null);
-      this._events.dispatchEvent(r);
-      r.recycle();
+    if (!resized && !suppressResizeEvent && this._events) {
+      let windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_RESIZED, this, null);
+      this._events.dispatchEvent(windowEvent);
+      windowEvent.recycle();
     }
   }
   requestChangeEvent() {
     this.onChangeEvent(null);
   }
-  set localization(e) {
-    super.localization = this._displayRaw ? this._caption : e;
+  set localization(localization) {
+    super.localization = this._displayRaw ? this._caption : localization;
   }
-  getWordAt(e, t) {
-    let charIndexAtPoint = this.getCharIndexAtPoint(e, t);
+  getWordAt(x, y) {
+    let charIndexAtPoint = this.getCharIndexAtPoint(x, y);
     let text = this._field.text;
     let wordPositions = TextFieldController.getWordPositions(text);
-    let o = "";
+    let word = "";
     for (let i = 0; i < wordPositions.length; i++) {
-      let c = wordPositions[i];
-      let f = text.length;
+      let wordStart = wordPositions[i];
+      let wordEnd = text.length;
       if (i + 1 < wordPositions.length) {
-        f = wordPositions[i + 1] - 1;
+        wordEnd = wordPositions[i + 1] - 1;
       }
-      if (charIndexAtPoint >= c && charIndexAtPoint <= f) {
-        o = text.substring(c, f);
+      if (charIndexAtPoint >= wordStart && charIndexAtPoint <= wordEnd) {
+        word = text.substring(wordStart, wordEnd);
         break;
       }
     }
-    return o;
+    return word;
   }
   get properties() {
-    let e = InteractiveController.writeInteractiveWindowProperties(this, super.properties);
-    e.push(this.createProperty(PropertyKeys.EDITABLE, this._editable));
-    e.push(this.createProperty(PropertyKeys.FOCUS_CAPTURER, this._focusCapturer));
-    e.push(this.createProperty(PropertyKeys.SELECTABLE, this._field.selectable));
-    e.push(this.createProperty(PropertyKeys.DISPLAY_AS_PASSWORD, this._field.displayAsPassword));
-    e.push(this.createProperty(PropertyKeys.DISPLAY_RAW, this._displayRaw));
-    return e;
+    let properties = InteractiveController.writeInteractiveWindowProperties(this, super.properties);
+    properties.push(this.createProperty(PropertyKeys.EDITABLE, this._editable));
+    properties.push(this.createProperty(PropertyKeys.FOCUS_CAPTURER, this._focusCapturer));
+    properties.push(this.createProperty(PropertyKeys.SELECTABLE, this._field.selectable));
+    properties.push(this.createProperty(PropertyKeys.DISPLAY_AS_PASSWORD, this._field.displayAsPassword));
+    properties.push(this.createProperty(PropertyKeys.DISPLAY_RAW, this._displayRaw));
+    return properties;
   }
-  set properties(e) {
-    InteractiveController.readInteractiveWindowProperties(this, e);
-    for (let t of e)
-      switch (t.key) {
+  set properties(properties) {
+    InteractiveController.readInteractiveWindowProperties(this, properties);
+    for (let property of properties)
+      switch (property.key) {
         case PropertyKeys.FOCUS_CAPTURER:
-          this._focusCapturer = t.value;
+          this._focusCapturer = property.value;
           if (this._focusCapturer) {
             this._context.getWindowServices().getFocusManagerService().registerFocusWindow(this);
           }
           this._field.keepsFocusOnOutsideClick = this._focusCapturer;
           break;
         case PropertyKeys.SELECTABLE:
-          this._field.selectable = t.value;
+          this._field.selectable = property.value;
           break;
         case PropertyKeys.EDITABLE:
-          this.editable = t.value;
+          this.editable = property.value;
           break;
         case PropertyKeys.DISPLAY_AS_PASSWORD:
-          this._field.displayAsPassword = t.value;
+          this._field.displayAsPassword = property.value;
           break;
         case PropertyKeys.DISPLAY_RAW:
-          this._displayRaw = t.value;
+          this._displayRaw = property.value;
           break;
       }
-    super.properties = e;
+    super.properties = properties;
   }
-  static getWordPositions(e) {
-    let t = [0];
-    let r;
+  static getWordPositions(text) {
+    let positions = [0];
+    let match;
     let regExp = new RegExp(TextFieldController._WORD_DELIMS);
-    for (; (r = regExp.exec(e)) != null;)
-      if (r.index < e.length) {
-        t.push(r.index + 1);
+    for (; (match = regExp.exec(text)) != null;)
+      if (match.index < text.length) {
+        positions.push(match.index + 1);
       }
-    return t;
+    return positions;
   }
   updateFilters() {
     if (this._filtersChanged)
@@ -393,37 +423,37 @@ var TextFieldController = class TextFieldController extends TextController {
       ) {
         this._etchingFilter.color = this._etchingColor & 16777215;
         this._etchingFilter.alpha = ((this._etchingColor >> 24) & 255) / 255;
-        let e = this._filters.slice();
-        e.push(this._etchingFilter);
-        this.getGraphicContext(true).filters = e;
+        let filters = this._filters.slice();
+        filters.push(this._etchingFilter);
+        this.getGraphicContext(true).filters = filters;
       } else this.getGraphicContext(true).filters = this._filters;
   }
-  hasTooManyLines(e) {
-    let t = false;
-    if (this.multiline && this.maxLines > 0 && ((t = this.numLines > this.maxLines), e != null)) {
+  hasTooManyLines(insertedText) {
+    let tooMany = false;
+    if (this.multiline && this.maxLines > 0 && ((tooMany = this.numLines > this.maxLines), insertedText != null)) {
       let text = this._field.text;
       let caretIndex = this._field.caretIndex;
-      this._field.text = text.substring(0, caretIndex) + e + text.substring(caretIndex, text.length);
+      this._field.text = text.substring(0, caretIndex) + insertedText + text.substring(caretIndex, text.length);
       if (this.numLines > this.maxLines) {
-        t = true;
+        tooMany = true;
       }
       this._field.text = text;
     }
-    return t;
+    return tooMany;
   }
-  onTextInputEvent = __name((e) => {
-    if (this.hasTooManyLines(e.text)) {
-      e.preventDefault();
+  onTextInputEvent = __name((event) => {
+    if (this.hasTooManyLines(event.text)) {
+      event.preventDefault();
     }
   }, "onTextInputEvent");
-  onKeyDownEvent = __name((e) => {
+  onKeyDownEvent = __name((event) => {
     try {
       this._caption = this._field.text;
-      let t = WindowKeyboardEvent.allocate(WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN, e, this, null);
-      this.update(this, t);
+      let windowEvent = WindowKeyboardEvent.allocate(WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN, event, this, null);
+      this.update(this, windowEvent);
       if (this.disposed) return;
-      for (let r of this._context?.inputEventTrackers ?? []) r.eventReceived(t, this);
-      t.recycle();
+      for (let tracker of this._context?.inputEventTrackers ?? []) tracker.eventReceived(windowEvent, this);
+      windowEvent.recycle();
     } catch (error) {
       this._context.handleError(
         WindowContext.ERROR_DURING_EVENT_HANDLING,
@@ -431,14 +461,14 @@ var TextFieldController = class TextFieldController extends TextController {
       );
     }
   }, "onKeyDownEvent");
-  onKeyUpEvent = __name((e) => {
+  onKeyUpEvent = __name((event) => {
     try {
       this._caption = this._field.text;
-      let t = WindowKeyboardEvent.allocate(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, e, this, null);
-      this.update(this, t);
+      let windowEvent = WindowKeyboardEvent.allocate(WindowKeyboardEvent.WINDOW_EVENT_KEY_UP, event, this, null);
+      this.update(this, windowEvent);
       if (this.disposed) return;
-      for (let r of this._context?.inputEventTrackers ?? []) r.eventReceived(t, this);
-      t.recycle();
+      for (let tracker of this._context?.inputEventTrackers ?? []) tracker.eventReceived(windowEvent, this);
+      windowEvent.recycle();
     } catch (error) {
       this._context.handleError(
         WindowContext.ERROR_DURING_EVENT_HANDLING,
@@ -446,13 +476,13 @@ var TextFieldController = class TextFieldController extends TextController {
       );
     }
   }, "onKeyUpEvent");
-  onChangeEvent = __name((e) => {
+  onChangeEvent = __name((event) => {
     try {
       this._caption = this._field.text;
       this.refreshAutoSize();
-      let t = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_CHANGE, this, null);
-      this.update(this, t);
-      t.recycle();
+      let windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_CHANGE, this, null);
+      this.update(this, windowEvent);
+      windowEvent.recycle();
     } catch (error) {
       this._context.handleError(
         WindowContext.ERROR_DURING_EVENT_HANDLING,
@@ -460,14 +490,14 @@ var TextFieldController = class TextFieldController extends TextController {
       );
     }
   }, "onChangeEvent");
-  onFocusEvent = __name((e) => {
+  onFocusEvent = __name((event) => {
     try {
-      if (e.type === FlashFocusEvent.FOCUS_IN) {
+      if (event.type === FlashFocusEvent.FOCUS_IN) {
         if (!this.getStateFlag(WindowState.WINDOW_STATE_FOCUSED)) {
           this.focus();
         }
       } else {
-        if (e.type === FlashFocusEvent.FOCUS_OUT && this.getStateFlag(WindowState.WINDOW_STATE_FOCUSED)) {
+        if (event.type === FlashFocusEvent.FOCUS_OUT && this.getStateFlag(WindowState.WINDOW_STATE_FOCUSED)) {
           this.unfocus();
         }
       }
@@ -483,7 +513,7 @@ var TextFieldController = class TextFieldController extends TextController {
       this.focus();
     }
   }, "onAddedToStageEvent");
-  onRemovedEvent = __name((e) => {
+  onRemovedEvent = __name((event) => {
     try {
       if (this.getStateFlag(WindowState.WINDOW_STATE_FOCUSED)) {
         this.unfocus();

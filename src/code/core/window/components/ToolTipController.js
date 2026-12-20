@@ -1,22 +1,35 @@
-var toolTipNullProcedure = __name((...i) => {}, "nullProcedure");
+var toolTipNullProcedure = __name((...args) => {}, "nullProcedure");
 var ToolTipController = class extends ButtonController {
   static {
     __name(this, "ToolTipController");
   }
-  constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure = null,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
     super.constructWindow(
-      e,
-      t,
-      r,
-      a | WindowParam.WINDOW_PARAM_EXPAND_TO_ACCOMMODATE_CHILDREN,
-      s,
-      o,
-      d,
-      c ?? toolTipNullProcedure,
-      f ?? void 0,
-      l ?? void 0,
-      b,
-      _,
+      name,
+      type,
+      style,
+      param | WindowParam.WINDOW_PARAM_EXPAND_TO_ACCOMMODATE_CHILDREN,
+      context,
+      rectangle,
+      parent,
+      procedure ?? toolTipNullProcedure,
+      properties ?? void 0,
+      tags ?? void 0,
+      id,
+      dynamicStyle,
     );
   }
 };

@@ -29,9 +29,9 @@ var BotChangeFigure = class BotChangeFigure extends DefaultBotActionType {
     );
   }
   onEditStart(triggerable) {
-    let t = triggerable.stringParam.split(BotChangeFigure.STRING_PARAM_DELIMITER);
-    this._botName.text = t.length > 0 ? t[0] : "";
-    this._figureString = t.length > 1 ? t[1] : "";
+    let params = triggerable.stringParam.split(BotChangeFigure.STRING_PARAM_DELIMITER);
+    this._botName.text = params.length > 0 ? params[0] : "";
+    this._figureString = params.length > 1 ? params[1] : "";
     this._figurePreview.figure = this._figureString;
   }
   readStringParamFromForm() {

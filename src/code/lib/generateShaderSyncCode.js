@@ -1,6 +1,6 @@
-function generateShaderSyncCode(i, e) {
-  let t = [];
-  let r = [
+function generateShaderSyncCode(shader, shaderSystem) {
+  let groupCode = [];
+  let header = [
     `
         var g = s.groups;
         var sS = r.shader;
@@ -9,61 +9,61 @@ function generateShaderSyncCode(i, e) {
         var resources;
     `,
   ];
-  let a = false;
-  let s = 0;
-  let o = e._getProgramData(i.glProgram);
-  for (let c in i.groups) {
-    let f = i.groups[c];
-    t.push(`
-            resources = g[${c}].resources;
+  let textureBound = false;
+  let textureUnit = 0;
+  let programData = shaderSystem._getProgramData(shader.glProgram);
+  for (let groupIndex in shader.groups) {
+    let group = shader.groups[groupIndex];
+    groupCode.push(`
+            resources = g[${groupIndex}].resources;
         `);
-    for (let l in f.resources) {
-      let b = f.resources[l];
-      if (b instanceof UniformGroupExport) {
-        if (b.ubo) {
-          let _ = i._uniformBindMap[c][Number(l)];
-          t.push(`
+    for (let resourceIndex in group.resources) {
+      let resource = group.resources[resourceIndex];
+      if (resource instanceof UniformGroupExport) {
+        if (resource.ubo) {
+          let _ = shader._uniformBindMap[groupIndex][Number(resourceIndex)];
+          groupCode.push(`
                         sS.bindUniformBlock(
-                            resources[${l}],
+                            resources[${resourceIndex}],
                             '${_}',
-                            ${i.glProgram._uniformBlockData[_].index}
+                            ${shader.glProgram._uniformBlockData[_].index}
                         );
                     `);
         } else
-          t.push(`
-                        ugS.updateUniformGroup(resources[${l}], p, sD);
+          groupCode.push(`
+                        ugS.updateUniformGroup(resources[${resourceIndex}], p, sD);
                     `);
-      } else if (b instanceof BufferResource) {
-        let _ = i._uniformBindMap[c][Number(l)];
-        t.push(`
+      } else if (resource instanceof BufferResource) {
+        let _ = shader._uniformBindMap[groupIndex][Number(resourceIndex)];
+        groupCode.push(`
                     sS.bindUniformBlock(
-                        resources[${l}],
+                        resources[${resourceIndex}],
                         '${_}',
-                        ${i.glProgram._uniformBlockData[_].index}
+                        ${shader.glProgram._uniformBlockData[_].index}
                     );
                 `);
-      } else if (b instanceof TextureSourceRef || b instanceof TextureView) {
-        let _ = i._uniformBindMap[c][l];
-        let u = o.uniformData[_];
-        if (u) {
-          if (!a) {
-            a = true;
-            r.push(`
+      } else if (resource instanceof TextureSourceRef || resource instanceof TextureView) {
+        let _ = shader._uniformBindMap[groupIndex][resourceIndex];
+        let uniformData = programData.uniformData[_];
+        if (uniformData) {
+          if (!textureBound) {
+            textureBound = true;
+            header.push(`
                         var tS = r.texture;
                         `);
           }
-          e._gl.uniform1i(u.location, s);
-          t.push(`
-                        tS.bind(resources[${l}], ${s});
+          shaderSystem._gl.uniform1i(uniformData.location, textureUnit);
+          groupCode.push(`
+                        tS.bind(resources[${resourceIndex}], ${textureUnit});
                     `);
-          s++;
+          textureUnit++;
         }
       }
     }
   }
-  let d = [...r, ...t].join(`
+  let code = [...header, ...groupCode].join(`
 `);
-  return new Function("r", "s", "sD", d);
+  return new Function("r", "s", "sD", code);
 }
 var initGenerateShaderSyncCode = __esm(() => {
   "use strict";

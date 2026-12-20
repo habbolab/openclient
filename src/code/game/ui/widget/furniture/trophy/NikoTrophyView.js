@@ -36,16 +36,16 @@ var NikoTrophyView = class {
       this._widget.localizations.registerParameter("trophy.niko.date", "date", this._widget.date);
       childByName2.text = this._widget.localizations.getLocalization("trophy.niko.date");
     }
-    let o = this._window?.findChildByName("preview_image");
-    if (o != null) {
-      o.assetUri =
+    let image = this._window?.findChildByName("preview_image");
+    if (image != null) {
+      image.assetUri =
         this._viewType === TrophyFurniWidget.VIEW_NIKO_GOLD
           ? "${image.library.url}niko/niko_trophy_gold.png"
           : "${image.library.url}niko/niko_trophy_silver.png";
     }
-    o = this._window?.findChildByName("store_image");
-    if (o != null && this._widget?.configuration != null) {
-      o.assetUri = `\${image.library.url}niko/${this._widget.configuration.getProperty("niko.trophy.appstore.image")}.png`;
+    image = this._window?.findChildByName("store_image");
+    if (image != null && this._widget?.configuration != null) {
+      image.assetUri = `\${image.library.url}niko/${this._widget.configuration.getProperty("niko.trophy.appstore.image")}.png`;
     }
     this._window?.findChildByName("appstore_region")?.addEventListener(WindowMouseEvent.CLICK, this.onAppstoreLink);
     return true;
@@ -54,11 +54,11 @@ var NikoTrophyView = class {
     this._window?.dispose();
     this._window = null;
   }
-  onAppstoreLink = __name((e) => {
+  onAppstoreLink = __name((windowMouseEvent) => {
     let property = this._widget?.configuration?.getProperty("niko.appstore.link.url") ?? "";
     HabboWebTools.openWebPage(property, "habboMain");
   }, "onAppstoreLink");
-  onCloseElem = __name((e) => {
+  onCloseElem = __name((windowMouseEvent) => {
     this.disposeInterface();
   }, "onCloseElem");
 };

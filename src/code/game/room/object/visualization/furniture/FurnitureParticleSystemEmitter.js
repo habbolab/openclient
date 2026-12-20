@@ -26,7 +26,7 @@ var FurnitureParticleSystemEmitter = class FurnitureParticleSystemEmitter extend
   _hasIgnited = false;
   _burstPulse = 1;
   dispose() {
-    for (let t of this._particles) t.dispose();
+    for (let particle of this._particles) particle.dispose();
     this._particles = [];
     super.dispose();
   }
@@ -56,14 +56,14 @@ var FurnitureParticleSystemEmitter = class FurnitureParticleSystemEmitter extend
     this.reset();
   }
   reset() {
-    for (let t of this._particles) t.dispose();
+    for (let particle of this._particles) particle.dispose();
     this._particles = [];
     this._emittedParticles = 0;
     this._hasIgnited = false;
     this.init(0, 0, 0, this._emitterDirection, this._force, this._timeStep, this._fuseTime, true);
   }
-  copyStateFrom(furnitureParticleSystemEmitter, r) {
-    super.copy(furnitureParticleSystemEmitter, r);
+  copyStateFrom(furnitureParticleSystemEmitter, scaleRatio) {
+    super.copy(furnitureParticleSystemEmitter, scaleRatio);
     this._force = furnitureParticleSystemEmitter._force;
     this._emitterDirection = furnitureParticleSystemEmitter._emitterDirection;
     this._gravity = furnitureParticleSystemEmitter._gravity;
@@ -108,7 +108,7 @@ var FurnitureParticleSystemEmitter = class FurnitureParticleSystemEmitter extend
       this.lastY = a;
       this.lastZ = s;
     }
-    let t = [];
+    let deadParticles = [];
     for (let r of this._particles) {
       r.update();
       let a = r.x;
@@ -124,10 +124,10 @@ var FurnitureParticleSystemEmitter = class FurnitureParticleSystemEmitter extend
       r.lastY = s;
       r.lastZ = o;
       if (r.y > 10 || !r.isAlive) {
-        t.push(r);
+        deadParticles.push(r);
       }
     }
-    for (let r of t) {
+    for (let r of deadParticles) {
       let index = this._particles.indexOf(r);
       if (index >= 0) {
         this._particles.splice(index, 1);
@@ -194,12 +194,12 @@ var FurnitureParticleSystemEmitter = class FurnitureParticleSystemEmitter extend
   }
   getRandomParticleConfiguration() {
     if (this._particleConfigurations.length === 0) return null;
-    let t = Math.floor(Math.random() * this._particleConfigurations.length);
-    return this._particleConfigurations[t] ?? null;
+    let index = Math.floor(Math.random() * this._particleConfigurations.length);
+    return this._particleConfigurations[index] ?? null;
   }
   satisfyConstraints() {}
   accumulateForces() {}
-  randomBoolean(t) {
-    return Math.random() < t;
+  randomBoolean(probability) {
+    return Math.random() < probability;
   }
 };

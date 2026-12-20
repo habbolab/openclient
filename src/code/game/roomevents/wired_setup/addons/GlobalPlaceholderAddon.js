@@ -75,53 +75,53 @@ var GlobalPlaceholderAddon = class extends DefaultAddonType {
     ];
   }
   readStringParamFromForm() {
-    let e = this._placeholderNameSection.placeholderName + "	";
+    let text = this._placeholderNameSection.placeholderName + "	";
     if (this._valueSourceGroup.selected === 0) {
-      e += this._valueInput.text;
+      text += this._valueInput.text;
     } else {
       if (this._placeholderDropdown.selected != null) {
-        e += this._placeholderDropdown.selected.displayString;
+        text += this._placeholderDropdown.selected.displayString;
       }
     }
-    return e;
+    return text;
   }
-  initPlaceholdersForRoom = __name((e, t = null) => {
-    if (e == null) {
+  initPlaceholdersForRoom = __name((room, placeholderName = null) => {
+    if (room == null) {
       this._placeholderDropdown.reset();
       return;
     }
-    let r = [];
-    let a = -1;
+    let options = [];
+    let selectedIndex = -1;
     if (this._sharedPlaceholderList != null)
-      for (let s of this._sharedPlaceholderList.sharedPlaceholders)
-        if (s.roomId === e.id) {
-          if (t != null && s.placeholderName === t) {
-            a = r.length;
+      for (let sharedPlaceholder of this._sharedPlaceholderList.sharedPlaceholders)
+        if (sharedPlaceholder.roomId === room.id) {
+          if (placeholderName != null && sharedPlaceholder.placeholderName === placeholderName) {
+            selectedIndex = options.length;
           }
-          r.push(new ExpandableDropdownOption(r.length, s.placeholderName));
+          options.push(new ExpandableDropdownOption(options.length, sharedPlaceholder.placeholderName));
         }
-    this._placeholderDropdown.reinit(r, a);
+    this._placeholderDropdown.reinit(options, selectedIndex);
   }, "initPlaceholdersForRoom");
-  onPlaceholderSelected = __name((e) => {
+  onPlaceholderSelected = __name((option) => {
     if (
       this._placeholderNameSection.placeholderName.length === 0 ||
       (this._lastSelectedPlaceholderName != null &&
         this._lastSelectedPlaceholderName === this._placeholderNameSection.placeholderName)
     ) {
-      this._placeholderNameSection.placeholderName = e?.displayString ?? "";
+      this._placeholderNameSection.placeholderName = option?.displayString ?? "";
     }
     this._lastSelectedPlaceholderName = this._placeholderDropdown.selected?.displayString ?? null;
   }, "onPlaceholderSelected");
   findRooms() {
-    let e = new Set();
-    let t = [];
+    let roomIds = new Set();
+    let options = [];
     if (this._sharedPlaceholderList != null)
-      for (let r of this._sharedPlaceholderList.sharedPlaceholders)
-        if (!e.has(r.roomId)) {
-          t.push(new ExpandableDropdownOption(r.roomId, r.roomName));
-          e.add(r.roomId);
+      for (let sharedPlaceholder of this._sharedPlaceholderList.sharedPlaceholders)
+        if (!roomIds.has(sharedPlaceholder.roomId)) {
+          options.push(new ExpandableDropdownOption(sharedPlaceholder.roomId, sharedPlaceholder.roomName));
+          roomIds.add(sharedPlaceholder.roomId);
         }
-    t.sort((r, a) => r.displayString.localeCompare(a.displayString));
-    return t;
+    options.sort((r, a) => r.displayString.localeCompare(a.displayString));
+    return options;
   }
 };

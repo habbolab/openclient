@@ -3,9 +3,9 @@ var CatalogButtonElementHandler = class extends AbstractButtonElementHandler {
     __name(this, "CatalogButtonElementHandler");
   }
   _pageName = "";
-  initialize(landingView, windowModel, r, genericWidget) {
-    super.initialize(landingView, windowModel, r, genericWidget);
-    this._pageName = r[2] ?? "";
+  initialize(landingView, windowModel, params, genericWidget) {
+    super.initialize(landingView, windowModel, params, genericWidget);
+    this._pageName = params[2] ?? "";
   }
   onClick() {
     if (this._pageName.length > 0) {

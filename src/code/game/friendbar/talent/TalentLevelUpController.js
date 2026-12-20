@@ -30,64 +30,64 @@ var TalentLevelUpController = class {
   }
   initialize() {
     this._habboTalent?.communicationManager?.addHabboConnectionMessageEvent(
-      new TalentLevelUpMessageEvent((e) => {
-        this.onTalentLevelUp(e);
+      new TalentLevelUpMessageEvent((messageEvent) => {
+        this.onTalentLevelUp(messageEvent);
       }),
     );
   }
-  showWindow(track, t, r, a) {
+  showWindow(track, level, rewardPerks, rewardProducts) {
     this.closeWindow();
     this._track = track;
     this._window = this._habboTalent?.getXmlWindow("level_up");
     if (this._window == null) return;
     this._window.center();
-    this._window.procedure = (_, u) => {
-      this.onWindowEvent(_, u);
+    this._window.procedure = (windowEvent, windowModel) => {
+      this.onWindowEvent(windowEvent, windowModel);
     };
     let childByName = this._window.findChildByName("level_decoration");
     if (childByName != null) {
-      childByName.assetUri = "${image.library.url}talent/" + track + "_levelup_" + t + ".png";
+      childByName.assetUri = "${image.library.url}talent/" + track + "_levelup_" + level + ".png";
     }
     let childByName2 = this._window.findChildByName("level_up_message");
     let childByName3 = this._window.findChildByName("level_title");
-    let c = this._window.findChildByName("level_description");
+    let levelDescription = this._window.findChildByName("level_description");
     if (childByName2 != null) {
       childByName2.caption = "${talent.track." + track + ".levelup.message}";
     }
     if (childByName3 != null) {
-      childByName3.caption = "${talent.track." + track + ".level." + t + ".title}";
+      childByName3.caption = "${talent.track." + track + ".level." + level + ".title}";
     }
-    if (c != null) {
-      c.caption = "${talent.track." + track + ".level." + t + ".description}";
+    if (levelDescription != null) {
+      levelDescription.caption = "${talent.track." + track + ".level." + level + ".description}";
     }
-    let f = this._window.findChildByName("reward_list");
-    if (f == null) return;
-    let l = f.removeListItem(f.getListItemByName("plus_template"));
-    this._rewardProductTemplate = f.removeListItem(f.getListItemByName("reward_product_template"));
-    this._rewardVipTemplate = f.removeListItem(f.getListItemByName("reward_vip_template"));
-    this._rewardPerkTemplate = f.removeListItem(f.getListItemByName("reward_perk_template"));
-    let b = false;
-    for (let _ of r) {
-      if (b && l != null) {
-        f.addListItem(l.clone());
+    let rewardList = this._window.findChildByName("reward_list");
+    if (rewardList == null) return;
+    let plusTemplate = rewardList.removeListItem(rewardList.getListItemByName("plus_template"));
+    this._rewardProductTemplate = rewardList.removeListItem(rewardList.getListItemByName("reward_product_template"));
+    this._rewardVipTemplate = rewardList.removeListItem(rewardList.getListItemByName("reward_vip_template"));
+    this._rewardPerkTemplate = rewardList.removeListItem(rewardList.getListItemByName("reward_perk_template"));
+    let hasReward = false;
+    for (let _ of rewardPerks) {
+      if (hasReward && plusTemplate != null) {
+        rewardList.addListItem(plusTemplate.clone());
       }
       let rewardPerk = this.createRewardPerk(_);
       if (rewardPerk != null) {
-        f.addListItem(rewardPerk);
+        rewardList.addListItem(rewardPerk);
       }
-      b = true;
+      hasReward = true;
     }
-    for (let _ of a) {
-      if (b && l != null) {
-        f.addListItem(l.clone());
+    for (let _ of rewardProducts) {
+      if (hasReward && plusTemplate != null) {
+        rewardList.addListItem(plusTemplate.clone());
       }
       let rewardProduct = this.createRewardProduct(_);
       if (rewardProduct != null) {
-        f.addListItem(rewardProduct);
+        rewardList.addListItem(rewardProduct);
       }
-      b = true;
+      hasReward = true;
     }
-    if (f.numListItems < 1) {
+    if (rewardList.numListItems < 1) {
       let childByName = this._window.findChildByName("level_rewards");
       let childByName2 = this._window.findChildByName("level_up_layout");
       if (childByName != null) {
@@ -97,40 +97,49 @@ var TalentLevelUpController = class {
     }
   }
   onTalentLevelUp(talentLevelUpMessageEvent) {
-    let t = ClassUtils.getParserAs(talentLevelUpMessageEvent, TalentLevelUpMessageParser);
-    if (t != null) {
-      if (!(t.level === 1 && t.talentTrackName === TalentEnum.HELPER && this._habboTalent?.citizenshipEnabled)) {
-        this.showWindow(t.talentTrackName ?? "", t.level, t.rewardPerks ?? [], t.rewardProducts ?? []);
+    let parser = ClassUtils.getParserAs(talentLevelUpMessageEvent, TalentLevelUpMessageParser);
+    if (parser != null) {
+      if (!(
+        parser.level === 1 &&
+        parser.talentTrackName === TalentEnum.HELPER &&
+        this._habboTalent?.citizenshipEnabled
+      )) {
+        this.showWindow(
+          parser.talentTrackName ?? "",
+          parser.level,
+          parser.rewardPerks ?? [],
+          parser.rewardProducts ?? [],
+        );
       }
     }
   }
   createRewardPerk(talentTrackRewardPerk) {
-    let t = this._rewardPerkTemplate?.clone();
-    if (t == null) return null;
-    let childByName = t.findChildByName("perk_image");
-    let childByName2 = t.findChildByName("perk_name");
+    let perkItem = this._rewardPerkTemplate?.clone();
+    if (perkItem == null) return null;
+    let childByName = perkItem.findChildByName("perk_image");
+    let childByName2 = perkItem.findChildByName("perk_name");
     if (childByName?.widget != null) {
       childByName.widget.badgeId = talentTrackRewardPerk.perkId;
     }
     if (childByName2 != null) {
       childByName2.caption = "${perk." + talentTrackRewardPerk.perkId + ".name}";
     }
-    return t;
+    return perkItem;
   }
   createRewardProduct(talentTrackRewardProduct) {
-    let t = null;
+    let rewardItem = null;
     if (talentTrackRewardProduct.vipDays === 0) {
-      t = this._rewardProductTemplate?.clone() ?? null;
-      let r = t;
-      if (r != null) {
-        r.assetUri =
+      rewardItem = this._rewardProductTemplate?.clone() ?? null;
+      let productItem = rewardItem;
+      if (productItem != null) {
+        productItem.assetUri =
           "${image.library.url}talent/reward_product_" +
           (talentTrackRewardProduct.productCode ?? "").toLowerCase().replaceAll(" ", "_") +
           ".png";
       }
     } else {
-      t = this._rewardVipTemplate?.clone() ?? null;
-      let childByName = t?.findChildByName("vip_length");
+      rewardItem = this._rewardVipTemplate?.clone() ?? null;
+      let childByName = rewardItem?.findChildByName("vip_length");
       if (childByName != null) {
         childByName.caption =
           this._habboTalent?.localizationManager?.getLocalizationWithParams(
@@ -141,7 +150,7 @@ var TalentLevelUpController = class {
           ) ?? "";
       }
     }
-    return t;
+    return rewardItem;
   }
   closeWindow() {
     this._window?.dispose();

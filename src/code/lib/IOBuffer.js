@@ -30,40 +30,40 @@ var IOBuffer = class IOBuffer {
   _data;
   _mark;
   _marks;
-  constructor(buffer = defaultByteLength, t = {}) {
-    let r = false;
+  constructor(buffer = defaultByteLength, options = {}) {
+    let wrapsExisting = false;
     if (typeof buffer == "number") {
       buffer = new ArrayBuffer(buffer);
     } else {
-      r = true;
+      wrapsExisting = true;
       this.lastWrittenByte = buffer.byteLength;
     }
-    let a = t.offset ? t.offset >>> 0 : 0;
-    let s = buffer.byteLength - a;
-    let o = a;
+    let offset = options.offset ? options.offset >>> 0 : 0;
+    let length = buffer.byteLength - offset;
+    let byteOffset = offset;
     if (ArrayBuffer.isView(buffer) || buffer instanceof IOBuffer) {
       if (buffer.byteLength !== buffer.buffer.byteLength) {
-        o = buffer.byteOffset + a;
+        byteOffset = buffer.byteOffset + offset;
       }
       buffer = buffer.buffer;
     }
-    if (r) {
-      this.lastWrittenByte = s;
+    if (wrapsExisting) {
+      this.lastWrittenByte = length;
     } else {
       this.lastWrittenByte = 0;
     }
     this.buffer = buffer;
-    this.length = s;
-    this.byteLength = s;
-    this.byteOffset = o;
+    this.length = length;
+    this.byteLength = length;
+    this.byteOffset = byteOffset;
     this.offset = 0;
     this.littleEndian = true;
-    this._data = new DataView(this.buffer, o, s);
+    this._data = new DataView(this.buffer, byteOffset, length);
     this._mark = 0;
     this._marks = [];
   }
-  available(e = 1) {
-    return this.offset + e <= this.length;
+  available(byteCount = 1) {
+    return this.offset + byteCount <= this.length;
   }
   isLittleEndian() {
     return this.littleEndian;
@@ -79,12 +79,12 @@ var IOBuffer = class IOBuffer {
     this.littleEndian = false;
     return this;
   }
-  skip(e = 1) {
-    this.offset += e;
+  skip(byteCount = 1) {
+    this.offset += byteCount;
     return this;
   }
-  back(e = 1) {
-    this.offset -= e;
+  back(byteCount = 1) {
+    this.offset -= byteCount;
     return this;
   }
   seek(offset) {
@@ -104,23 +104,23 @@ var IOBuffer = class IOBuffer {
     return this;
   }
   popMark() {
-    let e = this._marks.pop();
-    if (e === void 0) throw new Error("Mark stack empty");
-    this.seek(e);
+    let mark = this._marks.pop();
+    if (mark === void 0) throw new Error("Mark stack empty");
+    this.seek(mark);
     return this;
   }
   rewind() {
     this.offset = 0;
     return this;
   }
-  ensureAvailable(e = 1) {
-    if (!this.available(e)) {
-      let r = (this.offset + e) * 2;
-      let uint8Array = new Uint8Array(r);
+  ensureAvailable(byteCount = 1) {
+    if (!this.available(byteCount)) {
+      let newLength = (this.offset + byteCount) * 2;
+      let uint8Array = new Uint8Array(newLength);
       uint8Array.set(new Uint8Array(this.buffer));
       this.buffer = uint8Array.buffer;
-      this.length = r;
-      this.byteLength = r;
+      this.length = newLength;
+      this.byteLength = newLength;
       this._data = new DataView(this.buffer);
     }
     return this;
@@ -137,24 +137,24 @@ var IOBuffer = class IOBuffer {
   readByte() {
     return this.readUint8();
   }
-  readBytes(e = 1) {
-    return this.readArray(e, "uint8");
+  readBytes(count = 1) {
+    return this.readArray(count, "uint8");
   }
-  readArray(e, t) {
-    let r = typedArrays[t].BYTES_PER_ELEMENT * e;
-    let a = this.byteOffset + this.offset;
-    let s = this.buffer.slice(a, a + r);
-    if (this.littleEndian === hostBigEndian && t !== "uint8" && t !== "int8") {
-      let uint8Array = new Uint8Array(this.buffer.slice(a, a + r));
+  readArray(count, type) {
+    let byteSize = typedArrays[type].BYTES_PER_ELEMENT * count;
+    let start = this.byteOffset + this.offset;
+    let slice = this.buffer.slice(start, start + byteSize);
+    if (this.littleEndian === hostBigEndian && type !== "uint8" && type !== "int8") {
+      let uint8Array = new Uint8Array(this.buffer.slice(start, start + byteSize));
       uint8Array.reverse();
-      let c = new typedArrays[t](uint8Array.buffer);
-      this.offset += r;
-      c.reverse();
-      return c;
+      let reversed = new typedArrays[type](uint8Array.buffer);
+      this.offset += byteSize;
+      reversed.reverse();
+      return reversed;
     }
-    let o = new typedArrays[t](s);
-    this.offset += r;
-    return o;
+    let array = new typedArrays[type](slice);
+    this.offset += byteSize;
+    return array;
   }
   readInt16() {
     let int16 = this._data.getInt16(this.offset, this.littleEndian);
@@ -199,107 +199,107 @@ var IOBuffer = class IOBuffer {
   readChar() {
     return String.fromCharCode(this.readInt8());
   }
-  readChars(e = 1) {
-    let t = "";
-    for (let i = 0; i < e; i++) t += this.readChar();
-    return t;
+  readChars(count = 1) {
+    let chars = "";
+    for (let i = 0; i < count; i++) chars += this.readChar();
+    return chars;
   }
-  readUtf8(e = 1) {
-    return decode(this.readBytes(e));
+  readUtf8(count = 1) {
+    return decode(this.readBytes(count));
   }
-  decodeText(e = 1, t = "utf8") {
-    return decode(this.readBytes(e), t);
+  decodeText(count = 1, encoding = "utf8") {
+    return decode(this.readBytes(count), encoding);
   }
-  writeBoolean(e) {
-    this.writeUint8(e ? 255 : 0);
+  writeBoolean(value) {
+    this.writeUint8(value ? 255 : 0);
     return this;
   }
-  writeInt8(e) {
+  writeInt8(value) {
     this.ensureAvailable(1);
-    this._data.setInt8(this.offset++, e);
+    this._data.setInt8(this.offset++, value);
     this._updateLastWrittenByte();
     return this;
   }
-  writeUint8(e) {
+  writeUint8(value) {
     this.ensureAvailable(1);
-    this._data.setUint8(this.offset++, e);
+    this._data.setUint8(this.offset++, value);
     this._updateLastWrittenByte();
     return this;
   }
-  writeByte(e) {
-    return this.writeUint8(e);
+  writeByte(value) {
+    return this.writeUint8(value);
   }
-  writeBytes(e) {
-    this.ensureAvailable(e.length);
-    for (let i = 0; i < e.length; i++) this._data.setUint8(this.offset++, e[i]);
+  writeBytes(bytes) {
+    this.ensureAvailable(bytes.length);
+    for (let i = 0; i < bytes.length; i++) this._data.setUint8(this.offset++, bytes[i]);
     this._updateLastWrittenByte();
     return this;
   }
-  writeInt16(e) {
+  writeInt16(value) {
     this.ensureAvailable(2);
-    this._data.setInt16(this.offset, e, this.littleEndian);
+    this._data.setInt16(this.offset, value, this.littleEndian);
     this.offset += 2;
     this._updateLastWrittenByte();
     return this;
   }
-  writeUint16(e) {
+  writeUint16(value) {
     this.ensureAvailable(2);
-    this._data.setUint16(this.offset, e, this.littleEndian);
+    this._data.setUint16(this.offset, value, this.littleEndian);
     this.offset += 2;
     this._updateLastWrittenByte();
     return this;
   }
-  writeInt32(e) {
+  writeInt32(value) {
     this.ensureAvailable(4);
-    this._data.setInt32(this.offset, e, this.littleEndian);
+    this._data.setInt32(this.offset, value, this.littleEndian);
     this.offset += 4;
     this._updateLastWrittenByte();
     return this;
   }
-  writeUint32(e) {
+  writeUint32(value) {
     this.ensureAvailable(4);
-    this._data.setUint32(this.offset, e, this.littleEndian);
+    this._data.setUint32(this.offset, value, this.littleEndian);
     this.offset += 4;
     this._updateLastWrittenByte();
     return this;
   }
-  writeFloat32(e) {
+  writeFloat32(value) {
     this.ensureAvailable(4);
-    this._data.setFloat32(this.offset, e, this.littleEndian);
+    this._data.setFloat32(this.offset, value, this.littleEndian);
     this.offset += 4;
     this._updateLastWrittenByte();
     return this;
   }
-  writeFloat64(e) {
+  writeFloat64(value) {
     this.ensureAvailable(8);
-    this._data.setFloat64(this.offset, e, this.littleEndian);
+    this._data.setFloat64(this.offset, value, this.littleEndian);
     this.offset += 8;
     this._updateLastWrittenByte();
     return this;
   }
-  writeBigInt64(e) {
+  writeBigInt64(value) {
     this.ensureAvailable(8);
-    this._data.setBigInt64(this.offset, e, this.littleEndian);
+    this._data.setBigInt64(this.offset, value, this.littleEndian);
     this.offset += 8;
     this._updateLastWrittenByte();
     return this;
   }
-  writeBigUint64(e) {
+  writeBigUint64(value) {
     this.ensureAvailable(8);
-    this._data.setBigUint64(this.offset, e, this.littleEndian);
+    this._data.setBigUint64(this.offset, value, this.littleEndian);
     this.offset += 8;
     this._updateLastWrittenByte();
     return this;
   }
-  writeChar(e) {
-    return this.writeUint8(e.charCodeAt(0));
+  writeChar(char) {
+    return this.writeUint8(char.charCodeAt(0));
   }
-  writeChars(e) {
-    for (let i = 0; i < e.length; i++) this.writeUint8(e.charCodeAt(i));
+  writeChars(chars) {
+    for (let i = 0; i < chars.length; i++) this.writeUint8(chars.charCodeAt(i));
     return this;
   }
-  writeUtf8(e) {
-    return this.writeBytes(encode(e));
+  writeUtf8(text) {
+    return this.writeBytes(encode(text));
   }
   toArray() {
     return new Uint8Array(this.buffer, this.byteOffset, this.lastWrittenByte);

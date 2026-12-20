@@ -83,99 +83,99 @@ var NavigatorIncomingMessages = class {
   static {
     navigatorIncomingMessagesSetName(this, "IncomingMessages");
   }
-  wrap(e) {
-    return e;
+  wrap(handler) {
+    return handler;
   }
   get data() {
     return this._navigator.data;
   }
-  onMuteAllEvent = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, MuteAllInRoomParser);
-    if (t == null) return;
+  onMuteAllEvent = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, MuteAllInRoomParser);
+    if (parser == null) return;
     let enteredGuestRoom = this._navigator.data.enteredGuestRoom;
-    if (t != null && enteredGuestRoom != null) {
-      enteredGuestRoom.allInRoomMuted = t.allMuted;
+    if (parser != null && enteredGuestRoom != null) {
+      enteredGuestRoom.allInRoomMuted = parser.allMuted;
       this._navigator.roomInfoViewCtrl?.refreshButtons(enteredGuestRoom);
     }
   }, "onMuteAllEvent");
-  onNoSuchFlat = navigatorIncomingMessagesSetName((e) => {}, "onNoSuchFlat");
-  onUserObject = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, UserObjectMessageParser);
-    if (t != null && t != null) {
-      this.data.avatarId = t.id;
+  onNoSuchFlat = navigatorIncomingMessagesSetName((event) => {}, "onNoSuchFlat");
+  onUserObject = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, UserObjectMessageParser);
+    if (parser != null && parser != null) {
+      this.data.avatarId = parser.id;
       this._navigator.send(new GetUserFlatCatsMessageComposer());
       this._navigator.send(new GetUserEventCatsMessageComposer());
     }
   }, "onUserObject");
-  onUserRights = navigatorIncomingMessagesSetName((e) => {
-    let t = e;
-    if (t.securityLevel >= SecurityLevelEnum.MODERATOR) {
+  onUserRights = navigatorIncomingMessagesSetName((event) => {
+    let userRights = event;
+    if (userRights.securityLevel >= SecurityLevelEnum.MODERATOR) {
       this.data.eventMod = true;
     }
-    if (t.securityLevel >= SecurityLevelEnum.COMMUNITY) {
+    if (userRights.securityLevel >= SecurityLevelEnum.COMMUNITY) {
       this.data.roomPicker = true;
     }
   }, "onUserRights");
-  onCategoriesWithVisitorCount = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, CategoriesWithVisitorCountParser);
-    if (t != null && t?.data != null) {
-      this.data.categoriesWithVisitorData = t.data;
+  onCategoriesWithVisitorCount = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, CategoriesWithVisitorCountParser);
+    if (parser != null && parser?.data != null) {
+      this.data.categoriesWithVisitorData = parser.data;
     }
   }, "onCategoriesWithVisitorCount");
-  onOfficialRooms = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, OfficialRoomsMessageParser);
-    if (t != null && t?.data != null) {
-      this.data.officialRooms = t.data;
-      this.data.adRoom = t.adRoom;
-      this.data.promotedRooms = t.promotedRooms;
+  onOfficialRooms = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, OfficialRoomsMessageParser);
+    if (parser != null && parser?.data != null) {
+      this.data.officialRooms = parser.data;
+      this.data.adRoom = parser.adRoom;
+      this.data.promotedRooms = parser.promotedRooms;
     }
   }, "onOfficialRooms");
-  onGuestRoomSearchResult = navigatorIncomingMessagesSetName((e) => {
-    let data = ClassUtils.asType(e, GuestRoomSearchResultEvent)?.getParser()?.data;
+  onGuestRoomSearchResult = navigatorIncomingMessagesSetName((event) => {
+    let data = ClassUtils.asType(event, GuestRoomSearchResultEvent)?.getParser()?.data;
     if (data != null) {
       this.data.guestRoomSearchResults = data;
     }
   }, "onGuestRoomSearchResult");
-  onPopularRoomTagsResult = navigatorIncomingMessagesSetName((e) => {
-    let data = ClassUtils.asType(e, PopularRoomTagsResultEvent)?.getParser()?.data;
+  onPopularRoomTagsResult = navigatorIncomingMessagesSetName((event) => {
+    let data = ClassUtils.asType(event, PopularRoomTagsResultEvent)?.getParser()?.data;
     if (data != null) {
       this.data.popularTags = data;
     }
   }, "onPopularRoomTagsResult");
-  onRoomEventEvent = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, RoomEventMessageParser);
-    if (t != null) {
-      this.data.roomEventData = t?.data != null && t.data.ownerAvatarId > 0 ? t.data : null;
+  onRoomEventEvent = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, RoomEventMessageParser);
+    if (parser != null) {
+      this.data.roomEventData = parser?.data != null && parser.data.ownerAvatarId > 0 ? parser.data : null;
       this._navigator.roomEventInfoCtrl?.refresh();
     }
   }, "onRoomEventEvent");
-  onRoomEventCancel = navigatorIncomingMessagesSetName((e) => {
+  onRoomEventCancel = navigatorIncomingMessagesSetName((event) => {
     this.data.roomEventData = null;
     this._navigator.roomEventInfoCtrl?.refresh();
   }, "onRoomEventCancel");
-  onCanCreateRoomEventEvent = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, CanCreateRoomEventMessageParser);
-    if (t != null) {
-      if (t?.canCreateEvent) {
+  onCanCreateRoomEventEvent = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, CanCreateRoomEventMessageParser);
+    if (parser != null) {
+      if (parser?.canCreateEvent) {
         this._navigator.roomEventViewCtrl?.show();
       } else {
-        if (t != null) {
+        if (parser != null) {
           new NavigatorSimpleAlertView(
             this._navigator,
             "${navigator.cannotcreateevent.title}",
-            "${navigator.cannotcreateevent.error." + t.errorCode + "}",
+            "${navigator.cannotcreateevent.error." + parser.errorCode + "}",
           ).show();
         }
       }
     }
   }, "onCanCreateRoomEventEvent");
-  onRoomEnter = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, RoomEntryInfoMessageParser);
-    if (t != null && t != null) {
-      this.data.onRoomEnter(t);
+  onRoomEnter = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, RoomEntryInfoMessageParser);
+    if (parser != null && parser != null) {
+      this.data.onRoomEnter(parser);
       this.closeOpenCantConnectAlerts();
       this._navigator.roomInfoViewCtrl?.close();
-      this._navigator.send(new GetGuestRoomMessageComposer(t.guestRoomId, true, false));
+      this._navigator.send(new GetGuestRoomMessageComposer(parser.guestRoomId, true, false));
       this._navigator.roomEventInfoCtrl?.refresh();
       this._navigator.roomEventViewCtrl?.close();
       this._navigator.roomSettingsCtrl?.close();
@@ -183,13 +183,13 @@ var NavigatorIncomingMessages = class {
       HabboWebTools.closeNews();
     }
   }, "onRoomEnter");
-  onRoomInfo = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, GetGuestRoomResultMessageParser);
-    if (t != null && !(t == null || t.data == null))
-      if (t.enterRoom) {
-        this.data.enteredRoom = t.data;
-        this.data.currentRoomIsStaffPick = t.staffPick;
-        if (!(this.data.createdFlatId === t.data.flatId) && t.data.displayRoomEntryAd) {
+  onRoomInfo = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, GetGuestRoomResultMessageParser);
+    if (parser != null && !(parser == null || parser.data == null))
+      if (parser.enterRoom) {
+        this.data.enteredRoom = parser.data;
+        this.data.currentRoomIsStaffPick = parser.staffPick;
+        if (!(this.data.createdFlatId === parser.data.flatId) && parser.data.displayRoomEntryAd) {
           this.requestRoomEnterAd();
         }
         this.data.createdFlatId = 0;
@@ -201,33 +201,33 @@ var NavigatorIncomingMessages = class {
         if (andResetSessionTags != null) {
           this._navigator.send(andResetSessionTags.getMsg());
         }
-      } else if (t.roomForward) {
-        if (t.openingConnection) this._navigator.goToRoom(t.data.flatId, false, "", -1, true);
+      } else if (parser.roomForward) {
+        if (parser.openingConnection) this._navigator.goToRoom(parser.data.flatId, false, "", -1, true);
         else if (
-          t.data.doorMode === RoomSettingsData.DOORMODE_CLOSED &&
-          !t.isGroupMember &&
-          this._navigator.sessionData.userName !== t.data.ownerName
+          parser.data.doorMode === RoomSettingsData.DOORMODE_CLOSED &&
+          !parser.isGroupMember &&
+          this._navigator.sessionData.userName !== parser.data.ownerName
         )
-          this._navigator.doorbell?.show(t.data);
+          this._navigator.doorbell?.show(parser.data);
         else if (
-          t.data.doorMode === RoomSettingsData.DOORMODE_PASSWORD &&
-          this._navigator.sessionData.userName !== t.data.ownerName &&
-          !t.isGroupMember
+          parser.data.doorMode === RoomSettingsData.DOORMODE_PASSWORD &&
+          this._navigator.sessionData.userName !== parser.data.ownerName &&
+          !parser.isGroupMember
         )
-          this._navigator.passwordInput?.show(t.data);
+          this._navigator.passwordInput?.show(parser.data);
         else {
           if (
-            t.data.doorMode === RoomSettingsData.DOORMODE_NOOBS_ONLY &&
+            parser.data.doorMode === RoomSettingsData.DOORMODE_NOOBS_ONLY &&
             !this._navigator.sessionData.isAmbassador &&
             !this._navigator.sessionData.isRealNoob &&
             !this._navigator.sessionData.isAnyRoomController
           )
             return;
-          this._navigator.goToRoom(t.data.flatId, false);
+          this._navigator.goToRoom(parser.data.flatId, false);
         }
-      } else if (t.data.flatId === this.data.enteredGuestRoom?.flatId) {
-        this.data.enteredRoom = t.data;
-        this.data.currentRoomIsStaffPick = t.staffPick;
+      } else if (parser.data.flatId === this.data.enteredGuestRoom?.flatId) {
+        this.data.enteredRoom = parser.data;
+        this.data.currentRoomIsStaffPick = parser.staffPick;
         this._navigator.roomInfoViewCtrl?.reload();
       }
   }, "onRoomInfo");
@@ -236,79 +236,79 @@ var NavigatorIncomingMessages = class {
       HabboWebTools.openRoomEnterAd();
     }
   }
-  onFlatCreated = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, FlatCreatedMessageParser);
-    if (t != null && t != null) {
-      ErrorReportStorage.addDebugData("IncomingEvent", `Flat created: ${t.flatId}, ${t.flatName}`);
-      this.data.createdFlatId = t.flatId;
-      this._navigator.goToRoom(t.flatId, true);
+  onFlatCreated = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, FlatCreatedMessageParser);
+    if (parser != null && parser != null) {
+      ErrorReportStorage.addDebugData("IncomingEvent", `Flat created: ${parser.flatId}, ${parser.flatName}`);
+      this.data.createdFlatId = parser.flatId;
+      this._navigator.goToRoom(parser.flatId, true);
       this._navigator.mainViewCtrl?.reloadRoomList(Tabs.SEARCHTYPE_MY_ROOMS);
       this._navigator.goToMainView();
       this._navigator.closeNavigator();
     }
   }, "onFlatCreated");
-  onGameStarted = navigatorIncomingMessagesSetName((e) => {
+  onGameStarted = navigatorIncomingMessagesSetName((event) => {
     this._navigator.mainViewCtrl?.close();
   }, "onGameStarted");
-  onSubscriptionInfo = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, ScrSendUserInfoMessageParser);
-    if (t != null) {
-      this.data.hcMember = (t?.daysToPeriodEnd ?? 0) > 0;
+  onSubscriptionInfo = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, ScrSendUserInfoMessageParser);
+    if (parser != null) {
+      this.data.hcMember = (parser?.daysToPeriodEnd ?? 0) > 0;
     }
   }, "onSubscriptionInfo");
-  onRoomForward = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, RoomForwardMessageParser);
-    if (t != null && t != null) {
-      this.forwardToRoom(t.roomId);
+  onRoomForward = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, RoomForwardMessageParser);
+    if (parser != null && parser != null) {
+      this.forwardToRoom(parser.roomId);
     }
   }, "onRoomForward");
-  onConvertedRoomId = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, ConvertedRoomIdMessageParser);
-    if (t != null && t != null) {
+  onConvertedRoomId = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, ConvertedRoomIdMessageParser);
+    if (parser != null && parser != null) {
       if (this._navigator.webRoomReport) {
-        this._navigator.habboHelp?.reportRoom(t.convertedId, this._navigator.webRoomReportedName ?? "", "");
+        this._navigator.habboHelp?.reportRoom(parser.convertedId, this._navigator.webRoomReportedName ?? "", "");
       } else {
-        this.forwardToRoom(t.convertedId);
+        this.forwardToRoom(parser.convertedId);
       }
     }
   }, "onConvertedRoomId");
-  onNavigatorSettings = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, NavigatorSettingsMessageParser);
-    if (t == null || t == null) return;
-    let r = !this._navigator.data.settingsReceived;
-    this._navigator.data.homeRoomId = t.homeRoomId;
+  onNavigatorSettings = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, NavigatorSettingsMessageParser);
+    if (parser == null || parser == null) return;
+    let isFirstSettings = !this._navigator.data.settingsReceived;
+    this._navigator.data.homeRoomId = parser.homeRoomId;
     this._navigator.data.settingsReceived = true;
     this._navigator.mainViewCtrl?.refresh();
-    let a = -1;
-    let s = -1;
-    if (r && (this._navigator.flags & HabboComponentFlags.ROOM_VIEWER_MODE) === 0) {
-      let o = false;
-      let d = t.roomIdToEnter <= 0;
+    let forwardType = -1;
+    let forwardId = -1;
+    if (isFirstSettings && (this._navigator.flags & HabboComponentFlags.ROOM_VIEWER_MODE) === 0) {
+      let shouldOpenNavigator = false;
+      let noRoomToEnter = parser.roomIdToEnter <= 0;
       if (this._navigator.propertyExists("friend.id")) {
-        a = 0;
+        forwardType = 0;
         this._navigator.send(new FollowFriendMessageComposer(Number(this._navigator.getProperty("friend.id"))));
       }
       if (this._navigator.propertyExists("forward.type") && this._navigator.propertyExists("forward.id")) {
-        a = Number(this._navigator.getProperty("forward.type"));
-        s = Number(this._navigator.getProperty("forward.id"));
+        forwardType = Number(this._navigator.getProperty("forward.type"));
+        forwardId = Number(this._navigator.getProperty("forward.id"));
       }
-      if (a === 2) this.forwardToRoom(s);
-      else if (a === -1 && !d) {
-        let roomIdToEnter = t.roomIdToEnter;
+      if (forwardType === 2) this.forwardToRoom(forwardId);
+      else if (forwardType === -1 && !noRoomToEnter) {
+        let roomIdToEnter = parser.roomIdToEnter;
         if (roomIdToEnter !== this._navigator.data.homeRoomId) {
           this._navigator.goToRoom(roomIdToEnter, true);
         } else {
           if (!this._navigator.goToHomeRoom()) {
-            o = true;
+            shouldOpenNavigator = true;
           }
         }
       }
-      if (o && !this._navigator.mainViewCtrl?.isOpen()) {
+      if (shouldOpenNavigator && !this._navigator.mainViewCtrl?.isOpen()) {
         this._navigator.mainViewCtrl?.onNavigatorToolBarIconClick();
       }
     } else this._navigator.roomInfoViewCtrl?.reload();
   }, "onNavigatorSettings");
-  onRoomExit = navigatorIncomingMessagesSetName((e) => {
+  onRoomExit = navigatorIncomingMessagesSetName((event) => {
     this.data.onRoomExit();
     this._navigator.roomInfoViewCtrl?.close();
     this._navigator.roomEventInfoCtrl?.close();
@@ -319,77 +319,77 @@ var NavigatorIncomingMessages = class {
       HabboWebTools.openNews();
     }
   }, "onRoomExit");
-  onUserFlatCats = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, UserFlatCatsMessageParser);
-    if (t == null || t?.nodes == null) return;
-    this._navigator.data.categories = t.nodes;
+  onUserFlatCats = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, UserFlatCatsMessageParser);
+    if (parser == null || parser?.nodes == null) return;
+    this._navigator.data.categories = parser.nodes;
     this._navigator.tabs.getTab(Tabs.TAB_ROOMS)?.tabPageDecorator?.prepareRoomCategories();
   }, "onUserFlatCats");
-  onUserEventCats = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, UserEventCatsMessageParser);
-    if (t != null && t?.eventCategories != null) {
-      this._navigator.data.eventCategories = t.eventCategories;
+  onUserEventCats = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, UserEventCatsMessageParser);
+    if (parser != null && parser?.eventCategories != null) {
+      this._navigator.data.eventCategories = parser.eventCategories;
     }
   }, "onUserEventCats");
-  onRoomSettingsData = navigatorIncomingMessagesSetName((e) => {
+  onRoomSettingsData = navigatorIncomingMessagesSetName((event) => {
     try {
-      let t = ClassUtils.getParserAs(e, RoomSettingsDataMessageParser);
-      if (t == null) return;
-      if (t?.data != null) {
-        this._navigator.roomSettingsCtrl?.onRoomSettings(t.data);
+      let parser = ClassUtils.getParserAs(event, RoomSettingsDataMessageParser);
+      if (parser == null) return;
+      if (parser?.data != null) {
+        this._navigator.roomSettingsCtrl?.onRoomSettings(parser.data);
       }
     } catch {}
   }, "onRoomSettingsData");
-  onRoomFilterSettings = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, RoomFilterSettingsMessageParser);
-    if (t != null && t != null) {
-      this._navigator.roomFilterCtrl?.onRoomFilterSettings(t.badWords);
+  onRoomFilterSettings = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, RoomFilterSettingsMessageParser);
+    if (parser != null && parser != null) {
+      this._navigator.roomFilterCtrl?.onRoomFilterSettings(parser.badWords);
     }
   }, "onRoomFilterSettings");
-  onRoomSettingsError = navigatorIncomingMessagesSetName((e) => {
-    ClassUtils.getParserAs(e, RoomSettingsErrorMessageParser) != null;
+  onRoomSettingsError = navigatorIncomingMessagesSetName((event) => {
+    ClassUtils.getParserAs(event, RoomSettingsErrorMessageParser) != null;
   }, "onRoomSettingsError");
-  onRoomSettingsSaved = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, RoomSettingsSavedMessageParser);
-    if (t != null && t != null) {
-      ErrorReportStorage.addDebugData("IncomingEvent", `Room settings saved: ${t.roomId}`);
+  onRoomSettingsSaved = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, RoomSettingsSavedMessageParser);
+    if (parser != null && parser != null) {
+      ErrorReportStorage.addDebugData("IncomingEvent", `Room settings saved: ${parser.roomId}`);
       this._navigator.mainViewCtrl?.reloadRoomList(Tabs.SEARCHTYPE_MY_ROOMS);
     }
   }, "onRoomSettingsSaved");
-  onRoomSettingsSaveError = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, RoomSettingsSaveErrorMessageParser);
-    if (t != null && t != null) {
-      this._navigator.roomSettingsCtrl?.onRoomSettingsSaveError(t.roomId, t.errorCode, t.info);
+  onRoomSettingsSaveError = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, RoomSettingsSaveErrorMessageParser);
+    if (parser != null && parser != null) {
+      this._navigator.roomSettingsCtrl?.onRoomSettingsSaveError(parser.roomId, parser.errorCode, parser.info);
     }
   }, "onRoomSettingsSaveError");
-  onRoomInfoUpdated = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, RoomInfoUpdatedMessageParser);
-    if (t != null && t != null) {
-      this._navigator.send(new GetGuestRoomMessageComposer(t.flatId, false, false));
+  onRoomInfoUpdated = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, RoomInfoUpdatedMessageParser);
+    if (parser != null && parser != null) {
+      this._navigator.send(new GetGuestRoomMessageComposer(parser.flatId, false, false));
     }
   }, "onRoomInfoUpdated");
-  onFavourites = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, FavouritesMessageParser);
-    if (t != null && t != null) {
-      this._navigator.data.onFavourites(t);
+  onFavourites = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, FavouritesMessageParser);
+    if (parser != null && parser != null) {
+      this._navigator.data.onFavourites(parser);
     }
   }, "onFavourites");
-  onFavouriteChanged = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, FavouriteChangedMessageParser);
-    if (t != null && t != null) {
-      this._navigator.data.favouriteChanged(t.flatId, t.added);
+  onFavouriteChanged = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, FavouriteChangedMessageParser);
+    if (parser != null && parser != null) {
+      this._navigator.data.favouriteChanged(parser.flatId, parser.added);
       this._navigator.roomInfoViewCtrl?.reload();
       this._navigator.mainViewCtrl?.refresh();
     }
   }, "onFavouriteChanged");
-  onCanCreateRoom = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, CanCreateRoomMessageParser);
-    if (t == null || t == null) return;
-    if (t.resultCode === 0) {
+  onCanCreateRoom = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, CanCreateRoomMessageParser);
+    if (parser == null || parser == null) return;
+    if (parser.resultCode === 0) {
       this._navigator.roomCreateViewCtrl?.show();
       return;
     }
-    this._navigator.registerParameter("navigator.createroom.limitreached", "limit", `${t.roomLimit}`);
+    this._navigator.registerParameter("navigator.createroom.limitreached", "limit", `${parser.roomLimit}`);
     (this._navigator.sessionData.hasVip
       ? new NavigatorSimpleAlertView(
           this._navigator,
@@ -404,47 +404,47 @@ var NavigatorIncomingMessages = class {
         )
     ).show();
   }, "onCanCreateRoom");
-  onFlatControllers = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, FlatControllersMessageParser);
-    if (t != null && t != null) {
-      this._navigator.roomSettingsCtrl?.onFlatControllers(t.roomId, t.controllers);
+  onFlatControllers = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, FlatControllersMessageParser);
+    if (parser != null && parser != null) {
+      this._navigator.roomSettingsCtrl?.onFlatControllers(parser.roomId, parser.controllers);
     }
   }, "onFlatControllers");
-  onFlatControllerAdded = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, FlatControllerAddedMessageParser);
-    if (t != null && t?.data != null) {
-      this._navigator.roomSettingsCtrl?.onFlatControllerAdded(t.flatId, t.data);
+  onFlatControllerAdded = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, FlatControllerAddedMessageParser);
+    if (parser != null && parser?.data != null) {
+      this._navigator.roomSettingsCtrl?.onFlatControllerAdded(parser.flatId, parser.data);
     }
   }, "onFlatControllerAdded");
-  onFlatControllerRemoved = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, FlatControllerRemovedMessageParser);
-    if (t != null && t != null) {
-      this._navigator.roomSettingsCtrl?.onFlatControllerRemoved(t.flatId, t.userId);
+  onFlatControllerRemoved = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, FlatControllerRemovedMessageParser);
+    if (parser != null && parser != null) {
+      this._navigator.roomSettingsCtrl?.onFlatControllerRemoved(parser.flatId, parser.userId);
     }
   }, "onFlatControllerRemoved");
-  onBannedUsersFromRoom = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, BannedUsersFromRoomParser);
-    if (t != null && t != null) {
-      this._navigator.roomSettingsCtrl?.onBannedUsersFromRoom(t.roomId, t.bannedUsers);
+  onBannedUsersFromRoom = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, BannedUsersFromRoomParser);
+    if (parser != null && parser != null) {
+      this._navigator.roomSettingsCtrl?.onBannedUsersFromRoom(parser.roomId, parser.bannedUsers);
     }
   }, "onBannedUsersFromRoom");
-  onUserUnbannedFromRoom = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, UserUnbannedFromRoomParser);
-    if (t != null && t != null) {
-      this._navigator.roomSettingsCtrl?.onUserUnbannedFromRoom(t.roomId, t.userId);
+  onUserUnbannedFromRoom = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, UserUnbannedFromRoomParser);
+    if (parser != null && parser != null) {
+      this._navigator.roomSettingsCtrl?.onUserUnbannedFromRoom(parser.roomId, parser.userId);
     }
   }, "onUserUnbannedFromRoom");
-  onError = navigatorIncomingMessagesSetName((e) => {
-    switch (e.getParser().errorCode) {
+  onError = navigatorIncomingMessagesSetName((event) => {
+    switch (event.getParser().errorCode) {
       case -100002:
         this._navigator.passwordInput?.showRetry();
         break;
       case -100003: {
-        let r = "notification.room_locked";
-        let text = this._navigator.getText(r);
+        let localizationKey = "notification.room_locked";
+        let text = this._navigator.getText(localizationKey);
         this._navigator.windowManager.alert(
           "${generic.alert.title}",
-          text === r ? "This room is open only to friends of the owner." : text,
+          text === localizationKey ? "This room is open only to friends of the owner." : text,
           0,
           null,
         );
@@ -492,102 +492,114 @@ var NavigatorIncomingMessages = class {
         break;
     }
   }, "onError");
-  onDoorbell = navigatorIncomingMessagesSetName((e) => {
-    if (e.userName === "") {
+  onDoorbell = navigatorIncomingMessagesSetName((event) => {
+    if (event.userName === "") {
       this._navigator.doorbell?.showWaiting();
     }
   }, "onDoorbell");
-  onDoorOpened = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, FlatAccessibleMessageParser);
-    if (t != null && t != null && (t.userName == null || t.userName.length === 0)) {
+  onDoorOpened = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, FlatAccessibleMessageParser);
+    if (parser != null && parser != null && (parser.userName == null || parser.userName.length === 0)) {
       this._navigator.doorbell?.hide();
     }
   }, "onDoorOpened");
-  onRoomRating = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, RoomRatingMessageParser);
-    if (t != null && t != null) {
-      this._navigator.data.currentRoomRating = t.rating;
-      this._navigator.data.canRate = t.canRate;
+  onRoomRating = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, RoomRatingMessageParser);
+    if (parser != null && parser != null) {
+      this._navigator.data.currentRoomRating = parser.rating;
+      this._navigator.data.canRate = parser.canRate;
       this._navigator.roomInfoViewCtrl?.reload();
     }
   }, "onRoomRating");
-  onFlatAccessDenied = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, FlatAccessDeniedMessageParser);
-    if (t != null && t != null && (t.userName == null || t.userName === "")) {
+  onFlatAccessDenied = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, FlatAccessDeniedMessageParser);
+    if (parser != null && parser != null && (parser.userName == null || parser.userName === "")) {
       this._navigator.doorbell?.showNoAnswer();
     }
   }, "onFlatAccessDenied");
-  onFriendsListFragment = navigatorIncomingMessagesSetName((e) => {
-    this._navigator.data.friendList.onFriendsListFragment(e);
+  onFriendsListFragment = navigatorIncomingMessagesSetName((event) => {
+    this._navigator.data.friendList.onFriendsListFragment(event);
   }, "onFriendsListFragment");
-  onFriendListUpdate = navigatorIncomingMessagesSetName((e) => {
-    this._navigator.data.friendList.onFriendListUpdate(e);
+  onFriendListUpdate = navigatorIncomingMessagesSetName((event) => {
+    this._navigator.data.friendList.onFriendListUpdate(event);
     this._navigator.roomSettingsCtrl?.onFriendListUpdate();
   }, "onFriendListUpdate");
-  onCompetitionData = navigatorIncomingMessagesSetName((e) => {
-    this._navigator.data.competitionRoomsData = e.getParser().data;
+  onCompetitionData = navigatorIncomingMessagesSetName((event) => {
+    this._navigator.data.competitionRoomsData = event.getParser().data;
   }, "onCompetitionData");
-  forwardToRoom(e) {
-    this._navigator.send(new GetGuestRoomMessageComposer(e, false, true));
-    this._navigator.trackNavigationDataPoint("Room Forward", "go.roomforward", "", e);
+  forwardToRoom(roomId) {
+    this._navigator.send(new GetGuestRoomMessageComposer(roomId, false, true));
+    this._navigator.trackNavigationDataPoint("Room Forward", "go.roomforward", "", roomId);
   }
-  onNoOwnedRoomsAlert = navigatorIncomingMessagesSetName((e) => {
+  onNoOwnedRoomsAlert = navigatorIncomingMessagesSetName((event) => {
     this._navigator.startRoomCreation();
   }, "onNoOwnedRoomsAlert");
   closeOpenCantConnectAlerts() {
     let desktopWindow = this._navigator.windowManager.getWindowContext(2)?.getDesktopWindow() ?? null;
     if (desktopWindow == null) return;
-    let r = [];
+    let alertWindows = [];
     for (let i = 0; i < desktopWindow.numChildren; i++) {
-      let s = desktopWindow.getChildAt(i);
-      if (s != null && s.tags.includes("SimpleAlertView")) {
-        r.push(s);
+      let child = desktopWindow.getChildAt(i);
+      if (child != null && child.tags.includes("SimpleAlertView")) {
+        alertWindows.push(child);
       }
     }
-    for (let a of r) NavigatorAlertView.findAlertView(a)?.dispose();
+    for (let alertWindow of alertWindows) NavigatorAlertView.findAlertView(alertWindow)?.dispose();
   }
-  onCantConnect = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, CantConnectMessageParser);
-    if (t == null || t == null) return;
-    let r;
-    switch (t.reason) {
+  onCantConnect = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, CantConnectMessageParser);
+    if (parser == null || parser == null) return;
+    let alertView;
+    switch (parser.reason) {
       case CantConnectMessageParser.REASON_FULL:
-        r = new NavigatorSimpleAlertView(
+        alertView = new NavigatorSimpleAlertView(
           this._navigator,
           "${navigator.guestroomfull.title}",
           "${navigator.guestroomfull.text}",
         );
         break;
       case CantConnectMessageParser.REASON_QUEUE_ERROR:
-        r = new NavigatorSimpleAlertView(
+        alertView = new NavigatorSimpleAlertView(
           this._navigator,
           "${room.queue.error.title}",
-          "${room.queue.error." + t.parameter + "}",
+          "${room.queue.error." + parser.parameter + "}",
         );
         break;
       case CantConnectMessageParser.REASON_BANNED:
-        r = new NavigatorSimpleAlertView(this._navigator, "${navigator.banned.title}", "${navigator.banned.text}");
+        alertView = new NavigatorSimpleAlertView(
+          this._navigator,
+          "${navigator.banned.title}",
+          "${navigator.banned.text}",
+        );
         break;
       case CantConnectMessageParser.REASON_BLOCKED:
-        r = new NavigatorSimpleAlertView(this._navigator, "${navigator.blocked.title}", "${navigator.blocked.text}");
+        alertView = new NavigatorSimpleAlertView(
+          this._navigator,
+          "${navigator.blocked.title}",
+          "${navigator.blocked.text}",
+        );
         break;
       default:
-        r = new NavigatorSimpleAlertView(this._navigator, "${room.queue.error.title}", "${room.queue.error.title}");
+        alertView = new NavigatorSimpleAlertView(
+          this._navigator,
+          "${room.queue.error.title}",
+          "${room.queue.error.title}",
+        );
         break;
     }
-    r.show();
+    alertView.show();
     this._navigator.send(new QuitMessageComposer());
     let habboToolbarEvent = new HabboToolbarEvent(HabboToolbarEvent.TOOLBAR_CLICK);
     habboToolbarEvent.iconId = HabboToolbarIconEnum.RECEPTION;
     this._navigator.toolbar?.events.dispatchEvent?.(habboToolbarEvent);
   }, "onCantConnect");
-  onEnforceRoomCategorySelection = navigatorIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, ShowEnforceRoomCategoryDialogParser);
-    if (t != null && t != null) {
-      this._navigator.enforceCategoryCtrl?.show(t.selectionType);
+  onEnforceRoomCategorySelection = navigatorIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, ShowEnforceRoomCategoryDialogParser);
+    if (parser != null && parser != null) {
+      this._navigator.enforceCategoryCtrl?.show(parser.selectionType);
     }
   }, "onEnforceRoomCategorySelection");
-  closeAlert = navigatorIncomingMessagesSetName((e, t) => {
-    e.dispose();
+  closeAlert = navigatorIncomingMessagesSetName((alertWindow, event) => {
+    alertWindow.dispose();
   }, "closeAlert");
 };

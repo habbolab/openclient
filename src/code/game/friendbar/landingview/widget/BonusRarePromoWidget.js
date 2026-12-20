@@ -32,8 +32,8 @@ var BonusRarePromoWidget = class {
       this._container.findChildByName("buy_button").procedure = this.onOpenCreditsPageButton;
       this._container.visible = false;
       this._landingView?.communicationManager?.addHabboConnectionMessageEvent(
-        new BonusRareInfoMessageEvent((e) => {
-          this.onBonusRareInfoMessage(e);
+        new BonusRareInfoMessageEvent((messageEvent) => {
+          this.onBonusRareInfoMessage(messageEvent);
         }),
       );
       this._landingView?.roomEngine?.events.addEventListener?.(
@@ -100,18 +100,18 @@ var BonusRarePromoWidget = class {
     this._coinsStillRequiredToBuy = parser?.coinsStillRequiredToBuy ?? 0;
     this.refreshContent();
   }
-  onOpenCreditsPageButton = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onOpenCreditsPageButton = __name((mouseEvent) => {
+    if (mouseEvent.type === WindowMouseEvent.CLICK) {
       this._landingView?.tracking?.trackGoogle("landingView", "click_bonusRarePromoOpenCreditsPage");
       this._landingView?.catalog?.openCreditsHabblet?.();
     }
   }, "onOpenCreditsPageButton");
-  setProgress(e, t) {
-    if (this._container == null || t <= 0) return;
+  setProgress(current, total) {
+    if (this._container == null || total <= 0) return;
     let width = this._container.findChildByName("bar_a_bkg").width;
-    let a = this._container.findChildByName("bar_a_bkg").x;
-    let s = (e / t) * width;
-    this._container.findChildByName("bar_a_c").width = s;
-    this._container.findChildByName("bar_a_r").x = s + a;
+    let barStartX = this._container.findChildByName("bar_a_bkg").x;
+    let filledWidth = (current / total) * width;
+    this._container.findChildByName("bar_a_c").width = filledWidth;
+    this._container.findChildByName("bar_a_r").x = filledWidth + barStartX;
   }
 };

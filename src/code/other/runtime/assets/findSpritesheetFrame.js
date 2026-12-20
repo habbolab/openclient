@@ -1,10 +1,10 @@
-function findSpritesheetFrame(i, e, t, r) {
-  let a = stripFileExtension(r);
-  let s = [e !== "" ? `${e}_${t}` : "", a !== "" ? `${a}_${t}` : "", t];
-  for (let o of s) {
-    if (o === "") continue;
-    let d = i[o];
-    if (d != null) return d;
+function findSpritesheetFrame(frames, e, frameName, imageName) {
+  let baseName = stripFileExtension(imageName);
+  let candidates = [e !== "" ? `${e}_${frameName}` : "", baseName !== "" ? `${baseName}_${frameName}` : "", frameName];
+  for (let candidate of candidates) {
+    if (candidate === "") continue;
+    let frame = frames[candidate];
+    if (frame != null) return frame;
   }
   return null;
 }

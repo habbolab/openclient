@@ -12,31 +12,31 @@ var initPoolGroup = __esm(() => {
     constructor() {
       this._poolsByClass = new Map();
     }
-    prepopulate(e, t) {
-      this.getPool(e).prepopulate(t);
+    prepopulate(classType, count) {
+      this.getPool(classType).prepopulate(count);
     }
-    get(e, t) {
-      return this.getPool(e).get(t);
+    get(classType, data) {
+      return this.getPool(classType).get(data);
     }
-    return(e) {
-      this.getPool(e.constructor).return(e);
+    return(item) {
+      this.getPool(item.constructor).return(item);
     }
-    getPool(e) {
-      if (!this._poolsByClass.has(e)) {
-        this._poolsByClass.set(e, new Pool(e));
+    getPool(classType) {
+      if (!this._poolsByClass.has(classType)) {
+        this._poolsByClass.set(classType, new Pool(classType));
       }
-      return this._poolsByClass.get(e);
+      return this._poolsByClass.get(classType);
     }
     stats() {
-      let e = {};
-      this._poolsByClass.forEach((t) => {
-        let r = e[t._classType.name] ? t._classType.name + t._classType.ID : t._classType.name;
-        e[r] = { free: t.totalFree, used: t.totalUsed, size: t.totalSize };
+      let stats = {};
+      this._poolsByClass.forEach((pool) => {
+        let key = stats[pool._classType.name] ? pool._classType.name + pool._classType.ID : pool._classType.name;
+        stats[key] = { free: pool.totalFree, used: pool.totalUsed, size: pool.totalSize };
       });
-      return e;
+      return stats;
     }
     clear() {
-      this._poolsByClass.forEach((e) => e.clear());
+      this._poolsByClass.forEach((pool) => pool.clear());
       this._poolsByClass.clear();
     }
   };

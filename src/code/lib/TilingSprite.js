@@ -2,30 +2,30 @@ var TilingSprite = class TilingSprite extends ViewContainer {
   static {
     __name(this, "_TilingSprite");
   }
-  constructor(...e) {
-    let t = e[0] || {};
-    if (t instanceof Texture) {
-      t = { texture: t };
+  constructor(...args) {
+    let options = args[0] || {};
+    if (options instanceof Texture) {
+      options = { texture: options };
     }
-    if (e.length > 1) {
+    if (args.length > 1) {
       deprecation(v8_0_0, "use new TilingSprite({ texture, width:100, height:100 }) instead");
-      t.width = e[1];
-      t.height = e[2];
+      options.width = args[1];
+      options.height = args[2];
     }
-    t = { ...TilingSprite.defaultOptions, ...t };
+    options = { ...TilingSprite.defaultOptions, ...options };
     let {
-      texture: r,
-      anchor: a,
-      tilePosition: s,
-      tileScale: o,
-      tileRotation: d,
-      width: c,
-      height: f,
-      applyAnchorToTexture: l,
-      roundPixels: b,
-      ..._
-    } = t ?? {};
-    super({ label: "TilingSprite", ..._ });
+      texture,
+      anchor,
+      tilePosition,
+      tileScale,
+      tileRotation,
+      width,
+      height,
+      applyAnchorToTexture,
+      roundPixels,
+      ...rest
+    } = options ?? {};
+    super({ label: "TilingSprite", ...rest });
     this.renderPipeId = "tilingSprite";
     this.batched = true;
     this.allowChildren = false;
@@ -34,23 +34,23 @@ var TilingSprite = class TilingSprite extends ViewContainer {
         this.onViewUpdate();
       }, "_onUpdate"),
     });
-    this.applyAnchorToTexture = l;
-    this.texture = r;
-    this._width = c ?? r.width;
-    this._height = f ?? r.height;
+    this.applyAnchorToTexture = applyAnchorToTexture;
+    this.texture = texture;
+    this._width = width ?? texture.width;
+    this._height = height ?? texture.height;
     this._tileTransform = new Transform({ observer: { _onUpdate: __name(() => this.onViewUpdate(), "_onUpdate") } });
-    if (a) {
-      this.anchor = a;
+    if (anchor) {
+      this.anchor = anchor;
     }
-    this.tilePosition = s;
-    this.tileScale = o;
-    this.tileRotation = d;
-    this.roundPixels = b ?? false;
+    this.tilePosition = tilePosition;
+    this.tileScale = tileScale;
+    this.tileRotation = tileRotation;
+    this.roundPixels = roundPixels ?? false;
   }
-  static from(e, t = {}) {
-    return typeof e == "string"
-      ? new TilingSprite({ texture: AssetCache.get(e), ...t })
-      : new TilingSprite({ texture: e, ...t });
+  static from(source, options = {}) {
+    return typeof source == "string"
+      ? new TilingSprite({ texture: AssetCache.get(source), ...options })
+      : new TilingSprite({ texture: source, ...options });
   }
   get uvRespectAnchor() {
     deprecation(v8_0_0, "uvRespectAnchor is deprecated, please use applyAnchorToTexture instead");
@@ -63,37 +63,37 @@ var TilingSprite = class TilingSprite extends ViewContainer {
   get clampMargin() {
     return this._texture.textureMatrix.clampMargin;
   }
-  set clampMargin(e) {
-    this._texture.textureMatrix.clampMargin = e;
+  set clampMargin(clampMargin) {
+    this._texture.textureMatrix.clampMargin = clampMargin;
   }
   get anchor() {
     return this._anchor;
   }
-  set anchor(e) {
-    if (typeof e == "number") {
-      this._anchor.set(e);
+  set anchor(anchor) {
+    if (typeof anchor == "number") {
+      this._anchor.set(anchor);
     } else {
-      this._anchor.copyFrom(e);
+      this._anchor.copyFrom(anchor);
     }
   }
   get tilePosition() {
     return this._tileTransform.position;
   }
-  set tilePosition(e) {
-    this._tileTransform.position.copyFrom(e);
+  set tilePosition(tilePosition) {
+    this._tileTransform.position.copyFrom(tilePosition);
   }
   get tileScale() {
     return this._tileTransform.scale;
   }
-  set tileScale(e) {
-    if (typeof e == "number") {
-      this._tileTransform.scale.set(e);
+  set tileScale(tileScale) {
+    if (typeof tileScale == "number") {
+      this._tileTransform.scale.set(tileScale);
     } else {
-      this._tileTransform.scale.copyFrom(e);
+      this._tileTransform.scale.copyFrom(tileScale);
     }
   }
-  set tileRotation(e) {
-    this._tileTransform.rotation = e;
+  set tileRotation(tileRotation) {
+    this._tileTransform.rotation = tileRotation;
   }
   get tileRotation() {
     return this._tileTransform.rotation;
@@ -134,22 +134,22 @@ var TilingSprite = class TilingSprite extends ViewContainer {
   get height() {
     return this._height;
   }
-  setSize(width, t) {
+  setSize(width, height) {
     if (typeof width == "object") {
-      t = width.height ?? width.width;
+      height = width.height ?? width.width;
       width = width.width;
     }
     this._width = width;
-    this._height = t ?? width;
+    this._height = height ?? width;
     this.onViewUpdate();
   }
-  getSize(e) {
-    if (!e) {
-      e = {};
+  getSize(size) {
+    if (!size) {
+      size = {};
     }
-    e.width = this._width;
-    e.height = this._height;
-    return e;
+    size.width = this._width;
+    size.height = this._height;
+    return size;
   }
   updateBounds() {
     let bounds = this._bounds;
@@ -161,21 +161,25 @@ var TilingSprite = class TilingSprite extends ViewContainer {
     bounds.minY = -anchor._y * height;
     bounds.maxY = bounds.minY + height;
   }
-  containsPoint(e) {
+  containsPoint(point) {
     let width = this._width;
     let height = this._height;
-    let a = -width * this._anchor._x;
-    let s = 0;
-    return e.x >= a && e.x <= a + width && ((s = -height * this._anchor._y), e.y >= s && e.y <= s + height);
+    let minX = -width * this._anchor._x;
+    let minY = 0;
+    return (
+      point.x >= minX &&
+      point.x <= minX + width &&
+      ((minY = -height * this._anchor._y), point.y >= minY && point.y <= minY + height)
+    );
   }
-  destroy(e = false) {
-    super.destroy(e);
+  destroy(options = false) {
+    super.destroy(options);
     this._anchor = null;
     this._tileTransform = null;
     this._bounds = null;
-    if (typeof e == "boolean" ? e : e?.texture) {
-      let r = typeof e == "boolean" ? e : e?.textureSource;
-      this._texture.destroy(r);
+    if (typeof options == "boolean" ? options : options?.texture) {
+      let destroySource = typeof options == "boolean" ? options : options?.textureSource;
+      this._texture.destroy(destroySource);
     }
     this._texture = null;
   }

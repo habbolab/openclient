@@ -16,27 +16,27 @@ var MovingBackgroundObjects = class MovingBackgroundObjects {
   }
   dispose() {
     this._landingView = null;
-    for (let e of this._objects) e.dispose();
+    for (let backgroundObject of this._objects) backgroundObject.dispose();
     this._objects.length = 0;
     this._objectTypeMapping.reset();
   }
-  initialize(e) {
-    let childByName = e.findChildByName("moving_objects_container");
+  initialize(layoutWindow) {
+    let childByName = layoutWindow.findChildByName("moving_objects_container");
     if (!(childByName == null || this._objects.length > 0 || this._landingView == null))
       for (let i = 1; i <= MovingBackgroundObjects.MAX_OBJECTS; i++) {
-        let a =
+        let dataContent =
           this._timingCode.length === 0
             ? this._landingView.getProperty(`landing.view.bgobject.${i}`)
             : this._landingView.getProperty(`landing.view.${this._timingCode}.bgobject.${i}`);
-        if (a.length === 0) continue;
-        let objectByDataContent = this.getObjectByDataContent(i, a, childByName);
+        if (dataContent.length === 0) continue;
+        let objectByDataContent = this.getObjectByDataContent(i, dataContent, childByName);
         if (objectByDataContent != null) {
           this._objects.push(objectByDataContent);
         }
       }
   }
-  update(e) {
-    for (let t of this._objects) t.update(e);
+  update(deltaTime) {
+    for (let backgroundObject of this._objects) backgroundObject.update(deltaTime);
   }
   set timingCode(timingCode) {
     this._timingCode = timingCode;
@@ -47,11 +47,11 @@ var MovingBackgroundObjects = class MovingBackgroundObjects {
     this._objectTypeMapping.add(BackgroundObjectType.STATIC_ANIMATED, BackgroundObjectType.CLASS_STATIC_ANIMATED);
     this._objectTypeMapping.add(BackgroundObjectType.RANDOM_WALK, BackgroundObjectType.CLASS_RANDOM_WALK);
   }
-  getObjectByDataContent(e, t, r) {
-    let a = t.split(";");
-    if (a.length < 2 || this._landingView == null) return null;
-    let s = a[1];
-    let value = this._objectTypeMapping.getValue(s);
-    return value == null ? null : new value(e, r, this._events, this._landingView, t);
+  getObjectByDataContent(index, dataContent, objectsContainer) {
+    let parts = dataContent.split(";");
+    if (parts.length < 2 || this._landingView == null) return null;
+    let objectType = parts[1];
+    let value = this._objectTypeMapping.getValue(objectType);
+    return value == null ? null : new value(index, objectsContainer, this._events, this._landingView, dataContent);
   }
 };

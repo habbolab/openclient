@@ -3,8 +3,8 @@ var GetClubOffersMessageComposer = class {
     __name(this, "GetClubOffersMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data = [e];
+  constructor(requestSource) {
+    this._data = [requestSource];
   }
   get disposed() {
     return this._data === null;

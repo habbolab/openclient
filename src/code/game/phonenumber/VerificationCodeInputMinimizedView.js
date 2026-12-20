@@ -33,16 +33,16 @@ var VerificationCodeInputMinimizedView = class VerificationCodeInputMinimizedVie
       childByTag.color = VerificationCodeInputMinimizedView.BG_COLOR_DARK;
     }
   }
-  onWindowClick = __name((e) => {
+  onWindowClick = __name((event) => {
     this._component?.setVerifyViewMinimized(false);
   }, "onWindowClick");
-  onContainerMouseOver = __name((e) => {
+  onContainerMouseOver = __name((event) => {
     let childByTag = this._window?.findChildByTag("BGCOLOR");
     if (childByTag != null) {
       childByTag.color = VerificationCodeInputMinimizedView.BG_COLOR_LIGHT;
     }
   }, "onContainerMouseOver");
-  onContainerMouseOut = __name((e) => {
+  onContainerMouseOut = __name((event) => {
     let childByTag = this._window?.findChildByTag("BGCOLOR");
     if (childByTag != null) {
       childByTag.color = VerificationCodeInputMinimizedView.BG_COLOR_DARK;

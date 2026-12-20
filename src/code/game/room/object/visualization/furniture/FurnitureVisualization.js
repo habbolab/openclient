@@ -138,136 +138,136 @@ var FurnitureVisualization = class FurnitureVisualization extends RoomObjectSpri
       ? ((this._data = data), (this._type = data.getType()), true)
       : false;
   }
-  update(roomGeometry, t, r, a) {
-    if (roomGeometry == null || t < this.lastUpdateTime + FurnitureVisualization.UPDATE_INTERVAL_MS) return;
+  update(roomGeometry, time, r, a) {
+    if (roomGeometry == null || time < this.lastUpdateTime + FurnitureVisualization.UPDATE_INTERVAL_MS) return;
     this.lastUpdateTime += FurnitureVisualization.UPDATE_INTERVAL_MS;
-    if (this.lastUpdateTime + FurnitureVisualization.UPDATE_INTERVAL_MS < t) {
-      this.lastUpdateTime = t - FurnitureVisualization.UPDATE_INTERVAL_MS;
+    if (this.lastUpdateTime + FurnitureVisualization.UPDATE_INTERVAL_MS < time) {
+      this.lastUpdateTime = time - FurnitureVisualization.UPDATE_INTERVAL_MS;
     }
     let forcedScale = this._forcedScale ?? roomGeometry.scale;
-    let o = roomGeometry.scale / forcedScale;
-    let d = o !== this._spriteRenderScale;
-    this._spriteRenderScale = o;
+    let renderScale = roomGeometry.scale / forcedScale;
+    let spritesChanged = renderScale !== this._spriteRenderScale;
+    this._spriteRenderScale = renderScale;
     if (this.updateObject(forcedScale, roomGeometry.direction.x)) {
-      d = true;
+      spritesChanged = true;
     }
     if (this.updateModel(forcedScale)) {
-      d = true;
+      spritesChanged = true;
     }
     if (this._lookThroughChanged) {
-      d = true;
+      spritesChanged = true;
       this._lookThroughChanged = false;
     }
     if (this._spriteFiltersChanged) {
-      d = true;
+      spritesChanged = true;
       this._spriteFiltersChanged = false;
     }
-    let c = 0;
+    let animatedLayers = 0;
     if (a && this._updatedLayers === 0) {
       this._updatedLayers |= this.updateAnimation(forcedScale);
     } else {
-      c = this.updateAnimation(forcedScale) | this._updatedLayers;
+      animatedLayers = this.updateAnimation(forcedScale) | this._updatedLayers;
       this._updatedLayers = 0;
     }
-    let f = d || c !== 0;
-    if (f) {
-      this.updateSprites(forcedScale, d, c);
-      this.updateWiredHighlightComposite(c !== 0);
+    let updateNeeded = spritesChanged || animatedLayers !== 0;
+    if (updateNeeded) {
+      this.updateSprites(forcedScale, spritesChanged, animatedLayers);
+      this.updateWiredHighlightComposite(animatedLayers !== 0);
       this._visualizationScale = forcedScale;
       this.increaseUpdateId();
     }
-    if (this.updateVariableFxOverlay(forcedScale, f)) {
+    if (this.updateVariableFxOverlay(forcedScale, updateNeeded)) {
       this.increaseUpdateId();
     }
   }
-  updateSprites(e, t, r) {
+  updateSprites(scale, updateAll, animatedLayers) {
     if (this.layerCount !== this.spriteCount) {
       this.createSprites(this.layerCount);
     }
-    if (t) for (let i = this.spriteCount - 1; i >= 0; i--) this.updateSprite(e, i);
+    if (updateAll) for (let i = this.spriteCount - 1; i >= 0; i--) this.updateSprite(scale, i);
     else {
-      let a = 0;
-      for (; r > 0;) {
-        if ((r & 1) !== 0) {
-          this.updateSprite(e, a);
+      let layerIndex = 0;
+      for (; animatedLayers > 0;) {
+        if ((animatedLayers & 1) !== 0) {
+          this.updateSprite(scale, layerIndex);
         }
-        a++;
-        r >>= 1;
+        layerIndex++;
+        animatedLayers >>= 1;
       }
     }
     this._alphaChanged = false;
   }
-  updateSprite(e, t) {
-    if (t === this._variableFxOverlaySpriteIndex) {
-      this.clearVariableFxOverlaySprite(this.getSprite(t));
+  updateSprite(scale, layerId) {
+    if (layerId === this._variableFxOverlaySpriteIndex) {
+      this.clearVariableFxOverlaySprite(this.getSprite(layerId));
       return;
     }
-    let spriteAssetName = this.getSpriteAssetName(e, t);
-    let sprite = this.getSprite(t);
+    let spriteAssetName = this.getSpriteAssetName(scale, layerId);
+    let sprite = this.getSprite(layerId);
     if (sprite != null) {
       if (spriteAssetName != null && spriteAssetName !== "") {
-        let asset = this.getAsset(spriteAssetName, t);
+        let asset = this.getAsset(spriteAssetName, layerId);
         let nativeTexture = asset?.nativeTexture ?? null;
-        let d = nativeTexture == null ? asset?.asset?.content : null;
-        if (asset != null && (nativeTexture != null || d != null)) {
+        let assetContent = nativeTexture == null ? asset?.asset?.content : null;
+        if (asset != null && (nativeTexture != null || assetContent != null)) {
           sprite.visible = true;
           sprite.objectType = this._type;
           sprite.skipMouseHandling = this._wiredClickThrough;
           sprite.renderScale = this._spriteRenderScale;
           sprite.nativeTexture = nativeTexture;
-          sprite.asset = d;
+          sprite.asset = assetContent;
           sprite.flipH = asset.flipH;
           sprite.flipV = asset.flipV;
           sprite.direction = this.direction;
-          let c = 0;
-          if (t !== this._shadowLayerIndex) {
-            sprite.tag = this.getSpriteTag(e, this.direction, t);
-            sprite.alpha = this.getSpriteAlpha(e, this.direction, t);
-            sprite.color = this.getSpriteColor(e, t, this._selectedColor);
+          let depth = 0;
+          if (layerId !== this._shadowLayerIndex) {
+            sprite.tag = this.getSpriteTag(scale, this.direction, layerId);
+            sprite.alpha = this.getSpriteAlpha(scale, this.direction, layerId);
+            sprite.color = this.getSpriteColor(scale, layerId, this._selectedColor);
             sprite.offsetX = Math.round(
-              (asset.offsetX + this.getSpriteXOffset(e, this.direction, t)) * this._spriteRenderScale,
+              (asset.offsetX + this.getSpriteXOffset(scale, this.direction, layerId)) * this._spriteRenderScale,
             );
             sprite.offsetY = Math.round(
-              (asset.offsetY + this.getSpriteYOffset(e, this.direction, t)) * this._spriteRenderScale,
+              (asset.offsetY + this.getSpriteYOffset(scale, this.direction, layerId)) * this._spriteRenderScale,
             );
-            sprite.alphaTolerance = this.getSpriteMouseCapture(e, this.direction, t)
+            sprite.alphaTolerance = this.getSpriteMouseCapture(scale, this.direction, layerId)
               ? AlphaTolerance.MATCH_OPAQUE_PIXELS
               : AlphaTolerance.MATCH_NOTHING;
-            sprite.blendMode = this.getBlendMode(this.getSpriteInk(e, this.direction, t));
-            if (this.getSpriteFlipH(e, this.direction, t)) {
+            sprite.blendMode = this.getBlendMode(this.getSpriteInk(scale, this.direction, layerId));
+            if (this.getSpriteFlipH(scale, this.direction, layerId)) {
               sprite.flipH = !sprite.flipH;
             }
             if (this._invisibleLayerHidden && sprite.tag === "invisible") {
               sprite.alpha = 0;
               sprite.alphaTolerance = AlphaTolerance.MATCH_NOTHING;
             }
-            c = this.getSpriteZOffset(e, this.direction, t) - t * 0.001;
+            depth = this.getSpriteZOffset(scale, this.direction, layerId) - layerId * 0.001;
           } else {
             sprite.offsetX = Math.round(asset.offsetX * this._spriteRenderScale);
             sprite.offsetY = Math.round(
-              (asset.offsetY + this.getSpriteYOffset(e, this.direction, t)) * this._spriteRenderScale,
+              (asset.offsetY + this.getSpriteYOffset(scale, this.direction, layerId)) * this._spriteRenderScale,
             );
             sprite.alpha = Math.trunc(48 * this.alphaMultiplier * this._wiredAlphaMultiplier);
             sprite.alphaTolerance = AlphaTolerance.MATCH_NOTHING;
-            c = 1;
+            depth = 1;
           }
           if (this._lookThrough) {
             sprite.alpha = Math.trunc(sprite.alpha * 0.2);
           }
-          sprite.relativeDepth = c * FurnitureVisualization._rebe909a74c4d45;
+          sprite.relativeDepth = depth * FurnitureVisualization._rebe909a74c4d45;
           sprite.assetName = asset.assetName;
           sprite.libraryAssetName = this.getLibraryAssetNameForSprite(asset, sprite);
-          sprite.assetPosture = this.getPostureForAssetFile(e, asset.libraryAssetName) ?? "";
+          sprite.assetPosture = this.getPostureForAssetFile(scale, asset.libraryAssetName) ?? "";
           sprite.clickHandling = this._clickHandling && !this._wiredClickThrough;
-          this.updateSpriteFilters(e, sprite, t);
+          this.updateSpriteFilters(scale, sprite, layerId);
           return;
         }
       }
-      this.resetSprite(sprite, t);
+      this.resetSprite(sprite, layerId);
     }
   }
-  getBlendMode(e) {
-    switch (e) {
+  getBlendMode(ink) {
+    switch (ink) {
       case LayerData.INK_ADD:
         return BlendMode.ADD;
       case LayerData.INK_DARKEN:
@@ -295,10 +295,10 @@ var FurnitureVisualization = class FurnitureVisualization extends RoomObjectSpri
       visualizationScale !== this._visualizationScale ||
       geometryDirection !== this._geometryDirection
     ) {
-      let s = direction.x - (geometryDirection + 135);
-      s = ((s % 360) + 360) % 360;
+      let relativeDirection = direction.x - (geometryDirection + 135);
+      relativeDirection = ((relativeDirection % 360) + 360) % 360;
       if (this._data != null) {
-        this.direction = this._data.getDirectionValue(visualizationScale, s);
+        this.direction = this._data.getDirectionValue(visualizationScale, relativeDirection);
       }
       this._objectUpdateId = object.getUpdateID();
       this._geometryDirection = geometryDirection;
@@ -308,46 +308,46 @@ var FurnitureVisualization = class FurnitureVisualization extends RoomObjectSpri
     }
     return false;
   }
-  updateModel(e) {
+  updateModel(scale) {
     let model = this.object?.getModel();
     if (model == null) return false;
     let variableFxVisualizationManagerUpdateId = this.getVariableFxVisualizationManagerUpdateId();
     let updateID = model.getUpdateID();
-    let s = this._modelUpdateId !== updateID;
-    let o = variableFxVisualizationManagerUpdateId !== this._variableFxManagerUpdateId;
-    if (s || o) {
-      if (s) {
+    let modelChanged = this._modelUpdateId !== updateID;
+    let variableFxManagerChanged = variableFxVisualizationManagerUpdateId !== this._variableFxManagerUpdateId;
+    if (modelChanged || variableFxManagerChanged) {
+      if (modelChanged) {
         this._selectedColor = model.getNumber(RoomObjectVariableEnum.FURNITURE_COLOR);
-        let c = model.getNumber(RoomObjectVariableEnum.FURNITURE_ALPHA_MULTIPLIER);
-        if (Number.isNaN(c)) {
-          c = 1;
+        let alphaMultiplier = model.getNumber(RoomObjectVariableEnum.FURNITURE_ALPHA_MULTIPLIER);
+        if (Number.isNaN(alphaMultiplier)) {
+          alphaMultiplier = 1;
         }
-        if (c !== this.alphaMultiplier) {
-          this.alphaMultiplier = c;
+        if (alphaMultiplier !== this.alphaMultiplier) {
+          this.alphaMultiplier = alphaMultiplier;
           this._alphaChanged = true;
         }
-        let f = model.getNumber(RoomObjectVariableEnum.FURNITURE_WIRED_TRANSPARENCY);
-        if (Number.isNaN(f)) {
-          f = 0;
+        let wiredTransparency = model.getNumber(RoomObjectVariableEnum.FURNITURE_WIRED_TRANSPARENCY);
+        if (Number.isNaN(wiredTransparency)) {
+          wiredTransparency = 0;
         }
-        f = Math.max(0, Math.min(100, f));
-        let l = 1 - f / 100;
-        if (l !== this._wiredAlphaMultiplier) {
-          this._wiredAlphaMultiplier = l;
+        wiredTransparency = Math.max(0, Math.min(100, wiredTransparency));
+        let wiredAlphaMultiplier = 1 - wiredTransparency / 100;
+        if (wiredAlphaMultiplier !== this._wiredAlphaMultiplier) {
+          this._wiredAlphaMultiplier = wiredAlphaMultiplier;
           this._alphaChanged = true;
         }
         this._wiredClickThrough = model.getNumber(RoomObjectVariableEnum.FURNITURE_WIRED_CLICK_THROUGH) > 0;
         this.updateWiredHighlight(model);
-        let b = model.getNumber(RoomObjectVariableEnum.FURNITURE_INVISIBLE_LAYER) > 0;
-        if (b !== this._invisibleLayerHidden) {
-          this._invisibleLayerHidden = b;
+        let invisibleLayerHidden = model.getNumber(RoomObjectVariableEnum.FURNITURE_INVISIBLE_LAYER) > 0;
+        if (invisibleLayerHidden !== this._invisibleLayerHidden) {
+          this._invisibleLayerHidden = invisibleLayerHidden;
           this._alphaChanged = true;
         }
         this._clickUrl = this.getAdClickUrl(model);
         this._clickHandling = this._clickUrl != null && this._clickUrl !== "" && this._clickUrl.startsWith("http");
         this._shadowLiftAmount = model.getNumber(RoomObjectVariableEnum.FURNITURE_LIFT_AMOUNT);
       }
-      let d = this.reconcileVariableFxStatuses(
+      let variableFxStatusesChanged = this.reconcileVariableFxStatuses(
         TypeCast.as({
           value: model.getObject(RoomObjectVariableEnum.VARIABLE_FX_STATUSES),
           classType: VariableFxStatusModelData,
@@ -355,18 +355,18 @@ var FurnitureVisualization = class FurnitureVisualization extends RoomObjectSpri
       );
       this._variableFxManagerUpdateId = variableFxVisualizationManagerUpdateId;
       this._modelUpdateId = updateID;
-      return d || s;
+      return variableFxStatusesChanged || modelChanged;
     }
     return false;
   }
   getAdClickUrl(roomObjectModel) {
     return roomObjectModel.getString(RoomObjectVariableEnum.FURNITURE_AD_URL);
   }
-  updateAnimation(e) {
+  updateAnimation(scale) {
     return 0;
   }
-  updateLayerCount(layerCount, t) {
-    let additionalSpriteCount = this.getAdditionalSpriteCount(t);
+  updateLayerCount(layerCount, scale) {
+    let additionalSpriteCount = this.getAdditionalSpriteCount(scale);
     this.layerCount = layerCount;
     this._shadowLayerIndex = additionalSpriteCount > 0 ? layerCount - additionalSpriteCount : -1;
     this.reserveVariableFxOverlaySprite();
@@ -400,44 +400,44 @@ var FurnitureVisualization = class FurnitureVisualization extends RoomObjectSpri
     this._variableFxAnchorY = 0;
     this._variableFxAnchorX = 0;
   }
-  updateVariableFxOverlay(e, t) {
+  updateVariableFxOverlay(scale, updated) {
     let variableFxStack = this._variableFxStack;
-    if (variableFxStack == null || (!t && variableFxStack.isCachedIdle)) return false;
+    if (variableFxStack == null || (!updated && variableFxStack.isCachedIdle)) return false;
     let variableFxOverlaySprite = this.getVariableFxOverlaySprite();
     if (
       variableFxOverlaySprite == null ||
       (variableFxStack.isEmpty && !variableFxOverlaySprite.visible) ||
-      (!t && variableFxStack.isIdleInvisible && !variableFxOverlaySprite.visible)
+      (!updated && variableFxStack.isIdleInvisible && !variableFxOverlaySprite.visible)
     )
       return false;
     let updateId = variableFxOverlaySprite.updateId;
     this.applyVariableFxOverlaySpriteDefaults(variableFxOverlaySprite);
     if (!this.resolveVariableFxAnchor()) {
-      let c = variableFxStack.animate(variableFxOverlaySprite, 0);
+      let animated = variableFxStack.animate(variableFxOverlaySprite, 0);
       this.clearVariableFxOverlaySprite(variableFxOverlaySprite);
-      return c || variableFxOverlaySprite.updateId !== updateId;
+      return animated || variableFxOverlaySprite.updateId !== updateId;
     }
-    let o = t
-      ? variableFxStack.update(variableFxOverlaySprite, e, this._variableFxAnchorY)
+    let stackChanged = updated
+      ? variableFxStack.update(variableFxOverlaySprite, scale, this._variableFxAnchorY)
       : variableFxStack.animate(variableFxOverlaySprite, this._variableFxAnchorY);
-    let d = t || o || variableFxOverlaySprite.updateId !== updateId;
+    let changed = updated || stackChanged || variableFxOverlaySprite.updateId !== updateId;
     this.applyVariableFxOverlaySpriteDefaults(variableFxOverlaySprite);
-    if (variableFxOverlaySprite.visible && variableFxOverlaySprite.asset != null && d) {
+    if (variableFxOverlaySprite.visible && variableFxOverlaySprite.asset != null && changed) {
       variableFxOverlaySprite.offsetX += this._variableFxAnchorX;
     } else {
       if (!variableFxOverlaySprite.visible) {
         variableFxOverlaySprite.asset = null;
       }
     }
-    return o || variableFxOverlaySprite.updateId !== updateId;
+    return stackChanged || variableFxOverlaySprite.updateId !== updateId;
   }
   resolveVariableFxAnchor() {
-    let e = false;
-    let t = 0;
-    let r = 0;
-    let a = 0;
-    let s = this._shadowLayerIndex >= 0 ? this._shadowLayerIndex : this._variableFxOverlaySpriteIndex;
-    for (let i = 0; i < s; i++) {
+    let found = false;
+    let minX = 0;
+    let maxX = 0;
+    let minY = 0;
+    let layerLimit = this._shadowLayerIndex >= 0 ? this._shadowLayerIndex : this._variableFxOverlaySpriteIndex;
+    for (let i = 0; i < layerLimit; i++) {
       let sprite = this.getSprite(i);
       if (
         sprite == null ||
@@ -448,22 +448,22 @@ var FurnitureVisualization = class FurnitureVisualization extends RoomObjectSpri
         sprite.height <= 0
       )
         continue;
-      let c = Math.trunc(sprite.offsetX);
-      let f = Math.trunc(c + sprite.width);
-      if (e) {
-        t = Math.min(t, c);
-        r = Math.max(r, f);
-        a = Math.min(a, Math.trunc(sprite.offsetY));
+      let left = Math.trunc(sprite.offsetX);
+      let right = Math.trunc(left + sprite.width);
+      if (found) {
+        minX = Math.min(minX, left);
+        maxX = Math.max(maxX, right);
+        minY = Math.min(minY, Math.trunc(sprite.offsetY));
       } else {
-        t = c;
-        r = f;
-        a = Math.trunc(sprite.offsetY);
-        e = true;
+        minX = left;
+        maxX = right;
+        minY = Math.trunc(sprite.offsetY);
+        found = true;
       }
     }
-    return e
-      ? ((this._variableFxAnchorX = Math.round((t + r) / 2)),
-        (this._variableFxAnchorY = a - FurnitureVisualization.VARIABLE_FX_STACK_GAP),
+    return found
+      ? ((this._variableFxAnchorX = Math.round((minX + maxX) / 2)),
+        (this._variableFxAnchorY = minY - FurnitureVisualization.VARIABLE_FX_STACK_GAP),
         true)
       : false;
   }
@@ -504,112 +504,119 @@ var FurnitureVisualization = class FurnitureVisualization extends RoomObjectSpri
   getVariableFxOverlaySprite() {
     return this.getSprite(this._variableFxOverlaySpriteIndex);
   }
-  getAdditionalSpriteCount(e) {
+  getAdditionalSpriteCount(scale) {
     return 1;
   }
-  getFrameNumber(e, t) {
+  getFrameNumber(scale, layerId) {
     return 0;
   }
-  getPostureForAssetFile(e, t) {
+  getPostureForAssetFile(scale, libraryAssetName) {
     return null;
   }
-  getAsset(e, t = -1) {
-    return this.assetCollection?.getAsset(e) ?? null;
+  getAsset(assetName, layerId = -1) {
+    return this.assetCollection?.getAsset(assetName) ?? null;
   }
-  getSpriteAssetName(e, t) {
-    if (this._data == null || t >= FurnitureVisualizationData.LAYER_NAMES.length) return "";
-    let r = this._assetNames[t] ?? "";
-    let a = this._assetNamesFrame[t] ?? false;
-    if (r.length === 0) {
-      r = this.getSpriteAssetNameWithoutFrame(e, t, true);
-      a = this._cacheSize !== 1;
+  getSpriteAssetName(scale, layerId) {
+    if (this._data == null || layerId >= FurnitureVisualizationData.LAYER_NAMES.length) return "";
+    let assetName = this._assetNames[layerId] ?? "";
+    let hasFrame = this._assetNamesFrame[layerId] ?? false;
+    if (assetName.length === 0) {
+      assetName = this.getSpriteAssetNameWithoutFrame(scale, layerId, true);
+      hasFrame = this._cacheSize !== 1;
     }
-    return a ? `${r}${this.getFrameNumber(e, t)}` : r;
+    return hasFrame ? `${assetName}${this.getFrameNumber(scale, layerId)}` : assetName;
   }
-  getSpriteAssetNameWithoutFrame(e, t, r) {
-    let a = r ? this._cacheSize : this.getSize(e);
-    let s = a === 1;
-    let o = t !== this._shadowLayerIndex ? (FurnitureVisualizationData.LAYER_NAMES[t] ?? "") : "sd";
-    if (s) return `${this._type}${FurnitureVisualization.ICON_LAYER_ID}${o}`;
+  getSpriteAssetNameWithoutFrame(scale, layerId, useCache) {
+    let size = useCache ? this._cacheSize : this.getSize(scale);
+    let isIcon = size === 1;
+    let layerName = layerId !== this._shadowLayerIndex ? (FurnitureVisualizationData.LAYER_NAMES[layerId] ?? "") : "sd";
+    if (isIcon) return `${this._type}${FurnitureVisualization.ICON_LAYER_ID}${layerName}`;
     let assetNameBuffer = FurnitureVisualization._assetNameBuffer ?? new ByteStringBuffer();
     FurnitureVisualization._assetNameBuffer = assetNameBuffer;
     assetNameBuffer.length = 0;
     assetNameBuffer.appendString(this._type);
     assetNameBuffer.appendString(FurnitureVisualization.NAME_SEPARATOR);
-    assetNameBuffer.appendString(a);
+    assetNameBuffer.appendString(size);
     assetNameBuffer.appendString(FurnitureVisualization.NAME_SEPARATOR);
-    assetNameBuffer.appendString(o);
+    assetNameBuffer.appendString(layerName);
     assetNameBuffer.appendString(FurnitureVisualization.NAME_SEPARATOR);
     assetNameBuffer.appendString(this.direction);
     assetNameBuffer.appendString(FurnitureVisualization.NAME_SEPARATOR);
-    let c = assetNameBuffer.toString();
-    if (r) {
-      this._assetNames[t] = c;
-      this._assetNamesFrame[t] = !s;
+    let assetName = assetNameBuffer.toString();
+    if (useCache) {
+      this._assetNames[layerId] = assetName;
+      this._assetNamesFrame[layerId] = !isIcon;
     }
-    return c;
+    return assetName;
   }
-  getSpriteTag(e, t, r) {
-    if (this._spriteTags[r] != null) return this._spriteTags[r];
-    let tag = this._data?.getTag(e, t, r) ?? "";
-    this._spriteTags[r] = tag;
+  getSpriteTag(scale, direction, layerId) {
+    if (this._spriteTags[layerId] != null) return this._spriteTags[layerId];
+    let tag = this._data?.getTag(scale, direction, layerId) ?? "";
+    this._spriteTags[layerId] = tag;
     return tag;
   }
-  getSpriteFilters(e, t, r) {
+  getSpriteFilters(scale, direction, layerId) {
     return null;
   }
-  getSpriteAlpha(e, t, r) {
-    if (this._spriteAlphas[r] != null && !this._alphaChanged) return this._spriteAlphas[r];
-    let a = FurnitureVisualization.toInt(
+  getSpriteAlpha(scale, direction, layerId) {
+    if (this._spriteAlphas[layerId] != null && !this._alphaChanged) return this._spriteAlphas[layerId];
+    let alpha = FurnitureVisualization.toInt(
       Math.trunc(
-        (this._data?.getAlpha(e, t, r) ?? LayerData.DEFAULT_ALPHA) * this.alphaMultiplier * this._wiredAlphaMultiplier,
+        (this._data?.getAlpha(scale, direction, layerId) ?? LayerData.DEFAULT_ALPHA) *
+          this.alphaMultiplier *
+          this._wiredAlphaMultiplier,
       ),
     );
-    this._spriteAlphas[r] = a;
-    return a;
+    this._spriteAlphas[layerId] = alpha;
+    return alpha;
   }
-  getSpriteColor(e, t, r) {
-    if (this._spriteColors[t] != null) return this._spriteColors[t];
-    let color = this._data?.getColor(e, t, r) ?? ColorData.DEFAULT_COLOR;
-    this._spriteColors[t] = color;
+  getSpriteColor(scale, layerId, selectedColor) {
+    if (this._spriteColors[layerId] != null) return this._spriteColors[layerId];
+    let color = this._data?.getColor(scale, layerId, selectedColor) ?? ColorData.DEFAULT_COLOR;
+    this._spriteColors[layerId] = color;
     return color;
   }
-  getSpriteXOffset(e, t, r) {
-    if (this._spriteXOffsets[r] != null) return this._spriteXOffsets[r];
-    let a = FurnitureVisualization.toInt(this._data?.getXOffset(e, t, r) ?? LayerData.DEFAULT_X_OFFSET);
-    this._spriteXOffsets[r] = a;
-    return a;
+  getSpriteXOffset(scale, direction, layerId) {
+    if (this._spriteXOffsets[layerId] != null) return this._spriteXOffsets[layerId];
+    let xOffset = FurnitureVisualization.toInt(
+      this._data?.getXOffset(scale, direction, layerId) ?? LayerData.DEFAULT_X_OFFSET,
+    );
+    this._spriteXOffsets[layerId] = xOffset;
+    return xOffset;
   }
-  getSpriteYOffset(e, t, r) {
-    if (r === this._shadowLayerIndex) return FurnitureVisualization.toInt(Math.ceil(this._shadowLiftAmount * (e / 2)));
-    if (this._spriteYOffsets[r] != null) return this._spriteYOffsets[r];
-    let a = FurnitureVisualization.toInt(this._data?.getYOffset(e, t, r) ?? LayerData.DEFAULT_Y_OFFSET);
-    this._spriteYOffsets[r] = a;
-    return a;
+  getSpriteYOffset(scale, direction, layerId) {
+    if (layerId === this._shadowLayerIndex)
+      return FurnitureVisualization.toInt(Math.ceil(this._shadowLiftAmount * (scale / 2)));
+    if (this._spriteYOffsets[layerId] != null) return this._spriteYOffsets[layerId];
+    let yOffset = FurnitureVisualization.toInt(
+      this._data?.getYOffset(scale, direction, layerId) ?? LayerData.DEFAULT_Y_OFFSET,
+    );
+    this._spriteYOffsets[layerId] = yOffset;
+    return yOffset;
   }
-  getSpriteMouseCapture(e, t, r) {
-    if (this._spriteMouseCaptures[r] != null) return this._spriteMouseCaptures[r];
-    let a = !(this._data?.getIgnoreMouse(e, t, r) ?? false);
-    this._spriteMouseCaptures[r] = a;
-    return a;
+  getSpriteMouseCapture(scale, direction, layerId) {
+    if (this._spriteMouseCaptures[layerId] != null) return this._spriteMouseCaptures[layerId];
+    let mouseCapture = !(this._data?.getIgnoreMouse(scale, direction, layerId) ?? false);
+    this._spriteMouseCaptures[layerId] = mouseCapture;
+    return mouseCapture;
   }
-  getSpriteInk(e, t, r) {
-    if (this._spriteInks[r] != null) return this._spriteInks[r];
-    let a = FurnitureVisualization.toInt(this._data?.getInk(e, t, r) ?? LayerData.DEFAULT_INK);
-    this._spriteInks[r] = a;
-    return a;
+  getSpriteInk(scale, direction, layerId) {
+    if (this._spriteInks[layerId] != null) return this._spriteInks[layerId];
+    let ink = FurnitureVisualization.toInt(this._data?.getInk(scale, direction, layerId) ?? LayerData.DEFAULT_INK);
+    this._spriteInks[layerId] = ink;
+    return ink;
   }
-  getSpriteZOffset(e, t, r) {
-    if (this._spriteZOffsets[r] != null) return this._spriteZOffsets[r];
-    let zOffset = this._data?.getZOffset(e, t, r) ?? LayerData.DEFAULT_Z_OFFSET;
-    this._spriteZOffsets[r] = zOffset;
+  getSpriteZOffset(scale, direction, layerId) {
+    if (this._spriteZOffsets[layerId] != null) return this._spriteZOffsets[layerId];
+    let zOffset = this._data?.getZOffset(scale, direction, layerId) ?? LayerData.DEFAULT_Z_OFFSET;
+    this._spriteZOffsets[layerId] = zOffset;
     return zOffset;
   }
-  getSpriteFlipH(e, t, r) {
+  getSpriteFlipH(scale, direction, layerId) {
     return false;
   }
-  getSize(e) {
-    return this._data?.getSize(e) ?? e;
+  getSize(scale) {
+    return this._data?.getSize(scale) ?? scale;
   }
   get data() {
     return this._data;
@@ -630,42 +637,51 @@ var FurnitureVisualization = class FurnitureVisualization extends RoomObjectSpri
   getLibraryAssetNameForSprite(graphicAsset, roomObjectSprite) {
     return graphicAsset.libraryAssetName;
   }
-  updateSpriteFilters(e, roomObjectSprite, r) {
+  updateSpriteFilters(scale, roomObjectSprite, layerId) {
     if (roomObjectSprite.blendMode === BlendMode.ADD) {
       roomObjectSprite.filters = null;
       return;
     }
-    let spriteFilters = this.getSpriteFilters(e, this.direction, r);
-    let s =
-      r === this._shadowLayerIndex || FurnitureHighlightFilterFactory.usesCompositeSilhouette(this._wiredHighlightType)
+    let spriteFilters = this.getSpriteFilters(scale, this.direction, layerId);
+    let highlightFilters =
+      layerId === this._shadowLayerIndex ||
+      FurnitureHighlightFilterFactory.usesCompositeSilhouette(this._wiredHighlightType)
         ? null
         : this._wiredHighlightFilters;
-    if (!FurnitureVisualization.combinedListWillEqual(this._filters, s, spriteFilters, roomObjectSprite.filters)) {
-      roomObjectSprite.filters = FurnitureVisualization.combineFilters(this._filters, s, spriteFilters);
+    if (
+      !FurnitureVisualization.combinedListWillEqual(
+        this._filters,
+        highlightFilters,
+        spriteFilters,
+        roomObjectSprite.filters,
+      )
+    ) {
+      roomObjectSprite.filters = FurnitureVisualization.combineFilters(this._filters, highlightFilters, spriteFilters);
     }
   }
-  static combinedListWillEqual(e, t, r, a) {
-    let s = (e?.length ?? 0) + (t?.length ?? 0) + (r?.length ?? 0);
-    if (s === 0) return a == null || a.length === 0;
-    if (a == null || a.length !== s) return false;
-    let o = 0;
-    for (let d of [e, t, r])
-      if (d != null) {
-        for (let c of d) if (c !== a[o++]) return false;
+  static combinedListWillEqual(filters, highlightFilters, spriteFilters, currentFilters) {
+    let expectedCount = (filters?.length ?? 0) + (highlightFilters?.length ?? 0) + (spriteFilters?.length ?? 0);
+    if (expectedCount === 0) return currentFilters == null || currentFilters.length === 0;
+    if (currentFilters == null || currentFilters.length !== expectedCount) return false;
+    let index = 0;
+    for (let list of [filters, highlightFilters, spriteFilters])
+      if (list != null) {
+        for (let filter of list) if (filter !== currentFilters[index++]) return false;
       }
     return true;
   }
-  static combineFilters(e, t, r) {
-    let a = [];
-    for (let s of [e, t, r]) if (s != null) for (let o of s) a.push(o);
-    return a.length === 0 ? null : a;
+  static combineFilters(filters, highlightFilters, spriteFilters) {
+    let combined = [];
+    for (let list of [filters, highlightFilters, spriteFilters])
+      if (list != null) for (let filter of list) combined.push(filter);
+    return combined.length === 0 ? null : combined;
   }
-  updateWiredHighlightComposite(e) {
+  updateWiredHighlightComposite(layersAnimated) {
     if (!FurnitureHighlightFilterFactory.usesCompositeSilhouette(this._wiredHighlightType)) {
       this._highlightComposite.clear(true);
       return;
     }
-    let t = [];
+    let sprites = [];
     for (let i = 0; i < this.spriteCount; i++) {
       if (i === this._shadowLayerIndex || i === this._variableFxOverlaySpriteIndex) continue;
       let sprite = this.getSprite(i);
@@ -676,55 +692,67 @@ var FurnitureVisualization = class FurnitureVisualization extends RoomObjectSpri
         sprite.alpha <= 0 ||
         sprite.blendMode === BlendMode.ADD
       )) {
-        t.push(sprite);
+        sprites.push(sprite);
       }
     }
-    let r = this.alphaMultiplier * this._wiredAlphaMultiplier;
+    let alphaFactor = this.alphaMultiplier * this._wiredAlphaMultiplier;
     if (this._lookThrough) {
-      r *= 0.2;
+      alphaFactor *= 0.2;
     }
-    let a = Math.round(255 * Math.max(0, Math.min(1, r)));
-    this._highlightComposite.update(t, this._wiredHighlightFilters, a, this._type, this.direction, false, e);
+    let alpha = Math.round(255 * Math.max(0, Math.min(1, alphaFactor)));
+    this._highlightComposite.update(
+      sprites,
+      this._wiredHighlightFilters,
+      alpha,
+      this._type,
+      this.direction,
+      false,
+      layersAnimated,
+    );
   }
   updateWiredHighlight(roomObjectModel) {
     let number = roomObjectModel.getNumber(RoomObjectVariableEnum.FURNITURE_WIRED_HIGHLIGHT_TYPE);
-    let r = Number.isNaN(number) ? FurniHighlightType.OUTLINE : number | 0;
-    let a = FurnitureHighlightFilterFactory.quantizeStrength(
+    let highlightType = Number.isNaN(number) ? FurniHighlightType.OUTLINE : number | 0;
+    let highlightStrength = FurnitureHighlightFilterFactory.quantizeStrength(
       roomObjectModel.getNumber(RoomObjectVariableEnum.FURNITURE_WIRED_HIGHLIGHT_STRENGTH),
     );
     let number2 = roomObjectModel.getNumber(RoomObjectVariableEnum.FURNITURE_WIRED_HIGHLIGHT_COLOR);
-    let o = Number.isNaN(number2) ? 16777215 : (number2 | 0) & 16777215;
-    if (!(r === this._wiredHighlightType && a === this._wiredHighlightStrength && o === this._wiredHighlightColor)) {
-      if (r !== this._wiredHighlightType || o !== this._wiredHighlightColor) {
+    let highlightColor = Number.isNaN(number2) ? 16777215 : (number2 | 0) & 16777215;
+    if (!(
+      highlightType === this._wiredHighlightType &&
+      highlightStrength === this._wiredHighlightStrength &&
+      highlightColor === this._wiredHighlightColor
+    )) {
+      if (highlightType !== this._wiredHighlightType || highlightColor !== this._wiredHighlightColor) {
         this._wiredHighlightFilterCache = {};
       }
-      this._wiredHighlightType = r;
-      this._wiredHighlightStrength = a;
-      this._wiredHighlightColor = o;
+      this._wiredHighlightType = highlightType;
+      this._wiredHighlightStrength = highlightStrength;
+      this._wiredHighlightColor = highlightColor;
       this._wiredHighlightFilters = this.getCachedWiredHighlightFilters();
     }
   }
   getCachedWiredHighlightFilters() {
     if (this._wiredHighlightStrength === 0) return null;
-    let e = String(this._wiredHighlightStrength);
-    let t = this._wiredHighlightFilterCache[e];
-    if (t == null) {
-      t = FurnitureHighlightFilterFactory.create(
+    let key = String(this._wiredHighlightStrength);
+    let filters = this._wiredHighlightFilterCache[key];
+    if (filters == null) {
+      filters = FurnitureHighlightFilterFactory.create(
         this._wiredHighlightType,
         this._wiredHighlightColor,
         this._wiredHighlightStrength,
       );
-      this._wiredHighlightFilterCache[e] = t;
+      this._wiredHighlightFilterCache[key] = filters;
     }
-    return t;
+    return filters;
   }
   get additionalSpriteCount() {
     return this._highlightComposite == null ? 0 : 1;
   }
-  getAdditionalSprite(e) {
-    return (e | 0) === 0 && this._highlightComposite != null ? this._highlightComposite.sprite : null;
+  getAdditionalSprite(index) {
+    return (index | 0) === 0 && this._highlightComposite != null ? this._highlightComposite.sprite : null;
   }
-  resetSprite(roomObjectSprite, t) {
+  resetSprite(roomObjectSprite, layerId) {
     roomObjectSprite.nativeTexture = null;
     roomObjectSprite.asset = null;
     roomObjectSprite.renderScale = 1;
@@ -742,7 +770,7 @@ var FurnitureVisualization = class FurnitureVisualization extends RoomObjectSpri
     roomObjectSprite.clickHandling = false;
     roomObjectSprite.filters = null;
     if (this._alphaChanged) {
-      delete this._spriteAlphas[t];
+      delete this._spriteAlphas[layerId];
     }
   }
   updateAssetAndSpriteCache(cacheScale, cacheDirection) {

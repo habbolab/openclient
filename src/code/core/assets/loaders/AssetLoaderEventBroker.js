@@ -12,8 +12,8 @@ var AssetLoaderEventBroker = class AssetLoaderEventBroker extends EventDispatche
   get errorCode() {
     return this._errorCode;
   }
-  assetLoadEventHandler(e) {
-    switch (e.type) {
+  assetLoadEventHandler(event) {
+    switch (event.type) {
       case FlashEvent.COMPLETE:
         this.dispatchEvent(new AssetLoaderEvent(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this._status));
         break;

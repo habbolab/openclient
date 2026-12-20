@@ -3,9 +3,9 @@ var AddItemsToTradeComposer = class {
     __name(this, "AddItemsToTradeComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e.length);
-    for (let t of e) this._data.push(t);
+  constructor(itemIds) {
+    this._data.push(itemIds.length);
+    for (let itemId of itemIds) this._data.push(itemId);
   }
   getMessageArray() {
     return this._data;

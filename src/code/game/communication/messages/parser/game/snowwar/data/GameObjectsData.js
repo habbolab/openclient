@@ -13,12 +13,12 @@ var GameObjectsData = class {
     let count = wrapper.readInteger();
     this._gameObjects = [];
     for (let i = 0; i < count; i++) {
-      let a = wrapper.readInteger();
-      let s = wrapper.readInteger();
-      let o = SnowWarGameObjectData.create(a, s);
-      o?.parse(wrapper);
-      if (o) {
-        this._gameObjects.push(o);
+      let objectType = wrapper.readInteger();
+      let objectId = wrapper.readInteger();
+      let gameObject = SnowWarGameObjectData.create(objectType, objectId);
+      gameObject?.parse(wrapper);
+      if (gameObject) {
+        this._gameObjects.push(gameObject);
       }
     }
   }

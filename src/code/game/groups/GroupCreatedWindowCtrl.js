@@ -37,8 +37,8 @@ var GroupCreatedWindowCtrl = class {
       }
     }
   }
-  onClose = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onClose = __name((windowEvent, targetWindow) => {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
       this.close();
       this._manager?.send(new GetHabboGroupDetailsMessageComposer(this._groupId, false));
     }

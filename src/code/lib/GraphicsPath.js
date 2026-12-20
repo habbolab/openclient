@@ -1,5 +1,5 @@
-function adjustTransform(i, e) {
-  return i ? i.prepend(e) : e.clone();
+function adjustTransform(existingTransform, matrix) {
+  return existingTransform ? existingTransform.prepend(matrix) : matrix.clone();
 }
 var GraphicsPath;
 var initGraphicsPath = __esm(() => {
@@ -14,15 +14,15 @@ var initGraphicsPath = __esm(() => {
     static {
       __name(this, "GraphicsPath");
     }
-    constructor(e, checkForHoles = false) {
+    constructor(source, checkForHoles = false) {
       this.instructions = [];
       this.uid = uid("graphicsPath");
       this._dirty = true;
       this.checkForHoles = checkForHoles;
-      if (typeof e == "string") {
-        parseSVGPath(e, this);
+      if (typeof source == "string") {
+        parseSVGPath(source, this);
       } else {
-        this.instructions = e?.slice() ?? [];
+        this.instructions = source?.slice() ?? [];
       }
     }
     get shapePath() {
@@ -35,49 +35,49 @@ var initGraphicsPath = __esm(() => {
       }
       return this._shapePath;
     }
-    addPath(e, t) {
-      e = e.clone();
-      this.instructions.push({ action: "addPath", data: [e, t] });
+    addPath(path, transform) {
+      path = path.clone();
+      this.instructions.push({ action: "addPath", data: [path, transform] });
       this._dirty = true;
       return this;
     }
-    arc(...e) {
-      this.instructions.push({ action: "arc", data: e });
+    arc(...args) {
+      this.instructions.push({ action: "arc", data: args });
       this._dirty = true;
       return this;
     }
-    arcTo(...e) {
-      this.instructions.push({ action: "arcTo", data: e });
+    arcTo(...args) {
+      this.instructions.push({ action: "arcTo", data: args });
       this._dirty = true;
       return this;
     }
-    arcToSvg(...e) {
-      this.instructions.push({ action: "arcToSvg", data: e });
+    arcToSvg(...args) {
+      this.instructions.push({ action: "arcToSvg", data: args });
       this._dirty = true;
       return this;
     }
-    bezierCurveTo(...e) {
-      this.instructions.push({ action: "bezierCurveTo", data: e });
+    bezierCurveTo(...args) {
+      this.instructions.push({ action: "bezierCurveTo", data: args });
       this._dirty = true;
       return this;
     }
-    bezierCurveToShort(e, t, r, a, s) {
-      let o = this.instructions[this.instructions.length - 1];
+    bezierCurveToShort(cp2x, cp2y, x, y, smoothness) {
+      let lastInstruction = this.instructions[this.instructions.length - 1];
       let lastPoint = this.getLastPoint(Point.shared);
-      let c = 0;
-      let f = 0;
-      if (!o || o.action !== "bezierCurveTo") {
-        c = lastPoint.x;
-        f = lastPoint.y;
+      let cp1x = 0;
+      let cp1y = 0;
+      if (!lastInstruction || lastInstruction.action !== "bezierCurveTo") {
+        cp1x = lastPoint.x;
+        cp1y = lastPoint.y;
       } else {
-        c = o.data[2];
-        f = o.data[3];
-        let l = lastPoint.x;
-        let b = lastPoint.y;
-        c = l + (l - c);
-        f = b + (b - f);
+        cp1x = lastInstruction.data[2];
+        cp1y = lastInstruction.data[3];
+        let lastX = lastPoint.x;
+        let lastY = lastPoint.y;
+        cp1x = lastX + (lastX - cp1x);
+        cp1y = lastY + (lastY - cp1y);
       }
-      this.instructions.push({ action: "bezierCurveTo", data: [c, f, e, t, r, a, s] });
+      this.instructions.push({ action: "bezierCurveTo", data: [cp1x, cp1y, cp2x, cp2y, x, y, smoothness] });
       this._dirty = true;
       return this;
     }
@@ -86,114 +86,114 @@ var initGraphicsPath = __esm(() => {
       this._dirty = true;
       return this;
     }
-    ellipse(...e) {
-      this.instructions.push({ action: "ellipse", data: e });
+    ellipse(...args) {
+      this.instructions.push({ action: "ellipse", data: args });
       this._dirty = true;
       return this;
     }
-    lineTo(...e) {
-      this.instructions.push({ action: "lineTo", data: e });
+    lineTo(...args) {
+      this.instructions.push({ action: "lineTo", data: args });
       this._dirty = true;
       return this;
     }
-    moveTo(...e) {
-      this.instructions.push({ action: "moveTo", data: e });
+    moveTo(...args) {
+      this.instructions.push({ action: "moveTo", data: args });
       return this;
     }
-    quadraticCurveTo(...e) {
-      this.instructions.push({ action: "quadraticCurveTo", data: e });
+    quadraticCurveTo(...args) {
+      this.instructions.push({ action: "quadraticCurveTo", data: args });
       this._dirty = true;
       return this;
     }
-    quadraticCurveToShort(e, t, r) {
-      let a = this.instructions[this.instructions.length - 1];
+    quadraticCurveToShort(x, y, smoothness) {
+      let lastInstruction = this.instructions[this.instructions.length - 1];
       let lastPoint = this.getLastPoint(Point.shared);
-      let o = 0;
-      let d = 0;
-      if (!a || a.action !== "quadraticCurveTo") {
-        o = lastPoint.x;
-        d = lastPoint.y;
+      let cpx = 0;
+      let cpy = 0;
+      if (!lastInstruction || lastInstruction.action !== "quadraticCurveTo") {
+        cpx = lastPoint.x;
+        cpy = lastPoint.y;
       } else {
-        o = a.data[0];
-        d = a.data[1];
-        let c = lastPoint.x;
-        let f = lastPoint.y;
-        o = c + (c - o);
-        d = f + (f - d);
+        cpx = lastInstruction.data[0];
+        cpy = lastInstruction.data[1];
+        let lastX = lastPoint.x;
+        let lastY = lastPoint.y;
+        cpx = lastX + (lastX - cpx);
+        cpy = lastY + (lastY - cpy);
       }
-      this.instructions.push({ action: "quadraticCurveTo", data: [o, d, e, t, r] });
+      this.instructions.push({ action: "quadraticCurveTo", data: [cpx, cpy, x, y, smoothness] });
       this._dirty = true;
       return this;
     }
-    rect(e, t, r, a, s) {
-      this.instructions.push({ action: "rect", data: [e, t, r, a, s] });
+    rect(x, y, width, height, transform) {
+      this.instructions.push({ action: "rect", data: [x, y, width, height, transform] });
       this._dirty = true;
       return this;
     }
-    circle(e, t, r, a) {
-      this.instructions.push({ action: "circle", data: [e, t, r, a] });
+    circle(x, y, radius, transform) {
+      this.instructions.push({ action: "circle", data: [x, y, radius, transform] });
       this._dirty = true;
       return this;
     }
-    roundRect(...e) {
-      this.instructions.push({ action: "roundRect", data: e });
+    roundRect(...args) {
+      this.instructions.push({ action: "roundRect", data: args });
       this._dirty = true;
       return this;
     }
-    poly(...e) {
-      this.instructions.push({ action: "poly", data: e });
+    poly(...args) {
+      this.instructions.push({ action: "poly", data: args });
       this._dirty = true;
       return this;
     }
-    regularPoly(...e) {
-      this.instructions.push({ action: "regularPoly", data: e });
+    regularPoly(...args) {
+      this.instructions.push({ action: "regularPoly", data: args });
       this._dirty = true;
       return this;
     }
-    roundPoly(...e) {
-      this.instructions.push({ action: "roundPoly", data: e });
+    roundPoly(...args) {
+      this.instructions.push({ action: "roundPoly", data: args });
       this._dirty = true;
       return this;
     }
-    roundShape(...e) {
-      this.instructions.push({ action: "roundShape", data: e });
+    roundShape(...args) {
+      this.instructions.push({ action: "roundShape", data: args });
       this._dirty = true;
       return this;
     }
-    filletRect(...e) {
-      this.instructions.push({ action: "filletRect", data: e });
+    filletRect(...args) {
+      this.instructions.push({ action: "filletRect", data: args });
       this._dirty = true;
       return this;
     }
-    chamferRect(...e) {
-      this.instructions.push({ action: "chamferRect", data: e });
+    chamferRect(...args) {
+      this.instructions.push({ action: "chamferRect", data: args });
       this._dirty = true;
       return this;
     }
-    star(e, t, r, a, s, o, d) {
-      if (!s) {
-        s = a / 2;
+    star(x, y, points, outerRadius, innerRadius, rotation, transform) {
+      if (!innerRadius) {
+        innerRadius = outerRadius / 2;
       }
-      let c = (-1 * Math.PI) / 2 + o;
-      let f = r * 2;
-      let l = (Math.PI * 2) / f;
-      let b = [];
-      for (let i = 0; i < f; i++) {
-        let u = i % 2 ? s : a;
-        let p = i * l + c;
-        b.push(e + u * Math.cos(p), t + u * Math.sin(p));
+      let startAngle = (-1 * Math.PI) / 2 + rotation;
+      let vertexCount = points * 2;
+      let angleStep = (Math.PI * 2) / vertexCount;
+      let vertices = [];
+      for (let i = 0; i < vertexCount; i++) {
+        let vertexRadius = i % 2 ? innerRadius : outerRadius;
+        let angle = i * angleStep + startAngle;
+        vertices.push(x + vertexRadius * Math.cos(angle), y + vertexRadius * Math.sin(angle));
       }
-      this.poly(b, true, d);
+      this.poly(vertices, true, transform);
       return this;
     }
-    clone(e = false) {
+    clone(deep = false) {
       let graphicsPath = new GraphicsPath();
       graphicsPath.checkForHoles = this.checkForHoles;
-      if (!e) graphicsPath.instructions = this.instructions.slice();
+      if (!deep) graphicsPath.instructions = this.instructions.slice();
       else
         for (let i = 0; i < this.instructions.length; i++) {
-          let a = this.instructions[i];
-          graphicsPath.instructions.push({ action: a.action, data: a.data.slice() });
+          let instruction = this.instructions[i];
+          graphicsPath.instructions.push({ action: instruction.action, data: instruction.data.slice() });
         }
       return graphicsPath;
     }
@@ -202,93 +202,93 @@ var initGraphicsPath = __esm(() => {
       this._dirty = true;
       return this;
     }
-    transform(e) {
-      if (e.isIdentity()) return this;
-      let t = e.a;
-      let r = e.b;
-      let a = e.c;
-      let s = e.d;
-      let o = e.tx;
-      let d = e.ty;
-      let c = 0;
-      let f = 0;
-      let l = 0;
-      let b = 0;
-      let _ = 0;
-      let u = 0;
-      let p = 0;
-      let m = 0;
+    transform(matrix) {
+      if (matrix.isIdentity()) return this;
+      let matrixA = matrix.a;
+      let matrixB = matrix.b;
+      let matrixC = matrix.c;
+      let matrixD = matrix.d;
+      let offsetX = matrix.tx;
+      let offsetY = matrix.ty;
+      let x = 0;
+      let y = 0;
+      let cp1x = 0;
+      let cp1y = 0;
+      let cp2x = 0;
+      let cp2y = 0;
+      let radiusX = 0;
+      let radiusY = 0;
       for (let i = 0; i < this.instructions.length; i++) {
-        let w = this.instructions[i];
-        let data = w.data;
-        switch (w.action) {
+        let instruction = this.instructions[i];
+        let data = instruction.data;
+        switch (instruction.action) {
           case "moveTo":
           case "lineTo":
-            c = data[0];
-            f = data[1];
-            data[0] = t * c + a * f + o;
-            data[1] = r * c + s * f + d;
+            x = data[0];
+            y = data[1];
+            data[0] = matrixA * x + matrixC * y + offsetX;
+            data[1] = matrixB * x + matrixD * y + offsetY;
             break;
           case "bezierCurveTo":
-            l = data[0];
-            b = data[1];
-            _ = data[2];
-            u = data[3];
-            c = data[4];
-            f = data[5];
-            data[0] = t * l + a * b + o;
-            data[1] = r * l + s * b + d;
-            data[2] = t * _ + a * u + o;
-            data[3] = r * _ + s * u + d;
-            data[4] = t * c + a * f + o;
-            data[5] = r * c + s * f + d;
+            cp1x = data[0];
+            cp1y = data[1];
+            cp2x = data[2];
+            cp2y = data[3];
+            x = data[4];
+            y = data[5];
+            data[0] = matrixA * cp1x + matrixC * cp1y + offsetX;
+            data[1] = matrixB * cp1x + matrixD * cp1y + offsetY;
+            data[2] = matrixA * cp2x + matrixC * cp2y + offsetX;
+            data[3] = matrixB * cp2x + matrixD * cp2y + offsetY;
+            data[4] = matrixA * x + matrixC * y + offsetX;
+            data[5] = matrixB * x + matrixD * y + offsetY;
             break;
           case "quadraticCurveTo":
-            l = data[0];
-            b = data[1];
-            c = data[2];
-            f = data[3];
-            data[0] = t * l + a * b + o;
-            data[1] = r * l + s * b + d;
-            data[2] = t * c + a * f + o;
-            data[3] = r * c + s * f + d;
+            cp1x = data[0];
+            cp1y = data[1];
+            x = data[2];
+            y = data[3];
+            data[0] = matrixA * cp1x + matrixC * cp1y + offsetX;
+            data[1] = matrixB * cp1x + matrixD * cp1y + offsetY;
+            data[2] = matrixA * x + matrixC * y + offsetX;
+            data[3] = matrixB * x + matrixD * y + offsetY;
             break;
           case "arcToSvg":
-            c = data[5];
-            f = data[6];
-            p = data[0];
-            m = data[1];
-            data[0] = t * p + a * m;
-            data[1] = r * p + s * m;
-            data[5] = t * c + a * f + o;
-            data[6] = r * c + s * f + d;
+            x = data[5];
+            y = data[6];
+            radiusX = data[0];
+            radiusY = data[1];
+            data[0] = matrixA * radiusX + matrixC * radiusY;
+            data[1] = matrixB * radiusX + matrixD * radiusY;
+            data[5] = matrixA * x + matrixC * y + offsetX;
+            data[6] = matrixB * x + matrixD * y + offsetY;
             break;
           case "circle":
-            data[4] = adjustTransform(data[3], e);
+            data[4] = adjustTransform(data[3], matrix);
             break;
           case "rect":
-            data[4] = adjustTransform(data[4], e);
+            data[4] = adjustTransform(data[4], matrix);
             break;
           case "ellipse":
-            data[8] = adjustTransform(data[8], e);
+            data[8] = adjustTransform(data[8], matrix);
             break;
           case "roundRect":
-            data[5] = adjustTransform(data[5], e);
+            data[5] = adjustTransform(data[5], matrix);
             break;
           case "addPath":
-            data[0].transform(e);
+            data[0].transform(matrix);
             break;
           case "poly":
-            data[2] = adjustTransform(data[2], e);
+            data[2] = adjustTransform(data[2], matrix);
             break;
           case "regularPoly":
           case "chamferRect":
-            data[5] = adjustTransform(data[5], e);
+            data[5] = adjustTransform(data[5], matrix);
             break;
           case "closePath":
             break;
           default:
-            warn("unknown transform action", w.action);
+            warn("unknown transform action", instruction.action);
             break;
         }
       }
@@ -298,47 +298,47 @@ var initGraphicsPath = __esm(() => {
     get bounds() {
       return this.shapePath.bounds;
     }
-    getLastPoint(e) {
-      let t = this.instructions.length - 1;
-      let r = this.instructions[t];
-      if (!r) {
-        e.x = 0;
-        e.y = 0;
-        return e;
+    getLastPoint(point) {
+      let index = this.instructions.length - 1;
+      let instruction = this.instructions[index];
+      if (!instruction) {
+        point.x = 0;
+        point.y = 0;
+        return point;
       }
-      for (; r.action === "closePath";) {
-        t--;
-        if (t < 0) {
-          e.x = 0;
-          e.y = 0;
-          return e;
+      for (; instruction.action === "closePath";) {
+        index--;
+        if (index < 0) {
+          point.x = 0;
+          point.y = 0;
+          return point;
         }
-        r = this.instructions[t];
+        instruction = this.instructions[index];
       }
-      switch (r.action) {
+      switch (instruction.action) {
         case "moveTo":
         case "lineTo":
-          e.x = r.data[0];
-          e.y = r.data[1];
+          point.x = instruction.data[0];
+          point.y = instruction.data[1];
           break;
         case "quadraticCurveTo":
-          e.x = r.data[2];
-          e.y = r.data[3];
+          point.x = instruction.data[2];
+          point.y = instruction.data[3];
           break;
         case "bezierCurveTo":
-          e.x = r.data[4];
-          e.y = r.data[5];
+          point.x = instruction.data[4];
+          point.y = instruction.data[5];
           break;
         case "arc":
         case "arcToSvg":
-          e.x = r.data[5];
-          e.y = r.data[6];
+          point.x = instruction.data[5];
+          point.y = instruction.data[6];
           break;
         case "addPath":
-          r.data[0].getLastPoint(e);
+          instruction.data[0].getLastPoint(point);
           break;
       }
-      return e;
+      return point;
     }
   };
   __name(adjustTransform, "adjustTransform");

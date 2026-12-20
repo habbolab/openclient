@@ -22,8 +22,8 @@ var BottomBackgroundBorder = class {
       this._disposed = true;
     }
   }
-  onWindowEvent = __name((e, t) => {
-    if (e.type === WindowEvent.WINDOW_EVENT_PARENT_RESIZED) {
+  onWindowEvent = __name((event, window) => {
+    if (event.type === WindowEvent.WINDOW_EVENT_PARENT_RESIZED) {
       this.updatePosition();
     }
   }, "onWindowEvent");

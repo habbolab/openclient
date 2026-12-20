@@ -64,8 +64,8 @@ var RoomThumbnailCameraWidgetHandler = class {
   sendPhotoData(renderRoomThumbnailMessageComposer) {
     this._container?.connection?.send(renderRoomThumbnailMessageComposer);
   }
-  onThumbnailStatus = __name((e) => {
-    let parser = e.getParser();
+  onThumbnailStatus = __name((thumbnailStatusEvent) => {
+    let parser = thumbnailStatusEvent.getParser();
     this._widget?.destroy();
     if (parser.isOk()) {
       // patch 046-room-thumbnail-refresh

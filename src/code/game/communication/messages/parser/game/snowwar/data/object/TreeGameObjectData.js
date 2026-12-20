@@ -3,8 +3,8 @@ var TreeGameObjectData = class TreeGameObjectData extends SnowWarGameObjectData 
     __name(this, "TreeGameObjectData");
   }
   static NUMBER_OF_VARIABLES = 9;
-  constructor(e, t) {
-    super(e, t);
+  constructor(objectType, objectId) {
+    super(objectType, objectId);
   }
   parse(wrapper) {
     this.parseVariables(wrapper, TreeGameObjectData.NUMBER_OF_VARIABLES);

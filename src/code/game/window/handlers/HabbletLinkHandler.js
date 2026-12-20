@@ -11,16 +11,16 @@ var HabbletLinkHandler = class {
   get disposed() {
     return this._windowManager == null;
   }
-  linkReceived(e) {
-    let t = e.split("/");
-    if (t.length < 2 || t[1] !== "open" || t.length <= 2 || this._windowManager == null) return;
-    let r = t[2];
-    if (r === "credits") {
+  linkReceived(link) {
+    let parts = link.split("/");
+    if (parts.length < 2 || parts[1] !== "open" || parts.length <= 2 || this._windowManager == null) return;
+    let habbletName = parts[2];
+    if (habbletName === "credits") {
       HabboWebTools.openWebPageAndMinimizeClient(
         this._windowManager.getProperty(ExternalVariables.WEB_SHOP_RELATIVE_URL),
       );
     } else {
-      HabboWebTools.openWebHabblet(r);
+      HabboWebTools.openWebHabblet(habbletName);
     }
   }
   dispose() {

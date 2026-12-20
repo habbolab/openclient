@@ -7,7 +7,10 @@ var TabContextController = class TabContextController extends WindowController {
   _selectorWindow = null;
   _contentContainer = null;
   _initialized = false;
-  _selectorEventProcedure = __name((e, t) => this.selectorEventProc(e, t), "_selectorEventProcedure");
+  _selectorEventProcedure = __name(
+    (windowEvent, windowModel) => this.selectorEventProc(windowEvent, windowModel),
+    "_selectorEventProcedure",
+  );
   get selector() {
     if (this._selectorWindow === null) {
       this._selectorWindow = this.findChildByTag(TabContextController.TAG_TAB_CONTEXT_SELECTOR);
@@ -27,13 +30,39 @@ var TabContextController = class TabContextController extends WindowController {
     let selector = this.selector;
     return this._initialized && selector !== null ? selector.iterator : new ContainerIterator(this);
   }
-  constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
-    super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
-    let u = [];
-    this.groupChildrenWithTag(WindowController.TAG_INTERNAL, u, -1);
-    for (let p of u) {
-      p.style = this._style;
-      p.procedure = this._selectorEventProcedure;
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure = null,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
+    super.constructWindow(
+      name,
+      type,
+      style,
+      param,
+      context,
+      rectangle,
+      parent,
+      procedure,
+      properties,
+      tags,
+      id,
+      dynamicStyle,
+    );
+    let internalChildren = [];
+    this.groupChildrenWithTag(WindowController.TAG_INTERNAL, internalChildren, -1);
+    for (let child of internalChildren) {
+      child.style = this._style;
+      child.procedure = this._selectorEventProcedure;
     }
     this._initialized = true;
   }
@@ -43,20 +72,20 @@ var TabContextController = class TabContextController extends WindowController {
   addTabItem(tabButtonWindow) {
     return this.selector?.addSelectable(tabButtonWindow) ?? tabButtonWindow;
   }
-  addTabItemAt(tabButtonWindow, t) {
-    return this.selector?.addSelectableAt(tabButtonWindow, t) ?? tabButtonWindow;
+  addTabItemAt(tabButtonWindow, index) {
+    return this.selector?.addSelectableAt(tabButtonWindow, index) ?? tabButtonWindow;
   }
   removeTabItem(tabButtonWindow) {
     this.selector?.removeSelectable(tabButtonWindow);
   }
-  getTabItemAt(e) {
-    return this.selector?.getSelectableAt(e);
+  getTabItemAt(index) {
+    return this.selector?.getSelectableAt(index);
   }
-  getTabItemByName(e) {
-    return this.selector?.getSelectableByName(e);
+  getTabItemByName(name) {
+    return this.selector?.getSelectableByName(name);
   }
-  getTabItemByID(e) {
-    return this.selector?.getSelectableByID(e);
+  getTabItemByID(id) {
+    return this.selector?.getSelectableByID(id);
   }
   getTabItemIndex(tabButtonWindow) {
     return this.selector?.getSelectableIndex(tabButtonWindow) ?? -1;

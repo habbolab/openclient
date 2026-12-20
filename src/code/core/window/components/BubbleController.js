@@ -12,8 +12,34 @@ var BubbleController = class extends FrameController {
   get _resolvedDirection() {
     return this._direction ?? Direction.DOWN;
   }
-  constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
-    super.constructWindow(e, t, r, a, s, o, d, c ?? bubbleNullProcedure, f, l, b, _);
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure = null,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
+    super.constructWindow(
+      name,
+      type,
+      style,
+      param,
+      context,
+      rectangle,
+      parent,
+      procedure ?? bubbleNullProcedure,
+      properties,
+      tags,
+      id,
+      dynamicStyle,
+    );
   }
   get direction() {
     return this._resolvedDirection;
@@ -51,7 +77,7 @@ var BubbleController = class extends FrameController {
     this._pointerOffset = pointerOffset;
   }
   update(windowController, windowEvent) {
-    let r = super.update(windowController, windowEvent);
+    let result = super.update(windowController, windowEvent);
     if (
       (this._pointerOffset ?? 0) !== 0 &&
       windowController === this &&
@@ -59,7 +85,7 @@ var BubbleController = class extends FrameController {
     ) {
       this.pointerOffset = this._pointerOffset;
     }
-    return r;
+    return result;
   }
   get properties() {
     let properties = super.properties;
@@ -67,16 +93,16 @@ var BubbleController = class extends FrameController {
     properties.push(this.createProperty(PropertyKeys.POINTER_OFFSET, this._pointerOffset));
     return properties;
   }
-  set properties(e) {
-    for (let t of e)
-      switch (t.key) {
+  set properties(properties) {
+    for (let property of properties)
+      switch (property.key) {
         case PropertyKeys.DIRECTION:
-          this.direction = t.value;
+          this.direction = property.value;
           break;
         case PropertyKeys.POINTER_OFFSET:
-          this.pointerOffset = t.value;
+          this.pointerOffset = property.value;
           break;
       }
-    super.properties = e;
+    super.properties = properties;
   }
 };

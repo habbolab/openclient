@@ -30,13 +30,13 @@ var ObjectLogicBase = class {
   getEventTypes() {
     return [];
   }
-  getAllEventTypes(e, t) {
-    let r = e.slice();
-    for (let a of t)
-      if (!r.includes(a)) {
-        r.push(a);
+  getAllEventTypes(baseTypes, extraTypes) {
+    let eventTypes = baseTypes.slice();
+    for (let eventType of extraTypes)
+      if (!eventTypes.includes(eventType)) {
+        eventTypes.push(eventType);
       }
-    return r;
+    return eventTypes;
   }
   dispose() {
     this._object = null;

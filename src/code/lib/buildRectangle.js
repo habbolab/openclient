@@ -5,46 +5,46 @@ var initBuildRectangle = __esm(() => {
   initExtensions();
   buildRectangle = {
     extension: { type: ExtensionType.ShapeBuilder, name: "rectangle" },
-    build(i, e) {
-      let t = i;
-      let r = t.x;
-      let a = t.y;
-      let width = t.width;
-      let height = t.height;
+    build(shape, points) {
+      let rectangle = shape;
+      let rectX = rectangle.x;
+      let rectY = rectangle.y;
+      let width = rectangle.width;
+      let height = rectangle.height;
       return width > 0 && height > 0
-        ? ((e[0] = r),
-          (e[1] = a),
-          (e[2] = r + width),
-          (e[3] = a),
-          (e[4] = r + width),
-          (e[5] = a + height),
-          (e[6] = r),
-          (e[7] = a + height),
+        ? ((points[0] = rectX),
+          (points[1] = rectY),
+          (points[2] = rectX + width),
+          (points[3] = rectY),
+          (points[4] = rectX + width),
+          (points[5] = rectY + height),
+          (points[6] = rectX),
+          (points[7] = rectY + height),
           true)
         : false;
     },
-    triangulate(i, e, t, r, a, s) {
-      let o = 0;
-      r *= t;
-      e[r + o] = i[0];
-      e[r + o + 1] = i[1];
-      o += t;
-      e[r + o] = i[2];
-      e[r + o + 1] = i[3];
-      o += t;
-      e[r + o] = i[6];
-      e[r + o + 1] = i[7];
-      o += t;
-      e[r + o] = i[4];
-      e[r + o + 1] = i[5];
-      o += t;
-      let d = r / t;
-      a[s++] = d;
-      a[s++] = d + 1;
-      a[s++] = d + 2;
-      a[s++] = d + 1;
-      a[s++] = d + 3;
-      a[s++] = d + 2;
+    triangulate(points, vertices, verticesStride, verticesOffset, indices, indicesOffset) {
+      let offset = 0;
+      verticesOffset *= verticesStride;
+      vertices[verticesOffset + offset] = points[0];
+      vertices[verticesOffset + offset + 1] = points[1];
+      offset += verticesStride;
+      vertices[verticesOffset + offset] = points[2];
+      vertices[verticesOffset + offset + 1] = points[3];
+      offset += verticesStride;
+      vertices[verticesOffset + offset] = points[6];
+      vertices[verticesOffset + offset + 1] = points[7];
+      offset += verticesStride;
+      vertices[verticesOffset + offset] = points[4];
+      vertices[verticesOffset + offset + 1] = points[5];
+      offset += verticesStride;
+      let firstIndex = verticesOffset / verticesStride;
+      indices[indicesOffset++] = firstIndex;
+      indices[indicesOffset++] = firstIndex + 1;
+      indices[indicesOffset++] = firstIndex + 2;
+      indices[indicesOffset++] = firstIndex + 1;
+      indices[indicesOffset++] = firstIndex + 3;
+      indices[indicesOffset++] = firstIndex + 2;
     },
   };
 });

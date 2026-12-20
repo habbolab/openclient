@@ -12,7 +12,7 @@ var CraftingMixerController = class CraftingMixerController extends CraftingGrid
     super.dispose();
   }
   returnItemsToInventory() {
-    for (let e of this._renderers) e?.returnItemToInventory();
+    for (let renderer of this._renderers) renderer?.returnItemToInventory();
     this._renderers.length = 0;
     this.container?.destroyGridItems();
     this._widget?.inventoryCtrl?.updateItemCounts();
@@ -24,7 +24,7 @@ var CraftingMixerController = class CraftingMixerController extends CraftingGrid
   canAdd() {
     return this._renderers.length < CraftingMixerController.MAX_ITEMS;
   }
-  addItemToMixer(craftingFurnitureItem, t) {
+  addItemToMixer(craftingFurnitureItem, inventoryId) {
     if (this.container == null || this._widget == null) return false;
     let itemTemplate = this.getItemTemplate();
     if (itemTemplate == null) return false;
@@ -33,7 +33,7 @@ var CraftingMixerController = class CraftingMixerController extends CraftingGrid
       itemTemplate.clone(),
       this._widget,
     );
-    craftingMixerItemRenderer.inventoryId = t;
+    craftingMixerItemRenderer.inventoryId = inventoryId;
     this.container.addGridItem(craftingMixerItemRenderer.window);
     this._renderers.push(craftingMixerItemRenderer);
     if (this._widget.inSecretRecipeMode) {
@@ -45,17 +45,17 @@ var CraftingMixerController = class CraftingMixerController extends CraftingGrid
     if (this.container == null || this._widget == null) return;
     let index = this._renderers.indexOf(craftingMixerItemRenderer);
     if (index < 0) return;
-    let r = this._renderers.splice(index, 1)[0] ?? null;
-    if (r?.window != null) {
-      this.container.removeGridItem(r.window);
+    let removedRenderer = this._renderers.splice(index, 1)[0] ?? null;
+    if (removedRenderer?.window != null) {
+      this.container.removeGridItem(removedRenderer.window);
       this.container.rebuildGridStructure();
     }
-    r?.returnItemToInventory();
+    removedRenderer?.returnItemToInventory();
     this._widget.inventoryCtrl.updateItemCounts();
     this._widget.mixerContentChanged(this.collectSelectedFurnitureIds());
   }
   collectSelectedFurnitureIds() {
-    return this._renderers.map((e) => e.inventoryId);
+    return this._renderers.map((renderer) => renderer.inventoryId);
   }
   get container() {
     return this.mainWindow?.findChildByName("itemgrid_mixer");

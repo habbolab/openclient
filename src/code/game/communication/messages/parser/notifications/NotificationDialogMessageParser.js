@@ -20,9 +20,9 @@ var NotificationDialogMessageParser = class {
     this._parameters = new HabboMap();
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) {
-      let a = wrapper.readString();
-      let s = wrapper.readString();
-      this._parameters.add(a, s);
+      let key = wrapper.readString();
+      let value = wrapper.readString();
+      this._parameters.add(key, value);
     }
     return true;
   }

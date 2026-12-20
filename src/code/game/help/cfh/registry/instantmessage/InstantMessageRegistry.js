@@ -8,13 +8,13 @@ var InstantMessageRegistry = class InstantMessageRegistry {
   _nextRegistryItemId = 0;
   _addedItemCount = 0;
   _holdPurges = false;
-  addItem(e, t, r) {
-    let value = this._registry.getValue(e) ?? [];
-    value.push(new InstantMessageRegistryItem(this._nextRegistryItemId++, e, t, r));
-    if (this._registry.hasKey(e)) {
-      this._registry.remove(e);
+  addItem(userId, userName, text) {
+    let value = this._registry.getValue(userId) ?? [];
+    value.push(new InstantMessageRegistryItem(this._nextRegistryItemId++, userId, userName, text));
+    if (this._registry.hasKey(userId)) {
+      this._registry.remove(userId);
     }
-    this._registry.add(e, value);
+    this._registry.add(userId, value);
     this._addedItemCount++;
     if (this._addedItemCount % 3 === 0) {
       this.purgeRegistry();
@@ -23,11 +23,11 @@ var InstantMessageRegistry = class InstantMessageRegistry {
   set holdPurges(holdPurges) {
     this._holdPurges = holdPurges;
   }
-  getItemsByUser(e) {
-    return this._registry.getValue(e) ?? null;
+  getItemsByUser(userId) {
+    return this._registry.getValue(userId) ?? null;
   }
-  hasUserChatted(e) {
-    return (this.getItemsByUser(e)?.length ?? 0) > 0;
+  hasUserChatted(userId) {
+    return (this.getItemsByUser(userId)?.length ?? 0) > 0;
   }
   hasContent() {
     return this._registry.length > 0;
@@ -35,21 +35,25 @@ var InstantMessageRegistry = class InstantMessageRegistry {
   getItems() {
     return this._registry;
   }
-  getItem(e, t) {
-    let itemsByUser = this.getItemsByUser(e) ?? [];
-    for (let a of itemsByUser) if (a.index === t) return a;
+  getItem(userId, index) {
+    let itemsByUser = this.getItemsByUser(userId) ?? [];
+    for (let item of itemsByUser) if (item.index === index) return item;
     return null;
   }
   purgeRegistry() {
     if (this._holdPurges) return;
-    let e = Date.now();
-    for (let t of this._registry.getKeys()) {
-      let a = (this._registry.getValue(t) ?? []).filter((s) => Math.floor((e - s._chatTime.getTime()) / 65500) <= 15);
-      if (a.length > InstantMessageRegistry.MAX_MESSAGES_TO_STORE) {
-        a = a.slice(a.length - (InstantMessageRegistry.MAX_MESSAGES_TO_STORE - InstantMessageRegistry.ITEMS_TO_PURGE));
+    let now = Date.now();
+    for (let userId of this._registry.getKeys()) {
+      let items = (this._registry.getValue(userId) ?? []).filter(
+        (item) => Math.floor((now - item._chatTime.getTime()) / 65500) <= 15,
+      );
+      if (items.length > InstantMessageRegistry.MAX_MESSAGES_TO_STORE) {
+        items = items.slice(
+          items.length - (InstantMessageRegistry.MAX_MESSAGES_TO_STORE - InstantMessageRegistry.ITEMS_TO_PURGE),
+        );
       }
-      this._registry.remove(t);
-      this._registry.add(t, a);
+      this._registry.remove(userId);
+      this._registry.add(userId, items);
     }
   }
 };

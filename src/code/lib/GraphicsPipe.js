@@ -18,8 +18,8 @@ var initGraphicsPipe = __esm(() => {
       this.batched = false;
     }
     destroy() {
-      this.batches.forEach((e) => {
-        BigPool.return(e);
+      this.batches.forEach((batch) => {
+        BigPool.return(batch);
       });
       this.batches.length = 0;
     }
@@ -38,79 +38,79 @@ var initGraphicsPipe = __esm(() => {
     contextChange() {
       this._adaptor.contextChange(this.renderer);
     }
-    validateRenderable(e) {
-      let context = e.context;
-      let r = !!e._gpuData;
-      let s = this.renderer.graphicsContext.updateGpuContext(context);
-      return !!(s.isBatchable || r !== s.isBatchable);
+    validateRenderable(graphics) {
+      let context = graphics.context;
+      let hasGpuData = !!graphics._gpuData;
+      let gpuContext = this.renderer.graphicsContext.updateGpuContext(context);
+      return !!(gpuContext.isBatchable || hasGpuData !== gpuContext.isBatchable);
     }
-    addRenderable(e, t) {
-      let a = this.renderer.graphicsContext.updateGpuContext(e.context);
-      if (e.didViewUpdate || !e._gpuData[this.renderer.uid]) {
-        this._rebuild(e);
+    addRenderable(graphics, instructionSet) {
+      let gpuContext = this.renderer.graphicsContext.updateGpuContext(graphics.context);
+      if (graphics.didViewUpdate || !graphics._gpuData[this.renderer.uid]) {
+        this._rebuild(graphics);
       }
-      if (a.isBatchable) {
-        this._addToBatcher(e, t);
+      if (gpuContext.isBatchable) {
+        this._addToBatcher(graphics, instructionSet);
       } else {
-        this.renderer.renderPipes.batch.break(t);
-        t.add(e);
+        this.renderer.renderPipes.batch.break(instructionSet);
+        instructionSet.add(graphics);
       }
     }
-    updateRenderable(e) {
-      let batches = this._getGpuDataForRenderable(e).batches;
+    updateRenderable(graphics) {
+      let batches = this._getGpuDataForRenderable(graphics).batches;
       for (let i = 0; i < batches.length; i++) {
-        let s = batches[i];
-        s._batcher.updateElement(s);
+        let batch = batches[i];
+        batch._batcher.updateElement(batch);
       }
     }
-    execute(e) {
-      if (!e.isRenderable) return;
+    execute(graphics) {
+      if (!graphics.isRenderable) return;
       let renderer = this.renderer;
-      let context = e.context;
+      let context = graphics.context;
       if (!renderer.graphicsContext.getGpuContext(context).batches.length) return;
       let customShader = context.customShader || this._adaptor.shader;
-      this.state.blendMode = e.groupBlendMode;
+      this.state.blendMode = graphics.groupBlendMode;
       let uniforms = customShader.resources.localUniforms.uniforms;
-      uniforms.uTransformMatrix = e.groupTransform;
-      uniforms.uRound = renderer._roundPixels | e._roundPixels;
-      color32BitToUniform(e.groupColorAlpha, uniforms.uColor, 0);
-      this._adaptor.execute(this, e);
+      uniforms.uTransformMatrix = graphics.groupTransform;
+      uniforms.uRound = renderer._roundPixels | graphics._roundPixels;
+      color32BitToUniform(graphics.groupColorAlpha, uniforms.uColor, 0);
+      this._adaptor.execute(this, graphics);
     }
-    _rebuild(e) {
-      let t = this._getGpuDataForRenderable(e);
-      let a = this.renderer.graphicsContext.updateGpuContext(e.context);
-      t.destroy();
-      if (a.isBatchable) {
-        this._updateBatchesForRenderable(e, t);
+    _rebuild(graphics) {
+      let gpuData = this._getGpuDataForRenderable(graphics);
+      let gpuContext = this.renderer.graphicsContext.updateGpuContext(graphics.context);
+      gpuData.destroy();
+      if (gpuContext.isBatchable) {
+        this._updateBatchesForRenderable(graphics, gpuData);
       }
     }
-    _addToBatcher(e, t) {
+    _addToBatcher(graphics, instructionSet) {
       let batch = this.renderer.renderPipes.batch;
-      let batches = this._getGpuDataForRenderable(e).batches;
+      let batches = this._getGpuDataForRenderable(graphics).batches;
       for (let i = 0; i < batches.length; i++) {
-        let o = batches[i];
-        batch.addToBatch(o, t);
+        let batchable = batches[i];
+        batch.addToBatch(batchable, instructionSet);
       }
     }
-    _getGpuDataForRenderable(e) {
-      return e._gpuData[this.renderer.uid] || this._initGpuDataForRenderable(e);
+    _getGpuDataForRenderable(graphics) {
+      return graphics._gpuData[this.renderer.uid] || this._initGpuDataForRenderable(graphics);
     }
-    _initGpuDataForRenderable(e) {
+    _initGpuDataForRenderable(graphics) {
       let graphicsGpuData = new GraphicsGpuData();
-      e._gpuData[this.renderer.uid] = graphicsGpuData;
-      this._managedGraphics.add(e);
+      graphics._gpuData[this.renderer.uid] = graphicsGpuData;
+      this._managedGraphics.add(graphics);
       return graphicsGpuData;
     }
-    _updateBatchesForRenderable(e, t) {
-      let context = e.context;
+    _updateBatchesForRenderable(graphics, gpuData) {
+      let context = graphics.context;
       let gpuContext = this.renderer.graphicsContext.getGpuContext(context);
-      let o = this.renderer._roundPixels | e._roundPixels;
-      t.batches = gpuContext.batches.map((d) => {
-        let c = BigPool.get(BatchableGraphics);
-        d.copyTo(c);
-        c.renderable = e;
-        c.roundPixels = o;
-        return c;
+      let roundPixels = this.renderer._roundPixels | graphics._roundPixels;
+      gpuData.batches = gpuContext.batches.map((sourceBatch) => {
+        let batch = BigPool.get(BatchableGraphics);
+        sourceBatch.copyTo(batch);
+        batch.renderable = graphics;
+        batch.roundPixels = roundPixels;
+        return batch;
       });
     }
     destroy() {

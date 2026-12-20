@@ -19,9 +19,9 @@ var JukeboxSongDisksMessageParser = class {
     this._maxLength = wrapper.readInteger();
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) {
-      let a = wrapper.readInteger();
-      let s = wrapper.readInteger();
-      this._songDisks.add(a, s);
+      let diskId = wrapper.readInteger();
+      let songId = wrapper.readInteger();
+      this._songDisks.add(diskId, songId);
     }
     return true;
   }

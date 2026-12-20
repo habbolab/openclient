@@ -51,9 +51,9 @@ var NextQuestTimer = class NextQuestTimer {
       this._questEngine?.toolbar?.extensionView?.attachExtension(NextQuestTimer.TOOLBAR_EXTENSION_ID, this._window);
     }
   }
-  update(e) {
+  update(elapsedMsecs) {
     if (!(this._window == null || !this._window.visible)) {
-      this._msecsToRefresh -= e;
+      this._msecsToRefresh -= elapsedMsecs;
       !(this._msecsToRefresh > 0) && ((this._msecsToRefresh = NextQuestTimer.REFRESH_PERIOD_IN_MSECS), this.refresh());
     }
   }
@@ -79,13 +79,13 @@ var NextQuestTimer = class NextQuestTimer {
     let childByName2 = this._window.findChildByName("quest_timer_expanded");
     let childByName3 = this._window.findChildByName("quest_timer_contracted");
     if (childByName != null) {
-      childByName.procedure = (...a) => this.onMoreInfo(a[0], a[1]);
+      childByName.procedure = (...args) => this.onMoreInfo(args[0], args[1]);
     }
     if (childByName2 != null) {
-      childByName2.procedure = (...a) => this.onToggleExpanded(a[0], a[1]);
+      childByName2.procedure = (...args) => this.onToggleExpanded(args[0], args[1]);
     }
     if (childByName3 != null) {
-      childByName3.procedure = (...a) => this.onToggleExpanded(a[0], a[1]);
+      childByName3.procedure = (...args) => this.onToggleExpanded(args[0], args[1]);
     }
   }
   refresh() {
@@ -98,9 +98,9 @@ var NextQuestTimer = class NextQuestTimer {
       return;
     }
     let friendlyTime = FriendlyTime.getFriendlyTime(this._questEngine.localization, waitPeriodSeconds);
-    let r = `${this._quest.getCampaignLocalizationKey()}.delayedmsg`;
+    let delayedMessageKey = `${this._quest.getCampaignLocalizationKey()}.delayedmsg`;
     this._questEngine.localization.registerParameter("quests.nextquesttimer.caption.contracted", "time", friendlyTime);
-    this._questEngine.localization.registerParameter(r, "time", friendlyTime);
+    this._questEngine.localization.registerParameter(delayedMessageKey, "time", friendlyTime);
     let childByName = this._window.findChildByName("quest_header_txt");
     let childByName2 = this._window.findChildByName("desc_txt");
     if (childByName != null) {
@@ -109,7 +109,7 @@ var NextQuestTimer = class NextQuestTimer {
       );
     }
     if (childByName2 != null) {
-      childByName2.caption = this._questEngine.localization.getLocalization(r, r);
+      childByName2.caption = this._questEngine.localization.getLocalization(delayedMessageKey, delayedMessageKey);
     }
   }
   refreshVisibility() {
@@ -117,9 +117,9 @@ var NextQuestTimer = class NextQuestTimer {
     let childByName = this._window.findChildByName("quest_timer_expanded");
     let childByName2 = this._window.findChildByName("quest_timer_contracted");
     let childByName3 = this._window.findChildByName("more_info_txt");
-    let a = this._window.findChildByName("more_info_region");
-    let s = this._window.findChildByName("quest_pic_bitmap");
-    let o = this._window.findChildByName("desc_txt");
+    let moreInfoRegion = this._window.findChildByName("more_info_region");
+    let questPicBitmap = this._window.findChildByName("quest_pic_bitmap");
+    let descTxt = this._window.findChildByName("desc_txt");
     if (childByName != null) {
       childByName.visible = this._expanded;
     }
@@ -129,14 +129,14 @@ var NextQuestTimer = class NextQuestTimer {
     if (childByName3 != null) {
       childByName3.visible = this._expanded && this._questEngine.currentlyInRoom;
     }
-    if (a != null) {
-      a.visible = this._expanded && this._questEngine.currentlyInRoom;
+    if (moreInfoRegion != null) {
+      moreInfoRegion.visible = this._expanded && this._questEngine.currentlyInRoom;
     }
-    if (s != null) {
-      s.visible = this._expanded;
+    if (questPicBitmap != null) {
+      questPicBitmap.visible = this._expanded;
     }
-    if (o != null) {
-      o.visible = this._expanded;
+    if (descTxt != null) {
+      descTxt.visible = this._expanded;
     }
     this.refresh();
   }

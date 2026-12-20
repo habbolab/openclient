@@ -13,84 +13,84 @@ var initDefaultBatcher = __esm(() => {
     static {
       __name(this, "_DefaultBatcher");
     }
-    constructor(e) {
-      super(e);
+    constructor(options) {
+      super(options);
       this.geometry = new BatchGeometry();
       this.name = DefaultBatcher.extension.name;
       this.vertexSize = 6;
-      defaultShader ?? (defaultShader = new DefaultShader(e.maxTextures));
+      defaultShader ?? (defaultShader = new DefaultShader(options.maxTextures));
       this.shader = defaultShader;
     }
-    packAttributes(e, t, r, a, s) {
-      let o = (s << 16) | (e.roundPixels & 65535);
-      let transform = e.transform;
-      let c = transform.a;
-      let f = transform.b;
-      let l = transform.c;
-      let b = transform.d;
-      let _ = transform.tx;
-      let u = transform.ty;
-      let { positions: p, uvs: m } = e;
-      let color = e.color;
-      let attributeOffset = e.attributeOffset;
-      let I = attributeOffset + e.attributeSize;
-      for (let i = attributeOffset; i < I; i++) {
-        let W = i * 2;
-        let T = p[W];
-        let k = p[W + 1];
-        t[a++] = c * T + l * k + _;
-        t[a++] = b * k + f * T + u;
-        t[a++] = m[W];
-        t[a++] = m[W + 1];
-        r[a++] = color;
-        r[a++] = o;
+    packAttributes(element, float32View, uint32View, index, textureId) {
+      let packedTextureAndRound = (textureId << 16) | (element.roundPixels & 65535);
+      let transform = element.transform;
+      let transformA = transform.a;
+      let transformB = transform.b;
+      let transformC = transform.c;
+      let transformD = transform.d;
+      let tx = transform.tx;
+      let ty = transform.ty;
+      let { positions, uvs } = element;
+      let color = element.color;
+      let attributeOffset = element.attributeOffset;
+      let attributeEnd = attributeOffset + element.attributeSize;
+      for (let i = attributeOffset; i < attributeEnd; i++) {
+        let positionIndex = i * 2;
+        let x = positions[positionIndex];
+        let y = positions[positionIndex + 1];
+        float32View[index++] = transformA * x + transformC * y + tx;
+        float32View[index++] = transformD * y + transformB * x + ty;
+        float32View[index++] = uvs[positionIndex];
+        float32View[index++] = uvs[positionIndex + 1];
+        uint32View[index++] = color;
+        uint32View[index++] = packedTextureAndRound;
       }
     }
-    packQuadAttributes(e, t, r, a, s) {
-      let texture = e.texture;
-      let transform = e.transform;
-      let c = transform.a;
-      let f = transform.b;
-      let l = transform.c;
-      let b = transform.d;
-      let _ = transform.tx;
-      let u = transform.ty;
-      let bounds = e.bounds;
+    packQuadAttributes(element, float32View, uint32View, index, textureId) {
+      let texture = element.texture;
+      let transform = element.transform;
+      let transformA = transform.a;
+      let transformB = transform.b;
+      let transformC = transform.c;
+      let transformD = transform.d;
+      let tx = transform.tx;
+      let ty = transform.ty;
+      let bounds = element.bounds;
       let maxX = bounds.maxX;
       let minX = bounds.minX;
       let maxY = bounds.maxY;
       let minY = bounds.minY;
       let uvs = texture.uvs;
-      let color = e.color;
-      let T = (s << 16) | (e.roundPixels & 65535);
-      t[a + 0] = c * minX + l * minY + _;
-      t[a + 1] = b * minY + f * minX + u;
-      t[a + 2] = uvs.x0;
-      t[a + 3] = uvs.y0;
-      r[a + 4] = color;
-      r[a + 5] = T;
-      t[a + 6] = c * maxX + l * minY + _;
-      t[a + 7] = b * minY + f * maxX + u;
-      t[a + 8] = uvs.x1;
-      t[a + 9] = uvs.y1;
-      r[a + 10] = color;
-      r[a + 11] = T;
-      t[a + 12] = c * maxX + l * maxY + _;
-      t[a + 13] = b * maxY + f * maxX + u;
-      t[a + 14] = uvs.x2;
-      t[a + 15] = uvs.y2;
-      r[a + 16] = color;
-      r[a + 17] = T;
-      t[a + 18] = c * minX + l * maxY + _;
-      t[a + 19] = b * maxY + f * minX + u;
-      t[a + 20] = uvs.x3;
-      t[a + 21] = uvs.y3;
-      r[a + 22] = color;
-      r[a + 23] = T;
+      let color = element.color;
+      let packedTextureAndRound = (textureId << 16) | (element.roundPixels & 65535);
+      float32View[index + 0] = transformA * minX + transformC * minY + tx;
+      float32View[index + 1] = transformD * minY + transformB * minX + ty;
+      float32View[index + 2] = uvs.x0;
+      float32View[index + 3] = uvs.y0;
+      uint32View[index + 4] = color;
+      uint32View[index + 5] = packedTextureAndRound;
+      float32View[index + 6] = transformA * maxX + transformC * minY + tx;
+      float32View[index + 7] = transformD * minY + transformB * maxX + ty;
+      float32View[index + 8] = uvs.x1;
+      float32View[index + 9] = uvs.y1;
+      uint32View[index + 10] = color;
+      uint32View[index + 11] = packedTextureAndRound;
+      float32View[index + 12] = transformA * maxX + transformC * maxY + tx;
+      float32View[index + 13] = transformD * maxY + transformB * maxX + ty;
+      float32View[index + 14] = uvs.x2;
+      float32View[index + 15] = uvs.y2;
+      uint32View[index + 16] = color;
+      uint32View[index + 17] = packedTextureAndRound;
+      float32View[index + 18] = transformA * minX + transformC * maxY + tx;
+      float32View[index + 19] = transformD * maxY + transformB * minX + ty;
+      float32View[index + 20] = uvs.x3;
+      float32View[index + 21] = uvs.y3;
+      uint32View[index + 22] = color;
+      uint32View[index + 23] = packedTextureAndRound;
     }
-    _updateMaxTextures(e) {
-      if (this.shader.maxTextures !== e) {
-        defaultShader = new DefaultShader(e);
+    _updateMaxTextures(maxTextures) {
+      if (this.shader.maxTextures !== maxTextures) {
+        defaultShader = new DefaultShader(maxTextures);
         this.shader = defaultShader;
       }
     }

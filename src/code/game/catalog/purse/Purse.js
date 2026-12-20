@@ -72,13 +72,13 @@ var Purse = class {
     this._lastUpdated = getTimer();
     this._activityPoints = activityPoints;
   }
-  getActivityPointsForType(e) {
-    return this._activityPoints.get(e) ?? 0;
+  getActivityPointsForType(activityPointType) {
+    return this._activityPoints.get(activityPointType) ?? 0;
   }
   get minutesUntilExpiration() {
-    let e = Math.floor((getTimer() - this._lastUpdated) / 6e4);
-    let t = this._minutesUntilExpiration - e;
-    return t > 0 ? t : 0;
+    let minutesPassed = Math.floor((getTimer() - this._lastUpdated) / 6e4);
+    let minutesLeft = this._minutesUntilExpiration - minutesPassed;
+    return minutesLeft > 0 ? minutesLeft : 0;
   }
   set minutesUntilExpiration(minutesUntilExpiration) {
     this._lastUpdated = getTimer();

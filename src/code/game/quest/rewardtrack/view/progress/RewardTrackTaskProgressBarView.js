@@ -3,24 +3,24 @@ var RewardTrackTaskProgressBarView = class extends RewardTrackProgressBarViewBas
     __name(this, "RewardTrackTaskProgressBarView");
   }
   _pendingRatio = -1;
-  constructor(e) {
-    super(e, true);
+  constructor(container) {
+    super(container, true);
   }
-  refreshRatio(pendingRatio, t, r = false) {
-    if (r && t) {
+  refreshRatio(pendingRatio, animate, levelChanged = false) {
+    if (levelChanged && animate) {
       this._pendingRatio = pendingRatio;
       this.setRatio(1, true);
       return;
     }
     this._pendingRatio = -1;
-    this.setRatio(pendingRatio, t);
+    this.setRatio(pendingRatio, animate);
   }
-  refreshTask(rewardTrackTask, t, r = -1) {
-    let a = r !== -1 && r !== rewardTrackTask.activeLevelIndex;
-    this.refreshRatio(rewardTrackTask.progressRatioFor(rewardTrackTask.activeLevel), t, a);
+  refreshTask(rewardTrackTask, animate, previousLevelIndex = -1) {
+    let levelChanged = previousLevelIndex !== -1 && previousLevelIndex !== rewardTrackTask.activeLevelIndex;
+    this.refreshRatio(rewardTrackTask.progressRatioFor(rewardTrackTask.activeLevel), animate, levelChanged);
   }
-  update(e) {
-    super.update(e);
+  update(deltaMs) {
+    super.update(deltaMs);
     if (this._pendingRatio >= 0 && !this.isUpdating) {
       let pendingRatio = this._pendingRatio;
       this._pendingRatio = -1;

@@ -34,21 +34,21 @@ var WiredUICutsceneView = class extends WiredUICutsceneBaseView {
   }
   layout() {
     let desktop = this._desktop;
-    let a = (this._host.roomEngine._rcd3705bdcee63e ? Math.round(desktop.height * 0.12) : 0) + 12;
-    let s = desktop.height - Math.max(80, a);
-    this.render(this._data, Math.min(520, desktop.width - 32), s - a, this._page);
+    let verticalInset = (this._host.roomEngine._rcd3705bdcee63e ? Math.round(desktop.height * 0.12) : 0) + 12;
+    let bottomEdge = desktop.height - Math.max(80, verticalInset);
+    this.render(this._data, Math.min(520, desktop.width - 32), bottomEdge - verticalInset, this._page);
     this.window.x = Math.floor((desktop.width - this.window.width) / 2);
-    this.window.y = Math.max(8, s - this.window.height);
+    this.window.y = Math.max(8, bottomEdge - this.window.height);
   }
-  _re6a33c3fdb8a02(t) {
+  _re6a33c3fdb8a02(event) {
     if (this._r797845b6f7611b === 0) {
-      this._page += t.window === this.previousPageButton ? -1 : 1;
+      this._page += event.window === this.previousPageButton ? -1 : 1;
       this.layout();
       this._r962e0a7a762507();
     }
   }
-  onDesktopResized = __name((t) => {
-    if (t instanceof WindowEvent && t.window === this._desktop && this.window.visible) {
+  onDesktopResized = __name((event) => {
+    if (event instanceof WindowEvent && event.window === this._desktop && this.window.visible) {
       this.layout();
     }
   }, "onDesktopResized");

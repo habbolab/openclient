@@ -1,4 +1,4 @@
-function toByteArray(i) {
-  return ByteArray.fromBytesCopy(Uint8Array.from(Array.from(i, (e) => wrapByte(Number(e)))));
+function toByteArray(values) {
+  return ByteArray.fromBytesCopy(Uint8Array.from(Array.from(values, (value) => wrapByte(Number(value)))));
 }
 __name(toByteArray, "toByteArray");

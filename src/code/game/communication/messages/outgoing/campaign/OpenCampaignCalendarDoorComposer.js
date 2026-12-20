@@ -3,9 +3,9 @@ var OpenCampaignCalendarDoorComposer = class {
     __name(this, "OpenCampaignCalendarDoorComposer");
   }
   _array = [];
-  constructor(e, t) {
-    this._array.push(e);
-    this._array.push(t);
+  constructor(campaignName, openDay) {
+    this._array.push(campaignName);
+    this._array.push(openDay);
   }
   getMessageArray() {
     return this._array ?? [];

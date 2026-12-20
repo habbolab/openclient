@@ -1,102 +1,102 @@
-function stencilBuildRoundedRectPath(i, e, t, r, a, s) {
-  s = Math.max(0, Math.min(s, Math.min(r, a) / 2));
-  i.moveTo(e + s, t);
-  i.lineTo(e + r - s, t);
-  i.quadraticCurveTo(e + r, t, e + r, t + s);
-  i.lineTo(e + r, t + a - s);
-  i.quadraticCurveTo(e + r, t + a, e + r - s, t + a);
-  i.lineTo(e + s, t + a);
-  i.quadraticCurveTo(e, t + a, e, t + a - s);
-  i.lineTo(e, t + s);
-  i.quadraticCurveTo(e, t, e + s, t);
+function stencilBuildRoundedRectPath(context, x, y, width, height, radius) {
+  radius = Math.max(0, Math.min(radius, Math.min(width, height) / 2));
+  context.moveTo(x + radius, y);
+  context.lineTo(x + width - radius, y);
+  context.quadraticCurveTo(x + width, y, x + width, y + radius);
+  context.lineTo(x + width, y + height - radius);
+  context.quadraticCurveTo(x + width, y + height, x + width - radius, y + height);
+  context.lineTo(x + radius, y + height);
+  context.quadraticCurveTo(x, y + height, x, y + height - radius);
+  context.lineTo(x, y + radius);
+  context.quadraticCurveTo(x, y, x + radius, y);
 }
-function stencilBuildShapePath(i, e) {
-  switch (e.type) {
+function stencilBuildShapePath(context, shape) {
+  switch (shape.type) {
     case "rectangle": {
-      let t = e;
-      i.rect(t.x, t.y, t.width, t.height);
+      let t = shape;
+      context.rect(t.x, t.y, t.width, t.height);
       break;
     }
     case "roundedRectangle": {
-      let t = e;
-      stencilBuildRoundedRectPath(i, t.x, t.y, t.width, t.height, t.radius);
+      let t = shape;
+      stencilBuildRoundedRectPath(context, t.x, t.y, t.width, t.height, t.radius);
       break;
     }
     case "circle": {
-      let t = e;
-      i.moveTo(t.x + t.radius, t.y);
-      i.arc(t.x, t.y, t.radius, 0, Math.PI * 2);
+      let t = shape;
+      context.moveTo(t.x + t.radius, t.y);
+      context.arc(t.x, t.y, t.radius, 0, Math.PI * 2);
       break;
     }
     case "ellipse": {
-      let t = e;
-      if (i.ellipse) {
-        i.moveTo(t.x + t.halfWidth, t.y);
-        i.ellipse(t.x, t.y, t.halfWidth, t.halfHeight, 0, 0, Math.PI * 2);
+      let t = shape;
+      if (context.ellipse) {
+        context.moveTo(t.x + t.halfWidth, t.y);
+        context.ellipse(t.x, t.y, t.halfWidth, t.halfHeight, 0, 0, Math.PI * 2);
       } else {
-        i.save();
-        i.translate(t.x, t.y);
-        i.scale(t.halfWidth, t.halfHeight);
-        i.moveTo(1, 0);
-        i.arc(0, 0, 1, 0, Math.PI * 2);
-        i.restore();
+        context.save();
+        context.translate(t.x, t.y);
+        context.scale(t.halfWidth, t.halfHeight);
+        context.moveTo(1, 0);
+        context.arc(0, 0, 1, 0, Math.PI * 2);
+        context.restore();
       }
       break;
     }
     case "triangle": {
-      let t = e;
-      i.moveTo(t.x, t.y);
-      i.lineTo(t.x2, t.y2);
-      i.lineTo(t.x3, t.y3);
-      i.closePath();
+      let t = shape;
+      context.moveTo(t.x, t.y);
+      context.lineTo(t.x2, t.y2);
+      context.lineTo(t.x3, t.y3);
+      context.closePath();
       break;
     }
     case "polygon":
     default: {
-      let t = e;
+      let t = shape;
       let points = t.points;
       if (!points?.length) break;
-      i.moveTo(points[0], points[1]);
-      for (let a = 2; a < points.length; a += 2) i.lineTo(points[a], points[a + 1]);
+      context.moveTo(points[0], points[1]);
+      for (let i = 2; i < points.length; i += 2) context.lineTo(points[i], points[i + 1]);
       if (t.closePath) {
-        i.closePath();
+        context.closePath();
       }
       break;
     }
   }
 }
-function buildStrokeMaskPath(i, e, t) {
-  let r = [];
-  let a = [];
-  let s = [];
-  if (!shapeBuilders[e.type]?.build(e, r)) return false;
-  let closePath = e.closePath ?? true;
-  buildLine(r, t, false, closePath, a, s);
-  for (let c = 0; c < s.length; c += 3) {
-    let f = s[c] * 2;
-    let l = s[c + 1] * 2;
-    let b = s[c + 2] * 2;
-    i.moveTo(a[f], a[f + 1]);
-    i.lineTo(a[l], a[l + 1]);
-    i.lineTo(a[b], a[b + 1]);
-    i.closePath();
+function buildStrokeMaskPath(context, shape, style) {
+  let points = [];
+  let vertices = [];
+  let indices = [];
+  if (!shapeBuilders[shape.type]?.build(shape, points)) return false;
+  let closePath = shape.closePath ?? true;
+  buildLine(points, style, false, closePath, vertices, indices);
+  for (let i = 0; i < indices.length; i += 3) {
+    let indexA = indices[i] * 2;
+    let indexB = indices[i + 1] * 2;
+    let indexC = indices[i + 2] * 2;
+    context.moveTo(vertices[indexA], vertices[indexA + 1]);
+    context.lineTo(vertices[indexB], vertices[indexB + 1]);
+    context.lineTo(vertices[indexC], vertices[indexC + 1]);
+    context.closePath();
   }
   return true;
 }
-function stencilAddHolePaths(i, e) {
-  if (!e?.length) return false;
-  for (let t = 0; t < e.length; t++) {
-    let r = e[t];
-    if (!r?.shape) continue;
-    let transform = r.transform;
-    let s = transform && !transform.isIdentity();
-    if (s) {
-      i.save();
-      i.transform(transform.a, transform.b, transform.c, transform.d, transform.tx, transform.ty);
+function stencilAddHolePaths(context, holes) {
+  if (!holes?.length) return false;
+  for (let i = 0; i < holes.length; i++) {
+    let hole = holes[i];
+    if (!hole?.shape) continue;
+    let transform = hole.transform;
+    let hasTransform = transform && !transform.isIdentity();
+    if (hasTransform) {
+      context.save();
+      context.transform(transform.a, transform.b, transform.c, transform.d, transform.tx, transform.ty);
     }
-    stencilBuildShapePath(i, r.shape);
-    if (s) {
-      i.restore();
+    stencilBuildShapePath(context, hole.shape);
+    if (hasTransform) {
+      context.restore();
     }
   }
   return true;
@@ -123,97 +123,97 @@ var initCanvasStencilMaskPipe = __esm(() => {
       this._canvasMaskStack = [];
       this._renderer = renderer;
     }
-    push(mask, t, r) {
-      this._renderer.renderPipes.batch.break(r);
-      r.add({
+    push(mask, maskedContainer, instructionSet) {
+      this._renderer.renderPipes.batch.break(instructionSet);
+      instructionSet.add({
         renderPipeId: "stencilMask",
         action: "pushMaskBegin",
         mask,
-        inverse: t._maskOptions.inverse,
+        inverse: maskedContainer._maskOptions.inverse,
         canBundle: false,
       });
     }
-    pop(mask, t, r) {
-      this._renderer.renderPipes.batch.break(r);
-      r.add({
+    pop(mask, maskedContainer, instructionSet) {
+      this._renderer.renderPipes.batch.break(instructionSet);
+      instructionSet.add({
         renderPipeId: "stencilMask",
         action: "popMaskEnd",
         mask,
-        inverse: t._maskOptions.inverse,
+        inverse: maskedContainer._maskOptions.inverse,
         canBundle: false,
       });
     }
-    execute(e) {
-      if (e.action !== "pushMaskBegin" && e.action !== "popMaskEnd") return;
+    execute(instruction) {
+      if (instruction.action !== "pushMaskBegin" && instruction.action !== "popMaskEnd") return;
       let renderer = this._renderer;
       let canvasContext = renderer.canvasContext;
       let activeContext = canvasContext?.activeContext;
       if (!activeContext) return;
-      if (e.action === "popMaskEnd") {
+      if (instruction.action === "popMaskEnd") {
         if (this._canvasMaskStack.pop()) {
           activeContext.restore();
         }
         return;
       }
-      if (e.inverse) {
+      if (instruction.inverse) {
         this._warnOnce(
           "inverse",
           "CanvasRenderer: inverse masks are not supported on Canvas2D; ignoring inverse flag.",
         );
       }
-      let mask = e.mask.mask;
+      let mask = instruction.mask.mask;
       if (!(mask instanceof Graphics)) {
         this._warnOnce("nonGraphics", "CanvasRenderer: only Graphics masks are supported in Canvas2D; skipping mask.");
         this._canvasMaskStack.push(false);
         return;
       }
-      let o = mask;
-      let instructions = o.context?.instructions;
+      let graphics = mask;
+      let instructions = graphics.context?.instructions;
       if (!instructions?.length) {
         this._canvasMaskStack.push(false);
         return;
       }
       activeContext.save();
-      canvasContext.setContextTransform(o.groupTransform, (renderer._roundPixels | o._roundPixels) === 1);
+      canvasContext.setContextTransform(graphics.groupTransform, (renderer._roundPixels | graphics._roundPixels) === 1);
       activeContext.beginPath();
-      let c = false;
-      let f = false;
+      let hasPath = false;
+      let hasHoles = false;
       for (let i = 0; i < instructions.length; i++) {
-        let b = instructions[i];
-        let action = b.action;
+        let graphicsInstruction = instructions[i];
+        let action = graphicsInstruction.action;
         if (action !== "fill" && action !== "stroke") continue;
-        let data = b.data;
+        let data = graphicsInstruction.data;
         let shapePath = data?.path?.shapePath;
         if (!shapePath?.shapePrimitives?.length) continue;
-        let m = action === "stroke";
+        let isStroke = action === "stroke";
         let shapePrimitives = shapePath.shapePrimitives;
         for (let j = 0; j < shapePrimitives.length; j++) {
-          let I = shapePrimitives[j];
-          if (!I?.shape) continue;
-          let transform = I.transform;
-          let W = transform && !transform.isIdentity();
-          if (W) {
+          let primitive = shapePrimitives[j];
+          if (!primitive?.shape) continue;
+          let transform = primitive.transform;
+          let hasTransform = transform && !transform.isIdentity();
+          if (hasTransform) {
             activeContext.save();
             activeContext.transform(transform.a, transform.b, transform.c, transform.d, transform.tx, transform.ty);
           }
-          if (m && data.style) {
-            c = buildStrokeMaskPath(activeContext, I.shape, data.style) || c;
+          if (isStroke && data.style) {
+            hasPath = buildStrokeMaskPath(activeContext, primitive.shape, data.style) || hasPath;
           } else {
-            stencilBuildShapePath(activeContext, I.shape);
-            f = stencilAddHolePaths(activeContext, I.holes) || f;
-            c = true;
+            stencilBuildShapePath(activeContext, primitive.shape);
+            hasHoles = stencilAddHolePaths(activeContext, primitive.holes) || hasHoles;
+            hasPath = true;
           }
-          if (W) {
+          if (hasTransform) {
             activeContext.restore();
           }
         }
       }
-      if (!c) {
+      if (!hasPath) {
         activeContext.restore();
         this._canvasMaskStack.push(false);
         return;
       }
-      if (f) {
+      if (hasHoles) {
         activeContext.clip("evenodd");
       } else {
         activeContext.clip();
@@ -225,10 +225,10 @@ var initCanvasStencilMaskPipe = __esm(() => {
       this._warnedMaskTypes = null;
       this._canvasMaskStack = null;
     }
-    _warnOnce(e, t) {
-      if (!this._warnedMaskTypes.has(e)) {
-        this._warnedMaskTypes.add(e);
-        warn(t);
+    _warnOnce(key, message) {
+      if (!this._warnedMaskTypes.has(key)) {
+        this._warnedMaskTypes.add(key);
+        warn(message);
       }
     }
   };

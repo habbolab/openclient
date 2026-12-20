@@ -8,8 +8,8 @@ var FurnitureRecolorSwatchView = class {
   constructor(regionWindow) {
     this._window = regionWindow.clone();
   }
-  initialize(e, onColorSelected) {
-    this._color = e >>> 0;
+  initialize(color, onColorSelected) {
+    this._color = color >>> 0;
     this._onColorSelected = onColorSelected;
     this.swatch.color = (4278190080 | this._color) >>> 0;
     this.selected = false;
@@ -21,10 +21,10 @@ var FurnitureRecolorSwatchView = class {
   get window() {
     return this._window;
   }
-  set selected(e) {
-    this.selection.visible = e;
+  set selected(selected) {
+    this.selection.visible = selected;
   }
-  onClick = __name((e) => {
+  onClick = __name((event) => {
     this._onColorSelected(this._color);
   }, "onClick");
   recycle() {

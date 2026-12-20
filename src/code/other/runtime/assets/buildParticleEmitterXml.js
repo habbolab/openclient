@@ -1,28 +1,28 @@
-function buildParticleEmitterXml(i) {
-  let e = [];
-  let t = [];
-  pushNumberAttribute(e, "id", i.id, true);
-  pushStringAttribute(e, "name", i.name);
-  pushNumberAttribute(e, "sprite_id", i.spriteId, true);
-  pushNumberAttribute(e, "max_num_particles", i.maxNumParticles, true);
-  pushNumberAttribute(e, "particles_per_frame", i.particlesPerFrame, true);
-  pushNumberAttribute(e, "burst_pulse", i.burstPulse, true);
-  pushNumberAttribute(e, "fuse_time", i.fuseTime, true);
-  let r = buildParticleSimulationXml(i.simulation);
-  if (r !== "") {
-    t.push(r);
+function buildParticleEmitterXml(emitter) {
+  let attributes = [];
+  let children = [];
+  pushNumberAttribute(attributes, "id", emitter.id, true);
+  pushStringAttribute(attributes, "name", emitter.name);
+  pushNumberAttribute(attributes, "sprite_id", emitter.spriteId, true);
+  pushNumberAttribute(attributes, "max_num_particles", emitter.maxNumParticles, true);
+  pushNumberAttribute(attributes, "particles_per_frame", emitter.particlesPerFrame, true);
+  pushNumberAttribute(attributes, "burst_pulse", emitter.burstPulse, true);
+  pushNumberAttribute(attributes, "fuse_time", emitter.fuseTime, true);
+  let simulationXml = buildParticleSimulationXml(emitter.simulation);
+  if (simulationXml !== "") {
+    children.push(simulationXml);
   }
-  let a = buildParticlesXml(i.particles);
-  if (a !== "") {
-    t.push(a);
+  let particlesXml = buildParticlesXml(emitter.particles);
+  if (particlesXml !== "") {
+    children.push(particlesXml);
   }
-  return e.length === 0 && t.length === 0
+  return attributes.length === 0 && children.length === 0
     ? ""
-    : t.length > 0
-      ? `         <emitter${e.length > 0 ? ` ${e.join(" ")}` : ""}>
-${t.join(`
+    : children.length > 0
+      ? `         <emitter${attributes.length > 0 ? ` ${attributes.join(" ")}` : ""}>
+${children.join(`
 `)}
          </emitter>`
-      : `         <emitter${e.length > 0 ? ` ${e.join(" ")}` : ""} />`;
+      : `         <emitter${attributes.length > 0 ? ` ${attributes.join(" ")}` : ""} />`;
 }
 __name(buildParticleEmitterXml, "buildParticleEmitterXml");

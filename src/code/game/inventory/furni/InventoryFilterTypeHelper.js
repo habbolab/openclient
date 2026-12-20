@@ -25,14 +25,14 @@ var InventoryFilterTypeHelper = class InventoryFilterTypeHelper {
     ["clothes", "Clothing"],
     ["not_clothes", "Not clothing"],
   ];
-  static getAttributeValue(e, t) {
-    let furniData = e.furniData;
-    if (furniData == null || e.isWallItem) return "";
-    switch (t) {
+  static getAttributeValue(groupItem, mainFilter) {
+    let furniData = groupItem.furniData;
+    if (furniData == null || groupItem.isWallItem) return "";
+    switch (mainFilter) {
       case InventoryFilterTypeHelper.MAIN_FURNI_TYPE:
-        return InventoryFilterTypeHelper.isClothes(e) ? "" : furniData.furniDataCategory;
+        return InventoryFilterTypeHelper.isClothes(groupItem) ? "" : furniData.furniDataCategory;
       case InventoryFilterTypeHelper.MAIN_CLOTHING_TYPE:
-        return InventoryFilterTypeHelper.isClothes(e) ? furniData.furniDataCategory : "";
+        return InventoryFilterTypeHelper.isClothes(groupItem) ? furniData.furniDataCategory : "";
       case InventoryFilterTypeHelper.MAIN_DESIGN:
         return furniData.furniLine;
       case InventoryFilterTypeHelper.MAIN_ENVIRONMENT:
@@ -41,31 +41,31 @@ var InventoryFilterTypeHelper = class InventoryFilterTypeHelper {
         return "";
     }
   }
-  static isAttributeFilter(e) {
+  static isAttributeFilter(mainFilter) {
     return (
-      e === InventoryFilterTypeHelper.MAIN_FURNI_TYPE ||
-      e === InventoryFilterTypeHelper.MAIN_CLOTHING_TYPE ||
-      e === InventoryFilterTypeHelper.MAIN_DESIGN ||
-      e === InventoryFilterTypeHelper.MAIN_ENVIRONMENT
+      mainFilter === InventoryFilterTypeHelper.MAIN_FURNI_TYPE ||
+      mainFilter === InventoryFilterTypeHelper.MAIN_CLOTHING_TYPE ||
+      mainFilter === InventoryFilterTypeHelper.MAIN_DESIGN ||
+      mainFilter === InventoryFilterTypeHelper.MAIN_ENVIRONMENT
     );
   }
-  static matchesOtherFilter(e, t) {
-    let r = e.peek();
-    if (r == null) return false;
-    let a = t.startsWith("not_") ? t.slice(4) : t;
-    switch (a) {
+  static matchesOtherFilter(groupItem, typeFilter) {
+    let furnitureItem = groupItem.peek();
+    if (furnitureItem == null) return false;
+    let baseFilter = typeFilter.startsWith("not_") ? typeFilter.slice(4) : typeFilter;
+    switch (baseFilter) {
       case "sellable":
-        return r.sellable === (t === a);
+        return furnitureItem.sellable === (typeFilter === baseFilter);
       case "tradable":
-        return r.tradeable === (t === a);
+        return furnitureItem.tradeable === (typeFilter === baseFilter);
       case "recyclable":
-        return r.recyclable === (t === a);
+        return furnitureItem.recyclable === (typeFilter === baseFilter);
       case "collectibles":
-        return e.isNft() === (t === a);
+        return groupItem.isNft() === (typeFilter === baseFilter);
       case "ltd":
-        return InventoryFilterTypeHelper.isLtd(e) === (t === a);
+        return InventoryFilterTypeHelper.isLtd(groupItem) === (typeFilter === baseFilter);
       case "clothes":
-        return InventoryFilterTypeHelper.isClothes(e) === (t === a);
+        return InventoryFilterTypeHelper.isClothes(groupItem) === (typeFilter === baseFilter);
       default:
         return true;
     }
@@ -204,7 +204,7 @@ var InventoryFilterTypeHelper = class InventoryFilterTypeHelper {
   static getFurnitureItem(groupItem) {
     return groupItem?.peek() ?? null;
   }
-  static hasCategory(groupItem, ...t) {
-    return groupItem == null ? false : t.includes(groupItem.category);
+  static hasCategory(groupItem, ...categories) {
+    return groupItem == null ? false : categories.includes(groupItem.category);
   }
 };

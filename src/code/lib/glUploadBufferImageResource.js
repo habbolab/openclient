@@ -9,50 +9,84 @@ var initGlUploadBufferImageResource = __esm(() => {
   glBufferTexelRangeRects = [new Rectangle(), new Rectangle(), new Rectangle()];
   glUploadBufferImageResource = {
     id: "buffer",
-    upload(i, e, t, r, a, s = false) {
-      let o = a || e.target;
-      let resource = i.resource;
-      if (o === GL_TARGETS.TEXTURE_3D || o === GL_TARGETS.TEXTURE_2D_ARRAY) {
-        if (s || e.width !== i.width || e.height !== i.height) {
-          t.texImage3D(o, 0, e.internalFormat, i.width, i.height, i.depthOrArrayLayers, 0, e.format, e.type, resource);
-        } else {
-          t.texSubImage3D(o, 0, 0, 0, 0, i.width, i.height, i.depthOrArrayLayers, e.format, e.type, resource);
-        }
-        e.width = i.width;
-        e.height = i.height;
-        return;
-      }
-      let c = i.width * i.height;
-      let f = s || e.width !== i.width || e.height !== i.height;
-      let l = i._updateStart > 0 || i._updateEnd < c;
-      if (f) t.texImage2D(o, 0, e.internalFormat, i.width, i.height, 0, e.format, e.type, resource);
-      else if (l) {
-        let b = resource.length / c;
-        let texelRangeRects = getTexelRangeRects(
-          i._updateStart,
-          i._updateEnd,
-          i.width,
-          i.height,
-          glBufferTexelRangeRects,
-        );
-        for (let u = 0; u < texelRangeRects; u++) {
-          let p = glBufferTexelRangeRects[u];
-          let m = (p.y * i.width + p.x) * b;
-          t.texSubImage2D(
-            o,
+    upload(source, glTexture, gl, webGLVersion, targetOverride, forceAllocation = false) {
+      let target = targetOverride || glTexture.target;
+      let resource = source.resource;
+      if (target === GL_TARGETS.TEXTURE_3D || target === GL_TARGETS.TEXTURE_2D_ARRAY) {
+        if (forceAllocation || glTexture.width !== source.width || glTexture.height !== source.height) {
+          gl.texImage3D(
+            target,
             0,
-            p.x,
-            p.y,
-            p.width,
-            p.height,
-            e.format,
-            e.type,
-            resource.subarray(m, m + p.width * p.height * b),
+            glTexture.internalFormat,
+            source.width,
+            source.height,
+            source.depthOrArrayLayers,
+            0,
+            glTexture.format,
+            glTexture.type,
+            resource,
+          );
+        } else {
+          gl.texSubImage3D(
+            target,
+            0,
+            0,
+            0,
+            0,
+            source.width,
+            source.height,
+            source.depthOrArrayLayers,
+            glTexture.format,
+            glTexture.type,
+            resource,
           );
         }
-      } else t.texSubImage2D(o, 0, 0, 0, i.width, i.height, e.format, e.type, resource);
-      e.width = i.width;
-      e.height = i.height;
+        glTexture.width = source.width;
+        glTexture.height = source.height;
+        return;
+      }
+      let pixelCount = source.width * source.height;
+      let needsAllocation = forceAllocation || glTexture.width !== source.width || glTexture.height !== source.height;
+      let hasPartialUpdate = source._updateStart > 0 || source._updateEnd < pixelCount;
+      if (needsAllocation)
+        gl.texImage2D(
+          target,
+          0,
+          glTexture.internalFormat,
+          source.width,
+          source.height,
+          0,
+          glTexture.format,
+          glTexture.type,
+          resource,
+        );
+      else if (hasPartialUpdate) {
+        let componentsPerPixel = resource.length / pixelCount;
+        let texelRangeRects = getTexelRangeRects(
+          source._updateStart,
+          source._updateEnd,
+          source.width,
+          source.height,
+          glBufferTexelRangeRects,
+        );
+        for (let rectIndex = 0; rectIndex < texelRangeRects; rectIndex++) {
+          let rect = glBufferTexelRangeRects[rectIndex];
+          let offset = (rect.y * source.width + rect.x) * componentsPerPixel;
+          gl.texSubImage2D(
+            target,
+            0,
+            rect.x,
+            rect.y,
+            rect.width,
+            rect.height,
+            glTexture.format,
+            glTexture.type,
+            resource.subarray(offset, offset + rect.width * rect.height * componentsPerPixel),
+          );
+        }
+      } else gl.texSubImage2D(target, 0, 0, 0, source.width, source.height, glTexture.format, glTexture.type, resource);
+      glTexture.width = source.width;
+      glTexture.height = source.height;
     },
   };
 });

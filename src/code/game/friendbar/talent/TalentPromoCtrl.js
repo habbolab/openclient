@@ -26,18 +26,18 @@ var TalentPromoCtrl = class TalentPromoCtrl {
   initialize() {
     if (this.enabled) {
       this._manager?.communicationManager?.addHabboConnectionMessageEvent(
-        new TalentTrackLevelMessageEvent((e) => {
-          this.onTalentTrackLevel(e);
+        new TalentTrackLevelMessageEvent((messageEvent) => {
+          this.onTalentTrackLevel(messageEvent);
         }),
       );
       this._manager?.communicationManager?.addHabboConnectionMessageEvent(
-        new TalentLevelUpMessageEvent((e) => {
-          this.onTalentLevelUp(e);
+        new TalentLevelUpMessageEvent((messageEvent) => {
+          this.onTalentLevelUp(messageEvent);
         }),
       );
       this._manager?.communicationManager?.addHabboConnectionMessageEvent(
-        new UserObjectEvent((e) => {
-          this.onUserObject(e);
+        new UserObjectEvent((messageEvent) => {
+          this.onUserObject(messageEvent);
         }),
       );
     }
@@ -53,17 +53,17 @@ var TalentPromoCtrl = class TalentPromoCtrl {
     }
   }
   onTalentTrackLevel(talentTrackLevelMessageEvent) {
-    let t = ClassUtils.getParserAs(talentTrackLevelMessageEvent, TalentTrackLevelMessageParser);
-    if (t != null && t.talentTrackName === this.promotedTalentTrack) {
-      this._maxLevel = t.maxLevel;
-      this._level = t.level;
+    let parser = ClassUtils.getParserAs(talentTrackLevelMessageEvent, TalentTrackLevelMessageParser);
+    if (parser != null && parser.talentTrackName === this.promotedTalentTrack) {
+      this._maxLevel = parser.maxLevel;
+      this._level = parser.level;
       this.refresh();
     }
   }
   onTalentLevelUp(talentLevelUpMessageEvent) {
-    let t = ClassUtils.getParserAs(talentLevelUpMessageEvent, TalentLevelUpMessageParser);
-    if (t != null && t.talentTrackName === this.promotedTalentTrack) {
-      this._level = t.level;
+    let parser = ClassUtils.getParserAs(talentLevelUpMessageEvent, TalentLevelUpMessageParser);
+    if (parser != null && parser.talentTrackName === this.promotedTalentTrack) {
+      this._level = parser.level;
       this.refresh();
     }
   }
@@ -86,24 +86,24 @@ var TalentPromoCtrl = class TalentPromoCtrl {
       );
     }
   }
-  setText(e) {
-    let childByName = this._window?.findChildByName(e + "_txt");
+  setText(textName) {
+    let childByName = this._window?.findChildByName(textName + "_txt");
     if (childByName != null) {
-      childByName.caption = "${talentpromo." + this.promotedTalentTrack + "." + e + "}";
+      childByName.caption = "${talentpromo." + this.promotedTalentTrack + "." + textName + "}";
     }
   }
   prepareWindow() {
     if (this._window == null) {
       this._window = this._manager?.getXmlWindow("track_promo");
       if (this._window != null) {
-        this._window.addEventListener(WindowMouseEvent.CLICK, (e) => {
-          this.onCheckProgress(e);
+        this._window.addEventListener(WindowMouseEvent.CLICK, (windowEvent) => {
+          this.onCheckProgress(windowEvent);
         });
-        this._window.addEventListener(WindowMouseEvent.OVER, (e) => {
-          this.onContainerMouseOver(e);
+        this._window.addEventListener(WindowMouseEvent.OVER, (windowEvent) => {
+          this.onContainerMouseOver(windowEvent);
         });
-        this._window.addEventListener(WindowMouseEvent.OUT, (e) => {
-          this.onContainerMouseOut(e);
+        this._window.addEventListener(WindowMouseEvent.OUT, (windowEvent) => {
+          this.onContainerMouseOut(windowEvent);
         });
         this._originalHeight = this._window.height;
       }

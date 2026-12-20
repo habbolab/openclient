@@ -50,10 +50,10 @@ var BadgeGridView = class BadgeGridView {
       this._grid.destroyGridItems();
     }
   }
-  setFilter(badgeTypeFilter, badgeRarityFilter, r) {
+  setFilter(badgeTypeFilter, badgeRarityFilter, filterText) {
     this._badgeTypeFilter = badgeTypeFilter;
     this._badgeRarityFilter = badgeRarityFilter;
-    this._filter = r == null ? "" : r.toLowerCase();
+    this._filter = filterText == null ? "" : filterText.toLowerCase();
     this.update();
   }
   itemWasUpdated(badge) {
@@ -69,38 +69,38 @@ var BadgeGridView = class BadgeGridView {
     this.update();
   }
   update() {
-    let e = this._items.filter((t) => this.passFilter(t));
-    if (e.length === this._passedItems.length) {
-      let t = false;
-      for (let i = 0; i < e.length; i++)
-        if (e[i] !== this._passedItems[i]) {
-          t = true;
+    let passedItems = this._items.filter((badge) => this.passFilter(badge));
+    if (passedItems.length === this._passedItems.length) {
+      let changed = false;
+      for (let i = 0; i < passedItems.length; i++)
+        if (passedItems[i] !== this._passedItems[i]) {
+          changed = true;
           break;
         }
-      if (!t) return;
+      if (!changed) return;
     }
-    this._passedItems = e;
+    this._passedItems = passedItems;
     this.changeToPage(this._currentPage, true);
     this.updatePaging();
   }
-  changeToPage(e, t = false) {
+  changeToPage(page, force = false) {
     if (
-      (e > -1 && this._currentPage === e && !t) ||
-      (e <= -1 && (e = 0),
-      (this._currentPage = Math.max(0, Math.min(e, this.pageCount - 1))),
+      (page > -1 && this._currentPage === page && !force) ||
+      (page <= -1 && (page = 0),
+      (this._currentPage = Math.max(0, Math.min(page, this.pageCount - 1))),
       (this._currentPageItems = []),
       this.clearGrid(),
       this._grid == null)
     )
       return;
-    let r = this._currentPage * this._itemsPerPage;
-    let a = Math.min(r + this._itemsPerPage, this._passedItems.length);
-    for (let i = r; i < a; i++) {
-      let o = this._passedItems[i];
-      let window = o?.window;
-      if (o != null && window != null) {
+    let startIndex = this._currentPage * this._itemsPerPage;
+    let endIndex = Math.min(startIndex + this._itemsPerPage, this._passedItems.length);
+    for (let i = startIndex; i < endIndex; i++) {
+      let badge = this._passedItems[i];
+      let window = badge?.window;
+      if (badge != null && window != null) {
         this._grid.addGridItem(window);
-        this._currentPageItems.push(o);
+        this._currentPageItems.push(badge);
       }
     }
   }
@@ -146,19 +146,19 @@ var BadgeGridView = class BadgeGridView {
     }
   }
   onPageEventProc(windowMouseEvent) {
-    let t = windowMouseEvent.window?.id ?? 0;
+    let pageId = windowMouseEvent.window?.id ?? 0;
     let childByTag = windowMouseEvent.target?.findChildByTag("PAGE");
     if (childByTag != null)
       switch (windowMouseEvent.type) {
         case WindowMouseEvent.CLICK:
-          this.changeToPage(t);
+          this.changeToPage(pageId);
           this.updatePaging();
           break;
         case WindowMouseEvent.OVER:
           childByTag.textColor = 16711680;
           break;
         case WindowMouseEvent.OUT:
-          if (t !== this._currentPage) {
+          if (pageId !== this._currentPage) {
             childByTag.textColor = 0;
           }
           break;
@@ -166,10 +166,10 @@ var BadgeGridView = class BadgeGridView {
   }
   passFilter(badge) {
     if (badge == null || badge.badgeName == null || badge.badgeDescription == null) return false;
-    let t = badge.badgeId != null && badge.badgeId.indexOf(BadgeGridView.ACHIEVEMENT_PREFIX) === 0;
+    let isAchievement = badge.badgeId != null && badge.badgeId.indexOf(BadgeGridView.ACHIEVEMENT_PREFIX) === 0;
     if (
-      (this._badgeTypeFilter === BadgeGridView.FILTER_NORMAL_BADGES && t) ||
-      (this._badgeTypeFilter === BadgeGridView.FILTER_ACHIEVEMENTS && !t)
+      (this._badgeTypeFilter === BadgeGridView.FILTER_NORMAL_BADGES && isAchievement) ||
+      (this._badgeTypeFilter === BadgeGridView.FILTER_ACHIEVEMENTS && !isAchievement)
     )
       return false;
     if (this._badgeRarityFilter === BadgeGridView.RARITY_FILTER_COMMON) {
@@ -180,9 +180,9 @@ var BadgeGridView = class BadgeGridView {
     )
       return false;
     if (this._filter.length > 0) {
-      let r = badge.badgeName.toLowerCase();
-      let a = badge.badgeDescription.toLowerCase();
-      if (!r.includes(this._filter) && !a.includes(this._filter)) return false;
+      let name = badge.badgeName.toLowerCase();
+      let description = badge.badgeDescription.toLowerCase();
+      if (!name.includes(this._filter) && !description.includes(this._filter)) return false;
     }
     return true;
   }

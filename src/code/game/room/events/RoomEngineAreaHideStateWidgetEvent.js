@@ -1,7 +1,7 @@
 var RoomEngineAreaHideStateWidgetEvent = class RoomEngineAreaHideStateWidgetEvent extends RoomEngineToWidgetEvent {
-  constructor(t, r, a, s) {
-    super(RoomEngineAreaHideStateWidgetEvent.UPDATE_STATE_AREA_HIDE, t, r, a, null, false, false);
-    this._isOn = s;
+  constructor(roomId, objectId, category, isOn) {
+    super(RoomEngineAreaHideStateWidgetEvent.UPDATE_STATE_AREA_HIDE, roomId, objectId, category, null, false, false);
+    this._isOn = isOn;
   }
   static {
     __name(this, "RoomEngineAreaHideStateWidgetEvent");

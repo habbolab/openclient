@@ -17,26 +17,26 @@ var BundleProductContainer = class extends ProductContainer {
   initProductIcon(roomEngine, stuffData = null) {
     this.setIconImage(this._dealIconBitmap.clone(), true);
   }
-  populateItemGrid(itemGridWindow, t) {
-    let r = this.catalog?.windowManager.buildFromXML(t);
-    if (r != null)
-      for (let a of this.offer.productContainer?.products ?? []) {
-        if (a.productType === ProductTypeEnum.PRODUCT_TYPE_BADGE) continue;
-        let s = r.clone();
-        let childByName = s.findChildByName("clubLevelIcon");
+  populateItemGrid(itemGridWindow, itemXml) {
+    let itemTemplate = this.catalog?.windowManager.buildFromXML(itemXml);
+    if (itemTemplate != null)
+      for (let bundleProduct of this.offer.productContainer?.products ?? []) {
+        if (bundleProduct.productType === ProductTypeEnum.PRODUCT_TYPE_BADGE) continue;
+        let gridItem = itemTemplate.clone();
+        let childByName = gridItem.findChildByName("clubLevelIcon");
         if (childByName != null) {
           childByName.visible = false;
         }
-        itemGridWindow.addGridItem(s);
-        a.view = s;
-        a.initIcon(this)?.dispose();
-        a.grid = this;
+        itemGridWindow.addGridItem(gridItem);
+        bundleProduct.view = gridItem;
+        bundleProduct.initIcon(this)?.dispose();
+        bundleProduct.grid = this;
       }
   }
-  setBundleCounter(e) {
+  setBundleCounter(count) {
     let childByName = this._view?.findChildByName("bundleCounter");
     if (childByName != null) {
-      childByName.caption = e.toString();
+      childByName.caption = count.toString();
     }
   }
   select(productGridItem, t) {}

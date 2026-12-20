@@ -31,8 +31,8 @@ var AssetLibrary = class AssetLibrary extends EventDispatcherWrapper {
   static get numAssetLibraryInstances() {
     return AssetLibrary._numAssetLibraryInstances;
   }
-  static setCacheNamespace(t) {
-    AssetLibrary._cacheNamespace = t ?? "";
+  static setCacheNamespace(namespace) {
+    AssetLibrary._cacheNamespace = namespace ?? "";
   }
   static enableGamedataCache() {
     AssetLibrary._gamedataCacheEnabled = true;
@@ -85,8 +85,8 @@ var AssetLibrary = class AssetLibrary extends EventDispatcherWrapper {
     this._fetchContentsOnLoad = fetchContentsOnLoad;
     this._file = loader.url;
   }
-  loadFromResource(t, resource) {
-    this._manifest = t ?? "";
+  loadFromResource(manifest, resource) {
+    this._manifest = manifest ?? "";
     this._resource = resource;
     let attachedBundle = getAttachedBundle(resource);
     this.disposeLoadedAssets(false);
@@ -97,7 +97,7 @@ var AssetLibrary = class AssetLibrary extends EventDispatcherWrapper {
         : false;
   }
   unload() {
-    for (let t of this._assetLoaderStructsByUrl.values()) t.dispose();
+    for (let assetLoaderStruct of this._assetLoaderStructsByUrl.values()) assetLoaderStruct.dispose();
     this._assetLoaderStructsByUrl.clear();
     this.disposeLoadedAssets(true);
     this._loadedClasses.clear();
@@ -108,79 +108,90 @@ var AssetLibrary = class AssetLibrary extends EventDispatcherWrapper {
     this._resource = null;
     this.dispatchEvent(new FlashEvent(AssetLibrary.ASSET_LIBRARY_UNLOADED));
   }
-  getClass(t) {
-    let r = this._loadedClasses.get(t);
-    if (r != null) return r;
-    if (this._loader?.hasDefinition(t)) {
-      let definition = this._loader.getDefinition(t);
+  getClass(className) {
+    let loadedClass = this._loadedClasses.get(className);
+    if (loadedClass != null) return loadedClass;
+    if (this._loader?.hasDefinition(className)) {
+      let definition = this._loader.getDefinition(className);
       if (definition != null) {
-        this._loadedClasses.set(t, definition);
+        this._loadedClasses.set(className, definition);
         return definition;
       }
     }
     return null;
   }
-  loadAssetFromFile(t, urlRequest, a = null, s = -1) {
-    if (this.getAssetByName(t) != null) throw new Error(`Asset with name ${t} already exists!`);
+  loadAssetFromFile(assetName, urlRequest, mimeType = null, s = -1) {
+    if (this.getAssetByName(assetName) != null) throw new Error(`Asset with name ${assetName} already exists!`);
     let url = urlRequest.url ?? "";
-    let d = this._assetLoaderStructsByUrl.get(url);
-    if (d != null && d.assetName === t) return d;
-    let c = a != null ? this.getAssetTypeDeclarationByMimeType(a, true) : this.solveAssetTypeDeclarationFromUrl(url);
-    if (c == null) throw new Error(`Couldn't solve asset type for file ${url}!`);
-    let f = this.readCachedAssetData(url);
-    let l =
-      f != null
-        ? new CachedAssetLoader(url, c.mimeType, this.buildCachedContent(c.mimeType, f), f, s)
-        : new FetchAssetLoader(c.mimeType, s);
-    l.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.onAssetLoaderEvent);
-    l.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this.onAssetLoaderEvent);
-    l.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_UNLOAD, this.onAssetLoaderEvent);
-    l.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_PROGRESS, this.onAssetLoaderEvent);
-    l.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_STATUS, this.onAssetLoaderEvent);
-    l.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_OPEN, this.onAssetLoaderEvent);
-    let assetLoaderStruct = new AssetLoaderStruct(t, l);
+    let existingStruct = this._assetLoaderStructsByUrl.get(url);
+    if (existingStruct != null && existingStruct.assetName === assetName) return existingStruct;
+    let declaration =
+      mimeType != null
+        ? this.getAssetTypeDeclarationByMimeType(mimeType, true)
+        : this.solveAssetTypeDeclarationFromUrl(url);
+    if (declaration == null) throw new Error(`Couldn't solve asset type for file ${url}!`);
+    let cachedData = this.readCachedAssetData(url);
+    let assetLoader =
+      cachedData != null
+        ? new CachedAssetLoader(
+            url,
+            declaration.mimeType,
+            this.buildCachedContent(declaration.mimeType, cachedData),
+            cachedData,
+            s,
+          )
+        : new FetchAssetLoader(declaration.mimeType, s);
+    assetLoader.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.onAssetLoaderEvent);
+    assetLoader.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this.onAssetLoaderEvent);
+    assetLoader.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_UNLOAD, this.onAssetLoaderEvent);
+    assetLoader.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_PROGRESS, this.onAssetLoaderEvent);
+    assetLoader.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_STATUS, this.onAssetLoaderEvent);
+    assetLoader.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_OPEN, this.onAssetLoaderEvent);
+    let assetLoaderStruct = new AssetLoaderStruct(assetName, assetLoader);
     this._assetLoaderStructsByUrl.set(url, assetLoaderStruct);
-    l.load(urlRequest);
+    assetLoader.load(urlRequest);
     return assetLoaderStruct;
   }
-  getAssetByName(t) {
-    return this._assetsByName.get(t) ?? null;
+  getAssetByName(assetName) {
+    return this._assetsByName.get(assetName) ?? null;
   }
-  getAssetByContent(t) {
-    for (let r of this._assetsByName.values()) if (r.content === t) return r;
+  getAssetByContent(content) {
+    for (let asset of this._assetsByName.values()) if (asset.content === content) return asset;
     return null;
   }
-  getAssetByIndex(t) {
-    let r = this._assetNameArray[t];
-    return r != null ? (this._assetsByName.get(r) ?? null) : null;
+  getAssetByIndex(index) {
+    let assetName = this._assetNameArray[index];
+    return assetName != null ? (this._assetsByName.get(assetName) ?? null) : null;
   }
   getAssetIndex(soundAsset) {
-    let r = 0;
-    for (let a of this._assetsByName.values()) {
-      if (a === soundAsset) return r;
-      r++;
+    let index = 0;
+    for (let asset of this._assetsByName.values()) {
+      if (asset === soundAsset) return index;
+      index++;
     }
     return -1;
   }
-  hasAsset(t) {
-    return this._assetsByName.has(t);
+  hasAsset(assetName) {
+    return this._assetsByName.has(assetName);
   }
-  setAsset(t, soundAsset, a = true) {
-    let s = !this._assetsByName.has(t);
-    return (!a && !s) || soundAsset == null
+  setAsset(assetName, soundAsset, overwrite = true) {
+    let isNew = !this._assetsByName.has(assetName);
+    return (!overwrite && !isNew) || soundAsset == null
       ? false
-      : (s && (this._numAssets++, this._assetNameArray.push(t)), this._assetsByName.set(t, soundAsset), true);
+      : (isNew && (this._numAssets++, this._assetNameArray.push(assetName)),
+        this._assetsByName.set(assetName, soundAsset),
+        true);
   }
-  createAsset(t, assetTypeDeclaration) {
-    if (this.hasAsset(t) || assetTypeDeclaration == null) return null;
-    let a = this.assetClass(assetTypeDeclaration, null);
-    return this.setAsset(t, a) ? a : (a.dispose(), null);
+  createAsset(assetName, assetTypeDeclaration) {
+    if (this.hasAsset(assetName) || assetTypeDeclaration == null) return null;
+    let asset = this.assetClass(assetTypeDeclaration, null);
+    return this.setAsset(assetName, asset) ? asset : (asset.dispose(), null);
   }
   removeAsset(soundAsset) {
-    for (let [r, a] of this._assetsByName.entries())
-      if (a === soundAsset) {
-        this._assetsByName.delete(r);
-        let index = this._assetNameArray.indexOf(r);
+    for (let [assetName, asset] of this._assetsByName.entries())
+      if (asset === soundAsset) {
+        this._assetsByName.delete(assetName);
+        let index = this._assetNameArray.indexOf(assetName);
         if (index >= 0) {
           this._assetNameArray.splice(index, 1);
         }
@@ -189,52 +200,53 @@ var AssetLibrary = class AssetLibrary extends EventDispatcherWrapper {
       }
     return null;
   }
-  registerAssetTypeDeclaration(assetTypeDeclaration, r = true) {
-    let a = r ? AssetLibrary._sharedListOfTypesByMime : this._localListOfTypesByMime;
-    if (a == null) throw new Error("Asset type registry has not been initialized.");
-    if (a.has(assetTypeDeclaration.mimeType))
+  registerAssetTypeDeclaration(assetTypeDeclaration, shared = true) {
+    let registry = shared ? AssetLibrary._sharedListOfTypesByMime : this._localListOfTypesByMime;
+    if (registry == null) throw new Error("Asset type registry has not been initialized.");
+    if (registry.has(assetTypeDeclaration.mimeType))
       throw new Error(`Asset type ${assetTypeDeclaration.mimeType} already registered!`);
-    a.set(assetTypeDeclaration.mimeType, assetTypeDeclaration);
+    registry.set(assetTypeDeclaration.mimeType, assetTypeDeclaration);
     return true;
   }
-  getAssetTypeDeclarationByMimeType(t, r = true) {
-    if (r) {
-      let a = AssetLibrary._sharedListOfTypesByMime?.get(t);
-      if (a != null) return a;
+  getAssetTypeDeclarationByMimeType(mimeType, shared = true) {
+    if (shared) {
+      let declaration = AssetLibrary._sharedListOfTypesByMime?.get(mimeType);
+      if (declaration != null) return declaration;
     }
-    return this._localListOfTypesByMime.get(t) ?? null;
+    return this._localListOfTypesByMime.get(mimeType) ?? null;
   }
-  getAssetTypeDeclarationByClass(t, r = true) {
-    if (r) {
-      for (let a of AssetLibrary._sharedListOfTypesByMime?.values() ?? []) if (a.assetTypeClass === t) return a;
+  getAssetTypeDeclarationByClass(assetTypeClass, shared = true) {
+    if (shared) {
+      for (let a of AssetLibrary._sharedListOfTypesByMime?.values() ?? [])
+        if (a.assetTypeClass === assetTypeClass) return a;
     }
-    for (let a of this._localListOfTypesByMime.values()) if (a.assetTypeClass === t) return a;
+    for (let a of this._localListOfTypesByMime.values()) if (a.assetTypeClass === assetTypeClass) return a;
     return null;
   }
-  getAssetTypeDeclarationByFileName(t, r = true) {
-    let a = t.split("?")[0] ?? t;
-    let s = a.includes(".") ? a.slice(a.lastIndexOf(".") + 1).toLowerCase() : "";
-    if (!s) return null;
-    if (r) {
+  getAssetTypeDeclarationByFileName(fileName, shared = true) {
+    let cleanName = fileName.split("?")[0] ?? fileName;
+    let extension = cleanName.includes(".") ? cleanName.slice(cleanName.lastIndexOf(".") + 1).toLowerCase() : "";
+    if (!extension) return null;
+    if (shared) {
       for (let o of AssetLibrary._sharedListOfTypesByMime?.values() ?? [])
-        if (o.fileTypes.some((d) => String(d).toLowerCase() === s)) return o;
+        if (o.fileTypes.some((fileType) => String(fileType).toLowerCase() === extension)) return o;
     }
     for (let o of this._localListOfTypesByMime.values())
-      if (o.fileTypes.some((d) => String(d).toLowerCase() === s)) return o;
+      if (o.fileTypes.some((fileType) => String(fileType).toLowerCase() === extension)) return o;
     return null;
   }
-  solveAssetTypeDeclarationFromUrl(t) {
+  solveAssetTypeDeclarationFromUrl(url) {
     return (
-      this.getAssetTypeDeclarationByFileName(t, true) ??
+      this.getAssetTypeDeclarationByFileName(url, true) ??
       this.getAssetTypeDeclarationByMimeType("application/octet-stream", true)
     );
   }
-  disposeLoadedAssets(t) {
-    for (let r of this._assetsByName.values()) r.dispose();
+  disposeLoadedAssets(resetReady) {
+    for (let asset of this._assetsByName.values()) asset.dispose();
     this._assetsByName.clear();
     this._assetNameArray.length = 0;
     this._numAssets = 0;
-    if (t) {
+    if (resetReady) {
       this._isReady = false;
     }
   }
@@ -246,39 +258,39 @@ var AssetLibrary = class AssetLibrary extends EventDispatcherWrapper {
       this._loader = null;
     }
   }
-  loadFromBundle(t) {
-    for (let r of getBundleAssets(t)) {
+  loadFromBundle(bundle) {
+    for (let r of getBundleAssets(bundle)) {
       let assetTypeDeclarationByMimeType =
         this.getAssetTypeDeclarationByMimeType(r.mimeType, true) ??
         this.getAssetTypeDeclarationByMimeType("application/octet-stream", true);
       if (assetTypeDeclarationByMimeType == null) continue;
-      let s = this.assetClass(assetTypeDeclarationByMimeType, this._file);
-      s.setUnknownContent(toByteArrayContent(r.content));
+      let asset = this.assetClass(assetTypeDeclarationByMimeType, this._file);
+      asset.setUnknownContent(toByteArrayContent(r.content));
       if (r.params != null && Object.keys(r.params).length > 0) {
-        s.setParamsDesc(r.params);
+        asset.setParamsDesc(r.params);
       }
-      this.setAsset(r.name, s, true);
+      this.setAsset(r.name, asset, true);
     }
-    this.registerSpritesheetFrames(t);
-    for (let r of t.aliases) {
+    this.registerSpritesheetFrames(bundle);
+    for (let r of bundle.aliases) {
       let assetByName = this.getAssetByName(r.ref);
       if (assetByName == null) continue;
       let assetTypeDeclarationByMimeType =
         this.getAssetTypeDeclarationByMimeType(r.mimeType ?? getAssetMimeType(assetByName), true) ??
         assetByName.declaration;
       if (assetTypeDeclarationByMimeType == null) continue;
-      let o = this.assetClass(assetTypeDeclarationByMimeType, this._file);
-      this.copyAliasSourceAsset(o, assetByName);
+      let aliasAsset = this.assetClass(assetTypeDeclarationByMimeType, this._file);
+      this.copyAliasSourceAsset(aliasAsset, assetByName);
       if (r.params != null && Object.keys(r.params).length > 0) {
-        o.setParamsDesc(r.params);
+        aliasAsset.setParamsDesc(r.params);
       }
-      this.setAsset(r.name, o, true);
+      this.setAsset(r.name, aliasAsset, true);
     }
   }
-  registerSpritesheetFrames(t) {
-    for (let r of getBundleAssets(t)) {
-      if (!isSpritesheetAssetData(r.content)) continue;
-      let content = r.content;
+  registerSpritesheetFrames(bundle) {
+    for (let bundleAsset of getBundleAssets(bundle)) {
+      if (!isSpritesheetAssetData(bundleAsset.content)) continue;
+      let content = bundleAsset.content;
       let image = content.spritesheet?.meta?.image ?? "";
       if (image === "") continue;
       let assetByName = this.getAssetByName(image);
@@ -299,181 +311,180 @@ var AssetLibrary = class AssetLibrary extends EventDispatcherWrapper {
         let p = resolveAssetSourceName(assets, _);
         let spritesheetFrame = findSpritesheetFrame(frames, name, p, image);
         if (spritesheetFrame == null) continue;
-        let v = this.assetClass(declaration, this._file);
-        let w = Math.trunc(spritesheetFrame.sourceSize?.w ?? spritesheetFrame.frame.w);
-        let I = Math.trunc(spritesheetFrame.sourceSize?.h ?? spritesheetFrame.frame.h);
-        let C = adjustOffsetForFlip(Math.trunc(u.x ?? 0), w, u.flipH === true);
-        let W = adjustOffsetForFlip(Math.trunc(u.y ?? 0), I, u.flipV === true);
-        let T = {
-          offset: `${C},${W}`,
-          region: `0,0,${w},${I}`,
+        let asset = this.assetClass(declaration, this._file);
+        let width = Math.trunc(spritesheetFrame.sourceSize?.w ?? spritesheetFrame.frame.w);
+        let height = Math.trunc(spritesheetFrame.sourceSize?.h ?? spritesheetFrame.frame.h);
+        let offsetX = adjustOffsetForFlip(Math.trunc(u.x ?? 0), width, u.flipH === true);
+        let offsetY = adjustOffsetForFlip(Math.trunc(u.y ?? 0), height, u.flipV === true);
+        let params = {
+          offset: `${offsetX},${offsetY}`,
+          region: `0,0,${width},${height}`,
           sourceRegion: `${spritesheetFrame.frame.x},${spritesheetFrame.frame.y},${spritesheetFrame.frame.w},${spritesheetFrame.frame.h}`,
         };
         if (spritesheetFrame.spriteSourceSize != null) {
-          T.spriteSourceSize = `${Math.trunc(spritesheetFrame.spriteSourceSize.x ?? 0)},${Math.trunc(spritesheetFrame.spriteSourceSize.y ?? 0)},${Math.trunc(spritesheetFrame.spriteSourceSize.w ?? spritesheetFrame.frame.w)},${Math.trunc(spritesheetFrame.spriteSourceSize.h ?? spritesheetFrame.frame.h)}`;
+          params.spriteSourceSize = `${Math.trunc(spritesheetFrame.spriteSourceSize.x ?? 0)},${Math.trunc(spritesheetFrame.spriteSourceSize.y ?? 0)},${Math.trunc(spritesheetFrame.spriteSourceSize.w ?? spritesheetFrame.frame.w)},${Math.trunc(spritesheetFrame.spriteSourceSize.h ?? spritesheetFrame.frame.h)}`;
         }
         if (spritesheetFrame.sourceSize != null) {
-          T.sourceSize = `${Math.trunc(spritesheetFrame.sourceSize.w ?? spritesheetFrame.frame.w)},${Math.trunc(spritesheetFrame.sourceSize.h ?? spritesheetFrame.frame.h)}`;
+          params.sourceSize = `${Math.trunc(spritesheetFrame.sourceSize.w ?? spritesheetFrame.frame.w)},${Math.trunc(spritesheetFrame.sourceSize.h ?? spritesheetFrame.frame.h)}`;
         }
         if (u.flipH != null) {
-          T.flipH = u.flipH ? "1" : "0";
+          params.flipH = u.flipH ? "1" : "0";
         }
         if (u.flipV != null) {
-          T.flipV = u.flipV ? "1" : "0";
+          params.flipV = u.flipV ? "1" : "0";
         }
-        v.setUnknownContent(assetByName);
-        v.setParamsDesc(T);
-        this.setAsset(_, v, true);
+        asset.setUnknownContent(assetByName);
+        asset.setParamsDesc(params);
+        this.setAsset(_, asset, true);
       }
     }
   }
-  fetchLibraryContents(t, r) {
-    if (!t) return false;
-    let { assets: a, aliases: s } = parseManifestXml(t.toXMLString());
-    let o = r;
-    for (let d of a) {
+  fetchLibraryContents(manifest, resource) {
+    if (!manifest) return false;
+    let { assets, aliases } = parseManifestXml(manifest.toXMLString());
+    let resourceData = resource;
+    for (let d of assets) {
       let assetTypeDeclarationByMimeType = this.getAssetTypeDeclarationByMimeType(d.mimeType, true);
       if (assetTypeDeclarationByMimeType == null) continue;
-      let f = this.assetClass(assetTypeDeclarationByMimeType, this._file);
-      f.setUnknownContent(toByteArrayContent(o[d.name]));
+      let asset = this.assetClass(assetTypeDeclarationByMimeType, this._file);
+      asset.setUnknownContent(toByteArrayContent(resourceData[d.name]));
       if (d.params.length > 0) {
-        f.setParamsDesc(d.params);
+        asset.setParamsDesc(d.params);
       }
-      this.setAsset(d.name, f, true);
+      this.setAsset(d.name, asset, true);
     }
-    for (let d of s) {
+    for (let d of aliases) {
       let assetByName = this.getAssetByName(d.ref);
       if (assetByName == null) continue;
       let assetTypeDeclarationByMimeType =
         this.getAssetTypeDeclarationByMimeType(d.mimeType ?? getAssetMimeType(assetByName), true) ??
         assetByName.declaration;
       if (assetTypeDeclarationByMimeType == null) continue;
-      let l = this.assetClass(assetTypeDeclarationByMimeType, this._file);
-      this.copyAliasSourceAsset(l, assetByName);
+      let aliasAsset = this.assetClass(assetTypeDeclarationByMimeType, this._file);
+      this.copyAliasSourceAsset(aliasAsset, assetByName);
       if (d.params.length > 0) {
-        l.setParamsDesc(d.params);
+        aliasAsset.setParamsDesc(d.params);
       }
-      this.setAsset(d.name, l, true);
+      this.setAsset(d.name, aliasAsset, true);
     }
     return true;
   }
-  assetClass(t, r) {
-    let assetTypeClass = t.assetTypeClass;
-    return new assetTypeClass(t, r);
+  assetClass(declaration, url) {
+    let assetTypeClass = declaration.assetTypeClass;
+    return new assetTypeClass(declaration, url);
   }
-  copyAliasSourceAsset(t, r) {
-    if (t instanceof BitmapDataAsset && r instanceof BitmapDataAsset) {
-      t.setFromOtherAsset(r);
+  copyAliasSourceAsset(targetAsset, sourceAsset) {
+    if (targetAsset instanceof BitmapDataAsset && sourceAsset instanceof BitmapDataAsset) {
+      targetAsset.setFromOtherAsset(sourceAsset);
       return;
     }
-    if (t instanceof XmlAsset && r instanceof XmlAsset) {
-      t.setUnknownContent(r.content);
+    if (targetAsset instanceof XmlAsset && sourceAsset instanceof XmlAsset) {
+      targetAsset.setUnknownContent(sourceAsset.content);
       return;
     }
-    if (t.constructor === r.constructor) {
-      t.setFromOtherAsset(r);
+    if (targetAsset.constructor === sourceAsset.constructor) {
+      targetAsset.setFromOtherAsset(sourceAsset);
       return;
     }
-    t.setUnknownContent(r.content);
+    targetAsset.setUnknownContent(sourceAsset.content);
   }
-  readCachedAssetData(t) {
-    if (!true || !this.shouldCacheAssetUrl(t)) return null;
+  readCachedAssetData(url) {
+    if (!true || !this.shouldCacheAssetUrl(url)) return null;
     let coreFileProxy = getCoreFileProxy();
-    let a = this.cacheDirNameForUrl(t);
-    if (coreFileProxy == null || !coreFileProxy.cacheFileExists(a)) return null;
-    let s = coreFileProxy.readCache(a);
-    s.position = 0;
-    return s;
+    let cacheDirName = this.cacheDirNameForUrl(url);
+    if (coreFileProxy == null || !coreFileProxy.cacheFileExists(cacheDirName)) return null;
+    let cachedData = coreFileProxy.readCache(cacheDirName);
+    cachedData.position = 0;
+    return cachedData;
   }
-  writeCachedAssetData(t, r, a, s) {
-    if (!true || !this.shouldCacheAssetUrl(t)) return;
+  writeCachedAssetData(url, mimeType, content, bytes) {
+    if (!true || !this.shouldCacheAssetUrl(url)) return;
     let coreFileProxy = getCoreFileProxy();
-    coreFileProxy?.writeCache(this.cacheDirNameForUrl(t), this.buildCacheFileBytes(r, a, s));
+    coreFileProxy?.writeCache(this.cacheDirNameForUrl(url), this.buildCacheFileBytes(mimeType, content, bytes));
   }
-  buildCachedContent(t, r) {
-    let a = ByteArray.fromBytesCopy(r.toUint8Array().slice());
-    return t.startsWith("text/")
-      ? ((a.position = 0), a.readUTFBytes(a.length))
-      : t === "image/png" || t === "image/jpeg" || t === "image/gif"
-        ? ((a.position = 0), new Bitmap(new PngBitmapDataDecoder().decode(a)))
-        : ((a.position = 0), a);
+  buildCachedContent(mimeType, cachedData) {
+    let bytes = ByteArray.fromBytesCopy(cachedData.toUint8Array().slice());
+    return mimeType.startsWith("text/")
+      ? ((bytes.position = 0), bytes.readUTFBytes(bytes.length))
+      : mimeType === "image/png" || mimeType === "image/jpeg" || mimeType === "image/gif"
+        ? ((bytes.position = 0), new Bitmap(new PngBitmapDataDecoder().decode(bytes)))
+        : ((bytes.position = 0), bytes);
   }
-  buildCacheFileBytes(t, r, a) {
-    return a.length > 0
-      ? ByteArray.fromBytesCopy(a.toUint8Array().slice())
-      : r instanceof ByteArray
-        ? ByteArray.fromBytesCopy(r.toUint8Array().slice())
-        : typeof r == "string"
-          ? ByteArray.fromUTF8String(r)
-          : ByteArray.fromUTF8String(String(r ?? ""));
+  buildCacheFileBytes(mimeType, content, bytes) {
+    return bytes.length > 0
+      ? ByteArray.fromBytesCopy(bytes.toUint8Array().slice())
+      : content instanceof ByteArray
+        ? ByteArray.fromBytesCopy(content.toUint8Array().slice())
+        : typeof content == "string"
+          ? ByteArray.fromUTF8String(content)
+          : ByteArray.fromUTF8String(String(content ?? ""));
   }
-  shouldCacheAssetUrl(t) {
-    return AssetLibrary._gamedataCacheEnabled ? this.hasHashedSuffix(t) : false;
+  shouldCacheAssetUrl(url) {
+    return AssetLibrary._gamedataCacheEnabled ? this.hasHashedSuffix(url) : false;
   }
-  hasHashedSuffix(t) {
-    let index = t.indexOf("?");
-    let a = index >= 0 ? t.substring(0, index) : t;
-    let s = a.lastIndexOf("/");
-    if (s < 0 || s === a.length - 1) return false;
-    let o = a.substring(s + 1);
-    return /^[0-9a-f]{32,}$/i.test(o);
+  hasHashedSuffix(url) {
+    let index = url.indexOf("?");
+    let path = index >= 0 ? url.substring(0, index) : url;
+    let slashIndex = path.lastIndexOf("/");
+    if (slashIndex < 0 || slashIndex === path.length - 1) return false;
+    let fileName = path.substring(slashIndex + 1);
+    return /^[0-9a-f]{32,}$/i.test(fileName);
   }
-  cacheDirNameForUrl(t) {
-    let a = (AssetLibrary._cacheNamespace !== "" ? AssetLibrary._cacheNamespace : this.extractUrlHost(t)).replace(
-      /[^a-zA-Z0-9._-]/g,
-      "_",
-    );
-    let s = this.cacheKeyForUrl(t);
-    return a !== "" ? `${a}/${s}` : s;
+  cacheDirNameForUrl(url) {
+    let namespace = (
+      AssetLibrary._cacheNamespace !== "" ? AssetLibrary._cacheNamespace : this.extractUrlHost(url)
+    ).replace(/[^a-zA-Z0-9._-]/g, "_");
+    let cacheKey = this.cacheKeyForUrl(url);
+    return namespace !== "" ? `${namespace}/${cacheKey}` : cacheKey;
   }
-  extractUrlHost(t) {
-    let index = t.indexOf("://");
+  extractUrlHost(url) {
+    let index = url.indexOf("://");
     if (index < 0) return "";
-    let a = index + 3;
-    let index2 = t.indexOf("/", a);
-    return index2 < 0 ? t.substring(a) : t.substring(a, index2);
+    let hostStart = index + 3;
+    let index2 = url.indexOf("/", hostStart);
+    return index2 < 0 ? url.substring(hostStart) : url.substring(hostStart, index2);
   }
-  cacheKeyForUrl(t) {
-    let r = t.split("?")[0] ?? t;
-    let a = r.lastIndexOf("/");
-    let o = (a >= 0 ? r.substring(a + 1) : r).replace(/[^a-zA-Z0-9._-]/g, "_");
-    if (o !== "") return o;
-    let d = 0;
-    for (let i = 0; i < t.length; i++) {
-      d = (d << 5) - d + t.charCodeAt(i);
-      d |= 0;
+  cacheKeyForUrl(url) {
+    let path = url.split("?")[0] ?? url;
+    let slashIndex = path.lastIndexOf("/");
+    let key = (slashIndex >= 0 ? path.substring(slashIndex + 1) : path).replace(/[^a-zA-Z0-9._-]/g, "_");
+    if (key !== "") return key;
+    let hash = 0;
+    for (let i = 0; i < url.length; i++) {
+      hash = (hash << 5) - hash + url.charCodeAt(i);
+      hash |= 0;
     }
-    return String(Math.abs(d));
+    return String(Math.abs(hash));
   }
-  onAssetLoaderEvent = __name((t) => {
-    let r = t;
-    let target = r.target;
+  onAssetLoaderEvent = __name((event) => {
+    let assetLoaderEvent = event;
+    let target = assetLoaderEvent.target;
     if (target == null || target.url == null) throw new Error("Failed to resolve asset loader from event target.");
-    let s = this._assetLoaderStructsByUrl.get(target.url);
-    if (s == null) throw new Error(`Asset loader structure was lost! ${target.url}`);
-    let o = false;
-    if (r.type === AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE) {
+    let assetLoaderStruct = this._assetLoaderStructsByUrl.get(target.url);
+    if (assetLoaderStruct == null) throw new Error(`Asset loader structure was lost! ${target.url}`);
+    let finished = false;
+    if (assetLoaderEvent.type === AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE) {
       let assetTypeDeclarationByMimeType =
         this.getAssetTypeDeclarationByMimeType(target.mimeType, true) ??
         this.getAssetTypeDeclarationByMimeType("application/octet-stream", true);
-      o = true;
+      finished = true;
       if (assetTypeDeclarationByMimeType != null) {
-        let c = this.assetClass(assetTypeDeclarationByMimeType, target.url);
-        c.setUnknownContent(target.content);
-        this.setAsset(s.assetName, c, true);
+        let asset = this.assetClass(assetTypeDeclarationByMimeType, target.url);
+        asset.setUnknownContent(target.content);
+        this.setAsset(assetLoaderStruct.assetName, asset, true);
         this.writeCachedAssetData(target.url, assetTypeDeclarationByMimeType.mimeType, target.content, target.bytes);
       }
-    } else if (r.type === AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR) {
-      o = true;
+    } else if (assetLoaderEvent.type === AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR) {
+      finished = true;
     }
-    s.dispatchEvent(new AssetLoaderEvent(r.type, target.errorCode));
-    if (o) {
+    assetLoaderStruct.dispatchEvent(new AssetLoaderEvent(assetLoaderEvent.type, target.errorCode));
+    if (finished) {
       this._assetLoaderStructsByUrl.delete(target.url);
-      s.dispose();
+      assetLoaderStruct.dispose();
     }
   }, "onAssetLoaderEvent");
-  libraryLoadedHandler = __name((t) => {
-    let target = t.target;
+  libraryLoadedHandler = __name((event) => {
+    let target = event.target;
     if (target == null) throw new Error("Failed to resolve LibraryLoader from event target.");
     this._manifest = target.manifest;
     this._resource = target.resource;
@@ -486,10 +497,10 @@ var AssetLibrary = class AssetLibrary extends EventDispatcherWrapper {
     this.dispatchEvent(new FlashEvent(AssetLibrary.ASSET_LIBRARY_LOADED));
     this.dispatchEvent(new FlashEvent(AssetLibrary.ASSET_LIBRARY_READY));
   }, "libraryLoadedHandler");
-  loadProgressHandler = __name((t) => {
-    this.dispatchEvent(t);
+  loadProgressHandler = __name((event) => {
+    this.dispatchEvent(event);
   }, "loadProgressHandler");
-  loadErrorHandler = __name((t) => {
+  loadErrorHandler = __name((event) => {
     this._isReady = false;
     this.dispatchEvent(new FlashEvent(AssetLibrary.ASSET_LIBRARY_LOAD_ERROR));
   }, "loadErrorHandler");

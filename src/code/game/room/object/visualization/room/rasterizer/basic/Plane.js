@@ -6,23 +6,23 @@ var Plane = class {
   _sizes = [];
   _lastPlaneVisualization = null;
   _lastSize = -1;
-  isStatic(e) {
+  isStatic(size) {
     return true;
   }
   dispose() {
-    for (let e of this._planeVisualizations.getValues()) e.dispose();
+    for (let planeVisualization of this._planeVisualizations.getValues()) planeVisualization.dispose();
     this._planeVisualizations.dispose();
     this._lastPlaneVisualization = null;
     this._sizes = [];
   }
   clearCache() {
-    for (let e of this._planeVisualizations.getValues()) e.clearCache();
+    for (let planeVisualization of this._planeVisualizations.getValues()) planeVisualization.clearCache();
   }
-  createPlaneVisualization(e, t, roomGeometry) {
-    if (this._planeVisualizations.getValue(String(e)) != null) return null;
-    let planeVisualization = new PlaneVisualization(e, t, roomGeometry);
-    this._planeVisualizations.add(String(e), planeVisualization);
-    this._sizes.push(e);
+  createPlaneVisualization(size, layerCount, roomGeometry) {
+    if (this._planeVisualizations.getValue(String(size)) != null) return null;
+    let planeVisualization = new PlaneVisualization(size, layerCount, roomGeometry);
+    this._planeVisualizations.add(String(size), planeVisualization);
+    this._sizes.push(size);
     this._sizes.sort((s, o) => s - o);
     return planeVisualization;
   }
@@ -39,19 +39,19 @@ var Plane = class {
     this._lastSize = lastSize;
     return this._lastPlaneVisualization;
   }
-  getSizeIndex(e) {
-    let t = 0;
+  getSizeIndex(size) {
+    let sizeIndex = 0;
     for (let i = 1; i < this._sizes.length; i++) {
-      let a = this._sizes[i] ?? 0;
-      let s = this._sizes[i - 1] ?? 0;
-      if (a > e) {
-        if (a - e < e - s) {
-          t = i;
+      let currentSize = this._sizes[i] ?? 0;
+      let previousSize = this._sizes[i - 1] ?? 0;
+      if (currentSize > size) {
+        if (currentSize - size < size - previousSize) {
+          sizeIndex = i;
         }
         break;
       }
-      t = i;
+      sizeIndex = i;
     }
-    return t;
+    return sizeIndex;
   }
 };

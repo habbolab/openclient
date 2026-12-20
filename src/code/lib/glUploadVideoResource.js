@@ -8,13 +8,13 @@ var initGlUploadVideoResource = __esm(() => {
   __i_r = isSafari();
   glUploadVideoResource = {
     id: "video",
-    upload(i, e, t, r, a, s = __i_r) {
-      if (!i.isValid) {
-        let o = a ?? e.target;
-        t.texImage2D(o, 0, e.internalFormat, 1, 1, 0, e.format, e.type, null);
+    upload(source, glTexture, gl, webGLVersion, targetOverride, forceAllocation = __i_r) {
+      if (!source.isValid) {
+        let target = targetOverride ?? glTexture.target;
+        gl.texImage2D(target, 0, glTexture.internalFormat, 1, 1, 0, glTexture.format, glTexture.type, null);
         return;
       }
-      ___ne.upload(i, e, t, r, a, s);
+      ___ne.upload(source, glTexture, gl, webGLVersion, targetOverride, forceAllocation);
     },
   };
 });

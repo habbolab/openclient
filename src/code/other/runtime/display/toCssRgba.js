@@ -1,33 +1,33 @@
-function toCssRgba(i, e = 1) {
-  let t = toRgb24(i);
-  let r = (t >>> 16) & 255;
-  let a = (t >>> 8) & 255;
-  let s = t & 255;
-  return `rgba(${r}, ${a}, ${s}, ${Math.max(0, Math.min(1, e))})`;
+function toCssRgba(color, alpha = 1) {
+  let rgb = toRgb24(color);
+  let red = (rgb >>> 16) & 255;
+  let green = (rgb >>> 8) & 255;
+  let blue = rgb & 255;
+  return `rgba(${red}, ${green}, ${blue}, ${Math.max(0, Math.min(1, alpha))})`;
 }
 __name(toCssRgba, "toCssRgba");
-function assignStage(i, e, t = false) {
-  let stage = i.stage;
-  if (!t && e == null && stage != null && stage.focus != null) {
+function assignStage(displayObject, newStage, silent = false) {
+  let stage = displayObject.stage;
+  if (!silent && newStage == null && stage != null && stage.focus != null) {
     let a = stage.focus;
     for (; a != null;) {
-      if (a === i) {
+      if (a === displayObject) {
         stage.focus = null;
         break;
       }
       a = a.parent;
     }
   }
-  i.stage = e;
-  if (!t && stage !== e) {
-    if (stage == null && e != null) {
-      i.dispatchEvent(new FlashEvent(FlashEvent.ADDED_TO_STAGE));
+  displayObject.stage = newStage;
+  if (!silent && stage !== newStage) {
+    if (stage == null && newStage != null) {
+      displayObject.dispatchEvent(new FlashEvent(FlashEvent.ADDED_TO_STAGE));
     } else {
-      if (stage != null && e == null) {
-        i.dispatchEvent(new FlashEvent(FlashEvent.REMOVED_FROM_STAGE));
+      if (stage != null && newStage == null) {
+        displayObject.dispatchEvent(new FlashEvent(FlashEvent.REMOVED_FROM_STAGE));
       }
     }
   }
-  for (let a of i.getDisplayChildren()) assignStage(a, e, t);
+  for (let a of displayObject.getDisplayChildren()) assignStage(a, newStage, silent);
 }
 __name(assignStage, "assignStage");

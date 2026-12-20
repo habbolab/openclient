@@ -5,13 +5,13 @@ var AESKey = class {
   _rawKeyBytes;
   _keyByteLength;
   _ecbCipher;
-  constructor(e) {
-    this._rawKeyBytes = e.toUint8Array().slice();
-    this._keyByteLength = e.length;
+  constructor(key) {
+    this._rawKeyBytes = key.toUint8Array().slice();
+    this._keyByteLength = key.length;
     this._ecbCipher = new aesJs.default.ModeOfOperation.ecb(this._rawKeyBytes);
   }
-  decrypt(e, t = 0) {
-    this.transform(e, t, "decrypt");
+  decrypt(data, offset = 0) {
+    this.transform(data, offset, "decrypt");
   }
   dispose() {
     if (this._rawKeyBytes != null) {
@@ -21,8 +21,8 @@ var AESKey = class {
     this._ecbCipher = null;
     Memory.gc();
   }
-  encrypt(e, t = 0) {
-    this.transform(e, t, "encrypt");
+  encrypt(data, offset = 0) {
+    this.transform(data, offset, "encrypt");
   }
   getBlockSize() {
     return 16;
@@ -30,12 +30,12 @@ var AESKey = class {
   toString() {
     return `aes${8 * this._keyByteLength}`;
   }
-  transform(e, t, r) {
+  transform(data, offset, mode) {
     if (this._ecbCipher == null) throw new Error("AESKey has been disposed.");
-    let a = byteArrayToNumbers(e);
-    let s = Uint8Array.from(a.slice(t, t + this.getBlockSize()));
-    let o = r === "encrypt" ? this._ecbCipher.encrypt(s) : this._ecbCipher.decrypt(s);
-    a.splice(t, o.length, ...Array.from(o));
-    replaceBytes(e, a);
+    let numbers = byteArrayToNumbers(data);
+    let block = Uint8Array.from(numbers.slice(offset, offset + this.getBlockSize()));
+    let result = mode === "encrypt" ? this._ecbCipher.encrypt(block) : this._ecbCipher.decrypt(block);
+    numbers.splice(offset, result.length, ...Array.from(result));
+    replaceBytes(data, numbers);
   }
 };

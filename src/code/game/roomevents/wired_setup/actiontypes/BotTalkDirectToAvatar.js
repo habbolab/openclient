@@ -43,14 +43,18 @@ var BotTalkDirectToAvatar = class BotTalkDirectToAvatar extends DefaultBotAction
       this.previewBubbleWidth,
       this._hideBotNameOption,
     ]);
-    let s = [
+    let bubbleWidthOptions = [
       new ExpandableDropdownOption(-1, "${wiredfurni.params.show_message.bubble_width.-1}"),
       new ExpandableDropdownOption(0, "${wiredfurni.params.show_message.bubble_width.0}"),
       new ExpandableDropdownOption(1, "${wiredfurni.params.show_message.bubble_width.1}"),
       new ExpandableDropdownOption(2, "${wiredfurni.params.show_message.bubble_width.2}"),
     ];
     this._bubbleWidthDropdown = presetManager.createDropdown(
-      new DropdownParam("${wiredfurni.params.show_message.bubble_width.title}", s, this.onPreviewSettingsChanged),
+      new DropdownParam(
+        "${wiredfurni.params.show_message.bubble_width.title}",
+        bubbleWidthOptions,
+        this.onPreviewSettingsChanged,
+      ),
     );
     let section = presetManager.createSection(
       "${wiredfurni.params.show_message.bubble_width.title}",
@@ -64,9 +68,9 @@ var BotTalkDirectToAvatar = class BotTalkDirectToAvatar extends DefaultBotAction
     );
   }
   onEditStart(triggerable) {
-    let t = triggerable.stringParam.split(BotTalkDirectToAvatar.STRING_PARAM_DELIMITER);
-    this._botName.text = t.length >= 1 ? t[0] : "";
-    this._chatMessage.text = t.length === 2 ? t[1] : "";
+    let params = triggerable.stringParam.split(BotTalkDirectToAvatar.STRING_PARAM_DELIMITER);
+    this._botName.text = params.length >= 1 ? params[0] : "";
+    this._chatMessage.text = params.length === 2 ? params[1] : "";
     this._chatMessage.setTextReferences(triggerable.wiredContext.textPlaceholders);
     this.previewBubbleWidth.selected = triggerable.intParams[0] ?? 0;
     this._bubbleWidthDropdown.selectedId = triggerable.intParams[1] ?? 0;

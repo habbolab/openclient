@@ -8,12 +8,12 @@ var initBuildPolygon = __esm(() => {
   __u_r = [];
   buildPolygon = {
     extension: { type: ExtensionType.ShapeBuilder, name: "polygon" },
-    build(i, e) {
-      for (let t = 0; t < i.points.length; t++) e[t] = i.points[t];
+    build(shape, points) {
+      for (let i = 0; i < shape.points.length; i++) points[i] = shape.points[i];
       return true;
     },
-    triangulate(i, e, t, r, a, s) {
-      triangulateWithHoles(i, __u_r, e, t, r, a, s);
+    triangulate(points, vertices, verticesStride, verticesOffset, indices, indicesOffset) {
+      triangulateWithHoles(points, __u_r, vertices, verticesStride, verticesOffset, indices, indicesOffset);
     },
   };
 });

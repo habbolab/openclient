@@ -1,23 +1,23 @@
-function generateArraySyncSTD40(i, e) {
-  let t = Math.max(wgslToStd40Size[i.data.type] / 16, 1);
-  let r = i.data.value.length / i.data.size;
-  let a = (4 - (r % 4)) % 4;
-  let s = i.data.type.indexOf("i32") >= 0 ? "dataInt32" : "data";
+function generateArraySyncSTD40(uniform, offset) {
+  let slots = Math.max(wgslToStd40Size[uniform.data.type] / 16, 1);
+  let elementLength = uniform.data.value.length / uniform.data.size;
+  let padding = (4 - (elementLength % 4)) % 4;
+  let dataName = uniform.data.type.indexOf("i32") >= 0 ? "dataInt32" : "data";
   return `
-        v = uv.${i.data.name};
-        offset += ${e};
+        v = uv.${uniform.data.name};
+        offset += ${offset};
 
         arrayOffset = offset;
 
         t = 0;
 
-        for(var i=0; i < ${i.data.size * t}; i++)
+        for(var i=0; i < ${uniform.data.size * slots}; i++)
         {
-            for(var j = 0; j < ${r}; j++)
+            for(var j = 0; j < ${elementLength}; j++)
             {
-                ${s}[arrayOffset++] = v[t++];
+                ${dataName}[arrayOffset++] = v[t++];
             }
-            ${a !== 0 ? `arrayOffset += ${a};` : ""}
+            ${padding !== 0 ? `arrayOffset += ${padding};` : ""}
         }
     `;
 }

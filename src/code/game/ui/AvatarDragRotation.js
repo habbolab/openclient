@@ -20,7 +20,7 @@ var AvatarDragRotation = class AvatarDragRotation {
   get cancelled() {
     return this._isDefaultPrevented;
   }
-  move(anchor, t) {
+  move(anchor, timestamp) {
     if (this._anchor == null) {
       if (
         !(
@@ -29,17 +29,17 @@ var AvatarDragRotation = class AvatarDragRotation {
         )
       )
         return null;
-      if (t - this._dragRotationStartTime < AvatarDragRotation.MIN_HOLD_TIME_MS) {
+      if (timestamp - this._dragRotationStartTime < AvatarDragRotation.MIN_HOLD_TIME_MS) {
         this._isDefaultPrevented = true;
         return null;
       }
       this._anchor = anchor;
     }
-    let r = anchor.x - this._anchor.x;
-    let a = anchor.y - this._anchor.y;
-    let s = Math.hypot(r, a) * (r < 0 ? -1 : 1);
-    let o = Math.floor(s / AvatarDragRotation.PIXELS_PER_DIRECTION_STEP);
-    this._direction = (((Math.round(this._startDirection / 45) + o) % 8) + 8) % 8;
+    let deltaX = anchor.x - this._anchor.x;
+    let deltaY = anchor.y - this._anchor.y;
+    let signedDistance = Math.hypot(deltaX, deltaY) * (deltaX < 0 ? -1 : 1);
+    let steps = Math.floor(signedDistance / AvatarDragRotation.PIXELS_PER_DIRECTION_STEP);
+    this._direction = (((Math.round(this._startDirection / 45) + steps) % 8) + 8) % 8;
     return this._direction;
   }
 };

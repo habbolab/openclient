@@ -56,7 +56,7 @@ var LimitedItemPreviewOverlayWidget = class {
   get properties() {
     return [];
   }
-  set properties(e) {}
+  set properties(properties) {}
   dispose() {
     this._widgetRoot?.dispose();
     this._widgetRoot = null;

@@ -1,4 +1,4 @@
-function scaleLegacyWheelDelta(i) {
-  return !Number.isFinite(i) || i === 0 ? 0 : i / legacyWheelDeltaDivisor;
+function scaleLegacyWheelDelta(delta) {
+  return !Number.isFinite(delta) || delta === 0 ? 0 : delta / legacyWheelDeltaDivisor;
 }
 __name(scaleLegacyWheelDelta, "scaleLegacyWheelDelta");

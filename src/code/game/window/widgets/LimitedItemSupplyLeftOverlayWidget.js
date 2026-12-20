@@ -31,7 +31,7 @@ var LimitedItemSupplyLeftOverlayWidget = class {
   get supplyLeft() {
     return this._supplyLeft;
   }
-  set serialNumber(e) {}
+  set serialNumber(serialNumber) {}
   set seriesSize(seriesSize) {
     this._seriesSize = seriesSize;
     let childByName = this._widgetRoot?.findChildByName("items_total_count");
@@ -54,7 +54,7 @@ var LimitedItemSupplyLeftOverlayWidget = class {
   get properties() {
     return [];
   }
-  set properties(e) {}
+  set properties(properties) {}
   dispose() {
     this._widgetRoot?.dispose();
     this._widgetRoot = null;

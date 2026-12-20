@@ -1,4 +1,4 @@
-function fontFaceKey(i, e = "400", t = "normal") {
-  return `${i}|${e}|${t}`;
+function fontFaceKey(family, weight = "400", style = "normal") {
+  return `${family}|${weight}|${style}`;
 }
 __name(fontFaceKey, "fontFaceKey");

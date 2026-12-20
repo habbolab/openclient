@@ -3,8 +3,8 @@ var GetCommunityGoalHallOfFameMessageComposer = class {
     __name(this, "GetCommunityGoalHallOfFameMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(goalCode) {
+    this._data.push(goalCode);
   }
   getMessageArray() {
     return this._data ?? [];

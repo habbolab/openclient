@@ -26,8 +26,8 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
   _chatScrollSpeed = RoomChatSettings.CHAT_SCROLL_SPEED_NORMAL;
   _roomFloodSensitivity = RoomChatSettings.FLOOD_FILTER_NORMAL;
   _roomChangeInserted = false;
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
     this.refreshEffectiveChatSettings();
   }
   get dependencies() {
@@ -233,12 +233,12 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
       chatItem.text = chatItem.text.replace(/&#[0-9]+;/g, "");
       chatItem.text = chatItem.text.replace(/&#x[0-9]+;/g, "");
     }
-    let r = chatStyle.textFormat?.color != null ? Number(chatStyle.textFormat.color) : 0;
+    let textColor = chatStyle.textFormat?.color != null ? Number(chatStyle.textFormat.color) : 0;
     chatItem.tableTabMarkupEnabled = chatStyle.isNotification && ChatMarkup.hasTableTabMarkup(chatItem.text);
     if (chatStyle.isNotification) {
-      chatItem.text = ChatMarkup.applyToElements(chatItem.text, r, chatItem.tableTabMarkupEnabled);
+      chatItem.text = ChatMarkup.applyToElements(chatItem.text, textColor, chatItem.tableTabMarkupEnabled);
     }
-    chatItem.text = ChatMarkup.applyColourToChat(chatItem.text, r);
+    chatItem.text = ChatMarkup.applyColourToChat(chatItem.text, textColor);
   }
   insertChat(chatItem) {
     if (!this._perkAllowancesReceived || this._chatHistoryBuffer == null || this._chatFlowStage == null) return;
@@ -246,47 +246,47 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
     if (style == null) return;
     this.fixHtml(chatItem, style);
     this._chatHistoryBuffer.insertChat(chatItem);
-    let r;
+    let chatBubble;
     try {
-      r = this._chatBubbleFactory?.getNewChatBubble(chatItem) ?? null;
+      chatBubble = this._chatBubbleFactory?.getNewChatBubble(chatItem) ?? null;
     } catch (error) {
       if ((typeof error == "object" && error != null && "errorID" in error ? Number(error.errorID) : -1) === 2015)
         return;
       throw error;
     }
-    let a = this._chatFlowStage.insertBubble(r);
-    this._chatFlowViewer?.insertBubble(r, a);
+    let a = this._chatFlowStage.insertBubble(chatBubble);
+    this._chatFlowViewer?.insertBubble(chatBubble, a);
   }
-  getScreenPointFromRoomLocation(e, vector3d) {
+  getScreenPointFromRoomLocation(roomId, vector3d) {
     let stage = this._chatFlowViewer?.rootDisplayObject?.stage ?? null;
     if (this._roomEngine == null || this._chatFlowViewer == null || stage == null) return HabboFreeFlowChat.ZERO_POINT;
-    let a = (this.flags & 1) !== 0 ? 1 : -1;
-    let roomCanvasGeometry = this._roomEngine.getRoomCanvasGeometry(e, a);
-    let o = this._roomEngine.getRoomCanvasScale(e, a);
-    if (this._roomEngine.getRoomCanvasIsFlipped(e, a)) {
-      o = -o;
+    let canvasId = (this.flags & 1) !== 0 ? 1 : -1;
+    let roomCanvasGeometry = this._roomEngine.getRoomCanvasGeometry(roomId, canvasId);
+    let canvasScale = this._roomEngine.getRoomCanvasScale(roomId, canvasId);
+    if (this._roomEngine.getRoomCanvasIsFlipped(roomId, canvasId)) {
+      canvasScale = -canvasScale;
     }
-    let d = (stage.stageWidth * o) / 2;
-    let c = (stage.stageHeight * o) / 2;
+    let screenX = (stage.stageWidth * canvasScale) / 2;
+    let screenY = (stage.stageHeight * canvasScale) / 2;
     if (roomCanvasGeometry != null && vector3d != null) {
       let screenPoint = roomCanvasGeometry.getScreenPoint(vector3d);
       if (screenPoint != null) {
-        d += screenPoint.x * o;
-        c += screenPoint.y * o;
-        let roomCanvasScreenOffset = this._roomEngine.getRoomCanvasScreenOffset(e, a);
+        screenX += screenPoint.x * canvasScale;
+        screenY += screenPoint.y * canvasScale;
+        let roomCanvasScreenOffset = this._roomEngine.getRoomCanvasScreenOffset(roomId, canvasId);
         if (roomCanvasScreenOffset != null) {
-          d += roomCanvasScreenOffset.x;
-          c += roomCanvasScreenOffset.y;
+          screenX += roomCanvasScreenOffset.x;
+          screenY += roomCanvasScreenOffset.y;
         }
       }
     }
-    return new FlashPoint(d, c);
+    return new FlashPoint(screenX, screenY);
   }
   get chatFlowViewer() {
     return this._chatFlowViewer;
   }
-  getRoomCanvasScreenOffset(e) {
-    return this._roomEngine?.getRoomCanvasScreenOffset(e) ?? null;
+  getRoomCanvasScreenOffset(roomId) {
+    return this._roomEngine?.getRoomCanvasScreenOffset(roomId) ?? null;
   }
   get chatBubbleFactory() {
     return this._chatBubbleFactory;
@@ -297,28 +297,28 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
   get displayObject() {
     return this._chatViewController?.rootDisplayObject ?? null;
   }
-  disableRoomMouseEventsLeftOfX(e) {
+  disableRoomMouseEventsLeftOfX(x) {
     if (this._roomEngine != null) {
-      this._roomEngine.mouseEventsDisabledLeftToX = e;
+      this._roomEngine.mouseEventsDisabledLeftToX = x;
     }
   }
   selectAvatarWithChatItem(chatItem) {
     this.selectAvatar(chatItem.roomId, chatItem.userId);
   }
-  selectAvatar(e, t) {
-    if (this._roomUI == null || t < 0) return;
+  selectAvatar(roomId, userId) {
+    if (this._roomUI == null || userId < 0) return;
     this._roomUI.desktop?.processWidgetMessage(
       new RoomWidgetRoomObjectMessage(
         RoomWidgetRoomObjectMessage.GET_OBJECT_INFO,
-        t,
+        userId,
         RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
       ),
     );
-    this._roomEngine?.selectAvatar(e, t);
-    let session = this._roomSessionManager?.getSession(e) ?? null;
-    let userDataByIndex = session?.userDataManager.getUserDataByIndex(t) ?? null;
+    this._roomEngine?.selectAvatar(roomId, userId);
+    let session = this._roomSessionManager?.getSession(roomId) ?? null;
+    let userDataByIndex = session?.userDataManager.getUserDataByIndex(userId) ?? null;
     if (session != null && userDataByIndex != null) {
-      let userDataByIndex2 = session.userDataManager.getUserDataByIndex(t);
+      let userDataByIndex2 = session.userDataManager.getUserDataByIndex(userId);
       if (userDataByIndex2 != null && this._moderation != null) {
         this._moderation.userSelected(userDataByIndex.webID, userDataByIndex2.name);
       }
@@ -341,8 +341,8 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
   get lineByLineChatMode() {
     return this._chatMode === RoomChatSettings.CHAT_MODE_LINE_BY_LINE;
   }
-  set lineByLineChatMode(e) {
-    this.chatMode = e ? RoomChatSettings.CHAT_MODE_LINE_BY_LINE : RoomChatSettings.CHAT_MODE_FREE_FLOW;
+  set lineByLineChatMode(enabled) {
+    this.chatMode = enabled ? RoomChatSettings.CHAT_MODE_LINE_BY_LINE : RoomChatSettings.CHAT_MODE_FREE_FLOW;
   }
   get preferedChatStyle() {
     return this._preferedChatStyle;
@@ -356,8 +356,8 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
   get chatFontSizeMode() {
     return this._chatFontSizeMode;
   }
-  set chatFontSizeMode(e) {
-    this._chatFontSizeMode = this.clampChatFontSizeMode(e);
+  set chatFontSizeMode(mode) {
+    this._chatFontSizeMode = this.clampChatFontSizeMode(mode);
     this._communication?.connection.send(
       new SetChatStylePreferenceComposer(this._preferedChatStyle, this._chatFontSizeMode),
     );
@@ -365,20 +365,20 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
   get chatMode() {
     return this._chatMode;
   }
-  set chatMode(e) {
-    this.updateChatPreferences(e, this._chatBubbleWidth, this._chatScrollSpeed);
+  set chatMode(chatMode) {
+    this.updateChatPreferences(chatMode, this._chatBubbleWidth, this._chatScrollSpeed);
   }
   get chatBubbleWidth() {
     return this._chatBubbleWidth;
   }
-  set chatBubbleWidth(e) {
-    this.updateChatPreferences(this._chatMode, e, this._chatScrollSpeed);
+  set chatBubbleWidth(chatBubbleWidth) {
+    this.updateChatPreferences(this._chatMode, chatBubbleWidth, this._chatScrollSpeed);
   }
   get chatScrollSpeed() {
     return this._chatScrollSpeed;
   }
-  set chatScrollSpeed(e) {
-    this.updateChatPreferences(this._chatMode, this._chatBubbleWidth, e);
+  set chatScrollSpeed(chatScrollSpeed) {
+    this.updateChatPreferences(this._chatMode, this._chatBubbleWidth, chatScrollSpeed);
   }
   updateChatPreferences(chatMode, chatBubbleWidth, chatScrollSpeed) {
     chatMode = this.sanitizeChatMode(chatMode);
@@ -410,12 +410,12 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
         return 1;
     }
   }
-  clampChatFontSizeMode(e) {
-    return e < HabboFreeFlowChat.CHAT_FONT_SIZE_MODE_MIN
+  clampChatFontSizeMode(mode) {
+    return mode < HabboFreeFlowChat.CHAT_FONT_SIZE_MODE_MIN
       ? HabboFreeFlowChat.CHAT_FONT_SIZE_MODE_MIN
-      : e > HabboFreeFlowChat.CHAT_FONT_SIZE_MODE_MAX
+      : mode > HabboFreeFlowChat.CHAT_FONT_SIZE_MODE_MAX
         ? HabboFreeFlowChat.CHAT_FONT_SIZE_MODE_MAX
-        : e;
+        : mode;
   }
   refreshEffectiveChatSettings() {
     this._roomChatSettings = new RoomChatSettings(
@@ -435,31 +435,31 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
       new SetChatPreferencesMessageComposer(this._chatMode, this._chatBubbleWidth, this._chatScrollSpeed),
     );
   }
-  sanitizeChatMode(e) {
-    switch (e) {
+  sanitizeChatMode(chatMode) {
+    switch (chatMode) {
       case RoomChatSettings.CHAT_MODE_FREE_FLOW:
       case RoomChatSettings.CHAT_MODE_LINE_BY_LINE:
-        return e;
+        return chatMode;
       default:
         return RoomChatSettings.CHAT_MODE_FREE_FLOW;
     }
   }
-  sanitizeChatBubbleWidth(e) {
-    switch (e) {
+  sanitizeChatBubbleWidth(chatBubbleWidth) {
+    switch (chatBubbleWidth) {
       case RoomChatSettings.CHAT_BUBBLE_WIDTH_WIDE:
       case RoomChatSettings.CHAT_BUBBLE_WIDTH_NORMAL:
       case RoomChatSettings.CHAT_BUBBLE_WIDTH_THIN:
-        return e;
+        return chatBubbleWidth;
       default:
         return RoomChatSettings.CHAT_BUBBLE_WIDTH_NORMAL;
     }
   }
-  sanitizeChatScrollSpeed(e) {
-    switch (e) {
+  sanitizeChatScrollSpeed(chatScrollSpeed) {
+    switch (chatScrollSpeed) {
       case RoomChatSettings.CHAT_SCROLL_SPEED_FAST:
       case RoomChatSettings.CHAT_SCROLL_SPEED_NORMAL:
       case RoomChatSettings.CHAT_SCROLL_SPEED_SLOW:
-        return e;
+        return chatScrollSpeed;
       default:
         return RoomChatSettings.CHAT_SCROLL_SPEED_NORMAL;
     }
@@ -478,20 +478,20 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
       this._chatHistoryPulldown.toggleHistoryVisibility();
     }
   }
-  set visible(e) {
+  set visible(visible) {
     if (this._chatHistoryPulldown != null) {
-      this._chatHistoryPulldown.visible = e;
+      this._chatHistoryPulldown.visible = visible;
     }
   }
-  isNotificationStyle(e) {
-    let style = this.chatStyleLibrary?.getStyle(e);
+  isNotificationStyle(styleId) {
+    let style = this.chatStyleLibrary?.getStyle(styleId);
     return style != null && style.isNotification;
   }
   get toolbar() {
     return this._toolbar;
   }
-  createPreviewBitmap(e, t) {
-    let style = this.chatStyleLibrary?.getStyle(t);
+  createPreviewBitmap(userName, styleId) {
+    let style = this.chatStyleLibrary?.getStyle(styleId);
     if (style == null) return null;
     let roomSessionChatEvent = new RoomSessionChatEvent(
       RoomSessionChatEvent.ROOM_SESSION_CHAT_EVENT,
@@ -500,23 +500,25 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
       "",
       RoomSessionChatEvent.CHAT_TYPE_SPEAK,
     );
-    let chatItem = new ChatItem(roomSessionChatEvent, getTimer(), null, 0, null, null, null, e);
-    return this.renderPreviewBubble(chatItem, style, e, null, (o, d) => o.drawToBitmap(d));
+    let chatItem = new ChatItem(roomSessionChatEvent, getTimer(), null, 0, null, null, null, userName);
+    return this.renderPreviewBubble(chatItem, style, userName, null, (bubble, bitmapData) =>
+      bubble.drawToBitmap(bitmapData),
+    );
   }
-  createNamePreviewBitmap(e, t, width, a) {
-    let s = a == null ? null : this._roomSessionManager?.getSession(a);
-    let style = this._chatBubbleFactory?.chatStyleLibrary?.getStyle(t);
-    if ((a != null && s == null) || !(style instanceof ChatStyle) || !this._chatBubbleFactory) return null;
+  createNamePreviewBitmap(userName, styleId, width, roomId) {
+    let session = roomId == null ? null : this._roomSessionManager?.getSession(roomId);
+    let style = this._chatBubbleFactory?.chatStyleLibrary?.getStyle(styleId);
+    if ((roomId != null && session == null) || !(style instanceof ChatStyle) || !this._chatBubbleFactory) return null;
     let roomSessionChatEvent = new RoomSessionChatEvent(
       RoomSessionChatEvent.ROOM_SESSION_CHAT_EVENT,
-      s ?? null,
-      s?.ownUserRoomId ?? 0,
+      session ?? null,
+      session?.ownUserRoomId ?? 0,
       "\u2026",
       RoomSessionChatEvent.CHAT_TYPE_SPEAK,
-      t,
+      styleId,
     );
-    let c =
-      s == null
+    let chatItem =
+      session == null
         ? new ChatItem(
             roomSessionChatEvent,
             getTimer(),
@@ -525,71 +527,71 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
             null,
             null,
             this._sessionDataManager?.figure || null,
-            e,
+            userName,
           )
         : new ChatItem(roomSessionChatEvent, getTimer());
-    let f = e.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
-    let newChatBubble = this._chatBubbleFactory.getNewChatBubble(c, true, { senderName: f, width });
-    let b = null;
+    let escapedName = userName.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    let newChatBubble = this._chatBubbleFactory.getNewChatBubble(chatItem, true, { senderName: escapedName, width });
+    let bitmapData = null;
     try {
       newChatBubble.repositionPointer(newChatBubble.width >> 1);
-      b = new BitmapData(newChatBubble.width, newChatBubble.height, true, 0);
+      bitmapData = new BitmapData(newChatBubble.width, newChatBubble.height, true, 0);
       newChatBubble.visible = true;
-      b.draw(newChatBubble);
-      return b;
+      bitmapData.draw(newChatBubble);
+      return bitmapData;
     } catch (error) {
-      throw (b?.dispose(), error);
+      throw (bitmapData?.dispose(), error);
     } finally {
       newChatBubble.dispose();
     }
   }
-  createChatMessagePreviewBitmap(e, t, r, a, s) {
-    let style = this.chatStyleLibrary?.getStyle(r);
+  createChatMessagePreviewBitmap(text, userName, styleId, chatType, s) {
+    let style = this.chatStyleLibrary?.getStyle(styleId);
     if (style == null) return null;
     let roomSessionChatEvent = new RoomSessionChatEvent(
       RoomSessionChatEvent.ROOM_SESSION_CHAT_EVENT,
       null,
       -1,
-      e,
-      a,
-      r,
+      text,
+      chatType,
+      styleId,
       null,
       -1,
       s,
-      t == null,
+      userName == null,
     );
-    let chatItem = new ChatItem(roomSessionChatEvent, getTimer(), null, 0, null, null, null, t);
+    let chatItem = new ChatItem(roomSessionChatEvent, getTimer(), null, 0, null, null, null, userName);
     this.fixHtml(chatItem, style);
-    return this.renderPreviewBubble(chatItem, style, t, style.iconImage, (f, l) => {
-      f.visible = true;
-      l.draw(f);
+    return this.renderPreviewBubble(chatItem, style, userName, style.iconImage, (bubble, bitmapData) => {
+      bubble.visible = true;
+      bitmapData.draw(bubble);
     });
   }
-  renderPreviewBubble(e, t, r, a, s) {
+  renderPreviewBubble(chatItem, style, r, face, drawBubble) {
     let freeFlowPooledChatBubble = new FreeFlowPooledChatBubble(this);
-    freeFlowPooledChatBubble.chatItem = e;
-    freeFlowPooledChatBubble.face = a;
-    freeFlowPooledChatBubble.style = t;
-    let d = null;
+    freeFlowPooledChatBubble.chatItem = chatItem;
+    freeFlowPooledChatBubble.face = face;
+    freeFlowPooledChatBubble.style = style;
+    let bitmapData = null;
     try {
       freeFlowPooledChatBubble.recreate(r, 0, false);
-      d = new BitmapData(freeFlowPooledChatBubble.width, freeFlowPooledChatBubble.height, true, 0);
-      s(freeFlowPooledChatBubble, d);
-      return d;
+      bitmapData = new BitmapData(freeFlowPooledChatBubble.width, freeFlowPooledChatBubble.height, true, 0);
+      drawBubble(freeFlowPooledChatBubble, bitmapData);
+      return bitmapData;
     } catch (error) {
-      throw (d?.dispose(), error);
+      throw (bitmapData?.dispose(), error);
     } finally {
       freeFlowPooledChatBubble.dispose();
     }
   }
-  recycleChatBubble(e) {
-    e.unregister();
-    this._chatBubbleFactory?.recycle(e);
+  recycleChatBubble(chatBubble) {
+    chatBubble.unregister();
+    this._chatBubbleFactory?.recycle(chatBubble);
   }
-  createLinkEvent(e) {
-    this.context.createLinkEvent(e);
+  createLinkEvent(link) {
+    this.context.createLinkEvent(link);
   }
-  onPerkAllowances = __name((e) => {
+  onPerkAllowances = __name((event) => {
     let perkAllowancesReceived = this._perkAllowancesReceived;
     this._perkAllowancesReceived = true;
     if (!perkAllowancesReceived && this._perkAllowancesReceived) {
@@ -614,8 +616,8 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
       }
     }
   }, "onPerkAllowances");
-  onGuestRoomData = __name((e) => {
-    let parser = e.getParser();
+  onGuestRoomData = __name((event) => {
+    let parser = event.getParser();
     if (this._chatHistoryBuffer != null && !this._roomChangeInserted) {
       this._chatHistoryBuffer.insertRoomChange(parser.data);
     }
@@ -626,12 +628,12 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
     }
     this._chatFlowStage?.refreshSettings();
   }, "onGuestRoomData");
-  onRoomEnter = __name((e) => {
+  onRoomEnter = __name((event) => {
     this._roomChangeInserted = false;
     this.clear();
   }, "onRoomEnter");
-  onRoomChatSettings = __name((e) => {
-    let chatSettings = e.getParser().chatSettings;
+  onRoomChatSettings = __name((event) => {
+    let chatSettings = event.getParser().chatSettings;
     this._roomFloodSensitivity =
       chatSettings != null ? chatSettings.floodSensitivity : RoomChatSettings.FLOOD_FILTER_NORMAL;
     this.refreshEffectiveChatSettings();
@@ -639,8 +641,8 @@ var HabboFreeFlowChat = class HabboFreeFlowChat extends Component {
       this._chatFlowStage.refreshSettings();
     }
   }, "onRoomChatSettings");
-  onAccountPreferences = __name((e) => {
-    let parser = e.getParser();
+  onAccountPreferences = __name((event) => {
+    let parser = event.getParser();
     this._preferedChatStyle = parser.preferedChatStyle;
     this._chatFontSizeMode = this.clampChatFontSizeMode(parser.wiredUiStyle);
     this._chatMode = this.sanitizeChatMode(parser.chatMode);

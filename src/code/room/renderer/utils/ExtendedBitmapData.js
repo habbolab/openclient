@@ -7,8 +7,8 @@ var ExtendedBitmapData = class ExtendedBitmapData extends BitmapData {
   _referenceCount = 0;
   _disposed = false;
   _releaseListeners = null;
-  constructor(e, t, r = true, a = 4294967295, s = true) {
-    super(e, t, r, a, s);
+  constructor(width, height, transparent = true, fillColor = 4294967295, s = true) {
+    super(width, height, transparent, fillColor, s);
     Object.defineProperty(this, extendedBitmapDataMarker, {
       value: true,
       enumerable: false,
@@ -16,8 +16,8 @@ var ExtendedBitmapData = class ExtendedBitmapData extends BitmapData {
       writable: false,
     });
   }
-  static [Symbol.hasInstance](e) {
-    return typeof e == "object" && e !== null && e[extendedBitmapDataMarker] === true;
+  static [Symbol.hasInstance](value) {
+    return typeof value == "object" && value !== null && value[extendedBitmapDataMarker] === true;
   }
   get referenceCount() {
     return this._referenceCount;
@@ -28,11 +28,11 @@ var ExtendedBitmapData = class ExtendedBitmapData extends BitmapData {
   addReference() {
     this._referenceCount++;
   }
-  addReleaseListener(e) {
-    (this._releaseListeners ??= new Set()).add(e);
+  addReleaseListener(listener) {
+    (this._releaseListeners ??= new Set()).add(listener);
   }
-  removeReleaseListener(e) {
-    this._releaseListeners?.delete(e);
+  removeReleaseListener(listener) {
+    this._releaseListeners?.delete(listener);
     if (this._releaseListeners?.size === 0) {
       this._releaseListeners = null;
     }
@@ -44,20 +44,20 @@ var ExtendedBitmapData = class ExtendedBitmapData extends BitmapData {
       this._referenceCount <= 0 && (super.dispose(), (this._disposed = true)),
       this._referenceCount <= 1 && this._releaseListeners != null)
     ) {
-      for (let e of this._releaseListeners) e();
+      for (let listener of this._releaseListeners) listener();
       if (this._disposed) {
         this._releaseListeners = null;
       }
     }
   }
   clone() {
-    let e;
+    let clonedBitmapData;
     try {
-      e = new ExtendedBitmapData(this.width, this.height, true, 16777215);
-      e.copyPixels(this, this.rect, ExtendedBitmapData.ZERO_POINT, null, null, true);
+      clonedBitmapData = new ExtendedBitmapData(this.width, this.height, true, 16777215);
+      clonedBitmapData.copyPixels(this, this.rect, ExtendedBitmapData.ZERO_POINT, null, null, true);
     } catch {
-      e = new ExtendedBitmapData(1, 1, true, 16777215);
+      clonedBitmapData = new ExtendedBitmapData(1, 1, true, 16777215);
     }
-    return e;
+    return clonedBitmapData;
   }
 };

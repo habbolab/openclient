@@ -59,21 +59,31 @@ var initGlUploadCompressedTextureResource = __esm(() => {
   };
   glUploadCompressedTextureResource = {
     id: "compressed",
-    upload(i, e, t, r, a, s) {
-      let o = a ?? e.target;
-      t.pixelStorei(t.UNPACK_ALIGNMENT, 4);
-      let d = i.pixelWidth;
-      let c = i.pixelHeight;
-      let f = !!__r_r[i.format];
-      for (let l = 0; l < i.resource.length; l++) {
-        let b = i.resource[l];
-        if (f) {
-          t.compressedTexImage2D(o, l, e.internalFormat, d, c, 0, b);
+    upload(source, glTexture, gl, webGLVersion, targetOverride, forceAllocation) {
+      let target = targetOverride ?? glTexture.target;
+      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 4);
+      let mipWidth = source.pixelWidth;
+      let mipHeight = source.pixelHeight;
+      let isCompressed = !!__r_r[source.format];
+      for (let mipLevel = 0; mipLevel < source.resource.length; mipLevel++) {
+        let mipData = source.resource[mipLevel];
+        if (isCompressed) {
+          gl.compressedTexImage2D(target, mipLevel, glTexture.internalFormat, mipWidth, mipHeight, 0, mipData);
         } else {
-          t.texImage2D(o, l, e.internalFormat, d, c, 0, e.format, e.type, b);
+          gl.texImage2D(
+            target,
+            mipLevel,
+            glTexture.internalFormat,
+            mipWidth,
+            mipHeight,
+            0,
+            glTexture.format,
+            glTexture.type,
+            mipData,
+          );
         }
-        d = Math.max(d >> 1, 1);
-        c = Math.max(c >> 1, 1);
+        mipWidth = Math.max(mipWidth >> 1, 1);
+        mipHeight = Math.max(mipHeight >> 1, 1);
       }
     },
   };

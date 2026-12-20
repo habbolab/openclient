@@ -2,69 +2,69 @@ var Util = class {
   static {
     __name(this, "Util");
   }
-  static remove(e, t) {
-    let index = e.indexOf(t);
+  static remove(list, item) {
+    let index = list.indexOf(item);
     if (index >= 0) {
-      e.splice(index, 1);
+      list.splice(index, 1);
     }
   }
-  static getLowestPoint(e) {
-    let t = 0;
-    for (let i = 0; i < e.numChildren; i++) {
-      let a = e.getChildAt(i);
-      if (a != null && a.visible) {
-        t = Math.max(t, a.y + a.height);
+  static getLowestPoint(container) {
+    let lowest = 0;
+    for (let i = 0; i < container.numChildren; i++) {
+      let child = container.getChildAt(i);
+      if (child != null && child.visible) {
+        lowest = Math.max(lowest, child.y + child.height);
       }
     }
-    return t;
+    return lowest;
   }
-  static getRightmostPoint(e) {
-    let t = 0;
-    for (let i = 0; i < e.numChildren; i++) {
-      let a = e.getChildAt(i);
-      if (a != null && a.visible) {
-        t = Math.max(t, a.x + a.width);
+  static getRightmostPoint(container) {
+    let rightmost = 0;
+    for (let i = 0; i < container.numChildren; i++) {
+      let child = container.getChildAt(i);
+      if (child != null && child.visible) {
+        rightmost = Math.max(rightmost, child.x + child.width);
       }
     }
-    return t;
+    return rightmost;
   }
-  static arrayToString(e, t = ", ", r = "") {
-    let a = "";
-    for (let s of e) {
-      if (a !== "") {
-        a += t;
+  static arrayToString(items, separator = ", ", quote = "") {
+    let result = "";
+    for (let item of items) {
+      if (result !== "") {
+        result += separator;
       }
-      a += `${r}${s}${r}`;
+      result += `${quote}${item}${quote}`;
     }
-    return a;
+    return result;
   }
-  static hideChildren(e) {
-    for (let i = 0; i < e.numChildren; i++) {
-      let r = e.getChildAt(i);
-      if (r != null) {
-        r.visible = false;
+  static hideChildren(container) {
+    for (let i = 0; i < container.numChildren; i++) {
+      let child = container.getChildAt(i);
+      if (child != null) {
+        child.visible = false;
       }
     }
   }
-  static getLocationRelativeTo(windowModel, t, r) {
-    if (windowModel == null) return new FlashRectangle(300, 200, t, r);
-    let a = windowModel.width - t;
-    let s = windowModel.height - r;
-    return new FlashRectangle(windowModel.x + 0.5 * a, windowModel.y + 0.5 * s, t, r);
+  static getLocationRelativeTo(windowModel, width, height) {
+    if (windowModel == null) return new FlashRectangle(300, 200, width, height);
+    let extraWidth = windowModel.width - width;
+    let extraHeight = windowModel.height - height;
+    return new FlashRectangle(windowModel.x + 0.5 * extraWidth, windowModel.y + 0.5 * extraHeight, width, height);
   }
-  static layoutChildrenInArea(e, t, r) {
-    let a = 0;
-    let s = 0;
-    for (let i = 0; i < e.numChildren; i++) {
-      let d = e.getChildAt(i);
-      if (!(d == null || !d.visible)) {
-        if (a > 0 && a + d.width > t) {
-          a = 0;
-          s += r;
+  static layoutChildrenInArea(container, areaWidth, rowHeight) {
+    let x = 0;
+    let y = 0;
+    for (let i = 0; i < container.numChildren; i++) {
+      let child = container.getChildAt(i);
+      if (!(child == null || !child.visible)) {
+        if (x > 0 && x + child.width > areaWidth) {
+          x = 0;
+          y += rowHeight;
         }
-        d.x = a;
-        d.y = s;
-        a += d.width;
+        child.x = x;
+        child.y = y;
+        x += child.width;
       }
     }
   }

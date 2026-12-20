@@ -3,8 +3,8 @@ var FollowFriendMessageComposer = class {
     __name(this, "FollowFriendMessageComposer");
   }
   _array;
-  constructor(e) {
-    this._array = [e];
+  constructor(friendId) {
+    this._array = [friendId];
   }
   get disposed() {
     return false;

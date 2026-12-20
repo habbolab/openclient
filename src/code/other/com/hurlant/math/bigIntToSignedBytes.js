@@ -1,16 +1,17 @@
-function bigIntToSignedBytes(i) {
-  if (i === 0n) return Uint8Array.of(0);
-  if (i > 0n) {
-    let r = Array.from(bigIntMagnitudeToBytes(i));
-    if ((r[0] ?? 0) & 128) {
-      r.unshift(0);
+function bigIntToSignedBytes(value) {
+  if (value === 0n) return Uint8Array.of(0);
+  if (value > 0n) {
+    let bytes = Array.from(bigIntMagnitudeToBytes(value));
+    if ((bytes[0] ?? 0) & 128) {
+      bytes.unshift(0);
     }
-    return Uint8Array.from(r);
+    return Uint8Array.from(bytes);
   }
-  let e = Math.max(1, Math.ceil((bigIntBitLength(-i) + 1) / 8));
-  let t = Array.from(bigIntMagnitudeToBytes((1n << BigInt(e * 8)) + i, e));
-  for (; t.length > 1 && t[0] === 255 && ((t[1] ?? 0) & 128) === 128;) t = t.slice(1);
-  return Uint8Array.from(t);
+  let byteCount = Math.max(1, Math.ceil((bigIntBitLength(-value) + 1) / 8));
+  let twosComplement = Array.from(bigIntMagnitudeToBytes((1n << BigInt(byteCount * 8)) + value, byteCount));
+  for (; twosComplement.length > 1 && twosComplement[0] === 255 && ((twosComplement[1] ?? 0) & 128) === 128;)
+    twosComplement = twosComplement.slice(1);
+  return Uint8Array.from(twosComplement);
 }
 __name(bigIntToSignedBytes, "bigIntToSignedBytes");
 bigIntSetFunctionName(bigIntToSignedBytes, "bigIntToSignedBytes");

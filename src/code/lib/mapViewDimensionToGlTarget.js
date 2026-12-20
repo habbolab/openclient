@@ -1,11 +1,11 @@
-function mapViewDimensionToGlTarget(i) {
+function mapViewDimensionToGlTarget(gl) {
   return {
-    "2d": i.TEXTURE_2D,
-    cube: i.TEXTURE_CUBE_MAP,
+    "2d": gl.TEXTURE_2D,
+    cube: gl.TEXTURE_CUBE_MAP,
     "1d": null,
-    "3d": i?.TEXTURE_3D || null,
-    "2d-array": i?.TEXTURE_2D_ARRAY || null,
-    "cube-array": i?.TEXTURE_CUBE_MAP_ARRAY || null,
+    "3d": gl?.TEXTURE_3D || null,
+    "2d-array": gl?.TEXTURE_2D_ARRAY || null,
+    "cube-array": gl?.TEXTURE_CUBE_MAP_ARRAY || null,
   };
 }
 var initMapViewDimensionToGlTarget = __esm(() => {

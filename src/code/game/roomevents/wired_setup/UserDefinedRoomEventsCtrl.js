@@ -58,46 +58,46 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
   _inputSourceTopologySignature = null;
   _footerPreset = null;
   _initialWidth = -1;
-  stuffAdded(e) {
-    if (this.activeStuffsDictionary.has(e)) {
-      this._roomObjectHighLighter.show(e, this._dualFurniPicking, this._activeFurniPicks);
+  stuffAdded(stuffId) {
+    if (this.activeStuffsDictionary.has(stuffId)) {
+      this._roomObjectHighLighter.show(stuffId, this._dualFurniPicking, this._activeFurniPicks);
     }
   }
-  stuffSelected(e) {
+  stuffSelected(stuffId) {
     if (
       this._frame == null ||
       this._editing == null ||
       this._frame.isCopyingIntoMode ||
       !this.isStuffSelectionMode() ||
-      (!this._editing.allowWallFurni && e < 0)
+      (!this._editing.allowWallFurni && stuffId < 0)
     )
       return;
     let activeStuffsDictionary = this.activeStuffsDictionary;
-    if (activeStuffsDictionary.has(e)) {
-      activeStuffsDictionary.delete(e);
-      this._roomObjectHighLighter.hide(e, this._dualFurniPicking, this._activeFurniPicks);
+    if (activeStuffsDictionary.has(stuffId)) {
+      activeStuffsDictionary.delete(stuffId);
+      this._roomObjectHighLighter.hide(stuffId, this._dualFurniPicking, this._activeFurniPicks);
     } else {
       if (this.activeStuffsArray.length < this._editing.furniLimit) {
-        activeStuffsDictionary.set(e, true);
-        this._roomObjectHighLighter.show(e, this._dualFurniPicking, this._activeFurniPicks);
+        activeStuffsDictionary.set(stuffId, true);
+        this._roomObjectHighLighter.show(stuffId, this._dualFurniPicking, this._activeFurniPicks);
       }
     }
     this.onStuffsChanged();
   }
-  stuffRemoved(e) {
+  stuffRemoved(stuffId) {
     if (this._frame == null || this._editing == null) return;
-    if (this._editing.id === e) {
+    if (this._editing.id === stuffId) {
       this.close();
       return;
     }
-    let t = false;
-    if (this._stuffs1.delete(e)) {
-      t = true;
+    let removed = false;
+    if (this._stuffs1.delete(stuffId)) {
+      removed = true;
     }
-    if (this._stuffs2.delete(e)) {
-      t = true;
+    if (this._stuffs2.delete(stuffId)) {
+      removed = true;
     }
-    if (t) {
+    if (removed) {
       this.onStuffsChanged();
     }
   }
@@ -139,14 +139,14 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
   }
   createClipboardCopy() {
     if (this._editing == null || this._editedElement == null) return;
-    let e = this.resolveHolder();
-    if (e == null) return;
-    let t = this.validateForm();
-    if (t != null) {
-      this._roomEvents.windowManager.alert("${wiredfurni.error.title}", t, 0, null);
+    let holder = this.resolveHolder();
+    if (holder == null) return;
+    let validationError = this.validateForm();
+    if (validationError != null) {
+      this._roomEvents.windowManager.alert("${wiredfurni.error.title}", validationError, 0, null);
       return;
     }
-    let r = `${e.getKey()}-${this._editedElement.code}`;
+    let clipboardKey = `${holder.getKey()}-${this._editedElement.code}`;
     let clipboardWiredEntry = new ClipboardWiredEntry(
       this.resolveIntParams(),
       this.resolveStringParam(),
@@ -166,32 +166,32 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
       clipboardWiredEntry.isFilter = this.isSelectorFilter();
       clipboardWiredEntry.isInvert = this.isSelectorInvert();
     }
-    this._clipboard.set(r, clipboardWiredEntry);
+    this._clipboard.set(clipboardKey, clipboardWiredEntry);
     this._frame?.updateButtonDisabledStates();
     this.showWiredToast("${notification.wired.copied}");
   }
   pasteFromClipboard() {
     if (this._editing == null || this._editedElement == null) return;
-    let e = `${this.resolveHolder().getKey()}-${this._editedElement.code}`;
-    let t = this._clipboard.get(e);
-    if (t != null) {
+    let clipboardKey = `${this.resolveHolder().getKey()}-${this._editedElement.code}`;
+    let clipboardEntry = this._clipboard.get(clipboardKey);
+    if (clipboardEntry != null) {
       this.savePosition();
-      this._editing.intParams = t.intParams.slice();
-      this._editing.stringParam = t.stringParam;
-      this._editing.variableIds = t.variableIds.slice();
-      this._editing.stuffIds = t.stuffIds.slice();
-      this._editing.stuffIds2 = t.stuffIds2.slice();
-      this._editing.furniSourceTypes = t.furniSourceTypes.slice();
-      this._editing.userSourceTypes = t.userSourceTypes.slice();
+      this._editing.intParams = clipboardEntry.intParams.slice();
+      this._editing.stringParam = clipboardEntry.stringParam;
+      this._editing.variableIds = clipboardEntry.variableIds.slice();
+      this._editing.stuffIds = clipboardEntry.stuffIds.slice();
+      this._editing.stuffIds2 = clipboardEntry.stuffIds2.slice();
+      this._editing.furniSourceTypes = clipboardEntry.furniSourceTypes.slice();
+      this._editing.userSourceTypes = clipboardEntry.userSourceTypes.slice();
       if (this._editing instanceof ActionDefinition) {
-        this._editing.delayInPulses = t.delayInPulses;
+        this._editing.delayInPulses = clipboardEntry.delayInPulses;
       }
       if (this._editing instanceof ConditionDefinition) {
-        this._editing.quantifierCode = t.quantifierCode;
+        this._editing.quantifierCode = clipboardEntry.quantifierCode;
       }
       if (this._editing instanceof SelectorDefinition) {
-        this._editing.isFilter = t.isFilter;
-        this._editing.isInvert = t.isInvert;
+        this._editing.isFilter = clipboardEntry.isFilter;
+        this._editing.isInvert = clipboardEntry.isInvert;
       }
       this.prepareForUpdate(this._editing);
       this.restorePositionAndActivate();
@@ -207,58 +207,61 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
   }
   set activeFurniPicks(activeFurniPicks) {
     this._activeFurniPicks = activeFurniPicks;
-    for (let t of this._inputSourceControls ?? []) t.activeFurniPicksChanged();
+    for (let inputSourceControl of this._inputSourceControls ?? []) inputSourceControl.activeFurniPicksChanged();
   }
   resizeFrame() {
     if (this._frame != null && this._editedElement != null) {
       this._frame.resizeToWidth(this._editedElement.widthModifier * this._initialWidth);
     }
   }
-  setMergedSourceType(e, t) {
-    e |= 0;
-    t |= 0;
-    let r = false;
+  setMergedSourceType(sourceId, mergedType) {
+    sourceId |= 0;
+    mergedType |= 0;
+    let changed = false;
     for (let s of this._inputSourceControls ?? [])
-      if (s.id === e && s.baseSourceType === WiredInputSourcePicker.MERGED_SOURCE) {
-        s.changeMergedType(t);
-        r = true;
+      if (s.id === sourceId && s.baseSourceType === WiredInputSourcePicker.MERGED_SOURCE) {
+        s.changeMergedType(mergedType);
+        changed = true;
         break;
       }
-    if (!r) {
-      this._editedElement.setMergedType(e, t);
+    if (!changed) {
+      this._editedElement.setMergedType(sourceId, mergedType);
     }
     for (let s of this._advancedInputSourceSections ?? [])
-      if (s.baseSourceType === WiredInputSourcePicker.MERGED_SOURCE && s.id === e) {
-        s.syncSourceType(this._editedElement.mergedSourceOptions(e), this._editedElement.getMergedType(e));
+      if (s.baseSourceType === WiredInputSourcePicker.MERGED_SOURCE && s.id === sourceId) {
+        s.syncSourceType(
+          this._editedElement.mergedSourceOptions(sourceId),
+          this._editedElement.getMergedType(sourceId),
+        );
       }
-    let inputSourceClaimOwner = this.findInputSourceClaimOwner(WiredInputSourcePicker.MERGED_SOURCE, e);
+    let inputSourceClaimOwner = this.findInputSourceClaimOwner(WiredInputSourcePicker.MERGED_SOURCE, sourceId);
     if (inputSourceClaimOwner != null) {
-      inputSourceClaimOwner.syncClaimedSourceType(this._editedElement.getMergedType(e));
+      inputSourceClaimOwner.syncClaimedSourceType(this._editedElement.getMergedType(sourceId));
       inputSourceClaimOwner.refreshClaimedSourceVisibility();
     }
   }
-  updateSourceContainer(e, t) {
-    e |= 0;
-    t |= 0;
-    for (let r of this._inputSourceControls ?? [])
-      if (r.baseSourceType === e && r.id === t) {
-        r.refresh(this._editing, this._editedElement);
+  updateSourceContainer(baseSourceType, sourceId) {
+    baseSourceType |= 0;
+    sourceId |= 0;
+    for (let inputSourceControl of this._inputSourceControls ?? [])
+      if (inputSourceControl.baseSourceType === baseSourceType && inputSourceControl.id === sourceId) {
+        inputSourceControl.refresh(this._editing, this._editedElement);
       }
-    this.findInputSourceClaimOwner(e, t)?.refreshClaimedSourceVisibility();
+    this.findInputSourceClaimOwner(baseSourceType, sourceId)?.refreshClaimedSourceVisibility();
   }
   validateInputSourceClaims(defaultElement) {
-    let t = new Set();
+    let claimKeys = new Set();
     let length = defaultElement.mergedSelections().length;
-    for (let a of this._inputSourceClaimOwners ?? []) {
-      let s = `${a.claimedBaseSourceType}:${a.claimedSourceId}`;
-      if (t.has(s)) throw new Error(`Duplicate wired input source claim for ${s}`);
-      t.add(s);
+    for (let claimOwner of this._inputSourceClaimOwners ?? []) {
+      let claimKey = `${claimOwner.claimedBaseSourceType}:${claimOwner.claimedSourceId}`;
+      if (claimKeys.has(claimKey)) throw new Error(`Duplicate wired input source claim for ${claimKey}`);
+      claimKeys.add(claimKey);
       if (
-        a.claimedBaseSourceType === WiredInputSourcePicker.MERGED_SOURCE &&
-        (a.claimedSourceId < 0 || a.claimedSourceId >= length)
+        claimOwner.claimedBaseSourceType === WiredInputSourcePicker.MERGED_SOURCE &&
+        (claimOwner.claimedSourceId < 0 || claimOwner.claimedSourceId >= length)
       )
         throw new Error(
-          `Wired input source claim has invalid merged source id ${a.claimedSourceId} (configured merged source count: ${length})`,
+          `Wired input source claim has invalid merged source id ${claimOwner.claimedSourceId} (configured merged source count: ${length})`,
         );
     }
   }
@@ -281,7 +284,7 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
     this._stuffs2 = new Map();
     if (this._frame != null) {
       this.savePosition();
-      for (let e of this._formValidationSources ?? []) e.hideDetachedWindows();
+      for (let formValidationSource of this._formValidationSources ?? []) formValidationSource.hideDetachedWindows();
       this.hideFrame();
       this._headerPreset = null;
       this._selectorOptionsPreset = null;
@@ -332,8 +335,8 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
         }
         this._roomObjectHighLighter.highlightActiveWired(this._editing.id);
         this.hideFurniHighlights();
-        this._stuffs1 = new Map(this._editing.stuffIds.map((t) => [t, true]));
-        this._stuffs2 = new Map(this._editing.stuffIds2.map((t) => [t, true]));
+        this._stuffs1 = new Map(this._editing.stuffIds.map((stuffId) => [stuffId, true]));
+        this._stuffs2 = new Map(this._editing.stuffIds2.map((stuffId) => [stuffId, true]));
         this._editedElement.onEditStart(this._editing);
         if (this._dualFurniPicking) {
           this._roomObjectHighLighter.showAll(this._stuffs1, true, 1);
@@ -349,7 +352,8 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
   }
   get isUsingAdvancedSettings() {
     if (this._editing == null || this._editedElement == null) return false;
-    for (let e of this._advancedInputSourceSections ?? []) if (e.control.usesNonDefaultSelection) return true;
+    for (let advancedSection of this._advancedInputSourceSections ?? [])
+      if (advancedSection.control.usesNonDefaultSelection) return true;
     return this._conditionQuantifierOptions != null && this._conditionQuantifierOptions.selected !== 0
       ? true
       : this._editedElement.usingCustomAdvancedSettings;
@@ -360,15 +364,15 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
   get presetManager() {
     return this._presetManager;
   }
-  getStyleByName(e) {
-    return this._wiredStyles.get(e) ?? null;
+  getStyleByName(name) {
+    return this._wiredStyles.get(name) ?? null;
   }
-  setPreferredWiredStyleByName(e) {
-    if (e === this._preferredWiredStyle.name) return;
-    let t = this._wiredStyles.get(e);
-    if (t != null) {
+  setPreferredWiredStyleByName(name) {
+    if (name === this._preferredWiredStyle.name) return;
+    let wiredStyle = this._wiredStyles.get(name);
+    if (wiredStyle != null) {
       this.clearCache();
-      this._preferredWiredStyle = t;
+      this._preferredWiredStyle = wiredStyle;
     }
   }
   onSaveFailure() {
@@ -396,26 +400,26 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
       this._footerPreset.saveButtonDisabled = false;
     }
   }
-  update(updateMode = UserDefinedRoomEventsCtrl.UPDATE_MODE_NORMAL, t = -1) {
+  update(updateMode = UserDefinedRoomEventsCtrl.UPDATE_MODE_NORMAL, wiredId = -1) {
     if (this._editing == null || this._editedElement == null) return;
-    let r = this.validateForm();
-    if (r != null) {
-      this._roomEvents.windowManager.alert("${wiredfurni.error.title}", r, 0, null);
+    let validationError = this.validateForm();
+    if (validationError != null) {
+      this._roomEvents.windowManager.alert("${wiredfurni.error.title}", validationError, 0, null);
       return;
     }
     this._updateMode = updateMode;
-    if (t === -1) {
-      t = this._editing.id;
+    if (wiredId === -1) {
+      wiredId = this._editing.id;
     }
     this.storeFormInEdited();
     if (this._footerPreset != null) {
       this._footerPreset.saveButtonDisabled = true;
     }
-    this._roomEvents.send(this.createUpdateComposer(t));
+    this._roomEvents.send(this.createUpdateComposer(wiredId));
   }
   validateForm() {
-    for (let e of this._formValidationSources ?? []) {
-      let validationError = e.validationError;
+    for (let formValidationSource of this._formValidationSources ?? []) {
+      let validationError = formValidationSource.validationError;
       if (validationError != null) return validationError;
     }
     return this._editedElement.validate();
@@ -425,7 +429,7 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
   }
   clearCache() {
     this.close();
-    for (let e of this._configurationCache.values()) e.frame.dispose();
+    for (let cache of this._configurationCache.values()) cache.frame.dispose();
     this._configurationCache.clear();
   }
   hasUIOpen() {
@@ -464,8 +468,10 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
               ? this._selectorTypes
               : this._variableTypes;
   }
-  resolveVariableElement(e, t) {
-    return !(t instanceof VariableDefinition) || e == null ? null : TypeCast.as({ value: e, guard: isVariableElement });
+  resolveVariableElement(element, triggerable) {
+    return !(triggerable instanceof VariableDefinition) || element == null
+      ? null
+      : TypeCast.as({ value: element, guard: isVariableElement });
   }
   determineActiveWiredStyle() {
     if (this._editing == null || this._editedElement == null)
@@ -482,49 +488,50 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
     }
     return this._preferredWiredStyle;
   }
-  getCacheKey(e, triggerable) {
-    return `${e.getKey()}-${this._activeWiredStyle.name}-${e.getElementByCode(triggerable.code).code}`;
+  getCacheKey(holder, triggerable) {
+    return `${holder.getKey()}-${this._activeWiredStyle.name}-${holder.getElementByCode(triggerable.code).code}`;
   }
   static getInputSourceTopologySignature(triggerable) {
     let inputSourcesConf = triggerable.inputSourcesConf;
     return `${triggerable.advancedMode ? "1" : "0"}:${inputSourcesConf.amountFurniSelections}:${inputSourcesConf.amountUserSelections}:${inputSourcesConf.isDualFurniPickingMode() ? "1" : "0"}`;
   }
-  discardCachedConfiguration(e, wiredConfigurationCache) {
-    for (let a of wiredConfigurationCache.formValidationSources ?? []) a.hideDetachedWindows();
+  discardCachedConfiguration(cacheKey, wiredConfigurationCache) {
+    for (let formValidationSource of wiredConfigurationCache.formValidationSources ?? [])
+      formValidationSource.hideDetachedWindows();
     let desktop = this._roomEvents.windowManager.getDesktop(1);
     if (desktop != null && wiredConfigurationCache.frame.window.parent === desktop) {
       desktop.removeChild(wiredConfigurationCache.frame.window);
     }
     wiredConfigurationCache.frame.dispose();
-    this._configurationCache.delete(e);
+    this._configurationCache.delete(cacheKey);
   }
-  loadFromCache(e, triggerable) {
-    let cacheKey = this.getCacheKey(e, triggerable);
-    let a = this._configurationCache.get(cacheKey);
-    if (a == null) return false;
+  loadFromCache(holder, triggerable) {
+    let cacheKey = this.getCacheKey(holder, triggerable);
+    let cache = this._configurationCache.get(cacheKey);
+    if (cache == null) return false;
     let inputSourceTopologySignature = UserDefinedRoomEventsCtrl.getInputSourceTopologySignature(triggerable);
-    return a.inputSourceTopologySignature !== inputSourceTopologySignature
-      ? (this.discardCachedConfiguration(cacheKey, a), false)
-      : ((this._frame = a.frame),
-        (this._headerPreset = a.headerPreset),
-        (this._selectorOptionsPreset = a.selectorOptionsPreset),
-        (this._furniPicksSectionPreset = a.furniPicksSectionPreset),
-        (this._delayPreset = a.delayPreset),
-        (this._advancedSettingsWrapperPreset = a.advancedSettingsWrapperPreset),
-        (this._conditionQuantifierOptions = a.conditionQuantifierOptions),
-        (this._inputSourceClaimOwners = a.inputSourceClaimOwners),
-        (this._formValidationSources = a.formValidationSources),
-        (this._inputSourceControls = a.inputSourceControls),
-        (this._advancedInputSourceSections = a.advancedInputSourceSections),
+    return cache.inputSourceTopologySignature !== inputSourceTopologySignature
+      ? (this.discardCachedConfiguration(cacheKey, cache), false)
+      : ((this._frame = cache.frame),
+        (this._headerPreset = cache.headerPreset),
+        (this._selectorOptionsPreset = cache.selectorOptionsPreset),
+        (this._furniPicksSectionPreset = cache.furniPicksSectionPreset),
+        (this._delayPreset = cache.delayPreset),
+        (this._advancedSettingsWrapperPreset = cache.advancedSettingsWrapperPreset),
+        (this._conditionQuantifierOptions = cache.conditionQuantifierOptions),
+        (this._inputSourceClaimOwners = cache.inputSourceClaimOwners),
+        (this._formValidationSources = cache.formValidationSources),
+        (this._inputSourceControls = cache.inputSourceControls),
+        (this._advancedInputSourceSections = cache.advancedInputSourceSections),
         (this._inputSourceTopologySignature = inputSourceTopologySignature),
-        (this._footerPreset = a.footerPreset),
-        (this._initialWidth = a.initialWidth),
+        (this._footerPreset = cache.footerPreset),
+        (this._initialWidth = cache.initialWidth),
         this.inspectPickFurnisCaption("loadFromCache.afterAssign"),
         true);
   }
-  storeInCache(e, triggerable) {
+  storeInCache(holder, triggerable) {
     this._configurationCache.set(
-      this.getCacheKey(e, triggerable),
+      this.getCacheKey(holder, triggerable),
       new WiredConfigurationCache(
         this._frame,
         this._headerPreset,
@@ -545,21 +552,21 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
   }
   createWindow() {
     if (this._frame != null) return false;
-    let e = this.resolveHolder();
-    if (e == null || this._editing == null || this._editedElement == null) return false;
+    let holder = this.resolveHolder();
+    if (holder == null || this._editing == null || this._editedElement == null) return false;
     this._inputSourceTopologySignature = UserDefinedRoomEventsCtrl.getInputSourceTopologySignature(this._editing);
-    if (this.useCache && this.loadFromCache(e, this._editing)) {
+    if (this.useCache && this.loadFromCache(holder, this._editing)) {
       this.showFrame();
       return true;
     }
     let wiredUIBuilder = new WiredUIBuilder(
       this._presetManager,
       this.close.bind(this),
-      e.getKey(),
+      holder.getKey(),
       this._editedElement.code,
       this.isResizeEnabled,
     );
-    this.createHeader(this._editing, e, this._editedElement, wiredUIBuilder);
+    this.createHeader(this._editing, holder, this._editedElement, wiredUIBuilder);
     this.createInputs(this._editing, this._editedElement, wiredUIBuilder);
     this._inputSourceClaimOwners = wiredUIBuilder.inputSourceClaimOwners;
     this._formValidationSources = wiredUIBuilder.formValidationSources;
@@ -577,7 +584,7 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
     this._editedElement.onInit(this._roomEvents);
     this.showFrame();
     if (this.useCache) {
-      this.storeInCache(e, this._editing);
+      this.storeInCache(holder, this._editing);
     }
     return true;
   }
@@ -595,25 +602,25 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
       desktop.removeChild(this._frame.window);
     }
   }
-  createHeader(triggerable, t, defaultElement, wiredUIBuilder) {
-    let s = HeaderPreset.BUTTON_MODE_NONE;
+  createHeader(triggerable, holder, defaultElement, wiredUIBuilder) {
+    let buttonMode = HeaderPreset.BUTTON_MODE_NONE;
     if (defaultElement.hasStateSnapshot) {
-      s = HeaderPreset.BUTTON_MODE_SNAPSHOT;
+      buttonMode = HeaderPreset.BUTTON_MODE_SNAPSHOT;
     }
-    let o = this.resolveVariableElement(defaultElement, triggerable);
-    if (this._roomEvents.wiredMenu.isEnabled && o != null) {
-      s = HeaderPreset.BUTTON_MODE_VARIABLE_MENU;
+    let variableElement = this.resolveVariableElement(defaultElement, triggerable);
+    if (this._roomEvents.wiredMenu.isEnabled && variableElement != null) {
+      buttonMode = HeaderPreset.BUTTON_MODE_VARIABLE_MENU;
     }
     if (defaultElement instanceof WriteToLogs) {
-      s = HeaderPreset.BUTTON_MODE_VIEW_LOGS;
+      buttonMode = HeaderPreset.BUTTON_MODE_VIEW_LOGS;
     }
     if (defaultElement instanceof VariablesWebApiAddon) {
-      s = HeaderPreset.BUTTON_MODE_API_DOCS;
+      buttonMode = HeaderPreset.BUTTON_MODE_API_DOCS;
     }
     this._headerPreset = this._presetManager.createHeaderPreset(
       this.getElementName(triggerable.stuffTypeId),
-      t,
-      s,
+      holder,
+      buttonMode,
       this.applySnapshot,
       this.viewVariableInMenu,
       this.viewLogs,
@@ -622,20 +629,21 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
     );
     wiredUIBuilder.addElements(this._headerPreset);
   }
-  createInputs(e, t, r) {
-    if (t.inputMode !== DefaultElement.INPUTS_TYPE_UI_BUILDER) return;
+  createInputs(triggerable, defaultElement, wiredUIBuilder) {
+    if (defaultElement.inputMode !== DefaultElement.INPUTS_TYPE_UI_BUILDER) return;
     let wiredUIElementCollector = new WiredUIElementCollector(this._presetManager);
-    t.setRoomEvents(this._roomEvents);
-    t.buildInputs(this._presetManager, this._activeWiredStyle, wiredUIElementCollector);
-    for (let s of wiredUIElementCollector.collectedElements) r.addElements(s);
+    defaultElement.setRoomEvents(this._roomEvents);
+    defaultElement.buildInputs(this._presetManager, this._activeWiredStyle, wiredUIElementCollector);
+    for (let collectedElement of wiredUIElementCollector.collectedElements)
+      wiredUIBuilder.addElements(collectedElement);
   }
-  createSelectorOptions(e, t) {
-    if (e instanceof SelectorDefinition) {
+  createSelectorOptions(triggerable, wiredUIBuilder) {
+    if (triggerable instanceof SelectorDefinition) {
       this._selectorOptionsPreset = this._presetManager.createCheckboxGroup([
         new CheckboxOptionParam("${wiredfurni.params.selector_option.0}"),
         new CheckboxOptionParam("${wiredfurni.params.selector_option.1}"),
       ]);
-      t.addElements(
+      wiredUIBuilder.addElements(
         this._presetManager.createSection(
           "${wiredfurni.params.selector_options_selector}",
           this._selectorOptionsPreset,
@@ -643,7 +651,7 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
       );
     }
   }
-  createFurniPicks(e) {
+  createFurniPicks(wiredUIBuilder) {
     if (!this.isStuffSelectionMode() || this.hidePickFurniInstructions) return;
     let textParam = new TextParam(TextParam.MODE_MULTILINE, false, 0, false, TextFieldAutoSize.LEFT);
     textParam.textColor = this._activeWiredStyle.softTextColor;
@@ -651,18 +659,18 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
       "${" + UserDefinedRoomEventsCtrl.PICK_FURNIS_CAPTION_KEY + "}",
       this._presetManager.createText("${wiredfurni.pickfurnis.desc}", textParam),
     );
-    e.addElements(this._furniPicksSectionPreset);
+    wiredUIBuilder.addElements(this._furniPicksSectionPreset);
     this.inspectPickFurnisCaption("createFurniPicks.afterCreate");
   }
-  createDelaySection(e, value, r) {
-    let a = TypeCast.as({ value, guard: isDelayableElement });
-    if (!(!(e instanceof ActionDefinition) || a == null || !a.allowDelaying)) {
+  createDelaySection(triggerable, value, wiredUIBuilder) {
+    let delayableElement = TypeCast.as({ value, guard: isDelayableElement });
+    if (!(!(triggerable instanceof ActionDefinition) || delayableElement == null || !delayableElement.allowDelaying)) {
       this._delayPreset = this._presetManager.createActionDelaySection();
-      r.addElements(this._delayPreset);
+      wiredUIBuilder.addElements(this._delayPreset);
     }
   }
   getQuantifierKey(conditionDefinition) {
-    let t =
+    let quantifierName =
       conditionDefinition.quantifierType === QuantifierType.QUANTIFIER_FURNI
         ? "furni"
         : conditionDefinition.quantifierType === QuantifierType.QUANTIFIER_USERS
@@ -670,53 +678,54 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
           : conditionDefinition.quantifierType === QuantifierType.QUANTIFIER_VARIABLES
             ? "variables"
             : "";
-    t += conditionDefinition.isInvert ? ".neg." : ".";
-    return "wiredfurni.params.quantifier." + t;
+    quantifierName += conditionDefinition.isInvert ? ".neg." : ".";
+    return "wiredfurni.params.quantifier." + quantifierName;
   }
-  createAdvancedSections(e, t, r) {
-    let inputSourcesConf = e.inputSourcesConf;
-    let s = inputSourcesConf.amountFurniSelections > 0;
-    let o = inputSourcesConf.amountUserSelections > 0;
-    let d = e instanceof ConditionDefinition ? e : null;
-    let c = d != null && d.quantifierType !== QuantifierType.QUANTIFIER_NONE;
-    if (!(e.advancedMode && (s || o || c))) return;
-    let l = [];
-    if (c) {
-      let quantifierKey = this.getQuantifierKey(d);
+  createAdvancedSections(triggerable, defaultElement, wiredUIBuilder) {
+    let inputSourcesConf = triggerable.inputSourcesConf;
+    let hasFurniSelections = inputSourcesConf.amountFurniSelections > 0;
+    let hasUserSelections = inputSourcesConf.amountUserSelections > 0;
+    let conditionDefinition = triggerable instanceof ConditionDefinition ? triggerable : null;
+    let hasQuantifier =
+      conditionDefinition != null && conditionDefinition.quantifierType !== QuantifierType.QUANTIFIER_NONE;
+    if (!(triggerable.advancedMode && (hasFurniSelections || hasUserSelections || hasQuantifier))) return;
+    let sections = [];
+    if (hasQuantifier) {
+      let quantifierKey = this.getQuantifierKey(conditionDefinition);
       this._conditionQuantifierOptions = this._presetManager.createRadioGroup([
         new RadioButtonParam(0, "${" + quantifierKey + "0}"),
         new RadioButtonParam(1, "${" + quantifierKey + "1}"),
       ]);
-      l.push(
+      sections.push(
         this._presetManager.createSection(
           "${wiredfurni.params.quantifier_selection}",
           this._conditionQuantifierOptions,
         ),
       );
     }
-    if (s || o) {
-      this.createAdvancedInputSources(e, t);
+    if (hasFurniSelections || hasUserSelections) {
+      this.createAdvancedInputSources(triggerable, defaultElement);
     }
-    for (let b of this._advancedInputSourceSections ?? []) l.push(b);
-    if (l.length !== 0) {
+    for (let advancedSection of this._advancedInputSourceSections ?? []) sections.push(advancedSection);
+    if (sections.length !== 0) {
       this._advancedSettingsWrapperPreset = this._presetManager.createAdvancedSettingsWrapperPreset(
-        l,
-        t.advancedAlwaysVisible(),
+        sections,
+        defaultElement.advancedAlwaysVisible(),
       );
-      r.addElements(this._advancedSettingsWrapperPreset);
+      wiredUIBuilder.addElements(this._advancedSettingsWrapperPreset);
     }
   }
   createAdvancedInputSources(triggerable, defaultElement) {
     let inputSourcesConf = triggerable.inputSourcesConf;
-    let a = defaultElement.mergedSelections();
-    let s = [];
-    let o = [];
-    for (let d of a) {
-      s.push(d[0]);
-      o.push(d[1]);
+    let mergedSelections = defaultElement.mergedSelections();
+    let mergedFurniIndexes = [];
+    let mergedUserIndexes = [];
+    for (let mergedSelection of mergedSelections) {
+      mergedFurniIndexes.push(mergedSelection[0]);
+      mergedUserIndexes.push(mergedSelection[1]);
     }
     for (let i = 0; i < inputSourcesConf.amountFurniSelections; i++) {
-      if (s.includes(i)) continue;
+      if (mergedFurniIndexes.includes(i)) continue;
       let inputSourceControlPreset = this._presetManager.createInputSourceControlPreset(
         WiredInputSourcePicker.FURNI_SOURCE,
         i,
@@ -730,7 +739,7 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
       this._advancedInputSourceSections.push(inputSourceSection);
     }
     for (let i = 0; i < inputSourcesConf.amountUserSelections; i++) {
-      if (o.includes(i)) continue;
+      if (mergedUserIndexes.includes(i)) continue;
       let inputSourceControlPreset = this._presetManager.createInputSourceControlPreset(
         WiredInputSourcePicker.USER_SOURCE,
         i,
@@ -742,8 +751,8 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
       this._inputSourceControls.push(inputSourceControlPreset);
       this._advancedInputSourceSections.push(inputSourceSection);
     }
-    for (let i = 0; i < a.length; i++) {
-      let c = "${" + defaultElement.mergedSelectionTitle(i) + "}";
+    for (let i = 0; i < mergedSelections.length; i++) {
+      let title = "${" + defaultElement.mergedSelectionTitle(i) + "}";
       let inputSourceControlPreset = this._presetManager.createInputSourceControlPreset(
         WiredInputSourcePicker.MERGED_SOURCE,
         i,
@@ -752,11 +761,11 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
       this._inputSourceControls.push(inputSourceControlPreset);
       let inputSourceClaimOwner = this.findInputSourceClaimOwner(WiredInputSourcePicker.MERGED_SOURCE, i);
       if (inputSourceClaimOwner != null) {
-        inputSourceClaimOwner.attachInputSourceControl(c, inputSourceControlPreset);
+        inputSourceClaimOwner.attachInputSourceControl(title, inputSourceControlPreset);
       } else {
         this._advancedInputSourceSections.push(
           this._presetManager.createInputSourceSection(
-            c,
+            title,
             inputSourceControlPreset,
             defaultElement.mergedSourceOptions(i),
             defaultElement.hasCustomTypePicker(i),
@@ -765,20 +774,21 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
       }
     }
   }
-  findInputSourceClaimOwner(e, t) {
-    for (let r of this._inputSourceClaimOwners ?? [])
-      if (r.claimedBaseSourceType === e && r.claimedSourceId === t) return r;
+  findInputSourceClaimOwner(baseSourceType, sourceId) {
+    for (let claimOwner of this._inputSourceClaimOwners ?? [])
+      if (claimOwner.claimedBaseSourceType === baseSourceType && claimOwner.claimedSourceId === sourceId)
+        return claimOwner;
     return null;
   }
-  createFooter(e) {
+  createFooter(wiredUIBuilder) {
     this._footerPreset = this._presetManager.createFooterPreset(this.save, () => this.close());
-    e.addElements(this._footerPreset);
+    wiredUIBuilder.addElements(this._footerPreset);
   }
   fixQuantifierNames() {
     if (this._conditionQuantifierOptions == null) return;
-    let e = this._editing instanceof ConditionDefinition ? this._editing : null;
-    if (e == null) return;
-    let quantifierKey = this.getQuantifierKey(e);
+    let conditionDefinition = this._editing instanceof ConditionDefinition ? this._editing : null;
+    if (conditionDefinition == null) return;
+    let quantifierKey = this.getQuantifierKey(conditionDefinition);
     this._conditionQuantifierOptions.get(0).text = "${" + quantifierKey + "0}";
     this._conditionQuantifierOptions.get(1).text = "${" + quantifierKey + "1}";
   }
@@ -794,9 +804,9 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
       this._selectorOptionsPreset.get(0).selected = this._editing.isFilter;
       this._selectorOptionsPreset.get(1).selected = this._editing.isInvert;
     }
-    let e = this.resolveVariableElement(this._editedElement, this._editing);
-    if (e != null && this._roomEvents.wiredMenu.isEnabled && this._headerPreset != null) {
-      this._headerPreset.buttonVisible = e.initialVariableName.length > 0;
+    let variableElement = this.resolveVariableElement(this._editedElement, this._editing);
+    if (variableElement != null && this._roomEvents.wiredMenu.isEnabled && this._headerPreset != null) {
+      this._headerPreset.buttonVisible = variableElement.initialVariableName.length > 0;
     }
     if (hasHeaderSourceTypeSelector(this._editedElement) && this._headerPreset?.headerSourceTypeSelector != null) {
       this._headerPreset.headerSourceTypeSelector.select(this._editedElement.headerSourceType);
@@ -842,9 +852,9 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
       ? false
       : (this._variablesCallback != null &&
           this._roomEvents.variablesSynchronizer.removeListener(this._variablesCallback),
-        (this._variablesCallback = (r) => {
+        (this._variablesCallback = (variables) => {
           this._variablesCallback = null;
-          triggerable.wiredContext.roomVariablesList?.synchronize(r);
+          triggerable.wiredContext.roomVariablesList?.synchronize(variables);
           this.prepareForUpdate(triggerable);
         }),
         this._roomEvents.variablesSynchronizer.getAllVariables(this._variablesCallback, true, roomVariablesList.hash),
@@ -908,9 +918,9 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
   isEditing() {
     return this._editedElement != null && this._editing != null && this._frame != null;
   }
-  confirmCallback = __name((e, t) => {
-    e.dispose();
-    if (t.type === WindowEvent.WINDOW_EVENT_OK) {
+  confirmCallback = __name((alertWindow, event) => {
+    alertWindow.dispose();
+    if (event.type === WindowEvent.WINDOW_EVENT_OK) {
       this._changeConfirmed = true;
       if (this.isEditing()) {
         this.update();
@@ -926,12 +936,12 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
       this._editing.stuffIds2 = this.getStuffIds2();
     }
   }
-  createUpdateComposer(e) {
+  createUpdateComposer(wiredId) {
     let stuffIds = this.getStuffIds();
     let stuffIds2 = this.getStuffIds2();
     return this._editing instanceof TriggerDefinition
       ? new UpdateTriggerMessageComposer(
-          e,
+          wiredId,
           this.resolveIntParams(),
           this.resolveVariableIds(),
           this.resolveStringParam(),
@@ -942,7 +952,7 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
         )
       : this._editing instanceof ActionDefinition
         ? new UpdateActionMessageComposer(
-            e,
+            wiredId,
             this.resolveIntParams(),
             this.resolveVariableIds(),
             this.resolveStringParam(),
@@ -954,7 +964,7 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
           )
         : this._editing instanceof ConditionDefinition
           ? new UpdateConditionMessageComposer(
-              e,
+              wiredId,
               this.resolveIntParams(),
               this.resolveVariableIds(),
               this.resolveStringParam(),
@@ -966,7 +976,7 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
             )
           : this._editing instanceof AddonDefinition
             ? new UpdateAddonMessageComposer(
-                e,
+                wiredId,
                 this.resolveIntParams(),
                 this.resolveVariableIds(),
                 this.resolveStringParam(),
@@ -977,7 +987,7 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
               )
             : this._editing instanceof SelectorDefinition
               ? new UpdateSelectorMessageComposer(
-                  e,
+                  wiredId,
                   this.resolveIntParams(),
                   this.resolveVariableIds(),
                   this.resolveStringParam(),
@@ -989,7 +999,7 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
                   this.resolveUserSources(),
                 )
               : new UpdateVariableMessageComposer(
-                  e,
+                  wiredId,
                   this.resolveIntParams(),
                   this.resolveVariableIds(),
                   this.resolveStringParam(),
@@ -1008,9 +1018,11 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
     }
   }, "applySnapshot");
   viewVariableInMenu = __name(() => {
-    let e = this.resolveVariableElement(this._editedElement, this._editing);
-    if (!(e == null || e.initialVariableName.length === 0)) {
-      this._roomEvents.context.createLinkEvent(`wiredmenu/open/variable_overview/${e.initialVariableName}`);
+    let variableElement = this.resolveVariableElement(this._editedElement, this._editing);
+    if (!(variableElement == null || variableElement.initialVariableName.length === 0)) {
+      this._roomEvents.context.createLinkEvent(
+        `wiredmenu/open/variable_overview/${variableElement.initialVariableName}`,
+      );
     }
   }, "viewVariableInMenu");
   viewLogs = __name(() => {
@@ -1019,8 +1031,8 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
   openApiDocs = __name(() => {
     HabboWebTools.openWebPageAndMinimizeClient(this._roomEvents.getProperty("wired.api.docs.link"));
   }, "openApiDocs");
-  showWiredToast(e) {
-    this._roomEvents.notifications.addItem(e, NotificationType.WIRED, null, null, {
+  showWiredToast(message) {
+    this._roomEvents.notifications.addItem(message, NotificationType.WIRED, null, null, {
       [NotificationExtraDataKey.TIME_DISPLAY]: 2500,
     });
   }
@@ -1028,7 +1040,7 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
     return this._editedElement?.readIntParamsFromForm() ?? [];
   }
   resolveVariableIds() {
-    return (this._editedElement?.readVariableIdsFromForm() ?? []).map((e) => `${e}`);
+    return (this._editedElement?.readVariableIdsFromForm() ?? []).map((variableId) => `${variableId}`);
   }
   resolveStringParam() {
     return this._editedElement?.readStringParamFromForm() ?? "";
@@ -1068,13 +1080,13 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
       this._frame.updateButtonDisabledStates();
     }
   }
-  getElementName(e) {
-    let floorItemData = this._roomEvents.sessionDataManager.getFloorItemData(e);
-    return floorItemData == null ? `NAME: ${e}` : floorItemData.localizedName;
+  getElementName(stuffTypeId) {
+    let floorItemData = this._roomEvents.sessionDataManager.getFloorItemData(stuffTypeId);
+    return floorItemData == null ? `NAME: ${stuffTypeId}` : floorItemData.localizedName;
   }
-  isOwner(e) {
+  isOwner(furniId) {
     let model = this._roomEvents.roomEngine
-      .getRoomObject(this._roomEvents.roomId, e, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE)
+      .getRoomObject(this._roomEvents.roomId, furniId, RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE)
       ?.getModel();
     return (
       model != null &&
@@ -1087,16 +1099,19 @@ var UserDefinedRoomEventsCtrl = class UserDefinedRoomEventsCtrl {
   get useCache() {
     return true;
   }
-  inspectPickFurnisCaption(e) {
+  inspectPickFurnisCaption(label) {
     let localizationRaw = this._roomEvents.localization.getLocalizationRaw(
       UserDefinedRoomEventsCtrl.PICK_FURNIS_CAPTION_KEY,
     );
     let parameters = localizationRaw?._parameters;
     let listeners = localizationRaw?._listeners;
-    let s =
+    let parameterSnapshot =
       parameters instanceof globalThis.Map
         ? Object.fromEntries(
-            Array.from(parameters.entries()).map(([o, d]) => [o, { id: d?.id ?? null, value: d?.value ?? null }]),
+            Array.from(parameters.entries()).map(([key, parameter]) => [
+              key,
+              { id: parameter?.id ?? null, value: parameter?.value ?? null },
+            ]),
           )
         : null;
   }

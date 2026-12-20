@@ -1,21 +1,21 @@
-function installBrowserDesktopHost(i = {}) {
-  let browserDesktopHost = createBrowserDesktopHost(i);
+function installBrowserDesktopHost(options = {}) {
+  let browserDesktopHost = createBrowserDesktopHost(options);
   installAirDesktopHost(browserDesktopHost);
   return browserDesktopHost;
 }
 __name(installBrowserDesktopHost, "installBrowserDesktopHost");
-function createBrowserDesktopHost(i = {}) {
-  let browserFileBridge = new BrowserFileBridge(i);
-  let browserApplicationBridge = new BrowserApplicationBridge(i.reloadOnRestart !== false);
+function createBrowserDesktopHost(options = {}) {
+  let browserFileBridge = new BrowserFileBridge(options);
+  let browserApplicationBridge = new BrowserApplicationBridge(options.reloadOnRestart !== false);
   return {
     fileProxy: browserFileBridge,
     applicationBridge: browserApplicationBridge,
-    application: { versionNumber: i.versionNumber ?? null },
+    application: { versionNumber: options.versionNumber ?? null },
     requestBridge: {
-      postJsonRequest: __name((r) => {
+      postJsonRequest: __name((url) => {
         if (typeof window > "u") return false;
         try {
-          if (new URL(r, window.location.href).origin !== window.location.origin) return true;
+          if (new URL(url, window.location.href).origin !== window.location.origin) return true;
         } catch {}
         return false;
       }, "postJsonRequest"),

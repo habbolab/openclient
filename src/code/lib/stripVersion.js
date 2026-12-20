@@ -1,5 +1,5 @@
-function stripVersion(i, e) {
-  return e ? i.replace("#version 300 es", "") : i;
+function stripVersion(source, shouldStrip) {
+  return shouldStrip ? source.replace("#version 300 es", "") : source;
 }
 var initStripVersion = __esm(() => {
   "use strict";

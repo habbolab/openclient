@@ -52,14 +52,14 @@ var CipherSuites = class CipherSuites {
     [CipherSuites.TLS_RSA_WITH_AES_128_CBC_SHA, new CipherSuites(BulkCiphers.AES_128, MACs.SHA1, KeyExchanges.RSA)],
     [CipherSuites.TLS_RSA_WITH_AES_256_CBC_SHA, new CipherSuites(BulkCiphers.AES_256, MACs.SHA1, KeyExchanges.RSA)],
   ]);
-  static getBulkCipher(e) {
-    return CipherSuites.getProp(e).cipher;
+  static getBulkCipher(suite) {
+    return CipherSuites.getProp(suite).cipher;
   }
-  static getMac(e) {
-    return CipherSuites.getProp(e).hash;
+  static getMac(suite) {
+    return CipherSuites.getProp(suite).hash;
   }
-  static getKeyExchange(e) {
-    return CipherSuites.getProp(e).key;
+  static getKeyExchange(suite) {
+    return CipherSuites.getProp(suite).key;
   }
   static getDefaultSuites() {
     return [
@@ -71,9 +71,9 @@ var CipherSuites = class CipherSuites {
       CipherSuites.TLS_RSA_WITH_DES_CBC_SHA,
     ];
   }
-  static getProp(e) {
-    let t = CipherSuites._props.get(e);
-    if (t == null) throw new Error(`Unknown cipher ${e.toString(16)}`);
-    return t;
+  static getProp(suite) {
+    let props = CipherSuites._props.get(suite);
+    if (props == null) throw new Error(`Unknown cipher ${suite.toString(16)}`);
+    return props;
   }
 };

@@ -21,9 +21,9 @@ var HasVariable = class HasVariable extends DefaultConditionType {
     return [this._picker.finalizeSelection];
   }
   onEditStart(triggerable) {
-    let t = triggerable.variableIds[0];
+    let variableId = triggerable.variableIds[0];
     this._variableTarget = triggerable.intParams[0];
-    this._picker.init(triggerable.wiredContext.roomVariablesList, t, this._variableTarget);
+    this._picker.init(triggerable.wiredContext.roomVariablesList, variableId, this._variableTarget);
   }
   onEditInitialized() {
     this._section1.getSourceTypeSelector().select(this._variableTarget);

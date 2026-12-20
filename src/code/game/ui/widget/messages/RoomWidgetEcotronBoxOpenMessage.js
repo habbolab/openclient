@@ -4,8 +4,8 @@ var RoomWidgetEcotronBoxOpenMessage = class extends RoomWidgetMessage {
   }
   static OPEN_ECOTRONBOX = "RWEBOM_OPEN_ECOTRONBOX";
   _objectId;
-  constructor(e, objectId) {
-    super(e);
+  constructor(type, objectId) {
+    super(type);
     this._objectId = objectId;
   }
   get objectId() {

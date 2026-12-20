@@ -21,7 +21,7 @@ var SourceTypePicker = class {
   get disposed() {
     return this._disposed;
   }
-  initialize(e, t) {
+  initialize(sourceTypes, activeSourceType) {
     if (this._activeOption != null) {
       this._activeOption.deactivate();
       this._activeOption = null;
@@ -32,35 +32,35 @@ var SourceTypePicker = class {
     this.marginRight.color = 4280427042;
     let sourceOptionsList = this.sourceOptionsList;
     sourceOptionsList.removeListItems();
-    for (let a of e) {
-      let s;
-      if (this._options.hasKey(a)) {
-        s = this._options.getValue(a);
+    for (let sourceType of sourceTypes) {
+      let option;
+      if (this._options.hasKey(sourceType)) {
+        option = this._options.getValue(sourceType);
       } else {
-        s = new SourceTypeOption(this, this._optionItemTemplate.clone(), a);
-        this._options.add(a, s);
+        option = new SourceTypeOption(this, this._optionItemTemplate.clone(), sourceType);
+        this._options.add(sourceType, option);
       }
       if (this._firstOption == null) {
-        this._firstOption = s;
+        this._firstOption = option;
       }
-      this._lastOption = s;
-      sourceOptionsList.addListItem(s.container);
-      if (a === t) {
-        this._activeOption = s;
+      this._lastOption = option;
+      sourceOptionsList.addListItem(option.container);
+      if (sourceType === activeSourceType) {
+        this._activeOption = option;
       }
     }
     if (this._activeOption != null) {
       this._activeOption.activate();
     } else {
-      if (e.length > 0) {
-        this.onClick(this._options.getValue(e[0]));
+      if (sourceTypes.length > 0) {
+        this.onClick(this._options.getValue(sourceTypes[0]));
       }
     }
   }
-  select(e) {
-    for (let t of this._options.getValues())
-      if (e === t.option) {
-        this.onClick(t);
+  select(sourceType) {
+    for (let option of this._options.getValues())
+      if (sourceType === option.option) {
+        this.onClick(option);
       }
   }
   colorHasUpdated(sourceTypeOption) {
@@ -71,14 +71,14 @@ var SourceTypePicker = class {
       this.marginRight.color = 4278190080 | sourceTypeOption.backgroundColor();
     }
   }
-  set disabled(e) {
-    let t = e ? 0.5 : 1;
-    this.marginLeft.blend = t;
-    this.marginRight.blend = t;
-    for (let r of this._options.getValues()) r.disabled = e;
+  set disabled(disabled) {
+    let blend = disabled ? 0.5 : 1;
+    this.marginLeft.blend = blend;
+    this.marginRight.blend = blend;
+    for (let option of this._options.getValues()) option.disabled = disabled;
   }
-  set visible(e) {
-    this._container.visible = e;
+  set visible(visible) {
+    this._container.visible = visible;
   }
   onClick(activeOption) {
     if (activeOption !== this._activeOption) {
@@ -98,7 +98,7 @@ var SourceTypePicker = class {
       this._disposed = true;
       this._optionItemTemplate?.dispose();
       this._optionItemTemplate = null;
-      for (let e of this._options.getValues()) e.dispose();
+      for (let option of this._options.getValues()) option.dispose();
       this._options.dispose();
       this._messageListener = null;
       this._container = null;

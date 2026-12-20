@@ -1,6 +1,6 @@
-function collectAssetNames(i) {
-  let e = new Set();
-  for (let t of i) e.add(t.name);
-  return e;
+function collectAssetNames(assets) {
+  let names = new Set();
+  for (let asset of assets) names.add(asset.name);
+  return names;
 }
 __name(collectAssetNames, "collectAssetNames");

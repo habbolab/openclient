@@ -1,18 +1,18 @@
-function getUboData(i, e) {
-  if (!e.ACTIVE_UNIFORM_BLOCKS) return {};
-  let t = {};
-  let programParameter = e.getProgramParameter(i, e.ACTIVE_UNIFORM_BLOCKS);
-  for (let a = 0; a < programParameter; a++) {
-    let activeUniformBlockName = e.getActiveUniformBlockName(i, a);
-    let uniformBlockIndex = e.getUniformBlockIndex(i, activeUniformBlockName);
-    let activeUniformBlockParameter = e.getActiveUniformBlockParameter(i, a, e.UNIFORM_BLOCK_DATA_SIZE);
-    t[activeUniformBlockName] = {
+function getUboData(program, gl) {
+  if (!gl.ACTIVE_UNIFORM_BLOCKS) return {};
+  let uboData = {};
+  let programParameter = gl.getProgramParameter(program, gl.ACTIVE_UNIFORM_BLOCKS);
+  for (let i = 0; i < programParameter; i++) {
+    let activeUniformBlockName = gl.getActiveUniformBlockName(program, i);
+    let uniformBlockIndex = gl.getUniformBlockIndex(program, activeUniformBlockName);
+    let activeUniformBlockParameter = gl.getActiveUniformBlockParameter(program, i, gl.UNIFORM_BLOCK_DATA_SIZE);
+    uboData[activeUniformBlockName] = {
       name: activeUniformBlockName,
       index: uniformBlockIndex,
       size: activeUniformBlockParameter,
     };
   }
-  return t;
+  return uboData;
 }
 var initGetUboData = __esm(() => {
   "use strict";

@@ -1,80 +1,80 @@
-function isNewline(i) {
-  return typeof i != "string" ? false : newlines.has(i.charCodeAt(0));
+function isNewline(char) {
+  return typeof char != "string" ? false : newlines.has(char.charCodeAt(0));
 }
-function isBreakingSpace(i, e) {
-  return typeof i != "string" ? false : breakingSpaces.has(i.charCodeAt(0));
+function isBreakingSpace(char, nextChar) {
+  return typeof char != "string" ? false : breakingSpaces.has(char.charCodeAt(0));
 }
-function isBreakAfterChar(i) {
-  return typeof i != "string" ? false : breakAfterChars.has(i.charCodeAt(0));
+function isBreakAfterChar(char) {
+  return typeof char != "string" ? false : breakAfterChars.has(char.charCodeAt(0));
 }
-function collapseSpaces(i) {
-  return i === "normal" || i === "pre-line";
+function collapseSpaces(whiteSpace) {
+  return whiteSpace === "normal" || whiteSpace === "pre-line";
 }
-function collapseNewlines(i) {
-  return i === "normal";
+function collapseNewlines(whiteSpace) {
+  return whiteSpace === "normal";
 }
-function trimRight(i) {
-  if (typeof i != "string") return "";
-  let e = i.length - 1;
-  for (; e >= 0 && isBreakingSpace(i[e]);) e--;
-  return e < i.length - 1 ? i.slice(0, e + 1) : i;
+function trimRight(text) {
+  if (typeof text != "string") return "";
+  let end = text.length - 1;
+  for (; end >= 0 && isBreakingSpace(text[end]);) end--;
+  return end < text.length - 1 ? text.slice(0, end + 1) : text;
 }
-function tokenize(i) {
-  let e = [];
-  let t = [];
-  if (typeof i != "string") return e;
-  for (let r = 0; r < i.length; r++) {
-    let a = i[r];
-    let s = i[r + 1];
-    if (isBreakingSpace(a, s) || isNewline(a)) {
-      if (t.length > 0) {
-        e.push(t.join(""));
-        t.length = 0;
+function tokenize(text) {
+  let tokens = [];
+  let word = [];
+  if (typeof text != "string") return tokens;
+  for (let index = 0; index < text.length; index++) {
+    let char = text[index];
+    let nextChar = text[index + 1];
+    if (isBreakingSpace(char, nextChar) || isNewline(char)) {
+      if (word.length > 0) {
+        tokens.push(word.join(""));
+        word.length = 0;
       }
       if (
-        a === "\r" &&
-        s ===
+        char === "\r" &&
+        nextChar ===
           `
 `
       ) {
-        e.push(`\r
+        tokens.push(`\r
 `);
-        r++;
+        index++;
       } else {
-        e.push(a);
+        tokens.push(char);
       }
       continue;
     }
-    t.push(a);
-    if (isBreakAfterChar(a) && s && !isBreakingSpace(s) && !isNewline(s)) {
-      e.push(t.join(""));
-      t.length = 0;
+    word.push(char);
+    if (isBreakAfterChar(char) && nextChar && !isBreakingSpace(nextChar) && !isNewline(nextChar)) {
+      tokens.push(word.join(""));
+      word.length = 0;
     }
   }
-  if (t.length > 0) {
-    e.push(t.join(""));
+  if (word.length > 0) {
+    tokens.push(word.join(""));
   }
-  return e;
+  return tokens;
 }
-function getCharacterGroups(i, e, t, r) {
-  let a = t(i);
-  let s = [];
-  for (let o = 0; o < a.length; o++) {
-    let d = a[o];
-    let c = d;
-    let f = 1;
-    for (; a[o + f];) {
-      let l = a[o + f];
-      if (!r(c, l, i, o, e)) {
-        d += l;
-        c = l;
-        f++;
+function getCharacterGroups(text, e, splitText, shouldBreak) {
+  let characters = splitText(text);
+  let groups = [];
+  for (let index = 0; index < characters.length; index++) {
+    let group = characters[index];
+    let previous = group;
+    let offset = 1;
+    for (; characters[index + offset];) {
+      let next = characters[index + offset];
+      if (!shouldBreak(previous, next, text, index, e)) {
+        group += next;
+        previous = next;
+        offset++;
       } else break;
     }
-    o += f - 1;
-    s.push(d);
+    index += offset - 1;
+    groups.push(group);
   }
-  return s;
+  return groups;
 }
 var newlineCodes;
 var newlines;

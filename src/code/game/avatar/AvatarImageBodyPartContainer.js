@@ -45,9 +45,9 @@ var AvatarImageBodyPartContainer = class {
     return this._nativeTexture;
   }
   get regPoint() {
-    let e = (this._regPoint ?? new FlashPoint()).clone();
-    e.offset(this._offset.x, this._offset.y);
-    return e;
+    let point = (this._regPoint ?? new FlashPoint()).clone();
+    point.offset(this._offset.x, this._offset.y);
+    return point;
   }
   set offset(offset) {
     this._offset = offset;

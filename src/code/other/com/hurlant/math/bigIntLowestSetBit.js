@@ -1,11 +1,11 @@
-function bigIntLowestSetBit(i) {
-  let e = 0;
-  let t = i;
-  for (; (t & 1n) === 0n;) {
-    t >>= 1n;
-    e++;
+function bigIntLowestSetBit(value) {
+  let index = 0;
+  let remaining = value;
+  for (; (remaining & 1n) === 0n;) {
+    remaining >>= 1n;
+    index++;
   }
-  return e;
+  return index;
 }
 __name(bigIntLowestSetBit, "bigIntLowestSetBit");
 bigIntSetFunctionName(bigIntLowestSetBit, "bigIntLowestSetBit");

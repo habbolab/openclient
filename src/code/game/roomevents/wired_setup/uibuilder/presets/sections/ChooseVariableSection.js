@@ -5,17 +5,17 @@ var ChooseVariableSection = class extends AbstractSectionPreset {
   _picker;
   _claimedSourceId = -1;
   _variableTarget = 0;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(claimedSourceId, t, r, a, s = null) {
+  setupPreset(claimedSourceId, t, r, a, title = null) {
     this._claimedSourceId = claimedSourceId;
-    let o = null;
+    let sectionParam = null;
     if (t != null) {
-      o = new SectionParam(new SourceTypeSelectorParam(t, this));
+      sectionParam = new SectionParam(new SourceTypeSelectorParam(t, this));
     }
     this._picker = this._presetManager.createVariablePicker(r, a);
-    this.initializeSection(s ?? this.l("variables.variable_selection"), this._picker, o);
+    this.initializeSection(title ?? this.l("variables.variable_selection"), this._picker, sectionParam);
   }
   init(unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1, t, variableTarget) {
     this._picker.init(

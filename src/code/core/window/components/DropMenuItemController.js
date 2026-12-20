@@ -3,10 +3,10 @@ var DropMenuItemController = class extends ButtonController {
     __name(this, "DropMenuItemController");
   }
   get menu() {
-    let e = this.parent;
-    for (; e !== null;) {
-      if (isDropMenuWindowLike(e)) return e;
-      e = e.parent;
+    let ancestor = this.parent;
+    for (; ancestor !== null;) {
+      if (isDropMenuWindowLike(ancestor)) return ancestor;
+      ancestor = ancestor.parent;
     }
     return null;
   }

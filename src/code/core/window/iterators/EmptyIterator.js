@@ -6,17 +6,17 @@ var EmptyIterator = class EmptyIterator extends FlashProxy {
   get length() {
     return 0;
   }
-  indexOf(e) {
+  indexOf(item) {
     return -1;
   }
-  getProperty(e) {
+  getProperty(index) {
     return null;
   }
-  setProperty(e, t) {}
-  nextNameIndex(e) {
+  setProperty(index, value) {}
+  nextNameIndex(index) {
     return 0;
   }
-  nextValue(e) {
+  nextValue(index) {
     return null;
   }
 };

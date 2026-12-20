@@ -21,14 +21,14 @@ var StartPanelCtrl = class {
       this._main = null;
     }
   }
-  userSelected(userId, t) {
+  userSelected(userId, userName) {
     if (this._frame == null) return;
     this._userId = userId;
     this._frame.findChildByName("userinfo_but")?.enable();
     let childByName = this._frame.findChildByName("userinfo_but")?.findChildByName("offence_name");
     if (childByName != null) {
       childByName.textColor = 0;
-      childByName.caption = `User info: ${t}`;
+      childByName.caption = `User info: ${userName}`;
     }
   }
   guestRoomEntered(roomEntryInfoMessageParser) {
@@ -55,20 +55,20 @@ var StartPanelCtrl = class {
       let childByName = this._frame.findChildByName("room_tool_but");
       let childByName2 = this._frame.findChildByName("chatlog_but");
       let childByName3 = this._frame.findChildByName("ticket_queue_but");
-      let a = this._frame.findChildByName("userinfo_but");
+      let userInfoButton = this._frame.findChildByName("userinfo_but");
       childByName?.addEventListener(WindowMouseEvent.CLICK, this.onRoomToolButton);
       childByName2?.addEventListener(WindowMouseEvent.CLICK, this.onChatlogButton);
       childByName3?.addEventListener(WindowMouseEvent.CLICK, this.onTicketQueueButton);
-      a?.addEventListener(WindowMouseEvent.CLICK, this.onUserinfoButton);
+      userInfoButton?.addEventListener(WindowMouseEvent.CLICK, this.onUserinfoButton);
       childByName?.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
       childByName2?.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
       childByName3?.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
-      a?.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
+      userInfoButton?.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
       childByName?.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
       childByName2?.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
       childByName3?.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
-      a?.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
-      a?.disable();
+      userInfoButton?.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
+      userInfoButton?.disable();
       childByName?.disable();
       childByName2?.disable();
       if (!this._main.initMsg?.cfhPermission) {
@@ -77,8 +77,8 @@ var StartPanelCtrl = class {
       if (!this._main.initMsg?.chatlogsPermission) {
         childByName2?.disable();
       }
-      for (let s of ["userinfo_but", "room_tool_but", "chatlog_but"]) {
-        let childByName = this._frame.findChildByName(s)?.findChildByName("offence_name");
+      for (let buttonName of ["userinfo_but", "room_tool_but", "chatlog_but"]) {
+        let childByName = this._frame.findChildByName(buttonName)?.findChildByName("offence_name");
         if (childByName != null) {
           childByName.textColor = 6710886;
         }
@@ -95,24 +95,24 @@ var StartPanelCtrl = class {
       }
     }
   }
-  onMouseOver = __name((e) => {
-    let window = e.window;
+  onMouseOver = __name((event) => {
+    let window = event.window;
     if (!(window == null || !window.isEnabled())) {
       if (window.findChildByName("mouseover")) {
         window.findChildByName("mouseover").visible = true;
       }
     }
   }, "onMouseOver");
-  onMouseOut = __name((e) => {
-    let window = e.window;
+  onMouseOut = __name((event) => {
+    let window = event.window;
     if (window != null && window.findChildByName("mouseover")) {
       window.findChildByName("mouseover").visible = false;
     }
   }, "onMouseOut");
-  onRoomToolButton = __name((e) => {
+  onRoomToolButton = __name((event) => {
     this._main.windowTracker.show(new RoomToolCtrl(this._main, this._roomId), this._frame, false, false, true);
   }, "onRoomToolButton");
-  onChatlogButton = __name((e) => {
+  onChatlogButton = __name((event) => {
     this._main.windowTracker.show(
       new ChatlogCtrl(
         new GetRoomChatlogMessageComposer(this._isGuestRoom ? 0 : 1, this._roomId),
@@ -126,10 +126,10 @@ var StartPanelCtrl = class {
       true,
     );
   }, "onChatlogButton");
-  onUserinfoButton = __name((e) => {
+  onUserinfoButton = __name((event) => {
     this._main.windowTracker.show(new UserInfoFrameCtrl(this._main, this._userId), this._frame, false, false, true);
   }, "onUserinfoButton");
-  onTicketQueueButton = __name((e) => {
+  onTicketQueueButton = __name((event) => {
     this._main.issueManager.init();
   }, "onTicketQueueButton");
 };

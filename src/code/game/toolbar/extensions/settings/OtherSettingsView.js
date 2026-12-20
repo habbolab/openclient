@@ -68,8 +68,8 @@ var OtherSettingsView = class {
     }
     this._r45bfdf35620222 = this._window.findChildByName("keyboard_layout");
     this._r45bfdf35620222.populate(
-      ["qwerty", "azerty", "qwertz"].map((u) =>
-        this.localize("memenu.settings.other.keyboard_layout." + u, u.toUpperCase()),
+      ["qwerty", "azerty", "qwertz"].map((layout) =>
+        this.localize("memenu.settings.other.keyboard_layout." + layout, layout.toUpperCase()),
       ),
     );
     this._r45bfdf35620222.selection = this._toolbar.sessionDataManager?.keyboardLayout ?? 0;
@@ -87,20 +87,21 @@ var OtherSettingsView = class {
         this._toolbar.sessionDataManager?.isRoomCameraFollowDisabled ?? false;
     }
     let boolean2 = this._toolbar.getBoolean("sms.identity.verification.enabled");
-    let d =
+    let phoneVerified =
       this._toolbar.getInteger("phone.verification.status", PhoneNumberVerificationStatusEnum.NON_EXISTING) ===
       PhoneNumberVerificationStatusEnum.VERIFIED;
-    let c =
+    let phoneCollectionNeverAgain =
       this._toolbar.getInteger("phone.collection.status", PhoneNumberCollectStateEnum.NON_EXISTING) ===
       PhoneNumberCollectStateEnum.NEVER_AGAIN;
     let boolean3 = this._toolbar.getBoolean("sms.identity.verification.button.enabled");
-    let l =
+    let phoneCollectionNonExisting =
       this._toolbar.getInteger("phone.collection.status", PhoneNumberCollectStateEnum.NON_EXISTING) ===
       PhoneNumberCollectStateEnum.NON_EXISTING;
-    let b = boolean2 && !d && (c || (boolean3 && l));
-    let _ = this._window.findChildByName("btn_reset_phone_number_collection");
-    if (_ != null) {
-      _.visible = b;
+    let showResetButton =
+      boolean2 && !phoneVerified && (phoneCollectionNeverAgain || (boolean3 && phoneCollectionNonExisting));
+    let resetButton = this._window.findChildByName("btn_reset_phone_number_collection");
+    if (resetButton != null) {
+      resetButton.visible = showResetButton;
     }
     this.updateSettingsLayout();
   }
@@ -129,23 +130,23 @@ var OtherSettingsView = class {
     let childByName = this._window.findChildByName("other_settings_options");
     let childByName2 = this._window.findChildByName("back_btn");
     if (childByName == null || childByName2 == null) return;
-    let r = childByName.bottom + 12;
-    this._window.height = r + childByName2.height + 12;
-    childByName2.y = r;
+    let buttonY = childByName.bottom + 12;
+    this._window.height = buttonY + childByName2.height + 12;
+    childByName2.y = buttonY;
   }
-  localize(e, t) {
-    return this._toolbar?.localization?.getLocalization(e, t) ?? t;
+  localize(key, defaultValue) {
+    return this._toolbar?.localization?.getLocalization(key, defaultValue) ?? defaultValue;
   }
-  onOnlineIndicatorPreferenceChanged = __name((e) => {
+  onOnlineIndicatorPreferenceChanged = __name((event) => {
     let selection = this._onlineIndicatorDropMenu?.selection ?? -1;
     if (!(selection < OnlineIndicatorPreferenceEnum.EVERYONE)) {
       this._toolbar?.messenger?.setOnlineIndicatorPreference(selection);
       this._toolbar?.connection?.send(new SetOnlineIndicatorPreferenceMessageComposer(selection));
     }
   }, "onOnlineIndicatorPreferenceChanged");
-  onButtonClicked = __name((e, t) => {
-    if (!(e.type !== WindowMouseEvent.CLICK || this._toolbar == null || this._window == null))
-      switch (t.name) {
+  onButtonClicked = __name((event, target) => {
+    if (!(event.type !== WindowMouseEvent.CLICK || this._toolbar == null || this._window == null))
+      switch (target.name) {
         case "back_btn":
           this.dispose();
           break;
@@ -159,7 +160,7 @@ var OtherSettingsView = class {
           }
           break;
         case "collapse_avatar_actions_checkbox":
-          avatarContextMenuSettings.collapsed = this._window.findChildByName(t.name)?.isSelected ?? false;
+          avatarContextMenuSettings.collapsed = this._window.findChildByName(target.name)?.isSelected ?? false;
           break;
         case "disable_room_camera_follow_checkbox": {
           if (this._toolbar.roomEngine?._rcd3705bdcee63e) {

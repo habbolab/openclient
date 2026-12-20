@@ -2,9 +2,9 @@ var Transform = class {
   static {
     __name(this, "Transform");
   }
-  constructor({ matrix: e, observer } = {}) {
+  constructor({ matrix, observer } = {}) {
     this.dirty = true;
-    this._matrix = e ?? new Matrix();
+    this._matrix = matrix ?? new Matrix();
     this.observer = observer;
     this.position = new ObservablePoint(this, 0, 0);
     this.scale = new ObservablePoint(this, 1, 1);
@@ -29,9 +29,9 @@ var Transform = class {
     }
     return matrix;
   }
-  _onUpdate(e) {
+  _onUpdate(point) {
     this.dirty = true;
-    if (e === this.skew) {
+    if (point === this.skew) {
       this.updateSkew();
     }
     this.observer?._onUpdate(this);
@@ -46,8 +46,8 @@ var Transform = class {
   toString() {
     return `[pixi.js/math:Transform position=(${this.position.x}, ${this.position.y}) rotation=${this.rotation} scale=(${this.scale.x}, ${this.scale.y}) skew=(${this.skew.x}, ${this.skew.y}) ]`;
   }
-  setFromMatrix(e) {
-    e.decompose(this);
+  setFromMatrix(matrix) {
+    matrix.decompose(this);
     this.dirty = true;
   }
   get rotation() {

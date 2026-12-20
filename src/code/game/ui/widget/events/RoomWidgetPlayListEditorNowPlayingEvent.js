@@ -1,7 +1,7 @@
 var RoomWidgetPlayListEditorNowPlayingEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, r, position, priority, o = false, d = false) {
-    super(t, o, d);
-    this.id = r;
+  constructor(type, id, position, priority, bubbles = false, cancelable = false) {
+    super(type, bubbles, cancelable);
+    this.id = id;
     this.position = position;
     this.priority = priority;
   }

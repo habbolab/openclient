@@ -1,11 +1,11 @@
 var BotsModel = class {
-  constructor(controller, t, communication, assets, roomEngine, o) {
+  constructor(controller, windowManager, communication, assets, roomEngine, avatarRenderer) {
     this._controller = controller;
     this._communication = communication;
     this._assets = assets;
     this._roomEngine = roomEngine;
     this._roomEngine?.events.addEventListener?.(RoomEngineObjectEvent.PLACED, this.onObjectPlaced);
-    this._view = new BotsView(this, t, this._assets, this._roomEngine, o);
+    this._view = new BotsView(this, windowManager, this._assets, this._roomEngine, avatarRenderer);
   }
   static {
     __name(this, "BotsModel");
@@ -51,8 +51,8 @@ var BotsModel = class {
   requestInitialization() {
     this.requestInventory();
   }
-  categorySwitch(e) {
-    if (e === InventoryCategory.BOTS && this._controller?.isVisible) {
+  categorySwitch(categoryId) {
+    if (categoryId === InventoryCategory.BOTS && this._controller?.isVisible) {
       this._controller.events.dispatchEvent?.(
         new FlashEvent(HabboInventoryTrackingEvent.HABBO_INVENTORY_TRACKING_EVENT_BOTS),
       );
@@ -66,12 +66,12 @@ var BotsModel = class {
       this.resetUnseenItems();
     }
   }
-  subCategorySwitch(e) {}
+  subCategorySwitch(subCategoryId) {}
   updateView() {
     this._view?.update();
   }
-  selectItemById(e) {
-    this._view?.selectById(Number.parseInt(e, 10));
+  selectItemById(itemId) {
+    this._view?.selectById(Number.parseInt(itemId, 10));
   }
   requestInventory() {
     this._communication?.connection.send(new GetBotInventoryComposer());
@@ -99,20 +99,20 @@ var BotsModel = class {
         }
       }
   }
-  removeItem(e) {
-    this._items.remove(e);
-    this._view?.removeItem(e);
+  removeItem(botId) {
+    this._items.remove(botId);
+    this._view?.removeItem(botId);
     this._view?.updateState();
   }
-  placeItemToRoom(e, t = false) {
-    let itemById = this.getItemById(e);
+  placeItemToRoom(botId, t = false) {
+    let itemById = this.getItemById(botId);
     if (itemById == null || !this._controller?.roomSession?.areBotsAllowed) return false;
     if (this._controller.roomSession.isRoomOwner) {
-      let a = itemById.id * -1;
+      let objectId = itemById.id * -1;
       this._isPlacing =
         this._roomEngine?.initializeRoomObjectInsert(
           RoomObjectPlacementSource.INVENTORY,
-          a,
+          objectId,
           RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
           RoomObjectTypeEnum.OBJECT_TYPE_RENTABLE_BOT,
           itemById.figure,
@@ -130,14 +130,14 @@ var BotsModel = class {
     this._controller?.updateUnseenItemCounts();
     this._view?.update();
   }
-  isUnseen(e) {
-    return this._controller?.unseenItemTracker.isUnseen(UnseenItemCategoryEnum.BOT, e) ?? false;
+  isUnseen(botId) {
+    return this._controller?.unseenItemTracker.isUnseen(UnseenItemCategoryEnum.BOT, botId) ?? false;
   }
-  getItemById(e) {
-    return this._items.getValues().find((t) => t.id === e) ?? null;
+  getItemById(botId) {
+    return this._items.getValues().find((bot) => bot.id === botId) ?? null;
   }
-  onObjectPlaced = __name((e) => {
-    if (e instanceof FlashEvent && this._isPlacing && e.type === RoomEngineObjectEvent.PLACED) {
+  onObjectPlaced = __name((event) => {
+    if (event instanceof FlashEvent && this._isPlacing && event.type === RoomEngineObjectEvent.PLACED) {
       this._controller?.showView();
       this._isPlacing = false;
     }

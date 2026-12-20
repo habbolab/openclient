@@ -20,7 +20,7 @@ var PlaceholderWidget = class extends RoomWidgetBase {
   unregisterUpdateEvents(eventDispatcher) {
     eventDispatcher?.removeEventListener?.(RoomWidgetShowPlaceholderEvent.SHOW_PLACEHOLDER, this.onShowEvent);
   }
-  onShowEvent = __name((e) => {
+  onShowEvent = __name((event) => {
     this.showInterface();
   }, "onShowEvent");
   showInterface() {

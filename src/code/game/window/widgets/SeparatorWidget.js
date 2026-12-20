@@ -66,11 +66,11 @@ var SeparatorWidget = class SeparatorWidget {
   get properties() {
     return this._disposed ? [] : [SeparatorWidget.VERTICAL_DEFAULT.withValue(this._vertical)];
   }
-  set properties(e) {
+  set properties(properties) {
     if (!this._disposed)
-      for (let t of e)
-        if (t.key === SeparatorWidget.VERTICAL_KEY) {
-          this.vertical = !!t.value;
+      for (let property of properties)
+        if (property.key === SeparatorWidget.VERTICAL_KEY) {
+          this.vertical = !!property.value;
         }
   }
   get vertical() {
@@ -101,24 +101,24 @@ var SeparatorWidget = class SeparatorWidget {
     );
     let content = assetByName?.content;
     if (assetByName != null && content != null) {
-      let r = this._vertical
+      let position = this._vertical
         ? new FlashPoint(Math.trunc(this._canvas.width / 2) - 1, 0)
         : new FlashPoint(0, Math.trunc(this._canvas.height / 2) - 1);
       if (this._vertical)
-        for (; r.y < this._canvas.height;) {
-          this._canvasBitmap.copyPixels(content, assetByName.rectangle, r);
-          r.y += assetByName.rectangle.height;
+        for (; position.y < this._canvas.height;) {
+          this._canvasBitmap.copyPixels(content, assetByName.rectangle, position);
+          position.y += assetByName.rectangle.height;
         }
       else
-        for (; r.x < this._canvas.width;) {
-          this._canvasBitmap.copyPixels(content, assetByName.rectangle, r);
-          r.x += assetByName.rectangle.width;
+        for (; position.x < this._canvas.width;) {
+          this._canvasBitmap.copyPixels(content, assetByName.rectangle, position);
+          position.x += assetByName.rectangle.width;
         }
     }
     for (let i = 0; i < this._children.numChildren; i++) {
-      let a = this._children.getChildAt(i);
-      if (a != null && a.visible) {
-        this._canvasBitmap.fillRect(a.rectangle, 0);
+      let child = this._children.getChildAt(i);
+      if (child != null && child.visible) {
+        this._canvasBitmap.fillRect(child.rectangle, 0);
       }
     }
     this._canvasBitmap.unlock();

@@ -10,10 +10,16 @@ var WindowMouseOperator = class {
   _delta;
   _flags;
   _disposed = false;
-  handler = __name((...e) => {
-    let t = e[0];
-    if (!(!this._working || t == null || this._window === null || this._widgetRoot === null || this._mouse === null)) {
-      if (t.type === FlashEvent.ENTER_FRAME) {
+  handler = __name((...args) => {
+    let event = args[0];
+    if (!(
+      !this._working ||
+      event == null ||
+      this._window === null ||
+      this._widgetRoot === null ||
+      this._mouse === null
+    )) {
+      if (event.type === FlashEvent.ENTER_FRAME) {
         if (this._window.disposed) {
           this.end(this._window);
         } else {
@@ -25,12 +31,12 @@ var WindowMouseOperator = class {
         }
         return;
       }
-      if (t instanceof FlashMouseEvent && t.type === FlashMouseEvent.MOUSE_UP) {
+      if (event instanceof FlashMouseEvent && event.type === FlashMouseEvent.MOUSE_UP) {
         this.end(this._window);
       }
     }
   }, "handler");
-  clientWindowDestroyed = __name((...e) => {
+  clientWindowDestroyed = __name((...args) => {
     if (this._window !== null) {
       this.end(this._window);
     }
@@ -90,17 +96,17 @@ var WindowMouseOperator = class {
     }
     return window;
   }
-  operate(e, t) {
+  operate(mouseX, mouseY) {
     if (!(this._mouse === null || this._delta === null || this._offset === null || this._window === null)) {
-      this._mouse.x = e;
-      this._mouse.y = t;
+      this._mouse.x = mouseX;
+      this._mouse.y = mouseY;
       this.getMousePositionRelativeTo(this._window, this._mouse, this._delta);
       this._window.offset(this._delta.x - this._offset.x, this._delta.y - this._offset.y);
     }
   }
-  getMousePositionRelativeTo(windowModel, t, r) {
-    windowModel.getGlobalPosition(r);
-    r.x = t.x - r.x;
-    r.y = t.y - r.y;
+  getMousePositionRelativeTo(windowModel, mouse, position) {
+    windowModel.getGlobalPosition(position);
+    position.x = mouse.x - position.x;
+    position.y = mouse.y - position.y;
   }
 };

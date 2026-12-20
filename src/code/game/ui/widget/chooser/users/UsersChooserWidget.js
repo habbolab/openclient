@@ -35,14 +35,14 @@ var UsersChooserWidget = class UsersChooserWidget extends ChooserWidgetBase {
   get items() {
     return this._items;
   }
-  onHideRoomWidget = __name((e) => {
-    if (e.widgetType === RoomWidgetEnum.USER_CHOOSER && this._usersView != null) {
+  onHideRoomWidget = __name((event) => {
+    if (event.widgetType === RoomWidgetEnum.USER_CHOOSER && this._usersView != null) {
       this._usersView.hideWindow();
     }
   }, "onHideRoomWidget");
-  initialize(e = 0) {
-    super.initialize(e);
-    if (!this._widgetHandler?.isChooserDisabled() && e === UsersChooserWidget.CHOOSER_STATE_OPEN) {
+  initialize(state = 0) {
+    super.initialize(state);
+    if (!this._widgetHandler?.isChooserDisabled() && state === UsersChooserWidget.CHOOSER_STATE_OPEN) {
       this.messageListener?.processWidgetMessage(
         new RoomWidgetRequestWidgetMessage(RoomWidgetRequestWidgetMessage.REQUEST_USER_CHOOSER),
       );
@@ -53,20 +53,24 @@ var UsersChooserWidget = class UsersChooserWidget extends ChooserWidgetBase {
       ? UsersChooserWidget.CHOOSER_STATE_OPEN
       : UsersChooserWidget.CHOOSER_STATE_CLOSED;
   }
-  onChooserContent = __name((e) => {
-    if (!(e == null || e.items == null)) {
+  onChooserContent = __name((event) => {
+    if (!(event == null || event.items == null)) {
       if (this._usersView == null) {
         this._usersView = new UsersView(this, "${widget.chooser.user.title}");
       }
       this._items = [];
-      for (let t of e.items) this._items.push(t);
-      this._items.sort((t, r) =>
-        t.lowerCaseName < r.lowerCaseName ? -1 : t.lowerCaseName > r.lowerCaseName ? 1 : t.id - r.id,
+      for (let item of event.items) this._items.push(item);
+      this._items.sort((itemA, itemB) =>
+        itemA.lowerCaseName < itemB.lowerCaseName
+          ? -1
+          : itemA.lowerCaseName > itemB.lowerCaseName
+            ? 1
+            : itemA.id - itemB.id,
       );
       this._usersView.onItemsChanged();
     }
   }, "onChooserContent");
-  onUpdateUserChooser = __name((e) => {
+  onUpdateUserChooser = __name((event) => {
     if (this._usersView == null || !this._usersView.isOpen()) return;
     let timer = new Timer(100, 1);
     timer.addEventListener(TimerEvent.TIMER, () => {

@@ -34,7 +34,7 @@ var FurnitureMannequinVisualization = class FurnitureMannequinVisualization exte
       FurnitureMannequinVisualization._numInstances--,
       FurnitureMannequinVisualization._numInstances === 0)
     ) {
-      for (let e of FurnitureMannequinVisualization._customPlaceholders.values()) e.dispose();
+      for (let placeholder of FurnitureMannequinVisualization._customPlaceholders.values()) placeholder.dispose();
       FurnitureMannequinVisualization._customPlaceholders.clear();
     }
   }
@@ -53,22 +53,22 @@ var FurnitureMannequinVisualization = class FurnitureMannequinVisualization exte
       avatar.dispose();
     }
   }
-  avatarImageReady(e) {
-    if (e === this._figure) {
+  avatarImageReady(figure) {
+    if (figure === this._figure) {
       this.addAvatarAsset(true);
     }
   }
-  updateObject(mannequinScale, t) {
-    let r = super.updateObject(mannequinScale, t);
-    if (r && this._mannequinScale !== mannequinScale) {
+  updateObject(mannequinScale, geometryDirection) {
+    let updated = super.updateObject(mannequinScale, geometryDirection);
+    if (updated && this._mannequinScale !== mannequinScale) {
       this._mannequinScale = mannequinScale;
       this.addAvatarAsset();
     }
-    return r;
+    return updated;
   }
-  updateModel(e) {
-    let t = super.updateModel(e);
-    if (t) {
+  updateModel(scale) {
+    let updated = super.updateModel(scale);
+    if (updated) {
       let model = this.object?.getModel();
       if (model != null) {
         let string = model.getString(RoomObjectVariableEnum.FURNITURE_MANNEQUIN_FIGURE);
@@ -79,32 +79,33 @@ var FurnitureMannequinVisualization = class FurnitureMannequinVisualization exte
         }
       }
     }
-    t ||= this._needsUpdate;
+    updated ||= this._needsUpdate;
     this._needsUpdate = false;
-    return t;
+    return updated;
   }
-  getSpriteAssetName(e, t) {
-    let spriteTag = this.getSpriteTag(e, this.direction, t);
+  getSpriteAssetName(scale, layerId) {
+    let spriteTag = this.getSpriteTag(scale, this.direction, layerId);
     return this._figure != null &&
       spriteTag === FurnitureMannequinVisualization.AVATAR_IMAGE_SPRITE_TAG &&
       this.isAvatarAssetReady()
       ? (this.getAvatarAssetName() ?? "")
-      : super.getSpriteAssetName(e, t);
+      : super.getSpriteAssetName(scale, layerId);
   }
-  getSpriteXOffset(e, t, r) {
-    return this.getSpriteTag(e, t, r) === FurnitureMannequinVisualization.AVATAR_IMAGE_SPRITE_TAG &&
+  getSpriteXOffset(scale, direction, layerId) {
+    return this.getSpriteTag(scale, direction, layerId) === FurnitureMannequinVisualization.AVATAR_IMAGE_SPRITE_TAG &&
       this.isAvatarAssetReady()
-      ? -Math.trunc((this.getSprite(r)?.width ?? 0) / 2)
-      : super.getSpriteXOffset(e, t, r);
+      ? -Math.trunc((this.getSprite(layerId)?.width ?? 0) / 2)
+      : super.getSpriteXOffset(scale, direction, layerId);
   }
-  getSpriteYOffset(e, t, r) {
-    return this.getSpriteTag(e, t, r) === FurnitureMannequinVisualization.AVATAR_IMAGE_SPRITE_TAG &&
+  getSpriteYOffset(scale, direction, layerId) {
+    return this.getSpriteTag(scale, direction, layerId) === FurnitureMannequinVisualization.AVATAR_IMAGE_SPRITE_TAG &&
       this.isAvatarAssetReady()
-      ? -(this.getSprite(r)?.height ?? 0)
-      : super.getSpriteYOffset(e, t, r);
+      ? -(this.getSprite(layerId)?.height ?? 0)
+      : super.getSpriteYOffset(scale, direction, layerId);
   }
-  addAvatarAsset(e = false) {
-    if (this._avatarFurnitureData == null || this._figure == null || (this.isAvatarAssetReady() && !e)) return;
+  addAvatarAsset(forceRefresh = false) {
+    if (this._avatarFurnitureData == null || this._figure == null || (this.isAvatarAssetReady() && !forceRefresh))
+      return;
     let avatar = this._avatarFurnitureData.getAvatar(this._figure, this._mannequinScale, this._gender, this);
     if (avatar == null) return;
     if (avatar.isPlaceholder()) {
@@ -140,16 +141,20 @@ var FurnitureMannequinVisualization = class FurnitureMannequinVisualization exte
       }
     }
   }
-  getCustomPlaceholder(e) {
-    let t = FurnitureMannequinVisualization._customPlaceholders.get(e) ?? null;
-    if (t == null) {
-      t =
-        this._avatarFurnitureData?.getAvatar(FurnitureMannequinVisualization.PLACEHOLDER_HEAD_FIGURE, e, null, null) ??
-        null;
-      if (t == null) throw new Error("Failed to create mannequin placeholder avatar image.");
-      FurnitureMannequinVisualization._customPlaceholders.set(e, t);
+  getCustomPlaceholder(scale) {
+    let placeholder = FurnitureMannequinVisualization._customPlaceholders.get(scale) ?? null;
+    if (placeholder == null) {
+      placeholder =
+        this._avatarFurnitureData?.getAvatar(
+          FurnitureMannequinVisualization.PLACEHOLDER_HEAD_FIGURE,
+          scale,
+          null,
+          null,
+        ) ?? null;
+      if (placeholder == null) throw new Error("Failed to create mannequin placeholder avatar image.");
+      FurnitureMannequinVisualization._customPlaceholders.set(scale, placeholder);
     }
-    return t;
+    return placeholder;
   }
   isAvatarAssetReady() {
     return this._figure != null && this.getAsset(this.getAvatarAssetName() ?? "") != null;

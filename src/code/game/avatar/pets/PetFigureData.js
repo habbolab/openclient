@@ -53,56 +53,57 @@ var PetFigureData = class {
     return this._headOnly;
   }
   getCustomPart(e) {
-    for (let t of this._customParts) if (t.layerId === e) return t;
+    for (let customPart of this._customParts) if (customPart.layerId === e) return customPart;
     return null;
   }
   get figureString() {
-    let e = `${this.typeId} ${this.paletteId} ${this.color.toString(16)}`;
-    e += ` ${this.customParts.length}`;
-    for (let t of this.customParts) e += ` ${t.layerId} ${t.partId} ${t.paletteId}`;
-    return e;
+    let figureString = `${this.typeId} ${this.paletteId} ${this.color.toString(16)}`;
+    figureString += ` ${this.customParts.length}`;
+    for (let customPart of this.customParts)
+      figureString += ` ${customPart.layerId} ${customPart.partId} ${customPart.paletteId}`;
+    return figureString;
   }
   getCustomData(e) {
     if (e == null) return [];
-    let t = e.split(" ");
-    let r = this._headOnly ? 1 : 0;
-    let a = 4 + r;
-    if (t.length > a) {
-      let s = 3 + r;
-      let o = parseInt(t[s] ?? "0", 10);
-      return t.slice(a, a + o * 3);
+    let parts = e.split(" ");
+    let headOnlyOffset = this._headOnly ? 1 : 0;
+    let customDataStart = 4 + headOnlyOffset;
+    if (parts.length > customDataStart) {
+      let customPartCountIndex = 3 + headOnlyOffset;
+      let customPartCount = parseInt(parts[customPartCountIndex] ?? "0", 10);
+      return parts.slice(customDataStart, customDataStart + customPartCount * 3);
     }
     return [];
   }
   getCustomLayerIds(e) {
-    let t = [];
-    for (let i = 0; i < e.length; i += 3) t.push(parseInt(e[i] ?? "0", 10));
-    return t;
+    let layerIds = [];
+    for (let i = 0; i < e.length; i += 3) layerIds.push(parseInt(e[i] ?? "0", 10));
+    return layerIds;
   }
   getCustomPartIds(e) {
-    let t = [];
-    for (let i = 0; i < e.length; i += 3) t.push(parseInt(e[i + 1] ?? "0", 10));
-    return t;
+    let partIds = [];
+    for (let i = 0; i < e.length; i += 3) partIds.push(parseInt(e[i + 1] ?? "0", 10));
+    return partIds;
   }
   getCustomPaletteIds(e) {
-    let t = [];
-    for (let i = 0; i < e.length; i += 3) t.push(parseInt(e[i + 2] ?? "0", 10));
-    return t;
+    let paletteIds = [];
+    for (let i = 0; i < e.length; i += 3) paletteIds.push(parseInt(e[i + 2] ?? "0", 10));
+    return paletteIds;
   }
   getTypeId(e) {
-    let t = e?.split(" ") ?? [];
-    return t.length >= 1 ? parseInt(t[0] ?? "0", 10) : 0;
+    let parts = e?.split(" ") ?? [];
+    return parts.length >= 1 ? parseInt(parts[0] ?? "0", 10) : 0;
   }
   getPaletteId(e) {
-    let t = e?.split(" ") ?? [];
-    return t.length >= 2 ? parseInt(t[1] ?? "0", 10) : 0;
+    let parts = e?.split(" ") ?? [];
+    return parts.length >= 2 ? parseInt(parts[1] ?? "0", 10) : 0;
   }
   getColor(e) {
-    let t = e?.split(" ") ?? [];
-    return t.length >= 3 ? parseInt(t[2] ?? "ffffff", 16) : 16777215;
+    let parts = e?.split(" ") ?? [];
+    return parts.length >= 3 ? parseInt(parts[2] ?? "ffffff", 16) : 16777215;
   }
   getHeadOnly(e) {
-    let t = e?.split(" ") ?? [];
-    return t.length >= 4 ? t[3] === "head" : false;
+    let parts = e?.split(" ") ?? [];
+    return parts.length >= 4 ? parts[3] === "head" : false;
   }
 };

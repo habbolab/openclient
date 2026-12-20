@@ -6,30 +6,30 @@ var Vector3d = class Vector3d {
   _y;
   _z;
   _length = Number.NaN;
-  constructor(e = 0, t = 0, r = 0) {
-    this._x = e;
-    this._y = t;
-    this._z = r;
+  constructor(x = 0, y = 0, z = 0) {
+    this._x = x;
+    this._y = y;
+    this._z = z;
   }
   get x() {
     return this._x;
   }
-  set x(e) {
-    this._x = e;
+  set x(value) {
+    this._x = value;
     this._length = Number.NaN;
   }
   get y() {
     return this._y;
   }
-  set y(e) {
-    this._y = e;
+  set y(value) {
+    this._y = value;
     this._length = Number.NaN;
   }
   get z() {
     return this._z;
   }
-  set z(e) {
-    this._z = e;
+  set z(value) {
+    this._z = value;
     this._length = Number.NaN;
   }
   get length() {
@@ -59,17 +59,17 @@ var Vector3d = class Vector3d {
       this._length = Number.NaN;
     }
   }
-  mul(e) {
-    this._x *= e;
-    this._y *= e;
-    this._z *= e;
+  mul(factor) {
+    this._x *= factor;
+    this._y *= factor;
+    this._z *= factor;
     this._length = Number.NaN;
   }
-  div(e) {
-    if (e !== 0) {
-      this._x /= e;
-      this._y /= e;
-      this._z /= e;
+  div(divisor) {
+    if (divisor !== 0) {
+      this._x /= divisor;
+      this._y /= divisor;
+      this._z /= divisor;
       this._length = Number.NaN;
     }
   }
@@ -81,35 +81,51 @@ var Vector3d = class Vector3d {
       this._length = Number.NaN;
     }
   }
-  static sum(e, t) {
-    return e == null || t == null ? null : new Vector3d(e.x + t.x, e.y + t.y, e.z + t.z);
-  }
-  static dif(e, t) {
-    return e == null || t == null ? null : new Vector3d(e.x - t.x, e.y - t.y, e.z - t.z);
-  }
-  static product(vector3d, t) {
-    return vector3d == null ? null : new Vector3d(vector3d.x * t, vector3d.y * t, vector3d.z * t);
-  }
-  static dotProduct(e, t) {
-    return e == null || t == null ? 0 : e.x * t.x + e.y * t.y + e.z * t.z;
-  }
-  static crossProduct(e, t) {
-    return e == null || t == null
+  static sum(vectorA, vectorB) {
+    return vectorA == null || vectorB == null
       ? null
-      : new Vector3d(e.y * t.z - e.z * t.y, e.z * t.x - e.x * t.z, e.x * t.y - e.y * t.x);
+      : new Vector3d(vectorA.x + vectorB.x, vectorA.y + vectorB.y, vectorA.z + vectorB.z);
   }
-  static scalarProjection(e, t) {
-    if (e == null || t == null) return -1;
-    let length = t.length;
-    return length > 0 ? (e.x * t.x + e.y * t.y + e.z * t.z) / length : -1;
+  static dif(vectorA, vectorB) {
+    return vectorA == null || vectorB == null
+      ? null
+      : new Vector3d(vectorA.x - vectorB.x, vectorA.y - vectorB.y, vectorA.z - vectorB.z);
   }
-  static cosAngle(e, t) {
-    if (e == null || t == null) return 0;
-    let r = e.length * t.length;
-    return r === 0 ? 0 : Vector3d.dotProduct(e, t) / r;
+  static product(vector3d, factor) {
+    return vector3d == null ? null : new Vector3d(vector3d.x * factor, vector3d.y * factor, vector3d.z * factor);
   }
-  static isEqual(e, t) {
-    return e != null && t != null && e.x === t.x && e.y === t.y && e.z === t.z;
+  static dotProduct(vectorA, vectorB) {
+    return vectorA == null || vectorB == null
+      ? 0
+      : vectorA.x * vectorB.x + vectorA.y * vectorB.y + vectorA.z * vectorB.z;
+  }
+  static crossProduct(vectorA, vectorB) {
+    return vectorA == null || vectorB == null
+      ? null
+      : new Vector3d(
+          vectorA.y * vectorB.z - vectorA.z * vectorB.y,
+          vectorA.z * vectorB.x - vectorA.x * vectorB.z,
+          vectorA.x * vectorB.y - vectorA.y * vectorB.x,
+        );
+  }
+  static scalarProjection(vectorA, vectorB) {
+    if (vectorA == null || vectorB == null) return -1;
+    let length = vectorB.length;
+    return length > 0 ? (vectorA.x * vectorB.x + vectorA.y * vectorB.y + vectorA.z * vectorB.z) / length : -1;
+  }
+  static cosAngle(vectorA, vectorB) {
+    if (vectorA == null || vectorB == null) return 0;
+    let lengthProduct = vectorA.length * vectorB.length;
+    return lengthProduct === 0 ? 0 : Vector3d.dotProduct(vectorA, vectorB) / lengthProduct;
+  }
+  static isEqual(vectorA, vectorB) {
+    return (
+      vectorA != null &&
+      vectorB != null &&
+      vectorA.x === vectorB.x &&
+      vectorA.y === vectorB.y &&
+      vectorA.z === vectorB.z
+    );
   }
   toString() {
     return `(${[this._x, this._y, this._z].join(",")})`;

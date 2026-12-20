@@ -14,24 +14,25 @@ var VariableFxPreviewStyleDefinitions = class {
     this.initialize();
     return this._definitions;
   }
-  static getByServerStyle(e) {
+  static getByServerStyle(serverStyle) {
     this.initialize();
-    for (let t of this._definitions) if (t.serverStyle === e) return t;
+    for (let definition of this._definitions) if (definition.serverStyle === serverStyle) return definition;
     return null;
   }
-  static getByCategoryAndStyleId(e, t) {
+  static getByCategoryAndStyleId(categoryId, variableFxStyleId) {
     this.initialize();
-    for (let r of this._definitions) if (r.categoryId === e && r.variableFxStyleId === t) return r;
+    for (let definition of this._definitions)
+      if (definition.categoryId === categoryId && definition.variableFxStyleId === variableFxStyleId) return definition;
     return null;
   }
-  static getByCategoryId(e) {
-    let t = [];
+  static getByCategoryId(categoryId) {
+    let matches = [];
     this.initialize();
-    for (let r of this._definitions)
-      if (r.categoryId === e) {
-        t.push(r);
+    for (let definition of this._definitions)
+      if (definition.categoryId === categoryId) {
+        matches.push(definition);
       }
-    return t;
+    return matches;
   }
   static getImplementedServerStyles() {
     this.initialize();
@@ -292,13 +293,39 @@ var VariableFxPreviewStyleDefinitions = class {
         this.statusDefinition("STATUS_XMAS26_SNOWBALL", 23, "xmas26.snowball", "#acdafa"),
       ];
       this._serverStyleNames = [];
-      for (let e of this._definitions) this._serverStyleNames.push(e.serverStyle);
+      for (let definition of this._definitions) this._serverStyleNames.push(definition.serverStyle);
     }
   }
-  static definition(e, t, r, a, s, o, d, c, f, l, b = null, _ = null) {
-    return new VariableFxPreviewStyleDefinition(e, t, r, a, s, o, d, c, f, l, b, _);
+  static definition(
+    allowedColors,
+    allowedRenderers,
+    allowedWidths,
+    category,
+    categoryId,
+    defaultColor,
+    defaultRenderer,
+    defaultWidth,
+    serverStyle,
+    variableFxStyleId,
+    defaultConfigExtra = null,
+    defaultStatusExtra = null,
+  ) {
+    return new VariableFxPreviewStyleDefinition(
+      allowedColors,
+      allowedRenderers,
+      allowedWidths,
+      category,
+      categoryId,
+      defaultColor,
+      defaultRenderer,
+      defaultWidth,
+      serverStyle,
+      variableFxStyleId,
+      defaultConfigExtra,
+      defaultStatusExtra,
+    );
   }
-  static statusDefinition(e, t, r, a, s = false) {
+  static statusDefinition(serverStyle, variableFxStyleId, icon, color, metallic = false) {
     return this.definition(
       [VariableFxColorType.NOT_APPLICABLE],
       this.statusRenderers(),
@@ -308,9 +335,9 @@ var VariableFxPreviewStyleDefinitions = class {
       VariableFxColorType.NOT_APPLICABLE,
       VariableFxRendererType.BLOCK_PROGRESS,
       VariableFxWidth.MEDIUM,
-      e,
-      t,
-      this.extra("icon", r, "color", a, "metallic", String(s)),
+      serverStyle,
+      variableFxStyleId,
+      this.extra("icon", icon, "color", color, "metallic", String(metallic)),
     );
   }
   static normalColors() {
@@ -342,21 +369,21 @@ var VariableFxPreviewStyleDefinitions = class {
     ];
   }
   static allAndTeamColors() {
-    let e = this.normalColors();
-    e.push(VariableFxColorType.DYNAMIC_TEAM_COLOR);
-    return e;
+    let colors = this.normalColors();
+    colors.push(VariableFxColorType.DYNAMIC_TEAM_COLOR);
+    return colors;
   }
   static allAndRedToGreenColors() {
-    let e = this.normalColors();
-    e.push(VariableFxColorType.DYNAMIC_RED_TO_GREEN);
-    e.push(VariableFxColorType.DYNAMIC_TEAM_COLOR);
-    return e;
+    let colors = this.normalColors();
+    colors.push(VariableFxColorType.DYNAMIC_RED_TO_GREEN);
+    colors.push(VariableFxColorType.DYNAMIC_TEAM_COLOR);
+    return colors;
   }
   static levellingColors() {
-    let e = this.normalColors();
-    e.push(VariableFxColorType.DYNAMIC_LEVELLING);
-    e.push(VariableFxColorType.DYNAMIC_TEAM_COLOR);
-    return e;
+    let colors = this.normalColors();
+    colors.push(VariableFxColorType.DYNAMIC_LEVELLING);
+    colors.push(VariableFxColorType.DYNAMIC_TEAM_COLOR);
+    return colors;
   }
   static dynamicRedToGreenColors() {
     return [VariableFxColorType.DYNAMIC_RED_TO_GREEN];
@@ -397,21 +424,21 @@ var VariableFxPreviewStyleDefinitions = class {
     ];
   }
   static snowmanBossExtra() {
-    let e = this.extra("icon", "xmas26.snowman", "icon_alignment", "double", "color", "#3C5B92");
-    e.add("metallic", "true");
-    return e;
+    let bossExtra = this.extra("icon", "xmas26.snowman", "icon_alignment", "double", "color", "#3C5B92");
+    bossExtra.add("metallic", "true");
+    return bossExtra;
   }
   static levelStatusExtra() {
     return this.extra("current_level", "1", "is_maxed", "false", "max_level", "25");
   }
-  static extra(e, t, r = null, a = null, s = null, o = null) {
+  static extra(firstKey, firstValue, secondKey = null, secondValue = null, thirdKey = null, thirdValue = null) {
     let habboMap = new HabboMap();
-    habboMap.add(e, t);
-    if (r != null) {
-      habboMap.add(r, a);
+    habboMap.add(firstKey, firstValue);
+    if (secondKey != null) {
+      habboMap.add(secondKey, secondValue);
     }
-    if (s != null) {
-      habboMap.add(s, o);
+    if (thirdKey != null) {
+      habboMap.add(thirdKey, thirdValue);
     }
     return habboMap;
   }

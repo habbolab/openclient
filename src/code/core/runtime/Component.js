@@ -28,13 +28,13 @@ var Component = class Component {
   _dependencyDisposalActions = [];
   _context;
   _flags;
-  constructor(e, flags = 0, assetLibraryCollection = null) {
+  constructor(context, flags = 0, assetLibraryCollection = null) {
     this._flags = flags;
     this._iids = new InterfaceStructList();
     this._events = new EventDispatcherWrapper();
     this._assets = assetLibraryCollection ?? new AssetLibrary("_internal_asset_library");
     this._context =
-      e ??
+      context ??
       ((flags & Component.COMPONENT_FLAG_CONTEXT) !== 0
         ? this
         : (() => {
@@ -44,11 +44,16 @@ var Component = class Component {
       this.lock();
     }
     this._requiredDependencyIids = [];
-    for (let [a, s] of this.dependencies.entries()) {
-      if (s.isRequired) {
-        this._requiredDependencyIids.push(ClassUtils.getSimpleQualifiedClassName(s.identifier));
+    for (let [index, dependency] of this.dependencies.entries()) {
+      if (dependency.isRequired) {
+        this._requiredDependencyIids.push(ClassUtils.getSimpleQualifiedClassName(dependency.identifier));
       }
-      this.injectDependency(s.identifier, s.dependencySetter, s.isRequired, s.eventListeners);
+      this.injectDependency(
+        dependency.identifier,
+        dependency.dependencySetter,
+        dependency.isRequired,
+        dependency.eventListeners,
+      );
     }
     this.allDependenciesRequested();
   }
@@ -83,9 +88,9 @@ var Component = class Component {
     return [...this._requiredDependencyIids];
   }
   initComponent() {}
-  queueInterface(e, callback = null) {
-    let structByInterface = this._iids.getStructByInterface(e);
-    if (structByInterface == null) return this._context.queueInterface(e, callback);
+  queueInterface(identifier, callback = null) {
+    let structByInterface = this._iids.getStructByInterface(identifier);
+    if (structByInterface == null) return this._context.queueInterface(identifier, callback);
     if (this._disposed)
       throw new Error(
         `Failed to queue interface through disposed Component "${ClassUtils.getSimpleQualifiedClassName(this)}"!`,
@@ -93,28 +98,31 @@ var Component = class Component {
     if (this._locked) return null;
     structByInterface.reserve();
     let unknown = structByInterface.unknown;
-    callback?.(e, unknown);
+    callback?.(identifier, unknown);
     return unknown;
   }
-  release(e) {
+  release(identifier) {
     if (this._disposed) return 0;
-    let structByInterface = this._iids.getStructByInterface(e);
+    let structByInterface = this._iids.getStructByInterface(identifier);
     if (structByInterface == null)
-      throw ((this._lastError = `Attempting to release unknown interface:${String(e)}!`), new Error(this._lastError));
-    let r = structByInterface.release();
+      throw (
+        (this._lastError = `Attempting to release unknown interface:${String(identifier)}!`),
+        new Error(this._lastError)
+      );
+    let remainingReferences = structByInterface.release();
     if (
       (this._flags & Component.COMPONENT_FLAG_DISPOSABLE) !== 0 &&
-      r === 0 &&
+      remainingReferences === 0 &&
       this._iids.getTotalReferenceCount() === 0
     ) {
       this._context.detachComponent(this);
       this.dispose();
     }
-    return r;
+    return remainingReferences;
   }
   dispose() {
     if (!this._disposed) {
-      for (let e of this._dependencyDisposalActions) e();
+      for (let disposalAction of this._dependencyDisposalActions) disposalAction();
       this._dependencyDisposalActions = [];
       this._events.dispatchEvent(new FlashEvent(Component.COMPONENT_EVENT_DISPOSING));
       this._events.dispose();
@@ -129,51 +137,51 @@ var Component = class Component {
   toString() {
     return `[component ${ClassUtils.getSimpleQualifiedClassName(this)} refs: ${this._references}]`;
   }
-  toXMLString(e = 0) {
-    let t = "	".repeat(e);
-    let r = `${t}<component class="${getQualifiedClassName(this)}">
+  toXMLString(indent = 0) {
+    let tabs = "	".repeat(indent);
+    let xml = `${tabs}<component class="${getQualifiedClassName(this)}">
 `;
     for (let i = 0; i < this._iids.length; i++) {
       let structByIndex = this._iids.getStructByIndex(i);
       if (structByIndex != null) {
-        r += `${t}	<interface iid="${structByIndex.iis}" refs="${structByIndex.references}"/>
+        xml += `${tabs}	<interface iid="${structByIndex.iis}" refs="${structByIndex.references}"/>
 `;
       }
     }
-    r += `${t}</component>
+    xml += `${tabs}</component>
 `;
-    return r;
+    return xml;
   }
-  registerUpdateReceiver(e, t) {
+  registerUpdateReceiver(receiver, priority) {
     if (!this._disposed) {
-      this._context.registerUpdateReceiver(e, t);
+      this._context.registerUpdateReceiver(receiver, priority);
     }
   }
-  removeUpdateReceiver(e) {
+  removeUpdateReceiver(receiver) {
     if (!this._disposed) {
-      this._context.removeUpdateReceiver(e);
+      this._context.removeUpdateReceiver(receiver);
     }
   }
-  propertyExists(e) {
-    return this._context.configuration?.propertyExists(e) ?? false;
+  propertyExists(key) {
+    return this._context.configuration?.propertyExists(key) ?? false;
   }
-  getProperty(e, t = null) {
-    return this._context.configuration?.getProperty(e, t) ?? "";
+  getProperty(key, parameters = null) {
+    return this._context.configuration?.getProperty(key, parameters) ?? "";
   }
-  setProperty(e, t, r = false, a = false) {
-    this._context.configuration?.setProperty(e, t, r, a);
+  setProperty(key, value, lockKey = false, a = false) {
+    this._context.configuration?.setProperty(key, value, lockKey, a);
   }
-  getBoolean(e) {
-    return this._context.configuration?.getBoolean(e) ?? false;
+  getBoolean(key) {
+    return this._context.configuration?.getBoolean(key) ?? false;
   }
-  getInteger(e, t) {
-    return this._context.configuration?.getInteger(e, t) ?? t;
+  getInteger(key, defaultValue) {
+    return this._context.configuration?.getInteger(key, defaultValue) ?? defaultValue;
   }
-  interpolate(e) {
-    return this._context.configuration?.interpolate(e) ?? "";
+  interpolate(input) {
+    return this._context.configuration?.interpolate(input) ?? "";
   }
-  updateUrlProtocol(e) {
-    return this._context.configuration?.updateUrlProtocol(e) ?? "";
+  updateUrlProtocol(url) {
+    return this._context.configuration?.updateUrlProtocol(url) ?? "";
   }
   lock() {
     this._locked = true;
@@ -184,36 +192,38 @@ var Component = class Component {
       this._events.dispatchEvent(new LockEvent(Component.INTERNAL_EVENT_UNLOCKED, this));
     }
   }
-  injectDependency(e, callback, r, a) {
-    if (r) {
+  injectDependency(identifier, callback, isRequired, eventListeners) {
+    if (isRequired) {
       this._requiredDependencyCount += 1;
     }
-    let s = __name((o, d) => {
-      if (!(this.disposed || d == null)) {
-        callback?.(d);
-        if (a != null) {
-          let events = d.events;
-          for (let f of a) events.addEventListener?.(f.type, f.callback);
+    let onDependencyReady = __name((requestedIdentifier, dependency) => {
+      if (!(this.disposed || dependency == null)) {
+        callback?.(dependency);
+        if (eventListeners != null) {
+          let events = dependency.events;
+          for (let eventListener of eventListeners)
+            events.addEventListener?.(eventListener.type, eventListener.callback);
         }
         this._dependencyDisposalActions.push(() => {
-          if (a != null) {
-            let events = d.events;
-            for (let f of a) events.removeEventListener?.(f.type, f.callback);
+          if (eventListeners != null) {
+            let events = dependency.events;
+            for (let eventListener of eventListeners)
+              events.removeEventListener?.(eventListener.type, eventListener.callback);
           }
           callback?.(null);
-          d.release(e);
+          dependency.release(identifier);
         });
-        if (r) {
-          this.allDependenciesRequested(ClassUtils.getSimpleQualifiedClassName(e));
+        if (isRequired) {
+          this.allDependenciesRequested(ClassUtils.getSimpleQualifiedClassName(identifier));
         }
       }
     }, "onDependencyReady");
-    this.queueInterface(e, s);
+    this.queueInterface(identifier, onDependencyReady);
   }
-  allDependenciesRequested(e = "") {
+  allDependenciesRequested(identifierName = "") {
     this._requiredDependencyCount -= 1;
-    if (e !== "") {
-      let index = this._requiredDependencyIids.indexOf(e);
+    if (identifierName !== "") {
+      let index = this._requiredDependencyIids.indexOf(identifierName);
       if (index >= 0) {
         this._requiredDependencyIids.splice(index, 1);
       }

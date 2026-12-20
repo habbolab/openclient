@@ -1,6 +1,6 @@
 var FloatingIdleZ = class FloatingIdleZ {
-  constructor(e, avatar) {
-    this.id = e;
+  constructor(id, avatar) {
+    this.id = id;
     this._avatar = avatar;
   }
   static {
@@ -60,21 +60,21 @@ var FloatingIdleZ = class FloatingIdleZ {
     this._asset = this._avatar.getAvatarRendererAsset(
       this.getAssetNameForFrame(this._state === FloatingIdleZ.STATE_FRAME_A ? 1 : 2),
     );
-    let r = 0;
-    let a = 64;
+    let offsetX = 0;
+    let postureOffset = 64;
     if (scale < 48) {
-      r = this.isFacingRight() ? 10 : -16;
+      offsetX = this.isFacingRight() ? 10 : -16;
       this._offsetY = -38;
-      a = 32;
+      postureOffset = 32;
     } else {
-      r = this.isFacingRight() ? 22 : -30;
+      offsetX = this.isFacingRight() ? 22 : -30;
       this._offsetY = -70;
     }
     if (this._avatar.posture === "sit") {
-      this._offsetY += a / 2;
+      this._offsetY += postureOffset / 2;
     } else {
       if (this._avatar.posture === "lay") {
-        this._offsetY += a - 0.3 * a;
+        this._offsetY += postureOffset - 0.3 * postureOffset;
       }
     }
     let nativeTexture = this._asset?.nativeTexture ?? null;
@@ -84,7 +84,7 @@ var FloatingIdleZ = class FloatingIdleZ {
     }
     roomObjectSprite.asset = null;
     roomObjectSprite.nativeTexture = nativeTexture;
-    roomObjectSprite.offsetX = r;
+    roomObjectSprite.offsetX = offsetX;
     roomObjectSprite.offsetY = this._offsetY;
     roomObjectSprite.relativeDepth = -0.02;
     roomObjectSprite.alpha = 0;
@@ -97,7 +97,7 @@ var FloatingIdleZ = class FloatingIdleZ {
           this._avatar.angle === 225 ||
           this._avatar.angle === 270;
   }
-  getAssetNameForFrame(e) {
-    return `user_idle_${this.isFacingRight() ? "right" : "left"}_${e}${this._scale < 48 ? "_small" : ""}_png`;
+  getAssetNameForFrame(frame) {
+    return `user_idle_${this.isFacingRight() ? "right" : "left"}_${frame}${this._scale < 48 ? "_small" : ""}_png`;
   }
 };

@@ -3,8 +3,8 @@ var WiredUpdateRoomComposer = class {
     __name(this, "WiredUpdateRoomComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(rollback) {
+    this._data.push(rollback);
   }
   get disposed() {
     return false;

@@ -2,56 +2,56 @@ var CryptoFactory = class CryptoFactory {
   static {
     __name(this, "CryptoFactory");
   }
-  static getCipher(e, t, r = null) {
-    let a = e.split("-");
-    switch (a[0]) {
+  static getCipher(name, key, padding = null) {
+    let parts = name.split("-");
+    switch (parts[0]) {
       case "simple": {
-        a.shift();
-        let cipher = CryptoFactory.getCipher(a.join("-"), t, r);
+        parts.shift();
+        let cipher = CryptoFactory.getCipher(parts.join("-"), key, padding);
         return cipher instanceof IVMode ? new SimpleIVMode(cipher) : cipher;
       }
       case "aes":
       case "aes128":
       case "aes192":
       case "aes256":
-        a.shift();
-        if (Number(t.length * 8) === Number(a[0])) {
-          a.shift();
+        parts.shift();
+        if (Number(key.length * 8) === Number(parts[0])) {
+          parts.shift();
         }
-        return CryptoFactory.getMode(a[0], new AESKey(t), r);
+        return CryptoFactory.getMode(parts[0], new AESKey(key), padding);
       case "bf":
       case "blowfish":
-        a.shift();
-        return CryptoFactory.getMode(a[0], new BlowFishKey(t), r);
+        parts.shift();
+        return CryptoFactory.getMode(parts[0], new BlowFishKey(key), padding);
       case "des":
-        a.shift();
+        parts.shift();
         {
-          let s = a[0] ?? "";
-          if (s !== "ede" && s !== "ede3") return CryptoFactory.getMode(s, new DESKey(t), r);
-          if (a.length === 1) {
-            a.push("ecb");
+          let variant = parts[0] ?? "";
+          if (variant !== "ede" && variant !== "ede3") return CryptoFactory.getMode(variant, new DESKey(key), padding);
+          if (parts.length === 1) {
+            parts.push("ecb");
           }
         }
       case "3des":
       case "des3":
-        a.shift();
-        return CryptoFactory.getMode(a[0], new TripleDESKey(t), r);
+        parts.shift();
+        return CryptoFactory.getMode(parts[0], new TripleDESKey(key), padding);
       case "xtea":
-        a.shift();
-        return CryptoFactory.getMode(a[0], new XTeaKey(t), r);
+        parts.shift();
+        return CryptoFactory.getMode(parts[0], new XTeaKey(key), padding);
       case "rc4":
-        a.shift();
-        return new ARC4(t);
+        parts.shift();
+        return new ARC4(key);
       default:
         return null;
     }
   }
-  static getKeySize(e) {
-    let t = e.split("-");
-    switch (t[0]) {
+  static getKeySize(name) {
+    let parts = name.split("-");
+    switch (parts[0]) {
       case "simple":
-        t.shift();
-        return CryptoFactory.getKeySize(t.join("-"));
+        parts.shift();
+        return CryptoFactory.getKeySize(parts.join("-"));
       case "aes128":
         return 16;
       case "aes192":
@@ -59,13 +59,13 @@ var CryptoFactory = class CryptoFactory {
       case "aes256":
         return 32;
       case "aes":
-        t.shift();
-        return parseInt(t[0] ?? "0", 10) / 8;
+        parts.shift();
+        return parseInt(parts[0] ?? "0", 10) / 8;
       case "bf":
       case "blowfish":
         return 16;
       case "des":
-        switch ((t.shift(), t[0] ?? "")) {
+        switch ((parts.shift(), parts[0] ?? "")) {
           case "ede":
             return 16;
           case "ede3":
@@ -79,13 +79,13 @@ var CryptoFactory = class CryptoFactory {
       case "xtea":
         return 8;
       case "rc4":
-        return parseInt(t[1] ?? "0", 10) > 0 ? parseInt(t[1] ?? "0", 10) / 8 : 16;
+        return parseInt(parts[1] ?? "0", 10) > 0 ? parseInt(parts[1] ?? "0", 10) / 8 : 16;
       default:
         return 0;
     }
   }
-  static getHash(e) {
-    switch (e) {
+  static getHash(name) {
+    switch (name) {
       case "md2":
         return new MD2();
       case "md5":
@@ -101,26 +101,26 @@ var CryptoFactory = class CryptoFactory {
         return null;
     }
   }
-  static getHMAC(e) {
-    let t = e.split("-");
-    if (t[0] === "hmac") {
-      t.shift();
+  static getHMAC(name) {
+    let parts = name.split("-");
+    if (parts[0] === "hmac") {
+      parts.shift();
     }
-    let r = t.length > 1 ? parseInt(t[1] ?? "0", 10) : 0;
-    let hash = CryptoFactory.getHash(t[0] ?? "");
-    return hash != null ? new HMAC(hash, r) : null;
+    let bits = parts.length > 1 ? parseInt(parts[1] ?? "0", 10) : 0;
+    let hash = CryptoFactory.getHash(parts[0] ?? "");
+    return hash != null ? new HMAC(hash, bits) : null;
   }
-  static getMAC(e) {
-    let t = e.split("-");
-    if (t[0] === "mac") {
-      t.shift();
+  static getMAC(name) {
+    let parts = name.split("-");
+    if (parts[0] === "mac") {
+      parts.shift();
     }
-    let r = t.length > 1 ? parseInt(t[1] ?? "0", 10) : 0;
-    let hash = CryptoFactory.getHash(t[0] ?? "");
-    return hash != null ? new MAC(hash, r) : null;
+    let bits = parts.length > 1 ? parseInt(parts[1] ?? "0", 10) : 0;
+    let hash = CryptoFactory.getHash(parts[0] ?? "");
+    return hash != null ? new MAC(hash, bits) : null;
   }
-  static getPad(e) {
-    switch (e) {
+  static getPad(name) {
+    switch (name) {
       case "null":
         return new NullPad();
       case "pkcs5":
@@ -128,24 +128,24 @@ var CryptoFactory = class CryptoFactory {
         return new PKCS5();
     }
   }
-  static getRSA(e, t) {
-    return RSAKey.parsePublicKey(t, e);
+  static getRSA(exponent, modulus) {
+    return RSAKey.parsePublicKey(modulus, exponent);
   }
-  static getMode(e, t, r = null) {
-    switch (e) {
+  static getMode(name, key, padding = null) {
+    switch (name) {
       case "ecb":
-        return new ECBMode(t, r);
+        return new ECBMode(key, padding);
       case "cfb":
-        return new CFBMode(t, r);
+        return new CFBMode(key, padding);
       case "cfb8":
-        return new CFB8Mode(t, r);
+        return new CFB8Mode(key, padding);
       case "ofb":
-        return new OFBMode(t, r);
+        return new OFBMode(key, padding);
       case "ctr":
-        return new CTRMode(t, r);
+        return new CTRMode(key, padding);
       case "cbc":
       default:
-        return new CBCMode(t, r);
+        return new CBCMode(key, padding);
     }
   }
 };

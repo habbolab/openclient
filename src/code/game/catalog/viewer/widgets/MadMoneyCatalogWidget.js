@@ -1,6 +1,6 @@
 var MadMoneyCatalogWidget = class extends CatalogWidget {
-  constructor(t, catalog) {
-    super(t);
+  constructor(window, catalog) {
+    super(window);
     this._catalog = catalog;
   }
   static {
@@ -16,10 +16,10 @@ var MadMoneyCatalogWidget = class extends CatalogWidget {
   init() {
     return super.init() ? ((this._madMoneyButton = this.window?.findChildByName("ctlg_madmoney_button")), true) : false;
   }
-  eventProc = __name((t) => {
+  eventProc = __name((event) => {
     this._catalog?.windowManager.alert("TODO", "Fix in MadMoneyCatalogWidget.as", 0, this.onErrorAlertClose);
   }, "eventProc");
-  onErrorAlertClose = __name((t, r) => {
-    t?.dispose();
+  onErrorAlertClose = __name((alertDialog, r) => {
+    alertDialog?.dispose();
   }, "onErrorAlertClose");
 };

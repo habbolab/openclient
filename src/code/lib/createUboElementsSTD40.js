@@ -1,28 +1,28 @@
 function createUboElementsSTD40(i) {
-  let e = i.map((data) => ({ data, offset: 0, size: 0 }));
-  let t = 16;
-  let r = 0;
-  let a = 0;
-  for (let i = 0; i < e.length; i++) {
-    let o = e[i];
-    r = wgslToStd40Size[o.data.type];
-    if (!r) throw new Error(`Unknown type ${o.data.type}`);
-    if (o.data.size > 1) {
-      r = Math.max(r, t) * o.data.size;
+  let uboElements = i.map((data) => ({ data, offset: 0, size: 0 }));
+  let alignment = 16;
+  let size = 0;
+  let offset = 0;
+  for (let i = 0; i < uboElements.length; i++) {
+    let uboElement = uboElements[i];
+    size = wgslToStd40Size[uboElement.data.type];
+    if (!size) throw new Error(`Unknown type ${uboElement.data.type}`);
+    if (uboElement.data.size > 1) {
+      size = Math.max(size, alignment) * uboElement.data.size;
     }
-    let d = r === 12 ? 16 : r;
-    o.size = r;
-    let c = a % t;
-    if (c > 0 && t - c < d) {
-      a += (t - c) % 16;
+    let paddedSize = size === 12 ? 16 : size;
+    uboElement.size = size;
+    let remainder = offset % alignment;
+    if (remainder > 0 && alignment - remainder < paddedSize) {
+      offset += (alignment - remainder) % 16;
     } else {
-      a += (r - (c % r)) % r;
+      offset += (size - (remainder % size)) % size;
     }
-    o.offset = a;
-    a += r;
+    uboElement.offset = offset;
+    offset += size;
   }
-  a = Math.ceil(a / 16) * 16;
-  return { uboElements: e, size: a };
+  offset = Math.ceil(offset / 16) * 16;
+  return { uboElements, size: offset };
 }
 var wgslToStd40Size;
 var initCreateUboElementsSTD40 = __esm(() => {

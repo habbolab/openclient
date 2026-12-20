@@ -1,28 +1,28 @@
-function parseParams(i) {
-  let e = [];
-  let t = /<param\b([^>]*)\/>/gi;
-  let r;
-  for (; (r = t.exec(i)) != null;) {
-    let a = parseAttributes(r[1] ?? "");
-    let s = a.get("key");
-    let o = a.get("value");
-    if (s != null && o != null) {
-      e.push({ key: s, value: o });
+function parseParams(text) {
+  let params = [];
+  let pattern = /<param\b([^>]*)\/>/gi;
+  let match;
+  for (; (match = pattern.exec(text)) != null;) {
+    let attributes = parseAttributes(match[1] ?? "");
+    let key = attributes.get("key");
+    let value = attributes.get("value");
+    if (key != null && value != null) {
+      params.push({ key, value });
     }
   }
-  return e;
+  return params;
 }
 __name(parseParams, "parseParams");
-function parseAttributes(i) {
+function parseAttributes(text) {
   let map = new Map();
-  let t = /(\w+)=(?:"([^"]*)"|'([^']*)')/g;
-  let r;
-  for (; (r = t.exec(i)) != null;) map.set(r[1], r[2] ?? r[3] ?? "");
+  let pattern = /(\w+)=(?:"([^"]*)"|'([^']*)')/g;
+  let match;
+  for (; (match = pattern.exec(text)) != null;) map.set(match[1], match[2] ?? match[3] ?? "");
   return map;
 }
 __name(parseAttributes, "parseAttributes");
-function stripFileExtension(i) {
-  let e = i.lastIndexOf(".");
-  return e >= 0 ? i.slice(0, e) : i;
+function stripFileExtension(fileName) {
+  let dotIndex = fileName.lastIndexOf(".");
+  return dotIndex >= 0 ? fileName.slice(0, dotIndex) : fileName;
 }
 __name(stripFileExtension, "stripExtension");

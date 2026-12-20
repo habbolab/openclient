@@ -1,40 +1,42 @@
-function generateBindingSrc(i) {
-  let e = [];
-  if (i === 1) {
-    e.push("@group(1) @binding(0) var textureSource1: texture_2d<f32>;");
-    e.push("@group(1) @binding(1) var textureSampler1: sampler;");
+function generateBindingSrc(textureCount) {
+  let lines = [];
+  if (textureCount === 1) {
+    lines.push("@group(1) @binding(0) var textureSource1: texture_2d<f32>;");
+    lines.push("@group(1) @binding(1) var textureSampler1: sampler;");
   } else {
-    let t = 0;
-    for (let r = 0; r < i; r++) {
-      e.push(`@group(1) @binding(${t++}) var textureSource${r + 1}: texture_2d<f32>;`);
-      e.push(`@group(1) @binding(${t++}) var textureSampler${r + 1}: sampler;`);
+    let bindingIndex = 0;
+    for (let textureIndex = 0; textureIndex < textureCount; textureIndex++) {
+      lines.push(`@group(1) @binding(${bindingIndex++}) var textureSource${textureIndex + 1}: texture_2d<f32>;`);
+      lines.push(`@group(1) @binding(${bindingIndex++}) var textureSampler${textureIndex + 1}: sampler;`);
     }
   }
-  return e.join(`
+  return lines.join(`
 `);
 }
-function generateSampleSrc(i) {
-  let e = [];
-  if (i === 1) e.push("outColor = textureSampleGrad(textureSource1, textureSampler1, vUV, uvDx, uvDy);");
+function generateSampleSrc(textureCount) {
+  let lines = [];
+  if (textureCount === 1) lines.push("outColor = textureSampleGrad(textureSource1, textureSampler1, vUV, uvDx, uvDy);");
   else {
-    e.push("switch vTextureId {");
-    for (let t = 0; t < i; t++) {
-      if (t === i - 1) {
-        e.push("  default:{");
+    lines.push("switch vTextureId {");
+    for (let textureIndex = 0; textureIndex < textureCount; textureIndex++) {
+      if (textureIndex === textureCount - 1) {
+        lines.push("  default:{");
       } else {
-        e.push(`  case ${t}:{`);
+        lines.push(`  case ${textureIndex}:{`);
       }
-      e.push(`      outColor = textureSampleGrad(textureSource${t + 1}, textureSampler${t + 1}, vUV, uvDx, uvDy);`);
-      e.push("      break;}");
+      lines.push(
+        `      outColor = textureSampleGrad(textureSource${textureIndex + 1}, textureSampler${textureIndex + 1}, vUV, uvDx, uvDy);`,
+      );
+      lines.push("      break;}");
     }
-    e.push("}");
+    lines.push("}");
   }
-  return e.join(`
+  return lines.join(`
 `);
 }
-function generateTextureBatchBit(i) {
-  if (!textureBatchBitGpuCache[i]) {
-    textureBatchBitGpuCache[i] = {
+function generateTextureBatchBit(textureCount) {
+  if (!textureBatchBitGpuCache[textureCount]) {
+    textureBatchBitGpuCache[textureCount] = {
       name: "texture-batch-bit",
       vertex: {
         header: `
@@ -55,38 +57,38 @@ function generateTextureBatchBit(i) {
         header: `
                 @in @interpolate(flat) vTextureId: u32;
 
-                ${generateBindingSrc(i)}
+                ${generateBindingSrc(textureCount)}
             `,
         main: `
                 var uvDx = dpdx(vUV);
                 var uvDy = dpdy(vUV);
 
-                ${generateSampleSrc(i)}
+                ${generateSampleSrc(textureCount)}
             `,
       },
     };
   }
-  return textureBatchBitGpuCache[i];
+  return textureBatchBitGpuCache[textureCount];
 }
-function generateSampleGlSrc(i) {
-  let e = [];
-  for (let t = 0; t < i; t++) {
-    if (t > 0) {
-      e.push("else");
+function generateSampleGlSrc(textureCount) {
+  let lines = [];
+  for (let textureIndex = 0; textureIndex < textureCount; textureIndex++) {
+    if (textureIndex > 0) {
+      lines.push("else");
     }
-    if (t < i - 1) {
-      e.push(`if(vTextureId < ${t}.5)`);
+    if (textureIndex < textureCount - 1) {
+      lines.push(`if(vTextureId < ${textureIndex}.5)`);
     }
-    e.push("{");
-    e.push(`	outColor = texture(uTextures[${t}], vUV);`);
-    e.push("}");
+    lines.push("{");
+    lines.push(`	outColor = texture(uTextures[${textureIndex}], vUV);`);
+    lines.push("}");
   }
-  return e.join(`
+  return lines.join(`
 `);
 }
-function generateTextureBatchBitGl(i) {
-  if (!textureBatchBitGlCache[i]) {
-    textureBatchBitGlCache[i] = {
+function generateTextureBatchBitGl(textureCount) {
+  if (!textureBatchBitGlCache[textureCount]) {
+    textureBatchBitGlCache[textureCount] = {
       name: "texture-batch-bit",
       vertex: {
         header: `
@@ -108,17 +110,17 @@ function generateTextureBatchBitGl(i) {
         header: `
                 in float vTextureId;
 
-                uniform sampler2D uTextures[${i}];
+                uniform sampler2D uTextures[${textureCount}];
 
             `,
         main: `
 
-                ${generateSampleGlSrc(i)}
+                ${generateSampleGlSrc(textureCount)}
             `,
       },
     };
   }
-  return textureBatchBitGlCache[i];
+  return textureBatchBitGlCache[textureCount];
 }
 var textureBatchBitGpuCache;
 var textureBatchBitGlCache;

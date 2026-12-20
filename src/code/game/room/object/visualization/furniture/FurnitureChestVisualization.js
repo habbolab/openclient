@@ -4,19 +4,20 @@ var FurnitureChestVisualization = class FurnitureChestVisualization extends Anim
   }
   static WIRED_EMBLEM_SPRITE_TAG = "wired_emblem";
   _chestIsWiredEnabled = false;
-  updateModel(e) {
-    let t = super.updateModel(e);
-    let r = this.object?.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_CHEST_IS_WIRED_ENABLED) === 1;
-    if (r !== this._chestIsWiredEnabled) {
-      this._chestIsWiredEnabled = r;
-      t = true;
+  updateModel(scale) {
+    let changed = super.updateModel(scale);
+    let wiredEnabled =
+      this.object?.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_CHEST_IS_WIRED_ENABLED) === 1;
+    if (wiredEnabled !== this._chestIsWiredEnabled) {
+      this._chestIsWiredEnabled = wiredEnabled;
+      changed = true;
     }
-    return t;
+    return changed;
   }
-  getSpriteAlpha(e, t, r) {
-    let spriteTag = this.getSpriteTag(e, t, r);
+  getSpriteAlpha(scale, direction, layerId) {
+    let spriteTag = this.getSpriteTag(scale, direction, layerId);
     return !this._chestIsWiredEnabled && spriteTag === FurnitureChestVisualization.WIRED_EMBLEM_SPRITE_TAG
       ? 0
-      : super.getSpriteAlpha(e, t, r);
+      : super.getSpriteAlpha(scale, direction, layerId);
   }
 };

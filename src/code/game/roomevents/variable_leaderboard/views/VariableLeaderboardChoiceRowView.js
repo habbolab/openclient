@@ -16,14 +16,14 @@ var VariableLeaderboardChoiceRowView = class VariableLeaderboardChoiceRowView {
   static HOVER_COLOR = 4292335575;
   _window;
   _disposed = false;
-  set selected(e) {
-    this.selectionIcon.visible = !!e;
-    this.choiceText.visible = !e;
-    this.selectedChoiceText.visible = !!e;
+  set selected(selected) {
+    this.selectionIcon.visible = !!selected;
+    this.choiceText.visible = !selected;
+    this.selectedChoiceText.visible = !!selected;
   }
-  set displayName(e) {
-    this.choiceText.text = e;
-    this.selectedChoiceText.text = e;
+  set displayName(displayName) {
+    this.choiceText.text = displayName;
+    this.selectedChoiceText.text = displayName;
   }
   onClick = __name((...e) => {
     this._selectCallback(this._variableId);

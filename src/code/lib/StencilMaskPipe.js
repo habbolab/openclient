@@ -13,89 +13,95 @@ var initStencilMaskPipe = __esm(() => {
       this._maskHash = new WeakMap();
       this._renderer = renderer;
     }
-    push(e, t, r) {
-      let a = e;
+    push(effect, container, instructionSet) {
+      let stencilMask = effect;
       let renderer = this._renderer;
-      renderer.renderPipes.batch.break(r);
-      renderer.renderPipes.blendMode.setBlendMode(a.mask, "none", r);
-      r.add({
+      renderer.renderPipes.batch.break(instructionSet);
+      renderer.renderPipes.blendMode.setBlendMode(stencilMask.mask, "none", instructionSet);
+      instructionSet.add({
         renderPipeId: "stencilMask",
         action: "pushMaskBegin",
-        mask: e,
-        inverse: t._maskOptions.inverse,
+        mask: effect,
+        inverse: container._maskOptions.inverse,
         canBundle: false,
       });
-      let mask = a.mask;
+      let mask = stencilMask.mask;
       mask.includeInBuild = true;
-      if (!this._maskHash.has(a)) {
-        this._maskHash.set(a, { instructionsStart: 0, instructionsLength: 0 });
+      if (!this._maskHash.has(stencilMask)) {
+        this._maskHash.set(stencilMask, { instructionsStart: 0, instructionsLength: 0 });
       }
-      let d = this._maskHash.get(a);
-      d.instructionsStart = r.instructionSize;
-      mask.collectRenderables(r, renderer, null);
+      let maskData = this._maskHash.get(stencilMask);
+      maskData.instructionsStart = instructionSet.instructionSize;
+      mask.collectRenderables(instructionSet, renderer, null);
       mask.includeInBuild = false;
-      renderer.renderPipes.batch.break(r);
-      r.add({
+      renderer.renderPipes.batch.break(instructionSet);
+      instructionSet.add({
         renderPipeId: "stencilMask",
         action: "pushMaskEnd",
-        mask: e,
-        inverse: t._maskOptions.inverse,
+        mask: effect,
+        inverse: container._maskOptions.inverse,
         canBundle: false,
       });
-      let c = r.instructionSize - d.instructionsStart - 1;
-      d.instructionsLength = c;
+      let instructionsLength = instructionSet.instructionSize - maskData.instructionsStart - 1;
+      maskData.instructionsLength = instructionsLength;
     }
-    pop(e, t, r) {
-      let a = e;
+    pop(effect, container, instructionSet) {
+      let stencilMask = effect;
       let renderer = this._renderer;
-      renderer.renderPipes.batch.break(r);
-      renderer.renderPipes.blendMode.setBlendMode(a.mask, "none", r);
-      r.add({ renderPipeId: "stencilMask", action: "popMaskBegin", inverse: t._maskOptions.inverse, canBundle: false });
-      let o = this._maskHash.get(e);
-      for (let i = 0; i < o.instructionsLength; i++)
-        r.instructions[r.instructionSize++] = r.instructions[o.instructionsStart++];
-      r.add({ renderPipeId: "stencilMask", action: "popMaskEnd", canBundle: false });
+      renderer.renderPipes.batch.break(instructionSet);
+      renderer.renderPipes.blendMode.setBlendMode(stencilMask.mask, "none", instructionSet);
+      instructionSet.add({
+        renderPipeId: "stencilMask",
+        action: "popMaskBegin",
+        inverse: container._maskOptions.inverse,
+        canBundle: false,
+      });
+      let maskData = this._maskHash.get(effect);
+      for (let i = 0; i < maskData.instructionsLength; i++)
+        instructionSet.instructions[instructionSet.instructionSize++] =
+          instructionSet.instructions[maskData.instructionsStart++];
+      instructionSet.add({ renderPipeId: "stencilMask", action: "popMaskEnd", canBundle: false });
     }
-    execute(e) {
+    execute(instruction) {
       let renderer = this._renderer;
       let gpuRenderTarget = renderer.renderTarget.getGpuRenderTarget(renderer.renderTarget.renderTarget);
-      let s = gpuRenderTarget.maskStackIndex;
-      if (e.action === "pushMaskBegin") {
+      let maskStackIndex = gpuRenderTarget.maskStackIndex;
+      if (instruction.action === "pushMaskBegin") {
         renderer.renderTarget.ensureDepthStencil();
-        renderer.stencil.setStencilMode(STENCIL_MODES.RENDERING_MASK_ADD, s);
-        s++;
+        renderer.stencil.setStencilMode(STENCIL_MODES.RENDERING_MASK_ADD, maskStackIndex);
+        maskStackIndex++;
         renderer.colorMask.setMask(0);
       } else {
-        if (e.action === "pushMaskEnd") {
-          if (e.inverse) {
-            renderer.stencil.setStencilMode(STENCIL_MODES.INVERSE_MASK_ACTIVE, s);
+        if (instruction.action === "pushMaskEnd") {
+          if (instruction.inverse) {
+            renderer.stencil.setStencilMode(STENCIL_MODES.INVERSE_MASK_ACTIVE, maskStackIndex);
           } else {
-            renderer.stencil.setStencilMode(STENCIL_MODES.MASK_ACTIVE, s);
+            renderer.stencil.setStencilMode(STENCIL_MODES.MASK_ACTIVE, maskStackIndex);
           }
           renderer.colorMask.setMask(15);
         } else {
-          if (e.action === "popMaskBegin") {
+          if (instruction.action === "popMaskBegin") {
             renderer.colorMask.setMask(0);
-            if (s !== 0) {
-              renderer.stencil.setStencilMode(STENCIL_MODES.RENDERING_MASK_REMOVE, s);
+            if (maskStackIndex !== 0) {
+              renderer.stencil.setStencilMode(STENCIL_MODES.RENDERING_MASK_REMOVE, maskStackIndex);
             } else {
               renderer.renderTarget.clear(null, Clear.STENCIL);
-              renderer.stencil.setStencilMode(STENCIL_MODES.DISABLED, s);
+              renderer.stencil.setStencilMode(STENCIL_MODES.DISABLED, maskStackIndex);
             }
-            s--;
+            maskStackIndex--;
           } else {
-            if (e.action === "popMaskEnd") {
-              if (e.inverse) {
-                renderer.stencil.setStencilMode(STENCIL_MODES.INVERSE_MASK_ACTIVE, s);
+            if (instruction.action === "popMaskEnd") {
+              if (instruction.inverse) {
+                renderer.stencil.setStencilMode(STENCIL_MODES.INVERSE_MASK_ACTIVE, maskStackIndex);
               } else {
-                renderer.stencil.setStencilMode(STENCIL_MODES.MASK_ACTIVE, s);
+                renderer.stencil.setStencilMode(STENCIL_MODES.MASK_ACTIVE, maskStackIndex);
               }
               renderer.colorMask.setMask(15);
             }
           }
         }
       }
-      gpuRenderTarget.maskStackIndex = s;
+      gpuRenderTarget.maskStackIndex = maskStackIndex;
     }
     destroy() {
       this._renderer = null;

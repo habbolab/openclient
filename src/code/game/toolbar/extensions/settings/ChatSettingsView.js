@@ -115,25 +115,25 @@ var ChatSettingsView = class {
       );
     }
   }
-  clampSelection(e, t) {
-    return e >= 0 ? e : t;
+  clampSelection(selection, defaultSelection) {
+    return selection >= 0 ? selection : defaultSelection;
   }
-  onDropMenuSelectionChanged = __name((e) => {
+  onDropMenuSelectionChanged = __name((event) => {
     if (!this._populatingControls) {
       this.saveSettings();
     }
   }, "onDropMenuSelectionChanged");
-  onWindowEvent = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK && t.name === "back_btn") {
+  onWindowEvent = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK && target.name === "back_btn") {
       this.dispose();
     }
   }, "onWindowEvent");
-  getTextWindow(e) {
-    let childByName = this._window?.findChildByName(e);
-    if (childByName == null) throw new Error(`Missing chat settings text window: ${e}`);
+  getTextWindow(name) {
+    let childByName = this._window?.findChildByName(name);
+    if (childByName == null) throw new Error(`Missing chat settings text window: ${name}`);
     return childByName;
   }
-  localize(e, t) {
-    return this._toolbar?.localization?.getLocalization(e, t) ?? t;
+  localize(key, defaultValue) {
+    return this._toolbar?.localization?.getLocalization(key, defaultValue) ?? defaultValue;
   }
 };

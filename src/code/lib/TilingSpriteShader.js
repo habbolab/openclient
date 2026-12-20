@@ -37,32 +37,32 @@ var TilingSpriteShader = class extends Shader {
       },
     });
   }
-  updateUniforms(e, t, r, a, s, o) {
+  updateUniforms(spriteWidth, spriteHeight, tileMatrix, anchorX, anchorY, texture) {
     let tilingUniforms = this.resources.tilingUniforms;
-    let width = o.width;
-    let height = o.height;
-    let textureMatrix = o.textureMatrix;
+    let width = texture.width;
+    let height = texture.height;
+    let textureMatrix = texture.textureMatrix;
     let uTextureTransform = tilingUniforms.uniforms.uTextureTransform;
     uTextureTransform.set(
-      (r.a * width) / e,
-      (r.b * width) / t,
-      (r.c * height) / e,
-      (r.d * height) / t,
-      r.tx / e,
-      r.ty / t,
+      (tileMatrix.a * width) / spriteWidth,
+      (tileMatrix.b * width) / spriteHeight,
+      (tileMatrix.c * height) / spriteWidth,
+      (tileMatrix.d * height) / spriteHeight,
+      tileMatrix.tx / spriteWidth,
+      tileMatrix.ty / spriteHeight,
     );
     uTextureTransform.invert();
     tilingUniforms.uniforms.uMapCoord = textureMatrix.mapCoord;
     tilingUniforms.uniforms.uClampFrame = textureMatrix.uClampFrame;
     tilingUniforms.uniforms.uClampOffset = textureMatrix.uClampOffset;
     tilingUniforms.uniforms.uTextureTransform = uTextureTransform;
-    tilingUniforms.uniforms.uSizeAnchor[0] = e;
-    tilingUniforms.uniforms.uSizeAnchor[1] = t;
-    tilingUniforms.uniforms.uSizeAnchor[2] = a;
-    tilingUniforms.uniforms.uSizeAnchor[3] = s;
-    if (o) {
-      this.resources.uTexture = o.source;
-      this.resources.uSampler = o.source.style;
+    tilingUniforms.uniforms.uSizeAnchor[0] = spriteWidth;
+    tilingUniforms.uniforms.uSizeAnchor[1] = spriteHeight;
+    tilingUniforms.uniforms.uSizeAnchor[2] = anchorX;
+    tilingUniforms.uniforms.uSizeAnchor[3] = anchorY;
+    if (texture) {
+      this.resources.uTexture = texture.source;
+      this.resources.uSampler = texture.source.style;
     }
   }
 };

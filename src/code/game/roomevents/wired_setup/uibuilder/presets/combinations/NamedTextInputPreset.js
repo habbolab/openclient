@@ -5,12 +5,12 @@ var NamedTextInputPreset = class extends WiredUIPreset {
   _rowListView;
   _textPreset;
   _textInputPreset;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e, t, r = false) {
-    this._textPreset = this._presetManager.createText(t, new TextParam(TextParam.MODE_STRETCH, r));
-    this._textInputPreset = this._presetManager.createTextInput(e);
+  setupPreset(textInputParam, text, r = false) {
+    this._textPreset = this._presetManager.createText(text, new TextParam(TextParam.MODE_STRETCH, r));
+    this._textInputPreset = this._presetManager.createTextInput(textInputParam);
     this._rowListView = this._presetManager.createSimpleListView(
       false,
       [this._textPreset, this._textInputPreset],
@@ -21,14 +21,14 @@ var NamedTextInputPreset = class extends WiredUIPreset {
   get text() {
     return this._textInputPreset.text;
   }
-  set text(e) {
-    this._textInputPreset.text = e;
+  set text(text) {
+    this._textInputPreset.text = text;
   }
-  addEventListener(e, callback) {
-    this._textInputPreset.addEventListener(e, callback);
+  addEventListener(eventType, callback) {
+    this._textInputPreset.addEventListener(eventType, callback);
   }
-  removeEventListener(e, callback) {
-    this._textInputPreset.removeEventListener(e, callback);
+  removeEventListener(eventType, callback) {
+    this._textInputPreset.removeEventListener(eventType, callback);
   }
   hasStaticWidth() {
     return this._textInputPreset.hasStaticWidth();
@@ -40,9 +40,9 @@ var NamedTextInputPreset = class extends WiredUIPreset {
   get window() {
     return this._rowListView.window;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._rowListView.resizeToWidth(e);
+  resizeToWidth(expectedWidth) {
+    super.resizeToWidth(expectedWidth);
+    this._rowListView.resizeToWidth(expectedWidth);
   }
   get childPresets() {
     return [this._rowListView];

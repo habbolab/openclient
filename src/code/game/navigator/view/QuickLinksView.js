@@ -16,26 +16,29 @@ var QuickLinksView = class {
   set template(template) {
     this._template = template;
   }
-  setQuickLinks(e) {
+  setQuickLinks(quickLinks) {
     if (!(!this._itemList || !this._template)) {
       this._itemList.destroyListItems();
       this._linkSearches = [];
       this._savedSearchIds = [];
-      for (let i = 0; i < e.length; i++) {
-        let r = this._template.clone();
-        let a = e[i];
-        let childByName = r.findChildByName("quick_link_text");
-        r.id = i;
+      for (let i = 0; i < quickLinks.length; i++) {
+        let quickLinkItem = this._template.clone();
+        let quickLink = quickLinks[i];
+        let childByName = quickLinkItem.findChildByName("quick_link_text");
+        quickLinkItem.id = i;
         childByName.caption =
-          this._navigator.localization.getLocalization(`navigator.searchcode.title.${a.searchCode}`, a.searchCode) +
-          (a.filter !== "" ? ` - ${a.filter}` : "");
-        if (a.searchCode.indexOf("category__") === 0) {
-          childByName.caption = a.searchCode.substring(10) + (a.filter !== "" ? ` - ${a.filter}` : "");
+          this._navigator.localization.getLocalization(
+            `navigator.searchcode.title.${quickLink.searchCode}`,
+            quickLink.searchCode,
+          ) + (quickLink.filter !== "" ? ` - ${quickLink.filter}` : "");
+        if (quickLink.searchCode.indexOf("category__") === 0) {
+          childByName.caption =
+            quickLink.searchCode.substring(10) + (quickLink.filter !== "" ? ` - ${quickLink.filter}` : "");
         }
-        r.procedure = this.listItemProcedure.bind(this);
-        this._linkSearches.push(new SearchContext(a.searchCode, a.filter));
-        this._savedSearchIds.push(a.id);
-        this._itemList.addListItem(r);
+        quickLinkItem.procedure = this.listItemProcedure.bind(this);
+        this._linkSearches.push(new SearchContext(quickLink.searchCode, quickLink.filter));
+        this._savedSearchIds.push(quickLink.id);
+        this._itemList.addListItem(quickLinkItem);
       }
     }
   }

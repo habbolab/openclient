@@ -9,8 +9,8 @@ var ChatHistoryEntryBitmapBubble = class {
   _roomId;
   _canIgnore;
   _userName;
-  constructor(chatItem, canIgnore, webId, userName, bitmapData, o = null) {
-    this._overlap = o ?? new FlashRectangle();
+  constructor(chatItem, canIgnore, webId, userName, bitmapData, overlap = null) {
+    this._overlap = overlap ?? new FlashRectangle();
     this._userIndex = chatItem.userId;
     this._webId = webId;
     this._roomId = chatItem.roomId;
@@ -24,13 +24,13 @@ var ChatHistoryEntryBitmapBubble = class {
     textField.gridFitType = "pixel";
     let height = bitmapData.height;
     let TIMESTAMP_FIXED_WIDTH = ChatHistoryLayoutEnum.TIMESTAMP_FIXED_WIDTH;
-    let l = Math.max(
+    let timestampY = Math.max(
       ChatHistoryLayoutEnum.ENTRY_TOP_PADDING,
       ChatHistoryLayoutEnum.ENTRY_TOP_PADDING + this._overlap.top,
     );
     this._bitmap_ = new BitmapData(TIMESTAMP_FIXED_WIDTH + bitmapData.width, height, true, 0);
     try {
-      this._bitmap_.draw(textField, new FlashMatrix(1, 0, 0, 1, 0, l));
+      this._bitmap_.draw(textField, new FlashMatrix(1, 0, 0, 1, 0, timestampY));
       this._bitmap_.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(TIMESTAMP_FIXED_WIDTH, 0));
     } catch (error) {
       throw (this._bitmap_.dispose(), error);

@@ -31,9 +31,9 @@ var UseProductView = class UseProductView extends AvatarContextInfoButtonView {
     this._useProductItem = null;
     super.dispose();
   }
-  static setup(useProductView, t, r, a, s, useProductItem = false) {
+  static setup(useProductView, userId, userName, roomIndex, userType, useProductItem = false) {
     useProductView._useProductItem = useProductItem instanceof UseProductItem ? useProductItem : null;
-    AvatarContextInfoButtonView.setup(useProductView, t, r, a, s, false);
+    AvatarContextInfoButtonView.setup(useProductView, userId, userName, roomIndex, userType, false);
   }
   resolveMode() {
     let widget = this.widget;
@@ -44,12 +44,12 @@ var UseProductView = class UseProductView extends AvatarContextInfoButtonView {
       requestRoomObjectId,
       RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
     );
-    let s =
+    let furnitureData =
       roomObject != null
         ? (widget?.handler?.getFurniData(roomObject) ?? null)
         : (widget?.handler?.container?.sessionDataManager?.getFloorItemData(requestRoomObjectId) ?? null);
-    if (s != null)
-      switch (((this._mode = UseProductView.MODE_NORMAL), s.category)) {
+    if (furnitureData != null)
+      switch (((this._mode = UseProductView.MODE_NORMAL), furnitureData.category)) {
         case FurniCategory.PET_SHAMPOO:
           this._mode = UseProductView.MODE_SHAMPOO;
           break;
@@ -105,9 +105,9 @@ var UseProductView = class UseProductView extends AvatarContextInfoButtonView {
     if (!(this._window == null || this._buttons == null)) {
       this._buttons.autoArrangeItems = false;
       for (let i = 0; i < this._buttons.numListItems; i++) {
-        let t = this._buttons.getListItemAt(i);
-        if (t != null) {
-          t.visible = false;
+        let listItem = this._buttons.getListItemAt(i);
+        if (listItem != null) {
+          listItem.visible = false;
         }
       }
       switch (this._mode) {
@@ -146,10 +146,10 @@ var UseProductView = class UseProductView extends AvatarContextInfoButtonView {
   }
   buttonEventProc(windowEvent, windowModel) {
     if (this.disposed || this._window?.disposed !== false) return;
-    let r = false;
+    let closeView = false;
     if (windowEvent.type === WindowMouseEvent.CLICK) {
       if (windowModel.name === "button")
-        switch (((r = true), windowModel.parent?.name)) {
+        switch (((closeView = true), windowModel.parent?.name)) {
           case "use_product":
           case "use_product_shampoo":
           case "use_product_custom_part":
@@ -167,7 +167,7 @@ var UseProductView = class UseProductView extends AvatarContextInfoButtonView {
             break;
         }
     } else super.buttonEventProc(windowEvent, windowModel);
-    if (r) {
+    if (closeView) {
       this.widget?.removeUseProductViews();
     }
   }

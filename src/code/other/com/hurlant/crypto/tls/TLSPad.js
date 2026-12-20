@@ -3,31 +3,31 @@ var TLSPad = class {
     __name(this, "TLSPad");
   }
   _padBlockSize;
-  constructor(e = 0) {
-    this._padBlockSize = e >>> 0;
+  constructor(blockSize = 0) {
+    this._padBlockSize = blockSize >>> 0;
   }
-  pad(e) {
-    let t = this._padBlockSize - ((e.length + 1) % this._padBlockSize);
-    for (let i = 0; i <= t; i++) e.writeByte(t);
+  pad(bytes) {
+    let padLength = this._padBlockSize - ((bytes.length + 1) % this._padBlockSize);
+    for (let i = 0; i <= padLength; i++) bytes.writeByte(padLength);
   }
-  unpad(e) {
-    let t = e.length % this._padBlockSize;
-    if (t !== 0)
+  unpad(bytes) {
+    let padLength = bytes.length % this._padBlockSize;
+    if (padLength !== 0)
       throw new TLSError("TLSPad::unpad: ByteArray.length isn't a multiple of the blockSize", TLSError.bad_record_mac);
-    let r = byteArrayToNumbers(e);
-    t = r[r.length - 1] ?? 0;
-    for (let i = t; i > 0; i--) {
-      let s = r.pop() ?? 0;
-      if (t !== s)
+    let values = byteArrayToNumbers(bytes);
+    padLength = values[values.length - 1] ?? 0;
+    for (let i = padLength; i > 0; i--) {
+      let popped = values.pop() ?? 0;
+      if (padLength !== popped)
         throw new TLSError(
-          `TLSPad:unpad: Invalid padding value. expected [${t}], found [${s}]`,
+          `TLSPad:unpad: Invalid padding value. expected [${padLength}], found [${popped}]`,
           TLSError.bad_record_mac,
         );
     }
-    r.pop();
-    replaceBytes(e, r);
+    values.pop();
+    replaceBytes(bytes, values);
   }
-  setBlockSize(e) {
-    this._padBlockSize = e >>> 0;
+  setBlockSize(blockSize) {
+    this._padBlockSize = blockSize >>> 0;
   }
 };

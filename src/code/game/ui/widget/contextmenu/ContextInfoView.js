@@ -34,17 +34,17 @@ var ContextInfoView = class ContextInfoView {
   _fadeAfterDelay = true;
   _forcedPositionUpdate = false;
   _forceActivateOnUpdate = true;
-  clickHandlerBound = __name((e) => {
-    this.clickHandler(e);
+  clickHandlerBound = __name((windowMouseEvent) => {
+    this.clickHandler(windowMouseEvent);
   }, "clickHandlerBound");
-  onMouseHoverEvent = __name((e) => {
-    this.handleMouseHoverEvent(e);
+  onMouseHoverEvent = __name((event) => {
+    this.handleMouseHoverEvent(event);
   }, "onMouseHoverEvent");
-  onMinimize = __name((e) => {
-    this.handleMinimize(e);
+  onMinimize = __name((event) => {
+    this.handleMinimize(event);
   }, "onMinimize");
-  onMinimizeHover = __name((e) => {
-    this.handleMinimizeHover(e);
+  onMinimizeHover = __name((event) => {
+    this.handleMinimizeHover(event);
   }, "onMinimizeHover");
   constructor(widget) {
     this._widget = widget;
@@ -107,11 +107,11 @@ var ContextInfoView = class ContextInfoView {
     );
     this._widget?.removeView(this, false);
   }
-  setImageAsset(bitmapWrapperController, t, r = false) {
+  setImageAsset(bitmapWrapperController, assetName, centered = false) {
     if (bitmapWrapperController == null || this._widget?.assets == null) return;
-    let content = this._widget.assets.getAssetByName(t)?.content;
+    let content = this._widget.assets.getAssetByName(assetName)?.content;
     if (!(content instanceof globalThis.Object) || content == null) return;
-    let o = content;
+    let assetBitmap = content;
     if (bitmapWrapperController.bitmap != null) {
       bitmapWrapperController.bitmap.fillRect(bitmapWrapperController.bitmap.rect, 0);
     } else {
@@ -122,13 +122,13 @@ var ContextInfoView = class ContextInfoView {
         0,
       );
     }
-    let d = r
+    let destinationPoint = centered
       ? new FlashPoint(
-          (bitmapWrapperController.bitmap.width - o.width) / 2,
-          (bitmapWrapperController.bitmap.height - o.height) / 2,
+          (bitmapWrapperController.bitmap.width - assetBitmap.width) / 2,
+          (bitmapWrapperController.bitmap.height - assetBitmap.height) / 2,
         )
       : new FlashPoint(0, 0);
-    bitmapWrapperController.bitmap.copyPixels(o, o.rect, d, null, null, true);
+    bitmapWrapperController.bitmap.copyPixels(assetBitmap, assetBitmap.rect, destinationPoint, null, null, true);
     bitmapWrapperController.invalidate();
   }
   show() {
@@ -142,9 +142,9 @@ var ContextInfoView = class ContextInfoView {
       this._activeView.activate();
     }
   }
-  hide(e) {
+  hide(useDelay) {
     if (this._activeView != null) {
-      if (!this._hideDelayStarted && e && this._fadeStartTimer != null) {
+      if (!this._hideDelayStarted && useDelay && this._fadeStartTimer != null) {
         this._hideDelayStarted = true;
         this._fadeStartTimer.start();
       } else {
@@ -153,10 +153,13 @@ var ContextInfoView = class ContextInfoView {
       }
     }
   }
-  update(e, t, r) {
-    if (!(e == null || t == null) && (this._activeView == null && this.updateWindow(), this._activeView != null)) {
+  update(targetRectangle, targetPoint, elapsedTime) {
+    if (
+      !(targetRectangle == null || targetPoint == null) &&
+      (this._activeView == null && this.updateWindow(), this._activeView != null)
+    ) {
       if (this._isFading) {
-        this._fadeElapsedTime += r;
+        this._fadeElapsedTime += elapsedTime;
         this._blend = (1 - this._fadeElapsedTime / this._fadeLength) * this.maximumBlend;
       } else {
         this._blend = this.maximumBlend;
@@ -166,22 +169,22 @@ var ContextInfoView = class ContextInfoView {
         return;
       }
       if (!this._isMouseOver || this._forcedPositionUpdate) {
-        let offset = this.getOffset(e);
-        let s = t.y - e.top;
-        this._locationStack.addValue(s);
-        let o = this._locationStack.getMax();
-        if (o < this._maxStack - ContextInfoView.BUBBLE_DROP_SPEED) {
-          o = this._maxStack - ContextInfoView.BUBBLE_DROP_SPEED;
+        let offset = this.getOffset(targetRectangle);
+        let lead = targetPoint.y - targetRectangle.top;
+        this._locationStack.addValue(lead);
+        let maxLead = this._locationStack.getMax();
+        if (maxLead < this._maxStack - ContextInfoView.BUBBLE_DROP_SPEED) {
+          maxLead = this._maxStack - ContextInfoView.BUBBLE_DROP_SPEED;
         }
-        let d = t.y - o;
-        this._maxStack = o;
-        let f = e.top + offset - this.getMaximumVerticalLead(e);
-        let l = d + offset;
-        if (l < f) {
-          l = f;
+        let baseY = targetPoint.y - maxLead;
+        this._maxStack = maxLead;
+        let minimumY = targetRectangle.top + offset - this.getMaximumVerticalLead(targetRectangle);
+        let bubbleY = baseY + offset;
+        if (bubbleY < minimumY) {
+          bubbleY = minimumY;
         }
-        this._activeView.x = t.x - this._activeView.width / 2;
-        this._activeView.y = l;
+        this._activeView.x = targetPoint.x - this._activeView.width / 2;
+        this._activeView.y = bubbleY;
         this._forcedPositionUpdate = false;
       }
       this._activeView.blend = this._blend;
@@ -191,11 +194,11 @@ var ContextInfoView = class ContextInfoView {
   set forceActivateOnUpdate(forceActivateOnUpdate) {
     this._forceActivateOnUpdate = forceActivateOnUpdate;
   }
-  getOffset(e) {
+  getOffset(targetRectangle) {
     return -((this._activeView?.height ?? 0) + 4);
   }
-  getMaximumVerticalLead(e) {
-    return Math.trunc(e.height * ContextInfoView.MAX_VERTICAL_LEAD_RATIO);
+  getMaximumVerticalLead(targetRectangle) {
+    return Math.trunc(targetRectangle.height * ContextInfoView.MAX_VERTICAL_LEAD_RATIO);
   }
   handleMouseHoverEvent(event) {
     if (event.type === WindowMouseEvent.OVER) this._isMouseOver = true;
@@ -206,8 +209,8 @@ var ContextInfoView = class ContextInfoView {
       }
     }
   }
-  setMinimized(e) {
-    ContextInfoView._isMinimized = e;
+  setMinimized(minimized) {
+    ContextInfoView._isMinimized = minimized;
     this._forcedPositionUpdate = true;
     this.updateWindow();
   }
@@ -242,12 +245,12 @@ var ContextInfoView = class ContextInfoView {
       childByName.color = event.type === WindowMouseEvent.OVER ? ContextInfoView.BUTTON_COLOR_HOVER : 16777215;
     }
   }
-  onTimerComplete = __name((e) => {
+  onTimerComplete = __name((event) => {
     this._isFading = true;
     this._fadeElapsedTime = 0;
     this.hide(true);
   }, "onTimerComplete");
-  onMaximize = __name((e) => {
+  onMaximize = __name((event) => {
     this.setMinimized(false);
   }, "onMaximize");
 };

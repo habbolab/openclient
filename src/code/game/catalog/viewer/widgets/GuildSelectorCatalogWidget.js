@@ -55,30 +55,30 @@ var GuildSelectorCatalogWidget = class GuildSelectorCatalogWidget extends Catalo
         true)
       : false;
   }
-  populateAndSelectFavorite(t) {
-    let r = -1;
-    this._groupMemberships = this.filterGroupMemberships(t);
-    let a = t.length > 0;
-    this.events?.dispatchEvent?.(new CatalogWidgetToggleEvent(CatalogWidgetEnum.PURCHASE, a));
+  populateAndSelectFavorite(groupMemberships) {
+    let favouriteIndex = -1;
+    this._groupMemberships = this.filterGroupMemberships(groupMemberships);
+    let hasGroups = groupMemberships.length > 0;
+    this.events?.dispatchEvent?.(new CatalogWidgetToggleEvent(CatalogWidgetEnum.PURCHASE, hasGroups));
     if (this._guildSelector != null) {
-      this._guildSelector.visible = a;
+      this._guildSelector.visible = hasGroups;
     }
     if (this._membersOnlyInfo != null) {
-      this._membersOnlyInfo.visible = !a;
+      this._membersOnlyInfo.visible = !hasGroups;
     }
     let numMenuItems = this._guildDropMenu?.numMenuItems ?? 0;
     for (let i = 0; i < numMenuItems; i++) this._guildDropMenu?.removeMenuItemAt(0);
     for (let i = 0; i < this._groupMemberships.length; i++) {
-      let d = this._groupMemberships[i];
-      this._guildDropMenu?.addMenuItem(this.createDropmenuItemWindow(d));
-      if (d.favourite) {
-        r = i;
+      let groupEntryData = this._groupMemberships[i];
+      this._guildDropMenu?.addMenuItem(this.createDropmenuItemWindow(groupEntryData));
+      if (groupEntryData.favourite) {
+        favouriteIndex = i;
       }
     }
     if (this._guildDropMenu != null) {
       if (this._selection === -1) {
-        if (r !== -1) {
-          this._guildDropMenu.selection = r;
+        if (favouriteIndex !== -1) {
+          this._guildDropMenu.selection = favouriteIndex;
         } else {
           if (this._guildDropMenu.numMenuItems > 0) {
             this._guildDropMenu.selection = 0;
@@ -94,8 +94,8 @@ var GuildSelectorCatalogWidget = class GuildSelectorCatalogWidget extends Catalo
       this.page.selectOffer(this.page.offers[0].offerId);
     }
   }
-  filterGroupMemberships(t) {
-    return t;
+  filterGroupMemberships(groupMemberships) {
+    return groupMemberships;
   }
   selectGroup(groupEntryData) {
     this.page?.dispatchWidgetEvent?.(
@@ -118,44 +118,44 @@ var GuildSelectorCatalogWidget = class GuildSelectorCatalogWidget extends Catalo
     );
     this.events?.dispatchEvent?.(new SetExtraPurchaseParameterEvent(groupEntryData.groupId.toString()));
   }
-  onWidgetsInitialized = __name((t) => {
+  onWidgetsInitialized = __name((event) => {
     this._guildMembershipsController?.registerGuildSelectorWidget(this);
     this.events?.dispatchEvent?.(new CatalogWidgetEvent(CatalogWidgetEventEnum.EXTRA_PARAM_REQUIRED_FOR_BUY));
   }, "onWidgetsInitialized");
-  dropMenuEventProc = __name((t, r) => {
-    if (t.type === WindowEvent.WINDOW_EVENT_SELECTED && this._guildDropMenu != null) {
+  dropMenuEventProc = __name((event, target) => {
+    if (event.type === WindowEvent.WINDOW_EVENT_SELECTED && this._guildDropMenu != null) {
       this.selectFromDropList(this._guildDropMenu.selection);
       this._selection = this._guildDropMenu.selection;
     }
   }, "dropMenuEventProc");
-  selectFromDropList(t) {
-    if (t > -1) {
-      let r = this._groupMemberships[t];
-      if (r != null) {
-        this.selectGroup(r);
+  selectFromDropList(index) {
+    if (index > -1) {
+      let groupEntryData = this._groupMemberships[index];
+      if (groupEntryData != null) {
+        this.selectGroup(groupEntryData);
       }
     }
   }
-  createGuildColorsBitmap(t, r) {
+  createGuildColorsBitmap(primaryColor, secondaryColor) {
     let bitmapData = new BitmapData(
       GuildSelectorCatalogWidget.GUILD_COLORS_BMP_WIDTH,
       GuildSelectorCatalogWidget.GUILD_COLORS_BMP_HEIGHT,
       false,
       GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_COLOR,
     );
-    let s = Math.floor(bitmapData.width / 2) + 1;
+    let middleX = Math.floor(bitmapData.width / 2) + 1;
     let flashRectangle = new FlashRectangle();
     flashRectangle.left = GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
     flashRectangle.top = GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
-    flashRectangle.right = s;
+    flashRectangle.right = middleX;
     flashRectangle.bottom = bitmapData.height - GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
     let flashRectangle2 = new FlashRectangle();
-    flashRectangle2.left = s;
+    flashRectangle2.left = middleX;
     flashRectangle2.top = GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
     flashRectangle2.right = bitmapData.width - GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
     flashRectangle2.bottom = bitmapData.height - GuildSelectorCatalogWidget.GUILD_COLORS_BMP_BORDER_WIDTH;
-    bitmapData.fillRect(flashRectangle, t);
-    bitmapData.fillRect(flashRectangle2, r);
+    bitmapData.fillRect(flashRectangle, primaryColor);
+    bitmapData.fillRect(flashRectangle2, secondaryColor);
     return bitmapData;
   }
   createDropmenuItemWindow(groupEntryData) {
@@ -166,25 +166,25 @@ var GuildSelectorCatalogWidget = class GuildSelectorCatalogWidget extends Catalo
     );
     let content =
       catalog?.assets.getAssetByName(GuildSelectorCatalogWidget.GUILD_SELECTOR_WIDGET_ITEM)?.content ?? null;
-    let d = content != null ? catalog?.windowManager.buildFromXML(content) : null;
-    if (d == null) throw new Error("Guild selector item template is missing.");
-    let childByName = d.findChildByName("guild_colors");
-    let childByName2 = d.findChildByName("guild_name");
+    let itemWindow = content != null ? catalog?.windowManager.buildFromXML(content) : null;
+    if (itemWindow == null) throw new Error("Guild selector item template is missing.");
+    let childByName = itemWindow.findChildByName("guild_colors");
+    let childByName2 = itemWindow.findChildByName("guild_name");
     if (childByName != null) {
       childByName.bitmap = guildColorsBitmap;
     }
     if (childByName2 != null) {
       childByName2.caption = groupEntryData.groupName;
     }
-    return d;
+    return itemWindow;
   }
-  onFindGroups = __name((t) => {
+  onFindGroups = __name((event) => {
     this.page?.viewer.catalog?.navigator?.performGuildBaseSearch();
   }, "onFindGroups");
-  getPreviewerStuffData(t, r, a, s) {
-    let o = ["0", t.toString(), s, r, a];
+  getPreviewerStuffData(groupId, primaryColor, secondaryColor, badgeCode) {
+    let stuffArray = ["0", groupId.toString(), badgeCode, primaryColor, secondaryColor];
     let stringArrayStuffData = new StringArrayStuffData();
-    stringArrayStuffData.setArray(o);
+    stringArrayStuffData.setArray(stuffArray);
     return stringArrayStuffData;
   }
 };

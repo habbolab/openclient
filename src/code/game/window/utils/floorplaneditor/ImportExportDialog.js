@@ -7,13 +7,13 @@ var ImportExportDialog = class {
     __name(this, "ImportExportDialog");
   }
   _window = null;
-  set visible(e) {
+  set visible(visible) {
     if (this._window == null) {
       this._window = this._bcFloorPlanEditor.windowManager.buildFromXML(this._layout);
       this._window.center();
       this._window.procedure = this.windowProcedure;
     }
-    if (e) {
+    if (visible) {
       this._window.visible = true;
       let childByName = this._window.findChildByName("data");
       if (childByName != null) {
@@ -33,9 +33,9 @@ var ImportExportDialog = class {
   get visible() {
     return this._window?.visible ?? false;
   }
-  windowProcedure = __name((e, t) => {
-    if (!(e.type !== WindowMouseEvent.CLICK || this._window == null))
-      switch (t.name) {
+  windowProcedure = __name((windowEvent, windowModel) => {
+    if (!(windowEvent.type !== WindowMouseEvent.CLICK || this._window == null))
+      switch (windowModel.name) {
         case "header_button_close":
           this.visible = false;
           break;

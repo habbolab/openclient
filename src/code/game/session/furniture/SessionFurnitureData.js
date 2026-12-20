@@ -1,7 +1,7 @@
 var SessionFurnitureData = class SessionFurnitureData {
   constructor(
     type,
-    t,
+    id,
     fullName,
     className,
     localizedName,
@@ -22,10 +22,10 @@ var SessionFurnitureData = class SessionFurnitureData {
     customParams,
     category,
     furniDataCategory,
-    S,
-    V,
-    z,
-    X,
+    canStandOn,
+    canSitOn,
+    canLayOn,
+    canPutStuffOn,
     height,
     excludedFromDynamic,
     furniLine,
@@ -36,7 +36,7 @@ var SessionFurnitureData = class SessionFurnitureData {
     canRelink = false,
   ) {
     this._type = type;
-    this._id = t;
+    this._id = id;
     this._fullName = fullName;
     this._localizedName = localizedName;
     this._description = description;
@@ -56,10 +56,10 @@ var SessionFurnitureData = class SessionFurnitureData {
     this._customParams = customParams;
     this._category = category;
     this._furniDataCategory = furniDataCategory;
-    this._canStandOn = S;
-    this._canSitOn = V;
-    this._canLayOn = z;
-    this._canPutStuffOn = X;
+    this._canStandOn = canStandOn;
+    this._canSitOn = canSitOn;
+    this._canLayOn = canLayOn;
+    this._canPutStuffOn = canPutStuffOn;
     this._height = height;
     this._excludedFromDynamic = excludedFromDynamic;
     this._furniLine = furniLine;

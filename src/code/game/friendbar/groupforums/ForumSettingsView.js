@@ -15,19 +15,19 @@ var ForumSettingsView = class ForumSettingsView {
   _postMessagePermissions = 0;
   _postThreadPermissions = 0;
   _moderatePermissions = 0;
-  constructor(mainView, t, r, forumData) {
+  constructor(mainView, windowX, windowY, forumData) {
     this._mainView = mainView;
     this._controller = this._mainView.controller;
     this._forumData = forumData;
     this._window = this._controller.windowManager.buildFromXML(
       this._controller.assets.getAssetByName("groupforum_forum_settings_xml")?.content,
     );
-    this._window.x = t;
+    this._window.x = windowX;
     let width = this._controller.windowManager.getDesktop(1)?.width ?? this._window.width;
     if (this._window.x + this._window.width > width) {
       this._window.x = width - this._window.width;
     }
-    this._window.y = r;
+    this._window.y = windowY;
     this.initControls();
   }
   focus(forumData) {
@@ -42,9 +42,9 @@ var ForumSettingsView = class ForumSettingsView {
     this._window.dispose();
   }
   initControls() {
-    let e = GroupForumView.initTopAreaForForum(this._window, this._forumData);
-    e.removeEventListener(WindowMouseEvent.CLICK, this.onTopAreaClick);
-    e.addEventListener(WindowMouseEvent.CLICK, this.onTopAreaClick);
+    let topArea = GroupForumView.initTopAreaForForum(this._window, this._forumData);
+    topArea.removeEventListener(WindowMouseEvent.CLICK, this.onTopAreaClick);
+    topArea.addEventListener(WindowMouseEvent.CLICK, this.onTopAreaClick);
     let childByName = this._window.findChildByName("cancel_btn");
     childByName?.removeEventListener(WindowMouseEvent.CLICK, this.onCancelButtonClick);
     childByName?.addEventListener(WindowMouseEvent.CLICK, this.onCancelButtonClick);
@@ -85,17 +85,17 @@ var ForumSettingsView = class ForumSettingsView {
   }
   addSelectorListeners(selectorWindow) {
     for (let i = 0; i < selectorWindow.numSelectables; i++) {
-      let r = selectorWindow.getSelectableAt(i);
-      r?.removeEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onSelectionChanged);
-      r?.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onSelectionChanged);
+      let selectable = selectorWindow.getSelectableAt(i);
+      selectable?.removeEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onSelectionChanged);
+      selectable?.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onSelectionChanged);
     }
   }
-  static setSelectorState(selectorWindow, t, r) {
-    let a = r;
-    if (a < t) {
-      a = t;
+  static setSelectorState(selectorWindow, minState, requestedState) {
+    let state = requestedState;
+    if (state < minState) {
+      state = minState;
     }
-    for (let i = 0; i < t; i++) {
+    for (let i = 0; i < minState; i++) {
       let selectableByName = selectorWindow.getSelectableByName(String(i));
       if (selectableByName != null) {
         selectableByName.disable();
@@ -106,7 +106,7 @@ var ForumSettingsView = class ForumSettingsView {
         }
       }
     }
-    for (let i = t; i < 4; i++) {
+    for (let i = minState; i < 4; i++) {
       let selectableByName = selectorWindow.getSelectableByName(String(i));
       if (selectableByName != null) {
         selectableByName.enable();
@@ -115,12 +115,12 @@ var ForumSettingsView = class ForumSettingsView {
         if (childByName != null) {
           childByName.blend = 1;
         }
-        if (i === a) {
+        if (i === state) {
           selectorWindow.setSelected(selectableByName);
         }
       }
     }
-    return a;
+    return state;
   }
   static getSelectorState(selectorWindow) {
     return Number(selectorWindow.getSelected()?.name ?? 0);

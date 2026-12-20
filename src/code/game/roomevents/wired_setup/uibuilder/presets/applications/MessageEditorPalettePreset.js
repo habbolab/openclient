@@ -17,8 +17,8 @@ var MessageEditorPalettePreset = class MessageEditorPalettePreset extends WiredU
   _onHoverChanged;
   _swatches = [];
   _swatchHovered = false;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
   setupPreset(onColorSelected, onHoverChanged) {
     this._onColorSelected = onColorSelected;
@@ -26,18 +26,18 @@ var MessageEditorPalettePreset = class MessageEditorPalettePreset extends WiredU
     this._container = this._presetWiredStyle.createMessageEditorPalette();
     this._container.enableLookupCache();
     this._container.visible = false;
-    let r = this.swatchList.removeListItem(this.swatchList.findChildByName("swatch_template"));
-    for (let a of MessageEditorPalettePreset.COLOR_OPTIONS) {
+    let swatchTemplate = this.swatchList.removeListItem(this.swatchList.findChildByName("swatch_template"));
+    for (let colorOption of MessageEditorPalettePreset.COLOR_OPTIONS) {
       let messageEditorColorSwatchView = new MessageEditorColorSwatchView(
-        r.clone(),
-        ...a,
-        (o, d) => this.onSwatchSelected(o, d),
+        swatchTemplate.clone(),
+        ...colorOption,
+        (tagName, rgb) => this.onSwatchSelected(tagName, rgb),
         (event) => this.onSwatchHoverChanged(event),
       );
       this._swatches.push(messageEditorColorSwatchView);
       this.swatchList.addListItem(messageEditorColorSwatchView.window);
     }
-    r.dispose();
+    swatchTemplate.dispose();
   }
   toggle() {
     this.visible = !this.visible;
@@ -49,9 +49,9 @@ var MessageEditorPalettePreset = class MessageEditorPalettePreset extends WiredU
   get isOpen() {
     return this.visible;
   }
-  onSwatchSelected(e, t) {
+  onSwatchSelected(tagName, rgb) {
     this.hide();
-    this._onColorSelected(e, t);
+    this._onColorSelected(tagName, rgb);
   }
   onSwatchHoverChanged(swatchHovered) {
     if (this._swatchHovered !== swatchHovered) {
@@ -65,9 +65,9 @@ var MessageEditorPalettePreset = class MessageEditorPalettePreset extends WiredU
   dispose() {
     if (!this.disposed) {
       this.hide();
-      for (let e of this._swatches) {
-        this.swatchList.removeListItem(e.window);
-        e.dispose();
+      for (let swatch of this._swatches) {
+        this.swatchList.removeListItem(swatch.window);
+        swatch.dispose();
       }
       this._container.dispose();
       this._container = this._onColorSelected = this._onHoverChanged = this._swatches = null;

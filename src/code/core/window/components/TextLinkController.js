@@ -7,47 +7,60 @@ var TextLinkController = class extends TextController {
   _toolTipIsDynamic = false;
   _interactiveCursorDisabled = false;
   _mouseCursorByState = null;
-  constructWindow(e, t, r, a, s, o, d, c, f = null, l = null, b = 0, _ = "") {
-    let themeManager = s.getWindowFactory().getThemeManager();
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
+    let themeManager = context.getWindowFactory().getThemeManager();
     super.constructWindow(
-      e,
-      t,
-      r,
-      (a | WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR) & ~WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT,
-      s,
-      o,
-      d,
-      c,
-      f,
-      l,
-      b,
-      _,
+      name,
+      type,
+      style,
+      (param | WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR) & ~WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT,
+      context,
+      rectangle,
+      parent,
+      procedure,
+      properties,
+      tags,
+      id,
+      dynamicStyle,
     );
-    this._toolTipDelay = Number(themeManager.getPropertyDefaults(r).get(PropertyKeys.TOOL_TIP_DELAY).value);
-    this._toolTipCaption = String(themeManager.getPropertyDefaults(r).get(PropertyKeys.TOOL_TIP_CAPTION).value);
-    this._toolTipIsDynamic = !!themeManager.getPropertyDefaults(r).get(PropertyKeys.TOOL_TIP_IS_DYNAMIC).value;
+    this._toolTipDelay = Number(themeManager.getPropertyDefaults(style).get(PropertyKeys.TOOL_TIP_DELAY).value);
+    this._toolTipCaption = String(themeManager.getPropertyDefaults(style).get(PropertyKeys.TOOL_TIP_CAPTION).value);
+    this._toolTipIsDynamic = !!themeManager.getPropertyDefaults(style).get(PropertyKeys.TOOL_TIP_IS_DYNAMIC).value;
     this._interactiveCursorDisabled = !!themeManager
-      .getPropertyDefaults(r)
+      .getPropertyDefaults(style)
       .get(PropertyKeys.INTERACTIVE_CURSOR_DISABLED).value;
     this.immediateClickMode = true;
     this.mouseThreshold = 0;
   }
   update(windowController, windowEvent) {
-    let r = super.update(windowController, windowEvent);
+    let result = super.update(windowController, windowEvent);
     if (windowController === this) {
       InteractiveController.processInteractiveWindowEvents(this, windowEvent);
     }
-    return r;
+    return result;
   }
   get mouseCursorType() {
     return 0;
   }
-  set mouseCursorType(e) {}
+  set mouseCursorType(mouseCursorType) {}
   get toolTipCaption() {
     return this._toolTipCaption ?? "";
   }
-  set toolTipCaption(e) {
-    this._toolTipCaption = e ?? "";
+  set toolTipCaption(toolTipCaption) {
+    this._toolTipCaption = toolTipCaption ?? "";
   }
   get toolTipDelay() {
     return this._toolTipDelay ?? 0;
@@ -67,20 +80,20 @@ var TextLinkController = class extends TextController {
   set interactiveCursorDisabled(interactiveCursorDisabled) {
     this._interactiveCursorDisabled = interactiveCursorDisabled;
   }
-  setMouseCursorForState(e, t) {
+  setMouseCursorForState(state, cursorType) {
     if (this._mouseCursorByState == null) {
       this._mouseCursorByState = new Map();
     }
-    let r = this._mouseCursorByState.get(e) ?? MouseCursorType.DEFAULT;
-    if (t === MouseCursorType.DEFAULT || t === -1) {
-      this._mouseCursorByState.delete(e);
+    let previousCursorType = this._mouseCursorByState.get(state) ?? MouseCursorType.DEFAULT;
+    if (cursorType === MouseCursorType.DEFAULT || cursorType === -1) {
+      this._mouseCursorByState.delete(state);
     } else {
-      this._mouseCursorByState.set(e, t);
+      this._mouseCursorByState.set(state, cursorType);
     }
-    return r;
+    return previousCursorType;
   }
-  getMouseCursorByState(e) {
-    return this._mouseCursorByState?.get(e) ?? MouseCursorType.DEFAULT;
+  getMouseCursorByState(state) {
+    return this._mouseCursorByState?.get(state) ?? MouseCursorType.DEFAULT;
   }
   showToolTip(toolTipWindow) {
     throw new Error("Unimplemented method!");
@@ -91,8 +104,8 @@ var TextLinkController = class extends TextController {
   get properties() {
     return InteractiveController.writeInteractiveWindowProperties(this, super.properties);
   }
-  set properties(e) {
-    InteractiveController.readInteractiveWindowProperties(this, e);
-    super.properties = e;
+  set properties(properties) {
+    InteractiveController.readInteractiveWindowProperties(this, properties);
+    super.properties = properties;
   }
 };

@@ -50,86 +50,86 @@ var TabButtonConfigs = class TabButtonConfigs {
   get tabButtons() {
     return this._tabButtons;
   }
-  nodesFromVector(e, t = false) {
+  nodesFromVector(variables, useVariableNames = false) {
     let variableNode = new VariableNode(null, null);
-    for (let a of e) {
-      let s = RoomEventsUtil.splitName(a);
-      let o = variableNode;
-      for (let i = 0; i < s.length; i += 1) {
-        let c = s[i];
-        let f = i === s.length - 1;
-        let l = o.getChildNodeByName(c);
-        if (l == null) {
-          l = new VariableNode(f ? a : null, c);
-          o.addChildNode(l);
+    for (let a of variables) {
+      let nameParts = RoomEventsUtil.splitName(a);
+      let parentNode = variableNode;
+      for (let i = 0; i < nameParts.length; i += 1) {
+        let part = nameParts[i];
+        let isLast = i === nameParts.length - 1;
+        let childNode = parentNode.getChildNodeByName(part);
+        if (childNode == null) {
+          childNode = new VariableNode(isLast ? a : null, part);
+          parentNode.addChildNode(childNode);
         } else {
-          if (f && l.variable == null) {
-            l.variable = a;
+          if (isLast && childNode.variable == null) {
+            childNode.variable = a;
           }
         }
-        o = l;
+        parentNode = childNode;
       }
     }
-    if (t) for (let a of variableNode.children) a.flatten(true);
+    if (useVariableNames) for (let a of variableNode.children) a.flatten(true);
     return variableNode;
   }
   allFilter() {
     return this.nodesFromVector(this._variablePicker.filteredVariables);
   }
   recentFilter() {
-    let e = [];
+    let variables = [];
     let history = this._variablePicker.roomEvents.variablePickerHelper.getHistory(this._variablePicker.variableTarget);
-    for (let r of history) {
-      let a = this._variablePicker.filteredVariableById(r);
-      if (a != null) {
-        e.push(a);
+    for (let variableId of history) {
+      let variable = this._variablePicker.filteredVariableById(variableId);
+      if (variable != null) {
+        variables.push(variable);
       }
     }
-    return this.nodesFromVector(e, true);
+    return this.nodesFromVector(variables, true);
   }
   userCreatedFilter() {
-    let e = [];
-    for (let t of this._variablePicker.filteredVariables)
+    let variables = [];
+    for (let variable of this._variablePicker.filteredVariables)
       if (
-        t.variableType === WiredVariableType.VARIABLE_TYPE_CUSTOM ||
-        t.variableType === WiredVariableType.VARIABLE_TYPE_REFERENCE
+        variable.variableType === WiredVariableType.VARIABLE_TYPE_CUSTOM ||
+        variable.variableType === WiredVariableType.VARIABLE_TYPE_REFERENCE
       ) {
-        e.push(t);
+        variables.push(variable);
       }
-    return this.nodesFromVector(e);
+    return this.nodesFromVector(variables);
   }
   dynamicFilter() {
-    let e = [];
-    for (let t of this._variablePicker.filteredVariables)
-      if (t.variableType === WiredVariableType.DYNAMIC) {
-        e.push(t);
+    let variables = [];
+    for (let variable of this._variablePicker.filteredVariables)
+      if (variable.variableType === WiredVariableType.DYNAMIC) {
+        variables.push(variable);
       }
-    return this.nodesFromVector(e);
+    return this.nodesFromVector(variables);
   }
   internalFilter() {
-    let e = [];
-    for (let t of this._variablePicker.filteredVariables)
-      if (t.variableType === WiredVariableType.INTERNAL) {
-        e.push(t);
+    let variables = [];
+    for (let variable of this._variablePicker.filteredVariables)
+      if (variable.variableType === WiredVariableType.INTERNAL) {
+        variables.push(variable);
       }
-    return this.nodesFromVector(e);
+    return this.nodesFromVector(variables);
   }
   searchFilter() {
     let text = this._variablePicker.inputField.text;
     if (text.length === 0) return this.nodesFromVector([]);
-    let t = text.split(" ");
-    let r = [];
-    for (let a of this._variablePicker.filteredVariables) {
-      let s = true;
-      for (let o of t)
-        if (a.variableName.toLowerCase().indexOf(o.toLowerCase()) === -1) {
-          s = false;
+    let words = text.split(" ");
+    let matches = [];
+    for (let variable of this._variablePicker.filteredVariables) {
+      let matchesAll = true;
+      for (let word of words)
+        if (variable.variableName.toLowerCase().indexOf(word.toLowerCase()) === -1) {
+          matchesAll = false;
           break;
         }
-      if (s) {
-        r.push(a);
+      if (matchesAll) {
+        matches.push(variable);
       }
     }
-    return this.nodesFromVector(r, true);
+    return this.nodesFromVector(matches, true);
   }
 };

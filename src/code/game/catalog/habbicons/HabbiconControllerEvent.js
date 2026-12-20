@@ -11,8 +11,8 @@ var HabbiconControllerEvent = class HabbiconControllerEvent extends FlashEvent {
   habbiconId;
   collectionId;
   roomIndex;
-  constructor(e, habbiconId = 0, collectionId = 0, roomIndex = 0) {
-    super(e);
+  constructor(type, habbiconId = 0, collectionId = 0, roomIndex = 0) {
+    super(type);
     this.habbiconId = habbiconId;
     this.collectionId = collectionId;
     this.roomIndex = roomIndex;

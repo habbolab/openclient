@@ -6,8 +6,8 @@ var MyRoomsTabPageDecorator = class MyRoomsTabPageDecorator {
     __name(this, "MyRoomsTabPageDecorator");
   }
   _filter = null;
-  refreshCustomContent(e) {
-    let childByName = e.getChildByName("me_header");
+  refreshCustomContent(container) {
+    let childByName = container.getChildByName("me_header");
     if (childByName != null) {
       if (this._filter == null || this._filter.disposed) {
         this._filter = childByName.findChildByName("meSubNavi");
@@ -24,8 +24,8 @@ var MyRoomsTabPageDecorator = class MyRoomsTabPageDecorator {
       this._filter.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onFilterSelected);
     }
   }
-  refreshFooter(e) {
-    let childByName = e.getChildByName("me_footer");
+  refreshFooter(container) {
+    let childByName = container.getChildByName("me_footer");
     childByName?.findChildByName("create_room_but")?.addEventListener(WindowMouseEvent.CLICK, this.onCreateRoomClick);
     if (childByName != null) {
       this._navigator.refreshButton(childByName, "create_room", true, null, 0);
@@ -40,43 +40,45 @@ var MyRoomsTabPageDecorator = class MyRoomsTabPageDecorator {
       ? null
       : this._filter.enumerateSelection()[this._filter.selection];
   }
-  setSubSelection(e) {
+  setSubSelection(searchType) {
     if (this._filter == null || this._filter.disposed) return;
     let subItems = MyRoomsTabPageDecorator.getSubItems();
     for (let i = 0; i < this._filter.numMenuItems; i++)
-      if (subItems[i]?.[0] === e) {
+      if (subItems[i]?.[0] === searchType) {
         this._filter.selection = i;
         return;
       }
     this._filter.selection = 0;
   }
-  processSearchParam(e) {
-    return e;
+  processSearchParam(searchParam) {
+    return searchParam;
   }
-  onCreateRoomClick = __name((e) => {
+  onCreateRoomClick = __name((event) => {
     this._navigator.send(new CanCreateRoomMessageComposer());
   }, "onCreateRoomClick");
   prepareSubNavi() {
     if (!(this._filter == null || this._filter.disposed)) {
-      this._filter.populate(MyRoomsTabPageDecorator.getSubItems().map((e) => this._navigator.getText(e[1])));
+      this._filter.populate(
+        MyRoomsTabPageDecorator.getSubItems().map((subItem) => this._navigator.getText(subItem[1])),
+      );
       this._filter.selection = 0;
     }
   }
-  onFilterSelected = __name((...e) => {
+  onFilterSelected = __name((...args) => {
     this.startSearch();
-    let target = e[0].target;
+    let target = args[0].target;
     if (target != null) {
-      let a = target;
-      this._navigator.trackNavigationDataPoint(a.enumerateSelection()[a.selection], "category.view");
+      let menu = target;
+      this._navigator.trackNavigationDataPoint(menu.enumerateSelection()[menu.selection], "category.view");
     }
   }, "onFilterSelected");
   startSearch() {
-    let e = this._filter == null || this._filter.disposed ? 0 : this._filter.selection;
-    this._navigator.mainViewCtrl?.startSearch(Tabs.TAB_ME, this.getSearchTypeForIndex(e));
+    let selection = this._filter == null || this._filter.disposed ? 0 : this._filter.selection;
+    this._navigator.mainViewCtrl?.startSearch(Tabs.TAB_ME, this.getSearchTypeForIndex(selection));
   }
-  getSearchTypeForIndex(e) {
+  getSearchTypeForIndex(index) {
     let subItems = MyRoomsTabPageDecorator.getSubItems();
-    return e <= subItems.length ? subItems[e][0] : subItems[0][0];
+    return index <= subItems.length ? subItems[index][0] : subItems[0][0];
   }
   static getSubItems() {
     return [

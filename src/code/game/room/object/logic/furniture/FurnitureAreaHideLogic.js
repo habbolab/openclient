@@ -7,9 +7,9 @@ var FurnitureAreaHideLogic = class extends FurnitureMultiStateLogic {
   }
   processUpdateMessage(roomObjectUpdateMessage) {
     super.processUpdateMessage(roomObjectUpdateMessage);
-    let t = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
-    if (t != null && t.data != null && this.object != null) {
-      t.data.writeRoomObjectModel(this.object.getModelController());
+    let dataMessage = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
+    if (dataMessage != null && dataMessage.data != null && this.object != null) {
+      dataMessage.data.writeRoomObjectModel(this.object.getModelController());
       if (this.object.getModelController().getNumber(RoomObjectVariableEnum.FURNITURE_REAL_ROOM_OBJECT) === 1) {
         this.setupObject();
       }
@@ -25,13 +25,16 @@ var FurnitureAreaHideLogic = class extends FurnitureMultiStateLogic {
   mouseEvent(roomSpriteMouseEvent, roomGeometry) {
     if (!(roomSpriteMouseEvent == null || roomGeometry == null || this.object == null)) {
       if (roomSpriteMouseEvent.type === FlashMouseEvent.DOUBLE_CLICK) {
-        let r = null;
+        let requestEvent = null;
         if (roomSpriteMouseEvent.spriteTag === "turn_on" || roomSpriteMouseEvent.spriteTag === "turn_off") {
-          r = new RoomObjectStateChangeEvent(RoomObjectStateChangeEvent.ROOM_OBJECT_STATE_CHANGE, this.object);
+          requestEvent = new RoomObjectStateChangeEvent(
+            RoomObjectStateChangeEvent.ROOM_OBJECT_STATE_CHANGE,
+            this.object,
+          );
         } else {
-          r = new RoomObjectWidgetRequestEvent(RoomObjectWidgetRequestEvent.HIDE_AREA, this.object);
+          requestEvent = new RoomObjectWidgetRequestEvent(RoomObjectWidgetRequestEvent.HIDE_AREA, this.object);
         }
-        this.eventDispatcher?.dispatchEvent?.(r);
+        this.eventDispatcher?.dispatchEvent?.(requestEvent);
         return;
       }
       super.mouseEvent(roomSpriteMouseEvent, roomGeometry);
@@ -47,18 +50,18 @@ var FurnitureAreaHideLogic = class extends FurnitureMultiStateLogic {
     let value = intArrayStuffData.getValue(0);
     let value2 = intArrayStuffData.getValue(1);
     let value3 = intArrayStuffData.getValue(2);
-    let d = intArrayStuffData.getValue(3);
-    let c = intArrayStuffData.getValue(4);
-    let f = intArrayStuffData.getValue(5) === 1;
-    let l = intArrayStuffData.getValue(6) === 1;
-    let b = intArrayStuffData.getValue(7) === 1;
+    let width = intArrayStuffData.getValue(3);
+    let length = intArrayStuffData.getValue(4);
+    let invisibility = intArrayStuffData.getValue(5) === 1;
+    let wallItems = intArrayStuffData.getValue(6) === 1;
+    let invert = intArrayStuffData.getValue(7) === 1;
     modelController.setNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_ROOT_X, value2);
     modelController.setNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_ROOT_Y, value3);
-    modelController.setNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_WIDTH, d);
-    modelController.setNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_LENGTH, c);
-    modelController.setNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_INVISIBILITY, f ? 1 : 0);
-    modelController.setNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_WALL_ITEMS, l ? 1 : 0);
-    modelController.setNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_INVERT, b ? 1 : 0);
+    modelController.setNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_WIDTH, width);
+    modelController.setNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_LENGTH, length);
+    modelController.setNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_INVISIBILITY, invisibility ? 1 : 0);
+    modelController.setNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_WALL_ITEMS, wallItems ? 1 : 0);
+    modelController.setNumber(RoomObjectVariableEnum.FURNITURE_AREA_HIDE_INVERT, invert ? 1 : 0);
     this.object.setState(value, 0);
   }
 };

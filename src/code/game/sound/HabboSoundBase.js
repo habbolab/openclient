@@ -34,11 +34,11 @@ var HabboSoundBase = class {
     this._soundChannel = null;
     this._soundObject = null;
   }
-  play(e = 0) {
+  play(startSeconds = 0) {
     return this._soundObject == null
       ? false
       : ((this._complete = false),
-        (this._soundChannel = this._soundObject.play(e * 1e3, this._loopCount)),
+        (this._soundChannel = this._soundObject.play(startSeconds * 1e3, this._loopCount)),
         this.setChannelVolume(this._volume),
         true);
   }
@@ -53,19 +53,19 @@ var HabboSoundBase = class {
     this._volume = volume;
     this.setChannelVolume(volume);
   }
-  setChannelVolume(e) {
+  setChannelVolume(volume) {
     if (this._soundChannel != null) {
-      this._soundChannel.soundTransform = new SoundTransform(e);
+      this._soundChannel.soundTransform = new SoundTransform(volume);
     }
   }
   get position() {
     return this._soundChannel?.position ?? 0;
   }
-  set position(e) {
+  set position(position) {
     if (this._soundObject != null) {
       this._soundChannel?.stop();
       this._complete = false;
-      this._soundChannel = this._soundObject.play(e, this._loopCount);
+      this._soundChannel = this._soundObject.play(position, this._loopCount);
       this.setChannelVolume(this._volume);
     }
   }
@@ -90,7 +90,7 @@ var HabboSoundBase = class {
   set fadeInSeconds(fadeInSeconds) {
     this._fadeInSeconds = fadeInSeconds;
   }
-  onComplete = __name((e) => {
+  onComplete = __name((event) => {
     this._complete = true;
   }, "onComplete");
 };

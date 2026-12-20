@@ -2,57 +2,57 @@ var GridLineInterpolation = class GridLineInterpolation {
   static {
     __name(this, "GridLineInterpolation");
   }
-  static interpolationPointsLow(e, t, r, a) {
-    let s = [];
-    let o = r - e;
-    let d = a - t;
-    let c = 1;
-    if (d < 0) {
-      c = -1;
-      d = -d;
+  static interpolationPointsLow(startX, startY, endX, endY) {
+    let points = [];
+    let deltaX = endX - startX;
+    let deltaY = endY - startY;
+    let stepY = 1;
+    if (deltaY < 0) {
+      stepY = -1;
+      deltaY = -deltaY;
     }
-    let f = 2 * d - o;
-    let l = t;
-    for (let i = e; i <= r; i++) {
-      s.push({ x: i, y: l });
-      if (f > 0) {
-        l += c;
-        f += 2 * (d - o);
+    let error = 2 * deltaY - deltaX;
+    let y = startY;
+    for (let i = startX; i <= endX; i++) {
+      points.push({ x: i, y });
+      if (error > 0) {
+        y += stepY;
+        error += 2 * (deltaY - deltaX);
       } else {
-        f += 2 * d;
+        error += 2 * deltaY;
       }
     }
-    return s;
+    return points;
   }
-  static interpolationPointsHigh(e, t, r, a) {
-    let s = [];
-    let o = r - e;
-    let d = a - t;
-    let c = 1;
-    if (o < 0) {
-      c = -1;
-      o = -o;
+  static interpolationPointsHigh(startX, startY, endX, endY) {
+    let points = [];
+    let deltaX = endX - startX;
+    let deltaY = endY - startY;
+    let stepX = 1;
+    if (deltaX < 0) {
+      stepX = -1;
+      deltaX = -deltaX;
     }
-    let f = 2 * o - d;
-    let l = e;
-    for (let i = t; i <= a; i++) {
-      s.push({ x: l, y: i });
-      if (f > 0) {
-        l += c;
-        f += 2 * (o - d);
+    let error = 2 * deltaX - deltaY;
+    let x = startX;
+    for (let i = startY; i <= endY; i++) {
+      points.push({ x, y: i });
+      if (error > 0) {
+        x += stepX;
+        error += 2 * (deltaX - deltaY);
       } else {
-        f += 2 * o;
+        error += 2 * deltaX;
       }
     }
-    return s;
+    return points;
   }
-  static interpolationPoints(e, t, r, a) {
-    return Math.abs(a - t) < Math.abs(r - e)
-      ? e > r
-        ? GridLineInterpolation.interpolationPointsLow(r, a, e, t)
-        : GridLineInterpolation.interpolationPointsLow(e, t, r, a)
-      : t > a
-        ? GridLineInterpolation.interpolationPointsHigh(r, a, e, t)
-        : GridLineInterpolation.interpolationPointsHigh(e, t, r, a);
+  static interpolationPoints(startX, startY, endX, endY) {
+    return Math.abs(endY - startY) < Math.abs(endX - startX)
+      ? startX > endX
+        ? GridLineInterpolation.interpolationPointsLow(endX, endY, startX, startY)
+        : GridLineInterpolation.interpolationPointsLow(startX, startY, endX, endY)
+      : startY > endY
+        ? GridLineInterpolation.interpolationPointsHigh(endX, endY, startX, startY)
+        : GridLineInterpolation.interpolationPointsHigh(startX, startY, endX, endY);
   }
 };

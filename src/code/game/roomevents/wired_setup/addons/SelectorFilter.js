@@ -14,16 +14,16 @@ var SelectorFilter = class extends DefaultAddonType {
   }
   onEditStart(triggerable) {
     let intParams = triggerable.intParams;
-    let r = triggerable.variableIds[0] ?? WiredVariable.NO_VARIABLE_ID;
-    let a = intParams[0] ?? 0;
-    let s = intParams[1] ?? 0;
-    let o = intParams[2] ?? 0;
-    if (s === 0) {
-      r = WiredVariable.NO_VARIABLE_ID;
+    let variableId = triggerable.variableIds[0] ?? WiredVariable.NO_VARIABLE_ID;
+    let numberValue = intParams[0] ?? 0;
+    let option = intParams[1] ?? 0;
+    let target = intParams[2] ?? 0;
+    if (option === 0) {
+      variableId = WiredVariable.NO_VARIABLE_ID;
     } else {
-      a = 1;
+      numberValue = 1;
     }
-    this._section1.init(triggerable.wiredContext.roomVariablesList, r, o, s, a);
+    this._section1.init(triggerable.wiredContext.roomVariablesList, variableId, target, option, numberValue);
   }
   onEditInitialized() {
     this._section1.onEditInitialized();
@@ -41,22 +41,22 @@ var SelectorFilter = class extends DefaultAddonType {
     );
     wiredUIBuilder.addElements(this._section1);
   }
-  mergedSelectionTitle(e) {
+  mergedSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.merged.title.variables_reference";
   }
   mergedSelections() {
     return [[0, 0]];
   }
-  setMergedType(e, t) {
-    this._section1.target = t;
+  setMergedType(selectionIndex, mergedType) {
+    this._section1.target = mergedType;
   }
-  getMergedType(e) {
+  getMergedType(selectionIndex) {
     return this._section1.target;
   }
-  getCustomSourcesForMergedType(e) {
+  getCustomSourcesForMergedType(selectionIndex) {
     return [VariableExtraSourceTypes.GLOBAL_SOURCE, VariableExtraSourceTypes.CONTEXT_SOURCE];
   }
-  hasCustomTypePicker(e) {
+  hasCustomTypePicker(selectionIndex) {
     return true;
   }
   get forceHidePickFurniInstructions() {

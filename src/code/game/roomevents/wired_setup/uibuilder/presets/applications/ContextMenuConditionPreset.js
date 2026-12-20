@@ -19,19 +19,19 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
   _inputSourceControl = null;
   _frame = null;
   _r513b316b1902a0 = false;
-  constructor(e, t, r, claimedSourceId, title, o) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, presetWiredStyle, claimedSourceId, title, onRemove) {
+    super(roomEvents, presetManager, presetWiredStyle);
     this._claimedSourceId = claimedSourceId;
     this._title = title;
-    this._summary = t.createButton("${wiredfurni.predicate.edit}", this.open.bind(this));
-    let assetButtonPreset = t.createAssetButtonPreset(
+    this._summary = presetManager.createButton("${wiredfurni.predicate.edit}", this.open.bind(this));
+    let assetButtonPreset = presetManager.createAssetButtonPreset(
       "input_remove",
       "${wiredfurni.context_menu.conditions.remove}",
-      o,
+      onRemove,
     );
-    this._r457d860803cab9 = t.createSimpleListView(false, [this._summary, assetButtonPreset], true);
-    this._variable = t.createVariablePicker(this.variableFilter.bind(this));
-    this._mode = t.createDropdown(
+    this._r457d860803cab9 = presetManager.createSimpleListView(false, [this._summary, assetButtonPreset], true);
+    this._variable = presetManager.createVariablePicker(this.variableFilter.bind(this));
+    this._mode = presetManager.createDropdown(
       new DropdownParam(
         "",
         [
@@ -42,7 +42,7 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
         () => this.onModeChanged(),
       ),
     );
-    this._rdfd71a07bb23ff = t.createDropdown(
+    this._rdfd71a07bb23ff = presetManager.createDropdown(
       new DropdownParam("", [
         new ExpandableDropdownOption(0, "<"),
         new ExpandableDropdownOption(3, "<="),
@@ -52,7 +52,7 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
         new ExpandableDropdownOption(2, ">"),
       ]),
     );
-    this._r857c57ee4eb8f1 = t.createValueOrVariableSection(
+    this._r857c57ee4eb8f1 = presetManager.createValueOrVariableSection(
       claimedSourceId + 1,
       this._targets,
       "${wiredfurni.predicate.value}",
@@ -63,20 +63,20 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
       this.variableFilter.bind(this),
     );
   }
-  init(e, t) {
+  init(event, intOffset) {
     this.close();
-    this._variables = e.wiredContext.roomVariablesList;
-    this._enabled = e.getInt(t) !== 0;
-    this._mode.selectedId = e.getInt(t + 1);
-    this._target = e.getInt(t + 2);
-    this._rdfd71a07bb23ff.selectedId = e.getInt(t + 3);
-    this._variable.init(e.wiredContext.roomVariablesList, e.variableIds[this._claimedSourceId], this._target);
+    this._variables = event.wiredContext.roomVariablesList;
+    this._enabled = event.getInt(intOffset) !== 0;
+    this._mode.selectedId = event.getInt(intOffset + 1);
+    this._target = event.getInt(intOffset + 2);
+    this._rdfd71a07bb23ff.selectedId = event.getInt(intOffset + 3);
+    this._variable.init(event.wiredContext.roomVariablesList, event.variableIds[this._claimedSourceId], this._target);
     this._r857c57ee4eb8f1.init(
-      e.wiredContext.roomVariablesList,
-      e.variableIds[this._claimedSourceId + 1],
-      e.getInt(t + 6),
-      e.getInt(t + 4),
-      e.getInt(t + 5),
+      event.wiredContext.roomVariablesList,
+      event.variableIds[this._claimedSourceId + 1],
+      event.getInt(intOffset + 6),
+      event.getInt(intOffset + 4),
+      event.getInt(intOffset + 5),
     );
     this.onModeChanged();
     this._r7a7ea874c91dd7();
@@ -93,8 +93,8 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
     this.onModeChanged();
     this._r7a7ea874c91dd7();
   }
-  _r47b8971a9a2a3e(e) {
-    this._targets = e.concat();
+  _r47b8971a9a2a3e(targets) {
+    this._targets = targets.concat();
     if (this._targets.indexOf(this._target) < 0) {
       this._target = this._targets[0];
     }
@@ -145,8 +145,8 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
           : null
       : null;
   }
-  variableFilter(e) {
-    return !e.requiresExecutionContext;
+  variableFilter(variable) {
+    return !variable.requiresExecutionContext;
   }
   onModeChanged() {
     this._rdfd71a07bb23ff.visible = this._rfbb7398be674dc;
@@ -161,20 +161,20 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
       this._summary.buttonText = "${wiredfurni.predicate.edit}";
       return;
     }
-    let e = this._roomEvents.localization.getLocalization(
+    let summaryText = this._roomEvents.localization.getLocalization(
       "wiredfurni.predicate." +
         (this._mode.selectedId === 0 ? "exists" : this._mode.selectedId === 1 ? "absent" : "matches"),
     );
     if (this._rfbb7398be674dc) {
-      let t =
+      let valueText =
         this._r857c57ee4eb8f1.option === ValueOrVariableSection.OPTION_LITERAL
           ? String(this._r857c57ee4eb8f1.numberValue)
           : this._r857c57ee4eb8f1.selected == null
             ? "?"
             : this._r857c57ee4eb8f1.selected.variableName;
-      e = (this._rdfd71a07bb23ff.selected?.displayString ?? "") + " " + t;
+      summaryText = (this._rdfd71a07bb23ff.selected?.displayString ?? "") + " " + valueText;
     }
-    this._summary.buttonText = this._variable.selected.variableName + " " + e;
+    this._summary.buttonText = this._variable.selected.variableName + " " + summaryText;
   }
   open() {
     let desktop = this._roomEvents.windowManager.getDesktop(1);
@@ -201,8 +201,8 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
     this._r857c57ee4eb8f1.hideDetachedWindows();
     this._r7a7ea874c91dd7();
   }
-  set sourceType(e) {
-    this._roomEvents.wiredCtrl.setMergedSourceType(this._claimedSourceId, e);
+  set sourceType(sourceType) {
+    this._roomEvents.wiredCtrl.setMergedSourceType(this._claimedSourceId, sourceType);
   }
   get claimedBaseSourceType() {
     return WiredInputSourcePicker.MERGED_SOURCE;
@@ -256,9 +256,9 @@ var ContextMenuConditionPreset = class ContextMenuConditionPreset extends WiredU
   get window() {
     return this._r457d860803cab9.window;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._r457d860803cab9.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._r457d860803cab9.resizeToWidth(width);
   }
   get childPresets() {
     return this._frame == null

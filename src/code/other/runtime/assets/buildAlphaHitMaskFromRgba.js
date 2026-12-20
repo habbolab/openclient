@@ -1,11 +1,11 @@
-function buildAlphaHitMaskFromRgba(i) {
-  let e = Math.trunc(i.length / 4);
-  let uint32Array = new Uint32Array(Math.ceil(e / 32));
-  for (let r = 0; r < e; r++)
-    if ((i[r * 4 + 3] ?? 255) >= 128) {
-      let s = r % 32;
-      let o = (r / 32) | 0;
-      uint32Array[o] |= 1 << s;
+function buildAlphaHitMaskFromRgba(rgba) {
+  let pixelCount = Math.trunc(rgba.length / 4);
+  let uint32Array = new Uint32Array(Math.ceil(pixelCount / 32));
+  for (let pixelIndex = 0; pixelIndex < pixelCount; pixelIndex++)
+    if ((rgba[pixelIndex * 4 + 3] ?? 255) >= 128) {
+      let bit = pixelIndex % 32;
+      let wordIndex = (pixelIndex / 32) | 0;
+      uint32Array[wordIndex] |= 1 << bit;
     }
   return uint32Array;
 }

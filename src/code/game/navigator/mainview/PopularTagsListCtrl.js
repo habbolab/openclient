@@ -24,19 +24,19 @@ var PopularTagsListCtrl = class {
     if (this._navigator?.data.popularTags == null || this._list == null || this._content == null) return;
     this._tagRenderer.useHashTags = true;
     let tags = this._navigator.data.popularTags.tags;
-    let t = this._list.getListItemAt(0);
-    if (t == null) {
-      t = this._navigator.getXmlWindow("grs_popular_tag_row");
-      if (t == null) return;
-      this._list.addListItem(t);
+    let row = this._list.getListItemAt(0);
+    if (row == null) {
+      row = this._navigator.getXmlWindow("grs_popular_tag_row");
+      if (row == null) return;
+      this._list.addListItem(row);
     }
-    NavigatorUtil.hideChildren(t);
+    NavigatorUtil.hideChildren(row);
     for (let i = 0; i < this._navigator.data.popularTags.tags.length; i++) {
-      let s = this._navigator.data.popularTags.tags[i];
-      this._tagRenderer.refreshTag(t, i, s.tagName);
+      let tag = this._navigator.data.popularTags.tags[i];
+      this._tagRenderer.refreshTag(row, i, tag.tagName);
     }
-    NavigatorUtil.layoutChildrenInArea(t, t.width, 18, 3);
-    t.height = NavigatorUtil.getLowestPoint(t);
+    NavigatorUtil.layoutChildrenInArea(row, row.width, 18, 3);
+    row.height = NavigatorUtil.getLowestPoint(row);
     let childByName = this._content.findChildByName("no_tags_found");
     if (childByName != null) {
       childByName.visible = tags.length < 1;

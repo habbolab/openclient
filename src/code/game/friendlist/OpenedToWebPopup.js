@@ -8,7 +8,7 @@ var OpenedToWebPopup = class {
   constructor(friendList) {
     this._friendList = friendList;
   }
-  show(e, t) {
+  show(x, y) {
     if (this._alertWindow != null) {
       this.close(null);
     }
@@ -17,8 +17,8 @@ var OpenedToWebPopup = class {
     this._timer = new Timer(2e3, 1);
     this._timer.addEventListener(TimerEvent.TIMER, this.close.bind(this));
     this._timer.start();
-    this._alertWindow.x = e;
-    this._alertWindow.y = t;
+    this._alertWindow.x = x;
+    this._alertWindow.y = y;
   }
   close(event) {
     this._alertWindow?.destroy();

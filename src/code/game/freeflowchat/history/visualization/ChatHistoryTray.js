@@ -70,21 +70,21 @@ var ChatHistoryTray = class ChatHistoryTray {
   _animationStartWidth = 0;
   _animationTargetWidth = 0;
   _animationElapsedMs = 0;
-  handleAddedToStage = __name((e) => {
+  handleAddedToStage = __name((event) => {
     let stage = this._rootDisplayObject?.stage;
     if (stage == null) return;
     let childByTag = this._component.windowManager.getDesktop(0).findChildByTag("room_new_chat");
     childByTag?.parent.addChild(this._tabHandleHitArea);
     this.resize(stage.stageWidth, stage.stageHeight);
   }, "handleAddedToStage");
-  onRemovedFromStage = __name((e) => {
+  onRemovedFromStage = __name((event) => {
     if (!this._tabHandleHitArea.disposed) {
       this._tabHandleHitArea.visible = false;
     }
     this._component.disableRoomMouseEventsLeftOfX(0);
     this.removeRoomMouseBlockRect();
   }, "onRemovedFromStage");
-  tabHandleClickedEventHandler = __name((e) => {
+  tabHandleClickedEventHandler = __name((event) => {
     if (this._tabHandleHitArea.visible) {
       this.toggleHistoryVisibility();
     }
@@ -114,13 +114,13 @@ var ChatHistoryTray = class ChatHistoryTray {
   get rootDisplayObject() {
     return this._rootDisplayObject;
   }
-  resize(e, t) {
-    this._tab.height = t - ChatHistoryLayoutEnum.TRAY_TOOLBAR_BOTTOM_MARGIN;
-    this._trayBarBitmap.height = t - ChatHistoryLayoutEnum.TRAY_TOOLBAR_BOTTOM_MARGIN;
-    this._bg.height = t - ChatHistoryLayoutEnum.TRAY_TOOLBAR_BOTTOM_MARGIN;
+  resize(width, height) {
+    this._tab.height = height - ChatHistoryLayoutEnum.TRAY_TOOLBAR_BOTTOM_MARGIN;
+    this._trayBarBitmap.height = height - ChatHistoryLayoutEnum.TRAY_TOOLBAR_BOTTOM_MARGIN;
+    this._bg.height = height - ChatHistoryLayoutEnum.TRAY_TOOLBAR_BOTTOM_MARGIN;
     this._tab.scaleY = 1;
     this._trayHandleBitmap.scaleY = 1;
-    this._trayHandleBitmap.y = t - ChatHistoryLayoutEnum.TRAY_HANDLE_OFFSET_FROM_BOTTOM;
+    this._trayHandleBitmap.y = height - ChatHistoryLayoutEnum.TRAY_HANDLE_OFFSET_FROM_BOTTOM;
     this.applyTrayWidth(Math.round(this._currentWidth));
   }
   toggleHistoryVisibility() {
@@ -132,30 +132,31 @@ var ChatHistoryTray = class ChatHistoryTray {
       }
     }
   }
-  set enabled(e) {
+  set enabled(enabled) {
     if (this._rootDisplayObject != null) {
-      this._rootDisplayObject.visible = e;
-      if (!e && (this._isOpen || this._isAnimating)) {
+      this._rootDisplayObject.visible = enabled;
+      if (!enabled && (this._isOpen || this._isAnimating)) {
         this.startClosing();
       }
     }
   }
-  set visible(e) {
-    if (this._isOpen !== e) {
+  set visible(visible) {
+    if (this._isOpen !== visible) {
       this.toggleHistoryVisibility();
     }
   }
-  update(e) {
+  update(deltaMs) {
     if (this._isOpen || this._isAnimating) {
-      this._scrollView.update(e);
+      this._scrollView.update(deltaMs);
     }
     if (this._isAnimating) {
-      this._animationElapsedMs += e;
-      let t = Math.min(1, this._animationElapsedMs / ChatHistoryTray.ANIMATION_DURATION_MS);
-      let r = 1 - Math.pow(1 - t, 3);
-      let a = this._animationStartWidth + (this._animationTargetWidth - this._animationStartWidth) * r;
-      this.applyTrayWidth(Math.round(a));
-      if (t >= 1) {
+      this._animationElapsedMs += deltaMs;
+      let progress = Math.min(1, this._animationElapsedMs / ChatHistoryTray.ANIMATION_DURATION_MS);
+      let easedProgress = 1 - Math.pow(1 - progress, 3);
+      let animatedWidth =
+        this._animationStartWidth + (this._animationTargetWidth - this._animationStartWidth) * easedProgress;
+      this.applyTrayWidth(Math.round(animatedWidth));
+      if (progress >= 1) {
         this._isAnimating = false;
         this.applyTrayWidth(this._animationTargetWidth);
         if (this._animationTargetWidth === 0) {
@@ -227,19 +228,21 @@ var ChatHistoryTray = class ChatHistoryTray {
     this._isAnimating = true;
     this.refreshUpdateRegistration();
   }
-  applyTrayWidth(e) {
-    let t = Math.max(0, Math.min(this._openedWidth, e));
-    this._currentWidth = t;
-    this._bg.width = t;
-    this._trayBarBitmap.x = t > 0 ? t : -(this._trayBarBitmap.bitmapData?.width ?? 0);
+  applyTrayWidth(width) {
+    let clampedWidth = Math.max(0, Math.min(this._openedWidth, width));
+    this._currentWidth = clampedWidth;
+    this._bg.width = clampedWidth;
+    this._trayBarBitmap.x = clampedWidth > 0 ? clampedWidth : -(this._trayBarBitmap.bitmapData?.width ?? 0);
     this._trayHandleBitmap.x =
-      t > 0
-        ? t - ChatHistoryLayoutEnum.TRAY_HANDLE_INLET_LEFT + (this._trayBarBitmap.bitmapData?.width ?? 0)
+      clampedWidth > 0
+        ? clampedWidth - ChatHistoryLayoutEnum.TRAY_HANDLE_INLET_LEFT + (this._trayBarBitmap.bitmapData?.width ?? 0)
         : -ChatHistoryLayoutEnum.TRAY_HANDLE_INLET_LEFT;
-    this._trayHandleBitmap.visible = t > 0;
-    this._scrollView.viewWidth = t;
+    this._trayHandleBitmap.visible = clampedWidth > 0;
+    this._scrollView.viewWidth = clampedWidth;
     this.refreshTabHandleHitArea();
-    this._component.disableRoomMouseEventsLeftOfX(t > 0 ? t + (this._trayBarBitmap.bitmapData?.width ?? 0) : 0);
+    this._component.disableRoomMouseEventsLeftOfX(
+      clampedWidth > 0 ? clampedWidth + (this._trayBarBitmap.bitmapData?.width ?? 0) : 0,
+    );
     this.updateRoomMouseBlockRect();
   }
   refreshUpdateRegistration() {

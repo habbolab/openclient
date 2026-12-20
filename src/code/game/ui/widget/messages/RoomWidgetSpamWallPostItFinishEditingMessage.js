@@ -1,6 +1,6 @@
 var RoomWidgetSpamWallPostItFinishEditingMessage = class extends RoomWidgetMessage {
-  constructor(t, objectId, location, text, colorHex) {
-    super(t);
+  constructor(type, objectId, location, text, colorHex) {
+    super(type);
     this.objectId = objectId;
     this.location = location;
     this.text = text;

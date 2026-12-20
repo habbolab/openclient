@@ -12,11 +12,11 @@ var WiredUIDialogEditorPreset = class extends AbstractWiredUIEditorPreset {
   _editable = true;
   setupPreset() {
     this._container = this._presetManager.createLayout("container_view");
-    this._container.procedure = (a, s) => {
-      if (a instanceof WindowEvent && a.type === WindowMouseEvent.DOWN)
-        for (let o of this._r82ec6e8e3dafc5)
-          if (!o._ra4e4da3dce171d(s)) {
-            o._r127b7a1179c91c();
+    this._container.procedure = (event, target) => {
+      if (event instanceof WindowEvent && event.type === WindowMouseEvent.DOWN)
+        for (let field of this._r82ec6e8e3dafc5)
+          if (!field._ra4e4da3dce171d(target)) {
+            field._r127b7a1179c91c();
           }
     };
     this._preview = new WiredUIDialogBaseView(this._roomEvents);
@@ -28,19 +28,19 @@ var WiredUIDialogEditorPreset = class extends AbstractWiredUIEditorPreset {
     this._container.addChild(window);
     this._container.width = window.width;
     this._container.height = window.height;
-    let t = __name(
-      (a, s, o, d = false) =>
+    let createField = __name(
+      (target, fieldKey, maxLength, multiline = false) =>
         new WiredUIEditableField(
           this._roomEvents,
           this._presetManager,
           window,
-          a,
-          s,
-          o,
-          d,
+          target,
+          fieldKey,
+          maxLength,
+          multiline,
           () => this._r127b7a1179c91c(),
-          (c, f) => {
-            this._data[c] = f;
+          (key, value) => {
+            this._data[key] = value;
             this.refresh();
           },
           this._re941f2c1ae9fea,
@@ -48,11 +48,11 @@ var WiredUIDialogEditorPreset = class extends AbstractWiredUIEditorPreset {
       "field",
     );
     this._r82ec6e8e3dafc5 = [
-      t(this._preview._rb57f333487020c, "title", 80),
-      t(window.findChildByName("body_scroll"), "body", 2e3, true),
-      t(window.findChildByName("single_button"), "primaryButtonLabel", 40),
-      t(window.findChildByName("primary_button"), "primaryButtonLabel", 40),
-      t(window.findChildByName("secondary_button"), "secondaryButtonLabel", 40),
+      createField(this._preview._rb57f333487020c, "title", 80),
+      createField(window.findChildByName("body_scroll"), "body", 2e3, true),
+      createField(window.findChildByName("single_button"), "primaryButtonLabel", 40),
+      createField(window.findChildByName("primary_button"), "primaryButtonLabel", 40),
+      createField(window.findChildByName("secondary_button"), "secondaryButtonLabel", 40),
     ];
     this._r1d0eb816602f21 = this._presetManager.createButton("+", () => this._r7f83c0f6aeaa87(true));
     this._r1d0eb816602f21.resizeToWidth(26);
@@ -69,26 +69,18 @@ var WiredUIDialogEditorPreset = class extends AbstractWiredUIEditorPreset {
     this._removeButton.addEventListener(WindowMouseEvent.OUT, this._rcc0bf4ab5f20e3);
     window.addChild(this._removeButton);
   }
-  show(e) {
+  show(configuration) {
     this._r127b7a1179c91c(false);
     this._data = new WiredUIConfiguration();
-    let {
-      furniId: t,
-      type: r,
-      title: a,
-      body: s,
-      primaryButtonLabel: o,
-      secondaryButtonLabel: d,
-      showSecondaryButton: c,
-    } = e;
+    let { furniId, type, title, body, primaryButtonLabel, secondaryButtonLabel, showSecondaryButton } = configuration;
     Object.assign(this._data, {
-      furniId: t,
-      type: r,
-      title: a,
-      body: s,
-      primaryButtonLabel: o,
-      secondaryButtonLabel: d,
-      showSecondaryButton: c,
+      furniId,
+      type,
+      title,
+      body,
+      primaryButtonLabel,
+      secondaryButtonLabel,
+      showSecondaryButton,
     });
     this._r37f8d2450191ba = false;
     this.refresh();
@@ -96,30 +88,34 @@ var WiredUIDialogEditorPreset = class extends AbstractWiredUIEditorPreset {
   refresh() {
     let data = this._data;
     let window = this._preview.window;
-    let r = this._editable && data.type === WiredUIConfiguration.WARNING && !data.showSecondaryButton;
-    this._preview.render(data, r ? window.content.width - 2 * (26 + this._r1d0eb816602f21.window.width) : 0);
+    let showAddButton = this._editable && data.type === WiredUIConfiguration.WARNING && !data.showSecondaryButton;
+    this._preview.render(
+      data,
+      showAddButton ? window.content.width - 2 * (26 + this._r1d0eb816602f21.window.width) : 0,
+    );
     if (!data.body) {
       window.findChildByName("body").text = "${wired.ui.editor.empty_body}";
     }
-    let [r82ec6e8e3dafc5, r82ec6e8e3dafc52, r82ec6e8e3dafc53, d, c] = this._r82ec6e8e3dafc5;
+    let [r82ec6e8e3dafc5, r82ec6e8e3dafc52, r82ec6e8e3dafc53, primaryButtonField, secondaryButtonField] =
+      this._r82ec6e8e3dafc5;
     r82ec6e8e3dafc5.update(data.title, true);
     r82ec6e8e3dafc52.update(data.body, true);
     r82ec6e8e3dafc53.update(data.primaryButtonLabel, !data.showSecondaryButton);
-    d.update(data.primaryButtonLabel, data.showSecondaryButton);
-    c.update(data.secondaryButtonLabel, data.showSecondaryButton);
-    r82ec6e8e3dafc53.region.toolTipCaption = d.region.toolTipCaption = this._editable
+    primaryButtonField.update(data.primaryButtonLabel, data.showSecondaryButton);
+    secondaryButtonField.update(data.secondaryButtonLabel, data.showSecondaryButton);
+    r82ec6e8e3dafc53.region.toolTipCaption = primaryButtonField.region.toolTipCaption = this._editable
       ? data.inputPrefix + ".primary"
       : "";
-    c.region.toolTipCaption = this._editable ? data.inputPrefix + ".secondary" : "";
-    this._r1d0eb816602f21.visible = r;
+    secondaryButtonField.region.toolTipCaption = this._editable ? data.inputPrefix + ".secondary" : "";
+    this._r1d0eb816602f21.visible = showAddButton;
     this._r1d0eb816602f21.window.x = window.content.x + window.findChildByName("secondary_button").x;
     this._r1d0eb816602f21.window.y = r82ec6e8e3dafc53.region.y;
-    this._removeButton.x = c.region.right - this._removeButton.width;
-    this._removeButton.y = c.region.y - 6;
+    this._removeButton.x = secondaryButtonField.region.right - this._removeButton.width;
+    this._removeButton.y = secondaryButtonField.region.y - 6;
     this._re941f2c1ae9fea();
   }
-  _r127b7a1179c91c(e = true) {
-    for (let t of this._r82ec6e8e3dafc5) t._r127b7a1179c91c(e);
+  _r127b7a1179c91c(commit = true) {
+    for (let field of this._r82ec6e8e3dafc5) field._r127b7a1179c91c(commit);
   }
   _ra319a1625a25c6() {
     this._r127b7a1179c91c();
@@ -128,29 +124,29 @@ var WiredUIDialogEditorPreset = class extends AbstractWiredUIEditorPreset {
   set editable(editable) {
     this._r127b7a1179c91c();
     this._editable = editable;
-    for (let t of this._r82ec6e8e3dafc5) t.editable = editable;
+    for (let field of this._r82ec6e8e3dafc5) field.editable = editable;
     if (this._data) {
       this.refresh();
     }
   }
-  _r7f83c0f6aeaa87(e) {
+  _r7f83c0f6aeaa87(showSecondaryButton) {
     if (this._editable) {
       this._r127b7a1179c91c();
-      this._data.showSecondaryButton = e;
-      if (!e) {
+      this._data.showSecondaryButton = showSecondaryButton;
+      if (!showSecondaryButton) {
         this._r37f8d2450191ba = false;
       }
       this.refresh();
     }
   }
   onRemove = __name(() => this._r7f83c0f6aeaa87(false), "onRemove");
-  _rcc0bf4ab5f20e3 = __name((e) => {
-    this._r37f8d2450191ba = e instanceof WindowMouseEvent && e.type === WindowMouseEvent.OVER;
+  _rcc0bf4ab5f20e3 = __name((event) => {
+    this._r37f8d2450191ba = event instanceof WindowMouseEvent && event.type === WindowMouseEvent.OVER;
     this._re941f2c1ae9fea();
   }, "_rcc0bf4ab5f20e3");
-  _re941f2c1ae9fea = __name((e) => {
+  _re941f2c1ae9fea = __name((event) => {
     if (this._data) {
-      if (e?.type === WindowMouseEvent.OUT && e.related && this._removeButton.windowIsChild(e.related)) {
+      if (event?.type === WindowMouseEvent.OUT && event.related && this._removeButton.windowIsChild(event.related)) {
         this._r37f8d2450191ba = true;
       }
       this._removeButton.visible =
@@ -160,10 +156,10 @@ var WiredUIDialogEditorPreset = class extends AbstractWiredUIEditorPreset {
         (this._r82ec6e8e3dafc5[4].hovered || this._r37f8d2450191ba);
     }
   }, "_re941f2c1ae9fea");
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._container.width = e;
-    this._preview.window.x = Math.floor((e - this._preview.window.width) / 2);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._container.width = width;
+    this._preview.window.x = Math.floor((width - this._preview.window.width) / 2);
     if (this._data) {
       this.refresh();
     }
@@ -174,7 +170,7 @@ var WiredUIDialogEditorPreset = class extends AbstractWiredUIEditorPreset {
   dispose() {
     if (!this.disposed) {
       this._container.procedure = null;
-      for (let e of this._r82ec6e8e3dafc5) e.dispose();
+      for (let field of this._r82ec6e8e3dafc5) field.dispose();
       this._removeButton.removeEventListener(WindowMouseEvent.CLICK, this.onRemove);
       this._removeButton.removeEventListener(WindowMouseEvent.OVER, this._rcc0bf4ab5f20e3);
       this._removeButton.removeEventListener(WindowMouseEvent.OUT, this._rcc0bf4ab5f20e3);

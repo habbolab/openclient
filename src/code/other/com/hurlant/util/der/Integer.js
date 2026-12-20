@@ -4,8 +4,8 @@ var Integer = class extends BigInteger {
   }
   _type;
   _len;
-  constructor(type, len, r) {
-    super(r);
+  constructor(type, len, bytes) {
+    super(bytes);
     this._type = type;
     this._len = len;
   }
@@ -15,7 +15,7 @@ var Integer = class extends BigInteger {
   getType() {
     return this._type;
   }
-  toString(e = 0) {
+  toString(radix = 0) {
     return `Integer[${this._type}][${this._len}][${super.toString(16)}]`;
   }
   toDER() {

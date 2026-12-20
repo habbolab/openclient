@@ -6,42 +6,42 @@ var HabboFaceFocuser = class HabboFaceFocuser {
   static FACE_CROP_Y = [-100, -100, 28, 30, -100, -100, -100, -100, -100];
   static ICON_HEIGHT_NORMAL = 50;
   static ICON_WIDTH_NORMAL = 50;
-  static focusUserFace(e, t, r, a, s = -1, o = -1) {
-    let d = HabboFaceFocuser.ICON_WIDTH_NORMAL * a;
-    let c = HabboFaceFocuser.ICON_HEIGHT_NORMAL * a;
-    if (s === -1) {
-      s = d;
+  static focusUserFace(avatarImage, setType, direction, scale, width = -1, height = -1) {
+    let iconWidth = HabboFaceFocuser.ICON_WIDTH_NORMAL * scale;
+    let iconHeight = HabboFaceFocuser.ICON_HEIGHT_NORMAL * scale;
+    if (width === -1) {
+      width = iconWidth;
     }
-    if (o === -1) {
-      o = c;
+    if (height === -1) {
+      height = iconHeight;
     }
-    let f = e;
-    f.setDirection(t, r);
-    let image = f.getImage(t, true, a);
-    let bitmapData = new BitmapData(s, o, true, 0);
+    let avatar = avatarImage;
+    avatar.setDirection(setType, direction);
+    let image = avatar.getImage(setType, true, scale);
+    let bitmapData = new BitmapData(width, height, true, 0);
     if (image == null) return bitmapData;
-    let _ = (o - c) / 2;
+    let offsetY = (height - iconHeight) / 2;
     let flashRectangle = new FlashRectangle(
-      (HabboFaceFocuser.FACE_CROP_X[r] ?? 0) * a,
-      (HabboFaceFocuser.FACE_CROP_Y[r] ?? 0) * a,
-      d,
-      c,
+      (HabboFaceFocuser.FACE_CROP_X[direction] ?? 0) * scale,
+      (HabboFaceFocuser.FACE_CROP_Y[direction] ?? 0) * scale,
+      iconWidth,
+      iconHeight,
     );
-    bitmapData.copyPixels(image, flashRectangle, new FlashPoint(0, _));
+    bitmapData.copyPixels(image, flashRectangle, new FlashPoint(0, offsetY));
     return bitmapData;
   }
-  static cutCircleFromBitmap(bitmapData, t) {
+  static cutCircleFromBitmap(bitmapData, radius) {
     let width = bitmapData.width;
     let height = bitmapData.height;
     let bitmapData2 = new BitmapData(width, height, true, 0);
-    let o = width / 2;
-    let d = height / 2;
-    let c = t * t;
+    let centerX = width / 2;
+    let centerY = height / 2;
+    let radiusSquared = radius * radius;
     for (let i = 0; i < height; i++)
       for (let j = 0; j < width; j++) {
-        let b = j - o;
-        let _ = i - d;
-        if (b * b + _ * _ <= c) {
+        let deltaX = j - centerX;
+        let deltaY = i - centerY;
+        if (deltaX * deltaX + deltaY * deltaY <= radiusSquared) {
           bitmapData2.setPixel32(j, i, bitmapData.getPixel32(j, i));
         }
       }

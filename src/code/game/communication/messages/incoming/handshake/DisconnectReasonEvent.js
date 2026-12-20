@@ -78,15 +78,15 @@ var DisconnectReasonEvent = class DisconnectReasonEvent extends CoreMessageEvent
   getReasonName() {
     if (!DisconnectReasonEvent._reasonNames) {
       DisconnectReasonEvent._reasonNames = new Map();
-      for (let [e, t] of Object.entries(DisconnectReasonEvent))
-        if (typeof t == "number") {
-          DisconnectReasonEvent._reasonNames.set(t, e);
+      for (let [name, value] of Object.entries(DisconnectReasonEvent))
+        if (typeof value == "number") {
+          DisconnectReasonEvent._reasonNames.set(value, name);
         }
     }
     return DisconnectReasonEvent._reasonNames.get(this.reason);
   }
-  static resolveDisconnectedReasonLocalizationKey(e) {
-    switch (e) {
+  static resolveDisconnectedReasonLocalizationKey(reason) {
+    switch (reason) {
       case DisconnectReasonEvent.MAINTENANCE_BREAK:
         return "${disconnected.maintenance}";
       case DisconnectReasonEvent.LOGOUT:

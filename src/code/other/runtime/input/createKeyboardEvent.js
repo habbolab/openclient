@@ -1,16 +1,16 @@
-function createKeyboardEvent(i, e, t = false) {
+function createKeyboardEvent(type, event, isMac = false) {
   return new FlashKeyboardEvent(
-    i,
+    type,
     true,
     true,
-    resolveCharCode(e, t),
-    resolveKeyCode(e),
-    resolveKeyLocation(e),
-    e.ctrlKey,
-    e.altKey,
-    e.shiftKey,
-    t && e.metaKey,
-    t ? e.metaKey : e.ctrlKey && !e.altKey && !isAltGraphActive(e),
+    resolveCharCode(event, isMac),
+    resolveKeyCode(event),
+    resolveKeyLocation(event),
+    event.ctrlKey,
+    event.altKey,
+    event.shiftKey,
+    isMac && event.metaKey,
+    isMac ? event.metaKey : event.ctrlKey && !event.altKey && !isAltGraphActive(event),
   );
 }
 __name(createKeyboardEvent, "createKeyboardEvent");

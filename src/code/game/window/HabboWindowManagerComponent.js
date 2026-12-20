@@ -9,8 +9,8 @@ var HabboWindowManagerComponent = class extends Component {
   static {
     __name(this, "HabboWindowManagerComponent");
   }
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
     this._localization ??= null;
     this._windowContextArray ??= [];
     this._windowContext ??= null;
@@ -69,7 +69,11 @@ var HabboWindowManagerComponent = class extends Component {
         },
         false,
       ),
-      new ComponentDependency(new IIDHabboCommunicationManager(), (e) => this.setCommunicationManager(e), false),
+      new ComponentDependency(
+        new IIDHabboCommunicationManager(),
+        (communication) => this.setCommunicationManager(communication),
+        false,
+      ),
       new ComponentDependency(
         new IIDRoomEngine(),
         (roomEngine) => {
@@ -125,8 +129,8 @@ var HabboWindowManagerComponent = class extends Component {
     this.context.addLinkEventTracker(this._habbletLinkHandler);
     this._pagesViewer = new HabboPagesViewer(this);
     if (ExternalInterface.available) {
-      ExternalInterface.addCallback(HabboWebTools.OPEN_INTERNAL_LINK_FROM_WEB_CALLBACK, (o) => {
-        this.context.createLinkEvent(String(o));
+      ExternalInterface.addCallback(HabboWebTools.OPEN_INTERNAL_LINK_FROM_WEB_CALLBACK, (link) => {
+        this.context.createLinkEvent(String(link));
       });
     }
   }
@@ -161,82 +165,137 @@ var HabboWindowManagerComponent = class extends Component {
       super.dispose();
     }
   }
-  create(e, t, r, a, s, callback = null, d = "", c = 0, f = null, windowModel = null, b = null, _ = "") {
-    return this._windowContext?.create(e, d, t, r, a, s, callback, windowModel, c, b, _, f) ?? null;
+  create(
+    name,
+    type,
+    style,
+    param,
+    rectangle,
+    callback = null,
+    caption = "",
+    id = 0,
+    tags = null,
+    windowModel = null,
+    properties = null,
+    dynamicStyle = "",
+  ) {
+    return (
+      this._windowContext?.create(
+        name,
+        caption,
+        type,
+        style,
+        param,
+        rectangle,
+        callback,
+        windowModel,
+        id,
+        properties,
+        dynamicStyle,
+        tags,
+      ) ?? null
+    );
   }
   destroy(windowModel) {
     windowModel.destroy();
   }
-  buildFromXML(e, t = 1, map = null) {
-    let a = this.getWindowContext(t)?.getWindowParser().parseAndConstruct(e, null, map) ?? null;
-    let s = a;
+  buildFromXML(xml, layer = 1, map = null) {
+    let builtWindow = this.getWindowContext(layer)?.getWindowParser().parseAndConstruct(xml, null, map) ?? null;
+    let s = builtWindow;
     if (s != null) {
-      s.helpButtonAction = (o) => {
-        this.openHelpPage(o);
+      s.helpButtonAction = (helpPage) => {
+        this.openHelpPage(helpPage);
       };
     }
-    return a;
+    return builtWindow;
   }
   windowToXMLString(windowModel) {
     return this._windowContext?.getWindowParser().windowToXMLString(windowModel) ?? "";
   }
-  getDesktop(e) {
-    return this.getWindowContext(e)?.getDesktopWindow() ?? null;
+  getDesktop(layer) {
+    return this.getWindowContext(layer)?.getDesktopWindow() ?? null;
   }
-  notify(e, t, callback, a = 0) {
-    return this.alert(e, t, a, callback);
+  notify(title, summary, callback, flags = 0) {
+    return this.alert(title, summary, flags, callback);
   }
-  confirm(e, t, r, callback) {
+  confirm(title, summary, flags, callback) {
     let assetContent = this.getAssetContent("habbo_window_confirm_xml");
-    return assetContent != null ? new ConfirmDialog(this, assetContent, e, t, r, callback, false) : null;
+    return assetContent != null ? new ConfirmDialog(this, assetContent, title, summary, flags, callback, false) : null;
   }
-  confirmWithModal(e, t, r, callback) {
+  confirmWithModal(title, summary, flags, callback) {
     let assetContent = this.getAssetContent("habbo_window_confirm_xml");
-    return assetContent != null ? new ConfirmDialog(this, assetContent, e, t, r, callback, true) : null;
+    return assetContent != null ? new ConfirmDialog(this, assetContent, title, summary, flags, callback, true) : null;
   }
-  findWindowByName(e) {
-    for (let t of this._windowContextArray) {
-      let windowByName = t.findWindowByName(e);
+  findWindowByName(name) {
+    for (let windowContext of this._windowContextArray) {
+      let windowByName = windowContext.findWindowByName(name);
       if (windowByName != null) return windowByName;
     }
     return null;
   }
-  findWindowByTag(e) {
-    for (let t of this._windowContextArray) {
-      let windowByTag = t.findWindowByTag(e);
+  findWindowByTag(tag) {
+    for (let windowContext of this._windowContextArray) {
+      let windowByTag = windowContext.findWindowByTag(tag);
       if (windowByTag != null) return windowByTag;
     }
     return null;
   }
-  groupWindowsWithTag(e, t, r = 0) {
-    let a = 0;
-    for (let s of this._windowContextArray) a += s.groupChildrenWithTag(e, t, r);
-    return a;
+  groupWindowsWithTag(tag, windows, depth = 0) {
+    let count = 0;
+    for (let windowContext of this._windowContextArray)
+      count += windowContext.groupChildrenWithTag(tag, windows, depth);
+    return count;
   }
-  createWindow(e, t = "", r = 0, a = 0, s = 0, o = null, callback = null, c = 0, f = 1, l = "") {
-    return this._windowContextArray[f]?.create(e, t, r, a, s, o, callback, null, c, null, l, null) ?? null;
+  createWindow(
+    name,
+    caption = "",
+    type = 0,
+    style = 0,
+    param = 0,
+    rectangle = null,
+    callback = null,
+    id = 0,
+    layer = 1,
+    dynamicStyle = "",
+  ) {
+    return (
+      this._windowContextArray[layer]?.create(
+        name,
+        caption,
+        type,
+        style,
+        param,
+        rectangle,
+        callback,
+        null,
+        id,
+        null,
+        dynamicStyle,
+        null,
+      ) ?? null
+    );
   }
-  getLayoutByTypeAndStyle(e, t) {
-    return this._skinContainer?.getWindowLayoutByTypeAndStyle(e, t) ?? null;
+  getLayoutByTypeAndStyle(type, style) {
+    return this._skinContainer?.getWindowLayoutByTypeAndStyle(type, style) ?? null;
   }
-  getDefaultsByTypeAndStyle(e, t) {
-    return this._skinContainer?.getDefaultAttributesByTypeAndStyle(e, t) ?? null;
+  getDefaultsByTypeAndStyle(type, style) {
+    return this._skinContainer?.getDefaultAttributesByTypeAndStyle(type, style) ?? null;
   }
-  getRendererByTypeAndStyle(e, t) {
-    return this._skinContainer?.getSkinRendererByTypeAndStyle(e, t) ?? null;
+  getRendererByTypeAndStyle(type, style) {
+    return this._skinContainer?.getSkinRendererByTypeAndStyle(type, style) ?? null;
   }
   getThemeManager() {
     if (this._themeManager == null) throw new Error("Theme manager is not available.");
     return this._themeManager;
   }
-  removeWindow(e, t = 1) {
-    this._windowContextArray[t]?.getDesktopWindow()?.getChildByName(e)?.destroy();
+  removeWindow(name, layer = 1) {
+    this._windowContextArray[layer]?.getDesktopWindow()?.getChildByName(name)?.destroy();
   }
-  getWindowByName(e, t = 1) {
-    return this._windowContextArray[t]?.getDesktopWindow().getChildByName(e) ?? null;
+  getWindowByName(name, layer = 1) {
+    return this._windowContextArray[layer]?.getDesktopWindow().getChildByName(name) ?? null;
   }
-  getActiveWindow(e = 1) {
-    let desktopWindow = this._windowContextArray[e]?.getDesktopWindow();
+  getActiveWindow(layer = 1) {
+    let desktopWindow = this._windowContextArray[layer]?.getDesktopWindow();
     return desktopWindow == null || desktopWindow.numChildren <= 0
       ? null
       : desktopWindow.getChildAt(desktopWindow.numChildren - 1);
@@ -250,39 +309,43 @@ var HabboWindowManagerComponent = class extends Component {
           : displayStateFullScreenInteractive;
     }
   }
-  getWindowContext(e) {
-    return this._windowContextArray[e] ?? null;
+  getWindowContext(layer) {
+    return this._windowContextArray[layer] ?? null;
   }
-  alert(e, t, r, callback) {
+  alert(title, summary, flags, callback) {
     let assetContent = this.getAssetContent("habbo_window_alert_xml");
-    return assetContent != null ? new AlertDialog(this, assetContent, e, t, r, callback, false) : null;
+    return assetContent != null ? new AlertDialog(this, assetContent, title, summary, flags, callback, false) : null;
   }
-  alertWithModal(e, t, r, callback) {
+  alertWithModal(title, summary, flags, callback) {
     let assetContent = this.getAssetContent("habbo_window_alert_xml");
-    return assetContent != null ? new AlertDialog(this, assetContent, e, t, r, callback, true) : null;
+    return assetContent != null ? new AlertDialog(this, assetContent, title, summary, flags, callback, true) : null;
   }
-  alertWithLink(e, t, r, a, s, callback) {
+  alertWithLink(title, summary, linkTitle, linkUrl, flags, callback) {
     let assetContent = this.getAssetContent("habbo_window_alert_link_xml");
-    return assetContent != null ? new AlertDialogWithLink(this, assetContent, e, t, r, a, s, callback) : null;
+    return assetContent != null
+      ? new AlertDialogWithLink(this, assetContent, title, summary, linkTitle, linkUrl, flags, callback)
+      : null;
   }
-  registerLocalizationParameter(e, t, r, a = "%") {
-    this._localization?.registerParameter(e, t, r, a);
+  registerLocalizationParameter(key, parameter, value, a = "%") {
+    this._localization?.registerParameter(key, parameter, value, a);
   }
   addMouseEventTracker(inputEventTracker) {
-    for (let t of this._windowContextArray) t.addMouseEventTracker(inputEventTracker);
+    for (let windowContext of this._windowContextArray) windowContext.addMouseEventTracker(inputEventTracker);
   }
   removeMouseEventTracker(inputEventTracker) {
-    for (let t of this._windowContextArray) t.removeMouseEventTracker(inputEventTracker);
+    for (let windowContext of this._windowContextArray) windowContext.removeMouseEventTracker(inputEventTracker);
   }
   createUnseenItemCounter() {
     let assetContent = this.getAssetContent("unseen_item_counter_xml");
     return assetContent != null ? this.buildFromXML(assetContent) : null;
   }
-  createWidget(e, widgetWindowController) {
-    let r = WidgetClasses.WIDGET_CLASSES.get(e) ?? null;
-    if (r == null)
-      throw new Error(`Unknown widget type ${e}! You might need to update Glaze to be able to work on this layout.`);
-    return new r(widgetWindowController, this);
+  createWidget(widgetType, widgetWindowController) {
+    let widgetClass = WidgetClasses.WIDGET_CLASSES.get(widgetType) ?? null;
+    if (widgetClass == null)
+      throw new Error(
+        `Unknown widget type ${widgetType}! You might need to update Glaze to be able to work on this layout.`,
+      );
+    return new widgetClass(widgetWindowController, this);
   }
   get resourceManager() {
     return this._resourceManager;
@@ -290,8 +353,8 @@ var HabboWindowManagerComponent = class extends Component {
   get localization() {
     return this._localization;
   }
-  buildModalDialogFromXML(e) {
-    return new ModalDialog(this, e);
+  buildModalDialogFromXML(xml) {
+    return new ModalDialog(this, xml);
   }
   get communication() {
     return this._communication;
@@ -302,26 +365,47 @@ var HabboWindowManagerComponent = class extends Component {
   get sessionDataManager() {
     return this._sessionDataManager;
   }
-  simpleAlert(e, t, r, a = null, s = null, map = null, d = null, c = null, f = null) {
-    new SimpleAlertDialog(this, e, t, r, a, s, map, d, c, f);
+  simpleAlert(
+    title,
+    subtitle,
+    message,
+    linkCaption = null,
+    linkUrl = null,
+    map = null,
+    illustrationUri = null,
+    alertLinkCallback = null,
+    closeCallback = null,
+  ) {
+    new SimpleAlertDialog(
+      this,
+      title,
+      subtitle,
+      message,
+      linkCaption,
+      linkUrl,
+      map,
+      illustrationUri,
+      alertLinkCallback,
+      closeCallback,
+    );
   }
   get assets() {
     return super.assets;
   }
-  registerHintWindow(e, windowModel, r = 1) {
-    this._hintManager?.registerWindow(e, windowModel, r);
+  registerHintWindow(key, windowModel, style = 1) {
+    this._hintManager?.registerWindow(key, windowModel, style);
   }
-  unregisterHintWindow(e) {
-    this._hintManager?.unregisterWindow(e);
+  unregisterHintWindow(key) {
+    this._hintManager?.unregisterWindow(key);
   }
-  showHint(e, t = null) {
-    this._hintManager?.showHint(e, t);
+  showHint(key, startPoint = null) {
+    this._hintManager?.showHint(key, startPoint);
   }
   hideHint() {
     this._hintManager?.hideHint();
   }
-  hideMatchingHint(e) {
-    this._hintManager?.hideMatchingHint(e);
+  hideMatchingHint(key) {
+    this._hintManager?.hideMatchingHint(key);
   }
   displayFloorPlanEditor() {
     if (this._floorPlanEditor == null || this._floorPlanEditor.disposed) {
@@ -329,14 +413,14 @@ var HabboWindowManagerComponent = class extends Component {
     }
     this._floorPlanEditor.visible = true;
   }
-  openHelpPage(e) {
+  openHelpPage(page) {
     if (this._pagesViewer != null) {
-      this._pagesViewer.openPage(e);
+      this._pagesViewer.openPage(page);
       return;
     }
     let property = this.getProperty("habbopages.url");
     if (property.length > 0) {
-      HabboWebTools.openWebPage(`${property}${e}`, HabboWebTools.WINDOW_HABBO_MAIN);
+      HabboWebTools.openWebPage(`${property}${page}`, HabboWebTools.WINDOW_HABBO_MAIN);
     }
   }
   get pagesStyleSheet() {
@@ -404,11 +488,11 @@ var HabboWindowManagerComponent = class extends Component {
   onProfilerInterface = __name((e = null, t = null) => {
     t?.release(new IIDProfiler());
   }, "onProfilerInterface");
-  getAssetContent(e) {
-    return this.assets.getAssetByName(e)?.content;
+  getAssetContent(assetName) {
+    return this.assets.getAssetByName(assetName)?.content;
   }
-  getTextAssetContent(e) {
-    let content = this.assets.getAssetByName(e)?.content;
+  getTextAssetContent(assetName) {
+    let content = this.assets.getAssetByName(assetName)?.content;
     return typeof content == "string" ? content : null;
   }
 };

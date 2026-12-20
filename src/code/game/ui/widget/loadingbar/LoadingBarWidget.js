@@ -28,14 +28,14 @@ var LoadingBarWidget = class extends RoomWidgetBase {
       eventDispatcher.removeEventListener?.(RoomWidgetLoadingBarUpdateEvent.HIDE, this.onHideLoadingBar);
     }
   }
-  onShowLoadingBar = __name((e) => {
-    if (!(e.type !== RoomWidgetLoadingBarUpdateEvent.SHOW || !this.createWindow())) {
+  onShowLoadingBar = __name((event) => {
+    if (!(event.type !== RoomWidgetLoadingBarUpdateEvent.SHOW || !this.createWindow())) {
       this._window.visible = true;
       this._window.center();
     }
   }, "onShowLoadingBar");
-  onHideLoadingBar = __name((e) => {
-    if (e.type === RoomWidgetLoadingBarUpdateEvent.HIDE) {
+  onHideLoadingBar = __name((event) => {
+    if (event.type === RoomWidgetLoadingBarUpdateEvent.HIDE) {
       this._window?.dispose();
       this._window = null;
     }

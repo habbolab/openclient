@@ -6,11 +6,11 @@ var UserTransparencyData = class {
   _transparency;
   _allowClickThrough;
   _easingMode;
-  constructor(e, t, r, a) {
-    this._roomIndex = e | 0;
-    this._transparency = t | 0;
-    this._allowClickThrough = !!r;
-    this._easingMode = a | 0;
+  constructor(roomIndex, transparency, allowClickThrough, easingMode) {
+    this._roomIndex = roomIndex | 0;
+    this._transparency = transparency | 0;
+    this._allowClickThrough = !!allowClickThrough;
+    this._easingMode = easingMode | 0;
   }
   get roomIndex() {
     return this._roomIndex;

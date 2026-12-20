@@ -5,8 +5,8 @@ var RoomWidgetFriendRequestMessage = class extends RoomWidgetMessage {
   static ACCEPT = "RWFRM_ACCEPT";
   static DECLINE = "RWFRM_DECLINE";
   _requestId;
-  constructor(e, requestId = 0) {
-    super(e);
+  constructor(type, requestId = 0) {
+    super(type);
     this._requestId = requestId;
   }
   get requestId() {

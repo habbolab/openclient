@@ -92,8 +92,8 @@ var RoomInstanceData = class {
       ? this.getFurnitureDataWithId(this._pendingFurnitureData.getKey(0) ?? -1)
       : null;
   }
-  getFurnitureDataWithId(e) {
-    return this._pendingFurnitureData.remove(e);
+  getFurnitureDataWithId(id) {
+    return this._pendingFurnitureData.remove(id);
   }
   addWallItemData(furnitureData) {
     if (furnitureData != null) {
@@ -106,8 +106,8 @@ var RoomInstanceData = class {
       ? this.getWallItemDataWithId(this._pendingWallItemData.getKey(0) ?? -1)
       : null;
   }
-  getWallItemDataWithId(e) {
-    return this._pendingWallItemData.remove(e);
+  getWallItemDataWithId(id) {
+    return this._pendingWallItemData.remove(id);
   }
   addButtonMouseCursorOwner(mouseButtonCursorOwner) {
     return this._mouseButtonCursorOwners.indexOf(mouseButtonCursorOwner) === -1

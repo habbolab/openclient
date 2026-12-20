@@ -36,28 +36,28 @@ var BlockResultsView = class BlockResultsView {
     let resultSet = this._navigator.currentResults.resultSet;
     this.applyHotelViewExpansionDefaults(resultSet);
     for (let i = 0; i < resultSet.blocks.length; i++) {
-      let r = resultSet.blocks[i];
-      let a = this.renderCurrentResultsBlock(
+      let block = resultSet.blocks[i];
+      let blockElement = this.renderCurrentResultsBlock(
         i,
-        (!this.isMinimized(r.searchCode) || this.isSingleBlock(resultSet)) && !r.forceClosed,
+        (!this.isMinimized(block.searchCode) || this.isSingleBlock(resultSet)) && !block.forceClosed,
       );
-      a.id = i;
-      this._itemList.addListItem(a);
-      this._currentWindowsInItemList.set(i, a);
-      this._searchCodesByBlockId.set(i, r.searchCode);
-      this._searchCodeViewMode.set(i, r.viewMode);
+      blockElement.id = i;
+      this._itemList.addListItem(blockElement);
+      this._currentWindowsInItemList.set(i, blockElement);
+      this._searchCodesByBlockId.set(i, block.searchCode);
+      this._searchCodeViewMode.set(i, block.viewMode);
     }
     this._itemList.arrangeListItems();
   }
   onCategoryShowMoreClicked(windowEvent) {
     let window = windowEvent.window;
-    let r = window ? this._searchCodesByBlockId.get(window.id) : null;
-    if (!(!r || !this._navigator.currentResults)) {
-      this._navigator.performSearch(r, this._navigator.currentResults.filteringData);
+    let searchCode = window ? this._searchCodesByBlockId.get(window.id) : null;
+    if (!(!searchCode || !this._navigator.currentResults)) {
+      this._navigator.performSearch(searchCode, this._navigator.currentResults.filteringData);
       this._navigator.trackEventLog(
         "browse.expandsearch",
         "Results",
-        HabboNewNavigator.getEventLogExtraStringFromSearch(r, this._navigator.currentResults.filteringData),
+        HabboNewNavigator.getEventLogExtraStringFromSearch(searchCode, this._navigator.currentResults.filteringData),
       );
     }
   }
@@ -66,46 +66,46 @@ var BlockResultsView = class BlockResultsView {
   }
   onCategoryCollapseClicked(windowEvent) {
     let window = windowEvent.window;
-    let r = window ? this._searchCodesByBlockId.get(window.id) : null;
-    if (!(!window || !r || !this._navigator.currentResults)) {
-      this._navigator.sendAddCollapsedCategory(r);
-      this._navigator.collapsedCategories.push(r);
+    let searchCode = window ? this._searchCodesByBlockId.get(window.id) : null;
+    if (!(!window || !searchCode || !this._navigator.currentResults)) {
+      this._navigator.sendAddCollapsedCategory(searchCode);
+      this._navigator.collapsedCategories.push(searchCode);
       this.replaceBlock(window.id, false);
       this._navigator.trackEventLog(
         "browse.collapsecategory",
         "Results",
-        HabboNewNavigator.getEventLogExtraStringFromSearch(r, this._navigator.currentResults.filteringData),
+        HabboNewNavigator.getEventLogExtraStringFromSearch(searchCode, this._navigator.currentResults.filteringData),
       );
     }
   }
   onCategoryExpandClicked(windowEvent) {
     let window = windowEvent.window;
-    let r = window ? this._searchCodesByBlockId.get(window.id) : null;
-    if (!(!window || !r || !this._navigator.currentResults)) {
-      this._navigator.sendRemoveCollapsedCategory(r);
-      this._navigator.collapsedCategories.splice(this._navigator.collapsedCategories.indexOf(r), 1);
+    let searchCode = window ? this._searchCodesByBlockId.get(window.id) : null;
+    if (!(!window || !searchCode || !this._navigator.currentResults)) {
+      this._navigator.sendRemoveCollapsedCategory(searchCode);
+      this._navigator.collapsedCategories.splice(this._navigator.collapsedCategories.indexOf(searchCode), 1);
       this.replaceBlock(window.id, true);
       this._navigator.trackEventLog(
         "browse.uncollapsecategory",
         "Results",
-        HabboNewNavigator.getEventLogExtraStringFromSearch(r, this._navigator.currentResults.filteringData),
+        HabboNewNavigator.getEventLogExtraStringFromSearch(searchCode, this._navigator.currentResults.filteringData),
       );
     }
   }
   handleCategoryAddQuickLinkClicked(event) {
     let window = event.window;
-    let r = window ? this._searchCodesByBlockId.get(window.id) : null;
-    if (r && this._navigator.currentResults) {
-      this._navigator.addSavedSearch(r, this._navigator.currentResults.filteringData);
+    let searchCode = window ? this._searchCodesByBlockId.get(window.id) : null;
+    if (searchCode && this._navigator.currentResults) {
+      this._navigator.addSavedSearch(searchCode, this._navigator.currentResults.filteringData);
     }
   }
   onCategoryToggleModeClicked(windowEvent) {
     let window = windowEvent.window;
-    let r = window ? this._searchCodesByBlockId.get(window.id) : null;
-    let a = window ? this._searchCodeViewMode.get(window.id) : null;
-    if (!window || !r || a == null) return;
-    let toggledViewMode = this.getToggledViewMode(a);
-    this._navigator.toggleSearchCodeViewMode(r, toggledViewMode);
+    let searchCode = window ? this._searchCodesByBlockId.get(window.id) : null;
+    let viewMode = window ? this._searchCodeViewMode.get(window.id) : null;
+    if (!window || !searchCode || viewMode == null) return;
+    let toggledViewMode = this.getToggledViewMode(viewMode);
+    this._navigator.toggleSearchCodeViewMode(searchCode, toggledViewMode);
     if (this._navigator.currentResults) {
       this._navigator.currentResults.resultSet.blocks[window.id].viewMode = toggledViewMode;
     }
@@ -115,61 +115,67 @@ var BlockResultsView = class BlockResultsView {
   get itemListWidth() {
     return this._itemList?.width ?? 0;
   }
-  getToggledViewMode(e) {
-    return e === ResultsModeEnum.ROWS ? ResultsModeEnum.TILES : ResultsModeEnum.ROWS;
+  getToggledViewMode(viewMode) {
+    return viewMode === ResultsModeEnum.ROWS ? ResultsModeEnum.TILES : ResultsModeEnum.ROWS;
   }
-  isMinimized(e) {
-    return this._navigator.collapsedCategories.indexOf(e) !== -1;
+  isMinimized(searchCode) {
+    return this._navigator.collapsedCategories.indexOf(searchCode) !== -1;
   }
   isSingleBlock(searchResultSet) {
     return searchResultSet.blocks.length === 1;
   }
   applyHotelViewExpansionDefaults(searchResultSet) {
     if (searchResultSet.searchCodeOriginal !== ViewMode.HOTEL_VIEW_CODE) return;
-    let t = this.hasBlock(searchResultSet, BlockResultsView.HOT_ROOMS_SEARCH_CODE);
-    this.setMinimized(BlockResultsView.HOT_ROOMS_SEARCH_CODE, !t);
+    let hasHotRooms = this.hasBlock(searchResultSet, BlockResultsView.HOT_ROOMS_SEARCH_CODE);
+    this.setMinimized(BlockResultsView.HOT_ROOMS_SEARCH_CODE, !hasHotRooms);
     if (this.hasBlock(searchResultSet, BlockResultsView.POPULAR_ROOMS_SEARCH_CODE)) {
-      this.setMinimized(BlockResultsView.POPULAR_ROOMS_SEARCH_CODE, t);
+      this.setMinimized(BlockResultsView.POPULAR_ROOMS_SEARCH_CODE, hasHotRooms);
     }
   }
-  hasBlock(searchResultSet, t) {
-    for (let r of searchResultSet.blocks) if (r.searchCode === t) return true;
+  hasBlock(searchResultSet, searchCode) {
+    for (let block of searchResultSet.blocks) if (block.searchCode === searchCode) return true;
     return false;
   }
-  setMinimized(e, t) {
-    let r = this._navigator.collapsedCategories.indexOf(e);
-    for (; r !== -1;) {
-      this._navigator.collapsedCategories.splice(r, 1);
-      r = this._navigator.collapsedCategories.indexOf(e);
+  setMinimized(searchCode, minimized) {
+    let index = this._navigator.collapsedCategories.indexOf(searchCode);
+    for (; index !== -1;) {
+      this._navigator.collapsedCategories.splice(index, 1);
+      index = this._navigator.collapsedCategories.indexOf(searchCode);
     }
-    if (t) {
-      this._navigator.collapsedCategories.push(e);
+    if (minimized) {
+      this._navigator.collapsedCategories.push(searchCode);
     }
   }
-  renderCurrentResultsBlock(e, t) {
+  renderCurrentResultsBlock(blockIndex, expanded) {
     if (!this._categoryElementFactory || !this._navigator.currentResults)
       throw new Error("CategoryElementFactory and current results are required before rendering.");
-    let r = this._navigator.currentResults.resultSet.blocks[e];
-    let a = r.text === "" ? `\${navigator.searchcode.title.${r.searchCode}}` : r.text;
-    if (t) {
-      let s =
+    let block = this._navigator.currentResults.resultSet.blocks[blockIndex];
+    let title = block.text === "" ? `\${navigator.searchcode.title.${block.searchCode}}` : block.text;
+    if (expanded) {
+      let viewMode =
         !this._navigator.sessionData.isPerkAllowed(PerkEnum.NAVIGATOR_ROOM_THUMBNAIL_CAMERA) &&
         this._navigator.currentResults.searchCodeOriginal !== ViewMode.OFFICIAL_VIEW_CODE
           ? ResultsModeEnum.ROWS
-          : r.viewMode;
-      return this._categoryElementFactory.getOpenCategoryElement(r.guestRooms, a, e, r.actionAllowed, s);
+          : block.viewMode;
+      return this._categoryElementFactory.getOpenCategoryElement(
+        block.guestRooms,
+        title,
+        blockIndex,
+        block.actionAllowed,
+        viewMode,
+      );
     }
-    return this._categoryElementFactory.getCollapsedCategoryElement(a, e, r.actionAllowed);
+    return this._categoryElementFactory.getCollapsedCategoryElement(title, blockIndex, block.actionAllowed);
   }
-  replaceBlock(e, t) {
+  replaceBlock(blockIndex, expanded) {
     if (!this._itemList) return;
-    let r = this._currentWindowsInItemList.get(e);
-    if (!r) return;
-    let listItemIndex = this._itemList.getListItemIndex(r);
+    let oldElement = this._currentWindowsInItemList.get(blockIndex);
+    if (!oldElement) return;
+    let listItemIndex = this._itemList.getListItemIndex(oldElement);
     this._itemList.removeListItemAt(listItemIndex)?.dispose();
-    let s = this.renderCurrentResultsBlock(e, t);
-    s.id = e;
-    this._itemList.addListItemAt(s, listItemIndex);
-    this._currentWindowsInItemList.set(e, s);
+    let newElement = this.renderCurrentResultsBlock(blockIndex, expanded);
+    newElement.id = blockIndex;
+    this._itemList.addListItemAt(newElement, listItemIndex);
+    this._currentWindowsInItemList.set(blockIndex, newElement);
   }
 };

@@ -6,25 +6,25 @@ var AbstractSectionPreset = class extends WiredUIPreset {
   constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
     super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(...e) {}
-  initializeSection(e, wiredUIPreset, sectionParam = null) {
-    this._section = this._presetManager.createSection(e, wiredUIPreset, sectionParam);
+  setupPreset(...args) {}
+  initializeSection(title, wiredUIPreset, sectionParam = null) {
+    this._section = this._presetManager.createSection(title, wiredUIPreset, sectionParam);
   }
   get window() {
     return this._section.window;
   }
-  set sectionTitle(e) {
-    this._section.titleText = e;
+  set sectionTitle(title) {
+    this._section.titleText = title;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._section.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._section.resizeToWidth(width);
   }
-  set splitterVisible(e) {
-    this._section.splitterVisible = e;
+  set splitterVisible(visible) {
+    this._section.splitterVisible = visible;
   }
-  set headerVisible(e) {
-    this._section.headerVisible = !!e;
+  set headerVisible(visible) {
+    this._section.headerVisible = !!visible;
   }
   get childPresets() {
     return [this._section];

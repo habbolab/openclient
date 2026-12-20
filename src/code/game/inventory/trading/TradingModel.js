@@ -166,7 +166,15 @@ var TradingModel = class TradingModel {
       this._disposed = true;
     }
   }
-  startTrading(ownUserId, ownUserName, ownUserCanTrade, otherUserId, otherUserName, otherUserCanTrade, d = false) {
+  startTrading(
+    ownUserId,
+    ownUserName,
+    ownUserCanTrade,
+    otherUserId,
+    otherUserName,
+    otherUserCanTrade,
+    isIncomingTrade = false,
+  ) {
     this._ownUserId = ownUserId;
     this._ownUserName = ownUserName;
     this._ownUserItems.dispose();
@@ -193,8 +201,10 @@ var TradingModel = class TradingModel {
     this._otherUserNumItems = 0;
     this._otherUserNumCredits = 0;
     this._nameScamWarningController?.hide();
-    let c = this.detectNameScam(d);
-    let f = c.nameScamDetected ? this.createNameScamWarningData(c) : null;
+    let nameScamDetectionResult = this.detectNameScam(isIncomingTrade);
+    let nameScamWarningData = nameScamDetectionResult.nameScamDetected
+      ? this.createNameScamWarningData(nameScamDetectionResult)
+      : null;
     this.state = TradingModel.TRADING_STATE_RUNNING;
     this._tradingView?.setup(ownUserId, ownUserCanTrade, otherUserId, otherUserCanTrade);
     this._tradingView?.updateItemList(this._ownUserId);
@@ -205,8 +215,8 @@ var TradingModel = class TradingModel {
     this._inventory?.events.dispatchEvent?.(
       new FlashEvent(HabboInventoryTrackingEvent.HABBO_INVENTORY_TRACKING_EVENT_TRADING),
     );
-    if (f != null) {
-      this._nameScamWarningController?.show(f);
+    if (nameScamWarningData != null) {
+      this._nameScamWarningController?.show(nameScamWarningData);
     }
   }
   close() {
@@ -221,8 +231,8 @@ var TradingModel = class TradingModel {
     this._nameScamWarningController?.hide();
     this._tradingView?.setMinimized(false);
   }
-  detectNameScam(e) {
-    return !e && !TradingModel.SHOW_NAME_SCAM_WARNING_FOR_SELF_INITIATED_TRADES
+  detectNameScam(isIncomingTrade) {
+    return !isIncomingTrade && !TradingModel.SHOW_NAME_SCAM_WARNING_FOR_SELF_INITIATED_TRADES
       ? TradingNameScamDetectionResult.NO_MATCHES
       : TradingNameScamDetector.detect(
           this._otherUserName,
@@ -231,18 +241,18 @@ var TradingModel = class TradingModel {
         );
   }
   createNameScamWarningData(tradingNameScamDetectionResult) {
-    let t = "";
+    let figure = "";
     let roomSession = this._inventory?.roomSession ?? null;
     if (roomSession?.userDataManager != null) {
       let userData = roomSession.userDataManager.getUserData(this._otherUserId);
       if (userData?.figure != null) {
-        t = userData.figure;
+        figure = userData.figure;
       }
     }
     return new TradingNameScamWarningData(
       this._otherUserId,
       this._otherUserName,
-      t,
+      figure,
       tradingNameScamDetectionResult.similarInRoom,
       tradingNameScamDetectionResult.similarInFriends,
     );
@@ -250,15 +260,15 @@ var TradingModel = class TradingModel {
   getRoomUserNamesForNameScamDetection() {
     let roomSession = this._inventory?.roomSession ?? null;
     if (roomSession?.userDataManager == null) return [];
-    let t = [];
-    for (let r of roomSession.userDataManager.getAllUserIds()) {
-      if (r === this._ownUserId || r === this._otherUserId) continue;
-      let userData = roomSession.userDataManager.getUserData(r);
+    let userNames = [];
+    for (let userId of roomSession.userDataManager.getAllUserIds()) {
+      if (userId === this._ownUserId || userId === this._otherUserId) continue;
+      let userData = roomSession.userDataManager.getUserData(userId);
       if (!(userData == null || userData.name == null || userData.name.length === 0)) {
-        t.push(userData.name);
+        userNames.push(userData.name);
       }
     }
-    return t;
+    return userNames;
   }
   getFriendNamesForNameScamDetection() {
     let friendNames = this._inventory?.friendList?.getFriendNames() ?? null;
@@ -270,47 +280,49 @@ var TradingModel = class TradingModel {
   isWeb3Trade() {
     return this._requiredSilverFee > 0 || this._otherUserNftItems.length > 0 || this._ownUserNftItems.length > 0;
   }
-  categorySwitch(e) {
-    this._tradingView?.setMinimized(e !== InventoryCategory.FURNITURE && e !== InventoryCategory.COLLECTIBLES);
+  categorySwitch(category) {
+    this._tradingView?.setMinimized(
+      category !== InventoryCategory.FURNITURE && category !== InventoryCategory.COLLECTIBLES,
+    );
     this._inventory?.updateSubView();
   }
   set state(state) {
-    let t = false;
+    let stateChanged = false;
     if (this._state !== state) {
       switch (this._state) {
         case TradingModel.TRADING_STATE_READY:
           if (state === TradingModel.TRADING_STATE_RUNNING || state === TradingModel.TRADING_STATE_COMPLETED) {
             this._state = state;
             this._inventory?.onTradeActiveChanged();
-            t = true;
+            stateChanged = true;
           }
           break;
         case TradingModel.TRADING_STATE_RUNNING:
           if (state === TradingModel.TRADING_STATE_COUNTDOWN) {
             this._state = state;
-            t = true;
+            stateChanged = true;
             this.startConfirmCountdown();
           } else {
             if (state === TradingModel.TRADING_STATE_CANCELLED) {
               this._state = state;
               this._tradingView?.setMinimized(false);
-              t = true;
+              stateChanged = true;
             }
           }
           break;
         case TradingModel.TRADING_STATE_COUNTDOWN:
           if (state === TradingModel.TRADING_STATE_CONFIRMING) {
             this._state = state;
-            t = true;
+            stateChanged = true;
           } else {
             if (state === TradingModel.TRADING_STATE_CANCELLED) {
               this._state = state;
               this._tradingView?.setMinimized(false);
-              t = true;
+              stateChanged = true;
             } else {
               if (state === TradingModel.TRADING_STATE_RUNNING) {
                 this._state = state;
-                t = true;
+                stateChanged = true;
                 this.cancelConfirmCountdown();
               }
             }
@@ -319,17 +331,17 @@ var TradingModel = class TradingModel {
         case TradingModel.TRADING_STATE_CONFIRMING:
           if (state === TradingModel.TRADING_STATE_CONFIRMED) {
             this._state = state;
-            t = true;
+            stateChanged = true;
           } else {
             if (state === TradingModel.TRADING_STATE_COMPLETED) {
               this._state = state;
-              t = true;
+              stateChanged = true;
               this.close();
             } else {
               if (state === TradingModel.TRADING_STATE_CANCELLED) {
                 this._state = state;
                 this._tradingView?.setMinimized(false);
-                t = true;
+                stateChanged = true;
                 this.close();
               }
             }
@@ -339,13 +351,13 @@ var TradingModel = class TradingModel {
           if (state === TradingModel.TRADING_STATE_COMPLETED) {
             this._state = state;
             this._tradingView?.setMinimized(false);
-            t = true;
+            stateChanged = true;
             this.close();
           } else {
             if (state === TradingModel.TRADING_STATE_CANCELLED) {
               this._state = state;
               this._tradingView?.setMinimized(false);
-              t = true;
+              stateChanged = true;
               this.close();
             }
           }
@@ -354,25 +366,25 @@ var TradingModel = class TradingModel {
           if (state === TradingModel.TRADING_STATE_READY) {
             this._state = state;
             this._inventory?.onTradeActiveChanged(true);
-            t = true;
+            stateChanged = true;
           }
           break;
         case TradingModel.TRADING_STATE_CANCELLED:
           if (state === TradingModel.TRADING_STATE_READY) {
             this._state = state;
             this._inventory?.onTradeActiveChanged();
-            t = true;
+            stateChanged = true;
           } else {
             if (state === TradingModel.TRADING_STATE_RUNNING) {
               this._state = state;
-              t = true;
+              stateChanged = true;
             }
           }
           break;
         default:
           throw new Error(`Unknown trading progress state: "${this._state}"`);
       }
-      if (t) this._tradingView?.updateUserInterface();
+      if (stateChanged) this._tradingView?.updateUserInterface();
       else
         throw new Error(
           `Error assigning trading process status! States does not match: (from) ${this._state} (to) ${state}`,
@@ -386,21 +398,21 @@ var TradingModel = class TradingModel {
     if (this._inventory == null) throw new Error("TradingModel has been disposed.");
     return this._inventory;
   }
-  updateItemGroupMaps(tradingItemListEvent, t, r) {
+  updateItemGroupMaps(tradingItemListEvent, firstUserItems, secondUserItems) {
     this._ownUserItems.dispose();
     this._otherUserItems.dispose();
     if (tradingItemListEvent.firstUserID === this._ownUserId) {
-      this._ownUserItems = t;
+      this._ownUserItems = firstUserItems;
       this._ownUserNumItems = tradingItemListEvent.firstUserNumItems;
       this._ownUserNumCredits = tradingItemListEvent.firstUserNumCredits;
-      this._otherUserItems = r;
+      this._otherUserItems = secondUserItems;
       this._otherUserNumItems = tradingItemListEvent.secondUserNumItems;
       this._otherUserNumCredits = tradingItemListEvent.secondUserNumCredits;
     } else {
-      this._ownUserItems = r;
+      this._ownUserItems = secondUserItems;
       this._ownUserNumItems = tradingItemListEvent.secondUserNumItems;
       this._ownUserNumCredits = tradingItemListEvent.secondUserNumCredits;
-      this._otherUserItems = t;
+      this._otherUserItems = firstUserItems;
       this._otherUserNumItems = tradingItemListEvent.firstUserNumItems;
       this._otherUserNumCredits = tradingItemListEvent.firstUserNumCredits;
     }
@@ -426,21 +438,21 @@ var TradingModel = class TradingModel {
     this._inventory?.collectiblesModel?.updateItemLocks();
   }
   getOwnItemIdsInTrade() {
-    let e = [];
-    for (let t of this._ownUserItems.getValues())
-      for (let i = 0; i < t.getTotalCount(); i++) {
-        let a = t.getAt(i);
-        if (a != null) {
-          e.push(a.ref);
+    let itemIds = [];
+    for (let itemGroup of this._ownUserItems.getValues())
+      for (let i = 0; i < itemGroup.getTotalCount(); i++) {
+        let item = itemGroup.getAt(i);
+        if (item != null) {
+          itemIds.push(item.ref);
         }
       }
-    return e;
+    return itemIds;
   }
   getWindowContainer() {
     return this._tradingView?.getWindowContainer() ?? null;
   }
   requestInitialization() {}
-  subCategorySwitch(e) {
+  subCategorySwitch(subCategory) {
     if (this.running && this._state !== TradingModel.TRADING_STATE_READY) {
       this.requestCancelTrading();
     }
@@ -532,55 +544,56 @@ var TradingModel = class TradingModel {
   requestFurniViewOpen() {
     this._inventory?.toggleInventoryPage(InventoryCategory.FURNITURE);
   }
-  requestOpenTrading(e) {
-    this._communication?.connection.send(new OpenTradingComposer(e));
+  requestOpenTrading(userId) {
+    this._communication?.connection.send(new OpenTradingComposer(userId));
   }
-  requestAddItemsToTrading(e, t, r, a, s, stuffData) {
-    if (!s && e.length > 0) {
-      this._communication?.connection.send(new AddItemToTradeComposer(e[e.length - 1]));
+  requestAddItemsToTrading(itemIds, isWallItem, spriteType, category, isGroupable, stuffData) {
+    if (!isGroupable && itemIds.length > 0) {
+      this._communication?.connection.send(new AddItemToTradeComposer(itemIds[itemIds.length - 1]));
       return;
     }
-    let d = [];
-    for (let c of e)
-      if (this.canAddItemToTrade(t, r, a, s, stuffData)) {
-        d.push(c);
+    let itemIdsToAdd = [];
+    for (let itemId of itemIds)
+      if (this.canAddItemToTrade(isWallItem, spriteType, category, isGroupable, stuffData)) {
+        itemIdsToAdd.push(itemId);
       }
-    if (d.length === 1) {
-      this._communication?.connection.send(new AddItemToTradeComposer(d[0]));
+    if (itemIdsToAdd.length === 1) {
+      this._communication?.connection.send(new AddItemToTradeComposer(itemIdsToAdd[0]));
     } else {
-      if (d.length > 1) {
-        this._communication?.connection.send(new AddItemsToTradeComposer(d));
+      if (itemIdsToAdd.length > 1) {
+        this._communication?.connection.send(new AddItemsToTradeComposer(itemIdsToAdd));
       }
     }
   }
-  requestAddNftsToTrading(e) {
-    this._communication?.connection.send(new AddNftToTradeComposer(e.map((t) => Math.trunc(t))));
+  requestAddNftsToTrading(nftIds) {
+    this._communication?.connection.send(new AddNftToTradeComposer(nftIds.map((nftId) => Math.trunc(nftId))));
   }
-  canAddItemToTrade(e, t, r, a, stuffData) {
+  canAddItemToTrade(isWallItem, spriteType, category, isGroupable, stuffData) {
     return this._ownUserAccepts || this._ownUserItems == null
       ? false
       : this._ownUserItems.length < TradingModel.MAX_ITEMS_TO_TRADE
         ? true
-        : a
-          ? this._ownUserItems.getValue(TradingModel.getItemGroupKey(e, t, r, stuffData)) != null
+        : isGroupable
+          ? this._ownUserItems.getValue(TradingModel.getItemGroupKey(isWallItem, spriteType, category, stuffData)) !=
+            null
           : false;
   }
-  requestRemoveItemFromTrading(e) {
+  requestRemoveItemFromTrading(index) {
     if (this._ownUserAccepts) return;
     let length = this._ownUserItems.length;
-    if (e >= length) {
-      let withIndex = this._ownUserNftItems.getWithIndex(e - length);
+    if (index >= length) {
+      let withIndex = this._ownUserNftItems.getWithIndex(index - length);
       if (withIndex != null) {
-        let o = withIndex.pop(1);
-        if (o.length === 1) {
-          this._communication?.connection.send(new RemoveNftFromTradeComposer(o[0]));
+        let poppedNftIds = withIndex.pop(1);
+        if (poppedNftIds.length === 1) {
+          this._communication?.connection.send(new RemoveNftFromTradeComposer(poppedNftIds[0]));
         }
       }
       return;
     }
-    let a = this._ownUserItems.getWithIndex(e)?.peek() ?? null;
-    if (a != null) {
-      this._communication?.connection.send(new RemoveItemFromTradeComposer(a.id));
+    let item = this._ownUserItems.getWithIndex(index)?.peek() ?? null;
+    if (item != null) {
+      this._communication?.connection.send(new RemoveItemFromTradeComposer(item.id));
     }
   }
   requestAcceptTrading() {
@@ -601,26 +614,26 @@ var TradingModel = class TradingModel {
       this._communication?.connection.send(new CloseTradingComposer());
     }
   }
-  addSilverFee(e) {
-    this._communication?.connection.send(new SilverFeeMessageComposer(e));
+  addSilverFee(increase) {
+    this._communication?.connection.send(new SilverFeeMessageComposer(increase));
   }
   isCreditFurniPresent() {
     return this._ownUserNumCredits > 0 || this._otherUserNumCredits > 0;
   }
   updateView() {}
-  selectItemById(e) {}
-  static getGuildFurniType(e, stuffData) {
-    let r = String(e);
-    let a = stuffData;
-    if (!(a instanceof StringArrayStuffData)) return r;
-    for (let i = 1; i < 5; i++) r += `,${a.getValue(i)}`;
-    return r;
+  selectItemById(itemId) {}
+  static getGuildFurniType(spriteType, stuffData) {
+    let guildFurniType = String(spriteType);
+    let stringArrayStuffData = stuffData;
+    if (!(stringArrayStuffData instanceof StringArrayStuffData)) return guildFurniType;
+    for (let i = 1; i < 5; i++) guildFurniType += `,${stringArrayStuffData.getValue(i)}`;
+    return guildFurniType;
   }
-  static getItemGroupKey(e, t, r, a) {
-    return r === FurniCategory.POSTER
-      ? `${t}poster${a.getLegacyString()}`
-      : r === FurniCategory.GUILD_FURNI
-        ? TradingModel.getGuildFurniType(t, a)
-        : `${e ? "I" : "S"}${t}`;
+  static getItemGroupKey(isWallItem, spriteType, category, stuffData) {
+    return category === FurniCategory.POSTER
+      ? `${spriteType}poster${stuffData.getLegacyString()}`
+      : category === FurniCategory.GUILD_FURNI
+        ? TradingModel.getGuildFurniType(spriteType, stuffData)
+        : `${isWallItem ? "I" : "S"}${spriteType}`;
   }
 };

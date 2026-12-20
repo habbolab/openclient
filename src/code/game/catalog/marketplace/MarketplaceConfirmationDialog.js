@@ -20,7 +20,7 @@ var MarketplaceConfirmationDialog = class {
     this._roomEngine = null;
     this.hide();
   }
-  showConfirmation(e, offer, r) {
+  showConfirmation(type, offer, confirmCallback) {
     if (
       offer == null ||
       this._marketplace == null ||
@@ -28,7 +28,7 @@ var MarketplaceConfirmationDialog = class {
       this._catalog.localization == null ||
       (this.hide(),
       (this._offer = offer),
-      (this._confirmCallback = r ?? null),
+      (this._confirmCallback = confirmCallback ?? null),
       (this._window = this.createWindow("marketplace_purchase_confirmation")),
       this._window == null)
     )
@@ -37,10 +37,10 @@ var MarketplaceConfirmationDialog = class {
     this._window.center();
     let childByName = this._window.findChildByName("header_text");
     if (childByName != null) {
-      if (e === this._marketplace.CONFIRMATION_TYPE_BUY) {
+      if (type === this._marketplace.CONFIRMATION_TYPE_BUY) {
         childByName.text = "${catalog.marketplace.confirm_header}";
       }
-      if (e === this._marketplace.CONFIRMATION_TYPE_PRICE_CHANGED) {
+      if (type === this._marketplace.CONFIRMATION_TYPE_PRICE_CHANGED) {
         childByName.text = "${catalog.marketplace.confirm_higher_header}";
       }
     }
@@ -50,12 +50,20 @@ var MarketplaceConfirmationDialog = class {
     }
     let childByName3 = this._window.findChildByName("item_price");
     if (childByName3 != null) {
-      let l = this._offer.isNft ? "catalog.marketplace.confirm_price.emeralds" : "catalog.marketplace.confirm_price";
+      let priceKey = this._offer.isNft
+        ? "catalog.marketplace.confirm_price.emeralds"
+        : "catalog.marketplace.confirm_price";
       let b = this._offer.isNft ? "Price: %price% Emeralds" : "Price: %price% Credits";
-      childByName3.text = localizeWithParameter(this._catalog.localization, l, b, "price", String(this._offer.price));
+      childByName3.text = localizeWithParameter(
+        this._catalog.localization,
+        priceKey,
+        b,
+        "price",
+        String(this._offer.price),
+      );
     }
-    let d = this._window.findChildByName("item_average_price");
-    if (d != null) {
+    let averagePriceField = this._window.findChildByName("item_average_price");
+    if (averagePriceField != null) {
       let localizationRaw = this._catalog.localization.getLocalizationRaw(
         this._offer.isNft
           ? "catalog.marketplace.offer_details.average_price.emeralds"
@@ -65,19 +73,19 @@ var MarketplaceConfirmationDialog = class {
         let b = localizationRaw.raw ?? "";
         b = b.replace("%days%", String(this._marketplace.averagePricePeriod));
         b = b.replace("%average%", this._offer.averagePrice === 0 ? " - " : String(this._offer.averagePrice));
-        d.text = b;
-      } else d.visible = false;
+        averagePriceField.text = b;
+      } else averagePriceField.visible = false;
     }
-    let c = this._window.findChildByName("offer_count");
-    if (c != null) {
+    let offerCountField = this._window.findChildByName("offer_count");
+    if (offerCountField != null) {
       let localizationRaw = this._catalog.localization.getLocalizationRaw(
         "catalog.marketplace.offer_details.offer_count",
       );
       if (localizationRaw != null) {
         let b = localizationRaw.raw ?? "";
         b = b.replace("%count%", String(this._offer.offerCount));
-        c.text = b;
-      } else c.visible = false;
+        offerCountField.text = b;
+      } else offerCountField.visible = false;
     }
     if (offer.isUniqueLimitedItem) {
       let childByName = this._window.findChildByName("unique_item_background_bitmap");
@@ -109,15 +117,15 @@ var MarketplaceConfirmationDialog = class {
       this.setDisclaimerAccepted(false);
       return;
     }
-    let f = this._window.findChildByName("disclaimer");
-    if (f != null) {
-      this._window.height -= f.height;
-      f.dispose();
+    let disclaimer = this._window.findChildByName("disclaimer");
+    if (disclaimer != null) {
+      this._window.height -= disclaimer.height;
+      disclaimer.dispose();
     }
     this.setDisclaimerAccepted(true);
   }
-  imageReady(e, bitmapData) {
-    if (this._offer == null || this._furnitureRecolorPreviewViewImageRequestId !== e) {
+  imageReady(requestId, bitmapData) {
+    if (this._offer == null || this._furnitureRecolorPreviewViewImageRequestId !== requestId) {
       bitmapData.dispose();
       return;
     }
@@ -129,24 +137,24 @@ var MarketplaceConfirmationDialog = class {
     }
     this.setImage();
   }
-  imageFailed(e) {}
+  imageFailed(requestId) {}
   setImage() {
     if (this._offer == null || this._window == null) return;
     if (this._offer.image == null && this._roomEngine != null) {
-      let t = null;
-      let r = this._offer.isNft ? this._offer.nftFurniType : this._offer.furniType;
-      if (r === MarketPlaceOfferData.TYPE_FLOOR) {
-        t = this._roomEngine.getFurnitureIcon(this._offer.furniId, this);
+      let icon = null;
+      let furniType = this._offer.isNft ? this._offer.nftFurniType : this._offer.furniType;
+      if (furniType === MarketPlaceOfferData.TYPE_FLOOR) {
+        icon = this._roomEngine.getFurnitureIcon(this._offer.furniId, this);
       } else {
-        if (r === MarketPlaceOfferData.TYPE_WALL) {
-          t = this._roomEngine.getWallItemIcon(this._offer.furniId, this);
+        if (furniType === MarketPlaceOfferData.TYPE_WALL) {
+          icon = this._roomEngine.getWallItemIcon(this._offer.furniId, this);
         }
       }
-      if (t?.data != null) {
-        this._offer.image = t.data;
+      if (icon?.data != null) {
+        this._offer.image = icon.data;
       } else {
-        if (t != null && t.id > 0) {
-          this._furnitureRecolorPreviewViewImageRequestId = t.id;
+        if (icon != null && icon.id > 0) {
+          this._furnitureRecolorPreviewViewImageRequestId = icon.id;
         }
       }
     }
@@ -168,11 +176,11 @@ var MarketplaceConfirmationDialog = class {
       );
     }
   }
-  eventHandler = __name((e, t) => {
-    if (!(e.type !== WindowMouseEvent.CLICK && e.type !== WindowMouseEvent.DOUBLE_CLICK))
-      switch (t.name) {
+  eventHandler = __name((event, target) => {
+    if (!(event.type !== WindowMouseEvent.CLICK && event.type !== WindowMouseEvent.DOUBLE_CLICK))
+      switch (target.name) {
         case "spending_disclaimer":
-          this.setDisclaimerAccepted(t.isSelected);
+          this.setDisclaimerAccepted(target.isSelected);
           break;
         case "buy_button":
           if (this._offer == null || this._catalog == null) return;
@@ -195,9 +203,9 @@ var MarketplaceConfirmationDialog = class {
           break;
       }
   }, "eventHandler");
-  createWindow(e) {
+  createWindow(assetName) {
     if (this._catalog == null) return null;
-    let content = this._catalog.assets.getAssetByName(e)?.content ?? null;
+    let content = this._catalog.assets.getAssetByName(assetName)?.content ?? null;
     return content != null ? (this._catalog.windowManager?.buildFromXML(content) ?? null) : null;
   }
   hide() {
@@ -211,10 +219,10 @@ var MarketplaceConfirmationDialog = class {
     this._window?.dispose();
     this._window = null;
   }
-  setDisclaimerAccepted(e) {
+  setDisclaimerAccepted(accepted) {
     let childByName = this._window?.findChildByName("buy_button");
     if (childByName != null) {
-      if (e) {
+      if (accepted) {
         childByName.enable();
       } else {
         childByName.disable();

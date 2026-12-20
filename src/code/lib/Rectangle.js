@@ -9,12 +9,12 @@ var initRectangle = __esm(() => {
     static {
       __name(this, "Rectangle");
     }
-    constructor(e = 0, t = 0, r = 0, a = 0) {
+    constructor(x = 0, y = 0, width = 0, height = 0) {
       this.type = "rectangle";
-      this.x = Number(e);
-      this.y = Number(t);
-      this.width = Number(r);
-      this.height = Number(a);
+      this.x = Number(x);
+      this.y = Number(y);
+      this.width = Number(width);
+      this.height = Number(height);
     }
     get left() {
       return this.x;
@@ -37,163 +37,176 @@ var initRectangle = __esm(() => {
     clone() {
       return new Rectangle(this.x, this.y, this.width, this.height);
     }
-    copyFromBounds(e) {
-      this.x = e.minX;
-      this.y = e.minY;
-      this.width = e.maxX - e.minX;
-      this.height = e.maxY - e.minY;
+    copyFromBounds(bounds) {
+      this.x = bounds.minX;
+      this.y = bounds.minY;
+      this.width = bounds.maxX - bounds.minX;
+      this.height = bounds.maxY - bounds.minY;
       return this;
     }
-    copyFrom(e) {
-      this.x = e.x;
-      this.y = e.y;
-      this.width = e.width;
-      this.height = e.height;
+    copyFrom(rectangle) {
+      this.x = rectangle.x;
+      this.y = rectangle.y;
+      this.width = rectangle.width;
+      this.height = rectangle.height;
       return this;
     }
-    copyTo(e) {
-      e.copyFrom(this);
-      return e;
+    copyTo(rectangle) {
+      rectangle.copyFrom(this);
+      return rectangle;
     }
-    contains(e, t) {
+    contains(x, y) {
       return this.width <= 0 || this.height <= 0
         ? false
-        : e >= this.x && e < this.x + this.width && t >= this.y && t < this.y + this.height;
+        : x >= this.x && x < this.x + this.width && y >= this.y && y < this.y + this.height;
     }
-    strokeContains(e, t, r, a = 0.5) {
-      let { width: s, height: o } = this;
-      if (s <= 0 || o <= 0) return false;
-      let d = this.x;
-      let c = this.y;
-      let f = r * (1 - a);
-      let l = r - f;
-      let b = d - f;
-      let _ = d + s + f;
-      let u = c - f;
-      let p = c + o + f;
-      let m = d + l;
-      let v = d + s - l;
-      let w = c + l;
-      let I = c + o - l;
-      return e >= b && e <= _ && t >= u && t <= p && !(e > m && e < v && t > w && t < I);
+    strokeContains(x, y, strokeWidth, alignment = 0.5) {
+      let { width, height } = this;
+      if (width <= 0 || height <= 0) return false;
+      let rectX = this.x;
+      let rectY = this.y;
+      let outerWidth = strokeWidth * (1 - alignment);
+      let innerWidth = strokeWidth - outerWidth;
+      let outerLeft = rectX - outerWidth;
+      let outerRight = rectX + width + outerWidth;
+      let outerTop = rectY - outerWidth;
+      let outerBottom = rectY + height + outerWidth;
+      let innerLeft = rectX + innerWidth;
+      let innerRight = rectX + width - innerWidth;
+      let innerTop = rectY + innerWidth;
+      let innerBottom = rectY + height - innerWidth;
+      return (
+        x >= outerLeft &&
+        x <= outerRight &&
+        y >= outerTop &&
+        y <= outerBottom &&
+        !(x > innerLeft && x < innerRight && y > innerTop && y < innerBottom)
+      );
     }
-    intersects(e, t) {
-      if (!t) {
-        let V = this.x < e.x ? e.x : this.x;
-        if ((this.right > e.right ? e.right : this.right) <= V) return false;
-        let X = this.y < e.y ? e.y : this.y;
-        return (this.bottom > e.bottom ? e.bottom : this.bottom) > X;
+    intersects(rectangle, transform) {
+      if (!transform) {
+        let overlapLeft = this.x < rectangle.x ? rectangle.x : this.x;
+        if ((this.right > rectangle.right ? rectangle.right : this.right) <= overlapLeft) return false;
+        let overlapTop = this.y < rectangle.y ? rectangle.y : this.y;
+        return (this.bottom > rectangle.bottom ? rectangle.bottom : this.bottom) > overlapTop;
       }
       let left = this.left;
       let right = this.right;
       let top = this.top;
       let bottom = this.bottom;
       if (right <= left || bottom <= top) return false;
-      let d = rectangleTempPoints[0].set(e.left, e.top);
-      let c = rectangleTempPoints[1].set(e.left, e.bottom);
-      let f = rectangleTempPoints[2].set(e.right, e.top);
-      let l = rectangleTempPoints[3].set(e.right, e.bottom);
-      if (f.x <= d.x || c.y <= d.y) return false;
-      let b = Math.sign(t.a * t.d - t.b * t.c);
+      let topLeft = rectangleTempPoints[0].set(rectangle.left, rectangle.top);
+      let bottomLeft = rectangleTempPoints[1].set(rectangle.left, rectangle.bottom);
+      let topRight = rectangleTempPoints[2].set(rectangle.right, rectangle.top);
+      let bottomRight = rectangleTempPoints[3].set(rectangle.right, rectangle.bottom);
+      if (topRight.x <= topLeft.x || bottomLeft.y <= topLeft.y) return false;
+      let determinantSign = Math.sign(transform.a * transform.d - transform.b * transform.c);
       if (
-        b === 0 ||
-        (t.apply(d, d),
-        t.apply(c, c),
-        t.apply(f, f),
-        t.apply(l, l),
-        Math.max(d.x, c.x, f.x, l.x) <= left ||
-          Math.min(d.x, c.x, f.x, l.x) >= right ||
-          Math.max(d.y, c.y, f.y, l.y) <= top ||
-          Math.min(d.y, c.y, f.y, l.y) >= bottom)
+        determinantSign === 0 ||
+        (transform.apply(topLeft, topLeft),
+        transform.apply(bottomLeft, bottomLeft),
+        transform.apply(topRight, topRight),
+        transform.apply(bottomRight, bottomRight),
+        Math.max(topLeft.x, bottomLeft.x, topRight.x, bottomRight.x) <= left ||
+          Math.min(topLeft.x, bottomLeft.x, topRight.x, bottomRight.x) >= right ||
+          Math.max(topLeft.y, bottomLeft.y, topRight.y, bottomRight.y) <= top ||
+          Math.min(topLeft.y, bottomLeft.y, topRight.y, bottomRight.y) >= bottom)
       )
         return false;
-      let _ = b * (c.y - d.y);
-      let u = b * (d.x - c.x);
+      let _ = determinantSign * (bottomLeft.y - topLeft.y);
+      let u = determinantSign * (topLeft.x - bottomLeft.x);
       let p = _ * left + u * top;
       let m = _ * right + u * top;
       let v = _ * left + u * bottom;
       let w = _ * right + u * bottom;
-      if (Math.max(p, m, v, w) <= _ * d.x + u * d.y || Math.min(p, m, v, w) >= _ * l.x + u * l.y) return false;
-      let I = b * (d.y - f.y);
-      let C = b * (f.x - d.x);
+      if (
+        Math.max(p, m, v, w) <= _ * topLeft.x + u * topLeft.y ||
+        Math.min(p, m, v, w) >= _ * bottomRight.x + u * bottomRight.y
+      )
+        return false;
+      let I = determinantSign * (topLeft.y - topRight.y);
+      let C = determinantSign * (topRight.x - topLeft.x);
       let W = I * left + C * top;
       let T = I * right + C * top;
       let k = I * left + C * bottom;
       let S = I * right + C * bottom;
-      return !(Math.max(W, T, k, S) <= I * d.x + C * d.y || Math.min(W, T, k, S) >= I * l.x + C * l.y);
-    }
-    pad(e = 0, t = e) {
-      this.x -= e;
-      this.y -= t;
-      this.width += e * 2;
-      this.height += t * 2;
-      return this;
-    }
-    fit(e) {
-      let t = Math.max(this.x, e.x);
-      let r = Math.min(this.x + this.width, e.x + e.width);
-      let a = Math.max(this.y, e.y);
-      let s = Math.min(this.y + this.height, e.y + e.height);
-      this.x = t;
-      this.width = Math.max(r - t, 0);
-      this.y = a;
-      this.height = Math.max(s - a, 0);
-      return this;
-    }
-    ceil(e = 1, t = 0.001) {
-      let r = Math.ceil((this.x + this.width - t) * e) / e;
-      let a = Math.ceil((this.y + this.height - t) * e) / e;
-      this.x = Math.floor((this.x + t) * e) / e;
-      this.y = Math.floor((this.y + t) * e) / e;
-      this.width = r - this.x;
-      this.height = a - this.y;
-      return this;
-    }
-    scale(e, t = e) {
-      this.x *= e;
-      this.y *= t;
-      this.width *= e;
-      this.height *= t;
-      return this;
-    }
-    enlarge(e) {
-      let t = Math.min(this.x, e.x);
-      let r = Math.max(this.x + this.width, e.x + e.width);
-      let a = Math.min(this.y, e.y);
-      let s = Math.max(this.y + this.height, e.y + e.height);
-      this.x = t;
-      this.width = r - t;
-      this.y = a;
-      this.height = s - a;
-      return this;
-    }
-    getBounds(e) {
-      if (!e) {
-        e = new Rectangle();
-      }
-      e.copyFrom(this);
-      return e;
-    }
-    containsRect(e) {
-      if (this.width <= 0 || this.height <= 0) return false;
-      let t = e.x;
-      let r = e.y;
-      let a = e.x + e.width;
-      let s = e.y + e.height;
-      return (
-        t >= this.x &&
-        t < this.x + this.width &&
-        r >= this.y &&
-        r < this.y + this.height &&
-        a >= this.x &&
-        a <= this.x + this.width &&
-        s >= this.y &&
-        s <= this.y + this.height
+      return !(
+        Math.max(W, T, k, S) <= I * topLeft.x + C * topLeft.y ||
+        Math.min(W, T, k, S) >= I * bottomRight.x + C * bottomRight.y
       );
     }
-    set(e, t, width, height) {
-      this.x = e;
-      this.y = t;
+    pad(paddingX = 0, paddingY = paddingX) {
+      this.x -= paddingX;
+      this.y -= paddingY;
+      this.width += paddingX * 2;
+      this.height += paddingY * 2;
+      return this;
+    }
+    fit(rectangle) {
+      let left = Math.max(this.x, rectangle.x);
+      let right = Math.min(this.x + this.width, rectangle.x + rectangle.width);
+      let top = Math.max(this.y, rectangle.y);
+      let bottom = Math.min(this.y + this.height, rectangle.y + rectangle.height);
+      this.x = left;
+      this.width = Math.max(right - left, 0);
+      this.y = top;
+      this.height = Math.max(bottom - top, 0);
+      return this;
+    }
+    ceil(resolution = 1, epsilon = 0.001) {
+      let maxX = Math.ceil((this.x + this.width - epsilon) * resolution) / resolution;
+      let maxY = Math.ceil((this.y + this.height - epsilon) * resolution) / resolution;
+      this.x = Math.floor((this.x + epsilon) * resolution) / resolution;
+      this.y = Math.floor((this.y + epsilon) * resolution) / resolution;
+      this.width = maxX - this.x;
+      this.height = maxY - this.y;
+      return this;
+    }
+    scale(x, y = x) {
+      this.x *= x;
+      this.y *= y;
+      this.width *= x;
+      this.height *= y;
+      return this;
+    }
+    enlarge(rectangle) {
+      let minX = Math.min(this.x, rectangle.x);
+      let maxX = Math.max(this.x + this.width, rectangle.x + rectangle.width);
+      let minY = Math.min(this.y, rectangle.y);
+      let maxY = Math.max(this.y + this.height, rectangle.y + rectangle.height);
+      this.x = minX;
+      this.width = maxX - minX;
+      this.y = minY;
+      this.height = maxY - minY;
+      return this;
+    }
+    getBounds(rectangle) {
+      if (!rectangle) {
+        rectangle = new Rectangle();
+      }
+      rectangle.copyFrom(this);
+      return rectangle;
+    }
+    containsRect(rectangle) {
+      if (this.width <= 0 || this.height <= 0) return false;
+      let left = rectangle.x;
+      let top = rectangle.y;
+      let right = rectangle.x + rectangle.width;
+      let bottom = rectangle.y + rectangle.height;
+      return (
+        left >= this.x &&
+        left < this.x + this.width &&
+        top >= this.y &&
+        top < this.y + this.height &&
+        right >= this.x &&
+        right <= this.x + this.width &&
+        bottom >= this.y &&
+        bottom <= this.y + this.height
+      );
+    }
+    set(x, y, width, height) {
+      this.x = x;
+      this.y = y;
       this.width = width;
       this.height = height;
       return this;

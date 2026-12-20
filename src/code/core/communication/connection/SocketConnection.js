@@ -36,8 +36,8 @@ var SocketConnection = class SocketConnection extends EventDispatcherWrapper {
     this._timeoutTimer = new Timer(SocketConnection.DEFAULT_SOCKET_TIMEOUT, 1);
     this._timeoutTimer.addEventListener(TimerEvent.TIMER, this.onTimeOutTimer);
   }
-  addListener(e, callback) {
-    this.addEventListener(e, callback);
+  addListener(eventType, callback) {
+    this.addEventListener(eventType, callback);
   }
   dispose() {
     if (!this.disposed) {
@@ -70,16 +70,16 @@ var SocketConnection = class SocketConnection extends EventDispatcherWrapper {
     this.#socket.addEventListener(SecurityErrorEvent.SECURITY_ERROR, this.onSecurityError);
     this.#socket.addEventListener(IOErrorEvent.IO_ERROR, this.onIOError);
   }
-  init(e, r = 0, t = true) {
-    this.#connectionStateListener?.connectionInit(e, r);
+  init(host, port = 0, tcpNoDelay = true) {
+    this.#connectionStateListener?.connectionInit(host, port);
     this._timeoutTimer?.start();
     this._connectStartTime = getTimer();
-    this.#socket?.connect(`${e}${t ? "?TCP_NODELAY" : ""}`, r);
+    this.#socket?.connect(`${host}${tcpNoDelay ? "?TCP_NODELAY" : ""}`, port);
     return true;
   }
-  set timeout(e) {
+  set timeout(delay) {
     if (!this.disposed && this._timeoutTimer != null) {
-      this._timeoutTimer.delay = e;
+      this._timeoutTimer.delay = delay;
     }
   }
   addMessageEvent(messageEvent) {
@@ -112,21 +112,24 @@ var SocketConnection = class SocketConnection extends EventDispatcherWrapper {
     }
     let messageIDForComposer = this.#messageClassManager?.getMessageIDForComposer(messageComposer) ?? -1;
     if (messageIDForComposer < 0 || this.#wireFormat == null || this.#socket == null) return false;
-    let t = this.#wireFormat.encode(messageIDForComposer, messageComposer.getMessageArray());
+    let encodedBytes = this.#wireFormat.encode(messageIDForComposer, messageComposer.getMessageArray());
     this.#connectionStateListener?.messageSent(String(messageIDForComposer));
     // patch 001-optional-key-exchange
     return (this.#clientToServerEncryption == null && globalThis.__ocKey !== "") || !this.#socket.connected
       ? false
-      : (this.#clientToServerEncryption?.encipher(t), this.#socket.writeBytes(t), this.#socket.flush(), true);
+      : (this.#clientToServerEncryption?.encipher(encodedBytes),
+        this.#socket.writeBytes(encodedBytes),
+        this.#socket.flush(),
+        true);
     // end patch 001-optional-key-exchange
   }
   sendUnencrypted(messageComposer) {
     if (this.disposed) return false;
     let preEncryptionMessageID = this.#messageClassManager?.getPreEncryptionMessageID(messageComposer) ?? -1;
     if (preEncryptionMessageID < 0 || this.#wireFormat == null || this.#socket == null) return false;
-    let t = this.#wireFormat.encode(preEncryptionMessageID, messageComposer.getMessageArray());
+    let encodedBytes = this.#wireFormat.encode(preEncryptionMessageID, messageComposer.getMessageArray());
     this.#connectionStateListener?.messageSent(String(preEncryptionMessageID));
-    return this.#socket.connected ? (this.#socket.writeBytes(t), this.#socket.flush(), true) : false;
+    return this.#socket.connected ? (this.#socket.writeBytes(encodedBytes), this.#socket.flush(), true) : false;
   }
   setEncryption(clientToServerEncryption, serverToClientEncryption) {
     this.#clientToServerEncryption = clientToServerEncryption;
@@ -169,16 +172,16 @@ var SocketConnection = class SocketConnection extends EventDispatcherWrapper {
     }
   }
   #processReceivedMessages() {
-    let e = this.#splitReceivedMessages();
-    for (let r of e) {
-      this.#lastProcessedMessage = r;
-      let t = r.getID();
-      this.#connectionStateListener?.messageReceived(String(t));
-      if (this.#authenticated && !this.#pendingServerMessages) (this.#queuedServerMessages ??= []).push(r);
+    let messages = this.#splitReceivedMessages();
+    for (let message of messages) {
+      this.#lastProcessedMessage = message;
+      let messageId = message.getID();
+      this.#connectionStateListener?.messageReceived(String(messageId));
+      if (this.#authenticated && !this.#pendingServerMessages) (this.#queuedServerMessages ??= []).push(message);
       else {
-        let i = this.#parseReceivedMessage(r);
-        if (i != null) {
-          this.#handleReceivedMessage(t, i);
+        let messageEvents = this.#parseReceivedMessage(message);
+        if (messageEvents != null) {
+          this.#handleReceivedMessage(messageId, messageEvents);
         }
       }
     }
@@ -186,23 +189,23 @@ var SocketConnection = class SocketConnection extends EventDispatcherWrapper {
   #splitReceivedMessages() {
     this.#receiveBuffer.position = 0;
     if (this.#receiveBuffer.bytesAvailable === 0 || this.#wireFormat == null) return [];
-    let e = this.#wireFormat.splitMessages(this.#receiveBuffer, this.#serverToClientEncryption);
+    let messages = this.#wireFormat.splitMessages(this.#receiveBuffer, this.#serverToClientEncryption);
     if (this.#receiveBuffer.bytesAvailable === 0) this.#receiveBuffer = new ByteArray();
     else if (this.#receiveBuffer.position > 0) {
       let byteArray = new ByteArray();
       this.#receiveBuffer.readBytes(byteArray, 0, this.#receiveBuffer.bytesAvailable);
       this.#receiveBuffer = byteArray;
     }
-    return e;
+    return messages;
   }
-  #parseReceivedMessage(e) {
-    let messageEventsForID = this.#messageClassManager?.getMessageEventsForID(e.getID());
+  #parseReceivedMessage(message) {
+    let messageEventsForID = this.#messageClassManager?.getMessageEventsForID(message.getID());
     if (messageEventsForID != null && messageEventsForID.length > 0) {
       let parser = messageEventsForID[0].parser;
       if (parser == null) return messageEventsForID;
       try {
         parser.flush();
-        parser.parse(e);
+        parser.parse(message);
       } catch (error) {
         Core.crash(
           `${this.getKeyValue(
@@ -226,19 +229,19 @@ var SocketConnection = class SocketConnection extends EventDispatcherWrapper {
     }
     return messageEventsForID;
   }
-  #handleReceivedMessage(e, r) {
-    for (let t of r) {
-      t.connection = this;
-      t.callback.call(null, t);
+  #handleReceivedMessage(messageId, messageEvents) {
+    for (let messageEvent of messageEvents) {
+      messageEvent.connection = this;
+      messageEvent.callback.call(null, messageEvent);
     }
   }
-  #onRead = socketConnectionSetName((e) => {
+  #onRead = socketConnectionSetName((event) => {
     if (this.#socket != null) {
       this.#receiveBuffer.position = this.#receiveBuffer.length;
       this.#socket.readBytes(this.#receiveBuffer, this.#receiveBuffer.position);
     }
   }, "#_onRead");
-  onConnect = socketConnectionSetName((e) => {
+  onConnect = socketConnectionSetName((event) => {
     this._timeoutTimer?.stop();
     ErrorReportStorage.addDebugData(
       this.getKeyValue(
@@ -259,24 +262,24 @@ var SocketConnection = class SocketConnection extends EventDispatcherWrapper {
         0,
       )}${getTimer() - this._connectStartTime}`,
     );
-    this.dispatchEvent(e.clone());
+    this.dispatchEvent(event.clone());
   }, "onConnect");
-  onClosed = socketConnectionSetName((e) => {
+  onClosed = socketConnectionSetName((event) => {
     this._timeoutTimer?.stop();
-    this.dispatchEvent(e.clone());
+    this.dispatchEvent(event.clone());
   }, "onClosed");
-  _onComplete = socketConnectionSetName((e) => {
+  _onComplete = socketConnectionSetName((event) => {
     this._timeoutTimer?.stop();
-    this.dispatchEvent(e.clone());
+    this.dispatchEvent(event.clone());
   }, "_onComplete");
-  onSecurityError = socketConnectionSetName((e) => {
+  onSecurityError = socketConnectionSetName((event) => {
     this._timeoutTimer?.stop();
-    this.dispatchEvent(new SecurityErrorEvent(e.type, e.bubbles, e.cancelable, e.text));
+    this.dispatchEvent(new SecurityErrorEvent(event.type, event.bubbles, event.cancelable, event.text));
   }, "onSecurityError");
-  onIOError = socketConnectionSetName((e) => {
+  onIOError = socketConnectionSetName((event) => {
     this._timeoutTimer?.stop();
-    ErrorReportStorage.addDebugData("ConnectionError", e.text);
-    this.dispatchEvent(new IOErrorEvent(e.type, e.bubbles, e.cancelable, e.text));
+    ErrorReportStorage.addDebugData("ConnectionError", event.text);
+    this.dispatchEvent(new IOErrorEvent(event.type, event.bubbles, event.cancelable, event.text));
   }, "onIOError");
   onTimeOutTimer = socketConnectionSetName(() => {
     this._timeoutTimer?.stop();
@@ -306,14 +309,14 @@ var SocketConnection = class SocketConnection extends EventDispatcherWrapper {
     );
     this.dispatchEvent(ioErrorEvent);
   }, "onTimeOutTimer");
-  getKeyValue(e, r) {
-    let t = "";
-    let i = r;
-    for (let s of e)
-      for (let o of s) {
-        t += String.fromCharCode(65290 - o + i);
-        i -= 1;
+  getKeyValue(codeGroups, offset) {
+    let result = "";
+    let shift = offset;
+    for (let group of codeGroups)
+      for (let code of group) {
+        result += String.fromCharCode(65290 - code + shift);
+        shift -= 1;
       }
-    return t;
+    return result;
   }
 };

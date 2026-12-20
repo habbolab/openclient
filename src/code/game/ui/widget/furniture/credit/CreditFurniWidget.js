@@ -24,11 +24,11 @@ var CreditFurniWidget = class CreditFurniWidget extends RoomWidgetBase {
   unregisterUpdateEvents(eventDispatcher) {
     eventDispatcher?.removeEventListener?.(RoomWidgetCreditFurniUpdateEvent.UPDATE_CREDIT_FURNI, this.onObjectUpdate);
   }
-  onObjectUpdate = __name((e) => {
+  onObjectUpdate = __name((event) => {
     this.hideInterface();
-    this._shownObjectId = e.objectId;
-    this._activeObjectValue = e.creditValue;
-    this._isNftCredit = e.isNftCredit;
+    this._shownObjectId = event.objectId;
+    this._activeObjectValue = event.creditValue;
+    this._isNftCredit = event.isNftCredit;
     this.showInterface();
   }, "onObjectUpdate");
   showInterface() {
@@ -37,9 +37,12 @@ var CreditFurniWidget = class CreditFurniWidget extends RoomWidgetBase {
       this._window.dispose();
       this._window = null;
     }
-    let e = this._isNftCredit ? "nft.creditfurni.redeem.description" : "widgets.furniture.credit.redeem.value";
+    let localizationKey = this._isNftCredit
+      ? "nft.creditfurni.redeem.description"
+      : "widgets.furniture.credit.redeem.value";
     let localizationWithParams =
-      this.localizations?.getLocalizationWithParams(e, "", "value", String(this._activeObjectValue)) ?? "";
+      this.localizations?.getLocalizationWithParams(localizationKey, "", "value", String(this._activeObjectValue)) ??
+      "";
     let localization = this.localizations?.getLocalization("nft.creditfurni.redeem.prompt") ?? "";
     let assetByName = this.assets?.getAssetByName("credit_redeem");
     if (
@@ -64,18 +67,18 @@ var CreditFurniWidget = class CreditFurniWidget extends RoomWidgetBase {
     if (childByName != null) {
       childByName.caption = this._isNftCredit ? `${localizationWithParams} ${localization}` : localizationWithParams;
     }
-    let o = this._window.findChildByName("cancel");
-    o?.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);
-    o = this._window.findChildByName("exchange");
-    o?.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);
-    o = this._window.findChildByName("link");
-    if (o != null) {
-      o.visible = !this._isNftCredit;
-      o.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);
+    let element = this._window.findChildByName("cancel");
+    element?.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);
+    element = this._window.findChildByName("exchange");
+    element?.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);
+    element = this._window.findChildByName("link");
+    if (element != null) {
+      element.visible = !this._isNftCredit;
+      element.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);
     }
-    o = this._window.findChildByTag("close");
-    if (o != null) {
-      o.procedure = this.onWindowClose;
+    element = this._window.findChildByTag("close");
+    if (element != null) {
+      element.procedure = this.onWindowClose;
     }
     this._window.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);
   }
@@ -97,8 +100,8 @@ var CreditFurniWidget = class CreditFurniWidget extends RoomWidgetBase {
       this.hideInterface();
     }
   }
-  onMouseEvent = __name((e) => {
-    switch (e.target?.name ?? "") {
+  onMouseEvent = __name((event) => {
+    switch (event.target?.name ?? "") {
       case "link": {
         let localization = this.localizations?.getLocalization("widget.furni.info.url") ?? "";
         if (localization.startsWith("http")) {
@@ -115,8 +118,8 @@ var CreditFurniWidget = class CreditFurniWidget extends RoomWidgetBase {
         break;
     }
   }, "onMouseEvent");
-  onWindowClose = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onWindowClose = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.hideInterface();
     }
   }, "onWindowClose");

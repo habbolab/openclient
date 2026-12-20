@@ -14,9 +14,9 @@ var AvatarImagePreset = class extends WiredUIPreset {
       this._avatarWidget = childByName.widget;
     }
   }
-  set figure(e) {
+  set figure(figure) {
     if (this._avatarWidget != null) {
-      this._avatarWidget.figure = e;
+      this._avatarWidget.figure = figure;
     }
   }
   get figure() {

@@ -16,15 +16,15 @@ var StackedHeartCountAnimator = class StackedHeartCountAnimator {
   _target = 0;
   _targetOpacities = [];
   get visibleHeartCount() {
-    let e = 0;
+    let visibleCount = 0;
     for (let i = 0; i < this._opacities.length; i++)
       if (this._opacities[i] > StackedHeartCountAnimator.VALUE_EPSILON) {
-        e = Math.max(e, i + 1);
+        visibleCount = Math.max(visibleCount, i + 1);
       }
-    return e;
+    return visibleCount;
   }
-  getOpacity(e) {
-    return e >= 0 && e < this._opacities.length ? this._opacities[e] : 0;
+  getOpacity(heartIndex) {
+    return heartIndex >= 0 && heartIndex < this._opacities.length ? this._opacities[heartIndex] : 0;
   }
   snapTo(target, startTimeMs) {
     this._durationMs = this._heartFadeDurationMs = this._staggerDelayMs = 0;
@@ -37,92 +37,95 @@ var StackedHeartCountAnimator = class StackedHeartCountAnimator {
   }
   setTarget(target, startTimeMs) {
     this.update(startTimeMs);
-    let r = Math.max(this._opacities.length, target);
-    let a = target >= this.calculateCurrentWeight(r);
-    let s = 0;
+    let heartCount = Math.max(this._opacities.length, target);
+    let isIncreasing = target >= this.calculateCurrentWeight(heartCount);
+    let totalChange = 0;
     this._startTimeMs = startTimeMs;
     this._target = target;
-    this._startOpacities = new Array(r);
-    this._targetOpacities = new Array(r);
+    this._startOpacities = new Array(heartCount);
+    this._targetOpacities = new Array(heartCount);
     this._changedIndices = [];
-    for (let i = 0; i < r; i++) {
-      let d = i < this._opacities.length ? this._opacities[i] : 0;
-      let c = i < target ? 1 : 0;
-      let f = Math.abs(c - d);
-      this._startOpacities[i] = d;
-      this._targetOpacities[i] = c;
-      s += f;
-      if (f > StackedHeartCountAnimator.VALUE_EPSILON) {
+    for (let i = 0; i < heartCount; i++) {
+      let startOpacity = i < this._opacities.length ? this._opacities[i] : 0;
+      let targetOpacity = i < target ? 1 : 0;
+      let opacityDelta = Math.abs(targetOpacity - startOpacity);
+      this._startOpacities[i] = startOpacity;
+      this._targetOpacities[i] = targetOpacity;
+      totalChange += opacityDelta;
+      if (opacityDelta > StackedHeartCountAnimator.VALUE_EPSILON) {
         this._changedIndices.push(i);
       }
     }
     this._changedIndices.sort(
-      a ? StackedHeartCountAnimator.ascendingNumeric : StackedHeartCountAnimator.descendingNumeric,
+      isIncreasing ? StackedHeartCountAnimator.ascendingNumeric : StackedHeartCountAnimator.descendingNumeric,
     );
-    this._durationMs = this.resolveDuration(s);
+    this._durationMs = this.resolveDuration(totalChange);
     if (this._durationMs <= 0 || this._changedIndices.length === 0) {
       this.settle();
       return;
     }
-    this._heartFadeDurationMs = this.resolveFadeDuration(s);
+    this._heartFadeDurationMs = this.resolveFadeDuration(totalChange);
     this._staggerDelayMs =
       this._changedIndices.length > 1
         ? (this._durationMs - this._heartFadeDurationMs) / (this._changedIndices.length - 1)
         : 0;
   }
-  needsUpdate(e, t) {
+  needsUpdate(timeMs, t) {
     return this._changedIndices.length > 0;
   }
-  update(e) {
+  update(timeMs) {
     if (this._durationMs <= 0 || this._changedIndices.length === 0) return false;
-    let t = Math.max(0, e - this._startTimeMs);
-    if (t >= this._durationMs) return this.settle();
-    let r = false;
+    let elapsedMs = Math.max(0, timeMs - this._startTimeMs);
+    if (elapsedMs >= this._durationMs) return this.settle();
+    let changed = false;
     for (let i = 0; i < this._targetOpacities.length; i++) {
-      let s = this.resolveNextOpacity(i, t);
-      if (s !== this._opacities[i]) {
-        this._opacities[i] = s;
-        r = true;
+      let nextOpacity = this.resolveNextOpacity(i, elapsedMs);
+      if (nextOpacity !== this._opacities[i]) {
+        this._opacities[i] = nextOpacity;
+        changed = true;
       }
     }
     this.trimTrailingInvisibleHearts();
-    return r;
+    return changed;
   }
   settle() {
-    let e = StackedHeartCountAnimator.filledArray(this._target, 1);
-    let t = this._durationMs !== 0 || !this.opacitiesEqual(this._opacities, e);
-    this._opacities = e;
-    this._startOpacities = e.concat();
-    this._targetOpacities = e.concat();
+    let settledOpacities = StackedHeartCountAnimator.filledArray(this._target, 1);
+    let changed = this._durationMs !== 0 || !this.opacitiesEqual(this._opacities, settledOpacities);
+    this._opacities = settledOpacities;
+    this._startOpacities = settledOpacities.concat();
+    this._targetOpacities = settledOpacities.concat();
     this._changedIndices = [];
     this._durationMs = this._heartFadeDurationMs = this._staggerDelayMs = 0;
-    return t;
+    return changed;
   }
-  calculateCurrentWeight(e) {
-    let t = 0;
-    for (let i = 0; i < e; i++) t += i < this._opacities.length ? this._opacities[i] : 0;
-    return t;
+  calculateCurrentWeight(heartCount) {
+    let weight = 0;
+    for (let i = 0; i < heartCount; i++) weight += i < this._opacities.length ? this._opacities[i] : 0;
+    return weight;
   }
-  resolveDuration(e) {
-    if (e <= StackedHeartCountAnimator.VALUE_EPSILON) return 0;
-    let t =
+  resolveDuration(totalChange) {
+    if (totalChange <= StackedHeartCountAnimator.VALUE_EPSILON) return 0;
+    let decayRatio =
       (StackedHeartCountAnimator.MAX_ANIMATION_DURATION_MS - StackedHeartCountAnimator.SINGLE_HEART_ANIMATION_MS) /
       StackedHeartCountAnimator.MAX_ANIMATION_DURATION_MS;
-    return StackedHeartCountAnimator.MAX_ANIMATION_DURATION_MS * (1 - Math.pow(t, e));
+    return StackedHeartCountAnimator.MAX_ANIMATION_DURATION_MS * (1 - Math.pow(decayRatio, totalChange));
   }
-  resolveFadeDuration(e) {
+  resolveFadeDuration(totalChange) {
     return Math.min(
       this._durationMs,
-      Math.max(StackedHeartCountAnimator.MIN_HEART_FADE_DURATION_MS, Math.round((this._durationMs / e) * 1.5)),
+      Math.max(
+        StackedHeartCountAnimator.MIN_HEART_FADE_DURATION_MS,
+        Math.round((this._durationMs / totalChange) * 1.5),
+      ),
     );
   }
-  resolveNextOpacity(e, t) {
-    let index = this._changedIndices.indexOf(e);
-    if (index === -1) return e < this._targetOpacities.length ? this._targetOpacities[e] : 0;
-    let a = Math.max(0, Math.min(1, (t - index * this._staggerDelayMs) / this._heartFadeDurationMs));
-    let s = e < this._startOpacities.length ? this._startOpacities[e] : 0;
-    let o = e < this._targetOpacities.length ? this._targetOpacities[e] : 0;
-    return s + (o - s) * a;
+  resolveNextOpacity(heartIndex, elapsedMs) {
+    let index = this._changedIndices.indexOf(heartIndex);
+    if (index === -1) return heartIndex < this._targetOpacities.length ? this._targetOpacities[heartIndex] : 0;
+    let progress = Math.max(0, Math.min(1, (elapsedMs - index * this._staggerDelayMs) / this._heartFadeDurationMs));
+    let startOpacity = heartIndex < this._startOpacities.length ? this._startOpacities[heartIndex] : 0;
+    let targetOpacity = heartIndex < this._targetOpacities.length ? this._targetOpacities[heartIndex] : 0;
+    return startOpacity + (targetOpacity - startOpacity) * progress;
   }
   trimTrailingInvisibleHearts() {
     for (
@@ -132,16 +135,21 @@ var StackedHeartCountAnimator = class StackedHeartCountAnimator {
     )
       this._opacities.pop();
   }
-  opacitiesEqual(e, t) {
-    return e.length === t.length && e.every((r, a) => Math.abs(r - t[a]) <= StackedHeartCountAnimator.VALUE_EPSILON);
+  opacitiesEqual(opacities, otherOpacities) {
+    return (
+      opacities.length === otherOpacities.length &&
+      opacities.every(
+        (opacity, index) => Math.abs(opacity - otherOpacities[index]) <= StackedHeartCountAnimator.VALUE_EPSILON,
+      )
+    );
   }
-  static filledArray(e, t) {
-    return new Array(Math.max(0, e)).fill(t);
+  static filledArray(length, value) {
+    return new Array(Math.max(0, length)).fill(value);
   }
-  static ascendingNumeric(e, t) {
-    return e - t;
+  static ascendingNumeric(left, right) {
+    return left - right;
   }
-  static descendingNumeric(e, t) {
-    return t - e;
+  static descendingNumeric(left, right) {
+    return right - left;
   }
 };

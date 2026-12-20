@@ -64,7 +64,7 @@ var RecyclerModel = class RecyclerModel {
     if (!(this._itemList == null || this._inventory?.furniModel == null)) {
       this._state = RecyclerModel.STATE_READY;
       this._inventory.furniModel.showRecyclable(false);
-      for (let e of this._itemList.getKeys()) this._inventory.furniModel.removeLockFrom(e);
+      for (let itemId of this._itemList.getKeys()) this._inventory.furniModel.removeLockFrom(itemId);
       this._itemList.dispose();
       this._itemList = null;
     }
@@ -78,11 +78,13 @@ var RecyclerModel = class RecyclerModel {
           this._itemList.add(selectedFurniToRecycler.id, selectedFurniToRecycler),
         selectedFurniToRecycler.id);
   }
-  releaseFurni(e) {
+  releaseFurni(itemId) {
     if (this._itemList == null) return true;
-    let value = this._itemList.getValue(e);
+    let value = this._itemList.getValue(itemId);
     let furniModel = this._inventory?.furniModel;
-    return value == null || furniModel == null ? false : (furniModel.removeLockFrom(e), this._itemList.remove(e), true);
+    return value == null || furniModel == null
+      ? false
+      : (furniModel.removeLockFrom(itemId), this._itemList.remove(itemId), true);
   }
   getOwnItemsInRecycler() {
     return this._itemList?.getKeys() ?? [];
@@ -95,7 +97,7 @@ var RecyclerModel = class RecyclerModel {
     this.stopRecycler();
   }
   releaseAllSlots() {
-    if (this._itemList != null) for (let e of [...this._itemList.getKeys()]) this.releaseFurni(e);
+    if (this._itemList != null) for (let itemId of [...this._itemList.getKeys()]) this.releaseFurni(itemId);
   }
   empty() {
     this.releaseAllSlots();
@@ -115,21 +117,21 @@ var RecyclerModel = class RecyclerModel {
   }
   updateView() {}
   selectItemById(e) {}
-  getSlotContent(e) {
-    if (this._itemList == null || e < 0 || e >= this.numberOfSlots) return null;
-    let withIndex = this._itemList.getWithIndex(e);
+  getSlotContent(slotIndex) {
+    if (this._itemList == null || slotIndex < 0 || slotIndex >= this.numberOfSlots) return null;
+    let withIndex = this._itemList.getWithIndex(slotIndex);
     return withIndex == null
       ? null
       : new FurniSlotItem(withIndex.id, withIndex.category, withIndex.type, withIndex.stuffData.getLegacyString());
   }
-  releaseSlot(e) {
-    let withIndex = this._itemList?.getWithIndex(e);
+  releaseSlot(slotIndex) {
+    let withIndex = this._itemList?.getWithIndex(slotIndex);
     if (withIndex != null) {
       this.releaseFurni(withIndex.id);
     }
   }
-  placeObjectAtSlot(e, t, r, a, s, o = false) {
-    if (!(e < 0 || e >= this.numberOfSlots || !this.running)) {
+  placeObjectAtSlot(slotIndex, t, r, a, s, o = false) {
+    if (!(slotIndex < 0 || slotIndex >= this.numberOfSlots || !this.running)) {
       this.lockSelectedFurni();
     }
   }
@@ -142,8 +144,8 @@ var RecyclerModel = class RecyclerModel {
   }
   setRoomSessionActive(e) {}
   storePrizeTable(e) {}
-  getPrizeTable(e) {
-    e?.([]);
+  getPrizeTable(callback) {
+    callback?.([]);
     return [];
   }
 };

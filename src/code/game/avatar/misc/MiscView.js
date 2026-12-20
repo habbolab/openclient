@@ -3,8 +3,8 @@ var MiscView = class MiscView extends CategoryBaseView {
     __name(this, "MiscView");
   }
   static DEFAULT_CATEGORY = AvatarFigurePartType.PET;
-  constructor(e) {
-    super(e);
+  constructor(model) {
+    super(model);
   }
   init() {
     if (this._window == null) {
@@ -43,9 +43,9 @@ var MiscView = class MiscView extends CategoryBaseView {
       this.updateGridView(currentCategoryId);
     }
   }
-  windowEventProc = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK)
-      switch (t.name) {
+  windowEventProc = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK)
+      switch (target.name) {
         case "tab_pets":
           this.switchCategory(AvatarFigurePartType.PET);
           break;
@@ -53,17 +53,17 @@ var MiscView = class MiscView extends CategoryBaseView {
           this.switchCategory(AvatarFigurePartType.MISC);
           break;
       }
-    else if (e.type === WindowMouseEvent.OVER) {
-      if (["tab_pets", "tab_misc"].includes(t.name)) {
-        this.activateTab(t.name);
+    else if (event.type === WindowMouseEvent.OVER) {
+      if (["tab_pets", "tab_misc"].includes(target.name)) {
+        this.activateTab(target.name);
       }
     } else {
       if (
-        e.type === WindowMouseEvent.OUT &&
-        ["tab_pets", "tab_misc"].includes(t.name) &&
-        this._currentTabName !== t.name
+        event.type === WindowMouseEvent.OUT &&
+        ["tab_pets", "tab_misc"].includes(target.name) &&
+        this._currentTabName !== target.name
       ) {
-        this.inactivateTab(t.name);
+        this.inactivateTab(target.name);
       }
     }
   }, "windowEventProc");

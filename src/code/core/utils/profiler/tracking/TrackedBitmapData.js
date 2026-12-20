@@ -19,19 +19,19 @@ var TrackedBitmapData = class TrackedBitmapData extends BitmapData {
   static get allocatedByteCount() {
     return this._allocatedByteCount;
   }
-  constructor(owner, t, r, a = true, s = 4294967295) {
-    let o = t;
-    let d = r;
-    if (o * d > TrackedBitmapData.MAX_PIXELS) {
-      o = TrackedBitmapData.DEFAULT_SIZE;
-      d = TrackedBitmapData.DEFAULT_SIZE;
+  constructor(owner, width, height, transparent = true, fillColor = 4294967295) {
+    let bitmapWidth = width;
+    let bitmapHeight = height;
+    if (bitmapWidth * bitmapHeight > TrackedBitmapData.MAX_PIXELS) {
+      bitmapWidth = TrackedBitmapData.DEFAULT_SIZE;
+      bitmapHeight = TrackedBitmapData.DEFAULT_SIZE;
     } else {
-      o = Math.max(TrackedBitmapData.MIN_WIDTH, Math.min(TrackedBitmapData.MAX_WIDTH, o));
-      d = Math.max(TrackedBitmapData.MIN_HEIGHT, Math.min(TrackedBitmapData.MAX_HEIGHT, d));
+      bitmapWidth = Math.max(TrackedBitmapData.MIN_WIDTH, Math.min(TrackedBitmapData.MAX_WIDTH, bitmapWidth));
+      bitmapHeight = Math.max(TrackedBitmapData.MIN_HEIGHT, Math.min(TrackedBitmapData.MAX_HEIGHT, bitmapHeight));
     }
-    super(o, d, a, s);
+    super(bitmapWidth, bitmapHeight, transparent, fillColor);
     TrackedBitmapData._numInstances += 1;
-    TrackedBitmapData._allocatedByteCount += o * d * 4;
+    TrackedBitmapData._allocatedByteCount += bitmapWidth * bitmapHeight * 4;
     this._owner = owner;
   }
   dispose() {

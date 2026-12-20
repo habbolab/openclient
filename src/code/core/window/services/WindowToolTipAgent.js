@@ -8,7 +8,7 @@ var WindowToolTipAgent = class extends WindowMouseOperator {
   _toolTipOffset;
   _pointerOffset;
   _toolTipDelay = 500;
-  showToolTip = __name((...e) => {
+  showToolTip = __name((...args) => {
     this._toolTipTimer?.reset();
     if (this._window === null || this._window.disposed) return;
     this._toolTipCaption = isInteractiveWindow(this._window) ? this._window.toolTipCaption : this._window.caption;
@@ -43,7 +43,7 @@ var WindowToolTipAgent = class extends WindowMouseOperator {
     this._pointerOffset = new FlashPoint();
     this._toolTipOffset = new FlashPoint(20, 20);
   }
-  begin(windowModel, t = 0) {
+  begin(windowModel, flags = 0) {
     if (!windowModel.disposed && this._mouse !== null && this._widgetRoot !== null && this._pointerOffset !== null) {
       if (isInteractiveWindow(windowModel)) {
         this._toolTipCaption = windowModel.toolTipCaption;
@@ -62,7 +62,7 @@ var WindowToolTipAgent = class extends WindowMouseOperator {
       this._toolTipTimer.reset();
       this._toolTipTimer.start();
     }
-    return super.begin(windowModel, t);
+    return super.begin(windowModel, flags);
   }
   end(windowModel) {
     if (this._toolTipTimer !== null) {
@@ -73,26 +73,26 @@ var WindowToolTipAgent = class extends WindowMouseOperator {
     this.hideToolTip();
     return super.end(windowModel);
   }
-  operate(e, t) {
+  operate(mouseX, mouseY) {
     if (!(this._window === null || this._window.disposed || this._mouse === null || this._pointerOffset === null)) {
-      this._mouse.x = e;
-      this._mouse.y = t;
+      this._mouse.x = mouseX;
+      this._mouse.y = mouseY;
       this.getMousePositionRelativeTo(this._window, this._mouse, this._pointerOffset);
       if (this._toolTipWindow !== null && !this._toolTipWindow.disposed) {
-        this._toolTipWindow.x = e + this._toolTipOffset.x;
-        this._toolTipWindow.y = t + this._toolTipOffset.y;
+        this._toolTipWindow.x = mouseX + this._toolTipOffset.x;
+        this._toolTipWindow.y = mouseY + this._toolTipOffset.y;
       }
     }
   }
   updateCaption(windowModel) {
     if (windowModel.disposed || this._toolTipWindow === null || this._toolTipWindow.disposed) return;
-    let t = isInteractiveWindow(windowModel) ? windowModel.toolTipCaption : windowModel.caption;
-    if (t !== this._toolTipCaption) {
-      this._toolTipCaption = t;
-      if (t.length === 0) {
+    let caption = isInteractiveWindow(windowModel) ? windowModel.toolTipCaption : windowModel.caption;
+    if (caption !== this._toolTipCaption) {
+      this._toolTipCaption = caption;
+      if (caption.length === 0) {
         this._toolTipWindow.visible = false;
       } else {
-        this._toolTipWindow.caption = t;
+        this._toolTipWindow.caption = caption;
         this._toolTipWindow.visible = true;
       }
     }

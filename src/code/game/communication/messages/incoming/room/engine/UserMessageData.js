@@ -53,25 +53,25 @@ var UserMessageData = class UserMessageData {
   get x() {
     return this._x;
   }
-  set x(e) {
+  set x(x) {
     if (!this._readOnly) {
-      this._x = e;
+      this._x = x;
     }
   }
   get y() {
     return this._y;
   }
-  set y(e) {
+  set y(y) {
     if (!this._readOnly) {
-      this._y = e;
+      this._y = y;
     }
   }
   get z() {
     return this._z;
   }
-  set z(e) {
+  set z(z) {
     if (!this._readOnly) {
-      this._z = e;
+      this._z = z;
     }
   }
   get dir() {

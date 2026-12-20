@@ -12,9 +12,9 @@ var SaveRoomSettingsMessageComposer = class {
     this._array.push(saveableRoomSettingsData.maximumVisitors);
     this._array.push(saveableRoomSettingsData.categoryId);
     if (saveableRoomSettingsData.tags) {
-      let t = saveableRoomSettingsData.tags.filter((r) => !!r && r !== "");
-      this._array.push(t.length);
-      for (let r of t) this._array.push(r);
+      let validTags = saveableRoomSettingsData.tags.filter((tag) => !!tag && tag !== "");
+      this._array.push(validTags.length);
+      for (let tag of validTags) this._array.push(tag);
     } else this._array.push(0);
     this._array.push(saveableRoomSettingsData.tradeMode);
     this._array.push(saveableRoomSettingsData.allowPets);

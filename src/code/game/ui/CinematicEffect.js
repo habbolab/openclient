@@ -11,9 +11,11 @@ var CinematicEffect = class CinematicEffect {
   static _r81f2708c40da0c = 6;
   static CLEAR = 8;
   static _rda4de93581fcd8 = 9;
-  static _r3b5879cf083e71(e) {
+  static _r3b5879cf083e71(effectType) {
     return (
-      e === CinematicEffect._r961a17e22452af || e === CinematicEffect.FLASH || e === CinematicEffect._rda4de93581fcd8
+      effectType === CinematicEffect._r961a17e22452af ||
+      effectType === CinematicEffect.FLASH ||
+      effectType === CinematicEffect._rda4de93581fcd8
     );
   }
   type = 0;

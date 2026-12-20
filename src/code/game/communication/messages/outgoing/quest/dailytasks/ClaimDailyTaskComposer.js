@@ -3,8 +3,8 @@ var ClaimDailyTaskComposer = class {
     __name(this, "ClaimDailyTaskComposer");
   }
   _array = [];
-  constructor(e) {
-    this._array.push(e);
+  constructor(taskId) {
+    this._array.push(taskId);
   }
   getMessageArray() {
     return this._array;

@@ -1,34 +1,44 @@
-function extractSection(i, e) {
-  return i.match(new RegExp(`<${e}>\\s*([\\s\\S]*?)\\s*</${e}>`, "i"))?.[1] ?? "";
+function extractSection(text, tagName) {
+  return text.match(new RegExp(`<${tagName}>\\s*([\\s\\S]*?)\\s*</${tagName}>`, "i"))?.[1] ?? "";
 }
 __name(extractSection, "extractSection");
-function parseManifestAssets(i) {
-  let e = [];
-  let t = /<asset\b([^>]*?)(?:\/>|>([\s\S]*?)<\/asset>)/gi;
-  let r;
-  for (; (r = t.exec(i)) != null;) {
-    let a = parseAttributes(r[1] ?? "");
-    let s = r[2] ?? "";
-    let o = a.get("name");
-    if (o != null) {
-      e.push({ name: o, mimeType: a.get("mimeType") ?? void 0, ref: a.get("ref") ?? void 0, params: parseParams(s) });
+function parseManifestAssets(manifestXml) {
+  let assets = [];
+  let assetPattern = /<asset\b([^>]*?)(?:\/>|>([\s\S]*?)<\/asset>)/gi;
+  let match;
+  for (; (match = assetPattern.exec(manifestXml)) != null;) {
+    let attributes = parseAttributes(match[1] ?? "");
+    let paramsXml = match[2] ?? "";
+    let name = attributes.get("name");
+    if (name != null) {
+      assets.push({
+        name,
+        mimeType: attributes.get("mimeType") ?? void 0,
+        ref: attributes.get("ref") ?? void 0,
+        params: parseParams(paramsXml),
+      });
     }
   }
-  return e;
+  return assets;
 }
 __name(parseManifestAssets, "parseManifestAssets");
-function parseManifestAliases(i) {
-  let e = parseManifestAssets(i);
-  let t = /<alias\b([^>]*?)(?:\/>|>([\s\S]*?)<\/alias>)/gi;
-  let r;
-  for (; (r = t.exec(i)) != null;) {
-    let a = parseAttributes(r[1] ?? "");
-    let s = a.get("name");
-    let o = a.get("link");
-    if (!(s == null || o == null)) {
-      e.push({ name: s, mimeType: a.get("mimeType") ?? void 0, ref: o, params: parseParams(r[2] ?? "") });
+function parseManifestAliases(manifestXml) {
+  let aliases = parseManifestAssets(manifestXml);
+  let aliasPattern = /<alias\b([^>]*?)(?:\/>|>([\s\S]*?)<\/alias>)/gi;
+  let match;
+  for (; (match = aliasPattern.exec(manifestXml)) != null;) {
+    let attributes = parseAttributes(match[1] ?? "");
+    let name = attributes.get("name");
+    let link = attributes.get("link");
+    if (!(name == null || link == null)) {
+      aliases.push({
+        name,
+        mimeType: attributes.get("mimeType") ?? void 0,
+        ref: link,
+        params: parseParams(match[2] ?? ""),
+      });
     }
   }
-  return e;
+  return aliases;
 }
 __name(parseManifestAliases, "parseManifestAliases");

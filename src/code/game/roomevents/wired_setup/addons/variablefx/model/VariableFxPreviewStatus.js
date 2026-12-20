@@ -26,65 +26,68 @@ var VariableFxPreviewStatus = class VariableFxPreviewStatus {
     this._randomized = true;
   }
   randomizeNormal(variableFxEditorState) {
-    let t = this._overrideMinValue != null ? this._overrideMinValue | 0 : variableFxEditorState.defaultMinValue;
-    let r = this._overrideMaxValue != null ? this._overrideMaxValue | 0 : variableFxEditorState.defaultMaxValue;
-    if (r <= t) {
-      t = 0;
-      r = 100;
+    let minValue = this._overrideMinValue != null ? this._overrideMinValue | 0 : variableFxEditorState.defaultMinValue;
+    let maxValue = this._overrideMaxValue != null ? this._overrideMaxValue | 0 : variableFxEditorState.defaultMaxValue;
+    if (maxValue <= minValue) {
+      minValue = 0;
+      maxValue = 100;
     }
     let value = this._value;
-    let s = this._valueRatio;
-    let o = 0;
-    for (; (value === this._value || Math.abs(s - this._valueRatio) < 0.2) && o < 50;) {
-      this._value = t + Math.round(Math.random() * (r - t));
-      s = (this._value - t) / (r - t);
-      o++;
+    let valueRatio = this._valueRatio;
+    let attempts = 0;
+    for (; (value === this._value || Math.abs(valueRatio - this._valueRatio) < 0.2) && attempts < 50;) {
+      this._value = minValue + Math.round(Math.random() * (maxValue - minValue));
+      valueRatio = (this._value - minValue) / (maxValue - minValue);
+      attempts++;
     }
-    this._valueRatio = s;
+    this._valueRatio = valueRatio;
   }
   randomizeLevel(variableFxEditorState) {
-    let t = Math.random();
-    if (t < 0.25) {
+    let roll = Math.random();
+    if (roll < 0.25) {
       this.randomizeNormal(variableFxEditorState);
       return;
     }
-    let r = VariableFxPreviewStatus.LEVEL_UPPER.currentLevel(this._value);
-    if (t < 0.65) {
-      let d = Math.random();
-      if (r < VariableFxPreviewStatus.LEVEL_UPPER.maxLevel && (r <= 1 || d < 0.5)) {
+    let currentLevel = VariableFxPreviewStatus.LEVEL_UPPER.currentLevel(this._value);
+    if (roll < 0.65) {
+      let directionRoll = Math.random();
+      if (currentLevel < VariableFxPreviewStatus.LEVEL_UPPER.maxLevel && (currentLevel <= 1 || directionRoll < 0.5)) {
         this._value += 100;
-        this._overrideMinValue = VariableFxPreviewStatus.LEVEL_UPPER.xpForLevel(r + 1);
+        this._overrideMinValue = VariableFxPreviewStatus.LEVEL_UPPER.xpForLevel(currentLevel + 1);
         this._overrideMaxValue = VariableFxPreviewStatus.LEVEL_UPPER.xpForLevel(
-          Math.min(VariableFxPreviewStatus.MAX_LEVEL, r + 2),
+          Math.min(VariableFxPreviewStatus.MAX_LEVEL, currentLevel + 2),
         );
       } else {
         this._value -= 100;
-        this._overrideMinValue = VariableFxPreviewStatus.LEVEL_UPPER.xpForLevel(r - 1);
-        this._overrideMaxValue = VariableFxPreviewStatus.LEVEL_UPPER.xpForLevel(r);
+        this._overrideMinValue = VariableFxPreviewStatus.LEVEL_UPPER.xpForLevel(currentLevel - 1);
+        this._overrideMaxValue = VariableFxPreviewStatus.LEVEL_UPPER.xpForLevel(currentLevel);
       }
       this.randomizeNormal(variableFxEditorState);
       return;
     }
-    let a = (-VariableFxPreviewStatus.MAX_LEVEL + Math.random() * (2 * VariableFxPreviewStatus.MAX_LEVEL)) | 0;
-    let s = 0;
-    for (; (r + a < 1 || r + a > VariableFxPreviewStatus.MAX_LEVEL) && s < 50;) {
-      a = (-VariableFxPreviewStatus.MAX_LEVEL + Math.random() * (2 * VariableFxPreviewStatus.MAX_LEVEL)) | 0;
-      s++;
+    let levelDelta = (-VariableFxPreviewStatus.MAX_LEVEL + Math.random() * (2 * VariableFxPreviewStatus.MAX_LEVEL)) | 0;
+    let attempts = 0;
+    for (
+      ;
+      (currentLevel + levelDelta < 1 || currentLevel + levelDelta > VariableFxPreviewStatus.MAX_LEVEL) && attempts < 50;
+    ) {
+      levelDelta = (-VariableFxPreviewStatus.MAX_LEVEL + Math.random() * (2 * VariableFxPreviewStatus.MAX_LEVEL)) | 0;
+      attempts++;
     }
     this._value += MathUtil.clamp(
-      a * VariableFxPreviewStatus.XP_PER_LEVEL,
+      levelDelta * VariableFxPreviewStatus.XP_PER_LEVEL,
       0,
       VariableFxPreviewStatus.XP_PER_LEVEL * (VariableFxPreviewStatus.MAX_LEVEL + 1),
     );
-    let o = r + a;
-    if (o === VariableFxPreviewStatus.MAX_LEVEL) {
+    let targetLevel = currentLevel + levelDelta;
+    if (targetLevel === VariableFxPreviewStatus.MAX_LEVEL) {
       this._overrideMinValue = Number(this._value);
       this._overrideMaxValue = Number(this._value);
       this._valueRatio = 1;
       return;
     }
-    this._overrideMinValue = VariableFxPreviewStatus.LEVEL_UPPER.xpForLevel(o);
-    this._overrideMaxValue = VariableFxPreviewStatus.LEVEL_UPPER.xpForLevel(o + 1);
+    this._overrideMinValue = VariableFxPreviewStatus.LEVEL_UPPER.xpForLevel(targetLevel);
+    this._overrideMaxValue = VariableFxPreviewStatus.LEVEL_UPPER.xpForLevel(targetLevel + 1);
     this.randomizeNormal(variableFxEditorState);
   }
   toStatusData(variableFxEditorState = null) {
@@ -124,13 +127,13 @@ var VariableFxPreviewStatus = class VariableFxPreviewStatus {
     }
   }
   applyStackedHeartPreviewOverrides(variableFxEditorState) {
-    let t = variableFxEditorState.defaultMaxValue - variableFxEditorState.defaultMinValue;
+    let valueRange = variableFxEditorState.defaultMaxValue - variableFxEditorState.defaultMinValue;
     this._overrideMinValue = 0;
     this._overrideMaxValue =
       variableFxEditorState.widthId === VariableFxIdResolver.resolveWidthId(VariableFxWidth.MEDIUM) ? 9 : 15;
-    this._overrideMaxValue = MathUtil.clamp(Number(this._overrideMaxValue), 1, t);
+    this._overrideMaxValue = MathUtil.clamp(Number(this._overrideMaxValue), 1, valueRange);
   }
-  static copyExtra(e, t) {
-    if (e != null) for (let r of e.getKeys()) t.setProperty(r, e.getValue(r));
+  static copyExtra(source, target) {
+    if (source != null) for (let key of source.getKeys()) target.setProperty(key, source.getValue(key));
   }
 };

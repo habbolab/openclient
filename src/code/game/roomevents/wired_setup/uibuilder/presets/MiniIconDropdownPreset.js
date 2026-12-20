@@ -5,10 +5,10 @@ var MiniIconDropdownPreset = class extends WiredUIPreset {
   _container;
   _button;
   _dropdown;
-  setupPreset(e, t, r) {
+  setupPreset(dropdownParam, assetName, toolTipCaption) {
     this._container = this._presetManager.createLayout("container_view");
-    this._dropdown = this._presetManager.createDropdown(e);
-    this._button = this._presetManager.createMiniAssetIconButtonPreset(t, r, this.onButtonClicked);
+    this._dropdown = this._presetManager.createDropdown(dropdownParam);
+    this._button = this._presetManager.createMiniAssetIconButtonPreset(assetName, toolTipCaption, this.onButtonClicked);
     this._container.addChild(this._dropdown.window);
     this._container.addChild(this._button.window);
     this._container.width = this._button.window.width;
@@ -24,11 +24,11 @@ var MiniIconDropdownPreset = class extends WiredUIPreset {
   get selectedId() {
     return this._dropdown.selectedId;
   }
-  set selectedId(e) {
-    this._dropdown.selectedId = e | 0;
+  set selectedId(selectedId) {
+    this._dropdown.selectedId = selectedId | 0;
   }
-  set assetName(e) {
-    this._button.assetName = e;
+  set assetName(assetName) {
+    this._button.assetName = assetName;
   }
   get window() {
     return this._container;

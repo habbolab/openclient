@@ -23,15 +23,15 @@ var WiredUserAction = class WiredUserAction {
       "sign",
       10,
       true,
-      (e) => e.toString(),
-      (e) => Number.parseInt(e, 10),
+      (extraId) => extraId.toString(),
+      (extraString) => Number.parseInt(extraString, 10),
     ),
     new WiredUserAction(
       "dance",
       11,
       true,
-      (e) => `dance ${e}`,
-      (e) => Number.parseInt(e.split(" ")[1] ?? "0", 10),
+      (extraId) => `dance ${extraId}`,
+      (extraString) => Number.parseInt(extraString.split(" ")[1] ?? "0", 10),
     ),
     new WiredUserAction("67", 67),
   ];
@@ -44,10 +44,10 @@ var WiredUserAction = class WiredUserAction {
   get hasExtra() {
     return this._hasExtra;
   }
-  convertCodeToExtraString(e) {
-    return this._extraIdToString?.(e) ?? "";
+  convertCodeToExtraString(extraId) {
+    return this._extraIdToString?.(extraId) ?? "";
   }
-  convertExtraStringToCode(e) {
-    return this._extraStringToId?.(e) ?? 0;
+  convertExtraStringToCode(extraString) {
+    return this._extraStringToId?.(extraString) ?? 0;
   }
 };

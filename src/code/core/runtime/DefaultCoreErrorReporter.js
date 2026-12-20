@@ -6,12 +6,12 @@ var DefaultCoreErrorReporter = class {
   set errorLogger(reporterLogger) {
     this._reporterLogger = reporterLogger;
   }
-  logError(e, t, r = -1, a = null) {
-    let stack = a?.stack ?? "";
-    if (t) {
-      this._reporterLogger?.logCrash(e);
+  logError(message, critical, category = -1, error = null) {
+    let stack = error?.stack ?? "";
+    if (critical) {
+      this._reporterLogger?.logCrash(message);
     } else {
-      this._reporterLogger?.logError(e);
+      this._reporterLogger?.logError(message);
     }
   }
 };

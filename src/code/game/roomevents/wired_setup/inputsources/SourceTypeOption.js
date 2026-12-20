@@ -36,15 +36,15 @@ var SourceTypeOption = class {
   }
   backgroundColor() {
     if (!this._active && !this._hovered) return 2236962;
-    let e = WiredInputSourcePicker.getColorForSourceType(this._option);
-    let t = this._disabled ? 0.5 : this._hovered ? 0.86 : 1;
-    if (t !== 1) {
-      let r = ((e >> 16) & 255) * t;
-      let a = ((e >> 8) & 255) * t;
-      let s = (e & 255) * t;
-      e = (r << 16) + (a << 8) + s;
+    let color = WiredInputSourcePicker.getColorForSourceType(this._option);
+    let factor = this._disabled ? 0.5 : this._hovered ? 0.86 : 1;
+    if (factor !== 1) {
+      let red = ((color >> 16) & 255) * factor;
+      let green = ((color >> 8) & 255) * factor;
+      let blue = (color & 255) * factor;
+      color = (red << 16) + (green << 8) + blue;
     }
-    return e;
+    return color;
   }
   set disabled(disabled) {
     if (disabled) {
@@ -52,9 +52,9 @@ var SourceTypeOption = class {
     } else {
       this._container.enable();
     }
-    let t = disabled ? 0.5 : 1;
-    this.elements.blend = t;
-    this.bitmapContainer.blend = t;
+    let blend = disabled ? 0.5 : 1;
+    this.elements.blend = blend;
+    this.bitmapContainer.blend = blend;
     this._disabled = disabled;
     this.updateColoring();
   }
@@ -62,19 +62,19 @@ var SourceTypeOption = class {
     this._container?.dispose();
     this._container = null;
   }
-  onOut = __name((e) => {
+  onOut = __name((event) => {
     if (!(this._disabled || !this._container.isEnabled())) {
       this._hovered = false;
       this.updateColoring();
     }
   }, "onOut");
-  onOver = __name((e) => {
+  onOver = __name((event) => {
     if (!(this._disabled || !this._container.isEnabled())) {
       this._hovered = true;
       this.updateColoring();
     }
   }, "onOver");
-  onClick = __name((e) => {
+  onClick = __name((event) => {
     this._picker.onClick(this);
   }, "onClick");
   updateColoring() {

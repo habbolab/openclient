@@ -45,8 +45,8 @@ var TargetedOfferData = class {
     this.priceInActivityPoints = wrapper.readInteger();
     this.activityPointType = wrapper.readInteger();
     this.purchaseLimit = wrapper.readInteger();
-    let t = wrapper.readInteger();
-    this.expirationTime = t > 0 ? t * 1e3 + getTimer() : 0;
+    let expirationSeconds = wrapper.readInteger();
+    this.expirationTime = expirationSeconds > 0 ? expirationSeconds * 1e3 + getTimer() : 0;
     this.title = wrapper.readString();
     this.description = wrapper.readString();
     this.imageUrl = wrapper.readString();
@@ -57,7 +57,7 @@ var TargetedOfferData = class {
     for (let i = 0; i < count; i++) this.subProductCodes.push(wrapper.readString());
     return this;
   }
-  purchased(e) {
-    this.purchaseLimit -= e;
+  purchased(amount) {
+    this.purchaseLimit -= amount;
   }
 };

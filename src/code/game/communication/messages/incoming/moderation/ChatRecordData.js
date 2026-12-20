@@ -14,26 +14,26 @@ var ChatRecordData = class {
   _chatlog = [];
   constructor(wrapper) {
     this._recordType = wrapper.readByte();
-    let t = wrapper.readShort();
-    for (let i = 0; i < t; i++) {
-      let s = wrapper.readString();
-      let o = wrapper.readByte();
-      switch (o) {
+    let contextCount = wrapper.readShort();
+    for (let i = 0; i < contextCount; i++) {
+      let key = wrapper.readString();
+      let valueType = wrapper.readByte();
+      switch (valueType) {
         case 0:
-          this._context.set(s, wrapper.readBoolean());
+          this._context.set(key, wrapper.readBoolean());
           break;
         case 1:
-          this._context.set(s, wrapper.readInteger());
+          this._context.set(key, wrapper.readInteger());
           break;
         case 2:
-          this._context.set(s, wrapper.readString());
+          this._context.set(key, wrapper.readString());
           break;
         default:
-          throw new Error(`Unknown data type ${o}`);
+          throw new Error(`Unknown data type ${valueType}`);
       }
     }
-    let r = wrapper.readShort();
-    for (let i = 0; i < r; i++) this._chatlog.push(new ChatlineData(wrapper));
+    let chatlineCount = wrapper.readShort();
+    for (let i = 0; i < chatlineCount; i++) this._chatlog.push(new ChatlineData(wrapper));
   }
   get recordType() {
     return this._recordType;
@@ -68,8 +68,8 @@ var ChatRecordData = class {
   get extraDataId() {
     return String(this._context.get("extraDataId") ?? "");
   }
-  getInt(e) {
-    let t = this._context.get(e);
-    return typeof t == "number" ? t : 0;
+  getInt(key) {
+    let value = this._context.get(key);
+    return typeof value == "number" ? value : 0;
   }
 };

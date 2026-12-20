@@ -48,27 +48,32 @@ var AvatarEditorGridItemEffect = class {
       childByName.bitmap = bitmapData;
     }
   }
-  set amount(e) {
+  set amount(amount) {
     let childByName = this._window.findChildByName("effect_amount_bg1");
     let childByName2 = this._window.findChildByName("effect_amount");
     if (childByName != null) {
-      childByName.visible = e > 1;
+      childByName.visible = amount > 1;
     }
     if (childByName2 != null) {
-      childByName2.text = e.toString();
+      childByName2.text = amount.toString();
     }
   }
-  setSecondsLeft(e, t) {
+  setSecondsLeft(secondsLeft, duration) {
     let childByName = this._window.findChildByName("duration_container");
     let childByName2 = this._window.findChildByName("progress_bar");
     if (childByName == null || childByName2 == null) return;
     childByName.visible = true;
     let bitmapData = new BitmapData(childByName2.width, childByName2.height, false, 0);
-    let flashRectangle = new FlashRectangle(0, 0, Math.trunc(bitmapData.width * (Number(e) / t)), bitmapData.height);
+    let flashRectangle = new FlashRectangle(
+      0,
+      0,
+      Math.trunc(bitmapData.width * (Number(secondsLeft) / duration)),
+      bitmapData.height,
+    );
     bitmapData.fillRect(flashRectangle, 2146080);
     childByName2.bitmap = bitmapData;
   }
-  onMouseOut = __name((e) => {
+  onMouseOut = __name((event) => {
     if (!this._isSelected && this._bGCOLOR != null) {
       this._bGCOLOR.visible = false;
     }
@@ -76,7 +81,7 @@ var AvatarEditorGridItemEffect = class {
       this._bGCOLOR.blend = 1;
     }
   }, "onMouseOut");
-  onMouseOver = __name((e) => {
+  onMouseOver = __name((event) => {
     if (!this._isSelected && this._bGCOLOR != null) {
       this._bGCOLOR.visible = true;
       this._bGCOLOR.blend = 0.5;

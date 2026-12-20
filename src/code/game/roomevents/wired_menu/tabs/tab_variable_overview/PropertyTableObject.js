@@ -27,21 +27,21 @@ var PropertyTableObject = class {
   get value() {
     return this._value;
   }
-  isPropertyUpdated(e, t) {
-    let r = t;
-    return e === WiredMenuOverviewTab.PROPERTIES_COLUMN_VALUE ? this._value !== r.value : false;
+  isPropertyUpdated(column, other) {
+    let otherObject = other;
+    return column === WiredMenuOverviewTab.PROPERTIES_COLUMN_VALUE ? this._value !== otherObject.value : false;
   }
-  isUpdated(e) {
-    let t = e;
-    return this._value !== t.value;
+  isUpdated(other) {
+    let otherObject = other;
+    return this._value !== otherObject.value;
   }
-  getTableCell(e) {
-    return e === WiredMenuOverviewTab.PROPERTIES_COLUMN_PROPERTY
+  getTableCell(column) {
+    return column === WiredMenuOverviewTab.PROPERTIES_COLUMN_PROPERTY
       ? new TableCell(
           TableCell.TYPE_TEXT,
           this._localization.getLocalization(`wiredmenu.variable_overview.properties.${this._identifier}`),
         )
-      : e === WiredMenuOverviewTab.PROPERTIES_COLUMN_VALUE
+      : column === WiredMenuOverviewTab.PROPERTIES_COLUMN_VALUE
         ? new TableCell(TableCell.TYPE_TEXT, this._value, false, this._valueInspectable)
         : new TableCell(TableCell.TYPE_TEXT, "");
   }

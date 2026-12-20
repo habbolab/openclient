@@ -23,8 +23,8 @@ var QuestController = class {
     }
     this._questsList.onToolbarClick();
   }
-  getTracker(e) {
-    return this.getOrCreateTracker(e, false);
+  getTracker(campaignChainCode) {
+    return this.getOrCreateTracker(campaignChainCode, false);
   }
   onQuest(questMessageData) {
     let orCreateTracker = this.getOrCreateTracker(questMessageData.campaignChainCode);
@@ -38,10 +38,10 @@ var QuestController = class {
       this._nextQuestTimer.onQuest(questMessageData);
     }
   }
-  onQuestCompleted(questMessageData, t) {
-    this.getOrCreateTracker(questMessageData.campaignChainCode)?.onQuestCompleted(questMessageData, t);
+  onQuestCompleted(questMessageData, showDialog) {
+    this.getOrCreateTracker(questMessageData.campaignChainCode)?.onQuestCompleted(questMessageData, showDialog);
     this._questDetails.onQuestCompleted(questMessageData);
-    this._questCompleted.onQuestCompleted(questMessageData, t);
+    this._questCompleted.onQuestCompleted(questMessageData, showDialog);
   }
   onQuestCancelled(event) {
     this.getOrCreateTracker(event, false)?.onQuestCancelled();
@@ -58,17 +58,17 @@ var QuestController = class {
   onRoomExit() {
     this._questsList.onRoomExit();
     this._seasonalCalendarWindow?.onRoomExit();
-    for (let e of this._questTrackers.values()) e.onRoomExit();
+    for (let tracker of this._questTrackers.values()) tracker.onRoomExit();
     this._questDetails.onRoomExit();
     this._nextQuestTimer.onRoomExit();
   }
-  update(e) {
-    this._questCompleted.update(e);
-    for (let t of this._questTrackers.values()) t.update(e);
-    this._nextQuestTimer.update(e);
-    this._questsList.update(e);
-    this._questDetails.update(e);
-    this._seasonalCalendarWindow?.update(e);
+  update(deltaMs) {
+    this._questCompleted.update(deltaMs);
+    for (let tracker of this._questTrackers.values()) tracker.update(deltaMs);
+    this._nextQuestTimer.update(deltaMs);
+    this._questsList.update(deltaMs);
+    this._questDetails.update(deltaMs);
+    this._seasonalCalendarWindow?.update(deltaMs);
     this.cleanTrackers(false);
   }
   dispose() {
@@ -94,27 +94,27 @@ var QuestController = class {
   get seasonalCalendarWindow() {
     return this._seasonalCalendarWindow;
   }
-  onActivityPoints(e, t) {
-    this._seasonalCalendarWindow?.onActivityPoints(e, t);
+  onActivityPoints(activityPointType, amount) {
+    this._seasonalCalendarWindow?.onActivityPoints(activityPointType, amount);
   }
   getDefaultCampaign() {
     return this._questEngine?.getProperty("questing.defaultCampaign") ?? "";
   }
-  getOrCreateTracker(e, t = true) {
-    let r = this._questTrackers.get(e) ?? null;
-    if (r == null && t && this._questEngine != null) {
-      r = new QuestTracker(this._questEngine);
-      this._questTrackers.set(e, r);
+  getOrCreateTracker(campaignChainCode, create = true) {
+    let tracker = this._questTrackers.get(campaignChainCode) ?? null;
+    if (tracker == null && create && this._questEngine != null) {
+      tracker = new QuestTracker(this._questEngine);
+      this._questTrackers.set(campaignChainCode, tracker);
     }
-    return r;
+    return tracker;
   }
-  cleanTrackers(e) {
-    let t = [];
-    for (let [r, a] of this._questTrackers.entries())
-      if (a.canBeDisposed || e) {
-        a.dispose();
-        t.push(r);
+  cleanTrackers(disposeAll) {
+    let expiredCodes = [];
+    for (let [r, tracker] of this._questTrackers.entries())
+      if (tracker.canBeDisposed || disposeAll) {
+        tracker.dispose();
+        expiredCodes.push(r);
       }
-    for (let r of t) this._questTrackers.delete(r);
+    for (let r of expiredCodes) this._questTrackers.delete(r);
   }
 };

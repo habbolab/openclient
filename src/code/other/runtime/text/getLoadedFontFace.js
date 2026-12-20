@@ -1,4 +1,4 @@
-function getLoadedFontFace(i, e = "400", t = "normal") {
-  return loadedFontFacesByKey.get(fontFaceKey(i, e, t)) ?? null;
+function getLoadedFontFace(family, weight = "400", style = "normal") {
+  return loadedFontFacesByKey.get(fontFaceKey(family, weight, style)) ?? null;
 }
 __name(getLoadedFontFace, "getLoadedFontFace");

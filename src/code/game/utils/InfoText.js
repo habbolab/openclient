@@ -29,22 +29,22 @@ var InfoText = class {
   getText() {
     return this._input == null || this._includeInfo ? "" : this._input.text;
   }
-  setText(e) {
+  setText(text) {
     this._includeInfo = false;
     if (this._input != null) {
-      this._input.text = e;
+      this._input.text = text;
     }
   }
   get input() {
     return this._input;
   }
-  _onFocus = __name((e) => {
+  _onFocus = __name((event) => {
     if (!(!this._includeInfo || this._input == null)) {
       this._input.text = "";
       this._includeInfo = false;
     }
   }, "_onFocus");
-  onFocus = __name((...e) => {
-    this._onFocus(e[0]);
+  onFocus = __name((...args) => {
+    this._onFocus(args[0]);
   }, "onFocus");
 };

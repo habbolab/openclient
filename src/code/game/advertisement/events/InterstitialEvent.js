@@ -1,6 +1,6 @@
 var InterstitialEvent = class extends FlashEvent {
-  constructor(t, status = "", a = false, s = false) {
-    super(t, a, s);
+  constructor(type, status = "", bubbles = false, cancelable = false) {
+    super(type, bubbles, cancelable);
     this._status = status;
   }
   static {

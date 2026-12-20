@@ -4,7 +4,7 @@ var RoomEngineDragWithMouseEvent = class extends RoomEngineEvent {
   }
   static DRAG_START = "REDWME_DRAG_START";
   static DRAG_END = "REDWME_DRAG_END";
-  constructor(e, t, r = false, a = false) {
-    super(e, t, r, a);
+  constructor(type, roomId, bubbles = false, cancelable = false) {
+    super(type, roomId, bubbles, cancelable);
   }
 };

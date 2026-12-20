@@ -8,8 +8,8 @@ var FurnitureGuildIsometricBadgeVisualization = class FurnitureGuildIsometricBad
   static DEFAULT_COLOR_2 = 4934475;
   _color1 = FurnitureGuildIsometricBadgeVisualization.DEFAULT_COLOR_1;
   _color2 = FurnitureGuildIsometricBadgeVisualization.DEFAULT_COLOR_2;
-  updateModel(e) {
-    let t = super.updateModel(e);
+  updateModel(scale) {
+    let updated = super.updateModel(scale);
     let model = this.object?.getModel();
     if (model != null) {
       if (!this.hasThumbnailImage) {
@@ -23,16 +23,16 @@ var FurnitureGuildIsometricBadgeVisualization = class FurnitureGuildIsometricBad
       let number2 = model.getNumber(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_COLOR_2);
       this._color2 = Number.isNaN(number2) ? FurnitureGuildIsometricBadgeVisualization.DEFAULT_COLOR_2 : number2;
     }
-    return t;
+    return updated;
   }
-  getSpriteColor(e, t, r) {
-    switch (this.getSpriteTag(e, this.direction, t)) {
+  getSpriteColor(scale, layerId, colorId) {
+    switch (this.getSpriteTag(scale, this.direction, layerId)) {
       case FurnitureGuildIsometricBadgeVisualization.PRIMARY_COLOUR_SPRITE_TAG:
         return this._color1;
       case FurnitureGuildIsometricBadgeVisualization.SECONDARY_COLOUR_SPRITE_TAG:
         return this._color2;
       default:
-        return super.getSpriteColor(e, t, r);
+        return super.getSpriteColor(scale, layerId, colorId);
     }
   }
   getLibraryAssetNameForSprite(graphicAsset, roomObjectSprite) {
@@ -43,7 +43,7 @@ var FurnitureGuildIsometricBadgeVisualization = class FurnitureGuildIsometricBad
     }
     return super.getLibraryAssetNameForSprite(graphicAsset, roomObjectSprite);
   }
-  safeGetBitmapAsset(e) {
-    return (this.assetCollection?.getAsset(e) ?? null)?.asset?.content;
+  safeGetBitmapAsset(assetName) {
+    return (this.assetCollection?.getAsset(assetName) ?? null)?.asset?.content;
   }
 };

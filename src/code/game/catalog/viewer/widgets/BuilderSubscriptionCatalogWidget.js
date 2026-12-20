@@ -1,6 +1,6 @@
 var BuilderSubscriptionCatalogWidget = class extends CatalogWidget {
-  constructor(t, catalog) {
-    super(t);
+  constructor(window, catalog) {
+    super(window);
     this._catalog = catalog;
   }
   static {
@@ -32,27 +32,27 @@ var BuilderSubscriptionCatalogWidget = class extends CatalogWidget {
     let childByName = this._window?.findChildByName("subscribe_button");
     let childByName2 = this._window?.findChildByName("subscribe_button_sms");
     let childByName3 = this._window?.findChildByName("subscribe_button_big");
-    let o = this._window?.findChildByName("try_button");
+    let tryButton = this._window?.findChildByName("try_button");
     let catalogNavigator = this._catalog.getCatalogNavigator(CatalogType.BUILDER);
     let property = this._catalog.getProperty("builders_club.try_page");
-    let f = catalogNavigator?.getOptionalNodeByName(property) != null;
-    if (!(childByName == null || childByName3 == null || o == null || childByName2 == null)) {
-      if (builderSecondsLeft > 0 || !f) {
+    let hasTryPage = catalogNavigator?.getOptionalNodeByName(property) != null;
+    if (!(childByName == null || childByName3 == null || tryButton == null || childByName2 == null)) {
+      if (builderSecondsLeft > 0 || !hasTryPage) {
         childByName3.visible = true;
         childByName.visible = false;
-        o.visible = false;
+        tryButton.visible = false;
         childByName2.visible = false;
       } else {
         childByName3.visible = false;
         childByName.visible = false;
-        o.visible = true;
+        tryButton.visible = true;
         childByName2.visible = false;
       }
       if (this._buyMembershipPageUrl !== "") {
         childByName2.visible = true;
-        if (!o.visible) {
-          childByName2.x = o.x;
-          childByName2.y = o.y;
+        if (!tryButton.visible) {
+          childByName2.x = tryButton.x;
+          childByName2.y = tryButton.y;
         }
         if (childByName3.visible) {
           childByName3.visible = false;
@@ -61,14 +61,14 @@ var BuilderSubscriptionCatalogWidget = class extends CatalogWidget {
       }
     }
   }
-  onBuilderSubscriptionUpdated = __name((t) => {
+  onBuilderSubscriptionUpdated = __name((event) => {
     this.updateSubscriptionInfo();
   }, "onBuilderSubscriptionUpdated");
-  windowProcedure = __name((t, r) => {
-    let a = t;
-    let s = r;
-    if (!(a?.type !== WindowMouseEvent.CLICK || s == null))
-      switch (s.name) {
+  windowProcedure = __name((event, targetWindow) => {
+    let mouseEvent = event;
+    let target = targetWindow;
+    if (!(mouseEvent?.type !== WindowMouseEvent.CLICK || target == null))
+      switch (target.name) {
         case "subscribe_button_big":
         case "subscribe_button":
           HabboWebTools.openWebPageAndMinimizeClient(this._catalog.getProperty("web.shop.subscription.relative.url"));

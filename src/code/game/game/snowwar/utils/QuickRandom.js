@@ -2,25 +2,25 @@ var QuickRandom = class {
   static {
     __name(this, "QuickRandom");
   }
-  static iterateSeed(e) {
-    let t = e;
-    if (t === 0) {
-      t = -1;
+  static iterateSeed(seed) {
+    let state = seed;
+    if (state === 0) {
+      state = -1;
     }
-    let r = t << 13;
-    t ^= r;
-    r = t >> 17;
-    t ^= r;
-    r = t << 5;
-    t ^= r;
-    return t;
+    let shifted = state << 13;
+    state ^= shifted;
+    shifted = state >> 17;
+    state ^= shifted;
+    shifted = state << 5;
+    state ^= shifted;
+    return state;
   }
-  static getRandomNumber(e, t) {
-    return t === 0 ? 0 : Math.abs(e) % t;
+  static getRandomNumber(seed, range) {
+    return range === 0 ? 0 : Math.abs(seed) % range;
   }
-  static bitPrint(e) {
-    let t = "";
-    for (let i = 31; i >= 0; i--) t += (e & (1 << i)) > 0 ? "1" : "0";
-    return t;
+  static bitPrint(value) {
+    let bits = "";
+    for (let i = 31; i >= 0; i--) bits += (value & (1 << i)) > 0 ? "1" : "0";
+    return bits;
   }
 };

@@ -1,5 +1,5 @@
 var CatalogPage = class CatalogPage {
-  constructor(viewer, pageId, layoutCode, localization, offers, catalog, acceptSeasonCurrencyAsCredits, c = -1) {
+  constructor(viewer, pageId, layoutCode, localization, offers, catalog, acceptSeasonCurrencyAsCredits, mode = -1) {
     this._viewer = viewer;
     this._pageId = pageId;
     this._layoutCode = layoutCode;
@@ -7,8 +7,8 @@ var CatalogPage = class CatalogPage {
     this._offers = offers;
     this._catalog = catalog;
     this._acceptSeasonCurrencyAsCredits = acceptSeasonCurrencyAsCredits;
-    for (let f of this._offers) f.page = this;
-    this._mode = c === -1 ? CatalogPage.MODE_NORMAL : c;
+    for (let offer of this._offers) offer.page = this;
+    this._mode = mode === -1 ? CatalogPage.MODE_NORMAL : mode;
     this.init();
   }
   static {
@@ -66,22 +66,22 @@ var CatalogPage = class CatalogPage {
   get selectedOffer() {
     return this._itemGridCatalogWidget?.selectedOffer ?? null;
   }
-  _rd1c34ed2930966(e) {
-    if (e.gridItem != null) {
-      this._itemGridCatalogWidget?.select(e.gridItem, true);
+  _rd1c34ed2930966(offer) {
+    if (offer.gridItem != null) {
+      this._itemGridCatalogWidget?.select(offer.gridItem, true);
     }
   }
   _r1755c172046b2c() {
-    for (let e of this._widgets)
-      if (e instanceof ProductViewCatalogWidget) {
-        e._rdce9acb0854ff8();
+    for (let widget of this._widgets)
+      if (widget instanceof ProductViewCatalogWidget) {
+        widget._rdce9acb0854ff8();
       }
   }
-  selectOffer(e) {
-    if (this._itemGridCatalogWidget != null && e > -1)
-      for (let t of this._offers)
-        if (t.offerId === e) {
-          this._rd1c34ed2930966(t);
+  selectOffer(offerId) {
+    if (this._itemGridCatalogWidget != null && offerId > -1)
+      for (let offer of this._offers)
+        if (offer.offerId === offerId) {
+          this._rd1c34ed2930966(offer);
         }
     if (this._window?.findChildByName(CatalogWidgetEnum.TROPHY) != null) {
       let childByName = this._window.findChildByName("input_text");
@@ -111,37 +111,37 @@ var CatalogPage = class CatalogPage {
     }
   }
   closed() {
-    for (let e of this._widgets) e.closed();
+    for (let widget of this._widgets) widget.closed();
   }
   dispatchWidgetEvent(event) {
     return this._widgetEvents.dispatchEvent(event);
   }
-  replaceOffers(offers, t = false) {
-    if (t) for (let r of this._offers) r.dispose();
+  replaceOffers(offers, disposeOld = false) {
+    if (disposeOld) for (let oldOffer of this._offers) oldOffer.dispose();
     this._offers = offers;
   }
-  updateLimitedItemsLeft(e, t) {
-    for (let r of this._offers)
-      if (r.offerId === e && r.product != null) {
-        r.product.uniqueLimitedItemsLeft = t;
-        this._widgetEvents.dispatchEvent(new ProductOfferUpdatedEvent(r));
+  updateLimitedItemsLeft(offerId, itemsLeft) {
+    for (let offer of this._offers)
+      if (offer.offerId === offerId && offer.product != null) {
+        offer.product.uniqueLimitedItemsLeft = itemsLeft;
+        this._widgetEvents.dispatchEvent(new ProductOfferUpdatedEvent(offer));
         return;
       }
   }
-  createWindow(e) {
+  createWindow(layoutCode) {
     let catalog = this._viewer.catalog;
-    if (e === "frontpage4") {
-      e = "frontpage_featured";
+    if (layoutCode === "frontpage4") {
+      layoutCode = "frontpage_featured";
     }
-    let r = `${CatalogPage.LAYOUT_MAGIC_PREFIX}${e}`;
+    let assetName = `${CatalogPage.LAYOUT_MAGIC_PREFIX}${layoutCode}`;
     if (this._viewer.viewerTags.indexOf("UBUNTU") > -1) {
-      if (!catalog.assets.hasAsset(r)) {
-        r = `old_${r}`;
+      if (!catalog.assets.hasAsset(assetName)) {
+        assetName = `old_${assetName}`;
       }
     } else {
-      r = `old_${r}`;
+      assetName = `old_${assetName}`;
     }
-    let assetByName = catalog.assets.getAssetByName(r) ?? null;
+    let assetByName = catalog.assets.getAssetByName(assetName) ?? null;
     if (!(assetByName instanceof XmlAsset)) return false;
     let content = assetByName.content;
     return content instanceof xmlFactory
@@ -154,46 +154,46 @@ var CatalogPage = class CatalogPage {
     this.createWidgetsRecursion(this._window);
     this.initializeWidgets();
   }
-  createWidgetsRecursion(e) {
-    if (e != null)
-      for (let i = 0; i < e.numChildren; i++) {
-        let r = e.getChildAt(i);
-        if (r != null) {
-          this.createWidget(r);
-          this.createWidgetsRecursion(r);
+  createWidgetsRecursion(parentWindow) {
+    if (parentWindow != null)
+      for (let i = 0; i < parentWindow.numChildren; i++) {
+        let childWindow = parentWindow.getChildAt(i);
+        if (childWindow != null) {
+          this.createWidget(childWindow);
+          this.createWidgetsRecursion(childWindow);
         }
       }
   }
-  createWidget(e) {
-    switch (e.name) {
+  createWidget(widgetWindow) {
+    switch (widgetWindow.name) {
       case CatalogWidgetEnum.ACTIVITY_POINT_DISPLAY:
-        this._widgets.push(new ActivityPointDisplayCatalogWidget(e));
+        this._widgets.push(new ActivityPointDisplayCatalogWidget(widgetWindow));
         break;
       case CatalogWidgetEnum.ADDON_BADGE_VIEW:
-        this._widgets.push(new AddOnBadgeViewCatalogWidget(e));
+        this._widgets.push(new AddOnBadgeViewCatalogWidget(widgetWindow));
         break;
       case CatalogWidgetEnum.BUILDER:
-        this._widgets.push(new BuilderCatalogWidget(e, this._catalog));
+        this._widgets.push(new BuilderCatalogWidget(widgetWindow, this._catalog));
         break;
       case CatalogWidgetEnum.BUILDER_ADDONS:
-        this._widgets.push(new BuilderAddonsCatalogWidget(e, this._catalog));
+        this._widgets.push(new BuilderAddonsCatalogWidget(widgetWindow, this._catalog));
         break;
       case CatalogWidgetEnum.BUILDER_LOYALTY:
-        this._widgets.push(new BuilderLoyaltyCatalogWidget(e, this._catalog));
+        this._widgets.push(new BuilderLoyaltyCatalogWidget(widgetWindow, this._catalog));
         break;
       case CatalogWidgetEnum.BUILDER_SUBSCRIPTION:
-        this._widgets.push(new BuilderSubscriptionCatalogWidget(e, this._catalog));
+        this._widgets.push(new BuilderSubscriptionCatalogWidget(widgetWindow, this._catalog));
         break;
       case CatalogWidgetEnum.BUNDLE_GRID_SCROLL:
-        this._widgets.push(new BundleGridViewCatalogWidget(e));
+        this._widgets.push(new BundleGridViewCatalogWidget(widgetWindow));
         break;
       case CatalogWidgetEnum.BUNDLE_PURCHASE_EXTRA_INFO:
-        this._widgets.push(new BundlePurchaseExtraInfoWidget(e, this._catalog));
+        this._widgets.push(new BundlePurchaseExtraInfoWidget(widgetWindow, this._catalog));
         break;
       case CatalogWidgetEnum.ITEM_GRID:
         if (this._itemGridCatalogWidget == null) {
           this._itemGridCatalogWidget = new ItemGridCatalogWidget(
-            e,
+            widgetWindow,
             this._catalog.sessionDataManager,
             this._viewer.catalogType,
           );
@@ -201,160 +201,164 @@ var CatalogPage = class CatalogPage {
         }
         break;
       case CatalogWidgetEnum.FIRST_PRODUCT_AUTO_SELECTOR:
-        this._widgets.push(new FirstProductSelectorCatalogWidget(e));
+        this._widgets.push(new FirstProductSelectorCatalogWidget(widgetWindow));
         break;
       case CatalogWidgetEnum.CLUB_BUY:
-        this._widgets.push(new ClubBuyCatalogWidget(e));
+        this._widgets.push(new ClubBuyCatalogWidget(widgetWindow));
         break;
       case CatalogWidgetEnum.CLUB_GIFTS:
         if (this._catalog.clubGiftController != null) {
-          this._widgets.push(new ClubGiftWidget(e, this._catalog.clubGiftController, this._catalog));
+          this._widgets.push(new ClubGiftWidget(widgetWindow, this._catalog.clubGiftController, this._catalog));
         }
         break;
       case CatalogWidgetEnum.RECOLORABLE_FURNITURE:
-        this._widgets.push(new RecolorableFurnitureCatalogWidget(e));
+        this._widgets.push(new RecolorableFurnitureCatalogWidget(widgetWindow));
         break;
       case CatalogWidgetEnum.COLOUR_GRID:
-        this._widgets.push(new ColourGridCatalogWidget(e));
+        this._widgets.push(new ColourGridCatalogWidget(widgetWindow));
         break;
       case CatalogWidgetEnum.FEATURED_ITEMS:
-        this._widgets.push(new FeaturedItemsCatalogWidget(e, this._catalog));
+        this._widgets.push(new FeaturedItemsCatalogWidget(widgetWindow, this._catalog));
         break;
       case CatalogWidgetEnum.BUY_GUILD:
-        this._widgets.push(new BuyGuildWidget(e));
+        this._widgets.push(new BuyGuildWidget(widgetWindow));
         break;
       case CatalogWidgetEnum.GUILD_BADGE_VIEW:
         if (this._catalog.groupMembershipsController != null) {
-          this._widgets.push(new GuildBadgeViewCatalogWidget(e, this._catalog.groupMembershipsController));
+          this._widgets.push(new GuildBadgeViewCatalogWidget(widgetWindow, this._catalog.groupMembershipsController));
         }
         break;
       case CatalogWidgetEnum.GUILD_FORUM_SELECTOR:
         if (this._catalog.groupMembershipsController != null) {
-          this._widgets.push(new GuildForumSelectorCatalogWidget(e, this._catalog.groupMembershipsController));
+          this._widgets.push(
+            new GuildForumSelectorCatalogWidget(widgetWindow, this._catalog.groupMembershipsController),
+          );
         }
         break;
       case CatalogWidgetEnum.GUILD_SELECTOR:
         if (this._catalog.groupMembershipsController != null) {
-          this._widgets.push(new GuildSelectorCatalogWidget(e, this._catalog.groupMembershipsController));
+          this._widgets.push(new GuildSelectorCatalogWidget(widgetWindow, this._catalog.groupMembershipsController));
         }
         break;
       case CatalogWidgetEnum.MARKET_PLACE:
-        this._widgets.push(new MarketPlaceCatalogWidget(e));
+        this._widgets.push(new MarketPlaceCatalogWidget(widgetWindow));
         break;
       case CatalogWidgetEnum.MARKET_PLACE_OWN_ITEMS:
-        this._widgets.push(new MarketPlaceOwnItemsCatalogWidget(e));
+        this._widgets.push(new MarketPlaceOwnItemsCatalogWidget(widgetWindow));
         break;
       case CatalogWidgetEnum.MARKETPLACE_PRIVATE:
-        this._widgets.push(new PrivateMarketPlaceOffersCatalogWidget(e));
+        this._widgets.push(new PrivateMarketPlaceOffersCatalogWidget(widgetWindow));
         break;
       case CatalogWidgetEnum.LOYALTY_VIP_BUY:
-        this._widgets.push(new LoyaltyVipBuyCatalogWidget(e, this._catalog));
+        this._widgets.push(new LoyaltyVipBuyCatalogWidget(widgetWindow, this._catalog));
         break;
       case CatalogWidgetEnum.MAD_MONEY:
-        this._widgets.push(new MadMoneyCatalogWidget(e, this._catalog));
+        this._widgets.push(new MadMoneyCatalogWidget(widgetWindow, this._catalog));
         break;
       case CatalogWidgetEnum.NEW_PETS:
-        this._widgets.push(new NewPetsCatalogWidget(e, this._catalog));
+        this._widgets.push(new NewPetsCatalogWidget(widgetWindow, this._catalog));
         break;
       case CatalogWidgetEnum.PET_PREVIEW:
-        this._widgets.push(new PetPreviewCatalogWidget(e, this._catalog));
+        this._widgets.push(new PetPreviewCatalogWidget(widgetWindow, this._catalog));
         break;
       case CatalogWidgetEnum.PETS:
-        this._widgets.push(new PetsCatalogWidget(e, this._catalog));
+        this._widgets.push(new PetsCatalogWidget(widgetWindow, this._catalog));
         break;
       case CatalogWidgetEnum.PURCHASE:
-        this._widgets.push(new PurchaseCatalogWidget(e, this._catalog));
+        this._widgets.push(new PurchaseCatalogWidget(widgetWindow, this._catalog));
         break;
       case CatalogWidgetEnum.RECYCLER:
-        this._widgets.push(new RecyclerCatalogWidget(e));
+        this._widgets.push(new RecyclerCatalogWidget(widgetWindow));
         break;
       case CatalogWidgetEnum.RECYCLER_PRIZES:
-        this._widgets.push(new RecyclerPrizesCatalogWidget(e));
+        this._widgets.push(new RecyclerPrizesCatalogWidget(widgetWindow));
         break;
       case CatalogWidgetEnum.REDEEM_ITEM_CODE:
-        this._widgets.push(new RedeemItemCodeCatalogWidget(e, this._catalog));
+        this._widgets.push(new RedeemItemCodeCatalogWidget(widgetWindow, this._catalog));
         break;
       case CatalogWidgetEnum.ROOMADS:
-        this._widgets.push(new RoomAdsCatalogWidget(e, this._catalog));
+        this._widgets.push(new RoomAdsCatalogWidget(widgetWindow, this._catalog));
         break;
       case CatalogWidgetEnum.ROOM_PREVIEW:
-        this._widgets.push(new RoomPreviewCatalogWidget(e));
+        this._widgets.push(new RoomPreviewCatalogWidget(widgetWindow));
         break;
       case CatalogWidgetEnum.PRODUCT_VIEW:
-        this._widgets.push(new ProductViewCatalogWidget(e, this._catalog));
+        this._widgets.push(new ProductViewCatalogWidget(widgetWindow, this._catalog));
         break;
       case CatalogWidgetEnum.SINGLE_VIEW:
-        this._widgets.push(new SingleViewCatalogWidget(e, this._catalog));
+        this._widgets.push(new SingleViewCatalogWidget(widgetWindow, this._catalog));
         break;
       case CatalogWidgetEnum.SIMPLE_PRICE:
-        this._widgets.push(new SimplePriceCatalogWidget(e, this._catalog));
+        this._widgets.push(new SimplePriceCatalogWidget(widgetWindow, this._catalog));
         break;
       case CatalogWidgetEnum.SOLD_LIMITED_ITEMS:
-        this._widgets.push(new SoldLtdItemsCatalogWidget(e, this._catalog));
+        this._widgets.push(new SoldLtdItemsCatalogWidget(widgetWindow, this._catalog));
         break;
       case CatalogWidgetEnum.SONG_DISK_PRODUCT_VIEW:
-        this._widgets.push(new SongDiskProductViewCatalogWidget(e, this._catalog));
+        this._widgets.push(new SongDiskProductViewCatalogWidget(widgetWindow, this._catalog));
         break;
       case CatalogWidgetEnum.SPACES_NEW:
-        this._widgets.push(new SpacesNewCatalogWidget(e, this._catalog.sessionDataManager, this._viewer.catalogType));
+        this._widgets.push(
+          new SpacesNewCatalogWidget(widgetWindow, this._catalog.sessionDataManager, this._viewer.catalogType),
+        );
         break;
       case CatalogWidgetEnum.SPINNER:
-        this._widgets.push(new SpinnerCatalogWidget(e, this._catalog));
+        this._widgets.push(new SpinnerCatalogWidget(widgetWindow, this._catalog));
         break;
       case CatalogWidgetEnum.SPECIAL_INFO:
-        this._widgets.push(new SpecialInfoWidget(e));
+        this._widgets.push(new SpecialInfoWidget(widgetWindow));
         break;
       case CatalogWidgetEnum.TEXT_INPUT:
-        this._widgets.push(new TextInputCatalogWidget(e));
+        this._widgets.push(new TextInputCatalogWidget(widgetWindow));
         break;
       case CatalogWidgetEnum.TOTAL_PRICE:
-        this._widgets.push(new TotalPriceWidget(e, this._catalog));
+        this._widgets.push(new TotalPriceWidget(widgetWindow, this._catalog));
         break;
       case CatalogWidgetEnum.TRAX_PREVIEW:
-        this._widgets.push(new TraxPreviewCatalogWidget(e, this._catalog.soundManager));
+        this._widgets.push(new TraxPreviewCatalogWidget(widgetWindow, this._catalog.soundManager));
         break;
       case CatalogWidgetEnum.TROPHY:
-        this._widgets.push(new TrophyCatalogWidget(e, this._catalog));
+        this._widgets.push(new TrophyCatalogWidget(widgetWindow, this._catalog));
         break;
       case CatalogWidgetEnum.LIMITED_ITEM:
-        this._widgets.push(new UniqueLimitedItemWidget(e, this._catalog));
+        this._widgets.push(new UniqueLimitedItemWidget(widgetWindow, this._catalog));
         break;
       case CatalogWidgetEnum.USER_BADGE_SELECTOR:
-        this._widgets.push(new UserBadgeSelectorCatalogWidget(e, this._catalog));
+        this._widgets.push(new UserBadgeSelectorCatalogWidget(widgetWindow, this._catalog));
         break;
       case CatalogWidgetEnum.VIP_BUY:
-        this._widgets.push(new VipBuyCatalogWidget(e, this._catalog));
+        this._widgets.push(new VipBuyCatalogWidget(widgetWindow, this._catalog));
         break;
       case CatalogWidgetEnum.VIP_GIFT:
-        this._widgets.push(new VipBuyCatalogWidget(e, this._catalog, true));
+        this._widgets.push(new VipBuyCatalogWidget(widgetWindow, this._catalog, true));
         break;
       case CatalogWidgetEnum.WARNING:
-        this._widgets.push(new WarningCatalogWidget(e));
+        this._widgets.push(new WarningCatalogWidget(widgetWindow));
         break;
     }
   }
   initializeWidgets() {
-    let e = [];
+    let failedWidgets = [];
     if (this._layoutCode === "default_3x3_color_grouping") {
       let childByName = this._window.findChildByName(CatalogWidgetEnum.ITEM_GRID);
-      let r = 3;
-      childByName.height = 64 - r;
+      let gridGap = 3;
+      childByName.height = 64 - gridGap;
       let childByName2 = this._window.findChildByName(CatalogWidgetEnum.COLOUR_GRID);
       childByName2.visible = true;
       childByName2.width = 360;
       childByName2.x = childByName.x;
-      childByName2.y = childByName.y + childByName.height + r;
+      childByName2.y = childByName.y + childByName.height + gridGap;
       childByName2.height = 91;
       this._widgets.push(new ColourGridCatalogWidget(childByName2));
     }
-    for (let t of this._widgets) {
-      t.page = this;
-      t.events = this._widgetEvents;
-      if (!t.init()) {
-        e.push(t);
+    for (let widget of this._widgets) {
+      widget.page = this;
+      widget.events = this._widgetEvents;
+      if (!widget.init()) {
+        failedWidgets.push(widget);
       }
     }
-    this.removeWidgets(e);
+    this.removeWidgets(failedWidgets);
     this.initializeLocalizations();
     this._widgetEvents.dispatchEvent(new CatalogWidgetEvent(CatalogWidgetEventEnum.WIDGETS_INITIALIZED));
   }
@@ -366,19 +370,19 @@ var CatalogPage = class CatalogPage {
     localizationCatalogWidget.events = this._widgetEvents;
     localizationCatalogWidget.init();
   }
-  removeWidgets(e) {
-    if (!(e.length === 0 || this._window == null)) {
+  removeWidgets(widgetsToRemove) {
+    if (!(widgetsToRemove.length === 0 || this._window == null)) {
       for (let t of this._widgets)
         if (t.window != null) {
-          for (let r of e)
+          for (let r of widgetsToRemove)
             if (r.window != null && r.window.getChildIndex(t.window) >= 0) {
-              if (e.indexOf(t) < 0) {
-                e.push(t);
+              if (widgetsToRemove.indexOf(t) < 0) {
+                widgetsToRemove.push(t);
               }
               break;
             }
         }
-      for (let t of e) {
+      for (let t of widgetsToRemove) {
         if (t.window != null) {
           this._window.removeChild(t.window);
           t.window.dispose();

@@ -11,22 +11,22 @@ var GroupInvitationPopup = class {
   _window;
   _disposed = false;
   _updating = false;
-  _r87a37725906256(e) {
-    let t = e ? "addEventListener" : "removeEventListener";
-    this.closeButton[t](WindowMouseEvent.CLICK, this.onLater);
-    this._r32802762cd6537[t](WindowMouseEvent.CLICK, this.onLater);
-    this.acceptButton[t](WindowMouseEvent.CLICK, this.onAccept);
-    this._r3faeb746e119f2[t](WindowMouseEvent.CLICK, this.onReject);
-    this._r3cf3b56d768cf5[t](WindowEvent.WINDOW_EVENT_SELECTED, this._re328aefa1ddd19);
-    this._r3cf3b56d768cf5[t](WindowEvent.WINDOW_EVENT_UNSELECTED, this._re328aefa1ddd19);
-    this._r28047a8526732c[t](WindowEvent.WINDOW_EVENT_SELECTED, this._re328aefa1ddd19);
-    this._rdeb99cad056c3a[t](WindowMouseEvent.CLICK, this._r6bd49823c58504);
+  _r87a37725906256(add) {
+    let listenerMethod = add ? "addEventListener" : "removeEventListener";
+    this.closeButton[listenerMethod](WindowMouseEvent.CLICK, this.onLater);
+    this._r32802762cd6537[listenerMethod](WindowMouseEvent.CLICK, this.onLater);
+    this.acceptButton[listenerMethod](WindowMouseEvent.CLICK, this.onAccept);
+    this._r3faeb746e119f2[listenerMethod](WindowMouseEvent.CLICK, this.onReject);
+    this._r3cf3b56d768cf5[listenerMethod](WindowEvent.WINDOW_EVENT_SELECTED, this._re328aefa1ddd19);
+    this._r3cf3b56d768cf5[listenerMethod](WindowEvent.WINDOW_EVENT_UNSELECTED, this._re328aefa1ddd19);
+    this._r28047a8526732c[listenerMethod](WindowEvent.WINDOW_EVENT_SELECTED, this._re328aefa1ddd19);
+    this._rdeb99cad056c3a[listenerMethod](WindowMouseEvent.CLICK, this._r6bd49823c58504);
   }
-  show(e) {
-    this.nameText.text = e.name;
-    this.descriptionText.text = e.description;
-    this.badge.groupId = e.groupId;
-    this.badge.badgeId = e.badgeCode;
+  show(invitation) {
+    this.nameText.text = invitation.name;
+    this.descriptionText.text = invitation.description;
+    this.badge.groupId = invitation.groupId;
+    this.badge.badgeId = invitation.badgeCode;
     this._updating = true;
     this._r3cf3b56d768cf5.unselect();
     this._r28047a8526732c.selection = 0;
@@ -43,13 +43,13 @@ var GroupInvitationPopup = class {
     this._updating = false;
     this._window.visible = false;
   }
-  showError(e) {
+  showError(resultCode) {
     this.errorText.visible = true;
-    this.errorText.caption = "${groups.result." + e + "}";
+    this.errorText.caption = "${groups.result." + resultCode + "}";
   }
-  _rc89e32e6426729(e) {
-    WindowUtils.disableSection(this.acceptButton, e);
-    WindowUtils.disableSection(this._r3faeb746e119f2, e);
+  _rc89e32e6426729(disabled) {
+    WindowUtils.disableSection(this.acceptButton, disabled);
+    WindowUtils.disableSection(this._r3faeb746e119f2, disabled);
   }
   onAccept = __name(() => this._controller._r747a94dfe40e55(true), "onAccept");
   onReject = __name(() => this._controller._r747a94dfe40e55(false), "onReject");

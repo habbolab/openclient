@@ -8,21 +8,21 @@ var FurnitureGiftWrappedFireworksVisualization = class FurnitureGiftWrappedFirew
   _packetType = 0;
   _ribbonType = 0;
   _presentAnimationState = 0;
-  update(roomGeometry, t, r, a) {
+  update(roomGeometry, time, r, a) {
     this.updateTypes();
-    super.update(roomGeometry, t, r, a);
+    super.update(roomGeometry, time, r, a);
   }
-  getFrameNumber(e, t) {
+  getFrameNumber(scale, layerId) {
     if (this._presentAnimationState === FurnitureGiftWrappedFireworksVisualization.PRESENT_DEFAULT_STATE) {
-      if (t <= 1) return this._packetType;
-      if (t === 2) return this._ribbonType;
+      if (layerId <= 1) return this._packetType;
+      if (layerId === 2) return this._ribbonType;
     }
-    return super.getFrameNumber(e, t);
+    return super.getFrameNumber(scale, layerId);
   }
-  getSpriteAssetName(e, t) {
-    let size = this.getSize(e);
-    let a = t !== this._shadowLayerIndex ? String.fromCharCode(97 + t) : "sd";
-    return `${this.type}_${size}_${a}_${this.direction}_${this.getFrameNumber(e, t)}`;
+  getSpriteAssetName(scale, layerId) {
+    let size = this.getSize(scale);
+    let layerName = layerId !== this._shadowLayerIndex ? String.fromCharCode(97 + layerId) : "sd";
+    return `${this.type}_${size}_${layerName}_${this.direction}_${this.getFrameNumber(scale, layerId)}`;
   }
   setAnimation(presentAnimationState) {
     this._presentAnimationState = presentAnimationState;
@@ -30,16 +30,16 @@ var FurnitureGiftWrappedFireworksVisualization = class FurnitureGiftWrappedFirew
   }
   updateTypes() {
     let string = this.object?.getModel()?.getString(RoomObjectVariableEnum.FURNITURE_EXTRAS) ?? "";
-    let t = Number.parseInt(string, 10);
-    if (Number.isNaN(t)) {
+    let value = Number.parseInt(string, 10);
+    if (Number.isNaN(value)) {
       this._packetType = 0;
       this._ribbonType = 0;
       return;
     }
-    let r = 1e3;
-    let a = Math.floor(t / r);
-    let s = t % r;
-    this._packetType = a > FurnitureGiftWrappedFireworksVisualization.MAX_PACKET_TYPE_VALUE ? 0 : a;
-    this._ribbonType = s > FurnitureGiftWrappedFireworksVisualization.MAX_RIBBON_TYPE_VALUE ? 0 : s;
+    let divisor = 1e3;
+    let packetType = Math.floor(value / divisor);
+    let ribbonType = value % divisor;
+    this._packetType = packetType > FurnitureGiftWrappedFireworksVisualization.MAX_PACKET_TYPE_VALUE ? 0 : packetType;
+    this._ribbonType = ribbonType > FurnitureGiftWrappedFireworksVisualization.MAX_RIBBON_TYPE_VALUE ? 0 : ribbonType;
   }
 };

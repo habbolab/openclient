@@ -10,17 +10,17 @@ var ChestNotificationSettingsUI = class extends AbstractUbuntuWiredUI {
       true,
       "${wiredchests.notification_settings.notification_info}",
     );
-    let o = [
+    let genericOptions = [
       new CheckboxOptionParam("${wiredchests.notification_settings.enable_notifications.generic.0}", 0),
       new CheckboxOptionParam("${wiredchests.notification_settings.enable_notifications.generic.1}", 1),
     ];
-    let d = [
+    let wiredOptions = [
       new CheckboxOptionParam("${wiredchests.notification_settings.enable_notifications.wired.0}", 0),
       new CheckboxOptionParam("${wiredchests.notification_settings.enable_notifications.wired.1}", 1),
       new CheckboxOptionParam("${wiredchests.notification_settings.enable_notifications.wired.2}", 2),
     ];
-    this._genericNotifications = presetManager.createCheckboxGroup(o);
-    this._wiredNotifications = presetManager.createCheckboxGroup(d);
+    this._genericNotifications = presetManager.createCheckboxGroup(genericOptions);
+    this._wiredNotifications = presetManager.createCheckboxGroup(wiredOptions);
     let section = presetManager.createSection(
       "${wiredchests.notification_settings.enable_notifications.generic}",
       this._genericNotifications,
@@ -36,12 +36,12 @@ var ChestNotificationSettingsUI = class extends AbstractUbuntuWiredUI {
       "${wiredchests.notification_settings.enable_notifications}",
       simpleListView,
     );
-    let b = [
+    let modeOptions = [
       new ExpandableDropdownOption(0, "${wiredchests.notification_settings.notification_mode.when.0}"),
       new ExpandableDropdownOption(1, "${wiredchests.notification_settings.notification_mode.when.1}"),
     ];
     this._notificationMode = presetManager.createDropdown(
-      new DropdownParam("${wiredchests.notification_settings.notification_mode.when}", b),
+      new DropdownParam("${wiredchests.notification_settings.notification_mode.when}", modeOptions),
     );
     let section2 = presetManager.createSection(
       "${wiredchests.notification_settings.notification_mode.when}",
@@ -52,9 +52,9 @@ var ChestNotificationSettingsUI = class extends AbstractUbuntuWiredUI {
       "${wiredchests.notification_settings.notification_mode}",
       section2,
     );
-    let p = 320;
-    let m = Capabilities.screenResolutionY / 2.4;
-    let listScrollParams = new ListScrollParams(false, p, m, true);
+    let minHeight = 320;
+    let maxHeight = Capabilities.screenResolutionY / 2.4;
+    let listScrollParams = new ListScrollParams(false, minHeight, maxHeight, true);
     this.framePreset = presetManager.createFramePreset(
       [usageInfoSection, borderSection, borderSection2, this.footerPreset],
       this.onCloseClicked,

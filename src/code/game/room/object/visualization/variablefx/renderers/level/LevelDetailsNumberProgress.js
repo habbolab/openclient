@@ -12,8 +12,8 @@ var LevelDetailsNumberProgress = class LevelDetailsNumberProgress {
   _targetMaxText = "0";
   _targetPath = 0;
   _targetValue = 0;
-  snapTo(e) {
-    this._target = this.normalizeTarget(e);
+  snapTo(target) {
+    this._target = this.normalizeTarget(target);
     this._targetPath = LevelProgressPathAnimator.resolveLevelProgressPath(this._target.pathSample);
     this._targetValue = this.normalizeNumber(this._target.value);
     this._targetMaxText = this.formatNumber(this._target.maxValue);
@@ -22,60 +22,63 @@ var LevelDetailsNumberProgress = class LevelDetailsNumberProgress {
     this._sourceMaxText = this._targetMaxText;
     this._initialized = true;
   }
-  setTarget(e, t) {
+  setTarget(target, displayedPath) {
     if (!this._initialized) {
-      this.snapTo(e);
+      this.snapTo(target);
       return;
     }
-    let r = this.resolveDisplay(t);
-    this._sourcePath = this.normalizePath(t);
-    this._sourceValue = this.normalizeNumber(r.currentText);
-    this._sourceMaxText = r.maxText;
-    this._target = this.normalizeTarget(e);
+    let display = this.resolveDisplay(displayedPath);
+    this._sourcePath = this.normalizePath(displayedPath);
+    this._sourceValue = this.normalizeNumber(display.currentText);
+    this._sourceMaxText = display.maxText;
+    this._target = this.normalizeTarget(target);
     this._targetPath = LevelProgressPathAnimator.resolveLevelProgressPath(this._target.pathSample);
     this._targetValue = this.normalizeNumber(this._target.value);
     this._targetMaxText = this.formatNumber(this._target.maxValue);
   }
-  resolveDisplay(e) {
-    let t = this.normalizePath(e);
-    return { currentText: this.formatNumber(this.resolveCurrentValue(t)), maxText: this.resolveMaxText(t) };
+  resolveDisplay(path) {
+    let normalizedPath = this.normalizePath(path);
+    return {
+      currentText: this.formatNumber(this.resolveCurrentValue(normalizedPath)),
+      maxText: this.resolveMaxText(normalizedPath),
+    };
   }
-  isAtTarget(e) {
-    return Math.abs(this.normalizePath(e) - this._targetPath) <= LevelDetailsNumberProgress.PATH_EPSILON;
+  isAtTarget(path) {
+    return Math.abs(this.normalizePath(path) - this._targetPath) <= LevelDetailsNumberProgress.PATH_EPSILON;
   }
-  resolveCurrentValue(e) {
-    let t = this._targetPath - this._sourcePath;
-    if (Math.abs(t) <= LevelDetailsNumberProgress.PATH_EPSILON) return this._targetValue;
-    let r = Math.max(0, Math.min(1, (e - this._sourcePath) / t));
-    let a = this._sourceValue + (this._targetValue - this._sourceValue) * r;
-    return r >= 1 - LevelDetailsNumberProgress.PATH_EPSILON
+  resolveCurrentValue(path) {
+    let pathDelta = this._targetPath - this._sourcePath;
+    if (Math.abs(pathDelta) <= LevelDetailsNumberProgress.PATH_EPSILON) return this._targetValue;
+    let ratio = Math.max(0, Math.min(1, (path - this._sourcePath) / pathDelta));
+    let interpolatedValue = this._sourceValue + (this._targetValue - this._sourceValue) * ratio;
+    return ratio >= 1 - LevelDetailsNumberProgress.PATH_EPSILON
       ? this._targetValue
-      : r <= LevelDetailsNumberProgress.PATH_EPSILON
+      : ratio <= LevelDetailsNumberProgress.PATH_EPSILON
         ? this._sourceValue
-        : a | 0;
+        : interpolatedValue | 0;
   }
-  resolveMaxText(e) {
-    let t = this._targetPath - this._sourcePath;
-    return Math.abs(t) <= LevelDetailsNumberProgress.PATH_EPSILON
+  resolveMaxText(path) {
+    let pathDelta = this._targetPath - this._sourcePath;
+    return Math.abs(pathDelta) <= LevelDetailsNumberProgress.PATH_EPSILON
       ? this._targetMaxText
-      : t > 0
-        ? this.resolveForwardMaxText(e)
-        : this.resolveBackwardMaxText(e);
+      : pathDelta > 0
+        ? this.resolveForwardMaxText(path)
+        : this.resolveBackwardMaxText(path);
   }
-  resolveForwardMaxText(e) {
-    let t = Math.floor(this._sourcePath) + 1;
-    return e < t - LevelDetailsNumberProgress.PATH_EPSILON
+  resolveForwardMaxText(path) {
+    let nextLevelPath = Math.floor(this._sourcePath) + 1;
+    return path < nextLevelPath - LevelDetailsNumberProgress.PATH_EPSILON
       ? this._sourceMaxText
-      : e >= this.resolveTargetSegmentStart() - LevelDetailsNumberProgress.PATH_EPSILON
+      : path >= this.resolveTargetSegmentStart() - LevelDetailsNumberProgress.PATH_EPSILON
         ? this._targetMaxText
         : LevelDetailsNumberProgress.ELLIPSIS;
   }
-  resolveBackwardMaxText(e) {
-    let t = Math.floor(this._sourcePath);
-    let r = Math.floor(this._targetPath) + 1;
-    return e >= t + LevelDetailsNumberProgress.PATH_EPSILON
+  resolveBackwardMaxText(path) {
+    let sourceLevelPath = Math.floor(this._sourcePath);
+    let targetNextLevelPath = Math.floor(this._targetPath) + 1;
+    return path >= sourceLevelPath + LevelDetailsNumberProgress.PATH_EPSILON
       ? this._sourceMaxText
-      : e <= r + LevelDetailsNumberProgress.PATH_EPSILON
+      : path <= targetNextLevelPath + LevelDetailsNumberProgress.PATH_EPSILON
         ? this._targetMaxText
         : LevelDetailsNumberProgress.ELLIPSIS;
   }
@@ -84,21 +87,21 @@ var LevelDetailsNumberProgress = class LevelDetailsNumberProgress {
       ? this._targetPath - 1
       : Math.floor(this._targetPath);
   }
-  normalizeTarget(e) {
+  normalizeTarget(target) {
     return {
-      maxValue: this.normalizeNumber(e.maxValue),
-      pathSample: e.pathSample,
-      value: this.normalizeNumber(e.value),
+      maxValue: this.normalizeNumber(target.maxValue),
+      pathSample: target.pathSample,
+      value: this.normalizeNumber(target.value),
     };
   }
-  normalizePath(e) {
-    return Number.isFinite(e) ? Math.max(0, e) : 0;
+  normalizePath(path) {
+    return Number.isFinite(path) ? Math.max(0, path) : 0;
   }
-  normalizeNumber(e) {
-    let t = Number(e);
-    return Number.isFinite(t) ? Math.max(0, t | 0) : 0;
+  normalizeNumber(value) {
+    let number = Number(value);
+    return Number.isFinite(number) ? Math.max(0, number | 0) : 0;
   }
-  formatNumber(e) {
-    return String(this.normalizeNumber(e));
+  formatNumber(value) {
+    return String(this.normalizeNumber(value));
   }
 };

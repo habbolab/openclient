@@ -26,41 +26,41 @@ var HabboPagesViewer = class {
       this._windowManager = null;
     }
   }
-  linkReceived(e) {
-    let t = e.split("/");
-    if (!(t.length < 2)) {
-      t.shift();
-      this.openPage(t.join("/"));
+  linkReceived(link) {
+    let parts = link.split("/");
+    if (!(parts.length < 2)) {
+      parts.shift();
+      this.openPage(parts.join("/"));
     }
   }
-  openPage(e) {
+  openPage(pagePath) {
     if (this._windowManager == null) return;
-    let r = `${this._windowManager.getProperty("habbopages.url")}${e}`;
-    if (this._windowManager.assets.hasAsset(r)) {
-      let assetByName = this._windowManager.assets.getAssetByName(r);
+    let pageUrl = `${this._windowManager.getProperty("habbopages.url")}${pagePath}`;
+    if (this._windowManager.assets.hasAsset(pageUrl)) {
+      let assetByName = this._windowManager.assets.getAssetByName(pageUrl);
       if (assetByName != null) {
         this._windowManager.assets.removeAsset(assetByName);
       }
     }
-    let assetFromFile = this._windowManager.assets.loadAssetFromFile(r, new URLRequest(r), "text/plain");
-    assetFromFile.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, (...s) => {
-      this.onDownloadComplete(s[0] ?? null);
+    let assetFromFile = this._windowManager.assets.loadAssetFromFile(pageUrl, new URLRequest(pageUrl), "text/plain");
+    assetFromFile.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, (...args) => {
+      this.onDownloadComplete(args[0] ?? null);
     });
-    assetFromFile.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, (...s) => {
-      this.onDownloadError(s[0] ?? null);
+    assetFromFile.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, (...args) => {
+      this.onDownloadError(args[0] ?? null);
     });
   }
   createStyleSheet() {
     let flashStyleSheet = new FlashStyleSheet();
     let assetByName = this._windowManager?.assets.getAssetByName("habbopedia_css");
-    let r = typeof assetByName?.content == "string" ? assetByName.content : "";
-    if (r.length > 0) {
-      flashStyleSheet.parseCSS(r);
+    let css = typeof assetByName?.content == "string" ? assetByName.content : "";
+    if (css.length > 0) {
+      flashStyleSheet.parseCSS(css);
     }
     return flashStyleSheet;
   }
-  set visible(e) {
-    if ((this._window == null || this._window.disposed) && e) {
+  set visible(visible) {
+    if ((this._window == null || this._window.disposed) && visible) {
       let content = this._windowManager?.assets.getAssetByName("habbopedia_xml")?.content;
       if (
         content == null ||
@@ -68,26 +68,26 @@ var HabboPagesViewer = class {
         ((this._window = this._windowManager.buildFromXML(content)), this._window == null)
       )
         return;
-      this._window.procedure = (...s) => {
-        let [o, d] = s;
-        this.windowProcedure(o, d);
+      this._window.procedure = (...args) => {
+        let [windowEvent, windowModel] = args;
+        this.windowProcedure(windowEvent, windowModel);
       };
       let childByName = this._window.findChildByName("content");
       childByName.styleSheet = this._styleSheet;
-      childByName?.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, (...s) => {
-        this.onChanged(s[0]);
+      childByName?.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, (...args) => {
+        this.onChanged(args[0]);
       });
     }
     if (this._window != null) {
-      this._window.visible = e;
+      this._window.visible = visible;
     }
   }
-  parseAndSetHtml(e, t) {
+  parseAndSetHtml(html, caption) {
     if (this._window == null) return;
-    this._window.caption = t;
+    this._window.caption = caption;
     let childByName = this._window.findChildByName("content");
     if (childByName != null) {
-      childByName.htmlText = e;
+      childByName.htmlText = html;
       childByName.styleSheet = this._styleSheet;
     }
   }
@@ -100,26 +100,26 @@ var HabboPagesViewer = class {
           break;
       }
   }
-  onChanged = __name((e) => {
+  onChanged = __name((windowEvent) => {
     let childByName = this._window?.findChildByName("scroller");
     if (childByName != null) {
       childByName.scrollV = 0;
     }
   }, "onChanged");
-  onDownloadError = __name((e = null) => {
-    let t = e;
-    HabboWebTools.logEventLog(`habbopages download error ${t?.status ?? 0}`);
+  onDownloadError = __name((assetLoaderEvent = null) => {
+    let errorEvent = assetLoaderEvent;
+    HabboWebTools.logEventLog(`habbopages download error ${errorEvent?.status ?? 0}`);
   }, "onDownloadError");
-  onDownloadComplete = __name((e = null) => {
-    let target = e?.target;
+  onDownloadComplete = __name((assetLoaderEvent = null) => {
+    let target = assetLoaderEvent?.target;
     if (target == null) return;
     let content = target.assetLoader.content;
     if (content == null) return;
-    let a = content.split(/\n\r|\n|\r/gm);
-    let s = a.shift() ?? "";
-    let o = a.join("");
+    let lines = content.split(/\n\r|\n|\r/gm);
+    let title = lines.shift() ?? "";
+    let html = lines.join("");
     this.visible = true;
-    this.parseAndSetHtml(o, s);
+    this.parseAndSetHtml(html, title);
     this._window?.activate();
   }, "onDownloadComplete");
 };

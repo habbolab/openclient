@@ -1,9 +1,9 @@
-function scaleFontMetrics(i, e, t = 0) {
-  let r = e / Math.max(1, i.unitsPerEm);
-  let a = i.ascender * r;
-  let s = Math.abs(i.descender) * r;
-  let o = i.lineGap * r;
-  let d = a + s + o + t;
-  return { ascent: a, descent: s, lineGap: o, lineHeight: d, baseline: a };
+function scaleFontMetrics(metrics, fontSize, extraLeading = 0) {
+  let scale = fontSize / Math.max(1, metrics.unitsPerEm);
+  let ascent = metrics.ascender * scale;
+  let descent = Math.abs(metrics.descender) * scale;
+  let lineGap = metrics.lineGap * scale;
+  let lineHeight = ascent + descent + lineGap + extraLeading;
+  return { ascent, descent, lineGap, lineHeight, baseline: ascent };
 }
 __name(scaleFontMetrics, "scaleFontMetrics");

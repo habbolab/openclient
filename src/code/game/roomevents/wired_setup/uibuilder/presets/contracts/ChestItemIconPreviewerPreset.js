@@ -13,11 +13,11 @@ var ChestItemIconPreviewerPreset = class extends WiredUIPreset {
   }
   set item(item) {
     this._item = item;
-    let t = null;
+    let productInfo = null;
     if (item != null) {
-      t = new ChestItemTypeRenderableWrapper(item);
+      productInfo = new ChestItemTypeRenderableWrapper(item);
     }
-    this.widgetWindow.widget.productInfo = t;
+    this.widgetWindow.widget.productInfo = productInfo;
   }
   get item() {
     return this._item;
@@ -25,8 +25,8 @@ var ChestItemIconPreviewerPreset = class extends WiredUIPreset {
   get window() {
     return this._window;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
   }
   hasStaticWidth() {
     return true;

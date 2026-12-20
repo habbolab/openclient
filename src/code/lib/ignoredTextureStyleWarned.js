@@ -1,8 +1,8 @@
 var ignoredTextureStyleWarned = false;
-function warnIgnoredTextureStyle(i) {
+function warnIgnoredTextureStyle(textureStyle) {
   if (ignoredTextureStyleWarned) return;
-  let pixiTextureStyle = new PixiTextureStyle({ scaleMode: i.scaleMode });
-  if (i._resourceId !== pixiTextureStyle._resourceId) {
+  let pixiTextureStyle = new PixiTextureStyle({ scaleMode: textureStyle.scaleMode });
+  if (textureStyle._resourceId !== pixiTextureStyle._resourceId) {
     ignoredTextureStyleWarned = true;
     warn("Text textureStyle: only scaleMode is applied to a text texture, the other fields are ignored");
   }
@@ -12,16 +12,16 @@ initExtensions();
 initExtensions();
 initGCManagedHash();
 initUpdateQuadBounds();
-function updateTextBounds(i, e) {
-  let { texture: t, bounds: r } = i;
-  let a = e._style._getFinalPadding();
-  updateQuadBounds(r, e._anchor, t);
-  let s = e._anchor._x * a * 2;
-  let o = e._anchor._y * a * 2;
-  r.minX -= a - s;
-  r.minY -= a - o;
-  r.maxX -= a - s;
-  r.maxY -= a - o;
+function updateTextBounds(gpuText, text) {
+  let { texture, bounds } = gpuText;
+  let padding = text._style._getFinalPadding();
+  updateQuadBounds(bounds, text._anchor, texture);
+  let offsetX = text._anchor._x * padding * 2;
+  let offsetY = text._anchor._y * padding * 2;
+  bounds.minX -= padding - offsetX;
+  bounds.minY -= padding - offsetY;
+  bounds.maxX -= padding - offsetX;
+  bounds.maxY -= padding - offsetY;
 }
 __name(updateTextBounds, "updateTextBounds");
 initBatchableSprite();

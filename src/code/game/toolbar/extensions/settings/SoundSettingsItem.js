@@ -22,10 +22,10 @@ var SoundSettingsItem = class SoundSettingsItem {
       0,
       1,
     );
-    let a = this._window.findChildByName("sounds_off");
-    a?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
-    a = this._window.findChildByName("sounds_on");
-    a?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
+    let button = this._window.findChildByName("sounds_off");
+    button?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
+    button = this._window.findChildByName("sounds_on");
+    button?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
     this.updateSoundIcons();
   }
   get disposed() {
@@ -40,19 +40,19 @@ var SoundSettingsItem = class SoundSettingsItem {
       this._soundSettingsView = null;
     }
   }
-  saveVolume(volume, t) {
+  saveVolume(volume, persist) {
     switch (((this._volume = volume), this._type)) {
       case SoundSettingsItem.TYPE_UI_VOLUME:
-        this._soundSettingsView?.saveVolume(volume, -1, -1, -1, t);
+        this._soundSettingsView?.saveVolume(volume, -1, -1, -1, persist);
         break;
       case SoundSettingsItem.TYPE_FURNI_VOLUME:
-        this._soundSettingsView?.saveVolume(-1, volume, -1, -1, t);
+        this._soundSettingsView?.saveVolume(-1, volume, -1, -1, persist);
         break;
       case SoundSettingsItem.TYPE_TRAX_VOLUME:
-        this._soundSettingsView?.saveVolume(-1, -1, volume, -1, t);
+        this._soundSettingsView?.saveVolume(-1, -1, volume, -1, persist);
         break;
       case SoundSettingsItem._r8fb193e054d9b3:
-        this._soundSettingsView?.saveVolume(-1, -1, -1, volume, t);
+        this._soundSettingsView?.saveVolume(-1, -1, -1, volume, persist);
         break;
     }
     this.updateSoundIcons();
@@ -72,8 +72,8 @@ var SoundSettingsItem = class SoundSettingsItem {
       this.setBitmap("sounds_off_icon", "sounds_off_white");
     }
   }
-  onButtonClicked = __name((e) => {
-    switch (e.target?.name ?? "") {
+  onButtonClicked = __name((event) => {
+    switch (event.target?.name ?? "") {
       case "sounds_off":
         this.saveVolume(0, false);
         break;
@@ -82,10 +82,10 @@ var SoundSettingsItem = class SoundSettingsItem {
         break;
     }
   }, "onButtonClicked");
-  setBitmap(e, t) {
-    let childByName = this._window?.findChildByName(e);
+  setBitmap(name, iconName) {
+    let childByName = this._window?.findChildByName(name);
     if (childByName != null) {
-      childByName.assetUri = `toolbar_memenu_settings_${t}`;
+      childByName.assetUri = `toolbar_memenu_settings_${iconName}`;
     }
   }
 };

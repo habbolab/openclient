@@ -3,9 +3,9 @@ var NewNavigatorSearchComposer = class {
     __name(this, "NewNavigatorSearchComposer");
   }
   _messageArray = [];
-  constructor(e, t) {
-    this._messageArray.push(e);
-    this._messageArray.push(t);
+  constructor(searchCode, filter) {
+    this._messageArray.push(searchCode);
+    this._messageArray.push(filter);
   }
   getMessageArray() {
     return this._messageArray ?? [];

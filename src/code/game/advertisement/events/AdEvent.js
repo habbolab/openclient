@@ -1,6 +1,6 @@
 var AdEvent = class extends FlashEvent {
-  constructor(t, roomId, image, imageUrl, clickUrl, adWarningL, adWarningR, objectId = -1, objectCategory = -1) {
-    super(t, false, false);
+  constructor(type, roomId, image, imageUrl, clickUrl, adWarningL, adWarningR, objectId = -1, objectCategory = -1) {
+    super(type, false, false);
     this._roomId = roomId;
     this._image = image;
     this._imageUrl = imageUrl;

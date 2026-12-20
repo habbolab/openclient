@@ -1,6 +1,6 @@
-function getAssetOffsets(i, e, t) {
-  let r = t.x != null ? Math.trunc(t.x) : null;
-  let a = t.y != null ? Math.trunc(t.y) : null;
-  return { offsetX: r, offsetY: a };
+function getAssetOffsets(i, e, offsetData) {
+  let offsetX = offsetData.x != null ? Math.trunc(offsetData.x) : null;
+  let offsetY = offsetData.y != null ? Math.trunc(offsetData.y) : null;
+  return { offsetX, offsetY };
 }
 __name(getAssetOffsets, "getAssetOffsets");

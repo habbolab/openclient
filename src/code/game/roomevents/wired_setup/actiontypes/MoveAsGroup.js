@@ -40,8 +40,8 @@ var MoveAsGroup = class MoveAsGroup extends DefaultActionType {
   mergedSelections() {
     return [[1, 0]];
   }
-  setMergedType(e, t) {
-    this._userSourceSelected = t === WiredInputSourcePicker.USER_SOURCE;
+  setMergedType(e, mergedType) {
+    this._userSourceSelected = mergedType === WiredInputSourcePicker.USER_SOURCE;
   }
   getMergedType(e) {
     return this._userSourceSelected ? WiredInputSourcePicker.USER_SOURCE : WiredInputSourcePicker.FURNI_SOURCE;

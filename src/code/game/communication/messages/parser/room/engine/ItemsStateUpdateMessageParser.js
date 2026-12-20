@@ -6,8 +6,8 @@ var ItemsStateUpdateMessageParser = class {
   get itemCount() {
     return this._items.length;
   }
-  getItemData(e) {
-    return e < 0 || e >= this.itemCount ? null : (this._items[e] ?? null);
+  getItemData(index) {
+    return index < 0 || index >= this.itemCount ? null : (this._items[index] ?? null);
   }
   flush() {
     this._items = [];

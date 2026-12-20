@@ -27,81 +27,83 @@ var WiredUICutsceneBaseView = class WiredUICutsceneBaseView {
   get previousPageButton() {
     return this.pagination.findChildByName("previous_page");
   }
-  initialize(e, t) {
+  initialize(onOptionClick, onPageClick) {
     if (this._window) return;
     this._window = this._roomEvents.getXmlWindow("wired_ui_cutscene");
     this._window.visible = false;
     this._window.interactiveCursorDisabled = true;
-    let r = this._window.removeChild(this._window.findChildByName("option_template"));
+    let optionTemplate = this._window.removeChild(this._window.findChildByName("option_template"));
     this.options.spacing = 6;
     for (let i = 0; i < WiredUICutsceneBaseView._rdd8029f8ce6eb2; i++) {
-      let wiredUIChoiceButton = new WiredUIChoiceButton(r.clone(), e);
+      let wiredUIChoiceButton = new WiredUIChoiceButton(optionTemplate.clone(), onOptionClick);
       this.options.addListItem(wiredUIChoiceButton.window);
       this._rows.push(wiredUIChoiceButton);
     }
-    r.dispose();
-    this._r25b7c113cd73b1 = new WiredUIChoiceButton(this.previousPageButton, t);
-    this._nextPage = new WiredUIChoiceButton(this.pagination.findChildByName("next_page"), t);
+    optionTemplate.dispose();
+    this._r25b7c113cd73b1 = new WiredUIChoiceButton(this.previousPageButton, onPageClick);
+    this._nextPage = new WiredUIChoiceButton(this.pagination.findChildByName("next_page"), onPageClick);
     this._window.center();
   }
-  render(e, t, r, a) {
+  render(data, width, maxHeight, page) {
     let childByName = this._window.findChildByName("title");
     let options = this.options;
     let pagination = this.pagination;
-    this._window.width = t;
-    childByName.width = t - 48;
-    childByName.text = e.title || "${wired.ui.cutscene.default_title}";
+    this._window.width = width;
+    childByName.width = width - 48;
+    childByName.text = data.title || "${wired.ui.cutscene.default_title}";
     childByName.height = Math.ceil(childByName.textHeight) + 6;
     options.y = childByName.bottom + 18;
-    options.width = t - 32;
-    pagination.visible = e.options.length > WiredUICutsceneBaseView._rdd8029f8ce6eb2;
-    let c = pagination.visible ? pagination.height + options.spacing : 0;
-    let f = Math.max(WiredUIChoiceButton.MIN_HEIGHT, r - options.y - c - 18);
-    let l = a * WiredUICutsceneBaseView.PAGE_SIZE;
-    let b = pagination.visible ? Math.min(WiredUICutsceneBaseView.PAGE_SIZE, e.options.length - l) : e.options.length;
-    let _ = this._rbde43dce909ae4(e, options.width, l, b);
-    if (_ > f) {
-      _ = this._rbde43dce909ae4(e, options.width - 12, l, b);
+    options.width = width - 32;
+    pagination.visible = data.options.length > WiredUICutsceneBaseView._rdd8029f8ce6eb2;
+    let paginationHeight = pagination.visible ? pagination.height + options.spacing : 0;
+    let maxOptionsHeight = Math.max(WiredUIChoiceButton.MIN_HEIGHT, maxHeight - options.y - paginationHeight - 18);
+    let firstIndex = page * WiredUICutsceneBaseView.PAGE_SIZE;
+    let visibleCount = pagination.visible
+      ? Math.min(WiredUICutsceneBaseView.PAGE_SIZE, data.options.length - firstIndex)
+      : data.options.length;
+    let contentHeight = this._rbde43dce909ae4(data, options.width, firstIndex, visibleCount);
+    if (contentHeight > maxOptionsHeight) {
+      contentHeight = this._rbde43dce909ae4(data, options.width - 12, firstIndex, visibleCount);
     }
-    if (pagination.visible && b < WiredUICutsceneBaseView.PAGE_SIZE) {
-      let u = this._rows[b];
+    if (pagination.visible && visibleCount < WiredUICutsceneBaseView.PAGE_SIZE) {
+      let u = this._rows[visibleCount];
       u.render(" ", "", options.width);
-      _ += (WiredUICutsceneBaseView.PAGE_SIZE - b) * (u.window.height + options.spacing);
+      contentHeight += (WiredUICutsceneBaseView.PAGE_SIZE - visibleCount) * (u.window.height + options.spacing);
     }
-    options.height = Math.min(f, _);
-    this._window.height = options.bottom + c + 18;
+    options.height = Math.min(maxOptionsHeight, contentHeight);
+    this._window.height = options.bottom + paginationHeight + 18;
     this._window.findChildByName("divider").y = options.y - 10;
     if (pagination.visible) {
       pagination.width = options.width;
       pagination.y = options.bottom + options.spacing;
-      let u = Math.ceil(e.options.length / WiredUICutsceneBaseView.PAGE_SIZE);
+      let u = Math.ceil(data.options.length / WiredUICutsceneBaseView.PAGE_SIZE);
       let childByName = pagination.findChildByName("page_number");
-      childByName.text = a + 1 + " / " + u;
-      let m = Math.min(132, Math.max(0, Math.trunc((pagination.width - childByName.width) / 2)));
-      this._r25b7c113cd73b1.window.width = m;
-      this._nextPage.window.width = m;
-      this._nextPage.window.x = pagination.width - m;
-      this._r25b7c113cd73b1.disabled = a === 0;
-      this._nextPage.disabled = a >= u - 1;
+      childByName.text = page + 1 + " / " + u;
+      let buttonWidth = Math.min(132, Math.max(0, Math.trunc((pagination.width - childByName.width) / 2)));
+      this._r25b7c113cd73b1.window.width = buttonWidth;
+      this._nextPage.window.width = buttonWidth;
+      this._nextPage.window.x = pagination.width - buttonWidth;
+      this._r25b7c113cd73b1.disabled = page === 0;
+      this._nextPage.disabled = page >= u - 1;
     }
   }
-  _rbde43dce909ae4(e, t, r, a) {
-    let s = 0;
-    for (let [o, d] of this._rows.entries()) {
-      d.window.visible = o < a;
-      if (!d.window.visible) continue;
-      let c = r + o;
-      d.render(e.options[c].text, e.optionInputName(c), t);
-      s += d.window.height + (o === 0 ? 0 : this.options.spacing);
+  _rbde43dce909ae4(data, width, firstIndex, visibleCount) {
+    let totalHeight = 0;
+    for (let [rowIndex, row] of this._rows.entries()) {
+      row.window.visible = rowIndex < visibleCount;
+      if (!row.window.visible) continue;
+      let optionIndex = firstIndex + rowIndex;
+      row.render(data.options[optionIndex].text, data.optionInputName(optionIndex), width);
+      totalHeight += row.window.height + (rowIndex === 0 ? 0 : this.options.spacing);
     }
-    return s;
+    return totalHeight;
   }
   _r962e0a7a762507() {
     this.options.scrollV = 0;
   }
   dispose() {
     if (!this._disposed) {
-      for (let e of this._rows) e.dispose();
+      for (let row of this._rows) row.dispose();
       this._rows.length = 0;
       if (this._window) {
         this._r25b7c113cd73b1.dispose();

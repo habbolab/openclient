@@ -14,7 +14,7 @@ var RoomUsersHandler = class extends BaseHandler {
     connection.addMessageEvent(new UserObjectEvent((event) => this.onUserObject(event)));
     connection.addMessageEvent(new PetInfoMessageEvent((event) => this.onPetInfo(event)));
     connection.addMessageEvent(new PetCommandsMessageEvent((event) => this.handlePetPlacingError(event)));
-    connection.addMessageEvent(new PetPlacingErrorEvent((r) => this._r7c0e070eb7f25e(r)));
+    connection.addMessageEvent(new PetPlacingErrorEvent((event) => this._r7c0e070eb7f25e(event)));
     connection.addMessageEvent(new PetFigureUpdateEvent((event) => this.onPetFigureUpdate(event)));
     connection.addMessageEvent(new PetBreedingResultEvent((event) => this.onPetBreedingResult(event)));
     connection.addMessageEvent(new PetBreedingEvent((event) => this.onPetBreedingEvent(event)));
@@ -24,7 +24,7 @@ var RoomUsersHandler = class extends BaseHandler {
     connection.addMessageEvent(new ConfirmBreedingResultEvent((event) => this.onBotError(event)));
     connection.addMessageEvent(new NestBreedingSuccessEvent((event) => this.onFriendRequest(event)));
     connection.addMessageEvent(new BotErrorEvent((event) => this.onRoomUserNewFriendRequest(event)));
-    connection.addMessageEvent(new NewFriendRequestEvent((r) => this._r641883411516b0(r)));
+    connection.addMessageEvent(new NewFriendRequestEvent((event) => this._r641883411516b0(event)));
     connection.addMessageEvent(new DanceMessageEvent((event) => this.onDance(event)));
     connection.addMessageEvent(
       new FavoriteMembershipUpdateMessageEvent((event) => this.onFavoriteMembershipUpdate(event)),
@@ -70,8 +70,8 @@ var RoomUsersHandler = class extends BaseHandler {
     let parser = messageEvent.getParser();
     let session = this.getSession();
     if (parser == null || session == null) return;
-    let a = false;
-    let s = [];
+    let hasShakingUser = false;
+    let newUserData = [];
     for (let i = 0; i < parser.getUserCount(); i++) {
       let user = parser.getUser(i);
       if (user == null) continue;
@@ -102,18 +102,18 @@ var RoomUsersHandler = class extends BaseHandler {
       userData.botSkills = user.botSkills ?? [];
       userData.isModerator = user.isModerator;
       if (user.userType === 4 && user.ownerId === -1 && user.name === "Macklebee") {
-        a = true;
+        hasShakingUser = true;
       }
       if (session.userDataManager.getUserData(user.roomIndex) == null) {
-        s.push(userData);
+        newUserData.push(userData);
       }
       session.userDataManager.setUserData(userData);
     }
-    if (a) {
+    if (hasShakingUser) {
       RoomShakingEffect.init(250, 5e3);
       RoomShakingEffect.turnVisualizationOn();
     }
-    this.dispatch(new RoomSessionUserDataUpdateEvent(session, s));
+    this.dispatch(new RoomSessionUserDataUpdateEvent(session, newUserData));
   }
   onBlockUserUpdate(blockUserUpdateMessageEvent) {
     let session = this.getSession();
@@ -318,63 +318,63 @@ var RoomUsersHandler = class extends BaseHandler {
       );
     }
   }
-  _r7c0e070eb7f25e(e) {
-    let parser = e.getParser();
+  _r7c0e070eb7f25e(event) {
+    let parser = event.getParser();
     let session = this.getSession();
     if (parser == null || session == null) return;
-    let a = null;
+    let errorType = null;
     switch (parser.errorCode) {
       case 0:
-        a = RoomSessionErrorMessageEvent.PETS_FORBIDDEN_IN_HOTEL;
+        errorType = RoomSessionErrorMessageEvent.PETS_FORBIDDEN_IN_HOTEL;
         break;
       case 1:
-        a = RoomSessionErrorMessageEvent.PETS_FORBIDDEN_IN_FLAT;
+        errorType = RoomSessionErrorMessageEvent.PETS_FORBIDDEN_IN_FLAT;
         break;
       case 2:
-        a = RoomSessionErrorMessageEvent.MAX_NUMBER_OF_PETS;
+        errorType = RoomSessionErrorMessageEvent.MAX_NUMBER_OF_PETS;
         break;
       case 3:
-        a = RoomSessionErrorMessageEvent.NO_FREE_TILES_FOR_PET;
+        errorType = RoomSessionErrorMessageEvent.NO_FREE_TILES_FOR_PET;
         break;
       case 4:
-        a = RoomSessionErrorMessageEvent.SELECTED_TILE_NOT_FREE_FOR_PET;
+        errorType = RoomSessionErrorMessageEvent.SELECTED_TILE_NOT_FREE_FOR_PET;
         break;
       case 5:
-        a = RoomSessionErrorMessageEvent.MAX_NUMBER_OF_OWN_PETS;
+        errorType = RoomSessionErrorMessageEvent.MAX_NUMBER_OF_OWN_PETS;
         break;
     }
-    if (a != null) {
-      this.dispatch(new RoomSessionErrorMessageEvent(a, session));
+    if (errorType != null) {
+      this.dispatch(new RoomSessionErrorMessageEvent(errorType, session));
     }
   }
   onRoomUserNewFriendRequest(event) {
     let parser = event.getParser();
     let session = this.getSession();
     if (parser == null || session == null) return;
-    let a = null;
+    let errorType = null;
     switch (parser.errorCode) {
       case 0:
-        a = RoomSessionErrorMessageEvent.BOTS_FORBIDDEN_IN_HOTEL;
+        errorType = RoomSessionErrorMessageEvent.BOTS_FORBIDDEN_IN_HOTEL;
         break;
       case 1:
-        a = RoomSessionErrorMessageEvent.BOTS_FORBIDDEN_IN_FLAT;
+        errorType = RoomSessionErrorMessageEvent.BOTS_FORBIDDEN_IN_FLAT;
         break;
       case 2:
-        a = RoomSessionErrorMessageEvent.BOT_LIMIT_REACHED;
+        errorType = RoomSessionErrorMessageEvent.BOT_LIMIT_REACHED;
         break;
       case 3:
-        a = RoomSessionErrorMessageEvent.SELECTED_TILE_NOT_FREE_FOR_BOT;
+        errorType = RoomSessionErrorMessageEvent.SELECTED_TILE_NOT_FREE_FOR_BOT;
         break;
       case 4:
-        a = RoomSessionErrorMessageEvent.BOT_NAME_NOT_ACCEPTED;
+        errorType = RoomSessionErrorMessageEvent.BOT_NAME_NOT_ACCEPTED;
         break;
     }
-    if (a != null) {
-      this.dispatch(new RoomSessionErrorMessageEvent(a, session));
+    if (errorType != null) {
+      this.dispatch(new RoomSessionErrorMessageEvent(errorType, session));
     }
   }
-  _r641883411516b0(e) {
-    let parser = e.getParser();
+  _r641883411516b0(event) {
+    let parser = event.getParser();
     let session = this.getSession();
     let req = parser?.req;
     if (session != null && req != null) {

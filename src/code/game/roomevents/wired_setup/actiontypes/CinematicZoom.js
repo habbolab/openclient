@@ -13,14 +13,23 @@ var CinematicZoom = class extends DefaultActionType {
   advancedAlwaysVisible() {
     return true;
   }
-  userSelectionTitle(e) {
+  userSelectionTitle(selectionIndex) {
     return "wiredfurni.params.cinematic.viewers";
   }
-  buildInputs(e, t, r) {
-    this._duration = e.createNamedNumberInput(new NumberInputParam(800, 0, 2e4), this.l("cinematic.duration"));
-    this._zoom = e.createNamedNumberInput(new NumberInputParam(200, 50, 1600, 45, 2), this.l("cinematic.zoom"));
-    r.addElements(
-      e.createSection(this.l("cinematic.camera"), e.createSimpleListView(true, [this._duration, this._zoom])),
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._duration = presetManager.createNamedNumberInput(
+      new NumberInputParam(800, 0, 2e4),
+      this.l("cinematic.duration"),
+    );
+    this._zoom = presetManager.createNamedNumberInput(
+      new NumberInputParam(200, 50, 1600, 45, 2),
+      this.l("cinematic.zoom"),
+    );
+    wiredUIBuilder.addElements(
+      presetManager.createSection(
+        this.l("cinematic.camera"),
+        presetManager.createSimpleListView(true, [this._duration, this._zoom]),
+      ),
     );
   }
   onEditStart(event) {

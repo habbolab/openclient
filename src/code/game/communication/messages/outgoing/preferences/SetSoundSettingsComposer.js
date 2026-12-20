@@ -3,8 +3,8 @@ var SetSoundSettingsComposer = class {
     __name(this, "SetSoundSettingsComposer");
   }
   _array = [];
-  constructor(e, t, r, a = -1) {
-    this._array.push(r, t, e);
+  constructor(traxVolume, furniVolume, genericVolume, a = -1) {
+    this._array.push(genericVolume, furniVolume, traxVolume);
     if (a >= 0) {
       this._array.push(a);
     }

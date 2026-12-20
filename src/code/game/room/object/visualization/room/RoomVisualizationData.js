@@ -43,16 +43,16 @@ var RoomVisualizationData = class {
     this._floorRasterizer?.clearCache();
     this._landscapeRasterizer?.clearCache();
   }
-  initialize(e) {
+  initialize(xml) {
     this.reset();
-    if (e == null) return false;
-    this.initializeSection(e, "wallData", this._wallRasterizer);
-    this.initializeSection(e, "floorData", this._floorRasterizer);
-    this.initializeSection(e, "wallAdData", this._wallAdRasterizr);
-    this.initializeSection(e, "landscapeData", this._landscapeRasterizer);
-    let t = e.child("maskData");
-    if (t.length() > 0) {
-      this._maskManager?.initialize(t.toArray()[0]);
+    if (xml == null) return false;
+    this.initializeSection(xml, "wallData", this._wallRasterizer);
+    this.initializeSection(xml, "floorData", this._floorRasterizer);
+    this.initializeSection(xml, "wallAdData", this._wallAdRasterizr);
+    this.initializeSection(xml, "landscapeData", this._landscapeRasterizer);
+    let maskDataXml = xml.child("maskData");
+    if (maskDataXml.length() > 0) {
+      this._maskManager?.initialize(maskDataXml.toArray()[0]);
     }
     return true;
   }
@@ -67,10 +67,10 @@ var RoomVisualizationData = class {
     }
   }
   reset() {}
-  initializeSection(e, t, r) {
-    let a = e.child(t);
-    if (a.length() > 0) {
-      r?.initialize(a.toArray()[0]);
+  initializeSection(xml, childName, rasterizer) {
+    let section = xml.child(childName);
+    if (section.length() > 0) {
+      rasterizer?.initialize(section.toArray()[0]);
     }
   }
 };

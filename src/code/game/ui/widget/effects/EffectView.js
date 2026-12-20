@@ -36,14 +36,14 @@ var EffectView = class EffectView {
   get window() {
     return this._window;
   }
-  onUpdate = __name((e = null) => {
+  onUpdate = __name((event = null) => {
     if (this._bar == null || this._effect == null) {
       this._timer?.stop();
       return;
     }
     if (this._effect.isActive) {
-      let t = this._effect.secondsLeft / Number(this._effect.duration);
-      this._bar.width = t * this._maxWidth;
+      let secondsRatio = this._effect.secondsLeft / Number(this._effect.duration);
+      this._bar.width = secondsRatio * this._maxWidth;
     } else {
       this._bar.width = 0;
       this._timer?.stop();
@@ -62,29 +62,32 @@ var EffectView = class EffectView {
       this._timeLeft.caption = "${widgets.memenu.effects.activate}";
       return;
     }
-    let e;
+    let text;
     if (this._effect.secondsLeft > 3600 * 24) {
       this._timeLeft.caption = "${widgets.memenu.effects.active.daysleft}";
-      e = this._timeLeft.text;
-      let t = Math.floor(this._effect.secondsLeft / (3600 * 24));
-      e = e.replace("%days_left%", String(t));
+      text = this._timeLeft.text;
+      let daysLeft = Math.floor(this._effect.secondsLeft / (3600 * 24));
+      text = text.replace("%days_left%", String(daysLeft));
     } else {
       this._timeLeft.caption = "${widgets.memenu.effects.active.timeleft}";
-      e = this._timeLeft.text;
+      text = this._timeLeft.text;
       let secondsLeft = this._effect.secondsLeft;
-      let r = Math.floor(secondsLeft / 3600);
-      let a = Math.floor(secondsLeft / 60) % 60;
-      let s = secondsLeft % 60;
-      let o = r < 10 ? "0" : "";
-      let d = a < 10 ? "0" : "";
-      let c = s < 10 ? "0" : "";
-      if (r > 0) {
-        e = e.replace("%time_left%", `${o}${r}:${d}${a}:${c}${s}`);
+      let hours = Math.floor(secondsLeft / 3600);
+      let minutes = Math.floor(secondsLeft / 60) % 60;
+      let seconds = secondsLeft % 60;
+      let hoursPadding = hours < 10 ? "0" : "";
+      let minutesPadding = minutes < 10 ? "0" : "";
+      let secondsPadding = seconds < 10 ? "0" : "";
+      if (hours > 0) {
+        text = text.replace(
+          "%time_left%",
+          `${hoursPadding}${hours}:${minutesPadding}${minutes}:${secondsPadding}${seconds}`,
+        );
       } else {
-        e = e.replace("%time_left%", `${d}${a}:${c}${s}`);
+        text = text.replace("%time_left%", `${minutesPadding}${minutes}:${secondsPadding}${seconds}`);
       }
     }
-    this._timeLeft.text = e;
+    this._timeLeft.text = text;
   }
   update() {
     if (
@@ -105,20 +108,20 @@ var EffectView = class EffectView {
     this._bar = null;
     this._hilite = null;
     this._timeLeft = null;
-    let e = "";
+    let assetName = "";
     if (this._effect.isInUse) {
-      e = "memenu_effect_selected";
+      assetName = "memenu_effect_selected";
     } else {
       if (this._effect.isActive) {
-        e = "memenu_effect_unselected";
+        assetName = "memenu_effect_unselected";
       } else {
-        e = "memenu_effect_inactive";
+        assetName = "memenu_effect_inactive";
       }
     }
-    let assetByName = this._widget.assets?.getAssetByName(e);
-    let r = this._widget.windowManager?.buildFromXML(assetByName?.content);
-    if (r == null) return;
-    this._window.addChild(r);
+    let assetByName = this._widget.assets?.getAssetByName(assetName);
+    let effectWindow = this._widget.windowManager?.buildFromXML(assetByName?.content);
+    if (effectWindow == null) return;
+    this._window.addChild(effectWindow);
     let childByName = this._window.findChildByName("effect_name");
     if (childByName != null) {
       childByName.caption = "${fx_" + this._effect.type + "}";
@@ -131,13 +134,13 @@ var EffectView = class EffectView {
     if (this._effect.amountInInventory < 2 && childByName3 != null) {
       childByName3.visible = false;
     }
-    if (e === "memenu_effect_inactive") {
+    if (assetName === "memenu_effect_inactive") {
       this._window.findChildByName("activate_effect")?.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);
     } else {
-      r.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);
+      effectWindow.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);
       if (this._effect.isActive) {
-        r.addEventListener(WindowMouseEvent.OVER, this.onMouseEvent);
-        r.addEventListener(WindowMouseEvent.OUT, this.onMouseEvent);
+        effectWindow.addEventListener(WindowMouseEvent.OVER, this.onMouseEvent);
+        effectWindow.addEventListener(WindowMouseEvent.OUT, this.onMouseEvent);
       }
       this.setElementImage("effect_hilite", this._effect.isInUse ? "memenu_fx_pause" : "memenu_fx_play");
       this._hilite = this._window.findChildByName("effect_hilite");
@@ -155,20 +158,20 @@ var EffectView = class EffectView {
     if (this._effect.icon != null) {
       this.setElementBitmap("effect_icon", this._effect.icon);
     }
-    this._window.rectangle = r.rectangle;
+    this._window.rectangle = effectWindow.rectangle;
   }
-  setElementBitmap(e, bitmapData) {
+  setElementBitmap(elementName, bitmapData) {
     if (this._window == null) return;
-    let childByName = this._window.findChildByName(e);
+    let childByName = this._window.findChildByName(elementName);
     if (childByName != null) {
       childByName.bitmap?.dispose();
       childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 0);
       childByName.bitmap.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(0, 0));
     }
   }
-  onMouseEvent = __name((e) => {
+  onMouseEvent = __name((event) => {
     if (!(this._effect == null || this._widget == null))
-      switch (e.type) {
+      switch (event.type) {
         case WindowMouseEvent.OVER:
           if (this._hilite != null) {
             this._hilite.visible = true;
@@ -184,11 +187,11 @@ var EffectView = class EffectView {
           break;
       }
   }, "onMouseEvent");
-  setElementImage(e, t) {
+  setElementImage(elementName, assetName) {
     if (this._widget == null) return;
-    let content = this._widget.assets?.getAssetByName(t)?.content;
+    let content = this._widget.assets?.getAssetByName(assetName)?.content;
     if (content != null) {
-      this.setElementBitmap(e, content);
+      this.setElementBitmap(elementName, content);
     }
   }
 };

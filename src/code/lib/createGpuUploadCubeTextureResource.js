@@ -1,12 +1,12 @@
-function createGpuUploadCubeTextureResource(i) {
+function createGpuUploadCubeTextureResource(uploaders) {
   return {
     type: "cube",
-    upload(e, t, r) {
-      let faces = e.faces;
-      for (let s = 0; s < gpuCubeFaceOrder.length; s++) {
-        let o = gpuCubeFaceOrder[s];
-        let d = faces[o];
-        (i[d.uploadMethodId] || i.image).upload(d, t, r, s);
+    upload(source, gpuTexture, gpu) {
+      let faces = source.faces;
+      for (let faceIndex = 0; faceIndex < gpuCubeFaceOrder.length; faceIndex++) {
+        let faceName = gpuCubeFaceOrder[faceIndex];
+        let face = faces[faceName];
+        (uploaders[face.uploadMethodId] || uploaders.image).upload(face, gpuTexture, gpu, faceIndex);
       }
     },
   };

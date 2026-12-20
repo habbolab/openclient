@@ -7,26 +7,26 @@ function readRendererPreference() {
   }
 }
 __name(readRendererPreference, "readRendererPreference");
-async function initializeGraphicsApplication(i, e = readRendererPreference(), t) {
-  let r = { ...i, webgl: { ...i.webgl, useBackBuffer: true } };
-  let a = [e, e === "webgl" ? "webgpu" : "webgl", "canvas"];
-  let s = [];
-  for (let d of a) {
+async function initializeGraphicsApplication(options, preferredRenderer = readRendererPreference(), reloadPage) {
+  let baseOptions = { ...options, webgl: { ...options.webgl, useBackBuffer: true } };
+  let rendererOrder = [preferredRenderer, preferredRenderer === "webgl" ? "webgpu" : "webgl", "canvas"];
+  let errors = [];
+  for (let rendererBackend of rendererOrder) {
     let applicationExport = new ApplicationExport();
     try {
-      await applicationExport.init({ ...r, preference: [d] });
+      await applicationExport.init({ ...baseOptions, preference: [rendererBackend] });
     } catch (error) {
       applicationExport.renderer?.destroy();
       applicationExport.stage.destroy({ children: true });
-      s.push(`${rendererBackendLabels[d]}: ${graphicsErrorMessage(error)}`);
+      errors.push(`${rendererBackendLabels[rendererBackend]}: ${graphicsErrorMessage(error)}`);
       continue;
     }
-    installRendererSettings(applicationExport, e, t);
+    installRendererSettings(applicationExport, preferredRenderer, reloadPage);
     return applicationExport;
   }
-  let o = await describeUnavailableRenderer(e, i);
+  let unavailableMessage = await describeUnavailableRenderer(preferredRenderer, options);
   throw new Error(
-    ["Could not initialize a graphics renderer.", ...s, o].join(`
+    ["Could not initialize a graphics renderer.", ...errors, unavailableMessage].join(`
 `),
   );
 }

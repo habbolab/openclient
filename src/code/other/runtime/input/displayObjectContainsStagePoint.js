@@ -1,13 +1,13 @@
-function displayObjectContainsStagePoint(i, e, t) {
-  let pixiContainer = i.getPixiContainer?.() ?? null;
+function displayObjectContainsStagePoint(displayObject, stageX, stageY) {
+  let pixiContainer = displayObject.getPixiContainer?.() ?? null;
   if (pixiContainer == null) return false;
   let hitArea = pixiContainer.hitArea;
   if (hitArea?.contains != null) {
-    let f = i.globalToLocal?.bind(i);
-    if (f == null) return false;
-    let l = f(new FlashPoint(e, t));
-    if (hitArea.contains(l.x, l.y)) return true;
-    if ((i.getDisplayChildren?.().length ?? 0) === 0 || i.mouseChildren === false) return false;
+    let hitAreaGlobalToLocal = displayObject.globalToLocal?.bind(displayObject);
+    if (hitAreaGlobalToLocal == null) return false;
+    let hitAreaPoint = hitAreaGlobalToLocal(new FlashPoint(stageX, stageY));
+    if (hitArea.contains(hitAreaPoint.x, hitAreaPoint.y)) return true;
+    if ((displayObject.getDisplayChildren?.().length ?? 0) === 0 || displayObject.mouseChildren === false) return false;
   }
   let bounds = pixiContainer.getBounds?.();
   if (
@@ -17,16 +17,18 @@ function displayObjectContainsStagePoint(i, e, t) {
     Number.isFinite(bounds.width) &&
     Number.isFinite(bounds.height)
   )
-    return e >= bounds.x && t >= bounds.y && e < bounds.x + bounds.width && t < bounds.y + bounds.height;
-  let o = i.globalToLocal?.bind(i);
-  if (o == null) return false;
-  let d = o(new FlashPoint(e, t));
+    return (
+      stageX >= bounds.x && stageY >= bounds.y && stageX < bounds.x + bounds.width && stageY < bounds.y + bounds.height
+    );
+  let globalToLocal = displayObject.globalToLocal?.bind(displayObject);
+  if (globalToLocal == null) return false;
+  let localPoint = globalToLocal(new FlashPoint(stageX, stageY));
   let localBounds = pixiContainer.getLocalBounds?.();
   return localBounds == null
     ? false
-    : d.x >= localBounds.x &&
-        d.y >= localBounds.y &&
-        d.x < localBounds.x + localBounds.width &&
-        d.y < localBounds.y + localBounds.height;
+    : localPoint.x >= localBounds.x &&
+        localPoint.y >= localBounds.y &&
+        localPoint.x < localBounds.x + localBounds.width &&
+        localPoint.y < localBounds.y + localBounds.height;
 }
 __name(displayObjectContainsStagePoint, "displayObjectContainsStagePoint");

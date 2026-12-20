@@ -41,7 +41,15 @@ var ConfirmPetBreedingView = class ConfirmPetBreedingView {
       this._pendingImageRequests.dispose();
     }
   }
-  open(requestRoomObjectId, targetRoomObjectId, stuffId, rarityCategories, resultPetTypeId, o, d) {
+  open(
+    requestRoomObjectId,
+    targetRoomObjectId,
+    stuffId,
+    rarityCategories,
+    resultPetTypeId,
+    requestPetLevel,
+    targetPetLevel,
+  ) {
     this._requestRoomObjectId = requestRoomObjectId;
     this._targetRoomObjectId = targetRoomObjectId;
     this._stuffId = stuffId;
@@ -52,22 +60,22 @@ var ConfirmPetBreedingView = class ConfirmPetBreedingView {
     let userDataByIndex2 =
       this._widget.handler?.roomSession?.userDataManager.getUserDataByIndex(targetRoomObjectId) ?? null;
     if (!(userDataByIndex == null || userDataByIndex2 == null)) {
-      userDataByIndex.petLevel = o;
-      userDataByIndex2.petLevel = d;
+      userDataByIndex.petLevel = requestPetLevel;
+      userDataByIndex2.petLevel = targetPetLevel;
       this.setWindowContent(userDataByIndex, userDataByIndex2);
       if (this._window != null) {
         this._window.visible = true;
       }
     }
   }
-  imageReady(e, bitmapData) {
+  imageReady(imageId, bitmapData) {
     if (this.disposed) return;
-    let value = this._pendingImageRequests.getValue(e);
+    let value = this._pendingImageRequests.getValue(imageId);
     if (value != null) {
       this.updatePreviewImage(bitmapData, value);
     }
   }
-  imageFailed(e) {}
+  imageFailed(imageId) {}
   close() {
     if (this._window != null) {
       this._window.visible = false;
@@ -87,15 +95,27 @@ var ConfirmPetBreedingView = class ConfirmPetBreedingView {
     this.enableElement(ConfirmPetBreedingView.ELEM_DESCRIPTION, false, true);
     this.enableElement(ConfirmPetBreedingView.ELEM_SAVE_BUTTON, false, true);
   }
-  setWindowContent(e, t) {
-    this._widget.localization?.registerParameter("breedpets.widget.title", "name", e.name);
-    this._widget.localization?.registerParameter("breedpets.widget.pet1.name", "name", e.name);
-    this._widget.localization?.registerParameter("breedpets.widget.pet2.name", "name", t.name);
-    this._widget.localization?.registerParameter("breedpets.widget.pet1.description", "name", e.ownerName);
-    this._widget.localization?.registerParameter("breedpets.widget.pet2.description", "name", t.ownerName);
-    this._widget.localization?.registerParameter("breedpets.widget.pet1.level", "level", e.petLevel.toString());
-    this._widget.localization?.registerParameter("breedpets.widget.pet2.level", "level", t.petLevel.toString());
-    this._widget.localization?.registerParameter("breedpets.widget.request", "name", t.ownerName);
+  setWindowContent(requestUserData, targetUserData) {
+    this._widget.localization?.registerParameter("breedpets.widget.title", "name", requestUserData.name);
+    this._widget.localization?.registerParameter("breedpets.widget.pet1.name", "name", requestUserData.name);
+    this._widget.localization?.registerParameter("breedpets.widget.pet2.name", "name", targetUserData.name);
+    this._widget.localization?.registerParameter(
+      "breedpets.widget.pet1.description",
+      "name",
+      requestUserData.ownerName,
+    );
+    this._widget.localization?.registerParameter("breedpets.widget.pet2.description", "name", targetUserData.ownerName);
+    this._widget.localization?.registerParameter(
+      "breedpets.widget.pet1.level",
+      "level",
+      requestUserData.petLevel.toString(),
+    );
+    this._widget.localization?.registerParameter(
+      "breedpets.widget.pet2.level",
+      "level",
+      targetUserData.petLevel.toString(),
+    );
+    this._widget.localization?.registerParameter("breedpets.widget.request", "name", targetUserData.ownerName);
     if (this._window == null) {
       let content = this._widget.assets?.getAssetByName("confirm_pet_breeding_xml")?.content ?? null;
       this._window = content != null ? this._widget.windowManager?.buildFromXML(content) : null;
@@ -107,47 +127,47 @@ var ConfirmPetBreedingView = class ConfirmPetBreedingView {
     this.addClickListener(ConfirmPetBreedingView.ELEM_SAVE_BUTTON);
     this.addClickListener(ConfirmPetBreedingView.ELEM_CANCEL_BUTTON);
     this.enable();
-    let r = this.resolvePreviewImage(e.figure, "preview_image");
-    this.updatePreviewImage(r ?? new BitmapData(10, 10), "preview_image");
-    let a = this.resolvePreviewImage(t.figure, "preview_image2");
-    this.updatePreviewImage(a ?? new BitmapData(10, 10), "preview_image2");
+    let requestPreviewImage = this.resolvePreviewImage(requestUserData.figure, "preview_image");
+    this.updatePreviewImage(requestPreviewImage ?? new BitmapData(10, 10), "preview_image");
+    let targetPreviewImage = this.resolvePreviewImage(targetUserData.figure, "preview_image2");
+    this.updatePreviewImage(targetPreviewImage ?? new BitmapData(10, 10), "preview_image2");
     let content = this._widget.assets?.getAssetByName("pet_breeding_pet_preview_xml")?.content ?? null;
-    let o = content != null ? this._widget.windowManager?.buildFromXML(content) : null;
-    let d = 1;
-    for (let f of this._rarityCategories) {
+    let previewTemplate = content != null ? this._widget.windowManager?.buildFromXML(content) : null;
+    let rarityCategoryIndex = 1;
+    for (let rarityCategory of this._rarityCategories) {
       this._widget.localization?.registerParameter(
-        `breedpets.confirmation.widget.raritycategory.${d}`,
+        `breedpets.confirmation.widget.raritycategory.${rarityCategoryIndex}`,
         "percent",
-        f.chance.toString(),
+        rarityCategory.chance.toString(),
       );
-      let childByName = this._window.findChildByName(`breeds${d}`);
+      let childByName = this._window.findChildByName(`breeds${rarityCategoryIndex}`);
       childByName?.removeListItems();
-      for (let b of f.breeds) {
-        if (childByName == null || o == null) continue;
-        let petFigureData = new PetFigureData([this._resultPetTypeId, b].join(" "));
-        let u = o.clone();
-        if (u == null) continue;
-        u.name = `breed.${b}`;
-        u.bitmap = new BitmapData(u.width, u.height, true, 16777215);
-        childByName.addListItem(u);
-        let p = this.resolvePreviewImage(petFigureData.figureString, u.name, 64);
-        this.updatePreviewImage(p ?? new BitmapData(25, 25, true, 16777215), u.name);
+      for (let breedId of rarityCategory.breeds) {
+        if (childByName == null || previewTemplate == null) continue;
+        let petFigureData = new PetFigureData([this._resultPetTypeId, breedId].join(" "));
+        let breedPreview = previewTemplate.clone();
+        if (breedPreview == null) continue;
+        breedPreview.name = `breed.${breedId}`;
+        breedPreview.bitmap = new BitmapData(breedPreview.width, breedPreview.height, true, 16777215);
+        childByName.addListItem(breedPreview);
+        let breedImage = this.resolvePreviewImage(petFigureData.figureString, breedPreview.name, 64);
+        this.updatePreviewImage(breedImage ?? new BitmapData(25, 25, true, 16777215), breedPreview.name);
       }
-      d++;
+      rarityCategoryIndex++;
     }
     this.arrangeListItems();
     this._window.findChildByName("puppy.name.input")?.setSelection(0, 0);
     this._window.invalidate();
   }
-  resolvePreviewImage(e, t, r = 64) {
-    let petFigureData = new PetFigureData(e);
+  resolvePreviewImage(figure, elementName, size = 64) {
+    let petFigureData = new PetFigureData(figure);
     let petImage =
       this._widget.handler?.roomEngine?.getPetImage(
         petFigureData.typeId,
         petFigureData.paletteId,
         petFigureData.color,
         new Vector3d(90),
-        r,
+        size,
         this,
         true,
         0,
@@ -155,7 +175,7 @@ var ConfirmPetBreedingView = class ConfirmPetBreedingView {
         "std",
       ) ?? null;
     if (petImage != null && petImage.id > 0) {
-      this._pendingImageRequests.add(petImage.id, t);
+      this._pendingImageRequests.add(petImage.id, elementName);
     }
     return petImage?.data ?? null;
   }
@@ -167,12 +187,12 @@ var ConfirmPetBreedingView = class ConfirmPetBreedingView {
     this.arrangeListItem(ConfirmPetBreedingView.ELEM_LIST);
     this._window?.resizeToFitContent();
   }
-  arrangeListItem(e) {
-    this._window?.findChildByName(e)?.arrangeListItems();
+  arrangeListItem(elementName) {
+    this._window?.findChildByName(elementName)?.arrangeListItems();
   }
-  updatePreviewImage(bitmapData, t) {
+  updatePreviewImage(bitmapData, elementName) {
     if (this._window == null || bitmapData == null) return;
-    let childByName = this._window.findChildByName(t);
+    let childByName = this._window.findChildByName(elementName);
     if (childByName == null) return;
     childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 16777215);
     let flashPoint = new FlashPoint(
@@ -181,22 +201,22 @@ var ConfirmPetBreedingView = class ConfirmPetBreedingView {
     );
     childByName.bitmap.copyPixels(bitmapData, bitmapData.rect, flashPoint, null, null, true);
   }
-  addClickListener(e) {
-    this._window?.findChildByName(e)?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
+  addClickListener(elementName) {
+    this._window?.findChildByName(elementName)?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
   }
-  enableElement(e, t, r) {
-    let childByName = this._window?.findChildByName(e);
+  enableElement(elementName, enabled, visible) {
+    let childByName = this._window?.findChildByName(elementName);
     if (childByName != null) {
-      childByName.visible = r;
-      if (t) {
+      childByName.visible = visible;
+      if (enabled) {
         childByName.enable();
       } else {
         childByName.disable();
       }
     }
   }
-  onMouseClick = __name((e) => {
-    switch (e.target?.name) {
+  onMouseClick = __name((event) => {
+    switch (event.target?.name) {
       case ConfirmPetBreedingView.ELEM_CLOSE_BUTTON:
       case ConfirmPetBreedingView.ELEM_CANCEL_BUTTON:
         this._widget.cancelPetBreeding(this._stuffId);

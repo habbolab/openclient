@@ -6,11 +6,11 @@ var GetMarketplaceItemStatsComposer = class {
   static FURNITYPE_WALL = 2;
   static CATEGORY_UNIQUE_LIMITED = 3;
   _array = [];
-  constructor(e, t, r = null) {
-    this._array.push(e);
-    this._array.push(t);
-    if (r != null && r.length > 0) {
-      this._array.push(r);
+  constructor(category, furniId, extraData = null) {
+    this._array.push(category);
+    this._array.push(furniId);
+    if (extraData != null && extraData.length > 0) {
+      this._array.push(extraData);
     }
   }
   getMessageArray() {

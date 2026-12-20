@@ -18,13 +18,13 @@ var AvatarEffectSelector = class {
   get caption() {
     return "Effect Selector";
   }
-  set visible(e) {
-    if (this._window == null && e) {
+  set visible(visible) {
+    if (this._window == null && visible) {
       this.createWindow();
     }
     if (this._window != null) {
-      this._window.visible = e;
-      if (e) {
+      this._window.visible = visible;
+      if (visible) {
         this._window.activate();
       } else {
         this._window.dispose();
@@ -57,30 +57,30 @@ var AvatarEffectSelector = class {
     if (childByName == null || this._avatarRenderManager == null) return;
     let animationManager = this._avatarRenderManager.getAnimationManager();
     if (animationManager == null) return;
-    let a = childByName.getListItemAt(0);
-    if (a == null) return;
-    let s = 0;
-    for (let o of animationManager.animations?.keys() ?? [])
-      if (o.substring(0, 3) === "fx.") {
-        s = Math.max(s, Number(o.substring(3)));
+    let listItem = childByName.getListItemAt(0);
+    if (listItem == null) return;
+    let maxEffectId = 0;
+    for (let animationName of animationManager.animations?.keys() ?? [])
+      if (animationName.substring(0, 3) === "fx.") {
+        maxEffectId = Math.max(maxEffectId, Number(animationName.substring(3)));
       }
-    for (let i = 1; i <= s; i++) {
-      let d = a.clone();
-      d.name = String(i);
-      let c = animationManager.animations?.get(`fx.${i}`) ?? null;
-      d.caption = c == null ? "Empty effect" : `${c.toString()} (${i})`;
-      d.addEventListener(WindowMouseEvent.CLICK, this.onEffectListItemClick);
-      childByName.addListItem(d);
+    for (let i = 1; i <= maxEffectId; i++) {
+      let item = listItem.clone();
+      item.name = String(i);
+      let animation = animationManager.animations?.get(`fx.${i}`) ?? null;
+      item.caption = animation == null ? "Empty effect" : `${animation.toString()} (${i})`;
+      item.addEventListener(WindowMouseEvent.CLICK, this.onEffectListItemClick);
+      childByName.addListItem(item);
     }
   }
-  onClose = __name((e) => {
+  onClose = __name((event) => {
     this.visible = false;
   }, "onClose");
-  onEffectListItemClick = __name((e) => {
-    let target = e.target;
-    let r = Number(target?.name ?? 0);
-    if (r > 0) {
-      this._roomEngine?.setAvatarEffect(r);
+  onEffectListItemClick = __name((event) => {
+    let target = event.target;
+    let effectId = Number(target?.name ?? 0);
+    if (effectId > 0) {
+      this._roomEngine?.setAvatarEffect(effectId);
     }
   }, "onEffectListItemClick");
 };

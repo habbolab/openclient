@@ -1,8 +1,8 @@
-function addProgramDefines(i, e, t) {
-  return e
-    ? i
-    : t
-      ? ((i = i.replace("out vec4 finalColor;", "")),
+function addProgramDefines(source, isWebGl2, isFragment) {
+  return isWebGl2
+    ? source
+    : isFragment
+      ? ((source = source.replace("out vec4 finalColor;", "")),
         `
 
         #ifdef GL_ES // This checks if it is WebGL1
@@ -10,7 +10,7 @@ function addProgramDefines(i, e, t) {
         #define finalColor gl_FragColor
         #define texture texture2D
         #endif
-        ${i}
+        ${source}
         `)
       : `
 
@@ -18,7 +18,7 @@ function addProgramDefines(i, e, t) {
         #define in attribute
         #define out varying
         #endif
-        ${i}
+        ${source}
         `;
 }
 var initAddProgramDefines = __esm(() => {

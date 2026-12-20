@@ -1,46 +1,47 @@
-function getLocalBounds(i, e, t) {
-  e.clear();
-  if (!t) {
-    t = Matrix.IDENTITY;
+function getLocalBounds(container, bounds, relativeMatrix) {
+  bounds.clear();
+  if (!relativeMatrix) {
+    relativeMatrix = Matrix.IDENTITY;
   }
-  collectLocalBounds(i, e, t, i, true);
-  if (!e.isValid) {
-    e.set(0, 0, 0, 0);
+  collectLocalBounds(container, bounds, relativeMatrix, container, true);
+  if (!bounds.isValid) {
+    bounds.set(0, 0, 0, 0);
   }
-  return e;
+  return bounds;
 }
-function collectLocalBounds(i, e, t, r, a) {
-  let s;
-  if (a) {
-    s = matrixPool.get();
-    s = t.copyTo(s);
+function collectLocalBounds(i, bounds, parentTransform, rootContainer, isRoot) {
+  let relativeTransform;
+  if (isRoot) {
+    relativeTransform = matrixPool.get();
+    relativeTransform = parentTransform.copyTo(relativeTransform);
   } else {
     if (!i.visible || !i.measurable) return;
     i.updateLocalTransform();
     let localTransform = i.localTransform;
-    s = matrixPool.get();
-    s.appendFrom(localTransform, t);
+    relativeTransform = matrixPool.get();
+    relativeTransform.appendFrom(localTransform, parentTransform);
   }
-  let o = e;
-  let d = !!i.effects.length;
-  if (d) {
-    e = boundsPool.get().clear();
+  let parentBounds = bounds;
+  let hasEffects = !!i.effects.length;
+  if (hasEffects) {
+    bounds = boundsPool.get().clear();
   }
-  if (i.boundsArea) e.addRect(i.boundsArea, s);
+  if (i.boundsArea) bounds.addRect(i.boundsArea, relativeTransform);
   else {
     if (i.renderPipeId) {
-      e.matrix = s;
-      e.addBounds(i.bounds);
+      bounds.matrix = relativeTransform;
+      bounds.addBounds(i.bounds);
     }
     let children = i.children;
-    for (let i = 0; i < children.length; i++) collectLocalBounds(children[i], e, s, r, false);
+    for (let i = 0; i < children.length; i++)
+      collectLocalBounds(children[i], bounds, relativeTransform, rootContainer, false);
   }
-  if (d) {
-    for (let c = 0; c < i.effects.length; c++) i.effects[c].addLocalBounds?.(e, r);
-    o.addBounds(e, Matrix.IDENTITY);
-    boundsPool.return(e);
+  if (hasEffects) {
+    for (let c = 0; c < i.effects.length; c++) i.effects[c].addLocalBounds?.(bounds, rootContainer);
+    parentBounds.addBounds(bounds, Matrix.IDENTITY);
+    boundsPool.return(bounds);
   }
-  matrixPool.return(s);
+  matrixPool.return(relativeTransform);
 }
 var initGetLocalBounds = __esm(() => {
   "use strict";

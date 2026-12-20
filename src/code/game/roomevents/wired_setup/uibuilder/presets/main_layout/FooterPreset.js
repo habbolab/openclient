@@ -6,39 +6,39 @@ var FooterPreset = class extends WiredUIPreset {
   _splitter;
   _buttons;
   _saveButton;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, presetWiredStyle) {
+    super(roomEvents, presetManager, presetWiredStyle);
   }
-  setupPreset(e, t) {
+  setupPreset(onSave, onCancel) {
     this._container = this._presetManager.createLayout("vertical_list_view");
     this._splitter = this._presetManager.createSplitter();
-    this._saveButton = this._presetManager.createButton(this.loc("wiredfurni.ready"), e);
-    let button = this._presetManager.createButton(this.loc("cancel"), t);
+    this._saveButton = this._presetManager.createButton(this.loc("wiredfurni.ready"), onSave);
+    let button = this._presetManager.createButton(this.loc("cancel"), onCancel);
     this._buttons = this._presetManager.createButtonRow([this._saveButton, button]);
     this._buttons.window.x = this._presetWiredStyle.sectionLeftRightMargin;
     this._container.spacing = this._presetWiredStyle.sectionSpacing;
     this._container.addListItem(this._splitter.window);
     this._container.addListItem(this._buttons.window);
   }
-  set saveButtonDisabled(e) {
-    this._saveButton.disabled = e;
+  set saveButtonDisabled(disabled) {
+    this._saveButton.disabled = disabled;
   }
-  set saveButtonCaption(e) {
+  set saveButtonCaption(caption) {
     if (this._saveButton != null && this._saveButton.window != null) {
-      this._saveButton.window.caption = e;
+      this._saveButton.window.caption = caption;
     }
   }
   get window() {
     return this._container;
   }
-  set splitterVisible(e) {
-    this._splitter.visible = e;
+  set splitterVisible(visible) {
+    this._splitter.visible = visible;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._container.width = e;
-    this._splitter.resizeToWidth(e);
-    this._buttons.resizeToWidth(e - this._presetWiredStyle.sectionLeftRightMargin * 2);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._container.width = width;
+    this._splitter.resizeToWidth(width);
+    this._buttons.resizeToWidth(width - this._presetWiredStyle.sectionLeftRightMargin * 2);
   }
   get childPresets() {
     return [this._splitter, this._buttons];

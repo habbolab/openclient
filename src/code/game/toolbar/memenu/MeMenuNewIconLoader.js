@@ -44,33 +44,38 @@ var MeMenuNewIconLoader = class {
   get communicationManager() {
     return this.toolbar.communicationManager;
   }
-  setMeMenuToolbarIcon(e = null) {
-    let t = null;
+  setMeMenuToolbarIcon(newFigure = null) {
+    let faceBitmap = null;
     if (this.toolbar.avatarRenderManager_ != null) {
-      let r = e ?? this.toolbar.sessionDataManager?.figure ?? "";
-      if (r !== this._lastFigure) {
+      let figure = newFigure ?? this.toolbar.sessionDataManager?.figure ?? "";
+      if (figure !== this._lastFigure) {
         let gender = this.toolbar.sessionDataManager?.gender ?? "";
-        let avatarImage = this.toolbar.avatarRenderManager_.createAvatarImage(r, AvatarScaleType.LARGE, gender, this);
+        let avatarImage = this.toolbar.avatarRenderManager_.createAvatarImage(
+          figure,
+          AvatarScaleType.LARGE,
+          gender,
+          this,
+        );
         if (avatarImage != null && !avatarImage.isPlaceholder()) {
-          t = HabboFaceFocuser.focusUserFace(avatarImage, AvatarSetType.FULL, 3, 1);
+          faceBitmap = HabboFaceFocuser.focusUserFace(avatarImage, AvatarSetType.FULL, 3, 1);
           avatarImage.dispose();
         }
-        this._lastFigure = r;
+        this._lastFigure = figure;
         this._cachedFaceBitmap?.dispose();
-        this._cachedFaceBitmap = t;
-      } else t = this._cachedFaceBitmap;
+        this._cachedFaceBitmap = faceBitmap;
+      } else faceBitmap = this._cachedFaceBitmap;
     }
-    if (t != null) {
-      t = HabboFaceFocuser.cutCircleFromBitmap(t, 20);
+    if (faceBitmap != null) {
+      faceBitmap = HabboFaceFocuser.cutCircleFromBitmap(faceBitmap, 20);
     }
-    this.toolbar.setIconBitmap(HabboToolbarIconEnum.MEMENU, t);
+    this.toolbar.setIconBitmap(HabboToolbarIconEnum.MEMENU, faceBitmap);
   }
-  onUserObject = __name((e) => {
-    this.setMeMenuToolbarIcon(e.getParser().figure);
+  onUserObject = __name((event) => {
+    this.setMeMenuToolbarIcon(event.getParser().figure);
   }, "onUserObject");
-  onFigureUpdate = __name((e) => {
+  onFigureUpdate = __name((event) => {
     if (!this.disposed) {
-      this.setMeMenuToolbarIcon(e.figure);
+      this.setMeMenuToolbarIcon(event.figure);
     }
   }, "onFigureUpdate");
 };

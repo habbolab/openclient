@@ -5,13 +5,13 @@ var SliderPreset = class extends WiredUIPreset {
   _container;
   _listViewPreset;
   _slider;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e = 0, t = 1, r = 0) {
+  setupPreset(minimum = 0, maximum = 1, value = 0) {
     this._container = this._presetManager.createLayout("container_view");
     let slider = this._presetWiredStyle.createSlider();
-    this._slider = new SliderWindowControllerNew(slider, e, t, r);
+    this._slider = new SliderWindowControllerNew(slider, minimum, maximum, value);
     this._listViewPreset = this._presetManager.createSimpleListView(
       false,
       [
@@ -26,22 +26,22 @@ var SliderPreset = class extends WiredUIPreset {
     this._listViewPreset.window.x = this._presetWiredStyle.LRContainerMargin;
     this._listViewPreset.window.y = this._presetWiredStyle.LRContainerTopBottomPadding;
   }
-  set value(e) {
-    this._slider.setValue(e);
+  set value(value) {
+    this._slider.setValue(value);
   }
   get value() {
     return this._slider.getValue();
   }
-  addEventListener(e, callback) {
-    this._slider.addEventListener(e, callback);
+  addEventListener(type, callback) {
+    this._slider.addEventListener(type, callback);
   }
   get window() {
     return this._container;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._container.width = e;
-    this._listViewPreset.resizeToWidth(e - this._presetWiredStyle.LRContainerMargin * 2);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._container.width = width;
+    this._listViewPreset.resizeToWidth(width - this._presetWiredStyle.LRContainerMargin * 2);
     this._container.height =
       this._listViewPreset.window.height + 2 * this._presetWiredStyle.LRContainerTopBottomPadding;
   }

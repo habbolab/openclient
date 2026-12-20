@@ -1,30 +1,30 @@
 var FlashPoint = class FlashPoint {
-  constructor(e = 0, t = 0) {
-    this.x = e;
-    this.y = t;
+  constructor(x = 0, y = 0) {
+    this.x = x;
+    this.y = y;
   }
   static {
     __name(this, "Point");
   }
-  static distance(e, t) {
-    let r = e.x - t.x;
-    let a = e.y - t.y;
-    return Math.sqrt(r * r + a * a);
+  static distance(point1, point2) {
+    let deltaX = point1.x - point2.x;
+    let deltaY = point1.y - point2.y;
+    return Math.sqrt(deltaX * deltaX + deltaY * deltaY);
   }
-  static interpolate(e, t, r) {
-    return new FlashPoint(t.x + (e.x - t.x) * r, t.y + (e.y - t.y) * r);
+  static interpolate(point1, point2, fraction) {
+    return new FlashPoint(point2.x + (point1.x - point2.x) * fraction, point2.y + (point1.y - point2.y) * fraction);
   }
   clone() {
     return new FlashPoint(this.x, this.y);
   }
-  add(e) {
-    return new FlashPoint(this.x + e.x, this.y + e.y);
+  add(other) {
+    return new FlashPoint(this.x + other.x, this.y + other.y);
   }
-  subtract(e) {
-    return new FlashPoint(this.x - e.x, this.y - e.y);
+  subtract(other) {
+    return new FlashPoint(this.x - other.x, this.y - other.y);
   }
-  offset(e, t) {
-    this.x += e;
-    this.y += t;
+  offset(deltaX, deltaY) {
+    this.x += deltaX;
+    this.y += deltaY;
   }
 };

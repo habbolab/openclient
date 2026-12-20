@@ -24,42 +24,50 @@ var RoomEventInfoCtrl = class RoomEventInfoCtrl {
   refresh() {
     let extensionView = this._navigator?.toolbar?.extensionView;
     if (!this._navigator || !extensionView || !this.enabled) return;
-    let t = this._navigator.data.roomEventData != null;
+    let hasEvent = this._navigator.data.roomEventData != null;
     let currentRoomId = this._navigator.data.currentRoomId;
     let session = this._navigator.roomSessionManager.getSession(currentRoomId);
     if (session == null) return;
     let currentRoomOwner = this._navigator.data.currentRoomOwner;
     let roomControllerLevel = session.roomControllerLevel;
-    let d =
+    let canModifyEvent =
       currentRoomOwner ||
       this._navigator.data.eventMod ||
       roomControllerLevel === RoomControllerLevelEnum.ROOM_CONTROLLER;
-    let c = d || roomControllerLevel === RoomControllerLevelEnum.GUILD_ADMIN;
-    if (!t && !c) {
+    let canCreateEvent = canModifyEvent || roomControllerLevel === RoomControllerLevelEnum.GUILD_ADMIN;
+    if (!hasEvent && !canCreateEvent) {
       this.detachExtension();
       return;
     }
     this.prepareWindow();
     if (this._window == null) return;
-    let f = this._expanded && t && currentRoomOwner;
-    this._window.findChildByName("event_bg_owner").visible = f;
-    let l = this._expanded && t && !currentRoomOwner;
-    this._window.findChildByName("event_bg_visitor").visible = l;
-    let b = !this._expanded || !t;
-    this._window.findChildByName("event_bg_contracted").visible = b;
-    let _ = this._expanded && t && d;
-    this._window.findChildByName("modify_link_region").visible = _;
-    this._window.findChildByName("extend_event_region").visible = _ && this.canExtend();
-    let u = !t && c;
-    this._window.findChildByName("get_event").visible = u;
+    let showOwnerBackground = this._expanded && hasEvent && currentRoomOwner;
+    this._window.findChildByName("event_bg_owner").visible = showOwnerBackground;
+    let showVisitorBackground = this._expanded && hasEvent && !currentRoomOwner;
+    this._window.findChildByName("event_bg_visitor").visible = showVisitorBackground;
+    let showContractedBackground = !this._expanded || !hasEvent;
+    this._window.findChildByName("event_bg_contracted").visible = showContractedBackground;
+    let showModifyRegions = this._expanded && hasEvent && canModifyEvent;
+    this._window.findChildByName("modify_link_region").visible = showModifyRegions;
+    this._window.findChildByName("extend_event_region").visible = showModifyRegions && this.canExtend();
+    let showGetEvent = !hasEvent && canCreateEvent;
+    this._window.findChildByName("get_event").visible = showGetEvent;
     this._window.findChildByName("create_link").visible = false;
-    let p = this._expanded && t && !d;
-    this._window.findChildByName("in_progress_txt").visible = p;
-    let m = this._expanded && t;
-    this._window.findChildByName("desc_txt").visible = m;
-    this._window.findChildByName("header_txt").visible = t;
-    this._window.visible = (t && (f || l || b || _ || p || m)) || u;
-    if (t) {
+    let showInProgress = this._expanded && hasEvent && !canModifyEvent;
+    this._window.findChildByName("in_progress_txt").visible = showInProgress;
+    let showDescription = this._expanded && hasEvent;
+    this._window.findChildByName("desc_txt").visible = showDescription;
+    this._window.findChildByName("header_txt").visible = hasEvent;
+    this._window.visible =
+      (hasEvent &&
+        (showOwnerBackground ||
+          showVisitorBackground ||
+          showContractedBackground ||
+          showModifyRegions ||
+          showInProgress ||
+          showDescription)) ||
+      showGetEvent;
+    if (hasEvent) {
       this._window.findChildByName("header_txt").caption = this._navigator.data.roomEventData.eventName;
       this._window.findChildByName("desc_txt").caption = this._navigator.data.roomEventData.eventDescription;
     }
@@ -76,7 +84,7 @@ var RoomEventInfoCtrl = class RoomEventInfoCtrl {
     this._window.x = 0;
     this._window.y = 0;
     this._window.height =
-      this._expanded && t
+      this._expanded && hasEvent
         ? this._window.findChildByName("event_bg_visitor").height
         : this._window.findChildByName("event_bg_contracted").height;
   }
@@ -91,26 +99,26 @@ var RoomEventInfoCtrl = class RoomEventInfoCtrl {
     this._extensionView = null;
   }
   get enabled() {
-    let e =
+    let newIdentityUiAllowed =
       this._navigator?.getInteger("new.identity", 0) === 0 || !this._navigator?.getBoolean("new.identity.hide.ui");
-    return !!this._navigator?.getBoolean("eventinfo.enabled") && e;
+    return !!this._navigator?.getBoolean("eventinfo.enabled") && newIdentityUiAllowed;
   }
   canExtend() {
     let roomEventData = this._navigator?.data.roomEventData ?? null;
     if (roomEventData == null) return false;
     if (!this._navigator?.getBoolean("roomad.limit_total_time")) return true;
-    let t = Date.now();
+    let now = Date.now();
     let integer = this._navigator.getInteger("room_ad.duration.minutes", 120);
     let integer2 = this._navigator.getInteger("room_ad.maximum_total_time.minutes", 10080);
-    return roomEventData.expirationDate.getTime() + integer * 60 * 1e3 < t + integer2 * 60 * 1e3;
+    return roomEventData.expirationDate.getTime() + integer * 60 * 1e3 < now + integer2 * 60 * 1e3;
   }
-  onGetEventClick = __name((e) => {
+  onGetEventClick = __name((event) => {
     if (this._navigator != null) {
       if (this._navigator.data.roomEventData != null) {
         this._expanded = !this._expanded;
         this.refresh();
       } else {
-        if (e.type === WindowMouseEvent.CLICK) {
+        if (event.type === WindowMouseEvent.CLICK) {
           this._navigator.openCatalogRoomAdsPage();
         }
       }
@@ -125,13 +133,13 @@ var RoomEventInfoCtrl = class RoomEventInfoCtrl {
       this._window.findChildByName("bg_region").addEventListener(WindowMouseEvent.CLICK, this.onGetEventClick);
     }
   }
-  onModify = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onModify = __name((event, t) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this._navigator?.roomEventViewCtrl?.show();
     }
   }, "onModify");
-  onExtend = __name((e, t) => {
-    if (e.type !== WindowMouseEvent.CLICK || this._navigator?.data.roomEventData == null) return;
+  onExtend = __name((event, t) => {
+    if (event.type !== WindowMouseEvent.CLICK || this._navigator?.data.roomEventData == null) return;
     let roomEventData = this._navigator.data.roomEventData;
     this._navigator.openCatalogRoomAdsExtendPage(
       roomEventData.eventName,

@@ -10,19 +10,24 @@ var CinematicMove = class extends CinematicFollow {
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._duration = e.createNamedNumberInput(new NumberInputParam(800, 100, 2e4), this.l("cinematic.duration"));
-    let a = [
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._duration = presetManager.createNamedNumberInput(
+      new NumberInputParam(800, 100, 2e4),
+      this.l("cinematic.duration"),
+    );
+    let easingOptions = [
       FurniTransparencyEasingMode.LINEAR,
       FurniTransparencyEasingMode.EASE_IN,
       FurniTransparencyEasingMode.EASE_OUT,
       FurniTransparencyEasingMode.EASE_IN_OUT,
-    ].map((s) => new ExpandableDropdownOption(s, this.l(`cinematic.easing.${s}`)));
-    this._rc20edaceefa568 = e.createDropdown(new DropdownParam(this.l("cinematic.movement"), a));
-    r.addElements(
-      e.createSection(
+    ].map((easingMode) => new ExpandableDropdownOption(easingMode, this.l(`cinematic.easing.${easingMode}`)));
+    this._rc20edaceefa568 = presetManager.createDropdown(
+      new DropdownParam(this.l("cinematic.movement"), easingOptions),
+    );
+    wiredUIBuilder.addElements(
+      presetManager.createSection(
         this.l("cinematic.movement"),
-        e.createSimpleListView(true, [this._rc20edaceefa568, this._duration]),
+        presetManager.createSimpleListView(true, [this._rc20edaceefa568, this._duration]),
       ),
     );
   }

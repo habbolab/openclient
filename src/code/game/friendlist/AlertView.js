@@ -14,8 +14,8 @@ var AlertView = class AlertView {
     this._title = title;
   }
   show() {
-    let e = AlertView._alertsByXmlFileName.get(this._xmlFileName);
-    e?.dispose();
+    let previousAlert = AlertView._alertsByXmlFileName.get(this._xmlFileName);
+    previousAlert?.dispose();
     this._alertWindow = this.getAlert();
     if (this._title != null) {
       this._alertWindow.caption = this._title;
@@ -25,9 +25,9 @@ var AlertView = class AlertView {
     if (content != null) {
       this.setupContent(content);
     }
-    let a = Util.getLocationRelativeTo(mainWindow, this._alertWindow.width, this._alertWindow.height);
-    this._alertWindow.x = a.x;
-    this._alertWindow.y = a.y;
+    let location = Util.getLocationRelativeTo(mainWindow, this._alertWindow.width, this._alertWindow.height);
+    this._alertWindow.x = location.x;
+    this._alertWindow.y = location.y;
     AlertView._alertsByXmlFileName.set(this._xmlFileName, this._alertWindow);
   }
   dispose() {
@@ -40,7 +40,7 @@ var AlertView = class AlertView {
       this._friendList = null;
     }
   }
-  setupContent(e) {}
+  setupContent(content) {}
   onClose(windowEvent, windowModel) {
     if (windowEvent.type === WindowMouseEvent.CLICK) {
       this.dispose();

@@ -19,59 +19,63 @@ var AnimationFrameSequenceData = class {
     this._frames = [];
   }
   initialize() {
-    let e = 1;
-    let t = -1;
+    let repeatCount = 1;
+    let previousIndex = -1;
     for (let i = this._frameIndexes.length - 1; i >= 0; i--) {
-      if ((this._frameIndexes[i] ?? -1) === t) {
-        e++;
+      if ((this._frameIndexes[i] ?? -1) === previousIndex) {
+        repeatCount++;
       } else {
-        t = this._frameIndexes[i] ?? -1;
-        e = 1;
+        previousIndex = this._frameIndexes[i] ?? -1;
+        repeatCount = 1;
       }
-      this._frameRepeats[i] = e;
+      this._frameRepeats[i] = repeatCount;
     }
   }
-  addFrame(e, t, r, a, s, directionalOffsetData) {
-    let d = null;
-    let c = 1;
+  addFrame(id, x, y, randomX, randomY, directionalOffsetData) {
+    let previousFrame = null;
+    let repeats = 1;
     if (this._frames.length > 0) {
-      d = this._frames[this._frames.length - 1] ?? null;
+      previousFrame = this._frames[this._frames.length - 1] ?? null;
       if (
-        d != null &&
-        d.id === e &&
-        !d.hasDirectionalOffsets() &&
-        d.x === t &&
-        d.y === r &&
-        d.randomX === a &&
-        a === 0 &&
-        d.randomY === s &&
-        s === 0
+        previousFrame != null &&
+        previousFrame.id === id &&
+        !previousFrame.hasDirectionalOffsets() &&
+        previousFrame.x === x &&
+        previousFrame.y === y &&
+        previousFrame.randomX === randomX &&
+        randomX === 0 &&
+        previousFrame.randomY === randomY &&
+        randomY === 0
       ) {
-        c += d.repeats;
+        repeats += previousFrame.repeats;
         this._frames.pop();
       }
     }
-    let f =
+    let frame =
       directionalOffsetData == null
-        ? new AnimationFrameData(e, t, r, a, s, c)
-        : new AnimationFrameDirectionalData(e, t, r, a, s, directionalOffsetData, c);
-    this._frames.push(f);
+        ? new AnimationFrameData(id, x, y, randomX, randomY, repeats)
+        : new AnimationFrameDirectionalData(id, x, y, randomX, randomY, directionalOffsetData, repeats);
+    this._frames.push(frame);
     this._frameIndexes.push(this._frames.length - 1);
     this._frameRepeats.push(1);
   }
-  getFrame(e) {
-    return this._frames.length === 0 || e < 0 || e >= this.frameCount
+  getFrame(frameNumber) {
+    return this._frames.length === 0 || frameNumber < 0 || frameNumber >= this.frameCount
       ? null
-      : ((e = this._frameIndexes[e % this._frameIndexes.length] ?? -1), this._frames[e] ?? null);
+      : ((frameNumber = this._frameIndexes[frameNumber % this._frameIndexes.length] ?? -1),
+        this._frames[frameNumber] ?? null);
   }
-  getFrameIndex(e) {
-    return e < 0 || e >= this.frameCount
+  getFrameIndex(frameNumber) {
+    return frameNumber < 0 || frameNumber >= this.frameCount
       ? -1
       : (this._isRandom &&
-          ((e = Math.floor(Math.random() * this._frameIndexes.length)), e === this._frameIndexes.length && e--),
-        e);
+          ((frameNumber = Math.floor(Math.random() * this._frameIndexes.length)),
+          frameNumber === this._frameIndexes.length && frameNumber--),
+        frameNumber);
   }
-  getRepeats(e) {
-    return e < 0 || e >= this.frameCount ? 0 : (this._frameRepeats[e % this._frameRepeats.length] ?? 0);
+  getRepeats(frameNumber) {
+    return frameNumber < 0 || frameNumber >= this.frameCount
+      ? 0
+      : (this._frameRepeats[frameNumber % this._frameRepeats.length] ?? 0);
   }
 };

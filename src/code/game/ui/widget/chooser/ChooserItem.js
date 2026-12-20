@@ -1,6 +1,6 @@
 var ChooserItem = class {
-  constructor(e, category, name, owner = null, type = Number.NaN) {
-    this._id = e;
+  constructor(id, category, name, owner = null, type = Number.NaN) {
+    this._id = id;
     this._category = category;
     this._name = name;
     this._owner = owner;

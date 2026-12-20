@@ -38,13 +38,13 @@ var DoorbellWidget = class DoorbellWidget extends RoomWidgetBase {
       eventDispatcher.removeEventListener?.(RoomWidgetDoorbellEvent.ACCEPTED, this.onDoorbellHandled);
     }
   }
-  addUser(e) {
-    if (!this._users.includes(e)) {
+  addUser(userName) {
+    if (!this._users.includes(userName)) {
       if (this._users.length >= DoorbellWidget.MAX_USERS_ON_DOORBELL_LIST) {
-        this.deny(e);
+        this.deny(userName);
         return;
       }
-      this._users.push(e);
+      this._users.push(userName);
       this._view?.update();
     }
   }
@@ -55,21 +55,21 @@ var DoorbellWidget = class DoorbellWidget extends RoomWidgetBase {
       this._view?.update();
     }
   }
-  accept(e) {
-    this.messageListener?.processWidgetMessage(new RoomWidgetLetUserInMessage(e, true));
-    this.removeUser(e);
+  accept(userName) {
+    this.messageListener?.processWidgetMessage(new RoomWidgetLetUserInMessage(userName, true));
+    this.removeUser(userName);
   }
-  deny(e) {
-    this.messageListener?.processWidgetMessage(new RoomWidgetLetUserInMessage(e, false));
-    this.removeUser(e);
+  deny(userName) {
+    this.messageListener?.processWidgetMessage(new RoomWidgetLetUserInMessage(userName, false));
+    this.removeUser(userName);
   }
   denyAll() {
     for (; this._users.length > 0;) this.deny(this._users[0]);
   }
-  onDoorbellRinging = __name((e) => {
-    this.addUser(e.userName);
+  onDoorbellRinging = __name((event) => {
+    this.addUser(event.userName);
   }, "onDoorbellRinging");
-  onDoorbellHandled = __name((e) => {
-    this.removeUser(e.userName);
+  onDoorbellHandled = __name((event) => {
+    this.removeUser(event.userName);
   }, "onDoorbellHandled");
 };

@@ -1,6 +1,6 @@
 var ClubPromoAlertView = class extends NavigatorAlertView {
-  constructor(t, r, text, promoText) {
-    super(t, "nav_promo_alert", r);
+  constructor(navigator, title, text, promoText) {
+    super(navigator, "nav_promo_alert", title);
     this._text = text;
     this._promoText = promoText;
   }
@@ -12,20 +12,20 @@ var ClubPromoAlertView = class extends NavigatorAlertView {
     let childByName = content?.findChildByName("ok");
     let childByName2 = content?.findChildByName("promo_container");
     let childByName3 = content?.findChildByName("body_text");
-    let d = content?.findChildByName("promo_text");
+    let promoTextWindow = content?.findChildByName("promo_text");
     if (childByName3 != null) {
       childByName3.caption = this._text;
     }
-    if (d != null) {
-      d.caption = this._promoText;
+    if (promoTextWindow != null) {
+      promoTextWindow.caption = this._promoText;
     }
     childByName?.addEventListener(WindowMouseEvent.CLICK, this.onOk);
     childByName2?.addEventListener(WindowMouseEvent.CLICK, this.onPromo);
   }
-  onOk = __name((t) => {
+  onOk = __name((event) => {
     this.dispose();
   }, "onOk");
-  onPromo = __name((t) => {
+  onPromo = __name((event) => {
     this.navigator?.openCatalogClubPage("ClubPromoAlertView");
     this.dispose();
   }, "onPromo");

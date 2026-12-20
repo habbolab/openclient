@@ -47,14 +47,14 @@ var RoomRenderer = class {
         this._canvases.getWithIndex(i)?.roomObjectRemoved(roomObjectIdentifier);
     }
   }
-  getRoomObject(e) {
-    return this._objects.getValue(e) ?? null;
+  getRoomObject(identifier) {
+    return this._objects.getValue(identifier) ?? null;
   }
-  getRoomObjectWithIndex(e) {
-    return this._objects.getWithIndex(e) ?? null;
+  getRoomObjectWithIndex(index) {
+    return this._objects.getWithIndex(index) ?? null;
   }
-  getRoomObjectIdWithIndex(e) {
-    return this._objects.getKey(e) ?? null;
+  getRoomObjectIdWithIndex(index) {
+    return this._objects.getKey(index) ?? null;
   }
   getRoomObjectCount() {
     return this._objects.length;
@@ -63,33 +63,33 @@ var RoomRenderer = class {
     let timer = getTimer();
     for (let i = this._canvases.length - 1; i >= 0; i--) this._canvases.getWithIndex(i)?.render(timer);
   }
-  createCanvas(e, t, r, a) {
-    let s = String(e);
-    let value = this._canvases.getValue(s) ?? null;
+  createCanvas(canvasId, width, height, scale) {
+    let canvasKey = String(canvasId);
+    let value = this._canvases.getValue(canvasKey) ?? null;
     if (value != null) {
-      value.initialize(t, r);
+      value.initialize(width, height);
       let geometry = value.geometry;
       if (geometry instanceof RoomGeometry) {
-        geometry.scale = a;
+        geometry.scale = scale;
       }
       return value;
     }
-    let canvasInstance = this.createCanvasInstance(e, t, r, a);
-    this._canvases.add(s, canvasInstance);
+    let canvasInstance = this.createCanvasInstance(canvasId, width, height, scale);
+    this._canvases.add(canvasKey, canvasInstance);
     return canvasInstance;
   }
-  getCanvas(e) {
-    return this._canvases.getValue(String(e)) ?? null;
+  getCanvas(canvasId) {
+    return this._canvases.getValue(String(canvasId)) ?? null;
   }
-  disposeCanvas(e) {
-    (this._canvases.remove(String(e)) ?? null)?.dispose();
+  disposeCanvas(canvasId) {
+    (this._canvases.remove(String(canvasId)) ?? null)?.dispose();
     return false;
   }
   update(e) {
     this.render();
     for (let i = this._canvases.length - 1; i >= 0; i--) this._canvases.getWithIndex(i)?.update();
   }
-  createCanvasInstance(e, t, r, a) {
-    return new RotatingRoomSpriteCanvas(this, e, t, r, a);
+  createCanvasInstance(canvasId, width, height, scale) {
+    return new RotatingRoomSpriteCanvas(this, canvasId, width, height, scale);
   }
 };

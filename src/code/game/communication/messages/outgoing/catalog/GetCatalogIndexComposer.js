@@ -3,8 +3,8 @@ var GetCatalogIndexComposer = class {
     __name(this, "GetCatalogIndexComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data = [e];
+  constructor(catalogType) {
+    this._data = [catalogType];
   }
   getMessageArray() {
     return this._data ?? [];

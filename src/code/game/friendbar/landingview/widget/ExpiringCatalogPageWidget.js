@@ -27,8 +27,8 @@ var ExpiringCatalogPageWidget = class ExpiringCatalogPageWidget {
       ((this._container.findChildByName("open_catalog_button").procedure = this.onOpenCatalogButton),
       (this._container.visible = false),
       this._landingView.communicationManager?.addHabboConnectionMessageEvent(
-        new CatalogPageWithEarliestExpiryMessageEvent((e) => {
-          this.onCatalogPage(e);
+        new CatalogPageWithEarliestExpiryMessageEvent((messageEvent) => {
+          this.onCatalogPage(messageEvent);
         }),
       ),
       HabboLandingView.positionAfterAndStretch(this._container, "page_expiry_title", "hdr_line"));
@@ -77,24 +77,24 @@ var ExpiringCatalogPageWidget = class ExpiringCatalogPageWidget {
       widget.seconds = this._secondsToExpiry;
     }
   }
-  getText(e, t, r) {
-    return "${" + (e + (this.useDefaultLocalization ? "" : "." + t) + "." + r) + "}";
+  getText(prefix, pageKey, suffix) {
+    return "${" + (prefix + (this.useDefaultLocalization ? "" : "." + pageKey) + "." + suffix) + "}";
   }
   get useDefaultLocalization() {
     return false;
   }
-  onOpenCatalogButton = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onOpenCatalogButton = __name((mouseEvent) => {
+    if (mouseEvent.type === WindowMouseEvent.CLICK) {
       this._landingView?.catalog?.openCatalogPage(this._pageName);
       this._landingView?.tracking?.trackGoogle("landingView", "click_goToExpiringCatalogPage");
     }
   }, "onOpenCatalogButton");
   onCatalogPage(messageEvent) {
-    let t = ClassUtils.getParserAs(messageEvent, CatalogPageWithEarliestExpiryMessageParser);
-    if (t != null && t != null) {
-      this._pageName = t.pageName;
-      this._secondsToExpiry = t.secondsToExpiry;
-      this._pageImage = t.image;
+    let parser = ClassUtils.getParserAs(messageEvent, CatalogPageWithEarliestExpiryMessageParser);
+    if (parser != null && parser != null) {
+      this._pageName = parser.pageName;
+      this._secondsToExpiry = parser.secondsToExpiry;
+      this._pageImage = parser.image;
       this.refreshContent();
     }
   }

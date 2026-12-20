@@ -8,8 +8,8 @@ var FurnitureYoutubeLogic = class extends FurnitureLogic {
   getEventTypes() {
     return this.getAllEventTypes(super.getEventTypes(), [RoomObjectDataRequestEvent.URL_PREFIX]);
   }
-  update(e) {
-    super.update(e);
+  update(time) {
+    super.update(time);
     if (this.object == null) return;
     if (!this.object.getModel()?.hasString(RoomObjectVariableEnum.SESSION_URL_PREFIX)) {
       this.eventDispatcher?.dispatchEvent?.(

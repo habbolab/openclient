@@ -1308,9 +1308,9 @@ var HabboMessages = class {
       if (ocProtocol?.[tableName] == null || typeof ocProtocol[tableName] != "object") continue;
       let byName = new Map(Object.values(this[tableName]).map((messageClass) => [messageClass.name, messageClass]));
       let table = {};
-      for (let [name, id] of Object.entries(ocProtocol[tableName])) {
+      for (let [name, messageId] of Object.entries(ocProtocol[tableName])) {
         let messageClass = byName.get(name);
-        if (messageClass != null && Number.isInteger(id)) table[id] = messageClass;
+        if (messageClass != null && Number.isInteger(messageId)) table[messageId] = messageClass;
       }
       this[tableName] = table;
     }

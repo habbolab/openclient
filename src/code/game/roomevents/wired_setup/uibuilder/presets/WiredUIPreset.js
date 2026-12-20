@@ -38,8 +38,8 @@ var WiredUIPreset = class WiredUIPreset {
   alignCenter() {
     return this._presetManager.createAlignCenterWrapper(this);
   }
-  staticHeight(e) {
-    return this._presetManager.createStaticHeightPreset(this, e);
+  staticHeight(height) {
+    return this._presetManager.createStaticHeightPreset(this, height);
   }
   floatVertically() {
     return this._presetManager.createFloatVerticallyPreset(this);
@@ -67,40 +67,40 @@ var WiredUIPreset = class WiredUIPreset {
   }
   updateDisabledState() {
     RoomEventsUtil.disableSection(this.window, this._disabled);
-    if (!this._disabled) for (let e of this.childPresets) e.updateDisabledState();
+    if (!this._disabled) for (let childPreset of this.childPresets) childPreset.updateDisabledState();
   }
   get childPresets() {
     return [];
   }
-  collectInputSourceClaimOwners(e) {
+  collectInputSourceClaimOwners(owners) {
     if (isInputSourceClaimOwner(this)) {
-      e.push(this);
+      owners.push(this);
     }
-    for (let t of this.childPresets) {
-      if (!(t instanceof WiredUIPreset)) throw new TypeError("Child preset must be a WiredUIPreset");
-      t.collectInputSourceClaimOwners(e);
+    for (let childPreset of this.childPresets) {
+      if (!(childPreset instanceof WiredUIPreset)) throw new TypeError("Child preset must be a WiredUIPreset");
+      childPreset.collectInputSourceClaimOwners(owners);
     }
   }
-  collectFormValidationSources(e) {
+  collectFormValidationSources(sources) {
     if (isFormValidationSource(this)) {
-      e.push(this);
+      sources.push(this);
     }
-    for (let t of this.childPresets) {
-      if (!(t instanceof WiredUIPreset)) throw new TypeError("Child preset must be a WiredUIPreset");
-      t.collectFormValidationSources(e);
+    for (let childPreset of this.childPresets) {
+      if (!(childPreset instanceof WiredUIPreset)) throw new TypeError("Child preset must be a WiredUIPreset");
+      childPreset.collectFormValidationSources(sources);
     }
   }
   static toArray(e) {
     return Array.from(e);
   }
-  set visible(e) {
-    if (this.window.visible !== e) {
-      this.window.visible = e;
+  set visible(visible) {
+    if (this.window.visible !== visible) {
+      this.window.visible = visible;
       if (this._blendSpacer) {
-        this._blendSpacer.window.visible = e;
+        this._blendSpacer.window.visible = visible;
       }
       if (this._invisibilityListener != null) {
-        this._invisibilityListener.onInvisibilityChanged(this, e);
+        this._invisibilityListener.onInvisibilityChanged(this, visible);
       }
     }
   }
@@ -110,12 +110,12 @@ var WiredUIPreset = class WiredUIPreset {
   set invisibilityListener(invisibilityListener) {
     this._invisibilityListener = invisibilityListener;
   }
-  onInvisibilityChanged(wiredUIPreset, t) {}
-  loc(e) {
-    return this._roomEvents.localization.getLocalization(e, e);
+  onInvisibilityChanged(wiredUIPreset, visible) {}
+  loc(key) {
+    return this._roomEvents.localization.getLocalization(key, key);
   }
-  l(e) {
-    return this._roomEvents.localization.getLocalization(`wiredfurni.params.${e}`, e);
+  l(key) {
+    return this._roomEvents.localization.getLocalization(`wiredfurni.params.${key}`, key);
   }
   get localizations() {
     return this._roomEvents.localization;
@@ -139,15 +139,15 @@ var WiredUIPreset = class WiredUIPreset {
   }
   updateBackgroundColorBlending() {
     if (this._blendSpacer == null) return;
-    let e = this._blendingBackgroundColor !== 0;
-    this._blendSpacer.backgroundEnabled = e;
-    if (e) {
+    let blendingEnabled = this._blendingBackgroundColor !== 0;
+    this._blendSpacer.backgroundEnabled = blendingEnabled;
+    if (blendingEnabled) {
       this._blendSpacer.backgroundColor = this._blendingBackgroundColor;
     }
   }
-  resolveAssetFullName(e) {
-    let t = `wired_styles_${this._presetWiredStyle.name}_${e}`;
-    return this._roomEvents.windowManager.assets.getAssetByName(t) != null ? t : `wired_${e}`;
+  resolveAssetFullName(assetName) {
+    let fullName = `wired_styles_${this._presetWiredStyle.name}_${assetName}`;
+    return this._roomEvents.windowManager.assets.getAssetByName(fullName) != null ? fullName : `wired_${assetName}`;
   }
   dispose() {
     this._disposing = true;
@@ -157,7 +157,7 @@ var WiredUIPreset = class WiredUIPreset {
       this._presetWiredStyle = null;
       this._presetManager = null;
       this._invisibilityListener = null;
-      for (let e of this.childPresets) e.dispose();
+      for (let childPreset of this.childPresets) childPreset.dispose();
       this._disposed = true;
     }
   }

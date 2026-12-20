@@ -1,4 +1,4 @@
-function isLabelWindow(i) {
-  return i !== null && "text" in i;
+function isLabelWindow(window) {
+  return window !== null && "text" in window;
 }
 __name(isLabelWindow, "isLabelWindow_");

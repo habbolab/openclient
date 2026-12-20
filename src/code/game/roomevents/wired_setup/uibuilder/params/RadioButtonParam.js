@@ -1,6 +1,6 @@
 var RadioButtonParam = class {
-  constructor(e, text, extra1 = null, extra2 = null, newLine = false) {
-    this._id = e;
+  constructor(id, text, extra1 = null, extra2 = null, newLine = false) {
+    this._id = id;
     this._text = text;
     this._extra1 = extra1;
     this._extra2 = extra2;

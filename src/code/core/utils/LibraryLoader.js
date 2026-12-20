@@ -30,8 +30,8 @@ var LibraryLoader = class LibraryLoader extends EventDispatcherWrapper {
   _abortController = null;
   _definitions = new Map();
   _domain = new ApplicationDomain(this._definitions);
-  static setBundleSource(r) {
-    LibraryLoader._bundleSource = r;
+  static setBundleSource(bundleSource) {
+    LibraryLoader._bundleSource = bundleSource;
   }
   get url() {
     return this._request?.url ?? null;
@@ -92,7 +92,7 @@ var LibraryLoader = class LibraryLoader extends EventDispatcherWrapper {
       super.dispose();
     }
   }
-  load(request, t = LibraryLoader.DEFAULT_MAX_RETRIES) {
+  load(request, maxRetries = LibraryLoader.DEFAULT_MAX_RETRIES) {
     this._request = request;
     this._name = LibraryLoader.parseNameFromUrl(request.url ?? "");
     this._ready = false;
@@ -121,11 +121,11 @@ var LibraryLoader = class LibraryLoader extends EventDispatcherWrapper {
       LibraryLoader.queue(this);
     }
   }
-  hasDefinition(r) {
-    return this._definitions.has(r);
+  hasDefinition(definitionName) {
+    return this._definitions.has(definitionName);
   }
-  getDefinition(r) {
-    return this._definitions.get(r) ?? null;
+  getDefinition(definitionName) {
+    return this._definitions.get(definitionName) ?? null;
   }
   getLastDebugMessage() {
     return this._debugMsg;
@@ -133,7 +133,7 @@ var LibraryLoader = class LibraryLoader extends EventDispatcherWrapper {
   getLastErrorMessage() {
     return this._errorMsg;
   }
-  async loadBundle(r) {
+  async loadBundle(signal) {
     if (this._request?.url == null) {
       this.failure("No library request URL was provided.");
       return;
@@ -141,8 +141,8 @@ var LibraryLoader = class LibraryLoader extends EventDispatcherWrapper {
     try {
       let preloadedBundle =
         this.getPreloadedBundle() ??
-        (await LibraryLoader._bundleSource.load({ libraryName: this._name, sourceUrl: this._request.url, signal: r }));
-      if (r.aborted || this.disposed) return;
+        (await LibraryLoader._bundleSource.load({ libraryName: this._name, sourceUrl: this._request.url, signal }));
+      if (signal.aborted || this.disposed) return;
       this._manifest = xmlFactory(preloadedBundle.manifest);
       this._resource = createResourceClass(preloadedBundle);
       this._status = 200;
@@ -152,7 +152,7 @@ var LibraryLoader = class LibraryLoader extends EventDispatcherWrapper {
       this._bytesTotal = preloadedBundle.manifest.length;
       this._definitions.set(this._name, this._resource);
       this._definitions.set("manifest", this._manifest);
-      for (let [s, o] of preloadedBundle.definitions) this._definitions.set(s, o);
+      for (let [definitionName, o] of preloadedBundle.definitions) this._definitions.set(definitionName, o);
       if (this._resource != null) {
         let resource = this._resource;
         for (let o of Object.keys(resource)) this._definitions.set(o, resource[o]);
@@ -172,7 +172,7 @@ var LibraryLoader = class LibraryLoader extends EventDispatcherWrapper {
       );
       this.dispatchEvent(new FlashEvent(LibraryLoader.LIBRARY_LOADER_FINALIZE));
     } catch (error) {
-      if (r.aborted || this.disposed) return;
+      if (signal.aborted || this.disposed) return;
       this.failure(
         error instanceof Error
           ? error.message
@@ -182,8 +182,12 @@ var LibraryLoader = class LibraryLoader extends EventDispatcherWrapper {
   }
   getPreloadedBundle() {
     if (!true || this._request?.url == null) return null;
-    let r = PreloadedResourceRegistry.get(this._name) ?? PreloadedResourceRegistry.get(this._request.url);
-    return isLoadedDefinitionBundle(r) ? r : typeof r == "function" ? (r.__habBundle ?? null) : null;
+    let preloaded = PreloadedResourceRegistry.get(this._name) ?? PreloadedResourceRegistry.get(this._request.url);
+    return isLoadedDefinitionBundle(preloaded)
+      ? preloaded
+      : typeof preloaded == "function"
+        ? (preloaded.__habBundle ?? null)
+        : null;
   }
   debug(debugMsg) {
     this._debugMsg = debugMsg;
@@ -229,12 +233,12 @@ var LibraryLoader = class LibraryLoader extends EventDispatcherWrapper {
     );
     this.dispatchEvent(new FlashEvent(LibraryLoader.LIBRARY_LOADER_FINALIZE));
   }
-  static parseNameFromUrl(r) {
-    let [t] = r.split("?");
-    let i = Math.max(t.lastIndexOf("/"), t.lastIndexOf("\\"));
-    let s = i >= 0 ? t.slice(i + 1) : t;
-    let o = s.lastIndexOf(".");
-    return o >= 0 ? s.slice(0, o) : s;
+  static parseNameFromUrl(url) {
+    let [path] = url.split("?");
+    let separatorIndex = Math.max(path.lastIndexOf("/"), path.lastIndexOf("\\"));
+    let fileName = separatorIndex >= 0 ? path.slice(separatorIndex + 1) : path;
+    let dotIndex = fileName.lastIndexOf(".");
+    return dotIndex >= 0 ? fileName.slice(0, dotIndex) : fileName;
   }
   startBundleLoad() {
     if (!(this.disposed || this._ready || this._request?.url == null)) {
@@ -265,8 +269,8 @@ var LibraryLoader = class LibraryLoader extends EventDispatcherWrapper {
   static throttle() {
     if (LibraryLoader.USE_DOWNLOAD_THROTTLING) {
       for (let i = LibraryLoader._activeLoaders.length - 1; i >= 0; i--) {
-        let t = LibraryLoader._activeLoaders[i];
-        if (t.ready || t.disposed) {
+        let activeLoader = LibraryLoader._activeLoaders[i];
+        if (activeLoader.ready || activeLoader.disposed) {
           LibraryLoader._activeLoaders.splice(i, 1);
         }
       }
@@ -275,20 +279,20 @@ var LibraryLoader = class LibraryLoader extends EventDispatcherWrapper {
         LibraryLoader._activeLoaders.length < LibraryLoader.MAX_SIMULTANEOUS_DOWNLOADS &&
         LibraryLoader._queuedLoaders.length > 0;
       ) {
-        let r = LibraryLoader._queuedLoaders.shift() ?? null;
-        if (!(r == null || r.ready || r.disposed)) {
-          LibraryLoader._activeLoaders.push(r);
-          r.startBundleLoad();
+        let queuedLoader = LibraryLoader._queuedLoaders.shift() ?? null;
+        if (!(queuedLoader == null || queuedLoader.ready || queuedLoader.disposed)) {
+          LibraryLoader._activeLoaders.push(queuedLoader);
+          queuedLoader.startBundleLoad();
         }
       }
     }
   }
-  static removeFromQueues(r) {
-    let index = LibraryLoader._queuedLoaders.indexOf(r);
+  static removeFromQueues(libraryLoader) {
+    let index = LibraryLoader._queuedLoaders.indexOf(libraryLoader);
     if (index >= 0) {
       LibraryLoader._queuedLoaders.splice(index, 1);
     }
-    let index2 = LibraryLoader._activeLoaders.indexOf(r);
+    let index2 = LibraryLoader._activeLoaders.indexOf(libraryLoader);
     if (index2 >= 0) {
       LibraryLoader._activeLoaders.splice(index2, 1);
     }

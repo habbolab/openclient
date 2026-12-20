@@ -29,13 +29,13 @@ var initGlobalUniformSystem = __esm(() => {
       this._activeUniforms.length = 0;
       this._activeBindGroups.length = 0;
     }
-    start(e) {
+    start(options) {
       this.reset();
-      this.push(e);
+      this.push(options);
     }
-    bind({ size: e, projectionMatrix: t, worldTransformMatrix: r, worldColor: a, offset: s }) {
+    bind({ size, projectionMatrix, worldTransformMatrix, worldColor, offset }) {
       let renderTarget = this._renderer.renderTarget.renderTarget;
-      let d = this._stackIndex
+      let previous = this._stackIndex
         ? this._globalUniformDataStack[this._stackIndex - 1]
         : {
             projectionData: renderTarget,
@@ -43,37 +43,37 @@ var initGlobalUniformSystem = __esm(() => {
             worldColor: 4294967295,
             offset: new Point(),
           };
-      let c = {
-        projectionMatrix: t || this._renderer.renderTarget.projectionMatrix,
-        resolution: e || renderTarget.size,
-        worldTransformMatrix: r || d.worldTransformMatrix,
-        worldColor: a || d.worldColor,
-        offset: s || d.offset,
+      let globalUniformData = {
+        projectionMatrix: projectionMatrix || this._renderer.renderTarget.projectionMatrix,
+        resolution: size || renderTarget.size,
+        worldTransformMatrix: worldTransformMatrix || previous.worldTransformMatrix,
+        worldColor: worldColor || previous.worldColor,
+        offset: offset || previous.offset,
         bindGroup: null,
       };
-      let f = this._uniformsPool.pop() || this._createUniforms();
-      this._activeUniforms.push(f);
-      let uniforms = f.uniforms;
-      uniforms.uProjectionMatrix = c.projectionMatrix;
-      uniforms.uResolution = c.resolution;
-      uniforms.uWorldTransformMatrix.copyFrom(c.worldTransformMatrix);
-      uniforms.uWorldTransformMatrix.tx -= c.offset.x;
-      uniforms.uWorldTransformMatrix.ty -= c.offset.y;
-      color32BitToUniform(c.worldColor, uniforms.uWorldColorAlpha, 0);
-      f.update();
-      let b;
+      let uniformGroup = this._uniformsPool.pop() || this._createUniforms();
+      this._activeUniforms.push(uniformGroup);
+      let uniforms = uniformGroup.uniforms;
+      uniforms.uProjectionMatrix = globalUniformData.projectionMatrix;
+      uniforms.uResolution = globalUniformData.resolution;
+      uniforms.uWorldTransformMatrix.copyFrom(globalUniformData.worldTransformMatrix);
+      uniforms.uWorldTransformMatrix.tx -= globalUniformData.offset.x;
+      uniforms.uWorldTransformMatrix.ty -= globalUniformData.offset.y;
+      color32BitToUniform(globalUniformData.worldColor, uniforms.uWorldColorAlpha, 0);
+      uniformGroup.update();
+      let bindGroup;
       if (this._renderer.renderPipes.uniformBatch) {
-        b = this._renderer.renderPipes.uniformBatch.getUniformBindGroup(f, false);
+        bindGroup = this._renderer.renderPipes.uniformBatch.getUniformBindGroup(uniformGroup, false);
       } else {
-        b = this._bindGroupPool.pop() || new BindGroup();
-        this._activeBindGroups.push(b);
-        b.setResource(f, 0);
+        bindGroup = this._bindGroupPool.pop() || new BindGroup();
+        this._activeBindGroups.push(bindGroup);
+        bindGroup.setResource(uniformGroup, 0);
       }
-      c.bindGroup = b;
-      this._currentGlobalUniformData = c;
+      globalUniformData.bindGroup = bindGroup;
+      this._currentGlobalUniformData = globalUniformData;
     }
-    push(e) {
-      this.bind(e);
+    push(options) {
+      this.bind(options);
       this._globalUniformDataStack[this._stackIndex++] = this._currentGlobalUniformData;
     }
     pop() {

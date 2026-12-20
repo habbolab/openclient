@@ -1,25 +1,25 @@
-function mapWebGLBlendModesToPixi(i) {
-  let e = {};
-  e.normal = [i.ONE, i.ONE_MINUS_SRC_ALPHA];
-  e.add = [i.ONE, i.ONE];
-  e.multiply = [i.DST_COLOR, i.ONE_MINUS_SRC_ALPHA, i.ONE, i.ONE_MINUS_SRC_ALPHA];
-  e.screen = [i.ONE, i.ONE_MINUS_SRC_COLOR, i.ONE, i.ONE_MINUS_SRC_ALPHA];
-  e.none = [0, 0];
-  e["normal-npm"] = [i.SRC_ALPHA, i.ONE_MINUS_SRC_ALPHA, i.ONE, i.ONE_MINUS_SRC_ALPHA];
-  e["add-npm"] = [i.SRC_ALPHA, i.ONE, i.ONE, i.ONE];
-  e["screen-npm"] = [i.SRC_ALPHA, i.ONE_MINUS_SRC_COLOR, i.ONE, i.ONE_MINUS_SRC_ALPHA];
-  e.erase = [i.ZERO, i.ONE_MINUS_SRC_ALPHA];
-  if (!(i instanceof DOMAdapter.get().getWebGLRenderingContext())) {
-    e.min = [i.ONE, i.ONE, i.ONE, i.ONE, i.MIN, i.MIN];
-    e.max = [i.ONE, i.ONE, i.ONE, i.ONE, i.MAX, i.MAX];
+function mapWebGLBlendModesToPixi(gl) {
+  let blendModes = {};
+  blendModes.normal = [gl.ONE, gl.ONE_MINUS_SRC_ALPHA];
+  blendModes.add = [gl.ONE, gl.ONE];
+  blendModes.multiply = [gl.DST_COLOR, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA];
+  blendModes.screen = [gl.ONE, gl.ONE_MINUS_SRC_COLOR, gl.ONE, gl.ONE_MINUS_SRC_ALPHA];
+  blendModes.none = [0, 0];
+  blendModes["normal-npm"] = [gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA];
+  blendModes["add-npm"] = [gl.SRC_ALPHA, gl.ONE, gl.ONE, gl.ONE];
+  blendModes["screen-npm"] = [gl.SRC_ALPHA, gl.ONE_MINUS_SRC_COLOR, gl.ONE, gl.ONE_MINUS_SRC_ALPHA];
+  blendModes.erase = [gl.ZERO, gl.ONE_MINUS_SRC_ALPHA];
+  if (!(gl instanceof DOMAdapter.get().getWebGLRenderingContext())) {
+    blendModes.min = [gl.ONE, gl.ONE, gl.ONE, gl.ONE, gl.MIN, gl.MIN];
+    blendModes.max = [gl.ONE, gl.ONE, gl.ONE, gl.ONE, gl.MAX, gl.MAX];
   } else {
-    let extension = i.getExtension("EXT_blend_minmax");
+    let extension = gl.getExtension("EXT_blend_minmax");
     if (extension) {
-      e.min = [i.ONE, i.ONE, i.ONE, i.ONE, extension.MIN_EXT, extension.MIN_EXT];
-      e.max = [i.ONE, i.ONE, i.ONE, i.ONE, extension.MAX_EXT, extension.MAX_EXT];
+      blendModes.min = [gl.ONE, gl.ONE, gl.ONE, gl.ONE, extension.MIN_EXT, extension.MIN_EXT];
+      blendModes.max = [gl.ONE, gl.ONE, gl.ONE, gl.ONE, extension.MAX_EXT, extension.MAX_EXT];
     }
   }
-  return e;
+  return blendModes;
 }
 var initMapWebGLBlendModesToPixi = __esm(() => {
   "use strict";

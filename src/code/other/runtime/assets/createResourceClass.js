@@ -1,22 +1,37 @@
-function createResourceClass(i) {
-  let e = class extends ByteArray {
+function createResourceClass(bundle) {
+  let manifestClass = class extends ByteArray {
     static {
       __name(this, "ManifestClass");
     }
     constructor() {
       super();
-      this.writeUTFBytes(i.manifest);
+      this.writeUTFBytes(bundle.manifest);
     }
   };
-  let t = class {
+  let resourceClass = class {
     static {
       __name(this, "Resource");
     }
   };
-  Object.defineProperty(t, "__habBundle", { value: i, enumerable: false, configurable: false, writable: false });
-  Object.defineProperty(t, "manifest", { value: e, enumerable: true, configurable: false, writable: false });
-  for (let r of getBundleAssets(i))
-    Object.defineProperty(t, r.name, { value: r.content, enumerable: true, configurable: true, writable: false });
-  return t;
+  Object.defineProperty(resourceClass, "__habBundle", {
+    value: bundle,
+    enumerable: false,
+    configurable: false,
+    writable: false,
+  });
+  Object.defineProperty(resourceClass, "manifest", {
+    value: manifestClass,
+    enumerable: true,
+    configurable: false,
+    writable: false,
+  });
+  for (let asset of getBundleAssets(bundle))
+    Object.defineProperty(resourceClass, asset.name, {
+      value: asset.content,
+      enumerable: true,
+      configurable: true,
+      writable: false,
+    });
+  return resourceClass;
 }
 __name(createResourceClass, "createResourceClass");

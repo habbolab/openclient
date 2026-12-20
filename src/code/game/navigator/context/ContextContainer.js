@@ -8,13 +8,13 @@ var ContextContainer = class {
   constructor(navigator) {
     this._navigator = navigator;
   }
-  hasContextFor(e) {
-    return this._quickLinksBySearchCode == null ? false : this._quickLinksBySearchCode.hasKey(e);
+  hasContextFor(searchCode) {
+    return this._quickLinksBySearchCode == null ? false : this._quickLinksBySearchCode.hasKey(searchCode);
   }
   initialize(navigatorMetaDataParser) {
     this._quickLinksBySearchCode = new HabboMap();
-    for (let t of navigatorMetaDataParser.topLevelContexts)
-      this._quickLinksBySearchCode.add(t.searchCode, t.quickLinks);
+    for (let topLevelContext of navigatorMetaDataParser.topLevelContexts)
+      this._quickLinksBySearchCode.add(topLevelContext.searchCode, topLevelContext.quickLinks);
   }
   getTopLevelSearches() {
     return this._quickLinksBySearchCode?.getKeys() ?? [];

@@ -1,51 +1,103 @@
-function approxUnitArc(i, e) {
-  let t = e === -1.5707963267948966 ? -0.551915024494 : 1.3333333333333333 * Math.tan(e / 4);
-  let r = e === 1.5707963267948966 ? 0.551915024494 : t;
-  let a = Math.cos(i);
-  let s = Math.sin(i);
-  let o = Math.cos(i + e);
-  let d = Math.sin(i + e);
+function approxUnitArc(startAngle, sweepAngle) {
+  let baseHandle = sweepAngle === -1.5707963267948966 ? -0.551915024494 : 1.3333333333333333 * Math.tan(sweepAngle / 4);
+  let handle = sweepAngle === 1.5707963267948966 ? 0.551915024494 : baseHandle;
+  let cosStart = Math.cos(startAngle);
+  let sinStart = Math.sin(startAngle);
+  let cosEnd = Math.cos(startAngle + sweepAngle);
+  let sinEnd = Math.sin(startAngle + sweepAngle);
   return [
-    { x: a - s * r, y: s + a * r },
-    { x: o + d * r, y: d - o * r },
-    { x: o, y: d },
+    { x: cosStart - sinStart * handle, y: sinStart + cosStart * handle },
+    { x: cosEnd + sinEnd * handle, y: sinEnd - cosEnd * handle },
+    { x: cosEnd, y: sinEnd },
   ];
 }
-function buildArcToSvg(i, e, t, r, a, s, o, d = 0, c = 0, f = 0) {
-  if (s === 0 || o === 0) return;
-  let l = Math.sin((d * TAU) / 360);
-  let b = Math.cos((d * TAU) / 360);
-  let _ = (b * (e - r)) / 2 + (l * (t - a)) / 2;
-  let u = (-l * (e - r)) / 2 + (b * (t - a)) / 2;
-  if (_ === 0 && u === 0) return;
-  s = Math.abs(s);
-  o = Math.abs(o);
-  let p = Math.pow(_, 2) / Math.pow(s, 2) + Math.pow(u, 2) / Math.pow(o, 2);
-  if (p > 1) {
-    s *= Math.sqrt(p);
-    o *= Math.sqrt(p);
+function buildArcToSvg(
+  points,
+  fromX,
+  fromY,
+  toX,
+  toY,
+  radiusX,
+  radiusY,
+  rotation = 0,
+  largeArcFlag = 0,
+  sweepFlag = 0,
+) {
+  if (radiusX === 0 || radiusY === 0) return;
+  let sinRotation = Math.sin((rotation * TAU) / 360);
+  let cosRotation = Math.cos((rotation * TAU) / 360);
+  let halfDiffX = (cosRotation * (fromX - toX)) / 2 + (sinRotation * (fromY - toY)) / 2;
+  let halfDiffY = (-sinRotation * (fromX - toX)) / 2 + (cosRotation * (fromY - toY)) / 2;
+  if (halfDiffX === 0 && halfDiffY === 0) return;
+  radiusX = Math.abs(radiusX);
+  radiusY = Math.abs(radiusY);
+  let radiiScale = Math.pow(halfDiffX, 2) / Math.pow(radiusX, 2) + Math.pow(halfDiffY, 2) / Math.pow(radiusY, 2);
+  if (radiiScale > 1) {
+    radiusX *= Math.sqrt(radiiScale);
+    radiusY *= Math.sqrt(radiiScale);
   }
-  __G_r(e, t, r, a, s, o, c, f, l, b, _, u, arcCenterOut);
-  let { ang1: m, ang2: v } = arcCenterOut;
-  let { centerX: w, centerY: I } = arcCenterOut;
-  let C = Math.abs(v) / (TAU / 4);
-  if (Math.abs(1 - C) < 1e-7) {
-    C = 1;
+  __G_r(
+    fromX,
+    fromY,
+    toX,
+    toY,
+    radiusX,
+    radiusY,
+    largeArcFlag,
+    sweepFlag,
+    sinRotation,
+    cosRotation,
+    halfDiffX,
+    halfDiffY,
+    arcCenterOut,
+  );
+  let { ang1: startAngle, ang2: sweepAngle } = arcCenterOut;
+  let { centerX, centerY } = arcCenterOut;
+  let segmentRatio = Math.abs(sweepAngle) / (TAU / 4);
+  if (Math.abs(1 - segmentRatio) < 1e-7) {
+    segmentRatio = 1;
   }
-  let W = Math.max(Math.ceil(C), 1);
-  v /= W;
-  let T = i[i.length - 2];
-  let k = i[i.length - 1];
-  let S = { x: 0, y: 0 };
-  for (let V = 0; V < W; V++) {
-    let z = approxUnitArc(m, v);
-    let { x: X, y: Y } = mapToEllipse(z[0], s, o, b, l, w, I, S);
-    let { x: te, y: J } = mapToEllipse(z[1], s, o, b, l, w, I, S);
-    let { x: ce, y: Ue } = mapToEllipse(z[2], s, o, b, l, w, I, S);
-    buildAdaptiveBezier(i, T, k, X, Y, te, J, ce, Ue);
-    T = ce;
-    k = Ue;
-    m += v;
+  let segmentCount = Math.max(Math.ceil(segmentRatio), 1);
+  sweepAngle /= segmentCount;
+  let currentX = points[points.length - 2];
+  let currentY = points[points.length - 1];
+  let scratchPoint = { x: 0, y: 0 };
+  for (let segmentIndex = 0; segmentIndex < segmentCount; segmentIndex++) {
+    let unitArc = approxUnitArc(startAngle, sweepAngle);
+    let { x: controlX1, y: controlY1 } = mapToEllipse(
+      unitArc[0],
+      radiusX,
+      radiusY,
+      cosRotation,
+      sinRotation,
+      centerX,
+      centerY,
+      scratchPoint,
+    );
+    let { x: controlX2, y: controlY2 } = mapToEllipse(
+      unitArc[1],
+      radiusX,
+      radiusY,
+      cosRotation,
+      sinRotation,
+      centerX,
+      centerY,
+      scratchPoint,
+    );
+    let { x: endX, y: endY } = mapToEllipse(
+      unitArc[2],
+      radiusX,
+      radiusY,
+      cosRotation,
+      sinRotation,
+      centerX,
+      centerY,
+      scratchPoint,
+    );
+    buildAdaptiveBezier(points, currentX, currentY, controlX1, controlY1, controlX2, controlY2, endX, endY);
+    currentX = endX;
+    currentY = endY;
+    startAngle += sweepAngle;
   }
 }
 var TAU;
@@ -59,58 +111,76 @@ var initBuildArcToSvg = __esm(() => {
   initBuildAdaptiveBezier();
   TAU = Math.PI * 2;
   arcCenterOut = { centerX: 0, centerY: 0, ang1: 0, ang2: 0 };
-  mapToEllipse = __name(({ x: i, y: e }, t, r, a, s, o, d, c) => {
-    i *= t;
-    e *= r;
-    let f = a * i - s * e;
-    let l = s * i + a * e;
-    c.x = f + o;
-    c.y = l + d;
-    return c;
+  mapToEllipse = __name(({ x: unitX, y: unitY }, radiusX, radiusY, cosRotation, sinRotation, centerX, centerY, out) => {
+    unitX *= radiusX;
+    unitY *= radiusY;
+    let rotatedX = cosRotation * unitX - sinRotation * unitY;
+    let rotatedY = sinRotation * unitX + cosRotation * unitY;
+    out.x = rotatedX + centerX;
+    out.y = rotatedY + centerY;
+    return out;
   }, "mapToEllipse");
   __name(approxUnitArc, "approxUnitArc");
-  vectorAngle = __name((i, e, t, r) => {
-    let a = i * r - e * t < 0 ? -1 : 1;
-    let s = i * t + e * r;
-    if (s > 1) {
-      s = 1;
+  vectorAngle = __name((ux, uy, vx, vy) => {
+    let sign = ux * vy - uy * vx < 0 ? -1 : 1;
+    let cosine = ux * vx + uy * vy;
+    if (cosine > 1) {
+      cosine = 1;
     }
-    if (s < -1) {
-      s = -1;
+    if (cosine < -1) {
+      cosine = -1;
     }
-    return a * Math.acos(s);
+    return sign * Math.acos(cosine);
   }, "vectorAngle");
-  __G_r = __name((i, e, t, r, a, s, o, d, c, f, l, b, _) => {
-    let u = Math.pow(a, 2);
-    let p = Math.pow(s, 2);
-    let m = Math.pow(l, 2);
-    let v = Math.pow(b, 2);
-    let w = u * p - u * v - p * m;
-    if (w < 0) {
-      w = 0;
-    }
-    w /= u * v + p * m;
-    w = Math.sqrt(w) * (o === d ? -1 : 1);
-    let I = ((w * a) / s) * b;
-    let C = ((w * -s) / a) * l;
-    let W = f * I - c * C + (i + t) / 2;
-    let T = c * I + f * C + (e + r) / 2;
-    let k = (l - I) / a;
-    let S = (b - C) / s;
-    let V = (-l - I) / a;
-    let z = (-b - C) / s;
-    let X = vectorAngle(1, 0, k, S);
-    let Y = vectorAngle(k, S, V, z);
-    if (d === 0 && Y > 0) {
-      Y -= TAU;
-    }
-    if (d === 1 && Y < 0) {
-      Y += TAU;
-    }
-    _.centerX = W;
-    _.centerY = T;
-    _.ang1 = X;
-    _.ang2 = Y;
-  }, "getArcCenter");
+  __G_r = __name(
+    (
+      fromX,
+      fromY,
+      toX,
+      toY,
+      radiusX,
+      radiusY,
+      largeArcFlag,
+      sweepFlag,
+      sinRotation,
+      cosRotation,
+      halfDiffX,
+      halfDiffY,
+      result,
+    ) => {
+      let radiusXSquared = Math.pow(radiusX, 2);
+      let radiusYSquared = Math.pow(radiusY, 2);
+      let halfDiffXSquared = Math.pow(halfDiffX, 2);
+      let halfDiffYSquared = Math.pow(halfDiffY, 2);
+      let coefficient =
+        radiusXSquared * radiusYSquared - radiusXSquared * halfDiffYSquared - radiusYSquared * halfDiffXSquared;
+      if (coefficient < 0) {
+        coefficient = 0;
+      }
+      coefficient /= radiusXSquared * halfDiffYSquared + radiusYSquared * halfDiffXSquared;
+      coefficient = Math.sqrt(coefficient) * (largeArcFlag === sweepFlag ? -1 : 1);
+      let centerPrimeX = ((coefficient * radiusX) / radiusY) * halfDiffY;
+      let centerPrimeY = ((coefficient * -radiusY) / radiusX) * halfDiffX;
+      let centerX = cosRotation * centerPrimeX - sinRotation * centerPrimeY + (fromX + toX) / 2;
+      let centerY = sinRotation * centerPrimeX + cosRotation * centerPrimeY + (fromY + toY) / 2;
+      let startVectorX = (halfDiffX - centerPrimeX) / radiusX;
+      let startVectorY = (halfDiffY - centerPrimeY) / radiusY;
+      let endVectorX = (-halfDiffX - centerPrimeX) / radiusX;
+      let endVectorY = (-halfDiffY - centerPrimeY) / radiusY;
+      let startAngle = vectorAngle(1, 0, startVectorX, startVectorY);
+      let sweepAngle = vectorAngle(startVectorX, startVectorY, endVectorX, endVectorY);
+      if (sweepFlag === 0 && sweepAngle > 0) {
+        sweepAngle -= TAU;
+      }
+      if (sweepFlag === 1 && sweepAngle < 0) {
+        sweepAngle += TAU;
+      }
+      result.centerX = centerX;
+      result.centerY = centerY;
+      result.ang1 = startAngle;
+      result.ang2 = sweepAngle;
+    },
+    "getArcCenter",
+  );
   __name(buildArcToSvg, "buildArcToSvg");
 });

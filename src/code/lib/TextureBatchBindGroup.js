@@ -1,52 +1,52 @@
-function attachResource(i, e) {
-  if (!i.on) return;
-  let t = resourceGroupMap.get(i);
-  if (!t) {
-    let r = new Set();
-    let a = __name((s) => {
-      let o = Array.from(r);
-      if (s.destroyed) {
-        i.off("change", a);
-        resourceGroupMap.delete(i);
-        r.clear();
+function attachResource(resource, group) {
+  if (!resource.on) return;
+  let entry = resourceGroupMap.get(resource);
+  if (!entry) {
+    let groups = new Set();
+    let onChange = __name((changed) => {
+      let groupList = Array.from(groups);
+      if (changed.destroyed) {
+        resource.off("change", onChange);
+        resourceGroupMap.delete(resource);
+        groups.clear();
       }
-      for (let d of o) d.onResourceChange(s);
+      for (let group of groupList) group.onResourceChange(changed);
     }, "onChange");
-    t = { groups: r, onChange: a };
-    resourceGroupMap.set(i, t);
-    i.on("change", a);
+    entry = { groups, onChange };
+    resourceGroupMap.set(resource, entry);
+    resource.on("change", onChange);
   }
-  t.groups.add(e);
+  entry.groups.add(group);
 }
-function detachResource(i, e) {
-  let t = resourceGroupMap.get(i);
-  if (t) {
-    t.groups.delete(e);
-    if (t.groups.size === 0) {
-      i.off("change", t.onChange);
-      resourceGroupMap.delete(i);
+function detachResource(resource, group) {
+  let entry = resourceGroupMap.get(resource);
+  if (entry) {
+    entry.groups.delete(group);
+    if (entry.groups.size === 0) {
+      resource.off("change", entry.onChange);
+      resourceGroupMap.delete(resource);
     }
   }
 }
-function getTextureBatchBindGroup(i, e, t) {
-  let r = Object.create(null);
+function getTextureBatchBindGroup(textures, size, maxTextures) {
+  let bindings = Object.create(null);
   let map = new Map();
-  let s = 0;
-  for (let d = 0; d < t; d++) {
-    let c = d < e ? i[d] : Texture.EMPTY.source;
-    r[s++] = c.source;
-    r[s++] = c.style;
-    if (d < e) {
-      map.set(c.source, (map.get(c.source) || 0) + 1);
-      map.set(c.style, (map.get(c.style) || 0) + 1);
+  let bindIndex = 0;
+  for (let textureIndex = 0; textureIndex < maxTextures; textureIndex++) {
+    let texture = textureIndex < size ? textures[textureIndex] : Texture.EMPTY.source;
+    bindings[bindIndex++] = texture.source;
+    bindings[bindIndex++] = texture.style;
+    if (textureIndex < size) {
+      map.set(texture.source, (map.get(texture.source) || 0) + 1);
+      map.set(texture.style, (map.get(texture.style) || 0) + 1);
     }
   }
-  if (e < t) {
+  if (size < maxTextures) {
     let source = Texture.EMPTY.source;
-    map.set(source, (map.get(source) || 0) + t - e);
-    map.set(source.style, (map.get(source.style) || 0) + t - e);
+    map.set(source, (map.get(source) || 0) + maxTextures - size);
+    map.set(source.style, (map.get(source.style) || 0) + maxTextures - size);
   }
-  return new TextureBatchBindGroup(r, map);
+  return new TextureBatchBindGroup(bindings, map);
 }
 var resourceGroupMap;
 var TextureBatchBindGroup;
@@ -66,33 +66,33 @@ var initTextureBatchBindGroup = __esm(() => {
       super();
       this.resources = resources;
       this._resourceCounts = resourceCounts;
-      for (let r of resourceCounts.keys()) attachResource(r, this);
+      for (let resource of resourceCounts.keys()) attachResource(resource, this);
     }
-    setResource(e, t) {
-      let r = this.resources[t];
-      if (e === r) return;
+    setResource(resource, index) {
+      let previous = this.resources[index];
+      if (resource === previous) return;
       let resourceCounts = this._resourceCounts;
-      if (r) {
-        let s = resourceCounts.get(r);
+      if (previous) {
+        let s = resourceCounts.get(previous);
         if (s > 1) {
-          resourceCounts.set(r, s - 1);
+          resourceCounts.set(previous, s - 1);
         } else {
-          resourceCounts.delete(r);
-          detachResource(r, this);
+          resourceCounts.delete(previous);
+          detachResource(previous, this);
         }
       }
-      if (e) {
-        let s = resourceCounts.get(e) || 0;
-        resourceCounts.set(e, s + 1);
+      if (resource) {
+        let s = resourceCounts.get(resource) || 0;
+        resourceCounts.set(resource, s + 1);
         if (s === 0) {
-          attachResource(e, this);
+          attachResource(resource, this);
         }
       }
-      this.resources[t] = e;
+      this.resources[index] = resource;
       this._dirty = true;
     }
-    _touch(e) {
-      for (let t of this._resourceCounts.keys()) t._gcLastUsed = e;
+    _touch(now) {
+      for (let resource of this._resourceCounts.keys()) resource._gcLastUsed = now;
     }
     onResourceChange(event) {
       super.onResourceChange(event);
@@ -101,7 +101,7 @@ var initTextureBatchBindGroup = __esm(() => {
       }
     }
     destroy() {
-      for (let e of this._resourceCounts.keys()) detachResource(e, this);
+      for (let resource of this._resourceCounts.keys()) detachResource(resource, this);
       this._resourceCounts.clear();
       this.resources = null;
     }

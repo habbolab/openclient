@@ -1,16 +1,16 @@
-function triangulateWithHoles(i, e, t, r, a, s, o) {
-  let d = earcutDefault(i, e, 2);
-  if (!d) return;
-  for (let i = 0; i < d.length; i += 3) {
-    s[o++] = d[i] + a;
-    s[o++] = d[i + 1] + a;
-    s[o++] = d[i + 2] + a;
+function triangulateWithHoles(i, holeIndices, vertexBuffer, vertexStride, vertexOffset, indexBuffer, indexOffset) {
+  let triangles = earcutDefault(i, holeIndices, 2);
+  if (!triangles) return;
+  for (let i = 0; i < triangles.length; i += 3) {
+    indexBuffer[indexOffset++] = triangles[i] + vertexOffset;
+    indexBuffer[indexOffset++] = triangles[i + 1] + vertexOffset;
+    indexBuffer[indexOffset++] = triangles[i + 2] + vertexOffset;
   }
-  let c = a * r;
-  for (let f = 0; f < i.length; f += 2) {
-    t[c] = i[f];
-    t[c + 1] = i[f + 1];
-    c += r;
+  let vertexIndex = vertexOffset * vertexStride;
+  for (let pointIndex = 0; pointIndex < i.length; pointIndex += 2) {
+    vertexBuffer[vertexIndex] = i[pointIndex];
+    vertexBuffer[vertexIndex + 1] = i[pointIndex + 1];
+    vertexIndex += vertexStride;
   }
 }
 var initTriangulateWithHoles = __esm(() => {

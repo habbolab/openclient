@@ -9,15 +9,15 @@ var FurnitureRegionData = class FurnitureRegionData extends FurnitureLabelData {
   _minHeight;
   _color;
   _areas;
-  constructor(e, t, description, a, s, o, d, color, f) {
-    super(e, t, FurnitureLabelData.TYPE_REGION);
+  constructor(furnitureId, text, description, xOffset, yOffset, minWidth, minHeight, color, areas) {
+    super(furnitureId, text, FurnitureLabelData.TYPE_REGION);
     this._description = description;
-    this._xOffset = a | 0;
-    this._yOffset = s | 0;
-    this._minWidth = o | 0;
-    this._minHeight = d | 0;
+    this._xOffset = xOffset | 0;
+    this._yOffset = yOffset | 0;
+    this._minWidth = minWidth | 0;
+    this._minHeight = minHeight | 0;
     this._color = color;
-    this._areas = f ?? [];
+    this._areas = areas ?? [];
   }
   get title() {
     return this.text;

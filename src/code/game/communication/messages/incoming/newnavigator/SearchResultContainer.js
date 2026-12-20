@@ -19,7 +19,7 @@ var SearchResultContainer = class {
   get resultSet() {
     return this._resultSet;
   }
-  findGuestRoom(e) {
-    return this._resultSet ? this._resultSet.findGuestRoom(e) : null;
+  findGuestRoom(flatId) {
+    return this._resultSet ? this._resultSet.findGuestRoom(flatId) : null;
   }
 };

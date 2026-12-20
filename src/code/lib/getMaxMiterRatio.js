@@ -1,5 +1,5 @@
-function getMaxMiterRatio(i, e) {
-  let t = 1;
+function getMaxMiterRatio(i, miterLimit) {
+  let maxRatio = 1;
   let shapePrimitives = i.shapePath.shapePrimitives;
   for (let i = 0; i < shapePrimitives.length; i++) {
     let shape = shapePrimitives[i].shape;
@@ -10,38 +10,38 @@ function getMaxMiterRatio(i, e) {
     let closePath = shape.closePath;
     for (let j = 0; j < length; j += 2) {
       if (!closePath && (j === 0 || j === length - 2)) continue;
-      let l = (j - 2 + length) % length;
-      let b = (j + 2) % length;
-      let _ = points[l];
-      let u = points[l + 1];
-      let p = points[j];
-      let m = points[j + 1];
-      let v = points[b];
-      let w = points[b + 1];
-      let I = _ - p;
-      let C = u - m;
-      let W = v - p;
-      let T = w - m;
-      let k = I * I + C * C;
-      let S = W * W + T * T;
-      if (k < 1e-12 || S < 1e-12) continue;
-      let X = (I * W + C * T) / Math.sqrt(k * S);
-      if (X < -1) {
-        X = -1;
+      let prevIndex = (j - 2 + length) % length;
+      let nextIndex = (j + 2) % length;
+      let prevX = points[prevIndex];
+      let prevY = points[prevIndex + 1];
+      let pointX = points[j];
+      let pointY = points[j + 1];
+      let nextX = points[nextIndex];
+      let nextY = points[nextIndex + 1];
+      let toPrevX = prevX - pointX;
+      let toPrevY = prevY - pointY;
+      let toNextX = nextX - pointX;
+      let toNextY = nextY - pointY;
+      let prevLengthSq = toPrevX * toPrevX + toPrevY * toPrevY;
+      let nextLengthSq = toNextX * toNextX + toNextY * toNextY;
+      if (prevLengthSq < 1e-12 || nextLengthSq < 1e-12) continue;
+      let cosAngle = (toPrevX * toNextX + toPrevY * toNextY) / Math.sqrt(prevLengthSq * nextLengthSq);
+      if (cosAngle < -1) {
+        cosAngle = -1;
       } else {
-        if (X > 1) {
-          X = 1;
+        if (cosAngle > 1) {
+          cosAngle = 1;
         }
       }
-      let Y = Math.sqrt((1 - X) * 0.5);
-      if (Y < 1e-6) continue;
-      let te = Math.min(1 / Y, e);
-      if (te > t) {
-        t = te;
+      let sinHalfAngle = Math.sqrt((1 - cosAngle) * 0.5);
+      if (sinHalfAngle < 1e-6) continue;
+      let ratio = Math.min(1 / sinHalfAngle, miterLimit);
+      if (ratio > maxRatio) {
+        maxRatio = ratio;
       }
     }
   }
-  return t;
+  return maxRatio;
 }
 var initGetMaxMiterRatio = __esm(() => {
   "use strict";

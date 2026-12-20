@@ -14,11 +14,11 @@ var LiftDataContainer = class LiftDataContainer {
   get liftedRooms() {
     return this._liftedRooms;
   }
-  getUrlForLiftImageAtIndex(e) {
-    return e < 0 || e > this._liftedRooms.length - 1
+  getUrlForLiftImageAtIndex(index) {
+    return index < 0 || index > this._liftedRooms.length - 1
       ? ""
-      : this._liftedRooms[e].image === ""
+      : this._liftedRooms[index].image === ""
         ? LiftDataContainer.DEFAULT_IMAGE
-        : this._navigator.imageLibraryBaseUrl + this._liftedRooms[e].image;
+        : this._navigator.imageLibraryBaseUrl + this._liftedRooms[index].image;
   }
 };

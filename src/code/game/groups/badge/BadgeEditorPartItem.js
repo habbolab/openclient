@@ -51,13 +51,13 @@ var BadgeEditorPartItem = class BadgeEditorPartItem {
   get partIndex() {
     return this._partIndex;
   }
-  receiveAsset(soundAsset, t) {
+  receiveAsset(soundAsset, assetName) {
     let resourceManager = this._manager?.windowManager.resourceManager;
     if (resourceManager != null) {
-      if (this._fileName != null && resourceManager.isSameAsset(this._fileName, t)) {
+      if (this._fileName != null && resourceManager.isSameAsset(this._fileName, assetName)) {
         this._image = soundAsset.content;
       }
-      if (this._maskFileName != null && resourceManager.isSameAsset(this._maskFileName, t)) {
+      if (this._maskFileName != null && resourceManager.isSameAsset(this._maskFileName, assetName)) {
         this._mask = soundAsset.content;
       }
       this.checkIsImageLoaded();
@@ -82,11 +82,11 @@ var BadgeEditorPartItem = class BadgeEditorPartItem {
     if (!this._isLoaded) return null;
     if (this._isStatic) return this._image;
     if (this._manager == null || this._image == null || this._composite == null) return null;
-    let t = this._manager.guildEditorData?.badgeColors[badgeLayerOptions.colorIndex];
-    if (t == null) return null;
-    this._colorTransform.redMultiplier = t.red / 255;
-    this._colorTransform.greenMultiplier = t.green / 255;
-    this._colorTransform.blueMultiplier = t.blue / 255;
+    let badgeColor = this._manager.guildEditorData?.badgeColors[badgeLayerOptions.colorIndex];
+    if (badgeColor == null) return null;
+    this._colorTransform.redMultiplier = badgeColor.red / 255;
+    this._colorTransform.greenMultiplier = badgeColor.green / 255;
+    this._colorTransform.blueMultiplier = badgeColor.blue / 255;
     let position = this.getPosition(badgeLayerOptions);
     this._composite.dispose();
     this._composite = new BitmapData(BadgeEditorPartItem.IMAGE_WIDTH, BadgeEditorPartItem.IMAGE_HEIGHT, true, 0);
@@ -111,26 +111,26 @@ var BadgeEditorPartItem = class BadgeEditorPartItem {
   }
   getPosition(badgeLayerOptions) {
     if (this._image == null) return new FlashPoint();
-    let t =
+    let positionX =
       BadgeEditorPartItem.CELL_WIDTH * badgeLayerOptions.gridX +
       BadgeEditorPartItem.CELL_WIDTH / 2 -
       this._image.width / 2;
-    let r =
+    let positionY =
       BadgeEditorPartItem.CELL_HEIGHT * badgeLayerOptions.gridY +
       BadgeEditorPartItem.CELL_HEIGHT / 2 -
       this._image.height / 2;
-    if (t < 0) {
-      t = 0;
+    if (positionX < 0) {
+      positionX = 0;
     }
-    if (t + this._image.width > BadgeEditorPartItem.IMAGE_WIDTH) {
-      t = BadgeEditorPartItem.IMAGE_WIDTH - this._image.width;
+    if (positionX + this._image.width > BadgeEditorPartItem.IMAGE_WIDTH) {
+      positionX = BadgeEditorPartItem.IMAGE_WIDTH - this._image.width;
     }
-    if (r < 0) {
-      r = 0;
+    if (positionY < 0) {
+      positionY = 0;
     }
-    if (r + this._image.height > BadgeEditorPartItem.IMAGE_HEIGHT) {
-      r = BadgeEditorPartItem.IMAGE_HEIGHT - this._image.height;
+    if (positionY + this._image.height > BadgeEditorPartItem.IMAGE_HEIGHT) {
+      positionY = BadgeEditorPartItem.IMAGE_HEIGHT - this._image.height;
     }
-    return new FlashPoint(Math.floor(t), Math.floor(r));
+    return new FlashPoint(Math.floor(positionX), Math.floor(positionY));
   }
 };

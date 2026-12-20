@@ -10,11 +10,11 @@ var UserClicksUser = class extends DefaultTriggerConf {
     return DefaultTriggerConf.INPUTS_TYPE_UI_BUILDER;
   }
   buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
-    let a = [
+    let checkboxOptions = [
       new CheckboxOptionParam(this.loc("wiredfurni.params.click_user.block_menu_open")),
       new CheckboxOptionParam(this.loc("wiredfurni.params.click_user.do_not_rotate")),
     ];
-    let checkboxGroup = presetManager.createCheckboxGroup(a);
+    let checkboxGroup = presetManager.createCheckboxGroup(checkboxOptions);
     let section = presetManager.createSection(this.loc("wiredfurni.params.click_user.settings"), checkboxGroup);
     wiredUIBuilder.addElements(section);
     this._options = checkboxGroup;
@@ -23,8 +23,8 @@ var UserClicksUser = class extends DefaultTriggerConf {
     for (let i = 0; i < this._options.numCheckboxes; i += 1) this._options.get(i).selected = triggerable.getBoolean(i);
   }
   readIntParamsFromForm() {
-    let e = [];
-    for (let i = 0; i < this._options.numCheckboxes; i += 1) e.push(this._options.get(i).selected ? 1 : 0);
-    return e;
+    let params = [];
+    for (let i = 0; i < this._options.numCheckboxes; i += 1) params.push(this._options.get(i).selected ? 1 : 0);
+    return params;
   }
 };

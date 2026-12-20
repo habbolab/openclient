@@ -6,25 +6,25 @@ var Dimmer = class extends FlashSprite {
   _bitmap_;
   constructor() {
     super();
-    let e = 0.75;
-    let t = 0.06;
-    let r = 1 - (1 - e) * (1 - t);
-    let a = Math.trunc((255 * t) / r);
-    this._fill = new BitmapData(2, 2, true, (Math.trunc(e * 255) << 24) >>> 0);
-    this._fill.setPixel32(0, 0, ((Math.trunc(r * 255) << 24) + a * 65793) >>> 0);
+    let baseAlpha = 0.75;
+    let overlayAlpha = 0.06;
+    let combinedAlpha = 1 - (1 - baseAlpha) * (1 - overlayAlpha);
+    let overlayChannel = Math.trunc((255 * overlayAlpha) / combinedAlpha);
+    this._fill = new BitmapData(2, 2, true, (Math.trunc(baseAlpha * 255) << 24) >>> 0);
+    this._fill.setPixel32(0, 0, ((Math.trunc(combinedAlpha * 255) << 24) + overlayChannel * 65793) >>> 0);
     this._bitmap_ = new Bitmap();
     this.addChild(this._bitmap_);
     this.addEventListener(FlashEvent.ADDED_TO_STAGE, this.onAddedToStage);
     this.addEventListener(FlashEvent.REMOVED_FROM_STAGE, this.handleRemovedFromStage);
   }
-  handleRemovedFromStage = __name((e) => {
+  handleRemovedFromStage = __name((event) => {
     this.stage?.removeEventListener(FlashEvent.RESIZE, this.onStageResize);
   }, "handleRemovedFromStage");
-  onAddedToStage = __name((e) => {
+  onAddedToStage = __name((event) => {
     this.stage?.addEventListener(FlashEvent.RESIZE, this.onStageResize);
     this.onStageResize(null);
   }, "onAddedToStage");
-  onStageResize = __name((e) => {
+  onStageResize = __name((event) => {
     let stage = this.stage;
     if (stage == null) return;
     let bitmapData = new BitmapData(stage.stageWidth, stage.stageHeight, true, 0);

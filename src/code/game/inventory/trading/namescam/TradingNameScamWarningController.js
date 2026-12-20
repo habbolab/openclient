@@ -29,9 +29,9 @@ var TradingNameScamWarningController = class {
       this._view.hide();
     }
   }
-  openProfile(e) {
-    if (!(this._disposed || e <= 0 || this._communication?.connection == null)) {
-      this._communication.connection.send(new GetExtendedProfileMessageComposer(e));
+  openProfile(userId) {
+    if (!(this._disposed || userId <= 0 || this._communication?.connection == null)) {
+      this._communication.connection.send(new GetExtendedProfileMessageComposer(userId));
     }
   }
   dispose() {

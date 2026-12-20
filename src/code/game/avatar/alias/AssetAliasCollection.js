@@ -22,40 +22,40 @@ var AssetAliasCollection = class {
     let assetLibraryByPartialUrl = this._assets?.getAssetLibraryByPartialUrl(`/${event}.swf`);
     if (assetLibraryByPartialUrl == null) return;
     let manifest = assetLibraryByPartialUrl.manifest;
-    for (let a of getXmlDescendants(manifest, "alias")) {
-      let attribute = a.getAttribute("name") ?? "";
-      this._aliases.set(attribute, new AssetAlias(a));
+    for (let aliasElement of getXmlDescendants(manifest, "alias")) {
+      let attribute = aliasElement.getAttribute("name") ?? "";
+      this._aliases.set(attribute, new AssetAlias(aliasElement));
     }
   }
   init() {
     let manifests = this._assets?.getManifests() ?? [];
-    for (let t of manifests)
-      for (let r of getXmlDescendants(t, "alias")) {
-        let attribute = r.getAttribute("name") ?? "";
-        this._aliases.set(attribute, new AssetAlias(r));
+    for (let manifest of manifests)
+      for (let aliasElement of getXmlDescendants(manifest, "alias")) {
+        let attribute = aliasElement.getAttribute("name") ?? "";
+        this._aliases.set(attribute, new AssetAlias(aliasElement));
       }
   }
-  addAlias(e, t, r = false, a = false) {
+  addAlias(name, link, flipH = false, flipV = false) {
     let documentElement = new DOMParser().parseFromString(
-      `<alias name="${e}" link="${t}" fliph="${r ? 1 : 0}" flipv="${a ? 1 : 0}" />`,
+      `<alias name="${name}" link="${link}" fliph="${flipH ? 1 : 0}" flipv="${flipV ? 1 : 0}" />`,
       "text/xml",
     ).documentElement;
-    this._aliases.set(e, new AssetAlias(documentElement));
+    this._aliases.set(name, new AssetAlias(documentElement));
   }
-  hasAlias(e) {
-    return this._aliases.has(e);
+  hasAlias(name) {
+    return this._aliases.has(name);
   }
-  getAssetName(e) {
-    let t = e;
-    let r = 5;
-    for (; this.hasAlias(t) && r >= 0;) {
-      t = this._aliases.get(t)?.link ?? t;
-      r--;
+  getAssetName(name) {
+    let resolvedName = name;
+    let remainingHops = 5;
+    for (; this.hasAlias(resolvedName) && remainingHops >= 0;) {
+      resolvedName = this._aliases.get(resolvedName)?.link ?? resolvedName;
+      remainingHops--;
     }
-    return t;
+    return resolvedName;
   }
-  getAssetByName(e) {
-    let assetName = this.getAssetName(e);
+  getAssetByName(name) {
+    let assetName = this.getAssetName(name);
     if (this._missingAssetNames[assetName]) return null;
     let assetByName = this._assets?.getAssetByName(assetName) ?? null;
     if (assetByName == null && !this._missingAssetNames[assetName]) {

@@ -4,7 +4,7 @@ var RoomWidgetTutorialEvent = class extends RoomWidgetUpdateEvent {
   }
   static AVATAR_EDITOR_TUTORIAL_START = "HHTPNUFWE_AE_STARTED";
   static AE_HIGHLIGHT = "HHTPNUFWE_AE_HIGHLIGHT";
-  constructor(e, t = false, r = false) {
-    super(e, t, r);
+  constructor(type, bubbles = false, cancelable = false) {
+    super(type, bubbles, cancelable);
   }
 };

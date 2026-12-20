@@ -13,32 +13,32 @@ var AlertDialog = class AlertDialog {
   _callback = null;
   _window;
   _modalDialog = null;
-  constructor(windowManagerComponent, t, title, summary, s, callback, d) {
-    if (d) {
-      this._modalDialog = windowManagerComponent.buildModalDialogFromXML(t);
+  constructor(windowManagerComponent, xml, title, summary, flags, callback, modal) {
+    if (modal) {
+      this._modalDialog = windowManagerComponent.buildModalDialogFromXML(xml);
       this._window = this._modalDialog?.rootWindow;
     } else {
-      this._window = windowManagerComponent.buildFromXML(t, 2);
+      this._window = windowManagerComponent.buildFromXML(xml, 2);
     }
-    if (s === HabboAlertDialogFlag.NULL) {
-      s = HabboAlertDialogFlag.BUTTON_OK | HabboAlertDialogFlag.TEXT_TITLE | HabboAlertDialogFlag.TEXT_SUMMARY;
+    if (flags === HabboAlertDialogFlag.NULL) {
+      flags = HabboAlertDialogFlag.BUTTON_OK | HabboAlertDialogFlag.TEXT_TITLE | HabboAlertDialogFlag.TEXT_SUMMARY;
     }
     let childByName = this._window?.findChildByName(AlertDialog.LIST_BUTTONS);
     if (childByName != null) {
-      if ((s & HabboAlertDialogFlag.BUTTON_OK) === 0) {
+      if ((flags & HabboAlertDialogFlag.BUTTON_OK) === 0) {
         childByName.getListItemByName(AlertDialog.BUTTON_OK)?.dispose();
       }
-      if ((s & HabboAlertDialogFlag.BUTTON_CANCEL) === 0) {
+      if ((flags & HabboAlertDialogFlag.BUTTON_CANCEL) === 0) {
         childByName.getListItemByName(AlertDialog.BUTTON_CANCEL)?.dispose();
       }
-      if ((s & HabboAlertDialogFlag.BUTTON_CUSTOM) === 0) {
+      if ((flags & HabboAlertDialogFlag.BUTTON_CUSTOM) === 0) {
         childByName.getListItemByName(AlertDialog.BUTTON_CUSTOM)?.dispose();
       }
     }
     if (this._window != null) {
-      this._window.procedure = (...f) => {
-        let [l, b] = f;
-        this.dialogEventProc(l, b);
+      this._window.procedure = (...args) => {
+        let [windowEvent, target] = args;
+        this.dialogEventProc(windowEvent, target);
       };
       this._window.center();
     }
@@ -70,15 +70,15 @@ var AlertDialog = class AlertDialog {
       this._disposed = true;
     }
   }
-  dialogEventProc(windowEvent, windowModel) {
+  dialogEventProc(windowEvent, target) {
     if (windowEvent.type !== WindowMouseEvent.CLICK) return;
-    let r = null;
-    switch (windowModel.name) {
+    let resultEvent = null;
+    switch (target.name) {
       case AlertDialog.BUTTON_OK:
         if (this._callback != null) {
-          r = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_OK, null, null);
-          this._callback(this, r);
-          r.recycle();
+          resultEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_OK, null, null);
+          this._callback(this, resultEvent);
+          resultEvent.recycle();
         } else {
           this.dispose();
         }
@@ -86,49 +86,49 @@ var AlertDialog = class AlertDialog {
       case AlertDialog.BUTTON_CLOSE:
       case AlertDialog.BUTTON_CANCEL:
         if (this._callback != null) {
-          r = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_CANCEL, null, null);
-          this._callback(this, r);
-          r.recycle();
+          resultEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_CANCEL, null, null);
+          this._callback(this, resultEvent);
+          resultEvent.recycle();
         } else {
           this.dispose();
         }
         break;
     }
   }
-  getButtonCaption(e) {
-    let t = null;
+  getButtonCaption(buttonFlag) {
+    let button = null;
     if (!this._disposed && this._window != null)
-      switch (e) {
+      switch (buttonFlag) {
         case HabboAlertDialogFlag.BUTTON_OK:
-          t = this._window.findChildByName(AlertDialog.BUTTON_OK);
+          button = this._window.findChildByName(AlertDialog.BUTTON_OK);
           break;
         case HabboAlertDialogFlag.BUTTON_CANCEL:
-          t = this._window.findChildByName(AlertDialog.BUTTON_CANCEL);
+          button = this._window.findChildByName(AlertDialog.BUTTON_CANCEL);
           break;
         case HabboAlertDialogFlag.BUTTON_CUSTOM:
-          t = this._window.findChildByName(AlertDialog.BUTTON_CUSTOM);
+          button = this._window.findChildByName(AlertDialog.BUTTON_CUSTOM);
           break;
       }
-    return t != null ? new AlertDialogCaption(t.caption, t.toolTipCaption, t.visible) : null;
+    return button != null ? new AlertDialogCaption(button.caption, button.toolTipCaption, button.visible) : null;
   }
-  setButtonCaption(e, mouseCursorControl) {
-    let r = null;
+  setButtonCaption(buttonFlag, mouseCursorControl) {
+    let button = null;
     if (!this._disposed && this._window != null)
-      switch (e) {
+      switch (buttonFlag) {
         case HabboAlertDialogFlag.BUTTON_OK:
-          r = this._window.findChildByName(AlertDialog.BUTTON_OK);
+          button = this._window.findChildByName(AlertDialog.BUTTON_OK);
           break;
         case HabboAlertDialogFlag.BUTTON_CANCEL:
-          r = this._window.findChildByName(AlertDialog.BUTTON_CANCEL);
+          button = this._window.findChildByName(AlertDialog.BUTTON_CANCEL);
           break;
         case HabboAlertDialogFlag.BUTTON_CUSTOM:
-          r = this._window.findChildByName(AlertDialog.BUTTON_CUSTOM);
+          button = this._window.findChildByName(AlertDialog.BUTTON_CUSTOM);
           break;
       }
-    if (r != null) {
-      r.caption = mouseCursorControl.text;
-      r.toolTipCaption = mouseCursorControl.toolTip;
-      r.visible = mouseCursorControl.visible;
+    if (button != null) {
+      button.caption = mouseCursorControl.text;
+      button.toolTipCaption = mouseCursorControl.toolTip;
+      button.visible = mouseCursorControl.visible;
     }
   }
   set title(title) {
@@ -152,9 +152,9 @@ var AlertDialog = class AlertDialog {
   get summary() {
     return this._summary;
   }
-  set titleBarColor(e) {
+  set titleBarColor(color) {
     if (this._window != null) {
-      this._window.color = e;
+      this._window.color = color;
     }
   }
   get titleBarColor() {

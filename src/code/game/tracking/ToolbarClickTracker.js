@@ -7,11 +7,11 @@ var ToolbarClickTracker = class {
   constructor(tracking) {
     this._tracking = tracking;
   }
-  track(e) {
+  track(iconName) {
     if (this._tracking.getBoolean("toolbar.tracking.enabled")) {
       this._trackedClickCount++;
       if (this._trackedClickCount <= this._tracking.getInteger("toolbar.tracking.max.events", 100)) {
-        this._tracking.trackGoogle("toolbar", e);
+        this._tracking.trackGoogle("toolbar", iconName);
       }
     }
   }

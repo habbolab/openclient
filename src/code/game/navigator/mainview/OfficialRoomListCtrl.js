@@ -25,46 +25,46 @@ var OfficialRoomListCtrl = class {
     let visibleEntries = this.getVisibleEntries();
     this._list.autoArrangeItems = false;
     this.refreshPromotedRooms();
-    for (let t = 0; ; t++) {
-      let r = t % 2 !== 0;
-      let a = this._list.getListItemAt(t + 1);
-      if (t < visibleEntries.length) this.refreshEntry(true, r, a, visibleEntries[t]);
-      else if (this.refreshEntry(false, r, a, null)) break;
+    for (let index = 0; ; index++) {
+      let alternate = index % 2 !== 0;
+      let listItem = this._list.getListItemAt(index + 1);
+      if (index < visibleEntries.length) this.refreshEntry(true, alternate, listItem, visibleEntries[index]);
+      else if (this.refreshEntry(false, alternate, listItem, null)) break;
     }
     this._list.autoArrangeItems = true;
   }
   getVisibleEntries() {
     let entries = this._navigator?.data.officialRooms?.entries ?? [];
-    let t = [];
-    let r = 0;
-    for (let a of entries)
-      if (a.folderId > 0) {
-        if (a.folderId === r) {
-          t.push(a);
+    let visibleEntries = [];
+    let folderId = 0;
+    for (let entry of entries)
+      if (entry.folderId > 0) {
+        if (entry.folderId === folderId) {
+          visibleEntries.push(entry);
         }
       } else {
-        r = a.open ? a.index : 0;
-        t.push(a);
+        folderId = entry.open ? entry.index : 0;
+        visibleEntries.push(entry);
       }
-    return t;
+    return visibleEntries;
   }
-  refreshEntry(e, t, r, officialRoomEntryData) {
+  refreshEntry(visible, alternate, existingItem, officialRoomEntryData) {
     let officialRoomEntryManager = this._navigator?.officialRoomEntryManager;
-    let o = r;
-    if (o == null) {
-      if (!e || officialRoomEntryManager == null) return true;
-      o = officialRoomEntryManager.createEntry(t);
-      this._list?.addListItem(o);
+    let item = existingItem;
+    if (item == null) {
+      if (!visible || officialRoomEntryManager == null) return true;
+      item = officialRoomEntryManager.createEntry(alternate);
+      this._list?.addListItem(item);
     }
     if (officialRoomEntryManager != null && officialRoomEntryData != null) {
-      officialRoomEntryManager.refreshEntry(o, e, officialRoomEntryData);
+      officialRoomEntryManager.refreshEntry(item, visible, officialRoomEntryData);
     }
     return false;
   }
   refreshPromotedRooms() {
-    let e = this._list?.getListItemAt(0);
-    if (e != null) {
-      this._promotedRoomsListCtrl.refresh(e, this._navigator?.data.promotedRooms?.entries ?? []);
+    let container = this._list?.getListItemAt(0);
+    if (container != null) {
+      this._promotedRoomsListCtrl.refresh(container, this._navigator?.data.promotedRooms?.entries ?? []);
     }
   }
 };

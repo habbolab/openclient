@@ -209,29 +209,38 @@ var VariableFxVisualizationSettingsPreset = class VariableFxVisualizationSetting
   }
   refreshForStyle() {
     let state = this._state;
-    let t = state.currentStyle();
+    let style = state.currentStyle();
     this._refreshing = true;
     this._styleDropdown.select(String(state.styleId));
-    this._visualizationLabel.reinit(this.colorOptionVectorWithDefault(t.colorOptions, t.defaultColor), state.colorId);
-    this._widthDropdown.reinit(this.optionVectorWithDefault(t.widthOptions, t.defaultWidth), state.widthId);
-    this._rendererDropdown.reinit(this.optionVectorWithDefault(t.rendererOptions, t.defaultRenderer), state.rendererId);
-    let subRendererOptions = VariableFxEditorMetadata.getSubRendererOptions(t);
+    this._visualizationLabel.reinit(
+      this.colorOptionVectorWithDefault(style.colorOptions, style.defaultColor),
+      state.colorId,
+    );
+    this._widthDropdown.reinit(this.optionVectorWithDefault(style.widthOptions, style.defaultWidth), state.widthId);
+    this._rendererDropdown.reinit(
+      this.optionVectorWithDefault(style.rendererOptions, style.defaultRenderer),
+      state.rendererId,
+    );
+    let subRendererOptions = VariableFxEditorMetadata.getSubRendererOptions(style);
     this._subRendererDropdown.reinit(
       subRendererOptions.length > 0 ? this.optionVector(subRendererOptions) : this.notApplicableOptions(),
       subRendererOptions.length > 0 ? state.subRendererId : -1,
     );
     this._iconAlignmentDropdown.reinit(
-      t.supportsIcon ? this.iconAlignmentOptions() : this.notApplicableOptions(),
-      t.supportsIcon ? state.iconAlignment : -1,
+      style.supportsIcon ? this.iconAlignmentOptions() : this.notApplicableOptions(),
+      style.supportsIcon ? state.iconAlignment : -1,
     );
-    let a =
+    let segmentRendererId =
       state.categoryId === VariableFxIdResolver.CATEGORY_LEVELLING_PROGRESS_ID &&
       state.rendererId === VariableFxRendererType.LEVEL_WITH_PROGRESS_ID
         ? state.subRendererId
         : state.rendererId;
-    let s = VariableFxEditorMetadata.rendererSupportsSegments(a);
-    let o = s && state.segments > 0;
-    this._segmentsDropdown.reinit(s ? this.segmentsOptions() : this.notApplicableOptions(), s ? state.segments : -1);
+    let supportsSegments = VariableFxEditorMetadata.rendererSupportsSegments(segmentRendererId);
+    let hasSegments = supportsSegments && state.segments > 0;
+    this._segmentsDropdown.reinit(
+      supportsSegments ? this.segmentsOptions() : this.notApplicableOptions(),
+      supportsSegments ? state.segments : -1,
+    );
     this._visualizationLabel.visible = VariableFxEditorMetadata.categoryUsesColorSelector(state.categoryId);
     this._widthDropdown.visible = VariableFxEditorMetadata.categoryUsesWidthSelector(state.categoryId);
     this._rendererDropdown.visible = VariableFxEditorMetadata.categoryUsesRendererSelector(state.categoryId);
@@ -239,13 +248,14 @@ var VariableFxVisualizationSettingsPreset = class VariableFxVisualizationSetting
     this._segmentsDropdown.visible = VariableFxEditorMetadata.categoryUsesSegmentsSelector(state.categoryId);
     this._iconDropdown.visible = VariableFxEditorMetadata.categoryUsesIconSelector(state.categoryId);
     this._iconAlignmentDropdown.visible = this._iconDropdown.visible;
-    this._visualizationLabel.disabled = !this.selectorHasEditableOptions(t.colorOptions, t.defaultColor.id);
-    this._widthDropdown.disabled = !this.selectorHasEditableOptions(t.widthOptions, t.defaultWidth.id) || o;
-    this._rendererDropdown.disabled = !this.selectorHasEditableOptions(t.rendererOptions, t.defaultRenderer.id);
+    this._visualizationLabel.disabled = !this.selectorHasEditableOptions(style.colorOptions, style.defaultColor.id);
+    this._widthDropdown.disabled =
+      !this.selectorHasEditableOptions(style.widthOptions, style.defaultWidth.id) || hasSegments;
+    this._rendererDropdown.disabled = !this.selectorHasEditableOptions(style.rendererOptions, style.defaultRenderer.id);
     this._subRendererDropdown.disabled = !this.selectorHasEditableOptions(subRendererOptions, state.subRendererId);
-    this._segmentsDropdown.disabled = !s;
-    this._iconDropdown.disabled = !t.supportsIcon;
-    this._iconAlignmentDropdown.disabled = !t.supportsIcon;
+    this._segmentsDropdown.disabled = !supportsSegments;
+    this._iconDropdown.disabled = !style.supportsIcon;
+    this._iconAlignmentDropdown.disabled = !style.supportsIcon;
     this.alignSelectorNames();
     this._refreshing = false;
   }
@@ -274,114 +284,119 @@ var VariableFxVisualizationSettingsPreset = class VariableFxVisualizationSetting
     }
   }
   alignSelectorNames() {
-    let e = this._iconDropdown.visible ? this._iconLabel.width : 0;
-    for (let t of this._namedSelectors) e = VariableFxVisualizationSettingsPreset.maxVisibleNameWidth(t, e);
-    for (let t of this._namedSelectors) VariableFxVisualizationSettingsPreset.applyVisibleNameWidth(t, e);
+    let nameWidth = this._iconDropdown.visible ? this._iconLabel.width : 0;
+    for (let t of this._namedSelectors)
+      nameWidth = VariableFxVisualizationSettingsPreset.maxVisibleNameWidth(t, nameWidth);
+    for (let t of this._namedSelectors) VariableFxVisualizationSettingsPreset.applyVisibleNameWidth(t, nameWidth);
     if (this._iconDropdown.visible) {
-      this._iconLabel.width = e;
+      this._iconLabel.width = nameWidth;
       this._iconDropdown.resize();
     }
     this._settingsContainer.resize();
   }
-  static maxVisibleNameWidth(e, wiredUIPreset) {
-    return e.visible && e instanceof NamedDropdownPreset ? Math.max(wiredUIPreset, e.nameWidth) : wiredUIPreset;
+  static maxVisibleNameWidth(selector, wiredUIPreset) {
+    return selector.visible && selector instanceof NamedDropdownPreset
+      ? Math.max(wiredUIPreset, selector.nameWidth)
+      : wiredUIPreset;
   }
-  static applyVisibleNameWidth(wiredUIPreset, t) {
+  static applyVisibleNameWidth(wiredUIPreset, nameWidth) {
     if (wiredUIPreset.visible && wiredUIPreset instanceof NamedDropdownPreset) {
-      wiredUIPreset.nameWidth = t;
+      wiredUIPreset.nameWidth = nameWidth;
     }
   }
-  styleOptions(e) {
-    let t = [];
+  styleOptions(category) {
+    let options = [];
     let map = new Map();
-    for (let a of e.styles) {
-      let value = a.extra.getValue("icon");
+    for (let style of category.styles) {
+      let value = style.extra.getValue("icon");
       this.iconDisplayString(
-        t,
+        options,
         map,
         typeof value == "string" ? value : "",
-        new HierarchicalDropdownOption(this.localized(a.localizationKey), String(a.id)),
+        new HierarchicalDropdownOption(this.localized(style.localizationKey), String(style.id)),
       );
     }
-    return t;
+    return options;
   }
-  optionVectorWithDefault(e, t) {
-    return this.optionVector(e.length > 0 ? e : [t]);
+  optionVectorWithDefault(options, defaultOption) {
+    return this.optionVector(options.length > 0 ? options : [defaultOption]);
   }
-  colorOptionVectorWithDefault(e, variableFxOption) {
-    return this.colorOptionVector(e.length > 0 ? e : [variableFxOption]);
+  colorOptionVectorWithDefault(options, variableFxOption) {
+    return this.colorOptionVector(options.length > 0 ? options : [variableFxOption]);
   }
-  selectorHasEditableOptions(e, t) {
-    return e.length > 1 && t !== VariableFxVisualizationSettingsPreset.NOT_APPLICABLE_OPTION_ID;
+  selectorHasEditableOptions(options, defaultId) {
+    return options.length > 1 && defaultId !== VariableFxVisualizationSettingsPreset.NOT_APPLICABLE_OPTION_ID;
   }
   notApplicableOptions() {
     return [new ExpandableDropdownOption(-1, "${wiredfurni.params.variablefx.not_applicable}")];
   }
-  optionVector(e) {
-    return e.map((t) => new ExpandableDropdownOption(t.id, "${" + t.key + "}"));
+  optionVector(options) {
+    return options.map((option) => new ExpandableDropdownOption(option.id, "${" + option.key + "}"));
   }
-  colorOptionVector(e) {
-    return e.map((t) => new ExpandableDropdownOption(t.id, this.colorDisplayString(t)));
+  colorOptionVector(options) {
+    return options.map((option) => new ExpandableDropdownOption(option.id, this.colorDisplayString(option)));
   }
   colorDisplayString(variableFxOption) {
-    let t = null;
+    let prefixKey = null;
     if (this.isDynamicColor(variableFxOption)) {
-      t = VariableFxVisualizationSettingsPreset.DYNAMIC_COLOR_PREFIX_KEY;
+      prefixKey = VariableFxVisualizationSettingsPreset.DYNAMIC_COLOR_PREFIX_KEY;
     } else {
       if (
         this.isMetallicColor(variableFxOption) &&
         this._state.categoryId !== VariableFxIdResolver.CATEGORY_NUMBER_DISPLAY_ID
       ) {
-        t = VariableFxVisualizationSettingsPreset.METALLIC_COLOR_PREFIX_KEY;
+        prefixKey = VariableFxVisualizationSettingsPreset.METALLIC_COLOR_PREFIX_KEY;
       }
     }
-    return t == null
+    return prefixKey == null
       ? this.localized(variableFxOption.key)
-      : this.localized(t) + " " + this.localized(variableFxOption.key);
+      : this.localized(prefixKey) + " " + this.localized(variableFxOption.key);
   }
-  localized(e) {
-    return this.localizations.getLocalization(e, e);
+  localized(key) {
+    return this.localizations.getLocalization(key, key);
   }
-  isDynamicColor(e) {
+  isDynamicColor(option) {
     return [
       VariableFxColorType.DYNAMIC_RED_TO_GREEN,
       VariableFxColorType.DYNAMIC_LEVELLING,
       VariableFxColorType.DYNAMIC_TEAM_COLOR,
-    ].includes(e.runtimeValue);
+    ].includes(option.runtimeValue);
   }
-  isMetallicColor(e) {
-    return VariableFxColorType.resolve(e.runtimeValue).isMetallic;
+  isMetallicColor(option) {
+    return VariableFxColorType.resolve(option.runtimeValue).isMetallic;
   }
   segmentsOptions() {
-    let e = [new ExpandableDropdownOption(0, "${wiredfurni.params.variablefx.visualization.segments.not_specified}")];
-    for (let i = 1; i <= 100; i++) e.push(new ExpandableDropdownOption(i, String(i)));
-    return e;
+    let options = [
+      new ExpandableDropdownOption(0, "${wiredfurni.params.variablefx.visualization.segments.not_specified}"),
+    ];
+    for (let i = 1; i <= 100; i++) options.push(new ExpandableDropdownOption(i, String(i)));
+    return options;
   }
   iconOptions() {
-    let e = [];
+    let options = [];
     let map = new Map();
-    for (let r of VariableFxVisualizationSettingsPreset.CAMPAIGN_ICONS_ENABLED_KEY) {
-      let a = this.localized(VariableFxVisualizationSettingsPreset.ICON_LOCALIZATION_PREFIX + (r || "none"));
-      this.iconDisplayString(e, map, r, new HierarchicalDropdownOption(a, r));
+    for (let icon of VariableFxVisualizationSettingsPreset.CAMPAIGN_ICONS_ENABLED_KEY) {
+      let label = this.localized(VariableFxVisualizationSettingsPreset.ICON_LOCALIZATION_PREFIX + (icon || "none"));
+      this.iconDisplayString(options, map, icon, new HierarchicalDropdownOption(label, icon));
     }
-    return e;
+    return options;
   }
-  iconDisplayString(e, t, r, a) {
-    let index = r.indexOf(".");
+  iconDisplayString(options, groups, icon, option) {
+    let index = icon.indexOf(".");
     if (index < 0) {
-      e.push(a);
+      options.push(option);
       return;
     }
-    let o = r.substring(0, index);
-    let d = t.get(o);
-    if (d == null) {
-      d = new HierarchicalDropdownOption(
-        this.localized(VariableFxVisualizationSettingsPreset.ICON_LOCALIZATION_PREFIX + o),
+    let groupKey = icon.substring(0, index);
+    let group = groups.get(groupKey);
+    if (group == null) {
+      group = new HierarchicalDropdownOption(
+        this.localized(VariableFxVisualizationSettingsPreset.ICON_LOCALIZATION_PREFIX + groupKey),
       );
-      t.set(o, d);
-      e.push(d);
+      groups.set(groupKey, group);
+      options.push(group);
     }
-    d.children.push(a);
+    group.children.push(option);
   }
   iconAlignmentOptions() {
     return [
@@ -402,9 +417,9 @@ var VariableFxVisualizationSettingsPreset = class VariableFxVisualizationSetting
   get window() {
     return this._section.window;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._section.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._section.resizeToWidth(width);
   }
   get childPresets() {
     return [this._section];

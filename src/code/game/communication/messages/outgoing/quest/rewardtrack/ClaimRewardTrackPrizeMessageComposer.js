@@ -3,9 +3,9 @@ var ClaimRewardTrackPrizeMessageComposer = class {
     __name(this, "ClaimRewardTrackPrizeMessageComposer");
   }
   _array = [];
-  constructor(e, t) {
-    this._array.push(e);
-    this._array.push(t);
+  constructor(trackId, prizeId) {
+    this._array.push(trackId);
+    this._array.push(prizeId);
   }
   getMessageArray() {
     return this._array;

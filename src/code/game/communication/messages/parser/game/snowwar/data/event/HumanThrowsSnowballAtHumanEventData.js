@@ -14,8 +14,8 @@ var HumanThrowsSnowballAtHumanEventData = class extends SnowWarGameEventData {
   get trajectory() {
     return this._trajectory;
   }
-  constructor(e) {
-    super(e);
+  constructor(id) {
+    super(id);
   }
   parse(wrapper) {
     this._humanGameObjectId = wrapper.readInteger();

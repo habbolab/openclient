@@ -3,8 +3,8 @@ var HabboSearchMessageComposer = class {
     __name(this, "HabboSearchMessageComposer");
   }
   _array;
-  constructor(e) {
-    this._array = [e];
+  constructor(searchString) {
+    this._array = [searchString];
   }
   get disposed() {
     return false;

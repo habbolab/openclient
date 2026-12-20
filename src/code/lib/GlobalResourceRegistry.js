@@ -4,11 +4,11 @@ var initGlobalResourceRegistry = __esm(() => {
 
   GlobalResourceRegistry = {
     _registeredResources: new Set(),
-    register(i) {
-      this._registeredResources.add(i);
+    register(resource) {
+      this._registeredResources.add(resource);
     },
-    unregister(i) {
-      this._registeredResources.delete(i);
+    unregister(resource) {
+      this._registeredResources.delete(resource);
     },
     release() {
       this._registeredResources.forEach((i) => i.clear());
@@ -16,8 +16,8 @@ var initGlobalResourceRegistry = __esm(() => {
     get registeredCount() {
       return this._registeredResources.size;
     },
-    isRegistered(i) {
-      return this._registeredResources.has(i);
+    isRegistered(resource) {
+      return this._registeredResources.has(resource);
     },
     reset() {
       this._registeredResources.clear();

@@ -8,10 +8,10 @@ var SimpleListViewPreset = class extends WiredUIPreset {
   _center = false;
   _allChildrenStaticWidth = false;
   _staticWidth = -1;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(vertical, t, center) {
+  setupPreset(vertical, elements, center) {
     this._container = vertical
       ? this._presetManager.createLayout("vertical_list_view")
       : this._presetManager.createLayout("horizontal_list_view");
@@ -21,7 +21,7 @@ var SimpleListViewPreset = class extends WiredUIPreset {
       ? this._presetWiredStyle.genericHorizontalSpacing
       : this._presetWiredStyle.genericVerticalSpacing;
     this._elements = [];
-    for (let a of t) {
+    for (let a of elements) {
       this._elements.push(a);
       this._container.addListItem(a.window);
       a.invisibilityListener = this;
@@ -51,68 +51,68 @@ var SimpleListViewPreset = class extends WiredUIPreset {
   get window() {
     return this._container;
   }
-  set spacing(e) {
-    this._container.spacing = e;
+  set spacing(spacing) {
+    this._container.spacing = spacing;
   }
   get spacing() {
     return this._container.spacing;
   }
-  set minHeight(e) {
-    this._container.limits.minHeight = e;
+  set minHeight(minHeight) {
+    this._container.limits.minHeight = minHeight;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    let t = 0;
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    let visibleCount = 0;
     for (let f of this._elements)
       if (f.visible) {
-        t += 1;
+        visibleCount += 1;
       }
     if (this._vertical) {
-      this._container.width = e;
-      for (let f of this._elements) f.resizeToWidth(e);
+      this._container.width = width;
+      for (let f of this._elements) f.resizeToWidth(width);
       if (this._center) throw new Error("Centering vertical lists not implemented yet");
       return;
     }
-    let r = this._allChildrenStaticWidth ? this._staticWidth : e;
-    let a = r - (t - 1) * this._container.spacing;
-    let s = 0;
+    let totalWidth = this._allChildrenStaticWidth ? this._staticWidth : width;
+    let remainingWidth = totalWidth - (visibleCount - 1) * this._container.spacing;
+    let flexibleCount = 0;
     for (let f of this._elements)
       if (f.visible) {
         if (f.hasStaticWidth()) {
-          a -= f.staticWidth;
+          remainingWidth -= f.staticWidth;
         } else {
-          s += 1;
+          flexibleCount += 1;
         }
       }
-    let o = s > 0 ? Math.max(0, Math.trunc(a / s)) : 0;
-    let d = this._container.limits.minHeight;
-    let c = null;
+    let flexibleWidth = flexibleCount > 0 ? Math.max(0, Math.trunc(remainingWidth / flexibleCount)) : 0;
+    let maxHeight = this._container.limits.minHeight;
+    let lastFlexibleElement = null;
     for (let f of this._elements)
       if (f.visible) {
         if (f.hasStaticWidth()) {
           f.resizeToWidth(f.staticWidth);
         } else {
-          c = f;
-          f.resizeToWidth(o);
-          a -= o;
+          lastFlexibleElement = f;
+          f.resizeToWidth(flexibleWidth);
+          remainingWidth -= flexibleWidth;
         }
-        if (f.window.height > d) {
-          d = f.window.height;
+        if (f.window.height > maxHeight) {
+          maxHeight = f.window.height;
         }
       }
-    if (a > 0 && c != null) {
-      c.resizeToWidth(o + a);
-      if (c.window.height > d) {
-        d = c.window.height;
+    if (remainingWidth > 0 && lastFlexibleElement != null) {
+      lastFlexibleElement.resizeToWidth(flexibleWidth + remainingWidth);
+      if (lastFlexibleElement.window.height > maxHeight) {
+        maxHeight = lastFlexibleElement.window.height;
       }
     }
-    if (this._center) for (let f of this._elements) f.window.y = d / 2 - f.window.height / 2;
-    this._container.width = r;
-    this._container.height = d;
+    if (this._center) for (let f of this._elements) f.window.y = maxHeight / 2 - f.window.height / 2;
+    this._container.width = totalWidth;
+    this._container.height = maxHeight;
   }
-  set backgroundColor(e) {
+  set backgroundColor(color) {
     this._container.background = true;
-    this._container.color = 4278190080 | e;
+    this._container.color = 4278190080 | color;
   }
   get childPresets() {
     return this._elements.slice();

@@ -15,8 +15,8 @@ var WiredMenuChestsTab = class WiredMenuChestsTab extends WiredMenuDefaultTab {
   _lockTimeoutActive = false;
   _lastDataRequestTime = 0;
   _roomTransactionLogs = null;
-  constructor(wiredMenuController, t) {
-    super(wiredMenuController, t);
+  constructor(wiredMenuController, container) {
+    super(wiredMenuController, container);
     this.createTransactionTable();
     this.addMessageEvent(new WiredTransactionLogListMessageEvent((event) => this.onLogListResults(event)));
     this.lockYourChestsButton.addEventListener(WindowMouseEvent.CLICK, this.onLockChestsClick);
@@ -79,7 +79,7 @@ var WiredMenuChestsTab = class WiredMenuChestsTab extends WiredMenuDefaultTab {
   }
   createTransactionTable() {
     this._transactionsTableView = new TableView(this.controller.windowManager, this.transactionsTableViewContainer);
-    let e = [
+    let columns = [
       new TableColumn(WiredMenuChestsTab.LOG_COLUMN_TYPE, this.loc("wiredmenu.chests.room_logs.column.type"), 0.28),
       new TableColumn(
         WiredMenuChestsTab.LOG_COLUMN_USERNAME,
@@ -97,7 +97,7 @@ var WiredMenuChestsTab = class WiredMenuChestsTab extends WiredMenuDefaultTab {
         0.24,
       ),
     ];
-    this._transactionsTableView.initialize(e);
+    this._transactionsTableView.initialize(columns);
   }
   clearData() {
     this._roomTransactionLogs = null;
@@ -118,9 +118,10 @@ var WiredMenuChestsTab = class WiredMenuChestsTab extends WiredMenuDefaultTab {
   }
   updateTransactionLogsUI() {
     RoomEventsUtil.disableSection(this.transactionsTableViewContainer, (this._roomTransactionLogs?.length ?? 0) === 0);
-    let e = [];
-    for (let t of this._roomTransactionLogs ?? []) e.push(new TransactionPreviewTableObject(this, t));
-    this._transactionsTableView.setObjects(e);
+    let tableObjects = [];
+    for (let transactionInfo of this._roomTransactionLogs ?? [])
+      tableObjects.push(new TransactionPreviewTableObject(this, transactionInfo));
+    this._transactionsTableView.setObjects(tableObjects);
   }
   requestData() {
     this._lastDataRequestTime = getTimer();
@@ -147,9 +148,9 @@ var WiredMenuChestsTab = class WiredMenuChestsTab extends WiredMenuDefaultTab {
       this.onConfirmLockAllChest,
     );
   }, "onLockAllChestsClick");
-  onConfirmLockAllChest = __name((e, t) => {
-    e.dispose();
-    if (t.type === WindowEvent.WINDOW_EVENT_OK) {
+  onConfirmLockAllChest = __name((alert, event) => {
+    alert.dispose();
+    if (event.type === WindowEvent.WINDOW_EVENT_OK) {
       this.controller.send(new LockAllChestsMessageComposer(true, true));
       this.startLockTimeout();
     }

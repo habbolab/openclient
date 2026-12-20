@@ -11,8 +11,8 @@ var FurnitureGuildCustomizedVisualization = class FurnitureGuildCustomizedVisual
   _color2 = FurnitureGuildCustomizedVisualization.DEFAULT_COLOR_2;
   _badgeAssetNameNormalScale = "";
   _badgeAssetNameSmallScale = "";
-  updateModel(e) {
-    let t = super.updateModel(e);
+  updateModel(scale) {
+    let updated = super.updateModel(scale);
     let model = this.object?.getModel();
     if (model != null) {
       if (this._badgeAssetNameNormalScale.length === 0) {
@@ -27,24 +27,24 @@ var FurnitureGuildCustomizedVisualization = class FurnitureGuildCustomizedVisual
       let number2 = model.getNumber(RoomObjectVariableEnum.FURNITURE_GUILD_CUSTOMIZED_COLOR_2);
       this._color2 = Number.isNaN(number2) ? FurnitureGuildCustomizedVisualization.DEFAULT_COLOR_2 : number2;
     }
-    return t;
+    return updated;
   }
-  getSpriteColor(e, t, r) {
-    switch (this.getSpriteTag(e, this.direction, t)) {
+  getSpriteColor(scale, layerId, colorId) {
+    switch (this.getSpriteTag(scale, this.direction, layerId)) {
       case FurnitureGuildCustomizedVisualization.PRIMARY_COLOUR_SPRITE_TAG:
         return this._color1;
       case FurnitureGuildCustomizedVisualization.SECONDARY_COLOUR_SPRITE_TAG:
         return this._color2;
       default:
-        return super.getSpriteColor(e, t, r);
+        return super.getSpriteColor(scale, layerId, colorId);
     }
   }
-  getSpriteAssetName(e, t) {
-    return this.getSpriteTag(e, this.direction, t) === FurnitureGuildCustomizedVisualization.BADGE_SPRITE_TAG
-      ? e === 32
+  getSpriteAssetName(scale, layerId) {
+    return this.getSpriteTag(scale, this.direction, layerId) === FurnitureGuildCustomizedVisualization.BADGE_SPRITE_TAG
+      ? scale === 32
         ? this._badgeAssetNameSmallScale
         : this._badgeAssetNameNormalScale
-      : super.getSpriteAssetName(e, t);
+      : super.getSpriteAssetName(scale, layerId);
   }
   getLibraryAssetNameForSprite(graphicAsset, roomObjectSprite) {
     return roomObjectSprite.tag === FurnitureGuildCustomizedVisualization.BADGE_SPRITE_TAG

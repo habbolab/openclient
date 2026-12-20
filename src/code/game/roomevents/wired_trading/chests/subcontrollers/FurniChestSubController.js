@@ -4,61 +4,61 @@ var FurniChestSubController = class extends AbstractChestSubController {
   }
   _view;
   _storages;
-  constructor(e) {
-    super(e);
+  constructor(parentController) {
+    super(parentController);
     this._storages = [];
     this.addMessageEvent(new ItemsChestContentsUpdatedMessageEvent((event) => this.onItemsUpdated(event)));
     this.addMessageEvent(new ItemsChestContentsChunkMessageEvent((event) => this.onItemsChunk(event)));
     this._view = new FurniChestView(this);
   }
   onItemsUpdated(itemsChestContentsUpdatedMessageEvent) {
-    let t = ClassUtils.getParserAs(itemsChestContentsUpdatedMessageEvent, ItemsChestContentsUpdatedMessageParser);
+    let parser = ClassUtils.getParserAs(itemsChestContentsUpdatedMessageEvent, ItemsChestContentsUpdatedMessageParser);
     if (
-      t == null ||
-      this.parentController.activeChestId !== t.chestId ||
+      parser == null ||
+      this.parentController.activeChestId !== parser.chestId ||
       this.parentController.status !== WiredChestController.STATUS_OPEN
     )
       return;
-    let r = new Set();
-    for (let c of t.removedIds ?? []) r.add(c);
-    let a = [];
-    let s = [];
-    let o = [];
-    let d = new Set();
+    let removedIdSet = new Set();
+    for (let c of parser.removedIds ?? []) removedIdSet.add(c);
+    let keptStorages = [];
+    let removedStorages = [];
+    let addedStorages = [];
+    let knownInventoryIds = new Set();
     for (let c of this._storages)
-      if (r.has(c.inventoryId)) {
-        s.push(c);
+      if (removedIdSet.has(c.inventoryId)) {
+        removedStorages.push(c);
       } else {
-        a.push(c);
-        d.add(c.inventoryId);
+        keptStorages.push(c);
+        knownInventoryIds.add(c.inventoryId);
       }
-    for (let c of t.addedStorage ?? [])
-      if (!d.has(c.inventoryId)) {
-        o.push(c);
-        a.push(c);
-        d.add(c.inventoryId);
+    for (let c of parser.addedStorage ?? [])
+      if (!knownInventoryIds.has(c.inventoryId)) {
+        addedStorages.push(c);
+        keptStorages.push(c);
+        knownInventoryIds.add(c.inventoryId);
       }
-    this._storages = a;
-    this._view.itemsUpdated(s, o);
+    this._storages = keptStorages;
+    this._view.itemsUpdated(removedStorages, addedStorages);
   }
   onItemsChunk(itemsChestContentsChunkMessageEvent) {
-    let t = ClassUtils.getParserAs(itemsChestContentsChunkMessageEvent, ItemsChestContentsChunkMessageParser);
-    if (t == null) return;
-    let chestId = t.chestId;
-    if (t.fragmentNo === 0) {
+    let parser = ClassUtils.getParserAs(itemsChestContentsChunkMessageEvent, ItemsChestContentsChunkMessageParser);
+    if (parser == null) return;
+    let chestId = parser.chestId;
+    if (parser.fragmentNo === 0) {
       if (this.parentController.requestedChestId !== chestId) return;
       this._view.clear();
       this._storages = [];
       this.parentController.setOpeningStatus(chestId);
     }
-    for (let a of t.storageChunk ?? []) this._storages.push(a);
-    if (t.fragmentNo === t.totalFragments - 1) {
+    for (let storage of parser.storageChunk ?? []) this._storages.push(storage);
+    if (parser.fragmentNo === parser.totalFragments - 1) {
       this.parentController.setOpenStatus(chestId, this);
       this._view.itemsInitialize(this._storages);
     }
   }
-  withdrawItemsWithType(chestItemType, t) {
-    this.parentController.send(new WithdrawItemsFromChestMessageComposer(this.viewingChestId, chestItemType, t));
+  withdrawItemsWithType(chestItemType, amount) {
+    this.parentController.send(new WithdrawItemsFromChestMessageComposer(this.viewingChestId, chestItemType, amount));
   }
   viewLogsWithType(chestItemType) {}
   get type() {

@@ -13,20 +13,20 @@ var BlurFilter = class BlurFilter {
   get blurX() {
     return this._blurX;
   }
-  set blurX(e) {
-    this._blurX = Number.isNaN(e) ? 0 : Math.max(0, Math.min(255, e));
+  set blurX(value) {
+    this._blurX = Number.isNaN(value) ? 0 : Math.max(0, Math.min(255, value));
   }
   get blurY() {
     return this._blurY;
   }
-  set blurY(e) {
-    this._blurY = Number.isNaN(e) ? 0 : Math.max(0, Math.min(255, e));
+  set blurY(value) {
+    this._blurY = Number.isNaN(value) ? 0 : Math.max(0, Math.min(255, value));
   }
   get quality() {
     return this._quality;
   }
-  set quality(e) {
-    this._quality = Math.max(0, Math.min(15, e | 0));
+  set quality(value) {
+    this._quality = Math.max(0, Math.min(15, value | 0));
   }
   clone() {
     return new BlurFilter(this._blurX, this._blurY, this._quality);

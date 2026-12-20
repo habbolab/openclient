@@ -3,8 +3,8 @@ var NavigatorDeleteSavedSearchComposer = class {
     __name(this, "NavigatorDeleteSavedSearchComposer");
   }
   _messageArray = [];
-  constructor(e) {
-    this._messageArray.push(e);
+  constructor(searchId) {
+    this._messageArray.push(searchId);
   }
   getMessageArray() {
     return this._messageArray ?? [];

@@ -1,5 +1,5 @@
-function isFillPatternOptions(i) {
-  return i.texture !== void 0;
+function isFillPatternOptions(options) {
+  return options.texture !== void 0;
 }
 var repetitionMap;
 var FillPattern;
@@ -19,23 +19,25 @@ var initFillPattern = __esm(() => {
     static {
       __name(this, "FillPattern");
     }
-    constructor(e, repetition) {
+    constructor(textureOrOptions, repetition) {
       this.uid = uid("fillPattern");
       this._tick = 0;
       this.transform = new Matrix();
-      let r = isFillPatternOptions(e) ? e : { texture: e, repetition };
-      this.texture = r.texture;
-      this.textureSpace = r.textureSpace ?? "global";
-      let repetition2 = r.repetition;
+      let options = isFillPatternOptions(textureOrOptions)
+        ? textureOrOptions
+        : { texture: textureOrOptions, repetition };
+      this.texture = options.texture;
+      this.textureSpace = options.textureSpace ?? "global";
+      let repetition2 = options.repetition;
       if (repetition2) {
         this.texture.source.style.addressModeU = repetitionMap[repetition2].addressModeU;
         this.texture.source.style.addressModeV = repetitionMap[repetition2].addressModeV;
       }
     }
-    setTransform(e) {
-      if (e) {
-        if (this.transform.equals(e)) return;
-        this.transform.copyFrom(e);
+    setTransform(matrix) {
+      if (matrix) {
+        if (this.transform.equals(matrix)) return;
+        this.transform.copyFrom(matrix);
       } else {
         if (this.transform.isIdentity()) return;
         this.transform.identity();

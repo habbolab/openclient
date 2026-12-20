@@ -34,16 +34,16 @@ var RarityItemPreviewOverlayWidget = class RarityItemPreviewOverlayWidget {
     return this._rarityLevel;
   }
   get properties() {
-    let e = [];
+    let propertyList = [];
     if (!this._disposed) {
-      e.push(RarityItemPreviewOverlayWidget.RARITY_LEVEL_DEFAULT.withValue(this.rarityLevel));
+      propertyList.push(RarityItemPreviewOverlayWidget.RARITY_LEVEL_DEFAULT.withValue(this.rarityLevel));
     }
-    return e;
+    return propertyList;
   }
-  set properties(e) {
-    for (let t of e)
-      if (t.key === RarityItemPreviewOverlayWidget.RARITY_LEVEL_KEY) {
-        this.rarityLevel = Number(t.value);
+  set properties(properties) {
+    for (let property of properties)
+      if (property.key === RarityItemPreviewOverlayWidget.RARITY_LEVEL_KEY) {
+        this.rarityLevel = Number(property.value);
       }
   }
   dispose() {

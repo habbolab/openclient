@@ -6,11 +6,11 @@ var WiredTradingView = class {
     this._localization = localization;
     this._soundManager = soundManager;
     let assetByName = assetLibraryCollection?.getAssetByName("item_popup_xml");
-    let c = assetByName?.content != null ? this._windowManager?.buildFromXML(assetByName.content) : null;
-    if (c != null) {
-      c.visible = false;
+    let itemPopupWindow = assetByName?.content != null ? this._windowManager?.buildFromXML(assetByName.content) : null;
+    if (itemPopupWindow != null) {
+      itemPopupWindow.visible = false;
       this._itemPopupCtrl = new ItemPopupCtrl(
-        c,
+        itemPopupWindow,
         assetLibraryCollection,
         this._windowManager,
         this._model?.inventory ?? null,
@@ -43,20 +43,20 @@ var WiredTradingView = class {
     if (this.acceptButton != null) {
       InventoryUtil.disableButton(this.acceptButton, !(this._model?.canAccept ?? false));
     }
-    let e = this._model?.isPayment() ?? false;
+    let isPayment = this._model?.isPayment() ?? false;
     if (this.tradeTypeSplitter != null) {
-      this.tradeTypeSplitter.assetUri = e
+      this.tradeTypeSplitter.assetUri = isPayment
         ? "inventory_trading_trading_arrow_icon"
         : "inventory_trading_trading_split_icon";
     }
-    if (e && this.paymentLayoutImage != null) {
+    if (isPayment && this.paymentLayoutImage != null) {
       this.paymentLayoutImage.assetUri = `wired_chests_images_${this._model?.paymentLayoutType ?? ""}_payments`;
     }
     if (this.wiredOfferings != null) {
-      this.wiredOfferings.visible = !e;
+      this.wiredOfferings.visible = !isPayment;
     }
     if (this.wiredPaymentPlaceholder != null) {
-      this.wiredPaymentPlaceholder.visible = e;
+      this.wiredPaymentPlaceholder.visible = isPayment;
     }
   }
   tradeStateUpdated() {
@@ -84,16 +84,16 @@ var WiredTradingView = class {
   stopSecondsLeftTimer() {
     this._secondsLeftTimer?.stop();
   }
-  updateItemList(e) {
-    let t = e ? (this._model?.ownUserItems ?? null) : (this._model?.wiredItems ?? null);
-    let r = e ? this.yourItemGrid : this.wiredItemGrid;
-    if (!(r == null || t == null)) {
-      TradingView.updateItemsGrid(r, t);
+  updateItemList(isOwnUser) {
+    let items = isOwnUser ? (this._model?.ownUserItems ?? null) : (this._model?.wiredItems ?? null);
+    let grid = isOwnUser ? this.yourItemGrid : this.wiredItemGrid;
+    if (!(grid == null || items == null)) {
+      TradingView.updateItemsGrid(grid, items);
       this.updateOfferInfoUI();
     }
   }
-  alertTradeCancelled(e) {
-    if (e === WiredTradingModel.CANCEL_REASON_NONE) return;
+  alertTradeCancelled(cancelReason) {
+    if (cancelReason === WiredTradingModel.CANCEL_REASON_NONE) return;
     let localization =
       this._localization?.getLocalization("wired_transactions.notification.fail.popup.title") ??
       "wired_transactions.notification.fail.popup.title";
@@ -102,7 +102,7 @@ var WiredTradingView = class {
         "wired_transactions.notification.fail",
         "",
         "reason",
-        this._localization?.getLocalization(`wired_transactions.notification.fail.${e}`) ?? "",
+        this._localization?.getLocalization(`wired_transactions.notification.fail.${cancelReason}`) ?? "",
       ) ?? "wired_transactions.notification.fail";
     this._windowManager?.alert(localization, localizationWithParams, 0, null);
   }
@@ -130,13 +130,13 @@ var WiredTradingView = class {
       this._disposed = true;
     }
   }
-  createWindow(e) {
-    let content = e?.getAssetByName("inventory_trading_wired_xml")?.content;
-    let r = content != null ? this._windowManager?.buildFromXML(content) : null;
-    if (r != null) {
-      this.setGridThumbProcedure(r.findChildByTag("OWN_USER_GRID"), this.ownThumbEventProc);
-      this.setGridThumbProcedure(r.findChildByTag("OTHER_USER_GRID"), this.othersThumbEventProc);
-      this._window = r;
+  createWindow(assetLibraryCollection) {
+    let content = assetLibraryCollection?.getAssetByName("inventory_trading_wired_xml")?.content;
+    let window = content != null ? this._windowManager?.buildFromXML(content) : null;
+    if (window != null) {
+      this.setGridThumbProcedure(window.findChildByTag("OWN_USER_GRID"), this.ownThumbEventProc);
+      this.setGridThumbProcedure(window.findChildByTag("OTHER_USER_GRID"), this.othersThumbEventProc);
+      this._window = window;
       this.acceptButton?.addEventListener(WindowMouseEvent.CLICK, this.onAcceptClick);
       this.cancelButton?.addEventListener(WindowMouseEvent.CLICK, this.onCancelClick);
       if (this.secondsLeftText != null) {
@@ -144,15 +144,15 @@ var WiredTradingView = class {
       }
     }
   }
-  setGridThumbProcedure(e, t) {
-    if (e != null)
-      for (let i = 0; i < e.numGridItems; i++) {
-        let a = e.getGridItemAt(i);
-        if (a != null) {
-          a.id = i;
-          a.procedure = t;
-          a.addEventListener(WindowMouseEvent.OVER, t);
-          a.addEventListener(WindowMouseEvent.OUT, t);
+  setGridThumbProcedure(grid, procedure) {
+    if (grid != null)
+      for (let i = 0; i < grid.numGridItems; i++) {
+        let gridItem = grid.getGridItemAt(i);
+        if (gridItem != null) {
+          gridItem.id = i;
+          gridItem.procedure = procedure;
+          gridItem.addEventListener(WindowMouseEvent.OVER, procedure);
+          gridItem.addEventListener(WindowMouseEvent.OUT, procedure);
         }
       }
   }
@@ -173,7 +173,7 @@ var WiredTradingView = class {
     }
   }, "onAcceptClick");
   updateStateUI() {
-    let e = (this._model?.tradeTypeLocalization ?? "").toLowerCase();
+    let tradeType = (this._model?.tradeTypeLocalization ?? "").toLowerCase();
     if (this.lockIcon != null) {
       this.lockIcon.assetUri =
         this._model?.state === WiredTradingModel.STATE_ADDING_ITEMS ||
@@ -184,7 +184,12 @@ var WiredTradingView = class {
     if (this._model?.state === WiredTradingModel.STATE_ADDING_ITEMS) {
       if (this.infoText != null) {
         this.infoText.text =
-          this._localization?.getLocalizationWithParams("inventory.wired_trading.note.add_items", "", "type", e) ?? "";
+          this._localization?.getLocalizationWithParams(
+            "inventory.wired_trading.note.add_items",
+            "",
+            "type",
+            tradeType,
+          ) ?? "";
       }
       if (this.acceptButton != null) {
         this.acceptButton.caption =
@@ -206,7 +211,12 @@ var WiredTradingView = class {
         ) {
           if (this.infoText != null) {
             this.infoText.text =
-              this._localization?.getLocalizationWithParams("inventory.wired_trading.note.verify", "", "type", e) ?? "";
+              this._localization?.getLocalizationWithParams(
+                "inventory.wired_trading.note.verify",
+                "",
+                "type",
+                tradeType,
+              ) ?? "";
           }
           if (this.acceptButton != null) {
             this.acceptButton.caption =
@@ -225,17 +235,17 @@ var WiredTradingView = class {
     let secondsLeft = this._model?.secondsLeft ?? -1;
     if (this.secondsLeftText != null)
       if (secondsLeft >= 0 && secondsLeft < 120) {
-        let t = Math.trunc(secondsLeft / 60);
-        let r = secondsLeft - t * 60;
+        let minutes = Math.trunc(secondsLeft / 60);
+        let seconds = secondsLeft - minutes * 60;
         this.secondsLeftText.visible = true;
         this.secondsLeftText.text =
           this._localization?.getLocalizationWithParams(
             "inventory.wired_trading.seconds_left",
             "",
             "seconds",
-            r < 10 ? `0${r}` : String(r),
+            seconds < 10 ? `0${seconds}` : String(seconds),
             "minutes",
-            String(t),
+            String(minutes),
           ) ?? "";
       } else this.secondsLeftText.visible = false;
   }
@@ -297,13 +307,13 @@ var WiredTradingView = class {
         ) ?? "";
     }
   }
-  ownThumbEventProc = __name((...e) => {
-    let t = e[0];
-    let r = e[1];
-    if (!(t == null || r == null)) {
+  ownThumbEventProc = __name((...args) => {
+    let windowEvent = args[0];
+    let windowModel = args[1];
+    if (!(windowEvent == null || windowModel == null)) {
       TradingView.thumbEventProc(
-        t,
-        r,
+        windowEvent,
+        windowModel,
         true,
         this._model,
         this._model?.ownUserItems ?? null,
@@ -317,13 +327,13 @@ var WiredTradingView = class {
       );
     }
   }, "ownThumbEventProc");
-  othersThumbEventProc = __name((...e) => {
-    let t = e[0];
-    let r = e[1];
-    if (!(t == null || r == null)) {
+  othersThumbEventProc = __name((...args) => {
+    let windowEvent = args[0];
+    let windowModel = args[1];
+    if (!(windowEvent == null || windowModel == null)) {
       TradingView.thumbEventProc(
-        t,
-        r,
+        windowEvent,
+        windowModel,
         false,
         this._model,
         this._model?.ownUserItems ?? null,

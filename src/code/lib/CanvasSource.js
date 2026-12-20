@@ -9,27 +9,27 @@ var initCanvasSource = __esm(() => {
     static {
       __name(this, "CanvasSource");
     }
-    constructor(e) {
-      if (!e.resource) {
-        e.resource = DOMAdapter.get().createCanvas();
+    constructor(options) {
+      if (!options.resource) {
+        options.resource = DOMAdapter.get().createCanvas();
       }
-      if (!e.width) {
-        e.width = e.resource.width;
-        if (!e.autoDensity) {
-          e.width /= e.resolution;
+      if (!options.width) {
+        options.width = options.resource.width;
+        if (!options.autoDensity) {
+          options.width /= options.resolution;
         }
       }
-      if (!e.height) {
-        e.height = e.resource.height;
-        if (!e.autoDensity) {
-          e.height /= e.resolution;
+      if (!options.height) {
+        options.height = options.resource.height;
+        if (!options.autoDensity) {
+          options.height /= options.resolution;
         }
       }
-      super(e);
+      super(options);
       this.uploadMethodId = "image";
-      this.autoDensity = e.autoDensity;
+      this.autoDensity = options.autoDensity;
       this.resizeCanvas();
-      this.transparent = !!e.transparent;
+      this.transparent = !!options.transparent;
     }
     resizeCanvas() {
       if (this.autoDensity && "style" in this.resource) {
@@ -41,17 +41,17 @@ var initCanvasSource = __esm(() => {
         this.resource.height = this.pixelHeight;
       }
     }
-    resize(e = this.width, t = this.height, r = this._resolution) {
-      let a = super.resize(e, t, r);
-      if (a) {
+    resize(width = this.width, height = this.height, resolution = this._resolution) {
+      let resized = super.resize(width, height, resolution);
+      if (resized) {
         this.resizeCanvas();
       }
-      return a;
+      return resized;
     }
-    static test(e) {
+    static test(resource) {
       return (
-        (globalThis.HTMLCanvasElement && e instanceof HTMLCanvasElement) ||
-        (globalThis.OffscreenCanvas && e instanceof OffscreenCanvas)
+        (globalThis.HTMLCanvasElement && resource instanceof HTMLCanvasElement) ||
+        (globalThis.OffscreenCanvas && resource instanceof OffscreenCanvas)
       );
     }
     get context2D() {

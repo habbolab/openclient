@@ -1,6 +1,6 @@
 var CatalogWidgetUpdateRoomPreviewEvent = class extends CatalogWidgetEvent {
-  constructor(floorType, wallType, landscapeType, tileSize, o = false, d = false) {
-    super(CatalogWidgetEventEnum.UPDATE_ROOM_PREVIEW, o, d);
+  constructor(floorType, wallType, landscapeType, tileSize, bubbles = false, cancelable = false) {
+    super(CatalogWidgetEventEnum.UPDATE_ROOM_PREVIEW, bubbles, cancelable);
     this._floorType = floorType;
     this._wallType = wallType;
     this._landscapeType = landscapeType;

@@ -25,8 +25,8 @@ var InfoStandUserData = class {
   set badges(badges) {
     this._badges = badges;
   }
-  set selectedBadges(e) {
-    this._selectedBadges = e ?? [];
+  set selectedBadges(selectedBadges) {
+    this._selectedBadges = selectedBadges ?? [];
   }
   set badgesRank(badgesRank) {
     this._badgesRank = badgesRank;
@@ -100,13 +100,15 @@ var InfoStandUserData = class {
   get petRespectLeft() {
     return this._petRespectLeft;
   }
-  getSelectedBadge(e) {
-    for (let t of this._selectedBadges) if (t != null && t.slotIndex === e) return t;
+  getSelectedBadge(slotIndex) {
+    for (let selectedBadge of this._selectedBadges)
+      if (selectedBadge != null && selectedBadge.slotIndex === slotIndex) return selectedBadge;
     return null;
   }
-  getBadgeSlot(e) {
-    for (let t of this._selectedBadges) if (t != null && t.badgeCode === e) return t.slotIndex;
-    return this._badges.indexOf(e);
+  getBadgeSlot(badgeCode) {
+    for (let selectedBadge of this._selectedBadges)
+      if (selectedBadge != null && selectedBadge.badgeCode === badgeCode) return selectedBadge.slotIndex;
+    return this._badges.indexOf(badgeCode);
   }
   isBot() {
     return this.type === RoomWidgetUserInfoUpdateEvent.BOT;

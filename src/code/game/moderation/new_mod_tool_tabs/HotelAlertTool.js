@@ -2,8 +2,8 @@ var HotelAlertTool = class extends AbstractModToolTab {
   static {
     __name(this, "HotelAlertTool");
   }
-  constructor(newModerationTool, t) {
-    super(newModerationTool, t);
+  constructor(newModerationTool, window) {
+    super(newModerationTool, window);
     this.sendHotelAlertButton.addEventListener(WindowMouseEvent.CLICK, this.onSendClicked);
   }
   onSendClicked = __name(() => {

@@ -11,7 +11,7 @@ var ModalDialog = class ModalDialog {
   _disposed = false;
   _rootWindow = null;
   _background = null;
-  constructor(windowManagerComponent, t) {
+  constructor(windowManagerComponent, xml) {
     ModalDialog.initialiseStaticMembers(windowManagerComponent);
     let modalContext = ModalDialog.modalContext;
     if (modalContext == null || ModalDialog._container == null)
@@ -27,7 +27,7 @@ var ModalDialog = class ModalDialog {
       ModalDialog._container,
       0,
     );
-    this._rootWindow = windowManagerComponent.buildFromXML(t, ModalDialog.MODAL_DIALOG_LAYER);
+    this._rootWindow = windowManagerComponent.buildFromXML(xml, ModalDialog.MODAL_DIALOG_LAYER);
     if (this._rootWindow == null) throw new Error("Failed to build modal dialog window.");
     ModalDialog._container.addChild(this._rootWindow);
     this._rootWindow.center();
@@ -87,13 +87,13 @@ var ModalDialog = class ModalDialog {
     let container = ModalDialog._container;
     let stage = windowManager?.context.displayObjectContainer_?.stage ?? null;
     if (windowManager == null || container == null || stage == null) return;
-    let a = container.numChildren === 0;
+    let noDialogs = container.numChildren === 0;
     for (let i = 0; i < ModalDialog.MODAL_DIALOG_LAYER; i++) {
       let desktopWindow = windowManager.getWindowContext(i)?.getDesktopWindow();
-      if (desktopWindow != null && ((desktopWindow.visible = a), a))
+      if (desktopWindow != null && ((desktopWindow.visible = noDialogs), noDialogs))
         for (let j = 0; j < desktopWindow.numChildren; j++) desktopWindow.getChildAt(j)?.invalidate();
     }
-    if (a) return;
+    if (noDialogs) return;
     let flashRectangle = new FlashRectangle(0, 0, Math.max(1, stage.stageWidth), Math.max(1, stage.stageHeight));
     container.rectangle = flashRectangle;
     for (let i = 0; i < container.numChildren; i++) {
@@ -107,47 +107,51 @@ var ModalDialog = class ModalDialog {
         }
       }
     }
-    let o = new BitmapData(flashRectangle.width, flashRectangle.height, false, 0);
+    let backdropBitmap = new BitmapData(flashRectangle.width, flashRectangle.height, false, 0);
     for (let i = 0; i < ModalDialog.MODAL_DIALOG_LAYER; i++) {
       let windowContext = windowManager.getWindowContext(i);
       if (windowContext != null)
         try {
           let displayObject = windowContext.getDesktopWindow().getDisplayObject();
           if (displayObject != null) {
-            o.draw(displayObject);
+            backdropBitmap.draw(displayObject);
           }
         } catch {}
     }
-    o.colorTransform(o.rect, ModalDialog.COLOR_TRANSFORM);
+    backdropBitmap.colorTransform(backdropBitmap.rect, ModalDialog.COLOR_TRANSFORM);
     for (let i = 0; i < container.numChildren; i++) {
       let c = container.getChildAt(i);
       if (c != null) {
         if (i % 2 === 0) {
-          let f = c;
+          let bitmapWindow = c;
           if (i >= 2) {
-            f.bitmap = o.clone();
-            o = f.bitmap ?? o;
-            let l = container.getChildAt(i - 1);
-            if (l != null) {
-              let graphicContext = l.getGraphicContext(true);
+            bitmapWindow.bitmap = backdropBitmap.clone();
+            backdropBitmap = bitmapWindow.bitmap ?? backdropBitmap;
+            let previousChild = container.getChildAt(i - 1);
+            if (previousChild != null) {
+              let graphicContext = previousChild.getGraphicContext(true);
               if (graphicContext != null) {
-                o.draw(graphicContext, new FlashMatrix(1, 0, 0, 1, l.x, l.y), ModalDialog.COLOR_TRANSFORM);
+                backdropBitmap.draw(
+                  graphicContext,
+                  new FlashMatrix(1, 0, 0, 1, previousChild.x, previousChild.y),
+                  ModalDialog.COLOR_TRANSFORM,
+                );
               }
             }
-          } else f.bitmap = o;
+          } else bitmapWindow.bitmap = backdropBitmap;
         }
         c.visible = i >= container.numChildren - 2;
         c.invalidate();
       }
     }
   }
-  static onResize = __name((e) => {
+  static onResize = __name((event) => {
     if (!(ModalDialog._container == null || ModalDialog._container.numChildren <= 0)) {
       ModalDialog._refreshCountdown = 2;
       ModalDialog._container.getChildAt(ModalDialog._container.numChildren - 1)?.center();
     }
   }, "onResize");
-  static onEnterFrame = __name((e) => {
+  static onEnterFrame = __name((event) => {
     if (!(ModalDialog._container == null || ModalDialog._container.numChildren <= 0)) {
       if (ModalDialog._refreshCountdown > 0) {
         ModalDialog._refreshCountdown--;

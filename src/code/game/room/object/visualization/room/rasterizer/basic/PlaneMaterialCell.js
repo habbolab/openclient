@@ -9,16 +9,16 @@ var PlaneMaterialCell = class PlaneMaterialCell {
   get isStatic() {
     return this._extraItemCount === 0;
   }
-  constructor(planeTexture, t = null, r = null, extraItemCount = 0) {
+  constructor(planeTexture, extraItemAssets = null, extraItemOffsets = null, extraItemCount = 0) {
     this._planeTexture = planeTexture;
-    if (t != null && t.length > 0 && extraItemCount > 0) {
-      for (let s of t)
+    if (extraItemAssets != null && extraItemAssets.length > 0 && extraItemCount > 0) {
+      for (let s of extraItemAssets)
         if (s != null) {
           this._extraItemAssets.push(s);
         }
       if (this._extraItemAssets.length > 0) {
-        if (r != null)
-          for (let s of r)
+        if (extraItemOffsets != null)
+          for (let s of extraItemOffsets)
             if (s != null) {
               this._extraItemOffsets.push(new FlashPoint(s.x, s.y));
             }
@@ -34,50 +34,50 @@ var PlaneMaterialCell = class PlaneMaterialCell {
     this._extraItemCount = 0;
   }
   clearCache() {}
-  getCellHeight(e) {
-    return this._planeTexture?.getBitmap(e)?.height ?? 0;
+  getCellHeight(normal) {
+    return this._planeTexture?.getBitmap(normal)?.height ?? 0;
   }
-  render(vector3d, t, r) {
+  render(vector3d, offsetX, offsetY) {
     let bitmap = this._planeTexture?.getBitmap(vector3d) ?? null;
     if (bitmap == null) return null;
     let tilingSpriteExport = new TilingSpriteExport({ texture: bitmap, width: bitmap.width, height: bitmap.height });
-    tilingSpriteExport.tilePosition.set(-(Math.trunc(t) % bitmap.width), -(Math.trunc(r) % bitmap.height));
-    let o = tilingSpriteExport;
+    tilingSpriteExport.tilePosition.set(-(Math.trunc(offsetX) % bitmap.width), -(Math.trunc(offsetY) % bitmap.height));
+    let displayObject = tilingSpriteExport;
     if (!this.isStatic) {
       let container = new Container();
       container.addChild(tilingSpriteExport);
-      o = container;
-      let c = Math.min(this._extraItemCount, this._extraItemOffsets.length);
-      let f = Math.max(this._extraItemCount, this._extraItemOffsets.length);
-      let array = Randomizer.getArray(this._extraItemCount, f) ?? [];
-      for (let i = 0; i < c; i++) {
-        let _ = this._extraItemOffsets[array[i] ?? -1] ?? null;
-        let u = this._extraItemAssets[i % this._extraItemAssets.length] ?? null;
-        let p = PlaneMaterialCell.resolveNativeTexture(u);
-        if (_ == null || u == null || p == null) continue;
-        let m = _.x + u.offsetX;
-        let v = _.y + u.offsetY;
-        let w = 1;
-        let I = 1;
-        let C = 0;
-        let W = 0;
-        if (u.flipH) {
-          w = -1;
-          C = p.width;
-          m = -(u.width + u.offsetX) + _.x;
+      displayObject = container;
+      let itemCount = Math.min(this._extraItemCount, this._extraItemOffsets.length);
+      let poolSize = Math.max(this._extraItemCount, this._extraItemOffsets.length);
+      let array = Randomizer.getArray(this._extraItemCount, poolSize) ?? [];
+      for (let i = 0; i < itemCount; i++) {
+        let itemOffset = this._extraItemOffsets[array[i] ?? -1] ?? null;
+        let asset = this._extraItemAssets[i % this._extraItemAssets.length] ?? null;
+        let texture = PlaneMaterialCell.resolveNativeTexture(asset);
+        if (itemOffset == null || asset == null || texture == null) continue;
+        let spriteX = itemOffset.x + asset.offsetX;
+        let spriteY = itemOffset.y + asset.offsetY;
+        let scaleX = 1;
+        let scaleY = 1;
+        let flipShiftX = 0;
+        let flipShiftY = 0;
+        if (asset.flipH) {
+          scaleX = -1;
+          flipShiftX = texture.width;
+          spriteX = -(asset.width + asset.offsetX) + itemOffset.x;
         }
-        if (u.flipV) {
-          I = -1;
-          W = p.height;
-          v = -(u.height + u.offsetY) + _.y;
+        if (asset.flipV) {
+          scaleY = -1;
+          flipShiftY = texture.height;
+          spriteY = -(asset.height + asset.offsetY) + itemOffset.y;
         }
-        let sprite = new Sprite(p);
-        sprite.scale.set(w, I);
-        sprite.position.set(((m + C) >> 1) << 1, v + W);
+        let sprite = new Sprite(texture);
+        sprite.scale.set(scaleX, scaleY);
+        sprite.position.set(((spriteX + flipShiftX) >> 1) << 1, spriteY + flipShiftY);
         container.addChild(sprite);
       }
     }
-    return o;
+    return displayObject;
   }
   getAssetName(vector3d) {
     return this._planeTexture?.getAssetName(vector3d) ?? null;

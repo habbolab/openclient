@@ -7,8 +7,8 @@ var OpenRoomInSpectatorMode = class {
   static {
     __name(this, "OpenRoomInSpectatorMode");
   }
-  onClick = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onClick = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this._main.goToRoom(this._roomId);
     }
   }, "onClick");

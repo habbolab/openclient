@@ -1,4 +1,4 @@
-function readIsReadyFlagForEffects(i) {
-  return i != null && typeof i == "object" && "isReady" in i ? !!i.isReady : false;
+function readIsReadyFlagForEffects(value) {
+  return value != null && typeof value == "object" && "isReady" in value ? !!value.isReady : false;
 }
 __name(readIsReadyFlagForEffects, "readIsReadyFlag");

@@ -19,8 +19,8 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
   _ignoringCheckboxEvents = false;
   _ignoringTimezoneEvents = false;
   _ignoringUiStyleEvents = false;
-  constructor(wiredMenuController, t) {
-    super(wiredMenuController, t);
+  constructor(wiredMenuController, container) {
+    super(wiredMenuController, container);
     this.addMessageEvent(new WiredRoomSettingsEvent((event) => this.onWiredSettings(event)));
     this.updateLoadingState();
     this.requestData();
@@ -77,11 +77,11 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
       this.onRollbackConfirmed,
     ).titleBarColor = 13909337;
   }, "onClickRollback");
-  onRollbackConfirmed = __name((e, t) => {
-    if (t.type === WindowEvent.WINDOW_EVENT_OK) {
+  onRollbackConfirmed = __name((alert, event) => {
+    if (event.type === WindowEvent.WINDOW_EVENT_OK) {
       this.controller.send(new WiredUpdateRoomComposer(true));
     }
-    e.dispose();
+    alert.dispose();
   }, "onRollbackConfirmed");
   onClickReload = __name((e) => {
     this.controller.send(new WiredUpdateRoomComposer(false));
@@ -96,23 +96,23 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
   requestData() {
     this.controller.send(new WiredGetRoomSettingsMessageComposer());
   }
-  onPermissionsChanged = __name((e) => {
+  onPermissionsChanged = __name((event) => {
     if (this._ignoringCheckboxEvents) return;
-    let target = e.target;
-    let r = target.id;
-    let a = target.name.indexOf("modify_") === 0;
-    let s = e.type === WindowEvent.WINDOW_EVENT_SELECTED;
-    if (a) {
-      if (s) {
-        this._modifyPermissionMask |= 1 << r;
+    let target = event.target;
+    let level = target.id;
+    let isModify = target.name.indexOf("modify_") === 0;
+    let isSelected = event.type === WindowEvent.WINDOW_EVENT_SELECTED;
+    if (isModify) {
+      if (isSelected) {
+        this._modifyPermissionMask |= 1 << level;
       } else {
-        this._modifyPermissionMask &= ~(1 << r);
+        this._modifyPermissionMask &= ~(1 << level);
       }
     } else {
-      if (s) {
-        this._readPermissionMask |= 1 << r;
+      if (isSelected) {
+        this._readPermissionMask |= 1 << level;
       } else {
-        this._readPermissionMask &= ~(1 << r);
+        this._readPermissionMask &= ~(1 << level);
       }
     }
     this.updatePermissionsUI();
@@ -134,33 +134,33 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
     );
   }, "onSelectTimezone");
   updateButtonsUI() {
-    let e = this.controller.isRoomOwnerOrStaff();
+    let isOwnerOrStaff = this.controller.isRoomOwnerOrStaff();
     let hasWritePermission = this.controller.hasWritePermission;
     RoomEventsUtil.disableSection(this.saveReloadButton, !hasWritePermission);
-    RoomEventsUtil.disableSection(this.rollbackButton, !e);
+    RoomEventsUtil.disableSection(this.rollbackButton, !isOwnerOrStaff);
   }
   updateTimezoneUI() {
     this._ignoringTimezoneEvents = true;
     let property = this.controller.getProperty("wired.timezones");
-    let t = property == null || property === "" ? ["UTC"] : property.split(",");
-    let r = [];
+    let configuredTimezones = property == null || property === "" ? ["UTC"] : property.split(",");
+    let timezones = [];
     if (this._timezone !== "") {
-      r.push(this._timezone);
+      timezones.push(this._timezone);
     }
-    for (let a of t)
-      if (a !== this._timezone) {
-        r.push(a);
+    for (let timezone of configuredTimezones)
+      if (timezone !== this._timezone) {
+        timezones.push(timezone);
       }
-    this.timezoneDropdown.populateWithVector(r);
-    if (r.length > 0) {
+    this.timezoneDropdown.populateWithVector(timezones);
+    if (timezones.length > 0) {
       this.timezoneDropdown.selection = 0;
     }
-    RoomEventsUtil.disableSection(this.timezoneDropdown, r.length < 2 || !this.timezoneContainer.isEnabled());
+    RoomEventsUtil.disableSection(this.timezoneDropdown, timezones.length < 2 || !this.timezoneContainer.isEnabled());
     this._ignoringTimezoneEvents = false;
   }
   updateUiStyleUI() {
     this._ignoringUiStyleEvents = true;
-    let r = [
+    let styleNames = [
       this.localization.getLocalizationWithParams(
         "wiredmenu.settings.preferences.wired_style.default",
         "",
@@ -168,9 +168,9 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
         RoomEventsUtil.snakeToTitle("default"),
       ),
     ];
-    let a = ["volter", "volter_blue", "volter_green", "volter_yellow", "illumina", "ubuntu"];
-    for (let s of a) r.push(RoomEventsUtil.snakeToTitle(s));
-    this.uiStyleDropdown.populate(r);
+    let styleIds = ["volter", "volter_blue", "volter_green", "volter_yellow", "illumina", "ubuntu"];
+    for (let styleId of styleIds) styleNames.push(RoomEventsUtil.snakeToTitle(styleId));
+    this.uiStyleDropdown.populate(styleNames);
     this.pickedWiredStyleName = this.controller.uiStyle;
     this._ignoringUiStyleEvents = false;
   }
@@ -178,10 +178,10 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
     this._ignoringCheckboxEvents = true;
     this.selectedModifyMask = this._modifyPermissionMask;
     this.selectedReadMask = this._readPermissionMask;
-    let e = this.controller.isRoomOwnerOrStaff();
-    RoomEventsUtil.disableSection(this.modifySettingsContainer, !e);
-    RoomEventsUtil.disableSection(this.readSettingsContainer, !e);
-    RoomEventsUtil.disableSection(this.timezoneContainer, !e);
+    let isOwnerOrStaff = this.controller.isRoomOwnerOrStaff();
+    RoomEventsUtil.disableSection(this.modifySettingsContainer, !isOwnerOrStaff);
+    RoomEventsUtil.disableSection(this.readSettingsContainer, !isOwnerOrStaff);
+    RoomEventsUtil.disableSection(this.timezoneContainer, !isOwnerOrStaff);
     if (this.getModifyCheckbox(RoomControllerLevelEnum.GUILD_MEMBER).isSelected) {
       this.getModifyCheckbox(RoomControllerLevelEnum.GUILD_ADMIN).select();
       RoomEventsUtil.disableSection(this.getModifyCheckbox(RoomControllerLevelEnum.GUILD_ADMIN));
@@ -205,7 +205,7 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
       }
     this._ignoringCheckboxEvents = false;
   }
-  onPreferencesChanged = __name((e) => {
+  onPreferencesChanged = __name((event) => {
     if (!(this._ignoringCheckboxEvents || this._ignoringUiStyleEvents)) {
       this.controller.wiredMenuButton = this.toolbarCheckbox.isSelected;
       this.controller.wiredInspectButton = this.wiredInspectButton.isSelected;
@@ -215,14 +215,14 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
       this.controller.sendPreferences();
     }
   }, "onPreferencesChanged");
-  set pickedWiredStyleName(e) {
+  set pickedWiredStyleName(styleName) {
     this._ignoringUiStyleEvents = true;
-    if (e === "") {
+    if (styleName === "") {
       this.uiStyleDropdown.selection = 0;
       return;
     }
-    let r = ["volter", "volter_blue", "volter_green", "volter_yellow", "illumina", "ubuntu"].indexOf(e) + 1;
-    this.uiStyleDropdown.selection = r;
+    let index = ["volter", "volter_blue", "volter_green", "volter_yellow", "illumina", "ubuntu"].indexOf(styleName) + 1;
+    this.uiStyleDropdown.selection = index;
     this._ignoringUiStyleEvents = false;
   }
   get pickedWiredStyleName() {
@@ -253,11 +253,11 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
   get allNotificationsCheckbox() {
     return this.container.findChildByName("preference_all_notifications_checkbox");
   }
-  getModifyCheckbox(e) {
-    return this.container.findChildByName(`modify_${e}_checkbox`);
+  getModifyCheckbox(level) {
+    return this.container.findChildByName(`modify_${level}_checkbox`);
   }
-  getReadCheckbox(e) {
-    return this.container.findChildByName(`read_${e}_checkbox`);
+  getReadCheckbox(level) {
+    return this.container.findChildByName(`read_${level}_checkbox`);
   }
   get timezoneDropdown() {
     return this.container.findChildByName("timezone_picker");
@@ -275,26 +275,27 @@ var WiredMenuSettingsTab = class extends WiredMenuDefaultTab {
     return this.container.findChildByName("roll_back_btn");
   }
   get selectedModifyMask() {
-    let e = 0;
-    for (let t of this.MODIFY_PERMISSION_OPTIONS)
-      if (this.getModifyCheckbox(t).isSelected) {
-        e |= 1 << t;
+    let mask = 0;
+    for (let level of this.MODIFY_PERMISSION_OPTIONS)
+      if (this.getModifyCheckbox(level).isSelected) {
+        mask |= 1 << level;
       }
-    return e;
+    return mask;
   }
   get selectedReadMask() {
-    let e = 0;
-    for (let t of this.READ_PERMISSION_OPTIONS)
-      if (this.getReadCheckbox(t).isSelected) {
-        e |= 1 << t;
+    let mask = 0;
+    for (let level of this.READ_PERMISSION_OPTIONS)
+      if (this.getReadCheckbox(level).isSelected) {
+        mask |= 1 << level;
       }
-    return e;
+    return mask;
   }
-  set selectedModifyMask(e) {
-    for (let t of this.MODIFY_PERMISSION_OPTIONS)
-      RoomEventsUtil.select(this.getModifyCheckbox(t), (e & (1 << t)) !== 0);
+  set selectedModifyMask(mask) {
+    for (let level of this.MODIFY_PERMISSION_OPTIONS)
+      RoomEventsUtil.select(this.getModifyCheckbox(level), (mask & (1 << level)) !== 0);
   }
-  set selectedReadMask(e) {
-    for (let t of this.READ_PERMISSION_OPTIONS) RoomEventsUtil.select(this.getReadCheckbox(t), (e & (1 << t)) !== 0);
+  set selectedReadMask(mask) {
+    for (let level of this.READ_PERMISSION_OPTIONS)
+      RoomEventsUtil.select(this.getReadCheckbox(level), (mask & (1 << level)) !== 0);
   }
 };

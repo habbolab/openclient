@@ -1,12 +1,14 @@
-function removeStructAndGroupDuplicates(i, e) {
-  let t = new Set();
-  let r = new Set();
-  let a = [...i.structs, ...e.structs].filter((o) => (t.has(o.name) ? false : (t.add(o.name), true)));
-  let s = [...i.groups, ...e.groups].filter((o) => {
-    let d = `${o.name}-${o.binding}`;
-    return r.has(d) ? false : (r.add(d), true);
+function removeStructAndGroupDuplicates(first, second) {
+  let seenStructNames = new Set();
+  let seenGroupKeys = new Set();
+  let structs = [...first.structs, ...second.structs].filter((struct) =>
+    seenStructNames.has(struct.name) ? false : (seenStructNames.add(struct.name), true),
+  );
+  let groups = [...first.groups, ...second.groups].filter((group) => {
+    let groupKey = `${group.name}-${group.binding}`;
+    return seenGroupKeys.has(groupKey) ? false : (seenGroupKeys.add(groupKey), true);
   });
-  return { structs: a, groups: s };
+  return { structs, groups };
 }
 var initRemoveStructAndGroupDuplicates = __esm(() => {
   "use strict";

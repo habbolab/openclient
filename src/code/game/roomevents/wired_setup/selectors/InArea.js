@@ -76,9 +76,9 @@ var InArea = class InArea extends DefaultSelectorType {
     this._width = width;
     this._height = height;
   }, "onAreaSelected");
-  static enableButton(unknownICoreWindowComponents4, t) {
+  static enableButton(unknownICoreWindowComponents4, enabled) {
     if (unknownICoreWindowComponents4 != null) {
-      if (t) {
+      if (enabled) {
         unknownICoreWindowComponents4.enable();
       } else {
         unknownICoreWindowComponents4.disable();

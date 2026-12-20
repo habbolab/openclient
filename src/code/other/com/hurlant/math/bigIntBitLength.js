@@ -4,14 +4,14 @@ var bigIntSetFunctionName = __name(
   "__name",
 );
 var radixDigits = "0123456789abcdefghijklmnopqrstuvwxyz";
-function bigIntBitLength(i) {
-  let e = i < 0n ? ~i : i;
-  let t = 0;
-  for (; e > 0n;) {
-    e >>= 1n;
-    t++;
+function bigIntBitLength(value) {
+  let magnitude = value < 0n ? ~value : value;
+  let length = 0;
+  for (; magnitude > 0n;) {
+    magnitude >>= 1n;
+    length++;
   }
-  return t;
+  return length;
 }
 __name(bigIntBitLength, "bigIntBitLength");
 bigIntSetFunctionName(bigIntBitLength, "bigIntBitLength");

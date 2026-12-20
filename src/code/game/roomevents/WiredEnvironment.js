@@ -83,41 +83,43 @@ var WiredEnvironment = class WiredEnvironment {
   }
   registerMessageEvents() {
     if (!(this._messageEventsRegistered || this._events?.communication == null)) {
-      for (let e of this._messageEvents ?? []) this._events.communication.addHabboConnectionMessageEvent(e);
+      for (let messageEvent of this._messageEvents ?? [])
+        this._events.communication.addHabboConnectionMessageEvent(messageEvent);
       this._messageEventsRegistered = true;
     }
   }
   unregisterMessageEvents() {
     if (!(!this._messageEventsRegistered || this._events?.communication == null)) {
-      for (let e of this._messageEvents ?? []) this._events.communication.removeHabboConnectionMessageEvent(e);
+      for (let messageEvent of this._messageEvents ?? [])
+        this._events.communication.removeHabboConnectionMessageEvent(messageEvent);
       this._messageEventsRegistered = false;
     }
   }
-  onWiredClickSettingsEvent = __name((e) => {
-    let parser = e.getParser();
-    let r = this._clickUserOption !== parser.userOption || this._clickFurniOption !== parser.furniOption;
+  onWiredClickSettingsEvent = __name((event) => {
+    let parser = event.getParser();
+    let changed = this._clickUserOption !== parser.userOption || this._clickFurniOption !== parser.furniOption;
     if (this._clickSettingsIgnored && !this._events.wiredMenu.hasWritePermission) {
       this._clickSettingsIgnored = false;
-      r = true;
+      changed = true;
       this.hideClickSettingsIfInactive();
     }
-    if (!r) return;
+    if (!changed) return;
     this._clickUserOption = parser.userOption;
     this._clickFurniOption = parser.furniOption;
-    let a = this.hasActiveClickSettings();
-    if (!a) {
+    let active = this.hasActiveClickSettings();
+    if (!active) {
       this.clearHideClickSettingsTimeout();
       this._hideClickSettingsTimeout = setTimeout(() => this.onHideClickSettingsTimeout(), 3e3);
     }
     if (!this._clickSettingsIgnored) this.applyClickSettings(this._clickUserOption, this._clickFurniOption);
     else {
-      let s = a
+      let message = active
         ? `${this._events.localization.getLocalization("notification.click_settings_ignored")} ${this._events.localization.getLocalization("notification.click_settings")}`
         : "${notification.click_settings}";
-      this._events.notifications.addItem(s, NotificationType.WIRED);
+      this._events.notifications.addItem(message, NotificationType.WIRED);
       return;
     }
-    if (this._events.wiredMenu.hasWritePermission && a) {
+    if (this._events.wiredMenu.hasWritePermission && active) {
       this._events.notifications.addItem("${notification.click_settings}", NotificationType.WIRED, null, null, {
         [NotificationExtraDataKey.ID]: WiredEnvironment.CLICK_SETTINGS_NOTIFICATION_TOGGLE_ID,
         [NotificationExtraDataKey.STAY]: true,
@@ -145,11 +147,11 @@ var WiredEnvironment = class WiredEnvironment {
       this._clickFurniOption !== WiredEnvironment.CLICK_FURNI_DEFAULT
     );
   }
-  applyClickSettings(e, t) {
+  applyClickSettings(userOption, furniOption) {
     this._events.roomEngine.setClickSettings(
       WiredEnvironment.CLICK_SETTINGS_SOURCE_ID,
-      e === WiredEnvironment.CLICK_USER_PASS_THROUGH,
-      t === WiredEnvironment.CLICK_FURNI_PASS_THROUGH,
+      userOption === WiredEnvironment.CLICK_USER_PASS_THROUGH,
+      furniOption === WiredEnvironment.CLICK_FURNI_PASS_THROUGH,
     );
   }
   clearHideClickSettingsTimeout() {
@@ -161,8 +163,8 @@ var WiredEnvironment = class WiredEnvironment {
   hideClickSettingsIfInactive() {
     this._events?.notifications.removeNotificationById(WiredEnvironment.CLICK_SETTINGS_NOTIFICATION_TOGGLE_ID);
   }
-  onWiredEnvironmentEvent = __name((e) => {
-    let parser = e.getParser();
+  onWiredEnvironmentEvent = __name((event) => {
+    let parser = event.getParser();
     this._hasClickUserWired = parser.hasClickUserWired;
     this._r99d7d92a62de34 = parser._rc6e41dd9c81a9d ?? [];
     this._achievements = parser._rc1d7f530634a86 ?? [];
@@ -170,8 +172,8 @@ var WiredEnvironment = class WiredEnvironment {
       new WiredAchievementsUpdatedEvent(WiredAchievementsUpdatedEvent.WIRED_ACHIEVEMENTS_UPDATED, this._achievements),
     );
   }, "onWiredEnvironmentEvent");
-  onWiredClickUserResponseEvent = __name((e) => {
-    let parser = e.getParser();
+  onWiredClickUserResponseEvent = __name((event) => {
+    let parser = event.getParser();
     this._events.events.dispatchEvent?.(
       new WiredUserClickHandledEvent(
         WiredUserClickHandledEvent.WIRED_USER_CLICK_HANDLED,

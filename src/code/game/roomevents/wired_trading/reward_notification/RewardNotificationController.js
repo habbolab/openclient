@@ -14,7 +14,7 @@ var RewardNotificationController = class RewardNotificationController extends Co
     this._roomEvents = roomEvents;
     this._messageEvents = [];
     this._messageEvents.push(new WiredTransactionSuccessMessageEvent((event) => this.onTransactionSuccess(event)));
-    for (let s of this._messageEvents) this.addMessageEvent(s);
+    for (let messageEvent of this._messageEvents) this.addMessageEvent(messageEvent);
     this._rewardContentsById = new HabboMap();
     this._openRewardViews = [];
     this._presetManager = new UbuntuPresetManager(roomEvents);
@@ -50,15 +50,15 @@ var RewardNotificationController = class RewardNotificationController extends Co
   get linkPattern() {
     return "wiredrewards/";
   }
-  linkReceived(e) {
-    let t = e.split("/");
-    if (!(t.length < 2) && t[1] === "open") {
-      if (t.length < 3) return;
-      this.openRewardView(Number(t[2]));
+  linkReceived(link) {
+    let parts = link.split("/");
+    if (!(parts.length < 2) && parts[1] === "open") {
+      if (parts.length < 3) return;
+      this.openRewardView(Number(parts[2]));
     }
   }
-  onTransactionSuccess = __name((e) => {
-    let contents = e.getParser().contents;
+  onTransactionSuccess = __name((event) => {
+    let contents = event.getParser().contents;
     if (!(contents == null || contents.rewardContents == null)) {
       this._rewardContentsById.add(contents.internalId, contents);
       if (contents.openByDefault) {
@@ -66,36 +66,36 @@ var RewardNotificationController = class RewardNotificationController extends Co
       }
     }
   }, "onTransactionSuccess");
-  openRewardView(e) {
+  openRewardView(contentsId) {
     if (this._previewerDisposed) return;
-    for (let d of this._openRewardViews)
-      if (d.contents != null && d.contents.internalId === e) {
-        d.window.activate();
+    for (let view of this._openRewardViews)
+      if (view.contents != null && view.contents.internalId === contentsId) {
+        view.window.activate();
         return;
       }
     for (; this._openRewardViews.length >= RewardNotificationController.MAX_OPEN_REWARD_NOTIFICATIONS;)
       this.closeRewardView(this._openRewardViews[0]);
-    let value = this._rewardContentsById.getValue(e);
+    let value = this._rewardContentsById.getValue(contentsId);
     let rewardNotificationView = new RewardNotificationView(this, this._presetManager);
-    let a = 0;
-    let s = 0;
-    let o = 0;
+    let offsetX = 0;
+    let offsetY = 0;
+    let viewIndex = 0;
     if (this._openRewardViews.length > 0) {
-      o =
+      viewIndex =
         (this._openRewardViews[this._openRewardViews.length - 1].viewIndex + 1) %
         RewardNotificationController.MAX_OPEN_REWARD_NOTIFICATIONS;
     }
-    if (o > 0) {
-      let c = Math.trunc((o + 1) / 2);
-      if ((o + 1) % 2 === 0) {
-        a = 25 * c;
-        s = 25 * c;
+    if (viewIndex > 0) {
+      let step = Math.trunc((viewIndex + 1) / 2);
+      if ((viewIndex + 1) % 2 === 0) {
+        offsetX = 25 * step;
+        offsetY = 25 * step;
       } else {
-        a = -25 * c;
-        s = -25 * c;
+        offsetX = -25 * step;
+        offsetY = -25 * step;
       }
     }
-    rewardNotificationView.show(value, a, s, o);
+    rewardNotificationView.show(value, offsetX, offsetY, viewIndex);
     this._openRewardViews.push(rewardNotificationView);
   }
   closeRewardView(rewardNotificationView) {
@@ -105,8 +105,8 @@ var RewardNotificationController = class RewardNotificationController extends Co
     }
     rewardNotificationView.dispose();
   }
-  roomEventHandler = __name((e) => {
-    if (e.type === RoomEngineEvent.ROOM_DISPOSED) {
+  roomEventHandler = __name((event) => {
+    if (event.type === RoomEngineEvent.ROOM_DISPOSED) {
       let openRewardViews = this._openRewardViews;
       this._openRewardViews = [];
       for (let r of openRewardViews) r.dispose();

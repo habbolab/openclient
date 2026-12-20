@@ -34,7 +34,7 @@ var GuestRoomSearchResultData = class {
   dispose() {
     if (!this._disposed) {
       this._disposed = true;
-      if (this._rooms) for (let e of this._rooms) e.dispose();
+      if (this._rooms) for (let room of this._rooms) room.dispose();
       this._ad?.dispose();
       this._ad = null;
       this._rooms = null;

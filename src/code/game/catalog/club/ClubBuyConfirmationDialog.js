@@ -32,14 +32,14 @@ var ClubBuyConfirmationDialog = class {
     }
     let localization = this._controller.localization;
     let purse = this._controller.getPurse();
-    let r = (purse?.hasClubLeft ?? false) && purse?.isVIP ? "extension." : "subscription.";
-    let a = this._offer.months === 0 ? "days" : "months";
-    let s = `catalog.vip.buy.confirm.${r}${a}`;
-    let o = this._offer.months === 0 ? this._offer.extraDays : this._offer.months;
-    localization?.registerParameter(s, `num_${a}`, String(o));
+    let subscriptionType = (purse?.hasClubLeft ?? false) && purse?.isVIP ? "extension." : "subscription.";
+    let periodUnit = this._offer.months === 0 ? "days" : "months";
+    let localizationKey = `catalog.vip.buy.confirm.${subscriptionType}${periodUnit}`;
+    let periodCount = this._offer.months === 0 ? this._offer.extraDays : this._offer.months;
+    localization?.registerParameter(localizationKey, `num_${periodUnit}`, String(periodCount));
     let childByName = this._view.findChildByName("subscription_name");
     if (childByName != null) {
-      childByName.caption = localization?.getLocalization(s) ?? "";
+      childByName.caption = localization?.getLocalization(localizationKey) ?? "";
     }
     localization?.registerParameter("catalog.vip.buy.confirm.end_date", "day", String(this._offer.day));
     localization?.registerParameter("catalog.vip.buy.confirm.end_date", "month", String(this._offer.month));
@@ -49,29 +49,29 @@ var ClubBuyConfirmationDialog = class {
       this._controller.catalog.utils.showPriceInContainer(childByName2, this._offer);
     }
   }
-  setDisclaimerAccepted(e) {
+  setDisclaimerAccepted(accepted) {
     let childByName = this._view?.findChildByName("select_button");
     if (childByName != null) {
-      if (e) {
+      if (accepted) {
         childByName.enable();
       } else {
         childByName.disable();
       }
     }
   }
-  windowEventHandler = __name((e, t) => {
-    let r = e;
-    let a = t;
+  windowEventHandler = __name((windowEvent, windowElement) => {
+    let mouseEvent = windowEvent;
+    let target = windowElement;
     if (!(
-      r == null ||
-      a == null ||
+      mouseEvent == null ||
+      target == null ||
       this._controller == null ||
       this._offer == null ||
-      (r.type !== WindowMouseEvent.CLICK && r.type !== WindowMouseEvent.DOUBLE_CLICK)
+      (mouseEvent.type !== WindowMouseEvent.CLICK && mouseEvent.type !== WindowMouseEvent.DOUBLE_CLICK)
     ))
-      switch (a.name) {
+      switch (target.name) {
         case "spending_disclaimer":
-          this.setDisclaimerAccepted(a.isSelected);
+          this.setDisclaimerAccepted(target.isSelected);
           break;
         case "select_button":
           this._controller.catalog?.doNotCloseAfterVipPurchase();

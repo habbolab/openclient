@@ -1,11 +1,11 @@
-function resolveAssetSourceName(i, e) {
-  let t = e;
-  let r = 8;
-  for (; r-- > 0;) {
-    let source = i[t]?.source;
-    if (typeof source != "string" || source === "" || source === t) return t;
-    t = source;
+function resolveAssetSourceName(assets, name) {
+  let currentName = name;
+  let hopsLeft = 8;
+  for (; hopsLeft-- > 0;) {
+    let source = assets[currentName]?.source;
+    if (typeof source != "string" || source === "" || source === currentName) return currentName;
+    currentName = source;
   }
-  return t;
+  return currentName;
 }
 __name(resolveAssetSourceName, "resolveAssetSourceName");

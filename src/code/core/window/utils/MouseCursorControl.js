@@ -57,8 +57,8 @@ var MouseCursorControl = class MouseCursorControl {
   }
   static change() {
     if (!this._onImageLoaded) return;
-    let e = this._customCursors.get(this._type) ?? null;
-    if (e != null) {
+    let customCursor = this._customCursors.get(this._type) ?? null;
+    if (customCursor != null) {
       if (this._cursorDisplayObject != null && this._displayStage != null) {
         this._displayStage.removeChild(this._cursorDisplayObject);
       } else {
@@ -70,7 +70,7 @@ var MouseCursorControl = class MouseCursorControl {
           Mouse.hide();
         }
       }
-      this._cursorDisplayObject = e;
+      this._cursorDisplayObject = customCursor;
       this._displayStage?.addChild(this._cursorDisplayObject);
     } else
       switch (
@@ -108,14 +108,14 @@ var MouseCursorControl = class MouseCursorControl {
       }
     this._onImageLoaded = false;
   }
-  static defineCustomCursorType(e, displayObject) {
-    this._customCursors.set(e, displayObject);
+  static defineCustomCursorType(type, displayObject) {
+    this._customCursors.set(type, displayObject);
   }
-  static onStageMouseMove = __name((...e) => {
-    let t = e[0];
-    if (this._cursorDisplayObject != null && t != null) {
-      this._cursorDisplayObject.x = t.stageX - 2;
-      this._cursorDisplayObject.y = t.stageY;
+  static onStageMouseMove = __name((...args) => {
+    let mouseEvent = args[0];
+    if (this._cursorDisplayObject != null && mouseEvent != null) {
+      this._cursorDisplayObject.x = mouseEvent.stageX - 2;
+      this._cursorDisplayObject.y = mouseEvent.stageY;
       if (this._type === MouseCursorType.DEFAULT) {
         this._visible = false;
         Mouse.show();
@@ -125,7 +125,7 @@ var MouseCursorControl = class MouseCursorControl {
       }
     }
   }, "onStageMouseMove");
-  static onStageMouseLeave = __name((...e) => {
+  static onStageMouseLeave = __name((...args) => {
     if (this._cursorDisplayObject != null && this._type !== MouseCursorType.DEFAULT) {
       Mouse.hide();
       this._visible = false;

@@ -24,8 +24,8 @@ var SnowballPileGameObject = class SnowballPileGameObject extends SnowballGiving
   get numberOfVariables() {
     return SnowballPileGameObjectData.NUMBER_OF_VARIABLES;
   }
-  getVariable(e) {
-    switch (e) {
+  getVariable(variableIndex) {
+    switch (variableIndex) {
       case 0:
         return SnowWarGameObjectData.OBJECT_TYPE_SNOWBALL_PILE;
       case 1:
@@ -41,7 +41,7 @@ var SnowballPileGameObject = class SnowballPileGameObject extends SnowballGiving
       case 6:
         return this._fuseObjectId;
       default:
-        throw new Error(`No such variable:${String(e)}`);
+        throw new Error(`No such variable:${String(variableIndex)}`);
     }
   }
   get boundingData() {

@@ -32,29 +32,29 @@ var RentConfirmationWindow = class RentConfirmationWindow {
   get disposed() {
     return this._disposed;
   }
-  show(furniData, t, rentRoomObjectId = -1, stripId = -1, s = false) {
+  show(furniData, t, rentRoomObjectId = -1, stripId = -1, fromCatalogue = false) {
     this.close();
     this._furniData = furniData;
     this._rentRoomObjectId = rentRoomObjectId;
     this._stripId = stripId;
-    if (s) {
+    if (fromCatalogue) {
       this._mode = RentConfirmationWindow.MODE_CATALOGUE;
     } else {
       this._mode =
         this._rentRoomObjectId > -1 ? RentConfirmationWindow.MODE_INFOSTAND : RentConfirmationWindow.MODE_INVENTORY;
     }
-    let o = furniData.type === ProductTypeEnum.PRODUCT_TYPE_ITEM;
-    this._catalog.connection?.send(new GetRentOrBuyoutOfferMessageComposer(o, furniData.fullName, t));
+    let isItem = furniData.type === ProductTypeEnum.PRODUCT_TYPE_ITEM;
+    this._catalog.connection?.send(new GetRentOrBuyoutOfferMessageComposer(isItem, furniData.fullName, t));
   }
-  imageReady(e, bitmapData) {
-    if (this._window != null && e === this._id) {
+  imageReady(imageId, bitmapData) {
+    if (this._window != null && imageId === this._id) {
       this._window.findChildByName("image").bitmap = bitmapData;
     }
   }
-  imageFailed(e) {}
-  onFurniRentOrBuyoutOffer = __name((e) => {
+  imageFailed(imageId) {}
+  onFurniRentOrBuyoutOffer = __name((event) => {
     if (this._furniData == null) return;
-    let parser = e.getParser();
+    let parser = event.getParser();
     if (this._furniData.fullName !== parser.furniTypeName) return;
     this._isBuyout = parser.buyout;
     if (this._catalog.getPurse().credits < parser.priceInCredits) {
@@ -84,27 +84,29 @@ var RentConfirmationWindow = class RentConfirmationWindow {
     this._window.findChildByName("content_list")?.arrangeListItems();
     this._window.center();
     this._window.procedure = this.windowProcedure;
-    let r = null;
+    let productImage = null;
     switch (this._furniData.type) {
       case ProductTypeEnum.PRODUCT_TYPE_STUFF:
-        r = this._catalog.roomEngine?.getFurnitureImage(this._furniData.id, new Vector3d(90, 0, 0), 64, this) ?? null;
+        productImage =
+          this._catalog.roomEngine?.getFurnitureImage(this._furniData.id, new Vector3d(90, 0, 0), 64, this) ?? null;
         break;
       case ProductTypeEnum.PRODUCT_TYPE_ITEM:
-        r = this._catalog.roomEngine?.getWallItemImage(this._furniData.id, new Vector3d(90, 0, 0), 64, this) ?? null;
+        productImage =
+          this._catalog.roomEngine?.getWallItemImage(this._furniData.id, new Vector3d(90, 0, 0), 64, this) ?? null;
         break;
       default:
         break;
     }
-    if (r != null) {
-      this._window.findChildByName("image").bitmap = r.data;
-      this._id = r.id;
+    if (productImage != null) {
+      this._window.findChildByName("image").bitmap = productImage.data;
+      this._id = productImage.id;
     }
   }, "onFurniRentOrBuyoutOffer");
-  windowProcedure = __name((e, t) => {
-    let r = e;
-    let a = t;
-    if (!(r?.type !== WindowMouseEvent.CLICK || this._window == null || a == null))
-      switch (a.name) {
+  windowProcedure = __name((event, windowElement) => {
+    let mouseEvent = event;
+    let targetWindow = windowElement;
+    if (!(mouseEvent?.type !== WindowMouseEvent.CLICK || this._window == null || targetWindow == null))
+      switch (targetWindow.name) {
         case "cancel_button":
         case "header_button_close":
           this.close();

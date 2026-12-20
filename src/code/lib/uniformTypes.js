@@ -26,8 +26,8 @@ var initUniformTypes = __esm(() => {
     "vec3<u32>",
     "vec4<u32>",
   ];
-  UNIFORM_TYPES_MAP = uniformTypes.reduce((i, e) => {
-    i[e] = true;
-    return i;
+  UNIFORM_TYPES_MAP = uniformTypes.reduce((map, type) => {
+    map[type] = true;
+    return map;
   }, {});
 });

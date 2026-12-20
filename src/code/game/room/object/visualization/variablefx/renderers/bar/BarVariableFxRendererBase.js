@@ -18,32 +18,32 @@ var BarVariableFxRendererBase = class BarVariableFxRendererBase {
   get isContinuous() {
     return false;
   }
-  updateData(context, t) {
+  updateData(context, time) {
     this._context = context;
     if (!this._initialized || context.status.isInitialize) {
-      this.mProgress.snapTo(context.progress, t);
-      this._fillColor.snapTo(this.resolveFillColorSource(), t);
+      this.mProgress.snapTo(context.progress, time);
+      this._fillColor.snapTo(this.resolveFillColorSource(), time);
       this._initialized = true;
       return;
     }
-    this.mProgress.setTarget(context.progress, t);
-    this._fillColor.setTarget(this.resolveFillColorSource(), t);
+    this.mProgress.setTarget(context.progress, time);
+    this._fillColor.setTarget(this.resolveFillColorSource(), time);
   }
-  needsUpdate(e) {
+  needsUpdate(time) {
     return (
-      this.hasRenderChange(e) ||
-      this.mProgress.needsUpdate(e, this.progressPixelWidth) ||
-      this._fillColor.needsUpdate(e)
+      this.hasRenderChange(time) ||
+      this.mProgress.needsUpdate(time, this.progressPixelWidth) ||
+      this._fillColor.needsUpdate(time)
     );
   }
-  update(e) {
-    this.advanceAnimation(e);
-    return this.hasRenderChange(e)
+  update(time) {
+    this.advanceAnimation(time);
+    return this.hasRenderChange(time)
       ? (this.ensureFrameBitmap(),
-        this.renderFrame(e),
+        this.renderFrame(time),
         (this._lastRenderedFillColor = this._fillColor.value),
         (this._lastRenderedPixelWidth = this.calculateFilledPixelWidth()),
-        this.didRenderFrame(e),
+        this.didRenderFrame(time),
         this._frame.updateId++,
         true)
       : false;
@@ -78,27 +78,28 @@ var BarVariableFxRendererBase = class BarVariableFxRendererBase {
   calculateFilledPixelWidth() {
     return Math.max(0, Math.min(this.progressPixelWidth, (this.displayedProgress * this.progressPixelWidth) | 0));
   }
-  createFrameBitmap(e, t) {
-    return new BitmapData(e, t, true, 0);
+  createFrameBitmap(width, height) {
+    return new BitmapData(width, height, true, 0);
   }
-  renderFrame(e) {}
-  hasRendererSpecificRenderChange(e) {
+  renderFrame(time) {}
+  hasRendererSpecificRenderChange(time) {
     return false;
   }
-  didRenderFrame(e) {}
-  advanceAnimation(e) {
-    this.mProgress.update(e);
-    this._fillColor.update(this.resolveFillColorSource(), e);
+  didRenderFrame(time) {}
+  advanceAnimation(time) {
+    this.mProgress.update(time);
+    this._fillColor.update(this.resolveFillColorSource(), time);
   }
-  hasRenderChange(e) {
-    let t = this.calculateFilledPixelWidth();
+  hasRenderChange(time) {
+    let filledPixelWidth = this.calculateFilledPixelWidth();
     return this._frame.bitmapData == null ||
       this._frame.width !== this.frameWidth ||
       this._frame.height !== this.frameHeight ||
-      t !== this._lastRenderedPixelWidth
+      filledPixelWidth !== this._lastRenderedPixelWidth
       ? true
-      : (this._fillColor.value !== this._lastRenderedFillColor && (t > 0 || this._lastRenderedPixelWidth > 0)) ||
-          this.hasRendererSpecificRenderChange(e);
+      : (this._fillColor.value !== this._lastRenderedFillColor &&
+          (filledPixelWidth > 0 || this._lastRenderedPixelWidth > 0)) ||
+          this.hasRendererSpecificRenderChange(time);
   }
   ensureFrameBitmap() {
     if (

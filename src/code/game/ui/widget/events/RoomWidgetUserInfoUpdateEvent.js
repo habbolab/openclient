@@ -44,7 +44,7 @@ var RoomWidgetUserInfoUpdateEvent = class extends RoomWidgetUpdateEvent {
   isFriend = false;
   amIAnAmbassador = false;
   isBlocked;
-  constructor(e, t = false, r = false) {
-    super(e, t, r);
+  constructor(type, bubbles = false, cancelable = false) {
+    super(type, bubbles, cancelable);
   }
 };

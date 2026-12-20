@@ -26,9 +26,9 @@ var VariableLeaderboardChunkUpdateMessageParser = class {
     this._selectedVariableId = wrapper.readString();
     this._chunkIndex = wrapper.readInteger();
     this._totalCount = wrapper.readInteger();
-    let t = wrapper.readInteger();
-    if (this._totalCount < 0 || t < 0 || t > 50) return false;
-    for (let i = 0; i < t; i++) this._rows.push(VariableLeaderboardRowData.fromMessage(wrapper));
+    let rowCount = wrapper.readInteger();
+    if (this._totalCount < 0 || rowCount < 0 || rowCount > 50) return false;
+    for (let i = 0; i < rowCount; i++) this._rows.push(VariableLeaderboardRowData.fromMessage(wrapper));
     this._valid = true;
     return true;
   }

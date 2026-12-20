@@ -2,10 +2,10 @@ var MoveObjectMessageComposer = class {
   static {
     __name(this, "MoveObjectMessageComposer");
   }
-  constructor(objectId, t, r, direction) {
+  constructor(objectId, x, y, direction) {
     this._objectId = objectId;
-    this._x = t;
-    this._y = r;
+    this._x = x;
+    this._y = y;
     this._direction = direction;
   }
   getMessageArray() {

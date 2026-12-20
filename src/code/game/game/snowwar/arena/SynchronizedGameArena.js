@@ -46,10 +46,10 @@ var SynchronizedGameArena = class {
   }
   gamePulse() {
     let currentStage = this.getCurrentStage();
-    let t = this._turnEventQueues?.[this._turn];
-    if (t != null) {
-      let r = t[this._subturn] ?? [];
-      for (; r.length > 0;) (r.shift() ?? null)?.apply(currentStage);
+    let subturnQueues = this._turnEventQueues?.[this._turn];
+    if (subturnQueues != null) {
+      let events = subturnQueues[this._subturn] ?? [];
+      for (; events.length > 0;) (events.shift() ?? null)?.apply(currentStage);
     }
     if (!this._skipStageSubturn) {
       currentStage.subturn();
@@ -66,14 +66,14 @@ var SynchronizedGameArena = class {
       this._subturn = 0;
     }
   }
-  addGameEvent(e, t, synchronizedGameEvent) {
+  addGameEvent(turn, subturn, synchronizedGameEvent) {
     if (this._turnEventQueues == null) return;
-    let a = this._turnEventQueues[e];
-    if (a == null) {
-      a = this.createEmptyEventQueue();
-      this._turnEventQueues[e] = a;
+    let subturnQueues = this._turnEventQueues[turn];
+    if (subturnQueues == null) {
+      subturnQueues = this.createEmptyEventQueue();
+      this._turnEventQueues[turn] = subturnQueues;
     }
-    a[t].push(synchronizedGameEvent);
+    subturnQueues[subturn].push(synchronizedGameEvent);
   }
   getNumberOfSubTurns() {
     return this.getExtension().getNumberOfSubTurns();
@@ -94,21 +94,21 @@ var SynchronizedGameArena = class {
     this._extension = extension;
     extension.gameArena = this;
   }
-  getCheckSum(e) {
-    return this._checkSums?.getValue(e);
+  getCheckSum(turn) {
+    return this._checkSums?.getValue(turn);
   }
-  seekToTurn(turn, t) {
+  seekToTurn(turn, checksum) {
     this._turn = turn;
     this._subturn = 0;
-    this._checkSums?.setProperty(turn, t);
+    this._checkSums?.setProperty(turn, checksum);
     this._turnEventQueues = [];
     this._turnEventQueues[this._turn] = this.createEmptyEventQueue();
     this._skipStageSubturn = true;
   }
   createEmptyEventQueue() {
-    let e = [];
-    for (let i = 0; i < this.getNumberOfSubTurns(); i++) e[i] = [];
-    return e;
+    let queue = [];
+    for (let i = 0; i < this.getNumberOfSubTurns(); i++) queue[i] = [];
+    return queue;
   }
   get teamCount() {
     return this._numberOfTeams;
@@ -117,9 +117,9 @@ var SynchronizedGameArena = class {
     this._teamScores = [];
     for (let i = 0; i < this._numberOfTeams; i++) this._teamScores[i] = 0;
   }
-  addTeamScore(e, t) {
-    if (e > 0 && e <= this._numberOfTeams) {
-      this._teamScores[e - 1] += t;
+  addTeamScore(teamId, score) {
+    if (teamId > 0 && teamId <= this._numberOfTeams) {
+      this._teamScores[teamId - 1] += score;
     }
   }
   getTeamScores() {

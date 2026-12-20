@@ -58,8 +58,8 @@ var InventoryCollectiblesView = class InventoryCollectiblesView {
     }
     return this._view == null || this._view.disposed ? null : this._view;
   }
-  initCollectibles(e, t) {
-    for (let r of e) {
+  initCollectibles(addedItems, removedItems) {
+    for (let r of addedItems) {
       let groupKey = this.getGroupKey(r);
       let s = this._groupedItems.get(groupKey) ?? null;
       if (s != null) {
@@ -68,7 +68,7 @@ var InventoryCollectiblesView = class InventoryCollectiblesView {
         this._groupedItems.set(groupKey, new CollectibleGroupedItem(r, [r.assetId], this._model));
       }
     }
-    for (let r of t) {
+    for (let r of removedItems) {
       let groupKey = this.getGroupKey(r);
       let s = this._groupedItems.get(groupKey) ?? null;
       if (!(s == null || !s.removeAssetId(r.assetId))) {
@@ -83,17 +83,21 @@ var InventoryCollectiblesView = class InventoryCollectiblesView {
     this.updatePreview();
   }
   unlockAll() {
-    for (let e of this._groupedItems.values()) e.unlockAll();
+    for (let groupedItem of this._groupedItems.values()) groupedItem.unlockAll();
   }
-  findGroupedItem(e, t = true) {
-    let r = this._groupedItems.get(this.getGroupKey(e)) ?? null;
-    return r == null ? null : !t || r.hasAsset(e.assetId) ? r : null;
+  findGroupedItem(tradeNftItem, requireAsset = true) {
+    let groupedItem = this._groupedItems.get(this.getGroupKey(tradeNftItem)) ?? null;
+    return groupedItem == null
+      ? null
+      : !requireAsset || groupedItem.hasAsset(tradeNftItem.assetId)
+        ? groupedItem
+        : null;
   }
   updateFilters() {
     if (!this._isInitialized || this._view == null || this._view.disposed) return;
     let selection = this.filterOptions?.selection ?? 0;
-    let t = selection <= 0 ? -1 : (InventoryCollectiblesView.FILTER_OPTIONS[selection - 1] ?? -1);
-    this._grid?.setFilter(t, this.filterText?.caption ?? "");
+    let typeFilter = selection <= 0 ? -1 : (InventoryCollectiblesView.FILTER_OPTIONS[selection - 1] ?? -1);
+    this._grid?.setFilter(typeFilter, this.filterText?.caption ?? "");
   }
   updatePreview() {
     if (!this._isInitialized || this._view == null || this._view.disposed) return;
@@ -124,16 +128,16 @@ var InventoryCollectiblesView = class InventoryCollectiblesView {
   updateState() {
     if (!this._isInitialized) return;
     let length = this._model?.items.length ?? 0;
-    let t = InventoryCollectiblesView.STATE_CONTENT;
+    let state = InventoryCollectiblesView.STATE_CONTENT;
     if (this._model?.isListInitialized() ?? false) {
       if (length === 0) {
-        t = InventoryCollectiblesView.STATE_EMPTY;
+        state = InventoryCollectiblesView.STATE_EMPTY;
       }
     } else {
-      t = InventoryCollectiblesView.STATE_INITIALIZING;
+      state = InventoryCollectiblesView.STATE_INITIALIZING;
     }
-    if (this._currentState !== t) {
-      this._currentState = t;
+    if (this._currentState !== state) {
+      this._currentState = state;
       this.updateContainerVisibility();
     }
   }
@@ -203,13 +207,13 @@ var InventoryCollectiblesView = class InventoryCollectiblesView {
       this._model.setSelected(this._grid?.currentPageItems[0] ?? null);
     }
   }
-  getGroupKey(e) {
-    return e.productCode;
+  getGroupKey(tradeNftItem) {
+    return tradeNftItem.productCode;
   }
   init() {
     this._view = this._model?.controller.view.getView(InventoryCategory.COLLECTIBLES) ?? null;
     if (this._view == null) return;
-    this._view.procedure = (...a) => this.windowEventProc(a[0], a[1]);
+    this._view.procedure = (...args) => this.windowEventProc(args[0], args[1]);
     this._view.visible = false;
     let childByName = this._view.findChildByName("item_grid");
     let childByName2 = this._view.findChildByName("item_grid_pages");
@@ -227,54 +231,54 @@ var InventoryCollectiblesView = class InventoryCollectiblesView {
   }, "onImageUpdateTimerEvent");
   initListImages() {
     let currentPageItems = this._grid?.currentPageItems ?? [];
-    for (let t of currentPageItems)
-      if (!t.isInitialized) {
-        t.initializeImage();
+    for (let item of currentPageItems)
+      if (!item.isInitialized) {
+        item.initializeImage();
         break;
       }
   }
   populateFilterOptions() {
-    let e = [];
+    let options = [];
     let localization = this._model?.controller.localization;
-    e.push(localization?.getLocalization("inventory.filter.option.everything", "Everything") ?? "Everything");
-    for (let r of InventoryCollectiblesView.FILTER_OPTIONS)
-      switch (r) {
+    options.push(localization?.getLocalization("inventory.filter.option.everything", "Everything") ?? "Everything");
+    for (let filterOption of InventoryCollectiblesView.FILTER_OPTIONS)
+      switch (filterOption) {
         case ProductCategoryEnum.FLOOR_ITEM:
-          e.push(localization?.getLocalization("product.type.room") ?? "product.type.room");
+          options.push(localization?.getLocalization("product.type.room") ?? "product.type.room");
           break;
         case ProductCategoryEnum.WALL_ITEM:
-          e.push(localization?.getLocalization("product.type.wall") ?? "product.type.wall");
+          options.push(localization?.getLocalization("product.type.wall") ?? "product.type.wall");
           break;
         case ProductCategoryEnum.CLOTHING:
-          e.push(localization?.getLocalization("product.type.clothing") ?? "product.type.clothing");
+          options.push(localization?.getLocalization("product.type.clothing") ?? "product.type.clothing");
           break;
         case ProductCategoryEnum.CHAT_STYLE:
-          e.push(localization?.getLocalization("product.type.chatstyle") ?? "product.type.chatstyle");
+          options.push(localization?.getLocalization("product.type.chatstyle") ?? "product.type.chatstyle");
           break;
         case ProductCategoryEnum.BADGE:
-          e.push(localization?.getLocalization("product.type.badge") ?? "product.type.badge");
+          options.push(localization?.getLocalization("product.type.badge") ?? "product.type.badge");
           break;
         case ProductCategoryEnum.AVATAR_EFFECT:
-          e.push(localization?.getLocalization("product.type.effect") ?? "product.type.effect");
+          options.push(localization?.getLocalization("product.type.effect") ?? "product.type.effect");
           break;
         case ProductCategoryEnum.PET:
-          e.push(localization?.getLocalization("product.type.pets") ?? "product.type.pets");
+          options.push(localization?.getLocalization("product.type.pets") ?? "product.type.pets");
           break;
       }
     if (this.filterOptions != null) {
-      this.filterOptions.populate(e);
+      this.filterOptions.populate(options);
       this.filterOptions.selection = 0;
     }
   }
-  windowEventProc(e, t) {
-    if (!(e == null || t == null)) {
-      if (e.type === WindowMouseEvent.CLICK)
-        switch (t.name) {
+  windowEventProc(windowEvent, window) {
+    if (!(windowEvent == null || window == null)) {
+      if (windowEvent.type === WindowMouseEvent.CLICK)
+        switch (window.name) {
           case "clear_filter_button":
             if (this.filterText != null) {
               this.filterText.caption = "";
             }
-            t.visible = false;
+            window.visible = false;
             this.updateFilters();
             break;
           case "offertotrade_btn":
@@ -289,19 +293,19 @@ var InventoryCollectiblesView = class InventoryCollectiblesView {
             }
             break;
         }
-      else if (e.type === WindowKeyboardEvent.WINDOW_EVENT_KEY_UP) {
-        let r = e;
-        if (t.name === "filter") {
+      else if (windowEvent.type === WindowKeyboardEvent.WINDOW_EVENT_KEY_UP) {
+        let r = windowEvent;
+        if (window.name === "filter") {
           let childByName = this._view?.findChildByName("clear_filter_button");
           if (childByName != null) {
-            childByName.visible = t.caption.length > 0;
+            childByName.visible = window.caption.length > 0;
           }
           if (r.keyCode === 13) {
             this.updateFilters();
           }
         }
       }
-      if (e.type === WindowEvent.WINDOW_EVENT_SELECTED && t.name === "filter.options") {
+      if (windowEvent.type === WindowEvent.WINDOW_EVENT_SELECTED && window.name === "filter.options") {
         this.updateFilters();
       }
     }

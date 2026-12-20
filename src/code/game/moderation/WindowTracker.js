@@ -12,38 +12,49 @@ var WindowTracker = class {
   static TYPE_ISSUEHANDLER = 8;
   static TYPE_ROOMINFO = 9;
   _windowsByType = new Map();
-  show(trackedWindow, frameController, r, a, s, o = false, d = 0, c = 0, f = 0, l = 0) {
-    let b = this.removeWindow(trackedWindow.getType(), trackedWindow.getId());
-    if (b != null && !b.disposed) {
-      if (s) {
+  show(
+    trackedWindow,
+    frameController,
+    openBelow,
+    replaceOnly,
+    toggle,
+    useBounds = false,
+    boundsX = 0,
+    boundsY = 0,
+    boundsWidth = 0,
+    boundsHeight = 0,
+  ) {
+    let existing = this.removeWindow(trackedWindow.getType(), trackedWindow.getId());
+    if (existing != null && !existing.disposed) {
+      if (toggle) {
         trackedWindow.dispose();
-        b.dispose();
+        existing.dispose();
         return;
       }
       trackedWindow.show();
-      let frame = b.getFrame();
+      let frame = existing.getFrame();
       let frame2 = trackedWindow.getFrame();
-      frame2.x = o ? d : frame.x;
-      frame2.y = o ? c : frame.y;
-      frame2.width = o ? f : frame.width;
-      frame2.height = o ? l : frame.height;
+      frame2.x = useBounds ? boundsX : frame.x;
+      frame2.y = useBounds ? boundsY : frame.y;
+      frame2.width = useBounds ? boundsWidth : frame.width;
+      frame2.height = useBounds ? boundsHeight : frame.height;
       this.getWindowsForType(trackedWindow.getType()).set(trackedWindow.getId(), trackedWindow);
-      b.dispose();
+      existing.dispose();
       return;
     }
-    if (a) return;
+    if (replaceOnly) return;
     trackedWindow.show();
     if (frameController != null) {
-      if (r) {
-        trackedWindow.getFrame().x = o ? d : frameController.x;
-        trackedWindow.getFrame().y = o ? c : frameController.y + frameController.height + 5;
+      if (openBelow) {
+        trackedWindow.getFrame().x = useBounds ? boundsX : frameController.x;
+        trackedWindow.getFrame().y = useBounds ? boundsY : frameController.y + frameController.height + 5;
       } else {
-        trackedWindow.getFrame().x = o ? d : frameController.x + frameController.width + 5;
-        trackedWindow.getFrame().y = o ? c : frameController.y;
+        trackedWindow.getFrame().x = useBounds ? boundsX : frameController.x + frameController.width + 5;
+        trackedWindow.getFrame().y = useBounds ? boundsY : frameController.y;
       }
-    } else if (o) {
-      trackedWindow.getFrame().x = d;
-      trackedWindow.getFrame().y = c;
+    } else if (useBounds) {
+      trackedWindow.getFrame().x = boundsX;
+      trackedWindow.getFrame().y = boundsY;
     } else {
       let desktop = trackedWindow.getFrame().desktop;
       trackedWindow.getFrame().x = desktop.width / 2 - trackedWindow.getFrame().width / 2;
@@ -60,18 +71,18 @@ var WindowTracker = class {
     );
     this.getWindowsForType(trackedWindow.getType()).set(trackedWindow.getId(), trackedWindow);
   }
-  removeWindow(e, t) {
-    let windowsForType = this.getWindowsForType(e);
-    let a = windowsForType.get(t) ?? null;
-    windowsForType.delete(t);
-    return a;
+  removeWindow(type, id) {
+    let windowsForType = this.getWindowsForType(type);
+    let removed = windowsForType.get(id) ?? null;
+    windowsForType.delete(id);
+    return removed;
   }
-  getWindowsForType(e) {
-    let t = this._windowsByType.get(e) ?? null;
-    if (t == null) {
-      t = new Map();
-      this._windowsByType.set(e, t);
+  getWindowsForType(type) {
+    let windows = this._windowsByType.get(type) ?? null;
+    if (windows == null) {
+      windows = new Map();
+      this._windowsByType.set(type, windows);
     }
-    return t;
+    return windows;
   }
 };

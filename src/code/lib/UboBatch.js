@@ -15,19 +15,20 @@ var initUboBatch = __esm(() => {
     clear() {
       this.byteIndex = 0;
     }
-    addEmptyGroup(e) {
-      if (e > this._minUniformOffsetAlignment / 4) throw new Error(`UniformBufferBatch: array is too large: ${e * 4}`);
+    addEmptyGroup(floatCount) {
+      if (floatCount > this._minUniformOffsetAlignment / 4)
+        throw new Error(`UniformBufferBatch: array is too large: ${floatCount * 4}`);
       let byteIndex = this.byteIndex;
-      let r = byteIndex + e * 4;
-      r = Math.ceil(r / this._minUniformOffsetAlignment) * this._minUniformOffsetAlignment;
-      if (r > this.data.length * 4) throw new Error("UniformBufferBatch: ubo batch got too big");
-      this.byteIndex = r;
+      let endByteIndex = byteIndex + floatCount * 4;
+      endByteIndex = Math.ceil(endByteIndex / this._minUniformOffsetAlignment) * this._minUniformOffsetAlignment;
+      if (endByteIndex > this.data.length * 4) throw new Error("UniformBufferBatch: ubo batch got too big");
+      this.byteIndex = endByteIndex;
       return byteIndex;
     }
-    addGroup(e) {
-      let t = this.addEmptyGroup(e.length);
-      for (let i = 0; i < e.length; i++) this.data[t / 4 + i] = e[i];
-      return t;
+    addGroup(values) {
+      let byteOffset = this.addEmptyGroup(values.length);
+      for (let i = 0; i < values.length; i++) this.data[byteOffset / 4 + i] = values[i];
+      return byteOffset;
     }
     destroy() {
       this.data = null;

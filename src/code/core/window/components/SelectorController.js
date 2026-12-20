@@ -40,20 +40,20 @@ var SelectorController = class extends InteractiveController {
   addSelectable(selectableWindow) {
     return this.addChild(selectableWindow);
   }
-  addSelectableAt(selectableWindow, t) {
-    return this.addChildAt(selectableWindow, t);
+  addSelectableAt(selectableWindow, index) {
+    return this.addChildAt(selectableWindow, index);
   }
-  getSelectableAt(e) {
-    return this.getChildAt(e);
+  getSelectableAt(index) {
+    return this.getChildAt(index);
   }
-  getSelectableByID(e) {
-    return this.getChildByID(e);
+  getSelectableByID(id) {
+    return this.getChildByID(id);
   }
-  getSelectableByTag(e) {
-    return this.getChildByTag(e);
+  getSelectableByTag(tag) {
+    return this.getChildByTag(tag);
   }
-  getSelectableByName(e) {
-    return this.getChildByName(e);
+  getSelectableByName(name) {
+    return this.getChildByName(name);
   }
   getSelectableIndex(selectableWindow) {
     return this.getChildIndex(selectableWindow);

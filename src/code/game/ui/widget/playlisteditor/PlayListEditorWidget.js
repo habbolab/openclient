@@ -107,49 +107,49 @@ var PlayListEditorWidget = class PlayListEditorWidget extends RoomWidgetBase {
       );
     }
   }
-  getDiskColorTransformFromSongData(t) {
-    let r = 0;
-    let a = 0;
-    let s = 0;
-    for (let i = 0; i < t.length; i++)
+  getDiskColorTransformFromSongData(songData) {
+    let red = 0;
+    let green = 0;
+    let blue = 0;
+    for (let i = 0; i < songData.length; i++)
       switch (i % 3) {
         case 0:
-          r += t.charCodeAt(i) * 37;
+          red += songData.charCodeAt(i) * 37;
           break;
         case 1:
-          a += t.charCodeAt(i) * 37;
+          green += songData.charCodeAt(i) * 37;
           break;
         case 2:
-          s += t.charCodeAt(i) * 37;
+          blue += songData.charCodeAt(i) * 37;
           break;
       }
-    r = (r % PlayListEditorWidget.DISK_COLOR_RED_RANGE) + PlayListEditorWidget.DISK_COLOR_RED_MIN;
-    a = (a % PlayListEditorWidget.DISK_COLOR_GREEN_RANGE) + PlayListEditorWidget.DISK_COLOR_GREEN_MIN;
-    s = (s % PlayListEditorWidget.DISK_COLOR_BLUE_RANGE) + PlayListEditorWidget.DISK_COLOR_BLUE_MIN;
-    return new ColorTransform(r / 255, a / 255, s / 255);
+    red = (red % PlayListEditorWidget.DISK_COLOR_RED_RANGE) + PlayListEditorWidget.DISK_COLOR_RED_MIN;
+    green = (green % PlayListEditorWidget.DISK_COLOR_GREEN_RANGE) + PlayListEditorWidget.DISK_COLOR_GREEN_MIN;
+    blue = (blue % PlayListEditorWidget.DISK_COLOR_BLUE_RANGE) + PlayListEditorWidget.DISK_COLOR_BLUE_MIN;
+    return new ColorTransform(red / 255, green / 255, blue / 255);
   }
-  sendAddToPlayListMessage(t) {
+  sendAddToPlayListMessage(diskId) {
     let roomItemPlaylist = this._soundManager?.musicController?.getRoomItemPlaylist();
     if (roomItemPlaylist != null) {
       let roomWidgetPlayListModificationMessage = new RoomWidgetPlayListModificationMessage(
         RoomWidgetPlayListModificationMessage.ADD_TO_PLAYLIST,
         roomItemPlaylist.length,
-        t,
+        diskId,
       );
       this.messageListener?.processWidgetMessage(roomWidgetPlayListModificationMessage);
     }
   }
-  sendRemoveFromPlayListMessage(t) {
+  sendRemoveFromPlayListMessage(index) {
     let roomWidgetPlayListModificationMessage = new RoomWidgetPlayListModificationMessage(
       RoomWidgetPlayListModificationMessage.REMOVE_FROM_PLAYLIST,
-      t,
+      index,
     );
     this.messageListener?.processWidgetMessage(roomWidgetPlayListModificationMessage);
   }
   sendTogglePlayPauseStateMessage() {
-    let t = 0;
+    let position = 0;
     if (this._mainWindow?.playListEditorView != null) {
-      t =
+      position =
         this._mainWindow.playListEditorView.selectedItemIndex !== -1
           ? this._mainWindow.playListEditorView.selectedItemIndex
           : 0;
@@ -157,11 +157,11 @@ var PlayListEditorWidget = class PlayListEditorWidget extends RoomWidgetBase {
     let roomWidgetPlayListPlayStateMessage = new RoomWidgetPlayListPlayStateMessage(
       RoomWidgetPlayListPlayStateMessage.TOGGLE_PLAY_PAUSE,
       this._furniId,
-      t,
+      position,
     );
     this.messageListener?.processWidgetMessage(roomWidgetPlayListPlayStateMessage);
   }
-  playUserSong(t) {
+  playUserSong(songId) {
     let musicController = this._soundManager?.musicController;
     let songIdPlayingAtPriority =
       musicController?.getSongIdPlayingAtPriority(HabboMusicPrioritiesEnum.PRIORITY_ROOM_PLAYLIST) ?? -1;
@@ -171,18 +171,18 @@ var PlayListEditorWidget = class PlayListEditorWidget extends RoomWidgetBase {
         songInfo.soundObject.fadeOutSeconds = 0;
       }
     }
-    musicController?.playSong(t, HabboMusicPrioritiesEnum.PRIORITY_SONG_PLAY, 0, 0, 0, 0);
+    musicController?.playSong(songId, HabboMusicPrioritiesEnum.PRIORITY_SONG_PLAY, 0, 0, 0, 0);
   }
   stopUserSong() {
     this._soundManager?.musicController?.stop(HabboMusicPrioritiesEnum.PRIORITY_SONG_PLAY);
   }
-  getImageGalleryAssetBitmap(t) {
-    return this.assets?.getAssetByName(t)?.content?.clone() ?? null;
+  getImageGalleryAssetBitmap(assetName) {
+    return this.assets?.getAssetByName(assetName)?.content?.clone() ?? null;
   }
-  retrieveWidgetImage(t) {
+  retrieveWidgetImage(assetName) {
     let property = this._configuration?.getProperty("image.library.playlist.url") ?? "";
     this.assets
-      ?.loadAssetFromFile(t, new URLRequest(`${property}${t}.gif`), "image/gif")
+      ?.loadAssetFromFile(assetName, new URLRequest(`${property}${assetName}.gif`), "image/gif")
       ?.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.onWidgetImageReady);
   }
   openSongDiskShopCataloguePage() {
@@ -200,11 +200,11 @@ var PlayListEditorWidget = class PlayListEditorWidget extends RoomWidgetBase {
       this.alertHandler,
     );
   }
-  alertHandler = __name((t, r) => {
-    t.dispose();
+  alertHandler = __name((alert, event) => {
+    alert.dispose();
   }, "alertHandler");
-  onShowPlayListEditorEvent = __name((t) => {
-    this._furniId = t.furniId;
+  onShowPlayListEditorEvent = __name((event) => {
+    this._furniId = event.furniId;
     if (this._mainWindow == null && this._soundManager?.musicController != null) {
       this._mainWindow = new MainWindowHandler(this, this._soundManager.musicController);
       if (this._mainWindow.window != null) {
@@ -217,34 +217,34 @@ var PlayListEditorWidget = class PlayListEditorWidget extends RoomWidgetBase {
       this._soundManager?.musicController?.getRoomItemPlaylist()?.requestPlayList();
     }
   }, "onShowPlayListEditorEvent");
-  onHidePlayListEditorEvent = __name((t) => {
+  onHidePlayListEditorEvent = __name((event) => {
     if (this._mainWindow?.window?.visible) {
       this._mainWindow.hide();
     }
   }, "onHidePlayListEditorEvent");
-  onInventoryUpdatedEvent = __name((t) => {
+  onInventoryUpdatedEvent = __name((event) => {
     if (this._mainWindow?.window?.visible) {
       this._soundManager?.musicController?.requestUserSongDisks();
     }
   }, "onInventoryUpdatedEvent");
-  onWidgetImageReady = __name((t) => {
-    if (t.type === AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE) {
-      let target = t.target;
+  onWidgetImageReady = __name((event) => {
+    if (event.type === AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE) {
+      let target = event.target;
       if (target != null) {
         this._mainWindow?.refreshLoadableAsset(target.assetName);
       }
     }
   }, "onWidgetImageReady");
-  onSongDiskInventoryUpdatedEvent = __name((t) => {
+  onSongDiskInventoryUpdatedEvent = __name((event) => {
     this._mainWindow?.onSongDiskInventoryReceived();
   }, "onSongDiskInventoryUpdatedEvent");
-  onPlayListUpdatedEvent = __name((t) => {
+  onPlayListUpdatedEvent = __name((event) => {
     this._mainWindow?.onPlayListUpdated();
   }, "onPlayListUpdatedEvent");
-  onPlayListFullEvent = __name((t) => {
+  onPlayListFullEvent = __name((event) => {
     this.alertPlayListFull();
   }, "onPlayListFullEvent");
-  onNowPlayingChangedEvent = __name((t) => {
-    this._mainWindow?.onNowPlayingChanged(t);
+  onNowPlayingChangedEvent = __name((event) => {
+    this._mainWindow?.onNowPlayingChanged(event);
   }, "onNowPlayingChangedEvent");
 };

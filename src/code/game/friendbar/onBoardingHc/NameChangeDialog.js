@@ -7,14 +7,14 @@ var NameChangeDialog = class NameChangeDialog {
     this._inputField?.addEventListener(FlashFocusEvent.FOCUS_IN, this.onInputFocused);
     this._changeUserNameResultEvent =
       this._context?.communicationManager?.addHabboConnectionMessageEvent(
-        new ChangeUserNameResultMessageEvent((a) => {
-          this.onChangeUserNameResult(a);
+        new ChangeUserNameResultMessageEvent((event) => {
+          this.onChangeUserNameResult(event);
         }),
       ) ?? null;
     this._checkUserNameResultEvent =
       this._context?.communicationManager?.addHabboConnectionMessageEvent(
-        new CheckUserNameResultMessageEvent((a) => {
-          this.onCheckUserNameResult(a);
+        new CheckUserNameResultMessageEvent((event) => {
+          this.onCheckUserNameResult(event);
         }),
       ) ?? null;
     this._idleTimer = new Timer(NameChangeDialog.IDLE_TIME_MS, 1);
@@ -89,8 +89,8 @@ var NameChangeDialog = class NameChangeDialog {
   submitName() {
     this.claimName(this._inputField?.text ?? "");
   }
-  claimNameResponse(e, t, r) {
-    switch ((false, (this.nameIsCorrect = false), e)) {
+  claimNameResponse(resultCode, name, nameSuggestions) {
+    switch ((false, (this.nameIsCorrect = false), resultCode)) {
       case ChangeUserNameResultMessageEvent.NAME_OK:
         this.nameIsCorrect = true;
         this._context?.nameChangeCompleted();
@@ -127,9 +127,11 @@ var NameChangeDialog = class NameChangeDialog {
   onCheckNameRequested(event) {
     false;
   }
-  checkNameResponse(e, t, r) {
-    if (!(this._inputField == null || this._inputField.text !== t)) {
-      switch ((this._waitIndicator != null && (this._waitIndicator.visible = false), (this.nameIsCorrect = false), e)) {
+  checkNameResponse(resultCode, name, nameSuggestions) {
+    if (!(this._inputField == null || this._inputField.text !== name)) {
+      switch (
+        (this._waitIndicator != null && (this._waitIndicator.visible = false), (this.nameIsCorrect = false), resultCode)
+      ) {
         case ChangeUserNameResultMessageEvent.NAME_OK:
           this.nameIsCorrect = true;
           break;
@@ -178,8 +180,8 @@ var NameChangeDialog = class NameChangeDialog {
       new FlashRectangle(-(this._dialogWidth / 2), 0, this._dialogWidth, 1),
       this._style,
     );
-    let e = 23;
-    let t = this._dialogWidth - e * 2;
+    let margin = 23;
+    let contentWidth = this._dialogWidth - margin * 2;
     let textField = LoaderUI.createTextField(
       this._context?.getLocalization(
         "rename.description",
@@ -192,14 +194,14 @@ var NameChangeDialog = class NameChangeDialog {
     );
     this._dialogFrame.x = 5;
     this._dialogFrame.addChild(textField);
-    textField.x = e;
-    textField.width = t;
+    textField.x = margin;
+    textField.width = contentWidth;
     LoaderUI.addEtching(textField);
     let flashSprite = new FlashSprite();
-    this._inputFieldBackground = NineSplitSprite.INPUT_FIELD.render(t, 50);
+    this._inputFieldBackground = NineSplitSprite.INPUT_FIELD.render(contentWidth, 50);
     flashSprite.addChild(this._inputFieldBackground);
     this._dialogFrame.addChild(flashSprite);
-    flashSprite.x = e;
+    flashSprite.x = margin;
     flashSprite.y = textField.y + textField.height + 25;
     let textField2 = LoaderUI.createTextField(
       this._context?.getLocalization("rename.accepted", "WE ACCEPT LETTERS AND NUMBERS. NOT VISA OR MASTERCARD.") ?? "",
@@ -208,7 +210,7 @@ var NameChangeDialog = class NameChangeDialog {
       true,
     );
     this._dialogFrame.addChild(textField2);
-    textField2.x = e + 5;
+    textField2.x = margin + 5;
     textField2.y = flashSprite.y + flashSprite.height + 8;
     LoaderUI.addEtching(textField2);
     let textField3 = LoaderUI.createTextField(
@@ -221,15 +223,15 @@ var NameChangeDialog = class NameChangeDialog {
       false,
       true,
     );
-    textField3.width = t - 66;
-    let d = NineSplitSprite.BORDER_SUNK.render(t, textField3.height + 24);
+    textField3.width = contentWidth - 66;
+    let warningBackground = NineSplitSprite.BORDER_SUNK.render(contentWidth, textField3.height + 24);
     this._errorContainer = new FlashSprite();
-    this._errorContainer.addChild(d);
+    this._errorContainer.addChild(warningBackground);
     this._errorContainer.addChild(textField3);
     textField3.x = 50;
     textField3.y = 12;
     this._dialogFrame.addChild(this._errorContainer);
-    this._errorContainer.x = e;
+    this._errorContainer.x = margin;
     this._errorContainer.y = textField2.y + textField2.height + 12;
     this._inputDefaultString =
       this._context?.getLocalization("name", "Click here to type a name") ?? "Click here to type a name";
@@ -246,42 +248,42 @@ var NameChangeDialog = class NameChangeDialog {
     this._waitIndicator.x = flashSprite.x + flashSprite.width - 25;
     this._waitIndicator.visible = false;
     flashSprite.addEventListener(FlashMouseEvent.CLICK, this.onInputBackgroundClicked);
-    let c = Math.max(this._errorContainer.y + this._errorContainer.height + 20, 220);
-    LoaderUI.resizeFrame(this._dialogFrame, this._dialogWidth, c);
-    this._dialogFrame.y = -Math.trunc(c / 2);
+    let dialogHeight = Math.max(this._errorContainer.y + this._errorContainer.height + 20, 220);
+    LoaderUI.resizeFrame(this._dialogFrame, this._dialogWidth, dialogHeight);
+    this._dialogFrame.y = -Math.trunc(dialogHeight / 2);
     this._dialogDimmer = new Dimmer();
     this._container?.addChild(this._dialogFrame);
   }
   get nameIsCorrect() {
     return this._nameOkIcon?.visible ?? false;
   }
-  set nameIsCorrect(e) {
-    e = true;
+  set nameIsCorrect(correct) {
+    correct = true;
     if (this._nameOkIcon != null) {
-      this._nameOkIcon.visible = e;
+      this._nameOkIcon.visible = correct;
     }
     if (this._nameAlertIcon != null) {
-      this._nameAlertIcon.visible = !e;
+      this._nameAlertIcon.visible = !correct;
     }
     if (this._submitButton != null) {
       this._submitButton.active = true;
       if (this._style === LoaderUI.STYLE_HITCH) {
         this._submitButton.visible = true;
-        this._submitButton.active = this.nameChanged ? e : true;
+        this._submitButton.active = this.nameChanged ? correct : true;
       } else {
-        this._submitButton.visible = e && this.nameChanged;
+        this._submitButton.visible = correct && this.nameChanged;
       }
     }
     if (this._skipButton != null && this._style === LoaderUI.STYLE_HITCH) {
       this._skipButton.visible = this.nameChanged;
     }
   }
-  onInputChange = __name((e) => {
+  onInputChange = __name((event) => {
     this._idleTimer?.reset();
     this._idleTimer?.start();
     this.removeIndicators();
   }, "onInputChange");
-  onInputBackgroundClicked = __name((e) => {
+  onInputBackgroundClicked = __name((event) => {
     if (this._context?.stage != null && this._inputField != null) {
       this._context.stage.focus = this._inputField;
     }
@@ -310,36 +312,36 @@ var NameChangeDialog = class NameChangeDialog {
     );
   }
   onChangeUserNameResult(changeUserNameResultMessageEvent) {
-    let t = ClassUtils.getParserAs(changeUserNameResultMessageEvent, ChangeUserNameResultMessageParser);
-    if (t != null && t != null) {
-      this.claimNameResponse(t.resultCode, t.name, t.nameSuggestions);
+    let parser = ClassUtils.getParserAs(changeUserNameResultMessageEvent, ChangeUserNameResultMessageParser);
+    if (parser != null && parser != null) {
+      this.claimNameResponse(parser.resultCode, parser.name, parser.nameSuggestions);
     }
   }
   onCheckUserNameResult(checkUserNameResultMessageEvent) {
-    let t = ClassUtils.getParserAs(checkUserNameResultMessageEvent, CheckUserNameResultMessageParser);
-    if (t != null && t != null) {
-      this.checkNameResponse(t.resultCode, t.name, t.nameSuggestions);
+    let parser = ClassUtils.getParserAs(checkUserNameResultMessageEvent, CheckUserNameResultMessageParser);
+    if (parser != null && parser != null) {
+      this.checkNameResponse(parser.resultCode, parser.name, parser.nameSuggestions);
     }
   }
-  onIdleTimer = __name((e) => {
+  onIdleTimer = __name((event) => {
     this.checkName(this._inputField?.text ?? "");
   }, "onIdleTimer");
-  claimName(e) {
+  claimName(name) {
     if (this._nameChangeCompleted) {
       this._context?.nameChangeCompleted();
     }
-    this._context?.communicationManager?.connection.send(new ChangeUserNameMessageComposer(e));
+    this._context?.communicationManager?.connection.send(new ChangeUserNameMessageComposer(name));
     this._context?.nameChangeCompleted();
   }
-  checkName(e) {
-    if (e.length !== 0) {
-      this._context?.communicationManager?.connection.send(new CheckUserNameMessageComposer(e));
+  checkName(name) {
+    if (name.length !== 0) {
+      this._context?.communicationManager?.connection.send(new CheckUserNameMessageComposer(name));
       if (this._waitIndicator != null) {
         this._waitIndicator.visible = true;
       }
     }
   }
-  showErrorMessage(e) {
+  showErrorMessage(message) {
     if (this._inputFieldBackground == null || this._dialogFrame == null) return;
     let width = this._inputFieldBackground.width;
     let height = this._inputFieldBackground.height;
@@ -353,7 +355,7 @@ var NameChangeDialog = class NameChangeDialog {
       this._nameAlertIcon.visible = true;
     }
     let textField = LoaderUI.createTextField(
-      e,
+      message,
       this._style === LoaderUI.STYLE_ILLUMINA ? 9 : 10,
       16777215,
       this._style === LoaderUI.STYLE_ILLUMINA,
@@ -375,8 +377,8 @@ var NameChangeDialog = class NameChangeDialog {
         bitmapData,
         new FlashRectangle(3, 3, 5, 5),
       );
-      let c = Math.max(width, textField.width + 20);
-      scale9GridShapeFromImage.width = c;
+      let balloonWidth = Math.max(width, textField.width + 20);
+      scale9GridShapeFromImage.width = balloonWidth;
       scale9GridShapeFromImage.height = height - 11;
       this._errorBalloon = new FlashSprite();
       this._errorBalloon.addChild(scale9GridShapeFromImage);

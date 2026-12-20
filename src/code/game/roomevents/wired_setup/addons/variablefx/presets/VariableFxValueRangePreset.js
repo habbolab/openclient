@@ -21,11 +21,11 @@ var VariableFxValueRangePreset = class extends WiredUIPreset {
     text2.window.width = 26;
     let text3 = this._presetManager.createText("-", new TextParam(TextParam.MODE_STRETCH, false));
     text3.window.width = 8;
-    let o = this._presetManager.createText("Max:", new TextParam(TextParam.MODE_STRETCH, false));
-    o.window.width = 30;
+    let maxLabel = this._presetManager.createText("Max:", new TextParam(TextParam.MODE_STRETCH, false));
+    maxLabel.window.width = 30;
     let simpleListView = this._presetManager.createSimpleListView(
       false,
-      [text2, this._minValueInput, text3, o, this._maxValueInput],
+      [text2, this._minValueInput, text3, maxLabel, this._maxValueInput],
       true,
     );
     this._section = this._presetManager.createSection(
@@ -60,9 +60,9 @@ var VariableFxValueRangePreset = class extends WiredUIPreset {
   get window() {
     return this._section.window;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._section.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._section.resizeToWidth(width);
   }
   get childPresets() {
     return [this._section];

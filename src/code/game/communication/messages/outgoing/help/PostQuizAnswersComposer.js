@@ -3,10 +3,10 @@ var PostQuizAnswersComposer = class {
     __name(this, "PostQuizAnswersComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t.length);
-    for (let i = 0; i < t.length; i++) this._data.push(t[i]);
+  constructor(quizCode, answers) {
+    this._data.push(quizCode);
+    this._data.push(answers.length);
+    for (let i = 0; i < answers.length; i++) this._data.push(answers[i]);
   }
   getMessageArray() {
     return this._data ?? [];

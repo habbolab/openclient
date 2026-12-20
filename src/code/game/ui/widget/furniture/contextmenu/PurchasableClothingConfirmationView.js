@@ -27,31 +27,31 @@ var PurchasableClothingConfirmationView = class PurchasableClothingConfirmationV
   dispose() {
     this._previewerDisposed = true;
   }
-  open(e) {
+  open(objectId) {
     let roomId = this._widget?.handler.roomSession?.roomId ?? 0;
     let roomObject = this._widget?.handler.roomEngine?.getRoomObject(
       roomId,
-      e,
+      objectId,
       RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
     );
     if (roomObject == null) return;
     this._furnitureData = this._widget?.handler.getFurniData(roomObject) ?? null;
     this._requestObjectId = roomObject.getId();
-    let a = PurchasableClothingConfirmationView.PRODUCT_PAGE_UKNOWN;
-    let s = [];
+    let productPage = PurchasableClothingConfirmationView.PRODUCT_PAGE_UKNOWN;
+    let figureSetIds = [];
     switch (this._furnitureData?.category) {
       case FurniCategory.FIGURE_PURCHASABLE_SET: {
-        a = PurchasableClothingConfirmationView.PRODUCT_PAGE_CLOTHING;
-        let o = this._furnitureData.customParams.split(",");
-        for (let d of o) {
-          let c = Number.parseInt(d, 10);
+        productPage = PurchasableClothingConfirmationView.PRODUCT_PAGE_CLOTHING;
+        let customParamParts = this._furnitureData.customParams.split(",");
+        for (let figureSetIdString of customParamParts) {
+          let figureSetId = Number.parseInt(figureSetIdString, 10);
           if (
             this._widget?.handler.container?.avatarRenderManager_?.isValidFigureSetForGender(
-              c,
+              figureSetId,
               this._widget.handler.container.sessionDataManager?.gender ?? "",
             )
           ) {
-            s.push(c);
+            figureSetIds.push(figureSetId);
           }
         }
         break;
@@ -63,7 +63,7 @@ var PurchasableClothingConfirmationView = class PurchasableClothingConfirmationV
       this._widget?.handler.container?.avatarRenderManager_?.getFigureStringWithFigureIds(
         this._widget.handler.container.sessionDataManager?.figure ?? "",
         this._widget.handler.container.sessionDataManager?.gender ?? "",
-        s,
+        figureSetIds,
       ) ?? "";
     if (this._widget?.handler.container?.inventory?.hasBoundFigureSetFurniture(this._furnitureData?.className ?? "")) {
       this._widget.handler.container.connection?.send(
@@ -74,7 +74,7 @@ var PurchasableClothingConfirmationView = class PurchasableClothingConfirmationV
       );
       return;
     }
-    this.setWindowContent(a);
+    this.setWindowContent(productPage);
     if (this._window != null) {
       this._window.visible = true;
     }
@@ -84,7 +84,7 @@ var PurchasableClothingConfirmationView = class PurchasableClothingConfirmationV
       this._window.visible = false;
     }
   }
-  setWindowContent(e) {
+  setWindowContent(productPage) {
     if (this._widget == null || this._windowManager == null || this._assets == null || this._furnitureData == null)
       return;
     this._widget.localizations?.registerParameter(
@@ -112,32 +112,32 @@ var PurchasableClothingConfirmationView = class PurchasableClothingConfirmationV
       if (window.content.numChildren > 0) {
         window.content.removeChildAt(0);
       }
-      let window2 = this.createWindow(e);
+      let window2 = this.createWindow(productPage);
       if (window2 != null) {
         window.content.addChild(window2);
       }
     }
-    switch (e) {
+    switch (productPage) {
       case PurchasableClothingConfirmationView.PRODUCT_PAGE_CLOTHING:
         this.addClickListener(PurchasableClothingConfirmationView.ELEM_SAVE_BUTTON);
         this.addClickListener(PurchasableClothingConfirmationView.ELEM_CANCEL);
         break;
       default:
-        throw new Error(`Invalid type for use product confirmation content apply: ${e}`);
+        throw new Error(`Invalid type for use product confirmation content apply: ${productPage}`);
     }
     this.refreshAvatar();
     this._window?.invalidate();
   }
-  createWindow(e) {
-    let t = null;
-    switch (e) {
+  createWindow(productPage) {
+    let assetName = null;
+    switch (productPage) {
       case PurchasableClothingConfirmationView.PRODUCT_PAGE_CLOTHING:
-        t = "use_product_controller_purchasable_clothing_xml";
+        assetName = "use_product_controller_purchasable_clothing_xml";
         break;
       default:
-        throw new Error(`Invalid type for view content creation: ${e}`);
+        throw new Error(`Invalid type for view content creation: ${productPage}`);
     }
-    let content = this._assets?.getAssetByName(t)?.content;
+    let content = this._assets?.getAssetByName(assetName)?.content;
     return content == null ? null : this._windowManager?.buildFromXML(content);
   }
   refreshAvatar() {
@@ -146,11 +146,11 @@ var PurchasableClothingConfirmationView = class PurchasableClothingConfirmationV
       widget.figure = this._newFigureString;
     }
   }
-  addClickListener(e) {
-    this._window?.findChildByName(e)?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
+  addClickListener(elementName) {
+    this._window?.findChildByName(elementName)?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
   }
-  onMouseClick = __name((e) => {
-    switch (e.target?.name) {
+  onMouseClick = __name((event) => {
+    switch (event.target?.name) {
       case PurchasableClothingConfirmationView.ELEM_CLOSE_BUTTON:
       case PurchasableClothingConfirmationView.ELEM_CANCEL:
       case PurchasableClothingConfirmationView.ELEM_OK_BUTTON:

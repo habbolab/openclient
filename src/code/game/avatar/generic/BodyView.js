@@ -4,8 +4,8 @@ var BodyView = class BodyView extends CategoryBaseView {
   }
   static TAB_BOY = "tab_boy";
   static TAB_GIRL = "tab_girl";
-  constructor(e) {
-    super(e);
+  constructor(model) {
+    super(model);
     this._currentCategoryId = AvatarFigurePartType.HEAD;
   }
   reset() {
@@ -29,9 +29,9 @@ var BodyView = class BodyView extends CategoryBaseView {
     this.updateGenderTab();
     return windowContainer;
   }
-  switchCategory(e) {
+  switchCategory(categoryId) {
     this.updateGenderTab();
-    this.updateGridView(e === "" ? this._currentCategoryId : e);
+    this.updateGridView(categoryId === "" ? this._currentCategoryId : categoryId);
   }
   updateGenderTab() {
     switch (this._model?.controller.gender) {
@@ -45,28 +45,31 @@ var BodyView = class BodyView extends CategoryBaseView {
         break;
     }
   }
-  windowEventProc = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK)
-      switch (t.name) {
+  windowEventProc = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK)
+      switch (target.name) {
         case BodyView.TAB_BOY:
           if (this._model?.controller) {
             this._model.controller.gender = FigureData.MALE;
           }
-          e.stopPropagation?.();
+          event.stopPropagation?.();
           break;
         case BodyView.TAB_GIRL:
           if (this._model?.controller) {
             this._model.controller.gender = FigureData.FEMALE;
           }
-          e.stopPropagation?.();
+          event.stopPropagation?.();
           break;
       }
-    else if (e.type === WindowMouseEvent.OVER) {
-      if (t.name === BodyView.TAB_BOY || t.name === BodyView.TAB_GIRL) {
-        this.activateTab(t.name);
+    else if (event.type === WindowMouseEvent.OVER) {
+      if (target.name === BodyView.TAB_BOY || target.name === BodyView.TAB_GIRL) {
+        this.activateTab(target.name);
       }
     } else {
-      if (e.type === WindowMouseEvent.OUT && (t.name === BodyView.TAB_BOY || t.name === BodyView.TAB_GIRL)) {
+      if (
+        event.type === WindowMouseEvent.OUT &&
+        (target.name === BodyView.TAB_BOY || target.name === BodyView.TAB_GIRL)
+      ) {
         this.updateGenderTab();
       }
     }

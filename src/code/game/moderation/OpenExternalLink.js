@@ -6,8 +6,8 @@ var OpenExternalLink = class {
   static {
     __name(this, "OpenExternalLink");
   }
-  onClick = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onClick = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       window.open(this._url, "_blank");
     }
   }, "onClick");

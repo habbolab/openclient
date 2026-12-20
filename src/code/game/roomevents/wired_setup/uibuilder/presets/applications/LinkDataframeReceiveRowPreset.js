@@ -13,10 +13,10 @@ var LinkDataframeReceiveRowPreset = class LinkDataframeReceiveRowPreset extends 
   _variableId = null;
   _initializing = false;
   _onChange;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e, onChange) {
+  setupPreset(index, onChange) {
     this._onChange = onChange;
     let presetManager = this._presetManager;
     this._key = presetManager.createTextInput(new TextInputParam("", 40, null, -1, null, true, null, false));
@@ -36,8 +36,8 @@ var LinkDataframeReceiveRowPreset = class LinkDataframeReceiveRowPreset extends 
     let label = this.createLabel("${wiredfurni.params.link.key}");
     let label2 = this.createLabel("${wiredfurni.params.link.placeholder}");
     let label3 = this.createLabel("${wiredfurni.params.link.capture_variable}");
-    let d = Math.max(label.width, label2.width, label3.width) | 0;
-    label.width = label2.width = label3.width = d;
+    let labelWidth = Math.max(label.width, label2.width, label3.width) | 0;
+    label.width = label2.width = label3.width = labelWidth;
     this._placeholderRow = presetManager.createSimpleListView(false, [label2, this._placeholder]);
     this._variableRow = presetManager.createSimpleListView(false, [label3, this._variable]);
     this._content = presetManager.createSimpleListView(true, [
@@ -46,22 +46,28 @@ var LinkDataframeReceiveRowPreset = class LinkDataframeReceiveRowPreset extends 
       this._variableRow,
     ]);
     this._section = presetManager.createSection(
-      this.localizations.getLocalizationWithParams("wiredfurni.params.link.row", "", "number", String(e + 1)),
+      this.localizations.getLocalizationWithParams("wiredfurni.params.link.row", "", "number", String(index + 1)),
       this._content,
     );
     this.updateKind();
   }
-  createLabel(e) {
-    let text = this._presetManager.createText(e, new TextParam(TextParam.MODE_STRETCH));
+  createLabel(caption) {
+    let text = this._presetManager.createText(caption, new TextParam(TextParam.MODE_STRETCH));
     text.window.y = this._presetWiredStyle.namedInputOffset;
     return text;
   }
-  initialize(e, t, r, variableId, unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1) {
+  initialize(
+    key,
+    placeholder,
+    kind,
+    variableId,
+    unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1,
+  ) {
     this._initializing = true;
-    this._key.text = e;
-    this._placeholder.text = t;
+    this._key.text = key;
+    this._placeholder.text = placeholder;
     this._variableId = variableId;
-    this._kind.selectedId = r | 0;
+    this._kind.selectedId = kind | 0;
     this._variable.init(
       unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1,
       variableId,
@@ -90,9 +96,9 @@ var LinkDataframeReceiveRowPreset = class LinkDataframeReceiveRowPreset extends 
     }
   }
   get validationError() {
-    let e = LinkDataframeCodec.keyError(this._key.text);
+    let keyError = LinkDataframeCodec.keyError(this._key.text);
     return (
-      e ??
+      keyError ??
       (this.kind === LinkDataframeCodec.PLACEHOLDER_DESTINATION
         ? LinkDataframeCodec.placeholderError(this.text)
         : this.kind !== LinkDataframeCodec.VARIABLE_DESTINATION
@@ -125,9 +131,9 @@ var LinkDataframeReceiveRowPreset = class LinkDataframeReceiveRowPreset extends 
       wiredVariable.canWriteValue
     );
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._section.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._section.resizeToWidth(width);
   }
   get window() {
     return this._section.window;

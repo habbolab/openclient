@@ -1,21 +1,21 @@
-function shouldSuppressBrowserCtrlWheelDefault(i) {
-  return i.cancelable && i.ctrlKey && !i.altKey && !i.shiftKey;
+function shouldSuppressBrowserCtrlWheelDefault(wheelEvent) {
+  return wheelEvent.cancelable && wheelEvent.ctrlKey && !wheelEvent.altKey && !wheelEvent.shiftKey;
 }
 __name(shouldSuppressBrowserCtrlWheelDefault, "shouldSuppressBrowserCtrlWheelDefault");
-function resolveCanvasPoint(i, e, t) {
-  let boundingClientRect = i.getBoundingClientRect();
-  let a = boundingClientRect.width > 0 ? t.stageWidth / boundingClientRect.width : 1;
-  let s = boundingClientRect.height > 0 ? t.stageHeight / boundingClientRect.height : 1;
+function resolveCanvasPoint(canvas, mouseEvent, stage) {
+  let boundingClientRect = canvas.getBoundingClientRect();
+  let scaleX = boundingClientRect.width > 0 ? stage.stageWidth / boundingClientRect.width : 1;
+  let scaleY = boundingClientRect.height > 0 ? stage.stageHeight / boundingClientRect.height : 1;
   return {
-    x: Math.round((e.clientX - boundingClientRect.left) * a),
-    y: Math.round((e.clientY - boundingClientRect.top) * s),
+    x: Math.round((mouseEvent.clientX - boundingClientRect.left) * scaleX),
+    y: Math.round((mouseEvent.clientY - boundingClientRect.top) * scaleY),
   };
 }
 __name(resolveCanvasPoint, "resolveCanvasPoint");
-function syncMouseCursor(i) {
-  let e = Mouse.isVisible ? mapFlashMouseCursor(Mouse.cursor) : "none";
-  if (i.style.cursor !== e) {
-    i.style.cursor = e;
+function syncMouseCursor(canvas) {
+  let cssCursor = Mouse.isVisible ? mapFlashMouseCursor(Mouse.cursor) : "none";
+  if (canvas.style.cursor !== cssCursor) {
+    canvas.style.cursor = cssCursor;
   }
 }
 __name(syncMouseCursor, "syncMouseCursor");

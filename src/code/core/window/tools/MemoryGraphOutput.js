@@ -25,11 +25,11 @@ var MemoryGraphOutput = class MemoryGraphOutput {
   get visible() {
     return this._window?.visible ?? false;
   }
-  set visible(e) {
-    if (!this._window && e) {
-      let t = this.profiler_dialog_xml();
-      let r = new xmlFactory(t.readUTFBytes(t.length));
-      this._window = this._windowManager.buildFromXML(r, 2);
+  set visible(visible) {
+    if (!this._window && visible) {
+      let xmlBytes = this.profiler_dialog_xml();
+      let xml = new xmlFactory(xmlBytes.readUTFBytes(xmlBytes.length));
+      this._window = this._windowManager.buildFromXML(xml, 2);
       this._window.procedure = this.dialogEventProc;
       this._window.visible = true;
       this._view = this._window.findChildByName("view");
@@ -38,7 +38,7 @@ var MemoryGraphOutput = class MemoryGraphOutput {
       this._free = this._window.findChildByName("free");
     }
     if (this._window) {
-      if (e) {
+      if (visible) {
         this._context.registerUpdateReceiver(this, 0);
         return;
       }
@@ -66,13 +66,13 @@ var MemoryGraphOutput = class MemoryGraphOutput {
   update(e) {
     if (!(!this._canvas || !this._total || !this._free))
       try {
-        let t = System.freeMemory / 1024 / 1024;
-        let r = System.privateMemory / 1024 / 1024;
-        let a = 0;
-        this.refreshBitmapImage(r - t, t, this._garbageMegaBytes);
-        this._freeMegaBytes = t;
-        this._totalMegaBytes = r;
-        this._garbageMegaBytes = a;
+        let freeMegaBytes = System.freeMemory / 1024 / 1024;
+        let totalMegaBytes = System.privateMemory / 1024 / 1024;
+        let garbageMegaBytes = 0;
+        this.refreshBitmapImage(totalMegaBytes - freeMegaBytes, freeMegaBytes, this._garbageMegaBytes);
+        this._freeMegaBytes = freeMegaBytes;
+        this._totalMegaBytes = totalMegaBytes;
+        this._garbageMegaBytes = garbageMegaBytes;
         this._position++;
         if (this._position > this._canvas.width) {
           this._position = 0;
@@ -85,28 +85,28 @@ var MemoryGraphOutput = class MemoryGraphOutput {
         }
       } catch {}
   }
-  refreshBitmapImage(e, t, r) {
+  refreshBitmapImage(usedMegaBytes, freeMegaBytes, garbageMegaBytes) {
     if (!this._window) return;
-    let graphBitmap = this.getGraphBitmap(e);
-    let s = graphBitmap.rect;
-    s = graphBitmap.rect;
-    s.x = 1;
-    s.width -= 1;
-    graphBitmap.copyPixels(graphBitmap, s, MemoryGraphOutput.POINT_ZERO);
-    s.x = graphBitmap.width - 1;
-    s.y = 0;
-    s.width = 1;
-    s.height = graphBitmap.height;
-    graphBitmap.fillRect(s, 4294967295);
-    let o = e > graphBitmap.height ? graphBitmap.height : e;
-    s.x = graphBitmap.width - 1;
-    s.y = s.height - o;
-    s.width = 1;
-    s.height = o;
-    graphBitmap.fillRect(s, e > graphBitmap.height ? 4294901760 : 4278190335);
-    s.y -= t;
-    s.height = t;
-    graphBitmap.fillRect(s, s.top > graphBitmap.height ? 4294936576 : 4278225151);
+    let graphBitmap = this.getGraphBitmap(usedMegaBytes);
+    let rect = graphBitmap.rect;
+    rect = graphBitmap.rect;
+    rect.x = 1;
+    rect.width -= 1;
+    graphBitmap.copyPixels(graphBitmap, rect, MemoryGraphOutput.POINT_ZERO);
+    rect.x = graphBitmap.width - 1;
+    rect.y = 0;
+    rect.width = 1;
+    rect.height = graphBitmap.height;
+    graphBitmap.fillRect(rect, 4294967295);
+    let usedHeight = usedMegaBytes > graphBitmap.height ? graphBitmap.height : usedMegaBytes;
+    rect.x = graphBitmap.width - 1;
+    rect.y = rect.height - usedHeight;
+    rect.width = 1;
+    rect.height = usedHeight;
+    graphBitmap.fillRect(rect, usedMegaBytes > graphBitmap.height ? 4294901760 : 4278190335);
+    rect.y -= freeMegaBytes;
+    rect.height = freeMegaBytes;
+    graphBitmap.fillRect(rect, rect.top > graphBitmap.height ? 4294936576 : 4278225151);
     let childByName = this._window.findChildByName("check_purge");
     if (MemoryGraphPurgeTrigger.isRunning) {
       graphBitmap.setPixel32(
@@ -124,19 +124,19 @@ var MemoryGraphOutput = class MemoryGraphOutput {
       childByName.unselect();
     }
   }
-  dialogEventProc = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
-      if (t.name === "header_button_close") {
+  dialogEventProc = __name((event, window) => {
+    if (event.type === WindowMouseEvent.CLICK) {
+      if (window.name === "header_button_close") {
         this.visible = false;
       } else {
-        if (t.name === "button_purge") {
+        if (window.name === "button_purge") {
           MemoryGraphPurgeTrigger.trigger();
         } else {
-          if (t.name === "button_gc") {
+          if (window.name === "button_gc") {
             MemoryGraphPurgeTrigger.forceGarbageCollection();
           } else {
-            if (t.name === "check_purge") {
-              if (t.isSelected) {
+            if (window.name === "check_purge") {
+              if (window.isSelected) {
                 MemoryGraphPurgeTrigger.start();
               } else {
                 MemoryGraphPurgeTrigger.stop();
@@ -147,46 +147,46 @@ var MemoryGraphOutput = class MemoryGraphOutput {
       }
     }
   }, "dialogEventProc");
-  getGraphBitmap(e) {
+  getGraphBitmap(usedMegaBytes) {
     if (!this._canvas || !this._view) return new BitmapData(1, 1, false, 4294967295);
-    let t = Math.max(this._canvas.height, e);
-    let r = this._canvas.bitmap;
+    let bitmapHeight = Math.max(this._canvas.height, usedMegaBytes);
+    let bitmap = this._canvas.bitmap;
     if (this._canvas.width !== this._view.width) {
       this._canvas.width = this._view.width;
     }
     if (this._canvas.height !== this._view.height) {
       this._canvas.height = this._view.height;
     }
-    if (r == null) {
-      r = new BitmapData(this._canvas.width, t, false, 4294967295);
-      this._canvas.bitmap = r;
+    if (bitmap == null) {
+      bitmap = new BitmapData(this._canvas.width, bitmapHeight, false, 4294967295);
+      this._canvas.bitmap = bitmap;
     }
-    if (r.width !== this._canvas.width || r.height !== t) {
+    if (bitmap.width !== this._canvas.width || bitmap.height !== bitmapHeight) {
       this._canvas.bitmap = null;
-      let bitmapData = new BitmapData(this._canvas.width, t, false, 4294967295);
+      let bitmapData = new BitmapData(this._canvas.width, bitmapHeight, false, 4294967295);
       let flashRectangle = new FlashRectangle();
       let flashPoint = new FlashPoint();
-      if (bitmapData.width > r.width) {
-        flashRectangle.width = r.width;
-        flashPoint.x = bitmapData.width - r.width;
+      if (bitmapData.width > bitmap.width) {
+        flashRectangle.width = bitmap.width;
+        flashPoint.x = bitmapData.width - bitmap.width;
       } else {
-        flashRectangle.x = r.width - bitmapData.width;
+        flashRectangle.x = bitmap.width - bitmapData.width;
         flashRectangle.width = bitmapData.width;
       }
-      if (bitmapData.height > r.height) {
-        flashRectangle.height = r.height;
-        flashPoint.y = bitmapData.height - r.height;
+      if (bitmapData.height > bitmap.height) {
+        flashRectangle.height = bitmap.height;
+        flashPoint.y = bitmapData.height - bitmap.height;
       } else {
-        flashRectangle.y = r.height - bitmapData.height;
+        flashRectangle.y = bitmap.height - bitmapData.height;
         flashRectangle.height = bitmapData.height;
       }
-      bitmapData.copyPixels(r, flashRectangle, flashPoint);
-      r.dispose();
-      r = bitmapData;
-      this._canvas.bitmap = r;
+      bitmapData.copyPixels(bitmap, flashRectangle, flashPoint);
+      bitmap.dispose();
+      bitmap = bitmapData;
+      this._canvas.bitmap = bitmap;
     }
     this._canvas.invalidate();
-    return r;
+    return bitmap;
   }
   profiler_dialog_xml() {
     let profilerDialogXmlFactory = MemoryGraphOutput._profilerDialogXmlFactory;

@@ -1167,12 +1167,17 @@ function DefaultEncoding(font) {
   this.font = font;
 }
 __name(DefaultEncoding, "DefaultEncoding");
-DefaultEncoding.prototype.charToGlyphIndex = function (i) {
-  var e = i.codePointAt(0);
+DefaultEncoding.prototype.charToGlyphIndex = function (char) {
+  var codePoint = char.codePointAt(0);
   var glyphs = this.font.glyphs;
   if (glyphs) {
-    for (var r = 0; r < glyphs.length; r += 1)
-      for (var a = glyphs.get(r), s = 0; s < a.unicodes.length; s += 1) if (a.unicodes[s] === e) return r;
+    for (var glyphIndex = 0; glyphIndex < glyphs.length; glyphIndex += 1)
+      for (
+        var glyph = glyphs.get(glyphIndex), unicodeIndex = 0;
+        unicodeIndex < glyph.unicodes.length;
+        unicodeIndex += 1
+      )
+        if (glyph.unicodes[unicodeIndex] === codePoint) return glyphIndex;
   }
   return null;
 };
@@ -1180,36 +1185,36 @@ function CmapEncoding(cmap) {
   this.cmap = cmap;
 }
 __name(CmapEncoding, "CmapEncoding");
-CmapEncoding.prototype.charToGlyphIndex = function (i) {
-  return this.cmap.glyphIndexMap[i.codePointAt(0)] || 0;
+CmapEncoding.prototype.charToGlyphIndex = function (char) {
+  return this.cmap.glyphIndexMap[char.codePointAt(0)] || 0;
 };
 function CffEncoding(encoding, charset) {
   this.encoding = encoding;
   this.charset = charset;
 }
 __name(CffEncoding, "CffEncoding");
-CffEncoding.prototype.charToGlyphIndex = function (i) {
-  var e = i.codePointAt(0);
-  var t = this.encoding[e];
-  return this.charset.indexOf(t);
+CffEncoding.prototype.charToGlyphIndex = function (char) {
+  var codePoint = char.codePointAt(0);
+  var glyphName = this.encoding[codePoint];
+  return this.charset.indexOf(glyphName);
 };
-function GlyphNames(i) {
-  switch (i.version) {
+function GlyphNames(postTable) {
+  switch (postTable.version) {
     case 1:
       this.names = standardNames.slice();
       break;
     case 2:
-      this.names = new Array(i.numberOfGlyphs);
-      for (var e = 0; e < i.numberOfGlyphs; e++)
-        if (i.glyphNameIndex[e] < standardNames.length) {
-          this.names[e] = standardNames[i.glyphNameIndex[e]];
+      this.names = new Array(postTable.numberOfGlyphs);
+      for (var i = 0; i < postTable.numberOfGlyphs; i++)
+        if (postTable.glyphNameIndex[i] < standardNames.length) {
+          this.names[i] = standardNames[postTable.glyphNameIndex[i]];
         } else {
-          this.names[e] = i.names[i.glyphNameIndex[e] - standardNames.length];
+          this.names[i] = postTable.names[postTable.glyphNameIndex[i] - standardNames.length];
         }
       break;
     case 2.5:
-      this.names = new Array(i.numberOfGlyphs);
-      for (var t = 0; t < i.numberOfGlyphs; t++) this.names[t] = standardNames[t + i.glyphNameIndex[t]];
+      this.names = new Array(postTable.numberOfGlyphs);
+      for (var t = 0; t < postTable.numberOfGlyphs; t++) this.names[t] = standardNames[t + postTable.glyphNameIndex[t]];
       break;
     case 3:
       this.names = [];
@@ -1223,61 +1228,65 @@ __name(GlyphNames, "GlyphNames");
 GlyphNames.prototype.nameToGlyphIndex = function (name) {
   return this.names.indexOf(name);
 };
-GlyphNames.prototype.glyphIndexToName = function (i) {
-  return this.names[i];
+GlyphNames.prototype.glyphIndexToName = function (glyphIndex) {
+  return this.names[glyphIndex];
 };
-function addGlyphNamesAll(i) {
+function addGlyphNamesAll(font) {
   for (
-    var e, glyphIndexMap = i.tables.cmap.glyphIndexMap, r = Object.keys(glyphIndexMap), a = 0;
-    a < r.length;
-    a += 1
+    var glyph, glyphIndexMap = font.tables.cmap.glyphIndexMap, unicodeKeys = Object.keys(glyphIndexMap), i = 0;
+    i < unicodeKeys.length;
+    i += 1
   ) {
-    var s = r[a];
-    var o = glyphIndexMap[s];
-    e = i.glyphs.get(o);
-    e.addUnicode(parseInt(s));
+    var unicode = unicodeKeys[i];
+    var glyphIndex = glyphIndexMap[unicode];
+    glyph = font.glyphs.get(glyphIndex);
+    glyph.addUnicode(parseInt(unicode));
   }
-  for (var d = 0; d < i.glyphs.length; d += 1) {
-    e = i.glyphs.get(d);
-    if (i.cffEncoding) {
-      if (i.isCIDFont) {
-        e.name = "gid" + d;
+  for (var d = 0; d < font.glyphs.length; d += 1) {
+    glyph = font.glyphs.get(d);
+    if (font.cffEncoding) {
+      if (font.isCIDFont) {
+        glyph.name = "gid" + d;
       } else {
-        e.name = i.cffEncoding.charset[d];
+        glyph.name = font.cffEncoding.charset[d];
       }
     } else {
-      if (i.glyphNames.names) {
-        e.name = i.glyphNames.glyphIndexToName(d);
+      if (font.glyphNames.names) {
+        glyph.name = font.glyphNames.glyphIndexToName(d);
       }
     }
   }
 }
 __name(addGlyphNamesAll, "addGlyphNamesAll");
-function addGlyphNamesToUnicodeMap(i) {
-  i._IndexToUnicodeMap = {};
-  for (var glyphIndexMap = i.tables.cmap.glyphIndexMap, t = Object.keys(glyphIndexMap), r = 0; r < t.length; r += 1) {
-    var a = t[r];
-    var s = glyphIndexMap[a];
-    if (i._IndexToUnicodeMap[s] === void 0) {
-      i._IndexToUnicodeMap[s] = { unicodes: [parseInt(a)] };
+function addGlyphNamesToUnicodeMap(font) {
+  font._IndexToUnicodeMap = {};
+  for (
+    var glyphIndexMap = font.tables.cmap.glyphIndexMap, unicodeKeys = Object.keys(glyphIndexMap), i = 0;
+    i < unicodeKeys.length;
+    i += 1
+  ) {
+    var unicode = unicodeKeys[i];
+    var glyphIndex = glyphIndexMap[unicode];
+    if (font._IndexToUnicodeMap[glyphIndex] === void 0) {
+      font._IndexToUnicodeMap[glyphIndex] = { unicodes: [parseInt(unicode)] };
     } else {
-      i._IndexToUnicodeMap[s].unicodes.push(parseInt(a));
+      font._IndexToUnicodeMap[glyphIndex].unicodes.push(parseInt(unicode));
     }
   }
 }
 __name(addGlyphNamesToUnicodeMap, "addGlyphNamesToUnicodeMap");
-function addGlyphNames(i, e) {
-  if (e.lowMemory) {
-    addGlyphNamesToUnicodeMap(i);
+function addGlyphNames(font, options) {
+  if (options.lowMemory) {
+    addGlyphNamesToUnicodeMap(font);
   } else {
-    addGlyphNamesAll(i);
+    addGlyphNamesAll(font);
   }
 }
 __name(addGlyphNames, "addGlyphNames");
-function line(i, e, t, r, a) {
-  i.beginPath();
-  i.moveTo(e, t);
-  i.lineTo(r, a);
-  i.stroke();
+function line(ctx, x1, y1, x2, y2) {
+  ctx.beginPath();
+  ctx.moveTo(x1, y1);
+  ctx.lineTo(x2, y2);
+  ctx.stroke();
 }
 __name(line, "line");

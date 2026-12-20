@@ -4,51 +4,51 @@ var SubVariableCreatorPreset = class extends WiredUIPreset {
   }
   _checkboxGroup;
   _subVariableIds;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e, t) {
+  setupPreset(keyPrefix, subVariables) {
     this._subVariableIds = [];
-    let r = [];
-    for (let i = 0; i < t.length; i += 1) {
-      let s = t[i];
-      let o = `${e}${s.id}`;
-      let checkboxOptionParam = new CheckboxOptionParam(`\${${o}}`);
+    let options = [];
+    for (let i = 0; i < subVariables.length; i += 1) {
+      let subVariable = subVariables[i];
+      let localizationKey = `${keyPrefix}${subVariable.id}`;
+      let checkboxOptionParam = new CheckboxOptionParam(`\${${localizationKey}}`);
       checkboxOptionParam.extra1 = this._presetManager
-        .createTextInput(new TextInputParam(s.name, -1, null, 85, null, false))
+        .createTextInput(new TextInputParam(subVariable.name, -1, null, 85, null, false))
         .alignRight();
-      if (s.hasExtraText) {
+      if (subVariable.hasExtraText) {
         let textParam = new TextParam(TextParam.MODE_MULTILINE);
         textParam.textColor = this._presetWiredStyle.softTextColor;
-        checkboxOptionParam.extra2 = this._presetManager.createText(`\${${o}.extra}`, textParam);
+        checkboxOptionParam.extra2 = this._presetManager.createText(`\${${localizationKey}.extra}`, textParam);
       }
-      r.push(checkboxOptionParam);
-      this._subVariableIds.push(s.id);
+      options.push(checkboxOptionParam);
+      this._subVariableIds.push(subVariable.id);
     }
-    this._checkboxGroup = this._presetManager.createCheckboxGroup(r);
+    this._checkboxGroup = this._presetManager.createCheckboxGroup(options);
   }
-  set mask(e) {
+  set mask(mask) {
     for (let i = 0; i < this._checkboxGroup.numCheckboxes; i += 1) {
-      let r = this._checkboxGroup.get(i);
-      let a = this._subVariableIds[i];
-      r.selected = (e & (1 << a)) > 0;
+      let checkbox = this._checkboxGroup.get(i);
+      let subVariableId = this._subVariableIds[i];
+      checkbox.selected = (mask & (1 << subVariableId)) > 0;
     }
   }
   get mask() {
-    let e = 0;
+    let mask = 0;
     for (let i = 0; i < this._checkboxGroup.numCheckboxes; i += 1)
       if (this._checkboxGroup.get(i).selected) {
-        let a = this._subVariableIds[i];
-        e |= 1 << a;
+        let subVariableId = this._subVariableIds[i];
+        mask |= 1 << subVariableId;
       }
-    return e;
+    return mask;
   }
   get window() {
     return this._checkboxGroup.window;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._checkboxGroup.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._checkboxGroup.resizeToWidth(width);
   }
   get childPresets() {
     return [this._checkboxGroup];

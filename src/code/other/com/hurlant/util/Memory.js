@@ -3,8 +3,8 @@ var Memory = class {
     __name(this, "Memory");
   }
   static gc() {
-    let e = globalThis.gc;
-    e?.();
+    let collectGarbage = globalThis.gc;
+    collectGarbage?.();
   }
   static get used() {
     return globalThis.performance.memory?.usedJSHeapSize_ ?? 0;

@@ -25,7 +25,7 @@ var FurnitureParticleSystem = class {
   _blend = 1;
   _bgColor = 4278190080;
   dispose() {
-    for (let e of this._emitters.getValues()) e.dispose();
+    for (let emitter of this._emitters.getValues()) emitter.dispose();
     this._emitters.dispose();
     this.disposeCanvas();
     this._roomSprite = null;
@@ -37,20 +37,20 @@ var FurnitureParticleSystem = class {
     this._roomSprite = null;
     this.updateCanvas();
   }
-  setAnimation(e) {
+  setAnimation(animationId) {
     this._currentEmitter?.reset();
-    this._currentEmitter = this._emitters.getValue(e) ?? null;
+    this._currentEmitter = this._emitters.getValue(animationId) ?? null;
     this._hasIgnited = false;
     this._roomSprite = null;
     this.updateCanvas();
   }
-  getSpriteYOffset(e, t, r) {
-    return this._currentEmitter != null && this._currentEmitter.roomObjectSpriteId === r
+  getSpriteYOffset(scale, direction, layerId) {
+    return this._currentEmitter != null && this._currentEmitter.roomObjectSpriteId === layerId
       ? this._currentEmitter.y * this._scaleMultiplier
       : 0;
   }
-  controlsSprite(e) {
-    return this._currentEmitter?.roomObjectSpriteId === e;
+  controlsSprite(spriteId) {
+    return this._currentEmitter?.roomObjectSpriteId === spriteId;
   }
   updateSprites() {
     if (
@@ -68,7 +68,7 @@ var FurnitureParticleSystem = class {
     if (this._currentEmitter == null || this._roomSprite == null) return;
     let e = 10;
     !this._hasIgnited && this._currentEmitter.hasIgnited && (this._hasIgnited = !0);
-    let t = this._offsetY * this._scaleMultiplier;
+    let offsetY = this._offsetY * this._scaleMultiplier;
     if ((this._currentEmitter.update(), !!this._hasIgnited)) {
       if (this._currentEmitter.roomObjectSpriteId >= 0) {
         let sprite = this._visualization.getSprite(this._currentEmitter.roomObjectSpriteId);
@@ -87,18 +87,21 @@ var FurnitureParticleSystem = class {
                 null,
                 !1,
               ));
-        for (let r of this._currentEmitter.particles) {
-          let a = r.y,
-            s = this._centerX + (((r.x - r.z) * e) / 10) * this._scaleMultiplier,
-            o = this._centerY - t + (((a + (r.x + r.z) / 2) * e) / 10) * this._scaleMultiplier,
-            asset = r.getAsset();
+        for (let particle of this._currentEmitter.particles) {
+          let particleY = particle.y,
+            screenX = this._centerX + (((particle.x - particle.z) * e) / 10) * this._scaleMultiplier,
+            screenY =
+              this._centerY -
+              offsetY +
+              (((particleY + (particle.x + particle.z) / 2) * e) / 10) * this._scaleMultiplier,
+            asset = particle.getAsset();
           if (asset != null) {
             let content = asset.asset?.content;
             if (content == null) continue;
-            if (r.fade && r.alphaMultiplier < 1)
+            if (particle.fade && particle.alphaMultiplier < 1)
               (this._translationMatrix.identity(),
-                this._translationMatrix.translate(s + asset.offsetX, o + asset.offsetY),
-                (this._particleColorTransform.alphaMultiplier = r.alphaMultiplier),
+                this._translationMatrix.translate(screenX + asset.offsetX, screenY + asset.offsetY),
+                (this._particleColorTransform.alphaMultiplier = particle.alphaMultiplier),
                 this._canvas.draw(
                   content,
                   this._translationMatrix,
@@ -108,11 +111,11 @@ var FurnitureParticleSystem = class {
                   !1,
                 ));
             else {
-              let flashPoint = new FlashPoint(s + asset.offsetX, o + asset.offsetY);
+              let flashPoint = new FlashPoint(screenX + asset.offsetX, screenY + asset.offsetY);
               this._canvas.copyPixels(content, content.rect, flashPoint, null, null, !0);
             }
           } else {
-            let flashRectangle = new FlashRectangle(s - 1, o - 1, 2, 2);
+            let flashRectangle = new FlashRectangle(screenX - 1, screenY - 1, 2, 2);
             this._canvas.fillRect(flashRectangle, 4294967295);
           }
         }
@@ -120,61 +123,74 @@ var FurnitureParticleSystem = class {
       }
     }
   }
-  parseData(e) {
-    this._size = Number.parseInt(String(e.attribute("size")), 10);
+  parseData(xml) {
+    this._size = Number.parseInt(String(xml.attribute("size")), 10);
     this._canvasId =
-      String(e.attribute("canvas_id")).length > 0 ? Number.parseInt(String(e.attribute("canvas_id")), 10) : -1;
+      String(xml.attribute("canvas_id")).length > 0 ? Number.parseInt(String(xml.attribute("canvas_id")), 10) : -1;
     this._offsetY =
-      String(e.attribute("offset_y")).length > 0 ? Number.parseInt(String(e.attribute("offset_y")), 10) : 10;
+      String(xml.attribute("offset_y")).length > 0 ? Number.parseInt(String(xml.attribute("offset_y")), 10) : 10;
     this._scaleMultiplier = this._size / 64;
-    this._blend = String(e.attribute("blend")).length > 0 ? Number(String(e.attribute("blend"))) : 1;
+    this._blend = String(xml.attribute("blend")).length > 0 ? Number(String(xml.attribute("blend"))) : 1;
     this._blend = Math.min(this._blend, 1);
     this._blackOverlayAlphaTransform.alphaMultiplier = this._blend;
-    let t = String(e.attribute("bgcolor"));
-    this._bgColor = t.length > 0 ? Number.parseInt(t, 16) : 4278190080;
-    for (let r of e.child("emitter").toArray()) {
-      let a = r;
-      let s = Number.parseInt(String(a.attribute("id")), 10);
-      let o = String(a.attribute("name"));
-      let d = Number.parseInt(String(a.attribute("sprite_id")), 10);
-      let furnitureParticleSystemEmitter = new FurnitureParticleSystemEmitter(o, d);
-      this._emitters.add(s, furnitureParticleSystemEmitter);
-      let f = Number.parseInt(String(a.attribute("max_num_particles")), 10);
-      let l = Number.parseInt(String(a.attribute("particles_per_frame")), 10);
-      let b =
-        String(a.attribute("burst_pulse")).length > 0 ? Number.parseInt(String(a.attribute("burst_pulse")), 10) : 1;
-      let _ = Number.parseInt(String(a.attribute("fuse_time")), 10);
-      let u = a.child("simulation").toArray()[0];
-      let p = Number(String(u.attribute("force")));
-      let m = Number(String(u.attribute("direction")));
-      let v = Number(String(u.attribute("gravity")));
-      let w = Number(String(u.attribute("airfriction")));
-      let I = String(u.attribute("shape"));
-      let C = Number(String(u.attribute("energy")));
-      for (let W of a.child("particles").child("particle").toArray()) {
-        let T = W;
-        let k = Number.parseInt(String(T.attribute("lifetime")), 10);
-        let S = String(T.attribute("is_emitter")) !== "false";
-        let V = String(T.attribute("fade")) === "true";
-        let z = [];
-        for (let X of T.child("frame").toArray()) {
-          let Y = X;
-          z.push(this._visualization.assetCollection?.getAsset(String(Y.attribute("name"))) ?? null);
+    let bgColorString = String(xml.attribute("bgcolor"));
+    this._bgColor = bgColorString.length > 0 ? Number.parseInt(bgColorString, 16) : 4278190080;
+    for (let emitterNode of xml.child("emitter").toArray()) {
+      let emitterXml = emitterNode;
+      let emitterId = Number.parseInt(String(emitterXml.attribute("id")), 10);
+      let emitterName = String(emitterXml.attribute("name"));
+      let spriteId = Number.parseInt(String(emitterXml.attribute("sprite_id")), 10);
+      let furnitureParticleSystemEmitter = new FurnitureParticleSystemEmitter(emitterName, spriteId);
+      this._emitters.add(emitterId, furnitureParticleSystemEmitter);
+      let maxNumParticles = Number.parseInt(String(emitterXml.attribute("max_num_particles")), 10);
+      let particlesPerFrame = Number.parseInt(String(emitterXml.attribute("particles_per_frame")), 10);
+      let burstPulse =
+        String(emitterXml.attribute("burst_pulse")).length > 0
+          ? Number.parseInt(String(emitterXml.attribute("burst_pulse")), 10)
+          : 1;
+      let fuseTime = Number.parseInt(String(emitterXml.attribute("fuse_time")), 10);
+      let simulationXml = emitterXml.child("simulation").toArray()[0];
+      let force = Number(String(simulationXml.attribute("force")));
+      let direction = Number(String(simulationXml.attribute("direction")));
+      let gravity = Number(String(simulationXml.attribute("gravity")));
+      let airFriction = Number(String(simulationXml.attribute("airfriction")));
+      let shape = String(simulationXml.attribute("shape"));
+      let energy = Number(String(simulationXml.attribute("energy")));
+      for (let particleNode of emitterXml.child("particles").child("particle").toArray()) {
+        let particleXml = particleNode;
+        let lifeTime = Number.parseInt(String(particleXml.attribute("lifetime")), 10);
+        let isEmitter = String(particleXml.attribute("is_emitter")) !== "false";
+        let fade = String(particleXml.attribute("fade")) === "true";
+        let frameAssets = [];
+        for (let frameNode of particleXml.child("frame").toArray()) {
+          let frameXml = frameNode;
+          frameAssets.push(this._visualization.assetCollection?.getAsset(String(frameXml.attribute("name"))) ?? null);
         }
-        furnitureParticleSystemEmitter.addParticleConfiguration(k, S, z, V);
+        furnitureParticleSystemEmitter.addParticleConfiguration(lifeTime, isEmitter, frameAssets, fade);
       }
-      furnitureParticleSystemEmitter.setup(f, l, p, new Vector3d(0, m, 0), v, w, I, C, _, b);
+      furnitureParticleSystemEmitter.setup(
+        maxNumParticles,
+        particlesPerFrame,
+        force,
+        new Vector3d(0, direction, 0),
+        gravity,
+        airFriction,
+        shape,
+        energy,
+        fuseTime,
+        burstPulse,
+      );
     }
   }
   copyStateFrom(furnitureParticleSystem) {
-    let t = 0;
+    let emitterId = 0;
     if (furnitureParticleSystem?._currentEmitter != null) {
       let index = furnitureParticleSystem._emitters.getValues().indexOf(furnitureParticleSystem._currentEmitter);
       if (index >= 0) {
-        t = furnitureParticleSystem._emitters.getKey(index) ?? 0;
+        emitterId = furnitureParticleSystem._emitters.getKey(index) ?? 0;
       }
     }
-    this.setAnimation(t);
+    this.setAnimation(emitterId);
     if (this._currentEmitter != null && furnitureParticleSystem?._currentEmitter != null) {
       this._currentEmitter.copyStateFrom(
         furnitureParticleSystem._currentEmitter,

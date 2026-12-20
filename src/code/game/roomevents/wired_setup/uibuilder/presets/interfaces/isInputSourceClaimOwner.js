@@ -1,13 +1,13 @@
-function isInputSourceClaimOwner(i) {
+function isInputSourceClaimOwner(owner) {
   return (
-    "claimedBaseSourceType" in i &&
-    "claimedSourceId" in i &&
-    "attachInputSourceControl" in i &&
-    typeof i.attachInputSourceControl == "function" &&
-    "syncClaimedSourceType" in i &&
-    typeof i.syncClaimedSourceType == "function" &&
-    "refreshClaimedSourceVisibility" in i &&
-    typeof i.refreshClaimedSourceVisibility == "function"
+    "claimedBaseSourceType" in owner &&
+    "claimedSourceId" in owner &&
+    "attachInputSourceControl" in owner &&
+    typeof owner.attachInputSourceControl == "function" &&
+    "syncClaimedSourceType" in owner &&
+    typeof owner.syncClaimedSourceType == "function" &&
+    "refreshClaimedSourceVisibility" in owner &&
+    typeof owner.refreshClaimedSourceVisibility == "function"
   );
 }
 __name(isInputSourceClaimOwner, "isInputSourceClaimOwner");

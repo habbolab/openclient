@@ -1,6 +1,6 @@
 var RoomWidgetPetStatusUpdateEvent = class RoomWidgetPetStatusUpdateEvent extends RoomWidgetUpdateEvent {
-  constructor(petId, canBreed, canHarvest, canRevive, hasBreedingPermission, d = false, c = false) {
-    super(RoomWidgetPetStatusUpdateEvent.PET_STATUS_UPDATE, d, c);
+  constructor(petId, canBreed, canHarvest, canRevive, hasBreedingPermission, bubbles = false, cancelable = false) {
+    super(RoomWidgetPetStatusUpdateEvent.PET_STATUS_UPDATE, bubbles, cancelable);
     this._petId = petId;
     this._canBreed = canBreed;
     this._canHarvest = canHarvest;

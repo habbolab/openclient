@@ -52,20 +52,29 @@ var FurnitureAnimationFrame = class FurnitureAnimationFrame {
   get activeSequenceOffset() {
     return this._activeSequenceOffset;
   }
-  static allocate(e, t, r, a, s, o, d = FurnitureAnimationFrame.SEQUENCE_NOT_DEFINED, c = 0) {
-    let f =
+  static allocate(
+    id,
+    x,
+    y,
+    repeats,
+    frameRepeats,
+    isLastFrame,
+    activeSequence = FurnitureAnimationFrame.SEQUENCE_NOT_DEFINED,
+    activeSequenceOffset = 0,
+  ) {
+    let frame =
       FurnitureAnimationFrame.POOL.length > 0 ? FurnitureAnimationFrame.POOL.pop() : new FurnitureAnimationFrame();
-    f._recycled = false;
-    f._id = e;
-    f._x = t;
-    f._y = r;
-    f._lastFrame = o;
-    f._repeats = a < 1 ? 1 : a;
-    f._frameRepeats = s < 0 ? FurnitureAnimationFrame.FRAME_REPEAT_FOREVER : s;
-    f._remainingFrameRepeats = f._frameRepeats;
-    f._activeSequence = d >= 0 ? d : FurnitureAnimationFrame.SEQUENCE_NOT_DEFINED;
-    f._activeSequenceOffset = d >= 0 ? c : 0;
-    return f;
+    frame._recycled = false;
+    frame._id = id;
+    frame._x = x;
+    frame._y = y;
+    frame._lastFrame = isLastFrame;
+    frame._repeats = repeats < 1 ? 1 : repeats;
+    frame._frameRepeats = frameRepeats < 0 ? FurnitureAnimationFrame.FRAME_REPEAT_FOREVER : frameRepeats;
+    frame._remainingFrameRepeats = frame._frameRepeats;
+    frame._activeSequence = activeSequence >= 0 ? activeSequence : FurnitureAnimationFrame.SEQUENCE_NOT_DEFINED;
+    frame._activeSequenceOffset = activeSequence >= 0 ? activeSequenceOffset : 0;
+    return frame;
   }
   recycle() {
     if (!this._recycled) {

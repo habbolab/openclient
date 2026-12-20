@@ -15,8 +15,8 @@ var FriendCategory = class FriendCategory {
   _view = null;
   _pageIndex = 0;
   _filter = "";
-  constructor(e, name) {
-    this._id = e;
+  constructor(id, name) {
+    this._id = id;
     this._name = name;
     this._open = this._id !== FriendCategory.CATID_OFFLINE;
   }
@@ -35,31 +35,31 @@ var FriendCategory = class FriendCategory {
   }
   sort() {
     let values = this._friends.getValues();
-    values.sort((t, r) => t.name.localeCompare(r.name, void 0, { sensitivity: "accent" }));
+    values.sort((first, second) => first.name.localeCompare(second.name, void 0, { sensitivity: "accent" }));
     this._friends = new HabboMap();
-    for (let t of values) this._friends.add(t.id, t);
+    for (let friend of values) this._friends.add(friend.id, friend);
     this.updateFilteredFriends();
   }
-  getSelectedFriends(e) {
-    for (let t of this._friends.getValues())
-      if (t.selected) {
-        e.push(t);
+  getSelectedFriends(selectedFriends) {
+    for (let friend of this._friends.getValues())
+      if (friend.selected) {
+        selectedFriends.push(friend);
       }
   }
-  getFriendCount(e, t = false) {
-    if (!e && !t) return this._friends.length;
-    let r = 0;
-    for (let a of this._friends.getValues())
-      if ((!e || a.online) && (!t || a.followingAllowed)) {
-        r++;
+  getFriendCount(onlineOnly, followableOnly = false) {
+    if (!onlineOnly && !followableOnly) return this._friends.length;
+    let count = 0;
+    for (let friend of this._friends.getValues())
+      if ((!onlineOnly || friend.online) && (!followableOnly || friend.followingAllowed)) {
+        count++;
       }
-    return r;
+    return count;
   }
-  removeFriend(e) {
-    let t = this._friends.remove(e);
-    return t == null
+  removeFriend(friendId) {
+    let friend = this._friends.remove(friendId);
+    return friend == null
       ? null
-      : (this._filteredFriends != null && this.acceptFilter(t) && this._filteredFriends.remove(e), t);
+      : (this._filteredFriends != null && this.acceptFilter(friend) && this._filteredFriends.remove(friendId), friend);
   }
   checkPageIndex() {
     if (this._pageIndex >= this.getPageCount()) {
@@ -79,7 +79,7 @@ var FriendCategory = class FriendCategory {
   }
   setOpen(open) {
     this._open = open;
-    if (!open) for (let t of this._friends.getValues()) t.selected = false;
+    if (!open) for (let friend of this._friends.getValues()) friend.selected = false;
   }
   get disposed() {
     return this._disposed;
@@ -138,9 +138,9 @@ var FriendCategory = class FriendCategory {
       return;
     }
     this._filteredFriends = new HabboMap();
-    for (let e of this._friends.getValues())
-      if (this.acceptFilter(e)) {
-        this._filteredFriends.add(e.id, e);
+    for (let friend of this._friends.getValues())
+      if (this.acceptFilter(friend)) {
+        this._filteredFriends.add(friend.id, friend);
       }
   }
   get filteredFriends() {

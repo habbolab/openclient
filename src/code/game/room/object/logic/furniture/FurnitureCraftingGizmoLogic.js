@@ -5,9 +5,9 @@ var FurnitureCraftingGizmoLogic = class extends FurnitureLogic {
   get widget() {
     return RoomWidgetEnum.CRAFTING;
   }
-  setAnimationState(e) {
+  setAnimationState(state) {
     if (this.object != null) {
-      this.object.getModelController().setNumber(RoomObjectVariableEnum.FURNITURE_AUTOMATIC_STATE_INDEX, e, false);
+      this.object.getModelController().setNumber(RoomObjectVariableEnum.FURNITURE_AUTOMATIC_STATE_INDEX, state, false);
     }
   }
 };

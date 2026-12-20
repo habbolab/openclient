@@ -1,4 +1,4 @@
-function destroyTexture(i) {
-  i?.destroy(true);
+function destroyTexture(texture) {
+  texture?.destroy(true);
 }
 __name(destroyTexture, "destroyTexture");

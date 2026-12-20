@@ -40,152 +40,156 @@ var privateDictMeta = [
   { name: "defaultWidthX", op: 20, type: "number", value: 0 },
   { name: "nominalWidthX", op: 21, type: "number", value: 0 },
 ];
-function parseCFFTopDict(i, e) {
-  var t = parseCFFDict(i, 0, i.byteLength);
-  return interpretDict(t, topDictMeta, e);
+function parseCFFTopDict(data, strings) {
+  var dict = parseCFFDict(data, 0, data.byteLength);
+  return interpretDict(dict, topDictMeta, strings);
 }
 __name(parseCFFTopDict, "parseCFFTopDict");
-function parseCFFPrivateDict(i, e, t, r) {
-  var a = parseCFFDict(i, e, t);
-  return interpretDict(a, privateDictMeta, r);
+function parseCFFPrivateDict(data, start, size, strings) {
+  var dict = parseCFFDict(data, start, size);
+  return interpretDict(dict, privateDictMeta, strings);
 }
 __name(parseCFFPrivateDict, "parseCFFPrivateDict");
-function gatherCFFTopDicts(i, e, t, r) {
-  for (var a = [], s = 0; s < t.length; s += 1) {
-    var o = new DataView(new Uint8Array(t[s]).buffer);
-    var d = parseCFFTopDict(o, r);
-    d._subrs = [];
-    d._subrsBias = 0;
-    d._defaultWidthX = 0;
-    d._nominalWidthX = 0;
-    var c = d.private[0];
-    var f = d.private[1];
-    if (c !== 0 && f !== 0) {
-      var l = parseCFFPrivateDict(i, f + e, c, r);
-      d._defaultWidthX = l.defaultWidthX;
-      d._nominalWidthX = l.nominalWidthX;
-      if (l.subrs !== 0) {
-        var b = f + l.subrs;
-        var _ = parseCFFIndex(i, b + e);
-        d._subrs = _.objects;
-        d._subrsBias = calcCFFSubroutineBias(d._subrs);
+function gatherCFFTopDicts(data, start, topDictIndex, strings) {
+  for (var topDicts = [], index = 0; index < topDictIndex.length; index += 1) {
+    var view = new DataView(new Uint8Array(topDictIndex[index]).buffer);
+    var topDict = parseCFFTopDict(view, strings);
+    topDict._subrs = [];
+    topDict._subrsBias = 0;
+    topDict._defaultWidthX = 0;
+    topDict._nominalWidthX = 0;
+    var privateSize = topDict.private[0];
+    var privateOffset = topDict.private[1];
+    if (privateSize !== 0 && privateOffset !== 0) {
+      var privateDict = parseCFFPrivateDict(data, privateOffset + start, privateSize, strings);
+      topDict._defaultWidthX = privateDict.defaultWidthX;
+      topDict._nominalWidthX = privateDict.nominalWidthX;
+      if (privateDict.subrs !== 0) {
+        var subrsOffset = privateOffset + privateDict.subrs;
+        var subrIndex = parseCFFIndex(data, subrsOffset + start);
+        topDict._subrs = subrIndex.objects;
+        topDict._subrsBias = calcCFFSubroutineBias(topDict._subrs);
       }
-      d._privateDict = l;
+      topDict._privateDict = privateDict;
     }
-    a.push(d);
+    topDicts.push(topDict);
   }
-  return a;
+  return topDicts;
 }
 __name(gatherCFFTopDicts, "gatherCFFTopDicts");
-function parseCFFCharset(i, e, t, r) {
-  var a;
-  var s;
-  var o = new opentypeParse.Parser(i, e);
-  t -= 1;
-  var d = [".notdef"];
-  var c = o.parseCard8();
-  if (c === 0)
-    for (var f = 0; f < t; f += 1) {
-      a = o.parseSID();
-      d.push(getCFFString(r, a));
+function parseCFFCharset(data, start, nGlyphs, strings) {
+  var sid;
+  var nLeft;
+  var parser = new opentypeParse.Parser(data, start);
+  nGlyphs -= 1;
+  var charset = [".notdef"];
+  var format = parser.parseCard8();
+  if (format === 0)
+    for (var glyphIndex = 0; glyphIndex < nGlyphs; glyphIndex += 1) {
+      sid = parser.parseSID();
+      charset.push(getCFFString(strings, sid));
     }
-  else if (c === 1)
-    for (; d.length <= t;) {
-      a = o.parseSID();
-      s = o.parseCard8();
-      for (var l = 0; l <= s; l += 1) {
-        d.push(getCFFString(r, a));
-        a += 1;
+  else if (format === 1)
+    for (; charset.length <= nGlyphs;) {
+      sid = parser.parseSID();
+      nLeft = parser.parseCard8();
+      for (var l = 0; l <= nLeft; l += 1) {
+        charset.push(getCFFString(strings, sid));
+        sid += 1;
       }
     }
-  else if (c === 2)
-    for (; d.length <= t;) {
-      a = o.parseSID();
-      s = o.parseCard16();
-      for (var b = 0; b <= s; b += 1) {
-        d.push(getCFFString(r, a));
-        a += 1;
+  else if (format === 2)
+    for (; charset.length <= nGlyphs;) {
+      sid = parser.parseSID();
+      nLeft = parser.parseCard16();
+      for (var b = 0; b <= nLeft; b += 1) {
+        charset.push(getCFFString(strings, sid));
+        sid += 1;
       }
     }
-  else throw new Error("Unknown charset format " + c);
-  return d;
+  else throw new Error("Unknown charset format " + format);
+  return charset;
 }
 __name(parseCFFCharset, "parseCFFCharset");
-function parseCFFEncoding(i, e, t) {
-  var r;
-  var a = {};
-  var s = new opentypeParse.Parser(i, e);
-  var o = s.parseCard8();
-  if (o === 0)
-    for (var d = s.parseCard8(), c = 0; c < d; c += 1) {
-      r = s.parseCard8();
-      a[r] = c;
+function parseCFFEncoding(data, start, charset) {
+  var code;
+  var encoding = {};
+  var parser = new opentypeParse.Parser(data, start);
+  var format = parser.parseCard8();
+  if (format === 0)
+    for (var count = parser.parseCard8(), index = 0; index < count; index += 1) {
+      code = parser.parseCard8();
+      encoding[code] = index;
     }
-  else if (o === 1) {
-    var f = s.parseCard8();
-    r = 1;
-    for (var l = 0; l < f; l += 1)
-      for (var b = s.parseCard8(), _ = s.parseCard8(), u = b; u <= b + _; u += 1) {
-        a[u] = r;
-        r += 1;
+  else if (format === 1) {
+    var rangeCount = parser.parseCard8();
+    code = 1;
+    for (var rangeIndex = 0; rangeIndex < rangeCount; rangeIndex += 1)
+      for (
+        var first = parser.parseCard8(), nLeft = parser.parseCard8(), rangeCode = first;
+        rangeCode <= first + nLeft;
+        rangeCode += 1
+      ) {
+        encoding[rangeCode] = code;
+        code += 1;
       }
-  } else throw new Error("Unknown encoding format " + o);
-  return new CffEncoding(a, t);
+  } else throw new Error("Unknown encoding format " + format);
+  return new CffEncoding(encoding, charset);
 }
 __name(parseCFFEncoding, "parseCFFEncoding");
-function parseCFFCharstring(i, e, t) {
-  var r;
-  var a;
-  var s;
-  var o;
+function parseCFFCharstring(font, glyph, charstring) {
+  var c1x;
+  var c1y;
+  var c2x;
+  var c2y;
   var path = new Path();
-  var c = [];
-  var f = 0;
-  var l = false;
-  var b = false;
-  var _ = 0;
-  var u = 0;
-  var p;
-  var m;
-  var v;
-  var w;
-  if (i.isCIDFont) {
-    var I = i.tables.cff.topDict._fdSelect[e.index];
-    var C = i.tables.cff.topDict._fdArray[I];
-    p = C._subrs;
-    m = C._subrsBias;
-    v = C._defaultWidthX;
-    w = C._nominalWidthX;
+  var stack = [];
+  var nStems = 0;
+  var haveWidth = false;
+  var contourOpen = false;
+  var x = 0;
+  var y = 0;
+  var subrs;
+  var subrsBias;
+  var defaultWidthX;
+  var nominalWidthX;
+  if (font.isCIDFont) {
+    var fdIndex = font.tables.cff.topDict._fdSelect[glyph.index];
+    var fdDict = font.tables.cff.topDict._fdArray[fdIndex];
+    subrs = fdDict._subrs;
+    subrsBias = fdDict._subrsBias;
+    defaultWidthX = fdDict._defaultWidthX;
+    nominalWidthX = fdDict._nominalWidthX;
   } else {
-    p = i.tables.cff.topDict._subrs;
-    m = i.tables.cff.topDict._subrsBias;
-    v = i.tables.cff.topDict._defaultWidthX;
-    w = i.tables.cff.topDict._nominalWidthX;
+    subrs = font.tables.cff.topDict._subrs;
+    subrsBias = font.tables.cff.topDict._subrsBias;
+    defaultWidthX = font.tables.cff.topDict._defaultWidthX;
+    nominalWidthX = font.tables.cff.topDict._nominalWidthX;
   }
-  var W = v;
-  function T(V, z) {
-    if (b) {
+  var width = defaultWidthX;
+  function T(startX, startY) {
+    if (contourOpen) {
       path.closePath();
     }
-    path.moveTo(V, z);
-    b = true;
+    path.moveTo(startX, startY);
+    contourOpen = true;
   }
   __name(T, "newContour");
   function k() {
-    var V;
-    V = c.length % 2 !== 0;
-    if (V && !l) {
-      W = c.shift() + w;
+    var hasWidthArg;
+    hasWidthArg = stack.length % 2 !== 0;
+    if (hasWidthArg && !haveWidth) {
+      width = stack.shift() + nominalWidthX;
     }
-    f += c.length >> 1;
-    c.length = 0;
-    l = true;
+    nStems += stack.length >> 1;
+    stack.length = 0;
+    haveWidth = true;
   }
   __name(k, "parseStems");
-  function S(V) {
-    for (var z, X, Y, te, J, ce, Ue, me, Ye, Ct, q, pe, De = 0; De < V.length;) {
-      var Oe = V[De];
-      switch (((De += 1), Oe)) {
+  function S(code) {
+    for (var byte1, byte2, byte3, byte4, subrIndex, subr, c3x, c3y, c4x, c4y, c5x, c5y, pos = 0; pos < code.length;) {
+      var op = code[pos];
+      switch (((pos += 1), op)) {
         case 1:
           k();
           break;
@@ -193,132 +197,132 @@ function parseCFFCharstring(i, e, t) {
           k();
           break;
         case 4:
-          if (c.length > 1 && !l) {
-            W = c.shift() + w;
-            l = true;
+          if (stack.length > 1 && !haveWidth) {
+            width = stack.shift() + nominalWidthX;
+            haveWidth = true;
           }
-          u += c.pop();
-          T(_, u);
+          y += stack.pop();
+          T(x, y);
           break;
         case 5:
-          for (; c.length > 0;) {
-            _ += c.shift();
-            u += c.shift();
-            path.lineTo(_, u);
+          for (; stack.length > 0;) {
+            x += stack.shift();
+            y += stack.shift();
+            path.lineTo(x, y);
           }
           break;
         case 6:
-          for (; c.length > 0 && ((_ += c.shift()), path.lineTo(_, u), c.length !== 0);) {
-            u += c.shift();
-            path.lineTo(_, u);
+          for (; stack.length > 0 && ((x += stack.shift()), path.lineTo(x, y), stack.length !== 0);) {
+            y += stack.shift();
+            path.lineTo(x, y);
           }
           break;
         case 7:
-          for (; c.length > 0 && ((u += c.shift()), path.lineTo(_, u), c.length !== 0);) {
-            _ += c.shift();
-            path.lineTo(_, u);
+          for (; stack.length > 0 && ((y += stack.shift()), path.lineTo(x, y), stack.length !== 0);) {
+            x += stack.shift();
+            path.lineTo(x, y);
           }
           break;
         case 8:
-          for (; c.length > 0;) {
-            r = _ + c.shift();
-            a = u + c.shift();
-            s = r + c.shift();
-            o = a + c.shift();
-            _ = s + c.shift();
-            u = o + c.shift();
-            path.curveTo(r, a, s, o, _, u);
+          for (; stack.length > 0;) {
+            c1x = x + stack.shift();
+            c1y = y + stack.shift();
+            c2x = c1x + stack.shift();
+            c2y = c1y + stack.shift();
+            x = c2x + stack.shift();
+            y = c2y + stack.shift();
+            path.curveTo(c1x, c1y, c2x, c2y, x, y);
           }
           break;
         case 10:
-          J = c.pop() + m;
-          ce = p[J];
-          if (ce) {
-            S(ce);
+          subrIndex = stack.pop() + subrsBias;
+          subr = subrs[subrIndex];
+          if (subr) {
+            S(subr);
           }
           break;
         case 11:
           return;
         case 12:
-          switch (((Oe = V[De]), (De += 1), Oe)) {
+          switch (((op = code[pos]), (pos += 1), op)) {
             case 35:
-              r = _ + c.shift();
-              a = u + c.shift();
-              s = r + c.shift();
-              o = a + c.shift();
-              Ue = s + c.shift();
-              me = o + c.shift();
-              Ye = Ue + c.shift();
-              Ct = me + c.shift();
-              q = Ye + c.shift();
-              pe = Ct + c.shift();
-              _ = q + c.shift();
-              u = pe + c.shift();
-              c.shift();
-              path.curveTo(r, a, s, o, Ue, me);
-              path.curveTo(Ye, Ct, q, pe, _, u);
+              c1x = x + stack.shift();
+              c1y = y + stack.shift();
+              c2x = c1x + stack.shift();
+              c2y = c1y + stack.shift();
+              c3x = c2x + stack.shift();
+              c3y = c2y + stack.shift();
+              c4x = c3x + stack.shift();
+              c4y = c3y + stack.shift();
+              c5x = c4x + stack.shift();
+              c5y = c4y + stack.shift();
+              x = c5x + stack.shift();
+              y = c5y + stack.shift();
+              stack.shift();
+              path.curveTo(c1x, c1y, c2x, c2y, c3x, c3y);
+              path.curveTo(c4x, c4y, c5x, c5y, x, y);
               break;
             case 34:
-              r = _ + c.shift();
-              a = u;
-              s = r + c.shift();
-              o = a + c.shift();
-              Ue = s + c.shift();
-              me = o;
-              Ye = Ue + c.shift();
-              Ct = o;
-              q = Ye + c.shift();
-              pe = u;
-              _ = q + c.shift();
-              path.curveTo(r, a, s, o, Ue, me);
-              path.curveTo(Ye, Ct, q, pe, _, u);
+              c1x = x + stack.shift();
+              c1y = y;
+              c2x = c1x + stack.shift();
+              c2y = c1y + stack.shift();
+              c3x = c2x + stack.shift();
+              c3y = c2y;
+              c4x = c3x + stack.shift();
+              c4y = c2y;
+              c5x = c4x + stack.shift();
+              c5y = y;
+              x = c5x + stack.shift();
+              path.curveTo(c1x, c1y, c2x, c2y, c3x, c3y);
+              path.curveTo(c4x, c4y, c5x, c5y, x, y);
               break;
             case 36:
-              r = _ + c.shift();
-              a = u + c.shift();
-              s = r + c.shift();
-              o = a + c.shift();
-              Ue = s + c.shift();
-              me = o;
-              Ye = Ue + c.shift();
-              Ct = o;
-              q = Ye + c.shift();
-              pe = Ct + c.shift();
-              _ = q + c.shift();
-              path.curveTo(r, a, s, o, Ue, me);
-              path.curveTo(Ye, Ct, q, pe, _, u);
+              c1x = x + stack.shift();
+              c1y = y + stack.shift();
+              c2x = c1x + stack.shift();
+              c2y = c1y + stack.shift();
+              c3x = c2x + stack.shift();
+              c3y = c2y;
+              c4x = c3x + stack.shift();
+              c4y = c2y;
+              c5x = c4x + stack.shift();
+              c5y = c4y + stack.shift();
+              x = c5x + stack.shift();
+              path.curveTo(c1x, c1y, c2x, c2y, c3x, c3y);
+              path.curveTo(c4x, c4y, c5x, c5y, x, y);
               break;
             case 37:
-              r = _ + c.shift();
-              a = u + c.shift();
-              s = r + c.shift();
-              o = a + c.shift();
-              Ue = s + c.shift();
-              me = o + c.shift();
-              Ye = Ue + c.shift();
-              Ct = me + c.shift();
-              q = Ye + c.shift();
-              pe = Ct + c.shift();
-              if (Math.abs(q - _) > Math.abs(pe - u)) {
-                _ = q + c.shift();
+              c1x = x + stack.shift();
+              c1y = y + stack.shift();
+              c2x = c1x + stack.shift();
+              c2y = c1y + stack.shift();
+              c3x = c2x + stack.shift();
+              c3y = c2y + stack.shift();
+              c4x = c3x + stack.shift();
+              c4y = c3y + stack.shift();
+              c5x = c4x + stack.shift();
+              c5y = c4y + stack.shift();
+              if (Math.abs(c5x - x) > Math.abs(c5y - y)) {
+                x = c5x + stack.shift();
               } else {
-                u = pe + c.shift();
+                y = c5y + stack.shift();
               }
-              path.curveTo(r, a, s, o, Ue, me);
-              path.curveTo(Ye, Ct, q, pe, _, u);
+              path.curveTo(c1x, c1y, c2x, c2y, c3x, c3y);
+              path.curveTo(c4x, c4y, c5x, c5y, x, y);
               break;
             default:
-              c.length = 0;
+              stack.length = 0;
           }
           break;
         case 14:
-          if (c.length > 0 && !l) {
-            W = c.shift() + w;
-            l = true;
+          if (stack.length > 0 && !haveWidth) {
+            width = stack.shift() + nominalWidthX;
+            haveWidth = true;
           }
-          if (b) {
+          if (contourOpen) {
             path.closePath();
-            b = false;
+            contourOpen = false;
           }
           break;
         case 18:
@@ -327,156 +331,156 @@ function parseCFFCharstring(i, e, t) {
         case 19:
         case 20:
           k();
-          De += (f + 7) >> 3;
+          pos += (nStems + 7) >> 3;
           break;
         case 21:
-          if (c.length > 2 && !l) {
-            W = c.shift() + w;
-            l = true;
+          if (stack.length > 2 && !haveWidth) {
+            width = stack.shift() + nominalWidthX;
+            haveWidth = true;
           }
-          u += c.pop();
-          _ += c.pop();
-          T(_, u);
+          y += stack.pop();
+          x += stack.pop();
+          T(x, y);
           break;
         case 22:
-          if (c.length > 1 && !l) {
-            W = c.shift() + w;
-            l = true;
+          if (stack.length > 1 && !haveWidth) {
+            width = stack.shift() + nominalWidthX;
+            haveWidth = true;
           }
-          _ += c.pop();
-          T(_, u);
+          x += stack.pop();
+          T(x, y);
           break;
         case 23:
           k();
           break;
         case 24:
-          for (; c.length > 2;) {
-            r = _ + c.shift();
-            a = u + c.shift();
-            s = r + c.shift();
-            o = a + c.shift();
-            _ = s + c.shift();
-            u = o + c.shift();
-            path.curveTo(r, a, s, o, _, u);
+          for (; stack.length > 2;) {
+            c1x = x + stack.shift();
+            c1y = y + stack.shift();
+            c2x = c1x + stack.shift();
+            c2y = c1y + stack.shift();
+            x = c2x + stack.shift();
+            y = c2y + stack.shift();
+            path.curveTo(c1x, c1y, c2x, c2y, x, y);
           }
-          _ += c.shift();
-          u += c.shift();
-          path.lineTo(_, u);
+          x += stack.shift();
+          y += stack.shift();
+          path.lineTo(x, y);
           break;
         case 25:
-          for (; c.length > 6;) {
-            _ += c.shift();
-            u += c.shift();
-            path.lineTo(_, u);
+          for (; stack.length > 6;) {
+            x += stack.shift();
+            y += stack.shift();
+            path.lineTo(x, y);
           }
-          r = _ + c.shift();
-          a = u + c.shift();
-          s = r + c.shift();
-          o = a + c.shift();
-          _ = s + c.shift();
-          u = o + c.shift();
-          path.curveTo(r, a, s, o, _, u);
+          c1x = x + stack.shift();
+          c1y = y + stack.shift();
+          c2x = c1x + stack.shift();
+          c2y = c1y + stack.shift();
+          x = c2x + stack.shift();
+          y = c2y + stack.shift();
+          path.curveTo(c1x, c1y, c2x, c2y, x, y);
           break;
         case 26:
-          for (c.length % 2 && (_ += c.shift()); c.length > 0;) {
-            r = _;
-            a = u + c.shift();
-            s = r + c.shift();
-            o = a + c.shift();
-            _ = s;
-            u = o + c.shift();
-            path.curveTo(r, a, s, o, _, u);
+          for (stack.length % 2 && (x += stack.shift()); stack.length > 0;) {
+            c1x = x;
+            c1y = y + stack.shift();
+            c2x = c1x + stack.shift();
+            c2y = c1y + stack.shift();
+            x = c2x;
+            y = c2y + stack.shift();
+            path.curveTo(c1x, c1y, c2x, c2y, x, y);
           }
           break;
         case 27:
-          for (c.length % 2 && (u += c.shift()); c.length > 0;) {
-            r = _ + c.shift();
-            a = u;
-            s = r + c.shift();
-            o = a + c.shift();
-            _ = s + c.shift();
-            u = o;
-            path.curveTo(r, a, s, o, _, u);
+          for (stack.length % 2 && (y += stack.shift()); stack.length > 0;) {
+            c1x = x + stack.shift();
+            c1y = y;
+            c2x = c1x + stack.shift();
+            c2y = c1y + stack.shift();
+            x = c2x + stack.shift();
+            y = c2y;
+            path.curveTo(c1x, c1y, c2x, c2y, x, y);
           }
           break;
         case 28:
-          z = V[De];
-          X = V[De + 1];
-          c.push(((z << 24) | (X << 16)) >> 16);
-          De += 2;
+          byte1 = code[pos];
+          byte2 = code[pos + 1];
+          stack.push(((byte1 << 24) | (byte2 << 16)) >> 16);
+          pos += 2;
           break;
         case 29:
-          J = c.pop() + i.gsubrsBias;
-          ce = i.gsubrs[J];
-          if (ce) {
-            S(ce);
+          subrIndex = stack.pop() + font.gsubrsBias;
+          subr = font.gsubrs[subrIndex];
+          if (subr) {
+            S(subr);
           }
           break;
         case 30:
           for (
             ;
-            c.length > 0 &&
-            ((r = _),
-            (a = u + c.shift()),
-            (s = r + c.shift()),
-            (o = a + c.shift()),
-            (_ = s + c.shift()),
-            (u = o + (c.length === 1 ? c.shift() : 0)),
-            path.curveTo(r, a, s, o, _, u),
-            c.length !== 0);
+            stack.length > 0 &&
+            ((c1x = x),
+            (c1y = y + stack.shift()),
+            (c2x = c1x + stack.shift()),
+            (c2y = c1y + stack.shift()),
+            (x = c2x + stack.shift()),
+            (y = c2y + (stack.length === 1 ? stack.shift() : 0)),
+            path.curveTo(c1x, c1y, c2x, c2y, x, y),
+            stack.length !== 0);
           ) {
-            r = _ + c.shift();
-            a = u;
-            s = r + c.shift();
-            o = a + c.shift();
-            u = o + c.shift();
-            _ = s + (c.length === 1 ? c.shift() : 0);
-            path.curveTo(r, a, s, o, _, u);
+            c1x = x + stack.shift();
+            c1y = y;
+            c2x = c1x + stack.shift();
+            c2y = c1y + stack.shift();
+            y = c2y + stack.shift();
+            x = c2x + (stack.length === 1 ? stack.shift() : 0);
+            path.curveTo(c1x, c1y, c2x, c2y, x, y);
           }
           break;
         case 31:
           for (
             ;
-            c.length > 0 &&
-            ((r = _ + c.shift()),
-            (a = u),
-            (s = r + c.shift()),
-            (o = a + c.shift()),
-            (u = o + c.shift()),
-            (_ = s + (c.length === 1 ? c.shift() : 0)),
-            path.curveTo(r, a, s, o, _, u),
-            c.length !== 0);
+            stack.length > 0 &&
+            ((c1x = x + stack.shift()),
+            (c1y = y),
+            (c2x = c1x + stack.shift()),
+            (c2y = c1y + stack.shift()),
+            (y = c2y + stack.shift()),
+            (x = c2x + (stack.length === 1 ? stack.shift() : 0)),
+            path.curveTo(c1x, c1y, c2x, c2y, x, y),
+            stack.length !== 0);
           ) {
-            r = _;
-            a = u + c.shift();
-            s = r + c.shift();
-            o = a + c.shift();
-            _ = s + c.shift();
-            u = o + (c.length === 1 ? c.shift() : 0);
-            path.curveTo(r, a, s, o, _, u);
+            c1x = x;
+            c1y = y + stack.shift();
+            c2x = c1x + stack.shift();
+            c2y = c1y + stack.shift();
+            x = c2x + stack.shift();
+            y = c2y + (stack.length === 1 ? stack.shift() : 0);
+            path.curveTo(c1x, c1y, c2x, c2y, x, y);
           }
           break;
         default:
-          if (!(Oe < 32)) {
-            if (Oe < 247) {
-              c.push(Oe - 139);
+          if (!(op < 32)) {
+            if (op < 247) {
+              stack.push(op - 139);
             } else {
-              if (Oe < 251) {
-                z = V[De];
-                De += 1;
-                c.push((Oe - 247) * 256 + z + 108);
+              if (op < 251) {
+                byte1 = code[pos];
+                pos += 1;
+                stack.push((op - 247) * 256 + byte1 + 108);
               } else {
-                if (Oe < 255) {
-                  z = V[De];
-                  De += 1;
-                  c.push(-(Oe - 251) * 256 - z - 108);
+                if (op < 255) {
+                  byte1 = code[pos];
+                  pos += 1;
+                  stack.push(-(op - 251) * 256 - byte1 - 108);
                 } else {
-                  z = V[De];
-                  X = V[De + 1];
-                  Y = V[De + 2];
-                  te = V[De + 3];
-                  De += 4;
-                  c.push(((z << 24) | (X << 16) | (Y << 8) | te) / 65536);
+                  byte1 = code[pos];
+                  byte2 = code[pos + 1];
+                  byte3 = code[pos + 2];
+                  byte4 = code[pos + 3];
+                  pos += 4;
+                  stack.push(((byte1 << 24) | (byte2 << 16) | (byte3 << 8) | byte4) / 65536);
                 }
               }
             }
@@ -485,131 +489,139 @@ function parseCFFCharstring(i, e, t) {
     }
   }
   __name(S, "parse");
-  S(t);
-  e.advanceWidth = W;
+  S(charstring);
+  glyph.advanceWidth = width;
   return path;
 }
 __name(parseCFFCharstring, "parseCFFCharstring");
-function parseCFFFDSelect(i, e, t, r) {
-  var a = [];
-  var s;
-  var o = new opentypeParse.Parser(i, e);
-  var d = o.parseCard8();
-  if (d === 0)
-    for (var c = 0; c < t; c++) {
-      s = o.parseCard8();
-      if (s >= r) throw new Error("CFF table CID Font FDSelect has bad FD index value " + s + " (FD count " + r + ")");
-      a.push(s);
+function parseCFFFDSelect(data, start, nGlyphs, fdCount) {
+  var fdSelect = [];
+  var fdIndex;
+  var parser = new opentypeParse.Parser(data, start);
+  var format = parser.parseCard8();
+  if (format === 0)
+    for (var glyphIndex = 0; glyphIndex < nGlyphs; glyphIndex++) {
+      fdIndex = parser.parseCard8();
+      if (fdIndex >= fdCount)
+        throw new Error(
+          "CFF table CID Font FDSelect has bad FD index value " + fdIndex + " (FD count " + fdCount + ")",
+        );
+      fdSelect.push(fdIndex);
     }
-  else if (d === 3) {
-    var f = o.parseCard16();
-    var l = o.parseCard16();
-    if (l !== 0) throw new Error("CFF Table CID Font FDSelect format 3 range has bad initial GID " + l);
-    for (var b, _ = 0; _ < f; _++) {
-      s = o.parseCard8();
-      b = o.parseCard16();
-      if (s >= r) throw new Error("CFF table CID Font FDSelect has bad FD index value " + s + " (FD count " + r + ")");
-      if (b > t) throw new Error("CFF Table CID Font FDSelect format 3 range has bad GID " + b);
-      for (; l < b; l++) a.push(s);
-      l = b;
+  else if (format === 3) {
+    var rangeCount = parser.parseCard16();
+    var firstGlyph = parser.parseCard16();
+    if (firstGlyph !== 0)
+      throw new Error("CFF Table CID Font FDSelect format 3 range has bad initial GID " + firstGlyph);
+    for (var nextGlyph, rangeIndex = 0; rangeIndex < rangeCount; rangeIndex++) {
+      fdIndex = parser.parseCard8();
+      nextGlyph = parser.parseCard16();
+      if (fdIndex >= fdCount)
+        throw new Error(
+          "CFF table CID Font FDSelect has bad FD index value " + fdIndex + " (FD count " + fdCount + ")",
+        );
+      if (nextGlyph > nGlyphs) throw new Error("CFF Table CID Font FDSelect format 3 range has bad GID " + nextGlyph);
+      for (; firstGlyph < nextGlyph; firstGlyph++) fdSelect.push(fdIndex);
+      firstGlyph = nextGlyph;
     }
-    if (b !== t) throw new Error("CFF Table CID Font FDSelect format 3 range has bad final GID " + b);
-  } else throw new Error("CFF Table CID Font FDSelect table has unsupported format " + d);
-  return a;
+    if (nextGlyph !== nGlyphs)
+      throw new Error("CFF Table CID Font FDSelect format 3 range has bad final GID " + nextGlyph);
+  } else throw new Error("CFF Table CID Font FDSelect table has unsupported format " + format);
+  return fdSelect;
 }
 __name(parseCFFFDSelect, "parseCFFFDSelect");
-function parseCFFTable(i, e, t, r) {
-  t.tables.cff = {};
-  var a = parseCFFHeader(i, e);
-  var s = parseCFFIndex(i, a.endOffset, opentypeParse.bytesToString);
-  var o = parseCFFIndex(i, s.endOffset);
-  var d = parseCFFIndex(i, o.endOffset, opentypeParse.bytesToString);
-  var c = parseCFFIndex(i, d.endOffset);
-  t.gsubrs = c.objects;
-  t.gsubrsBias = calcCFFSubroutineBias(t.gsubrs);
-  var f = gatherCFFTopDicts(i, e, o.objects, d.objects);
-  if (f.length !== 1)
-    throw new Error("CFF table has too many fonts in 'FontSet' - count of fonts NameIndex.length = " + f.length);
-  var l = f[0];
-  t.tables.cff.topDict = l;
-  if (l._privateDict) {
-    t.defaultWidthX = l._privateDict.defaultWidthX;
-    t.nominalWidthX = l._privateDict.nominalWidthX;
+function parseCFFTable(data, start, font, options) {
+  font.tables.cff = {};
+  var header = parseCFFHeader(data, start);
+  var nameIndex = parseCFFIndex(data, header.endOffset, opentypeParse.bytesToString);
+  var topDictIndex = parseCFFIndex(data, nameIndex.endOffset);
+  var stringIndex = parseCFFIndex(data, topDictIndex.endOffset, opentypeParse.bytesToString);
+  var globalSubrIndex = parseCFFIndex(data, stringIndex.endOffset);
+  font.gsubrs = globalSubrIndex.objects;
+  font.gsubrsBias = calcCFFSubroutineBias(font.gsubrs);
+  var topDicts = gatherCFFTopDicts(data, start, topDictIndex.objects, stringIndex.objects);
+  if (topDicts.length !== 1)
+    throw new Error("CFF table has too many fonts in 'FontSet' - count of fonts NameIndex.length = " + topDicts.length);
+  var topDict = topDicts[0];
+  font.tables.cff.topDict = topDict;
+  if (topDict._privateDict) {
+    font.defaultWidthX = topDict._privateDict.defaultWidthX;
+    font.nominalWidthX = topDict._privateDict.nominalWidthX;
   }
-  if (l.ros[0] !== void 0 && l.ros[1] !== void 0) {
-    t.isCIDFont = true;
+  if (topDict.ros[0] !== void 0 && topDict.ros[1] !== void 0) {
+    font.isCIDFont = true;
   }
-  if (t.isCIDFont) {
-    var b = l.fdArray;
-    var _ = l.fdSelect;
-    if (b === 0 || _ === 0)
+  if (font.isCIDFont) {
+    var fdArrayOffset = topDict.fdArray;
+    var fdSelectOffset = topDict.fdSelect;
+    if (fdArrayOffset === 0 || fdSelectOffset === 0)
       throw new Error("Font is marked as a CID font, but FDArray and/or FDSelect information is missing");
-    b += e;
-    var u = parseCFFIndex(i, b);
-    var p = gatherCFFTopDicts(i, e, u.objects, d.objects);
-    l._fdArray = p;
-    _ += e;
-    l._fdSelect = parseCFFFDSelect(i, _, t.numGlyphs, p.length);
+    fdArrayOffset += start;
+    var fdArrayIndex = parseCFFIndex(data, fdArrayOffset);
+    var fdArray = gatherCFFTopDicts(data, start, fdArrayIndex.objects, stringIndex.objects);
+    topDict._fdArray = fdArray;
+    fdSelectOffset += start;
+    topDict._fdSelect = parseCFFFDSelect(data, fdSelectOffset, font.numGlyphs, fdArray.length);
   }
-  var m = e + l.private[1];
-  var v = parseCFFPrivateDict(i, m, l.private[0], d.objects);
-  t.defaultWidthX = v.defaultWidthX;
-  t.nominalWidthX = v.nominalWidthX;
-  if (v.subrs !== 0) {
-    var w = m + v.subrs;
-    var I = parseCFFIndex(i, w);
-    t.subrs = I.objects;
-    t.subrsBias = calcCFFSubroutineBias(t.subrs);
+  var privateOffset = start + topDict.private[1];
+  var privateDict = parseCFFPrivateDict(data, privateOffset, topDict.private[0], stringIndex.objects);
+  font.defaultWidthX = privateDict.defaultWidthX;
+  font.nominalWidthX = privateDict.nominalWidthX;
+  if (privateDict.subrs !== 0) {
+    var subrsOffset = privateOffset + privateDict.subrs;
+    var subrIndex = parseCFFIndex(data, subrsOffset);
+    font.subrs = subrIndex.objects;
+    font.subrsBias = calcCFFSubroutineBias(font.subrs);
   } else {
-    t.subrs = [];
-    t.subrsBias = 0;
+    font.subrs = [];
+    font.subrsBias = 0;
   }
-  var C;
-  if (r.lowMemory) {
-    C = parseCFFIndexLowMemory(i, e + l.charStrings);
-    t.nGlyphs = C.offsets.length;
+  var charStringsIndex;
+  if (options.lowMemory) {
+    charStringsIndex = parseCFFIndexLowMemory(data, start + topDict.charStrings);
+    font.nGlyphs = charStringsIndex.offsets.length;
   } else {
-    C = parseCFFIndex(i, e + l.charStrings);
-    t.nGlyphs = C.objects.length;
+    charStringsIndex = parseCFFIndex(data, start + topDict.charStrings);
+    font.nGlyphs = charStringsIndex.objects.length;
   }
-  var W = parseCFFCharset(i, e + l.charset, t.nGlyphs, d.objects);
-  if (l.encoding === 0) {
-    t.cffEncoding = new CffEncoding(cffStandardEncoding, W);
+  var charset = parseCFFCharset(data, start + topDict.charset, font.nGlyphs, stringIndex.objects);
+  if (topDict.encoding === 0) {
+    font.cffEncoding = new CffEncoding(cffStandardEncoding, charset);
   } else {
-    if (l.encoding === 1) {
-      t.cffEncoding = new CffEncoding(cffExpertEncoding, W);
+    if (topDict.encoding === 1) {
+      font.cffEncoding = new CffEncoding(cffExpertEncoding, charset);
     } else {
-      t.cffEncoding = parseCFFEncoding(i, e + l.encoding, W);
+      font.cffEncoding = parseCFFEncoding(data, start + topDict.encoding, charset);
     }
   }
-  t.encoding = t.encoding || t.cffEncoding;
-  t.glyphs = new glyphset.GlyphSet(t);
-  if (r.lowMemory)
-    t._push = function (S) {
-      var cffIndexObject = getCffIndexObject(S, C.offsets, i, e + l.charStrings);
-      t.glyphs.push(S, glyphset.cffGlyphLoader(t, S, parseCFFCharstring, cffIndexObject));
+  font.encoding = font.encoding || font.cffEncoding;
+  font.glyphs = new glyphset.GlyphSet(font);
+  if (options.lowMemory)
+    font._push = function (index) {
+      var cffIndexObject = getCffIndexObject(index, charStringsIndex.offsets, data, start + topDict.charStrings);
+      font.glyphs.push(index, glyphset.cffGlyphLoader(font, index, parseCFFCharstring, cffIndexObject));
     };
   else
-    for (var T = 0; T < t.nGlyphs; T += 1) {
-      var k = C.objects[T];
-      t.glyphs.push(T, glyphset.cffGlyphLoader(t, T, parseCFFCharstring, k));
+    for (var glyphIndex = 0; glyphIndex < font.nGlyphs; glyphIndex += 1) {
+      var charString = charStringsIndex.objects[glyphIndex];
+      font.glyphs.push(glyphIndex, glyphset.cffGlyphLoader(font, glyphIndex, parseCFFCharstring, charString));
     }
 }
 __name(parseCFFTable, "parseCFFTable");
-function encodeString(i, e) {
-  var t;
-  var r = cffStandardStrings.indexOf(i);
-  if (r >= 0) {
-    t = r;
+function encodeString(string, strings) {
+  var sid;
+  var index = cffStandardStrings.indexOf(string);
+  if (index >= 0) {
+    sid = index;
   }
-  r = e.indexOf(i);
-  if (r >= 0) {
-    t = r + cffStandardStrings.length;
+  index = strings.indexOf(string);
+  if (index >= 0) {
+    sid = index + cffStandardStrings.length;
   } else {
-    t = cffStandardStrings.length + e.length;
-    e.push(i);
+    sid = cffStandardStrings.length + strings.length;
+    strings.push(string);
   }
-  return t;
+  return sid;
 }
 __name(encodeString, "encodeString");
 function makeHeader() {
@@ -621,144 +633,146 @@ function makeHeader() {
   ]);
 }
 __name(makeHeader, "makeHeader");
-function makeNameIndex(i) {
-  var e = new table.Record("Name INDEX", [{ name: "names", type: "INDEX", value: [] }]);
-  e.names = [];
-  for (var t = 0; t < i.length; t += 1) e.names.push({ name: "name_" + t, type: "NAME", value: i[t] });
-  return e;
+function makeNameIndex(names) {
+  var record = new table.Record("Name INDEX", [{ name: "names", type: "INDEX", value: [] }]);
+  record.names = [];
+  for (var index = 0; index < names.length; index += 1)
+    record.names.push({ name: "name_" + index, type: "NAME", value: names[index] });
+  return record;
 }
 __name(makeNameIndex, "makeNameIndex");
-function makeDict(i, e, t) {
-  for (var r = {}, a = 0; a < i.length; a += 1) {
-    var s = i[a];
-    var o = e[s.name];
-    if (o !== void 0 && !deepArrayEquals(o, s.value)) {
-      if (s.type === "SID") {
-        o = encodeString(o, t);
+function makeDict(meta, dict, strings) {
+  for (var result = {}, index = 0; index < meta.length; index += 1) {
+    var entry = meta[index];
+    var value = dict[entry.name];
+    if (value !== void 0 && !deepArrayEquals(value, entry.value)) {
+      if (entry.type === "SID") {
+        value = encodeString(value, strings);
       }
-      r[s.op] = { name: s.name, type: s.type, value: o };
+      result[entry.op] = { name: entry.name, type: entry.type, value };
     }
   }
-  return r;
+  return result;
 }
 __name(makeDict, "makeDict");
-function makeTopDict(i, e) {
-  var t = new table.Record("Top DICT", [{ name: "dict", type: "DICT", value: {} }]);
-  t.dict = makeDict(topDictMeta, i, e);
-  return t;
+function makeTopDict(dict, strings) {
+  var record = new table.Record("Top DICT", [{ name: "dict", type: "DICT", value: {} }]);
+  record.dict = makeDict(topDictMeta, dict, strings);
+  return record;
 }
 __name(makeTopDict, "makeTopDict");
 function makeTopDictIndex(value) {
-  var e = new table.Record("Top DICT INDEX", [{ name: "topDicts", type: "INDEX", value: [] }]);
-  e.topDicts = [{ name: "topDict_0", type: "TABLE", value }];
-  return e;
+  var record = new table.Record("Top DICT INDEX", [{ name: "topDicts", type: "INDEX", value: [] }]);
+  record.topDicts = [{ name: "topDict_0", type: "TABLE", value }];
+  return record;
 }
 __name(makeTopDictIndex, "makeTopDictIndex");
-function makeStringIndex(i) {
-  var e = new table.Record("String INDEX", [{ name: "strings", type: "INDEX", value: [] }]);
-  e.strings = [];
-  for (var t = 0; t < i.length; t += 1) e.strings.push({ name: "string_" + t, type: "STRING", value: i[t] });
-  return e;
+function makeStringIndex(strings) {
+  var record = new table.Record("String INDEX", [{ name: "strings", type: "INDEX", value: [] }]);
+  record.strings = [];
+  for (var index = 0; index < strings.length; index += 1)
+    record.strings.push({ name: "string_" + index, type: "STRING", value: strings[index] });
+  return record;
 }
 __name(makeStringIndex, "makeStringIndex");
 function makeGlobalSubrIndex() {
   return new table.Record("Global Subr INDEX", [{ name: "subrs", type: "INDEX", value: [] }]);
 }
 __name(makeGlobalSubrIndex, "makeGlobalSubrIndex");
-function makeCharsets(i, e) {
+function makeCharsets(glyphNames, strings) {
   for (
-    var t = new table.Record("Charsets", [{ name: "format", type: "Card8", value: 0 }]), r = 0;
-    r < i.length;
-    r += 1
+    var record = new table.Record("Charsets", [{ name: "format", type: "Card8", value: 0 }]), index = 0;
+    index < glyphNames.length;
+    index += 1
   ) {
-    var a = i[r];
-    var s = encodeString(a, e);
-    t.fields.push({ name: "glyph_" + r, type: "SID", value: s });
+    var glyphName = glyphNames[index];
+    var sid = encodeString(glyphName, strings);
+    record.fields.push({ name: "glyph_" + index, type: "SID", value: sid });
   }
-  return t;
+  return record;
 }
 __name(makeCharsets, "makeCharsets");
-function glyphToOps(i) {
-  var e = [];
-  var path = i.path;
-  e.push({ name: "width", type: "NUMBER", value: i.advanceWidth });
-  for (var r = 0, a = 0, s = 0; s < path.commands.length; s += 1) {
-    var o = void 0;
-    var d = void 0;
-    var c = path.commands[s];
-    if (c.type === "Q") {
-      var f = 0.3333333333333333;
-      var l = 2 / 3;
-      c = {
+function glyphToOps(glyph) {
+  var ops = [];
+  var path = glyph.path;
+  ops.push({ name: "width", type: "NUMBER", value: glyph.advanceWidth });
+  for (var x = 0, y = 0, index = 0; index < path.commands.length; index += 1) {
+    var dx = void 0;
+    var dy = void 0;
+    var command = path.commands[index];
+    if (command.type === "Q") {
+      var oneThird = 0.3333333333333333;
+      var twoThirds = 2 / 3;
+      command = {
         type: "C",
-        x: c.x,
-        y: c.y,
-        x1: Math.round(f * r + l * c.x1),
-        y1: Math.round(f * a + l * c.y1),
-        x2: Math.round(f * c.x + l * c.x1),
-        y2: Math.round(f * c.y + l * c.y1),
+        x: command.x,
+        y: command.y,
+        x1: Math.round(oneThird * x + twoThirds * command.x1),
+        y1: Math.round(oneThird * y + twoThirds * command.y1),
+        x2: Math.round(oneThird * command.x + twoThirds * command.x1),
+        y2: Math.round(oneThird * command.y + twoThirds * command.y1),
       };
     }
-    if (c.type === "M") {
-      o = Math.round(c.x - r);
-      d = Math.round(c.y - a);
-      e.push({ name: "dx", type: "NUMBER", value: o });
-      e.push({ name: "dy", type: "NUMBER", value: d });
-      e.push({ name: "rmoveto", type: "OP", value: 21 });
-      r = Math.round(c.x);
-      a = Math.round(c.y);
-    } else if (c.type === "L") {
-      o = Math.round(c.x - r);
-      d = Math.round(c.y - a);
-      e.push({ name: "dx", type: "NUMBER", value: o });
-      e.push({ name: "dy", type: "NUMBER", value: d });
-      e.push({ name: "rlineto", type: "OP", value: 5 });
-      r = Math.round(c.x);
-      a = Math.round(c.y);
-    } else if (c.type === "C") {
-      var b = Math.round(c.x1 - r);
-      var _ = Math.round(c.y1 - a);
-      var u = Math.round(c.x2 - c.x1);
-      var p = Math.round(c.y2 - c.y1);
-      o = Math.round(c.x - c.x2);
-      d = Math.round(c.y - c.y2);
-      e.push({ name: "dx1", type: "NUMBER", value: b });
-      e.push({ name: "dy1", type: "NUMBER", value: _ });
-      e.push({ name: "dx2", type: "NUMBER", value: u });
-      e.push({ name: "dy2", type: "NUMBER", value: p });
-      e.push({ name: "dx", type: "NUMBER", value: o });
-      e.push({ name: "dy", type: "NUMBER", value: d });
-      e.push({ name: "rrcurveto", type: "OP", value: 8 });
-      r = Math.round(c.x);
-      a = Math.round(c.y);
+    if (command.type === "M") {
+      dx = Math.round(command.x - x);
+      dy = Math.round(command.y - y);
+      ops.push({ name: "dx", type: "NUMBER", value: dx });
+      ops.push({ name: "dy", type: "NUMBER", value: dy });
+      ops.push({ name: "rmoveto", type: "OP", value: 21 });
+      x = Math.round(command.x);
+      y = Math.round(command.y);
+    } else if (command.type === "L") {
+      dx = Math.round(command.x - x);
+      dy = Math.round(command.y - y);
+      ops.push({ name: "dx", type: "NUMBER", value: dx });
+      ops.push({ name: "dy", type: "NUMBER", value: dy });
+      ops.push({ name: "rlineto", type: "OP", value: 5 });
+      x = Math.round(command.x);
+      y = Math.round(command.y);
+    } else if (command.type === "C") {
+      var dx1 = Math.round(command.x1 - x);
+      var dy1 = Math.round(command.y1 - y);
+      var dx2 = Math.round(command.x2 - command.x1);
+      var dy2 = Math.round(command.y2 - command.y1);
+      dx = Math.round(command.x - command.x2);
+      dy = Math.round(command.y - command.y2);
+      ops.push({ name: "dx1", type: "NUMBER", value: dx1 });
+      ops.push({ name: "dy1", type: "NUMBER", value: dy1 });
+      ops.push({ name: "dx2", type: "NUMBER", value: dx2 });
+      ops.push({ name: "dy2", type: "NUMBER", value: dy2 });
+      ops.push({ name: "dx", type: "NUMBER", value: dx });
+      ops.push({ name: "dy", type: "NUMBER", value: dy });
+      ops.push({ name: "rrcurveto", type: "OP", value: 8 });
+      x = Math.round(command.x);
+      y = Math.round(command.y);
     }
   }
-  e.push({ name: "endchar", type: "OP", value: 14 });
-  return e;
+  ops.push({ name: "endchar", type: "OP", value: 14 });
+  return ops;
 }
 __name(glyphToOps, "glyphToOps");
-function makeCharStringsIndex(i) {
+function makeCharStringsIndex(glyphs) {
   for (
-    var e = new table.Record("CharStrings INDEX", [{ name: "charStrings", type: "INDEX", value: [] }]), t = 0;
-    t < i.length;
-    t += 1
+    var record = new table.Record("CharStrings INDEX", [{ name: "charStrings", type: "INDEX", value: [] }]), index = 0;
+    index < glyphs.length;
+    index += 1
   ) {
-    var r = i.get(t);
-    var a = glyphToOps(r);
-    e.charStrings.push({ name: r.name, type: "CHARSTRING", value: a });
+    var glyph = glyphs.get(index);
+    var ops = glyphToOps(glyph);
+    record.charStrings.push({ name: glyph.name, type: "CHARSTRING", value: ops });
   }
-  return e;
+  return record;
 }
 __name(makeCharStringsIndex, "makeCharStringsIndex");
-function makePrivateDict(i, e) {
-  var t = new table.Record("Private DICT", [{ name: "dict", type: "DICT", value: {} }]);
-  t.dict = makeDict(privateDictMeta, i, e);
-  return t;
+function makePrivateDict(dict, strings) {
+  var record = new table.Record("Private DICT", [{ name: "dict", type: "DICT", value: {} }]);
+  record.dict = makeDict(privateDictMeta, dict, strings);
+  return record;
 }
 __name(makePrivateDict, "makePrivateDict");
-function makeCFFTable(i, e) {
+function makeCFFTable(glyphs, font) {
   for (
-    var t = new table.Table("CFF ", [
+    var cffTable = new table.Table("CFF ", [
         { name: "header", type: "RECORD" },
         { name: "nameIndex", type: "RECORD" },
         { name: "topDictIndex", type: "RECORD" },
@@ -768,51 +782,51 @@ function makeCFFTable(i, e) {
         { name: "charStringsIndex", type: "RECORD" },
         { name: "privateDict", type: "RECORD" },
       ]),
-      r = 1 / e.unitsPerEm,
-      a = {
-        version: e.version,
-        fullName: e.fullName,
-        familyName: e.familyName,
-        weight: e.weightName,
-        fontBBox: e.fontBBox || [0, 0, 0, 0],
-        fontMatrix: [r, 0, 0, r, 0, 0],
+      scale = 1 / font.unitsPerEm,
+      topDictData = {
+        version: font.version,
+        fullName: font.fullName,
+        familyName: font.familyName,
+        weight: font.weightName,
+        fontBBox: font.fontBBox || [0, 0, 0, 0],
+        fontMatrix: [scale, 0, 0, scale, 0, 0],
         charset: 999,
         encoding: 0,
         charStrings: 999,
         private: [0, 999],
       },
-      s = {},
-      o = [],
-      d,
-      c = 1;
-    c < i.length;
-    c += 1
+      privateDictData = {},
+      glyphNames = [],
+      glyph,
+      index = 1;
+    index < glyphs.length;
+    index += 1
   ) {
-    d = i.get(c);
-    o.push(d.name);
+    glyph = glyphs.get(index);
+    glyphNames.push(glyph.name);
   }
-  var f = [];
-  t.header = makeHeader();
-  t.nameIndex = makeNameIndex([e.postScriptName]);
-  var l = makeTopDict(a, f);
-  t.topDictIndex = makeTopDictIndex(l);
-  t.globalSubrIndex = makeGlobalSubrIndex();
-  t.charsets = makeCharsets(o, f);
-  t.charStringsIndex = makeCharStringsIndex(i);
-  t.privateDict = makePrivateDict(s, f);
-  t.stringIndex = makeStringIndex(f);
-  var b =
-    t.header.sizeOf() +
-    t.nameIndex.sizeOf() +
-    t.topDictIndex.sizeOf() +
-    t.stringIndex.sizeOf() +
-    t.globalSubrIndex.sizeOf();
-  a.charset = b;
-  a.encoding = 0;
-  a.charStrings = a.charset + t.charsets.sizeOf();
-  a.private[1] = a.charStrings + t.charStringsIndex.sizeOf();
-  l = makeTopDict(a, f);
-  t.topDictIndex = makeTopDictIndex(l);
-  return t;
+  var strings = [];
+  cffTable.header = makeHeader();
+  cffTable.nameIndex = makeNameIndex([font.postScriptName]);
+  var topDict = makeTopDict(topDictData, strings);
+  cffTable.topDictIndex = makeTopDictIndex(topDict);
+  cffTable.globalSubrIndex = makeGlobalSubrIndex();
+  cffTable.charsets = makeCharsets(glyphNames, strings);
+  cffTable.charStringsIndex = makeCharStringsIndex(glyphs);
+  cffTable.privateDict = makePrivateDict(privateDictData, strings);
+  cffTable.stringIndex = makeStringIndex(strings);
+  var charsetOffset =
+    cffTable.header.sizeOf() +
+    cffTable.nameIndex.sizeOf() +
+    cffTable.topDictIndex.sizeOf() +
+    cffTable.stringIndex.sizeOf() +
+    cffTable.globalSubrIndex.sizeOf();
+  topDictData.charset = charsetOffset;
+  topDictData.encoding = 0;
+  topDictData.charStrings = topDictData.charset + cffTable.charsets.sizeOf();
+  topDictData.private[1] = topDictData.charStrings + cffTable.charStringsIndex.sizeOf();
+  topDict = makeTopDict(topDictData, strings);
+  cffTable.topDictIndex = makeTopDictIndex(topDict);
+  return cffTable;
 }
 __name(makeCFFTable, "makeCFFTable");

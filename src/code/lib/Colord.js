@@ -31,99 +31,128 @@ var initColord = __esm(() => {
   "use strict";
 
   ANGLE_UNITS = { grad: 0.9, turn: 360, rad: 360 / (2 * Math.PI) };
-  ___3 = __name(function (i) {
-    return typeof i == "string" ? i.length > 0 : typeof i == "number";
+  ___3 = __name(function (value) {
+    return typeof value == "string" ? value.length > 0 : typeof value == "number";
   }, "t");
-  colordRound = __name(function (i, e, t) {
-    if (e === void 0) {
-      e = 0;
+  colordRound = __name(function (value, precision, factor) {
+    if (precision === void 0) {
+      precision = 0;
     }
-    if (t === void 0) {
-      t = Math.pow(10, e);
+    if (factor === void 0) {
+      factor = Math.pow(10, precision);
     }
-    return Math.round(t * i) / t + 0;
+    return Math.round(factor * value) / factor + 0;
   }, "n");
-  colordClamp = __name(function (i, e, t) {
-    if (e === void 0) {
-      e = 0;
+  colordClamp = __name(function (value, min, max) {
+    if (min === void 0) {
+      min = 0;
     }
-    if (t === void 0) {
-      t = 1;
+    if (max === void 0) {
+      max = 1;
     }
-    return i > t ? t : i > e ? i : e;
+    return value > max ? max : value > min ? value : min;
   }, "e");
-  clampHue = __name(function (i) {
-    return (i = isFinite(i) ? i % 360 : 0) > 0 ? i : i + 360;
+  clampHue = __name(function (hue) {
+    return (hue = isFinite(hue) ? hue % 360 : 0) > 0 ? hue : hue + 360;
   }, "u");
-  clampRgba = __name(function (i) {
+  clampRgba = __name(function (rgba) {
     return {
-      r: colordClamp(i.r, 0, 255),
-      g: colordClamp(i.g, 0, 255),
-      b: colordClamp(i.b, 0, 255),
-      a: colordClamp(i.a),
+      r: colordClamp(rgba.r, 0, 255),
+      g: colordClamp(rgba.g, 0, 255),
+      b: colordClamp(rgba.b, 0, 255),
+      a: colordClamp(rgba.a),
     };
   }, "a");
-  roundRgba = __name(function (i) {
-    return { r: colordRound(i.r), g: colordRound(i.g), b: colordRound(i.b), a: colordRound(i.a, 3) };
+  roundRgba = __name(function (rgba) {
+    return { r: colordRound(rgba.r), g: colordRound(rgba.g), b: colordRound(rgba.b), a: colordRound(rgba.a, 3) };
   }, "o");
   hexMatcher = /^#([0-9a-f]{3,8})$/i;
-  formatHexPart = __name(function (i) {
-    var e = i.toString(16);
-    return e.length < 2 ? "0" + e : e;
+  formatHexPart = __name(function (value) {
+    var hex = value.toString(16);
+    return hex.length < 2 ? "0" + hex : hex;
   }, "s");
-  rgbaToHsva = __name(function (i) {
-    var e = i.r;
-    var t = i.g;
-    var r = i.b;
-    var a = i.a;
-    var s = Math.max(e, t, r);
-    var o = s - Math.min(e, t, r);
-    var d = o ? (s === e ? (t - r) / o : s === t ? 2 + (r - e) / o : 4 + (e - t) / o) : 0;
-    return { h: 60 * (d < 0 ? d + 6 : d), s: s ? (o / s) * 100 : 0, v: (s / 255) * 100, a };
-  }, "h");
-  hsvaToRgba = __name(function (i) {
-    var e = i.h;
-    var t = i.s;
-    var r = i.v;
-    var a = i.a;
-    e = (e / 360) * 6;
-    t /= 100;
-    r /= 100;
-    var s = Math.floor(e);
-    var o = r * (1 - t);
-    var d = r * (1 - (e - s) * t);
-    var c = r * (1 - (1 - e + s) * t);
-    var f = s % 6;
-    return { r: 255 * [r, d, o, o, c, r][f], g: 255 * [c, r, r, d, o, o][f], b: 255 * [o, o, c, r, r, d][f], a };
-  }, "b");
-  clampHsla = __name(function (i) {
-    return { h: clampHue(i.h), s: colordClamp(i.s, 0, 100), l: colordClamp(i.l, 0, 100), a: colordClamp(i.a) };
-  }, "g");
-  roundHsla = __name(function (i) {
-    return { h: colordRound(i.h), s: colordRound(i.s), l: colordRound(i.l), a: colordRound(i.a, 3) };
-  }, "d");
-  hslaToRgba = __name(function (i) {
-    return hsvaToRgba(
-      ((t = (e = i).s),
-      { h: e.h, s: (t *= ((r = e.l) < 50 ? r : 100 - r) / 100) > 0 ? ((2 * t) / (r + t)) * 100 : 0, v: r + t, a: e.a }),
-    );
-    var e;
-    var t;
-    var r;
-  }, "f");
-  rgbaToHsla = __name(function (i) {
+  rgbaToHsva = __name(function (rgba) {
+    var red = rgba.r;
+    var green = rgba.g;
+    var blue = rgba.b;
+    var alpha = rgba.a;
+    var max = Math.max(red, green, blue);
+    var delta = max - Math.min(red, green, blue);
+    var hueSegment = delta
+      ? max === red
+        ? (green - blue) / delta
+        : max === green
+          ? 2 + (blue - red) / delta
+          : 4 + (red - green) / delta
+      : 0;
     return {
-      h: (e = rgbaToHsva(i)).h,
+      h: 60 * (hueSegment < 0 ? hueSegment + 6 : hueSegment),
+      s: max ? (delta / max) * 100 : 0,
+      v: (max / 255) * 100,
+      a: alpha,
+    };
+  }, "h");
+  hsvaToRgba = __name(function (hsva) {
+    var hue = hsva.h;
+    var saturation = hsva.s;
+    var value = hsva.v;
+    var alpha = hsva.a;
+    hue = (hue / 360) * 6;
+    saturation /= 100;
+    value /= 100;
+    var sector = Math.floor(hue);
+    var o = value * (1 - saturation);
+    var d = value * (1 - (hue - sector) * saturation);
+    var c = value * (1 - (1 - hue + sector) * saturation);
+    var sectorIndex = sector % 6;
+    return {
+      r: 255 * [value, d, o, o, c, value][sectorIndex],
+      g: 255 * [c, value, value, d, o, o][sectorIndex],
+      b: 255 * [o, o, c, value, value, d][sectorIndex],
+      a: alpha,
+    };
+  }, "b");
+  clampHsla = __name(function (hsla) {
+    return {
+      h: clampHue(hsla.h),
+      s: colordClamp(hsla.s, 0, 100),
+      l: colordClamp(hsla.l, 0, 100),
+      a: colordClamp(hsla.a),
+    };
+  }, "g");
+  roundHsla = __name(function (hsla) {
+    return { h: colordRound(hsla.h), s: colordRound(hsla.s), l: colordRound(hsla.l), a: colordRound(hsla.a, 3) };
+  }, "d");
+  hslaToRgba = __name(function (hsla) {
+    return hsvaToRgba(
+      ((t = (sourceHsla = hsla).s),
+      {
+        h: sourceHsla.h,
+        s:
+          (t *= ((lightness = sourceHsla.l) < 50 ? lightness : 100 - lightness) / 100) > 0
+            ? ((2 * t) / (lightness + t)) * 100
+            : 0,
+        v: lightness + t,
+        a: sourceHsla.a,
+      }),
+    );
+    var sourceHsla;
+    var t;
+    var lightness;
+  }, "f");
+  rgbaToHsla = __name(function (rgba) {
+    return {
+      h: (hsva = rgbaToHsva(rgba)).h,
       s:
-        (a = ((200 - (t = e.s)) * (r = e.v)) / 100) > 0 && a < 200
-          ? ((t * r) / 100 / (a <= 100 ? a : 200 - a)) * 100
+        (a = ((200 - (saturation = hsva.s)) * (value = hsva.v)) / 100) > 0 && a < 200
+          ? ((saturation * value) / 100 / (a <= 100 ? a : 200 - a)) * 100
           : 0,
       l: a / 2,
-      a: e.a,
+      a: hsva.a,
     };
-    var e;
-    var t;
-    var r;
+    var hsva;
+    var saturation;
+    var value;
     var a;
   }, "c");
   commaHslaMatcher =
@@ -137,22 +166,22 @@ var initColord = __esm(() => {
   colorParsers = {
     string: [
       [
-        function (i) {
-          var e = hexMatcher.exec(i);
-          return e
-            ? (i = e[1]).length <= 4
+        function (text) {
+          var match = hexMatcher.exec(text);
+          return match
+            ? (text = match[1]).length <= 4
               ? {
-                  r: parseInt(i[0] + i[0], 16),
-                  g: parseInt(i[1] + i[1], 16),
-                  b: parseInt(i[2] + i[2], 16),
-                  a: i.length === 4 ? colordRound(parseInt(i[3] + i[3], 16) / 255, 2) : 1,
+                  r: parseInt(text[0] + text[0], 16),
+                  g: parseInt(text[1] + text[1], 16),
+                  b: parseInt(text[2] + text[2], 16),
+                  a: text.length === 4 ? colordRound(parseInt(text[3] + text[3], 16) / 255, 2) : 1,
                 }
-              : i.length === 6 || i.length === 8
+              : text.length === 6 || text.length === 8
                 ? {
-                    r: parseInt(i.substr(0, 2), 16),
-                    g: parseInt(i.substr(2, 2), 16),
-                    b: parseInt(i.substr(4, 2), 16),
-                    a: i.length === 8 ? colordRound(parseInt(i.substr(6, 2), 16) / 255, 2) : 1,
+                    r: parseInt(text.substr(0, 2), 16),
+                    g: parseInt(text.substr(2, 2), 16),
+                    b: parseInt(text.substr(4, 2), 16),
+                    a: text.length === 8 ? colordRound(parseInt(text.substr(6, 2), 16) / 255, 2) : 1,
                   }
                 : null
             : null;
@@ -160,239 +189,253 @@ var initColord = __esm(() => {
         "hex",
       ],
       [
-        function (i) {
-          var e = commaRgbaMatcher.exec(i) || spaceRgbaMatcher.exec(i);
-          return e
-            ? e[2] !== e[4] || e[4] !== e[6]
+        function (text) {
+          var match = commaRgbaMatcher.exec(text) || spaceRgbaMatcher.exec(text);
+          return match
+            ? match[2] !== match[4] || match[4] !== match[6]
               ? null
               : clampRgba({
-                  r: Number(e[1]) / (e[2] ? 100 / 255 : 1),
-                  g: Number(e[3]) / (e[4] ? 100 / 255 : 1),
-                  b: Number(e[5]) / (e[6] ? 100 / 255 : 1),
-                  a: e[7] === void 0 ? 1 : Number(e[7]) / (e[8] ? 100 : 1),
+                  r: Number(match[1]) / (match[2] ? 100 / 255 : 1),
+                  g: Number(match[3]) / (match[4] ? 100 / 255 : 1),
+                  b: Number(match[5]) / (match[6] ? 100 / 255 : 1),
+                  a: match[7] === void 0 ? 1 : Number(match[7]) / (match[8] ? 100 : 1),
                 })
             : null;
         },
         "rgb",
       ],
       [
-        function (i) {
-          var e = commaHslaMatcher.exec(i) || spaceHslaMatcher.exec(i);
-          if (!e) return null;
-          var t;
-          var r;
-          var a = clampHsla({
-            h: ((t = e[1]), (r = e[2]), r === void 0 && (r = "deg"), Number(t) * (ANGLE_UNITS[r] || 1)),
-            s: Number(e[3]),
-            l: Number(e[4]),
-            a: e[5] === void 0 ? 1 : Number(e[5]) / (e[6] ? 100 : 1),
+        function (text) {
+          var match = commaHslaMatcher.exec(text) || spaceHslaMatcher.exec(text);
+          if (!match) return null;
+          var angleValue;
+          var angleUnit;
+          var hsla = clampHsla({
+            h:
+              ((angleValue = match[1]),
+              (angleUnit = match[2]),
+              angleUnit === void 0 && (angleUnit = "deg"),
+              Number(angleValue) * (ANGLE_UNITS[angleUnit] || 1)),
+            s: Number(match[3]),
+            l: Number(match[4]),
+            a: match[5] === void 0 ? 1 : Number(match[5]) / (match[6] ? 100 : 1),
           });
-          return hslaToRgba(a);
+          return hslaToRgba(hsla);
         },
         "hsl",
       ],
     ],
     object: [
       [
-        function (i) {
-          var e = i.r;
-          var t = i.g;
-          var r = i.b;
-          var a = i.a;
-          var s = a === void 0 ? 1 : a;
-          return ___3(e) && ___3(t) && ___3(r)
-            ? clampRgba({ r: Number(e), g: Number(t), b: Number(r), a: Number(s) })
+        function (input) {
+          var red = input.r;
+          var green = input.g;
+          var blue = input.b;
+          var alpha = input.a;
+          var alphaWithDefault = alpha === void 0 ? 1 : alpha;
+          return ___3(red) && ___3(green) && ___3(blue)
+            ? clampRgba({ r: Number(red), g: Number(green), b: Number(blue), a: Number(alphaWithDefault) })
             : null;
         },
         "rgb",
       ],
       [
-        function (i) {
-          var e = i.h;
-          var t = i.s;
-          var r = i.l;
-          var a = i.a;
-          var s = a === void 0 ? 1 : a;
-          if (!___3(e) || !___3(t) || !___3(r)) return null;
-          var o = clampHsla({ h: Number(e), s: Number(t), l: Number(r), a: Number(s) });
-          return hslaToRgba(o);
+        function (input) {
+          var hue = input.h;
+          var saturation = input.s;
+          var lightness = input.l;
+          var alpha = input.a;
+          var alphaWithDefault = alpha === void 0 ? 1 : alpha;
+          if (!___3(hue) || !___3(saturation) || !___3(lightness)) return null;
+          var hsla = clampHsla({
+            h: Number(hue),
+            s: Number(saturation),
+            l: Number(lightness),
+            a: Number(alphaWithDefault),
+          });
+          return hslaToRgba(hsla);
         },
         "hsl",
       ],
       [
-        function (i) {
-          var e = i.h;
-          var t = i.s;
-          var r = i.v;
-          var a = i.a;
-          var s = a === void 0 ? 1 : a;
-          if (!___3(e) || !___3(t) || !___3(r)) return null;
-          var o = (function (d) {
-            return { h: clampHue(d.h), s: colordClamp(d.s, 0, 100), v: colordClamp(d.v, 0, 100), a: colordClamp(d.a) };
-          })({ h: Number(e), s: Number(t), v: Number(r), a: Number(s) });
-          return hsvaToRgba(o);
+        function (input) {
+          var hue = input.h;
+          var saturation = input.s;
+          var value = input.v;
+          var alpha = input.a;
+          var alphaWithDefault = alpha === void 0 ? 1 : alpha;
+          if (!___3(hue) || !___3(saturation) || !___3(value)) return null;
+          var clampedHsva = (function (hsva) {
+            return {
+              h: clampHue(hsva.h),
+              s: colordClamp(hsva.s, 0, 100),
+              v: colordClamp(hsva.v, 0, 100),
+              a: colordClamp(hsva.a),
+            };
+          })({ h: Number(hue), s: Number(saturation), v: Number(value), a: Number(alphaWithDefault) });
+          return hsvaToRgba(clampedHsva);
         },
         "hsv",
       ],
     ],
   };
-  findValidColor = __name(function (i, e) {
-    for (var t = 0; t < e.length; t++) {
-      var r = e[t][0](i);
-      if (r) return [r, e[t][1]];
+  findValidColor = __name(function (input, parsers) {
+    for (var index = 0; index < parsers.length; index++) {
+      var result = parsers[index][0](input);
+      if (result) return [result, parsers[index][1]];
     }
     return [null, void 0];
   }, "N");
-  parseColor = __name(function (i) {
-    return typeof i == "string"
-      ? findValidColor(i.trim(), colorParsers.string)
-      : typeof i == "object" && i !== null
-        ? findValidColor(i, colorParsers.object)
+  parseColor = __name(function (input) {
+    return typeof input == "string"
+      ? findValidColor(input.trim(), colorParsers.string)
+      : typeof input == "object" && input !== null
+        ? findValidColor(input, colorParsers.object)
         : [null, void 0];
   }, "x");
-  saturateHsla = __name(function (i, e) {
-    var t = rgbaToHsla(i);
-    return { h: t.h, s: colordClamp(t.s + 100 * e, 0, 100), l: t.l, a: t.a };
+  saturateHsla = __name(function (rgba, amount) {
+    var hsla = rgbaToHsla(rgba);
+    return { h: hsla.h, s: colordClamp(hsla.s + 100 * amount, 0, 100), l: hsla.l, a: hsla.a };
   }, "M");
-  getBrightness = __name(function (i) {
-    return (299 * i.r + 587 * i.g + 114 * i.b) / 1e3 / 255;
+  getBrightness = __name(function (rgba) {
+    return (299 * rgba.r + 587 * rgba.g + 114 * rgba.b) / 1e3 / 255;
   }, "H");
-  lightenHsla = __name(function (i, e) {
-    var t = rgbaToHsla(i);
-    return { h: t.h, s: t.s, l: colordClamp(t.l + 100 * e, 0, 100), a: t.a };
+  lightenHsla = __name(function (rgba, amount) {
+    var hsla = rgbaToHsla(rgba);
+    return { h: hsla.h, s: hsla.s, l: colordClamp(hsla.l + 100 * amount, 0, 100), a: hsla.a };
   }, "$");
   Colord = (function () {
-    function i(e) {
-      this.parsed = parseColor(e)[0];
+    function ColordConstructor(input) {
+      this.parsed = parseColor(input)[0];
       this.rgba = this.parsed || { r: 0, g: 0, b: 0, a: 1 };
     }
-    __name(i, "r");
-    i.prototype.isValid = function () {
+    __name(ColordConstructor, "r");
+    ColordConstructor.prototype.isValid = function () {
       return this.parsed !== null;
     };
-    i.prototype.brightness = function () {
+    ColordConstructor.prototype.brightness = function () {
       return colordRound(getBrightness(this.rgba), 2);
     };
-    i.prototype.isDark = function () {
+    ColordConstructor.prototype.isDark = function () {
       return getBrightness(this.rgba) < 0.5;
     };
-    i.prototype.isLight = function () {
+    ColordConstructor.prototype.isLight = function () {
       return getBrightness(this.rgba) >= 0.5;
     };
-    i.prototype.toHex = function () {
-      e = roundRgba(this.rgba);
-      t = e.r;
-      r = e.g;
-      a = e.b;
-      o = (s = e.a) < 1 ? formatHexPart(colordRound(255 * s)) : "";
-      return "#" + formatHexPart(t) + formatHexPart(r) + formatHexPart(a) + o;
-      var e;
-      var t;
-      var r;
-      var a;
-      var s;
-      var o;
+    ColordConstructor.prototype.toHex = function () {
+      rounded = roundRgba(this.rgba);
+      red = rounded.r;
+      green = rounded.g;
+      blue = rounded.b;
+      alphaHex = (alpha = rounded.a) < 1 ? formatHexPart(colordRound(255 * alpha)) : "";
+      return "#" + formatHexPart(red) + formatHexPart(green) + formatHexPart(blue) + alphaHex;
+      var rounded;
+      var red;
+      var green;
+      var blue;
+      var alpha;
+      var alphaHex;
     };
-    i.prototype.toRgb = function () {
+    ColordConstructor.prototype.toRgb = function () {
       return roundRgba(this.rgba);
     };
-    i.prototype.toRgbString = function () {
-      e = roundRgba(this.rgba);
-      t = e.r;
-      r = e.g;
-      a = e.b;
-      return (s = e.a) < 1
-        ? "rgba(" + t + ", " + r + ", " + a + ", " + s + ")"
-        : "rgb(" + t + ", " + r + ", " + a + ")";
-      var e;
-      var t;
-      var r;
-      var a;
-      var s;
+    ColordConstructor.prototype.toRgbString = function () {
+      rounded = roundRgba(this.rgba);
+      red = rounded.r;
+      green = rounded.g;
+      blue = rounded.b;
+      return (alpha = rounded.a) < 1
+        ? "rgba(" + red + ", " + green + ", " + blue + ", " + alpha + ")"
+        : "rgb(" + red + ", " + green + ", " + blue + ")";
+      var rounded;
+      var red;
+      var green;
+      var blue;
+      var alpha;
     };
-    i.prototype.toHsl = function () {
+    ColordConstructor.prototype.toHsl = function () {
       return roundHsla(rgbaToHsla(this.rgba));
     };
-    i.prototype.toHslString = function () {
-      e = roundHsla(rgbaToHsla(this.rgba));
-      t = e.h;
-      r = e.s;
-      a = e.l;
-      return (s = e.a) < 1
-        ? "hsla(" + t + ", " + r + "%, " + a + "%, " + s + ")"
-        : "hsl(" + t + ", " + r + "%, " + a + "%)";
-      var e;
-      var t;
-      var r;
-      var a;
-      var s;
+    ColordConstructor.prototype.toHslString = function () {
+      hsla = roundHsla(rgbaToHsla(this.rgba));
+      hue = hsla.h;
+      saturation = hsla.s;
+      lightness = hsla.l;
+      return (alpha = hsla.a) < 1
+        ? "hsla(" + hue + ", " + saturation + "%, " + lightness + "%, " + alpha + ")"
+        : "hsl(" + hue + ", " + saturation + "%, " + lightness + "%)";
+      var hsla;
+      var hue;
+      var saturation;
+      var lightness;
+      var alpha;
     };
-    i.prototype.toHsv = function () {
-      e = rgbaToHsva(this.rgba);
-      return { h: colordRound(e.h), s: colordRound(e.s), v: colordRound(e.v), a: colordRound(e.a, 3) };
-      var e;
+    ColordConstructor.prototype.toHsv = function () {
+      hsva = rgbaToHsva(this.rgba);
+      return { h: colordRound(hsva.h), s: colordRound(hsva.s), v: colordRound(hsva.v), a: colordRound(hsva.a, 3) };
+      var hsva;
     };
-    i.prototype.invert = function () {
-      return colord({ r: 255 - (e = this.rgba).r, g: 255 - e.g, b: 255 - e.b, a: e.a });
-      var e;
+    ColordConstructor.prototype.invert = function () {
+      return colord({ r: 255 - (rgba = this.rgba).r, g: 255 - rgba.g, b: 255 - rgba.b, a: rgba.a });
+      var rgba;
     };
-    i.prototype.saturate = function (e) {
-      if (e === void 0) {
-        e = 0.1;
+    ColordConstructor.prototype.saturate = function (amount) {
+      if (amount === void 0) {
+        amount = 0.1;
       }
-      return colord(saturateHsla(this.rgba, e));
+      return colord(saturateHsla(this.rgba, amount));
     };
-    i.prototype.desaturate = function (e) {
-      if (e === void 0) {
-        e = 0.1;
+    ColordConstructor.prototype.desaturate = function (amount) {
+      if (amount === void 0) {
+        amount = 0.1;
       }
-      return colord(saturateHsla(this.rgba, -e));
+      return colord(saturateHsla(this.rgba, -amount));
     };
-    i.prototype.grayscale = function () {
+    ColordConstructor.prototype.grayscale = function () {
       return colord(saturateHsla(this.rgba, -1));
     };
-    i.prototype.lighten = function (e) {
-      if (e === void 0) {
-        e = 0.1;
+    ColordConstructor.prototype.lighten = function (amount) {
+      if (amount === void 0) {
+        amount = 0.1;
       }
-      return colord(lightenHsla(this.rgba, e));
+      return colord(lightenHsla(this.rgba, amount));
     };
-    i.prototype.darken = function (e) {
-      if (e === void 0) {
-        e = 0.1;
+    ColordConstructor.prototype.darken = function (amount) {
+      if (amount === void 0) {
+        amount = 0.1;
       }
-      return colord(lightenHsla(this.rgba, -e));
+      return colord(lightenHsla(this.rgba, -amount));
     };
-    i.prototype.rotate = function (e) {
-      if (e === void 0) {
-        e = 15;
+    ColordConstructor.prototype.rotate = function (degrees) {
+      if (degrees === void 0) {
+        degrees = 15;
       }
-      return this.hue(this.hue() + e);
+      return this.hue(this.hue() + degrees);
     };
-    i.prototype.alpha = function (e) {
-      return typeof e == "number"
-        ? colord({ r: (t = this.rgba).r, g: t.g, b: t.b, a: e })
+    ColordConstructor.prototype.alpha = function (alpha) {
+      return typeof alpha == "number"
+        ? colord({ r: (rgba = this.rgba).r, g: rgba.g, b: rgba.b, a: alpha })
         : colordRound(this.rgba.a, 3);
-      var t;
+      var rgba;
     };
-    i.prototype.hue = function (e) {
-      var t = rgbaToHsla(this.rgba);
-      return typeof e == "number" ? colord({ h: e, s: t.s, l: t.l, a: t.a }) : colordRound(t.h);
+    ColordConstructor.prototype.hue = function (hue) {
+      var hsla = rgbaToHsla(this.rgba);
+      return typeof hue == "number" ? colord({ h: hue, s: hsla.s, l: hsla.l, a: hsla.a }) : colordRound(hsla.h);
     };
-    i.prototype.isEqual = function (e) {
-      return this.toHex() === colord(e).toHex();
+    ColordConstructor.prototype.isEqual = function (other) {
+      return this.toHex() === colord(other).toHex();
     };
-    return i;
+    return ColordConstructor;
   })();
-  colord = __name(function (i) {
-    return i instanceof Colord ? i : new Colord(i);
+  colord = __name(function (input) {
+    return input instanceof Colord ? input : new Colord(input);
   }, "w");
   activePlugins = [];
-  extendColord = __name(function (i) {
-    i.forEach(function (e) {
-      if (activePlugins.indexOf(e) < 0) {
-        e(Colord, colorParsers);
-        activePlugins.push(e);
+  extendColord = __name(function (plugins) {
+    plugins.forEach(function (plugin) {
+      if (activePlugins.indexOf(plugin) < 0) {
+        plugin(Colord, colorParsers);
+        activePlugins.push(plugin);
       }
     });
   }, "k");

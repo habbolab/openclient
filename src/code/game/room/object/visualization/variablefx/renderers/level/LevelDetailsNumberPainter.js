@@ -23,101 +23,101 @@ var LevelDetailsNumberPainter = class LevelDetailsNumberPainter {
   constructor(numbers) {
     this._numbers = numbers;
   }
-  createRenderPlan(e, t, r) {
-    let a = Math.max(0, r | 0);
-    let plan = this.createPlan("full:" + e + "/" + t, [e, "/", t]);
-    if (plan.width <= a) return plan;
-    let plan2 = this.createPlan("current:" + e, [e]);
-    return plan2.width <= a ? plan2 : this.createTruncatedCurrentPlan(e, a);
+  createRenderPlan(currentText, maxText, maxWidth) {
+    let availableWidth = Math.max(0, maxWidth | 0);
+    let plan = this.createPlan("full:" + currentText + "/" + maxText, [currentText, "/", maxText]);
+    if (plan.width <= availableWidth) return plan;
+    let plan2 = this.createPlan("current:" + currentText, [currentText]);
+    return plan2.width <= availableWidth ? plan2 : this.createTruncatedCurrentPlan(currentText, availableWidth);
   }
-  draw(variableFxBitmapComposer, t, r, a) {
-    let s = r;
-    for (let o of t.parts) {
-      variableFxBitmapComposer.drawLayer(this.getTextBitmap(o.text), s, a, BlendMode.NORMAL, 255);
-      s += (o.width | 0) + LevelDetailsNumberPainter.GLYPH_SPACING_X;
+  draw(variableFxBitmapComposer, renderPlan, x, y) {
+    let partX = x;
+    for (let part of renderPlan.parts) {
+      variableFxBitmapComposer.drawLayer(this.getTextBitmap(part.text), partX, y, BlendMode.NORMAL, 255);
+      partX += (part.width | 0) + LevelDetailsNumberPainter.GLYPH_SPACING_X;
     }
   }
   dispose() {
-    for (let e in this._textBitmapCache) this._textBitmapCache[e]?.dispose();
+    for (let text in this._textBitmapCache) this._textBitmapCache[text]?.dispose();
     this._textBitmapCache = {};
   }
-  createTruncatedCurrentPlan(e, t) {
-    for (let i = e.length; i > 0; i--) {
-      let s = e.substr(0, i);
-      let plan = this.createPlan("truncated:" + s + "...", [s, "..."]);
-      if (plan.width <= t) return plan;
+  createTruncatedCurrentPlan(currentText, availableWidth) {
+    for (let i = currentText.length; i > 0; i--) {
+      let truncatedText = currentText.substr(0, i);
+      let plan = this.createPlan("truncated:" + truncatedText + "...", [truncatedText, "..."]);
+      if (plan.width <= availableWidth) return plan;
     }
     let plan = this.createPlan("truncated:...", ["..."]);
-    return plan.width <= t ? plan : { key: "empty", parts: [], width: 0 };
+    return plan.width <= availableWidth ? plan : { key: "empty", parts: [], width: 0 };
   }
-  createPlan(key, t) {
-    let r = [];
-    for (let a of t)
-      if (a.length > 0) {
-        r.push({ text: a, width: this.measureText(a) });
+  createPlan(key, texts) {
+    let parts = [];
+    for (let text of texts)
+      if (text.length > 0) {
+        parts.push({ text, width: this.measureText(text) });
       }
-    return { key, parts: r, width: this.measureParts(r) };
+    return { key, parts, width: this.measureParts(parts) };
   }
-  measureParts(e) {
-    let t = 0;
-    let r = 0;
-    for (let a of e) {
-      t += a.width | 0;
-      r++;
+  measureParts(parts) {
+    let totalWidth = 0;
+    let count = 0;
+    for (let part of parts) {
+      totalWidth += part.width | 0;
+      count++;
     }
-    return r === 0 ? 0 : t + LevelDetailsNumberPainter.GLYPH_SPACING_X * (r - 1);
+    return count === 0 ? 0 : totalWidth + LevelDetailsNumberPainter.GLYPH_SPACING_X * (count - 1);
   }
-  measureText(e) {
-    let t = this.resolveGlyphs(e);
-    let r = 0;
-    if (t.length === 0) return 0;
-    for (let a of t) r += a.width | 0;
-    return r + LevelDetailsNumberPainter.GLYPH_SPACING_X * (t.length - 1);
+  measureText(text) {
+    let glyphs = this.resolveGlyphs(text);
+    let totalWidth = 0;
+    if (glyphs.length === 0) return 0;
+    for (let glyph of glyphs) totalWidth += glyph.width | 0;
+    return totalWidth + LevelDetailsNumberPainter.GLYPH_SPACING_X * (glyphs.length - 1);
   }
-  getTextBitmap(e) {
-    let t = this._textBitmapCache[e];
-    if (t != null) return t;
-    t = new BitmapData(Math.max(1, this.measureText(e)), LevelDetailsNumberPainter.GLYPH_HEIGHT, true, 0);
-    t.lock();
+  getTextBitmap(text) {
+    let bitmapData = this._textBitmapCache[text];
+    if (bitmapData != null) return bitmapData;
+    bitmapData = new BitmapData(Math.max(1, this.measureText(text)), LevelDetailsNumberPainter.GLYPH_HEIGHT, true, 0);
+    bitmapData.lock();
     try {
-      let variableFxBitmapComposer = new VariableFxBitmapComposer(t);
+      let variableFxBitmapComposer = new VariableFxBitmapComposer(bitmapData);
       variableFxBitmapComposer.clear(0);
-      this.drawTextGlyphs(variableFxBitmapComposer, e, 0, 0);
+      this.drawTextGlyphs(variableFxBitmapComposer, text, 0, 0);
     } finally {
-      t.unlock();
+      bitmapData.unlock();
     }
-    this._textBitmapCache[e] = t;
-    return t;
+    this._textBitmapCache[text] = bitmapData;
+    return bitmapData;
   }
-  drawTextGlyphs(variableFxBitmapComposer, t, r, a) {
-    let s = r;
-    for (let o of this.resolveGlyphs(t)) {
+  drawTextGlyphs(variableFxBitmapComposer, text, x, y) {
+    let glyphX = x;
+    for (let glyph of this.resolveGlyphs(text)) {
       variableFxBitmapComposer.drawLayer(
         this._numbers,
-        s - (o.sourceX | 0),
-        a,
+        glyphX - (glyph.sourceX | 0),
+        y,
         BlendMode.NORMAL,
         255,
-        new VariableFxClipRect(s, a, o.width, LevelDetailsNumberPainter.GLYPH_HEIGHT),
+        new VariableFxClipRect(glyphX, y, glyph.width, LevelDetailsNumberPainter.GLYPH_HEIGHT),
       );
-      s += (o.width | 0) + LevelDetailsNumberPainter.GLYPH_SPACING_X;
+      glyphX += (glyph.width | 0) + LevelDetailsNumberPainter.GLYPH_SPACING_X;
     }
   }
-  resolveGlyphs(e) {
-    let t = [];
-    let r = 0;
-    for (; r < e.length;) {
-      if (e.substr(r, 3) === "...") {
-        t.push(LevelDetailsNumberPainter.GLYPHS["..."]);
-        r += 3;
+  resolveGlyphs(text) {
+    let glyphs = [];
+    let index = 0;
+    for (; index < text.length;) {
+      if (text.substr(index, 3) === "...") {
+        glyphs.push(LevelDetailsNumberPainter.GLYPHS["..."]);
+        index += 3;
         continue;
       }
-      let a = LevelDetailsNumberPainter.GLYPHS[e.charAt(r)];
-      if (a != null) {
-        t.push(a);
+      let glyph = LevelDetailsNumberPainter.GLYPHS[text.charAt(index)];
+      if (glyph != null) {
+        glyphs.push(glyph);
       }
-      r++;
+      index++;
     }
-    return t;
+    return glyphs;
   }
 };

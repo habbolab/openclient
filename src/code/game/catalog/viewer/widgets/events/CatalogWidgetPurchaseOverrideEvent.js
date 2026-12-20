@@ -1,6 +1,6 @@
 var CatalogWidgetPurchaseOverrideEvent = class extends CatalogWidgetEvent {
-  constructor(callback, r = false, a = false) {
-    super(CatalogWidgetEventEnum.PURCHASE_OVERRIDE, r, a);
+  constructor(callback, bubbles = false, cancelable = false) {
+    super(CatalogWidgetEventEnum.PURCHASE_OVERRIDE, bubbles, cancelable);
     this._callback = callback;
   }
   static {

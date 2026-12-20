@@ -1,6 +1,6 @@
-function isDropListItemController(i) {
-  if (i === null) return false;
-  let e = i;
-  return "value" in e && "menu" in e;
+function isDropListItemController(window) {
+  if (window === null) return false;
+  let candidate = window;
+  return "value" in candidate && "menu" in candidate;
 }
 __name(isDropListItemController, "isDropListItemController");

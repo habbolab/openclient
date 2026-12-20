@@ -1,6 +1,6 @@
 var RoomWidgetPurseUpdateEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, balance, a = false, s = false) {
-    super(t, a, s);
+  constructor(type, balance, bubbles = false, cancelable = false) {
+    super(type, bubbles, cancelable);
     this.balance = balance;
   }
   static {

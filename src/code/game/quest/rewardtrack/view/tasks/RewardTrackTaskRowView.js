@@ -1,10 +1,10 @@
 var RewardTrackTaskRowView = class {
-  constructor(e, controller, owner, task, theme) {
+  constructor(template, controller, owner, task, theme) {
     this._controller = controller;
     this._owner = owner;
     this._task = task;
     this._theme = theme;
-    this._window = e.clone();
+    this._window = template.clone();
     this._progressBar = new RewardTrackTaskProgressBarView(this.loadingBar);
     this._defaultBorderColor = this.taskBorder.color;
     this._window.addEventListener(WindowMouseEvent.CLICK, this._onClick);
@@ -31,10 +31,10 @@ var RewardTrackTaskRowView = class {
     this.taskImage.assetUri = this._controller.getTaskIconAssetName(this._task);
     this.refresh(false);
   }
-  refresh(e) {
+  refresh(shouldAnimate) {
     let lastActiveLevelIndex = this._lastActiveLevelIndex;
     this._lastActiveLevelIndex = this._task.activeLevelIndex;
-    this._progressBar.refreshTask(this._task, e, lastActiveLevelIndex);
+    this._progressBar.refreshTask(this._task, shouldAnimate, lastActiveLevelIndex);
     this.progressText.text = this._task.progressCount + " / " + this._task.activeLevel.requiredCount;
     this.rewardText.text = String(this._task.activeLevel.pointsReward);
   }
@@ -69,8 +69,8 @@ var RewardTrackTaskRowView = class {
       }
     }
   }
-  localize(e) {
-    return this._controller.localizationManager.getLocalization(e, e);
+  localize(key) {
+    return this._controller.localizationManager.getLocalization(key, key);
   }
   dispose() {
     if (!this._disposed) {

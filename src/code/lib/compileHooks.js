@@ -1,9 +1,9 @@
-function compileHooks(i) {
-  let e = {};
-  (i.match(findHooksRx)?.map((r) => r.replace(/[{()}]/g, "")) ?? []).forEach((r) => {
-    e[r] = [];
+function compileHooks(source) {
+  let hooks = {};
+  (source.match(findHooksRx)?.map((hook) => hook.replace(/[{()}]/g, "")) ?? []).forEach((hook) => {
+    hooks[hook] = [];
   });
-  return e;
+  return hooks;
 }
 var findHooksRx;
 var initCompileHooks = __esm(() => {

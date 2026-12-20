@@ -3,8 +3,8 @@ var ExtendRentOrBuyoutFurniMessageComposer = class {
     __name(this, "ExtendRentOrBuyoutFurniMessageComposer");
   }
   _data;
-  constructor(e, t, r) {
-    this._data = [e, t, r];
+  constructor(isItem, roomObjectId, isBuyout) {
+    this._data = [isItem, roomObjectId, isBuyout];
   }
   getMessageArray() {
     return this._data ?? [];

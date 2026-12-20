@@ -13,8 +13,8 @@ var RemoveFriendMessageComposer = class {
     this._removedFriends = [];
   }
   getMessageArray() {
-    let e = [this._removedFriends.length];
-    for (let t of this._removedFriends) e.push(t);
-    return e;
+    let message = [this._removedFriends.length];
+    for (let friendId of this._removedFriends) message.push(friendId);
+    return message;
   }
 };

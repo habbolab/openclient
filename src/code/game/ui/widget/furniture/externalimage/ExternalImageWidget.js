@@ -116,91 +116,92 @@ var ExternalImageWidget = class ExternalImageWidget extends RoomWidgetBase {
     this.hide();
     super.release();
   }
-  show(e) {
+  show(furniJson) {
     if (this.ownHandler.storiesImageUrlBase !== "disabled") {
       this.clearImage();
-      if (e != null) {
-        this.readFurniJson(e);
+      if (furniJson != null) {
+        this.readFurniJson(furniJson);
       }
     }
   }
-  readFurniJson(e) {
+  readFurniJson(furniJson) {
     try {
-      let t = JSON.parse(e);
-      this._externalDataId = typeof t.id == "string" ? t.id : null;
+      let furniData = JSON.parse(furniJson);
+      this._externalDataId = typeof furniData.id == "string" ? furniData.id : null;
       if (this._externalDataId != null && this._externalDataId.length > 0) {
         this.loadExternalData();
         return;
       }
-      this.loadPhoto(e, this.getImageUrl(t));
+      this.loadPhoto(furniJson, this.getImageUrl(furniData));
     } catch {}
   }
-  getImageUrl(e) {
-    let t = this.getJsonValue(e, "w", "url");
-    if (!t.startsWith("http")) {
-      let r = "postcards/selfie/";
+  getImageUrl(photoData) {
+    let url = this.getJsonValue(photoData, "w", "url");
+    if (!url.startsWith("http")) {
+      let pathPrefix = "postcards/selfie/";
       if (this.getType() === ExternalImageWidget.TYPE_PHOTO_POSTER) {
-        r = "";
+        pathPrefix = "";
       }
-      if (!t.endsWith(".png")) {
-        t += ".png";
+      if (!url.endsWith(".png")) {
+        url += ".png";
       }
-      t = this.ownHandler.storiesImageUrlBase + r + t;
+      url = this.ownHandler.storiesImageUrlBase + pathPrefix + url;
     }
-    return t;
+    return url;
   }
-  loadPhoto(e, t) {
-    let r;
+  loadPhoto(furniJson, imageUrl) {
+    let photoData;
     try {
-      r = JSON.parse(e);
+      photoData = JSON.parse(furniJson);
     } catch {
       return;
     }
-    let a = t ?? this.getImageUrl(r);
-    this.loadPhotoImage(a);
-    let jsonValue = this.getJsonValue(r, "n", "creator_name");
-    let jsonValue2 = this.getJsonValue(r, "s", "creator_id");
-    let jsonValue3 = this.getJsonValue(r, "u", "unique_id");
-    let c = this.getJsonValue(r, "t", "time");
-    let date = new Date(Number(c));
-    if (jsonValue.length > 0) {
-      (this._window?.findChildByName("senderName")).caption = jsonValue;
+    let resolvedUrl = imageUrl ?? this.getImageUrl(photoData);
+    this.loadPhotoImage(resolvedUrl);
+    let creatorName = this.getJsonValue(photoData, "n", "creator_name");
+    let creatorId = this.getJsonValue(photoData, "s", "creator_id");
+    let uniqueId = this.getJsonValue(photoData, "u", "unique_id");
+    let timestamp = this.getJsonValue(photoData, "t", "time");
+    let date = new Date(Number(timestamp));
+    if (creatorName.length > 0) {
+      (this._window?.findChildByName("senderName")).caption = creatorName;
       if (this._window?.findChildByName("senderNameButton")) {
         this._window.findChildByName("senderNameButton").visible = true;
       }
-      this._senderId = Number.parseInt(jsonValue2, 10) || 0;
+      this._senderId = Number.parseInt(creatorId, 10) || 0;
       (this._window?.findChildByName("creationDate")).caption =
         `${date.getDate()}-${date.getMonth() + 1}-${date.getFullYear()}`;
     }
     if ((this.ownHandler.storiesImageShareUrl?.length ?? 0) > 4) {
-      let _ = this.ownHandler.storiesImageShareUrl.replace("%id%", jsonValue3);
+      let shareUrl = this.ownHandler.storiesImageShareUrl.replace("%id%", uniqueId);
       let childByName = this._window?.findChildByName("urlField");
       if (childByName) {
-        childByName.caption = _;
+        childByName.caption = shareUrl;
       }
-      this._shareUrl = _;
+      this._shareUrl = shareUrl;
     }
-    let l = this.getJsonValue(r, "m", "caption");
+    let caption = this.getJsonValue(photoData, "m", "caption");
     let childByName = this._window?.findChildByName("captionText");
     if (childByName) {
-      childByName.text = l;
+      childByName.text = caption;
     }
   }
-  getJsonValue(e, t, r = null) {
-    let a = __name(
-      (o) => (typeof o == "string" ? o : typeof o == "number" || typeof o == "boolean" ? String(o) : ""),
+  getJsonValue(photoData, key, fallbackKey = null) {
+    let valueAsString = __name(
+      (value) =>
+        typeof value == "string" ? value : typeof value == "number" || typeof value == "boolean" ? String(value) : "",
       "valueAsString_",
     );
-    let s = a(e[t]);
-    return s.length > 0 ? s : r == null ? "" : a(e[r]);
+    let stringValue = valueAsString(photoData[key]);
+    return stringValue.length > 0 ? stringValue : fallbackKey == null ? "" : valueAsString(photoData[fallbackKey]);
   }
-  loadPhotoImage(e) {
-    if (!StringUtil.isBlank(e)) {
+  loadPhotoImage(url) {
+    if (!StringUtil.isBlank(url)) {
       this.removePhotoLoader();
       this._photoLoader = new BitmapFileLoader("image/png");
       this._photoLoader.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.onImageLoaded);
       this._photoLoader.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this.onPhotoLoadError);
-      this._photoLoader.load(new URLRequest(e));
+      this._photoLoader.load(new URLRequest(url));
     }
   }
   drawImage(bitmap) {
@@ -230,10 +231,10 @@ var ExternalImageWidget = class ExternalImageWidget extends RoomWidgetBase {
     let childByName = this._window.findChildByName("previousButton");
     let childByName2 = this._window.findChildByName("nextButton");
     let childByName3 = this._window.findChildByName("bgBorder");
-    let d = this._window.findChildByName("buttonContainer");
-    let c = this._window.findChildByName("senderNameButton");
-    let f = this._window.findChildByName("creationDate");
-    if (!(childByName == null || childByName2 == null || childByName3 == null || d == null)) {
+    let buttonContainer = this._window.findChildByName("buttonContainer");
+    let senderNameButton = this._window.findChildByName("senderNameButton");
+    let creationDate = this._window.findChildByName("creationDate");
+    if (!(childByName == null || childByName2 == null || childByName3 == null || buttonContainer == null)) {
       childByName.x = ExternalImageWidget.HORIZONTAL_ITEM_SPACING;
       childByName3.x = 0;
       childByName3.y = 0;
@@ -242,41 +243,41 @@ var ExternalImageWidget = class ExternalImageWidget extends RoomWidgetBase {
       childByName3.height = this._window.height = this._bitmap_2.height + ExternalImageWidget.VERTICAL_SPACE * 2;
       childByName3.width = this._window.width =
         this._bitmap_2.width + ExternalImageWidget.HORIZONTAL_ITEM_SPACING * 4 + childByName.width * 2;
-      if (c) {
-        c.x = this._bitmap_2.right - c.width - 3;
+      if (senderNameButton) {
+        senderNameButton.x = this._bitmap_2.right - senderNameButton.width - 3;
       }
-      if (c) {
-        c.y = this._bitmap_2.bottom;
+      if (senderNameButton) {
+        senderNameButton.y = this._bitmap_2.bottom;
       }
-      if (f) {
-        f.x = this._bitmap_2.x + 3;
+      if (creationDate) {
+        creationDate.x = this._bitmap_2.x + 3;
       }
-      if (f) {
-        f.y = this._bitmap_2.bottom;
+      if (creationDate) {
+        creationDate.y = this._bitmap_2.bottom;
       }
-      d.y = 0;
-      d.x = childByName3.right - d.width;
+      buttonContainer.y = 0;
+      buttonContainer.x = childByName3.right - buttonContainer.width;
       childByName2.x = this._bitmap_2.right + ExternalImageWidget.HORIZONTAL_ITEM_SPACING;
       if (this._shownFromInventory) {
         childByName.visible = false;
         childByName2.visible = false;
       } else {
-        let l = this.getWallItemsOfCurrentTypeInRoom().length > 1;
-        childByName.visible = l;
-        childByName2.visible = l;
+        let hasMultipleItems = this.getWallItemsOfCurrentTypeInRoom().length > 1;
+        childByName.visible = hasMultipleItems;
+        childByName2.visible = hasMultipleItems;
       }
       this._window.activate();
       this.updateWindowPosition();
     }
   }
   loadExternalData() {
-    let e = this.ownHandler.extraDataServiceUrl + this._externalDataId;
+    let url = this.ownHandler.extraDataServiceUrl + this._externalDataId;
     this.removeExternalDataLoader();
     this._externalDataLoader = new URLLoader();
     this._externalDataLoader.addEventListener(HTTPStatusEvent.HTTP_STATUS, this.onExternalDataHttpStatus);
     this._externalDataLoader.addEventListener(FlashEvent.COMPLETE, this.onExternalDataLoaded);
     this._externalDataLoader.addEventListener(IOErrorEvent.IO_ERROR, this.onExternalDataError);
-    this._externalDataLoader.load(new URLRequest(e));
+    this._externalDataLoader.load(new URLRequest(url));
   }
   clearImage() {
     this._externalDataId = null;
@@ -317,28 +318,28 @@ var ExternalImageWidget = class ExternalImageWidget extends RoomWidgetBase {
       return;
     }
     let stage = this._component.context.displayObjectContainer_.stage;
-    let t = (stage.stageWidth - 100) / this._drawnImageWidth;
-    let r = (stage.stageHeight - 200) / this._drawnImageHeight;
-    this._window.x = t < 1 ? 50 : (stage.stageWidth - this._window.width) * 0.5;
-    this._window.y = r < 1 ? 50 : (stage.stageHeight - this._window.height) * 0.5;
+    let horizontalFit = (stage.stageWidth - 100) / this._drawnImageWidth;
+    let verticalFit = (stage.stageHeight - 200) / this._drawnImageHeight;
+    this._window.x = horizontalFit < 1 ? 50 : (stage.stageWidth - this._window.width) * 0.5;
+    this._window.y = verticalFit < 1 ? 50 : (stage.stageHeight - this._window.height) * 0.5;
     let childByName = this._window.findChildByName("previousButton");
     let childByName2 = this._window.findChildByName("nextButton");
     let childByName3 = this._window.findChildByName("bgBorder");
     if (childByName != null && childByName2 != null && childByName3 != null) {
-      let d =
+      let buttonY =
         childByName3.height > stage.stageHeight
           ? stage.stageHeight / 2 - childByName.height / 2
           : childByName3.height / 2 - childByName.height / 2;
-      childByName.y = d;
-      childByName2.y = d;
+      childByName.y = buttonY;
+      childByName2.y = buttonY;
     }
   }
-  onWindowEvent = __name((e, t) => {
-    if (t === this._window && e.type === WindowEvent.WINDOW_EVENT_PARENT_RESIZED) {
+  onWindowEvent = __name((windowEvent, windowModel) => {
+    if (windowModel === this._window && windowEvent.type === WindowEvent.WINDOW_EVENT_PARENT_RESIZED) {
       this.updateWindowPosition();
     }
-    if (e.type === WindowMouseEvent.CLICK)
-      switch (t.name) {
+    if (windowEvent.type === WindowMouseEvent.CLICK)
+      switch (windowModel.name) {
         case "closebutton":
           this.hide();
           break;
@@ -430,42 +431,42 @@ var ExternalImageWidget = class ExternalImageWidget extends RoomWidgetBase {
           break;
       }
   }, "onWindowEvent");
-  onImageLoaded = __name((e) => {
-    let target = e.target;
+  onImageLoaded = __name((event) => {
+    let target = event.target;
     if (!(target == null || target !== this._photoLoader))
       try {
-        let r = new PngBitmapDataDecoder().decode(target.bytes);
-        if (r != null) {
-          this.drawImage(r);
+        let bitmapData = new PngBitmapDataDecoder().decode(target.bytes);
+        if (bitmapData != null) {
+          this.drawImage(bitmapData);
         }
       } catch {
       } finally {
         this.removePhotoLoader();
       }
   }, "onImageLoaded");
-  onPhotoLoadError = __name((e) => {
+  onPhotoLoadError = __name((event) => {
     this.removePhotoLoader();
   }, "onPhotoLoadError");
-  onClickModerationInfoLink = __name((e) => {
-    if (e != null && !StringUtil.isBlank(e.link)) {
-      navigateToURL(new URLRequest(e.link), "_blank");
+  onClickModerationInfoLink = __name((event) => {
+    if (event != null && !StringUtil.isBlank(event.link)) {
+      navigateToURL(new URLRequest(event.link), "_blank");
     }
   }, "onClickModerationInfoLink");
-  onExternalDataHttpStatus = __name((e) => {
-    if (e.status === 403 && this.ownHandler.hasRightsToRemove() && this._moderationText != null) {
+  onExternalDataHttpStatus = __name((event) => {
+    if (event.status === 403 && this.ownHandler.hasRightsToRemove() && this._moderationText != null) {
       this._moderationText.visible = true;
     }
   }, "onExternalDataHttpStatus");
-  onExternalDataError = __name((e) => {
+  onExternalDataError = __name((event) => {
     this._moderationText?.visible;
     this.removeExternalDataLoader();
   }, "onExternalDataError");
-  onExternalDataLoaded = __name((e) => {
-    let target = e.target;
-    let r = typeof target?.data == "string" ? target.data : "";
+  onExternalDataLoaded = __name((event) => {
+    let target = event.target;
+    let responseText = typeof target?.data == "string" ? target.data : "";
     this.removeExternalDataLoader();
-    if (r.length > 0) {
-      this.loadPhoto(r, null);
+    if (responseText.length > 0) {
+      this.loadPhoto(responseText, null);
     }
   }, "onExternalDataLoaded");
   openReportImage() {
@@ -487,9 +488,9 @@ var ExternalImageWidget = class ExternalImageWidget extends RoomWidgetBase {
         return ExternalImageWidget.TYPE_LEGACY;
     }
   }
-  onDeleteConfirm = __name((e, t) => {
-    e.dispose();
-    if (t.type === WindowEvent.WINDOW_EVENT_OK) {
+  onDeleteConfirm = __name((dialog, event) => {
+    dialog.dispose();
+    if (event.type === WindowEvent.WINDOW_EVENT_OK) {
       this.ownHandler.deleteCard(this._wallItemId);
     }
   }, "onDeleteConfirm");
@@ -514,13 +515,13 @@ var ExternalImageWidget = class ExternalImageWidget extends RoomWidgetBase {
     }
   }
   getWallItemsOfCurrentTypeInRoom() {
-    let e = [];
+    let wallItems = [];
     let objectsByCategory =
       this._roomEngine?.getObjectsByCategory(RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM) ?? [];
-    for (let r of objectsByCategory)
-      if (r.getType() === this._wallItemType) {
-        e.push(r);
+    for (let roomObject of objectsByCategory)
+      if (roomObject.getType() === this._wallItemType) {
+        wallItems.push(roomObject);
       }
-    return e;
+    return wallItems;
   }
 };

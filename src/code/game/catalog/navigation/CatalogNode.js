@@ -60,7 +60,7 @@ var CatalogNode = class CatalogNode {
     this._parent = parent;
   }
   dispose() {
-    for (let e of this._children) e.dispose();
+    for (let child of this._children) child.dispose();
     this._children = [];
     this._offerIds = [];
     this._parent = null;

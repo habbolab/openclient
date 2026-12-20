@@ -7,12 +7,17 @@ var HumanJoinedGameEvent = class extends SnowWarGameEvent {
   static {
     __name(this, "HumanJoinedGameEvent");
   }
-  apply(t) {
-    if (!(t instanceof SnowWarGameStage) || this._engine == null || t.getGameObject(this._data.id) != null) return;
-    let r = t.getTileAt(this._data.currentTileX, this._data.currentTileY);
-    if (r == null || !r.canMoveTo(null)) return;
-    let humanGameObject = new HumanGameObject(t, this._data, false, this._engine);
-    t.addGameObjectById(this._data.id, humanGameObject);
+  apply(synchronizedGameStage) {
+    if (
+      !(synchronizedGameStage instanceof SnowWarGameStage) ||
+      this._engine == null ||
+      synchronizedGameStage.getGameObject(this._data.id) != null
+    )
+      return;
+    let tile = synchronizedGameStage.getTileAt(this._data.currentTileX, this._data.currentTileY);
+    if (tile == null || !tile.canMoveTo(null)) return;
+    let humanGameObject = new HumanGameObject(synchronizedGameStage, this._data, false, this._engine);
+    synchronizedGameStage.addGameObjectById(this._data.id, humanGameObject);
   }
   dispose() {
     super.dispose();

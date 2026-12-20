@@ -3,23 +3,34 @@ var UpdateSelectorMessageComposer = class {
     __name(this, "UpdateSelectorMessageComposer");
   }
   _data = [];
-  constructor(e, t, r, a, s, o, d, c, f, l) {
-    this._data.push(e);
-    this._data.push(t.length);
-    for (let b of t) this._data.push(b);
-    this._data.push(a);
-    this._data.push(s.length);
-    for (let b of s) this._data.push(b);
-    this._data.push(d);
-    this._data.push(c);
-    this._data.push(f.length);
-    for (let b of f) this._data.push(b);
-    this._data.push(l.length);
-    for (let b of l) this._data.push(b);
-    this._data.push(r.length);
-    for (let b of r) this._data.push(b);
-    this._data.push(o.length);
-    for (let b of o) this._data.push(b);
+  constructor(
+    wiredId,
+    intParams,
+    variableIds,
+    stringParam,
+    stuffIds,
+    stuffIds2,
+    filterField,
+    inverseField,
+    furniSources,
+    userSources,
+  ) {
+    this._data.push(wiredId);
+    this._data.push(intParams.length);
+    for (let b of intParams) this._data.push(b);
+    this._data.push(stringParam);
+    this._data.push(stuffIds.length);
+    for (let b of stuffIds) this._data.push(b);
+    this._data.push(filterField);
+    this._data.push(inverseField);
+    this._data.push(furniSources.length);
+    for (let b of furniSources) this._data.push(b);
+    this._data.push(userSources.length);
+    for (let b of userSources) this._data.push(b);
+    this._data.push(variableIds.length);
+    for (let b of variableIds) this._data.push(b);
+    this._data.push(stuffIds2.length);
+    for (let b of stuffIds2) this._data.push(b);
   }
   get disposed() {
     return false;

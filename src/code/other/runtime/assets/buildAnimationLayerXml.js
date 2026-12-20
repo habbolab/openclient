@@ -1,21 +1,21 @@
-function buildAnimationLayerXml(i, e) {
-  let t = [`id="${escapeXmlAttribute(i)}"`];
-  if (e.loopCount != null) {
-    t.push(`loopCount="${e.loopCount}"`);
+function buildAnimationLayerXml(id, layer) {
+  let attributes = [`id="${escapeXmlAttribute(id)}"`];
+  if (layer.loopCount != null) {
+    attributes.push(`loopCount="${layer.loopCount}"`);
   }
-  if (e.frameRepeat != null) {
-    t.push(`frameRepeat="${e.frameRepeat}"`);
+  if (layer.frameRepeat != null) {
+    attributes.push(`frameRepeat="${layer.frameRepeat}"`);
   }
-  if (e.random != null) {
-    t.push(`random="${e.random}"`);
+  if (layer.random != null) {
+    attributes.push(`random="${layer.random}"`);
   }
-  if (e.randomStart != null) {
-    t.push(`randomStart="${e.randomStart}"`);
+  if (layer.randomStart != null) {
+    attributes.push(`randomStart="${layer.randomStart}"`);
   }
-  let r = sortedEntries(e.frameSequences ?? {}).map(([, a]) => buildFrameSequenceXml(a)).join(`
+  let frameSequences = sortedEntries(layer.frameSequences ?? {}).map(([, a]) => buildFrameSequenceXml(a)).join(`
 `);
-  return `            <animationLayer ${t.join(" ")}>
-${r}
+  return `            <animationLayer ${attributes.join(" ")}>
+${frameSequences}
             </animationLayer>`;
 }
 __name(buildAnimationLayerXml, "buildAnimationLayerXml");

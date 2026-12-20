@@ -1,52 +1,54 @@
-function extractOutputs(i, e) {
-  let t;
-  let r = /@out\s+([^;]+);/g;
-  for (; (t = r.exec(i)) !== null;) e.push(t[1]);
+function extractOutputs(source, outputs) {
+  let match;
+  let outputRegex = /@out\s+([^;]+);/g;
+  for (; (match = outputRegex.exec(source)) !== null;) outputs.push(match[1]);
 }
-function extractVariableName(i) {
-  let t = /\b(\w+)\s*:/g.exec(i);
-  return t ? t[1] : "";
+function extractVariableName(declaration) {
+  let match = /\b(\w+)\s*:/g.exec(declaration);
+  return match ? match[1] : "";
 }
-function stripVariable(i) {
-  let e = /@.*?\s+/g;
-  return i.replace(e, "");
+function stripVariable(declaration) {
+  let attributeRegex = /@.*?\s+/g;
+  return declaration.replace(attributeRegex, "");
 }
-function compileOutputs(i, e) {
-  let t = [];
-  extractOutputs(e, t);
-  i.forEach((c) => {
-    if (c.header) {
-      extractOutputs(c.header, t);
+function compileOutputs(fragments, template) {
+  let outputs = [];
+  extractOutputs(template, outputs);
+  fragments.forEach((fragment) => {
+    if (fragment.header) {
+      extractOutputs(fragment.header, outputs);
     }
   });
-  let r = 0;
-  let a = t.sort().map((c) => (c.indexOf("builtin") > -1 ? c : `@location(${r++}) ${c}`)).join(`,
+  let locationIndex = 0;
+  let structMembers = outputs
+    .sort()
+    .map((output) => (output.indexOf("builtin") > -1 ? output : `@location(${locationIndex++}) ${output}`)).join(`,
 `);
-  let s = t.sort().map((c) => `       var ${stripVariable(c)};`).join(`
+  let variableDeclarations = outputs.sort().map((output) => `       var ${stripVariable(output)};`).join(`
 `);
-  let o = `return VSOutput(
-            ${t.sort().map((c) => ` ${extractVariableName(c)}`).join(`,
+  let returnStatement = `return VSOutput(
+            ${outputs.sort().map((output) => ` ${extractVariableName(output)}`).join(`,
 `)});`;
-  let d = e.replace(/@out\s+[^;]+;\s*/g, "");
-  d = d.replace(
+  let result = template.replace(/@out\s+[^;]+;\s*/g, "");
+  result = result.replace(
     "{{struct}}",
     `
-${a}
+${structMembers}
 `,
   );
-  d = d.replace(
+  result = result.replace(
     "{{start}}",
     `
-${s}
+${variableDeclarations}
 `,
   );
-  d = d.replace(
+  result = result.replace(
     "{{return}}",
     `
-${o}
+${returnStatement}
 `,
   );
-  return d;
+  return result;
 }
 var initExtractOutputs = __esm(() => {
   "use strict";

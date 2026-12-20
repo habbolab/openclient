@@ -13,17 +13,17 @@ var initPassthroughFilter = __esm(() => {
       __name(this, "PassthroughFilter");
     }
     constructor() {
-      let e = GpuProgram.from({
+      let gpuProgram = GpuProgram.from({
         vertex: { source: passthroughWgsl, entryPoint: "mainVertex" },
         fragment: { source: passthroughWgsl, entryPoint: "mainFragment" },
         name: "passthrough-filter",
       });
-      let t = GlProgramExport.from({
+      let glProgram = GlProgramExport.from({
         vertex: defaultFilterVertex,
         fragment: passthroughFragment,
         name: "passthrough-filter",
       });
-      super({ gpuProgram: e, glProgram: t });
+      super({ gpuProgram, glProgram });
     }
   };
 });

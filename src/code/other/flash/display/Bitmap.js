@@ -17,15 +17,15 @@ var Bitmap = class Bitmap extends DisplayObject {
     this._pixiSprite = sprite;
     let weakRef = new WeakRef(sprite);
     let weakRef2 = new WeakRef(this);
-    this._onTextureDestroyed = (s) => {
-      let o = weakRef.deref();
-      if (o?.texture === s) {
-        o.texture = Texture.EMPTY;
+    this._onTextureDestroyed = (texture) => {
+      let liveSprite = weakRef.deref();
+      if (liveSprite?.texture === texture) {
+        liveSprite.texture = Texture.EMPTY;
       }
-      let d = weakRef2.deref();
-      if (d?._boundTexture === s) {
-        d._boundTexture = Texture.EMPTY;
-        Bitmap._textureListenerRegistry.unregister(d._onTextureDestroyed);
+      let liveBitmap = weakRef2.deref();
+      if (liveBitmap?._boundTexture === texture) {
+        liveBitmap._boundTexture = Texture.EMPTY;
+        Bitmap._textureListenerRegistry.unregister(liveBitmap._onTextureDestroyed);
       }
     };
     this._pixiSprite.roundPixels = true;

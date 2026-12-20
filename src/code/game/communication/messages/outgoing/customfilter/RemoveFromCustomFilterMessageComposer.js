@@ -3,8 +3,8 @@ var RemoveFromCustomFilterMessageComposer = class {
     __name(this, "RemoveFromCustomFilterMessageComposer");
   }
   _array = [];
-  constructor(e) {
-    this._array.push(e);
+  constructor(word) {
+    this._array.push(word);
   }
   getMessageArray() {
     return this._array;

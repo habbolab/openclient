@@ -7,13 +7,14 @@ var PngEncoder = class extends IOBuffer {
   _zlibOptions;
   _colorType;
   _interlaceMethod;
-  constructor(e, t = {}) {
+  constructor(png, options = {}) {
     super();
     this._colorType = ColorType.UNKNOWN;
-    this._zlibOptions = { ...defaultZlibOptions, ...t.zlib };
-    this._png = this._checkData(e);
+    this._zlibOptions = { ...defaultZlibOptions, ...options.zlib };
+    this._png = this._checkData(png);
     this._interlaceMethod =
-      (t.interlace === "Adam7" ? InterlaceMethod.ADAM7 : InterlaceMethod.NO_INTERLACE) ?? InterlaceMethod.NO_INTERLACE;
+      (options.interlace === "Adam7" ? InterlaceMethod.ADAM7 : InterlaceMethod.NO_INTERLACE) ??
+      InterlaceMethod.NO_INTERLACE;
     this.setBigEndian();
   }
   encode() {
@@ -26,7 +27,7 @@ var PngEncoder = class extends IOBuffer {
       }
     }
     this.encodeData();
-    if (this._png.text) for (let [e, t] of Object.entries(this._png.text)) encodetEXt(this, e, t);
+    if (this._png.text) for (let [keyword, value] of Object.entries(this._png.text)) encodetEXt(this, keyword, value);
     this.encodeIEND();
     return this.toArray();
   }
@@ -48,65 +49,68 @@ var PngEncoder = class extends IOBuffer {
     writeCrc(this, 4);
   }
   encodePLTE() {
-    let e = this._png.palette?.length * 3;
-    this.writeUint32(e);
+    let chunkLength = this._png.palette?.length * 3;
+    this.writeUint32(chunkLength);
     this.writeChars("PLTE");
-    for (let t of this._png.palette) {
-      this.writeByte(t[0]);
-      this.writeByte(t[1]);
-      this.writeByte(t[2]);
+    for (let color of this._png.palette) {
+      this.writeByte(color[0]);
+      this.writeByte(color[1]);
+      this.writeByte(color[2]);
     }
-    writeCrc(this, 4 + e);
+    writeCrc(this, 4 + chunkLength);
   }
   encodeTRNS() {
-    let e = this._png.palette.filter((t) => t.at(-1) !== 255);
-    this.writeUint32(e.length);
+    let transparentColors = this._png.palette.filter((color) => color.at(-1) !== 255);
+    this.writeUint32(transparentColors.length);
     this.writeChars("tRNS");
-    for (let t of e) this.writeByte(t.at(-1));
-    writeCrc(this, 4 + e.length);
+    for (let color of transparentColors) this.writeByte(color.at(-1));
+    writeCrc(this, 4 + transparentColors.length);
   }
-  encodeIDAT(e) {
-    this.writeUint32(e.length);
+  encodeIDAT(data) {
+    this.writeUint32(data.length);
     this.writeChars("IDAT");
-    this.writeBytes(e);
-    writeCrc(this, e.length + 4);
+    this.writeBytes(data);
+    writeCrc(this, data.length + 4);
   }
   encodeData() {
-    let { width: png, height: png2, channels: png3, depth: a, data: s } = this._png;
-    let o = a <= 8 ? Math.ceil((png * a) / 8) * png3 : Math.ceil((((png * a) / 8) * png3) / 2);
-    let d = new IOBuffer().setBigEndian();
-    let c = 0;
+    let { width: png, height: png2, channels: png3, depth, data } = this._png;
+    let rowLength = depth <= 8 ? Math.ceil((png * depth) / 8) * png3 : Math.ceil((((png * depth) / 8) * png3) / 2);
+    let raw = new IOBuffer().setBigEndian();
+    let offset = 0;
     if (this._interlaceMethod === InterlaceMethod.NO_INTERLACE)
       for (let i = 0; i < png2; i++) {
-        d.writeByte(0);
-        if (a === 16) {
-          c = writeDataUint16(s, d, o, c);
+        raw.writeByte(0);
+        if (depth === 16) {
+          offset = writeDataUint16(data, raw, rowLength, offset);
         } else {
-          c = writeDataBytes(s, d, o, c);
+          offset = writeDataBytes(data, raw, rowLength, offset);
         }
       }
     else if (this._interlaceMethod === InterlaceMethod.ADAM7) {
-      c = writeDataInterlaced(this._png, s, d, c);
+      offset = writeDataInterlaced(this._png, data, raw, offset);
     }
-    let f = d.toArray();
-    let l = pngPakoDeflate(f, this._zlibOptions);
-    this.encodeIDAT(l);
+    let rawBytes = raw.toArray();
+    let compressed = pngPakoDeflate(rawBytes, this._zlibOptions);
+    this.encodeIDAT(compressed);
   }
-  _checkData(e) {
-    let { colorType, channels: colorType2, depth: colorType3 } = getColorType(e, e.palette);
-    let s = {
-      width: checkInteger(e.width, "width"),
-      height: checkInteger(e.height, "height"),
+  _checkData(png) {
+    let { colorType, channels: colorType2, depth: colorType3 } = getColorType(png, png.palette);
+    let checked = {
+      width: checkInteger(png.width, "width"),
+      height: checkInteger(png.height, "height"),
       channels: colorType2,
-      data: e.data,
+      data: png.data,
       depth: colorType3,
-      text: e.text,
-      palette: e.palette,
+      text: png.text,
+      palette: png.palette,
     };
     this._colorType = colorType;
-    let o =
-      colorType3 < 8 ? Math.ceil((s.width * colorType3) / 8) * s.height * colorType2 : s.width * s.height * colorType2;
-    if (s.data.length !== o) throw new RangeError(`wrong data size. Found ${s.data.length}, expected ${o}`);
-    return s;
+    let expectedSize =
+      colorType3 < 8
+        ? Math.ceil((checked.width * colorType3) / 8) * checked.height * colorType2
+        : checked.width * checked.height * colorType2;
+    if (checked.data.length !== expectedSize)
+      throw new RangeError(`wrong data size. Found ${checked.data.length}, expected ${expectedSize}`);
+    return checked;
   }
 };

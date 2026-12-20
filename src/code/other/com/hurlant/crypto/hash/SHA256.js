@@ -15,69 +15,75 @@ var SHA256 = class SHA256 extends SHABase {
   getHashSize() {
     return 32;
   }
-  core(e, t) {
-    e[t >> 5] = (e[t >> 5] ?? 0) | (128 << (24 - (t % 32)));
-    e[(((t + 64) >> 9) << 4) + 15] = t >>> 0;
-    let r = new Array(64).fill(0);
-    let a = this._initialState[0] ?? 0;
-    let s = this._initialState[1] ?? 0;
-    let o = this._initialState[2] ?? 0;
-    let d = this._initialState[3] ?? 0;
-    let c = this._initialState[4] ?? 0;
-    let f = this._initialState[5] ?? 0;
-    let l = this._initialState[6] ?? 0;
-    let b = this._initialState[7] ?? 0;
-    for (let i = 0; i < e.length; i += 16) {
-      let u = a;
-      let p = s;
-      let m = o;
-      let v = d;
-      let w = c;
-      let I = f;
-      let C = l;
-      let W = b;
+  core(words, bitLength) {
+    words[bitLength >> 5] = (words[bitLength >> 5] ?? 0) | (128 << (24 - (bitLength % 32)));
+    words[(((bitLength + 64) >> 9) << 4) + 15] = bitLength >>> 0;
+    let schedule = new Array(64).fill(0);
+    let stateA = this._initialState[0] ?? 0;
+    let stateB = this._initialState[1] ?? 0;
+    let stateC = this._initialState[2] ?? 0;
+    let stateD = this._initialState[3] ?? 0;
+    let stateE = this._initialState[4] ?? 0;
+    let stateF = this._initialState[5] ?? 0;
+    let stateG = this._initialState[6] ?? 0;
+    let stateH = this._initialState[7] ?? 0;
+    for (let i = 0; i < words.length; i += 16) {
+      let savedA = stateA;
+      let savedB = stateB;
+      let savedC = stateC;
+      let savedD = stateD;
+      let savedE = stateE;
+      let savedF = stateF;
+      let savedG = stateG;
+      let savedH = stateH;
       for (let j = 0; j < 64; j++) {
-        if (j < 16) r[j] = e[i + j] ?? 0;
+        if (j < 16) schedule[j] = words[i + j] ?? 0;
         else {
-          let V = this.rotateRight(r[j - 15] ?? 0, 7) ^ this.rotateRight(r[j - 15] ?? 0, 18) ^ ((r[j - 15] ?? 0) >>> 3);
-          let z = this.rotateRight(r[j - 2] ?? 0, 17) ^ this.rotateRight(r[j - 2] ?? 0, 19) ^ ((r[j - 2] ?? 0) >>> 10);
-          r[j] = ((r[j - 16] ?? 0) + V + (r[j - 7] ?? 0) + z) >>> 0;
+          let sigma0 =
+            this.rotateRight(schedule[j - 15] ?? 0, 7) ^
+            this.rotateRight(schedule[j - 15] ?? 0, 18) ^
+            ((schedule[j - 15] ?? 0) >>> 3);
+          let sigma1 =
+            this.rotateRight(schedule[j - 2] ?? 0, 17) ^
+            this.rotateRight(schedule[j - 2] ?? 0, 19) ^
+            ((schedule[j - 2] ?? 0) >>> 10);
+          schedule[j] = ((schedule[j - 16] ?? 0) + sigma0 + (schedule[j - 7] ?? 0) + sigma1) >>> 0;
         }
-        let k =
-          (b +
-            (this.rotateRight(c, 6) ^ this.rotateRight(c, 11) ^ this.rotateRight(c, 25)) +
-            ((c & f) ^ (l & ~c)) +
+        let temp1 =
+          (stateH +
+            (this.rotateRight(stateE, 6) ^ this.rotateRight(stateE, 11) ^ this.rotateRight(stateE, 25)) +
+            ((stateE & stateF) ^ (stateG & ~stateE)) +
             (SHA256.K[j] ?? 0) +
-            (r[j] ?? 0)) >>>
+            (schedule[j] ?? 0)) >>>
           0;
-        let S =
-          ((this.rotateRight(a, 2) ^ this.rotateRight(a, 13) ^ this.rotateRight(a, 22)) +
-            ((a & s) ^ (a & o) ^ (s & o))) >>>
+        let temp2 =
+          ((this.rotateRight(stateA, 2) ^ this.rotateRight(stateA, 13) ^ this.rotateRight(stateA, 22)) +
+            ((stateA & stateB) ^ (stateA & stateC) ^ (stateB & stateC))) >>>
           0;
-        b = l;
-        l = f;
-        f = c;
-        c = (d + k) >>> 0;
-        d = o;
-        o = s;
-        s = a;
-        a = (k + S) >>> 0;
+        stateH = stateG;
+        stateG = stateF;
+        stateF = stateE;
+        stateE = (stateD + temp1) >>> 0;
+        stateD = stateC;
+        stateC = stateB;
+        stateB = stateA;
+        stateA = (temp1 + temp2) >>> 0;
       }
-      a = (a + u) >>> 0;
-      s = (s + p) >>> 0;
-      o = (o + m) >>> 0;
-      d = (d + v) >>> 0;
-      c = (c + w) >>> 0;
-      f = (f + I) >>> 0;
-      l = (l + C) >>> 0;
-      b = (b + W) >>> 0;
+      stateA = (stateA + savedA) >>> 0;
+      stateB = (stateB + savedB) >>> 0;
+      stateC = (stateC + savedC) >>> 0;
+      stateD = (stateD + savedD) >>> 0;
+      stateE = (stateE + savedE) >>> 0;
+      stateF = (stateF + savedF) >>> 0;
+      stateG = (stateG + savedG) >>> 0;
+      stateH = (stateH + savedH) >>> 0;
     }
-    return [a, s, o, d, c, f, l, b];
+    return [stateA, stateB, stateC, stateD, stateE, stateF, stateG, stateH];
   }
   toString() {
     return "sha256";
   }
-  rotateRight(e, t) {
-    return ((e << (32 - t)) | (e >>> t)) >>> 0;
+  rotateRight(value, count) {
+    return ((value << (32 - count)) | (value >>> count)) >>> 0;
   }
 };

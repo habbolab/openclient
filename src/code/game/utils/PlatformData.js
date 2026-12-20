@@ -41,17 +41,17 @@ var PlatformData = class PlatformData {
     return !PlatformData.isDeviceHD || PlatformData.isPhone();
   }
   static get isWideScreenDevice() {
-    let e = Math.max(Capabilities.screenResolutionX, Capabilities.screenResolutionY);
-    let t = Math.max(1, Math.min(Capabilities.screenResolutionX, Capabilities.screenResolutionY));
-    return e / t > 2;
+    let longSide = Math.max(Capabilities.screenResolutionX, Capabilities.screenResolutionY);
+    let shortSide = Math.max(1, Math.min(Capabilities.screenResolutionX, Capabilities.screenResolutionY));
+    return longSide / shortSide > 2;
   }
   static get requiresWideMargins() {
     return PlatformData.isiPhoneX;
   }
   static get isiPhoneX() {
-    let e = Math.max(Capabilities.screenResolutionX, Capabilities.screenResolutionY);
-    let t = Math.min(Capabilities.screenResolutionX, Capabilities.screenResolutionY);
-    return PlatformData.isIos() && e === 2436 && t === 1125;
+    let longSide = Math.max(Capabilities.screenResolutionX, Capabilities.screenResolutionY);
+    let shortSide = Math.min(Capabilities.screenResolutionX, Capabilities.screenResolutionY);
+    return PlatformData.isIos() && longSide === 2436 && shortSide === 1125;
   }
   static get isLowMemoryDevice() {
     PlatformData.init();
@@ -64,10 +64,10 @@ var PlatformData = class PlatformData {
     PlatformData.init();
     return PlatformData._scale;
   }
-  static evenScale(e) {
-    let t = (e * PlatformData.scale) | 0;
-    t = (t | 1) - 1;
-    return t;
+  static evenScale(value) {
+    let scaled = (value * PlatformData.scale) | 0;
+    scaled = (scaled | 1) - 1;
+    return scaled;
   }
   static get maxDynamicTextureDimension() {
     return PlatformData.isLowMemoryDevice
@@ -114,63 +114,76 @@ var PlatformData = class PlatformData {
     return PlatformData.isIos() && Capabilities.os.includes("x86");
   }
   static getDeviceStringForLogging() {
-    let e = "";
+    let description = "";
     if (PlatformData.isAndroid()) {
-      e += "ANDROID";
+      description += "ANDROID";
     } else {
       if (PlatformData.isIos()) {
-        e += "IOS";
+        description += "IOS";
       } else {
-        e += "FLASH";
+        description += "FLASH";
       }
     }
-    e += ".";
+    description += ".";
     if (PlatformData.isDesktop()) {
-      e += "UNKNOWN";
+      description += "UNKNOWN";
     } else {
       if (PlatformData.isPhone()) {
-        e += "PHONE";
+        description += "PHONE";
       } else {
-        e += "TABLET";
+        description += "TABLET";
       }
     }
-    return e;
+    return description;
   }
   static initOs() {
-    let e = typeof navigator > "u" ? "" : navigator.userAgent.toLowerCase();
-    let t = Capabilities.version.toLowerCase();
-    if (t.includes("ios") || /(iphone|ipad|ipod|ios)/.test(e)) {
+    let userAgent = typeof navigator > "u" ? "" : navigator.userAgent.toLowerCase();
+    let version = Capabilities.version.toLowerCase();
+    if (version.includes("ios") || /(iphone|ipad|ipod|ios)/.test(userAgent)) {
       PlatformData._platform = PlatformData.PLATFORM_IOS;
       return;
     }
-    if (t.includes("and") || /android/.test(e)) {
+    if (version.includes("and") || /android/.test(userAgent)) {
       PlatformData._platform = PlatformData.PLATFORM_ANDROID;
       return;
     }
     PlatformData._platform = PlatformData.PLATFORM_DESKTOP;
   }
   static initScale() {
-    let e = typeof window < "u" && Number.isFinite(window.devicePixelRatio) ? Math.max(1, window.devicePixelRatio) : 1;
+    let pixelRatio =
+      typeof window < "u" && Number.isFinite(window.devicePixelRatio) ? Math.max(1, window.devicePixelRatio) : 1;
     if (PlatformData._platform === PlatformData.PLATFORM_DESKTOP) {
       PlatformData._scale = 1;
       return;
     }
     PlatformData._scale =
-      PlatformData._deviceType === PlatformData.DEVICE_TYPE_PHONE ? e * PlatformData.PHONE_SCALE_FACTOR : e;
+      PlatformData._deviceType === PlatformData.DEVICE_TYPE_PHONE
+        ? pixelRatio * PlatformData.PHONE_SCALE_FACTOR
+        : pixelRatio;
   }
   static initDeviceType() {
     if (PlatformData._platform === PlatformData.PLATFORM_DESKTOP) {
       PlatformData._deviceType = PlatformData.DEVICE_TYPE_DESKTOP;
       return;
     }
-    let e = typeof screen > "u" ? 0 : Math.min(screen.width || 0, screen.height || 0);
-    PlatformData._deviceType = e >= 768 ? PlatformData.DEVICE_TYPE_TABLET : PlatformData.DEVICE_TYPE_PHONE;
+    let shortSide = typeof screen > "u" ? 0 : Math.min(screen.width || 0, screen.height || 0);
+    PlatformData._deviceType = shortSide >= 768 ? PlatformData.DEVICE_TYPE_TABLET : PlatformData.DEVICE_TYPE_PHONE;
   }
   static initLowMem() {
     if (PlatformData._platform === PlatformData.PLATFORM_IOS) {
-      let e = ["iPhone4,1", "iPad2,1", "iPad2,2", "iPad2,3", "iPad2,4", "iPad2,5", "iPad2,6", "iPad2,7", "iPod5,1"];
-      let t = Capabilities.os;
-      PlatformData._isLowMemoryDevice = e.some((r) => t.includes(r));
+      let lowMemoryModels = [
+        "iPhone4,1",
+        "iPad2,1",
+        "iPad2,2",
+        "iPad2,3",
+        "iPad2,4",
+        "iPad2,5",
+        "iPad2,6",
+        "iPad2,7",
+        "iPod5,1",
+      ];
+      let os = Capabilities.os;
+      PlatformData._isLowMemoryDevice = lowMemoryModels.some((model) => os.includes(model));
       return;
     }
     PlatformData._isLowMemoryDevice = !(

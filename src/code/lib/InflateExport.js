@@ -27,91 +27,111 @@ for (let i = 0; i < 256; i++) {
   pngCrcTable[i] = e;
 }
 var crcMask = 4294967295;
-function updateCrc(i, e, t) {
-  let r = i;
-  for (let i = 0; i < t; i++) r = pngCrcTable[(r ^ e[i]) & 255] ^ (r >>> 8);
-  return r;
+function updateCrc(i, data, length) {
+  let crcValue = i;
+  for (let i = 0; i < length; i++) crcValue = pngCrcTable[(crcValue ^ data[i]) & 255] ^ (crcValue >>> 8);
+  return crcValue;
 }
 __name(updateCrc, "updateCrc");
-function crc(i, e) {
-  return (updateCrc(crcMask, i, e) ^ crcMask) >>> 0;
+function crc(data, length) {
+  return (updateCrc(crcMask, data, length) ^ crcMask) >>> 0;
 }
 __name(crc, "crc");
-function checkCrc(i, e, t) {
-  let r = i.readUint32();
-  let a = crc(new Uint8Array(i.buffer, i.byteOffset + i.offset - e - 4, e), e);
-  if (a !== r) throw new Error(`CRC mismatch for chunk ${t}. Expected ${r}, found ${a}`);
+function checkCrc(buffer, length, chunkType) {
+  let expectedCrc = buffer.readUint32();
+  let actualCrc = crc(new Uint8Array(buffer.buffer, buffer.byteOffset + buffer.offset - length - 4, length), length);
+  if (actualCrc !== expectedCrc)
+    throw new Error(`CRC mismatch for chunk ${chunkType}. Expected ${expectedCrc}, found ${actualCrc}`);
 }
 __name(checkCrc, "checkCrc");
-function writeCrc(i, e) {
-  i.writeUint32(crc(new Uint8Array(i.buffer, i.byteOffset + i.offset - e, e), e));
+function writeCrc(buffer, length) {
+  buffer.writeUint32(crc(new Uint8Array(buffer.buffer, buffer.byteOffset + buffer.offset - length, length), length));
 }
 __name(writeCrc, "writeCrc");
-function unfilterNone(i, e, t) {
-  for (let r = 0; r < t; r++) e[r] = i[r];
+function unfilterNone(source, target, length) {
+  for (let byteIndex = 0; byteIndex < length; byteIndex++) target[byteIndex] = source[byteIndex];
 }
 __name(unfilterNone, "unfilterNone");
-function unfilterSub(i, e, t, r) {
-  let a = 0;
-  for (; a < r; a++) e[a] = i[a];
-  for (; a < t; a++) e[a] = (i[a] + e[a - r]) & 255;
+function unfilterSub(source, target, length, bytesPerPixel) {
+  let byteIndex = 0;
+  for (; byteIndex < bytesPerPixel; byteIndex++) target[byteIndex] = source[byteIndex];
+  for (; byteIndex < length; byteIndex++)
+    target[byteIndex] = (source[byteIndex] + target[byteIndex - bytesPerPixel]) & 255;
 }
 __name(unfilterSub, "unfilterSub");
-function unfilterUp(i, e, t, r) {
-  let a = 0;
-  if (t.length === 0) for (; a < r; a++) e[a] = i[a];
-  else for (; a < r; a++) e[a] = (i[a] + t[a]) & 255;
+function unfilterUp(source, target, previousLine, length) {
+  let byteIndex = 0;
+  if (previousLine.length === 0) for (; byteIndex < length; byteIndex++) target[byteIndex] = source[byteIndex];
+  else for (; byteIndex < length; byteIndex++) target[byteIndex] = (source[byteIndex] + previousLine[byteIndex]) & 255;
 }
 __name(unfilterUp, "unfilterUp");
-function unfilterAverage(i, e, t, r, a) {
-  let s = 0;
-  if (t.length === 0) {
-    for (; s < a; s++) e[s] = i[s];
-    for (; s < r; s++) e[s] = (i[s] + (e[s - a] >> 1)) & 255;
+function unfilterAverage(source, target, previousLine, length, bytesPerPixel) {
+  let byteIndex = 0;
+  if (previousLine.length === 0) {
+    for (; byteIndex < bytesPerPixel; byteIndex++) target[byteIndex] = source[byteIndex];
+    for (; byteIndex < length; byteIndex++)
+      target[byteIndex] = (source[byteIndex] + (target[byteIndex - bytesPerPixel] >> 1)) & 255;
   } else {
-    for (; s < a; s++) e[s] = (i[s] + (t[s] >> 1)) & 255;
-    for (; s < r; s++) e[s] = (i[s] + ((e[s - a] + t[s]) >> 1)) & 255;
+    for (; byteIndex < bytesPerPixel; byteIndex++)
+      target[byteIndex] = (source[byteIndex] + (previousLine[byteIndex] >> 1)) & 255;
+    for (; byteIndex < length; byteIndex++)
+      target[byteIndex] =
+        (source[byteIndex] + ((target[byteIndex - bytesPerPixel] + previousLine[byteIndex]) >> 1)) & 255;
   }
 }
 __name(unfilterAverage, "unfilterAverage");
-function unfilterPaeth(i, e, t, r, a) {
-  let s = 0;
-  if (t.length === 0) {
-    for (; s < a; s++) e[s] = i[s];
-    for (; s < r; s++) e[s] = (i[s] + e[s - a]) & 255;
+function unfilterPaeth(source, target, previousLine, length, bytesPerPixel) {
+  let byteIndex = 0;
+  if (previousLine.length === 0) {
+    for (; byteIndex < bytesPerPixel; byteIndex++) target[byteIndex] = source[byteIndex];
+    for (; byteIndex < length; byteIndex++)
+      target[byteIndex] = (source[byteIndex] + target[byteIndex - bytesPerPixel]) & 255;
   } else {
-    for (; s < a; s++) e[s] = (i[s] + t[s]) & 255;
-    for (; s < r; s++) e[s] = (i[s] + paethPredictor(e[s - a], t[s], t[s - a])) & 255;
+    for (; byteIndex < bytesPerPixel; byteIndex++)
+      target[byteIndex] = (source[byteIndex] + previousLine[byteIndex]) & 255;
+    for (; byteIndex < length; byteIndex++)
+      target[byteIndex] =
+        (source[byteIndex] +
+          paethPredictor(
+            target[byteIndex - bytesPerPixel],
+            previousLine[byteIndex],
+            previousLine[byteIndex - bytesPerPixel],
+          )) &
+        255;
   }
 }
 __name(unfilterPaeth, "unfilterPaeth");
-function paethPredictor(i, e, t) {
-  let r = i + e - t;
-  let a = Math.abs(r - i);
-  let s = Math.abs(r - e);
-  let o = Math.abs(r - t);
-  return a <= s && a <= o ? i : s <= o ? e : t;
+function paethPredictor(left, up, upLeft) {
+  let estimate = left + up - upLeft;
+  let distanceLeft = Math.abs(estimate - left);
+  let distanceUp = Math.abs(estimate - up);
+  let distanceUpLeft = Math.abs(estimate - upLeft);
+  return distanceLeft <= distanceUp && distanceLeft <= distanceUpLeft
+    ? left
+    : distanceUp <= distanceUpLeft
+      ? up
+      : upLeft;
 }
 __name(paethPredictor, "paethPredictor");
-function applyUnfilter(i, e, t, r, a, s) {
-  switch (i) {
+function applyUnfilter(filterType, source, target, previousLine, length, bytesPerPixel) {
+  switch (filterType) {
     case 0:
-      unfilterNone(e, t, a);
+      unfilterNone(source, target, length);
       break;
     case 1:
-      unfilterSub(e, t, a, s);
+      unfilterSub(source, target, length, bytesPerPixel);
       break;
     case 2:
-      unfilterUp(e, t, r, a);
+      unfilterUp(source, target, previousLine, length);
       break;
     case 3:
-      unfilterAverage(e, t, r, a, s);
+      unfilterAverage(source, target, previousLine, length, bytesPerPixel);
       break;
     case 4:
-      unfilterPaeth(e, t, r, a, s);
+      unfilterPaeth(source, target, previousLine, length, bytesPerPixel);
       break;
     default:
-      throw new Error(`Unsupported filter: ${i}`);
+      throw new Error(`Unsupported filter: ${filterType}`);
   }
 }
 __name(applyUnfilter, "applyUnfilter");

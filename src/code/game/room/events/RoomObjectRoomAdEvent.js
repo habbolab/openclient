@@ -1,6 +1,6 @@
 var RoomObjectRoomAdEvent = class RoomObjectRoomAdEvent extends RoomObjectEvent {
-  constructor(t, roomObject, imageUrl = "", clickUrl = "", o = false, d = false) {
-    super(t, roomObject, o, d);
+  constructor(type, roomObject, imageUrl = "", clickUrl = "", bubbles = false, cancelable = false) {
+    super(type, roomObject, bubbles, cancelable);
     this._imageUrl = imageUrl;
     this._clickUrl = clickUrl;
   }

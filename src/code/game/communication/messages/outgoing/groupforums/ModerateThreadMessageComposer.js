@@ -3,8 +3,8 @@ var ModerateThreadMessageComposer = class {
     __name(this, "ModerateThreadMessageComposer");
   }
   _array = [];
-  constructor(e, t, r) {
-    this._array = [e, t, r];
+  constructor(groupId, threadId, state) {
+    this._array = [groupId, threadId, state];
   }
   getMessageArray() {
     return this._array ?? [];

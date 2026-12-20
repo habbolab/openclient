@@ -2,115 +2,151 @@ var defaultQuadraticFlatness = 0.4;
 var defaultFlatnessMode = "second-euclidean";
 var subpixelOffsets = Object.freeze([-1 / 3, 0, 1 / 3]);
 var oneThird = Math.fround(1 / 3);
-function rasterizeAir32Imp1(i, e) {
-  validateSetup(e);
-  let t =
-    e.quadraticFlatness === void 0 && e.flatnessMode === void 0
-      ? air32FlattenedPathToLines(air32TransformAndFlattenImp1(i, e.matrix))
+function rasterizeAir32Imp1(i, setup) {
+  validateSetup(setup);
+  let lines =
+    setup.quadraticFlatness === void 0 && setup.flatnessMode === void 0
+      ? air32FlattenedPathToLines(air32TransformAndFlattenImp1(i, setup.matrix))
       : transformAndFlattenImp1(
           i,
-          e.matrix,
-          e.quadraticFlatness ?? defaultQuadraticFlatness,
-          e.flatnessMode ?? defaultFlatnessMode,
+          setup.matrix,
+          setup.quadraticFlatness ?? defaultQuadraticFlatness,
+          setup.flatnessMode ?? defaultFlatnessMode,
         );
-  let rowStride = e.rowStride ?? e.width * 4;
-  if (!Number.isSafeInteger(rowStride) || rowStride < e.width * 4)
+  let rowStride = setup.rowStride ?? setup.width * 4;
+  if (!Number.isSafeInteger(rowStride) || rowStride < setup.width * 4)
     throw new RangeError("rowStride is too small for BGRA8 output");
-  let a = rasterizeAir32AdfDistances(t, e);
-  let uint8Array = new Uint8Array(rowStride * e.height);
-  for (let i = 0; i < e.height; i++)
-    for (let j = 0; j < e.width; j++) {
-      let c = subpixelOffsets.map((b, _) => {
-        let u = j * 3 + _ - 1;
-        let p = u < 0 ? -1e3 : a.values[i * a.width + u];
-        return air32DistanceToMask(p, e.outsideCutoff, e.insideCutoff);
+  let distanceField = rasterizeAir32AdfDistances(lines, setup);
+  let uint8Array = new Uint8Array(rowStride * setup.height);
+  for (let i = 0; i < setup.height; i++)
+    for (let j = 0; j < setup.width; j++) {
+      let subpixelMasks = subpixelOffsets.map((b, subpixelIndex) => {
+        let sampleColumn = j * 3 + subpixelIndex - 1;
+        let distance = sampleColumn < 0 ? -1e3 : distanceField.values[i * distanceField.width + sampleColumn];
+        return air32DistanceToMask(distance, setup.outsideCutoff, setup.insideCutoff);
       });
-      let f = e.useColorReduction === false ? c : reduceAir32LcdColor(c[0], c[1], c[2], e.colorReductionAmount ?? 0.5);
-      let l = i * rowStride + j * 4;
-      uint8Array[l] = f[2];
-      uint8Array[l + 1] = f[1];
-      uint8Array[l + 2] = f[0];
-      uint8Array[l + 3] = f[0] || f[1] || f[2] ? 255 : 0;
+      let channels =
+        setup.useColorReduction === false
+          ? subpixelMasks
+          : reduceAir32LcdColor(
+              subpixelMasks[0],
+              subpixelMasks[1],
+              subpixelMasks[2],
+              setup.colorReductionAmount ?? 0.5,
+            );
+      let pixelOffset = i * rowStride + j * 4;
+      uint8Array[pixelOffset] = channels[2];
+      uint8Array[pixelOffset + 1] = channels[1];
+      uint8Array[pixelOffset + 2] = channels[0];
+      uint8Array[pixelOffset + 3] = channels[0] || channels[1] || channels[2] ? 255 : 0;
     }
-  return { width: e.width, height: e.height, rowStride, pixels: uint8Array, lines: t, distances: a.values };
+  return {
+    width: setup.width,
+    height: setup.height,
+    rowStride,
+    pixels: uint8Array,
+    lines,
+    distances: distanceField.values,
+  };
 }
 __name(rasterizeAir32Imp1, "rasterizeAir32Imp1");
-function transformAndFlattenImp1(i, e, t = defaultQuadraticFlatness, r = "perpendicular") {
-  if (!i || !Array.isArray(i.commands)) throw new TypeError("imp1.commands must be an array");
-  if (!Array.isArray(e) || e.length < 6 || e.slice(0, 6).some((p) => !Number.isFinite(p)))
+function transformAndFlattenImp1(
+  imp1,
+  matrix,
+  quadraticFlatness = defaultQuadraticFlatness,
+  flatnessMode = "perpendicular",
+) {
+  if (!imp1 || !Array.isArray(imp1.commands)) throw new TypeError("imp1.commands must be an array");
+  if (!Array.isArray(matrix) || matrix.length < 6 || matrix.slice(0, 6).some((value) => !Number.isFinite(value)))
     throw new TypeError("matrix must contain six finite affine values");
-  if (!Number.isFinite(t) || t <= 0) throw new RangeError("quadratic tolerance must be positive");
-  if (!["perpendicular", "second-euclidean", "second-max", "second-manhattan"].includes(r))
+  if (!Number.isFinite(quadraticFlatness) || quadraticFlatness <= 0)
+    throw new RangeError("quadratic tolerance must be positive");
+  if (!["perpendicular", "second-euclidean", "second-max", "second-manhattan"].includes(flatnessMode))
     throw new RangeError("unsupported quadratic flatness mode");
-  let [a, s, o, d, c, f] = e;
+  let [xScale, xShear, translateX, yShear, yScale, translateY] = matrix;
   let fround = Math.fround;
-  let b = __name(
-    (p, m) => ({
-      x: fround(fround(fround(a * p) + fround(s * m)) + o),
-      y: fround(fround(fround(d * p) + fround(c * m)) + f),
+  let transformPoint = __name(
+    (x, y) => ({
+      x: fround(fround(fround(xScale * x) + fround(xShear * y)) + translateX),
+      y: fround(fround(fround(yShear * x) + fround(yScale * y)) + translateY),
     }),
     "transform",
   );
-  let _ = [];
-  let u = null;
-  for (let p of i.commands) {
-    let m = b(p.x, p.y);
-    if (p.opcode === 0) u = m;
-    else if (p.opcode === 1) {
-      if (!u) throw new Error("IMP1 line occurs before a move");
-      _.push({ from: u, to: m });
-      u = m;
-    } else if (p.opcode === 2) {
-      if (!u) throw new Error("IMP1 quadratic occurs before a move");
-      let v = b(p.controlX, p.controlY);
-      flattenQuadratic(_, u, v, m, t, r, 0);
-      u = m;
-    } else throw new Error(`unsupported IMP1 opcode ${p.opcode}`);
+  let lines = [];
+  let currentPoint = null;
+  for (let command of imp1.commands) {
+    let point = transformPoint(command.x, command.y);
+    if (command.opcode === 0) currentPoint = point;
+    else if (command.opcode === 1) {
+      if (!currentPoint) throw new Error("IMP1 line occurs before a move");
+      lines.push({ from: currentPoint, to: point });
+      currentPoint = point;
+    } else if (command.opcode === 2) {
+      if (!currentPoint) throw new Error("IMP1 quadratic occurs before a move");
+      let controlPoint = transformPoint(command.controlX, command.controlY);
+      flattenQuadratic(lines, currentPoint, controlPoint, point, quadraticFlatness, flatnessMode, 0);
+      currentPoint = point;
+    } else throw new Error(`unsupported IMP1 opcode ${command.opcode}`);
   }
-  return _;
+  return lines;
 }
 __name(transformAndFlattenImp1, "transformAndFlattenImp1");
-function flattenQuadratic(i, e, t, r, a, s, o) {
-  if (o >= 16 || quadraticFlatness(e, t, r, s) <= a) {
-    i.push({ from: e, to: r });
+function flattenQuadratic(lines, start, control, end, tolerance, flatnessMode, depth) {
+  if (depth >= 16 || quadraticFlatness(start, control, end, flatnessMode) <= tolerance) {
+    lines.push({ from: start, to: end });
     return;
   }
-  let d = midpoint(e, t);
-  let c = midpoint(t, r);
-  let f = midpoint(d, c);
-  flattenQuadratic(i, e, d, f, a, s, o + 1);
-  flattenQuadratic(i, f, c, r, a, s, o + 1);
+  let firstMidpoint = midpoint(start, control);
+  let secondMidpoint = midpoint(control, end);
+  let splitPoint = midpoint(firstMidpoint, secondMidpoint);
+  flattenQuadratic(lines, start, firstMidpoint, splitPoint, tolerance, flatnessMode, depth + 1);
+  flattenQuadratic(lines, splitPoint, secondMidpoint, end, tolerance, flatnessMode, depth + 1);
 }
 __name(flattenQuadratic, "flattenQuadratic");
-function quadraticFlatness(i, e, t, r) {
-  if (r === "perpendicular") return Math.sqrt(pointLineSquaredDistance(e.x, e.y, i, t));
-  let a = i.x - 2 * e.x + t.x;
-  let s = i.y - 2 * e.y + t.y;
-  return r === "second-euclidean"
-    ? Math.hypot(a, s)
-    : r === "second-max"
-      ? Math.max(Math.abs(a), Math.abs(s))
-      : Math.abs(a) + Math.abs(s);
+function quadraticFlatness(start, control, end, flatnessMode) {
+  if (flatnessMode === "perpendicular") return Math.sqrt(pointLineSquaredDistance(control.x, control.y, start, end));
+  let secondDeltaX = start.x - 2 * control.x + end.x;
+  let secondDeltaY = start.y - 2 * control.y + end.y;
+  return flatnessMode === "second-euclidean"
+    ? Math.hypot(secondDeltaX, secondDeltaY)
+    : flatnessMode === "second-max"
+      ? Math.max(Math.abs(secondDeltaX), Math.abs(secondDeltaY))
+      : Math.abs(secondDeltaX) + Math.abs(secondDeltaY);
 }
 __name(quadraticFlatness, "quadraticFlatness");
-function midpoint(i, e) {
-  return { x: Math.fround(Math.fround(i.x + e.x) * 0.5), y: Math.fround(Math.fround(i.y + e.y) * 0.5) };
+function midpoint(first, second) {
+  return {
+    x: Math.fround(Math.fround(first.x + second.x) * 0.5),
+    y: Math.fround(Math.fround(first.y + second.y) * 0.5),
+  };
 }
 __name(midpoint, "midpoint");
-function pointLineSquaredDistance(i, e, t, r) {
-  let a = r.x - t.x;
-  let s = r.y - t.y;
-  let o = a * a + s * s;
-  let d = o === 0 ? 0 : Math.max(0, Math.min(1, ((i - t.x) * a + (e - t.y) * s) / o));
-  let c = t.x + d * a;
-  let f = t.y + d * s;
-  return (i - c) ** 2 + (e - f) ** 2;
+function pointLineSquaredDistance(pointX, pointY, lineStart, lineEnd) {
+  let lineDx = lineEnd.x - lineStart.x;
+  let lineDy = lineEnd.y - lineStart.y;
+  let lineLengthSquared = lineDx * lineDx + lineDy * lineDy;
+  let projection =
+    lineLengthSquared === 0
+      ? 0
+      : Math.max(
+          0,
+          Math.min(1, ((pointX - lineStart.x) * lineDx + (pointY - lineStart.y) * lineDy) / lineLengthSquared),
+        );
+  let closestX = lineStart.x + projection * lineDx;
+  let closestY = lineStart.y + projection * lineDy;
+  return (pointX - closestX) ** 2 + (pointY - closestY) ** 2;
 }
 __name(pointLineSquaredDistance, "pointLineSquaredDistance");
-function validateSetup(i) {
-  if (!i || !Number.isSafeInteger(i.width) || i.width < 1 || !Number.isSafeInteger(i.height) || i.height < 1)
+function validateSetup(setup) {
+  if (
+    !setup ||
+    !Number.isSafeInteger(setup.width) ||
+    setup.width < 1 ||
+    !Number.isSafeInteger(setup.height) ||
+    setup.height < 1
+  )
     throw new TypeError("setup must contain positive integer width and height");
-  for (let e of ["outsideCutoff", "insideCutoff"])
-    if (!Number.isFinite(i[e])) throw new TypeError(`setup.${e} must be finite`);
+  for (let cutoffName of ["outsideCutoff", "insideCutoff"])
+    if (!Number.isFinite(setup[cutoffName])) throw new TypeError(`setup.${cutoffName} must be finite`);
 }
 __name(validateSetup, "validateSetup");

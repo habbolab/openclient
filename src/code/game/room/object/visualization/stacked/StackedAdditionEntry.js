@@ -1,8 +1,8 @@
 var StackedAdditionEntry = class {
-  constructor(addition, layer, r = 0, configId = 0, variableId = "", stackOrder = 0) {
+  constructor(addition, layer, createdAt = 0, configId = 0, variableId = "", stackOrder = 0) {
     this.addition = addition;
     this.layer = layer;
-    this.createdAt = r;
+    this.createdAt = createdAt;
     this.configId = configId;
     this.variableId = variableId;
     this.stackOrder = stackOrder;
@@ -17,9 +17,9 @@ var StackedAdditionEntry = class {
   contributesToLayout = true;
   _initialized = false;
   _targetY = 0;
-  setTarget(targetY, t) {
+  setTarget(targetY, currentTime) {
     if (!this._initialized) {
-      this.y.snapTo(targetY, t);
+      this.y.snapTo(targetY, currentTime);
       this._targetY = targetY;
       this._initialized = true;
       return true;
@@ -27,17 +27,17 @@ var StackedAdditionEntry = class {
     if (this._targetY === targetY) return false;
     let value = this.y.value;
     this._targetY = targetY;
-    this.y.setTarget(targetY, t);
+    this.y.setTarget(targetY, currentTime);
     return this.y.value !== value;
   }
-  needsAnimationTick(e) {
-    return this._initialized && this.y.needsUpdate(e, 1);
+  needsAnimationTick(currentTime) {
+    return this._initialized && this.y.needsUpdate(currentTime, 1);
   }
-  freezePosition(e) {
-    let t = this.y.update(e);
-    this.y.snapTo(this.y.value, e);
+  freezePosition(currentTime) {
+    let changed = this.y.update(currentTime);
+    this.y.snapTo(this.y.value, currentTime);
     this._targetY = this.y.value;
-    return t;
+    return changed;
   }
   dispose() {
     if (this.addition != null) {

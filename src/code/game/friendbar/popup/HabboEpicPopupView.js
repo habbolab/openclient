@@ -3,8 +3,8 @@ var HabboEpicPopupView = class extends AbstractView {
     __name(this, "HabboEpicPopupView");
   }
   _activeFrame = null;
-  constructor(e, t, assetLibraryCollection) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags, assetLibraryCollection) {
+    super(context, flags, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
@@ -20,25 +20,25 @@ var HabboEpicPopupView = class extends AbstractView {
   }
   initComponent() {
     this._communicationManager?.addHabboConnectionMessageEvent(
-      new EpicPopupMessageEvent((e) => {
-        this.onEpicPopupMessageEvent(e);
+      new EpicPopupMessageEvent((event) => {
+        this.onEpicPopupMessageEvent(event);
       }),
     );
   }
-  showPopup(e) {
+  showPopup(imageUri) {
     this._activeFrame?.dispose();
     let content = this.assets.getAssetByName("epic_popup_frame_xml")?.content;
-    let r = content != null ? this._windowManager?.buildFromXML(content) : null;
-    if (r == null) return;
-    let childByName = r.findChildByName("content_static_bitmap");
+    let frame = content != null ? this._windowManager?.buildFromXML(content) : null;
+    if (frame == null) return;
+    let childByName = frame.findChildByName("content_static_bitmap");
     if (childByName != null) {
-      childByName.assetUri = e;
+      childByName.assetUri = imageUri;
     }
-    r.procedure = (s, o) => {
-      this.windowProc(s, o);
+    frame.procedure = (windowEvent, windowModel) => {
+      this.windowProc(windowEvent, windowModel);
     };
-    r.center();
-    this._activeFrame = r;
+    frame.center();
+    this._activeFrame = frame;
   }
   onEpicPopupMessageEvent(epicPopupMessageEvent) {
     this.showPopup(epicPopupMessageEvent.getParser().imageUri);

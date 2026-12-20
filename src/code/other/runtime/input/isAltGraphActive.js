@@ -126,7 +126,7 @@ var keyCodesByCode = new globalThis.Map([
   ["ArrowRight", 39],
   ["ArrowUp", 38],
 ]);
-function isAltGraphActive(i) {
-  return i.getModifierState?.("AltGraph") === true;
+function isAltGraphActive(event) {
+  return event.getModifierState?.("AltGraph") === true;
 }
 __name(isAltGraphActive, "isAltGraphActive");

@@ -10,8 +10,8 @@ var HideDiscussionMessage = class {
   static {
     __name(this, "HideDiscussionMessage");
   }
-  onClick = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onClick = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this._popup.dispose();
       this._main.connection?.send(
         new ModerateMessageMessageComposer(

@@ -35,9 +35,9 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
   get updateId() {
     return this._updateId;
   }
-  createSprites(e) {
-    for (; this._sprites.length > e;) this._sprites.pop()?.dispose();
-    for (; this._sprites.length < e;) this._sprites.push(new RoomObjectSprite());
+  createSprites(count) {
+    for (; this._sprites.length > count;) this._sprites.pop()?.dispose();
+    for (; this._sprites.length < count;) this._sprites.push(new RoomObjectSprite());
   }
   clearSprites() {
     for (; this._sprites.length > 0;) this._sprites.pop()?.dispose();
@@ -45,12 +45,12 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
   addSprite() {
     return this.addSpriteAt(this._sprites.length);
   }
-  addSpriteAt(e) {
+  addSpriteAt(index) {
     let roomObjectSprite = new RoomObjectSprite();
-    if (e >= this._sprites.length) {
+    if (index >= this._sprites.length) {
       this._sprites.push(roomObjectSprite);
     } else {
-      this._sprites.splice(Math.max(0, e), 0, roomObjectSprite);
+      this._sprites.splice(Math.max(0, index), 0, roomObjectSprite);
     }
     return roomObjectSprite;
   }
@@ -62,8 +62,8 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
   get spriteCount() {
     return this._sprites.length;
   }
-  getSprite(e) {
-    return e >= 0 && e < this._sprites.length ? (this._sprites[e] ?? null) : null;
+  getSprite(index) {
+    return index >= 0 && index < this._sprites.length ? (this._sprites[index] ?? null) : null;
   }
   getSpriteList() {
     return null;
@@ -89,10 +89,10 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
   get image() {
     return this.getImage(0, -1);
   }
-  getImage(e, t) {
+  getImage(fillColor, t) {
     let flashRectangle = new FlashRectangle();
-    let a = [];
-    let s = false;
+    let spriteImages = [];
+    let hasBounds = false;
     for (let i = 0; i < this.spriteCount; i++) {
       let sprite = this.getSprite(i);
       if (sprite == null || !sprite.visible) continue;
@@ -103,13 +103,13 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
       let p = sprite.offsetY - spriteImageData.filterPaddingY;
       let m = u + bitmapData.width;
       let v = p + bitmapData.height;
-      a.push(spriteImageData);
-      if (!s) {
+      spriteImages.push(spriteImageData);
+      if (!hasBounds) {
         flashRectangle.left = u;
         flashRectangle.top = p;
         flashRectangle.right = m;
         flashRectangle.bottom = v;
-        s = true;
+        hasBounds = true;
         continue;
       }
       if (u < flashRectangle.left) {
@@ -125,24 +125,24 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
         flashRectangle.bottom = v;
       }
     }
-    if (!s || flashRectangle.width * flashRectangle.height === 0) return null;
-    if (a.length > 1) {
-      a.sort((f, l) => f.sourceSprite.relativeDepth - l.sourceSprite.relativeDepth);
-      a.reverse();
+    if (!hasBounds || flashRectangle.width * flashRectangle.height === 0) return null;
+    if (spriteImages.length > 1) {
+      spriteImages.sort((f, l) => f.sourceSprite.relativeDepth - l.sourceSprite.relativeDepth);
+      spriteImages.reverse();
     }
-    let o;
+    let canvas;
     try {
-      o = new BitmapData(flashRectangle.width, flashRectangle.height, true, e);
+      canvas = new BitmapData(flashRectangle.width, flashRectangle.height, true, fillColor);
     } catch {
       return new BitmapData(1, 1, true, 0);
     }
     let flashMatrix = new FlashMatrix();
     let colorTransform = new ColorTransform();
-    for (let f of a)
+    for (let spriteImageData of spriteImages)
       try {
-        let sourceSprite = f.sourceSprite;
-        let b = f.bitmapData;
-        if (b == null) continue;
+        let sourceSprite = spriteImageData.sourceSprite;
+        let spriteBitmap = spriteImageData.bitmapData;
+        if (spriteBitmap == null) continue;
         let color = sourceSprite.color;
         let u = color >> 16;
         let p = (color >> 8) & 255;
@@ -152,10 +152,12 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
           colorTransform.redMultiplier = this.normalizeColourComponent(u);
           colorTransform.greenMultiplier = this.normalizeColourComponent(p);
           colorTransform.blueMultiplier = this.normalizeColourComponent(m);
-          colorTransform.alphaMultiplier = f.alphaApplied ? 1 : this.normalizeColourComponent(sourceSprite.alpha);
+          colorTransform.alphaMultiplier = spriteImageData.alphaApplied
+            ? 1
+            : this.normalizeColourComponent(sourceSprite.alpha);
           v = colorTransform;
         } else {
-          if (sourceSprite.alpha < 255 && !f.alphaApplied) {
+          if (sourceSprite.alpha < 255 && !spriteImageData.alphaApplied) {
             colorTransform.redMultiplier = 1;
             colorTransform.greenMultiplier = 1;
             colorTransform.blueMultiplier = 1;
@@ -163,8 +165,8 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
             v = colorTransform;
           }
         }
-        if (e === 0 && sourceSprite.blendMode === BlendMode.ADD) {
-          b = this.convertAdditiveBitmap(b);
+        if (fillColor === 0 && sourceSprite.blendMode === BlendMode.ADD) {
+          spriteBitmap = this.convertAdditiveBitmap(spriteBitmap);
         }
         flashMatrix.identity();
         if (sourceSprite.flipH) {
@@ -176,29 +178,29 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
           flashMatrix.translate(0, sourceSprite.height);
         }
         flashMatrix.translate(
-          sourceSprite.offsetX - f.filterPaddingX - flashRectangle.left,
-          sourceSprite.offsetY - f.filterPaddingY - flashRectangle.top,
+          sourceSprite.offsetX - spriteImageData.filterPaddingX - flashRectangle.left,
+          sourceSprite.offsetY - spriteImageData.filterPaddingY - flashRectangle.top,
         );
-        o.draw(b, flashMatrix, v, sourceSprite.blendMode, null, false);
+        canvas.draw(spriteBitmap, flashMatrix, v, sourceSprite.blendMode, null, false);
       } catch {
         continue;
       }
-    return o;
+    return canvas;
   }
   get boundingRectangle() {
     let flashRectangle = new FlashRectangle();
-    let t = false;
+    let hasBounds = false;
     for (let i = 0; i < this.spriteCount; i++) {
       let sprite = this.getSprite(i);
       if (sprite == null || !sprite.visible || (sprite.asset == null && sprite.nativeTexture == null)) continue;
       let offsetX = sprite.offsetX;
       let offsetY = sprite.offsetY;
-      if (!t) {
+      if (!hasBounds) {
         flashRectangle.left = offsetX;
         flashRectangle.top = offsetY;
         flashRectangle.right = offsetX + sprite.width;
         flashRectangle.bottom = offsetY + sprite.height;
-        t = true;
+        hasBounds = true;
         continue;
       }
       if (offsetX < flashRectangle.left) {
@@ -216,154 +218,176 @@ var RoomObjectSpriteVisualization = class RoomObjectSpriteVisualization {
     }
     return flashRectangle;
   }
-  normalizeColourComponent(e) {
-    return Math.max(0, Math.min(255, e)) / 255;
+  normalizeColourComponent(component) {
+    return Math.max(0, Math.min(255, component)) / 255;
   }
-  getSpriteImageData(e) {
-    let t = this.resolveSpriteAsset(e);
-    if (t == null) return null;
-    let supportedFilters = this.getSupportedFilters(e.filters);
+  getSpriteImageData(sprite) {
+    let spriteBitmap = this.resolveSpriteAsset(sprite);
+    if (spriteBitmap == null) return null;
+    let supportedFilters = this.getSupportedFilters(sprite.filters);
     if (supportedFilters.length === 0)
-      return { sourceSprite: e, bitmapData: t, filterPaddingX: 0, filterPaddingY: 0, alphaApplied: false };
-    let a = this.renderFilteredBitmap(t, e.filters);
-    if (a != null)
       return {
-        sourceSprite: e,
-        bitmapData: a.bitmapData,
-        filterPaddingX: a.filterPaddingX,
-        filterPaddingY: a.filterPaddingY,
+        sourceSprite: sprite,
+        bitmapData: spriteBitmap,
+        filterPaddingX: 0,
+        filterPaddingY: 0,
+        alphaApplied: false,
+      };
+    let filtered = this.renderFilteredBitmap(spriteBitmap, sprite.filters);
+    if (filtered != null)
+      return {
+        sourceSprite: sprite,
+        bitmapData: filtered.bitmapData,
+        filterPaddingX: filtered.filterPaddingX,
+        filterPaddingY: filtered.filterPaddingY,
         alphaApplied: false,
       };
     let { filterPaddingX: filterPadding, filterPaddingY: filterPadding2 } = this.getFilterPadding(supportedFilters);
-    let d;
+    let paddedBitmap;
     try {
-      d = new BitmapData(t.width + filterPadding * 2, t.height + filterPadding2 * 2, true, 0);
+      paddedBitmap = new BitmapData(
+        spriteBitmap.width + filterPadding * 2,
+        spriteBitmap.height + filterPadding2 * 2,
+        true,
+        0,
+      );
     } catch {
-      return { sourceSprite: e, bitmapData: t, filterPaddingX: 0, filterPaddingY: 0, alphaApplied: false };
+      return {
+        sourceSprite: sprite,
+        bitmapData: spriteBitmap,
+        filterPaddingX: 0,
+        filterPaddingY: 0,
+        alphaApplied: false,
+      };
     }
     let flashMatrix = new FlashMatrix();
     flashMatrix.translate(filterPadding, filterPadding2);
-    d.draw(t, flashMatrix);
-    for (let f of supportedFilters) d.applyFilter(d, d.rect, RoomObjectSpriteVisualization.FILTER_ORIGIN, f);
+    paddedBitmap.draw(spriteBitmap, flashMatrix);
+    for (let filter of supportedFilters)
+      paddedBitmap.applyFilter(paddedBitmap, paddedBitmap.rect, RoomObjectSpriteVisualization.FILTER_ORIGIN, filter);
     return {
-      sourceSprite: e,
-      bitmapData: d,
+      sourceSprite: sprite,
+      bitmapData: paddedBitmap,
       filterPaddingX: filterPadding,
       filterPaddingY: filterPadding2,
       alphaApplied: false,
     };
   }
-  resolveSpriteAsset(e) {
-    let asset = e.asset;
+  resolveSpriteAsset(sprite) {
+    let asset = sprite.asset;
     if (asset != null) return asset;
-    let assetName = e.assetName;
+    let assetName = sprite.assetName;
     if (assetName !== "") {
       let content = (this._assetCollection?.getAsset(assetName) ?? null)?.asset?.content;
       if (content != null) {
-        e.asset = content;
+        sprite.asset = content;
         return content;
       }
     }
-    let libraryAssetName = e.libraryAssetName;
+    let libraryAssetName = sprite.libraryAssetName;
     if (libraryAssetName !== "") {
       let content = this._assetCollection?.assetLibrary?.getAssetByName(libraryAssetName)?.content;
       if (content != null) {
-        e.asset = content;
+        sprite.asset = content;
         return content;
       }
     }
-    let s = this.extractTextureBitmap(e.nativeTexture);
-    if (s != null) {
-      e.asset = s;
+    let bitmap = this.extractTextureBitmap(sprite.nativeTexture);
+    if (bitmap != null) {
+      sprite.asset = bitmap;
     }
-    return s;
+    return bitmap;
   }
-  getSupportedFilters(e) {
-    if (e == null || e.length === 0) return [];
-    let t = [];
-    for (let r of e)
-      if (r instanceof FlashColorMatrixFilter || r instanceof GlowFilter) {
-        t.push(r);
+  getSupportedFilters(filters) {
+    if (filters == null || filters.length === 0) return [];
+    let supported = [];
+    for (let filter of filters)
+      if (filter instanceof FlashColorMatrixFilter || filter instanceof GlowFilter) {
+        supported.push(filter);
       }
-    return t;
+    return supported;
   }
-  renderFilteredBitmap(e, t) {
-    if (t == null || t.length === 0) return null;
-    let r = renderFilteredCanvas(e.texture, t, 1);
-    if (r == null) return null;
-    let context = r.getContext("2d");
+  renderFilteredBitmap(bitmap, filters) {
+    if (filters == null || filters.length === 0) return null;
+    let canvas = renderFilteredCanvas(bitmap.texture, filters, 1);
+    if (canvas == null) return null;
+    let context = canvas.getContext("2d");
     if (context == null || !("getImageData" in context)) return null;
-    let s = Math.max(1, Math.round(r.width || e.width));
-    let o = Math.max(1, Math.round(r.height || e.height));
-    let imageData = context.getImageData(0, 0, s, o);
-    let c = BitmapData.fromRgbaBytes(s, o, imageData.data);
-    let f = Math.max(0, Math.round((s - e.width) / 2));
-    let l = Math.max(0, Math.round((o - e.height) / 2));
-    return { bitmapData: c, filterPaddingX: f, filterPaddingY: l };
+    let width = Math.max(1, Math.round(canvas.width || bitmap.width));
+    let height = Math.max(1, Math.round(canvas.height || bitmap.height));
+    let imageData = context.getImageData(0, 0, width, height);
+    let filteredBitmap = BitmapData.fromRgbaBytes(width, height, imageData.data);
+    let paddingX = Math.max(0, Math.round((width - bitmap.width) / 2));
+    let paddingY = Math.max(0, Math.round((height - bitmap.height) / 2));
+    return { bitmapData: filteredBitmap, filterPaddingX: paddingX, filterPaddingY: paddingY };
   }
-  getFilterPadding(e) {
-    let t = 0;
-    let r = 0;
-    for (let a of e) {
-      if (!(a instanceof GlowFilter)) continue;
-      let s = Math.max(1, a.quality);
-      let o = Math.max(1, a.strength);
-      t = Math.max(t, Math.ceil(a.blurX + s + o));
-      r = Math.max(r, Math.ceil(a.blurY + s + o));
+  getFilterPadding(filters) {
+    let paddingX = 0;
+    let paddingY = 0;
+    for (let filter of filters) {
+      if (!(filter instanceof GlowFilter)) continue;
+      let quality = Math.max(1, filter.quality);
+      let strength = Math.max(1, filter.strength);
+      paddingX = Math.max(paddingX, Math.ceil(filter.blurX + quality + strength));
+      paddingY = Math.max(paddingY, Math.ceil(filter.blurY + quality + strength));
     }
-    return { filterPaddingX: t, filterPaddingY: r };
+    return { filterPaddingX: paddingX, filterPaddingY: paddingY };
   }
-  extractTextureBitmap(e) {
-    if (e == null) return null;
+  extractTextureBitmap(texture) {
+    if (texture == null) return null;
     let applicationRenderer = getApplicationRenderer();
-    let r = applicationRenderer
+    let canvas = applicationRenderer
       ? extractRendererCanvas(applicationRenderer, {
-          target: e,
+          target: texture,
           resolution: 1,
           antialias: false,
           clearColor: "#00000000",
         })
       : null;
-    if (r != null) {
-      let context = r.getContext("2d");
+    if (canvas != null) {
+      let context = canvas.getContext("2d");
       if (context != null && "getImageData" in context) {
-        let o = Math.max(1, Math.round(e.width));
-        let d = Math.max(1, Math.round(e.height));
-        let imageData = context.getImageData(0, 0, o, d);
-        return BitmapData.fromRgbaBytes(o, d, imageData.data);
+        let width = Math.max(1, Math.round(texture.width));
+        let height = Math.max(1, Math.round(texture.height));
+        let imageData = context.getImageData(0, 0, width, height);
+        return BitmapData.fromRgbaBytes(width, height, imageData.data);
       }
     }
-    let pixels = extractTexturePixels(e)?.pixels ?? null;
+    let pixels = extractTexturePixels(texture)?.pixels ?? null;
     return pixels == null
       ? null
-      : BitmapData.fromRgbaBytes(Math.max(1, Math.round(e.width)), Math.max(1, Math.round(e.height)), pixels);
+      : BitmapData.fromRgbaBytes(
+          Math.max(1, Math.round(texture.width)),
+          Math.max(1, Math.round(texture.height)),
+          pixels,
+        );
   }
-  convertAdditiveBitmap(e) {
+  convertAdditiveBitmap(source) {
     try {
-      let bitmapData = new BitmapData(e.width, e.height, true);
-      let vector = e.getVector(e.rect);
+      let bitmapData = new BitmapData(source.width, source.height, true);
+      let vector = source.getVector(source.rect);
       for (let i = 0; i < vector.length; i++) {
-        let s = vector[i] ?? 0;
-        let o = (s >>> 24) & 255;
-        let d = (s >>> 16) & 255;
-        let c = (s >>> 8) & 255;
-        let f = s & 255;
-        let l = (d << 16) | (c << 8) | f;
-        let b = ColorConverter.rgbToHSL(l);
-        let _ = b & 255;
-        if (_ <= 128) {
-          let u = (b >> 16) & 255;
-          let p = (b >> 8) & 255;
-          o *= _ / 128;
-          _ = 128;
-          b = (u << 16) + (p << 8) + _;
-          l = ColorConverter.hslToRGB(b);
-          d = (l >>> 16) & 255;
-          c = (l >>> 8) & 255;
-          f = l & 255;
-          s = (((o & 255) << 24) | (d << 16) | (c << 8) | f) >>> 0;
+        let pixel = vector[i] ?? 0;
+        let alpha = (pixel >>> 24) & 255;
+        let red = (pixel >>> 16) & 255;
+        let green = (pixel >>> 8) & 255;
+        let blue = pixel & 255;
+        let rgb = (red << 16) | (green << 8) | blue;
+        let hsl = ColorConverter.rgbToHSL(rgb);
+        let lightness = hsl & 255;
+        if (lightness <= 128) {
+          let hue = (hsl >> 16) & 255;
+          let saturation = (hsl >> 8) & 255;
+          alpha *= lightness / 128;
+          lightness = 128;
+          hsl = (hue << 16) + (saturation << 8) + lightness;
+          rgb = ColorConverter.hslToRGB(hsl);
+          red = (rgb >>> 16) & 255;
+          green = (rgb >>> 8) & 255;
+          blue = rgb & 255;
+          pixel = (((alpha & 255) << 24) | (red << 16) | (green << 8) | blue) >>> 0;
         }
-        vector[i] = s >>> 0;
+        vector[i] = pixel >>> 0;
       }
       bitmapData.setVector(bitmapData.rect, vector);
       return bitmapData;

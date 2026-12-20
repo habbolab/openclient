@@ -3,14 +3,16 @@ var AnimationData = class {
     __name(this, "AnimationData");
   }
   _actions = new Map();
-  parse(e) {
-    if (e == null) return false;
-    for (let t of getXmlChildren(e, "action")) this._actions.set(getXmlAttribute(t, "id"), new AnimationAction(t));
+  parse(xml) {
+    if (xml == null) return false;
+    for (let actionXml of getXmlChildren(xml, "action"))
+      this._actions.set(getXmlAttribute(actionXml, "id"), new AnimationAction(actionXml));
     return true;
   }
-  appendXML(e) {
-    if (e == null) return false;
-    for (let t of getXmlChildren(e, "action")) this._actions.set(getXmlAttribute(t, "id"), new AnimationAction(t));
+  appendXML(xml) {
+    if (xml == null) return false;
+    for (let actionXml of getXmlChildren(xml, "action"))
+      this._actions.set(getXmlAttribute(actionXml, "id"), new AnimationAction(actionXml));
     return true;
   }
   getAction(actionDefinition) {

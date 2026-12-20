@@ -4,8 +4,8 @@ var AlignCenterWrapperPreset = class extends WiredUIPreset {
   }
   _window;
   _wrappedPreset;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
   setupPreset(wrappedPreset) {
     this._window = this._presetManager.createLayout("container_view");
@@ -15,18 +15,18 @@ var AlignCenterWrapperPreset = class extends WiredUIPreset {
   get window() {
     return this._window;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._window.width = e;
-    let t;
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._window.width = width;
+    let wrappedWidth;
     if (this._wrappedPreset.hasStaticWidth()) {
       this._wrappedPreset.resizeToWidth(this._wrappedPreset.staticWidth);
-      t = this._wrappedPreset.staticWidth;
+      wrappedWidth = this._wrappedPreset.staticWidth;
     } else {
-      this._wrappedPreset.resizeToWidth(e);
-      t = this._wrappedPreset.window.width;
+      this._wrappedPreset.resizeToWidth(width);
+      wrappedWidth = this._wrappedPreset.window.width;
     }
-    this._wrappedPreset.window.x = Math.max(0, e / 2 - t / 2);
+    this._wrappedPreset.window.x = Math.max(0, width / 2 - wrappedWidth / 2);
     this._window.height = this._wrappedPreset.window.height;
   }
   get childPresets() {

@@ -12,12 +12,12 @@ var WiredChestController = class WiredChestController extends Component {
   _requestedChestId = 0;
   _activeChestId = 0;
   _messageEvents;
-  constructor(roomEvents, r, t = 0, assetLibraryCollection = null) {
-    super(r, t, assetLibraryCollection);
+  constructor(roomEvents, context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
     this._roomEvents = roomEvents;
     this._status = WiredChestController.STATUS_CLOSED;
     this._messageEvents = [new OpenChestMessageEvent((event) => this.onOpenChest(event))];
-    for (let s of this._messageEvents) this.addMessageEvent(s);
+    for (let messageEvent of this._messageEvents) this.addMessageEvent(messageEvent);
     this._subControllers = [new FurniChestSubController(this), new CoinChestSubController(this)];
   }
   get dependencies() {
@@ -32,8 +32,8 @@ var WiredChestController = class WiredChestController extends Component {
       new ComponentDependency(new IIDSessionDataManager(), (sessionDataManager) => {
         this._sessionDataManager = sessionDataManager;
       }),
-      new ComponentDependency(new IIDHabboWindowManager(), (e) => {
-        this.setWindowManager(e);
+      new ComponentDependency(new IIDHabboWindowManager(), (windowManager) => {
+        this.setWindowManager(windowManager);
       }),
       new ComponentDependency(new IIDHabboLocalizationManager(), (localizationManager) => {
         this._localizationManager = localizationManager;
@@ -48,19 +48,25 @@ var WiredChestController = class WiredChestController extends Component {
         },
         false,
         [
-          { type: RoomEngineEvent.ROOM_DISPOSED, callback: __name((e) => this.roomEventHandler(e), "callback") },
+          {
+            type: RoomEngineEvent.ROOM_DISPOSED,
+            callback: __name((event) => this.roomEventHandler(event), "callback"),
+          },
           {
             type: RoomEngineObjectEvent.REMOVED,
-            callback: __name((e) => this.roomObjectRemovedHandler(e), "callback"),
+            callback: __name((event) => this.roomObjectRemovedHandler(event), "callback"),
           },
           {
             type: RoomEngineObjectEvent.UPDATED,
-            callback: __name((e) => this.roomObjectUpdatedHandler(e), "callback"),
+            callback: __name((event) => this.roomObjectUpdatedHandler(event), "callback"),
           },
         ],
       ),
       new ComponentDependency(new IIDHabboRoomSessionManager(), null, false, [
-        { type: RoomSessionEvent.STARTED, callback: __name((e) => this.roomSessionEventHandler(e), "callback") },
+        {
+          type: RoomSessionEvent.STARTED,
+          callback: __name((event) => this.roomSessionEventHandler(event), "callback"),
+        },
       ]),
     ]);
   }
@@ -71,9 +77,9 @@ var WiredChestController = class WiredChestController extends Component {
     }
   }
   onOpenChest(openChestMessageEvent) {
-    let r = ClassUtils.getParserAs(openChestMessageEvent, OpenChestMessageParser);
-    if (r != null) {
-      this.open(r.chestId);
+    let parser = ClassUtils.getParserAs(openChestMessageEvent, OpenChestMessageParser);
+    if (parser != null) {
+      this.open(parser.chestId);
     }
   }
   open(requestedChestId) {
@@ -111,11 +117,11 @@ var WiredChestController = class WiredChestController extends Component {
       this._chestWrapperView.hide();
       return;
     }
-    let s =
+    let isChestOwner =
       roomObject.getModel().getNumber(RoomObjectVariableEnum.FURNITURE_OWNER_ID) ===
       this._roomEvents.sessionDataManager.userId;
     let isRoomOwner = this._roomEvents.roomSession.isRoomOwner;
-    this._chestWrapperView.show(coinChestSubController, roomObject, this._activeChestId, s, isRoomOwner);
+    this._chestWrapperView.show(coinChestSubController, roomObject, this._activeChestId, isChestOwner, isRoomOwner);
   }
   get status() {
     return this._status;
@@ -123,24 +129,24 @@ var WiredChestController = class WiredChestController extends Component {
   get chestWrapperView() {
     return this._chestWrapperView;
   }
-  roomObjectRemovedHandler = __name((e) => {
-    let r = Number(e.objectId);
-    let t = Number(e.category);
+  roomObjectRemovedHandler = __name((event) => {
+    let objectId = Number(event.objectId);
+    let category = Number(event.category);
     if (
-      r === this._chestWrapperView.viewingChestId &&
+      objectId === this._chestWrapperView.viewingChestId &&
       this._status === WiredChestController.STATUS_OPEN &&
-      t === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE
+      category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE
     ) {
       this._chestWrapperView.hide();
     }
   }, "roomObjectRemovedHandler");
-  roomObjectUpdatedHandler = __name((e) => {
-    let r = Number(e.objectId);
-    let t = Number(e.category);
+  roomObjectUpdatedHandler = __name((event) => {
+    let objectId = Number(event.objectId);
+    let category = Number(event.category);
     if (
-      r === this._chestWrapperView.viewingChestId &&
+      objectId === this._chestWrapperView.viewingChestId &&
       this._status === WiredChestController.STATUS_OPEN &&
-      t === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE
+      category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE
     ) {
       this._chestWrapperView.viewingChestUpdated();
     }
@@ -157,8 +163,8 @@ var WiredChestController = class WiredChestController extends Component {
   removeMessageEvent(messageEvent) {
     this._communicationManager?.removeHabboConnectionMessageEvent(messageEvent);
   }
-  roomEventHandler = __name((e) => {
-    if (e.type === RoomEngineEvent.ROOM_DISPOSED) {
+  roomEventHandler = __name((event) => {
+    if (event.type === RoomEngineEvent.ROOM_DISPOSED) {
       this._chestWrapperView?.hide();
     }
   }, "roomEventHandler");
@@ -175,9 +181,9 @@ var WiredChestController = class WiredChestController extends Component {
       this._chestWrapperView.updateUI();
     }
   }
-  roomSessionEventHandler = __name((e) => {}, "roomSessionEventHandler");
-  subControllerByType(e) {
-    for (let r of this._subControllers) if (r.type === e) return r;
+  roomSessionEventHandler = __name((event) => {}, "roomSessionEventHandler");
+  subControllerByType(type) {
+    for (let subController of this._subControllers) if (subController.type === type) return subController;
     return null;
   }
   send(messageComposer) {
@@ -201,12 +207,12 @@ var WiredChestController = class WiredChestController extends Component {
   get catalog() {
     return this._catalog;
   }
-  getInteger(e, r) {
-    let t = Number.parseInt(this.getProperty(e), 10);
-    return Number.isNaN(t) ? r : t;
+  getInteger(key, defaultValue) {
+    let value = Number.parseInt(this.getProperty(key), 10);
+    return Number.isNaN(value) ? defaultValue : value;
   }
-  getProperty(e, r = null) {
-    return this._roomEvents.getProperty(e, r);
+  getProperty(key, defaultValue = null) {
+    return this._roomEvents.getProperty(key, defaultValue);
   }
   get disposed() {
     return this._previewerDisposed;

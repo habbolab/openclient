@@ -1,6 +1,6 @@
 var HTTPStatusEvent = class extends FlashEvent {
-  constructor(t = "", r = false, a = false, status = 0) {
-    super(t, r, a);
+  constructor(type = "", bubbles = false, cancelable = false, status = 0) {
+    super(type, bubbles, cancelable);
     this.status = status;
   }
   static {

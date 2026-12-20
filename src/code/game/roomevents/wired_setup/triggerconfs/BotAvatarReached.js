@@ -22,7 +22,7 @@ var BotAvatarReached = class extends DefaultTriggerConf {
   onEditStart(triggerable) {
     this._botName.text = triggerable.stringParam;
   }
-  userSelectionTitle(e) {
+  userSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.users.title.bots";
   }
 };

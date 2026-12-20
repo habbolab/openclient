@@ -1,7 +1,7 @@
 var RoomWidgetPollUpdateEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, r, a = false, s = false) {
-    super(r, a, s);
-    this._id = t;
+  constructor(id, type, bubbles = false, cancelable = false) {
+    super(type, bubbles, cancelable);
+    this._id = id;
   }
   static {
     __name(this, "RoomWidgetPollUpdateEvent");

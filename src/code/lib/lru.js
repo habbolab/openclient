@@ -1,8 +1,8 @@
-function lru(i = 1e3, e = 0, t = false) {
-  if (isNaN(i) || i < 0) throw new TypeError("Invalid max value");
-  if (isNaN(e) || e < 0) throw new TypeError("Invalid ttl value");
-  if (typeof t != "boolean") throw new TypeError("Invalid resetTtl value");
-  return new LRU(i, e, t);
+function lru(max = 1e3, ttl = 0, resetTtl = false) {
+  if (isNaN(max) || max < 0) throw new TypeError("Invalid max value");
+  if (isNaN(ttl) || ttl < 0) throw new TypeError("Invalid ttl value");
+  if (typeof resetTtl != "boolean") throw new TypeError("Invalid resetTtl value");
+  return new LRU(max, ttl, resetTtl);
 }
 var LRU;
 var initLRU = __esm(() => {
@@ -28,36 +28,36 @@ var initLRU = __esm(() => {
       this.size = 0;
       return this;
     }
-    delete(e) {
-      if (this.has(e)) {
-        let t = this.items[e];
-        delete this.items[e];
+    delete(key) {
+      if (this.has(key)) {
+        let item = this.items[key];
+        delete this.items[key];
         this.size--;
-        if (t.prev !== null) {
-          t.prev.next = t.next;
+        if (item.prev !== null) {
+          item.prev.next = item.next;
         }
-        if (t.next !== null) {
-          t.next.prev = t.prev;
+        if (item.next !== null) {
+          item.next.prev = item.prev;
         }
-        if (this.first === t) {
-          this.first = t.next;
+        if (this.first === item) {
+          this.first = item.next;
         }
-        if (this.last === t) {
-          this.last = t.prev;
+        if (this.last === item) {
+          this.last = item.prev;
         }
       }
       return this;
     }
-    entries(e = this.keys()) {
-      let t = new Array(e.length);
-      for (let i = 0; i < e.length; i++) {
-        let a = e[i];
-        t[i] = [a, this.get(a)];
+    entries(keys = this.keys()) {
+      let entries = new Array(keys.length);
+      for (let index = 0; index < keys.length; index++) {
+        let key = keys[index];
+        entries[index] = [key, this.get(key)];
       }
-      return t;
+      return entries;
     }
-    evict(e = false) {
-      if (e || this.size > 0) {
+    evict(force = false) {
+      if (force || this.size > 0) {
         let first = this.first;
         delete this.items[first.key];
         if (--this.size === 0) {
@@ -70,115 +70,115 @@ var initLRU = __esm(() => {
       }
       return this;
     }
-    expiresAt(e) {
-      let t;
-      if (this.has(e)) {
-        t = this.items[e].expiry;
+    expiresAt(key) {
+      let expiry;
+      if (this.has(key)) {
+        expiry = this.items[key].expiry;
       }
-      return t;
+      return expiry;
     }
-    get(e) {
-      let t = this.items[e];
-      if (t !== void 0) {
-        if (this.ttl > 0 && t.expiry <= Date.now()) {
-          this.delete(e);
+    get(key) {
+      let item = this.items[key];
+      if (item !== void 0) {
+        if (this.ttl > 0 && item.expiry <= Date.now()) {
+          this.delete(key);
           return;
         }
-        this.moveToEnd(t);
-        return t.value;
+        this.moveToEnd(item);
+        return item.value;
       }
     }
-    has(e) {
-      return e in this.items;
+    has(key) {
+      return key in this.items;
     }
-    moveToEnd(e) {
-      if (this.last !== e) {
-        if (e.prev !== null) {
-          e.prev.next = e.next;
+    moveToEnd(item) {
+      if (this.last !== item) {
+        if (item.prev !== null) {
+          item.prev.next = item.next;
         }
-        if (e.next !== null) {
-          e.next.prev = e.prev;
+        if (item.next !== null) {
+          item.next.prev = item.prev;
         }
-        if (this.first === e) {
-          this.first = e.next;
+        if (this.first === item) {
+          this.first = item.next;
         }
-        e.prev = this.last;
-        e.next = null;
+        item.prev = this.last;
+        item.next = null;
         if (this.last !== null) {
-          this.last.next = e;
+          this.last.next = item;
         }
-        this.last = e;
+        this.last = item;
         if (this.first === null) {
-          this.first = e;
+          this.first = item;
         }
       }
     }
     keys() {
-      let e = new Array(this.size);
-      let t = this.first;
-      let r = 0;
-      for (; t !== null;) {
-        e[r++] = t.key;
-        t = t.next;
+      let keys = new Array(this.size);
+      let item = this.first;
+      let index = 0;
+      for (; item !== null;) {
+        keys[index++] = item.key;
+        item = item.next;
       }
-      return e;
+      return keys;
     }
-    setWithEvicted(e, t, r = this.resetTtl) {
-      let a = null;
-      if (this.has(e)) this.set(e, t, true, r);
+    setWithEvicted(key, value, resetTtl = this.resetTtl) {
+      let evicted = null;
+      if (this.has(key)) this.set(key, value, true, resetTtl);
       else {
         if (this.max > 0 && this.size === this.max) {
-          a = { ...this.first };
+          evicted = { ...this.first };
           this.evict(true);
         }
-        let s = (this.items[e] = {
+        let item = (this.items[key] = {
           expiry: this.ttl > 0 ? Date.now() + this.ttl : this.ttl,
-          key: e,
+          key,
           prev: this.last,
           next: null,
-          value: t,
+          value,
         });
         if (++this.size === 1) {
-          this.first = s;
+          this.first = item;
         } else {
-          this.last.next = s;
+          this.last.next = item;
         }
-        this.last = s;
+        this.last = item;
       }
-      return a;
+      return evicted;
     }
-    set(e, t, r = false, a = this.resetTtl) {
-      let s = this.items[e];
-      if (r || s !== void 0) {
-        s.value = t;
-        if (r === false && a) {
-          s.expiry = this.ttl > 0 ? Date.now() + this.ttl : this.ttl;
+    set(key, value, bypass = false, resetTtl = this.resetTtl) {
+      let item = this.items[key];
+      if (bypass || item !== void 0) {
+        item.value = value;
+        if (bypass === false && resetTtl) {
+          item.expiry = this.ttl > 0 ? Date.now() + this.ttl : this.ttl;
         }
-        this.moveToEnd(s);
+        this.moveToEnd(item);
       } else {
         if (this.max > 0 && this.size === this.max) {
           this.evict(true);
         }
-        s = this.items[e] = {
+        item = this.items[key] = {
           expiry: this.ttl > 0 ? Date.now() + this.ttl : this.ttl,
-          key: e,
+          key,
           prev: this.last,
           next: null,
-          value: t,
+          value,
         };
         if (++this.size === 1) {
-          this.first = s;
+          this.first = item;
         } else {
-          this.last.next = s;
+          this.last.next = item;
         }
-        this.last = s;
+        this.last = item;
       }
       return this;
     }
-    values(e = this.keys()) {
-      let t = new Array(e.length);
-      for (let i = 0; i < e.length; i++) t[i] = this.get(e[i]);
-      return t;
+    values(keys = this.keys()) {
+      let values = new Array(keys.length);
+      for (let index = 0; index < keys.length; index++) values[index] = this.get(keys[index]);
+      return values;
     }
   };
   __name(lru, "lru");

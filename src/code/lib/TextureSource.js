@@ -1,29 +1,35 @@
-function resolveViewDimension(i) {
-  return i.viewDimension ? i.viewDimension : i.depth ? "3d" : i.arrayLayerCount > 1 ? "2d-array" : "2d";
+function resolveViewDimension(options) {
+  return options.viewDimension
+    ? options.viewDimension
+    : options.depth
+      ? "3d"
+      : options.arrayLayerCount > 1
+        ? "2d-array"
+        : "2d";
 }
-function validateTextureShape(i, e, t) {
-  if (i.depth !== void 0 && typeof i.depth != "number")
+function validateTextureShape(options, viewDimension, dimension) {
+  if (options.depth !== void 0 && typeof options.depth != "number")
     throw new Error(
-      `[TextureSource] depth is a 3D texture's depth in texels, but got ${i.depth}. For a depth buffer, use the depth option of a RenderTarget or the renderer.`,
+      `[TextureSource] depth is a 3D texture's depth in texels, but got ${options.depth}. For a depth buffer, use the depth option of a RenderTarget or the renderer.`,
     );
-  if (i.depth && i.arrayLayerCount > 1)
+  if (options.depth && options.arrayLayerCount > 1)
     throw new Error(
       "[TextureSource] depth and arrayLayerCount can't be combined: use depth for a 3D texture or arrayLayerCount for a 2D array.",
     );
-  if (i.depth && e !== "3d")
+  if (options.depth && viewDimension !== "3d")
     throw new Error(
-      `[TextureSource] depth makes a 3D texture, but viewDimension is '${e}'. Use arrayLayerCount for layered textures.`,
+      `[TextureSource] depth makes a 3D texture, but viewDimension is '${viewDimension}'. Use arrayLayerCount for layered textures.`,
     );
-  if (e === "3d" && i.arrayLayerCount > 1)
+  if (viewDimension === "3d" && options.arrayLayerCount > 1)
     throw new Error("[TextureSource] a 3D texture takes depth, not arrayLayerCount.");
-  if (i.dimensions && i.dimensions !== t)
+  if (options.dimensions && options.dimensions !== dimension)
     throw new Error(
-      `[TextureSource] dimensions '${i.dimensions}' doesn't match viewDimension '${e}'. Leave dimensions out; it is derived from the view.`,
+      `[TextureSource] dimensions '${options.dimensions}' doesn't match viewDimension '${viewDimension}'. Leave dimensions out; it is derived from the view.`,
     );
-  if (i.dimensions) {
+  if (options.dimensions) {
     deprecation(v8_22_0, "TextureSource dimensions is derived from viewDimension and depth; leave it out.");
   }
-  if (t === "3d" && i.antialias)
+  if (dimension === "3d" && options.antialias)
     throw new Error("[TextureSource] a 3D texture can't be antialiased: WebGPU has no multisampled 3D textures.");
 }
 var TextureSource;
@@ -69,11 +75,11 @@ var initTextureSource = __esm(() => {
       this.storage = false;
       this._batchTick = -1;
       this._textureBindLocation = -1;
-      let t = options;
+      let userOptions = options;
       options = { ...TextureSource.defaultOptions, ...options };
-      let r = resolveViewDimension(options);
-      let a = r === "3d" || r === "1d" ? r : "2d";
-      validateTextureShape(t, r, a);
+      let viewDimension = resolveViewDimension(options);
+      let dimension = viewDimension === "3d" || viewDimension === "1d" ? viewDimension : "2d";
+      validateTextureShape(userOptions, viewDimension, dimension);
       this.label = options.label ?? "";
       this.resource = options.resource;
       this.autoGarbageCollect = options.autoGarbageCollect;
@@ -91,14 +97,14 @@ var initTextureSource = __esm(() => {
       this.width = this.pixelWidth / this._resolution;
       this.height = this.pixelHeight / this._resolution;
       this.format = options.format;
-      this.dimension = a;
-      this.viewDimension = r;
+      this.dimension = dimension;
+      this.viewDimension = viewDimension;
       this.arrayLayerCount = options.arrayLayerCount;
-      this.depth = a === "3d" ? (options.depth ?? 1) : 1;
+      this.depth = dimension === "3d" ? (options.depth ?? 1) : 1;
       this.mipLevelCount = options.mipLevelCount;
       this.autoGenerateMipmaps = options.autoGenerateMipmaps;
       this.sampleCount = options.sampleCount;
-      this.antialias = a === "3d" ? false : options.antialias;
+      this.antialias = dimension === "3d" ? false : options.antialias;
       this.transient = options.transient ?? false;
       this.storage = options.storage ?? false;
       this.alphaMode = options.alphaMode;
@@ -125,8 +131,8 @@ var initTextureSource = __esm(() => {
         this._onStyleChange();
       }
     }
-    set maxAnisotropy(e) {
-      this._style.maxAnisotropy = e;
+    set maxAnisotropy(maxAnisotropy) {
+      this._style.maxAnisotropy = maxAnisotropy;
     }
     get maxAnisotropy() {
       return this._style.maxAnisotropy;
@@ -134,44 +140,44 @@ var initTextureSource = __esm(() => {
     get addressMode() {
       return this._style.addressMode;
     }
-    set addressMode(e) {
-      this._style.addressMode = e;
+    set addressMode(addressMode) {
+      this._style.addressMode = addressMode;
     }
     get repeatMode() {
       return this._style.addressMode;
     }
-    set repeatMode(e) {
-      this._style.addressMode = e;
+    set repeatMode(repeatMode) {
+      this._style.addressMode = repeatMode;
     }
     get magFilter() {
       return this._style.magFilter;
     }
-    set magFilter(e) {
-      this._style.magFilter = e;
+    set magFilter(magFilter) {
+      this._style.magFilter = magFilter;
     }
     get minFilter() {
       return this._style.minFilter;
     }
-    set minFilter(e) {
-      this._style.minFilter = e;
+    set minFilter(minFilter) {
+      this._style.minFilter = minFilter;
     }
     get mipmapFilter() {
       return this._style.mipmapFilter;
     }
-    set mipmapFilter(e) {
-      this._style.mipmapFilter = e;
+    set mipmapFilter(mipmapFilter) {
+      this._style.mipmapFilter = mipmapFilter;
     }
     get lodMinClamp() {
       return this._style.lodMinClamp;
     }
-    set lodMinClamp(e) {
-      this._style.lodMinClamp = e;
+    set lodMinClamp(lodMinClamp) {
+      this._style.lodMinClamp = lodMinClamp;
     }
     get lodMaxClamp() {
       return this._style.lodMaxClamp;
     }
-    set lodMaxClamp(e) {
-      this._style.lodMaxClamp = e;
+    set lodMaxClamp(lodMaxClamp) {
+      this._style.lodMaxClamp = lodMaxClamp;
     }
     _onStyleChange() {
       this.emit("styleChange", this);
@@ -201,16 +207,16 @@ var initTextureSource = __esm(() => {
       this._resourceId = uid("resource");
       this.emit("change", this);
       this.emit("unload", this);
-      for (let e in this._gpuData) this._gpuData[e]?.destroy?.();
+      for (let key in this._gpuData) this._gpuData[key]?.destroy?.();
       this._gpuData = Object.create(null);
     }
     get resourceWidth() {
-      let { resource: e } = this;
-      return e.naturalWidth || e.videoWidth || e.displayWidth || e.width;
+      let { resource } = this;
+      return resource.naturalWidth || resource.videoWidth || resource.displayWidth || resource.width;
     }
     get resourceHeight() {
-      let { resource: e } = this;
-      return e.naturalHeight || e.videoHeight || e.displayHeight || e.height;
+      let { resource } = this;
+      return resource.naturalHeight || resource.videoHeight || resource.displayHeight || resource.height;
     }
     get resolution() {
       return this._resolution;
@@ -222,26 +228,26 @@ var initTextureSource = __esm(() => {
         this.height = this.pixelHeight / resolution;
       }
     }
-    resize(e, t, resolution) {
+    resize(width, height, resolution) {
       if (!resolution) {
         resolution = this._resolution;
       }
-      if (!e) {
-        e = this.width;
+      if (!width) {
+        width = this.width;
       }
-      if (!t) {
-        t = this.height;
+      if (!height) {
+        height = this.height;
       }
-      let a = Math.round(e * resolution);
-      let s = Math.round(t * resolution);
-      this.width = a / resolution;
-      this.height = s / resolution;
+      let pixelWidth = Math.round(width * resolution);
+      let pixelHeight = Math.round(height * resolution);
+      this.width = pixelWidth / resolution;
+      this.height = pixelHeight / resolution;
       this._resolution = resolution;
-      return this.pixelWidth === a && this.pixelHeight === s
+      return this.pixelWidth === pixelWidth && this.pixelHeight === pixelHeight
         ? false
         : (this._refreshPOT(),
-          (this.pixelWidth = a),
-          (this.pixelHeight = s),
+          (this.pixelWidth = pixelWidth),
+          (this.pixelHeight = pixelHeight),
           this.emit("resize", this),
           (this._resourceId = uid("resource")),
           this.emit("change", this),
@@ -252,14 +258,14 @@ var initTextureSource = __esm(() => {
         this.emit("updateMipmaps", this);
       }
     }
-    set wrapMode(e) {
-      this._style.wrapMode = e;
+    set wrapMode(wrapMode) {
+      this._style.wrapMode = wrapMode;
     }
     get wrapMode() {
       return this._style.wrapMode;
     }
-    set scaleMode(e) {
-      this._style.scaleMode = e;
+    set scaleMode(scaleMode) {
+      this._style.scaleMode = scaleMode;
     }
     get scaleMode() {
       return this._style.scaleMode;

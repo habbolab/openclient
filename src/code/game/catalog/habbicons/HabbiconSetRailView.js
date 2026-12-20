@@ -11,11 +11,11 @@ var HabbiconSetRailView = class {
   _rows = [];
   _selectedSet = null;
   _disposed = false;
-  setSets(e) {
+  setSets(habbiconSetModels) {
     this.clearRows();
-    for (let t of e) {
+    for (let habbiconSetModel of habbiconSetModels) {
       let habbiconSetRailRowView = new HabbiconSetRailRowView(this._setRowTemplate, this._selectCallback);
-      habbiconSetRailRowView.initialize(t);
+      habbiconSetRailRowView.initialize(habbiconSetModel);
       habbiconSetRailRowView.setActive(habbiconSetRailRowView.set === this._selectedSet);
       this.setRailList.addListItem(habbiconSetRailRowView.window);
       this._rows.push(habbiconSetRailRowView);
@@ -23,17 +23,21 @@ var HabbiconSetRailView = class {
   }
   setActiveSet(selectedSet) {
     this._selectedSet = selectedSet;
-    for (let t of this._rows) t.setActive(t.set === selectedSet);
+    for (let habbiconSetRailRowView of this._rows)
+      habbiconSetRailRowView.setActive(habbiconSetRailRowView.set === selectedSet);
   }
-  refreshSet(habbiconSetModel, t) {
-    for (let r of this._rows)
-      if (r.set === habbiconSetModel || r.set.collectionId === habbiconSetModel.collectionId) {
-        r.refreshProgress(t);
+  refreshSet(habbiconSetModel, animate) {
+    for (let habbiconSetRailRowView of this._rows)
+      if (
+        habbiconSetRailRowView.set === habbiconSetModel ||
+        habbiconSetRailRowView.set.collectionId === habbiconSetModel.collectionId
+      ) {
+        habbiconSetRailRowView.refreshProgress(animate);
         return;
       }
   }
-  update(e) {
-    for (let t of this._rows) t.update(e);
+  update(deltaTime) {
+    for (let habbiconSetRailRowView of this._rows) habbiconSetRailRowView.update(deltaTime);
   }
   dispose() {
     if (!this._disposed) {
@@ -51,7 +55,7 @@ var HabbiconSetRailView = class {
     return this._disposed;
   }
   clearRows() {
-    for (let e of this._rows) e.dispose();
+    for (let habbiconSetRailRowView of this._rows) habbiconSetRailRowView.dispose();
     this._rows.length = 0;
   }
   get setRailList() {

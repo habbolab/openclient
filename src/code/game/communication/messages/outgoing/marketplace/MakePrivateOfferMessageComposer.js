@@ -2,8 +2,8 @@ var MakePrivateOfferMessageComposer = class extends MakeOfferMessageComposer {
   static {
     __name(this, "MakePrivateOfferMessageComposer");
   }
-  constructor(e, t, r, offerFriendId) {
-    super(e, t, r);
+  constructor(price, itemType, itemRefs, offerFriendId) {
+    super(price, itemType, itemRefs);
     this._offerFriendId = offerFriendId;
   }
   getMessageArray() {

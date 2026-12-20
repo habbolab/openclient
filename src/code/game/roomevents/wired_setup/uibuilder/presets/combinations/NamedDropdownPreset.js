@@ -6,13 +6,13 @@ var NamedDropdownPreset = class extends WiredUIPreset {
   _rowListView;
   _textPreset;
   _dropdownPreset;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e, t, r = false) {
+  setupPreset(dropdownParam, text, r = false) {
     this._container = this._presetManager.createLayout("growing_container_view");
-    this._textPreset = this._presetManager.createText(t, new TextParam(TextParam.MODE_STRETCH, r));
-    this._dropdownPreset = this._presetManager.createDropdown(e);
+    this._textPreset = this._presetManager.createText(text, new TextParam(TextParam.MODE_STRETCH, r));
+    this._dropdownPreset = this._presetManager.createDropdown(dropdownParam);
     this._textPreset.window.y = this._presetWiredStyle.namedDropdownOffset;
     this._rowListView = this._presetManager.createSimpleListView(false, [this._textPreset, this._dropdownPreset], true);
     this._container.addChild(this._rowListView.window);
@@ -20,8 +20,8 @@ var NamedDropdownPreset = class extends WiredUIPreset {
   get selectedId() {
     return this._dropdownPreset.selectedId;
   }
-  set selectedId(e) {
-    this._dropdownPreset.selectedId = e;
+  set selectedId(selectedId) {
+    this._dropdownPreset.selectedId = selectedId;
   }
   get selected() {
     return this._dropdownPreset.selected;
@@ -35,8 +35,8 @@ var NamedDropdownPreset = class extends WiredUIPreset {
   get nameWidth() {
     return this._textPreset.width;
   }
-  set nameWidth(e) {
-    this._textPreset.width = e;
+  set nameWidth(nameWidth) {
+    this._textPreset.width = nameWidth;
     this._rowListView.resize();
   }
   hasStaticWidth() {
@@ -49,9 +49,9 @@ var NamedDropdownPreset = class extends WiredUIPreset {
   get window() {
     return this._container;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._rowListView.resizeToWidth(e);
+  resizeToWidth(expectedWidth) {
+    super.resizeToWidth(expectedWidth);
+    this._rowListView.resizeToWidth(expectedWidth);
   }
   get childPresets() {
     return [this._rowListView];

@@ -51,7 +51,7 @@ var RoomThumbnailData = class RoomThumbnailData {
     let roomThumbnailData = new RoomThumbnailData(null);
     roomThumbnailData._bgImgId = this._bgImgId;
     roomThumbnailData._frontImgId = this._frontImgId;
-    for (let t of this._objects ?? []) roomThumbnailData.objects.push(t.getCopy());
+    for (let objectData of this._objects ?? []) roomThumbnailData.objects.push(objectData.getCopy());
     return roomThumbnailData;
   }
   dispose() {
@@ -61,9 +61,9 @@ var RoomThumbnailData = class RoomThumbnailData {
     }
   }
   getAsString() {
-    let e = this._frontImgId + ";";
-    e += this._bgImgId + ";";
-    for (let t of this._objects ?? []) e += t.imgId + "," + t.pos + ";";
-    return e;
+    let result = this._frontImgId + ";";
+    result += this._bgImgId + ";";
+    for (let objectData of this._objects ?? []) result += objectData.imgId + "," + objectData.pos + ";";
+    return result;
   }
 };

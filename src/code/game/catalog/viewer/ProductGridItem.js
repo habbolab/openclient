@@ -90,8 +90,8 @@ var ProductGridItem = class ProductGridItem {
   get useWideView() {
     return false;
   }
-  setDraggable(e) {
-    if (!e || this._view == null) return;
+  setDraggable(draggable) {
+    if (!draggable || this._view == null) return;
     let view = this._view;
     if (!(view == null || typeof view.setMouseCursorForState != "function")) {
       view.setMouseCursorForState(WindowState.WINDOW_STATE_HOVERING, MouseCursorType.DRAG);
@@ -101,30 +101,30 @@ var ProductGridItem = class ProductGridItem {
       );
     }
   }
-  setIconImage(bitmapData, t) {
+  setIconImage(bitmapData, disposeBitmap) {
     if (bitmapData == null) return;
     let targetIcon = this.targetIcon;
     if (targetIcon != null && !targetIcon.disposed) {
-      let a = Math.floor((targetIcon.width - bitmapData.width) / 2);
-      let s = Math.floor((targetIcon.height - bitmapData.height) / 2);
+      let offsetX = Math.floor((targetIcon.width - bitmapData.width) / 2);
+      let offsetY = Math.floor((targetIcon.height - bitmapData.height) / 2);
       if (targetIcon.bitmap == null) {
         targetIcon.bitmap = new BitmapData(targetIcon.width, targetIcon.height, true, 16777215);
       } else {
         targetIcon.bitmap.fillRect(targetIcon.bitmap.rect, 16777215);
       }
-      targetIcon.bitmap.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(a, s), null, null, false);
+      targetIcon.bitmap.copyPixels(bitmapData, bitmapData.rect, new FlashPoint(offsetX, offsetY), null, null, false);
       targetIcon.invalidate();
     }
-    if (t) {
+    if (disposeBitmap) {
       bitmapData.dispose();
     }
   }
   get targetIcon() {
     return this.useWideView ? this._imageWide : this._icon;
   }
-  renderAvatarImage(e, unknownIHabboAvatar1) {
+  renderAvatarImage(figure, unknownIHabboAvatar1) {
     let avatarImage = this._catalog?.avatarRenderManager_?.createAvatarImage(
-      e,
+      figure,
       AvatarScaleType.LARGE,
       null,
       unknownIHabboAvatar1,
@@ -134,24 +134,28 @@ var ProductGridItem = class ProductGridItem {
     avatarImage.dispose();
     return croppedImage;
   }
-  eventProc = __name((e, mouseDownWindow) => {
-    if (e.type === WindowMouseEvent.UP) {
+  eventProc = __name((event, mouseDownWindow) => {
+    if (event.type === WindowMouseEvent.UP) {
       this._mouseDownWindow = null;
       return;
     }
-    if (e.type === WindowMouseEvent.DOWN) {
+    if (event.type === WindowMouseEvent.DOWN) {
       if (mouseDownWindow == null) return;
       this._grid?.select(this, true);
       this._mouseDownWindow = mouseDownWindow;
       return;
     }
-    if (e.type === WindowMouseEvent.OUT && this._mouseDownWindow != null && this._mouseDownWindow === mouseDownWindow) {
+    if (
+      event.type === WindowMouseEvent.OUT &&
+      this._mouseDownWindow != null &&
+      this._mouseDownWindow === mouseDownWindow
+    ) {
       if (this._grid?.startDragAndDrop(this) ?? false) {
         this._mouseDownWindow = null;
       }
       return;
     }
-    if (e.type === WindowMouseEvent.CLICK || e.type === WindowMouseEvent.DOUBLE_CLICK) {
+    if (event.type === WindowMouseEvent.CLICK || event.type === WindowMouseEvent.DOUBLE_CLICK) {
       this._mouseDownWindow = null;
     }
   }, "eventProc");

@@ -2,24 +2,24 @@ var MeshGeometry = class MeshGeometry extends Geometry {
   static {
     __name(this, "_MeshGeometry");
   }
-  constructor(...e) {
-    let t = e[0] ?? {};
-    if (t instanceof Float32Array) {
+  constructor(...args) {
+    let options = args[0] ?? {};
+    if (options instanceof Float32Array) {
       deprecation(v8_0_0, "use new MeshGeometry({ positions, uvs, indices }) instead");
-      t = { positions: t, uvs: e[1], indices: e[2] };
+      options = { positions: options, uvs: args[1], indices: args[2] };
     }
-    t = { ...MeshGeometry.defaultOptions, ...t };
-    let positions = t.positions || new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]);
-    let a = t.uvs;
-    if (!a) {
-      if (t.positions) {
-        a = new Float32Array(positions.length);
+    options = { ...MeshGeometry.defaultOptions, ...options };
+    let positions = options.positions || new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]);
+    let uvs = options.uvs;
+    if (!uvs) {
+      if (options.positions) {
+        uvs = new Float32Array(positions.length);
       } else {
-        a = new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]);
+        uvs = new Float32Array([0, 0, 1, 0, 1, 1, 0, 1]);
       }
     }
-    let indices = t.indices || new Uint32Array([0, 1, 2, 0, 2, 3]);
-    let shrinkBuffersToFit = t.shrinkBuffersToFit;
+    let indices = options.indices || new Uint32Array([0, 1, 2, 0, 2, 3]);
+    let shrinkBuffersToFit = options.shrinkBuffersToFit;
     let pixiBuffer = new PixiBuffer({
       data: positions,
       label: "attribute-mesh-positions",
@@ -27,7 +27,7 @@ var MeshGeometry = class MeshGeometry extends Geometry {
       usage: BufferUsage.VERTEX | BufferUsage.COPY_DST,
     });
     let pixiBuffer2 = new PixiBuffer({
-      data: a,
+      data: uvs,
       label: "attribute-mesh-uvs",
       shrinkToFit: shrinkBuffersToFit,
       usage: BufferUsage.VERTEX | BufferUsage.COPY_DST,
@@ -44,27 +44,27 @@ var MeshGeometry = class MeshGeometry extends Geometry {
         aUV: { buffer: pixiBuffer2, format: "float32x2", stride: 8, offset: 0 },
       },
       indexBuffer: pixiBuffer3,
-      topology: t.topology,
+      topology: options.topology,
     });
     this.batchMode = "auto";
   }
   get positions() {
     return this.attributes.aPosition.buffer.data;
   }
-  set positions(e) {
-    this.attributes.aPosition.buffer.data = e;
+  set positions(positions) {
+    this.attributes.aPosition.buffer.data = positions;
   }
   get uvs() {
     return this.attributes.aUV.buffer.data;
   }
-  set uvs(e) {
-    this.attributes.aUV.buffer.data = e;
+  set uvs(uvs) {
+    this.attributes.aUV.buffer.data = uvs;
   }
   get indices() {
     return this.indexBuffer.data;
   }
-  set indices(e) {
-    this.indexBuffer.data = e;
+  set indices(indices) {
+    this.indexBuffer.data = indices;
   }
 };
 MeshGeometry.defaultOptions = { topology: "triangle-list", shrinkBuffersToFit: false };

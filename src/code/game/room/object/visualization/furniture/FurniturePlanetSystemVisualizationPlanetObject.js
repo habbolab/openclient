@@ -1,11 +1,11 @@
 var FurniturePlanetSystemVisualizationPlanetObject = class FurniturePlanetSystemVisualizationPlanetObject {
-  constructor(name, index, radius, a, s, height) {
+  constructor(name, index, radius, arcSpeed, arcOffset, height) {
     this._name = name;
     this._index = index;
     this._radius = radius;
     this._height = height;
-    this._velocity = (a * Math.PI * 2) / 360;
-    this._positionOffset = (s * Math.PI * 2) / 360;
+    this._velocity = (arcSpeed * Math.PI * 2) / 360;
+    this._positionOffset = (arcOffset * Math.PI * 2) / 360;
   }
   static {
     __name(this, "FurniturePlanetSystemVisualizationPlanetObject");
@@ -22,17 +22,17 @@ var FurniturePlanetSystemVisualizationPlanetObject = class FurniturePlanetSystem
   dispose() {
     for (; this._children.length > 0;) this._children.shift()?.dispose();
   }
-  update(e, vector3d, r) {
+  update(offsets, vector3d, scale) {
     this._position += this._velocity / FurniturePlanetSystemVisualizationPlanetObject.SYSTEM_TEMPO;
-    e[this._index] = this.getPositionVector(vector3d, r);
-    for (let a of this._children) a.update(e, this._positionVector, r);
+    offsets[this._index] = this.getPositionVector(vector3d, scale);
+    for (let child of this._children) child.update(offsets, this._positionVector, scale);
   }
-  getPositionVector(vector3d, t) {
-    let r = this._radius * Math.cos(this._position + this._positionOffset);
-    let a = this._radius * Math.sin(this._position + this._positionOffset);
-    this._positionVector.x = (r - a) * (t / 2);
-    this._positionVector.y = (a + r) * (t / 2) * 0.5 - this._height * (t / 2);
-    this._positionVector.z = -Math.trunc(4 * (r + a) - 0.7);
+  getPositionVector(vector3d, scale) {
+    let cosine = this._radius * Math.cos(this._position + this._positionOffset);
+    let sine = this._radius * Math.sin(this._position + this._positionOffset);
+    this._positionVector.x = (cosine - sine) * (scale / 2);
+    this._positionVector.y = (sine + cosine) * (scale / 2) * 0.5 - this._height * (scale / 2);
+    this._positionVector.z = -Math.trunc(4 * (cosine + sine) - 0.7);
     if (vector3d != null) {
       this._positionVector.add(vector3d);
     }
@@ -43,14 +43,14 @@ var FurniturePlanetSystemVisualizationPlanetObject = class FurniturePlanetSystem
       this._children.push(furniturePlanetSystemVisualizationPlanetObject);
     }
   }
-  hasChild(e) {
-    for (let t of this._children) if (t.name === e || t.hasChild(e)) return true;
+  hasChild(name) {
+    for (let child of this._children) if (child.name === name || child.hasChild(name)) return true;
     return false;
   }
-  getChild(e) {
-    for (let t of this._children) {
-      if (t.name === e) return t;
-      if (t.hasChild(e)) return t.getChild(e);
+  getChild(name) {
+    for (let child of this._children) {
+      if (child.name === name) return child;
+      if (child.hasChild(name)) return child.getChild(name);
     }
     return null;
   }

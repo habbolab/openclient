@@ -45,45 +45,45 @@ var WordQuizWidgetHandler = class {
   }
   processEvent(event) {
     if (this._container?.events == null || this._container.roomSession == null) return;
-    let t = event;
-    if (t == null) return;
-    let r = null;
+    let quizEvent = event;
+    if (quizEvent == null) return;
+    let updateEvent = null;
     switch (event.type) {
       case RoomSessionWordQuizEvent.QUESTION_ANSWERED: {
-        r = new RoomWidgetWordQuizUpdateEvent(t.id, RoomWidgetWordQuizUpdateEvent.QUESTION_ANSWERED);
-        r.value = t.value;
-        r.userId = t.userId;
-        r.answerCounts = t.answerCounts;
-        let userData = this._container.roomSession.userDataManager.getUserData(t.userId);
+        updateEvent = new RoomWidgetWordQuizUpdateEvent(quizEvent.id, RoomWidgetWordQuizUpdateEvent.QUESTION_ANSWERED);
+        updateEvent.value = quizEvent.value;
+        updateEvent.userId = quizEvent.userId;
+        updateEvent.answerCounts = quizEvent.answerCounts;
+        let userData = this._container.roomSession.userDataManager.getUserData(quizEvent.userId);
         if (userData == null) return;
-        let s =
-          r.value === "0"
+        let gestureId =
+          updateEvent.value === "0"
             ? AvatarAction.getGestureId(AvatarAction.GESTURE_SAD)
             : AvatarAction.getGestureId(AvatarAction.GESTURE_SMILE);
         this._container.roomEngine?.updateObjectUserGesture(
           this._container.roomSession.roomId,
           userData.roomObjectId,
-          s,
+          gestureId,
         );
         break;
       }
       case RoomSessionWordQuizEvent.FINISHED:
-        r = new RoomWidgetWordQuizUpdateEvent(t.id, RoomWidgetWordQuizUpdateEvent.FINISHED);
-        r.pollId = t.pollId;
-        r.questionId = t.questionId;
-        r.answerCounts = t.answerCounts;
+        updateEvent = new RoomWidgetWordQuizUpdateEvent(quizEvent.id, RoomWidgetWordQuizUpdateEvent.FINISHED);
+        updateEvent.pollId = quizEvent.pollId;
+        updateEvent.questionId = quizEvent.questionId;
+        updateEvent.answerCounts = quizEvent.answerCounts;
         break;
       case RoomSessionWordQuizEvent.NEW_QUESTION:
-        r = new RoomWidgetWordQuizUpdateEvent(t.id, RoomWidgetWordQuizUpdateEvent.NEW_QUESTION);
-        r.question = t.question;
-        r.duration = t.duration;
-        r.pollType = t.pollType;
-        r.questionId = t.questionId;
-        r.pollId = t.pollId;
+        updateEvent = new RoomWidgetWordQuizUpdateEvent(quizEvent.id, RoomWidgetWordQuizUpdateEvent.NEW_QUESTION);
+        updateEvent.question = quizEvent.question;
+        updateEvent.duration = quizEvent.duration;
+        updateEvent.pollType = quizEvent.pollType;
+        updateEvent.questionId = quizEvent.questionId;
+        updateEvent.pollId = quizEvent.pollId;
         break;
     }
-    if (r != null) {
-      this._container.events.dispatchEvent?.(r);
+    if (updateEvent != null) {
+      this._container.events.dispatchEvent?.(updateEvent);
     }
   }
   update() {}

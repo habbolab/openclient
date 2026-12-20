@@ -28,9 +28,9 @@ var ClickableBitmapViewPreset = class extends WiredUIPreset {
   get bitmapWindow() {
     return this._bitmapViewPreset.bitmapWindow;
   }
-  setBitmapSize(e, t) {
-    this._width = e | 0;
-    this._height = t | 0;
+  setBitmapSize(width, height) {
+    this._width = width | 0;
+    this._height = height | 0;
     this._bitmapViewPreset.setBitmapSize(this._width, this._height);
     this.resizeToWidth(this._width);
   }
@@ -40,8 +40,8 @@ var ClickableBitmapViewPreset = class extends WiredUIPreset {
   get window() {
     return this._region;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
     this._bitmapViewPreset.resizeToWidth(this._width);
     this._region.width = this._width;
     this._region.height = this._height;

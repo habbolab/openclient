@@ -12,35 +12,35 @@ var initRenderableGCSystem = __esm(() => {
     constructor(renderer) {
       this._renderer = renderer;
     }
-    init(e) {
-      e = { ...RenderableGCSystem.defaultOptions, ...e };
-      this.maxUnusedTime = e.renderableGCMaxUnusedTime;
+    init(options) {
+      options = { ...RenderableGCSystem.defaultOptions, ...options };
+      this.maxUnusedTime = options.renderableGCMaxUnusedTime;
     }
     get enabled() {
       deprecation("8.15.0", "RenderableGCSystem.enabled is deprecated, please use the GCSystem.enabled instead.");
       return this._renderer.gc.enabled;
     }
-    set enabled(e) {
+    set enabled(value) {
       deprecation("8.15.0", "RenderableGCSystem.enabled is deprecated, please use the GCSystem.enabled instead.");
-      this._renderer.gc.enabled = e;
+      this._renderer.gc.enabled = value;
     }
-    addManagedHash(e, t) {
+    addManagedHash(context, collectionKey) {
       deprecation(
         "8.15.0",
         "RenderableGCSystem.addManagedHash is deprecated, please use the GCSystem.addCollection instead.",
       );
-      this._renderer.gc.addCollection(e, t, "hash");
+      this._renderer.gc.addCollection(context, collectionKey, "hash");
     }
-    addManagedArray(e, t) {
+    addManagedArray(context, collectionKey) {
       deprecation(
         "8.15.0",
         "RenderableGCSystem.addManagedArray is deprecated, please use the GCSystem.addCollection instead.",
       );
-      this._renderer.gc.addCollection(e, t, "array");
+      this._renderer.gc.addCollection(context, collectionKey, "array");
     }
-    addRenderable(e) {
+    addRenderable(renderable) {
       deprecation("8.15.0", "RenderableGCSystem.addRenderable is deprecated, please use the GCSystem instead.");
-      this._renderer.gc.addResource(e, "renderable");
+      this._renderer.gc.addResource(renderable, "renderable");
     }
     run() {
       deprecation("8.15.0", "RenderableGCSystem.run is deprecated, please use the GCSystem instead.");

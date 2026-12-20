@@ -39,20 +39,20 @@ var TabletEventQueue = class extends GenericEventQueue {
       super.dispose();
     }
   }
-  onGestureEvent = __name((...e) => {
-    let t = e[0];
-    if (t != null) {
-      this._touchPosition.x = t.stageX;
-      this._touchPosition.y = t.stageY;
-      this._eventArray.push(t);
+  onGestureEvent = __name((...args) => {
+    let event = args[0];
+    if (event != null) {
+      this._touchPosition.x = event.stageX;
+      this._touchPosition.y = event.stageY;
+      this._eventArray.push(event);
     }
   }, "onGestureEvent");
-  onTouchEvent = __name((...e) => {
-    let t = e[0];
-    if (t != null) {
-      this._touchPosition.x = t.stageX;
-      this._touchPosition.y = t.stageY;
-      this._eventArray.push(t);
+  onTouchEvent = __name((...args) => {
+    let event = args[0];
+    if (event != null) {
+      this._touchPosition.x = event.stageX;
+      this._touchPosition.y = event.stageY;
+      this._eventArray.push(event);
     }
   }, "onTouchEvent");
 };

@@ -26,11 +26,11 @@ var UserClassificationMessageParser = class {
     this._classifiedUsernameMap = new HabboMap();
     this._classifiedUserTypeMap = new HabboMap();
     for (let i = 0; i < count; i++) {
-      let a = wrapper.readInteger();
-      let s = wrapper.readString();
-      let o = wrapper.readString();
-      this._classifiedUsernameMap.add(a, s);
-      this._classifiedUserTypeMap.add(a, o);
+      let userId = wrapper.readInteger();
+      let username = wrapper.readString();
+      let userType = wrapper.readString();
+      this._classifiedUsernameMap.add(userId, username);
+      this._classifiedUserTypeMap.add(userId, userType);
     }
     return true;
   }

@@ -26,7 +26,7 @@ var NewSourceTypePicker = class {
   get roomEvents() {
     return this._roomEvents;
   }
-  initialize(e, t) {
+  initialize(sourceTypes, activeSourceType) {
     this._initializing = true;
     if (this._activeOption != null) {
       this._activeOption.deactivate();
@@ -35,44 +35,44 @@ var NewSourceTypePicker = class {
     this.clear();
     this._options = new HabboMap();
     this._splitters = [];
-    for (let i = 0; i < e.length; i += 1) {
-      let a = e[i];
-      let s;
+    for (let i = 0; i < sourceTypes.length; i += 1) {
+      let sourceType = sourceTypes[i];
+      let optionContainer;
       if (i === 0) {
-        s = this._firstOptionTemplate.clone();
+        optionContainer = this._firstOptionTemplate.clone();
       } else {
-        if (i === e.length - 1) {
-          s = this._lastOptionTemplate.clone();
+        if (i === sourceTypes.length - 1) {
+          optionContainer = this._lastOptionTemplate.clone();
         } else {
-          s = this._middleOptionTemplate.clone();
+          optionContainer = this._middleOptionTemplate.clone();
         }
       }
-      let newSourceTypeOption = new NewSourceTypeOption(this, s, a);
-      this._options.add(a, newSourceTypeOption);
+      let newSourceTypeOption = new NewSourceTypeOption(this, optionContainer, sourceType);
+      this._options.add(sourceType, newSourceTypeOption);
       this._container.addListItem(newSourceTypeOption.container);
-      if (a === t) {
+      if (sourceType === activeSourceType) {
         this._activeOption = newSourceTypeOption;
       }
-      if (i !== e.length - 1) {
-        let d = this._splitterTemplate.clone();
-        this._container.addListItem(d);
-        this._splitters.push(d);
+      if (i !== sourceTypes.length - 1) {
+        let splitter = this._splitterTemplate.clone();
+        this._container.addListItem(splitter);
+        this._splitters.push(splitter);
       }
     }
     if (this._activeOption != null) {
       this._activeOption.activate();
     } else {
-      if (e.length > 0) {
-        this.onClick(this._options.getValue(e[0]));
+      if (sourceTypes.length > 0) {
+        this.onClick(this._options.getValue(sourceTypes[0]));
       }
     }
     this._initializing = false;
     this.updateColorings();
   }
-  select(e) {
-    for (let t of this._options.getValues())
-      if (e === t.option) {
-        this.onClick(t);
+  select(sourceType) {
+    for (let option of this._options.getValues())
+      if (sourceType === option.option) {
+        this.onClick(option);
       }
   }
   onClick(activeOption) {
@@ -91,20 +91,20 @@ var NewSourceTypePicker = class {
   updateColorings() {
     if (!this._initializing)
       for (let i = 0; i < this._splitters.length; i += 1) {
-        let t = this._splitters[i];
+        let splitter = this._splitters[i];
         let valueByIndex = this._options.getValueByIndex(i);
         let valueByIndex2 = this._options.getValueByIndex(i + 1);
-        let s = 16777215;
+        let color = 16777215;
         if (valueByIndex.active || (!valueByIndex2.active && valueByIndex.hovered)) {
-          s = valueByIndex.color;
+          color = valueByIndex.color;
         } else {
           if (valueByIndex2.active || valueByIndex2.hovered) {
-            s = valueByIndex2.color;
+            color = valueByIndex2.color;
           }
         }
-        s = this.multiplyColors(this._splitterBaseColor, s);
-        s = (t.getChildAt(0).color & (255 << 24)) | (s & 16777215);
-        t.getChildAt(0).color = s;
+        color = this.multiplyColors(this._splitterBaseColor, color);
+        color = (splitter.getChildAt(0).color & (255 << 24)) | (color & 16777215);
+        splitter.getChildAt(0).color = color;
       }
   }
   dispose() {
@@ -132,10 +132,10 @@ var NewSourceTypePicker = class {
     for (let e of this._options.getValues()) e.dispose();
     for (let e of this._splitters) e.dispose();
   }
-  multiplyColors(e, t) {
-    let r = (((e >> 16) & 255) * ((t >> 16) & 255)) / 255;
-    let a = (((e >> 8) & 255) * ((t >> 8) & 255)) / 255;
-    let s = ((e & 255) * (t & 255)) / 255;
-    return (r << 16) | (a << 8) | s;
+  multiplyColors(colorA, colorB) {
+    let red = (((colorA >> 16) & 255) * ((colorB >> 16) & 255)) / 255;
+    let green = (((colorA >> 8) & 255) * ((colorB >> 8) & 255)) / 255;
+    let blue = ((colorA & 255) * (colorB & 255)) / 255;
+    return (red << 16) | (green << 8) | blue;
   }
 };

@@ -3,19 +3,19 @@ var VariableFxRendererMappings = class {
     __name(this, "VariableFxRendererMappings");
   }
   static ASSET_NAME = "variablefx_renderer_mapping";
-  static parse(e) {
-    let t = [];
-    if (e == null) return t;
-    for (let r of e.children()) {
-      if (!(r instanceof XML)) continue;
-      let a = parseInt(String(r.attribute("id"))) | 0;
-      let s = String(r.attribute("name"));
-      let o = String(r.attribute("rendererClass"));
-      let d = VariableFxRendererType.resolveById(a);
-      if (d != null && s === d && o.length > 0) {
-        t.push({ renderer: d, rendererId: a, rendererClass: o });
+  static parse(xml) {
+    let mappings = [];
+    if (xml == null) return mappings;
+    for (let child of xml.children()) {
+      if (!(child instanceof XML)) continue;
+      let rendererId = parseInt(String(child.attribute("id"))) | 0;
+      let name = String(child.attribute("name"));
+      let rendererClass = String(child.attribute("rendererClass"));
+      let renderer = VariableFxRendererType.resolveById(rendererId);
+      if (renderer != null && name === renderer && rendererClass.length > 0) {
+        mappings.push({ renderer, rendererId, rendererClass });
       }
     }
-    return t;
+    return mappings;
   }
 };

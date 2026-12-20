@@ -1,14 +1,14 @@
-function bigIntExtendedGcd(i, e) {
-  let t = i;
-  let r = e;
-  let a = 1n;
-  let s = 0n;
-  for (; r !== 0n;) {
-    let o = t / r;
-    [t, r] = [r, t - o * r];
-    [a, s] = [s, a - o * s];
+function bigIntExtendedGcd(first, second) {
+  let oldRemainder = first;
+  let remainder = second;
+  let oldCoefficient = 1n;
+  let coefficient = 0n;
+  for (; remainder !== 0n;) {
+    let quotient = oldRemainder / remainder;
+    [oldRemainder, remainder] = [remainder, oldRemainder - quotient * remainder];
+    [oldCoefficient, coefficient] = [coefficient, oldCoefficient - quotient * coefficient];
   }
-  return { gcd: t, x: a };
+  return { gcd: oldRemainder, x: oldCoefficient };
 }
 __name(bigIntExtendedGcd, "bigIntExtendedGcd");
 bigIntSetFunctionName(bigIntExtendedGcd, "bigIntExtendedGcd");

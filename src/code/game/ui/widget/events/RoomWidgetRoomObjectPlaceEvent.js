@@ -1,27 +1,27 @@
 var RoomWidgetRoomObjectPlaceEvent = class extends RoomWidgetRoomObjectUpdateEvent {
   constructor(
-    t,
-    r,
-    a,
-    s,
+    type,
+    objectId,
+    category,
+    roomId,
     wallLocation,
-    d,
-    c,
-    f,
+    x,
+    y,
+    z,
     direction,
     placedInRoom,
     placedOnFloor,
     placedOnWall,
     instanceData,
     placementSource,
-    v = false,
-    w = false,
+    bubbles = false,
+    cancelable = false,
   ) {
-    super(t, r, a, s, v, w);
+    super(type, objectId, category, roomId, bubbles, cancelable);
     this.wallLocation = wallLocation;
-    this.x = d;
-    this.y = c;
-    this.z = f;
+    this.x = x;
+    this.y = y;
+    this.z = z;
     this.direction = direction;
     this.placedInRoom = placedInRoom;
     this.placedOnFloor = placedOnFloor;

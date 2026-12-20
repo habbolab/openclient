@@ -1,6 +1,6 @@
 var ActiveConversationEvent = class extends FlashEvent {
-  constructor(t, activeConversationsCount, hasUnread) {
-    super(t, false, false);
+  constructor(type, activeConversationsCount, hasUnread) {
+    super(type, false, false);
     this.activeConversationsCount = activeConversationsCount;
     this.hasUnread = hasUnread;
   }

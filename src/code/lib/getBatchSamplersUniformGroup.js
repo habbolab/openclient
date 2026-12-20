@@ -1,13 +1,13 @@
-function getBatchSamplersUniformGroup(i) {
-  let e = batchSamplersUniformGroupCache[i];
-  if (e) return e;
-  let int32Array = new Int32Array(i);
-  for (let r = 0; r < i; r++) int32Array[r] = r;
-  e = batchSamplersUniformGroupCache[i] = new UniformGroupExport(
-    { uTextures: { value: int32Array, type: "i32", size: i } },
+function getBatchSamplersUniformGroup(maxTextures) {
+  let uniformGroup = batchSamplersUniformGroupCache[maxTextures];
+  if (uniformGroup) return uniformGroup;
+  let int32Array = new Int32Array(maxTextures);
+  for (let index = 0; index < maxTextures; index++) int32Array[index] = index;
+  uniformGroup = batchSamplersUniformGroupCache[maxTextures] = new UniformGroupExport(
+    { uTextures: { value: int32Array, type: "i32", size: maxTextures } },
     { isStatic: true },
   );
-  return e;
+  return uniformGroup;
 }
 var batchSamplersUniformGroupCache;
 var initGetBatchSamplersUniformGroup = __esm(() => {

@@ -39,10 +39,10 @@ var DefaultElement = class DefaultElement {
     return null;
   }
   onGuildMemberships(guildMembershipsMessageEvent) {}
-  furniSelectionTitle(e) {
+  furniSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.furni.title";
   }
-  userSelectionTitle(e) {
+  userSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.users.title";
   }
   get forceFurniSelection() {
@@ -51,17 +51,17 @@ var DefaultElement = class DefaultElement {
   mergedSelections() {
     return [];
   }
-  mergedSelectionTitle(e) {
+  mergedSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.merged.title";
   }
-  setMergedType(e, t) {}
-  getMergedType(e) {
+  setMergedType(selectionIndex, mergedType) {}
+  getMergedType(selectionIndex) {
     return 0;
   }
-  isInputSourceDisabled(e, t) {
+  isInputSourceDisabled(selectionIndex, sourceType) {
     return false;
   }
-  getCustomSourcesForMergedType(e) {
+  getCustomSourcesForMergedType(selectionIndex) {
     return [];
   }
   get forceHidePickFurniInstructions() {
@@ -80,23 +80,23 @@ var DefaultElement = class DefaultElement {
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_NONE;
   }
-  mergedSourceOptions(e) {
-    let t = [WiredInputSourcePicker.FURNI_SOURCE, WiredInputSourcePicker.USER_SOURCE];
-    for (let r of this.getCustomSourcesForMergedType(e))
+  mergedSourceOptions(selectionIndex) {
+    let sourceTypes = [WiredInputSourcePicker.FURNI_SOURCE, WiredInputSourcePicker.USER_SOURCE];
+    for (let sourceType of this.getCustomSourcesForMergedType(selectionIndex))
       if (!(
         !this._roomEvents.getBoolean("wired.variables.context_visible") &&
-        r === VariableExtraSourceTypes.CONTEXT_SOURCE &&
-        this.getMergedType(e) !== VariableExtraSourceTypes.CONTEXT_SOURCE
+        sourceType === VariableExtraSourceTypes.CONTEXT_SOURCE &&
+        this.getMergedType(selectionIndex) !== VariableExtraSourceTypes.CONTEXT_SOURCE
       )) {
-        t.push(r);
+        sourceTypes.push(sourceType);
       }
-    return t;
+    return sourceTypes;
   }
-  hasCustomTypePicker(e) {
+  hasCustomTypePicker(selectionIndex) {
     return false;
   }
-  createSourceTypeListener(e) {
-    return new WrappedSourceTypeListener(this, e);
+  createSourceTypeListener(sourceId) {
+    return new WrappedSourceTypeListener(this, sourceId);
   }
   get cont() {
     return this._cont_;
@@ -107,11 +107,11 @@ var DefaultElement = class DefaultElement {
   get roomEventsCtrl() {
     return this._roomEvents.wiredCtrl;
   }
-  loc(e) {
-    return this._roomEvents.localization.getLocalization(e, e);
+  loc(key) {
+    return this._roomEvents.localization.getLocalization(key, key);
   }
-  l(e) {
-    return "${wiredfurni.params." + e + "}";
+  l(key) {
+    return "${wiredfurni.params." + key + "}";
   }
   get widthModifier() {
     return 1;

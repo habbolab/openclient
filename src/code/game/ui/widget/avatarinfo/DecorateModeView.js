@@ -2,10 +2,10 @@ var DecorateModeView = class extends AvatarContextInfoButtonView {
   static {
     __name(this, "DecorateModeView");
   }
-  constructor(avatarInfoWidget, t, r, a) {
+  constructor(avatarInfoWidget, userId, userName, roomIndex) {
     super(avatarInfoWidget);
     this._fadeAfterDelay = false;
-    AvatarContextInfoButtonView.setup(this, t, r, a, RoomObjectTypeEnum.OBJECT_TYPE_USER);
+    AvatarContextInfoButtonView.setup(this, userId, userName, roomIndex, RoomObjectTypeEnum.OBJECT_TYPE_USER);
   }
   updateWindow() {
     let widget = this.widget;
@@ -48,26 +48,26 @@ var DecorateModeView = class extends AvatarContextInfoButtonView {
   updateButtons() {
     this.showButton("decorate");
   }
-  eventProc = __name((e, t) => {
+  eventProc = __name((windowEvent, windowModel) => {
     if (!(this.disposed || this._window?.disposed !== false))
-      if (e.type === WindowMouseEvent.CLICK) {
-        if (t.name === "button")
-          switch (t.parent?.name) {
+      if (windowEvent.type === WindowMouseEvent.CLICK) {
+        if (windowModel.name === "button")
+          switch (windowModel.parent?.name) {
             case "decorate":
               if (this.widget != null) {
                 this.widget.isUserDecorating = false;
               }
               break;
           }
-      } else if (e.type === WindowMouseEvent.OVER) {
-        super.buttonEventProc(e, t);
+      } else if (windowEvent.type === WindowMouseEvent.OVER) {
+        super.buttonEventProc(windowEvent, windowModel);
         this._isMouseOver = true;
       } else {
-        if (e.type === WindowMouseEvent.OUT) {
-          super.buttonEventProc(e, t);
+        if (windowEvent.type === WindowMouseEvent.OUT) {
+          super.buttonEventProc(windowEvent, windowModel);
           this._isMouseOver = false;
         } else {
-          super.buttonEventProc(e, t);
+          super.buttonEventProc(windowEvent, windowModel);
         }
       }
   }, "eventProc");

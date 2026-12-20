@@ -13,26 +13,52 @@ var HeaderController = class HeaderController extends ContainerController {
   get caption() {
     return super.caption;
   }
-  set caption(e) {
-    super.caption = e;
+  set caption(caption) {
+    super.caption = caption;
     try {
       let title = this.title;
       if (title !== null) {
-        title.text = e;
+        title.text = caption;
       }
     } catch {}
   }
   get color() {
     return super.color;
   }
-  set color(e) {
-    super.color = e;
-    let t = [];
-    this.groupChildrenWithTag(WindowController.TAG_COLORIZE, t, -1);
-    for (let r of t) r.color = e;
+  set color(color) {
+    super.color = color;
+    let colorizedChildren = [];
+    this.groupChildrenWithTag(WindowController.TAG_COLORIZE, colorizedChildren, -1);
+    for (let child of colorizedChildren) child.color = color;
   }
-  constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
-    a |= WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR;
-    super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure = null,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
+    param |= WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR;
+    super.constructWindow(
+      name,
+      type,
+      style,
+      param,
+      context,
+      rectangle,
+      parent,
+      procedure,
+      properties,
+      tags,
+      id,
+      dynamicStyle,
+    );
   }
 };

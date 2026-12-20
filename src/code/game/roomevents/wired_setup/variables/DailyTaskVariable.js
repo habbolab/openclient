@@ -24,9 +24,9 @@ var DailyTaskVariable = class DailyTaskVariable extends NewDefaultVariableType {
     return this._variableName.variableName + DailyTaskVariable.STRING_PARAM_SPLITTER + this._dailyTaskNameInput.text;
   }
   onEditStart(triggerable) {
-    let t = triggerable.stringParam.split(DailyTaskVariable.STRING_PARAM_SPLITTER);
-    this.initialVariableName = t.length > 0 ? t[0] : "";
-    this._dailyTaskNameInput.text = t.length > 1 ? t[1] : "";
+    let nameParts = triggerable.stringParam.split(DailyTaskVariable.STRING_PARAM_SPLITTER);
+    this.initialVariableName = nameParts.length > 0 ? nameParts[0] : "";
+    this._dailyTaskNameInput.text = nameParts.length > 1 ? nameParts[1] : "";
   }
   get variableNameSection() {
     return this._variableName;

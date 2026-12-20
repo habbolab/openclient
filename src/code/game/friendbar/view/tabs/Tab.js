@@ -37,7 +37,7 @@ var Tab = class Tab {
   get exposed() {
     return this._exposed;
   }
-  select(e) {
+  select(animate) {
     this.conceal();
     this._selected = true;
   }
@@ -75,9 +75,9 @@ var Tab = class Tab {
       this.expose();
     }
   }, "onMouseOver");
-  onMouseOut = __name((e) => {
+  onMouseOut = __name((event) => {
     if (!(this.disposed || this.recycled || this._window == null) && !this.selected) {
-      let flashPoint = new FlashPoint(e.stageX, e.stageY);
+      let flashPoint = new FlashPoint(event.stageX, event.stageY);
       if (!this._window.hitTestGlobalPoint(flashPoint)) {
         this.conceal();
       }

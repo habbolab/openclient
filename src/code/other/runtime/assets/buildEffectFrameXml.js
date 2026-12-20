@@ -1,23 +1,23 @@
-function buildEffectFrameXml(i, e) {
-  let t = joinXmlAttributes([["repeats", i.repeats]]);
-  let r = [];
-  if (i.directionOffset != null) {
-    r.push(`${e}   <direction offset="${Math.trunc(i.directionOffset)}" />`);
+function buildEffectFrameXml(frame, indent) {
+  let attributes = joinXmlAttributes([["repeats", frame.repeats]]);
+  let lines = [];
+  if (frame.directionOffset != null) {
+    lines.push(`${indent}   <direction offset="${Math.trunc(frame.directionOffset)}" />`);
   }
-  for (let a of i.fxs ?? []) r.push(buildEffectFramePartXml("fx", a, `${e}   `));
-  for (let a of i.bodyparts ?? []) r.push(buildEffectFramePartXml("bodypart", a, `${e}   `));
-  return r.length === 0
-    ? t !== ""
-      ? `${e}<frame ${t} />`
-      : `${e}<frame />`
-    : t !== ""
-      ? `${e}<frame ${t}>
-${r.join(`
+  for (let a of frame.fxs ?? []) lines.push(buildEffectFramePartXml("fx", a, `${indent}   `));
+  for (let a of frame.bodyparts ?? []) lines.push(buildEffectFramePartXml("bodypart", a, `${indent}   `));
+  return lines.length === 0
+    ? attributes !== ""
+      ? `${indent}<frame ${attributes} />`
+      : `${indent}<frame />`
+    : attributes !== ""
+      ? `${indent}<frame ${attributes}>
+${lines.join(`
 `)}
-${e}</frame>`
-      : `${e}<frame>
-${r.join(`
+${indent}</frame>`
+      : `${indent}<frame>
+${lines.join(`
 `)}
-${e}</frame>`;
+${indent}</frame>`;
 }
 __name(buildEffectFrameXml, "buildEffectFrameXml");

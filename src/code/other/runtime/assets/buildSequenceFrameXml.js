@@ -1,39 +1,39 @@
-function buildSequenceFrameXml(i) {
-  let e = [];
-  if (i.id != null) {
-    e.push(`id="${i.id}"`);
+function buildSequenceFrameXml(frame) {
+  let attributes = [];
+  if (frame.id != null) {
+    attributes.push(`id="${frame.id}"`);
   }
-  if (i.x != null) {
-    e.push(`x="${Math.trunc(i.x)}"`);
+  if (frame.x != null) {
+    attributes.push(`x="${Math.trunc(frame.x)}"`);
   }
-  if (i.y != null) {
-    e.push(`y="${Math.trunc(i.y)}"`);
+  if (frame.y != null) {
+    attributes.push(`y="${Math.trunc(frame.y)}"`);
   }
-  if (i.randomX != null) {
-    e.push(`randomX="${Math.trunc(i.randomX)}"`);
+  if (frame.randomX != null) {
+    attributes.push(`randomX="${Math.trunc(frame.randomX)}"`);
   }
-  if (i.randomY != null) {
-    e.push(`randomY="${Math.trunc(i.randomY)}"`);
+  if (frame.randomY != null) {
+    attributes.push(`randomY="${Math.trunc(frame.randomY)}"`);
   }
-  let t = sortedEntries(i.offsets ?? {}).map(([, r]) => {
-    let a = [];
-    if (r.direction != null) {
-      a.push(`direction="${r.direction}"`);
+  let offsetsXml = sortedEntries(frame.offsets ?? {}).map(([, offset]) => {
+    let offsetAttributes = [];
+    if (offset.direction != null) {
+      offsetAttributes.push(`direction="${offset.direction}"`);
     }
-    if (r.x != null) {
-      a.push(`x="${Math.trunc(r.x)}"`);
+    if (offset.x != null) {
+      offsetAttributes.push(`x="${Math.trunc(offset.x)}"`);
     }
-    if (r.y != null) {
-      a.push(`y="${Math.trunc(r.y)}"`);
+    if (offset.y != null) {
+      offsetAttributes.push(`y="${Math.trunc(offset.y)}"`);
     }
-    return `                     <offset ${a.join(" ")} />`;
+    return `                     <offset ${offsetAttributes.join(" ")} />`;
   }).join(`
 `);
-  return t === ""
-    ? `                  <frame ${e.join(" ")} />`
-    : `                  <frame ${e.join(" ")}>
+  return offsetsXml === ""
+    ? `                  <frame ${attributes.join(" ")} />`
+    : `                  <frame ${attributes.join(" ")}>
                      <offsets>
-${t}
+${offsetsXml}
                      </offsets>
                   </frame>`;
 }

@@ -4,7 +4,7 @@ var RoomObjectDataRequestEvent = class extends RoomObjectEvent {
   }
   static CURRENT_USER_ID = "RODRE_CURRENT_USER_ID";
   static URL_PREFIX = "RODRE_URL_PREFIX";
-  constructor(e, roomObject, r = false, a = false) {
-    super(e, roomObject, r, a);
+  constructor(type, roomObject, bubbles = false, cancelable = false) {
+    super(type, roomObject, bubbles, cancelable);
   }
 };

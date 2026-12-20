@@ -16,11 +16,11 @@ var Wait = class extends Motion {
     this._complete = false;
     this._startTimeMs = getTimer();
   }
-  tick(e) {
-    this._complete = e - this._startTimeMs >= this._waitTimeMs;
+  tick(now) {
+    this._complete = now - this._startTimeMs >= this._waitTimeMs;
     if (this._complete) {
       this.stop();
     }
-    super.tick(e);
+    super.tick(now);
   }
 };

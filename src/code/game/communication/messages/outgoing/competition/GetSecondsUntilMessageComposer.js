@@ -3,8 +3,8 @@ var GetSecondsUntilMessageComposer = class {
     __name(this, "GetSecondsUntilMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(timeStr) {
+    this._data.push(timeStr);
   }
   getMessageArray() {
     return this._data ?? [];

@@ -81,10 +81,10 @@ var ProfilerAgentTask = class {
     }
     return profilerAgentTask;
   }
-  getSubTaskAt(e) {
-    return this._children[e];
+  getSubTaskAt(index) {
+    return this._children[index];
   }
-  getSubTaskByName(e) {
-    return this._children.find((t) => t.name === e) ?? null;
+  getSubTaskByName(name) {
+    return this._children.find((task) => task.name === name) ?? null;
   }
 };

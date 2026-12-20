@@ -3,8 +3,8 @@ var GetOfficialRoomsMessageComposer = class {
     __name(this, "GetOfficialRoomsMessageComposer");
   }
   _data = [];
-  constructor(e = 0) {
-    this._data.push(e);
+  constructor(adIndex = 0) {
+    this._data.push(adIndex);
   }
   get disposed() {
     return false;

@@ -19,8 +19,9 @@ var FramerateTracker = class {
       this._averageUpdateInterval = averageUpdateInterval;
       this._lastReport = lastReport;
     } else {
-      let r = Number(this._renderedFrameCount);
-      this._averageUpdateInterval = (this._averageUpdateInterval * (r - 1)) / r + Number(averageUpdateInterval) / r;
+      let frameCount = Number(this._renderedFrameCount);
+      this._averageUpdateInterval =
+        (this._averageUpdateInterval * (frameCount - 1)) / frameCount + Number(averageUpdateInterval) / frameCount;
     }
     if (
       lastReport - this._lastReport >=

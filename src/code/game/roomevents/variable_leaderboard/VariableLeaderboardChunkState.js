@@ -4,15 +4,15 @@ var VariableLeaderboardChunkState = class {
   }
   _hasSuccessfulPayload = false;
   _rows = [];
-  applyRows(e) {
-    this._rows = e.slice();
+  applyRows(rows) {
+    this._rows = rows.slice();
     this._hasSuccessfulPayload = true;
   }
   get hasSuccessfulPayload() {
     return this._hasSuccessfulPayload;
   }
-  rowAt(e) {
-    e |= 0;
-    return e >= 0 && e < this._rows.length ? this._rows[e] : null;
+  rowAt(index) {
+    index |= 0;
+    return index >= 0 && index < this._rows.length ? this._rows[index] : null;
   }
 };

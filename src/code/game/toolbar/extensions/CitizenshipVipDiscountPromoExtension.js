@@ -49,20 +49,20 @@ var CitizenshipVipDiscountPromoExtension = class {
   createWindow() {
     if (this._toolbar == null) throw new Error("Toolbar is not available.");
     let assetByName = this._toolbar.assets.getAssetByName("vip_discount_promotion_v2_xml");
-    let t = this._toolbar.windowManager.buildFromXML(assetByName?.content, 1);
-    if (t == null) throw new Error("Failed to construct citizenship VIP discount promo from XML.");
-    t.findChildByName("extend_button")?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
-    t.findChildByName("minimize_region")?.addEventListener(WindowMouseEvent.CLICK, this.onMinMax);
-    t.findChildByName("maximize_region")?.addEventListener(WindowMouseEvent.CLICK, this.onMinMax);
-    this._originalHeight = t.height;
-    return t;
+    let view = this._toolbar.windowManager.buildFromXML(assetByName?.content, 1);
+    if (view == null) throw new Error("Failed to construct citizenship VIP discount promo from XML.");
+    view.findChildByName("extend_button")?.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
+    view.findChildByName("minimize_region")?.addEventListener(WindowMouseEvent.CLICK, this.onMinMax);
+    view.findChildByName("maximize_region")?.addEventListener(WindowMouseEvent.CLICK, this.onMinMax);
+    this._originalHeight = view.height;
+    return view;
   }
   destroyWindow() {
     this._view?.dispose();
     this._view = null;
     this.destroyExpirationTimer();
   }
-  onButtonClicked = __name((e) => {
+  onButtonClicked = __name((windowMouseEvent) => {
     if (this._toolbar?.inventory?.clubLevel === HabboClubLevelEnum.VIP) {
       this._toolbar.connection?.send(
         new EventLogMessageComposer("DiscountPromo", "citizenshipdiscount", "client.club.extend.discount.clicked"),
@@ -84,7 +84,7 @@ var CitizenshipVipDiscountPromoExtension = class {
       this._expirationTimer = null;
     }
   }
-  onExtendOfferExpire = __name((e) => {
+  onExtendOfferExpire = __name((timerEvent) => {
     this._toolbar?.extensionView?.detachExtension(ToolbarDisplayExtensionIds.CLUB_PROMO);
     this.destroyWindow();
   }, "onExtendOfferExpire");
@@ -94,7 +94,7 @@ var CitizenshipVipDiscountPromoExtension = class {
       this._toolbar.getBoolean("club.membership.extend.vip.promotion.enabled")
     );
   }
-  onMinMax = __name((e) => {
+  onMinMax = __name((windowMouseEvent) => {
     this._expanded = !this._expanded;
     this.assignState();
   }, "onMinMax");

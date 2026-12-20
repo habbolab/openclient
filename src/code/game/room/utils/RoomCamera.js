@@ -118,8 +118,8 @@ var RoomCamera = class RoomCamera {
       (this._targetLoc.x !== vector3d.x || this._targetLoc.y !== vector3d.y || this._targetLoc.z !== vector3d.z) &&
       (this._targetLoc.assign(vector3d), this._currentLoc != null)
     ) {
-      let t = Vector3d.dif(this._targetLoc, this._currentLoc);
-      this._moveDistance = t?.length ?? 0;
+      let difference = Vector3d.dif(this._targetLoc, this._currentLoc);
+      this._moveDistance = difference?.length ?? 0;
       this._maintainPreviousMoveSpeed = true;
     }
   }
@@ -147,34 +147,34 @@ var RoomCamera = class RoomCamera {
         this._targetLoc = null;
         return;
       }
-      let r = Vector3d.dif(this._targetLoc, this._currentLoc);
-      if (r == null) return;
-      if (r.length > this._moveDistance) {
-        this._moveDistance = r.length;
+      let difference = Vector3d.dif(this._targetLoc, this._currentLoc);
+      if (difference == null) return;
+      if (difference.length > this._moveDistance) {
+        this._moveDistance = difference.length;
       }
-      if (r.length <= t) {
+      if (difference.length <= t) {
         this._currentLoc = this._targetLoc;
         this._targetLoc = null;
         this._previousMoveSpeed = 0;
       } else {
-        let a = Math.sin((Math.PI * r.length) / this._moveDistance);
-        let s = t * 0.5;
-        let o = this._moveDistance / RoomCamera.MOVE_SPEED_DENOMINATOR;
-        let d = s + (o - s) * a;
+        let easing = Math.sin((Math.PI * difference.length) / this._moveDistance);
+        let minSpeed = t * 0.5;
+        let maxSpeed = this._moveDistance / RoomCamera.MOVE_SPEED_DENOMINATOR;
+        let moveSpeed = minSpeed + (maxSpeed - minSpeed) * easing;
         if (this._maintainPreviousMoveSpeed) {
-          if (d < this._previousMoveSpeed) {
-            d = this._previousMoveSpeed;
-            if (d > r.length) {
-              d = r.length;
+          if (moveSpeed < this._previousMoveSpeed) {
+            moveSpeed = this._previousMoveSpeed;
+            if (moveSpeed > difference.length) {
+              moveSpeed = difference.length;
             }
           } else {
             this._maintainPreviousMoveSpeed = false;
           }
         }
-        this._previousMoveSpeed = d;
-        r.div(r.length);
-        r.mul(d);
-        this._currentLoc = Vector3d.sum(this._currentLoc, r);
+        this._previousMoveSpeed = moveSpeed;
+        difference.div(difference.length);
+        difference.mul(moveSpeed);
+        this._currentLoc = Vector3d.sum(this._currentLoc, difference);
       }
     }
   }

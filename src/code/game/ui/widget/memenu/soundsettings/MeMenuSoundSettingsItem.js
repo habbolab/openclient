@@ -22,17 +22,17 @@ var MeMenuSoundSettingsItem = class MeMenuSoundSettingsItem {
       0,
       1,
     );
-    let a = this._window?.findChildByName("sounds_off");
-    if (a != null) {
-      a.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
-      a.addEventListener(WindowMouseEvent.OVER, this.onButtonOver);
-      a.addEventListener(WindowMouseEvent.OUT, this.onButtonOut);
+    let button = this._window?.findChildByName("sounds_off");
+    if (button != null) {
+      button.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
+      button.addEventListener(WindowMouseEvent.OVER, this.onButtonOver);
+      button.addEventListener(WindowMouseEvent.OUT, this.onButtonOut);
     }
-    a = this._window?.findChildByName("sounds_on");
-    if (a != null) {
-      a.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
-      a.addEventListener(WindowMouseEvent.OVER, this.onButtonOver);
-      a.addEventListener(WindowMouseEvent.OUT, this.onButtonOut);
+    button = this._window?.findChildByName("sounds_on");
+    if (button != null) {
+      button.addEventListener(WindowMouseEvent.CLICK, this.onButtonClicked);
+      button.addEventListener(WindowMouseEvent.OVER, this.onButtonOver);
+      button.addEventListener(WindowMouseEvent.OUT, this.onButtonOut);
     }
     this.updateSoundIcons();
   }
@@ -48,25 +48,25 @@ var MeMenuSoundSettingsItem = class MeMenuSoundSettingsItem {
   get disposed() {
     return this._meMenuSoundSettingsItemSoundSettingsView == null;
   }
-  saveVolume(volume, t) {
+  saveVolume(volume, store) {
     switch (((this._volume = volume), this._type)) {
       case MeMenuSoundSettingsItem.TYPE_UI_VOLUME:
-        this._meMenuSoundSettingsItemSoundSettingsView?.saveVolume(volume, -1, -1, -1, t);
+        this._meMenuSoundSettingsItemSoundSettingsView?.saveVolume(volume, -1, -1, -1, store);
         break;
       case MeMenuSoundSettingsItem.TYPE_FURNI_VOLUME:
-        this._meMenuSoundSettingsItemSoundSettingsView?.saveVolume(-1, volume, -1, -1, t);
+        this._meMenuSoundSettingsItemSoundSettingsView?.saveVolume(-1, volume, -1, -1, store);
         break;
       case MeMenuSoundSettingsItem.TYPE_TRAX_VOLUME:
-        this._meMenuSoundSettingsItemSoundSettingsView?.saveVolume(-1, -1, volume, -1, t);
+        this._meMenuSoundSettingsItemSoundSettingsView?.saveVolume(-1, -1, volume, -1, store);
         break;
       case MeMenuSoundSettingsItem._r8fb193e054d9b3:
-        this._meMenuSoundSettingsItemSoundSettingsView?.saveVolume(-1, -1, -1, volume, t);
+        this._meMenuSoundSettingsItemSoundSettingsView?.saveVolume(-1, -1, -1, volume, store);
         break;
     }
     this.updateSoundIcons();
   }
-  setValue(e) {
-    this._slider?.setValue(e);
+  setValue(value) {
+    this._slider?.setValue(value);
     this.updateSoundIcons();
   }
   updateSoundIcons() {
@@ -90,8 +90,8 @@ var MeMenuSoundSettingsItem = class MeMenuSoundSettingsItem {
       );
     }
   }
-  onButtonOver = __name((e) => {
-    switch (e.target?.name) {
+  onButtonOver = __name((event) => {
+    switch (event.target?.name) {
       case "sounds_off_icon":
       case "sounds_off":
         this.setBitmapWrapperContent(
@@ -108,8 +108,8 @@ var MeMenuSoundSettingsItem = class MeMenuSoundSettingsItem {
         break;
     }
   }, "onButtonOver");
-  onButtonOut = __name((e) => {
-    switch (e.target?.name) {
+  onButtonOut = __name((event) => {
+    switch (event.target?.name) {
       case "sounds_off":
         if (this._volume !== 0) {
           this.setBitmapWrapperContent(
@@ -128,8 +128,8 @@ var MeMenuSoundSettingsItem = class MeMenuSoundSettingsItem {
         break;
     }
   }, "onButtonOut");
-  onButtonClicked = __name((e) => {
-    switch (e.target?.name) {
+  onButtonClicked = __name((event) => {
+    switch (event.target?.name) {
       case "sounds_off":
         this.saveVolume(0, false);
         break;
@@ -140,8 +140,8 @@ var MeMenuSoundSettingsItem = class MeMenuSoundSettingsItem {
         break;
     }
   }, "onButtonClicked");
-  setBitmapWrapperContent(e, bitmapData) {
-    let childByName = this._window?.findChildByName(e);
+  setBitmapWrapperContent(elementName, bitmapData) {
+    let childByName = this._window?.findChildByName(elementName);
     if (childByName != null && bitmapData != null) {
       childByName.bitmap = bitmapData.clone();
     }

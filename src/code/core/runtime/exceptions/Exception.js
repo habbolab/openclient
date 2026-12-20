@@ -4,10 +4,10 @@ var Exception = class Exception extends Error {
   }
   _id;
   _cause;
-  constructor(e, t = 0, cause = null) {
-    super(e);
+  constructor(message, id = 0, cause = null) {
+    super(message);
     this.name = getQualifiedClassName(this);
-    this._id = t;
+    this._id = id;
     this._cause = cause;
   }
   get id() {
@@ -17,28 +17,28 @@ var Exception = class Exception extends Error {
     return this._cause;
   }
   toString() {
-    let e = `${getQualifiedClassName(this)}: ${this.message}`;
+    let text = `${getQualifiedClassName(this)}: ${this.message}`;
     if (this._cause != null) {
-      e += ", caused by ";
-      e += this._cause.toString();
+      text += ", caused by ";
+      text += this._cause.toString();
     }
-    return e;
+    return text;
   }
   static getChainedStackTrace(error) {
-    let t = null;
+    let chained = null;
     for (; error != null;) {
       let stackTrace = error.getStackTrace?.() ?? error.stack ?? null;
       if (stackTrace != null) {
-        if (t == null) {
-          t = stackTrace;
+        if (chained == null) {
+          chained = stackTrace;
         } else {
-          t += `
+          chained += `
 caused by `;
-          t += stackTrace;
+          chained += stackTrace;
         }
       }
       error = error instanceof Exception ? error.cause : null;
     }
-    return t;
+    return chained;
   }
 };

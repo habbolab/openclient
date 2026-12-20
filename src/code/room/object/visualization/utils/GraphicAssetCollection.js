@@ -48,10 +48,10 @@ var GraphicAssetCollection = class GraphicAssetCollection {
   getLastReferenceTimeStamp() {
     return this._lastReferenceTimeStamp;
   }
-  define(e) {
-    if (e == null) return false;
-    let childElements = this.getChildElements(e, "asset");
-    let childElements2 = this.getChildElements(e, "palette");
+  define(xml) {
+    if (xml == null) return false;
+    let childElements = this.getChildElements(xml, "asset");
+    let childElements2 = this.getChildElements(xml, "palette");
     if (childElements2.length > 0) {
       this.definePalettes(childElements2);
     }
@@ -62,142 +62,184 @@ var GraphicAssetCollection = class GraphicAssetCollection {
     }
     return true;
   }
-  getAsset(e) {
-    let value = this._assets.getValue(e) ?? null;
+  getAsset(name) {
+    let value = this._assets.getValue(name) ?? null;
     if (value != null) return value;
-    let r = this._lazyAssetDefinitions.get(e) ?? null;
-    if (r == null) return null;
-    this._lazyAssetDefinitions.delete(e);
-    let a = this.parseAssetDefinition(r);
-    let s = a.source.length > 0 ? (this._assetLibrary?.getAssetByName(a.source) ?? null) : null;
-    if (s == null) return null;
-    if (this.createAsset(e, a.source, s, a.flipH, a.flipV, a.offsetX, a.offsetY, a.usesPalette))
-      return this._assets.getValue(e) ?? null;
-    let asset = this.getAsset(e);
+    let definition = this._lazyAssetDefinitions.get(name) ?? null;
+    if (definition == null) return null;
+    this._lazyAssetDefinitions.delete(name);
+    let parsed = this.parseAssetDefinition(definition);
+    let libraryAsset = parsed.source.length > 0 ? (this._assetLibrary?.getAssetByName(parsed.source) ?? null) : null;
+    if (libraryAsset == null) return null;
+    if (
+      this.createAsset(
+        name,
+        parsed.source,
+        libraryAsset,
+        parsed.flipH,
+        parsed.flipV,
+        parsed.offsetX,
+        parsed.offsetY,
+        parsed.usesPalette,
+      )
+    )
+      return this._assets.getValue(name) ?? null;
+    let asset = this.getAsset(name);
     return asset != null &&
       asset.assetName !== asset.libraryAssetName &&
-      this.replaceAsset(e, a.source, s, a.flipH, a.flipV, a.offsetX, a.offsetY, a.usesPalette)
-      ? (this._assets.getValue(e) ?? null)
+      this.replaceAsset(
+        name,
+        parsed.source,
+        libraryAsset,
+        parsed.flipH,
+        parsed.flipV,
+        parsed.offsetX,
+        parsed.offsetY,
+        parsed.usesPalette,
+      )
+      ? (this._assets.getValue(name) ?? null)
       : null;
   }
-  getAssetWithPalette(e, t) {
-    let r = `${e}@${t}`;
-    let a = this.getAsset(r);
-    if (a != null) return a;
-    let asset = this.getAsset(e);
+  getAssetWithPalette(name, paletteName) {
+    let paletteAssetName = `${name}@${paletteName}`;
+    let paletteAsset = this.getAsset(paletteAssetName);
+    if (paletteAsset != null) return paletteAsset;
+    let asset = this.getAsset(name);
     if (asset == null || !asset.usesPalette) return asset;
-    let o = `${asset.libraryAssetName}@${t}`;
-    let d = this.getLibraryAsset(o);
-    if (d == null) {
-      let palette = this.getPalette(t);
+    let libraryName = `${asset.libraryAssetName}@${paletteName}`;
+    let libraryAsset = this.getLibraryAsset(libraryName);
+    if (libraryAsset == null) {
+      let palette = this.getPalette(paletteName);
       if (palette == null) return asset;
       let content = asset.asset?.content;
       if (content == null) return null;
-      let l = content.clone();
-      palette.colorizeBitmap(l);
-      d = this.addLibraryAsset(o, l);
-      if (d == null) {
-        l.dispose();
+      let colorized = content.clone();
+      palette.colorizeBitmap(colorized);
+      libraryAsset = this.addLibraryAsset(libraryName, colorized);
+      if (libraryAsset == null) {
+        colorized.dispose();
         return null;
       }
     }
-    this._paletteAssetNames.push(r);
-    this.createAsset(r, o, d, asset.flipH, asset.flipV, asset.originalOffsetX, asset.originalOffsetY, false);
-    a = this.getAsset(r);
-    return a;
+    this._paletteAssetNames.push(paletteAssetName);
+    this.createAsset(
+      paletteAssetName,
+      libraryName,
+      libraryAsset,
+      asset.flipH,
+      asset.flipV,
+      asset.originalOffsetX,
+      asset.originalOffsetY,
+      false,
+    );
+    paletteAsset = this.getAsset(paletteAssetName);
+    return paletteAsset;
   }
   getPaletteNames() {
     return this._palettes.getKeys();
   }
-  getPaletteColors(e) {
-    let palette = this.getPalette(e);
+  getPaletteColors(name) {
+    let palette = this.getPalette(name);
     return palette != null ? [palette.primaryColor, palette.secondaryColor] : null;
   }
-  getPaletteXML(e) {
-    return this._paletteXMLs.getValue(e) ?? null;
+  getPaletteXML(name) {
+    return this._paletteXMLs.getValue(name) ?? null;
   }
-  addAsset(e, bitmapData, r, a = 0, s = 0, o = false, d = false) {
-    if (e == null || bitmapData == null || this._assetLibrary == null) return false;
-    let c = this.getLibraryAsset(e);
-    if (c == null) {
-      c = new BitmapDataAsset(this._assetLibrary.getAssetTypeDeclarationByClass(BitmapDataAsset));
-      this._assetLibrary.setAsset(e, c);
-      c.setUnknownContent(bitmapData);
-      return this.createAsset(e, e, c, o, d, a, s, false);
+  addAsset(name, bitmapData, overwrite, offsetX = 0, offsetY = 0, flipH = false, flipV = false) {
+    if (name == null || bitmapData == null || this._assetLibrary == null) return false;
+    let libraryAsset = this.getLibraryAsset(name);
+    if (libraryAsset == null) {
+      libraryAsset = new BitmapDataAsset(this._assetLibrary.getAssetTypeDeclarationByClass(BitmapDataAsset));
+      this._assetLibrary.setAsset(name, libraryAsset);
+      libraryAsset.setUnknownContent(bitmapData);
+      return this.createAsset(name, name, libraryAsset, flipH, flipV, offsetX, offsetY, false);
     }
-    if (!r) return false;
-    let content = c.content;
+    if (!overwrite) return false;
+    let content = libraryAsset.content;
     if (content != null && content !== bitmapData) {
       content.dispose();
     }
-    c.setUnknownContent(bitmapData);
+    libraryAsset.setUnknownContent(bitmapData);
     return true;
   }
-  disposeAsset(e) {
-    let t = this._assets.remove(e);
-    if (t != null) {
-      let libraryAsset = this.getLibraryAsset(t.libraryAssetName);
+  disposeAsset(name) {
+    let asset = this._assets.remove(name);
+    if (asset != null) {
+      let libraryAsset = this.getLibraryAsset(asset.libraryAssetName);
       if (libraryAsset != null) {
         this._assetLibrary?.removeAsset(libraryAsset);
         libraryAsset.dispose();
       }
-      t.recycle();
+      asset.recycle();
       return;
     }
-    this._lazyAssetDefinitions.delete(e);
+    this._lazyAssetDefinitions.delete(name);
   }
-  createAsset(e, t, soundAsset, a, s, o, d, c) {
-    return this._assets.getValue(e) != null || this._lazyAssetDefinitions.has(e)
+  createAsset(name, libraryName, soundAsset, flipH, flipV, offsetX, offsetY, usesPalette) {
+    return this._assets.getValue(name) != null || this._lazyAssetDefinitions.has(name)
       ? false
-      : (this._assets.add(e, GraphicAsset.allocate(e, t, soundAsset, a, s, o, d, c)), true);
+      : (this._assets.add(
+          name,
+          GraphicAsset.allocate(name, libraryName, soundAsset, flipH, flipV, offsetX, offsetY, usesPalette),
+        ),
+        true);
   }
-  replaceAsset(e, t, soundAsset, a, s, o, d, c) {
-    let f = this._assets.remove(e);
-    if (f != null) {
-      f.recycle();
+  replaceAsset(name, libraryName, soundAsset, flipH, flipV, offsetX, offsetY, usesPalette) {
+    let existing = this._assets.remove(name);
+    if (existing != null) {
+      existing.recycle();
     } else {
-      this._lazyAssetDefinitions.delete(e);
+      this._lazyAssetDefinitions.delete(name);
     }
-    return this.createAsset(e, t, soundAsset, a, s, o, d, c);
+    return this.createAsset(name, libraryName, soundAsset, flipH, flipV, offsetX, offsetY, usesPalette);
   }
-  defineAssetsLazy(e) {
-    for (let t of e) {
-      let attribute = this.getAttribute(t, "name");
+  defineAssetsLazy(elements) {
+    for (let element of elements) {
+      let attribute = this.getAttribute(element, "name");
       if (attribute.length > 0) {
-        this._lazyAssetDefinitions.set(attribute, t);
+        this._lazyAssetDefinitions.set(attribute, element);
       }
     }
   }
-  defineAssets(e) {
-    for (let t of e) {
-      let attribute = this.getAttribute(t, "name");
+  defineAssets(elements) {
+    for (let element of elements) {
+      let attribute = this.getAttribute(element, "name");
       if (attribute.length === 0 || this._assetLibrary == null) continue;
-      let a = this.parseAssetDefinition(t);
-      let assetByName = this._assetLibrary.getAssetByName(a.source);
+      let definition = this.parseAssetDefinition(element);
+      let assetByName = this._assetLibrary.getAssetByName(definition.source);
       if (assetByName == null) continue;
-      let o = this.createAsset(attribute, a.source, assetByName, a.flipH, a.flipV, a.offsetX, a.offsetY, a.usesPalette);
-      if (!o) {
+      let created = this.createAsset(
+        attribute,
+        definition.source,
+        assetByName,
+        definition.flipH,
+        definition.flipV,
+        definition.offsetX,
+        definition.offsetY,
+        definition.usesPalette,
+      );
+      if (!created) {
         let asset = this.getAsset(attribute);
         if (asset != null && asset.assetName !== asset.libraryAssetName) {
-          o = this.replaceAsset(
+          created = this.replaceAsset(
             attribute,
-            a.source,
+            definition.source,
             assetByName,
-            a.flipH,
-            a.flipV,
-            a.offsetX,
-            a.offsetY,
-            a.usesPalette,
+            definition.flipH,
+            definition.flipV,
+            definition.offsetX,
+            definition.offsetY,
+            definition.usesPalette,
           );
         }
       }
     }
   }
-  definePalettes(e) {
-    for (let t of e) {
-      if (!XMLValidator.checkRequiredAttributes(t, GraphicAssetCollection.PALETTE_ATTRIBUTES)) continue;
-      let attribute = this.getAttribute(t, "id");
-      let attribute2 = this.getAttribute(t, "source");
+  definePalettes(elements) {
+    for (let element of elements) {
+      if (!XMLValidator.checkRequiredAttributes(element, GraphicAssetCollection.PALETTE_ATTRIBUTES)) continue;
+      let attribute = this.getAttribute(element, "id");
+      let attribute2 = this.getAttribute(element, "source");
       if (
         attribute.length === 0 ||
         attribute2.length === 0 ||
@@ -209,71 +251,71 @@ var GraphicAssetCollection = class GraphicAssetCollection {
       if (assetByName == null) continue;
       let paletteBytes = this.getPaletteBytes(assetByName);
       if (paletteBytes == null) continue;
-      let d = 16777215;
-      let c = 16777215;
-      let attribute3 = this.getAttribute(t, "color1");
+      let primaryColor = 16777215;
+      let secondaryColor = 16777215;
+      let attribute3 = this.getAttribute(element, "color1");
       if (attribute3.length > 0) {
-        d = Number.parseInt(attribute3, 16);
-        c = d;
+        primaryColor = Number.parseInt(attribute3, 16);
+        secondaryColor = primaryColor;
       }
-      let l = this.getAttribute(t, "color2");
-      if (l.length > 0) {
-        c = Number.parseInt(l, 16);
+      let color2Text = this.getAttribute(element, "color2");
+      if (color2Text.length > 0) {
+        secondaryColor = Number.parseInt(color2Text, 16);
       }
-      this._palettes.add(attribute, new GraphicAssetPalette(paletteBytes, d, c));
-      this._paletteXMLs.add(attribute, t);
+      this._palettes.add(attribute, new GraphicAssetPalette(paletteBytes, primaryColor, secondaryColor));
+      this._paletteXMLs.add(attribute, element);
     }
   }
-  getPalette(e) {
-    return this._palettes.getValue(e) ?? null;
+  getPalette(id) {
+    return this._palettes.getValue(id) ?? null;
   }
-  getLibraryAsset(e) {
-    return this._assetLibrary?.getAssetByName(e);
+  getLibraryAsset(name) {
+    return this._assetLibrary?.getAssetByName(name);
   }
-  addLibraryAsset(e, bitmapData) {
-    if (this._assetLibrary == null || this.getLibraryAsset(e) != null) return null;
+  addLibraryAsset(name, bitmapData) {
+    if (this._assetLibrary == null || this.getLibraryAsset(name) != null) return null;
     let bitmapDataAsset = new BitmapDataAsset(this._assetLibrary.getAssetTypeDeclarationByClass(BitmapDataAsset));
-    this._assetLibrary.setAsset(e, bitmapDataAsset);
+    this._assetLibrary.setAsset(name, bitmapDataAsset);
     bitmapDataAsset.setUnknownContent(bitmapData);
     return bitmapDataAsset;
   }
-  disposePaletteAssets(e = true) {
-    if (!(!e && this._paletteAssetNames.length <= GraphicAssetCollection.PALETTE_ASSET_DISPOSE_THRESHOLD)) {
-      for (let t of this._paletteAssetNames) this.disposeAsset(t);
+  disposePaletteAssets(force = true) {
+    if (!(!force && this._paletteAssetNames.length <= GraphicAssetCollection.PALETTE_ASSET_DISPOSE_THRESHOLD)) {
+      for (let name of this._paletteAssetNames) this.disposeAsset(name);
       this._paletteAssetNames = [];
     }
   }
-  getChildElements(e, t) {
-    return e
-      .child(t)
+  getChildElements(xml, name) {
+    return xml
+      .child(name)
       .toArray()
-      .filter((r) => r instanceof XML);
+      .filter((node) => node instanceof XML);
   }
-  getAttribute(e, t) {
-    return String(e.attribute(t));
+  getAttribute(xml, name) {
+    return String(xml.attribute(name));
   }
-  getIntAttribute(e, t) {
-    return Number.parseInt(this.getAttribute(e, t) || "0", 10) || 0;
+  getIntAttribute(xml, name) {
+    return Number.parseInt(this.getAttribute(xml, name) || "0", 10) || 0;
   }
-  parseAssetDefinition(e) {
-    let attribute = this.getAttribute(e, "name");
-    let r = this.getAttribute(e, "source");
-    let a = -this.getIntAttribute(e, "x");
-    let s = -this.getIntAttribute(e, "y");
-    let o = this.getIntAttribute(e, "flipH") > 0 && r.length > 0;
-    let d = this.getIntAttribute(e, "flipV") > 0 && r.length > 0;
-    let c = this.getIntAttribute(e, "usesPalette") !== 0;
-    if (r.length === 0) {
-      r = attribute;
+  parseAssetDefinition(xml) {
+    let attribute = this.getAttribute(xml, "name");
+    let source = this.getAttribute(xml, "source");
+    let offsetX = -this.getIntAttribute(xml, "x");
+    let offsetY = -this.getIntAttribute(xml, "y");
+    let flipH = this.getIntAttribute(xml, "flipH") > 0 && source.length > 0;
+    let flipV = this.getIntAttribute(xml, "flipV") > 0 && source.length > 0;
+    let usesPalette = this.getIntAttribute(xml, "usesPalette") !== 0;
+    if (source.length === 0) {
+      source = attribute;
     }
-    return { source: r, flipH: o, flipV: d, usesPalette: c, offsetX: a, offsetY: s };
+    return { source, flipH, flipV, usesPalette, offsetX, offsetY };
   }
-  getPaletteBytes(e) {
-    if (e.content == null) return null;
-    if (typeof e.content == "function") {
-      let t = new e.content();
-      return t instanceof ByteArray ? t : null;
+  getPaletteBytes(asset) {
+    if (asset.content == null) return null;
+    if (typeof asset.content == "function") {
+      let bytes = new asset.content();
+      return bytes instanceof ByteArray ? bytes : null;
     }
-    return e.content instanceof ByteArray ? e.content : null;
+    return asset.content instanceof ByteArray ? asset.content : null;
   }
 };

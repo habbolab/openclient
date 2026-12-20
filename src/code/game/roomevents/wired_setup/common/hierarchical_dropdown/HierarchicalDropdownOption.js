@@ -1,8 +1,8 @@
 var HierarchicalDropdownOption = class {
-  constructor(label, value = null, r = null) {
+  constructor(label, value = null, children = null) {
     this.label = label;
     this.value = value;
-    this.children = r ?? [];
+    this.children = children ?? [];
   }
   static {
     __name(this, "HierarchicalDropdownOption");

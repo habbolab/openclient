@@ -52,39 +52,39 @@ var RunningNumberWidget = class RunningNumberWidget {
     return this._disposed;
   }
   get properties() {
-    let e = [];
+    let propertyList = [];
     if (!this._disposed) {
-      e.push(RunningNumberWidget.NUMBER_DEFAULT.withValue(this.colorStyle));
-      e.push(RunningNumberWidget.COLOR_STYLE_DEFAULT.withValue(this.colorStyle));
-      e.push(RunningNumberWidget.DIGITS_DEFAULT.withValue(this.digits));
-      e.push(RunningNumberWidget.UPDATE_FREQUENCY_DEFAULT.withValue(this.updateFrequency));
+      propertyList.push(RunningNumberWidget.NUMBER_DEFAULT.withValue(this.colorStyle));
+      propertyList.push(RunningNumberWidget.COLOR_STYLE_DEFAULT.withValue(this.colorStyle));
+      propertyList.push(RunningNumberWidget.DIGITS_DEFAULT.withValue(this.digits));
+      propertyList.push(RunningNumberWidget.UPDATE_FREQUENCY_DEFAULT.withValue(this.updateFrequency));
     }
-    return e;
+    return propertyList;
   }
-  set properties(e) {
+  set properties(properties) {
     if (!this._disposed)
-      for (let t of e)
-        switch (t.key) {
+      for (let property of properties)
+        switch (property.key) {
           case RunningNumberWidget.NUMBER_KEY:
-            this.number = Number(t.value);
+            this.number = Number(property.value);
             break;
           case RunningNumberWidget.DIGITS_KEY:
-            this.digits = Number(t.value);
+            this.digits = Number(property.value);
             break;
           case RunningNumberWidget.COLOR_STYLE_KEY:
-            this.colorStyle = Number(t.value);
+            this.colorStyle = Number(property.value);
             break;
           case RunningNumberWidget.UPDATE_FREQUENCY_KEY:
-            this.updateFrequency = Number(t.value);
+            this.updateFrequency = Number(property.value);
             break;
         }
   }
   get iterator() {
     return EmptyIterator.INSTANCE;
   }
-  update(e) {
+  update(elapsedMillis) {
     if (!(this._displayedNumber >= this.number)) {
-      this._millisSinceLastUpdate += e;
+      this._millisSinceLastUpdate += elapsedMillis;
       if (this._millisSinceLastUpdate > this._updateFrequency) {
         this._displayedNumber = Math.min(
           this._newNumber,
@@ -119,17 +119,17 @@ var RunningNumberWidget = class RunningNumberWidget {
   set number(newNumber) {
     this._newNumber = newNumber;
   }
-  set initialNumber(e) {
-    this._displayedNumber = e;
-    this._newNumber = e;
+  set initialNumber(initialNumber) {
+    this._displayedNumber = initialNumber;
+    this._newNumber = initialNumber;
     this.fieldValue = this._displayedNumber;
   }
-  set fieldValue(e) {
-    let t = String(Math.trunc(e));
-    for (; t.length < this._digits;) t = `0${t}`;
+  set fieldValue(value) {
+    let paddedText = String(Math.trunc(value));
+    for (; paddedText.length < this._digits;) paddedText = `0${paddedText}`;
     let childByName = this._widgetRoot?.findChildByName("number_field");
     if (childByName != null) {
-      childByName.text = t;
+      childByName.text = paddedText;
       childByName.invalidate();
     }
   }

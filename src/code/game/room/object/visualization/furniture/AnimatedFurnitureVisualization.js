@@ -37,8 +37,8 @@ var AnimatedFurnitureVisualization = class AnimatedFurnitureVisualization extend
       ? ((this._animatedVisualizationData = animatedVisualizationData), super.initialize(animatedVisualizationData))
       : false;
   }
-  updateObject(e, t) {
-    if (!super.updateObject(e, t)) return false;
+  updateObject(scale, direction) {
+    if (!super.updateObject(scale, direction)) return false;
     let object = this.object;
     if (object == null) return false;
     let state = object.getState(0);
@@ -49,8 +49,8 @@ var AnimatedFurnitureVisualization = class AnimatedFurnitureVisualization extend
     }
     return true;
   }
-  updateModel(e) {
-    if (!super.updateModel(e)) return false;
+  updateModel(scale) {
+    if (!super.updateModel(scale)) return false;
     let model = this.object?.getModel();
     if (model != null) {
       if (this.usesAnimationResetting()) {
@@ -67,59 +67,59 @@ var AnimatedFurnitureVisualization = class AnimatedFurnitureVisualization extend
     }
     return true;
   }
-  setAnimation(e) {
+  setAnimation(animationId) {
     if (this._animatedVisualizationData != null) {
-      this.setSubAnimation(this._animationStateData, e, this._state >= 0);
+      this.setSubAnimation(this._animationStateData, animationId, this._state >= 0);
     }
   }
-  setSubAnimation(animationStateData, t, r = true) {
+  setSubAnimation(animationStateData, targetAnimationId, useTransitions = true) {
     let animationId = animationStateData.animationId;
-    if (r && this._animatedVisualizationData != null) {
-      if (this.isPlayingTransition(animationStateData, t)) return false;
+    if (useTransitions && this._animatedVisualizationData != null) {
+      if (this.isPlayingTransition(animationStateData, targetAnimationId)) return false;
       let currentState = this.getCurrentState(animationStateData);
-      let o = t;
-      if (t !== currentState) {
-        if (!this._animatedVisualizationData.isImmediateChange(this._animationScale, t, currentState)) {
-          o = FurnitureAnimationData.getTransitionFromAnimationId(currentState);
-          if (this._animatedVisualizationData.hasAnimation(this._animationScale, o)) {
-            animationStateData.animationAfterTransitionId = t;
-            t = o;
+      let transitionAnimationId = targetAnimationId;
+      if (targetAnimationId !== currentState) {
+        if (!this._animatedVisualizationData.isImmediateChange(this._animationScale, targetAnimationId, currentState)) {
+          transitionAnimationId = FurnitureAnimationData.getTransitionFromAnimationId(currentState);
+          if (this._animatedVisualizationData.hasAnimation(this._animationScale, transitionAnimationId)) {
+            animationStateData.animationAfterTransitionId = targetAnimationId;
+            targetAnimationId = transitionAnimationId;
           } else {
-            o = FurnitureAnimationData.getTransitionToAnimationId(t);
-            if (this._animatedVisualizationData.hasAnimation(this._animationScale, o)) {
-              animationStateData.animationAfterTransitionId = t;
-              t = o;
+            transitionAnimationId = FurnitureAnimationData.getTransitionToAnimationId(targetAnimationId);
+            if (this._animatedVisualizationData.hasAnimation(this._animationScale, transitionAnimationId)) {
+              animationStateData.animationAfterTransitionId = targetAnimationId;
+              targetAnimationId = transitionAnimationId;
             }
           }
         }
       } else {
         if (FurnitureAnimationData.isTransitionFromAnimation(animationId)) {
-          o = FurnitureAnimationData.getTransitionToAnimationId(t);
-          if (this._animatedVisualizationData.hasAnimation(this._animationScale, o)) {
-            animationStateData.animationAfterTransitionId = t;
-            t = o;
+          transitionAnimationId = FurnitureAnimationData.getTransitionToAnimationId(targetAnimationId);
+          if (this._animatedVisualizationData.hasAnimation(this._animationScale, transitionAnimationId)) {
+            animationStateData.animationAfterTransitionId = targetAnimationId;
+            targetAnimationId = transitionAnimationId;
           }
         } else {
           if (!FurnitureAnimationData.isTransitionToAnimation(animationId) && this.usesAnimationResetting()) {
-            o = FurnitureAnimationData.getTransitionFromAnimationId(currentState);
-            if (this._animatedVisualizationData.hasAnimation(this._animationScale, o)) {
-              animationStateData.animationAfterTransitionId = t;
-              t = o;
+            transitionAnimationId = FurnitureAnimationData.getTransitionFromAnimationId(currentState);
+            if (this._animatedVisualizationData.hasAnimation(this._animationScale, transitionAnimationId)) {
+              animationStateData.animationAfterTransitionId = targetAnimationId;
+              targetAnimationId = transitionAnimationId;
             } else {
-              o = FurnitureAnimationData.getTransitionToAnimationId(t);
-              if (this._animatedVisualizationData.hasAnimation(this._animationScale, o)) {
-                animationStateData.animationAfterTransitionId = t;
-                t = o;
+              transitionAnimationId = FurnitureAnimationData.getTransitionToAnimationId(targetAnimationId);
+              if (this._animatedVisualizationData.hasAnimation(this._animationScale, transitionAnimationId)) {
+                animationStateData.animationAfterTransitionId = targetAnimationId;
+                targetAnimationId = transitionAnimationId;
               }
             }
           }
         }
       }
     }
-    return animationId !== t ? ((animationStateData.animationId = t), true) : false;
+    return animationId !== targetAnimationId ? ((animationStateData.animationId = targetAnimationId), true) : false;
   }
-  getLastFramePlayed(e) {
-    return this._animationStateData.getLastFramePlayed(e);
+  getLastFramePlayed(layerIndex) {
+    return this._animationStateData.getLastFramePlayed(layerIndex);
   }
   resetAllAnimationFrames() {
     this._animationStateData.setLayerCount(this._animatedLayerCount);
@@ -131,14 +131,14 @@ var AnimatedFurnitureVisualization = class AnimatedFurnitureVisualization extend
       this._animatedLayerCount = this._animatedVisualizationData.getLayerCount(animationScale);
       this.resetAllAnimationFrames();
     }
-    let t = this.updateAnimations(animationScale);
+    let changedLayerMask = this.updateAnimations(animationScale);
     this.resetAnimation = false;
-    return t;
+    return changedLayerMask;
   }
-  updateAnimations(e) {
-    let t = 0;
+  updateAnimations(scale) {
+    let changedLayerMask = 0;
     if (!this._animationStateData.animationOver || this.resetAnimation) {
-      t = this.updateFramesForAnimation(this._animationStateData, e);
+      changedLayerMask = this.updateFramesForAnimation(this._animationStateData, scale);
       if (
         this._animationStateData.animationOver &&
         (FurnitureAnimationData.isTransitionFromAnimation(this._animationStateData.animationId) ||
@@ -148,81 +148,81 @@ var AnimatedFurnitureVisualization = class AnimatedFurnitureVisualization extend
         this._animationStateData.animationOver = false;
       }
     }
-    return t;
+    return changedLayerMask;
   }
-  updateFramesForAnimation(animationStateData, t) {
+  updateFramesForAnimation(animationStateData, scale) {
     if ((animationStateData.animationOver && !this.resetAnimation) || this._animatedVisualizationData == null) return 0;
-    let r = animationStateData.frameCounter;
+    let frameCounter = animationStateData.frameCounter;
     let animationId = this.getAnimationId(animationStateData);
-    if (r === 0) {
-      r = this._animatedVisualizationData.getStartFrame(t, animationId, this.direction);
+    if (frameCounter === 0) {
+      frameCounter = this._animatedVisualizationData.getStartFrame(scale, animationId, this.direction);
     }
-    r += this.frameIncrease;
-    animationStateData.frameCounter = r;
-    let s = 0;
+    frameCounter += this.frameIncrease;
+    animationStateData.frameCounter = frameCounter;
+    let changedLayerMask = 0;
     animationStateData.animationOver = true;
-    let o = 1 << (this._animatedLayerCount - 1);
+    let layerBit = 1 << (this._animatedLayerCount - 1);
     for (let i = this._animatedLayerCount - 1; i >= 0; i--) {
-      let c = animationStateData.getAnimationPlayed(i);
-      if (!c || this.resetAnimation) {
-        let f = animationStateData.getLastFramePlayed(i);
-        let l = animationStateData.getFrame(i);
-        if (l != null && l.isLastFrame && l.remainingFrameRepeats <= this.frameIncrease) {
-          f = true;
+      let animationPlayed = animationStateData.getAnimationPlayed(i);
+      if (!animationPlayed || this.resetAnimation) {
+        let lastFramePlayed = animationStateData.getLastFramePlayed(i);
+        let frame = animationStateData.getFrame(i);
+        if (frame != null && frame.isLastFrame && frame.remainingFrameRepeats <= this.frameIncrease) {
+          lastFramePlayed = true;
         }
-        let b = this.resetAnimation || l == null;
-        if (!b && l != null && l.remainingFrameRepeats >= 0) {
-          l.remainingFrameRepeats = l.remainingFrameRepeats - this.frameIncrease;
-          b = l.remainingFrameRepeats <= 0;
+        let frameExpired = this.resetAnimation || frame == null;
+        if (!frameExpired && frame != null && frame.remainingFrameRepeats >= 0) {
+          frame.remainingFrameRepeats = frame.remainingFrameRepeats - this.frameIncrease;
+          frameExpired = frame.remainingFrameRepeats <= 0;
         }
-        if (b) {
-          let activeSequence = l?.activeSequence ?? FurnitureAnimationFrame.SEQUENCE_NOT_DEFINED;
-          l =
+        if (frameExpired) {
+          let activeSequence = frame?.activeSequence ?? FurnitureAnimationFrame.SEQUENCE_NOT_DEFINED;
+          frame =
             activeSequence === FurnitureAnimationFrame.SEQUENCE_NOT_DEFINED
-              ? this._animatedVisualizationData.getFrame(t, animationId, this.direction, i, r)
+              ? this._animatedVisualizationData.getFrame(scale, animationId, this.direction, i, frameCounter)
               : this._animatedVisualizationData.getFrameFromSequence(
-                  t,
+                  scale,
                   animationId,
                   this.direction,
                   i,
                   activeSequence,
-                  (l?.activeSequenceOffset ?? 0) + (l?.repeats ?? 0),
-                  r,
+                  (frame?.activeSequenceOffset ?? 0) + (frame?.repeats ?? 0),
+                  frameCounter,
                 );
-          animationStateData.setFrame(i, l);
-          s |= o;
+          animationStateData.setFrame(i, frame);
+          changedLayerMask |= layerBit;
         }
-        if (l == null || l.remainingFrameRepeats === FurnitureAnimationFrame.FRAME_REPEAT_FOREVER) {
-          f = true;
-          c = true;
+        if (frame == null || frame.remainingFrameRepeats === FurnitureAnimationFrame.FRAME_REPEAT_FOREVER) {
+          lastFramePlayed = true;
+          animationPlayed = true;
         } else {
           animationStateData.animationOver = false;
         }
-        animationStateData.setLastFramePlayed(i, f);
-        animationStateData.setAnimationPlayed(i, c);
+        animationStateData.setLastFramePlayed(i, lastFramePlayed);
+        animationStateData.setAnimationPlayed(i, animationPlayed);
       }
-      o >>= 1;
+      layerBit >>= 1;
     }
-    return s;
+    return changedLayerMask;
   }
-  getFrameNumber(e, t) {
-    return this._animationStateData.getFrame(t)?.id ?? super.getFrameNumber(e, t);
+  getFrameNumber(scale, layerId) {
+    return this._animationStateData.getFrame(layerId)?.id ?? super.getFrameNumber(scale, layerId);
   }
-  getSpriteXOffset(e, t, r) {
-    return super.getSpriteXOffset(e, t, r) + (this._animationStateData.getFrame(r)?.x ?? 0);
+  getSpriteXOffset(scale, direction, layerId) {
+    return super.getSpriteXOffset(scale, direction, layerId) + (this._animationStateData.getFrame(layerId)?.x ?? 0);
   }
-  getSpriteYOffset(e, t, r) {
-    return super.getSpriteYOffset(e, t, r) + (this._animationStateData.getFrame(r)?.y ?? 0);
+  getSpriteYOffset(scale, direction, layerId) {
+    return super.getSpriteYOffset(scale, direction, layerId) + (this._animationStateData.getFrame(layerId)?.y ?? 0);
   }
   usesAnimationResetting() {
     return false;
   }
-  isPlayingTransition(animationStateData, t) {
+  isPlayingTransition(animationStateData, targetAnimationId) {
     let animationId = animationStateData.animationId;
     return !!(
       (FurnitureAnimationData.isTransitionFromAnimation(animationId) ||
         FurnitureAnimationData.isTransitionToAnimation(animationId)) &&
-      t === animationStateData.animationAfterTransitionId &&
+      targetAnimationId === animationStateData.animationAfterTransitionId &&
       !animationStateData.animationOver
     );
   }

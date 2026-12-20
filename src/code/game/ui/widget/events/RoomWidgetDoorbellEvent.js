@@ -1,6 +1,6 @@
 var RoomWidgetDoorbellEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, userName, a = false, s = false) {
-    super(t, a, s);
+  constructor(type, userName, bubbles = false, cancelable = false) {
+    super(type, bubbles, cancelable);
     this._userName = userName;
   }
   static {

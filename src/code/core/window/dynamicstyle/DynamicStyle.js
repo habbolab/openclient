@@ -17,8 +17,8 @@ var DynamicStyle = class DynamicStyle {
   constructor(name = "") {
     this.name = name;
   }
-  getStyleByWindowState(e) {
-    switch (e) {
+  getStyleByWindowState(windowState) {
+    switch (windowState) {
       case WindowState.WINDOW_STATE_PRESSED:
         return this.pressedSyles;
       case WindowState.WINDOW_STATE_HOVERING:
@@ -31,25 +31,25 @@ var DynamicStyle = class DynamicStyle {
         return {};
     }
   }
-  getChildDynamicStyleByKey(e) {
-    return this.childDynamicStyles.get(e) ?? new DynamicStyle();
+  getChildDynamicStyleByKey(key) {
+    return this.childDynamicStyles.get(key) ?? new DynamicStyle();
   }
   getChildStyle(windowController) {
-    for (let t of windowController.tags) if (t.charAt(0) === "#") return this.getChildDynamicStyleByKey(t);
+    for (let tag of windowController.tags) if (tag.charAt(0) === "#") return this.getChildDynamicStyleByKey(tag);
     return null;
   }
-  getColorValue(e) {
-    let colorTransform = this.getStyleByWindowState(e).colorTransform;
+  getColorValue(windowState) {
+    let colorTransform = this.getStyleByWindowState(windowState).colorTransform;
     if (!colorTransform) return null;
-    let r = "";
+    let hex = "";
     for (let i = 0; i < 3; i++) {
-      let s = colorTransform[i] * 255 + colorTransform[i + 4];
-      r += Number(Math.min(255, s)).toString(16);
+      let channel = colorTransform[i] * 255 + colorTransform[i + 4];
+      hex += Number(Math.min(255, channel)).toString(16);
     }
-    return parseInt(r, 16);
+    return parseInt(hex, 16);
   }
-  getColorTransform(e) {
-    let styleByWindowState = this.getStyleByWindowState(e);
+  getColorTransform(windowState) {
+    let styleByWindowState = this.getStyleByWindowState(windowState);
     let colorTransform = styleByWindowState.colorTransform;
     if (!colorTransform) return new ColorTransform();
     let tint = styleByWindowState.tint ?? [255, 255, 255];

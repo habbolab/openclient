@@ -11,24 +11,24 @@ var CraftingInventoryListController = class extends CraftingGridControllerBase {
     super.dispose();
   }
   clearItems() {
-    for (let e of this._items) e.dispose();
+    for (let item of this._items) item.dispose();
     this._items.length = 0;
     this.container?.destroyGridItems();
   }
-  populateInventoryItems(e) {
+  populateInventoryItems(items) {
     if (this.container == null) return;
     let itemTemplate = this.getItemTemplate();
     if (!(itemTemplate == null || this._widget == null)) {
       this.container.removeGridItems();
-      for (let r of e) {
-        let craftingInventoryItemRenderer = new CraftingInventoryItemRenderer(r, itemTemplate.clone(), this._widget);
+      for (let item of items) {
+        let craftingInventoryItemRenderer = new CraftingInventoryItemRenderer(item, itemTemplate.clone(), this._widget);
         this.container.addGridItem(craftingInventoryItemRenderer.window);
         this._items.push(craftingInventoryItemRenderer);
       }
     }
   }
   updateItemCounts() {
-    for (let e of this._items) e.updateItemCount();
+    for (let item of this._items) item.updateItemCount();
   }
   get container() {
     return this.mainWindow?.findChildByName("itemgrid_inventory");

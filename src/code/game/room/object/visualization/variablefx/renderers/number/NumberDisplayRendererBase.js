@@ -15,7 +15,7 @@ var NumberDisplayRendererBase = class {
     this._displayValue = this.normalizeDisplayValue(variableFxRendererContext.status.value);
     this._icon = VariableFxConfiguredIcon.resolve(variableFxRendererContext);
     this._iconAlignment = VariableFxConfiguredIcon.resolveAlignment(variableFxRendererContext);
-    for (let r of design.digits) this._digitsByValue[r.value] = r;
+    for (let digit of design.digits) this._digitsByValue[digit.value] = digit;
   }
   get frame() {
     return this._frame;
@@ -23,17 +23,17 @@ var NumberDisplayRendererBase = class {
   get isContinuous() {
     return false;
   }
-  updateData(variableFxRendererContext, t) {
+  updateData(variableFxRendererContext, timeMs) {
     this._displayValue = this.normalizeDisplayValue(variableFxRendererContext.status.value);
-    this.updateRendererData(variableFxRendererContext, t);
+    this.updateRendererData(variableFxRendererContext, timeMs);
   }
-  needsUpdate(e) {
+  needsUpdate(timeMs) {
     return (
       this._frame.bitmapData == null || this._displayValue !== this._lastRenderedValue || this.needsRendererUpdate()
     );
   }
-  update(e) {
-    return this.needsUpdate(e)
+  update(timeMs) {
+    return this.needsUpdate(timeMs)
       ? (this.ensureFrameBitmap(),
         this.renderFrame(),
         (this._lastRenderedValue = this._displayValue),
@@ -56,8 +56,8 @@ var NumberDisplayRendererBase = class {
   get digitSpacing() {
     return this._design.digitSpacing == null ? 0 : this._design.digitSpacing | 0;
   }
-  drawDigit(e, t, r) {}
-  updateRendererData(variableFxRendererContext, t) {}
+  drawDigit(digit, destX, destY) {}
+  updateRendererData(variableFxRendererContext, timeMs) {}
   needsRendererUpdate() {
     return false;
   }
@@ -79,25 +79,29 @@ var NumberDisplayRendererBase = class {
     });
   }
   get contentWidth() {
-    let e = 0;
-    let t = this.resolveDisplayDigits();
-    for (let i = 0; i < t.length; i++) {
+    let width = 0;
+    let digits = this.resolveDisplayDigits();
+    for (let i = 0; i < digits.length; i++) {
       if (i > 0) {
-        e += this.digitSpacing;
+        width += this.digitSpacing;
       }
-      e += t[i].width | 0;
+      width += digits[i].width | 0;
     }
-    return Math.max(0, e);
+    return Math.max(0, width);
   }
   get contentHeight() {
     return this._design.digitHeight | 0;
   }
   ensureFrameBitmap() {
-    let e = this.resolveContentLayout();
-    if (this._frame.bitmapData != null && this._frame.width === e.frameWidth && this._frame.height === e.frameHeight)
+    let layout = this.resolveContentLayout();
+    if (
+      this._frame.bitmapData != null &&
+      this._frame.width === layout.frameWidth &&
+      this._frame.height === layout.frameHeight
+    )
       return;
     this._frame.disposeBitmap();
-    let bitmapData = new BitmapData(e.frameWidth, e.frameHeight, true, 0);
+    let bitmapData = new BitmapData(layout.frameWidth, layout.frameHeight, true, 0);
     this._frame.bitmapData = bitmapData;
     this._frame.nativeTexture = null;
     this._frame.width = bitmapData.width;
@@ -107,41 +111,41 @@ var NumberDisplayRendererBase = class {
   renderFrame() {
     let bitmapData = this._frame.bitmapData;
     if (bitmapData == null) return;
-    let t = this.resolveContentLayout();
+    let layout = this.resolveContentLayout();
     bitmapData.lock();
     try {
       this._composer = new VariableFxBitmapComposer(bitmapData);
       this._composer.clear(0);
-      this.drawNumberContent(t.contentX, t.contentY);
-      this.drawConfiguredIcons(t);
+      this.drawNumberContent(layout.contentX, layout.contentY);
+      this.drawConfiguredIcons(layout);
     } finally {
       this._composer = null;
       bitmapData.unlock();
     }
   }
-  drawNumberContent(e, t) {
-    let r = e;
-    for (let a of this.resolveDisplayDigits()) {
-      this.drawDigit(a, r, t);
-      r += (a.width | 0) + this.digitSpacing;
+  drawNumberContent(contentX, contentY) {
+    let digitX = contentX;
+    for (let digit of this.resolveDisplayDigits()) {
+      this.drawDigit(digit, digitX, contentY);
+      digitX += (digit.width | 0) + this.digitSpacing;
     }
   }
   drawConfiguredIcons(variableFxIconOverlayLayout) {
     if (this._icon != null)
-      for (let t of variableFxIconOverlayLayout.iconPlacements)
-        this.composer.drawLayer(this._icon.bitmapData, t.x, t.y, BlendMode.NORMAL, 255);
+      for (let placement of variableFxIconOverlayLayout.iconPlacements)
+        this.composer.drawLayer(this._icon.bitmapData, placement.x, placement.y, BlendMode.NORMAL, 255);
   }
   resolveDisplayDigits() {
-    let e = [];
-    for (let i = 0; i < this._displayValue.length; i++) e.push(this.resolveDigit(this._displayValue.charAt(i)));
-    return e;
+    let digits = [];
+    for (let i = 0; i < this._displayValue.length; i++) digits.push(this.resolveDigit(this._displayValue.charAt(i)));
+    return digits;
   }
-  resolveDigit(e) {
-    let t = this._digitsByValue[e];
-    if (t == null) throw new Error("Missing Variable FX number display digit '" + e + "'.");
-    return t;
+  resolveDigit(value) {
+    let digit = this._digitsByValue[value];
+    if (digit == null) throw new Error("Missing Variable FX number display digit '" + value + "'.");
+    return digit;
   }
-  normalizeDisplayValue(e) {
-    return Number.isFinite(e) ? String(e | 0) : "0";
+  normalizeDisplayValue(value) {
+    return Number.isFinite(value) ? String(value | 0) : "0";
   }
 };

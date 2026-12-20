@@ -10,37 +10,41 @@ initBufferUsage();
 initGeometry();
 initGetAttributeInfoFromFormat();
 initViewableBuffer();
-function createIndicesForQuads(i, e = null) {
-  let t = i * 6;
-  if (t > 65535) {
-    if (!e) {
-      e = new Uint32Array(t);
+function createIndicesForQuads(quadCount, outBuffer = null) {
+  let indexCount = quadCount * 6;
+  if (indexCount > 65535) {
+    if (!outBuffer) {
+      outBuffer = new Uint32Array(indexCount);
     }
   } else {
-    if (!e) {
-      e = new Uint16Array(t);
+    if (!outBuffer) {
+      outBuffer = new Uint16Array(indexCount);
     }
   }
-  if (e.length !== t) throw new Error(`Out buffer length is incorrect, got ${e.length} and expected ${t}`);
-  for (let r = 0, a = 0; r < t; r += 6, a += 4) {
-    e[r + 0] = a + 0;
-    e[r + 1] = a + 1;
-    e[r + 2] = a + 2;
-    e[r + 3] = a + 0;
-    e[r + 4] = a + 2;
-    e[r + 5] = a + 3;
+  if (outBuffer.length !== indexCount)
+    throw new Error(`Out buffer length is incorrect, got ${outBuffer.length} and expected ${indexCount}`);
+  for (let indexOffset = 0, vertexOffset = 0; indexOffset < indexCount; indexOffset += 6, vertexOffset += 4) {
+    outBuffer[indexOffset + 0] = vertexOffset + 0;
+    outBuffer[indexOffset + 1] = vertexOffset + 1;
+    outBuffer[indexOffset + 2] = vertexOffset + 2;
+    outBuffer[indexOffset + 3] = vertexOffset + 0;
+    outBuffer[indexOffset + 4] = vertexOffset + 2;
+    outBuffer[indexOffset + 5] = vertexOffset + 3;
   }
-  return e;
+  return outBuffer;
 }
 __name(createIndicesForQuads, "createIndicesForQuads");
 initGetAttributeInfoFromFormat();
-function generateParticleUpdateFunction(i) {
-  return { dynamicUpdate: generateUpdateFunction(i, true), staticUpdate: generateUpdateFunction(i, false) };
+function generateParticleUpdateFunction(attributes) {
+  return {
+    dynamicUpdate: generateUpdateFunction(attributes, true),
+    staticUpdate: generateUpdateFunction(attributes, false),
+  };
 }
 __name(generateParticleUpdateFunction, "generateParticleUpdateFunction");
-function generateUpdateFunction(i, e) {
-  let t = [];
-  t.push(`
+function generateUpdateFunction(attributes, isDynamic) {
+  let codeParts = [];
+  codeParts.push(`
 
         var index = 0;
 
@@ -49,24 +53,24 @@ function generateUpdateFunction(i, e) {
             const p = ps[i];
 
             `);
-  let r = 0;
-  for (let s in i) {
-    let o = i[s];
-    if (e !== o.dynamic) continue;
-    t.push(`offset = index + ${r}`);
-    t.push(o.code);
-    let attributeInfoFromFormat = getAttributeInfoFromFormat(o.format);
-    r += attributeInfoFromFormat.stride / 4;
+  let stride = 0;
+  for (let attributeName in attributes) {
+    let attribute = attributes[attributeName];
+    if (isDynamic !== attribute.dynamic) continue;
+    codeParts.push(`offset = index + ${stride}`);
+    codeParts.push(attribute.code);
+    let attributeInfoFromFormat = getAttributeInfoFromFormat(attribute.format);
+    stride += attributeInfoFromFormat.stride / 4;
   }
-  t.push(`
+  codeParts.push(`
             index += stride * 4;
         }
     `);
-  t.unshift(`
-        var stride = ${r};
+  codeParts.unshift(`
+        var stride = ${stride};
     `);
-  let a = t.join(`
+  let code = codeParts.join(`
 `);
-  return new Function("ps", "f32v", "u32v", a);
+  return new Function("ps", "f32v", "u32v", code);
 }
 __name(generateUpdateFunction, "generateUpdateFunction");

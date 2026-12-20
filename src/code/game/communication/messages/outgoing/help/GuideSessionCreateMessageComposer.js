@@ -4,9 +4,9 @@ var GuideSessionCreateMessageComposer = class {
   }
   _data = [];
   _disposed = false;
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(requestType, message) {
+    this._data.push(requestType);
+    this._data.push(message);
   }
   get disposed() {
     return this._disposed;

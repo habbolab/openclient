@@ -11,7 +11,7 @@ var RoomWidgetStoreSettingsMessage = class extends RoomWidgetMessage {
   furniVolume;
   genericVolume;
   _chatSetting;
-  constructor(e) {
-    super(e);
+  constructor(type) {
+    super(type);
   }
 };

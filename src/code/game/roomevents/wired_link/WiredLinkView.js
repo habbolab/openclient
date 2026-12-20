@@ -35,7 +35,7 @@ var WiredLinkView = class {
   showConfiguration() {
     this.closeReceiveLocalDialog();
     this._objects.length = 0;
-    for (let e of this._controller.networks) this._objects.push(this.tableObject(e));
+    for (let network of this._controller.networks) this._objects.push(this.tableObject(network));
     this._objects.sort((e, t) => WiredLinkNetworkTableObject.compare(e, t));
     this._linkTableView.setObjects(this._objects, true);
     this.updateReceiveLocal();
@@ -62,89 +62,89 @@ var WiredLinkView = class {
       wiredLinkNetwork.id === this._controller.selectedNetworkId,
     );
   }
-  updateNetworkRows(e, t) {
+  updateNetworkRows(removedNetworkId, networks) {
     for (let i = this._objects.length - 1; i >= 0; i--)
-      if (this._objects[i].identifier === e) {
+      if (this._objects[i].identifier === removedNetworkId) {
         this._objects.splice(i, 1);
       }
-    for (let r of t) {
-      let a = false;
+    for (let network of networks) {
+      let replaced = false;
       for (let i = 0; i < this._objects.length; i++)
-        if (this._objects[i].identifier === r.id) {
-          this._objects[i] = this.tableObject(r);
-          a = true;
+        if (this._objects[i].identifier === network.id) {
+          this._objects[i] = this.tableObject(network);
+          replaced = true;
           break;
         }
-      if (!a) {
-        this._objects.push(this.tableObject(r));
+      if (!replaced) {
+        this._objects.push(this.tableObject(network));
       }
     }
     this._objects.sort((r, a) => WiredLinkNetworkTableObject.compare(r, a));
     this._linkTableView.setObjects(this._objects);
   }
-  operationSucceeded(e, t, r) {
-    this.updateNetworkRows(t, r);
+  operationSucceeded(operation, removedNetworkId, networks) {
+    this.updateNetworkRows(removedNetworkId, networks);
     if (this._connections != null) {
-      if (this._connections.networkId === t) {
+      if (this._connections.networkId === removedNetworkId) {
         this._connections.hide();
       }
-      for (let a of r)
+      for (let a of networks)
         if (this._connections.networkId === a.id) {
-          if (e === WiredLinkController.RENAME) {
+          if (operation === WiredLinkController.RENAME) {
             this._connections.networkRenamed(a.name);
           } else {
             this._connections.updateName(a.name);
           }
         }
     }
-    if (e === WiredLinkController.CREATE)
-      for (let a of r)
+    if (operation === WiredLinkController.CREATE)
+      for (let a of networks)
         if (this.nameInput.text === a.name) {
           this.nameInput.text = "";
         }
-    if (e === WiredLinkController.SAVE) {
+    if (operation === WiredLinkController.SAVE) {
       this.updateReceiveLocal();
     }
     this.updateConnectionText();
     this.setStatus("");
   }
-  operationFailed(e, t) {
-    if (t === WiredLinkController.SAVE) {
+  operationFailed(errorCode, operation) {
+    if (operation === WiredLinkController.SAVE) {
       this.updateReceiveLocal();
     }
-    if (t === WiredLinkController.RENAME && this._connections != null && this._connections.networkId !== "0") {
-      this._connections.showError(e);
+    if (operation === WiredLinkController.RENAME && this._connections != null && this._connections.networkId !== "0") {
+      this._connections.showError(errorCode);
       return;
     }
-    if (t === WiredLinkController.CONNECTIONS || t === WiredLinkController.DELETE) {
-      this._connections.showError(e);
+    if (operation === WiredLinkController.CONNECTIONS || operation === WiredLinkController.DELETE) {
+      this._connections.showError(errorCode);
       return;
     }
-    this.setStatus(`\${wiredlink.error.${e | 0}}`);
+    this.setStatus(`\${wiredlink.error.${errorCode | 0}}`);
   }
-  networkDeleted(e) {
-    this.updateNetworkRows(e, []);
-    if (this._connections != null && this._connections.networkId === e) {
+  networkDeleted(networkId) {
+    this.updateNetworkRows(networkId, []);
+    if (this._connections != null && this._connections.networkId === networkId) {
       this._connections.hide();
     }
     this.updateConnectionText();
     this.setStatus("${wiredlink.deleted}");
   }
-  showConnectionsLoading(e, t) {
+  showConnectionsLoading(networkId, networkName) {
     if (this._connections == null) {
       this._connections = new WiredLinkConnectionsView(this._controller, this._windowManager);
     }
-    this._connections.showLoading(e, t);
+    this._connections.showLoading(networkId, networkName);
   }
-  showConnections(e, t) {
+  showConnections(networkId, connections) {
     this.setStatus("");
-    if (this._connections != null && this._connections.networkId === e) {
-      this._connections.showConnections(t);
+    if (this._connections != null && this._connections.networkId === networkId) {
+      this._connections.showConnections(connections);
     }
   }
-  setStatus(e) {
-    this.statusText.text = e;
-    this.statusText.visible = e.length > 0;
+  setStatus(status) {
+    this.statusText.text = status;
+    this.statusText.visible = status.length > 0;
   }
   updateConnectionText() {
     let network = this._controller.getNetwork(this._controller.selectedNetworkId);
@@ -158,7 +158,7 @@ var WiredLinkView = class {
             network.name,
           );
   }
-  onReceiveLocalChanged = __name((...e) => {
+  onReceiveLocalChanged = __name((...args) => {
     if (this.receiveCheckbox.isSelected !== this._controller.receiveLocal) {
       this._controller.setReceiveLocal(this.receiveCheckbox.isSelected);
     }
@@ -173,7 +173,7 @@ var WiredLinkView = class {
       );
     }
   }
-  onReceiveLocalInfoClosed = __name((...e) => {
+  onReceiveLocalInfoClosed = __name((...args) => {
     this.closeReceiveLocalDialog();
   }, "onReceiveLocalInfoClosed");
   closeReceiveLocalDialog() {
@@ -182,15 +182,15 @@ var WiredLinkView = class {
     }
     this._receiveLocalInfoDialog = null;
   }
-  onWindowEvent = __name((...e) => {
-    let t = e[0];
-    let r = e[1];
-    if (t.type === WindowMouseEvent.CLICK) {
-      if (r.name === "header_button_close") {
+  onWindowEvent = __name((...args) => {
+    let event = args[0];
+    let target = args[1];
+    if (event.type === WindowMouseEvent.CLICK) {
+      if (target.name === "header_button_close") {
         this.hide();
         return;
       }
-      switch (r.name) {
+      switch (target.name) {
         case "create_btn":
           this._controller.createNetwork(this.nameInput.text);
           break;

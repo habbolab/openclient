@@ -11,8 +11,8 @@ var initGpuBatchAdaptor = __esm(() => {
     static {
       __name(this, "GpuBatchAdaptor");
     }
-    start(e, geometry, shader) {
-      let renderer = e.renderer;
+    start(batcherPipe, geometry, shader) {
+      let renderer = batcherPipe.renderer;
       let encoder = renderer.encoder;
       let gpuProgram = shader.gpuProgram;
       this._shader = shader;
@@ -24,27 +24,31 @@ var initGpuBatchAdaptor = __esm(() => {
       encoder.resetBindGroup(1);
       encoder.setBindGroup(0, bindGroup, gpuProgram);
     }
-    execute(e, t) {
+    execute(batcherPipe, batch) {
       let gpuProgram = this._shader.gpuProgram;
-      let renderer = e.renderer;
+      let renderer = batcherPipe.renderer;
       let encoder = renderer.encoder;
-      if (!t.bindGroup) {
-        let textures = t.textures;
-        t.bindGroup = getTextureBatchBindGroup(textures.textures, textures.count, renderer.limits.maxBatchableTextures);
+      if (!batch.bindGroup) {
+        let textures = batch.textures;
+        batch.bindGroup = getTextureBatchBindGroup(
+          textures.textures,
+          textures.count,
+          renderer.limits.maxBatchableTextures,
+        );
       }
-      gpuBatchTempState.blendMode = t.blendMode;
-      let bindGroup = renderer.bindGroup.getBindGroup(t.bindGroup, gpuProgram, 1);
+      gpuBatchTempState.blendMode = batch.blendMode;
+      let bindGroup = renderer.bindGroup.getBindGroup(batch.bindGroup, gpuProgram, 1);
       let pipeline = renderer.pipeline.getPipeline(
         this._geometry,
         gpuProgram,
         gpuBatchTempState,
-        t.topology,
+        batch.topology,
         this._shader._overrides,
       );
-      t.bindGroup._touch(renderer.gc.now);
+      batch.bindGroup._touch(renderer.gc.now);
       encoder.setPipeline(pipeline);
       encoder.renderPassEncoder.setBindGroup(1, bindGroup);
-      encoder.renderPassEncoder.drawIndexed(t.size, 1, t.start);
+      encoder.renderPassEncoder.drawIndexed(batch.size, 1, batch.start);
     }
   };
   GpuBatchAdaptor.extension = { type: [ExtensionType.WebGPUPipesAdaptor], name: "batch" };

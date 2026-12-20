@@ -23,24 +23,24 @@ var HintManager = class HintManager {
       this._windowManager = null;
     }
   }
-  registerWindow(e, windowModel, r) {
-    if (this._registeredWindows.has(e)) {
-      this.unregisterWindow(e);
+  registerWindow(key, windowModel, style) {
+    if (this._registeredWindows.has(key)) {
+      this.unregisterWindow(key);
     }
-    this._registeredWindows.set(e, new RegisteredHintWindow(windowModel, e, r));
+    this._registeredWindows.set(key, new RegisteredHintWindow(windowModel, key, style));
   }
-  unregisterWindow(e) {
-    if (this.activeKey === e) {
+  unregisterWindow(key) {
+    if (this.activeKey === key) {
       this.hideHint();
     }
-    this._registeredWindows.delete(e);
+    this._registeredWindows.delete(key);
   }
-  showHint(e, t = null) {
-    let r = this._registeredWindows.get(e) ?? null;
+  showHint(key, startPoint = null) {
+    let registeredWindow = this._registeredWindows.get(key) ?? null;
     if (
-      !(r == null || r.window == null || e === this.activeKey) &&
+      !(registeredWindow == null || registeredWindow.window == null || key === this.activeKey) &&
       (this.hideHint(),
-      (this._hint = r.window.context?.create(
+      (this._hint = registeredWindow.window.context?.create(
         "",
         "",
         WindowType.WINDOW_TYPE_STATIC_BITMAP_WRAPPER,
@@ -56,17 +56,17 @@ var HintManager = class HintManager {
       this._hint.fitSizeToContents = true;
       this._hint.visible = false;
       this._hint.assetUri =
-        r.style === HintArrowOrientationEnum.ARROW_VERTICAL
+        registeredWindow.style === HintArrowOrientationEnum.ARROW_VERTICAL
           ? "common_green_arrow_vertical"
           : "common_green_arrow_horizontal";
-      this._activeHint = r;
-      this._targetRect = this.getTargetRect(r.window);
+      this._activeHint = registeredWindow;
+      this._targetRect = this.getTargetRect(registeredWindow.window);
       if (this._targetRect == null) {
         this.hideHint();
         return;
       }
-      if (t != null) {
-        this.animateHint(t);
+      if (startPoint != null) {
+        this.animateHint(startPoint);
         return;
       }
       this._windowManager?.registerUpdateReceiver(this, 10);
@@ -85,8 +85,8 @@ var HintManager = class HintManager {
     this._hint.dispose();
     this._hint = null;
   }
-  hideMatchingHint(e) {
-    if (e === this.activeKey) {
+  hideMatchingHint(key) {
+    if (key === this.activeKey) {
       this.hideHint();
     }
   }
@@ -150,23 +150,23 @@ var HintManager = class HintManager {
     }
     this._hint.visible = this._activeHint.window.visible;
   }
-  animateHint(e) {
+  animateHint(startPoint) {
     if (this._hint == null || this._targetRect == null) return;
-    this._hint.x = e.x;
-    this._hint.y = e.y;
+    this._hint.x = startPoint.x;
+    this._hint.y = startPoint.y;
     this._hint.visible = true;
-    let t = e.x - this._targetRect.x;
-    let r = e.y - this._targetRect.y;
-    let a = Math.sqrt(t * t + r * r);
-    let s = 500 - Math.abs((1 / Math.max(a, 1)) * 100 * 500 * 0.5);
+    let deltaX = startPoint.x - this._targetRect.x;
+    let deltaY = startPoint.y - this._targetRect.y;
+    let distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+    let duration = 500 - Math.abs((1 / Math.max(distance, 1)) * 100 * 500 * 0.5);
     let width = this._hint.width;
     let height = this._hint.height;
     this._hint.width *= 0.4;
     this._hint.height *= 0.4;
     let queue = new Queue(
       new Combo(
-        new EaseOut(new MoveTo(this._hint, s, this._targetRect.x, this._targetRect.y), 1),
-        new ResizeTo(this._hint, s, width, height),
+        new EaseOut(new MoveTo(this._hint, duration, this._targetRect.x, this._targetRect.y), 1),
+        new ResizeTo(this._hint, duration, width, height),
       ),
       new Callback(() => {
         this._windowManager?.registerUpdateReceiver(this, 10);

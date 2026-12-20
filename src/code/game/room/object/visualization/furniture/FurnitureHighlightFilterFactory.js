@@ -3,71 +3,93 @@ var FurnitureHighlightFilterFactory = class {
     __name(this, "FurnitureHighlightFilterFactory");
   }
   static STRENGTH_STEP = 5;
-  static quantizeStrength(e) {
-    return Number.isNaN(e) || e <= 0
+  static quantizeStrength(strength) {
+    return Number.isNaN(strength) || strength <= 0
       ? 0
-      : e >= 100
+      : strength >= 100
         ? 100
-        : Math.max(this.STRENGTH_STEP, Math.round(e / this.STRENGTH_STEP) * this.STRENGTH_STEP);
+        : Math.max(this.STRENGTH_STEP, Math.round(strength / this.STRENGTH_STEP) * this.STRENGTH_STEP);
   }
-  static usesCompositeSilhouette(e) {
-    e |= 0;
+  static usesCompositeSilhouette(type) {
+    type |= 0;
     return (
-      e === FurniHighlightType.OUTLINE ||
-      e === FurniHighlightType.SOFT_GLOW ||
-      e === FurniHighlightType.GLOW_WITH_OUTLINE
+      type === FurniHighlightType.OUTLINE ||
+      type === FurniHighlightType.SOFT_GLOW ||
+      type === FurniHighlightType.GLOW_WITH_OUTLINE
     );
   }
-  static create(e, t, r) {
-    e |= 0;
-    t |= 0;
-    r |= 0;
-    if (r <= 0) return null;
-    let a = Math.min(100, r) / 100;
-    let s = t & 16777215;
-    switch (e) {
+  static create(type, color, strength) {
+    type |= 0;
+    color |= 0;
+    strength |= 0;
+    if (strength <= 0) return null;
+    let intensity = Math.min(100, strength) / 100;
+    let tintColor = color & 16777215;
+    switch (type) {
       case FurniHighlightType.OUTLINE:
-        return [new GlowFilter(s, a, 2 + 2 * a, 2 + 2 * a, 2 + 5 * a, 1, false, true)];
+        return [
+          new GlowFilter(tintColor, intensity, 2 + 2 * intensity, 2 + 2 * intensity, 2 + 5 * intensity, 1, false, true),
+        ];
       case FurniHighlightType.SOFT_GLOW:
-        return [new GlowFilter(s, 0.75 * a, 6 + 6 * a, 6 + 6 * a, 1.5 + 1.5 * a, 1, false, true)];
+        return [
+          new GlowFilter(
+            tintColor,
+            0.75 * intensity,
+            6 + 6 * intensity,
+            6 + 6 * intensity,
+            1.5 + 1.5 * intensity,
+            1,
+            false,
+            true,
+          ),
+        ];
       case FurniHighlightType.DARKEN:
-        return [this.createDarkenFilter(a)];
+        return [this.createDarkenFilter(intensity)];
       case FurniHighlightType.COLOR_TINT:
-        return [this.createColorTintFilter(s, a * (s === 0 ? 1 : 1.35))];
+        return [this.createColorTintFilter(tintColor, intensity * (tintColor === 0 ? 1 : 1.35))];
       case FurniHighlightType.BRIGHTEN:
-        return [this.createBrightenFilter(a)];
+        return [this.createBrightenFilter(intensity)];
       case FurniHighlightType.GLOW_WITH_OUTLINE:
         return [
-          new GlowFilter(s, 0.55 * a, 14 + 10 * a, 14 + 10 * a, 1.5 + 1.5 * a, 1, false, true),
-          new GlowFilter(16777215, 0.9 * a, 2, 2, 6 + 6 * a, 1, false, true),
+          new GlowFilter(
+            tintColor,
+            0.55 * intensity,
+            14 + 10 * intensity,
+            14 + 10 * intensity,
+            1.5 + 1.5 * intensity,
+            1,
+            false,
+            true,
+          ),
+          new GlowFilter(16777215, 0.9 * intensity, 2, 2, 6 + 6 * intensity, 1, false, true),
         ];
       default:
         return null;
     }
   }
-  static createColorTintFilter(e, t) {
-    let r = ((e >> 16) & 255) / 255;
-    let a = ((e >> 8) & 255) / 255;
-    let s = (e & 255) / 255;
-    let o = 0.65 * t;
-    let d = o * 0.05;
-    let c = 35 * t;
+  static createColorTintFilter(color, intensity) {
+    let red = ((color >> 16) & 255) / 255;
+    let green = ((color >> 8) & 255) / 255;
+    let blue = (color & 255) / 255;
+    let tintAmount = 0.65 * intensity;
+    let crossTalk = tintAmount * 0.05;
+    let offset = 35 * intensity;
     return new FlashColorMatrixFilter([
-      1 - o + o * r,
-      d * a,
-      d * s,
+      1 - tintAmount + tintAmount * red,
+      crossTalk * green,
+      crossTalk * blue,
       0,
-      r * c,
-      d * r,
-      1 - o + o * a,
-      d * s,
+      red * offset,
+      crossTalk * red,
+      1 - tintAmount + tintAmount * green,
+      crossTalk * blue,
       0,
-      a * c,
-      d * r,
-      d * a,
-      1 - o + o * s,
+      green * offset,
+      crossTalk * red,
+      crossTalk * green,
+      1 - tintAmount + tintAmount * blue,
       0,
-      s * c,
+      blue * offset,
       0,
       0,
       0,
@@ -75,13 +97,55 @@ var FurnitureHighlightFilterFactory = class {
       0,
     ]);
   }
-  static createDarkenFilter(e) {
-    let t = 1 - 0.65 * e;
-    return new FlashColorMatrixFilter([t, 0, 0, 0, 0, 0, t, 0, 0, 0, 0, 0, t, 0, 0, 0, 0, 0, 1, 0]);
+  static createDarkenFilter(intensity) {
+    let multiplier = 1 - 0.65 * intensity;
+    return new FlashColorMatrixFilter([
+      multiplier,
+      0,
+      0,
+      0,
+      0,
+      0,
+      multiplier,
+      0,
+      0,
+      0,
+      0,
+      0,
+      multiplier,
+      0,
+      0,
+      0,
+      0,
+      0,
+      1,
+      0,
+    ]);
   }
-  static createBrightenFilter(e) {
-    let t = 1 + 0.78 * e;
-    let r = 36 * e;
-    return new FlashColorMatrixFilter([t, 0, 0, 0, r, 0, t, 0, 0, r, 0, 0, t, 0, r, 0, 0, 0, 1, 0]);
+  static createBrightenFilter(intensity) {
+    let multiplier = 1 + 0.78 * intensity;
+    let offset = 36 * intensity;
+    return new FlashColorMatrixFilter([
+      multiplier,
+      0,
+      0,
+      0,
+      offset,
+      0,
+      multiplier,
+      0,
+      0,
+      offset,
+      0,
+      0,
+      multiplier,
+      0,
+      offset,
+      0,
+      0,
+      0,
+      1,
+      0,
+    ]);
   }
 };

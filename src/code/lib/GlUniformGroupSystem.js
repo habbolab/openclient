@@ -15,41 +15,51 @@ var initGlUniformGroupSystem = __esm(() => {
       this.gl = null;
       this._cache = {};
     }
-    contextChange(e) {
-      this.gl = e;
+    contextChange(gl) {
+      this.gl = gl;
     }
-    updateUniformGroup(e, t, r) {
-      let a = this._renderer.shader._getProgramData(t);
-      if (!e.isStatic || e._dirtyId !== a.uniformDirtyGroups[e.uid]) {
-        a.uniformDirtyGroups[e.uid] = e._dirtyId;
-        this._getUniformSyncFunction(e, t)(a.uniformData, e.uniforms, this._renderer, r);
+    updateUniformGroup(uniformGroup, program, syncData) {
+      let programData = this._renderer.shader._getProgramData(program);
+      if (!uniformGroup.isStatic || uniformGroup._dirtyId !== programData.uniformDirtyGroups[uniformGroup.uid]) {
+        programData.uniformDirtyGroups[uniformGroup.uid] = uniformGroup._dirtyId;
+        this._getUniformSyncFunction(uniformGroup, program)(
+          programData.uniformData,
+          uniformGroup.uniforms,
+          this._renderer,
+          syncData,
+        );
       }
     }
-    _getUniformSyncFunction(e, t) {
-      return this._uniformGroupSyncHash[e._signature]?.[t._key] || this._createUniformSyncFunction(e, t);
+    _getUniformSyncFunction(uniformGroup, program) {
+      return (
+        this._uniformGroupSyncHash[uniformGroup._signature]?.[program._key] ||
+        this._createUniformSyncFunction(uniformGroup, program)
+      );
     }
-    _createUniformSyncFunction(e, t) {
-      let r = this._uniformGroupSyncHash[e._signature] || (this._uniformGroupSyncHash[e._signature] = {});
-      let a = this._getSignature(e, t._uniformData, "u");
-      if (!this._cache[a]) {
-        this._cache[a] = this._generateUniformsSync(e, t._uniformData);
+    _createUniformSyncFunction(uniformGroup, program) {
+      let syncHash =
+        this._uniformGroupSyncHash[uniformGroup._signature] ||
+        (this._uniformGroupSyncHash[uniformGroup._signature] = {});
+      let signature = this._getSignature(uniformGroup, program._uniformData, "u");
+      if (!this._cache[signature]) {
+        this._cache[signature] = this._generateUniformsSync(uniformGroup, program._uniformData);
       }
-      r[t._key] = this._cache[a];
-      return r[t._key];
+      syncHash[program._key] = this._cache[signature];
+      return syncHash[program._key];
     }
-    _generateUniformsSync(e, t) {
-      return generateUniformsSync(e, t);
+    _generateUniformsSync(uniformGroup, uniformData) {
+      return generateUniformsSync(uniformGroup, uniformData);
     }
-    _getSignature(e, t, r) {
-      let uniforms = e.uniforms;
-      let s = [`${r}-`];
-      for (let o in uniforms) {
-        s.push(o);
-        if (t[o]) {
-          s.push(t[o].type);
+    _getSignature(uniformGroup, uniformData, prefix) {
+      let uniforms = uniformGroup.uniforms;
+      let parts = [`${prefix}-`];
+      for (let name in uniforms) {
+        parts.push(name);
+        if (uniformData[name]) {
+          parts.push(uniformData[name].type);
         }
       }
-      return s.join("-");
+      return parts.join("-");
     }
     destroy() {
       this._renderer = null;

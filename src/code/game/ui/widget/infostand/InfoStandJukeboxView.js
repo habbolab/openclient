@@ -5,8 +5,8 @@ var InfoStandJukeboxView = class extends InfoStandFurniView {
   _songId = -1;
   _songName = "";
   _songAuthor = "";
-  constructor(e, t) {
-    super(e, t);
+  constructor(widget, windowName) {
+    super(widget, windowName);
   }
   updateSongInfo(roomWidgetSongUpdateEvent) {
     if (roomWidgetSongUpdateEvent.type === RoomWidgetSongUpdateEvent.SONG_PLAYING_CHANGED) {
@@ -18,14 +18,14 @@ var InfoStandJukeboxView = class extends InfoStandFurniView {
       this.updateNowPlaying(this._songId >= 0);
     }
   }
-  createWindow(e) {
+  createWindow(windowName) {
     let assetByName = this._widget?.assets?.getAssetByName("jukebox_view");
     this._window = this._widget?.windowManager?.buildFromXML(assetByName?.content);
     if (this._window == null) throw new Error("Failed to construct window from XML!");
     this._border = this._window.getListItemByName("info_border");
     this._buttons = this._window.getListItemByName("button_list");
     this._infostandElementList = this._border?.findChildByName("infostand_element_list");
-    this._window.name = e;
+    this._window.name = windowName;
     this._widget?.mainContainer.addChild(this._window);
     this._border?.findChildByTag("close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
     if (this._buttons != null)
@@ -46,41 +46,41 @@ var InfoStandJukeboxView = class extends InfoStandFurniView {
     listItemByName?.addEventListener(WindowMouseEvent.OVER, this.onOwnerRegion);
     listItemByName?.addEventListener(WindowMouseEvent.OUT, this.onOwnerRegion);
   }
-  setIconBitmapAsset(e, t) {
-    let childByName = this._border?.findChildByName(e);
-    let content = this._widget?.assets?.getAssetByName(t)?.content;
+  setIconBitmapAsset(elementName, assetName) {
+    let childByName = this._border?.findChildByName(elementName);
+    let content = this._widget?.assets?.getAssetByName(assetName)?.content;
     if (childByName != null && content != null) {
       childByName.bitmap = content.clone();
     }
   }
-  set nowPlayingTrackName(e) {
+  set nowPlayingTrackName(trackName) {
     let childByName = this._infostandElementList
       ?.getListItemByName("trackname_container")
       ?.getChildByName("track_name_text");
     if (childByName != null) {
-      childByName.text = e;
+      childByName.text = trackName;
       childByName.visible = true;
       childByName.height = childByName.textHeight + 5;
     }
   }
-  set nowPlayingAuthorName(e) {
+  set nowPlayingAuthorName(authorName) {
     let childByName = this._infostandElementList
       ?.getListItemByName("creatorname_container")
       ?.getChildByName("track_creator_text");
     if (childByName != null) {
-      childByName.text = e;
+      childByName.text = authorName;
       childByName.visible = true;
       childByName.height = childByName.textHeight + 5;
     }
   }
-  updateNowPlaying(e) {
+  updateNowPlaying(isPlaying) {
     let listItemByName = this._infostandElementList?.getListItemByName("now_playing_text");
     if (listItemByName != null) {
-      listItemByName.text = e
+      listItemByName.text = isPlaying
         ? (this._widget?.localizations?.getLocalization("infostand.jukebox.text.now.playing") ?? "")
         : (this._widget?.localizations?.getLocalization("infostand.jukebox.text.not.playing") ?? "");
     }
-    if (e) {
+    if (isPlaying) {
       this.nowPlayingTrackName = this._songName;
       this.nowPlayingAuthorName = this._songAuthor;
     } else {

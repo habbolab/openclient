@@ -9,7 +9,7 @@ var KeyExchanges = class KeyExchanges {
   static DHE_RSA = 5;
   static NULL = 0;
   static RSA = 1;
-  static useRSA(e) {
-    return e === KeyExchanges.RSA;
+  static useRSA(keyExchange) {
+    return keyExchange === KeyExchanges.RSA;
   }
 };

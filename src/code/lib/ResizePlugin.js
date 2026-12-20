@@ -2,13 +2,13 @@ var ResizePlugin = class {
   static {
     __name(this, "ResizePlugin");
   }
-  static init(e) {
+  static init(options) {
     Object.defineProperty(this, "resizeTo", {
       configurable: true,
-      set(t) {
+      set(target) {
         globalThis.removeEventListener("resize", this.queueResize);
-        this._resizeTo = t;
-        if (t) {
+        this._resizeTo = target;
+        if (target) {
           globalThis.addEventListener("resize", this.queueResize);
           this.resize();
         }
@@ -32,22 +32,22 @@ var ResizePlugin = class {
     this.resize = () => {
       if (!this._resizeTo) return;
       this._cancelResize();
-      let t;
-      let r;
+      let width;
+      let height;
       if (this._resizeTo === globalThis.window) {
-        t = globalThis.innerWidth;
-        r = globalThis.innerHeight;
+        width = globalThis.innerWidth;
+        height = globalThis.innerHeight;
       } else {
-        let { clientWidth: a, clientHeight: s } = this._resizeTo;
-        t = a;
-        r = s;
+        let { clientWidth, clientHeight } = this._resizeTo;
+        width = clientWidth;
+        height = clientHeight;
       }
-      this.renderer.resize(t, r);
+      this.renderer.resize(width, height);
       this.render();
     };
     this._resizeId = null;
     this._resizeTo = null;
-    this.resizeTo = e.resizeTo || null;
+    this.resizeTo = options.resizeTo || null;
   }
   static destroy() {
     globalThis.removeEventListener("resize", this.queueResize);

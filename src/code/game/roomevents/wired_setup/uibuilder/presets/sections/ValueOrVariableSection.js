@@ -31,15 +31,24 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
   _applyingState = false;
   _variableOnlyOrEmpty = false;
   _variableFilter = null;
-  setupPreset(e, t, r, a, s, referenceOnTargetSupported = false, d = -1, variableFilter = null) {
+  setupPreset(
+    claimedSourceId,
+    targets,
+    title,
+    minValue,
+    maxValue,
+    referenceOnTargetSupported = false,
+    d = -1,
+    variableFilter = null,
+  ) {
     d |= 0;
     referenceOnTargetSupported = !!referenceOnTargetSupported;
-    this._claimedSourceId = e | 0;
+    this._claimedSourceId = claimedSourceId | 0;
     this._referenceOnTargetSupported = referenceOnTargetSupported;
-    this._r3423639e7008b1 = t == null ? [] : t.concat();
+    this._r3423639e7008b1 = targets == null ? [] : targets.concat();
     this._rc33f587ba8d9ef = this._r3423639e7008b1.concat();
-    this._min = a | 0;
-    this._max = s | 0;
+    this._min = minValue | 0;
+    this._max = maxValue | 0;
     this._variableFilter = variableFilter;
     this._input = this._presetManager.createValueOrVariableInput(this.onVariableIconClicked, d === 0 ? -1 : d);
     this._popup = this._presetManager.createValueOrVariablePopup(
@@ -53,17 +62,17 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
     );
     this._input.addTextChangeListener(this.onInputTextChanged);
     if (d < 0) {
-      this.initializeSection(r, this._input);
+      this.initializeSection(title, this._input);
     }
   }
   get window() {
     return this._section == null ? this._input.window : super.window;
   }
-  resizeToWidth(e) {
+  resizeToWidth(width) {
     if (this._section == null) {
-      this._input.resizeToWidth(e | 0);
+      this._input.resizeToWidth(width | 0);
     } else {
-      super.resizeToWidth(e | 0);
+      super.resizeToWidth(width | 0);
     }
   }
   hasStaticWidth() {
@@ -75,33 +84,37 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
   init(
     unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1,
     t,
-    r,
-    a,
-    s,
-    o = ValueOrVariableSection.NO_PRIMARY_TARGET,
+    variableTarget,
+    option,
+    literalValue,
+    primaryTarget = ValueOrVariableSection.NO_PRIMARY_TARGET,
     referenceOnTargetSelected = false,
   ) {
-    r |= 0;
-    a |= 0;
-    s |= 0;
-    o |= 0;
+    variableTarget |= 0;
+    option |= 0;
+    literalValue |= 0;
+    primaryTarget |= 0;
     referenceOnTargetSelected = !!referenceOnTargetSelected;
     this._applyingState = true;
     try {
-      this._variableTarget = r | 0;
-      this._independentTarget = r | 0;
-      this._primaryTarget = o | 0;
+      this._variableTarget = variableTarget | 0;
+      this._independentTarget = variableTarget | 0;
+      this._primaryTarget = primaryTarget | 0;
       this._referenceOnTargetSelected = referenceOnTargetSelected;
       this._referenceVariableOnTarget = false;
       this._option =
-        a === ValueOrVariableSection.OPTION_VARIABLE
+        option === ValueOrVariableSection.OPTION_VARIABLE
           ? ValueOrVariableSection.OPTION_VARIABLE
           : ValueOrVariableSection.OPTION_LITERAL;
-      this._literalValue = s | 0;
+      this._literalValue = literalValue | 0;
       this._valid = true;
       this._ambiguous = false;
-      this.reinitializeTargetOptions(r);
-      this._popup.init(unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1, t, r);
+      this.reinitializeTargetOptions(variableTarget);
+      this._popup.init(
+        unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1,
+        t,
+        variableTarget,
+      );
       this._selectedVariable = this._popup.selected;
       this._valid =
         this._option === ValueOrVariableSection.OPTION_LITERAL ||
@@ -109,7 +122,7 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
       this._input.setTextSilently(
         this._option === ValueOrVariableSection.OPTION_VARIABLE
           ? (this._selectedVariable?.variableName ?? "")
-          : String(s | 0),
+          : String(literalValue | 0),
       );
       this._input.setInvalid(null);
       this.updateReferenceVariableOnTargetState(false);
@@ -180,14 +193,14 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
   get isEmpty() {
     return this._input.text.length === 0;
   }
-  set text(e) {
-    this._input.text = e;
+  set text(text) {
+    this._input.text = text;
   }
   get variableOnlyOrEmpty() {
     return this._variableOnlyOrEmpty;
   }
-  set variableOnlyOrEmpty(e) {
-    this._variableOnlyOrEmpty = !!e;
+  set variableOnlyOrEmpty(variableOnlyOrEmpty) {
+    this._variableOnlyOrEmpty = !!variableOnlyOrEmpty;
     this.updateInvalidState();
   }
   get finalizeSelection() {
@@ -219,11 +232,11 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
   }
   get validationActive() {
     if (this.disposed || this.window == null) return false;
-    let e = this.window;
-    for (; e != null;) {
-      if (!e.visible || !e.isEnabled()) return false;
-      if (e === e.desktop) return true;
-      e = e.parent;
+    let current = this.window;
+    for (; current != null;) {
+      if (!current.visible || !current.isEnabled()) return false;
+      if (current === current.desktop) return true;
+      current = current.parent;
     }
     return false;
   }
@@ -233,21 +246,21 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
   hideDetachedWindows() {
     this._popup.hide();
   }
-  set sourceType(e) {
+  set sourceType(sourceType) {
     if (!this._applyingState) {
-      this._roomEvents.wiredCtrl.setMergedSourceType(this._claimedSourceId, e | 0);
+      this._roomEvents.wiredCtrl.setMergedSourceType(this._claimedSourceId, sourceType | 0);
     }
   }
   onVariableIconClicked = __name(() => {
     this._popup.toggle();
   }, "onVariableIconClicked");
-  onInputTextChanged = __name((e) => {
+  onInputTextChanged = __name((text) => {
     if (this._applyingState) return;
-    let t = ValueOrVariableSection;
+    let sectionClass = ValueOrVariableSection;
     this._ambiguous = false;
-    if (t.isNumericText(e)) {
-      this._option = t.OPTION_LITERAL;
-      let r = t.parseNumericText(e);
+    if (sectionClass.isNumericText(text)) {
+      this._option = sectionClass.OPTION_LITERAL;
+      let r = sectionClass.parseNumericText(text);
       this._valid =
         !Number.isNaN(r) &&
         r === Math.floor(r) &&
@@ -258,37 +271,37 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
       if (this._valid) {
         this._literalValue = r | 0;
       }
-    } else if (e === "-" || e === "+") {
-      this._option = t.OPTION_LITERAL;
+    } else if (text === "-" || text === "+") {
+      this._option = sectionClass.OPTION_LITERAL;
       this._valid = false;
     } else {
-      this._option = t.OPTION_VARIABLE;
+      this._option = sectionClass.OPTION_VARIABLE;
       this.updateReferenceVariableOnTargetState();
-      let r = this.variablesNamed(e);
+      let r = this.variablesNamed(text);
       this._ambiguous = r.length > 1;
       this._valid = r.length === 1;
       if (this._valid) {
         this._selectedVariable = r[0];
         this._popup.selectSilently(this._selectedVariable);
       } else {
-        if (this._variableOnlyOrEmpty && e.length === 0) {
+        if (this._variableOnlyOrEmpty && text.length === 0) {
           this._selectedVariable = null;
           this._popup.selectSilently(null);
         }
       }
-      this._input.setTextSilently(e);
+      this._input.setTextSilently(text);
     }
-    if (this._option === t.OPTION_LITERAL) {
+    if (this._option === sectionClass.OPTION_LITERAL) {
       this.updateReferenceVariableOnTargetState();
     }
     this.updateTargetIndicator();
     this.updateInvalidState();
     this.refreshClaimedSourceVisibility();
   }, "onInputTextChanged");
-  onPopupVariableChanged = __name((selectedVariable, t) => {
+  onPopupVariableChanged = __name((selectedVariable, referenceOnTargetSelected) => {
     if (!this._applyingState) {
       this._selectedVariable = selectedVariable;
-      if (t) {
+      if (referenceOnTargetSelected) {
         this._option = ValueOrVariableSection.OPTION_VARIABLE;
       }
       this.updateReferenceVariableOnTargetState();
@@ -312,13 +325,14 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
       this.onPopupVariableChanged(this._popup.selected, referenceOnTargetSelected);
     }
   }, "onReferenceVariableOnTargetChanged");
-  updateReferenceVariableOnTargetState(e = true) {
+  updateReferenceVariableOnTargetState(notify = true) {
     if (!this._referenceOnTargetSupported) return;
     let referenceVariableOnTarget = this._referenceVariableOnTarget;
     let variableTarget = this._variableTarget;
-    let a = this.isPrimaryTargetEligible && this._variableTarget === this._primaryTarget;
-    let s = this._option === ValueOrVariableSection.OPTION_VARIABLE && this._referenceOnTargetSelected && a;
-    if (s) {
+    let targetIsPrimary = this.isPrimaryTargetEligible && this._variableTarget === this._primaryTarget;
+    let referencesTarget =
+      this._option === ValueOrVariableSection.OPTION_VARIABLE && this._referenceOnTargetSelected && targetIsPrimary;
+    if (referencesTarget) {
       if (!referenceVariableOnTarget) {
         this._independentTarget = this._variableTarget;
       }
@@ -328,12 +342,16 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
         this.applyVariableTarget(this._independentTarget, true);
       }
     }
-    this._referenceVariableOnTarget = s;
-    this._popup.updateReferenceVariableOnTargetState(this._referenceOnTargetSelected, a, s);
+    this._referenceVariableOnTarget = referencesTarget;
+    this._popup.updateReferenceVariableOnTargetState(
+      this._referenceOnTargetSelected,
+      targetIsPrimary,
+      referencesTarget,
+    );
     if (
-      e &&
+      notify &&
       !this._applyingState &&
-      (referenceVariableOnTarget !== s || (s && variableTarget !== this._variableTarget))
+      (referenceVariableOnTarget !== referencesTarget || (referencesTarget && variableTarget !== this._variableTarget))
     ) {
       this._roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, this._claimedSourceId);
     }
@@ -344,11 +362,11 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
       this._primaryTarget === WiredInputSourcePicker.USER_SOURCE
     );
   }
-  applyVariableTarget(variableTarget, t) {
+  applyVariableTarget(variableTarget, referenceOnTarget) {
     return this._variableTarget === variableTarget
       ? (this._popup.syncTarget(variableTarget), false)
       : ((this._variableTarget = variableTarget),
-        t
+        referenceOnTarget
           ? this._rc33f587ba8d9ef.includes(variableTarget)
             ? this._popup.syncTarget(variableTarget)
             : this.reinitializeTargetsPreservingIndependentTarget(variableTarget)
@@ -367,16 +385,19 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
         true);
   }
   reinitializeTargetsPreservingIndependentTarget(legacyTarget) {
-    let t = ValueOrVariableSection;
+    let sectionClass = ValueOrVariableSection;
     this._rc33f587ba8d9ef = this._r3423639e7008b1.concat();
-    this._legacyTarget = t.NO_LEGACY_TARGET;
-    if (this._independentTarget !== t.NO_PRIMARY_TARGET && !this._rc33f587ba8d9ef.includes(this._independentTarget)) {
+    this._legacyTarget = sectionClass.NO_LEGACY_TARGET;
+    if (
+      this._independentTarget !== sectionClass.NO_PRIMARY_TARGET &&
+      !this._rc33f587ba8d9ef.includes(this._independentTarget)
+    ) {
       this._rc33f587ba8d9ef.push(this._independentTarget);
       this._legacyTarget = this._independentTarget;
     }
     if (!this._rc33f587ba8d9ef.includes(legacyTarget)) {
       this._rc33f587ba8d9ef.push(legacyTarget);
-      if (this._legacyTarget === t.NO_LEGACY_TARGET) {
+      if (this._legacyTarget === sectionClass.NO_LEGACY_TARGET) {
         this._legacyTarget = legacyTarget;
       }
     }
@@ -400,27 +421,27 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
   updateInvalidState() {
     this._input.setInvalid(this.validationError);
   }
-  reinitTargets(e) {
-    this._r3423639e7008b1 = e.slice();
-    this._rc33f587ba8d9ef = e.slice();
+  reinitTargets(targets) {
+    this._r3423639e7008b1 = targets.slice();
+    this._rc33f587ba8d9ef = targets.slice();
     this._legacyTarget = ValueOrVariableSection.NO_LEGACY_TARGET;
-    let t = e.includes(this._variableTarget) ? this._variableTarget : e[0];
-    this._popup.reinitTargets(e, t);
-    this.target = t;
+    let selectedTarget = targets.includes(this._variableTarget) ? this._variableTarget : targets[0];
+    this._popup.reinitTargets(targets, selectedTarget);
+    this.target = selectedTarget;
   }
   get currentValidationError() {
-    let e =
+    let isValid =
       this._valid &&
       (this._option !== ValueOrVariableSection.OPTION_VARIABLE ||
         (this._selectedVariable != null && this.variableSelectionFilter(this._selectedVariable)));
     return this._variableOnlyOrEmpty
-      ? this.isEmpty || (e && this._option === ValueOrVariableSection.OPTION_VARIABLE)
+      ? this.isEmpty || (isValid && this._option === ValueOrVariableSection.OPTION_VARIABLE)
         ? null
         : this.localizations.getLocalization(
             "wiredfurni.params.variables.reference_value.variable_or_empty",
             "Select an available variable or leave this field empty.",
           )
-      : e
+      : isValid
         ? null
         : this.localizations.getLocalization(
             this._ambiguous
@@ -429,22 +450,22 @@ var ValueOrVariableSection = class ValueOrVariableSection extends AbstractSectio
             this._ambiguous ? "More than one variable has this name." : "Enter a valid whole number or variable name.",
           );
   }
-  variablesNamed(e) {
-    let t = e.toLowerCase();
-    return this._popup.eligibleVariables.filter((r) => r.variableName.toLowerCase() === t);
+  variablesNamed(name) {
+    let lowerName = name.toLowerCase();
+    return this._popup.eligibleVariables.filter((variable) => variable.variableName.toLowerCase() === lowerName);
   }
-  static isNumericText(e) {
-    return this.DECIMAL_PATTERN.test(e) || this.HEX_PATTERN.test(e) || this.BINARY_PATTERN.test(e);
+  static isNumericText(text) {
+    return this.DECIMAL_PATTERN.test(text) || this.HEX_PATTERN.test(text) || this.BINARY_PATTERN.test(text);
   }
-  static parseNumericText(e) {
-    return this.HEX_PATTERN.test(e)
-      ? parseInt(e.substring(2), 16)
-      : this.BINARY_PATTERN.test(e)
-        ? parseInt(e.substring(2), 2)
-        : Number(e);
+  static parseNumericText(text) {
+    return this.HEX_PATTERN.test(text)
+      ? parseInt(text.substring(2), 16)
+      : this.BINARY_PATTERN.test(text)
+        ? parseInt(text.substring(2), 2)
+        : Number(text);
   }
   variableSelectionFilter = __name(
-    (e) => e.hasValue && (this._variableFilter == null || this._variableFilter(e)),
+    (variable) => variable.hasValue && (this._variableFilter == null || this._variableFilter(variable)),
     "variableSelectionFilter",
   );
   get childPresets() {

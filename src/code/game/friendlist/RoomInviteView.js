@@ -13,14 +13,14 @@ var RoomInviteView = class extends AlertView {
     this._inputMessage = null;
     super.dispose();
   }
-  setupContent(e) {
+  setupContent(window) {
     this.host?.registerParameter("friendlist.invite.summary", "count", `${this._selected.length}`);
-    this._inputMessage = e.findChildByName("message_input");
+    this._inputMessage = window.findChildByName("message_input");
     if (this._inputMessage != null) {
       this._inputMessage.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN, this.onMessageInput);
     }
-    let childByName = e.findChildByName("cancel");
-    let childByName2 = e.findChildByName("ok");
+    let childByName = window.findChildByName("cancel");
+    let childByName2 = window.findChildByName("ok");
     if (childByName != null) {
       childByName.procedure = this.onClose.bind(this);
     }
@@ -54,7 +54,7 @@ var RoomInviteView = class extends AlertView {
       return;
     }
     let sendRoomInviteMessageComposer = new SendRoomInviteMessageComposer(text);
-    for (let r of this._selected) sendRoomInviteMessageComposer.addInvitedFriend(r.id);
+    for (let friend of this._selected) sendRoomInviteMessageComposer.addInvitedFriend(friend.id);
     this.host?.resetLastRoomInvitationTime();
     this.host?.send(sendRoomInviteMessageComposer);
     this.dispose();

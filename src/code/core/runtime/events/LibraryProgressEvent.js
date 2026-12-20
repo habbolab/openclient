@@ -4,8 +4,8 @@ var LibraryProgressEvent = class extends FlashProgressEvent {
   }
   mElapsedTime;
   _fileName;
-  constructor(fileName, t = 0, r = 0, mElapsedTime = 0) {
-    super(FlashProgressEvent.PROGRESS, false, false, t, r);
+  constructor(fileName, bytesLoaded = 0, bytesTotal = 0, mElapsedTime = 0) {
+    super(FlashProgressEvent.PROGRESS, false, false, bytesLoaded, bytesTotal);
     this._fileName = fileName;
     this.mElapsedTime = mElapsedTime;
   }

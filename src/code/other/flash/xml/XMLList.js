@@ -3,46 +3,48 @@ var XMLList = class {
     __name(this, "XMLList");
   }
   _items;
-  constructor(e) {
-    this._items = Array.from(e, cloneXmlListItem);
+  constructor(items) {
+    this._items = Array.from(items, cloneXmlListItem);
     for (let i = 0; i < this._items.length; i++) this[i] = this._items[i];
   }
   length() {
     return this._items.length;
   }
-  child(e) {
-    let t = [];
-    for (let r of this._items)
-      if (r instanceof XML) {
-        t.push(...r.child(e).toArray());
+  child(name) {
+    let matches = [];
+    for (let item of this._items)
+      if (item instanceof XML) {
+        matches.push(...item.child(name).toArray());
       }
-    return createXmlList(t);
+    return createXmlList(matches);
   }
   children() {
-    let e = [];
-    for (let t of this._items)
-      if (t instanceof XML) {
-        e.push(...t.children().toArray());
+    let matches = [];
+    for (let item of this._items)
+      if (item instanceof XML) {
+        matches.push(...item.children().toArray());
       }
-    return createXmlList(e);
+    return createXmlList(matches);
   }
-  charAt(e) {
-    return this.toString().charAt(e);
+  charAt(index) {
+    return this.toString().charAt(index);
   }
-  slice(e, t) {
-    return this.toString().slice(e, t);
+  slice(start, end) {
+    return this.toString().slice(start, end);
   }
   toArray() {
     return this._items.map(cloneXmlListItem);
   }
   toDomElements() {
-    return this._items.map((e) => (e instanceof XML ? e.toDomElement() : null)).filter((e) => e != null);
+    return this._items
+      .map((item) => (item instanceof XML ? item.toDomElement() : null))
+      .filter((element) => element != null);
   }
   [Symbol.iterator]() {
     return this._items[Symbol.iterator]();
   }
   toString() {
-    return this._items.map((e) => String(e)).join("");
+    return this._items.map((item) => String(item)).join("");
   }
   valueOf() {
     return this.toString();

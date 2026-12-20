@@ -7,8 +7,8 @@ var RoomWidgetClothingChangeMessage = class extends RoomWidgetMessage {
   _objectId;
   _objectCategory;
   _roomId;
-  constructor(e, gender, objectId, objectCategory, roomId) {
-    super(e);
+  constructor(type, gender, objectId, objectCategory, roomId) {
+    super(type);
     this._gender = gender;
     this._objectId = objectId;
     this._objectCategory = objectCategory;

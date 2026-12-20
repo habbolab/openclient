@@ -1,6 +1,6 @@
-function pushNumberAttribute(i, e, t, r = false) {
-  if (!(typeof t != "number" || !Number.isFinite(t))) {
-    i.push(`${e}="${r ? Math.trunc(t) : t}"`);
+function pushNumberAttribute(parts, name, value, truncate = false) {
+  if (!(typeof value != "number" || !Number.isFinite(value))) {
+    parts.push(`${name}="${truncate ? Math.trunc(value) : value}"`);
   }
 }
 __name(pushNumberAttribute, "pushNumberAttribute");

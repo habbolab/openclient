@@ -18,8 +18,8 @@ var RoomDimmerPresetsMessageParser = class {
   get isOn() {
     return this._isOn;
   }
-  getPreset(e) {
-    return e < 0 || e >= this.presetCount ? null : (this._presets[e] ?? null);
+  getPreset(index) {
+    return index < 0 || index >= this.presetCount ? null : (this._presets[index] ?? null);
   }
   flush() {
     this._presets = [];
@@ -30,14 +30,14 @@ var RoomDimmerPresetsMessageParser = class {
     this._selectedPresetId = wrapper.readInteger();
     this._presets = [];
     for (let i = 0; i < count; i++) {
-      let a = wrapper.readInteger();
-      let s = wrapper.readInteger();
-      let o = Number.parseInt(wrapper.readString().slice(1), 16);
-      let d = wrapper.readInteger();
-      let roomDimmerPresetsMessageData = new RoomDimmerPresetsMessageData(a);
-      roomDimmerPresetsMessageData.type = s;
-      roomDimmerPresetsMessageData.color = o;
-      roomDimmerPresetsMessageData.light = d;
+      let presetId = wrapper.readInteger();
+      let type = wrapper.readInteger();
+      let color = Number.parseInt(wrapper.readString().slice(1), 16);
+      let light = wrapper.readInteger();
+      let roomDimmerPresetsMessageData = new RoomDimmerPresetsMessageData(presetId);
+      roomDimmerPresetsMessageData.type = type;
+      roomDimmerPresetsMessageData.color = color;
+      roomDimmerPresetsMessageData.light = light;
       roomDimmerPresetsMessageData.dimmerLighting = wrapper.readBoolean();
       roomDimmerPresetsMessageData.setReadOnly();
       this._presets.push(roomDimmerPresetsMessageData);

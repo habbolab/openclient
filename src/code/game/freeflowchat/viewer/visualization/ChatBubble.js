@@ -1,29 +1,39 @@
 var ChatBubble = class ChatBubble extends FlashSprite {
-  constructor(chatItem, style, bitmapData, s, o, component, c = -1, borderLimited = false, l = -1) {
+  constructor(
+    chatItem,
+    style,
+    bitmapData,
+    userName,
+    backgroundColor,
+    component,
+    bubbleWidthOverride = -1,
+    borderLimited = false,
+    minHeight = -1,
+  ) {
     super();
     this._chatItem = chatItem;
     this._style = style;
     this._component = component;
     this._borderLimited = borderLimited;
-    this._background = this._style.getNewBackgroundSprite(o);
+    this._background = this._style.getNewBackgroundSprite(backgroundColor);
     this._pointer = this._style.isAnonymous ? null : new Bitmap();
     if (this._pointer != null) {
       this._pointer.bitmapData = this._style.pointer;
     }
-    let b = Math.trunc(ChatBubble.MAX_HEIGHT * this._component.chatFontSizeScale);
-    let _ = ChatBubble.MAX_WIDTH_DEFAULT;
-    if (c !== -1) {
-      _ = ChatBubbleWidth.accordingToRoomChatSetting(c);
+    let maxHeight = Math.trunc(ChatBubble.MAX_HEIGHT * this._component.chatFontSizeScale);
+    let maxWidth = ChatBubble.MAX_WIDTH_DEFAULT;
+    if (bubbleWidthOverride !== -1) {
+      maxWidth = ChatBubbleWidth.accordingToRoomChatSetting(bubbleWidthOverride);
     } else {
       if (this._component.roomChatSettings != null) {
-        _ = ChatBubbleWidth.accordingToRoomChatSetting(this._component.roomChatSettings.bubbleWidth);
+        maxWidth = ChatBubbleWidth.accordingToRoomChatSetting(this._component.roomChatSettings.bubbleWidth);
       }
     }
-    _ -= ChatBubble.MAX_WIDTH_MARGIN;
+    maxWidth -= ChatBubble.MAX_WIDTH_MARGIN;
     this.cacheAsBitmap = true;
-    let u = _ - this._style.textFieldMargins.x - this._style.textFieldMargins.width;
+    let textFieldWidth = maxWidth - this._style.textFieldMargins.x - this._style.textFieldMargins.width;
     this._textField = new TextField();
-    this._textField.width = u;
+    this._textField.width = textFieldWidth;
     this._textField.multiline = true;
     this._textField.wordWrap = true;
     this._textField.selectable = false;
@@ -35,61 +45,62 @@ var ChatBubble = class ChatBubble extends FlashSprite {
     this._textField.cacheAsBitmap = true;
     let scaledTextFormat = this.createScaledTextFormat(this._style.textFormat, this._component.chatFontSizeScale);
     this._textField.addEventListener(FlashTextEvent.LINK, this.onTextLinkEvent);
-    let m = this._chatItem.chatType === RoomSessionChatEvent.CHAT_TYPE_SPEAK;
-    let v = this._chatItem.chatType === RoomSessionChatEvent.CHAT_TYPE_SHOUT;
-    let w = !m && !v && !this._style.isAnonymous;
-    if (w) {
+    let isSpeak = this._chatItem.chatType === RoomSessionChatEvent.CHAT_TYPE_SPEAK;
+    let isShout = this._chatItem.chatType === RoomSessionChatEvent.CHAT_TYPE_SHOUT;
+    let isItalic = !isSpeak && !isShout && !this._style.isAnonymous;
+    if (isItalic) {
       this._textField.alpha = 0.6;
     }
-    let I = !this._style.isAnonymous && !this._chatItem.hideUsername;
-    let C = s;
-    if (I && this._chatItem.tableTabMarkupEnabled) {
-      C = ChatMarkup.escapeTableTabMarker(C);
+    let showUsername = !this._style.isAnonymous && !this._chatItem.hideUsername;
+    let displayName = userName;
+    if (showUsername && this._chatItem.tableTabMarkupEnabled) {
+      displayName = ChatMarkup.escapeTableTabMarker(displayName);
     }
-    let W = `${w ? "<i>" : ""}${I ? `<b>${C}: </b>` : ""}`;
-    W += `${v ? "<b>" : ""}${this._chatItem.text}${v ? "</b>" : ""}`;
-    W += w ? "</i>" : "";
+    let htmlText = `${isItalic ? "<i>" : ""}${showUsername ? `<b>${displayName}: </b>` : ""}`;
+    htmlText += `${isShout ? "<b>" : ""}${this._chatItem.text}${isShout ? "</b>" : ""}`;
+    htmlText += isItalic ? "</i>" : "";
     if (this._chatItem.links != null && this._chatItem.links[0] != null)
       for (let i = 0; i < this._chatItem.links.length; i++) {
-        let Y = this._chatItem.links[i];
-        if (!Array.isArray(Y) || !Array.isArray(Y[0])) continue;
-        let te = String(Y[0][1] ?? "");
+        let link = this._chatItem.links[i];
+        if (!Array.isArray(link) || !Array.isArray(link[0])) continue;
+        let linkUrl = String(link[0][1] ?? "");
         if (this._chatItem.tableTabMarkupEnabled) {
-          te = ChatMarkup.escapeTableTabMarker(te);
+          linkUrl = ChatMarkup.escapeTableTabMarker(linkUrl);
         }
-        W = W.replace(`{${i}}`, `<a href="${te}">${te}</a>`);
+        htmlText = htmlText.replace(`{${i}}`, `<a href="${linkUrl}">${linkUrl}</a>`);
       }
     ChatTabLayout.apply(
       this._textField,
-      W,
+      htmlText,
       scaledTextFormat,
       this._style.styleSheet,
-      u,
+      textFieldWidth,
       this._component.chatFontSizeScale,
       this._chatItem.tableTabMarkupEnabled,
     );
-    let T = Math.min(
-      _,
+    let bubbleWidth = Math.min(
+      maxWidth,
       this._textField.textWidth + this._style.textFieldMargins.x + this._style.textFieldMargins.width,
     );
-    let k = this._textField.textHeight + this._style.textFieldMargins.y + this._style.textFieldMargins.height;
-    let S = this._textField.numLines > 1;
+    let bubbleHeight =
+      this._textField.textHeight + this._style.textFieldMargins.y + this._style.textFieldMargins.height;
+    let isMultiline = this._textField.numLines > 1;
     if (!this._style.isSystemStyle) {
-      k = Math.min(b, k);
+      bubbleHeight = Math.min(maxHeight, bubbleHeight);
     }
-    if (l !== -1) {
-      k = Math.max(l, k);
+    if (minHeight !== -1) {
+      bubbleHeight = Math.max(minHeight, bubbleHeight);
     }
-    T = Math.max(T, this._background.width);
-    k = Math.max(k, this._background.height);
-    this._background.width = T;
-    this._background.height = k;
+    bubbleWidth = Math.max(bubbleWidth, this._background.width);
+    bubbleHeight = Math.max(bubbleHeight, this._background.height);
+    this._background.width = bubbleWidth;
+    this._background.height = bubbleHeight;
     this._background.x = 0;
     this._background.y = 0;
     this._background.cacheAsBitmap = true;
     this.addChild(this._background);
-    let emblem = this._style.getEmblem(S);
-    let emblemOffset = this._style.getEmblemOffset(S);
+    let emblem = this._style.getEmblem(isMultiline);
+    let emblemOffset = this._style.getEmblemOffset(isMultiline);
     if (emblem != null && emblemOffset != null) {
       this._emblemBitmap = new Bitmap();
       this._emblemBitmap.bitmapData = emblem;
@@ -102,27 +113,27 @@ var ChatBubble = class ChatBubble extends FlashSprite {
         this._style.getPointerLeftMargin(ChatBubble.POINTER_DEFAULT_MARGIN_LEFT),
         Math.min(this._style.getPointerRightMargin(ChatBubble.POINTER_DEFAULT_MARGIN_RIGHT), this.userRelativePosX),
       );
-      this._pointer.y = k - this._style.pointerOffsetToBubbleBottom;
+      this._pointer.y = bubbleHeight - this._style.pointerOffsetToBubbleBottom;
       this.addChild(this._pointer);
     }
     if (bitmapData != null && this._style.faceOffset != null) {
-      let X = bitmapData;
-      if (bitmapData.height > k) {
-        X = new BitmapData(bitmapData.width, k, true, 0);
-        this._croppedFaceBitmapData = X;
-        X.copyPixels(
+      let faceBitmapData = bitmapData;
+      if (bitmapData.height > bubbleHeight) {
+        faceBitmapData = new BitmapData(bitmapData.width, bubbleHeight, true, 0);
+        this._croppedFaceBitmapData = faceBitmapData;
+        faceBitmapData.copyPixels(
           bitmapData,
-          new FlashRectangle(0, bitmapData.height - k, bitmapData.width, k),
+          new FlashRectangle(0, bitmapData.height - bubbleHeight, bitmapData.width, bubbleHeight),
           new FlashPoint(0, 0),
         );
       }
       this._face = new Bitmap();
-      this._face.bitmapData = X;
-      this._face.x = this._style.faceOffset.x - X.width / 2;
-      this._face.y = Math.max(1, this._style.faceOffset.y - X.height / 2);
+      this._face.bitmapData = faceBitmapData;
+      this._face.x = this._style.faceOffset.x - faceBitmapData.width / 2;
+      this._face.y = Math.max(1, this._style.faceOffset.y - faceBitmapData.height / 2);
       this.addChild(this._face);
     }
-    this._textField.width = Math.min(u, this._textField.textWidth + this._style.textFieldMargins.width);
+    this._textField.width = Math.min(textFieldWidth, this._textField.textWidth + this._style.textFieldMargins.width);
     this._textField.height = this._textField.textHeight + this._style.textFieldMargins.height;
     this._textField.x = this._style.textFieldMargins.x;
     this._textField.y = this._style.textFieldMargins.y;
@@ -134,11 +145,16 @@ var ChatBubble = class ChatBubble extends FlashSprite {
     if (this._r9cfcf9d9164f78.bitmapData != null) {
       this.addChild(this._r9cfcf9d9164f78);
     }
-    if (!this._style.isSystemStyle && this._textField.textHeight > b) {
+    if (!this._style.isSystemStyle && this._textField.textHeight > maxHeight) {
       this._clipMask = new FlashSprite();
       this._clipMask.graphics.clear();
       this._clipMask.graphics.beginFill(16777215);
-      this._clipMask.graphics.drawRect(0, 0, this._textField.textWidth + 5, b - this._style.textFieldMargins.height);
+      this._clipMask.graphics.drawRect(
+        0,
+        0,
+        this._textField.textWidth + 5,
+        maxHeight - this._style.textFieldMargins.height,
+      );
       this._textField.mask = this._clipMask;
       this.addChild(this._clipMask);
     }
@@ -176,18 +192,18 @@ var ChatBubble = class ChatBubble extends FlashSprite {
   _proxyX = 0;
   _hasHitDesktopMargin = false;
   _clipMask = null;
-  handleAddedToStage = __name((t) => {
+  handleAddedToStage = __name((event) => {
     this.addEventListener(FlashMouseEvent.CLICK, this.onBubbleMouseClick);
   }, "handleAddedToStage");
-  onTextLinkEvent = __name((t) => {
-    if (t.text.length > 0) {
-      this._component.createLinkEvent(t.text);
+  onTextLinkEvent = __name((textEvent) => {
+    if (textEvent.text.length > 0) {
+      this._component.createLinkEvent(textEvent.text);
     }
   }, "onTextLinkEvent");
-  onBubbleMouseClick = __name((t) => {
-    if (!(this._style.isAnonymous || this._chatItem.userId < 0 || this._component.clickHasToPropagate(t))) {
+  onBubbleMouseClick = __name((mouseEvent) => {
+    if (!(this._style.isAnonymous || this._chatItem.userId < 0 || this._component.clickHasToPropagate(mouseEvent))) {
       this._component.selectAvatarWithChatItem(this._chatItem);
-      t.stopImmediatePropagation();
+      mouseEvent.stopImmediatePropagation();
     }
   }, "onBubbleMouseClick");
   dispose() {
@@ -250,20 +266,20 @@ var ChatBubble = class ChatBubble extends FlashSprite {
       this._moveSpeedY = (moveTargetY - this.y) / ChatBubble.LINEAR_INTERPOLATION_MS;
     }
   }
-  warpTo(t, r) {
-    this._moveTargetX = t;
-    this._moveTargetY = r;
-    this.proxyX = t;
-    this.y = r;
+  warpTo(targetX, targetY) {
+    this._moveTargetX = targetX;
+    this._moveTargetY = targetY;
+    this.proxyX = targetX;
+    this.y = targetY;
     this.repositionPointer();
   }
-  update(t) {
-    this._timeMs += t;
+  update(deltaMs) {
+    this._timeMs += deltaMs;
     if (this.proxyX !== this._moveTargetX || this.y !== this._moveTargetY) {
-      let r = this._timeMs - this._moveStartTime;
-      if (r < ChatBubble.LINEAR_INTERPOLATION_MS) {
-        this.proxyX = Math.trunc(this._moveStartX + r * this._moveSpeedX);
-        this.y = Math.trunc(this._moveStartY + r * this._moveSpeedY);
+      let elapsedMs = this._timeMs - this._moveStartTime;
+      if (elapsedMs < ChatBubble.LINEAR_INTERPOLATION_MS) {
+        this.proxyX = Math.trunc(this._moveStartX + elapsedMs * this._moveSpeedX);
+        this.y = Math.trunc(this._moveStartY + elapsedMs * this._moveSpeedY);
       } else {
         this.proxyX = this._moveTargetX;
         this.y = this._moveTargetY;
@@ -277,18 +293,18 @@ var ChatBubble = class ChatBubble extends FlashSprite {
   set proxyX(proxyX) {
     this._proxyX = proxyX;
     if (this._borderLimited && this.stage != null) {
-      let r = this._proxyX + this._roomPanOffsetX;
+      let screenX = this._proxyX + this._roomPanOffsetX;
       this._hasHitDesktopMargin = false;
-      let a = this.stage.stageWidth - ChatBubble.DESKTOP_MARGIN_RIGHT - this.width;
-      if (r > a) {
-        r = a;
+      let maxX = this.stage.stageWidth - ChatBubble.DESKTOP_MARGIN_RIGHT - this.width;
+      if (screenX > maxX) {
+        screenX = maxX;
         this._hasHitDesktopMargin = true;
       }
-      if (r < ChatBubble.DESKTOP_MARGIN_LEFT) {
-        r = ChatBubble.DESKTOP_MARGIN_LEFT;
+      if (screenX < ChatBubble.DESKTOP_MARGIN_LEFT) {
+        screenX = ChatBubble.DESKTOP_MARGIN_LEFT;
         this._hasHitDesktopMargin = true;
       }
-      this.x = r;
+      this.x = screenX;
       return;
     }
     this.x = this._proxyX + this._roomPanOffsetX;
@@ -343,9 +359,9 @@ var ChatBubble = class ChatBubble extends FlashSprite {
   }
   get overlap() {
     if (this._r9cfcf9d9164f78.bitmapData != null && this._style.overlap != null) {
-      let t = this._style.overlap.clone();
-      t.y -= Math.min(0, this._r9cfcf9d9164f78.y);
-      return t;
+      let overlap = this._style.overlap.clone();
+      overlap.y -= Math.min(0, this._r9cfcf9d9164f78.y);
+      return overlap;
     }
     return this._style.overlap;
   }
@@ -362,7 +378,7 @@ var ChatBubble = class ChatBubble extends FlashSprite {
   get userRelativePosX() {
     return this.userScreenPos.x - this.x;
   }
-  createScaledTextFormat(textFormat, r) {
+  createScaledTextFormat(textFormat, fontSizeScale) {
     let flashTextFormat = new FlashTextFormat();
     if (textFormat != null) {
       flashTextFormat.font = textFormat.font;
@@ -381,8 +397,8 @@ var ChatBubble = class ChatBubble extends FlashSprite {
       flashTextFormat.kerning = textFormat.kerning;
       flashTextFormat.letterSpacing = textFormat.letterSpacing;
     }
-    let s = flashTextFormat.size == null ? 12 : Number(flashTextFormat.size);
-    flashTextFormat.size = Math.max(1, s * r);
+    let fontSize = flashTextFormat.size == null ? 12 : Number(flashTextFormat.size);
+    flashTextFormat.size = Math.max(1, fontSize * fontSizeScale);
     return flashTextFormat;
   }
 };

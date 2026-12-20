@@ -13,8 +13,8 @@ var VariableLeaderboardColumnsPreset = class VariableLeaderboardColumnsPreset ex
   _columnCount = 2;
   _valueChoicesAvailable = false;
   _refreshing = false;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
   setupPreset(onChange) {
     this._onChange = onChange;
@@ -36,38 +36,39 @@ var VariableLeaderboardColumnsPreset = class VariableLeaderboardColumnsPreset ex
       "${wiredfurni.params.variable_leaderboard.value_unavailable}",
       textParam2,
     );
-    let s = [this._countDropdown, this._valueGuidance];
+    let presets = [this._countDropdown, this._valueGuidance];
     for (let i = 0; i < VariableLeaderboardColumnsPreset.MAX_COLUMNS; i++) {
-      let variableLeaderboardColumnRowPreset = presetManager.createVariableLeaderboardColumnRowPreset(i, (c, f) =>
-        this.onRowChanged(c, f),
+      let variableLeaderboardColumnRowPreset = presetManager.createVariableLeaderboardColumnRowPreset(
+        i,
+        (rowPreset, typeChanged) => this.onRowChanged(rowPreset, typeChanged),
       );
       variableLeaderboardColumnRowPreset.visible = i < this._columnCount;
       this._rows.push(variableLeaderboardColumnRowPreset);
       this._lastTypes.push(VariableLeaderboardColumnType.UNUSED);
-      s.push(variableLeaderboardColumnRowPreset);
+      presets.push(variableLeaderboardColumnRowPreset);
     }
-    s.push(this._columnTypeInfo);
-    this._content = presetManager.createSimpleListView(true, s);
+    presets.push(this._columnTypeInfo);
+    this._content = presetManager.createSimpleListView(true, presets);
   }
-  initialize(e, t) {
+  initialize(columns, valueChoicesAvailable) {
     this._refreshing = true;
-    this._valueChoicesAvailable = !!t;
-    this._columnCount = e.length;
+    this._valueChoicesAvailable = !!valueChoicesAvailable;
+    this._columnCount = columns.length;
     this._countDropdown.reinit(this.countOptions(), this._columnCount);
     this._valueGuidance.visible = !this._valueChoicesAvailable;
     for (let i = 0; i < VariableLeaderboardColumnsPreset.MAX_COLUMNS; i++) {
-      let a = i < e.length ? e[i] : this.defaultColumnFor(i);
-      this._rows[i].initialize(a, this.columnTypeOptions(i), i === 0);
+      let columnData = i < columns.length ? columns[i] : this.defaultColumnFor(i);
+      this._rows[i].initialize(columnData, this.columnTypeOptions(i), i === 0);
       this._rows[i].visible = i < this._columnCount;
-      this._lastTypes[i] = a.type;
+      this._lastTypes[i] = columnData.type;
     }
     this.refreshOptions();
     this._refreshing = false;
   }
   get columns() {
-    let e = [];
-    for (let i = 0; i < this._columnCount; i++) e.push(this._rows[i].column);
-    return e;
+    let columns = [];
+    for (let i = 0; i < this._columnCount; i++) columns.push(this._rows[i].column);
+    return columns;
   }
   onCountChanged(expandableDropdownOption) {
     if (this._refreshing || expandableDropdownOption == null || expandableDropdownOption.id === this._columnCount)
@@ -79,9 +80,9 @@ var VariableLeaderboardColumnsPreset = class VariableLeaderboardColumnsPreset ex
       i < Math.max(columnCount, expandableDropdownOption.id);
       i++
     ) {
-      let a = this.defaultColumnFor(i);
-      this._rows[i].initialize(a, this.columnTypeOptions(i), i === 0);
-      this._lastTypes[i] = a.type;
+      let defaultColumn = this.defaultColumnFor(i);
+      this._rows[i].initialize(defaultColumn, this.columnTypeOptions(i), i === 0);
+      this._lastTypes[i] = defaultColumn.type;
     }
     this._columnCount = expandableDropdownOption.id;
     for (let i = 0; i < VariableLeaderboardColumnsPreset.MAX_COLUMNS; i++)
@@ -91,12 +92,12 @@ var VariableLeaderboardColumnsPreset = class VariableLeaderboardColumnsPreset ex
     this.notifyChanged();
     this._roomEvents.wiredCtrl.resizeFrame();
   }
-  onRowChanged(variableLeaderboardColumnRowPreset, t) {
+  onRowChanged(variableLeaderboardColumnRowPreset, typeChanged) {
     if (this._refreshing || variableLeaderboardColumnRowPreset.index >= this._columnCount) return;
     let visible = this._columnTypeInfo.visible;
     this._refreshing = true;
     if (
-      t &&
+      typeChanged &&
       variableLeaderboardColumnRowPreset.label ===
         VariableLeaderboardColumnsPreset.defaultColumnLabel(this._lastTypes[variableLeaderboardColumnRowPreset.index])
     ) {
@@ -105,7 +106,7 @@ var VariableLeaderboardColumnsPreset = class VariableLeaderboardColumnsPreset ex
       );
     }
     if (
-      t &&
+      typeChanged &&
       variableLeaderboardColumnRowPreset.width ===
         VariableLeaderboardColumnData.defaultWidth(this._lastTypes[variableLeaderboardColumnRowPreset.index])
     ) {
@@ -125,7 +126,7 @@ var VariableLeaderboardColumnsPreset = class VariableLeaderboardColumnsPreset ex
     this._onChange?.(this.columns);
   }
   refreshOptions() {
-    let e = false;
+    let typeInfoVisible = false;
     for (let i = 0; i < VariableLeaderboardColumnsPreset.MAX_COLUMNS; i++) {
       this._rows[i].refreshTypeOptions(this.columnTypeOptions(i), i === 0);
       if (
@@ -133,15 +134,15 @@ var VariableLeaderboardColumnsPreset = class VariableLeaderboardColumnsPreset ex
         (this._rows[i].type === VariableLeaderboardColumnType.TEXT_CONNECTION ||
           this._rows[i].type === VariableLeaderboardColumnType.LEVEL)
       ) {
-        e = true;
+        typeInfoVisible = true;
       }
     }
-    this._columnTypeInfo.visible = e;
+    this._columnTypeInfo.visible = typeInfoVisible;
     this._countDropdown.reinit(this.countOptions(), this._columnCount);
   }
-  columnTypeOptions(e) {
+  columnTypeOptions(columnIndex) {
     return (
-      e === 0
+      columnIndex === 0
         ? [VariableLeaderboardColumnType.USERNAME]
         : [
             VariableLeaderboardColumnType.VALUE,
@@ -150,33 +151,33 @@ var VariableLeaderboardColumnsPreset = class VariableLeaderboardColumnsPreset ex
             VariableLeaderboardColumnType.CREATION,
             VariableLeaderboardColumnType.LEVEL,
           ]
-    ).map((t) => VariableLeaderboardColumnsPreset.columnTypeOption(t));
+    ).map((columnType) => VariableLeaderboardColumnsPreset.columnTypeOption(columnType));
   }
   countOptions() {
-    let e = [];
+    let options = [];
     for (let i = 1; i <= VariableLeaderboardColumnsPreset.MAX_COLUMNS; i++)
-      e.push(new ExpandableDropdownOption(i, String(i)));
-    return e;
+      options.push(new ExpandableDropdownOption(i, String(i)));
+    return options;
   }
-  defaultColumnFor(e) {
-    if (e === 0)
+  defaultColumnFor(columnIndex) {
+    if (columnIndex === 0)
       return new VariableLeaderboardColumnData(
         VariableLeaderboardColumnType.USERNAME,
         VariableLeaderboardColumnsPreset.defaultColumnLabel(VariableLeaderboardColumnType.USERNAME),
         VariableLeaderboardColumnData.WIDTH_XL,
       );
-    for (let t of [
+    for (let columnType of [
       VariableLeaderboardColumnType.VALUE,
       VariableLeaderboardColumnType.TEXT_CONNECTION,
       VariableLeaderboardColumnType.LAST_UPDATE,
       VariableLeaderboardColumnType.CREATION,
       VariableLeaderboardColumnType.LEVEL,
     ])
-      if (!this.isColumnTypeUsedBefore(t, e))
+      if (!this.isColumnTypeUsedBefore(columnType, columnIndex))
         return new VariableLeaderboardColumnData(
-          t,
-          VariableLeaderboardColumnsPreset.defaultColumnLabel(t),
-          VariableLeaderboardColumnData.defaultWidth(t),
+          columnType,
+          VariableLeaderboardColumnsPreset.defaultColumnLabel(columnType),
+          VariableLeaderboardColumnData.defaultWidth(columnType),
         );
     return new VariableLeaderboardColumnData(
       VariableLeaderboardColumnType.LAST_UPDATE,
@@ -184,15 +185,15 @@ var VariableLeaderboardColumnsPreset = class VariableLeaderboardColumnsPreset ex
       VariableLeaderboardColumnData.WIDTH_MEDIUM,
     );
   }
-  isColumnTypeUsedBefore(e, t) {
-    for (let i = 0; i < t; i++) if (this._rows[i].type === e) return true;
+  isColumnTypeUsedBefore(columnType, columnIndex) {
+    for (let i = 0; i < columnIndex; i++) if (this._rows[i].type === columnType) return true;
     return false;
   }
-  static columnTypeOption(e) {
-    return new ExpandableDropdownOption(e, this.columnTypeLabel(e));
+  static columnTypeOption(columnType) {
+    return new ExpandableDropdownOption(columnType, this.columnTypeLabel(columnType));
   }
-  static defaultColumnLabel(e) {
-    switch (e) {
+  static defaultColumnLabel(columnType) {
+    switch (columnType) {
       case VariableLeaderboardColumnType.USERNAME:
         return "Username";
       case VariableLeaderboardColumnType.VALUE:
@@ -208,8 +209,8 @@ var VariableLeaderboardColumnsPreset = class VariableLeaderboardColumnsPreset ex
     }
     return "Column";
   }
-  static columnTypeLabel(e) {
-    switch (e) {
+  static columnTypeLabel(columnType) {
+    switch (columnType) {
       case VariableLeaderboardColumnType.USERNAME:
         return "${wiredfurni.params.variable_leaderboard.column.username}";
       case VariableLeaderboardColumnType.VALUE:
@@ -223,11 +224,11 @@ var VariableLeaderboardColumnsPreset = class VariableLeaderboardColumnsPreset ex
       case VariableLeaderboardColumnType.TEXT_CONNECTION:
         return "${wiredfurni.params.variable_leaderboard.column.text_connection}";
     }
-    return String(e | 0);
+    return String(columnType | 0);
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._content.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._content.resizeToWidth(width);
   }
   get window() {
     return this._content.window;

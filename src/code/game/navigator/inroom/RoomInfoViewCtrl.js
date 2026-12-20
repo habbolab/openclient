@@ -61,16 +61,16 @@ var RoomInfoViewCtrl = class {
     this.find("room_filter_button").visible =
       this._navigator.data.canEditRoomSettings && this._navigator.getBoolean("room.custom.filter.enabled");
     if (!this._navigator.getBoolean("room.report.enabled")) {
-      let a = this.find("room_report_button");
-      if (a != null) {
-        a.visible = false;
+      let reportButton = this.find("room_report_button");
+      if (reportButton != null) {
+        reportButton.visible = false;
       }
     }
     this.refreshStaffPick();
-    let t = this.find("room_muteall_button");
-    t.visible =
+    let muteAllButton = this.find("room_muteall_button");
+    muteAllButton.visible =
       this._navigator.data.enteredGuestRoom.canMute && this._navigator.getBoolean("room_moderation.mute_all.enabled");
-    t.caption = guestRoomData.allInRoomMuted ? "${navigator.muteall_on}" : "${navigator.muteall_off}";
+    muteAllButton.caption = guestRoomData.allInRoomMuted ? "${navigator.muteall_on}" : "${navigator.muteall_off}";
     let session = this._navigator.roomSessionManager.getSession(this._navigator.data.enteredGuestRoom.flatId);
     this.find("floor_plan_editor_button").visible =
       (session?.roomControllerLevel ?? 0) >= RoomControllerLevelEnum.ROOM_CONTROLLER;
@@ -150,72 +150,72 @@ var RoomInfoViewCtrl = class {
   }
   refreshEmbed() {
     if (this._window == null || this._navigator == null) return;
-    let e = this.find("embed_info");
-    if (e == null) return;
+    let embedInfo = this.find("embed_info");
+    if (embedInfo == null) return;
     let boolean = this._navigator.getBoolean("embed.showInRoomInfo");
     if (!(this._navigator.data.enteredGuestRoom != null) || !boolean) {
-      e.visible = false;
+      embedInfo.visible = false;
       return;
     }
-    let childByName = e.findChildByName("embed_info_txt");
-    let childByName2 = e.findChildByName("embed_src_txt");
-    let childByName3 = e.findChildByName("embed_info_region");
+    let childByName = embedInfo.findChildByName("embed_info_txt");
+    let childByName2 = embedInfo.findChildByName("embed_src_txt");
+    let childByName3 = embedInfo.findChildByName("embed_info_region");
     if (!(childByName == null || childByName2 == null || childByName3 == null)) {
-      e.visible = true;
+      embedInfo.visible = true;
       if (this._embedExpanded) {
         childByName2.text = this.getEmbedData();
       }
       childByName.visible = this._embedExpanded;
       childByName2.visible = this._embedExpanded;
       childByName3.visible = false;
-      e.height = NavigatorUtil.getLowestPoint(e) + 5;
+      embedInfo.height = NavigatorUtil.getLowestPoint(embedInfo) + 5;
       childByName3.visible = true;
-      childByName3.height = this._embedExpanded ? childByName2.y : e.height;
+      childByName3.height = this._embedExpanded ? childByName2.y : embedInfo.height;
     }
   }
   refreshRoomDetails(guestRoomData) {
     if (this._window == null || this._navigator == null || this._tagRenderer == null) return;
-    let t = this.find("room_details");
-    if (t == null) return;
-    let r = this.find("room_name");
-    if (r == null) return;
-    r.text = guestRoomData.roomName;
-    r.height = r.textHeight + 5;
-    let a = this.find("owner_name");
-    let s = this.find("owner_name_cont");
-    if (a != null && s != null) {
+    let roomDetails = this.find("room_details");
+    if (roomDetails == null) return;
+    let roomName = this.find("room_name");
+    if (roomName == null) return;
+    roomName.text = guestRoomData.roomName;
+    roomName.height = roomName.textHeight + 5;
+    let ownerName = this.find("owner_name");
+    let ownerNameContainer = this.find("owner_name_cont");
+    if (ownerName != null && ownerNameContainer != null) {
       if (guestRoomData.showOwner && guestRoomData.ownerId > 0) {
-        s.visible = true;
-        a.visible = true;
-        a.text = guestRoomData.ownerName;
-        ExtendedProfileIcon.setUserInfoState(false, t);
+        ownerNameContainer.visible = true;
+        ownerName.visible = true;
+        ownerName.text = guestRoomData.ownerName;
+        ExtendedProfileIcon.setUserInfoState(false, roomDetails);
       } else {
-        s.visible = false;
+        ownerNameContainer.visible = false;
       }
     }
-    let o = this.find("room_desc");
-    this._tagRenderer.refreshTags(t, guestRoomData.tags);
-    if (o != null) {
-      o.text = guestRoomData.description;
-      o.visible = false;
+    let roomDescription = this.find("room_desc");
+    this._tagRenderer.refreshTags(roomDetails, guestRoomData.tags);
+    if (roomDescription != null) {
+      roomDescription.text = guestRoomData.description;
+      roomDescription.visible = false;
       if (guestRoomData.description !== "") {
-        o.height = o.textHeight + 5;
-        o.visible = true;
+        roomDescription.height = roomDescription.textHeight + 5;
+        roomDescription.visible = true;
       }
     }
     this.find("rating_region").visible = this._navigator.data.canRate;
-    let d = this.find("rating_txt");
-    if (d != null) {
-      d.text = `${this._navigator.data.currentRoomRating}`;
-      let f = this.find("rating_region");
-      f.x = d.x + d.width + 5;
+    let ratingText = this.find("rating_txt");
+    if (ratingText != null) {
+      ratingText.text = `${this._navigator.data.currentRoomRating}`;
+      let ratingRegion = this.find("rating_region");
+      ratingRegion.x = ratingText.x + ratingText.width + 5;
     }
     this.find("ranking_cont").visible = guestRoomData.ranking > 0;
-    let c = this.find("ranking_txt");
-    if (c != null) {
-      c.text = `${guestRoomData.ranking}`;
+    let rankingText = this.find("ranking_txt");
+    if (rankingText != null) {
+      rankingText.text = `${guestRoomData.ranking}`;
     }
-    this._navigator.refreshButton(t, "home", this.isHome(guestRoomData), null, 0);
+    this._navigator.refreshButton(roomDetails, "home", this.isHome(guestRoomData), null, 0);
     this.find("make_home_region").visible = !this.isHome(guestRoomData);
     this.find("make_favourite_region").visible =
       !this._navigator.data.currentRoomOwner && !this._navigator.data.isCurrentRoomFavourite();
@@ -223,7 +223,7 @@ var RoomInfoViewCtrl = class {
       !this._navigator.data.currentRoomOwner && this._navigator.data.isCurrentRoomFavourite();
     this.find("floor_plan_editor_button").visible = this._navigator.data.canEditRoomSettings;
     NavigatorUtil.moveChildrenToColumn(
-      t,
+      roomDetails,
       [
         "room_name",
         "owner_name_cont",
@@ -234,13 +234,13 @@ var RoomInfoViewCtrl = class {
         "room_desc",
         "thumbnail_container",
       ],
-      r.y,
+      roomName.y,
       0,
     );
-    t.visible = true;
-    t.height = NavigatorUtil.getLowestPoint(t);
+    roomDetails.visible = true;
+    roomDetails.height = NavigatorUtil.getLowestPoint(roomDetails);
   }
-  refreshStaffPick(e = false) {
+  refreshStaffPick(toggled = false) {
     if (this._window == null || this._navigator == null) return;
     let childByName = this._window.findChildByName("staff_pick_button");
     if (childByName == null) return;
@@ -249,8 +249,12 @@ var RoomInfoViewCtrl = class {
       return;
     }
     childByName.visible = true;
-    let r = e ? !this._navigator.data.currentRoomIsStaffPick : this._navigator.data.currentRoomIsStaffPick;
-    childByName.caption = this._navigator.getText(r ? "navigator.staffpicks.unpick" : "navigator.staffpicks.pick");
+    let staffPicked = toggled
+      ? !this._navigator.data.currentRoomIsStaffPick
+      : this._navigator.data.currentRoomIsStaffPick;
+    childByName.caption = this._navigator.getText(
+      staffPicked ? "navigator.staffpicks.unpick" : "navigator.staffpicks.pick",
+    );
   }
   prepareWindow() {
     this._visible = true;
@@ -296,57 +300,57 @@ var RoomInfoViewCtrl = class {
     }
     this.setupLabelAndValue("rating_cont", "rating_caption", "rating_txt");
     this.setupLabelAndValue("ranking_cont", "ranking_caption", "ranking_txt");
-    let t = this.find("embed_info");
-    let r = this.find("embed_info_txt");
-    if (t != null && r != null) {
-      r.height = r.textHeight + 5;
-      NavigatorUtil.moveChildrenToColumn(t, ["embed_info_txt", "embed_src_txt"], r.y, 2);
-      t.height = NavigatorUtil.getLowestPoint(t) + 5;
-      t.findChildByName("embed_info_region")?.setParamFlag?.(0, false);
-      let childByName = t.findChildByName("embed_info_region");
+    let embedInfo = this.find("embed_info");
+    let embedInfoText = this.find("embed_info_txt");
+    if (embedInfo != null && embedInfoText != null) {
+      embedInfoText.height = embedInfoText.textHeight + 5;
+      NavigatorUtil.moveChildrenToColumn(embedInfo, ["embed_info_txt", "embed_src_txt"], embedInfoText.y, 2);
+      embedInfo.height = NavigatorUtil.getLowestPoint(embedInfo) + 5;
+      embedInfo.findChildByName("embed_info_region")?.setParamFlag?.(0, false);
+      let childByName = embedInfo.findChildByName("embed_info_region");
       if (childByName != null) {
         childByName.procedure = this.onEmbedInfo;
       }
     }
     if (this._navigator.sessionData.isPerkAllowed(PerkEnum.NAVIGATOR_ROOM_THUMBNAIL_CAMERA)) {
-      let a = this.find("add_thumbnail_region");
-      a.visible = this._navigator.data.canEditRoomSettings;
+      let addThumbnailRegion = this.find("add_thumbnail_region");
+      addThumbnailRegion.visible = this._navigator.data.canEditRoomSettings;
       if (this._navigator.data.canEditRoomSettings) {
-        this.addMouseClickListener(a, this.onAddRoomThumbnail);
+        this.addMouseClickListener(addThumbnailRegion, this.onAddRoomThumbnail);
       }
       let childByName = this._window.findChildByName("thumbnail_image");
       if (childByName != null && this._navigator.data.enteredGuestRoom != null) {
-        let o = "";
+        let thumbnailUri = "";
         if (this._navigator.data.enteredGuestRoom.officialRoomPicRef != null) {
           if (this._navigator.getBoolean("new.navigator.official.room.thumbnails.in.amazon")) {
-            o = `${this._navigator.getProperty("navigator.thumbnail.url_base")}${this._navigator.data.enteredGuestRoom.flatId}.png`;
+            thumbnailUri = `${this._navigator.getProperty("navigator.thumbnail.url_base")}${this._navigator.data.enteredGuestRoom.flatId}.png`;
           } else {
-            o = `${this._navigator.getProperty("image.library.url")}${this._navigator.data.enteredGuestRoom.officialRoomPicRef}`;
+            thumbnailUri = `${this._navigator.getProperty("image.library.url")}${this._navigator.data.enteredGuestRoom.officialRoomPicRef}`;
           }
         } else {
-          o = `${this._navigator.getProperty("navigator.thumbnail.url_base")}${this._navigator.data.enteredGuestRoom.flatId}.png`;
+          thumbnailUri = `${this._navigator.getProperty("navigator.thumbnail.url_base")}${this._navigator.data.enteredGuestRoom.flatId}.png`;
         }
-        childByName.assetUri = o;
+        childByName.assetUri = thumbnailUri;
       }
     } else this.find("thumbnail_container").visible = false;
   }
-  setupLabelAndValue(e, t, r) {
-    let a = this.find(e);
-    let childByName = a?.findChildByName(t);
-    if (!(a == null || childByName == null)) {
+  setupLabelAndValue(containerName, captionName, valueName) {
+    let container = this.find(containerName);
+    let childByName = container?.findChildByName(captionName);
+    if (!(container == null || childByName == null)) {
       childByName.width = childByName.textWidth;
-      NavigatorUtil.moveChildrenToRow(a, [t, r], childByName.x, childByName.y, 3);
+      NavigatorUtil.moveChildrenToRow(container, [captionName, valueName], childByName.x, childByName.y, 3);
     }
   }
   addMouseClickListener(windowModel, callback) {
     windowModel?.addEventListener(WindowMouseEvent.CLICK, callback);
   }
-  find(e) {
-    let childByName = this._window?.findChildByName(e) ?? null;
-    if (childByName == null) throw new Error(`Window element with name: ${e} cannot be found!`);
+  find(name) {
+    let childByName = this._window?.findChildByName(name) ?? null;
+    if (childByName == null) throw new Error(`Window element with name: ${name} cannot be found!`);
     return childByName;
   }
-  onAddFavouriteClick = __name((e) => {
+  onAddFavouriteClick = __name((event) => {
     if (this._navigator?.data.enteredGuestRoom != null) {
       if (this._navigator.data.isFavouritesFull()) {
         new NavigatorSimpleAlertView(
@@ -360,13 +364,13 @@ var RoomInfoViewCtrl = class {
       this._navigator.send(new AddFavouriteRoomMessageComposer(this._navigator.data.enteredGuestRoom.flatId));
     }
   }, "onAddFavouriteClick");
-  onRemoveFavouriteClick = __name((e) => {
+  onRemoveFavouriteClick = __name((event) => {
     if (this._navigator?.data.enteredGuestRoom != null) {
       this._navigator.trackGoogle("roomInfo", "removeFavourite");
       this._navigator.send(new DeleteFavouriteRoomMessageComposer(this._navigator.data.enteredGuestRoom.flatId));
     }
   }, "onRemoveFavouriteClick");
-  onRoomSettingsClick = __name((e) => {
+  onRoomSettingsClick = __name((event) => {
     let enteredGuestRoom = this._navigator?.data.enteredGuestRoom ?? null;
     if (enteredGuestRoom != null) {
       this._navigator?.trackGoogle("roomInfo", "editRoomSettings");
@@ -374,7 +378,7 @@ var RoomInfoViewCtrl = class {
       this.close();
     }
   }, "onRoomSettingsClick");
-  onRoomFilterButtonClick = __name((e) => {
+  onRoomFilterButtonClick = __name((event) => {
     let enteredGuestRoom = this._navigator?.data.enteredGuestRoom ?? null;
     if (enteredGuestRoom != null) {
       this._navigator?.trackGoogle("roomInfo", "editRoomFilter");
@@ -382,32 +386,32 @@ var RoomInfoViewCtrl = class {
       this.close();
     }
   }, "onRoomFilterButtonClick");
-  onFloorPlanEditorButtonClick = __name((e) => {
+  onFloorPlanEditorButtonClick = __name((event) => {
     this._navigator?.trackGoogle("roomInfo", "floorPlanEditor");
     this._navigator?.windowManager.displayFloorPlanEditor();
     this.close();
   }, "onFloorPlanEditorButtonClick");
-  onMuteAllClick = __name((e) => {
+  onMuteAllClick = __name((event) => {
     this._navigator?.send(new MuteAllInRoomComposer());
   }, "onMuteAllClick");
-  onMakeHomeClick = __name((e) => {
+  onMakeHomeClick = __name((event) => {
     let enteredGuestRoom = this._navigator?.data.enteredGuestRoom ?? null;
     if (enteredGuestRoom != null) {
       this._navigator?.trackGoogle("roomInfo", "makeHome");
       this._navigator?.send(new UpdateHomeRoomMessageComposer(enteredGuestRoom.flatId));
     }
   }, "onMakeHomeClick");
-  onCloseButtonClick = __name((e) => {
+  onCloseButtonClick = __name((event) => {
     this.hideInfo();
   }, "onCloseButtonClick");
-  onRemoveRights = __name((e) => {
+  onRemoveRights = __name((event) => {
     let enteredGuestRoomData = this._navigator?.enteredGuestRoomData ?? null;
     if (enteredGuestRoomData != null) {
       this._navigator?.removeRoomRights(enteredGuestRoomData.flatId);
       this.find("remove_rights_region").visible = false;
     }
   }, "onRemoveRights");
-  onStaffPick = __name((e) => {
+  onStaffPick = __name((event) => {
     if (this._navigator?.data.enteredGuestRoom != null) {
       this.refreshStaffPick(true);
       this._navigator.send(
@@ -418,7 +422,7 @@ var RoomInfoViewCtrl = class {
       );
     }
   }, "onStaffPick");
-  onRoomReport = __name((e) => {
+  onRoomReport = __name((event) => {
     let enteredGuestRoom = this._navigator?.data.enteredGuestRoom ?? null;
     if (enteredGuestRoom != null) {
       this._navigator?.trackGoogle("roomInfo", "reportRoom");
@@ -430,21 +434,21 @@ var RoomInfoViewCtrl = class {
       this.close();
     }
   }, "onRoomReport");
-  onEmbedSrcClick = __name((e) => {
-    let t = this.find("embed_src_txt");
-    if (t != null) {
-      t.setSelection(0, t.text.length);
+  onEmbedSrcClick = __name((event) => {
+    let embedSrcText = this.find("embed_src_txt");
+    if (embedSrcText != null) {
+      embedSrcText.setSelection(0, embedSrcText.text.length);
       this._navigator?.trackGoogle("roomInfo", "embedSrc");
     }
   }, "onEmbedSrcClick");
-  onAddRoomThumbnail = __name((e) => {
+  onAddRoomThumbnail = __name((event) => {
     let habboNavigator = this.habboNavigator;
     let enteredGuestRoom = this._navigator?.data.enteredGuestRoom ?? null;
     if (habboNavigator == null || enteredGuestRoom == null) return;
     habboNavigator.windowManager.context?.createLinkEvent("roomThumbnailCamera/open");
     this.close();
-    let a = `${habboNavigator.getProperty("navigator.thumbnail.url_base")}${enteredGuestRoom.flatId}.png`;
-    habboNavigator.windowManager.resourceManager?.removeAsset(a);
+    let thumbnailAsset = `${habboNavigator.getProperty("navigator.thumbnail.url_base")}${enteredGuestRoom.flatId}.png`;
+    habboNavigator.windowManager.resourceManager?.removeAsset(thumbnailAsset);
     habboNavigator.trackGoogle("roomInfo", "addThumbnail");
   }, "onAddRoomThumbnail");
   hideInfo() {
@@ -452,27 +456,27 @@ var RoomInfoViewCtrl = class {
     this._visible = false;
   }
   getEmbedData() {
-    let e = "";
-    let t = "";
+    let roomType = "";
+    let roomId = "";
     if (this._navigator?.data.enteredGuestRoom != null) {
-      e = "private";
-      t = `${this._navigator.data.enteredGuestRoom.flatId}`;
+      roomType = "private";
+      roomId = `${this._navigator.data.enteredGuestRoom.flatId}`;
     }
     let property = this._navigator?.getProperty("user.hash") ?? "";
-    this._navigator?.registerParameter("navigator.embed.src", "roomType", e);
+    this._navigator?.registerParameter("navigator.embed.src", "roomType", roomType);
     this._navigator?.registerParameter("navigator.embed.src", "embedCode", property);
-    this._navigator?.registerParameter("navigator.embed.src", "roomId", t);
+    this._navigator?.registerParameter("navigator.embed.src", "roomId", roomId);
     return this._navigator?.getText("navigator.embed.src") ?? "";
   }
-  onEmbedInfo = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onEmbedInfo = __name((event, t) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this._embedExpanded = !this._embedExpanded;
       this.refresh();
     }
   }, "onEmbedInfo");
-  onOwnerName = __name((e, t) => {
-    ExtendedProfileIcon.onEntry(e, t);
-    !(e.type !== WindowMouseEvent.CLICK || this._navigator?.data.enteredGuestRoom == null) &&
+  onOwnerName = __name((event, t) => {
+    ExtendedProfileIcon.onEntry(event, t);
+    !(event.type !== WindowMouseEvent.CLICK || this._navigator?.data.enteredGuestRoom == null) &&
       (this._navigator.trackGoogle("roomInfo", "extendedProfile"),
       this._navigator.trackGoogle("extendedProfile", "navigator_roomInfo"),
       this._navigator.send(new GetExtendedProfileMessageComposer(this._navigator.data.enteredGuestRoom.ownerId)));

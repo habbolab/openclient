@@ -28,14 +28,14 @@ var SearchContextHistoryManager = class {
     return this._browsingOffset > 0 && this._searchContextHistory.length > 0;
   }
   toString() {
-    let e = "history: [";
+    let text = "history: [";
     for (let i = 0; i < this._searchContextHistory.length; i++) {
-      e += this._searchContextHistory[i].toString();
+      text += this._searchContextHistory[i].toString();
       if (i < this._searchContextHistory.length - 1) {
-        e += ",";
+        text += ",";
       }
     }
-    e += `] browsing offset: ${this._browsingOffset}`;
-    return e;
+    text += `] browsing offset: ${this._browsingOffset}`;
+    return text;
   }
 };

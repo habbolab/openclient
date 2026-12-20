@@ -37,26 +37,26 @@ var WindowContext = class WindowContext {
   _configuration;
   stageResizedHandler = __name((...e) => {
     if (this._desktopWindow === null || this._desktopWindow.disposed || this._rootDisplayObject === null) return;
-    let t;
-    let r;
+    let width;
+    let height;
     if (this._rootDisplayObject instanceof Stage) {
-      t = this._rootDisplayObject.stageWidth;
-      r = this._rootDisplayObject.stageHeight;
+      width = this._rootDisplayObject.stageWidth;
+      height = this._rootDisplayObject.stageHeight;
     } else {
-      t = this._rootDisplayObject.width;
-      r = this._rootDisplayObject.height;
+      width = this._rootDisplayObject.width;
+      height = this._rootDisplayObject.height;
     }
-    if (t >= 10 && r >= 10) {
-      if (this._desktopWindow.width === t && this._desktopWindow.height === r) return;
-      this._desktopWindow.limits.maxWidth = t;
-      this._desktopWindow.limits.maxHeight = r;
-      this._desktopWindow.setRectangle(this._desktopWindow.x, this._desktopWindow.y, t, r);
+    if (width >= 10 && height >= 10) {
+      if (this._desktopWindow.width === width && this._desktopWindow.height === height) return;
+      this._desktopWindow.limits.maxWidth = width;
+      this._desktopWindow.limits.maxHeight = height;
+      this._desktopWindow.setRectangle(this._desktopWindow.x, this._desktopWindow.y, width, height);
     }
   }, "stageResizedHandler");
   static get inputMode() {
     return WindowContext.inputModeFlag;
   }
-  static set inputMode(e) {
+  static set inputMode(mode) {
     switch (
       (WindowContext.inputEventQueue !== null &&
         isDisposableObject(WindowContext.inputEventQueue) &&
@@ -64,7 +64,7 @@ var WindowContext = class WindowContext {
       WindowContext.inputEventProcessor !== null &&
         isDisposableObject(WindowContext.inputEventProcessor) &&
         WindowContext.inputEventProcessor.dispose(),
-      e)
+      mode)
     ) {
       case WindowContext.INPUT_MODE_MOUSE:
         WindowContext.inputEventQueue = new MouseEventQueue(WindowContext._displayStage);
@@ -81,7 +81,7 @@ var WindowContext = class WindowContext {
         } catch {}
         break;
       default:
-        throw ((WindowContext.inputMode = WindowContext.INPUT_MODE_MOUSE), new Error(`Unknown input mode ${e}`));
+        throw ((WindowContext.inputMode = WindowContext.INPUT_MODE_MOUSE), new Error(`Unknown input mode ${mode}`));
     }
   }
   get disposed() {
@@ -96,7 +96,7 @@ var WindowContext = class WindowContext {
     localization,
     configuration,
     rootDisplayObject,
-    f,
+    rectangle,
     linkEventTrackers,
   ) {
     this._name = name;
@@ -121,7 +121,7 @@ var WindowContext = class WindowContext {
       }
     }
     Classes.init();
-    let b = f ?? new FlashRectangle(0, 0, 800, 600);
+    let desktopRectangle = rectangle ?? new FlashRectangle(0, 0, 800, 600);
     this._desktopWindow = new DesktopController();
     this._desktopWindow.constructWindow(
       `_CONTEXT_DESKTOP_${this._name}`,
@@ -129,7 +129,7 @@ var WindowContext = class WindowContext {
       0,
       0,
       this,
-      b,
+      desktopRectangle,
       null,
       null,
       null,
@@ -137,8 +137,8 @@ var WindowContext = class WindowContext {
       0,
       "",
     );
-    this._desktopWindow.limits.maxWidth = b.width;
-    this._desktopWindow.limits.maxHeight = b.height;
+    this._desktopWindow.limits.maxWidth = desktopRectangle.width;
+    this._desktopWindow.limits.maxHeight = desktopRectangle.height;
     this._rootDisplayObject.addChild(this._desktopWindow.getDisplayObject());
     this._rootDisplayObject.doubleClickEnabled = true;
     this._rootDisplayObject.addEventListener(FlashEvent.RESIZE, this.stageResizedHandler);
@@ -229,42 +229,68 @@ var WindowContext = class WindowContext {
     if (this._desktopWindow === null) throw new Error("Desktop window is not available.");
     return this._desktopWindow;
   }
-  findWindowByName(e) {
-    return this._desktopWindow?.findChildByName(e) ?? null;
+  findWindowByName(name) {
+    return this._desktopWindow?.findChildByName(name) ?? null;
   }
-  findWindowByTag(e) {
-    return this._desktopWindow?.findChildByTag(e) ?? null;
+  findWindowByTag(tag) {
+    return this._desktopWindow?.findChildByTag(tag) ?? null;
   }
-  groupChildrenWithTag(e, t, r = 0) {
-    return this._desktopWindow === null ? 0 : this._desktopWindow.groupChildrenWithTag(e, t, r);
+  groupChildrenWithTag(tag, windows, depth = 0) {
+    return this._desktopWindow === null ? 0 : this._desktopWindow.groupChildrenWithTag(tag, windows, depth);
   }
-  registerLocalizationListener(e, windowModel) {
-    this._localization?.registerListener(e, windowModel);
+  registerLocalizationListener(key, windowModel) {
+    this._localization?.registerListener(key, windowModel);
   }
-  removeLocalizationListener(e, windowModel) {
-    this._localization?.removeListener(e, windowModel);
+  removeLocalizationListener(key, windowModel) {
+    this._localization?.removeListener(key, windowModel);
   }
-  create(e, t, r, a, s, o, callback, windowModel, f, l = null, b = "", _ = null) {
-    t ??= "";
-    let windowClassByType = Classes.getWindowClassByType(r);
+  create(
+    name,
+    caption,
+    type,
+    style,
+    param,
+    rectangle,
+    callback,
+    windowModel,
+    id,
+    properties = null,
+    dynamicStyle = "",
+    tags = null,
+  ) {
+    caption ??= "";
+    let windowClassByType = Classes.getWindowClassByType(type);
     if (windowClassByType === null) {
       this.handleError(
         WindowContext.ERROR_UNKNOWN_WINDOW_TYPE,
-        new Error(`Failed to solve implementation for window "${e}"!`),
+        new Error(`Failed to solve implementation for window "${name}"!`),
       );
       return null;
     }
-    let p = windowModel;
-    if (p === null && (s & WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT) !== 0) {
-      p = this._substituteParent;
+    let parentWindow = windowModel;
+    if (parentWindow === null && (param & WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT) !== 0) {
+      parentWindow = this._substituteParent;
     }
-    let m = windowClassByType;
-    let v = new m();
-    v.constructWindow(e, r, a, s, this, o, p ?? this.getDesktopWindow(), callback, l, _, f, b);
-    if (t.length > 0) {
-      v.caption = t;
+    let windowClass = windowClassByType;
+    let createdWindow = new windowClass();
+    createdWindow.constructWindow(
+      name,
+      type,
+      style,
+      param,
+      this,
+      rectangle,
+      parentWindow ?? this.getDesktopWindow(),
+      callback,
+      properties,
+      tags,
+      id,
+      dynamicStyle,
+    );
+    if (caption.length > 0) {
+      createdWindow.caption = caption;
     }
-    return v;
+    return createdWindow;
   }
   destroy(windowModel) {
     if (windowModel === this._desktopWindow) {
@@ -275,9 +301,9 @@ var WindowContext = class WindowContext {
     }
     return true;
   }
-  invalidate(windowModel, t, r) {
+  invalidate(windowModel, region, redrawFlag) {
     if (!this.disposed && WindowContext._renderer !== null) {
-      WindowContext._renderer.addToRenderQueue(windowModel, t, r);
+      WindowContext._renderer.addToRenderQueue(windowModel, region, redrawFlag);
     }
   }
   update(e) {

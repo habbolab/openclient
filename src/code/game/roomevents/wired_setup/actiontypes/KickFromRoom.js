@@ -17,8 +17,8 @@ var KickFromRoom = class extends DefaultActionType {
   }
   validate() {
     if (this._messageTextInput.text.length > 100) {
-      let t = "wiredfurni.chatmsgtoolong";
-      return this.roomEvents.localization.getLocalization(t, t);
+      let localizationKey = "wiredfurni.chatmsgtoolong";
+      return this.roomEvents.localization.getLocalization(localizationKey, localizationKey);
     }
     return null;
   }

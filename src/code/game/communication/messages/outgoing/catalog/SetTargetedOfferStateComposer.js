@@ -3,9 +3,9 @@ var SetTargetedOfferStateComposer = class {
     __name(this, "SetTargetedOfferStateComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(offerId, state) {
+    this._data.push(offerId);
+    this._data.push(state);
   }
   getMessageArray() {
     return this._data ?? [];

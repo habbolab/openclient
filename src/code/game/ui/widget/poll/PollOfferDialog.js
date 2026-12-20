@@ -1,6 +1,6 @@
 var PollOfferDialog = class PollOfferDialog {
-  constructor(e, t, r, widget) {
-    this._id = e;
+  constructor(pollId, headline, summary, widget) {
+    this._id = pollId;
     this._widget = widget;
     let assetByName = this._widget?.assets?.getAssetByName("poll_offer");
     if (
@@ -13,21 +13,21 @@ var PollOfferDialog = class PollOfferDialog {
     this._window.findChildByName("poll_offer_button_cancel")?.addEventListener(WindowMouseEvent.CLICK, this.onCancel);
     this._window.findChildByName("poll_offer_button_later")?.addEventListener(WindowMouseEvent.CLICK, this.onLater);
     this._window.findChildByName("header_button_close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
-    let l;
+    let wrapper;
     let childByName = this._window.findChildByName("poll_offer_headline");
     if (childByName != null) {
-      childByName.text = t;
-      l = this._window.findChildByName("poll_offer_headline_wrapper");
-      if (l != null) {
-        this._window.height += l.scrollableRegion.height - l.visibleRegion.height;
+      childByName.text = headline;
+      wrapper = this._window.findChildByName("poll_offer_headline_wrapper");
+      if (wrapper != null) {
+        this._window.height += wrapper.scrollableRegion.height - wrapper.visibleRegion.height;
       }
     }
     let childByName2 = this._window.findChildByName("poll_offer_summary");
     if (childByName2 != null) {
-      childByName2.text = r;
-      l = this._window.findChildByName("poll_offer_summary_wrapper");
-      if (l != null) {
-        this._window.height += l.scrollableRegion.height - l.visibleRegion.height;
+      childByName2.text = summary;
+      wrapper = this._window.findChildByName("poll_offer_summary_wrapper");
+      if (wrapper != null) {
+        this._window.height += wrapper.scrollableRegion.height - wrapper.visibleRegion.height;
       }
     }
   }
@@ -55,7 +55,7 @@ var PollOfferDialog = class PollOfferDialog {
       this._widget = null;
     }
   }
-  onOk = __name((e) => {
+  onOk = __name((event) => {
     if (this._state === PollOfferDialog.UNKNOWN) {
       this._state = PollOfferDialog.OK;
       this._widget?.messageListener?.processWidgetMessage(
@@ -63,7 +63,7 @@ var PollOfferDialog = class PollOfferDialog {
       );
     }
   }, "onOk");
-  onCancel = __name((e) => {
+  onCancel = __name((event) => {
     if (this._state === PollOfferDialog.UNKNOWN) {
       this._state = PollOfferDialog.CANCEL;
       this._widget?.messageListener?.processWidgetMessage(
@@ -72,13 +72,13 @@ var PollOfferDialog = class PollOfferDialog {
       this._widget?.pollCancelled(this._id);
     }
   }, "onCancel");
-  onLater = __name((e) => {
+  onLater = __name((event) => {
     if (this._state === PollOfferDialog.UNKNOWN) {
       this._state = PollOfferDialog.CANCEL;
       this._widget?.pollCancelled(this._id);
     }
   }, "onLater");
-  onClose = __name((e) => {
+  onClose = __name((event) => {
     if (this._state === PollOfferDialog.UNKNOWN) {
       this._state = PollOfferDialog.CANCEL;
       this._widget?.messageListener?.processWidgetMessage(

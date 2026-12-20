@@ -22,7 +22,7 @@ var BotSkillConfigurationViewBase = class {
   get disposed() {
     return this._widget == null;
   }
-  open(botId, t = null) {
+  open(botId, position = null) {
     this._botId = botId;
     let connection = this._widget?.handler?.container?.connection ?? null;
     if (connection != null && this._botCommandConfigurationEvent == null) {
@@ -34,10 +34,10 @@ var BotSkillConfigurationViewBase = class {
       let content = this._widget.assets.getAssetByName(this.windowAssetName)?.content;
       this._window = content != null ? this._widget.windowManager.buildFromXML(content, 1) : null;
     }
-    if (t != null && this._window != null) {
+    if (position != null && this._window != null) {
       let rectangle = this._window.rectangle;
-      this._window.x = t.x - rectangle.width / 2;
-      this._window.y = t.y - rectangle.height;
+      this._window.x = position.x - rectangle.width / 2;
+      this._window.y = position.y - rectangle.height;
     }
     this.fitToScreen();
     if (this._window != null) {
@@ -49,7 +49,7 @@ var BotSkillConfigurationViewBase = class {
     this._window?.dispose();
     this._window = null;
   }
-  parseConfiguration(e) {}
+  parseConfiguration(configuration) {}
   deactivateInputs() {}
   get windowAssetName() {
     return "";
@@ -57,8 +57,8 @@ var BotSkillConfigurationViewBase = class {
   get skillType() {
     return -1;
   }
-  onBotCommandConfigurationEvent = __name((e) => {
-    let parser = e.getParser();
+  onBotCommandConfigurationEvent = __name((event) => {
+    let parser = event.getParser();
     if (parser.botId === this._botId && parser.commandId === this.skillType) {
       this.parseConfiguration(parser.data);
     }

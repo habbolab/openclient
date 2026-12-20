@@ -1,6 +1,6 @@
 var RoomWidgetPetCommandMessage = class extends RoomWidgetMessage {
-  constructor(t, petId, value = null) {
-    super(t);
+  constructor(type, petId, value = null) {
+    super(type);
     this.petId = petId;
     this.value = value;
   }

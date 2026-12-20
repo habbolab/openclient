@@ -32,8 +32,8 @@ var VariableFxRendererType = class {
   static NUMERICAL_PROGRESS_ID = 101;
   static NUMBER_RECOLORABLE_ID = 200;
   static NUMBER_BAKED_COLORS_ID = 201;
-  static resolveId(e) {
-    switch (e) {
+  static resolveId(rendererType) {
+    switch (rendererType) {
       case this.CLASSIC_PROGRESS:
         return this.CLASSIC_PROGRESS_ID;
       case this.CLASSIC_MINI_PROGRESS:
@@ -68,8 +68,8 @@ var VariableFxRendererType = class {
         return -1;
     }
   }
-  static resolveById(e) {
-    switch (e) {
+  static resolveById(rendererId) {
+    switch (rendererId) {
       case this.CLASSIC_PROGRESS_ID:
         return this.CLASSIC_PROGRESS;
       case this.CLASSIC_MINI_PROGRESS_ID:

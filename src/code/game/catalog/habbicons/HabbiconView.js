@@ -64,10 +64,10 @@ var HabbiconView = class HabbiconView {
     );
     this._popupController = new HabbiconPopupController(
       this._window,
-      (e, t) => this.onPopupActionClicked(e, t),
+      (habbiconTileView, popupMode) => this.onPopupActionClicked(habbiconTileView, popupMode),
       (event) => this.handlePopupBuyClicked(event),
       () => this.onPopupHidden(),
-      (e) => this.isPointInsideAnyTile(e),
+      (point) => this.isPointInsideAnyTile(point),
       this._controller.configuration,
       this._controller.localizationManager,
     );
@@ -88,14 +88,14 @@ var HabbiconView = class HabbiconView {
       this._controller.removeEventListener(HabbiconControllerEvent.SHOP_DATA_UPDATED, this._rdce53354f5b907);
     }
   }
-  _rdce53354f5b907 = __name((e) => {
-    if (e.habbiconId > 0) {
-      this.refreshChangedHabbicon(e.habbiconId, e.collectionId, this.shouldAnimateProgress());
+  _rdce53354f5b907 = __name((event) => {
+    if (event.habbiconId > 0) {
+      this.refreshChangedHabbicon(event.habbiconId, event.collectionId, this.shouldAnimateProgress());
       return;
     }
     if (
-      e.type === HabbiconControllerEvent.OWNED_HABBICONS_UPDATED ||
-      e.type === HabbiconControllerEvent.SHOP_DATA_UPDATED
+      event.type === HabbiconControllerEvent.OWNED_HABBICONS_UPDATED ||
+      event.type === HabbiconControllerEvent.SHOP_DATA_UPDATED
     ) {
       if (this._albumModel == null || this._albumModel.sets.length === 0) {
         this.refreshWholeAlbum(true);
@@ -104,57 +104,62 @@ var HabbiconView = class HabbiconView {
       }
     }
   }, "_rdce53354f5b907");
-  rebuildAlbum(e) {
-    let t = e && this._selectedSet != null ? this._selectedSet.collectionId : 0;
+  rebuildAlbum(keepSelection) {
+    let selectedCollectionId = keepSelection && this._selectedSet != null ? this._selectedSet.collectionId : 0;
     this._albumModel = this.buildAlbumFromController();
-    this._selectedSet = t > 0 ? this._albumModel.findSetByCollectionId(t) : null;
+    this._selectedSet = selectedCollectionId > 0 ? this._albumModel.findSetByCollectionId(selectedCollectionId) : null;
     if (this._selectedSet == null && this._albumModel.sets.length > 0) {
       this._selectedSet = this._albumModel.sets[0];
     }
   }
-  refreshWholeAlbum(e) {
+  refreshWholeAlbum(keepSelection) {
     this.hidePopupAndClearActiveTile();
-    this.rebuildAlbum(e);
+    this.rebuildAlbum(keepSelection);
     this._headerView.refresh(this._albumModel.stats, false);
     this._setRailView.setSets(this._albumModel.sets);
     this._setRailView.setActiveSet(this._selectedSet);
     this.refreshActiveTabContent();
   }
-  refreshChangedHabbicon(e, t, r) {
-    let a = r && this._activeTabMode === HabbiconTabMode.ALL_SETS;
-    let s =
+  refreshChangedHabbicon(habbiconId, collectionId, animate) {
+    let animateSetProgress = animate && this._activeTabMode === HabbiconTabMode.ALL_SETS;
+    let hasActiveTileItem =
       this._popupController.visible &&
       this._popupController.activeTile != null &&
       this._popupController.activeTile.item != null;
-    let o = s ? this._popupController.activeTile.item.habbiconId : 0;
-    let d = this.buildAlbumFromController();
-    let entryByHabbiconId = d.findEntryByHabbiconId(e);
-    let f = t > 0 ? d.findSetByCollectionId(t) : null;
-    if (f == null && entryByHabbiconId != null) {
-      f = d.findSetByCollectionId(entryByHabbiconId.collectionId);
+    let activeHabbiconId = hasActiveTileItem ? this._popupController.activeTile.item.habbiconId : 0;
+    let newAlbumModel = this.buildAlbumFromController();
+    let entryByHabbiconId = newAlbumModel.findEntryByHabbiconId(habbiconId);
+    let newSetModel = collectionId > 0 ? newAlbumModel.findSetByCollectionId(collectionId) : null;
+    if (newSetModel == null && entryByHabbiconId != null) {
+      newSetModel = newAlbumModel.findSetByCollectionId(entryByHabbiconId.collectionId);
     }
-    if (this._albumModel == null || f == null) {
+    if (this._albumModel == null || newSetModel == null) {
       this.refreshWholeAlbum(true);
       return;
     }
-    let setByCollectionId = this._albumModel.findSetByCollectionId(f.collectionId);
+    let setByCollectionId = this._albumModel.findSetByCollectionId(newSetModel.collectionId);
     if (setByCollectionId == null) {
       this.refreshWholeAlbum(true);
       return;
     }
-    this._albumModel.stats = d.stats;
-    this._albumModel._roomVariablesList = d._roomVariablesList;
-    this._albumModel.favouriteGroups = d.favouriteGroups;
-    this.copySetState(setByCollectionId, f);
-    let b = setByCollectionId;
-    this._headerView.refresh(this._albumModel.stats, r);
+    this._albumModel.stats = newAlbumModel.stats;
+    this._albumModel._roomVariablesList = newAlbumModel._roomVariablesList;
+    this._albumModel.favouriteGroups = newAlbumModel.favouriteGroups;
+    this.copySetState(setByCollectionId, newSetModel);
+    let updatedSetModel = setByCollectionId;
+    this._headerView.refresh(this._albumModel.stats, animate);
     this._setRailView.setActiveSet(this._selectedSet);
-    if (b != null) {
-      this._setRailView.refreshSet(b, a);
+    if (updatedSetModel != null) {
+      this._setRailView.refreshSet(updatedSetModel, animateSetProgress);
     }
     if (this._activeTabMode === HabbiconTabMode.ALL_SETS) {
-      this.refreshActiveSetChange(b, entryByHabbiconId, a);
-      if (s && o === e && this._popupController.activeTile != null && this._popupController.activeTile.item != null) {
+      this.refreshActiveSetChange(updatedSetModel, entryByHabbiconId, animateSetProgress);
+      if (
+        hasActiveTileItem &&
+        activeHabbiconId === habbiconId &&
+        this._popupController.activeTile != null &&
+        this._popupController.activeTile.item != null
+      ) {
         this._popupController.showForTile(this._popupController.activeTile);
       }
       return;
@@ -162,94 +167,95 @@ var HabbiconView = class HabbiconView {
     this.hidePopupAndClearActiveTile();
     this.refreshActiveTabContent();
   }
-  refreshProgressFromController(e) {
-    let t = this.buildAlbumFromController();
-    let r = e && this._activeTabMode === HabbiconTabMode.ALL_SETS;
-    if (t.sets.length !== 0) {
-      if (this.albumStatsChanged(this._albumModel.stats, t.stats)) {
-        this._albumModel.stats = t.stats;
-        this._headerView.refresh(this._albumModel.stats, e);
+  refreshProgressFromController(animate) {
+    let newAlbumModel = this.buildAlbumFromController();
+    let animateSetProgress = animate && this._activeTabMode === HabbiconTabMode.ALL_SETS;
+    if (newAlbumModel.sets.length !== 0) {
+      if (this.albumStatsChanged(this._albumModel.stats, newAlbumModel.stats)) {
+        this._albumModel.stats = newAlbumModel.stats;
+        this._headerView.refresh(this._albumModel.stats, animate);
       } else {
-        this._albumModel.stats = t.stats;
+        this._albumModel.stats = newAlbumModel.stats;
       }
-      this._albumModel._roomVariablesList = t._roomVariablesList;
-      this._albumModel.favouriteGroups = t.favouriteGroups;
-      for (let a of t.sets) {
-        let setByCollectionId = this._albumModel.findSetByCollectionId(a.collectionId);
+      this._albumModel._roomVariablesList = newAlbumModel._roomVariablesList;
+      this._albumModel.favouriteGroups = newAlbumModel.favouriteGroups;
+      for (let newSetModel of newAlbumModel.sets) {
+        let setByCollectionId = this._albumModel.findSetByCollectionId(newSetModel.collectionId);
         if (setByCollectionId == null) continue;
-        let o = setByCollectionId.completed !== a.completed || setByCollectionId.total !== a.total;
-        let d = this.setRewardPanelChanged(setByCollectionId, a);
-        this.copySetState(setByCollectionId, a);
-        if (o) {
-          this._setRailView.refreshSet(setByCollectionId, r);
+        let progressChanged =
+          setByCollectionId.completed !== newSetModel.completed || setByCollectionId.total !== newSetModel.total;
+        let rewardPanelChanged = this.setRewardPanelChanged(setByCollectionId, newSetModel);
+        this.copySetState(setByCollectionId, newSetModel);
+        if (progressChanged) {
+          this._setRailView.refreshSet(setByCollectionId, animateSetProgress);
           if (this._selectedSet != null && this._selectedSet.collectionId === setByCollectionId.collectionId) {
-            this._setPageView.refreshProgress(this._selectedSet, r);
+            this._setPageView.refreshProgress(this._selectedSet, animateSetProgress);
           }
         }
         if (
-          (o || d) &&
+          (progressChanged || rewardPanelChanged) &&
           this._selectedSet != null &&
           this._selectedSet.collectionId === setByCollectionId.collectionId
         ) {
-          this._setPageView.refreshReward(this._selectedSet, r);
+          this._setPageView.refreshReward(this._selectedSet, animateSetProgress);
         }
       }
     }
   }
-  albumStatsChanged(e, t) {
+  albumStatsChanged(oldStats, newStats) {
     return (
-      e == null ||
-      t == null ||
-      e.ownedHabbicons !== t.ownedHabbicons ||
-      e.completedSets !== t.completedSets ||
-      e.collected !== t.collected ||
-      e.total !== t.total
+      oldStats == null ||
+      newStats == null ||
+      oldStats.ownedHabbicons !== newStats.ownedHabbicons ||
+      oldStats.completedSets !== newStats.completedSets ||
+      oldStats.collected !== newStats.collected ||
+      oldStats.total !== newStats.total
     );
   }
-  setRewardPanelChanged(e, t) {
+  setRewardPanelChanged(currentSetModel, newSetModel) {
     return (
-      e == null ||
-      t == null ||
-      e.canBuy !== t.canBuy ||
-      e.priceCredits !== t.priceCredits ||
-      e.priceActivityPoints !== t.priceActivityPoints ||
-      e.activityPointType !== t.activityPointType ||
-      this.rewardHabbiconChanged(e.rewardHabbicon, t.rewardHabbicon)
+      currentSetModel == null ||
+      newSetModel == null ||
+      currentSetModel.canBuy !== newSetModel.canBuy ||
+      currentSetModel.priceCredits !== newSetModel.priceCredits ||
+      currentSetModel.priceActivityPoints !== newSetModel.priceActivityPoints ||
+      currentSetModel.activityPointType !== newSetModel.activityPointType ||
+      this.rewardHabbiconChanged(currentSetModel.rewardHabbicon, newSetModel.rewardHabbicon)
     );
   }
-  rewardHabbiconChanged(e, t) {
-    return e == null || t == null
-      ? e !== t
-      : e.habbiconId !== t.habbiconId ||
-          e.state !== t.state ||
-          e.owned !== t.owned ||
-          e.favorite !== t.favorite ||
-          e.claimable !== t.claimable;
+  rewardHabbiconChanged(currentReward, newReward) {
+    return currentReward == null || newReward == null
+      ? currentReward !== newReward
+      : currentReward.habbiconId !== newReward.habbiconId ||
+          currentReward.state !== newReward.state ||
+          currentReward.owned !== newReward.owned ||
+          currentReward.favorite !== newReward.favorite ||
+          currentReward.claimable !== newReward.claimable;
   }
-  copySetState(e, t) {
-    e.id = t.id;
-    e.collectionId = t.collectionId;
-    e.name = t.name;
-    e.title = t.title;
-    e.description = t.description;
-    e.collectionImage = t.collectionImage;
-    e.habbicons = t.habbicons;
-    e.rewardHabbicon = t.rewardHabbicon;
-    e.completed = t.completed;
-    e.total = t.total;
-    e.priceCredits = t.priceCredits;
-    e.priceActivityPoints = t.priceActivityPoints;
-    e.activityPointType = t.activityPointType;
-    e.canBuy = t.canBuy;
+  copySetState(targetSetModel, sourceSetModel) {
+    targetSetModel.id = sourceSetModel.id;
+    targetSetModel.collectionId = sourceSetModel.collectionId;
+    targetSetModel.name = sourceSetModel.name;
+    targetSetModel.title = sourceSetModel.title;
+    targetSetModel.description = sourceSetModel.description;
+    targetSetModel.collectionImage = sourceSetModel.collectionImage;
+    targetSetModel.habbicons = sourceSetModel.habbicons;
+    targetSetModel.rewardHabbicon = sourceSetModel.rewardHabbicon;
+    targetSetModel.completed = sourceSetModel.completed;
+    targetSetModel.total = sourceSetModel.total;
+    targetSetModel.priceCredits = sourceSetModel.priceCredits;
+    targetSetModel.priceActivityPoints = sourceSetModel.priceActivityPoints;
+    targetSetModel.activityPointType = sourceSetModel.activityPointType;
+    targetSetModel.canBuy = sourceSetModel.canBuy;
   }
-  refreshActiveSetChange(habbiconSetModel, habbiconEntryModel, r) {
+  refreshActiveSetChange(habbiconSetModel, habbiconEntryModel, animate) {
     if (!(
       this._selectedSet == null ||
       habbiconSetModel == null ||
       this._selectedSet.collectionId !== habbiconSetModel.collectionId
     )) {
-      this._setPageView.refreshProgress(this._selectedSet, r);
-      this._setPageView.refreshReward(this._selectedSet, r);
+      this._setPageView.refreshProgress(this._selectedSet, animate);
+      this._setPageView.refreshReward(this._selectedSet, animate);
       if (habbiconEntryModel != null && !habbiconEntryModel.isReward) {
         this._setPageView.refreshEntry(habbiconEntryModel);
       }
@@ -315,9 +321,9 @@ var HabbiconView = class HabbiconView {
       this._popupController.showForTile(activeTile);
     }
   }
-  onPopupActionClicked(habbiconTileView, t) {
+  onPopupActionClicked(habbiconTileView, popupMode) {
     if (!(habbiconTileView == null || habbiconTileView.item == null))
-      switch (t) {
+      switch (popupMode) {
         case HabbiconPopupMode.CLAIM:
           if (habbiconTileView.item.claimable) {
             this._controller.claimHabbicon(habbiconTileView.item.habbiconId);
@@ -360,27 +366,28 @@ var HabbiconView = class HabbiconView {
     let habbiconAlbumModel = new HabbiconAlbumModel();
     let shopCollections = this._controller.shopCollections;
     if (shopCollections == null || shopCollections.length === 0) return habbiconAlbumModel;
-    for (let r of shopCollections) {
-      if (r == null) continue;
+    for (let shopCollection of shopCollections) {
+      if (shopCollection == null) continue;
       let habbiconSetModel = new HabbiconSetModel();
-      habbiconSetModel.collectionId = r.collectionId;
-      habbiconSetModel.id = "collection_" + r.collectionId;
-      habbiconSetModel.name = r.name;
-      habbiconSetModel.title = this.resolveCollectionTitle(r);
-      habbiconSetModel.description = this.resolveCollectionDescription(r);
-      habbiconSetModel.priceCredits = r.priceCredits;
-      habbiconSetModel.priceActivityPoints = r.priceActivityPoints;
-      habbiconSetModel.activityPointType = r.activityPointType;
-      habbiconSetModel.collectionImage = HabbiconAssetManager.getCollectionIconBitmap(r.collectionId);
-      if (r.habbicons != null)
-        for (let s of r.habbicons) {
-          let entryFromData = this.createEntryFromData(s, habbiconSetModel);
+      habbiconSetModel.collectionId = shopCollection.collectionId;
+      habbiconSetModel.id = "collection_" + shopCollection.collectionId;
+      habbiconSetModel.name = shopCollection.name;
+      habbiconSetModel.title = this.resolveCollectionTitle(shopCollection);
+      habbiconSetModel.description = this.resolveCollectionDescription(shopCollection);
+      habbiconSetModel.priceCredits = shopCollection.priceCredits;
+      habbiconSetModel.priceActivityPoints = shopCollection.priceActivityPoints;
+      habbiconSetModel.activityPointType = shopCollection.activityPointType;
+      habbiconSetModel.collectionImage = HabbiconAssetManager.getCollectionIconBitmap(shopCollection.collectionId);
+      if (shopCollection.habbicons != null)
+        for (let shopHabbicon of shopCollection.habbicons) {
+          let entryFromData = this.createEntryFromData(shopHabbicon, habbiconSetModel);
           if (entryFromData != null) {
             habbiconSetModel.habbicons.push(entryFromData);
           }
         }
-      habbiconSetModel.rewardHabbicon = this.createRewardEntry(r, habbiconSetModel);
-      habbiconSetModel.canBuy = (r.priceCredits > 0 || r.priceActivityPoints > 0) && !r.completed;
+      habbiconSetModel.rewardHabbicon = this.createRewardEntry(shopCollection, habbiconSetModel);
+      habbiconSetModel.canBuy =
+        (shopCollection.priceCredits > 0 || shopCollection.priceActivityPoints > 0) && !shopCollection.completed;
       this.updateSetProgress(habbiconSetModel);
       habbiconAlbumModel.sets.push(habbiconSetModel);
     }
@@ -446,46 +453,49 @@ var HabbiconView = class HabbiconView {
     );
     return habbiconEntryModel;
   }
-  createTrayGroups(habbiconAlbumModel, t) {
-    let r = [];
-    for (let a of habbiconAlbumModel.sets) {
-      let s = [];
-      for (let o of a.habbicons)
-        if (t ? o.favorite : o.owned) {
-          s.push(o);
+  createTrayGroups(habbiconAlbumModel, favouriteOnly) {
+    let trayGroups = [];
+    for (let habbiconSetModel of habbiconAlbumModel.sets) {
+      let trayHabbicons = [];
+      for (let habbiconEntryModel of habbiconSetModel.habbicons)
+        if (favouriteOnly ? habbiconEntryModel.favorite : habbiconEntryModel.owned) {
+          trayHabbicons.push(habbiconEntryModel);
         }
-      if (a.rewardHabbicon != null && (t ? a.rewardHabbicon.favorite : a.rewardHabbicon.owned)) {
-        s.push(a.rewardHabbicon);
+      if (
+        habbiconSetModel.rewardHabbicon != null &&
+        (favouriteOnly ? habbiconSetModel.rewardHabbicon.favorite : habbiconSetModel.rewardHabbicon.owned)
+      ) {
+        trayHabbicons.push(habbiconSetModel.rewardHabbicon);
       }
-      if (s.length > 0) {
-        r.push(this.createTrayGroup(a, s));
+      if (trayHabbicons.length > 0) {
+        trayGroups.push(this.createTrayGroup(habbiconSetModel, trayHabbicons));
       }
     }
-    return r;
+    return trayGroups;
   }
   createFavouriteTrayGroups(habbiconAlbumModel) {
-    let t = [];
-    let r = [];
-    for (let a of habbiconAlbumModel.sets) {
-      for (let s of a.habbicons)
-        if (s.favorite) {
-          r.push(s);
+    let trayGroups = [];
+    let favouriteHabbicons = [];
+    for (let setModel of habbiconAlbumModel.sets) {
+      for (let habbiconEntryModel of setModel.habbicons)
+        if (habbiconEntryModel.favorite) {
+          favouriteHabbicons.push(habbiconEntryModel);
         }
-      if (a.rewardHabbicon != null && a.rewardHabbicon.favorite) {
-        r.push(a.rewardHabbicon);
+      if (setModel.rewardHabbicon != null && setModel.rewardHabbicon.favorite) {
+        favouriteHabbicons.push(setModel.rewardHabbicon);
       }
     }
-    if (r.length > 0) {
+    if (favouriteHabbicons.length > 0) {
       let habbiconSetModel = new HabbiconSetModel();
       habbiconSetModel.id = "favourited";
       habbiconSetModel.name = "favourited";
       habbiconSetModel.title = "${habbicons.favourites.title}";
-      habbiconSetModel.habbicons = r;
-      t.push(habbiconSetModel);
+      habbiconSetModel.habbicons = favouriteHabbicons;
+      trayGroups.push(habbiconSetModel);
     }
-    return t;
+    return trayGroups;
   }
-  createTrayGroup(habbiconSetModel, t) {
+  createTrayGroup(habbiconSetModel, habbicons) {
     let habbiconSetModel2 = new HabbiconSetModel();
     habbiconSetModel2.id = habbiconSetModel.id;
     habbiconSetModel2.collectionId = habbiconSetModel.collectionId;
@@ -493,7 +503,7 @@ var HabbiconView = class HabbiconView {
     habbiconSetModel2.title = habbiconSetModel.title;
     habbiconSetModel2.description = habbiconSetModel.description;
     habbiconSetModel2.collectionImage = habbiconSetModel.collectionImage;
-    habbiconSetModel2.habbicons = t;
+    habbiconSetModel2.habbicons = habbicons;
     habbiconSetModel2.rewardHabbicon = null;
     habbiconSetModel2.completed = habbiconSetModel.completed;
     habbiconSetModel2.total = habbiconSetModel.total;
@@ -506,29 +516,29 @@ var HabbiconView = class HabbiconView {
   updateSetProgress(habbiconSetModel) {
     habbiconSetModel.completed = 0;
     habbiconSetModel.total = 0;
-    for (let t of habbiconSetModel.habbicons)
-      if (!t.isReward) {
+    for (let habbiconEntryModel of habbiconSetModel.habbicons)
+      if (!habbiconEntryModel.isReward) {
         habbiconSetModel.total++;
-        if (t.owned || t.claimable) {
+        if (habbiconEntryModel.owned || habbiconEntryModel.claimable) {
           habbiconSetModel.completed++;
         }
       }
   }
   updateAlbumStats(habbiconAlbumModel) {
     habbiconAlbumModel.stats = new HabbiconAlbumStats();
-    for (let t of habbiconAlbumModel.sets) {
-      habbiconAlbumModel.stats.total += t.total;
-      habbiconAlbumModel.stats.collected += t.completed;
-      if (t.complete) {
+    for (let habbiconSetModel of habbiconAlbumModel.sets) {
+      habbiconAlbumModel.stats.total += habbiconSetModel.total;
+      habbiconAlbumModel.stats.collected += habbiconSetModel.completed;
+      if (habbiconSetModel.complete) {
         habbiconAlbumModel.stats.completedSets++;
       }
-      for (let r of t.habbicons)
-        if (r.owned) {
+      for (let habbiconEntryModel of habbiconSetModel.habbicons)
+        if (habbiconEntryModel.owned) {
           habbiconAlbumModel.stats.ownedHabbicons++;
         }
-      if (t.rewardHabbicon != null) {
+      if (habbiconSetModel.rewardHabbicon != null) {
         habbiconAlbumModel.stats.total++;
-        if (t.rewardHabbicon.owned) {
+        if (habbiconSetModel.rewardHabbicon.owned) {
           habbiconAlbumModel.stats.collected++;
           habbiconAlbumModel.stats.ownedHabbicons++;
         }
@@ -557,38 +567,45 @@ var HabbiconView = class HabbiconView {
           unknownHabboCommunicationMessagesParserHabbicons3.name + " set description",
         );
   }
-  resolveHabbiconDisplayName(e, t = null) {
-    let r = this.resolveHabbiconKey(e, t);
-    return r == null || r.length === 0
+  resolveHabbiconDisplayName(habbiconId, fallbackName = null) {
+    let nameKey = this.resolveHabbiconKey(habbiconId, fallbackName);
+    return nameKey == null || nameKey.length === 0
       ? "Habbicon"
-      : this.localize("habbicon_" + r.toLowerCase() + "_name", t != null && t.length > 0 ? t : "Habbicon");
+      : this.localize(
+          "habbicon_" + nameKey.toLowerCase() + "_name",
+          fallbackName != null && fallbackName.length > 0 ? fallbackName : "Habbicon",
+        );
   }
-  resolveHabbiconKey(e, t = null) {
-    let habbiconNameKey = HabbiconAssetManager.getHabbiconNameKey(e);
-    return habbiconNameKey != null && habbiconNameKey.length > 0 ? habbiconNameKey : (t ?? "");
+  resolveHabbiconKey(habbiconId, fallbackName = null) {
+    let habbiconNameKey = HabbiconAssetManager.getHabbiconNameKey(habbiconId);
+    return habbiconNameKey != null && habbiconNameKey.length > 0 ? habbiconNameKey : (fallbackName ?? "");
   }
-  localize(e, t) {
-    let r = this._controller != null ? this._controller.localizationManager : null;
-    let a = r != null ? r.getLocalization(e, t) : t;
-    return a != null && a.length > 0 ? a : t;
+  localize(key, fallback) {
+    let localizationManager = this._controller != null ? this._controller.localizationManager : null;
+    let localized = localizationManager != null ? localizationManager.getLocalization(key, fallback) : fallback;
+    return localized != null && localized.length > 0 ? localized : fallback;
   }
-  formatPrice(e, t) {
-    return e > 0 && t > 0 ? e + "c + " + t : e > 0 ? e.toString() : Math.max(0, t).toString();
+  formatPrice(priceCredits, priceActivityPoints) {
+    return priceCredits > 0 && priceActivityPoints > 0
+      ? priceCredits + "c + " + priceActivityPoints
+      : priceCredits > 0
+        ? priceCredits.toString()
+        : Math.max(0, priceActivityPoints).toString();
   }
   hasHabbiconPrice(habbiconEntryModel) {
     return (
       habbiconEntryModel != null && (habbiconEntryModel.priceCredits > 0 || habbiconEntryModel.priceActivityPoints > 0)
     );
   }
-  getPriceIconStyle(e, t, r) {
+  getPriceIconStyle(e, priceActivityPoints, activityPointType) {
     return ActivityPointTypeEnum.getIconStyleFor(
-      t > 0 ? r : ActivityPointTypeEnum.CREDITS,
+      priceActivityPoints > 0 ? activityPointType : ActivityPointTypeEnum.CREDITS,
       this._controller.configuration,
       false,
     );
   }
-  seededColor(e) {
-    switch (e % 6) {
+  seededColor(seed) {
+    switch (seed % 6) {
       case 0:
         return 16371247;
       case 1:
@@ -603,7 +620,7 @@ var HabbiconView = class HabbiconView {
         return 12813557;
     }
   }
-  onCloseOrCancelClick = __name((e) => {
+  onCloseOrCancelClick = __name((event) => {
     this.hideWindow();
   }, "onCloseOrCancelClick");
   hideWindow() {
@@ -616,12 +633,13 @@ var HabbiconView = class HabbiconView {
     }
   }
   showWindow() {
-    let e = this._windowManager != null ? this._windowManager.getDesktop(HabbiconView.DESKTOP_WINDOW_LAYER) : null;
-    if (this._windowManager != null && this._window != null && this._window.parent == null && e != null) {
-      e.addChild(this._window);
+    let desktop =
+      this._windowManager != null ? this._windowManager.getDesktop(HabbiconView.DESKTOP_WINDOW_LAYER) : null;
+    if (this._windowManager != null && this._window != null && this._window.parent == null && desktop != null) {
+      desktop.addChild(this._window);
     }
-    if (this._popupController != null && e != null) {
-      this._popupController.attachToDesktop(e);
+    if (this._popupController != null && desktop != null) {
+      this._popupController.attachToDesktop(desktop);
     }
     if (!this._initialTabSelected) {
       this._tabView.select(HabbiconTabMode.ALL_SETS);
@@ -632,31 +650,31 @@ var HabbiconView = class HabbiconView {
       this._window.activate();
     }
   }
-  update(e) {
+  update(deltaTime) {
     if (this.shouldAnimateProgress()) {
-      this._headerView.update(e);
+      this._headerView.update(deltaTime);
       if (this._activeTabMode === HabbiconTabMode.ALL_SETS) {
-        this._setRailView.update(e);
-        this._setPageView.update(e);
+        this._setRailView.update(deltaTime);
+        this._setPageView.update(deltaTime);
       }
     }
   }
   shouldAnimateProgress() {
     return this._window != null && this._window.parent != null;
   }
-  isPointInsideAnyTile(e) {
+  isPointInsideAnyTile(point) {
     return (
       this._activeTile != null &&
       this._activeTile.window != null &&
       this._activeTile.window.visible &&
-      this.isPointInsideWindow(this._activeTile.window, e)
+      this.isPointInsideWindow(this._activeTile.window, point)
     );
   }
-  isPointInsideWindow(windowModel, t) {
-    if (!windowModel || !t) return false;
+  isPointInsideWindow(windowModel, point) {
+    if (!windowModel || !point) return false;
     let flashRectangle = new FlashRectangle();
     windowModel.getGlobalRectangle(flashRectangle);
-    return flashRectangle.containsPoint(t);
+    return flashRectangle.containsPoint(point);
   }
   dispose() {
     if (!this._disposed) {
@@ -707,9 +725,9 @@ var HabbiconView = class HabbiconView {
       this._disposed = true;
     }
   }
-  disposeTemplate(e) {
-    if (e != null && !e.disposed) {
-      e.dispose();
+  disposeTemplate(template) {
+    if (template != null && !template.disposed) {
+      template.dispose();
     }
   }
   get disposed() {

@@ -6,17 +6,18 @@ var HabbiconAlbumModel = class {
   _roomVariablesList = [];
   favouriteGroups = [];
   stats = new HabbiconAlbumStats();
-  findSetById(e) {
-    return this.sets.find((t) => t != null && t.id === e) ?? null;
+  findSetById(setId) {
+    return this.sets.find((albumSet) => albumSet != null && albumSet.id === setId) ?? null;
   }
-  findSetByCollectionId(e) {
-    return this.sets.find((t) => t != null && t.collectionId === e) ?? null;
+  findSetByCollectionId(collectionId) {
+    return this.sets.find((albumSet) => albumSet != null && albumSet.collectionId === collectionId) ?? null;
   }
-  findEntryByHabbiconId(e) {
-    for (let t of this.sets)
-      if (t != null) {
-        for (let r of t.habbicons) if (r != null && r.habbiconId === e) return r;
-        if (t.rewardHabbicon != null && t.rewardHabbicon.habbiconId === e) return t.rewardHabbicon;
+  findEntryByHabbiconId(habbiconId) {
+    for (let albumSet of this.sets)
+      if (albumSet != null) {
+        for (let entry of albumSet.habbicons) if (entry != null && entry.habbiconId === habbiconId) return entry;
+        if (albumSet.rewardHabbicon != null && albumSet.rewardHabbicon.habbiconId === habbiconId)
+          return albumSet.rewardHabbicon;
       }
     return null;
   }

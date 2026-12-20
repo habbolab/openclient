@@ -20,40 +20,40 @@ var AbstractTimerElementHandler = class {
     this._landingView = null;
     this._window = null;
   }
-  initialize(landingView, window, r, genericWidget) {
+  initialize(landingView, window, params, genericWidget) {
     this._landingView = landingView;
     this._window = window;
-    this._isFloating = r[1] === "true";
-    this._timeRemainingKey = r[4] ?? "";
-    this._expiredKey = r[5] ?? "";
+    this._isFloating = params[1] === "true";
+    this._timeRemainingKey = params[4] ?? "";
+    this._expiredKey = params[5] ?? "";
     this.setCaption(null);
     if (this._isFloating) {
-      this._window.x = Number.parseInt(r[2] ?? "0");
-      this._window.y = Number.parseInt(r[3] ?? "0");
+      this._window.x = Number.parseInt(params[2] ?? "0");
+      this._window.y = Number.parseInt(params[3] ?? "0");
     }
   }
   refresh() {}
   isFloating(e) {
     return this._isFloating;
   }
-  setTimer(e) {
+  setTimer(seconds) {
     let childByName = this._window?.findChildByName("countdown_widget");
     let widget = childByName?.widget;
     if (childByName != null) {
-      childByName.visible = e > 0;
+      childByName.visible = seconds > 0;
     }
     if (widget != null) {
-      widget.seconds = e;
+      widget.seconds = seconds;
     }
-    this.setCaption(e > 0 ? this._timeRemainingKey : this._expiredKey);
+    this.setCaption(seconds > 0 ? this._timeRemainingKey : this._expiredKey);
   }
-  setCaption(e) {
+  setCaption(captionKey) {
     let childByName = this._window?.findChildByName("timer_caption_txt");
-    let r = e != null && e !== "";
+    let hasCaption = captionKey != null && captionKey !== "";
     if (childByName != null) {
-      childByName.visible = r;
-      if (r) {
-        childByName.caption = "${" + e + "}";
+      childByName.visible = hasCaption;
+      if (hasCaption) {
+        childByName.caption = "${" + captionKey + "}";
       }
     }
   }

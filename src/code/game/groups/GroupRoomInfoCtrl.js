@@ -46,8 +46,8 @@ var GroupRoomInfoCtrl = class GroupRoomInfoCtrl {
       this.refresh();
     }
   }
-  isDisplayingGroup(e) {
-    return this._window != null && this._group != null && e === this._group.groupId;
+  isDisplayingGroup(groupId) {
+    return this._window != null && this._group != null && groupId === this._group.groupId;
   }
   close() {
     if (this._window != null) {
@@ -114,29 +114,29 @@ var GroupRoomInfoCtrl = class GroupRoomInfoCtrl {
       }
     }
   }
-  onTitleClick = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onTitleClick = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this._expanded = !this._expanded;
       this.refresh();
       this.dispatchGroupRoomInfoClick();
     }
   }, "onTitleClick");
-  onInfoClick = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK && this._group != null && this._manager != null) {
+  onInfoClick = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK && this._group != null && this._manager != null) {
       this._manager.trackGoogle("groupRoomInfo", "groupInfo");
       this._manager.send(new GetHabboGroupDetailsMessageComposer(this._group.groupId, true));
       this.dispatchGroupRoomInfoClick();
     }
   }, "onInfoClick");
-  onManage = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK && this._group != null && this._manager != null) {
+  onManage = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK && this._group != null && this._manager != null) {
       this._manager.trackGoogle("groupRoomInfo", "manageGroup");
       this._manager.send(new GetGuildEditInfoMessageComposer(this._group.groupId));
       this.dispatchGroupRoomInfoClick();
     }
   }, "onManage");
-  onJoin = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK && this._group != null && this._manager != null) {
+  onJoin = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK && this._group != null && this._manager != null) {
       this._manager.trackGoogle("groupRoomInfo", "joinGroup");
       this._window?.findChildByName("join_button")?.disable();
       this._manager.send(new JoinHabboGroupMessageComposer(this._group.groupId));

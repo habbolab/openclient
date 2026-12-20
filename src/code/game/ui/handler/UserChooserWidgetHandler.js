@@ -21,7 +21,7 @@ var UserChooserWidgetHandler = class {
   dispose() {
     if (!this.disposed) {
       this.container = null;
-      for (let e of this._messageEvents) e.dispose();
+      for (let messageEvent of this._messageEvents) messageEvent.dispose();
       this._messageEvents = null;
       this._previewerDisposed = true;
     }
@@ -37,15 +37,15 @@ var UserChooserWidgetHandler = class {
       this._container.roomSession.roomControllerLevel < RoomControllerLevelEnum.ROOM_CONTROLLER
     );
   }
-  isUserBlocked(e) {
-    let userDataByIndex = this._container?.roomSession?.userDataManager.getUserDataByIndex(e);
+  isUserBlocked(userIndex) {
+    let userDataByIndex = this._container?.roomSession?.userDataManager.getUserDataByIndex(userIndex);
     return (
       userDataByIndex?.type === RoomObjectTypeEnum.OBJECT_TYPE_USER &&
       this._container?.sessionDataManager?.isBlocked(userDataByIndex.webID) === true
     );
   }
-  createChooserItem(e) {
-    let userDataByIndex = this._container?.roomSession?.userDataManager.getUserDataByIndex(e);
+  createChooserItem(userIndex) {
+    let userDataByIndex = this._container?.roomSession?.userDataManager.getUserDataByIndex(userIndex);
     return userDataByIndex == null
       ? null
       : new ChooserItem(
@@ -72,19 +72,27 @@ var UserChooserWidgetHandler = class {
         break;
       case RoomWidgetRoomObjectMessage.SELECT_OBJECT: {
         if (!(roomWidgetMessage instanceof RoomWidgetRoomObjectMessage)) break;
-        let t = roomWidgetMessage;
-        if (t.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) {
-          this._container.roomEngine?.selectRoomObject(this._container.roomSession?.roomId ?? 0, t.id, t.category);
+        let selectMessage = roomWidgetMessage;
+        if (selectMessage.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) {
+          this._container.roomEngine?.selectRoomObject(
+            this._container.roomSession?.roomId ?? 0,
+            selectMessage.id,
+            selectMessage.category,
+          );
         }
         break;
       }
     }
     return null;
   }
-  compareItems(e, t) {
-    return e == null || t == null || e.name === t.name || e.name.length === 0 || t.name.length === 0
+  compareItems(firstItem, secondItem) {
+    return firstItem == null ||
+      secondItem == null ||
+      firstItem.name === secondItem.name ||
+      firstItem.name.length === 0 ||
+      secondItem.name.length === 0
       ? 1
-      : [e.name.toUpperCase(), t.name.toUpperCase()].sort().indexOf(e.name.toUpperCase()) === 0
+      : [firstItem.name.toUpperCase(), secondItem.name.toUpperCase()].sort().indexOf(firstItem.name.toUpperCase()) === 0
         ? -1
         : 1;
   }
@@ -97,7 +105,7 @@ var UserChooserWidgetHandler = class {
     )
       return;
     let roomId = this._container.roomSession.roomId;
-    let t = [];
+    let chooserItems = [];
     let roomObjectCount = this._container.roomEngine.getRoomObjectCount(
       roomId,
       RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
@@ -111,12 +119,12 @@ var UserChooserWidgetHandler = class {
       if (roomObjectWithIndex == null) continue;
       let chooserItem = this.createChooserItem(roomObjectWithIndex.getId());
       if (chooserItem != null) {
-        t.push(chooserItem);
+        chooserItems.push(chooserItem);
       }
     }
-    t.sort((a, s) => this.compareItems(a, s));
+    chooserItems.sort((firstItem, secondItem) => this.compareItems(firstItem, secondItem));
     this._container.events?.dispatchEvent?.(
-      new RoomWidgetChooserContentEvent(RoomWidgetChooserContentEvent.USER_CHOOSER_CONTENT, t),
+      new RoomWidgetChooserContentEvent(RoomWidgetChooserContentEvent.USER_CHOOSER_CONTENT, chooserItems),
     );
   }
   getProcessedEvents() {

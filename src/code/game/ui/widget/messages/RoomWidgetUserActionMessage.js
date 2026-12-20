@@ -59,8 +59,8 @@ var RoomWidgetUserActionMessage = class extends RoomWidgetMessage {
   static WIRED_INSPECT_BOT = "RWUAM_WIRED_INSPECT_BOT";
   static WIRED_INSPECT_PET = "RWUAM_WIRED_INSPECT_PET";
   _userId;
-  constructor(e, userId = 0) {
-    super(e);
+  constructor(type, userId = 0) {
+    super(type);
     this._userId = userId;
   }
   get userId() {

@@ -8,12 +8,12 @@ var PresentHandler = class extends BaseHandler {
   }
   onPresentOpened(messageEvent) {
     let parser = messageEvent.getParser();
-    let r = parser == null ? null : this.listener?.getSession(this._sessionRoomId);
-    if (!(parser == null || r == null)) {
+    let session = parser == null ? null : this.listener?.getSession(this._sessionRoomId);
+    if (!(parser == null || session == null)) {
       this.dispatch(
         new RoomSessionPresentEvent(
           RoomSessionPresentEvent.ROOM_SESSION_PRESENT_OPENED,
-          r,
+          session,
           parser.classId,
           parser.itemType,
           parser.productCode,

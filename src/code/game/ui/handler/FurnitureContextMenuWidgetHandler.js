@@ -6,9 +6,9 @@ var FurnitureContextMenuWidgetHandler = class FurnitureContextMenuWidgetHandler 
   _disposed = false;
   _container = null;
   _widget = null;
-  _r43c33017e0df21 = new WiredFurniContextMenuMessageEvent((e) => {
-    if (this.roomSession == null || !(e instanceof WiredFurniContextMenuMessageEvent)) return;
-    let parser = e.getParser();
+  _r43c33017e0df21 = new WiredFurniContextMenuMessageEvent((event) => {
+    if (this.roomSession == null || !(event instanceof WiredFurniContextMenuMessageEvent)) return;
+    let parser = event.getParser();
     this._widget?._r53d831e96ee6d5(parser.id, parser.menu ?? []);
   });
   _r02ed271505e6bb(e, t) {
@@ -126,7 +126,7 @@ var FurnitureContextMenuWidgetHandler = class FurnitureContextMenuWidgetHandler 
     return sessionDataManager.getFloorItemData(number);
   }
   redeemPurchasableClothing(
-    e,
+    objectId,
     pendingPurchasableClothingFurniName,
     pendingPurchasableClothingFigure,
     pendingPurchasableClothingGender,
@@ -136,7 +136,7 @@ var FurnitureContextMenuWidgetHandler = class FurnitureContextMenuWidgetHandler 
       this._pendingPurchasableClothingFigure = pendingPurchasableClothingFigure;
       this._pendingPurchasableClothingGender = pendingPurchasableClothingGender;
       this._pendingPurchasableClothingTime = getTimer();
-      this._connection.send(new CustomizeAvatarWithFurniMessageComposer(e));
+      this._connection.send(new CustomizeAvatarWithFurniMessageComposer(objectId));
     }
   }
   getWidgetMessages() {
@@ -161,29 +161,29 @@ var FurnitureContextMenuWidgetHandler = class FurnitureContextMenuWidgetHandler 
   }
   processEvent(event) {
     if (this._widget == null) return;
-    let t = event;
-    if (t == null) return;
-    let roomObject = this.getRoomObject(t.objectId);
+    let widgetEvent = event;
+    if (widgetEvent == null) return;
+    let roomObject = this.getRoomObject(widgetEvent.objectId);
     if (roomObject != null)
       switch (event.type) {
         case RoomEngineToWidgetEvent.REQUEST_OPEN_FURNI_CONTEXT_MENU:
-          switch (t.contextMenu) {
+          switch (widgetEvent.contextMenu) {
             case FurnitureContextMenuTypeEnum.FRIEND_FURNITURE:
               this._widget.showFriendFurnitureContextMenu(roomObject);
               break;
             case FurnitureContextMenuTypeEnum.MONSTERPLANT_SEED:
               if (this._container?.isOwnerOfFurniture(roomObject)) {
-                this._widget.showMonsterPlantSeedContextMenu(roomObject, t.category);
+                this._widget.showMonsterPlantSeedContextMenu(roomObject, widgetEvent.category);
               }
               break;
             case FurnitureContextMenuTypeEnum.MYSTERY_BOX:
               this._widget.showMysteryBoxContextMenu(roomObject);
               break;
             case FurnitureContextMenuTypeEnum.RANDOM_TELEPORT:
-              this._widget.showRandomTeleportContextMenu(roomObject, t.category);
+              this._widget.showRandomTeleportContextMenu(roomObject, widgetEvent.category);
               break;
             case FurnitureContextMenuTypeEnum.PURCHASABLE_CLOTHING:
-              this._widget.showUsableFurnitureContextMenu(roomObject, t.category);
+              this._widget.showUsableFurnitureContextMenu(roomObject, widgetEvent.category);
               break;
           }
           break;
@@ -193,31 +193,31 @@ var FurnitureContextMenuWidgetHandler = class FurnitureContextMenuWidgetHandler 
       }
   }
   update() {}
-  getObjectRectangle(e, t = RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE) {
+  getObjectRectangle(objectId, category = RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE) {
     return (
       this._container?.roomEngine?.getRoomObjectBoundingRectangle(
         this._container.roomSession?.roomId ?? 0,
-        e,
-        t,
+        objectId,
+        category,
         this._container.getFirstCanvasId(),
       ) ?? null
     );
   }
-  getObjectScreenLocation(e, t = RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE) {
+  getObjectScreenLocation(objectId, category = RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE) {
     return (
       this._container?.roomEngine?.getRoomObjectScreenLocation(
         this._container.roomSession?.roomId ?? 0,
-        e,
-        t,
+        objectId,
+        category,
         this._container.getFirstCanvasId(),
       ) ?? null
     );
   }
-  sendGoToHomeRoomMessage(e) {
-    this._container?.navigator?.goToPrivateRoom(e);
+  sendGoToHomeRoomMessage(homeRoomId) {
+    this._container?.navigator?.goToPrivateRoom(homeRoomId);
   }
-  sendJoinToGroupMessage(e) {
-    this._connection?.send(new JoinHabboGroupMessageComposer(e));
+  sendJoinToGroupMessage(groupId) {
+    this._connection?.send(new JoinHabboGroupMessageComposer(groupId));
   }
   unsetContainer() {
     let events = this._container?.roomEngine?.events;
@@ -245,40 +245,40 @@ var FurnitureContextMenuWidgetHandler = class FurnitureContextMenuWidgetHandler 
     }
     this._container = null;
   }
-  getRoomObject(e) {
+  getRoomObject(objectId) {
     return this._container?.roomEngine == null || this._container.roomSession == null
       ? null
       : this._container.roomEngine.getRoomObject(
           this._container.roomSession.roomId,
-          e,
+          objectId,
           RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
         );
   }
-  onGuildFurniContextMenuInfo = __name((e) => {
+  onGuildFurniContextMenuInfo = __name((event) => {
     if (this._widget == null) return;
-    let t = ClassUtils.getParserAs(e, GuildFurniContextMenuInfoMessageParser);
-    if (t == null) return;
-    let roomObject = this.getRoomObject(t?.objectId ?? -1);
-    if (t != null && roomObject != null) {
+    let parser = ClassUtils.getParserAs(event, GuildFurniContextMenuInfoMessageParser);
+    if (parser == null) return;
+    let roomObject = this.getRoomObject(parser?.objectId ?? -1);
+    if (parser != null && roomObject != null) {
       this._widget._r1ddb8d53b0b3e7(
         roomObject,
-        t.guildId,
-        t.guildName,
-        t.guildHomeRoomId,
-        t.userIsMember,
-        t.guildHasReadableForum,
+        parser.guildId,
+        parser.guildName,
+        parser.guildHomeRoomId,
+        parser.userIsMember,
+        parser.guildHasReadableForum,
       );
     }
   }, "onGuildFurniContextMenuInfo");
-  onFigureSetIds = __name((e) => {
-    let t = this.hasFreshPendingPurchasableClothingRequest();
-    if (this._connection == null || !t) {
-      if (!t) {
+  onFigureSetIds = __name((event) => {
+    let isRequestFresh = this.hasFreshPendingPurchasableClothingRequest();
+    if (this._connection == null || !isRequestFresh) {
+      if (!isRequestFresh) {
         this.clearPendingPurchasableClothingRequest();
       }
       return;
     }
-    let boundFurnitureNames = e.getParser().boundFurnitureNames;
+    let boundFurnitureNames = event.getParser().boundFurnitureNames;
     if (!(
       boundFurnitureNames == null ||
       this._pendingPurchasableClothingFurniName == null ||
@@ -310,32 +310,32 @@ var FurnitureContextMenuWidgetHandler = class FurnitureContextMenuWidgetHandler 
     this._pendingPurchasableClothingGender = null;
     this._pendingPurchasableClothingTime = -1;
   }
-  onMonsterPlantSeedPlantConfirmationDialogRequested = __name((e) => {
-    let roomObject = this.getRoomObject(e.objectId);
+  onMonsterPlantSeedPlantConfirmationDialogRequested = __name((event) => {
+    let roomObject = this.getRoomObject(event.objectId);
     if (this._widget != null && roomObject != null && this._container?.isOwnerOfFurniture(roomObject)) {
       this._widget.showPlantSeedConfirmationDialog(roomObject);
     }
   }, "onMonsterPlantSeedPlantConfirmationDialogRequested");
-  onPurchasableClothingConfirmationDialogRequested = __name((e) => {
-    let roomObject = this.getRoomObject(e.objectId);
+  onPurchasableClothingConfirmationDialogRequested = __name((event) => {
+    let roomObject = this.getRoomObject(event.objectId);
     if (this._widget != null && roomObject != null && this._container?.isOwnerOfFurniture(roomObject)) {
       this._widget.showPurchasableClothingConfirmationDialog(roomObject);
     }
   }, "onPurchasableClothingConfirmationDialogRequested");
-  onMysteryBoxOpenDialogRequested = __name((e) => {
-    let roomObject = this.getRoomObject(e.objectId);
+  onMysteryBoxOpenDialogRequested = __name((event) => {
+    let roomObject = this.getRoomObject(event.objectId);
     if (this._widget != null && roomObject != null) {
       this._widget.showMysteryBoxOpenDialog(roomObject);
     }
   }, "onMysteryBoxOpenDialogRequested");
-  onEffectBoxOpenDialogRequested = __name((e) => {
-    let roomObject = this.getRoomObject(e.objectId);
+  onEffectBoxOpenDialogRequested = __name((event) => {
+    let roomObject = this.getRoomObject(event.objectId);
     if (this._widget != null && roomObject != null && this._container?.isOwnerOfFurniture(roomObject)) {
       this._widget.showEffectBoxOpenDialog(roomObject);
     }
   }, "onEffectBoxOpenDialogRequested");
-  onMysteryTrophyOpenDialogRequested = __name((e) => {
-    let roomObject = this.getRoomObject(e.objectId);
+  onMysteryTrophyOpenDialogRequested = __name((event) => {
+    let roomObject = this.getRoomObject(event.objectId);
     if (this._widget != null && roomObject != null && this._container?.isOwnerOfFurniture(roomObject)) {
       this._widget.showMysteryTrophyOpenDialog(roomObject);
     }

@@ -77,66 +77,66 @@ var IlluminaInputWidget = class IlluminaInputWidget {
           IlluminaInputWidget.MAX_CHARS_DEFAULT.withValue(this.maxChars),
         ];
   }
-  set properties(e) {
+  set properties(properties) {
     if (!this._disposed)
-      for (let t of e)
-        switch (t.key) {
+      for (let property of properties)
+        switch (property.key) {
           case IlluminaInputWidget.BUTTON_CAPTION_KEY:
-            this.buttonCaption = String(t.value);
+            this.buttonCaption = String(property.value);
             break;
           case IlluminaInputWidget.EMPTY_MESSAGE_KEY:
-            this.emptyMessage = String(t.value);
+            this.emptyMessage = String(property.value);
             break;
           case IlluminaInputWidget.MULTILINE_KEY:
-            this.multiline = !!t.value;
+            this.multiline = !!property.value;
             break;
           case IlluminaInputWidget.MAX_CHARS_KEY:
-            this.maxChars = Number(t.value);
+            this.maxChars = Number(property.value);
             break;
         }
   }
   get buttonCaption() {
     return this._submitButton?.caption ?? "";
   }
-  set buttonCaption(e) {
+  set buttonCaption(buttonCaption) {
     if (this._submitButton != null) {
-      this._submitButton.caption = e;
-      this._submitButton.visible = e != null && e.length > 0;
+      this._submitButton.caption = buttonCaption;
+      this._submitButton.visible = buttonCaption != null && buttonCaption.length > 0;
       this.refresh();
     }
   }
   get emptyMessage() {
     return this._emptyMessageLabel?.caption ?? "";
   }
-  set emptyMessage(e) {
+  set emptyMessage(emptyMessage) {
     if (this._emptyMessageLabel != null) {
-      this._emptyMessageLabel.caption = e;
+      this._emptyMessageLabel.caption = emptyMessage;
     }
   }
   get multiline() {
     return this._inputField?.multiline ?? false;
   }
-  set multiline(e) {
+  set multiline(multiline) {
     if (!(this._inputField == null || this._widgetRoot == null || this._widgetWindow == null)) {
-      this._inputField.multiline = e;
-      this._widgetRoot.setParamFlag(WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_STRECH, e);
-      this._widgetRoot.height = e ? this._widgetWindow.height : IlluminaInputWidget.SINGLE_LINE_HEIGHT;
+      this._inputField.multiline = multiline;
+      this._widgetRoot.setParamFlag(WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_STRECH, multiline);
+      this._widgetRoot.height = multiline ? this._widgetWindow.height : IlluminaInputWidget.SINGLE_LINE_HEIGHT;
     }
   }
   get maxChars() {
     return this._inputField?.maxChars ?? 0;
   }
-  set maxChars(e) {
+  set maxChars(maxChars) {
     if (this._inputField != null) {
-      this._inputField.maxChars = Math.trunc(e);
+      this._inputField.maxChars = Math.trunc(maxChars);
     }
   }
   get message() {
     return this._inputField?.caption ?? "";
   }
-  set message(e) {
+  set message(message) {
     if (this._inputField != null) {
-      this._inputField.caption = e;
+      this._inputField.caption = message;
       this.refresh();
     }
   }
@@ -146,20 +146,20 @@ var IlluminaInputWidget = class IlluminaInputWidget {
   set submitHandler(submitHandler) {
     this._submitHandler = submitHandler;
   }
-  widgetProcedure = __name((e, t) => {
-    switch (e.type) {
+  widgetProcedure = __name((event, window) => {
+    switch (event.type) {
       case WindowEvent.WINDOW_EVENT_CHANGE:
-        if (t === this._inputField) {
+        if (window === this._inputField) {
           this.refresh();
         }
         break;
       case WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN:
-        if (t === this._inputField && e.charCode === 13 && this._submitButton?.visible) {
+        if (window === this._inputField && event.charCode === 13 && this._submitButton?.visible) {
           this.submitMessage();
         }
         break;
       case WindowMouseEvent.CLICK:
-        if (t === this._submitButton) {
+        if (window === this._submitButton) {
           this.submitMessage();
         }
         break;

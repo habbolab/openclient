@@ -1,18 +1,18 @@
-function installRendererSettings(i, preference, t = () => location.reload()) {
-  let renderer = i.renderer;
-  let a = "gl" in renderer ? "webgl" : "gpu" in renderer ? "webgpu" : "canvas";
-  let s = readRendererName(renderer);
-  i.canvas.addEventListener("webglcontextrestored", () => {
-    s = readRendererName(renderer);
+function installRendererSettings(app, preference, reloadPage = () => location.reload()) {
+  let renderer = app.renderer;
+  let backend = "gl" in renderer ? "webgl" : "gpu" in renderer ? "webgpu" : "canvas";
+  let rendererName = readRendererName(renderer);
+  app.canvas.addEventListener("webglcontextrestored", () => {
+    rendererName = readRendererName(renderer);
   });
   RendererSettings.install({
     preference,
-    backend: a,
+    backend,
     get rendererName() {
-      return s;
+      return rendererName;
     },
     get renderFps() {
-      return i.ticker.started ? i.ticker.FPS : 0;
+      return app.ticker.started ? app.ticker.FPS : 0;
     },
     saveRendererPreference(o) {
       try {
@@ -20,7 +20,7 @@ function installRendererSettings(i, preference, t = () => location.reload()) {
       } catch {
         return false;
       }
-      t();
+      reloadPage();
       return true;
     },
   });

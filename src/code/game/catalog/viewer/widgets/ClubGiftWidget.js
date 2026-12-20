@@ -10,7 +10,7 @@ var ClubGiftWidget = class ClubGiftWidget extends CatalogWidget {
   _offers = new HabboMap();
   static DAYS_IN_MONTH = 31;
   dispose() {
-    for (let t of this._offers.getValues()) t.dispose();
+    for (let offer of this._offers.getValues()) offer.dispose();
     this._offers.dispose();
     this._controller.widget = null;
     this._controller = null;
@@ -37,31 +37,32 @@ var ClubGiftWidget = class ClubGiftWidget extends CatalogWidget {
     let childByName = this._window?.findChildByName("info_text");
     if (childByName == null) return;
     let localization = this._controller.localization;
-    let a = "";
+    let localizationKey = "";
     if (this._controller.giftsAvailable > 0) {
-      a = "catalog.club_gift.available";
-      localization?.registerParameter(a, "amount", this._controller.giftsAvailable.toString());
+      localizationKey = "catalog.club_gift.available";
+      localization?.registerParameter(localizationKey, "amount", this._controller.giftsAvailable.toString());
     } else {
       if (this._controller.daysUntilNextGift > 0) {
-        a = "catalog.club_gift.days_until_next";
-        localization?.registerParameter(a, "days", this._controller.daysUntilNextGift.toString());
+        localizationKey = "catalog.club_gift.days_until_next";
+        localization?.registerParameter(localizationKey, "days", this._controller.daysUntilNextGift.toString());
       } else {
         if (this._controller.hasClub) {
-          a = "catalog.club_gift.not_available";
+          localizationKey = "catalog.club_gift.not_available";
         } else {
-          a = "catalog.club_gift.no_club";
+          localizationKey = "catalog.club_gift.no_club";
         }
       }
     }
-    childByName.caption = localization?.getLocalization(a) ?? a;
+    childByName.caption = localization?.getLocalization(localizationKey) ?? localizationKey;
     let purse = this._controller.purse;
     if (purse == null) return;
     let childByName2 = this._window?.findChildByName("past_club_days");
     if (childByName2 != null) {
-      let c = (purse.pastClubDays ?? 0) + (purse.pastVipDays ?? 0);
-      let f = c >= ClubGiftWidget.DAYS_IN_MONTH ? "catalog.club_gift.past_club.long" : "catalog.club_gift.past_club";
-      localization?.registerParameter(f, "days", String(c % ClubGiftWidget.DAYS_IN_MONTH));
-      localization?.registerParameter(f, "months", String(Math.floor(c / ClubGiftWidget.DAYS_IN_MONTH)));
+      let pastDays = (purse.pastClubDays ?? 0) + (purse.pastVipDays ?? 0);
+      let f =
+        pastDays >= ClubGiftWidget.DAYS_IN_MONTH ? "catalog.club_gift.past_club.long" : "catalog.club_gift.past_club";
+      localization?.registerParameter(f, "days", String(pastDays % ClubGiftWidget.DAYS_IN_MONTH));
+      localization?.registerParameter(f, "months", String(Math.floor(pastDays / ClubGiftWidget.DAYS_IN_MONTH)));
       childByName2.caption = localization?.getLocalization(f) ?? "";
     }
     let childByName3 = this._window?.findChildByName("past_vip_days");
@@ -84,9 +85,9 @@ var ClubGiftWidget = class ClubGiftWidget extends CatalogWidget {
     if (!(giftData == null || childByName == null))
       for (let s of offers) {
         let value = giftData.getValue(s.offerId) ?? null;
-        let d = value != null ? this.createListItem(s, value) : null;
-        if (d != null) {
-          childByName.addListItem(d);
+        let listItem = value != null ? this.createListItem(s, value) : null;
+        if (listItem != null) {
+          childByName.addListItem(listItem);
           this._offers.add(s.offerId, s);
         }
       }
@@ -104,29 +105,36 @@ var ClubGiftWidget = class ClubGiftWidget extends CatalogWidget {
     if (window.findChildByName("gift_desc")) {
       window.findChildByName("gift_desc").caption = productData.description;
     }
-    let c = clubGiftData.isVip
+    let missingDays = clubGiftData.isVip
       ? clubGiftData.daysRequired - (purse.pastVipDays ?? 0)
       : clubGiftData.daysRequired - ((purse.pastClubDays ?? 0) + (purse.pastVipDays ?? 0));
-    let f = "";
-    if (!clubGiftData.isSelectable && c > 0) {
-      f = clubGiftData.isVip ? "catalog.club_gift.vip_missing" : "catalog.club_gift.club_missing";
-      if (c >= ClubGiftWidget.DAYS_IN_MONTH) {
-        f += ".long";
+    let localizationKey = "";
+    if (!clubGiftData.isSelectable && missingDays > 0) {
+      localizationKey = clubGiftData.isVip ? "catalog.club_gift.vip_missing" : "catalog.club_gift.club_missing";
+      if (missingDays >= ClubGiftWidget.DAYS_IN_MONTH) {
+        localizationKey += ".long";
       }
-      this._controller.localization?.registerParameter(f, "days", String(c % ClubGiftWidget.DAYS_IN_MONTH));
       this._controller.localization?.registerParameter(
-        f,
+        localizationKey,
+        "days",
+        String(missingDays % ClubGiftWidget.DAYS_IN_MONTH),
+      );
+      this._controller.localization?.registerParameter(
+        localizationKey,
         "months",
-        String(Math.floor(c / ClubGiftWidget.DAYS_IN_MONTH)),
+        String(Math.floor(missingDays / ClubGiftWidget.DAYS_IN_MONTH)),
       );
     } else {
       if (this._controller.giftsAvailable > 0) {
-        f = "catalog.club_gift.selectable";
+        localizationKey = "catalog.club_gift.selectable";
       }
     }
     let childByName = window.findChildByName("months_required");
     if (childByName != null) {
-      childByName.caption = f.length > 0 ? (this._controller.localization?.getLocalization(f) ?? f) : "";
+      childByName.caption =
+        localizationKey.length > 0
+          ? (this._controller.localization?.getLocalization(localizationKey) ?? localizationKey)
+          : "";
     }
     let childByName2 = window.findChildByName("vip_icon");
     if (childByName2 != null) {
@@ -141,29 +149,29 @@ var ClubGiftWidget = class ClubGiftWidget extends CatalogWidget {
         childByName3.disable();
       }
     }
-    let u = window.findChildByName("image_container");
-    if (u != null) {
-      u.id = unknownIHabboCatalog1.offerId;
-      u.procedure = this.windowProcedure;
+    let imageContainer = window.findChildByName("image_container");
+    if (imageContainer != null) {
+      imageContainer.id = unknownIHabboCatalog1.offerId;
+      imageContainer.procedure = this.windowProcedure;
       if (unknownIHabboCatalog1.productContainer != null) {
-        unknownIHabboCatalog1.productContainer.view = u;
+        unknownIHabboCatalog1.productContainer.view = imageContainer;
         unknownIHabboCatalog1.productContainer.initProductIcon(this.page?.viewer.roomEngine ?? null);
       }
     }
     return window;
   }
-  windowProcedure = __name((t, r) => {
-    let a = t;
-    let s = r;
-    if (!(s == null || a == null)) {
-      if (s.name === "select_button" && a.type === WindowMouseEvent.CLICK) {
-        let value = this._offers.getValue(s.id);
+  windowProcedure = __name((event, target) => {
+    let windowEvent = event;
+    let targetWindow = target;
+    if (!(targetWindow == null || windowEvent == null)) {
+      if (targetWindow.name === "select_button" && windowEvent.type === WindowMouseEvent.CLICK) {
+        let value = this._offers.getValue(targetWindow.id);
         if (value != null) {
           this._controller.selectGift(value);
         }
         return;
       }
-      if (s.name === "image_container" && a.type === WindowMouseEvent.OUT) {
+      if (targetWindow.name === "image_container" && windowEvent.type === WindowMouseEvent.OUT) {
         this.hideImagePreview();
       }
     }

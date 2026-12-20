@@ -1,6 +1,6 @@
 var RoomWidgetRentableBotSkillListUpdateEvent = class RoomWidgetRentableBotSkillListUpdateEvent extends RoomWidgetUpdateEvent {
-  constructor(botId, botSkillsWithCommands, a = false, s = false) {
-    super(RoomWidgetRentableBotSkillListUpdateEvent.SKILL_LIST, a, s);
+  constructor(botId, botSkillsWithCommands, bubbles = false, cancelable = false) {
+    super(RoomWidgetRentableBotSkillListUpdateEvent.SKILL_LIST, bubbles, cancelable);
     this.botId = botId;
     this.botSkillsWithCommands = botSkillsWithCommands;
   }

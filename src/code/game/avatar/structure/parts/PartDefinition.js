@@ -7,10 +7,10 @@ var PartDefinition = class {
   _removeSetType;
   _appendToFigure = false;
   _staticId = -1;
-  constructor(e) {
-    this._setType = getXmlAttribute(e, "set-type");
-    this._flippedSetType = getXmlAttribute(e, "flipped-set-type");
-    this._removeSetType = getXmlAttribute(e, "remove-set-type");
+  constructor(xml) {
+    this._setType = getXmlAttribute(xml, "set-type");
+    this._flippedSetType = getXmlAttribute(xml, "flipped-set-type");
+    this._removeSetType = getXmlAttribute(xml, "remove-set-type");
   }
   hasStaticId() {
     return this._staticId >= 0;

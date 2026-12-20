@@ -3,8 +3,8 @@ var WiredOpenContractMessageComposer = class {
     __name(this, "WiredOpenContractMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(contractId) {
+    this._data.push(contractId);
   }
   get disposed() {
     return false;

@@ -51,5 +51,5 @@ var TextAsset = class TextAsset {
     if (!(soundAsset instanceof TextAsset)) throw new Error("Provided asset is not of type TextAsset!");
     this._content = soundAsset._content;
   }
-  setParamsDesc(e) {}
+  setParamsDesc(paramsDesc) {}
 };

@@ -16,25 +16,25 @@ var SnowWarGameObjectData = class SnowWarGameObjectData {
   get id() {
     return this.getVariable(1);
   }
-  getVariable(e) {
-    return this._variables[e];
+  getVariable(index) {
+    return this._variables[index];
   }
-  setVariable(e, t) {
-    this._variables[e] = t;
+  setVariable(index, value) {
+    this._variables[index] = value;
   }
-  constructor(e, t) {
-    this.setVariable(0, e);
-    this.setVariable(1, t);
+  constructor(objectType, objectId) {
+    this.setVariable(0, objectType);
+    this.setVariable(1, objectId);
   }
-  parseVariables(wrapper, t) {
-    for (let i = 2; i < t; ++i) this._variables.push(wrapper.readInteger());
+  parseVariables(wrapper, numberOfVariables) {
+    for (let i = 2; i < numberOfVariables; ++i) this._variables.push(wrapper.readInteger());
   }
   parse(wrapper) {}
-  static register(e, t) {
-    SnowWarGameObjectData._registeredClasses.set(e, t);
+  static register(objectType, objectClass) {
+    SnowWarGameObjectData._registeredClasses.set(objectType, objectClass);
   }
-  static create(e, t) {
-    let r = SnowWarGameObjectData._registeredClasses.get(e);
-    return r == null ? null : new r(e, t);
+  static create(objectType, objectId) {
+    let objectClass = SnowWarGameObjectData._registeredClasses.get(objectType);
+    return objectClass == null ? null : new objectClass(objectType, objectId);
   }
 };

@@ -1,5 +1,5 @@
-function getXmlText(i, e = "") {
-  let t = toXmlElement(i);
-  return t == null ? e : (t.textContent?.trim() ?? e);
+function getXmlText(source, fallback = "") {
+  let element = toXmlElement(source);
+  return element == null ? fallback : (element.textContent?.trim() ?? fallback);
 }
 __name(getXmlText, "getXmlText");

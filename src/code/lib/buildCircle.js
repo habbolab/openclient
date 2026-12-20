@@ -7,131 +7,131 @@ var initBuildCircle = __esm(() => {
   initExtensions();
   buildCircle = {
     extension: { type: ExtensionType.ShapeBuilder, name: "circle" },
-    build(i, e) {
-      let t;
-      let r;
-      let a;
-      let s;
-      let o;
-      let d;
+    build(i, points) {
+      let centerX;
+      let centerY;
+      let innerHalfWidth;
+      let innerHalfHeight;
+      let radiusX;
+      let radiusY;
       if (i.type === "circle") {
         let W = i;
-        o = d = W.radius;
-        if (o <= 0) return false;
-        t = W.x;
-        r = W.y;
-        a = s = 0;
+        radiusX = radiusY = W.radius;
+        if (radiusX <= 0) return false;
+        centerX = W.x;
+        centerY = W.y;
+        innerHalfWidth = innerHalfHeight = 0;
       } else if (i.type === "ellipse") {
         let W = i;
-        o = W.halfWidth;
-        d = W.halfHeight;
-        if (o <= 0 || d <= 0) return false;
-        t = W.x;
-        r = W.y;
-        a = s = 0;
+        radiusX = W.halfWidth;
+        radiusY = W.halfHeight;
+        if (radiusX <= 0 || radiusY <= 0) return false;
+        centerX = W.x;
+        centerY = W.y;
+        innerHalfWidth = innerHalfHeight = 0;
       } else {
         let W = i;
         let T = W.width / 2;
         let k = W.height / 2;
-        t = W.x + T;
-        r = W.y + k;
-        o = d = Math.max(0, Math.min(W.radius, Math.min(T, k)));
-        a = T - o;
-        s = k - d;
+        centerX = W.x + T;
+        centerY = W.y + k;
+        radiusX = radiusY = Math.max(0, Math.min(W.radius, Math.min(T, k)));
+        innerHalfWidth = T - radiusX;
+        innerHalfHeight = k - radiusY;
       }
-      if (a < 0 || s < 0) return false;
-      let c = Math.ceil(2.3 * Math.sqrt(o + d));
-      let f = c * 8 + (a ? 4 : 0) + (s ? 4 : 0);
-      if (f === 0) return false;
-      if (c === 0) {
-        e[0] = e[6] = t + a;
-        e[1] = e[3] = r + s;
-        e[2] = e[4] = t - a;
-        e[5] = e[7] = r - s;
+      if (innerHalfWidth < 0 || innerHalfHeight < 0) return false;
+      let segments = Math.ceil(2.3 * Math.sqrt(radiusX + radiusY));
+      let vertexCount = segments * 8 + (innerHalfWidth ? 4 : 0) + (innerHalfHeight ? 4 : 0);
+      if (vertexCount === 0) return false;
+      if (segments === 0) {
+        points[0] = points[6] = centerX + innerHalfWidth;
+        points[1] = points[3] = centerY + innerHalfHeight;
+        points[2] = points[4] = centerX - innerHalfWidth;
+        points[5] = points[7] = centerY - innerHalfHeight;
         return true;
       }
-      let l = 0;
-      let b = c * 4 + (a ? 2 : 0) + 2;
-      let _ = b;
-      let u = f;
-      let p = a + o;
-      let m = s;
-      let v = t + p;
-      let w = t - p;
-      let I = r + m;
-      e[l++] = v;
-      e[l++] = I;
-      e[--b] = I;
-      e[--b] = w;
-      if (s) {
-        let W = r - m;
-        e[_++] = w;
-        e[_++] = W;
-        e[--u] = W;
-        e[--u] = v;
+      let lowerRightIndex = 0;
+      let lowerLeftIndex = segments * 4 + (innerHalfWidth ? 2 : 0) + 2;
+      let upperLeftIndex = lowerLeftIndex;
+      let upperRightIndex = vertexCount;
+      let offsetX = innerHalfWidth + radiusX;
+      let offsetY = innerHalfHeight;
+      let rightX = centerX + offsetX;
+      let leftX = centerX - offsetX;
+      let lowerY = centerY + offsetY;
+      points[lowerRightIndex++] = rightX;
+      points[lowerRightIndex++] = lowerY;
+      points[--lowerLeftIndex] = lowerY;
+      points[--lowerLeftIndex] = leftX;
+      if (innerHalfHeight) {
+        let W = centerY - offsetY;
+        points[upperLeftIndex++] = leftX;
+        points[upperLeftIndex++] = W;
+        points[--upperRightIndex] = W;
+        points[--upperRightIndex] = rightX;
       }
-      for (let i = 1; i < c; i++) {
-        let T = (Math.PI / 2) * (i / c);
-        let k = a + Math.cos(T) * o;
-        let S = s + Math.sin(T) * d;
-        let V = t + k;
-        let z = t - k;
-        let X = r + S;
-        let Y = r - S;
-        e[l++] = V;
-        e[l++] = X;
-        e[--b] = X;
-        e[--b] = z;
-        e[_++] = z;
-        e[_++] = Y;
-        e[--u] = Y;
-        e[--u] = V;
+      for (let i = 1; i < segments; i++) {
+        let T = (Math.PI / 2) * (i / segments);
+        let k = innerHalfWidth + Math.cos(T) * radiusX;
+        let cornerY = innerHalfHeight + Math.sin(T) * radiusY;
+        let loopRightX = centerX + k;
+        let loopLeftX = centerX - k;
+        let loopLowerY = centerY + cornerY;
+        let loopUpperY = centerY - cornerY;
+        points[lowerRightIndex++] = loopRightX;
+        points[lowerRightIndex++] = loopLowerY;
+        points[--lowerLeftIndex] = loopLowerY;
+        points[--lowerLeftIndex] = loopLeftX;
+        points[upperLeftIndex++] = loopLeftX;
+        points[upperLeftIndex++] = loopUpperY;
+        points[--upperRightIndex] = loopUpperY;
+        points[--upperRightIndex] = loopRightX;
       }
-      p = a;
-      m = s + d;
-      v = t + p;
-      w = t - p;
-      I = r + m;
-      let C = r - m;
-      e[l++] = v;
-      e[l++] = I;
-      e[--u] = C;
-      e[--u] = v;
-      if (a) {
-        e[l++] = w;
-        e[l++] = I;
-        e[--u] = C;
-        e[--u] = w;
+      offsetX = innerHalfWidth;
+      offsetY = innerHalfHeight + radiusY;
+      rightX = centerX + offsetX;
+      leftX = centerX - offsetX;
+      lowerY = centerY + offsetY;
+      let upperY = centerY - offsetY;
+      points[lowerRightIndex++] = rightX;
+      points[lowerRightIndex++] = lowerY;
+      points[--upperRightIndex] = upperY;
+      points[--upperRightIndex] = rightX;
+      if (innerHalfWidth) {
+        points[lowerRightIndex++] = leftX;
+        points[lowerRightIndex++] = lowerY;
+        points[--upperRightIndex] = upperY;
+        points[--upperRightIndex] = leftX;
       }
       return true;
     },
-    triangulate(i, e, t, r, a, s) {
-      if (i.length === 0) return;
-      let o = 0;
-      let d = 0;
-      for (let l = 0; l < i.length; l += 2) {
-        o += i[l];
-        d += i[l + 1];
+    triangulate(points, vertices, vertexStride, verticesOffset, indices, indicesOffset) {
+      if (points.length === 0) return;
+      let centerX = 0;
+      let centerY = 0;
+      for (let i = 0; i < points.length; i += 2) {
+        centerX += points[i];
+        centerY += points[i + 1];
       }
-      o /= i.length / 2;
-      d /= i.length / 2;
-      let c = r;
-      e[c * t] = o;
-      e[c * t + 1] = d;
-      let f = c++;
-      for (let l = 0; l < i.length; l += 2) {
-        e[c * t] = i[l];
-        e[c * t + 1] = i[l + 1];
-        if (l > 0) {
-          a[s++] = c;
-          a[s++] = f;
-          a[s++] = c - 1;
+      centerX /= points.length / 2;
+      centerY /= points.length / 2;
+      let vertexIndex = verticesOffset;
+      vertices[vertexIndex * vertexStride] = centerX;
+      vertices[vertexIndex * vertexStride + 1] = centerY;
+      let centerIndex = vertexIndex++;
+      for (let i = 0; i < points.length; i += 2) {
+        vertices[vertexIndex * vertexStride] = points[i];
+        vertices[vertexIndex * vertexStride + 1] = points[i + 1];
+        if (i > 0) {
+          indices[indicesOffset++] = vertexIndex;
+          indices[indicesOffset++] = centerIndex;
+          indices[indicesOffset++] = vertexIndex - 1;
         }
-        c++;
+        vertexIndex++;
       }
-      a[s++] = f + 1;
-      a[s++] = f;
-      a[s++] = c - 1;
+      indices[indicesOffset++] = centerIndex + 1;
+      indices[indicesOffset++] = centerIndex;
+      indices[indicesOffset++] = vertexIndex - 1;
     },
   };
   buildEllipse = { ...buildCircle, extension: { ...buildCircle.extension, name: "ellipse" } };

@@ -10,23 +10,23 @@ var RoomChatInputWidget = class RoomChatInputWidget extends RoomWidgetBase {
   _lastPasteTime = 0;
   _roomUi;
   _desktop;
-  onRoomObjectDeselected = __name((e) => {
-    this.handleRoomObjectDeselected(e);
+  onRoomObjectDeselected = __name((event) => {
+    this.handleRoomObjectDeselected(event);
   }, "onRoomObjectDeselected");
-  onChatInputUpdate = __name((e) => {
-    this.handleChatInputUpdate(e);
+  onChatInputUpdate = __name((event) => {
+    this.handleChatInputUpdate(event);
   }, "onChatInputUpdate");
-  onUserInfoBound = __name((e) => {
-    this.onUserInfo(e);
+  onUserInfoBound = __name((event) => {
+    this.onUserInfo(event);
   }, "onUserInfoBound");
-  onFloodControl = __name((e) => {
-    this.handleFloodControl(e);
+  onFloodControl = __name((event) => {
+    this.handleFloodControl(event);
   }, "onFloodControl");
-  onReleaseTimerTickBound = __name((e) => {
-    this.onReleaseTimerTick(e);
+  onReleaseTimerTickBound = __name((timerEvent) => {
+    this.onReleaseTimerTick(timerEvent);
   }, "onReleaseTimerTickBound");
-  onReleaseTimerCompleteBound = __name((e) => {
-    this.onReleaseTimerComplete(e);
+  onReleaseTimerCompleteBound = __name((timerEvent) => {
+    this.onReleaseTimerComplete(timerEvent);
   }, "onReleaseTimerCompleteBound");
   constructor(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager, roomUi, desktop) {
     super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
@@ -67,9 +67,15 @@ var RoomChatInputWidget = class RoomChatInputWidget extends RoomWidgetBase {
   setLastPasteTime() {
     this._lastPasteTime = getTimer();
   }
-  sendChat(e, t, r = "", a = 0) {
+  sendChat(text, chatType, recipientName = "", styleId = 0) {
     if (this._floodBlocked || this.anotherFieldHasFocus) return;
-    let roomWidgetChatMessage = new RoomWidgetChatMessage(RoomWidgetChatMessage.WIDGET_MESSAGE_CHAT, e, t, r, a);
+    let roomWidgetChatMessage = new RoomWidgetChatMessage(
+      RoomWidgetChatMessage.WIDGET_MESSAGE_CHAT,
+      text,
+      chatType,
+      recipientName,
+      styleId,
+    );
     this.messageListener?.processWidgetMessage(roomWidgetChatMessage);
   }
   registerUpdateEvents(eventDispatcher) {
@@ -108,11 +114,11 @@ var RoomChatInputWidget = class RoomChatInputWidget extends RoomWidgetBase {
     this._selectedUserName = roomWidgetUserInfoUpdateEvent.name;
   }
   handleChatInputUpdate(event) {
-    let t = "";
+    let whisperCommand = "";
     switch (event.messageType) {
       case RoomWidgetChatInputContentUpdateEvent.MESSAGE_TYPE_WHISPER:
-        t = this.localizations?.getLocalization("widgets.chatinput.mode.whisper", ":tell") ?? ":tell";
-        this._visualization?.displaySpecialChatMessage(t, event.userName ?? "");
+        whisperCommand = this.localizations?.getLocalization("widgets.chatinput.mode.whisper", ":tell") ?? ":tell";
+        this._visualization?.displaySpecialChatMessage(whisperCommand, event.userName ?? "");
         break;
       case RoomWidgetChatInputContentUpdateEvent.MESSAGE_TYPE_SHOUT:
       default:
@@ -187,8 +193,8 @@ var RoomChatInputWidget = class RoomChatInputWidget extends RoomWidgetBase {
   reuse(desktop) {
     super.reuse(desktop);
     this._desktop = desktop;
-    let t = desktop?.roomSession?.isGameSession === true;
-    if (this._visualization?.isGameSession !== t) {
+    let isGameSession = desktop?.roomSession?.isGameSession === true;
+    if (this._visualization?.isGameSession !== isGameSession) {
       this._visualization?.dispose();
       this._visualization = new RoomChatInputView(this);
       if (this._floodBlocked) {

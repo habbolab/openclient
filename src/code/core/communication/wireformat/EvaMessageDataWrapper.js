@@ -4,8 +4,8 @@ var EvaMessageDataWrapper = class {
   }
   #id;
   #data;
-  constructor(e, data) {
-    this.#id = e;
+  constructor(id, data) {
+    this.#id = id;
     this.#data = data;
   }
   getID() {
@@ -13,26 +13,26 @@ var EvaMessageDataWrapper = class {
   }
   readString() {
     // patch 065-protocol-file
-    let e = this.#data.readUTF();
-    return globalThis.__ocWords?.read.get(this.#id)?.get(e) ?? globalThis.__ocWords?.in.get(e) ?? e;
+    let text = this.#data.readUTF();
+    return globalThis.__ocWords?.read.get(this.#id)?.get(text) ?? globalThis.__ocWords?.in.get(text) ?? text;
     // end patch 065-protocol-file
   }
   readInteger() {
     return this.#data.readInt();
   }
   readLong() {
-    let e = this.#data.readUnsignedInt();
-    let r = this.#data.readUnsignedInt();
-    let t = (e & 2147483648) !== 0;
-    if (t) {
-      e = ~e & 2147483647;
-      r = ~r + 1;
-      if (r === 0) {
-        e += 1;
+    let high = this.#data.readUnsignedInt();
+    let low = this.#data.readUnsignedInt();
+    let negative = (high & 2147483648) !== 0;
+    if (negative) {
+      high = ~high & 2147483647;
+      low = ~low + 1;
+      if (low === 0) {
+        high += 1;
       }
     }
-    let i = Number(e) * 4294967296 + r;
-    return t ? -i : i;
+    let result = Number(high) * 4294967296 + low;
+    return negative ? -result : result;
   }
   readBoolean() {
     return this.#data.readBoolean();

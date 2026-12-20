@@ -38,14 +38,18 @@ var MannequinWidgetHandler = class {
   processEvent(event) {
     switch (event.type) {
       case RoomEngineToWidgetEvent.REQUEST_MANNEQUIN: {
-        let t = event;
-        let roomObject = this._container?.roomEngine?.getRoomObject(t.roomId, t.objectId, t.category);
+        let mannequinEvent = event;
+        let roomObject = this._container?.roomEngine?.getRoomObject(
+          mannequinEvent.roomId,
+          mannequinEvent.objectId,
+          mannequinEvent.category,
+        );
         let model = roomObject?.getModel();
         let string = model?.getString(RoomObjectVariableEnum.FURNITURE_MANNEQUIN_FIGURE) ?? null;
         let string2 = model?.getString(RoomObjectVariableEnum.FURNITURE_MANNEQUIN_GENDER) ?? null;
         let string3 = model?.getString(RoomObjectVariableEnum.FURNITURE_MANNEQUIN_NAME) ?? "";
         if (string != null && string2 != null) {
-          this._widget?.open(roomObject?.getId() ?? t.objectId, string, string2, string3);
+          this._widget?.open(roomObject?.getId() ?? mannequinEvent.objectId, string, string2, string3);
         }
         break;
       }

@@ -46,18 +46,18 @@ var NavigatorSearchView = class NavigatorSearchView {
       this._container.findChildByName("refreshButtonContainer").visible = false;
     }
   }
-  setTextAndSearchModeFromFilter(e, t = "") {
+  setTextAndSearchModeFromFilter(filterText, overrideText = "") {
     if (!this._inputField || !this._filterTypeDropMenu || !this._container) return;
-    let r = SearchFilterEnum.filterInInput(e);
-    if (r !== 0) {
-      this._filterTypeDropMenu.selection = NavigatorSearchView.FILTER_MODE_TO_SELECTOR_INDEX[r];
-      this._inputField.caption = e.substring(SearchFilterEnum.FILTER_PREFIX[r].length);
+    let filterMode = SearchFilterEnum.filterInInput(filterText);
+    if (filterMode !== 0) {
+      this._filterTypeDropMenu.selection = NavigatorSearchView.FILTER_MODE_TO_SELECTOR_INDEX[filterMode];
+      this._inputField.caption = filterText.substring(SearchFilterEnum.FILTER_PREFIX[filterMode].length);
     } else {
-      this._inputField.caption = e;
+      this._inputField.caption = filterText;
       this._filterTypeDropMenu.selection = SearchFilterEnum.DEFAULT;
     }
-    if (t !== "" && t !== this._inputFieldPlaceholderText) {
-      this._inputField.caption = t;
+    if (overrideText !== "" && overrideText !== this._inputFieldPlaceholderText) {
+      this._inputField.caption = overrideText;
       this.setInputFieldTextFormattingToPlaceholder(true);
     } else {
       if (this._inputField.caption === "") {
@@ -85,8 +85,8 @@ var NavigatorSearchView = class NavigatorSearchView {
     let childByName = this._container.findChildByName("search.clear.icon");
     childByName.assetUri = "common_small_pen";
   }
-  keyUpHandler(e) {
-    if (e.keyCode === Keyboard.ENTER && this._navigator.currentResults) {
+  keyUpHandler(event) {
+    if (event.keyCode === Keyboard.ENTER && this._navigator.currentResults) {
       this._navigator.performSearch(this._navigator.currentResults.searchCodeOriginal, this.getFilterParameter());
     }
   }
@@ -111,9 +111,9 @@ var NavigatorSearchView = class NavigatorSearchView {
       }
     }
   }
-  setInputFieldTextFormattingToPlaceholder(e) {
+  setInputFieldTextFormattingToPlaceholder(isPlaceholder) {
     if (this._inputField) {
-      this._inputField.textColor = e
+      this._inputField.textColor = isPlaceholder
         ? NavigatorSearchView.INPUT_PLACEHOLDER_TEXTCOLOR
         : NavigatorSearchView.INPUT_TEXTCOLOR;
     }

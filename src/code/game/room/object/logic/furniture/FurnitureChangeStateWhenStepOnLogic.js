@@ -16,24 +16,24 @@ var FurnitureChangeStateWhenStepOnLogic = class extends FurnitureLogic {
       this.processOwnAvatarMove(t);
     }
   }, "onOwnAvatarMove");
-  processOwnAvatarMove(e) {
+  processOwnAvatarMove(moveEvent) {
     if (this.object == null) return;
     let location = this.object.getLocation();
     let direction = this.object.getDirection();
     let model = this.object.getModel();
-    let targetLoc = e.targetLoc;
+    let targetLoc = moveEvent.targetLoc;
     if (location == null || direction == null || model == null || targetLoc == null) return;
-    let o = model.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_X);
-    let d = model.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Y);
-    let c = (Math.trunc(direction.x + 45) % 360) / 90;
-    if (c === 1 || c === 3) {
-      [o, d] = [d, o];
+    let sizeX = model.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_X);
+    let sizeY = model.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Y);
+    let directionIndex = (Math.trunc(direction.x + 45) % 360) / 90;
+    if (directionIndex === 1 || directionIndex === 3) {
+      [sizeX, sizeY] = [sizeY, sizeX];
     }
-    let f =
+    let isInside =
       targetLoc.x >= location.x &&
-      targetLoc.x < location.x + o &&
+      targetLoc.x < location.x + sizeX &&
       targetLoc.y >= location.y &&
-      targetLoc.y < location.y + d;
-    this.object.setState(f ? 1 : 0, 0);
+      targetLoc.y < location.y + sizeY;
+    this.object.setState(isInside ? 1 : 0, 0);
   }
 };

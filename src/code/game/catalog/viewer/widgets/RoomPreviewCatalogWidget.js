@@ -32,9 +32,9 @@ var RoomPreviewCatalogWidget = class extends CatalogWidget {
       this.events?.dispatchEvent?.(new CatalogWidgetInitPurchaseEvent(false, r));
     }
   }
-  imageReady(e, bitmapData) {
+  imageReady(imageId, bitmapData) {
     if (!this.disposed) {
-      switch (e) {
+      switch (imageId) {
         case this._imageResultIdRoom:
           this._imageResultIdRoom = 0;
           this._roomImage?.dispose();
@@ -51,12 +51,12 @@ var RoomPreviewCatalogWidget = class extends CatalogWidget {
       }
     }
   }
-  imageFailed(e) {}
-  onPreviewProduct = __name((e) => {
-    this._offer = e.offer;
+  imageFailed(imageId) {}
+  onPreviewProduct = __name((event) => {
+    this._offer = event.offer;
   }, "onPreviewProduct");
-  eventProc = __name((e, mouseDownWindow) => {
-    switch (e.type) {
+  eventProc = __name((event, mouseDownWindow) => {
+    switch (event.type) {
       case WindowMouseEvent.UP:
         this._mouseDownWindow = null;
         break;
@@ -75,12 +75,25 @@ var RoomPreviewCatalogWidget = class extends CatalogWidget {
         break;
     }
   }, "eventProc");
-  onUpdateRoomPreview = __name((e) => {
+  onUpdateRoomPreview = __name((event) => {
     let roomEngine = this.page?.viewer.roomEngine ?? null;
     if (roomEngine == null) return;
-    let t = "window_double_default";
-    let roomImage = roomEngine.getRoomImage(e.floorType, e.wallType, e.landscapeType, e.tileSize, this, t);
-    let genericRoomObjectImage = roomEngine.getGenericRoomObjectImage(t, "", new Vector3d(180, 0, 0), e.tileSize, this);
+    let windowType = "window_double_default";
+    let roomImage = roomEngine.getRoomImage(
+      event.floorType,
+      event.wallType,
+      event.landscapeType,
+      event.tileSize,
+      this,
+      windowType,
+    );
+    let genericRoomObjectImage = roomEngine.getGenericRoomObjectImage(
+      windowType,
+      "",
+      new Vector3d(180, 0, 0),
+      event.tileSize,
+      this,
+    );
     if (roomImage == null || genericRoomObjectImage == null) return;
     this._imageResultIdRoom = roomImage.id;
     this._imageResultIdWindow = genericRoomObjectImage.id;
@@ -94,26 +107,26 @@ var RoomPreviewCatalogWidget = class extends CatalogWidget {
       this.setRoomImage(data, data2);
     }
   }, "onUpdateRoomPreview");
-  setRoomImage(e, r) {
+  setRoomImage(roomImage, windowImage) {
     if (this.window == null || this.window.disposed) return;
     let childByName = this.window.getChildByName("catalog_floor_preview_example");
     if (childByName == null) return;
     if (childByName.bitmap == null) {
       childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 16777215);
     }
-    let i = -45;
-    let s = 20;
+    let offsetX = -45;
+    let offsetY = 20;
     childByName.bitmap.fillRect(childByName.bitmap.rect, 16777215);
-    let o = (childByName.width - e.width) / 2 + i;
-    let d = (childByName.height - e.height) / 2 + s;
-    childByName.bitmap.copyPixels(e, e.rect, new FlashPoint(o, d), null, null, true);
-    let c = childByName.width / 2 + i;
-    let f = childByName.height / 2 + s - r.height;
+    let roomX = (childByName.width - roomImage.width) / 2 + offsetX;
+    let roomY = (childByName.height - roomImage.height) / 2 + offsetY;
+    childByName.bitmap.copyPixels(roomImage, roomImage.rect, new FlashPoint(roomX, roomY), null, null, true);
+    let windowX = childByName.width / 2 + offsetX;
+    let windowY = childByName.height / 2 + offsetY - windowImage.height;
     // patch 011-spaces-preview-window
-    c += 4;
-    f += 30;
+    windowX += 4;
+    windowY += 30;
     // end patch 011-spaces-preview-window
-    childByName.bitmap.copyPixels(r, r.rect, new FlashPoint(c, f), null, null, true);
+    childByName.bitmap.copyPixels(windowImage, windowImage.rect, new FlashPoint(windowX, windowY), null, null, true);
     childByName.invalidate();
   }
 };

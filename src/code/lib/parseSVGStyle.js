@@ -1,63 +1,63 @@
-function parseSVGStyle(i, e) {
+function parseSVGStyle(i, context) {
   let attribute = i.getAttribute("style");
-  let r = {};
-  let a = {};
-  let s = { strokeStyle: r, fillStyle: a, useFill: false, useStroke: false };
+  let strokeStyle = {};
+  let fillStyle = {};
+  let styleState = { strokeStyle, fillStyle, useFill: false, useStroke: false };
   for (let o in styleAttributes) {
     let attribute = i.getAttribute(o);
     if (attribute) {
-      parseAttribute(e, s, o, attribute.trim());
+      parseAttribute(context, styleState, o, attribute.trim());
     }
   }
   if (attribute) {
     let o = attribute.split(";");
     for (let i = 0; i < o.length; i++) {
-      let c = o[i].trim();
-      let [f, l] = c.split(":");
-      if (styleAttributes[f]) {
-        parseAttribute(e, s, f, l.trim());
+      let declaration = o[i].trim();
+      let [property, value] = declaration.split(":");
+      if (styleAttributes[property]) {
+        parseAttribute(context, styleState, property, value.trim());
       }
     }
   }
   return {
-    strokeStyle: s.useStroke ? r : null,
-    fillStyle: s.useFill ? a : null,
-    useFill: s.useFill,
-    useStroke: s.useStroke,
+    strokeStyle: styleState.useStroke ? strokeStyle : null,
+    fillStyle: styleState.useFill ? fillStyle : null,
+    useFill: styleState.useFill,
+    useStroke: styleState.useStroke,
   };
 }
-function parseAttribute(i, e, t, r) {
-  switch (t) {
+function parseAttribute(context, styleState, attributeName, value) {
+  switch (attributeName) {
     case "stroke":
-      if (r !== "none") {
-        if (r.startsWith("url(")) {
-          let a = extractSvgUrlId(r);
-          e.strokeStyle.fill = i.defs[a];
-        } else e.strokeStyle.color = ___a.shared.setValue(r).toNumber();
-        e.useStroke = true;
+      if (value !== "none") {
+        if (value.startsWith("url(")) {
+          let a = extractSvgUrlId(value);
+          styleState.strokeStyle.fill = context.defs[a];
+        } else styleState.strokeStyle.color = ___a.shared.setValue(value).toNumber();
+        styleState.useStroke = true;
       }
       break;
     case "stroke-width":
-      e.strokeStyle.width = Number(r);
+      styleState.strokeStyle.width = Number(value);
       break;
     case "fill":
-      if (r !== "none") {
-        if (r.startsWith("url(")) {
-          let a = extractSvgUrlId(r);
-          e.fillStyle.fill = i.defs[a];
-        } else e.fillStyle.color = ___a.shared.setValue(r).toNumber();
-        e.useFill = true;
+      if (value !== "none") {
+        if (value.startsWith("url(")) {
+          let a = extractSvgUrlId(value);
+          styleState.fillStyle.fill = context.defs[a];
+        } else styleState.fillStyle.color = ___a.shared.setValue(value).toNumber();
+        styleState.useFill = true;
       }
       break;
     case "fill-opacity":
-      e.fillStyle.alpha = Number(r);
+      styleState.fillStyle.alpha = Number(value);
       break;
     case "stroke-opacity":
-      e.strokeStyle.alpha = Number(r);
+      styleState.strokeStyle.alpha = Number(value);
       break;
     case "opacity":
-      e.fillStyle.alpha = Number(r);
-      e.strokeStyle.alpha = Number(r);
+      styleState.fillStyle.alpha = Number(value);
+      styleState.strokeStyle.alpha = Number(value);
       break;
   }
 }

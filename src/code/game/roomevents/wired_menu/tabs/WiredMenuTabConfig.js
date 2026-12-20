@@ -1,6 +1,6 @@
 var WiredMenuTabConfig = class {
-  constructor(e, tabClass, isCreateImmediately = true, isReusable = true, isEnabled = true) {
-    this._id = e;
+  constructor(id, tabClass, isCreateImmediately = true, isReusable = true, isEnabled = true) {
+    this._id = id;
     this._tabClass = tabClass;
     this._isCreateImmediately = isCreateImmediately;
     this._isReusable = isReusable;
@@ -21,8 +21,8 @@ var WiredMenuTabConfig = class {
   get titleLocalizationKey() {
     return `wiredmenu.${this._id}.title`;
   }
-  createTab(wiredMenuController, t) {
-    return new this._tabClass(wiredMenuController, t);
+  createTab(wiredMenuController, container) {
+    return new this._tabClass(wiredMenuController, container);
   }
   get isCreateImmediately() {
     return this._isCreateImmediately;

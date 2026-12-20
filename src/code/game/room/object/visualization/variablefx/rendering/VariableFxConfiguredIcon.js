@@ -11,22 +11,22 @@ var VariableFxConfiguredIcon = class VariableFxConfiguredIcon {
   static BAR_ICON_OVERLAP_PX = 5;
   static BAR_ICON_CONTENT_Y_OFFSET_PX = 2;
   static resolve(variableFxRendererContext) {
-    let t = this.readExtra(variableFxRendererContext.config.extra, this.ICON_CONFIG_EXTRA_KEY);
-    if (t == null || t.length === 0) return null;
-    let r = VariableFxIconDefinitions.resolve(variableFxRendererContext.assetProvider, t);
-    let a =
+    let iconName = this.readExtra(variableFxRendererContext.config.extra, this.ICON_CONFIG_EXTRA_KEY);
+    if (iconName == null || iconName.length === 0) return null;
+    let definition = VariableFxIconDefinitions.resolve(variableFxRendererContext.assetProvider, iconName);
+    let iconBitmapData =
       variableFxRendererContext.assetProvider == null
         ? null
-        : variableFxRendererContext.assetProvider.getBitmapData(r.assetName);
-    if (a == null) throw new Error("Missing Variable FX icon layer '" + r.assetName + "'.");
-    return new VariableFxConfiguredIcon(a, r);
+        : variableFxRendererContext.assetProvider.getBitmapData(definition.assetName);
+    if (iconBitmapData == null) throw new Error("Missing Variable FX icon layer '" + definition.assetName + "'.");
+    return new VariableFxConfiguredIcon(iconBitmapData, definition);
   }
   static resolveAlignment(variableFxRendererContext) {
-    let t = this.readExtra(variableFxRendererContext.config.extra, this.ICON_ALIGNMENT_CONFIG_EXTRA_KEY);
-    switch (t) {
+    let alignment = this.readExtra(variableFxRendererContext.config.extra, this.ICON_ALIGNMENT_CONFIG_EXTRA_KEY);
+    switch (alignment) {
       case VariableFxIconAlignment.RIGHT:
       case VariableFxIconAlignment.DOUBLE:
-        return t;
+        return alignment;
       default:
         return VariableFxIconAlignment.LEFT;
     }
@@ -50,7 +50,7 @@ var VariableFxConfiguredIcon = class VariableFxConfiguredIcon {
       overlapPx: this.BAR_ICON_OVERLAP_PX,
     });
   }
-  static readExtra(map, t) {
-    return map == null || map.getValue(t) == null ? null : String(map.getValue(t)).replace(/^\s+|\s+$/g, "");
+  static readExtra(map, key) {
+    return map == null || map.getValue(key) == null ? null : String(map.getValue(key)).replace(/^\s+|\s+$/g, "");
   }
 };

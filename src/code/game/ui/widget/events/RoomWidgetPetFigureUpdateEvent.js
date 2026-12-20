@@ -1,6 +1,6 @@
 var RoomWidgetPetFigureUpdateEvent = class RoomWidgetPetFigureUpdateEvent extends RoomWidgetUpdateEvent {
-  constructor(petId, image, a = false, s = false) {
-    super(RoomWidgetPetFigureUpdateEvent.PET_FIGURE_UPDATE, a, s);
+  constructor(petId, image, bubbles = false, cancelable = false) {
+    super(RoomWidgetPetFigureUpdateEvent.PET_FIGURE_UPDATE, bubbles, cancelable);
     this._petId = petId;
     this._image = image;
   }

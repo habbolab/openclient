@@ -1,10 +1,11 @@
 var webGLSupportedCache;
-function isWebGLSupported(i) {
+function isWebGLSupported(failIfMajorPerformanceCaveat) {
   webGLSupportedCache !== void 0 ||
     (webGLSupportedCache = (() => {
       let e = {
         stencil: true,
-        failIfMajorPerformanceCaveat: i ?? AbstractRendererExport.defaultOptions.failIfMajorPerformanceCaveat,
+        failIfMajorPerformanceCaveat:
+          failIfMajorPerformanceCaveat ?? AbstractRendererExport.defaultOptions.failIfMajorPerformanceCaveat,
       };
       try {
         if (!DOMAdapter.get().getWebGLRenderingContext()) return false;

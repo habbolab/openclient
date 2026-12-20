@@ -20,10 +20,10 @@ var BitmapFillController = class BitmapFillController extends StaticBitmapWrappe
   get fillMode() {
     return this._fillMode;
   }
-  set fillMode(e) {
-    let t = BitmapFillController.normalizeFillMode(e);
-    if (this._fillMode !== t) {
-      this._fillMode = t;
+  set fillMode(fillMode) {
+    let normalizedFillMode = BitmapFillController.normalizeFillMode(fillMode);
+    if (this._fillMode !== normalizedFillMode) {
+      this._fillMode = normalizedFillMode;
       this.invalidate();
     }
   }
@@ -39,15 +39,28 @@ var BitmapFillController = class BitmapFillController extends StaticBitmapWrappe
   get spacing() {
     return this._spacing;
   }
-  set spacing(e) {
-    let t = BitmapFillController.normalizeSpacing(e);
-    if (this._spacing !== t) {
-      this._spacing = t;
+  set spacing(spacing) {
+    let normalizedSpacing = BitmapFillController.normalizeSpacing(spacing);
+    if (this._spacing !== normalizedSpacing) {
+      this._spacing = normalizedSpacing;
       this.invalidate();
     }
   }
-  constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
-    let propertyDefaults = s.getWindowFactory().getThemeManager().getPropertyDefaults(r);
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure = null,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
+    let propertyDefaults = context.getWindowFactory().getThemeManager().getPropertyDefaults(style);
     this._fillMode = BitmapFillController.normalizeFillMode(
       String(propertyDefaults.get(PropertyKeys.BITMAP_FILL_MODE).value),
     );
@@ -55,61 +68,74 @@ var BitmapFillController = class BitmapFillController extends StaticBitmapWrappe
     this._spacing = BitmapFillController.normalizeSpacing(
       Number(propertyDefaults.get(PropertyKeys.ITEM_SPACING).value),
     );
-    super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
+    super.constructWindow(
+      name,
+      type,
+      style,
+      param,
+      context,
+      rectangle,
+      parent,
+      procedure,
+      properties,
+      tags,
+      id,
+      dynamicStyle,
+    );
   }
-  static normalizeFillMode(e) {
-    return this.FILL_MODES.includes(e) ? e : this.FILL_MODE_STRETCH;
+  static normalizeFillMode(fillMode) {
+    return this.FILL_MODES.includes(fillMode) ? fillMode : this.FILL_MODE_STRETCH;
   }
-  static normalizeSpacing(e) {
-    return Number.isNaN(e) ? 0 : Math.max(0, e);
+  static normalizeSpacing(spacing) {
+    return Number.isNaN(spacing) ? 0 : Math.max(0, spacing);
   }
-  static parseBoolean(e) {
-    if (typeof e == "boolean") return e;
-    if (typeof e == "string") {
-      let t = e.trim().toLowerCase();
-      return t === "true" || t === "1";
+  static parseBoolean(value) {
+    if (typeof value == "boolean") return value;
+    if (typeof value == "string") {
+      let text = value.trim().toLowerCase();
+      return text === "true" || text === "1";
     }
-    return !!e;
+    return !!value;
   }
   get properties() {
-    let e = [...super.properties];
-    e.push(this.createProperty(PropertyKeys.BITMAP_FILL_MODE, this._fillMode));
-    e.push(this.createProperty(PropertyKeys.TINT, this._tint));
-    e.push(this.createProperty(PropertyKeys.ITEM_SPACING, this._spacing));
-    return e;
+    let properties = [...super.properties];
+    properties.push(this.createProperty(PropertyKeys.BITMAP_FILL_MODE, this._fillMode));
+    properties.push(this.createProperty(PropertyKeys.TINT, this._tint));
+    properties.push(this.createProperty(PropertyKeys.ITEM_SPACING, this._spacing));
+    return properties;
   }
-  set properties(e) {
-    let t = false;
-    for (let r of e)
-      switch (r.key) {
+  set properties(properties) {
+    let changed = false;
+    for (let property of properties)
+      switch (property.key) {
         case PropertyKeys.BITMAP_FILL_MODE: {
-          let a = BitmapFillController.normalizeFillMode(String(r.value));
+          let a = BitmapFillController.normalizeFillMode(String(property.value));
           if (this._fillMode !== a) {
             this._fillMode = a;
-            t = true;
+            changed = true;
           }
           break;
         }
         case PropertyKeys.TINT: {
-          let a = BitmapFillController.parseBoolean(r.value);
+          let a = BitmapFillController.parseBoolean(property.value);
           if (this._tint !== a) {
             this._tint = a;
-            t = true;
+            changed = true;
           }
           break;
         }
         case PropertyKeys.ITEM_SPACING: {
-          let a = BitmapFillController.normalizeSpacing(Number(r.value));
+          let a = BitmapFillController.normalizeSpacing(Number(property.value));
           if (this._spacing !== a) {
             this._spacing = a;
-            t = true;
+            changed = true;
           }
           break;
         }
       }
-    if (t) {
+    if (changed) {
       this.invalidate();
     }
-    super.properties = e;
+    super.properties = properties;
   }
 };

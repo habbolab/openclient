@@ -1,5 +1,5 @@
 var InputField = class extends FlashSprite {
-  constructor(context, dialogWidth, prompt, s, caption, subCaption, isPassword = false) {
+  constructor(context, dialogWidth, prompt, inputDefaultString, caption, subCaption, isPassword = false) {
     super();
     this._context = context;
     this._dialogWidth = dialogWidth;
@@ -7,7 +7,7 @@ var InputField = class extends FlashSprite {
     this._caption = caption;
     this._subCaption = subCaption;
     this._isPassword = isPassword;
-    this._inputDefaultString = s ?? "";
+    this._inputDefaultString = inputDefaultString ?? "";
     this.init();
   }
   static {
@@ -77,25 +77,25 @@ var InputField = class extends FlashSprite {
     flashSprite.addEventListener(FlashMouseEvent.CLICK, this.onInputBackgroundClicked);
     this._frame.y = -Math.trunc(-50 / 2);
   }
-  onInputChange = __name((t) => {
+  onInputChange = __name((event) => {
     if (!(this._promptField == null || this._field == null)) {
       this._promptField.visible = this._field.text.length === 0;
       if (this._field.width > this._maxWidth) {
         this._field.autoSize = TextFieldAutoSize.NONE;
         this._field.width = this._maxWidth;
       }
-      if (t != null) {
-        this.dispatchEvent(t.clone());
+      if (event != null) {
+        this.dispatchEvent(event.clone());
       }
     }
   }, "onInputChange");
-  onInputBackgroundClicked = __name((t) => {
+  onInputBackgroundClicked = __name((event) => {
     if (this._context != null && this._field != null) {
       this._context.stage.focus = this._field;
     }
     this.onInputClicked(null);
   }, "onInputBackgroundClicked");
-  onInputClicked = __name((t) => {
+  onInputClicked = __name((event) => {
     if (!(this._inputClickedAlready || this._promptField == null || this._field == null)) {
       this._promptField.visible = false;
       this._inputClickedAlready = true;

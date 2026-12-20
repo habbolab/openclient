@@ -1,19 +1,23 @@
-function getCacheableAssets(i, e, t) {
-  let r = {};
-  i.forEach((a) => {
-    r[a] = e;
+function getCacheableAssets(urls, spritesheet, isLinkedSheet) {
+  let assets = {};
+  urls.forEach((url) => {
+    assets[url] = spritesheet;
   });
-  Object.keys(e.textures).forEach((a) => {
-    r[`${e.cachePrefix}${a}`] = e.textures[a];
+  Object.keys(spritesheet.textures).forEach((textureName) => {
+    assets[`${spritesheet.cachePrefix}${textureName}`] = spritesheet.textures[textureName];
   });
-  if (!t) {
-    let a = path.dirname(i[0]);
-    e.linkedSheets.forEach((s, o) => {
-      let cacheableAssets = getCacheableAssets([`${a}/${e.data.meta.related_multi_packs[o]}`], s, true);
-      Object.assign(r, cacheableAssets);
+  if (!isLinkedSheet) {
+    let directory = path.dirname(urls[0]);
+    spritesheet.linkedSheets.forEach((linkedSheet, sheetIndex) => {
+      let cacheableAssets = getCacheableAssets(
+        [`${directory}/${spritesheet.data.meta.related_multi_packs[sheetIndex]}`],
+        linkedSheet,
+        true,
+      );
+      Object.assign(assets, cacheableAssets);
     });
   }
-  return r;
+  return assets;
 }
 var validImages;
 var spritesheetAsset;
@@ -49,65 +53,74 @@ var ___Qe = __esm(() => {
   spritesheetAsset = {
     extension: ExtensionType.Asset,
     cache: {
-      test: __name((i) => i instanceof SpritesheetExport, "test"),
-      getCacheableAssets: __name((i, e) => getCacheableAssets(i, e, false), "getCacheableAssets"),
+      test: __name((asset) => asset instanceof SpritesheetExport, "test"),
+      getCacheableAssets: __name(
+        (urls, spritesheet) => getCacheableAssets(urls, spritesheet, false),
+        "getCacheableAssets",
+      ),
     },
     resolver: {
       extension: { type: ExtensionType.ResolveParser, name: "resolveSpritesheet" },
-      test: __name((i) => {
-        let t = i.split("?")[0].split(".");
-        let r = t.pop();
-        let a = t.pop();
-        return r === "json" && validImages.includes(a);
+      test: __name((url) => {
+        let parts = url.split("?")[0].split(".");
+        let extension = parts.pop();
+        let imageFormat = parts.pop();
+        return extension === "json" && validImages.includes(imageFormat);
       }, "test"),
-      parse: __name((i) => {
-        let e = i.split(".");
-        return { resolution: parseFloat(Resolver.RETINA_PREFIX.exec(i)?.[1] ?? "1"), format: e[e.length - 2], src: i };
+      parse: __name((url) => {
+        let parts = url.split(".");
+        return {
+          resolution: parseFloat(Resolver.RETINA_PREFIX.exec(url)?.[1] ?? "1"),
+          format: parts[parts.length - 2],
+          src: url,
+        };
       }, "parse"),
     },
     loader: {
       name: "spritesheetLoader",
       id: "spritesheet",
       extension: { type: ExtensionType.LoadParser, priority: LoaderParserPriority.Normal, name: "spritesheetLoader" },
-      async testParse(i, e) {
-        return path.extname(e.src).toLowerCase() === ".json" && !!i.frames;
+      async testParse(json, asset) {
+        return path.extname(asset.src).toLowerCase() === ".json" && !!json.frames;
       },
-      async parse(i, e, t) {
-        let { texture: data, imageFilename: data2, textureOptions: data3, cachePrefix: o } = e?.data ?? {};
-        let d = path.dirname(e.src);
-        if (d && d.lastIndexOf("/") !== d.length - 1) {
-          d += "/";
+      async parse(json, asset, loader) {
+        let { texture: data, imageFilename: data2, textureOptions: data3, cachePrefix } = asset?.data ?? {};
+        let baseDir = path.dirname(asset.src);
+        if (baseDir && baseDir.lastIndexOf("/") !== baseDir.length - 1) {
+          baseDir += "/";
         }
-        let c;
-        if (data instanceof Texture) c = data;
+        let texture;
+        if (data instanceof Texture) texture = data;
         else {
-          let b = copySearchParams(d + (data2 ?? i.meta.image), e.src);
-          c = (await t.load([{ src: b, data: data3 }]))[b];
+          let b = copySearchParams(baseDir + (data2 ?? json.meta.image), asset.src);
+          texture = (await loader.load([{ src: b, data: data3 }]))[b];
         }
-        let spritesheetExport = new SpritesheetExport({ texture: c.source, data: i, cachePrefix: o });
+        let spritesheetExport = new SpritesheetExport({ texture: texture.source, data: json, cachePrefix });
         await spritesheetExport.parse();
-        let related_multi_packs = i?.meta?.related_multi_packs;
+        let related_multi_packs = json?.meta?.related_multi_packs;
         if (Array.isArray(related_multi_packs)) {
           let b = [];
-          for (let u of related_multi_packs) {
-            if (typeof u != "string") continue;
-            let p = d + u;
-            if (!e.data?.ignoreMultiPack) {
-              p = copySearchParams(p, e.src);
-              b.push(t.load({ src: p, data: { textureOptions: data3, ignoreMultiPack: true } }));
+          for (let packName of related_multi_packs) {
+            if (typeof packName != "string") continue;
+            let packUrl = baseDir + packName;
+            if (!asset.data?.ignoreMultiPack) {
+              packUrl = copySearchParams(packUrl, asset.src);
+              b.push(loader.load({ src: packUrl, data: { textureOptions: data3, ignoreMultiPack: true } }));
             }
           }
-          let _ = await Promise.all(b);
-          spritesheetExport.linkedSheets = _;
-          _.forEach((u) => {
-            u.linkedSheets = [spritesheetExport].concat(spritesheetExport.linkedSheets.filter((p) => p !== u));
+          let linkedSheets = await Promise.all(b);
+          spritesheetExport.linkedSheets = linkedSheets;
+          linkedSheets.forEach((linkedSheet) => {
+            linkedSheet.linkedSheets = [spritesheetExport].concat(
+              spritesheetExport.linkedSheets.filter((otherSheet) => otherSheet !== linkedSheet),
+            );
           });
         }
         return spritesheetExport;
       },
-      async unload(i, e, t) {
-        await t.unload(i.textureSource._sourceOrigin);
-        i.destroy(false);
+      async unload(spritesheet, asset, loader) {
+        await loader.unload(spritesheet.textureSource._sourceOrigin);
+        spritesheet.destroy(false);
       },
     },
   };

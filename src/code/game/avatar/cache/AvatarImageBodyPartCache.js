@@ -6,29 +6,29 @@ var AvatarImageBodyPartCache = class {
   _currentAction = null;
   _currentDirection = 0;
   _disposed = false;
-  setAction(currentAction, t) {
+  setAction(currentAction, lastAccessTime) {
     if (this._currentAction == null) {
       this._currentAction = currentAction;
     }
-    this.getActionCache(this._currentAction)?.setLastAccessTime(t);
+    this.getActionCache(this._currentAction)?.setLastAccessTime(lastAccessTime);
     this._currentAction = currentAction;
   }
   dispose() {
     if (!this._disposed) {
-      for (let e of this._cache.getKeys()) this._cache.getValue(e)?.dispose();
+      for (let actionKey of this._cache.getKeys()) this._cache.getValue(actionKey)?.dispose();
       this._cache.dispose();
       this._currentAction = null;
       this._currentDirection = 0;
       this._disposed = true;
     }
   }
-  disposeActions(e, t) {
+  disposeActions(maxAge, currentTime) {
     if (!this._disposed)
-      for (let r of this._cache.getKeys()) {
-        let value = this._cache.getValue(r);
-        if (value != null && t - value.getLastAccessTime() >= e) {
+      for (let actionKey of this._cache.getKeys()) {
+        let value = this._cache.getValue(actionKey);
+        if (value != null && currentTime - value.getLastAccessTime() >= maxAge) {
           value.dispose();
-          this._cache.remove(r);
+          this._cache.remove(actionKey);
         }
       }
   }
@@ -43,16 +43,16 @@ var AvatarImageBodyPartCache = class {
   }
   getActionCache(activeActionData = null) {
     if (this._currentAction == null && activeActionData == null) return null;
-    let t = activeActionData ?? this._currentAction;
-    return t == null
+    let actionData = activeActionData ?? this._currentAction;
+    return actionData == null
       ? null
-      : t.overridingAction !== ""
-        ? (this._cache.getValue(t.overridingAction) ?? null)
-        : (this._cache.getValue(t.id) ?? null);
+      : actionData.overridingAction !== ""
+        ? (this._cache.getValue(actionData.overridingAction) ?? null)
+        : (this._cache.getValue(actionData.id) ?? null);
   }
   updateActionCache(activeActionData, avatarImageActionCache) {
-    let r = activeActionData.overridingAction !== "" ? activeActionData.overridingAction : activeActionData.id;
-    this._cache.remove(r);
-    this._cache.add(r, avatarImageActionCache);
+    let actionKey = activeActionData.overridingAction !== "" ? activeActionData.overridingAction : activeActionData.id;
+    this._cache.remove(actionKey);
+    this._cache.add(actionKey, avatarImageActionCache);
   }
 };

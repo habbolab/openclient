@@ -37,10 +37,10 @@ var AbstractContract = class extends AbstractUbuntuWiredUI {
   createNewDefinitionFromUI() {
     return null;
   }
-  addContentsToComposer(e) {
-    e.push(this.contractId);
-    e.push(new Short(this.contractType()));
-    this.createNewDefinitionFromUI().addToComposer(e);
+  addContentsToComposer(contents) {
+    contents.push(this.contractId);
+    contents.push(new Short(this.contractType()));
+    this.createNewDefinitionFromUI().addToComposer(contents);
   }
   contractType() {
     return 0;

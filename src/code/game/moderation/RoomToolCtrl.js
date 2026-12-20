@@ -70,29 +70,29 @@ var RoomToolCtrl = class RoomToolCtrl {
       this._main.messageHandler.addRoomEnterListener(this);
     }
   }
-  static getLowestPoint(e) {
-    let t = 0;
-    for (let i = 0; i < e.numChildren; i++) {
-      let a = e.getChildAt(i);
-      if (a?.visible) {
-        t = Math.max(t, a.y + a.height);
+  static getLowestPoint(container) {
+    let lowest = 0;
+    for (let i = 0; i < container.numChildren; i++) {
+      let child = container.getChildAt(i);
+      if (child?.visible) {
+        lowest = Math.max(lowest, child.y + child.height);
       }
     }
-    return t;
+    return lowest;
   }
-  static moveChildrenToColumn(e, t, r) {
-    for (let i = 0; i < e.numChildren; i++) {
-      let s = e.getChildAt(i);
-      if (s != null && s.visible && s.height > 0) {
-        s.y = t;
-        t += s.height + r;
+  static moveChildrenToColumn(container, nextY, gap) {
+    for (let i = 0; i < container.numChildren; i++) {
+      let child = container.getChildAt(i);
+      if (child != null && child.visible && child.height > 0) {
+        child.y = nextY;
+        nextY += child.height + gap;
       }
     }
   }
-  setSendButtonState(e) {
-    let t = this._data != null && this._data.flatId === this._main.currentFlatId;
-    let childByName = this._frame?.findChildByName(e);
-    if (t && this._main.initMsg?.roomAlertPermission) {
+  setSendButtonState(buttonName) {
+    let isCurrentRoom = this._data != null && this._data.flatId === this._main.currentFlatId;
+    let childByName = this._frame?.findChildByName(buttonName);
+    if (isCurrentRoom && this._main.initMsg?.roomAlertPermission) {
       childByName?.enable();
     } else {
       childByName?.disable();
@@ -137,54 +137,54 @@ var RoomToolCtrl = class RoomToolCtrl {
   disposeItemFromList(itemListWindow, windowModel) {
     (itemListWindow != null && windowModel != null ? itemListWindow.removeListItem(windowModel) : null)?.dispose();
   }
-  refreshRoomData(roomData, t) {
-    let listItemByName = this._list?.getListItemByName(t);
+  refreshRoomData(roomData, listItemName) {
+    let listItemByName = this._list?.getListItemByName(listItemName);
     if (listItemByName == null || roomData == null) return;
-    let a = listItemByName.findChildByName("room_data");
-    if (a == null && this._roomDataTemplate != null) {
-      a = listItemByName.addChild(this._roomDataTemplate.clone());
+    let roomDataWindow = listItemByName.findChildByName("room_data");
+    if (roomDataWindow == null && this._roomDataTemplate != null) {
+      roomDataWindow = listItemByName.addChild(this._roomDataTemplate.clone());
     }
     if (!roomData.exists) {
       this.disposeItemFromList(this._list, listItemByName);
       this.disposeItemFromList(this._list, this._list?.getListItemByName("event_spacing") ?? null);
       return;
     }
-    if (a == null) return;
-    let childByName = a.findChildByName("name");
+    if (roomDataWindow == null) return;
+    let childByName = roomDataWindow.findChildByName("name");
     if (childByName != null) {
       childByName.caption = roomData.name;
       childByName.height = childByName.textHeight + 5;
     }
-    let childByName2 = a.findChildByName("desc");
+    let childByName2 = roomDataWindow.findChildByName("desc");
     if (childByName2 != null) {
       childByName2.caption = roomData.desc;
       childByName2.height = childByName2.textHeight + 5;
     }
-    let childByName3 = a.findChildByName("tags_cont");
-    let c = childByName3?.findChildByName("tags_txt");
-    if (childByName3 != null && c != null) {
-      c.caption = this.getTagsAsString(roomData.tags ?? []);
-      c.height = c.textHeight + 5;
-      childByName3.height = c.height;
+    let childByName3 = roomDataWindow.findChildByName("tags_cont");
+    let tagsText = childByName3?.findChildByName("tags_txt");
+    if (childByName3 != null && tagsText != null) {
+      tagsText.caption = this.getTagsAsString(roomData.tags ?? []);
+      tagsText.height = tagsText.textHeight + 5;
+      childByName3.height = tagsText.height;
       if ((roomData.tags?.length ?? 0) < 1) {
-        a.removeChild(childByName3);
+        roomDataWindow.removeChild(childByName3);
       }
     }
-    RoomToolCtrl.moveChildrenToColumn(a, childByName?.y ?? 0, 0);
-    a.height = RoomToolCtrl.getLowestPoint(a);
-    listItemByName.height = a.height + 2 * a.y;
+    RoomToolCtrl.moveChildrenToColumn(roomDataWindow, childByName?.y ?? 0, 0);
+    roomDataWindow.height = RoomToolCtrl.getLowestPoint(roomDataWindow);
+    listItemByName.height = roomDataWindow.height + 2 * roomDataWindow.y;
   }
-  getTagsAsString(e) {
-    return e.join(", ");
+  getTagsAsString(tags) {
+    return tags.join(", ");
   }
-  setTxt(e, t) {
-    let childByName = this._frame?.findChildByName(e);
+  setTxt(name, text) {
+    let childByName = this._frame?.findChildByName(name);
     if (childByName != null) {
-      childByName.text = t;
+      childByName.text = text;
     }
   }
-  onOwnerName = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK && this._data != null) {
+  onOwnerName = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK && this._data != null) {
       this._main.windowTracker.show(
         new UserInfoFrameCtrl(this._main, this._data.ownerId),
         this._frame,
@@ -194,13 +194,13 @@ var RoomToolCtrl = class RoomToolCtrl {
       );
     }
   }, "onOwnerName");
-  onEnterRoom = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK && this._data != null) {
+  onEnterRoom = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK && this._data != null) {
       this._main.goToRoom(this._data.flatId);
     }
   }, "onEnterRoom");
-  onChatlog = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK && this._data != null) {
+  onChatlog = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK && this._data != null) {
       this._main.windowTracker.show(
         new ChatlogCtrl(
           new GetRoomChatlogMessageComposer(0, this._data.flatId),
@@ -215,28 +215,28 @@ var RoomToolCtrl = class RoomToolCtrl {
       );
     }
   }, "onChatlog");
-  onEditInHk = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK && this._data != null) {
+  onEditInHk = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK && this._data != null) {
       this._main.openHkPage("roomadmin.url", `${this._data.flatId}`);
     }
   }, "onEditInHk");
-  onSendCaution = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onSendCaution = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.act(true);
     }
   }, "onSendCaution");
-  onSendMessage = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onSendMessage = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.act(false);
     }
   }, "onSendMessage");
-  act(e) {
+  act(isCaution) {
     if (this._includeInfo || (this._messageInput?.text ?? "") === "") {
       this._main.windowManager.alert("Alert", "You must input a message to the user", 0, this.onAlertClose);
       return;
     }
-    let t = this.determineAction(e, this._kickCheck?.isSelected ?? false);
-    this._main.connection?.send(new ModeratorActionMessageComposer(t, this._messageInput?.text ?? "", ""));
+    let action = this.determineAction(isCaution, this._kickCheck?.isSelected ?? false);
+    this._main.connection?.send(new ModeratorActionMessageComposer(action, this._messageInput?.text ?? "", ""));
     if (
       this._data != null &&
       ((this._lockCheck?.isSelected ?? false) ||
@@ -254,38 +254,38 @@ var RoomToolCtrl = class RoomToolCtrl {
     }
     this.dispose();
   }
-  determineAction(e, t) {
-    return t
-      ? e
+  determineAction(isCaution, isKick) {
+    return isKick
+      ? isCaution
         ? ModeratorActionMessageComposer.ACTION_KICK
         : ModeratorActionMessageComposer.ACTION_MESSAGE_AND_SOFT_KICK
-      : e
+      : isCaution
         ? ModeratorActionMessageComposer.ACTION_ALERT
         : ModeratorActionMessageComposer.ACTION_MESSAGE;
   }
-  onInputClick = __name((e) => {
-    if (!(e.type !== WindowEvent.WINDOW_EVENT_FOCUSED || !this._includeInfo || this._messageInput == null)) {
+  onInputClick = __name((event) => {
+    if (!(event.type !== WindowEvent.WINDOW_EVENT_FOCUSED || !this._includeInfo || this._messageInput == null)) {
       this._messageInput.text = "";
       this._includeInfo = false;
     }
   }, "onInputClick");
-  populateRoomMessageTemplates(e) {
-    e?.populate(this._main.initMsg?.roomMessageTemplates ?? []);
+  populateRoomMessageTemplates(templateSelect) {
+    templateSelect?.populate(this._main.initMsg?.roomMessageTemplates ?? []);
   }
-  onSelectTemplate = __name((e) => {
-    if (e.type !== WindowEvent.WINDOW_EVENT_SELECTED) return;
-    let t = this._main.initMsg?.roomMessageTemplates?.[this._msgSelect?.selection ?? -1];
-    if (t != null && this._messageInput != null) {
+  onSelectTemplate = __name((event) => {
+    if (event.type !== WindowEvent.WINDOW_EVENT_SELECTED) return;
+    let template = this._main.initMsg?.roomMessageTemplates?.[this._msgSelect?.selection ?? -1];
+    if (template != null && this._messageInput != null) {
       this._includeInfo = false;
-      this._messageInput.text = t;
+      this._messageInput.text = template;
     }
   }, "onSelectTemplate");
-  onClose = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onClose = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.dispose();
     }
   }, "onClose");
-  onAlertClose = __name((e) => {
-    e.dispose();
+  onAlertClose = __name((alertWindow) => {
+    alertWindow.dispose();
   }, "onAlertClose");
 };

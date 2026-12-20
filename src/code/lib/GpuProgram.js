@@ -14,31 +14,31 @@ var initGpuProgram = __esm(() => {
     static {
       __name(this, "GpuProgram");
     }
-    constructor(e) {
+    constructor(options) {
       this._layoutKey = 0;
       this._attributeLocationsKey = 0;
-      let { fragment: t, vertex: r, layout: a, gpuLayout: s, name: o } = e;
-      this.name = o;
-      this.fragment = t;
-      this.vertex = r;
-      if (t.source === r.source) {
-        let d = extractStructAndGroups(t.source);
+      let { fragment, vertex, layout, gpuLayout, name } = options;
+      this.name = name;
+      this.fragment = fragment;
+      this.vertex = vertex;
+      if (fragment.source === vertex.source) {
+        let d = extractStructAndGroups(fragment.source);
         this.structsAndGroups = d;
       } else {
-        let d = extractStructAndGroups(r.source);
-        let c = extractStructAndGroups(t.source);
-        this.structsAndGroups = removeStructAndGroupDuplicates(d, c);
+        let d = extractStructAndGroups(vertex.source);
+        let fragmentStructsAndGroups = extractStructAndGroups(fragment.source);
+        this.structsAndGroups = removeStructAndGroupDuplicates(d, fragmentStructsAndGroups);
       }
-      this.layout = a ?? generateLayoutHash(this.structsAndGroups);
-      this.gpuLayout = s ?? generateGpuLayoutGroups(this.structsAndGroups);
+      this.layout = layout ?? generateLayoutHash(this.structsAndGroups);
+      this.gpuLayout = gpuLayout ?? generateGpuLayoutGroups(this.structsAndGroups);
       this.autoAssignGlobalUniforms = this.layout[0]?.globalUniforms !== void 0;
       this.autoAssignLocalUniforms = this.layout[1]?.localUniforms !== void 0;
       this._generateProgramKey();
     }
     _generateProgramKey() {
-      let { vertex: e, fragment: t } = this;
-      let r = e.source + t.source + e.entryPoint + t.entryPoint;
-      this._layoutKey = createIdFromString(r, "program");
+      let { vertex, fragment } = this;
+      let programKey = vertex.source + fragment.source + vertex.entryPoint + fragment.entryPoint;
+      this._layoutKey = createIdFromString(programKey, "program");
     }
     get attributeData() {
       this._attributeData ?? (this._attributeData = extractAttributesFromGpuProgram(this.vertex));
@@ -52,13 +52,13 @@ var initGpuProgram = __esm(() => {
       this.vertex = null;
       gpuProgramCache[this._cacheKey] = null;
     }
-    static from(e) {
-      let t = `${e.vertex.source}:${e.fragment.source}:${e.fragment.entryPoint}:${e.vertex.entryPoint}`;
-      if (!gpuProgramCache[t]) {
-        gpuProgramCache[t] = new GpuProgram(e);
-        gpuProgramCache[t]._cacheKey = t;
+    static from(options) {
+      let cacheKey = `${options.vertex.source}:${options.fragment.source}:${options.fragment.entryPoint}:${options.vertex.entryPoint}`;
+      if (!gpuProgramCache[cacheKey]) {
+        gpuProgramCache[cacheKey] = new GpuProgram(options);
+        gpuProgramCache[cacheKey]._cacheKey = cacheKey;
       }
-      return gpuProgramCache[t];
+      return gpuProgramCache[cacheKey];
     }
   };
 });

@@ -14,8 +14,8 @@ var NewMoveTargetEventData = class extends SnowWarGameEventData {
   get y() {
     return this._y;
   }
-  constructor(e) {
-    super(e);
+  constructor(id) {
+    super(id);
   }
   parse(wrapper) {
     this._humanGameObjectId = wrapper.readInteger();

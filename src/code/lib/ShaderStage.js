@@ -2,10 +2,10 @@ var ShaderStage;
 var initShaderStage = __esm(() => {
   "use strict";
 
-  ShaderStage = ((i) => {
-    i[(i.VERTEX = 1)] = "VERTEX";
-    i[(i.FRAGMENT = 2)] = "FRAGMENT";
-    i[(i.COMPUTE = 4)] = "COMPUTE";
-    return i;
+  ShaderStage = ((shaderStage) => {
+    shaderStage[(shaderStage.VERTEX = 1)] = "VERTEX";
+    shaderStage[(shaderStage.FRAGMENT = 2)] = "FRAGMENT";
+    shaderStage[(shaderStage.COMPUTE = 4)] = "COMPUTE";
+    return shaderStage;
   })(ShaderStage || {});
 });

@@ -1,11 +1,11 @@
-function removeItems(i, e, t) {
-  let length = i.length;
-  let a;
-  if (e >= length || t === 0) return;
-  t = e + t > length ? length - e : t;
-  let s = length - t;
-  for (a = e; a < s; ++a) i[a] = i[a + t];
-  i.length = s;
+function removeItems(array, start, count) {
+  let length = array.length;
+  let index;
+  if (start >= length || count === 0) return;
+  count = start + count > length ? length - start : count;
+  let newLength = length - count;
+  for (index = start; index < newLength; ++index) array[index] = array[index + count];
+  array.length = newLength;
 }
 var initRemoveItems = __esm(() => {
   "use strict";

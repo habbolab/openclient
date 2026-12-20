@@ -12,13 +12,13 @@ var initHelloSystem = __esm(() => {
     constructor(renderer) {
       this._renderer = renderer;
     }
-    init(e) {
-      if (e.hello) {
-        let t = this._renderer.name;
+    init(options) {
+      if (options.hello) {
+        let rendererName = this._renderer.name;
         if (this._renderer.type === RendererType.WEBGL) {
-          t += ` ${this._renderer.context.webGLVersion}`;
+          rendererName += ` ${this._renderer.context.webGLVersion}`;
         }
-        sayHello(t);
+        sayHello(rendererName);
       }
     }
   };

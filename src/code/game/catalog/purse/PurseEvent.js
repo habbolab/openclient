@@ -8,8 +8,8 @@ var PurseEvent = class PurseEvent extends FlashEvent {
   static SILVER_BALANCE = "catalog_purse_silver_balance";
   _balance;
   _activityPointType;
-  constructor(e, balance, activityPointType, a = false, s = false) {
-    super(e, a, s);
+  constructor(type, balance, activityPointType, bubbles = false, cancelable = false) {
+    super(type, bubbles, cancelable);
     this._balance = balance;
     this._activityPointType = activityPointType;
   }

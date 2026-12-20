@@ -37,45 +37,45 @@ var FeaturedItemsCatalogWidget = class extends CatalogWidget {
     }
     return true;
   }
-  createItemFromTemplate(t, r) {
-    return this._template != null ? this.populateItem(t, this._template.clone(), r) : null;
+  createItemFromTemplate(item, index) {
+    return this._template != null ? this.populateItem(item, this._template.clone(), index) : null;
   }
-  populateItem(t, r, a) {
-    let childByName = r.findChildByName("item_title");
+  populateItem(item, itemView, index) {
+    let childByName = itemView.findChildByName("item_title");
     if (childByName != null) {
-      childByName.caption = t.itemName;
+      childByName.caption = item.itemName;
     }
-    if (t._itemPromoImage !== "") {
-      let childByName = r.findChildByName("item_image");
+    if (item._itemPromoImage !== "") {
+      let childByName = itemView.findChildByName("item_image");
       if (childByName != null) {
         let property = this._catalog?.getProperty("image.library.url") ?? "";
-        childByName.assetUri = `${property}${t._itemPromoImage}`;
+        childByName.assetUri = `${property}${item._itemPromoImage}`;
       }
     }
-    let childByName2 = r.getChildByName("event_catcher_region") ?? r;
-    childByName2.id = a;
+    let childByName2 = itemView.getChildByName("event_catcher_region") ?? itemView;
+    childByName2.id = index;
     childByName2.procedure = this.eventProc;
-    return r;
+    return itemView;
   }
-  eventProc = __name((t, r) => {
-    if (t.type !== WindowMouseEvent.DOWN) return;
-    let a = r.id;
-    let s = this._catalog?.frontPageItems?.[a] ?? null;
-    if (s != null)
-      switch (s.type) {
+  eventProc = __name((event, target) => {
+    if (event.type !== WindowMouseEvent.DOWN) return;
+    let index = target.id;
+    let item = this._catalog?.frontPageItems?.[index] ?? null;
+    if (item != null)
+      switch (item.type) {
         case FrontPageItem.ITEM_CATALOGUE_PAGE:
-          if (s.cataloguePageLocation === CatalogPageName.CATALOG_PAGE_MOBILE_BUNDLES) {
+          if (item.cataloguePageLocation === CatalogPageName.CATALOG_PAGE_MOBILE_BUNDLES) {
             this._catalog?.openCatalogPage(CatalogPageName.CATALOG_PAGE_BUNDLES, CatalogType.NORMAL);
             return;
           }
-          if (s.cataloguePageLocation === CatalogPageName.CATALOG_PAGE_MOBILE_SUBSCRIPTIONS) {
+          if (item.cataloguePageLocation === CatalogPageName.CATALOG_PAGE_MOBILE_SUBSCRIPTIONS) {
             this._catalog?.openCatalogPage(CatalogPageName.CATALOG_PAGE_CLUB, CatalogType.NORMAL);
             return;
           }
-          this._catalog?.openCatalogPage(s.cataloguePageLocation, CatalogType.NORMAL);
+          this._catalog?.openCatalogPage(item.cataloguePageLocation, CatalogType.NORMAL);
           break;
         case FrontPageItem.ITEM_PRODUCT_OFFER:
-          this._catalog?.openCatalogPageByOfferId(s.productOfferID, CatalogType.NORMAL);
+          this._catalog?.openCatalogPageByOfferId(item.productOfferID, CatalogType.NORMAL);
           break;
         default:
           break;

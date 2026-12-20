@@ -1,4 +1,4 @@
-function hasExtraDataKey(i, e) {
-  return !Array.isArray(i) && Object.prototype.hasOwnProperty.call(i, e);
+function hasExtraDataKey(extraData, key) {
+  return !Array.isArray(extraData) && Object.prototype.hasOwnProperty.call(extraData, key);
 }
 __name(hasExtraDataKey, "hasExtraDataKey");

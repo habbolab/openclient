@@ -2,23 +2,23 @@ var PressedButtonMiniAssetIconButtonPreset = class extends MiniAssetIconButtonPr
   static {
     __name(this, "PressedButtonMiniAssetIconButtonPreset");
   }
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, presetWiredStyle) {
+    super(roomEvents, presetManager, presetWiredStyle);
   }
-  setupPreset(e, t, r) {
-    super.setupPreset(e, t, r);
+  setupPreset(assetName, toolTipCaption, onClick) {
+    super.setupPreset(assetName, toolTipCaption, onClick);
     this.clickArea.addEventListener(WindowMouseEvent.OUT, this.maybeCancelEvent);
     this.clickArea.addEventListener(WindowMouseEvent.UP, this.maybeCancelEvent);
     this.updateUI();
   }
-  maybeCancelEvent = __name((...e) => {
-    let t = e[0];
-    if (t?.type === WindowMouseEvent.OUT && this.selected) {
-      t.preventWindowOperation();
+  maybeCancelEvent = __name((...args) => {
+    let mouseEvent = args[0];
+    if (mouseEvent?.type === WindowMouseEvent.OUT && this.selected) {
+      mouseEvent.preventWindowOperation();
     }
-    if (t?.type === WindowMouseEvent.UP) {
+    if (mouseEvent?.type === WindowMouseEvent.UP) {
       this.iconClicked();
-      t.preventWindowOperation();
+      mouseEvent.preventWindowOperation();
     }
   }, "maybeCancelEvent");
   updateUI() {
@@ -28,12 +28,12 @@ var PressedButtonMiniAssetIconButtonPreset = class extends MiniAssetIconButtonPr
       this.clickArea.color = 16777215;
       return;
     }
-    let e = this.selectedColor;
-    let t = 1.38;
+    let color = this.selectedColor;
+    let lightenFactor = 1.38;
     if (this._hovered && !this.selected) {
-      t = 1.6;
+      lightenFactor = 1.6;
     }
-    e = RoomEventsUtil.lightenColor(e, t);
-    this.clickArea.color = e;
+    color = RoomEventsUtil.lightenColor(color, lightenFactor);
+    this.clickArea.color = color;
   }
 };

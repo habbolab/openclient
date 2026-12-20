@@ -1,4 +1,4 @@
-function extractRendererCanvas(i, e) {
-  return i.extract.canvas(e);
+function extractRendererCanvas(renderer, options) {
+  return renderer.extract.canvas(options);
 }
 __name(extractRendererCanvas, "extractRendererCanvas");

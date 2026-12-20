@@ -29,7 +29,7 @@ var UiHelpBubblesWidget = class extends RoomWidgetBase {
   _nextBubbleIndex = 0;
   dispose() {
     if (!this.disposed) {
-      for (let t of this._bubbles.getKeys()) this._bubbles.getValue(t)?.dispose();
+      for (let key of this._bubbles.getKeys()) this._bubbles.getValue(key)?.dispose();
       if (this.windowManager) {
         this.windowManager.context.removeLinkEventTracker(this);
       }
@@ -60,17 +60,17 @@ var UiHelpBubblesWidget = class extends RoomWidgetBase {
   }
   addNextBubble() {
     if (this._bubbleDataList.length === 0 || this._bubbleDataList.length < this._nextBubbleIndex + 1) return;
-    let t = this._bubbleDataList[this._nextBubbleIndex];
-    let r = this._bubbleDataList.length > this._nextBubbleIndex + 1;
-    let name = t.name;
-    let uiHelpBubble = new UiHelpBubble(this, t, r);
+    let helpBubbleItem = this._bubbleDataList[this._nextBubbleIndex];
+    let hasNextBubble = this._bubbleDataList.length > this._nextBubbleIndex + 1;
+    let name = helpBubbleItem.name;
+    let uiHelpBubble = new UiHelpBubble(this, helpBubbleItem, hasNextBubble);
     if (this._bubbles.hasKey(name)) {
       this.removeHelpBubble(name);
     }
-    let o = this.checkElementPosition(uiHelpBubble);
+    let position = this.checkElementPosition(uiHelpBubble);
     this._nextBubbleIndex++;
-    if (o != null) {
-      uiHelpBubble.setPosition(new FlashPoint(o.x, o.y));
+    if (position != null) {
+      uiHelpBubble.setPosition(new FlashPoint(position.x, position.y));
       uiHelpBubble.getWindow()?.desktop.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onDesktopResized);
       uiHelpBubble.setModal(this.checkElementPosition(uiHelpBubble, true));
       this.addHelpBubble(name, uiHelpBubble);
@@ -79,10 +79,10 @@ var UiHelpBubblesWidget = class extends RoomWidgetBase {
       this.addNextBubble();
     }
   }
-  removeHelpBubble(t) {
-    let value = this._bubbles.getValue(t) ?? null;
+  removeHelpBubble(name) {
+    let value = this._bubbles.getValue(name) ?? null;
     if (value != null) {
-      this._bubbles.remove(t);
+      this._bubbles.remove(name);
       value.dispose();
       this.addNextBubble();
     }
@@ -91,136 +91,136 @@ var UiHelpBubblesWidget = class extends RoomWidgetBase {
     let roomWidgetScriptProceedMessage = new RoomWidgetScriptProceedMessage(RoomWidgetScriptProceedMessage.ANSWER);
     this.messageListener?.processWidgetMessage(roomWidgetScriptProceedMessage);
   }
-  linkReceived(t) {
-    let r = t.split("/");
-    let length = r.length;
+  linkReceived(link) {
+    let parts = link.split("/");
+    let length = parts.length;
     if (!(length < 3))
-      if (r[1] === "add") {
+      if (parts[1] === "add") {
         let s = 0;
-        let o = null;
+        let helpBubbleItem = null;
         for (let i = 2; i < length; i++)
           if ((s++, s === 1)) {
-            o = new HelpBubbleItem();
-            let c = r[i];
-            let f = UiHelpBubbleIconEnum[c];
-            o.name = f ?? c;
-            o.modal = true;
-          } else if (s === 2 && o != null) {
-            o.text = this.localizations?.getLocalization(r[i], r[i]) ?? r[i];
+            helpBubbleItem = new HelpBubbleItem();
+            let rawName = parts[i];
+            let iconName = UiHelpBubbleIconEnum[rawName];
+            helpBubbleItem.name = iconName ?? rawName;
+            helpBubbleItem.modal = true;
+          } else if (s === 2 && helpBubbleItem != null) {
+            helpBubbleItem.text = this.localizations?.getLocalization(parts[i], parts[i]) ?? parts[i];
             s = 0;
-            this._bubbleDataList.push(o);
+            this._bubbleDataList.push(helpBubbleItem);
           }
         this.addNextBubble();
-      } else if (r[1] === "remove") {
-        this.removeHelpBubble(r[2] ?? "");
+      } else if (parts[1] === "remove") {
+        this.removeHelpBubble(parts[2] ?? "");
       }
   }
-  checkElementPosition(uiHelpBubble, r = false) {
+  checkElementPosition(uiHelpBubble, forModal = false) {
     let window = uiHelpBubble.getWindow();
     if (window == null) return null;
     let name = uiHelpBubble.getName();
     if (name === "") return null;
     let height = window.height;
     let width = window.width;
-    let c = Direction.DOWN;
-    let f = -1;
-    let l = null;
+    let direction = Direction.DOWN;
+    let pointerOffset = -1;
+    let rectangle = null;
     if (this._toolBar != null) {
       let icon = this._toolBar.getIcon(name);
       if (icon != null) {
-        l = new FlashRectangle();
-        icon.getGlobalRectangle(l);
+        rectangle = new FlashRectangle();
+        icon.getGlobalRectangle(rectangle);
         uiHelpBubble.setCallback(icon);
       }
     }
-    if (this._friendBar != null && l == null) {
+    if (this._friendBar != null && rectangle == null) {
       let iconLocation = this._friendBar.getIconLocation(name);
       if (iconLocation != null) {
-        l = new FlashRectangle();
-        iconLocation.getGlobalRectangle(l);
+        rectangle = new FlashRectangle();
+        iconLocation.getGlobalRectangle(rectangle);
         uiHelpBubble.setCallback(iconLocation);
       }
     }
-    if (this._roomTools != null && l == null) {
+    if (this._roomTools != null && rectangle == null) {
       let iconLocation = this._roomTools.getIconLocation(name);
       if (iconLocation != null) {
-        l = new FlashRectangle();
-        iconLocation.getGlobalRectangle(l);
+        rectangle = new FlashRectangle();
+        iconLocation.getGlobalRectangle(rectangle);
         uiHelpBubble.setCallback(iconLocation);
       }
     }
-    if (l == null && this._chatInput != null && name === UiHelpBubbleIconEnum.CHAT_INPUT) {
+    if (rectangle == null && this._chatInput != null && name === UiHelpBubbleIconEnum.CHAT_INPUT) {
       let chatInputElements = this._chatInput.getChatInputElements();
       let _ = null;
-      let u = null;
+      let secondElement = null;
       if (chatInputElements.length > 1) {
         _ = chatInputElements[0];
-        u = chatInputElements[1];
+        secondElement = chatInputElements[1];
       }
-      l = _?.rectangle ?? null;
-      if (l != null) {
-        if (!r) {
-          l.y -= height - 40;
-          l.x += l.width / 2 - 10;
-          if (u != null) {
-            uiHelpBubble.onLastBubble(u);
+      rectangle = _?.rectangle ?? null;
+      if (rectangle != null) {
+        if (!forModal) {
+          rectangle.y -= height - 40;
+          rectangle.x += rectangle.width / 2 - 10;
+          if (secondElement != null) {
+            uiHelpBubble.onLastBubble(secondElement);
           }
-          uiHelpBubble.setArrowPos(c, f);
+          uiHelpBubble.setArrowPos(direction, pointerOffset);
         }
-        return l;
+        return rectangle;
       }
     }
-    if (l != null) {
-      if (r) return l;
-      let flashRectangle = new FlashRectangle(l.x, l.y, l.width, l.height);
+    if (rectangle != null) {
+      if (forModal) return rectangle;
+      let flashRectangle = new FlashRectangle(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
       let _ = 15;
       let width2 = window.desktop.width;
-      if (l.y - (height + _) < 50) {
+      if (rectangle.y - (height + _) < 50) {
         _ = 0;
       }
-      c = Direction.DOWN;
-      f = 0;
-      l.x += l.width / 2;
-      l.y -= height + _;
-      let p = l.right - flashRectangle.right;
-      if (p >= width / 2) {
-        p = width / 2 - 25;
+      direction = Direction.DOWN;
+      pointerOffset = 0;
+      rectangle.x += rectangle.width / 2;
+      rectangle.y -= height + _;
+      let rightOffset = rectangle.right - flashRectangle.right;
+      if (rightOffset >= width / 2) {
+        rightOffset = width / 2 - 25;
       }
-      if (l.y < height) {
-        l.y += l.height + height + 10;
-        c = Direction.UP;
-        if (p <= 30) {
-          p = p / 3;
+      if (rectangle.y < height) {
+        rectangle.y += rectangle.height + height + 10;
+        direction = Direction.UP;
+        if (rightOffset <= 30) {
+          rightOffset = rightOffset / 3;
         }
-        f = p;
-        uiHelpBubble.setArrowPos(c, f);
+        pointerOffset = rightOffset;
+        uiHelpBubble.setArrowPos(direction, pointerOffset);
       }
-      if (l.x < width / 2) {
-        l.x = 10;
-        f -= width / 2 - 30;
-        uiHelpBubble.setArrowPos(c, f);
-        return l;
+      if (rectangle.x < width / 2) {
+        rectangle.x = 10;
+        pointerOffset -= width / 2 - 30;
+        uiHelpBubble.setArrowPos(direction, pointerOffset);
+        return rectangle;
       }
-      if (l.x + width / 2 > width2) {
-        l.x = width2 - width / 2;
-        f = width / 4;
-        uiHelpBubble.setArrowPos(c, f);
-        return l;
+      if (rectangle.x + width / 2 > width2) {
+        rectangle.x = width2 - width / 2;
+        pointerOffset = width / 4;
+        uiHelpBubble.setArrowPos(direction, pointerOffset);
+        return rectangle;
       }
-      uiHelpBubble.setArrowPos(c, f);
+      uiHelpBubble.setArrowPos(direction, pointerOffset);
     }
-    return l;
+    return rectangle;
   }
-  addHelpBubble(t, uiHelpBubble) {
-    this._bubbles.add(t, uiHelpBubble);
+  addHelpBubble(name, uiHelpBubble) {
+    this._bubbles.add(name, uiHelpBubble);
   }
-  onDesktopResized = __name((t) => {
-    for (let r of this._bubbles.getKeys()) {
-      let value = this._bubbles.getValue(r);
+  onDesktopResized = __name((event) => {
+    for (let key of this._bubbles.getKeys()) {
+      let value = this._bubbles.getValue(key);
       if (value == null) continue;
-      let s = this.checkElementPosition(value);
-      if (s != null) {
-        value.setPosition(new FlashPoint(s.x, s.y));
+      let position = this.checkElementPosition(value);
+      if (position != null) {
+        value.setPosition(new FlashPoint(position.x, position.y));
         value.setModal(this.checkElementPosition(value, true));
       }
     }

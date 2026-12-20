@@ -35,31 +35,31 @@ var RecyclerPrizesCatalogWidget = class RecyclerPrizesCatalogWidget extends Cata
     this._selectedGridItem = selectedGridItem;
     selectedGridItem.activate();
     let childByName = this.window?.findChildByName("productView");
-    let a = selectedGridItem;
+    let productItem = selectedGridItem;
     this.viewProduct(
       this.page?.viewer.roomEngine ?? null,
       childByName,
-      a.productItemType,
-      a.productItemTypeId,
-      a.title,
+      productItem.productItemType,
+      productItem.productItemTypeId,
+      productItem.title,
       "",
     );
   }
   startDragAndDrop(productGridItem) {
     return false;
   }
-  viewProduct(roomEngine, t, r, a, s, o) {
-    let widget = t?.findChildByName("product_viewer")?.widget;
+  viewProduct(roomEngine, productView, productItemType, productItemTypeId, title, description) {
+    let widget = productView?.findChildByName("product_viewer")?.widget;
     if (widget != null) {
-      widget.productInfo = new RecycleRewardDisplayWrapper(r, a);
+      widget.productInfo = new RecycleRewardDisplayWrapper(productItemType, productItemTypeId);
     }
-    let childByName = t?.findChildByName("ctlg_product_name");
-    let childByName2 = t?.findChildByName("ctlg_description");
+    let childByName = productView?.findChildByName("ctlg_product_name");
+    let childByName2 = productView?.findChildByName("ctlg_description");
     if (childByName != null) {
-      childByName.caption = s;
+      childByName.caption = title;
     }
     if (childByName2 != null) {
-      childByName2.caption = o || "";
+      childByName2.caption = description || "";
     }
   }
   get recycler() {
@@ -78,20 +78,20 @@ var RecyclerPrizesCatalogWidget = class RecyclerPrizesCatalogWidget extends Cata
     }
   }, "onPrizesReceived");
   populateItemGrid() {
-    for (let e of this._prizes ?? []) this.createLevelItem(e);
+    for (let prizeLevelContainer of this._prizes ?? []) this.createLevelItem(prizeLevelContainer);
   }
   createLevelItem(prizeLevelContainer) {
     if (this._itemList == null || this._levelItemLayout == null) return;
-    let t = this.catalog?.windowManager.buildFromXML(this._levelItemLayout);
-    if (t == null) return;
-    this._itemList.addListItem(t);
-    let childByName = t.findChildByName("level_title");
+    let levelItem = this.catalog?.windowManager.buildFromXML(this._levelItemLayout);
+    if (levelItem == null) return;
+    this._itemList.addListItem(levelItem);
+    let childByName = levelItem.findChildByName("level_title");
     if (childByName != null) {
       childByName.caption =
         this.catalog?.localization?.getLocalization(`recycler.prizes.category.${prizeLevelContainer.prizeLevelId}`) ??
         "";
     }
-    let childByName2 = t.findChildByName("level_chances");
+    let childByName2 = levelItem.findChildByName("level_chances");
     if (childByName2 != null) {
       if (prizeLevelContainer.prizeLevelId === 1) {
         childByName2.visible = false;
@@ -106,30 +106,30 @@ var RecyclerPrizesCatalogWidget = class RecyclerPrizesCatalogWidget extends Cata
           ) ?? "";
       }
     }
-    let childByName3 = t.findChildByName("level_splitter");
+    let childByName3 = levelItem.findChildByName("level_splitter");
     if (childByName3 != null) {
       childByName3.visible = prizeLevelContainer.prizeLevelId > 1;
     }
-    let o = t.findChildByName("star_icon");
-    if (o != null) {
-      o.assetUri = `star_small_${RecyclerPrizesCatalogWidget.STAR_LEVELS[prizeLevelContainer.prizeLevelId - 1] ?? RecyclerPrizesCatalogWidget.STAR_LEVELS[0]}`;
+    let starIcon = levelItem.findChildByName("star_icon");
+    if (starIcon != null) {
+      starIcon.assetUri = `star_small_${RecyclerPrizesCatalogWidget.STAR_LEVELS[prizeLevelContainer.prizeLevelId - 1] ?? RecyclerPrizesCatalogWidget.STAR_LEVELS[0]}`;
     }
-    let d = t.findChildByName("itemGrid");
-    for (let c of prizeLevelContainer.prizes) this.createPrizeItem(c, d);
+    let itemGrid = levelItem.findChildByName("itemGrid");
+    for (let prizeContainer of prizeLevelContainer.prizes) this.createPrizeItem(prizeContainer, itemGrid);
   }
   createPrizeItem(prizeContainer, itemGridWindow) {
     if (prizeContainer == null || itemGridWindow == null || itemGridWindow.disposed || this._gridItemLayout == null)
       return;
-    let r = this.catalog?.windowManager.buildFromXML(this._gridItemLayout);
-    if (r == null) return;
-    let childByName = r.findChildByName("clubLevelIcon");
+    let gridItem = this.catalog?.windowManager.buildFromXML(this._gridItemLayout);
+    if (gridItem == null) return;
+    let childByName = gridItem.findChildByName("clubLevelIcon");
     if (childByName != null) {
       childByName.visible = false;
     }
-    prizeContainer.view = r;
+    prizeContainer.view = gridItem;
     prizeContainer.grid = this;
     prizeContainer.setIcon(this.page?.viewer.roomEngine ?? null);
-    itemGridWindow.addGridItem(r);
+    itemGridWindow.addGridItem(gridItem);
     itemGridWindow.height = itemGridWindow.scrollableRegion.height;
     if (prizeContainer instanceof DealPrizeContainer) {
       itemGridWindow.width = itemGridWindow.scrollableRegion.width;

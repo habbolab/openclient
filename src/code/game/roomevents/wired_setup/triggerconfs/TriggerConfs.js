@@ -43,12 +43,12 @@ var TriggerConfs = class {
   get confs() {
     return this._confs;
   }
-  getByCode(e) {
-    for (let t of this._confs) if (t.code === e) return t;
+  getByCode(code) {
+    for (let conf of this._confs) if (conf.code === code) return conf;
     return null;
   }
-  getElementByCode(e) {
-    return this.getByCode(e);
+  getElementByCode(code) {
+    return this.getByCode(code);
   }
   acceptTriggerable(triggerable) {
     return triggerable instanceof TriggerDefinition;

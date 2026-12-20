@@ -61,65 +61,65 @@ var UsersPerformingAction = class UsersPerformingAction extends DefaultSelectorT
   onActionSelected(expandableDropdownOption) {
     this.updateExtraSections();
   }
-  updateExtraSections(e = "") {
+  updateExtraSections(extraString = "") {
     let selectedAction = this.getSelectedAction();
     if (selectedAction == null || !selectedAction.hasExtra) {
       this._signSection.visible = false;
       this._danceSection.visible = false;
       return;
     }
-    let r = selectedAction.code === UsersPerformingAction.SIGN_ACTION_CODE;
-    let a = selectedAction.code === UsersPerformingAction.DANCE_ACTION_CODE;
-    this._signSection.visible = r;
-    this._danceSection.visible = a;
-    if (r) {
-      if (e === "") {
+    let isSign = selectedAction.code === UsersPerformingAction.SIGN_ACTION_CODE;
+    let isDance = selectedAction.code === UsersPerformingAction.DANCE_ACTION_CODE;
+    this._signSection.visible = isSign;
+    this._danceSection.visible = isDance;
+    if (isSign) {
+      if (extraString === "") {
         this._signFilterCheckbox.get(0).selected = false;
         this._signDropdown.selectedId = -1;
       } else {
         this._signFilterCheckbox.get(0).selected = true;
-        this._signDropdown.selectedId = selectedAction.convertExtraStringToCode(e);
+        this._signDropdown.selectedId = selectedAction.convertExtraStringToCode(extraString);
       }
     }
-    if (a) {
-      if (e === "") {
+    if (isDance) {
+      if (extraString === "") {
         this._danceFilterCheckbox.get(0).selected = false;
         this._danceDropdown.selectedId = -1;
       } else {
         this._danceFilterCheckbox.get(0).selected = true;
-        this._danceDropdown.selectedId = selectedAction.convertExtraStringToCode(e);
+        this._danceDropdown.selectedId = selectedAction.convertExtraStringToCode(extraString);
       }
     }
   }
   getSelectedAction() {
     return UsersPerformingAction.getActionByCode(this._actionDropdown.selectedId);
   }
-  static getActionByCode(e) {
-    for (let t of WiredUserAction.allWiredUserActions) if (e === t.code) return t;
+  static getActionByCode(code) {
+    for (let action of WiredUserAction.allWiredUserActions) if (code === action.code) return action;
     return null;
   }
-  getSelectedExtraCode(e) {
-    return e === UsersPerformingAction.SIGN_ACTION_CODE
+  getSelectedExtraCode(actionCode) {
+    return actionCode === UsersPerformingAction.SIGN_ACTION_CODE
       ? this._signFilterCheckbox.get(0).selected
         ? this._signDropdown.selectedId
         : -1
-      : e === UsersPerformingAction.DANCE_ACTION_CODE && this._danceFilterCheckbox.get(0).selected
+      : actionCode === UsersPerformingAction.DANCE_ACTION_CODE && this._danceFilterCheckbox.get(0).selected
         ? this._danceDropdown.selectedId
         : -1;
   }
   buildActionOptions() {
     return WiredUserAction.allWiredUserActions.map(
-      (e) => new ExpandableDropdownOption(e.code, this.l(`action.${e.code}`)),
+      (action) => new ExpandableDropdownOption(action.code, this.l(`action.${action.code}`)),
     );
   }
   buildSignOptions() {
-    let e = [];
-    for (let i = 0; i <= 17; i += 1) e.push(new ExpandableDropdownOption(i, this.l(`action.sign.${i}`)));
-    return e;
+    let options = [];
+    for (let i = 0; i <= 17; i += 1) options.push(new ExpandableDropdownOption(i, this.l(`action.sign.${i}`)));
+    return options;
   }
   buildDanceOptions() {
-    let e = [];
-    for (let i = 1; i <= 4; i += 1) e.push(new ExpandableDropdownOption(i, this.l(`action.dance.${i}`)));
-    return e;
+    let options = [];
+    for (let i = 1; i <= 4; i += 1) options.push(new ExpandableDropdownOption(i, this.l(`action.dance.${i}`)));
+    return options;
   }
 };

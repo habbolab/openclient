@@ -1,6 +1,6 @@
 var ExtraInfoDiscountValueItem = class ExtraInfoDiscountValueItem extends UpdateableExtraInfoListItem {
-  constructor(t, extraInfoItemData, catalog) {
-    super(null, t, extraInfoItemData, ExtraInfoListItem.ALIGN_BOTTOM, true);
+  constructor(itemId, extraInfoItemData, catalog) {
+    super(null, itemId, extraInfoItemData, ExtraInfoListItem.ALIGN_BOTTOM, true);
     this._catalog = catalog;
     this._starAnimationTimer = new Timer(150);
     this._starAnimationTimer.addEventListener(TimerEvent.TIMER, this.starAnimationTimerEvent);
@@ -142,40 +142,42 @@ var ExtraInfoDiscountValueItem = class ExtraInfoDiscountValueItem extends Update
         ExtraInfoDiscountValueItem.STRIKETHROUGH_RIGHT_MARGIN;
     }
     let childByName3 = this._window.findChildByName(ExtraInfoDiscountValueItem.ELEMENT_TOTAL_CURRENCY_VALUE_RIGHT);
-    let s = this._window.findChildByName(ExtraInfoDiscountValueItem.ELEMENT_TOTAL_RIGHT_CURRENCY_STRIKETHROUGH);
-    if (childByName3 != null && s != null) {
+    let strikethroughRight = this._window.findChildByName(
+      ExtraInfoDiscountValueItem.ELEMENT_TOTAL_RIGHT_CURRENCY_STRIKETHROUGH,
+    );
+    if (childByName3 != null && strikethroughRight != null) {
       let o = childByName3.x + childByName3.width - childByName3.textWidth;
-      s.x = o - ExtraInfoDiscountValueItem.STRIKETHROUGH_LEFT_MARGIN;
-      s.width =
+      strikethroughRight.x = o - ExtraInfoDiscountValueItem.STRIKETHROUGH_LEFT_MARGIN;
+      strikethroughRight.width =
         ExtraInfoDiscountValueItem.STRIKETHROUGH_LEFT_MARGIN +
         childByName3.textWidth +
         ExtraInfoDiscountValueItem.STRIKETHROUGH_RIGHT_MARGIN;
     }
   }
-  setElementText(t, r) {
-    let childByName = this._window?.findChildByName(t);
+  setElementText(elementName, text) {
+    let childByName = this._window?.findChildByName(elementName);
     if (childByName != null) {
-      childByName.caption = r;
+      childByName.caption = text;
     }
   }
-  setIconStyle(t, r) {
-    let childByName = this._window?.findChildByName(t);
+  setIconStyle(elementName, activityPointType) {
+    let childByName = this._window?.findChildByName(elementName);
     if (childByName != null) {
-      childByName.style = ActivityPointTypeEnum.getIconStyleFor(r, this._catalog, false);
+      childByName.style = ActivityPointTypeEnum.getIconStyleFor(activityPointType, this._catalog, false);
     }
   }
-  setLeftColumnVisibility(t) {
-    let r = [
+  setLeftColumnVisibility(visible) {
+    let elementNames = [
       ExtraInfoDiscountValueItem.ELEMENT_DISCOUNT_CURRENCY_ICON_LEFT,
       ExtraInfoDiscountValueItem.ELEMENT_DISCOUNT_CURRENCY_VALUE_LEFT,
       ExtraInfoDiscountValueItem.ELEMENT_TOTAL_CURRENCY_ICON_LEFT,
       ExtraInfoDiscountValueItem.ELEMENT_TOTAL_LEFT_CURRENCY_STRIKETHROUGH,
       ExtraInfoDiscountValueItem.ELEMENT_TOTAL_CURRENCY_VALUE_LEFT,
     ];
-    for (let a of r) {
-      let childByName = this._window?.findChildByName(a);
+    for (let elementName of elementNames) {
+      let childByName = this._window?.findChildByName(elementName);
       if (childByName != null) {
-        childByName.visible = t;
+        childByName.visible = visible;
       }
     }
   }
@@ -187,7 +189,7 @@ var ExtraInfoDiscountValueItem = class ExtraInfoDiscountValueItem extends Update
       this._starAnimationTimer?.start();
     }
   }
-  starAnimationTimerEvent = __name((t) => {
+  starAnimationTimerEvent = __name((event) => {
     let childByName = this._window?.findChildByName(ExtraInfoDiscountValueItem.ELEMENT_SPLASH_STAR);
     let content = this._catalog.assets.getAssetByName(`bundle_discount_star_${this._starAnimationFrame}`)?.content;
     if (childByName != null && content != null) {

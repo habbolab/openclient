@@ -6,35 +6,38 @@ var initGCManagedHash = __esm(() => {
     static {
       __name(this, "GCManagedHash");
     }
-    constructor(e) {
+    constructor(options) {
       this.items = Object.create(null);
-      let { renderer: t, type: r, onUnload: a, priority: s, name: o } = e;
-      this._renderer = t;
-      t.gc.addResourceHash(this, "items", r, s ?? 0);
-      this._onUnload = a;
-      this.name = o;
+      let { renderer, type, onUnload, priority, name } = options;
+      this._renderer = renderer;
+      renderer.gc.addResourceHash(this, "items", type, priority ?? 0);
+      this._onUnload = onUnload;
+      this.name = name;
     }
-    add(e) {
-      return this.items[e.uid]
+    add(item) {
+      return this.items[item.uid]
         ? false
-        : ((this.items[e.uid] = e), e.once("unload", this.remove, this), (e._gcLastUsed = this._renderer.gc.now), true);
+        : ((this.items[item.uid] = item),
+          item.once("unload", this.remove, this),
+          (item._gcLastUsed = this._renderer.gc.now),
+          true);
     }
-    remove(e, ...t) {
-      if (!this.items[e.uid]) return;
-      let r = e._gpuData[this._renderer.uid];
-      if (r) {
-        this._onUnload?.(e, ...t);
-        e.off("unload", this.remove, this);
-        r.destroy();
-        e._gpuData[this._renderer.uid] = null;
-        this.items[e.uid] = null;
+    remove(item, ...args) {
+      if (!this.items[item.uid]) return;
+      let gpuData = item._gpuData[this._renderer.uid];
+      if (gpuData) {
+        this._onUnload?.(item, ...args);
+        item.off("unload", this.remove, this);
+        gpuData.destroy();
+        item._gpuData[this._renderer.uid] = null;
+        this.items[item.uid] = null;
       }
     }
-    removeAll(...e) {
-      Object.values(this.items).forEach((t) => t && this.remove(t, ...e));
+    removeAll(...args) {
+      Object.values(this.items).forEach((item) => item && this.remove(item, ...args));
     }
-    destroy(...e) {
-      this.removeAll(...e);
+    destroy(...args) {
+      this.removeAll(...args);
       this.items = Object.create(null);
       this._renderer = null;
       this._onUnload = null;

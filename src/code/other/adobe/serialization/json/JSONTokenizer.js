@@ -13,36 +13,36 @@ var JSONTokenizer = class {
     this.nextChar();
   }
   getNextToken() {
-    let e = null;
+    let token = null;
     switch ((this.skipIgnored(), this.ch_)) {
       case "{":
-        e = JSONToken.create(JSONTokenType.LEFT_BRACE, this.ch_);
+        token = JSONToken.create(JSONTokenType.LEFT_BRACE, this.ch_);
         this.nextChar();
         break;
       case "}":
-        e = JSONToken.create(JSONTokenType.RIGHT_BRACE, this.ch_);
+        token = JSONToken.create(JSONTokenType.RIGHT_BRACE, this.ch_);
         this.nextChar();
         break;
       case "[":
-        e = JSONToken.create(JSONTokenType.LEFT_BRACKET, this.ch_);
+        token = JSONToken.create(JSONTokenType.LEFT_BRACKET, this.ch_);
         this.nextChar();
         break;
       case "]":
-        e = JSONToken.create(JSONTokenType.RIGHT_BRACKET, this.ch_);
+        token = JSONToken.create(JSONTokenType.RIGHT_BRACKET, this.ch_);
         this.nextChar();
         break;
       case ",":
-        e = JSONToken.create(JSONTokenType.COMMA, this.ch_);
+        token = JSONToken.create(JSONTokenType.COMMA, this.ch_);
         this.nextChar();
         break;
       case ":":
-        e = JSONToken.create(JSONTokenType.COLON, this.ch_);
+        token = JSONToken.create(JSONTokenType.COLON, this.ch_);
         this.nextChar();
         break;
       case "t": {
         let t = `t${this.nextChar()}${this.nextChar()}${this.nextChar()}`;
         if (t === "true") {
-          e = JSONToken.create(JSONTokenType.TRUE, true);
+          token = JSONToken.create(JSONTokenType.TRUE, true);
           this.nextChar();
         } else {
           this.parseError(`Expecting 'true' but found ${t}`);
@@ -52,7 +52,7 @@ var JSONTokenizer = class {
       case "f": {
         let t = `f${this.nextChar()}${this.nextChar()}${this.nextChar()}${this.nextChar()}`;
         if (t === "false") {
-          e = JSONToken.create(JSONTokenType.FALSE, false);
+          token = JSONToken.create(JSONTokenType.FALSE, false);
           this.nextChar();
         } else {
           this.parseError(`Expecting 'false' but found ${t}`);
@@ -62,7 +62,7 @@ var JSONTokenizer = class {
       case "n": {
         let t = `n${this.nextChar()}${this.nextChar()}${this.nextChar()}`;
         if (t === "null") {
-          e = JSONToken.create(JSONTokenType.NULL, null);
+          token = JSONToken.create(JSONTokenType.NULL, null);
           this.nextChar();
         } else {
           this.parseError(`Expecting 'null' but found ${t}`);
@@ -72,7 +72,7 @@ var JSONTokenizer = class {
       case "N": {
         let t = `N${this.nextChar()}${this.nextChar()}`;
         if (t === "NaN") {
-          e = JSONToken.create(JSONTokenType.NAN, Number.NaN);
+          token = JSONToken.create(JSONTokenType.NAN, Number.NaN);
           this.nextChar();
         } else {
           this.parseError(`Expecting 'NaN' but found ${t}`);
@@ -80,171 +80,174 @@ var JSONTokenizer = class {
         break;
       }
       case '"':
-        e = this.readString();
+        token = this.readString();
         break;
       default:
         if (this.isDigit(this.ch_) || this.ch_ === "-") {
-          e = this.readNumber();
+          token = this.readNumber();
         } else {
           if (this.ch_ === "") {
-            e = null;
+            token = null;
           } else {
             this.parseError(`Unexpected ${this.ch_} encountered`);
           }
         }
     }
-    return e;
+    return token;
   }
-  unescapeString(e) {
-    if (this._strict && this.controlCharsRegExp.test(e)) {
+  unescapeString(escaped) {
+    if (this._strict && this.controlCharsRegExp.test(escaped)) {
       this.parseError("String contains unescaped control character (0x00-0x1F)");
     }
-    let t = "";
-    let r = 0;
-    let a = 0;
-    let length = e.length;
+    let result = "";
+    let escapeIndex = 0;
+    let position = 0;
+    let length = escaped.length;
     do
-      if (((r = e.indexOf("\\", a)), r >= 0)) {
-        t += e.substring(a, r);
-        a = r + 2;
-        let o = e.charAt(r + 1);
-        switch (o) {
+      if (((escapeIndex = escaped.indexOf("\\", position)), escapeIndex >= 0)) {
+        result += escaped.substring(position, escapeIndex);
+        position = escapeIndex + 2;
+        let escapeChar = escaped.charAt(escapeIndex + 1);
+        switch (escapeChar) {
           case '"':
           case "\\":
-            t += o;
+            result += escapeChar;
             break;
           case "n":
-            t += `
+            result += `
 `;
             break;
           case "r":
-            t += "\r";
+            result += "\r";
             break;
           case "t":
-            t += "	";
+            result += "	";
             break;
           case "u": {
-            let d = a + 4;
-            if (d > length) {
+            let end = position + 4;
+            if (end > length) {
               this.parseError("Unexpected end of input.  Expecting 4 hex digits after \\u.");
             }
-            let c = "";
-            for (let i = a; i < d; i++) {
-              let l = e.charAt(i);
-              if (!this.isHexDigit(l)) {
-                this.parseError(`Excepted a hex digit, but found: ${l}`);
+            let hexDigits = "";
+            for (let i = position; i < end; i++) {
+              let hexChar = escaped.charAt(i);
+              if (!this.isHexDigit(hexChar)) {
+                this.parseError(`Excepted a hex digit, but found: ${hexChar}`);
               }
-              c += l;
+              hexDigits += hexChar;
             }
-            t += String.fromCharCode(Number.parseInt(c, 16));
-            a = d;
+            result += String.fromCharCode(Number.parseInt(hexDigits, 16));
+            position = end;
             break;
           }
           case "f":
-            t += "\f";
+            result += "\f";
             break;
           case "/":
-            t += "/";
+            result += "/";
             break;
           case "b":
-            t += "\b";
+            result += "\b";
             break;
           default:
-            t += `\\${o}`;
+            result += `\\${escapeChar}`;
         }
       } else {
-        t += e.substring(a);
+        result += escaped.substring(position);
         break;
       }
-    while (a < length);
-    return t;
+    while (position < length);
+    return result;
   }
-  parseError(e) {
-    throw new JSONParseError(e, this._loc, this.jsonString);
+  parseError(message) {
+    throw new JSONParseError(message, this._loc, this.jsonString);
   }
   readString() {
-    let e = this._loc;
+    let quoteIndex = this._loc;
     do
-      if (((e = this.jsonString.indexOf('"', e)), e >= 0)) {
-        let r = 0;
-        let a = e - 1;
-        for (; this.jsonString.charAt(a) === "\\";) {
-          r++;
-          a--;
+      if (((quoteIndex = this.jsonString.indexOf('"', quoteIndex)), quoteIndex >= 0)) {
+        let backslashCount = 0;
+        let scanIndex = quoteIndex - 1;
+        for (; this.jsonString.charAt(scanIndex) === "\\";) {
+          backslashCount++;
+          scanIndex--;
         }
-        if ((r & 1) === 0) break;
-        e++;
+        if ((backslashCount & 1) === 0) break;
+        quoteIndex++;
       } else this.parseError("Unterminated string literal");
     while (true);
-    let t = JSONToken.create(JSONTokenType.STRING, this.unescapeString(this.jsonString.substring(this._loc, e)));
-    this._loc = e + 1;
+    let token = JSONToken.create(
+      JSONTokenType.STRING,
+      this.unescapeString(this.jsonString.substring(this._loc, quoteIndex)),
+    );
+    this._loc = quoteIndex + 1;
     this.nextChar();
-    return t;
+    return token;
   }
   readNumber() {
-    let e = "";
+    let text = "";
     if (this.ch_ === "-") {
-      e += "-";
+      text += "-";
       this.nextChar();
     }
     if (!this.isDigit(this.ch_)) {
       this.parseError("Expecting a digit");
     }
     if (this.ch_ === "0") {
-      e += this.ch_;
+      text += this.ch_;
       this.nextChar();
       if (this.isDigit(this.ch_)) this.parseError("A digit cannot immediately follow 0");
       else if (!this._strict && this.ch_ === "x")
         for (
-          e += this.ch_,
+          text += this.ch_,
             this.nextChar(),
             this.isHexDigit(this.ch_)
-              ? ((e += this.ch_), this.nextChar())
+              ? ((text += this.ch_), this.nextChar())
               : this.parseError('Number in hex format require at least one hex digit after "0x"');
           this.isHexDigit(this.ch_);
         ) {
-          e += this.ch_;
+          text += this.ch_;
           this.nextChar();
         }
     } else
       for (; this.isDigit(this.ch_);) {
-        e += this.ch_;
+        text += this.ch_;
         this.nextChar();
       }
     if (this.ch_ === ".")
       for (
-        e += ".", this.nextChar(), this.isDigit(this.ch_) || this.parseError("Expecting a digit");
+        text += ".", this.nextChar(), this.isDigit(this.ch_) || this.parseError("Expecting a digit");
         this.isDigit(this.ch_);
       ) {
-        e += this.ch_;
+        text += this.ch_;
         this.nextChar();
       }
     if (this.ch_ === "e" || this.ch_ === "E")
       for (
-        e += "e",
+        text += "e",
           this.nextChar(),
-          (this.ch_ === "+" || this.ch_ === "-") && ((e += this.ch_), this.nextChar()),
+          (this.ch_ === "+" || this.ch_ === "-") && ((text += this.ch_), this.nextChar()),
           this.isDigit(this.ch_) || this.parseError("Scientific notation number needs exponent value");
         this.isDigit(this.ch_);
       ) {
-        e += this.ch_;
+        text += this.ch_;
         this.nextChar();
       }
-    let t = Number(e);
-    if (Number.isFinite(t) && !Number.isNaN(t)) return JSONToken.create(JSONTokenType.NUMBER, t);
-    this.parseError(`Number ${t} is not valid!`);
+    let number = Number(text);
+    if (Number.isFinite(number) && !Number.isNaN(number)) return JSONToken.create(JSONTokenType.NUMBER, number);
+    this.parseError(`Number ${number} is not valid!`);
   }
   nextChar() {
     this.ch_ = this.jsonString.charAt(this._loc++);
     return this.ch_;
   }
   skipIgnored() {
-    let e;
+    let startLocation;
     do {
-      e = this._loc;
+      startLocation = this._loc;
       this.skipWhite();
       this.skipComments();
-    } while (e !== this._loc);
+    } while (startLocation !== this._loc);
   }
   skipComments() {
     if (this.ch_ !== "/") return;
@@ -281,20 +284,20 @@ var JSONTokenizer = class {
   skipWhite() {
     for (; this.isWhiteSpace(this.ch_);) this.nextChar();
   }
-  isWhiteSpace(e) {
-    return e === " " ||
-      e === "	" ||
-      e ===
+  isWhiteSpace(character) {
+    return character === " " ||
+      character === "	" ||
+      character ===
         `
 ` ||
-      e === "\r"
+      character === "\r"
       ? true
-      : !this._strict && e.charCodeAt(0) === 160;
+      : !this._strict && character.charCodeAt(0) === 160;
   }
-  isDigit(e) {
-    return e >= "0" && e <= "9";
+  isDigit(character) {
+    return character >= "0" && character <= "9";
   }
-  isHexDigit(e) {
-    return this.isDigit(e) || (e >= "A" && e <= "F") || (e >= "a" && e <= "f");
+  isHexDigit(character) {
+    return this.isDigit(character) || (character >= "A" && character <= "F") || (character >= "a" && character <= "f");
   }
 };

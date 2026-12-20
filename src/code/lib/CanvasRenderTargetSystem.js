@@ -9,10 +9,10 @@ var initCanvasRenderTargetSystem = __esm(() => {
     static {
       __name(this, "CanvasRenderTargetSystem");
     }
-    constructor(e) {
-      super(e);
+    constructor(renderer) {
+      super(renderer);
       this.adaptor = new CanvasRenderTargetAdaptor();
-      this.adaptor.init(e, this);
+      this.adaptor.init(renderer, this);
     }
   };
   CanvasRenderTargetSystem.extension = { type: [ExtensionType.CanvasSystem], name: "renderTarget" };

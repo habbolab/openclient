@@ -1,113 +1,119 @@
 var particleUpdateFunctions = {
-  aVertex: __name((i, e, t, r, a) => {
-    let s = 0;
-    let o = 0;
-    let d = 0;
-    let c = 0;
-    for (let f = 0; f < i.length; ++f) {
-      let l = i[f];
-      let texture = l.texture;
-      let scaleX = l.scaleX;
-      let scaleY = l.scaleY;
-      let anchorX = l.anchorX;
-      let anchorY = l.anchorY;
+  aVertex: __name((particles, float32Buffer, uint32Buffer, offset, stride) => {
+    let right = 0;
+    let left = 0;
+    let bottom = 0;
+    let top = 0;
+    for (let i = 0; i < particles.length; ++i) {
+      let particle = particles[i];
+      let texture = particle.texture;
+      let scaleX = particle.scaleX;
+      let scaleY = particle.scaleY;
+      let anchorX = particle.anchorX;
+      let anchorY = particle.anchorY;
       let trim = texture.trim;
       let orig = texture.orig;
       if (trim) {
-        o = trim.x - anchorX * orig.width;
-        s = o + trim.width;
-        c = trim.y - anchorY * orig.height;
-        d = c + trim.height;
+        left = trim.x - anchorX * orig.width;
+        right = left + trim.width;
+        top = trim.y - anchorY * orig.height;
+        bottom = top + trim.height;
       } else {
-        s = orig.width * (1 - anchorX);
-        o = orig.width * -anchorX;
-        d = orig.height * (1 - anchorY);
-        c = orig.height * -anchorY;
+        right = orig.width * (1 - anchorX);
+        left = orig.width * -anchorX;
+        bottom = orig.height * (1 - anchorY);
+        top = orig.height * -anchorY;
       }
-      e[r] = o * scaleX;
-      e[r + 1] = c * scaleY;
-      e[r + a] = s * scaleX;
-      e[r + a + 1] = c * scaleY;
-      e[r + a * 2] = s * scaleX;
-      e[r + a * 2 + 1] = d * scaleY;
-      e[r + a * 3] = o * scaleX;
-      e[r + a * 3 + 1] = d * scaleY;
-      r += a * 4;
+      float32Buffer[offset] = left * scaleX;
+      float32Buffer[offset + 1] = top * scaleY;
+      float32Buffer[offset + stride] = right * scaleX;
+      float32Buffer[offset + stride + 1] = top * scaleY;
+      float32Buffer[offset + stride * 2] = right * scaleX;
+      float32Buffer[offset + stride * 2 + 1] = bottom * scaleY;
+      float32Buffer[offset + stride * 3] = left * scaleX;
+      float32Buffer[offset + stride * 3 + 1] = bottom * scaleY;
+      offset += stride * 4;
     }
   }, "aVertex"),
-  aPosition: __name((i, e, t, r, a) => {
-    for (let s = 0; s < i.length; ++s) {
-      let o = i[s];
-      let d = o.x;
-      let c = o.y;
-      e[r] = d;
-      e[r + 1] = c;
-      e[r + a] = d;
-      e[r + a + 1] = c;
-      e[r + a * 2] = d;
-      e[r + a * 2 + 1] = c;
-      e[r + a * 3] = d;
-      e[r + a * 3 + 1] = c;
-      r += a * 4;
+  aPosition: __name((particles, float32Buffer, uint32Buffer, offset, stride) => {
+    for (let i = 0; i < particles.length; ++i) {
+      let particle = particles[i];
+      let x = particle.x;
+      let y = particle.y;
+      float32Buffer[offset] = x;
+      float32Buffer[offset + 1] = y;
+      float32Buffer[offset + stride] = x;
+      float32Buffer[offset + stride + 1] = y;
+      float32Buffer[offset + stride * 2] = x;
+      float32Buffer[offset + stride * 2 + 1] = y;
+      float32Buffer[offset + stride * 3] = x;
+      float32Buffer[offset + stride * 3 + 1] = y;
+      offset += stride * 4;
     }
   }, "aPosition"),
-  aRotation: __name((i, e, t, r, a) => {
-    for (let s = 0; s < i.length; ++s) {
-      let rotation = i[s].rotation;
-      e[r] = rotation;
-      e[r + a] = rotation;
-      e[r + a * 2] = rotation;
-      e[r + a * 3] = rotation;
-      r += a * 4;
+  aRotation: __name((particles, float32Buffer, uint32Buffer, offset, stride) => {
+    for (let i = 0; i < particles.length; ++i) {
+      let rotation = particles[i].rotation;
+      float32Buffer[offset] = rotation;
+      float32Buffer[offset + stride] = rotation;
+      float32Buffer[offset + stride * 2] = rotation;
+      float32Buffer[offset + stride * 3] = rotation;
+      offset += stride * 4;
     }
   }, "aRotation"),
-  aUV: __name((i, e, t, r, a) => {
-    for (let s = 0; s < i.length; ++s) {
-      let uvs = i[s].texture.uvs;
-      e[r] = uvs.x0;
-      e[r + 1] = uvs.y0;
-      e[r + a] = uvs.x1;
-      e[r + a + 1] = uvs.y1;
-      e[r + a * 2] = uvs.x2;
-      e[r + a * 2 + 1] = uvs.y2;
-      e[r + a * 3] = uvs.x3;
-      e[r + a * 3 + 1] = uvs.y3;
-      r += a * 4;
+  aUV: __name((particles, float32Buffer, uint32Buffer, offset, stride) => {
+    for (let i = 0; i < particles.length; ++i) {
+      let uvs = particles[i].texture.uvs;
+      float32Buffer[offset] = uvs.x0;
+      float32Buffer[offset + 1] = uvs.y0;
+      float32Buffer[offset + stride] = uvs.x1;
+      float32Buffer[offset + stride + 1] = uvs.y1;
+      float32Buffer[offset + stride * 2] = uvs.x2;
+      float32Buffer[offset + stride * 2 + 1] = uvs.y2;
+      float32Buffer[offset + stride * 3] = uvs.x3;
+      float32Buffer[offset + stride * 3 + 1] = uvs.y3;
+      offset += stride * 4;
     }
   }, "aUV"),
-  aColor: __name((i, e, t, r, a) => {
-    for (let s = 0; s < i.length; ++s) {
-      let color = i[s].color;
-      t[r] = color;
-      t[r + a] = color;
-      t[r + a * 2] = color;
-      t[r + a * 3] = color;
-      r += a * 4;
+  aColor: __name((particles, float32Buffer, uint32Buffer, offset, stride) => {
+    for (let i = 0; i < particles.length; ++i) {
+      let color = particles[i].color;
+      uint32Buffer[offset] = color;
+      uint32Buffer[offset + stride] = color;
+      uint32Buffer[offset + stride * 2] = color;
+      uint32Buffer[offset + stride * 3] = color;
+      offset += stride * 4;
     }
   }, "aColor"),
 };
-function generateParticleUpdatePolyfill(i) {
-  let e = Object.values(i);
-  let t = e.filter((a) => a.dynamic);
-  let r = e.filter((a) => !a.dynamic);
-  return { dynamicUpdate: generatePolyfillUpdateFunction(t), staticUpdate: generatePolyfillUpdateFunction(r) };
+function generateParticleUpdatePolyfill(attributes) {
+  let attributeList = Object.values(attributes);
+  let dynamicAttributes = attributeList.filter((attribute) => attribute.dynamic);
+  let staticAttributes = attributeList.filter((attribute) => !attribute.dynamic);
+  return {
+    dynamicUpdate: generatePolyfillUpdateFunction(dynamicAttributes),
+    staticUpdate: generatePolyfillUpdateFunction(staticAttributes),
+  };
 }
 __name(generateParticleUpdatePolyfill, "generateParticleUpdatePolyfill");
-function generatePolyfillUpdateFunction(i) {
-  let e = 0;
-  let t = [];
-  for (let r = 0; r < i.length; r++) {
-    let a = i[r];
-    let s = getAttributeInfoFromFormat(a.format).stride / 4;
-    e += s;
-    t.push({ stride: s, updateFunction: a.updateFunction || particleUpdateFunctions[a.attributeName] });
+function generatePolyfillUpdateFunction(attributes) {
+  let totalStride = 0;
+  let updaters = [];
+  for (let i = 0; i < attributes.length; i++) {
+    let attribute = attributes[i];
+    let stride = getAttributeInfoFromFormat(attribute.format).stride / 4;
+    totalStride += stride;
+    updaters.push({
+      stride,
+      updateFunction: attribute.updateFunction || particleUpdateFunctions[attribute.attributeName],
+    });
   }
-  return (r, a, s) => {
-    let o = 0;
-    for (let i = 0; i < t.length; i++) {
-      let c = t[i];
-      c.updateFunction(r, a, s, o, e);
-      o += c.stride;
+  return (particles, float32Buffer, uint32Buffer) => {
+    let offset = 0;
+    for (let i = 0; i < updaters.length; i++) {
+      let updater = updaters[i];
+      updater.updateFunction(particles, float32Buffer, uint32Buffer, offset, totalStride);
+      offset += updater.stride;
     }
   };
 }
@@ -121,32 +127,33 @@ function generateShaderSyncPolyfill() {
   return syncShader;
 }
 __name(generateShaderSyncPolyfill, "generateShaderSyncPolyfill");
-function syncShader(i, e, t) {
-  let r = i.gl;
-  let shader = i.shader;
-  let s = shader._getProgramData(e.glProgram);
-  for (let o in e.groups) {
-    let d = e.groups[o];
-    for (let c in d.resources) {
-      let f = d.resources[c];
-      if (f instanceof UniformGroupExport) {
-        if (f.ubo) {
-          shader.bindUniformBlock(f, e._uniformBindMap[o][c], t.blockIndex++);
+function syncShader(renderer, program, state) {
+  let gl = renderer.gl;
+  let shader = renderer.shader;
+  let programData = shader._getProgramData(program.glProgram);
+  for (let groupIndex in program.groups) {
+    let group = program.groups[groupIndex];
+    for (let resourceName in group.resources) {
+      let resource = group.resources[resourceName];
+      if (resource instanceof UniformGroupExport) {
+        if (resource.ubo) {
+          shader.bindUniformBlock(resource, program._uniformBindMap[groupIndex][resourceName], state.blockIndex++);
         } else {
-          shader.updateUniformGroup(f);
+          shader.updateUniformGroup(resource);
         }
-      } else if (f instanceof BufferResource) shader.bindUniformBlock(f, e._uniformBindMap[o][c], t.blockIndex++);
-      else if (f instanceof TextureSourceRef || f instanceof TextureView) {
-        i.texture.bind(f, t.textureCount);
-        let l = e._uniformBindMap[o][c];
-        let b = s.uniformData[l];
-        if (b) {
-          if (b.value !== t.textureCount) {
-            r.uniform1i(b.location, t.textureCount);
+      } else if (resource instanceof BufferResource)
+        shader.bindUniformBlock(resource, program._uniformBindMap[groupIndex][resourceName], state.blockIndex++);
+      else if (resource instanceof TextureSourceRef || resource instanceof TextureView) {
+        renderer.texture.bind(resource, state.textureCount);
+        let uniformName = program._uniformBindMap[groupIndex][resourceName];
+        let uniform = programData.uniformData[uniformName];
+        if (uniform) {
+          if (uniform.value !== state.textureCount) {
+            gl.uniform1i(uniform.location, state.textureCount);
           }
-          t.textureCount++;
+          state.textureCount++;
         }
-      } else f instanceof PixiTextureStyle;
+      } else resource instanceof PixiTextureStyle;
     }
   }
 }

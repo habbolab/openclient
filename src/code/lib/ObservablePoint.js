@@ -6,36 +6,36 @@ var initObservablePoint = __esm(() => {
     static {
       __name(this, "ObservablePoint");
     }
-    constructor(observer, t, r) {
-      this._x = t || 0;
-      this._y = r || 0;
+    constructor(observer, x, y) {
+      this._x = x || 0;
+      this._y = y || 0;
       this._observer = observer;
     }
-    clone(e) {
-      return new ObservablePoint(e ?? this._observer, this._x, this._y);
+    clone(observer) {
+      return new ObservablePoint(observer ?? this._observer, this._x, this._y);
     }
-    set(e = 0, t = e) {
-      if (this._x !== e || this._y !== t) {
-        this._x = e;
-        this._y = t;
+    set(x = 0, y = x) {
+      if (this._x !== x || this._y !== y) {
+        this._x = x;
+        this._y = y;
         this._observer._onUpdate(this);
       }
       return this;
     }
-    copyFrom(e) {
-      if (this._x !== e.x || this._y !== e.y) {
-        this._x = e.x;
-        this._y = e.y;
+    copyFrom(point) {
+      if (this._x !== point.x || this._y !== point.y) {
+        this._x = point.x;
+        this._y = point.y;
         this._observer._onUpdate(this);
       }
       return this;
     }
-    copyTo(e) {
-      e.set(this._x, this._y);
-      return e;
+    copyTo(point) {
+      point.set(this._x, this._y);
+      return point;
     }
-    equals(e) {
-      return e.x === this._x && e.y === this._y;
+    equals(point) {
+      return point.x === this._x && point.y === this._y;
     }
     toString() {
       return `[pixi.js/math:ObservablePoint x=${this._x} y=${this._y} scope=${this._observer}]`;
@@ -43,18 +43,18 @@ var initObservablePoint = __esm(() => {
     get x() {
       return this._x;
     }
-    set x(e) {
-      if (this._x !== e) {
-        this._x = e;
+    set x(value) {
+      if (this._x !== value) {
+        this._x = value;
         this._observer._onUpdate(this);
       }
     }
     get y() {
       return this._y;
     }
-    set y(e) {
-      if (this._y !== e) {
-        this._y = e;
+    set y(value) {
+      if (this._y !== value) {
+        this._y = value;
         this._observer._onUpdate(this);
       }
     }

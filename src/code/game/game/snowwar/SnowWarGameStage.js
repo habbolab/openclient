@@ -8,10 +8,10 @@ var SnowWarGameStage = class SnowWarGameStage extends SynchronizedGameStage {
   _tiles = [];
   _defeatedBotIds = new Set();
   _snowmanTileBlocked = false;
-  blockSnowmanTile(e, t) {
+  blockSnowmanTile(tile, heightReduction) {
     if (!this._snowmanTileBlocked) {
-      e.blocked = true;
-      e.addToHeight(-t);
+      tile.blocked = true;
+      tile.addToHeight(-heightReduction);
       this._snowmanTileBlocked = true;
     }
   }
@@ -23,17 +23,17 @@ var SnowWarGameStage = class SnowWarGameStage extends SynchronizedGameStage {
     if (!(!event.isActive || !event.isDefeatedBot || this._defeatedBotIds.has(event.gameObjectId))) {
       this._defeatedBotIds.add(event.gameObjectId);
       event.onRemove();
-      for (let t of this.getGameObjects())
-        if (t instanceof SnowBallGameObject && t.throwingHuman === event) {
-          this.putGameObjectOnDeleteList(t);
+      for (let gameObject of this.getGameObjects())
+        if (gameObject instanceof SnowBallGameObject && gameObject.throwingHuman === event) {
+          this.putGameObjectOnDeleteList(gameObject);
         }
       this.snowmanObjective?.onBotDefeated();
     }
   }
   removeDefeatedBots() {
-    for (let e of this.getGameObjects())
-      if (e instanceof HumanGameObject && e.isDefeatedBot) {
-        this.putGameObjectOnDeleteList(e);
+    for (let gameObject of this.getGameObjects())
+      if (gameObject instanceof HumanGameObject && gameObject.isDefeatedBot) {
+        this.putGameObjectOnDeleteList(gameObject);
       }
     this._defeatedBotIds.clear();
   }
@@ -60,25 +60,25 @@ var SnowWarGameStage = class SnowWarGameStage extends SynchronizedGameStage {
       this.addFuseObjectsAndHeights(gameLevelData.fuseObjects);
     }
   }
-  addFuseObjectsAndHeights(e) {
-    for (let t of e) {
-      let r = this.getTileAt(t.x, t.y);
-      if (r != null) {
-        r.addFuseObject(t);
-        this.checkAndAdjustNeighbouringTiles(t);
+  addFuseObjectsAndHeights(fuseObjects) {
+    for (let fuseObject of fuseObjects) {
+      let tile = this.getTileAt(fuseObject.x, fuseObject.y);
+      if (tile != null) {
+        tile.addFuseObject(fuseObject);
+        this.checkAndAdjustNeighbouringTiles(fuseObject);
       }
     }
   }
   checkAndAdjustNeighbouringTiles(fuseObjectData) {
     let direction = fuseObjectData.direction;
-    let r = fuseObjectData.xDimension;
-    let a = fuseObjectData.yDimension;
+    let xDimension = fuseObjectData.xDimension;
+    let yDimension = fuseObjectData.yDimension;
     if (direction === Direction8.E.intValue() || direction === Direction8.W.intValue()) {
-      let s = r;
-      r = a;
-      a = s;
+      let previousXDimension = xDimension;
+      xDimension = yDimension;
+      yDimension = previousXDimension;
     }
-    for (let i = 1; i < r; i++) {
+    for (let i = 1; i < xDimension; i++) {
       let o = this.getTileAt(fuseObjectData.x + i, fuseObjectData.y);
       if (o != null) {
         o.addToHeight(fuseObjectData.height);
@@ -87,7 +87,7 @@ var SnowWarGameStage = class SnowWarGameStage extends SynchronizedGameStage {
         }
       }
     }
-    for (let i = 1; i < a; i++) {
+    for (let i = 1; i < yDimension; i++) {
       let o = this.getTileAt(fuseObjectData.x, fuseObjectData.y + i);
       if (o != null) {
         o.addToHeight(fuseObjectData.height);
@@ -105,7 +105,7 @@ var SnowWarGameStage = class SnowWarGameStage extends SynchronizedGameStage {
     );
   }
   linkTiles(gameLevelData) {
-    let t = this.parseHeightMap(gameLevelData.heightMap, gameLevelData.width, gameLevelData.height);
+    let heights = this.parseHeightMap(gameLevelData.heightMap, gameLevelData.width, gameLevelData.height);
     let height = gameLevelData.height;
     let width = gameLevelData.width;
     this._tiles = [];
@@ -113,24 +113,24 @@ var SnowWarGameStage = class SnowWarGameStage extends SynchronizedGameStage {
       this._tiles[i] = [];
       for (let j = 0; j < width; j++) {
         this._tiles[i][j] = null;
-        if (t[i][j] === SnowWarGameStage.INFINITE_HEIGHT) continue;
+        if (heights[i][j] === SnowWarGameStage.INFINITE_HEIGHT) continue;
         let tile = new Tile(j, i);
         this._tiles[i][j] = tile;
-        let c = this.getTileAt(j + 1, i - 1);
-        if (c != null) {
-          tile.linkTile(c, Direction8.NE);
+        let northEastTile = this.getTileAt(j + 1, i - 1);
+        if (northEastTile != null) {
+          tile.linkTile(northEastTile, Direction8.NE);
         }
-        let f = this.getTileAt(j, i - 1);
-        if (f != null) {
-          tile.linkTile(f, Direction8.N);
+        let northTile = this.getTileAt(j, i - 1);
+        if (northTile != null) {
+          tile.linkTile(northTile, Direction8.N);
         }
-        let l = this.getTileAt(j - 1, i - 1);
-        if (l != null) {
-          tile.linkTile(l, Direction8.NW);
+        let northWestTile = this.getTileAt(j - 1, i - 1);
+        if (northWestTile != null) {
+          tile.linkTile(northWestTile, Direction8.NW);
         }
-        let b = this.getTileAt(j - 1, i);
-        if (b != null) {
-          tile.linkTile(b, Direction8.W);
+        let westTile = this.getTileAt(j - 1, i);
+        if (westTile != null) {
+          tile.linkTile(westTile, Direction8.W);
         }
       }
     }
@@ -148,47 +148,47 @@ var SnowWarGameStage = class SnowWarGameStage extends SynchronizedGameStage {
   }
   testCollisionWithGround(unknownIHabboGameSnowwarUtils1) {
     if ((unknownIHabboGameSnowwarUtils1.location3D?.z ?? 0) < 1) return true;
-    let t = Tile.convertToTileX(unknownIHabboGameSnowwarUtils1.location3D.x);
-    let r = Tile.convertToTileY(unknownIHabboGameSnowwarUtils1.location3D.y);
-    let a = this.getTileAt(t, r);
-    return a != null ? (unknownIHabboGameSnowwarUtils1.location3D?.z ?? 0) < a.height : false;
+    let tileX = Tile.convertToTileX(unknownIHabboGameSnowwarUtils1.location3D.x);
+    let tileY = Tile.convertToTileY(unknownIHabboGameSnowwarUtils1.location3D.y);
+    let tile = this.getTileAt(tileX, tileY);
+    return tile != null ? (unknownIHabboGameSnowwarUtils1.location3D?.z ?? 0) < tile.height : false;
   }
-  positionIsWalkable(e, t) {
-    let r = Tile.convertToTileX(e);
-    let a = Tile.convertToTileY(t);
-    let s = this.getTileAt(r, a);
-    return s != null ? s.canMoveTo(null) : false;
+  positionIsWalkable(x, y) {
+    let tileX = Tile.convertToTileX(x);
+    let tileY = Tile.convertToTileY(y);
+    let tile = this.getTileAt(tileX, tileY);
+    return tile != null ? tile.canMoveTo(null) : false;
   }
-  getTileAt(e, t) {
-    return this._tiles.length === 0 || e < 0 || t < 0 || t >= this._tiles.length || e >= this._tiles[0].length
+  getTileAt(x, y) {
+    return this._tiles.length === 0 || x < 0 || y < 0 || y >= this._tiles.length || x >= this._tiles[0].length
       ? null
-      : (this._tiles[t][e] ?? null);
+      : (this._tiles[y][x] ?? null);
   }
-  parseHeightMap(e, t, r) {
-    let a = 0;
-    let s = e.split("\r");
-    let o = [];
-    for (let i = 0; i < s.length; i++) {
-      let c = s[i];
-      o[i] = [];
-      for (let j = c.length - 1; j >= 0; j--) {
-        let l = c.charAt(j);
-        let b = Number.parseInt(l, 10);
-        if (Number.isNaN(b)) {
-          if (l === "x") {
-            o[i][j] = SnowWarGameStage.INFINITE_HEIGHT;
+  parseHeightMap(heightMap, width, height) {
+    let maxHeight = 0;
+    let rows = heightMap.split("\r");
+    let heights = [];
+    for (let i = 0; i < rows.length; i++) {
+      let row = rows[i];
+      heights[i] = [];
+      for (let j = row.length - 1; j >= 0; j--) {
+        let character = row.charAt(j);
+        let digit = Number.parseInt(character, 10);
+        if (Number.isNaN(digit)) {
+          if (character === "x") {
+            heights[i][j] = SnowWarGameStage.INFINITE_HEIGHT;
           } else {
-            o[i][j] = 10 + (l.charCodeAt(0) - 97);
+            heights[i][j] = 10 + (character.charCodeAt(0) - 97);
           }
         } else {
-          o[i][j] = b;
+          heights[i][j] = digit;
         }
-        if (o[i][j] > a && o[i][j] !== SnowWarGameStage.INFINITE_HEIGHT) {
-          a = o[i][j];
+        if (heights[i][j] > maxHeight && heights[i][j] !== SnowWarGameStage.INFINITE_HEIGHT) {
+          maxHeight = heights[i][j];
         }
       }
     }
-    return o;
+    return heights;
   }
   resetTiles() {
     if (this._tiles.length > 0)

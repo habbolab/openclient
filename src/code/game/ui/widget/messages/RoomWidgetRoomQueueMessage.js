@@ -6,7 +6,7 @@ var RoomWidgetRoomQueueMessage = class extends RoomWidgetMessage {
   static CHANGE_TO_VISITOR_QUEUE = "RWRQM_CHANGE_TO_VISITOR_QUEUE";
   static EXIT_QUEUE = "RWRQM_EXIT_QUEUE";
   static CLUB_LINK = "RWRQM_CLUB_LINK";
-  constructor(e) {
-    super(e);
+  constructor(type) {
+    super(type);
   }
 };

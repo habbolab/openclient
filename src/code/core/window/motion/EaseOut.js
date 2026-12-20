@@ -2,10 +2,10 @@ var EaseOut = class extends EaseRate {
   static {
     __name(this, "EaseOut");
   }
-  constructor(interval, t) {
-    super(interval, t);
+  constructor(interval, easeRate) {
+    super(interval, easeRate);
   }
-  update(e) {
-    this._easedInterval.update(Math.pow(e, 1 / this._easeRate));
+  update(progress) {
+    this._easedInterval.update(Math.pow(progress, 1 / this._easeRate));
   }
 };

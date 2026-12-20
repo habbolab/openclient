@@ -55,14 +55,14 @@ var BadgeLeaderboardController = class BadgeLeaderboardController extends Compon
       ),
     ]);
   }
-  showBadgeLeaderboard(e, t = -1, r = 0) {
+  showBadgeLeaderboard(type, rarity = -1, page = 0) {
     if (this._view == null && this._windowManager != null) {
       this._view = new BadgeLeaderboardView(this, this._windowManager);
     }
     !(this._view == null || this._dataServer == null) &&
-      ((this._currentType = this.normalizeType(e, t)),
-      (this._currentRarity = this.normalizeRarity(this._currentType, t)),
-      (this._currentPage = Math.max(0, r)),
+      ((this._currentType = this.normalizeType(type, rarity)),
+      (this._currentRarity = this.normalizeRarity(this._currentType, rarity)),
+      (this._currentPage = Math.max(0, page)),
       this.clearVisibleData(),
       this.updateChrome(),
       this._dataServer.requestPage(this._currentType, this._currentRarity, this._currentPage, this.onPageData),
@@ -71,13 +71,13 @@ var BadgeLeaderboardController = class BadgeLeaderboardController extends Compon
   get linkPattern() {
     return BadgeLeaderboardUtil.LINK_PATTERN;
   }
-  linkReceived(e) {
-    let t = e == null ? [] : e.split("/");
-    if (!(t.length === 0 || t[0] !== BadgeLeaderboardUtil.LINK_ID)) {
+  linkReceived(link) {
+    let linkParts = link == null ? [] : link.split("/");
+    if (!(linkParts.length === 0 || linkParts[0] !== BadgeLeaderboardUtil.LINK_ID)) {
       this.showBadgeLeaderboard(
-        this.getLinkIntValue(t, 1, BadgeLeaderboardUtil.TOTAL_BADGES),
-        this.getLinkIntValue(t, 2, BadgeLeaderboardUtil.DEFAULT_RARITY),
-        this.getLinkIntValue(t, 3, BadgeLeaderboardUtil.DEFAULT_PAGE),
+        this.getLinkIntValue(linkParts, 1, BadgeLeaderboardUtil.TOTAL_BADGES),
+        this.getLinkIntValue(linkParts, 2, BadgeLeaderboardUtil.DEFAULT_RARITY),
+        this.getLinkIntValue(linkParts, 3, BadgeLeaderboardUtil.DEFAULT_PAGE),
       );
     }
   }
@@ -105,21 +105,21 @@ var BadgeLeaderboardController = class BadgeLeaderboardController extends Compon
   }
   onProfileRegionClicked(event) {
     if (this._currentPageData == null) return;
-    let t = null;
+    let entry = null;
     if (event === -1) {
-      t = this._currentPageData.ownEntry;
+      entry = this._currentPageData.ownEntry;
     } else {
       if (event >= 0 && event < this._currentPageData.entries.length) {
-        t = this._currentPageData.entries[event] ?? null;
+        entry = this._currentPageData.entries[event] ?? null;
       }
     }
-    if (t != null) {
-      this._groupsManager?.showExtendedProfile(t.userId);
+    if (entry != null) {
+      this._groupsManager?.showExtendedProfile(entry.userId);
     }
   }
-  avatarImageReady(e) {
-    if (!(this.disposed || this._currentPageData == null || !this.currentPageContainsFigure(e))) {
-      this.renderEntryFacesForFigure(e);
+  avatarImageReady(figureString) {
+    if (!(this.disposed || this._currentPageData == null || !this.currentPageContainsFigure(figureString))) {
+      this.renderEntryFacesForFigure(figureString);
     }
   }
   dispose() {
@@ -130,7 +130,8 @@ var BadgeLeaderboardController = class BadgeLeaderboardController extends Compon
       this._dataServer?.dispose();
       this._dataServer = null;
       if (this._messageEvents != null && this._communicationManager != null)
-        for (let e of this._messageEvents) this._communicationManager.removeHabboConnectionMessageEvent(e);
+        for (let messageEvent of this._messageEvents)
+          this._communicationManager.removeHabboConnectionMessageEvent(messageEvent);
       this._messageEvents = null;
       this._communicationManager = null;
       this._localizationManager = null;
@@ -154,8 +155,8 @@ var BadgeLeaderboardController = class BadgeLeaderboardController extends Compon
         );
     }
   }
-  onBadgeLeaderboardResult = __name((e) => {
-    this._dataServer?.onBadgeLeaderboardResult(e.getParser());
+  onBadgeLeaderboardResult = __name((resultEvent) => {
+    this._dataServer?.onBadgeLeaderboardResult(resultEvent.getParser());
   }, "onBadgeLeaderboardResult");
   onPageData = __name((currentPageData) => {
     if (!this.disposed) {
@@ -182,36 +183,36 @@ var BadgeLeaderboardController = class BadgeLeaderboardController extends Compon
   }
   renderEntries() {
     if (this._view == null) return;
-    let e = this._currentPageData == null ? [] : this._currentPageData.entries;
+    let entries = this._currentPageData == null ? [] : this._currentPageData.entries;
     let rowAssetUri = this.getRowAssetUri(this._currentType, this._currentRarity);
     for (let i = 0; i < this._view.entryViews.length; i++) {
-      let s = this._view.entryViews[i];
-      let o = i < e.length ? (e[i] ?? null) : null;
-      if (o == null) {
+      let entryView = this._view.entryViews[i];
+      let entry = i < entries.length ? (entries[i] ?? null) : null;
+      if (entry == null) {
         this._view.setEntryVisible(i, false);
-        this.clearFaceBitmap(s.profileCanvas);
+        this.clearFaceBitmap(entryView.profileCanvas);
         continue;
       }
-      let d = (this._currentPage * BadgeLeaderboardController.PAGE_SIZE + i) % 2 === 0;
+      let isEvenRow = (this._currentPage * BadgeLeaderboardController.PAGE_SIZE + i) % 2 === 0;
       this._view.setEntryVisible(i, true);
-      if (s.evenBackground != null) {
-        s.evenBackground.visible = d;
+      if (entryView.evenBackground != null) {
+        entryView.evenBackground.visible = isEvenRow;
       }
-      if (s.unevenBackground != null) {
-        s.unevenBackground.visible = !d;
+      if (entryView.unevenBackground != null) {
+        entryView.unevenBackground.visible = !isEvenRow;
       }
-      if (s.rankText != null) {
-        s.rankText.text = this.getRankText(o.rank);
+      if (entryView.rankText != null) {
+        entryView.rankText.text = this.getRankText(entry.rank);
       }
-      if (s.usernameText != null) {
-        s.usernameText.text = o.userName;
+      if (entryView.usernameText != null) {
+        entryView.usernameText.text = entry.userName;
       }
-      if (s.scoreText != null) {
-        s.scoreText.text = String(o.score);
+      if (entryView.scoreText != null) {
+        entryView.scoreText.text = String(entry.score);
       }
-      this.applyRankBorderColor(s, o.rank);
-      if (s.rankTypeImage != null) {
-        s.rankTypeImage.assetUri = rowAssetUri;
+      this.applyRankBorderColor(entryView, entry.rank);
+      if (entryView.rankTypeImage != null) {
+        entryView.rankTypeImage.assetUri = rowAssetUri;
       }
     }
     let ownEntry = this._currentPageData?.ownEntry ?? null;
@@ -238,24 +239,24 @@ var BadgeLeaderboardController = class BadgeLeaderboardController extends Compon
   }
   renderEntryFaces() {
     if (this._view == null) return;
-    let e = this._currentPageData == null ? [] : this._currentPageData.entries;
+    let entries = this._currentPageData == null ? [] : this._currentPageData.entries;
     for (let i = 0; i < this._view.entryViews.length; i++) {
-      let r = i < e.length ? (e[i] ?? null) : null;
-      this.renderEntryFace(this._view.entryViews[i], r);
+      let entry = i < entries.length ? (entries[i] ?? null) : null;
+      this.renderEntryFace(this._view.entryViews[i], entry);
     }
     this.renderEntryFace(this._view.ownEntryView, this._currentPageData?.ownEntry ?? null);
   }
-  renderEntryFacesForFigure(e) {
-    let t = this._currentPageData == null ? [] : this._currentPageData.entries;
-    if (this._view == null || e == null) return;
+  renderEntryFacesForFigure(figureString) {
+    let entries = this._currentPageData == null ? [] : this._currentPageData.entries;
+    if (this._view == null || figureString == null) return;
     for (let i = 0; i < this._view.entryViews.length; i++) {
-      let s = i < t.length ? (t[i] ?? null) : null;
-      if (s != null && s.figureString === e) {
-        this.renderEntryFace(this._view.entryViews[i], s);
+      let entry = i < entries.length ? (entries[i] ?? null) : null;
+      if (entry != null && entry.figureString === figureString) {
+        this.renderEntryFace(this._view.entryViews[i], entry);
       }
     }
     let ownEntry = this._currentPageData?.ownEntry ?? null;
-    if (ownEntry != null && ownEntry.figureString === e) {
+    if (ownEntry != null && ownEntry.figureString === figureString) {
       this.renderEntryFace(this._view.ownEntryView, ownEntry);
     }
   }
@@ -276,10 +277,10 @@ var BadgeLeaderboardController = class BadgeLeaderboardController extends Compon
       this,
     );
     if (avatarImage == null) return;
-    let a = HabboFaceFocuser.focusUserFace(avatarImage, AvatarSetType.HEAD, 2, 1);
+    let faceImage = HabboFaceFocuser.focusUserFace(avatarImage, AvatarSetType.HEAD, 2, 1);
     avatarImage.dispose();
-    if (a != null) {
-      this.setFaceBitmap(badgeLeaderboardEntryView.profileCanvas, a);
+    if (faceImage != null) {
+      this.setFaceBitmap(badgeLeaderboardEntryView.profileCanvas, faceImage);
     }
   }
   setFaceBitmap(bitmapWrapperController, bitmapData) {
@@ -312,17 +313,18 @@ var BadgeLeaderboardController = class BadgeLeaderboardController extends Compon
       this._view.setPagerEnabled(this.canGoPrevious(), false);
     }
   }
-  currentPageContainsFigure(e) {
-    if (this._currentPageData == null || e == null) return false;
-    for (let t of this._currentPageData.entries) if (t != null && t.figureString === e) return true;
-    return this._currentPageData.ownEntry?.figureString === e;
+  currentPageContainsFigure(figureString) {
+    if (this._currentPageData == null || figureString == null) return false;
+    for (let entry of this._currentPageData.entries)
+      if (entry != null && entry.figureString === figureString) return true;
+    return this._currentPageData.ownEntry?.figureString === figureString;
   }
-  getLinkIntValue(e, t, r) {
-    if (e == null || t < 0 || t >= e.length) return r;
-    let a = e[t];
-    if (a == null || a.length === 0) return r;
-    let s = Number(a);
-    return Number.isNaN(s) ? r : Math.trunc(s);
+  getLinkIntValue(linkParts, index, defaultValue) {
+    if (linkParts == null || index < 0 || index >= linkParts.length) return defaultValue;
+    let linkValue = linkParts[index];
+    if (linkValue == null || linkValue.length === 0) return defaultValue;
+    let value = Number(linkValue);
+    return Number.isNaN(value) ? defaultValue : Math.trunc(value);
   }
   canGoPrevious() {
     return this._currentPage > 0;
@@ -333,71 +335,71 @@ var BadgeLeaderboardController = class BadgeLeaderboardController extends Compon
       (this._currentPage + 1) * BadgeLeaderboardController.PAGE_SIZE < this._currentPageData.totalEntries
     );
   }
-  normalizeType(e, t) {
-    return e === BadgeLeaderboardType.ACHIEVEMENT_LEVEL ||
-      (e === BadgeLeaderboardType.BADGES_BY_RARITY && this.isSupportedRarity(t))
-      ? e
+  normalizeType(type, rarity) {
+    return type === BadgeLeaderboardType.ACHIEVEMENT_LEVEL ||
+      (type === BadgeLeaderboardType.BADGES_BY_RARITY && this.isSupportedRarity(rarity))
+      ? type
       : BadgeLeaderboardType.TOTAL_BADGES;
   }
-  normalizeRarity(e, t) {
-    return e === BadgeLeaderboardType.BADGES_BY_RARITY ? t : -1;
+  normalizeRarity(type, rarity) {
+    return type === BadgeLeaderboardType.BADGES_BY_RARITY ? rarity : -1;
   }
-  isSupportedRarity(e) {
-    return this.getSupportedRarities().indexOf(e) >= 0;
+  isSupportedRarity(rarity) {
+    return this.getSupportedRarities().indexOf(rarity) >= 0;
   }
   getDropdownOptions() {
-    let e = [
+    let options = [
       this.localizationManager.getLocalization("badge_leaderboard.option.total_badges"),
       this.localizationManager.getLocalization("badge_leaderboard.option.achievement_level"),
     ];
-    for (let t of this.getSupportedRarities())
-      e.push(
+    for (let rarity of this.getSupportedRarities())
+      options.push(
         this.localizationManager.getLocalizationWithParams(
           "badge_leaderboard.option.rarity",
           "",
           "rarity",
-          this.getRarityText(t),
+          this.getRarityText(rarity),
         ),
       );
-    return e;
+    return options;
   }
-  getDropdownSelectionIndex(e, t) {
-    if (e === BadgeLeaderboardType.TOTAL_BADGES) return 0;
-    if (e === BadgeLeaderboardType.ACHIEVEMENT_LEVEL) return 1;
-    let index = this.getSupportedRarities().indexOf(t);
+  getDropdownSelectionIndex(type, rarity) {
+    if (type === BadgeLeaderboardType.TOTAL_BADGES) return 0;
+    if (type === BadgeLeaderboardType.ACHIEVEMENT_LEVEL) return 1;
+    let index = this.getSupportedRarities().indexOf(rarity);
     return index < 0 ? 0 : index + 2;
   }
-  getTypeByDropdownIndex(e) {
-    return e <= 0
+  getTypeByDropdownIndex(index) {
+    return index <= 0
       ? BadgeLeaderboardType.TOTAL_BADGES
-      : e === 1
+      : index === 1
         ? BadgeLeaderboardType.ACHIEVEMENT_LEVEL
         : BadgeLeaderboardType.BADGES_BY_RARITY;
   }
-  getRarityByDropdownIndex(e) {
-    return e <= 1 || e > this.getSupportedRarities().length + 1 ? -1 : this.getSupportedRarities()[e - 2];
+  getRarityByDropdownIndex(index) {
+    return index <= 1 || index > this.getSupportedRarities().length + 1 ? -1 : this.getSupportedRarities()[index - 2];
   }
-  getTitleText(e, t) {
-    return e === BadgeLeaderboardType.BADGES_BY_RARITY
+  getTitleText(type, rarity) {
+    return type === BadgeLeaderboardType.BADGES_BY_RARITY
       ? this.localizationManager.getLocalizationWithParams(
           "badge_leaderboard.title.rarity",
           "",
           "rarity",
-          this.getRarityText(t),
+          this.getRarityText(rarity),
         )
-      : e === BadgeLeaderboardType.ACHIEVEMENT_LEVEL
+      : type === BadgeLeaderboardType.ACHIEVEMENT_LEVEL
         ? this.localizationManager.getLocalization("badge_leaderboard.title.achievement_level")
         : this.localizationManager.getLocalization("badge_leaderboard.title.total_badges");
   }
-  getInfoText(e, t) {
-    return e === BadgeLeaderboardType.BADGES_BY_RARITY
-      ? this.localizationManager.getLocalization(this.getInfoLocalizationKey(t))
-      : e === BadgeLeaderboardType.ACHIEVEMENT_LEVEL
+  getInfoText(type, rarity) {
+    return type === BadgeLeaderboardType.BADGES_BY_RARITY
+      ? this.localizationManager.getLocalization(this.getInfoLocalizationKey(rarity))
+      : type === BadgeLeaderboardType.ACHIEVEMENT_LEVEL
         ? this.localizationManager.getLocalization("badge_leaderboard.info.achievement_level")
         : this.localizationManager.getLocalization("badge_leaderboard.info.total_badges");
   }
-  getInfoLocalizationKey(e) {
-    switch (e) {
+  getInfoLocalizationKey(rarity) {
+    switch (rarity) {
       case BadgeRarity.UNCOMMON:
         return "badge_leaderboard.info.rarity.uncommon";
       case BadgeRarity.RARE:
@@ -414,21 +416,21 @@ var BadgeLeaderboardController = class BadgeLeaderboardController extends Compon
         return "badge_leaderboard.info.total_badges";
     }
   }
-  getRarityText(e) {
+  getRarityText(rarity) {
     return this.localizationManager.getLocalization(
-      BadgeRarity.getLocalizationKey(e, this.isUncommonBadgeRarityEnabled()),
+      BadgeRarity.getLocalizationKey(rarity, this.isUncommonBadgeRarityEnabled()),
     );
   }
-  getHeaderAssetUri(e, t) {
-    return e === BadgeLeaderboardType.BADGES_BY_RARITY
-      ? `${this.getRarityAssetBase(t)}_extended`
-      : e === BadgeLeaderboardType.ACHIEVEMENT_LEVEL
+  getHeaderAssetUri(type, rarity) {
+    return type === BadgeLeaderboardType.BADGES_BY_RARITY
+      ? `${this.getRarityAssetBase(rarity)}_extended`
+      : type === BadgeLeaderboardType.ACHIEVEMENT_LEVEL
         ? "badges_emblem_achievement_extended"
         : "badge_rarity_badges_emblem";
   }
-  getFrameStyle(e, t) {
-    if (e === BadgeLeaderboardType.BADGES_BY_RARITY)
-      switch (t) {
+  getFrameStyle(type, rarity) {
+    if (type === BadgeLeaderboardType.BADGES_BY_RARITY)
+      switch (rarity) {
         case BadgeRarity.UNCOMMON:
           return BadgeLeaderboardUtil.FRAME_STYLE_UNCOMMON;
         case BadgeRarity.RARE:
@@ -442,27 +444,27 @@ var BadgeLeaderboardController = class BadgeLeaderboardController extends Compon
         case BadgeRarity.UNIQUE:
           return BadgeLeaderboardUtil.FRAME_STYLE_UNIQUE;
       }
-    return e === BadgeLeaderboardType.ACHIEVEMENT_LEVEL
+    return type === BadgeLeaderboardType.ACHIEVEMENT_LEVEL
       ? BadgeLeaderboardUtil.FRAME_STYLE_ACHIEVEMENT_LEVEL
       : BadgeLeaderboardUtil.FRAME_STYLE_TOTAL_BADGES;
   }
-  getHeaderAssetYOffset(e, t) {
-    return e === BadgeLeaderboardType.TOTAL_BADGES ||
-      (e === BadgeLeaderboardType.BADGES_BY_RARITY && t === BadgeRarity.UNCOMMON)
+  getHeaderAssetYOffset(type, rarity) {
+    return type === BadgeLeaderboardType.TOTAL_BADGES ||
+      (type === BadgeLeaderboardType.BADGES_BY_RARITY && rarity === BadgeRarity.UNCOMMON)
       ? -9
-      : e === BadgeLeaderboardType.ACHIEVEMENT_LEVEL
+      : type === BadgeLeaderboardType.ACHIEVEMENT_LEVEL
         ? -7
         : 0;
   }
-  getRowAssetUri(e, t) {
-    return e === BadgeLeaderboardType.BADGES_BY_RARITY
-      ? this.getRarityAssetBase(t)
-      : e === BadgeLeaderboardType.ACHIEVEMENT_LEVEL
+  getRowAssetUri(type, rarity) {
+    return type === BadgeLeaderboardType.BADGES_BY_RARITY
+      ? this.getRarityAssetBase(rarity)
+      : type === BadgeLeaderboardType.ACHIEVEMENT_LEVEL
         ? "badges_emblem_achievement"
         : "badge_rarity_badges_emblem";
   }
-  getRarityAssetBase(e) {
-    switch (e) {
+  getRarityAssetBase(rarity) {
+    switch (rarity) {
       case BadgeRarity.UNCOMMON:
         return "badge_rarity_badges_emblem_uncommon";
       case BadgeRarity.RARE:
@@ -480,25 +482,25 @@ var BadgeLeaderboardController = class BadgeLeaderboardController extends Compon
     }
   }
   getSupportedRarities() {
-    let e = BadgeLeaderboardController.BASE_SUPPORTED_RARITIES.concat();
+    let rarities = BadgeLeaderboardController.BASE_SUPPORTED_RARITIES.concat();
     if (this.isUncommonBadgeRarityEnabled()) {
-      e.unshift(BadgeRarity.UNCOMMON);
+      rarities.unshift(BadgeRarity.UNCOMMON);
     }
-    return e;
+    return rarities;
   }
   isUncommonBadgeRarityEnabled() {
     return this._groupsManager?.getBoolean("badge_rarity.uncommon") ?? false;
   }
-  getRankText(e) {
-    return e < 0 ? "--" : String(e);
+  getRankText(rank) {
+    return rank < 0 ? "--" : String(rank);
   }
-  applyRankBorderColor(badgeLeaderboardEntryView, t) {
+  applyRankBorderColor(badgeLeaderboardEntryView, rank) {
     if (badgeLeaderboardEntryView?.rankBorder != null) {
-      badgeLeaderboardEntryView.rankBorder.color = this.getRankBorderColor(t);
+      badgeLeaderboardEntryView.rankBorder.color = this.getRankBorderColor(rank);
     }
   }
-  getRankBorderColor(e) {
-    switch (e) {
+  getRankBorderColor(rank) {
+    switch (rank) {
       case 1:
         return BadgeLeaderboardController.FIRST_PLACE_RANK_BORDER_COLOR;
       case 2:
@@ -514,7 +516,7 @@ var BadgeLeaderboardController = class BadgeLeaderboardController extends Compon
       throw new Error("BadgeLeaderboardController localizationManager is not available.");
     return this._localizationManager;
   }
-  sendMessage = __name((e) => {
-    this._communicationManager?.connection.send(e);
+  sendMessage = __name((message) => {
+    this._communicationManager?.connection.send(message);
   }, "sendMessage");
 };

@@ -3,8 +3,8 @@ var TextInputCatalogWidget = class extends CatalogWidget {
     __name(this, "TextInputCatalogWidget");
   }
   _inputText = null;
-  constructor(e) {
-    super(e);
+  constructor(widgetWindow) {
+    super(widgetWindow);
   }
   init() {
     return super.init()
@@ -18,7 +18,7 @@ var TextInputCatalogWidget = class extends CatalogWidget {
     this._inputText = null;
     super.dispose();
   }
-  onKey = __name((e) => {
+  onKey = __name((event) => {
     if (this._inputText != null) {
       this.events?.dispatchEvent?.(new TextInputEvent(this._inputText.text));
     }

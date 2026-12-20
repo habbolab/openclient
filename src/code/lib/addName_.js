@@ -1,7 +1,7 @@
-function addName_(i, e, t) {
-  let r = t?.trim();
-  if (e && r && r !== e) {
-    i.set(e, r);
+function addName_(names, classname, name) {
+  let trimmedName = name?.trim();
+  if (classname && trimmedName && trimmedName !== classname) {
+    names.set(classname, trimmedName);
   }
 }
 __name(addName_, "addName");

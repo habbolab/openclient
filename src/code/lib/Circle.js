@@ -7,52 +7,52 @@ var initCircle = __esm(() => {
     static {
       __name(this, "Circle");
     }
-    constructor(e = 0, t = 0, radius = 0) {
+    constructor(x = 0, y = 0, radius = 0) {
       this.type = "circle";
-      this.x = e;
-      this.y = t;
+      this.x = x;
+      this.y = y;
       this.radius = radius;
     }
     clone() {
       return new Circle(this.x, this.y, this.radius);
     }
-    contains(e, t) {
+    contains(x, y) {
       if (this.radius <= 0) return false;
-      let r = this.radius * this.radius;
-      let a = this.x - e;
-      let s = this.y - t;
-      a *= a;
-      s *= s;
-      return a + s <= r;
+      let radiusSquared = this.radius * this.radius;
+      let dx = this.x - x;
+      let dy = this.y - y;
+      dx *= dx;
+      dy *= dy;
+      return dx + dy <= radiusSquared;
     }
-    strokeContains(e, t, r, a = 0.5) {
+    strokeContains(x, y, width, alignment = 0.5) {
       if (this.radius === 0) return false;
-      let s = this.x - e;
-      let o = this.y - t;
+      let dx = this.x - x;
+      let dy = this.y - y;
       let radius = this.radius;
-      let c = (1 - a) * r;
-      let f = Math.sqrt(s * s + o * o);
-      return f <= radius + c && f > radius - (r - c);
+      let innerWidth = (1 - alignment) * width;
+      let distance = Math.sqrt(dx * dx + dy * dy);
+      return distance <= radius + innerWidth && distance > radius - (width - innerWidth);
     }
-    getBounds(e) {
-      if (!e) {
-        e = new Rectangle();
+    getBounds(out) {
+      if (!out) {
+        out = new Rectangle();
       }
-      e.x = this.x - this.radius;
-      e.y = this.y - this.radius;
-      e.width = this.radius * 2;
-      e.height = this.radius * 2;
-      return e;
+      out.x = this.x - this.radius;
+      out.y = this.y - this.radius;
+      out.width = this.radius * 2;
+      out.height = this.radius * 2;
+      return out;
     }
-    copyFrom(e) {
-      this.x = e.x;
-      this.y = e.y;
-      this.radius = e.radius;
+    copyFrom(circle) {
+      this.x = circle.x;
+      this.y = circle.y;
+      this.radius = circle.radius;
       return this;
     }
-    copyTo(e) {
-      e.copyFrom(this);
-      return e;
+    copyTo(circle) {
+      circle.copyFrom(this);
+      return circle;
     }
     toString() {
       return `[pixi.js/math:Circle x=${this.x} y=${this.y} radius=${this.radius}]`;

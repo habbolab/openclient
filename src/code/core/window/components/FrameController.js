@@ -14,7 +14,10 @@ var FrameController = class FrameController extends ContainerController {
   _ready = false;
   _helpPage = "";
   _helpButtonAction = null;
-  _helpButtonProc = __name((e, t) => this.helpButtonProcedure(e, t), "_helpButtonProc");
+  _helpButtonProc = __name(
+    (windowEvent, windowModel) => this.helpButtonProcedure(windowEvent, windowModel),
+    "_helpButtonProc",
+  );
   get title() {
     if (this._title == null) {
       this._title = this.findChildByTag(FrameController.TAG_TITLE_ELEMENT);
@@ -43,32 +46,58 @@ var FrameController = class FrameController extends ContainerController {
   get caption() {
     return super.caption;
   }
-  set caption(e) {
-    super.caption = e;
+  set caption(caption) {
+    super.caption = caption;
     try {
       let title = this.title;
       if (title !== null) {
-        title.text = e;
+        title.text = caption;
       }
     } catch {}
   }
   get color() {
     return super.color;
   }
-  set color(e) {
-    super.color = e;
-    let t = [];
-    this.groupChildrenWithTag(WindowController.TAG_COLORIZE, t);
-    for (let r of t) r.color = e;
+  set color(color) {
+    super.color = color;
+    let colorizedChildren = [];
+    this.groupChildrenWithTag(WindowController.TAG_COLORIZE, colorizedChildren);
+    for (let child of colorizedChildren) child.color = color;
   }
   get iterator() {
     let content = this.content;
     return content !== null && this._ready ? content.iterator : new ContainerIterator(this);
   }
-  constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
-    a |= WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR;
-    a &= ~WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT;
-    super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure = null,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
+    param |= WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR;
+    param &= ~WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT;
+    super.constructWindow(
+      name,
+      type,
+      style,
+      param,
+      context,
+      rectangle,
+      parent,
+      procedure,
+      properties,
+      tags,
+      id,
+      dynamicStyle,
+    );
     this._ready = true;
     this.activate();
     this.setupScaling();
@@ -99,10 +128,10 @@ var FrameController = class FrameController extends ContainerController {
     let menuButton = this.menuButton;
     return menuButton !== null && menuButton.visible;
   }
-  set menuButtonVisible(e) {
+  set menuButtonVisible(visible) {
     let menuButton = this.menuButton;
     if (menuButton !== null) {
-      menuButton.visible = e;
+      menuButton.visible = visible;
     }
   }
   helpButtonProcedure(windowEvent, windowModel) {
@@ -110,29 +139,32 @@ var FrameController = class FrameController extends ContainerController {
       this._helpButtonAction(this._helpPage);
     }
   }
-  buildFromXML(e, map = null) {
+  buildFromXML(xml, map = null) {
     let content = this.content;
     let context = this.context;
-    let s =
-      content !== null && context !== null && context.getWindowParser().parseAndConstruct(e, content, map) !== null;
-    if (s) {
+    let built =
+      content !== null && context !== null && context.getWindowParser().parseAndConstruct(xml, content, map) !== null;
+    if (built) {
       this.applyPendingProperties();
     }
-    return s;
+    return built;
   }
-  setParamFlag(e, t = true) {
-    super.setParamFlag(e, t);
+  setParamFlag(flag, value = true) {
+    super.setParamFlag(flag, value);
     this.setupScaling();
   }
   setupScaling() {
     let scaler = this.scaler;
-    let t = this.testParamFlag(WindowParam.WINDOW_PARAM_MOUSE_SCALING_TARGET);
-    let r = this.testParamFlag(WindowParam.WINDOW_PARAM_VERTICAL_MOUSE_SCALING_TRIGGER);
-    let a = this.testParamFlag(WindowParam.WINDOW_PARAM_HORIZONTAL_MOUSE_SCALING_TRIGGER);
+    let scalingTarget = this.testParamFlag(WindowParam.WINDOW_PARAM_MOUSE_SCALING_TARGET);
+    let verticalTrigger = this.testParamFlag(WindowParam.WINDOW_PARAM_VERTICAL_MOUSE_SCALING_TRIGGER);
+    let horizontalTrigger = this.testParamFlag(WindowParam.WINDOW_PARAM_HORIZONTAL_MOUSE_SCALING_TRIGGER);
     if (scaler !== null) {
-      scaler.setParamFlag(WindowParam.WINDOW_PARAM_VERTICAL_MOUSE_SCALING_TRIGGER, r || t);
-      scaler.setParamFlag(WindowParam.WINDOW_PARAM_HORIZONTAL_MOUSE_SCALING_TRIGGER, a || t);
-      scaler.visible = r || a || t;
+      scaler.setParamFlag(WindowParam.WINDOW_PARAM_VERTICAL_MOUSE_SCALING_TRIGGER, verticalTrigger || scalingTarget);
+      scaler.setParamFlag(
+        WindowParam.WINDOW_PARAM_HORIZONTAL_MOUSE_SCALING_TRIGGER,
+        horizontalTrigger || scalingTarget,
+      );
+      scaler.visible = verticalTrigger || horizontalTrigger || scalingTarget;
     }
   }
   resizeToFitContent() {
@@ -145,17 +177,17 @@ var FrameController = class FrameController extends ContainerController {
     let content = this.content;
     if (content === null) return;
     let param = content.param;
-    let a =
+    let relativeScaleFlags =
       content.param &
       (WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MASK | WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_MASK);
-    if (a) {
+    if (relativeScaleFlags) {
       content.setParamFlag(
         WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MASK | WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_MASK,
         false,
       );
     }
-    let s = content.param & WindowParam.WINDOW_PARAM_REFLECT_RESIZE_TO_PARENT;
-    if (s) {
+    let reflectResizeFlag = content.param & WindowParam.WINDOW_PARAM_REFLECT_RESIZE_TO_PARENT;
+    if (reflectResizeFlag) {
       content.setParamFlag(WindowParam.WINDOW_PARAM_REFLECT_RESIZE_TO_PARENT, false);
     }
     content.rectangle = new FlashRectangle(
@@ -164,62 +196,67 @@ var FrameController = class FrameController extends ContainerController {
       margins.right - margins.left,
       margins.bottom - margins.top,
     );
-    if (a || s) {
+    if (relativeScaleFlags || reflectResizeFlag) {
       content.setParamFlag(4294967295, false);
       content.setParamFlag(param, true);
     }
   }
   get properties() {
     let properties = super.properties;
-    let t = this._margins !== null;
+    let hasMargins = this._margins !== null;
     let content = this.content;
     properties.push(
       new PropertyStruct(PropertyKeys.HELP_PAGE, this._helpPage, PropertyStruct.STRING, this._helpPage !== ""),
     );
     if (content !== null) {
-      properties.push(new PropertyStruct(PropertyKeys.MARGIN_LEFT, content.left, PropertyStruct.INT, t));
-      properties.push(new PropertyStruct(PropertyKeys.MARGIN_TOP, content.top, PropertyStruct.INT, t));
+      properties.push(new PropertyStruct(PropertyKeys.MARGIN_LEFT, content.left, PropertyStruct.INT, hasMargins));
+      properties.push(new PropertyStruct(PropertyKeys.MARGIN_TOP, content.top, PropertyStruct.INT, hasMargins));
       properties.push(
-        new PropertyStruct(PropertyKeys.MARGIN_RIGHT, this._modelWidth - content.right, PropertyStruct.INT, t),
+        new PropertyStruct(PropertyKeys.MARGIN_RIGHT, this._modelWidth - content.right, PropertyStruct.INT, hasMargins),
       );
       properties.push(
-        new PropertyStruct(PropertyKeys.MARGIN_BOTTOM, this._modelHeight - content.bottom, PropertyStruct.INT, t),
+        new PropertyStruct(
+          PropertyKeys.MARGIN_BOTTOM,
+          this._modelHeight - content.bottom,
+          PropertyStruct.INT,
+          hasMargins,
+        ),
       );
     }
     return properties;
   }
-  set properties(e) {
-    let t = [];
-    for (let r of e)
-      switch (r.key) {
+  set properties(properties) {
+    let unappliedProperties = [];
+    for (let property of properties)
+      switch (property.key) {
         case PropertyKeys.HELP_PAGE:
-          this.helpPage = r.value;
+          this.helpPage = property.value;
           break;
         case PropertyKeys.MARGIN_LEFT:
-          if (!this.applyMarginProperty(r)) {
-            t.push(r);
+          if (!this.applyMarginProperty(property)) {
+            unappliedProperties.push(property);
           }
           break;
         case PropertyKeys.MARGIN_TOP:
-          if (!this.applyMarginProperty(r)) {
-            t.push(r);
+          if (!this.applyMarginProperty(property)) {
+            unappliedProperties.push(property);
           }
           break;
         case PropertyKeys.MARGIN_RIGHT:
-          if (!this.applyMarginProperty(r)) {
-            t.push(r);
+          if (!this.applyMarginProperty(property)) {
+            unappliedProperties.push(property);
           }
           break;
         case PropertyKeys.MARGIN_BOTTOM:
-          if (!this.applyMarginProperty(r)) {
-            t.push(r);
+          if (!this.applyMarginProperty(property)) {
+            unappliedProperties.push(property);
           }
           break;
       }
-    if (t.length > 0) {
-      this._pendingProperties = (this._pendingProperties ?? []).concat(t);
+    if (unappliedProperties.length > 0) {
+      this._pendingProperties = (this._pendingProperties ?? []).concat(unappliedProperties);
     }
-    super.properties = e;
+    super.properties = properties;
   }
   resolveMargins() {
     let content = this._content ?? this.findChildByTag(FrameController.TAG_CONTENT_ELEMENT);
@@ -236,21 +273,21 @@ var FrameController = class FrameController extends ContainerController {
           )),
         this._margins);
   }
-  applyMarginProperty(e) {
-    let t = this.resolveMargins();
-    if (t === null) return false;
-    switch (e.key) {
+  applyMarginProperty(property) {
+    let margins = this.resolveMargins();
+    if (margins === null) return false;
+    switch (property.key) {
       case PropertyKeys.MARGIN_LEFT:
-        t.left = e.value;
+        margins.left = property.value;
         break;
       case PropertyKeys.MARGIN_TOP:
-        t.top = e.value;
+        margins.top = property.value;
         break;
       case PropertyKeys.MARGIN_RIGHT:
-        t.right = this._modelWidth - e.value;
+        margins.right = this._modelWidth - property.value;
         break;
       case PropertyKeys.MARGIN_BOTTOM:
-        t.bottom = this._modelHeight - e.value;
+        margins.bottom = this._modelHeight - property.value;
         break;
     }
     return true;
@@ -259,7 +296,7 @@ var FrameController = class FrameController extends ContainerController {
     let pendingProperties = this._pendingProperties;
     if (!(pendingProperties === null || this.resolveMargins() === null)) {
       this._pendingProperties = null;
-      for (let t of pendingProperties) this.applyMarginProperty(t);
+      for (let property of pendingProperties) this.applyMarginProperty(property);
     }
   }
 };

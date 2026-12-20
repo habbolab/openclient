@@ -6,12 +6,12 @@ var WiredSetObjectVariableValueMessageComposer = class {
   static ACTION_CREATE = 1;
   static ACTION_DELETE = 2;
   _data = [];
-  constructor(e, t, r, a, s) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
-    this._data.push(a);
-    this._data.push(s);
+  constructor(variableTarget, objectId, variableId, value, action) {
+    this._data.push(variableTarget);
+    this._data.push(objectId);
+    this._data.push(variableId);
+    this._data.push(value);
+    this._data.push(action);
   }
   get disposed() {
     return false;

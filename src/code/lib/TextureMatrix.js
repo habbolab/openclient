@@ -38,18 +38,18 @@ var initTextureMatrix = __esm(() => {
       this._texture?.removeListener("update", this.update, this);
       this._texture = null;
     }
-    multiplyUvs(e, t) {
-      if (t === void 0) {
-        t = e;
+    multiplyUvs(uvs, out) {
+      if (out === void 0) {
+        out = uvs;
       }
       let mapCoord = this.mapCoord;
-      for (let i = 0; i < e.length; i += 2) {
-        let s = e[i];
-        let o = e[i + 1];
-        t[i] = s * mapCoord.a + o * mapCoord.c + mapCoord.tx;
-        t[i + 1] = s * mapCoord.b + o * mapCoord.d + mapCoord.ty;
+      for (let i = 0; i < uvs.length; i += 2) {
+        let x = uvs[i];
+        let y = uvs[i + 1];
+        out[i] = x * mapCoord.a + y * mapCoord.c + mapCoord.tx;
+        out[i + 1] = x * mapCoord.b + y * mapCoord.d + mapCoord.ty;
       }
-      return t;
+      return out;
     }
     update() {
       let texture = this._texture;
@@ -71,12 +71,12 @@ var initTextureMatrix = __esm(() => {
       }
       let source = texture.source;
       let uClampFrame = this.uClampFrame;
-      let d = this.clampMargin / source._resolution;
-      let c = this.clampOffset / source._resolution;
-      uClampFrame[0] = (texture.frame.x + d + c) / source.width;
-      uClampFrame[1] = (texture.frame.y + d + c) / source.height;
-      uClampFrame[2] = (texture.frame.x + texture.frame.width - d + c) / source.width;
-      uClampFrame[3] = (texture.frame.y + texture.frame.height - d + c) / source.height;
+      let margin = this.clampMargin / source._resolution;
+      let offset = this.clampOffset / source._resolution;
+      uClampFrame[0] = (texture.frame.x + margin + offset) / source.width;
+      uClampFrame[1] = (texture.frame.y + margin + offset) / source.height;
+      uClampFrame[2] = (texture.frame.x + texture.frame.width - margin + offset) / source.width;
+      uClampFrame[3] = (texture.frame.y + texture.frame.height - margin + offset) / source.height;
       this.uClampOffset[0] = this.clampOffset / source.pixelWidth;
       this.uClampOffset[1] = this.clampOffset / source.pixelHeight;
       this.isSimple =

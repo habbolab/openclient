@@ -11,12 +11,12 @@ var PetPackageHandler = class extends BaseHandler {
   }
   onOpenPetPackageRequested(messageEvent) {
     let parser = messageEvent.getParser();
-    let r = parser == null ? null : this.listener?.getSession(this._sessionRoomId);
-    if (!(parser == null || r == null)) {
+    let session = parser == null ? null : this.listener?.getSession(this._sessionRoomId);
+    if (!(parser == null || session == null)) {
       this.dispatch(
         new RoomSessionPetPackageEvent(
           RoomSessionPetPackageEvent.ROOM_SESSION_OPEN_PET_PACKAGE_REQUESTED,
-          r,
+          session,
           parser.objectId,
           parser.figureData,
           0,
@@ -27,12 +27,12 @@ var PetPackageHandler = class extends BaseHandler {
   }
   onOpenPetPackageResult(messageEvent) {
     let parser = messageEvent.getParser();
-    let r = parser == null ? null : this.listener?.getSession(this._sessionRoomId);
-    if (!(parser == null || r == null)) {
+    let session = parser == null ? null : this.listener?.getSession(this._sessionRoomId);
+    if (!(parser == null || session == null)) {
       this.dispatch(
         new RoomSessionPetPackageEvent(
           RoomSessionPetPackageEvent.ROOM_SESSION_OPEN_PET_PACKAGE_RESULT,
-          r,
+          session,
           parser.objectId,
           null,
           parser.nameValidationStatus,

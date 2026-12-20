@@ -9,8 +9,8 @@ var WiredLinkConnectionTableObject = class WiredLinkConnectionTableObject {
   get identifier() {
     return `${this._connection.roomId}:${this._connection.furniId}`;
   }
-  getTableCell(e) {
-    switch (e) {
+  getTableCell(column) {
+    switch (column) {
       case "room":
         return new TableCell(TableCell.TYPE_TEXT, this._connection.roomName, false, true, this._connection.roomName);
       case "room_id":
@@ -29,23 +29,25 @@ var WiredLinkConnectionTableObject = class WiredLinkConnectionTableObject {
     }
     return null;
   }
-  isPropertyUpdated(e, value) {
-    let r = TypeCast.as({ value, classType: WiredLinkConnectionTableObject });
-    switch (e) {
+  isPropertyUpdated(column, value) {
+    let other = TypeCast.as({ value, classType: WiredLinkConnectionTableObject });
+    switch (column) {
       case "room":
-        return this._connection.roomName !== r._connection.roomName;
+        return this._connection.roomName !== other._connection.roomName;
       case "room_id":
-        return this._connection.roomId !== r._connection.roomId;
+        return this._connection.roomId !== other._connection.roomId;
       case "furni":
-        return this._connection.furniId !== r._connection.furniId;
+        return this._connection.furniId !== other._connection.furniId;
       case "receive_local":
-        return this._connection.receiveLocal !== r._connection.receiveLocal;
+        return this._connection.receiveLocal !== other._connection.receiveLocal;
       case "visit":
-        return this._connection.roomId !== r._connection.roomId;
+        return this._connection.roomId !== other._connection.roomId;
     }
     return false;
   }
-  isUpdated(e) {
-    return ["room", "room_id", "furni", "receive_local", "visit"].some((t) => this.isPropertyUpdated(t, e));
+  isUpdated(other) {
+    return ["room", "room_id", "furni", "receive_local", "visit"].some((column) =>
+      this.isPropertyUpdated(column, other),
+    );
   }
 };

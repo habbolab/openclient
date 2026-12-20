@@ -7,7 +7,7 @@ var AchievementResolutionsMessageParser = class {
   _endTime = -1;
   flush() {
     this._stuffId = -1;
-    for (let e of this._achievements) e.dispose();
+    for (let achievement of this._achievements) achievement.dispose();
     this._achievements = [];
     this._endTime = -1;
     return true;

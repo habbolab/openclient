@@ -1,8 +1,8 @@
-function parseXmlElement(a) {
+function parseXmlElement(xml) {
   // patch 061-no-empty-xml-parse
-  if (!String(a).includes("<")) return null;
+  if (!String(xml).includes("<")) return null;
   // end patch 061-no-empty-xml-parse
-  let documentElement = createDomParser().parseFromString(a, "text/xml").documentElement;
+  let documentElement = createDomParser().parseFromString(xml, "text/xml").documentElement;
   return documentElement == null || documentElement.tagName === "parsererror" ? null : documentElement;
 }
 __name(parseXmlElement, "parseXmlElement");

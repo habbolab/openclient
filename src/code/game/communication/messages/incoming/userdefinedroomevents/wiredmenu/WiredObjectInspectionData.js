@@ -12,23 +12,23 @@ var WiredObjectInspectionData = class WiredObjectInspectionData {
   _variableValues;
   constructor(wrapper) {
     this._type = wrapper.readInteger();
-    let t = 0;
-    let r = 0;
+    let objectId = 0;
+    let userIndex = 0;
     if (this._type === WiredObjectInspectionData.INSPECTION_TYPE_FURNI) {
-      t = wrapper.readInteger();
+      objectId = wrapper.readInteger();
     } else {
       if (this._type === WiredObjectInspectionData.INSPECTION_TYPE_USER) {
-        r = wrapper.readInteger();
+        userIndex = wrapper.readInteger();
       }
     }
-    this._objectId = t;
-    this._userIndex = r;
+    this._objectId = objectId;
+    this._userIndex = userIndex;
     this._variableValues = new HabboMap();
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i += 1) {
-      let o = wrapper.readString();
-      let d = wrapper.readInteger();
-      this._variableValues.add(o, d);
+      let variableName = wrapper.readString();
+      let value = wrapper.readInteger();
+      this._variableValues.add(variableName, value);
     }
     if (this._type === WiredObjectInspectionData.INSPECTION_TYPE_FURNI) {
       count = wrapper.readInteger();

@@ -2,8 +2,8 @@ var TickerPlugin = class {
   static {
     __name(this, "TickerPlugin");
   }
-  static init(e) {
-    e = Object.assign({ autoStart: true, sharedTicker: false }, e);
+  static init(options) {
+    options = Object.assign({ autoStart: true, sharedTicker: false }, options);
     Object.defineProperty(this, "ticker", {
       configurable: true,
       set(ticker) {
@@ -26,8 +26,8 @@ var TickerPlugin = class {
       this._ticker.start();
     };
     this._ticker = null;
-    this.ticker = e.sharedTicker ? TickerExport.shared : new TickerExport();
-    if (e.autoStart) {
+    this.ticker = options.sharedTicker ? TickerExport.shared : new TickerExport();
+    if (options.autoStart) {
       this.start();
     }
   }

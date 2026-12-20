@@ -29,7 +29,7 @@ var ProductIconWidget = class {
   get properties() {
     return [];
   }
-  set properties(e) {}
+  set properties(properties) {}
   get iterator() {
     return EmptyIterator.INSTANCE;
   }
@@ -98,12 +98,16 @@ var ProductIconWidget = class {
       }
       case ProductCategoryEnum.CURRENCY: {
         let t = parseInt(productDisplayInfo.itemTypeId, 10);
-        let r = ActivityPointTypeEnum.getIconStyleFor(t, this._windowManager?.context.configuration ?? null, true);
-        if (r === 0) {
+        let iconStyle = ActivityPointTypeEnum.getIconStyleFor(
+          t,
+          this._windowManager?.context.configuration ?? null,
+          true,
+        );
+        if (iconStyle === 0) {
           this.clearPreviewer();
           break;
         }
-        this.iconResult = r;
+        this.iconResult = iconStyle;
         break;
       }
       default:
@@ -137,23 +141,23 @@ var ProductIconWidget = class {
       this.setPreviewImage(unknownHabboRoom1.data);
     }
   }
-  set badgeResult(e) {
+  set badgeResult(badgeId) {
     this.clearPreviewer();
     if (this.badgeImageWidget != null) {
       this.badgeImageWidget.visible = true;
       let widget = this.badgeImageWidget.widget;
       if (widget != null) {
-        widget.badgeId = e;
+        widget.badgeId = badgeId;
       }
     }
   }
-  set petResult(e) {
+  set petResult(petFigure) {
     this.clearPreviewer();
     if (this.petImageWidget != null) {
       this.petImageWidget.visible = true;
       let widget = this.petImageWidget.widget;
       if (widget != null) {
-        widget.figure = e;
+        widget.figure = petFigure;
       }
     }
   }
@@ -163,14 +167,14 @@ var ProductIconWidget = class {
       this.unknownImageWindow.visible = true;
     }
   }
-  set botResult(e) {
+  set botResult(botFigure) {
     this.clearPreviewer();
     let avatarRenderer = this._windowManager?.avatarRenderer;
-    if (e == null || e.length === 0 || avatarRenderer == null) {
+    if (botFigure == null || botFigure.length === 0 || avatarRenderer == null) {
       this.setUnknownImage();
       return;
     }
-    let avatarImage = avatarRenderer.createAvatarImage(e, AvatarScaleType.LARGE, null, this);
+    let avatarImage = avatarRenderer.createAvatarImage(botFigure, AvatarScaleType.LARGE, null, this);
     if (avatarImage == null) {
       this.setUnknownImage();
       return;
@@ -185,9 +189,9 @@ var ProductIconWidget = class {
     this.setPreviewImage(croppedImage);
     croppedImage.dispose();
   }
-  set habbiconResult(e) {
+  set habbiconResult(habbiconId) {
     this.clearPreviewer();
-    let previewBitmap = HabbiconAssetManager.getPreviewBitmap(e, false);
+    let previewBitmap = HabbiconAssetManager.getPreviewBitmap(habbiconId, false);
     if (previewBitmap == null) {
       HabbiconAssetManager.addEventListener(HabbiconAssetManager.ASSETS_LOADED, this.onHabbiconAssetsLoaded);
       let bitmapData = new BitmapData(40, 40, false, 9408399);
@@ -225,23 +229,23 @@ var ProductIconWidget = class {
       this.productPreviewBitmap.visible = true;
     }
   }
-  set iconResult(e) {
+  set iconResult(iconStyle) {
     this.clearPreviewer();
     if (this.iconWindow != null) {
       this.iconWindow.visible = true;
-      this.iconWindow.style = e;
+      this.iconWindow.style = iconStyle;
       this.iconWindow.fitToSize();
     }
   }
-  imageReady(e, bitmapData) {
-    if (this._imageRequestId === e && this.productPreviewBitmap != null) {
+  imageReady(requestId, bitmapData) {
+    if (this._imageRequestId === requestId && this.productPreviewBitmap != null) {
       this.setPreviewImage(bitmapData);
     }
   }
-  imageFailed(e) {}
-  set unknownImageUri(e) {
+  imageFailed(requestId) {}
+  set unknownImageUri(unknownImageUri) {
     if (this.unknownImageWindow != null) {
-      this.unknownImageWindow.assetUri = e;
+      this.unknownImageWindow.assetUri = unknownImageUri;
     }
   }
   dispose() {

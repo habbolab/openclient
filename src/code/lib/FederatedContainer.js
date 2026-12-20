@@ -42,8 +42,8 @@ var initFederatedContainer = __esm(() => {
     get interactive() {
       return this.eventMode === "dynamic" || this.eventMode === "static";
     },
-    set interactive(i) {
-      this.eventMode = i ? "static" : "passive";
+    set interactive(interactive) {
+      this.eventMode = interactive ? "static" : "passive";
     },
     _internalEventMode: void 0,
     get eventMode() {
@@ -57,40 +57,40 @@ var initFederatedContainer = __esm(() => {
     },
     interactiveChildren: true,
     hitArea: null,
-    addEventListener(i, e, t) {
-      let r = (typeof t == "boolean" && t) || (typeof t == "object" && t.capture);
-      let a = typeof t == "object" ? t.signal : void 0;
-      let s = typeof t == "object" ? t.once === true : false;
-      let o = typeof e == "function" ? void 0 : e;
-      i = r ? `${i}capture` : i;
-      let d = typeof e == "function" ? e : e.handleEvent;
-      let c = this;
-      if (a) {
-        a.addEventListener("abort", () => {
-          c.off(i, d, o);
+    addEventListener(type, listener, options) {
+      let capture = (typeof options == "boolean" && options) || (typeof options == "object" && options.capture);
+      let signal = typeof options == "object" ? options.signal : void 0;
+      let once = typeof options == "object" ? options.once === true : false;
+      let context = typeof listener == "function" ? void 0 : listener;
+      type = capture ? `${type}capture` : type;
+      let handler = typeof listener == "function" ? listener : listener.handleEvent;
+      let container = this;
+      if (signal) {
+        signal.addEventListener("abort", () => {
+          container.off(type, handler, context);
         });
       }
-      if (s) {
-        c.once(i, d, o);
+      if (once) {
+        container.once(type, handler, context);
       } else {
-        c.on(i, d, o);
+        container.on(type, handler, context);
       }
     },
-    removeEventListener(i, e, t) {
-      let r = (typeof t == "boolean" && t) || (typeof t == "object" && t.capture);
-      let a = typeof e == "function" ? void 0 : e;
-      i = r ? `${i}capture` : i;
-      e = typeof e == "function" ? e : e.handleEvent;
-      this.off(i, e, a);
+    removeEventListener(type, listener, options) {
+      let capture = (typeof options == "boolean" && options) || (typeof options == "object" && options.capture);
+      let context = typeof listener == "function" ? void 0 : listener;
+      type = capture ? `${type}capture` : type;
+      listener = typeof listener == "function" ? listener : listener.handleEvent;
+      this.off(type, listener, context);
     },
-    dispatchEvent(i) {
-      if (!(i instanceof FederatedEvent))
+    dispatchEvent(event) {
+      if (!(event instanceof FederatedEvent))
         throw new Error("Container cannot propagate events outside of the Federated Events API");
-      i.defaultPrevented = false;
-      i.path = null;
-      i.target = this;
-      i.manager.dispatchEvent(i);
-      return !i.defaultPrevented;
+      event.defaultPrevented = false;
+      event.path = null;
+      event.target = this;
+      event.manager.dispatchEvent(event);
+      return !event.defaultPrevented;
     },
   };
 });

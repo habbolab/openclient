@@ -26,12 +26,12 @@ var MenuItemView = class {
   _checkboxHovered = false;
   _disabled = false;
   _ignoreEvents = false;
-  onSelectedChange = __name((e) => {
+  onSelectedChange = __name((event) => {
     if (!this._ignoreEvents) {
       this._menuItem?.selectedChange?.(this.checkboxWindow.isSelected);
     }
   }, "onSelectedChange");
-  onClick = __name((e) => {
+  onClick = __name((event) => {
     if (!this._disabled) {
       if (this._menuItem.hasCheckbox) {
         this.selected = !this.selected;
@@ -42,19 +42,19 @@ var MenuItemView = class {
       }
     }
   }, "onClick");
-  onHoverEnd = __name((e) => {
+  onHoverEnd = __name((event) => {
     this._hovered = false;
     this.updateUI();
   }, "onHoverEnd");
-  onHover = __name((e) => {
+  onHover = __name((event) => {
     this._hovered = true;
     this.updateUI();
   }, "onHover");
-  onCheckboxHoverEnd = __name((e) => {
+  onCheckboxHoverEnd = __name((event) => {
     this._checkboxHovered = false;
     this.updateUI();
   }, "onCheckboxHoverEnd");
-  onCheckboxHover = __name((e) => {
+  onCheckboxHover = __name((event) => {
     this._checkboxHovered = true;
     this.updateUI();
   }, "onCheckboxHover");
@@ -65,10 +65,10 @@ var MenuItemView = class {
   get selected() {
     return this._menuItem.hasCheckbox ? this.checkboxWindow.isSelected : false;
   }
-  set selected(e) {
+  set selected(selected) {
     this._ignoreEvents = true;
     if (this._menuItem.hasCheckbox) {
-      if (e) {
+      if (selected) {
         this.checkboxWindow.select();
       } else {
         this.checkboxWindow.unselect();

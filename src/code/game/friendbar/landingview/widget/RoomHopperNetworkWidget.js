@@ -35,8 +35,8 @@ var RoomHopperNetworkWidget = class {
   set settings(commonWidgetSettings) {
     WidgetContainerLayout.applyCommonWidgetSettings(this._container, commonWidgetSettings);
   }
-  onRoomForwardButton = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onRoomForwardButton = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this._landingView?.navigator?.goToRoomNetwork(this._roomNetworkId, false);
     }
   }, "onRoomForwardButton");

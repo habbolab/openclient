@@ -3,10 +3,10 @@ var CraftSecretComposer = class {
     __name(this, "CraftSecretComposer");
   }
   _array = [];
-  constructor(e, t) {
-    this._array.push(e);
-    this._array.push(t.length);
-    for (let r of t) this._array.push(r);
+  constructor(craftingFurniId, selectedIngredients) {
+    this._array.push(craftingFurniId);
+    this._array.push(selectedIngredients.length);
+    for (let ingredient of selectedIngredients) this._array.push(ingredient);
   }
   get disposed() {
     return false;

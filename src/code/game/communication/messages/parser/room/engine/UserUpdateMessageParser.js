@@ -10,66 +10,85 @@ var UserUpdateMessageParser = class {
     this._users = [];
     return true;
   }
-  getUserUpdateData(e) {
-    return e < 0 || e >= this.userUpdateCount ? null : (this._users[e] ?? null);
+  getUserUpdateData(index) {
+    return index < 0 || index >= this.userUpdateCount ? null : (this._users[index] ?? null);
   }
   parse(wrapper) {
     if (!wrapper) return false;
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) {
-      let a = wrapper.readInteger();
-      let s = wrapper.readInteger();
-      let o = wrapper.readInteger();
-      let d = Number(wrapper.readString());
-      let c = 0;
-      let f = wrapper.readInteger();
-      let l = wrapper.readInteger();
-      let b = wrapper.readInteger();
-      let _ = wrapper.readString();
+      let id = wrapper.readInteger();
+      let x = wrapper.readInteger();
+      let y = wrapper.readInteger();
+      let worldZ = Number(wrapper.readString());
+      let localZ = 0;
+      let headDirectionRaw = wrapper.readInteger();
+      let directionRaw = wrapper.readInteger();
+      let jumpingPower = wrapper.readInteger();
+      let statusString = wrapper.readString();
       let u = wrapper.readInteger();
-      let p = false;
-      let m = (f % 8) * 45;
-      let v = (l % 8) * 45;
-      let w = [];
-      let I = 0;
-      let C = 0;
-      let W = 0;
-      let T = false;
-      let k = false;
-      for (let S of _.split("/")) {
-        let V = S.split(" ");
-        let z = String(V[0] ?? "");
-        let X = "";
-        if (z !== "") {
-          if (z === "wf") {
-            k = true;
+      let canStandUp = false;
+      let headDirection = (headDirectionRaw % 8) * 45;
+      let direction = (directionRaw % 8) * 45;
+      let actions = [];
+      let targetX = 0;
+      let targetY = 0;
+      let targetZ = 0;
+      let isMoving = false;
+      let skipPositionUpdate = false;
+      for (let statusEntry of statusString.split("/")) {
+        let statusParts = statusEntry.split(" ");
+        let actionName = String(statusParts[0] ?? "");
+        let actionValue = "";
+        if (actionName !== "") {
+          if (actionName === "wf") {
+            skipPositionUpdate = true;
           }
-          if (V.length >= 2)
-            switch (((X = String(V[1] ?? "")), z)) {
+          if (statusParts.length >= 2)
+            switch (((actionValue = String(statusParts[1] ?? "")), actionName)) {
               case "mv": {
-                let Y = X.split(",");
-                if (Y.length >= 3) {
-                  I = Number.parseInt(Y[0] ?? "0", 10);
-                  C = Number.parseInt(Y[1] ?? "0", 10);
-                  W = Number(Y[2] ?? "0");
-                  T = true;
+                let coordinates = actionValue.split(",");
+                if (coordinates.length >= 3) {
+                  targetX = Number.parseInt(coordinates[0] ?? "0", 10);
+                  targetY = Number.parseInt(coordinates[1] ?? "0", 10);
+                  targetZ = Number(coordinates[2] ?? "0");
+                  isMoving = true;
                 }
                 break;
               }
               case "sit":
-                c = Number(X);
-                if (V.length >= 3) {
-                  p = V[2] === "1";
+                localZ = Number(actionValue);
+                if (statusParts.length >= 3) {
+                  canStandUp = statusParts[2] === "1";
                 }
                 break;
               case "lay":
-                c = Math.abs(Number(X));
+                localZ = Math.abs(Number(actionValue));
                 break;
             }
-          w.push(new AvatarActionMessageData(z, X));
+          actions.push(new AvatarActionMessageData(actionName, actionValue));
         }
       }
-      this._users.push(new UserUpdateMessageData(a, s, o, d, c, v, m, I, C, W, T, p, w, k, b, u));
+      this._users.push(
+        new UserUpdateMessageData(
+          id,
+          x,
+          y,
+          worldZ,
+          localZ,
+          direction,
+          headDirection,
+          targetX,
+          targetY,
+          targetZ,
+          isMoving,
+          canStandUp,
+          actions,
+          skipPositionUpdate,
+          jumpingPower,
+          u,
+        ),
+      );
     }
     return true;
   }

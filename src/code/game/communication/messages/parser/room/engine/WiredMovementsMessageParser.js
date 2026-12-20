@@ -35,51 +35,59 @@ var WiredMovementsMessageParser = class WiredMovementsMessageParser {
     return true;
   }
   static parseUserMove(wrapper) {
-    let t = wrapper.readInteger();
-    let r = wrapper.readInteger();
-    let a = wrapper.readInteger();
-    let s = wrapper.readInteger();
-    let o = Number(wrapper.readString());
-    let d = Number(wrapper.readString());
-    let c = wrapper.readInteger();
-    let f = wrapper.readInteger();
-    let l = wrapper.readInteger();
-    let b = wrapper.readInteger();
-    let _ = wrapper.readInteger();
-    let u = Number.NaN;
+    let sourceX = wrapper.readInteger();
+    let sourceY = wrapper.readInteger();
+    let targetX = wrapper.readInteger();
+    let targetY = wrapper.readInteger();
+    let sourceZ = Number(wrapper.readString());
+    let targetZ = Number(wrapper.readString());
+    let userIndex = wrapper.readInteger();
+    let moveTypeValue = wrapper.readInteger();
+    let animationTime = wrapper.readInteger();
+    let bodyDirection = wrapper.readInteger();
+    let headDirection = wrapper.readInteger();
+    let jumpPower = Number.NaN;
     if (wrapper.readBoolean()) {
-      u = wrapper.readInteger();
+      jumpPower = wrapper.readInteger();
     }
     return new WiredUserMoveMessageData(
-      c,
-      new Vector3d(t, r, o),
-      new Vector3d(a, s, d),
-      f === 0 ? SlideObjectMessageData.MOVE_TYPE_MOVE : SlideObjectMessageData.MOVE_TYPE_SLIDE,
-      l,
-      b,
-      _,
-      u,
+      userIndex,
+      new Vector3d(sourceX, sourceY, sourceZ),
+      new Vector3d(targetX, targetY, targetZ),
+      moveTypeValue === 0 ? SlideObjectMessageData.MOVE_TYPE_MOVE : SlideObjectMessageData.MOVE_TYPE_SLIDE,
+      animationTime,
+      bodyDirection,
+      headDirection,
+      jumpPower,
     );
   }
   static parseFurniMove(wrapper) {
-    let t = wrapper.readInteger();
-    let r = wrapper.readInteger();
-    let a = wrapper.readInteger();
-    let s = wrapper.readInteger();
-    let o = Number(wrapper.readString());
-    let d = Number(wrapper.readString());
-    let c = wrapper.readInteger();
-    let f = wrapper.readInteger();
-    let l = wrapper.readInteger();
-    let b = Number.NaN;
+    let sourceX = wrapper.readInteger();
+    let sourceY = wrapper.readInteger();
+    let targetX = wrapper.readInteger();
+    let targetY = wrapper.readInteger();
+    let sourceZ = Number(wrapper.readString());
+    let targetZ = Number(wrapper.readString());
+    let furniId = wrapper.readInteger();
+    let animationTime = wrapper.readInteger();
+    let rotation = wrapper.readInteger();
+    let overshootingDistance = Number.NaN;
     if (wrapper.readBoolean()) {
-      b = wrapper.readInteger();
+      overshootingDistance = wrapper.readInteger();
     }
-    let _ = Number.NaN;
+    let curveStrength = Number.NaN;
     if (wrapper.readBoolean()) {
-      _ = wrapper.readInteger();
+      curveStrength = wrapper.readInteger();
     }
-    return new WiredFurniMoveMessageData(c, new Vector3d(t, r, o), new Vector3d(a, s, d), f, l, b, _);
+    return new WiredFurniMoveMessageData(
+      furniId,
+      new Vector3d(sourceX, sourceY, sourceZ),
+      new Vector3d(targetX, targetY, targetZ),
+      animationTime,
+      rotation,
+      overshootingDistance,
+      curveStrength,
+    );
   }
   static parseWallItemMove(wrapper) {
     return new WiredWallItemMoveMessageData(

@@ -18,98 +18,109 @@ var RewardTrackPrizeLayout = class RewardTrackPrizeLayout {
     this._prizeSpacing = prizeSpacing;
     this._firstPrizeCenterOffset = this._prizeWidth / 2 + this._prizeSpacing;
     this._minRequiredPoints = this.findMinRequiredPoints(rewardTrack.prizes);
-    let s = this.findMinimumGap(rewardTrack.prizes);
+    let minimumGap = this.findMinimumGap(rewardTrack.prizes);
     let maxRequiredPoints = this.findMaxRequiredPoints(rewardTrack.prizes);
-    if (s <= 0) {
-      s = Math.max(1, maxRequiredPoints);
+    if (minimumGap <= 0) {
+      minimumGap = Math.max(1, maxRequiredPoints);
     }
-    this._distancePerPoint = (this._prizeWidth + this._prizeSpacing) / s;
+    this._distancePerPoint = (this._prizeWidth + this._prizeSpacing) / minimumGap;
     if (this._distancePerPoint <= 0) {
       this._distancePerPoint = 1;
     }
-    this._pagePointSpan = this.calculatePagePointSpan(this._distancePerPoint, s);
+    this._pagePointSpan = this.calculatePagePointSpan(this._distancePerPoint, minimumGap);
     this._distancePerPoint = this.findMaxDistancePerPoint(this._distancePerPoint, this._pagePointSpan);
     this._zeroOffset = this.zeroOffsetFor(this._distancePerPoint);
     this._pageCount = this.calculatePageCount(rewardTrack.prizes);
   }
-  xForPoints(e, t) {
-    let r = Math.max(0, t * this._pagePointSpan);
-    return this._zeroOffset + (e - r) * this._distancePerPoint;
+  xForPoints(points, pageIndex) {
+    let pageStartPoints = Math.max(0, pageIndex * this._pagePointSpan);
+    return this._zeroOffset + (points - pageStartPoints) * this._distancePerPoint;
   }
-  pageForPoints(e) {
-    return Math.max(0, Math.min(this._pageCount - 1, this.pageForPointSpan(e, this._pagePointSpan)));
+  pageForPoints(points) {
+    return Math.max(0, Math.min(this._pageCount - 1, this.pageForPointSpan(points, this._pagePointSpan)));
   }
-  calculatePageCount(e) {
-    let t = 0;
-    for (let r of e) t = Math.max(t, this.pageForPointSpan(r.requiredPoints, this._pagePointSpan));
-    return Math.max(1, t + 1);
+  calculatePageCount(prizes) {
+    let lastPage = 0;
+    for (let prize of prizes)
+      lastPage = Math.max(lastPage, this.pageForPointSpan(prize.requiredPoints, this._pagePointSpan));
+    return Math.max(1, lastPage + 1);
   }
-  pageForPointSpan(e, t) {
-    return e <= 0 ? 0 : Math.max(0, Math.ceil((e - RewardTrackPrizeLayout.PAGE_BOUNDARY_EPSILON) / t) - 1);
+  pageForPointSpan(points, pagePointSpan) {
+    return points <= 0
+      ? 0
+      : Math.max(0, Math.ceil((points - RewardTrackPrizeLayout.PAGE_BOUNDARY_EPSILON) / pagePointSpan) - 1);
   }
-  zeroOffsetFor(e) {
-    return Math.max(0, this._firstPrizeCenterOffset - this._minRequiredPoints * e);
+  zeroOffsetFor(distancePerPoint) {
+    return Math.max(0, this._firstPrizeCenterOffset - this._minRequiredPoints * distancePerPoint);
   }
-  usableWidthFor(e) {
-    return Math.max(1, this._visibleWidth - this._firstPrizeCenterOffset - this.zeroOffsetFor(e));
+  usableWidthFor(distancePerPoint) {
+    return Math.max(1, this._visibleWidth - this._firstPrizeCenterOffset - this.zeroOffsetFor(distancePerPoint));
   }
-  calculatePagePointSpan(e, t) {
-    let r = Math.max(1, Math.floor(this.usableWidthFor(e) / e / t));
-    return Math.max(1, r * t);
+  calculatePagePointSpan(distancePerPoint, minimumGap) {
+    let gapsPerPage = Math.max(1, Math.floor(this.usableWidthFor(distancePerPoint) / distancePerPoint / minimumGap));
+    return Math.max(1, gapsPerPage * minimumGap);
   }
-  findMaxDistancePerPoint(e, t) {
-    let r = e;
-    let a = e;
-    for (let s = 0; s < 32 && ((a *= 2), !!this.pagePointSpanFits(a, t)); s++) r = a;
+  findMaxDistancePerPoint(distancePerPoint, pagePointSpan) {
+    let fittingDistance = distancePerPoint;
+    let candidateDistance = distancePerPoint;
+    for (
+      let s = 0;
+      s < 32 && ((candidateDistance *= 2), !!this.pagePointSpanFits(candidateDistance, pagePointSpan));
+      s++
+    )
+      fittingDistance = candidateDistance;
     for (let i = 0; i < 24; i++) {
-      let o = (r + a) / 2;
-      if (this.pagePointSpanFits(o, t)) {
-        r = o;
+      let middleDistance = (fittingDistance + candidateDistance) / 2;
+      if (this.pagePointSpanFits(middleDistance, pagePointSpan)) {
+        fittingDistance = middleDistance;
       } else {
-        a = o;
+        candidateDistance = middleDistance;
       }
     }
-    return r;
+    return fittingDistance;
   }
-  pagePointSpanFits(e, t) {
-    return t * e <= this.usableWidthFor(e) + RewardTrackPrizeLayout.PAGE_BOUNDARY_EPSILON;
+  pagePointSpanFits(distancePerPoint, pagePointSpan) {
+    return (
+      pagePointSpan * distancePerPoint <=
+      this.usableWidthFor(distancePerPoint) + RewardTrackPrizeLayout.PAGE_BOUNDARY_EPSILON
+    );
   }
-  findMinimumGap(e) {
-    let minimumGapForPremium = this.findMinimumGapForPremium(e, false);
-    let minimumGapForPremium2 = this.findMinimumGapForPremium(e, true);
+  findMinimumGap(prizes) {
+    let minimumGapForPremium = this.findMinimumGapForPremium(prizes, false);
+    let minimumGapForPremium2 = this.findMinimumGapForPremium(prizes, true);
     return minimumGapForPremium <= 0
       ? minimumGapForPremium2
       : minimumGapForPremium2 <= 0
         ? minimumGapForPremium
         : Math.min(minimumGapForPremium, minimumGapForPremium2);
   }
-  findMinimumGapForPremium(e, t) {
-    let r = -1;
-    let a = 0;
-    for (let s of e)
-      if (s.premium === t) {
-        if (r !== -1) {
-          let o = s.requiredPoints - r;
-          if (o > 0 && (a === 0 || o < a)) {
-            a = o;
+  findMinimumGapForPremium(prizes, premium) {
+    let previousRequiredPoints = -1;
+    let minimumGap = 0;
+    for (let prize of prizes)
+      if (prize.premium === premium) {
+        if (previousRequiredPoints !== -1) {
+          let gap = prize.requiredPoints - previousRequiredPoints;
+          if (gap > 0 && (minimumGap === 0 || gap < minimumGap)) {
+            minimumGap = gap;
           }
         }
-        r = s.requiredPoints;
+        previousRequiredPoints = prize.requiredPoints;
       }
-    return a;
+    return minimumGap;
   }
-  findMinRequiredPoints(e) {
-    let t = -1;
-    for (let r of e)
-      if (t === -1 || r.requiredPoints < t) {
-        t = r.requiredPoints;
+  findMinRequiredPoints(prizes) {
+    let minRequiredPoints = -1;
+    for (let prize of prizes)
+      if (minRequiredPoints === -1 || prize.requiredPoints < minRequiredPoints) {
+        minRequiredPoints = prize.requiredPoints;
       }
-    return Math.max(0, t);
+    return Math.max(0, minRequiredPoints);
   }
-  findMaxRequiredPoints(e) {
-    let t = 0;
-    for (let r of e) t = Math.max(t, r.requiredPoints);
-    return t;
+  findMaxRequiredPoints(prizes) {
+    let maxRequiredPoints = 0;
+    for (let prize of prizes) maxRequiredPoints = Math.max(maxRequiredPoints, prize.requiredPoints);
+    return maxRequiredPoints;
   }
   get pageCount() {
     return this._pageCount;

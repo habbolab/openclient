@@ -3,11 +3,11 @@ var ModKickMessageComposer = class {
     __name(this, "ModKickMessageComposer");
   }
   _data = [];
-  constructor(e, t, r, a) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
-    this._data.push(a);
+  constructor(userId, message, topicId, issueId) {
+    this._data.push(userId);
+    this._data.push(message);
+    this._data.push(topicId);
+    this._data.push(issueId);
   }
   get disposed() {
     return false;

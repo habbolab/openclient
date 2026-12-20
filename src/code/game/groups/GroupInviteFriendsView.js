@@ -19,17 +19,17 @@ var GroupInviteFriendsView = class GroupInviteFriendsView {
   _page = 0;
   _updating = false;
   _disposed = false;
-  _r87a37725906256(e) {
-    let t = e ? "addEventListener" : "removeEventListener";
-    this.closeButton[t](WindowMouseEvent.CLICK, this.onClose);
-    this.searchInput[t](WindowEvent.WINDOW_EVENT_CHANGE, this._ra14dfec92cdf1b);
-    this.previousButton[t](WindowMouseEvent.CLICK, this.onPrevious);
-    this.nextButton[t](WindowMouseEvent.CLICK, this.onNext);
+  _r87a37725906256(attach) {
+    let method = attach ? "addEventListener" : "removeEventListener";
+    this.closeButton[method](WindowMouseEvent.CLICK, this.onClose);
+    this.searchInput[method](WindowEvent.WINDOW_EVENT_CHANGE, this._ra14dfec92cdf1b);
+    this.previousButton[method](WindowMouseEvent.CLICK, this.onPrevious);
+    this.nextButton[method](WindowMouseEvent.CLICK, this.onNext);
   }
-  show(groupId, t) {
+  show(groupId, groupName) {
     this._groupId = groupId;
     this._page = 0;
-    this.groupName.text = t;
+    this.groupName.text = groupName;
     this._updating = true;
     this.searchInput.text = "";
     this._updating = false;
@@ -44,29 +44,29 @@ var GroupInviteFriendsView = class GroupInviteFriendsView {
     return this._window.visible;
   }
   _rb5f9a2a6c2bac0() {
-    let e = this.searchInput.text.trim().toLowerCase();
+    let query = this.searchInput.text.trim().toLowerCase();
     this.searchPlaceholder.visible = this.searchInput.text.length === 0;
     let friends = this._controller.friends;
-    friends.sort((r, a) => {
-      let s = r.name.toLowerCase();
-      let o = a.name.toLowerCase();
-      return s < o ? -1 : s > o ? 1 : 0;
+    friends.sort((friendA, friendB) => {
+      let nameA = friendA.name.toLowerCase();
+      let nameB = friendB.name.toLowerCase();
+      return nameA < nameB ? -1 : nameA > nameB ? 1 : 0;
     });
-    this._filteredFriends = friends.filter((r) => r.name.toLowerCase().includes(e));
+    this._filteredFriends = friends.filter((friend) => friend.name.toLowerCase().includes(query));
     this._page = Math.min(this._page, this.pageCount - 1);
     this.showPage();
   }
   showPage() {
     this.clear();
-    let e = this._page * GroupInviteFriendsView.PAGE_SIZE;
-    for (let r of this._filteredFriends.slice(e, e + GroupInviteFriendsView.PAGE_SIZE)) {
-      let a = GroupInviteFriendsView._r88860856850bc9.pop() ?? new GroupInviteFriendView(this._template);
-      a.initialize(this._controller, this._groupId, r);
-      this._rows.push(a);
-      this.list.addListItem(a.window);
+    let start = this._page * GroupInviteFriendsView.PAGE_SIZE;
+    for (let r of this._filteredFriends.slice(start, start + GroupInviteFriendsView.PAGE_SIZE)) {
+      let row = GroupInviteFriendsView._r88860856850bc9.pop() ?? new GroupInviteFriendView(this._template);
+      row.initialize(this._controller, this._groupId, r);
+      this._rows.push(row);
+      this.list.addListItem(row.window);
     }
-    let t = this._template.width + (this.list.isScrollBarVisible ? 0 : 10);
-    for (let r of this._rows) r.window.width = t;
+    let rowWidth = this._template.width + (this.list.isScrollBarVisible ? 0 : 10);
+    for (let r of this._rows) r.window.width = rowWidth;
     this.list.scrollV = 0;
     this.emptyText.visible = this._rows.length === 0;
     WindowUtils.disableSection(this.previousButton, this._page === 0);
@@ -80,22 +80,22 @@ var GroupInviteFriendsView = class GroupInviteFriendsView {
       String(this.pageCount),
     );
   }
-  _r2f31fc399e038c(e, t) {
-    if (e === this._groupId) {
-      this._rows.find((r) => r.userId === t)?.updateState();
+  _r2f31fc399e038c(groupId, userId) {
+    if (groupId === this._groupId) {
+      this._rows.find((row) => row.userId === userId)?.updateState();
     }
   }
   _r11d5cf63dff6dc() {
     for (let i = 0; i < this._filteredFriends.length; i++) {
-      let t = this._filteredFriends[i];
-      let friend = this._controller.getFriend(t.id);
-      if (!friend || friend.name !== t.name) {
+      let listed = this._filteredFriends[i];
+      let friend = this._controller.getFriend(listed.id);
+      if (!friend || friend.name !== listed.name) {
         this._rb5f9a2a6c2bac0();
         return;
       }
       this._filteredFriends[i] = friend;
     }
-    for (let e of this._rows) e._rcee9042fc6cc1a(this._controller.getFriend(e.userId));
+    for (let row of this._rows) row._rcee9042fc6cc1a(this._controller.getFriend(row.userId));
   }
   onClose = __name(() => this.hide(), "onClose");
   _ra14dfec92cdf1b = __name(() => {
@@ -120,10 +120,10 @@ var GroupInviteFriendsView = class GroupInviteFriendsView {
     return Math.max(1, Math.ceil(this._filteredFriends.length / GroupInviteFriendsView.PAGE_SIZE));
   }
   clear() {
-    for (let e of this._rows) {
-      this.list.removeListItem(e.window);
-      e.recycle();
-      GroupInviteFriendsView._r88860856850bc9.push(e);
+    for (let row of this._rows) {
+      this.list.removeListItem(row.window);
+      row.recycle();
+      GroupInviteFriendsView._r88860856850bc9.push(row);
     }
     this._rows.length = 0;
   }

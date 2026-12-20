@@ -1,11 +1,11 @@
-function decodeBundleEntries(i) {
-  return i.map((e) => {
-    if (!(e.bytes instanceof Uint8Array)) throw new Error(`HAB entry "${e.name}" did not contain binary data.`);
+function decodeBundleEntries(entries) {
+  return entries.map((entry) => {
+    if (!(entry.bytes instanceof Uint8Array)) throw new Error(`HAB entry "${entry.name}" did not contain binary data.`);
     return {
-      name: e.name,
-      mimeType: e.mimeType,
-      content: decodeBundleEntryContent(e.mimeType, e.bytes),
-      params: e.params,
+      name: entry.name,
+      mimeType: entry.mimeType,
+      content: decodeBundleEntryContent(entry.mimeType, entry.bytes),
+      params: entry.params,
     };
   });
 }

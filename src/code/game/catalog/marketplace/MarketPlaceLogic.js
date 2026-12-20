@@ -65,11 +65,11 @@ var MarketPlaceLogic = class MarketPlaceLogic {
       this._visualization = visualization;
     }
   }
-  requestOffersByName(e, t = true) {
-    this.requestOffers(-1, -1, e, -1, t);
+  requestOffersByName(searchString, combineUniques = true) {
+    this.requestOffers(-1, -1, searchString, -1, combineUniques);
   }
-  requestOffersByPrice(e, t = true) {
-    this.requestOffers(e, -1, "", -1, t);
+  requestOffersByPrice(minPrice, combineUniques = true) {
+    this.requestOffers(minPrice, -1, "", -1, combineUniques);
   }
   requestOffers(
     minPrice,
@@ -104,18 +104,18 @@ var MarketPlaceLogic = class MarketPlaceLogic {
       this._marketplaceOfferSource,
     );
   }
-  openPrivateOffers(e, t, r) {
+  openPrivateOffers(container, direction, isEmbedded) {
     return this._catalog == null
       ? false
       : ((this._privateOffers ??= new PrivateMarketplaceOffersView(this._catalog, this)),
-        this._privateOffers.open(e, t, r));
+        this._privateOffers.open(container, direction, isEmbedded));
   }
-  closePrivateOffers(e) {
-    this._privateOffers?.close(e);
+  closePrivateOffers(container) {
+    this._privateOffers?.close(container);
   }
-  onPrivateOffers(e, t) {
-    if (t.parser instanceof PrivateMarketplaceOffersParser) {
-      this._privateOffers?.setOffers(e, t.parser.offers);
+  onPrivateOffers(direction, event) {
+    if (event.parser instanceof PrivateMarketplaceOffersParser) {
+      this._privateOffers?.setOffers(direction, event.parser.offers);
     }
   }
   onPrivateOfferBuyResult(event) {
@@ -128,8 +128,8 @@ var MarketPlaceLogic = class MarketPlaceLogic {
       this._privateOffers?.onCancelResult(event.parser.success, event.parser.offerIds);
     }
   }
-  confirmBuy(e, t) {
-    this.showConfirmation(this.CONFIRMATION_TYPE_BUY, e, t);
+  confirmBuy(offer, confirmCallback) {
+    this.showConfirmation(this.CONFIRMATION_TYPE_BUY, offer, confirmCallback);
   }
   requestOwnItems(ownOffersCategory = MarketPlaceOfferState.OPEN) {
     this._ownOffersCategory = ownOffersCategory;
@@ -145,15 +145,15 @@ var MarketPlaceLogic = class MarketPlaceLogic {
     this._itemStatsProductCode = null;
     this._itemStatsFurniId = marketPlaceOfferData.furniId;
     this._itemStatsCategory = this.resolveStatsRequestCategory(marketPlaceOfferData);
-    let t = null;
+    let posterName = null;
     if (this.isPosterItem(marketPlaceOfferData)) {
-      t = marketPlaceOfferData.extraData;
+      posterName = marketPlaceOfferData.extraData;
     }
-    this._catalog.getMarketplaceItemStats(this._itemStatsCategory, marketPlaceOfferData.furniId, t);
+    this._catalog.getMarketplaceItemStats(this._itemStatsCategory, marketPlaceOfferData.furniId, posterName);
   }
-  buyOffer(e) {
+  buyOffer(offerId) {
     if (this._latestOffers == null || this._catalog == null) return;
-    let value = this._latestOffers.getValue(e) ?? null;
+    let value = this._latestOffers.getValue(offerId) ?? null;
     if (value != null) {
       if (value.isNft) {
         if (this._catalog.getPurse().emeraldBalance < value.price) {
@@ -167,8 +167,8 @@ var MarketPlaceLogic = class MarketPlaceLogic {
       this.showConfirmation(this.CONFIRMATION_TYPE_BUY, value);
     }
   }
-  redeemExpiredOffer(e) {
-    this._catalog?.cancelMarketPlaceOffer(e);
+  redeemExpiredOffer(offerId) {
+    this._catalog?.cancelMarketPlaceOffer(offerId);
   }
   recallAllOffers() {
     this._catalog?.cancelAllMarketPlaceOffers();
@@ -180,160 +180,160 @@ var MarketPlaceLogic = class MarketPlaceLogic {
     }
   }
   onOffers(messageEvent) {
-    let t = ClassUtils.getParserAs(messageEvent, MarketPlaceOffersParser);
-    if (t != null) {
+    let parser = ClassUtils.getParserAs(messageEvent, MarketPlaceOffersParser);
+    if (parser != null) {
       this.disposeOffers(this._latestOffers);
       this._latestOffers = new HabboMap();
-      for (let r of t.offers) {
+      for (let offer of parser.offers) {
         let marketPlaceOfferData = new MarketPlaceOfferData(
-          r.offerId,
-          r.furniId,
-          r.furniType,
-          r.extraData,
-          r.stuffData,
-          r.price,
-          r.status,
-          r.averagePrice,
-          r.offerCount,
-          r.isUsable,
-          r.isUsed,
-          r.productCode,
-          r.nftFurniType,
+          offer.offerId,
+          offer.furniId,
+          offer.furniType,
+          offer.extraData,
+          offer.stuffData,
+          offer.price,
+          offer.status,
+          offer.averagePrice,
+          offer.offerCount,
+          offer.isUsable,
+          offer.isUsed,
+          offer.productCode,
+          offer.nftFurniType,
         );
-        marketPlaceOfferData.timeLeftMinutes = r.timeLeftMinutes;
-        this._latestOffers.add(r.offerId, marketPlaceOfferData);
+        marketPlaceOfferData.timeLeftMinutes = offer.timeLeftMinutes;
+        this._latestOffers.add(offer.offerId, marketPlaceOfferData);
       }
-      this._totalItemsFound = t.totalItemsFound;
+      this._totalItemsFound = parser.totalItemsFound;
       this._visualization?.listUpdatedNotify();
     }
   }
   onOwnOffers(messageEvent) {
-    let t = ClassUtils.getParserAs(messageEvent, MarketPlaceOwnOffersParser);
-    if (t != null) {
+    let parser = ClassUtils.getParserAs(messageEvent, MarketPlaceOwnOffersParser);
+    if (parser != null) {
       this.disposeOffers(this._latestOwnOffers);
       this._latestOwnOffers = new HabboMap();
-      this._creditsWaiting = t.creditsWaiting;
-      for (let r of t.offers) {
+      this._creditsWaiting = parser.creditsWaiting;
+      for (let offer of parser.offers) {
         let marketPlaceOfferData = new MarketPlaceOfferData(
-          r.offerId,
-          r.furniId,
-          r.furniType,
-          r.extraData,
-          r.stuffData,
-          r.price,
-          r.status,
-          r.averagePrice,
+          offer.offerId,
+          offer.furniId,
+          offer.furniType,
+          offer.extraData,
+          offer.stuffData,
+          offer.price,
+          offer.status,
+          offer.averagePrice,
           -1,
           false,
           false,
-          r.productCode,
-          r.nftFurniType,
+          offer.productCode,
+          offer.nftFurniType,
         );
-        marketPlaceOfferData.timeLeftMinutes = r.timeLeftMinutes;
-        marketPlaceOfferData.statusTime = r.statusTime;
-        this._latestOwnOffers.add(r.offerId, marketPlaceOfferData);
+        marketPlaceOfferData.timeLeftMinutes = offer.timeLeftMinutes;
+        marketPlaceOfferData.statusTime = offer.statusTime;
+        this._latestOwnOffers.add(offer.offerId, marketPlaceOfferData);
       }
       this._visualization?.listUpdatedNotify();
     }
   }
   onBuyResult(messageEvent) {
-    let t = ClassUtils.getParserAs(messageEvent, MarketplaceBuyOfferResultParser);
-    if (t != null) {
-      if (t.result === 1) {
+    let parser = ClassUtils.getParserAs(messageEvent, MarketplaceBuyOfferResultParser);
+    if (parser != null) {
+      if (parser.result === 1) {
         this.refreshOffers();
         return;
       }
-      if (t.result === 2) {
-        (this._latestOffers?.remove(t.requestedOfferId) ?? null)?.dispose();
+      if (parser.result === 2) {
+        (this._latestOffers?.remove(parser.requestedOfferId) ?? null)?.dispose();
         this._visualization?.listUpdatedNotify();
         this._windowManager?.alert(
           "${catalog.marketplace.not_available_title}",
           "${catalog.marketplace.not_available_header}",
           0,
-          (a, s) => {
-            a.dispose();
+          (dialog, event) => {
+            dialog.dispose();
           },
         );
         return;
       }
-      if (t.result === 3) {
-        let value = this._latestOffers?.getValue(t.requestedOfferId) ?? null;
+      if (parser.result === 3) {
+        let value = this._latestOffers?.getValue(parser.requestedOfferId) ?? null;
         if (value != null) {
-          value.offerId = t.offerId;
-          value.price = t.newPrice;
+          value.offerId = parser.offerId;
+          value.price = parser.newPrice;
           value.offerCount--;
-          this._latestOffers?.add(t.offerId, value);
+          this._latestOffers?.add(parser.offerId, value);
         }
-        this._latestOffers?.remove(t.requestedOfferId);
+        this._latestOffers?.remove(parser.requestedOfferId);
         this.showConfirmation(this.CONFIRMATION_TYPE_PRICE_CHANGED, value);
         this._visualization?.listUpdatedNotify();
         return;
       }
-      if (t.result === 4) {
+      if (parser.result === 4) {
         this._windowManager?.alert(
           "${catalog.alert.notenough.title}",
           "${catalog.alert.notenough.credits.description}",
           0,
-          (r, a) => {
-            r.dispose();
+          (dialog, event) => {
+            dialog.dispose();
           },
         );
       }
     }
   }
   onCancelResult(messageEvent) {
-    let t = ClassUtils.getParserAs(messageEvent, MarketplaceCancelOfferResultParser);
-    if (t != null) {
-      if (t.success) {
-        (this._latestOwnOffers?.remove(t.offerId) ?? null)?.dispose();
-        this._visualization?.removeOfferIds([t.offerId]);
+    let parser = ClassUtils.getParserAs(messageEvent, MarketplaceCancelOfferResultParser);
+    if (parser != null) {
+      if (parser.success) {
+        (this._latestOwnOffers?.remove(parser.offerId) ?? null)?.dispose();
+        this._visualization?.removeOfferIds([parser.offerId]);
         return;
       }
       this._windowManager?.alert(
         "${catalog.marketplace.operation_failed.topic}",
         "${catalog.marketplace.cancel_failed}",
         0,
-        (r, a) => {
-          r.dispose();
+        (dialog, event) => {
+          dialog.dispose();
         },
       );
     }
   }
   onCancelAllResult(messageEvent) {
-    let t = ClassUtils.getParserAs(messageEvent, MarketplaceCancelAllOffersResultParser);
-    if (t != null) {
-      if (t.success) {
-        let r = [];
+    let parser = ClassUtils.getParserAs(messageEvent, MarketplaceCancelAllOffersResultParser);
+    if (parser != null) {
+      if (parser.success) {
+        let removedOfferIds = [];
         if (this._latestOwnOffers != null)
-          for (let a of t.offerIds ?? []) {
-            let s = this._latestOwnOffers.remove(a) ?? null;
-            if (s != null) {
-              r.push(a);
-              s.dispose();
+          for (let offerId of parser.offerIds ?? []) {
+            let offer = this._latestOwnOffers.remove(offerId) ?? null;
+            if (offer != null) {
+              removedOfferIds.push(offerId);
+              offer.dispose();
             }
           }
-        this._visualization?.removeOfferIds(r);
+        this._visualization?.removeOfferIds(removedOfferIds);
         return;
       }
       this._windowManager?.alert(
         "${catalog.marketplace.operation_failed.topic}",
         "${shop.marketplace.recall.failed}",
         0,
-        (r, a) => {
-          r.dispose();
+        (dialog, event) => {
+          dialog.dispose();
         },
       );
     }
   }
   onClearOwnHistoryResult(messageEvent) {
-    let t = ClassUtils.getParserAs(messageEvent, MarketplaceClearOwnHistoryResultParser);
-    if (t == null) return;
+    let parser = ClassUtils.getParserAs(messageEvent, MarketplaceClearOwnHistoryResultParser);
+    if (parser == null) return;
     let pendingOfferId = this._pendingOfferId;
     this._pendingOfferId = 0;
-    if (t.success) {
+    if (parser.success) {
       if (pendingOfferId !== this._ownOffersCategory || this._latestOwnOffers == null) return;
       let keys = this._latestOwnOffers.getKeys() ?? [];
-      for (let s of keys) (this._latestOwnOffers.remove(s) ?? null)?.dispose();
+      for (let offerId of keys) (this._latestOwnOffers.remove(offerId) ?? null)?.dispose();
       this._visualization?.removeOfferIds(keys);
       return;
     }
@@ -341,8 +341,8 @@ var MarketPlaceLogic = class MarketPlaceLogic {
       "${catalog.marketplace.operation_failed.topic}",
       "${shop.marketplace.mark.as.seen.failed}",
       0,
-      (a, s) => {
-        a.dispose();
+      (dialog, event) => {
+        dialog.dispose();
       },
     );
   }
@@ -370,19 +370,19 @@ var MarketPlaceLogic = class MarketPlaceLogic {
   }
   onNftBuyOfferResult(event) {
     if (!(event instanceof NftMarketplaceBuyOfferResultEvent)) return;
-    let t = ClassUtils.getParserAs(event, NftMarketplaceBuyOfferResultParser);
-    if (t != null) {
-      if (t.result === "SUCCESS") {
+    let parser = ClassUtils.getParserAs(event, NftMarketplaceBuyOfferResultParser);
+    if (parser != null) {
+      if (parser.result === "SUCCESS") {
         this.refreshOffers();
       } else {
-        if (t.result === "NOT_ENOUGH_EMERALDS") {
+        if (parser.result === "NOT_ENOUGH_EMERALDS") {
           this._catalog.showNotEnoughEmeraldsAlert();
         } else {
           this._windowManager?.alert(
             "${catalog.marketplace.operation_failed.topic}",
             "${catalog.marketplace.nft_purchase_failed}",
             0,
-            (r, a) => r.dispose(),
+            (dialog, event) => dialog.dispose(),
           );
         }
       }
@@ -445,17 +445,17 @@ var MarketPlaceLogic = class MarketPlaceLogic {
   getConfiguration() {
     this._catalog?.connection?.send(new GetMarketplaceConfigurationMessageComposer());
   }
-  showConfirmation(e, t, r) {
-    if (!(t == null || this._catalog == null)) {
+  showConfirmation(type, offer, confirmCallback) {
+    if (!(offer == null || this._catalog == null)) {
       if (this._confirmationDialog == null) {
         this._confirmationDialog = new MarketplaceConfirmationDialog(this, this._catalog, this._roomEngine);
       }
-      this._confirmationDialog.showConfirmation(e, t, r);
+      this._confirmationDialog.showConfirmation(type, offer, confirmCallback);
     }
   }
   disposeOffers(map) {
     if (map != null) {
-      for (let t of map.getKeys()) map.getValue(t)?.dispose();
+      for (let offerId of map.getKeys()) map.getValue(offerId)?.dispose();
       map.dispose();
     }
   }

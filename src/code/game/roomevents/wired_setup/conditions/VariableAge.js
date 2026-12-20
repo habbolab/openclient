@@ -13,37 +13,39 @@ var VariableAge = class VariableAge extends DefaultConditionType {
     return ConditionCodes.VARIABLE_AGE;
   }
   readIntParamsFromForm() {
-    let e = [];
-    e.push(this._variableTarget);
-    e.push(this._ageComparisonGroup.selected);
-    e.push(this._compareValueGroup.selected);
-    RoomEventsUtil.pushIntAsLong(e, this._ageValueSection.numberValue);
-    e.push(this._timeUnit.selectedId, this._ageValueSection.option, this._ageValueSection.target);
-    return e;
+    let intParams = [];
+    intParams.push(this._variableTarget);
+    intParams.push(this._ageComparisonGroup.selected);
+    intParams.push(this._compareValueGroup.selected);
+    RoomEventsUtil.pushIntAsLong(intParams, this._ageValueSection.numberValue);
+    intParams.push(this._timeUnit.selectedId, this._ageValueSection.option, this._ageValueSection.target);
+    return intParams;
   }
   readVariableIdsFromForm() {
     return [this._picker.finalizeSelection, this._ageValueSection.finalizeSelection];
   }
   onEditStart(triggerable) {
     let intParams = triggerable.intParams;
-    let r = triggerable.variableIds[0];
+    let variableId = triggerable.variableIds[0];
     this._variableTarget = intParams[0];
-    this._picker.init(triggerable.wiredContext.roomVariablesList, r, this._variableTarget);
-    let a = intParams[1];
-    let s = intParams[2];
-    let o = intParams[4];
-    let d = intParams[5];
-    this._ageComparisonGroup.selected = a;
-    this._compareValueGroup.selected = s;
-    this._timeUnit.selectedId = d;
-    let c = intParams[6] ?? 0;
-    let f = intParams[7] ?? 0;
+    this._picker.init(triggerable.wiredContext.roomVariablesList, variableId, this._variableTarget);
+    let comparison = intParams[1];
+    let compareValue = intParams[2];
+    let ageValue = intParams[4];
+    let timeUnit = intParams[5];
+    this._ageComparisonGroup.selected = comparison;
+    this._compareValueGroup.selected = compareValue;
+    this._timeUnit.selectedId = timeUnit;
+    let valueOption = intParams[6] ?? 0;
+    let valueTarget = intParams[7] ?? 0;
     this._ageValueSection.init(
       triggerable.wiredContext.roomVariablesList,
-      c === ValueOrVariableSection.OPTION_LITERAL ? WiredVariable.NO_VARIABLE_ID : (triggerable.variableIds[1] ?? null),
-      f,
-      c,
-      o | 0,
+      valueOption === ValueOrVariableSection.OPTION_LITERAL
+        ? WiredVariable.NO_VARIABLE_ID
+        : (triggerable.variableIds[1] ?? null),
+      valueTarget,
+      valueOption,
+      ageValue | 0,
     );
     this.updateAgeOptions(this._picker.selected);
   }

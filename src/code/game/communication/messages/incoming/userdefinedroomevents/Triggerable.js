@@ -31,10 +31,10 @@ var Triggerable = class {
     for (let i = 0; i < count2; i++) this._intParams.push(wrapper.readInteger());
     let count3 = wrapper.readInteger();
     for (let i = 0; i < count3; i++) this._variableIds.push(wrapper.readString());
-    let s = wrapper.readInteger();
-    for (let i = 0; i < s; i++) this._furniSourceTypes.push(wrapper.readInteger());
-    let o = wrapper.readInteger();
-    for (let i = 0; i < o; i++) this._userSourceTypes.push(wrapper.readInteger());
+    let furniSourceCount = wrapper.readInteger();
+    for (let i = 0; i < furniSourceCount; i++) this._furniSourceTypes.push(wrapper.readInteger());
+    let userSourceCount = wrapper.readInteger();
+    for (let i = 0; i < userSourceCount; i++) this._userSourceTypes.push(wrapper.readInteger());
     this._code = wrapper.readInteger();
     this.readDefinitionSpecifics(wrapper);
     this._advancedMode = wrapper.readBoolean();
@@ -42,8 +42,8 @@ var Triggerable = class {
     this._allowWallFurni = wrapper.readBoolean();
     this.readTypeSpecifics(wrapper);
     this._wiredContext = new WiredContext(wrapper);
-    let d = wrapper.readInteger();
-    for (let i = 0; i < d; i++) this._defaultIntParams.push(wrapper.readInteger());
+    let defaultIntParamCount = wrapper.readInteger();
+    for (let i = 0; i < defaultIntParamCount; i++) this._defaultIntParams.push(wrapper.readInteger());
   }
   get furniLimit() {
     return this._furniLimit;
@@ -105,16 +105,16 @@ var Triggerable = class {
   get stuffTypeId() {
     return this._stuffTypeId;
   }
-  getBoolean(e) {
-    return this._intParams[e] === 1;
+  getBoolean(index) {
+    return this._intParams[index] === 1;
   }
-  getString(e = -1, t = "	") {
-    if (e === -1) return this._stringParam;
-    let r = this._stringParam.split(t);
-    return r.length > e ? r[e] : "";
+  getString(index = -1, delimiter = "	") {
+    if (index === -1) return this._stringParam;
+    let parts = this._stringParam.split(delimiter);
+    return parts.length > index ? parts[index] : "";
   }
-  getInt(e) {
-    return this._intParams[e] | 0;
+  getInt(index) {
+    return this._intParams[index] | 0;
   }
   get allowWallFurni() {
     return this._allowWallFurni;

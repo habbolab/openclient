@@ -2,20 +2,20 @@ var BlendModeFilter = class extends FilterExport {
   static {
     __name(this, "BlendModeFilter");
   }
-  constructor(e) {
-    let gpu = e.gpu;
-    let r = compileBlendModeShader({ source: blendTemplateWgsl, ...gpu });
-    let a = GpuProgram.from({
-      vertex: { source: r, entryPoint: "mainVertex" },
-      fragment: { source: r, entryPoint: "mainFragment" },
+  constructor(options) {
+    let gpu = options.gpu;
+    let gpuSource = compileBlendModeShader({ source: blendTemplateWgsl, ...gpu });
+    let gpuProgram = GpuProgram.from({
+      vertex: { source: gpuSource, entryPoint: "mainVertex" },
+      fragment: { source: gpuSource, entryPoint: "mainFragment" },
     });
-    let s = e.gl;
-    let o = compileBlendModeShader({ source: blendTemplateFrag, ...s });
-    let d = GlProgramExport.from({ vertex: blendTemplateVert, fragment: o });
+    let gl = options.gl;
+    let glFragment = compileBlendModeShader({ source: blendTemplateFrag, ...gl });
+    let glProgram = GlProgramExport.from({ vertex: blendTemplateVert, fragment: glFragment });
     let uniformGroupExport = new UniformGroupExport({ uBlend: { value: 1, type: "f32" } });
     super({
-      gpuProgram: a,
-      glProgram: d,
+      gpuProgram,
+      glProgram,
       blendRequired: true,
       resources: { blendUniforms: uniformGroupExport, uBackTexture: Texture.EMPTY },
     });

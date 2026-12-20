@@ -1,6 +1,6 @@
 var FriendRequest = class {
-  constructor(e, name, figure) {
-    this.id = e;
+  constructor(id, name, figure) {
+    this.id = id;
     this.name = name;
     this.figure = figure;
   }

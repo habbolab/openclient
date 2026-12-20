@@ -9,8 +9,8 @@ var HeightMapUpdateMessageParser = class {
   _value = 0;
   _stackingBlockedMask = 16384;
   _tileHeightMask = 16383;
-  set stackingBlockedMaskBit(e) {
-    this._stackingBlockedMask = 1 << e;
+  set stackingBlockedMaskBit(bit) {
+    this._stackingBlockedMask = 1 << bit;
     this._tileHeightMask = this._stackingBlockedMask - 1;
   }
   get x() {

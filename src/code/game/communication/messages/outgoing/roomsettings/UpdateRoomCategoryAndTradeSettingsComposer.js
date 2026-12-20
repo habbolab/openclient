@@ -3,8 +3,8 @@ var UpdateRoomCategoryAndTradeSettingsComposer = class {
     __name(this, "UpdateRoomCategoryAndTradeSettingsComposer");
   }
   _array = [];
-  constructor(e, t, r) {
-    this._array = [e, t, r];
+  constructor(roomId, categoryId, tradeMode) {
+    this._array = [roomId, categoryId, tradeMode];
   }
   getMessageArray() {
     return this._array ?? [];

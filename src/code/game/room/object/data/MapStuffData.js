@@ -16,9 +16,9 @@ var MapStuffData = class MapStuffData extends StuffDataBase {
     this._data = new HabboMap();
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) {
-      let a = wrapper.readString();
-      let s = wrapper.readString();
-      this._data.add(a, s);
+      let key = wrapper.readString();
+      let value = wrapper.readString();
+      this._data.add(key, value);
     }
     super.initializeFromIncomingMessage(wrapper);
   }
@@ -34,8 +34,8 @@ var MapStuffData = class MapStuffData extends StuffDataBase {
   getLegacyString() {
     return this._data?.getValue(MapStuffData.STATE_DEFAULT_KEY) ?? "";
   }
-  getValue(e) {
-    return this._data?.getValue(e) ?? null;
+  getValue(key) {
+    return this._data?.getValue(key) ?? null;
   }
   compare(stuffData) {
     return false;

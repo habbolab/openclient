@@ -6,24 +6,24 @@ var initTickerListener = __esm(() => {
     static {
       __name(this, "TickerListener");
     }
-    constructor(e, context = null, priority = 0, once = false) {
+    constructor(callback, context = null, priority = 0, once = false) {
       this.next = null;
       this.previous = null;
       this._destroyed = false;
-      this._fn = e;
+      this._fn = callback;
       this._context = context;
       this.priority = priority;
       this._once = once;
     }
-    match(e, t = null) {
-      return this._fn === e && this._context === t;
+    match(callback, context = null) {
+      return this._fn === callback && this._context === context;
     }
-    emit(e) {
+    emit(ticker) {
       if (this._fn) {
         if (this._context) {
-          this._fn.call(this._context, e);
+          this._fn.call(this._context, ticker);
         } else {
-          this._fn(e);
+          this._fn(ticker);
         }
       }
       let next = this.next;
@@ -43,7 +43,7 @@ var initTickerListener = __esm(() => {
       this.next = previous.next;
       previous.next = this;
     }
-    destroy(e = false) {
+    destroy(clearNext = false) {
       this._destroyed = true;
       this._fn = null;
       this._context = null;
@@ -54,7 +54,7 @@ var initTickerListener = __esm(() => {
         this.next.previous = this.previous;
       }
       let next = this.next;
-      this.next = e ? null : next;
+      this.next = clearNext ? null : next;
       this.previous = null;
       return next;
     }

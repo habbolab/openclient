@@ -23,8 +23,8 @@ var WiredMenuMonitorTab = class WiredMenuMonitorTab extends WiredMenuDefaultTab 
   _lastClearLogsTime = 0;
   _errorData = null;
   _roomStats = null;
-  constructor(wiredMenuController, t) {
-    super(wiredMenuController, t);
+  constructor(wiredMenuController, container) {
+    super(wiredMenuController, container);
     this.createLogTable();
     this.addMessageEvent(new WiredRoomStatsEvent((event) => this.onRoomStatsEvent(event)));
     this.addMessageEvent(new WiredErrorLogsEvent((event) => this.onErrorLogsEvent(event)));
@@ -76,13 +76,13 @@ var WiredMenuMonitorTab = class WiredMenuMonitorTab extends WiredMenuDefaultTab 
   }
   createLogTable() {
     this._logTableView = new TableView(this.controller.windowManager, this.logTableContainer);
-    let e = [
+    let columns = [
       new TableColumn(WiredMenuMonitorTab.LOG_COLUMN_TYPE, this.loc("wiredmenu.monitor.column.type"), 0.33),
       new TableColumn(WiredMenuMonitorTab.LOG_COLUMN_CATEGORY, this.loc("wiredmenu.monitor.column.category"), 0.22),
       new TableColumn(WiredMenuMonitorTab.LOG_COLUMN_QUANTITY, this.loc("wiredmenu.monitor.column.occurrences"), 0.15),
       new TableColumn(WiredMenuMonitorTab.LOG_COLUMN_LATEST, this.loc("wiredmenu.monitor.column.latest"), 0.3),
     ];
-    this._logTableView.initialize(e);
+    this._logTableView.initialize(columns);
   }
   clearData() {
     this._errorData = null;
@@ -196,9 +196,10 @@ var WiredMenuMonitorTab = class WiredMenuMonitorTab extends WiredMenuDefaultTab 
     );
   }
   updateErrorLogsUI() {
-    let e = [];
-    for (let t of this._errorData ?? []) e.push(new ErrorDataTableObject(this, t, this.localization));
-    this._logTableView.setObjects(e);
+    let tableObjects = [];
+    for (let errorData of this._errorData ?? [])
+      tableObjects.push(new ErrorDataTableObject(this, errorData, this.localization));
+    this._logTableView.setObjects(tableObjects);
   }
   updateImageUI() {
     let isFrankPanicking = this.isFrankPanicking;
@@ -207,8 +208,8 @@ var WiredMenuMonitorTab = class WiredMenuMonitorTab extends WiredMenuDefaultTab 
   }
   updateButtonsUI = __name(() => {
     RoomEventsUtil.disableSection(this.logOverviewButton, !this.controller.hasReadPermission);
-    let e = getTimer() < this._lastClearLogsTime + WiredMenuMonitorTab.CLEAR_LOGS_TIMEOUT;
-    RoomEventsUtil.disableSection(this.clearButton, !this.controller.hasWritePermission || e);
+    let isClearCooldown = getTimer() < this._lastClearLogsTime + WiredMenuMonitorTab.CLEAR_LOGS_TIMEOUT;
+    RoomEventsUtil.disableSection(this.clearButton, !this.controller.hasWritePermission || isClearCooldown);
   }, "updateButtonsUI");
   get usageStatColor() {
     return WiredMenuMonitorTab.colorize(
@@ -237,11 +238,11 @@ var WiredMenuMonitorTab = class WiredMenuMonitorTab extends WiredMenuDefaultTab 
       WiredMenuMonitorTab.THRESHOLD_FURNI_2,
     );
   }
-  varLimitColor(e, t) {
+  varLimitColor(count, limit) {
     return WiredMenuMonitorTab.colorize(
-      e,
+      count,
       0,
-      t,
+      limit,
       WiredMenuMonitorTab.THRESHOLD_VARS_1,
       WiredMenuMonitorTab.THRESHOLD_VARS_2,
     );
@@ -255,19 +256,19 @@ var WiredMenuMonitorTab = class WiredMenuMonitorTab extends WiredMenuDefaultTab 
       : this.hasErrors;
   }
   get hasErrors() {
-    for (let e of this._errorData ?? []) if (e.throwCount > 0) return true;
+    for (let errorData of this._errorData ?? []) if (errorData.throwCount > 0) return true;
     return false;
   }
-  onClickMonitor = __name((e) => {
-    if (!(e.localX < 14 || e.localX > 61 || e.localY < 45 || e.localY > 107)) {
-      this.controller.send(new ProgressTreasureHuntMessageComposer("wf15", e.window.assetUri));
+  onClickMonitor = __name((event) => {
+    if (!(event.localX < 14 || event.localX > 61 || event.localY < 45 || event.localY > 107)) {
+      this.controller.send(new ProgressTreasureHuntMessageComposer("wf15", event.window.assetUri));
     }
   }, "onClickMonitor");
-  static colorize(e, t, r, a, s) {
-    let o = Number(e - t) / (r - t);
-    return o < a
+  static colorize(value, min, max, lowThreshold, highThreshold) {
+    let ratio = Number(value - min) / (max - min);
+    return ratio < lowThreshold
       ? WiredMenuMonitorTab.COLOR_GREEN
-      : o < s
+      : ratio < highThreshold
         ? WiredMenuMonitorTab.COLOR_ORANGE
         : WiredMenuMonitorTab.COLOR_RED;
   }

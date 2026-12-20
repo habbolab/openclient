@@ -1,29 +1,29 @@
-function buildUvs(i, e, t, r, a, s, o, d = null) {
+function buildUvs(vertices, verticesStride, verticesOffset, uvs, uvsOffset, uvsStride, size, matrix = null) {
   let c = 0;
-  t *= e;
-  a *= s;
-  let f = d.a;
-  let l = d.b;
-  let b = d.c;
-  let _ = d.d;
-  let u = d.tx;
-  let p = d.ty;
-  for (; c < o;) {
-    let m = i[t];
-    let v = i[t + 1];
-    r[a] = f * m + b * v + u;
-    r[a + 1] = l * m + _ * v + p;
-    a += s;
-    t += e;
+  verticesOffset *= verticesStride;
+  uvsOffset *= uvsStride;
+  let matrixA = matrix.a;
+  let matrixB = matrix.b;
+  let matrixC = matrix.c;
+  let matrixD = matrix.d;
+  let matrixTx = matrix.tx;
+  let matrixTy = matrix.ty;
+  for (; c < size;) {
+    let vertexX = vertices[verticesOffset];
+    let vertexY = vertices[verticesOffset + 1];
+    uvs[uvsOffset] = matrixA * vertexX + matrixC * vertexY + matrixTx;
+    uvs[uvsOffset + 1] = matrixB * vertexX + matrixD * vertexY + matrixTy;
+    uvsOffset += uvsStride;
+    verticesOffset += verticesStride;
     c++;
   }
 }
-function buildSimpleUvs(i, e, t, r) {
+function buildSimpleUvs(uvs, uvsOffset, uvsStride, size) {
   let a = 0;
-  for (e *= t; a < r;) {
-    i[e] = 0;
-    i[e + 1] = 0;
-    e += t;
+  for (uvsOffset *= uvsStride; a < size;) {
+    uvs[uvsOffset] = 0;
+    uvs[uvsOffset + 1] = 0;
+    uvsOffset += uvsStride;
     a++;
   }
 }

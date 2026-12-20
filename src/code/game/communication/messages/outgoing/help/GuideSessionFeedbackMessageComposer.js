@@ -4,8 +4,8 @@ var GuideSessionFeedbackMessageComposer = class {
   }
   _data = [];
   _disposed = false;
-  constructor(e) {
-    this._data.push(e);
+  constructor(recommended) {
+    this._data.push(recommended);
   }
   get disposed() {
     return this._disposed;

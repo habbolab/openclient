@@ -25,82 +25,85 @@ var RoomObjectHighLighter = class RoomObjectHighLighter {
   _activeWiredFilter;
   _dualPicking1Filter;
   _dualPicking2Filter;
-  hide(e, t, r) {
-    this.inactivateFurni(this.getFurni(e), e < 0, t, r);
+  hide(furniId, dualPicking, activeFurniPicks) {
+    this.inactivateFurni(this.getFurni(furniId), furniId < 0, dualPicking, activeFurniPicks);
   }
-  hideAll(e, t, r) {
-    for (let a of e.keys()) this.inactivateFurni(this.getFurni(a), a < 0, t, r);
+  hideAll(furniIds, dualPicking, activeFurniPicks) {
+    for (let furniId of furniIds.keys())
+      this.inactivateFurni(this.getFurni(furniId), furniId < 0, dualPicking, activeFurniPicks);
   }
-  show(e, t, r) {
-    this.activateFurni(this.getFurni(e), e < 0, t, r);
+  show(furniId, dualPicking, activeFurniPicks) {
+    this.activateFurni(this.getFurni(furniId), furniId < 0, dualPicking, activeFurniPicks);
   }
-  showAll(e, t, r) {
-    for (let a of e.keys()) this.activateFurni(this.getFurni(a), a < 0, t, r);
+  showAll(furniIds, dualPicking, activeFurniPicks) {
+    for (let furniId of furniIds.keys())
+      this.activateFurni(this.getFurni(furniId), furniId < 0, dualPicking, activeFurniPicks);
   }
-  highlightActiveWired(e) {
-    RoomObjectHighLighter.addFiltersToFurni(this.getFurni(e), this._activeWiredFilter);
+  highlightActiveWired(furniId) {
+    RoomObjectHighLighter.addFiltersToFurni(this.getFurni(furniId), this._activeWiredFilter);
   }
-  unhighlightActiveWired(e) {
-    RoomObjectHighLighter.removeFiltersFromFurni(this.getFurni(e), this._activeWiredFilter);
+  unhighlightActiveWired(furniId) {
+    RoomObjectHighLighter.removeFiltersFromFurni(this.getFurni(furniId), this._activeWiredFilter);
   }
-  getFurni(e) {
-    return e < 0
+  getFurni(furniId) {
+    return furniId < 0
       ? this._roomEvents.roomEngine.getRoomObject(
           this._roomEvents.roomId,
-          -e,
+          -furniId,
           RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM,
         )
       : this._roomEvents.roomEngine.getRoomObject(
           this._roomEvents.roomId,
-          e,
+          furniId,
           RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
         );
   }
-  activateFurni(roomObject, t, r, a) {
-    RoomObjectHighLighter.addFiltersToFurni(roomObject, t ? this._filterBWWall : this._filterBW, true);
-    if (r) {
+  activateFurni(roomObject, isWall, dualPicking, activeFurniPicks) {
+    RoomObjectHighLighter.addFiltersToFurni(roomObject, isWall ? this._filterBWWall : this._filterBW, true);
+    if (dualPicking) {
       RoomObjectHighLighter.addFiltersToFurni(
         roomObject,
-        a === 1 ? this._dualPicking1Filter : this._dualPicking2Filter,
+        activeFurniPicks === 1 ? this._dualPicking1Filter : this._dualPicking2Filter,
       );
     }
   }
-  inactivateFurni(roomObject, t, r, a) {
-    RoomObjectHighLighter.removeFiltersFromFurni(roomObject, t ? this._filterBWWall : this._filterBW);
-    if (r) {
-      let s = a === 1 ? this._dualPicking1Filter : this._dualPicking2Filter;
-      let o = a === 1 ? this._dualPicking2Filter : this._dualPicking1Filter;
-      RoomObjectHighLighter.removeFiltersFromFurni(roomObject, s);
-      if (RoomObjectHighLighter.hasFilters(roomObject, o)) {
-        RoomObjectHighLighter.addFiltersToFurni(roomObject, t ? this._filterBWWall : this._filterBW, true);
+  inactivateFurni(roomObject, isWall, dualPicking, activeFurniPicks) {
+    RoomObjectHighLighter.removeFiltersFromFurni(roomObject, isWall ? this._filterBWWall : this._filterBW);
+    if (dualPicking) {
+      let ownPickFilters = activeFurniPicks === 1 ? this._dualPicking1Filter : this._dualPicking2Filter;
+      let otherPickFilters = activeFurniPicks === 1 ? this._dualPicking2Filter : this._dualPicking1Filter;
+      RoomObjectHighLighter.removeFiltersFromFurni(roomObject, ownPickFilters);
+      if (RoomObjectHighLighter.hasFilters(roomObject, otherPickFilters)) {
+        RoomObjectHighLighter.addFiltersToFurni(roomObject, isWall ? this._filterBWWall : this._filterBW, true);
       }
     }
   }
-  static getVisualization(e) {
-    return e?.getVisualization();
+  static getVisualization(roomObject) {
+    return roomObject?.getVisualization();
   }
-  static addFiltersToFurni(roomObject, t, r = false) {
+  static addFiltersToFurni(roomObject, filtersToAdd, prepend = false) {
     let visualization = RoomObjectHighLighter.getVisualization(roomObject);
-    if (visualization == null || visualization == null || RoomObjectHighLighter.hasFilters(roomObject, t)) return;
-    let s = visualization.filters == null ? [] : visualization.filters.slice();
-    visualization.filters = r ? t.concat(s) : s.concat(t);
+    if (visualization == null || visualization == null || RoomObjectHighLighter.hasFilters(roomObject, filtersToAdd))
+      return;
+    let currentFilters = visualization.filters == null ? [] : visualization.filters.slice();
+    visualization.filters = prepend ? filtersToAdd.concat(currentFilters) : currentFilters.concat(filtersToAdd);
   }
-  static removeFiltersFromFurni(roomObject, t) {
+  static removeFiltersFromFurni(roomObject, filtersToRemove) {
     let visualization = RoomObjectHighLighter.getVisualization(roomObject);
     if (visualization == null || visualization == null || visualization.filters == null) return;
-    let a = visualization.filters.slice();
-    for (let s of t) {
-      let index = a.indexOf(s);
+    let currentFilters = visualization.filters.slice();
+    for (let filter of filtersToRemove) {
+      let index = currentFilters.indexOf(filter);
       if (index !== -1) {
-        a.splice(index, 1);
+        currentFilters.splice(index, 1);
       }
     }
-    visualization.filters = a;
+    visualization.filters = currentFilters;
   }
-  static hasFilters(roomObject, t) {
+  static hasFilters(roomObject, filtersToCheck) {
     let filters = RoomObjectHighLighter.getVisualization(roomObject)?.filters;
     if (filters == null) return false;
-    for (let a of t) if (filters.indexOf(a) !== -1) return true;
+    for (let filter of filtersToCheck) if (filters.indexOf(filter) !== -1) return true;
     return false;
   }
 };

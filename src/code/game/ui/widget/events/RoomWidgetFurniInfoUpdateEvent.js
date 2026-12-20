@@ -30,7 +30,7 @@ var RoomWidgetFurniInfoUpdateEvent = class extends RoomWidgetUpdateEvent {
   isNft;
   bcOfferId = -1;
   tradeable;
-  constructor(e, t = false, r = false) {
-    super(e, t, r);
+  constructor(type, bubbles = false, cancelable = false) {
+    super(type, bubbles, cancelable);
   }
 };

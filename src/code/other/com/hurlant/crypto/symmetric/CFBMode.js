@@ -2,39 +2,39 @@ var CFBMode = class extends IVMode {
   static {
     __name(this, "CFBMode");
   }
-  constructor(e, t = null) {
-    super(e, null);
+  constructor(key, padding = null) {
+    super(key, null);
   }
-  encrypt(e) {
-    let t = byteArrayToNumbers(e);
-    let length = t.length;
-    let a = byteArrayToNumbers(this.getIV4e());
-    for (let i = 0; i < t.length; i += this.blockSize) {
-      let o = toByteArray(a);
-      this.key?.encrypt(o);
-      let d = byteArrayToNumbers(o);
-      let c = i + this.blockSize < length ? this.blockSize : length - i;
-      for (let j = 0; j < c; j++) t[i + j] = (t[i + j] ?? 0) ^ (d[j] ?? 0);
-      a.splice(0, a.length, ...t.slice(i, i + c));
+  encrypt(data) {
+    let numbers = byteArrayToNumbers(data);
+    let length = numbers.length;
+    let iv = byteArrayToNumbers(this.getIV4e());
+    for (let i = 0; i < numbers.length; i += this.blockSize) {
+      let block = toByteArray(iv);
+      this.key?.encrypt(block);
+      let keystream = byteArrayToNumbers(block);
+      let chunkLength = i + this.blockSize < length ? this.blockSize : length - i;
+      for (let j = 0; j < chunkLength; j++) numbers[i + j] = (numbers[i + j] ?? 0) ^ (keystream[j] ?? 0);
+      iv.splice(0, iv.length, ...numbers.slice(i, i + chunkLength));
     }
-    replaceBytes(e, t);
-    e.position = 0;
+    replaceBytes(data, numbers);
+    data.position = 0;
   }
-  decrypt(e) {
-    let t = byteArrayToNumbers(e);
-    let length = t.length;
-    let a = byteArrayToNumbers(this.getIV4d());
-    for (let i = 0; i < t.length; i += this.blockSize) {
-      let o = toByteArray(a);
-      this.key?.encrypt(o);
-      let d = byteArrayToNumbers(o);
-      let c = i + this.blockSize < length ? this.blockSize : length - i;
-      let f = t.slice(i, i + c);
-      for (let j = 0; j < c; j++) t[i + j] = (t[i + j] ?? 0) ^ (d[j] ?? 0);
-      a.splice(0, a.length, ...f);
+  decrypt(data) {
+    let numbers = byteArrayToNumbers(data);
+    let length = numbers.length;
+    let iv = byteArrayToNumbers(this.getIV4d());
+    for (let i = 0; i < numbers.length; i += this.blockSize) {
+      let block = toByteArray(iv);
+      this.key?.encrypt(block);
+      let keystream = byteArrayToNumbers(block);
+      let chunkLength = i + this.blockSize < length ? this.blockSize : length - i;
+      let cipherChunk = numbers.slice(i, i + chunkLength);
+      for (let j = 0; j < chunkLength; j++) numbers[i + j] = (numbers[i + j] ?? 0) ^ (keystream[j] ?? 0);
+      iv.splice(0, iv.length, ...cipherChunk);
     }
-    replaceBytes(e, t);
-    e.position = 0;
+    replaceBytes(data, numbers);
+    data.position = 0;
   }
   toString() {
     return `${this.key?.toString() ?? ""}-cfb`;

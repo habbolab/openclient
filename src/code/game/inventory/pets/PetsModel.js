@@ -1,11 +1,11 @@
 var PetsModel = class {
-  constructor(controller, t, communication, assets, roomEngine) {
+  constructor(controller, windowManager, communication, assets, roomEngine) {
     this._controller = controller;
     this._communication = communication;
     this._assets = assets;
     this._roomEngine = roomEngine;
     this._roomEngine?.events.addEventListener?.(RoomEngineObjectEvent.PLACED, this.onObjectPlaced);
-    this._view = new PetsView(this, t, this._assets, this._roomEngine);
+    this._view = new PetsView(this, windowManager, this._assets, this._roomEngine);
   }
   static {
     __name(this, "PetsModel");
@@ -58,8 +58,8 @@ var PetsModel = class {
     this.requestPetInventory();
     this._communication?.connection.send(new GetPetHolidayCreditValueComposer());
   }
-  categorySwitch(e) {
-    if (e === InventoryCategory.PETS && this._controller?.isVisible) {
+  categorySwitch(category) {
+    if (category === InventoryCategory.PETS && this._controller?.isVisible) {
       this._controller.events.dispatchEvent?.(
         new FlashEvent(HabboInventoryTrackingEvent.HABBO_INVENTORY_TRACKING_EVENT_PETS),
       );
@@ -73,12 +73,12 @@ var PetsModel = class {
       this.resetUnseenItems();
     }
   }
-  subCategorySwitch(e) {}
+  subCategorySwitch(subCategory) {}
   updateView() {
     this._view?.update();
   }
-  selectItemById(e) {
-    this._view?.selectById(Number.parseInt(e, 10));
+  selectItemById(itemId) {
+    this._view?.selectById(Number.parseInt(itemId, 10));
   }
   requestPetInventory() {
     if (this._petInventoryRequestPending) {
@@ -122,36 +122,36 @@ var PetsModel = class {
     this.setListInitialized();
     this._view?.update();
   }
-  addOrUpdatePet(e) {
-    if (this._pets.replace(e.id, e)) {
-      this._view?.updatePet(e);
+  addOrUpdatePet(petData) {
+    if (this._pets.replace(petData.id, petData)) {
+      this._view?.updatePet(petData);
     } else {
-      this._pets.add(e.id, e);
-      this._view?.addPet(e);
+      this._pets.add(petData.id, petData);
+      this._view?.addPet(petData);
     }
   }
   onPetRemovedFromInventory(event) {
     let value = this._pets.getValue(event);
     if (value != null) {
-      let r = this.resolveCurrentRoom(value);
-      if (r != null) {
-        value.room = r;
+      let room = this.resolveCurrentRoom(value);
+      if (room != null) {
+        value.room = room;
         this._view?.update();
       }
     }
     this.requestPetInventory();
   }
-  resolveCurrentRoom(e) {
+  resolveCurrentRoom(petData) {
     let roomSession = this.roomSession;
-    if (roomSession == null || roomSession.userDataManager.getPetUserData(e.id) == null) return null;
-    let r = { id: roomSession.roomId, name: "", description: "" };
-    if (!roomSession.isRoomOwner && e.typeId === PetTypeEnum.MONSTERPLANT) {
-      this._cachedPetRooms.set(e.id, r);
+    if (roomSession == null || roomSession.userDataManager.getPetUserData(petData.id) == null) return null;
+    let room = { id: roomSession.roomId, name: "", description: "" };
+    if (!roomSession.isRoomOwner && petData.typeId === PetTypeEnum.MONSTERPLANT) {
+      this._cachedPetRooms.set(petData.id, room);
     }
-    return r;
+    return room;
   }
-  goToPetRoom(e) {
-    let room = this._pets.getValue(e)?.room;
+  goToPetRoom(petId) {
+    let room = this._pets.getValue(petId)?.room;
     if (room != null && this._controller != null) {
       this._controller.closeView();
       this._controller.goToRoom(room.id);
@@ -164,23 +164,23 @@ var PetsModel = class {
     this._holidayCreditValue = holidayCreditValue;
     this._view?.update();
   }
-  canSendToHoliday(e) {
-    let value = this._pets.getValue(e);
+  canSendToHoliday(petId) {
+    let value = this._pets.getValue(petId);
     return (
-      this._holidayCreditValue != null && value != null && value.room == null && !this._pendingHolidayPetIds.has(e)
+      this._holidayCreditValue != null && value != null && value.room == null && !this._pendingHolidayPetIds.has(petId)
     );
   }
-  sendPetToHoliday(e) {
-    if (!this.canSendToHoliday(e)) return;
-    if (this._communication?.connection?.send(new SendPetToHolidayComposer(e))) {
-      this._pendingHolidayPetIds.add(e);
+  sendPetToHoliday(petId) {
+    if (!this.canSendToHoliday(petId)) return;
+    if (this._communication?.connection?.send(new SendPetToHolidayComposer(petId))) {
+      this._pendingHolidayPetIds.add(petId);
       this._view?.update();
     }
   }
-  onSendPetToHolidayResult(e, t) {
-    if (this._pendingHolidayPetIds.delete(e)) {
-      if (t) {
-        this.removePet(e);
+  onSendPetToHolidayResult(petId, success) {
+    if (this._pendingHolidayPetIds.delete(petId)) {
+      if (success) {
+        this.removePet(petId);
         if (this._petInventoryRequestPending) {
           this._petInventoryRefreshQueued = true;
         }
@@ -190,38 +190,38 @@ var PetsModel = class {
       }
     }
   }
-  removePet(e) {
-    this._pets.remove(e);
-    this._cachedPetRooms.delete(e);
-    this._view?.removePet(e);
+  removePet(petId) {
+    this._pets.remove(petId);
+    this._cachedPetRooms.delete(petId);
+    this._view?.removePet(petId);
     this._view?.updateState();
   }
-  placePetToRoom(e, t = false) {
-    let petById = this.getPetById(e);
-    if (petById == null || petById.room != null || this._pendingHolidayPetIds.has(e)) return false;
-    let a = null;
+  placePetToRoom(petId, fromDrag = false) {
+    let petById = this.getPetById(petId);
+    if (petById == null || petById.room != null || this._pendingHolidayPetIds.has(petId)) return false;
+    let posture = null;
     if (petById.typeId === PetTypeEnum.MONSTERPLANT) {
-      a = petById.level >= 7 ? "std" : `grw${petById.level}`;
+      posture = petById.level >= 7 ? "std" : `grw${petById.level}`;
     }
     if (this._controller?.roomSession?.isRoomOwner) {
-      let s = petById.id * -1;
+      let objectId = petById.id * -1;
       this._isPlacing =
         this._roomEngine?.initializeRoomObjectInsert(
           RoomObjectPlacementSource.INVENTORY,
-          s,
+          objectId,
           RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
           RoomObjectTypeEnum.OBJECT_TYPE_PET,
           petById.figureString,
           null,
           -1,
           -1,
-          a,
+          posture,
         ) ?? false;
       this._controller.closeView();
       return this._isPlacing;
     }
     return this._controller?.roomSession?.arePetsAllowed
-      ? (t || this._communication?.connection.send(new PlacePetMessageComposer(petById.id, 0, 0)), true)
+      ? (fromDrag || this._communication?.connection.send(new PlacePetMessageComposer(petById.id, 0, 0)), true)
       : false;
   }
   updatePetsAllowed() {
@@ -232,24 +232,24 @@ var PetsModel = class {
     this._controller?.updateUnseenItemCounts();
     this._view?.update();
   }
-  isUnseen(e) {
-    return this._controller?.unseenItemTracker.isUnseen(UnseenItemCategoryEnum.PET, e) ?? false;
+  isUnseen(petId) {
+    return this._controller?.unseenItemTracker.isUnseen(UnseenItemCategoryEnum.PET, petId) ?? false;
   }
-  removeUnseenFurniCounter(e) {
-    let t = false;
-    if (this.isUnseen(e)) {
-      t = this._controller?.unseenItemTracker.removeUnseen(UnseenItemCategoryEnum.PET, e) ?? false;
-      if (t) {
+  removeUnseenFurniCounter(petId) {
+    let removed = false;
+    if (this.isUnseen(petId)) {
+      removed = this._controller?.unseenItemTracker.removeUnseen(UnseenItemCategoryEnum.PET, petId) ?? false;
+      if (removed) {
         this._controller?.unseenItemTracker.resetCategoryIfEmpty(UnseenItemCategoryEnum.PET);
       }
     }
-    return t;
+    return removed;
   }
-  getPetById(e) {
-    return this._pets.getValues().find((t) => t.id === e) ?? null;
+  getPetById(petId) {
+    return this._pets.getValues().find((petData) => petData.id === petId) ?? null;
   }
-  onObjectPlaced = __name((e) => {
-    if (e instanceof FlashEvent && this._isPlacing && e.type === RoomEngineObjectEvent.PLACED) {
+  onObjectPlaced = __name((event) => {
+    if (event instanceof FlashEvent && this._isPlacing && event.type === RoomEngineObjectEvent.PLACED) {
       this._controller?.showView();
       this._isPlacing = false;
     }

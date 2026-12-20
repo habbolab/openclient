@@ -41,53 +41,53 @@ var EcotronBoxFurniWidget = class EcotronBoxFurniWidget extends RoomWidgetBase {
       eventDispatcher.removeEventListener?.(RoomWidgetRoomObjectUpdateEvent.FURNI_REMOVED, this.onRoomObjectRemoved);
     }
   }
-  onObjectUpdate = __name((e) => {
-    switch ((this.hideInterface(), e.type)) {
+  onObjectUpdate = __name((event) => {
+    switch ((this.hideInterface(), event.type)) {
       case RoomWidgetEcotronBoxDataUpdateEvent.UPDATE_PACKAGEINFO:
         this._openRequested = false;
-        this._objectId = e.objectId;
-        this._text = e.text;
-        this._controller = e.controller;
-        this._furniTypeName = e.furniTypeName;
+        this._objectId = event.objectId;
+        this._text = event.text;
+        this._controller = event.controller;
+        this._furniTypeName = event.furniTypeName;
         this.showInterface();
         break;
       case RoomWidgetEcotronBoxDataUpdateEvent.CONTENTS:
         if (!this._openRequested) return;
-        this._objectId = e.objectId;
+        this._objectId = event.objectId;
         this.showInterface();
-        this.showIcon(e.iconBitmapData);
-        this.showDescription(e.text);
+        this.showIcon(event.iconBitmapData);
+        this.showDescription(event.text);
         this.setOpenButton(false);
         break;
     }
   }, "onObjectUpdate");
-  onRoomObjectRemoved = __name((e) => {
-    if (e.id === this._objectId) {
+  onRoomObjectRemoved = __name((event) => {
+    if (event.id === this._objectId) {
       this.hideInterface();
     }
   }, "onRoomObjectRemoved");
-  onPresentUpdate = __name((e) => {
-    if (e.type === RoomWidgetPresentDataUpdateEvent.UPDATE_PACKAGEINFO) {
+  onPresentUpdate = __name((event) => {
+    if (event.type === RoomWidgetPresentDataUpdateEvent.UPDATE_PACKAGEINFO) {
       this.hideInterface();
     }
   }, "onPresentUpdate");
   showIcon(bitmapData) {
-    let t = bitmapData ?? new BitmapData(1, 1, true, 4294967295);
+    let icon = bitmapData ?? new BitmapData(1, 1, true, 4294967295);
     if (this._window == null) return;
     let childByName = this._window.findChildByName("ecotronbox_card_preview");
     if (childByName == null) return;
-    let a = (childByName.width - t.width) / 2;
-    let s = (childByName.height - t.height) / 2;
+    let offsetX = (childByName.width - icon.width) / 2;
+    let offsetY = (childByName.height - icon.height) / 2;
     if (childByName.bitmap == null) {
       childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 16777215);
     }
     childByName.bitmap.fillRect(childByName.bitmap.rect, 16777215);
-    childByName.bitmap.copyPixels(t, t.rect, new FlashPoint(a, s), null, null, false);
+    childByName.bitmap.copyPixels(icon, icon.rect, new FlashPoint(offsetX, offsetY), null, null, false);
   }
-  showDescription(e) {
+  showDescription(text) {
     let childByName = this._window?.findChildByName("ecotronbox_card_msg");
     if (childByName != null) {
-      childByName.caption = e;
+      childByName.caption = text;
     }
   }
   showInterface() {
@@ -116,10 +116,10 @@ var EcotronBoxFurniWidget = class EcotronBoxFurniWidget extends RoomWidgetBase {
       ?.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);
     this.setOpenButton(true);
   }
-  setOpenButton(e) {
+  setOpenButton(canOpen) {
     let childByName = this._window?.findChildByName("ecotronbox_card_btn_open");
     if (childByName != null) {
-      if (this._controller && e) {
+      if (this._controller && canOpen) {
         childByName.visible = true;
         childByName.addEventListener(WindowMouseEvent.CLICK, this.onMouseEvent);
       } else {
@@ -144,8 +144,8 @@ var EcotronBoxFurniWidget = class EcotronBoxFurniWidget extends RoomWidgetBase {
       );
     }
   }
-  onMouseEvent = __name((e) => {
-    switch (e.target?.name ?? "") {
+  onMouseEvent = __name((event) => {
+    switch (event.target?.name ?? "") {
       case "ecotronbox_card_btn_open":
         this.sendOpen();
         break;

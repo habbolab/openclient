@@ -7,20 +7,20 @@ var RoomObjectFactory = class extends Component {
   _avatarLogicRoomDatas = new HabboMap();
   _furnitureLogicRoomDatas = new HabboMap();
   _objectEventListeners = [];
-  constructor(e, t = 0) {
-    super(e, t);
+  constructor(context, flags = 0) {
+    super(context, flags);
   }
   addObjectEventListener(callback) {
     if (!this._objectEventListeners.includes(callback)) {
       this._objectEventListeners.push(callback);
-      for (let t of this._trackedEventTypes.getKeys()) this.events.addEventListener?.(t, callback);
+      for (let eventType of this._trackedEventTypes.getKeys()) this.events.addEventListener?.(eventType, callback);
     }
   }
   removeObjectEventListener(callback) {
     let index = this._objectEventListeners.indexOf(callback);
     if (!(index < 0)) {
       this._objectEventListeners.splice(index, 1);
-      for (let r of this._trackedEventTypes.getKeys()) this.events.removeEventListener?.(r, callback);
+      for (let eventType of this._trackedEventTypes.getKeys()) this.events.removeEventListener?.(eventType, callback);
     }
   }
   dispose() {
@@ -38,83 +38,83 @@ var RoomObjectFactory = class extends Component {
       super.dispose();
     }
   }
-  createRoomObjectLogic(e, t = null) {
-    let roomObjectLogic_ = this.createRoomObjectLogic_(e);
+  createRoomObjectLogic(logicType, roomId = null) {
+    let roomObjectLogic_ = this.createRoomObjectLogic_(logicType);
     if (roomObjectLogic_ == null) return null;
-    let a = new roomObjectLogic_();
-    if (a instanceof AvatarLogic && t != null) {
-      a.roomData = this.getAvatarLogicRoomData(t);
+    let logic = new roomObjectLogic_();
+    if (logic instanceof AvatarLogic && roomId != null) {
+      logic.roomData = this.getAvatarLogicRoomData(roomId);
     } else {
-      if (a instanceof PetLogic && t != null) {
-        a.roomData = this.getAvatarLogicRoomData(t);
+      if (logic instanceof PetLogic && roomId != null) {
+        logic.roomData = this.getAvatarLogicRoomData(roomId);
       } else {
-        if (a instanceof FurnitureLogic && t != null) {
-          a.roomData = this.getFurnitureLogicRoomData(t);
+        if (logic instanceof FurnitureLogic && roomId != null) {
+          logic.roomData = this.getFurnitureLogicRoomData(roomId);
         }
       }
     }
-    a.eventDispatcher = this.events;
-    if (this._trackedLogicTypes.getValue(e) == null) {
-      this._trackedLogicTypes.add(e, true);
-      for (let s of a.getEventTypes()) this.addTrackedEventType(s);
+    logic.eventDispatcher = this.events;
+    if (this._trackedLogicTypes.getValue(logicType) == null) {
+      this._trackedLogicTypes.add(logicType, true);
+      for (let eventType of logic.getEventTypes()) this.addTrackedEventType(eventType);
     }
-    return a;
+    return logic;
   }
   isContentAvailable() {
     return new RoomObjectManager();
   }
-  getAvatarLogicRoomData(e) {
-    let t = this._avatarLogicRoomDatas.getValue(e);
-    if (t == null) {
-      t = new AvatarLogicRoomData();
-      this._avatarLogicRoomDatas.add(e, t);
+  getAvatarLogicRoomData(roomId) {
+    let roomData = this._avatarLogicRoomDatas.getValue(roomId);
+    if (roomData == null) {
+      roomData = new AvatarLogicRoomData();
+      this._avatarLogicRoomDatas.add(roomId, roomData);
     }
-    return t;
+    return roomData;
   }
-  getFurnitureLogicRoomData(e) {
-    let t = this._furnitureLogicRoomDatas.getValue(e);
-    if (t == null) {
-      t = new FurnitureLogicRoomData();
-      this._furnitureLogicRoomDatas.add(e, t);
+  getFurnitureLogicRoomData(roomId) {
+    let roomData = this._furnitureLogicRoomDatas.getValue(roomId);
+    if (roomData == null) {
+      roomData = new FurnitureLogicRoomData();
+      this._furnitureLogicRoomDatas.add(roomId, roomData);
     }
-    return t;
+    return roomData;
   }
-  disposeRoomLogicData(e) {
-    this._avatarLogicRoomDatas.remove(e)?.dispose();
-    this._furnitureLogicRoomDatas.remove(e)?.dispose();
+  disposeRoomLogicData(roomId) {
+    this._avatarLogicRoomDatas.remove(roomId)?.dispose();
+    this._furnitureLogicRoomDatas.remove(roomId)?.dispose();
   }
-  updateVariableFxConfigs(e, t) {
-    for (let r of t)
-      (r.isUserFx
-        ? this.getAvatarLogicRoomData(e)
-        : this.getFurnitureLogicRoomData(e)
+  updateVariableFxConfigs(roomId, configs) {
+    for (let config of configs)
+      (config.isUserFx
+        ? this.getAvatarLogicRoomData(roomId)
+        : this.getFurnitureLogicRoomData(roomId)
       ).variableFxLogicManager.upsertConfig(
         new VariableFxLogicConfig(
-          r.configId,
-          r.isUserFx,
-          r.showMode,
-          r.showOnChangeMask,
-          r.showOnMouseHover,
-          r.showDuration,
+          config.configId,
+          config.isUserFx,
+          config.showMode,
+          config.showOnChangeMask,
+          config.showOnMouseHover,
+          config.showDuration,
         ),
       );
   }
-  removeVariableFxConfigs(e, t) {
-    let avatarLogicRoomData = this.getAvatarLogicRoomData(e);
-    let furnitureLogicRoomData = this.getFurnitureLogicRoomData(e);
-    for (let s of t) {
-      avatarLogicRoomData.variableFxLogicManager.removeConfig(s | 0);
-      furnitureLogicRoomData.variableFxLogicManager.removeConfig(s | 0);
+  removeVariableFxConfigs(roomId, configIds) {
+    let avatarLogicRoomData = this.getAvatarLogicRoomData(roomId);
+    let furnitureLogicRoomData = this.getFurnitureLogicRoomData(roomId);
+    for (let configId of configIds) {
+      avatarLogicRoomData.variableFxLogicManager.removeConfig(configId | 0);
+      furnitureLogicRoomData.variableFxLogicManager.removeConfig(configId | 0);
     }
   }
-  addTrackedEventType(e) {
-    if (this._trackedEventTypes.getValue(e) == null) {
-      this._trackedEventTypes.add(e, true);
-      for (let t of this._objectEventListeners) this.events.addEventListener?.(e, t);
+  addTrackedEventType(eventType) {
+    if (this._trackedEventTypes.getValue(eventType) == null) {
+      this._trackedEventTypes.add(eventType, true);
+      for (let listener of this._objectEventListeners) this.events.addEventListener?.(eventType, listener);
     }
   }
-  createRoomObjectLogic_(e) {
-    switch (e) {
+  createRoomObjectLogic_(logicType) {
+    switch (logicType) {
       case RoomObjectLogicEnum.FURNITURE_BASIC:
         return FurnitureLogic;
       case RoomObjectLogicEnum.FURNITURE_LABEL:

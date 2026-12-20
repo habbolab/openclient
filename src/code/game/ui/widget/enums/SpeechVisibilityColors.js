@@ -6,13 +6,13 @@ var SpeechVisibilityColors = class {
   static get palette() {
     return [...this.COLORS];
   }
-  static isValid(e) {
-    return e >= 0 && e < this.COLORS.length;
+  static isValid(colorId) {
+    return colorId >= 0 && colorId < this.COLORS.length;
   }
-  static color(e) {
-    return this.COLORS[this.isValid(e) ? e : 0];
+  static color(colorId) {
+    return this.COLORS[this.isValid(colorId) ? colorId : 0];
   }
-  static id(e) {
-    return this.COLORS.indexOf(e);
+  static id(color) {
+    return this.COLORS.indexOf(color);
   }
 };

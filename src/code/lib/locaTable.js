@@ -1,255 +1,271 @@
 var locaTable = { parse: parseLocaTable };
-function loadFromFile(i, e) {
-  var t = requireFs();
-  t.readFile(i, function (r, a) {
-    if (r) return e(r.message);
-    e(null, nodeBufferToArrayBuffer(a));
+function loadFromFile(path, callback) {
+  var fs = requireFs();
+  fs.readFile(path, function (error, buffer) {
+    if (error) return callback(error.message);
+    callback(null, nodeBufferToArrayBuffer(buffer));
   });
 }
 __name(loadFromFile, "loadFromFile");
-function loadFromUrl(i, e) {
+function loadFromUrl(url, callback) {
   var xmlHttpRequest = new XMLHttpRequest();
-  xmlHttpRequest.open("get", i, true);
+  xmlHttpRequest.open("get", url, true);
   xmlHttpRequest.responseType = "arraybuffer";
   xmlHttpRequest.onload = function () {
     return xmlHttpRequest.response
-      ? e(null, xmlHttpRequest.response)
-      : e("Font could not be loaded: " + xmlHttpRequest.statusText);
+      ? callback(null, xmlHttpRequest.response)
+      : callback("Font could not be loaded: " + xmlHttpRequest.statusText);
   };
   xmlHttpRequest.onerror = function () {
-    e("Font could not be loaded");
+    callback("Font could not be loaded");
   };
   xmlHttpRequest.send();
 }
 __name(loadFromUrl, "loadFromUrl");
-function parseOpenTypeTableEntries(i, e) {
-  for (var t = [], r = 12, a = 0; a < e; a += 1) {
-    var s = opentypeParse.getTag(i, r);
-    var o = opentypeParse.getULong(i, r + 4);
-    var d = opentypeParse.getULong(i, r + 8);
-    var c = opentypeParse.getULong(i, r + 12);
-    t.push({ tag: s, checksum: o, offset: d, length: c, compression: false });
-    r += 16;
+function parseOpenTypeTableEntries(dataView, numTables) {
+  for (var entries = [], entryOffset = 12, tableIndex = 0; tableIndex < numTables; tableIndex += 1) {
+    var tag = opentypeParse.getTag(dataView, entryOffset);
+    var checksum = opentypeParse.getULong(dataView, entryOffset + 4);
+    var tableOffset = opentypeParse.getULong(dataView, entryOffset + 8);
+    var length = opentypeParse.getULong(dataView, entryOffset + 12);
+    entries.push({ tag, checksum, offset: tableOffset, length, compression: false });
+    entryOffset += 16;
   }
-  return t;
+  return entries;
 }
 __name(parseOpenTypeTableEntries, "parseOpenTypeTableEntries");
-function parseWOFFTableEntries(i, e) {
-  for (var t = [], r = 44, a = 0; a < e; a += 1) {
-    var s = opentypeParse.getTag(i, r);
-    var o = opentypeParse.getULong(i, r + 4);
-    var d = opentypeParse.getULong(i, r + 8);
-    var c = opentypeParse.getULong(i, r + 12);
-    var f = void 0;
-    if (d < c) {
-      f = "WOFF";
+function parseWOFFTableEntries(dataView, numTables) {
+  for (var entries = [], entryOffset = 44, tableIndex = 0; tableIndex < numTables; tableIndex += 1) {
+    var tag = opentypeParse.getTag(dataView, entryOffset);
+    var tableOffset = opentypeParse.getULong(dataView, entryOffset + 4);
+    var compressedLength = opentypeParse.getULong(dataView, entryOffset + 8);
+    var length = opentypeParse.getULong(dataView, entryOffset + 12);
+    var compression = void 0;
+    if (compressedLength < length) {
+      compression = "WOFF";
     } else {
-      f = false;
+      compression = false;
     }
-    t.push({ tag: s, offset: o, compression: f, compressedLength: d, length: c });
-    r += 20;
+    entries.push({ tag, offset: tableOffset, compression, compressedLength, length });
+    entryOffset += 20;
   }
-  return t;
+  return entries;
 }
 __name(parseWOFFTableEntries, "parseWOFFTableEntries");
-function uncompressTable(i, e) {
-  if (e.compression === "WOFF") {
-    var uint8Array = new Uint8Array(i.buffer, e.offset + 2, e.compressedLength - 2);
-    var uint8Array2 = new Uint8Array(e.length);
+function uncompressTable(data, tableEntry) {
+  if (tableEntry.compression === "WOFF") {
+    var uint8Array = new Uint8Array(data.buffer, tableEntry.offset + 2, tableEntry.compressedLength - 2);
+    var uint8Array2 = new Uint8Array(tableEntry.length);
     tinyInflate(uint8Array, uint8Array2);
-    if (uint8Array2.byteLength !== e.length)
-      throw new Error("Decompression error: " + e.tag + " decompressed length doesn't match recorded length");
+    if (uint8Array2.byteLength !== tableEntry.length)
+      throw new Error("Decompression error: " + tableEntry.tag + " decompressed length doesn't match recorded length");
     var dataView = new DataView(uint8Array2.buffer, 0);
     return { data: dataView, offset: 0 };
-  } else return { data: i, offset: e.offset };
+  } else return { data, offset: tableEntry.offset };
 }
 __name(uncompressTable, "uncompressTable");
-function parseBuffer(i, e) {
-  e = e ?? {};
-  var t;
-  var r;
+function parseBuffer(buffer, options) {
+  options = options ?? {};
+  var indexToLocFormat;
+  var ltag;
   var font = new Font({ empty: true });
-  var dataView = new DataView(i, 0);
-  var o;
-  var d = [];
+  var dataView = new DataView(buffer, 0);
+  var numTables;
+  var tableEntries = [];
   var tag = opentypeParse.getTag(dataView, 0);
   if (tag === "\0\0\0" || tag === "true" || tag === "typ1") {
     font.outlinesFormat = "truetype";
-    o = opentypeParse.getUShort(dataView, 4);
-    d = parseOpenTypeTableEntries(dataView, o);
+    numTables = opentypeParse.getUShort(dataView, 4);
+    tableEntries = parseOpenTypeTableEntries(dataView, numTables);
   } else if (tag === "OTTO") {
     font.outlinesFormat = "cff";
-    o = opentypeParse.getUShort(dataView, 4);
-    d = parseOpenTypeTableEntries(dataView, o);
+    numTables = opentypeParse.getUShort(dataView, 4);
+    tableEntries = parseOpenTypeTableEntries(dataView, numTables);
   } else if (tag === "wOFF") {
     var tag2 = opentypeParse.getTag(dataView, 4);
     if (tag2 === "\0\0\0") font.outlinesFormat = "truetype";
     else if (tag2 === "OTTO") font.outlinesFormat = "cff";
     else throw new Error("Unsupported OpenType flavor " + tag);
-    o = opentypeParse.getUShort(dataView, 12);
-    d = parseWOFFTableEntries(dataView, o);
+    numTables = opentypeParse.getUShort(dataView, 12);
+    tableEntries = parseWOFFTableEntries(dataView, numTables);
   } else throw new Error("Unsupported OpenType signature " + tag);
-  for (var l, b, _, u, p, m, v, w, I, C, W, T, k = 0; k < o; k += 1) {
-    var S = d[k];
-    var V = void 0;
-    switch (S.tag) {
+  for (
+    var cffEntry,
+      fvarEntry,
+      glyfEntry,
+      gdefEntry,
+      gposEntry,
+      gsubEntry,
+      hmtxEntry,
+      kernEntry,
+      locaEntry,
+      nameEntry,
+      metaEntry,
+      parser,
+      tableIndex = 0;
+    tableIndex < numTables;
+    tableIndex += 1
+  ) {
+    var tableEntry = tableEntries[tableIndex];
+    var uncompressed = void 0;
+    switch (tableEntry.tag) {
       case "cmap":
-        V = uncompressTable(dataView, S);
-        font.tables.cmap = cmap.parse(V.data, V.offset);
+        uncompressed = uncompressTable(dataView, tableEntry);
+        font.tables.cmap = cmap.parse(uncompressed.data, uncompressed.offset);
         font.encoding = new CmapEncoding(font.tables.cmap);
         break;
       case "cvt ":
-        V = uncompressTable(dataView, S);
-        T = new opentypeParse.Parser(V.data, V.offset);
-        font.tables.cvt = T.parseShortList(S.length / 2);
+        uncompressed = uncompressTable(dataView, tableEntry);
+        parser = new opentypeParse.Parser(uncompressed.data, uncompressed.offset);
+        font.tables.cvt = parser.parseShortList(tableEntry.length / 2);
         break;
       case "fvar":
-        b = S;
+        fvarEntry = tableEntry;
         break;
       case "fpgm":
-        V = uncompressTable(dataView, S);
-        T = new opentypeParse.Parser(V.data, V.offset);
-        font.tables.fpgm = T.parseByteList(S.length);
+        uncompressed = uncompressTable(dataView, tableEntry);
+        parser = new opentypeParse.Parser(uncompressed.data, uncompressed.offset);
+        font.tables.fpgm = parser.parseByteList(tableEntry.length);
         break;
       case "head":
-        V = uncompressTable(dataView, S);
-        font.tables.head = ___tr.parse(V.data, V.offset);
+        uncompressed = uncompressTable(dataView, tableEntry);
+        font.tables.head = ___tr.parse(uncompressed.data, uncompressed.offset);
         font.unitsPerEm = font.tables.head.unitsPerEm;
-        t = font.tables.head.indexToLocFormat;
+        indexToLocFormat = font.tables.head.indexToLocFormat;
         break;
       case "hhea":
-        V = uncompressTable(dataView, S);
-        font.tables.hhea = hheaTable.parse(V.data, V.offset);
+        uncompressed = uncompressTable(dataView, tableEntry);
+        font.tables.hhea = hheaTable.parse(uncompressed.data, uncompressed.offset);
         font.ascender = font.tables.hhea.ascender;
         font.descender = font.tables.hhea.descender;
         font.numberOfHMetrics = font.tables.hhea.numberOfHMetrics;
         break;
       case "hmtx":
-        v = S;
+        hmtxEntry = tableEntry;
         break;
       case "ltag":
-        V = uncompressTable(dataView, S);
-        r = ltagTable.parse(V.data, V.offset);
+        uncompressed = uncompressTable(dataView, tableEntry);
+        ltag = ltagTable.parse(uncompressed.data, uncompressed.offset);
         break;
       case "maxp":
-        V = uncompressTable(dataView, S);
-        font.tables.maxp = maxp.parse(V.data, V.offset);
+        uncompressed = uncompressTable(dataView, tableEntry);
+        font.tables.maxp = maxp.parse(uncompressed.data, uncompressed.offset);
         font.numGlyphs = font.tables.maxp.numGlyphs;
         break;
       case "name":
-        C = S;
+        nameEntry = tableEntry;
         break;
       case "OS/2":
-        V = uncompressTable(dataView, S);
-        font.tables.os2 = os2Table.parse(V.data, V.offset);
+        uncompressed = uncompressTable(dataView, tableEntry);
+        font.tables.os2 = os2Table.parse(uncompressed.data, uncompressed.offset);
         break;
       case "post":
-        V = uncompressTable(dataView, S);
-        font.tables.post = postTable.parse(V.data, V.offset);
+        uncompressed = uncompressTable(dataView, tableEntry);
+        font.tables.post = postTable.parse(uncompressed.data, uncompressed.offset);
         font.glyphNames = new GlyphNames(font.tables.post);
         break;
       case "prep":
-        V = uncompressTable(dataView, S);
-        T = new opentypeParse.Parser(V.data, V.offset);
-        font.tables.prep = T.parseByteList(S.length);
+        uncompressed = uncompressTable(dataView, tableEntry);
+        parser = new opentypeParse.Parser(uncompressed.data, uncompressed.offset);
+        font.tables.prep = parser.parseByteList(tableEntry.length);
         break;
       case "glyf":
-        _ = S;
+        glyfEntry = tableEntry;
         break;
       case "loca":
-        I = S;
+        locaEntry = tableEntry;
         break;
       case "CFF ":
-        l = S;
+        cffEntry = tableEntry;
         break;
       case "kern":
-        w = S;
+        kernEntry = tableEntry;
         break;
       case "GDEF":
-        u = S;
+        gdefEntry = tableEntry;
         break;
       case "GPOS":
-        p = S;
+        gposEntry = tableEntry;
         break;
       case "GSUB":
-        m = S;
+        gsubEntry = tableEntry;
         break;
       case "meta":
-        W = S;
+        metaEntry = tableEntry;
         break;
     }
   }
-  var z = uncompressTable(dataView, C);
-  font.tables.name = nameTable.parse(z.data, z.offset, r);
+  var nameData = uncompressTable(dataView, nameEntry);
+  font.tables.name = nameTable.parse(nameData.data, nameData.offset, ltag);
   font.names = font.tables.name;
-  if (_ && I) {
-    var X = t === 0;
-    var Y = uncompressTable(dataView, I);
-    var te = locaTable.parse(Y.data, Y.offset, font.numGlyphs, X);
-    var J = uncompressTable(dataView, _);
-    font.glyphs = glyf.parse(J.data, J.offset, te, font, e);
-  } else if (l) {
-    var ce = uncompressTable(dataView, l);
-    cffTable.parse(ce.data, ce.offset, font, e);
+  if (glyfEntry && locaEntry) {
+    var useShortOffsets = indexToLocFormat === 0;
+    var locaData = uncompressTable(dataView, locaEntry);
+    var glyphOffsets = locaTable.parse(locaData.data, locaData.offset, font.numGlyphs, useShortOffsets);
+    var glyfData = uncompressTable(dataView, glyfEntry);
+    font.glyphs = glyf.parse(glyfData.data, glyfData.offset, glyphOffsets, font, options);
+  } else if (cffEntry) {
+    var cffData = uncompressTable(dataView, cffEntry);
+    cffTable.parse(cffData.data, cffData.offset, font, options);
   } else throw new Error("Font doesn't contain TrueType or CFF outlines.");
-  var Ue = uncompressTable(dataView, v);
-  hmtxTable.parse(font, Ue.data, Ue.offset, font.numberOfHMetrics, font.numGlyphs, font.glyphs, e);
-  addGlyphNames(font, e);
-  if (w) {
-    var me = uncompressTable(dataView, w);
-    font.kerningPairs = kernTable.parse(me.data, me.offset);
+  var hmtxData = uncompressTable(dataView, hmtxEntry);
+  hmtxTable.parse(font, hmtxData.data, hmtxData.offset, font.numberOfHMetrics, font.numGlyphs, font.glyphs, options);
+  addGlyphNames(font, options);
+  if (kernEntry) {
+    var kernData = uncompressTable(dataView, kernEntry);
+    font.kerningPairs = kernTable.parse(kernData.data, kernData.offset);
   } else font.kerningPairs = {};
-  if (u) {
-    var Ye = uncompressTable(dataView, u);
-    font.tables.gdef = gdefTable.parse(Ye.data, Ye.offset);
+  if (gdefEntry) {
+    var gdefData = uncompressTable(dataView, gdefEntry);
+    font.tables.gdef = gdefTable.parse(gdefData.data, gdefData.offset);
   }
-  if (p) {
-    var Ct = uncompressTable(dataView, p);
-    font.tables.gpos = gposTable.parse(Ct.data, Ct.offset);
+  if (gposEntry) {
+    var gposData = uncompressTable(dataView, gposEntry);
+    font.tables.gpos = gposTable.parse(gposData.data, gposData.offset);
     font.position.init();
   }
-  if (m) {
-    var q = uncompressTable(dataView, m);
-    font.tables.gsub = gsubTable.parse(q.data, q.offset);
+  if (gsubEntry) {
+    var gsubData = uncompressTable(dataView, gsubEntry);
+    font.tables.gsub = gsubTable.parse(gsubData.data, gsubData.offset);
   }
-  if (b) {
-    var pe = uncompressTable(dataView, b);
-    font.tables.fvar = fvarTable.parse(pe.data, pe.offset, font.names);
+  if (fvarEntry) {
+    var fvarData = uncompressTable(dataView, fvarEntry);
+    font.tables.fvar = fvarTable.parse(fvarData.data, fvarData.offset, font.names);
   }
-  if (W) {
-    var De = uncompressTable(dataView, W);
-    font.tables.meta = metaTable.parse(De.data, De.offset);
+  if (metaEntry) {
+    var metaData = uncompressTable(dataView, metaEntry);
+    font.tables.meta = metaTable.parse(metaData.data, metaData.offset);
     font.metas = font.tables.meta;
   }
   return font;
 }
 __name(parseBuffer, "parseBuffer");
-function load(i, e, t) {
-  t = t ?? {};
-  var r = typeof window > "u";
-  var a = r && !t.isUrl ? loadFromFile : loadFromUrl;
-  return new Promise(function (s, o) {
-    a(i, function (d, c) {
-      if (d) {
-        if (e) return e(d);
-        o(d);
+function load(path, callback, options) {
+  options = options ?? {};
+  var isNode = typeof window > "u";
+  var loader = isNode && !options.isUrl ? loadFromFile : loadFromUrl;
+  return new Promise(function (resolve, reject) {
+    loader(path, function (error, arrayBuffer) {
+      if (error) {
+        if (callback) return callback(error);
+        reject(error);
       }
-      var f;
+      var font;
       try {
-        f = parseBuffer(c, t);
+        font = parseBuffer(arrayBuffer, options);
       } catch (error) {
-        if (e) return e(error, null);
-        o(error);
+        if (callback) return callback(error, null);
+        reject(error);
       }
-      if (e) return e(null, f);
-      s(f);
+      if (callback) return callback(null, font);
+      resolve(font);
     });
   });
 }
 __name(load, "load");
-function loadSync(i, e) {
-  var t = requireFs();
-  var r = t.readFileSync(i);
-  return parseBuffer(nodeBufferToArrayBuffer(r), e);
+function loadSync(path, options) {
+  var fs = requireFs();
+  var buffer = fs.readFileSync(path);
+  return parseBuffer(nodeBufferToArrayBuffer(buffer), options);
 }
 __name(loadSync, "loadSync");

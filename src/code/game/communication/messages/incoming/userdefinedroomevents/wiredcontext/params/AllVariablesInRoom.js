@@ -17,8 +17,8 @@ var AllVariablesInRoom = class extends BaseVariableList {
   get hash() {
     return this._hash;
   }
-  synchronize(e) {
+  synchronize(variables) {
     this._variables = [];
-    for (let t of e) this._variables.push(t);
+    for (let variable of variables) this._variables.push(variable);
   }
 };

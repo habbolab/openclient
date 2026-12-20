@@ -30,13 +30,13 @@ var FigureDataContainer = class FigureDataContainer {
   _gender = FigureDataContainer.MALE;
   _disposed = false;
   _avatarEffectType = -1;
-  loadAvatarData(e, gender) {
+  loadAvatarData(figureString, gender) {
     this._data = new Map();
     this._colors = new Map();
     this._gender = gender;
     this._disposed = false;
     this._avatarEffectType = -1;
-    this.parseFigureString(e);
+    this.parseFigureString(figureString);
   }
   dispose() {
     this._data.clear();
@@ -46,77 +46,77 @@ var FigureDataContainer = class FigureDataContainer {
   get disposed() {
     return this._disposed;
   }
-  hasFigurePartType(e) {
-    return this._data.has(e);
+  hasFigurePartType(partType) {
+    return this._data.has(partType);
   }
-  getPartSetId(e) {
-    return this._data.get(e) ?? -1;
+  getPartSetId(partType) {
+    return this._data.get(partType) ?? -1;
   }
-  getColourIds(e) {
-    return this._colors.get(e) ?? [];
+  getColourIds(partType) {
+    return this._colors.get(partType) ?? [];
   }
   getFigureString() {
-    let e = [];
-    for (let [t, r] of this._data) {
-      let a = this._colors.get(t);
-      let s = `${t}-${r}`;
-      if (a != null) for (let o of a) s += `-${o}`;
-      e.push(s);
+    let parts = [];
+    for (let [partType, partSetId] of this._data) {
+      let colourIds = this._colors.get(partType);
+      let part = `${partType}-${partSetId}`;
+      if (colourIds != null) for (let colourId of colourIds) part += `-${colourId}`;
+      parts.push(part);
     }
-    return e.join(".");
+    return parts.join(".");
   }
-  savePartData(e, t, r, a = false) {
-    this.savePartSetId(e, t, a);
-    this.savePartSetColourId(e, r, a);
+  savePartData(partType, partSetId, colourIds, a = false) {
+    this.savePartSetId(partType, partSetId, a);
+    this.savePartSetColourId(partType, colourIds, a);
   }
-  savePartSetColourId(e, t, r = true) {
-    if (knownFigurePartTypes.has(e)) {
-      this._colors.set(e, t);
+  savePartSetColourId(partType, colourIds, r = true) {
+    if (knownFigurePartTypes.has(partType)) {
+      this._colors.set(partType, colourIds);
       return;
     }
   }
-  getFigureStringWithFace(e) {
+  getFigureStringWithFace(faceId) {
     let HEAD = AvatarFigurePartType.HEAD;
-    let r = this._colors.get(HEAD);
-    if (r == null) return "";
-    let a = this._data.get(HEAD) ?? -1;
+    let colourIds = this._colors.get(HEAD);
+    if (colourIds == null) return "";
+    let partSetId = this._data.get(HEAD) ?? -1;
     if (HEAD === AvatarFigurePartType.HEAD) {
-      a = e;
+      partSetId = faceId;
     }
-    let s = `${HEAD}-${a}`;
-    if (a >= 0) for (let o of r) s += `-${o}`;
-    return s;
+    let part = `${HEAD}-${partSetId}`;
+    if (partSetId >= 0) for (let colourId of colourIds) part += `-${colourId}`;
+    return part;
   }
   get gender() {
     return this._gender;
   }
-  parseFigureString(e) {
-    if (e != null)
-      for (let t of e.split(".")) {
-        let r = t.split("-");
-        if (r.length <= 0) continue;
-        let a = String(r[0] ?? "");
-        let s = Number.parseInt(r[1] ?? "-1", 10);
-        let o = [];
-        for (let i = 2; i < r.length; i++) {
-          let c = Number.parseInt(r[i] ?? "0", 10);
-          if (!Number.isNaN(c)) {
-            o.push(c);
+  parseFigureString(figureString) {
+    if (figureString != null)
+      for (let part of figureString.split(".")) {
+        let fields = part.split("-");
+        if (fields.length <= 0) continue;
+        let partType = String(fields[0] ?? "");
+        let partSetId = Number.parseInt(fields[1] ?? "-1", 10);
+        let colourIds = [];
+        for (let i = 2; i < fields.length; i++) {
+          let colourId = Number.parseInt(fields[i] ?? "0", 10);
+          if (!Number.isNaN(colourId)) {
+            colourIds.push(colourId);
           }
         }
-        if (o.length === 0) {
-          o.push(0);
+        if (colourIds.length === 0) {
+          colourIds.push(0);
         }
-        this.savePartSetId(a, Number.isNaN(s) ? -1 : s, false);
-        this.savePartSetColourId(a, o, false);
+        this.savePartSetId(partType, Number.isNaN(partSetId) ? -1 : partSetId, false);
+        this.savePartSetColourId(partType, colourIds, false);
       }
   }
-  savePartSetId(e, t, r = true) {
-    if (knownFigurePartTypes.has(e)) {
-      if (t >= 0) {
-        this._data.set(e, t);
+  savePartSetId(partType, partSetId, r = true) {
+    if (knownFigurePartTypes.has(partType)) {
+      if (partSetId >= 0) {
+        this._data.set(partType, partSetId);
       } else {
-        this._data.delete(e);
+        this._data.delete(partType);
       }
       return;
     }

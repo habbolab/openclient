@@ -3,9 +3,9 @@ var CraftComposer = class {
     __name(this, "CraftComposer");
   }
   _array = [];
-  constructor(e, t) {
-    this._array.push(e);
-    this._array.push(t);
+  constructor(craftingFurniId, craftingRecipeCode) {
+    this._array.push(craftingFurniId);
+    this._array.push(craftingRecipeCode);
   }
   get disposed() {
     return false;

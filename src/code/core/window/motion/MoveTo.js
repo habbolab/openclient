@@ -8,8 +8,8 @@ var MoveTo = class extends Interval {
   _moveToY;
   _deltaX = 0;
   _deltaY = 0;
-  constructor(windowModel, t, moveToX, moveToY) {
-    super(windowModel, t);
+  constructor(windowModel, duration, moveToX, moveToY) {
+    super(windowModel, duration);
     this._moveToX = moveToX;
     this._moveToY = moveToY;
   }
@@ -22,10 +22,10 @@ var MoveTo = class extends Interval {
       this._deltaY = this._moveToY - this._initialY;
     }
   }
-  update(e) {
+  update(progress) {
     if (this.target) {
-      this.target.x = this._initialX + this._deltaX * e;
-      this.target.y = this._initialY + this._deltaY * e;
+      this.target.x = this._initialX + this._deltaX * progress;
+      this.target.y = this._initialY + this._deltaY * progress;
     }
   }
 };

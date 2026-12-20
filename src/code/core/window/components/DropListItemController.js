@@ -3,10 +3,10 @@ var DropListItemController = class extends ContainerButtonController {
     __name(this, "DropListItemController");
   }
   get menu() {
-    let e = this.parent;
-    for (; e !== null;) {
-      if (isDropMenuWindow(e)) return e;
-      e = e.parent;
+    let ancestor = this.parent;
+    for (; ancestor !== null;) {
+      if (isDropMenuWindow(ancestor)) return ancestor;
+      ancestor = ancestor.parent;
     }
     return null;
   }
@@ -14,9 +14,9 @@ var DropListItemController = class extends ContainerButtonController {
     return this.getChildAt(0);
   }
   set value(windowModel) {
-    let t = this.getChildAt(0);
-    if (t !== windowModel) {
-      if (t !== null) {
+    let currentValue = this.getChildAt(0);
+    if (currentValue !== windowModel) {
+      if (currentValue !== null) {
         this.removeChildAt(0);
       }
       if (windowModel !== null) {

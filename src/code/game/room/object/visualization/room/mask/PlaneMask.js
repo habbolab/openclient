@@ -8,28 +8,28 @@ var PlaneMask = class {
   _lastMaskVisualization = null;
   _lastSize = -1;
   dispose() {
-    for (let e of this._maskVisualizations.getValues()) e.dispose();
+    for (let maskVisualization of this._maskVisualizations.getValues()) maskVisualization.dispose();
     this._maskVisualizations.dispose();
     this._assetNames.dispose();
     this._sizes = [];
     this._lastMaskVisualization = null;
   }
-  createMaskVisualization(e) {
-    if (this._maskVisualizations.getValue(String(e)) != null) return null;
+  createMaskVisualization(size) {
+    if (this._maskVisualizations.getValue(String(size)) != null) return null;
     let planeMaskVisualization = new PlaneMaskVisualization();
-    this._maskVisualizations.add(String(e), planeMaskVisualization);
-    this._sizes.push(e);
+    this._maskVisualizations.add(String(size), planeMaskVisualization);
+    this._sizes.push(size);
     this._sizes.sort((r, a) => r - a);
     return planeMaskVisualization;
   }
-  getGraphicAsset(e, vector3d) {
-    return this.getMaskVisualization(e)?.getAsset(vector3d) ?? null;
+  getGraphicAsset(size, vector3d) {
+    return this.getMaskVisualization(size)?.getAsset(vector3d) ?? null;
   }
-  getAssetName(e) {
-    return this._assetNames.getValue(String(e));
+  getAssetName(size) {
+    return this._assetNames.getValue(String(size));
   }
-  setAssetName(e, t) {
-    this._assetNames.add(String(e), t);
+  setAssetName(size, assetName) {
+    this._assetNames.add(String(size), assetName);
   }
   getMaskVisualization(lastSize) {
     if (lastSize === this._lastSize) return this._lastMaskVisualization;
@@ -41,19 +41,19 @@ var PlaneMask = class {
     this._lastSize = lastSize;
     return this._lastMaskVisualization;
   }
-  getSizeIndex(e) {
-    let t = 0;
+  getSizeIndex(size) {
+    let sizeIndex = 0;
     for (let i = 1; i < this._sizes.length; i++) {
-      let a = this._sizes[i] ?? 0;
-      let s = this._sizes[i - 1] ?? 0;
-      if (a > e) {
-        if (a - e < e - s) {
-          t = i;
+      let currentSize = this._sizes[i] ?? 0;
+      let previousSize = this._sizes[i - 1] ?? 0;
+      if (currentSize > size) {
+        if (currentSize - size < size - previousSize) {
+          sizeIndex = i;
         }
         break;
       }
-      t = i;
+      sizeIndex = i;
     }
-    return t;
+    return sizeIndex;
   }
 };

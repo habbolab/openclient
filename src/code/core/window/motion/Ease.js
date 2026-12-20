@@ -11,9 +11,9 @@ var Ease = class extends Interval {
     super.start();
     this._easedInterval.start();
   }
-  update(e) {
-    super.update(e);
-    this._easedInterval.update(e);
+  update(progress) {
+    super.update(progress);
+    this._easedInterval.update(progress);
   }
   stop() {
     super.stop();

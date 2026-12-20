@@ -1,4 +1,4 @@
-function cloneStructured(i) {
-  return typeof structuredClone == "function" ? structuredClone(i) : i;
+function cloneStructured(value) {
+  return typeof structuredClone == "function" ? structuredClone(value) : value;
 }
 __name(cloneStructured, "cloneStructured");

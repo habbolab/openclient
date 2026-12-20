@@ -18,75 +18,75 @@ var initBatcherPipe = __esm(() => {
       this._adaptor = adaptor;
       this._adaptor.init?.(this);
     }
-    static getBatcher(e, maxTextures) {
-      return new this._availableBatchers[e]({ maxTextures });
+    static getBatcher(batcherName, maxTextures) {
+      return new this._availableBatchers[batcherName]({ maxTextures });
     }
-    buildStart(e) {
-      let t = this._batchersByInstructionSet[e.uid];
-      if (!t) {
-        t = this._batchersByInstructionSet[e.uid] = Object.create(null);
-        if (!t.default) {
-          t.default = new DefaultBatcherExport({ maxTextures: this.renderer.limits.maxBatchableTextures });
+    buildStart(instructionSet) {
+      let batchers = this._batchersByInstructionSet[instructionSet.uid];
+      if (!batchers) {
+        batchers = this._batchersByInstructionSet[instructionSet.uid] = Object.create(null);
+        if (!batchers.default) {
+          batchers.default = new DefaultBatcherExport({ maxTextures: this.renderer.limits.maxBatchableTextures });
         }
       }
-      this._activeBatches = t;
+      this._activeBatches = batchers;
       this._activeBatch = this._activeBatches.default;
-      for (let r in this._activeBatches) this._activeBatches[r].begin();
+      for (let batcherName in this._activeBatches) this._activeBatches[batcherName].begin();
     }
-    addToBatch(e, t) {
-      if (this._activeBatch.name !== e.batcherName) {
-        this._activeBatch.break(t);
-        let r = this._activeBatches[e.batcherName];
-        if (!r) {
-          r = this._activeBatches[e.batcherName] = BatcherPipe.getBatcher(
-            e.batcherName,
+    addToBatch(element, instructionSet) {
+      if (this._activeBatch.name !== element.batcherName) {
+        this._activeBatch.break(instructionSet);
+        let batcher = this._activeBatches[element.batcherName];
+        if (!batcher) {
+          batcher = this._activeBatches[element.batcherName] = BatcherPipe.getBatcher(
+            element.batcherName,
             this.renderer.limits.maxBatchableTextures,
           );
-          r.begin();
+          batcher.begin();
         }
-        this._activeBatch = r;
+        this._activeBatch = batcher;
       }
-      this._activeBatch.add(e);
+      this._activeBatch.add(element);
     }
-    break(e) {
-      this._activeBatch.break(e);
+    break(instructionSet) {
+      this._activeBatch.break(instructionSet);
     }
-    buildEnd(e) {
-      this._activeBatch.break(e);
+    buildEnd(instructionSet) {
+      this._activeBatch.break(instructionSet);
       let activeBatches = this._activeBatches;
-      for (let r in activeBatches) {
-        let a = activeBatches[r];
-        let geometry = a.geometry;
-        geometry.indexBuffer.setDataWithSize(a.indexBuffer, a.indexSize, true);
-        geometry.buffers[0].setDataWithSize(a.attributeBuffer.float32View, a.attributeSize, false);
+      for (let batcherName in activeBatches) {
+        let batcher = activeBatches[batcherName];
+        let geometry = batcher.geometry;
+        geometry.indexBuffer.setDataWithSize(batcher.indexBuffer, batcher.indexSize, true);
+        geometry.buffers[0].setDataWithSize(batcher.attributeBuffer.float32View, batcher.attributeSize, false);
       }
     }
-    upload(e) {
-      let t = this._batchersByInstructionSet[e.uid];
-      for (let r in t) {
-        let a = t[r];
-        let geometry = a.geometry;
-        if (a.dirty) {
-          a.dirty = false;
-          geometry.buffers[0].update(a.attributeSize * 4);
+    upload(instructionSet) {
+      let batchers = this._batchersByInstructionSet[instructionSet.uid];
+      for (let batcherName in batchers) {
+        let batcher = batchers[batcherName];
+        let geometry = batcher.geometry;
+        if (batcher.dirty) {
+          batcher.dirty = false;
+          geometry.buffers[0].update(batcher.attributeSize * 4);
         }
       }
     }
-    execute(e) {
-      if (e.action === "startBatch") {
-        let batcher = e.batcher;
+    execute(instruction) {
+      if (instruction.action === "startBatch") {
+        let batcher = instruction.batcher;
         let geometry = batcher.geometry;
         let shader = batcher.shader;
         this._adaptor.start(this, geometry, shader);
       }
-      this._adaptor.execute(this, e);
+      this._adaptor.execute(this, instruction);
     }
-    destroyInstructionSet(e) {
-      let t = this._batchersByInstructionSet[e.uid];
-      if (t) {
-        for (let r in t) t[r].destroy();
-        delete this._batchersByInstructionSet[e.uid];
-        if (this._activeBatches === t) {
+    destroyInstructionSet(instructionSet) {
+      let batchers = this._batchersByInstructionSet[instructionSet.uid];
+      if (batchers) {
+        for (let batcherName in batchers) batchers[batcherName].destroy();
+        delete this._batchersByInstructionSet[instructionSet.uid];
+        if (this._activeBatches === batchers) {
           this._activeBatches = Object.create(null);
           this._activeBatch = null;
         }
@@ -96,9 +96,9 @@ var initBatcherPipe = __esm(() => {
       this.state = null;
       this.renderer = null;
       this._adaptor = null;
-      for (let e in this._batchersByInstructionSet) {
-        let t = this._batchersByInstructionSet[e];
-        for (let r in t) t[r].destroy();
+      for (let instructionSetUid in this._batchersByInstructionSet) {
+        let batchers = this._batchersByInstructionSet[instructionSetUid];
+        for (let batcherName in batchers) batchers[batcherName].destroy();
       }
       this._batchersByInstructionSet = Object.create(null);
       this._activeBatches = null;

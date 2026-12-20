@@ -3,8 +3,8 @@ var VariableTypePicker = class VariableTypePicker {
     this._container = container;
     this._onSelectCallback = onSelectCallback;
     this.setMode(VariableTypePicker.SELECTION_TYPES[0], true);
-    for (let r of VariableTypePicker.SELECTION_TYPES) {
-      let button = this.getButton(r);
+    for (let type of VariableTypePicker.SELECTION_TYPES) {
+      let button = this.getButton(type);
       if (button != null) {
         button.addEventListener(WindowMouseEvent.OUT, this.maybeCancelEvent);
         button.addEventListener(WindowMouseEvent.UP, this.maybeCancelEvent);
@@ -24,27 +24,27 @@ var VariableTypePicker = class VariableTypePicker {
   get selectedType() {
     return this._selectedType;
   }
-  set selectedType(e) {
-    for (let t of VariableTypePicker.SELECTION_TYPES) {
-      let button = this.getButton(t);
-      if (button != null && button.id === e) {
+  set selectedType(buttonId) {
+    for (let type of VariableTypePicker.SELECTION_TYPES) {
+      let button = this.getButton(type);
+      if (button != null && button.id === buttonId) {
         this.setMode(this.getButtonTypeName(button), true);
       }
     }
   }
   update(e) {
     if (this._container != null)
-      for (let t of VariableTypePicker.SELECTION_TYPES) {
-        let button = this.getButton(t);
-        if (button != null && this._selected === t && (button.state & WindowState.WINDOW_STATE_PRESSED) === 0) {
+      for (let type of VariableTypePicker.SELECTION_TYPES) {
+        let button = this.getButton(type);
+        if (button != null && this._selected === type && (button.state & WindowState.WINDOW_STATE_PRESSED) === 0) {
           button.state |= WindowState.WINDOW_STATE_PRESSED;
         }
       }
   }
   dispose() {
     if (!this._disposed) {
-      for (let e of VariableTypePicker.SELECTION_TYPES) {
-        let button = this.getButton(e);
+      for (let type of VariableTypePicker.SELECTION_TYPES) {
+        let button = this.getButton(type);
         if (button != null) {
           button.removeEventListener(WindowMouseEvent.OUT, this.maybeCancelEvent);
           button.removeEventListener(WindowMouseEvent.UP, this.maybeCancelEvent);
@@ -56,26 +56,26 @@ var VariableTypePicker = class VariableTypePicker {
       this._disposed = true;
     }
   }
-  maybeCancelEvent = __name((e) => {
-    let target = e.target;
+  maybeCancelEvent = __name((event) => {
+    let target = event.target;
     if (target != null) {
-      if (e.type === WindowMouseEvent.OUT && target.id === this._selectedType) {
-        e.preventWindowOperation();
+      if (event.type === WindowMouseEvent.OUT && target.id === this._selectedType) {
+        event.preventWindowOperation();
       }
-      if (e.type === WindowMouseEvent.UP) {
+      if (event.type === WindowMouseEvent.UP) {
         this.setMode(this.getButtonTypeName(target));
-        e.preventWindowOperation();
+        event.preventWindowOperation();
       }
     }
   }, "maybeCancelEvent");
   getButtonTypeName(unknownICoreWindowComponents4) {
     return unknownICoreWindowComponents4.name.split("_")[1] ?? "";
   }
-  setMode(selected, t = false) {
+  setMode(selected, silent = false) {
     this._selected = selected;
-    for (let a of VariableTypePicker.SELECTION_TYPES) {
-      let button = this.getButton(a);
-      if (button != null && this._selected !== a) {
+    for (let type of VariableTypePicker.SELECTION_TYPES) {
+      let button = this.getButton(type);
+      if (button != null && this._selected !== type) {
         button.state &= ~WindowState.WINDOW_STATE_PRESSED;
         button.state &= ~WindowState.WINDOW_STATE_HOVERING;
       }
@@ -83,12 +83,12 @@ var VariableTypePicker = class VariableTypePicker {
     let button = this.getButton(this._selected);
     if (button != null && button.id !== this._selectedType) {
       this._selectedType = button.id;
-      if (!t) {
+      if (!silent) {
         this._onSelectCallback?.(this._selectedType);
       }
     }
   }
-  getButton(e) {
-    return this._container?.findChildByName(`type_${e}_button`);
+  getButton(type) {
+    return this._container?.findChildByName(`type_${type}_button`);
   }
 };

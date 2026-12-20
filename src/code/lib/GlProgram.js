@@ -24,31 +24,31 @@ var initGlProgram = __esm(() => {
     static {
       __name(this, "_GlProgram");
     }
-    constructor(e) {
-      e = { ...GlProgram.defaultOptions, ...e };
-      let t = e.fragment.indexOf("#version 300 es") !== -1;
-      let r = {
-        stripVersion: t,
+    constructor(options) {
+      options = { ...GlProgram.defaultOptions, ...options };
+      let isVersion300 = options.fragment.indexOf("#version 300 es") !== -1;
+      let processOptions = {
+        stripVersion: isVersion300,
         ensurePrecision: {
-          requestedFragmentPrecision: e.preferredFragmentPrecision,
-          requestedVertexPrecision: e.preferredVertexPrecision,
+          requestedFragmentPrecision: options.preferredFragmentPrecision,
+          requestedVertexPrecision: options.preferredVertexPrecision,
           maxSupportedVertexPrecision: "highp",
           maxSupportedFragmentPrecision: getMaxFragmentPrecision(),
         },
-        setProgramName: { name: e.name },
-        addProgramDefines: t,
-        insertVersion: t,
+        setProgramName: { name: options.name },
+        addProgramDefines: isVersion300,
+        insertVersion: isVersion300,
       };
-      let a = e.fragment;
-      let s = e.vertex;
-      Object.keys(glProgramProcesses).forEach((o) => {
-        let d = r[o];
-        a = glProgramProcesses[o](a, d, true);
-        s = glProgramProcesses[o](s, d, false);
+      let fragment = options.fragment;
+      let vertex = options.vertex;
+      Object.keys(glProgramProcesses).forEach((processName) => {
+        let processOption = processOptions[processName];
+        fragment = glProgramProcesses[processName](fragment, processOption, true);
+        vertex = glProgramProcesses[processName](vertex, processOption, false);
       });
-      this.fragment = a;
-      this.vertex = s;
-      this.transformFeedbackVaryings = e.transformFeedbackVaryings;
+      this.fragment = fragment;
+      this.vertex = vertex;
+      this.transformFeedbackVaryings = options.transformFeedbackVaryings;
       this._key = createIdFromString(`${this.vertex}:${this.fragment}`, "gl-program");
     }
     destroy() {
@@ -60,13 +60,13 @@ var initGlProgram = __esm(() => {
       this.transformFeedbackVaryings = null;
       programCache[this._cacheKey] = null;
     }
-    static from(e) {
-      let t = `${e.vertex}:${e.fragment}`;
-      if (!programCache[t]) {
-        programCache[t] = new GlProgram(e);
-        programCache[t]._cacheKey = t;
+    static from(options) {
+      let key = `${options.vertex}:${options.fragment}`;
+      if (!programCache[key]) {
+        programCache[key] = new GlProgram(options);
+        programCache[key]._cacheKey = key;
       }
-      return programCache[t];
+      return programCache[key];
     }
   };
   GlProgram.defaultOptions = { preferredVertexPrecision: "highp", preferredFragmentPrecision: "mediump" };

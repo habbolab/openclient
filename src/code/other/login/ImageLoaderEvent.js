@@ -1,6 +1,6 @@
 var ImageLoaderEvent = class extends FlashEvent {
-  constructor(t, loader, url) {
-    super(t, false, false);
+  constructor(type, loader, url) {
+    super(type, false, false);
     this.loader = loader;
     this.url = url;
   }

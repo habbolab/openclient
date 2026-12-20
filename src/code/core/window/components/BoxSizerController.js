@@ -22,65 +22,65 @@ var BoxSizerController = class extends ContainerController {
   }
   arrangeChildren() {
     if (!this._autoRearrange) return;
-    let e = null;
-    let t = this.calculateSpaceForRelatives();
+    let previous = null;
+    let spaceForRelatives = this.calculateSpaceForRelatives();
     let relativeValuesSum = this.getRelativeValuesSum();
     if (this._vertical)
       for (let a of this._children ?? []) {
         if (!a.visible) continue;
-        a.y = e === null ? this._paddingVertical : e.y + e.height + this._spacing;
+        a.y = previous === null ? this._paddingVertical : previous.y + previous.height + this._spacing;
         a.x = this._paddingHorizontal;
         let relativeValue = this.getRelativeValue(a);
         if (relativeValue > 0 && relativeValuesSum > 0) {
-          a.height = (t * relativeValue) / relativeValuesSum;
+          a.height = (spaceForRelatives * relativeValue) / relativeValuesSum;
         }
-        e = a;
+        previous = a;
       }
     else
       for (let a of this._children ?? []) {
         if (!a.visible) continue;
-        a.x = e === null ? this._paddingHorizontal : e.x + e.width + this._spacing;
+        a.x = previous === null ? this._paddingHorizontal : previous.x + previous.width + this._spacing;
         a.y = this._paddingVertical;
         let relativeValue = this.getRelativeValue(a);
         if (relativeValue > 0 && relativeValuesSum > 0) {
-          a.width = (t * relativeValue) / relativeValuesSum;
+          a.width = (spaceForRelatives * relativeValue) / relativeValuesSum;
         }
-        e = a;
+        previous = a;
       }
   }
   getRelativeValue(windowModel) {
-    let t = 0;
+    let relativeValue = 0;
     for (let i = 0; i < windowModel.tags.length; i += 1) {
-      let a = String(windowModel.tags[i]);
-      if (a.indexOf("relative") !== -1) {
-        t = Number(a.slice(a.indexOf("(") + 1, a.indexOf(")")));
-        if (t < 0 || Number.isNaN(t)) {
-          t = 0;
+      let tag = String(windowModel.tags[i]);
+      if (tag.indexOf("relative") !== -1) {
+        relativeValue = Number(tag.slice(tag.indexOf("(") + 1, tag.indexOf(")")));
+        if (relativeValue < 0 || Number.isNaN(relativeValue)) {
+          relativeValue = 0;
         }
-        windowModel.tags.splice(i, 1, `relative(${t})`);
+        windowModel.tags.splice(i, 1, `relative(${relativeValue})`);
       }
     }
-    return t;
+    return relativeValue;
   }
   getRelativeValuesSum() {
-    let e = 0;
-    for (let t of this._children ?? [])
-      if (t.visible) {
-        e += this.getRelativeValue(t);
+    let sum = 0;
+    for (let child of this._children ?? [])
+      if (child.visible) {
+        sum += this.getRelativeValue(child);
       }
-    return e;
+    return sum;
   }
   calculateSpaceForRelatives() {
-    let e = this._vertical ? this.height - this._paddingVertical * 2 : this.width - this._paddingHorizontal * 2;
-    for (let t of this._children ?? [])
-      if (t.visible) {
-        if (this.getRelativeValue(t) === 0) {
-          e -= this._vertical ? t.height + this._spacing : t.width + this._spacing;
+    let space = this._vertical ? this.height - this._paddingVertical * 2 : this.width - this._paddingHorizontal * 2;
+    for (let child of this._children ?? [])
+      if (child.visible) {
+        if (this.getRelativeValue(child) === 0) {
+          space -= this._vertical ? child.height + this._spacing : child.width + this._spacing;
         } else {
-          e -= this._spacing;
+          space -= this._spacing;
         }
       }
-    return e + this._spacing;
+    return space + this._spacing;
   }
   get properties() {
     let properties = super.properties;
@@ -90,23 +90,23 @@ var BoxSizerController = class extends ContainerController {
     properties.push(this.createProperty(PropertyKeys.PADDING_VERTICAL, this._paddingVertical));
     return properties;
   }
-  set properties(e) {
-    for (let t of e)
-      switch (t.key) {
+  set properties(properties) {
+    for (let property of properties)
+      switch (property.key) {
         case PropertyKeys.ITEM_SPACING:
-          this._spacing = t.value;
+          this._spacing = property.value;
           break;
         case PropertyKeys.PADDING_HORIZONTAL:
-          this._paddingHorizontal = t.value;
+          this._paddingHorizontal = property.value;
           break;
         case PropertyKeys.PADDING_VERTICAL:
-          this._paddingVertical = t.value;
+          this._paddingVertical = property.value;
           break;
         case PropertyKeys.VERTICAL:
-          this._vertical = t.value;
+          this._vertical = property.value;
           break;
       }
-    super.properties = e;
+    super.properties = properties;
     this.arrangeChildren();
   }
   setHorizontalPadding(paddingHorizontal) {

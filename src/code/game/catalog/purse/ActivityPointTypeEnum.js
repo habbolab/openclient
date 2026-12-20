@@ -55,29 +55,34 @@ var ActivityPointTypeEnum = class ActivityPointTypeEnum {
       ActivityPointTypeEnum.NO_OP_4,
     ];
   }
-  static getIconStyleFor(e, t, r, a = false) {
-    if (e === -1 || e === ActivityPointTypeEnum.CREDITS) return r ? 34 : 35;
-    if (e === ActivityPointTypeEnum.DUCKET) return r ? 32 : 33;
-    if (e === ActivityPointTypeEnum.TREASURE) return r ? 36 : 37;
-    if (e === ActivityPointTypeEnum.DIAMONDS) return t?.getBoolean("diamonds.enabled") ? (r ? 41 : 42) : r ? 53 : 54;
-    if (e === ActivityPointTypeEnum.SILVER) return r ? 56 : 57;
-    if (e === ActivityPointTypeEnum.EMERALD) return r ? 70 : 71;
-    if (ActivityPointTypeEnum.isSeasonal(e)) {
-      let property = t?.getProperty(`seasonalcurrency.id.${e}`) ?? "";
+  static getIconStyleFor(activityPointType, configuration, big, combo = false) {
+    if (activityPointType === -1 || activityPointType === ActivityPointTypeEnum.CREDITS) return big ? 34 : 35;
+    if (activityPointType === ActivityPointTypeEnum.DUCKET) return big ? 32 : 33;
+    if (activityPointType === ActivityPointTypeEnum.TREASURE) return big ? 36 : 37;
+    if (activityPointType === ActivityPointTypeEnum.DIAMONDS)
+      return configuration?.getBoolean("diamonds.enabled") ? (big ? 41 : 42) : big ? 53 : 54;
+    if (activityPointType === ActivityPointTypeEnum.SILVER) return big ? 56 : 57;
+    if (activityPointType === ActivityPointTypeEnum.EMERALD) return big ? 70 : 71;
+    if (ActivityPointTypeEnum.isSeasonal(activityPointType)) {
+      let property = configuration?.getProperty(`seasonalcurrency.id.${activityPointType}`) ?? "";
       if (ActivityPointTypeEnum.SEASONAL_CURRENCY_ICONS.hasKey(property)) {
         let value = ActivityPointTypeEnum.SEASONAL_CURRENCY_ICONS.getValue(property) ?? [0, 0];
-        return r ? value[1] : value[0];
+        return big ? value[1] : value[0];
       }
     }
-    let s = `currencyiconstyle.${r ? "big" : "small"}.${e}${a ? ".combo" : ""}`;
-    return t?.getInteger(s, 0) ?? 0;
+    let propertyKey = `currencyiconstyle.${big ? "big" : "small"}.${activityPointType}${combo ? ".combo" : ""}`;
+    return configuration?.getInteger(propertyKey, 0) ?? 0;
   }
-  static isVisible(e) {
+  static isVisible(activityPointType) {
     return (
-      [ActivityPointTypeEnum.NO_OP_1, ActivityPointTypeEnum.NO_OP_2, ActivityPointTypeEnum.NO_OP_4].indexOf(e) === 1
+      [ActivityPointTypeEnum.NO_OP_1, ActivityPointTypeEnum.NO_OP_2, ActivityPointTypeEnum.NO_OP_4].indexOf(
+        activityPointType,
+      ) === 1
     );
   }
-  static isSeasonal(e) {
-    return e >= ActivityPointTypeEnum.SEASONAL_1 && e <= ActivityPointTypeEnum.SEASONAL_5;
+  static isSeasonal(activityPointType) {
+    return (
+      activityPointType >= ActivityPointTypeEnum.SEASONAL_1 && activityPointType <= ActivityPointTypeEnum.SEASONAL_5
+    );
   }
 };

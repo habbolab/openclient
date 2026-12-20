@@ -14,19 +14,23 @@ var InstantMessageEventHandler = class {
   get disposed() {
     return this._component == null;
   }
-  onConsoleHistory = __name((e) => {
-    let parser = e.getParser();
-    for (let r of parser.historyFragment)
-      if (r.senderId === parser.chatId) {
-        this._component?.instantMessageRegistry.addItem(parser.chatId, r.senderName, r.message);
+  onConsoleHistory = __name((messageEvent) => {
+    let parser = messageEvent.getParser();
+    for (let historyMessage of parser.historyFragment)
+      if (historyMessage.senderId === parser.chatId) {
+        this._component?.instantMessageRegistry.addItem(
+          parser.chatId,
+          historyMessage.senderName,
+          historyMessage.message,
+        );
       }
   }, "onConsoleHistory");
-  onInstantMessage = __name((e) => {
-    let parser = e.getParser();
+  onInstantMessage = __name((messageEvent) => {
+    let parser = messageEvent.getParser();
     this._component?.instantMessageRegistry.addItem(parser.chatId, parser.senderName, parser.messageText);
   }, "onInstantMessage");
-  onRoomInvite = __name((e) => {
-    let parser = e.getParser();
+  onRoomInvite = __name((messageEvent) => {
+    let parser = messageEvent.getParser();
     this._component?.instantMessageRegistry.addItem(parser.senderId, "", parser.messageText);
   }, "onRoomInvite");
 };

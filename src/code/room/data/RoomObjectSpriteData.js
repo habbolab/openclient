@@ -20,31 +20,31 @@ var RoomObjectSpriteData = class {
   get objectId() {
     return this._objectId;
   }
-  set objectId(e) {
-    this._objectId = e | 0;
+  set objectId(objectId) {
+    this._objectId = objectId | 0;
   }
   get x() {
     return this._x;
   }
-  set x(e) {
-    this._x = e | 0;
+  set x(x) {
+    this._x = x | 0;
   }
   get y() {
     return this._y;
   }
-  set y(e) {
-    this._y = e | 0;
+  set y(y) {
+    this._y = y | 0;
   }
   get width() {
     return this._width;
   }
-  set width(e) {
-    this._width = e | 0;
+  set width(width) {
+    this._width = width | 0;
   }
   get height() {
     return this._height;
   }
-  set height(e) {
-    this._height = e | 0;
+  set height(height) {
+    this._height = height | 0;
   }
 };

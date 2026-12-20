@@ -10,26 +10,26 @@ var ItemGridIterator = class extends FlashProxy {
   get length() {
     return this._iteratedWindow.numGridItems;
   }
-  indexOf(e) {
-    return this._iteratedWindow.getGridItemIndex(e);
+  indexOf(gridItem) {
+    return this._iteratedWindow.getGridItemIndex(gridItem);
   }
-  getProperty(e) {
-    return this._iteratedWindow.getGridItemAt(Number(e));
+  getProperty(index) {
+    return this._iteratedWindow.getGridItemAt(Number(index));
   }
-  setProperty(e, t) {
-    let r = t;
-    let gridItemIndex = this._iteratedWindow.getGridItemIndex(r);
-    if (gridItemIndex !== e) {
+  setProperty(index, value) {
+    let gridItem = value;
+    let gridItemIndex = this._iteratedWindow.getGridItemIndex(gridItem);
+    if (gridItemIndex !== index) {
       if (gridItemIndex > -1) {
-        this._iteratedWindow.removeGridItem(r);
+        this._iteratedWindow.removeGridItem(gridItem);
       }
-      this._iteratedWindow.addGridItemAt(r, Number(e));
+      this._iteratedWindow.addGridItemAt(gridItem, Number(index));
     }
   }
-  nextNameIndex(e) {
-    return e < this._iteratedWindow.numGridItems ? e + 1 : 0;
+  nextNameIndex(index) {
+    return index < this._iteratedWindow.numGridItems ? index + 1 : 0;
   }
-  nextValue(e) {
-    return this._iteratedWindow.getGridItemAt(Number(e) - 1);
+  nextValue(index) {
+    return this._iteratedWindow.getGridItemAt(Number(index) - 1);
   }
 };

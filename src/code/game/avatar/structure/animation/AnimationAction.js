@@ -8,38 +8,38 @@ var AnimationAction = class AnimationAction {
   _bodyPartOffsets = new HabboMap();
   _frameCount = 0;
   _frameIndexes = [];
-  constructor(e) {
-    this._id = getXmlAttribute(e, "id");
-    for (let r of getXmlChildren(e, "part")) {
+  constructor(xml) {
+    this._id = getXmlAttribute(xml, "id");
+    for (let r of getXmlChildren(xml, "part")) {
       let animationActionPart = new AnimationActionPart(r);
       this._actionParts.set(getXmlAttribute(r, "set-type"), animationActionPart);
       this._frameCount = Math.max(this._frameCount, animationActionPart.frames.length);
     }
-    let t = getXmlChildren(e, "offsets")[0];
-    for (let r of getXmlChildren(t, "frame")) {
+    let offsetsXml = getXmlChildren(xml, "offsets")[0];
+    for (let r of getXmlChildren(offsetsXml, "frame")) {
       let xmlIntAttribute = getXmlIntAttribute(r, "id");
       this._frameCount = Math.max(this._frameCount, xmlIntAttribute);
       let habboMap = new HabboMap();
       this._bodyPartOffsets.add(xmlIntAttribute, habboMap);
-      let o = getXmlChildren(r, "directions")[0];
-      for (let c of getXmlChildren(o, "direction")) {
-        let xmlIntAttribute = getXmlIntAttribute(c, "id");
+      let directionsXml = getXmlChildren(r, "directions")[0];
+      for (let directionXml of getXmlChildren(directionsXml, "direction")) {
+        let xmlIntAttribute = getXmlIntAttribute(directionXml, "id");
         let habboMap2 = new HabboMap();
         habboMap.add(xmlIntAttribute, habboMap2);
-        for (let b of getXmlChildren(c, "bodypart")) {
-          let xmlAttribute = getXmlAttribute(b, "id");
-          let u = b.hasAttribute("dx") ? getXmlIntAttribute(b, "dx") : 0;
-          let p = b.hasAttribute("dy") ? getXmlIntAttribute(b, "dy") : 0;
-          habboMap2.add(xmlAttribute, new FlashPoint(u, p));
+        for (let bodyPartXml of getXmlChildren(directionXml, "bodypart")) {
+          let xmlAttribute = getXmlAttribute(bodyPartXml, "id");
+          let offsetX = bodyPartXml.hasAttribute("dx") ? getXmlIntAttribute(bodyPartXml, "dx") : 0;
+          let offsetY = bodyPartXml.hasAttribute("dy") ? getXmlIntAttribute(bodyPartXml, "dy") : 0;
+          habboMap2.add(xmlAttribute, new FlashPoint(offsetX, offsetY));
         }
       }
       this._frameIndexes.push(xmlIntAttribute);
-      let d = getXmlIntAttribute(r, "repeats");
-      if (d > 1) for (; --d > 0;) this._frameIndexes.push(xmlIntAttribute);
+      let repeats = getXmlIntAttribute(r, "repeats");
+      if (repeats > 1) for (; --repeats > 0;) this._frameIndexes.push(xmlIntAttribute);
     }
   }
-  getPart(e) {
-    return this._actionParts.get(e) ?? null;
+  getPart(setType) {
+    return this._actionParts.get(setType) ?? null;
   }
   get id() {
     return this._id;
@@ -50,10 +50,13 @@ var AnimationAction = class AnimationAction {
   get frameCount() {
     return this._frameCount;
   }
-  getFrameBodyPartOffset(e, t, r) {
+  getFrameBodyPartOffset(direction, frameNumber, bodyPartId) {
     if (this._frameIndexes.length === 0) return AnimationAction.DEFAULT_OFFSET;
-    let a = t % this._frameIndexes.length;
-    let s = this._frameIndexes[a];
-    return this._bodyPartOffsets.getValue(s)?.getValue(e)?.getValue(r) ?? AnimationAction.DEFAULT_OFFSET;
+    let frameIndex = frameNumber % this._frameIndexes.length;
+    let frameId = this._frameIndexes[frameIndex];
+    return (
+      this._bodyPartOffsets.getValue(frameId)?.getValue(direction)?.getValue(bodyPartId) ??
+      AnimationAction.DEFAULT_OFFSET
+    );
   }
 };

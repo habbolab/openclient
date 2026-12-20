@@ -3,8 +3,8 @@ var ForwardToARandomPromotedRoomMessageComposer = class {
     __name(this, "ForwardToARandomPromotedRoomMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(roomCategory) {
+    this._data.push(roomCategory);
   }
   get disposed() {
     return false;

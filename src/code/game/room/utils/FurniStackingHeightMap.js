@@ -27,47 +27,51 @@ var FurniStackingHeightMap = class {
     this._width = 0;
     this._height = 0;
   }
-  validPosition(e, t) {
-    return e >= 0 && e < this._width && t >= 0 && t < this._height;
+  validPosition(x, y) {
+    return x >= 0 && x < this._width && y >= 0 && y < this._height;
   }
-  getTileHeight(e, t) {
-    return this.validPosition(e, t) ? this._heightMap[t * this._width + e] : 0;
+  getTileHeight(x, y) {
+    return this.validPosition(x, y) ? this._heightMap[y * this._width + x] : 0;
   }
-  setTileHeight(e, t, r) {
-    if (this.validPosition(e, t)) {
-      this._heightMap[t * this._width + e] = r;
-    }
-  }
-  setStackingBlocked(e, t, r) {
-    if (this.validPosition(e, t)) {
-      this._stackingBlocked[t * this._width + e] = r;
+  setTileHeight(x, y, height) {
+    if (this.validPosition(x, y)) {
+      this._heightMap[y * this._width + x] = height;
     }
   }
-  setIsRoomTile(e, t, r) {
-    if (this.validPosition(e, t)) {
-      this._isRoomTile[t * this._width + e] = r;
+  setStackingBlocked(x, y, blocked) {
+    if (this.validPosition(x, y)) {
+      this._stackingBlocked[y * this._width + x] = blocked;
     }
   }
-  validateLocation(e, t, r, a, s, o, d, c, f, l = -1) {
-    if (!this.validPosition(e, t) || !this.validPosition(e + r - 1, t + a - 1)) return false;
-    if (s < 0 || s >= this._width) {
-      s = 0;
+  setIsRoomTile(x, y, isRoomTile) {
+    if (this.validPosition(x, y)) {
+      this._isRoomTile[y * this._width + x] = isRoomTile;
     }
-    if (o < 0 || o >= this._height) {
-      o = 0;
+  }
+  validateLocation(x, y, width, height, ignoreX, ignoreY, ignoreWidth, ignoreHeight, f, tileHeight = -1) {
+    if (!this.validPosition(x, y) || !this.validPosition(x + width - 1, y + height - 1)) return false;
+    if (ignoreX < 0 || ignoreX >= this._width) {
+      ignoreX = 0;
     }
-    d = Math.min(d, this._width - s);
-    c = Math.min(c, this._height - o);
-    if (l === -1) {
-      l = this.getTileHeight(e, t);
+    if (ignoreY < 0 || ignoreY >= this._height) {
+      ignoreY = 0;
     }
-    for (let i = t; i < t + a; i++)
-      for (let j = e; j < e + r; j++)
-        if (j < s || j >= s + d || i < o || i >= o + c) {
-          let u = i * this._width + j;
+    ignoreWidth = Math.min(ignoreWidth, this._width - ignoreX);
+    ignoreHeight = Math.min(ignoreHeight, this._height - ignoreY);
+    if (tileHeight === -1) {
+      tileHeight = this.getTileHeight(x, y);
+    }
+    for (let i = y; i < y + height; i++)
+      for (let j = x; j < x + width; j++)
+        if (j < ignoreX || j >= ignoreX + ignoreWidth || i < ignoreY || i >= ignoreY + ignoreHeight) {
+          let tileIndex = i * this._width + j;
           if (f) {
-            if (!this._isRoomTile[u]) return false;
-          } else if (this._stackingBlocked[u] || !this._isRoomTile[u] || Math.abs(this._heightMap[u] - l) > 0.01)
+            if (!this._isRoomTile[tileIndex]) return false;
+          } else if (
+            this._stackingBlocked[tileIndex] ||
+            !this._isRoomTile[tileIndex] ||
+            Math.abs(this._heightMap[tileIndex] - tileHeight) > 0.01
+          )
             return false;
         }
     return true;

@@ -6,7 +6,7 @@ var System = class System {
   static freeMemory = 128 * 1024 * 1024;
   static privateMemory = System.totalMemory;
   static pauseForGCIfCollectionImminent(e = 0.75) {}
-  static setClipboard(e) {
-    globalThis.navigator?.clipboard?.writeText(e).catch(() => {});
+  static setClipboard(text) {
+    globalThis.navigator?.clipboard?.writeText(text).catch(() => {});
   }
 };

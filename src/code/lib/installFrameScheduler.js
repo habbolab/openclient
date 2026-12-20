@@ -1,70 +1,70 @@
-function installFrameScheduler(i, e, t, r = window) {
-  let a = false;
-  let s = false;
-  let o = false;
-  let d;
-  let c = t != null;
-  let f = __name(() => {
-    if (!(a || s || o)) {
-      o = true;
+function installFrameScheduler(ticker, update, startBackgroundUpdates, targetWindow = window) {
+  let disposed = false;
+  let pageHidden = false;
+  let updating = false;
+  let backgroundTimer;
+  let hasBackgroundUpdates = startBackgroundUpdates != null;
+  let runUpdate = __name(() => {
+    if (!(disposed || pageHidden || updating)) {
+      updating = true;
       try {
-        e();
+        update();
       } finally {
-        o = false;
+        updating = false;
       }
     }
   }, "runUpdate");
-  let l = __name(() => {
-    if (!c || !r.document.hidden) {
-      f();
+  let onRenderTick = __name(() => {
+    if (!hasBackgroundUpdates || !targetWindow.document.hidden) {
+      runUpdate();
     }
   }, "onRenderTick");
-  let b = __name(() => {
-    if (r.document.hidden) {
-      f();
+  let onBackgroundUpdate = __name(() => {
+    if (targetWindow.document.hidden) {
+      runUpdate();
     }
   }, "onBackgroundUpdate");
-  let _ = __name(() => {
-    if (d != null) {
-      r.clearInterval(d);
-      d = void 0;
+  let stopBackgroundTimer = __name(() => {
+    if (backgroundTimer != null) {
+      targetWindow.clearInterval(backgroundTimer);
+      backgroundTimer = void 0;
     }
   }, "stopBackgroundTimer");
-  let u = __name(() => {
-    _();
-    if (!a && !s && c && r.document.hidden) {
-      d = r.setInterval(b, 1e3);
+  let onVisibilityChange = __name(() => {
+    stopBackgroundTimer();
+    if (!disposed && !pageHidden && hasBackgroundUpdates && targetWindow.document.hidden) {
+      backgroundTimer = targetWindow.setInterval(onBackgroundUpdate, 1e3);
     }
   }, "onVisibilityChange");
-  let p = t?.(b);
-  let m = __name(() => {
-    if (!a) {
-      a = true;
-      _();
-      i.remove(l);
-      p?.();
-      r.document.removeEventListener("visibilitychange", u);
-      r.removeEventListener("pagehide", v);
-      r.removeEventListener("pageshow", w);
+  let stopBackgroundUpdates = startBackgroundUpdates?.(onBackgroundUpdate);
+  let dispose = __name(() => {
+    if (!disposed) {
+      disposed = true;
+      stopBackgroundTimer();
+      ticker.remove(onRenderTick);
+      stopBackgroundUpdates?.();
+      targetWindow.document.removeEventListener("visibilitychange", onVisibilityChange);
+      targetWindow.removeEventListener("pagehide", onPageHide);
+      targetWindow.removeEventListener("pageshow", onPageShow);
     }
   }, "dispose");
-  let v = __name((I) => {
-    if (!I.persisted) {
-      m();
+  let onPageHide = __name((event) => {
+    if (!event.persisted) {
+      dispose();
       return;
     }
-    s = true;
-    _();
+    pageHidden = true;
+    stopBackgroundTimer();
   }, "onPageHide");
-  let w = __name(() => {
-    s = false;
-    u();
+  let onPageShow = __name(() => {
+    pageHidden = false;
+    onVisibilityChange();
   }, "onPageShow");
-  i.add(l);
-  r.document.addEventListener("visibilitychange", u);
-  r.addEventListener("pagehide", v);
-  r.addEventListener("pageshow", w);
-  u();
-  return m;
+  ticker.add(onRenderTick);
+  targetWindow.document.addEventListener("visibilitychange", onVisibilityChange);
+  targetWindow.addEventListener("pagehide", onPageHide);
+  targetWindow.addEventListener("pageshow", onPageShow);
+  onVisibilityChange();
+  return dispose;
 }
 __name(installFrameScheduler, "installFrameScheduler");

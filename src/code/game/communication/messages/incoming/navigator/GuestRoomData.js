@@ -50,23 +50,23 @@ var GuestRoomData = class GuestRoomData {
     this._categoryId = wrapper.readInteger();
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) this._tags.push(wrapper.readString());
-    let r = wrapper.readInteger();
-    if ((r & GuestRoomData.THUMBNAIL_BITMASK) > 0) {
+    let flags = wrapper.readInteger();
+    if ((flags & GuestRoomData.THUMBNAIL_BITMASK) > 0) {
       this._officialRoomPicRef = wrapper.readString();
     }
-    if ((r & GuestRoomData.GROUPDATA_BITMASK) > 0) {
+    if ((flags & GuestRoomData.GROUPDATA_BITMASK) > 0) {
       this._habboGroupId = wrapper.readInteger();
       this._groupName = wrapper.readString();
       this._groupBadgeCode = wrapper.readString();
     }
-    if ((r & GuestRoomData.ROOMAD_BITMASK) > 0) {
+    if ((flags & GuestRoomData.ROOMAD_BITMASK) > 0) {
       this._roomAdName = wrapper.readString();
       this._roomAdDescription = wrapper.readString();
       this._roomAdExpiresInMin = wrapper.readInteger();
     }
-    this._showOwner = (r & GuestRoomData.SHOWOWNER_BITMASK) > 0;
-    this._allowPets = (r & GuestRoomData.ALLOW_PETS_BITMASK) > 0;
-    this._displayRoomEntryAd = (r & GuestRoomData.DISPLAY_ROOMAD_BITMASK) > 0;
+    this._showOwner = (flags & GuestRoomData.SHOWOWNER_BITMASK) > 0;
+    this._allowPets = (flags & GuestRoomData.ALLOW_PETS_BITMASK) > 0;
+    this._displayRoomEntryAd = (flags & GuestRoomData.DISPLAY_ROOMAD_BITMASK) > 0;
     this._thumbnail = new RoomThumbnailData(null);
     this._thumbnail.setDefaults();
   }

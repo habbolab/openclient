@@ -10,8 +10,8 @@ var VariableFxPreviewStyleDefinition = class {
     defaultWidth,
     serverStyle,
     variableFxStyleId,
-    b = null,
-    _ = null,
+    configExtra = null,
+    statusExtra = null,
   ) {
     this.allowedColors = allowedColors;
     this.allowedRenderers = allowedRenderers;
@@ -23,8 +23,8 @@ var VariableFxPreviewStyleDefinition = class {
     this.defaultWidth = defaultWidth;
     this.serverStyle = serverStyle;
     this.variableFxStyleId = variableFxStyleId;
-    this.defaultConfigExtra = b ?? new HabboMap();
-    this.defaultStatusExtra = _ ?? new HabboMap();
+    this.defaultConfigExtra = configExtra ?? new HabboMap();
+    this.defaultStatusExtra = statusExtra ?? new HabboMap();
   }
   static {
     __name(this, "VariableFxPreviewStyleDefinition");

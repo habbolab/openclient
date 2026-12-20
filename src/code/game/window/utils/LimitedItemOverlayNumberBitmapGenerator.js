@@ -3,49 +3,49 @@ var LimitedItemOverlayNumberBitmapGenerator = class LimitedItemOverlayNumberBitm
     __name(this, "LimitedItemOverlayNumberBitmapGenerator");
   }
   static GLYPH_ASSET_PREFIX = "unique_item_number_glyph_";
-  static createBitmap(assetLibraryCollection, t, r, a) {
-    let bitmapData = new BitmapData(r, a, true, 0);
-    if (t < 0 || t > 999999) return bitmapData;
-    let o = t % 10;
-    let d = Math.floor(t / 10) % 10;
-    let c = Math.floor(t / 100) % 10;
-    let f = Math.floor(t / 1e3) % 10;
-    let l = Math.floor(t / 1e4) % 10;
-    let b = Math.floor(t / 1e5) % 10;
-    let _ = [];
-    let u = 0;
-    let p = __name((v) => {
+  static createBitmap(assetLibraryCollection, number, width, height) {
+    let bitmapData = new BitmapData(width, height, true, 0);
+    if (number < 0 || number > 999999) return bitmapData;
+    let ones = number % 10;
+    let tens = Math.floor(number / 10) % 10;
+    let hundreds = Math.floor(number / 100) % 10;
+    let thousands = Math.floor(number / 1e3) % 10;
+    let tenThousands = Math.floor(number / 1e4) % 10;
+    let hundredThousands = Math.floor(number / 1e5) % 10;
+    let glyphAssets = [];
+    let totalWidth = 0;
+    let addGlyph = __name((digit) => {
       let assetByName = assetLibraryCollection.getAssetByName(
-        `${LimitedItemOverlayNumberBitmapGenerator.GLYPH_ASSET_PREFIX}${v}`,
+        `${LimitedItemOverlayNumberBitmapGenerator.GLYPH_ASSET_PREFIX}${digit}`,
       );
       if (assetByName != null) {
-        _.push(assetByName);
-        u += assetByName.rectangle.width;
+        glyphAssets.push(assetByName);
+        totalWidth += assetByName.rectangle.width;
       }
     }, "glyphBitmap");
-    if (b > 0) {
-      p(b);
+    if (hundredThousands > 0) {
+      addGlyph(hundredThousands);
     }
-    if (b > 0 || l > 0) {
-      p(l);
+    if (hundredThousands > 0 || tenThousands > 0) {
+      addGlyph(tenThousands);
     }
-    if (b > 0 || l > 0 || f > 0) {
-      p(f);
+    if (hundredThousands > 0 || tenThousands > 0 || thousands > 0) {
+      addGlyph(thousands);
     }
-    if (b > 0 || l > 0 || f > 0 || c > 0) {
-      p(c);
+    if (hundredThousands > 0 || tenThousands > 0 || thousands > 0 || hundreds > 0) {
+      addGlyph(hundreds);
     }
-    if (b > 0 || l > 0 || f > 0 || c > 0 || d > 0) {
-      p(d);
+    if (hundredThousands > 0 || tenThousands > 0 || thousands > 0 || hundreds > 0 || tens > 0) {
+      addGlyph(tens);
     }
-    p(o);
-    u -= 1;
-    let flashPoint = new FlashPoint((r - u) / 2, 0);
-    for (let v of _) {
-      let content = v.content;
+    addGlyph(ones);
+    totalWidth -= 1;
+    let flashPoint = new FlashPoint((width - totalWidth) / 2, 0);
+    for (let glyphAsset of glyphAssets) {
+      let content = glyphAsset.content;
       if (content != null) {
-        bitmapData.copyPixels(content, v.rectangle, flashPoint);
-        flashPoint.x += v.rectangle.width;
+        bitmapData.copyPixels(content, glyphAsset.rectangle, flashPoint);
+        flashPoint.x += glyphAsset.rectangle.width;
       }
     }
     return bitmapData;

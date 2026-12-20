@@ -25,22 +25,22 @@ var ForumsListData = class {
     return this._forums;
   }
   get unreadForumsCount() {
-    let e = 0;
-    for (let t of this._forums)
-      if (t.unreadMessages > 0) {
-        e++;
+    let count = 0;
+    for (let forumData of this._forums)
+      if (forumData.unreadMessages > 0) {
+        count++;
       }
-    return e;
+    return count;
   }
-  getForumData(e) {
-    for (let t of this._forums) if (t.groupId === e) return t;
+  getForumData(groupId) {
+    for (let forumData of this._forums) if (forumData.groupId === groupId) return forumData;
     return null;
   }
-  updateUnreadMessages(forumData, t) {
+  updateUnreadMessages(forumData, lastReadMessageId) {
     let forumData2 = this.getForumData(forumData.groupId);
     if (forumData2 != null) {
       forumData2.updateFrom(forumData);
-      forumData2.lastReadMessageId = t;
+      forumData2.lastReadMessageId = lastReadMessageId;
     }
   }
 };

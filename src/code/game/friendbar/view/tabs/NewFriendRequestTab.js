@@ -58,13 +58,13 @@ var NewFriendRequestTab = class NewFriendRequestTab extends NewFriendEntityTab {
       NewFriendRequestTab._recycledTab = this;
     }
   }
-  select(e) {
+  select(animate) {
     if (!this.selected) {
       let childByName = this._window?.findChildByName(NewFriendRequestTab.BUBBLE);
       if (childByName != null) {
         childByName.visible = true;
       }
-      super.select(e);
+      super.select(animate);
     }
   }
   deselect(e) {
@@ -99,20 +99,22 @@ var NewFriendRequestTab = class NewFriendRequestTab extends NewFriendEntityTab {
     }
   }
   allocateRequestTabWindow() {
-    let e = Tab.WINDOWING.buildFromXML(Tab.ASSETS.getAssetByName(NewFriendRequestTab.REQUEST_WINDOW_RESOURCE)?.content);
-    if (e == null) return null;
-    let childByName = e.findChildByName(NewFriendEntityTab.CANVAS);
-    let childByName2 = e.findChildByName(NewFriendEntityTab.HEADER);
-    let childByName3 = e.findChildByName(NewFriendEntityTab.PROFILE);
-    let s = e.findChildByName(NewFriendEntityTab.ICONS);
-    let o = e.findChildByName(NewFriendRequestTab.BUBBLE);
-    e.x = 0;
-    e.y = 0;
-    e.width = NewFriendRequestTab.WIDTH;
-    e.height = NewFriendRequestTab.HEIGHT;
-    e.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
-    e.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
-    e.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
+    let requestWindow = Tab.WINDOWING.buildFromXML(
+      Tab.ASSETS.getAssetByName(NewFriendRequestTab.REQUEST_WINDOW_RESOURCE)?.content,
+    );
+    if (requestWindow == null) return null;
+    let childByName = requestWindow.findChildByName(NewFriendEntityTab.CANVAS);
+    let childByName2 = requestWindow.findChildByName(NewFriendEntityTab.HEADER);
+    let childByName3 = requestWindow.findChildByName(NewFriendEntityTab.PROFILE);
+    let icons = requestWindow.findChildByName(NewFriendEntityTab.ICONS);
+    let bubble = requestWindow.findChildByName(NewFriendRequestTab.BUBBLE);
+    requestWindow.x = 0;
+    requestWindow.y = 0;
+    requestWindow.width = NewFriendRequestTab.WIDTH;
+    requestWindow.height = NewFriendRequestTab.HEIGHT;
+    requestWindow.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
+    requestWindow.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
+    requestWindow.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
     childByName2?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
     childByName2?.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
     childByName2?.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
@@ -121,15 +123,15 @@ var NewFriendRequestTab = class NewFriendRequestTab extends NewFriendEntityTab {
       childByName3.toolTipCaption = Tab.LOCALIZATION.getLocalization("infostand.profile.link.tooltip", "");
       childByName3.toolTipDelay = 100;
     }
-    s?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
-    s?.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
-    s?.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
+    icons?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
+    icons?.addEventListener(WindowMouseEvent.OVER, this.onMouseOver);
+    icons?.addEventListener(WindowMouseEvent.OUT, this.onMouseOut);
     if (childByName != null) {
       childByName.disposesBitmap = true;
     }
-    if (o != null) {
-      o.procedure = this.bubbleEventProc;
-      o.y = -(o.height - (o.height - o.margins.bottom)) - 1;
+    if (bubble != null) {
+      bubble.procedure = this.bubbleEventProc;
+      bubble.y = -(bubble.height - (bubble.height - bubble.margins.bottom)) - 1;
     }
     let window = Tab.WINDOWING.createWindow(
       "ICON",
@@ -154,44 +156,43 @@ var NewFriendRequestTab = class NewFriendRequestTab extends NewFriendEntityTab {
         window2.bitmap = Tab.ASSETS.getAssetByName("plus_friend_icon_png")?.content;
         window.addChild(window2);
       }
-      e.findChildByName(NewFriendEntityTab.ICONS)?.addListItemAt(window, 0);
+      requestWindow.findChildByName(NewFriendEntityTab.ICONS)?.addListItemAt(window, 0);
     }
-    return e;
+    return requestWindow;
   }
-  releaseRequestTabWindow(e) {
-    if (e.disposed) return;
-    e.procedure = null;
-    e.removeEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
-    e.removeEventListener(WindowMouseEvent.OVER, this.onMouseOver);
-    e.removeEventListener(WindowMouseEvent.OUT, this.onMouseOut);
-    let childByName = e.findChildByName(NewFriendEntityTab.HEADER);
+  releaseRequestTabWindow(requestWindow) {
+    if (requestWindow.disposed) return;
+    requestWindow.procedure = null;
+    requestWindow.removeEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
+    requestWindow.removeEventListener(WindowMouseEvent.OVER, this.onMouseOver);
+    requestWindow.removeEventListener(WindowMouseEvent.OUT, this.onMouseOut);
+    let childByName = requestWindow.findChildByName(NewFriendEntityTab.HEADER);
     childByName?.removeEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
     childByName?.removeEventListener(WindowMouseEvent.OVER, this.onMouseOver);
     childByName?.removeEventListener(WindowMouseEvent.OUT, this.onMouseOut);
-    let childByName2 = e.findChildByName(NewFriendEntityTab.ICONS);
+    let childByName2 = requestWindow.findChildByName(NewFriendEntityTab.ICONS);
     childByName2?.removeEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
     childByName2?.removeEventListener(WindowMouseEvent.OVER, this.onMouseOver);
     childByName2?.removeEventListener(WindowMouseEvent.OUT, this.onMouseOut);
-    e.findChildByName(NewFriendEntityTab.PROFILE)?.removeEventListener(
-      WindowMouseEvent.CLICK,
-      this.onProfileMouseEvent,
-    );
-    e.width = NewFriendRequestTab.WIDTH;
-    e.height = NewFriendRequestTab.HEIGHT;
-    e.color = NewFriendRequestTab.DEFAULT_COLOR;
-    let childByName3 = e.findChildByName(NewFriendEntityTab.CANVAS);
+    requestWindow
+      .findChildByName(NewFriendEntityTab.PROFILE)
+      ?.removeEventListener(WindowMouseEvent.CLICK, this.onProfileMouseEvent);
+    requestWindow.width = NewFriendRequestTab.WIDTH;
+    requestWindow.height = NewFriendRequestTab.HEIGHT;
+    requestWindow.color = NewFriendRequestTab.DEFAULT_COLOR;
+    let childByName3 = requestWindow.findChildByName(NewFriendEntityTab.CANVAS);
     if (childByName3 != null) {
       childByName3.bitmap = null;
     }
-    let childByTag = e.findChildByTag(NewFriendEntityTab.LABEL);
+    let childByTag = requestWindow.findChildByTag(NewFriendEntityTab.LABEL);
     if (childByTag != null) {
       childByTag.underline = false;
     }
   }
-  bubbleEventProc = __name((e, t) => {
+  bubbleEventProc = __name((event, target) => {
     if (this._friend != null) {
-      if (e.type === WindowMouseEvent.CLICK)
-        switch (t.name) {
+      if (event.type === WindowMouseEvent.CLICK)
+        switch (target.name) {
           case NewFriendRequestTab.BUTTON_ACCEPT:
             Tab.DATA.acceptFriendRequest(this._friend.id);
             break;
@@ -208,40 +209,40 @@ var NewFriendRequestTab = class NewFriendRequestTab extends NewFriendEntityTab {
             Tab.DATA.declineFriendRequest(this._friend.id);
             break;
         }
-      else if (e.type === WindowMouseEvent.OVER) {
-        if (t.name === NewFriendRequestTab.REGION_REJECT) {
-          let childByName = t.getChildByName(NewFriendRequestTab.REGION_REJECT_TEXT);
+      else if (event.type === WindowMouseEvent.OVER) {
+        if (target.name === NewFriendRequestTab.REGION_REJECT) {
+          let childByName = target.getChildByName(NewFriendRequestTab.REGION_REJECT_TEXT);
           if (childByName != null) {
             childByName.textColor = NewFriendRequestTab.REGION_REJECT_COLOR_EXPOSED;
           }
         }
-        if (t.name === NewFriendEntityTab.BTN_PROFILE) {
-          let childByName = t.findChildByName("icon");
+        if (target.name === NewFriendEntityTab.BTN_PROFILE) {
+          let childByName = target.findChildByName("icon");
           if (childByName != null) {
             childByName.style = 22;
           }
         }
-        if (t.name === NewFriendEntityTab.PROFILE) {
-          let childByName = t.getChildByName("name");
+        if (target.name === NewFriendEntityTab.PROFILE) {
+          let childByName = target.getChildByName("name");
           if (childByName != null) {
             childByName.underline = true;
           }
         }
-      } else if (e.type === WindowMouseEvent.OUT) {
-        if (t.name === NewFriendRequestTab.REGION_REJECT) {
-          let childByName = t.getChildByName(NewFriendRequestTab.REGION_REJECT_TEXT);
+      } else if (event.type === WindowMouseEvent.OUT) {
+        if (target.name === NewFriendRequestTab.REGION_REJECT) {
+          let childByName = target.getChildByName(NewFriendRequestTab.REGION_REJECT_TEXT);
           if (childByName != null) {
             childByName.textColor = NewFriendRequestTab.REGION_REJECT_COLOR_NORMAL;
           }
         }
-        if (t.name === NewFriendEntityTab.BTN_PROFILE) {
-          let childByName = t.findChildByName("icon");
+        if (target.name === NewFriendEntityTab.BTN_PROFILE) {
+          let childByName = target.findChildByName("icon");
           if (childByName != null) {
             childByName.style = 21;
           }
         }
-        if (t.name === NewFriendEntityTab.PROFILE) {
-          let childByName = t.getChildByName("name");
+        if (target.name === NewFriendEntityTab.PROFILE) {
+          let childByName = target.getChildByName("name");
           if (childByName != null) {
             childByName.underline = false;
           }

@@ -47,9 +47,9 @@ var AchievementResolutionCompletedView = class AchievementResolutionCompletedVie
       }
     }
   }
-  addClickListener(e) {
-    let childByName = this._window?.findChildByName(e);
-    childByName?.addEventListener(WindowMouseEvent.CLICK, (...r) => this.onMouseClick(r[0]));
+  addClickListener(elementName) {
+    let childByName = this._window?.findChildByName(elementName);
+    childByName?.addEventListener(WindowMouseEvent.CLICK, (...args) => this.onMouseClick(args[0]));
   }
   onMouseClick(windowMouseEvent) {
     switch (windowMouseEvent.target?.name) {
@@ -62,7 +62,7 @@ var AchievementResolutionCompletedView = class AchievementResolutionCompletedVie
   initializeWindow() {
     this._window?.center();
   }
-  setBadge(e) {
+  setBadge(badgeCode) {
     if (this._window == null) return;
     let childByName = this._window.findChildByName("achievement_badge");
     let widget = childByName?.widget;
@@ -71,7 +71,7 @@ var AchievementResolutionCompletedView = class AchievementResolutionCompletedVie
       childByName2.assetUri = "common_loading_icon";
     }
     if (widget != null) {
-      widget.badgeId = e;
+      widget.badgeId = badgeCode;
     }
     if (childByName != null) {
       childByName.visible = true;

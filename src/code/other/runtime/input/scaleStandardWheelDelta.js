@@ -1,17 +1,17 @@
-function scaleStandardWheelDelta(i, e) {
-  if (!Number.isFinite(i) || i === 0) return 0;
-  let t = i;
-  switch (e) {
+function scaleStandardWheelDelta(delta, deltaMode) {
+  if (!Number.isFinite(delta) || delta === 0) return 0;
+  let pixelDelta = delta;
+  switch (deltaMode) {
     case DOM_DELTA_LINE:
-      t *= wheelLineHeight;
+      pixelDelta *= wheelLineHeight;
       break;
     case DOM_DELTA_PAGE:
-      t *= wheelPageHeight;
+      pixelDelta *= wheelPageHeight;
       break;
     case DOM_DELTA_PIXEL:
     default:
       break;
   }
-  return t / standardWheelDeltaDivisor;
+  return pixelDelta / standardWheelDeltaDivisor;
 }
 __name(scaleStandardWheelDelta, "scaleStandardWheelDelta");

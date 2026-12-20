@@ -1,27 +1,27 @@
-function buildPosturesXml(i) {
-  let defaultPosture = i.postures?.defaultPosture ?? i.defaultPosture;
-  if (i.postures == null && defaultPosture == null) return null;
-  let t = (i.postures?.postures ?? [])
-    .map((a) => {
-      let s = joinXmlAttributes([
-        ["id", a.id],
-        ["animationId", a.animationId],
+function buildPosturesXml(visualization) {
+  let defaultPosture = visualization.postures?.defaultPosture ?? visualization.defaultPosture;
+  if (visualization.postures == null && defaultPosture == null) return null;
+  let postureLines = (visualization.postures?.postures ?? [])
+    .map((posture) => {
+      let attributes = joinXmlAttributes([
+        ["id", posture.id],
+        ["animationId", posture.animationId],
       ]);
-      return s !== "" ? `         <posture ${s} />` : "";
+      return attributes !== "" ? `         <posture ${attributes} />` : "";
     })
-    .filter((a) => a !== "");
-  let r = joinXmlAttributes([["defaultPosture", defaultPosture]]);
-  return t.length === 0
-    ? r !== ""
-      ? `      <postures ${r} />`
+    .filter((line) => line !== "");
+  let defaultPostureAttributes = joinXmlAttributes([["defaultPosture", defaultPosture]]);
+  return postureLines.length === 0
+    ? defaultPostureAttributes !== ""
+      ? `      <postures ${defaultPostureAttributes} />`
       : "      <postures />"
-    : r !== ""
-      ? `      <postures ${r}>
-${t.join(`
+    : defaultPostureAttributes !== ""
+      ? `      <postures ${defaultPostureAttributes}>
+${postureLines.join(`
 `)}
       </postures>`
       : `      <postures>
-${t.join(`
+${postureLines.join(`
 `)}
       </postures>`;
 }

@@ -18,9 +18,9 @@ var ColourGridCatalogWidget = class extends CatalogWidget {
     if (!super.init()) return false;
     this.attachWidgetView(CatalogWidgetEnum.COLOUR_GRID);
     if (!(this._window?.tags.indexOf("FIXED") !== -1) && this._window?.getChildAt(0) != null) {
-      let a = this._window.getChildAt(0);
-      a.width = this._window.width;
-      a.height = this._window.height;
+      let firstChild = this._window.getChildAt(0);
+      firstChild.width = this._window.width;
+      firstChild.height = this._window.height;
     }
     this._colourGrid = this._window?.findChildByName("colourGrid");
     if (this._colourGrid != null && this.window != null) {
@@ -50,25 +50,25 @@ var ColourGridCatalogWidget = class extends CatalogWidget {
     this.events?.removeEventListener?.(CatalogWidgetEventEnum.MULTI_COLOUR_ARRAY, this.onAvailableMultiColours);
     super.dispose();
   }
-  onAvailableColours = __name((e) => {
+  onAvailableColours = __name((event) => {
     if (!(this.disposed || this._window == null || this._colourGrid == null || this._colourGrid.disposed)) {
       this._colours = [];
-      e.colours.forEach((t) => this._colours.push([t]));
-      this._backgroundBitmap = this.getAssetBitmapData(e.backgroundAssetName);
-      this._colourBitmap = this.getAssetBitmapData(e.colourAssetName);
-      this._chosenColourBitmap = this.getAssetBitmapData(e.chosenColourAssetName);
-      this._assetNamesCacheKey = `${e.backgroundAssetName}	${e.colourAssetName}`;
+      event.colours.forEach((colour) => this._colours.push([colour]));
+      this._backgroundBitmap = this.getAssetBitmapData(event.backgroundAssetName);
+      this._colourBitmap = this.getAssetBitmapData(event.colourAssetName);
+      this._chosenColourBitmap = this.getAssetBitmapData(event.chosenColourAssetName);
+      this._assetNamesCacheKey = `${event.backgroundAssetName}	${event.colourAssetName}`;
       this.populateColourGrid();
-      this.select(this._colourGrid?.getGridItemAt(e.index));
+      this.select(this._colourGrid?.getGridItemAt(event.index));
     }
   }, "onAvailableColours");
-  onAvailableMultiColours = __name((e) => {
+  onAvailableMultiColours = __name((event) => {
     if (!(this.disposed || this._window == null || this._colourGrid == null || this._colourGrid.disposed)) {
       this._colours = [];
-      e.colours.forEach((t) => this._colours.push(t.slice()));
-      this._backgroundBitmap = this.getAssetBitmapData(e.backgroundAssetName);
-      this._colourBitmap = this.getAssetBitmapData(e.colourAssetName);
-      this._chosenColourBitmap = this.getAssetBitmapData(e.chosenColourAssetName);
+      event.colours.forEach((colours) => this._colours.push(colours.slice()));
+      this._backgroundBitmap = this.getAssetBitmapData(event.backgroundAssetName);
+      this._colourBitmap = this.getAssetBitmapData(event.colourAssetName);
+      this._chosenColourBitmap = this.getAssetBitmapData(event.chosenColourAssetName);
       this.populateColourGrid();
       this.select(this._colourGrid?.getGridItemAt(0));
     }
@@ -89,9 +89,9 @@ var ColourGridCatalogWidget = class extends CatalogWidget {
       this._colourGrid.removeGridItems();
       this._selectedGridItem = null;
       for (let i = 0; i < this._colours.length; i++) {
-        let t = this._colours[i];
-        if (t.length === 0) continue;
-        let colorContainer = this.createColorContainer(t, i);
+        let colours = this._colours[i];
+        if (colours.length === 0) continue;
+        let colorContainer = this.createColorContainer(colours, i);
         this._colourGrid.addGridItem(colorContainer);
         let childByTag = colorContainer.findChildByTag("COLOR_CHOSEN");
         if (childByTag != null && this._chosenColourBitmap != null) {
@@ -101,61 +101,61 @@ var ColourGridCatalogWidget = class extends CatalogWidget {
       }
     }
   }
-  createColorContainer(e, t) {
-    let r = this.coloursCacheKey(e, t);
-    let a = this._colourContainerCache.get(r);
-    if (a != null) return a;
-    let o = this.page?.viewer.catalog?.windowManager.buildFromXML(this._colourChooserLayout);
-    if (o == null) throw new Error("Colour chooser cell layout is missing.");
-    o.addEventListener(WindowMouseEvent.CLICK, this.onClick);
-    o.background = true;
-    o.color = 4294967295;
+  createColorContainer(colours, index) {
+    let cacheKey = this.coloursCacheKey(colours, index);
+    let cachedContainer = this._colourContainerCache.get(cacheKey);
+    if (cachedContainer != null) return cachedContainer;
+    let colorContainer = this.page?.viewer.catalog?.windowManager.buildFromXML(this._colourChooserLayout);
+    if (colorContainer == null) throw new Error("Colour chooser cell layout is missing.");
+    colorContainer.addEventListener(WindowMouseEvent.CLICK, this.onClick);
+    colorContainer.background = true;
+    colorContainer.color = 4294967295;
     if (this._backgroundBitmap != null) {
-      o.width = this._backgroundBitmap.width;
-      o.height = this._backgroundBitmap.height;
+      colorContainer.width = this._backgroundBitmap.width;
+      colorContainer.height = this._backgroundBitmap.height;
     }
-    let childByTag = o.findChildByTag("BG_BORDER");
+    let childByTag = colorContainer.findChildByTag("BG_BORDER");
     if (childByTag != null && this._backgroundBitmap != null) {
       childByTag.bitmap = this._backgroundBitmap.clone();
     }
-    let childByTag2 = o.findChildByTag("COLOR_IMAGE");
+    let childByTag2 = colorContainer.findChildByTag("COLOR_IMAGE");
     if (childByTag2 != null && this._colourBitmap != null) {
       childByTag2.bitmap = new BitmapData(this._colourBitmap.width, this._colourBitmap.height, true, 0);
-      let f = this._colourBitmap.clone();
-      this.tintBitmap(f, e[0]);
-      childByTag2.bitmap.copyPixels(f, f.rect, new FlashPoint(0, 0));
-      f.dispose();
-      if (e.length > 1) {
-        let l = this._colourBitmap.clone();
-        this.tintBitmap(l, e[1]);
-        let b = Math.floor(l.width / 2);
+      let tintedBitmap = this._colourBitmap.clone();
+      this.tintBitmap(tintedBitmap, colours[0]);
+      childByTag2.bitmap.copyPixels(tintedBitmap, tintedBitmap.rect, new FlashPoint(0, 0));
+      tintedBitmap.dispose();
+      if (colours.length > 1) {
+        let secondTintedBitmap = this._colourBitmap.clone();
+        this.tintBitmap(secondTintedBitmap, colours[1]);
+        let halfWidth = Math.floor(secondTintedBitmap.width / 2);
         childByTag2.bitmap.copyPixels(
-          l,
-          new FlashRectangle(b, 0, l.width - b, l.height),
-          new FlashPoint(l.width / 2, 0),
+          secondTintedBitmap,
+          new FlashRectangle(halfWidth, 0, secondTintedBitmap.width - halfWidth, secondTintedBitmap.height),
+          new FlashPoint(secondTintedBitmap.width / 2, 0),
         );
-        l.dispose();
+        secondTintedBitmap.dispose();
       }
     }
-    this._colourContainerCache.set(r, o);
-    return o;
+    this._colourContainerCache.set(cacheKey, colorContainer);
+    return colorContainer;
   }
-  coloursCacheKey(e, t) {
-    return `${this._assetNamesCacheKey}	${t}	${e.join("	")}`;
+  coloursCacheKey(colours, index) {
+    return `${this._assetNamesCacheKey}	${index}	${colours.join("	")}`;
   }
-  tintBitmap(e, t) {
-    let r = 255;
-    let a = 255;
-    let s = 255;
-    if (t >= 0) {
-      r = (t >> 16) & 255;
-      a = (t >> 8) & 255;
-      s = t & 255;
+  tintBitmap(bitmap, colour) {
+    let red = 255;
+    let green = 255;
+    let blue = 255;
+    if (colour >= 0) {
+      red = (colour >> 16) & 255;
+      green = (colour >> 8) & 255;
+      blue = colour & 255;
     }
-    e.colorTransform(e.rect, new ColorTransform(r / 255, a / 255, s / 255));
+    bitmap.colorTransform(bitmap.rect, new ColorTransform(red / 255, green / 255, blue / 255));
   }
-  onClick = __name((e) => {
-    let target = e.target;
+  onClick = __name((event) => {
+    let target = event.target;
     if (target == null || this._colourGrid == null) return;
     this.select(target);
     let gridItemIndex = this._colourGrid.getGridItemIndex(target);

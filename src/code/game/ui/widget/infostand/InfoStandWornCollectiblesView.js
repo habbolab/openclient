@@ -11,15 +11,15 @@ var InfoStandWornCollectiblesView = class {
     this._nftTriggerDefaultX = this._nftTrigger.x;
     this.setAsset(border.findChildByName("nft_icon"), "icon_nft_small");
     this.setAsset(border.findChildByName("ltd_icon"), "icon_ltd");
-    for (let r of [this._nftTrigger, this._ltdTrigger]) {
-      r.addEventListener(WindowMouseEvent.OVER, () => this.open(r));
-      r.addEventListener(WindowMouseEvent.OUT, this.onTriggerMouseOut);
-      r.addEventListener(WindowMouseEvent.CLICK, () => {
-        if (this._openTrigger === r && this._pinned) {
+    for (let trigger of [this._nftTrigger, this._ltdTrigger]) {
+      trigger.addEventListener(WindowMouseEvent.OVER, () => this.open(trigger));
+      trigger.addEventListener(WindowMouseEvent.OUT, this.onTriggerMouseOut);
+      trigger.addEventListener(WindowMouseEvent.CLICK, () => {
+        if (this._openTrigger === trigger && this._pinned) {
           this.close();
         } else {
-          this.open(r);
-          this._pinned = this._openTrigger === r;
+          this.open(trigger);
+          this._pinned = this._openTrigger === trigger;
         }
       });
     }
@@ -71,13 +71,13 @@ var InfoStandWornCollectiblesView = class {
     this._openTrigger = null;
     this._pinned = false;
   }
-  onKeyDown = __name((e) => {
-    if (e.keyCode === Keyboard.ESCAPE) {
+  onKeyDown = __name((event) => {
+    if (event.keyCode === Keyboard.ESCAPE) {
       this.close();
     }
   }, "onKeyDown");
-  onMouseDown = __name((e) => {
-    let flashPoint = new FlashPoint(e.stageX, e.stageY);
+  onMouseDown = __name((event) => {
+    let flashPoint = new FlashPoint(event.stageX, event.stageY);
     if (!this._cardList?.hitTestGlobalPoint(flashPoint) && !this._openTrigger?.hitTestGlobalPoint(flashPoint)) {
       this.close();
     }
@@ -100,60 +100,66 @@ var InfoStandWornCollectiblesView = class {
     this.close();
     let content = this._widget.assets?.getAssetByName("worn_collectible_cards")?.content;
     if (content == null) return;
-    let r = this._widget.windowManager?.buildFromXML(content);
-    if (r == null) return;
-    let a = r.removeListItemAt(0);
-    this._cardList = r;
+    let cardList = this._widget.windowManager?.buildFromXML(content);
+    if (cardList == null) return;
+    let cardTemplate = cardList.removeListItemAt(0);
+    this._cardList = cardList;
     this._openTrigger = openTrigger;
     if (openTrigger === this._nftTrigger) {
       let localization =
         this._widget.localizations?.getLocalization("infostand.text.nft_avatar", "NFT Avatar") ?? "NFT Avatar";
-      this.addCard(r, a, localization, "#" + this._token);
+      this.addCard(cardList, cardTemplate, localization, "#" + this._token);
     } else
-      for (let f of this._ltdItems) {
-        let l = f.size > 0 ? f.serial + " / " + f.size : String(f.serial);
-        this.addCard(r, a, f.name, l, f.furniId);
+      for (let ltdItem of this._ltdItems) {
+        let serialText = ltdItem.size > 0 ? ltdItem.serial + " / " + ltdItem.size : String(ltdItem.serial);
+        this.addCard(cardList, cardTemplate, ltdItem.name, serialText, ltdItem.furniId);
       }
-    a.dispose();
-    let desktop = r.desktop;
-    r.height = Math.min(r.scrollableRegion.height, desktop.height);
+    cardTemplate.dispose();
+    let desktop = cardList.desktop;
+    cardList.height = Math.min(cardList.scrollableRegion.height, desktop.height);
     let flashRectangle = new FlashRectangle();
     let flashRectangle2 = new FlashRectangle();
     this._border.getGlobalRectangle(flashRectangle);
     openTrigger.getGlobalRectangle(flashRectangle2);
-    let c = flashRectangle.left - r.width - 4;
-    r.x = Math.max(0, Math.min(c >= 0 ? c : flashRectangle.right + 4, desktop.width - r.width));
-    r.y = Math.max(
+    let preferredX = flashRectangle.left - cardList.width - 4;
+    cardList.x = Math.max(
       0,
-      Math.min(Math.round(flashRectangle2.top + (flashRectangle2.height - r.height) / 2), desktop.height - r.height),
+      Math.min(preferredX >= 0 ? preferredX : flashRectangle.right + 4, desktop.width - cardList.width),
     );
-    r.addEventListener(WindowMouseEvent.OVER, this.cancelHideTimer);
-    r.addEventListener(WindowMouseEvent.OUT, this.onTriggerMouseOut);
+    cardList.y = Math.max(
+      0,
+      Math.min(
+        Math.round(flashRectangle2.top + (flashRectangle2.height - cardList.height) / 2),
+        desktop.height - cardList.height,
+      ),
+    );
+    cardList.addEventListener(WindowMouseEvent.OVER, this.cancelHideTimer);
+    cardList.addEventListener(WindowMouseEvent.OUT, this.onTriggerMouseOut);
     this._displayStage = desktop.getDisplayObject().stage;
     this._displayStage?.addEventListener(FlashMouseEvent.MOUSE_DOWN, this.onMouseDown);
     this._displayStage?.addEventListener(FlashKeyboardEvent.KEY_DOWN, this.onKeyDown);
   }
-  addCard(e, t, r, a, s) {
-    let o = t.clone();
-    let childByName = o.findChildByName("item_name");
-    let childByName2 = o.findChildByName("serial");
-    childByName.text = r;
+  addCard(cardList, template, title, serialText, furniId) {
+    let card = template.clone();
+    let childByName = card.findChildByName("item_name");
+    let childByName2 = card.findChildByName("serial");
+    childByName.text = title;
     childByName.height = Math.ceil(childByName.textHeight) + 4;
-    childByName2.text = a;
+    childByName2.text = serialText;
     childByName2.height = Math.ceil(childByName2.textHeight) + 4;
-    let f = childByName.height + childByName2.height;
-    o.height = Math.max(o.height, f + 10);
-    childByName.y = Math.floor((o.height - f) / 2);
+    let textHeight = childByName.height + childByName2.height;
+    card.height = Math.max(card.height, textHeight + 10);
+    childByName.y = Math.floor((card.height - textHeight) / 2);
     childByName2.y = childByName.bottom;
-    e.addListItem(o);
-    let childByName3 = o.findChildByName("icon");
-    childByName3.y = Math.floor((o.height - childByName3.height) / 2);
-    if (s == null) {
+    cardList.addListItem(card);
+    let childByName3 = card.findChildByName("icon");
+    childByName3.y = Math.floor((card.height - childByName3.height) / 2);
+    if (furniId == null) {
       this.setAsset(childByName3, "icon_nft");
       return;
     }
     childByName3.disposesBitmap = true;
-    let b = __name((u) => {
+    let paintIcon = __name((u) => {
       if (childByName3.disposed) {
         u.dispose();
         return;
@@ -165,16 +171,16 @@ var InfoStandWornCollectiblesView = class {
       );
       childByName3.bitmap = u;
     }, "paint");
-    let furnitureIcon = this._widget.handlerContainer?.roomEngine?.getFurnitureIcon(s, {
-      imageReady: __name((u, p) => b(p), "imageReady"),
+    let furnitureIcon = this._widget.handlerContainer?.roomEngine?.getFurnitureIcon(furniId, {
+      imageReady: __name((u, image) => paintIcon(image), "imageReady"),
       imageFailed() {},
     });
     if (furnitureIcon?.data != null) {
-      b(furnitureIcon.data);
+      paintIcon(furnitureIcon.data);
     }
   }
-  setAsset(e, t) {
-    e.disposesBitmap = false;
-    e.bitmap = this._widget.assets?.getAssetByName(t)?.content;
+  setAsset(iconWindow, assetName) {
+    iconWindow.disposesBitmap = false;
+    iconWindow.bitmap = this._widget.assets?.getAssetByName(assetName)?.content;
   }
 };

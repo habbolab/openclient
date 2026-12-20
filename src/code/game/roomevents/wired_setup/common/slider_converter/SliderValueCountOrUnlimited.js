@@ -5,11 +5,11 @@ var SliderValueCountOrUnlimited = class {
   static {
     __name(this, "SliderValueCountOrUnlimited");
   }
-  toIntParam(e) {
-    return Number(e) | 0;
+  toIntParam(input) {
+    return Number(input) | 0;
   }
-  toString(e) {
-    return e === this._unlimitedValue ? "\u221E" : String(e);
+  toString(value) {
+    return value === this._unlimitedValue ? "\u221E" : String(value);
   }
   get precision() {
     return 0;

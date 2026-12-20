@@ -6,27 +6,27 @@ var ChildEntityArrayReader = class {
   get numChildren() {
     return this._array.length;
   }
-  getChildAt(e) {
-    return this._array[e] ?? null;
+  getChildAt(index) {
+    return this._array[index] ?? null;
   }
-  getChildByID(e) {
-    for (let t of this._array) if (t.id === e) return t;
+  getChildByID(id) {
+    for (let child of this._array) if (child.id === id) return child;
     return null;
   }
-  getChildByName(e) {
-    for (let t of this._array) if (t.name === e) return t;
+  getChildByName(name) {
+    for (let child of this._array) if (child.name === name) return child;
     return null;
   }
-  getChildIndex(e) {
-    return this._array.indexOf(e);
+  getChildIndex(child) {
+    return this._array.indexOf(child);
   }
-  groupChildrenWithID(e, t) {
-    let r = 0;
-    for (let a of this._array)
-      if (a.id === e) {
-        t.push(a);
-        r++;
+  groupChildrenWithID(id, result) {
+    let count = 0;
+    for (let child of this._array)
+      if (child.id === id) {
+        result.push(child);
+        count++;
       }
-    return r;
+    return count;
   }
 };

@@ -15,21 +15,21 @@ var SnowWarGameEventData = class SnowWarGameEventData {
   static SNOWMAN_FINISH = 15;
   static _registeredClasses = new Map();
   _id;
-  constructor(e) {
-    this._id = e;
+  constructor(id) {
+    this._id = id;
   }
   get id() {
     return this._id;
   }
-  set id(e) {
-    this._id = e;
+  set id(id) {
+    this._id = id;
   }
   parse(wrapper) {}
-  static register(e, t) {
-    SnowWarGameEventData._registeredClasses.set(e, t);
+  static register(eventType, eventClass) {
+    SnowWarGameEventData._registeredClasses.set(eventType, eventClass);
   }
-  static create(e) {
-    let t = SnowWarGameEventData._registeredClasses.get(e);
-    return t == null ? null : new t(e);
+  static create(eventType) {
+    let eventClass = SnowWarGameEventData._registeredClasses.get(eventType);
+    return eventClass == null ? null : new eventClass(eventType);
   }
 };

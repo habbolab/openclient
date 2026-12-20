@@ -12,10 +12,10 @@ var RoomEnterEffect = class RoomEnterEffect {
   static _initializationTimeMs = 0;
   static _startDelayMs = 20 * 1e3;
   static _effectDuration = 2e3;
-  static init(e, t) {
+  static init(startDelayMs, effectDuration) {
     RoomEnterEffect._currentDelta = 0;
-    RoomEnterEffect._startDelayMs = e;
-    RoomEnterEffect._effectDuration = t;
+    RoomEnterEffect._startDelayMs = startDelayMs;
+    RoomEnterEffect._effectDuration = effectDuration;
     RoomEnterEffect._initializationTimeMs = Date.now();
     RoomEnterEffect._state = RoomEnterEffect.STATE_START_DELAY;
   }
@@ -25,18 +25,18 @@ var RoomEnterEffect = class RoomEnterEffect {
       RoomEnterEffect._state === RoomEnterEffect.STATE_OVER
     )
       return;
-    let e = Date.now() - RoomEnterEffect._initializationTimeMs;
-    if (e > RoomEnterEffect._startDelayMs + RoomEnterEffect._effectDuration) {
+    let elapsedMs = Date.now() - RoomEnterEffect._initializationTimeMs;
+    if (elapsedMs > RoomEnterEffect._startDelayMs + RoomEnterEffect._effectDuration) {
       RoomEnterEffect._state = RoomEnterEffect.STATE_OVER;
       return;
     }
     RoomEnterEffect._visualizationOn = true;
-    if (e < RoomEnterEffect._startDelayMs) {
+    if (elapsedMs < RoomEnterEffect._startDelayMs) {
       RoomEnterEffect._state = RoomEnterEffect.STATE_START_DELAY;
       return;
     }
     RoomEnterEffect._state = RoomEnterEffect.STATE_RUNNING;
-    RoomEnterEffect._currentDelta = (e - RoomEnterEffect._startDelayMs) / RoomEnterEffect._effectDuration;
+    RoomEnterEffect._currentDelta = (elapsedMs - RoomEnterEffect._startDelayMs) / RoomEnterEffect._effectDuration;
   }
   static turnVisualizationOff() {
     RoomEnterEffect._visualizationOn = false;
@@ -50,8 +50,8 @@ var RoomEnterEffect = class RoomEnterEffect {
       RoomEnterEffect._state === RoomEnterEffect.STATE_RUNNING
     );
   }
-  static getDelta(e = 0, t = 1) {
-    return Math.min(Math.max(RoomEnterEffect._currentDelta, e), t);
+  static getDelta(min = 0, max = 1) {
+    return Math.min(Math.max(RoomEnterEffect._currentDelta, min), max);
   }
   static get totalRunningTime() {
     return RoomEnterEffect._startDelayMs + RoomEnterEffect._effectDuration;

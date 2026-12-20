@@ -16,25 +16,25 @@ var initGpuUploadCompressedTextureResource = __esm(() => {
   defaultBlockData = { blockBytes: 4, blockWidth: 1, blockHeight: 1 };
   gpuUploadCompressedTextureResource = {
     type: "compressed",
-    upload(i, texture, t, r = 0) {
-      let a = i.pixelWidth;
-      let s = i.pixelHeight;
-      let o = compressedBlockData[i.format] || defaultBlockData;
-      for (let d = 0; d < i.resource.length; d++) {
-        let c = i.resource[d];
-        let f = Math.ceil(a / o.blockWidth) * o.blockBytes;
-        t.device.queue.writeTexture(
-          { texture, mipLevel: d, origin: { x: 0, y: 0, z: r } },
-          c,
-          { offset: 0, bytesPerRow: f },
+    upload(source, texture, gpu, layer = 0) {
+      let mipWidth = source.pixelWidth;
+      let mipHeight = source.pixelHeight;
+      let blockData = compressedBlockData[source.format] || defaultBlockData;
+      for (let mipLevel = 0; mipLevel < source.resource.length; mipLevel++) {
+        let mipData = source.resource[mipLevel];
+        let bytesPerRow = Math.ceil(mipWidth / blockData.blockWidth) * blockData.blockBytes;
+        gpu.device.queue.writeTexture(
+          { texture, mipLevel, origin: { x: 0, y: 0, z: layer } },
+          mipData,
+          { offset: 0, bytesPerRow },
           {
-            width: Math.ceil(a / o.blockWidth) * o.blockWidth,
-            height: Math.ceil(s / o.blockHeight) * o.blockHeight,
+            width: Math.ceil(mipWidth / blockData.blockWidth) * blockData.blockWidth,
+            height: Math.ceil(mipHeight / blockData.blockHeight) * blockData.blockHeight,
             depthOrArrayLayers: 1,
           },
         );
-        a = Math.max(a >> 1, 1);
-        s = Math.max(s >> 1, 1);
+        mipWidth = Math.max(mipWidth >> 1, 1);
+        mipHeight = Math.max(mipHeight >> 1, 1);
       }
     },
   };

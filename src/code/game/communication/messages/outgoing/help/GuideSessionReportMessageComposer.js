@@ -4,8 +4,8 @@ var GuideSessionReportMessageComposer = class {
   }
   _data = [];
   _disposed = false;
-  constructor(e) {
-    this._data.push(e);
+  constructor(message) {
+    this._data.push(message);
   }
   get disposed() {
     return this._disposed;

@@ -16,92 +16,96 @@ var initExtractSystem = __esm(() => {
     constructor(renderer) {
       this._renderer = renderer;
     }
-    _normalizeOptions(e, t = {}) {
-      return e instanceof Container || e instanceof Texture ? { target: e, ...t } : { ...t, ...e };
+    _normalizeOptions(target, options = {}) {
+      return target instanceof Container || target instanceof Texture
+        ? { target, ...options }
+        : { ...options, ...target };
     }
-    async image(e) {
+    async image(options) {
       let image = DOMAdapter.get().createImage();
-      image.src = await this.base64(e);
+      image.src = await this.base64(options);
       return image;
     }
-    async base64(e) {
-      e = this._normalizeOptions(e, ExtractSystem.defaultImageOptions);
-      let { format: t, quality: r } = e;
-      let a = this.canvas(e);
-      if (a.toBlob !== void 0)
-        return new Promise((s, o) => {
-          a.toBlob(
-            (d) => {
-              if (!d) {
-                o(new Error("ICanvas.toBlob failed!"));
+    async base64(options) {
+      options = this._normalizeOptions(options, ExtractSystem.defaultImageOptions);
+      let { format, quality } = options;
+      let canvas = this.canvas(options);
+      if (canvas.toBlob !== void 0)
+        return new Promise((resolve, reject) => {
+          canvas.toBlob(
+            (blob) => {
+              if (!blob) {
+                reject(new Error("ICanvas.toBlob failed!"));
                 return;
               }
               let fileReader = new FileReader();
-              fileReader.onload = () => s(fileReader.result);
-              fileReader.onerror = o;
-              fileReader.readAsDataURL(d);
+              fileReader.onload = () => resolve(fileReader.result);
+              fileReader.onerror = reject;
+              fileReader.readAsDataURL(blob);
             },
-            imageTypes[t],
-            r,
+            imageTypes[format],
+            quality,
           );
         });
-      if (a.toDataURL !== void 0) return a.toDataURL(imageTypes[t], r);
-      if (a.convertToBlob !== void 0) {
-        let s = await a.convertToBlob({ type: imageTypes[t], quality: r });
-        return new Promise((o, d) => {
+      if (canvas.toDataURL !== void 0) return canvas.toDataURL(imageTypes[format], quality);
+      if (canvas.convertToBlob !== void 0) {
+        let blob = await canvas.convertToBlob({ type: imageTypes[format], quality });
+        return new Promise((resolve, reject) => {
           let fileReader = new FileReader();
-          fileReader.onload = () => o(fileReader.result);
-          fileReader.onerror = d;
-          fileReader.readAsDataURL(s);
+          fileReader.onload = () => resolve(fileReader.result);
+          fileReader.onerror = reject;
+          fileReader.readAsDataURL(blob);
         });
       }
       throw new Error(
         "Extract.base64() requires ICanvas.toDataURL, ICanvas.toBlob, or ICanvas.convertToBlob to be implemented",
       );
     }
-    canvas(e) {
-      e = this._normalizeOptions(e);
-      let target = e.target;
+    canvas(options) {
+      options = this._normalizeOptions(options);
+      let target = options.target;
       let renderer = this._renderer;
       if (target instanceof Texture) return renderer.texture.generateCanvas(target);
-      let a = renderer.textureGenerator.generateTexture(e);
-      let s = renderer.texture.generateCanvas(a);
-      a.destroy(true);
-      return s;
+      let texture = renderer.textureGenerator.generateTexture(options);
+      let canvas = renderer.texture.generateCanvas(texture);
+      texture.destroy(true);
+      return canvas;
     }
-    pixels(e) {
-      e = this._normalizeOptions(e);
-      let target = e.target;
+    pixels(options) {
+      options = this._normalizeOptions(options);
+      let target = options.target;
       let renderer = this._renderer;
-      let a = target instanceof Texture ? target : renderer.textureGenerator.generateTexture(e);
-      let pixels = renderer.texture.getPixels(a);
+      let texture = target instanceof Texture ? target : renderer.textureGenerator.generateTexture(options);
+      let pixels = renderer.texture.getPixels(texture);
       if (target instanceof Container) {
-        a.destroy(true);
+        texture.destroy(true);
       }
       return pixels;
     }
-    texture(e) {
-      e = this._normalizeOptions(e);
-      return e.target instanceof Texture ? e.target : this._renderer.textureGenerator.generateTexture(e);
+    texture(options) {
+      options = this._normalizeOptions(options);
+      return options.target instanceof Texture
+        ? options.target
+        : this._renderer.textureGenerator.generateTexture(options);
     }
-    download(e) {
-      e = this._normalizeOptions(e);
-      let t = this.canvas(e);
+    download(options) {
+      options = this._normalizeOptions(options);
+      let canvas = this.canvas(options);
       let element = document.createElement("a");
-      element.download = e.filename ?? "image.png";
-      element.href = t.toDataURL("image/png");
+      element.download = options.filename ?? "image.png";
+      element.href = canvas.toDataURL("image/png");
       document.body.appendChild(element);
       element.click();
       document.body.removeChild(element);
     }
-    log(e) {
-      let width = e.width ?? 200;
-      e = this._normalizeOptions(e);
-      let a = this.canvas(e).toDataURL();
-      let s = [
+    log(options) {
+      let width = options.width ?? 200;
+      options = this._normalizeOptions(options);
+      let dataUrl = this.canvas(options).toDataURL();
+      let style = [
         "font-size: 1px;",
         `padding: ${width}px 300px;`,
-        `background: url(${a}) no-repeat;`,
+        `background: url(${dataUrl}) no-repeat;`,
         "background-size: contain;",
       ].join(" ");
     }

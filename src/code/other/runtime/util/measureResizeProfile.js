@@ -1,11 +1,11 @@
-function measureResizeProfile(i, e, t, r) {
-  if (getResizeProfile() == null) return e();
-  let s = globalThis.performance?.now?.() ?? Date.now();
+function measureResizeProfile(name, work, groupName, itemName) {
+  if (getResizeProfile() == null) return work();
+  let startTime = globalThis.performance?.now?.() ?? Date.now();
   try {
-    return e();
+    return work();
   } finally {
-    let o = globalThis.performance?.now?.() ?? Date.now();
-    recordResizeProfileSample(i, o - s, t, r);
+    let endTime = globalThis.performance?.now?.() ?? Date.now();
+    recordResizeProfileSample(name, endTime - startTime, groupName, itemName);
   }
 }
 __name(measureResizeProfile, "measureResizeProfile");

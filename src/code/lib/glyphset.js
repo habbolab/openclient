@@ -4,210 +4,221 @@ var glyphset = {
   ttfGlyphLoader: ttfGlyphLoader,
   cffGlyphLoader: cffGlyphLoader,
 };
-function deepArrayEquals(i, e) {
-  if (i === e) return true;
-  if (Array.isArray(i) && Array.isArray(e)) {
-    if (i.length !== e.length) return false;
-    for (var t = 0; t < i.length; t += 1) if (!deepArrayEquals(i[t], e[t])) return false;
+function deepArrayEquals(left, right) {
+  if (left === right) return true;
+  if (Array.isArray(left) && Array.isArray(right)) {
+    if (left.length !== right.length) return false;
+    for (var index = 0; index < left.length; index += 1) if (!deepArrayEquals(left[index], right[index])) return false;
     return true;
   } else return false;
 }
 __name(deepArrayEquals, "equals");
-function calcCFFSubroutineBias(i) {
-  var e;
-  if (i.length < 1240) {
-    e = 107;
+function calcCFFSubroutineBias(subrs) {
+  var bias;
+  if (subrs.length < 1240) {
+    bias = 107;
   } else {
-    if (i.length < 33900) {
-      e = 1131;
+    if (subrs.length < 33900) {
+      bias = 1131;
     } else {
-      e = 32768;
+      bias = 32768;
     }
   }
-  return e;
+  return bias;
 }
 __name(calcCFFSubroutineBias, "calcCFFSubroutineBias");
-function parseCFFIndex(i, e, t) {
-  var r = [];
-  var a = [];
-  var card16 = opentypeParse.getCard16(i, e);
-  var o;
-  var d;
+function parseCFFIndex(data, start, conversion) {
+  var offsets = [];
+  var objects = [];
+  var card16 = opentypeParse.getCard16(data, start);
+  var objectsOffset;
+  var endOffset;
   if (card16 !== 0) {
-    var byte = opentypeParse.getByte(i, e + 2);
-    o = e + (card16 + 1) * byte + 2;
-    for (var f = e + 3, l = 0; l < card16 + 1; l += 1) {
-      r.push(opentypeParse.getOffset(i, f, byte));
-      f += byte;
+    var byte = opentypeParse.getByte(data, start + 2);
+    objectsOffset = start + (card16 + 1) * byte + 2;
+    for (var offsetPosition = start + 3, entryIndex = 0; entryIndex < card16 + 1; entryIndex += 1) {
+      offsets.push(opentypeParse.getOffset(data, offsetPosition, byte));
+      offsetPosition += byte;
     }
-    d = o + r[card16];
-  } else d = e + 2;
-  for (var b = 0; b < r.length - 1; b += 1) {
-    var _ = opentypeParse.getBytes(i, o + r[b], o + r[b + 1]);
-    if (t) {
-      _ = t(_);
+    endOffset = objectsOffset + offsets[card16];
+  } else endOffset = start + 2;
+  for (var objectIndex = 0; objectIndex < offsets.length - 1; objectIndex += 1) {
+    var object = opentypeParse.getBytes(
+      data,
+      objectsOffset + offsets[objectIndex],
+      objectsOffset + offsets[objectIndex + 1],
+    );
+    if (conversion) {
+      object = conversion(object);
     }
-    a.push(_);
+    objects.push(object);
   }
-  return { objects: a, startOffset: e, endOffset: d };
+  return { objects, startOffset: start, endOffset };
 }
 __name(parseCFFIndex, "parseCFFIndex");
-function parseCFFIndexLowMemory(i, e) {
-  var t = [];
-  var card16 = opentypeParse.getCard16(i, e);
-  var a;
-  var s;
+function parseCFFIndexLowMemory(data, start) {
+  var offsets = [];
+  var card16 = opentypeParse.getCard16(data, start);
+  var objectsOffset;
+  var endOffset;
   if (card16 !== 0) {
-    var byte = opentypeParse.getByte(i, e + 2);
-    a = e + (card16 + 1) * byte + 2;
-    for (var d = e + 3, c = 0; c < card16 + 1; c += 1) {
-      t.push(opentypeParse.getOffset(i, d, byte));
-      d += byte;
+    var byte = opentypeParse.getByte(data, start + 2);
+    objectsOffset = start + (card16 + 1) * byte + 2;
+    for (var offsetPosition = start + 3, entryIndex = 0; entryIndex < card16 + 1; entryIndex += 1) {
+      offsets.push(opentypeParse.getOffset(data, offsetPosition, byte));
+      offsetPosition += byte;
     }
-    s = a + t[card16];
-  } else s = e + 2;
-  return { offsets: t, startOffset: e, endOffset: s };
+    endOffset = objectsOffset + offsets[card16];
+  } else endOffset = start + 2;
+  return { offsets, startOffset: start, endOffset };
 }
 __name(parseCFFIndexLowMemory, "parseCFFIndexLowMemory");
-function getCffIndexObject(i, e, t, r, a) {
-  var card16 = opentypeParse.getCard16(t, r);
-  var o = 0;
+function getCffIndexObject(index, offsets, data, start, conversion) {
+  var card16 = opentypeParse.getCard16(data, start);
+  var objectsOffset = 0;
   if (card16 !== 0) {
-    var byte = opentypeParse.getByte(t, r + 2);
-    o = r + (card16 + 1) * byte + 2;
+    var byte = opentypeParse.getByte(data, start + 2);
+    objectsOffset = start + (card16 + 1) * byte + 2;
   }
-  var c = opentypeParse.getBytes(t, o + e[i], o + e[i + 1]);
-  if (a) {
-    c = a(c);
+  var object = opentypeParse.getBytes(data, objectsOffset + offsets[index], objectsOffset + offsets[index + 1]);
+  if (conversion) {
+    object = conversion(object);
   }
-  return c;
+  return object;
 }
 __name(getCffIndexObject, "getCffIndexObject");
-function parseFloatOperand(i) {
-  for (var e = "", t = 15, r = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "E", "E-", null, "-"]; ;) {
-    var a = i.parseByte();
-    var s = a >> 4;
-    var o = a & 15;
-    if (s === t || ((e += r[s]), o === t)) break;
-    e += r[o];
+function parseFloatOperand(parser) {
+  for (
+    var text = "",
+      endNibble = 15,
+      nibbles = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "E", "E-", null, "-"];
+    ;
+  ) {
+    var byteValue = parser.parseByte();
+    var highNibble = byteValue >> 4;
+    var lowNibble = byteValue & 15;
+    if (highNibble === endNibble || ((text += nibbles[highNibble]), lowNibble === endNibble)) break;
+    text += nibbles[lowNibble];
   }
-  return parseFloat(e);
+  return parseFloat(text);
 }
 __name(parseFloatOperand, "parseFloatOperand");
-function parseOperand(i, e) {
-  var t;
-  var r;
-  var a;
-  var s;
-  if (e === 28) {
-    t = i.parseByte();
-    r = i.parseByte();
-    return (t << 8) | r;
+function parseOperand(parser, b0) {
+  var b1;
+  var b2;
+  var b3;
+  var b4;
+  if (b0 === 28) {
+    b1 = parser.parseByte();
+    b2 = parser.parseByte();
+    return (b1 << 8) | b2;
   }
-  if (e === 29) {
-    t = i.parseByte();
-    r = i.parseByte();
-    a = i.parseByte();
-    s = i.parseByte();
-    return (t << 24) | (r << 16) | (a << 8) | s;
+  if (b0 === 29) {
+    b1 = parser.parseByte();
+    b2 = parser.parseByte();
+    b3 = parser.parseByte();
+    b4 = parser.parseByte();
+    return (b1 << 24) | (b2 << 16) | (b3 << 8) | b4;
   }
-  if (e === 30) return parseFloatOperand(i);
-  if (e >= 32 && e <= 246) return e - 139;
-  if (e >= 247 && e <= 250) {
-    t = i.parseByte();
-    return (e - 247) * 256 + t + 108;
+  if (b0 === 30) return parseFloatOperand(parser);
+  if (b0 >= 32 && b0 <= 246) return b0 - 139;
+  if (b0 >= 247 && b0 <= 250) {
+    b1 = parser.parseByte();
+    return (b0 - 247) * 256 + b1 + 108;
   }
-  if (e >= 251 && e <= 254) {
-    t = i.parseByte();
-    return -(e - 251) * 256 - t - 108;
+  if (b0 >= 251 && b0 <= 254) {
+    b1 = parser.parseByte();
+    return -(b0 - 251) * 256 - b1 - 108;
   }
-  throw new Error("Invalid b0 " + e);
+  throw new Error("Invalid b0 " + b0);
 }
 __name(parseOperand, "parseOperand");
-function entriesToObject(i) {
-  for (var e = {}, t = 0; t < i.length; t += 1) {
-    var r = i[t][0];
-    var a = i[t][1];
-    var s = void 0;
-    if (a.length === 1) {
-      s = a[0];
+function entriesToObject(entries) {
+  for (var result = {}, entryIndex = 0; entryIndex < entries.length; entryIndex += 1) {
+    var key = entries[entryIndex][0];
+    var operands = entries[entryIndex][1];
+    var value = void 0;
+    if (operands.length === 1) {
+      value = operands[0];
     } else {
-      s = a;
+      value = operands;
     }
-    if (e.hasOwnProperty(r) && !isNaN(e[r])) throw new Error("Object " + e + " already has key " + r);
-    e[r] = s;
+    if (result.hasOwnProperty(key) && !isNaN(result[key]))
+      throw new Error("Object " + result + " already has key " + key);
+    result[key] = value;
   }
-  return e;
+  return result;
 }
 __name(entriesToObject, "entriesToObject");
-function parseCFFDict(i, e, t) {
-  e = e !== void 0 ? e : 0;
-  var r = new opentypeParse.Parser(i, e);
-  var a = [];
-  var s = [];
-  for (t = t !== void 0 ? t : i.length; r.relativeOffset < t;) {
-    var o = r.parseByte();
-    if (o <= 21) {
-      if (o === 12) {
-        o = 1200 + r.parseByte();
+function parseCFFDict(data, start, end) {
+  start = start !== void 0 ? start : 0;
+  var parser = new opentypeParse.Parser(data, start);
+  var entries = [];
+  var operands = [];
+  for (end = end !== void 0 ? end : data.length; parser.relativeOffset < end;) {
+    var operator = parser.parseByte();
+    if (operator <= 21) {
+      if (operator === 12) {
+        operator = 1200 + parser.parseByte();
       }
-      a.push([o, s]);
-      s = [];
+      entries.push([operator, operands]);
+      operands = [];
     } else {
-      s.push(parseOperand(r, o));
+      operands.push(parseOperand(parser, operator));
     }
   }
-  return entriesToObject(a);
+  return entriesToObject(entries);
 }
 __name(parseCFFDict, "parseCFFDict");
-function getCFFString(i, e) {
-  if (e <= 390) {
-    e = cffStandardStrings[e];
+function getCFFString(strings, sid) {
+  if (sid <= 390) {
+    sid = cffStandardStrings[sid];
   } else {
-    e = i[e - 391];
+    sid = strings[sid - 391];
   }
-  return e;
+  return sid;
 }
 __name(getCFFString, "getCFFString");
-function interpretDict(i, e, t) {
-  for (var r = {}, a, s = 0; s < e.length; s += 1) {
-    var o = e[s];
-    if (Array.isArray(o.type)) {
-      var d = [];
-      d.length = o.type.length;
-      for (var c = 0; c < o.type.length; c++) {
-        a = i[o.op] !== void 0 ? i[o.op][c] : void 0;
-        if (a === void 0) {
-          a = o.value !== void 0 && o.value[c] !== void 0 ? o.value[c] : null;
+function interpretDict(dict, meta, strings) {
+  for (var result = {}, value, metaIndex = 0; metaIndex < meta.length; metaIndex += 1) {
+    var entryMeta = meta[metaIndex];
+    if (Array.isArray(entryMeta.type)) {
+      var values = [];
+      values.length = entryMeta.type.length;
+      for (var valueIndex = 0; valueIndex < entryMeta.type.length; valueIndex++) {
+        value = dict[entryMeta.op] !== void 0 ? dict[entryMeta.op][valueIndex] : void 0;
+        if (value === void 0) {
+          value =
+            entryMeta.value !== void 0 && entryMeta.value[valueIndex] !== void 0 ? entryMeta.value[valueIndex] : null;
         }
-        if (o.type[c] === "SID") {
-          a = getCFFString(t, a);
+        if (entryMeta.type[valueIndex] === "SID") {
+          value = getCFFString(strings, value);
         }
-        d[c] = a;
+        values[valueIndex] = value;
       }
-      r[o.name] = d;
+      result[entryMeta.name] = values;
     } else {
-      a = i[o.op];
-      if (a === void 0) {
-        a = o.value !== void 0 ? o.value : null;
+      value = dict[entryMeta.op];
+      if (value === void 0) {
+        value = entryMeta.value !== void 0 ? entryMeta.value : null;
       }
-      if (o.type === "SID") {
-        a = getCFFString(t, a);
+      if (entryMeta.type === "SID") {
+        value = getCFFString(strings, value);
       }
-      r[o.name] = a;
+      result[entryMeta.name] = value;
     }
   }
-  return r;
+  return result;
 }
 __name(interpretDict, "interpretDict");
-function parseCFFHeader(i, e) {
-  var t = {};
-  t.formatMajor = opentypeParse.getCard8(i, e);
-  t.formatMinor = opentypeParse.getCard8(i, e + 1);
-  t.size = opentypeParse.getCard8(i, e + 2);
-  t.offsetSize = opentypeParse.getCard8(i, e + 3);
-  t.startOffset = e;
-  t.endOffset = e + 4;
-  return t;
+function parseCFFHeader(data, start) {
+  var header = {};
+  header.formatMajor = opentypeParse.getCard8(data, start);
+  header.formatMinor = opentypeParse.getCard8(data, start + 1);
+  header.size = opentypeParse.getCard8(data, start + 2);
+  header.offsetSize = opentypeParse.getCard8(data, start + 3);
+  header.startOffset = start;
+  header.endOffset = start + 4;
+  return header;
 }
 __name(parseCFFHeader, "parseCFFHeader");

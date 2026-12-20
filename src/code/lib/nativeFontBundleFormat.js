@@ -1,38 +1,47 @@
 var nativeFontBundleFormat = "air32-native-font-bundle-v1";
-function prepareAir32NativeBundle(i) {
-  if (!i || i.schemaVersion !== 1 || i.format !== nativeFontBundleFormat)
+function prepareAir32NativeBundle(bundle) {
+  if (!bundle || bundle.schemaVersion !== 1 || bundle.format !== nativeFontBundleFormat)
     throw new TypeError(`native bundle must use ${nativeFontBundleFormat}`);
-  if (typeof i.fontKey != "string" || i.fontKey.length === 0)
+  if (typeof bundle.fontKey != "string" || bundle.fontKey.length === 0)
     throw new TypeError("native bundle fontKey must be a non-empty string");
-  if (!i.nativeProfile || !Array.isArray(i.nativeProfile.glyphs) || !i.swfFont || !Array.isArray(i.swfFont.glyphs))
+  if (
+    !bundle.nativeProfile ||
+    !Array.isArray(bundle.nativeProfile.glyphs) ||
+    !bundle.swfFont ||
+    !Array.isArray(bundle.swfFont.glyphs)
+  )
     throw new TypeError("native bundle must contain nativeProfile and swfFont glyphs");
-  if (i.fontSha256 != null && i.nativeProfile.fontSha256 != null && i.fontSha256 !== i.nativeProfile.fontSha256)
+  if (
+    bundle.fontSha256 != null &&
+    bundle.nativeProfile.fontSha256 != null &&
+    bundle.fontSha256 !== bundle.nativeProfile.fontSha256
+  )
     throw new Error("native bundle font hash does not match its IMP1 profile");
-  let e = new Set();
-  for (let s of i.nativeProfile.glyphs) {
-    if (!Number.isSafeInteger(s.codepoint) || e.has(s.codepoint))
+  let codepoints = new Set();
+  for (let s of bundle.nativeProfile.glyphs) {
+    if (!Number.isSafeInteger(s.codepoint) || codepoints.has(s.codepoint))
       throw new Error("native bundle contains an invalid or duplicate codepoint");
-    e.add(s.codepoint);
+    codepoints.add(s.codepoint);
   }
-  let t = new Set(i.swfFont.glyphs.map((s) => s.code));
-  let r = [...e].filter((s) => !t.has(s));
-  if (r.length) throw new Error(`DefineFont3 metrics are missing U+${r[0].toString(16).toUpperCase()}`);
-  if (i.coverage?.codepointCount != null && i.coverage.codepointCount !== e.size)
+  let metricCodes = new Set(bundle.swfFont.glyphs.map((s) => s.code));
+  let missing = [...codepoints].filter((s) => !metricCodes.has(s));
+  if (missing.length) throw new Error(`DefineFont3 metrics are missing U+${missing[0].toString(16).toUpperCase()}`);
+  if (bundle.coverage?.codepointCount != null && bundle.coverage.codepointCount !== codepoints.size)
     throw new Error("native bundle coverage count does not match its glyphs");
-  if (i.coverage?.imp1GlyphCount != null && i.coverage.imp1GlyphCount !== e.size)
+  if (bundle.coverage?.imp1GlyphCount != null && bundle.coverage.imp1GlyphCount !== codepoints.size)
     throw new Error("native bundle IMP1 count does not match its glyphs");
-  if (i.coverage?.metricGlyphCount != null && i.coverage.metricGlyphCount !== t.size)
+  if (bundle.coverage?.metricGlyphCount != null && bundle.coverage.metricGlyphCount !== metricCodes.size)
     throw new Error("native bundle metric count does not match its glyphs");
   return {
-    ...prepareAir32NativeFont(i.nativeProfile, i.swfFont),
-    fontKey: i.fontKey,
+    ...prepareAir32NativeFont(bundle.nativeProfile, bundle.swfFont),
+    fontKey: bundle.fontKey,
     bundleMetadata: Object.freeze({
-      schemaVersion: i.schemaVersion,
-      format: i.format,
-      fontKey: i.fontKey,
-      fontSha256: i.fontSha256 ?? null,
-      runtime: i.runtime ?? i.nativeProfile.runtime ?? null,
-      coverage: i.coverage == null ? null : { ...i.coverage },
+      schemaVersion: bundle.schemaVersion,
+      format: bundle.format,
+      fontKey: bundle.fontKey,
+      fontSha256: bundle.fontSha256 ?? null,
+      runtime: bundle.runtime ?? bundle.nativeProfile.runtime ?? null,
+      coverage: bundle.coverage == null ? null : { ...bundle.coverage },
     }),
   };
 }

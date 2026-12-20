@@ -92,19 +92,19 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
       );
     }
   }
-  onObjectUpdate = __name((e) => {
-    switch (e.type) {
+  onObjectUpdate = __name((event) => {
+    switch (event.type) {
       case RoomWidgetPresentDataUpdateEvent.UPDATE_PACKAGEINFO:
         this.hideInterface();
         this._openRequested = false;
-        this._objectId = e.objectId;
-        this._text = e.text;
-        this._controller = e.controller;
-        this._senderName = e.purchaserName;
-        this._senderFigure = e.purchaserFigure;
-        this._trustedSender = e.trustedSender;
+        this._objectId = event.objectId;
+        this._text = event.text;
+        this._controller = event.controller;
+        this._senderName = event.purchaserName;
+        this._senderFigure = event.purchaserFigure;
+        this._trustedSender = event.trustedSender;
         this.showInterface();
-        this.showIcon(e.iconBitmapData);
+        this.showIcon(event.iconBitmapData);
         break;
       case RoomWidgetPresentDataUpdateEvent.CONTENTS_FLOOR:
       case RoomWidgetPresentDataUpdateEvent.UPDATE_CONTENTS_LANDSCAPE:
@@ -113,17 +113,17 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
       case RoomWidgetPresentDataUpdateEvent.CONTENTS:
         if (!this._openRequested) return;
         switch (
-          ((this._objectId = e.objectId),
-          (this._classId = e.classId),
-          (this._itemType = e.itemType),
-          (this._productCode = e.productCode),
-          (this._text = e.text),
-          (this._controller = e.controller),
-          (this._placedItemId = e.placedItemId),
-          (this._placedItemType = e.placedItemType),
-          (this._placedInRoom = e.placedInRoom),
+          ((this._objectId = event.objectId),
+          (this._classId = event.classId),
+          (this._itemType = event.itemType),
+          (this._productCode = event.productCode),
+          (this._text = event.text),
+          (this._controller = event.controller),
+          (this._placedItemId = event.placedItemId),
+          (this._placedItemType = event.placedItemType),
+          (this._placedInRoom = event.placedInRoom),
           this.showGiftOpenedInterface(),
-          e.type)
+          event.type)
         ) {
           case RoomWidgetPresentDataUpdateEvent.CONTENTS_FLOOR:
             this.showCustomIcon("packagecard_icon_floor");
@@ -138,43 +138,43 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
             this.showCustomIcon("packagecard_icon_hc");
             break;
           default:
-            this.showIcon(e.iconBitmapData);
+            this.showIcon(event.iconBitmapData);
             break;
         }
         break;
       case RoomWidgetPresentDataUpdateEvent.UPDATE_CONTENTS_IMAGE:
         if (!this._openRequested) return;
-        this.showIcon(e.iconBitmapData);
+        this.showIcon(event.iconBitmapData);
         break;
     }
   }, "onObjectUpdate");
-  onRoomObjectRemoved = __name((e) => {
-    if (e.id === this._objectId) {
+  onRoomObjectRemoved = __name((event) => {
+    if (event.id === this._objectId) {
       this.hideInterface();
     }
-    if (e.id === this._placedItemId && this._placedInRoom) {
+    if (event.id === this._placedItemId && this._placedInRoom) {
       this._placedInRoom = false;
       this.updateRoomAndInventoryButtons();
     }
   }, "onRoomObjectRemoved");
-  onEcotronUpdate = __name((e) => {
-    if (e.type === RoomWidgetEcotronBoxDataUpdateEvent.UPDATE_PACKAGEINFO) {
+  onEcotronUpdate = __name((event) => {
+    if (event.type === RoomWidgetEcotronBoxDataUpdateEvent.UPDATE_PACKAGEINFO) {
       this.hideInterface();
     }
   }, "onEcotronUpdate");
-  showCustomIcon(e) {
-    let content = this.assets?.getAssetByName(e)?.content;
+  showCustomIcon(assetName) {
+    let content = this.assets?.getAssetByName(assetName)?.content;
     this.showIcon(content ?? null);
   }
   showIcon(bitmapData) {
-    let t = bitmapData ?? new BitmapData(1, 1, true, 0);
+    let icon = bitmapData ?? new BitmapData(1, 1, true, 0);
     if (this._window == null || this._window.disposed) return;
     let childByName = this._window.findChildByName("gift_image");
     if (childByName == null) return;
     childByName.bitmap?.dispose();
     childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 0);
-    let flashPoint = new FlashPoint((childByName.width - t.width) / 2, (childByName.height - t.height) / 2);
-    childByName.bitmap.copyPixels(t, t.rect, flashPoint);
+    let flashPoint = new FlashPoint((childByName.width - icon.width) / 2, (childByName.height - icon.height) / 2);
+    childByName.bitmap.copyPixels(icon, icon.rect, flashPoint);
   }
   showGiftOpenedInterface() {
     if (this._objectId < 0) return;
@@ -223,17 +223,17 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
     this.selectGiftedObject();
   }
   isSpacesItem() {
-    let e = false;
+    let isSpaces = false;
     if (this._itemType === ProductTypeEnum.PRODUCT_TYPE_ITEM) {
       let wallItemData = this.presentWidgetHandler.container?.sessionDataManager?.getWallItemData(this._classId);
       if (wallItemData != null) {
-        e =
+        isSpaces =
           wallItemData.className === PresentFurniWidget.TYPE_FLOOR ||
           wallItemData.className === PresentFurniWidget.TYPE_LANDSCAPE ||
           wallItemData.className === PresentFurniWidget.TYPE_WALLPAPER;
       }
     }
-    return e;
+    return isSpaces;
   }
   isClubItem() {
     return (
@@ -242,24 +242,24 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
   }
   updateRoomAndInventoryButtons() {
     if (this._window == null || this._window.disposed) return;
-    let e = this.isSpacesItem();
-    let t = this._placedItemId <= 0 && isBuildersClubProductCode(this._productCode);
-    let r =
+    let isSpaces = this.isSpacesItem();
+    let isBuildersClubItem = this._placedItemId <= 0 && isBuildersClubProductCode(this._productCode);
+    let isPlaceable =
       this._placedItemId > 0 ||
       this._itemType === ProductTypeEnum.PRODUCT_TYPE_STUFF ||
       this._itemType === ProductTypeEnum.PRODUCT_TYPE_ITEM ||
       this._itemType === ProductTypeEnum.PRODUCT_TYPE_PET;
-    let a = e || this.isClubItem() || t || !r;
+    let hidePlacementButtons = isSpaces || this.isClubItem() || isBuildersClubItem || !isPlaceable;
     let childByName = this._window.findChildByName("keep_in_room_button");
     if (childByName != null) {
       childByName.addEventListener(WindowMouseEvent.CLICK, this.onKeepInRoom);
-      childByName.visible = this._placedInRoom && !a;
+      childByName.visible = this._placedInRoom && !hidePlacementButtons;
     }
     let childByName2 = this._window.findChildByName("place_in_room_button");
     if (childByName2 != null) {
       childByName2.addEventListener(WindowMouseEvent.CLICK, this.onPlaceInRoom);
-      childByName2.visible = !this._placedInRoom && !a;
-      if (e) {
+      childByName2.visible = !this._placedInRoom && !hidePlacementButtons;
+      if (isSpaces) {
         childByName2.disable();
       }
     }
@@ -267,19 +267,19 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
     if (childByName3 != null) {
       childByName3.addEventListener(WindowMouseEvent.CLICK, this.onPutInInventory);
       childByName3.enable();
-      childByName3.visible = !a;
+      childByName3.visible = !hidePlacementButtons;
     }
-    let c = this._window.findChildByName("close_button");
-    if (c != null) {
-      c.visible = t;
+    let closeButton = this._window.findChildByName("close_button");
+    if (closeButton != null) {
+      closeButton.visible = isBuildersClubItem;
     }
-    let f = this._window.findChildByName("separator");
-    let l = this._window.findChildByName("give_container");
-    if (f != null) {
-      f.visible = this.isUnknownSender();
+    let separator = this._window.findChildByName("separator");
+    let giveContainer = this._window.findChildByName("give_container");
+    if (separator != null) {
+      separator.visible = this.isUnknownSender();
     }
-    if (l != null) {
-      l.visible = !this.isUnknownSender();
+    if (giveContainer != null) {
+      giveContainer.visible = !this.isUnknownSender();
     }
     this._window.findChildByName("button_list")?.arrangeListItems();
     this._window.findChildByName("give_element_list")?.arrangeListItems();
@@ -292,23 +292,23 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
     this._placedInRoom = false;
     this.hideInterface();
   }
-  onKeepInRoom = __name((e) => {
+  onKeepInRoom = __name((event) => {
     this.resetAndHideInterface();
   }, "onKeepInRoom");
-  onPlaceInRoom = __name((e) => {
-    e.target?.disable();
+  onPlaceInRoom = __name((event) => {
+    event.target?.disable();
     if (this._placedItemId > 0 && !this._placedInRoom) {
-      let r = null;
+      let inventoryItem = null;
       switch (this._placedItemType) {
         case ProductTypeEnum.PRODUCT_TYPE_STUFF:
-          r = this._inventory?.getFloorItemById(-this._placedItemId) ?? null;
-          if (this.requestSelectedFurniPlacement(r)) {
+          inventoryItem = this._inventory?.getFloorItemById(-this._placedItemId) ?? null;
+          if (this.requestSelectedFurniPlacement(inventoryItem)) {
             this._inventory?.removeUnseenFurniCounter(this._placedItemId);
           }
           break;
         case ProductTypeEnum.PRODUCT_TYPE_ITEM:
-          r = this._inventory?.getWallItemById(this._placedItemId) ?? null;
-          if (this.requestSelectedFurniPlacement(r)) {
+          inventoryItem = this._inventory?.getWallItemById(this._placedItemId) ?? null;
+          if (this.requestSelectedFurniPlacement(inventoryItem)) {
             this._inventory?.removeUnseenFurniCounter(this._placedItemId);
           }
           break;
@@ -329,8 +329,8 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
       ? false
       : (this._inventory?.requestSelectedFurniToMover(furnitureItem) ?? false);
   }
-  onPutInInventory = __name((e) => {
-    e.target?.disable();
+  onPutInInventory = __name((event) => {
+    event.target?.disable();
     if (this._placedItemId > 0 && this._placedInRoom)
       if (this._placedItemType === ProductTypeEnum.PRODUCT_TYPE_PET)
         this.presentWidgetHandler.container?.roomSession?.pickUpPet(this._placedItemId);
@@ -396,10 +396,10 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
         childByName2.y = 12;
       }
       let childByName3 = this._window.findChildByName("warning_text");
-      let l = "gift.untrusted.banner.text";
-      this.localizations?.registerParameter(l, "name", "not trusted gift sender");
+      let untrustedKey = "gift.untrusted.banner.text";
+      this.localizations?.registerParameter(untrustedKey, "name", "not trusted gift sender");
       if (childByName3 != null) {
-        childByName3.text = this.localizations?.getLocalization(l, this._senderName ?? "") ?? "";
+        childByName3.text = this.localizations?.getLocalization(untrustedKey, this._senderName ?? "") ?? "";
       }
     }
     let childByName2 = this._window.findChildByName("message_text");
@@ -415,9 +415,9 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
         childByName3.text = this.localizations?.getLocalization(d, this._senderName ?? "") ?? "";
         childByName3.addEventListener(WindowMouseEvent.CLICK, this.onSenderNameClick);
       }
-    let s = this._window.findChildByName("button_list");
-    if (s != null) {
-      let listItemByName = s.getListItemByName("give_gift_button");
+    let buttonList = this._window.findChildByName("button_list");
+    if (buttonList != null) {
+      let listItemByName = buttonList.getListItemByName("give_gift_button");
       if (listItemByName != null) {
         if (!this.isUnknownSender()) {
           let f = "widget.furni.present.give_gift";
@@ -439,26 +439,26 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
           childByName.visible = false;
         }
       }
-      s.arrangeListItems();
+      buttonList.arrangeListItems();
     }
-    let o = this._window.findChildByName("element_list");
-    if (o != null) {
-      o.x = o.spacing;
+    let elementList = this._window.findChildByName("element_list");
+    if (elementList != null) {
+      elementList.x = elementList.spacing;
       this._window.resizeToFitContent();
-      let parent = o.parent;
+      let parent = elementList.parent;
       if (parent != null) {
-        parent.height = o.x + o.height;
+        parent.height = elementList.x + elementList.height;
       }
     }
   }
   isUnknownSender() {
     return this._senderName == null || this._senderName.length === 0;
   }
-  onClose = __name((e) => {
+  onClose = __name((event) => {
     this._openRequested = false;
     this.hideInterface();
   }, "onClose");
-  onGiveGift = __name((e) => {
+  onGiveGift = __name((event) => {
     this.openGiftShop();
     this.presentWidgetHandler.container?.habboTracking?.trackEventLog(
       "Catalog",
@@ -466,7 +466,7 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
       "client.return_gift_from_open_giftcard.clicked",
     );
   }, "onGiveGift");
-  onGiveGiftOpened = __name((e) => {
+  onGiveGiftOpened = __name((event) => {
     this.openGiftShop();
     this.presentWidgetHandler.container?.habboTracking?.trackEventLog(
       "Catalog",
@@ -485,27 +485,27 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
       this._catalog?.connection?.send(new GetExtendedProfileByNameMessageComposer(this._senderName ?? ""));
     }
   }
-  onSenderImageClick = __name((e) => {
+  onSenderImageClick = __name((event) => {
     this.getExtendedProfile();
   }, "onSenderImageClick");
-  onSenderNameClick = __name((e) => {
+  onSenderNameClick = __name((event) => {
     this.getExtendedProfile();
   }, "onSenderNameClick");
-  onOpenGift = __name((e) => {
+  onOpenGift = __name((event) => {
     this.sendOpen();
   }, "onOpenGift");
-  getAvatarFaceBitmap(e) {
+  getAvatarFaceBitmap(figure) {
     let avatarRenderManager_ = this.presentWidgetHandler.container?.avatarRenderManager_;
-    if (avatarRenderManager_ == null || e == null || e.length === 0) return null;
-    let avatarImage = avatarRenderManager_.createAvatarImage(e, AvatarScaleType.LARGE, null, this);
+    if (avatarRenderManager_ == null || figure == null || figure.length === 0) return null;
+    let avatarImage = avatarRenderManager_.createAvatarImage(figure, AvatarScaleType.LARGE, null, this);
     let croppedImage = avatarImage?.getCroppedImage(AvatarSetType.HEAD) ?? null;
     avatarImage?.dispose();
     return croppedImage;
   }
-  avatarImageReady(e) {
+  avatarImageReady(figure) {
     if (!(this._window == null || this._window.disposed)) {
-      if (e === this._senderFigure) {
-        this.updateGiftDialogAvatarImage(e);
+      if (figure === this._senderFigure) {
+        this.updateGiftDialogAvatarImage(figure);
       }
     }
   }
@@ -519,8 +519,8 @@ var PresentFurniWidget = class PresentFurniWidget extends RoomWidgetBase {
       }
     }
   }
-  updateGiftDialogAvatarImage(e) {
-    let avatarFaceBitmap = this.getAvatarFaceBitmap(e);
+  updateGiftDialogAvatarImage(figure) {
+    let avatarFaceBitmap = this.getAvatarFaceBitmap(figure);
     if (avatarFaceBitmap != null) {
       this.updateAvatarImageContainer(avatarFaceBitmap);
     }

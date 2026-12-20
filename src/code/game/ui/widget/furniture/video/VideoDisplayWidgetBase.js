@@ -4,24 +4,24 @@ var VideoDisplayWidgetBase = class extends RoomWidgetBase {
   }
   _window = null;
   _roomObject = null;
-  constructor(e, t, r, a) {
-    super(e, t, r, a);
+  constructor(handler, windowManager, assets, localizations) {
+    super(handler, windowManager, assets, localizations);
   }
   get mainWindow() {
     return this._window;
   }
-  showDisplayWindow(roomObject, t = null) {
+  showDisplayWindow(roomObject, message = null) {
     this._roomObject = roomObject;
     this.createWindow();
     if (this._window != null) {
-      this.showPlaybackUnsupported(t);
+      this.showPlaybackUnsupported(message);
       this._window.visible = true;
       this._window.center();
       this._window.activate();
     }
   }
-  hide(e) {
-    if (this._roomObject === e) {
+  hide(roomObject) {
+    if (this._roomObject === roomObject) {
       this._window?.dispose();
       this._window = null;
       this._roomObject = null;
@@ -44,48 +44,48 @@ var VideoDisplayWidgetBase = class extends RoomWidgetBase {
       }
     }
   }
-  showPlaybackUnsupported(e) {
+  showPlaybackUnsupported(message) {
     if (this._window == null) return;
     let childByName = this._window.findChildByName("video_wrapper");
     let childByName2 = this._window.findChildByName("no_videos_label");
     let childByName3 = this._window.findChildByName("video_id_editor");
-    let s = this._window.findChildByName("video_id");
-    let o = this._window.findChildByName("playlists");
-    let d = this._window.findChildByName("right_pane");
-    let c = this._window.findChildByName("playlist_prev");
-    let f = this._window.findChildByName("playlist_next");
+    let videoIdField = this._window.findChildByName("video_id");
+    let playlists = this._window.findChildByName("playlists");
+    let rightPane = this._window.findChildByName("right_pane");
+    let previousButton = this._window.findChildByName("playlist_prev");
+    let nextButton = this._window.findChildByName("playlist_next");
     if (childByName != null) {
       childByName.visible = false;
     }
     if (childByName2 != null) {
       childByName2.visible = true;
       childByName2.text =
-        e == null
+        message == null
           ? `${this.displayCaption} playback is not supported in this client yet.`
           : `${this.displayCaption} playback is not supported in this client yet.
-${e}`;
+${message}`;
     }
-    if (o != null) for (; o.numListItems > 0;) o.removeListItemAt(0)?.dispose();
-    c?.disable();
-    f?.disable();
-    if (d != null && this.assetName === "video_viewer_xml") {
-      d.visible = false;
+    if (playlists != null) for (; playlists.numListItems > 0;) playlists.removeListItemAt(0)?.dispose();
+    previousButton?.disable();
+    nextButton?.disable();
+    if (rightPane != null && this.assetName === "video_viewer_xml") {
+      rightPane.visible = false;
       let childByName = this._window.findChildByName("video_background");
       if (childByName != null) {
         childByName.width = this._window.width - 20;
       }
     }
     if (childByName3 != null) {
-      childByName3.visible = e != null;
+      childByName3.visible = message != null;
     }
-    if (s != null) {
-      s.caption = e ?? "";
-      s.disable();
+    if (videoIdField != null) {
+      videoIdField.caption = message ?? "";
+      videoIdField.disable();
     }
   }
-  windowProcedure = __name((e, t) => {
-    if (!(e.type !== WindowMouseEvent.CLICK || this._roomObject == null)) {
-      if (t.name === "header_button_close") {
+  windowProcedure = __name((windowMouseEvent, target) => {
+    if (!(windowMouseEvent.type !== WindowMouseEvent.CLICK || this._roomObject == null)) {
+      if (target.name === "header_button_close") {
         this.hide(this._roomObject);
       }
     }

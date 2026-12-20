@@ -13,7 +13,7 @@ var VariableFxPreviewBlockPreset = class VariableFxPreviewBlockPreset extends Wi
   _previewLabel;
   _zoomLabel;
   _randomizeButton;
-  setupPreset(previewPreset, t) {
+  setupPreset(previewPreset, onRandomize) {
     this._previewPreset = previewPreset;
     let textParam = new TextParam(TextParam.MODE_MULTILINE, true);
     textParam.textColor = this._presetWiredStyle.softTextColor;
@@ -25,9 +25,9 @@ var VariableFxPreviewBlockPreset = class VariableFxPreviewBlockPreset extends Wi
     this._randomizeButton = this._presetManager.createAssetButtonPreset(
       "variablefx_randomize",
       "${wiredfurni.params.variablefx.preview.randomize}",
-      t,
+      onRandomize,
     );
-    for (let s of this.childPresets) this._window.addChild(s.window);
+    for (let childPreset of this.childPresets) this._window.addChild(childPreset.window);
   }
   refreshZoomLabel() {
     this._zoomLabel.text = this.localizations.getLocalizationWithParams(
@@ -41,12 +41,12 @@ var VariableFxPreviewBlockPreset = class VariableFxPreviewBlockPreset extends Wi
       this._window.width - this._zoomLabel.window.width - VariableFxPreviewBlockPreset.ZOOM_RIGHT,
     );
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._window.width = e;
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._window.width = width;
     this._window.height = VariableFxPreviewBlockPreset.HEIGHT;
     this._previewPreset.resizeToWidth(this._previewPreset.staticWidth);
-    this._previewPreset.window.x = Math.max(0, ((e - this._previewPreset.staticWidth) / 2) | 0);
+    this._previewPreset.window.x = Math.max(0, ((width - this._previewPreset.staticWidth) / 2) | 0);
     this._previewPreset.window.y = Math.max(
       0,
       ((VariableFxPreviewBlockPreset.HEIGHT - this._previewPreset.window.height) / 2) | 0,
@@ -54,7 +54,7 @@ var VariableFxPreviewBlockPreset = class VariableFxPreviewBlockPreset extends Wi
     this._randomizeButton.resizeToWidth(this._randomizeButton.staticWidth);
     this._randomizeButton.window.x = Math.max(
       0,
-      e - this._randomizeButton.window.width - VariableFxPreviewBlockPreset.BUTTON_RIGHT,
+      width - this._randomizeButton.window.width - VariableFxPreviewBlockPreset.BUTTON_RIGHT,
     );
     this._randomizeButton.window.y = Math.max(
       0,

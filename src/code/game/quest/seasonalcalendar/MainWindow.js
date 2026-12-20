@@ -69,21 +69,21 @@ var MainWindow = class {
     let seasonalCampaignCodePrefix = this._questEngine?.getSeasonalCampaignCodePrefix() ?? "";
     return `${this._questEngine?.configuration?.getProperty("image.library.url") ?? ""}${seasonalCampaignCodePrefix}_quest_calendar/`;
   }
-  onQuests(e, t) {
-    if (!(!this.isVisible() && !t)) {
-      this._currentDay = this.resolveCurrentDay(e);
-      this._calendar?.onQuests(e);
+  onQuests(quests, show) {
+    if (!(!this.isVisible() && !show)) {
+      this._currentDay = this.resolveCurrentDay(quests);
+      this._calendar?.onQuests(quests);
       this.refresh();
-      if (t && this._window != null) {
+      if (show && this._window != null) {
         this._window.visible = true;
         this._window.activate();
       }
     }
   }
-  onActivityPoints(e, t) {
-    this._catalogPromo?.onActivityPoints(e, t);
+  onActivityPoints(activityPointType, amount) {
+    this._catalogPromo?.onActivityPoints(activityPointType, amount);
   }
-  update(e) {
+  update(deltaMs) {
     if (
       this._questEngine?.configuration != null &&
       this._questEngine.isFirstLoginOfDay &&
@@ -100,22 +100,22 @@ var MainWindow = class {
   get catalogPromo() {
     return this._catalogPromo;
   }
-  onSeasonalQuests = __name((e) => {
-    this.onQuests(e.quests, true);
+  onSeasonalQuests = __name((event) => {
+    this.onQuests(event.quests, true);
   }, "onSeasonalQuests");
-  onSeasonalQuestCompleted = __name((e) => {
+  onSeasonalQuestCompleted = __name((event) => {
     (
-      this._questEngine?.questController.getTracker(e.questData.campaignChainCode) ?? null
+      this._questEngine?.questController.getTracker(event.questData.campaignChainCode) ?? null
     )?.forceWindowCloseAfterAnimationsFinished();
     this._questEngine?.requestSeasonalQuests();
   }, "onSeasonalQuestCompleted");
-  resolveCurrentDay(e) {
-    let t = 0;
-    for (let r of e)
-      if (this._questEngine?.isSeasonalQuest(r)) {
-        t = Math.max(t, r.sortOrder);
+  resolveCurrentDay(quests) {
+    let currentDay = 0;
+    for (let quest of quests)
+      if (this._questEngine?.isSeasonalQuest(quest)) {
+        currentDay = Math.max(currentDay, quest.sortOrder);
       }
-    return t;
+    return currentDay;
   }
   refresh() {
     this.prepareWindow();
@@ -129,8 +129,9 @@ var MainWindow = class {
       ((this._window = this._questEngine?.getXmlWindow("SeasonalCalendar")), this._window == null)
     )
       return;
-    let e = `quests.${this._questEngine?.getSeasonalCampaignCodePrefix() ?? ""}.title`;
-    this._window.caption = this._questEngine?.localization.getLocalizationWithParams(e, e) ?? e;
+    let captionKey = `quests.${this._questEngine?.getSeasonalCampaignCodePrefix() ?? ""}.title`;
+    this._window.caption =
+      this._questEngine?.localization.getLocalizationWithParams(captionKey, captionKey) ?? captionKey;
     if (this._window.findChildByTag("close")) {
       this._window.findChildByTag("close").procedure = this.onWindowClose;
     }
@@ -139,8 +140,8 @@ var MainWindow = class {
     this._rareTeaser?.prepare(this._window);
     this._window.center();
   }
-  onWindowClose = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onWindowClose = __name((event, window) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.close();
     }
   }, "onWindowClose");

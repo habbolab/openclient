@@ -11,13 +11,15 @@ var AvatarAssetDownloadLibrary = class AvatarAssetDownloadLibrary extends EventD
   _downloadUrl;
   _assets;
   _isMandatory = false;
-  constructor(e, t, r, assets, s) {
+  constructor(libraryName, revision, downloadUrlBase, assets, downloadUrlTemplate) {
     super();
     this._state = AvatarAssetDownloadLibrary.STATE_IDLE;
     this._assets = assets;
-    this._libraryName = String(e);
-    this._revision = String(t);
-    this._downloadUrl = `${r}${s}`.replace("%libname%", this._libraryName).replace("%revision%", this._revision);
+    this._libraryName = String(libraryName);
+    this._revision = String(revision);
+    this._downloadUrl = `${downloadUrlBase}${downloadUrlTemplate}`
+      .replace("%libname%", this._libraryName)
+      .replace("%revision%", this._revision);
     if (this._assets.getAssetLibraryByUrl(`${this._libraryName}.swf`) != null) {
       this._state = AvatarAssetDownloadLibrary.STATE_READY;
     }
@@ -34,21 +36,21 @@ var AvatarAssetDownloadLibrary = class AvatarAssetDownloadLibrary extends EventD
     libraryLoader.addEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_ERROR, this.onLoaderError);
     libraryLoader.load(urlRequest);
   }
-  onLoaderError = __name((e) => {
+  onLoaderError = __name((event) => {
     this._state = AvatarAssetDownloadLibrary.STATE_READY;
-    let target = e.target;
+    let target = event.target;
     target?.removeEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_COMPLETE, this.onLoaderComplete);
     target?.removeEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_ERROR, this.onLoaderError);
-    let r = e;
+    let errorEvent = event;
     Core.error(
-      `Could not load avatar asset library ${this._libraryName} from URL ${this._downloadUrl} HTTP status ${r.status} bytes loaded ${r.bytesLoaded}/${r.bytesTotal}`,
+      `Could not load avatar asset library ${this._libraryName} from URL ${this._downloadUrl} HTTP status ${errorEvent.status} bytes loaded ${errorEvent.bytesLoaded}/${errorEvent.bytesTotal}`,
       false,
       Core.ERROR_CATEGORY_DOWNLOAD_LIBRARY,
     );
     this.dispatchEvent(new FlashEvent(FlashEvent.COMPLETE));
   }, "onLoaderError");
-  onLoaderComplete = __name((e) => {
-    let target = e.target;
+  onLoaderComplete = __name((event) => {
+    let target = event.target;
     target?.removeEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_COMPLETE, this.onLoaderComplete);
     target?.removeEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_ERROR, this.onLoaderError);
     this._state = AvatarAssetDownloadLibrary.STATE_READY;

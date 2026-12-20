@@ -1,12 +1,12 @@
 var LocalizationDefinition = class {
-  constructor(e, name, url) {
+  constructor(id, name, url) {
     this._name = name;
     this._url = url;
-    let [a = "", s = ""] = e.split("_");
-    let [o = "", d = ""] = s.split(".");
-    this._languageCode = a;
-    this._countryCode = o;
-    this._encoding = d;
+    let [languageCode = "", countryAndEncoding = ""] = id.split("_");
+    let [countryCode = "", encoding = ""] = countryAndEncoding.split(".");
+    this._languageCode = languageCode;
+    this._countryCode = countryCode;
+    this._encoding = encoding;
   }
   static {
     __name(this, "LocalizationDefinition");

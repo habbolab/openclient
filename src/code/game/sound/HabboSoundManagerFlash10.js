@@ -26,8 +26,8 @@ var HabboSoundManagerFlash10 = class HabboSoundManagerFlash10 extends Component 
   get _r9d1c425126fae4() {
     return this._rdc9f11e338ebd1;
   }
-  set _r9d1c425126fae4(e) {
-    this.updateVolumeSetting(this._genericVolume, this._furniVolume, this._traxVolume, e);
+  set _r9d1c425126fae4(volume) {
+    this.updateVolumeSetting(this._genericVolume, this._furniVolume, this._traxVolume, volume);
     this.storeVolumeSetting();
   }
   _rb49c2a1e344029(e) {
@@ -36,38 +36,38 @@ var HabboSoundManagerFlash10 = class HabboSoundManagerFlash10 extends Component 
   get genericVolume() {
     return this._genericVolume;
   }
-  set genericVolume(e) {
-    this.updateVolumeSetting(e, this._furniVolume, this._traxVolume);
+  set genericVolume(volume) {
+    this.updateVolumeSetting(volume, this._furniVolume, this._traxVolume);
     this.storeVolumeSetting();
   }
   get traxVolume() {
     return this._traxVolume;
   }
-  set traxVolume(e) {
-    this.updateVolumeSetting(this._genericVolume, this._furniVolume, e);
+  set traxVolume(volume) {
+    this.updateVolumeSetting(this._genericVolume, this._furniVolume, volume);
     this.storeVolumeSetting();
   }
   get furniVolume() {
     return this._furniVolume;
   }
-  set furniVolume(e) {
-    this.updateVolumeSetting(this._genericVolume, e, this._traxVolume);
+  set furniVolume(volume) {
+    this.updateVolumeSetting(this._genericVolume, volume, this._traxVolume);
     this.storeVolumeSetting();
   }
   get loadingSongId() {
     return this._loadingSongId;
   }
-  constructor(e, t = 0, assetLibraryCollection = null, a = true) {
-    super(e, t, assetLibraryCollection);
-    if (a) {
-      this.queueInterface(new IIDHabboCommunicationManager(), (...s) => {
-        this.onCommunicationManagerReady(s[0], s[1]);
+  constructor(context, flags = 0, assetLibraryCollection = null, queueInterfaces = true) {
+    super(context, flags, assetLibraryCollection);
+    if (queueInterfaces) {
+      this.queueInterface(new IIDHabboCommunicationManager(), (...args) => {
+        this.onCommunicationManagerReady(args[0], args[1]);
       });
-      this.queueInterface(new IIDRoomEngine(), (...s) => {
-        this.onRoomEngineReady(s[0], s[1]);
+      this.queueInterface(new IIDRoomEngine(), (...args) => {
+        this.onRoomEngineReady(args[0], args[1]);
       });
-      this.queueInterface(new IIDHabboNotifications(), (...s) => {
-        this.onNotificationsReady(s[0], s[1]);
+      this.queueInterface(new IIDHabboNotifications(), (...args) => {
+        this.onNotificationsReady(args[0], args[1]);
       });
     }
     this.events.addEventListener?.(TraxSongLoadEvent.TRAX_LOAD_COMPLETE, this.onTraxLoadComplete);
@@ -107,69 +107,69 @@ var HabboSoundManagerFlash10 = class HabboSoundManagerFlash10 extends Component 
     }
     super.dispose();
   }
-  playSound(e, t = 0) {
+  playSound(soundId, loopCount = 0) {
     let timer = getTimer();
-    let value = this._lastPlayTimes.getValue(e);
+    let value = this._lastPlayTimes.getValue(soundId);
     if (value != null && timer - value <= 200) return;
-    let s = this._genericSamples.getValue(e);
-    if (s == null) {
-      let soundBySoundId = this.getSoundBySoundId(e);
+    let sound = this._genericSamples.getValue(soundId);
+    if (sound == null) {
+      let soundBySoundId = this.getSoundBySoundId(soundId);
       if (soundBySoundId != null) {
-        s = new HabboSoundBase(soundBySoundId, t);
-        this._genericSamples.add(e, s);
+        sound = new HabboSoundBase(soundBySoundId, loopCount);
+        this._genericSamples.add(soundId, sound);
       }
     }
-    if (s != null) {
-      s.volume = this._genericVolume;
-      this._lastPlayTimes.remove(e);
-      this._lastPlayTimes.add(e, timer);
-      s.play();
+    if (sound != null) {
+      sound.volume = this._genericVolume;
+      this._lastPlayTimes.remove(soundId);
+      this._lastPlayTimes.add(soundId, timer);
+      sound.play();
     }
   }
-  playSoundAtPitch(e, t) {
-    let soundBySoundId = this.getSoundBySoundId(e);
+  playSoundAtPitch(soundId, pitch) {
+    let soundBySoundId = this.getSoundBySoundId(soundId);
     if (soundBySoundId == null) return null;
-    let habboSoundWithPitch = new HabboSoundWithPitch(soundBySoundId, t);
+    let habboSoundWithPitch = new HabboSoundWithPitch(soundBySoundId, pitch);
     habboSoundWithPitch.volume = this._genericVolume;
     habboSoundWithPitch.play();
     return habboSoundWithPitch;
   }
-  stopSound(e) {
-    this._genericSamples.getValue(e)?.stop();
+  stopSound(soundId) {
+    this._genericSamples.getValue(soundId)?.stop();
   }
   onSampleLoadError = __name(() => {
     this._loadingSongId = -1;
     this._loadingTraxSequencer = null;
   }, "onSampleLoadError");
-  getSoundBySoundId(e) {
-    let t = "";
-    switch (e) {
+  getSoundBySoundId(soundId) {
+    let assetName = "";
+    switch (soundId) {
       case HabboSoundTypesEnum.SOUND_CALL_FOR_HELP:
-        t = "sound_call_for_help";
+        assetName = "sound_call_for_help";
         break;
       case HabboSoundTypesEnum.SOUND_GUIDE_INVITATION:
-        t = "sound_guide_received_invitation";
+        assetName = "sound_guide_received_invitation";
         break;
       case HabboSoundTypesEnum.SOUND_GUIDE_REQUEST:
-        t = "sound_guide_help_requested";
+        assetName = "sound_guide_help_requested";
         break;
       case HabboSoundTypesEnum.SOUND_MESSAGE_RECEIVED:
-        t = "sound_console_new_message";
+        assetName = "sound_console_new_message";
         break;
       case HabboSoundTypesEnum.SOUND_MESSAGE_SENT:
-        t = "sound_console_message_sent";
+        assetName = "sound_console_message_sent";
         break;
       case HabboSoundTypesEnum.SOUND_DUCKET_BALANCE:
-        t = "sound_catalogue_duckets";
+        assetName = "sound_catalogue_duckets";
         break;
       case HabboSoundTypesEnum.SOUND_CREDIT_BALANCE:
-        t = "sound_catalogue_cash";
+        assetName = "sound_catalogue_cash";
         break;
       case HabboSoundTypesEnum.SOUND_RESPECT:
-        t = "sound_respect_received";
+        assetName = "sound_respect_received";
         break;
       case HabboSoundTypesEnum.CAMERA_SHUTTER:
-        t = "sound_camera_shutter";
+        assetName = "sound_camera_shutter";
         break;
       case HabboSoundTypesEnum.GAMES_SW_GET_SNOWBALL:
       case HabboSoundTypesEnum.GAMES_SW_HIT1:
@@ -183,60 +183,60 @@ var HabboSoundManagerFlash10 = class HabboSoundManagerFlash10 extends Component 
       case HabboSoundTypesEnum.GAMES_IG_WINNING:
       case HabboSoundTypesEnum.GAMES_IG_LOSING:
       case HabboSoundTypesEnum.FURNITURE_SOUND_CUCKOO_CLOCK:
-        t = e;
+        assetName = soundId;
         break;
       default:
         return null;
     }
-    return this.getSoundByAssetName(t);
+    return this.getSoundByAssetName(assetName);
   }
-  getSoundByAssetName(e) {
-    return this.assets.getAssetByName(e)?.content ?? null;
+  getSoundByAssetName(assetName) {
+    return this.assets.getAssetByName(assetName)?.content ?? null;
   }
-  loadTraxSong(loadingSongId, t) {
-    if (this._loadingTraxSequencer != null) return this.addTraxSongForDownload(loadingSongId, t);
-    let traxInstance = this.createTraxInstance(loadingSongId, t);
+  loadTraxSong(loadingSongId, songData) {
+    if (this._loadingTraxSequencer != null) return this.addTraxSongForDownload(loadingSongId, songData);
+    let traxInstance = this.createTraxInstance(loadingSongId, songData);
     if (!traxInstance.ready) {
       this._loadingTraxSequencer = traxInstance;
       this._loadingSongId = loadingSongId;
     }
     return traxInstance;
   }
-  addTraxSongForDownload(e, t) {
-    let traxInstance = this.createTraxInstance(e, t, false);
+  addTraxSongForDownload(songId, songData) {
+    let traxInstance = this.createTraxInstance(songId, songData, false);
     if (!traxInstance.ready) {
-      this._traxSongsToDownload.add(e, traxInstance);
+      this._traxSongsToDownload.add(songId, traxInstance);
     }
     return traxInstance;
   }
-  createTraxInstance(e, t, r = true) {
-    let traxData = new TraxData(t);
+  createTraxInstance(songId, songData, loadMissingSamples = true) {
+    let traxData = new TraxData(songData);
     let traxSequencer = new TraxSequencer(
-      e,
+      songId,
       traxData,
       this._traxSampleManager?.traxSamples ?? new HabboMap(),
       this.events,
     );
     traxSequencer.volume = this._genericVolume;
-    this.validateSampleAvailability(traxSequencer, r);
+    this.validateSampleAvailability(traxSequencer, loadMissingSamples);
     return traxSequencer;
   }
-  validateSampleAvailability(traxSequencer, t) {
+  validateSampleAvailability(traxSequencer, loadMissingSamples) {
     let sampleIds = traxSequencer.traxData.getSampleIds();
-    let a = false;
-    for (let s of sampleIds)
-      if (this._traxSampleManager?.traxSamples.getValue(s) == null) {
-        if (t) {
-          this._traxSampleManager?.loadSample(s);
+    let missingSamples = false;
+    for (let sampleId of sampleIds)
+      if (this._traxSampleManager?.traxSamples.getValue(sampleId) == null) {
+        if (loadMissingSamples) {
+          this._traxSampleManager?.loadSample(sampleId);
         }
-        a = true;
+        missingSamples = true;
       }
-    traxSequencer.ready = !a;
+    traxSequencer.ready = !missingSamples;
   }
   notifyPlayedSong(e, t) {
     this._notifications?.addSongPlayingNotification(e, t);
   }
-  onCommunicationManagerReady = __name((e = null, communication = null) => {
+  onCommunicationManagerReady = __name((iid = null, communication = null) => {
     if (communication != null) {
       this._communication = communication;
       let connection = this._communication.connection;
@@ -246,13 +246,13 @@ var HabboSoundManagerFlash10 = class HabboSoundManagerFlash10 extends Component 
       }
     }
   }, "onCommunicationManagerReady");
-  onRoomEngineReady = __name((e = null, roomEngine = null) => {
+  onRoomEngineReady = __name((iid = null, roomEngine = null) => {
     if (roomEngine != null) {
       this._roomEngine = roomEngine;
       this.init();
     }
   }, "onRoomEngineReady");
-  onNotificationsReady = __name((e = null, notifications = null) => {
+  onNotificationsReady = __name((iid = null, notifications = null) => {
     if (notifications != null) {
       this._notifications = notifications;
     }
@@ -263,9 +263,9 @@ var HabboSoundManagerFlash10 = class HabboSoundManagerFlash10 extends Component 
       this.init();
     }
   }
-  static wrapMessageListener(e) {
-    return (...t) => {
-      e(t[0]);
+  static wrapMessageListener(listener) {
+    return (...args) => {
+      listener(args[0]);
     };
   }
   init() {
@@ -291,11 +291,11 @@ var HabboSoundManagerFlash10 = class HabboSoundManagerFlash10 extends Component 
   setMusicController(musicController) {
     this._musicController = musicController;
   }
-  onTraxLoadComplete = __name((e) => {
-    let t = e;
+  onTraxLoadComplete = __name((event) => {
+    let traxLoadEvent = event;
     if (this._loadingTraxSequencer != null) {
       this._loadingTraxSequencer.ready = true;
-      this._musicController?.onSongLoaded(t.id);
+      this._musicController?.onSongLoaded(traxLoadEvent.id);
       this._loadingTraxSequencer = null;
       this._loadingSongId = -1;
     }
@@ -331,47 +331,47 @@ var HabboSoundManagerFlash10 = class HabboSoundManagerFlash10 extends Component 
       this._furniSamplePlaybackManager?.updateVolume(furniVolume);
     }
   }
-  onSoundSettingsEvent = __name((e) => {
-    let t = e;
-    let r = ClassUtils.getParserAs(t, AccountPreferencesParser);
-    if (r == null) return;
-    let a = r.uiVolume;
-    if (a === 1) {
-      a = 100;
+  onSoundSettingsEvent = __name((event) => {
+    let messageEvent = event;
+    let parser = ClassUtils.getParserAs(messageEvent, AccountPreferencesParser);
+    if (parser == null) return;
+    let uiVolume = parser.uiVolume;
+    if (uiVolume === 1) {
+      uiVolume = 100;
     }
     this.updateVolumeSetting(
-      a / 100,
-      r.furniVolume / 100,
-      r.traxVolume / 100,
-      r._r9d1c425126fae4 < 0 ? -1 : r._r9d1c425126fae4 / 100,
+      uiVolume / 100,
+      parser.furniVolume / 100,
+      parser.traxVolume / 100,
+      parser._r9d1c425126fae4 < 0 ? -1 : parser._r9d1c425126fae4 / 100,
     );
   }, "onSoundSettingsEvent");
   loadNextSong() {
     if (this._loadingTraxSequencer == null && this._traxSongsToDownload.length > 0) {
       let key = this._traxSongsToDownload.getKey(0) ?? -1;
-      let t = this._traxSongsToDownload.remove(key);
-      if (t != null && !t.disposed) {
-        this.validateSampleAvailability(t, true);
-        if (t.ready) {
+      let traxSequencer = this._traxSongsToDownload.remove(key);
+      if (traxSequencer != null && !traxSequencer.disposed) {
+        this.validateSampleAvailability(traxSequencer, true);
+        if (traxSequencer.ready) {
           this.events.dispatchEvent?.(new TraxSongLoadEvent(TraxSongLoadEvent.TRAX_LOAD_COMPLETE, key));
         } else {
-          this._loadingTraxSequencer = t;
+          this._loadingTraxSequencer = traxSequencer;
           this._loadingSongId = key;
         }
       }
     }
   }
-  onRoomEngineObjectPlaySound = __name((e) => {
-    let t = e;
-    if (e.type === RoomEngineObjectPlaySoundEvent.PLAY_SOUND) {
-      this.playSound(t.soundId);
+  onRoomEngineObjectPlaySound = __name((event) => {
+    let playSoundEvent = event;
+    if (event.type === RoomEngineObjectPlaySoundEvent.PLAY_SOUND) {
+      this.playSound(playSoundEvent.soundId);
     }
-    if (e.type === RoomEngineObjectPlaySoundEvent.PLAY_SOUND_AT_PITCH) {
-      this.playSoundAtPitch(t.soundId, t.pitch)?.disposeWhenComplete();
+    if (event.type === RoomEngineObjectPlaySoundEvent.PLAY_SOUND_AT_PITCH) {
+      this.playSoundAtPitch(playSoundEvent.soundId, playSoundEvent.pitch)?.disposeWhenComplete();
     }
   }, "onRoomEngineObjectPlaySound");
-  update(e) {
-    this._traxSampleManager?.update(e);
+  update(deltaTime) {
+    this._traxSampleManager?.update(deltaTime);
     this._r19899934b9bf68?.update();
     this.loadNextSong();
   }
@@ -379,7 +379,7 @@ var HabboSoundManagerFlash10 = class HabboSoundManagerFlash10 extends Component 
     this._muted = muted;
     this.updateVolumeSetting(this._genericVolume, this._furniVolume, this._traxVolume);
   }
-  previewVolume(e, t, r, a = -1) {
-    this.updateVolumeSetting(e, t, r, a);
+  previewVolume(genericVolume, furniVolume, traxVolume, a = -1) {
+    this.updateVolumeSetting(genericVolume, furniVolume, traxVolume, a);
   }
 };

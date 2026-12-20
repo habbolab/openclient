@@ -28,8 +28,8 @@ var PlaneDrawingData = class {
   addAssetColumn(assetNameColumn) {
     this._assetNameColumns.push(assetNameColumn);
   }
-  set z(e) {
-    this._z = e;
+  set z(z) {
+    this._z = z;
   }
   get z() {
     return this._z;

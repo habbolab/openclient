@@ -1,6 +1,6 @@
 var TotalPriceWidget = class TotalPriceWidget extends CatalogWidget {
-  constructor(t, catalog) {
-    super(t);
+  constructor(widgetWindow, catalog) {
+    super(widgetWindow);
     this._catalog = catalog;
   }
   static {
@@ -43,18 +43,18 @@ var TotalPriceWidget = class TotalPriceWidget extends CatalogWidget {
         true)
       : false;
   }
-  onSpinnerValueChangedEvent = __name((t) => {
-    this._quantity = t.value;
+  onSpinnerValueChangedEvent = __name((event) => {
+    this._quantity = event.value;
     this.updateCurrencyIndicators();
   }, "onSpinnerValueChangedEvent");
-  onSelectProductEvent = __name((t) => {
+  onSelectProductEvent = __name((event) => {
     if (this.window != null) {
-      this.window.visible = t.offer.bundlePurchaseAllowed;
+      this.window.visible = event.offer.bundlePurchaseAllowed;
     }
-    this._offerPriceInCredits = t.offer.priceInCredits;
-    this._offerPriceInActivityPoints = t.offer.priceInActivityPoints;
-    this._offerPriceInSilver = t.offer.priceInSilver;
-    this._offerActivityPointType = t.offer.activityPointType;
+    this._offerPriceInCredits = event.offer.priceInCredits;
+    this._offerPriceInActivityPoints = event.offer.priceInActivityPoints;
+    this._offerPriceInSilver = event.offer.priceInSilver;
+    this._offerActivityPointType = event.offer.activityPointType;
     this._quantity = 1;
     this.clear();
     this.createCurrencyIndicators();
@@ -83,37 +83,37 @@ var TotalPriceWidget = class TotalPriceWidget extends CatalogWidget {
   }
   updateCurrencyIndicators() {
     if (this._catalog == null) return;
-    let t = this._quantity * this._offerPriceInCredits;
-    let r = this._quantity * this._offerPriceInActivityPoints;
-    let a = this._quantity * this._offerPriceInSilver;
-    let s = this._catalog.bundleDiscountEnabled
+    let totalCredits = this._quantity * this._offerPriceInCredits;
+    let totalActivityPoints = this._quantity * this._offerPriceInActivityPoints;
+    let totalSilver = this._quantity * this._offerPriceInSilver;
+    let discountedCredits = this._catalog.bundleDiscountEnabled
       ? this._catalog.utils.calculateBundlePrice(true, this._offerPriceInCredits, this._quantity)
-      : t;
-    let o = this._catalog.bundleDiscountEnabled
+      : totalCredits;
+    let discountedActivityPoints = this._catalog.bundleDiscountEnabled
       ? this._catalog.utils.calculateBundlePrice(true, this._offerPriceInActivityPoints, this._quantity)
-      : r;
-    let d = this._catalog.bundleDiscountEnabled
+      : totalActivityPoints;
+    let discountedSilver = this._catalog.bundleDiscountEnabled
       ? this._catalog.utils.calculateBundlePrice(true, this._offerPriceInSilver, this._quantity)
-      : a;
+      : totalSilver;
     if (this._amountTextLeft != null) {
-      this._amountTextLeft.caption = String(this._catalog.bundleDiscountEnabled ? s : t);
+      this._amountTextLeft.caption = String(this._catalog.bundleDiscountEnabled ? discountedCredits : totalCredits);
     }
     if (this._amountTextRight != null) {
       this._amountTextRight.caption = String(
         this._offerPriceInSilver > 0
           ? this._catalog.bundleDiscountEnabled
-            ? d
-            : a
+            ? discountedSilver
+            : totalSilver
           : this._catalog.bundleDiscountEnabled
-            ? o
-            : r,
+            ? discountedActivityPoints
+            : totalActivityPoints,
       );
     }
     if (this._totalLeft != null) {
-      this._totalLeft.visible = t !== s;
+      this._totalLeft.visible = totalCredits !== discountedCredits;
       let childByName = this._totalLeft.findChildByName("text");
       if (childByName) {
-        childByName.caption = this._totalLeft.visible ? String(t) : "0";
+        childByName.caption = this._totalLeft.visible ? String(totalCredits) : "0";
       }
       let childByName2 = this._totalLeft.findChildByName("strike");
       if (childByName2 != null && childByName != null) {
@@ -121,12 +121,12 @@ var TotalPriceWidget = class TotalPriceWidget extends CatalogWidget {
       }
     }
     if (this._totalRight != null) {
-      let c = this._offerPriceInSilver > 0 ? a : r;
-      let f = this._offerPriceInSilver > 0 ? d : o;
-      this._totalRight.visible = c !== f;
+      let rightTotal = this._offerPriceInSilver > 0 ? totalSilver : totalActivityPoints;
+      let rightDiscountedTotal = this._offerPriceInSilver > 0 ? discountedSilver : discountedActivityPoints;
+      this._totalRight.visible = rightTotal !== rightDiscountedTotal;
       let childByName = this._totalRight.findChildByName("text");
       if (childByName) {
-        childByName.caption = this._totalRight.visible ? String(c) : "0";
+        childByName.caption = this._totalRight.visible ? String(rightTotal) : "0";
       }
       let childByName2 = this._totalRight.findChildByName("strike");
       if (childByName2 != null && childByName != null) {
@@ -137,7 +137,7 @@ var TotalPriceWidget = class TotalPriceWidget extends CatalogWidget {
   createCurrencyIndicators() {
     if (this._window == null || this._catalog == null) return;
     if (this._offerPriceInCredits > 0) {
-      let r;
+      let currencyIndicator;
       if (this._offerPriceInActivityPoints > 0 || this._offerPriceInSilver > 0) {
         this._amountTextLeft = this._window.findChildByName(TotalPriceWidget.ELEMENT_AMOUNT_TEXT_LEFT);
         if (this._amountTextLeft) {
@@ -147,9 +147,9 @@ var TotalPriceWidget = class TotalPriceWidget extends CatalogWidget {
         if (this._totalLeft) {
           this._totalLeft.visible = false;
         }
-        r = this._window.findChildByName(TotalPriceWidget.ELEMENT_CURRENCY_INDICATOR_BITMAP_LEFT);
-        if (r) {
-          r.visible = true;
+        currencyIndicator = this._window.findChildByName(TotalPriceWidget.ELEMENT_CURRENCY_INDICATOR_BITMAP_LEFT);
+        if (currencyIndicator) {
+          currencyIndicator.visible = true;
         }
         if (this._window.findChildByName(TotalPriceWidget.ELEMENT_PLUS)) {
           this._window.findChildByName(TotalPriceWidget.ELEMENT_PLUS).visible = true;
@@ -160,20 +160,20 @@ var TotalPriceWidget = class TotalPriceWidget extends CatalogWidget {
         if (this._totalLeft) {
           this._totalLeft.visible = false;
         }
-        r = this._window.findChildByName(TotalPriceWidget.ELEMENT_CURRENCY_INDICATOR_BITMAP_RIGHT);
+        currencyIndicator = this._window.findChildByName(TotalPriceWidget.ELEMENT_CURRENCY_INDICATOR_BITMAP_RIGHT);
       }
-      if (r != null) {
+      if (currencyIndicator != null) {
         if (this.page?.acceptSeasonCurrencyAsCredits) {
-          r.style = ActivityPointTypeEnum.getIconStyleFor(
+          currencyIndicator.style = ActivityPointTypeEnum.getIconStyleFor(
             this._catalog.getSeasonalCurrencyActivityPointType(),
             this._catalog,
             true,
             true,
           );
-          r.width = 53;
+          currencyIndicator.width = 53;
         } else {
-          r.style = ActivityPointTypeEnum.getIconStyleFor(-1, this._catalog, true);
-          r.width = 22;
+          currencyIndicator.style = ActivityPointTypeEnum.getIconStyleFor(-1, this._catalog, true);
+          currencyIndicator.width = 22;
         }
       }
     }

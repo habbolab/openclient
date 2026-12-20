@@ -32,80 +32,81 @@ var FurnitureLabelWidget = class extends RoomWidgetBase {
   get mainWindow() {
     return this._widgetRoot;
   }
-  toggleLabel(e, r) {
-    let labelData = this.getLabelData(e, r);
+  toggleLabel(roomId, furnitureId) {
+    let labelData = this.getLabelData(roomId, furnitureId);
     if (!this.canView(labelData)) {
-      this.removeLabel(r);
+      this.removeLabel(furnitureId);
       return;
     }
-    let i = this._labelViews.getValue(r) ?? null;
-    if (i != null && i.isOpen) {
-      i.setOpen(false);
+    let labelView = this._labelViews.getValue(furnitureId) ?? null;
+    if (labelView != null && labelView.isOpen) {
+      labelView.setOpen(false);
       return;
     }
-    if (i == null) {
-      i = this.createView(e, r);
-      i.applyData(labelData, this._labelHandler.canModify);
+    if (labelView == null) {
+      labelView = this.createView(roomId, furnitureId);
+      labelView.applyData(labelData, this._labelHandler.canModify);
     }
-    i.setOpen(true);
+    labelView.setOpen(true);
   }
-  hoverLabel(e, r, t) {
-    let i = this._labelViews.getValue(r) ?? null;
-    if (!t) {
-      i?.setHovered(false);
+  hoverLabel(roomId, furnitureId, isHovered) {
+    let labelView = this._labelViews.getValue(furnitureId) ?? null;
+    if (!isHovered) {
+      labelView?.setHovered(false);
       return;
     }
-    let labelData = this.getLabelData(e, r);
+    let labelData = this.getLabelData(roomId, furnitureId);
     if (!this.canView(labelData)) {
-      this.removeLabel(r);
+      this.removeLabel(furnitureId);
       return;
     }
-    if (i == null) {
-      i = this.createView(e, r);
-      i.applyData(labelData, this._labelHandler.canModify);
+    if (labelView == null) {
+      labelView = this.createView(roomId, furnitureId);
+      labelView.applyData(labelData, this._labelHandler.canModify);
     }
-    i.setHovered(true);
+    labelView.setHovered(true);
   }
-  refreshLabel(e, r) {
-    let labelData = this.getLabelData(e, r);
+  refreshLabel(roomId, furnitureId) {
+    let labelData = this.getLabelData(roomId, furnitureId);
     if (!this.canView(labelData)) {
-      this.removeLabel(r);
+      this.removeLabel(furnitureId);
       return;
     }
-    let i = this._labelViews.getValue(r) ?? null;
-    if (i == null) {
+    let labelView = this._labelViews.getValue(furnitureId) ?? null;
+    if (labelView == null) {
       if (!labelData.alwaysOpen) return;
-      i = this.createView(e, r);
+      labelView = this.createView(roomId, furnitureId);
     }
-    i.applyData(labelData, this._labelHandler.canModify);
+    labelView.applyData(labelData, this._labelHandler.canModify);
   }
-  removeLabel(e) {
-    this._labelViews.remove(e)?.dispose();
+  removeLabel(furnitureId) {
+    this._labelViews.remove(furnitureId)?.dispose();
   }
-  permissionsChanged(e, r) {
-    if (!r) {
+  permissionsChanged(canRead, canModify) {
+    if (!canModify) {
       this._labelSettingsView?.close();
     }
-    for (let t of this._labelViews.getKeys()) {
-      let value = this._labelViews.getValue(t);
-      let labelData = this.getLabelData(value.roomId, t);
+    for (let furnitureId of this._labelViews.getKeys()) {
+      let value = this._labelViews.getValue(furnitureId);
+      let labelData = this.getLabelData(value.roomId, furnitureId);
       if (this.canView(labelData)) {
-        value.applyData(labelData, r);
+        value.applyData(labelData, canModify);
       } else {
-        this.removeLabel(t);
+        this.removeLabel(furnitureId);
       }
     }
   }
   updatePositions() {
-    for (let e of this._labelViews.getValues())
-      if (e.needsPositionUpdate) {
+    for (let labelView of this._labelViews.getValues())
+      if (labelView.needsPositionUpdate) {
         let container = this._labelHandler.container;
-        e.updatePosition(container.roomEngine, container.getFirstCanvasId(), container.getRoomViewRect());
+        labelView.updatePosition(container.roomEngine, container.getFirstCanvasId(), container.getRoomViewRect());
       }
   }
   registerUpdateEvents(eventDispatcher) {
     if (eventDispatcher != null) {
-      for (let r of this.roomObjectUpdateEventTypes) eventDispatcher.addEventListener(r, this.onRoomObjectUpdate);
+      for (let eventType of this.roomObjectUpdateEventTypes)
+        eventDispatcher.addEventListener(eventType, this.onRoomObjectUpdate);
       eventDispatcher.addEventListener(
         RoomWidgetFurnitureLabelUpdateEvent.FURNITURE_LABEL_UPDATED,
         this.onFurnitureLabelUpdate,
@@ -119,7 +120,8 @@ var FurnitureLabelWidget = class extends RoomWidgetBase {
   }
   unregisterUpdateEvents(eventDispatcher) {
     if (eventDispatcher != null) {
-      for (let r of this.roomObjectUpdateEventTypes) eventDispatcher.removeEventListener(r, this.onRoomObjectUpdate);
+      for (let eventType of this.roomObjectUpdateEventTypes)
+        eventDispatcher.removeEventListener(eventType, this.onRoomObjectUpdate);
       eventDispatcher.removeEventListener(
         RoomWidgetFurnitureLabelUpdateEvent.FURNITURE_LABEL_UPDATED,
         this.onFurnitureLabelUpdate,
@@ -139,45 +141,45 @@ var FurnitureLabelWidget = class extends RoomWidgetBase {
       RoomWidgetRoomObjectUpdateEvent.FURNI_REMOVED,
     ];
   }
-  onRoomObjectUpdate = __name((e) => {
-    if (e.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE)
-      switch (e.type) {
+  onRoomObjectUpdate = __name((event) => {
+    if (event.category === RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE)
+      switch (event.type) {
         case RoomWidgetRoomObjectUpdateEvent.OBJECT_SELECTED:
-          if (!e.modifierKey) {
-            this.toggleLabel(e.roomId, e.id);
+          if (!event.modifierKey) {
+            this.toggleLabel(event.roomId, event.id);
           }
           break;
         case RoomWidgetRoomObjectUpdateEvent.OBJECT_ROLL_OVER:
-          this.hoverLabel(e.roomId, e.id, true);
+          this.hoverLabel(event.roomId, event.id, true);
           break;
         case RoomWidgetRoomObjectUpdateEvent.OBJECT_ROLL_OUT:
-          this.hoverLabel(e.roomId, e.id, false);
+          this.hoverLabel(event.roomId, event.id, false);
           break;
         case RoomWidgetRoomObjectUpdateEvent.FURNI_REMOVED:
-          this.removeLabel(e.id);
+          this.removeLabel(event.id);
           break;
       }
   }, "onRoomObjectUpdate");
-  onFurnitureLabelUpdate = __name((e) => {
-    this.refreshLabel(e.roomId, e.furnitureId);
+  onFurnitureLabelUpdate = __name((event) => {
+    this.refreshLabel(event.roomId, event.furnitureId);
   }, "onFurnitureLabelUpdate");
-  onSettingsOpen = __name((e) => {
+  onSettingsOpen = __name((event) => {
     if (!this._labelHandler.canModify) return;
-    let labelData = this.getLabelData(e.roomId, e.furnitureId);
+    let labelData = this.getLabelData(event.roomId, event.furnitureId);
     if (!(labelData == null || labelData.type !== FurnitureLabelData.TYPE_LABEL)) {
       this._labelSettingsView ??= new FurnitureLabelSettingsView(this, this._labelHandler);
-      this._labelSettingsView.open(e.furnitureId, labelData);
+      this._labelSettingsView.open(event.furnitureId, labelData);
     }
   }, "onSettingsOpen");
-  createView(e, r) {
-    let furnitureLabelView = new FurnitureLabelView(this, this._labelHandler, this._widgetRoot, e, r);
-    this._labelViews.add(r, furnitureLabelView);
+  createView(roomId, furnitureId) {
+    let furnitureLabelView = new FurnitureLabelView(this, this._labelHandler, this._widgetRoot, roomId, furnitureId);
+    this._labelViews.add(furnitureId, furnitureLabelView);
     return furnitureLabelView;
   }
-  getLabelData(e, r) {
+  getLabelData(roomId, furnitureId) {
     let roomObject = this._labelHandler.container.roomEngine.getRoomObject(
-      e,
-      r,
+      roomId,
+      furnitureId,
       RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
     );
     if (roomObject == null) return null;
@@ -192,13 +194,13 @@ var FurnitureLabelWidget = class extends RoomWidgetBase {
         : this._labelHandler.canRead;
   }
   disposeViews() {
-    for (let e of this._labelViews.getValues()) e.dispose();
+    for (let labelView of this._labelViews.getValues()) labelView.dispose();
     this._labelViews.reset();
   }
-  onRootActivate = __name((...e) => {
-    e[0].stopPropagation();
+  onRootActivate = __name((...args) => {
+    args[0].stopPropagation();
   }, "onRootActivate");
-  resizeRootToDesktop = __name((e = null) => {
+  resizeRootToDesktop = __name((event = null) => {
     this._widgetRoot.width = this._widgetRoot.desktop.width;
     this._widgetRoot.height = this._widgetRoot.desktop.height;
   }, "resizeRootToDesktop");

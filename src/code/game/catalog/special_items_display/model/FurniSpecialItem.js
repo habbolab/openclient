@@ -4,9 +4,9 @@ var FurniSpecialItem = class extends AbstractSpecialItem {
   }
   _typeId = -1;
   _furniName = "";
-  constructor(e, t, r, specialItemsController, s) {
-    super(e, t, r, specialItemsController);
-    let floorItemDataByName = specialItemsController.sessionDataManager?.getFloorItemDataByName(s) ?? null;
+  constructor(index, setKey, itemKey, specialItemsController, furniName) {
+    super(index, setKey, itemKey, specialItemsController);
+    let floorItemDataByName = specialItemsController.sessionDataManager?.getFloorItemDataByName(furniName) ?? null;
     if (floorItemDataByName != null) {
       this._typeId = floorItemDataByName.id;
       this._furniName = floorItemDataByName.localizedName;

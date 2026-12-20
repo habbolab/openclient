@@ -4,9 +4,9 @@ var ActivePartSet = class {
   }
   _id;
   _parts;
-  constructor(e) {
-    this._id = getXmlAttribute(e, "id");
-    this._parts = getXmlChildren(e, "activePart").map((t) => getXmlAttribute(t, "set-type"));
+  constructor(xml) {
+    this._id = getXmlAttribute(xml, "id");
+    this._parts = getXmlChildren(xml, "activePart").map((activePartXml) => getXmlAttribute(activePartXml, "set-type"));
   }
   get id() {
     return this._id;

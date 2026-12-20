@@ -4,14 +4,14 @@ var ModBanMessageComposer = class ModBanMessageComposer {
   }
   static NO_ISSUE_ID = -1;
   _data = [];
-  constructor(e, t, r, a, s, o) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
-    this._data.push(a);
+  constructor(targetUserId, message, topicId, sanctionTypeId, s, issueId) {
+    this._data.push(targetUserId);
+    this._data.push(message);
+    this._data.push(topicId);
+    this._data.push(sanctionTypeId);
     this._data.push(s);
-    if (o !== ModBanMessageComposer.NO_ISSUE_ID) {
-      this._data.push(o);
+    if (issueId !== ModBanMessageComposer.NO_ISSUE_ID) {
+      this._data.push(issueId);
     }
   }
   get disposed() {

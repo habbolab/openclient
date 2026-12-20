@@ -22,12 +22,12 @@ var PerkAllowancesMessageParser = class {
   getPerks() {
     return this._perks ?? [];
   }
-  isPerkAllowed(e) {
-    let perk = this.getPerk(e);
+  isPerkAllowed(code) {
+    let perk = this.getPerk(code);
     return perk != null && perk.isAllowed;
   }
-  getPerk(e) {
-    for (let t of this._perks ?? []) if (t.code === e) return t;
+  getPerk(code) {
+    for (let perk of this._perks ?? []) if (perk.code === code) return perk;
     return null;
   }
 };

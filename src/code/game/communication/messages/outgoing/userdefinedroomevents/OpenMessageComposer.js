@@ -3,8 +3,8 @@ var OpenMessageComposer = class {
     __name(this, "OpenMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(furnitureId) {
+    this._data.push(furnitureId);
   }
   get disposed() {
     return false;

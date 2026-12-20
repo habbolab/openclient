@@ -2,8 +2,8 @@ var GiveFurniture = class extends AbstractModToolTab {
   static {
     __name(this, "GiveFurniture");
   }
-  constructor(newModerationTool, t) {
-    super(newModerationTool, t);
+  constructor(newModerationTool, window) {
+    super(newModerationTool, window);
     this.plusButton.addEventListener(WindowMouseEvent.CLICK, this.onPlusButtonClick);
     this.minusButton.addEventListener(WindowMouseEvent.CLICK, this.onMinusButtonClick);
     this.donateFurniButton.addEventListener(WindowMouseEvent.CLICK, this.onDonateClick);
@@ -20,8 +20,8 @@ var GiveFurniture = class extends AbstractModToolTab {
       this.onAlertConfirm,
     );
   }, "onDonateClick");
-  onAlertConfirm = __name((e, t) => {
-    e.dispose();
+  onAlertConfirm = __name((alert, event) => {
+    alert.dispose();
     this.tool.setToolCompletion(4);
   }, "onAlertConfirm");
   onPlusButtonClick = __name(() => {
@@ -37,8 +37,8 @@ var GiveFurniture = class extends AbstractModToolTab {
   get amount() {
     return Number.parseInt(this.amountFurniInput.text, 10) || 0;
   }
-  set amount(e) {
-    this.amountFurniInput.text = `${e}`;
+  set amount(value) {
+    this.amountFurniInput.text = `${value}`;
   }
   get usernameInput() {
     return this.window.findChildByName("give_furni_username_input");

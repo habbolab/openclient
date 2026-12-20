@@ -12,9 +12,9 @@ var FriendRequestsView = class {
   getEntryCount() {
     return this._friendList?.friendRequests.getCountOfOpenRequests() ?? 0;
   }
-  fillFooter(e) {
-    this._acceptAllBut = e.findChildByName("accept_all_but");
-    this._rejectAllBut = e.findChildByName("reject_all_but");
+  fillFooter(footer) {
+    this._acceptAllBut = footer.findChildByName("accept_all_but");
+    this._rejectAllBut = footer.findChildByName("reject_all_but");
     if (this._rejectAllBut != null) {
       this._rejectAllBut.procedure = this.onDismissAllButtonClick.bind(this);
     }
@@ -26,23 +26,23 @@ var FriendRequestsView = class {
   fillList(list) {
     this._list = list;
     let requests = this._friendList?.friendRequests.requests ?? [];
-    for (let r of requests) {
-      this.getRequestEntry(r);
-      this.refreshRequestEntry(r);
-      if (r.view != null) {
-        list.addListItem(r.view);
+    for (let request of requests) {
+      this.getRequestEntry(request);
+      this.refreshRequestEntry(request);
+      if (request.view != null) {
+        list.addListItem(request.view);
       }
     }
     this._friendList?.friendRequests.refreshShading();
   }
-  tabClicked(e) {
+  tabClicked(tabId) {
     if (this._list != null) {
       this._friendList?.friendRequests.clearAndUpdateView(true);
     }
   }
-  refreshShading(friendRequest, t) {
+  refreshShading(friendRequest, odd) {
     if (!(this._list == null || this._friendList == null || friendRequest.view == null)) {
-      friendRequest.view.color = this._friendList.laf.getRowShadingColor(FriendListTabId.TABID_FRIEND_REQUESTS, t);
+      friendRequest.view.color = this._friendList.laf.getRowShadingColor(FriendListTabId.TABID_FRIEND_REQUESTS, odd);
       this.setButtonBg(friendRequest.view, "reject");
       this.setButtonBg(friendRequest.view, "accept");
     }
@@ -97,8 +97,8 @@ var FriendRequestsView = class {
       this.refreshButtons();
     }
   }
-  acceptRequest(e) {
-    let request = this._friendList?.friendRequests.getRequest(e) ?? null;
+  acceptRequest(requestId) {
+    let request = this._friendList?.friendRequests.getRequest(requestId) ?? null;
     if (request == null || this._friendList == null) return;
     request.state = FriendListFriendRequest.STATE_ACCEPTED;
     if (this._friendList.categories.getFriendCount(false) >= this._friendList.friendRequests.limit) {
@@ -110,7 +110,7 @@ var FriendRequestsView = class {
     this._friendList.send(acceptFriendMessageComposer);
     this.refreshRequestEntry(request);
     this.refresh();
-    this._friendList.events.dispatchEvent(new FriendRequestEvent(FriendRequestEvent.ACCEPTED, e));
+    this._friendList.events.dispatchEvent(new FriendRequestEvent(FriendRequestEvent.ACCEPTED, requestId));
   }
   acceptAllRequests() {
     if (this._friendList == null) return;
@@ -122,43 +122,49 @@ var FriendRequestsView = class {
       return;
     }
     let acceptFriendMessageComposer = new AcceptFriendMessageComposer();
-    for (let t of this._friendList.friendRequests.requests)
-      if (t.state !== FriendListFriendRequest.STATE_ACCEPTED && t.state !== FriendListFriendRequest.STATE_DECLINED) {
-        acceptFriendMessageComposer.addAcceptedRequest(t.requestId);
-        t.state = FriendListFriendRequest.STATE_ACCEPTED;
-        this.refreshRequestEntry(t);
-        this._friendList.events.dispatchEvent(new FriendRequestEvent(FriendRequestEvent.ACCEPTED, t.requestId));
+    for (let request of this._friendList.friendRequests.requests)
+      if (
+        request.state !== FriendListFriendRequest.STATE_ACCEPTED &&
+        request.state !== FriendListFriendRequest.STATE_DECLINED
+      ) {
+        acceptFriendMessageComposer.addAcceptedRequest(request.requestId);
+        request.state = FriendListFriendRequest.STATE_ACCEPTED;
+        this.refreshRequestEntry(request);
+        this._friendList.events.dispatchEvent(new FriendRequestEvent(FriendRequestEvent.ACCEPTED, request.requestId));
       }
     this._friendList.send(acceptFriendMessageComposer);
     this.refresh();
   }
-  declineRequest(e) {
-    let request = this._friendList?.friendRequests.getRequest(e) ?? null;
+  declineRequest(requestId) {
+    let request = this._friendList?.friendRequests.getRequest(requestId) ?? null;
     if (request == null || this._friendList == null) return;
     request.state = FriendListFriendRequest.STATE_DECLINED;
     let declineFriendMessageComposer = new DeclineFriendMessageComposer();
-    declineFriendMessageComposer.addDeclinedRequest(e);
+    declineFriendMessageComposer.addDeclinedRequest(requestId);
     this._friendList.send(declineFriendMessageComposer);
     this.refreshRequestEntry(request);
     this.refresh();
-    this._friendList.events.dispatchEvent(new FriendRequestEvent(FriendRequestEvent.DECLINED, e));
+    this._friendList.events.dispatchEvent(new FriendRequestEvent(FriendRequestEvent.DECLINED, requestId));
   }
   declineAllRequests() {
     if (this._friendList == null) return;
     let declineFriendMessageComposer = new DeclineFriendMessageComposer();
     this._friendList.send(declineFriendMessageComposer);
-    for (let t of this._friendList.friendRequests.requests)
-      if (t.state !== FriendListFriendRequest.STATE_ACCEPTED && t.state !== FriendListFriendRequest.STATE_DECLINED) {
-        t.state = FriendListFriendRequest.STATE_DECLINED;
-        this.refreshRequestEntry(t);
-        this._friendList.events.dispatchEvent(new FriendRequestEvent(FriendRequestEvent.DECLINED, t.requestId));
+    for (let request of this._friendList.friendRequests.requests)
+      if (
+        request.state !== FriendListFriendRequest.STATE_ACCEPTED &&
+        request.state !== FriendListFriendRequest.STATE_DECLINED
+      ) {
+        request.state = FriendListFriendRequest.STATE_DECLINED;
+        this.refreshRequestEntry(request);
+        this._friendList.events.dispatchEvent(new FriendRequestEvent(FriendRequestEvent.DECLINED, request.requestId));
       }
     this.refresh();
   }
-  setButtonBg(e, t) {
-    let childByName = e.findChildByName(t);
+  setButtonBg(view, name) {
+    let childByName = view.findChildByName(name);
     if (childByName != null) {
-      childByName.color = e.color;
+      childByName.color = view.color;
     }
   }
   getRequestEntry(friendRequest) {
@@ -203,13 +209,13 @@ var FriendRequestsView = class {
     this.refreshButtons();
   }
   refreshButtons() {
-    let e = (this._friendList?.friendRequests.getCountOfOpenRequests() ?? 0) > 0;
-    this.setEnabled(this._acceptAllBut, e);
-    this.setEnabled(this._rejectAllBut, e);
+    let hasOpenRequests = (this._friendList?.friendRequests.getCountOfOpenRequests() ?? 0) > 0;
+    this.setEnabled(this._acceptAllBut, hasOpenRequests);
+    this.setEnabled(this._rejectAllBut, hasOpenRequests);
   }
-  setEnabled(unknownICoreWindowComponents5, t) {
+  setEnabled(unknownICoreWindowComponents5, enabled) {
     if (unknownICoreWindowComponents5 != null) {
-      if (t) {
+      if (enabled) {
         unknownICoreWindowComponents5.enable();
       } else {
         unknownICoreWindowComponents5.disable();

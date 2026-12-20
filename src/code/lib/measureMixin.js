@@ -12,20 +12,20 @@ var initMeasureMixin = __esm(() => {
   measureMixin = {
     _localBoundsCacheId: -1,
     _localBoundsCacheData: null,
-    _setWidth(i, e) {
-      let t = Math.sign(this.scale.x) || 1;
-      if (e !== 0) {
-        this.scale.x = (i / e) * t;
+    _setWidth(width, localWidth) {
+      let signX = Math.sign(this.scale.x) || 1;
+      if (localWidth !== 0) {
+        this.scale.x = (width / localWidth) * signX;
       } else {
-        this.scale.x = t;
+        this.scale.x = signX;
       }
     },
-    _setHeight(i, e) {
-      let t = Math.sign(this.scale.y) || 1;
-      if (e !== 0) {
-        this.scale.y = (i / e) * t;
+    _setHeight(height, localHeight) {
+      let signY = Math.sign(this.scale.y) || 1;
+      if (localHeight !== 0) {
+        this.scale.y = (height / localHeight) * signY;
       } else {
-        this.scale.y = t;
+        this.scale.y = signY;
       }
     },
     getLocalBounds() {
@@ -45,8 +45,8 @@ var initMeasureMixin = __esm(() => {
       }
       return localBoundsCacheData.localBounds;
     },
-    getBounds(i, e) {
-      return getGlobalBounds(this, i, e || new Bounds());
+    getBounds(skipUpdate, bounds) {
+      return getGlobalBounds(this, skipUpdate, bounds || new Bounds());
     },
   };
 });

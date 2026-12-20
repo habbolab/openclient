@@ -19,16 +19,16 @@ var RoomUserCountWidget = class {
   static TYPE = "room_user_count";
   _disposed = false;
   _widgetRoot = null;
-  set userCount(e) {
+  set userCount(userCount) {
     let childByName = this._widgetRoot?.findChildByName("room_usercount");
     if (childByName != null) {
-      childByName.caption = `${Math.max(0, Math.trunc(e))}`;
+      childByName.caption = `${Math.max(0, Math.trunc(userCount))}`;
     }
   }
   get properties() {
     return [];
   }
-  set properties(e) {}
+  set properties(properties) {}
   dispose() {
     if (!this._disposed) {
       this._widgetRoot?.dispose();

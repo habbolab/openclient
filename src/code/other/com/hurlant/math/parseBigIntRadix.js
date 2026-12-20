@@ -1,19 +1,19 @@
-function parseBigIntRadix(i, e) {
-  let t = Math.trunc(e);
-  if (t < 2 || t > 36) return 0n;
-  let r = false;
-  let a = 0n;
-  for (let s of i.toLowerCase()) {
-    if (s === "-" && a === 0n) {
-      r = true;
+function parseBigIntRadix(text, radix) {
+  let base = Math.trunc(radix);
+  if (base < 2 || base > 36) return 0n;
+  let negative = false;
+  let result = 0n;
+  for (let char of text.toLowerCase()) {
+    if (char === "-" && result === 0n) {
+      negative = true;
       continue;
     }
-    let index = radixDigits.indexOf(s);
-    if (!(index < 0 || index >= t)) {
-      a = a * BigInt(t) + BigInt(index);
+    let index = radixDigits.indexOf(char);
+    if (!(index < 0 || index >= base)) {
+      result = result * BigInt(base) + BigInt(index);
     }
   }
-  return r ? -a : a;
+  return negative ? -result : result;
 }
 __name(parseBigIntRadix, "parseBigIntRadix");
 bigIntSetFunctionName(parseBigIntRadix, "parseBigIntRadix");

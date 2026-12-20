@@ -40,40 +40,44 @@ var LatencyTracker = class {
         ((this._pingSendTimes = new HabboMap()), (this._latencyValues = []), (this._state = true));
     }
   }
-  update(e, t) {
-    if (this._state && t - this._lastTestTime > this._testInterval) {
+  update(averageUpdateInterval, currentTime) {
+    if (this._state && currentTime - this._lastTestTime > this._testInterval) {
       this.testLatency();
     }
   }
   onPingResponse(latencyPingResponseMessageEvent) {
     if (this._pingSendTimes == null || this._latencyValues == null || this._habboTracking == null) return;
-    let t = ClassUtils.getParserAs(latencyPingResponseMessageEvent, LatencyPingResponseMessageParser);
-    if (t == null) return;
-    let value = this._pingSendTimes.getValue(t.requestId);
+    let parser = ClassUtils.getParserAs(latencyPingResponseMessageEvent, LatencyPingResponseMessageParser);
+    if (parser == null) return;
+    let value = this._pingSendTimes.getValue(parser.requestId);
     if (value == null) return;
-    this._pingSendTimes.remove(t.requestId);
-    let a = getTimer() - value;
-    this._latestLatency = a;
-    this._latencyValues.push(a);
+    this._pingSendTimes.remove(parser.requestId);
+    let latency = getTimer() - value;
+    this._latestLatency = latency;
+    this._latencyValues.push(latency);
     if (this._latencyValues.length === this._reportIndex && this._reportIndex > 0) {
-      let s = 0;
-      let o = 0;
-      let d = 0;
-      for (let l of this._latencyValues) s += l;
-      let c = Math.trunc(s / this._latencyValues.length);
+      let latencySum = 0;
+      let filteredSum = 0;
+      let filteredCount = 0;
+      for (let l of this._latencyValues) latencySum += l;
+      let averageLatency = Math.trunc(latencySum / this._latencyValues.length);
       for (let l of this._latencyValues)
-        if (l < c * 2) {
-          o += l;
-          d++;
+        if (l < averageLatency * 2) {
+          filteredSum += l;
+          filteredCount++;
         }
-      if (d === 0) {
+      if (filteredCount === 0) {
         this._latencyValues = [];
         return;
       }
-      let f = Math.trunc(o / d);
-      if (Math.abs(c - this._lastReportedLatency) > this._reportDelta || this._lastReportedLatency === 0) {
-        this._lastReportedLatency = c;
-        let latencyPingReportMessageComposer = new LatencyPingReportMessageComposer(c, f, this._latencyValues.length);
+      let filteredAverageLatency = Math.trunc(filteredSum / filteredCount);
+      if (Math.abs(averageLatency - this._lastReportedLatency) > this._reportDelta || this._lastReportedLatency === 0) {
+        this._lastReportedLatency = averageLatency;
+        let latencyPingReportMessageComposer = new LatencyPingReportMessageComposer(
+          averageLatency,
+          filteredAverageLatency,
+          this._latencyValues.length,
+        );
         this._habboTracking.send(latencyPingReportMessageComposer);
       }
       this._latencyValues = [];

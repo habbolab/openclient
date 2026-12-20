@@ -24,8 +24,8 @@ var IVMode = class {
   get IV() {
     return copyByteArray(this.lastIV);
   }
-  set IV(e) {
-    this.iv = copyByteArray(e);
+  set IV(iv) {
+    this.iv = copyByteArray(iv);
     this.lastIV.clear();
     this.lastIV.writeBytes(this.iv);
     this.lastIV.position = 0;

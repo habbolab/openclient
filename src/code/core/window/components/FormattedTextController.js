@@ -23,9 +23,9 @@ var FormattedTextController = class extends TextController {
       }
     }
   }
-  set localization(e) {
-    if (e != null && this._field != null) {
-      this._field.htmlText = this.limitStringLength(e);
+  set localization(localization) {
+    if (localization != null && this._field != null) {
+      this._field.htmlText = this.limitStringLength(localization);
       this.refreshTextImage();
     }
   }

@@ -2,20 +2,20 @@ var Application = class Application {
   static {
     __name(this, "_Application");
   }
-  constructor(...e) {
+  constructor(...args) {
     this.stage = new Container();
-    if (e[0] !== void 0) {
+    if (args[0] !== void 0) {
       deprecation(v8_0_0, "Application constructor options are deprecated, please use Application.init() instead.");
     }
   }
-  async init(e) {
-    e = { ...e };
+  async init(options) {
+    options = { ...options };
     if (!this.stage) {
       this.stage = new Container();
     }
-    this.renderer = await autoDetectRenderer(e);
-    Application._plugins.forEach((t) => {
-      t.init.call(this, e);
+    this.renderer = await autoDetectRenderer(options);
+    Application._plugins.forEach((plugin) => {
+      plugin.init.call(this, options);
     });
   }
   render() {
@@ -34,15 +34,15 @@ var Application = class Application {
   get domContainerRoot() {
     return this.renderer.renderPipes.dom?._domElement;
   }
-  destroy(e = false, t = false) {
-    let r = Application._plugins.slice(0);
-    r.reverse();
-    r.forEach((a) => {
-      a.destroy.call(this);
+  destroy(rendererDestroyOptions = false, stageDestroyOptions = false) {
+    let plugins = Application._plugins.slice(0);
+    plugins.reverse();
+    plugins.forEach((plugin) => {
+      plugin.destroy.call(this);
     });
-    this.stage.destroy(t);
+    this.stage.destroy(stageDestroyOptions);
     this.stage = null;
-    this.renderer.destroy(e);
+    this.renderer.destroy(rendererDestroyOptions);
     this.renderer = null;
   }
 };

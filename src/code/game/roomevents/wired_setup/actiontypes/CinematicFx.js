@@ -15,9 +15,9 @@ var CinematicFx = class extends DefaultActionType {
   userSelectionTitle(e) {
     return "wiredfurni.params.cinematic.viewers";
   }
-  buildInputs(e, t, r) {
-    this._settings = e._r708c91cb1b02fe();
-    r.addElements(this._settings);
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._settings = presetManager._r708c91cb1b02fe();
+    wiredUIBuilder.addElements(this._settings);
   }
   onEditStart(event) {
     this._settings.load(event);

@@ -1,8 +1,8 @@
-function assertMipmap3dTexture(i, e) {
-  if (!e) throw new Error("[Gpu3dMipmapGenerator] generating mipmaps for a 3D texture needs storage: true.");
-  if (!supportedMipmap3dFormats.includes(i))
+function assertMipmap3dTexture(format, hasStorage) {
+  if (!hasStorage) throw new Error("[Gpu3dMipmapGenerator] generating mipmaps for a 3D texture needs storage: true.");
+  if (!supportedMipmap3dFormats.includes(format))
     throw new Error(
-      `[Gpu3dMipmapGenerator] format '${i}' can't be downsampled. Use ${supportedMipmap3dFormats.join(", ")}.`,
+      `[Gpu3dMipmapGenerator] format '${format}' can't be downsampled. Use ${supportedMipmap3dFormats.join(", ")}.`,
     );
 }
 var supportedMipmap3dFormats;
@@ -21,17 +21,17 @@ var initGpu3dMipmapGenerator = __esm(() => {
       this._device = device;
       this._sampler = device.createSampler({ magFilter: "linear", minFilter: "linear" });
     }
-    _getMipmapPipeline(e) {
+    _getMipmapPipeline(format) {
       var t;
-      (t = this._pipelines)[e] ??
-        (t[e] = this._device.createComputePipeline({
+      (t = this._pipelines)[format] ??
+        (t[format] = this._device.createComputePipeline({
           layout: "auto",
           compute: {
             module: this._device.createShaderModule({
               code: `
                         @group(0) @binding(0) var srcSampler : sampler;
                         @group(0) @binding(1) var src : texture_3d<f32>;
-                        @group(0) @binding(2) var dst : texture_storage_3d<${e}, write>;
+                        @group(0) @binding(2) var dst : texture_storage_3d<${format}, write>;
 
                         @compute @workgroup_size(4, 4, 4)
                         fn main(@builtin(global_invocation_id) gid : vec3<u32>) {
@@ -52,41 +52,41 @@ var initGpu3dMipmapGenerator = __esm(() => {
             entryPoint: "main",
           },
         }));
-      return this._pipelines[e];
+      return this._pipelines[format];
     }
-    generateMipmap(e) {
-      if (e.dimension !== "3d") throw new Error("[Gpu3dMipmapGenerator] generateMipmap expects a 3D texture.");
-      if (e.mipLevelCount < 2) return;
-      assertMipmap3dTexture(e.format, (e.usage & GPUTextureUsage.STORAGE_BINDING) !== 0);
-      let t = this._getMipmapPipeline(e.format);
-      let bindGroupLayout = t.getBindGroupLayout(0);
+    generateMipmap(texture) {
+      if (texture.dimension !== "3d") throw new Error("[Gpu3dMipmapGenerator] generateMipmap expects a 3D texture.");
+      if (texture.mipLevelCount < 2) return;
+      assertMipmap3dTexture(texture.format, (texture.usage & GPUTextureUsage.STORAGE_BINDING) !== 0);
+      let pipeline = this._getMipmapPipeline(texture.format);
+      let bindGroupLayout = pipeline.getBindGroupLayout(0);
       let commandEncoder = this._device.createCommandEncoder({ label: "Gpu3dMipmapGenerator" });
-      let s = commandEncoder.beginComputePass();
-      s.setPipeline(t);
-      let o = e.width;
-      let d = e.height;
-      let c = e.depthOrArrayLayers;
-      let f = e.createView({ dimension: "3d", baseMipLevel: 0, mipLevelCount: 1 });
-      for (let i = 1; i < e.mipLevelCount; i++) {
-        o = Math.max(1, o >> 1);
-        d = Math.max(1, d >> 1);
-        c = Math.max(1, c >> 1);
-        let view = e.createView({ dimension: "3d", baseMipLevel: i, mipLevelCount: 1 });
-        s.setBindGroup(
+      let passEncoder = commandEncoder.beginComputePass();
+      passEncoder.setPipeline(pipeline);
+      let width = texture.width;
+      let height = texture.height;
+      let depth = texture.depthOrArrayLayers;
+      let sourceView = texture.createView({ dimension: "3d", baseMipLevel: 0, mipLevelCount: 1 });
+      for (let i = 1; i < texture.mipLevelCount; i++) {
+        width = Math.max(1, width >> 1);
+        height = Math.max(1, height >> 1);
+        depth = Math.max(1, depth >> 1);
+        let view = texture.createView({ dimension: "3d", baseMipLevel: i, mipLevelCount: 1 });
+        passEncoder.setBindGroup(
           0,
           this._device.createBindGroup({
             layout: bindGroupLayout,
             entries: [
               { binding: 0, resource: this._sampler },
-              { binding: 1, resource: f },
+              { binding: 1, resource: sourceView },
               { binding: 2, resource: view },
             ],
           }),
         );
-        s.dispatchWorkgroups(Math.ceil(o / 4), Math.ceil(d / 4), Math.ceil(c / 4));
-        f = view;
+        passEncoder.dispatchWorkgroups(Math.ceil(width / 4), Math.ceil(height / 4), Math.ceil(depth / 4));
+        sourceView = view;
       }
-      s.end();
+      passEncoder.end();
       this._device.queue.submit([commandEncoder.finish()]);
     }
   };

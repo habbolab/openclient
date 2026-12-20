@@ -10,8 +10,8 @@ var RoomWidgetPetBreedingEvent = class RoomWidgetPetBreedingEvent extends RoomWi
   _state;
   _ownPetId;
   _otherPetId;
-  constructor(e = false, t = false) {
-    super(RoomWidgetPetBreedingEvent.PET_BREEDING, e, t);
+  constructor(bubbles = false, cancelable = false) {
+    super(RoomWidgetPetBreedingEvent.PET_BREEDING, bubbles, cancelable);
   }
   get state() {
     return this._state;

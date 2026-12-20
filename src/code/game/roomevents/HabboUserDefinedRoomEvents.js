@@ -16,20 +16,20 @@ var HabboUserDefinedRoomEvents = class extends Component {
   _variablesSynchronizer = null;
   _wiredEnvironment = null;
   _variablePickerHelper = null;
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
     this._wiredCtrl = new UserDefinedRoomEventsCtrl(this);
     this._variablesSynchronizer = new WiredVariablesSynchronizer(this);
     this._wiredEnvironment = new WiredEnvironment(this);
-    this._wiredMenu = new WiredMenuController(this, e, 0, assetLibraryCollection);
-    this._wiredChest = new WiredChestController(this, e, 0, assetLibraryCollection);
-    this._wiredLinkController = new WiredLinkController(e, 0, assetLibraryCollection);
-    this._transactionLogs = new WiredTransactionLogsController(this, e, 0, assetLibraryCollection);
-    this._transactionDetails = new WiredTransactionDetailsController(this, e, 0, assetLibraryCollection);
+    this._wiredMenu = new WiredMenuController(this, context, 0, assetLibraryCollection);
+    this._wiredChest = new WiredChestController(this, context, 0, assetLibraryCollection);
+    this._wiredLinkController = new WiredLinkController(context, 0, assetLibraryCollection);
+    this._transactionLogs = new WiredTransactionLogsController(this, context, 0, assetLibraryCollection);
+    this._transactionDetails = new WiredTransactionDetailsController(this, context, 0, assetLibraryCollection);
     this._variablePickerHelper = new NewVariablePickerHelper(this);
     this._wiredContractController = new WiredContractController(this);
-    this._rewardNotificationController = new RewardNotificationController(this, e, 0, assetLibraryCollection);
-    this._selfDonationTool = new SelfDonationTool(this, e, 0, assetLibraryCollection);
+    this._rewardNotificationController = new RewardNotificationController(this, context, 0, assetLibraryCollection);
+    this._selfDonationTool = new SelfDonationTool(this, context, 0, assetLibraryCollection);
     this.context.attachComponent(this._wiredMenu, [new IIDWiredMenuController()]);
     this.context.attachComponent(this._wiredChest, [new IIDWiredChestController()]);
     this.context.attachComponent(this._transactionLogs, [new IIDTransactionLogsController()]);
@@ -41,9 +41,15 @@ var HabboUserDefinedRoomEvents = class extends Component {
     return this._soundManager;
   }
   get dependencies() {
-    let e = __name((a) => this.roomObjectAddedHandler(a), "roomObjectAddedHandlerCallback");
-    let t = __name((a) => this.roomSessionStateEventHandler(a), "roomSessionStateEventHandlerCallback");
-    let r = __name((event) => this.onHabboToolbarEvent(event), "onHabboToolbarEventCallback");
+    let roomObjectAddedCallback = __name(
+      (event) => this.roomObjectAddedHandler(event),
+      "roomObjectAddedHandlerCallback",
+    );
+    let roomSessionStateCallback = __name(
+      (event) => this.roomSessionStateEventHandler(event),
+      "roomSessionStateEventHandlerCallback",
+    );
+    let toolbarEventCallback = __name((event) => this.onHabboToolbarEvent(event), "onHabboToolbarEventCallback");
     return super.dependencies.concat([
       new ComponentDependency(new IIDHabboCommunicationManager(), (communication) => {
         this._communication = communication;
@@ -81,17 +87,17 @@ var HabboUserDefinedRoomEvents = class extends Component {
           this._roomEngine = roomEngine;
         },
         true,
-        [{ type: RoomEngineObjectEvent.ADDED, callback: e }],
+        [{ type: RoomEngineObjectEvent.ADDED, callback: roomObjectAddedCallback }],
       ),
-      new ComponentDependency(new IIDRoomObjectVisualizationFactory(), (a) =>
-        this.setRoomObjectVisualizationFactory(a),
+      new ComponentDependency(new IIDRoomObjectVisualizationFactory(), (roomObjectVisualizationFactory) =>
+        this.setRoomObjectVisualizationFactory(roomObjectVisualizationFactory),
       ),
       new ComponentDependency(new IIDAvatarRenderManager(), (event) => this.onAvatarRenderManagerReady(event), false),
       new ComponentDependency(new IIDHabboGroupsManager(), (event) => this.onGroupsManagerAvailable(event), false),
       new ComponentDependency(new IIDHabboRoomSessionManager(), null, false, [
-        { type: RoomSessionEvent.CREATED, callback: t },
-        { type: RoomSessionEvent.STARTED, callback: t },
-        { type: RoomSessionEvent.ENDED, callback: t },
+        { type: RoomSessionEvent.CREATED, callback: roomSessionStateCallback },
+        { type: RoomSessionEvent.STARTED, callback: roomSessionStateCallback },
+        { type: RoomSessionEvent.ENDED, callback: roomSessionStateCallback },
       ]),
       new ComponentDependency(
         new IIDSessionDataManager(),
@@ -119,7 +125,7 @@ var HabboUserDefinedRoomEvents = class extends Component {
           this._toolbar = toolbar;
         },
         false,
-        [{ type: HabboToolbarEvent.TOOLBAR_CLICK, callback: r }],
+        [{ type: HabboToolbarEvent.TOOLBAR_CLICK, callback: toolbarEventCallback }],
       ),
     ]);
   }
@@ -283,17 +289,17 @@ var HabboUserDefinedRoomEvents = class extends Component {
   get isGameMode() {
     return this._wiredEnvironment?.clickUserOption === WiredEnvironment.CLICK_USER_CLICK_WALK_BEHIND;
   }
-  stuffAdded(e) {
-    this._wiredCtrl.stuffAdded(e);
+  stuffAdded(stuffId) {
+    this._wiredCtrl.stuffAdded(stuffId);
   }
-  stuffSelected(e) {
+  stuffSelected(stuffId) {
     let placedObjectData = this._roomEngine?.getPlacedObjectData(this.roomId);
-    if (placedObjectData != null && placedObjectData.id === -e) {
+    if (placedObjectData != null && placedObjectData.id === -stuffId) {
       this._roomEngine?.setPlacedObjectData(this.roomId, null);
       return;
     }
-    this._wiredCtrl.stuffSelected(e);
-    this._wiredMenu.furniSelected(e);
+    this._wiredCtrl.stuffSelected(stuffId);
+    this._wiredMenu.furniSelected(stuffId);
   }
   userSelected(e) {
     if (this.hasClickUserWired()) {
@@ -328,80 +334,80 @@ var HabboUserDefinedRoomEvents = class extends Component {
   send(messageComposer) {
     this._communication.connection.send(messageComposer);
   }
-  createLinkEvent(e) {
-    this.context.createLinkEvent(e);
+  createLinkEvent(link) {
+    this.context.createLinkEvent(link);
   }
-  getXmlWindow(e) {
-    let t = null;
+  getXmlWindow(assetName) {
+    let window = null;
     try {
-      let assetByName = this.assets.getAssetByName(`${e}_xml`);
-      t = this._windowManager.buildFromXML(assetByName?.content);
+      let assetByName = this.assets.getAssetByName(`${assetName}_xml`);
+      window = this._windowManager.buildFromXML(assetByName?.content);
     } catch {}
-    return t;
+    return window;
   }
-  refreshButton(e, t, r, callback, s, o = null) {
-    let d = o ?? t;
-    let childByName = e.findChildByName(t);
+  refreshButton(container, buttonName, visible, callback, buttonId, imageNameOverride = null) {
+    let imageName = imageNameOverride ?? buttonName;
+    let childByName = container.findChildByName(buttonName);
     if (childByName != null) {
-      if (!r) {
+      if (!visible) {
         childByName.visible = false;
         return;
       }
-      this.prepareButton(childByName, d, callback, s);
+      this.prepareButton(childByName, imageName, callback, buttonId);
       childByName.visible = true;
     }
   }
-  getButtonImage(e, t = "_png") {
-    let r = `${e}${t}`;
-    return this.assets.getAssetByName(r)?.content?.clone() ?? null;
+  getButtonImage(name, suffix = "_png") {
+    let assetName = `${name}${suffix}`;
+    return this.assets.getAssetByName(assetName)?.content?.clone() ?? null;
   }
-  prepareButton(bitmapWrapperController, t, callback, a) {
-    bitmapWrapperController.id = a;
+  prepareButton(bitmapWrapperController, imageName, callback, buttonId) {
+    bitmapWrapperController.id = buttonId;
     bitmapWrapperController.procedure = callback;
     if (bitmapWrapperController.bitmap == null) {
-      bitmapWrapperController.bitmap = this.getButtonImage(t);
+      bitmapWrapperController.bitmap = this.getButtonImage(imageName);
       if (bitmapWrapperController.bitmap != null) {
         bitmapWrapperController.width = bitmapWrapperController.bitmap.width;
         bitmapWrapperController.height = bitmapWrapperController.bitmap.height;
       }
     }
   }
-  roomObjectAddedHandler = __name((e) => {
-    let t = Number(e.objectId);
-    switch (Number(e.category)) {
+  roomObjectAddedHandler = __name((event) => {
+    let objectId = Number(event.objectId);
+    switch (Number(event.category)) {
       case RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE:
-        this._wiredCtrl.stuffAdded(t);
+        this._wiredCtrl.stuffAdded(objectId);
         break;
       case RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM:
-        this._wiredCtrl.stuffAdded(-t);
+        this._wiredCtrl.stuffAdded(-objectId);
         break;
     }
   }, "roomObjectAddedHandler");
-  roomSessionStateEventHandler = __name((e) => {
+  roomSessionStateEventHandler = __name((event) => {
     if (this._roomEngine != null)
-      switch (e.type) {
+      switch (event.type) {
         case RoomSessionEvent.CREATED:
-          this._currentRoomSession = e.session;
+          this._currentRoomSession = event.session;
           break;
         case RoomSessionEvent.STARTED:
-          this._currentRoomSession = e.session;
+          this._currentRoomSession = event.session;
           this._variableLeaderboardController?.roomSessionStarted();
           break;
         case RoomSessionEvent.ENDED:
           this._variableLeaderboardController?.roomSessionEnded();
-          this._currentRoomSession = e.session;
+          this._currentRoomSession = event.session;
           this._wiredEnvironment?.leaveRoom();
           break;
       }
   }, "roomSessionStateEventHandler");
-  onHabboToolbarEvent = __name((e) => {
-    if (e.type === HabboToolbarEvent.TOOLBAR_CLICK && e.iconId === HabboToolbarIconEnum.WIRED_MENU) {
+  onHabboToolbarEvent = __name((event) => {
+    if (event.type === HabboToolbarEvent.TOOLBAR_CLICK && event.iconId === HabboToolbarIconEnum.WIRED_MENU) {
       this._wiredMenu.toggleView();
     }
   }, "onHabboToolbarEvent");
-  handleRoomEngineEvent = __name((e) => {
-    if (e != null && e.type === RoomEngineEvent.ROOM_DISPOSED) {
-      this._variableLeaderboardController?.roomDisposed(e.roomId);
+  handleRoomEngineEvent = __name((event) => {
+    if (event != null && event.type === RoomEngineEvent.ROOM_DISPOSED) {
+      this._variableLeaderboardController?.roomDisposed(event.roomId);
       this._variablesSynchronizer?.clear();
       this._wiredEnvironment?.clear();
       this._wiredCtrl.close();

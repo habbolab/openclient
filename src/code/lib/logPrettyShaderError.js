@@ -1,46 +1,46 @@
-function logPrettyShaderError(i, e) {
-  let shaderSource = i.getShaderSource(e);
+function logPrettyShaderError(gl, shader) {
+  let shaderSource = gl.getShaderSource(shader);
   if (shaderSource === null) {
     console.error("PixiJS Error: Could not retrieve shader source (WebGL context may be lost).");
     return;
   }
-  let r = shaderSource
+  let sourceLines = shaderSource
     .split(
       `
 `,
     )
-    .map((l, b) => `${b}: ${l}`);
-  let shaderInfoLog = i.getShaderInfoLog(e) ?? "";
-  let s = shaderInfoLog.split(`
+    .map((line, lineNumber) => `${lineNumber}: ${line}`);
+  let shaderInfoLog = gl.getShaderInfoLog(shader) ?? "";
+  let logLines = shaderInfoLog.split(`
 `);
-  let o = {};
-  let d = s
-    .map((l) => parseFloat(l.replace(/^ERROR\: 0\:([\d]+)\:.*$/, "$1")))
-    .filter((l) => (l && !o[l] ? ((o[l] = true), true) : false));
-  let c = [""];
-  d.forEach((l) => {
-    r[l - 1] = `%c${r[l - 1]}%c`;
-    c.push("background: #FF0000; color:#FFFFFF; font-size: 10px", "font-size: 10px");
+  let seenLines = {};
+  let errorLines = logLines
+    .map((logLine) => parseFloat(logLine.replace(/^ERROR\: 0\:([\d]+)\:.*$/, "$1")))
+    .filter((lineNumber) => (lineNumber && !seenLines[lineNumber] ? ((seenLines[lineNumber] = true), true) : false));
+  let consoleArgs = [""];
+  errorLines.forEach((lineNumber) => {
+    sourceLines[lineNumber - 1] = `%c${sourceLines[lineNumber - 1]}%c`;
+    consoleArgs.push("background: #FF0000; color:#FFFFFF; font-size: 10px", "font-size: 10px");
   });
-  let f = r.join(`
+  let formattedSource = sourceLines.join(`
 `);
-  c[0] = f;
+  consoleArgs[0] = formattedSource;
   console.error(shaderInfoLog);
   console.groupCollapsed("click to view full shader code");
-  console.warn(...c);
+  console.warn(...consoleArgs);
   console.groupEnd();
 }
-function logProgramError(i, e, t, r) {
-  if (!i.getProgramParameter(e, i.LINK_STATUS)) {
-    if (!i.getShaderParameter(t, i.COMPILE_STATUS)) {
-      logPrettyShaderError(i, t);
+function logProgramError(gl, program, vertexShader, fragmentShader) {
+  if (!gl.getProgramParameter(program, gl.LINK_STATUS)) {
+    if (!gl.getShaderParameter(vertexShader, gl.COMPILE_STATUS)) {
+      logPrettyShaderError(gl, vertexShader);
     }
-    if (!i.getShaderParameter(r, i.COMPILE_STATUS)) {
-      logPrettyShaderError(i, r);
+    if (!gl.getShaderParameter(fragmentShader, gl.COMPILE_STATUS)) {
+      logPrettyShaderError(gl, fragmentShader);
     }
     console.error("PixiJS Error: Could not initialize shader.");
-    if (i.getProgramInfoLog(e) !== "") {
-      console.warn("PixiJS Warning: gl.getProgramInfoLog()", i.getProgramInfoLog(e));
+    if (gl.getProgramInfoLog(program) !== "") {
+      console.warn("PixiJS Warning: gl.getProgramInfoLog()", gl.getProgramInfoLog(program));
     }
   }
 }

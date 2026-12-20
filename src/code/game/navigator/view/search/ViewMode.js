@@ -13,18 +13,18 @@ var ViewMode = class ViewMode {
   static HOTEL_VIEW = 2;
   static ROOM_AD_VIEW = 3;
   static NEW_AD_VIEW = 4;
-  static getViewMode(e) {
-    return e === ViewMode.OFFICIAL_VIEW_CODE
+  static getViewMode(searchCode) {
+    return searchCode === ViewMode.OFFICIAL_VIEW_CODE
       ? ViewMode.OFFICIAL_VIEW
-      : e === ViewMode.MYWORLD_VIEW_CODE
+      : searchCode === ViewMode.MYWORLD_VIEW_CODE
         ? ViewMode.MY_WORLD_VIEW
-        : e === ViewMode.ROOM_ADS_VIEW_CODE
+        : searchCode === ViewMode.ROOM_ADS_VIEW_CODE
           ? ViewMode.ROOM_AD_VIEW
-          : e === ViewMode.NEW_ADS_VIEW_CODE || e.indexOf(ViewMode.ADS_VIEW_CODE_PREFIX) === 0
+          : searchCode === ViewMode.NEW_ADS_VIEW_CODE || searchCode.indexOf(ViewMode.ADS_VIEW_CODE_PREFIX) === 0
             ? ViewMode.NEW_AD_VIEW
             : ViewMode.HOTEL_VIEW;
   }
-  static isEventViewMode(e) {
-    return e === ViewMode.ROOM_AD_VIEW || e === ViewMode.NEW_AD_VIEW;
+  static isEventViewMode(viewMode) {
+    return viewMode === ViewMode.ROOM_AD_VIEW || viewMode === ViewMode.NEW_AD_VIEW;
   }
 };

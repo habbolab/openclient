@@ -1,12 +1,12 @@
-function appendJsonChildElement(i, e, t) {
-  let element = i.ownerDocument.createElement(e);
-  if (t != null && typeof t == "object" && !Array.isArray(t)) {
-    appendJsonObjectToXmlElement(element, t);
+function appendJsonChildElement(parent, tagName, value) {
+  let element = parent.ownerDocument.createElement(tagName);
+  if (value != null && typeof value == "object" && !Array.isArray(value)) {
+    appendJsonObjectToXmlElement(element, value);
   } else {
-    if (t != null) {
-      element.textContent = String(t);
+    if (value != null) {
+      element.textContent = String(value);
     }
   }
-  i.appendChild(element);
+  parent.appendChild(element);
 }
 __name(appendJsonChildElement, "appendJsonChildElement");

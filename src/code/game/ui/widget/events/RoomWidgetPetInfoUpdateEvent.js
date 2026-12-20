@@ -3,21 +3,21 @@ var RoomWidgetPetInfoUpdateEvent = class RoomWidgetPetInfoUpdateEvent extends Ro
     petType,
     petRace,
     name,
-    s,
+    id,
     image,
     isOwnPet,
     ownerId,
     ownerName,
     roomIndex,
     breedId,
-    _ = false,
-    u = false,
+    bubbles = false,
+    cancelable = false,
   ) {
-    super(RoomWidgetPetInfoUpdateEvent.PET_INFO, _, u);
+    super(RoomWidgetPetInfoUpdateEvent.PET_INFO, bubbles, cancelable);
     this._petType = petType;
     this._petRace = petRace;
     this._name = name;
-    this._id = s;
+    this._id = id;
     this._image = image;
     this._isOwnPet = isOwnPet;
     this._ownerId = ownerId;

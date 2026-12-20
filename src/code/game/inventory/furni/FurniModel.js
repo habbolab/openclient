@@ -13,7 +13,7 @@ var FurniModel = class {
       this._controller
         ?.getProperty("catalog.preview.alignment.bottom", "")
         ?.split(",")
-        .filter((f) => f.length > 0) ?? [];
+        .filter((typeName) => typeName.length > 0) ?? [];
     this._categorySelection.set(InventoryCategory.FURNITURE, null);
     this._categorySelection.set(InventoryCategory.RENTABLES, null);
     this._view = new FurniView(this);
@@ -92,29 +92,29 @@ var FurniModel = class {
       this._thumbWindowTemplates.clear();
     }
   }
-  createItemWindow(e) {
-    let t = this._thumbWindowTemplates.get(e);
-    if (t != null) return t.clone();
-    let content = this._assets?.getAssetByName(e)?.content;
+  createItemWindow(layoutName) {
+    let template = this._thumbWindowTemplates.get(layoutName);
+    if (template != null) return template.clone();
+    let content = this._assets?.getAssetByName(layoutName)?.content;
     if (content == null) return null;
-    let s = this._windowManager?.buildFromXML(content);
-    return s == null ? null : (this._thumbWindowTemplates.set(e, s), s.clone());
+    let itemWindow = this._windowManager?.buildFromXML(content);
+    return itemWindow == null ? null : (this._thumbWindowTemplates.set(layoutName, itemWindow), itemWindow.clone());
   }
   insertFurniture(map) {
     let t = this._controller?.setInventoryCategoryInit(InventoryCategory.FURNITURE) ?? false;
-    let r = new Set(this.addItemToBottom());
+    let knownIds = new Set(this.addItemToBottom());
     let keys = map.getKeys();
-    let s = keys.filter((c) => !r.has(c));
-    let o = Array.from(r.values()).filter((c) => !keys.includes(c));
-    let d = r.size === 0;
-    for (let c of o) this.removeFurni(c);
-    for (let c of s) {
+    let newIds = keys.filter((furniId) => !knownIds.has(furniId));
+    let removedIds = Array.from(knownIds.values()).filter((furniId) => !keys.includes(furniId));
+    let wasEmpty = knownIds.size === 0;
+    for (let c of removedIds) this.removeFurni(c);
+    for (let c of newIds) {
       let value = map.getValue(c);
       if (value != null) {
         this.addOrUpdateItem(new FurnitureItem(value), true);
       }
     }
-    if (!d && s.length > 0) {
+    if (!wasEmpty && newIds.length > 0) {
       this.updateItemLocks();
     }
     this.setListInitialized();
@@ -134,28 +134,39 @@ var FurniModel = class {
   setListInitialized() {
     this._isListInited = true;
   }
-  createGroupItem(e, t, stuffData, a = Number.NaN, s = false) {
-    let o = null;
-    if (t === FurniCategory.WALL_PAPER) {
-      o = this.cloneAssetBitmap("inventory_furni_icon_wallpaper");
+  createGroupItem(itemTypeId, category, stuffData, extra = Number.NaN, holdImageInit = false) {
+    let icon = null;
+    if (category === FurniCategory.WALL_PAPER) {
+      icon = this.cloneAssetBitmap("inventory_furni_icon_wallpaper");
     } else {
-      if (t === FurniCategory.FLOOR) {
-        o = this.cloneAssetBitmap("inventory_furni_icon_floor");
+      if (category === FurniCategory.FLOOR) {
+        icon = this.cloneAssetBitmap("inventory_furni_icon_floor");
       } else {
-        if (t === FurniCategory.LANDSCAPE) {
-          o = this.cloneAssetBitmap("inventory_furni_icon_landscape");
+        if (category === FurniCategory.LANDSCAPE) {
+          icon = this.cloneAssetBitmap("inventory_furni_icon_landscape");
         }
       }
     }
-    let d = "center";
-    let furnitureType = this._roomEngine?.getFurnitureType(e) ?? "";
+    let alignment = "center";
+    let furnitureType = this._roomEngine?.getFurnitureType(itemTypeId) ?? "";
     if (this._bottomAlignedPreviewTypes.includes(furnitureType)) {
-      d = "bottom";
+      alignment = "bottom";
     }
-    return new GroupItem(this, e, t, this._roomEngine, false, stuffData, a, o, s, d);
+    return new GroupItem(
+      this,
+      itemTypeId,
+      category,
+      this._roomEngine,
+      false,
+      stuffData,
+      extra,
+      icon,
+      holdImageInit,
+      alignment,
+    );
   }
-  createCreditGroupItem(e) {
-    return new CreditTradingItem(this, this._windowManager?.assets ?? null, this._roomEngine, e);
+  createCreditGroupItem(creditValue) {
+    return new CreditTradingItem(this, this._windowManager?.assets ?? null, this._roomEngine, creditValue);
   }
   requestInitialization() {
     if (this._communication?.connection != null) {
@@ -188,74 +199,76 @@ var FurniModel = class {
     }
   }
   updateItemLocks() {
-    let e = [];
+    let lockedRefs = [];
     let activeTradingModel = this._controller?.activeTradingModel ?? null;
     if (activeTradingModel != null) {
-      e.push(...activeTradingModel.getOwnItemIdsInTrade());
+      lockedRefs.push(...activeTradingModel.getOwnItemIdsInTrade());
     }
     if (this._controller?.recyclerModel != null) {
-      e.push(...this._controller.recyclerModel.getOwnItemsInRecycler());
+      lockedRefs.push(...this._controller.recyclerModel.getOwnItemsInRecycler());
     }
     let offerItemRefs = this._controller?.marketplaceModel?.getOfferItemRefs() ?? [];
     if (offerItemRefs.length > 0) {
-      e.push(...offerItemRefs);
+      lockedRefs.push(...offerItemRefs);
     }
-    if (e.length === 0) {
+    if (lockedRefs.length === 0) {
       this.removeAllLocks();
       return;
     }
-    for (let a of this._furniData) a.updateLocks(e);
+    for (let groupItem of this._furniData) groupItem.updateLocks(lockedRefs);
     this._view?.updateActionView();
   }
-  addLockTo(e) {
-    for (let t of this._furniData) t.addLockTo(e);
+  addLockTo(itemId) {
+    for (let groupItem of this._furniData) groupItem.addLockTo(itemId);
     this._view?.updateActionView();
   }
-  removeLockFrom(e) {
-    for (let t of this._furniData) t.removeLockFrom(e);
+  removeLockFrom(itemId) {
+    for (let groupItem of this._furniData) groupItem.removeLockFrom(itemId);
     this._view?.updateActionView();
   }
   lockAllSellable(groupItem) {
-    let t = groupItem.lockAllSellable();
+    let lockedItems = groupItem.lockAllSellable();
     this._view?.updateActionView();
-    return t;
+    return lockedItems;
   }
-  removeLocksFor(groupItem, t) {
-    groupItem.removeLocks(t);
+  removeLocksFor(groupItem, itemIds) {
+    groupItem.removeLocks(itemIds);
     this._view?.updateActionView();
   }
-  showRecyclable(e) {
-    for (let t of this._furniData) t.showRecyclable = e;
+  showRecyclable(showRecyclable) {
+    for (let groupItem of this._furniData) groupItem.showRecyclable = showRecyclable;
     this._view?.updateActionView();
   }
   clearFurniList() {
-    for (let e of this._furniData) e.dispose();
+    for (let groupItem of this._furniData) groupItem.dispose();
     this._furniData = [];
     this._view?.clearViews();
   }
-  removeUnseenFurniCounter(e) {
+  removeUnseenFurniCounter(itemId) {
     let unseenItemTracker = this._controller?.unseenItemTracker;
-    let itemById = this.getItemById(e);
+    let itemById = this.getItemById(itemId);
     if (unseenItemTracker == null || itemById == null) return false;
-    let a =
+    let unseenCategory =
       this._category === InventoryCategory.RENTABLES
         ? UnseenItemCategoryEnum.RENTED_FURNI
         : UnseenItemCategoryEnum.OWNED_FURNI;
-    if (!unseenItemTracker.isUnseen(a, e)) return false;
-    let s = unseenItemTracker.removeUnseen(a, e);
-    if (s) {
-      unseenItemTracker.resetCategoryIfEmpty(a);
+    if (!unseenItemTracker.isUnseen(unseenCategory, itemId)) return false;
+    let removed = unseenItemTracker.removeUnseen(unseenCategory, itemId);
+    if (removed) {
+      unseenItemTracker.resetCategoryIfEmpty(unseenCategory);
     }
-    return s;
+    return removed;
   }
-  getItemWithStripId(e) {
-    return this._furniData.find((t) => t.getItem(e) != null) ?? null;
+  getItemWithStripId(itemId) {
+    return this._furniData.find((groupItem) => groupItem.getItem(itemId) != null) ?? null;
   }
-  getGroupItemByItemTypeId(e, t) {
-    return this._furniData.find((r) => r.type === e && t === r.isWallItem) ?? null;
+  getGroupItemByItemTypeId(itemTypeId, isWallItem) {
+    return (
+      this._furniData.find((groupItem) => groupItem.type === itemTypeId && isWallItem === groupItem.isWallItem) ?? null
+    );
   }
   addOrUpdateItem(furnitureItem, t) {
-    let r =
+    let groupItem =
       !furnitureItem.groupable &&
       furnitureItem.category !== FurniCategory.MONSTERPLANT_SEED &&
       furnitureItem.category !== FurniCategory.FURNI_CHEST &&
@@ -263,82 +276,89 @@ var FurniModel = class {
         ? this.addOrUpdateNonGroupableItem(furnitureItem, t)
         : this.addOrUpdateGroupableItem(furnitureItem, t);
     if (!t) {
-      r.hasUnseenItems = true;
+      groupItem.hasUnseenItems = true;
     }
-    if (r.isSelected) {
+    if (groupItem.isSelected) {
       this._view?.updateActionView();
     }
     this._catalog?.itemAddedToInventory?.(furnitureItem.type, furnitureItem.id, furnitureItem.category);
     this._catalog?.collectorHub.itemAddedToInventory?.(furnitureItem.type, furnitureItem.id, furnitureItem.isWallItem);
-    return r;
+    return groupItem;
   }
   setViewToState() {
     this._view?.setViewToState();
   }
-  removeFurni(e) {
+  removeFurni(itemId) {
     for (let i = 0; i < this._furniData.length; i++) {
-      let r = this._furniData[i];
-      let a = r.remove(e);
-      if (a != null) {
-        if (r.getTotalCount() <= 0) {
+      let groupItem = this._furniData[i];
+      let removedItem = groupItem.remove(itemId);
+      if (removedItem != null) {
+        if (groupItem.getTotalCount() <= 0) {
           this._furniData.splice(i, 1);
-          this._view?.grid?.itemWasUpdated(r);
-          if (r.isSelected) {
+          this._view?.grid?.itemWasUpdated(groupItem);
+          if (groupItem.isSelected) {
             this.selectFirstItem();
           }
-          r.dispose();
+          groupItem.dispose();
         } else {
           this._view?.updateActionView();
         }
         this._view?.setViewToState();
-        this._catalog?.collectorHub.itemRemovedFromInventory?.(a.type, a.id, a.isWallItem);
-        return r;
+        this._catalog?.collectorHub.itemRemovedFromInventory?.(
+          removedItem.type,
+          removedItem.id,
+          removedItem.isWallItem,
+        );
+        return groupItem;
       }
     }
     return null;
   }
-  removeMultipleFurni(e) {
-    let t = false;
-    for (let r of e) t = this.removeFurni(r) != null || t;
-    if (t) {
+  removeMultipleFurni(itemIds) {
+    let removedAny = false;
+    for (let itemId of itemIds) removedAny = this.removeFurni(itemId) != null || removedAny;
+    if (removedAny) {
       this._view?.updateGridFilters();
     }
-    return t;
+    return removedAny;
   }
   getSelectedItem() {
-    return this._furniData.find((e) => e.isSelected) ?? null;
+    return this._furniData.find((groupItem) => groupItem.isSelected) ?? null;
   }
   selectFirstItem() {
     this.removeSelections();
-    let e = this._furniData.find((t) => t.isRented === this._isRentablesCategory) ?? this._furniData[0] ?? null;
-    if (e != null) {
-      e.isSelected = true;
-      e.selectedItemIndex = -1;
-      this.categorySelection = e;
+    let groupItem =
+      this._furniData.find((groupItem) => groupItem.isRented === this._isRentablesCategory) ??
+      this._furniData[0] ??
+      null;
+    if (groupItem != null) {
+      groupItem.isSelected = true;
+      groupItem.selectedItemIndex = -1;
+      this.categorySelection = groupItem;
     } else {
       this.categorySelection = null;
     }
     this._view?.updateActionView();
   }
   removeSelections() {
-    for (let e of this._furniData) e.isSelected = false;
+    for (let groupItem of this._furniData) groupItem.isSelected = false;
   }
-  requestSelectedFurniPlacement(e = false, t = true) {
+  requestSelectedFurniPlacement(fromDrag = false, selectLastIfNone = true) {
     let selectedItem = this.getSelectedItem();
     if (selectedItem == null || selectedItem.getUnlockedCount() === 0) return false;
-    if (selectedItem.selectedItemIndex < 0 && t) {
+    if (selectedItem.selectedItemIndex < 0 && selectLastIfNone) {
       selectedItem.selectedItemIndex = selectedItem.getTotalCount() - 1;
     }
-    let a = selectedItem.getAt(selectedItem.selectedItemIndex);
-    if (a == null || (a.isRented && a.flatId > -1)) return false;
+    let furnitureItem = selectedItem.getAt(selectedItem.selectedItemIndex);
+    if (furnitureItem == null || (furnitureItem.isRented && furnitureItem.flatId > -1)) return false;
     if (
-      a.category === FurniCategory.WALL_PAPER ||
-      a.category === FurniCategory.FLOOR ||
-      a.category === FurniCategory.LANDSCAPE
+      furnitureItem.category === FurniCategory.WALL_PAPER ||
+      furnitureItem.category === FurniCategory.FLOOR ||
+      furnitureItem.category === FurniCategory.LANDSCAPE
     ) {
-      if (e) return false;
-      this._communication?.connection.send(new RequestRoomPropertySet(a.id));
-    } else this.requestSelectedFurniToMover(a);
+      if (fromDrag) return false;
+      this._communication?.connection.send(new RequestRoomPropertySet(furnitureItem.id));
+    } else this.requestSelectedFurniToMover(furnitureItem);
     this._view?.updateActionView();
     return true;
   }
@@ -359,27 +379,34 @@ var FurniModel = class {
     }
     this.requestSelectedFurniPlacement(false);
   }
-  requestSelectedFurniToTrading(e = 1, textFieldWindow = null) {
+  requestSelectedFurniToTrading(count = 1, textFieldWindow = null) {
     let selectedItem = this.getSelectedItem();
     if (selectedItem == null) return;
-    let itemsForTrade = selectedItem.getItemsForTrade(e);
+    let itemsForTrade = selectedItem.getItemsForTrade(count);
     if (itemsForTrade.length === 0) return;
-    let s = null;
-    let o = [];
-    for (let c of itemsForTrade) {
-      o.push(c.id);
-      if (s == null) {
-        s = c;
+    let firstItem = null;
+    let itemIds = [];
+    for (let furnitureItem of itemsForTrade) {
+      itemIds.push(furnitureItem.id);
+      if (firstItem == null) {
+        firstItem = furnitureItem;
       }
     }
-    if (s == null) return;
+    if (firstItem == null) return;
     let activeTradingModel = this._controller?.activeTradingModel ?? null;
     if (activeTradingModel != null) {
-      if (activeTradingModel.getOwnItemIdsInTrade().length + o.length <= 1500) {
+      if (activeTradingModel.getOwnItemIdsInTrade().length + itemIds.length <= 1500) {
         if (textFieldWindow != null) {
-          textFieldWindow.caption = String(o.length);
+          textFieldWindow.caption = String(itemIds.length);
         }
-        activeTradingModel.requestAddItemsToTrading(o, s.isWallItem, s.type, s.category, s.groupable, s.stuffData);
+        activeTradingModel.requestAddItemsToTrading(
+          itemIds,
+          firstItem.isWallItem,
+          firstItem.type,
+          firstItem.category,
+          firstItem.groupable,
+          firstItem.stuffData,
+        );
       } else {
         if (textFieldWindow != null) {
           textFieldWindow.caption = "1";
@@ -388,8 +415,8 @@ var FurniModel = class {
           "${trading.items.too_many_items.title}",
           "${trading.items.too_many_items.desc}",
           0,
-          (...f) => {
-            f[0]?.dispose();
+          (...args) => {
+            args[0]?.dispose();
           },
         );
       }
@@ -415,40 +442,40 @@ var FurniModel = class {
     return oneForRecycle == null ? null : (this._view?.updateActionView(), oneForRecycle);
   }
   gotoRoom() {
-    let e = this.getSelectedItem()?.peek() ?? null;
-    if (!(e == null || this._communication?.connection == null)) {
-      this._communication.connection.send(new OpenFlatConnectionMessageComposer(e.flatId));
-      this._roomItemToSelect = e;
+    let furnitureItem = this.getSelectedItem()?.peek() ?? null;
+    if (!(furnitureItem == null || this._communication?.connection == null)) {
+      this._communication.connection.send(new OpenFlatConnectionMessageComposer(furnitureItem.flatId));
+      this._roomItemToSelect = furnitureItem;
     }
   }
   showUseProductSelection() {
-    let e = this.getSelectedItem()?.peek() ?? null;
-    if (e != null) {
-      this._roomEngine?.showUseProductSelection(e.ref, e.type);
+    let furnitureItem = this.getSelectedItem()?.peek() ?? null;
+    if (furnitureItem != null) {
+      this._roomEngine?.showUseProductSelection(furnitureItem.ref, furnitureItem.type);
     }
   }
   extendRentPeriod() {
-    let t = this.getSelectedItem()?.peek() ?? null;
-    if (t == null) return;
+    let furnitureItem = this.getSelectedItem()?.peek() ?? null;
+    if (furnitureItem == null) return;
     let furnitureData =
       this._controller?.getFurnitureData(
-        t.type,
-        t.isWallItem ? ProductTypeEnum.PRODUCT_TYPE_ITEM : ProductTypeEnum.PRODUCT_TYPE_STUFF,
+        furnitureItem.type,
+        furnitureItem.isWallItem ? ProductTypeEnum.PRODUCT_TYPE_ITEM : ProductTypeEnum.PRODUCT_TYPE_STUFF,
       ) ?? null;
     if (furnitureData != null) {
-      this._catalog?.openRentConfirmationWindow(furnitureData, false, -1, t.id);
+      this._catalog?.openRentConfirmationWindow(furnitureData, false, -1, furnitureItem.id);
     }
   }
   buyRentedItem() {
-    let t = this.getSelectedItem()?.peek() ?? null;
-    if (t == null) return;
+    let furnitureItem = this.getSelectedItem()?.peek() ?? null;
+    if (furnitureItem == null) return;
     let furnitureData =
       this._controller?.getFurnitureData(
-        t.type,
-        t.isWallItem ? ProductTypeEnum.PRODUCT_TYPE_ITEM : ProductTypeEnum.PRODUCT_TYPE_STUFF,
+        furnitureItem.type,
+        furnitureItem.isWallItem ? ProductTypeEnum.PRODUCT_TYPE_ITEM : ProductTypeEnum.PRODUCT_TYPE_STUFF,
       ) ?? null;
     if (furnitureData != null) {
-      this._catalog?.openRentConfirmationWindow(furnitureData, true, -1, t.id);
+      this._catalog?.openRentConfirmationWindow(furnitureData, true, -1, furnitureItem.id);
     }
   }
   subCategorySwitch(subCategory) {
@@ -490,96 +517,110 @@ var FurniModel = class {
     return this._controller?.canUserOfferToTrade() ?? false;
   }
   resetUnseenItems() {
-    let e =
+    let unseenCategory =
       this._category === InventoryCategory.RENTABLES
         ? UnseenItemCategoryEnum.RENTED_FURNI
         : UnseenItemCategoryEnum.OWNED_FURNI;
-    this._controller?.unseenItemTracker.resetCategory(e);
-    for (let t of this._furniData)
-      if (t.hasUnseenItems && t.isRented === (this._category === InventoryCategory.RENTABLES)) {
-        t.hasUnseenItems = false;
+    this._controller?.unseenItemTracker.resetCategory(unseenCategory);
+    for (let groupItem of this._furniData)
+      if (groupItem.hasUnseenItems && groupItem.isRented === (this._category === InventoryCategory.RENTABLES)) {
+        groupItem.hasUnseenItems = false;
       }
     this._controller?.updateUnseenItemCounts();
   }
-  updateUnseenItemsThumbs(e = null, t = true) {
+  updateUnseenItemsThumbs(groupItems = null, notifyGrid = true) {
     if (this._view?.grid == null) return;
     let ids_ = this._controller?.unseenItemTracker.getIds_(UnseenItemCategoryEnum.OWNED_FURNI) ?? [];
     let ids_2 = this._controller?.unseenItemTracker.getIds_(UnseenItemCategoryEnum.RENTED_FURNI) ?? [];
-    let s = new Set();
-    for (let c of ids_) s.add(c);
-    for (let c of ids_2) s.add(c);
-    if (s.size === 0) return;
-    let o = [];
-    let d = e ?? this._furniData;
-    for (let c of d) {
-      let f = [];
-      let l = [];
+    let unseenIds = new Set();
+    for (let c of ids_) unseenIds.add(c);
+    for (let c of ids_2) unseenIds.add(c);
+    if (unseenIds.size === 0) return;
+    let updatedItems = [];
+    let candidates = groupItems ?? this._furniData;
+    for (let c of candidates) {
+      let ownedIdsToMove = [];
+      let rentedIdsToMove = [];
       let furniIds = c.getFurniIds();
-      let _ = false;
-      let u = false;
-      for (let p of furniIds)
-        if (s.has(p)) {
-          _ = true;
+      let hasUnseenId = false;
+      let needsMoveToTop = false;
+      for (let furniId of furniIds)
+        if (unseenIds.has(furniId)) {
+          hasUnseenId = true;
           if (!(
-            this._controller?.unseenItemTracker.isUnseenItemMovedToTop(UnseenItemCategoryEnum.OWNED_FURNI, p) ?? false
+            this._controller?.unseenItemTracker.isUnseenItemMovedToTop(UnseenItemCategoryEnum.OWNED_FURNI, furniId) ??
+            false
           )) {
-            u = true;
-            f.push(p);
+            needsMoveToTop = true;
+            ownedIdsToMove.push(furniId);
           }
           if (!(
-            this._controller?.unseenItemTracker.isUnseenItemMovedToTop(UnseenItemCategoryEnum.RENTED_FURNI, p) ?? false
+            this._controller?.unseenItemTracker.isUnseenItemMovedToTop(UnseenItemCategoryEnum.RENTED_FURNI, furniId) ??
+            false
           )) {
-            u = true;
-            l.push(p);
+            needsMoveToTop = true;
+            rentedIdsToMove.push(furniId);
           }
           break;
         }
-      if (!(!_ || (c.hasUnseenItems && !u))) {
+      if (!(!hasUnseenId || (c.hasUnseenItems && !needsMoveToTop))) {
         c.hasUnseenItems = true;
-        o.push(c);
-        if (u) {
+        updatedItems.push(c);
+        if (needsMoveToTop) {
           this.moveItemToTop(c);
-          this._controller?.unseenItemTracker.setUnseenItemMovedToTop(UnseenItemCategoryEnum.OWNED_FURNI, f);
-          this._controller?.unseenItemTracker.setUnseenItemMovedToTop(UnseenItemCategoryEnum.RENTED_FURNI, l);
+          this._controller?.unseenItemTracker.setUnseenItemMovedToTop(
+            UnseenItemCategoryEnum.OWNED_FURNI,
+            ownedIdsToMove,
+          );
+          this._controller?.unseenItemTracker.setUnseenItemMovedToTop(
+            UnseenItemCategoryEnum.RENTED_FURNI,
+            rentedIdsToMove,
+          );
         }
       }
     }
-    if (o.length > 0 && t) {
-      this._view.grid.itemsWereUpdated(o);
+    if (updatedItems.length > 0 && notifyGrid) {
+      this._view.grid.itemsWereUpdated(updatedItems);
     }
   }
   roomEntered() {
     this._isInRoom = true;
     if (this._roomItemToSelect != null) {
-      let e = this._roomItemToSelect.isWallItem ? 20 : 10;
-      this._roomEngine?.selectRoomObject(this._roomItemToSelect.flatId, Math.abs(this._roomItemToSelect.id), e);
+      let objectCategory = this._roomItemToSelect.isWallItem ? 20 : 10;
+      this._roomEngine?.selectRoomObject(
+        this._roomItemToSelect.flatId,
+        Math.abs(this._roomItemToSelect.id),
+        objectCategory,
+      );
       this._roomItemToSelect = null;
     }
   }
   roomLeft() {
     this._isInRoom = false;
   }
-  selectItemById(e) {
-    let t = Number.parseInt(e, 10);
-    let itemById = this.getItemById(t) ?? this.getItemById(-t);
+  selectItemById(itemId) {
+    let parsedId = Number.parseInt(itemId, 10);
+    let itemById = this.getItemById(parsedId) ?? this.getItemById(-parsedId);
     if (itemById != null) {
       this.categorySelection = itemById;
     }
   }
   removeAllLocks() {
-    for (let e of this._furniData) e.removeAllLocks();
+    for (let groupItem of this._furniData) groupItem.removeAllLocks();
   }
-  onObjectPlaced = __name((e) => {
-    let t = e instanceof RoomEngineObjectPlacedEvent ? e : null;
-    if (!(t == null || !this._isPlacingFurni || t.type !== RoomEngineObjectEvent.PLACED)) {
+  onObjectPlaced = __name((event) => {
+    let placedEvent = event instanceof RoomEngineObjectPlacedEvent ? event : null;
+    if (!(placedEvent == null || !this._isPlacingFurni || placedEvent.type !== RoomEngineObjectEvent.PLACED)) {
       this._isPlacingFurni = false;
-      if (t.placedInRoom) {
+      if (placedEvent.placedInRoom) {
         if (this._category === InventoryCategory.RENTABLES) {
           this._controller?.showView();
         } else {
           if (
-            (t.placedInRoom && t.placedOnFloor && -t.objectId === this._itemIdInFurniPlacing) ||
-            (t.placedOnWall && t.objectId === this._itemIdInFurniPlacing)
+            (placedEvent.placedInRoom &&
+              placedEvent.placedOnFloor &&
+              -placedEvent.objectId === this._itemIdInFurniPlacing) ||
+            (placedEvent.placedOnWall && placedEvent.objectId === this._itemIdInFurniPlacing)
           ) {
             this.attemptPlaceNextFurni();
           }
@@ -590,28 +631,28 @@ var FurniModel = class {
       }
     }
   }, "onObjectPlaced");
-  cloneAssetBitmap(e) {
-    return this._windowManager?.assets.getAssetByName(e)?.content?.clone() ?? null;
+  cloneAssetBitmap(assetName) {
+    return this._windowManager?.assets.getAssetByName(assetName)?.content?.clone() ?? null;
   }
   addItemToBottom() {
-    let e = [];
-    for (let t of this._furniData) e.push(...t.getFurniIds());
-    return e;
+    let furniIds = [];
+    for (let groupItem of this._furniData) furniIds.push(...groupItem.getFurniIds());
+    return furniIds;
   }
-  getItemById(e) {
-    return this._furniData.find((t) => t.getItem(e) != null) ?? null;
+  getItemById(itemId) {
+    return this._furniData.find((groupItem) => groupItem.getItem(itemId) != null) ?? null;
   }
   requestSelectedFurniToMover(furnitureItem) {
-    let t = furnitureItem.isWallItem
+    let objectCategory = furnitureItem.isWallItem
       ? RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM
       : RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE;
-    let r = false;
+    let isInserting = false;
     if (furnitureItem.category === FurniCategory.POSTER || this.isExternalImageItem(furnitureItem)) {
-      r =
+      isInserting =
         this._roomEngine?.initializeRoomObjectInsert(
           RoomObjectPlacementSource.INVENTORY,
           furnitureItem.id,
-          t,
+          objectCategory,
           furnitureItem.type,
           furnitureItem.stuffData.getLegacyString(),
           null,
@@ -621,11 +662,11 @@ var FurniModel = class {
           true,
         ) ?? false;
     } else {
-      r =
+      isInserting =
         this._roomEngine?.initializeRoomObjectInsert(
           RoomObjectPlacementSource.INVENTORY,
           furnitureItem.id,
-          t,
+          objectCategory,
           furnitureItem.type,
           String(furnitureItem.extra),
           furnitureItem.stuffData,
@@ -635,41 +676,41 @@ var FurniModel = class {
           true,
         ) ?? false;
     }
-    if (r) {
+    if (isInserting) {
       this._itemIdInFurniPlacing = furnitureItem.ref;
       if (!this._controller?.recyclerModel?.running) {
         this._controller?.closeView();
       }
       this._isPlacingFurni = true;
     }
-    return r;
+    return isInserting;
   }
   attemptPlaceNextFurni() {
     let selectedItem = this.getSelectedItem();
     if (selectedItem == null) return;
-    let t = -1;
+    let nextIndex = -1;
     if (selectedItem.category === FurniCategory.POST_IT) {
       if (selectedItem.getTotalCount() > 1) {
-        t = 0;
+        nextIndex = 0;
       }
     } else {
       let selectedItemIndex = selectedItem.selectedItemIndex;
       for (let i = selectedItemIndex - 1; i >= 0; i--) {
-        let o = selectedItem.getAt(i);
-        if (o != null && !o.locked) {
-          t = i;
+        let furnitureItem = selectedItem.getAt(i);
+        if (furnitureItem != null && !furnitureItem.locked) {
+          nextIndex = i;
           break;
         }
       }
     }
-    let r = false;
-    if (t !== -1) {
-      selectedItem.selectedItemIndex = t;
-      r = !this.requestSelectedFurniPlacement(false, false);
+    let isFinished = false;
+    if (nextIndex !== -1) {
+      selectedItem.selectedItemIndex = nextIndex;
+      isFinished = !this.requestSelectedFurniPlacement(false, false);
     } else {
-      r = true;
+      isFinished = true;
     }
-    if (r) {
+    if (isFinished) {
       selectedItem.selectedItemIndex = -1;
       this.cancelFurniInMover();
       this._controller?.showView();
@@ -682,21 +723,25 @@ var FurniModel = class {
     );
   }
   isUnseen(furnitureItem) {
-    let t = furnitureItem.isRented ? UnseenItemCategoryEnum.RENTED_FURNI : UnseenItemCategoryEnum.OWNED_FURNI;
-    return this._controller?.unseenItemTracker.isUnseen(t, furnitureItem.id) ?? false;
+    let unseenCategory = furnitureItem.isRented
+      ? UnseenItemCategoryEnum.RENTED_FURNI
+      : UnseenItemCategoryEnum.OWNED_FURNI;
+    return this._controller?.unseenItemTracker.isUnseen(unseenCategory, furnitureItem.id) ?? false;
   }
-  addOrUpdateNonGroupableItem(furnitureItem, t) {
-    for (let s of this._furniData) if (s.type === furnitureItem.type && s.getItem(furnitureItem.id) != null) return s;
-    let r = this.isUnseen(furnitureItem);
+  addOrUpdateNonGroupableItem(furnitureItem, holdImageInit) {
+    for (let existingGroup of this._furniData)
+      if (existingGroup.type === furnitureItem.type && existingGroup.getItem(furnitureItem.id) != null)
+        return existingGroup;
+    let isUnseen = this.isUnseen(furnitureItem);
     let groupItem = this.createGroupItem(
       furnitureItem.type,
       furnitureItem.category,
       furnitureItem.stuffData,
       furnitureItem.extra,
-      t,
+      holdImageInit,
     );
-    groupItem.push(furnitureItem, r);
-    if (r) {
+    groupItem.push(furnitureItem, isUnseen);
+    if (isUnseen) {
       groupItem.hasUnseenItems = true;
       this.addItemToTop(groupItem);
     } else {
@@ -705,14 +750,14 @@ var FurniModel = class {
     this._view?.grid?.itemWasUpdated(groupItem);
     return groupItem;
   }
-  addOrUpdateGroupableItem(furnitureItem, t) {
-    let r = this.isUnseen(furnitureItem);
-    let a = null;
-    for (let o of this._furniData)
-      if (!(o.type !== furnitureItem.type || o.isWallItem !== furnitureItem.isWallItem)) {
+  addOrUpdateGroupableItem(furnitureItem, holdImageInit) {
+    let isUnseen = this.isUnseen(furnitureItem);
+    let matchingGroup = null;
+    for (let existingGroup of this._furniData)
+      if (!(existingGroup.type !== furnitureItem.type || existingGroup.isWallItem !== furnitureItem.isWallItem)) {
         if (furnitureItem.category === FurniCategory.MONSTERPLANT_SEED) {
-          if (o.stuffData.rarityLevel === furnitureItem.stuffData.rarityLevel) {
-            a = o;
+          if (existingGroup.stuffData.rarityLevel === furnitureItem.stuffData.rarityLevel) {
+            matchingGroup = existingGroup;
             break;
           }
         } else if (
@@ -720,47 +765,47 @@ var FurniModel = class {
           furnitureItem.category === FurniCategory.FURNI_CHEST
         ) {
           if (
-            o.stuffData.contentsCount === 0 &&
+            existingGroup.stuffData.contentsCount === 0 &&
             furnitureItem.stuffData.contentsCount === 0 &&
-            o.stuffData.chestName === "" &&
+            existingGroup.stuffData.chestName === "" &&
             furnitureItem.stuffData.chestName === ""
           ) {
-            a = o;
+            matchingGroup = existingGroup;
           }
-        } else if (o.isGroupable)
+        } else if (existingGroup.isGroupable)
           if (furnitureItem.category === FurniCategory.POSTER) {
-            if (o.stuffData.getLegacyString() === furnitureItem.stuffData.getLegacyString()) {
-              a = o;
+            if (existingGroup.stuffData.getLegacyString() === furnitureItem.stuffData.getLegacyString()) {
+              matchingGroup = existingGroup;
               break;
             }
           } else if (furnitureItem.category === FurniCategory.GUILD_FURNI) {
-            if (furnitureItem.stuffData.compare(o.stuffData)) {
-              a = o;
+            if (furnitureItem.stuffData.compare(existingGroup.stuffData)) {
+              matchingGroup = existingGroup;
               break;
             }
           } else {
-            a = o;
+            matchingGroup = existingGroup;
             break;
           }
       }
-    if (a != null) {
-      a.push(furnitureItem, r);
-      if (r) {
-        a.hasUnseenItems = true;
-        this.moveItemToTop(a);
+    if (matchingGroup != null) {
+      matchingGroup.push(furnitureItem, isUnseen);
+      if (isUnseen) {
+        matchingGroup.hasUnseenItems = true;
+        this.moveItemToTop(matchingGroup);
       }
-      this._view?.grid?.itemWasUpdated(a);
-      return a;
+      this._view?.grid?.itemWasUpdated(matchingGroup);
+      return matchingGroup;
     }
     let groupItem = this.createGroupItem(
       furnitureItem.type,
       furnitureItem.category,
       furnitureItem.stuffData,
       furnitureItem.extra,
-      t,
+      holdImageInit,
     );
-    groupItem.push(furnitureItem, r);
-    if (r) {
+    groupItem.push(furnitureItem, isUnseen);
+    if (isUnseen) {
       groupItem.hasUnseenItems = true;
       this.addItemToTop(groupItem);
     } else {
@@ -771,10 +816,10 @@ var FurniModel = class {
   }
   updateCategorySelection() {
     this.removeSelections();
-    let e = this._categorySelection.get(this._category) ?? null;
-    if (e != null && this._furniData.includes(e)) {
-      e.isSelected = true;
-      e.selectedItemIndex = -1;
+    let selectedItem = this._categorySelection.get(this._category) ?? null;
+    if (selectedItem != null && this._furniData.includes(selectedItem)) {
+      selectedItem.isSelected = true;
+      selectedItem.selectedItemIndex = -1;
     } else {
       this.selectFirstItem();
     }
@@ -783,8 +828,8 @@ var FurniModel = class {
   addItemToTop(groupItem) {
     this._furniData.unshift(groupItem);
   }
-  addItemToEnd(e) {
-    this._furniData.push(e);
+  addItemToEnd(groupItem) {
+    this._furniData.push(groupItem);
   }
   removeItem(groupItem) {
     let index = this._furniData.indexOf(groupItem);

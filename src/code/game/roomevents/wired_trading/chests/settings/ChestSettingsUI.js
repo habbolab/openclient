@@ -5,11 +5,11 @@ var ChestSettingsUI = class extends AbstractUbuntuWiredUI {
     this._updateSuccessEvent = new ChestPreferencesUpdateSuccessMessageEvent((event) => this.onUpdateSuccess(event));
     this._chestController.addMessageEvent(this._updateSuccessEvent);
     let wiredStyle = presetManager.wiredStyle;
-    let s = [
+    let accessOptions = [
       new CheckboxOptionParam("${wiredchests.settings.access.open}"),
       new CheckboxOptionParam("${wiredchests.settings.access.donate}"),
     ];
-    this._accessCheckboxes = presetManager.createCheckboxGroup(s);
+    this._accessCheckboxes = presetManager.createCheckboxGroup(accessOptions);
     let borderSection = presetManager.createBorderSection("${wiredchests.settings.access}", this._accessCheckboxes);
     this._chestName = presetManager.createTextInput(new TextInputParam("", 30));
     this._chestDesc = presetManager.createTextArea(new TextAreaParam(64, -1, 4, -1, 200, "", null, null, true, true));
@@ -19,16 +19,23 @@ var ChestSettingsUI = class extends AbstractUbuntuWiredUI {
     let simpleListView = presetManager.createSimpleListView(true, [section, section2]);
     simpleListView.spacing = wiredStyle.sectionSpacing;
     let borderSection2 = presetManager.createBorderSection("${wiredchests.settings.info}", simpleListView);
-    let b = [0, 1, 2, 3].map((k) => new ExpandableDropdownOption(k, `\${wiredchests.settings.appearance.state.${k}}`));
-    let _ = [0, 1, 2, 3, 4, 5, 6, 7].map(
-      (k) => new ExpandableDropdownOption(k, `\${wiredchests.settings.appearance.preview.${k}}`),
+    let stateOptions = [0, 1, 2, 3].map(
+      (stateId) => new ExpandableDropdownOption(stateId, `\${wiredchests.settings.appearance.state.${stateId}}`),
     );
-    let u = [1, 2, 3, 4].map((k) => new ExpandableDropdownOption(k, String(k)));
-    this._chestState = presetManager.createDropdown(new DropdownParam("${wiredchests.settings.appearance.state}", b));
+    let previewOptions = [0, 1, 2, 3, 4, 5, 6, 7].map(
+      (previewId) =>
+        new ExpandableDropdownOption(previewId, `\${wiredchests.settings.appearance.preview.${previewId}}`),
+    );
+    let amountOptions = [1, 2, 3, 4].map((amount) => new ExpandableDropdownOption(amount, String(amount)));
+    this._chestState = presetManager.createDropdown(
+      new DropdownParam("${wiredchests.settings.appearance.state}", stateOptions),
+    );
     let section3 = presetManager.createSection("${wiredchests.settings.appearance.state}", this._chestState);
     section3.splitterVisible = false;
     this._openStateDropdown = presetManager.createDropdown(
-      new DropdownParam("${wiredchests.settings.appearance.preview}", _, (event) => this.onChangePreviewItems(event)),
+      new DropdownParam("${wiredchests.settings.appearance.preview}", previewOptions, (event) =>
+        this.onChangePreviewItems(event),
+      ),
     );
     this._previewSection = presetManager.createSection(
       "${wiredchests.settings.appearance.preview}",
@@ -38,7 +45,7 @@ var ChestSettingsUI = class extends AbstractUbuntuWiredUI {
       ]),
     );
     this._amountPreviewDropdown = presetManager.createDropdown(
-      new DropdownParam("${wiredchests.settings.appearance.preview_amount}", u),
+      new DropdownParam("${wiredchests.settings.appearance.preview_amount}", amountOptions),
     );
     this._previewAmountSection = presetManager.createSection(
       "${wiredchests.settings.appearance.preview_amount}",
@@ -66,12 +73,12 @@ var ChestSettingsUI = class extends AbstractUbuntuWiredUI {
     );
     this._wiredEnabledIcon = presetManager.createBitmapWrapperPreset("icon_checkmark_small");
     this._wiredRow = presetManager.createSimpleListView(false, [this._upgradeButton, this._wiredEnabledIcon], true);
-    let I = presetManager.createBorderSection("${wiredchests.settings.wired}", this._wiredRow);
-    let C = 420;
-    let W = Capabilities.screenResolutionY / 2.4;
-    let listScrollParams = new ListScrollParams(false, C, W, true);
+    let wiredBorderSection = presetManager.createBorderSection("${wiredchests.settings.wired}", this._wiredRow);
+    let minHeight = 420;
+    let maxHeight = Capabilities.screenResolutionY / 2.4;
+    let listScrollParams = new ListScrollParams(false, minHeight, maxHeight, true);
     this.framePreset = presetManager.createFramePreset(
-      [borderSection, borderSection2, borderSection3, I, this.footerPreset],
+      [borderSection, borderSection2, borderSection3, wiredBorderSection, this.footerPreset],
       this.onCloseClicked,
       null,
       -1,
@@ -152,14 +159,14 @@ var ChestSettingsUI = class extends AbstractUbuntuWiredUI {
     this._chestName.text = map.getValue(WiredChestWrapperView.CHEST_NAME_KEY) ?? "";
     this._chestDesc.text = map.getValue(WiredChestWrapperView.CHEST_DESC_KEY) ?? "";
     this._chestState.selectedId = Number(map.getValue(WiredChestWrapperView.STATE_CONTROL_MODE) ?? 0);
-    let d = map.getValue(WiredChestWrapperView.IS_WIRED_ENABLED) === "1";
-    this._upgradeButton.disabled = d;
-    this._wiredEnabledIcon.visible = d;
+    let isWiredEnabled = map.getValue(WiredChestWrapperView.IS_WIRED_ENABLED) === "1";
+    this._upgradeButton.disabled = isWiredEnabled;
+    this._wiredEnabledIcon.visible = isWiredEnabled;
     if (chestType === WiredChestType.TYPE_FURNI) {
-      let c = Number(map.getValue(WiredChestWrapperView.PREVIEW_MODE_KEY) ?? 0);
-      this._openStateDropdown.selectedId = c;
+      let previewMode = Number(map.getValue(WiredChestWrapperView.PREVIEW_MODE_KEY) ?? 0);
+      this._openStateDropdown.selectedId = previewMode;
       this._amountPreviewDropdown.selectedId = Number(map.getValue(WiredChestWrapperView.PREVIEW_AMOUNT_KEY) ?? 0);
-      this._previewAmountSection.disabled = c === 0;
+      this._previewAmountSection.disabled = previewMode === 0;
     }
     this.showFrame();
   }

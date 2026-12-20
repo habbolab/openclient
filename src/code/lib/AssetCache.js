@@ -18,56 +18,56 @@ var initCache = __esm(() => {
       this._cacheMap.clear();
       this._cache.clear();
     }
-    has(e) {
-      return this._cache.has(e);
+    has(key) {
+      return this._cache.has(key);
     }
-    get(e) {
-      let t = this._cache.get(e);
-      if (!t) {
-        warn(`[Assets] Asset id ${e} was not found in the Cache`);
+    get(key) {
+      let asset = this._cache.get(key);
+      if (!asset) {
+        warn(`[Assets] Asset id ${key} was not found in the Cache`);
       }
-      return t;
+      return asset;
     }
-    set(e, t) {
-      let r = convertToList(e);
-      let a;
+    set(keyOrKeys, value) {
+      let keys = convertToList(keyOrKeys);
+      let cacheableAssets;
       for (let i = 0; i < this.parsers.length; i++) {
-        let f = this.parsers[i];
-        if (f.test(t)) {
-          a = f.getCacheableAssets(r, t);
+        let parser = this.parsers[i];
+        if (parser.test(value)) {
+          cacheableAssets = parser.getCacheableAssets(keys, value);
           break;
         }
       }
-      let map = new Map(Object.entries(a || {}));
-      if (!a) {
-        r.forEach((c) => {
-          map.set(c, t);
+      let map = new Map(Object.entries(cacheableAssets || {}));
+      if (!cacheableAssets) {
+        keys.forEach((key) => {
+          map.set(key, value);
         });
       }
-      let o = [...map.keys()];
-      let d = { cacheKeys: o, keys: r };
-      r.forEach((c) => {
-        this._cacheMap.set(c, d);
+      let cacheKeys = [...map.keys()];
+      let cacheEntry = { cacheKeys, keys };
+      keys.forEach((key) => {
+        this._cacheMap.set(key, cacheEntry);
       });
-      o.forEach((c) => {
-        let f = a ? a[c] : t;
-        if (this._cache.has(c) && this._cache.get(c) !== f) {
-          warn("[Cache] already has key:", c);
+      cacheKeys.forEach((cacheKey) => {
+        let expected = cacheableAssets ? cacheableAssets[cacheKey] : value;
+        if (this._cache.has(cacheKey) && this._cache.get(cacheKey) !== expected) {
+          warn("[Cache] already has key:", cacheKey);
         }
-        this._cache.set(c, map.get(c));
+        this._cache.set(cacheKey, map.get(cacheKey));
       });
     }
-    remove(e) {
-      if (!this._cacheMap.has(e)) {
-        warn(`[Assets] Asset id ${e} was not found in the Cache`);
+    remove(key) {
+      if (!this._cacheMap.has(key)) {
+        warn(`[Assets] Asset id ${key} was not found in the Cache`);
         return;
       }
-      let t = this._cacheMap.get(e);
-      t.cacheKeys.forEach((a) => {
-        this._cache.delete(a);
+      let entry = this._cacheMap.get(key);
+      entry.cacheKeys.forEach((cacheKey) => {
+        this._cache.delete(cacheKey);
       });
-      t.keys.forEach((a) => {
-        this._cacheMap.delete(a);
+      entry.keys.forEach((key) => {
+        this._cacheMap.delete(key);
       });
     }
     get parsers() {

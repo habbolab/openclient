@@ -14,8 +14,8 @@ var FriendFurniEngravingWidget = class extends RoomWidgetBase {
     super(roomWidgetHandler, windowManagerComponent, assetLibraryCollection, localizationManager);
     this.engravingWidgetHandler.widget = this;
   }
-  open(stuffId, t, stringArrayStuffData) {
-    switch ((this.close(this._stuffId), (this._stuffId = stuffId), t)) {
+  open(stuffId, friendFurniType, stringArrayStuffData) {
+    switch ((this.close(this._stuffId), (this._stuffId = stuffId), friendFurniType)) {
       case FriendFurniTypeEnum.LOVE_LOCK:
         this._engravingView = new LoveLockEngravingView(this, stringArrayStuffData);
         break;
@@ -33,8 +33,8 @@ var FriendFurniEngravingWidget = class extends RoomWidgetBase {
     }
     this._engravingView?.open();
   }
-  close(e) {
-    if (e === this._stuffId && this._engravingView != null) {
+  close(stuffId) {
+    if (stuffId === this._stuffId && this._engravingView != null) {
       this._engravingView.dispose();
       this._engravingView = null;
       this._stuffId = -1;

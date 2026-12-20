@@ -3,8 +3,8 @@ var NavigatorAddCollapsedCategoryMessageComposer = class {
     __name(this, "NavigatorAddCollapsedCategoryMessageComposer");
   }
   _messageArray = [];
-  constructor(e) {
-    this._messageArray.push(e);
+  constructor(categoryName) {
+    this._messageArray.push(categoryName);
   }
   getMessageArray() {
     return this._messageArray ?? [];

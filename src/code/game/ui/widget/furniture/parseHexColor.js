@@ -1,5 +1,5 @@
-function parseHexColor(i) {
-  let e = /^#?([0-9a-f]{6})$/i.exec(i.trim());
-  return e ? Number.parseInt(e[1], 16) : null;
+function parseHexColor(text) {
+  let match = /^#?([0-9a-f]{6})$/i.exec(text.trim());
+  return match ? Number.parseInt(match[1], 16) : null;
 }
 __name(parseHexColor, "parseHexColor_");

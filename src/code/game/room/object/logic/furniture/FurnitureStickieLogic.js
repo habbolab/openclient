@@ -8,8 +8,8 @@ var FurnitureStickieLogic = class extends FurnitureLogic {
       RoomObjectFurnitureActionEvent.STICKIE,
     ]);
   }
-  initialize(e) {
-    super.initialize(e);
+  initialize(xml) {
+    super.initialize(xml);
     this.setColorIndexFromItemData();
     this.object?.getModelController()?.setString(RoomObjectVariableEnum.FURNITURE_IS_STICKIE, "");
   }
@@ -41,10 +41,10 @@ var FurnitureStickieLogic = class extends FurnitureLogic {
   setColorIndexFromItemData() {
     if (this.object == null) return;
     let string = this.object.getModel()?.getString(RoomObjectVariableEnum.FURNITURE_DATA) ?? "";
-    let r = ["9CCEFF", "FF9CFF", "9CFF9C", "FFFF33", "FFFFFF", "FF9C9C", "FFCC66", "9CFFFF"].indexOf(string);
-    if (r < 0) {
-      r = 3;
+    let colorIndex = ["9CCEFF", "FF9CFF", "9CFF9C", "FFFF33", "FFFFFF", "FF9C9C", "FFCC66", "9CFFFF"].indexOf(string);
+    if (colorIndex < 0) {
+      colorIndex = 3;
     }
-    this.object.getModelController().setNumber(RoomObjectVariableEnum.FURNITURE_COLOR, r + 1);
+    this.object.getModelController().setNumber(RoomObjectVariableEnum.FURNITURE_COLOR, colorIndex + 1);
   }
 };

@@ -1,4 +1,4 @@
-function claimAssetName(i, e, t) {
-  return e.has(i) || t.has(i) ? false : (t.add(i), true);
+function claimAssetName(assetName, existingNames, claimedNames) {
+  return existingNames.has(assetName) || claimedNames.has(assetName) ? false : (claimedNames.add(assetName), true);
 }
 __name(claimAssetName, "claimAssetName");

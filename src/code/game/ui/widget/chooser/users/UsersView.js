@@ -44,18 +44,18 @@ var UsersView = class UsersView {
       }
     }
   }
-  onClearClicked = __name((e) => {
+  onClearClicked = __name((event) => {
     if (!(this._ignoreListeners || this.searchTextInput == null)) {
       this.searchTextInput.text = "";
       this.onSearchChanged(null);
     }
   }, "onClearClicked");
-  onTypeChanged = __name((e) => {
+  onTypeChanged = __name((event) => {
     if (!this._ignoreListeners) {
       this.populateWithFilters();
     }
   }, "onTypeChanged");
-  onSearchChanged = __name((e) => {
+  onSearchChanged = __name((event) => {
     if (this._ignoreListeners || this.searchTextInput == null) return;
     let text = this.searchTextInput.text ?? "";
     if (this.clearButton != null) {
@@ -67,37 +67,40 @@ var UsersView = class UsersView {
     this.populateWithFilters();
   }, "onSearchChanged");
   populateWithFilters() {
-    let e = (this.searchTextInput?.text ?? "").toLowerCase();
-    let t = this.typeDropdown?.selection ?? 0;
-    if (t === 3) {
-      t = 4;
+    let searchText = (this.searchTextInput?.text ?? "").toLowerCase();
+    let selectedType = this.typeDropdown?.selection ?? 0;
+    if (selectedType === 3) {
+      selectedType = 4;
     }
-    let r = [];
-    for (let a of this._widget.items ?? [])
-      if (!((e.length > 0 && a.lowerCaseName.indexOf(e) === -1) || (t > 0 && a.type !== t))) {
-        r.push(a);
+    let filteredItems = [];
+    for (let item of this._widget.items ?? [])
+      if (!(
+        (searchText.length > 0 && item.lowerCaseName.indexOf(searchText) === -1) ||
+        (selectedType > 0 && item.type !== selectedType)
+      )) {
+        filteredItems.push(item);
       }
-    this.populate(r);
+    this.populate(filteredItems);
     if (this.amountIndicator != null) {
       this.amountIndicator.text =
         this._widget.localizations?.getLocalizationWithParams(
           "new_user_chooser.amount_indicator",
           "",
           "amount",
-          r.length.toString(),
+          filteredItems.length.toString(),
         ) ?? "";
     }
   }
-  populate(e) {
-    let t = [];
-    for (let r of e) t.push(new UsersChooserTableObject(r));
-    this._tableView?.setObjects(t);
+  populate(items) {
+    let tableObjects = [];
+    for (let item of items) tableObjects.push(new UsersChooserTableObject(item));
+    this._tableView?.setObjects(tableObjects);
   }
   createTable() {
     let tableViewContainer = this.tableViewContainer;
     if (tableViewContainer == null || this._widget.windowManager == null) return;
     this._tableView = new TableView(this._widget.windowManager, tableViewContainer, true);
-    let t = [
+    let columns = [
       new TableColumn(
         UsersView.COLUMN_USER_NAME,
         this.localize("new_user_chooser.col.name"),
@@ -106,7 +109,7 @@ var UsersView = class UsersView {
       ),
       new TableColumn(UsersView.COLUMN_TYPE, this.localize("new_user_chooser.col.type"), 0.35, TextFieldAutoSize.LEFT),
     ];
-    this._tableView.initialize(t, true, true);
+    this._tableView.initialize(columns, true, true);
     this._tableView.onRowClickedCallback = this.onListItemClicked;
     this._tableView.onRowHoveredCallback = (event) => {
       this._widget.itemHoverCallback?.(this, event?.chooserItem ?? null);
@@ -120,17 +123,17 @@ var UsersView = class UsersView {
       this._window = null;
     }
   }
-  onListItemClicked = __name((e) => {
-    let chooserItem = e?.chooserItem ?? null;
+  onListItemClicked = __name((event) => {
+    let chooserItem = event?.chooserItem ?? null;
     if (chooserItem != null) {
       this._widget.choose(chooserItem.id, chooserItem.category);
     }
   }, "onListItemClicked");
-  onClose = __name((e) => {
+  onClose = __name((event) => {
     this.hideWindow();
   }, "onClose");
-  localize(e) {
-    return this._widget.localizations?.getLocalization(e, e) ?? e;
+  localize(key) {
+    return this._widget.localizations?.getLocalization(key, key) ?? key;
   }
   get closeButton() {
     return this._window?.findChildByTag("close") ?? null;

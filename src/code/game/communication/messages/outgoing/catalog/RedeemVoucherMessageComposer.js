@@ -3,8 +3,8 @@ var RedeemVoucherMessageComposer = class {
     __name(this, "RedeemVoucherMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(voucherCode) {
+    this._data.push(voucherCode);
   }
   getMessageArray() {
     return this._data ?? [];

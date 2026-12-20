@@ -33,20 +33,20 @@ var MarketplaceItemStats = class {
   get dayOffsets() {
     return this._dayOffsets;
   }
-  set dayOffsets(e) {
-    this._dayOffsets = e.slice();
+  set dayOffsets(dayOffsets) {
+    this._dayOffsets = dayOffsets.slice();
   }
   get averagePrices() {
     return this._averagePrices;
   }
-  set averagePrices(e) {
-    this._averagePrices = e.slice();
+  set averagePrices(averagePrices) {
+    this._averagePrices = averagePrices.slice();
   }
   get soldAmounts() {
     return this._soldAmounts;
   }
-  set soldAmounts(e) {
-    this._soldAmounts = e.slice();
+  set soldAmounts(soldAmounts) {
+    this._soldAmounts = soldAmounts.slice();
   }
   get furniTypeId() {
     return this._furniTypeId;

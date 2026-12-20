@@ -1,5 +1,5 @@
-function getAttributeInfoFromFormat(i) {
-  return attributeFormatData[i] ?? attributeFormatData.float32;
+function getAttributeInfoFromFormat(format) {
+  return attributeFormatData[format] ?? attributeFormatData.float32;
 }
 var attributeFormatData;
 var initGetAttributeInfoFromFormat = __esm(() => {

@@ -3,8 +3,8 @@ var SetUIFlagsMessageComposer = class {
     __name(this, "SetUIFlagsMessageComposer");
   }
   _array = [];
-  constructor(e) {
-    this._array.push(e);
+  constructor(uiFlags) {
+    this._array.push(uiFlags);
   }
   getMessageArray() {
     return this._array ?? [];

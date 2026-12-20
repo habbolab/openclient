@@ -3,8 +3,8 @@ var InviteRoomUserToGroupMessageComposer = class {
     __name(this, "InviteRoomUserToGroupMessageComposer");
   }
   _data;
-  constructor(e) {
-    this._data = [e | 0];
+  constructor(userId) {
+    this._data = [userId | 0];
   }
   getMessageArray() {
     return this._data;

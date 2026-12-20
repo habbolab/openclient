@@ -63,17 +63,17 @@ var ShopTab = class ShopTab {
   get navigationItemTemplate() {
     return this._navigationItemTemplate;
   }
-  update(e) {
+  update(deltaTime) {
     if (!this._disposed) {
       if (this._isReady) {
-        let t = ShopTab.BG_STAR_ROTATE_SPEED * (e / 1e3);
+        let t = ShopTab.BG_STAR_ROTATE_SPEED * (deltaTime / 1e3);
         if (this._rotatingStar != null) {
           this._rotatingStar.rotation += t;
           this._rotatingStar.rotation %= 360;
           this._rotatingStar.invalidate();
         }
       } else if (this._loadingIcon != null) {
-        let t = ShopTab.LOADING_ICON_ROTATION_SPEED * (e / 1e3);
+        let t = ShopTab.LOADING_ICON_ROTATION_SPEED * (deltaTime / 1e3);
         this._loadingIcon.rotation += t;
         this._loadingIcon.rotation %= 360;
         this._loadingIcon.invalidate();
@@ -110,14 +110,14 @@ var ShopTab = class ShopTab {
   }
   addMessageEvents() {
     this._messageEvents = [new NftStoreOffersMessageEvent(this.onNftStoreOffers)];
-    for (let e of this._messageEvents) this._collectiblesController.addMessageEvent(e);
+    for (let messageEvent of this._messageEvents) this._collectiblesController.addMessageEvent(messageEvent);
   }
-  onNftStoreOffers = __name((e) => {
+  onNftStoreOffers = __name((event) => {
     if (!this._waitingForOffers || (this._navigationList?.numListItems ?? 0) !== 0) return;
     this._waitingForOffers = false;
-    let t = ClassUtils.getParserAs(e, NftStoreOffersMessageEventParser);
-    if (t != null) {
-      this._storeOffers = t?.nftStoreOffers ?? [];
+    let parser = ClassUtils.getParserAs(event, NftStoreOffersMessageEventParser);
+    if (parser != null) {
+      this._storeOffers = parser?.nftStoreOffers ?? [];
       this.createNavigationNodes();
       if (this._renderableItems.length > 0) {
         this.activateCategory(this._renderableItems[0]);
@@ -130,9 +130,9 @@ var ShopTab = class ShopTab {
   }, "onNftStoreOffers");
   createNavigationNodes() {
     this._offersByCategory = {};
-    for (let e of this._storeOffers) {
+    for (let offer of this._storeOffers) {
       let localization = this._collectiblesController.localizationManager.getLocalization(
-        this.getNavigationCategory(e.productInfo.productTypeId),
+        this.getNavigationCategory(offer.productInfo.productTypeId),
       );
       if (this._offersByCategory[localization] == null) {
         this._offersByCategory[localization] = [];
@@ -142,11 +142,11 @@ var ShopTab = class ShopTab {
         }
         this._renderableItems.push(shopNavigationNodeRenderer);
       }
-      this._offersByCategory[localization].push(e);
+      this._offersByCategory[localization].push(offer);
     }
   }
-  getNavigationCategory(e) {
-    switch (e) {
+  getNavigationCategory(productTypeId) {
+    switch (productTypeId) {
       case ProductCategoryEnum.FLOOR_ITEM:
       case ProductCategoryEnum.WALL_ITEM:
         return "shop.furni.title";
@@ -174,14 +174,14 @@ var ShopTab = class ShopTab {
   }
   populateGridItems() {
     this.clearGridItems();
-    let e =
+    let offers =
       this._activeNavigationNode != null ? (this._offersByCategory[this._activeNavigationNode.category] ?? []) : [];
-    if (e.length !== 0) {
-      for (let t of e) {
-        let r = this._gridItemTemplate?.clone();
-        if (r == null) continue;
-        let shopCollectibleItemRenderer = new ShopCollectibleItemRenderer(this.controller, t, r, this);
-        this.itemGrid?.addGridItem(r);
+    if (offers.length !== 0) {
+      for (let offer of offers) {
+        let gridItem = this._gridItemTemplate?.clone();
+        if (gridItem == null) continue;
+        let shopCollectibleItemRenderer = new ShopCollectibleItemRenderer(this.controller, offer, gridItem, this);
+        this.itemGrid?.addGridItem(gridItem);
         this._gridItems.push(shopCollectibleItemRenderer);
       }
       if (this._gridItems.length > 0) {
@@ -191,7 +191,7 @@ var ShopTab = class ShopTab {
   }
   clearGridItems() {
     this._selectedItem = null;
-    for (let e of this._gridItems) e.dispose();
+    for (let itemRenderer of this._gridItems) itemRenderer.dispose();
     this._gridItems = [];
     this.itemGrid?.destroyGridItems();
   }
@@ -207,11 +207,11 @@ var ShopTab = class ShopTab {
     if (this.emeraldPriceText != null) {
       this.emeraldPriceText.caption = `${offer.emeraldPrice}`;
     }
-    let r = offer.mintLimit > 0;
+    let hasMintLimit = offer.mintLimit > 0;
     if (this.mintLimitContainer != null) {
-      this.mintLimitContainer.visible = r;
+      this.mintLimitContainer.visible = hasMintLimit;
     }
-    if (r && this.mintLimitText != null) {
+    if (hasMintLimit && this.mintLimitText != null) {
       this.mintLimitText.caption = `${offer.mintedCount}/${offer.mintLimit}`;
     }
     if (offer.mintedCount < offer.mintLimit || offer.mintLimit === -1) {
@@ -220,7 +220,7 @@ var ShopTab = class ShopTab {
       this.buyButton?.disable();
     }
   }
-  onClickBuy = __name((e) => {
+  onClickBuy = __name((event) => {
     if (this._selectedItem == null) return;
     let nftStorePurchaseOffer = new NftStorePurchaseOffer(this._selectedItem.offer);
     let catalog = this.controller.catalog;
@@ -233,14 +233,14 @@ var ShopTab = class ShopTab {
   clearNavigationList() {
     this._activeNavigationNode = null;
     this._navigationList?.removeListItems();
-    for (let e of this._renderableItems) e.dispose();
+    for (let renderableItem of this._renderableItems) renderableItem.dispose();
     this._renderableItems = [];
   }
   removeMessageEvents() {
     if (this._messageEvents != null) {
-      for (let e of this._messageEvents) {
-        this._collectiblesController.removeMessageEvent(e);
-        e.dispose();
+      for (let messageEvent of this._messageEvents) {
+        this._collectiblesController.removeMessageEvent(messageEvent);
+        messageEvent.dispose();
       }
       this._messageEvents = null;
     }

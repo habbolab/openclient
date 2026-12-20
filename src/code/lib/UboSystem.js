@@ -20,57 +20,59 @@ var initUboSystem = __esm(() => {
           "Current environment does not allow unsafe-eval, please use pixi.js/unsafe-eval module to enable support.",
         );
     }
-    ensureUniformGroup(e) {
-      let uniformGroupData = this.getUniformGroupData(e);
-      if (!e.buffer) {
-        e.buffer = new PixiBuffer({
+    ensureUniformGroup(uniformGroup) {
+      let uniformGroupData = this.getUniformGroupData(uniformGroup);
+      if (!uniformGroup.buffer) {
+        uniformGroup.buffer = new PixiBuffer({
           data: new Float32Array(uniformGroupData.layout.size / 4),
           usage: BufferUsage.UNIFORM | BufferUsage.COPY_DST,
         });
       }
     }
-    getUniformGroupData(e) {
-      return this._syncFunctionHash[e._signature] || this._initUniformGroup(e);
+    getUniformGroupData(uniformGroup) {
+      return this._syncFunctionHash[uniformGroup._signature] || this._initUniformGroup(uniformGroup);
     }
-    _initUniformGroup(e) {
-      let signature = e._signature;
-      let r = this._syncFunctionHash[signature];
-      if (!r) {
-        let a = Object.keys(e.uniformStructures).map((d) => e.uniformStructures[d]);
-        let uboElements = this._adaptor.createUboElements(a);
-        let o = this._generateUboSync(uboElements.uboElements);
-        r = this._syncFunctionHash[signature] = { layout: uboElements, syncFunction: o };
+    _initUniformGroup(uniformGroup) {
+      let signature = uniformGroup._signature;
+      let groupData = this._syncFunctionHash[signature];
+      if (!groupData) {
+        let uniformStructures = Object.keys(uniformGroup.uniformStructures).map(
+          (structureName) => uniformGroup.uniformStructures[structureName],
+        );
+        let uboElements = this._adaptor.createUboElements(uniformStructures);
+        let syncFunction = this._generateUboSync(uboElements.uboElements);
+        groupData = this._syncFunctionHash[signature] = { layout: uboElements, syncFunction };
       }
       return this._syncFunctionHash[signature];
     }
-    _generateUboSync(e) {
-      return this._adaptor.generateUboSync(e);
+    _generateUboSync(uboElements) {
+      return this._adaptor.generateUboSync(uboElements);
     }
-    syncUniformGroup(e, t, r) {
-      let uniformGroupData = this.getUniformGroupData(e);
-      if (!e.buffer) {
-        e.buffer = new PixiBuffer({
+    syncUniformGroup(uniformGroup, data, offset) {
+      let uniformGroupData = this.getUniformGroupData(uniformGroup);
+      if (!uniformGroup.buffer) {
+        uniformGroup.buffer = new PixiBuffer({
           data: new Float32Array(uniformGroupData.layout.size / 4),
           usage: BufferUsage.UNIFORM | BufferUsage.COPY_DST,
         });
       }
-      let s = null;
-      if (!t) {
-        t = e.buffer.data;
-        s = e.buffer.dataInt32;
+      let dataInt32 = null;
+      if (!data) {
+        data = uniformGroup.buffer.data;
+        dataInt32 = uniformGroup.buffer.dataInt32;
       }
-      if (!r) {
-        r = 0;
+      if (!offset) {
+        offset = 0;
       }
-      uniformGroupData.syncFunction(e.uniforms, t, s, r);
+      uniformGroupData.syncFunction(uniformGroup.uniforms, data, dataInt32, offset);
       return true;
     }
-    updateUniformGroup(e) {
-      if (e.isStatic && !e._dirtyId) return false;
-      e._dirtyId = 0;
-      let t = this.syncUniformGroup(e);
-      e.buffer.update();
-      return t;
+    updateUniformGroup(uniformGroup) {
+      if (uniformGroup.isStatic && !uniformGroup._dirtyId) return false;
+      uniformGroup._dirtyId = 0;
+      let synced = this.syncUniformGroup(uniformGroup);
+      uniformGroup.buffer.update();
+      return synced;
     }
     destroy() {
       this._syncFunctionHash = null;

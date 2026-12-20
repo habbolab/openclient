@@ -9,12 +9,12 @@ var RotatingRoomSpriteCanvas = class extends RoomSpriteCanvas {
   _originalDirection = null;
   _originalLocation = null;
   _counter = 0;
-  constructor(e, t, r, a, s) {
-    super(e, t, r, a, s);
+  constructor(container, canvasId, width, height, scale) {
+    super(container, canvasId, width, height, scale);
   }
-  render(e, t = false) {
+  render(timestamp, forceRender = false) {
     this.doMagic();
-    super.render(e, t);
+    super.render(timestamp, forceRender);
   }
   getRoomGeometry() {
     return this.geometry;
@@ -59,7 +59,7 @@ var RotatingRoomSpriteCanvas = class extends RoomSpriteCanvas {
     if (this._isShaking) {
       this._counter++;
       let originalDirection = this._originalDirection;
-      let r = Vector3d.sum(
+      let shakeDirection = Vector3d.sum(
         originalDirection,
         new Vector3d(
           Math.sin(((this._counter * 5) / 180) * Math.PI) * 2,
@@ -67,7 +67,7 @@ var RotatingRoomSpriteCanvas = class extends RoomSpriteCanvas {
           Math.sin(((this._counter * 10) / 180) * Math.PI) * 2,
         ),
       );
-      roomGeometry.direction = r;
+      roomGeometry.direction = shakeDirection;
     } else {
       this._counter = 0;
       roomGeometry.direction = this._originalDirection;

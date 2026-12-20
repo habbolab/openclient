@@ -31,13 +31,13 @@ var Background = class extends FlashSprite {
   }
   resize() {
     if (this.stage == null || this._backgroundImageBitmap == null || this._loginBackgroundTileBitmap == null) return;
-    let e = Math.max(1, Math.ceil(this.stage.stageWidth));
-    let t = Math.max(1, Math.ceil(this.stage.stageHeight));
-    this._backgroundImageBitmap.bitmapData = createVerticalGradientBitmap(e, t, 809599, 801381);
+    let width = Math.max(1, Math.ceil(this.stage.stageWidth));
+    let height = Math.max(1, Math.ceil(this.stage.stageHeight));
+    this._backgroundImageBitmap.bitmapData = createVerticalGradientBitmap(width, height, 809599, 801381);
     this._loginBackgroundTileBitmap.bitmapData =
-      this._backgroundTileBitmap != null ? createTiledBitmap(e, t, this._backgroundTileBitmap) : null;
+      this._backgroundTileBitmap != null ? createTiledBitmap(width, height, this._backgroundTileBitmap) : null;
   }
-  onAddedToStage = __name((e) => {
+  onAddedToStage = __name((event) => {
     if (this._backgroundImageBitmap == null) {
       this._backgroundTileBitmap = getAirAssetBitmap("hitchTile_png");
       this._backgroundImageBitmap = new Bitmap();
@@ -47,5 +47,5 @@ var Background = class extends FlashSprite {
       this.resize();
     }
   }, "onAddedToStage");
-  handleRemovedFromStage = __name((e) => {}, "handleRemovedFromStage");
+  handleRemovedFromStage = __name((event) => {}, "handleRemovedFromStage");
 };

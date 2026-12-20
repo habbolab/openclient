@@ -13,10 +13,10 @@ var VariableLeaderboardColumnData = class VariableLeaderboardColumnData {
   _type;
   _label;
   _width;
-  constructor(e, label, r) {
-    this._type = e | 0;
+  constructor(type, label, width) {
+    this._type = type | 0;
     this._label = label;
-    this._width = r | 0;
+    this._width = width | 0;
   }
   get type() {
     return this._type;
@@ -40,17 +40,17 @@ var VariableLeaderboardColumnData = class VariableLeaderboardColumnData {
         return VariableLeaderboardColumnData.PIXEL_WIDTH_SMALL;
     }
   }
-  static isValidWidth(e) {
-    e |= 0;
+  static isValidWidth(width) {
+    width |= 0;
     return (
-      e === VariableLeaderboardColumnData.WIDTH_SMALL ||
-      e === VariableLeaderboardColumnData.WIDTH_MEDIUM ||
-      e === VariableLeaderboardColumnData.WIDTH_LARGE ||
-      e === VariableLeaderboardColumnData.WIDTH_XL
+      width === VariableLeaderboardColumnData.WIDTH_SMALL ||
+      width === VariableLeaderboardColumnData.WIDTH_MEDIUM ||
+      width === VariableLeaderboardColumnData.WIDTH_LARGE ||
+      width === VariableLeaderboardColumnData.WIDTH_XL
     );
   }
-  static defaultWidth(e) {
-    switch (e | 0) {
+  static defaultWidth(type) {
+    switch (type | 0) {
       case VariableLeaderboardColumnType.USERNAME:
         return VariableLeaderboardColumnData.WIDTH_XL;
       case VariableLeaderboardColumnType.TEXT_CONNECTION:

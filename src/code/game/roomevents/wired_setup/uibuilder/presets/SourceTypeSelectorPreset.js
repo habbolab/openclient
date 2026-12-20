@@ -4,23 +4,23 @@ var SourceTypeSelectorPreset = class extends WiredUIPreset {
   }
   _window;
   _picker;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e) {
+  setupPreset(params) {
     this._window = this._presetWiredStyle.createSourceTypeSelector();
     if (this._window.tags.indexOf("NEW") !== -1) {
-      this._picker = new NewSourceTypePicker(this._roomEvents, this._window, e.listener);
+      this._picker = new NewSourceTypePicker(this._roomEvents, this._window, params.listener);
     } else {
-      this._picker = new SourceTypePicker(this._roomEvents, this._window, e.listener);
+      this._picker = new SourceTypePicker(this._roomEvents, this._window, params.listener);
     }
-    this._picker.initialize(e.ids, e.currentSelection);
+    this._picker.initialize(params.ids, params.currentSelection);
   }
-  select(e) {
-    this._picker.select(e);
+  select(id) {
+    this._picker.select(id);
   }
-  reinit(e, t) {
-    this._picker.initialize(e, t);
+  reinit(ids, currentSelection) {
+    this._picker.initialize(ids, currentSelection);
   }
   hasStaticWidth() {
     return true;
@@ -31,8 +31,8 @@ var SourceTypeSelectorPreset = class extends WiredUIPreset {
   get window() {
     return this._window;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
   }
   dispose() {
     if (!this.disposed) {

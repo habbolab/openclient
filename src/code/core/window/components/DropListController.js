@@ -8,7 +8,7 @@ var DropListController = class extends DropBaseController {
   addMenuItem(windowModel) {
     return this.addMenuItemAt(windowModel, (this._menuItemArray ?? (this._menuItemArray = [])).length);
   }
-  addMenuItemAt(windowModel, t) {
+  addMenuItemAt(windowModel, index) {
     let menuItemArray = this._menuItemArray ?? (this._menuItemArray = []);
     return windowModel !== null && menuItemArray.indexOf(windowModel) === -1
       ? !this.getTitleLabel() &&
@@ -27,9 +27,9 @@ var DropListController = class extends DropBaseController {
               windowModel)
       : null;
   }
-  getMenuItemAt(e) {
+  getMenuItemAt(index) {
     let menuItemArray = this._menuItemArray ?? (this._menuItemArray = []);
-    return e > -1 && e < menuItemArray.length ? menuItemArray[e] : null;
+    return index > -1 && index < menuItemArray.length ? menuItemArray[index] : null;
   }
   removeMenuItem(windowModel) {
     let menuItemArray = this._menuItemArray ?? (this._menuItemArray = []);
@@ -41,9 +41,9 @@ var DropListController = class extends DropBaseController {
         windowModel)
       : null;
   }
-  removeMenuItemAt(e) {
-    let t = this._itemArray()[e] ?? null;
-    return t ? this.removeMenuItem(t) : null;
+  removeMenuItemAt(index) {
+    let windowModel = this._itemArray()[index] ?? null;
+    return windowModel ? this.removeMenuItem(windowModel) : null;
   }
   getMenuItemIndex(windowModel) {
     return (this._menuItemArray ?? (this._menuItemArray = [])).indexOf(windowModel);

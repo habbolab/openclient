@@ -14,7 +14,7 @@ var FurnitureRecolorPreviewView = class {
   _color = 0;
   _furnitureRecolorPreviewViewImageRequestId = 0;
   _disposed = false;
-  open(roomObject, t) {
+  open(roomObject, color) {
     this._typeId = roomObject.getModel().getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID) | 0;
     let direction = roomObject.getDirection();
     this._direction = new Vector3d(direction.x, direction.y, direction.z);
@@ -27,7 +27,7 @@ var FurnitureRecolorPreviewView = class {
     this._furnitureRecolorPreviewViewImageRequestId = 0;
     this._color = 4294967295;
     this.previewImage.bitmap = null;
-    this.setColor(t);
+    this.setColor(color);
   }
   setColor(color) {
     color >>>= 0;
@@ -39,10 +39,10 @@ var FurnitureRecolorPreviewView = class {
     }
   }
   render() {
-    let e = this._stuffData.clone();
-    e.setProperty("r", String((this._color >> 16) & 255));
-    e.setProperty("g", String((this._color >> 8) & 255));
-    e.setProperty("b", String(this._color & 255));
+    let stuffData = this._stuffData.clone();
+    stuffData.setProperty("r", String((this._color >> 16) & 255));
+    stuffData.setProperty("g", String((this._color >> 8) & 255));
+    stuffData.setProperty("b", String(this._color & 255));
     let furnitureImage = this._roomEngine.getFurnitureImage(
       this._typeId,
       this._direction,
@@ -52,7 +52,7 @@ var FurnitureRecolorPreviewView = class {
       this._extraData,
       -1,
       -1,
-      new MapStuffData(e),
+      new MapStuffData(stuffData),
     );
     if (furnitureImage != null) {
       this._furnitureRecolorPreviewViewImageRequestId = furnitureImage.id > 0 ? furnitureImage.id : 0;
@@ -62,8 +62,8 @@ var FurnitureRecolorPreviewView = class {
       }
     }
   }
-  imageReady(e, bitmapData) {
-    if (!this._disposed && e === this._furnitureRecolorPreviewViewImageRequestId) {
+  imageReady(imageId, bitmapData) {
+    if (!this._disposed && imageId === this._furnitureRecolorPreviewViewImageRequestId) {
       this._furnitureRecolorPreviewViewImageRequestId = 0;
       bitmapData.dispose();
       this.render();
@@ -71,27 +71,27 @@ var FurnitureRecolorPreviewView = class {
       bitmapData?.dispose();
     }
   }
-  imageFailed(e) {
-    if (e === this._furnitureRecolorPreviewViewImageRequestId) {
+  imageFailed(imageId) {
+    if (imageId === this._furnitureRecolorPreviewViewImageRequestId) {
       this._furnitureRecolorPreviewViewImageRequestId = 0;
     }
   }
   showImage(bitmapData) {
-    let t = this.previewImage.bitmap;
-    if (t == null) {
-      t = new BitmapData(this.previewImage.width, this.previewImage.height, true, 0);
+    let bitmap = this.previewImage.bitmap;
+    if (bitmap == null) {
+      bitmap = new BitmapData(this.previewImage.width, this.previewImage.height, true, 0);
     } else {
-      t.fillRect(t.rect, 0);
+      bitmap.fillRect(bitmap.rect, 0);
     }
-    let r = Math.min(1, t.width / bitmapData.width, t.height / bitmapData.height);
+    let scale = Math.min(1, bitmap.width / bitmapData.width, bitmap.height / bitmapData.height);
     let flashMatrix = new FlashMatrix();
-    flashMatrix.scale(r, r);
+    flashMatrix.scale(scale, scale);
     flashMatrix.translate(
-      Math.round((t.width - bitmapData.width * r) / 2),
-      Math.round((t.height - bitmapData.height * r) / 2),
+      Math.round((bitmap.width - bitmapData.width * scale) / 2),
+      Math.round((bitmap.height - bitmapData.height * scale) / 2),
     );
-    t.draw(bitmapData, flashMatrix);
-    this.previewImage.bitmap = t;
+    bitmap.draw(bitmapData, flashMatrix);
+    this.previewImage.bitmap = bitmap;
   }
   get disposed() {
     return this._disposed;

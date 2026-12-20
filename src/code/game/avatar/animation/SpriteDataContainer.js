@@ -11,18 +11,18 @@ var SpriteDataContainer = class {
   _dx = [];
   _dy = [];
   _dz = [];
-  constructor(animation, t) {
+  constructor(animation, xml) {
     this._animation = animation;
-    this._id = getXmlAttribute(t, "id");
-    this._ink = getXmlIntAttribute(t, "ink");
-    this._member = getXmlAttribute(t, "member");
-    this._hasStaticY = getXmlIntAttribute(t, "staticY") !== 0;
-    this._hasDirections = getXmlIntAttribute(t, "directions") !== 0;
-    for (let r of getXmlChildren(t, "direction")) {
-      let xmlIntAttribute = getXmlIntAttribute(r, "id");
-      this._dx[xmlIntAttribute] = getXmlIntAttribute(r, "dx");
-      this._dy[xmlIntAttribute] = getXmlIntAttribute(r, "dy");
-      this._dz[xmlIntAttribute] = getXmlIntAttribute(r, "dz");
+    this._id = getXmlAttribute(xml, "id");
+    this._ink = getXmlIntAttribute(xml, "ink");
+    this._member = getXmlAttribute(xml, "member");
+    this._hasStaticY = getXmlIntAttribute(xml, "staticY") !== 0;
+    this._hasDirections = getXmlIntAttribute(xml, "directions") !== 0;
+    for (let directionXml of getXmlChildren(xml, "direction")) {
+      let xmlIntAttribute = getXmlIntAttribute(directionXml, "id");
+      this._dx[xmlIntAttribute] = getXmlIntAttribute(directionXml, "dx");
+      this._dy[xmlIntAttribute] = getXmlIntAttribute(directionXml, "dy");
+      this._dz[xmlIntAttribute] = getXmlIntAttribute(directionXml, "dz");
     }
   }
   getDirectionOffsetX(e) {

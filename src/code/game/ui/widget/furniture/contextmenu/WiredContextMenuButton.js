@@ -10,8 +10,8 @@ var WiredContextMenuButton = class WiredContextMenuButton {
   _id = 0;
   _enabled = false;
   _r5ea3087cf3bbf5 = 0;
-  constructor(e) {
-    this.window = e.clone();
+  constructor(template) {
+    this.window = template.clone();
     this._button = this.window.findChildByName("button");
     this._label = this.window.findChildByName("label");
     this._button.addEventListener(WindowMouseEvent.CLICK, () => {
@@ -28,30 +28,30 @@ var WiredContextMenuButton = class WiredContextMenuButton {
       this._button.color = 4281286990;
     });
   }
-  static _r75a476729c5627(e) {
-    return this.POOL.pop() ?? new WiredContextMenuButton(e);
+  static _r75a476729c5627(template) {
+    return this.POOL.pop() ?? new WiredContextMenuButton(template);
   }
-  initialize(e, t, enabled, callback) {
-    this._id = e;
+  initialize(id, text, enabled, callback) {
+    this._id = id;
     this._enabled = enabled;
     this._callback = callback;
     this._label.autoSize = TextFieldAutoSize.NONE;
     this._label.wordWrap = false;
-    this._label.text = t;
+    this._label.text = text;
     this._r5ea3087cf3bbf5 = Math.ceil(this._label.textWidth) + 14;
     this._label.wordWrap = true;
     this._label.autoSize = TextFieldAutoSize.CENTER;
-    this._label.text = t;
+    this._label.text = text;
     this._label.textColor = enabled ? 16777215 : 9150640;
     this.resizeToWidth(this.window.width);
     this._button.color = 4281286990;
     WindowUtils.disableSection(this._button, !enabled, 1);
     this.window.visible = true;
   }
-  resizeToWidth(e) {
-    this.window.width = e;
-    this._button.width = e + 6;
-    this._label.width = e - 10;
+  resizeToWidth(width) {
+    this.window.width = width;
+    this._button.width = width + 6;
+    this._label.width = width - 10;
     this._label.x = 8;
     this.window.height = Math.max(26, this._label.height + 10) + 1;
     this._button.height = this.window.height + 9;

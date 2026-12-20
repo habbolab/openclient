@@ -53,20 +53,20 @@ var ClubCenterView = class {
     this._controller = null;
     this._widget = null;
   }
-  dataReceived(scrKickbackData, purse, r, bitmapData) {
-    let s = this._controller?.resolveClubStatus() ?? ClubStatus.NONE;
-    this.setElementText("status_title", "${hccenter.status." + s + "}");
+  dataReceived(scrKickbackData, purse, unclaimedGifts, bitmapData) {
+    let clubStatus = this._controller?.resolveClubStatus() ?? ClubStatus.NONE;
+    this.setElementText("status_title", "${hccenter.status." + clubStatus + "}");
     if (scrKickbackData == null || purse == null) {
       this.setElementVisibility("gift_content", false);
       this.setElementVisibility("special_container", false);
       return;
     }
     this.setElementVisibility("gift_content", true);
-    let o = this.getLocalization("hccenter.status." + s + ".info");
-    o = o.replace("%timeleft%", this.formatMinutes(purse.minutesUntilExpiration ?? 0));
-    o = o.replace("%joindate%", scrKickbackData.firstSubscriptionDate);
-    o = o.replace("%streakduration%", this.formatDays(scrKickbackData.currentHcStreak));
-    this.setElementText("status_info", o);
+    let statusInfo = this.getLocalization("hccenter.status." + clubStatus + ".info");
+    statusInfo = statusInfo.replace("%timeleft%", this.formatMinutes(purse.minutesUntilExpiration ?? 0));
+    statusInfo = statusInfo.replace("%joindate%", scrKickbackData.firstSubscriptionDate);
+    statusInfo = statusInfo.replace("%streakduration%", this.formatDays(scrKickbackData.currentHcStreak));
+    this.setElementText("status_info", statusInfo);
     let childByName = this.container?.findChildByName("hc_badge");
     if (childByName != null && bitmapData != null) {
       childByName.bitmap = bitmapData;
@@ -78,40 +78,40 @@ var ClubCenterView = class {
         this.setElementText("special_time_content", this.formatMinutes(scrKickbackData.timeUntilPayday));
       }
       this.setElementVisibility("special_time_content", true);
-      let f = scrKickbackData.creditRewardForMonthlySpent + scrKickbackData.creditRewardForStreakBonus;
-      if (f > 0) {
+      let creditReward = scrKickbackData.creditRewardForMonthlySpent + scrKickbackData.creditRewardForStreakBonus;
+      if (creditReward > 0) {
         this.setElementVisibility("special_amount_icon", true);
         this.setElementVisibility("special_amount_title", true);
         this.setElementVisibility("special_amount_content", true);
         this.setElementVisibility("special_breakdown_link", true);
         this.setElementText(
           "special_amount_content",
-          this.getLocalization("hccenter.special.sum").replace("%credits%", String(f)),
+          this.getLocalization("hccenter.special.sum").replace("%credits%", String(creditReward)),
         );
       }
     }
-    let c = this.container?.findChildByName("btn_gift");
-    if (s === ClubStatus.ACTIVE && r > 0) {
-      if (c != null) {
-        c.caption = "${hccenter.btn.gifts.redeem}";
+    let button = this.container?.findChildByName("btn_gift");
+    if (clubStatus === ClubStatus.ACTIVE && unclaimedGifts > 0) {
+      if (button != null) {
+        button.caption = "${hccenter.btn.gifts.redeem}";
       }
       this.setElementText(
         "gift_info",
-        this.getLocalization("hccenter.unclaimedgifts").replace("%unclaimedgifts%", String(r)),
+        this.getLocalization("hccenter.unclaimedgifts").replace("%unclaimedgifts%", String(unclaimedGifts)),
       );
     } else {
-      if (c != null) {
-        c.caption = "${hccenter.btn.gifts.view}";
+      if (button != null) {
+        button.caption = "${hccenter.btn.gifts.view}";
       }
       this.setElementText("gift_info", this.getLocalization("hccenter.gift.info"));
     }
-    c = this.container?.findChildByName("btn_buy");
-    if (c != null) {
-      c.caption = s === ClubStatus.ACTIVE ? "${hccenter.btn.extend}" : "${hccenter.btn.buy}";
+    button = this.container?.findChildByName("btn_buy");
+    if (button != null) {
+      button.caption = clubStatus === ClubStatus.ACTIVE ? "${hccenter.btn.extend}" : "${hccenter.btn.buy}";
     }
   }
-  avatarImageReady(e) {
-    if (e !== this._figure) return;
+  avatarImageReady(figure) {
+    if (figure !== this._figure) return;
     let avatarImage =
       this._controller?.avatarRenderManager_?.createAvatarImage(this._figure, AvatarScaleType.LARGE, null, this) ??
       null;
@@ -126,11 +126,11 @@ var ClubCenterView = class {
   get disposed() {
     return this._controller == null;
   }
-  setVideoOfferButtonVisibility(e, t) {
+  setVideoOfferButtonVisibility(visible, enabled) {
     let childByName = this._window?.findChildByName("btn_earn");
     if (childByName != null) {
-      childByName.visible = e;
-      if (t) {
+      childByName.visible = visible;
+      if (enabled) {
         childByName.enable();
         childByName.alpha = 0;
       } else {
@@ -139,11 +139,14 @@ var ClubCenterView = class {
       }
     }
   }
-  onInput = __name((e, t) => {
-    let r = e;
-    let a = t;
-    if (!(r == null || a == null || this._controller == null) && r.type === WindowMouseEvent.CLICK)
-      switch ((r.stopImmediatePropagation(), r.stopPropagation(), a.name)) {
+  onInput = __name((event, target) => {
+    let mouseEvent = event;
+    let targetWindow = target;
+    if (
+      !(mouseEvent == null || targetWindow == null || this._controller == null) &&
+      mouseEvent.type === WindowMouseEvent.CLICK
+    )
+      switch ((mouseEvent.stopImmediatePropagation(), mouseEvent.stopPropagation(), targetWindow.name)) {
         case "header_button_close":
           this._controller.removeView();
           break;
@@ -175,32 +178,32 @@ var ClubCenterView = class {
   get container() {
     return this._window;
   }
-  setElementText(e, t) {
-    let childByName = this.container?.findChildByName(e);
+  setElementText(elementName, text) {
+    let childByName = this.container?.findChildByName(elementName);
     if (childByName != null) {
-      childByName.text = t;
+      childByName.text = text;
     }
   }
-  setElementVisibility(e, t) {
-    let childByName = this.container?.findChildByName(e);
+  setElementVisibility(elementName, visible) {
+    let childByName = this.container?.findChildByName(elementName);
     if (childByName != null) {
-      childByName.visible = t;
+      childByName.visible = visible;
     }
   }
-  removeElement_(e) {
-    let childByName = this.container?.findChildByName(e);
+  removeElement_(elementName) {
+    let childByName = this.container?.findChildByName(elementName);
     let parent = childByName?.parent;
     if (childByName != null && parent != null) {
       parent.removeChild(childByName);
     }
   }
-  getLocalization(e) {
-    return this._controller?.localization?.getLocalization(e, e) ?? "";
+  getLocalization(key) {
+    return this._controller?.localization?.getLocalization(key, key) ?? "";
   }
-  formatMinutes(e) {
-    return FriendlyTime.getShortFriendlyTime(this._controller?.localization, e * 60);
+  formatMinutes(minutes) {
+    return FriendlyTime.getShortFriendlyTime(this._controller?.localization, minutes * 60);
   }
-  formatDays(e) {
-    return FriendlyTime.getShortFriendlyTime(this._controller?.localization, e * 86400);
+  formatDays(days) {
+    return FriendlyTime.getShortFriendlyTime(this._controller?.localization, days * 86400);
   }
 };

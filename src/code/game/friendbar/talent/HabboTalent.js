@@ -94,19 +94,19 @@ var HabboTalent = class extends AbstractView {
   send(messageComposer) {
     this._communicationManager?.connection.send(messageComposer);
   }
-  getXmlWindow(e, t = 1) {
-    let content = this.assets.getAssetByName(`${e}_xml`)?.content;
-    if (content == null) throw new Error(`Failed to build window ${e}_xml! Missing asset.`);
+  getXmlWindow(windowName, t = 1) {
+    let content = this.assets.getAssetByName(`${windowName}_xml`)?.content;
+    if (content == null) throw new Error(`Failed to build window ${windowName}_xml! Missing asset.`);
     return this._windowManager?.buildFromXML(content, t) ?? null;
   }
-  getModalXmlWindow(e) {
-    let content = this.assets.getAssetByName(`${e}_xml`)?.content;
-    if (content == null) throw new Error(`Failed to build window ${e}_xml! Missing asset.`);
+  getModalXmlWindow(windowName) {
+    let content = this.assets.getAssetByName(`${windowName}_xml`)?.content;
+    if (content == null) throw new Error(`Failed to build window ${windowName}_xml! Missing asset.`);
     return this._windowManager?.buildModalDialogFromXML(content) ?? null;
   }
-  testLevelUp(e, talentTrackLevel) {
+  testLevelUp(track, talentTrackLevel) {
     this._talentLevelUp?.showWindow(
-      e,
+      track,
       talentTrackLevel.level,
       talentTrackLevel.rewardPerks,
       talentTrackLevel.rewardProducts,
@@ -115,13 +115,13 @@ var HabboTalent = class extends AbstractView {
   get linkPattern() {
     return "talent/";
   }
-  linkReceived(e) {
-    let t = e.split("/");
-    if (!(t.length < 2))
-      switch (t[1]) {
+  linkReceived(link) {
+    let parts = link.split("/");
+    if (!(parts.length < 2))
+      switch (parts[1]) {
         case "open":
-          if (t.length > 2)
-            switch (t[2]) {
+          if (parts.length > 2)
+            switch (parts[2]) {
               case TalentEnum.CITIZENSHIP:
                 this._tracking?.trackTalentTrackOpen(TalentEnum.CITIZENSHIP, "citizenshiplink");
                 this.send(new GetTalentTrackMessageComposer(TalentEnum.CITIZENSHIP));

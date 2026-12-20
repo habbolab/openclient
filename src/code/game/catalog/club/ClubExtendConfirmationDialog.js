@@ -78,7 +78,7 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
     this.setCaption("your_price_label", localization?.getLocalization(`${this._localizationKey}price.label`) ?? "");
     this.setCaption("buy_now_button", localization?.getLocalization(`${this._localizationKey}buy.button`) ?? "");
     this.setCaption("maybe_later_link", localization?.getLocalization(`${this._localizationKey}later.link`) ?? "");
-    let t = "";
+    let expirationText = "";
     if (this._offer._subscriptionDaysLeft > 1) {
       localization?.registerParameter(
         `${this._localizationKey}expiration_days_left`,
@@ -90,11 +90,11 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
         "duration",
         (31 * this._offer.months).toString(),
       );
-      t = localization?.getLocalization(`${this._localizationKey}expiration_days_left`) ?? "";
+      expirationText = localization?.getLocalization(`${this._localizationKey}expiration_days_left`) ?? "";
     } else {
-      t = localization?.getLocalization(`${this._localizationKey}expires_today`) ?? "";
+      expirationText = localization?.getLocalization(`${this._localizationKey}expires_today`) ?? "";
     }
-    this.setCaption("offer_expiration", t);
+    this.setCaption("offer_expiration", expirationText);
     this._maybeLaterRegion = this._view.findChildByName("maybe_later_region");
     this._maybeLaterLink = this._view.findChildByName("maybe_later_link");
     this._maybeLaterRegion?.addEventListener(WindowMouseEvent.OUT, this.onMouseOutLaterRegion);
@@ -112,24 +112,24 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
       childByName.height = 144;
       childByName.width = 133;
     }
-    let s =
+    let teaserUrl =
       this._controller.config?.interpolate(ClubExtendConfirmationDialog.EXTEND_TEASER_IMAGE_URL) ??
       ClubExtendConfirmationDialog.EXTEND_TEASER_IMAGE_URL;
     if (this._controller.config != null) {
-      s = this._controller.config.updateUrlProtocol(s);
+      teaserUrl = this._controller.config.updateUrlProtocol(teaserUrl);
     }
     this.loadAssetFromUrl(
       "club_teaser",
       "club_teaser",
-      s,
+      teaserUrl,
       ClubExtendConfirmationDialog.TEASER_IMAGE_MIME_TYPE,
       this.onTeaserLoaded,
     );
     let childByName2 = this._view.findChildByName("itemlist_vertical");
     let childByName3 = this._view.findChildByName("total_amount_line");
-    let c = this._view.findChildByName("background_container");
-    if (childByName2 != null && childByName3 != null && c != null) {
-      c.height = childByName2.y + childByName3.height + childByName3.y;
+    let backgroundContainer = this._view.findChildByName("background_container");
+    if (childByName2 != null && childByName3 != null && backgroundContainer != null) {
+      backgroundContainer.height = childByName2.y + childByName3.height + childByName3.y;
     }
     this._creditAnimationBitmap = this._view.findChildByName(
       ClubExtendConfirmationDialog.YOUR_PRICE_ICON_BITMAP_ELEMENT_NAME,
@@ -140,8 +140,8 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
     }
     this.startAnimation();
   }
-  setActivityPointIconStyle(e) {
-    let childByName = this._view?.findChildByName(e);
+  setActivityPointIconStyle(elementName) {
+    let childByName = this._view?.findChildByName(elementName);
     if (childByName != null && this._offer != null) {
       childByName.style = ActivityPointTypeEnum.getIconStyleFor(
         this._offer._originalActivityPointType,
@@ -186,15 +186,15 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
     if (this._creditAnimationBitmap == null || this._animationFrame >= ClubExtendConfirmationDialog.CREDIT_IMAGE_COUNT)
       return;
     this._creditAnimationBitmap.bitmap?.dispose();
-    let e = this._creditImages[this._animationFrame];
-    if (e != null) {
+    let creditImage = this._creditImages[this._animationFrame];
+    if (creditImage != null) {
       this._creditAnimationBitmap.bitmap = new BitmapData(
         this._creditAnimationBitmap.width,
         this._creditAnimationBitmap.height,
         true,
         0,
       );
-      this._creditAnimationBitmap.bitmap.copyPixels(e, e.rect, new FlashPoint(0, 0));
+      this._creditAnimationBitmap.bitmap.copyPixels(creditImage, creditImage.rect, new FlashPoint(0, 0));
     }
   }
   startAnimationFrame() {
@@ -225,11 +225,11 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
       this._animationRound = 0;
     }
   }, "onAnimationFrameComplete");
-  getBitmapDataFromAsset(e) {
-    return this._controller?.assets?.getAssetByName(e)?.content ?? null;
+  getBitmapDataFromAsset(assetName) {
+    return this._controller?.assets?.getAssetByName(assetName)?.content ?? null;
   }
-  setElementBitmapData(e, bitmapData) {
-    let childByName = this._view?.findChildByName(e);
+  setElementBitmapData(elementName, bitmapData) {
+    let childByName = this._view?.findChildByName(elementName);
     if (childByName != null) {
       childByName.bitmap?.dispose();
       if (bitmapData != null) {
@@ -244,34 +244,34 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
       }
     }
   }
-  loadAssetFromUrl(e, t, r, a, callback) {
-    let bitmapDataFromAsset = this.getBitmapDataFromAsset(t);
+  loadAssetFromUrl(elementName, assetName, url, mimeType, callback) {
+    let bitmapDataFromAsset = this.getBitmapDataFromAsset(assetName);
     if (bitmapDataFromAsset != null) {
-      this.setElementBitmapData(e, bitmapDataFromAsset);
+      this.setElementBitmapData(elementName, bitmapDataFromAsset);
       return true;
     }
-    let assetFromFile = this._controller?.assets?.loadAssetFromFile(t, new URLRequest(r), a);
+    let assetFromFile = this._controller?.assets?.loadAssetFromFile(assetName, new URLRequest(url), mimeType);
     return assetFromFile == null
       ? false
       : (assetFromFile.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, callback), true);
   }
-  onTeaserLoaded = __name((e) => {
+  onTeaserLoaded = __name((event) => {
     if (this._disposed) return;
-    let target = e.target;
-    let r = target != null ? this.getBitmapDataFromAsset(target.assetName) : null;
-    this.setElementBitmapData("club_teaser", r);
+    let target = event.target;
+    let bitmapData = target != null ? this.getBitmapDataFromAsset(target.assetName) : null;
+    this.setElementBitmapData("club_teaser", bitmapData);
   }, "onTeaserLoaded");
-  windowEventHandler = __name((e, t) => {
-    let r = e;
-    let a = t;
+  windowEventHandler = __name((windowEvent, windowElement) => {
+    let mouseEvent = windowEvent;
+    let target = windowElement;
     if (!(
-      r?.type !== WindowMouseEvent.CLICK ||
-      a == null ||
+      mouseEvent?.type !== WindowMouseEvent.CLICK ||
+      target == null ||
       this._controller == null ||
       this._offer == null ||
       this._disposed
     ))
-      switch (a.name) {
+      switch (target.name) {
         case "buy_now_button":
           this._controller.confirmSelection();
           break;
@@ -283,16 +283,16 @@ var ClubExtendConfirmationDialog = class ClubExtendConfirmationDialog {
           break;
       }
   }, "windowEventHandler");
-  createWindow(e) {
-    let content = this._controller?.assets?.getAssetByName(e)?.content ?? null;
+  createWindow(assetName) {
+    let content = this._controller?.assets?.getAssetByName(assetName)?.content ?? null;
     return this._controller?.windowManager == null || content == null || this._disposed
       ? null
       : this._controller.windowManager.buildFromXML(content);
   }
-  setCaption(e, t) {
-    let childByName = this._view?.findChildByName(e);
+  setCaption(elementName, caption) {
+    let childByName = this._view?.findChildByName(elementName);
     if (childByName != null) {
-      childByName.caption = t;
+      childByName.caption = caption;
     }
   }
 };

@@ -6,8 +6,34 @@ var ScrollableItemGridWindow = class extends WindowController {
   _scrollBarWindow = null;
   _autoHideScrollBar = true;
   scrollBarEventProc = __name((event) => this.handleScrollBarEvent(event), "scrollBarEventProc");
-  constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
-    super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure = null,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
+    super.constructWindow(
+      name,
+      type,
+      style,
+      param,
+      context,
+      rectangle,
+      parent,
+      procedure,
+      properties,
+      tags,
+      id,
+      dynamicStyle,
+    );
     this._scrollBar.scrollable = this._itemGrid;
     if (this._scrollBar.testStateFlag(WindowState.WINDOW_STATE_DISABLED) && this._autoHideScrollBar) {
       this.hideScrollBar();
@@ -22,26 +48,26 @@ var ScrollableItemGridWindow = class extends WindowController {
     properties.push(this.createProperty(PropertyKeys.ALLOW_SHIFT_SCROLL_HORIZONTAL, this.allowShiftScrollHorizontal));
     return properties;
   }
-  set properties(e) {
-    for (let t of e)
-      switch (t.key) {
+  set properties(properties) {
+    for (let property of properties)
+      switch (property.key) {
         case PropertyKeys.ITEM_SPACING:
-          this.spacing = t.value;
+          this.spacing = property.value;
           break;
         case PropertyKeys.SCALE_TO_FIT_ITEMS:
-          this.scaleToFitItems = t.value;
+          this.scaleToFitItems = property.value;
           break;
         case PropertyKeys.RESIZE_ON_ITEM_UPDATE:
-          this.resizeOnItemUpdate = t.value;
+          this.resizeOnItemUpdate = property.value;
           break;
         case PropertyKeys.ALLOW_SHIFT_SCROLL_HORIZONTAL:
-          this.allowShiftScrollHorizontal = t.value;
+          this.allowShiftScrollHorizontal = property.value;
           break;
         case PropertyKeys.AUTO_ARRANGE_ITEMS:
-          this.autoArrangeItems = t.value;
+          this.autoArrangeItems = property.value;
           break;
       }
-    super.properties = e;
+    super.properties = properties;
   }
   get autoHideScrollBar() {
     return this._autoHideScrollBar;
@@ -56,14 +82,14 @@ var ScrollableItemGridWindow = class extends WindowController {
   get scrollH() {
     return this._itemGrid.scrollH;
   }
-  set scrollH(e) {
-    this._itemGrid.scrollH = e;
+  set scrollH(scrollH) {
+    this._itemGrid.scrollH = scrollH;
   }
   get scrollV() {
     return this._itemGrid.scrollV;
   }
-  set scrollV(e) {
-    this._itemGrid.scrollV = e;
+  set scrollV(scrollV) {
+    this._itemGrid.scrollV = scrollV;
   }
   get maxScrollH() {
     return this._itemGrid.maxScrollH;
@@ -80,8 +106,8 @@ var ScrollableItemGridWindow = class extends WindowController {
   get autoArrangeItems() {
     return this._itemGrid.autoArrangeItems;
   }
-  set autoArrangeItems(e) {
-    this._itemGrid.autoArrangeItems = e;
+  set autoArrangeItems(autoArrangeItems) {
+    this._itemGrid.autoArrangeItems = autoArrangeItems;
   }
   get numColumns() {
     return this._itemGrid.numColumns;
@@ -95,37 +121,37 @@ var ScrollableItemGridWindow = class extends WindowController {
   get shouldRebuildGridOnResize() {
     return this._itemGrid.shouldRebuildGridOnResize;
   }
-  set shouldRebuildGridOnResize(e) {
-    this._itemGrid.shouldRebuildGridOnResize = e;
+  set shouldRebuildGridOnResize(shouldRebuildGridOnResize) {
+    this._itemGrid.shouldRebuildGridOnResize = shouldRebuildGridOnResize;
   }
   get spacing() {
     return this._itemGrid.spacing;
   }
-  set spacing(e) {
-    this._itemGrid.spacing = e;
+  set spacing(spacing) {
+    this._itemGrid.spacing = spacing;
   }
-  set verticalSpacing(e) {
-    this._itemGrid.verticalSpacing = e;
+  set verticalSpacing(verticalSpacing) {
+    this._itemGrid.verticalSpacing = verticalSpacing;
   }
   get scaleToFitItems() {
     return this._itemGrid.scaleToFitItems;
   }
-  set scaleToFitItems(e) {
-    this._itemGrid.scaleToFitItems = e;
+  set scaleToFitItems(scaleToFitItems) {
+    this._itemGrid.scaleToFitItems = scaleToFitItems;
   }
   get resizeOnItemUpdate() {
     return this._itemGrid.resizeOnItemUpdate;
   }
-  set resizeOnItemUpdate(e) {
-    this._itemGrid.resizeOnItemUpdate = e;
+  set resizeOnItemUpdate(resizeOnItemUpdate) {
+    this._itemGrid.resizeOnItemUpdate = resizeOnItemUpdate;
   }
   get allowShiftScrollHorizontal() {
     return this._itemGrid.allowShiftScrollHorizontal;
   }
-  set allowShiftScrollHorizontal(e) {
-    this._itemGrid.allowShiftScrollHorizontal = e;
+  set allowShiftScrollHorizontal(allowShiftScrollHorizontal) {
+    this._itemGrid.allowShiftScrollHorizontal = allowShiftScrollHorizontal;
   }
-  set containerResizeToColumns(e) {}
+  set containerResizeToColumns(containerResizeToColumns) {}
   get containerResizeToColumns() {
     return false;
   }
@@ -163,20 +189,20 @@ var ScrollableItemGridWindow = class extends WindowController {
   addGridItem(windowModel) {
     return this._itemGrid.addGridItem(windowModel);
   }
-  addGridItemAt(windowModel, t) {
-    return this._itemGrid.addGridItemAt(windowModel, t);
+  addGridItemAt(windowModel, index) {
+    return this._itemGrid.addGridItemAt(windowModel, index);
   }
-  getGridItemAt(e) {
-    return this._itemGrid.getGridItemAt(e);
+  getGridItemAt(index) {
+    return this._itemGrid.getGridItemAt(index);
   }
-  getGridItemByID(e) {
-    return this._itemGrid.getGridItemByID(e);
+  getGridItemByID(id) {
+    return this._itemGrid.getGridItemByID(id);
   }
-  getGridItemByName(e) {
-    return this._itemGrid.getGridItemByName(e);
+  getGridItemByName(name) {
+    return this._itemGrid.getGridItemByName(name);
   }
-  getGridItemByTag(e) {
-    return this._itemGrid.getGridItemByTag(e);
+  getGridItemByTag(tag) {
+    return this._itemGrid.getGridItemByTag(tag);
   }
   getGridItemIndex(windowModel) {
     return this._itemGrid.getGridItemIndex(windowModel);
@@ -184,17 +210,17 @@ var ScrollableItemGridWindow = class extends WindowController {
   removeGridItem(windowModel) {
     return this._itemGrid.removeGridItem(windowModel);
   }
-  removeGridItemAt(e) {
-    return this._itemGrid.removeGridItemAt(e);
+  removeGridItemAt(index) {
+    return this._itemGrid.removeGridItemAt(index);
   }
-  setGridItemIndex(windowModel, t) {
-    this._itemGrid.setGridItemIndex(windowModel, t);
+  setGridItemIndex(windowModel, index) {
+    this._itemGrid.setGridItemIndex(windowModel, index);
   }
-  swapGridItems(e, t) {
-    this._itemGrid.swapGridItems(e, t);
+  swapGridItems(firstItem, secondItem) {
+    this._itemGrid.swapGridItems(firstItem, secondItem);
   }
-  swapGridItemsAt(e, t) {
-    this._itemGrid.swapGridItemsAt(e, t);
+  swapGridItemsAt(firstIndex, secondIndex) {
+    this._itemGrid.swapGridItemsAt(firstIndex, secondIndex);
   }
   removeGridItems() {
     this._itemGrid.removeGridItems();

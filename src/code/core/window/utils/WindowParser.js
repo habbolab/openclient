@@ -73,16 +73,16 @@ var WindowParser = class WindowParser {
       this._disposed = true;
     }
   }
-  parseAndConstruct(e, windowModel, map) {
-    let a = e.toDomElement();
-    if (a == null) return null;
-    let s = null;
-    let o = a;
-    if (getXmlNodeName(o) === WindowParser.LAYOUT) {
-      if (e.child(WindowParser.VARIABLES).length() > 0) {
-        let b = this.firstChildByTag(o, WindowParser.VARIABLES);
+  parseAndConstruct(layoutXml, windowModel, map) {
+    let layoutElement = layoutXml.toDomElement();
+    if (layoutElement == null) return null;
+    let lastWindow = null;
+    let element = layoutElement;
+    if (getXmlNodeName(element) === WindowParser.LAYOUT) {
+      if (layoutXml.child(WindowParser.VARIABLES).length() > 0) {
+        let b = this.firstChildByTag(element, WindowParser.VARIABLES);
         let _ = b != null ? this.firstChildElement(b) : null;
-        let u = _ != null ? new XMLList(this.childElements(_).map((p) => new XML(p))) : xmlFactory().children();
+        let u = _ != null ? new XMLList(this.childElements(_).map((child) => new XML(child))) : xmlFactory().children();
         if (u.length() > 0) {
           if (map == null) {
             map = new HabboMap();
@@ -90,11 +90,11 @@ var WindowParser = class WindowParser {
           XMLVariableParser.parseVariableList(u, map);
         }
       }
-      let c = this.firstChildByTag(o, WindowParser.FILTERS);
-      let f = c != null ? this.childElements(c) : [];
-      if (f.length > 0) {
+      let c = this.firstChildByTag(element, WindowParser.FILTERS);
+      let filterElements = c != null ? this.childElements(c) : [];
+      if (filterElements.length > 0) {
         let b = [];
-        for (let _ of f) {
+        for (let _ of filterElements) {
           let u = this.buildBitmapFilter(_);
           if (u != null) {
             b.push(u);
@@ -104,162 +104,175 @@ var WindowParser = class WindowParser {
           windowModel.filters = b;
         }
       }
-      let l = this.childrenByTag(o, WindowParser.WINDOW);
-      switch (l.length) {
+      let windowElements = this.childrenByTag(element, WindowParser.WINDOW);
+      switch (windowElements.length) {
         case 0:
           return null;
         case 1:
-          o = l[0] ?? o;
+          element = windowElements[0] ?? element;
           break;
         default:
-          for (let b of l) s = this.parseSingleWindowEntity(b, windowModel, map);
-          return s;
+          for (let b of windowElements) lastWindow = this.parseSingleWindowEntity(b, windowModel, map);
+          return lastWindow;
       }
     }
-    if (getXmlNodeName(o) === WindowParser.WINDOW) {
-      let d = this.childElements(o);
-      if (d.length > 1) {
-        for (let c of d) s = this.parseSingleWindowEntity(c, windowModel, map);
-        return s;
+    if (getXmlNodeName(element) === WindowParser.WINDOW) {
+      let childElements = this.childElements(element);
+      if (childElements.length > 1) {
+        for (let c of childElements) lastWindow = this.parseSingleWindowEntity(c, windowModel, map);
+        return lastWindow;
       }
-      o = d[0] ?? o;
+      element = childElements[0] ?? element;
     }
-    return this.parseSingleWindowEntity(o, windowModel, map);
+    return this.parseSingleWindowEntity(element, windowModel, map);
   }
-  parseSingleWindowXml(e, t, r) {
-    let a = e.toDomElement();
-    return a == null ? null : this.parseSingleWindowEntity(a, t, r);
+  parseSingleWindowXml(xml, windowController, map) {
+    let element = xml.toDomElement();
+    return element == null ? null : this.parseSingleWindowEntity(element, windowController, map);
   }
-  parseSingleWindowEntity(e, windowController, map) {
+  parseSingleWindowEntity(element, windowController, map) {
     if (this._context == null) return null;
-    let a = WindowParser.EMPTY;
-    let s = true;
-    let o = true;
-    let d = "0x00ffffff";
-    let c = 1;
-    let f = false;
-    let l = 10;
-    let b = windowController != null ? windowController.style : 0;
-    let _ = "";
-    let u = 0;
-    let p = WindowParser.EMPTY;
-    let m = 0;
-    let v = this._typeCodesByName[getXmlNodeName(e)] ?? 0;
-    let w = unescape(String(this.parseAttribute(e, WindowParser.NAME, map, WindowParser.EMPTY)));
-    b = Number(this.parseAttribute(e, WindowParser.STYLE, map, b));
-    _ = String(this.parseAttribute(e, WindowParser.DYNAMIC_STYLE, map, WindowParser.EMPTY));
-    u = Number(this.parseAttribute(e, WindowParser.PARAMS, map, u));
-    p = unescape(String(this.parseAttribute(e, WindowParser.TAGS, map, p)));
+    let caption = WindowParser.EMPTY;
+    let visible = true;
+    let clipping = true;
+    let colorString = "0x00ffffff";
+    let blend = 1;
+    let background = false;
+    let mouseThreshold = 10;
+    let style = windowController != null ? windowController.style : 0;
+    let dynamicStyle = "";
+    let param = 0;
+    let tagString = WindowParser.EMPTY;
+    let id = 0;
+    let type = this._typeCodesByName[getXmlNodeName(element)] ?? 0;
+    let name = unescape(String(this.parseAttribute(element, WindowParser.NAME, map, WindowParser.EMPTY)));
+    style = Number(this.parseAttribute(element, WindowParser.STYLE, map, style));
+    dynamicStyle = String(this.parseAttribute(element, WindowParser.DYNAMIC_STYLE, map, WindowParser.EMPTY));
+    param = Number(this.parseAttribute(element, WindowParser.PARAMS, map, param));
+    tagString = unescape(String(this.parseAttribute(element, WindowParser.TAGS, map, tagString)));
     let flashRectangle = new FlashRectangle();
-    flashRectangle.x = Number(this.parseAttribute(e, WindowParser.X, map, WindowParser.ZERO));
-    flashRectangle.y = Number(this.parseAttribute(e, WindowParser.Y, map, WindowParser.ZERO));
-    flashRectangle.width = Number(this.parseAttribute(e, WindowParser.WIDTH, map, WindowParser.ZERO));
-    flashRectangle.height = Number(this.parseAttribute(e, WindowParser.HEIGHT, map, WindowParser.ZERO));
-    s = this.parseAttribute(e, WindowParser.VISIBLE, map, String(s)) === WindowParser.TRUE;
-    m = Number(this.parseAttribute(e, WindowParser.ID, map, String(m)));
-    let C = this.firstChildByTag(e, WindowParser.PARAMS);
-    let W = C != null ? this.childElements(C) : [];
-    for (let te of W) {
+    flashRectangle.x = Number(this.parseAttribute(element, WindowParser.X, map, WindowParser.ZERO));
+    flashRectangle.y = Number(this.parseAttribute(element, WindowParser.Y, map, WindowParser.ZERO));
+    flashRectangle.width = Number(this.parseAttribute(element, WindowParser.WIDTH, map, WindowParser.ZERO));
+    flashRectangle.height = Number(this.parseAttribute(element, WindowParser.HEIGHT, map, WindowParser.ZERO));
+    visible = this.parseAttribute(element, WindowParser.VISIBLE, map, String(visible)) === WindowParser.TRUE;
+    id = Number(this.parseAttribute(element, WindowParser.ID, map, String(id)));
+    let paramsElement = this.firstChildByTag(element, WindowParser.PARAMS);
+    let paramElements = paramsElement != null ? this.childElements(paramsElement) : [];
+    for (let te of paramElements) {
       let J = String(this.parseAttribute(te, WindowParser.NAME, map, WindowParser.EMPTY));
       let ce = this._paramCodesByName[J];
-      if (ce != null) u |= ce;
+      if (ce != null) param |= ce;
       else throw new Error(`Unknown window parameter "${te.getAttribute(WindowParser.NAME) ?? WindowParser.EMPTY}"!`);
     }
-    a =
-      (u & WindowParam.WINDOW_PARAM_INHERIT_CAPTION) !== 0
+    caption =
+      (param & WindowParam.WINDOW_PARAM_INHERIT_CAPTION) !== 0
         ? (windowController?.caption ?? WindowParser.EMPTY)
         : WindowParser.EMPTY;
-    a = unescape(String(this.parseAttribute(e, WindowParser.CAPTION, map, a)));
-    let T = null;
-    if (p !== WindowParser.EMPTY) {
-      T = p.split(WindowParser.COMMA).map((te) => WindowParser.trimWhiteSpace(te ?? WindowParser.EMPTY));
+    caption = unescape(String(this.parseAttribute(element, WindowParser.CAPTION, map, caption)));
+    let tags = null;
+    if (tagString !== WindowParser.EMPTY) {
+      tags = tagString.split(WindowParser.COMMA).map((te) => WindowParser.trimWhiteSpace(te ?? WindowParser.EMPTY));
     }
-    let k = this.firstChildByTag(e, WindowParser.VARIABLES);
-    let S = this._context.create(
-      w,
+    let variablesElement = this.firstChildByTag(element, WindowParser.VARIABLES);
+    let createdWindow = this._context.create(
+      name,
       null,
-      v,
-      b,
-      u,
+      type,
+      style,
+      param,
       flashRectangle,
       null,
       isIterableWindow(windowController) ? null : windowController,
-      m,
-      this.parsePropertyArray(k),
-      _,
-      T,
+      id,
+      this.parsePropertyArray(variablesElement),
+      dynamicStyle,
+      tags,
     );
-    if (S == null) return null;
-    if (this.hasAttribute(e, WindowParser.WIDTH_MIN)) {
-      S.limits.minWidth = Number(this.parseAttribute(e, WindowParser.WIDTH_MIN, map, S.limits.minWidth));
+    if (createdWindow == null) return null;
+    if (this.hasAttribute(element, WindowParser.WIDTH_MIN)) {
+      createdWindow.limits.minWidth = Number(
+        this.parseAttribute(element, WindowParser.WIDTH_MIN, map, createdWindow.limits.minWidth),
+      );
     }
-    if (this.hasAttribute(e, WindowParser.WIDTH_MAX)) {
-      S.limits.maxWidth = Number(this.parseAttribute(e, WindowParser.WIDTH_MAX, map, S.limits.maxWidth));
+    if (this.hasAttribute(element, WindowParser.WIDTH_MAX)) {
+      createdWindow.limits.maxWidth = Number(
+        this.parseAttribute(element, WindowParser.WIDTH_MAX, map, createdWindow.limits.maxWidth),
+      );
     }
-    if (this.hasAttribute(e, WindowParser.HEIGHT_MIN)) {
-      S.limits.minHeight = Number(this.parseAttribute(e, WindowParser.HEIGHT_MIN, map, S.limits.minHeight));
+    if (this.hasAttribute(element, WindowParser.HEIGHT_MIN)) {
+      createdWindow.limits.minHeight = Number(
+        this.parseAttribute(element, WindowParser.HEIGHT_MIN, map, createdWindow.limits.minHeight),
+      );
     }
-    if (this.hasAttribute(e, WindowParser.HEIGHT_MAX)) {
-      S.limits.maxHeight = Number(this.parseAttribute(e, WindowParser.HEIGHT_MAX, map, S.limits.maxHeight));
+    if (this.hasAttribute(element, WindowParser.HEIGHT_MAX)) {
+      createdWindow.limits.maxHeight = Number(
+        this.parseAttribute(element, WindowParser.HEIGHT_MAX, map, createdWindow.limits.maxHeight),
+      );
     }
-    S.limits.limit();
-    f = this.parseAttribute(e, WindowParser.BACKGROUND, map, String(S.background)) === WindowParser.TRUE;
-    c = Number(this.parseAttribute(e, WindowParser.BLEND, map, String(S.blend)));
-    o = this.parseAttribute(e, WindowParser.CLIPPING, map, String(S.clipping)) === WindowParser.TRUE;
-    d = String(this.parseAttribute(e, WindowParser.COLOR, map, String(S.color)));
-    l = Number(this.parseAttribute(e, WindowParser.THRESHOLD, map, String(S.mouseThreshold)));
-    if (S.caption !== a) {
-      S.caption = a;
+    createdWindow.limits.limit();
+    background =
+      this.parseAttribute(element, WindowParser.BACKGROUND, map, String(createdWindow.background)) ===
+      WindowParser.TRUE;
+    blend = Number(this.parseAttribute(element, WindowParser.BLEND, map, String(createdWindow.blend)));
+    clipping =
+      this.parseAttribute(element, WindowParser.CLIPPING, map, String(createdWindow.clipping)) === WindowParser.TRUE;
+    colorString = String(this.parseAttribute(element, WindowParser.COLOR, map, String(createdWindow.color)));
+    mouseThreshold = Number(
+      this.parseAttribute(element, WindowParser.THRESHOLD, map, String(createdWindow.mouseThreshold)),
+    );
+    if (createdWindow.caption !== caption) {
+      createdWindow.caption = caption;
     }
-    if (S.blend !== c) {
-      S.blend = c;
+    if (createdWindow.blend !== blend) {
+      createdWindow.blend = blend;
     }
-    if (S.visible !== s) {
-      S.visible = s;
+    if (createdWindow.visible !== visible) {
+      createdWindow.visible = visible;
     }
-    if (S.clipping !== o) {
-      S.clipping = o;
+    if (createdWindow.clipping !== clipping) {
+      createdWindow.clipping = clipping;
     }
-    if (S.background !== f) {
-      S.background = f;
+    if (createdWindow.background !== background) {
+      createdWindow.background = background;
     }
-    if (S.mouseThreshold !== l) {
-      S.mouseThreshold = l;
+    if (createdWindow.mouseThreshold !== mouseThreshold) {
+      createdWindow.mouseThreshold = mouseThreshold;
     }
-    let V = d.charAt(1) === WindowParser.X ? parseInt(d, 16) : Number(d);
-    if (S.color !== V) {
-      S.color = V;
+    let color = colorString.charAt(1) === WindowParser.X ? parseInt(colorString, 16) : Number(colorString);
+    if (createdWindow.color !== color) {
+      createdWindow.color = color;
     }
-    let z = this.firstChildByTag(e, WindowParser.FILTERS);
-    let X = z != null ? this.childElements(z) : [];
-    if (X.length > 0) {
+    let filtersElement = this.firstChildByTag(element, WindowParser.FILTERS);
+    let filterElements = filtersElement != null ? this.childElements(filtersElement) : [];
+    if (filterElements.length > 0) {
       let te = [];
-      for (let J of X) {
+      for (let J of filterElements) {
         let ce = this.buildBitmapFilter(J);
         if (ce != null) {
           te.push(ce);
         }
       }
-      S.filters = te;
+      createdWindow.filters = te;
     }
     if (windowController != null && isIterableWindow(windowController)) {
       if (
-        S.x !== flashRectangle.x ||
-        S.y !== flashRectangle.y ||
-        S.width !== flashRectangle.width ||
-        S.height !== flashRectangle.height
+        createdWindow.x !== flashRectangle.x ||
+        createdWindow.y !== flashRectangle.y ||
+        createdWindow.width !== flashRectangle.width ||
+        createdWindow.height !== flashRectangle.height
       ) {
         if (
-          (u & WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MASK) ===
+          (param & WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MASK) ===
           WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_CENTER
         ) {
-          S.x = flashRectangle.x;
+          createdWindow.x = flashRectangle.x;
         }
         if (
-          (u & WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_MASK) ===
+          (param & WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_MASK) ===
           WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_CENTER
         ) {
-          S.y = flashRectangle.y;
+          createdWindow.y = flashRectangle.y;
         }
       }
       let te = null;
@@ -269,46 +282,54 @@ var WindowParser = class WindowParser {
         te = null;
       }
       if (te != null) {
-        writeWindowProperty(te, te.length, S);
+        writeWindowProperty(te, te.length, createdWindow);
       } else {
-        windowController.addChild(S);
+        windowController.addChild(createdWindow);
       }
     }
-    let Y = this.firstChildByTag(e, WindowParser.CHILDREN);
-    if (Y != null) {
-      let te = this.childElements(Y);
-      if (isAutoRearrangeWindow(S)) {
-        S.setAutoRearrange(false);
+    let childrenElement = this.firstChildByTag(element, WindowParser.CHILDREN);
+    if (childrenElement != null) {
+      let te = this.childElements(childrenElement);
+      if (isAutoRearrangeWindow(createdWindow)) {
+        createdWindow.setAutoRearrange(false);
       }
-      for (let J of te) this.parseSingleWindowEntity(J, S, map);
+      for (let J of te) this.parseSingleWindowEntity(J, createdWindow, map);
     }
-    if (isAutoRearrangeWindow(S)) {
-      S.setAutoRearrange(true);
+    if (isAutoRearrangeWindow(createdWindow)) {
+      createdWindow.setAutoRearrange(true);
     }
-    return S;
+    return createdWindow;
   }
-  hasAttribute(e, t) {
-    return e instanceof Element ? this.cachedAttribute(e, t) != null : e.attribute(t).length() > 0;
+  hasAttribute(element, name) {
+    return element instanceof Element
+      ? this.cachedAttribute(element, name) != null
+      : element.attribute(name).length() > 0;
   }
-  parseAttribute(e, t, map, a) {
-    let s =
-      e instanceof Element ? this.cachedAttribute(e, t) : e.attribute(t).length() > 0 ? String(e.attribute(t)) : null;
-    if (s == null) return a;
-    let o = s;
-    if (map != null && o.charAt(0) === WindowParser.VAR) {
-      let property = map.getProperty(o.slice(1));
-      if (property == null) throw new Error(`Shared variable not defined: "${s}"!`);
-      o = String(property);
+  parseAttribute(element, attributeName, map, defaultValue) {
+    let rawValue =
+      element instanceof Element
+        ? this.cachedAttribute(element, attributeName)
+        : element.attribute(attributeName).length() > 0
+          ? String(element.attribute(attributeName))
+          : null;
+    if (rawValue == null) return defaultValue;
+    let value = rawValue;
+    if (map != null && value.charAt(0) === WindowParser.VAR) {
+      let property = map.getProperty(value.slice(1));
+      if (property == null) throw new Error(`Shared variable not defined: "${rawValue}"!`);
+      value = String(property);
     }
-    return o;
+    return value;
   }
-  parsePropertyArray(e) {
-    if (e == null) return [];
-    let t = this._propertyArrayCache.get(e);
-    if (t != null) return t.slice();
-    let r = XMLPropertyArrayParser.parse(new XMLList(this.childElements(e).map((a) => new XML(a))));
-    this._propertyArrayCache.set(e, r);
-    return r.slice();
+  parsePropertyArray(element) {
+    if (element == null) return [];
+    let cached = this._propertyArrayCache.get(element);
+    if (cached != null) return cached.slice();
+    let properties = XMLPropertyArrayParser.parse(
+      new XMLList(this.childElements(element).map((child) => new XML(child))),
+    );
+    this._propertyArrayCache.set(element, properties);
+    return properties.slice();
   }
   windowToXMLString(windowModel) {
     if (windowModel.dynamicStyle.length < 3) {
@@ -317,11 +338,11 @@ var WindowParser = class WindowParser {
     if (windowModel.dynamicStyle !== "") {
       windowModel.setParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT, false);
     }
-    let t = this._typeNamesByCode[windowModel.type] ?? WindowParser.EMPTY;
+    let typeName = this._typeNamesByCode[windowModel.type] ?? WindowParser.EMPTY;
     let limits = windowModel.limits;
-    let a = windowModel;
-    let s =
-      `<${t} x="${windowModel.x}" y="${windowModel.y}" width="${windowModel.width}" height="${windowModel.height}" params="${windowModel.param}" style="${windowModel.style}"` +
+    let container = windowModel;
+    let xml =
+      `<${typeName} x="${windowModel.x}" y="${windowModel.y}" width="${windowModel.width}" height="${windowModel.height}" params="${windowModel.param}" style="${windowModel.style}"` +
       (windowModel.dynamicStyle !== WindowParser.EMPTY
         ? ` dynamic_style="${windowModel.dynamicStyle}"`
         : WindowParser.EMPTY) +
@@ -343,28 +364,28 @@ var WindowParser = class WindowParser {
       (limits.maxHeight < Number.MAX_SAFE_INTEGER ? ` height_max="${limits.maxHeight}"` : WindowParser.EMPTY) +
       ">\r";
     if (windowModel.filters && windowModel.filters.length > 0) {
-      s += "	<filters>\r";
-      for (let c of windowModel.filters) s += `		${this.filterToXmlString(c)}\r`;
-      s += "	</filters>\r";
+      xml += "	<filters>\r";
+      for (let c of windowModel.filters) xml += `		${this.filterToXmlString(c)}\r`;
+      xml += "	</filters>\r";
     }
-    let o = WindowParser.EMPTY;
-    if (isIterableWindow(a)) {
-      let iterator = a.iterator;
+    let childrenXml = WindowParser.EMPTY;
+    if (isIterableWindow(container)) {
+      let iterator = container.iterator;
       for (let i = 0; i < iterator.length; i++) {
         let l = readWindowProperty(iterator, i);
         if (l != null && l.tags.indexOf(WindowParser.ELEMENT_TAG_EXCLUDE) === -1) {
-          o += this.windowToXMLString(l);
+          childrenXml += this.windowToXMLString(l);
         }
       }
     } else
-      for (let i = 0; i < a.numChildren; i++) {
-        let f = a.getChildAt(i);
+      for (let i = 0; i < container.numChildren; i++) {
+        let f = container.getChildAt(i);
         if (f != null && f.tags.indexOf(WindowParser.ELEMENT_TAG_EXCLUDE) === -1) {
-          o += this.windowToXMLString(f);
+          childrenXml += this.windowToXMLString(f);
         }
       }
-    if (o.length > 0) {
-      s += `	<children>\r${o}	</children>\r`;
+    if (childrenXml.length > 0) {
+      xml += `	<children>\r${childrenXml}	</children>\r`;
     }
     let properties = windowModel.properties;
     if (properties != null && properties.length > 0) {
@@ -377,89 +398,89 @@ var WindowParser = class WindowParser {
         }
       c += "	</variables>\r";
       if (f) {
-        s += c;
+        xml += c;
       }
     }
-    s += `</${t}>\r`;
-    return s;
+    xml += `</${typeName}>\r`;
+    return xml;
   }
-  buildBitmapFilter(e) {
-    switch (getXmlNodeName(e)) {
+  buildBitmapFilter(element) {
+    switch (getXmlNodeName(element)) {
       case "DropShadowFilter":
         return new FlashDropShadowFilter(
-          Number(this.parseAttribute(e, "distance", null, "0")),
-          Number(this.parseAttribute(e, "angle", null, "45")),
-          Number(this.parseAttribute(e, "color", null, "0")),
-          Number(this.parseAttribute(e, "alpha", null, "1")),
-          Number(this.parseAttribute(e, "blurX", null, "0")),
-          Number(this.parseAttribute(e, "blurY", null, "0")),
-          Number(this.parseAttribute(e, "strength", null, "1")),
-          Number(this.parseAttribute(e, "quality", null, "1")),
-          this.parseAttribute(e, "inner", null, "false") === "true",
-          this.parseAttribute(e, "knockout", null, "false") === "true",
-          this.parseAttribute(e, "hideObject", null, "false") === "true",
+          Number(this.parseAttribute(element, "distance", null, "0")),
+          Number(this.parseAttribute(element, "angle", null, "45")),
+          Number(this.parseAttribute(element, "color", null, "0")),
+          Number(this.parseAttribute(element, "alpha", null, "1")),
+          Number(this.parseAttribute(element, "blurX", null, "0")),
+          Number(this.parseAttribute(element, "blurY", null, "0")),
+          Number(this.parseAttribute(element, "strength", null, "1")),
+          Number(this.parseAttribute(element, "quality", null, "1")),
+          this.parseAttribute(element, "inner", null, "false") === "true",
+          this.parseAttribute(element, "knockout", null, "false") === "true",
+          this.parseAttribute(element, "hideObject", null, "false") === "true",
         );
       default:
         return null;
     }
   }
-  childElements(e) {
-    let t = this._childElementsCache.get(e);
-    if (t != null) return t;
-    let r = Array.from(e.children);
-    this._childElementsCache.set(e, r);
-    return r;
+  childElements(element) {
+    let cached = this._childElementsCache.get(element);
+    if (cached != null) return cached;
+    let children = Array.from(element.children);
+    this._childElementsCache.set(element, children);
+    return children;
   }
-  childrenByTag(e, t) {
-    let r = this._childrenByTagCache.get(e);
-    if (r == null) {
-      r = new Map();
-      this._childrenByTagCache.set(e, r);
+  childrenByTag(element, tag) {
+    let cacheByTag = this._childrenByTagCache.get(element);
+    if (cacheByTag == null) {
+      cacheByTag = new Map();
+      this._childrenByTagCache.set(element, cacheByTag);
     }
-    let a = r.get(t);
-    if (a != null) return a;
-    let s = this.childElements(e).filter((o) => getXmlNodeName(o) === t);
-    r.set(t, s);
-    return s;
+    let cached = cacheByTag.get(tag);
+    if (cached != null) return cached;
+    let children = this.childElements(element).filter((child) => getXmlNodeName(child) === tag);
+    cacheByTag.set(tag, children);
+    return children;
   }
-  firstChildElement(e) {
-    return this.childElements(e)[0] ?? null;
+  firstChildElement(element) {
+    return this.childElements(element)[0] ?? null;
   }
-  firstChildByTag(e, t) {
-    return this.childrenByTag(e, t)[0] ?? null;
+  firstChildByTag(element, tag) {
+    return this.childrenByTag(element, tag)[0] ?? null;
   }
-  cachedAttribute(e, t) {
-    let r = this._attributeCache.get(e);
-    if (r == null) {
-      r = new Map();
-      this._attributeCache.set(e, r);
+  cachedAttribute(element, name) {
+    let attributes = this._attributeCache.get(element);
+    if (attributes == null) {
+      attributes = new Map();
+      this._attributeCache.set(element, attributes);
     }
-    if (r.has(t)) return r.get(t) ?? null;
-    let attribute = e.getAttribute(t);
-    r.set(t, attribute);
+    if (attributes.has(name)) return attributes.get(name) ?? null;
+    let attribute = element.getAttribute(name);
+    attributes.set(name, attribute);
     return attribute;
   }
   filterToXmlString(bitmapFilter) {
     if (bitmapFilter instanceof FlashDropShadowFilter) {
-      let t = "<DropShadowFilter";
-      t += bitmapFilter.distance !== 0 ? ` distance="${bitmapFilter.distance}"` : "";
-      t += bitmapFilter.angle !== 45 ? ` angle="${bitmapFilter.angle}"` : "";
-      t += bitmapFilter.color !== 0 ? ` color="${bitmapFilter.color}"` : "";
-      t += bitmapFilter.alpha !== 1 ? ` alpha="${bitmapFilter.alpha}"` : "";
-      t += bitmapFilter.blurX !== 0 ? ` blurX="${bitmapFilter.blurX}"` : "";
-      t += bitmapFilter.blurY !== 0 ? ` blurY="${bitmapFilter.blurY}"` : "";
-      t += bitmapFilter.strength !== 1 ? ` strength="${bitmapFilter.strength}"` : "";
-      t += bitmapFilter.quality !== 1 ? ` quality="${bitmapFilter.quality}"` : "";
-      t += bitmapFilter.inner !== false ? ` inner="${bitmapFilter.inner}"` : "";
-      t += bitmapFilter.knockout !== false ? ` knockout="${bitmapFilter.knockout}"` : "";
-      t += bitmapFilter.hideObject !== false ? ` hideObject="${bitmapFilter.hideObject}"` : "";
-      t += " />";
-      return t;
+      let xml = "<DropShadowFilter";
+      xml += bitmapFilter.distance !== 0 ? ` distance="${bitmapFilter.distance}"` : "";
+      xml += bitmapFilter.angle !== 45 ? ` angle="${bitmapFilter.angle}"` : "";
+      xml += bitmapFilter.color !== 0 ? ` color="${bitmapFilter.color}"` : "";
+      xml += bitmapFilter.alpha !== 1 ? ` alpha="${bitmapFilter.alpha}"` : "";
+      xml += bitmapFilter.blurX !== 0 ? ` blurX="${bitmapFilter.blurX}"` : "";
+      xml += bitmapFilter.blurY !== 0 ? ` blurY="${bitmapFilter.blurY}"` : "";
+      xml += bitmapFilter.strength !== 1 ? ` strength="${bitmapFilter.strength}"` : "";
+      xml += bitmapFilter.quality !== 1 ? ` quality="${bitmapFilter.quality}"` : "";
+      xml += bitmapFilter.inner !== false ? ` inner="${bitmapFilter.inner}"` : "";
+      xml += bitmapFilter.knockout !== false ? ` knockout="${bitmapFilter.knockout}"` : "";
+      xml += bitmapFilter.hideObject !== false ? ` hideObject="${bitmapFilter.hideObject}"` : "";
+      xml += " />";
+      return xml;
     }
     return WindowParser.EMPTY;
   }
-  static trimWhiteSpace(e) {
-    return e
+  static trimWhiteSpace(text) {
+    return text
       .replace(WindowParser.TRIM_END_REGEXP, WindowParser.EMPTY)
       .replace(WindowParser.TRIM_START_REGEXP, WindowParser.EMPTY);
   }

@@ -3,8 +3,8 @@ var BanListCtrl = class extends UserListCtrl {
     __name(this, "BanListCtrl");
   }
   _selectedRow = -1;
-  constructor(e) {
-    super(e, false);
+  constructor(navigator) {
+    super(navigator, false);
   }
   get selectedRow() {
     return this._selectedRow;
@@ -20,15 +20,15 @@ var BanListCtrl = class extends UserListCtrl {
       this.refreshColorsAfterClick(target?.findParentByName("moderation_banned_users"));
     }
   }
-  getBgColor(e, t) {
-    return e === this._selectedRow ? 4288329945 : super.getBgColor(e, t);
+  getBgColor(rowIndex, isHighlighted) {
+    return rowIndex === this._selectedRow ? 4288329945 : super.getBgColor(rowIndex, isHighlighted);
   }
   refreshColorsAfterClick(itemListWindow) {
     if (itemListWindow != null)
       for (let i = 0; i < this.userCount; i++) {
-        let r = itemListWindow.getListItemAt(i);
-        if (r != null) {
-          r.color = this.getBgColor(i, false);
+        let listItem = itemListWindow.getListItemAt(i);
+        if (listItem != null) {
+          listItem.color = this.getBgColor(i, false);
         }
       }
   }

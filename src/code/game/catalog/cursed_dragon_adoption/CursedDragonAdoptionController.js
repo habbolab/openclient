@@ -12,8 +12,8 @@ var CursedDragonAdoptionController = class CursedDragonAdoptionController extend
   static CLAIM_STATE_UNAVAILABLE = 5;
   _view = null;
   _claimState = CursedDragonAdoptionController.CLAIM_STATE_UNKNOWN;
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
@@ -40,15 +40,16 @@ var CursedDragonAdoptionController = class CursedDragonAdoptionController extend
       new HasClaimedProductResponseMessageEvent((event) => this.onHasClaimedProductResponse(event)),
       new ClaimProductResultMessageEvent((event) => this.onClaimProductResult(event)),
     ];
-    for (let e of this._messageEvents) this._communicationManager.addHabboConnectionMessageEvent(e);
+    for (let messageEvent of this._messageEvents)
+      this._communicationManager.addHabboConnectionMessageEvent(messageEvent);
     this.context.addLinkEventTracker(this);
   }
   get linkPattern() {
     return "cursed_dragon_adoption/";
   }
-  linkReceived(e) {
-    let t = e.split("/");
-    if (t.length >= 2 && t[1] === "open") {
+  linkReceived(link) {
+    let parts = link.split("/");
+    if (parts.length >= 2 && parts[1] === "open") {
       this.open();
     }
   }
@@ -67,15 +68,16 @@ var CursedDragonAdoptionController = class CursedDragonAdoptionController extend
     this._view.updateClaimState();
     this._view.show();
   }
-  makeClaim(e) {
-    e |= 0;
+  makeClaim(adoptionType) {
+    adoptionType |= 0;
     !(
       !this.canClaim ||
-      (e !== CursedDragonAdoptionController.ADOPT_BLUE && e !== CursedDragonAdoptionController.ADOPT_PURPLE)
+      (adoptionType !== CursedDragonAdoptionController.ADOPT_BLUE &&
+        adoptionType !== CursedDragonAdoptionController.ADOPT_PURPLE)
     ) &&
       ((this._claimState = CursedDragonAdoptionController.CLAIM_STATE_CLAIMING),
       this._view.updateClaimState(),
-      this.send(new ClaimProductMessageComposer(this._claimId, e)));
+      this.send(new ClaimProductMessageComposer(this._claimId, adoptionType)));
   }
   onHasClaimedProductResponse(hasClaimedProductResponseMessageEvent) {
     let parser = hasClaimedProductResponseMessageEvent.getParser();
@@ -127,7 +129,8 @@ var CursedDragonAdoptionController = class CursedDragonAdoptionController extend
   dispose() {
     if (!this.disposed) {
       this.context.removeLinkEventTracker(this);
-      for (let e of this._messageEvents ?? []) this._communicationManager.removeHabboConnectionMessageEvent(e);
+      for (let messageEvent of this._messageEvents ?? [])
+        this._communicationManager.removeHabboConnectionMessageEvent(messageEvent);
       this._messageEvents = null;
       if (this._view !== null) {
         this._view.dispose();

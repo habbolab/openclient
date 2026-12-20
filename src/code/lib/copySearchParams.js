@@ -2,11 +2,11 @@ var copySearchParams;
 var initCopySearchParams = __esm(() => {
   "use strict";
 
-  copySearchParams = __name((i, e) => {
-    let t = e.split("?")[1];
-    if (t) {
-      i += `?${t}`;
+  copySearchParams = __name((url, sourceUrl) => {
+    let search = sourceUrl.split("?")[1];
+    if (search) {
+      url += `?${search}`;
     }
-    return i;
+    return url;
   }, "copySearchParams");
 });

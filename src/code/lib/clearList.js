@@ -1,8 +1,8 @@
-function clearList(i, e) {
-  if (!e) {
-    e = 0;
+function clearList(list, startIndex) {
+  if (!startIndex) {
+    startIndex = 0;
   }
-  for (let t = e; t < i.length && i[t]; t++) i[t] = null;
+  for (let index = startIndex; index < list.length && list[index]; index++) list[index] = null;
 }
 var initClearList = __esm(() => {
   "use strict";

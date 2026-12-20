@@ -9,20 +9,20 @@ var RecolorableNumberDisplayColorPrebake = class {
     this._layers = layers;
     this.numbersLayer = layers.numbers;
   }
-  getOrCreateNumbersPrebake(e) {
-    let t = e & 16777215;
-    let r = String(t);
-    let a = this._numbersPrebakesByRgb[r];
-    a != null || ((a = this.createNumbersPrebake(t)), (this._numbersPrebakesByRgb[r] = a));
-    return a;
+  getOrCreateNumbersPrebake(color) {
+    let rgb = color & 16777215;
+    let key = String(rgb);
+    let prebake = this._numbersPrebakesByRgb[key];
+    prebake != null || ((prebake = this.createNumbersPrebake(rgb)), (this._numbersPrebakesByRgb[key] = prebake));
+    return prebake;
   }
   dispose() {
-    for (let e in this._numbersPrebakesByRgb) this._numbersPrebakesByRgb[e]?.dispose();
+    for (let key in this._numbersPrebakesByRgb) this._numbersPrebakesByRgb[key]?.dispose();
     this._numbersPrebakesByRgb = {};
     this._layers = null;
     this.numbersLayer = null;
   }
-  createNumbersPrebake(e) {
+  createNumbersPrebake(rgb) {
     let layers = this._layers;
     let numbers = layers.numbers;
     let bitmapData = new BitmapData(numbers.width, numbers.height, true, 0);
@@ -41,7 +41,7 @@ var RecolorableNumberDisplayColorPrebake = class {
         BlendMode.NORMAL,
         255,
         null,
-        this.createBaseColorTransformFromRgb(e),
+        this.createBaseColorTransformFromRgb(rgb),
       );
       this.drawOptionalPrebakeLayer(variableFxBitmapComposer, layers.numberLines, BlendMode.NORMAL);
       this.drawOptionalPrebakeLayer(variableFxBitmapComposer, layers.darkening, BlendMode.MULTIPLY);
@@ -51,12 +51,12 @@ var RecolorableNumberDisplayColorPrebake = class {
     }
     return bitmapData;
   }
-  drawOptionalPrebakeLayer(variableFxBitmapComposer, bitmapData, r) {
+  drawOptionalPrebakeLayer(variableFxBitmapComposer, bitmapData, blendMode) {
     if (bitmapData != null) {
-      variableFxBitmapComposer.drawLayer(bitmapData, 0, 0, r, 255);
+      variableFxBitmapComposer.drawLayer(bitmapData, 0, 0, blendMode, 255);
     }
   }
-  createBaseColorTransformFromRgb(e) {
-    return new ColorTransform(((e >>> 16) & 255) / 255, ((e >>> 8) & 255) / 255, (e & 255) / 255, 1);
+  createBaseColorTransformFromRgb(rgb) {
+    return new ColorTransform(((rgb >>> 16) & 255) / 255, ((rgb >>> 8) & 255) / 255, (rgb & 255) / 255, 1);
   }
 };

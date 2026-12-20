@@ -1,15 +1,15 @@
 var VariableFxVisualizer = class {
-  constructor(config, status, r, assetProvider, registry) {
+  constructor(config, status, currentTime, assetProvider, registry) {
     this._config = config;
     this._status = status;
     this._assetProvider = assetProvider;
     this._registry = registry;
     this._context = this.createContext();
-    let o = this.resolveRendererFactory(config);
-    if (o == null) throw new Error(this.createMissingRendererMessage(config));
-    this._renderer = o(this._context);
+    let rendererFactory = this.resolveRendererFactory(config);
+    if (rendererFactory == null) throw new Error(this.createMissingRendererMessage(config));
+    this._renderer = rendererFactory(this._context);
     this._rendererPrebake = config.rendererPrebake;
-    this._renderer.updateData(this._context, r);
+    this._renderer.updateData(this._context, currentTime);
   }
   static {
     __name(this, "VariableFxVisualizer");
@@ -24,29 +24,29 @@ var VariableFxVisualizer = class {
   get requiresAnimationTick() {
     return this._requiresAnimationTick;
   }
-  updateData(status, t) {
+  updateData(status, currentTime) {
     this._status = status;
     this._context = this.createContext();
     this._requiresAnimationTick = true;
-    this._renderer.updateData(this._context, t);
+    this._renderer.updateData(this._context, currentTime);
   }
-  needsUpdate(e) {
+  needsUpdate(time) {
     if (this.isRendererPrebakeStale()) {
       this._requiresAnimationTick = false;
       return false;
     }
-    let t = this._renderer.needsUpdate(e);
-    this._requiresAnimationTick = t || this._renderer.isContinuous;
-    return t;
+    let needsUpdate = this._renderer.needsUpdate(time);
+    this._requiresAnimationTick = needsUpdate || this._renderer.isContinuous;
+    return needsUpdate;
   }
-  update(e) {
+  update(time) {
     if (this.isRendererPrebakeStale()) {
       this._requiresAnimationTick = false;
       return false;
     }
-    let t = this._renderer.update(e);
-    this._requiresAnimationTick = t || this._renderer.isContinuous || this._renderer.needsUpdate(e);
-    return t;
+    let updated = this._renderer.update(time);
+    this._requiresAnimationTick = updated || this._renderer.isContinuous || this._renderer.needsUpdate(time);
+    return updated;
   }
   dispose() {
     this._renderer.dispose();
@@ -54,15 +54,23 @@ var VariableFxVisualizer = class {
   createContext() {
     let effectiveOverrideMinValue = this._status.effectiveOverrideMinValue;
     let effectiveOverrideMaxValue = this._status.effectiveOverrideMaxValue;
-    let r = effectiveOverrideMinValue == null ? this._config.defaultMinValue : Number(effectiveOverrideMinValue);
-    let a = effectiveOverrideMaxValue == null ? this._config.defaultMaxValue : Number(effectiveOverrideMaxValue);
-    let s = this.calculateProgress(this._status.value, r, a);
-    return new VariableFxRendererContext(this._assetProvider, this._config, this._status, r, a, s, this._registry);
+    let minValue = effectiveOverrideMinValue == null ? this._config.defaultMinValue : Number(effectiveOverrideMinValue);
+    let maxValue = effectiveOverrideMaxValue == null ? this._config.defaultMaxValue : Number(effectiveOverrideMaxValue);
+    let progress = this.calculateProgress(this._status.value, minValue, maxValue);
+    return new VariableFxRendererContext(
+      this._assetProvider,
+      this._config,
+      this._status,
+      minValue,
+      maxValue,
+      progress,
+      this._registry,
+    );
   }
   resolveRendererFactory(variableFxConfigData) {
     if (variableFxConfigData.rendererId >= 0) {
-      let t = this._registry.resolveByServerRenderer(variableFxConfigData.rendererId);
-      if (t != null) return t;
+      let rendererFactory = this._registry.resolveByServerRenderer(variableFxConfigData.rendererId);
+      if (rendererFactory != null) return rendererFactory;
     }
     return this._registry.resolve(variableFxConfigData.category, variableFxConfigData.renderer);
   }
@@ -78,7 +86,9 @@ var VariableFxVisualizer = class {
   isRendererPrebakeStale() {
     return this._rendererPrebake != null && this._config.rendererPrebake !== this._rendererPrebake;
   }
-  calculateProgress(e, t, r) {
-    return !isFinite(e) || !isFinite(t) || !isFinite(r) || r === t ? 0 : Math.max(0, Math.min(1, (e - t) / (r - t)));
+  calculateProgress(value, minValue, maxValue) {
+    return !isFinite(value) || !isFinite(minValue) || !isFinite(maxValue) || maxValue === minValue
+      ? 0
+      : Math.max(0, Math.min(1, (value - minValue) / (maxValue - minValue)));
   }
 };

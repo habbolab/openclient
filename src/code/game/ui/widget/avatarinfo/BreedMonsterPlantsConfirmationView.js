@@ -40,10 +40,10 @@ var BreedMonsterPlantsConfirmationView = class BreedMonsterPlantsConfirmationVie
       this._window = null;
     }
   }
-  open(requestRoomObjectId, targetRoomObjectId, r) {
+  open(requestRoomObjectId, targetRoomObjectId, isRequested) {
     this._requestRoomObjectId = requestRoomObjectId;
     this._targetRoomObjectId = targetRoomObjectId;
-    this._state = r
+    this._state = isRequested
       ? BreedMonsterPlantsConfirmationView.STATE_REQUESTED
       : BreedMonsterPlantsConfirmationView.STATE_NORMAL;
     let userDataByIndex =
@@ -57,29 +57,37 @@ var BreedMonsterPlantsConfirmationView = class BreedMonsterPlantsConfirmationVie
       }
     }
   }
-  imageReady(e, bitmapData) {
+  imageReady(imageId, bitmapData) {
     if (!this.disposed) {
-      this.updatePreviewImage(bitmapData, e === 1 ? "preview_image2" : "preview_image");
+      this.updatePreviewImage(bitmapData, imageId === 1 ? "preview_image2" : "preview_image");
     }
   }
-  imageFailed(e) {}
-  setWindowContent(e, t) {
-    this._widget.localization?.registerParameter("breedpets.widget.title", "name", e.name);
-    this._widget.localization?.registerParameter("breedpets.widget.plant1.name", "name", e.name);
-    this._widget.localization?.registerParameter("breedpets.widget.plant2.name", "name", t.name);
-    this._widget.localization?.registerParameter("breedpets.widget.plant1.description", "name", e.ownerName);
-    this._widget.localization?.registerParameter("breedpets.widget.plant2.description", "name", t.ownerName);
+  imageFailed(imageId) {}
+  setWindowContent(requestUserData, targetUserData) {
+    this._widget.localization?.registerParameter("breedpets.widget.title", "name", requestUserData.name);
+    this._widget.localization?.registerParameter("breedpets.widget.plant1.name", "name", requestUserData.name);
+    this._widget.localization?.registerParameter("breedpets.widget.plant2.name", "name", targetUserData.name);
+    this._widget.localization?.registerParameter(
+      "breedpets.widget.plant1.description",
+      "name",
+      requestUserData.ownerName,
+    );
+    this._widget.localization?.registerParameter(
+      "breedpets.widget.plant2.description",
+      "name",
+      targetUserData.ownerName,
+    );
     this._widget.localization?.registerParameter(
       "breedpets.widget.plant1.raritylevel",
       "level",
-      e.rarityLevel.toString(),
+      requestUserData.rarityLevel.toString(),
     );
     this._widget.localization?.registerParameter(
       "breedpets.widget.plant2.raritylevel",
       "level",
-      t.rarityLevel.toString(),
+      targetUserData.rarityLevel.toString(),
     );
-    this._widget.localization?.registerParameter("breedpets.widget.request", "name", t.ownerName);
+    this._widget.localization?.registerParameter("breedpets.widget.request", "name", targetUserData.ownerName);
     if (this._window == null) {
       let content = this._widget.assets?.getAssetByName("breed_pets_confirmation_xml")?.content ?? null;
       this._window = content != null ? this._widget.windowManager?.buildFromXML(content) : null;
@@ -108,15 +116,15 @@ var BreedMonsterPlantsConfirmationView = class BreedMonsterPlantsConfirmationVie
         this.enableElement(BreedMonsterPlantsConfirmationView.ELEM_ACCEPT_BUTTON, true);
         break;
     }
-    let r = this.resolvePreviewImage(e.figure);
-    this.updatePreviewImage(r ?? new BitmapData(10, 10), "preview_image");
-    let a = this.resolvePreviewImage(t.figure);
-    this.updatePreviewImage(a ?? new BitmapData(10, 10), "preview_image2");
+    let requestPreviewImage = this.resolvePreviewImage(requestUserData.figure);
+    this.updatePreviewImage(requestPreviewImage ?? new BitmapData(10, 10), "preview_image");
+    let targetPreviewImage = this.resolvePreviewImage(targetUserData.figure);
+    this.updatePreviewImage(targetPreviewImage ?? new BitmapData(10, 10), "preview_image2");
     this.arrangeListItems();
     this._window.invalidate();
   }
-  resolvePreviewImage(e, t = 64) {
-    let petFigureData = new PetFigureData(e);
+  resolvePreviewImage(figure, size = 64) {
+    let petFigureData = new PetFigureData(figure);
     return (
       (
         this._widget.handler?.roomEngine?.getPetImage(
@@ -124,7 +132,7 @@ var BreedMonsterPlantsConfirmationView = class BreedMonsterPlantsConfirmationVie
           petFigureData.paletteId,
           petFigureData.color,
           new Vector3d(90),
-          t,
+          size,
           this,
           true,
           0,
@@ -142,12 +150,12 @@ var BreedMonsterPlantsConfirmationView = class BreedMonsterPlantsConfirmationVie
     this.arrangeListItem(BreedMonsterPlantsConfirmationView.ELEM_LIST);
     this._window?.resizeToFitContent();
   }
-  arrangeListItem(e) {
-    this._window?.findChildByName(e)?.arrangeListItems();
+  arrangeListItem(elementName) {
+    this._window?.findChildByName(elementName)?.arrangeListItems();
   }
-  updatePreviewImage(bitmapData, t) {
+  updatePreviewImage(bitmapData, elementName) {
     if (this._window == null || bitmapData == null) return;
-    let childByName = this._window.findChildByName(t);
+    let childByName = this._window.findChildByName(elementName);
     if (childByName == null) return;
     childByName.bitmap = new BitmapData(childByName.width, childByName.height);
     let content = this._widget.assets?.getAssetByName("breed_pets_preview_bg_png")?.content;
@@ -165,17 +173,17 @@ var BreedMonsterPlantsConfirmationView = class BreedMonsterPlantsConfirmationVie
       this._window.visible = false;
     }
   }
-  addClickListener(e) {
-    this._window?.findChildByName(e)?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
+  addClickListener(elementName) {
+    this._window?.findChildByName(elementName)?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
   }
-  enableElement(e, t) {
-    let childByName = this._window?.findChildByName(e);
+  enableElement(elementName, visible) {
+    let childByName = this._window?.findChildByName(elementName);
     if (childByName != null) {
-      childByName.visible = t;
+      childByName.visible = visible;
     }
   }
-  onMouseClick = __name((e) => {
-    switch (e.target?.name) {
+  onMouseClick = __name((event) => {
+    switch (event.target?.name) {
       case BreedMonsterPlantsConfirmationView.ELEM_CLOSE_BUTTON:
       case BreedMonsterPlantsConfirmationView.ELEM_CANCEL_BUTTON:
         this._widget.cancelBreedPets(this._requestRoomObjectId, this._targetRoomObjectId);

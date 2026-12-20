@@ -25,11 +25,11 @@ var CatalogObjectMover = class CatalogObjectMover {
   imageFailed(e) {}
   onMainContainerEvent(windowEvent, windowModel, selectedRoomObjectData) {
     if (this._roomEngine == null) return;
-    let a = windowEvent;
+    let mouseEvent = windowEvent;
     switch (windowEvent.type) {
       case WindowMouseEvent.MOVE:
         if (
-          a == null ||
+          mouseEvent == null ||
           selectedRoomObjectData == null ||
           selectedRoomObjectData.operation !== RoomObjectOperationEnum.OBJECT_PLACE
         )
@@ -40,12 +40,18 @@ var CatalogObjectMover = class CatalogObjectMover {
           this.createOverlaySprite(furniImageResult.data);
         }
         this._state = true;
-        this.moveOverlaySprite(a.stageX, a.stageY);
+        this.moveOverlaySprite(mouseEvent.stageX, mouseEvent.stageY);
         break;
       case WindowMouseEvent.OUT:
-        if (a != null && this._state) {
+        if (mouseEvent != null && this._state) {
           let target = windowEvent.target;
-          if (target != null && a.localX >= 0 && a.localX < target.width && a.localY >= 0 && a.localY < target.height)
+          if (
+            target != null &&
+            mouseEvent.localX >= 0 &&
+            mouseEvent.localX < target.width &&
+            mouseEvent.localY >= 0 &&
+            mouseEvent.localY < target.height
+          )
             return;
           this.resetIcon();
         }
@@ -88,20 +94,20 @@ var CatalogObjectMover = class CatalogObjectMover {
   getIconSprite() {
     return this.getDesktopSprite()?.getChildByName(CatalogObjectMover.OVERLAY_SPRITE_NAME);
   }
-  moveOverlaySprite(e, t) {
+  moveOverlaySprite(stageX, stageY) {
     let iconSprite = this.getIconSprite();
     if (iconSprite != null) {
-      iconSprite.x = e - Math.round(iconSprite.width / 2);
-      iconSprite.y = t - Math.round(iconSprite.height / 2);
+      iconSprite.x = stageX - Math.round(iconSprite.width / 2);
+      iconSprite.y = stageY - Math.round(iconSprite.height / 2);
     }
   }
   releaseOverlaySprite() {
     let desktopSprite = this.getDesktopSprite();
     let iconSprite = this.getIconSprite();
     if (desktopSprite == null || iconSprite == null) return;
-    let r = iconSprite.numChildren > 0 ? iconSprite.removeChildAt(0) : null;
-    if (r?.bitmapData != null) {
-      r.bitmapData.dispose();
+    let overlayBitmap = iconSprite.numChildren > 0 ? iconSprite.removeChildAt(0) : null;
+    if (overlayBitmap?.bitmapData != null) {
+      overlayBitmap.bitmapData.dispose();
     }
     desktopSprite.removeChild(iconSprite);
   }

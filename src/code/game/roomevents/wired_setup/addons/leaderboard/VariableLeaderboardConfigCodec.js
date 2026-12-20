@@ -26,90 +26,102 @@ var VariableLeaderboardConfigCodec = class VariableLeaderboardConfigCodec {
   static MIN_SIGNED_LONG_MAGNITUDE = "9223372036854775808";
   static DEFAULT_USERNAME_LABEL = "Username";
   static DEFAULT_VALUE_LABEL = "Value";
-  static decodeParams(e, t, r) {
-    let a = VariableLeaderboardConfigCodec;
-    a.requireArray(e, "integer parameters");
-    a.requireArray(t, "variable IDs");
-    if (r == null) throw a.invalid("missing string parameter");
-    a.validateIntParamTypes(e);
-    a.validateVariableIdTypes(t);
-    a.validateStorageLengths(e, t, r);
-    if (r.length === 0) return a.decodeUnpublished();
-    if (e.length < a._rea0ca26223c2b4) throw a.invalid(`expected at least ${a._rea0ca26223c2b4} integer parameters`);
-    if (t.length < a.VARIABLE_ID_COUNT) throw a.invalid(`expected at least ${a.VARIABLE_ID_COUNT} variable IDs`);
-    let s = e[0];
-    a.validateSortMode(s);
-    let o = e[1];
-    if (o < 1 || o > a.MAX_COLUMNS) throw a.invalid("invalid column count");
-    let d = a.decodeStrings(r);
-    let c = [];
-    for (let i = 0; i < o; i++) {
-      let C = e[2 + i];
-      a.validateColumnType(C);
-      if (C === VariableLeaderboardColumnType.UNUSED) throw a.invalid("active column cannot be unused");
+  static decodeParams(intParams, variableIds, stringParam) {
+    let codec = VariableLeaderboardConfigCodec;
+    codec.requireArray(intParams, "integer parameters");
+    codec.requireArray(variableIds, "variable IDs");
+    if (stringParam == null) throw codec.invalid("missing string parameter");
+    codec.validateIntParamTypes(intParams);
+    codec.validateVariableIdTypes(variableIds);
+    codec.validateStorageLengths(intParams, variableIds, stringParam);
+    if (stringParam.length === 0) return codec.decodeUnpublished();
+    if (intParams.length < codec._rea0ca26223c2b4)
+      throw codec.invalid(`expected at least ${codec._rea0ca26223c2b4} integer parameters`);
+    if (variableIds.length < codec.VARIABLE_ID_COUNT)
+      throw codec.invalid(`expected at least ${codec.VARIABLE_ID_COUNT} variable IDs`);
+    let sortMode = intParams[0];
+    codec.validateSortMode(sortMode);
+    let columnCount = intParams[1];
+    if (columnCount < 1 || columnCount > codec.MAX_COLUMNS) throw codec.invalid("invalid column count");
+    let strings = codec.decodeStrings(stringParam);
+    let columns = [];
+    for (let i = 0; i < columnCount; i++) {
+      let C = intParams[2 + i];
+      codec.validateColumnType(C);
+      if (C === VariableLeaderboardColumnType.UNUSED) throw codec.invalid("active column cannot be unused");
       let W =
-        a._r1c99d0e75cb82f + i < e.length ? e[a._r1c99d0e75cb82f + i] : VariableLeaderboardColumnData.defaultWidth(C);
+        codec._r1c99d0e75cb82f + i < intParams.length
+          ? intParams[codec._r1c99d0e75cb82f + i]
+          : VariableLeaderboardColumnData.defaultWidth(C);
       if (!VariableLeaderboardColumnData.isValidWidth(W)) {
         W = VariableLeaderboardColumnData.defaultWidth(C);
       }
-      c.push(new VariableLeaderboardColumnData(C, d[2 + i], W));
+      columns.push(new VariableLeaderboardColumnData(C, strings[2 + i], W));
     }
-    let f = a.decodeBoolean(e[6], "filter enabled");
-    let l = f && a.decodeBoolean(e[7], "comparison enabled");
-    let b = l ? e[8] : VariableLeaderboardConfig.OPERAND_LITERAL;
-    if (l) {
-      a.validateOperandKind(b);
+    let filterEnabled = codec.decodeBoolean(intParams[6], "filter enabled");
+    let comparisonEnabled = filterEnabled && codec.decodeBoolean(intParams[7], "comparison enabled");
+    let operandKind = comparisonEnabled ? intParams[8] : VariableLeaderboardConfig.OPERAND_LITERAL;
+    if (comparisonEnabled) {
+      codec.validateOperandKind(operandKind);
     }
-    let _ = e[9];
-    if (_ < 0 || _ > a.MAX_DISPLAY_OVERRIDES) throw a.invalid("invalid display override count");
-    let u = f ? a.canonicalizeNullVariableId(t[0]) : VariableLeaderboardConfig.NULL_VARIABLE_ID;
-    if (f && a.isNullVariableId(u)) throw a.invalid("enabled filter requires a variable ID");
-    let p = VariableLeaderboardConfig.NULL_VARIABLE_ID;
-    let m = "";
-    if (l) {
-      if (b === VariableLeaderboardConfig.OPERAND_LITERAL) {
-        m = d[6];
-        if (!a.isCanonicalSignedLong(m))
-          throw a.invalid("literal comparison must contain a canonical signed 64-bit literal");
-      } else if (((p = a.canonicalizeNullVariableId(t[1])), a.isNullVariableId(p)))
-        throw a.invalid("global comparison requires a variable ID");
+    let overrideCount = intParams[9];
+    if (overrideCount < 0 || overrideCount > codec.MAX_DISPLAY_OVERRIDES)
+      throw codec.invalid("invalid display override count");
+    let filterVariableId = filterEnabled
+      ? codec.canonicalizeNullVariableId(variableIds[0])
+      : VariableLeaderboardConfig.NULL_VARIABLE_ID;
+    if (filterEnabled && codec.isNullVariableId(filterVariableId))
+      throw codec.invalid("enabled filter requires a variable ID");
+    let globalOperandVariableId = VariableLeaderboardConfig.NULL_VARIABLE_ID;
+    let literal = "";
+    if (comparisonEnabled) {
+      if (operandKind === VariableLeaderboardConfig.OPERAND_LITERAL) {
+        literal = strings[6];
+        if (!codec.isCanonicalSignedLong(literal))
+          throw codec.invalid("literal comparison must contain a canonical signed 64-bit literal");
+      } else if (
+        ((globalOperandVariableId = codec.canonicalizeNullVariableId(variableIds[1])),
+        codec.isNullVariableId(globalOperandVariableId))
+      )
+        throw codec.invalid("global comparison requires a variable ID");
     }
-    let v = Object.create(null);
-    for (let i = 0; i < _; i++) {
-      let C = t[2 + i];
-      let W = d[7 + i];
-      if (a.isNullVariableId(C) || W.length === 0)
-        throw a.invalid("populated display override must have an ID and name");
-      if (Object.prototype.hasOwnProperty.call(v, C)) throw a.invalid("duplicate display override ID");
-      v[C] = W;
+    let displayOverrides = Object.create(null);
+    for (let i = 0; i < overrideCount; i++) {
+      let C = variableIds[2 + i];
+      let W = strings[7 + i];
+      if (codec.isNullVariableId(C) || W.length === 0)
+        throw codec.invalid("populated display override must have an ID and name");
+      if (Object.prototype.hasOwnProperty.call(displayOverrides, C))
+        throw codec.invalid("duplicate display override ID");
+      displayOverrides[C] = W;
     }
     let variableLeaderboardConfig = new VariableLeaderboardConfig(
-      d[0],
-      d[1],
-      c,
-      s,
-      f,
-      u,
-      l,
-      b,
-      p,
-      m,
-      v,
-      new VariableLeaderboardLocationData(e[10], e[11], e[12], e[13]),
-      e[18],
+      strings[0],
+      strings[1],
+      columns,
+      sortMode,
+      filterEnabled,
+      filterVariableId,
+      comparisonEnabled,
+      operandKind,
+      globalOperandVariableId,
+      literal,
+      displayOverrides,
+      new VariableLeaderboardLocationData(intParams[10], intParams[11], intParams[12], intParams[13]),
+      intParams[18],
     );
-    a.validate(variableLeaderboardConfig);
+    codec.validate(variableLeaderboardConfig);
     return variableLeaderboardConfig;
   }
   static encode(variableLeaderboardConfig) {
-    let t = VariableLeaderboardConfigCodec;
-    t.validate(variableLeaderboardConfig);
+    let codec = VariableLeaderboardConfigCodec;
+    codec.validate(variableLeaderboardConfig);
     let columns = variableLeaderboardConfig.columns;
     let displayOverrideIds = variableLeaderboardConfig.displayOverrideIds;
-    let s = [variableLeaderboardConfig.sortMode, columns.length | 0];
-    for (let i = 0; i < t.MAX_COLUMNS; i++)
-      s.push(i < columns.length ? columns[i].type : VariableLeaderboardColumnType.UNUSED);
-    s.push(
+    let intParams = [variableLeaderboardConfig.sortMode, columns.length | 0];
+    for (let i = 0; i < codec.MAX_COLUMNS; i++)
+      intParams.push(i < columns.length ? columns[i].type : VariableLeaderboardColumnType.UNUSED);
+    intParams.push(
       variableLeaderboardConfig.filterEnabled ? 1 : 0,
       variableLeaderboardConfig.comparisonEnabled ? 1 : 0,
       variableLeaderboardConfig.operandKind,
@@ -119,75 +131,83 @@ var VariableLeaderboardConfigCodec = class VariableLeaderboardConfigCodec {
       variableLeaderboardConfig.location.offsetX,
       variableLeaderboardConfig.location.altitude,
     );
-    for (let i = 0; i < t.MAX_COLUMNS; i++)
-      s.push(i < columns.length ? columns[i].width : VariableLeaderboardColumnData.WIDTH_SMALL);
-    s.push(variableLeaderboardConfig.pageSizeOption);
-    let o = [
-      t.canonicalizeNullVariableId(variableLeaderboardConfig.filterVariableId),
-      t.canonicalizeNullVariableId(variableLeaderboardConfig.globalOperandVariableId),
+    for (let i = 0; i < codec.MAX_COLUMNS; i++)
+      intParams.push(i < columns.length ? columns[i].width : VariableLeaderboardColumnData.WIDTH_SMALL);
+    intParams.push(variableLeaderboardConfig.pageSizeOption);
+    let variableIds = [
+      codec.canonicalizeNullVariableId(variableLeaderboardConfig.filterVariableId),
+      codec.canonicalizeNullVariableId(variableLeaderboardConfig.globalOperandVariableId),
       ...displayOverrideIds,
     ];
-    for (; o.length < t.VARIABLE_ID_COUNT;) o.push(VariableLeaderboardConfig.NULL_VARIABLE_ID);
-    let d = [variableLeaderboardConfig.title, variableLeaderboardConfig.description];
-    for (let i = 0; i < t.MAX_COLUMNS; i++) d.push(i < columns.length ? columns[i].label : "");
-    d.push(variableLeaderboardConfig.literal);
-    for (let f of displayOverrideIds) d.push(variableLeaderboardConfig.displayOverrideFor(f));
-    for (; d.length < t.STRING_FIELD_COUNT;) d.push("");
-    let c = t.encodeStrings(d);
-    t.validateStorageLengths(s, o, c);
-    return { intParams: s, variableIds: o, stringParam: c };
+    for (; variableIds.length < codec.VARIABLE_ID_COUNT;) variableIds.push(VariableLeaderboardConfig.NULL_VARIABLE_ID);
+    let strings = [variableLeaderboardConfig.title, variableLeaderboardConfig.description];
+    for (let i = 0; i < codec.MAX_COLUMNS; i++) strings.push(i < columns.length ? columns[i].label : "");
+    strings.push(variableLeaderboardConfig.literal);
+    for (let overrideId of displayOverrideIds) strings.push(variableLeaderboardConfig.displayOverrideFor(overrideId));
+    for (; strings.length < codec.STRING_FIELD_COUNT;) strings.push("");
+    let stringParam = codec.encodeStrings(strings);
+    codec.validateStorageLengths(intParams, variableIds, stringParam);
+    return { intParams, variableIds, stringParam };
   }
   static validate(variableLeaderboardConfig) {
-    let t = VariableLeaderboardConfigCodec;
-    if (variableLeaderboardConfig == null) throw t.invalid("missing configuration");
-    if (!t.hasLength(variableLeaderboardConfig.title, t.MIN_TITLE_LENGTH, t.MAX_TITLE_LENGTH))
-      throw t.invalid("invalid title length");
-    if (!t.hasLength(variableLeaderboardConfig.description, 0, t.MAX_DESCRIPTION_LENGTH))
-      throw t.invalid("invalid description length");
-    t.validateSortMode(variableLeaderboardConfig.sortMode);
+    let codec = VariableLeaderboardConfigCodec;
+    if (variableLeaderboardConfig == null) throw codec.invalid("missing configuration");
+    if (!codec.hasLength(variableLeaderboardConfig.title, codec.MIN_TITLE_LENGTH, codec.MAX_TITLE_LENGTH))
+      throw codec.invalid("invalid title length");
+    if (!codec.hasLength(variableLeaderboardConfig.description, 0, codec.MAX_DESCRIPTION_LENGTH))
+      throw codec.invalid("invalid description length");
+    codec.validateSortMode(variableLeaderboardConfig.sortMode);
     if (
       variableLeaderboardConfig.pageSizeOption < 0 ||
       variableLeaderboardConfig.pageSizeOption >= VariableLeaderboardDescriptorData.PAGE_SIZE_OPTIONS.length
     )
-      throw t.invalid("invalid page size option");
-    t.validateOperandKind(variableLeaderboardConfig.operandKind);
+      throw codec.invalid("invalid page size option");
+    codec.validateOperandKind(variableLeaderboardConfig.operandKind);
     let columns = variableLeaderboardConfig.columns;
-    if (columns.length < 1 || columns.length > t.MAX_COLUMNS) throw t.invalid("invalid column count");
+    if (columns.length < 1 || columns.length > codec.MAX_COLUMNS) throw codec.invalid("invalid column count");
     if (columns[0] == null || columns[0].type !== VariableLeaderboardColumnType.USERNAME)
-      throw t.invalid("first column must be Username");
-    let a = new Set();
+      throw codec.invalid("first column must be Username");
+    let seenTypes = new Set();
     for (let o of columns) {
-      if (o == null) throw t.invalid("missing column");
-      t.validateColumnType(o.type);
-      if (o.type === VariableLeaderboardColumnType.UNUSED) throw t.invalid("active column cannot be unused");
-      if (a.has(o.type)) throw t.invalid("duplicate column type");
-      a.add(o.type);
-      if (!t.hasLength(o.label, t.MIN_COLUMN_LABEL_LENGTH, t.MAX_COLUMN_LABEL_LENGTH))
-        throw t.invalid("invalid column label length");
-      if (!VariableLeaderboardColumnData.isValidWidth(o.width)) throw t.invalid("invalid column width");
+      if (o == null) throw codec.invalid("missing column");
+      codec.validateColumnType(o.type);
+      if (o.type === VariableLeaderboardColumnType.UNUSED) throw codec.invalid("active column cannot be unused");
+      if (seenTypes.has(o.type)) throw codec.invalid("duplicate column type");
+      seenTypes.add(o.type);
+      if (!codec.hasLength(o.label, codec.MIN_COLUMN_LABEL_LENGTH, codec.MAX_COLUMN_LABEL_LENGTH))
+        throw codec.invalid("invalid column label length");
+      if (!VariableLeaderboardColumnData.isValidWidth(o.width)) throw codec.invalid("invalid column width");
     }
-    t.validateConditionalFields(variableLeaderboardConfig);
+    codec.validateConditionalFields(variableLeaderboardConfig);
     let displayOverrideIds = variableLeaderboardConfig.displayOverrideIds;
-    if (displayOverrideIds.length > t.MAX_DISPLAY_OVERRIDES) throw t.invalid("too many display overrides");
+    if (displayOverrideIds.length > codec.MAX_DISPLAY_OVERRIDES) throw codec.invalid("too many display overrides");
     for (let o of displayOverrideIds) {
-      if (t.isNullVariableId(o)) throw t.invalid("display override requires a variable ID");
-      if (!t.hasLength(variableLeaderboardConfig.displayOverrideFor(o), t.MIN_OVERRIDE_LENGTH, t.MAX_OVERRIDE_LENGTH))
-        throw t.invalid("invalid display override length");
+      if (codec.isNullVariableId(o)) throw codec.invalid("display override requires a variable ID");
+      if (
+        !codec.hasLength(
+          variableLeaderboardConfig.displayOverrideFor(o),
+          codec.MIN_OVERRIDE_LENGTH,
+          codec.MAX_OVERRIDE_LENGTH,
+        )
+      )
+        throw codec.invalid("invalid display override length");
     }
-    if (variableLeaderboardConfig.location == null) throw t.invalid("missing location");
+    if (variableLeaderboardConfig.location == null) throw codec.invalid("missing location");
     if (
-      variableLeaderboardConfig.location.offsetX < t.MIN_OFFSET_X ||
-      variableLeaderboardConfig.location.offsetX > t.MAX_OFFSET_X
+      variableLeaderboardConfig.location.offsetX < codec.MIN_OFFSET_X ||
+      variableLeaderboardConfig.location.offsetX > codec.MAX_OFFSET_X
     )
-      throw t.invalid("offsetX must be between -32 and 32");
+      throw codec.invalid("offsetX must be between -32 and 32");
   }
-  static isCanonicalSignedLong(e) {
-    if (e == null || e.length === 0) return false;
-    let t = e.charAt(0) === "-";
-    let r = t ? e.substring(1) : e;
-    if (!this.isCanonicalUnsignedDecimal(r) || (t && r === "0")) return false;
-    let a = t ? this.MIN_SIGNED_LONG_MAGNITUDE : this.MAX_SIGNED_LONG;
-    return r.length !== a.length ? r.length < a.length : this.compareSerializedIds(r, a) <= 0;
+  static isCanonicalSignedLong(value) {
+    if (value == null || value.length === 0) return false;
+    let negative = value.charAt(0) === "-";
+    let digits = negative ? value.substring(1) : value;
+    if (!this.isCanonicalUnsignedDecimal(digits) || (negative && digits === "0")) return false;
+    let limit = negative ? this.MIN_SIGNED_LONG_MAGNITUDE : this.MAX_SIGNED_LONG;
+    return digits.length !== limit.length
+      ? digits.length < limit.length
+      : this.compareSerializedIds(digits, limit) <= 0;
   }
   static decodeUnpublished() {
     return new VariableLeaderboardConfig(
@@ -252,16 +272,17 @@ var VariableLeaderboardConfigCodec = class VariableLeaderboardConfigCodec {
     )
       throw this.invalid("global comparison must contain a global variable ID only");
   }
-  static decodeStrings(e) {
-    let t = e.split("	");
-    return Array.from({ length: this.STRING_FIELD_COUNT }, (r, a) => (a < t.length ? String(t[a]) : ""));
+  static decodeStrings(stringParam) {
+    let fields = stringParam.split("	");
+    return Array.from({ length: this.STRING_FIELD_COUNT }, (r, a) => (a < fields.length ? String(fields[a]) : ""));
   }
-  static encodeStrings(e) {
-    if (e == null || e.length !== this.STRING_FIELD_COUNT) throw this.invalid("incorrect string field count");
-    return e.join("	");
+  static encodeStrings(strings) {
+    if (strings == null || strings.length !== this.STRING_FIELD_COUNT)
+      throw this.invalid("incorrect string field count");
+    return strings.join("	");
   }
-  static validateSortMode(e) {
-    switch (e | 0) {
+  static validateSortMode(sortMode) {
+    switch (sortMode | 0) {
       case VariableLeaderboardSortMode.HIGHEST_VALUE:
       case VariableLeaderboardSortMode.LOWEST_VALUE:
       case VariableLeaderboardSortMode.OLDEST_CREATION:
@@ -270,11 +291,11 @@ var VariableLeaderboardConfigCodec = class VariableLeaderboardConfigCodec {
       case VariableLeaderboardSortMode.LATEST_UPDATE:
         return;
       default:
-        throw this.invalid(`unknown sort mode ${e | 0}`);
+        throw this.invalid(`unknown sort mode ${sortMode | 0}`);
     }
   }
-  static validateColumnType(e) {
-    switch (e | 0) {
+  static validateColumnType(columnType) {
+    switch (columnType | 0) {
       case VariableLeaderboardColumnType.UNUSED:
       case VariableLeaderboardColumnType.USERNAME:
       case VariableLeaderboardColumnType.VALUE:
@@ -284,66 +305,70 @@ var VariableLeaderboardConfigCodec = class VariableLeaderboardConfigCodec {
       case VariableLeaderboardColumnType.TEXT_CONNECTION:
         return;
       default:
-        throw this.invalid(`unknown column type ${e | 0}`);
+        throw this.invalid(`unknown column type ${columnType | 0}`);
     }
   }
-  static validateOperandKind(e) {
-    e |= 0;
-    if (e !== VariableLeaderboardConfig.OPERAND_LITERAL && e !== VariableLeaderboardConfig.OPERAND_VARIABLE)
-      throw this.invalid(`unknown operand kind ${e}`);
+  static validateOperandKind(operandKind) {
+    operandKind |= 0;
+    if (
+      operandKind !== VariableLeaderboardConfig.OPERAND_LITERAL &&
+      operandKind !== VariableLeaderboardConfig.OPERAND_VARIABLE
+    )
+      throw this.invalid(`unknown operand kind ${operandKind}`);
   }
-  static decodeBoolean(e, t) {
-    e |= 0;
-    if (e === 0) return false;
-    if (e === 1) return true;
-    throw this.invalid(`${t} must be zero or one`);
+  static decodeBoolean(value, fieldName) {
+    value |= 0;
+    if (value === 0) return false;
+    if (value === 1) return true;
+    throw this.invalid(`${fieldName} must be zero or one`);
   }
-  static validateStorageLengths(e, t, r) {
-    if (e.join("|").length > this.MAX_INT_PARAMS_STORAGE_LENGTH)
+  static validateStorageLengths(intParams, variableIds, stringParam) {
+    if (intParams.join("|").length > this.MAX_INT_PARAMS_STORAGE_LENGTH)
       throw this.invalid("integer parameters exceed storage limit");
-    if (t.join("|").length > this.MAX_VARIABLE_IDS_STORAGE_LENGTH)
+    if (variableIds.join("|").length > this.MAX_VARIABLE_IDS_STORAGE_LENGTH)
       throw this.invalid("variable IDs exceed storage limit");
     let byteArray = new ByteArray();
-    byteArray.writeUTFBytes(r);
+    byteArray.writeUTFBytes(stringParam);
     if (byteArray.length > this.MAX_STRING_PARAM_UTF8_LENGTH)
       throw this.invalid("string parameter exceeds storage limit");
   }
-  static validateIntParamTypes(e) {
-    for (let t of e)
-      if (typeof t != "number" || !Number.isInteger(t) || t < -2147483648 || t > 2147483647)
+  static validateIntParamTypes(intParams) {
+    for (let value of intParams)
+      if (typeof value != "number" || !Number.isInteger(value) || value < -2147483648 || value > 2147483647)
         throw this.invalid("integer parameters must contain only integers");
   }
-  static validateVariableIdTypes(e) {
-    for (let t of e)
-      if (typeof t != "string" || t.length === 0) throw this.invalid("variable IDs must contain nonempty Strings");
+  static validateVariableIdTypes(variableIds) {
+    for (let variableId of variableIds)
+      if (typeof variableId != "string" || variableId.length === 0)
+        throw this.invalid("variable IDs must contain nonempty Strings");
   }
-  static requireArray(e, t) {
-    if (e == null) throw this.invalid(`missing ${t}`);
+  static requireArray(value, description) {
+    if (value == null) throw this.invalid(`missing ${description}`);
   }
-  static hasLength(e, t, r) {
-    return e != null && e.length >= t && e.length <= r;
+  static hasLength(value, min, max) {
+    return value != null && value.length >= min && value.length <= max;
   }
-  static isNullVariableId(e) {
-    return e === VariableLeaderboardConfig.NULL_VARIABLE_ID || e === WiredVariable.NO_VARIABLE_ID;
+  static isNullVariableId(variableId) {
+    return variableId === VariableLeaderboardConfig.NULL_VARIABLE_ID || variableId === WiredVariable.NO_VARIABLE_ID;
   }
-  static canonicalizeNullVariableId(e) {
-    return this.isNullVariableId(e) ? VariableLeaderboardConfig.NULL_VARIABLE_ID : e;
+  static canonicalizeNullVariableId(variableId) {
+    return this.isNullVariableId(variableId) ? VariableLeaderboardConfig.NULL_VARIABLE_ID : variableId;
   }
-  static isPopulatedVariableId(e) {
-    return e != null && e.length > 0 && !this.isNullVariableId(e);
+  static isPopulatedVariableId(variableId) {
+    return variableId != null && variableId.length > 0 && !this.isNullVariableId(variableId);
   }
-  static isCanonicalUnsignedDecimal(e) {
-    if (e == null || e.length === 0 || (e.length > 1 && e.charAt(0) === "0")) return false;
-    for (let i = 0; i < e.length; i++) {
-      let r = e.charCodeAt(i);
-      if (r < 48 || r > 57) return false;
+  static isCanonicalUnsignedDecimal(value) {
+    if (value == null || value.length === 0 || (value.length > 1 && value.charAt(0) === "0")) return false;
+    for (let i = 0; i < value.length; i++) {
+      let charCode = value.charCodeAt(i);
+      if (charCode < 48 || charCode > 57) return false;
     }
     return true;
   }
-  static compareSerializedIds(e, t) {
-    return e < t ? -1 : e > t ? 1 : 0;
+  static compareSerializedIds(left, right) {
+    return left < right ? -1 : left > right ? 1 : 0;
   }
-  static invalid(e) {
-    return new ArgumentError(`Invalid variable leaderboard configuration: ${e}`);
+  static invalid(reason) {
+    return new ArgumentError(`Invalid variable leaderboard configuration: ${reason}`);
   }
 };

@@ -1,41 +1,41 @@
-function getGeometryBounds(i, e, t) {
-  let attribute = i.getAttribute(e);
+function getGeometryBounds(i, attributeId, bounds) {
+  let attribute = i.getAttribute(attributeId);
   if (!attribute) {
-    t.minX = 0;
-    t.minY = 0;
-    t.maxX = 0;
-    t.maxY = 0;
-    return t;
+    bounds.minX = 0;
+    bounds.minY = 0;
+    bounds.maxX = 0;
+    bounds.maxY = 0;
+    return bounds;
   }
   let data = attribute.buffer.data;
-  let s = 1 / 0;
-  let o = 1 / 0;
-  let d = -1 / 0;
-  let c = -1 / 0;
+  let minX = 1 / 0;
+  let minY = 1 / 0;
+  let maxX = -1 / 0;
+  let maxY = -1 / 0;
   let BYTES_PER_ELEMENT = data.BYTES_PER_ELEMENT;
-  let l = (attribute.offset || 0) / BYTES_PER_ELEMENT;
-  let b = (attribute.stride || 8) / BYTES_PER_ELEMENT;
-  for (let i = l; i < data.length; i += b) {
-    let u = data[i];
-    let p = data[i + 1];
-    if (u > d) {
-      d = u;
+  let offset = (attribute.offset || 0) / BYTES_PER_ELEMENT;
+  let stride = (attribute.stride || 8) / BYTES_PER_ELEMENT;
+  for (let i = offset; i < data.length; i += stride) {
+    let x = data[i];
+    let y = data[i + 1];
+    if (x > maxX) {
+      maxX = x;
     }
-    if (p > c) {
-      c = p;
+    if (y > maxY) {
+      maxY = y;
     }
-    if (u < s) {
-      s = u;
+    if (x < minX) {
+      minX = x;
     }
-    if (p < o) {
-      o = p;
+    if (y < minY) {
+      minY = y;
     }
   }
-  t.minX = s;
-  t.minY = o;
-  t.maxX = d;
-  t.maxY = c;
-  return t;
+  bounds.minX = minX;
+  bounds.minY = minY;
+  bounds.maxX = maxX;
+  bounds.maxY = maxY;
+  return bounds;
 }
 var initGetGeometryBounds = __esm(() => {
   "use strict";

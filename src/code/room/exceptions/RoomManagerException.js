@@ -2,9 +2,9 @@ var RoomManagerException = class extends Error {
   static {
     __name(this, "RoomManagerException");
   }
-  constructor(e = "", t = 0) {
-    super(e);
+  constructor(message = "", id = 0) {
+    super(message);
     this.name = "RoomManagerException";
-    this.id = t;
+    this.id = id;
   }
 };

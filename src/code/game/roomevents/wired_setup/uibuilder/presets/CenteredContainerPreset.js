@@ -6,11 +6,11 @@ var CenteredContainerPreset = class extends WiredUIPreset {
   _child;
   _topBottomMargin = 0;
   _ignoreListeners = false;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(child, topBottomMargin, r = null) {
-    this._window = r ?? this._presetManager.createLayout("container_view");
+  setupPreset(child, topBottomMargin, containerWindow = null) {
+    this._window = containerWindow ?? this._presetManager.createLayout("container_view");
     this._window.addChild(child.window);
     this._child = child;
     this._child.window.y = topBottomMargin;
@@ -18,7 +18,7 @@ var CenteredContainerPreset = class extends WiredUIPreset {
     this._child.window.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.onResizeListener);
     if (!this._child.hasStaticWidth()) throw new Error("CenteredContainerPreset only works with static with children");
   }
-  onResizeListener = __name((...e) => {
+  onResizeListener = __name((...args) => {
     if (!this._ignoreListeners) {
       this.resizeToWidth(this._window.width);
     }
@@ -29,13 +29,13 @@ var CenteredContainerPreset = class extends WiredUIPreset {
   get childPresets() {
     return [this._child];
   }
-  resizeToWidth(e) {
+  resizeToWidth(width) {
     this._ignoreListeners = true;
-    super.resizeToWidth(e);
-    this._window.width = e;
+    super.resizeToWidth(width);
+    this._window.width = width;
     this._child.resizeToWidth(this._child.staticWidth);
     this._window.height = this._child.window.height + this._topBottomMargin * 2;
-    this._child.window.x = e / 2 - this._child.staticWidth / 2;
+    this._child.window.x = width / 2 - this._child.staticWidth / 2;
     this._ignoreListeners = false;
   }
   dispose() {

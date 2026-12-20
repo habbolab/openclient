@@ -1,8 +1,8 @@
 var RoomObject = class RoomObject {
-  constructor(e, t, type) {
-    this._id = e;
+  constructor(id, stateCount, type) {
+    this._id = id;
     this._type = type;
-    this._stateValues = new Array(t).fill(0);
+    this._stateValues = new Array(stateCount).fill(0);
     this._model = new RoomObjectModel();
     this._instanceId = RoomObject._nextInstanceId++;
   }
@@ -58,8 +58,8 @@ var RoomObject = class RoomObject {
   getModelController() {
     return this._model;
   }
-  getState(e) {
-    return e >= 0 && e < this._stateValues.length ? (this._stateValues[e] ?? -1) : -1;
+  getState(index) {
+    return index >= 0 && index < this._stateValues.length ? (this._stateValues[index] ?? -1) : -1;
   }
   getVisualization() {
     return this._visualization;
@@ -80,10 +80,10 @@ var RoomObject = class RoomObject {
       this._updateID++;
     }
   }
-  setState(e, t) {
-    return t < 0 || t >= this._stateValues.length
+  setState(value, index) {
+    return index < 0 || index >= this._stateValues.length
       ? false
-      : (this._stateValues[t] !== e && ((this._stateValues[t] = e), this._updateID++), true);
+      : (this._stateValues[index] !== value && ((this._stateValues[index] = value), this._updateID++), true);
   }
   setVisualization(visualization) {
     if (visualization !== this._visualization) {
@@ -97,12 +97,12 @@ var RoomObject = class RoomObject {
   setEventHandler(eventHandler) {
     if (eventHandler === this._eventHandler) return;
     let eventHandler2 = this._eventHandler;
-    let r = TypeCast.as({
+    let typedHandler = TypeCast.as({
       value: eventHandler,
-      guard: __name((a) => a != null && typeof a.transferStateFrom == "function", "guard"),
+      guard: __name((candidate) => candidate != null && typeof candidate.transferStateFrom == "function", "guard"),
     });
-    if (eventHandler2 != null && r != null) {
-      r.transferStateFrom(eventHandler2);
+    if (eventHandler2 != null && typedHandler != null) {
+      typedHandler.transferStateFrom(eventHandler2);
     }
     if (eventHandler2 != null) {
       this._eventHandler = null;

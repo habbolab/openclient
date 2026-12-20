@@ -69,11 +69,11 @@ var VariableFxStackAddition = class VariableFxStackAddition {
   get invisible() {
     return this._invisible;
   }
-  show(variableFxStatusModelEntry, t) {
-    let r = false;
+  show(variableFxStatusModelEntry, currentTime) {
+    let changed = false;
     if (this._manager == null) return false;
     let config = this._manager.getConfig(this._configId);
-    if (config == null) return this.hide(t);
+    if (config == null) return this.hide(currentTime);
     this._createdAt = variableFxStatusModelEntry.createdAt;
     let configUpdateId = this._manager.getConfigUpdateId(this._configId);
     let isInitialize = variableFxStatusModelEntry.isInitialize || variableFxStatusModelEntry.invisible;
@@ -89,41 +89,41 @@ var VariableFxStackAddition = class VariableFxStackAddition {
       this._visualizer = new VariableFxVisualizer(
         config,
         variableFxStatusData,
-        t,
+        currentTime,
         this._assetProvider,
         this._rendererRegistry,
       );
       this._configUpdateId = configUpdateId;
       this._statusUpdateId = variableFxStatusModelEntry.updateId;
-      r = true;
+      changed = true;
     } else {
       if (this._statusUpdateId !== variableFxStatusModelEntry.updateId) {
-        this._visualizer.updateData(variableFxStatusData, t);
+        this._visualizer.updateData(variableFxStatusData, currentTime);
         this._statusUpdateId = variableFxStatusModelEntry.updateId;
-        r = true;
+        changed = true;
       }
     }
     if (this._isFinished) {
-      r = true;
+      changed = true;
     }
     this._isFinished = false;
     return variableFxStatusModelEntry.invisible
-      ? this.startInvisibleFade(t) || r
-      : ((this._invisible || !this._showing) && (r = true),
+      ? this.startInvisibleFade(currentTime) || changed
+      : ((this._invisible || !this._showing) && (changed = true),
         (this._invisible = false),
         (this._showing = true),
-        this.startFade(255, VariableFxStackAddition.FADE_IN_DURATION_MS, t) || r);
+        this.startFade(255, VariableFxStackAddition.FADE_IN_DURATION_MS, currentTime) || changed);
   }
-  hide(e) {
-    let t = this._invisible;
+  hide(currentTime) {
+    let changed = this._invisible;
     this._invisible = false;
     return !this._showing && this._fadeTargetAlpha === 0
-      ? (this._alpha === 0 && ((t = t || !this._isFinished), this.finishHidden()), t)
-      : ((t = true),
+      ? (this._alpha === 0 && ((changed = changed || !this._isFinished), this.finishHidden()), changed)
+      : ((changed = true),
         (this._showing = false),
-        (t = this.startFade(0, VariableFxStackAddition.FADE_OUT_DURATION_MS, e) || t),
-        this._alpha === 0 && ((t = t || !this._isFinished), this.finishHidden()),
-        t);
+        (changed = this.startFade(0, VariableFxStackAddition.FADE_OUT_DURATION_MS, currentTime) || changed),
+        this._alpha === 0 && ((changed = changed || !this._isFinished), this.finishHidden()),
+        changed);
   }
   update(roomObjectSprite, t) {
     let timer = getTimer();
@@ -133,11 +133,11 @@ var VariableFxStackAddition = class VariableFxStackAddition {
   }
   animate(roomObjectSprite) {
     let timer = getTimer();
-    let r = this.updateFade(timer);
+    let changed = this.updateFade(timer);
     if (this.updateVisualizer(timer)) {
-      r = true;
+      changed = true;
     }
-    return !r && this._spriteApplied ? false : (this.applyToSprite(roomObjectSprite), true);
+    return !changed && this._spriteApplied ? false : (this.applyToSprite(roomObjectSprite), true);
   }
   dispose() {
     this.disposeVisualizer();
@@ -146,32 +146,33 @@ var VariableFxStackAddition = class VariableFxStackAddition {
     this._rendererRegistry = null;
   }
   startFade(fadeTargetAlpha, fadeDurationMs, fadeStartTime) {
-    let a = this.updateFade(fadeStartTime);
+    let faded = this.updateFade(fadeStartTime);
     return this._fadeTargetAlpha === fadeTargetAlpha
-      ? a
+      ? faded
       : ((this._fadeStartTime = fadeStartTime),
         (this._fadeStartAlpha = this._alpha),
         (this._fadeTargetAlpha = fadeTargetAlpha),
         (this._fadeDurationMs = fadeDurationMs),
         true);
   }
-  updateFade(e) {
+  updateFade(time) {
     if (this._alpha === this._fadeTargetAlpha) return false;
-    let t = this._fadeDurationMs <= 0 ? 1 : Math.max(0, Math.min(1, (e - this._fadeStartTime) / this._fadeDurationMs));
-    let r = Math.round(this._fadeStartAlpha + (this._fadeTargetAlpha - this._fadeStartAlpha) * t) | 0;
-    return r === this._alpha
+    let progress =
+      this._fadeDurationMs <= 0 ? 1 : Math.max(0, Math.min(1, (time - this._fadeStartTime) / this._fadeDurationMs));
+    let alpha = Math.round(this._fadeStartAlpha + (this._fadeTargetAlpha - this._fadeStartAlpha) * progress) | 0;
+    return alpha === this._alpha
       ? false
-      : ((this._alpha = r), this._alpha === 0 && !this._showing && !this._invisible && this.finishHidden(), true);
+      : ((this._alpha = alpha), this._alpha === 0 && !this._showing && !this._invisible && this.finishHidden(), true);
   }
   finishHidden() {
     this._isFinished = true;
     this.disposeVisualizer();
   }
-  updateVisualizer(e) {
+  updateVisualizer(time) {
     return this._visualizer == null || (this._invisible && !this._showing && this._alpha <= 0)
       ? false
-      : this._visualizer.needsUpdate(e)
-        ? this._visualizer.update(e)
+      : this._visualizer.needsUpdate(time)
+        ? this._visualizer.update(time)
         : false;
   }
   applyToSprite(roomObjectSprite) {
@@ -209,10 +210,10 @@ var VariableFxStackAddition = class VariableFxStackAddition {
     this._statusUpdateId = -1;
     this._spriteApplied = false;
   }
-  startInvisibleFade(e) {
-    let t = !this._invisible || this._showing;
+  startInvisibleFade(time) {
+    let changed = !this._invisible || this._showing;
     this._invisible = true;
     this._showing = false;
-    return this.startFade(0, VariableFxStackAddition.FADE_OUT_DURATION_MS, e) || t;
+    return this.startFade(0, VariableFxStackAddition.FADE_OUT_DURATION_MS, time) || changed;
   }
 };

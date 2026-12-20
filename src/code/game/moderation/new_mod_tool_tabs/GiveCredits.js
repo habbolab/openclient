@@ -74,8 +74,8 @@ var GiveCredits = class GiveCredits extends AbstractModToolTab {
   ];
   static PLAY_SOUND_DELAY = 250;
   _originalVolume = 0;
-  constructor(newModerationTool, t) {
-    super(newModerationTool, t);
+  constructor(newModerationTool, window) {
+    super(newModerationTool, window);
     this.plusButton.addEventListener(WindowMouseEvent.CLICK, this.onPlusButtonClick);
     this.minusButton.addEventListener(WindowMouseEvent.CLICK, this.onMinusButtonClick);
     this.donateCoinsButton.addEventListener(WindowMouseEvent.CLICK, this.onDonateCoinsClick);
@@ -103,8 +103,8 @@ var GiveCredits = class GiveCredits extends AbstractModToolTab {
     setTimeout(() => this.halfWay(), (GiveCredits.PLAY_SOUNDS.length * GiveCredits.PLAY_SOUND_DELAY) / 2);
     setTimeout(() => this.soundsFinished(), GiveCredits.PLAY_SOUNDS.length * GiveCredits.PLAY_SOUND_DELAY);
   }
-  playSound(e) {
-    this.tool.soundManager.playSound(e);
+  playSound(soundType) {
+    this.tool.soundManager.playSound(soundType);
   }
   halfWay() {
     this.tool.notifications.addItem("${generic.is_this_trax}", NotificationType.SOUND_MACHINE);
@@ -129,8 +129,8 @@ var GiveCredits = class GiveCredits extends AbstractModToolTab {
   get amount() {
     return Number.parseInt(this.amountCoinsInput.text, 10) || 0;
   }
-  set amount(e) {
-    this.amountCoinsInput.text = `${e}`;
+  set amount(value) {
+    this.amountCoinsInput.text = `${value}`;
   }
   get usernameInput() {
     return this.window.findChildByName("give_coins_username_input");

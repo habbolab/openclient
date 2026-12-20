@@ -20,28 +20,28 @@ var FurnitureHighlightComposite = class FurnitureHighlightComposite {
   get sprite() {
     return this._sprite;
   }
-  update(e, filters, r, a, s, o, d) {
-    r |= 0;
-    s |= 0;
-    this.applySpriteDefaults(a, s);
+  update(sources, filters, alpha, objectType, direction, useMinimumDepth, forceRebuild) {
+    alpha |= 0;
+    direction |= 0;
+    this.applySpriteDefaults(objectType, direction);
     if (filters == null || filters.length === 0) {
       this.clear(false);
       return;
     }
-    if (e.length === 0 || r <= 0) {
+    if (sources.length === 0 || alpha <= 0) {
       this._sprite.visible = false;
       this._sprite.alpha = 0;
       return;
     }
-    let c = d || this.sourcesChanged(e);
-    if (c) {
-      this.rebuildSilhouette(e);
+    let changed = forceRebuild || this.sourcesChanged(sources);
+    if (changed) {
+      this.rebuildSilhouette(sources);
     }
     if (this._silhouetteBitmap == null) {
       this.clear(false);
       return;
     }
-    if (c || filters !== this._filters || (this._filteredBitmap == null && this._filteredTexture == null)) {
+    if (changed || filters !== this._filters || (this._filteredBitmap == null && this._filteredTexture == null)) {
       this.renderFilters(filters);
       this._filters = filters;
     }
@@ -51,18 +51,18 @@ var FurnitureHighlightComposite = class FurnitureHighlightComposite {
     sprite.assetName = FurnitureHighlightComposite.ASSET_NAME + "_" + this._renderVersion;
     sprite.offsetX = this._offsetX;
     sprite.offsetY = this._offsetY;
-    sprite.relativeDepth = FurnitureHighlightComposite.getCompositeDepth(e, o);
-    sprite.alpha = r;
+    sprite.relativeDepth = FurnitureHighlightComposite.getCompositeDepth(sources, useMinimumDepth);
+    sprite.alpha = alpha;
     sprite.visible = true;
   }
-  clear(e) {
+  clear(disposeBitmaps) {
     this._sprite.visible = false;
     this._sprite.alpha = 0;
     this._sprite.asset = null;
     this._sprite.nativeTexture = null;
     this._sprite.filters = null;
     this._filters = null;
-    if (e) {
+    if (disposeBitmaps) {
       this.disposeBitmapsAndState();
     }
   }
@@ -71,9 +71,9 @@ var FurnitureHighlightComposite = class FurnitureHighlightComposite {
     this._sprite.dispose();
     this._sprite = null;
   }
-  applySpriteDefaults(e, t) {
+  applySpriteDefaults(objectType, direction) {
     let sprite = this._sprite;
-    sprite.objectType = e;
+    sprite.objectType = objectType;
     sprite.libraryAssetName = "";
     sprite.assetPosture = "";
     sprite.tag = FurnitureHighlightComposite.SPRITE_TAG;
@@ -82,7 +82,7 @@ var FurnitureHighlightComposite = class FurnitureHighlightComposite {
     sprite.filters = null;
     sprite.flipH = false;
     sprite.flipV = false;
-    sprite.direction = t;
+    sprite.direction = direction;
     sprite.alphaTolerance = AlphaTolerance.MATCH_NOTHING;
     sprite.clickHandling = false;
     sprite.skipMouseHandling = true;
@@ -90,54 +90,54 @@ var FurnitureHighlightComposite = class FurnitureHighlightComposite {
     sprite.varyingDepth = false;
     sprite.planeId = 0;
   }
-  sourcesChanged(e) {
-    if (this._sourceStates.length !== e.length) return true;
-    for (let i = 0; i < e.length; i++) {
-      let r = e[i];
-      let a = this._sourceStates[i];
+  sourcesChanged(sources) {
+    if (this._sourceStates.length !== sources.length) return true;
+    for (let i = 0; i < sources.length; i++) {
+      let source = sources[i];
+      let state = this._sourceStates[i];
       if (
-        a.sprite !== r ||
-        a.asset !== r.asset ||
-        a.nativeTexture !== r.nativeTexture ||
-        a.assetName !== r.assetName ||
-        a.offsetX !== r.offsetX ||
-        a.offsetY !== r.offsetY ||
-        a.flipH !== r.flipH ||
-        a.flipV !== r.flipV ||
-        a.renderScale !== r.renderScale
+        state.sprite !== source ||
+        state.asset !== source.asset ||
+        state.nativeTexture !== source.nativeTexture ||
+        state.assetName !== source.assetName ||
+        state.offsetX !== source.offsetX ||
+        state.offsetY !== source.offsetY ||
+        state.flipH !== source.flipH ||
+        state.flipV !== source.flipV ||
+        state.renderScale !== source.renderScale
       )
         return true;
     }
     return false;
   }
-  rebuildSilhouette(e) {
-    let t = e[0];
-    let r = t.offsetX;
-    let a = t.offsetY;
-    let s = r + t.width * t.renderScale;
-    let o = a + t.height * t.renderScale;
-    for (let f of e) {
-      r = Math.min(r, f.offsetX);
-      a = Math.min(a, f.offsetY);
-      s = Math.max(s, f.offsetX + f.width * f.renderScale);
-      o = Math.max(o, f.offsetY + f.height * f.renderScale);
+  rebuildSilhouette(sources) {
+    let first = sources[0];
+    let minX = first.offsetX;
+    let minY = first.offsetY;
+    let maxX = minX + first.width * first.renderScale;
+    let maxY = minY + first.height * first.renderScale;
+    for (let f of sources) {
+      minX = Math.min(minX, f.offsetX);
+      minY = Math.min(minY, f.offsetY);
+      maxX = Math.max(maxX, f.offsetX + f.width * f.renderScale);
+      maxY = Math.max(maxY, f.offsetY + f.height * f.renderScale);
     }
     let PADDING = FurnitureHighlightComposite.PADDING;
-    this.ensureBitmapSize((s - r + PADDING * 2) | 0, (o - a + PADDING * 2) | 0);
+    this.ensureBitmapSize((maxX - minX + PADDING * 2) | 0, (maxY - minY + PADDING * 2) | 0);
     this._silhouetteBitmap.fillRect(this._silhouetteBitmap.rect, 0);
     let flashMatrix = new FlashMatrix();
-    for (let f of e) {
-      let l = f.asset == null ? BitmapData.fromTexture(f.nativeTexture) : null;
-      let asset = f.asset ?? l;
+    for (let f of sources) {
+      let temporaryBitmap = f.asset == null ? BitmapData.fromTexture(f.nativeTexture) : null;
+      let asset = f.asset ?? temporaryBitmap;
       try {
         flashMatrix.identity();
         flashMatrix.a = (f.flipH ? -1 : 1) * f.renderScale;
         flashMatrix.d = (f.flipV ? -1 : 1) * f.renderScale;
-        flashMatrix.tx = f.offsetX - r + PADDING + (f.flipH ? asset.width * f.renderScale : 0);
-        flashMatrix.ty = f.offsetY - a + PADDING + (f.flipV ? asset.height * f.renderScale : 0);
+        flashMatrix.tx = f.offsetX - minX + PADDING + (f.flipH ? asset.width * f.renderScale : 0);
+        flashMatrix.ty = f.offsetY - minY + PADDING + (f.flipV ? asset.height * f.renderScale : 0);
         this._silhouetteBitmap.draw(asset, flashMatrix, null, BlendMode.NORMAL, null, false);
       } finally {
-        l?.dispose();
+        temporaryBitmap?.dispose();
       }
     }
     this._silhouetteBitmap.threshold(
@@ -150,25 +150,25 @@ var FurnitureHighlightComposite = class FurnitureHighlightComposite {
       4278190080,
       false,
     );
-    this._offsetX = (r - PADDING) | 0;
-    this._offsetY = (a - PADDING) | 0;
-    this._sourceStates = e.map((f) => ({
-      sprite: f,
-      asset: f.asset,
-      nativeTexture: f.nativeTexture,
-      assetName: f.assetName,
-      offsetX: f.offsetX,
-      offsetY: f.offsetY,
-      flipH: f.flipH,
-      flipV: f.flipV,
-      renderScale: f.renderScale,
+    this._offsetX = (minX - PADDING) | 0;
+    this._offsetY = (minY - PADDING) | 0;
+    this._sourceStates = sources.map((sprite) => ({
+      sprite,
+      asset: sprite.asset,
+      nativeTexture: sprite.nativeTexture,
+      assetName: sprite.assetName,
+      offsetX: sprite.offsetX,
+      offsetY: sprite.offsetY,
+      flipH: sprite.flipH,
+      flipV: sprite.flipV,
+      renderScale: sprite.renderScale,
     }));
   }
-  ensureBitmapSize(e, t) {
+  ensureBitmapSize(width, height) {
     if (!(
       this._silhouetteBitmap != null &&
-      this._silhouetteBitmap.width === e &&
-      this._silhouetteBitmap.height === t
+      this._silhouetteBitmap.width === width &&
+      this._silhouetteBitmap.height === height
     )) {
       this._sprite.asset = null;
       this._sprite.nativeTexture = null;
@@ -177,16 +177,16 @@ var FurnitureHighlightComposite = class FurnitureHighlightComposite {
       this._silhouetteBitmap?.dispose();
       this._filteredBitmap?.dispose();
       this._filterScratchBitmap?.dispose();
-      this._silhouetteBitmap = new BitmapData(e, t, true, 0);
+      this._silhouetteBitmap = new BitmapData(width, height, true, 0);
       this._filteredBitmap = null;
       this._filterScratchBitmap = null;
     }
   }
-  renderFilters(e) {
+  renderFilters(filters) {
     let silhouetteBitmap = this._silhouetteBitmap;
     if (getApplicationRenderer() != null) {
       this._filteredTexture ??= createRenderTexture(silhouetteBitmap.width, silhouetteBitmap.height);
-      if (renderFiltersToTarget(silhouetteBitmap.texture, e, this._filteredTexture)) {
+      if (renderFiltersToTarget(silhouetteBitmap.texture, filters, this._filteredTexture)) {
         this._filteredBitmap?.dispose();
         this._filteredBitmap = null;
         this._renderVersion = (this._renderVersion + 1) | 0;
@@ -198,13 +198,13 @@ var FurnitureHighlightComposite = class FurnitureHighlightComposite {
     this._filteredBitmap ??= new BitmapData(silhouetteBitmap.width, silhouetteBitmap.height, true, 0);
     this._filterScratchBitmap ??= new BitmapData(silhouetteBitmap.width, silhouetteBitmap.height, true, 0);
     this._filteredBitmap.fillRect(this._filteredBitmap.rect, 0);
-    for (let i = 0; i < e.length; i++)
+    for (let i = 0; i < filters.length; i++)
       if (i === 0) {
         this._filteredBitmap.applyFilter(
           this._silhouetteBitmap,
           this._silhouetteBitmap.rect,
           FurnitureHighlightComposite.ZERO_POINT,
-          e[i],
+          filters[i],
         );
       } else {
         this._filterScratchBitmap.fillRect(this._filterScratchBitmap.rect, 0);
@@ -212,16 +212,17 @@ var FurnitureHighlightComposite = class FurnitureHighlightComposite {
           this._silhouetteBitmap,
           this._silhouetteBitmap.rect,
           FurnitureHighlightComposite.ZERO_POINT,
-          e[i],
+          filters[i],
         );
         this._filteredBitmap.draw(this._filterScratchBitmap, void 0, null, BlendMode.NORMAL, null, false);
       }
     this._renderVersion = (this._renderVersion + 1) | 0;
   }
-  static getCompositeDepth(e, t) {
-    let r = e[0].relativeDepth;
-    for (let a of e) r = t ? Math.min(r, a.relativeDepth) : Math.max(r, a.relativeDepth);
-    return r + (t ? -this.DEPTH_EPSILON : this.DEPTH_EPSILON);
+  static getCompositeDepth(sprites, useMinimumDepth) {
+    let depth = sprites[0].relativeDepth;
+    for (let sprite of sprites)
+      depth = useMinimumDepth ? Math.min(depth, sprite.relativeDepth) : Math.max(depth, sprite.relativeDepth);
+    return depth + (useMinimumDepth ? -this.DEPTH_EPSILON : this.DEPTH_EPSILON);
   }
   disposeBitmapsAndState() {
     this._filteredTexture?.destroy(true);

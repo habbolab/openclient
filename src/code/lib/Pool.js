@@ -6,33 +6,33 @@ var initPool = __esm(() => {
     static {
       __name(this, "Pool");
     }
-    constructor(classType, t) {
+    constructor(classType, prepopulateCount) {
       this._pool = [];
       this._count = 0;
       this._index = 0;
       this._classType = classType;
-      if (t) {
-        this.prepopulate(t);
+      if (prepopulateCount) {
+        this.prepopulate(prepopulateCount);
       }
     }
-    prepopulate(e) {
-      for (let i = 0; i < e; i++) this._pool[this._index++] = new this._classType();
-      this._count += e;
+    prepopulate(count) {
+      for (let i = 0; i < count; i++) this._pool[this._index++] = new this._classType();
+      this._count += count;
     }
-    get(e) {
-      let t;
+    get(data) {
+      let item;
       if (this._index > 0) {
-        t = this._pool[--this._index];
+        item = this._pool[--this._index];
       } else {
-        t = new this._classType();
+        item = new this._classType();
         this._count++;
       }
-      t.init?.(e);
-      return t;
+      item.init?.(data);
+      return item;
     }
-    return(e) {
-      e.reset?.();
-      this._pool[this._index++] = e;
+    return(item) {
+      item.reset?.();
+      this._pool[this._index++] = item;
     }
     get totalSize() {
       return this._count;

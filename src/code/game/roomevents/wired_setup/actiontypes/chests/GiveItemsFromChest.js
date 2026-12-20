@@ -8,27 +8,27 @@ var GiveItemsFromChest = class extends AbstractGiveFromChest {
     return ActionTypeCodes.GIVE_FURNI_FROM_CHEST;
   }
   readIntParamsFromForm() {
-    let e = super.readIntParamsFromForm();
-    e.push(this._iterationModeRadioGroup.selected);
-    return e;
+    let intParams = super.readIntParamsFromForm();
+    intParams.push(this._iterationModeRadioGroup.selected);
+    return intParams;
   }
   onEditStart(triggerable) {
     super.onEditStart(triggerable);
-    let t = triggerable.intParams[5] ?? 0;
-    this._iterationModeRadioGroup.selected = t;
+    let iterationMode = triggerable.intParams[5] ?? 0;
+    this._iterationModeRadioGroup.selected = iterationMode;
     this._iterationModeSection.disabled = this.rewardingMode === AbstractGiveFromChest.MODE_ALL;
   }
-  onModeChange = __name((e) => {
+  onModeChange = __name((mode) => {
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, 0);
-    this._iterationModeSection.disabled = e === AbstractGiveFromChest.MODE_ALL;
+    this._iterationModeSection.disabled = mode === AbstractGiveFromChest.MODE_ALL;
   }, "onModeChange");
   buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
-    let a = [
+    let iterationOptions = [
       new RadioButtonParam(0, this.l("chest_iteration_type.0")),
       new RadioButtonParam(1, this.l("chest_iteration_type.1")),
       new RadioButtonParam(2, this.l("chest_iteration_type.2")),
     ];
-    this._iterationModeRadioGroup = presetManager.createRadioGroup(a);
+    this._iterationModeRadioGroup = presetManager.createRadioGroup(iterationOptions);
     this._iterationModeSection = presetManager.createSection(
       this.l("chest_iteration_type"),
       this._iterationModeRadioGroup,

@@ -3,7 +3,7 @@ var WiredFurniContextMenuView = class extends FurnitureContextInfoView {
     __name(this, "WiredFurniContextMenuView");
   }
   _contents = null;
-  initialize(e, t, r, a = null, s = "") {
+  initialize(title, items, selectCallback, backCallback = null, backLabel = "") {
     if (this._contents == null) {
       if (this._widget == null) return;
       this._contents = new WiredContextMenuContents(this._widget);
@@ -11,7 +11,7 @@ var WiredFurniContextMenuView = class extends FurnitureContextInfoView {
       this._window.addEventListener(WindowMouseEvent.OVER, this.onMouseHoverEvent);
       this._window.addEventListener(WindowMouseEvent.OUT, this.onMouseHoverEvent);
     }
-    this._contents.initialize(e, t, r, a, s);
+    this._contents.initialize(title, items, selectCallback, backCallback, backLabel);
     this._fadeAfterDelay = false;
   }
   updateWindow() {

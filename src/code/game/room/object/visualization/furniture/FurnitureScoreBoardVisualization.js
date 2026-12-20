@@ -9,8 +9,8 @@ var FurnitureScoreBoardVisualization = class FurnitureScoreBoardVisualization ex
   get animationId() {
     return 0;
   }
-  getFrameNumber(e, t) {
-    let spriteTag = this.getSpriteTag(e, this.direction, t);
+  getFrameNumber(scale, layerId) {
+    let spriteTag = this.getSpriteTag(scale, this.direction, layerId);
     let animationId = super.animationId;
     switch (spriteTag) {
       case FurnitureScoreBoardVisualization.ONES_SPRITE_TAG:
@@ -22,7 +22,7 @@ var FurnitureScoreBoardVisualization = class FurnitureScoreBoardVisualization ex
       case FurnitureScoreBoardVisualization.THOUSANDS_SPRITE_TAG:
         return Math.trunc(animationId / 1e3) % 10;
       default:
-        return super.getFrameNumber(e, t);
+        return super.getFrameNumber(scale, layerId);
     }
   }
 };

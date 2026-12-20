@@ -1,29 +1,31 @@
-function extractAttributesFromGlProgram(i, e, t = false) {
-  let r = {};
-  let programParameter = e.getProgramParameter(i, e.ACTIVE_ATTRIBUTES);
-  for (let o = 0; o < programParameter; o++) {
-    let activeAttrib = e.getActiveAttrib(i, o);
+function extractAttributesFromGlProgram(program, gl, sortAttributes = false) {
+  let attributes = {};
+  let programParameter = gl.getProgramParameter(program, gl.ACTIVE_ATTRIBUTES);
+  for (let i = 0; i < programParameter; i++) {
+    let activeAttrib = gl.getActiveAttrib(program, i);
     if (activeAttrib.name.startsWith("gl_")) continue;
-    let c = mapGlToVertexFormat(e, activeAttrib.type);
-    r[activeAttrib.name] = {
+    let vertexFormat = mapGlToVertexFormat(gl, activeAttrib.type);
+    attributes[activeAttrib.name] = {
       location: 0,
-      format: c,
-      stride: getAttributeInfoFromFormat(c).stride,
+      format: vertexFormat,
+      stride: getAttributeInfoFromFormat(vertexFormat).stride,
       offset: 0,
       instance: false,
       start: 0,
     };
   }
-  let s = Object.keys(r);
-  if (t) {
-    s.sort((o, d) => (o > d ? 1 : -1));
-    for (let o = 0; o < s.length; o++) {
-      r[s[o]].location = o;
-      e.bindAttribLocation(i, o, s[o]);
+  let attributeNames = Object.keys(attributes);
+  if (sortAttributes) {
+    attributeNames.sort((o, d) => (o > d ? 1 : -1));
+    for (let i = 0; i < attributeNames.length; i++) {
+      attributes[attributeNames[i]].location = i;
+      gl.bindAttribLocation(program, i, attributeNames[i]);
     }
-    e.linkProgram(i);
-  } else for (let o = 0; o < s.length; o++) r[s[o]].location = e.getAttribLocation(i, s[o]);
-  return r;
+    gl.linkProgram(program);
+  } else
+    for (let i = 0; i < attributeNames.length; i++)
+      attributes[attributeNames[i]].location = gl.getAttribLocation(program, attributeNames[i]);
+  return attributes;
 }
 var ___Xe = __esm(() => {
   "use strict";

@@ -6,14 +6,14 @@ var NavigatorCacheEntry = class {
   _payload;
   _createdAt;
   _expiresAt;
-  constructor(key, payload, r, a) {
+  constructor(key, payload, createdAt, expiresAt) {
     this._key = key;
     this._payload = payload;
-    this._createdAt = r;
-    this._expiresAt = a;
+    this._createdAt = createdAt;
+    this._expiresAt = expiresAt;
   }
-  hasExpired(e) {
-    return e >= this._expiresAt;
+  hasExpired(currentTime) {
+    return currentTime >= this._expiresAt;
   }
   get key() {
     return this._key;

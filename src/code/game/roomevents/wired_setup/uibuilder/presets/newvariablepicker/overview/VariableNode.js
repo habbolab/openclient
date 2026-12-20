@@ -22,25 +22,25 @@ var VariableNode = class {
   get childrenCount() {
     return this._children.length;
   }
-  getChildNodeByName(e) {
-    return this._children.getValue(e) ?? null;
+  getChildNodeByName(name) {
+    return this._children.getValue(name) ?? null;
   }
   addChildNode(variableNode) {
     this._children.add(variableNode.name, variableNode);
   }
-  flatten(e = false) {
+  flatten(useVariableName = false) {
     if (this._children.length === 1 && this._variable == null) {
-      let r = this._children.getValues()[0];
-      if (r.flatten()) {
-        this._variable = r.variable;
+      let onlyChild = this._children.getValues()[0];
+      if (onlyChild.flatten()) {
+        this._variable = onlyChild.variable;
         this._children = new HabboMap();
       }
     }
-    let t = this._variable != null && this._children.length === 0;
-    if (e && t) {
+    let isLeaf = this._variable != null && this._children.length === 0;
+    if (useVariableName && isLeaf) {
       this._name = this._variable.variableName;
     }
-    return t;
+    return isLeaf;
   }
   canBeSelected(newVariablePicker) {
     return !(
@@ -50,7 +50,7 @@ var VariableNode = class {
   }
   isDisabled(newVariablePicker) {
     if (this.canBeSelected(newVariablePicker)) return false;
-    for (let t of this._children.getValues()) if (!t.isDisabled(newVariablePicker)) return false;
+    for (let child of this._children.getValues()) if (!child.isDisabled(newVariablePicker)) return false;
     return true;
   }
 };

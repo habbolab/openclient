@@ -28,110 +28,110 @@ var initGlContextSystem = __esm(() => {
     get isLost() {
       return !this.gl || this.gl.isContextLost();
     }
-    contextChange(e) {
-      this.gl = e;
-      this._renderer.gl = e;
+    contextChange(gl) {
+      this.gl = gl;
+      this._renderer.gl = gl;
     }
-    init(e) {
-      e = { ...GlContextSystem.defaultOptions, ...e };
-      let t = (this.multiView = e.multiView);
-      if (e.context && t) {
+    init(options) {
+      options = { ...GlContextSystem.defaultOptions, ...options };
+      let multiView = (this.multiView = options.multiView);
+      if (options.context && multiView) {
         warn(
           "Renderer created with both a context and multiview enabled. Disabling multiView as both cannot work together.",
         );
-        t = false;
+        multiView = false;
       }
-      if (t) {
+      if (multiView) {
         this.canvas = DOMAdapter.get().createCanvas(this._renderer.canvas.width, this._renderer.canvas.height);
       } else {
         this.canvas = this._renderer.view.canvas;
       }
-      if (e.context) this.initFromContext(e.context);
+      if (options.context) this.initFromContext(options.context);
       else {
-        let r = this._renderer.background.alpha < 1;
-        let premultipliedAlpha = e.premultipliedAlpha ?? true;
-        let s = e.antialias && !this._renderer.backBuffer.useBackBuffer;
-        this.createContext(e.preferWebGLVersion, {
-          alpha: r,
+        let alpha = this._renderer.background.alpha < 1;
+        let premultipliedAlpha = options.premultipliedAlpha ?? true;
+        let antialias = options.antialias && !this._renderer.backBuffer.useBackBuffer;
+        this.createContext(options.preferWebGLVersion, {
+          alpha,
           premultipliedAlpha,
-          antialias: s,
+          antialias,
           stencil: true,
-          preserveDrawingBuffer: e.preserveDrawingBuffer,
-          powerPreference: e.powerPreference ?? "default",
+          preserveDrawingBuffer: options.preserveDrawingBuffer,
+          powerPreference: options.powerPreference ?? "default",
         });
       }
     }
-    ensureCanvasSize(e) {
+    ensureCanvasSize(targetCanvas) {
       if (!this.multiView) {
-        if (e !== this.canvas) {
+        if (targetCanvas !== this.canvas) {
           warn("multiView is disabled, but targetCanvas is not the main canvas");
         }
         return;
       }
-      let { canvas: t } = this;
-      if (t.width < e.width || t.height < e.height) {
-        t.width = Math.max(e.width, e.width);
-        t.height = Math.max(e.height, e.height);
+      let { canvas } = this;
+      if (canvas.width < targetCanvas.width || canvas.height < targetCanvas.height) {
+        canvas.width = Math.max(targetCanvas.width, targetCanvas.width);
+        canvas.height = Math.max(targetCanvas.height, targetCanvas.height);
       }
     }
-    initFromContext(e) {
-      this.gl = e;
-      this.webGLVersion = e instanceof DOMAdapter.get().getWebGLRenderingContext() ? 1 : 2;
+    initFromContext(gl) {
+      this.gl = gl;
+      this.webGLVersion = gl instanceof DOMAdapter.get().getWebGLRenderingContext() ? 1 : 2;
       this.getExtensions();
-      this.validateContext(e);
-      this._renderer.runners.contextChange.emit(e);
+      this.validateContext(gl);
+      this._renderer.runners.contextChange.emit(gl);
       let canvas = this._renderer.view.canvas;
       canvas.addEventListener("webglcontextlost", this.handleContextLost, false);
       canvas.addEventListener("webglcontextrestored", this.handleContextRestored, false);
     }
-    createContext(e, t) {
-      let r;
+    createContext(preferWebGLVersion, contextOptions) {
+      let gl;
       let canvas = this.canvas;
-      if (e === 2) {
-        r = canvas.getContext("webgl2", t);
+      if (preferWebGLVersion === 2) {
+        gl = canvas.getContext("webgl2", contextOptions);
       }
-      if (!r && ((r = canvas.getContext("webgl", t)), !r))
+      if (!gl && ((gl = canvas.getContext("webgl", contextOptions)), !gl))
         throw new Error("This browser does not support WebGL. Try using the canvas renderer");
-      this.gl = r;
+      this.gl = gl;
       this.initFromContext(this.gl);
     }
     getExtensions() {
-      let { gl: e } = this;
-      let t = {
-        anisotropicFiltering: e.getExtension("EXT_texture_filter_anisotropic"),
-        floatTextureLinear: e.getExtension("OES_texture_float_linear"),
-        s3tc: e.getExtension("WEBGL_compressed_texture_s3tc"),
-        s3tc_sRGB: e.getExtension("WEBGL_compressed_texture_s3tc_srgb"),
-        etc: e.getExtension("WEBGL_compressed_texture_etc"),
-        etc1: e.getExtension("WEBGL_compressed_texture_etc1"),
+      let { gl } = this;
+      let commonExtensions = {
+        anisotropicFiltering: gl.getExtension("EXT_texture_filter_anisotropic"),
+        floatTextureLinear: gl.getExtension("OES_texture_float_linear"),
+        s3tc: gl.getExtension("WEBGL_compressed_texture_s3tc"),
+        s3tc_sRGB: gl.getExtension("WEBGL_compressed_texture_s3tc_srgb"),
+        etc: gl.getExtension("WEBGL_compressed_texture_etc"),
+        etc1: gl.getExtension("WEBGL_compressed_texture_etc1"),
         pvrtc:
-          e.getExtension("WEBGL_compressed_texture_pvrtc") || e.getExtension("WEBKIT_WEBGL_compressed_texture_pvrtc"),
-        atc: e.getExtension("WEBGL_compressed_texture_atc"),
-        astc: e.getExtension("WEBGL_compressed_texture_astc"),
-        bptc: e.getExtension("EXT_texture_compression_bptc"),
-        rgtc: e.getExtension("EXT_texture_compression_rgtc"),
-        loseContext: e.getExtension("WEBGL_lose_context"),
+          gl.getExtension("WEBGL_compressed_texture_pvrtc") || gl.getExtension("WEBKIT_WEBGL_compressed_texture_pvrtc"),
+        atc: gl.getExtension("WEBGL_compressed_texture_atc"),
+        astc: gl.getExtension("WEBGL_compressed_texture_astc"),
+        bptc: gl.getExtension("EXT_texture_compression_bptc"),
+        rgtc: gl.getExtension("EXT_texture_compression_rgtc"),
+        loseContext: gl.getExtension("WEBGL_lose_context"),
       };
       if (this.webGLVersion === 1)
         this.extensions = {
-          ...t,
-          drawBuffers: e.getExtension("WEBGL_draw_buffers"),
-          depthTexture: e.getExtension("WEBGL_depth_texture"),
+          ...commonExtensions,
+          drawBuffers: gl.getExtension("WEBGL_draw_buffers"),
+          depthTexture: gl.getExtension("WEBGL_depth_texture"),
           vertexArrayObject:
-            e.getExtension("OES_vertex_array_object") ||
-            e.getExtension("MOZ_OES_vertex_array_object") ||
-            e.getExtension("WEBKIT_OES_vertex_array_object"),
-          uint32ElementIndex: e.getExtension("OES_element_index_uint"),
-          floatTexture: e.getExtension("OES_texture_float"),
-          floatTextureLinear: e.getExtension("OES_texture_float_linear"),
-          textureHalfFloat: e.getExtension("OES_texture_half_float"),
-          textureHalfFloatLinear: e.getExtension("OES_texture_half_float_linear"),
-          vertexAttribDivisorANGLE: e.getExtension("ANGLE_instanced_arrays"),
-          srgb: e.getExtension("EXT_sRGB"),
+            gl.getExtension("OES_vertex_array_object") ||
+            gl.getExtension("MOZ_OES_vertex_array_object") ||
+            gl.getExtension("WEBKIT_OES_vertex_array_object"),
+          uint32ElementIndex: gl.getExtension("OES_element_index_uint"),
+          floatTexture: gl.getExtension("OES_texture_float"),
+          floatTextureLinear: gl.getExtension("OES_texture_float_linear"),
+          textureHalfFloat: gl.getExtension("OES_texture_half_float"),
+          textureHalfFloatLinear: gl.getExtension("OES_texture_half_float_linear"),
+          vertexAttribDivisorANGLE: gl.getExtension("ANGLE_instanced_arrays"),
+          srgb: gl.getExtension("EXT_sRGB"),
         };
       else {
-        this.extensions = { ...t, colorBufferFloat: e.getExtension("EXT_color_buffer_float") };
-        let extension = e.getExtension("WEBGL_provoking_vertex");
+        this.extensions = { ...commonExtensions, colorBufferFloat: gl.getExtension("EXT_color_buffer_float") };
+        let extension = gl.getExtension("WEBGL_provoking_vertex");
         if (extension) {
           extension.provokingVertexWEBGL(extension.FIRST_VERTEX_CONVENTION_WEBGL);
         }
@@ -164,21 +164,21 @@ var initGlContextSystem = __esm(() => {
       this.extensions.loseContext?.loseContext();
       this._contextLossForced = true;
     }
-    validateContext(e) {
-      let contextAttributes = e.getContextAttributes();
+    validateContext(gl) {
+      let contextAttributes = gl.getContextAttributes();
       if (contextAttributes && !contextAttributes.stencil) {
         warn("Provided WebGL context does not have a stencil buffer, masks may not render correctly");
       }
       let supports = this.supports;
-      let a = this.webGLVersion === 2;
+      let isWebGL2 = this.webGLVersion === 2;
       let extensions = this.extensions;
-      supports.uint32Indices = a || !!extensions.uint32ElementIndex;
-      supports.uniformBufferObject = a;
-      supports.vertexArrayObject = a || !!extensions.vertexArrayObject;
-      supports.srgbTextures = a || !!extensions.srgb;
-      supports.nonPowOf2wrapping = a;
-      supports.nonPowOf2mipmaps = a;
-      supports.msaa = a;
+      supports.uint32Indices = isWebGL2 || !!extensions.uint32ElementIndex;
+      supports.uniformBufferObject = isWebGL2;
+      supports.vertexArrayObject = isWebGL2 || !!extensions.vertexArrayObject;
+      supports.srgbTextures = isWebGL2 || !!extensions.srgb;
+      supports.nonPowOf2wrapping = isWebGL2;
+      supports.nonPowOf2mipmaps = isWebGL2;
+      supports.msaa = isWebGL2;
       if (!supports.uint32Indices) {
         warn("Provided WebGL context does not support 32 index buffer, large scenes may not render correctly");
       }

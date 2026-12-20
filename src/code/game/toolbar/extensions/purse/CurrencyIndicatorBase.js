@@ -41,8 +41,8 @@ var CurrencyIndicatorBase = class CurrencyIndicatorBase {
   get amountZeroText() {
     return this._amountZeroText;
   }
-  set iconAnimationSequence(e) {
-    this._iconAnimationFrames = [...e];
+  set iconAnimationSequence(sequence) {
+    this._iconAnimationFrames = [...sequence];
   }
   constructor(windowManager, assets) {
     this._windowManager = windowManager;
@@ -70,8 +70,8 @@ var CurrencyIndicatorBase = class CurrencyIndicatorBase {
   }
   registerUpdateEvents(eventDispatcher) {}
   onContainerClick(windowMouseEvent) {}
-  createWindow(e, t) {
-    let assetByName = this._assets?.getAssetByName(e);
+  createWindow(assetName, iconAssetUri) {
+    let assetByName = this._assets?.getAssetByName(assetName);
     if (
       assetByName != null &&
       this._windowManager != null &&
@@ -80,11 +80,11 @@ var CurrencyIndicatorBase = class CurrencyIndicatorBase {
       this._window.addEventListener(WindowMouseEvent.CLICK, this.onContainerClick.bind(this));
       this._window.addEventListener(WindowMouseEvent.OVER, this.onContainerMouseOver);
       this._window.addEventListener(WindowMouseEvent.OUT, this.onContainerMouseOut);
-      let a = [];
-      if (this._window.groupChildrenWithTag("ICON", a, -1) === 1) {
-        this._iconWindow = a[0];
-        if (t != null) {
-          this.setIconBitmap(t);
+      let iconWindows = [];
+      if (this._window.groupChildrenWithTag("ICON", iconWindows, -1) === 1) {
+        this._iconWindow = iconWindows[0];
+        if (iconAssetUri != null) {
+          this.setIconBitmap(iconAssetUri);
         }
       }
     }
@@ -101,19 +101,19 @@ var CurrencyIndicatorBase = class CurrencyIndicatorBase {
       this.onAnimationTimer(null);
     }
   }
-  setAmount(e, t = -1) {
-    this.setText(e.toString());
+  setAmount(amount, t = -1) {
+    this.setText(amount.toString());
   }
-  setText(e) {
+  setText(text) {
     let childByName = this._window?.findChildByName(this._textElementName);
     if (childByName != null) {
-      childByName.caption = e;
+      childByName.caption = text;
     }
   }
-  setTextUnderline(e) {
+  setTextUnderline(underline) {
     let childByName = this._window?.findChildByName(this._textElementName);
     if (childByName != null) {
-      childByName.underline = e;
+      childByName.underline = underline;
     }
   }
   animateChange(overlayStartValue, overlayEndValue) {
@@ -127,7 +127,7 @@ var CurrencyIndicatorBase = class CurrencyIndicatorBase {
     this._overlayTimer?.start();
     this.onOverlayTimer(null);
   }
-  onAnimationTimer = __name((e) => {
+  onAnimationTimer = __name((timerEvent) => {
     if (this._iconWindow != null && this._iconAnimationFrames.length > 0) {
       this.setIconBitmap(this._iconAnimationFrames[this._iconAnimationIndex]);
       if (this._animDirection === CurrencyIndicatorBase.ANIM_DIRECTION_FORWARD) {
@@ -137,29 +137,29 @@ var CurrencyIndicatorBase = class CurrencyIndicatorBase {
       }
     }
   }, "onAnimationTimer");
-  onAnimationTimerComplete = __name((e) => {
+  onAnimationTimerComplete = __name((timerEvent) => {
     if (this._iconAnimationFrames.length > 0) {
       this.setIconBitmap(this._iconAnimationFrames[0]);
     }
   }, "onAnimationTimerComplete");
-  setIconBitmap(e) {
+  setIconBitmap(assetUri) {
     if (this._iconWindow != null) {
-      this._iconWindow.assetUri = e;
+      this._iconWindow.assetUri = assetUri;
     }
   }
-  onContainerMouseOver = __name((e) => {
+  onContainerMouseOver = __name((windowMouseEvent) => {
     let childByTag = this._window?.findChildByTag("BGCOLOR");
     if (childByTag != null) {
       childByTag.color = this._bgColorLight;
     }
   }, "onContainerMouseOver");
-  onContainerMouseOut = __name((e) => {
+  onContainerMouseOut = __name((windowMouseEvent) => {
     let childByTag = this._window?.findChildByTag("BGCOLOR");
     if (childByTag != null) {
       childByTag.color = this._bgColorDark;
     }
   }, "onContainerMouseOut");
-  onOverlayTimer = __name((e) => {
+  onOverlayTimer = __name((timerEvent) => {
     this.setAmount(
       Math.trunc(
         MathUtil.lerp(Math.max(0, this._overlayPhase * 2 - 1), this._overlayStartValue, this._overlayEndValue),
@@ -167,10 +167,10 @@ var CurrencyIndicatorBase = class CurrencyIndicatorBase {
     );
     let childByName = this._window?.findChildByName("change_overlay");
     if (childByName == null || this._window == null) return;
-    let r = Math.pow(this._overlayPhase - 0.5, 3) * 4 + 0.5;
+    let easedPhase = Math.pow(this._overlayPhase - 0.5, 3) * 4 + 0.5;
     childByName.visible = true;
-    childByName.blend = 1 - Math.abs(0.5 - r) * 2;
-    childByName.x = MathUtil.lerp(r, 0, this._window.width - childByName.width);
+    childByName.blend = 1 - Math.abs(0.5 - easedPhase) * 2;
+    childByName.x = MathUtil.lerp(easedPhase, 0, this._window.width - childByName.width);
     this._overlayPhase += CurrencyIndicatorBase.OVERLAY_PHASE_STEP;
     if (this._overlayPhase >= 1) {
       childByName.visible = false;

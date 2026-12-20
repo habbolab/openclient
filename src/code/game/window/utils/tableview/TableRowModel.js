@@ -9,12 +9,12 @@ var TableRowModel = class {
   _hovered = false;
   _hasFocus = false;
   _view = null;
-  constructor(object, t) {
+  constructor(object, index) {
     this._object = object;
-    this._i_ = t;
+    this._i_ = index;
   }
-  set index(e) {
-    this._i_ = e;
+  set index(index) {
+    this._i_ = index;
     this._view?.indexUpdated();
   }
   update(object) {

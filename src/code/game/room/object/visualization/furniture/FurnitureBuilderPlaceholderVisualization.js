@@ -4,20 +4,20 @@ var FurnitureBuilderPlaceholderVisualization = class extends FurnitureVisualizat
   }
   _sizeX = -1;
   _sizeY = -1;
-  updateModel(e) {
-    let t = super.updateModel(e);
+  updateModel(scale) {
+    let changed = super.updateModel(scale);
     let model = this.object?.getModel();
-    if (model == null) return t;
+    if (model == null) return changed;
     let number = model.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_X);
     let number2 = model.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Y);
     if (number !== this._sizeX || number2 !== this._sizeY) {
       this._sizeX = number;
       this._sizeY = number2;
-      this.instantiateSprites(e);
+      this.instantiateSprites(scale);
     }
-    return t;
+    return changed;
   }
-  updateLayerCount(layerCount, t) {
+  updateLayerCount(layerCount, scale) {
     this.layerCount = layerCount;
     if (this._sizeX * this._sizeY > 1) {
       this.layerCount *= this._sizeX * this._sizeY;
@@ -25,54 +25,54 @@ var FurnitureBuilderPlaceholderVisualization = class extends FurnitureVisualizat
     this._shadowLayerIndex = -1;
     this.reserveVariableFxOverlaySprite();
   }
-  getAdditionalSpriteCount(e) {
+  getAdditionalSpriteCount(scale) {
     return 0;
   }
-  getSpriteTag(e, t, r) {
-    return super.getSpriteTag(e, t, this.getIndex(e, r));
+  getSpriteTag(scale, direction, layerId) {
+    return super.getSpriteTag(scale, direction, this.getIndex(scale, layerId));
   }
-  getSpriteAlpha(e, t, r) {
-    return super.getSpriteAlpha(e, t, this.getIndex(e, r));
+  getSpriteAlpha(scale, direction, layerId) {
+    return super.getSpriteAlpha(scale, direction, this.getIndex(scale, layerId));
   }
-  getSpriteColor(e, t, r) {
-    return super.getSpriteColor(e, this.getIndex(e, t), r);
+  getSpriteColor(scale, layerId, r) {
+    return super.getSpriteColor(scale, this.getIndex(scale, layerId), r);
   }
-  getSpriteAssetName(e, t) {
-    return super.getSpriteAssetName(e, this.getIndex(e, t));
+  getSpriteAssetName(scale, layerId) {
+    return super.getSpriteAssetName(scale, this.getIndex(scale, layerId));
   }
-  getSpriteXOffset(e, t, r) {
-    let spriteXOffset = super.getSpriteXOffset(e, t, this.getIndex(e, r));
-    let layerCount = this.data?.getLayerCount(e) ?? 0;
-    let o = layerCount > 0 ? Math.trunc(r / layerCount) : 0;
-    let d = this._sizeY > 0 ? o % this._sizeY : 0;
-    let c = this._sizeY > 0 ? Math.trunc(o / this._sizeY) : 0;
-    return spriteXOffset + ((d - c) * e) / 2;
+  getSpriteXOffset(scale, direction, layerId) {
+    let spriteXOffset = super.getSpriteXOffset(scale, direction, this.getIndex(scale, layerId));
+    let layerCount = this.data?.getLayerCount(scale) ?? 0;
+    let tileIndex = layerCount > 0 ? Math.trunc(layerId / layerCount) : 0;
+    let tileYIndex = this._sizeY > 0 ? tileIndex % this._sizeY : 0;
+    let tileXIndex = this._sizeY > 0 ? Math.trunc(tileIndex / this._sizeY) : 0;
+    return spriteXOffset + ((tileYIndex - tileXIndex) * scale) / 2;
   }
-  getSpriteYOffset(e, t, r) {
-    let spriteYOffset = super.getSpriteYOffset(e, t, this.getIndex(e, r));
-    let layerCount = this.data?.getLayerCount(e) ?? 0;
-    let o = layerCount > 0 ? Math.trunc(r / layerCount) : 0;
-    let d = this._sizeY > 0 ? o % this._sizeY : 0;
-    let c = this._sizeY > 0 ? Math.trunc(o / this._sizeY) : 0;
-    return spriteYOffset + ((d + c) * e) / 4;
+  getSpriteYOffset(scale, direction, layerId) {
+    let spriteYOffset = super.getSpriteYOffset(scale, direction, this.getIndex(scale, layerId));
+    let layerCount = this.data?.getLayerCount(scale) ?? 0;
+    let tileIndex = layerCount > 0 ? Math.trunc(layerId / layerCount) : 0;
+    let tileYIndex = this._sizeY > 0 ? tileIndex % this._sizeY : 0;
+    let tileXIndex = this._sizeY > 0 ? Math.trunc(tileIndex / this._sizeY) : 0;
+    return spriteYOffset + ((tileYIndex + tileXIndex) * scale) / 4;
   }
-  getSpriteMouseCapture(e, t, r) {
-    return super.getSpriteMouseCapture(e, t, this.getIndex(e, r));
+  getSpriteMouseCapture(scale, direction, layerId) {
+    return super.getSpriteMouseCapture(scale, direction, this.getIndex(scale, layerId));
   }
-  getSpriteInk(e, t, r) {
-    return super.getSpriteInk(e, t, this.getIndex(e, r));
+  getSpriteInk(scale, direction, layerId) {
+    return super.getSpriteInk(scale, direction, this.getIndex(scale, layerId));
   }
-  getSpriteZOffset(e, t, r) {
-    return super.getSpriteZOffset(e, t, this.getIndex(e, r));
+  getSpriteZOffset(scale, direction, layerId) {
+    return super.getSpriteZOffset(scale, direction, this.getIndex(scale, layerId));
   }
-  instantiateSprites(e) {
-    let layerCount = this.data?.getLayerCount(e) ?? 0;
-    this.updateLayerCount(layerCount, e);
+  instantiateSprites(scale) {
+    let layerCount = this.data?.getLayerCount(scale) ?? 0;
+    this.updateLayerCount(layerCount, scale);
     this.createSprites(this.layerCount);
-    this.updateSprites(e, true, 0);
+    this.updateSprites(scale, true, 0);
   }
-  getIndex(e, t) {
-    let layerCount = this.data?.getLayerCount(e) ?? 0;
-    return layerCount > 0 ? t % layerCount : t;
+  getIndex(scale, layerId) {
+    let layerCount = this.data?.getLayerCount(scale) ?? 0;
+    return layerCount > 0 ? layerId % layerCount : layerId;
   }
 };

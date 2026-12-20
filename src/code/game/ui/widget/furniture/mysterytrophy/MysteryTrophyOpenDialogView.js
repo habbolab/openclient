@@ -51,11 +51,11 @@ var MysteryTrophyOpenDialogView = class MysteryTrophyOpenDialogView {
       this._window?.center();
     }
   }
-  addClickListener(e) {
-    this._window?.findChildByName(e)?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
+  addClickListener(elementName) {
+    this._window?.findChildByName(elementName)?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
   }
-  onMouseClick = __name((e) => {
-    switch (e.target?.name) {
+  onMouseClick = __name((event) => {
+    switch (event.target?.name) {
       case MysteryTrophyOpenDialogView.ELEM_CLOSE_BUTTON:
       case MysteryTrophyOpenDialogView.ELEM_CANCEL:
         this.close();

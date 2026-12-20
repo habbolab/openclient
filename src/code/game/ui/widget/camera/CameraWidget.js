@@ -41,7 +41,7 @@ var CameraWidget = class extends RoomWidgetBase {
       super.dispose();
     }
   }
-  startTakingPhoto(t) {
+  startTakingPhoto(trigger) {
     if (this.container?.roomSession?.isHanditemControlBlocked) {
       this.windowManager?.alert("${camera.interface.title}", "${camera.alert.disabled_in_room}", 0, null);
       return;
@@ -67,19 +67,22 @@ var CameraWidget = class extends RoomWidgetBase {
     }
     this._photoLab?.dispose();
     this._photoLab = null;
-    this._viewFinder?.toggleVisible(t);
+    this._viewFinder?.toggleVisible(trigger);
   }
-  getXmlWindow(t, r = 1) {
-    let a = null;
+  getXmlWindow(assetName, r = 1) {
+    let asset = null;
     try {
-      a = this.assets?.getAssetByName(`${t}_xml`) ?? this.assets?.getAssetByName(t) ?? null;
-      let s = a;
+      asset = this.assets?.getAssetByName(`${assetName}_xml`) ?? this.assets?.getAssetByName(assetName) ?? null;
+      let s = asset;
       return this.windowManager?.buildFromXML(s?.content, r) ?? null;
     } catch (error) {
-      throw (ErrorReportStorage.addDebugData("HabboRoomUI", `Failed to build window ${t}_xml, ${String(a)}`), error);
+      throw (
+        ErrorReportStorage.addDebugData("HabboRoomUI", `Failed to build window ${assetName}_xml, ${String(asset)}`),
+        error
+      );
     }
   }
-  snapShotRoomCanvas(bitmapData, r, a) {
+  snapShotRoomCanvas(bitmapData, matrix, a) {
     let roomSession = this.container?.roomSession;
     return roomSession == null
       ? false
@@ -87,7 +90,7 @@ var CameraWidget = class extends RoomWidgetBase {
           roomSession.roomId,
           this.container?.getFirstCanvasId() ?? 0,
           bitmapData,
-          r,
+          matrix,
           a,
         ) ?? false);
   }
@@ -111,8 +114,8 @@ var CameraWidget = class extends RoomWidgetBase {
   purchaseSuccessful() {
     this._photoLab?.animatePurchaseIconToToolbar();
   }
-  setRenderedPhotoUrl(t) {
-    this._photoLab?.setRenderedPhotoUrl(t);
+  setRenderedPhotoUrl(url) {
+    this._photoLab?.setRenderedPhotoUrl(url);
   }
   publishingStatus(cameraPublishStatusMessageEvent) {
     this._photoLab?.publishingStatus(cameraPublishStatusMessageEvent);
@@ -137,10 +140,10 @@ var CameraWidget = class extends RoomWidgetBase {
     super.reuse(roomDesktop);
     this.handler.roomDesktop = roomDesktop;
   }
-  onRoomDisposed = __name((t) => {
+  onRoomDisposed = __name((event) => {
     this.hide();
   }, "onRoomDisposed");
-  onRoomZoomed = __name((t) => {
+  onRoomZoomed = __name((event) => {
     if (
       this.roomEngine != null &&
       (this.roomEngine.getRoomCanvasScale() < 1 || this.roomEngine.getRoomCanvasIsFlipped())

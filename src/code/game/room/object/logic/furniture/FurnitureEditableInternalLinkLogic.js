@@ -4,14 +4,14 @@ var FurnitureEditableInternalLinkLogic = class extends FurnitureLogic {
   }
   _showStateOnceRendered = false;
   _updateCount = 0;
-  initialize(e) {
-    super.initialize(e);
-    if (e == null) return;
-    let t = e.child("action");
-    if (t.length() !== 0) {
-      let [r] = t.toArray();
-      if (r != null && r instanceof Object && "attribute" in r) {
-        this._showStateOnceRendered = String(r.attribute("startState")) === "1";
+  initialize(xml) {
+    super.initialize(xml);
+    if (xml == null) return;
+    let actions = xml.child("action");
+    if (actions.length() !== 0) {
+      let [action] = actions.toArray();
+      if (action != null && action instanceof Object && "attribute" in action) {
+        this._showStateOnceRendered = String(action.attribute("startState")) === "1";
       }
     }
   }
@@ -41,8 +41,8 @@ var FurnitureEditableInternalLinkLogic = class extends FurnitureLogic {
       );
     }
   }
-  setAnimationState(e) {
+  setAnimationState(state) {
     if (this.object == null) return;
-    this.object.getModelController()?.setNumber(RoomObjectVariableEnum.FURNITURE_AUTOMATIC_STATE_INDEX, e, false);
+    this.object.getModelController()?.setNumber(RoomObjectVariableEnum.FURNITURE_AUTOMATIC_STATE_INDEX, state, false);
   }
 };

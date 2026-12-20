@@ -11,9 +11,9 @@ var InfoStandBotView = class {
   _infostandElementList = null;
   _border = null;
   _badgeDetails = null;
-  constructor(widget, t) {
+  constructor(widget, windowName) {
     this._widget = widget;
-    this.createWindow(t);
+    this.createWindow(windowName);
   }
   dispose() {
     this._widget = null;
@@ -30,61 +30,63 @@ var InfoStandBotView = class {
     this.clearBadges();
     this.updateInfo(roomWidgetUserInfoUpdateEvent);
   }
-  set name(e) {
+  set name(name) {
     let listItemByName = this._infostandElementList?.getListItemByName("name_text");
     if (listItemByName != null) {
-      listItemByName.text = e;
+      listItemByName.text = name;
       listItemByName.visible = true;
     }
   }
-  set achievementScore(e) {
+  set achievementScore(score) {
     if (!this._widget?.isActivityDisplayEnabled) return;
     let listItemByName = this._infostandElementList?.getListItemByName("score_value");
     if (listItemByName != null) {
-      listItemByName.text = String(e);
+      listItemByName.text = String(score);
     }
   }
-  set carryItem(e) {
+  set carryItem(carryItemId) {
     let listItemByName = this._infostandElementList?.getListItemByName("handitem_txt");
     let listItemByName2 = this._infostandElementList?.getListItemByName("handitem_spacer");
     if (listItemByName == null || listItemByName2 == null || this._widget == null) return;
-    if (e > 0 && e < 999999) {
-      let localization = this._widget.localizations?.getLocalization(`handitem${e}`, `handitem${e}`) ?? `handitem${e}`;
+    if (carryItemId > 0 && carryItemId < 999999) {
+      let localization =
+        this._widget.localizations?.getLocalization(`handitem${carryItemId}`, `handitem${carryItemId}`) ??
+        `handitem${carryItemId}`;
       this._widget.localizations?.registerParameter("infostand.text.handitem", "item", localization);
       listItemByName.text = this._widget.localizations?.getLocalization("infostand.text.handitem") ?? "";
     }
     listItemByName.height = listItemByName.textHeight + this.ITEM_SPACER;
     let visible = listItemByName.visible;
-    let s = e > 0 && e < 999999;
-    listItemByName.visible = s;
-    listItemByName2.visible = s;
-    if (s !== visible) {
+    let hasCarryItem = carryItemId > 0 && carryItemId < 999999;
+    listItemByName.visible = hasCarryItem;
+    listItemByName2.visible = hasCarryItem;
+    if (hasCarryItem !== visible) {
       this._infostandElementList?.arrangeListItems();
     }
     this.updateWindow();
   }
-  setFigure(e) {
+  setFigure(figure) {
     let widget = this._border?.findChildByName("avatar_image")?.widget;
     if (widget != null) {
-      widget.figure = e;
+      widget.figure = figure;
     }
   }
-  setMotto(e) {
+  setMotto(motto) {
     let listItemByName = this._infostandElementList?.getListItemByName("motto_container");
     let childByName = listItemByName?.findChildByName("motto_text");
     let listItemByName2 = this._infostandElementList?.getListItemByName("motto_spacer");
     if (!(listItemByName == null || childByName == null || listItemByName2 == null)) {
-      childByName.text = e ?? "";
+      childByName.text = motto ?? "";
       childByName.height = Math.min(childByName.textHeight + this.ITEM_SPACER, this.MAX_MOTTO_HEIGHT);
       childByName.height = Math.max(childByName.height, this.MIN_MOTTO_HEIGHT);
       listItemByName.height = childByName.height + this.MOTTO_TEXT_OFFSET;
       this.updateWindow();
     }
   }
-  setBadge(e, t) {
-    let widget = this._border?.findChildByName(`badge_${e}`)?.widget;
+  setBadge(badgeIndex, badgeId) {
+    let widget = this._border?.findChildByName(`badge_${badgeIndex}`)?.widget;
     if (widget != null) {
-      widget.badgeId = t;
+      widget.badgeId = badgeId;
     }
   }
   clearBadges() {
@@ -103,12 +105,12 @@ var InfoStandBotView = class {
     this.setFigure(roomWidgetUserInfoUpdateEvent.figure);
     this.updateBadges(roomWidgetUserInfoUpdateEvent.badges);
   }
-  updateBadges(e) {
-    if (e != null)
-      for (let i = 0; i < e.length; i++) {
-        let r = e[i];
-        if (typeof r == "string") {
-          this.setBadge(i, r);
+  updateBadges(badges) {
+    if (badges != null)
+      for (let i = 0; i < badges.length; i++) {
+        let badge = badges[i];
+        if (typeof badge == "string") {
+          this.setBadge(i, badge);
         }
       }
   }
@@ -121,13 +123,13 @@ var InfoStandBotView = class {
       this._widget?.refreshContainer();
     }
   }
-  createWindow(e) {
+  createWindow(windowName) {
     let assetByName = this._widget?.assets?.getAssetByName("bot_view");
     this._window = this._widget?.windowManager?.buildFromXML(assetByName?.content);
     if (this._window == null) throw new Error("Failed to construct window from XML!");
     this._border = this._window.getListItemByName("info_border");
     this._infostandElementList = this._border?.findChildByName("infostand_element_list");
-    this._window.name = e;
+    this._window.name = windowName;
     this._widget?.mainContainer.addChild(this._window);
     this._border?.findChildByTag("close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
     for (let i = 0; i < 5; i++) {
@@ -150,14 +152,14 @@ var InfoStandBotView = class {
     this._badgeDetails?.dispose();
     this._badgeDetails = null;
   }
-  onClose = __name((e) => {
+  onClose = __name((event) => {
     this._widget?.close();
   }, "onClose");
-  showBadgeInfo = __name((e) => {
-    if (e.window == null) return;
-    let t = Number(e.window.name.replace("badge_", ""));
-    if (t < 0) return;
-    let badgeId = this._border?.findChildByName(`badge_${t}`)?.widget?.badgeId ?? "";
+  showBadgeInfo = __name((event) => {
+    if (event.window == null) return;
+    let badgeIndex = Number(event.window.name.replace("badge_", ""));
+    if (badgeIndex < 0) return;
+    let badgeId = this._border?.findChildByName(`badge_${badgeIndex}`)?.widget?.badgeId ?? "";
     if (badgeId === "") return;
     this.createBadgeDetails();
     let badgeDetails = this._badgeDetails;
@@ -177,11 +179,11 @@ var InfoStandBotView = class {
       badgeDetails.height = childByName.y + childByName.height + 6;
     }
     let flashRectangle = new FlashRectangle();
-    e.window.getGlobalRectangle(flashRectangle);
+    event.window.getGlobalRectangle(flashRectangle);
     badgeDetails.x = flashRectangle.left - badgeDetails.width;
     badgeDetails.y = flashRectangle.top + (flashRectangle.height - badgeDetails.height) / 2;
   }, "showBadgeInfo");
-  hideBadgeInfo = __name((e) => {
+  hideBadgeInfo = __name((event) => {
     this._re3c3095a67286b();
   }, "hideBadgeInfo");
 };

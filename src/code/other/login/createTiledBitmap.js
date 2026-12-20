@@ -1,7 +1,7 @@
-function createTiledBitmap(i, e, t) {
-  let bitmapData = new BitmapData(i, e, true, 0);
-  for (let a = 0; a < e; a += t.height)
-    for (let j = 0; j < i; j += t.width) bitmapData.copyPixels(t, t.rect, new FlashPoint(j, a));
+function createTiledBitmap(width, height, tile) {
+  let bitmapData = new BitmapData(width, height, true, 0);
+  for (let offsetY = 0; offsetY < height; offsetY += tile.height)
+    for (let j = 0; j < width; j += tile.width) bitmapData.copyPixels(tile, tile.rect, new FlashPoint(j, offsetY));
   return bitmapData;
 }
 __name(createTiledBitmap, "createTiledBitmap");

@@ -3,8 +3,8 @@ var BuildersClubPlaceWallItemMessageComposer = class {
     __name(this, "BuildersClubPlaceWallItemMessageComposer");
   }
   _data = [];
-  constructor(e, t, r, a, s = false) {
-    this._data = [e, t, r, a, s];
+  constructor(pageId, offerId, extraParam, wallLocation, confirmed = false) {
+    this._data = [pageId, offerId, extraParam, wallLocation, confirmed];
   }
   getMessageArray() {
     return this._data ?? [];

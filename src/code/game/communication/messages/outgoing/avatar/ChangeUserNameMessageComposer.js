@@ -3,9 +3,9 @@ var ChangeUserNameMessageComposer = class {
     __name(this, "ChangeUserNameMessageComposer");
   }
   _data;
-  constructor(e) {
+  constructor(userName) {
     this._data = [];
-    this._data.push(e);
+    this._data.push(userName);
   }
   dispose() {
     this._data = null;

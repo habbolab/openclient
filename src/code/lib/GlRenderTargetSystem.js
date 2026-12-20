@@ -9,10 +9,10 @@ var initGlRenderTargetSystem = __esm(() => {
     static {
       __name(this, "GlRenderTargetSystem");
     }
-    constructor(e) {
-      super(e);
+    constructor(renderer) {
+      super(renderer);
       this.adaptor = new GlRenderTargetAdaptor();
-      this.adaptor.init(e, this);
+      this.adaptor.init(renderer, this);
     }
     resetState() {
       this.adaptor.resetState();

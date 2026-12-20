@@ -23,14 +23,14 @@ var HabbiconTileView = class HabbiconTileView {
   _hovered = false;
   _active = false;
   _disposed = false;
-  constructor(e) {
-    this._window = e.clone();
+  constructor(template) {
+    this._window = template.clone();
     this._window.addEventListener(WindowMouseEvent.CLICK, this.onClicked);
     this._window.addEventListener(WindowMouseEvent.OVER, this.onWindowOver);
     this._window.addEventListener(WindowMouseEvent.OUT, this.onWindowOut);
   }
-  static claim(e) {
-    return this.TILE_POOL.length > 0 ? this.TILE_POOL.pop() : new HabbiconTileView(e);
+  static claim(template) {
+    return this.TILE_POOL.length > 0 ? this.TILE_POOL.pop() : new HabbiconTileView(template);
   }
   static release(habbiconTileView) {
     habbiconTileView.recycle();
@@ -61,12 +61,12 @@ var HabbiconTileView = class HabbiconTileView {
   refresh(item) {
     this._item = item;
     let previewBitmap = HabbiconAssetManager.getPreviewBitmap(item.habbiconId, false);
-    let r = previewBitmap != null ? previewBitmap.clone() : new BitmapData(40, 40, true, 0);
+    let habbiconBitmap = previewBitmap != null ? previewBitmap.clone() : new BitmapData(40, 40, true, 0);
     this.clearBitmap();
     if (!item.owned && !item.claimable) {
-      r.colorTransform(r.rect, HabbiconTileView.NOT_OWNED_COLOR_TRANSFORM);
+      habbiconBitmap.colorTransform(habbiconBitmap.rect, HabbiconTileView.NOT_OWNED_COLOR_TRANSFORM);
     }
-    this.bitmap.bitmap = r;
+    this.bitmap.bitmap = habbiconBitmap;
     this.bitmap.invalidate();
     this.favoriteIcon.visible = item.owned && item.favorite;
     this.claimableIcon.visible = item.claimable && !item.owned;
@@ -110,24 +110,25 @@ var HabbiconTileView = class HabbiconTileView {
     }
   }
   updateLook() {
-    let e = this._item != null && this._item.owned;
-    let t = e ? HabbiconTileView.OWNED_BASE_IDLE : HabbiconTileView.NOT_OWNED_BASE_IDLE;
-    let r = e ? HabbiconTileView.OWNED_BASE_HOVER : HabbiconTileView.NOT_OWNED_BASE_HOVER;
-    let a = e ? HabbiconTileView.OWNED_BASE_ACTIVE : HabbiconTileView.NOT_OWNED_BASE_ACTIVE;
-    let s = e ? HabbiconTileView.OWNED_OUTLINE_IDLE : HabbiconTileView.NOT_OWNED_OUTLINE_IDLE;
-    let o = e ? HabbiconTileView.OWNED_OUTLINE_HOVER : HabbiconTileView.NOT_OWNED_OUTLINE_HOVER;
-    let d = e ? HabbiconTileView.OWNED_OUTLINE_ACTIVE : HabbiconTileView.NOT_OWNED_OUTLINE_ACTIVE;
-    this.tileBackground.color = (4278190080 | (this._active ? a : this._hovered ? r : t)) >>> 0;
-    this.tileBorder.color = (4278190080 | (this._active ? d : this._hovered ? o : s)) >>> 0;
+    let owned = this._item != null && this._item.owned;
+    let baseIdle = owned ? HabbiconTileView.OWNED_BASE_IDLE : HabbiconTileView.NOT_OWNED_BASE_IDLE;
+    let baseHover = owned ? HabbiconTileView.OWNED_BASE_HOVER : HabbiconTileView.NOT_OWNED_BASE_HOVER;
+    let baseActive = owned ? HabbiconTileView.OWNED_BASE_ACTIVE : HabbiconTileView.NOT_OWNED_BASE_ACTIVE;
+    let outlineIdle = owned ? HabbiconTileView.OWNED_OUTLINE_IDLE : HabbiconTileView.NOT_OWNED_OUTLINE_IDLE;
+    let outlineHover = owned ? HabbiconTileView.OWNED_OUTLINE_HOVER : HabbiconTileView.NOT_OWNED_OUTLINE_HOVER;
+    let outlineActive = owned ? HabbiconTileView.OWNED_OUTLINE_ACTIVE : HabbiconTileView.NOT_OWNED_OUTLINE_ACTIVE;
+    this.tileBackground.color = (4278190080 | (this._active ? baseActive : this._hovered ? baseHover : baseIdle)) >>> 0;
+    this.tileBorder.color =
+      (4278190080 | (this._active ? outlineActive : this._hovered ? outlineHover : outlineIdle)) >>> 0;
   }
-  onClicked = __name((e) => {
+  onClicked = __name((event) => {
     this._onClick?.(this);
   }, "onClicked");
-  onWindowOver = __name((e) => {
+  onWindowOver = __name((event) => {
     this._hovered = true;
     this.updateLook();
   }, "onWindowOver");
-  onWindowOut = __name((e) => {
+  onWindowOut = __name((event) => {
     this._hovered = false;
     this.updateLook();
   }, "onWindowOut");

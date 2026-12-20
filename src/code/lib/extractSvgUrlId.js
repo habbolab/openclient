@@ -1,6 +1,6 @@
-function extractSvgUrlId(i) {
-  let e = i.match(/url\s*\(\s*['"]?\s*#([^'"\s)]+)\s*['"]?\s*\)/i);
-  return e ? e[1] : "";
+function extractSvgUrlId(value) {
+  let match = value.match(/url\s*\(\s*['"]?\s*#([^'"\s)]+)\s*['"]?\s*\)/i);
+  return match ? match[1] : "";
 }
 var initExtractSvgUrlId = __esm(() => {
   "use strict";

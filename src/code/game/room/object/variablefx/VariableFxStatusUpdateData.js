@@ -17,8 +17,8 @@ var VariableFxStatusUpdateData = class VariableFxStatusUpdateData {
   configId;
   variableId;
   extra;
-  static parseConfigId(e) {
-    return Number(e.split("|")[0]) | 0;
+  static parseConfigId(statusKey) {
+    return Number(statusKey.split("|")[0]) | 0;
   }
   clone() {
     return new VariableFxStatusUpdateData(
@@ -32,8 +32,8 @@ var VariableFxStatusUpdateData = class VariableFxStatusUpdateData {
       this.extra.clone(),
     );
   }
-  static parseVariableId(e) {
-    let index = e.indexOf("|");
-    return index < 0 ? "" : e.substr(index + 1);
+  static parseVariableId(statusKey) {
+    let index = statusKey.indexOf("|");
+    return index < 0 ? "" : statusKey.substr(index + 1);
   }
 };

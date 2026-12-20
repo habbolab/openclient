@@ -6,16 +6,16 @@ var CutsceneOptionRowPreset = class extends WiredUIPreset {
   _text;
   _id;
   _r780cdba7cd895a;
-  setupPreset(e, t) {
+  setupPreset(index, onRemove) {
     let presetManager = this._presetManager;
-    let text = presetManager.createText(String(e + 1), new TextParam(TextParam.MODE_STRETCH, true));
+    let text = presetManager.createText(String(index + 1), new TextParam(TextParam.MODE_STRETCH, true));
     text.width = 20;
     this._text = presetManager.createTextInput(new TextInputParam("", 120, "${wired.ui.cutscene.option_text}"));
-    this._id = presetManager.createTextInput(new TextInputParam("", 40, String(e + 1), 110, "a-zA-Z_0-9 "));
+    this._id = presetManager.createTextInput(new TextInputParam("", 40, String(index + 1), 110, "a-zA-Z_0-9 "));
     this._r780cdba7cd895a = presetManager.createAssetButtonPreset(
       "input_remove",
       "${wired.ui.cutscene.remove_option}",
-      t,
+      onRemove,
     );
     this._row = presetManager.createSimpleListView(
       false,
@@ -28,22 +28,22 @@ var CutsceneOptionRowPreset = class extends WiredUIPreset {
       ],
       true,
     );
-    this._id.addListener((s) => {
-      let o = s.replaceAll(" ", "_").toLowerCase();
-      if (s !== o) {
-        this._id.text = o;
+    this._id.addListener((text) => {
+      let normalized = text.replaceAll(" ", "_").toLowerCase();
+      if (text !== normalized) {
+        this._id.text = normalized;
       }
     });
   }
-  initialize(e) {
-    this._text.text = e.text;
-    this._id.text = e.id;
+  initialize(option) {
+    this._text.text = option.text;
+    this._id.text = option.id;
   }
   _ra319a1625a25c6() {
     return new WiredUIOption(this._id.text, this._text.text);
   }
-  set _r70f14ec26f52a7(e) {
-    this._r780cdba7cd895a.disabled = !e;
+  set _r70f14ec26f52a7(enabled) {
+    this._r780cdba7cd895a.disabled = !enabled;
   }
   get window() {
     return this._row.window;
@@ -51,8 +51,8 @@ var CutsceneOptionRowPreset = class extends WiredUIPreset {
   get childPresets() {
     return [this._row];
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._row.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._row.resizeToWidth(width);
   }
 };

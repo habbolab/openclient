@@ -32,7 +32,7 @@ var Theme = class {
   get propertyDefaults() {
     return this._propertyDefaults;
   }
-  coversStyle(e) {
-    return e >= this._baseStyle && e < this._baseStyle + this._styleCount;
+  coversStyle(style) {
+    return style >= this._baseStyle && style < this._baseStyle + this._styleCount;
   }
 };

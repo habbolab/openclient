@@ -21,11 +21,11 @@ var FigureData = class FigureData {
     this._avatarEditor = avatarEditor;
     this._view = new FigureDataView(this);
   }
-  loadAvatarData(e, gender) {
+  loadAvatarData(figureString, gender) {
     this._data = new Map();
     this._colors = new Map();
     this._gender = gender;
-    this.parseFigureString(e);
+    this.parseFigureString(figureString);
     this.updateView();
   }
   dispose() {
@@ -38,28 +38,28 @@ var FigureData = class FigureData {
   get disposed() {
     return this._previewerDisposed;
   }
-  getPartSetId(e) {
-    return this._data.get(e) ?? -1;
+  getPartSetId(partType) {
+    return this._data.get(partType) ?? -1;
   }
-  getColourIds(e) {
-    return this._colors.get(e) ?? [this._avatarEditor?.getDefaultColour(e) ?? 0];
+  getColourIds(partType) {
+    return this._colors.get(partType) ?? [this._avatarEditor?.getDefaultColour(partType) ?? 0];
   }
   getFigureString() {
-    let e = [];
-    for (let [t, r] of this._data.entries()) {
-      let a = this._colors.get(t) ?? [];
-      let s = `${t}-${r}`;
-      for (let o of a) s += `-${o}`;
-      e.push(s);
+    let parts = [];
+    for (let [partType, partSetId] of this._data.entries()) {
+      let colourIds = this._colors.get(partType) ?? [];
+      let partString = `${partType}-${partSetId}`;
+      for (let colourId of colourIds) partString += `-${colourId}`;
+      parts.push(partString);
     }
-    return e.join(".");
+    return parts.join(".");
   }
-  savePartData(e, t, r, a = false) {
-    this.savePartSetId(e, t, a);
-    this.savePartSetColourId(e, r, a);
+  savePartData(partType, partSetId, colourIds, shouldUpdate = false) {
+    this.savePartSetId(partType, partSetId, shouldUpdate);
+    this.savePartSetColourId(partType, colourIds, shouldUpdate);
   }
-  savePartSetColourId(e, t, r = true) {
-    switch (e) {
+  savePartSetColourId(partType, colourIds, shouldUpdate = true) {
+    switch (partType) {
       case AvatarFigurePartType.HEAD:
       case AvatarFigurePartType.HAIR:
       case AvatarFigurePartType.HEAD_ACCESSORY:
@@ -75,30 +75,30 @@ var FigureData = class FigureData {
       case AvatarFigurePartType.WAIST_ACCESSORY:
       case AvatarFigurePartType.MISC:
       case AvatarFigurePartType.PET:
-        this._colors.set(e, t);
+        this._colors.set(partType, colourIds);
         break;
       default:
         break;
     }
-    if (r) {
+    if (shouldUpdate) {
       this.updateView();
     }
   }
-  getFigureStringWithFace(e) {
-    let t = [AvatarFigurePartType.HEAD];
-    let r = [];
-    for (let a of t) {
-      let s = this._colors.get(a) ?? null;
-      if (s == null) continue;
-      let o = this._data.get(a) ?? -1;
-      if (a === AvatarFigurePartType.HEAD) {
-        o = e;
+  getFigureStringWithFace(faceSetId) {
+    let partTypes = [AvatarFigurePartType.HEAD];
+    let parts = [];
+    for (let partType of partTypes) {
+      let colourIds = this._colors.get(partType) ?? null;
+      if (colourIds == null) continue;
+      let partSetId = this._data.get(partType) ?? -1;
+      if (partType === AvatarFigurePartType.HEAD) {
+        partSetId = faceSetId;
       }
-      let d = `${a}-${o}`;
-      if (o >= 0) for (let c of s) d += `-${c}`;
-      r.push(d);
+      let partString = `${partType}-${partSetId}`;
+      if (partSetId >= 0) for (let colourId of colourIds) partString += `-${colourId}`;
+      parts.push(partString);
     }
-    return r.join(".");
+    return parts.join(".");
   }
   updateView() {
     this._view?.update(this.getFigureString(), this._avatarEffectType, this._direction);
@@ -110,7 +110,7 @@ var FigureData = class FigureData {
   get gender() {
     return this._gender;
   }
-  avatarImageReady(e) {
+  avatarImageReady(figureString) {
     this.updateView();
   }
   set avatarEffectType(avatarEffectType) {
@@ -130,24 +130,24 @@ var FigureData = class FigureData {
     this._direction = direction;
     this.updateView();
   }
-  parseFigureString(e) {
-    if (e != null)
-      for (let t of e.split(".")) {
-        let r = t.split("-");
-        if (r.length > 1) {
-          let a = r[0];
-          let s = Number.parseInt(r[1], 10);
-          let o = r.slice(2).map((d) => Number.parseInt(d, 10));
-          if (o.length === 0) {
-            o.push(0);
+  parseFigureString(figureString) {
+    if (figureString != null)
+      for (let partString of figureString.split(".")) {
+        let segments = partString.split("-");
+        if (segments.length > 1) {
+          let partType = segments[0];
+          let partSetId = Number.parseInt(segments[1], 10);
+          let colourIds = segments.slice(2).map((digits) => Number.parseInt(digits, 10));
+          if (colourIds.length === 0) {
+            colourIds.push(0);
           }
-          this.savePartSetId(a, s, false);
-          this.savePartSetColourId(a, o, false);
+          this.savePartSetId(partType, partSetId, false);
+          this.savePartSetColourId(partType, colourIds, false);
         }
       }
   }
-  savePartSetId(e, t, r = true) {
-    switch (e) {
+  savePartSetId(partType, partSetId, shouldUpdate = true) {
+    switch (partType) {
       case AvatarFigurePartType.HEAD:
       case AvatarFigurePartType.HAIR:
       case AvatarFigurePartType.HEAD_ACCESSORY:
@@ -163,16 +163,16 @@ var FigureData = class FigureData {
       case AvatarFigurePartType.WAIST_ACCESSORY:
       case AvatarFigurePartType.MISC:
       case AvatarFigurePartType.PET:
-        if (t >= 0) {
-          this._data.set(e, t);
+        if (partSetId >= 0) {
+          this._data.set(partType, partSetId);
         } else {
-          this._data.delete(e);
+          this._data.delete(partType);
         }
         break;
       default:
         break;
     }
-    if (r) {
+    if (shouldUpdate) {
       this.updateView();
     }
   }

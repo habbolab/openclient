@@ -1,30 +1,52 @@
-function uploadImageWebGL2(i, e, t, r, a, s, o, d, c, f) {
-  if (!f) {
-    if (c) {
-      i.texImage2D(e, 0, t.internalFormat, r, a, 0, t.format, t.type, null);
+function uploadImageWebGL2(
+  gl,
+  target,
+  glTexture,
+  width,
+  height,
+  resourceWidth,
+  resourceHeight,
+  resource,
+  sizeChanged,
+  resourceCoversTexture,
+) {
+  if (!resourceCoversTexture) {
+    if (sizeChanged) {
+      gl.texImage2D(target, 0, glTexture.internalFormat, width, height, 0, glTexture.format, glTexture.type, null);
     }
-    i.texSubImage2D(e, 0, 0, 0, s, o, t.format, t.type, d);
+    gl.texSubImage2D(target, 0, 0, 0, resourceWidth, resourceHeight, glTexture.format, glTexture.type, resource);
     return;
   }
-  if (!c) {
-    i.texSubImage2D(e, 0, 0, 0, t.format, t.type, d);
+  if (!sizeChanged) {
+    gl.texSubImage2D(target, 0, 0, 0, glTexture.format, glTexture.type, resource);
     return;
   }
-  i.texImage2D(e, 0, t.internalFormat, r, a, 0, t.format, t.type, d);
+  gl.texImage2D(target, 0, glTexture.internalFormat, width, height, 0, glTexture.format, glTexture.type, resource);
 }
-function uploadImageWebGL1(i, e, t, r, a, s, o, d, c, f) {
-  if (!f) {
-    if (c) {
-      i.texImage2D(e, 0, t.internalFormat, r, a, 0, t.format, t.type, null);
+function uploadImageWebGL1(
+  gl,
+  target,
+  glTexture,
+  width,
+  height,
+  resourceWidth,
+  resourceHeight,
+  resource,
+  sizeChanged,
+  resourceCoversTexture,
+) {
+  if (!resourceCoversTexture) {
+    if (sizeChanged) {
+      gl.texImage2D(target, 0, glTexture.internalFormat, width, height, 0, glTexture.format, glTexture.type, null);
     }
-    i.texSubImage2D(e, 0, 0, 0, t.format, t.type, d);
+    gl.texSubImage2D(target, 0, 0, 0, glTexture.format, glTexture.type, resource);
     return;
   }
-  if (!c) {
-    i.texSubImage2D(e, 0, 0, 0, t.format, t.type, d);
+  if (!sizeChanged) {
+    gl.texSubImage2D(target, 0, 0, 0, glTexture.format, glTexture.type, resource);
     return;
   }
-  i.texImage2D(e, 0, t.internalFormat, t.format, t.type, d);
+  gl.texImage2D(target, 0, glTexture.internalFormat, glTexture.format, glTexture.type, resource);
 }
 var ___ne;
 var initGlUploadImageResource = __esm(() => {
@@ -32,30 +54,30 @@ var initGlUploadImageResource = __esm(() => {
 
   ___ne = {
     id: "image",
-    upload(i, e, t, r, a, s = false) {
-      let o = a || e.target;
-      let pixelWidth = i.pixelWidth;
-      let pixelHeight = i.pixelHeight;
-      let resourceWidth = i.resourceWidth;
-      let resourceHeight = i.resourceHeight;
-      let b = r === 2;
-      let _ = s || e.width !== pixelWidth || e.height !== pixelHeight;
-      let u = resourceWidth >= pixelWidth && resourceHeight >= pixelHeight;
-      let resource = i.resource;
-      (b ? uploadImageWebGL2 : uploadImageWebGL1)(
-        t,
-        o,
-        e,
+    upload(source, glTexture, gl, webGLVersion, targetOverride, forceAllocation = false) {
+      let target = targetOverride || glTexture.target;
+      let pixelWidth = source.pixelWidth;
+      let pixelHeight = source.pixelHeight;
+      let resourceWidth = source.resourceWidth;
+      let resourceHeight = source.resourceHeight;
+      let isWebGL2 = webGLVersion === 2;
+      let sizeChanged = forceAllocation || glTexture.width !== pixelWidth || glTexture.height !== pixelHeight;
+      let resourceCoversTexture = resourceWidth >= pixelWidth && resourceHeight >= pixelHeight;
+      let resource = source.resource;
+      (isWebGL2 ? uploadImageWebGL2 : uploadImageWebGL1)(
+        gl,
+        target,
+        glTexture,
         pixelWidth,
         pixelHeight,
         resourceWidth,
         resourceHeight,
         resource,
-        _,
-        u,
+        sizeChanged,
+        resourceCoversTexture,
       );
-      e.width = pixelWidth;
-      e.height = pixelHeight;
+      glTexture.width = pixelWidth;
+      glTexture.height = pixelHeight;
     },
   };
   __name(uploadImageWebGL2, "uploadImageWebGL2");

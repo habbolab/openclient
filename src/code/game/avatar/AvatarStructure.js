@@ -34,70 +34,70 @@ var AvatarStructure = class extends EventDispatcherWrapper {
   init() {
     this._mandatorySetTypeIds = new Map();
   }
-  initGeometry(e) {
-    if (e != null) {
-      this._geometry = new AvatarModelGeometry(e);
+  initGeometry(geometryXml) {
+    if (geometryXml != null) {
+      this._geometry = new AvatarModelGeometry(geometryXml);
     }
   }
-  initActions(assetLibraryCollection, t) {
-    if (t != null) {
-      this._actionManager = new AvatarActionManager(assetLibraryCollection, t);
+  initActions(assetLibraryCollection, actionsXml) {
+    if (actionsXml != null) {
+      this._actionManager = new AvatarActionManager(assetLibraryCollection, actionsXml);
       this._defaultAction = this._actionManager.getDefaultAction();
       this._defaultLayActionDefinition = this._actionManager.getDefaultLayAction();
     }
   }
-  updateActions(e) {
-    this._actionManager?.updateActions(e);
+  updateActions(actionsXml) {
+    this._actionManager?.updateActions(actionsXml);
     this._defaultAction = this._actionManager?.getDefaultAction() ?? null;
     this._defaultLayActionDefinition = this._actionManager?.getDefaultLayAction() ?? null;
   }
-  initPartSets(e) {
-    return e == null
+  initPartSets(partSetsXml) {
+    return partSetsXml == null
       ? false
-      : this._partSetsData.parse(e)
+      : this._partSetsData.parse(partSetsXml)
         ? ((this._partSetsData.getPartDefinition("ri").appendToFigure = true),
           (this._partSetsData.getPartDefinition("li").appendToFigure = true),
           true)
         : false;
   }
-  initAnimation(e) {
-    return e == null ? false : this._animationData.parse(e);
+  initAnimation(animationXml) {
+    return animationXml == null ? false : this._animationData.parse(animationXml);
   }
-  initFigureData(e) {
-    return e == null ? false : this._figureData.parse(e);
+  initFigureData(figureDataXml) {
+    return figureDataXml == null ? false : this._figureData.parse(figureDataXml);
   }
-  injectFigureData(e) {
-    this._figureData.injectXML(e);
+  injectFigureData(figureDataXml) {
+    this._figureData.injectXML(figureDataXml);
   }
-  registerAnimations(assetLibraryCollection, t = "fx", r = 200) {
-    for (let i = 0; i < r; i++) {
-      let s = `${t}${i}`;
-      if (!assetLibraryCollection.hasAsset(s)) continue;
-      let content = assetLibraryCollection.getAssetByName(s)?.content;
+  registerAnimations(assetLibraryCollection, prefix = "fx", count = 200) {
+    for (let i = 0; i < count; i++) {
+      let assetName = `${prefix}${i}`;
+      if (!assetLibraryCollection.hasAsset(assetName)) continue;
+      let content = assetLibraryCollection.getAssetByName(assetName)?.content;
       if (content != null) {
         this._animationManager.registerAnimation(this, content);
       }
     }
   }
-  registerAnimation(e) {
-    this._animationManager.registerAnimation(this, e);
+  registerAnimation(animationXml) {
+    this._animationManager.registerAnimation(this, animationXml);
   }
-  getPartColor(avatarFigureContainer, t, r = 0) {
-    let partColorIds = avatarFigureContainer.getPartColorIds(t);
-    if (partColorIds == null || partColorIds.length < r) return null;
-    let setType = this._figureData.getSetType(t);
+  getPartColor(avatarFigureContainer, partType, colorIndex = 0) {
+    let partColorIds = avatarFigureContainer.getPartColorIds(partType);
+    if (partColorIds == null || partColorIds.length < colorIndex) return null;
+    let setType = this._figureData.getSetType(partType);
     if (setType == null) return null;
     let palette = this._figureData.getPalette(setType.paletteID);
-    return palette == null ? null : palette.getColor(partColorIds[r]);
+    return palette == null ? null : palette.getColor(partColorIds[colorIndex]);
   }
-  getBodyPartData(e, t, r) {
-    return this._animationManager.getLayerData(e, t, r);
+  getBodyPartData(animationId, frame, spriteId) {
+    return this._animationManager.getLayerData(animationId, frame, spriteId);
   }
-  getAnimation(e) {
-    return this._animationManager.getAnimation(e);
+  getAnimation(animationId) {
+    return this._animationManager.getAnimation(animationId);
   }
-  getActionDefinition(e) {
-    return this._actionManager?.getActionDefinition(e) ?? null;
+  getActionDefinition(actionId) {
+    return this._actionManager?.getActionDefinition(actionId) ?? null;
   }
   getDefaultActionDefinition() {
     return this._defaultAction;
@@ -105,132 +105,134 @@ var AvatarStructure = class extends EventDispatcherWrapper {
   getDefaultLayActionDefinition() {
     return this._defaultLayActionDefinition;
   }
-  getActionDefinitionWithState(e) {
-    return this._actionManager?.getActionDefinitionWithState(e) ?? null;
+  getActionDefinitionWithState(state) {
+    return this._actionManager?.getActionDefinitionWithState(state) ?? null;
   }
-  isMainAvatarSet(e) {
-    return this._geometry?.isMainAvatarSet(e) ?? false;
+  isMainAvatarSet(avatarSet) {
+    return this._geometry?.isMainAvatarSet(avatarSet) ?? false;
   }
-  sortActions(e) {
-    return this._actionManager?.sortActions(e) ?? [];
+  sortActions(actions) {
+    return this._actionManager?.sortActions(actions) ?? [];
   }
-  maxFrames(e) {
-    let t = 0;
-    for (let r of e)
-      if (r.definition != null) {
-        t = Math.max(t, this._animationData.getFrameCount(r.definition));
+  maxFrames(actions) {
+    let maxFrameCount = 0;
+    for (let action of actions)
+      if (action.definition != null) {
+        maxFrameCount = Math.max(maxFrameCount, this._animationData.getFrameCount(action.definition));
       }
-    return t;
+    return maxFrameCount;
   }
-  getMandatorySetTypeIds(e, t) {
-    let r = this._mandatorySetTypeIds.get(e);
-    if (r == null) {
-      r = new Map();
-      this._mandatorySetTypeIds.set(e, r);
+  getMandatorySetTypeIds(gender, clubLevel) {
+    let idsByClubLevel = this._mandatorySetTypeIds.get(gender);
+    if (idsByClubLevel == null) {
+      idsByClubLevel = new Map();
+      this._mandatorySetTypeIds.set(gender, idsByClubLevel);
     }
-    let a = r.get(t);
-    if (a != null) return a;
-    let mandatorySetTypeIds = this._figureData.getMandatorySetTypeIds(e, t);
-    r.set(t, mandatorySetTypeIds);
+    let cachedIds = idsByClubLevel.get(clubLevel);
+    if (cachedIds != null) return cachedIds;
+    let mandatorySetTypeIds = this._figureData.getMandatorySetTypeIds(gender, clubLevel);
+    idsByClubLevel.set(clubLevel, mandatorySetTypeIds);
     return mandatorySetTypeIds;
   }
-  getDefaultPartSet(e, t) {
-    return this._figureData.getDefaultPartSet(e, t);
+  getDefaultPartSet(setTypeId, gender) {
+    return this._figureData.getDefaultPartSet(setTypeId, gender);
   }
-  getCanvasOffsets(e, t, r) {
-    return this._actionManager?.getCanvasOffsets(e, t, r) ?? null;
+  getCanvasOffsets(actions, scale, direction) {
+    return this._actionManager?.getCanvasOffsets(actions, scale, direction) ?? null;
   }
-  getCanvas(e, t) {
-    return this._geometry?.getCanvas(e, t) ?? null;
+  getCanvas(scale, geometryType) {
+    return this._geometry?.getCanvas(scale, geometryType) ?? null;
   }
-  removeDynamicItems(e) {
-    this._geometry?.removeDynamicItems(e);
+  removeDynamicItems(avatarImage) {
+    this._geometry?.removeDynamicItems(avatarImage);
   }
   getActiveBodyPartIds(activeActionData, t) {
-    let r = [];
-    let a = [];
+    let activePartIds = [];
+    let bodyPartIds = [];
     let geometryType = activeActionData.definition?.geometryType ?? "";
     if (activeActionData.definition?.isAnimation) {
       let o = `${activeActionData.definition.state}.${activeActionData.actionParameter}`;
       let animation = this._animationManager.getAnimation(o);
       if (animation != null) {
-        r.push(...animation.getAnimatedBodyPartIds(0, activeActionData.overridingAction));
+        activePartIds.push(...animation.getAnimatedBodyPartIds(0, activeActionData.overridingAction));
         for (let c of animation.removeData) {
           let bodyPartOfItem = this._geometry?.getBodyPartOfItem(geometryType, c, t) ?? null;
-          if (bodyPartOfItem != null && !a.includes(bodyPartOfItem.id)) {
-            a.push(bodyPartOfItem.id);
+          if (bodyPartOfItem != null && !bodyPartIds.includes(bodyPartOfItem.id)) {
+            bodyPartIds.push(bodyPartOfItem.id);
           }
         }
         if (animation.hasAddData())
           for (let c of animation.addData) {
             let bodyPart = this._geometry?.getBodyPart(geometryType, c.align) ?? null;
             if (bodyPart != null) {
-              let l = new DOMParser().parseFromString(
+              let itemDocument = new DOMParser().parseFromString(
                 `<item id="${c.id}" x="0" y="0" z="0" radius="0.01" nx="0" ny="0" nz="-1" double="1" />`,
                 "text/xml",
               );
-              let b = new DOMParser().parseFromString(`<part set-type="${c.id}" />`, "text/xml");
-              bodyPart.addPart(l.documentElement, t);
-              let _ = this._partSetsData.addPartDefinition(b.documentElement);
-              _.appendToFigure = true;
+              let partDocument = new DOMParser().parseFromString(`<part set-type="${c.id}" />`, "text/xml");
+              bodyPart.addPart(itemDocument.documentElement, t);
+              let partDefinition = this._partSetsData.addPartDefinition(partDocument.documentElement);
+              partDefinition.appendToFigure = true;
               if (c.base === "") {
-                _.staticId = 1;
+                partDefinition.staticId = 1;
               }
-              if (!a.includes(bodyPart.id)) {
-                a.push(bodyPart.id);
+              if (!bodyPartIds.includes(bodyPart.id)) {
+                bodyPartIds.push(bodyPart.id);
               }
             }
           }
       }
-      for (let c of r) {
+      for (let c of activePartIds) {
         let bodyPart = this._geometry?.getBodyPart(geometryType, c) ?? null;
-        if (bodyPart != null && !a.includes(bodyPart.id)) {
-          a.push(bodyPart.id);
+        if (bodyPart != null && !bodyPartIds.includes(bodyPart.id)) {
+          bodyPartIds.push(bodyPart.id);
         }
       }
     } else if (activeActionData.definition != null) {
-      r.push(...this._partSetsData.getActiveParts(activeActionData.definition));
-      for (let o of r) {
+      activePartIds.push(...this._partSetsData.getActiveParts(activeActionData.definition));
+      for (let o of activePartIds) {
         let bodyPartOfItem = this._geometry?.getBodyPartOfItem(geometryType, o, t) ?? null;
-        if (bodyPartOfItem != null && !a.includes(bodyPartOfItem.id)) {
-          a.push(bodyPartOfItem.id);
+        if (bodyPartOfItem != null && !bodyPartIds.includes(bodyPartOfItem.id)) {
+          bodyPartIds.push(bodyPartOfItem.id);
         }
       }
     }
-    return a;
+    return bodyPartIds;
   }
-  getBodyPartsUnordered(e) {
-    return this._geometry?.getBodyPartIdsInAvatarSet(e) ?? [];
+  getBodyPartsUnordered(avatarSet) {
+    return this._geometry?.getBodyPartIdsInAvatarSet(avatarSet) ?? [];
   }
-  getBodyParts(e, t, r) {
-    let a = AvatarDirectionAngle.DIRECTION_TO_ANGLE[r] ?? 0;
-    return this._geometry?.getBodyPartsAtAngle(e, a, t) ?? [];
+  getBodyParts(avatarSet, geometryType, direction) {
+    let angle = AvatarDirectionAngle.DIRECTION_TO_ANGLE[direction] ?? 0;
+    return this._geometry?.getBodyPartsAtAngle(avatarSet, angle, geometryType) ?? [];
   }
-  getFrameBodyPartOffset(activeActionData, t, r, a) {
+  getFrameBodyPartOffset(activeActionData, direction, frame, bodyPartId) {
     if (activeActionData.definition == null) return AnimationAction.DEFAULT_OFFSET;
     let action = this._animationData.getAction(activeActionData.definition);
-    return action != null ? action.getFrameBodyPartOffset(t, r, a) : AnimationAction.DEFAULT_OFFSET;
+    return action != null
+      ? action.getFrameBodyPartOffset(direction, frame, bodyPartId)
+      : AnimationAction.DEFAULT_OFFSET;
   }
-  getParts(e, avatarFigureContainer, activeActionData, a, s, o, d, map = null) {
+  getParts(bodyPartId, avatarFigureContainer, activeActionData, geometryType, angle, o, d, map = null) {
     if (activeActionData == null || activeActionData.definition == null) return null;
     let activeParts = this._partSetsData.getActiveParts(activeActionData.definition);
-    let l = null;
-    let b = [];
-    let _ = [0];
+    let animation = null;
+    let figurePartContainers = [];
+    let defaultFrames = [0];
     let action = this._animationData.getAction(activeActionData.definition);
     if (activeActionData.definition.isAnimation) {
       let w = `${activeActionData.definition.state}.${activeActionData.actionParameter}`;
-      l = this._animationManager.getAnimation(w);
-      if (l != null) {
-        _ = this.getPopulatedArray(l.frameCount(activeActionData.overridingAction));
-        for (let I of l.getAnimatedBodyPartIds(0, activeActionData.overridingAction))
-          if (I === e) {
-            let bodyPart = this._geometry?.getBodyPart(a, I) ?? null;
+      animation = this._animationManager.getAnimation(w);
+      if (animation != null) {
+        defaultFrames = this.getPopulatedArray(animation.frameCount(activeActionData.overridingAction));
+        for (let I of animation.getAnimatedBodyPartIds(0, activeActionData.overridingAction))
+          if (I === bodyPartId) {
+            let bodyPart = this._geometry?.getBodyPart(geometryType, I) ?? null;
             if (bodyPart != null) for (let W of bodyPart.getDynamicParts(d)) activeParts.push(W.id);
           }
       }
     }
-    let parts = this._geometry?.getParts(a, e, s, activeParts, d) ?? [];
+    let parts = this._geometry?.getParts(geometryType, bodyPartId, angle, activeParts, d) ?? [];
     let partTypeIds = avatarFigureContainer.getPartTypeIds();
     for (let w of partTypeIds) {
       if (map?.get(w) != null) continue;
@@ -245,7 +247,7 @@ var AvatarStructure = class extends EventDispatcherWrapper {
         o = o.concat(partSet.isPreSelectable);
         for (let S of partSet.parts) {
           if (!parts.includes(S.type)) continue;
-          let V = _;
+          let V = defaultFrames;
           if (action != null) {
             let part = action.getPart(S.type);
             if (part != null) {
@@ -268,44 +270,68 @@ var AvatarStructure = class extends EventDispatcherWrapper {
           if (partColorIds != null && partColorIds.length > S.colorLayerIndex - 1) {
             te = palette.getColor(partColorIds[S.colorLayerIndex - 1]);
           }
-          b.push(
-            new AvatarImagePartContainer(e, S.type, String(S.id), te, V, z, S.colorLayerIndex > 0, S.paletteMap, Y),
+          figurePartContainers.push(
+            new AvatarImagePartContainer(
+              bodyPartId,
+              S.type,
+              String(S.id),
+              te,
+              V,
+              z,
+              S.colorLayerIndex > 0,
+              S.paletteMap,
+              Y,
+            ),
           );
         }
       }
     }
-    let v = [];
+    let partContainers = [];
     for (let w of parts) {
       let I = false;
-      let C = null;
+      let partColor = null;
       let W = map?.get(w) != null;
-      for (let Y of b)
+      for (let Y of figurePartContainers)
         if (Y.partType === w) {
           if (W) {
-            C = Y.color;
+            partColor = Y.color;
           } else {
             I = true;
             if (!o.includes(w)) {
-              v.push(Y);
+              partContainers.push(Y);
             }
           }
         }
       if (I) continue;
       if (W) {
         let Y = map?.get(w) ?? "";
-        let te = _;
+        let te = defaultFrames;
         if (action != null) {
           let part = action.getPart(w);
           if (part != null) {
             te = part.frames;
           }
         }
-        v.push(new AvatarImagePartContainer(e, w, Y, C, te, activeActionData.definition, C != null, -1, w, false, 1));
+        partContainers.push(
+          new AvatarImagePartContainer(
+            bodyPartId,
+            w,
+            Y,
+            partColor,
+            te,
+            activeActionData.definition,
+            partColor != null,
+            -1,
+            w,
+            false,
+            1,
+          ),
+        );
         continue;
       }
       if (!activeParts.includes(w)) continue;
-      let bodyPartOfItem = this._geometry?.getBodyPartOfItem(a, w, d) ?? null;
-      if (bodyPartOfItem == null || e !== bodyPartOfItem.id) continue;
+      let bodyPartOfItem = this._geometry?.getBodyPartOfItem(geometryType, w, d) ?? null;
+      if (bodyPartOfItem == null || bodyPartId !== bodyPartOfItem.id) continue;
       let partDefinition = this._partSetsData.getPartDefinition(w);
       if (partDefinition == null || !partDefinition.appendToFigure) continue;
       let S = activeActionData.actionParameter !== "" ? activeActionData.actionParameter : "1";
@@ -314,23 +340,37 @@ var AvatarStructure = class extends EventDispatcherWrapper {
       }
       let V = false;
       let z = 1;
-      if (l != null) {
-        let addData = l.getAddData(w);
+      if (animation != null) {
+        let addData = animation.getAddData(w);
         if (addData != null) {
           V = addData.isBlended;
           z = addData.blend;
         }
       }
-      let X = _;
+      let partFrames = defaultFrames;
       if (action != null) {
         let part = action.getPart(w);
         if (part != null) {
-          X = part.frames;
+          partFrames = part.frames;
         }
       }
-      v.push(new AvatarImagePartContainer(e, w, S, null, X, activeActionData.definition, false, -1, w, V, z));
+      partContainers.push(
+        new AvatarImagePartContainer(
+          bodyPartId,
+          w,
+          S,
+          null,
+          partFrames,
+          activeActionData.definition,
+          false,
+          -1,
+          w,
+          V,
+          z,
+        ),
+      );
     }
-    return v;
+    return partContainers;
   }
   get figureData() {
     return this._figureData;
@@ -341,36 +381,36 @@ var AvatarStructure = class extends EventDispatcherWrapper {
   get renderManager() {
     return this._renderManager;
   }
-  getPopulatedArray(e) {
-    let t = [];
-    for (let i = 0; i < e; i++) t.push(i);
-    return t;
+  getPopulatedArray(count) {
+    let indices = [];
+    for (let i = 0; i < count; i++) indices.push(i);
+    return indices;
   }
   displayGeometry(stage) {
     let bitmapData = new BitmapData(960, 540, false, 4294967295);
     let bitmap = new Bitmap();
     bitmap.bitmapData = bitmapData;
     stage.addChild(bitmap);
-    let a = bitmapData.width / 2;
-    let s = bitmapData.height / 2;
-    let o = 200;
-    for (let d of this._geometry?.getBodyPartIdsInAvatarSet("full") ?? []) {
-      let bodyPart = this._geometry?.getBodyPart("vertical", d) ?? null;
+    let centerX = bitmapData.width / 2;
+    let centerY = bitmapData.height / 2;
+    let scale = 200;
+    for (let bodyPartId of this._geometry?.getBodyPartIdsInAvatarSet("full") ?? []) {
+      let bodyPart = this._geometry?.getBodyPart("vertical", bodyPartId) ?? null;
       if (bodyPart == null) continue;
-      let f = bodyPart.location.x * o;
-      let l = bodyPart.location.z * o;
-      let b = bodyPart.radius * o;
+      let offsetX = bodyPart.location.x * scale;
+      let offsetY = bodyPart.location.z * scale;
+      let size = bodyPart.radius * scale;
       let shape = new Shape();
       shape.graphics.lineStyle(1, 4294901760, 1);
-      shape.graphics.drawRect(0, 0, Math.max(2, b), Math.max(2, b));
-      shape.x = a + f;
-      shape.y = s + l;
+      shape.graphics.drawRect(0, 0, Math.max(2, size), Math.max(2, size));
+      shape.x = centerX + offsetX;
+      shape.y = centerY + offsetY;
       stage.addChild(shape);
       let textField = new TextField();
-      textField.text = d;
+      textField.text = bodyPartId;
       textField.textColor = 4294901760;
-      textField.x = a + f + b - textField.textWidth - 5;
-      textField.y = s + l - 5;
+      textField.x = centerX + offsetX + size - textField.textWidth - 5;
+      textField.y = centerY + offsetY - 5;
       stage.addChild(textField);
     }
   }

@@ -1,6 +1,6 @@
 var RoomContentLoadedEvent = class extends FlashEvent {
-  constructor(t, contentType, a = false, s = false) {
-    super(t, a, s);
+  constructor(type, contentType, bubbles = false, cancelable = false) {
+    super(type, bubbles, cancelable);
     this._contentType = contentType;
   }
   static {

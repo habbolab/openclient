@@ -1,6 +1,6 @@
 var WiredUIEditableField = class {
   constructor(
-    e,
+    roomEvents,
     presets,
     parent,
     target,
@@ -20,7 +20,7 @@ var WiredUIEditableField = class {
     this._r66278a62574d08 = r66278a62574d08;
     this._r7f2d88aac1c0c2 = r7f2d88aac1c0c2;
     this._r71a1a3348c36b2 = r71a1a3348c36b2;
-    this._region = e.windowManager.createWindow(
+    this._region = roomEvents.windowManager.createWindow(
       "edit_" + this._target.name,
       "",
       WindowType.WINDOW_TYPE_REGION,
@@ -65,10 +65,10 @@ var WiredUIEditableField = class {
   get inputField() {
     return this._input.window.findChildByName("field");
   }
-  update(value, t) {
+  update(value, visible) {
     this._value = value;
-    this._region.visible = t && !this._editing;
-    if (!t) {
+    this._region.visible = visible && !this._editing;
+    if (!visible) {
       this._hovered = false;
     }
     let flashPoint = new FlashPoint();
@@ -121,12 +121,12 @@ var WiredUIEditableField = class {
       this.inputField.setSelection(0, this.inputField.length);
     }
   }, "onDoubleClick");
-  _r127b7a1179c91c(e = true) {
+  _r127b7a1179c91c(commit = true) {
     if (!this._editing) return;
     this._editing = false;
-    let t = this._input.text;
-    if (this._r2fce97c03bfe7a && !this._value && t === this.buttonLabel.text) {
-      t = "";
+    let text = this._input.text;
+    if (this._r2fce97c03bfe7a && !this._value && text === this.buttonLabel.text) {
+      text = "";
     }
     this._input.window.visible = false;
     this.inputField.unfocus();
@@ -136,9 +136,9 @@ var WiredUIEditableField = class {
     }
     this._region.visible = true;
     this._hovered = false;
-    if (e) {
-      this._value = t;
-      this._r7f2d88aac1c0c2(this._r89c707ffd9ff84, t);
+    if (commit) {
+      this._value = text;
+      this._r7f2d88aac1c0c2(this._r89c707ffd9ff84, text);
     }
     this._r71a1a3348c36b2();
   }
@@ -148,28 +148,28 @@ var WiredUIEditableField = class {
       this._rbb5effd84a2cb1();
     }
   }, "onInputChanged");
-  onKeyDown = __name((e) => {
+  onKeyDown = __name((event) => {
     if (
-      e instanceof WindowKeyboardEvent &&
-      (e.keyCode === 27 || (e.keyCode === 13 && (!this._r377612fc9dc732 || e.ctrlKey)))
+      event instanceof WindowKeyboardEvent &&
+      (event.keyCode === 27 || (event.keyCode === 13 && (!this._r377612fc9dc732 || event.ctrlKey)))
     ) {
-      e.stopPropagation();
-      this._r127b7a1179c91c(e.keyCode !== 27);
+      event.stopPropagation();
+      this._r127b7a1179c91c(event.keyCode !== 27);
     }
   }, "onKeyDown");
-  onHover = __name((e) => {
-    if (e instanceof WindowMouseEvent) {
-      this._hovered = e.type === WindowMouseEvent.OVER;
-      this._r71a1a3348c36b2(e);
+  onHover = __name((event) => {
+    if (event instanceof WindowMouseEvent) {
+      this._hovered = event.type === WindowMouseEvent.OVER;
+      this._r71a1a3348c36b2(event);
     }
   }, "onHover");
-  onWheel = __name((e) => {
+  onWheel = __name((event) => {
     if (
-      e instanceof WindowMouseEvent &&
+      event instanceof WindowMouseEvent &&
       this._r89c707ffd9ff84 === "body" &&
-      this._target.scrollWithWheel(e.delta, false)
+      this._target.scrollWithWheel(event.delta, false)
     ) {
-      e.preventWindowOperation();
+      event.preventWindowOperation();
     }
   }, "onWheel");
   _ra0ece57ad19ce6() {
@@ -217,21 +217,21 @@ var WiredUIEditableField = class {
   get _r3e8d41f9a28291() {
     if (!this._r91abebc10b2b33) return this._region.width;
     let inputField = this.inputField;
-    let t = inputField.parent.width - inputField.width + inputField.margins.left + inputField.margins.right + 4;
-    let r = Math.max(this._region.width, Math.ceil(inputField.textWidth) + t);
-    let a = this._parent.width - 8;
-    let s = this._target.tags.includes("_TITLE") ? this._parent.findChildByTag("close") : null;
-    if (s) {
+    let padding = inputField.parent.width - inputField.width + inputField.margins.left + inputField.margins.right + 4;
+    let desiredWidth = Math.max(this._region.width, Math.ceil(inputField.textWidth) + padding);
+    let maxRight = this._parent.width - 8;
+    let closeButton = this._target.tags.includes("_TITLE") ? this._parent.findChildByTag("close") : null;
+    if (closeButton) {
       let flashPoint = new FlashPoint();
       let flashPoint2 = new FlashPoint();
-      s.getGlobalPosition(flashPoint);
+      closeButton.getGlobalPosition(flashPoint);
       this._parent.getGlobalPosition(flashPoint2);
-      a = Math.min(a, flashPoint.x - flashPoint2.x - 6);
+      maxRight = Math.min(maxRight, flashPoint.x - flashPoint2.x - 6);
     }
-    return Math.min(r, a - this._region.x);
+    return Math.min(desiredWidth, maxRight - this._region.x);
   }
-  _ra4e4da3dce171d(e) {
-    return this._editing && this._input.window.windowIsChild(e);
+  _ra4e4da3dce171d(window) {
+    return this._editing && this._input.window.windowIsChild(window);
   }
   set editable(editable) {
     this._editable = editable;

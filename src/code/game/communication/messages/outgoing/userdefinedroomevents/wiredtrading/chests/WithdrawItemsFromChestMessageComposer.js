@@ -3,10 +3,10 @@ var WithdrawItemsFromChestMessageComposer = class {
     __name(this, "WithdrawItemsFromChestMessageComposer");
   }
   _data = [];
-  constructor(e, chestItemType, r) {
-    this._data.push(e);
+  constructor(chestId, chestItemType, amount) {
+    this._data.push(chestId);
     chestItemType.addToComposer(this._data);
-    this._data.push(r);
+    this._data.push(amount);
   }
   get disposed() {
     return false;

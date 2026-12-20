@@ -45,10 +45,10 @@ var initFederatedEvent = __esm(() => {
       }
       return this.path;
     }
-    initEvent(e, t, r) {
+    initEvent(type, bubbles, cancelable) {
       throw new Error("initEvent() is a legacy DOM API. It is not implemented in the Federated Events API.");
     }
-    initUIEvent(e, t, r, a, s) {
+    initUIEvent(type, bubbles, cancelable, view, detail) {
       throw new Error("initUIEvent() is a legacy DOM API. It is not implemented in the Federated Events API.");
     }
     preventDefault() {

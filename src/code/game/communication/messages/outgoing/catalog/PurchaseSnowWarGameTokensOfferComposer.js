@@ -3,8 +3,8 @@ var PurchaseSnowWarGameTokensOfferComposer = class {
     __name(this, "PurchaseSnowWarGameTokensOfferComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(offerId) {
+    this._data.push(offerId);
   }
   get disposed() {
     return this._data === null;

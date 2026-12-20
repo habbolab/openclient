@@ -29,8 +29,8 @@ var BadgesView = class BadgesView {
   get isVisible() {
     return this._view != null && this._view.parent != null && this._view.visible;
   }
-  isStandaloneBadgeRarity(e) {
-    return this._model?.isStandaloneBadgeRarity(e) ?? false;
+  isStandaloneBadgeRarity(badgeRarityId) {
+    return this._model?.isStandaloneBadgeRarity(badgeRarityId) ?? false;
   }
   dispose() {
     if (!this._disposed) {
@@ -50,12 +50,12 @@ var BadgesView = class BadgesView {
     }
     return this._view == null || this._view.disposed ? null : this._view;
   }
-  updateAll(e) {
+  updateAll(newSearchTerm) {
     if (!this._isInitialized || this._view == null || this._view.disposed) return;
     this._model?.forceSelection();
-    let t = e ?? this.getSearchTerm();
+    let searchTerm = newSearchTerm ?? this.getSearchTerm();
     this.updateFilterOptions();
-    this.updateListViews(t);
+    this.updateListViews(searchTerm);
     this.updateActionView();
   }
   updateActionView() {
@@ -89,7 +89,7 @@ var BadgesView = class BadgesView {
   init() {
     this._view = this._model?.controller.view?.getView(InventoryCategory.BADGES) ?? null;
     if (this._view == null) return;
-    this._view.procedure = (o, d) => this.windowEventProc(o, d);
+    this._view.procedure = (windowEvent, windowModel) => this.windowEventProc(windowEvent, windowModel);
     this._view.visible = false;
     let childByName = this._view.findChildByName("wearBadge_button");
     childByName?.addEventListener(WindowMouseEvent.CLICK, (event) => this.onWearBadgeClick(event));
@@ -99,38 +99,38 @@ var BadgesView = class BadgesView {
       this._grid = new BadgeGridView(this, childByName2, childByName3);
     }
     this._activeItems = this._view.findChildByName("active_items");
-    let a = this._view.findChildByName("filter");
-    let s = this._view.findChildByName("clear_filter_button");
-    if (a != null) {
-      a.caption = "";
+    let filterField = this._view.findChildByName("filter");
+    let clearFilterButton = this._view.findChildByName("clear_filter_button");
+    if (filterField != null) {
+      filterField.caption = "";
     }
-    if (s != null) {
-      s.visible = false;
+    if (clearFilterButton != null) {
+      clearFilterButton.visible = false;
     }
     this.updateFilterOptions();
     this._isInitialized = true;
     BadgesView.GRID_UPDATE_DELAY_MS;
     BadgesView.GRID_ITEMS_PER_UPDATE;
   }
-  updateListViews(e) {
+  updateListViews(searchTerm) {
     if (!this._isInitialized || this._view == null || this._view.disposed) return;
     this._activeItems?.removeGridItems();
-    this._grid?.setFilter(this._selectedBadgeTypeFilter, this._selectedBadgeRarityFilter, e);
+    this._grid?.setFilter(this._selectedBadgeTypeFilter, this._selectedBadgeRarityFilter, searchTerm);
     this._grid?.setItems(this._model?.getBadges(BadgesModel.BADGES_INACTIVE) ?? []);
     let badges = this._model?.getBadges(BadgesModel.BADGES_ACTIVE) ?? [];
     if (this._activeItems != null)
-      for (let r of badges) {
-        let window = r.window;
+      for (let badge of badges) {
+        let window = badge.window;
         if (window != null) {
           this._activeItems.addGridItem(window);
         }
       }
   }
-  setBadgeName(e) {
+  setBadgeName(name) {
     if (this._view == null || this._view.disposed) return;
     let childByName = this._view.findChildByName("badgeName");
     if (childByName != null) {
-      childByName.text = e ?? "";
+      childByName.text = name ?? "";
     }
   }
   clearSelectedBadgeDetails() {
@@ -158,57 +158,57 @@ var BadgesView = class BadgesView {
       BadgeLeaderboardUtil.shouldShowOwnerCount(badge.ownerCount),
     );
   }
-  setBadgeImageVisible(e) {
+  setBadgeImageVisible(visible) {
     let childByName = this._view?.findChildByName("badge_image");
     if (childByName != null) {
-      childByName.visible = e;
+      childByName.visible = visible;
     }
   }
-  setTextDetail(e, t, r, a = -1) {
+  setTextDetail(childName, text, visible, textColor = -1) {
     if (this._view == null || this._view.disposed) return;
-    let childByName = this._view.findChildByName(e);
+    let childByName = this._view.findChildByName(childName);
     if (childByName != null) {
-      childByName.visible = r;
+      childByName.visible = visible;
       childByName.text = "";
-      if (r) {
-        if (a >= 0) {
-          childByName.textColor = a;
+      if (visible) {
+        if (textColor >= 0) {
+          childByName.textColor = textColor;
         }
-        childByName.text = t ?? "";
+        childByName.text = text ?? "";
       }
     }
   }
-  setBadgeRarityDetail(e, t) {
+  setBadgeRarityDetail(badgeRarityId, visible) {
     if (this._view == null || this._view.disposed) return;
     let childByName = this._view.findChildByName("badgeRarityTag");
     let childByName2 = this._view.findChildByName("badgeRarityBorder");
     let childByName3 = this._view.findChildByName("badgeRarity");
     if (!(childByName == null || childByName2 == null || childByName3 == null)) {
-      childByName.visible = t;
-      childByName2.visible = t;
+      childByName.visible = visible;
+      childByName2.visible = visible;
       childByName2.text = "";
-      childByName3.visible = t;
+      childByName3.visible = visible;
       childByName3.text = "";
-      if (t) {
+      if (visible) {
         childByName3.textColor = 16777215;
         childByName3.text =
           this._model?.controller.localization?.getLocalizationWithParams(
             "badge.rarity.badge",
             "",
             "rarity",
-            this.getBadgeRarityText(e),
+            this.getBadgeRarityText(badgeRarityId),
           ) ?? "";
         childByName2.text = childByName3.text;
         childByName.color = BadgeRarity.getWhiteBackgroundTagColor(
-          e,
+          badgeRarityId,
           this._model?.isUncommonBadgeRarityEnabled() ?? false,
         );
       }
     }
   }
-  getBadgeRarityText(e) {
+  getBadgeRarityText(badgeRarityId) {
     let labelLocalizationKey = BadgeRarity.getLabelLocalizationKey(
-      e,
+      badgeRarityId,
       this._model?.isUncommonBadgeRarityEnabled() ?? false,
     );
     return (
@@ -219,14 +219,14 @@ var BadgesView = class BadgesView {
   updateFilterOptions() {
     let childByName = this._view?.findChildByName("filter.options");
     if (childByName == null) return;
-    let t = [
+    let labels = [
       this.getBadgeFilterLabel(BadgesView.FILTER_ALL),
       this.getBadgeFilterLabel(BadgesView.FILTER_NORMAL_BADGES),
       this.getBadgeFilterLabel(BadgesView.FILTER_ACHIEVEMENTS),
     ];
     this._ignoreBadgeFilterEvents = true;
     try {
-      childByName.populate(t);
+      childByName.populate(labels);
       childByName.selection = this._selectedBadgeTypeFilter;
     } finally {
       this._ignoreBadgeFilterEvents = false;
@@ -243,10 +243,10 @@ var BadgesView = class BadgesView {
     if (!this.isBadgeRarityFilterEnabled()) {
       this._selectedBadgeRarityFilter = BadgesView.RARITY_FILTER_ALL;
     }
-    let t = this._badgeRarityFilterIds.map((r) => this.getBadgeRarityFilterLabel(r));
+    let labels = this._badgeRarityFilterIds.map((rarityFilterId) => this.getBadgeRarityFilterLabel(rarityFilterId));
     this._ignoreBadgeRarityFilterEvents = true;
     try {
-      childByName.populate(t);
+      childByName.populate(labels);
       childByName.selection = Math.max(0, this._badgeRarityFilterIds.indexOf(this._selectedBadgeRarityFilter));
     } finally {
       this._ignoreBadgeRarityFilterEvents = false;
@@ -274,19 +274,19 @@ var BadgesView = class BadgesView {
       windowModel.name === "filter" &&
       this._view != null
     ) {
-      let r = windowEvent;
+      let keyEvent = windowEvent;
       let childByName = this._view.findChildByName("clear_filter_button");
       if (childByName != null) {
         childByName.visible = windowModel.caption.length > 0;
       }
-      if (r.keyCode === 27) {
+      if (keyEvent.keyCode === 27) {
         windowModel.caption = "";
         if (childByName != null) {
           childByName.visible = false;
         }
         this.updateAll(null);
       } else {
-        if (r.keyCode === 13) {
+        if (keyEvent.keyCode === 13) {
           this.updateAll(windowModel.caption);
         }
       }
@@ -320,16 +320,16 @@ var BadgesView = class BadgesView {
       this._model?.toggleBadgeWearing(selectedBadge.badgeId);
     }
   }
-  getSelectedBadgeFilter(e) {
-    if (e == null) return BadgesView.FILTER_ALL;
-    let t = e.selection;
-    if (t < BadgesView.FILTER_ALL || t > BadgesView.FILTER_ACHIEVEMENTS) {
-      t = BadgesView.FILTER_ALL;
+  getSelectedBadgeFilter(filterWindow) {
+    if (filterWindow == null) return BadgesView.FILTER_ALL;
+    let selection = filterWindow.selection;
+    if (selection < BadgesView.FILTER_ALL || selection > BadgesView.FILTER_ACHIEVEMENTS) {
+      selection = BadgesView.FILTER_ALL;
     }
-    return t;
+    return selection;
   }
-  getBadgeFilterLabel(e) {
-    switch (e) {
+  getBadgeFilterLabel(filter) {
+    switch (filter) {
       case BadgesView.FILTER_ALL:
         return this._model?.controller.localization?.getLocalization("inventory.badges.filter.all") ?? "";
       case BadgesView.FILTER_NORMAL_BADGES:
@@ -348,23 +348,26 @@ var BadgesView = class BadgesView {
     availableRareBadgeRarityIds.unshift(BadgesView.RARITY_FILTER_ALL);
     return availableRareBadgeRarityIds;
   }
-  getSelectedBadgeRarityFilter(e) {
-    if (e == null || this._badgeRarityFilterIds.length === 0) return BadgesView.RARITY_FILTER_ALL;
-    let t = e.selection;
-    if (t < 0 || t >= this._badgeRarityFilterIds.length) {
-      t = 0;
+  getSelectedBadgeRarityFilter(filterWindow) {
+    if (filterWindow == null || this._badgeRarityFilterIds.length === 0) return BadgesView.RARITY_FILTER_ALL;
+    let selection = filterWindow.selection;
+    if (selection < 0 || selection >= this._badgeRarityFilterIds.length) {
+      selection = 0;
     }
-    return this._badgeRarityFilterIds[t] ?? BadgesView.RARITY_FILTER_ALL;
+    return this._badgeRarityFilterIds[selection] ?? BadgesView.RARITY_FILTER_ALL;
   }
   isBadgeRarityFilterEnabled() {
     return this._badgeRarityFilterIds.length > 2;
   }
-  getBadgeRarityFilterLabel(e) {
-    if (e === BadgesView.RARITY_FILTER_ALL)
+  getBadgeRarityFilterLabel(rarityFilterId) {
+    if (rarityFilterId === BadgesView.RARITY_FILTER_ALL)
       return this._model?.controller.localization?.getLocalization("inventory.badges.filter.rarity.all") ?? "";
-    if (e === BadgesView.RARITY_FILTER_COMMON)
+    if (rarityFilterId === BadgesView.RARITY_FILTER_COMMON)
       return this._model?.controller.localization?.getLocalization("inventory.badges.filter.rarity.common") ?? "";
-    let localizationKey = BadgeRarity.getLocalizationKey(e, this._model?.isUncommonBadgeRarityEnabled() ?? false);
+    let localizationKey = BadgeRarity.getLocalizationKey(
+      rarityFilterId,
+      this._model?.isUncommonBadgeRarityEnabled() ?? false,
+    );
     return localizationKey.length > 0
       ? (this._model?.controller.localization?.getLocalization(localizationKey, localizationKey) ?? localizationKey)
       : "";

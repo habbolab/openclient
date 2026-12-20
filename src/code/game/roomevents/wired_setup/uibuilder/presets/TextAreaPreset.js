@@ -10,10 +10,10 @@ var TextAreaPreset = class extends WiredUIPreset {
   _fieldMargin = 0;
   _cachedText = null;
   _changeListeners = [];
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(param, t = null) {
+  setupPreset(param, inputTextFilter = null) {
     this._container = this._presetManager.createLayout("growing_container_view");
     this._anchorWindow = this._presetWiredStyle.createTextInputView();
     this._textField = this._anchorWindow.findChildByName("field");
@@ -22,7 +22,7 @@ var TextAreaPreset = class extends WiredUIPreset {
     if (param.maxCharacters > 0) {
       this._textField.maxChars = param.maxCharacters;
     }
-    this._textField.inputTextFilter = t;
+    this._textField.inputTextFilter = inputTextFilter;
     this._textField.text = this.sanitizeText(this._param.initialText);
     this._textField.multiline = true;
     this._textField.wordWrap = param.wordwrap;
@@ -52,7 +52,7 @@ var TextAreaPreset = class extends WiredUIPreset {
     this._textField.addEventListener(WindowEvent.WINDOW_EVENT_CHANGE, this.textHasChanged);
     this.textHasChanged();
   }
-  textHasChanged = __name((...e) => {
+  textHasChanged = __name((...args) => {
     if (this._placeholder != null) {
       this._placeholder.visible = this._textField.length === 0;
     }
@@ -60,7 +60,7 @@ var TextAreaPreset = class extends WiredUIPreset {
     let text = this.text;
     if (text !== this._cachedText) {
       this._cachedText = text;
-      for (let r of this._changeListeners) r(text);
+      for (let listener of this._changeListeners) listener(text);
     }
   }, "textHasChanged");
   get text() {
@@ -76,16 +76,16 @@ var TextAreaPreset = class extends WiredUIPreset {
 `,
       );
   }
-  set text(e) {
-    this._textField.text = this.sanitizeText(e).replace(/\n/g, "\r");
+  set text(text) {
+    this._textField.text = this.sanitizeText(text).replace(/\n/g, "\r");
     this.textHasChanged();
   }
   reset() {
     this._textField.text = "";
     this.textHasChanged();
   }
-  set selectable(e) {
-    this._textField.selectable = !!e;
+  set selectable(selectable) {
+    this._textField.selectable = !!selectable;
   }
   addChangeListener(callback) {
     if (!this._changeListeners.includes(callback)) {
@@ -107,98 +107,100 @@ var TextAreaPreset = class extends WiredUIPreset {
   focus() {
     return this._textField.focus();
   }
-  insertText(e) {
-    let t = this.filterText(e);
-    if (t.length === 0 && e.length > 0) return false;
+  insertText(textToInsert) {
+    let filteredText = this.filterText(textToInsert);
+    if (filteredText.length === 0 && textToInsert.length > 0) return false;
     let text = this._textField.text;
     let selectionBeginIndex = this._textField.selectionBeginIndex;
     let selectionEndIndex = this._textField.selectionEndIndex;
     if (
       (this._param.maxCharacters > 0 &&
-        text.length - (selectionEndIndex - selectionBeginIndex) + t.length > this._param.maxCharacters) ||
-      !this.trySetText(text.substring(0, selectionBeginIndex) + t + text.substring(selectionEndIndex))
+        text.length - (selectionEndIndex - selectionBeginIndex) + filteredText.length > this._param.maxCharacters) ||
+      !this.trySetText(text.substring(0, selectionBeginIndex) + filteredText + text.substring(selectionEndIndex))
     )
       return false;
-    let o = selectionBeginIndex + t.length;
-    this._textField.setSelection(o, o);
+    let caretIndex = selectionBeginIndex + filteredText.length;
+    this._textField.setSelection(caretIndex, caretIndex);
     this._textField.focus();
     return true;
   }
-  wrapSelection(e, t) {
+  wrapSelection(prefix, suffix) {
     let text = this._textField.text;
     let selectionBeginIndex = this._textField.selectionBeginIndex;
     let selectionEndIndex = this._textField.selectionEndIndex;
     if (
-      selectionBeginIndex >= e.length &&
-      selectionEndIndex + t.length <= text.length &&
-      text.substring(selectionBeginIndex - e.length, selectionBeginIndex) === e &&
-      text.substring(selectionEndIndex, selectionEndIndex + t.length) === t
+      selectionBeginIndex >= prefix.length &&
+      selectionEndIndex + suffix.length <= text.length &&
+      text.substring(selectionBeginIndex - prefix.length, selectionBeginIndex) === prefix &&
+      text.substring(selectionEndIndex, selectionEndIndex + suffix.length) === suffix
     ) {
       if (
         !this.trySetText(
-          text.substring(0, selectionBeginIndex - e.length) +
+          text.substring(0, selectionBeginIndex - prefix.length) +
             text.substring(selectionBeginIndex, selectionEndIndex) +
-            text.substring(selectionEndIndex + t.length),
+            text.substring(selectionEndIndex + suffix.length),
         )
       )
         return false;
-      let d = selectionBeginIndex - e.length;
-      this._textField.setSelection(d, d + selectionEndIndex - selectionBeginIndex);
+      let start = selectionBeginIndex - prefix.length;
+      this._textField.setSelection(start, start + selectionEndIndex - selectionBeginIndex);
       this._textField.focus();
       return true;
     }
     if (
-      (this._param.maxCharacters > 0 && text.length + e.length + t.length > this._param.maxCharacters) ||
+      (this._param.maxCharacters > 0 && text.length + prefix.length + suffix.length > this._param.maxCharacters) ||
       !this.trySetText(
         text.substring(0, selectionBeginIndex) +
-          e +
+          prefix +
           text.substring(selectionBeginIndex, selectionEndIndex) +
-          t +
+          suffix +
           text.substring(selectionEndIndex),
       )
     )
       return false;
-    let o = selectionBeginIndex + e.length;
-    this._textField.setSelection(o, o + selectionEndIndex - selectionBeginIndex);
+    let start = selectionBeginIndex + prefix.length;
+    this._textField.setSelection(start, start + selectionEndIndex - selectionBeginIndex);
     this._textField.focus();
     return true;
   }
-  sanitizeText(e) {
-    if (this._textField.inputTextFilter == null) return e;
-    let t = this.filterText(e);
+  sanitizeText(text) {
+    if (this._textField.inputTextFilter == null) return text;
+    let filteredText = this.filterText(text);
     let maxCharacters = this._param.maxCharacters;
-    return maxCharacters > 0 && t.length > maxCharacters ? this.filterText(t.slice(0, maxCharacters)) : t;
+    return maxCharacters > 0 && filteredText.length > maxCharacters
+      ? this.filterText(filteredText.slice(0, maxCharacters))
+      : filteredText;
   }
-  trySetText(e) {
-    return this.filterText(e) !== e ? false : ((this._textField.text = e), this.textHasChanged(), true);
+  trySetText(text) {
+    return this.filterText(text) !== text ? false : ((this._textField.text = text), this.textHasChanged(), true);
   }
-  filterText(e) {
-    return this._textField.inputTextFilter?.(e) ?? e;
+  filterText(text) {
+    return this._textField.inputTextFilter?.(text) ?? text;
   }
   shouldShowWarn() {
     let maxCharacters = this._param.maxCharacters;
     if (maxCharacters <= 10) return false;
-    let t = Math.min(30, Math.max(6, Math.trunc(maxCharacters / 5)));
-    return this._textField.text.length > maxCharacters - t;
+    let warnMargin = Math.min(30, Math.max(6, Math.trunc(maxCharacters / 5)));
+    return this._textField.text.length > maxCharacters - warnMargin;
   }
   updateWarn() {
     let charLimitWarnArea = this.charLimitWarnArea;
     if (charLimitWarnArea == null) return;
-    let t = this.shouldShowWarn();
-    charLimitWarnArea.visible = t;
-    if (t) {
+    let show = this.shouldShowWarn();
+    charLimitWarnArea.visible = show;
+    if (show) {
       let limitText = this.limitText;
       if (limitText != null) {
         limitText.text = `${this._textField.text.length}/${this._param.maxCharacters}`;
       }
     }
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    let t = this._param.width >= 0 ? this._param.width + this._fieldMargin : e;
-    this._anchorWindow.width = t;
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    let anchorWidth = this._param.width >= 0 ? this._param.width + this._fieldMargin : width;
+    this._anchorWindow.width = anchorWidth;
     if (this._placeholder != null) {
-      this._placeholder.resizeToWidth(t - this._fieldMargin);
+      this._placeholder.resizeToWidth(anchorWidth - this._fieldMargin);
     }
   }
   get window() {

@@ -1,30 +1,30 @@
-function extractInputs(i, e) {
-  let t;
-  let r = /@in\s+([^;]+);/g;
-  for (; (t = r.exec(i)) !== null;) e.push(t[1]);
+function extractInputs(source, inputs) {
+  let match;
+  let inputRegex = /@in\s+([^;]+);/g;
+  for (; (match = inputRegex.exec(source)) !== null;) inputs.push(match[1]);
 }
-function compileInputs(i, e, t = false) {
-  let r = [];
-  extractInputs(e, r);
-  i.forEach((d) => {
-    if (d.header) {
-      extractInputs(d.header, r);
+function compileInputs(fragments, template, sortInputs = false) {
+  let inputs = [];
+  extractInputs(template, inputs);
+  fragments.forEach((fragment) => {
+    if (fragment.header) {
+      extractInputs(fragment.header, inputs);
     }
   });
-  let a = r;
-  if (t) {
-    a.sort();
+  let sortedInputs = inputs;
+  if (sortInputs) {
+    sortedInputs.sort();
   }
-  let s = a.map((d, c) => `       @location(${c}) ${d},`).join(`
+  let inputDeclarations = sortedInputs.map((input, index) => `       @location(${index}) ${input},`).join(`
 `);
-  let o = e.replace(/@in\s+[^;]+;\s*/g, "");
-  o = o.replace(
+  let result = template.replace(/@in\s+[^;]+;\s*/g, "");
+  result = result.replace(
     "{{in}}",
     `
-${s}
+${inputDeclarations}
 `,
   );
-  return o;
+  return result;
 }
 var initExtractInputs = __esm(() => {
   "use strict";

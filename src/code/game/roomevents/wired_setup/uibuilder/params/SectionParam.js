@@ -43,8 +43,8 @@ var SectionParam = class SectionParam {
   get titleTextColor() {
     return this._titleTextColor;
   }
-  set titleTextColor(e) {
-    this._titleTextColor = e >>> 0;
+  set titleTextColor(color) {
+    this._titleTextColor = color >>> 0;
   }
   set headerOptionLeft(headerOptionLeft) {
     this._headerOptionLeft = headerOptionLeft;

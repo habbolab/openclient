@@ -6,7 +6,7 @@ var HabboHelpTutorialEvent = class extends FlashEvent {
   static DONE_AVATAR_EDITOR_CLOSING = "HHTE_DONE_AVATAR_EDITOR_CLOSING";
   static DONE_AVATAR_EDITOR_OPENING = "HHTE_DONE_AVATAR_EDITOR_OPENING";
   static LIGHT_CLOTHES_ICON = "HHTPNUFWE_LIGHT_CLOTHES_ICON";
-  constructor(...e) {
-    super(...e);
+  constructor(...args) {
+    super(...args);
   }
 };

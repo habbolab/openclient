@@ -8,8 +8,8 @@ var StuffTypeMatches = class extends DefaultConditionType {
   get negativeCode() {
     return ConditionCodes.NOT_STUFF_TYPE_MATCHES;
   }
-  furniSelectionTitle(e) {
-    return `wiredfurni.params.sources.furni.title.match.${e}`;
+  furniSelectionTitle(selectionIndex) {
+    return `wiredfurni.params.sources.furni.title.match.${selectionIndex}`;
   }
   advancedAlwaysVisible() {
     return true;

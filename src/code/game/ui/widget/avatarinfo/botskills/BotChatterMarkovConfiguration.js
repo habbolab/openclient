@@ -15,25 +15,25 @@ var BotChatterMarkovConfiguration = class BotChatterMarkovConfiguration extends 
     this.close();
     super.dispose();
   }
-  open(e, t = null) {
-    super.open(e, t);
+  open(botId, position = null) {
+    super.open(botId, position);
     if (this._window != null) {
       this._window.procedure = this.procedure;
     }
   }
-  parseConfiguration(e) {
-    let t = e.indexOf(";#;") === -1 ? e.split(";") : e.split(";#;");
-    if (t.length === 3 && this._window != null) {
-      this.text = t[0] ?? "";
-      this.autoChat = String(t[1]).toLowerCase() === "true" || t[1] === "1";
-      this.chatDelay = Number.parseInt(t[2] ?? "0", 10) || 0;
+  parseConfiguration(configuration) {
+    let parts = configuration.indexOf(";#;") === -1 ? configuration.split(";") : configuration.split(";#;");
+    if (parts.length === 3 && this._window != null) {
+      this.text = parts[0] ?? "";
+      this.autoChat = String(parts[1]).toLowerCase() === "true" || parts[1] === "1";
+      this.chatDelay = Number.parseInt(parts[2] ?? "0", 10) || 0;
       this.markovEnabled = false;
     } else {
-      if (t.length === 4 && this._window != null) {
-        this.text = t[0] ?? "";
-        this.autoChat = String(t[1]).toLowerCase() === "true" || t[1] === "1";
-        this.chatDelay = Number.parseInt(t[2] ?? "0", 10) || 0;
-        this.markovEnabled = String(t[3]).toLowerCase() === "true" || t[3] === "1";
+      if (parts.length === 4 && this._window != null) {
+        this.text = parts[0] ?? "";
+        this.autoChat = String(parts[1]).toLowerCase() === "true" || parts[1] === "1";
+        this.chatDelay = Number.parseInt(parts[2] ?? "0", 10) || 0;
+        this.markovEnabled = String(parts[3]).toLowerCase() === "true" || parts[3] === "1";
       }
     }
   }
@@ -43,55 +43,55 @@ var BotChatterMarkovConfiguration = class BotChatterMarkovConfiguration extends 
     this._window?.findChildByName("markov_checkbox")?.deactivate();
     this._window?.findChildByName("chat_delay_text")?.deactivate();
   }
-  set text(e) {
+  set text(text) {
     let childByName = this._window?.findChildByName("chat_text");
     if (childByName != null) {
-      childByName.text = e;
+      childByName.text = text;
       childByName.activate();
     }
   }
   get text() {
     return this._window?.findChildByName("chat_text")?.text ?? "";
   }
-  set autoChat(e) {
+  set autoChat(autoChat) {
     let childByName = this._window?.findChildByName("auto_chat_checkbox");
     if (childByName != null) {
-      childByName.isSelected = e;
+      childByName.isSelected = autoChat;
       childByName.activate();
     }
   }
   get autoChat() {
     return this._window?.findChildByName("auto_chat_checkbox")?.isSelected ?? false;
   }
-  set markovEnabled(e) {
+  set markovEnabled(markovEnabled) {
     let childByName = this._window?.findChildByName("markov_checkbox");
     if (childByName != null) {
-      childByName.isSelected = e;
+      childByName.isSelected = markovEnabled;
       childByName.activate();
     }
   }
   get markovEnabled() {
     return this._window?.findChildByName("markov_checkbox")?.isSelected ?? false;
   }
-  set chatDelay(e) {
+  set chatDelay(chatDelay) {
     let childByName = this._window?.findChildByName("chat_delay_text");
     if (childByName != null) {
-      childByName.text = e.toString();
+      childByName.text = chatDelay.toString();
       childByName.activate();
     }
   }
   get chatDelay() {
     return Number.parseInt(this._window?.findChildByName("chat_delay_text")?.text ?? "0", 10) || 0;
   }
-  static sanitizeBotChatString(e) {
-    return e.replace(/;#;/g, " ");
+  static sanitizeBotChatString(text) {
+    return text.replace(/;#;/g, " ");
   }
   get botCommandString() {
     return `${BotChatterMarkovConfiguration.sanitizeBotChatString(this.text)};#;${this.autoChat};#;${this.chatDelay};#;${this.markovEnabled}`;
   }
-  procedure = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK)
-      switch (t.name) {
+  procedure = __name((windowEvent, windowModel) => {
+    if (windowEvent.type === WindowMouseEvent.CLICK)
+      switch (windowModel.name) {
         case "save_button":
           this._widget?.handler?.container?.connection?.send(
             new CommandBotComposer(this._botId, BotSkillsEnum.CHATTER_MARKOV, this.botCommandString),

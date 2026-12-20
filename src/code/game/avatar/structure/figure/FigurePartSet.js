@@ -12,43 +12,43 @@ var FigurePartSet = class {
   _hiddenLayers;
   _isPreSelectable;
   _isSellable;
-  constructor(e, type) {
+  constructor(xml, type) {
     this._type = type;
-    this._id = getXmlIntAttribute(e, "id");
-    this._gender = getXmlAttribute(e, "gender");
-    this._clubLevel = getXmlIntAttribute(e, "club");
-    this._isColorable = getXmlIntAttribute(e, "colorable") !== 0;
-    this._isSelectable = getXmlIntAttribute(e, "selectable") !== 0;
-    this._isPreSelectable = getXmlIntAttribute(e, "preselectable") !== 0;
-    this._isSellable = getXmlIntAttribute(e, "sellable") !== 0;
+    this._id = getXmlIntAttribute(xml, "id");
+    this._gender = getXmlAttribute(xml, "gender");
+    this._clubLevel = getXmlIntAttribute(xml, "club");
+    this._isColorable = getXmlIntAttribute(xml, "colorable") !== 0;
+    this._isSelectable = getXmlIntAttribute(xml, "selectable") !== 0;
+    this._isPreSelectable = getXmlIntAttribute(xml, "preselectable") !== 0;
+    this._isSellable = getXmlIntAttribute(xml, "sellable") !== 0;
     this._parts = [];
     this._hiddenLayers = [];
-    for (let a of getXmlChildren(e, "part")) {
+    for (let a of getXmlChildren(xml, "part")) {
       let figurePart = new FigurePart(a);
-      let o = this.indexOfPartType(figurePart);
-      if (o !== -1) {
-        this._parts.splice(o, 0, figurePart);
+      let insertIndex = this.indexOfPartType(figurePart);
+      if (insertIndex !== -1) {
+        this._parts.splice(insertIndex, 0, figurePart);
       } else {
         this._parts.push(figurePart);
       }
     }
-    let r = getXmlChildren(e, "hiddenlayers")[0];
-    for (let a of getXmlChildren(r, "layer")) this._hiddenLayers.push(getXmlAttribute(a, "parttype"));
+    let hiddenLayersXml = getXmlChildren(xml, "hiddenlayers")[0];
+    for (let a of getXmlChildren(hiddenLayersXml, "layer")) this._hiddenLayers.push(getXmlAttribute(a, "parttype"));
   }
   dispose() {
-    for (let e of this._parts) e.dispose();
+    for (let part of this._parts) part.dispose();
     this._parts = [];
     this._hiddenLayers = [];
   }
   indexOfPartType(figurePart) {
     for (let i = 0; i < this._parts.length; i++) {
-      let r = this._parts[i];
-      if (r.type === figurePart.type && r.index < figurePart.index) return i;
+      let part = this._parts[i];
+      if (part.type === figurePart.type && part.index < figurePart.index) return i;
     }
     return -1;
   }
-  getPart(e, t) {
-    for (let r of this._parts) if (r.type === e && r.id === t) return r;
+  getPart(type, id) {
+    for (let part of this._parts) if (part.type === type && part.id === id) return part;
     return null;
   }
   get type() {

@@ -3,9 +3,9 @@ var TraxSamplePlaybackManager = class TraxSamplePlaybackManager {
     this._soundManager = soundManager;
     this._roomEngine = roomEngine;
     this._connection = connection;
-    this._r46a438c0f5069b = new PlaySoundSampleMessageEvent((a) => {
-      if (!(a instanceof PlaySoundSampleMessageEvent)) return;
-      let parser = a.getParser();
+    this._r46a438c0f5069b = new PlaySoundSampleMessageEvent((event) => {
+      if (!(event instanceof PlaySoundSampleMessageEvent)) return;
+      let parser = event.getParser();
       if (parser != null) {
         this.playSample(parser.sampleId, parser.roomId);
       }
@@ -27,78 +27,83 @@ var TraxSamplePlaybackManager = class TraxSamplePlaybackManager {
   get disposed() {
     return this._disposed;
   }
-  playSample(e, t = -1) {
-    e |= 0;
+  playSample(sampleId, roomId = -1) {
+    sampleId |= 0;
     if (
       this._disposed ||
-      !TraxSamplePacks._r0e11451aa00df4(e) ||
-      (t !== -1 && t !== this._roomEngine.activeRoomId) ||
-      !this._r5bab266e3acec0(e)
+      !TraxSamplePacks._r0e11451aa00df4(sampleId) ||
+      (roomId !== -1 && roomId !== this._roomEngine.activeRoomId) ||
+      !this._r5bab266e3acec0(sampleId)
     )
       return null;
-    let traxSampleSound = new TraxSampleSound(e, t, this._volume);
+    let traxSampleSound = new TraxSampleSound(sampleId, roomId, this._volume);
     this._ra1303c94968c7e.push(traxSampleSound);
-    let value = this._samplesById.getValue(e);
+    let value = this._samplesById.getValue(sampleId);
     if (value != null) traxSampleSound.start(value);
-    else if (!this._loading.hasKey(e)) {
+    else if (!this._loading.hasKey(sampleId)) {
       let sound = new Sound();
-      this._loading.add(e, sound);
+      this._loading.add(sampleId, sound);
       sound.addEventListener(FlashEvent.COMPLETE, this._rc2dfed5bedf674);
       sound.addEventListener(IOErrorEvent.IO_ERROR, this._r329df937987607);
       sound.addEventListener(SecurityErrorEvent.SECURITY_ERROR, this._r329df937987607);
-      let o =
+      let url =
         this._soundManager.getProperty("flash.dynamic.download.url") +
         this._soundManager.getProperty("flash.dynamic.download.samples.template");
       try {
-        sound.load(new URLRequest(o.replace(/%typeid%/, String(e))));
+        sound.load(new URLRequest(url.replace(/%typeid%/, String(sampleId))));
       } catch {
         this._rd139be5c3501b2(sound, false);
       }
     }
     return traxSampleSound;
   }
-  _r5bab266e3acec0(e) {
-    let t = getTimer() | 0;
-    let r = 0;
-    for (let a of this._ra1303c94968c7e)
+  _r5bab266e3acec0(sampleId) {
+    let now = getTimer() | 0;
+    let activeCount = 0;
+    for (let sampleSound of this._ra1303c94968c7e)
       if (
-        !(!a.ready || a.finished) &&
-        ((a.sampleId === e && (t - a._r13709688675602) >>> 0 <= TraxSamplePlaybackManager._rc78cb1796be704) ||
-          ++r >= TraxSamplePlaybackManager._r469331dba1ca96)
+        !(!sampleSound.ready || sampleSound.finished) &&
+        ((sampleSound.sampleId === sampleId &&
+          (now - sampleSound._r13709688675602) >>> 0 <= TraxSamplePlaybackManager._rc78cb1796be704) ||
+          ++activeCount >= TraxSamplePlaybackManager._r469331dba1ca96)
       )
         return false;
     return true;
   }
-  _rc2dfed5bedf674 = __name((e) => {
-    if (e.target instanceof Sound) {
-      this._rd139be5c3501b2(e.target, true);
+  _rc2dfed5bedf674 = __name((event) => {
+    if (event.target instanceof Sound) {
+      this._rd139be5c3501b2(event.target, true);
     }
   }, "_rc2dfed5bedf674");
-  _r329df937987607 = __name((e) => {
-    if (e.target instanceof Sound) {
-      this._rd139be5c3501b2(e.target, false);
+  _r329df937987607 = __name((event) => {
+    if (event.target instanceof Sound) {
+      this._rd139be5c3501b2(event.target, false);
     }
   }, "_r329df937987607");
-  detach(e) {
-    e.removeEventListener(FlashEvent.COMPLETE, this._rc2dfed5bedf674);
-    e.removeEventListener(IOErrorEvent.IO_ERROR, this._r329df937987607);
-    e.removeEventListener(SecurityErrorEvent.SECURITY_ERROR, this._r329df937987607);
+  detach(sound) {
+    sound.removeEventListener(FlashEvent.COMPLETE, this._rc2dfed5bedf674);
+    sound.removeEventListener(IOErrorEvent.IO_ERROR, this._r329df937987607);
+    sound.removeEventListener(SecurityErrorEvent.SECURITY_ERROR, this._r329df937987607);
   }
-  _rd139be5c3501b2(e, t) {
-    let index = this._loading.getValues().indexOf(e);
+  _rd139be5c3501b2(sound, loaded) {
+    let index = this._loading.getValues().indexOf(sound);
     if (index === -1) return;
     let key = this._loading.getKey(index);
-    this.detach(e);
+    this.detach(sound);
     this._loading.remove(key);
-    if (t) {
-      this._samplesById.add(key, e);
+    if (loaded) {
+      this._samplesById.add(key, sound);
     }
-    for (let s of this._ra1303c94968c7e)
-      if (s.sampleId === key && !s.finished && !s.ready) {
-        if (t && (s.roomId === -1 || s.roomId === this._roomEngine.activeRoomId) && this._r5bab266e3acec0(key)) {
-          s.start(e);
+    for (let sampleSound of this._ra1303c94968c7e)
+      if (sampleSound.sampleId === key && !sampleSound.finished && !sampleSound.ready) {
+        if (
+          loaded &&
+          (sampleSound.roomId === -1 || sampleSound.roomId === this._roomEngine.activeRoomId) &&
+          this._r5bab266e3acec0(key)
+        ) {
+          sampleSound.start(sound);
         } else {
-          s.stop();
+          sampleSound.stop();
         }
       }
   }
@@ -108,20 +113,20 @@ var TraxSamplePlaybackManager = class TraxSamplePlaybackManager {
   }
   update() {
     for (let i = this._ra1303c94968c7e.length - 1; i >= 0; i--) {
-      let t = this._ra1303c94968c7e[i];
-      if (t.roomId !== -1 && t.roomId !== this._roomEngine.activeRoomId) {
-        t.stop();
+      let sampleSound = this._ra1303c94968c7e[i];
+      if (sampleSound.roomId !== -1 && sampleSound.roomId !== this._roomEngine.activeRoomId) {
+        sampleSound.stop();
       }
-      if (t.finished) {
+      if (sampleSound.finished) {
         this._ra1303c94968c7e.splice(i, 1);
       }
     }
   }
-  onRoomDisposed = __name((e) => {
-    if (e instanceof RoomEngineEvent) {
-      for (let t of this._ra1303c94968c7e)
-        if (t.roomId === e.roomId) {
-          t.stop();
+  onRoomDisposed = __name((event) => {
+    if (event instanceof RoomEngineEvent) {
+      for (let sampleSound of this._ra1303c94968c7e)
+        if (sampleSound.roomId === event.roomId) {
+          sampleSound.stop();
         }
       this.update();
     }

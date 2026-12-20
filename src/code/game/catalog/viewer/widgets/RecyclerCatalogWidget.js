@@ -42,11 +42,11 @@ var RecyclerCatalogWidget = class extends CatalogWidget {
       : (this.recycler.init(this), true);
   }
   updateUI() {
-    let e = this.window;
-    for (; e != null;) {
-      e.procedure = this.onMainContainerEvent;
-      e.mouseThreshold = 0;
-      e = e.parent;
+    let currentWindow = this.window;
+    for (; currentWindow != null;) {
+      currentWindow.procedure = this.onMainContainerEvent;
+      currentWindow.mouseThreshold = 0;
+      currentWindow = currentWindow.parent;
     }
     let childByName = this.window?.parent?.findChildByName(PageLocalization.HEADER_DESCRIPTION);
     if (childByName != null) {
@@ -83,33 +83,38 @@ var RecyclerCatalogWidget = class extends CatalogWidget {
     if (this.disposed || this.window == null || this.recycler == null) return;
     let childByName = this.window.findChildByName("recycler_recycle");
     if (childByName == null) return;
-    let t = this.recycler.secondsToWait();
-    if (t > 0) {
+    let secondsToWait = this.recycler.secondsToWait();
+    if (secondsToWait > 0) {
       childByName.caption =
-        this.catalog?.localization?.getLocalizationWithParams("catalog.recycler.button.wait", "", "s", String(t)) ?? "";
+        this.catalog?.localization?.getLocalizationWithParams(
+          "catalog.recycler.button.wait",
+          "",
+          "s",
+          String(secondsToWait),
+        ) ?? "";
     } else {
       childByName.caption = "${catalog.recycler.button.recycle}";
     }
-    if (this.recycler.isReadyToRecycle() && !(this._engineAnimator?.isBusy() ?? false) && t <= 0) {
+    if (this.recycler.isReadyToRecycle() && !(this._engineAnimator?.isBusy() ?? false) && secondsToWait <= 0) {
       childByName.enable();
     } else {
       childByName.disable();
     }
-    if (this._waitTimer == null && t > 0) {
+    if (this._waitTimer == null && secondsToWait > 0) {
       this.startTimer();
     }
   }
-  imageReady(e, bitmapData) {
-    let r = this._awaitingImages.get(e);
-    if (r == null) return;
-    this._awaitingImages.delete(e);
-    let childByName = this.window?.findChildByName(`slot_img_${r + 1}`);
+  imageReady(imageId, bitmapData) {
+    let slotIndex = this._awaitingImages.get(imageId);
+    if (slotIndex == null) return;
+    this._awaitingImages.delete(imageId);
+    let childByName = this.window?.findChildByName(`slot_img_${slotIndex + 1}`);
     if (childByName != null) {
       this.updateImage(bitmapData, childByName);
     }
   }
-  imageFailed(e) {
-    this._awaitingImages.delete(e);
+  imageFailed(imageId) {
+    this._awaitingImages.delete(imageId);
   }
   renderSlotGraphics() {
     let assetBitmapData = this.getAssetBitmapData("ctlg_recycler_slot_bg");
@@ -192,24 +197,24 @@ var RecyclerCatalogWidget = class extends CatalogWidget {
       this._waitTimer = null;
     }
   }
-  onTimerTick = __name((e) => {
+  onTimerTick = __name((event) => {
     this.updateRecycleButton();
     if ((this.recycler?.secondsToWait() ?? 0) <= 0) {
       this.stopTimer();
     }
   }, "onTimerTick");
-  onPatFrank = __name((e) => {
+  onPatFrank = __name((event) => {
     FrankRecyclerEmotion.createFromTemplate(this.emoji2BitmapTemplate).start(this.disabledBorder);
   }, "onPatFrank");
-  onMainContainerEvent = __name((e, t) => {
+  onMainContainerEvent = __name((event, target) => {
     if (this.page?.viewer == null) return;
     let roomEngine = this.page.viewer.roomEngine;
     if (roomEngine == null) return;
     let selectedObjectData = roomEngine.getSelectedObjectData(roomEngine.activeRoomId);
-    switch (e.type) {
+    switch (event.type) {
       case WindowMouseEvent.OUT:
       case WindowMouseEvent.MOVE:
-        this._objectMover?.onMainContainerEvent(e, t, selectedObjectData);
+        this._objectMover?.onMainContainerEvent(event, target, selectedObjectData);
         break;
       case WindowMouseEvent.OVER:
         if (this._objectMover == null) {
@@ -225,14 +230,14 @@ var RecyclerCatalogWidget = class extends CatalogWidget {
       roomEngine.setObjectMoverIconSpriteVisible(false);
     }
   }, "onMainContainerEvent");
-  onSlotMouseEvent = __name((e, t) => {
+  onSlotMouseEvent = __name((event, target) => {
     let roomEngine = this.page?.viewer.roomEngine;
     let recycler = this.recycler;
     if (roomEngine == null || recycler == null) return;
     let selectedObjectData = roomEngine.getSelectedObjectData(roomEngine.activeRoomId);
-    let window = e.window;
-    if (e.type === WindowMouseEvent.UP && window != null && window.name.indexOf("slot_") === 0) {
-      let d = Number(window.name.charAt(window.name.length - 1)) - 1;
+    let window = event.window;
+    if (event.type === WindowMouseEvent.UP && window != null && window.name.indexOf("slot_") === 0) {
+      let slotIndex = Number(window.name.charAt(window.name.length - 1)) - 1;
       if (selectedObjectData != null) {
         if (selectedObjectData.operation !== RoomObjectOperationEnum.OBJECT_PLACE) {
           this.catalog?.windowManager.alert(
@@ -244,22 +249,22 @@ var RecyclerCatalogWidget = class extends CatalogWidget {
           return;
         }
         recycler.placeObjectAtSlot(
-          d,
+          slotIndex,
           selectedObjectData.id,
           selectedObjectData.category,
           selectedObjectData.typeId,
           selectedObjectData.instanceData,
         );
-      } else recycler.releaseSlot(d);
+      } else recycler.releaseSlot(slotIndex);
       roomEngine.cancelRoomObjectInsert();
       this._objectMover?.resetIcon();
       return;
     }
-    if (e.type === WindowMouseEvent.MOVE) {
-      this.onMainContainerEvent(e, t);
+    if (event.type === WindowMouseEvent.MOVE) {
+      this.onMainContainerEvent(event, target);
     }
   }, "onSlotMouseEvent");
-  onRecycleButtonClick = __name((e) => {
+  onRecycleButtonClick = __name((event) => {
     if (this.recycler != null) {
       if (!this.recycler.hasEnoughDuckets()) {
         this.catalog?.windowManager.alert(
@@ -275,7 +280,7 @@ var RecyclerCatalogWidget = class extends CatalogWidget {
       this.abortButtonVisible = true;
     }
   }, "onRecycleButtonClick");
-  onAbortClick = __name((e) => {
+  onAbortClick = __name((event) => {
     this.abortButtonVisible = false;
     this._engineAnimator?.stop();
     this.updateRecycleButton();
@@ -293,10 +298,10 @@ var RecyclerCatalogWidget = class extends CatalogWidget {
   resetAnimation() {
     this._engineAnimator?.reset();
   }
-  set abortButtonVisible(e) {
+  set abortButtonVisible(visible) {
     let childByName = this.window?.findChildByName("abort_region");
     if (childByName != null) {
-      childByName.visible = e;
+      childByName.visible = visible;
     }
   }
   get disabledBorder() {
@@ -308,7 +313,7 @@ var RecyclerCatalogWidget = class extends CatalogWidget {
   get emoji2BitmapTemplate() {
     return this.window?.findChildByName("emoji_2_template");
   }
-  onErrorAlertClose = __name((e, t) => {
-    e?.dispose();
+  onErrorAlertClose = __name((alert, event) => {
+    alert?.dispose();
   }, "onErrorAlertClose");
 };

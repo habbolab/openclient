@@ -14,7 +14,7 @@ var WardrobeModel = class {
   }
   dispose() {
     this._controller = null;
-    for (let e of this._slots?.getValues() ?? []) e.dispose();
+    for (let slot of this._slots?.getValues() ?? []) slot.dispose();
     this._slots = null;
     this._view?.dispose();
     this._view = null;
@@ -29,11 +29,11 @@ var WardrobeModel = class {
     }
     return this._view?.getWindowContainer() ?? null;
   }
-  updateSlots(e, t) {
+  updateSlots(e, outfits) {
     if (!(!this._isInitialized || this._slots == null))
-      for (let r of t ?? []) {
-        let value = this._slots.getValue(r.slotId) ?? null;
-        value?.update(r.figureString, r.gender, this.isSlotEnabled(value.id));
+      for (let outfit of outfits ?? []) {
+        let value = this._slots.getValue(outfit.slotId) ?? null;
+        value?.update(outfit.figureString, outfit.gender, this.isSlotEnabled(value.id));
       }
   }
   get controller() {
@@ -47,7 +47,7 @@ var WardrobeModel = class {
     this._view?.dispose();
     this._view = new WardrobeView(this);
     this._controller?.handler?.getWardrobe();
-    for (let e of this._slots?.getValues() ?? []) e.dispose();
+    for (let slot of this._slots?.getValues() ?? []) slot.dispose();
     this._slots = new HabboMap();
     for (let i = 1; i <= this.availableSlots; i++)
       this._slots.add(i, new WardrobeSlot(this._view.slotTemplate, this.controller, i, this.isSlotEnabled(i)));
@@ -57,8 +57,8 @@ var WardrobeModel = class {
   updateView() {
     this._view?.update();
   }
-  isSlotEnabled(e) {
-    return e <= 5
+  isSlotEnabled(slotId) {
+    return slotId <= 5
       ? (this.controller.manager.sessionData?.hasClub ?? false)
       : (this.controller.manager.sessionData?.hasVip ?? false);
   }

@@ -33,17 +33,43 @@ var BitmapWrapperController = class extends BitmapDataController {
   set disposesBitmap(disposesBitmap) {
     this._disposesBitmap = disposesBitmap;
   }
-  constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
-    let propertyDefaults = s.getWindowFactory().getThemeManager().getPropertyDefaults(r);
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure = null,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
+    let propertyDefaults = context.getWindowFactory().getThemeManager().getPropertyDefaults(style);
     this._disposesBitmap = !!propertyDefaults.get(PropertyKeys.HANDLE_BITMAP_DISPOSING).value;
-    super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
+    super.constructWindow(
+      name,
+      type,
+      style,
+      param,
+      context,
+      rectangle,
+      parent,
+      procedure,
+      properties,
+      tags,
+      id,
+      dynamicStyle,
+    );
   }
   clone() {
-    let e = super.clone();
-    e._bitmapData = this._disposesBitmap && this._bitmapData ? this._bitmapData.clone() : this._bitmapData;
-    e._disposesBitmap = this._disposesBitmap;
-    e._bitmapAssetName = this._bitmapAssetName;
-    return e;
+    let clone = super.clone();
+    clone._bitmapData = this._disposesBitmap && this._bitmapData ? this._bitmapData.clone() : this._bitmapData;
+    clone._disposesBitmap = this._disposesBitmap;
+    clone._bitmapAssetName = this._bitmapAssetName;
+    return clone;
   }
   dispose() {
     if (this._bitmapData) {
@@ -55,21 +81,21 @@ var BitmapWrapperController = class extends BitmapDataController {
     super.dispose();
   }
   get properties() {
-    let e = [...super.properties];
-    e.unshift(this.createProperty(PropertyKeys.HANDLE_BITMAP_DISPOSING, this._disposesBitmap));
-    e.unshift(this.createProperty(PropertyKeys.BITMAP_ASSET_NAME, this._bitmapAssetName));
-    return e;
+    let properties = [...super.properties];
+    properties.unshift(this.createProperty(PropertyKeys.HANDLE_BITMAP_DISPOSING, this._disposesBitmap));
+    properties.unshift(this.createProperty(PropertyKeys.BITMAP_ASSET_NAME, this._bitmapAssetName));
+    return properties;
   }
-  set properties(e) {
-    for (let t of e)
-      switch (t.key) {
+  set properties(properties) {
+    for (let property of properties)
+      switch (property.key) {
         case PropertyKeys.HANDLE_BITMAP_DISPOSING:
-          this._disposesBitmap = t.value;
+          this._disposesBitmap = property.value;
           break;
         case PropertyKeys.BITMAP_ASSET_NAME:
-          this._bitmapAssetName = t.value;
+          this._bitmapAssetName = property.value;
           break;
       }
-    super.properties = e;
+    super.properties = properties;
   }
 };

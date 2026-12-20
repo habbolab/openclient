@@ -23,8 +23,8 @@ var LandingViewWidgetType = class LandingViewWidgetType {
   static WIDGETCONTAINER = "widgetcontainer";
   static PROMOARTICLE = "promoarticle";
   static BONUSRARE = "bonusrare";
-  static getWidgetForType(e, landingView) {
-    switch (e) {
+  static getWidgetForType(widgetType, landingView) {
+    switch (widgetType) {
       case LandingViewWidgetType.AVATARIMAGE:
         return new LandingViewAvatarImageWidget(landingView);
       case LandingViewWidgetType.ACHIEVEMENTCOMPETITIONHALLOFFAME:

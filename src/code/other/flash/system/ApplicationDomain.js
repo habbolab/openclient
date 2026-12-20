@@ -5,10 +5,10 @@ var ApplicationDomain = class {
   static {
     __name(this, "ApplicationDomain");
   }
-  hasDefinition(e) {
-    return this._definitions.has(e);
+  hasDefinition(name) {
+    return this._definitions.has(name);
   }
-  getDefinition(e) {
-    return this._definitions.get(e) ?? null;
+  getDefinition(name) {
+    return this._definitions.get(name) ?? null;
   }
 };

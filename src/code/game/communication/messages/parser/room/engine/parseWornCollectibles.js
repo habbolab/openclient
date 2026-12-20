@@ -1,14 +1,14 @@
 function parseWornCollectibles(wrapper) {
-  let e = wrapper.readString();
+  let wornFigure = wrapper.readString();
   let count = wrapper.readInteger();
-  let r = [];
+  let wornCollectibles = [];
   for (let i = 0; i < count; i++)
-    r.push({
+    wornCollectibles.push({
       collectibleSetId: wrapper.readInteger(),
       collectibleSerialNumber: wrapper.readInteger(),
       collectibleSeriesSize: wrapper.readInteger(),
     });
-  return { wornFigure: e, wornCollectibles: r };
+  return { wornFigure, wornCollectibles };
 }
 __name(parseWornCollectibles, "parseWornCollectibles");
 nameFunctionHelper(parseWornCollectibles, "parseWornCollectibles");

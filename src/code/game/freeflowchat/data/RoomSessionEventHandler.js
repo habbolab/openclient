@@ -23,10 +23,10 @@ var RoomSessionEventHandler = class {
   get disposed() {
     return this._component == null;
   }
-  onRoomSessionCreated = __name((e) => {
+  onRoomSessionCreated = __name((event) => {
     this._component?.roomEntered();
   }, "onRoomSessionCreated");
-  onRoomSessionEnded = __name((e) => {
+  onRoomSessionEnded = __name((event) => {
     this._component?.roomLeft();
   }, "onRoomSessionEnded");
 };

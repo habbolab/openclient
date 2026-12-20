@@ -1,6 +1,6 @@
 var TypingBubble = class {
-  constructor(e, avatar) {
-    this.id = e;
+  constructor(id, avatar) {
+    this.id = id;
     this._avatar = avatar;
   }
   static {
@@ -23,27 +23,27 @@ var TypingBubble = class {
     }
     return false;
   }
-  update(roomObjectSprite, t) {
+  update(roomObjectSprite, scale) {
     if (roomObjectSprite == null || this._avatar == null) return;
     roomObjectSprite.visible = true;
     roomObjectSprite.relativeDepth = this.relativeDepth;
     roomObjectSprite.alpha = 255;
-    let r = 14;
-    let a = -83;
-    let s = 64;
-    if (t < 48) {
+    let offsetX = 14;
+    let offsetY = -83;
+    let postureOffset = 64;
+    if (scale < 48) {
       this._asset = this._avatar.getAvatarRendererAsset("user_typing_small_png");
-      r = 3;
-      a = -42;
-      s = 32;
+      offsetX = 3;
+      offsetY = -42;
+      postureOffset = 32;
     } else {
       this._asset = this._avatar.getAvatarRendererAsset("user_typing_png");
     }
     if (this._avatar.posture === "sit") {
-      a += s / 2;
+      offsetY += postureOffset / 2;
     } else {
       if (this._avatar.posture === "lay") {
-        a += s;
+        offsetY += postureOffset;
       }
     }
     let nativeTexture = this._asset?.nativeTexture ?? null;
@@ -53,8 +53,8 @@ var TypingBubble = class {
     }
     roomObjectSprite.asset = null;
     roomObjectSprite.nativeTexture = nativeTexture;
-    roomObjectSprite.offsetX = r;
-    roomObjectSprite.offsetY = a;
+    roomObjectSprite.offsetX = offsetX;
+    roomObjectSprite.offsetY = offsetY;
     roomObjectSprite.relativeDepth = -0.02;
   }
 };

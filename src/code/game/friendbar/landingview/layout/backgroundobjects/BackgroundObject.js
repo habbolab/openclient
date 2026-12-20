@@ -1,9 +1,9 @@
 var BackgroundObject = class {
-  constructor(e, window, events, landingView, s, o = false) {
-    this._id = e;
+  constructor(id, window, events, landingView, parameters, moving = false) {
+    this._id = id;
     this._events = events;
     this._window = window;
-    this._sprite = landingView.getXmlWindow(o ? "moving_object" : "moving_object_floating");
+    this._sprite = landingView.getXmlWindow(moving ? "moving_object" : "moving_object_floating");
     if (this._sprite) {
       window.addChild(this._sprite);
     }
@@ -38,5 +38,5 @@ var BackgroundObject = class {
   get id() {
     return this._id;
   }
-  update(e) {}
+  update(deltaTime) {}
 };

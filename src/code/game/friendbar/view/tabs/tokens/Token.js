@@ -49,15 +49,15 @@ var Token = class Token {
     this._notification = null;
     this._disposed = true;
   }
-  prepare(e, t, r, a) {
-    this._window = Token._WINDOW_MANAGER.buildFromXML(Token._ASSETS.getAssetByName(r)?.content);
+  prepare(title, message, assetName, iconAssetUri) {
+    this._window = Token._WINDOW_MANAGER.buildFromXML(Token._ASSETS.getAssetByName(assetName)?.content);
     let childByName = this._window?.findChildByName(Token.TITLE);
     let childByName2 = this._window?.findChildByName(Token.MESSAGE);
     if (childByName != null) {
-      childByName.caption = e;
+      childByName.caption = title;
     }
     if (childByName2 != null) {
-      childByName2.caption = t ?? "";
+      childByName2.caption = message ?? "";
     }
     this._icon = Token._WINDOW_MANAGER.createWindow(
       `ICON_${this.typeCode}`,
@@ -78,7 +78,7 @@ var Token = class Token {
         Token.ICON_RECTANGLE,
       );
       if (window != null) {
-        window.assetUri = a;
+        window.assetUri = iconAssetUri;
         this._icon.addChild(window);
       }
       if (Motions.getMotionByTarget(this._icon) == null) {

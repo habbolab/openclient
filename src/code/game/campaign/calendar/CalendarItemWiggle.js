@@ -20,17 +20,17 @@ var CalendarItemWiggle = class CalendarItemWiggle {
   _direction = 1;
   _counter = 0;
   _originalY = 0;
-  onTimerEvent = __name((e) => {
+  onTimerEvent = __name((event) => {
     if (this._window == null) {
       this.dispose();
       return;
     }
-    let t =
+    let jumpHeight =
       CalendarItemWiggle.JUMP_HEIGHT *
       ((CalendarItemWiggle.WIGGLE_COUNT - this._counter) / CalendarItemWiggle.WIGGLE_COUNT);
-    let r = Math.abs(this._window.y - this._originalY) / t;
-    let a = Math.max(2, Math.sin(r) * CalendarItemWiggle.WIGGLE_AMPLITUDE) * this._direction;
-    this._window.y += a;
+    let progress = Math.abs(this._window.y - this._originalY) / jumpHeight;
+    let offset = Math.max(2, Math.sin(progress) * CalendarItemWiggle.WIGGLE_AMPLITUDE) * this._direction;
+    this._window.y += offset;
     if (this._direction > 0) {
       if (this._window.y > this._originalY) {
         this._direction *= -1;
@@ -38,9 +38,9 @@ var CalendarItemWiggle = class CalendarItemWiggle {
         this._counter += 1;
       }
     } else {
-      if (this._window.y <= this._originalY - t) {
+      if (this._window.y <= this._originalY - jumpHeight) {
         this._direction *= -1;
-        this._window.y = this._originalY - t;
+        this._window.y = this._originalY - jumpHeight;
         this._counter += 1;
       }
     }

@@ -12,15 +12,16 @@ var RewardTrackTaskLevelView = class RewardTrackTaskLevelView {
   _progressBar;
   _defaultBorderColor;
   _disposed = false;
-  constructor(e) {
-    this._window = e.clone();
+  constructor(template) {
+    this._window = template.clone();
     this._progressBar = new RewardTrackTaskProgressBarView(this.loadingBar);
     this._defaultBorderColor = this.levelBorder.color;
   }
-  static create(e, rewardTrackController, rewardTrackTask, rewardTrackTaskLevel, s, rewardTrackTheme) {
-    let d = this._recycledLevelViews.length > 0 ? this._recycledLevelViews.pop() : new RewardTrackTaskLevelView(e);
-    d.initialize(rewardTrackController, rewardTrackTask, rewardTrackTaskLevel, s, rewardTrackTheme);
-    return d;
+  static create(template, rewardTrackController, rewardTrackTask, rewardTrackTaskLevel, index, rewardTrackTheme) {
+    let levelView =
+      this._recycledLevelViews.length > 0 ? this._recycledLevelViews.pop() : new RewardTrackTaskLevelView(template);
+    levelView.initialize(rewardTrackController, rewardTrackTask, rewardTrackTaskLevel, index, rewardTrackTheme);
+    return levelView;
   }
   initialize(controller, task, level, index, theme) {
     this._controller = controller;
@@ -37,11 +38,11 @@ var RewardTrackTaskLevelView = class RewardTrackTaskLevelView {
     this.rewardText.text = String(level.pointsReward);
     this.refresh(false);
   }
-  refresh(e) {
-    let t = this._task.progressRatioFor(this._level);
-    this._progressBar.refreshRatio(t, e);
+  refresh(shouldAnimate) {
+    let progressRatio = this._task.progressRatioFor(this._level);
+    this._progressBar.refreshRatio(progressRatio, shouldAnimate);
     this.progressText.text = this._task.progressCount + " / " + this._level.requiredCount;
-    this.completedIcon.visible = t >= 1;
+    this.completedIcon.visible = progressRatio >= 1;
     this.lockedIcon.visible = false;
     this.levelBorder.color =
       this._index === this._task.activeLevelIndex ? this._theme.activeColor : this._defaultBorderColor;

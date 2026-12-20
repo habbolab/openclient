@@ -23,25 +23,25 @@ var ProjectileAddon = class extends DefaultAddonType {
   get inputMode() {
     return DefaultAddonType.INPUTS_TYPE_UI_BUILDER;
   }
-  onDirectionalSystemChange = __name((...e) => {
-    let t = e[0];
-    if (t != null) {
-      this.onDirectionalIdSet(t.id);
+  onDirectionalSystemChange = __name((...args) => {
+    let option = args[0];
+    if (option != null) {
+      this.onDirectionalIdSet(option.id);
     }
   }, "onDirectionalSystemChange");
   onDirectionalIdSet(event) {
     this._directionalSystemImage.assetUri = `wired_misc_directional_system_${event}_png`;
     this.roomEventsCtrl.updateSourceContainer(WiredInputSourcePicker.USER_SOURCE, 1);
   }
-  newDirectionStateChanged = __name((e, t) => {
-    this._rotationOffsetSlider.disabled = !t;
+  newDirectionStateChanged = __name((checkboxId, selected) => {
+    this._rotationOffsetSlider.disabled = !selected;
     this.roomEventsCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, 0);
   }, "newDirectionStateChanged");
-  animationDistanceModeChanged = __name((e) => {
-    this._distanceSelectionSection.disabled = e === 0;
+  animationDistanceModeChanged = __name((mode) => {
+    this._distanceSelectionSection.disabled = mode === 0;
     this.roomEventsCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, 1);
   }, "animationDistanceModeChanged");
-  onShooterDirectionCheckboxChanged = __name((e, t) => {
+  onShooterDirectionCheckboxChanged = __name((checkboxId, selected) => {
     this.roomEventsCtrl.updateSourceContainer(WiredInputSourcePicker.USER_SOURCE, 1);
   }, "onShooterDirectionCheckboxChanged");
   buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
@@ -138,7 +138,7 @@ var ProjectileAddon = class extends DefaultAddonType {
       section3,
       this._distanceSelectionSection,
     ]);
-    let u = presetManager.createSection(
+    let animationTrajectorySection = presetManager.createSection(
       "${wiredfurni.params.projectile.animation_trajectory}",
       simpleListView2,
       SectionParam.COLLAPSED,
@@ -155,20 +155,27 @@ var ProjectileAddon = class extends DefaultAddonType {
       new CheckboxOptionParam("${wiredfurni.params.projectile.distance_y}", 1),
       new CheckboxOptionParam("${wiredfurni.params.projectile.distance_z}", 2),
     ]);
-    let p = presetManager.createSection("${wiredfurni.params.projectile.distance_options}", this._distanceOptions);
+    let distanceOptionsSection = presetManager.createSection(
+      "${wiredfurni.params.projectile.distance_options}",
+      this._distanceOptions,
+    );
     this._increaseSpeedInput = presetManager.createNamedNumberInput(
       new NumberInputParam(0, 0, 1e5),
       "${wiredfurni.params.projectile.increase_speed}",
     );
-    let m = presetManager.createSection(
+    let increaseSpeedSection = presetManager.createSection(
       "${wiredfurni.params.projectile.increase_speed.title}",
       this._increaseSpeedInput,
     );
-    let simpleListView3 = presetManager.createSimpleListView(true, [this._animationTime, p, m]);
+    let simpleListView3 = presetManager.createSimpleListView(true, [
+      this._animationTime,
+      distanceOptionsSection,
+      increaseSpeedSection,
+    ]);
     let checkboxOptionParam2 = new CheckboxOptionParam("${wiredfurni.params.projectile.override_animation_time}");
     checkboxOptionParam2.extra2 = simpleListView3;
     this._enableCustomAnimationTime = presetManager.createCheckboxGroup([checkboxOptionParam2]);
-    let I = presetManager.createSection(
+    let animationTimeSection = presetManager.createSection(
       "${wiredfurni.params.projectile.animation_time}",
       this._enableCustomAnimationTime,
       SectionParam.COLLAPSED,
@@ -183,7 +190,7 @@ var ProjectileAddon = class extends DefaultAddonType {
       false,
       SectionParam.COLLAPSED,
     );
-    let C = [
+    let subVariableParams = [
       new SubVariableParam(0, "animation.tiles_travelled", true),
       new SubVariableParam(1, "animation.user_collisions", true),
       new SubVariableParam(2, "animation.furni_collisions", true),
@@ -193,8 +200,11 @@ var ProjectileAddon = class extends DefaultAddonType {
       new SubVariableParam(6, "animation.is_travelling", true),
       new SubVariableParam(7, "animation.position"),
     ];
-    this._internalVariables = presetManager.createSubVariableCreator("wiredfurni.params.projectile.variable.", C);
-    let W = presetManager.createSection(
+    this._internalVariables = presetManager.createSubVariableCreator(
+      "wiredfurni.params.projectile.variable.",
+      subVariableParams,
+    );
+    let projectileVariablesSection = presetManager.createSection(
       "${wiredfurni.params.projectile.projectile.variables}",
       this._internalVariables,
       SectionParam.COLLAPSED,
@@ -202,81 +212,93 @@ var ProjectileAddon = class extends DefaultAddonType {
     wiredUIBuilder.addElements(
       usageInfoSection,
       section,
-      u,
-      I,
+      animationTrajectorySection,
+      animationTimeSection,
       this._rotationOffsetSlider,
-      W,
+      projectileVariablesSection,
       presetManager.createSplitter(),
     );
   }
   onEditStart(triggerable) {
-    let t = triggerable.variableIds[0];
-    let r = triggerable.variableIds[1];
+    let animationTimeVariableId = triggerable.variableIds[0];
+    let distanceVariableId = triggerable.variableIds[1];
     let boolean = triggerable.getBoolean(0);
     let int = triggerable.getInt(1);
     let boolean2 = triggerable.getBoolean(2);
     let int2 = triggerable.getInt(3);
     let int3 = triggerable.getInt(4);
-    let f = triggerable.getInt(5);
+    let animationTimeTarget = triggerable.getInt(5);
     let boolean3 = triggerable.getBoolean(6);
-    let b = triggerable.getBoolean(7);
-    let _ = triggerable.getBoolean(8);
-    let u = triggerable.getInt(9);
-    let p = triggerable.getInt(10);
-    let m = triggerable.getInt(11);
-    let v = triggerable.getBoolean(12);
-    let w = triggerable.getBoolean(13);
-    let I = triggerable.getInt(14);
-    let C = triggerable.getInt(15);
-    let W = triggerable.getInt(16);
-    let T = triggerable.getInt(17);
-    let k = triggerable.getInt(18);
+    let distanceYSelected = triggerable.getBoolean(7);
+    let distanceZSelected = triggerable.getBoolean(8);
+    let increaseSpeed = triggerable.getInt(9);
+    let rotationOffset = triggerable.getInt(10);
+    let internalVariablesMask = triggerable.getInt(11);
+    let shooterDirectionOverride = triggerable.getBoolean(12);
+    let bunnyHop = triggerable.getBoolean(13);
+    let animationDistanceMode = triggerable.getInt(14);
+    let distanceOption = triggerable.getInt(15);
+    let distanceNumberValue = triggerable.getInt(16);
+    let distanceTarget = triggerable.getInt(17);
+    let trajectoryExtra = triggerable.getInt(18);
     this._newDirectionCheckbox.get(0).selected = boolean;
     this._directionalSystemDropdown.selectedId = int;
     this._enableCustomAnimationTime.get(0).selected = boolean2;
-    this._animationTime.init(triggerable.wiredContext.roomVariablesList, t, f, int2, int3);
+    this._animationTime.init(
+      triggerable.wiredContext.roomVariablesList,
+      animationTimeVariableId,
+      animationTimeTarget,
+      int2,
+      int3,
+    );
     this._distanceOptions.get(0).selected = boolean3;
-    this._distanceOptions.get(1).selected = b;
-    this._distanceOptions.get(2).selected = _;
-    this._increaseSpeedInput.value = u;
-    this._rotationOffsetSlider.value = p;
-    this._internalVariables.mask = m;
-    this._shooterDirectionOverride.get(0).selected = v;
-    this._bunnyHopCheckbox.get(0).selected = w;
-    this._animationDistanceGroup.selected = I;
-    this._distanceSelectionSection.init(triggerable.wiredContext.roomVariablesList, r, T, C, W);
-    this._trajectoryGroup.selected = k === 0 ? 0 : 1;
-    this._trajectoryExtraInput.value = k;
+    this._distanceOptions.get(1).selected = distanceYSelected;
+    this._distanceOptions.get(2).selected = distanceZSelected;
+    this._increaseSpeedInput.value = increaseSpeed;
+    this._rotationOffsetSlider.value = rotationOffset;
+    this._internalVariables.mask = internalVariablesMask;
+    this._shooterDirectionOverride.get(0).selected = shooterDirectionOverride;
+    this._bunnyHopCheckbox.get(0).selected = bunnyHop;
+    this._animationDistanceGroup.selected = animationDistanceMode;
+    this._distanceSelectionSection.init(
+      triggerable.wiredContext.roomVariablesList,
+      distanceVariableId,
+      distanceTarget,
+      distanceOption,
+      distanceNumberValue,
+    );
+    this._trajectoryGroup.selected = trajectoryExtra === 0 ? 0 : 1;
+    this._trajectoryExtraInput.value = trajectoryExtra;
     this.newDirectionStateChanged(0, boolean);
     this.onDirectionalIdSet(int);
-    this.animationDistanceModeChanged(I);
+    this.animationDistanceModeChanged(animationDistanceMode);
   }
   onEditInitialized() {
     this._animationTime.onEditInitialized();
     this._distanceSelectionSection.onEditInitialized();
   }
   readIntParamsFromForm() {
-    let e = [];
-    e.push(this._newDirectionCheckbox.get(0).selected ? 1 : 0);
-    e.push(this._directionalSystemDropdown.selectedId);
-    e.push(this._enableCustomAnimationTime.get(0).selected ? 1 : 0);
-    e.push(this._animationTime.option);
-    e.push(this._animationTime.numberValue);
-    e.push(this._animationTime.target);
-    e.push(this._distanceOptions.get(0).selected ? 1 : 0);
-    e.push(this._distanceOptions.get(1).selected ? 1 : 0);
-    e.push(this._distanceOptions.get(2).selected ? 1 : 0);
-    e.push(this._increaseSpeedInput.value);
-    e.push(this._rotationOffsetSlider.value);
-    e.push(this._internalVariables.mask);
-    e.push(this._shooterDirectionOverride.get(0).selected ? 1 : 0);
-    e.push(this._bunnyHopCheckbox.get(0).selected ? 1 : 0);
-    e.push(this._animationDistanceGroup.selected);
-    e.push(this._distanceSelectionSection.option);
-    e.push(this._distanceSelectionSection.numberValue);
-    e.push(this._distanceSelectionSection.target);
-    e.push(this._trajectoryGroup.selected === 1 ? this._trajectoryExtraInput.value : 0);
-    return e;
+    let intParams = [];
+    intParams.push(this._newDirectionCheckbox.get(0).selected ? 1 : 0);
+    intParams.push(this._directionalSystemDropdown.selectedId);
+    intParams.push(this._enableCustomAnimationTime.get(0).selected ? 1 : 0);
+    intParams.push(this._animationTime.option);
+    intParams.push(this._animationTime.numberValue);
+    intParams.push(this._animationTime.target);
+    intParams.push(this._distanceOptions.get(0).selected ? 1 : 0);
+    intParams.push(this._distanceOptions.get(1).selected ? 1 : 0);
+    intParams.push(this._distanceOptions.get(2).selected ? 1 : 0);
+    intParams.push(this._increaseSpeedInput.value);
+    intParams.push(this._rotationOffsetSlider.value);
+    intParams.push(this._internalVariables.mask);
+    intParams.push(this._shooterDirectionOverride.get(0).selected ? 1 : 0);
+    intParams.push(this._bunnyHopCheckbox.get(0).selected ? 1 : 0);
+    intParams.push(this._animationDistanceGroup.selected);
+    intParams.push(this._distanceSelectionSection.option);
+    intParams.push(this._distanceSelectionSection.numberValue);
+    intParams.push(this._distanceSelectionSection.target);
+    intParams.push(this._trajectoryGroup.selected === 1 ? this._trajectoryExtraInput.value : 0);
+    return intParams;
   }
   readVariableIdsFromForm() {
     return [this._animationTime.finalizeSelection, this._distanceSelectionSection.finalizeSelection];
@@ -287,23 +309,23 @@ var ProjectileAddon = class extends DefaultAddonType {
   get allowScrolling() {
     return true;
   }
-  furniSelectionTitle(e) {
+  furniSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.furni.title.projectile";
   }
-  userSelectionTitle(e) {
+  userSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.users.title.shooter";
   }
-  mergedSelectionTitle(e) {
-    return e === 0
+  mergedSelectionTitle(selectionIndex) {
+    return selectionIndex === 0
       ? "wiredfurni.params.sources.merged.title.variable_time_per_tile"
       : "wiredfurni.params.sources.merged.title.variable_animation_distance";
   }
-  isInputSourceDisabled(e, t) {
-    return t === WiredInputSourcePicker.MERGED_SOURCE
-      ? e === 0
+  isInputSourceDisabled(selectionIndex, sourceType) {
+    return sourceType === WiredInputSourcePicker.MERGED_SOURCE
+      ? selectionIndex === 0
         ? !this._enableCustomAnimationTime.get(0).selected
         : this._animationDistanceGroup.selected === 0
-      : t === WiredInputSourcePicker.USER_SOURCE
+      : sourceType === WiredInputSourcePicker.USER_SOURCE
         ? !this._shooterDirectionOverride.get(0).selected || !this._newDirectionCheckbox.get(0).selected
         : false;
   }
@@ -313,20 +335,20 @@ var ProjectileAddon = class extends DefaultAddonType {
       [2, 2],
     ];
   }
-  setMergedType(e, t) {
-    if (e === 0) {
-      this._animationTime.target = t;
+  setMergedType(selectionIndex, mergedType) {
+    if (selectionIndex === 0) {
+      this._animationTime.target = mergedType;
       return;
     }
-    this._distanceSelectionSection.target = t;
+    this._distanceSelectionSection.target = mergedType;
   }
-  getMergedType(e) {
-    return e === 0 ? this._animationTime.target : this._distanceSelectionSection.target;
+  getMergedType(selectionIndex) {
+    return selectionIndex === 0 ? this._animationTime.target : this._distanceSelectionSection.target;
   }
-  getCustomSourcesForMergedType(e) {
+  getCustomSourcesForMergedType(selectionIndex) {
     return [VariableExtraSourceTypes.GLOBAL_SOURCE, VariableExtraSourceTypes.CONTEXT_SOURCE];
   }
-  hasCustomTypePicker(e) {
+  hasCustomTypePicker(selectionIndex) {
     return true;
   }
   get forceHidePickFurniInstructions() {

@@ -9,8 +9,8 @@ var WiredTransactionSuccessMessageParser = class WiredTransactionSuccessMessageP
     return true;
   }
   parse(wrapper) {
-    let t = WiredTransactionSuccessMessageParser._nextInternalId++;
-    this._contents = new WiredTransactionSuccessContents(t, wrapper);
+    let internalId = WiredTransactionSuccessMessageParser._nextInternalId++;
+    this._contents = new WiredTransactionSuccessContents(internalId, wrapper);
     return true;
   }
   get contents() {

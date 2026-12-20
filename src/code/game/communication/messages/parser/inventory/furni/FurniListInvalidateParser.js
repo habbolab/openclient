@@ -2,7 +2,7 @@ var FurniListInvalidateParser = class {
   static {
     __name(this, "FurniListInvalidateParser");
   }
-  parse(e) {
+  parse(wrapper) {
     return true;
   }
   flush() {

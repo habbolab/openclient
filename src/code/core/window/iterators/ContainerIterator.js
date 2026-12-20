@@ -10,26 +10,26 @@ var ContainerIterator = class extends FlashProxy {
   get length() {
     return this._iteratedWindow.numChildren;
   }
-  indexOf(e) {
-    return this._iteratedWindow.getChildIndex(e);
+  indexOf(child) {
+    return this._iteratedWindow.getChildIndex(child);
   }
-  getProperty(e) {
-    return this._iteratedWindow.getChildAt(Number(e));
+  getProperty(index) {
+    return this._iteratedWindow.getChildAt(Number(index));
   }
-  setProperty(e, t) {
-    let r = t;
-    let childIndex = this._iteratedWindow.getChildIndex(r);
-    if (childIndex !== e) {
+  setProperty(index, value) {
+    let child = value;
+    let childIndex = this._iteratedWindow.getChildIndex(child);
+    if (childIndex !== index) {
       if (childIndex > -1) {
-        this._iteratedWindow.removeChild(r);
+        this._iteratedWindow.removeChild(child);
       }
-      this._iteratedWindow.addChildAt(r, Number(e));
+      this._iteratedWindow.addChildAt(child, Number(index));
     }
   }
-  nextNameIndex(e) {
-    return e < this._iteratedWindow.numChildren ? e + 1 : 0;
+  nextNameIndex(index) {
+    return index < this._iteratedWindow.numChildren ? index + 1 : 0;
   }
-  nextValue(e) {
-    return this._iteratedWindow.getChildAt(Number(e) - 1);
+  nextValue(index) {
+    return this._iteratedWindow.getChildAt(Number(index) - 1);
   }
 };

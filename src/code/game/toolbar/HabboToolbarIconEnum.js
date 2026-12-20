@@ -37,7 +37,7 @@ var HabboToolbarIconEnum = class HabboToolbarIconEnum {
     [HabboToolbarIconEnum.CAMERA]: "CAMERA",
     [HabboToolbarIconEnum.WIRED_MENU]: "WIRED_MENU",
   };
-  static getIconName(e) {
-    return HabboToolbarIconEnum._TOOLBAR_NAMES[e] ?? "";
+  static getIconName(iconType) {
+    return HabboToolbarIconEnum._TOOLBAR_NAMES[iconType] ?? "";
   }
 };

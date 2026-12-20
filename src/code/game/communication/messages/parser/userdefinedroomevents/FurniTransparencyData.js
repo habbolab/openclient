@@ -6,11 +6,11 @@ var FurniTransparencyData = class {
   _transparency;
   _allowClickThrough;
   _easingMode;
-  constructor(e, t, r, a) {
-    this._furniId = e | 0;
-    this._transparency = t | 0;
-    this._allowClickThrough = !!r;
-    this._easingMode = a | 0;
+  constructor(furniId, transparency, allowClickThrough, easingMode) {
+    this._furniId = furniId | 0;
+    this._transparency = transparency | 0;
+    this._allowClickThrough = !!allowClickThrough;
+    this._easingMode = easingMode | 0;
   }
   get furniId() {
     return this._furniId;

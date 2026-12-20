@@ -3,50 +3,52 @@ var AvatarFigureContainer = class {
     __name(this, "AvatarFigureContainer");
   }
   _parts = new HabboMap();
-  constructor(e) {
-    this.parseFigureString(e);
+  constructor(figureString) {
+    this.parseFigureString(figureString);
   }
   getPartTypeIds() {
     return this._parts.getKeys();
   }
-  hasPartType(e) {
-    return this._parts.getValue(e) != null;
+  hasPartType(partType) {
+    return this._parts.getValue(partType) != null;
   }
-  getPartSetId(e) {
-    return this._parts.getValue(e)?.setId ?? 0;
+  getPartSetId(partType) {
+    return this._parts.getValue(partType)?.setId ?? 0;
   }
-  getPartColorIds(e) {
-    return this._parts.getValue(e)?.colorIds ?? [];
+  getPartColorIds(partType) {
+    return this._parts.getValue(partType)?.colorIds ?? [];
   }
-  updatePart(e, setId, r) {
-    this._parts.remove(e);
-    this._parts.add(e, { type: e, setId, colorIds: r.slice() });
+  updatePart(partType, setId, colorIds) {
+    this._parts.remove(partType);
+    this._parts.add(partType, { type: partType, setId, colorIds: colorIds.slice() });
   }
-  removePart(e) {
-    this._parts.remove(e);
+  removePart(partType) {
+    this._parts.remove(partType);
   }
   getFigureString() {
-    let e = [];
-    for (let t of this._parts.getKeys()) {
-      let value = this._parts.getValue(t);
+    let partStrings = [];
+    for (let partType of this._parts.getKeys()) {
+      let value = this._parts.getValue(partType);
       if (value != null) {
-        e.push([value.type, String(value.setId), ...value.colorIds.map((a) => String(a))].join("-"));
+        partStrings.push(
+          [value.type, String(value.setId), ...value.colorIds.map((colorId) => String(colorId))].join("-"),
+        );
       }
     }
-    return e.join(".");
+    return partStrings.join(".");
   }
-  parseFigureString(e) {
-    if (!(e == null || e === ""))
-      for (let t of e.split(".")) {
-        let r = t.split("-");
-        if (r.length < 2) continue;
-        let a = r[0];
-        let s = Number.parseInt(r[1], 10);
-        let o = r
+  parseFigureString(figureString) {
+    if (!(figureString == null || figureString === ""))
+      for (let partString of figureString.split(".")) {
+        let partTokens = partString.split("-");
+        if (partTokens.length < 2) continue;
+        let partType = partTokens[0];
+        let setId = Number.parseInt(partTokens[1], 10);
+        let colorIds = partTokens
           .slice(2)
-          .map((d) => Number.parseInt(d, 10))
-          .filter((d) => !Number.isNaN(d));
-        this.updatePart(a, Number.isNaN(s) ? 0 : s, o);
+          .map((colorId) => Number.parseInt(colorId, 10))
+          .filter((colorId) => !Number.isNaN(colorId));
+        this.updatePart(partType, Number.isNaN(setId) ? 0 : setId, colorIds);
       }
   }
 };

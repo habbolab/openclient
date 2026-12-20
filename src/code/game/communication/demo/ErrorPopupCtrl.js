@@ -6,8 +6,8 @@ var ErrorPopupCtrl = class extends Component {
   _window = null;
   _doNotShowAgain = false;
   _previewerDisposed = false;
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([

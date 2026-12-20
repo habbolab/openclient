@@ -11,8 +11,8 @@ var FurniChooserTableObject = class {
   get identifier() {
     return `${this._chooserItem.category}-${this._chooserItem.id}`;
   }
-  getTableCell(e) {
-    switch (e) {
+  getTableCell(columnName) {
+    switch (columnName) {
       case ChooserFurniView.COLUMN_FURNI_NAME:
         return new TableCell(TableCell.TYPE_TEXT, this._chooserItem.name, false, true);
       case ChooserFurniView.COLUMN_FURNI_OWNER:

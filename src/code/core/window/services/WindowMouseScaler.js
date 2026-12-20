@@ -5,10 +5,12 @@ var WindowMouseScaler = class extends WindowMouseOperator {
   constructor(displayObject) {
     super(displayObject);
   }
-  operate(e, t) {
+  operate(mouseX, mouseY) {
     if (this._window === null || this._window.disposed || this._mouse === null) return;
-    let r = (this._flags & WindowParam.WINDOW_PARAM_HORIZONTAL_MOUSE_SCALING_TRIGGER) !== 0 ? e - this._mouse.x : 0;
-    let a = (this._flags & WindowParam.WINDOW_PARAM_VERTICAL_MOUSE_SCALING_TRIGGER) !== 0 ? t - this._mouse.y : 0;
-    this._window.scale(r, a);
+    let scaleX =
+      (this._flags & WindowParam.WINDOW_PARAM_HORIZONTAL_MOUSE_SCALING_TRIGGER) !== 0 ? mouseX - this._mouse.x : 0;
+    let scaleY =
+      (this._flags & WindowParam.WINDOW_PARAM_VERTICAL_MOUSE_SCALING_TRIGGER) !== 0 ? mouseY - this._mouse.y : 0;
+    this._window.scale(scaleX, scaleY);
   }
 };

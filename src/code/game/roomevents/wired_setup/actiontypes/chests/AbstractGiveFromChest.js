@@ -11,13 +11,13 @@ var AbstractGiveFromChest = class AbstractGiveFromChest extends DefaultActionTyp
   _rewardText = null;
   _showByDefault = null;
   readIntParamsFromForm() {
-    let e = [];
-    e.push(this._rewardingModeRadioGroup.selected);
-    e.push(this._amountSection.numberValue);
-    e.push(this._amountSection.option);
-    e.push(this._amountSection.target);
-    e.push(this._showByDefault.get(0).selected ? 1 : 0);
-    return e;
+    let intParams = [];
+    intParams.push(this._rewardingModeRadioGroup.selected);
+    intParams.push(this._amountSection.numberValue);
+    intParams.push(this._amountSection.option);
+    intParams.push(this._amountSection.target);
+    intParams.push(this._showByDefault.get(0).selected ? 1 : 0);
+    return intParams;
   }
   readVariableIdsFromForm() {
     return [this._amountSection.finalizeSelection];
@@ -27,24 +27,30 @@ var AbstractGiveFromChest = class AbstractGiveFromChest extends DefaultActionTyp
   }
   onEditStart(triggerable) {
     let intParams = triggerable.intParams;
-    let r = triggerable.variableIds[0] ?? WiredVariable.NO_VARIABLE_ID;
-    let a = intParams[0] ?? 0;
-    this._rewardingModeRadioGroup.selected = a;
-    let s = intParams[1] ?? 0;
-    let o = intParams[2] ?? 0;
-    let d = intParams[3] ?? 0;
-    if (a === AbstractGiveFromChest.MODE_AMOUNT) {
-      if (o === 0) {
-        r = WiredVariable.NO_VARIABLE_ID;
+    let variableId = triggerable.variableIds[0] ?? WiredVariable.NO_VARIABLE_ID;
+    let rewardingMode = intParams[0] ?? 0;
+    this._rewardingModeRadioGroup.selected = rewardingMode;
+    let amount = intParams[1] ?? 0;
+    let amountOption = intParams[2] ?? 0;
+    let amountTarget = intParams[3] ?? 0;
+    if (rewardingMode === AbstractGiveFromChest.MODE_AMOUNT) {
+      if (amountOption === 0) {
+        variableId = WiredVariable.NO_VARIABLE_ID;
       } else {
-        s = 1;
+        amount = 1;
       }
     } else {
-      r = WiredVariable.NO_VARIABLE_ID;
-      s = 1;
+      variableId = WiredVariable.NO_VARIABLE_ID;
+      amount = 1;
     }
-    this._amountSection.disabled = a === AbstractGiveFromChest.MODE_ALL;
-    this._amountSection.init(triggerable.wiredContext.roomVariablesList, r, d, o, s);
+    this._amountSection.disabled = rewardingMode === AbstractGiveFromChest.MODE_ALL;
+    this._amountSection.init(
+      triggerable.wiredContext.roomVariablesList,
+      variableId,
+      amountTarget,
+      amountOption,
+      amount,
+    );
     this._showByDefault.get(0).selected = triggerable.getBoolean(4);
     this._rewardText.text = triggerable.stringParam;
   }
@@ -54,15 +60,20 @@ var AbstractGiveFromChest = class AbstractGiveFromChest extends DefaultActionTyp
   onEditInitialized() {
     this._amountSection.onEditInitialized();
   }
-  isInputSourceDisabled(e, t) {
-    return t === WiredInputSourcePicker.MERGED_SOURCE && e === 0 ? this._amountSection.disabled : false;
+  isInputSourceDisabled(selectionIndex, sourceType) {
+    return sourceType === WiredInputSourcePicker.MERGED_SOURCE && selectionIndex === 0
+      ? this._amountSection.disabled
+      : false;
   }
   get inputMode() {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
   buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
-    let a = [new RadioButtonParam(0, this.l("rewarding_mode.0")), new RadioButtonParam(1, this.l("rewarding_mode.1"))];
-    this._rewardingModeRadioGroup = presetManager.createRadioGroup(a, this.onModeChange);
+    let rewardingModeOptions = [
+      new RadioButtonParam(0, this.l("rewarding_mode.0")),
+      new RadioButtonParam(1, this.l("rewarding_mode.1")),
+    ];
+    this._rewardingModeRadioGroup = presetManager.createRadioGroup(rewardingModeOptions, this.onModeChange);
     this._rewardingModeSection = presetManager.createSection(this.l("rewarding_mode"), this._rewardingModeRadioGroup);
     this._amountSection = presetManager.createValueOrVariableSection(
       0,
@@ -87,17 +98,17 @@ var AbstractGiveFromChest = class AbstractGiveFromChest extends DefaultActionTyp
   finalizeBuilding(wiredUIBuilder) {
     wiredUIBuilder.addElements(this._rewardingModeSection, this._amountSection, this._rewardPopupSection);
   }
-  onModeChange = __name((e) => {
-    this._amountSection.disabled = e === AbstractGiveFromChest.MODE_ALL;
+  onModeChange = __name((mode) => {
+    this._amountSection.disabled = mode === AbstractGiveFromChest.MODE_ALL;
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, 0);
   }, "onModeChange");
-  mergedSelectionTitle(e) {
+  mergedSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.merged.title.variables_reference";
   }
-  furniSelectionTitle(e) {
+  furniSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.furni.title.chests";
   }
-  userSelectionTitle(e) {
+  userSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.users.title.reward_user";
   }
   get forceHidePickFurniInstructions() {
@@ -106,16 +117,16 @@ var AbstractGiveFromChest = class AbstractGiveFromChest extends DefaultActionTyp
   mergedSelections() {
     return [[1, 1]];
   }
-  setMergedType(e, t) {
-    this._amountSection.target = t;
+  setMergedType(selectionIndex, mergedType) {
+    this._amountSection.target = mergedType;
   }
-  getMergedType(e) {
+  getMergedType(selectionIndex) {
     return this._amountSection.target;
   }
-  getCustomSourcesForMergedType(e) {
+  getCustomSourcesForMergedType(selectionIndex) {
     return [VariableExtraSourceTypes.GLOBAL_SOURCE, VariableExtraSourceTypes.CONTEXT_SOURCE];
   }
-  hasCustomTypePicker(e) {
+  hasCustomTypePicker(selectionIndex) {
     return true;
   }
   advancedAlwaysVisible() {

@@ -1,5 +1,5 @@
-function getPlaceholderVisualizationXml(i) {
-  switch (i) {
+function getPlaceholderVisualizationXml(placeholderType) {
+  switch (placeholderType) {
     case "place_holder":
       return withXmlDeclaration(`<visualizationData type="place_holder">
 <graphics>

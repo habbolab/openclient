@@ -8,8 +8,8 @@ var FurnitureHabboWheelVisualization = class FurnitureHabboWheelVisualization ex
   static ANIMATION_ID_ROLL = 32;
   _animationStateQueue = [];
   _running = false;
-  setAnimation(e) {
-    if (e === -1) {
+  setAnimation(animationId) {
+    if (animationId === -1) {
       if (!this._running) {
         this._running = true;
         this._animationStateQueue = [
@@ -19,20 +19,20 @@ var FurnitureHabboWheelVisualization = class FurnitureHabboWheelVisualization ex
       }
       return;
     }
-    if (e > 0 && e <= FurnitureHabboWheelVisualization.ANIMATION_ID_OFFSET_SLOW1) {
+    if (animationId > 0 && animationId <= FurnitureHabboWheelVisualization.ANIMATION_ID_OFFSET_SLOW1) {
       if (this._running) {
         this._running = false;
         this._animationStateQueue = [
-          FurnitureHabboWheelVisualization.ANIMATION_ID_OFFSET_SLOW1 + e,
-          FurnitureHabboWheelVisualization.ANIMATION_ID_OFFSET_SLOW2 + e,
-          e,
+          FurnitureHabboWheelVisualization.ANIMATION_ID_OFFSET_SLOW1 + animationId,
+          FurnitureHabboWheelVisualization.ANIMATION_ID_OFFSET_SLOW2 + animationId,
+          animationId,
         ];
         return;
       }
-      super.setAnimation(e);
+      super.setAnimation(animationId);
     }
   }
-  updateAnimation(e) {
+  updateAnimation(animationScale) {
     if (
       super.getLastFramePlayed(1) &&
       super.getLastFramePlayed(2) &&
@@ -41,6 +41,6 @@ var FurnitureHabboWheelVisualization = class FurnitureHabboWheelVisualization ex
     ) {
       super.setAnimation(this._animationStateQueue.shift());
     }
-    return super.updateAnimation(e);
+    return super.updateAnimation(animationScale);
   }
 };

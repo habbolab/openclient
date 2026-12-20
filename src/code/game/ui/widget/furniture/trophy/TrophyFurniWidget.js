@@ -53,12 +53,12 @@ var TrophyFurniWidget = class TrophyFurniWidget extends RoomWidgetBase {
   unregisterUpdateEvents(eventDispatcher) {
     eventDispatcher?.removeEventListener?.(RoomWidgetTrophyDataUpdateEvent.UPDATE_TROPHY_DATA, this.onObjectUpdate);
   }
-  onObjectUpdate = __name((t) => {
-    this._name = t.name;
-    this._date = t.date;
-    this._message = t.message;
-    this._backgroundTheme = TrophyTheme.normalize(t.color - 1);
-    this._viewType = t.viewType;
+  onObjectUpdate = __name((roomWidgetTrophyDataUpdateEvent) => {
+    this._name = roomWidgetTrophyDataUpdateEvent.name;
+    this._date = roomWidgetTrophyDataUpdateEvent.date;
+    this._message = roomWidgetTrophyDataUpdateEvent.message;
+    this._backgroundTheme = TrophyTheme.normalize(roomWidgetTrophyDataUpdateEvent.color - 1);
+    this._viewType = roomWidgetTrophyDataUpdateEvent.viewType;
     this.updateInterface();
   }, "onObjectUpdate");
   updateInterface() {

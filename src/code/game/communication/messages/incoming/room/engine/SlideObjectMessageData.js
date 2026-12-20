@@ -9,8 +9,8 @@ var SlideObjectMessageData = class {
   _target;
   _moveType;
   _readOnly = false;
-  constructor(e, loc, target, moveType = null) {
-    this._id = e;
+  constructor(id, loc, target, moveType = null) {
+    this._id = id;
     this._loc = loc;
     this._target = target;
     this._moveType = moveType;

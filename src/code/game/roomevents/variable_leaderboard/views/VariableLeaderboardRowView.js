@@ -1,9 +1,9 @@
 var VariableLeaderboardRowView = class VariableLeaderboardRowView {
-  constructor(e, localization, r) {
+  constructor(rowTemplate, localization, isOddRow) {
     this._localization = localization;
-    this._window = e.clone();
+    this._window = rowTemplate.clone();
     this._dataCells = [this.dataCell1, this.dataCell2, this.dataCell3];
-    this.rowBackground.color = r ? 4280558628 : 4280032284;
+    this.rowBackground.color = isOddRow ? 4280558628 : 4280032284;
     this.faceBitmap.disposesBitmap = false;
     this.profileRegion.addEventListener(WindowMouseEvent.CLICK, this.onProfileClick);
     this._window.visible = false;
@@ -25,45 +25,45 @@ var VariableLeaderboardRowView = class VariableLeaderboardRowView {
   _currentTime = 0;
   _disposed = false;
   setDependencies(avatarRenderManager, groupsManager) {
-    let r = this._avatarRenderManager !== avatarRenderManager;
+    let avatarManagerChanged = this._avatarRenderManager !== avatarRenderManager;
     this._avatarRenderManager = avatarRenderManager;
     this._groupsManager = groupsManager;
-    if (r) {
+    if (avatarManagerChanged) {
       this.renderFace();
     }
   }
-  configureColumns(e, t, r) {
-    this._columnTypes = e.slice();
-    this._columnWidths = t.slice();
-    this._window.width = r | 0;
-    let a = VariableLeaderboardView.RANK_GUTTER_WIDTH;
-    this.profileRegion.x = a;
+  configureColumns(columnTypes, columnWidths, width) {
+    this._columnTypes = columnTypes.slice();
+    this._columnWidths = columnWidths.slice();
+    this._window.width = width | 0;
+    let columnX = VariableLeaderboardView.RANK_GUTTER_WIDTH;
+    this.profileRegion.x = columnX;
     this.profileRegion.width = this._columnWidths[0];
     this.usernameText.width = Math.max(0, this.profileRegion.width - this.usernameText.x - 3);
-    a += this._columnWidths[0];
+    columnX += this._columnWidths[0];
     for (let i = 0; i < this._dataCells.length; i++) {
-      let o = this._dataCells[i];
-      let d = i + 1;
-      o.visible = d < this._columnTypes.length;
-      if (!o.visible) {
-        o.text = "";
+      let cell = this._dataCells[i];
+      let columnIndex = i + 1;
+      cell.visible = columnIndex < this._columnTypes.length;
+      if (!cell.visible) {
+        cell.text = "";
         continue;
       }
-      o.x = a + VariableLeaderboardRowView.CELL_HORIZONTAL_PADDING / 2;
-      o.width = Math.max(0, this._columnWidths[d] - VariableLeaderboardRowView.CELL_HORIZONTAL_PADDING);
-      a += this._columnWidths[d];
+      cell.x = columnX + VariableLeaderboardRowView.CELL_HORIZONTAL_PADDING / 2;
+      cell.width = Math.max(0, this._columnWidths[columnIndex] - VariableLeaderboardRowView.CELL_HORIZONTAL_PADDING);
+      columnX += this._columnWidths[columnIndex];
     }
     this.renderCells();
   }
-  setData(row, t) {
-    let r = this._row == null ? null : this._row.figure;
+  setData(row, currentTime) {
+    let previousFigure = this._row == null ? null : this._row.figure;
     this._row = row;
-    this._currentTime = Number(t);
+    this._currentTime = Number(currentTime);
     this._window.visible = true;
     this.rankText.text = String(row.rank);
     this.usernameText.text = row.username;
     this.renderCells();
-    if (r !== row.figure || this.faceBitmap.bitmap == null) {
+    if (previousFigure !== row.figure || this.faceBitmap.bitmap == null) {
       this.renderFace();
     }
   }
@@ -72,18 +72,22 @@ var VariableLeaderboardRowView = class VariableLeaderboardRowView {
     this._window.visible = false;
     this.rankText.text = "";
     this.usernameText.text = "";
-    for (let e of this._dataCells) e.text = "";
+    for (let cell of this._dataCells) cell.text = "";
     this.clearFace();
   }
-  refreshRelativeTimes(e) {
+  refreshRelativeTimes(currentTime) {
     if (this._row != null) {
-      this._currentTime = Number(e);
+      this._currentTime = Number(currentTime);
       for (let i = 0; i < this._dataCells.length; i++) {
-        let r = i + 1;
-        if (r >= this._columnTypes.length || !VariableLeaderboardRowView.isTimeType(this._columnTypes[r])) continue;
-        let a = this.formatColumn(this._columnTypes[r]);
-        if (this._dataCells[i].text !== a) {
-          this._dataCells[i].text = a;
+        let columnIndex = i + 1;
+        if (
+          columnIndex >= this._columnTypes.length ||
+          !VariableLeaderboardRowView.isTimeType(this._columnTypes[columnIndex])
+        )
+          continue;
+        let text = this.formatColumn(this._columnTypes[columnIndex]);
+        if (this._dataCells[i].text !== text) {
+          this._dataCells[i].text = text;
         }
       }
     }
@@ -91,18 +95,18 @@ var VariableLeaderboardRowView = class VariableLeaderboardRowView {
   renderCells() {
     if (this._row != null)
       for (let i = 0; i < this._dataCells.length; i++) {
-        let t = i + 1;
-        if (!(t >= this._columnTypes.length)) {
-          this._dataCells[i].text = this.formatColumn(this._columnTypes[t]);
+        let columnIndex = i + 1;
+        if (!(columnIndex >= this._columnTypes.length)) {
+          this._dataCells[i].text = this.formatColumn(this._columnTypes[columnIndex]);
         }
       }
   }
-  formatColumn(e) {
+  formatColumn(columnType) {
     let row = this._row;
-    switch (e) {
+    switch (columnType) {
       case VariableLeaderboardColumnType.VALUE: {
-        let r = VariableLeaderboardRowView.formatValue(row.rawValue);
-        return r.length === 0 ? VariableLeaderboardRowView.EMPTY_VALUE_TEXT : r;
+        let valueText = VariableLeaderboardRowView.formatValue(row.rawValue);
+        return valueText.length === 0 ? VariableLeaderboardRowView.EMPTY_VALUE_TEXT : valueText;
       }
       case VariableLeaderboardColumnType.LAST_UPDATE:
         return this.formatTime(row.lastUpdateTime, this._currentTime);
@@ -117,43 +121,43 @@ var VariableLeaderboardRowView = class VariableLeaderboardRowView {
     }
     return "";
   }
-  static formatValue(e) {
-    if (e == null || e.length === 0) return "";
-    let t = "";
-    let r = 0;
-    let a = e.charAt(0);
-    if (a === "-" || a === "+") {
-      t = a;
-      r = 1;
+  static formatValue(value) {
+    if (value == null || value.length === 0) return "";
+    let sign = "";
+    let start = 0;
+    let firstChar = value.charAt(0);
+    if (firstChar === "-" || firstChar === "+") {
+      sign = firstChar;
+      start = 1;
     }
-    if (r === e.length) return e;
-    for (let i = r; i < e.length; i++) {
-      let f = e.charCodeAt(i);
-      if (f < 48 || f > 57) return e;
+    if (start === value.length) return value;
+    for (let i = start; i < value.length; i++) {
+      let charCode = value.charCodeAt(i);
+      if (charCode < 48 || charCode > 57) return value;
     }
-    let s = e.substr(r);
-    let o = s.length % 3;
-    if (o === 0) {
-      o = 3;
+    let digits = value.substr(start);
+    let leadingLength = digits.length % 3;
+    if (leadingLength === 0) {
+      leadingLength = 3;
     }
-    let d = t + s.substr(0, o);
-    for (let i = o; i < s.length; i += 3) d += "," + s.substr(i, 3);
-    return d;
+    let result = sign + digits.substr(0, leadingLength);
+    for (let i = leadingLength; i < digits.length; i += 3) result += "," + digits.substr(i, 3);
+    return result;
   }
-  formatTime(e, t) {
-    if (e <= 0) return VariableLeaderboardRowView.EMPTY_VALUE_TEXT;
-    let r = t - e;
-    if (r >= 0 && r < VariableLeaderboardRowView.HOUR_MS) {
-      let c = Math.max(1, Math.floor(r / VariableLeaderboardRowView.MINUTE_MS)) | 0;
+  formatTime(time, currentTime) {
+    if (time <= 0) return VariableLeaderboardRowView.EMPTY_VALUE_TEXT;
+    let elapsed = currentTime - time;
+    if (elapsed >= 0 && elapsed < VariableLeaderboardRowView.HOUR_MS) {
+      let minutes = Math.max(1, Math.floor(elapsed / VariableLeaderboardRowView.MINUTE_MS)) | 0;
       return this._localization.getLocalizationWithParams(
         "wiredfurni.variable_leaderboard.minutes_ago",
         "%minutes%m ago",
         "minutes",
-        String(c),
+        String(minutes),
       );
     }
-    let date = new Date(e);
-    let date2 = new Date(t);
+    let date = new Date(time);
+    let date2 = new Date(currentTime);
     if (
       date.getFullYear() === date2.getFullYear() &&
       date.getMonth() === date2.getMonth() &&
@@ -164,16 +168,16 @@ var VariableLeaderboardRowView = class VariableLeaderboardRowView {
         ":" +
         VariableLeaderboardRowView.padTwoDigits(date.getMinutes())
       );
-    let o = this._localization.getLocalization(`wiredfurni.params.time.month.${date.getMonth() + 1}`);
-    if (o.charAt(o.length - 1) === ".") {
-      o = o.substr(0, o.length - 1);
+    let monthName = this._localization.getLocalization(`wiredfurni.params.time.month.${date.getMonth() + 1}`);
+    if (monthName.charAt(monthName.length - 1) === ".") {
+      monthName = monthName.substr(0, monthName.length - 1);
     }
-    let d = o + " " + date.getDate();
-    return date.getFullYear() === date2.getFullYear() ? d : d + ", " + date.getFullYear();
+    let dayText = monthName + " " + date.getDate();
+    return date.getFullYear() === date2.getFullYear() ? dayText : dayText + ", " + date.getFullYear();
   }
-  static padTwoDigits(e) {
-    e |= 0;
-    return e < 10 ? "0" + e : String(e);
+  static padTwoDigits(value) {
+    value |= 0;
+    return value < 10 ? "0" + value : String(value);
   }
   renderFace() {
     this.clearFace();
@@ -186,9 +190,9 @@ var VariableLeaderboardRowView = class VariableLeaderboardRowView {
       return;
     let avatarImage = this._avatarRenderManager.createAvatarImage(this._row.figure, AvatarScaleType.LARGE, null, this);
     if (avatarImage == null) return;
-    let t;
+    let faceImage;
     try {
-      t = HabboFaceFocuser.focusUserFace(
+      faceImage = HabboFaceFocuser.focusUserFace(
         avatarImage,
         AvatarSetType.HEAD,
         2,
@@ -199,11 +203,11 @@ var VariableLeaderboardRowView = class VariableLeaderboardRowView {
     } finally {
       avatarImage.dispose();
     }
-    this.faceBitmap.bitmap = t;
+    this.faceBitmap.bitmap = faceImage;
     this.faceBitmap.invalidate();
   }
-  avatarImageReady(e) {
-    if (!this._disposed && this._row != null && this._row.figure === e) {
+  avatarImageReady(figure) {
+    if (!this._disposed && this._row != null && this._row.figure === figure) {
       this.renderFace();
     }
   }
@@ -219,8 +223,10 @@ var VariableLeaderboardRowView = class VariableLeaderboardRowView {
       this._groupsManager.showExtendedProfile(this._row.userId);
     }
   }, "onProfileClick");
-  static isTimeType(e) {
-    return e === VariableLeaderboardColumnType.LAST_UPDATE || e === VariableLeaderboardColumnType.CREATION;
+  static isTimeType(columnType) {
+    return (
+      columnType === VariableLeaderboardColumnType.LAST_UPDATE || columnType === VariableLeaderboardColumnType.CREATION
+    );
   }
   get window() {
     return this._window;

@@ -56,8 +56,8 @@ var ScaledWindow = class ScaledWindow {
   get window() {
     return this._window;
   }
-  set nativeMouseInput(e) {
-    this._display.mouseChildren = e;
+  set nativeMouseInput(enabled) {
+    this._display.mouseChildren = enabled;
   }
   get scale() {
     return this._scale;
@@ -83,15 +83,15 @@ var ScaledWindow = class ScaledWindow {
       }
     }
   }
-  onContentResized = __name((...e) => {
+  onContentResized = __name((...args) => {
     this.updateSize();
   }, "onContentResized");
-  acceptsInput(e) {
+  acceptsInput(point) {
     return (
       !this._disposed &&
       (this._draggable ||
         this._pressedTarget != null ||
-        this.findTarget(new FlashPoint(e.x / this._scale, e.y / this._scale)) != null)
+        this.findTarget(new FlashPoint(point.x / this._scale, point.y / this._scale)) != null)
     );
   }
   updateSize() {
@@ -101,25 +101,25 @@ var ScaledWindow = class ScaledWindow {
     this._displayWrapper.width = this._window.width;
     this._displayWrapper.height = this._window.height;
   }
-  onWindowEvent = __name((...e) => {
-    let t = e[0];
-    if (!(t instanceof WindowMouseEvent) || this._disposed) return;
-    t.preventWindowOperation();
-    if (t.type === WindowMouseEvent.WHEEL && t.ctrlKey) {
+  onWindowEvent = __name((...args) => {
+    let mouseEvent = args[0];
+    if (!(mouseEvent instanceof WindowMouseEvent) || this._disposed) return;
+    mouseEvent.preventWindowOperation();
+    if (mouseEvent.type === WindowMouseEvent.WHEEL && mouseEvent.ctrlKey) {
       this.forward(
         this._window.desktop.findChildByName("room_canvas_wrapper"),
-        t.type,
-        new FlashPoint(t.stageX, t.stageY),
-        t,
+        mouseEvent.type,
+        new FlashPoint(mouseEvent.stageX, mouseEvent.stageY),
+        mouseEvent,
       );
       return;
     }
-    let flashPoint = new FlashPoint(t.localX / this._scale, t.localY / this._scale);
-    let a = this._draggable ? null : this.findTarget(flashPoint);
+    let flashPoint = new FlashPoint(mouseEvent.localX / this._scale, mouseEvent.localY / this._scale);
+    let target = this._draggable ? null : this.findTarget(flashPoint);
     switch (
-      ((t.type === WindowMouseEvent.OUT || t.type === WindowMouseEvent.UP_OUTSIDE) && (a = null),
-      this.updateHover(a, flashPoint, t),
-      t.type)
+      ((mouseEvent.type === WindowMouseEvent.OUT || mouseEvent.type === WindowMouseEvent.UP_OUTSIDE) && (target = null),
+      this.updateHover(target, flashPoint, mouseEvent),
+      mouseEvent.type)
     ) {
       case WindowMouseEvent.DOWN:
         this._dragging = this._draggable;
@@ -128,11 +128,11 @@ var ScaledWindow = class ScaledWindow {
         }
         this._clickCandidate = null;
         this.clearPressedTarget();
-        this._pressedTarget = a;
-        ScaledWindow.setPressed(a, true);
-        this.forward(a, t.type, flashPoint, t);
-        if (a instanceof ScrollBarLiftController) {
-          this.beginScrollbarDrag(a, t);
+        this._pressedTarget = target;
+        ScaledWindow.setPressed(target, true);
+        this.forward(target, mouseEvent.type, flashPoint, mouseEvent);
+        if (target instanceof ScrollBarLiftController) {
+          this.beginScrollbarDrag(target, mouseEvent);
         }
         break;
       case WindowMouseEvent.UP:
@@ -141,28 +141,28 @@ var ScaledWindow = class ScaledWindow {
         this._dragging = false;
         this._window.context.getWindowServices().getMouseDraggingService().end(this._window);
         let pressedTarget = this._pressedTarget;
-        this._clickCandidate = pressedTarget === a ? a : null;
+        this._clickCandidate = pressedTarget === target ? target : null;
         this.clearPressedTarget();
         this.forward(
           pressedTarget,
-          pressedTarget === a ? WindowMouseEvent.UP : WindowMouseEvent.UP_OUTSIDE,
+          pressedTarget === target ? WindowMouseEvent.UP : WindowMouseEvent.UP_OUTSIDE,
           flashPoint,
-          t,
+          mouseEvent,
         );
         break;
       }
       case WindowMouseEvent.CLICK: {
         let clickCandidate = this._clickCandidate;
         this._clickCandidate = null;
-        if (clickCandidate === a) {
-          this.forward(clickCandidate, WindowMouseEvent.CLICK, flashPoint, t);
+        if (clickCandidate === target) {
+          this.forward(clickCandidate, WindowMouseEvent.CLICK, flashPoint, mouseEvent);
         }
         break;
       }
       case WindowMouseEvent.MOVE:
       case WindowMouseEvent.WHEEL:
       case WindowMouseEvent.WHEEL_HORIZONTAL:
-        this.forward(a, t.type, flashPoint, t);
+        this.forward(target, mouseEvent.type, flashPoint, mouseEvent);
         break;
     }
   }, "onWindowEvent");
@@ -176,17 +176,17 @@ var ScaledWindow = class ScaledWindow {
     this._scrollbarDragStage.addEventListener(FlashMouseEvent.MOUSE_MOVE, this.onScrollbarDragged);
     this._scrollbarDragStage.addEventListener(FlashMouseEvent.MOUSE_UP, this.onScrollbarReleased);
   }
-  onScrollbarDragged = __name((e) => {
+  onScrollbarDragged = __name((mouseEvent) => {
     let scrollbarDragPoint = this._scrollbarDragPoint;
-    let r = this._display.globalToLocal(new FlashPoint(e.stageX, e.stageY));
-    let a = Math.trunc(r.x - scrollbarDragPoint.x);
-    let s = Math.trunc(r.y - scrollbarDragPoint.y);
-    if (a !== 0 || s !== 0) {
-      scrollbarDragPoint.offset(a, s);
-      this._draggedScrollbarLift.offset(a, s);
+    let localPoint = this._display.globalToLocal(new FlashPoint(mouseEvent.stageX, mouseEvent.stageY));
+    let deltaX = Math.trunc(localPoint.x - scrollbarDragPoint.x);
+    let deltaY = Math.trunc(localPoint.y - scrollbarDragPoint.y);
+    if (deltaX !== 0 || deltaY !== 0) {
+      scrollbarDragPoint.offset(deltaX, deltaY);
+      this._draggedScrollbarLift.offset(deltaX, deltaY);
     }
   }, "onScrollbarDragged");
-  onScrollbarReleased = __name((e) => {
+  onScrollbarReleased = __name((mouseEvent) => {
     this.endScrollbarDrag();
   }, "onScrollbarReleased");
   endScrollbarDrag() {
@@ -198,39 +198,48 @@ var ScaledWindow = class ScaledWindow {
     this._draggedScrollbarLift = null;
     this._scrollbarDragPoint = null;
   }
-  findTarget(e) {
-    let t = [];
-    this._content.groupChildrenUnderPoint(e, t);
-    for (let i = t.length - 1; i >= 0; i--) {
-      let a = t[i];
-      if (a.getParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR) && !a.ignoreMouseEvents && a.isEnabled()) {
-        for (; a.testParamFlag(WindowParam.WINDOW_PARAM_ROUTE_INPUT_EVENTS_TO_PARENT) && a.parent != null;)
-          a = a.parent;
-        return a;
+  findTarget(point) {
+    let windows = [];
+    this._content.groupChildrenUnderPoint(point, windows);
+    for (let i = windows.length - 1; i >= 0; i--) {
+      let candidate = windows[i];
+      if (
+        candidate.getParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR) &&
+        !candidate.ignoreMouseEvents &&
+        candidate.isEnabled()
+      ) {
+        for (
+          ;
+          candidate.testParamFlag(WindowParam.WINDOW_PARAM_ROUTE_INPUT_EVENTS_TO_PARENT) && candidate.parent != null;
+        )
+          candidate = candidate.parent;
+        return candidate;
       }
     }
     return null;
   }
-  updateHover(hoverTarget, t, windowMouseEvent) {
+  updateHover(hoverTarget, localPoint, windowMouseEvent) {
     if (this._hoverTarget !== hoverTarget) {
       let hoverTarget2 = this._hoverTarget;
       this._hoverTarget = hoverTarget;
       if (hoverTarget2 != null && !hoverTarget2.disposed) {
         hoverTarget2.setStateFlag(WindowState.WINDOW_STATE_HOVERING, false);
         ScaledWindow.setPressed(hoverTarget2, false);
-        this.forward(hoverTarget2, WindowMouseEvent.OUT, t, windowMouseEvent);
+        this.forward(hoverTarget2, WindowMouseEvent.OUT, localPoint, windowMouseEvent);
       }
       if (hoverTarget != null && !hoverTarget.disposed) {
         hoverTarget.setStateFlag(WindowState.WINDOW_STATE_HOVERING, true);
-        this.forward(hoverTarget, WindowMouseEvent.OVER, t, windowMouseEvent);
+        this.forward(hoverTarget, WindowMouseEvent.OVER, localPoint, windowMouseEvent);
       }
     }
     ScaledWindow.setPressed(
       hoverTarget,
       hoverTarget != null && hoverTarget === this._pressedTarget && windowMouseEvent.buttonDown,
     );
-    let a = hoverTarget != null && typeof hoverTarget.getMouseCursorByState == "function" ? hoverTarget : null;
-    this._window.interactiveCursorDisabled = !this._draggable && (a == null || a.interactiveCursorDisabled);
+    let cursorTarget =
+      hoverTarget != null && typeof hoverTarget.getMouseCursorByState == "function" ? hoverTarget : null;
+    this._window.interactiveCursorDisabled =
+      !this._draggable && (cursorTarget == null || cursorTarget.interactiveCursorDisabled);
     this._window.setStateFlag(
       WindowState.WINDOW_STATE_HOVERING,
       hoverTarget != null ||
@@ -239,16 +248,16 @@ var ScaledWindow = class ScaledWindow {
           windowMouseEvent.type !== WindowMouseEvent.UP_OUTSIDE),
     );
   }
-  forward(windowModel, t, r, windowMouseEvent) {
+  forward(windowModel, eventType, localPoint, windowMouseEvent) {
     if (windowModel == null || windowModel.disposed) return;
     let flashPoint = new FlashPoint();
     windowModel.getGlobalPosition(flashPoint);
-    let o = WindowMouseEvent.allocate(
-      t,
+    let event = WindowMouseEvent.allocate(
+      eventType,
       windowModel,
       null,
-      r.x - flashPoint.x,
-      r.y - flashPoint.y,
+      localPoint.x - flashPoint.x,
+      localPoint.y - flashPoint.y,
       windowMouseEvent.stageX,
       windowMouseEvent.stageY,
       windowMouseEvent.altKey,
@@ -257,22 +266,22 @@ var ScaledWindow = class ScaledWindow {
       windowMouseEvent.buttonDown,
       windowMouseEvent.delta,
     );
-    windowModel.addEventListener(t, ScaledWindow.preventNativeOperation, -2147483648);
+    windowModel.addEventListener(eventType, ScaledWindow.preventNativeOperation, -2147483648);
     try {
       if (!(windowModel instanceof WindowController))
         throw new TypeError("Scaled input target must be a WindowController");
-      windowModel.update(windowModel, o);
+      windowModel.update(windowModel, event);
     } finally {
-      windowModel.removeEventListener(t, ScaledWindow.preventNativeOperation);
-      o.recycle();
+      windowModel.removeEventListener(eventType, ScaledWindow.preventNativeOperation);
+      event.recycle();
     }
   }
-  static preventNativeOperation = __name((...e) => {
-    e[0].preventWindowOperation();
+  static preventNativeOperation = __name((...args) => {
+    args[0].preventWindowOperation();
   }, "preventNativeOperation");
-  static setPressed(windowModel, t) {
+  static setPressed(windowModel, pressed) {
     if (windowModel != null && !windowModel.disposed) {
-      windowModel.setStateFlag(WindowState.WINDOW_STATE_PRESSED, t);
+      windowModel.setStateFlag(WindowState.WINDOW_STATE_PRESSED, pressed);
     }
   }
   clearPressedTarget() {

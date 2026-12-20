@@ -1,180 +1,192 @@
-function cloneStructuredForFileBridge(i) {
-  return typeof structuredClone == "function" ? structuredClone(i) : i;
+function cloneStructuredForFileBridge(value) {
+  return typeof structuredClone == "function" ? structuredClone(value) : value;
 }
 __name(cloneStructuredForFileBridge, "cloneStructuredForFileBridge");
-function installKeyboardBridge(i, e, t) {
-  let r = __name(
-    (c) =>
-      !c.altKey &&
-      !c.getModifierState("AltGraph") &&
-      (t ? c.metaKey && !c.ctrlKey : c.ctrlKey && !c.metaKey) &&
-      (c.key.toLowerCase() === "v" || c.keyCode === 86),
+function installKeyboardBridge(canvas, stage, isMac) {
+  let isPasteShortcut = __name(
+    (event) =>
+      !event.altKey &&
+      !event.getModifierState("AltGraph") &&
+      (isMac ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey) &&
+      (event.key.toLowerCase() === "v" || event.keyCode === 86),
     "isPasteShortcut",
   );
-  let a = __name((c, f) => {
-    let l = !t && !f.ctrlKey && !f.metaKey && !f.getModifierState("AltGraph");
-    if ((l && f.altKey && /^Numpad[0-9]$/u.test(f.code)) || (l && f.altKey && f.key === "F4")) return;
-    let keyboardEvent = createKeyboardEvent(c, f, t);
+  let forwardKey = __name((type, event) => {
+    let altOnly = !isMac && !event.ctrlKey && !event.metaKey && !event.getModifierState("AltGraph");
+    if (
+      (altOnly && event.altKey && /^Numpad[0-9]$/u.test(event.code)) ||
+      (altOnly && event.altKey && event.key === "F4")
+    )
+      return;
+    let keyboardEvent = createKeyboardEvent(type, event, isMac);
     keyboardEvent.forwardedFromDom = true;
-    e._r3197faf107a697(keyboardEvent);
-    !(r(f) && !keyboardEvent.isDefaultPrevented()) && ((l && f.key === "Alt") || f.preventDefault());
+    stage._r3197faf107a697(keyboardEvent);
+    !(isPasteShortcut(event) && !keyboardEvent.isDefaultPrevented()) &&
+      ((altOnly && event.key === "Alt") || event.preventDefault());
   }, "forwardKey");
-  i.addEventListener("keydown", (c) => {
-    i.focus();
-    a(FlashKeyboardEvent.KEY_DOWN, c);
+  canvas.addEventListener("keydown", (event) => {
+    canvas.focus();
+    forwardKey(FlashKeyboardEvent.KEY_DOWN, event);
   });
-  i.addEventListener("keyup", (c) => a(FlashKeyboardEvent.KEY_UP, c));
-  let ownerDocument = i.ownerDocument;
-  let o = __name((c) => {
-    let focus = e.focus;
+  canvas.addEventListener("keyup", (event) => forwardKey(FlashKeyboardEvent.KEY_UP, event));
+  let ownerDocument = canvas.ownerDocument;
+  let onPaste = __name((event) => {
+    let focus = stage.focus;
     if (!(
-      ownerDocument.activeElement !== i ||
-      c.defaultPrevented ||
+      ownerDocument.activeElement !== canvas ||
+      event.defaultPrevented ||
       !(focus instanceof TextField) ||
-      c.clipboardData == null
+      event.clipboardData == null
     )) {
-      c.preventDefault();
-      focus.insertText(c.clipboardData.getData("text/plain"));
+      event.preventDefault();
+      focus.insertText(event.clipboardData.getData("text/plain"));
     }
   }, "onPaste");
-  let d = __name(() => ownerDocument.addEventListener("paste", o), "listenForPaste");
-  i.addEventListener("focus", d);
-  i.addEventListener("blur", () => ownerDocument.removeEventListener("paste", o));
-  if (ownerDocument.activeElement === i) {
-    d();
+  let listenForPaste = __name(() => ownerDocument.addEventListener("paste", onPaste), "listenForPaste");
+  canvas.addEventListener("focus", listenForPaste);
+  canvas.addEventListener("blur", () => ownerDocument.removeEventListener("paste", onPaste));
+  if (ownerDocument.activeElement === canvas) {
+    listenForPaste();
   }
-  i.addEventListener("keypress", (c) => {
-    if (r(c)) return;
-    let f = resolveCharCode(c, t);
-    if (f >= 32) {
-      e._r3197faf107a697(new FlashKeyboardEvent(FlashKeyboardEvent.KEY_DOWN, true, true, f));
+  canvas.addEventListener("keypress", (event) => {
+    if (isPasteShortcut(event)) return;
+    let charCode = resolveCharCode(event, isMac);
+    if (charCode >= 32) {
+      stage._r3197faf107a697(new FlashKeyboardEvent(FlashKeyboardEvent.KEY_DOWN, true, true, charCode));
     }
-    c.preventDefault();
+    event.preventDefault();
   });
 }
 __name(installKeyboardBridge, "installKeyboardBridge");
-function installMobileTextInputBridge(i, e, t, r = () => false) {
-  let a = null;
-  let s = null;
-  let o = false;
-  let d = false;
-  let c = "";
-  let f = /Mac|iPhone|iPad/u.test(navigator.platform);
+function installMobileTextInputBridge(canvas, stage, findTextFieldAtPoint, isActivationSuppressed = () => false) {
+  let textField = null;
+  let editor = null;
+  let composing = false;
+  let enterSentByKeydown = false;
+  let lastSelection = "";
+  let isMac = /Mac|iPhone|iPad/u.test(navigator.platform);
   let visualViewport = window.visualViewport;
-  let b = __name(() => s != null && document.activeElement === s, "active");
-  let _ = __name((z) => {
-    for (let X = z; X != null; X = X.parent) if (!X.visible) return false;
-    return z.stage === e && z.canEditSelection();
+  let active = __name(() => editor != null && document.activeElement === editor, "active");
+  let visible = __name((textField) => {
+    for (let ancestor = textField; ancestor != null; ancestor = ancestor.parent) if (!ancestor.visible) return false;
+    return textField.stage === stage && textField.canEditSelection();
   }, "visible");
-  let u = __name(() => {
-    let z = s;
-    a = null;
-    s = null;
-    o = false;
-    d = false;
-    c = "";
-    if (z != null) {
-      z.value = "";
-      z.blur();
-      z.remove();
+  let dismiss = __name(() => {
+    let oldEditor = editor;
+    textField = null;
+    editor = null;
+    composing = false;
+    enterSentByKeydown = false;
+    lastSelection = "";
+    if (oldEditor != null) {
+      oldEditor.value = "";
+      oldEditor.blur();
+      oldEditor.remove();
     }
   }, "dismiss");
-  let p = __name(() => {
-    if (s == null || a == null) return;
+  let position = __name(() => {
+    if (editor == null || textField == null) return;
     let offsetLeft = visualViewport?.offsetLeft ?? 0;
     let offsetTop = visualViewport?.offsetTop ?? 0;
     let width = visualViewport?.width ?? innerWidth;
     let height = visualViewport?.height ?? innerHeight;
-    if (a.nativeInputMode === "composer") {
-      let pe = Math.max(1, Math.min(640, width - 16));
-      let De = Math.max(1, Math.min(44, height - 16));
-      s.style.left = `${offsetLeft + (width - pe) / 2}px`;
-      s.style.top = `${offsetTop + Math.max(0, height - De - 8)}px`;
-      s.style.width = `${pe}px`;
-      s.style.height = `${De}px`;
+    if (textField.nativeInputMode === "composer") {
+      let composerWidth = Math.max(1, Math.min(640, width - 16));
+      let composerHeight = Math.max(1, Math.min(44, height - 16));
+      editor.style.left = `${offsetLeft + (width - composerWidth) / 2}px`;
+      editor.style.top = `${offsetTop + Math.max(0, height - composerHeight - 8)}px`;
+      editor.style.width = `${composerWidth}px`;
+      editor.style.height = `${composerHeight}px`;
       return;
     }
-    let boundingClientRect = i.getBoundingClientRect();
-    let ce = a.localToGlobal(new FlashPoint());
-    let Ue = boundingClientRect.width / Math.max(1, e.stageWidth);
-    let me = boundingClientRect.height / Math.max(1, e.stageHeight);
-    let Ye = Math.max(16, Math.min(a.width * Ue, boundingClientRect.width));
-    let Ct = Math.max(16, Math.min(a.height * me, 48));
-    s.style.left = `${Math.max(offsetLeft, Math.min(boundingClientRect.left + ce.x * Ue, offsetLeft + width - Ye))}px`;
-    s.style.top = `${Math.max(offsetTop, Math.min(boundingClientRect.top + ce.y * me, offsetTop + height - Ct))}px`;
-    s.style.width = `${Ye}px`;
-    s.style.height = `${Ct}px`;
+    let boundingClientRect = canvas.getBoundingClientRect();
+    let globalPoint = textField.localToGlobal(new FlashPoint());
+    let scaleX = boundingClientRect.width / Math.max(1, stage.stageWidth);
+    let scaleY = boundingClientRect.height / Math.max(1, stage.stageHeight);
+    let editorWidth = Math.max(16, Math.min(textField.width * scaleX, boundingClientRect.width));
+    let editorHeight = Math.max(16, Math.min(textField.height * scaleY, 48));
+    editor.style.left = `${Math.max(offsetLeft, Math.min(boundingClientRect.left + globalPoint.x * scaleX, offsetLeft + width - editorWidth))}px`;
+    editor.style.top = `${Math.max(offsetTop, Math.min(boundingClientRect.top + globalPoint.y * scaleY, offsetTop + height - editorHeight))}px`;
+    editor.style.width = `${editorWidth}px`;
+    editor.style.height = `${editorHeight}px`;
   }, "position");
-  let m = __name(() => {
-    if (a == null || s == null) return;
-    if (!_(a) || e.focus !== a) {
-      u();
+  let sync = __name(() => {
+    if (textField == null || editor == null) return;
+    if (!visible(textField) || stage.focus !== textField) {
+      dismiss();
       return;
     }
-    p();
-    if (o) return;
-    let z = `${a.selectionBeginIndex}:${a.selectionEndIndex}`;
-    if (s.value !== a.text || z !== c) {
-      s.value = a.text;
-      s.setSelectionRange(a.selectionBeginIndex, a.selectionEndIndex);
-      c = z;
+    position();
+    if (composing) return;
+    let selectionKey = `${textField.selectionBeginIndex}:${textField.selectionEndIndex}`;
+    if (editor.value !== textField.text || selectionKey !== lastSelection) {
+      editor.value = textField.text;
+      editor.setSelectionRange(textField.selectionBeginIndex, textField.selectionEndIndex);
+      lastSelection = selectionKey;
     }
   }, "sync");
-  let v = __name(() => {
-    if (!(!b() || a == null || s == null || o)) {
-      a.setSelection(s.selectionStart ?? 0, s.selectionEnd ?? 0);
-      c = `${a.selectionBeginIndex}:${a.selectionEndIndex}`;
+  let readSelection = __name(() => {
+    if (!(!active() || textField == null || editor == null || composing)) {
+      textField.setSelection(editor.selectionStart ?? 0, editor.selectionEnd ?? 0);
+      lastSelection = `${textField.selectionBeginIndex}:${textField.selectionEndIndex}`;
     }
   }, "readSelection");
-  let w = __name(() => {
-    if (a == null || s == null || o) return;
-    let text = a.text;
-    let value = s.value;
+  let commit = __name(() => {
+    if (textField == null || editor == null || composing) return;
+    let text = textField.text;
+    let value = editor.value;
     if (text !== value) {
-      let Y = 0;
-      for (; Y < text.length && Y < value.length && text[Y] === value[Y];) Y++;
-      if (Y > 0 && /[\uDC00-\uDFFF]/u.test(text[Y] ?? "")) {
-        Y--;
+      let prefixLength = 0;
+      for (; prefixLength < text.length && prefixLength < value.length && text[prefixLength] === value[prefixLength];)
+        prefixLength++;
+      if (prefixLength > 0 && /[\uDC00-\uDFFF]/u.test(text[prefixLength] ?? "")) {
+        prefixLength--;
       }
-      let te = text.length;
-      let J = value.length;
-      for (; te > Y && J > Y && text[te - 1] === value[J - 1];) {
-        te--;
-        J--;
+      let textEnd = text.length;
+      let valueEnd = value.length;
+      for (; textEnd > prefixLength && valueEnd > prefixLength && text[textEnd - 1] === value[valueEnd - 1];) {
+        textEnd--;
+        valueEnd--;
       }
-      if (/[\uDC00-\uDFFF]/u.test(text[te] ?? "")) {
-        te++;
-        J++;
+      if (/[\uDC00-\uDFFF]/u.test(text[textEnd] ?? "")) {
+        textEnd++;
+        valueEnd++;
       }
-      a._r48648951991421(Y, te, value.slice(Y, J));
-      if (a == null || s == null) return;
-      c = "";
-      m();
-    } else v();
+      textField._r48648951991421(prefixLength, textEnd, value.slice(prefixLength, valueEnd));
+      if (textField == null || editor == null) return;
+      lastSelection = "";
+      sync();
+    } else readSelection();
   }, "commit");
-  let I = __name(() => {
-    if (a != null) {
-      e._r3197faf107a697(new FlashKeyboardEvent(FlashKeyboardEvent.KEY_DOWN, true, true, 13, 13), a);
-      if (a != null) {
-        e._r3197faf107a697(new FlashKeyboardEvent(FlashKeyboardEvent.KEY_UP, true, true, 13, 13), a);
+  let sendEnter = __name(() => {
+    if (textField != null) {
+      stage._r3197faf107a697(new FlashKeyboardEvent(FlashKeyboardEvent.KEY_DOWN, true, true, 13, 13), textField);
+      if (textField != null) {
+        stage._r3197faf107a697(new FlashKeyboardEvent(FlashKeyboardEvent.KEY_UP, true, true, 13, 13), textField);
       }
-      m();
+      sync();
     }
   }, "sendEnter");
-  let C = __name((z) => {
-    let X = z.nativeInputMode === "composer";
-    s = z.multiline && !z.displayAsPassword ? document.createElement("textarea") : document.createElement("input");
-    if (s instanceof HTMLInputElement) {
-      s.type = z.displayAsPassword ? "password" : "text";
+  let createEditor = __name((inputField) => {
+    let isComposer = inputField.nativeInputMode === "composer";
+    editor =
+      inputField.multiline && !inputField.displayAsPassword
+        ? document.createElement("textarea")
+        : document.createElement("input");
+    if (editor instanceof HTMLInputElement) {
+      editor.type = inputField.displayAsPassword ? "password" : "text";
     }
-    s.dataset.habboMobileInput = "true";
-    s.setAttribute("aria-label", X ? "Room chat message" : z.displayAsPassword ? "Game password" : "Game text input");
-    s.setAttribute("autocapitalize", "off");
-    s.setAttribute("autocorrect", "off");
-    s.setAttribute("autocomplete", "off");
-    s.setAttribute("enterkeyhint", X ? "send" : z.multiline ? "enter" : "done");
-    s.spellcheck = false;
-    Object.assign(s.style, {
+    editor.dataset.habboMobileInput = "true";
+    editor.setAttribute(
+      "aria-label",
+      isComposer ? "Room chat message" : inputField.displayAsPassword ? "Game password" : "Game text input",
+    );
+    editor.setAttribute("autocapitalize", "off");
+    editor.setAttribute("autocorrect", "off");
+    editor.setAttribute("autocomplete", "off");
+    editor.setAttribute("enterkeyhint", isComposer ? "send" : inputField.multiline ? "enter" : "done");
+    editor.spellcheck = false;
+    Object.assign(editor.style, {
       position: "fixed",
       opacity: "1",
       zIndex: "2147483647",
@@ -196,8 +208,8 @@ function installMobileTextInputBridge(i, e, t, r = () => false) {
       WebkitUserSelect: "text",
       WebkitTouchCallout: "default",
     });
-    if (X) {
-      Object.assign(s.style, {
+    if (isComposer) {
+      Object.assign(editor.style, {
         fontFamily: "system-ui, sans-serif",
         padding: "0 12px",
         border: "1px solid #6a7c92",
@@ -207,112 +219,113 @@ function installMobileTextInputBridge(i, e, t, r = () => false) {
         caretColor: "#17212e",
       });
     }
-    s.addEventListener("input", () => {
-      if (!o) {
-        w();
+    editor.addEventListener("input", () => {
+      if (!composing) {
+        commit();
       }
     });
-    s.addEventListener("compositionstart", () => {
-      o = true;
+    editor.addEventListener("compositionstart", () => {
+      composing = true;
     });
-    s.addEventListener("compositionend", () => {
-      o = false;
-      w();
+    editor.addEventListener("compositionend", () => {
+      composing = false;
+      commit();
     });
-    s.addEventListener("select", v);
-    s.addEventListener("beforeinput", (Y) => {
-      let te = Y;
-      if (!o && (te.inputType === "insertLineBreak" || te.inputType === "insertParagraph")) {
-        Y.preventDefault();
-        if (!d) {
-          I();
+    editor.addEventListener("select", readSelection);
+    editor.addEventListener("beforeinput", (event) => {
+      let inputEvent = event;
+      if (!composing && (inputEvent.inputType === "insertLineBreak" || inputEvent.inputType === "insertParagraph")) {
+        event.preventDefault();
+        if (!enterSentByKeydown) {
+          sendEnter();
         }
-        d = false;
+        enterSentByKeydown = false;
       }
     });
-    s.addEventListener("keydown", (Y) => {
-      let te = Y;
-      if (te.isComposing || te.keyCode === 229 || a == null) return;
-      let keyboardEvent = createKeyboardEvent(FlashKeyboardEvent.KEY_DOWN, te, f);
-      let ce = te.key === "Enter" || te.key === "Tab";
-      keyboardEvent.handledByNativeInput = !ce;
-      e._r3197faf107a697(keyboardEvent, a);
-      if (ce || keyboardEvent.isDefaultPrevented()) {
-        te.preventDefault();
+    editor.addEventListener("keydown", (event) => {
+      let keyEvent = event;
+      if (keyEvent.isComposing || keyEvent.keyCode === 229 || textField == null) return;
+      let keyboardEvent = createKeyboardEvent(FlashKeyboardEvent.KEY_DOWN, keyEvent, isMac);
+      let isCommitKey = keyEvent.key === "Enter" || keyEvent.key === "Tab";
+      keyboardEvent.handledByNativeInput = !isCommitKey;
+      stage._r3197faf107a697(keyboardEvent, textField);
+      if (isCommitKey || keyboardEvent.isDefaultPrevented()) {
+        keyEvent.preventDefault();
       }
-      if (te.key === "Enter") {
-        d = true;
+      if (keyEvent.key === "Enter") {
+        enterSentByKeydown = true;
       }
-      m();
+      sync();
     });
-    s.addEventListener("keyup", (Y) => {
-      let te = Y;
-      if (a != null && !te.isComposing) {
-        e._r3197faf107a697(createKeyboardEvent(FlashKeyboardEvent.KEY_UP, te, f), a);
+    editor.addEventListener("keyup", (event) => {
+      let keyEvent = event;
+      if (textField != null && !keyEvent.isComposing) {
+        stage._r3197faf107a697(createKeyboardEvent(FlashKeyboardEvent.KEY_UP, keyEvent, isMac), textField);
       }
-      if (te.key === "Enter") {
-        d = false;
+      if (keyEvent.key === "Enter") {
+        enterSentByKeydown = false;
       }
     });
-    s.addEventListener("blur", u);
-    document.body.appendChild(s);
+    editor.addEventListener("blur", dismiss);
+    document.body.appendChild(editor);
   }, "createEditor");
-  let W = __name((z, X) => {
-    let boundingClientRect = i.getBoundingClientRect();
-    let te = t(
-      ((z - boundingClientRect.left) * e.stageWidth) / boundingClientRect.width,
-      ((X - boundingClientRect.top) * e.stageHeight) / boundingClientRect.height,
+  let activate = __name((clientX, clientY) => {
+    let boundingClientRect = canvas.getBoundingClientRect();
+    let hitTextField = findTextFieldAtPoint(
+      ((clientX - boundingClientRect.left) * stage.stageWidth) / boundingClientRect.width,
+      ((clientY - boundingClientRect.top) * stage.stageHeight) / boundingClientRect.height,
     );
-    return te == null || !_(te)
-      ? (u(), false)
-      : ((te !== a || s == null) && (u(), (e.focus = te), (a = te), C(te)),
-        m(),
-        s?.focus({ preventScroll: true }),
-        b());
+    return hitTextField == null || !visible(hitTextField)
+      ? (dismiss(), false)
+      : ((hitTextField !== textField || editor == null) &&
+          (dismiss(), (stage.focus = hitTextField), (textField = hitTextField), createEditor(hitTextField)),
+        sync(),
+        editor?.focus({ preventScroll: true }),
+        active());
   }, "activate");
-  let T = __name((z) => {
-    if (!r() && (z.pointerType === "touch" || z.pointerType === "pen")) {
-      W(z.clientX, z.clientY);
+  let pointerUp = __name((event) => {
+    if (!isActivationSuppressed() && (event.pointerType === "touch" || event.pointerType === "pen")) {
+      activate(event.clientX, event.clientY);
     }
   }, "pointerUp");
-  let k = __name((z) => {
-    if (r()) {
-      z.preventDefault();
+  let touchEnd = __name((event) => {
+    if (isActivationSuppressed()) {
+      event.preventDefault();
       return;
     }
-    let X = z.changedTouches[0];
-    if (X != null && W(X.clientX, X.clientY)) {
-      z.preventDefault();
+    let touch = event.changedTouches[0];
+    if (touch != null && activate(touch.clientX, touch.clientY)) {
+      event.preventDefault();
     }
   }, "touchEnd");
-  let S = __name(() => {
-    m();
+  let focusChanged = __name(() => {
+    sync();
   }, "focusChanged");
-  let V = __name(() => {
-    u();
-    i.removeEventListener("pointerup", T);
-    i.removeEventListener("touchend", k);
-    e.removeEventListener(FlashFocusEvent.FOCUS_IN, S);
-    e.removeEventListener(FlashFocusEvent.FOCUS_OUT, S);
-    document.removeEventListener("selectionchange", v);
-    visualViewport?.removeEventListener("resize", p);
-    visualViewport?.removeEventListener("scroll", p);
-    window.removeEventListener("pagehide", V);
+  let dispose = __name(() => {
+    dismiss();
+    canvas.removeEventListener("pointerup", pointerUp);
+    canvas.removeEventListener("touchend", touchEnd);
+    stage.removeEventListener(FlashFocusEvent.FOCUS_IN, focusChanged);
+    stage.removeEventListener(FlashFocusEvent.FOCUS_OUT, focusChanged);
+    document.removeEventListener("selectionchange", readSelection);
+    visualViewport?.removeEventListener("resize", position);
+    visualViewport?.removeEventListener("scroll", position);
+    window.removeEventListener("pagehide", dispose);
   }, "dispose");
-  i.addEventListener("pointerup", T);
-  i.addEventListener("touchend", k, { passive: false });
-  e.addEventListener(FlashFocusEvent.FOCUS_IN, S);
-  e.addEventListener(FlashFocusEvent.FOCUS_OUT, S);
-  document.addEventListener("selectionchange", v);
-  visualViewport?.addEventListener("resize", p);
-  visualViewport?.addEventListener("scroll", p);
-  window.addEventListener("pagehide", V, { once: true });
+  canvas.addEventListener("pointerup", pointerUp);
+  canvas.addEventListener("touchend", touchEnd, { passive: false });
+  stage.addEventListener(FlashFocusEvent.FOCUS_IN, focusChanged);
+  stage.addEventListener(FlashFocusEvent.FOCUS_OUT, focusChanged);
+  document.addEventListener("selectionchange", readSelection);
+  visualViewport?.addEventListener("resize", position);
+  visualViewport?.addEventListener("scroll", position);
+  window.addEventListener("pagehide", dispose, { once: true });
   return {
     get active() {
-      return b();
+      return active();
     },
-    sync: m,
-    dispose: V,
+    sync,
+    dispose,
   };
 }
 __name(installMobileTextInputBridge, "installMobileTextInputBridge");

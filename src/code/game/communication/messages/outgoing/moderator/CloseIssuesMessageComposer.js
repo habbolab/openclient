@@ -3,10 +3,10 @@ var CloseIssuesMessageComposer = class {
     __name(this, "CloseIssuesMessageComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(t);
-    this._data.push(e.length);
-    for (let r of e) this._data.push(r);
+  constructor(issueIds, resolution) {
+    this._data.push(resolution);
+    this._data.push(issueIds.length);
+    for (let issueId of issueIds) this._data.push(issueId);
   }
   get disposed() {
     return false;

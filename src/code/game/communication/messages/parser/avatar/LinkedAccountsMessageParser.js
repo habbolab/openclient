@@ -24,16 +24,16 @@ var LinkedAccountsMessageParser = class {
   }
   parse(wrapper) {
     let count = wrapper.readInteger();
-    let r = [];
+    let identities = [];
     for (let i = 0; i < count; i++) {
-      let s = wrapper.readByte();
-      let o = wrapper.readString();
-      let d = wrapper.readString();
-      if (s === 1 || s === 2) {
-        r.push({ provider: s, identifier: o, email: d });
+      let provider = wrapper.readByte();
+      let identifier = wrapper.readString();
+      let email = wrapper.readString();
+      if (provider === 1 || provider === 2) {
+        identities.push({ provider, identifier, email });
       }
     }
-    this._identities = r;
+    this._identities = identities;
     return true;
   }
 };

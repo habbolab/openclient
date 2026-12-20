@@ -3,10 +3,10 @@ var WiredTradeAddDeleteItemsMessageComposer = class {
     __name(this, "WiredTradeAddDeleteItemsMessageComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t.length);
-    for (let r of t) this._data.push(r);
+  constructor(isDelete, itemIds) {
+    this._data.push(isDelete);
+    this._data.push(itemIds.length);
+    for (let itemId of itemIds) this._data.push(itemId);
   }
   get disposed() {
     return false;

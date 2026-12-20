@@ -33,10 +33,15 @@ var FurnitureCreditWidgetHandler = class {
         let model = roomObject.getModel();
         if (model == null) return null;
         let number = model.getNumber(RoomObjectVariableEnum.FURNITURE_CREDIT_VALUE);
-        let o = model.getString(RoomObjectVariableEnum.FURNITURE_NFT_CREDIT) === "true";
-        if (o && !(this._container.config?.getBoolean("nft.credit.converting.enabled") ?? false)) return null;
+        let isNftCredit = model.getString(RoomObjectVariableEnum.FURNITURE_NFT_CREDIT) === "true";
+        if (isNftCredit && !(this._container.config?.getBoolean("nft.credit.converting.enabled") ?? false)) return null;
         this._container.events?.dispatchEvent?.(
-          new RoomWidgetCreditFurniUpdateEvent(RoomWidgetCreditFurniUpdateEvent.UPDATE_CREDIT_FURNI, t.id, number, o),
+          new RoomWidgetCreditFurniUpdateEvent(
+            RoomWidgetCreditFurniUpdateEvent.UPDATE_CREDIT_FURNI,
+            t.id,
+            number,
+            isNftCredit,
+          ),
         );
         break;
       }

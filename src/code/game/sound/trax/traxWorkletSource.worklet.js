@@ -1,8 +1,8 @@
 var p = Object.defineProperty;
 var o = (r, value) => p(r, "name", { value, configurable: true });
 var TraxSampleData = class TraxSampleData {
-  constructor(i) {
-    this._id = i;
+  constructor(id) {
+    this._id = id;
   }
   static {
     o(this, "TraxSampleData");
@@ -29,137 +29,137 @@ var TraxSampleData = class TraxSampleData {
       sampleRepeats: this._sampleRepeats,
     };
   }
-  static fromSnapshot(i) {
-    let traxSampleData = new TraxSampleData(i.id);
-    traxSampleData._sampleData = i.data;
-    traxSampleData._samplesPerValue = i.samplesPerValue;
-    traxSampleData._sampleRepeats = i.sampleRepeats;
+  static fromSnapshot(snapshot) {
+    let traxSampleData = new TraxSampleData(snapshot.id);
+    traxSampleData._sampleData = snapshot.data;
+    traxSampleData._samplesPerValue = snapshot.samplesPerValue;
+    traxSampleData._sampleRepeats = snapshot.sampleRepeats;
     return traxSampleData;
   }
-  setSample(i, e, s, a) {
-    if (i == null || this._sampleData == null) return a;
-    let c = this._samplesPerValue * this._sampleRepeats;
-    a = Math.floor(a / c);
-    if (e < 0) {
-      s += e;
-      e = 0;
+  setSample(buffer, bufferOffset, count, position) {
+    if (buffer == null || this._sampleData == null) return position;
+    let samplesPerEntry = this._samplesPerValue * this._sampleRepeats;
+    position = Math.floor(position / samplesPerEntry);
+    if (bufferOffset < 0) {
+      count += bufferOffset;
+      bufferOffset = 0;
     }
-    if (s > i.length - e) {
-      s = i.length - e;
+    if (count > buffer.length - bufferOffset) {
+      count = buffer.length - bufferOffset;
     }
-    let b = Math.floor(s / c);
-    let n = 0;
-    if (b > this._sampleData.length - a) {
-      n = (b - (this._sampleData.length - a)) * c;
-      b = this._sampleData.length - a;
-      if (n > i.length - e) {
-        n = i.length - e;
+    let entryCount = Math.floor(count / samplesPerEntry);
+    let padCount = 0;
+    if (entryCount > this._sampleData.length - position) {
+      padCount = (entryCount - (this._sampleData.length - position)) * samplesPerEntry;
+      entryCount = this._sampleData.length - position;
+      if (padCount > buffer.length - bufferOffset) {
+        padCount = buffer.length - bufferOffset;
       }
     }
     if (this._sampleRepeats === 1) {
       if (this._samplesPerValue === 2)
-        for (; b-- > 0;) {
-          let l = this._sampleData[a++] ?? 0;
-          i[e++] = ((l >> 16) & TraxSampleData.MASK_16BIT) - TraxSampleData.OFFSET_16BIT;
-          i[e++] = (l & TraxSampleData.MASK_16BIT) - TraxSampleData.OFFSET_16BIT;
+        for (; entryCount-- > 0;) {
+          let l = this._sampleData[position++] ?? 0;
+          buffer[bufferOffset++] = ((l >> 16) & TraxSampleData.MASK_16BIT) - TraxSampleData.OFFSET_16BIT;
+          buffer[bufferOffset++] = (l & TraxSampleData.MASK_16BIT) - TraxSampleData.OFFSET_16BIT;
         }
       else if (this._samplesPerValue === 4)
-        for (; b-- > 0;) {
-          let l = this._sampleData[a++] ?? 0;
-          i[e++] = (((l >> 24) & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
-          i[e++] = (((l >> 16) & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
-          i[e++] = (((l >> 8) & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
-          i[e++] = ((l & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
+        for (; entryCount-- > 0;) {
+          let l = this._sampleData[position++] ?? 0;
+          buffer[bufferOffset++] = (((l >> 24) & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
+          buffer[bufferOffset++] = (((l >> 16) & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
+          buffer[bufferOffset++] = (((l >> 8) & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
+          buffer[bufferOffset++] = ((l & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
         }
     } else if (this._sampleRepeats >= 2) {
       if (this._samplesPerValue === 2)
-        for (; b-- > 0;) {
-          let l = this._sampleData[a++] ?? 0;
+        for (; entryCount-- > 0;) {
+          let l = this._sampleData[position++] ?? 0;
           let d = ((l >> 16) & TraxSampleData.MASK_16BIT) - TraxSampleData.OFFSET_16BIT;
-          for (let j = this._sampleRepeats; j > 0; j--) i[e++] = d;
+          for (let j = this._sampleRepeats; j > 0; j--) buffer[bufferOffset++] = d;
           d = (l & TraxSampleData.MASK_16BIT) - TraxSampleData.OFFSET_16BIT;
-          for (let j = this._sampleRepeats; j > 0; j--) i[e++] = d;
+          for (let j = this._sampleRepeats; j > 0; j--) buffer[bufferOffset++] = d;
         }
       else if (this._samplesPerValue === 4)
-        for (; b-- > 0;) {
-          let l = this._sampleData[a++] ?? 0;
+        for (; entryCount-- > 0;) {
+          let l = this._sampleData[position++] ?? 0;
           let d = (((l >> 24) & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
-          for (let j = this._sampleRepeats; j > 0; j--) i[e++] = d;
+          for (let j = this._sampleRepeats; j > 0; j--) buffer[bufferOffset++] = d;
           d = (((l >> 16) & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
-          for (let j = this._sampleRepeats; j > 0; j--) i[e++] = d;
+          for (let j = this._sampleRepeats; j > 0; j--) buffer[bufferOffset++] = d;
           d = (((l >> 8) & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
-          for (let j = this._sampleRepeats; j > 0; j--) i[e++] = d;
+          for (let j = this._sampleRepeats; j > 0; j--) buffer[bufferOffset++] = d;
           d = ((l & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
-          for (let j = this._sampleRepeats; j > 0; j--) i[e++] = d;
+          for (let j = this._sampleRepeats; j > 0; j--) buffer[bufferOffset++] = d;
         }
     }
-    for (; n-- > 0;) i[e++] = 0;
-    return a * c;
+    for (; padCount-- > 0;) buffer[bufferOffset++] = 0;
+    return position * samplesPerEntry;
   }
-  addSample(i, e, s, a) {
-    if (i == null || this._sampleData == null) return a;
-    let c = this._samplesPerValue * this._sampleRepeats;
-    a = Math.floor(a / c);
-    if (e < 0) {
-      s += e;
-      e = 0;
+  addSample(buffer, bufferOffset, count, position) {
+    if (buffer == null || this._sampleData == null) return position;
+    let samplesPerEntry = this._samplesPerValue * this._sampleRepeats;
+    position = Math.floor(position / samplesPerEntry);
+    if (bufferOffset < 0) {
+      count += bufferOffset;
+      bufferOffset = 0;
     }
-    if (s > i.length - e) {
-      s = i.length - e;
+    if (count > buffer.length - bufferOffset) {
+      count = buffer.length - bufferOffset;
     }
-    let b = Math.floor(s / c);
-    if (b > this._sampleData.length - a) {
-      b = this._sampleData.length - a;
+    let entryCount = Math.floor(count / samplesPerEntry);
+    if (entryCount > this._sampleData.length - position) {
+      entryCount = this._sampleData.length - position;
     }
     if (this._sampleRepeats === 1) {
       if (this._samplesPerValue === 2)
-        for (; b-- > 0;) {
-          let n = this._sampleData[a++] ?? 0;
-          i[e++] += ((n >> 16) & TraxSampleData.MASK_16BIT) - TraxSampleData.OFFSET_16BIT;
-          i[e++] += (n & TraxSampleData.MASK_16BIT) - TraxSampleData.OFFSET_16BIT;
+        for (; entryCount-- > 0;) {
+          let n = this._sampleData[position++] ?? 0;
+          buffer[bufferOffset++] += ((n >> 16) & TraxSampleData.MASK_16BIT) - TraxSampleData.OFFSET_16BIT;
+          buffer[bufferOffset++] += (n & TraxSampleData.MASK_16BIT) - TraxSampleData.OFFSET_16BIT;
         }
       else if (this._samplesPerValue === 4)
-        for (; b-- > 0;) {
-          let n = this._sampleData[a++] ?? 0;
-          i[e++] += (((n >> 24) & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
-          i[e++] += (((n >> 16) & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
-          i[e++] += (((n >> 8) & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
-          i[e++] += ((n & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
+        for (; entryCount-- > 0;) {
+          let n = this._sampleData[position++] ?? 0;
+          buffer[bufferOffset++] += (((n >> 24) & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
+          buffer[bufferOffset++] += (((n >> 16) & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
+          buffer[bufferOffset++] += (((n >> 8) & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
+          buffer[bufferOffset++] += ((n & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
         }
     } else if (this._sampleRepeats >= 2) {
       if (this._samplesPerValue === 2)
-        for (; b-- > 0;) {
-          let n = this._sampleData[a++] ?? 0;
+        for (; entryCount-- > 0;) {
+          let n = this._sampleData[position++] ?? 0;
           let l = ((n >> 16) & TraxSampleData.MASK_16BIT) - TraxSampleData.OFFSET_16BIT;
-          for (let j = this._sampleRepeats; j > 0; j--) i[e++] += l;
+          for (let j = this._sampleRepeats; j > 0; j--) buffer[bufferOffset++] += l;
           l = (n & TraxSampleData.MASK_16BIT) - TraxSampleData.OFFSET_16BIT;
-          for (let j = this._sampleRepeats; j > 0; j--) i[e++] += l;
+          for (let j = this._sampleRepeats; j > 0; j--) buffer[bufferOffset++] += l;
         }
       else if (this._samplesPerValue === 4)
-        for (; b-- > 0;) {
-          let n = this._sampleData[a++] ?? 0;
+        for (; entryCount-- > 0;) {
+          let n = this._sampleData[position++] ?? 0;
           let l = (((n >> 24) & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
-          for (let j = this._sampleRepeats; j > 0; j--) i[e++] += l;
+          for (let j = this._sampleRepeats; j > 0; j--) buffer[bufferOffset++] += l;
           l = (((n >> 16) & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
-          for (let j = this._sampleRepeats; j > 0; j--) i[e++] += l;
+          for (let j = this._sampleRepeats; j > 0; j--) buffer[bufferOffset++] += l;
           l = (((n >> 8) & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
-          for (let j = this._sampleRepeats; j > 0; j--) i[e++] += l;
+          for (let j = this._sampleRepeats; j > 0; j--) buffer[bufferOffset++] += l;
           l = ((n & TraxSampleData.MASK_8BIT) - TraxSampleData.OFFSET_8BIT) << 8;
-          for (let j = this._sampleRepeats; j > 0; j--) i[e++] += l;
+          for (let j = this._sampleRepeats; j > 0; j--) buffer[bufferOffset++] += l;
         }
     }
-    return a * c;
+    return position * samplesPerEntry;
   }
 };
 var TraxMixer = class TraxMixer {
-  constructor(channelSequences, length, s, end, mixFadeInLength, mixFadeOutLength) {
+  constructor(channelSequences, length, mixStartPosition, end, mixFadeInLength, mixFadeOutLength) {
     this._channelSequences = channelSequences;
     this._length = length;
-    this._mixStartPosition = s;
+    this._mixStartPosition = mixStartPosition;
     this._end = end;
     this._mixFadeInLength = mixFadeInLength;
     this._mixFadeOutLength = mixFadeOutLength;
-    this._position = s;
+    this._position = mixStartPosition;
   }
   static {
     o(this, "TraxMixer");
@@ -167,72 +167,73 @@ var TraxMixer = class TraxMixer {
   static BUFFER_LENGTH = 8192;
   _mixingBuffer = new Array(TraxMixer.BUFFER_LENGTH).fill(0);
   _position;
-  read(i, e) {
-    let s = Math.min(TraxMixer.BUFFER_LENGTH, this._end - this._position);
-    if (s <= 0) return 0;
+  read(output, clip) {
+    let sampleCount = Math.min(TraxMixer.BUFFER_LENGTH, this._end - this._position);
+    if (sampleCount <= 0) return 0;
     this.mixNextBlock();
-    let a = this._end - this._mixStartPosition;
-    for (let c = 0; c < s; c++) {
-      let b = this._position - this._mixStartPosition + c;
-      let n = Number(this._mixingBuffer[c] ?? 0) * TraxSampleData.SAMPLE_VALUE_MULTIPLIER;
-      if (this._mixFadeInLength > 0 && b < this._mixFadeInLength) {
-        n *= b / this._mixFadeInLength;
+    let totalLength = this._end - this._mixStartPosition;
+    for (let index = 0; index < sampleCount; index++) {
+      let mixPosition = this._position - this._mixStartPosition + index;
+      let value = Number(this._mixingBuffer[index] ?? 0) * TraxSampleData.SAMPLE_VALUE_MULTIPLIER;
+      if (this._mixFadeInLength > 0 && mixPosition < this._mixFadeInLength) {
+        value *= mixPosition / this._mixFadeInLength;
       }
-      if (this._mixFadeOutLength > 0 && a - b <= this._mixFadeOutLength) {
-        n *= Math.max(0, (a - b) / this._mixFadeOutLength);
+      if (this._mixFadeOutLength > 0 && totalLength - mixPosition <= this._mixFadeOutLength) {
+        value *= Math.max(0, (totalLength - mixPosition) / this._mixFadeOutLength);
       }
-      i[c] = e ? Math.max(-1, Math.min(1, n)) : n;
+      output[index] = clip ? Math.max(-1, Math.min(1, value)) : value;
     }
     this._position += TraxMixer.BUFFER_LENGTH;
-    return s;
+    return sampleCount;
   }
   mixNextBlock() {
     let length = this._channelSequences.length;
     for (let i = length - 1; i >= 0; i--) {
-      let s = this._channelSequences[i];
-      let a = 0;
-      for (; a < s.length && (s[a]?.start ?? 0) < this._position;) a++;
-      a--;
-      let c = s[a]?.sample ?? null;
-      let b = 0;
-      if (c != null) {
-        let start = s[a]?.start ?? 0;
-        b = this._position - start;
-        if (c.id === 0 || b < 0) {
-          c = null;
+      let sequence = this._channelSequences[i];
+      let sequenceIndex = 0;
+      for (; sequenceIndex < sequence.length && (sequence[sequenceIndex]?.start ?? 0) < this._position;)
+        sequenceIndex++;
+      sequenceIndex--;
+      let currentSample = sequence[sequenceIndex]?.sample ?? null;
+      let sampleOffset = 0;
+      if (currentSample != null) {
+        let start = sequence[sequenceIndex]?.start ?? 0;
+        sampleOffset = this._position - start;
+        if (currentSample.id === 0 || sampleOffset < 0) {
+          currentSample = null;
         }
       }
-      let n = TraxMixer.BUFFER_LENGTH;
-      if (this._length - this._position < n) {
-        n = this._length - this._position;
+      let blockLength = TraxMixer.BUFFER_LENGTH;
+      if (this._length - this._position < blockLength) {
+        blockLength = this._length - this._position;
       }
-      let l = 0;
-      for (; l < n;) {
-        let d = n;
-        if (a < s.length - 1) {
-          let start = s[a + 1]?.start ?? 0;
-          if (n + this._position >= start) {
-            d = start - this._position;
+      let written = 0;
+      for (; written < blockLength;) {
+        let chunkLength = blockLength;
+        if (sequenceIndex < sequence.length - 1) {
+          let start = sequence[sequenceIndex + 1]?.start ?? 0;
+          if (blockLength + this._position >= start) {
+            chunkLength = start - this._position;
           }
         }
-        if (d > n - l) {
-          d = n - l;
+        if (chunkLength > blockLength - written) {
+          chunkLength = blockLength - written;
         }
         if (i === length - 1) {
-          if (c != null) {
-            b = c.setSample(this._mixingBuffer, l, d, b);
-            l += d;
-          } else for (let k = 0; k < d; k++) this._mixingBuffer[l++] = 0;
+          if (currentSample != null) {
+            sampleOffset = currentSample.setSample(this._mixingBuffer, written, chunkLength, sampleOffset);
+            written += chunkLength;
+          } else for (let k = 0; k < chunkLength; k++) this._mixingBuffer[written++] = 0;
         } else {
-          if (c != null) {
-            b = c.addSample(this._mixingBuffer, l, d, b);
+          if (currentSample != null) {
+            sampleOffset = currentSample.addSample(this._mixingBuffer, written, chunkLength, sampleOffset);
           }
-          l += d;
+          written += chunkLength;
         }
-        if (l < n) {
-          let sample = s[++a]?.sample ?? null;
-          c = sample == null || sample.id === 0 ? null : sample;
-          b = 0;
+        if (written < blockLength) {
+          let sample = sequence[++sequenceIndex]?.sample ?? null;
+          currentSample = sample == null || sample.id === 0 ? null : sample;
+          sampleOffset = 0;
         }
       }
     }
@@ -248,35 +249,37 @@ var _ = class extends AudioWorkletProcessor {
   _workletBlockIndex = 0;
   _started = false;
   _stopAtTime = Number.POSITIVE_INFINITY;
-  constructor(i) {
+  constructor(options) {
     super();
-    let processorOptions = i.processorOptions;
-    let s = processorOptions.samples.map((c) => TraxSampleData.fromSnapshot(c));
-    let a = processorOptions.sequence.map((c) => c.map(([b, n]) => ({ start: b, sample: s[n] })));
+    let processorOptions = options.processorOptions;
+    let samples = processorOptions.samples.map((snapshot) => TraxSampleData.fromSnapshot(snapshot));
+    let sequence = processorOptions.sequence.map((channel) =>
+      channel.map(([start, sampleIndex]) => ({ start, sample: samples[sampleIndex] })),
+    );
     this._workletMixer = new TraxMixer(
-      a,
+      sequence,
       processorOptions.length,
       processorOptions.start,
       processorOptions.end,
       processorOptions.fadeIn,
       processorOptions.fadeOut,
     );
-    this.port.onmessage = (c) => {
-      if (c.data[0] === "stop") {
+    this.port.onmessage = (event) => {
+      if (event.data[0] === "stop") {
         this._workletMixer = null;
       } else {
-        this._stopAtTime = c.data[1];
+        this._stopAtTime = event.data[1];
       }
     };
   }
-  process(i, e) {
-    let s = e[0];
-    if (this._workletMixer == null || s.length === 0) return false;
+  process(i, outputs) {
+    let outputChannels = outputs[0];
+    if (this._workletMixer == null || outputChannels.length === 0) return false;
     if (!this._started) {
       this._started = true;
       this.port.postMessage(["started", currentTime]);
     }
-    let length = s[0].length;
+    let length = outputChannels[0].length;
     for (let i = 0; i < length; i++) {
       if (currentTime + i / sampleRate >= this._stopAtTime) return this.complete();
       if (
@@ -286,8 +289,8 @@ var _ = class extends AudioWorkletProcessor {
         this._workletBlockLength === 0)
       )
         return this.complete();
-      let b = this._workletBlock[this._workletBlockIndex++];
-      for (let n of s) n[i] = b;
+      let sample = this._workletBlock[this._workletBlockIndex++];
+      for (let channel of outputChannels) channel[i] = sample;
     }
     return true;
   }

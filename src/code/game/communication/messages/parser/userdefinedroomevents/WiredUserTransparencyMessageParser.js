@@ -14,10 +14,10 @@ var WiredUserTransparencyMessageParser = class {
     return true;
   }
   parse(wrapper) {
-    let t = wrapper.readInteger();
-    if (t < 0) return false;
+    let count = wrapper.readInteger();
+    if (count < 0) return false;
     this._roomIndices = [];
-    for (let i = 0; i < t; i++) this._roomIndices.push(wrapper.readInteger());
+    for (let i = 0; i < count; i++) this._roomIndices.push(wrapper.readInteger());
     this._transparency = wrapper.readInteger();
     this._allowClickThrough = wrapper.readBoolean();
     this._easingMode = wrapper.readInteger();

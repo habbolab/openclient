@@ -15,17 +15,20 @@ var ClubSpecialInfoBubbleView = class ClubSpecialInfoBubbleView {
         String(this._data.totalCreditsSpent),
       ),
     );
-    let s = Math.trunc(this._data.kickbackPercentage * 100);
-    let o = this._controller?.localization?.getLocalization("hccenter.breakdown.paydayfactor.percent", "") ?? "";
-    if (o.length > 0) {
-      o = o.replace("%percent%", String(s)).replace("%multiplier%", String(this._data.kickbackPercentage));
+    let percent = Math.trunc(this._data.kickbackPercentage * 100);
+    let factorText =
+      this._controller?.localization?.getLocalization("hccenter.breakdown.paydayfactor.percent", "") ?? "";
+    if (factorText.length > 0) {
+      factorText = factorText
+        .replace("%percent%", String(percent))
+        .replace("%multiplier%", String(this._data.kickbackPercentage));
     } else {
-      o = this.getLocalization("hccenter.breakdown.paydayfactor").replace(
+      factorText = this.getLocalization("hccenter.breakdown.paydayfactor").replace(
         "%percent%",
         String(this._data.kickbackPercentage),
       );
     }
-    this.setElementText("info_factor", o);
+    this.setElementText("info_factor", factorText);
     this.setElementText(
       "info_streakbonus",
       this.getLocalization("hccenter.breakdown.streakbonus").replace(
@@ -33,14 +36,17 @@ var ClubSpecialInfoBubbleView = class ClubSpecialInfoBubbleView {
         String(this._data.creditRewardForStreakBonus),
       ),
     );
-    let d =
+    let actualCredits =
       Math.trunc(
         (this._data.kickbackPercentage * this._data.totalCreditsSpent + this._data.creditRewardForStreakBonus) * 100,
       ) / 100;
-    let c = Math.trunc((this._data.creditRewardForMonthlySpent + this._data.creditRewardForStreakBonus) * 100) / 100;
+    let totalCredits =
+      Math.trunc((this._data.creditRewardForMonthlySpent + this._data.creditRewardForStreakBonus) * 100) / 100;
     this.setElementText(
       "info_total",
-      this.getLocalization("hccenter.breakdown.total").replace("%credits%", String(c)).replace("%actual%", String(d)),
+      this.getLocalization("hccenter.breakdown.total")
+        .replace("%credits%", String(totalCredits))
+        .replace("%actual%", String(actualCredits)),
     );
     this._window.activate();
     this._controller?.stage?.addEventListener(FlashMouseEvent.CLICK, this.onStageClick);
@@ -56,12 +62,12 @@ var ClubSpecialInfoBubbleView = class ClubSpecialInfoBubbleView {
     this._window = null;
     this._controller = null;
   }
-  onInput = __name((e, t) => {
-    let r = e;
-    let a = t;
-    if (!(r?.type !== WindowMouseEvent.DOWN || a == null || this._controller == null)) {
-      r.stopImmediatePropagation();
-      if (a.name === "special_infolink") {
+  onInput = __name((event, target) => {
+    let mouseEvent = event;
+    let targetWindow = target;
+    if (!(mouseEvent?.type !== WindowMouseEvent.DOWN || targetWindow == null || this._controller == null)) {
+      mouseEvent.stopImmediatePropagation();
+      if (targetWindow.name === "special_infolink") {
         this._controller.openPaydayHelpPage();
       }
       this._controller.removeBreakdown();
@@ -87,13 +93,13 @@ var ClubSpecialInfoBubbleView = class ClubSpecialInfoBubbleView {
     flashPoint.y += windowModel.height * 0.5 - this._window.height * 0.5;
     this._window.position = flashPoint;
   }
-  setElementText(e, t) {
-    let childByName = this._window?.findChildByName(e);
+  setElementText(elementName, text) {
+    let childByName = this._window?.findChildByName(elementName);
     if (childByName != null) {
-      childByName.text = t;
+      childByName.text = text;
     }
   }
-  getLocalization(e) {
-    return this._controller?.localization?.getLocalization(e, e) ?? "";
+  getLocalization(key) {
+    return this._controller?.localization?.getLocalization(key, key) ?? "";
   }
 };

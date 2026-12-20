@@ -39,36 +39,36 @@ var initGlGeometrySystem = __esm(() => {
       });
     }
     contextChange() {
-      let e = (this.gl = this._renderer.gl);
+      let gl = (this.gl = this._renderer.gl);
       if (!this._renderer.context.supports.vertexArrayObject)
         throw new Error("[PixiJS] Vertex Array Objects are not supported on this device");
       this.destroyAll(true);
       let vertexArrayObject = this._renderer.context.extensions.vertexArrayObject;
       if (vertexArrayObject) {
-        e.createVertexArray = () => vertexArrayObject.createVertexArrayOES();
-        e.bindVertexArray = (a) => vertexArrayObject.bindVertexArrayOES(a);
-        e.deleteVertexArray = (a) => vertexArrayObject.deleteVertexArrayOES(a);
+        gl.createVertexArray = () => vertexArrayObject.createVertexArrayOES();
+        gl.bindVertexArray = (vao) => vertexArrayObject.bindVertexArrayOES(vao);
+        gl.deleteVertexArray = (vao) => vertexArrayObject.deleteVertexArrayOES(vao);
       }
       let vertexAttribDivisorANGLE = this._renderer.context.extensions.vertexAttribDivisorANGLE;
       if (vertexAttribDivisorANGLE) {
-        e.drawArraysInstanced = (a, s, o, d) => {
-          vertexAttribDivisorANGLE.drawArraysInstancedANGLE(a, s, o, d);
+        gl.drawArraysInstanced = (mode, first, count, instanceCount) => {
+          vertexAttribDivisorANGLE.drawArraysInstancedANGLE(mode, first, count, instanceCount);
         };
-        e.drawElementsInstanced = (a, s, o, d, c) => {
-          vertexAttribDivisorANGLE.drawElementsInstancedANGLE(a, s, o, d, c);
+        gl.drawElementsInstanced = (mode, count, type, offset, instanceCount) => {
+          vertexAttribDivisorANGLE.drawElementsInstancedANGLE(mode, count, type, offset, instanceCount);
         };
-        e.vertexAttribDivisor = (a, s) => vertexAttribDivisorANGLE.vertexAttribDivisorANGLE(a, s);
+        gl.vertexAttribDivisor = (index, divisor) => vertexAttribDivisorANGLE.vertexAttribDivisorANGLE(index, divisor);
       }
       this._activeGeometry = null;
       this._activeVao = null;
     }
-    bind(activeGeometry, t) {
-      let r = this.gl;
+    bind(activeGeometry, program) {
+      let gl = this.gl;
       this._activeGeometry = activeGeometry;
-      let vao = this.getVao(activeGeometry, t);
+      let vao = this.getVao(activeGeometry, program);
       if (this._activeVao !== vao) {
         this._activeVao = vao;
-        r.bindVertexArray(vao);
+        gl.bindVertexArray(vao);
       }
       this.updateBuffers();
     }
@@ -79,138 +79,145 @@ var initGlGeometrySystem = __esm(() => {
       let activeGeometry = this._activeGeometry;
       let buffer = this._renderer.buffer;
       for (let i = 0; i < activeGeometry.buffers.length; i++) {
-        let a = activeGeometry.buffers[i];
-        buffer.updateBuffer(a);
+        let geometryBuffer = activeGeometry.buffers[i];
+        buffer.updateBuffer(geometryBuffer);
       }
       activeGeometry._gcLastUsed = this._renderer.gc.now;
     }
-    checkCompatibility(e, t) {
-      let attributes = e.attributes;
-      let attributeData = t._attributeData;
-      for (let s in attributeData)
-        if (!attributes[s]) throw new Error(`shader and geometry incompatible, geometry missing the "${s}" attribute`);
+    checkCompatibility(geometry, program) {
+      let attributes = geometry.attributes;
+      let attributeData = program._attributeData;
+      for (let attributeName in attributeData)
+        if (!attributes[attributeName])
+          throw new Error(`shader and geometry incompatible, geometry missing the "${attributeName}" attribute`);
     }
-    getSignature(e, t) {
-      let attributes = e.attributes;
-      let attributeData = t._attributeData;
-      let s = ["g", e.uid];
-      for (let o in attributes)
-        if (attributeData[o]) {
-          s.push(o, attributeData[o].location);
+    getSignature(geometry, program) {
+      let attributes = geometry.attributes;
+      let attributeData = program._attributeData;
+      let signature = ["g", geometry.uid];
+      for (let attributeName in attributes)
+        if (attributeData[attributeName]) {
+          signature.push(attributeName, attributeData[attributeName].location);
         }
-      return s.join("-");
+      return signature.join("-");
     }
-    getVao(e, t) {
-      return e._gpuData[this._renderer.uid]?.vaoCache[t._key] || this.initGeometryVao(e, t);
+    getVao(geometry, program) {
+      return geometry._gpuData[this._renderer.uid]?.vaoCache[program._key] || this.initGeometryVao(geometry, program);
     }
-    initGeometryVao(e, t, r = true) {
-      let a = this._renderer.gl;
+    initGeometryVao(geometry, program, r = true) {
+      let gl = this._renderer.gl;
       let buffer = this._renderer.buffer;
-      this._renderer.shader._getProgramData(t);
-      this.checkCompatibility(e, t);
-      let signature = this.getSignature(e, t);
-      let d = e._gpuData[this._renderer.uid];
-      if (!d) {
-        d = new GlGeometryGpuData();
-        e._gpuData[this._renderer.uid] = d;
-        this._managedGeometries.add(e);
+      this._renderer.shader._getProgramData(program);
+      this.checkCompatibility(geometry, program);
+      let signature = this.getSignature(geometry, program);
+      let gpuData = geometry._gpuData[this._renderer.uid];
+      if (!gpuData) {
+        gpuData = new GlGeometryGpuData();
+        geometry._gpuData[this._renderer.uid] = gpuData;
+        this._managedGeometries.add(geometry);
       }
-      let vaoCache = d.vaoCache;
-      let f = vaoCache[signature];
-      if (f) {
-        vaoCache[t._key] = f;
-        return f;
+      let vaoCache = gpuData.vaoCache;
+      let vao = vaoCache[signature];
+      if (vao) {
+        vaoCache[program._key] = vao;
+        return vao;
       }
-      ensureAttributes(e, t._attributeData);
-      let buffers = e.buffers;
-      f = a.createVertexArray();
-      a.bindVertexArray(f);
+      ensureAttributes(geometry, program._attributeData);
+      let buffers = geometry.buffers;
+      vao = gl.createVertexArray();
+      gl.bindVertexArray(vao);
       for (let i = 0; i < buffers.length; i++) {
-        let _ = buffers[i];
-        buffer.bind(_);
+        let geometryBuffer = buffers[i];
+        buffer.bind(geometryBuffer);
       }
-      this.activateVao(e, t);
-      vaoCache[t._key] = f;
-      vaoCache[signature] = f;
-      a.bindVertexArray(null);
-      return f;
+      this.activateVao(geometry, program);
+      vaoCache[program._key] = vao;
+      vaoCache[signature] = vao;
+      gl.bindVertexArray(null);
+      return vao;
     }
-    onGeometryUnload(e, t = false) {
-      let r = e._gpuData[this._renderer.uid];
-      if (!r) return;
-      let vaoCache = r.vaoCache;
-      if (!t)
-        for (let s in vaoCache) {
-          if (this._activeVao === vaoCache[s]) {
+    onGeometryUnload(geometry, contextLost = false) {
+      let gpuData = geometry._gpuData[this._renderer.uid];
+      if (!gpuData) return;
+      let vaoCache = gpuData.vaoCache;
+      if (!contextLost)
+        for (let signature in vaoCache) {
+          if (this._activeVao === vaoCache[signature]) {
             this.resetState();
           }
-          this.gl.deleteVertexArray(vaoCache[s]);
+          this.gl.deleteVertexArray(vaoCache[signature]);
         }
     }
-    destroyAll(e = false) {
-      this._managedGeometries.removeAll(e);
+    destroyAll(contextLost = false) {
+      this._managedGeometries.removeAll(contextLost);
     }
-    activateVao(e, t) {
-      let r = this._renderer.gl;
+    activateVao(geometry, program) {
+      let gl = this._renderer.gl;
       let buffer = this._renderer.buffer;
-      let attributes = e.attributes;
-      if (e.indexBuffer) {
-        buffer.bind(e.indexBuffer);
+      let attributes = geometry.attributes;
+      if (geometry.indexBuffer) {
+        buffer.bind(geometry.indexBuffer);
       }
-      let o = null;
-      for (let d in attributes) {
-        let c = attributes[d];
-        let buffer2 = c.buffer;
+      let lastGlBuffer = null;
+      for (let attributeName in attributes) {
+        let attribute = attributes[attributeName];
+        let buffer2 = attribute.buffer;
         let glBuffer = buffer.getGlBuffer(buffer2);
-        let b = t._attributeData[d];
-        if (b) {
-          if (o !== glBuffer) {
+        let attributeData = program._attributeData[attributeName];
+        if (attributeData) {
+          if (lastGlBuffer !== glBuffer) {
             buffer.bind(buffer2);
-            o = glBuffer;
+            lastGlBuffer = glBuffer;
           }
-          let location = b.location;
-          r.enableVertexAttribArray(location);
-          let attributeInfoFromFormat = getAttributeInfoFromFormat(c.format);
-          let glTypeFromFormat = getGlTypeFromFormat(c.format);
-          if (b.format?.substring(1, 4) === "int") {
-            r.vertexAttribIPointer(location, attributeInfoFromFormat.size, glTypeFromFormat, c.stride, c.offset);
+          let location = attributeData.location;
+          gl.enableVertexAttribArray(location);
+          let attributeInfoFromFormat = getAttributeInfoFromFormat(attribute.format);
+          let glTypeFromFormat = getGlTypeFromFormat(attribute.format);
+          if (attributeData.format?.substring(1, 4) === "int") {
+            gl.vertexAttribIPointer(
+              location,
+              attributeInfoFromFormat.size,
+              glTypeFromFormat,
+              attribute.stride,
+              attribute.offset,
+            );
           } else {
-            r.vertexAttribPointer(
+            gl.vertexAttribPointer(
               location,
               attributeInfoFromFormat.size,
               glTypeFromFormat,
               attributeInfoFromFormat.normalised,
-              c.stride,
-              c.offset,
+              attribute.stride,
+              attribute.offset,
             );
           }
-          if (c.instance)
+          if (attribute.instance)
             if (this.hasInstance) {
-              let divisor = c.divisor ?? 1;
-              r.vertexAttribDivisor(location, divisor);
+              let divisor = attribute.divisor ?? 1;
+              gl.vertexAttribDivisor(location, divisor);
             } else throw new Error("geometry error, GPU Instancing is not supported on this device");
         }
       }
     }
-    draw(e, t, r, a) {
+    draw(topology, size, start, instanceCount) {
       let { gl: renderer } = this._renderer;
       let activeGeometry = this._activeGeometry;
-      let d = topologyToGlMap[e || activeGeometry.topology];
-      a ?? (a = activeGeometry.instanceCount);
+      let glTopology = topologyToGlMap[topology || activeGeometry.topology];
+      instanceCount ?? (instanceCount = activeGeometry.instanceCount);
       if (activeGeometry.indexBuffer) {
         let BYTES_PER_ELEMENT = activeGeometry.indexBuffer.data.BYTES_PER_ELEMENT;
-        let f = BYTES_PER_ELEMENT === 2 ? renderer.UNSIGNED_SHORT : renderer.UNSIGNED_INT;
-        let l = t || activeGeometry.indexCount || activeGeometry.indexBuffer.data.length;
-        let b = (r || 0) * BYTES_PER_ELEMENT;
-        if (a !== 1) {
-          renderer.drawElementsInstanced(d, l, f, b, a);
+        let indexType = BYTES_PER_ELEMENT === 2 ? renderer.UNSIGNED_SHORT : renderer.UNSIGNED_INT;
+        let count = size || activeGeometry.indexCount || activeGeometry.indexBuffer.data.length;
+        let byteOffset = (start || 0) * BYTES_PER_ELEMENT;
+        if (instanceCount !== 1) {
+          renderer.drawElementsInstanced(glTopology, count, indexType, byteOffset, instanceCount);
         } else {
-          renderer.drawElements(d, l, f, b);
+          renderer.drawElements(glTopology, count, indexType, byteOffset);
         }
-      } else if (a !== 1) {
-        renderer.drawArraysInstanced(d, r || 0, t || activeGeometry.vertexCount, a);
+      } else if (instanceCount !== 1) {
+        renderer.drawArraysInstanced(glTopology, start || 0, size || activeGeometry.vertexCount, instanceCount);
       } else {
-        renderer.drawArrays(d, r || 0, t || activeGeometry.vertexCount);
+        renderer.drawArrays(glTopology, start || 0, size || activeGeometry.vertexCount);
       }
       return this;
     }

@@ -10,56 +10,56 @@ var PrivateMarketplaceOffersParser = class {
     this._offers = [];
     return true;
   }
-  parse(e) {
-    let count = e.readInteger();
-    let r = [];
+  parse(wrapper) {
+    let count = wrapper.readInteger();
+    let offers = [];
     for (let i = 0; i < count; i++) {
-      let s = e.readInteger();
-      let o = e.readInteger();
-      let d = e.readInteger();
-      let c = e.readInteger();
-      let f = e.readInteger();
-      let l = e.readInteger();
-      let b = f === MarketPlaceOffersParser.FAKE_FURNITYPE_USABLE;
-      let _ = false;
-      let u = "";
-      let p = null;
-      switch (f) {
+      let targetAvatarId = wrapper.readInteger();
+      let ownerAvatarId = wrapper.readInteger();
+      let offerId = wrapper.readInteger();
+      let status = wrapper.readInteger();
+      let furniType = wrapper.readInteger();
+      let furniId = wrapper.readInteger();
+      let isUsable = furniType === MarketPlaceOffersParser.FAKE_FURNITYPE_USABLE;
+      let isUsed = false;
+      let extraData = "";
+      let stuffData = null;
+      switch (furniType) {
         case MarketPlaceOffersParser.FURNITYPE_STUFF:
         case MarketPlaceOffersParser.FAKE_FURNITYPE_USABLE:
-          p = ObjectDataParser.parseStuffData(e);
-          _ = b && e.readBoolean();
-          f = MarketPlaceOffersParser.FURNITYPE_STUFF;
+          stuffData = ObjectDataParser.parseStuffData(wrapper);
+          isUsed = isUsable && wrapper.readBoolean();
+          furniType = MarketPlaceOffersParser.FURNITYPE_STUFF;
           break;
         case MarketPlaceOffersParser.FURNITYPE_WALL:
-          u = e.readString();
+          extraData = wrapper.readString();
           break;
         case MarketPlaceOffersParser.FAKE_FURNITYPE_UNIQUE:
-          p = new LegacyStuffData();
-          p.uniqueSerialNumber = e.readInteger();
-          p.uniqueSeriesSize = e.readInteger();
-          f = MarketPlaceOffersParser.FURNITYPE_STUFF;
+          stuffData = new LegacyStuffData();
+          stuffData.uniqueSerialNumber = wrapper.readInteger();
+          stuffData.uniqueSeriesSize = wrapper.readInteger();
+          furniType = MarketPlaceOffersParser.FURNITYPE_STUFF;
           break;
         default:
           return false;
       }
-      r.push({
-        targetAvatarId: s,
-        ownerAvatarId: o,
-        offerId: d,
-        status: c,
-        furniType: f,
-        furniId: l,
-        extraData: u,
-        stuffData: p,
-        price: e.readInteger(),
-        timeLeftMinutes: e.readInteger(),
-        averagePrice: e.readInteger(),
-        isUsable: b,
-        isUsed: _,
+      offers.push({
+        targetAvatarId,
+        ownerAvatarId,
+        offerId,
+        status,
+        furniType,
+        furniId,
+        extraData,
+        stuffData,
+        price: wrapper.readInteger(),
+        timeLeftMinutes: wrapper.readInteger(),
+        averagePrice: wrapper.readInteger(),
+        isUsable,
+        isUsed,
       });
     }
-    this._offers = r;
+    this._offers = offers;
     return true;
   }
 };

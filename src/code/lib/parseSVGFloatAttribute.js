@@ -1,6 +1,6 @@
-function parseSVGFloatAttribute(i, e, t) {
-  let attribute = i.getAttribute(e);
-  return attribute ? Number(attribute) : t;
+function parseSVGFloatAttribute(element, attributeName, fallback) {
+  let attribute = element.getAttribute(attributeName);
+  return attribute ? Number(attribute) : fallback;
 }
 var initParseSVGFloatAttribute = __esm(() => {
   "use strict";

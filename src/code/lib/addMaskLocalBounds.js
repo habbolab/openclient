@@ -1,18 +1,22 @@
-function addMaskLocalBounds(i, e, t) {
-  let r = boundsPool.get();
-  i.measurable = true;
-  let a = matrixPool.get().identity();
-  let matrixRelativeToParent = getMatrixRelativeToParent(i, t, a);
-  getLocalBounds(i, r, matrixRelativeToParent);
-  i.measurable = false;
-  e.addBoundsMask(r);
-  matrixPool.return(a);
-  boundsPool.return(r);
+function addMaskLocalBounds(mask, bounds, localRoot) {
+  let tempBounds = boundsPool.get();
+  mask.measurable = true;
+  let matrix = matrixPool.get().identity();
+  let matrixRelativeToParent = getMatrixRelativeToParent(mask, localRoot, matrix);
+  getLocalBounds(mask, tempBounds, matrixRelativeToParent);
+  mask.measurable = false;
+  bounds.addBoundsMask(tempBounds);
+  matrixPool.return(matrix);
+  boundsPool.return(tempBounds);
 }
-function getMatrixRelativeToParent(i, e, t) {
-  return i
-    ? (i !== e && (getMatrixRelativeToParent(i.parent, e, t), i.updateLocalTransform(), t.append(i.localTransform)), t)
-    : (warn("Mask bounds, renderable is not inside the root container"), t);
+function getMatrixRelativeToParent(container, root, matrix) {
+  return container
+    ? (container !== root &&
+        (getMatrixRelativeToParent(container.parent, root, matrix),
+        container.updateLocalTransform(),
+        matrix.append(container.localTransform)),
+      matrix)
+    : (warn("Mask bounds, renderable is not inside the root container"), matrix);
 }
 var initAddMaskLocalBounds = __esm(() => {
   "use strict";

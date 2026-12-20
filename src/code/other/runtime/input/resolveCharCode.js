@@ -1,11 +1,11 @@
-function resolveCharCode(i, e = false) {
-  if (i.type === "keypress") {
-    let r = Math.trunc(i.charCode || i.which || 0);
-    if (r > 0) return r;
+function resolveCharCode(keyEvent, e = false) {
+  if (keyEvent.type === "keypress") {
+    let charCode = Math.trunc(keyEvent.charCode || keyEvent.which || 0);
+    if (charCode > 0) return charCode;
   }
-  let t = isAltGraphActive(i);
-  if (i.metaKey || (i.ctrlKey && !t) || (i.altKey && !t && !e)) return 0;
-  switch (i.key) {
+  let altGraphActive = isAltGraphActive(keyEvent);
+  if (keyEvent.metaKey || (keyEvent.ctrlKey && !altGraphActive) || (keyEvent.altKey && !altGraphActive && !e)) return 0;
+  switch (keyEvent.key) {
     case "Backspace":
       return 8;
     case "Tab":
@@ -15,6 +15,6 @@ function resolveCharCode(i, e = false) {
     default:
       break;
   }
-  return i.key.length === 1 ? i.key.charCodeAt(0) : 0;
+  return keyEvent.key.length === 1 ? keyEvent.key.charCodeAt(0) : 0;
 }
 __name(resolveCharCode, "resolveCharCode");

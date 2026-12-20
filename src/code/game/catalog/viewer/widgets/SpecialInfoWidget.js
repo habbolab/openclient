@@ -2,8 +2,8 @@ var SpecialInfoWidget = class extends CatalogWidget {
   static {
     __name(this, "SpecialInfoWidget");
   }
-  constructor(e) {
-    super(e);
+  constructor(widgetWindow) {
+    super(widgetWindow);
   }
   init() {
     if (!super.init()) return false;
@@ -19,7 +19,7 @@ var SpecialInfoWidget = class extends CatalogWidget {
     this.events?.removeEventListener?.(CatalogWidgetEventEnum.SELECT_PRODUCT, this.onPreviewProduct);
     super.dispose();
   }
-  onPreviewProduct = __name((e) => {
+  onPreviewProduct = __name((event) => {
     if (this._window != null) {
       this._window.visible = false;
     }

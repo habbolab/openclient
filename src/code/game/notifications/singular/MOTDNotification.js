@@ -19,16 +19,16 @@ var MOTDNotification = class MOTDNotification {
     this._window.center();
     let assetByName2 = assetLibraryCollection.getAssetByName("motd_notification_item_xml");
     if (assetByName2 == null) return;
-    let o = windowManagerComponent.buildFromXML(xmlFactory(String(assetByName2.content ?? "")));
+    let itemTemplate = windowManagerComponent.buildFromXML(xmlFactory(String(assetByName2.content ?? "")));
     let childByName = this._window.findChildByName("message_list");
-    if (!(o == null || childByName == null))
-      for (let c of this._messages) {
-        let f = o.clone();
-        let childByName2 = f?.findChildByName("message_text");
-        if (!(f == null || childByName2 == null)) {
-          childByName2.text = c;
-          f.height = childByName2.textHeight + MOTDNotification.MESSAGE_ITEM_HEIGHT_PADDING;
-          childByName.addListItem(f);
+    if (!(itemTemplate == null || childByName == null))
+      for (let message of this._messages) {
+        let itemWindow = itemTemplate.clone();
+        let childByName2 = itemWindow?.findChildByName("message_text");
+        if (!(itemWindow == null || childByName2 == null)) {
+          childByName2.text = message;
+          itemWindow.height = childByName2.textHeight + MOTDNotification.MESSAGE_ITEM_HEIGHT_PADDING;
+          childByName.addListItem(itemWindow);
         }
       }
   }
@@ -36,9 +36,9 @@ var MOTDNotification = class MOTDNotification {
     this._window?.dispose();
     this._window = null;
   }
-  eventHandler = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK)
-      switch (t.name) {
+  eventHandler = __name((event, window) => {
+    if (event.type === WindowMouseEvent.CLICK)
+      switch (window.name) {
         case "close":
         case "header_button_close":
           this.dispose();

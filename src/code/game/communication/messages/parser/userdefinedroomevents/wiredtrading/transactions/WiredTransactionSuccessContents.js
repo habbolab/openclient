@@ -11,16 +11,16 @@ var WiredTransactionSuccessContents = class WiredTransactionSuccessContents {
   constructor(internalId, wrapper) {
     this._internalId = internalId;
     this._transactionSuccessTypeId = wrapper.readInteger();
-    let r = false;
+    let openByDefault = false;
     if (
       this._transactionSuccessTypeId === WiredTransactionSuccessContents.SUCCESS_TYPE_REWARD &&
       wrapper.bytesAvailable > 0
     ) {
       this._rewardContents = TradeRequirementRule.readFromMessage(wrapper);
       this._rewardText = wrapper.readString();
-      r = wrapper.readBoolean();
+      openByDefault = wrapper.readBoolean();
     }
-    this._openByDefault = r;
+    this._openByDefault = openByDefault;
   }
   get internalId() {
     return this._internalId;

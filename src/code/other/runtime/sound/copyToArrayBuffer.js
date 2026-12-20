@@ -1,4 +1,8 @@
-function copyToArrayBuffer(i) {
-  return i instanceof ByteArray ? i.toUint8Array().buffer : i instanceof Uint8Array ? i.slice().buffer : i.slice(0);
+function copyToArrayBuffer(data) {
+  return data instanceof ByteArray
+    ? data.toUint8Array().buffer
+    : data instanceof Uint8Array
+      ? data.slice().buffer
+      : data.slice(0);
 }
 __name(copyToArrayBuffer, "copyToArrayBuffer");

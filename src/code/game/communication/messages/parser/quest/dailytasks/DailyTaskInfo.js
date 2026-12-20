@@ -67,9 +67,9 @@ var DailyTaskInfo = class DailyTaskInfo {
   }
   get secondsLeft() {
     if (this._secondsLeft <= 0) return 0;
-    let e = Date.now();
-    let t = Math.floor((e - this._receiveTime.getTime()) / 1e3);
-    return this._secondsLeft - t;
+    let now = Date.now();
+    let elapsedSeconds = Math.floor((now - this._receiveTime.getTime()) / 1e3);
+    return this._secondsLeft - elapsedSeconds;
   }
   get isExpired() {
     return this._secondsLeft < 0 && this._status !== DailyTaskInfo.STATUS_ACTIVE;

@@ -117,10 +117,10 @@ var SetFurniTransparency = class SetFurniTransparency extends DefaultActionType 
       );
     }
   }
-  isInputSourceDisabled(e, t) {
+  isInputSourceDisabled(selectionIndex, sourceType) {
     return (
-      t === WiredInputSourcePicker.MERGED_SOURCE &&
-      e === 1 &&
+      sourceType === WiredInputSourcePicker.MERGED_SOURCE &&
+      selectionIndex === 1 &&
       this._audienceDropdown.selectedId === SetFurniTransparency.AUDIENCE_EVERYONE
     );
   }
@@ -130,24 +130,26 @@ var SetFurniTransparency = class SetFurniTransparency extends DefaultActionType 
       [-1, 0],
     ];
   }
-  mergedSelectionTitle(e) {
-    return e === 0
+  mergedSelectionTitle(selectionIndex) {
+    return selectionIndex === 0
       ? "wiredfurni.params.sources.merged.title.target"
       : "wiredfurni.params.visualization.visibility_audience";
   }
-  mergedSourceOptions(e) {
-    return e === 0 ? super.mergedSourceOptions(e) : [WiredInputSourcePicker.USER_SOURCE];
+  mergedSourceOptions(selectionIndex) {
+    return selectionIndex === 0 ? super.mergedSourceOptions(selectionIndex) : [WiredInputSourcePicker.USER_SOURCE];
   }
-  hasCustomTypePicker(e) {
-    return e === 1;
+  hasCustomTypePicker(selectionIndex) {
+    return selectionIndex === 1;
   }
-  setMergedType(e, t) {
-    if (e === 0) {
-      this._targetUsers = t === WiredInputSourcePicker.USER_SOURCE;
+  setMergedType(selectionIndex, sourceType) {
+    if (selectionIndex === 0) {
+      this._targetUsers = sourceType === WiredInputSourcePicker.USER_SOURCE;
     }
   }
-  getMergedType(e) {
-    return e === 1 || this._targetUsers ? WiredInputSourcePicker.USER_SOURCE : WiredInputSourcePicker.FURNI_SOURCE;
+  getMergedType(selectionIndex) {
+    return selectionIndex === 1 || this._targetUsers
+      ? WiredInputSourcePicker.USER_SOURCE
+      : WiredInputSourcePicker.FURNI_SOURCE;
   }
   get forceHidePickFurniInstructions() {
     return true;

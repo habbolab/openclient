@@ -144,8 +144,8 @@ var LegacyNavigator = class {
   reportRoomFromWeb(e, t) {
     this.requireOldNavigator().enterRoomWebRequest(e, true, t ?? void 0);
   }
-  goToRoom(e, t, r = "", a = -1, s = false) {
-    this.requireOldNavigator().goToRoom(e, false, r, a, s);
+  goToRoom(roomId, t, r = "", a = -1, s = false) {
+    this.requireOldNavigator().goToRoom(roomId, false, r, a, s);
   }
   isPerkAllowed(e) {
     return this.requireOldNavigator().isPerkAllowed(e);
@@ -153,8 +153,8 @@ var LegacyNavigator = class {
   trackGoogle(e, t, r = -1) {
     this.requireOldNavigator().trackGoogle(e, t);
   }
-  getBoolean(e) {
-    return this.requireOldNavigator().getBoolean(e);
+  getBoolean(propertyKey) {
+    return this.requireOldNavigator().getBoolean(propertyKey);
   }
   getInteger(e, t) {
     return this.requireOldNavigator().getInteger(e, t);
@@ -166,11 +166,11 @@ var LegacyNavigator = class {
     this._newNavigator().goToHomeRoom();
     return true;
   }
-  performTagSearch(e) {
-    this._newNavigator().performTagSearch(e);
+  performTagSearch(tag) {
+    this._newNavigator().performTagSearch(tag);
   }
-  performTextSearch(e) {
-    this._newNavigator().performTextSearch(e);
+  performTextSearch(text) {
+    this._newNavigator().performTextSearch(text);
   }
   performGuildBaseSearch() {
     this._newNavigator().performSearch("groups");
@@ -181,8 +181,8 @@ var LegacyNavigator = class {
   showOwnRooms() {
     this._newNavigator().performSearch("myworld_view");
   }
-  goToPrivateRoom(e) {
-    this._newNavigator().goToRoom(e);
+  goToPrivateRoom(roomId) {
+    this._newNavigator().goToRoom(roomId);
   }
   hasRoomRightsButIsNotOwner(e) {
     return this.requireOldNavigator().hasRoomRightsButIsNotOwner(e);
@@ -219,11 +219,11 @@ var LegacyNavigator = class {
   queueInterface(e, callback) {
     return this._newNavigator().queueInterface(e, callback || void 0);
   }
-  registerUpdateReceiver(e, t) {
-    this._newNavigator().registerUpdateReceiver(e, t);
+  registerUpdateReceiver(receiver, priority) {
+    this._newNavigator().registerUpdateReceiver(receiver, priority);
   }
-  removeUpdateReceiver(e) {
-    this._newNavigator().removeUpdateReceiver(e);
+  removeUpdateReceiver(receiver) {
+    this._newNavigator().removeUpdateReceiver(receiver);
   }
   release(e) {
     return this._newNavigator().release(e);
@@ -248,17 +248,17 @@ var LegacyNavigator = class {
   openCatalogRoomAdsExtendPage(e, t, r, a) {
     this.requireOldNavigator().openCatalogRoomAdsExtendPage(e, t, r, a);
   }
-  getProperty(e) {
-    return this.requireOldNavigator().getProperty(e);
+  getProperty(propertyKey) {
+    return this.requireOldNavigator().getProperty(propertyKey);
   }
   trackNavigationDataPoint(e, t, r = "", a = 0) {
     this.requireOldNavigator().trackNavigationDataPoint(e, t, r, a);
   }
-  isFavouriteRoom(e) {
-    return this.requireOldNavigator().isFavouriteRoom(e);
+  isFavouriteRoom(roomId) {
+    return this.requireOldNavigator().isFavouriteRoom(roomId);
   }
-  isRoomHome(e) {
-    return this.requireOldNavigator().isRoomHome(e);
+  isRoomHome(roomId) {
+    return this.requireOldNavigator().isRoomHome(roomId);
   }
   get visibleEventCategories() {
     return this.requireOldNavigator().data.visibleEventCategories;

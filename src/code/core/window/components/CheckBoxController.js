@@ -6,8 +6,8 @@ var CheckBoxController = class CheckBoxController extends SelectableController {
   get caption() {
     return super.caption;
   }
-  set caption(e) {
-    super.caption = e;
+  set caption(caption) {
+    super.caption = caption;
     let childByName = this.getChildByName(CheckBoxController.TEXT_FIELD_NAME);
     if (childByName !== null) {
       childByName.caption = this.caption;

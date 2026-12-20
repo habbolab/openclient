@@ -7,8 +7,8 @@ var HabboMessenger = class extends Component {
   _roomInvitesIgnored = false;
   _onlineIndicatorPreference = OnlineIndicatorPreferenceEnum.EVERYONE;
   _followingToGroupRoom = false;
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
@@ -59,7 +59,8 @@ var HabboMessenger = class extends Component {
   dispose() {
     if (!this.disposed) {
       if (this._communication != null)
-        for (let e of this._messageEvents) this._communication.removeHabboConnectionMessageEvent(e);
+        for (let messageEvent of this._messageEvents)
+          this._communication.removeHabboConnectionMessageEvent(messageEvent);
       this.context.removeLinkEventTracker(this);
       this._mainView?.dispose();
       this._mainView = null;
@@ -87,21 +88,21 @@ var HabboMessenger = class extends Component {
   get linkPattern() {
     return "messenger/";
   }
-  startConversation(e) {
-    this._mainView?.startConversation(e);
+  startConversation(conversationId) {
+    this._mainView?.startConversation(conversationId);
     this._mainView?.show(true);
   }
-  closeConversation(e) {
-    this._mainView?.hideConversation(e);
+  closeConversation(conversationId) {
+    this._mainView?.hideConversation(conversationId);
   }
   getOnlineIndicatorPreference() {
     return this._unseenMiniMailMessageCount;
   }
-  setFollowingAllowed(e, t) {
-    this._mainView?.setFollowingAllowed(e, t);
+  setFollowingAllowed(conversationId, followingAllowed) {
+    this._mainView?.setFollowingAllowed(conversationId, followingAllowed);
   }
-  setOnlineStatus(e, t) {
-    this._mainView?.setOnlineStatus(e, t);
+  setOnlineStatus(conversationId, online) {
+    this._mainView?.setOnlineStatus(conversationId, online);
   }
   send(messageComposer) {
     this._communication?.connection.send(messageComposer);
@@ -118,8 +119,8 @@ var HabboMessenger = class extends Component {
   hideTransientSelectors() {
     this._mainView?.hideTransientSelectors();
   }
-  getText(e) {
-    return this._localization?.getLocalization(e, e) ?? e;
+  getText(key) {
+    return this._localization?.getLocalization(key, key) ?? key;
   }
   getRoomInvitesIgnored() {
     return this._roomInvitesIgnored;
@@ -130,36 +131,40 @@ var HabboMessenger = class extends Component {
   getOnlineIndicatorSetting() {
     return this._onlineIndicatorPreference;
   }
-  setOnlineIndicatorPreference(e) {
-    this._onlineIndicatorPreference = e | 0;
+  setOnlineIndicatorPreference(onlineIndicatorPreference) {
+    this._onlineIndicatorPreference = onlineIndicatorPreference | 0;
   }
-  conversationCountUpdated(e, t) {
+  conversationCountUpdated(activeConversationsCount, hasUnread) {
     this.events.dispatchEvent?.(
-      new ActiveConversationEvent(ActiveConversationEvent.ACTIVE_CONVERSATION_COUNT_CHANGED, e, t),
+      new ActiveConversationEvent(
+        ActiveConversationEvent.ACTIVE_CONVERSATION_COUNT_CHANGED,
+        activeConversationsCount,
+        hasUnread,
+      ),
     );
   }
-  getXmlWindow(e) {
-    let content = this.assets.getAssetByName(`${e}_xml`)?.content ?? null;
+  getXmlWindow(name) {
+    let content = this.assets.getAssetByName(`${name}_xml`)?.content ?? null;
     return content == null ? null : (this._windowManager?.buildFromXML(content) ?? null);
   }
   trackGoogle(e, t, r = -1) {
     this._tracking?.trackGoogle(e, t, r);
   }
-  getFriend(e, chatEntry = null) {
-    let friend = this._friendList?.getFriend(e) ?? null;
+  getFriend(friendId, chatEntry = null) {
+    let friend = this._friendList?.getFriend(friendId) ?? null;
     return friend == null && chatEntry != null
       ? new DummyFriend(chatEntry.senderId, chatEntry.senderName ?? "", chatEntry.senderFigure ?? "")
       : friend;
   }
-  reportUser(e) {
-    this._help?.reportUserFromIM(e);
+  reportUser(userId) {
+    this._help?.reportUserFromIM(userId);
   }
-  linkReceived(e) {
-    let t = e.split("/");
-    if (t.length < 2) return;
-    let r = Number(t[1]);
-    if (!Number.isNaN(r)) {
-      this.startConversation(r);
+  linkReceived(link) {
+    let parts = link.split("/");
+    if (parts.length < 2) return;
+    let conversationId = Number(parts[1]);
+    if (!Number.isNaN(conversationId)) {
+      this.startConversation(conversationId);
     }
   }
   addMessageEvent(messageEvent) {
@@ -168,78 +173,78 @@ var HabboMessenger = class extends Component {
   playMessageReceivedSound() {
     this._soundManager?.playSound(HabboSoundTypesEnum.SOUND_MESSAGE_RECEIVED);
   }
-  onMiniMailMessage = __name((e) => {
+  onMiniMailMessage = __name((event) => {
     this._unseenMiniMailMessageCount += 1;
     this.playMessageReceivedSound();
     this.events.dispatchEvent?.(
       new MiniMailMessageEvent(MiniMailMessageEvent.NEW_MESSAGE_NOTIFICATION, this._unseenMiniMailMessageCount),
     );
   }, "onMiniMailMessage");
-  onMiniMailUnreadCount = __name((e) => {
-    let t = ClassUtils.getParserAs(e, MiniMailUnreadCountMessageParser);
-    if (t != null) {
-      this._unseenMiniMailMessageCount = t.unreadMessageCount;
+  onMiniMailUnreadCount = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, MiniMailUnreadCountMessageParser);
+    if (parser != null) {
+      this._unseenMiniMailMessageCount = parser.unreadMessageCount;
       this.events.dispatchEvent?.(
         new MiniMailMessageEvent(MiniMailMessageEvent.UNREAD, this._unseenMiniMailMessageCount),
       );
     }
   }, "onMiniMailUnreadCount");
-  onAccountPreferences = __name((e) => {
-    this._roomInvitesIgnored = e.getParser().roomInvitesIgnored;
-    this._onlineIndicatorPreference = e.getParser().onlineIndicatorPreference;
+  onAccountPreferences = __name((event) => {
+    this._roomInvitesIgnored = event.getParser().roomInvitesIgnored;
+    this._onlineIndicatorPreference = event.getParser().onlineIndicatorPreference;
   }, "onAccountPreferences");
-  onHabboGroupDetails = __name((e) => {
+  onHabboGroupDetails = __name((event) => {
     if (this._followingToGroupRoom) {
       this._followingToGroupRoom = false;
-      this.send(new OpenFlatConnectionMessageComposer(e.data.roomId));
+      this.send(new OpenFlatConnectionMessageComposer(event.data.roomId));
     }
   }, "onHabboGroupDetails");
-  onMessengerInit = __name((e) => {
+  onMessengerInit = __name((event) => {
     this._mainView = new MainView(this);
     this.addMessageEvent(new NewConsoleMessageEvent(this.onNewConsoleMessage));
     this.addMessageEvent(new ConsoleMessageHistoryEvent(this.onConsoleHistory));
     this.addMessageEvent(new InstantMessageErrorEvent(this.onInstantMessageError));
     this.addMessageEvent(new RoomInviteEvent(this.onRoomInvite));
   }, "onMessengerInit");
-  onNewConsoleMessage = __name((e) => {
-    let t = ClassUtils.getParserAs(e, NewConsoleMessageMessageParser);
-    if (t != null) {
+  onNewConsoleMessage = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, NewConsoleMessageMessageParser);
+    if (parser != null) {
       this._mainView?.addConsoleMessage(
-        t.chatId | 0,
-        t.messageType,
-        t.messageText,
-        t.habbiconId,
-        t.secondsSinceSent,
-        t.messageId,
-        t.confirmationId,
-        t.senderId | 0,
-        t.senderName,
-        t.senderFigure,
+        parser.chatId | 0,
+        parser.messageType,
+        parser.messageText,
+        parser.habbiconId,
+        parser.secondsSinceSent,
+        parser.messageId,
+        parser.confirmationId,
+        parser.senderId | 0,
+        parser.senderName,
+        parser.senderFigure,
       );
       if (this._mainView != null && !this._mainView.isOpen) {
         this.playMessageReceivedSound();
       }
     }
   }, "onNewConsoleMessage");
-  onConsoleHistory = __name((e) => {
-    let t = ClassUtils.getParserAs(e, ConsoleMessageHistoryMessageParser);
-    if (t != null) {
-      this._mainView?.loadMessageHistory(t.chatId | 0, t.historyFragment);
+  onConsoleHistory = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, ConsoleMessageHistoryMessageParser);
+    if (parser != null) {
+      this._mainView?.loadMessageHistory(parser.chatId | 0, parser.historyFragment);
     }
   }, "onConsoleHistory");
-  onRoomInvite = __name((e) => {
-    let t = ClassUtils.getParserAs(e, RoomInviteMessageParser);
-    if (t != null) {
-      this._mainView?.addRoomInvite(t.senderId, t.messageText);
+  onRoomInvite = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, RoomInviteMessageParser);
+    if (parser != null) {
+      this._mainView?.addRoomInvite(parser.senderId, parser.messageText);
       if (this._mainView != null && !this._mainView.isOpen) {
         this.playMessageReceivedSound();
       }
     }
   }, "onRoomInvite");
-  onInstantMessageError = __name((e) => {
-    let t = ClassUtils.getParserAs(e, InstantMessageErrorMessageParser);
-    if (t != null) {
-      this._mainView?.onInstantMessageError(t.userId, t.errorCode, t.message);
+  onInstantMessageError = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, InstantMessageErrorMessageParser);
+    if (parser != null) {
+      this._mainView?.onInstantMessageError(parser.userId, parser.errorCode, parser.message);
     }
   }, "onInstantMessageError");
 };

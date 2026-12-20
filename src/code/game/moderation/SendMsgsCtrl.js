@@ -55,19 +55,19 @@ var SendMsgsCtrl = class SendMsgsCtrl {
       this._messageInput = null;
     }
   }
-  populateMessageTemplates(e) {
-    e?.populate(this._main.initMsg?.messageTemplates ?? []);
+  populateMessageTemplates(templateSelect) {
+    templateSelect?.populate(this._main.initMsg?.messageTemplates ?? []);
   }
-  onSelectTemplate = __name((e) => {
-    if (e.type !== WindowEvent.WINDOW_EVENT_SELECTED) return;
-    let t = this._main.initMsg?.messageTemplates?.[this._msgSelect?.selection ?? -1];
-    if (t != null && this._messageInput != null) {
+  onSelectTemplate = __name((event) => {
+    if (event.type !== WindowEvent.WINDOW_EVENT_SELECTED) return;
+    let template = this._main.initMsg?.messageTemplates?.[this._msgSelect?.selection ?? -1];
+    if (template != null && this._messageInput != null) {
       this._placeHolderMessage = false;
-      this._messageInput.text = t;
+      this._messageInput.text = template;
     }
   }, "onSelectTemplate");
-  onSendMessageButton = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onSendMessageButton = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       if (this._placeHolderMessage || (this._messageInput?.text ?? "") === "") {
         this._main.windowManager.alert("Alert", "You must input a message to the user", 0, this.onAlertClose);
         return;
@@ -83,18 +83,18 @@ var SendMsgsCtrl = class SendMsgsCtrl {
       this.dispose();
     }
   }, "onSendMessageButton");
-  onClose = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onClose = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.dispose();
     }
   }, "onClose");
-  onInputClick = __name((e) => {
-    if (!(e.type !== WindowEvent.WINDOW_EVENT_FOCUSED || !this._placeHolderMessage || this._messageInput == null)) {
+  onInputClick = __name((event) => {
+    if (!(event.type !== WindowEvent.WINDOW_EVENT_FOCUSED || !this._placeHolderMessage || this._messageInput == null)) {
       this._messageInput.text = "";
       this._placeHolderMessage = false;
     }
   }, "onInputClick");
-  onAlertClose = __name((e) => {
-    e.dispose();
+  onAlertClose = __name((alertWindow) => {
+    alertWindow.dispose();
   }, "onAlertClose");
 };

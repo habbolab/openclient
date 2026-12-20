@@ -1,6 +1,6 @@
 var RoomWidgetRoomEngineUpdateEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, roomId, a = false, s = false) {
-    super(t, a, s);
+  constructor(type, roomId, bubbles = false, cancelable = false) {
+    super(type, bubbles, cancelable);
     this.roomId = roomId;
   }
   static {

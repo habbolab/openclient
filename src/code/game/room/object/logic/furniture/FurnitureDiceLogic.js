@@ -10,22 +10,22 @@ var FurnitureDiceLogic = class extends FurnitureLogic {
       RoomObjectFurnitureActionEvent.DICE_OFF,
     ]);
   }
-  initialize(e) {
-    super.initialize(e);
-    if (e != null) {
-      this._allSpritesActivate = e.child("allspritesactivate").length() !== 0;
+  initialize(xml) {
+    super.initialize(xml);
+    if (xml != null) {
+      this._allSpritesActivate = xml.child("allspritesactivate").length() !== 0;
     }
   }
   mouseEvent(roomSpriteMouseEvent, roomGeometry) {
     if (!(roomSpriteMouseEvent == null || roomGeometry == null || this.object == null)) {
       if (roomSpriteMouseEvent.type === FlashMouseEvent.DOUBLE_CLICK) {
-        let r = null;
+        let eventType = null;
         if (this._allSpritesActivate) {
           if (!this._activateSent || this.object.getState(0) === 0 || this.object.getState(0) === 100) {
-            r = RoomObjectFurnitureActionEvent.DICE_ACTIVATE;
+            eventType = RoomObjectFurnitureActionEvent.DICE_ACTIVATE;
             this._activateSent = true;
           } else {
-            r = RoomObjectFurnitureActionEvent.DICE_OFF;
+            eventType = RoomObjectFurnitureActionEvent.DICE_OFF;
             this._activateSent = false;
           }
         } else {
@@ -34,15 +34,15 @@ var FurnitureDiceLogic = class extends FurnitureLogic {
             this.object.getState(0) === 0 ||
             this.object.getState(0) === 100
           ) {
-            r = RoomObjectFurnitureActionEvent.DICE_ACTIVATE;
+            eventType = RoomObjectFurnitureActionEvent.DICE_ACTIVATE;
           } else {
             if (roomSpriteMouseEvent.spriteTag === "deactivate") {
-              r = RoomObjectFurnitureActionEvent.DICE_OFF;
+              eventType = RoomObjectFurnitureActionEvent.DICE_OFF;
             }
           }
         }
-        if (r != null) {
-          this.eventDispatcher?.dispatchEvent?.(new RoomObjectFurnitureActionEvent(r, this.object));
+        if (eventType != null) {
+          this.eventDispatcher?.dispatchEvent?.(new RoomObjectFurnitureActionEvent(eventType, this.object));
         }
         return;
       }

@@ -9,47 +9,47 @@ var UserCountRenderer = class UserCountRenderer {
   dispose() {
     this._navigator = null;
   }
-  refreshUserCount(e, t, r, a, s, o) {
-    let d = t.findChildByName(UserCountRenderer.USERCOUNT_ELEMENT_NAME);
-    if (d == null) {
-      d = this._navigator?.getXmlWindow("grs_usercount");
-      if (d == null) return;
-      d.name = UserCountRenderer.USERCOUNT_ELEMENT_NAME;
-      d.x = s;
-      d.y = o;
-      t.addChild(d);
+  refreshUserCount(maxUsers, container, userCount, toolTip, x, y) {
+    let userCountWindow = container.findChildByName(UserCountRenderer.USERCOUNT_ELEMENT_NAME);
+    if (userCountWindow == null) {
+      userCountWindow = this._navigator?.getXmlWindow("grs_usercount");
+      if (userCountWindow == null) return;
+      userCountWindow.name = UserCountRenderer.USERCOUNT_ELEMENT_NAME;
+      userCountWindow.x = x;
+      userCountWindow.y = y;
+      container.addChild(userCountWindow);
     }
-    d.toolTipCaption = a;
-    let childByName = d.findChildByName("txt");
+    userCountWindow.toolTipCaption = toolTip;
+    let childByName = userCountWindow.findChildByName("txt");
     if (childByName != null) {
-      childByName.text = `${r}`;
+      childByName.text = `${userCount}`;
     }
-    this.refreshBg(d, this.getBgColor(e, r));
-    d.visible = true;
+    this.refreshBg(userCountWindow, this.getBgColor(maxUsers, userCount));
+    userCountWindow.visible = true;
   }
-  getBgColor(e, t) {
-    return t === 0
+  getBgColor(maxUsers, userCount) {
+    return userCount === 0
       ? "b"
-      : this.isOverBgColorLimit(e, t, "red", 92)
+      : this.isOverBgColorLimit(maxUsers, userCount, "red", 92)
         ? "r"
-        : this.isOverBgColorLimit(e, t, "orange", 80)
+        : this.isOverBgColorLimit(maxUsers, userCount, "orange", 80)
           ? "o"
-          : this.isOverBgColorLimit(e, t, "yellow", 50)
+          : this.isOverBgColorLimit(maxUsers, userCount, "yellow", 50)
             ? "y"
             : "g";
   }
-  isOverBgColorLimit(e, t, r, a) {
-    let s = `navigator.colorlimit.${r}`;
-    let integer = this._navigator?.getInteger(s, a) ?? a;
-    let d = (e * integer) / 100;
-    return t >= d;
+  isOverBgColorLimit(maxUsers, userCount, color, defaultPercent) {
+    let key = `navigator.colorlimit.${color}`;
+    let integer = this._navigator?.getInteger(key, defaultPercent) ?? defaultPercent;
+    let limit = (maxUsers * integer) / 100;
+    return userCount >= limit;
   }
-  refreshBg(e, t) {
-    let childByName = e.findChildByName("usercount_bg");
-    if (!(childByName == null || childByName.tags[0] === t)) {
+  refreshBg(userCountWindow, color) {
+    let childByName = userCountWindow.findChildByName("usercount_bg");
+    if (!(childByName == null || childByName.tags[0] === color)) {
       childByName.tags.splice(0, childByName.tags.length);
-      childByName.tags.push(t);
-      childByName.bitmap = this._navigator?.getButtonImage(`usercount_fixed_${t}`) ?? null;
+      childByName.tags.push(color);
+      childByName.bitmap = this._navigator?.getButtonImage(`usercount_fixed_${color}`) ?? null;
       childByName.disposesBitmap = false;
       childByName.invalidate();
     }

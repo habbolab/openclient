@@ -3,8 +3,8 @@ var CraftingMixerItemRenderer = class extends FurniThumbnailRendererBase {
     __name(this, "CraftingMixerItemRenderer");
   }
   _inventoryId = 0;
-  constructor(craftingFurnitureItem, t, craftingWidget) {
-    super(craftingFurnitureItem, t, craftingWidget);
+  constructor(craftingFurnitureItem, window, craftingWidget) {
+    super(craftingFurnitureItem, window, craftingWidget);
   }
   onTriggered() {
     if (!(this._widget == null || this._widget.craftingInProgress || this._widget.inventoryDirty)) {

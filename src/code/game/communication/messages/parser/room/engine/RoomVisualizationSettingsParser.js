@@ -23,24 +23,24 @@ var RoomVisualizationSettingsParser = class {
   parse(wrapper) {
     if (!wrapper) return false;
     this._wallsHidden = wrapper.readBoolean();
-    let t = wrapper.readInteger();
-    let r = wrapper.readInteger();
-    if (t < -2) {
-      t = -2;
+    let wallThickness = wrapper.readInteger();
+    let floorThickness = wrapper.readInteger();
+    if (wallThickness < -2) {
+      wallThickness = -2;
     } else {
-      if (t > 1) {
-        t = 1;
+      if (wallThickness > 1) {
+        wallThickness = 1;
       }
     }
-    if (r < -2) {
-      r = -2;
+    if (floorThickness < -2) {
+      floorThickness = -2;
     } else {
-      if (r > 1) {
-        r = 1;
+      if (floorThickness > 1) {
+        floorThickness = 1;
       }
     }
-    this._wallThicknessMultiplier = Math.pow(2, t);
-    this._floorThicknessMultiplier = Math.pow(2, r);
+    this._wallThicknessMultiplier = Math.pow(2, wallThickness);
+    this._floorThicknessMultiplier = Math.pow(2, floorThickness);
     return true;
   }
 };

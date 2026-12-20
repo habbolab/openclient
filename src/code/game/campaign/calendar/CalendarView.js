@@ -8,14 +8,14 @@ var CalendarView = class CalendarView {
       this._modal?.rootWindow == null || this.itemList == null)
     )
       return;
-    let a = this.itemList.getListItemAt(0);
-    if (a != null) {
+    let itemTemplate = this.itemList.getListItemAt(0);
+    if (itemTemplate != null) {
       this.itemList.removeListItems();
       this.itemList.disableAutodrag = true;
       for (let i = 0; i < this.calendarData.campaignDays; i += 1) {
-        let o = CalendarItem.populateItem(a, this.calendarData, i);
-        o.procedure = this.onInput;
-        this.itemList.addListItem(o);
+        let item = CalendarItem.populateItem(itemTemplate, this.calendarData, i);
+        item.procedure = this.onInput;
+        this.itemList.addListItem(item);
       }
       this._controller.context.displayObjectContainer_?.stage?.addEventListener?.(FlashEvent.RESIZE, this.onResize);
       this.window.procedure = this.onInput;
@@ -35,14 +35,14 @@ var CalendarView = class CalendarView {
     this._modal?.dispose();
     this._modal = null;
   }
-  setReceivedProduct(productData, t = null) {
+  setReceivedProduct(productData, imageUrl = null) {
     this.setInfoText("${campaign.calendar.heading.product.received}", productData.name ?? "");
-    this.updateThumbnail(t);
+    this.updateThumbnail(imageUrl);
   }
-  imageReady(e, bitmapData) {
+  imageReady(id, bitmapData) {
     this.updateThumbnail(bitmapData);
   }
-  imageFailed(e) {}
+  imageFailed(id) {}
   hide() {
     this._controller.hideCalendar();
   }
@@ -61,17 +61,17 @@ var CalendarView = class CalendarView {
   get scrollerWidth() {
     return this.window?.content?.width ?? 0;
   }
-  calculateItemListWidth(e) {
-    return e * this.itemWidth + Math.max(0, e - 1) * this.itemGap;
+  calculateItemListWidth(count) {
+    return count * this.itemWidth + Math.max(0, count - 1) * this.itemGap;
   }
-  updateThumbnail(e) {
-    if (e == null) return;
-    let t = this.itemList.getListItemAt(this._selectedIndex);
-    if (t != null) {
-      CalendarItem.updateThumbnail(t, e);
+  updateThumbnail(icon) {
+    if (icon == null) return;
+    let item = this.itemList.getListItemAt(this._selectedIndex);
+    if (item != null) {
+      CalendarItem.updateThumbnail(item, icon);
     }
   }
-  onResize = __name((e) => {
+  onResize = __name((event) => {
     let stage = this._controller.context.displayObjectContainer_?.stage;
     if (stage == null || this._modal?.rootWindow == null) return;
     this._itemsOnScreen = Math.floor((stage.stageWidth - CalendarView.MARGIN * 2) / (this.itemWidth + this.itemGap));
@@ -90,11 +90,11 @@ var CalendarView = class CalendarView {
       this.setSelectedIndex(this._selectedIndex);
     }
   }, "onResize");
-  onInput = __name((e, t) => {
-    if (e.type === WindowMouseEvent.DOWN)
-      switch (t.name) {
+  onInput = __name((event, element) => {
+    if (event.type === WindowMouseEvent.DOWN)
+      switch (element.name) {
         case "btn_present": {
-          let listItemIndex = this.itemList.getListItemIndex(e.target?.parent ?? null);
+          let listItemIndex = this.itemList.getListItemIndex(event.target?.parent ?? null);
           if (listItemIndex < 0) return;
           if (listItemIndex !== this._selectedIndex) {
             this.setSelectedIndex(listItemIndex);
@@ -122,60 +122,60 @@ var CalendarView = class CalendarView {
     this._selectedIndex = selectedIndex;
     this.itemList.scrollH = this.scrollPositionForIndex(selectedIndex);
     for (let i = 0; i < this.calendarData.campaignDays; i += 1) {
-      let d = this.itemList.getListItemAt(i);
-      if (d != null) {
-        CalendarItem.updateState(d, this.calendarData, i, selectedIndex);
+      let item = this.itemList.getListItemAt(i);
+      if (item != null) {
+        CalendarItem.updateState(item, this.calendarData, i, selectedIndex);
       }
     }
     CalendarSpinnerUtil.createGradients(this, this._selectedIndex);
-    let t = this._controller.isAnyRoomController ? this.window.findChildByName("btn_force_open") : null;
-    if (t != null) {
-      t.visible = true;
+    let forceOpenButton = this._controller.isAnyRoomController ? this.window.findChildByName("btn_force_open") : null;
+    if (forceOpenButton != null) {
+      forceOpenButton.visible = true;
     }
-    let r = CalendarItem.resolveDayState(this.calendarData, selectedIndex);
-    let a = "";
-    switch (r) {
+    let dayState = CalendarItem.resolveDayState(this.calendarData, selectedIndex);
+    let infoText = "";
+    switch (dayState) {
       case CalendarItem.STATE_LOCKED_AVAILABLE:
-        a = "${campaign.calendar.info.available.desktop}";
+        infoText = "${campaign.calendar.info.available.desktop}";
         break;
       case CalendarItem.STATE_LOCKED_EXPIRED:
-        a = "${campaign.calendar.info.expired}";
+        infoText = "${campaign.calendar.info.expired}";
         break;
       case CalendarItem.STATE_LOCKED_FUTURE:
-        a = "${campaign.calendar.info.future}";
+        infoText = "${campaign.calendar.info.future}";
         break;
       case CalendarItem.STATE_UNLOCKED:
-        a = "${campaign.calendar.info.unlocked}";
+        infoText = "${campaign.calendar.info.unlocked}";
         break;
     }
-    let s = (this._controller.localizationManager.getLocalization("campaign.calendar.heading.day") ?? "").replace(
+    let heading = (this._controller.localizationManager.getLocalization("campaign.calendar.heading.day") ?? "").replace(
       "%number%",
       String(this._selectedIndex + 1),
     );
-    this.setInfoText(s, a);
-    if (t != null) {
-      if (r !== CalendarItem.STATE_UNLOCKED) {
-        t.enable();
+    this.setInfoText(heading, infoText);
+    if (forceOpenButton != null) {
+      if (dayState !== CalendarItem.STATE_UNLOCKED) {
+        forceOpenButton.enable();
       } else {
-        t.disable();
+        forceOpenButton.disable();
       }
     }
   }
-  setInfoText(e, t) {
+  setInfoText(heading, body) {
     let childByName = this.window.findChildByName("info_heading");
     let childByName2 = this.window.findChildByName("info_body");
     if (childByName != null) {
-      childByName.text = e ?? "";
+      childByName.text = heading ?? "";
     }
     if (childByName2 != null) {
-      childByName2.text = t ?? "";
+      childByName2.text = body ?? "";
     }
   }
-  scrollPositionForIndex(e) {
+  scrollPositionForIndex(index) {
     let maxScrollH = this.itemList.maxScrollH;
     return maxScrollH <= 0
       ? 0
-      : (this.calculateItemListWidth(e) - (this.scrollerWidth - this.itemWidth) * 0.5) / maxScrollH;
+      : (this.calculateItemListWidth(index) - (this.scrollerWidth - this.itemWidth) * 0.5) / maxScrollH;
   }
   get calendarData() {
     return this._controller.calendarData;

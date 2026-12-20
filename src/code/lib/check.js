@@ -4,58 +4,58 @@ var ___rr = 2147483648;
 var opentypeDecode = {};
 var opentypeEncode = {};
 var opentypeSizeOf = {};
-function constant(i) {
+function constant(value) {
   return function () {
-    return i;
+    return value;
   };
 }
 __name(constant, "constant");
-opentypeEncode.BYTE = function (i) {
-  check.argument(i >= 0 && i <= 255, "Byte value should be between 0 and 255.");
-  return [i];
+opentypeEncode.BYTE = function (value) {
+  check.argument(value >= 0 && value <= 255, "Byte value should be between 0 and 255.");
+  return [value];
 };
 opentypeSizeOf.BYTE = constant(1);
-opentypeEncode.CHAR = function (i) {
-  return [i.charCodeAt(0)];
+opentypeEncode.CHAR = function (character) {
+  return [character.charCodeAt(0)];
 };
 opentypeSizeOf.CHAR = constant(1);
-opentypeEncode.CHARARRAY = function (i) {
-  if (typeof i > "u") {
-    i = "";
+opentypeEncode.CHARARRAY = function (text) {
+  if (typeof text > "u") {
+    text = "";
     console.warn(
       "Undefined CHARARRAY encountered and treated as an empty string. This is probably caused by a missing glyph name.",
     );
   }
-  for (var e = [], t = 0; t < i.length; t += 1) e[t] = i.charCodeAt(t);
-  return e;
+  for (var bytes = [], i = 0; i < text.length; i += 1) bytes[i] = text.charCodeAt(i);
+  return bytes;
 };
-opentypeSizeOf.CHARARRAY = function (i) {
-  return typeof i > "u" ? 0 : i.length;
+opentypeSizeOf.CHARARRAY = function (text) {
+  return typeof text > "u" ? 0 : text.length;
 };
-opentypeEncode.USHORT = function (i) {
-  return [(i >> 8) & 255, i & 255];
+opentypeEncode.USHORT = function (value) {
+  return [(value >> 8) & 255, value & 255];
 };
 opentypeSizeOf.USHORT = constant(2);
-opentypeEncode.SHORT = function (i) {
-  if (i >= LIMIT16) {
-    i = -(2 * LIMIT16 - i);
+opentypeEncode.SHORT = function (value) {
+  if (value >= LIMIT16) {
+    value = -(2 * LIMIT16 - value);
   }
-  return [(i >> 8) & 255, i & 255];
+  return [(value >> 8) & 255, value & 255];
 };
 opentypeSizeOf.SHORT = constant(2);
-opentypeEncode.UINT24 = function (i) {
-  return [(i >> 16) & 255, (i >> 8) & 255, i & 255];
+opentypeEncode.UINT24 = function (value) {
+  return [(value >> 16) & 255, (value >> 8) & 255, value & 255];
 };
 opentypeSizeOf.UINT24 = constant(3);
-opentypeEncode.ULONG = function (i) {
-  return [(i >> 24) & 255, (i >> 16) & 255, (i >> 8) & 255, i & 255];
+opentypeEncode.ULONG = function (value) {
+  return [(value >> 24) & 255, (value >> 16) & 255, (value >> 8) & 255, value & 255];
 };
 opentypeSizeOf.ULONG = constant(4);
-opentypeEncode.LONG = function (i) {
-  if (i >= ___rr) {
-    i = -(2 * ___rr - i);
+opentypeEncode.LONG = function (value) {
+  if (value >= ___rr) {
+    value = -(2 * ___rr - value);
   }
-  return [(i >> 24) & 255, (i >> 16) & 255, (i >> 8) & 255, i & 255];
+  return [(value >> 24) & 255, (value >> 16) & 255, (value >> 8) & 255, value & 255];
 };
 opentypeSizeOf.LONG = constant(4);
 opentypeEncode.FIXED = opentypeEncode.ULONG;
@@ -64,13 +64,13 @@ opentypeEncode.FWORD = opentypeEncode.SHORT;
 opentypeSizeOf.FWORD = opentypeSizeOf.SHORT;
 opentypeEncode.UFWORD = opentypeEncode.USHORT;
 opentypeSizeOf.UFWORD = opentypeSizeOf.USHORT;
-opentypeEncode.LONGDATETIME = function (i) {
-  return [0, 0, 0, 0, (i >> 24) & 255, (i >> 16) & 255, (i >> 8) & 255, i & 255];
+opentypeEncode.LONGDATETIME = function (value) {
+  return [0, 0, 0, 0, (value >> 24) & 255, (value >> 16) & 255, (value >> 8) & 255, value & 255];
 };
 opentypeSizeOf.LONGDATETIME = constant(8);
-opentypeEncode.TAG = function (i) {
-  check.argument(i.length === 4, "Tag should be exactly 4 ASCII characters.");
-  return [i.charCodeAt(0), i.charCodeAt(1), i.charCodeAt(2), i.charCodeAt(3)];
+opentypeEncode.TAG = function (tag) {
+  check.argument(tag.length === 4, "Tag should be exactly 4 ASCII characters.");
+  return [tag.charCodeAt(0), tag.charCodeAt(1), tag.charCodeAt(2), tag.charCodeAt(3)];
 };
 opentypeSizeOf.TAG = constant(4);
 opentypeEncode.Card8 = opentypeEncode.BYTE;
@@ -81,78 +81,81 @@ opentypeEncode.OffSize = opentypeEncode.BYTE;
 opentypeSizeOf.OffSize = opentypeSizeOf.BYTE;
 opentypeEncode.SID = opentypeEncode.USHORT;
 opentypeSizeOf.SID = opentypeSizeOf.USHORT;
-opentypeEncode.NUMBER = function (i) {
-  return i >= -107 && i <= 107
-    ? [i + 139]
-    : i >= 108 && i <= 1131
-      ? ((i = i - 108), [(i >> 8) + 247, i & 255])
-      : i >= -1131 && i <= -108
-        ? ((i = -i - 108), [(i >> 8) + 251, i & 255])
-        : i >= -32768 && i <= 32767
-          ? opentypeEncode.NUMBER16(i)
-          : opentypeEncode.NUMBER32(i);
+opentypeEncode.NUMBER = function (value) {
+  return value >= -107 && value <= 107
+    ? [value + 139]
+    : value >= 108 && value <= 1131
+      ? ((value = value - 108), [(value >> 8) + 247, value & 255])
+      : value >= -1131 && value <= -108
+        ? ((value = -value - 108), [(value >> 8) + 251, value & 255])
+        : value >= -32768 && value <= 32767
+          ? opentypeEncode.NUMBER16(value)
+          : opentypeEncode.NUMBER32(value);
 };
-opentypeSizeOf.NUMBER = function (i) {
-  return opentypeEncode.NUMBER(i).length;
+opentypeSizeOf.NUMBER = function (value) {
+  return opentypeEncode.NUMBER(value).length;
 };
-opentypeEncode.NUMBER16 = function (i) {
-  return [28, (i >> 8) & 255, i & 255];
+opentypeEncode.NUMBER16 = function (value) {
+  return [28, (value >> 8) & 255, value & 255];
 };
 opentypeSizeOf.NUMBER16 = constant(3);
-opentypeEncode.NUMBER32 = function (i) {
-  return [29, (i >> 24) & 255, (i >> 16) & 255, (i >> 8) & 255, i & 255];
+opentypeEncode.NUMBER32 = function (value) {
+  return [29, (value >> 24) & 255, (value >> 16) & 255, (value >> 8) & 255, value & 255];
 };
 opentypeSizeOf.NUMBER32 = constant(5);
-opentypeEncode.REAL = function (i) {
-  var e = i.toString();
-  var t = /\.(\d*?)(?:9{5,20}|0{5,20})\d{0,2}(?:e(.+)|$)/.exec(e);
-  if (t) {
-    var r = parseFloat("1e" + ((t[2] ? +t[2] : 0) + t[1].length));
-    e = (Math.round(i * r) / r).toString();
+opentypeEncode.REAL = function (value) {
+  var text = value.toString();
+  var match = /\.(\d*?)(?:9{5,20}|0{5,20})\d{0,2}(?:e(.+)|$)/.exec(text);
+  if (match) {
+    var scale = parseFloat("1e" + ((match[2] ? +match[2] : 0) + match[1].length));
+    text = (Math.round(value * scale) / scale).toString();
   }
-  for (var a = "", s = 0, length = e.length; s < length; s += 1) {
-    var d = e[s];
-    if (d === "e") {
-      a += e[++s] === "-" ? "c" : "b";
+  for (var encoded = "", s = 0, length = text.length; s < length; s += 1) {
+    var character = text[s];
+    if (character === "e") {
+      encoded += text[++s] === "-" ? "c" : "b";
     } else {
-      if (d === ".") {
-        a += "a";
+      if (character === ".") {
+        encoded += "a";
       } else {
-        if (d === "-") {
-          a += "e";
+        if (character === "-") {
+          encoded += "e";
         } else {
-          a += d;
+          encoded += character;
         }
       }
     }
   }
-  a += a.length & 1 ? "f" : "ff";
-  for (var c = [30], f = 0, length2 = a.length; f < length2; f += 2) c.push(parseInt(a.substr(f, 2), 16));
-  return c;
+  encoded += encoded.length & 1 ? "f" : "ff";
+  for (var bytes = [30], i = 0, length2 = encoded.length; i < length2; i += 2)
+    bytes.push(parseInt(encoded.substr(i, 2), 16));
+  return bytes;
 };
-opentypeSizeOf.REAL = function (i) {
-  return opentypeEncode.REAL(i).length;
+opentypeSizeOf.REAL = function (value) {
+  return opentypeEncode.REAL(value).length;
 };
 opentypeEncode.NAME = opentypeEncode.CHARARRAY;
 opentypeSizeOf.NAME = opentypeSizeOf.CHARARRAY;
 opentypeEncode.STRING = opentypeEncode.CHARARRAY;
 opentypeSizeOf.STRING = opentypeSizeOf.CHARARRAY;
-opentypeDecode.UTF8 = function (i, e, t) {
-  for (var r = [], a = t, s = 0; s < a; s++, e += 1) r[s] = i.getUint8(e);
-  return String.fromCharCode.apply(null, r);
+opentypeDecode.UTF8 = function (dataView, offset, byteLength) {
+  for (var codes = [], charCount = byteLength, s = 0; s < charCount; s++, offset += 1)
+    codes[s] = dataView.getUint8(offset);
+  return String.fromCharCode.apply(null, codes);
 };
-opentypeDecode.UTF16 = function (i, e, t) {
-  for (var r = [], a = t / 2, s = 0; s < a; s++, e += 2) r[s] = i.getUint16(e);
-  return String.fromCharCode.apply(null, r);
+opentypeDecode.UTF16 = function (dataView, offset, byteLength) {
+  for (var codes = [], charCount = byteLength / 2, s = 0; s < charCount; s++, offset += 2)
+    codes[s] = dataView.getUint16(offset);
+  return String.fromCharCode.apply(null, codes);
 };
-opentypeEncode.UTF16 = function (i) {
-  for (var e = [], t = 0; t < i.length; t += 1) {
-    var r = i.charCodeAt(t);
-    e[e.length] = (r >> 8) & 255;
-    e[e.length] = r & 255;
+opentypeEncode.UTF16 = function (text) {
+  for (var bytes = [], i = 0; i < text.length; i += 1) {
+    var charCode = text.charCodeAt(i);
+    bytes[bytes.length] = (charCode >> 8) & 255;
+    bytes[bytes.length] = charCode & 255;
   }
-  return e;
+  return bytes;
 };
-opentypeSizeOf.UTF16 = function (i) {
-  return i.length * 2;
+opentypeSizeOf.UTF16 = function (text) {
+  return text.length * 2;
 };

@@ -56,10 +56,10 @@ var FurnitureBackgroundColorWidgetHandler = class {
     let roomSession = this._container?.roomSession ?? null;
     let sessionDataManager = this._container?.sessionDataManager ?? null;
     let isRoomOwner = roomSession?.isRoomOwner ?? false;
-    let a =
+    let isRoomController =
       (roomSession?.roomControllerLevel ?? RoomControllerLevelEnum.NOT_CONTROLLER) >=
       RoomControllerLevelEnum.ROOM_CONTROLLER;
     let isAnyRoomController = sessionDataManager?.isAnyRoomController ?? false;
-    return isRoomOwner || isAnyRoomController || a;
+    return isRoomOwner || isAnyRoomController || isRoomController;
   }
 };

@@ -36,11 +36,16 @@ var ClubGiftConfirmationDialog = class {
   getProductName() {
     return this._offer?.product?.productData?.name ?? "";
   }
-  windowEventHandler = __name((e, t) => {
-    let r = e;
-    let a = t;
-    if (!(r?.type !== WindowMouseEvent.CLICK || a == null || this._controller == null || this._offer == null))
-      switch (a.name) {
+  windowEventHandler = __name((windowEvent, windowElement) => {
+    let mouseEvent = windowEvent;
+    let target = windowElement;
+    if (!(
+      mouseEvent?.type !== WindowMouseEvent.CLICK ||
+      target == null ||
+      this._controller == null ||
+      this._offer == null
+    ))
+      switch (target.name) {
         case "select_button":
           this._controller.confirmSelection(this._offer.localizationId);
           break;
@@ -52,8 +57,8 @@ var ClubGiftConfirmationDialog = class {
           break;
       }
   }, "windowEventHandler");
-  createWindow(e) {
-    let content = this._controller?.assets?.getAssetByName(e)?.content ?? null;
+  createWindow(assetName) {
+    let content = this._controller?.assets?.getAssetByName(assetName)?.content ?? null;
     return this._controller?.windowManager == null || content == null
       ? null
       : this._controller.windowManager.buildFromXML(content);

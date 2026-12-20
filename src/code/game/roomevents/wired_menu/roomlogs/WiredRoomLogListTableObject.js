@@ -22,11 +22,21 @@ var WiredRoomLogListTableObject = class WiredRoomLogListTableObject {
   get element() {
     return this._element;
   }
-  getTableCell(e) {
-    let t = WiredRoomLogListTableObject.COLORS[this._element.logLevel] ?? WiredRoomLogListTableObject.COLOR_INFO;
-    switch (e) {
+  getTableCell(column) {
+    let color = WiredRoomLogListTableObject.COLORS[this._element.logLevel] ?? WiredRoomLogListTableObject.COLOR_INFO;
+    switch (column) {
       case WiredRoomLogListView.LOG_COLUMN_TIMESTAMP:
-        return new TableCell(TableCell.TYPE_TEXT, this._element.timestampStr, false, true, null, null, false, null, t);
+        return new TableCell(
+          TableCell.TYPE_TEXT,
+          this._element.timestampStr,
+          false,
+          true,
+          null,
+          null,
+          false,
+          null,
+          color,
+        );
       case WiredRoomLogListView.LOG_COLUMN_SOURCE:
         return new TableCell(
           TableCell.TYPE_TEXT,
@@ -37,7 +47,7 @@ var WiredRoomLogListTableObject = class WiredRoomLogListTableObject {
           null,
           false,
           null,
-          t,
+          color,
         );
       case WiredRoomLogListView.LOG_COLUMN_LEVEL:
         return new TableCell(
@@ -49,21 +59,31 @@ var WiredRoomLogListTableObject = class WiredRoomLogListTableObject {
           null,
           false,
           null,
-          t,
+          color,
         );
       case WiredRoomLogListView.LOG_COLUMN_MESSAGE:
-        return new TableCell(TableCell.TYPE_TEXT, this._element.logMessage, false, true, null, null, false, null, t);
+        return new TableCell(
+          TableCell.TYPE_TEXT,
+          this._element.logMessage,
+          false,
+          true,
+          null,
+          null,
+          false,
+          null,
+          color,
+        );
       default:
-        return new TableCell(TableCell.TYPE_TEXT, "", false, false, null, null, false, null, t);
+        return new TableCell(TableCell.TYPE_TEXT, "", false, false, null, null, false, null, color);
     }
   }
-  isPropertyUpdated(e, t) {
+  isPropertyUpdated(column, other) {
     return false;
   }
-  isUpdated(e) {
+  isUpdated(other) {
     return false;
   }
-  localize(e) {
-    return this._controller.localizationManager.getLocalization(e);
+  localize(key) {
+    return this._controller.localizationManager.getLocalization(key);
   }
 };

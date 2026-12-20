@@ -6,8 +6,8 @@ var TableColumn = class {
   _columnName;
   _widthFactor;
   _alignment;
-  constructor(e, columnName, widthFactor, alignment = "center") {
-    this._id = e;
+  constructor(id, columnName, widthFactor, alignment = "center") {
+    this._id = id;
     this._columnName = columnName;
     this._widthFactor = widthFactor;
     if (alignment === TextFieldAutoSize.LEFT) {

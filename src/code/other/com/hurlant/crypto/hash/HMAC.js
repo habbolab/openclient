@@ -11,29 +11,29 @@ var HMAC = class {
   getHashSize() {
     return this._macBits !== 0 ? this._macBits / 8 : (this._macHash?.getHashSize() ?? 0);
   }
-  compute(e, t) {
+  compute(key, message) {
     if (this._macHash == null) throw new Error("HMAC has been disposed.");
     let inputSize = this._macHash.getInputSize();
-    let a = e.length > inputSize ? this._macHash.hash(e) : ByteArray.fromBytesCopy(e.toUint8Array());
-    for (; a.length < inputSize;) a.writeByte(0);
-    let s = a.toUint8Array();
+    let paddedKey = key.length > inputSize ? this._macHash.hash(key) : ByteArray.fromBytesCopy(key.toUint8Array());
+    for (; paddedKey.length < inputSize;) paddedKey.writeByte(0);
+    let keyBytes = paddedKey.toUint8Array();
     let byteArray = new ByteArray();
     let byteArray2 = new ByteArray();
-    for (let l of s) {
-      byteArray.writeByte(l ^ 54);
-      byteArray2.writeByte(l ^ 92);
+    for (let keyByte of keyBytes) {
+      byteArray.writeByte(keyByte ^ 54);
+      byteArray2.writeByte(keyByte ^ 92);
     }
-    byteArray.position = s.length;
-    byteArray.writeBytes(t);
-    let c = this._macHash.hash(byteArray);
-    byteArray2.position = s.length;
-    byteArray2.writeBytes(c);
-    let f = this._macHash.hash(byteArray2);
-    if (this._macBits > 0 && this._macBits < 8 * f.length) {
-      f.length = this._macBits / 8;
+    byteArray.position = keyBytes.length;
+    byteArray.writeBytes(message);
+    let innerHash = this._macHash.hash(byteArray);
+    byteArray2.position = keyBytes.length;
+    byteArray2.writeBytes(innerHash);
+    let result = this._macHash.hash(byteArray2);
+    if (this._macBits > 0 && this._macBits < 8 * result.length) {
+      result.length = this._macBits / 8;
     }
-    f.position = 0;
-    return f;
+    result.position = 0;
+    return result;
   }
   dispose() {
     this._macHash = null;

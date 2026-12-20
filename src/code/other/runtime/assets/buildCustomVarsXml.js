@@ -1,9 +1,11 @@
-function buildCustomVarsXml(i) {
-  let e = (i?.variables ?? []).filter((t) => t !== "").map((t) => `      <variable name="${escapeXmlAttribute(t)}" />`);
-  return e.length === 0
+function buildCustomVarsXml(customVars) {
+  let variableLines = (customVars?.variables ?? [])
+    .filter((variableName) => variableName !== "")
+    .map((t) => `      <variable name="${escapeXmlAttribute(t)}" />`);
+  return variableLines.length === 0
     ? null
     : `   <customvars>
-${e.join(`
+${variableLines.join(`
 `)}
    </customvars>`;
 }

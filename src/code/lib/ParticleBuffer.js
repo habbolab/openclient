@@ -2,30 +2,30 @@ var ParticleBuffer = class {
   static {
     __name(this, "ParticleBuffer");
   }
-  constructor(e) {
+  constructor(options) {
     this._size = 0;
     this._generateParticleUpdateCache = {};
-    let t = (this._size = e.size ?? 1e3);
-    let properties = e.properties;
-    let a = 0;
-    let s = 0;
+    let size = (this._size = options.size ?? 1e3);
+    let properties = options.properties;
+    let staticStrideBytes = 0;
+    let dynamicStrideBytes = 0;
     for (let l in properties) {
       let b = properties[l];
       let attributeInfoFromFormat = getAttributeInfoFromFormat(b.format);
       if (b.dynamic) {
-        s += attributeInfoFromFormat.stride;
+        dynamicStrideBytes += attributeInfoFromFormat.stride;
       } else {
-        a += attributeInfoFromFormat.stride;
+        staticStrideBytes += attributeInfoFromFormat.stride;
       }
     }
-    this._dynamicStride = s / 4;
-    this._staticStride = a / 4;
-    this.staticAttributeBuffer = new ViewableBuffer(t * 4 * a);
-    this.dynamicAttributeBuffer = new ViewableBuffer(t * 4 * s);
-    this.indexBuffer = createIndicesForQuads(t);
+    this._dynamicStride = dynamicStrideBytes / 4;
+    this._staticStride = staticStrideBytes / 4;
+    this.staticAttributeBuffer = new ViewableBuffer(size * 4 * staticStrideBytes);
+    this.dynamicAttributeBuffer = new ViewableBuffer(size * 4 * dynamicStrideBytes);
+    this.indexBuffer = createIndicesForQuads(size);
     let geometry = new Geometry();
-    let d = 0;
-    let c = 0;
+    let dynamicOffset = 0;
+    let staticOffset = 0;
     this._staticBuffer = new PixiBuffer({
       data: new Float32Array(1),
       label: "static-particle-buffer",
@@ -45,18 +45,18 @@ var ParticleBuffer = class {
         geometry.addAttribute(b.attributeName, {
           buffer: this._dynamicBuffer,
           stride: this._dynamicStride * 4,
-          offset: d * 4,
+          offset: dynamicOffset * 4,
           format: b.format,
         });
-        d += attributeInfoFromFormat.size;
+        dynamicOffset += attributeInfoFromFormat.size;
       } else {
         geometry.addAttribute(b.attributeName, {
           buffer: this._staticBuffer,
           stride: this._staticStride * 4,
-          offset: c * 4,
+          offset: staticOffset * 4,
           format: b.format,
         });
-        c += attributeInfoFromFormat.size;
+        staticOffset += attributeInfoFromFormat.size;
       }
     }
     geometry.addIndex(this.indexBuffer);
@@ -65,36 +65,40 @@ var ParticleBuffer = class {
     this._staticUpload = particleUpdate.staticUpdate;
     this.geometry = geometry;
   }
-  getParticleUpdate(e) {
-    let particleSyncKey = getParticleSyncKey(e);
+  getParticleUpdate(properties) {
+    let particleSyncKey = getParticleSyncKey(properties);
     return this._generateParticleUpdateCache[particleSyncKey]
       ? this._generateParticleUpdateCache[particleSyncKey]
-      : ((this._generateParticleUpdateCache[particleSyncKey] = this.generateParticleUpdate(e)),
+      : ((this._generateParticleUpdateCache[particleSyncKey] = this.generateParticleUpdate(properties)),
         this._generateParticleUpdateCache[particleSyncKey]);
   }
-  generateParticleUpdate(e) {
-    return generateParticleUpdateFunction(e);
+  generateParticleUpdate(properties) {
+    return generateParticleUpdateFunction(properties);
   }
-  update(e, t) {
-    if (e.length > this._size) {
-      t = true;
-      this._size = Math.max(e.length, (this._size * 1.5) | 0);
+  update(particles, updateStatic) {
+    if (particles.length > this._size) {
+      updateStatic = true;
+      this._size = Math.max(particles.length, (this._size * 1.5) | 0);
       this.staticAttributeBuffer = new ViewableBuffer(this._size * this._staticStride * 4 * 4);
       this.dynamicAttributeBuffer = new ViewableBuffer(this._size * this._dynamicStride * 4 * 4);
       this.indexBuffer = createIndicesForQuads(this._size);
       this.geometry.indexBuffer.setDataWithSize(this.indexBuffer, this.indexBuffer.byteLength, true);
     }
     let dynamicAttributeBuffer = this.dynamicAttributeBuffer;
-    this._dynamicUpload(e, dynamicAttributeBuffer.float32View, dynamicAttributeBuffer.uint32View);
+    this._dynamicUpload(particles, dynamicAttributeBuffer.float32View, dynamicAttributeBuffer.uint32View);
     this._dynamicBuffer.setDataWithSize(
       this.dynamicAttributeBuffer.float32View,
-      e.length * this._dynamicStride * 4,
+      particles.length * this._dynamicStride * 4,
       true,
     );
-    if (t) {
+    if (updateStatic) {
       let staticAttributeBuffer = this.staticAttributeBuffer;
-      this._staticUpload(e, staticAttributeBuffer.float32View, staticAttributeBuffer.uint32View);
-      this._staticBuffer.setDataWithSize(staticAttributeBuffer.float32View, e.length * this._staticStride * 4, true);
+      this._staticUpload(particles, staticAttributeBuffer.float32View, staticAttributeBuffer.uint32View);
+      this._staticBuffer.setDataWithSize(
+        staticAttributeBuffer.float32View,
+        particles.length * this._staticStride * 4,
+        true,
+      );
     }
   }
   destroy() {

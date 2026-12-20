@@ -2,24 +2,24 @@ var WiredUIController = class {
   constructor(roomEvents) {
     this.roomEvents = roomEvents;
     this._messageEvents = [
-      new WiredEnvironmentMessageEvent((t) => {
-        if (t.getParser()._ra295a6edfaa362) {
+      new WiredEnvironmentMessageEvent((event) => {
+        if (event.getParser()._ra295a6edfaa362) {
           this._r78eb1ef52c7d96();
         }
       }),
-      new WiredUiOpenConfigurationMessageEvent((t) => {
-        this._recb7d27f32f47b = t.getParser().furniId;
+      new WiredUiOpenConfigurationMessageEvent((event) => {
+        this._recb7d27f32f47b = event.getParser().furniId;
         this.roomEvents.send(new WiredUiGetConfigurationMessageComposer(this._recb7d27f32f47b));
       }),
-      new WiredUiConfigurationMessageEvent((t) => this.onConfiguration(t.getParser().data)),
-      new WiredUiSaveConfigurationResultMessageEvent((t) => {
-        let parser = t.getParser();
+      new WiredUiConfigurationMessageEvent((event) => this.onConfiguration(event.getParser().data)),
+      new WiredUiSaveConfigurationResultMessageEvent((event) => {
+        let parser = event.getParser();
         this._r5759d82a4f1bad(parser.furniId, parser.errorCode);
       }),
-      new WiredUiShowMessageEvent((t) => this._rc80ec5292a3474(t.getParser().data)),
-      new WiredUiHideMessageEvent((t) => this._labelViews.get(t.getParser().furniId)?.hide()),
-      new WiredUiInputResultMessageEvent((t) => {
-        let parser = t.getParser();
+      new WiredUiShowMessageEvent((event) => this._rc80ec5292a3474(event.getParser().data)),
+      new WiredUiHideMessageEvent((event) => this._labelViews.get(event.getParser().furniId)?.hide()),
+      new WiredUiInputResultMessageEvent((event) => {
+        let parser = event.getParser();
         this._labelViews
           .get(parser.furniId)
           ?._r1cc67b248d60eb(
@@ -30,7 +30,7 @@ var WiredUIController = class {
           );
       }),
     ];
-    for (let t of this._messageEvents) roomEvents.communication.addHabboConnectionMessageEvent(t);
+    for (let messageEvent of this._messageEvents) roomEvents.communication.addHabboConnectionMessageEvent(messageEvent);
   }
   static {
     __name(this, "WiredUIController");
@@ -46,10 +46,11 @@ var WiredUIController = class {
   _ra5506a9ca0f061 = null;
   _r29d8d4cc588b63 = false;
   _disposed = false;
-  isSupported(e) {
+  isSupported(configurationType) {
     return (
-      (e >= WiredUIConfiguration.NOTIFICATION && e <= WiredUIConfiguration._r83a50c55337c8a) ||
-      e === WiredUIConfiguration._r8df93306724445
+      (configurationType >= WiredUIConfiguration.NOTIFICATION &&
+        configurationType <= WiredUIConfiguration._r83a50c55337c8a) ||
+      configurationType === WiredUIConfiguration._r8df93306724445
     );
   }
   onConfiguration(editing) {
@@ -57,28 +58,33 @@ var WiredUIController = class {
     this._recb7d27f32f47b = this._rd2cdca9c647562 = 0;
     this._r2d5e450fc81173?.hide();
     this._editing = editing;
-    let t = this._rc7e6e4cc1425f0.get(editing.type);
-    if (!t) {
-      t = new WiredUIConfigurationUI(this, new UbuntuPresetManager(this.roomEvents), editing.type);
-      this._rc7e6e4cc1425f0.set(editing.type, t);
+    let configurationUi = this._rc7e6e4cc1425f0.get(editing.type);
+    if (!configurationUi) {
+      configurationUi = new WiredUIConfigurationUI(this, new UbuntuPresetManager(this.roomEvents), editing.type);
+      this._rc7e6e4cc1425f0.set(editing.type, configurationUi);
     }
-    this._r2d5e450fc81173 = t;
-    t.show(editing);
+    this._r2d5e450fc81173 = configurationUi;
+    configurationUi.show(editing);
   }
   _r478dc4290f7fa6() {
     if (!this._editing || !this.roomEvents.wiredMenu.hasWritePermission) return;
-    let e = this._r2d5e450fc81173._ra319a1625a25c6(this._editing.furniId);
-    this._rd2cdca9c647562 = e.furniId;
-    this.roomEvents.send(new WiredUiSaveConfigurationMessageComposer(e));
+    let configuration = this._r2d5e450fc81173._ra319a1625a25c6(this._editing.furniId);
+    this._rd2cdca9c647562 = configuration.furniId;
+    this.roomEvents.send(new WiredUiSaveConfigurationMessageComposer(configuration));
   }
-  _r5759d82a4f1bad(e, t) {
-    if (!(e !== this._rd2cdca9c647562 && e !== this._recb7d27f32f47b)) {
+  _r5759d82a4f1bad(furniId, errorCode) {
+    if (!(furniId !== this._rd2cdca9c647562 && furniId !== this._recb7d27f32f47b)) {
       this._recb7d27f32f47b = this._rd2cdca9c647562 = 0;
       this._r2d5e450fc81173?._ra8c01ae4cfbf61();
-      if (t === 0) {
+      if (errorCode === 0) {
         this._r2d5e450fc81173?.hide();
       } else {
-        this.roomEvents.windowManager.alert("${wiredfurni.error.title}", "${wired.ui.error." + t + "}", 0, null);
+        this.roomEvents.windowManager.alert(
+          "${wiredfurni.error.title}",
+          "${wired.ui.error." + errorCode + "}",
+          0,
+          null,
+        );
       }
     }
   }
@@ -95,54 +101,54 @@ var WiredUIController = class {
     this._ra5506a9ca0f061?.dispose();
     this._ra5506a9ca0f061 = null;
   }
-  _rc80ec5292a3474(e) {
-    if (!this.isSupported(e.type)) return;
-    if (e.type !== WiredUIConfiguration._r83a50c55337c8a) {
+  _rc80ec5292a3474(data) {
+    if (!this.isSupported(data.type)) return;
+    if (data.type !== WiredUIConfiguration._r83a50c55337c8a) {
       this._r78eb1ef52c7d96();
     }
-    let t = this._labelViews.get(e.furniId);
-    if (!t) {
-      let furniId = e.furniId;
-      let a = __name((s, o) => this._r0b6872c186fa7a(furniId, s, o), "input");
-      if (e.type === WiredUIConfiguration._r83a50c55337c8a) {
-        t = new WiredUIKeyboardView(this.roomEvents, a);
+    let view = this._labelViews.get(data.furniId);
+    if (!view) {
+      let furniId = data.furniId;
+      let sendInput = __name((input, value) => this._r0b6872c186fa7a(furniId, input, value), "input");
+      if (data.type === WiredUIConfiguration._r83a50c55337c8a) {
+        view = new WiredUIKeyboardView(this.roomEvents, sendInput);
       } else {
-        if (e.type === WiredUIConfiguration._r8df93306724445) {
-          t = new WiredUICutsceneView(this.roomEvents, a);
+        if (data.type === WiredUIConfiguration._r8df93306724445) {
+          view = new WiredUICutsceneView(this.roomEvents, sendInput);
         } else {
-          t = new WiredUIDialogView(this, furniId);
+          view = new WiredUIDialogView(this, furniId);
         }
       }
-      this._labelViews.set(furniId, t);
+      this._labelViews.set(furniId, view);
     }
-    t.show(e);
+    view.show(data);
   }
-  _r21bab0cf2d25ba(e) {
-    this._r0b6872c186fa7a(e, "close");
+  _r21bab0cf2d25ba(furniId) {
+    this._r0b6872c186fa7a(furniId, "close");
   }
-  _r0b6872c186fa7a(e, t, r = "") {
-    let a = this._labelViews.get(e);
-    let s = ++this._r5284bab3f5dbc6;
-    if (a?._r2f6d5f4740ea8a(s, t)) {
-      this.roomEvents.send(new WiredUiInputMessageComposer(e, s, t, r));
+  _r0b6872c186fa7a(furniId, input, value = "") {
+    let view = this._labelViews.get(furniId);
+    let requestId = ++this._r5284bab3f5dbc6;
+    if (view?._r2f6d5f4740ea8a(requestId, input)) {
+      this.roomEvents.send(new WiredUiInputMessageComposer(furniId, requestId, input, value));
       if (
-        a.data.type === WiredUIConfiguration._r83a50c55337c8a ||
-        !this.roomEvents._r34a86366c3aa03(a.data.inputPrefix + "." + t)
+        view.data.type === WiredUIConfiguration._r83a50c55337c8a ||
+        !this.roomEvents._r34a86366c3aa03(view.data.inputPrefix + "." + input)
       ) {
-        a._r1cc67b248d60eb(s, t, true, r);
+        view._r1cc67b248d60eb(requestId, input, true, value);
         if (
-          t === "close" ||
-          a.data.type <= WiredUIConfiguration._r78cb04ab0b45d7 ||
-          a.data.type === WiredUIConfiguration._r8df93306724445
+          input === "close" ||
+          view.data.type <= WiredUIConfiguration._r78cb04ab0b45d7 ||
+          view.data.type === WiredUIConfiguration._r8df93306724445
         ) {
-          a.hide();
+          view.hide();
         }
       }
     }
   }
   clear() {
     this._r128451e3887f54();
-    for (let e of this._labelViews.values()) e.dispose();
+    for (let view of this._labelViews.values()) view.dispose();
     this._labelViews.clear();
     this._r2d5e450fc81173?.hide();
     this._editing = null;

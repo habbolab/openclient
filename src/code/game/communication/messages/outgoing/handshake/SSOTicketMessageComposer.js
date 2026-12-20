@@ -3,8 +3,8 @@ var SSOTicketMessageComposer = class {
     __name(this, "SSOTicketMessageComposer");
   }
   _message;
-  constructor(e) {
-    this._message = [e, getTimer()];
+  constructor(ssoTicket) {
+    this._message = [ssoTicket, getTimer()];
   }
   dispose() {}
   getMessageArray() {

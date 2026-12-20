@@ -29,10 +29,10 @@ var MaskedHeartFillRenderer = class MaskedHeartFillRenderer extends BarVariableF
   get progressPixelWidth() {
     return this._prebake.progressPixelWidth;
   }
-  createFrameBitmap(e, t) {
-    return new BitmapData(e, t, true, 0);
+  createFrameBitmap(width, height) {
+    return new BitmapData(width, height, true, 0);
   }
-  renderFrame(e) {
+  renderFrame(time) {
     let bitmapData = this.mutableFrame.bitmapData;
     if (bitmapData != null) {
       bitmapData.lock();
@@ -56,25 +56,29 @@ var MaskedHeartFillRenderer = class MaskedHeartFillRenderer extends BarVariableF
       ),
     );
   }
-  resolveAssets(e) {
+  resolveAssets(isMetallic) {
     let MASKED_HEART_ASSET_NAMES = MaskedHeartFillRenderer.MASKED_HEART_ASSET_NAMES;
-    let layer = this.getLayer(e ? MASKED_HEART_ASSET_NAMES.darkeningMetallic : MASKED_HEART_ASSET_NAMES.darkening);
-    let layer2 = this.getLayer(e ? MASKED_HEART_ASSET_NAMES.lightingMetallic : MASKED_HEART_ASSET_NAMES.lighting);
+    let layer = this.getLayer(
+      isMetallic ? MASKED_HEART_ASSET_NAMES.darkeningMetallic : MASKED_HEART_ASSET_NAMES.darkening,
+    );
+    let layer2 = this.getLayer(
+      isMetallic ? MASKED_HEART_ASSET_NAMES.lightingMetallic : MASKED_HEART_ASSET_NAMES.lighting,
+    );
     return {
       background: this.getLayer(MASKED_HEART_ASSET_NAMES.background),
       bar: this.getLayer(MASKED_HEART_ASSET_NAMES.bar),
       endPointer: this.getLayer(MASKED_HEART_ASSET_NAMES.endPointer),
       mask: this.getLayer(MASKED_HEART_ASSET_NAMES.mask),
-      metallic: e ? this.getLayer(MASKED_HEART_ASSET_NAMES.metallic) : null,
+      metallic: isMetallic ? this.getLayer(MASKED_HEART_ASSET_NAMES.metallic) : null,
       overlays: [
         { blendMode: BlendMode.MULTIPLY, layer },
         { blendMode: BlendMode.ADD, layer: layer2 },
       ],
     };
   }
-  getLayer(e) {
-    let bitmapData = this.context.assetProvider?.getBitmapData(e);
-    if (bitmapData == null) throw new Error("Missing Variable FX masked heart fill layer '" + e + "'.");
+  getLayer(assetName) {
+    let bitmapData = this.context.assetProvider?.getBitmapData(assetName);
+    if (bitmapData == null) throw new Error("Missing Variable FX masked heart fill layer '" + assetName + "'.");
     return bitmapData;
   }
 };

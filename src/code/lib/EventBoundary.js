@@ -50,235 +50,255 @@ var initEventBoundary = __esm(() => {
       this.addEventMapping("wheel", this.mapWheel);
       this.addEventMapping("contextmenu", this.mapContextMenu);
     }
-    addEventMapping(e, t) {
-      if (!this.mappingTable[e]) {
-        this.mappingTable[e] = [];
+    addEventMapping(eventType, handler) {
+      if (!this.mappingTable[eventType]) {
+        this.mappingTable[eventType] = [];
       }
-      this.mappingTable[e].push({ fn: t, priority: 0 });
-      this.mappingTable[e].sort((r, a) => r.priority - a.priority);
+      this.mappingTable[eventType].push({ fn: handler, priority: 0 });
+      this.mappingTable[eventType].sort((mappingA, mappingB) => mappingA.priority - mappingB.priority);
     }
-    dispatchEvent(e, t) {
-      e.propagationStopped = false;
-      e.propagationImmediatelyStopped = false;
-      this.propagate(e, t);
-      this.dispatch.emit(t || e.type, e);
+    dispatchEvent(event, type) {
+      event.propagationStopped = false;
+      event.propagationImmediatelyStopped = false;
+      this.propagate(event, type);
+      this.dispatch.emit(type || event.type, event);
     }
-    mapEvent(e) {
+    mapEvent(event) {
       if (!this.rootTarget) return;
-      let t = this.mappingTable[e.type];
-      if (t) for (let i = 0, length = t.length; i < length; i++) t[i].fn(e);
-      else warn(`[EventBoundary]: Event mapping not defined for ${e.type}`);
+      let mappings = this.mappingTable[event.type];
+      if (mappings) for (let i = 0, length = mappings.length; i < length; i++) mappings[i].fn(event);
+      else warn(`[EventBoundary]: Event mapping not defined for ${event.type}`);
     }
-    hitTest(e, t) {
+    hitTest(x, y) {
       EventsTicker.pauseUpdate = true;
-      let a = this._isPointerMoveEvent && this.enableGlobalMoveEvents ? "hitTestMoveRecursive" : "hitTestRecursive";
-      let s = this[a](
+      let hitMethod =
+        this._isPointerMoveEvent && this.enableGlobalMoveEvents ? "hitTestMoveRecursive" : "hitTestRecursive";
+      let hitResult = this[hitMethod](
         this.rootTarget,
         this.rootTarget.eventMode,
-        tempHitLocation.set(e, t),
+        tempHitLocation.set(x, y),
         this.hitTestFn,
         this.hitPruneFn,
       );
-      return s && s[0];
+      return hitResult && hitResult[0];
     }
-    propagate(e, t) {
-      if (!e.target) return;
-      let r = e.composedPath();
-      e.eventPhase = e.CAPTURING_PHASE;
-      for (let i = 0, s = r.length - 1; i < s; i++)
+    propagate(event, type) {
+      if (!event.target) return;
+      let path = event.composedPath();
+      event.eventPhase = event.CAPTURING_PHASE;
+      for (let i = 0, captureEnd = path.length - 1; i < captureEnd; i++)
         if (
-          ((e.currentTarget = r[i]), this.notifyTarget(e, t), e.propagationStopped || e.propagationImmediatelyStopped)
+          ((event.currentTarget = path[i]),
+          this.notifyTarget(event, type),
+          event.propagationStopped || event.propagationImmediatelyStopped)
         )
           return;
-      e.eventPhase = e.AT_TARGET;
-      e.currentTarget = e.target;
-      this.notifyTarget(e, t);
-      if (!(e.propagationStopped || e.propagationImmediatelyStopped)) {
-        e.eventPhase = e.BUBBLING_PHASE;
-        for (let i = r.length - 2; i >= 0; i--)
+      event.eventPhase = event.AT_TARGET;
+      event.currentTarget = event.target;
+      this.notifyTarget(event, type);
+      if (!(event.propagationStopped || event.propagationImmediatelyStopped)) {
+        event.eventPhase = event.BUBBLING_PHASE;
+        for (let i = path.length - 2; i >= 0; i--)
           if (
-            ((e.currentTarget = r[i]), this.notifyTarget(e, t), e.propagationStopped || e.propagationImmediatelyStopped)
+            ((event.currentTarget = path[i]),
+            this.notifyTarget(event, type),
+            event.propagationStopped || event.propagationImmediatelyStopped)
           )
             return;
       }
     }
-    all(e, t, r = this._allInteractiveElements) {
-      if (r.length === 0) return;
-      e.eventPhase = e.BUBBLING_PHASE;
-      let a = Array.isArray(t) ? t : [t];
-      for (let i = r.length - 1; i >= 0; i--)
-        a.forEach((o) => {
-          e.currentTarget = r[i];
-          this.notifyTarget(e, o);
+    all(event, types, interactiveElements = this._allInteractiveElements) {
+      if (interactiveElements.length === 0) return;
+      event.eventPhase = event.BUBBLING_PHASE;
+      let typeList = Array.isArray(types) ? types : [types];
+      for (let i = interactiveElements.length - 1; i >= 0; i--)
+        typeList.forEach((type) => {
+          event.currentTarget = interactiveElements[i];
+          this.notifyTarget(event, type);
         });
     }
-    propagationPath(e) {
-      let t = [e];
-      for (let r = 0; r < PROPAGATION_LIMIT && e !== this.rootTarget && e.parent; r++) {
-        if (!e.parent) throw new Error("Cannot find propagation path to disconnected target");
-        t.push(e.parent);
-        e = e.parent;
+    propagationPath(target) {
+      let path = [target];
+      for (let depth = 0; depth < PROPAGATION_LIMIT && target !== this.rootTarget && target.parent; depth++) {
+        if (!target.parent) throw new Error("Cannot find propagation path to disconnected target");
+        path.push(target.parent);
+        target = target.parent;
       }
-      t.reverse();
-      return t;
+      path.reverse();
+      return path;
     }
-    hitTestMoveRecursive(e, t, r, a, s, o = false) {
-      let d = false;
-      if (this._interactivePrune(e)) return null;
-      if (e.eventMode === "dynamic" || t === "dynamic") {
+    hitTestMoveRecursive(currentTarget, eventMode, location, testFn, pruneFn, ignore = false) {
+      let childHit = false;
+      if (this._interactivePrune(currentTarget)) return null;
+      if (currentTarget.eventMode === "dynamic" || eventMode === "dynamic") {
         EventsTicker.pauseUpdate = false;
       }
-      if (e.interactiveChildren && e.children) {
-        let children = e.children;
+      if (currentTarget.interactiveChildren && currentTarget.children) {
+        let children = currentTarget.children;
         for (let i = children.length - 1; i >= 0; i--) {
-          let _ = children[i];
-          let u = this.hitTestMoveRecursive(_, this._isInteractive(t) ? t : _.eventMode, r, a, s, o || s(e, r));
-          if (u) {
-            if (u.length > 0 && !u[u.length - 1].parent) continue;
-            let p = e.isInteractive();
-            if (u.length > 0 || p) {
-              if (p) {
-                this._allInteractiveElements.push(e);
+          let child = children[i];
+          let childHits = this.hitTestMoveRecursive(
+            child,
+            this._isInteractive(eventMode) ? eventMode : child.eventMode,
+            location,
+            testFn,
+            pruneFn,
+            ignore || pruneFn(currentTarget, location),
+          );
+          if (childHits) {
+            if (childHits.length > 0 && !childHits[childHits.length - 1].parent) continue;
+            let isInteractiveCurrent = currentTarget.isInteractive();
+            if (childHits.length > 0 || isInteractiveCurrent) {
+              if (isInteractiveCurrent) {
+                this._allInteractiveElements.push(currentTarget);
               }
-              u.push(e);
+              childHits.push(currentTarget);
             }
             if (this._hitElements.length === 0) {
-              this._hitElements = u;
+              this._hitElements = childHits;
             }
-            d = true;
+            childHit = true;
           }
         }
       }
-      let c = this._isInteractive(t);
-      let f = e.isInteractive();
-      if (f && f) {
-        this._allInteractiveElements.push(e);
+      let isInteractiveMode = this._isInteractive(eventMode);
+      let isInteractiveTarget = currentTarget.isInteractive();
+      if (isInteractiveTarget && isInteractiveTarget) {
+        this._allInteractiveElements.push(currentTarget);
       }
-      return o || this._hitElements.length > 0
+      return ignore || this._hitElements.length > 0
         ? null
-        : d
+        : childHit
           ? this._hitElements
-          : c && !s(e, r) && a(e, r)
-            ? f
-              ? [e]
+          : isInteractiveMode && !pruneFn(currentTarget, location) && testFn(currentTarget, location)
+            ? isInteractiveTarget
+              ? [currentTarget]
               : []
             : null;
     }
-    hitTestRecursive(e, t, r, a, s) {
-      if (this._interactivePrune(e) || s(e, r)) return null;
-      if (e.eventMode === "dynamic" || t === "dynamic") {
+    hitTestRecursive(currentTarget, eventMode, location, testFn, pruneFn) {
+      if (this._interactivePrune(currentTarget) || pruneFn(currentTarget, location)) return null;
+      if (currentTarget.eventMode === "dynamic" || eventMode === "dynamic") {
         EventsTicker.pauseUpdate = false;
       }
-      if (e.interactiveChildren && e.children) {
-        let children = e.children;
-        let f = r;
+      if (currentTarget.interactiveChildren && currentTarget.children) {
+        let children = currentTarget.children;
+        let childLocation = location;
         for (let i = children.length - 1; i >= 0; i--) {
-          let b = children[i];
-          let _ = this.hitTestRecursive(b, this._isInteractive(t) ? t : b.eventMode, f, a, s);
-          if (_) {
-            if (_.length > 0 && !_[_.length - 1].parent) continue;
-            let u = e.isInteractive();
-            if (_.length > 0 || u) {
-              _.push(e);
+          let child = children[i];
+          let childHits = this.hitTestRecursive(
+            child,
+            this._isInteractive(eventMode) ? eventMode : child.eventMode,
+            childLocation,
+            testFn,
+            pruneFn,
+          );
+          if (childHits) {
+            if (childHits.length > 0 && !childHits[childHits.length - 1].parent) continue;
+            let isInteractiveCurrent = currentTarget.isInteractive();
+            if (childHits.length > 0 || isInteractiveCurrent) {
+              childHits.push(currentTarget);
             }
-            return _;
+            return childHits;
           }
         }
       }
-      let o = this._isInteractive(t);
-      let d = e.isInteractive();
-      return o && a(e, r) ? (d ? [e] : []) : null;
+      let isInteractiveMode = this._isInteractive(eventMode);
+      let isInteractiveTarget = currentTarget.isInteractive();
+      return isInteractiveMode && testFn(currentTarget, location) ? (isInteractiveTarget ? [currentTarget] : []) : null;
     }
-    _isInteractive(e) {
-      return e === "static" || e === "dynamic";
+    _isInteractive(eventMode) {
+      return eventMode === "static" || eventMode === "dynamic";
     }
-    _interactivePrune(e) {
+    _interactivePrune(target) {
       return (
-        !e ||
-        !e.visible ||
-        !e.renderable ||
-        !e.measurable ||
-        e.eventMode === "none" ||
-        (e.eventMode === "passive" && !e.interactiveChildren)
+        !target ||
+        !target.visible ||
+        !target.renderable ||
+        !target.measurable ||
+        target.eventMode === "none" ||
+        (target.eventMode === "passive" && !target.interactiveChildren)
       );
     }
-    hitPruneFn(e, t) {
+    hitPruneFn(container, location) {
       if (
-        e.hitArea &&
-        (e.worldTransform.applyInverse(t, tempLocalMapping),
-        !e.hitArea.contains(tempLocalMapping.x, tempLocalMapping.y))
+        container.hitArea &&
+        (container.worldTransform.applyInverse(location, tempLocalMapping),
+        !container.hitArea.contains(tempLocalMapping.x, tempLocalMapping.y))
       )
         return true;
-      if (e.effects && e.effects.length)
-        for (let i = 0; i < e.effects.length; i++) {
-          let a = e.effects[i];
-          if (a.containsPoint && !a.containsPoint(t, this.hitTestFn)) return true;
+      if (container.effects && container.effects.length)
+        for (let i = 0; i < container.effects.length; i++) {
+          let effect = container.effects[i];
+          if (effect.containsPoint && !effect.containsPoint(location, this.hitTestFn)) return true;
         }
       return false;
     }
-    hitTestFn(e, t) {
-      return e.hitArea
+    hitTestFn(container, location) {
+      return container.hitArea
         ? true
-        : e?.containsPoint
-          ? (e.worldTransform.applyInverse(t, tempLocalMapping), e.containsPoint(tempLocalMapping))
+        : container?.containsPoint
+          ? (container.worldTransform.applyInverse(location, tempLocalMapping),
+            container.containsPoint(tempLocalMapping))
           : false;
     }
-    notifyTarget(e, t) {
-      if (!e.currentTarget.isInteractive()) return;
-      t ?? (t = e.type);
-      let r = `on${t}`;
-      e.currentTarget[r]?.(e);
-      let a = e.eventPhase === e.CAPTURING_PHASE || e.eventPhase === e.AT_TARGET ? `${t}capture` : t;
-      this._notifyListeners(e, a);
-      if (e.eventPhase === e.AT_TARGET) {
-        this._notifyListeners(e, t);
+    notifyTarget(event, type) {
+      if (!event.currentTarget.isInteractive()) return;
+      type ?? (type = event.type);
+      let handlerName = `on${type}`;
+      event.currentTarget[handlerName]?.(event);
+      let listenerType =
+        event.eventPhase === event.CAPTURING_PHASE || event.eventPhase === event.AT_TARGET ? `${type}capture` : type;
+      this._notifyListeners(event, listenerType);
+      if (event.eventPhase === event.AT_TARGET) {
+        this._notifyListeners(event, type);
       }
     }
-    mapPointerDown(e) {
-      if (!(e instanceof FederatedPointerEvent)) {
+    mapPointerDown(from) {
+      if (!(from instanceof FederatedPointerEvent)) {
         warn("EventBoundary cannot map a non-pointer event as a pointer event");
         return;
       }
-      let pointerEvent = this.createPointerEvent(e);
+      let pointerEvent = this.createPointerEvent(from);
       this.dispatchEvent(pointerEvent, "pointerdown");
       if (pointerEvent.pointerType === "touch") this.dispatchEvent(pointerEvent, "touchstart");
       else if (pointerEvent.pointerType === "mouse" || pointerEvent.pointerType === "pen") {
-        let a = pointerEvent.button === 2;
-        this.dispatchEvent(pointerEvent, a ? "rightdown" : "mousedown");
+        let isRightButton = pointerEvent.button === 2;
+        this.dispatchEvent(pointerEvent, isRightButton ? "rightdown" : "mousedown");
       }
-      let r = this.trackingData(e.pointerId);
-      r.pressTargetsByButton[e.button] = pointerEvent.composedPath();
+      let trackedData = this.trackingData(from.pointerId);
+      trackedData.pressTargetsByButton[from.button] = pointerEvent.composedPath();
       this.freeEvent(pointerEvent);
     }
-    mapPointerMove(e) {
-      if (!(e instanceof FederatedPointerEvent)) {
+    mapPointerMove(from) {
+      if (!(from instanceof FederatedPointerEvent)) {
         warn("EventBoundary cannot map a non-pointer event as a pointer event");
         return;
       }
       this._allInteractiveElements.length = 0;
       this._hitElements.length = 0;
       this._isPointerMoveEvent = true;
-      let pointerEvent = this.createPointerEvent(e);
+      let pointerEvent = this.createPointerEvent(from);
       this._isPointerMoveEvent = false;
-      let r = pointerEvent.pointerType === "mouse" || pointerEvent.pointerType === "pen";
-      let a = this.trackingData(e.pointerId);
-      let mountedTarget = this.findMountedTarget(a.overTargets);
-      if (a.overTargets?.length > 0 && mountedTarget !== pointerEvent.target) {
-        let c = e.type === "mousemove" ? "mouseout" : "pointerout";
-        let pointerEvent2 = this.createPointerEvent(e, c, mountedTarget);
+      let isMouseOrPen = pointerEvent.pointerType === "mouse" || pointerEvent.pointerType === "pen";
+      let trackedData = this.trackingData(from.pointerId);
+      let mountedTarget = this.findMountedTarget(trackedData.overTargets);
+      if (trackedData.overTargets?.length > 0 && mountedTarget !== pointerEvent.target) {
+        let c = from.type === "mousemove" ? "mouseout" : "pointerout";
+        let pointerEvent2 = this.createPointerEvent(from, c, mountedTarget);
         this.dispatchEvent(pointerEvent2, "pointerout");
-        if (r) {
+        if (isMouseOrPen) {
           this.dispatchEvent(pointerEvent2, "mouseout");
         }
         if (!pointerEvent.composedPath().includes(mountedTarget)) {
-          let pointerEvent2 = this.createPointerEvent(e, "pointerleave", mountedTarget);
+          let pointerEvent2 = this.createPointerEvent(from, "pointerleave", mountedTarget);
           for (
             pointerEvent2.eventPhase = pointerEvent2.AT_TARGET;
             pointerEvent2.target && !pointerEvent.composedPath().includes(pointerEvent2.target);
           ) {
             pointerEvent2.currentTarget = pointerEvent2.target;
             this.notifyTarget(pointerEvent2);
-            if (r) {
+            if (isMouseOrPen) {
               this.notifyTarget(pointerEvent2, "mouseleave");
             }
             pointerEvent2.target = pointerEvent2.target.parent;
@@ -288,146 +308,150 @@ var initEventBoundary = __esm(() => {
         this.freeEvent(pointerEvent2);
       }
       if (mountedTarget !== pointerEvent.target) {
-        let c = e.type === "mousemove" ? "mouseover" : "pointerover";
-        let f = this.clonePointerEvent(pointerEvent, c);
-        this.dispatchEvent(f, "pointerover");
-        if (r) {
-          this.dispatchEvent(f, "mouseover");
+        let c = from.type === "mousemove" ? "mouseover" : "pointerover";
+        let overEvent = this.clonePointerEvent(pointerEvent, c);
+        this.dispatchEvent(overEvent, "pointerover");
+        if (isMouseOrPen) {
+          this.dispatchEvent(overEvent, "mouseover");
         }
-        let l = mountedTarget?.parent;
-        for (; l && l !== this.rootTarget.parent && l !== pointerEvent.target;) l = l.parent;
-        if (!l || l === this.rootTarget.parent) {
-          let _ = this.clonePointerEvent(pointerEvent, "pointerenter");
+        let ancestor = mountedTarget?.parent;
+        for (; ancestor && ancestor !== this.rootTarget.parent && ancestor !== pointerEvent.target;)
+          ancestor = ancestor.parent;
+        if (!ancestor || ancestor === this.rootTarget.parent) {
+          let enterEvent = this.clonePointerEvent(pointerEvent, "pointerenter");
           for (
-            _.eventPhase = _.AT_TARGET;
-            _.target && _.target !== mountedTarget && _.target !== this.rootTarget.parent;
+            enterEvent.eventPhase = enterEvent.AT_TARGET;
+            enterEvent.target && enterEvent.target !== mountedTarget && enterEvent.target !== this.rootTarget.parent;
           ) {
-            _.currentTarget = _.target;
-            this.notifyTarget(_);
-            if (r) {
-              this.notifyTarget(_, "mouseenter");
+            enterEvent.currentTarget = enterEvent.target;
+            this.notifyTarget(enterEvent);
+            if (isMouseOrPen) {
+              this.notifyTarget(enterEvent, "mouseenter");
             }
-            _.target = _.target.parent;
+            enterEvent.target = enterEvent.target.parent;
           }
-          this.freeEvent(_);
+          this.freeEvent(enterEvent);
         }
-        this.freeEvent(f);
+        this.freeEvent(overEvent);
       }
-      let o = [];
+      let eventTypes = [];
       let enableGlobalMoveEvents = this.enableGlobalMoveEvents ?? true;
       if (this.moveOnAll) {
-        o.push("pointermove");
+        eventTypes.push("pointermove");
       } else {
         this.dispatchEvent(pointerEvent, "pointermove");
       }
       if (enableGlobalMoveEvents) {
-        o.push("globalpointermove");
+        eventTypes.push("globalpointermove");
       }
       if (pointerEvent.pointerType === "touch") {
         if (this.moveOnAll) {
-          o.splice(1, 0, "touchmove");
+          eventTypes.splice(1, 0, "touchmove");
         } else {
           this.dispatchEvent(pointerEvent, "touchmove");
         }
         if (enableGlobalMoveEvents) {
-          o.push("globaltouchmove");
+          eventTypes.push("globaltouchmove");
         }
       }
-      if (r) {
+      if (isMouseOrPen) {
         if (this.moveOnAll) {
-          o.splice(1, 0, "mousemove");
+          eventTypes.splice(1, 0, "mousemove");
         } else {
           this.dispatchEvent(pointerEvent, "mousemove");
         }
         if (enableGlobalMoveEvents) {
-          o.push("globalmousemove");
+          eventTypes.push("globalmousemove");
         }
         this.cursor = pointerEvent.target?.cursor;
       }
-      if (o.length > 0) {
-        this.all(pointerEvent, o);
+      if (eventTypes.length > 0) {
+        this.all(pointerEvent, eventTypes);
       }
       this._allInteractiveElements.length = 0;
       this._hitElements.length = 0;
-      a.overTargets = pointerEvent.composedPath();
+      trackedData.overTargets = pointerEvent.composedPath();
       this.freeEvent(pointerEvent);
     }
-    mapPointerOver(e) {
-      if (!(e instanceof FederatedPointerEvent)) {
+    mapPointerOver(from) {
+      if (!(from instanceof FederatedPointerEvent)) {
         warn("EventBoundary cannot map a non-pointer event as a pointer event");
         return;
       }
-      let t = this.trackingData(e.pointerId);
-      let pointerEvent = this.createPointerEvent(e);
-      let a = pointerEvent.pointerType === "mouse" || pointerEvent.pointerType === "pen";
+      let trackedData = this.trackingData(from.pointerId);
+      let pointerEvent = this.createPointerEvent(from);
+      let isMouseOrPen = pointerEvent.pointerType === "mouse" || pointerEvent.pointerType === "pen";
       this.dispatchEvent(pointerEvent, "pointerover");
-      if (a) {
+      if (isMouseOrPen) {
         this.dispatchEvent(pointerEvent, "mouseover");
       }
       if (pointerEvent.pointerType === "mouse") {
         this.cursor = pointerEvent.target?.cursor;
       }
-      let s = this.clonePointerEvent(pointerEvent, "pointerenter");
-      for (s.eventPhase = s.AT_TARGET; s.target && s.target !== this.rootTarget.parent;) {
-        s.currentTarget = s.target;
-        this.notifyTarget(s);
-        if (a) {
-          this.notifyTarget(s, "mouseenter");
+      let enterEvent = this.clonePointerEvent(pointerEvent, "pointerenter");
+      for (
+        enterEvent.eventPhase = enterEvent.AT_TARGET;
+        enterEvent.target && enterEvent.target !== this.rootTarget.parent;
+      ) {
+        enterEvent.currentTarget = enterEvent.target;
+        this.notifyTarget(enterEvent);
+        if (isMouseOrPen) {
+          this.notifyTarget(enterEvent, "mouseenter");
         }
-        s.target = s.target.parent;
+        enterEvent.target = enterEvent.target.parent;
       }
-      t.overTargets = pointerEvent.composedPath();
+      trackedData.overTargets = pointerEvent.composedPath();
       this.freeEvent(pointerEvent);
-      this.freeEvent(s);
+      this.freeEvent(enterEvent);
     }
-    mapPointerOut(e) {
-      if (!(e instanceof FederatedPointerEvent)) {
+    mapPointerOut(from) {
+      if (!(from instanceof FederatedPointerEvent)) {
         warn("EventBoundary cannot map a non-pointer event as a pointer event");
         return;
       }
-      let t = this.trackingData(e.pointerId);
-      if (t.overTargets) {
-        let r = e.pointerType === "mouse" || e.pointerType === "pen";
-        let mountedTarget = this.findMountedTarget(t.overTargets);
-        let pointerEvent = this.createPointerEvent(e, "pointerout", mountedTarget);
+      let trackedData = this.trackingData(from.pointerId);
+      if (trackedData.overTargets) {
+        let isMouseOrPen = from.pointerType === "mouse" || from.pointerType === "pen";
+        let mountedTarget = this.findMountedTarget(trackedData.overTargets);
+        let pointerEvent = this.createPointerEvent(from, "pointerout", mountedTarget);
         this.dispatchEvent(pointerEvent);
-        if (r) {
+        if (isMouseOrPen) {
           this.dispatchEvent(pointerEvent, "mouseout");
         }
-        let pointerEvent2 = this.createPointerEvent(e, "pointerleave", mountedTarget);
+        let pointerEvent2 = this.createPointerEvent(from, "pointerleave", mountedTarget);
         for (
           pointerEvent2.eventPhase = pointerEvent2.AT_TARGET;
           pointerEvent2.target && pointerEvent2.target !== this.rootTarget.parent;
         ) {
           pointerEvent2.currentTarget = pointerEvent2.target;
           this.notifyTarget(pointerEvent2);
-          if (r) {
+          if (isMouseOrPen) {
             this.notifyTarget(pointerEvent2, "mouseleave");
           }
           pointerEvent2.target = pointerEvent2.target.parent;
         }
-        t.overTargets = null;
+        trackedData.overTargets = null;
         this.freeEvent(pointerEvent);
         this.freeEvent(pointerEvent2);
       }
       this.cursor = null;
     }
-    mapPointerUp(e) {
-      if (!(e instanceof FederatedPointerEvent)) {
+    mapPointerUp(from) {
+      if (!(from instanceof FederatedPointerEvent)) {
         warn("EventBoundary cannot map a non-pointer event as a pointer event");
         return;
       }
-      let t = performance.now();
-      let pointerEvent = this.createPointerEvent(e);
+      let now = performance.now();
+      let pointerEvent = this.createPointerEvent(from);
       this.dispatchEvent(pointerEvent, "pointerup");
       if (pointerEvent.pointerType === "touch") this.dispatchEvent(pointerEvent, "touchend");
       else if (pointerEvent.pointerType === "mouse" || pointerEvent.pointerType === "pen") {
         let d = pointerEvent.button === 2;
         this.dispatchEvent(pointerEvent, d ? "rightup" : "mouseup");
       }
-      let a = this.trackingData(e.pointerId);
-      let mountedTarget = this.findMountedTarget(a.pressTargetsByButton[e.button]);
-      let o = mountedTarget;
+      let trackedData = this.trackingData(from.pointerId);
+      let mountedTarget = this.findMountedTarget(trackedData.pressTargetsByButton[from.button]);
+      let clickTarget = mountedTarget;
       if (mountedTarget && !pointerEvent.composedPath().includes(mountedTarget)) {
         let d = mountedTarget;
         for (; d && !pointerEvent.composedPath().includes(d);) {
@@ -440,28 +464,28 @@ var initEventBoundary = __esm(() => {
           }
           d = d.parent;
         }
-        delete a.pressTargetsByButton[e.button];
-        o = d;
+        delete trackedData.pressTargetsByButton[from.button];
+        clickTarget = d;
       }
-      if (o) {
+      if (clickTarget) {
         let d = this.clonePointerEvent(pointerEvent, "click");
-        d.target = o;
+        d.target = clickTarget;
         d.path = null;
-        if (!a.clicksByButton[e.button]) {
-          a.clicksByButton[e.button] = { clickCount: 0, target: d.target, timeStamp: t };
+        if (!trackedData.clicksByButton[from.button]) {
+          trackedData.clicksByButton[from.button] = { clickCount: 0, target: d.target, timeStamp: now };
         }
-        let c = a.clicksByButton[e.button];
-        if (c.target === d.target && t - c.timeStamp < 200) {
+        let c = trackedData.clicksByButton[from.button];
+        if (c.target === d.target && now - c.timeStamp < 200) {
           ++c.clickCount;
         } else {
           c.clickCount = 1;
         }
         c.target = d.target;
-        c.timeStamp = t;
+        c.timeStamp = now;
         d.detail = c.clickCount;
         if (d.pointerType === "mouse") {
-          let f = d.button === 2;
-          this.dispatchEvent(d, f ? "rightclick" : "click");
+          let isRightButton = d.button === 2;
+          this.dispatchEvent(d, isRightButton ? "rightclick" : "click");
         } else if (d.pointerType === "touch") {
           this.dispatchEvent(d, "tap");
         }
@@ -470,18 +494,18 @@ var initEventBoundary = __esm(() => {
       }
       this.freeEvent(pointerEvent);
     }
-    mapPointerUpOutside(e) {
-      if (!(e instanceof FederatedPointerEvent)) {
+    mapPointerUpOutside(from) {
+      if (!(from instanceof FederatedPointerEvent)) {
         warn("EventBoundary cannot map a non-pointer event as a pointer event");
         return;
       }
-      let t = this.trackingData(e.pointerId);
-      let mountedTarget = this.findMountedTarget(t.pressTargetsByButton[e.button]);
-      let pointerEvent = this.createPointerEvent(e);
+      let trackedData = this.trackingData(from.pointerId);
+      let mountedTarget = this.findMountedTarget(trackedData.pressTargetsByButton[from.button]);
+      let pointerEvent = this.createPointerEvent(from);
       if (mountedTarget) {
-        let s = mountedTarget;
-        for (; s;) {
-          pointerEvent.currentTarget = s;
+        let target = mountedTarget;
+        for (; target;) {
+          pointerEvent.currentTarget = target;
           this.notifyTarget(pointerEvent, "pointerupoutside");
           if (pointerEvent.pointerType === "touch") {
             this.notifyTarget(pointerEvent, "touchendoutside");
@@ -490,157 +514,163 @@ var initEventBoundary = __esm(() => {
               this.notifyTarget(pointerEvent, pointerEvent.button === 2 ? "rightupoutside" : "mouseupoutside");
             }
           }
-          s = s.parent;
+          target = target.parent;
         }
-        delete t.pressTargetsByButton[e.button];
+        delete trackedData.pressTargetsByButton[from.button];
       }
       this.freeEvent(pointerEvent);
     }
-    mapWheel(e) {
-      if (!(e instanceof FederatedWheelEvent)) {
+    mapWheel(from) {
+      if (!(from instanceof FederatedWheelEvent)) {
         warn("EventBoundary cannot map a non-wheel event as a wheel event");
         return;
       }
-      let wheelEvent = this.createWheelEvent(e);
+      let wheelEvent = this.createWheelEvent(from);
       this.dispatchEvent(wheelEvent);
       this.freeEvent(wheelEvent);
     }
-    mapContextMenu(e) {
-      if (!(e instanceof FederatedPointerEvent)) {
+    mapContextMenu(from) {
+      if (!(from instanceof FederatedPointerEvent)) {
         warn("EventBoundary cannot map a non-pointer event as a pointer event");
         return;
       }
-      let pointerEvent = this.createPointerEvent(e);
+      let pointerEvent = this.createPointerEvent(from);
       this.dispatchEvent(pointerEvent, "contextmenu");
       this.freeEvent(pointerEvent);
     }
-    findMountedTarget(e) {
-      if (!e) return null;
-      let t = e[0];
-      for (let r = 1; r < e.length && e[r].parent === t; r++) t = e[r];
-      return t;
+    findMountedTarget(trackingPath) {
+      if (!trackingPath) return null;
+      let mounted = trackingPath[0];
+      for (let index = 1; index < trackingPath.length && trackingPath[index].parent === mounted; index++)
+        mounted = trackingPath[index];
+      return mounted;
     }
-    createPointerEvent(e, t, r) {
-      let a = this.allocateEvent(FederatedPointerEvent);
-      this.copyPointerData(e, a);
-      this.copyMouseData(e, a);
-      this.copyData(e, a);
-      a.nativeEvent = e.nativeEvent;
-      a.originalEvent = e;
-      a.target = r ?? this.hitTest(a.global.x, a.global.y) ?? this._hitElements[0];
-      if (typeof t == "string") {
-        a.type = t;
+    createPointerEvent(from, type, target) {
+      let pointerEvent = this.allocateEvent(FederatedPointerEvent);
+      this.copyPointerData(from, pointerEvent);
+      this.copyMouseData(from, pointerEvent);
+      this.copyData(from, pointerEvent);
+      pointerEvent.nativeEvent = from.nativeEvent;
+      pointerEvent.originalEvent = from;
+      pointerEvent.target =
+        target ?? this.hitTest(pointerEvent.global.x, pointerEvent.global.y) ?? this._hitElements[0];
+      if (typeof type == "string") {
+        pointerEvent.type = type;
       }
-      return a;
+      return pointerEvent;
     }
-    createWheelEvent(e) {
-      let t = this.allocateEvent(FederatedWheelEvent);
-      this.copyWheelData(e, t);
-      this.copyMouseData(e, t);
-      this.copyData(e, t);
-      t.nativeEvent = e.nativeEvent;
-      t.originalEvent = e;
-      t.target = this.hitTest(t.global.x, t.global.y);
-      return t;
+    createWheelEvent(from) {
+      let wheelEvent = this.allocateEvent(FederatedWheelEvent);
+      this.copyWheelData(from, wheelEvent);
+      this.copyMouseData(from, wheelEvent);
+      this.copyData(from, wheelEvent);
+      wheelEvent.nativeEvent = from.nativeEvent;
+      wheelEvent.originalEvent = from;
+      wheelEvent.target = this.hitTest(wheelEvent.global.x, wheelEvent.global.y);
+      return wheelEvent;
     }
-    clonePointerEvent(e, t) {
-      let r = this.allocateEvent(FederatedPointerEvent);
-      r.nativeEvent = e.nativeEvent;
-      r.originalEvent = e.originalEvent;
-      this.copyPointerData(e, r);
-      this.copyMouseData(e, r);
-      this.copyData(e, r);
-      r.target = e.target;
-      r.path = e.composedPath().slice();
-      r.type = t ?? r.type;
-      return r;
+    clonePointerEvent(from, type) {
+      let cloned = this.allocateEvent(FederatedPointerEvent);
+      cloned.nativeEvent = from.nativeEvent;
+      cloned.originalEvent = from.originalEvent;
+      this.copyPointerData(from, cloned);
+      this.copyMouseData(from, cloned);
+      this.copyData(from, cloned);
+      cloned.target = from.target;
+      cloned.path = from.composedPath().slice();
+      cloned.type = type ?? cloned.type;
+      return cloned;
     }
-    copyWheelData(e, t) {
-      t.deltaMode = e.deltaMode;
-      t.deltaX = e.deltaX;
-      t.deltaY = e.deltaY;
-      t.deltaZ = e.deltaZ;
+    copyWheelData(from, to) {
+      to.deltaMode = from.deltaMode;
+      to.deltaX = from.deltaX;
+      to.deltaY = from.deltaY;
+      to.deltaZ = from.deltaZ;
     }
-    copyPointerData(e, t) {
-      if (e instanceof FederatedPointerEvent && t instanceof FederatedPointerEvent) {
-        t.pointerId = e.pointerId;
-        t.width = e.width;
-        t.height = e.height;
-        t.isPrimary = e.isPrimary;
-        t.pointerType = e.pointerType;
-        t.pressure = e.pressure;
-        t.tangentialPressure = e.tangentialPressure;
-        t.tiltX = e.tiltX;
-        t.tiltY = e.tiltY;
-        t.twist = e.twist;
-        t.persistentDeviceId = e.persistentDeviceId;
-      }
-    }
-    copyMouseData(e, t) {
-      if (e instanceof FederatedMouseEvent && t instanceof FederatedMouseEvent) {
-        t.altKey = e.altKey;
-        t.button = e.button;
-        t.buttons = e.buttons;
-        t.client.copyFrom(e.client);
-        t.ctrlKey = e.ctrlKey;
-        t.metaKey = e.metaKey;
-        t.movement.copyFrom(e.movement);
-        t.screen.copyFrom(e.screen);
-        t.shiftKey = e.shiftKey;
-        t.global.copyFrom(e.global);
+    copyPointerData(from, to) {
+      if (from instanceof FederatedPointerEvent && to instanceof FederatedPointerEvent) {
+        to.pointerId = from.pointerId;
+        to.width = from.width;
+        to.height = from.height;
+        to.isPrimary = from.isPrimary;
+        to.pointerType = from.pointerType;
+        to.pressure = from.pressure;
+        to.tangentialPressure = from.tangentialPressure;
+        to.tiltX = from.tiltX;
+        to.tiltY = from.tiltY;
+        to.twist = from.twist;
+        to.persistentDeviceId = from.persistentDeviceId;
       }
     }
-    copyData(e, t) {
-      t.isTrusted = e.isTrusted;
-      t.srcElement = e.srcElement;
-      t.timeStamp = performance.now();
-      t.type = e.type;
-      t.detail = e.detail;
-      t.view = e.view;
-      t.which = e.which;
-      t.layer.copyFrom(e.layer);
-      t.page.copyFrom(e.page);
-    }
-    trackingData(e) {
-      if (!this.mappingState.trackingData[e]) {
-        this.mappingState.trackingData[e] = { pressTargetsByButton: {}, clicksByButton: {}, overTarget: null };
+    copyMouseData(from, to) {
+      if (from instanceof FederatedMouseEvent && to instanceof FederatedMouseEvent) {
+        to.altKey = from.altKey;
+        to.button = from.button;
+        to.buttons = from.buttons;
+        to.client.copyFrom(from.client);
+        to.ctrlKey = from.ctrlKey;
+        to.metaKey = from.metaKey;
+        to.movement.copyFrom(from.movement);
+        to.screen.copyFrom(from.screen);
+        to.shiftKey = from.shiftKey;
+        to.global.copyFrom(from.global);
       }
-      return this.mappingState.trackingData[e];
     }
-    allocateEvent(e) {
-      if (!this.eventPool.has(e)) {
-        this.eventPool.set(e, []);
+    copyData(from, to) {
+      to.isTrusted = from.isTrusted;
+      to.srcElement = from.srcElement;
+      to.timeStamp = performance.now();
+      to.type = from.type;
+      to.detail = from.detail;
+      to.view = from.view;
+      to.which = from.which;
+      to.layer.copyFrom(from.layer);
+      to.page.copyFrom(from.page);
+    }
+    trackingData(pointerId) {
+      if (!this.mappingState.trackingData[pointerId]) {
+        this.mappingState.trackingData[pointerId] = { pressTargetsByButton: {}, clicksByButton: {}, overTarget: null };
       }
-      let t = this.eventPool.get(e).pop() || new e(this);
-      t.eventPhase = t.NONE;
-      t.currentTarget = null;
-      t.defaultPrevented = false;
-      t.path = null;
-      t.target = null;
-      return t;
+      return this.mappingState.trackingData[pointerId];
     }
-    freeEvent(e) {
-      if (e.manager !== this) throw new Error("It is illegal to free an event not managed by this EventBoundary!");
-      let t = e.constructor;
-      if (!this.eventPool.has(t)) {
-        this.eventPool.set(t, []);
+    allocateEvent(eventClass) {
+      if (!this.eventPool.has(eventClass)) {
+        this.eventPool.set(eventClass, []);
       }
-      this.eventPool.get(t).push(e);
+      let event = this.eventPool.get(eventClass).pop() || new eventClass(this);
+      event.eventPhase = event.NONE;
+      event.currentTarget = null;
+      event.defaultPrevented = false;
+      event.path = null;
+      event.target = null;
+      return event;
     }
-    _notifyListeners(e, t) {
-      let r = e.currentTarget._events[t];
-      if (r)
-        if ("fn" in r) {
-          if (r.once) {
-            e.currentTarget.removeListener(t, r.fn, void 0, true);
+    freeEvent(event) {
+      if (event.manager !== this) throw new Error("It is illegal to free an event not managed by this EventBoundary!");
+      let eventClass = event.constructor;
+      if (!this.eventPool.has(eventClass)) {
+        this.eventPool.set(eventClass, []);
+      }
+      this.eventPool.get(eventClass).push(event);
+    }
+    _notifyListeners(event, type) {
+      let listeners = event.currentTarget._events[type];
+      if (listeners)
+        if ("fn" in listeners) {
+          if (listeners.once) {
+            event.currentTarget.removeListener(type, listeners.fn, void 0, true);
           }
-          r.fn.call(r.context, e);
+          listeners.fn.call(listeners.context, event);
         } else
-          for (let a = 0, length = r.length; a < length && !e.propagationImmediatelyStopped; a++) {
-            if (r[a].once) {
-              e.currentTarget.removeListener(t, r[a].fn, void 0, true);
+          for (
+            let index = 0, length = listeners.length;
+            index < length && !event.propagationImmediatelyStopped;
+            index++
+          ) {
+            if (listeners[index].once) {
+              event.currentTarget.removeListener(type, listeners[index].fn, void 0, true);
             }
-            r[a].fn.call(r[a].context, e);
+            listeners[index].fn.call(listeners[index].context, event);
           }
     }
   };

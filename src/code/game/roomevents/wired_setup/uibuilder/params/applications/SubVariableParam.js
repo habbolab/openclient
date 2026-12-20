@@ -1,6 +1,6 @@
 var SubVariableParam = class {
-  constructor(e, name, hasExtraText = false) {
-    this._id = e;
+  constructor(id, name, hasExtraText = false) {
+    this._id = id;
     this._name = name;
     this._hasExtraText = hasExtraText;
   }

@@ -7,27 +7,27 @@ var JumpStrengthAddon = class extends DefaultAddonType {
     return AddonCodes.JUMP_STRENGTH;
   }
   readIntParamsFromForm() {
-    let e = [];
-    e.push(this._section1.option);
-    e.push(this._section1.numberValue);
-    e.push(this._section1.target);
-    return e;
+    let intParams = [];
+    intParams.push(this._section1.option);
+    intParams.push(this._section1.numberValue);
+    intParams.push(this._section1.target);
+    return intParams;
   }
   readVariableIdsFromForm() {
     return [this._section1.finalizeSelection];
   }
   onEditStart(triggerable) {
     let intParams = triggerable.intParams;
-    let r = triggerable.variableIds[0] ?? WiredVariable.NO_VARIABLE_ID;
-    let a = intParams[0] ?? 0;
-    let s = intParams[1] ?? 0;
-    let o = intParams[2] ?? 0;
-    if (a === 0) {
-      r = WiredVariable.NO_VARIABLE_ID;
+    let variableId = triggerable.variableIds[0] ?? WiredVariable.NO_VARIABLE_ID;
+    let option = intParams[0] ?? 0;
+    let numberValue = intParams[1] ?? 0;
+    let target = intParams[2] ?? 0;
+    if (option === 0) {
+      variableId = WiredVariable.NO_VARIABLE_ID;
     } else {
-      s = 80;
+      numberValue = 80;
     }
-    this._section1.init(triggerable.wiredContext.roomVariablesList, r, o, a, s);
+    this._section1.init(triggerable.wiredContext.roomVariablesList, variableId, target, option, numberValue);
   }
   onEditInitialized() {
     this._section1.onEditInitialized();
@@ -51,8 +51,8 @@ var JumpStrengthAddon = class extends DefaultAddonType {
   mergedSelections() {
     return [[0, 0]];
   }
-  setMergedType(e, t) {
-    this._section1.target = t;
+  setMergedType(index, target) {
+    this._section1.target = target;
   }
   getMergedType(e) {
     return this._section1.target;

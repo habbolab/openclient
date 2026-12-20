@@ -15,23 +15,25 @@ var RadioButtonPreset = class RadioButtonPreset extends WiredUIPreset {
   _extra1 = null;
   _extra2 = null;
   _last = false;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, presetWiredStyle) {
+    super(roomEvents, presetManager, presetWiredStyle);
   }
-  setupPreset(e, last = false) {
+  setupPreset(radioButtonParam, last = false) {
     this._container = this._presetManager.createLayout("container_view");
     this._verticalList = this._presetManager.createLayout("vertical_list_view");
     this._horizontalList = this._presetManager.createLayout("horizontal_list_view");
     this._last = last;
     this._radioButton = this._presetWiredStyle.createRadioButtonView();
-    if (e.text !== "") {
+    if (radioButtonParam.text !== "") {
       this._textPreset = this._presetManager.createText(
-        e.text,
-        new TextParam(e.extra1 != null ? TextParam.MODE_STRETCH : TextParam.MODE_MULTILINE),
+        radioButtonParam.text,
+        new TextParam(radioButtonParam.extra1 != null ? TextParam.MODE_STRETCH : TextParam.MODE_MULTILINE),
       );
     }
-    if (e.iconAssetName != null && e.iconAssetName !== "") {
-      this._iconPreset = this._presetManager.createBitmapWrapperPreset(this.resolveAssetFullName(e.iconAssetName));
+    if (radioButtonParam.iconAssetName != null && radioButtonParam.iconAssetName !== "") {
+      this._iconPreset = this._presetManager.createBitmapWrapperPreset(
+        this.resolveAssetFullName(radioButtonParam.iconAssetName),
+      );
     }
     if (this._presetWiredStyle.radioButtonYOffset > 0) {
       if (this._textPreset != null) {
@@ -45,8 +47,8 @@ var RadioButtonPreset = class RadioButtonPreset extends WiredUIPreset {
         this._radioButton.y = -this._presetWiredStyle.radioButtonYOffset;
       }
     }
-    this._radioButton.name = RadioButtonPreset.OPTION_PREFIX + e.id;
-    this._radioButton.id = e.id;
+    this._radioButton.name = RadioButtonPreset.OPTION_PREFIX + radioButtonParam.id;
+    this._radioButton.id = radioButtonParam.id;
     this._horizontalList.addListItem(this._radioButton);
     if (this._iconPreset != null) {
       this._horizontalList.addListItem(this._iconPreset.window);
@@ -55,14 +57,14 @@ var RadioButtonPreset = class RadioButtonPreset extends WiredUIPreset {
       this._horizontalList.addListItem(this._textPreset.window);
     }
     this._horizontalList.spacing = this._presetWiredStyle.radioButtonSpacing;
-    let extra1 = e.extra1;
+    let extra1 = radioButtonParam.extra1;
     if (extra1 != null) {
       this._extra1 = extra1;
       this._horizontalList.addListItem(extra1.window);
     }
     this._verticalList.addListItem(this._horizontalList);
     this._verticalList.spacing = this._presetWiredStyle.optionExtraUnderSpacing;
-    let extra2 = e.extra2;
+    let extra2 = radioButtonParam.extra2;
     if (extra2 != null) {
       this._extra2 = extra2;
       this._verticalList.addListItem(extra2.window);
@@ -75,9 +77,9 @@ var RadioButtonPreset = class RadioButtonPreset extends WiredUIPreset {
     }
     this._container.addChild(this._verticalList);
   }
-  set text(e) {
+  set text(text) {
     if (this._textPreset != null) {
-      this._textPreset.text = e;
+      this._textPreset.text = text;
     }
   }
   onSelect = __name((...e) => {
@@ -90,7 +92,7 @@ var RadioButtonPreset = class RadioButtonPreset extends WiredUIPreset {
       }
     }
   }, "onSelect");
-  onUnSelect = __name((...e) => {
+  onUnSelect = __name((...args) => {
     if (!this.disabled) {
       if (this._extra1 != null) {
         this._extra1.disabled = true;
@@ -100,9 +102,9 @@ var RadioButtonPreset = class RadioButtonPreset extends WiredUIPreset {
       }
     }
   }, "onUnSelect");
-  set disabled(e) {
-    super.disabled = e;
-    if (!e) {
+  set disabled(disabled) {
+    super.disabled = disabled;
+    if (!disabled) {
       if (this._radioButton.isSelected) {
         this.onSelect();
       } else {
@@ -110,45 +112,45 @@ var RadioButtonPreset = class RadioButtonPreset extends WiredUIPreset {
       }
     }
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._horizontalList.width = e;
-    this._container.width = e;
-    this._verticalList.width = e;
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._horizontalList.width = width;
+    this._container.width = width;
+    this._verticalList.width = width;
     if (this._textPreset != null && !this._textPreset.canStretch && this._extra1 != null)
       throw new Error("Illegal UI combination: could not determine width of text");
     if (this._textPreset != null && this._extra1 == null) {
-      this._textPreset.resizeToWidth(e - this._textPreset.window.x);
+      this._textPreset.resizeToWidth(width - this._textPreset.window.x);
     } else {
       if (this._textPreset != null) {
         this._textPreset.resizeToWidth(this._textPreset.width);
       }
     }
     if (this._extra1 != null) {
-      this._extra1.resizeToWidth(e - this._extra1.window.x);
+      this._extra1.resizeToWidth(width - this._extra1.window.x);
     }
     if (this._extra2 != null) {
-      this._extra2.resizeToWidth(e - this._extra2.window.x);
+      this._extra2.resizeToWidth(width - this._extra2.window.x);
     }
-    let t = this._radioButton.height + this._radioButton.y;
+    let contentHeight = this._radioButton.height + this._radioButton.y;
     if (this._textPreset != null) {
-      t = Math.max(t, this._textPreset.window.height + this._textPreset.window.y);
+      contentHeight = Math.max(contentHeight, this._textPreset.window.height + this._textPreset.window.y);
     }
     if (this._iconPreset != null) {
-      t = Math.max(t, this._iconPreset.window.height + this._iconPreset.window.y);
+      contentHeight = Math.max(contentHeight, this._iconPreset.window.height + this._iconPreset.window.y);
     }
-    if (this._extra1 != null && this._extra1.window.height > t) {
-      let r = Math.trunc((this._extra1.window.height - t) / 2);
-      this._radioButton.y = r;
+    if (this._extra1 != null && this._extra1.window.height > contentHeight) {
+      let offsetY = Math.trunc((this._extra1.window.height - contentHeight) / 2);
+      this._radioButton.y = offsetY;
       if (this._textPreset != null) {
-        this._textPreset.window.y = r + this._presetWiredStyle.radioButtonYOffset;
+        this._textPreset.window.y = offsetY + this._presetWiredStyle.radioButtonYOffset;
       }
       if (this._iconPreset != null) {
-        this._iconPreset.window.y = r + this._presetWiredStyle.radioButtonYOffset;
+        this._iconPreset.window.y = offsetY + this._presetWiredStyle.radioButtonYOffset;
       }
-      t = this._extra1.window.height;
+      contentHeight = this._extra1.window.height;
     }
-    this._horizontalList.height = t;
+    this._horizontalList.height = contentHeight;
     if (this._last) {
       this._container.height = this._verticalList.height;
     } else {
@@ -183,20 +185,20 @@ var RadioButtonPreset = class RadioButtonPreset extends WiredUIPreset {
     return this._container;
   }
   get childPresets() {
-    let e = [];
+    let presets = [];
     if (this._textPreset != null) {
-      e.push(this._textPreset);
+      presets.push(this._textPreset);
     }
     if (this._iconPreset != null) {
-      e.push(this._iconPreset);
+      presets.push(this._iconPreset);
     }
     if (this._extra1 != null) {
-      e.push(this._extra1);
+      presets.push(this._extra1);
     }
     if (this._extra2 != null) {
-      e.push(this._extra2);
+      presets.push(this._extra2);
     }
-    return e;
+    return presets;
   }
   dispose() {
     if (!this.disposed) {

@@ -1,9 +1,9 @@
-function writeWindowProperty(i, e, t) {
-  let r = i;
-  if (typeof r.setProperty == "function") {
-    r.setProperty(e, t);
+function writeWindowProperty(window, key, value) {
+  let propertyHost = window;
+  if (typeof propertyHost.setProperty == "function") {
+    propertyHost.setProperty(key, value);
     return;
   }
-  i[e] = t;
+  window[key] = value;
 }
 __name(writeWindowProperty, "writeWindowProperty");

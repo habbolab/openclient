@@ -70,9 +70,9 @@ var BottomBarLeft = class BottomBarLeft {
     this._left_arrow?.addEventListener(WindowMouseEvent.CLICK, this.onCollapseToolsBar);
     this._right_arrow?.addEventListener(WindowMouseEvent.CLICK, this.onCollapseToolsBar);
     this._separatorLine = this._buttonContainer?.getChildByName("line");
-    let c = [];
-    this._window.groupChildrenWithTag("TOGGLE", c, -1);
-    for (let u of c) u.addEventListener(WindowMouseEvent.CLICK, this.onIconClick);
+    let toggleIcons = [];
+    this._window.groupChildrenWithTag("TOGGLE", toggleIcons, -1);
+    for (let toggleIcon of toggleIcons) toggleIcon.addEventListener(WindowMouseEvent.CLICK, this.onIconClick);
     this.iconVisibility(HabboToolbarIconEnum.getIconName(HabboToolbarIconEnum.MEMENU), false);
     this.iconVisibility(HabboToolbarIconEnum.getIconName(HabboToolbarIconEnum.INVENTORY), false);
     this.iconVisibility(HabboToolbarIconEnum.getIconName(HabboToolbarIconEnum.WIRED_MENU), false);
@@ -93,10 +93,10 @@ var BottomBarLeft = class BottomBarLeft {
       this._newItemsLabel.x = childByName3.width - this._newItemsLabel.width - BottomBarLeft.COUNTER_MARGIN;
       this._newItemsLabel.y = BottomBarLeft.COUNTER_MARGIN;
     }
-    let b = this._newItemsLabel.findChildByName("new_textfield");
+    let newItemsTextfield = this._newItemsLabel.findChildByName("new_textfield");
     let localizationRaw = toolbar.localization?.getLocalizationRaw("toolbar.new_additions.notification") ?? null;
-    if (localizationRaw != null && b != null) {
-      b.text = localizationRaw.value ?? "";
+    if (localizationRaw != null && newItemsTextfield != null) {
+      newItemsTextfield.text = localizationRaw.value ?? "";
     }
     this._newItemsLabel.visible = false;
     this._bottomBarLeftNewItemsNotificationEnabled = this.isNewItemsNotificationEnabled();
@@ -215,32 +215,32 @@ var BottomBarLeft = class BottomBarLeft {
     if (toolbarState !== HabboToolbarEnum.TOOLBAR_STATE_COLLAPSED) {
       this._toolbarState = toolbarState;
     }
-    let t = "";
-    let r = [];
-    switch ((this._window.groupChildrenWithTag("TOGGLE", r, -1), toolbarState)) {
+    let visibilityTag = "";
+    let toggleIcons = [];
+    switch ((this._window.groupChildrenWithTag("TOGGLE", toggleIcons, -1), toolbarState)) {
       case HabboToolbarEnum.TOOLBAR_STATE_GAME_CENTER_VIEW:
-        t = "VISIBLE_GAME_CENTER";
+        visibilityTag = "VISIBLE_GAME_CENTER";
         this._window.position = BottomBarLeft.DEFAULT_LOCATION;
         break;
       case HabboToolbarEnum.TOOLBAR_STATE_HOTEL_VIEW:
-        t = "VISIBLE_HOTEL";
+        visibilityTag = "VISIBLE_HOTEL";
         this._window.position = BottomBarLeft.LANDING_VIEW_LOCATION;
         break;
       case HabboToolbarEnum.TOOLBAR_STATE_NOOB_NOT_HOME:
-        t = "VISIBLE_NOOB";
+        visibilityTag = "VISIBLE_NOOB";
         this._window.position = BottomBarLeft.DEFAULT_LOCATION;
         break;
       case HabboToolbarEnum.TOOLBAR_STATE_NOOB_HOME:
       case HabboToolbarEnum.TOOLBAR_STATE_ROOM_VIEW:
-        t = "VISIBLE_ROOM";
+        visibilityTag = "VISIBLE_ROOM";
         this._window.position = BottomBarLeft.DEFAULT_LOCATION;
         break;
       case HabboToolbarEnum.TOOLBAR_STATE_COLLAPSED:
-        t = "VISIBLE_COLLAPSED";
+        visibilityTag = "VISIBLE_COLLAPSED";
         this._window.position = BottomBarLeft.DEFAULT_LOCATION;
         break;
     }
-    let a =
+    let isRoomState =
       toolbarState === HabboToolbarEnum.TOOLBAR_STATE_ROOM_VIEW ||
       toolbarState === HabboToolbarEnum.TOOLBAR_STATE_NOOB_HOME ||
       toolbarState === HabboToolbarEnum.TOOLBAR_STATE_NOOB_NOT_HOME ||
@@ -248,101 +248,110 @@ var BottomBarLeft = class BottomBarLeft {
         (this._toolbarState === HabboToolbarEnum.TOOLBAR_STATE_ROOM_VIEW ||
           this._toolbarState === HabboToolbarEnum.TOOLBAR_STATE_NOOB_HOME ||
           this._toolbarState === HabboToolbarEnum.TOOLBAR_STATE_NOOB_NOT_HOME));
-    for (let s of r)
-      if (((s.visible = s.tags.includes(t)), s.name === "STORIES" && !this._collapsed))
-        s.visible &&= this._toolbar?.getBoolean("toolbar.stories.enabled") ?? false;
-      else if (s.name === "BUILDER" && !this._collapsed)
-        s.visible &&= this._toolbar?.getBoolean("builders.club.enabled") ?? false;
-      else if (s.name === "GAMES") s.visible &&= this._toolbar?.getBoolean("games_icon_enabled") ?? false;
-      else if (s.name === "CAMERA") {
+    for (let toggleIcon of toggleIcons)
+      if (
+        ((toggleIcon.visible = toggleIcon.tags.includes(visibilityTag)),
+        toggleIcon.name === "STORIES" && !this._collapsed)
+      )
+        toggleIcon.visible &&= this._toolbar?.getBoolean("toolbar.stories.enabled") ?? false;
+      else if (toggleIcon.name === "BUILDER" && !this._collapsed)
+        toggleIcon.visible &&= this._toolbar?.getBoolean("builders.club.enabled") ?? false;
+      else if (toggleIcon.name === "GAMES")
+        toggleIcon.visible &&= this._toolbar?.getBoolean("games_icon_enabled") ?? false;
+      else if (toggleIcon.name === "CAMERA") {
         let property = this._toolbar?.getProperty("camera.launch.ui.position") ?? "";
-        let d = this._toolbar?.sessionDataManager?.isPerkAllowed(PerkEnum.CAMERA) ?? false;
-        s.visible = a && property === "bottom-icons" && d;
-      } else if (s.name === "WIRED_MENU") {
-        s.visible = a && (this._toolbar?.roomEvents?.showToolbarMenuButton() ?? false);
+        let isCameraAllowed = this._toolbar?.sessionDataManager?.isPerkAllowed(PerkEnum.CAMERA) ?? false;
+        toggleIcon.visible = isRoomState && property === "bottom-icons" && isCameraAllowed;
+      } else if (toggleIcon.name === "WIRED_MENU") {
+        toggleIcon.visible = isRoomState && (this._toolbar?.roomEvents?.showToolbarMenuButton() ?? false);
       }
     this.checkSize();
   }
-  iconVisibility(e, t) {
-    let childByName = this._window?.findChildByName(e);
+  iconVisibility(iconName, visible) {
+    let childByName = this._window?.findChildByName(iconName);
     if (childByName != null) {
-      childByName.visible = t;
+      childByName.visible = visible;
     }
     this.checkSize();
   }
   calculateNewWidth() {
-    let e = [];
-    this._window?.groupChildrenWithTag("TOGGLE", e, -1);
-    let t = 1;
-    for (let r of e)
-      if (r.visible) {
-        t += 1;
+    let toggleIcons = [];
+    this._window?.groupChildrenWithTag("TOGGLE", toggleIcons, -1);
+    let iconCount = 1;
+    for (let toggleIcon of toggleIcons)
+      if (toggleIcon.visible) {
+        iconCount += 1;
       }
-    return t;
+    return iconCount;
   }
-  setIconBitmap(e, bitmapData) {
+  setIconBitmap(iconType, bitmapData) {
     if (bitmapData == null) return;
-    let r = "";
-    if (e === HabboToolbarIconEnum.MEMENU) {
-      r = BottomBarLeft.ME_MENU_ICON_NAME;
+    let iconName = "";
+    if (iconType === HabboToolbarIconEnum.MEMENU) {
+      iconName = BottomBarLeft.ME_MENU_ICON_NAME;
       this.setMeMenuIconBitmaps(bitmapData);
     }
-    let childByName = this._window?.findChildByName(r);
+    let childByName = this._window?.findChildByName(iconName);
     if (childByName != null) {
       this.setIconHoverState(childByName);
     }
   }
-  getIconLocation(e) {
-    let iconName = this.getIconName(e);
-    let r = iconName.length > 0 ? (this._window?.findChildByName(iconName) ?? null) : null;
-    if (r != null && r.visible) {
+  getIconLocation(iconType) {
+    let iconName = this.getIconName(iconType);
+    let iconWindow = iconName.length > 0 ? (this._window?.findChildByName(iconName) ?? null) : null;
+    if (iconWindow != null && iconWindow.visible) {
       let flashRectangle = new FlashRectangle();
-      r.getGlobalRectangle(flashRectangle);
+      iconWindow.getGlobalRectangle(flashRectangle);
       return flashRectangle;
     }
-    r = this._memenu?.getIcon(e) ?? null;
-    if (r != null) {
+    iconWindow = this._memenu?.getIcon(iconType) ?? null;
+    if (iconWindow != null) {
       let flashRectangle = new FlashRectangle();
-      r.getGlobalRectangle(flashRectangle);
+      iconWindow.getGlobalRectangle(flashRectangle);
       return flashRectangle;
     }
-    return this._progmenu?.getIconPosition(e) ?? null;
+    return this._progmenu?.getIconPosition(iconType) ?? null;
   }
-  geIcon(e) {
-    let iconName = this.getIconName(e);
-    return this._window?.findChildByName(iconName) ?? this._memenu?.getIcon(e) ?? this._progmenu?.getIcon(e) ?? null;
+  geIcon(iconType) {
+    let iconName = this.getIconName(iconType);
+    return (
+      this._window?.findChildByName(iconName) ??
+      this._memenu?.getIcon(iconType) ??
+      this._progmenu?.getIcon(iconType) ??
+      null
+    );
   }
-  getUnseenItemCounter(e) {
-    let iconName = HabboToolbarIconEnum.getIconName(e);
-    let r = this._unseenItemCounters.getValue(e) ?? null;
-    if (r != null) return r;
-    r = this._windowManager?.createUnseenItemCounter() ?? null;
+  getUnseenItemCounter(iconType) {
+    let iconName = HabboToolbarIconEnum.getIconName(iconType);
+    let unseenItemCounter = this._unseenItemCounters.getValue(iconType) ?? null;
+    if (unseenItemCounter != null) return unseenItemCounter;
+    unseenItemCounter = this._windowManager?.createUnseenItemCounter() ?? null;
     let childByName = this._window?.findChildByName(iconName);
-    if (r != null && childByName != null) {
-      if (e === HabboToolbarIconEnum.MEMENU) {
-        r.setParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT, false);
+    if (unseenItemCounter != null && childByName != null) {
+      if (iconType === HabboToolbarIconEnum.MEMENU) {
+        unseenItemCounter.setParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT, false);
       }
-      childByName.addChild(r);
-      r.x = childByName.width - r.width - BottomBarLeft.COUNTER_MARGIN;
-      r.y = BottomBarLeft.COUNTER_MARGIN;
-      this._unseenItemCounters.add(e, r);
+      childByName.addChild(unseenItemCounter);
+      unseenItemCounter.x = childByName.width - unseenItemCounter.width - BottomBarLeft.COUNTER_MARGIN;
+      unseenItemCounter.y = BottomBarLeft.COUNTER_MARGIN;
+      this._unseenItemCounters.add(iconType, unseenItemCounter);
     }
-    return r;
+    return unseenItemCounter;
   }
-  setUnseenItemCount(e, t) {
-    let unseenItemCounter = this.getUnseenItemCounter(e);
+  setUnseenItemCount(iconType, count) {
+    let unseenItemCounter = this.getUnseenItemCounter(iconType);
     if (unseenItemCounter == null) return;
     let childByName = unseenItemCounter.findChildByName("count");
-    if (t < 0) {
+    if (count < 0) {
       unseenItemCounter.visible = true;
       if (childByName != null) {
         childByName.caption = " ";
       }
     } else {
-      if (t > 0) {
+      if (count > 0) {
         unseenItemCounter.visible = true;
         if (childByName != null) {
-          childByName.caption = `${t}`;
+          childByName.caption = `${count}`;
         }
       } else {
         unseenItemCounter.visible = false;
@@ -352,7 +361,7 @@ var BottomBarLeft = class BottomBarLeft {
   isNewItemsNotificationEnabled() {
     return this._toolbar?.getBoolean("toolbar.new_additions.notification.enabled") ?? false;
   }
-  animateToIcon(e, bitmapData, r, a) {
+  animateToIcon(iconType, bitmapData, startX, startY) {
     let width = bitmapData?.width ?? 20;
     let height = bitmapData?.height ?? 20;
     let window = this._windowManager?.createWindow(
@@ -361,7 +370,7 @@ var BottomBarLeft = class BottomBarLeft {
       WindowType.WINDOW_TYPE_BITMAP_WRAPPER,
       0,
       0,
-      new FlashRectangle(r, a, width, height),
+      new FlashRectangle(startX, startY, width, height),
     );
     if (window == null) {
       bitmapData?.dispose();
@@ -373,29 +382,36 @@ var BottomBarLeft = class BottomBarLeft {
       window.filters = [];
     }
     this._windowManager?.getDesktop(2)?.addChild(window);
-    let iconName = this.getIconName(e);
-    let l = iconName.length > 0 ? (this._window?.findChildByName(iconName) ?? null) : null;
-    if (l == null) {
+    let iconName = this.getIconName(iconType);
+    let iconWindow = iconName.length > 0 ? (this._window?.findChildByName(iconName) ?? null) : null;
+    if (iconWindow == null) {
       window.dispose();
       return null;
     }
     let flashRectangle = new FlashRectangle();
     window.getGlobalRectangle(flashRectangle);
     let flashRectangle2 = new FlashRectangle();
-    l.getGlobalRectangle(flashRectangle2);
-    let u = flashRectangle.x - flashRectangle2.x;
-    let p = flashRectangle.y - flashRectangle2.y;
-    let m = Math.sqrt(u * u + p * p);
-    let v = 500 - Math.abs((1 / m) * 100 * 500 * 0.5);
-    let w = 20;
-    let I = `ToolBarBouncing[ ${iconName} ]`;
-    if (Motions.getMotionByTag(I) == null) {
-      Motions.runMotion(new Queue(new Wait(v + 8), new DropBounce(l, 400, 12))).tag = I;
+    iconWindow.getGlobalRectangle(flashRectangle2);
+    let deltaX = flashRectangle.x - flashRectangle2.x;
+    let deltaY = flashRectangle.y - flashRectangle2.y;
+    let distance = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+    let duration = 500 - Math.abs((1 / distance) * 100 * 500 * 0.5);
+    let offsetX = 20;
+    let motionTag = `ToolBarBouncing[ ${iconName} ]`;
+    if (Motions.getMotionByTag(motionTag) == null) {
+      Motions.runMotion(new Queue(new Wait(duration + 8), new DropBounce(iconWindow, 400, 12))).tag = motionTag;
     }
     return Motions.runMotion(
       new Queue(
         new EaseOut(
-          new JumpBy(window, v, flashRectangle2.x - flashRectangle.x + w, flashRectangle2.y - flashRectangle.y, 100, 1),
+          new JumpBy(
+            window,
+            duration,
+            flashRectangle2.x - flashRectangle.x + offsetX,
+            flashRectangle2.y - flashRectangle.y,
+            100,
+            1,
+          ),
           1,
         ),
         new Dispose(window),
@@ -423,12 +439,12 @@ var BottomBarLeft = class BottomBarLeft {
   set unseenForumsCount(unseenForumsCount) {
     this._unseenForumsCount = unseenForumsCount;
   }
-  linkReceived(e) {
-    let t = e.split("/");
-    if (!(t.length < 2))
-      switch (t[1]) {
+  linkReceived(link) {
+    let parts = link.split("/");
+    if (!(parts.length < 2))
+      switch (parts[1]) {
         case "third-party-licenses":
-          if (this._toolbar != null && t.length === 2) {
+          if (this._toolbar != null && parts.length === 2) {
             this._thirdPartyLicensesView?.dispose();
             this._thirdPartyLicensesView = new ThirdPartyLicensesView(this._toolbar);
           }
@@ -437,8 +453,8 @@ var BottomBarLeft = class BottomBarLeft {
           this.memenu.toggleVisibility();
           break;
         case "highlight":
-          if (t.length <= 2) return;
-          switch (t[2]) {
+          if (parts.length <= 2) return;
+          switch (parts[2]) {
             case "catalog":
               this._windowManager?.showHint(HabboToolbarIconEnum.getIconName(HabboToolbarIconEnum.CATALOGUE));
               break;
@@ -455,10 +471,10 @@ var BottomBarLeft = class BottomBarLeft {
   getToolbarAreaWidth() {
     return this._currentToolbarAreaWidth;
   }
-  registerHintWindow(e) {
-    let childByName = this._window?.findChildByName(HabboToolbarIconEnum.getIconName(e));
+  registerHintWindow(iconType) {
+    let childByName = this._window?.findChildByName(HabboToolbarIconEnum.getIconName(iconType));
     if (childByName != null) {
-      this._windowManager?.registerHintWindow(HabboToolbarIconEnum.getIconName(e), childByName);
+      this._windowManager?.registerHintWindow(HabboToolbarIconEnum.getIconName(iconType), childByName);
     }
   }
   disableCatalogIcon() {
@@ -468,7 +484,7 @@ var BottomBarLeft = class BottomBarLeft {
       childByName.disable();
     }
   }
-  onParentResized = __name((e) => {
+  onParentResized = __name((event) => {
     this.checkSize();
   }, "onParentResized");
   checkSize() {
@@ -498,20 +514,20 @@ var BottomBarLeft = class BottomBarLeft {
         : this._separatorLine.x + this._separatorLine.parent.x;
   }
   captureToggleLayout() {
-    let e = [];
-    let t = {};
-    this._window?.groupChildrenWithTag("TOGGLE", e, -1);
-    for (let r of e) t[r.name] = { visible: r.visible, x: r.x };
+    let toggleIcons = [];
+    let layout = {};
+    this._window?.groupChildrenWithTag("TOGGLE", toggleIcons, -1);
+    for (let toggleIcon of toggleIcons) layout[toggleIcon.name] = { visible: toggleIcon.visible, x: toggleIcon.x };
     if (this._separatorLine != null) {
-      t[this._separatorLine.name] = { visible: this._separatorLine.visible, x: this._separatorLine.x };
+      layout[this._separatorLine.name] = { visible: this._separatorLine.visible, x: this._separatorLine.x };
     }
-    return t;
+    return layout;
   }
-  applyAnimatedToggleLayout(e) {
+  applyAnimatedToggleLayout(progress) {
     if (this._animationSourceLayout == null || this._animationTargetLayout == null || this._window == null) return;
-    let t = [];
-    this._window.groupChildrenWithTag("TOGGLE", t, -1);
-    for (let r of t) {
+    let toggleIcons = [];
+    this._window.groupChildrenWithTag("TOGGLE", toggleIcons, -1);
+    for (let r of toggleIcons) {
       let a = this._animationSourceLayout[r.name];
       let s = this._animationTargetLayout[r.name];
       let o = a != null && a.visible;
@@ -523,15 +539,15 @@ var BottomBarLeft = class BottomBarLeft {
       }
       r.visible = true;
       let c = a != null ? a.x : s != null ? s.x : r.x;
-      let f = s != null ? s.x : c;
-      r.x = Math.trunc(Math.round(c + (f - c) * e));
+      let targetX = s != null ? s.x : c;
+      r.x = Math.trunc(Math.round(c + (targetX - c) * progress));
       if (o && d) {
         r.blend = 1;
       } else {
         if (o) {
-          r.blend = 1 - e;
+          r.blend = 1 - progress;
         } else {
-          r.blend = e;
+          r.blend = progress;
         }
       }
     }
@@ -545,16 +561,16 @@ var BottomBarLeft = class BottomBarLeft {
         this._separatorLine.visible = true;
         let d = r != null ? r.x : a != null ? a.x : this._separatorLine.x;
         let c = a != null ? a.x : d;
-        this._separatorLine.x = Math.trunc(Math.round(d + (c - d) * e));
+        this._separatorLine.x = Math.trunc(Math.round(d + (c - d) * progress));
       }
     }
   }
   clearAnimatedToggleLayout() {
     this._buttonContainer?.setAutoRearrange(true);
     if (this._window != null) {
-      let e = [];
-      this._window.groupChildrenWithTag("TOGGLE", e, -1);
-      for (let t of e) t.blend = 1;
+      let toggleIcons = [];
+      this._window.groupChildrenWithTag("TOGGLE", toggleIcons, -1);
+      for (let toggleIcon of toggleIcons) toggleIcon.blend = 1;
     }
     this._animationSourceLayout = null;
     this._animationTargetLayout = null;
@@ -565,14 +581,14 @@ var BottomBarLeft = class BottomBarLeft {
     animationStartAreaWidth,
     animationTargetAreaWidth,
     applyStateAfterAnimation = false,
-    o = false,
+    pendingCollapsed = false,
     pendingToolbarState = null,
     animationSourceLayout = null,
     animationTargetLayout = null,
   ) {
     if (this._animationTimer == null) {
       if (applyStateAfterAnimation && pendingToolbarState != null) {
-        this._collapsed = o;
+        this._collapsed = pendingCollapsed;
         this.setToolbarState(pendingToolbarState);
       }
       this.applyAnimationFrame(animationTargetWidth, animationTargetAreaWidth);
@@ -587,7 +603,7 @@ var BottomBarLeft = class BottomBarLeft {
     this._animationSourceLayout = animationSourceLayout;
     this._animationTargetLayout = animationTargetLayout;
     this._applyStateAfterAnimation = applyStateAfterAnimation;
-    this._pendingCollapsed = o;
+    this._pendingCollapsed = pendingCollapsed;
     this._pendingToolbarState = pendingToolbarState;
     if (this._buttonContainer != null && animationSourceLayout != null && animationTargetLayout != null) {
       this._buttonContainer.setAutoRearrange(false);
@@ -596,28 +612,31 @@ var BottomBarLeft = class BottomBarLeft {
     this.applyAnimationFrame(animationStartWidth, animationStartAreaWidth);
     this._animationTimer.start();
   }
-  applyAnimationFrame(e, t) {
+  applyAnimationFrame(width, areaWidth) {
     if (this._window != null) {
-      this._window.width = Math.trunc(e);
-      this._currentToolbarAreaWidth = Math.trunc(t);
+      this._window.width = Math.trunc(width);
+      this._currentToolbarAreaWidth = Math.trunc(areaWidth);
       this._window.invalidate();
       this._toolbar?.roomUI?.toolbarAreaResized?.();
     }
   }
-  onAnimationTimer = __name((e) => {
+  onAnimationTimer = __name((event) => {
     if (this._window == null || this._animationTimer == null) return;
     this._animationElapsedMs += Math.trunc(this._animationTimer.delay);
-    let t = Math.min(1, this._animationElapsedMs / BottomBarLeft.COLLAPSE_ANIMATION_DURATION_MS);
-    let r = 1 - Math.pow(1 - t, 3);
-    let a = Math.trunc(
-      Math.round(this._animationStartWidth + (this._animationTargetWidth - this._animationStartWidth) * r),
+    let progress = Math.min(1, this._animationElapsedMs / BottomBarLeft.COLLAPSE_ANIMATION_DURATION_MS);
+    let easedProgress = 1 - Math.pow(1 - progress, 3);
+    let width = Math.trunc(
+      Math.round(this._animationStartWidth + (this._animationTargetWidth - this._animationStartWidth) * easedProgress),
     );
-    let s = Math.trunc(
-      Math.round(this._animationStartAreaWidth + (this._animationTargetAreaWidth - this._animationStartAreaWidth) * r),
+    let areaWidth = Math.trunc(
+      Math.round(
+        this._animationStartAreaWidth +
+          (this._animationTargetAreaWidth - this._animationStartAreaWidth) * easedProgress,
+      ),
     );
-    this.applyAnimatedToggleLayout(r);
-    this.applyAnimationFrame(a, s);
-    if (t >= 1) {
+    this.applyAnimatedToggleLayout(easedProgress);
+    this.applyAnimationFrame(width, areaWidth);
+    if (progress >= 1) {
       this._animationTimer.stop();
       if (this._applyStateAfterAnimation && this._pendingToolbarState != null) {
         this._collapsed = this._pendingCollapsed;
@@ -629,8 +648,8 @@ var BottomBarLeft = class BottomBarLeft {
       this._pendingToolbarState = null;
     }
   }, "onAnimationTimer");
-  getIconName(e) {
-    switch (e) {
+  getIconName(iconType) {
+    switch (iconType) {
       case HabboToolbarIconEnum.CATALOGUE:
         return "icons_toolbar_catalogue";
       case HabboToolbarIconEnum.INVENTORY:
@@ -662,39 +681,50 @@ var BottomBarLeft = class BottomBarLeft {
     this._meMenuIconBitmap = bitmapData.clone();
     bitmapData.dispose();
   }
-  setIconHoverState(e) {
-    if (e.assetUri !== void 0) {
-      let t = e;
+  setIconHoverState(icon) {
+    if (icon.assetUri !== void 0) {
+      let t = icon;
       t.assetUri = `${t.name}_normal`;
-    } else if (e.bitmap !== void 0) {
-      let t = e;
+    } else if (icon.bitmap !== void 0) {
+      let t = icon;
       if (t.name === BottomBarLeft.ME_MENU_ICON_NAME) {
         t.bitmap = this._meMenuIconBitmap;
       }
     }
   }
-  onIconClick = __name((e) => {
-    let name = e.target.name;
+  onIconClick = __name((event) => {
+    let name = event.target.name;
     this._toolbar?.toggleWindowVisibility(name);
     this._windowManager?.hideMatchingHint(name);
   }, "onIconClick");
-  onCollapseToolsBar = __name((e) => {
+  onCollapseToolsBar = __name((event) => {
     if (this._animationTimer?.running) return;
     let width = this._window?.width ?? 0;
     let currentToolbarAreaWidth = this._currentToolbarAreaWidth;
-    let a = this._toolbarState.length > 0 ? this._toolbarState : HabboToolbarEnum.TOOLBAR_STATE_ROOM_VIEW;
+    let restoredToolbarState =
+      this._toolbarState.length > 0 ? this._toolbarState : HabboToolbarEnum.TOOLBAR_STATE_ROOM_VIEW;
     let collapsed = this._collapsed;
-    let o = collapsed ? HabboToolbarEnum.TOOLBAR_STATE_COLLAPSED : a;
-    let d = !collapsed;
-    let c = d ? HabboToolbarEnum.TOOLBAR_STATE_COLLAPSED : a;
-    let f = this.captureToggleLayout();
-    this._collapsed = d;
-    this.setToolbarState(c);
+    let currentToolbarState = collapsed ? HabboToolbarEnum.TOOLBAR_STATE_COLLAPSED : restoredToolbarState;
+    let targetCollapsed = !collapsed;
+    let targetToolbarState = targetCollapsed ? HabboToolbarEnum.TOOLBAR_STATE_COLLAPSED : restoredToolbarState;
+    let currentLayout = this.captureToggleLayout();
+    this._collapsed = targetCollapsed;
+    this.setToolbarState(targetToolbarState);
     let width2 = this._window?.width ?? 0;
     let currentToolbarAreaWidth2 = this._currentToolbarAreaWidth;
-    let _ = this.captureToggleLayout();
+    let targetLayout = this.captureToggleLayout();
     this._collapsed = collapsed;
-    this.setToolbarState(o);
-    this.startCollapseAnimation(width, width2, currentToolbarAreaWidth, currentToolbarAreaWidth2, true, d, c, f, _);
+    this.setToolbarState(currentToolbarState);
+    this.startCollapseAnimation(
+      width,
+      width2,
+      currentToolbarAreaWidth,
+      currentToolbarAreaWidth2,
+      true,
+      targetCollapsed,
+      targetToolbarState,
+      currentLayout,
+      targetLayout,
+    );
   }, "onCollapseToolsBar");
 };

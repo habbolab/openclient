@@ -1,10 +1,10 @@
-function isItemListWindow(i) {
-  if (i === null) return false;
-  let e = i;
+function isItemListWindow(window) {
+  if (window === null) return false;
+  let candidate = window;
   return (
-    typeof e.addListItem == "function" &&
-    typeof e.getListItemAt == "function" &&
-    typeof e.removeListItemAt == "function"
+    typeof candidate.addListItem == "function" &&
+    typeof candidate.getListItemAt == "function" &&
+    typeof candidate.removeListItemAt == "function"
   );
 }
 __name(isItemListWindow, "isItemListWindow_");

@@ -44,14 +44,14 @@ var GuideHelpManager = class {
   showPendingTicket(pendingGuideTicket) {
     this._helpController?.showPendingTicket(pendingGuideTicket);
   }
-  createHelpRequest(e) {
-    this._guideSessionController?.createHelpRequest(e);
+  createHelpRequest(ticketType) {
+    this._guideSessionController?.createHelpRequest(ticketType);
   }
   openReportWindow() {
     this._guideSessionController?.openReportWindow();
   }
-  showFeedback(e) {
-    this._chatReviewReporterFeedbackCtrl?.show(e);
+  showFeedback(localizationCode) {
+    this._chatReviewReporterFeedbackCtrl?.show(localizationCode);
   }
   openTourPopup() {
     this._helpController?.openTourPopup();

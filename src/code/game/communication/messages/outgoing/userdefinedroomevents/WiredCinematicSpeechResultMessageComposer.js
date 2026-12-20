@@ -6,8 +6,8 @@ var WiredCinematicSpeechResultMessageComposer = class {
   static TIMEOUT = 1;
   static CANCEL = 2;
   _data;
-  constructor(e, t, r) {
-    this._data = [e | 0, t | 0, r | 0];
+  constructor(roomId, t, result) {
+    this._data = [roomId | 0, t | 0, result | 0];
   }
   getMessageArray() {
     return this._data;

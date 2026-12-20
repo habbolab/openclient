@@ -1,45 +1,48 @@
-function buildObjectLogicXml(i) {
-  if (i.logic == null && (i.logicType == null || i.logicType === "")) return null;
-  let e = [];
-  let logic = i.logic;
+function buildObjectLogicXml(definition) {
+  if (definition.logic == null && (definition.logicType == null || definition.logicType === "")) return null;
+  let elements = [];
+  let logic = definition.logic;
   if (logic?.model != null) {
-    e.push(buildLogicModelXml(logic.model));
+    elements.push(buildLogicModelXml(logic.model));
   }
   if (logic?.maskType != null && logic.maskType !== "") {
-    e.push(`   <mask type="${escapeXmlAttribute(logic.maskType)}" />`);
+    elements.push(`   <mask type="${escapeXmlAttribute(logic.maskType)}" />`);
   }
   if (logic?.credits != null && logic.credits !== "") {
-    e.push(`   <credits value="${escapeXmlAttribute(logic.credits)}" />`);
+    elements.push(`   <credits value="${escapeXmlAttribute(logic.credits)}" />`);
   }
-  let r = buildLogicSoundXml(logic?.soundSample);
-  if (r != null) {
-    e.push(r);
+  let soundXml = buildLogicSoundXml(logic?.soundSample);
+  if (soundXml != null) {
+    elements.push(soundXml);
   }
   if (logic?.action != null && (logic.action.link != null || logic.action.startState != null)) {
-    let c = [];
+    let actionAttributes = [];
     if (logic.action.link != null && logic.action.link !== "") {
-      c.push(`link="${escapeXmlAttribute(logic.action.link)}"`);
+      actionAttributes.push(`link="${escapeXmlAttribute(logic.action.link)}"`);
     }
     if (logic.action.startState != null) {
-      c.push(`startState="${logic.action.startState}"`);
+      actionAttributes.push(`startState="${logic.action.startState}"`);
     }
-    e.push(`   <action ${c.join(" ")} />`);
+    elements.push(`   <action ${actionAttributes.join(" ")} />`);
   }
-  let a = buildPlanetSystemXml(logic?.planetSystems);
-  if (a != null) {
-    e.push(a);
+  let planetSystemXml = buildPlanetSystemXml(logic?.planetSystems);
+  if (planetSystemXml != null) {
+    elements.push(planetSystemXml);
   }
-  let s = buildParticleSystemsXml(logic?.particleSystems);
-  if (s != null) {
-    e.push(s);
+  let particleSystemsXml = buildParticleSystemsXml(logic?.particleSystems);
+  if (particleSystemsXml != null) {
+    elements.push(particleSystemsXml);
   }
-  let o = buildCustomVarsXml(logic?.customVars);
-  if (o != null) {
-    e.push(o);
+  let customVarsXml = buildCustomVarsXml(logic?.customVars);
+  if (customVarsXml != null) {
+    elements.push(customVarsXml);
   }
-  let d = i.logicType != null && i.logicType !== "" ? ` type="${escapeXmlAttribute(i.logicType)}"` : "";
-  return withXmlDeclaration(`<objectData${d}>
-${e.join(`
+  let typeAttribute =
+    definition.logicType != null && definition.logicType !== ""
+      ? ` type="${escapeXmlAttribute(definition.logicType)}"`
+      : "";
+  return withXmlDeclaration(`<objectData${typeAttribute}>
+${elements.join(`
 `)}
 </objectData>`);
 }

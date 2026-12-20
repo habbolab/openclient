@@ -26,14 +26,14 @@ var VariableCapturerAddon = class VariableCapturerAddon extends DefaultAddonType
     wiredUIBuilder.addElements(this._placeholderNameSection, this._chooseVariableSection, this._placeholderModeSection);
   }
   onEditStart(triggerable) {
-    let r = triggerable.stringParam.split("	")[0] ?? "";
-    let a = triggerable.variableIds[0] ?? "";
+    let placeholderName = triggerable.stringParam.split("	")[0] ?? "";
+    let variableId = triggerable.variableIds[0] ?? "";
     let boolean = triggerable.getBoolean(0);
     this._placeholderModeSection.isTextMode = boolean;
-    this._placeholderNameSection.placeholderName = r;
+    this._placeholderNameSection.placeholderName = placeholderName;
     this._chooseVariableSection.init(
       triggerable.wiredContext.roomVariablesList,
-      a,
+      variableId,
       VariableExtraSourceTypes.CONTEXT_SOURCE,
     );
     this._latestSelectedVariable = this._chooseVariableSection.selected;
@@ -55,9 +55,9 @@ var VariableCapturerAddon = class VariableCapturerAddon extends DefaultAddonType
     return wiredVariable.hasValue && wiredVariable.canCreateAndDelete && wiredVariable.canWriteValue;
   }
   onChangeVariable = __name((latestSelectedVariable) => {
-    let t = latestSelectedVariable == null || !latestSelectedVariable.hasTextConnector;
-    this._placeholderModeSection.get(1).disabled = t;
-    if (t) {
+    let textModeDisabled = latestSelectedVariable == null || !latestSelectedVariable.hasTextConnector;
+    this._placeholderModeSection.get(1).disabled = textModeDisabled;
+    if (textModeDisabled) {
       this._placeholderModeSection.isTextMode = false;
     }
     if (

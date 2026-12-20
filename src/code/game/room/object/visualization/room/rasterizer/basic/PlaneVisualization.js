@@ -1,8 +1,8 @@
 var PlaneVisualization = class {
-  constructor(e, t, geometry) {
+  constructor(size, layerCount, geometry) {
     this.geometry = geometry;
-    let a = Math.max(0, t);
-    for (let i = 0; i < a; i++) this._layers.push(null);
+    let clampedLayerCount = Math.max(0, layerCount);
+    for (let i = 0; i < clampedLayerCount; i++) this._layers.push(null);
   }
   static {
     __name(this, "PlaneVisualization");
@@ -15,61 +15,76 @@ var PlaneVisualization = class {
     return this._hasAnimationLayers;
   }
   dispose() {
-    for (let e of this._layers) e?.dispose();
+    for (let layer of this._layers) layer?.dispose();
     this._layers = [];
   }
   clearCache() {
     if (this._isCached) {
       this._cachedBitmapNormal.assign(new Vector3d());
-      for (let e of this._layers) e?.clearCache();
+      for (let layer of this._layers) layer?.clearCache();
       this._isCached = false;
     }
   }
-  setLayer(e, planeMaterial, r, a, s = 0) {
-    return e < 0 || e > this._layers.length
+  setLayer(layerIndex, planeMaterial, color, align, offset = 0) {
+    return layerIndex < 0 || layerIndex > this._layers.length
       ? false
-      : (this._layers[e]?.dispose(), (this._layers[e] = new PlaneVisualizationLayer(planeMaterial, r, a, s)), true);
+      : (this._layers[layerIndex]?.dispose(),
+        (this._layers[layerIndex] = new PlaneVisualizationLayer(planeMaterial, color, align, offset)),
+        true);
   }
-  setAnimationLayer(e, t, graphicAssetCollection) {
-    return e < 0 || e > this._layers.length
+  setAnimationLayer(layerIndex, t, graphicAssetCollection) {
+    return layerIndex < 0 || layerIndex > this._layers.length
       ? false
-      : (this._layers[e]?.dispose(),
-        (this._layers[e] = new PlaneVisualizationAnimationLayer(t, graphicAssetCollection)),
+      : (this._layers[layerIndex]?.dispose(),
+        (this._layers[layerIndex] = new PlaneVisualizationAnimationLayer(t, graphicAssetCollection)),
         (this._hasAnimationLayers = true),
         true);
   }
   getLayers() {
     return this._layers;
   }
-  isStaticForNormal(e, t) {
+  isStaticForNormal(normal, hasTexture) {
     return (
       !this._hasAnimationLayers &&
       this._layers.every((r) =>
         r == null
           ? true
           : r instanceof PlaneVisualizationLayer
-            ? !t || (r.getMaterial()?.getMaterialCellMatrix(e)?.isStatic ?? true)
+            ? !hasTexture || (r.getMaterial()?.getMaterialCellMatrix(normal)?.isStatic ?? true)
             : false,
       )
     );
   }
-  render(bitmapData, t, r, vector3d, s, o = 0, d = 0, c = 0, f = 0, l = 0, b = 0, _ = 0) {
-    t = Math.max(1, t);
-    r = Math.max(1, r);
-    if (bitmapData == null || bitmapData.width !== t || bitmapData.height !== r) {
+  render(
+    bitmapData,
+    width,
+    height,
+    vector3d,
+    useTexture,
+    offsetX = 0,
+    offsetY = 0,
+    maxX = 0,
+    maxY = 0,
+    l = 0,
+    b = 0,
+    _ = 0,
+  ) {
+    width = Math.max(1, width);
+    height = Math.max(1, height);
+    if (bitmapData == null || bitmapData.width !== width || bitmapData.height !== height) {
       bitmapData = null;
     }
     this._isCached = true;
-    if (bitmapData == null) bitmapData = createNearestRenderTexture(t, r);
+    if (bitmapData == null) bitmapData = createNearestRenderTexture(width, height);
     else if (!fillRenderTexture(bitmapData, 16777215, 0)) return null;
     this._cachedBitmapNormal.assign(vector3d);
     for (let i = 0; i < this._layers.length; i++) {
-      let p = this._layers[i];
-      if (p instanceof PlaneVisualizationLayer) {
-        p.render(`${i}`, bitmapData, t, r, vector3d, s, o, d);
+      let layer = this._layers[i];
+      if (layer instanceof PlaneVisualizationLayer) {
+        layer.render(`${i}`, bitmapData, width, height, vector3d, useTexture, offsetX, offsetY);
       } else {
-        if (p instanceof PlaneVisualizationAnimationLayer) {
-          p.render(bitmapData, t, r, vector3d, o, d, c, f, l, b, _);
+        if (layer instanceof PlaneVisualizationAnimationLayer) {
+          layer.render(bitmapData, width, height, vector3d, offsetX, offsetY, maxX, maxY, l, b, _);
         }
       }
     }

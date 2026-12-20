@@ -31,12 +31,12 @@ var PaymentContract = class PaymentContract extends AbstractContract {
       "${wiredcontracts.payment_requirements}",
       this._requirementsEditor,
     );
-    let s = [
+    let layoutOptions = [
       new ExpandableDropdownOption(0, "${wiredcontracts.payment_contract.layout_type.0}"),
       new ExpandableDropdownOption(1, "${wiredcontracts.payment_contract.layout_type.1}"),
     ];
     this._layoutTypeDropdown = presetManager.createDropdown(
-      new DropdownParam("${wiredcontracts.payment_contract.layout_type}", s),
+      new DropdownParam("${wiredcontracts.payment_contract.layout_type}", layoutOptions),
     );
     let section3 = presetManager.createSection(
       "${wiredcontracts.payment_contract.layout_type}",
@@ -50,8 +50,8 @@ var PaymentContract = class PaymentContract extends AbstractContract {
     this.framePreset.resizeToWidth(262);
     this.framePreset.title = "${wiredcontracts.payment_contract.title}";
   }
-  onPaymentModeChange = __name((e) => {
-    this._requirementsSection.disabled = e !== WiredContractContentsMessageParser.PAYMENT_MODE_REQUIREMENTS;
+  onPaymentModeChange = __name((paymentMode) => {
+    this._requirementsSection.disabled = paymentMode !== WiredContractContentsMessageParser.PAYMENT_MODE_REQUIREMENTS;
   }, "onPaymentModeChange");
   createNewDefinitionFromUI() {
     return new TradeRequirementRulesDefinition(this._requirementsEditor.finalizeRules(), null);
@@ -73,15 +73,15 @@ var PaymentContract = class PaymentContract extends AbstractContract {
       this.showFrame();
     }
   }
-  addContentsToComposer(e) {
-    super.addContentsToComposer(e);
-    e.push(new Short(this._paymentModeGroup.selected));
-    e.push(this._receiveTextInput.text);
-    let t = this._layoutTypeDropdown.selectedId;
-    if (t < 0 || t >= PaymentContract.LAYOUT_TYPES.length) {
-      t = 0;
+  addContentsToComposer(contents) {
+    super.addContentsToComposer(contents);
+    contents.push(new Short(this._paymentModeGroup.selected));
+    contents.push(this._receiveTextInput.text);
+    let layoutIndex = this._layoutTypeDropdown.selectedId;
+    if (layoutIndex < 0 || layoutIndex >= PaymentContract.LAYOUT_TYPES.length) {
+      layoutIndex = 0;
     }
-    e.push(PaymentContract.LAYOUT_TYPES[t]);
+    contents.push(PaymentContract.LAYOUT_TYPES[layoutIndex]);
   }
   contractType() {
     return WiredContractContentsMessageParser.CONTRACT_TYPE_PAYMENT;

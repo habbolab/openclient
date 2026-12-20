@@ -1,33 +1,36 @@
 if (!String.prototype.codePointAt) {
   (function () {
-    var i = (function () {
+    var defineFn = (function () {
       try {
-        var t = {};
+        var target = {};
         var defineProperty = Object.defineProperty;
-        var a = defineProperty(t, t, t) && defineProperty;
+        var result = defineProperty(target, target, target) && defineProperty;
       } catch {}
-      return a;
+      return result;
     })();
-    var e = __name(function (t) {
+    var codePointAt = __name(function (position) {
       if (this == null) throw TypeError();
-      var r = String(this);
-      var length = r.length;
-      var s = t ? Number(t) : 0;
-      if (s != s) {
-        s = 0;
+      var string = String(this);
+      var length = string.length;
+      var index = position ? Number(position) : 0;
+      if (index != index) {
+        index = 0;
       }
-      if (!(s < 0 || s >= length)) {
-        var o = r.charCodeAt(s);
-        var d;
-        return o >= 55296 && o <= 56319 && length > s + 1 && ((d = r.charCodeAt(s + 1)), d >= 56320 && d <= 57343)
-          ? (o - 55296) * 1024 + d - 56320 + 65536
-          : o;
+      if (!(index < 0 || index >= length)) {
+        var first = string.charCodeAt(index);
+        var second;
+        return first >= 55296 &&
+          first <= 56319 &&
+          length > index + 1 &&
+          ((second = string.charCodeAt(index + 1)), second >= 56320 && second <= 57343)
+          ? (first - 55296) * 1024 + second - 56320 + 65536
+          : first;
       }
     }, "codePointAt");
-    if (i) {
-      i(String.prototype, "codePointAt", { value: e, configurable: true, writable: true });
+    if (defineFn) {
+      defineFn(String.prototype, "codePointAt", { value: codePointAt, configurable: true, writable: true });
     } else {
-      String.prototype.codePointAt = e;
+      String.prototype.codePointAt = codePointAt;
     }
   })();
 }

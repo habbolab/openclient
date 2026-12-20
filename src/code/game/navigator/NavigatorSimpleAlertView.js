@@ -1,22 +1,22 @@
 var NavigatorSimpleAlertView = class extends NavigatorAlertView {
-  constructor(t, r, text) {
-    super(t, "nav_simple_alert", r);
+  constructor(navigator, titleKey, text) {
+    super(navigator, "nav_simple_alert", titleKey);
     this._text = text;
   }
   static {
     __name(this, "SimpleAlertView");
   }
-  setupAlertWindow(t) {
-    let content = t.content;
+  setupAlertWindow(window) {
+    let content = window.content;
     let childByName = content?.findChildByName("body_text");
     let childByName2 = content?.findChildByName("ok");
     if (childByName != null) {
       childByName.text = this._text;
     }
     childByName2?.addEventListener(WindowMouseEvent.CLICK, this.onOk);
-    t.tags.push("SimpleAlertView");
+    window.tags.push("SimpleAlertView");
   }
-  onOk = __name((t) => {
+  onOk = __name((event) => {
     this.dispose();
   }, "onOk");
 };

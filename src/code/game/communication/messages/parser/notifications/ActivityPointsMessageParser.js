@@ -13,9 +13,9 @@ var ActivityPointsMessageParser = class {
   parse(wrapper) {
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) {
-      let a = wrapper.readInteger();
-      let s = wrapper.readInteger();
-      this._points.set(a, s);
+      let type = wrapper.readInteger();
+      let amount = wrapper.readInteger();
+      this._points.set(type, amount);
     }
     return true;
   }

@@ -32,19 +32,19 @@ var VariableFxConfigData = class VariableFxConfigData {
   get stackOrder() {
     return Number(this.extra.getValue("stack_order")) | 0;
   }
-  cloneForRenderer(e, t, r, a, map = null) {
+  cloneForRenderer(category, style, rendererId, color, map = null) {
     return new VariableFxConfigData(
-      e,
-      t,
-      t,
+      category,
+      style,
+      style,
       this.width,
-      a,
+      color,
       0,
       1,
       map ?? this.extra,
       this.categoryId,
       this.variableFxStyleId,
-      r,
+      rendererId,
     );
   }
 };

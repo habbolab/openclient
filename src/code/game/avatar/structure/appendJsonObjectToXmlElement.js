@@ -1,19 +1,19 @@
-function appendJsonObjectToXmlElement(i, e) {
-  for (let [t, r] of Object.entries(e))
-    if (r != null) {
-      if (t === "content") {
-        i.textContent = String(r);
+function appendJsonObjectToXmlElement(element, json) {
+  for (let [key, value] of Object.entries(json))
+    if (value != null) {
+      if (key === "content") {
+        element.textContent = String(value);
         continue;
       }
-      if (Array.isArray(r)) {
-        for (let a of r) appendJsonChildElement(i, t, a);
+      if (Array.isArray(value)) {
+        for (let item of value) appendJsonChildElement(element, key, item);
         continue;
       }
-      if (typeof r == "object") {
-        appendJsonChildElement(i, t, r);
+      if (typeof value == "object") {
+        appendJsonChildElement(element, key, value);
         continue;
       }
-      i.setAttribute(t, String(r));
+      element.setAttribute(key, String(value));
     }
 }
 __name(appendJsonObjectToXmlElement, "appendJsonObjectToXmlElement");

@@ -1,6 +1,6 @@
-function withXmlDeclaration(i) {
+function withXmlDeclaration(body) {
   return `<?xml version="1.0" encoding="ISO-8859-1" ?>
-${i}
+${body}
 `;
 }
 __name(withXmlDeclaration, "withXmlDeclaration");

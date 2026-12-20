@@ -9,59 +9,59 @@ var Randomizer = class Randomizer {
   _modulus = Randomizer.DEFAULT_MODULUS;
   _multiplier = 69069;
   _increment = 5;
-  set seed(e) {
-    this._seed = e | 0;
+  set seed(seed) {
+    this._seed = seed | 0;
   }
-  set modulus(e) {
-    e |= 0;
-    this._modulus = e < 1 ? 1 : e;
+  set modulus(modulus) {
+    modulus |= 0;
+    this._modulus = modulus < 1 ? 1 : modulus;
   }
   dispose() {}
-  static setSeed(e = Randomizer.DEFAULT_SEED) {
-    Randomizer.Randomizer().seed = e;
+  static setSeed(seed = Randomizer.DEFAULT_SEED) {
+    Randomizer.Randomizer().seed = seed;
   }
-  static setModulus(e = Randomizer.DEFAULT_MODULUS) {
-    Randomizer.Randomizer().modulus = e;
+  static setModulus(modulus = Randomizer.DEFAULT_MODULUS) {
+    Randomizer.Randomizer().modulus = modulus;
   }
-  static getValues(e, t, r) {
-    return Randomizer.Randomizer().getRandomValues(e, t, r);
+  static getValues(count, min, max) {
+    return Randomizer.Randomizer().getRandomValues(count, min, max);
   }
-  static getArray(e, t) {
-    return Randomizer.Randomizer().getRandomArray(e, t);
+  static getArray(count, maxValue) {
+    return Randomizer.Randomizer().getRandomArray(count, maxValue);
   }
-  getRandomValues(e, t, r) {
-    e |= 0;
-    t |= 0;
-    r |= 0;
-    let a = [];
-    for (let i = 0; i < e; i++) a.push(this.iterateScaled(t, (r - t) | 0));
-    return a;
+  getRandomValues(count, min, max) {
+    count |= 0;
+    min |= 0;
+    max |= 0;
+    let values = [];
+    for (let i = 0; i < count; i++) values.push(this.iterateScaled(min, (max - min) | 0));
+    return values;
   }
-  getRandomArray(e, t) {
-    e |= 0;
-    t |= 0;
-    if (e > t || t > 1e3) return null;
-    let r = Array.from({ length: t + 1 }, (s, o) => o);
-    let a = [];
-    for (let i = 0; i < e; i++) {
-      let o = this.iterateScaled(0, r.length - 1);
-      a.push(r[o]);
-      r.splice(o, 1);
+  getRandomArray(count, maxValue) {
+    count |= 0;
+    maxValue |= 0;
+    if (count > maxValue || maxValue > 1e3) return null;
+    let pool = Array.from({ length: maxValue + 1 }, (value, index) => index);
+    let picked = [];
+    for (let i = 0; i < count; i++) {
+      let poolIndex = this.iterateScaled(0, pool.length - 1);
+      picked.push(pool[poolIndex]);
+      pool.splice(poolIndex, 1);
     }
-    return a;
+    return picked;
   }
   iterate() {
-    let e = (this._multiplier * this._seed + this._increment) | 0;
-    if (e < 0) {
-      e = -e | 0;
+    let next = (this._multiplier * this._seed + this._increment) | 0;
+    if (next < 0) {
+      next = -next | 0;
     }
-    e = (e % this._modulus) | 0;
-    this._seed = e;
-    return e;
+    next = (next % this._modulus) | 0;
+    this._seed = next;
+    return next;
   }
-  iterateScaled(e, t) {
-    let r = this.iterate();
-    return t < 1 ? e : (e + (r / this._modulus) * t) | 0;
+  iterateScaled(min, range) {
+    let value = this.iterate();
+    return range < 1 ? min : (min + (value / this._modulus) * range) | 0;
   }
   static Randomizer() {
     if (Randomizer._randomizerInstance == null) {

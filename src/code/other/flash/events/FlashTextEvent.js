@@ -1,6 +1,6 @@
 var FlashTextEvent = class extends FlashEvent {
-  constructor(t = "", r = false, a = false, text = "") {
-    super(t, r, a);
+  constructor(type = "", bubbles = false, cancelable = false, text = "") {
+    super(type, bubbles, cancelable);
     this.text = text;
   }
   static {

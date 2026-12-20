@@ -8,29 +8,30 @@ var FurnitureScoreBoardLogic = class FurnitureScoreBoardLogic extends FurnitureL
   _lastUpdate = 0;
   _scoreUpdateInterval = FurnitureScoreBoardLogic.UPDATE_INTERVAL;
   processUpdateMessage(roomObjectUpdateMessage) {
-    let t = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
-    if (t != null) {
-      this.updateScore(t.state);
+    let dataUpdateMessage =
+      roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
+    if (dataUpdateMessage != null) {
+      this.updateScore(dataUpdateMessage.state);
       return;
     }
     super.processUpdateMessage(roomObjectUpdateMessage);
   }
-  update(e) {
-    super.update(e);
+  update(time) {
+    super.update(time);
     if (this.object != null) {
       let state = this.object.getState(0);
-      if (state !== this._score && e >= this._lastUpdate + this._scoreUpdateInterval) {
-        let r = e - this._lastUpdate;
-        let a = Math.trunc(r / this._scoreUpdateInterval);
-        let s = 1;
+      if (state !== this._score && time >= this._lastUpdate + this._scoreUpdateInterval) {
+        let elapsed = time - this._lastUpdate;
+        let steps = Math.trunc(elapsed / this._scoreUpdateInterval);
+        let direction = 1;
         if (this._score < state) {
-          s = -1;
+          direction = -1;
         }
-        if (a > s * (this._score - state)) {
-          a = s * (this._score - state);
+        if (steps > direction * (this._score - state)) {
+          steps = direction * (this._score - state);
         }
-        this.object.setState(state + s * a, 0);
-        this._lastUpdate = e - (r - a * this._scoreUpdateInterval);
+        this.object.setState(state + direction * steps, 0);
+        this._lastUpdate = time - (elapsed - steps * this._scoreUpdateInterval);
       }
     }
   }
@@ -38,12 +39,12 @@ var FurnitureScoreBoardLogic = class FurnitureScoreBoardLogic extends FurnitureL
     this._score = score;
     let state = this.object?.getState(0) ?? 0;
     if (this._score !== state) {
-      let r = this._score - state;
-      if (r < 0) {
-        r = -r;
+      let difference = this._score - state;
+      if (difference < 0) {
+        difference = -difference;
       }
-      if (r * FurnitureScoreBoardLogic.UPDATE_INTERVAL > FurnitureScoreBoardLogic.MAX_UPDATE_TIME) {
-        this._scoreUpdateInterval = Math.trunc(FurnitureScoreBoardLogic.MAX_UPDATE_TIME / r);
+      if (difference * FurnitureScoreBoardLogic.UPDATE_INTERVAL > FurnitureScoreBoardLogic.MAX_UPDATE_TIME) {
+        this._scoreUpdateInterval = Math.trunc(FurnitureScoreBoardLogic.MAX_UPDATE_TIME / difference);
       } else {
         this._scoreUpdateInterval = FurnitureScoreBoardLogic.UPDATE_INTERVAL;
       }

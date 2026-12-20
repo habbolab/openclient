@@ -39,75 +39,75 @@ var SkinRenderer = class {
       this._disposed = true;
     }
   }
-  draw(windowModel, bitmapData, r, a, s) {}
-  isStateDrawable(e) {
+  draw(windowModel, bitmapData, rect, a, s) {}
+  isStateDrawable(state) {
     return false;
   }
-  getLayoutByState(e) {
-    return this._layoutsByState.get(e) ?? null;
+  getLayoutByState(state) {
+    return this._layoutsByState.get(state) ?? null;
   }
-  registerLayoutForRenderState(e, t) {
-    let r = this._layoutsByName.get(t) ?? null;
-    if (r == null) throw new Error(`Layout "${t}" not found in renderer!`);
-    this._layoutsByState.set(e, r);
+  registerLayoutForRenderState(state, layoutName) {
+    let layout = this._layoutsByName.get(layoutName) ?? null;
+    if (layout == null) throw new Error(`Layout "${layoutName}" not found in renderer!`);
+    this._layoutsByState.set(state, layout);
   }
-  removeLayoutFromRenderState(e) {
-    this._layoutsByState.delete(e);
+  removeLayoutFromRenderState(state) {
+    this._layoutsByState.delete(state);
   }
-  hasLayoutForState(e) {
-    return this._layoutsByState.has(e);
+  hasLayoutForState(state) {
+    return this._layoutsByState.has(state);
   }
-  getTemplateByState(e) {
-    return this._templatesByState.get(e) ?? null;
+  getTemplateByState(state) {
+    return this._templatesByState.get(state) ?? null;
   }
-  registerTemplateForRenderState(e, t) {
-    let r = this._templatesByName.get(t) ?? null;
-    if (r == null) {
-      let a = Array.from(this._templatesByName.keys()).join(", ");
-      throw new Error(`Template "${t}" not found in renderer! Available templates: [${a}]`);
+  registerTemplateForRenderState(state, templateName) {
+    let template = this._templatesByName.get(templateName) ?? null;
+    if (template == null) {
+      let availableTemplates = Array.from(this._templatesByName.keys()).join(", ");
+      throw new Error(`Template "${templateName}" not found in renderer! Available templates: [${availableTemplates}]`);
     }
-    this._templatesByState.set(e, r);
+    this._templatesByState.set(state, template);
   }
-  removeTemplateFromRenderState(e) {
-    this._templatesByState.delete(e);
+  removeTemplateFromRenderState(state) {
+    this._templatesByState.delete(state);
   }
-  hasTemplateForState(e) {
-    return this._templatesByState.has(e);
+  hasTemplateForState(state) {
+    return this._templatesByState.has(state);
   }
   addLayout(skinLayout) {
     this._layoutsByName.set(skinLayout.name, skinLayout);
     return skinLayout;
   }
-  getLayoutByName(e) {
-    return this._layoutsByName.get(e) ?? null;
+  getLayoutByName(name) {
+    return this._layoutsByName.get(name) ?? null;
   }
   removeLayout(skinLayout) {
-    let t = this._layoutsByName.get(skinLayout.name) ?? null;
-    if (t != null) {
-      for (let [r, a] of this._layoutsByState.entries())
-        if (a === t) {
-          this.removeLayoutFromRenderState(r);
+    let layout = this._layoutsByName.get(skinLayout.name) ?? null;
+    if (layout != null) {
+      for (let [state, stateLayout] of this._layoutsByState.entries())
+        if (stateLayout === layout) {
+          this.removeLayoutFromRenderState(state);
         }
       this._layoutsByName.delete(skinLayout.name);
     }
-    return t;
+    return layout;
   }
   addTemplate(skinTemplate) {
     this._templatesByName.set(skinTemplate.name, skinTemplate);
     return skinTemplate;
   }
-  getTemplateByName(e) {
-    return this._templatesByName.get(e) ?? null;
+  getTemplateByName(name) {
+    return this._templatesByName.get(name) ?? null;
   }
   removeTemplate(skinTemplate) {
-    let t = this._templatesByName.get(skinTemplate.name) ?? null;
-    if (t != null) {
-      for (let [r, a] of this._templatesByState.entries())
-        if (a === t) {
-          this.removeTemplateFromRenderState(r);
+    let template = this._templatesByName.get(skinTemplate.name) ?? null;
+    if (template != null) {
+      for (let [state, stateTemplate] of this._templatesByState.entries())
+        if (stateTemplate === template) {
+          this.removeTemplateFromRenderState(state);
         }
       this._templatesByName.delete(skinTemplate.name);
     }
-    return t;
+    return template;
   }
 };

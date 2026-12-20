@@ -3,45 +3,49 @@ var nullUint8 = new Uint8Array(nullUint16.buffer);
 var pngIsLittleEndian = nullUint8[0] === 255;
 var emptyRow = new Uint8Array(0);
 function decodeInterlaceNull(i) {
-  let { data: e, width: t, height: r, channels: a, depth: s } = i;
-  let o = Math.ceil(s / 8) * a;
-  let d = Math.ceil((s / 8) * a * t);
-  let uint8Array = new Uint8Array(r * d);
-  let f = emptyRow;
-  let l = 0;
-  let b;
-  let _;
-  for (let i = 0; i < r; i++) {
-    switch (((b = e.subarray(l + 1, l + 1 + d)), (_ = uint8Array.subarray(i * d, (i + 1) * d)), e[l])) {
+  let { data, width, height, channels, depth } = i;
+  let bytesPerPixel = Math.ceil(depth / 8) * channels;
+  let bytesPerRow = Math.ceil((depth / 8) * channels * width);
+  let uint8Array = new Uint8Array(height * bytesPerRow);
+  let previousRow = emptyRow;
+  let offset = 0;
+  let filtered;
+  let row;
+  for (let i = 0; i < height; i++) {
+    switch (
+      ((filtered = data.subarray(offset + 1, offset + 1 + bytesPerRow)),
+      (row = uint8Array.subarray(i * bytesPerRow, (i + 1) * bytesPerRow)),
+      data[offset])
+    ) {
       case 0:
-        unfilterNone(b, _, d);
+        unfilterNone(filtered, row, bytesPerRow);
         break;
       case 1:
-        unfilterSub(b, _, d, o);
+        unfilterSub(filtered, row, bytesPerRow, bytesPerPixel);
         break;
       case 2:
-        unfilterUp(b, _, f, d);
+        unfilterUp(filtered, row, previousRow, bytesPerRow);
         break;
       case 3:
-        unfilterAverage(b, _, f, d, o);
+        unfilterAverage(filtered, row, previousRow, bytesPerRow, bytesPerPixel);
         break;
       case 4:
-        unfilterPaeth(b, _, f, d, o);
+        unfilterPaeth(filtered, row, previousRow, bytesPerRow, bytesPerPixel);
         break;
       default:
-        throw new Error(`Unsupported filter: ${e[l]}`);
+        throw new Error(`Unsupported filter: ${data[offset]}`);
     }
-    f = _;
-    l += d + 1;
+    previousRow = row;
+    offset += bytesPerRow + 1;
   }
-  if (s === 16) {
+  if (depth === 16) {
     let uint16Array = new Uint16Array(uint8Array.buffer);
     if (pngIsLittleEndian) for (let i = 0; i < uint16Array.length; i++) uint16Array[i] = swapBytes16(uint16Array[i]);
     return uint16Array;
   } else return uint8Array;
 }
 __name(decodeInterlaceNull, "decodeInterlaceNull");
-function swapBytes16(i) {
-  return ((i & 255) << 8) | ((i >> 8) & 255);
+function swapBytes16(value) {
+  return ((value & 255) << 8) | ((value >> 8) & 255);
 }
 __name(swapBytes16, "swap16");

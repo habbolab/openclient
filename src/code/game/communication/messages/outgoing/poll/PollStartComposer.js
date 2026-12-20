@@ -3,8 +3,8 @@ var PollStartComposer = class {
     __name(this, "PollStartComposer");
   }
   _data;
-  constructor(e) {
-    this._data = [e];
+  constructor(pollId) {
+    this._data = [pollId];
   }
   getMessageArray() {
     return this._data;

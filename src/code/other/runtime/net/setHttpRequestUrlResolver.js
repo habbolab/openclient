@@ -1,5 +1,5 @@
 var httpRequestUrlResolver = null;
-function setHttpRequestUrlResolver(i) {
-  httpRequestUrlResolver = i;
+function setHttpRequestUrlResolver(resolver) {
+  httpRequestUrlResolver = resolver;
 }
 __name(setHttpRequestUrlResolver, "setHttpRequestUrlResolver");

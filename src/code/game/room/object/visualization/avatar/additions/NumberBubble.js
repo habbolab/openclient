@@ -1,6 +1,6 @@
 var NumberBubble = class {
-  constructor(e, number, avatar) {
-    this.id = e;
+  constructor(id, number, avatar) {
+    this.id = id;
     this._number = number;
     this._avatar = avatar;
   }
@@ -23,22 +23,22 @@ var NumberBubble = class {
     if (!(roomObjectSprite == null || this._avatar == null)) {
       this._scale = scale;
       if (this._number > 0) {
-        let r = -8;
-        let a = -105;
-        let s = 64;
+        let offsetX = -8;
+        let offsetY = -105;
+        let postureOffset = 64;
         if (scale < 48) {
           this._asset = this._avatar.getAvatarRendererAsset(`number_${this._number}_small_png`);
-          r = -6;
-          a = -52;
-          s = 32;
+          offsetX = -6;
+          offsetY = -52;
+          postureOffset = 32;
         } else {
           this._asset = this._avatar.getAvatarRendererAsset(`number_${this._number}_png`);
         }
         if (this._avatar.posture === "sit") {
-          a += s / 2;
+          offsetY += postureOffset / 2;
         } else {
           if (this._avatar.posture === "lay") {
-            a += s;
+            offsetY += postureOffset;
           }
         }
         let nativeTexture = this._asset?.nativeTexture ?? null;
@@ -46,8 +46,8 @@ var NumberBubble = class {
           roomObjectSprite.visible = true;
           roomObjectSprite.asset = null;
           roomObjectSprite.nativeTexture = nativeTexture;
-          roomObjectSprite.offsetX = r;
-          roomObjectSprite.offsetY = a;
+          roomObjectSprite.offsetX = offsetX;
+          roomObjectSprite.offsetY = offsetY;
           roomObjectSprite.relativeDepth = -0.01;
           this._numberValueFadeDirection = 1;
           this._numberValueMoving = true;
@@ -70,37 +70,37 @@ var NumberBubble = class {
       roomObjectSprite.asset = null;
       roomObjectSprite.nativeTexture = nativeTexture;
     }
-    let r = roomObjectSprite.alpha;
-    let a = false;
+    let alpha = roomObjectSprite.alpha;
+    let moved = false;
     if (this._numberValueMoving) {
       this._numberValueMoveCounter++;
       if (this._numberValueMoveCounter < 10) return false;
       if (this._numberValueFadeDirection < 0) roomObjectSprite.offsetY -= this._scale < 48 ? 2 : 4;
       else {
-        let s = 4;
+        let moveInterval = 4;
         if (this._scale < 48) {
-          s = 8;
+          moveInterval = 8;
         }
-        if (this._numberValueMoveCounter % s === 0) {
+        if (this._numberValueMoveCounter % moveInterval === 0) {
           roomObjectSprite.offsetY -= 1;
-          a = true;
+          moved = true;
         }
       }
     }
     return this._numberValueFadeDirection > 0
-      ? (r < 255 && (r += 32),
-        r >= 255 && ((r = 255), (this._numberValueFadeDirection = 0)),
-        (roomObjectSprite.alpha = r),
+      ? (alpha < 255 && (alpha += 32),
+        alpha >= 255 && ((alpha = 255), (this._numberValueFadeDirection = 0)),
+        (roomObjectSprite.alpha = alpha),
         true)
       : this._numberValueFadeDirection < 0
-        ? (r >= 0 && (r -= 32),
-          r <= 0 &&
+        ? (alpha >= 0 && (alpha -= 32),
+          alpha <= 0 &&
             ((this._numberValueFadeDirection = 0),
             (this._numberValueMoving = false),
-            (r = 0),
+            (alpha = 0),
             (roomObjectSprite.visible = false)),
-          (roomObjectSprite.alpha = r),
+          (roomObjectSprite.alpha = alpha),
           true)
-        : a;
+        : moved;
   }
 };

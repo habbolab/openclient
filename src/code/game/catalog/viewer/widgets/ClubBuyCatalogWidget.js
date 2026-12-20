@@ -29,24 +29,24 @@ var ClubBuyCatalogWidget = class extends CatalogWidget {
         true);
   }
   reset() {
-    for (let e of this._offers) e.dispose();
+    for (let offer of this._offers) offer.dispose();
     this._offers = [];
   }
-  initClubType(e) {
+  initClubType(clubLevel) {
     if (this.disposed) return;
     let catalog = this.catalog;
     if (catalog != null) {
       let localization = catalog.localization;
       let purse = catalog.getPurse();
       if (purse != null && localization != null) {
-        let s = (purse.clubPeriods ?? 0) * 31 + (purse.clubDays ?? 0);
-        localization.registerParameter("catalog.club.buy.remaining.hc", "days", String(s));
-        localization.registerParameter("catalog.club.buy.remaining.vip", "days", String(s));
+        let remainingDays = (purse.clubPeriods ?? 0) * 31 + (purse.clubDays ?? 0);
+        localization.registerParameter("catalog.club.buy.remaining.hc", "days", String(remainingDays));
+        localization.registerParameter("catalog.club.buy.remaining.vip", "days", String(remainingDays));
       }
     }
     try {
       if (this._window != null)
-        switch (e) {
+        switch (clubLevel) {
           case HabboClubLevelEnum.NO_CLUB:
             this._window.findChildByName("club_header").caption = "${catalog.club.buy.header.none}";
             this._window.findChildByName("club_info").caption = "${catalog.club.buy.info.none}";
@@ -73,9 +73,9 @@ var ClubBuyCatalogWidget = class extends CatalogWidget {
   showOffer(clubBuyOfferData) {
     if (this.disposed) return;
     clubBuyOfferData.page = this.page;
-    let t;
+    let clubBuyItem;
     try {
-      t = new ClubBuyItem(clubBuyOfferData, this.page);
+      clubBuyItem = new ClubBuyItem(clubBuyOfferData, this.page);
     } catch {
       ErrorReportStorage.addDebugData(
         "ClubBuyCatalogWidget",
@@ -83,12 +83,12 @@ var ClubBuyCatalogWidget = class extends CatalogWidget {
       );
       return;
     }
-    let r = clubBuyOfferData.vip ? "item_list_vip" : "item_list_hc";
-    let childByName = this._window?.findChildByName(r);
-    if (childByName != null && t.window != null) {
-      childByName.addListItem(t.window);
+    let listName = clubBuyOfferData.vip ? "item_list_vip" : "item_list_hc";
+    let childByName = this._window?.findChildByName(listName);
+    if (childByName != null && clubBuyItem.window != null) {
+      childByName.addListItem(clubBuyItem.window);
     }
-    this._offers.push(t);
+    this._offers.push(clubBuyItem);
   }
   get catalog() {
     return this.page?.viewer.catalog;
@@ -101,8 +101,8 @@ var ClubBuyCatalogWidget = class extends CatalogWidget {
       childByName.addEventListener(WindowMouseEvent.CLICK, this.onClickLink);
     }
   }
-  onClickLink = __name((e) => {
-    switch (e?.target?.name ?? "") {
+  onClickLink = __name((event) => {
+    switch (event?.target?.name ?? "") {
       case "club_link": {
         let property = this.catalog?.getProperty("link.format.club", null) ?? "";
         this.openExternalLink(property);
@@ -112,27 +112,27 @@ var ClubBuyCatalogWidget = class extends CatalogWidget {
         break;
     }
   }, "onClickLink");
-  openExternalLink(e) {
-    if (e !== "") {
+  openExternalLink(url) {
+    if (url !== "") {
       this.catalog?.windowManager.alert(
         "${catalog.alert.external.link.title}",
         "${catalog.alert.external.link.desc}",
         0,
         this.onExternalLink,
       );
-      HabboWebTools.openWebPage(e, "habboMain");
+      HabboWebTools.openWebPage(url, "habboMain");
     }
   }
-  onExternalLink = __name((...e) => {
-    (e[0] ?? null)?.dispose();
+  onExternalLink = __name((...args) => {
+    (args[0] ?? null)?.dispose();
   }, "onExternalLink");
   showClubInfo() {
     let childByName = this._window?.findChildByName("item_list_hc");
     let assetXML = this.getAssetXML("club_buy_info_item");
     if (childByName == null || assetXML == null || this.page == null) return;
-    let r = this.catalog?.windowManager.buildFromXML(assetXML) ?? null;
-    if (r != null) {
-      childByName.addListItem(r);
+    let clubInfoItem = this.catalog?.windowManager.buildFromXML(assetXML) ?? null;
+    if (clubInfoItem != null) {
+      childByName.addListItem(clubInfoItem);
     }
   }
 };

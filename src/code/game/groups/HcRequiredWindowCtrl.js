@@ -15,10 +15,10 @@ var HcRequiredWindowCtrl = class {
   get disposed() {
     return this._manager == null;
   }
-  show(e) {
+  show(forManage) {
     this.prepareWindow();
     if (this._window != null) {
-      this._window.findChildByName("info_txt").caption = e
+      this._window.findChildByName("info_txt").caption = forManage
         ? "${group.hcrequired.info.manage}"
         : "${group.hcrequired.info.join}";
       this._window.visible = true;
@@ -42,13 +42,13 @@ var HcRequiredWindowCtrl = class {
       }
     }
   }
-  onClose = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onClose = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.close();
     }
   }, "onClose");
-  onOpenCatalog = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onOpenCatalog = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this._manager?.openVipPurchase("HcRequiredWindowCtrl");
       this.close();
     }

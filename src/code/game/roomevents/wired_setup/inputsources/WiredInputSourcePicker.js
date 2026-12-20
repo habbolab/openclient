@@ -1,8 +1,8 @@
 var WiredInputSourcePicker = class WiredInputSourcePicker {
-  constructor(roomEvents, sourceType, r) {
+  constructor(roomEvents, sourceType, id) {
     this._roomEvents = roomEvents;
     this._sourceType = sourceType;
-    this._id = r;
+    this._id = id;
     if (this._sourceType === WiredInputSourcePicker.MERGED_SOURCE) {
       this._selectionCache = new Map();
     }
@@ -32,31 +32,41 @@ var WiredInputSourcePicker = class WiredInputSourcePicker {
   get sourceType() {
     return this._sourceType;
   }
-  set sourceType(e) {
-    e |= 0;
-    let t = WiredInputSourcePicker;
-    if (this._sourceType !== t.MERGED_SOURCE || this._triggerable == null || this._element == null) return;
+  set sourceType(sourceType) {
+    sourceType |= 0;
+    let pickerClass = WiredInputSourcePicker;
+    if (this._sourceType !== pickerClass.MERGED_SOURCE || this._triggerable == null || this._element == null) return;
     let mergedSelection = this.getMergedSelection(this._element);
     if (mergedSelection == null) return;
     let mergedType = this._element.getMergedType(this._id);
-    let s = mergedSelection[0] | 0;
-    let o = mergedSelection[1] | 0;
-    let d = t.getSelectedSources(this._triggerable, mergedType);
-    if (mergedType === t.FURNI_SOURCE && t.hasIndex(d, s)) {
-      this._selectionCache.set(mergedType, d[s]);
+    let furniIndex = mergedSelection[0] | 0;
+    let userIndex = mergedSelection[1] | 0;
+    let selectedSources = pickerClass.getSelectedSources(this._triggerable, mergedType);
+    if (mergedType === pickerClass.FURNI_SOURCE && pickerClass.hasIndex(selectedSources, furniIndex)) {
+      this._selectionCache.set(mergedType, selectedSources[furniIndex]);
     } else {
-      if (mergedType === t.USER_SOURCE && t.hasIndex(d, o)) {
-        this._selectionCache.set(mergedType, d[o]);
+      if (mergedType === pickerClass.USER_SOURCE && pickerClass.hasIndex(selectedSources, userIndex)) {
+        this._selectionCache.set(mergedType, selectedSources[userIndex]);
       }
     }
-    this._element.setMergedType(this._id, e);
-    let c = e === t.FURNI_SOURCE ? s : e === t.USER_SOURCE ? o : 0;
-    if (e === t.FURNI_SOURCE || e === t.USER_SOURCE) {
-      let allowedSources = t.getAllowedSources(this._triggerable.inputSourcesConf, e, c);
-      d = t.getSelectedSources(this._triggerable, e);
-      if (allowedSources != null && allowedSources.length > 0 && t.hasIndex(d, c)) {
-        let l = this._selectionCache.get(e);
-        d[c] = l !== void 0 && allowedSources.includes(l) ? l : allowedSources[0];
+    this._element.setMergedType(this._id, sourceType);
+    let selectionIndex =
+      sourceType === pickerClass.FURNI_SOURCE ? furniIndex : sourceType === pickerClass.USER_SOURCE ? userIndex : 0;
+    if (sourceType === pickerClass.FURNI_SOURCE || sourceType === pickerClass.USER_SOURCE) {
+      let allowedSources = pickerClass.getAllowedSources(
+        this._triggerable.inputSourcesConf,
+        sourceType,
+        selectionIndex,
+      );
+      selectedSources = pickerClass.getSelectedSources(this._triggerable, sourceType);
+      if (
+        allowedSources != null &&
+        allowedSources.length > 0 &&
+        pickerClass.hasIndex(selectedSources, selectionIndex)
+      ) {
+        let cachedSource = this._selectionCache.get(sourceType);
+        selectedSources[selectionIndex] =
+          cachedSource !== void 0 && allowedSources.includes(cachedSource) ? cachedSource : allowedSources[0];
       }
     }
     this.refreshContainer(this._triggerable, this._element);
@@ -77,28 +87,31 @@ var WiredInputSourcePicker = class WiredInputSourcePicker {
     return this._disabled;
   }
   onChangeInputSource(event) {
-    let t = WiredInputSourcePicker;
+    let pickerClass = WiredInputSourcePicker;
     if (this._triggerable == null || this._element == null) return;
-    let r = this._sourceType;
-    let a = this._id;
-    if (r !== t.FURNI_SOURCE && r !== t.USER_SOURCE) {
+    let sourceType = this._sourceType;
+    let selectionIndex = this._id;
+    if (sourceType !== pickerClass.FURNI_SOURCE && sourceType !== pickerClass.USER_SOURCE) {
       let mergedSelection = this.getMergedSelection(this._element);
       if (mergedSelection == null) return;
-      r = this._element.getMergedType(this._id);
-      if (r === t.FURNI_SOURCE) a = mergedSelection[0] | 0;
-      else if (r === t.USER_SOURCE) a = mergedSelection[1] | 0;
+      sourceType = this._element.getMergedType(this._id);
+      if (sourceType === pickerClass.FURNI_SOURCE) selectionIndex = mergedSelection[0] | 0;
+      else if (sourceType === pickerClass.USER_SOURCE) selectionIndex = mergedSelection[1] | 0;
       else return;
     }
-    let allowedSources = t.getAllowedSources(this._triggerable.inputSourcesConf, r, a);
-    let selectedSources = t.getSelectedSources(this._triggerable, r);
-    if (allowedSources == null || allowedSources.length === 0 || !t.hasIndex(selectedSources, a)) return;
-    let d = allowedSources.indexOf(selectedSources[a]);
-    if (d === -1) {
-      d = 0;
+    let allowedSources = pickerClass.getAllowedSources(this._triggerable.inputSourcesConf, sourceType, selectionIndex);
+    let selectedSources = pickerClass.getSelectedSources(this._triggerable, sourceType);
+    if (allowedSources == null || allowedSources.length === 0 || !pickerClass.hasIndex(selectedSources, selectionIndex))
+      return;
+    let sourceIndex = allowedSources.indexOf(selectedSources[selectionIndex]);
+    if (sourceIndex === -1) {
+      sourceIndex = 0;
     } else {
-      d = event ? (d + 1) % allowedSources.length : (d - 1 + allowedSources.length) % allowedSources.length;
+      sourceIndex = event
+        ? (sourceIndex + 1) % allowedSources.length
+        : (sourceIndex - 1 + allowedSources.length) % allowedSources.length;
     }
-    selectedSources[a] = allowedSources[d];
+    selectedSources[selectionIndex] = allowedSources[sourceIndex];
     this.refreshContainer(this._triggerable, this._element);
   }
   refreshContainer(triggerable, element) {
@@ -110,76 +123,86 @@ var WiredInputSourcePicker = class WiredInputSourcePicker {
         this._selectionCache = new Map();
       }
     }
-    let r = WiredInputSourcePicker;
-    let a = 0;
-    let s = "";
-    let o = -1;
-    let d = -1;
-    let c = false;
-    if (this._sourceType === r.FURNI_SOURCE) {
-      s = "furni";
-      o = r.FURNI_SOURCE;
-      d = this._id;
-    } else if (this._sourceType === r.USER_SOURCE) {
-      s = "users";
-      o = r.USER_SOURCE;
-      d = this._id;
+    let pickerClass = WiredInputSourcePicker;
+    let selectedSource = 0;
+    let typeName = "";
+    let sourceType = -1;
+    let selectionIndex = -1;
+    let buttonsDisabled = false;
+    if (this._sourceType === pickerClass.FURNI_SOURCE) {
+      typeName = "furni";
+      sourceType = pickerClass.FURNI_SOURCE;
+      selectionIndex = this._id;
+    } else if (this._sourceType === pickerClass.USER_SOURCE) {
+      typeName = "users";
+      sourceType = pickerClass.USER_SOURCE;
+      selectionIndex = this._id;
     } else {
       let mergedSelection = this.getMergedSelection(element);
       let mergedType = element.getMergedType(this._id);
-      if (mergedSelection != null && mergedType === r.FURNI_SOURCE) {
-        s = "furni";
-        o = r.FURNI_SOURCE;
-        d = mergedSelection[0] | 0;
+      if (mergedSelection != null && mergedType === pickerClass.FURNI_SOURCE) {
+        typeName = "furni";
+        sourceType = pickerClass.FURNI_SOURCE;
+        selectionIndex = mergedSelection[0] | 0;
       } else {
-        if (mergedSelection != null && mergedType === r.USER_SOURCE) {
-          s = "users";
-          o = r.USER_SOURCE;
-          d = mergedSelection[1] | 0;
+        if (mergedSelection != null && mergedType === pickerClass.USER_SOURCE) {
+          typeName = "users";
+          sourceType = pickerClass.USER_SOURCE;
+          selectionIndex = mergedSelection[1] | 0;
         } else {
-          c = true;
-          s = r.getTypeNameForSource(mergedType);
+          buttonsDisabled = true;
+          typeName = pickerClass.getTypeNameForSource(mergedType);
         }
       }
     }
-    let selectedSources = r.getSelectedSources(triggerable, o);
-    if (r.hasIndex(selectedSources, d)) {
-      a = selectedSources[d] | 0;
+    let selectedSources = pickerClass.getSelectedSources(triggerable, sourceType);
+    if (pickerClass.hasIndex(selectedSources, selectionIndex)) {
+      selectedSource = selectedSources[selectionIndex] | 0;
     }
-    let allowedSources = r.getAllowedSources(triggerable.inputSourcesConf, o, d);
-    let defaultSources = r.getDefaultSources(triggerable.inputSourcesConf, o);
+    let allowedSources = pickerClass.getAllowedSources(triggerable.inputSourcesConf, sourceType, selectionIndex);
+    let defaultSources = pickerClass.getDefaultSources(triggerable.inputSourcesConf, sourceType);
     this._usesNonDefaultSelection =
-      r.hasIndex(selectedSources, d) && r.hasIndex(defaultSources, d) && a !== defaultSources[d];
+      pickerClass.hasIndex(selectedSources, selectionIndex) &&
+      pickerClass.hasIndex(defaultSources, selectionIndex) &&
+      selectedSource !== defaultSources[selectionIndex];
     this._hasMeaningfulSelection = allowedSources != null && allowedSources.length > 1;
-    let _ = c ? `wiredfurni.params.sources.${s}` : `wiredfurni.params.sources.${s}.${a}`;
-    let u = this._roomEvents.localization.getLocalization(_, _);
+    let localizationKey = buttonsDisabled
+      ? `wiredfurni.params.sources.${typeName}`
+      : `wiredfurni.params.sources.${typeName}.${selectedSource}`;
+    let text = this._roomEvents.localization.getLocalization(localizationKey, localizationKey);
     this._stuffPickingSpecialMode = WiredInputSourcePicker.STUFF_PICKING_MODE_NONE;
-    if (s === "furni") {
-      let p = triggerable.inputSourcesConf.isDualFurniPickingMode();
+    if (typeName === "furni") {
+      let dualPickingMode = triggerable.inputSourcesConf.isDualFurniPickingMode();
       let hidePickFurniInstructions = this.wiredCtrl.hidePickFurniInstructions;
-      let v = null;
-      let w = WiredInputSourcePicker.STUFF_PICKING_MODE_NONE;
-      if (a === InputSourcesConf.FURNI_SOURCE_FURNI_PICKS_1 || a === InputSourcesConf.FURNI_SOURCE_SNAPSHOT) {
-        v = this.wiredCtrl.getStuffIds();
-        w = WiredInputSourcePicker.STUFF_PICKING_MODE_1;
+      let stuffIds = null;
+      let pickingMode = WiredInputSourcePicker.STUFF_PICKING_MODE_NONE;
+      if (
+        selectedSource === InputSourcesConf.FURNI_SOURCE_FURNI_PICKS_1 ||
+        selectedSource === InputSourcesConf.FURNI_SOURCE_SNAPSHOT
+      ) {
+        stuffIds = this.wiredCtrl.getStuffIds();
+        pickingMode = WiredInputSourcePicker.STUFF_PICKING_MODE_1;
       } else {
-        if (a === InputSourcesConf.FURNI_SOURCE_FURNI_PICKS_2) {
-          v = this.wiredCtrl.getStuffIds2();
-          w = WiredInputSourcePicker.STUFF_PICKING_MODE_2;
+        if (selectedSource === InputSourcesConf.FURNI_SOURCE_FURNI_PICKS_2) {
+          stuffIds = this.wiredCtrl.getStuffIds2();
+          pickingMode = WiredInputSourcePicker.STUFF_PICKING_MODE_2;
         }
       }
-      if (p && w !== WiredInputSourcePicker.STUFF_PICKING_MODE_NONE) {
-        this._stuffPickingSpecialMode = w;
+      if (dualPickingMode && pickingMode !== WiredInputSourcePicker.STUFF_PICKING_MODE_NONE) {
+        this._stuffPickingSpecialMode = pickingMode;
       }
-      if (w !== r.STUFF_PICKING_MODE_NONE && (p || (hidePickFurniInstructions && v != null))) {
+      if (
+        pickingMode !== pickerClass.STUFF_PICKING_MODE_NONE &&
+        (dualPickingMode || (hidePickFurniInstructions && stuffIds != null))
+      ) {
         this._hasMeaningfulSelection = true;
       }
-      if ((p || hidePickFurniInstructions) && v != null) {
-        u += ` [${v.length}/${triggerable.furniLimit}]`;
+      if ((dualPickingMode || hidePickFurniInstructions) && stuffIds != null) {
+        text += ` [${stuffIds.length}/${triggerable.furniLimit}]`;
       }
     }
-    this._isButtonsDisabled = c;
-    this._selectedText = u;
+    this._isButtonsDisabled = buttonsDisabled;
+    this._selectedText = text;
     this._disabled = element.isInputSourceDisabled(this._id, this._sourceType);
   }
   dispose() {
@@ -191,24 +214,24 @@ var WiredInputSourcePicker = class WiredInputSourcePicker {
       this._disposed = true;
     }
   }
-  static getTypeNameForSource(e) {
-    return e === WiredInputSourcePicker.FURNI_SOURCE
+  static getTypeNameForSource(sourceType) {
+    return sourceType === WiredInputSourcePicker.FURNI_SOURCE
       ? "furni"
-      : e === WiredInputSourcePicker.USER_SOURCE
+      : sourceType === WiredInputSourcePicker.USER_SOURCE
         ? "users"
-        : e === VariableExtraSourceTypes.CONTEXT_SOURCE
+        : sourceType === VariableExtraSourceTypes.CONTEXT_SOURCE
           ? "context"
-          : e === VariableExtraSourceTypes.GLOBAL_SOURCE
+          : sourceType === VariableExtraSourceTypes.GLOBAL_SOURCE
             ? "global"
             : "";
   }
-  static getColorForSourceType(e) {
-    e |= 0;
-    return e === this.USER_SOURCE
+  static getColorForSourceType(sourceType) {
+    sourceType |= 0;
+    return sourceType === this.USER_SOURCE
       ? 2526761
-      : e === this.FURNI_SOURCE
+      : sourceType === this.FURNI_SOURCE
         ? 12228630
-        : e === VariableExtraSourceTypes.CONTEXT_SOURCE
+        : sourceType === VariableExtraSourceTypes.CONTEXT_SOURCE
           ? 11558430
           : 1934221;
   }
@@ -218,40 +241,40 @@ var WiredInputSourcePicker = class WiredInputSourcePicker {
   get hasMeaningfulSelection() {
     return this._hasMeaningfulSelection;
   }
-  static hasIndex(e, t) {
-    return e != null && t >= 0 && t < e.length;
+  static hasIndex(list, index) {
+    return list != null && index >= 0 && index < list.length;
   }
   getMergedSelection(defaultElement) {
     if (defaultElement == null) return null;
-    let t = defaultElement.mergedSelections();
-    if (!WiredInputSourcePicker.hasIndex(t, this._id)) return null;
-    let r = t[this._id];
-    return Array.isArray(r) && r.length >= 2 ? r : null;
+    let mergedSelections = defaultElement.mergedSelections();
+    if (!WiredInputSourcePicker.hasIndex(mergedSelections, this._id)) return null;
+    let selection = mergedSelections[this._id];
+    return Array.isArray(selection) && selection.length >= 2 ? selection : null;
   }
-  static getAllowedSources(inputSourcesConf, t, r) {
+  static getAllowedSources(inputSourcesConf, sourceType, index) {
     return inputSourcesConf == null
       ? null
-      : t === this.FURNI_SOURCE && r >= 0 && r < inputSourcesConf.amountFurniSelections
-        ? inputSourcesConf.getAllowedFurniSources(r)
-        : t === this.USER_SOURCE && r >= 0 && r < inputSourcesConf.amountUserSelections
-          ? inputSourcesConf.getAllowedUserSources(r)
+      : sourceType === this.FURNI_SOURCE && index >= 0 && index < inputSourcesConf.amountFurniSelections
+        ? inputSourcesConf.getAllowedFurniSources(index)
+        : sourceType === this.USER_SOURCE && index >= 0 && index < inputSourcesConf.amountUserSelections
+          ? inputSourcesConf.getAllowedUserSources(index)
           : null;
   }
-  static getSelectedSources(triggerable, t) {
+  static getSelectedSources(triggerable, sourceType) {
     return triggerable == null
       ? null
-      : t === this.FURNI_SOURCE
+      : sourceType === this.FURNI_SOURCE
         ? triggerable.furniSourceTypes
-        : t === this.USER_SOURCE
+        : sourceType === this.USER_SOURCE
           ? triggerable.userSourceTypes
           : null;
   }
-  static getDefaultSources(inputSourcesConf, t) {
+  static getDefaultSources(inputSourcesConf, sourceType) {
     return inputSourcesConf == null
       ? null
-      : t === this.FURNI_SOURCE
+      : sourceType === this.FURNI_SOURCE
         ? inputSourcesConf.defaultFurniSources
-        : t === this.USER_SOURCE
+        : sourceType === this.USER_SOURCE
           ? inputSourcesConf.defaultUserSources
           : null;
   }

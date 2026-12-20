@@ -7,7 +7,7 @@ var BinaryFileLoader = class extends AssetLoaderEventBroker {
   _data = null;
   _loader;
   _id;
-  constructor(type, urlRequest = null, r = -1) {
+  constructor(type, urlRequest = null, id = -1) {
     super();
     this._url = urlRequest?.url ?? "";
     this._type = type;
@@ -17,7 +17,7 @@ var BinaryFileLoader = class extends AssetLoaderEventBroker {
     this._loader.addEventListener(FlashProgressEvent.PROGRESS, this.loadEventHandler);
     this._loader.addEventListener(IOErrorEvent.IO_ERROR, this.loadEventHandler);
     this._loader.addEventListener(SecurityErrorEvent.SECURITY_ERROR, this.securityErrorEventHandler);
-    this._id = r;
+    this._id = id;
     if (urlRequest != null) {
       this.load(urlRequest);
     }
@@ -53,9 +53,9 @@ var BinaryFileLoader = class extends AssetLoaderEventBroker {
     this._data = null;
     this._retries = 0;
     this._loader.dataFormat = "binary";
-    let t = PreloadedResourceRegistry.get(urlRequest.url);
-    if (typeof t == "string") {
-      this._data = t;
+    let preloadedData = PreloadedResourceRegistry.get(urlRequest.url);
+    if (typeof preloadedData == "string") {
+      this._data = preloadedData;
       let timer = new Timer(10, 1);
       timer.addEventListener(TimerEvent.TIMER, this.onPreloadedDataTimer);
       timer.start();
@@ -82,19 +82,19 @@ var BinaryFileLoader = class extends AssetLoaderEventBroker {
       this._url = "";
     }
   }
-  assetLoadEventHandler(e) {
-    super.assetLoadEventHandler(e);
+  assetLoadEventHandler(event) {
+    super.assetLoadEventHandler(event);
   }
-  securityErrorEventHandler = __name((e) => {
-    this.loadEventHandler(e);
+  securityErrorEventHandler = __name((event) => {
+    this.loadEventHandler(event);
   }, "securityErrorEventHandler");
-  onPreloadedDataTimer = __name((e) => {
-    let target = e.target;
+  onPreloadedDataTimer = __name((event) => {
+    let target = event.target;
     target?.stop();
     target?.removeEventListener(TimerEvent.TIMER, this.onPreloadedDataTimer);
     this.loadEventHandler(new FlashEvent(FlashEvent.COMPLETE));
   }, "onPreloadedDataTimer");
-  loadEventHandler = __name((e) => {
-    this.assetLoadEventHandler(e);
+  loadEventHandler = __name((event) => {
+    this.assetLoadEventHandler(event);
   }, "loadEventHandler");
 };

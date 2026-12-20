@@ -18,14 +18,15 @@ var initInstructionSet = __esm(() => {
       this.instructionSize = 0;
     }
     destroy() {
-      if (this.renderPipes) for (let e in this.renderPipes) this.renderPipes[e].destroyInstructionSet?.(this);
+      if (this.renderPipes)
+        for (let renderPipeName in this.renderPipes) this.renderPipes[renderPipeName].destroyInstructionSet?.(this);
       this.instructions.length = 0;
       this.renderables.length = 0;
       this.renderPipes = null;
       this.gcTick = 0;
     }
-    add(e) {
-      this.instructions[this.instructionSize++] = e;
+    add(instruction) {
+      this.instructions[this.instructionSize++] = instruction;
     }
     log() {
       this.instructions.length = this.instructionSize;

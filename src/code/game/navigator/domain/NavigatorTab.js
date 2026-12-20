@@ -1,7 +1,7 @@
 var NavigatorTab = class {
-  constructor(navigator, t, defaultSearchType, tabPageDecorator, searchMsg = 1) {
+  constructor(navigator, id, defaultSearchType, tabPageDecorator, searchMsg = 1) {
     this._navigator = navigator;
-    this._id = t;
+    this._id = id;
     this._defaultSearchType = defaultSearchType;
     this._tabPageDecorator = tabPageDecorator;
     this._searchMsg = searchMsg;

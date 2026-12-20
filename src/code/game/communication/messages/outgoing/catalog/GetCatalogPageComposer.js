@@ -3,8 +3,8 @@ var GetCatalogPageComposer = class {
     __name(this, "GetCatalogPageComposer");
   }
   _data = [];
-  constructor(e, t, r) {
-    this._data = [e, t, r];
+  constructor(pageId, offerId, catalogType) {
+    this._data = [pageId, offerId, catalogType];
   }
   getMessageArray() {
     return this._data ?? [];

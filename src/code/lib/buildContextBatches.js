@@ -1,117 +1,117 @@
-function buildContextBatches(i, e) {
-  let { geometryData: t, batches: r } = e;
-  r.length = 0;
-  t.indices.length = 0;
-  t.vertices.length = 0;
-  t.uvs.length = 0;
-  for (let a = 0; a < i.instructions.length; a++) {
-    let s = i.instructions[a];
-    if (s.action === "texture") addTextureToGeometryData(s.data, r, t);
-    else if (s.action === "fill" || s.action === "stroke") {
-      let o = s.action === "stroke";
-      let shapePath = s.data.path.shapePath;
-      let style = s.data.style;
-      let hole = s.data.hole;
-      if (o && hole) {
-        addShapePathToGeometryData(hole.shapePath, style, true, r, t);
+function buildContextBatches(context, gpuContext) {
+  let { geometryData, batches } = gpuContext;
+  batches.length = 0;
+  geometryData.indices.length = 0;
+  geometryData.vertices.length = 0;
+  geometryData.uvs.length = 0;
+  for (let instructionIndex = 0; instructionIndex < context.instructions.length; instructionIndex++) {
+    let instruction = context.instructions[instructionIndex];
+    if (instruction.action === "texture") addTextureToGeometryData(instruction.data, batches, geometryData);
+    else if (instruction.action === "fill" || instruction.action === "stroke") {
+      let isStroke = instruction.action === "stroke";
+      let shapePath = instruction.data.path.shapePath;
+      let style = instruction.data.style;
+      let hole = instruction.data.hole;
+      if (isStroke && hole) {
+        addShapePathToGeometryData(hole.shapePath, style, true, batches, geometryData);
       }
       if (hole) {
         shapePath.shapePrimitives[shapePath.shapePrimitives.length - 1].holes = hole.shapePath.shapePrimitives;
       }
-      addShapePathToGeometryData(shapePath, style, o, r, t);
+      addShapePathToGeometryData(shapePath, style, isStroke, batches, geometryData);
     }
   }
 }
-function addTextureToGeometryData(i, e, t) {
-  let r = [];
+function addTextureToGeometryData(textureData, batches, geometryData) {
+  let points = [];
   let rectangle = shapeBuilders.rectangle;
-  let s = __g_r;
-  s.x = i.dx;
-  s.y = i.dy;
-  s.width = i.dw;
-  s.height = i.dh;
-  let transform = i.transform;
-  if (!rectangle.build(s, r)) return;
-  let { vertices: d, uvs: c, indices: f } = t;
-  let length = f.length;
-  let b = d.length / 2;
+  let rect = __g_r;
+  rect.x = textureData.dx;
+  rect.y = textureData.dy;
+  rect.width = textureData.dw;
+  rect.height = textureData.dh;
+  let transform = textureData.transform;
+  if (!rectangle.build(rect, points)) return;
+  let { vertices, uvs: uvBuffer, indices } = geometryData;
+  let length = indices.length;
+  let attributeOffset = vertices.length / 2;
   if (transform) {
-    transformVertices(r, transform);
+    transformVertices(points, transform);
   }
-  rectangle.triangulate(r, d, 2, b, f, length);
-  let image = i.image;
+  rectangle.triangulate(points, vertices, 2, attributeOffset, indices, length);
+  let image = textureData.image;
   let uvs = image.uvs;
-  c.push(uvs.x0, uvs.y0, uvs.x1, uvs.y1, uvs.x3, uvs.y3, uvs.x2, uvs.y2);
-  let p = BigPool.get(BatchableGraphics);
-  p.indexOffset = length;
-  p.indexSize = f.length - length;
-  p.attributeOffset = b;
-  p.attributeSize = d.length / 2 - b;
-  p.baseColor = i.style;
-  p.alpha = i.alpha;
-  p.texture = image;
-  p.geometryData = t;
-  e.push(p);
+  uvBuffer.push(uvs.x0, uvs.y0, uvs.x1, uvs.y1, uvs.x3, uvs.y3, uvs.x2, uvs.y2);
+  let batch = BigPool.get(BatchableGraphics);
+  batch.indexOffset = length;
+  batch.indexSize = indices.length - length;
+  batch.attributeOffset = attributeOffset;
+  batch.attributeSize = vertices.length / 2 - attributeOffset;
+  batch.baseColor = textureData.style;
+  batch.alpha = textureData.alpha;
+  batch.texture = image;
+  batch.geometryData = geometryData;
+  batches.push(batch);
 }
-function addShapePathToGeometryData(i, e, t, r, a) {
-  let { vertices: s, uvs: o, indices: d } = a;
-  i.shapePrimitives.forEach(({ shape: c, transform: f, holes: l }) => {
-    let b = [];
-    let _ = shapeBuilders[c.type];
-    if (!_.build(c, b)) return;
-    let length = d.length;
-    let p = s.length / 2;
-    let m = "triangle-list";
-    if (f) {
-      transformVertices(b, f);
+function addShapePathToGeometryData(shapePath, style, isStroke, batches, geometryData) {
+  let { vertices, uvs, indices } = geometryData;
+  shapePath.shapePrimitives.forEach(({ shape, transform, holes }) => {
+    let points = [];
+    let builder = shapeBuilders[shape.type];
+    if (!builder.build(shape, points)) return;
+    let length = indices.length;
+    let attributeOffset = vertices.length / 2;
+    let topology = "triangle-list";
+    if (transform) {
+      transformVertices(points, transform);
     }
-    if (t) {
-      let closePath = c.closePath ?? true;
-      let W = e;
+    if (isStroke) {
+      let closePath = shape.closePath ?? true;
+      let W = style;
       if (W.pixelLine) {
-        buildPixelLine(b, closePath, s, d);
-        m = "line-list";
+        buildPixelLine(points, closePath, vertices, indices);
+        topology = "line-list";
       } else {
-        buildLine(b, W, false, closePath, s, d);
+        buildLine(points, W, false, closePath, vertices, indices);
       }
-    } else if (l) {
+    } else if (holes) {
       let C = [];
-      let W = b.slice();
-      getHoleArrays(l).forEach((k) => {
+      let W = points.slice();
+      getHoleArrays(holes).forEach((holePoints) => {
         C.push(W.length / 2);
-        W.push(...k);
+        W.push(...holePoints);
       });
-      triangulateWithHoles(W, C, s, 2, p, d, length);
-    } else _.triangulate(b, s, 2, p, d, length);
-    let v = o.length / 2;
-    let texture = e.texture;
+      triangulateWithHoles(W, C, vertices, 2, attributeOffset, indices, length);
+    } else builder.triangulate(points, vertices, 2, attributeOffset, indices, length);
+    let uvOffset = uvs.length / 2;
+    let texture = style.texture;
     if (texture !== Texture.WHITE) {
-      let C = generateTextureMatrix(__v_r, e, c, f);
-      buildUvs(s, 2, p, o, v, 2, s.length / 2 - p, C);
-    } else buildSimpleUvs(o, v, 2, s.length / 2 - p);
-    let I = BigPool.get(BatchableGraphics);
-    I.indexOffset = length;
-    I.indexSize = d.length - length;
-    I.attributeOffset = p;
-    I.attributeSize = s.length / 2 - p;
-    I.baseColor = e.color;
-    I.alpha = e.alpha;
-    I.texture = texture;
-    I.geometryData = a;
-    I.topology = m;
-    r.push(I);
+      let C = generateTextureMatrix(__v_r, style, shape, transform);
+      buildUvs(vertices, 2, attributeOffset, uvs, uvOffset, 2, vertices.length / 2 - attributeOffset, C);
+    } else buildSimpleUvs(uvs, uvOffset, 2, vertices.length / 2 - attributeOffset);
+    let batch = BigPool.get(BatchableGraphics);
+    batch.indexOffset = length;
+    batch.indexSize = indices.length - length;
+    batch.attributeOffset = attributeOffset;
+    batch.attributeSize = vertices.length / 2 - attributeOffset;
+    batch.baseColor = style.color;
+    batch.alpha = style.alpha;
+    batch.texture = texture;
+    batch.geometryData = geometryData;
+    batch.topology = topology;
+    batches.push(batch);
   });
 }
-function getHoleArrays(i) {
-  let e = [];
-  for (let t = 0; t < i.length; t++) {
-    let shape = i[t].shape;
-    let a = [];
-    if (shapeBuilders[shape.type].build(shape, a)) {
-      e.push(a);
+function getHoleArrays(holes) {
+  let holeArrays = [];
+  for (let holeIndex = 0; holeIndex < holes.length; holeIndex++) {
+    let shape = holes[holeIndex].shape;
+    let holePoints = [];
+    if (shapeBuilders[shape.type].build(shape, holePoints)) {
+      holeArrays.push(holePoints);
     }
   }
-  return e;
+  return holeArrays;
 }
 var shapeBuilders;
 var __g_r;

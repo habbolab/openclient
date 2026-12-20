@@ -1,6 +1,6 @@
-function sliceByteArray(i, e = 0, t = 0) {
+function sliceByteArray(source, offset = 0, length = 0) {
   let byteArray = new ByteArray();
-  byteArray.writeBytes(i, e, t);
+  byteArray.writeBytes(source, offset, length);
   byteArray.position = 0;
   return byteArray;
 }

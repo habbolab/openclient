@@ -11,7 +11,7 @@ var MeMenuMainView = class MeMenuMainView {
   constructor(config) {
     this._config = config;
   }
-  init(widget, t) {
+  init(widget, windowName) {
     this._icons = new Map([
       ["rooms_icon", ["gohome_white", "gohome_color"]],
       ["dance_icon", ["dance_white", "dance_color"]],
@@ -31,7 +31,7 @@ var MeMenuMainView = class MeMenuMainView {
     this._widget = widget;
     this._perkAllowancesMessageEvent = new PerkAllowancesMessageEvent(this.onPerkAllowances);
     this._widget.handler.container?.connection?.addMessageEvent(this._perkAllowancesMessageEvent);
-    this.createWindow(t);
+    this.createWindow(windowName);
   }
   dispose() {
     if (this._perkAllowancesMessageEvent != null) {
@@ -45,16 +45,16 @@ var MeMenuMainView = class MeMenuMainView {
   get window() {
     return this._window;
   }
-  setIconAssets(e, t, r = null, a = null) {
-    let s = this._icons.get(e);
-    if (s != null) {
-      if (r != null) {
-        s[0] = r;
+  setIconAssets(elementName, t, normalAssetName = null, hoverAssetName = null) {
+    let assetNames = this._icons.get(elementName);
+    if (assetNames != null) {
+      if (normalAssetName != null) {
+        assetNames[0] = normalAssetName;
       }
-      if (a != null) {
-        s[1] = a;
+      if (hoverAssetName != null) {
+        assetNames[1] = hoverAssetName;
       }
-      this.setElementImage(e, r ?? s[0]);
+      this.setElementImage(elementName, normalAssetName ?? assetNames[0]);
     }
   }
   updateUnseenItemCount(e, t) {
@@ -64,21 +64,21 @@ var MeMenuMainView = class MeMenuMainView {
         break;
     }
   }
-  createWindow(e) {
+  createWindow(windowName) {
     if (this._widget == null) return;
-    let t = "memenu_main";
-    let r = false;
+    let assetName = "memenu_main";
+    let isSimple = false;
     if (this._widget.config?.getBoolean("simple.memenu.enabled") ?? false) {
-      t += "_simple";
-      r = true;
+      assetName += "_simple";
+      isSimple = true;
     }
-    let assetByName = this._widget.assets?.getAssetByName(t);
+    let assetByName = this._widget.assets?.getAssetByName(assetName);
     if (assetByName != null) {
       this._window = this._widget.windowManager?.buildFromXML(assetByName.content);
     }
     if (this._window == null) throw new Error("Failed to construct me menu main window from XML!");
-    this._window.name = e;
-    if (!(this._widget.config?.getBoolean("talent.track.enabled") ?? false) && r) {
+    this._window.name = windowName;
+    if (!(this._widget.config?.getBoolean("talent.track.enabled") ?? false) && isSimple) {
       let childByName = this._window.findChildByName("guide");
       let childByName2 = this._window.findChildByName("talents");
       if (childByName != null && childByName2 != null) {
@@ -91,37 +91,42 @@ var MeMenuMainView = class MeMenuMainView {
         this._widget.handler.container?.sessionDataManager?.isPerkAllowed(PerkEnum.USE_GUIDE_TOOL) ?? false,
       );
     }
-    for (let [s, o] of this._icons.entries()) {
-      let d = o[0];
-      let c = 1;
-      switch (s) {
+    for (let [iconName, o] of this._icons.entries()) {
+      let imageAssetName = o[0];
+      let blend = 1;
+      switch (iconName) {
         case "dance_icon":
         case "wave_icon":
           if (this._widget.hasEffectOn) {
-            c = 0.5;
+            blend = 0.5;
           }
           break;
         case "effects_icon":
           if (this._widget.isAvatarDancing) {
-            c = 0.5;
+            blend = 0.5;
           }
           break;
         case "hc_icon":
-          d = `${this.getClubAssetNameBase() ?? ""}${d}`;
+          imageAssetName = `${this.getClubAssetNameBase() ?? ""}${imageAssetName}`;
           if (!this._widget.isHabboClubActive)
             this.setElementText("hc_text", this._widget.localizations?.getLocalization("widget.memenu.hc.join") ?? "");
           else {
-            let f = this._widget.habboClubLevel === HabboClubLevelEnum.VIP ? "widget.memenu.vip" : "widget.memenu.hc";
+            let localizationKey =
+              this._widget.habboClubLevel === HabboClubLevelEnum.VIP ? "widget.memenu.vip" : "widget.memenu.hc";
             if (this._widget.habboClubPeriods > 0) {
-              f += ".long";
+              localizationKey += ".long";
             }
-            this._widget.localizations?.registerParameter(f, "days", String(this._widget.habboClubDays));
-            this._widget.localizations?.registerParameter(f, "months", String(this._widget.habboClubPeriods));
-            this.setElementText("hc_text", this._widget.localizations?.getLocalization(f) ?? "");
+            this._widget.localizations?.registerParameter(localizationKey, "days", String(this._widget.habboClubDays));
+            this._widget.localizations?.registerParameter(
+              localizationKey,
+              "months",
+              String(this._widget.habboClubPeriods),
+            );
+            this.setElementText("hc_text", this._widget.localizations?.getLocalization(localizationKey) ?? "");
           }
           break;
         case "minimail_icon":
-          if (!this._widget.isMinimailEnabled) c = 0.5;
+          if (!this._widget.isMinimailEnabled) blend = 0.5;
           else {
             let unreadMiniMailMessageCount = this._widget.unreadMiniMailMessageCount;
             if (unreadMiniMailMessageCount === -1 || unreadMiniMailMessageCount > 0) {
@@ -130,7 +135,7 @@ var MeMenuMainView = class MeMenuMainView {
           }
           break;
       }
-      this.setElementImage(s, d, c);
+      this.setElementImage(iconName, imageAssetName, blend);
     }
     for (let i = 0; i < this._window.numChildren; i++) {
       let o = this._window.getChildAt(i);
@@ -139,29 +144,29 @@ var MeMenuMainView = class MeMenuMainView {
       o?.addEventListener(WindowMouseEvent.OUT, this.onMouseOverOrOut);
     }
   }
-  updateUnseenCounter(e, t) {
-    let childByName = this._window?.findChildByName(e);
+  updateUnseenCounter(elementName, count) {
+    let childByName = this._window?.findChildByName(elementName);
     if (childByName == null) return;
-    let a = childByName.findChildByName("unseen_counter");
-    if (t === 0) {
-      if (a != null) {
-        childByName.removeChild(a);
+    let counter = childByName.findChildByName("unseen_counter");
+    if (count === 0) {
+      if (counter != null) {
+        childByName.removeChild(counter);
         childByName.invalidate();
       }
       return;
     }
-    if (a == null) {
-      a = this._widget?.windowManager?.createUnseenItemCounter() ?? null;
-      if (a == null) return;
-      a.name = "unseen_counter";
-      childByName.addChild(a);
+    if (counter == null) {
+      counter = this._widget?.windowManager?.createUnseenItemCounter() ?? null;
+      if (counter == null) return;
+      counter.name = "unseen_counter";
+      childByName.addChild(counter);
     }
-    let childByName2 = a.findChildByName(CounterElementEnum.VALUE_ELEMENT_NAME);
+    let childByName2 = counter.findChildByName(CounterElementEnum.VALUE_ELEMENT_NAME);
     if (childByName2 != null) {
-      childByName2.text = t > 0 ? t.toString() : " ";
+      childByName2.text = count > 0 ? count.toString() : " ";
     }
-    a.x = childByName.width - a.width - 5;
-    a.y = 5;
+    counter.x = childByName.width - counter.width - 5;
+    counter.y = 5;
   }
   getClubAssetNameBase() {
     switch (this._widget?.habboClubLevel) {
@@ -174,24 +179,24 @@ var MeMenuMainView = class MeMenuMainView {
         return null;
     }
   }
-  setElementImage(e, t, r = 1) {
-    let childByName = this._window?.findChildByName(e);
-    let o = this._widget?.assets?.getAssetByName(t)?.content?.clone() ?? null;
-    if (childByName == null || o == null) return;
+  setElementImage(elementName, assetName, blend = 1) {
+    let childByName = this._window?.findChildByName(elementName);
+    let image = this._widget?.assets?.getAssetByName(assetName)?.content?.clone() ?? null;
+    if (childByName == null || image == null) return;
     childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 0);
-    let d = Math.floor((childByName.width - o.width) / 2);
-    let c = Math.floor((childByName.height - o.height) / 2);
-    childByName.bitmap.copyPixels(o, o.rect, new FlashPoint(d, c));
-    childByName.blend = r;
+    let x = Math.floor((childByName.width - image.width) / 2);
+    let y = Math.floor((childByName.height - image.height) / 2);
+    childByName.bitmap.copyPixels(image, image.rect, new FlashPoint(x, y));
+    childByName.blend = blend;
   }
-  setElementText(e, t) {
-    let childByName = this._window?.findChildByName(e);
+  setElementText(elementName, text) {
+    let childByName = this._window?.findChildByName(elementName);
     if (childByName != null) {
-      childByName.text = t;
+      childByName.text = text;
     }
   }
-  onButtonClicked = __name((e) => {
-    let name = e.target?.name ?? "";
+  onButtonClicked = __name((event) => {
+    let name = event.target?.name ?? "";
     switch (name) {
       case "dance":
         if (this._widget?.hasEffectOn) return;
@@ -206,11 +211,11 @@ var MeMenuMainView = class MeMenuMainView {
           );
           this._widget.isAvatarDancing = false;
         }
-        let a = AvatarExpressionEnum.WAVE;
+        let expression = AvatarExpressionEnum.WAVE;
         if (name === "blow") {
-          a = AvatarExpressionEnum.BLOW;
+          expression = AvatarExpressionEnum.BLOW;
         }
-        this._widget?.messageListener?.processWidgetMessage(new RoomWidgetAvatarExpressionMessage(a));
+        this._widget?.messageListener?.processWidgetMessage(new RoomWidgetAvatarExpressionMessage(expression));
         this._widget?.hide();
         break;
       }
@@ -288,10 +293,10 @@ var MeMenuMainView = class MeMenuMainView {
   onAlertClicked(unknownICoreWindowUtils1, windowEvent) {
     unknownICoreWindowUtils1.dispose();
   }
-  onMouseOverOrOut = __name((e) => {
-    let name = e.target?.name ?? "";
-    let a = "";
-    let s = e.type === WindowMouseEvent.OVER ? 1 : 0;
+  onMouseOverOrOut = __name((event) => {
+    let name = event.target?.name ?? "";
+    let assetPrefix = "";
+    let stateIndex = event.type === WindowMouseEvent.OVER ? 1 : 0;
     switch (name) {
       case "dance":
       case "wave":
@@ -304,28 +309,28 @@ var MeMenuMainView = class MeMenuMainView {
         if (this._widget?.isAvatarDancing) return;
         break;
       case "hc":
-        a = this.getClubAssetNameBase() ?? "";
+        assetPrefix = this.getClubAssetNameBase() ?? "";
         break;
     }
-    let o = `${name}_icon`;
-    let d = this._icons.get(o);
-    if (d != null) {
-      this.setElementImage(o, `${a}${d[s]}`);
+    let iconName = `${name}_icon`;
+    let assetNames = this._icons.get(iconName);
+    if (assetNames != null) {
+      this.setElementImage(iconName, `${assetPrefix}${assetNames[stateIndex]}`);
     }
   }, "onMouseOverOrOut");
-  onPerkAllowances = __name((e) => {
-    let t = ClassUtils.getParserAs(e, PerkAllowancesMessageParser);
-    if (t != null) {
-      this.setGuideToolVisibility(t.isPerkAllowed(PerkEnum.USE_GUIDE_TOOL));
+  onPerkAllowances = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, PerkAllowancesMessageParser);
+    if (parser != null) {
+      this.setGuideToolVisibility(parser.isPerkAllowed(PerkEnum.USE_GUIDE_TOOL));
     }
   }, "onPerkAllowances");
-  setGuideToolVisibility(e) {
+  setGuideToolVisibility(visible) {
     if (this._window == null || this._widget == null) return;
     let childByName = this._window.findChildByName("guide");
     let childByName2 = this._window.findChildByName("achievements");
     if (childByName != null) {
-      childByName.visible = e;
-      this._window.height = e ? childByName.bottom : (childByName2?.bottom ?? this._window.height);
+      childByName.visible = visible;
+      this._window.height = visible ? childByName.bottom : (childByName2?.bottom ?? this._window.height);
       this._widget.updateSize();
     }
   }

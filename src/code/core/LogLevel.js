@@ -29,8 +29,8 @@ var LogLevel = class LogLevel {
   get key() {
     return this._key;
   }
-  static getLogLevelByKey(e) {
-    switch (e.toUpperCase()) {
+  static getLogLevelByKey(key) {
+    switch (key.toUpperCase()) {
       case LogLevel.OFF.key:
         return LogLevel.OFF;
       case LogLevel.DEBUG.key:

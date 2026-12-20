@@ -4,8 +4,8 @@ var JSONParseError = class extends Error {
   }
   _location;
   _text;
-  constructor(e = "", location = 0, text = "") {
-    super(e);
+  constructor(message = "", location = 0, text = "") {
+    super(message);
     this.name = "JSONParseError";
     this._location = location;
     this._text = text;

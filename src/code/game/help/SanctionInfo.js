@@ -24,73 +24,73 @@ var SanctionInfo = class {
     if (this._window == null) return;
     this._window.center();
     this._window.procedure = this.windowEventHandler;
-    let t = ClassUtils.getParserAs(mySanctionStatusMessageEvent, MySanctionStatusMessageParser);
-    if (t == null) return;
+    let parser = ClassUtils.getParserAs(mySanctionStatusMessageEvent, MySanctionStatusMessageParser);
+    if (parser == null) return;
     let childByName = this._window.findChildByName("main_contents_list");
     let childByName2 = this._window.findChildByName("sanction_info");
     let childByName3 = this._window.findChildByName("divider");
     if (childByName == null || childByName2 == null) return;
-    let o = this.buildSanctionDescriptions(t?.sanctions ?? null);
+    let descriptions = this.buildSanctionDescriptions(parser?.sanctions ?? null);
     childByName.removeListItems();
-    if (o.length === 0) {
-      let d = childByName2.clone();
-      d.text = this.localize("settings.help.sanction_information.description");
-      d.height = d.textHeight + 10;
-      childByName.addListItem(d);
+    if (descriptions.length === 0) {
+      let emptyItem = childByName2.clone();
+      emptyItem.text = this.localize("settings.help.sanction_information.description");
+      emptyItem.height = emptyItem.textHeight + 10;
+      childByName.addListItem(emptyItem);
     } else
-      for (let i = 0; i < o.length; i += 1) {
-        let c = childByName2.clone();
-        let f = o[i];
+      for (let i = 0; i < descriptions.length; i += 1) {
+        let listItem = childByName2.clone();
+        let description = descriptions[i];
         if (i > 0) {
-          f = `
-${f}
+          description = `
+${description}
 `;
         }
-        if (i < o.length - 1) {
-          f += `
+        if (i < descriptions.length - 1) {
+          description += `
 `;
         }
-        c.text = f;
-        c.height = c.textHeight + 10;
-        childByName.addListItem(c);
-        if (i < o.length - 1 && childByName3 != null) {
+        listItem.text = description;
+        listItem.height = listItem.textHeight + 10;
+        childByName.addListItem(listItem);
+        if (i < descriptions.length - 1 && childByName3 != null) {
           childByName.addListItem(childByName3.clone());
         }
       }
     childByName.arrangeListItems();
   }
-  buildSanctionDescriptions(e) {
-    let t = [];
-    if (e == null || e.length === 0) return t;
-    for (let r of e) {
-      let sanctionDescription = r?.sanctionDescription ?? "";
+  buildSanctionDescriptions(sanctions) {
+    let descriptions = [];
+    if (sanctions == null || sanctions.length === 0) return descriptions;
+    for (let sanction of sanctions) {
+      let sanctionDescription = sanction?.sanctionDescription ?? "";
       if (StringUtil.isEmpty(sanctionDescription)) continue;
-      let s = [sanctionDescription];
-      if (r.isGradualSanction) {
-        this.appendGradualSanctionDetails(s, r);
+      let lines = [sanctionDescription];
+      if (sanction.isGradualSanction) {
+        this.appendGradualSanctionDetails(lines, sanction);
       }
-      t.push(
-        s.join(`
+      descriptions.push(
+        lines.join(`
 `),
       );
     }
-    return t;
+    return descriptions;
   }
-  appendGradualSanctionDetails(e, sanctionDTO) {
-    let r = sanctionDTO.probationHoursLeft > 0;
+  appendGradualSanctionDetails(lines, sanctionDTO) {
+    let onProbation = sanctionDTO.probationHoursLeft > 0;
     let name = sanctionDTO.nextSanction?.name ?? "";
-    if (!(!r && StringUtil.isEmpty(name))) {
-      e.push("");
-      e.push(this.localize("help.sanction.probation.reminder"));
-      if (r) {
-        e.push(
+    if (!(!onProbation && StringUtil.isEmpty(name))) {
+      lines.push("");
+      lines.push(this.localize("help.sanction.probation.reminder"));
+      if (onProbation) {
+        lines.push(
           `${this.localize("help.sanction.probation.days.left")} ${Math.ceil(sanctionDTO.probationHoursLeft / 24)}`,
         );
       }
       if (!StringUtil.isEmpty(name)) {
-        e.push("");
-        e.push(this.getNextSanctionDescription(sanctionDTO.nextSanction));
-        e.push("");
+        lines.push("");
+        lines.push(this.getNextSanctionDescription(sanctionDTO.nextSanction));
+        lines.push("");
       }
     }
   }
@@ -123,12 +123,12 @@ ${f}
             ) ?? "");
     }
   }
-  localize(e, t) {
-    return this._habboHelp?.localization?.getLocalization(e, t ?? e) ?? t ?? e;
+  localize(key, defaultValue) {
+    return this._habboHelp?.localization?.getLocalization(key, defaultValue ?? key) ?? defaultValue ?? key;
   }
-  windowEventHandler = __name((e, t) => {
-    if (!(this._disposed || this._window == null || e.type !== WindowMouseEvent.CLICK || t == null))
-      switch (t.name) {
+  windowEventHandler = __name((event, target) => {
+    if (!(this._disposed || this._window == null || event.type !== WindowMouseEvent.CLICK || target == null))
+      switch (target.name) {
         case "faq_link":
           this._habboHelp?.openCfhFaq();
           break;

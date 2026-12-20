@@ -10,18 +10,18 @@ var ScrollListPreset = class ScrollListPreset extends WiredUIPreset {
   _scrollParams;
   _rfe78b61691549d = null;
   _ignoreListeners = false;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, presetWiredStyle) {
+    super(roomEvents, presetManager, presetWiredStyle);
   }
-  setupPreset(e, scrollParams, center = false) {
+  setupPreset(elements, scrollParams, center = false) {
     this._container = this._presetManager.createLayout("vertical_scroll_list_view");
     this._center = center;
     this._scrollParams = scrollParams;
     this._container.spacing = this._presetWiredStyle.genericVerticalSpacing;
     this._elements = [];
-    for (let a of e) {
-      this._elements.push(a);
-      this._container.addListItem(a.window);
+    for (let element of elements) {
+      this._elements.push(element);
+      this._container.addListItem(element.window);
     }
     this._container.limits.minHeight = scrollParams.minHeight;
     this._container.limits.maxHeight = scrollParams.maxHeight;
@@ -33,36 +33,36 @@ var ScrollListPreset = class ScrollListPreset extends WiredUIPreset {
   get window() {
     return this._container;
   }
-  set spacing(e) {
-    this._container.spacing = e;
+  set spacing(spacing) {
+    this._container.spacing = spacing;
   }
   get spacing() {
     return this._container.spacing;
   }
-  resizeChildrenToWidth(e) {
-    let t = 0;
-    t += this._container.spacing * (this._elements.length - 1);
+  resizeChildrenToWidth(width) {
+    let totalHeight = 0;
+    totalHeight += this._container.spacing * (this._elements.length - 1);
     for (let r of this._elements) {
-      r.resizeToWidth(e);
-      t += r.window.height;
+      r.resizeToWidth(width);
+      totalHeight += r.window.height;
     }
-    if (this._center) for (let r of this._elements) r.window.x = Math.trunc(e / 2) - Math.trunc(r.window.width / 2);
+    if (this._center) for (let r of this._elements) r.window.x = Math.trunc(width / 2) - Math.trunc(r.window.width / 2);
   }
-  resizeToWidth(e) {
+  resizeToWidth(width) {
     this._ignoreListeners = true;
-    super.resizeToWidth(e);
-    let t = e;
-    let r = e;
+    super.resizeToWidth(width);
+    let childrenWidth = width;
+    let containerWidth = width;
     if (!this._scrollParams.alwaysShowScrollbar) {
-      this.resizeChildrenToWidth(t);
+      this.resizeChildrenToWidth(childrenWidth);
       this.fixHeight();
     }
     if (this._container.isScrollBarVisible) {
-      t = e - ScrollListPreset.SCROLLBAR_WIDTH - ScrollListPreset.SCROLLBAR_MARGIN;
-      this.resizeChildrenToWidth(t);
-      r = e - ScrollListPreset.SCROLLBAR_MARGIN;
+      childrenWidth = width - ScrollListPreset.SCROLLBAR_WIDTH - ScrollListPreset.SCROLLBAR_MARGIN;
+      this.resizeChildrenToWidth(childrenWidth);
+      containerWidth = width - ScrollListPreset.SCROLLBAR_MARGIN;
     }
-    this._container.width = r;
+    this._container.width = containerWidth;
     this.fixHeight();
     this._ignoreListeners = false;
   }
@@ -80,9 +80,9 @@ var ScrollListPreset = class ScrollListPreset extends WiredUIPreset {
       }, 0);
     }
   }, "onScrollableWindowResized");
-  set backgroundColor(e) {
+  set backgroundColor(color) {
     this._container.background = true;
-    this._container.color = 4278190080 | e;
+    this._container.color = 4278190080 | color;
   }
   get childPresets() {
     return this._elements.slice();

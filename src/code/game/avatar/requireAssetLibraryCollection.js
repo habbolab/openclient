@@ -1,6 +1,6 @@
-function requireAssetLibraryCollection(i) {
-  if (!(i.assets instanceof AssetLibraryCollection))
+function requireAssetLibraryCollection(context) {
+  if (!(context.assets instanceof AssetLibraryCollection))
     throw new Error("AvatarRenderManager requires an AssetLibraryCollection context");
-  return i.assets;
+  return context.assets;
 }
 __name(requireAssetLibraryCollection, "requireAssetLibraryCollection");

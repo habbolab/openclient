@@ -1,5 +1,5 @@
 var textEncoder = new TextEncoder();
-function encode(i) {
-  return textEncoder.encode(i);
+function encode(text) {
+  return textEncoder.encode(text);
 }
 __name(encode, "encode");

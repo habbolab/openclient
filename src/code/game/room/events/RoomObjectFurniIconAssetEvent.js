@@ -1,6 +1,6 @@
 var RoomObjectFurniIconAssetEvent = class extends RoomObjectEvent {
-  constructor(t, roomObject, wallItem, typeId, extra, d = false, c = false) {
-    super(t, roomObject, d, c);
+  constructor(type, roomObject, wallItem, typeId, extra, bubbles = false, cancelable = false) {
+    super(type, roomObject, bubbles, cancelable);
     this._wallItem = wallItem;
     this._typeId = typeId;
     this._extra = extra;

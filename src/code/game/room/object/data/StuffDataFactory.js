@@ -2,38 +2,38 @@ var StuffDataFactory = class {
   static {
     __name(this, "StuffDataFactory");
   }
-  static getStuffDataWrapperForType(e) {
-    let t = e & 255;
-    let r = null;
-    switch (t) {
+  static getStuffDataWrapperForType(typeAndFlags) {
+    let formatKey = typeAndFlags & 255;
+    let stuffData = null;
+    switch (formatKey) {
       case LegacyStuffData.FORMAT_KEY:
-        r = new LegacyStuffData();
+        stuffData = new LegacyStuffData();
         break;
       case MapStuffData.FORMAT_KEY:
-        r = new MapStuffData();
+        stuffData = new MapStuffData();
         break;
       case StringArrayStuffData.FORMAT_KEY:
-        r = new StringArrayStuffData();
+        stuffData = new StringArrayStuffData();
         break;
       case VoteResultStuffData.FORMAT_KEY:
-        r = new VoteResultStuffData();
+        stuffData = new VoteResultStuffData();
         break;
       case StuffDataType.EMPTY_TYPE_KEY:
-        r = new EmptyStuffData();
+        stuffData = new EmptyStuffData();
         break;
       case StuffDataType.INT_ARRAY_TYPE_KEY:
-        r = new IntArrayStuffData();
+        stuffData = new IntArrayStuffData();
         break;
       case StuffDataType.HIGHSCORE_TYPE_KEY:
-        r = new HighScoreStuffData();
+        stuffData = new HighScoreStuffData();
         break;
       case StuffDataType.CRACKABLE_TYPE_KEY:
-        r = new CrackableStuffData();
+        stuffData = new CrackableStuffData();
         break;
     }
-    if (r != null) {
-      r.flags = e & 65280;
+    if (stuffData != null) {
+      stuffData.flags = typeAndFlags & 65280;
     }
-    return r;
+    return stuffData;
   }
 };

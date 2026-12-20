@@ -1,6 +1,6 @@
 var gameIncomingMessagesDefineProperty = Object.defineProperty;
 var gameIncomingMessagesSetName = __name(
-  (i, value) => gameIncomingMessagesDefineProperty(i, "name", { value, configurable: true }),
+  (target, value) => gameIncomingMessagesDefineProperty(target, "name", { value, configurable: true }),
   "__name",
 );
 var GameIncomingMessages = class {
@@ -25,7 +25,7 @@ var GameIncomingMessages = class {
   get disposed() {
     return this._previewerDisposed;
   }
-  onHotelClosed = gameIncomingMessagesSetName((e) => {
+  onHotelClosed = gameIncomingMessagesSetName((event) => {
     if (this._gameManager != null) {
       this._gameManager.hotelClosed = true;
     }

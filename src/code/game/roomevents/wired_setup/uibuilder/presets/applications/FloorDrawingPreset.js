@@ -28,8 +28,8 @@ var FloorDrawingPreset = class FloorDrawingPreset extends WiredUIPreset {
   _rootTile = new FlashPoint(0, 0);
   _floor = null;
   FLOOR_EDITOR_BORDERS;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, presetWiredStyle) {
+    super(roomEvents, presetManager, presetWiredStyle);
   }
   setupPreset(onRootTileChanged) {
     this._onRootTileChanged = onRootTileChanged;
@@ -37,7 +37,9 @@ var FloorDrawingPreset = class FloorDrawingPreset extends WiredUIPreset {
     this._bitmapViewPreset.bitmapWindow.procedure = this.editorWindowProcedure;
     this._tileImageBase = this.getEditorBitmap("floor_editor_tile_base_png");
     this._tileImageEntry = this.getEditorBitmap("floor_editor_tile_entry_png");
-    this.FLOOR_EDITOR_BORDERS = FloorDrawingPreset.BORDER_ASSET_NAMES.map((t) => this.getEditorBitmap(t));
+    this.FLOOR_EDITOR_BORDERS = FloorDrawingPreset.BORDER_ASSET_NAMES.map((assetName) =>
+      this.getEditorBitmap(assetName),
+    );
     this._tileTaken = this._tileImageBase.clone();
     this._tileTaken.colorTransform(
       this._tileImageBase.rect,
@@ -61,140 +63,148 @@ var FloorDrawingPreset = class FloorDrawingPreset extends WiredUIPreset {
     this._floor = floor;
     this.updateView();
   }
-  setRootTile(e, t) {
-    this._rootTile.x = Math.trunc(e);
-    this._rootTile.y = Math.trunc(t);
+  setRootTile(x, y) {
+    this._rootTile.x = Math.trunc(x);
+    this._rootTile.y = Math.trunc(y);
     this.updateView();
   }
   setMode(drawMode) {
     this._drawMode = drawMode;
   }
-  editorWindowProcedure = __name((e, t) => {
+  editorWindowProcedure = __name((event, t) => {
     if (
       this.bitmapWindow == null ||
       this._floor == null ||
-      (e.type !== WindowMouseEvent.UP &&
-        e.type !== WindowMouseEvent.UP_OUTSIDE &&
-        e.type !== WindowMouseEvent.DOWN &&
-        !(this._drawing && e.type === WindowMouseEvent.MOVE))
+      (event.type !== WindowMouseEvent.UP &&
+        event.type !== WindowMouseEvent.UP_OUTSIDE &&
+        event.type !== WindowMouseEvent.DOWN &&
+        !(this._drawing && event.type === WindowMouseEvent.MOVE))
     )
       return;
-    let r = e;
+    let mouseEvent = event;
     let bitmap = this.bitmapWindow.bitmap;
     if (bitmap == null) return;
-    let s = false;
-    let o = Math.trunc(this.bitmapWindow.width / 2);
-    let d = Math.trunc(this.bitmapWindow.height / 2 - bitmap.height / 2);
-    let c = FloorDrawingPreset.transformFromScreenSpace(r.localX - o, r.localY - d);
-    if (e.type === WindowMouseEvent.UP || e.type === WindowMouseEvent.UP_OUTSIDE) {
+    let changed = false;
+    let centerX = Math.trunc(this.bitmapWindow.width / 2);
+    let offsetY = Math.trunc(this.bitmapWindow.height / 2 - bitmap.height / 2);
+    let tile = FloorDrawingPreset.transformFromScreenSpace(mouseEvent.localX - centerX, mouseEvent.localY - offsetY);
+    if (event.type === WindowMouseEvent.UP || event.type === WindowMouseEvent.UP_OUTSIDE) {
       this._drawing = false;
       if (this._isRectSelect) {
         this._isRectSelect = false;
         this._floor.submitTemporaryCache();
       }
     }
-    if (e.type === WindowMouseEvent.DOWN) {
+    if (event.type === WindowMouseEvent.DOWN) {
       this._drawing = true;
       this._lastDrawAddress = new FlashPoint(-1e3, -1e3);
-      if (r.shiftKey) {
+      if (mouseEvent.shiftKey) {
         this._isRectSelect = true;
-        this._selectionStartPoint = c;
+        this._selectionStartPoint = tile;
         this._floor.initTemporaryCache();
       }
-      this.applyDraw(c.x, c.y);
-      s = true;
+      this.applyDraw(tile.x, tile.y);
+      changed = true;
       this.updateView();
-      this._lastDrawAddress = c;
+      this._lastDrawAddress = tile;
     }
-    if (this._drawing && e.type === WindowMouseEvent.MOVE) {
+    if (this._drawing && event.type === WindowMouseEvent.MOVE) {
       if (this._isRectSelect && this._drawMode !== "set_root_tile") {
-        let f = Math.min(this._selectionStartPoint.x, c.x);
-        let l = Math.max(this._selectionStartPoint.x, c.x);
-        let b = Math.min(this._selectionStartPoint.y, c.y);
-        let _ = Math.max(this._selectionStartPoint.y, c.y);
+        let f = Math.min(this._selectionStartPoint.x, tile.x);
+        let maxX = Math.max(this._selectionStartPoint.x, tile.x);
+        let minY = Math.min(this._selectionStartPoint.y, tile.y);
+        let maxY = Math.max(this._selectionStartPoint.y, tile.y);
         this._floor.clearTemporaryCache();
-        for (let i = f; i <= l; i += 1)
-          for (let j = b; j <= _; j += 1) {
+        for (let i = f; i <= maxX; i += 1)
+          for (let j = minY; j <= maxY; j += 1) {
             this.applyDraw(i, j);
-            s = true;
+            changed = true;
           }
         this.updateView();
-      } else if (this._lastDrawAddress.x !== c.x || this._lastDrawAddress.y !== c.y) {
-        this.applyDraw(c.x, c.y);
-        s = true;
-        let f = this.interpolateBetweenLastPointAndDrawPoint(c);
+      } else if (this._lastDrawAddress.x !== tile.x || this._lastDrawAddress.y !== tile.y) {
+        this.applyDraw(tile.x, tile.y);
+        changed = true;
+        let f = this.interpolateBetweenLastPointAndDrawPoint(tile);
         if (Math.abs(f.x) > 0 || Math.abs(f.y) > 0) {
           this.updateView();
         }
       }
-      this._lastDrawAddress = c;
+      this._lastDrawAddress = tile;
     }
-    if (s) {
+    if (changed) {
       this._floor.occupationHasChanged();
     }
   }, "editorWindowProcedure");
-  static transformFromScreenSpace(e, t) {
-    let r = Math.trunc(e);
-    let a = Math.trunc(t);
-    let s = r / 16;
-    let o = a / 8;
-    let d = Math.trunc(o + s - 1);
-    let c = Math.trunc(o - s - 1);
-    return new FlashPoint(d, c);
+  static transformFromScreenSpace(screenX, screenY) {
+    let x = Math.trunc(screenX);
+    let y = Math.trunc(screenY);
+    let xScaled = x / 16;
+    let yScaled = y / 8;
+    let tileX = Math.trunc(yScaled + xScaled - 1);
+    let tileY = Math.trunc(yScaled - xScaled - 1);
+    return new FlashPoint(tileX, tileY);
   }
-  interpolateBetweenLastPointAndDrawPoint(e) {
+  interpolateBetweenLastPointAndDrawPoint(drawPoint) {
     if (this._lastDrawAddress.x === -1e3 && this._lastDrawAddress.y === -1e3) {
-      this._lastDrawAddress.x = e.x;
-      this._lastDrawAddress.y = e.y;
+      this._lastDrawAddress.x = drawPoint.x;
+      this._lastDrawAddress.y = drawPoint.y;
     }
-    let t = e.x - this._lastDrawAddress.x;
-    let r = e.y - this._lastDrawAddress.y;
-    for (let a of GridLineInterpolation.interpolationPoints(this._lastDrawAddress.x, this._lastDrawAddress.y, e.x, e.y))
-      if (!((this._lastDrawAddress.x === a.x && this._lastDrawAddress.y === a.y) || (e.x === a.x && e.y === a.y))) {
-        this.applyDraw(a.x, a.y);
+    let deltaX = drawPoint.x - this._lastDrawAddress.x;
+    let deltaY = drawPoint.y - this._lastDrawAddress.y;
+    for (let point of GridLineInterpolation.interpolationPoints(
+      this._lastDrawAddress.x,
+      this._lastDrawAddress.y,
+      drawPoint.x,
+      drawPoint.y,
+    ))
+      if (!(
+        (this._lastDrawAddress.x === point.x && this._lastDrawAddress.y === point.y) ||
+        (drawPoint.x === point.x && drawPoint.y === point.y)
+      )) {
+        this.applyDraw(point.x, point.y);
       }
-    return { x: t, y: r };
+    return { x: deltaX, y: deltaY };
   }
-  applyDraw(e, t) {
-    let r = Math.trunc(e);
-    let a = Math.trunc(t);
-    if (!this.allowDraw(r, a)) return false;
+  applyDraw(x, y) {
+    let tileX = Math.trunc(x);
+    let tileY = Math.trunc(y);
+    if (!this.allowDraw(tileX, tileY)) return false;
     let floor = this._floor;
-    let o = NeighborhoodFloor.RADIUS - floor.visualizingRadius;
+    let offset = NeighborhoodFloor.RADIUS - floor.visualizingRadius;
     switch (this._drawMode) {
       case "add_tile":
-        floor.setOccupied(r + o, a + o, true);
+        floor.setOccupied(tileX + offset, tileY + offset, true);
         break;
       case "remove_tile":
-        floor.setOccupied(r + o, a + o, false);
+        floor.setOccupied(tileX + offset, tileY + offset, false);
         break;
       case "set_root_tile":
-        this.setRootTileInternal(r - floor.visualizingRadius, a - floor.visualizingRadius);
+        this.setRootTileInternal(tileX - floor.visualizingRadius, tileY - floor.visualizingRadius);
         this._onRootTileChanged?.(this._rootTile.x, this._rootTile.y);
         break;
     }
     return true;
   }
-  setRootTileInternal(e, t) {
-    this._rootTile.x = Math.trunc(e);
-    this._rootTile.y = Math.trunc(t);
+  setRootTileInternal(x, y) {
+    this._rootTile.x = Math.trunc(x);
+    this._rootTile.y = Math.trunc(y);
   }
-  allowDraw(e, t) {
+  allowDraw(x, y) {
     let floor = this._floor;
-    let a = Math.trunc(e);
-    let s = Math.trunc(t);
-    return a >= 0 && s >= 0 && a < floor.visualizingDimension && s < floor.visualizingDimension;
+    let tileX = Math.trunc(x);
+    let tileY = Math.trunc(y);
+    return tileX >= 0 && tileY >= 0 && tileX < floor.visualizingDimension && tileY < floor.visualizingDimension;
   }
   updateView() {
     if (this.bitmapWindow == null || this._floor == null) return;
     let floor = this._floor;
-    let t = [];
-    let r = NeighborhoodFloor.RADIUS - floor.visualizingRadius;
+    let entries = [];
+    let offset = NeighborhoodFloor.RADIUS - floor.visualizingRadius;
     for (let i = 0; i < floor.visualizingDimension; i += 1)
       for (let j = 0; j < floor.visualizingDimension; j += 1)
-        t.push({
+        entries.push({
           point: FloorDrawingPreset.transformToScreenSpace(j, i),
-          image: floor.isOccupied(j + r, i + r) ? this._tileTaken : this._tileUntaken,
+          image: floor.isOccupied(j + offset, i + offset) ? this._tileTaken : this._tileUntaken,
         });
     if (
       this._rootTile.x >= -floor.visualizingRadius &&
@@ -202,7 +212,7 @@ var FloorDrawingPreset = class FloorDrawingPreset extends WiredUIPreset {
       this._rootTile.y >= -floor.visualizingRadius &&
       this._rootTile.y <= floor.visualizingRadius
     ) {
-      t.push({
+      entries.push({
         point: FloorDrawingPreset.transformToScreenSpace(
           this._rootTile.x + floor.visualizingRadius,
           this._rootTile.y + floor.visualizingRadius,
@@ -211,55 +221,55 @@ var FloorDrawingPreset = class FloorDrawingPreset extends WiredUIPreset {
       });
     }
     for (let i = 0; i < floor.visualizingDimension; i += 1) {
-      t.push({ point: FloorDrawingPreset.transformToScreenSpace(i, -1), image: this.FLOOR_EDITOR_BORDERS[0] });
-      t.push({
+      entries.push({ point: FloorDrawingPreset.transformToScreenSpace(i, -1), image: this.FLOOR_EDITOR_BORDERS[0] });
+      entries.push({
         point: FloorDrawingPreset.transformToScreenSpace(i, floor.visualizingDimension),
         image: this.FLOOR_EDITOR_BORDERS[4],
       });
     }
     for (let i = 0; i < floor.visualizingDimension; i += 1) {
-      t.push({ point: FloorDrawingPreset.transformToScreenSpace(-1, i), image: this.FLOOR_EDITOR_BORDERS[6] });
-      t.push({
+      entries.push({ point: FloorDrawingPreset.transformToScreenSpace(-1, i), image: this.FLOOR_EDITOR_BORDERS[6] });
+      entries.push({
         point: FloorDrawingPreset.transformToScreenSpace(floor.visualizingDimension, i),
         image: this.FLOOR_EDITOR_BORDERS[2],
       });
     }
-    t.push({ point: FloorDrawingPreset.transformToScreenSpace(-1, -1), image: this.FLOOR_EDITOR_BORDERS[7] });
-    t.push({
+    entries.push({ point: FloorDrawingPreset.transformToScreenSpace(-1, -1), image: this.FLOOR_EDITOR_BORDERS[7] });
+    entries.push({
       point: FloorDrawingPreset.transformToScreenSpace(floor.visualizingDimension, -1),
       image: this.FLOOR_EDITOR_BORDERS[1],
     });
-    t.push({
+    entries.push({
       point: FloorDrawingPreset.transformToScreenSpace(floor.visualizingDimension, floor.visualizingDimension),
       image: this.FLOOR_EDITOR_BORDERS[3],
     });
-    t.push({
+    entries.push({
       point: FloorDrawingPreset.transformToScreenSpace(-1, floor.visualizingDimension),
       image: this.FLOOR_EDITOR_BORDERS[5],
     });
-    let a = Number.MAX_SAFE_INTEGER;
-    let s = Number.MAX_SAFE_INTEGER;
-    let o = Number.MIN_SAFE_INTEGER;
-    let d = Number.MIN_SAFE_INTEGER;
-    for (let l of t) {
-      a = Math.min(a, l.point.x);
-      s = Math.min(s, l.point.y);
-      o = Math.max(o, l.point.x + l.image.rect.width);
-      d = Math.max(d, l.point.y + l.image.rect.height);
+    let minX = Number.MAX_SAFE_INTEGER;
+    let minY = Number.MAX_SAFE_INTEGER;
+    let maxX = Number.MIN_SAFE_INTEGER;
+    let maxY = Number.MIN_SAFE_INTEGER;
+    for (let l of entries) {
+      minX = Math.min(minX, l.point.x);
+      minY = Math.min(minY, l.point.y);
+      maxX = Math.max(maxX, l.point.x + l.image.rect.width);
+      maxY = Math.max(maxY, l.point.y + l.image.rect.height);
     }
-    let bitmapData = new BitmapData(o - a, d - s, false, this._presetWiredStyle.advancedBackgroundColor);
-    let flashPoint = new FlashPoint(-a, -s);
-    for (let l of t) bitmapData.copyPixels(l.image, l.image.rect, l.point.add(flashPoint));
+    let bitmapData = new BitmapData(maxX - minX, maxY - minY, false, this._presetWiredStyle.advancedBackgroundColor);
+    let flashPoint = new FlashPoint(-minX, -minY);
+    for (let l of entries) bitmapData.copyPixels(l.image, l.image.rect, l.point.add(flashPoint));
     this.bitmapWindow.bitmap = bitmapData;
     this._bitmapViewPreset.setBitmapSize(bitmapData.width, bitmapData.height);
     this.resize();
   }
-  static transformToScreenSpace(e, t) {
-    return new FlashPoint(8 * (e - t + 1), 4 * (e + t + 1));
+  static transformToScreenSpace(x, y) {
+    return new FlashPoint(8 * (x - y + 1), 4 * (x + y + 1));
   }
-  getEditorBitmap(e) {
-    let content = this._roomEvents.assets.getAssetByName(e)?.content;
-    if (content == null) throw new Error(`Missing floor editor bitmap asset: ${e}`);
+  getEditorBitmap(assetName) {
+    let content = this._roomEvents.assets.getAssetByName(assetName)?.content;
+    if (content == null) throw new Error(`Missing floor editor bitmap asset: ${assetName}`);
     return content.clone();
   }
   get bitmapWindow() {
@@ -268,9 +278,9 @@ var FloorDrawingPreset = class FloorDrawingPreset extends WiredUIPreset {
   get window() {
     return this._bitmapViewPreset.window;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._bitmapViewPreset.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._bitmapViewPreset.resizeToWidth(width);
   }
   hasStaticWidth() {
     return this._bitmapViewPreset.hasStaticWidth();

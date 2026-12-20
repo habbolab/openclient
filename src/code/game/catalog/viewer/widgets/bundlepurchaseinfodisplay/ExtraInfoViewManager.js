@@ -19,51 +19,51 @@ var ExtraInfoViewManager = class ExtraInfoViewManager {
   dispose() {
     if (!this._disposed) {
       this._catalog.removeUpdateReceiver(this);
-      for (let e of this._items.values()) e.dispose();
+      for (let item of this._items.values()) item.dispose();
       this._items.clear();
       this._disposed = true;
     }
   }
   clear() {
     for (; (this._widget.window?.numChildren ?? 0) > 0;) this._widget.window?.removeChildAt(0);
-    for (let e of this._items.values()) e.dispose();
+    for (let item of this._items.values()) item.dispose();
     this._items.clear();
     this.render();
   }
   addItem(extraInfoItemData) {
-    let t = this._nextItemId++;
-    let r = null;
+    let itemId = this._nextItemId++;
+    let item = null;
     switch (extraInfoItemData.type) {
       case ExtraInfoItemData.TYPE_PROMO:
-        r = new ExtraInfoPromoItem(this._widget, t, extraInfoItemData, this._catalog);
+        item = new ExtraInfoPromoItem(this._widget, itemId, extraInfoItemData, this._catalog);
         break;
       case ExtraInfoItemData.TYPE_BUNDLES_INFO_SCREEN:
-        r = new ExtraInfoBundlesInfoItem(this._widget, t, extraInfoItemData, this._catalog);
+        item = new ExtraInfoBundlesInfoItem(this._widget, itemId, extraInfoItemData, this._catalog);
         break;
       case ExtraInfoItemData.TYPE_DISCOUNT_VALUE:
-        r = new ExtraInfoDiscountValueItem(t, extraInfoItemData, this._catalog);
+        item = new ExtraInfoDiscountValueItem(itemId, extraInfoItemData, this._catalog);
         break;
       case ExtraInfoItemData.TYPE_BONUS_BADGE:
-        r = new ExtraInfoBonusBadgeItem(t, extraInfoItemData, this._catalog);
+        item = new ExtraInfoBonusBadgeItem(itemId, extraInfoItemData, this._catalog);
         break;
       case ExtraInfoItemData.TYPE_BONUS_ACHIEVEMENT:
-        r = new ExtraInfoBonusAchievementItem(t, extraInfoItemData, this._catalog);
+        item = new ExtraInfoBonusAchievementItem(itemId, extraInfoItemData, this._catalog);
         break;
     }
-    if (r == null) return -1;
-    r.creationSeconds = this._elapsedSeconds;
-    this._items.set(t, r);
-    let renderedWindow = r.getRenderedWindow();
+    if (item == null) return -1;
+    item.creationSeconds = this._elapsedSeconds;
+    this._items.set(itemId, item);
+    let renderedWindow = item.getRenderedWindow();
     if (renderedWindow != null && this._widget.window != null) {
       renderedWindow.width = this._widget.window.width;
       this._widget.window.addChild(renderedWindow);
       this.sortWindows();
     }
     this.render();
-    return r.id;
+    return item.id;
   }
-  removeItem(e) {
-    let item = this.getItem(e);
+  removeItem(itemId) {
+    let item = this.getItem(itemId);
     if (item != null) {
       item.removalSeconds = this._elapsedSeconds;
       if (item.alignment === ExtraInfoListItem.ALIGN_OVERLAY) {
@@ -72,58 +72,64 @@ var ExtraInfoViewManager = class ExtraInfoViewManager {
       this.render();
     }
   }
-  getItem(e) {
-    return this._items.get(e) ?? null;
+  getItem(itemId) {
+    return this._items.get(itemId) ?? null;
   }
-  update(e) {
-    this._elapsedSeconds += e / 1e3;
+  update(deltaMs) {
+    this._elapsedSeconds += deltaMs / 1e3;
     this.render();
   }
-  reallyRemoveItem(e) {
-    let renderedWindow = this.getItem(e)?.getRenderedWindow();
+  reallyRemoveItem(itemId) {
+    let renderedWindow = this.getItem(itemId)?.getRenderedWindow();
     if (renderedWindow != null) {
       this._widget.window?.removeChild(renderedWindow);
     }
-    this._items.delete(e);
+    this._items.delete(itemId);
   }
-  calculateBounce(e, t = false) {
-    return t
+  calculateBounce(startSeconds, reverse = false) {
+    return reverse
       ? 1 -
-          Math.abs(Math.cos(((this._elapsedSeconds - e) / ExtraInfoViewManager.SLIDE_ANIMATION_LENGTH) * (Math.PI / 2)))
+          Math.abs(
+            Math.cos(
+              ((this._elapsedSeconds - startSeconds) / ExtraInfoViewManager.SLIDE_ANIMATION_LENGTH) * (Math.PI / 2),
+            ),
+          )
       : 1 -
           Math.abs(
-            Math.sin(((this._elapsedSeconds - e) / ExtraInfoViewManager.SLIDE_ANIMATION_LENGTH) * (Math.PI / 2)),
+            Math.sin(
+              ((this._elapsedSeconds - startSeconds) / ExtraInfoViewManager.SLIDE_ANIMATION_LENGTH) * (Math.PI / 2),
+            ),
           );
   }
   render() {
-    let e = 0;
-    let t = this._widget.window?.height ?? 0;
-    for (let r of this._items.values()) {
-      let renderedWindow = r.getRenderedWindow();
+    let topOffset = 0;
+    let bottomOffset = this._widget.window?.height ?? 0;
+    for (let item of this._items.values()) {
+      let renderedWindow = item.getRenderedWindow();
       if (renderedWindow == null) continue;
-      let s = 0;
-      if (this._elapsedSeconds - ExtraInfoViewManager.SLIDE_ANIMATION_LENGTH <= r.creationSeconds) {
-        s = this.calculateBounce(r.creationSeconds);
+      let bounce = 0;
+      if (this._elapsedSeconds - ExtraInfoViewManager.SLIDE_ANIMATION_LENGTH <= item.creationSeconds) {
+        bounce = this.calculateBounce(item.creationSeconds);
       }
       if (
-        r.isItemRemoved &&
-        ((s = this.calculateBounce(r.removalSeconds, true)),
-        this._elapsedSeconds > r.removalSeconds + ExtraInfoViewManager.SLIDE_ANIMATION_LENGTH)
+        item.isItemRemoved &&
+        ((bounce = this.calculateBounce(item.removalSeconds, true)),
+        this._elapsedSeconds > item.removalSeconds + ExtraInfoViewManager.SLIDE_ANIMATION_LENGTH)
       ) {
-        this.reallyRemoveItem(r.id);
+        this.reallyRemoveItem(item.id);
         break;
       }
-      if (r.alignment === ExtraInfoListItem.ALIGN_TOP) {
-        renderedWindow.y = e;
-        renderedWindow.y -= s * Math.min(renderedWindow.height, ExtraInfoViewManager.MAX_ANIM_Y_OFFSET);
-        e += renderedWindow.height;
+      if (item.alignment === ExtraInfoListItem.ALIGN_TOP) {
+        renderedWindow.y = topOffset;
+        renderedWindow.y -= bounce * Math.min(renderedWindow.height, ExtraInfoViewManager.MAX_ANIM_Y_OFFSET);
+        topOffset += renderedWindow.height;
       } else {
-        if (r.alignment === ExtraInfoListItem.ALIGN_BOTTOM) {
-          renderedWindow.y = t - renderedWindow.height;
-          renderedWindow.y += s * Math.min(renderedWindow.height, ExtraInfoViewManager.MAX_ANIM_Y_OFFSET);
-          t -= renderedWindow.height;
+        if (item.alignment === ExtraInfoListItem.ALIGN_BOTTOM) {
+          renderedWindow.y = bottomOffset - renderedWindow.height;
+          renderedWindow.y += bounce * Math.min(renderedWindow.height, ExtraInfoViewManager.MAX_ANIM_Y_OFFSET);
+          bottomOffset -= renderedWindow.height;
         } else {
-          if (r.alignment === ExtraInfoListItem.ALIGN_OVERLAY) {
+          if (item.alignment === ExtraInfoListItem.ALIGN_OVERLAY) {
             renderedWindow.y = 0;
           }
         }
@@ -131,12 +137,12 @@ var ExtraInfoViewManager = class ExtraInfoViewManager {
     }
   }
   sortWindows() {
-    let e = (this._widget.window?.numChildren ?? 1) - 1;
-    for (let t of this._items.values())
-      if (t.alwaysOnTop) {
-        let renderedWindow = t.getRenderedWindow();
+    let topIndex = (this._widget.window?.numChildren ?? 1) - 1;
+    for (let item of this._items.values())
+      if (item.alwaysOnTop) {
+        let renderedWindow = item.getRenderedWindow();
         if (renderedWindow != null) {
-          this._widget.window?.setChildIndex(renderedWindow, e);
+          this._widget.window?.setChildIndex(renderedWindow, topIndex);
         }
       }
   }

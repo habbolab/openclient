@@ -36,9 +36,14 @@ var SpamWallPostItWidgetHandler = class {
     switch (roomWidgetMessage.type) {
       case RoomWidgetSpamWallPostItFinishEditingMessage.SEND_POSTIT_DATA: {
         if (!(roomWidgetMessage instanceof RoomWidgetSpamWallPostItFinishEditingMessage)) break;
-        let t = roomWidgetMessage;
+        let finishMessage = roomWidgetMessage;
         this._container?.connection?.send(
-          new AddSpamWallPostItMessageComposer(t.objectId, t.location, t.colorHex, t.text),
+          new AddSpamWallPostItMessageComposer(
+            finishMessage.objectId,
+            finishMessage.location,
+            finishMessage.colorHex,
+            finishMessage.text,
+          ),
         );
         break;
       }
@@ -50,23 +55,28 @@ var SpamWallPostItWidgetHandler = class {
   }
   processEvent(event) {}
   update() {}
-  onSpamWallPostItRequest = __name((e) => {
-    let parser = e.getParser();
+  onSpamWallPostItRequest = __name((requestEvent) => {
+    let parser = requestEvent.getParser();
     let itemId = parser.itemId;
     let location = parser.location;
-    let o = "post_it";
-    let d = null;
+    let postItType = "post_it";
+    let wallItem = null;
     if (this._container?.inventory != null) {
-      d = this._container.inventory.getWallItemById(itemId);
+      wallItem = this._container.inventory.getWallItemById(itemId);
     }
-    if (d != null && this._container?.roomEngine != null) {
-      let wallItemType = this._container.roomEngine.getWallItemType(d.type);
+    if (wallItem != null && this._container?.roomEngine != null) {
+      let wallItemType = this._container.roomEngine.getWallItemType(wallItem.type);
       if (wallItemType.match("post_it_") != null) {
-        o = wallItemType;
+        postItType = wallItemType;
       }
     }
     this._container?.events?.dispatchEvent?.(
-      new RoomWidgetSpamWallPostItEditEvent(RoomWidgetSpamWallPostItEditEvent.OPEN_EDITOR, itemId, location, o),
+      new RoomWidgetSpamWallPostItEditEvent(
+        RoomWidgetSpamWallPostItEditEvent.OPEN_EDITOR,
+        itemId,
+        location,
+        postItType,
+      ),
     );
   }, "onSpamWallPostItRequest");
   removeRequestSpamWallPostItEvent() {

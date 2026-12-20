@@ -131,41 +131,41 @@ var AvatarImageWidget = class AvatarImageWidget {
           AvatarImageWidget.ZOOM_Y_DEFAULT.withValue(this._zoomY),
         ];
   }
-  set properties(e) {
-    for (let t of e)
-      switch (t.key) {
+  set properties(properties) {
+    for (let property of properties)
+      switch (property.key) {
         case AvatarImageWidget.FIGURE_KEY:
-          this.figure = String(t.value);
+          this.figure = String(property.value);
           break;
         case AvatarImageWidget.SCALE_KEY:
-          this.scale = String(t.value);
+          this.scale = String(property.value);
           break;
         case AvatarImageWidget.ONLY_HEAD_KEY:
-          this.onlyHead = !!t.value;
+          this.onlyHead = !!property.value;
           break;
         case AvatarImageWidget.CROPPED_KEY:
-          this.cropped = !!t.value;
+          this.cropped = !!property.value;
           break;
         case AvatarImageWidget.DIRECTION_KEY:
-          this.direction = AvatarImageWidget.DIRECTIONS.indexOf(String(t.value));
+          this.direction = AvatarImageWidget.DIRECTIONS.indexOf(String(property.value));
           break;
         case AvatarImageWidget.ZOOM_X_KEY:
-          this.zoomX = Number(t.value);
+          this.zoomX = Number(property.value);
           break;
         case AvatarImageWidget.ZOOM_Y_KEY:
-          this.zoomY = Number(t.value);
+          this.zoomY = Number(property.value);
           break;
       }
   }
   get figure() {
     return this._figure;
   }
-  set figure(e) {
-    let t = e == null || e.length === 0;
-    let r = AvatarImageWidget.cleanupAvatarString(e);
-    if (!(r === this._figure && t === this._figureIsEmpty)) {
-      this._figureIsEmpty = t;
-      this._figure = r;
+  set figure(figure) {
+    let isEmpty = figure == null || figure.length === 0;
+    let cleanedFigure = AvatarImageWidget.cleanupAvatarString(figure);
+    if (!(cleanedFigure === this._figure && isEmpty === this._figureIsEmpty)) {
+      this._figureIsEmpty = isEmpty;
+      this._figure = cleanedFigure;
       this.refresh();
     }
   }
@@ -234,8 +234,8 @@ var AvatarImageWidget = class AvatarImageWidget {
       }
     }
   }
-  avatarImageReady(e) {
-    if (AvatarImageWidget.cleanupAvatarString(e) === this._figure) {
+  avatarImageReady(figure) {
+    if (AvatarImageWidget.cleanupAvatarString(figure) === this._figure) {
       this.refresh();
     }
   }
@@ -283,22 +283,27 @@ var AvatarImageWidget = class AvatarImageWidget {
       this._widgetWindow.height = bitmap2.height;
     }
   }
-  updateBitmapFromAvatarImage(e, t) {
+  updateBitmapFromAvatarImage(avatarImage, scaleFactor) {
     if (this._bitmap_ != null) {
-      e.setDirection(this._onlyHead ? AvatarSetType.HEAD : AvatarSetType.FULL, this._direction);
+      avatarImage.setDirection(this._onlyHead ? AvatarSetType.HEAD : AvatarSetType.FULL, this._direction);
       this._bitmap_.bitmap = this._cropped
-        ? e.getCroppedImage(this._onlyHead ? AvatarSetType.HEAD : AvatarSetType.FULL, t)
-        : e.getImage(this._onlyHead ? AvatarSetType.HEAD : AvatarSetType.FULL, true, t);
+        ? avatarImage.getCroppedImage(this._onlyHead ? AvatarSetType.HEAD : AvatarSetType.FULL, scaleFactor)
+        : avatarImage.getImage(this._onlyHead ? AvatarSetType.HEAD : AvatarSetType.FULL, true, scaleFactor);
       if (this._figureIsEmpty) {
         this.applyGreyscaleFilter();
       }
       this._bitmap_.disposesBitmap = true;
     }
   }
-  zoomBitmapData(bitmapData, t, r) {
-    let bitmapData2 = new BitmapData(Math.trunc(bitmapData.width * t), Math.trunc(bitmapData.height * r), true, 0);
+  zoomBitmapData(bitmapData, zoomX, zoomY) {
+    let bitmapData2 = new BitmapData(
+      Math.trunc(bitmapData.width * zoomX),
+      Math.trunc(bitmapData.height * zoomY),
+      true,
+      0,
+    );
     let flashMatrix = new FlashMatrix();
-    flashMatrix.scale(t, r);
+    flashMatrix.scale(zoomX, zoomY);
     bitmapData2.draw(bitmapData, flashMatrix);
     return bitmapData2;
   }
@@ -306,8 +311,10 @@ var AvatarImageWidget = class AvatarImageWidget {
     let bitmap = this._bitmap_?.bitmap ?? null;
     bitmap?.applyFilter(bitmap, bitmap.rect, new FlashPoint(), AvatarImageWidget.EMPTY_FIGURE_GREYSCALE_FILTER);
   }
-  static cleanupAvatarString(e) {
-    return e == null || e.length === 0 ? String(AvatarImageWidget.FIGURE_DEFAULT.value) : e.replace(/NaN/g, "");
+  static cleanupAvatarString(figure) {
+    return figure == null || figure.length === 0
+      ? String(AvatarImageWidget.FIGURE_DEFAULT.value)
+      : figure.replace(/NaN/g, "");
   }
   onClick = __name(() => {
     if (this._userId > 0) {

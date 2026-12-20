@@ -1,14 +1,14 @@
-function coerceToXml(i) {
-  if (i instanceof XML) return i;
-  if (typeof i == "string") {
-    let e = parseXmlElement(i);
-    return e != null ? new XML(e) : i;
+function coerceToXml(value) {
+  if (value instanceof XML) return value;
+  if (typeof value == "string") {
+    let e = parseXmlElement(value);
+    return e != null ? new XML(e) : value;
   }
-  if (i instanceof Element || i instanceof Attr || i instanceof Text) return new XML(i);
-  if (i != null && typeof i == "object" && "toDomElement" in i) {
-    let e = i.toDomElement();
+  if (value instanceof Element || value instanceof Attr || value instanceof Text) return new XML(value);
+  if (value != null && typeof value == "object" && "toDomElement" in value) {
+    let e = value.toDomElement();
     return e != null ? new XML(e) : null;
   }
-  return i == null ? null : String(i);
+  return value == null ? null : String(value);
 }
 __name(coerceToXml, "coerceToXml");

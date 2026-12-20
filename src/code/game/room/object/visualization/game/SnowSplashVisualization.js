@@ -17,7 +17,7 @@ var SnowSplashVisualization = class SnowSplashVisualization extends RoomObjectSp
     this._snowballData = null;
     super.dispose();
   }
-  update(roomGeometry, t, r, a) {
+  update(roomGeometry, time, r, a) {
     this._frameNumber++;
     this.updateFrame();
   }
@@ -28,8 +28,8 @@ var SnowSplashVisualization = class SnowSplashVisualization extends RoomObjectSp
       sprite.asset = null;
       return;
     }
-    let t = SnowSplashVisualization.FRAME_ASSET_NAMES[this._frameNumber] ?? "";
-    let assetByName = this._snowballData?.assets?.getAssetByName(t);
+    let assetName = SnowSplashVisualization.FRAME_ASSET_NAMES[this._frameNumber] ?? "";
+    let assetByName = this._snowballData?.assets?.getAssetByName(assetName);
     sprite.asset = assetByName?.content instanceof BitmapData ? assetByName.content : null;
   }
 };

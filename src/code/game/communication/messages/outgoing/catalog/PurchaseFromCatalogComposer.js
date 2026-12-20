@@ -3,11 +3,11 @@ var PurchaseFromCatalogComposer = class {
     __name(this, "PurchaseFromCatalogComposer");
   }
   _data = [];
-  constructor(e, t, r, a) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
-    this._data.push(a);
+  constructor(pageId, offerId, extraData, quantity) {
+    this._data.push(pageId);
+    this._data.push(offerId);
+    this._data.push(extraData);
+    this._data.push(quantity);
   }
   getMessageArray() {
     return this._data;

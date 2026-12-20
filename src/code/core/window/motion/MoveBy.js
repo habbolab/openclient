@@ -2,8 +2,8 @@ var MoveBy = class extends MoveTo {
   static {
     __name(this, "MoveBy");
   }
-  constructor(windowModel, t, r, a) {
-    super(windowModel, t, r, a);
+  constructor(windowModel, duration, moveToX, moveToY) {
+    super(windowModel, duration, moveToX, moveToY);
   }
   start() {
     if (this.target) {

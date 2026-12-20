@@ -1,9 +1,9 @@
-var requireDesJs = __commonJS((uB) => {
+var requireDesJs = __commonJS((desExports) => {
   "use strict";
 
-  uB.utils = requireDesUtils();
-  uB.Cipher = requireCipher();
-  uB.DES = requireDesCipher();
-  uB.CBC = requireCbc();
-  uB.EDE = requireEde();
+  desExports.utils = requireDesUtils();
+  desExports.Cipher = requireCipher();
+  desExports.DES = requireDesCipher();
+  desExports.CBC = requireCbc();
+  desExports.EDE = requireEde();
 });

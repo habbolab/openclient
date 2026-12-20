@@ -1,15 +1,20 @@
 function init() {
   for (let i = 0; i < 16; i++) {
-    let e = [];
-    rotationCayley.push(e);
+    let row = [];
+    rotationCayley.push(row);
     for (let j = 0; j < 16; j++) {
-      let r = signum(groupD8Ux[i] * groupD8Ux[j] + groupD8Vx[i] * groupD8Uy[j]);
-      let a = signum(groupD8Uy[i] * groupD8Ux[j] + groupD8Vy[i] * groupD8Uy[j]);
-      let s = signum(groupD8Ux[i] * groupD8Vx[j] + groupD8Vx[i] * groupD8Vy[j]);
-      let o = signum(groupD8Uy[i] * groupD8Vx[j] + groupD8Vy[i] * groupD8Vy[j]);
+      let resultUx = signum(groupD8Ux[i] * groupD8Ux[j] + groupD8Vx[i] * groupD8Uy[j]);
+      let resultUy = signum(groupD8Uy[i] * groupD8Ux[j] + groupD8Vy[i] * groupD8Uy[j]);
+      let resultVx = signum(groupD8Ux[i] * groupD8Vx[j] + groupD8Vx[i] * groupD8Vy[j]);
+      let resultVy = signum(groupD8Uy[i] * groupD8Vx[j] + groupD8Vy[i] * groupD8Vy[j]);
       for (let k = 0; k < 16; k++)
-        if (groupD8Ux[k] === r && groupD8Uy[k] === a && groupD8Vx[k] === s && groupD8Vy[k] === o) {
-          e.push(k);
+        if (
+          groupD8Ux[k] === resultUx &&
+          groupD8Uy[k] === resultUy &&
+          groupD8Vx[k] === resultVx &&
+          groupD8Vy[k] === resultVy
+        ) {
+          row.push(k);
           break;
         }
     }
@@ -54,65 +59,70 @@ var initGroupD8 = __esm(() => {
     MAIN_DIAGONAL: 10,
     MIRROR_HORIZONTAL: 12,
     REVERSE_DIAGONAL: 14,
-    uX: __name((i) => groupD8Ux[i], "uX"),
-    uY: __name((i) => groupD8Uy[i], "uY"),
-    vX: __name((i) => groupD8Vx[i], "vX"),
-    vY: __name((i) => groupD8Vy[i], "vY"),
-    inv: __name((i) => (i & 8 ? i & 15 : -i & 7), "inv"),
-    add: __name((i, e) => rotationCayley[i][e], "add"),
-    sub: __name((i, e) => rotationCayley[i][groupD8.inv(e)], "sub"),
-    rotate180: __name((i) => i ^ 4, "rotate180"),
-    isVertical: __name((i) => (i & 3) === 2, "isVertical"),
+    uX: __name((rotation) => groupD8Ux[rotation], "uX"),
+    uY: __name((rotation) => groupD8Uy[rotation], "uY"),
+    vX: __name((rotation) => groupD8Vx[rotation], "vX"),
+    vY: __name((rotation) => groupD8Vy[rotation], "vY"),
+    inv: __name((rotation) => (rotation & 8 ? rotation & 15 : -rotation & 7), "inv"),
+    add: __name((first, second) => rotationCayley[first][second], "add"),
+    sub: __name((first, second) => rotationCayley[first][groupD8.inv(second)], "sub"),
+    rotate180: __name((rotation) => rotation ^ 4, "rotate180"),
+    isVertical: __name((rotation) => (rotation & 3) === 2, "isVertical"),
     byDirection: __name(
-      (i, e) =>
-        Math.abs(i) * 2 <= Math.abs(e)
-          ? e >= 0
+      (dx, dy) =>
+        Math.abs(dx) * 2 <= Math.abs(dy)
+          ? dy >= 0
             ? groupD8.S
             : groupD8.N
-          : Math.abs(e) * 2 <= Math.abs(i)
-            ? i > 0
+          : Math.abs(dy) * 2 <= Math.abs(dx)
+            ? dx > 0
               ? groupD8.E
               : groupD8.W
-            : e > 0
-              ? i > 0
+            : dy > 0
+              ? dx > 0
                 ? groupD8.SE
                 : groupD8.SW
-              : i > 0
+              : dx > 0
                 ? groupD8.NE
                 : groupD8.NW,
       "byDirection",
     ),
-    matrixAppendRotationInv: __name((i, e, t = 0, r = 0, a = 0, s = 0) => {
-      let o = rotationMatrices[groupD8.inv(e)];
-      let d = o.a;
-      let c = o.b;
-      let f = o.c;
-      let l = o.d;
-      let b = t - Math.min(0, d * a, f * s, d * a + f * s);
-      let _ = r - Math.min(0, c * a, l * s, c * a + l * s);
-      let u = i.a;
-      let p = i.b;
-      let m = i.c;
-      let v = i.d;
-      i.a = d * u + c * m;
-      i.b = d * p + c * v;
-      i.c = f * u + l * m;
-      i.d = f * p + l * v;
-      i.tx = b * u + _ * m + i.tx;
-      i.ty = b * p + _ * v + i.ty;
+    matrixAppendRotationInv: __name((matrix, rotation, tx = 0, ty = 0, width = 0, height = 0) => {
+      let rotationMatrix = rotationMatrices[groupD8.inv(rotation)];
+      let rotA = rotationMatrix.a;
+      let rotB = rotationMatrix.b;
+      let rotC = rotationMatrix.c;
+      let rotD = rotationMatrix.d;
+      let translateX = tx - Math.min(0, rotA * width, rotC * height, rotA * width + rotC * height);
+      let translateY = ty - Math.min(0, rotB * width, rotD * height, rotB * width + rotD * height);
+      let matrixA = matrix.a;
+      let matrixB = matrix.b;
+      let matrixC = matrix.c;
+      let matrixD = matrix.d;
+      matrix.a = rotA * matrixA + rotB * matrixC;
+      matrix.b = rotA * matrixB + rotB * matrixD;
+      matrix.c = rotC * matrixA + rotD * matrixC;
+      matrix.d = rotC * matrixB + rotD * matrixD;
+      matrix.tx = translateX * matrixA + translateY * matrixC + matrix.tx;
+      matrix.ty = translateX * matrixB + translateY * matrixD + matrix.ty;
     }, "matrixAppendRotationInv"),
-    transformRectCoords: __name((i, e, t, r) => {
-      let { x: a, y: s, width: o, height: d } = i;
-      let { x: c, y: f, width: l, height: b } = e;
-      return t === groupD8.E
-        ? (r.set(a + c, s + f, o, d), r)
-        : t === groupD8.S
-          ? r.set(l - s - d + c, a + f, d, o)
-          : t === groupD8.W
-            ? r.set(l - a - o + c, b - s - d + f, o, d)
-            : t === groupD8.N
-              ? r.set(s + c, b - a - o + f, d, o)
-              : r.set(a + c, s + f, o, d);
+    transformRectCoords: __name((rect, sourceFrame, rotation, out) => {
+      let { x: rectX, y: rectY, width: rectWidth, height: rectHeight } = rect;
+      let { x: frameX, y: frameY, width: frameWidth, height: frameHeight } = sourceFrame;
+      return rotation === groupD8.E
+        ? (out.set(rectX + frameX, rectY + frameY, rectWidth, rectHeight), out)
+        : rotation === groupD8.S
+          ? out.set(frameWidth - rectY - rectHeight + frameX, rectX + frameY, rectHeight, rectWidth)
+          : rotation === groupD8.W
+            ? out.set(
+                frameWidth - rectX - rectWidth + frameX,
+                frameHeight - rectY - rectHeight + frameY,
+                rectWidth,
+                rectHeight,
+              )
+            : rotation === groupD8.N
+              ? out.set(rectY + frameX, frameHeight - rectX - rectWidth + frameY, rectHeight, rectWidth)
+              : out.set(rectX + frameX, rectY + frameY, rectWidth, rectHeight);
     }, "transformRectCoords"),
   };
 });

@@ -6,15 +6,18 @@ var FurnitureRecolorableLogic = class extends FurnitureMultiStateLogic {
     super.processUpdateMessage(roomObjectUpdateMessage);
     if (!(roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage) || roomObjectUpdateMessage.data == null)
       return;
-    let t = roomObjectUpdateMessage.data instanceof MapStuffData ? roomObjectUpdateMessage.data : null;
-    let r = 16777215;
-    if (t != null) {
-      r = (this.readChannel(t, "r") << 16) | (this.readChannel(t, "g") << 8) | this.readChannel(t, "b");
+    let mapStuffData = roomObjectUpdateMessage.data instanceof MapStuffData ? roomObjectUpdateMessage.data : null;
+    let color = 16777215;
+    if (mapStuffData != null) {
+      color =
+        (this.readChannel(mapStuffData, "r") << 16) |
+        (this.readChannel(mapStuffData, "g") << 8) |
+        this.readChannel(mapStuffData, "b");
     }
-    this.object.getModelController().setNumber(RoomObjectVariableEnum.FURNITURE_RECOLORABLE_COLOR, r >>> 0);
+    this.object.getModelController().setNumber(RoomObjectVariableEnum.FURNITURE_RECOLORABLE_COLOR, color >>> 0);
   }
-  readChannel(mapStuffData, t) {
-    let value = mapStuffData.getValue(t);
+  readChannel(mapStuffData, key) {
+    let value = mapStuffData.getValue(key);
     return value == null || !/^[0-9]{1,3}$/.test(value) || (Number(value) | 0) > 255 ? 255 : Number(value) | 0;
   }
 };

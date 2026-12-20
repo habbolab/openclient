@@ -24,22 +24,22 @@ var ColorTransform = class {
   get color() {
     return ((this.redOffset & 255) << 16) | ((this.greenOffset & 255) << 8) | (this.blueOffset & 255);
   }
-  set color(e) {
+  set color(value) {
     this.redMultiplier = 0;
     this.greenMultiplier = 0;
     this.blueMultiplier = 0;
-    this.redOffset = (e >>> 16) & 255;
-    this.greenOffset = (e >>> 8) & 255;
-    this.blueOffset = e & 255;
+    this.redOffset = (value >>> 16) & 255;
+    this.greenOffset = (value >>> 8) & 255;
+    this.blueOffset = value & 255;
   }
-  concat(e) {
-    this.redMultiplier *= e.redMultiplier;
-    this.greenMultiplier *= e.greenMultiplier;
-    this.blueMultiplier *= e.blueMultiplier;
-    this.alphaMultiplier *= e.alphaMultiplier;
-    this.redOffset += e.redOffset;
-    this.greenOffset += e.greenOffset;
-    this.blueOffset += e.blueOffset;
-    this.alphaOffset += e.alphaOffset;
+  concat(other) {
+    this.redMultiplier *= other.redMultiplier;
+    this.greenMultiplier *= other.greenMultiplier;
+    this.blueMultiplier *= other.blueMultiplier;
+    this.alphaMultiplier *= other.alphaMultiplier;
+    this.redOffset += other.redOffset;
+    this.greenOffset += other.greenOffset;
+    this.blueOffset += other.blueOffset;
+    this.alphaOffset += other.alphaOffset;
   }
 };

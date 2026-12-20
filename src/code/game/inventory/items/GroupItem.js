@@ -159,8 +159,8 @@ var GroupItem = class GroupItem {
   get nameLocalizationKey() {
     let r68b83be3403ef0 = this._r68b83be3403ef0;
     if (r68b83be3403ef0 != null) return `${r68b83be3403ef0}.name`;
-    let t = this._category === FurniCategory.POSTER ? this.peek() : null;
-    return t == null ? void 0 : `poster_${t.stuffData.getLegacyString()}_name`;
+    let posterItem = this._category === FurniCategory.POSTER ? this.peek() : null;
+    return posterItem == null ? void 0 : `poster_${posterItem.stuffData.getLegacyString()}_name`;
   }
   get _r68b83be3403ef0() {
     switch (this._category) {
@@ -174,16 +174,16 @@ var GroupItem = class GroupItem {
         return;
     }
   }
-  _r380d74fbdea1e2(e) {
+  _r380d74fbdea1e2(key) {
     let localization = this._model.controller.localization;
-    return localization?._r3d86b014dec240(e, localization._r003f477508e8e2(e)) ?? "";
+    return localization?._r3d86b014dec240(key, localization._r003f477508e8e2(key)) ?? "";
   }
   get furniData() {
     if (this._furniDataCache != null) return this._furniDataCache;
-    let e = this.peek();
-    if (e == null) return null;
-    let t = e.isWallItem ? ProductTypeEnum.PRODUCT_TYPE_ITEM : ProductTypeEnum.PRODUCT_TYPE_STUFF;
-    this._furniDataCache = this._model.controller.getFurnitureData(e.type, t);
+    let furnitureItem = this.peek();
+    if (furnitureItem == null) return null;
+    let productType = furnitureItem.isWallItem ? ProductTypeEnum.PRODUCT_TYPE_ITEM : ProductTypeEnum.PRODUCT_TYPE_STUFF;
+    this._furniDataCache = this._model.controller.getFurnitureData(furnitureItem.type, productType);
     return this._furniDataCache;
   }
   get className() {
@@ -205,21 +205,21 @@ var GroupItem = class GroupItem {
       this._window.procedure = null;
     }
   }
-  initImage(e = true) {
+  initImage(showLoadingImage = true) {
     if (this._iconImage != null || this._isImageInited || this._roomEngine == null) return false;
-    let t;
+    let iconResult;
     if (this.isWallItem) {
-      t = this._roomEngine.getWallItemIcon(this._type, this, this._stuffData.getLegacyString());
+      iconResult = this._roomEngine.getWallItemIcon(this._type, this, this._stuffData.getLegacyString());
     } else {
-      t = this._roomEngine.getFurnitureIcon(this._type, this, String(this._extra), this._stuffData);
+      iconResult = this._roomEngine.getFurnitureIcon(this._type, this, String(this._extra), this._stuffData);
     }
-    return t == null
+    return iconResult == null
       ? false
-      : (t.id > 0
-          ? (e && this.setLoadingImage(t.data), (this._iconCallbackId = t.id))
-          : (this.setFinalImage(t.data), (this._iconCallbackId = -1)),
+      : (iconResult.id > 0
+          ? (showLoadingImage && this.setLoadingImage(iconResult.data), (this._iconCallbackId = iconResult.id))
+          : (this.setFinalImage(iconResult.data), (this._iconCallbackId = -1)),
         (this._isImageInited = true),
-        t.id > 0);
+        iconResult.id > 0);
   }
   push(furnitureItem, hasUnseenItems = false) {
     let value = this._items.getValue(furnitureItem.id);
@@ -269,20 +269,20 @@ var GroupItem = class GroupItem {
         ? this._items.getWithIndex(this._items.length - 1)
         : null;
   }
-  getAt(e) {
-    return this._items.getWithIndex(e);
+  getAt(index) {
+    return this._items.getWithIndex(index);
   }
-  getItemsForTrade(e) {
-    let t = [];
+  getItemsForTrade(count) {
+    let items = [];
     let oneForTrade = this.getOneForTrade();
-    if (oneForTrade == null) return t;
-    for (let a = 0; a < this._items.length && t.length < e; a++) {
-      let withIndex = this._items.getWithIndex(a);
+    if (oneForTrade == null) return items;
+    for (let index = 0; index < this._items.length && items.length < count; index++) {
+      let withIndex = this._items.getWithIndex(index);
       if (withIndex != null && !withIndex.locked && withIndex.tradeable && withIndex.type === oneForTrade.type) {
-        t.push(withIndex);
+        items.push(withIndex);
       }
     }
-    return t;
+    return items;
   }
   getOneForTrade() {
     if (this._selectedItemIndex >= 0 && this._selectedItemIndex < this._items.length) {
@@ -313,67 +313,67 @@ var GroupItem = class GroupItem {
     return null;
   }
   getFurniIds() {
-    return this._items.getValues().map((e) => e.id);
+    return this._items.getValues().map((furnitureItem) => furnitureItem.id);
   }
   getNonRentedFurnitureIds() {
     return this._items
       .getValues()
-      .filter((e) => !e.isRented)
-      .map((e) => e.id);
+      .filter((furnitureItem) => !furnitureItem.isRented)
+      .map((furnitureItem) => furnitureItem.id);
   }
   lockAllSellable() {
-    let e = [];
-    for (let t of this._items.getValues())
-      if (t.sellable && !t.locked) {
-        t.locked = true;
-        e.push(t);
+    let lockedItems = [];
+    for (let furnitureItem of this._items.getValues())
+      if (furnitureItem.sellable && !furnitureItem.locked) {
+        furnitureItem.locked = true;
+        lockedItems.push(furnitureItem);
       }
     this.updateItemCountVisual();
-    return e;
+    return lockedItems;
   }
-  removeLocks(e) {
-    let t = false;
-    for (let r of this._items.getValues())
-      if (e.has(r.id)) {
-        r.locked = false;
-        t = true;
+  removeLocks(itemIds) {
+    let hasChanged = false;
+    for (let furnitureItem of this._items.getValues())
+      if (itemIds.has(furnitureItem.id)) {
+        furnitureItem.locked = false;
+        hasChanged = true;
       }
-    if (t) {
+    if (hasChanged) {
       this.updateItemCountVisual();
       this.updateRecycleStatusVisual();
     }
   }
-  addLockTo(e) {
-    let value = this._items.getValue(e);
+  addLockTo(itemId) {
+    let value = this._items.getValue(itemId);
     return value == null ? false : ((value.locked = true), this.updateItemCountVisual(), true);
   }
-  updateLocks(e) {
-    let t = false;
-    for (let r of this._items.getValues()) {
-      let a = e.includes(r.ref);
-      if (r.locked !== a) {
-        r.locked = a;
-        t = true;
+  updateLocks(lockedRefs) {
+    let hasChanged = false;
+    for (let furnitureItem of this._items.getValues()) {
+      let isLocked = lockedRefs.includes(furnitureItem.ref);
+      if (furnitureItem.locked !== isLocked) {
+        furnitureItem.locked = isLocked;
+        hasChanged = true;
       }
     }
-    if (t) {
+    if (hasChanged) {
       this.updateItemCountVisual();
     }
   }
-  removeLockFrom(e) {
-    let value = this._items.getValue(e);
+  removeLockFrom(itemId) {
+    let value = this._items.getValue(itemId);
     return value == null
       ? false
       : ((value.locked = false), this.updateItemCountVisual(), this.updateRecycleStatusVisual(), true);
   }
   removeAllLocks() {
-    let e = false;
-    for (let t of this._items.getValues())
-      if (t.locked) {
-        t.locked = false;
-        e = true;
+    let hasChanged = false;
+    for (let furnitureItem of this._items.getValues())
+      if (furnitureItem.locked) {
+        furnitureItem.locked = false;
+        hasChanged = true;
       }
-    if (e) {
+    if (hasChanged) {
       this.updateItemCountVisual();
     }
   }
@@ -382,28 +382,32 @@ var GroupItem = class GroupItem {
   }
   getTotalCount() {
     return this._category === FurniCategory.POST_IT
-      ? this._items.getValues().reduce((e, t) => e + Number.parseInt(t.stuffData.getLegacyString(), 10), 0)
+      ? this._items
+          .getValues()
+          .reduce((total, furnitureItem) => total + Number.parseInt(furnitureItem.stuffData.getLegacyString(), 10), 0)
       : this._items.length;
   }
   getRecyclableCount() {
-    return this._items.getValues().filter((e) => e.recyclable && !e.locked).length;
+    return this._items.getValues().filter((furnitureItem) => furnitureItem.recyclable && !furnitureItem.locked).length;
   }
-  getTradeableCount(e = true) {
-    return this._items.getValues().filter((t) => t.tradeable && (!e || !t.locked)).length;
+  getTradeableCount(ignoreLocked = true) {
+    return this._items
+      .getValues()
+      .filter((furnitureItem) => furnitureItem.tradeable && (!ignoreLocked || !furnitureItem.locked)).length;
   }
-  remove(e) {
-    let t = this._items.remove(e);
-    if (t != null) {
+  remove(itemId) {
+    let removedItem = this._items.remove(itemId);
+    if (removedItem != null) {
       this.updateAllThumbDataVisuals();
     }
-    return t;
+    return removedItem;
   }
-  getItem(e) {
-    return this._items.getValue(e) ?? null;
+  getItem(itemId) {
+    return this._items.getValue(itemId) ?? null;
   }
-  replaceItem(e, furnitureItem) {
-    if (!this._items.replace(e, furnitureItem)) {
-      this._items.add(e, furnitureItem);
+  replaceItem(itemId, furnitureItem) {
+    if (!this._items.replace(itemId, furnitureItem)) {
+      this._items.add(itemId, furnitureItem);
     }
     this.updateAllThumbDataVisuals();
   }
@@ -413,7 +417,7 @@ var GroupItem = class GroupItem {
   getUnlockedCount() {
     return this._category === FurniCategory.POST_IT
       ? this.getTotalCount()
-      : this._items.getValues().filter((e) => !e.locked).length;
+      : this._items.getValues().filter((furnitureItem) => !furnitureItem.locked).length;
   }
   updateAllThumbDataVisuals() {
     if (!(this._window == null || this._window.disposed)) {
@@ -425,14 +429,14 @@ var GroupItem = class GroupItem {
       this.updateRentStateVisual();
     }
   }
-  imageReady(e, iconImage) {
-    if (!(this._window == null || this._window.disposed || this._iconCallbackId !== e)) {
+  imageReady(callbackId, iconImage) {
+    if (!(this._window == null || this._window.disposed || this._iconCallbackId !== callbackId)) {
       this._iconImage = iconImage;
       this._iconCallbackId = -1;
       this.updateItemImageVisual();
     }
   }
-  imageFailed(e) {}
+  imageFailed(callbackId) {}
   isNft() {
     return this.className.indexOf("nft_") === 0;
   }
@@ -464,9 +468,9 @@ var GroupItem = class GroupItem {
   }
   updateRentStateVisual() {
     if (this._window == null || this._window.disposed) return;
-    let e = this.getAt(0);
+    let furnitureItem = this.getAt(0);
     let childByName = this._window.findChildByName("rent_state");
-    if (childByName == null || e == null || !this.isRented) {
+    if (childByName == null || furnitureItem == null || !this.isRented) {
       if (childByName != null) {
         childByName.visible = false;
       }
@@ -474,8 +478,8 @@ var GroupItem = class GroupItem {
     }
     childByName.visible = true;
     let integer = this._model.controller.getInteger("purchase.rent.warning_duration_seconds", 172800);
-    childByName.assetUri = e.hasRentPeriodStarted
-      ? e.secondsToExpiration < integer
+    childByName.assetUri = furnitureItem.hasRentPeriodStarted
+      ? furnitureItem.secondsToExpiration < integer
         ? "inventory_thumb_rent_ending"
         : "inventory_thumb_rent_started"
       : "inventory_thumb_rent_not_started";
@@ -483,13 +487,13 @@ var GroupItem = class GroupItem {
   updateItemCountVisual() {
     if (this._window == null) return;
     let unlockedCount = this.getUnlockedCount();
-    let t = unlockedCount >= this.getMinimumItemsToShowCounter();
+    let showCounter = unlockedCount >= this.getMinimumItemsToShowCounter();
     let childByName = this._window.findChildByName("number_container");
     if (childByName != null) {
-      childByName.visible = t;
+      childByName.visible = showCounter;
     }
     let childByName2 = this._window.findChildByName("number");
-    if (t && childByName2 != null) {
+    if (showCounter && childByName2 != null) {
       childByName2.text = String(unlockedCount);
     }
     let childByName3 = this._window.findChildByName("bitmap");
@@ -527,8 +531,8 @@ var GroupItem = class GroupItem {
     let childByName = this._window.findChildByName("unique_item_overlay_container");
     let childByName2 = this._window.findChildByName("rarity_item_overlay_container");
     let childByName3 = this._window.findChildByName("chest_overlay_container");
-    let a = this._window.findChildByName("unique_item_background_bitmap");
-    let s = this._window.findChildByName("chest_background_bitmap");
+    let uniqueBackgroundBitmap = this._window.findChildByName("unique_item_background_bitmap");
+    let chestBackgroundBitmap = this._window.findChildByName("chest_background_bitmap");
     if (childByName != null) {
       childByName.visible = false;
     }
@@ -538,11 +542,11 @@ var GroupItem = class GroupItem {
     if (childByName3 != null) {
       childByName3.visible = false;
     }
-    if (a != null) {
-      a.visible = false;
+    if (uniqueBackgroundBitmap != null) {
+      uniqueBackgroundBitmap.visible = false;
     }
-    if (s != null) {
-      s.visible = false;
+    if (chestBackgroundBitmap != null) {
+      chestBackgroundBitmap.visible = false;
     }
     if (this._stuffData.uniqueSerialNumber > 0 && childByName?.widget != null) {
       let widget = childByName.widget;
@@ -550,8 +554,8 @@ var GroupItem = class GroupItem {
       widget.seriesSize = this._stuffData.uniqueSeriesSize;
       widget.animated = true;
       childByName.visible = true;
-      if (a != null) {
-        a.visible = true;
+      if (uniqueBackgroundBitmap != null) {
+        uniqueBackgroundBitmap.visible = true;
       }
     } else if (this._stuffData.rarityLevel >= 0 && childByName2?.widget != null) {
       let widget = childByName2.widget;
@@ -562,24 +566,24 @@ var GroupItem = class GroupItem {
       childByName3?.widget != null
     ) {
       let widget = childByName3.widget;
-      let c = this._category === FurniCategory.COINS_CHEST ? "gold" : "brown";
+      let chestColor = this._category === FurniCategory.COINS_CHEST ? "gold" : "brown";
       widget.contentsCount = this._stuffData.contentsCount;
-      widget.color = c;
+      widget.color = chestColor;
       childByName3.visible = true;
-      if (s != null) {
-        s.assetUri = `chest_overlay_${c}_background`;
-        s.visible = true;
+      if (chestBackgroundBitmap != null) {
+        chestBackgroundBitmap.assetUri = `chest_overlay_${chestColor}_background`;
+        chestBackgroundBitmap.visible = true;
       }
     }
-    let o = this._window.findChildByName("bitmap");
-    if (o != null) {
-      o.bitmap = this._iconImage;
+    let iconBitmap = this._window.findChildByName("bitmap");
+    if (iconBitmap != null) {
+      iconBitmap.bitmap = this._iconImage;
     }
   }
-  itemEventProc = __name((...e) => {
-    let t = e[0];
-    if (t != null)
-      switch (t.type) {
+  itemEventProc = __name((...args) => {
+    let event = args[0];
+    if (event != null)
+      switch (event.type) {
         case WindowMouseEvent.UP:
           this._isMouseDown = false;
           this._model.cancelFurniInMover();
@@ -627,37 +631,41 @@ var GroupItem = class GroupItem {
     }
   }
   getFurniItemName() {
-    let e = this.peek();
-    if (e == null) return "";
-    let t;
+    let furnitureItem = this.peek();
+    if (furnitureItem == null) return "";
+    let localizationKey;
     switch (this._category) {
       case FurniCategory.TRAX_SONG: {
-        let songInfo = this._model.soundManager?.musicController?.getSongInfo(e.extra) ?? null;
-        return songInfo != null ? songInfo.name : (this.getSongInfo(e), "");
+        let songInfo = this._model.soundManager?.musicController?.getSongInfo(furnitureItem.extra) ?? null;
+        return songInfo != null ? songInfo.name : (this.getSongInfo(furnitureItem), "");
       }
       default:
-        t = this.isWallItem ? `wallItem.name.${e.type}` : `roomItem.name.${e.type}`;
+        localizationKey = this.isWallItem
+          ? `wallItem.name.${furnitureItem.type}`
+          : `roomItem.name.${furnitureItem.type}`;
         break;
     }
-    return this._model.controller.localization?.getLocalization(t) ?? "";
+    return this._model.controller.localization?.getLocalization(localizationKey) ?? "";
   }
   getFurniItemDesc() {
-    let e = this.peek();
-    if (e == null) return "";
-    let t;
+    let furnitureItem = this.peek();
+    if (furnitureItem == null) return "";
+    let localizationKey;
     switch (this._category) {
       case FurniCategory.POSTER:
-        t = `poster_${e.stuffData.getLegacyString()}_desc`;
+        localizationKey = `poster_${furnitureItem.stuffData.getLegacyString()}_desc`;
         break;
       case FurniCategory.TRAX_SONG: {
-        let songInfo = this._model.soundManager?.musicController?.getSongInfo(e.extra) ?? null;
-        return songInfo != null ? songInfo.creator : (this.getSongInfo(e), "");
+        let songInfo = this._model.soundManager?.musicController?.getSongInfo(furnitureItem.extra) ?? null;
+        return songInfo != null ? songInfo.creator : (this.getSongInfo(furnitureItem), "");
       }
       default:
-        t = this.isWallItem ? `wallItem.desc.${e.type}` : `roomItem.desc.${e.type}`;
+        localizationKey = this.isWallItem
+          ? `wallItem.desc.${furnitureItem.type}`
+          : `roomItem.desc.${furnitureItem.type}`;
         break;
     }
-    return this._model.controller.localization?.getLocalization(t) ?? "";
+    return this._model.controller.localization?.getLocalization(localizationKey) ?? "";
   }
   getSongInfo(furnitureItem) {
     if (furnitureItem == null || furnitureItem.category !== FurniCategory.TRAX_SONG) return;
@@ -669,8 +677,8 @@ var GroupItem = class GroupItem {
       this._pendingSongInfoId = -1;
     }
   }
-  onSongInfoReceivedEvent = __name((e) => {
-    if (e.id === this._pendingSongInfoId) {
+  onSongInfoReceivedEvent = __name((event) => {
+    if (event.id === this._pendingSongInfoId) {
       this._pendingSongInfoId = -1;
       this._name = this.getFurniItemName();
       this._description = this.getFurniItemDesc();

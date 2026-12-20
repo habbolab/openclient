@@ -1,6 +1,6 @@
 var RoomEngineHSLColorEnableEvent = class extends RoomEngineEvent {
-  constructor(t, r, enable, hue, saturation, lightness, c = false, f = false) {
-    super(t, r, c, f);
+  constructor(type, roomId, enable, hue, saturation, lightness, bubbles = false, cancelable = false) {
+    super(type, roomId, bubbles, cancelable);
     this._enable = enable;
     this._hue = hue;
     this._saturation = saturation;

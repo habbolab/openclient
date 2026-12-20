@@ -1,11 +1,11 @@
 var FlashMatrix = class FlashMatrix {
-  constructor(e = 1, t = 0, r = 0, a = 1, s = 0, o = 0) {
-    this.a = e;
-    this.b = t;
-    this.c = r;
-    this.d = a;
-    this.tx = s;
-    this.ty = o;
+  constructor(scaleX = 1, skewY = 0, skewX = 0, scaleY = 1, translateX = 0, translateY = 0) {
+    this.a = scaleX;
+    this.b = skewY;
+    this.c = skewX;
+    this.d = scaleY;
+    this.tx = translateX;
+    this.ty = translateY;
   }
   static {
     __name(this, "Matrix");
@@ -19,35 +19,35 @@ var FlashMatrix = class FlashMatrix {
     this.tx = 0;
     this.ty = 0;
   }
-  createGradientBox(e, t, r = 0, a = 0, s = 0) {
-    let o = e / FlashMatrix.GRADIENT_BOX_SIZE;
-    let d = t / FlashMatrix.GRADIENT_BOX_SIZE;
-    let c = Math.cos(r);
-    let f = Math.sin(r);
-    this.a = c * o;
-    this.b = r === 0 ? 0 : f * d;
-    this.c = r === 0 ? 0 : -f * o;
-    this.d = c * d;
-    this.tx = a + e / 2;
-    this.ty = s + t / 2;
+  createGradientBox(width, height, rotation = 0, offsetX = 0, offsetY = 0) {
+    let boxScaleX = width / FlashMatrix.GRADIENT_BOX_SIZE;
+    let boxScaleY = height / FlashMatrix.GRADIENT_BOX_SIZE;
+    let cosine = Math.cos(rotation);
+    let sine = Math.sin(rotation);
+    this.a = cosine * boxScaleX;
+    this.b = rotation === 0 ? 0 : sine * boxScaleY;
+    this.c = rotation === 0 ? 0 : -sine * boxScaleX;
+    this.d = cosine * boxScaleY;
+    this.tx = offsetX + width / 2;
+    this.ty = offsetY + height / 2;
   }
-  scale(e, t) {
-    this.a *= e;
-    this.d *= t;
+  scale(scaleX, scaleY) {
+    this.a *= scaleX;
+    this.d *= scaleY;
   }
-  rotate(e) {
-    let t = Math.cos(e);
-    let r = Math.sin(e);
-    let { a, b: s, c: o, d, tx: c, ty: f } = this;
-    this.a = a * t - s * r;
-    this.b = a * r + s * t;
-    this.c = o * t - d * r;
-    this.d = o * r + d * t;
-    this.tx = c * t - f * r;
-    this.ty = c * r + f * t;
+  rotate(angle) {
+    let cosine = Math.cos(angle);
+    let sine = Math.sin(angle);
+    let { a: oldA, b: oldB, c: oldC, d: oldD, tx: oldTx, ty: oldTy } = this;
+    this.a = oldA * cosine - oldB * sine;
+    this.b = oldA * sine + oldB * cosine;
+    this.c = oldC * cosine - oldD * sine;
+    this.d = oldC * sine + oldD * cosine;
+    this.tx = oldTx * cosine - oldTy * sine;
+    this.ty = oldTx * sine + oldTy * cosine;
   }
-  translate(e, t) {
-    this.tx += e;
-    this.ty += t;
+  translate(deltaX, deltaY) {
+    this.tx += deltaX;
+    this.ty += deltaY;
   }
 };

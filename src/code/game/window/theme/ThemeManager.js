@@ -113,31 +113,31 @@ var ThemeManager = class ThemeManager {
     propertyMap.addNumber(PropertyKeys.ROTATION, 0);
     propertyMap.addEnumeration(borderStylePropertyKey, illuminaLightBorderStyle, borderStyleOptions);
     this._themes.set(Theme.NONE, new Theme(Theme.NONE, false, 0, Number.MAX_SAFE_INTEGER, propertyMap));
-    let r = 0;
-    for (; this._skinContainer.skinRendererExists(WindowType.WINDOW_TYPE_ICON, r);) r++;
-    this._themes.set(Theme.ICON, new Theme(Theme.ICON, false, 0, r, propertyMap));
-    let a = 0;
+    let iconStyleCount = 0;
+    for (; this._skinContainer.skinRendererExists(WindowType.WINDOW_TYPE_ICON, iconStyleCount);) iconStyleCount++;
+    this._themes.set(Theme.ICON, new Theme(Theme.ICON, false, 0, iconStyleCount, propertyMap));
+    let borderStyleCount = 0;
     for (
       ;
-      this._skinContainer.skinRendererExists(WindowType.WINDOW_TYPE_BORDER, a) &&
-      a < ThemeManager.LEGACY_BORDER_STYLE_LIMIT;
+      this._skinContainer.skinRendererExists(WindowType.WINDOW_TYPE_BORDER, borderStyleCount) &&
+      borderStyleCount < ThemeManager.LEGACY_BORDER_STYLE_LIMIT;
     )
-      a++;
-    this._themes.set(Theme.LEGACY_BORDER, new Theme(Theme.LEGACY_BORDER, false, 0, a, propertyMap));
+      borderStyleCount++;
+    this._themes.set(Theme.LEGACY_BORDER, new Theme(Theme.LEGACY_BORDER, false, 0, borderStyleCount, propertyMap));
     this._themes.set(Theme.VOLTER, new Theme(Theme.VOLTER, true, 0, 3, propertyMap.clone()));
-    let s = propertyMap.clone();
-    s.addEnumeration(PropertyKeys.ANTIALIAS_TYPE, ___i.ADVANCED, [___i.NORMAL, ___i.ADVANCED]);
-    s.addEnumeration(PropertyKeys.TEXT_STYLE, "u_regular", TextStyleManager.getStyleNameArrayRef());
-    this._themes.set(Theme.UBUNTU, new Theme(Theme.UBUNTU, true, 3, 8, s));
-    this._themes.set(Theme.MISC, new Theme(Theme.MISC, true, 1e4, 8, s.clone()));
-    s = propertyMap.clone();
-    s.addEnumeration(PropertyKeys.ANTIALIAS_TYPE, ___i.ADVANCED, [___i.NORMAL, ___i.ADVANCED]);
+    let themePropertyMap = propertyMap.clone();
+    themePropertyMap.addEnumeration(PropertyKeys.ANTIALIAS_TYPE, ___i.ADVANCED, [___i.NORMAL, ___i.ADVANCED]);
+    themePropertyMap.addEnumeration(PropertyKeys.TEXT_STYLE, "u_regular", TextStyleManager.getStyleNameArrayRef());
+    this._themes.set(Theme.UBUNTU, new Theme(Theme.UBUNTU, true, 3, 8, themePropertyMap));
+    this._themes.set(Theme.MISC, new Theme(Theme.MISC, true, 1e4, 8, themePropertyMap.clone()));
+    themePropertyMap = propertyMap.clone();
+    themePropertyMap.addEnumeration(PropertyKeys.ANTIALIAS_TYPE, ___i.ADVANCED, [___i.NORMAL, ___i.ADVANCED]);
     propertyMap.addHex(PropertyKeys.ETCHING_COLOR, 3003121663);
-    s.addEnumeration(PropertyKeys.TEXT_STYLE, "il_regular", TextStyleManager.getStyleNameArrayRef());
-    this._themes.set(Theme.ILLUMINA_LIGHT, new Theme(Theme.ILLUMINA_LIGHT, true, 100, 100, s));
-    s = s.clone();
+    themePropertyMap.addEnumeration(PropertyKeys.TEXT_STYLE, "il_regular", TextStyleManager.getStyleNameArrayRef());
+    this._themes.set(Theme.ILLUMINA_LIGHT, new Theme(Theme.ILLUMINA_LIGHT, true, 100, 100, themePropertyMap));
+    themePropertyMap = themePropertyMap.clone();
     propertyMap.addEnumeration(borderStylePropertyKey, illuminaDarkBorderStyle, borderStyleOptions);
-    this._themes.set(Theme.ILLUMINA_DARK, new Theme(Theme.ILLUMINA_DARK, true, 200, 100, s));
+    this._themes.set(Theme.ILLUMINA_DARK, new Theme(Theme.ILLUMINA_DARK, true, 200, 100, themePropertyMap));
   }
   static {
     __name(this, "ThemeManager");
@@ -154,44 +154,45 @@ var ThemeManager = class ThemeManager {
   ];
   static LEGACY_BORDER_STYLE_LIMIT = 100;
   _themes = new Map();
-  getStyle(e, t, r) {
-    if (e === Theme.NONE) return Number.parseInt(r, 10);
-    let a = this._themes.get(e);
-    if (a == null) return 0;
-    for (let i = 0; i < a.styleCount; i++) {
-      let o = a.baseStyle + i;
-      if (r === this._skinContainer.getIntentByTypeAndStyle(t, o)) return o;
+  getStyle(themeName, windowType, intent) {
+    if (themeName === Theme.NONE) return Number.parseInt(intent, 10);
+    let theme = this._themes.get(themeName);
+    if (theme == null) return 0;
+    for (let i = 0; i < theme.styleCount; i++) {
+      let style = theme.baseStyle + i;
+      if (intent === this._skinContainer.getIntentByTypeAndStyle(windowType, style)) return style;
     }
-    return a.baseStyle;
+    return theme.baseStyle;
   }
-  getThemeAndIntent(e, t) {
-    let intentByTypeAndStyle = this._skinContainer.getIntentByTypeAndStyle(e, t);
-    if (e === WindowType.WINDOW_TYPE_ICON) return { theme: Theme.ICON, intent: intentByTypeAndStyle };
-    if (e === WindowType.WINDOW_TYPE_BORDER && t < ThemeManager.LEGACY_BORDER_STYLE_LIMIT)
+  getThemeAndIntent(windowType, style) {
+    let intentByTypeAndStyle = this._skinContainer.getIntentByTypeAndStyle(windowType, style);
+    if (windowType === WindowType.WINDOW_TYPE_ICON) return { theme: Theme.ICON, intent: intentByTypeAndStyle };
+    if (windowType === WindowType.WINDOW_TYPE_BORDER && style < ThemeManager.LEGACY_BORDER_STYLE_LIMIT)
       return { theme: Theme.LEGACY_BORDER, intent: intentByTypeAndStyle };
-    for (let a of this._themes.values())
-      if (a.isReal && a.coversStyle(t)) return { theme: a.name, intent: intentByTypeAndStyle };
+    for (let theme of this._themes.values())
+      if (theme.isReal && theme.coversStyle(style)) return { theme: theme.name, intent: intentByTypeAndStyle };
     return { theme: Theme.NONE, intent: intentByTypeAndStyle };
   }
-  getIntents(e, t, r) {
-    let a = [];
-    if (t !== Theme.NONE) {
-      let s = this._themes.get(t);
-      if (s != null)
-        for (let i = 0; i < s.styleCount; i++) {
-          let intentByTypeAndStyle = this._skinContainer.getIntentByTypeAndStyle(e, s.baseStyle + i);
+  getIntents(windowType, themeName, style) {
+    let intents = [];
+    if (themeName !== Theme.NONE) {
+      let theme = this._themes.get(themeName);
+      if (theme != null)
+        for (let i = 0; i < theme.styleCount; i++) {
+          let intentByTypeAndStyle = this._skinContainer.getIntentByTypeAndStyle(windowType, theme.baseStyle + i);
           if (intentByTypeAndStyle != null) {
-            a.push(intentByTypeAndStyle);
+            intents.push(intentByTypeAndStyle);
           }
         }
     }
-    if (a.length === 0) {
-      a.push(String(r));
+    if (intents.length === 0) {
+      intents.push(String(style));
     }
-    return a;
+    return intents;
   }
-  getPropertyDefaults(e) {
-    for (let t of this._themes.values()) if (t.isReal && t.coversStyle(e)) return t.propertyDefaults;
+  getPropertyDefaults(style) {
+    for (let theme of this._themes.values())
+      if (theme.isReal && theme.coversStyle(style)) return theme.propertyDefaults;
     return new PropertyMap();
   }
   getThemes() {

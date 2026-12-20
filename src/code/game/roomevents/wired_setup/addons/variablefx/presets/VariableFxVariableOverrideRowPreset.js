@@ -53,15 +53,15 @@ var VariableFxVariableOverrideRowPreset = class VariableFxVariableOverrideRowPre
     this._enabledCheckbox.get(0).updateDisabledState();
     this._refreshing = false;
   }
-  applyToState(variableFxEditorState, t = false) {
+  applyToState(variableFxEditorState, finalize = false) {
     if (this._kind === VariableFxVariableOverrideRowPreset.MINIMUM) {
       variableFxEditorState.overrideMinEnabled = this._enabledCheckbox.get(0).selected;
       variableFxEditorState.overrideMinTarget = this._sourceType;
-      variableFxEditorState.overrideMinVariableId = this.selectedVariableId(t);
+      variableFxEditorState.overrideMinVariableId = this.selectedVariableId(finalize);
     } else {
       variableFxEditorState.overrideMaxEnabled = this._enabledCheckbox.get(0).selected;
       variableFxEditorState.overrideMaxTarget = this._sourceType;
-      variableFxEditorState.overrideMaxVariableId = this.selectedVariableId(t);
+      variableFxEditorState.overrideMaxVariableId = this.selectedVariableId(finalize);
     }
   }
   get sourceTypeValue() {
@@ -72,8 +72,8 @@ var VariableFxVariableOverrideRowPreset = class VariableFxVariableOverrideRowPre
     this._overrideVariablePicker.variableTarget = this._sourceType;
     this.notifyChanged();
   }
-  selectedVariableId(e) {
-    return e
+  selectedVariableId(finalize) {
+    return finalize
       ? this._overrideVariablePicker.finalizeSelection
       : (this._overrideVariablePicker.selected?.variableId ?? "");
   }
@@ -103,13 +103,13 @@ var VariableFxVariableOverrideRowPreset = class VariableFxVariableOverrideRowPre
       ? variableFxEditorState.overrideMinVariableId
       : variableFxEditorState.overrideMaxVariableId;
   }
-  static sourceOptionsForType(e) {
-    return e === WiredInputSourcePicker.FURNI_SOURCE
+  static sourceOptionsForType(sourceType) {
+    return sourceType === WiredInputSourcePicker.FURNI_SOURCE
       ? [WiredInputSourcePicker.FURNI_SOURCE, VariableExtraSourceTypes.GLOBAL_SOURCE]
       : [WiredInputSourcePicker.USER_SOURCE, VariableExtraSourceTypes.GLOBAL_SOURCE];
   }
-  static labelForKind(e) {
-    return e === this.MINIMUM
+  static labelForKind(kind) {
+    return kind === this.MINIMUM
       ? "${wiredfurni.params.variablefx.advanced.override_min}"
       : "${wiredfurni.params.variablefx.advanced.override_max}";
   }
@@ -119,9 +119,9 @@ var VariableFxVariableOverrideRowPreset = class VariableFxVariableOverrideRowPre
   get window() {
     return this._enabledCheckbox.window;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._enabledCheckbox.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._enabledCheckbox.resizeToWidth(width);
   }
   get childPresets() {
     return [this._enabledCheckbox];

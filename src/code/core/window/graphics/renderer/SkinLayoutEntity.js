@@ -19,8 +19,8 @@ var SkinLayoutEntity = class SkinLayoutEntity {
   shade = 0;
   _id;
   _name;
-  constructor(e, name) {
-    this._id = e;
+  constructor(id, name) {
+    this._id = id;
     this._name = name;
   }
   get id() {

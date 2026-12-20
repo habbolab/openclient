@@ -47,144 +47,153 @@ var macLanguageEncodings = {
   143: "x-mac-inuit",
   146: "x-mac-gaelic",
 };
-function getEncoding(i, e, t) {
-  switch (i) {
+function getEncoding(platformID, encodingID, languageID) {
+  switch (platformID) {
     case 0:
       return utf16;
     case 1:
-      return macLanguageEncodings[t] || macScriptEncodings[e];
+      return macLanguageEncodings[languageID] || macScriptEncodings[encodingID];
     case 3:
-      if (e === 1 || e === 10) return utf16;
+      if (encodingID === 1 || encodingID === 10) return utf16;
       break;
   }
 }
 __name(getEncoding, "getEncoding");
-function parseNameTable(i, e, t) {
+function parseNameTable(data, start, languages) {
   for (
-    var r = {},
-      a = new opentypeParse.Parser(i, e),
-      s = a.parseUShort(),
-      o = a.parseUShort(),
-      d = a.offset + a.parseUShort(),
-      c = 0;
-    c < o;
-    c++
+    var names = {},
+      parser = new opentypeParse.Parser(data, start),
+      format = parser.parseUShort(),
+      count = parser.parseUShort(),
+      stringOffset = parser.offset + parser.parseUShort(),
+      i = 0;
+    i < count;
+    i++
   ) {
-    var f = a.parseUShort();
-    var l = a.parseUShort();
-    var b = a.parseUShort();
-    var _ = a.parseUShort();
-    var u = nameTableNames[_] || _;
-    var p = a.parseUShort();
-    var m = a.parseUShort();
-    var v = getLanguageCode(f, b, t);
-    var w = getEncoding(f, l, b);
-    if (w !== void 0 && v !== void 0) {
-      var I = void 0;
-      if (w === utf16) {
-        I = opentypeDecode.UTF16(i, d + m, p);
+    var platformID = parser.parseUShort();
+    var encodingID = parser.parseUShort();
+    var languageID = parser.parseUShort();
+    var nameID = parser.parseUShort();
+    var name = nameTableNames[nameID] || nameID;
+    var length = parser.parseUShort();
+    var offset = parser.parseUShort();
+    var language = getLanguageCode(platformID, languageID, languages);
+    var encoding = getEncoding(platformID, encodingID, languageID);
+    if (encoding !== void 0 && language !== void 0) {
+      var text = void 0;
+      if (encoding === utf16) {
+        text = opentypeDecode.UTF16(data, stringOffset + offset, length);
       } else {
-        I = opentypeDecode.MACSTRING(i, d + m, p, w);
+        text = opentypeDecode.MACSTRING(data, stringOffset + offset, length, encoding);
       }
-      if (I) {
-        var C = r[u];
-        if (C === void 0) {
-          C = r[u] = {};
+      if (text) {
+        var translations = names[name];
+        if (translations === void 0) {
+          translations = names[name] = {};
         }
-        C[v] = I;
+        translations[language] = text;
       }
     }
   }
   var W = 0;
-  if (s === 1) {
-    W = a.parseUShort();
+  if (format === 1) {
+    W = parser.parseUShort();
   }
-  return r;
+  return names;
 }
 __name(parseNameTable, "parseNameTable");
-function reverseDict(i) {
-  var e = {};
-  for (var t in i) e[i[t]] = parseInt(t);
-  return e;
+function reverseDict(dict) {
+  var reversed = {};
+  for (var key in dict) reversed[dict[key]] = parseInt(key);
+  return reversed;
 }
 __name(reverseDict, "reverseDict");
-function makeNameRecord(value, value2, value3, r, a, s) {
+function makeNameRecord(value, value2, value3, nameID, length, offset) {
   return new table.Record("NameRecord", [
     { name: "platformID", type: "USHORT", value },
     { name: "encodingID", type: "USHORT", value: value2 },
     { name: "languageID", type: "USHORT", value: value3 },
-    { name: "nameID", type: "USHORT", value: r },
-    { name: "length", type: "USHORT", value: a },
-    { name: "offset", type: "USHORT", value: s },
+    { name: "nameID", type: "USHORT", value: nameID },
+    { name: "length", type: "USHORT", value: length },
+    { name: "offset", type: "USHORT", value: offset },
   ]);
 }
 __name(makeNameRecord, "makeNameRecord");
-function findSubArray(i, e) {
-  var length = i.length;
-  var r = e.length - length + 1;
-  e: for (var a = 0; a < r; a++)
-    for (; a < r; a++) {
-      for (var s = 0; s < length; s++) if (e[a + s] !== i[s]) continue e;
-      return a;
+function findSubArray(needle, haystack) {
+  var length = needle.length;
+  var limit = haystack.length - length + 1;
+  e: for (var start = 0; start < limit; start++)
+    for (; start < limit; start++) {
+      for (var s = 0; s < length; s++) if (haystack[start + s] !== needle[s]) continue e;
+      return start;
     }
   return -1;
 }
 __name(findSubArray, "findSubArray");
-function addStringToPool(i, e) {
-  var t = findSubArray(i, e);
-  if (t < 0) {
-    t = e.length;
-    for (var r = 0, length = i.length; r < length; ++r) e.push(i[r]);
+function addStringToPool(string, pool) {
+  var offset = findSubArray(string, pool);
+  if (offset < 0) {
+    offset = pool.length;
+    for (var i = 0, length = string.length; i < length; ++i) pool.push(string[i]);
   }
-  return t;
+  return offset;
 }
 __name(addStringToPool, "addStringToPool");
-function makeNameTable(i, e) {
-  var t;
-  var r = [];
-  var a = {};
-  var s = reverseDict(nameTableNames);
-  for (var o in i) {
-    var d = s[o];
-    if (d === void 0) {
-      d = o;
+function makeNameTable(names, languageTags) {
+  var nameID;
+  var nameIds = [];
+  var namesById = {};
+  var nameIdByName = reverseDict(nameTableNames);
+  for (var name in names) {
+    var nameIdKey = nameIdByName[name];
+    if (nameIdKey === void 0) {
+      nameIdKey = name;
     }
-    t = parseInt(d);
-    if (isNaN(t)) throw new Error('Name table entry "' + o + '" does not exist, see nameTableNames for complete list.');
-    a[t] = i[o];
-    r.push(t);
+    nameID = parseInt(nameIdKey);
+    if (isNaN(nameID))
+      throw new Error('Name table entry "' + name + '" does not exist, see nameTableNames for complete list.');
+    namesById[nameID] = names[name];
+    nameIds.push(nameID);
   }
-  for (var c = reverseDict(macLanguages), f = reverseDict(windowsLanguages), l = [], b = [], _ = 0; _ < r.length; _++) {
-    t = r[_];
-    var u = a[t];
-    for (var p in u) {
-      var m = u[p];
-      var v = 1;
-      var w = c[p];
-      var I = macLanguageToScript[w];
-      var C = getEncoding(v, I, w);
-      var W = opentypeEncode.MACSTRING(m, C);
-      if (W === void 0) {
-        v = 0;
-        w = e.indexOf(p);
-        if (w < 0) {
-          w = e.length;
-          e.push(p);
+  for (
+    var macLanguageIds = reverseDict(macLanguages),
+      windowsLanguageIds = reverseDict(windowsLanguages),
+      records = [],
+      stringPool = [],
+      i = 0;
+    i < nameIds.length;
+    i++
+  ) {
+    nameID = nameIds[i];
+    var translations = namesById[nameID];
+    for (var language in translations) {
+      var text = translations[language];
+      var platformID = 1;
+      var languageID = macLanguageIds[language];
+      var encodingID = macLanguageToScript[languageID];
+      var encoding = getEncoding(platformID, encodingID, languageID);
+      var macString = opentypeEncode.MACSTRING(text, encoding);
+      if (macString === void 0) {
+        platformID = 0;
+        languageID = languageTags.indexOf(language);
+        if (languageID < 0) {
+          languageID = languageTags.length;
+          languageTags.push(language);
         }
-        I = 4;
-        W = opentypeEncode.UTF16(m);
+        encodingID = 4;
+        macString = opentypeEncode.UTF16(text);
       }
-      var T = addStringToPool(W, b);
-      l.push(makeNameRecord(v, I, w, t, W.length, T));
-      var k = f[p];
-      if (k !== void 0) {
-        var S = opentypeEncode.UTF16(m);
-        var V = addStringToPool(S, b);
-        l.push(makeNameRecord(3, 1, k, t, S.length, V));
+      var stringOffset = addStringToPool(macString, stringPool);
+      records.push(makeNameRecord(platformID, encodingID, languageID, nameID, macString.length, stringOffset));
+      var windowsLanguageID = windowsLanguageIds[language];
+      if (windowsLanguageID !== void 0) {
+        var utf16String = opentypeEncode.UTF16(text);
+        var windowsStringOffset = addStringToPool(utf16String, stringPool);
+        records.push(makeNameRecord(3, 1, windowsLanguageID, nameID, utf16String.length, windowsStringOffset));
       }
     }
   }
-  l.sort(function (Y, te) {
+  records.sort(function (Y, te) {
     return (
       Y.platformID - te.platformID ||
       Y.encodingID - te.encodingID ||
@@ -193,17 +202,17 @@ function makeNameTable(i, e) {
     );
   });
   for (
-    var z = new table.Table("name", [
+    var nameTable = new table.Table("name", [
         { name: "format", type: "USHORT", value: 0 },
-        { name: "count", type: "USHORT", value: l.length },
-        { name: "stringOffset", type: "USHORT", value: 6 + l.length * 12 },
+        { name: "count", type: "USHORT", value: records.length },
+        { name: "stringOffset", type: "USHORT", value: 6 + records.length * 12 },
       ]),
       X = 0;
-    X < l.length;
+    X < records.length;
     X++
   )
-    z.fields.push({ name: "record_" + X, type: "RECORD", value: l[X] });
-  z.fields.push({ name: "strings", type: "LITERAL", value: b });
-  return z;
+    nameTable.fields.push({ name: "record_" + X, type: "RECORD", value: records[X] });
+  nameTable.fields.push({ name: "strings", type: "LITERAL", value: stringPool });
+  return nameTable;
 }
 __name(makeNameTable, "makeNameTable");

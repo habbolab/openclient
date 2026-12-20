@@ -2,12 +2,12 @@ var PlaceObjectMessageComposer = class {
   static {
     __name(this, "PlaceObjectMessageComposer");
   }
-  constructor(objectId, objectCategory, wallLocation, a, s, dir) {
+  constructor(objectId, objectCategory, wallLocation, x, y, dir) {
     this._objectId = objectId;
     this._objectCategory = objectCategory;
     this._wallLocation = wallLocation;
-    this._x = a;
-    this._y = s;
+    this._x = x;
+    this._y = y;
     this._dir = dir;
   }
   getMessageArray() {

@@ -3,9 +3,9 @@ var UnbanUserFromRoomMessageComposer = class {
     __name(this, "UnbanUserFromRoomMessageComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(userId, roomId) {
+    this._data.push(userId);
+    this._data.push(roomId);
   }
   getMessageArray() {
     return this._data ?? [];

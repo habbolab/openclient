@@ -37,8 +37,8 @@ var FakeMainViewCtrl = class {
     this._habboNewNavigator?.refresh();
     return true;
   }
-  startSearch(e, t, r = "-1", a = 1) {
-    this._habboNewNavigator?.performSearch(this.getSearchCodeByLegacySearchType(t), r);
+  startSearch(e, searchType, r = "-1", a = 1) {
+    this._habboNewNavigator?.performSearch(this.getSearchCodeByLegacySearchType(searchType), r);
   }
   update(e) {}
   get searchInput() {
@@ -50,8 +50,8 @@ var FakeMainViewCtrl = class {
   get isPhaseOneNavigator() {
     return this._oldNavigator?.mainViewCtrl?.isPhaseOneNavigator ?? false;
   }
-  getSearchCodeByLegacySearchType(e) {
-    switch (e) {
+  getSearchCodeByLegacySearchType(searchType) {
+    switch (searchType) {
       case Tabs.SEARCHTYPE_POPULAR_ROOMS:
         return "popular";
       case Tabs.SEARCHTYPE_ROOMS_WITH_HIGHEST_SCORE:

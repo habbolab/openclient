@@ -1,4 +1,4 @@
-function isMacControlClick(i, e = typeof navigator < "u" && /^Mac/u.test(navigator.platform)) {
-  return e && i?.button === 0 && i.ctrlKey === true;
+function isMacControlClick(event, isMac = typeof navigator < "u" && /^Mac/u.test(navigator.platform)) {
+  return isMac && event?.button === 0 && event.ctrlKey === true;
 }
 __name(isMacControlClick, "isMacControlClick");

@@ -1,218 +1,219 @@
 var uboParserFunctions = [
-  (i, e, t, r, a) => {
-    let s = r[i].toArray(true);
-    e[t] = s[0];
-    e[t + 1] = s[1];
-    e[t + 2] = s[2];
-    e[t + 4] = s[3];
-    e[t + 5] = s[4];
-    e[t + 6] = s[5];
-    e[t + 8] = s[6];
-    e[t + 9] = s[7];
-    e[t + 10] = s[8];
+  (name, data, offset, uniforms, value) => {
+    let matrix = uniforms[name].toArray(true);
+    data[offset] = matrix[0];
+    data[offset + 1] = matrix[1];
+    data[offset + 2] = matrix[2];
+    data[offset + 4] = matrix[3];
+    data[offset + 5] = matrix[4];
+    data[offset + 6] = matrix[5];
+    data[offset + 8] = matrix[6];
+    data[offset + 9] = matrix[7];
+    data[offset + 10] = matrix[8];
   },
-  (i, e, t, r, a) => {
-    a = r[i];
-    e[t] = a.x;
-    e[t + 1] = a.y;
-    e[t + 2] = a.width;
-    e[t + 3] = a.height;
+  (name, data, offset, uniforms, value) => {
+    value = uniforms[name];
+    data[offset] = value.x;
+    data[offset + 1] = value.y;
+    data[offset + 2] = value.width;
+    data[offset + 3] = value.height;
   },
-  (i, e, t, r, a) => {
-    a = r[i];
-    e[t] = a.x;
-    e[t + 1] = a.y;
+  (name, data, offset, uniforms, value) => {
+    value = uniforms[name];
+    data[offset] = value.x;
+    data[offset + 1] = value.y;
   },
-  (i, e, t, r, a) => {
-    a = r[i];
-    e[t] = a.red;
-    e[t + 1] = a.green;
-    e[t + 2] = a.blue;
-    e[t + 3] = a.alpha;
+  (name, data, offset, uniforms, value) => {
+    value = uniforms[name];
+    data[offset] = value.red;
+    data[offset + 1] = value.green;
+    data[offset + 2] = value.blue;
+    data[offset + 3] = value.alpha;
   },
-  (i, e, t, r, a) => {
-    a = r[i];
-    e[t] = a.red;
-    e[t + 1] = a.green;
-    e[t + 2] = a.blue;
+  (name, data, offset, uniforms, value) => {
+    value = uniforms[name];
+    data[offset] = value.red;
+    data[offset + 1] = value.green;
+    data[offset + 2] = value.blue;
   },
 ];
 var uboSingleFunctionsWGSL = {
-  f32: __name((i, e, t, r, a) => {
-    e[t] = a;
+  f32: __name((name, data, offset, uniforms, value) => {
+    data[offset] = value;
   }, "f32"),
-  i32: __name((i, e, t, r, a) => {
-    e[t] = a;
+  i32: __name((name, data, offset, uniforms, value) => {
+    data[offset] = value;
   }, "i32"),
-  "vec2<f32>": __name((i, e, t, r, a) => {
-    e[t] = a[0];
-    e[t + 1] = a[1];
+  "vec2<f32>": __name((name, data, offset, uniforms, value) => {
+    data[offset] = value[0];
+    data[offset + 1] = value[1];
   }, "vec2<f32>"),
-  "vec3<f32>": __name((i, e, t, r, a) => {
-    e[t] = a[0];
-    e[t + 1] = a[1];
-    e[t + 2] = a[2];
+  "vec3<f32>": __name((name, data, offset, uniforms, value) => {
+    data[offset] = value[0];
+    data[offset + 1] = value[1];
+    data[offset + 2] = value[2];
   }, "vec3<f32>"),
-  "vec4<f32>": __name((i, e, t, r, a) => {
-    e[t] = a[0];
-    e[t + 1] = a[1];
-    e[t + 2] = a[2];
-    e[t + 3] = a[3];
+  "vec4<f32>": __name((name, data, offset, uniforms, value) => {
+    data[offset] = value[0];
+    data[offset + 1] = value[1];
+    data[offset + 2] = value[2];
+    data[offset + 3] = value[3];
   }, "vec4<f32>"),
-  "mat2x2<f32>": __name((i, e, t, r, a) => {
-    e[t] = a[0];
-    e[t + 1] = a[1];
-    e[t + 2] = a[2];
-    e[t + 3] = a[3];
+  "mat2x2<f32>": __name((name, data, offset, uniforms, value) => {
+    data[offset] = value[0];
+    data[offset + 1] = value[1];
+    data[offset + 2] = value[2];
+    data[offset + 3] = value[3];
   }, "mat2x2<f32>"),
-  "mat3x3<f32>": __name((i, e, t, r, a) => {
-    e[t] = a[0];
-    e[t + 1] = a[1];
-    e[t + 2] = a[2];
-    e[t + 4] = a[3];
-    e[t + 5] = a[4];
-    e[t + 6] = a[5];
-    e[t + 8] = a[6];
-    e[t + 9] = a[7];
-    e[t + 10] = a[8];
+  "mat3x3<f32>": __name((name, data, offset, uniforms, value) => {
+    data[offset] = value[0];
+    data[offset + 1] = value[1];
+    data[offset + 2] = value[2];
+    data[offset + 4] = value[3];
+    data[offset + 5] = value[4];
+    data[offset + 6] = value[5];
+    data[offset + 8] = value[6];
+    data[offset + 9] = value[7];
+    data[offset + 10] = value[8];
   }, "mat3x3<f32>"),
-  "mat4x4<f32>": __name((i, e, t, r, a) => {
-    for (let i = 0; i < 16; i++) e[t + i] = a[i];
+  "mat4x4<f32>": __name((i, data, offset, uniforms, value) => {
+    for (let i = 0; i < 16; i++) data[offset + i] = value[i];
   }, "mat4x4<f32>"),
-  "mat3x2<f32>": __name((i, e, t, r, a) => {
-    for (let i = 0; i < 6; i++) e[t + ((i / 3) | 0) * 4 + (i % 3)] = a[i];
+  "mat3x2<f32>": __name((i, data, offset, uniforms, value) => {
+    for (let i = 0; i < 6; i++) data[offset + ((i / 3) | 0) * 4 + (i % 3)] = value[i];
   }, "mat3x2<f32>"),
-  "mat4x2<f32>": __name((i, e, t, r, a) => {
-    for (let i = 0; i < 8; i++) e[t + ((i / 4) | 0) * 4 + (i % 4)] = a[i];
+  "mat4x2<f32>": __name((i, data, offset, uniforms, value) => {
+    for (let i = 0; i < 8; i++) data[offset + ((i / 4) | 0) * 4 + (i % 4)] = value[i];
   }, "mat4x2<f32>"),
-  "mat2x3<f32>": __name((i, e, t, r, a) => {
-    for (let i = 0; i < 6; i++) e[t + ((i / 2) | 0) * 4 + (i % 2)] = a[i];
+  "mat2x3<f32>": __name((i, data, offset, uniforms, value) => {
+    for (let i = 0; i < 6; i++) data[offset + ((i / 2) | 0) * 4 + (i % 2)] = value[i];
   }, "mat2x3<f32>"),
-  "mat4x3<f32>": __name((i, e, t, r, a) => {
-    for (let i = 0; i < 12; i++) e[t + ((i / 4) | 0) * 4 + (i % 4)] = a[i];
+  "mat4x3<f32>": __name((i, data, offset, uniforms, value) => {
+    for (let i = 0; i < 12; i++) data[offset + ((i / 4) | 0) * 4 + (i % 4)] = value[i];
   }, "mat4x3<f32>"),
-  "mat2x4<f32>": __name((i, e, t, r, a) => {
-    for (let i = 0; i < 8; i++) e[t + ((i / 2) | 0) * 4 + (i % 2)] = a[i];
+  "mat2x4<f32>": __name((i, data, offset, uniforms, value) => {
+    for (let i = 0; i < 8; i++) data[offset + ((i / 2) | 0) * 4 + (i % 2)] = value[i];
   }, "mat2x4<f32>"),
-  "mat3x4<f32>": __name((i, e, t, r, a) => {
-    for (let i = 0; i < 12; i++) e[t + ((i / 3) | 0) * 4 + (i % 3)] = a[i];
+  "mat3x4<f32>": __name((i, data, offset, uniforms, value) => {
+    for (let i = 0; i < 12; i++) data[offset + ((i / 3) | 0) * 4 + (i % 3)] = value[i];
   }, "mat3x4<f32>"),
 };
 var uboSingleFunctionsSTD40 = {
-  f32: __name((i, e, t, r, a) => {
-    e[t] = a;
+  f32: __name((name, data, offset, uniforms, value) => {
+    data[offset] = value;
   }, "f32"),
-  i32: __name((i, e, t, r, a) => {
-    e[t] = a;
+  i32: __name((name, data, offset, uniforms, value) => {
+    data[offset] = value;
   }, "i32"),
-  "vec2<f32>": __name((i, e, t, r, a) => {
-    e[t] = a[0];
-    e[t + 1] = a[1];
+  "vec2<f32>": __name((name, data, offset, uniforms, value) => {
+    data[offset] = value[0];
+    data[offset + 1] = value[1];
   }, "vec2<f32>"),
-  "vec3<f32>": __name((i, e, t, r, a) => {
-    e[t] = a[0];
-    e[t + 1] = a[1];
-    e[t + 2] = a[2];
+  "vec3<f32>": __name((name, data, offset, uniforms, value) => {
+    data[offset] = value[0];
+    data[offset + 1] = value[1];
+    data[offset + 2] = value[2];
   }, "vec3<f32>"),
-  "vec4<f32>": __name((i, e, t, r, a) => {
-    e[t] = a[0];
-    e[t + 1] = a[1];
-    e[t + 2] = a[2];
-    e[t + 3] = a[3];
+  "vec4<f32>": __name((name, data, offset, uniforms, value) => {
+    data[offset] = value[0];
+    data[offset + 1] = value[1];
+    data[offset + 2] = value[2];
+    data[offset + 3] = value[3];
   }, "vec4<f32>"),
-  "mat2x2<f32>": __name((i, e, t, r, a) => {
-    e[t] = a[0];
-    e[t + 1] = a[1];
-    e[t + 4] = a[2];
-    e[t + 5] = a[3];
+  "mat2x2<f32>": __name((name, data, offset, uniforms, value) => {
+    data[offset] = value[0];
+    data[offset + 1] = value[1];
+    data[offset + 4] = value[2];
+    data[offset + 5] = value[3];
   }, "mat2x2<f32>"),
-  "mat3x3<f32>": __name((i, e, t, r, a) => {
-    e[t] = a[0];
-    e[t + 1] = a[1];
-    e[t + 2] = a[2];
-    e[t + 4] = a[3];
-    e[t + 5] = a[4];
-    e[t + 6] = a[5];
-    e[t + 8] = a[6];
-    e[t + 9] = a[7];
-    e[t + 10] = a[8];
+  "mat3x3<f32>": __name((name, data, offset, uniforms, value) => {
+    data[offset] = value[0];
+    data[offset + 1] = value[1];
+    data[offset + 2] = value[2];
+    data[offset + 4] = value[3];
+    data[offset + 5] = value[4];
+    data[offset + 6] = value[5];
+    data[offset + 8] = value[6];
+    data[offset + 9] = value[7];
+    data[offset + 10] = value[8];
   }, "mat3x3<f32>"),
-  "mat4x4<f32>": __name((i, e, t, r, a) => {
-    for (let i = 0; i < 16; i++) e[t + i] = a[i];
+  "mat4x4<f32>": __name((i, data, offset, uniforms, value) => {
+    for (let i = 0; i < 16; i++) data[offset + i] = value[i];
   }, "mat4x4<f32>"),
-  "mat3x2<f32>": __name((i, e, t, r, a) => {
-    for (let i = 0; i < 6; i++) e[t + ((i / 3) | 0) * 4 + (i % 3)] = a[i];
+  "mat3x2<f32>": __name((i, data, offset, uniforms, value) => {
+    for (let i = 0; i < 6; i++) data[offset + ((i / 3) | 0) * 4 + (i % 3)] = value[i];
   }, "mat3x2<f32>"),
-  "mat4x2<f32>": __name((i, e, t, r, a) => {
-    for (let i = 0; i < 8; i++) e[t + ((i / 4) | 0) * 4 + (i % 4)] = a[i];
+  "mat4x2<f32>": __name((i, data, offset, uniforms, value) => {
+    for (let i = 0; i < 8; i++) data[offset + ((i / 4) | 0) * 4 + (i % 4)] = value[i];
   }, "mat4x2<f32>"),
-  "mat2x3<f32>": __name((i, e, t, r, a) => {
-    for (let i = 0; i < 6; i++) e[t + ((i / 2) | 0) * 4 + (i % 2)] = a[i];
+  "mat2x3<f32>": __name((i, data, offset, uniforms, value) => {
+    for (let i = 0; i < 6; i++) data[offset + ((i / 2) | 0) * 4 + (i % 2)] = value[i];
   }, "mat2x3<f32>"),
-  "mat4x3<f32>": __name((i, e, t, r, a) => {
-    for (let i = 0; i < 12; i++) e[t + ((i / 4) | 0) * 4 + (i % 4)] = a[i];
+  "mat4x3<f32>": __name((i, data, offset, uniforms, value) => {
+    for (let i = 0; i < 12; i++) data[offset + ((i / 4) | 0) * 4 + (i % 4)] = value[i];
   }, "mat4x3<f32>"),
-  "mat2x4<f32>": __name((i, e, t, r, a) => {
-    for (let i = 0; i < 8; i++) e[t + ((i / 2) | 0) * 4 + (i % 2)] = a[i];
+  "mat2x4<f32>": __name((i, data, offset, uniforms, value) => {
+    for (let i = 0; i < 8; i++) data[offset + ((i / 2) | 0) * 4 + (i % 2)] = value[i];
   }, "mat2x4<f32>"),
-  "mat3x4<f32>": __name((i, e, t, r, a) => {
-    for (let i = 0; i < 12; i++) e[t + ((i / 3) | 0) * 4 + (i % 3)] = a[i];
+  "mat3x4<f32>": __name((i, data, offset, uniforms, value) => {
+    for (let i = 0; i < 12; i++) data[offset + ((i / 3) | 0) * 4 + (i % 3)] = value[i];
   }, "mat3x4<f32>"),
 };
-function generateUboSyncPolyfillSTD40(i) {
-  return generateUboSyncPolyfill(i, uboSingleFunctionsSTD40, (e) => {
-    let t = Math.max(wgslToStd40Size[e.data.type] / 16, 1);
-    let r = e.data.value.length / e.data.size;
-    let a = (4 - (r % 4)) % 4;
-    return (s, o, d, c, f) => {
-      let l = 0;
-      for (let i = 0; i < e.data.size * t; i++) {
-        for (let j = 0; j < r; j++) o[d++] = f[l++];
-        d += a;
+function generateUboSyncPolyfillSTD40(uboElements) {
+  return generateUboSyncPolyfill(uboElements, uboSingleFunctionsSTD40, (uboElement) => {
+    let rowCount = Math.max(wgslToStd40Size[uboElement.data.type] / 16, 1);
+    let elementSize = uboElement.data.value.length / uboElement.data.size;
+    let padding = (4 - (elementSize % 4)) % 4;
+    return (name, data, offset, uniforms, value) => {
+      let valueIndex = 0;
+      for (let i = 0; i < uboElement.data.size * rowCount; i++) {
+        for (let j = 0; j < elementSize; j++) data[offset++] = value[valueIndex++];
+        offset += padding;
       }
     };
   });
 }
 __name(generateUboSyncPolyfillSTD40, "generateUboSyncPolyfillSTD40");
-function generateUboSyncPolyfillWGSL(i) {
-  return generateUboSyncPolyfill(i, uboSingleFunctionsWGSL, (e) => {
-    let { size: t, align: r } = wgslAlignSizeData[e.data.type];
-    let a = (Math.max(t, r) - t) / 4;
-    return (s, o, d, c, f) => {
-      let l = 0;
-      for (let i = 0; i < e.data.size; i++) {
-        for (let j = 0; j < t / 4; j++) o[d++] = f[l++];
-        d += a;
+function generateUboSyncPolyfillWGSL(uboElements) {
+  return generateUboSyncPolyfill(uboElements, uboSingleFunctionsWGSL, (uboElement) => {
+    let { size, align } = wgslAlignSizeData[uboElement.data.type];
+    let padding = (Math.max(size, align) - size) / 4;
+    return (name, data, offset, uniforms, value) => {
+      let valueIndex = 0;
+      for (let i = 0; i < uboElement.data.size; i++) {
+        for (let j = 0; j < size / 4; j++) data[offset++] = value[valueIndex++];
+        offset += padding;
       }
     };
   });
 }
 __name(generateUboSyncPolyfillWGSL, "generateUboSyncPolyfillWGSL");
-function generateUboSyncPolyfill(i, e, t) {
-  let r = {};
-  for (let a in i) {
-    let s = i[a];
-    let data = s.data;
-    let d = false;
-    r[data.name] = { offset: s.offset / 4, func: null };
+function generateUboSyncPolyfill(i, singleFunctions, arrayFunctionFactory) {
+  let syncFunctions = {};
+  for (let key in i) {
+    let uboElement = i[key];
+    let data = uboElement.data;
+    let matched = false;
+    syncFunctions[data.name] = { offset: uboElement.offset / 4, func: null };
     for (let i = 0; i < uniformParsers.length; i++) {
-      let f = uniformParsers[i];
-      if (data.type === f.type && f.test(data)) {
-        r[data.name].func = uboParserFunctions[i];
-        d = true;
+      let parser = uniformParsers[i];
+      if (data.type === parser.type && parser.test(data)) {
+        syncFunctions[data.name].func = uboParserFunctions[i];
+        matched = true;
         break;
       }
     }
-    if (!d) {
+    if (!matched) {
       if (data.size === 1) {
-        r[data.name].func = e[data.type];
+        syncFunctions[data.name].func = singleFunctions[data.type];
       } else {
-        r[data.name].func = t(s);
+        syncFunctions[data.name].func = arrayFunctionFactory(uboElement);
       }
     }
   }
-  return (a, s, o, d) => {
-    for (let c in r) r[c].func(c, s, d + r[c].offset, a, a[c]);
+  return (uniforms, data, dataInt32, offset) => {
+    for (let name in syncFunctions)
+      syncFunctions[name].func(name, data, offset + syncFunctions[name].offset, uniforms, uniforms[name]);
   };
 }
 __name(generateUboSyncPolyfill, "generateUboSyncPolyfill");

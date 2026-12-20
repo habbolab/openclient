@@ -1,47 +1,47 @@
 var kawaseDefineProperty = Object.defineProperty;
 var kawaseDefNormalProp = __name(
-  (i, e, t) =>
-    e in i
-      ? kawaseDefineProperty(i, e, { enumerable: true, configurable: true, writable: true, value: t })
-      : (i[e] = t),
+  (target, key, value) =>
+    key in target
+      ? kawaseDefineProperty(target, key, { enumerable: true, configurable: true, writable: true, value })
+      : (target[key] = value),
   "__defNormalProp",
 );
-var kawasePublicField = __name((i, e, t) => {
-  kawaseDefNormalProp(i, typeof e != "symbol" ? e + "" : e, t);
-  return t;
+var kawasePublicField = __name((target, key, value) => {
+  kawaseDefNormalProp(target, typeof key != "symbol" ? key + "" : key, value);
+  return value;
 }, "__publicField");
 var KawaseBlurFilter = class KawaseBlurFilter extends FilterExport {
   static {
     __name(this, "_KawaseBlurFilter");
   }
-  constructor(...e) {
-    let t = e[0] ?? {};
-    if (typeof t == "number" || Array.isArray(t)) {
+  constructor(...args) {
+    let options = args[0] ?? {};
+    if (typeof options == "number" || Array.isArray(options)) {
       deprecation(
         "6.0.0",
         "KawaseBlurFilter constructor params are now options object. See params: { strength, quality, clamp, pixelSize }",
       );
-      t = { strength: t };
-      if (e[1] !== void 0) {
-        t.quality = e[1];
+      options = { strength: options };
+      if (args[1] !== void 0) {
+        options.quality = args[1];
       }
-      if (e[2] !== void 0) {
-        t.clamp = e[2];
+      if (args[2] !== void 0) {
+        options.clamp = args[2];
       }
     }
-    t = { ...KawaseBlurFilter.DEFAULT_OPTIONS, ...t };
-    let r = GpuProgram.from({
+    options = { ...KawaseBlurFilter.DEFAULT_OPTIONS, ...options };
+    let gpuProgram = GpuProgram.from({
       vertex: { source: wgslVertex, entryPoint: "mainVertex" },
-      fragment: { source: t?.clamp ? kawaseBlurClampWgsl : kawaseBlurWgsl, entryPoint: "mainFragment" },
+      fragment: { source: options?.clamp ? kawaseBlurClampWgsl : kawaseBlurWgsl, entryPoint: "mainFragment" },
     });
-    let a = GlProgramExport.from({
+    let glProgram = GlProgramExport.from({
       vertex: defaultFilterVert,
-      fragment: t?.clamp ? kawaseBlurClampFrag : kawaseBlurFrag,
+      fragment: options?.clamp ? kawaseBlurClampFrag : kawaseBlurFrag,
       name: "kawase-blur-filter",
     });
     super({
-      gpuProgram: r,
-      glProgram: a,
+      gpuProgram,
+      glProgram,
       resources: { kawaseBlurUniforms: { uOffset: { value: new Float32Array(2), type: "vec2<f32>" } } },
     });
     kawasePublicField(this, "uniforms");
@@ -51,45 +51,45 @@ var KawaseBlurFilter = class KawaseBlurFilter extends FilterExport {
     kawasePublicField(this, "_blur");
     kawasePublicField(this, "_quality");
     this.uniforms = this.resources.kawaseBlurUniforms.uniforms;
-    this.pixelSize = t.pixelSize ?? { x: 1, y: 1 };
-    if (Array.isArray(t.strength)) {
-      this.kernels = t.strength;
+    this.pixelSize = options.pixelSize ?? { x: 1, y: 1 };
+    if (Array.isArray(options.strength)) {
+      this.kernels = options.strength;
     } else {
-      if (typeof t.strength == "number") {
-        this._blur = t.strength;
-        this.quality = t.quality ?? 3;
+      if (typeof options.strength == "number") {
+        this._blur = options.strength;
+        this.quality = options.quality ?? 3;
       }
     }
-    this._clamp = !!t.clamp;
+    this._clamp = !!options.clamp;
   }
-  apply(e, t, r, a) {
-    let s = this.pixelSizeX / t.source.width;
-    let o = this.pixelSizeY / t.source.height;
-    let d;
+  apply(filterManager, input, output, clearMode) {
+    let texelSizeX = this.pixelSizeX / input.source.width;
+    let texelSizeY = this.pixelSizeY / input.source.height;
+    let offset;
     if (this._quality === 1 || this._blur === 0) {
-      d = this._kernels[0] + 0.5;
-      this.uniforms.uOffset[0] = d * s;
-      this.uniforms.uOffset[1] = d * o;
-      e.applyFilter(this, t, r, a);
+      offset = this._kernels[0] + 0.5;
+      this.uniforms.uOffset[0] = offset * texelSizeX;
+      this.uniforms.uOffset[1] = offset * texelSizeY;
+      filterManager.applyFilter(this, input, output, clearMode);
     } else {
-      let sameSizeTexture = TexturePool.getSameSizeTexture(t);
-      let f = t;
-      let l = sameSizeTexture;
-      let b;
-      let _ = this._quality - 1;
-      for (let i = 0; i < _; i++) {
-        d = this._kernels[i] + 0.5;
-        this.uniforms.uOffset[0] = d * s;
-        this.uniforms.uOffset[1] = d * o;
-        e.applyFilter(this, f, l, true);
-        b = f;
-        f = l;
-        l = b;
+      let sameSizeTexture = TexturePool.getSameSizeTexture(input);
+      let sourceTexture = input;
+      let targetTexture = sameSizeTexture;
+      let swapTexture;
+      let lastIndex = this._quality - 1;
+      for (let i = 0; i < lastIndex; i++) {
+        offset = this._kernels[i] + 0.5;
+        this.uniforms.uOffset[0] = offset * texelSizeX;
+        this.uniforms.uOffset[1] = offset * texelSizeY;
+        filterManager.applyFilter(this, sourceTexture, targetTexture, true);
+        swapTexture = sourceTexture;
+        sourceTexture = targetTexture;
+        targetTexture = swapTexture;
       }
-      d = this._kernels[_] + 0.5;
-      this.uniforms.uOffset[0] = d * s;
-      this.uniforms.uOffset[1] = d * o;
-      e.applyFilter(this, f, r, a);
+      offset = this._kernels[lastIndex] + 0.5;
+      this.uniforms.uOffset[0] = offset * texelSizeX;
+      this.uniforms.uOffset[1] = offset * texelSizeY;
+      filterManager.applyFilter(this, sourceTexture, output, clearMode);
       TexturePool.returnTexture(sameSizeTexture);
     }
   }
@@ -103,8 +103,8 @@ var KawaseBlurFilter = class KawaseBlurFilter extends FilterExport {
   get quality() {
     return this._quality;
   }
-  set quality(e) {
-    this._quality = Math.max(1, Math.round(e));
+  set quality(quality) {
+    this._quality = Math.max(1, Math.round(quality));
     this._generateKernels();
   }
   get kernels() {
@@ -123,49 +123,49 @@ var KawaseBlurFilter = class KawaseBlurFilter extends FilterExport {
   get pixelSize() {
     return this._pixelSize;
   }
-  set pixelSize(e) {
-    if (typeof e == "number") {
-      this.pixelSizeX = this.pixelSizeY = e;
+  set pixelSize(pixelSize) {
+    if (typeof pixelSize == "number") {
+      this.pixelSizeX = this.pixelSizeY = pixelSize;
       return;
     }
-    if (Array.isArray(e)) {
-      this.pixelSizeX = e[0];
-      this.pixelSizeY = e[1];
+    if (Array.isArray(pixelSize)) {
+      this.pixelSizeX = pixelSize[0];
+      this.pixelSizeY = pixelSize[1];
       return;
     }
-    this._pixelSize = e;
+    this._pixelSize = pixelSize;
   }
   get pixelSizeX() {
     return this.pixelSize.x;
   }
-  set pixelSizeX(e) {
-    this.pixelSize.x = e;
+  set pixelSizeX(value) {
+    this.pixelSize.x = value;
   }
   get pixelSizeY() {
     return this.pixelSize.y;
   }
-  set pixelSizeY(e) {
-    this.pixelSize.y = e;
+  set pixelSizeY(value) {
+    this.pixelSize.y = value;
   }
   get clamp() {
     return this._clamp;
   }
   _updatePadding() {
-    this.padding = Math.ceil(this._kernels.reduce((e, t) => e + t + 0.5, 0));
+    this.padding = Math.ceil(this._kernels.reduce((sum, kernel) => sum + kernel + 0.5, 0));
   }
   _generateKernels() {
     let blur = this._blur;
     let quality = this._quality;
-    let r = [blur];
+    let kernels = [blur];
     if (blur > 0) {
-      let a = blur;
-      let s = blur / quality;
+      let currentBlur = blur;
+      let step = blur / quality;
       for (let i = 1; i < quality; i++) {
-        a -= s;
-        r.push(a);
+        currentBlur -= step;
+        kernels.push(currentBlur);
       }
     }
-    this._kernels = r;
+    this._kernels = kernels;
     this._updatePadding();
   }
 };

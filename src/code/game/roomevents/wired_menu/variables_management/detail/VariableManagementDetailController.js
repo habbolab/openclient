@@ -15,11 +15,14 @@ var VariableManagementDetailController = class extends Component {
       new WiredUserPermanentVariablesEvent((event) => this.onUserPermanentVariables(event)),
       new WiredSetUserPermanentVariableResultEvent((event) => this.onGetResult(event)),
     ];
-    for (let s of this._messageEvents) this.addMessageEvent(s);
+    for (let messageEvent of this._messageEvents) this.addMessageEvent(messageEvent);
   }
   get dependencies() {
-    let e = __name((r) => this.roomEventHandler(r), "roomEventHandlerCallback");
-    let t = __name((r) => this.roomSessionEventHandler(r), "roomSessionEventHandlerCallback");
+    let roomDisposedCallback = __name((event) => this.roomEventHandler(event), "roomEventHandlerCallback");
+    let sessionStartedCallback = __name(
+      (event) => this.roomSessionEventHandler(event),
+      "roomSessionEventHandlerCallback",
+    );
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
@@ -43,10 +46,10 @@ var VariableManagementDetailController = class extends Component {
           this._roomEngine = roomEngine;
         },
         false,
-        [{ type: RoomEngineEvent.ROOM_DISPOSED, callback: e }],
+        [{ type: RoomEngineEvent.ROOM_DISPOSED, callback: roomDisposedCallback }],
       ),
       new ComponentDependency(new IIDHabboRoomSessionManager(), null, false, [
-        { type: RoomSessionEvent.STARTED, callback: t },
+        { type: RoomSessionEvent.STARTED, callback: sessionStartedCallback },
       ]),
     ]);
   }
@@ -85,7 +88,7 @@ var VariableManagementDetailController = class extends Component {
     if (!this._previewerDisposed) {
       this._view?.dispose();
       this._view = null;
-      for (let e of this._messageEvents ?? []) this.removeMessageEvent(e);
+      for (let messageEvent of this._messageEvents ?? []) this.removeMessageEvent(messageEvent);
       this._messageEvents = null;
       this._data = null;
       this._variablesById = null;
@@ -100,17 +103,17 @@ var VariableManagementDetailController = class extends Component {
     }
   }
   onUserPermanentVariables(event) {
-    let t = ClassUtils.getParserAs(event, WiredUserPermanentVariablesMessageParser);
-    if (t == null) return;
-    let list = t.list;
+    let parser = ClassUtils.getParserAs(event, WiredUserPermanentVariablesMessageParser);
+    if (parser == null) return;
+    let list = parser.list;
     if (list != null) {
-      this._roomEvents.variablesSynchronizer.getAllVariables((a) => this.initializeData(a, list));
+      this._roomEvents.variablesSynchronizer.getAllVariables((variables) => this.initializeData(variables, list));
     }
   }
-  initializeData(e, data) {
+  initializeData(variables, data) {
     this._data = data;
     this._variablesById = Object.create(null);
-    for (let r of e) this._variablesById[r.variableId] = r;
+    for (let variable of variables) this._variablesById[variable.variableId] = variable;
     this.dataIsReady();
   }
   dataIsReady() {
@@ -123,12 +126,12 @@ var VariableManagementDetailController = class extends Component {
     }
   }
   onGetResult(wiredSetUserPermanentVariableResultEvent) {
-    let t = ClassUtils.getParserAs(
+    let parser = ClassUtils.getParserAs(
       wiredSetUserPermanentVariableResultEvent,
       WiredSetUserPermanentVariableResultMessageParser,
     );
-    if (t != null) {
-      if (!t.success) {
+    if (parser != null) {
+      if (!parser.success) {
         this._roomEvents.notifications.addItem(
           "${wiredmenu.variable_management_detail.notification.modification_failed}",
           NotificationType.WIRED,
@@ -136,9 +139,9 @@ var VariableManagementDetailController = class extends Component {
       }
     }
   }
-  roomSessionEventHandler = __name((e) => {}, "roomSessionEventHandler");
-  roomEventHandler = __name((e) => {
-    if (this._roomEngine != null && e.type === RoomEngineEvent.ROOM_DISPOSED) {
+  roomSessionEventHandler = __name((event) => {}, "roomSessionEventHandler");
+  roomEventHandler = __name((event) => {
+    if (this._roomEngine != null && event.type === RoomEngineEvent.ROOM_DISPOSED) {
       this._view?.hide();
     }
   }, "roomEventHandler");

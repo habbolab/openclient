@@ -10,8 +10,8 @@ var RoomWidgetChatMessage = class RoomWidgetChatMessage extends RoomWidgetMessag
   _text;
   _recipientName;
   _styleId;
-  constructor(e, text, chatType = RoomWidgetChatMessage.CHAT_TYPE_SPEAK, recipientName = "", styleId = 0) {
-    super(e);
+  constructor(type, text, chatType = RoomWidgetChatMessage.CHAT_TYPE_SPEAK, recipientName = "", styleId = 0) {
+    super(type);
     this._text = text;
     this._chatType = chatType;
     this._recipientName = recipientName;

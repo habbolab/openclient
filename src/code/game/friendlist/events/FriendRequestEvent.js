@@ -5,8 +5,8 @@ var FriendRequestEvent = class extends FlashEvent {
   static ACCEPTED = "FRE_ACCEPTED";
   static DECLINED = "FRE_DECLINED";
   _requestId;
-  constructor(e, requestId, r = false, a = false) {
-    super(e, r, a);
+  constructor(type, requestId, bubbles = false, cancelable = false) {
+    super(type, bubbles, cancelable);
     this._requestId = requestId;
   }
   get requestId() {

@@ -1,6 +1,6 @@
 var PetsCatalogWidget = class extends CatalogWidget {
-  constructor(t, catalog) {
-    super(t);
+  constructor(window, catalog) {
+    super(window);
     this._catalog = catalog;
   }
   static {
@@ -46,14 +46,14 @@ var PetsCatalogWidget = class extends CatalogWidget {
       ((this._inputField.caption = ""), (this._offers = new HabboMap()), (this.page?.offers.length ?? 0) === 0)
     )
       return false;
-    let t = this.page?.offers[0];
-    return t == null ||
-      ((this._petTypeIndex = this.getPetTypeIndexFromProduct(t.localizationId)), this._petTypeIndex >= 8)
+    let firstOffer = this.page?.offers[0];
+    return firstOffer == null ||
+      ((this._petTypeIndex = this.getPetTypeIndexFromProduct(firstOffer.localizationId)), this._petTypeIndex >= 8)
       ? false
-      : (this.updateAvailablePalettes(t.localizationId),
-        (this._selectedProductCode = t.localizationId),
+      : (this.updateAvailablePalettes(firstOffer.localizationId),
+        (this._selectedProductCode = firstOffer.localizationId),
         this.updateAvailableColors(),
-        this._offers.add(this._petTypeIndex, t),
+        this._offers.add(this._petTypeIndex, firstOffer),
         this.events?.addEventListener?.(CatalogWidgetEventEnum.SELECT_PRODUCT, this.onSelectProduct),
         this.events?.addEventListener?.(CatalogWidgetEventEnum.COLOUR_INDEX, this.onColourIndex),
         this.events?.addEventListener?.(CatalogWidgetEventEnum.APPROVE_NAME_RESULT, this.onApproveNameResult),
@@ -61,15 +61,15 @@ var PetsCatalogWidget = class extends CatalogWidget {
         this.events?.addEventListener?.(CatalogWidgetEventEnum.SELLABLE_PET_PALETTES, this.onSellablePetPalettes),
         true);
   }
-  imageReady(t, bitmapData) {
+  imageReady(callbackId, bitmapData) {
     if (!this.disposed) {
-      if (t === this._imageResultId) {
+      if (callbackId === this._imageResultId) {
         this.setPreviewImage(bitmapData, true);
         this.onWidgetsInitialized();
       }
     }
   }
-  imageFailed(t) {}
+  imageFailed(callbackId) {}
   updateAvailableColors() {
     this._availableColors = [];
     if (this._petTypeIndex === 0 || this._petTypeIndex === 1) {
@@ -104,7 +104,7 @@ var PetsCatalogWidget = class extends CatalogWidget {
       }
     }
   }
-  onWidgetsInitialized = __name((t = null) => {
+  onWidgetsInitialized = __name((event = null) => {
     if (this._isWidgetDisposed) return;
     this.events?.dispatchEvent?.(new CatalogWidgetPurchaseOverrideEvent(this.onPurchase));
     let withIndex = this._offers?.getWithIndex(0) ?? null;
@@ -120,35 +120,35 @@ var PetsCatalogWidget = class extends CatalogWidget {
       ),
     );
   }, "onWidgetsInitialized");
-  onPurchase = __name((t) => {
+  onPurchase = __name((event) => {
     if (!(this._nameApprovalPending || this.getPurchaseParameters() === "")) {
       this._nameApprovalPending = true;
       this._catalog?.approveName(this._inputField?.caption ?? "", 1);
     }
   }, "onPurchase");
-  onDropMenuEvent = __name((t, r) => {
-    if (t.type !== WindowEvent.WINDOW_EVENT_SELECTED) return;
-    let selection = r?.selection ?? -1;
+  onDropMenuEvent = __name((event, dropMenu) => {
+    if (event.type !== WindowEvent.WINDOW_EVENT_SELECTED) return;
+    let selection = dropMenu?.selection ?? -1;
     if (!(this._availablePalettes == null || selection < 0 || selection >= this._availablePalettes.length)) {
       this._selectedPaletteIndex = selection;
       this.updateImage();
     }
   }, "onDropMenuEvent");
-  onSelectProduct = __name((t) => {
+  onSelectProduct = __name((event) => {
     this.updateImage();
   }, "onSelectProduct");
-  onColourIndex = __name((t) => {
-    this._selectedColorIndex = t.index;
+  onColourIndex = __name((event) => {
+    this._selectedColorIndex = event.index;
     if (this._selectedColorIndex < 0 || this._selectedColorIndex >= this._availableColors.length) {
       this._selectedColorIndex = 0;
     }
     this.updateImage();
   }, "onColourIndex");
-  onApproveNameResult = __name((t) => {
+  onApproveNameResult = __name((event) => {
     if (this._nameApprovalPending === false) return;
     this._nameApprovalPending = false;
-    let nameValidationInfo = t.nameValidationInfo;
-    switch ((t.result !== 0 && this._catalog?.purchaseWillBeGift(false), t.result)) {
+    let nameValidationInfo = event.nameValidationInfo;
+    switch ((event.result !== 0 && this._catalog?.purchaseWillBeGift(false), event.result)) {
       case 1:
         this.showPurchaseErrorAlert("long", nameValidationInfo);
         return;
@@ -177,36 +177,36 @@ var PetsCatalogWidget = class extends CatalogWidget {
       );
     }
   }, "onApproveNameResult");
-  onSellablePetPalettes = __name((t) => {
-    if (t.productCode === this._selectedProductCode) {
-      this._availablePalettes = this.parseSellablePalettes(t.sellablePalettes);
+  onSellablePetPalettes = __name((event) => {
+    if (event.productCode === this._selectedProductCode) {
+      this._availablePalettes = this.parseSellablePalettes(event.sellablePalettes);
       this._selectedPaletteIndex = 0;
       this.updatePaletteSelections();
     }
   }, "onSellablePetPalettes");
-  parseSellablePalettes(t) {
-    if (t == null) return null;
-    let r = [];
-    for (let a of t)
-      if (a.type === this._petTypeIndex && a.sellable) {
-        r.push(a);
+  parseSellablePalettes(palettes) {
+    if (palettes == null) return null;
+    let sellablePalettes = [];
+    for (let palette of palettes)
+      if (palette.type === this._petTypeIndex && palette.sellable) {
+        sellablePalettes.push(palette);
       }
-    return r;
+    return sellablePalettes;
   }
   updatePaletteSelections() {
     let localization = this._catalog?.localization;
-    let r = [];
-    for (let s of this._availablePalettes ?? [])
-      r.push(
+    let raceNames = [];
+    for (let palette of this._availablePalettes ?? [])
+      raceNames.push(
         localization?.getLocalization(
-          this.getRaceLocalizationKey(this._petTypeIndex, s.breedId),
-          this.getRaceLocalizationKey(this._petTypeIndex, s.breedId),
-        ) ?? this.getRaceLocalizationKey(this._petTypeIndex, s.breedId),
+          this.getRaceLocalizationKey(this._petTypeIndex, palette.breedId),
+          this.getRaceLocalizationKey(this._petTypeIndex, palette.breedId),
+        ) ?? this.getRaceLocalizationKey(this._petTypeIndex, palette.breedId),
       );
     let childByName = this.window?.findChildByName("type_drop_menu");
     if (childByName != null) {
-      if (r.length > 1) {
-        childByName.populate(r);
+      if (raceNames.length > 1) {
+        childByName.populate(raceNames);
         childByName.selection = 0;
         childByName.procedure = this.onDropMenuEvent;
         childByName.visible = true;
@@ -223,15 +223,21 @@ var PetsCatalogWidget = class extends CatalogWidget {
       this._selectedPaletteIndex >= this._availablePalettes.length
     )
       return null;
-    let r = 16777215;
+    let color = 16777215;
     if (this._selectedColorIndex >= 0 && this._selectedColorIndex < this._availableColors.length) {
-      r = this._availableColors[this._selectedColorIndex] ?? r;
+      color = this._availableColors[this._selectedColorIndex] ?? color;
     }
-    let a = this._availablePalettes[this._selectedPaletteIndex] ?? null;
-    if (a == null) return null;
+    let palette = this._availablePalettes[this._selectedPaletteIndex] ?? null;
+    if (palette == null) return null;
     let petImage =
-      this._catalog?.roomEngine?.getPetImage(this._petTypeIndex, a.paletteId, r, new Vector3d(90, 0, 0), 64, this) ??
-      null;
+      this._catalog?.roomEngine?.getPetImage(
+        this._petTypeIndex,
+        palette.paletteId,
+        color,
+        new Vector3d(90, 0, 0),
+        64,
+        this,
+      ) ?? null;
     return petImage != null ? ((this._imageResultId = petImage.id), petImage.data) : null;
   }
   updateImage() {
@@ -261,8 +267,8 @@ var PetsCatalogWidget = class extends CatalogWidget {
         "${catalog.alert.purchaseerror.title}",
         "${catalog.alert.petname.empty}",
         0,
-        (s, o) => {
-          s.dispose();
+        (dialog, event) => {
+          dialog.dispose();
         },
       );
       return "";
@@ -273,24 +279,24 @@ var PetsCatalogWidget = class extends CatalogWidget {
       this._selectedColorIndex >= this._availableColors.length
     )
       return "";
-    let r = this._availableColors[this._selectedColorIndex] ?? 16777215;
-    let a = this._availablePalettes[this._selectedPaletteIndex] ?? null;
-    return a == null
+    let color = this._availableColors[this._selectedColorIndex] ?? 16777215;
+    let palette = this._availablePalettes[this._selectedPaletteIndex] ?? null;
+    return palette == null
       ? ""
       : `${caption}
-${a.paletteId}
-${this.addZeroPadding(r.toString(16).toUpperCase(), 6)}`;
+${palette.paletteId}
+${this.addZeroPadding(color.toString(16).toUpperCase(), 6)}`;
   }
-  setPreviewImage(bitmapData, r) {
+  setPreviewImage(bitmapData, disposeImage) {
     if (this.window == null || this.window.disposed) {
       bitmapData?.dispose();
       return;
     }
-    let a = bitmapData;
-    let s = r;
-    if (a == null) {
-      a = new BitmapData(1, 1);
-      s = true;
+    let image = bitmapData;
+    let disposeAfterDraw = disposeImage;
+    if (image == null) {
+      image = new BitmapData(1, 1);
+      disposeAfterDraw = true;
     }
     let childByName = this.window.findChildByName("ctlg_teaserimg_1");
     if (childByName != null) {
@@ -298,9 +304,9 @@ ${this.addZeroPadding(r.toString(16).toUpperCase(), 6)}`;
         childByName.bitmap = new BitmapData(childByName.width, childByName.height, true, 16777215);
       }
       childByName.bitmap.fillRect(childByName.bitmap.rect, 16777215);
-      let d = 2;
-      let bitmapData = new BitmapData(a.width * d, a.height * d, true, 16777215);
-      bitmapData.draw(a, new FlashMatrix(d, 0, 0, d));
+      let scale = 2;
+      let bitmapData = new BitmapData(image.width * scale, image.height * scale, true, 16777215);
+      bitmapData.draw(image, new FlashMatrix(scale, 0, 0, scale));
       let flashPoint = new FlashPoint(
         (childByName.width - bitmapData.width) / 2,
         (childByName.height - bitmapData.height) / 2,
@@ -309,54 +315,58 @@ ${this.addZeroPadding(r.toString(16).toUpperCase(), 6)}`;
       childByName.invalidate();
       bitmapData.dispose();
     }
-    if (s) {
-      a.dispose();
+    if (disposeAfterDraw) {
+      image.dispose();
     }
   }
-  getPetTypeIndexFromProduct(t) {
-    if (t.length === 0) return 0;
-    let r = 0;
-    for (r = t.length - 1; r >= 0 && !Number.isNaN(parseInt(t.charAt(r), 10)); r--);
-    return r > 0 ? parseInt(t.substring(r + 1), 10) : -1;
+  getPetTypeIndexFromProduct(productCode) {
+    if (productCode.length === 0) return 0;
+    let digitStart = 0;
+    for (
+      digitStart = productCode.length - 1;
+      digitStart >= 0 && !Number.isNaN(parseInt(productCode.charAt(digitStart), 10));
+      digitStart--
+    );
+    return digitStart > 0 ? parseInt(productCode.substring(digitStart + 1), 10) : -1;
   }
-  getRaceLocalizationKey(t, r) {
-    return `pet.breed.${t}.${r}`;
+  getRaceLocalizationKey(petTypeIndex, breedId) {
+    return `pet.breed.${petTypeIndex}.${breedId}`;
   }
-  addZeroPadding(t, r) {
-    let a = t;
-    for (; a.length < r;) a = `0${a}`;
-    return a;
+  addZeroPadding(text, length) {
+    let padded = text;
+    for (; padded.length < length;) padded = `0${padded}`;
+    return padded;
   }
-  updateAvailablePalettes(t) {
+  updateAvailablePalettes(productCode) {
     if (this._availablePalettes == null) {
-      this._availablePalettes = this.parseSellablePalettes(this._catalog?.getSellablePetPalettes(t) ?? null);
+      this._availablePalettes = this.parseSellablePalettes(this._catalog?.getSellablePetPalettes(productCode) ?? null);
       this._selectedPaletteIndex = 0;
       if (this._availablePalettes != null) {
         this.updatePaletteSelections();
       }
     }
   }
-  showPurchaseErrorAlert(t, r) {
+  showPurchaseErrorAlert(errorType, additionalInfo) {
     this._catalog?.windowManager.alert(
       "${catalog.alert.purchaseerror.title}",
-      this.constructErrorMessage(t, r),
+      this.constructErrorMessage(errorType, additionalInfo),
       0,
-      (a, s) => {
-        a.dispose();
+      (dialog, event) => {
+        dialog.dispose();
       },
     );
   }
-  constructErrorMessage(t, r) {
+  constructErrorMessage(errorType, additionalInfo) {
     let localization = this._catalog?.localization;
     if (localization == null) return "";
-    let s = `catalog.alert.petname.${t}`;
-    let o = `${s}.additionalInfo`;
-    localization.registerParameter(o, "additional_info", r ?? "");
-    let d = localization.getLocalization(s);
-    let localization2 = localization.getLocalization(o);
-    if ((r?.length ?? 0) > 0 && (localization2?.length ?? 0) > 0) {
-      d = localization2;
+    let messageKey = `catalog.alert.petname.${errorType}`;
+    let additionalInfoKey = `${messageKey}.additionalInfo`;
+    localization.registerParameter(additionalInfoKey, "additional_info", additionalInfo ?? "");
+    let message = localization.getLocalization(messageKey);
+    let localization2 = localization.getLocalization(additionalInfoKey);
+    if ((additionalInfo?.length ?? 0) > 0 && (localization2?.length ?? 0) > 0) {
+      message = localization2;
     }
-    return d;
+    return message;
   }
 };

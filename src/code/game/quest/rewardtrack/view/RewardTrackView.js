@@ -99,11 +99,11 @@ var RewardTrackView = class {
   get shouldAnimate() {
     return this.isShowing();
   }
-  taskProgressUpdated(rewardTrackTask, t, r) {
+  taskProgressUpdated(rewardTrackTask, hadProgress, wasComplete) {
     this._headerView.refreshPoints();
     this._prizeTrackView.pointsUpdated(this.shouldAnimate);
     if (rewardTrackTask !== null) {
-      this._taskListView.taskProgressUpdated(rewardTrackTask, t, r, this.shouldAnimate);
+      this._taskListView.taskProgressUpdated(rewardTrackTask, hadProgress, wasComplete, this.shouldAnimate);
     }
   }
   prizeClaimed(rewardTrackPrize) {
@@ -115,16 +115,16 @@ var RewardTrackView = class {
     this._taskListView.premiumUpdated();
     this._prizeTrackView.premiumUpdated(this.shouldAnimate);
   }
-  update(e) {
-    this._taskListView.update(e);
-    this._prizeTrackView.update(e);
+  update(deltaMs) {
+    this._taskListView.update(deltaMs);
+    this._prizeTrackView.update(deltaMs);
   }
   get location() {
     return new FlashPoint(this._window.x, this._window.y);
   }
-  setLocation(e) {
-    this._window.x = e.x;
-    this._window.y = e.y;
+  setLocation(location) {
+    this._window.x = location.x;
+    this._window.y = location.y;
   }
   onCloseButtonClicked = __name(() => {
     this.hide();

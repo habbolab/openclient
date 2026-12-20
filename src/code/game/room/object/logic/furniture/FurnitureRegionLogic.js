@@ -2,25 +2,25 @@ var FurnitureRegionLogic = class extends FurnitureLogic {
   static {
     __name(this, "FurnitureRegionLogic");
   }
-  processUpdateMessage(e) {
-    if (e instanceof RoomObjectFurnitureRegionUpdateMessage) {
-      let t = null;
-      if (e.title != null) {
-        t = new FurnitureRegionData(
+  processUpdateMessage(roomObjectUpdateMessage) {
+    if (roomObjectUpdateMessage instanceof RoomObjectFurnitureRegionUpdateMessage) {
+      let regionData = null;
+      if (roomObjectUpdateMessage.title != null) {
+        regionData = new FurnitureRegionData(
           this.object.getId(),
-          e.title,
-          e.description,
-          e.xOffset,
-          e.yOffset,
-          e.minWidth,
-          e.minHeight,
-          e.color,
-          e.areas,
+          roomObjectUpdateMessage.title,
+          roomObjectUpdateMessage.description,
+          roomObjectUpdateMessage.xOffset,
+          roomObjectUpdateMessage.yOffset,
+          roomObjectUpdateMessage.minWidth,
+          roomObjectUpdateMessage.minHeight,
+          roomObjectUpdateMessage.color,
+          roomObjectUpdateMessage.areas,
         );
       }
-      this.object.getModelController().setObject(RoomObjectVariableEnum.FURNITURE_REGION_DATA, t);
+      this.object.getModelController().setObject(RoomObjectVariableEnum.FURNITURE_REGION_DATA, regionData);
       return;
     }
-    super.processUpdateMessage(e);
+    super.processUpdateMessage(roomObjectUpdateMessage);
   }
 };

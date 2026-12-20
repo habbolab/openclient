@@ -32,8 +32,8 @@ var VariableFxIdResolver = class {
   static getRendererIds() {
     return this.RENDERER_IDS.concat();
   }
-  static resolveCategoryById(e) {
-    switch (e) {
+  static resolveCategoryById(categoryId) {
+    switch (categoryId) {
       case this.CATEGORY_HEALTH_POINTS_ID:
         return this.CATEGORY_HEALTH_POINTS;
       case this.CATEGORY_PROGRESS_BAR_ID:
@@ -50,8 +50,8 @@ var VariableFxIdResolver = class {
         return null;
     }
   }
-  static resolveCategoryId(e) {
-    switch (e) {
+  static resolveCategoryId(category) {
+    switch (category) {
       case this.CATEGORY_HEALTH_POINTS:
         return this.CATEGORY_HEALTH_POINTS_ID;
       case this.CATEGORY_PROGRESS_BAR:
@@ -68,8 +68,8 @@ var VariableFxIdResolver = class {
         return -1;
     }
   }
-  static resolveColorById(e) {
-    switch (e) {
+  static resolveColorById(colorId) {
+    switch (colorId) {
       case -1:
         return VariableFxColorType.NOT_APPLICABLE;
       case 1:
@@ -130,8 +130,8 @@ var VariableFxIdResolver = class {
         return VariableFxColorType.NOT_APPLICABLE;
     }
   }
-  static resolveColorId(e) {
-    switch (e) {
+  static resolveColorId(colorType) {
+    switch (colorType) {
       case VariableFxColorType.NOT_APPLICABLE:
         return -1;
       case VariableFxColorType.GREEN:
@@ -192,8 +192,8 @@ var VariableFxIdResolver = class {
         return -1;
     }
   }
-  static resolveWidthById(e) {
-    switch (e) {
+  static resolveWidthById(widthId) {
+    switch (widthId) {
       case -1:
         return VariableFxWidth.NOT_APPLICABLE;
       case 0:
@@ -212,8 +212,8 @@ var VariableFxIdResolver = class {
         return VariableFxWidth.MEDIUM;
     }
   }
-  static resolveWidthId(e) {
-    switch (e) {
+  static resolveWidthId(width) {
+    switch (width) {
       case VariableFxWidth.NOT_APPLICABLE:
         return -1;
       case VariableFxWidth.EXTRA_SMALL:
@@ -232,10 +232,10 @@ var VariableFxIdResolver = class {
         return 2;
     }
   }
-  static resolveRendererById(e) {
-    return VariableFxRendererType.resolveById(e);
+  static resolveRendererById(rendererId) {
+    return VariableFxRendererType.resolveById(rendererId);
   }
-  static resolveRendererId(e) {
-    return VariableFxRendererType.resolveId(e);
+  static resolveRendererId(renderer) {
+    return VariableFxRendererType.resolveId(renderer);
   }
 };

@@ -3,7 +3,7 @@ var RoomWidgetScriptProceedMessage = class extends RoomWidgetMessage {
     __name(this, "RoomWidgetScriptProceedMessage");
   }
   static ANSWER = "RWPM_ANSWER";
-  constructor(e) {
-    super(e);
+  constructor(type) {
+    super(type);
   }
 };

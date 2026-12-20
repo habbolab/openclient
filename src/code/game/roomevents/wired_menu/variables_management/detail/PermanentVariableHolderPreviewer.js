@@ -17,16 +17,16 @@ var PermanentVariableHolderPreviewer = class PermanentVariableHolderPreviewer {
     this.previewAvatarWidget.visible = false;
     this.previewPetWidget.visible = false;
   }
-  setPetPreview(e) {
+  setPetPreview(figure) {
     this.clearPreviewer();
     this.previewPetWidget.visible = true;
-    this.previewPetWidget.widget.figure = e;
+    this.previewPetWidget.widget.figure = figure;
     PermanentVariableHolderPreviewer.centerContainer(this.previewPetWidget);
   }
-  setUserPreview(e, userId = -1) {
+  setUserPreview(figure, userId = -1) {
     this.clearPreviewer();
     this.previewAvatarWidget.visible = true;
-    this.previewAvatarWidget.widget.figure = e;
+    this.previewAvatarWidget.widget.figure = figure;
     PermanentVariableHolderPreviewer.centerContainer(this.previewAvatarWidget);
     this._userId = userId;
     this.previewAvatarRegion.visible = userId !== -1;
@@ -46,7 +46,7 @@ var PermanentVariableHolderPreviewer = class PermanentVariableHolderPreviewer {
     windowModel.x = windowModel.parent.width / 2 - windowModel.width / 2;
     windowModel.y = windowModel.parent.height / 2 - windowModel.height / 2;
   }
-  onPreviewAvatarClicked = __name((e) => {
+  onPreviewAvatarClicked = __name((event) => {
     this._controller?.send(new GetExtendedProfileMessageComposer(this._userId, true));
   }, "onPreviewAvatarClicked");
   get previewAvatarWidget() {

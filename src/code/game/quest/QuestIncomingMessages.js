@@ -55,50 +55,50 @@ var QuestIncomingMessages = class {
   dispose() {
     this._previewerDisposed = true;
   }
-  onQuestCompleted = questIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, QuestCompletedMessageParser);
-    if (t != null && t.questData != null) {
-      this._questEngine?.questController.onQuestCompleted(t.questData, t.showDialog);
-      if (this._questEngine?.isSeasonalQuest(t.questData)) {
+  onQuestCompleted = questIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, QuestCompletedMessageParser);
+    if (parser != null && parser.questData != null) {
+      this._questEngine?.questController.onQuestCompleted(parser.questData, parser.showDialog);
+      if (this._questEngine?.isSeasonalQuest(parser.questData)) {
         this._questEngine.events.dispatchEvent?.(
-          new QuestCompletedEvent(QuestCompletedEvent.QUEST_SEASONAL, t.questData),
+          new QuestCompletedEvent(QuestCompletedEvent.QUEST_SEASONAL, parser.questData),
         );
       }
     }
   }, "onQuestCompleted");
-  onQuestCancelled = questIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, QuestCancelledMessageParser);
-    if (t != null && t.quest != null) {
-      this._questEngine?.questController.onQuestCancelled(t.quest.campaignChainCode);
-      if (t.expired) {
+  onQuestCancelled = questIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, QuestCancelledMessageParser);
+    if (parser != null && parser.quest != null) {
+      this._questEngine?.questController.onQuestCancelled(parser.quest.campaignChainCode);
+      if (parser.expired) {
         this._questEngine?.windowManager.alert("${quests.expired.title}", "${quests.expired.body}", 0, null);
       }
     }
   }, "onQuestCancelled");
-  onQuests = questIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, QuestsMessageParser);
-    if (t != null) {
+  onQuests = questIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, QuestsMessageParser);
+    if (parser != null) {
       this._questEngine?.events.dispatchEvent?.(
-        new QuestsListEvent(QuestsListEvent.QUESTS, t.quests ?? [], t.openWindow),
+        new QuestsListEvent(QuestsListEvent.QUESTS, parser.quests ?? [], parser.openWindow),
       );
     }
   }, "onQuests");
-  onSeasonalQuests = questIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, SeasonalQuestsMessageParser);
-    if (t != null) {
+  onSeasonalQuests = questIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, SeasonalQuestsMessageParser);
+    if (parser != null) {
       this._questEngine?.events.dispatchEvent?.(
-        new QuestsListEvent(QuestsListEvent.QUESTS_SEASONAL, t.quests ?? [], true),
+        new QuestsListEvent(QuestsListEvent.QUESTS_SEASONAL, parser.quests ?? [], true),
       );
     }
   }, "onSeasonalQuests");
-  onQuest = questIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, QuestMessageParser);
-    if (t != null && t.quest != null) {
-      this._questEngine?.questController.onQuest(t.quest);
+  onQuest = questIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, QuestMessageParser);
+    if (parser != null && parser.quest != null) {
+      this._questEngine?.questController.onQuest(parser.quest);
     }
   }, "onQuest");
-  onRoomEnter = questIncomingMessagesSetName((e) => {
-    this._questEngine?.roomCompetitionController.onRoomEnter(e);
+  onRoomEnter = questIncomingMessagesSetName((event) => {
+    this._questEngine?.roomCompetitionController.onRoomEnter(event);
     if (this._questEngine != null) {
       this._questEngine.currentlyInRoom = true;
     }
@@ -117,85 +117,92 @@ var QuestIncomingMessages = class {
   onRoomSettingsSaved = questIncomingMessagesSetName(() => {
     this._questEngine?.roomCompetitionController.onContextChanged();
   }, "onRoomSettingsSaved");
-  onAchievements = questIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, AchievementsMessageParser);
-    if (t != null) {
-      this._questEngine?.achievementController.onAchievements(t.achievements ?? [], t.defaultCategory);
+  onAchievements = questIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, AchievementsMessageParser);
+    if (parser != null) {
+      this._questEngine?.achievementController.onAchievements(parser.achievements ?? [], parser.defaultCategory);
     }
   }, "onAchievements");
-  onAchievementResolutions = questIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, AchievementResolutionsMessageParser);
-    if (t != null) {
+  onAchievementResolutions = questIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, AchievementResolutionsMessageParser);
+    if (parser != null) {
       this._questEngine?.achievementsResolutionController.onResolutionAchievements(
-        t.stuffId,
-        t.achievements,
-        t.endTime,
+        parser.stuffId,
+        parser.achievements,
+        parser.endTime,
       );
     }
   }, "onAchievementResolutions");
-  onAchievementResolutionProgress = questIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, AchievementResolutionProgressMessageParser);
-    if (t != null) {
+  onAchievementResolutionProgress = questIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, AchievementResolutionProgressMessageParser);
+    if (parser != null) {
       this._questEngine?.achievementsResolutionController.onResolutionProgress(
-        t.stuffId,
-        t.achievementId,
-        t.requiredLevelBadgeCode,
-        t.userProgress,
-        t.totalProgress,
-        t.endTime,
+        parser.stuffId,
+        parser.achievementId,
+        parser.requiredLevelBadgeCode,
+        parser.userProgress,
+        parser.totalProgress,
+        parser.endTime,
       );
     }
   }, "onAchievementResolutionProgress");
-  onAchievementResolutionCompleted = questIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, AchievementResolutionCompletedMessageParser);
-    if (t != null) {
-      this._questEngine?.achievementsResolutionController.onResolutionCompleted(t.badgeCode, t.stuffCode);
+  onAchievementResolutionCompleted = questIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, AchievementResolutionCompletedMessageParser);
+    if (parser != null) {
+      this._questEngine?.achievementsResolutionController.onResolutionCompleted(parser.badgeCode, parser.stuffCode);
     }
   }, "onAchievementResolutionCompleted");
-  onAchievement = questIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, AchievementMessageParser);
-    if (t != null && t.achievement != null) {
-      this._questEngine?.achievementController.onAchievement(t.achievement);
-      this._questEngine?.achievementsResolutionController.onAchievement(t.achievement);
+  onAchievement = questIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, AchievementMessageParser);
+    if (parser != null && parser.achievement != null) {
+      this._questEngine?.achievementController.onAchievement(parser.achievement);
+      this._questEngine?.achievementsResolutionController.onAchievement(parser.achievement);
     }
   }, "onAchievement");
-  onAchievementsScore = questIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, AchievementsScoreMessageParser);
-    if (t != null) {
-      this._questEngine?.localization.registerParameter("achievements.categories.score", "score", t.score.toString());
+  onAchievementsScore = questIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, AchievementsScoreMessageParser);
+    if (parser != null) {
+      this._questEngine?.localization.registerParameter(
+        "achievements.categories.score",
+        "score",
+        parser.score.toString(),
+      );
     }
   }, "onAchievementsScore");
-  onLevelUp = questIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, HabboAchievementNotificationMessageParser);
-    if (t == null || t.data == null) return;
-    let badgeBaseName = this._questEngine?.localization.getBadgeBaseName(t.data.badgeCode) ?? t.data.badgeCode;
-    this._questEngine?.send(new EventLogMessageComposer("Achievements", badgeBaseName, "Leveled", "", t.data.level));
-    this._questEngine?.achievementsResolutionController.onLevelUp(t.data);
+  onLevelUp = questIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, HabboAchievementNotificationMessageParser);
+    if (parser == null || parser.data == null) return;
+    let badgeBaseName =
+      this._questEngine?.localization.getBadgeBaseName(parser.data.badgeCode) ?? parser.data.badgeCode;
+    this._questEngine?.send(
+      new EventLogMessageComposer("Achievements", badgeBaseName, "Leveled", "", parser.data.level),
+    );
+    this._questEngine?.achievementsResolutionController.onLevelUp(parser.data);
   }, "onLevelUp");
-  onIsFirstLoginOfDay = questIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, IsFirstLoginOfDayParser);
-    if (t != null) {
-      this._questEngine?.setIsFirstLoginOfDay(t.isFirstLoginOfDay);
+  onIsFirstLoginOfDay = questIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, IsFirstLoginOfDayParser);
+    if (parser != null) {
+      this._questEngine?.setIsFirstLoginOfDay(parser.isFirstLoginOfDay);
     }
   }, "onIsFirstLoginOfDay");
-  onCompetitionEntrySubmitResult = questIncomingMessagesSetName((e) => {
-    this._questEngine?.roomCompetitionController.onCompetitionEntrySubmitResult(e);
+  onCompetitionEntrySubmitResult = questIncomingMessagesSetName((event) => {
+    this._questEngine?.roomCompetitionController.onCompetitionEntrySubmitResult(event);
   }, "onCompetitionEntrySubmitResult");
-  onCompetitionVotingInfo = questIncomingMessagesSetName((e) => {
-    this._questEngine?.roomCompetitionController.onCompetitionVotingInfo(e);
+  onCompetitionVotingInfo = questIncomingMessagesSetName((event) => {
+    this._questEngine?.roomCompetitionController.onCompetitionVotingInfo(event);
   }, "onCompetitionVotingInfo");
-  onSubscriptionUserInfoEvent = questIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, ScrSendUserInfoMessageParser);
-    if (t != null && t.isVIP && t.responseType === ScrSendUserInfoMessageParser.RESPONSE_TYPE_PURCHASE) {
+  onSubscriptionUserInfoEvent = questIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, ScrSendUserInfoMessageParser);
+    if (parser != null && parser.isVIP && parser.responseType === ScrSendUserInfoMessageParser.RESPONSE_TYPE_PURCHASE) {
       this._questEngine?.roomCompetitionController.sendRoomCompetitionInit();
     }
   }, "onSubscriptionUserInfoEvent");
-  onActivityPoints = questIncomingMessagesSetName((e) => {
-    let points = e.points;
+  onActivityPoints = questIncomingMessagesSetName((event) => {
+    let points = event.points;
     for (let r of ActivityPointTypeEnum.values()) this._questEngine?.questController.onActivityPoints(r, 0);
-    for (let [r, a] of points.entries()) this._questEngine?.questController.onActivityPoints(r, a);
+    for (let [r, amount] of points.entries()) this._questEngine?.questController.onActivityPoints(r, amount);
   }, "onActivityPoints");
-  onActivityPointsNotification = questIncomingMessagesSetName((e) => {
-    this._questEngine?.questController.onActivityPoints(e.type, e.amount);
+  onActivityPointsNotification = questIncomingMessagesSetName((event) => {
+    this._questEngine?.questController.onActivityPoints(event.type, event.amount);
   }, "onActivityPointsNotification");
 };

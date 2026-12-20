@@ -5,8 +5,8 @@ var HabboNotifications = class extends Component {
   _productImageUtility = null;
   _petImageUtility = null;
   _disabled = false;
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
@@ -201,106 +201,108 @@ var HabboNotifications = class extends Component {
     this._feedController?.setFeedEnabled(true);
     this._communication?.connection.send(new GetMOTDMessageComposer());
   }
-  addSongPlayingNotification(e, t) {
-    this._singularController?.addSongPlayingNotification(e, t);
+  addSongPlayingNotification(songName, songAuthor) {
+    this._singularController?.addSongPlayingNotification(songName, songAuthor);
   }
-  addItem(e, t, r = null, a = null, s = null) {
-    let o = null;
-    if (r != null) {
-      o = this.assets.getAssetByName(r)?.content?.clone() ?? null;
+  addItem(message, notificationType, iconAssetName = null, internalLink = null, extraData = null) {
+    let iconBitmap = null;
+    if (iconAssetName != null) {
+      iconBitmap = this.assets.getAssetByName(iconAssetName)?.content?.clone() ?? null;
     }
-    this.addItemWithBitmap(e, t, o, a, s);
+    this.addItemWithBitmap(message, notificationType, iconBitmap, internalLink, extraData);
   }
-  addItemWithBitmap(e, t, bitmapData = null, a = null, s = null) {
-    this._singularController?.addItem(e, t, bitmapData, null, null, a, s);
+  addItemWithBitmap(message, notificationType, bitmapData = null, internalLink = null, extraData = null) {
+    this._singularController?.addItem(message, notificationType, bitmapData, null, null, internalLink, extraData);
   }
-  removeNotificationById(e) {
-    if (e != null) {
-      this._singularController?.removeNotificationById(e);
+  removeNotificationById(notificationId) {
+    if (notificationId != null) {
+      this._singularController?.removeNotificationById(notificationId);
     }
   }
-  showNotification(e, map = null) {
-    let r = map ?? new HabboMap();
-    let a = `notification.${e}`;
-    if (this.propertyExists(a))
+  showNotification(notificationType, map = null) {
+    let parameters = map ?? new HabboMap();
+    let propertyKey = `notification.${notificationType}`;
+    if (this.propertyExists(propertyKey))
       try {
-        let s = JSON.parse(this.getProperty(a));
-        for (let [o, d] of Object.entries(s)) r.setProperty(o, d);
+        let storedParameters = JSON.parse(this.getProperty(propertyKey));
+        for (let [parameterKey, d] of Object.entries(storedParameters)) parameters.setProperty(parameterKey, d);
       } catch {}
-    if (r.getValue("display") === "BUBBLE") {
-      let notificationPart = this.getNotificationPart(r, e, "message", true);
-      let notificationPart2 = this.getNotificationPart(r, e, "linkUrl", false);
+    if (parameters.getValue("display") === "BUBBLE") {
+      let notificationPart = this.getNotificationPart(parameters, notificationType, "message", true);
+      let notificationPart2 = this.getNotificationPart(parameters, notificationType, "linkUrl", false);
       let d = notificationPart2 != null && notificationPart2.substring(0, 6) === "event:";
-      let c = this.getNotificationImageUrl(r, e);
-      let f = null;
-      if (c.length > 0 && !c.includes("${image.library.url}")) {
-        let assetByName = this.assets.getAssetByName(c);
+      let imageUrl = this.getNotificationImageUrl(parameters, notificationType);
+      let imageBitmap = null;
+      if (imageUrl.length > 0 && !imageUrl.includes("${image.library.url}")) {
+        let assetByName = this.assets.getAssetByName(imageUrl);
         if (assetByName?.content != null) {
-          f = assetByName.content?.clone() ?? null;
-          if (f != null) {
-            c = "";
+          imageBitmap = assetByName.content?.clone() ?? null;
+          if (imageBitmap != null) {
+            imageUrl = "";
           }
         }
       }
       this._singularController?.addItem(
         notificationPart,
         NotificationType.INFO,
-        f,
-        c.length > 0 ? c : null,
+        imageBitmap,
+        imageUrl.length > 0 ? imageUrl : null,
         null,
         d ? notificationPart2.substring(6) : notificationPart2,
       );
-    } else new NotificationPopup(this, e, r);
+    } else new NotificationPopup(this, notificationType, parameters);
   }
-  getNotificationPart(map, t, r, a) {
-    if (map?.hasKey(r)) return String(map.getValue(r) ?? "");
-    let s = ["notification", t, r].join(".");
-    return this._localization?.hasLocalization(s) || a
-      ? (this._localization?.getLocalizationWithParamMap(s, s, map) ?? s)
+  getNotificationPart(map, notificationType, partName, required) {
+    if (map?.hasKey(partName)) return String(map.getValue(partName) ?? "");
+    let localizationKey = ["notification", notificationType, partName].join(".");
+    return this._localization?.hasLocalization(localizationKey) || required
+      ? (this._localization?.getLocalizationWithParamMap(localizationKey, localizationKey, map) ?? localizationKey)
       : "";
   }
-  getNotificationImageUrl(map, t) {
-    let r = String(map?.getValue("image") ?? "");
-    return r.length > 0 ? r : "${image.library.url}notifications/" + t.replace(/\./g, "_") + ".png";
+  getNotificationImageUrl(map, notificationType) {
+    let imageName = String(map?.getValue("image") ?? "");
+    return imageName.length > 0
+      ? imageName
+      : "${image.library.url}notifications/" + notificationType.replace(/\./g, "_") + ".png";
   }
-  createLinkEvent(e) {
-    this.context.createLinkEvent(e);
+  createLinkEvent(link) {
+    this.context.createLinkEvent(link);
   }
-  onBuilderMembershipInGrace = __name((e) => {
+  onBuilderMembershipInGrace = __name((event) => {
     this.showNotification("builders_club.membership_in_grace", null);
   }, "onBuilderMembershipInGrace");
-  onBuilderMembershipExpired = __name((e) => {
+  onBuilderMembershipExpired = __name((event) => {
     this.showNotification("builders_club.membership_expired", null);
   }, "onBuilderMembershipExpired");
-  onCollectiblesClaimFail = __name((e) => {
+  onCollectiblesClaimFail = __name((event) => {
     this.addItem(
       this._localization?.getLocalization("collectibles.claiming.failed") ?? "",
       NotificationType.INFO,
       "icon_curator_stamp_large_png",
     );
   }, "onCollectiblesClaimFail");
-  onCollectiblesClaimSuccess = __name((e) => {
+  onCollectiblesClaimSuccess = __name((event) => {
     this.addItem(
       this._localization?.getLocalization("collectibles.claiming.success") ?? "",
       NotificationType.INFO,
       "icon_curator_stamp_large_png",
     );
   }, "onCollectiblesClaimSuccess");
-  onCollectiblesClaimWait = __name((e) => {
+  onCollectiblesClaimWait = __name((event) => {
     this.addItem(
       this._localization?.getLocalization("collectibles.claiming.wait") ?? "",
       NotificationType.INFO,
       "icon_curator_stamp_large_png",
     );
   }, "onCollectiblesClaimWait");
-  onCollectiblesMintFail = __name((e) => {
+  onCollectiblesMintFail = __name((event) => {
     this.addItem(
       this._localization?.getLocalization("shop.minting.failed") ?? "",
       NotificationType.INFO,
       "icon_curator_stamp_large_png",
     );
   }, "onCollectiblesMintFail");
-  onCollectiblesMintSuccess = __name((e) => {
+  onCollectiblesMintSuccess = __name((event) => {
     this.addItem(
       this._localization?.getLocalization("shop.minting.success") ?? "",
       NotificationType.INFO,

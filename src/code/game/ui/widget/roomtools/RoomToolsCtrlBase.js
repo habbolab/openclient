@@ -30,13 +30,13 @@ var RoomToolsCtrlBase = class {
     this._collapsePending = false;
     this._widget = null;
   }
-  setElementVisible(e, t) {
-    let childByName = this._window?.findChildByName(e);
+  setElementVisible(name, visible) {
+    let childByName = this._window?.findChildByName(name);
     if (childByName != null) {
-      childByName.visible = t;
+      childByName.visible = visible;
     }
   }
-  setCollapsed(e) {}
+  setCollapsed(isCollapsed) {}
   get isCollapsed() {
     return this._isCollapsed;
   }
@@ -46,9 +46,9 @@ var RoomToolsCtrlBase = class {
   get handler() {
     return this._widget?.handler ?? null;
   }
-  set visible(e) {
+  set visible(visible) {
     if (this._window != null) {
-      this._window.visible = e;
+      this._window.visible = visible;
     }
   }
   collapseAfterDelay() {
@@ -73,7 +73,7 @@ var RoomToolsCtrlBase = class {
       this._collapsePending = true;
     }
   }
-  collapseTimerEventHandler = __name((e) => {
+  collapseTimerEventHandler = __name((event) => {
     this.clearCollapseTimer();
     this.setCollapsed(true);
   }, "collapseTimerEventHandler");

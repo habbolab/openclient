@@ -7,9 +7,9 @@ var ModeratorActionMessageComposer = class {
   static ACTION_MESSAGE = 3;
   static ACTION_MESSAGE_AND_SOFT_KICK = 4;
   _data = [];
-  constructor(e, t, r) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(actionType, message, r) {
+    this._data.push(actionType);
+    this._data.push(message);
     this._data.push(r);
   }
   get disposed() {

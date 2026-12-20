@@ -14,14 +14,14 @@ var PetBreedingResultMessageParser = class {
     return true;
   }
   parseResultData(wrapper) {
-    let t = wrapper.readInteger();
-    let r = wrapper.readInteger();
-    let a = wrapper.readString();
-    let s = wrapper.readInteger();
-    let o = wrapper.readString();
-    let d = wrapper.readInteger();
-    let c = wrapper.readBoolean();
-    return new PetBreedingResultData(t, r, a, s, o, d, c);
+    let stuffId = wrapper.readInteger();
+    let classId = wrapper.readInteger();
+    let productCode = wrapper.readString();
+    let userId = wrapper.readInteger();
+    let userName = wrapper.readString();
+    let rarityLevel = wrapper.readInteger();
+    let hasMutation = wrapper.readBoolean();
+    return new PetBreedingResultData(stuffId, classId, productCode, userId, userName, rarityLevel, hasMutation);
   }
   parse(wrapper) {
     this._resultData = this.parseResultData(wrapper);

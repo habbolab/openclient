@@ -11,10 +11,10 @@ var ChestItemType = class ChestItemType {
     this._legacyPosterId = legacyPosterId;
   }
   static readFromMessage(wrapper) {
-    let t = wrapper.readBoolean();
-    let r = wrapper.readInteger();
-    let a = wrapper.readString();
-    return new ChestItemType(t, r, a === "" ? null : a);
+    let isWallItem = wrapper.readBoolean();
+    let typeId = wrapper.readInteger();
+    let legacyPosterId = wrapper.readString();
+    return new ChestItemType(isWallItem, typeId, legacyPosterId === "" ? null : legacyPosterId);
   }
   get isWallItem() {
     return this._isWallItem;
@@ -25,9 +25,9 @@ var ChestItemType = class ChestItemType {
   get legacyPosterId() {
     return this._legacyPosterId ?? "";
   }
-  addToComposer(e) {
-    e.push(this._isWallItem);
-    e.push(this._typeId);
-    e.push(this.legacyPosterId);
+  addToComposer(composer) {
+    composer.push(this._isWallItem);
+    composer.push(this._typeId);
+    composer.push(this.legacyPosterId);
   }
 };

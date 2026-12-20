@@ -1,6 +1,6 @@
 var RoomWidgetGetObjectLocationMessage = class extends RoomWidgetMessage {
-  constructor(t, objectId, objectType) {
-    super(t);
+  constructor(type, objectId, objectType) {
+    super(type);
     this.objectId = objectId;
     this.objectType = objectType;
   }

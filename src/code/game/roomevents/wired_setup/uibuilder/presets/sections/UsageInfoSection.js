@@ -3,17 +3,17 @@ var UsageInfoSection = class extends AbstractSectionPreset {
     __name(this, "UsageInfoSection");
   }
   _info;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e, t = false, r = null) {
+  setupPreset(text, collapsed = false, title = null) {
     let textParam = new TextParam(TextParam.MODE_MULTILINE);
     textParam.textColor = this._presetWiredStyle.softTextColor;
-    this._info = this._presetManager.createText(e, textParam);
-    if (r == null) {
-      r = this.l("general_box_info");
+    this._info = this._presetManager.createText(text, textParam);
+    if (title == null) {
+      title = this.l("general_box_info");
     }
-    this.initializeSection(r, this._info, t ? SectionParam.COLLAPSED : SectionParam.EXPANDED);
+    this.initializeSection(title, this._info, collapsed ? SectionParam.COLLAPSED : SectionParam.EXPANDED);
   }
   dispose() {
     if (!this.disposed) {

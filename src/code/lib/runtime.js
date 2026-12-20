@@ -7,32 +7,41 @@ var getProtoOf = Object.getPrototypeOf;
 var hasOwnProp = Object.prototype.hasOwnProperty;
 // patch 058-extensions
 var __ocNamed = new Map();
-var __name = (a, e) => (__ocNamed.has(e) || __ocNamed.set(e, a), defProp(a, "name", { value: e, configurable: true }));
+var __name = (fn, name) => (
+  __ocNamed.has(name) || __ocNamed.set(name, fn),
+  defProp(fn, "name", { value: name, configurable: true })
+);
 // end patch 058-extensions
-var __esm = (a, e) => () => {
-  if (a) {
-    e = a((a = 0));
+var __esm = (init, result) => () => {
+  if (init) {
+    result = init((init = 0));
   }
-  return e;
+  return result;
 };
-var __commonJS = (a, e) => () => {
-  if (!e) {
-    a((e = { exports: {} }).exports, e);
+var __commonJS = (factory, mod) => () => {
+  if (!mod) {
+    factory((mod = { exports: {} }).exports, mod);
   }
-  return e.exports;
+  return mod.exports;
 };
-var exportAll = (a, e) => {
-  for (var r in e) defProp(a, r, { get: e[r], enumerable: true });
+var exportAll = (target, all) => {
+  for (var key in all) defProp(target, key, { get: all[key], enumerable: true });
 };
-var copyProps = (a, e, r, t) => {
-  if ((e && typeof e == "object") || typeof e == "function")
-    for (let i of getOwnPropNames(e))
-      if (!hasOwnProp.call(a, i) && i !== r) {
-        defProp(a, i, { get: () => e[i], enumerable: !(t = getOwnPropDesc(e, i)) || t.enumerable });
+var copyProps = (target, source, except, descriptor) => {
+  if ((source && typeof source == "object") || typeof source == "function")
+    for (let key of getOwnPropNames(source))
+      if (!hasOwnProp.call(target, key) && key !== except) {
+        defProp(target, key, {
+          get: () => source[key],
+          enumerable: !(descriptor = getOwnPropDesc(source, key)) || descriptor.enumerable,
+        });
       }
-  return a;
+  return target;
 };
-var toESM = (a, e, r) => {
-  r = a != null ? createObject(getProtoOf(a)) : {};
-  return copyProps(e || !a || !a.__esModule ? defProp(r, "default", { value: a, enumerable: true }) : r, a);
+var toESM = (mod, isNodeMode, target) => {
+  target = mod != null ? createObject(getProtoOf(mod)) : {};
+  return copyProps(
+    isNodeMode || !mod || !mod.__esModule ? defProp(target, "default", { value: mod, enumerable: true }) : target,
+    mod,
+  );
 };

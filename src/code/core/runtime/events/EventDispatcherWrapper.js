@@ -19,39 +19,39 @@ var EventDispatcherWrapper = class EventDispatcherWrapper {
   get error() {
     return this._error;
   }
-  addEventListener(e, callback, r = false, a = 0, s = false) {
-    let o = this._eventListenerTable.get(e);
-    let eventListenerStruct = new EventListenerStruct(callback, r, a, s);
-    if (!o) {
-      this._eventListenerTable.set(e, [eventListenerStruct]);
-      this._eventDispatcher.addEventListener(e, this.eventProcessor);
+  addEventListener(type, callback, useCapture = false, priority = 0, useWeakReference = false) {
+    let listeners = this._eventListenerTable.get(type);
+    let eventListenerStruct = new EventListenerStruct(callback, useCapture, priority, useWeakReference);
+    if (!listeners) {
+      this._eventListenerTable.set(type, [eventListenerStruct]);
+      this._eventDispatcher.addEventListener(type, this.eventProcessor);
       return;
     }
-    for (let c of o) {
-      if (c.callback === callback && c.useCapture === r) return;
-      if (a > c.priority) {
-        o.splice(o.indexOf(c), 0, eventListenerStruct);
+    for (let existing of listeners) {
+      if (existing.callback === callback && existing.useCapture === useCapture) return;
+      if (priority > existing.priority) {
+        listeners.splice(listeners.indexOf(existing), 0, eventListenerStruct);
         return;
       }
     }
-    o.push(eventListenerStruct);
+    listeners.push(eventListenerStruct);
   }
-  removeEventListener(e, callback, r = false) {
+  removeEventListener(type, callback, useCapture = false) {
     if (this._disposed) return;
-    let a = this._eventListenerTable.get(e);
-    if (!a) return;
-    let s = 0;
-    for (let o of a) {
-      if (o.callback === callback && o.useCapture === r) {
-        a.splice(s, 1);
-        o.callback = null;
-        if (a.length === 0) {
-          this._eventListenerTable.delete(e);
-          this._eventDispatcher.removeEventListener(e, this.eventProcessor);
+    let listeners = this._eventListenerTable.get(type);
+    if (!listeners) return;
+    let index = 0;
+    for (let existing of listeners) {
+      if (existing.callback === callback && existing.useCapture === useCapture) {
+        listeners.splice(index, 1);
+        existing.callback = null;
+        if (listeners.length === 0) {
+          this._eventListenerTable.delete(type);
+          this._eventDispatcher.removeEventListener(type, this.eventProcessor);
         }
         return;
       }
-      s++;
+      index++;
     }
   }
   dispatchEvent(event) {
@@ -61,40 +61,40 @@ var EventDispatcherWrapper = class EventDispatcherWrapper {
         this._eventDispatcher.dispatchEvent(event),
         this._result === EventDispatcherWrapper.EVENT_RESULT_DEFAULT);
   }
-  hasEventListener(e) {
-    return this._disposed ? false : this._eventListenerTable.has(e);
+  hasEventListener(type) {
+    return this._disposed ? false : this._eventListenerTable.has(type);
   }
-  callEventListeners(e) {
-    let t = this._eventListenerTable.get(e);
-    if (t) for (let r of t) r.callback?.(null);
+  callEventListeners(type) {
+    let listeners = this._eventListenerTable.get(type);
+    if (listeners) for (let listener of listeners) listener.callback?.(null);
   }
-  willTrigger(e) {
-    return this._disposed ? false : this._eventListenerTable.has(e);
+  willTrigger(type) {
+    return this._disposed ? false : this._eventListenerTable.has(type);
   }
   dispose() {
     if (!this._disposed) {
-      for (let [e, t] of this._eventListenerTable) {
-        for (let r of t) r.callback = null;
-        this._eventDispatcher.removeEventListener(e, this.eventProcessor);
+      for (let [type, listeners] of this._eventListenerTable) {
+        for (let listener of listeners) listener.callback = null;
+        this._eventDispatcher.removeEventListener(type, this.eventProcessor);
       }
       this._eventListenerTable.clear();
       this._disposed = true;
     }
   }
-  eventProcessor = __name((e) => {
-    let t = this._eventListenerTable.get(e.type);
-    if (t) {
-      let r = t.map((a) => a.callback).filter((a) => a != null);
-      for (; r.length > 0;)
+  eventProcessor = __name((event) => {
+    let listeners = this._eventListenerTable.get(event.type);
+    if (listeners) {
+      let callbacks = listeners.map((a) => a.callback).filter((a) => a != null);
+      for (; callbacks.length > 0;)
         try {
-          r.shift()(e);
+          callbacks.shift()(event);
         } catch (error) {
           this._result = EventDispatcherWrapper.EVENT_RESULT_ERROR;
           this._error = error instanceof Error ? error : new Error(String(error));
           return;
         }
     }
-    this._result = e.isDefaultPrevented()
+    this._result = event.isDefaultPrevented()
       ? EventDispatcherWrapper.EVENT_RESULT_PREVENTED
       : EventDispatcherWrapper.EVENT_RESULT_DEFAULT;
   }, "eventProcessor");

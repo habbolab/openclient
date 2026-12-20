@@ -6,8 +6,8 @@ var RoomWidgetAvatarEditorMessage = class extends RoomWidgetMessage {
   static WIDGET_MESSAGE_GET_WARDROBE = "RWCM_GET_WARDROBE";
   static WIDGET_MESSAGE_OPEN_AVATAR_EDITOR = "RWCM_OPEN_AVATAR_EDITOR";
   _context;
-  constructor(e, context = null) {
-    super(e);
+  constructor(type, context = null) {
+    super(type);
     this._context = context;
   }
   get context() {

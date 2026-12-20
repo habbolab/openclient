@@ -7,9 +7,9 @@ var BadgeLayerOptions = class BadgeLayerOptions {
   _colorIndex = -1;
   _gridX = -1;
   _gridY = -1;
-  setGrid(e) {
-    this._gridX = Math.floor(e % 3);
-    this._gridY = Math.floor(e / 3);
+  setGrid(position) {
+    this._gridX = Math.floor(position % 3);
+    this._gridY = Math.floor(position / 3);
   }
   clone() {
     let badgeLayerOptions = new BadgeLayerOptions();

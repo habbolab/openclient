@@ -7,8 +7,8 @@ var RoomSessionDimmerPresetsEvent = class extends RoomSessionEvent {
   _presets = [];
   _itemId;
   _isOn;
-  constructor(e, roomSession, r = false, a = false) {
-    super(e, roomSession, r, a);
+  constructor(type, roomSession, openLandingPage = false, bubbles = false) {
+    super(type, roomSession, openLandingPage, bubbles);
   }
   get selectedPresetId() {
     return this._selectedPresetId;
@@ -28,14 +28,20 @@ var RoomSessionDimmerPresetsEvent = class extends RoomSessionEvent {
   get isOn() {
     return this._isOn;
   }
-  set isOn(e) {
-    this._isOn = e;
+  set isOn(isOn) {
+    this._isOn = isOn;
   }
-  storePreset(e, t, r, a, s = false) {
-    let roomSessionDimmerPresetsEventPresetItem = new RoomSessionDimmerPresetsEventPresetItem(e, t, r, a, s);
-    this._presets[e - 1] = roomSessionDimmerPresetsEventPresetItem;
+  storePreset(id, type, color, light, dimmerLighting = false) {
+    let roomSessionDimmerPresetsEventPresetItem = new RoomSessionDimmerPresetsEventPresetItem(
+      id,
+      type,
+      color,
+      light,
+      dimmerLighting,
+    );
+    this._presets[id - 1] = roomSessionDimmerPresetsEventPresetItem;
   }
-  getPreset(e) {
-    return e < 0 || e >= this._presets.length ? null : (this._presets[e] ?? null);
+  getPreset(index) {
+    return index < 0 || index >= this._presets.length ? null : (this._presets[index] ?? null);
   }
 };

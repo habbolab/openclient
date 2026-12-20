@@ -16,34 +16,37 @@ var initGlMeshAdaptor = __esm(() => {
       __name(this, "GlMeshAdaptor");
     }
     init() {
-      let e = compileHighShaderGlProgram({ name: "mesh", bits: [localUniformBitGl, textureBitGl, roundPixelsBitGl] });
+      let glProgram = compileHighShaderGlProgram({
+        name: "mesh",
+        bits: [localUniformBitGl, textureBitGl, roundPixelsBitGl],
+      });
       this._shader = new Shader({
-        glProgram: e,
+        glProgram,
         resources: {
           uTexture: Texture.EMPTY.source,
           textureUniforms: { uTextureMatrix: { type: "mat3x3<f32>", value: new Matrix() } },
         },
       });
     }
-    execute(e, t) {
-      let renderer = e.renderer;
-      let a = t._shader;
-      if (a) {
-        if (!a.glProgram) {
-          warn("Mesh shader has no glProgram", t.shader);
+    execute(meshPipe, mesh) {
+      let renderer = meshPipe.renderer;
+      let shader = mesh._shader;
+      if (shader) {
+        if (!shader.glProgram) {
+          warn("Mesh shader has no glProgram", mesh.shader);
           return;
         }
       } else {
-        a = this._shader;
-        let texture = t.texture;
+        shader = this._shader;
+        let texture = mesh.texture;
         let source = texture.source;
-        a.resources.uTexture = source;
-        a.resources.uSampler = source.style;
-        a.resources.textureUniforms.uniforms.uTextureMatrix = texture.textureMatrix.mapCoord;
+        shader.resources.uTexture = source;
+        shader.resources.uSampler = source.style;
+        shader.resources.textureUniforms.uniforms.uTextureMatrix = texture.textureMatrix.mapCoord;
       }
-      a.groups[100] = renderer.globalUniforms.bindGroup;
-      a.groups[101] = e.localUniformsBindGroup;
-      renderer.encoder.draw({ geometry: t._geometry, shader: a, state: t.state });
+      shader.groups[100] = renderer.globalUniforms.bindGroup;
+      shader.groups[101] = meshPipe.localUniformsBindGroup;
+      renderer.encoder.draw({ geometry: mesh._geometry, shader, state: mesh.state });
     }
     destroy() {
       this._shader.destroy(true);

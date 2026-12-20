@@ -19,44 +19,46 @@ var FileProxy = class FileProxy {
     }
     this.deleteCacheDirectory("");
   }
-  localFilePath(e) {
+  localFilePath(fileName) {
     return this.#fileBridge != null
-      ? (this.#fileBridge?.resolveLocalFileUrl?.(`${bundlesPathPrefix}${e}`) ??
-          resolveUrlAgainstDocumentBase(`${bundlesPathPrefix}${e}`))
-      : resolveUrlAgainstDocumentBase(`${bundlesPathPrefix}${e}`);
+      ? (this.#fileBridge?.resolveLocalFileUrl?.(`${bundlesPathPrefix}${fileName}`) ??
+          resolveUrlAgainstDocumentBase(`${bundlesPathPrefix}${fileName}`))
+      : resolveUrlAgainstDocumentBase(`${bundlesPathPrefix}${fileName}`);
   }
-  cacheFilePath(e) {
-    return this.#fileBridge != null ? (this.#fileBridge?.resolveCacheFileUrl?.(`${cachePathPrefix}${e}`) ?? "") : "";
+  cacheFilePath(fileName) {
+    return this.#fileBridge != null
+      ? (this.#fileBridge?.resolveCacheFileUrl?.(`${cachePathPrefix}${fileName}`) ?? "")
+      : "";
   }
-  loadLocalBitmapData(e, callback) {
-    this.addCallback(e, callback);
-    this.loadLocalFileAsBitmapData(e);
+  loadLocalBitmapData(fileName, callback) {
+    this.addCallback(fileName, callback);
+    this.loadLocalFileAsBitmapData(fileName);
   }
-  cacheFileExists(e) {
+  cacheFileExists(fileName) {
     if (this.#fileBridge == null) return false;
     try {
-      return this.#fileBridge?.cacheFileExists?.(`${cachePathPrefix}${e}`) ?? false;
+      return this.#fileBridge?.cacheFileExists?.(`${cachePathPrefix}${fileName}`) ?? false;
     } catch {
       return false;
     }
   }
-  localFileExists(e) {
+  localFileExists(fileName) {
     if (this.#fileBridge == null) return false;
     try {
-      return this.#fileBridge?.localFileExists?.(`${bundlesPathPrefix}${e}`) ?? false;
+      return this.#fileBridge?.localFileExists?.(`${bundlesPathPrefix}${fileName}`) ?? false;
     } catch {
       return false;
     }
   }
-  readCache(e) {
+  readCache(fileName) {
     if (this.#fileBridge == null) return null;
     try {
-      let t = this.#fileBridge?.readCache?.(`${cachePathPrefix}${e}`);
-      return t == null ? null : ByteArray.fromBytesCopy(Uint8Array.from(t));
+      let bytes = this.#fileBridge?.readCache?.(`${cachePathPrefix}${fileName}`);
+      return bytes == null ? null : ByteArray.fromBytesCopy(Uint8Array.from(bytes));
     } catch {}
     return null;
   }
-  readCacheAsync(e, callback) {
+  readCacheAsync(fileName, callback) {
     if (this.#fileBridge == null) {
       callback(null);
       return;
@@ -64,81 +66,81 @@ var FileProxy = class FileProxy {
     let fileBridge = this.#fileBridge;
     if (fileBridge?.readCacheAsync != null) {
       fileBridge
-        .readCacheAsync(`${cachePathPrefix}${e}`)
-        .then((a) => {
-          callback(a == null ? null : ByteArray.fromBytesCopy(Uint8Array.from(a)));
+        .readCacheAsync(`${cachePathPrefix}${fileName}`)
+        .then((bytes) => {
+          callback(bytes == null ? null : ByteArray.fromBytesCopy(Uint8Array.from(bytes)));
         })
-        .catch((a) => {
+        .catch((error) => {
           callback(null);
         });
       return;
     }
-    callback(this.readCache(e));
+    callback(this.readCache(fileName));
   }
-  writeCache(e, t) {
+  writeCache(fileName, data) {
     if (this.#fileBridge != null)
       try {
-        this.#fileBridge?.writeCache?.(`${cachePathPrefix}${e}`, t.toUint8Array());
+        this.#fileBridge?.writeCache?.(`${cachePathPrefix}${fileName}`, data.toUint8Array());
       } catch {}
   }
-  writeCacheAsync(e, t) {
+  writeCacheAsync(fileName, data) {
     if (this.#fileBridge == null) return;
     let fileBridge = this.#fileBridge;
     if (fileBridge?.writeCacheAsync != null) {
-      fileBridge.writeCacheAsync(`${cachePathPrefix}${e}`, t.toUint8Array()).catch((a) => {});
+      fileBridge.writeCacheAsync(`${cachePathPrefix}${fileName}`, data.toUint8Array()).catch((error) => {});
       return;
     }
-    this.writeCache(e, t);
+    this.writeCache(fileName, data);
   }
-  deleteCacheDirectory(e) {
+  deleteCacheDirectory(directory) {
     if (this.#fileBridge != null)
       try {
-        this.#fileBridge?.deleteCacheDirectory?.(`${cachePathPrefix}${e}`);
+        this.#fileBridge?.deleteCacheDirectory?.(`${cachePathPrefix}${directory}`);
       } catch {}
   }
-  swapObjectToDisk(e) {
+  swapObjectToDisk(object) {
     if (this.#fileBridge != null)
       try {
-        let r = this.#fileBridge?.swapObjectToDisk?.(e);
-        if (r != null && r >= 0) return r;
+        let swapId = this.#fileBridge?.swapObjectToDisk?.(object);
+        if (swapId != null && swapId >= 0) return swapId;
       } catch {}
-    let t = ++FileProxy._swapObjectCounter;
-    this._swappedObjects.set(t, cloneStructured(e));
-    return t;
+    let swapId = ++FileProxy._swapObjectCounter;
+    this._swappedObjects.set(swapId, cloneStructured(object));
+    return swapId;
   }
-  swapObjectFromDisk(e) {
+  swapObjectFromDisk(swapId) {
     if (this.#fileBridge != null)
       try {
-        let r = this.#fileBridge?.swapObjectFromDisk?.(e);
-        if (r != null) return r;
+        let object = this.#fileBridge?.swapObjectFromDisk?.(swapId);
+        if (object != null) return object;
       } catch {}
-    let t = this._swappedObjects.get(e) ?? null;
-    this._swappedObjects.delete(e);
-    return t;
+    let object = this._swappedObjects.get(swapId) ?? null;
+    this._swappedObjects.delete(swapId);
+    return object;
   }
-  addCallback(e, callback) {
-    let r = this._localFileCallbacks.get(e) ?? [];
-    r.push(callback);
-    this._localFileCallbacks.set(e, r);
+  addCallback(fileName, callback) {
+    let callbacks = this._localFileCallbacks.get(fileName) ?? [];
+    callbacks.push(callback);
+    this._localFileCallbacks.set(fileName, callbacks);
   }
-  doLocalFileCallbacks(e, t) {
-    let r = this._localFileCallbacks.get(e);
-    if (r != null) {
-      for (let a of r) a?.(t ? t.clone() : null);
-      t?.dispose();
-      this._localFileCallbacks.delete(e);
+  doLocalFileCallbacks(fileName, bitmapData) {
+    let callbacks = this._localFileCallbacks.get(fileName);
+    if (callbacks != null) {
+      for (let callback of callbacks) callback?.(bitmapData ? bitmapData.clone() : null);
+      bitmapData?.dispose();
+      this._localFileCallbacks.delete(fileName);
     }
   }
-  async loadLocalFileAsBitmapData(e) {
+  async loadLocalFileAsBitmapData(fileName) {
     try {
-      let bitmapDataFromUrl = await loadBitmapDataFromUrl(this.localFilePath(e));
+      let bitmapDataFromUrl = await loadBitmapDataFromUrl(this.localFilePath(fileName));
       if (bitmapDataFromUrl == null) {
-        this.doLocalFileCallbacks(e, null);
+        this.doLocalFileCallbacks(fileName, null);
         return;
       }
-      this.doLocalFileCallbacks(e, bitmapDataFromUrl);
+      this.doLocalFileCallbacks(fileName, bitmapDataFromUrl);
     } catch {
-      this.doLocalFileCallbacks(e, null);
+      this.doLocalFileCallbacks(fileName, null);
     }
   }
 };

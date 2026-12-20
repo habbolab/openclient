@@ -42,17 +42,17 @@ var AdjustClock = class extends DefaultActionType {
     );
   }
   onEditStart(triggerable) {
-    let t = triggerable.intParams[0] ?? 0;
-    let r = triggerable.intParams[1] ?? 0;
-    let a = triggerable.intParams[2] ?? 0;
-    this._secondsSlider.value = t * 2 + a;
-    this._minutesSlider.value = r;
+    let seconds = triggerable.intParams[0] ?? 0;
+    let minutes = triggerable.intParams[1] ?? 0;
+    let halfSecond = triggerable.intParams[2] ?? 0;
+    this._secondsSlider.value = seconds * 2 + halfSecond;
+    this._minutesSlider.value = minutes;
     this._operatorGroup.selected = triggerable.intParams[3] ?? 0;
   }
   readIntParamsFromForm() {
     let value = this._secondsSlider.value;
-    let t = Math.floor(value / 2);
-    let r = value % 2;
-    return [t, this._minutesSlider.value, r, this._operatorGroup.selected];
+    let seconds = Math.floor(value / 2);
+    let halfSecond = value % 2;
+    return [seconds, this._minutesSlider.value, halfSecond, this._operatorGroup.selected];
   }
 };

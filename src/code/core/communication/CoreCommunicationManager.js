@@ -9,7 +9,7 @@ var CoreCommunicationManager = class extends Component {
   }
   dispose() {
     this.removeUpdateReceiver(this);
-    for (let e of this._connections) e.dispose?.();
+    for (let connection of this._connections) connection.dispose?.();
     this._connections = [];
     super.dispose();
   }
@@ -20,10 +20,10 @@ var CoreCommunicationManager = class extends Component {
   }
   update(e) {
     for (let t = 0; t < this._connections.length;) {
-      let r = this._connections[t];
-      r.processReceivedData();
+      let connection = this._connections[t];
+      connection.processReceivedData();
       if (this.disposed) return;
-      if (r.disposed) {
+      if (connection.disposed) {
         this._connections.splice(t, 1);
       } else {
         t += 1;

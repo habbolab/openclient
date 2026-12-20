@@ -17,33 +17,33 @@ var TransactionOverviewView = class TransactionOverviewView {
   }
   clear() {
     this.itemGrid.removeGridItems();
-    for (let e of this._shownViews) this.recycleView(e);
+    for (let view of this._shownViews) this.recycleView(view);
     this._shownViews = [];
   }
-  itemsInitialize(e, map, r, a) {
+  itemsInitialize(coinsCount, map, furniCount, isIncompleteData) {
     this.clear();
-    let s = [];
-    if (e !== 0) {
-      s.push(this.claimView(e, TransactionItemView.TYPE_COINS));
+    let views = [];
+    if (coinsCount !== 0) {
+      views.push(this.claimView(coinsCount, TransactionItemView.TYPE_COINS));
     }
-    let o = 0;
-    for (let d of map.getKeys()) {
-      let value = map.getValue(d) ?? 0;
-      let f = this.claimView(value, TransactionItemView.TYPE_FURNI, d);
-      o += value;
-      if (f != null) {
-        s.push(f);
+    let furniTotal = 0;
+    for (let chestItemType of map.getKeys()) {
+      let value = map.getValue(chestItemType) ?? 0;
+      let view = this.claimView(value, TransactionItemView.TYPE_FURNI, chestItemType);
+      furniTotal += value;
+      if (view != null) {
+        views.push(view);
       }
     }
-    if (a && o < r) {
-      s.push(this.claimView(r - o, TransactionItemView.TYPE_INCOMPLETE_DATA));
+    if (isIncompleteData && furniTotal < furniCount) {
+      views.push(this.claimView(furniCount - furniTotal, TransactionItemView.TYPE_INCOMPLETE_DATA));
     }
-    this._shownViews = s;
+    this._shownViews = views;
     this.updateGrid();
   }
   updateGrid() {
     this.itemGrid.removeGridItems();
-    for (let e of this._shownViews) this.itemGrid.addGridItem(e.window);
+    for (let view of this._shownViews) this.itemGrid.addGridItem(view.window);
     this.emptyText.visible = this.itemGrid.numGridItems === 0;
   }
   dispose() {
@@ -59,13 +59,13 @@ var TransactionOverviewView = class TransactionOverviewView {
       this._disposed = true;
     }
   }
-  claimView(e, t, chestItemType = null) {
-    let a =
+  claimView(count, type, chestItemType = null) {
+    let view =
       this._recycledViews.length > 0
         ? this._recycledViews.pop()
         : new TransactionItemView(this._itemTemplate, this._parentController);
-    a.initialize(e, t, chestItemType);
-    return a;
+    view.initialize(count, type, chestItemType);
+    return view;
   }
   recycleView(transactionItemView) {
     if (this._recycledViews.length < TransactionOverviewView.ITEM_POOL_MAX_SIZE) {

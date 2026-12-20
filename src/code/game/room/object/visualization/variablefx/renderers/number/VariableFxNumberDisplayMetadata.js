@@ -2,12 +2,12 @@ var VariableFxNumberDisplayMetadata = class {
   static {
     __name(this, "VariableFxNumberDisplayMetadata");
   }
-  static getRecolorableDesign(e) {
+  static getRecolorableDesign(designName) {
     let digit = this.digit;
-    switch (e) {
+    switch (designName) {
       case "blocky":
         return {
-          design: e,
+          design: designName,
           digitHeight: 22,
           digitSpacing: 3,
           iconContentYOffsetPx: 0,
@@ -33,7 +33,7 @@ var VariableFxNumberDisplayMetadata = class {
         };
       case "shalimar":
         return {
-          design: e,
+          design: designName,
           digitHeight: 23,
           digitSpacing: 3,
           iconContentYOffsetPx: 0,
@@ -62,12 +62,12 @@ var VariableFxNumberDisplayMetadata = class {
         return null;
     }
   }
-  static getBakedColorDesign(e) {
+  static getBakedColorDesign(designName) {
     let digit = this.digit;
-    return e !== "freeze_style"
+    return designName !== "freeze_style"
       ? null
       : {
-          design: e,
+          design: designName,
           digitHeight: 21,
           digitSpacing: -4,
           iconContentYOffsetPx: 0,

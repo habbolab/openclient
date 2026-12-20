@@ -1,16 +1,16 @@
-function hasHeaderSourceTypeSelector(i) {
+function hasHeaderSourceTypeSelector(value) {
   return (
-    typeof i == "object" &&
-    i != null &&
-    "getHeaderSourceTypeSelectorParam" in i &&
-    typeof i.getHeaderSourceTypeSelectorParam == "function" &&
-    "headerSourceType" in i
+    typeof value == "object" &&
+    value != null &&
+    "getHeaderSourceTypeSelectorParam" in value &&
+    typeof value.getHeaderSourceTypeSelectorParam == "function" &&
+    "headerSourceType" in value
   );
 }
 __name(hasHeaderSourceTypeSelector, "hasHeaderSourceTypeSelector");
-function isVariableElement(i) {
-  if (i == null) return false;
-  let e = i;
-  return typeof e.initialVariableName == "string" && typeof e.variableType == "function";
+function isVariableElement(value) {
+  if (value == null) return false;
+  let variableElement = value;
+  return typeof variableElement.initialVariableName == "string" && typeof variableElement.variableType == "function";
 }
 __name(isVariableElement, "isVariableElement");

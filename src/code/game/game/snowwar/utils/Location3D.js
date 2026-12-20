@@ -1,8 +1,8 @@
 var Location3D = class Location3D {
-  constructor(e, t, r) {
-    this._x = e;
-    this._y = t;
-    this._z = r;
+  constructor(x, y, z) {
+    this._x = x;
+    this._y = y;
+    this._z = z;
   }
   static {
     __name(this, "Location3D");
@@ -26,14 +26,14 @@ var Location3D = class Location3D {
   get z() {
     return this._z;
   }
-  changeLocation(e, t, r) {
-    this._x = e;
-    this._y = t;
-    this._z = r;
+  changeLocation(x, y, z) {
+    this._x = x;
+    this._y = y;
+    this._z = z;
   }
-  change2DLocation(e, t) {
-    this._x = e;
-    this._y = t;
+  change2DLocation(x, y) {
+    this._x = x;
+    this._y = y;
   }
   changeLocationToLocation(location3D) {
     this._x = location3D._x;
@@ -41,46 +41,48 @@ var Location3D = class Location3D {
     this._z = location3D._z;
   }
   distanceTo(location3D) {
-    let t = location3D._x - this._x;
-    let r = location3D._y - this._y;
-    let a = location3D._z - this._z;
-    return Math.abs(t) + Math.abs(r) + Math.abs(a);
+    let deltaX = location3D._x - this._x;
+    let deltaY = location3D._y - this._y;
+    let deltaZ = location3D._z - this._z;
+    return Math.abs(deltaX) + Math.abs(deltaY) + Math.abs(deltaZ);
   }
   directionTo(location3D) {
     if (location3D._x === this._x && location3D._y === this._y) return null;
-    let t = location3D._x - this._x;
-    let r = location3D._y - this._y;
-    let angleFromComponents = Direction360.getAngleFromComponents(t, r);
+    let deltaX = location3D._x - this._x;
+    let deltaY = location3D._y - this._y;
+    let angleFromComponents = Direction360.getAngleFromComponents(deltaX, deltaY);
     return Direction360.direction360ValueToDirection8(angleFromComponents);
   }
-  equals(e) {
-    return this === e
+  equals(other) {
+    return this === other
       ? true
-      : e instanceof Location3D
-        ? this._x === e._x && this._y === e._y && this._z === e._z
+      : other instanceof Location3D
+        ? this._x === other._x && this._y === other._y && this._z === other._z
         : false;
   }
   hashCode() {
-    let e = this._x;
-    e = 29 * e + this._y;
-    e = 29 * e + this._z;
-    return e;
+    let hash = this._x;
+    hash = 29 * hash + this._y;
+    hash = 29 * hash + this._z;
+    return hash;
   }
   toString() {
     return `_x:${this._x}yy:${this._y}_zz:${this._z}`;
   }
-  isInDistance(location3D, t) {
-    return Location3D.isInDistanceStatic(this._x, this._y, location3D._x, location3D._y, t);
+  isInDistance(location3D, distance) {
+    return Location3D.isInDistanceStatic(this._x, this._y, location3D._x, location3D._y, distance);
   }
-  static isInDistanceStatic(e, t, r, a, s) {
-    let o = r - e;
-    if (o < 0) {
-      o = -o;
+  static isInDistanceStatic(fromX, fromY, toX, toY, distance) {
+    let absDeltaX = toX - fromX;
+    if (absDeltaX < 0) {
+      absDeltaX = -absDeltaX;
     }
-    let d = a - t;
-    if (d < 0) {
-      d = -d;
+    let absDeltaY = toY - fromY;
+    if (absDeltaY < 0) {
+      absDeltaY = -absDeltaY;
     }
-    return d > s || o > s ? false : o * o + d * d < s * s;
+    return absDeltaY > distance || absDeltaX > distance
+      ? false
+      : absDeltaX * absDeltaX + absDeltaY * absDeltaY < distance * distance;
   }
 };

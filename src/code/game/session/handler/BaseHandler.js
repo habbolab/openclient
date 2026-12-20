@@ -24,7 +24,7 @@ var BaseHandler = class {
   get listener() {
     return this._messageListener;
   }
-  dispatch(e) {
-    this._messageListener?.events.dispatchEvent?.(e);
+  dispatch(event) {
+    this._messageListener?.events.dispatchEvent?.(event);
   }
 };

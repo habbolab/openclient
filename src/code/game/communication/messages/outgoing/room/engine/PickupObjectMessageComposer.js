@@ -8,18 +8,18 @@ var PickupObjectMessageComposer = class {
     this._confirmed = confirmed;
   }
   getMessageArray() {
-    let e = 0;
+    let categoryCode = 0;
     switch (this._objectCategory) {
       case RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE:
-        e = 2;
+        categoryCode = 2;
         break;
       case RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM:
-        e = 1;
+        categoryCode = 1;
         break;
       default:
         return [];
     }
-    return [e, this._objectId, this._confirmed];
+    return [categoryCode, this._objectId, this._confirmed];
   }
   dispose() {}
 };

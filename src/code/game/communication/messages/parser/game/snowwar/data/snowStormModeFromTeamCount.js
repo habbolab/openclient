@@ -1,4 +1,4 @@
-function snowStormModeFromTeamCount(i) {
-  return i === 1 ? 1 : 0;
+function snowStormModeFromTeamCount(teamCount) {
+  return teamCount === 1 ? 1 : 0;
 }
 __name(snowStormModeFromTeamCount, "snowStormModeFromTeamCount");

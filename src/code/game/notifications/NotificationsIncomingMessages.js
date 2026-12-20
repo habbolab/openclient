@@ -1,6 +1,6 @@
 var notificationsIncomingMessagesDefineProperty = Object.defineProperty;
 var notificationsIncomingMessagesSetName = __name(
-  (i, value) => notificationsIncomingMessagesDefineProperty(i, "name", { value, configurable: true }),
+  (target, value) => notificationsIncomingMessagesDefineProperty(target, "name", { value, configurable: true }),
   "__name",
 );
 var NotificationsIncomingMessages = class NotificationsIncomingMessages {
@@ -60,32 +60,32 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
     return this._disposed;
   }
   dispose() {
-    for (let e of this._messageEvents) this._communication?.removeHabboConnectionMessageEvent(e);
+    for (let messageEvent of this._messageEvents) this._communication?.removeHabboConnectionMessageEvent(messageEvent);
     this._messageEvents = [];
     this._notifications = null;
     this._communication = null;
     this._bufferedTreasureHuntWinnerInfo = null;
     this._disposed = true;
   }
-  avatarImageReady(e) {
-    if (this._bufferedTreasureHuntWinnerInfo != null && this._bufferedTreasureHuntWinnerInfo.userFigure === e) {
+  avatarImageReady(figure) {
+    if (this._bufferedTreasureHuntWinnerInfo != null && this._bufferedTreasureHuntWinnerInfo.userFigure === figure) {
       this.showTreasureHuntWinner(true);
     }
   }
   handleMOTD(event) {
     this.onMOTD(event);
   }
-  onAlert(e, t) {
-    if (t.type === WindowEvent.WINDOW_EVENT_OK || t.type === WindowEvent.WINDOW_EVENT_CANCEL) {
-      e.dispose();
+  onAlert(alert, event) {
+    if (event.type === WindowEvent.WINDOW_EVENT_OK || event.type === WindowEvent.WINDOW_EVENT_CANCEL) {
+      alert.dispose();
     }
   }
-  getHuntName(e) {
-    return this._notifications.localization?.getLocalization(`treasure_hunt.${e}.name`, e) ?? e;
+  getHuntName(huntId) {
+    return this._notifications.localization?.getLocalization(`treasure_hunt.${huntId}.name`, huntId) ?? huntId;
   }
-  addMessageEvent(e) {
-    let t = this._communication?.addHabboConnectionMessageEvent(e) ?? e;
-    this._messageEvents.push(t);
+  addMessageEvent(messageEvent) {
+    let registeredEvent = this._communication?.addHabboConnectionMessageEvent(messageEvent) ?? messageEvent;
+    this._messageEvents.push(registeredEvent);
   }
   useNotificationFeed() {
     return this._notifications.getBoolean("notification.feed.enabled");
@@ -93,18 +93,18 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
   useNotifications() {
     return this._notifications.getBoolean("notification.items.enabled");
   }
-  onMOTD = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, MOTDNotificationParser);
+  onMOTD = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, MOTDNotificationParser);
     if (
-      t != null &&
-      !(t?.messages == null || t.messages.length === 0) &&
+      parser != null &&
+      !(parser?.messages == null || parser.messages.length === 0) &&
       (this.useNotifications() &&
-        new MOTDNotification(t.messages, this._notifications.assetLibrary, this._notifications.windowManager),
+        new MOTDNotification(parser.messages, this._notifications.assetLibrary, this._notifications.windowManager),
       this.useNotificationFeed())
     )
-      for (let r of t.messages) {
+      for (let message of parser.messages) {
         let genericNotificationItemData = new GenericNotificationItemData();
-        genericNotificationItemData.title = r;
+        genericNotificationItemData.title = message;
         genericNotificationItemData.timeStamp = getTimer();
         this._notifications.feedController?.addFeedItem(
           FeedSettings.FEED_ITEM_TYPE_NOTIFICATION,
@@ -112,15 +112,15 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
         );
       }
   }, "onMOTD");
-  onLevelUp = notificationsIncomingMessagesSetName((e) => {
-    let t = "notification.new.achievement";
-    let r = ClassUtils.getParserAs(e, HabboAchievementNotificationMessageParser);
-    if (r == null) return;
-    let data = r?.data ?? null;
+  onLevelUp = notificationsIncomingMessagesSetName((event) => {
+    let localizationKey = "notification.new.achievement";
+    let parser = ClassUtils.getParserAs(event, HabboAchievementNotificationMessageParser);
+    if (parser == null) return;
+    let data = parser?.data ?? null;
     if (data == null) return;
     let badgeName = this._notifications.localization?.getBadgeName(data.badgeCode) ?? data.badgeCode;
-    this._notifications.localization?.registerParameter(t, "achievement_name", badgeName);
-    let localization = this._notifications.localization?.getLocalization(t) ?? "";
+    this._notifications.localization?.registerParameter(localizationKey, "achievement_name", badgeName);
+    let localization = this._notifications.localization?.getLocalization(localizationKey) ?? "";
     let badgeImage = this._notifications.sessionDataManager?.requestBadgeImage(data.badgeCode) ?? null;
     this._notifications.singularController?.addItem(
       localization,
@@ -131,30 +131,30 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
       `questengine/achievements/${data.category}`,
     );
   }, "onLevelUp");
-  onBadgeReceived = notificationsIncomingMessagesSetName((e) => {
-    let t = "notification.new.badge";
-    let r = ClassUtils.getParserAs(e, BadgeReceivedParser);
-    if (r == null || r == null) return;
-    let badgeName = this._notifications.localization?.getBadgeName(r.badgeCode) ?? r.badgeCode;
-    this._notifications.localization?.registerParameter(t, "badge_name", badgeName);
-    let localization = this._notifications.localization?.getLocalization(t) ?? "";
-    let badgeImage = this._notifications.sessionDataManager?.requestBadgeImage(r.badgeCode) ?? null;
+  onBadgeReceived = notificationsIncomingMessagesSetName((event) => {
+    let localizationKey = "notification.new.badge";
+    let parser = ClassUtils.getParserAs(event, BadgeReceivedParser);
+    if (parser == null || parser == null) return;
+    let badgeName = this._notifications.localization?.getBadgeName(parser.badgeCode) ?? parser.badgeCode;
+    this._notifications.localization?.registerParameter(localizationKey, "badge_name", badgeName);
+    let localization = this._notifications.localization?.getLocalization(localizationKey) ?? "";
+    let badgeImage = this._notifications.sessionDataManager?.requestBadgeImage(parser.badgeCode) ?? null;
     this._notifications.singularController?.addItem(
       localization,
       NotificationType.BADGE_RECEIVED,
       badgeImage,
       null,
-      r.badgeCode,
+      parser.badgeCode,
       "inventory/open/badges",
     );
   }, "onBadgeReceived");
-  onRespectNotification = notificationsIncomingMessagesSetName((e) => {
-    let t = e;
-    if (t == null || this._notifications.sessionDataManager?.userId !== t.userId) return;
+  onRespectNotification = notificationsIncomingMessagesSetName((event) => {
+    let respectEvent = event;
+    if (respectEvent == null || this._notifications.sessionDataManager?.userId !== respectEvent.userId) return;
     this._notifications.localization?.registerParameter(
       "notifications.text.respect.2",
       "count",
-      String(t.respectTotal),
+      String(respectEvent.respectTotal),
     );
     let localizationRaw = this._notifications.localization?.getLocalizationRaw("notifications.text.respect.1");
     let localizationRaw2 = this._notifications.localization?.getLocalizationRaw("notifications.text.respect.2");
@@ -165,36 +165,37 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
       this._notifications.singularController?.addItem(localizationRaw2.value, NotificationType.RESPECT, null);
     }
   }, "onRespectNotification");
-  onRecyclerFinished = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, RecyclerFinishedMessageParser);
-    if (t == null || t == null || t.recyclerFinishedStatus !== RecyclerFinishedMessageEvent.FINISHED_OK) return;
+  onRecyclerFinished = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, RecyclerFinishedMessageParser);
+    if (parser == null || parser == null || parser.recyclerFinishedStatus !== RecyclerFinishedMessageEvent.FINISHED_OK)
+      return;
     let localizationRaw = this._notifications.localization?.getLocalizationRaw("notifications.text.recycle.ok");
     if (localizationRaw?.value != null) {
       this._notifications.singularController?.addItem(localizationRaw.value, NotificationType.RECYCLER_FINISHED, null);
     }
   }, "onRecyclerFinished");
-  onNoOpEvent = notificationsIncomingMessagesSetName((e) => {
-    e != null;
+  onNoOpEvent = notificationsIncomingMessagesSetName((event) => {
+    event != null;
   }, "onNoOpEvent");
-  onInfoFeedEnable = notificationsIncomingMessagesSetName((e) => {
-    let t = e;
-    if (t != null) {
-      this._notifications.disabled = !t.enabled;
+  onInfoFeedEnable = notificationsIncomingMessagesSetName((event) => {
+    let infoFeedEvent = event;
+    if (infoFeedEvent != null) {
+      this._notifications.disabled = !infoFeedEvent.enabled;
     }
   }, "onInfoFeedEnable");
-  onModeratorCaution = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, ModerationCautionParser);
+  onModeratorCaution = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, ModerationCautionParser);
     if (
-      t != null &&
-      !(t == null || this._notifications.singularController?.alertDialogManager == null) &&
+      parser != null &&
+      !(parser == null || this._notifications.singularController?.alertDialogManager == null) &&
       (this.useNotifications() &&
-        this._notifications.singularController.alertDialogManager.showModeratorCaution(t.message, t.url),
+        this._notifications.singularController.alertDialogManager.showModeratorCaution(parser.message, parser.url),
       this.useNotificationFeed())
     ) {
       let genericNotificationItemData = new GenericNotificationItemData();
-      genericNotificationItemData.title = t.message;
-      genericNotificationItemData.buttonAction = t.url;
-      genericNotificationItemData.buttonCaption = t.url;
+      genericNotificationItemData.title = parser.message;
+      genericNotificationItemData.buttonAction = parser.url;
+      genericNotificationItemData.buttonCaption = parser.url;
       genericNotificationItemData.timeStamp = getTimer();
       this._notifications.feedController?.addFeedItem(
         FeedSettings.FEED_ITEM_TYPE_NOTIFICATION,
@@ -202,19 +203,19 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
       );
     }
   }, "onModeratorCaution");
-  onModeratorMessage = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, ModeratorMessageParser);
+  onModeratorMessage = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, ModeratorMessageParser);
     if (
-      t != null &&
-      !(t == null || this._notifications.singularController?.alertDialogManager == null) &&
+      parser != null &&
+      !(parser == null || this._notifications.singularController?.alertDialogManager == null) &&
       (this.useNotifications() &&
-        this._notifications.singularController.alertDialogManager.showModeratorMessage(t.message, t.url),
+        this._notifications.singularController.alertDialogManager.showModeratorMessage(parser.message, parser.url),
       this.useNotificationFeed())
     ) {
       let genericNotificationItemData = new GenericNotificationItemData();
-      genericNotificationItemData.title = t.message;
-      genericNotificationItemData.buttonAction = t.url;
-      genericNotificationItemData.buttonCaption = t.url;
+      genericNotificationItemData.title = parser.message;
+      genericNotificationItemData.buttonAction = parser.url;
+      genericNotificationItemData.buttonCaption = parser.url;
       genericNotificationItemData.timeStamp = getTimer();
       this._notifications.feedController?.addFeedItem(
         FeedSettings.FEED_ITEM_TYPE_NOTIFICATION,
@@ -222,75 +223,75 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
       );
     }
   }, "onModeratorMessage");
-  onUserBannedMessageEvent = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, UserBannedMessageParser);
-    if (t != null) {
-      if (!(t == null || this._notifications.singularController?.alertDialogManager == null)) {
-        this._notifications.singularController.alertDialogManager.handleUserBannedMessage(t.message);
+  onUserBannedMessageEvent = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, UserBannedMessageParser);
+    if (parser != null) {
+      if (!(parser == null || this._notifications.singularController?.alertDialogManager == null)) {
+        this._notifications.singularController.alertDialogManager.handleUserBannedMessage(parser.message);
       }
     }
   }, "onUserBannedMessageEvent");
-  onBanInfoMessageEvent = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, BanInfoMessageParser);
-    if (t != null) {
-      if (!(t == null || this._notifications.singularController?.alertDialogManager == null)) {
+  onBanInfoMessageEvent = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, BanInfoMessageParser);
+    if (parser != null) {
+      if (!(parser == null || this._notifications.singularController?.alertDialogManager == null)) {
         this._notifications.singularController.alertDialogManager.handleBanInfoMessage(
-          t.reason,
-          t.banExpirySeconds,
-          t.localizedReason,
+          parser.reason,
+          parser.banExpirySeconds,
+          parser.localizedReason,
         );
       }
     }
   }, "onBanInfoMessageEvent");
-  onTreasureHuntUpdate = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, TreasureHuntUpdateMessageParser);
-    if (t == null || t?.huntId == null) return;
-    let r = "";
-    if (t.isCompleted) {
-      r =
+  onTreasureHuntUpdate = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, TreasureHuntUpdateMessageParser);
+    if (parser == null || parser?.huntId == null) return;
+    let description = "";
+    if (parser.isCompleted) {
+      description =
         this._notifications.localization?.getLocalizationWithParams(
           "treasure_hunt.won.desc",
           "",
           "hunt_name",
-          this.getHuntName(t.huntId),
+          this.getHuntName(parser.huntId),
         ) ?? "";
     } else {
-      r =
+      description =
         this._notifications.localization?.getLocalizationWithParams(
           "treasure_hunt.progress.desc",
           "",
           "current",
-          String(t.stepsCompleted),
+          String(parser.stepsCompleted),
           "total",
-          String(t.totalSteps),
+          String(parser.totalSteps),
           "hunt_name",
-          this.getHuntName(t.huntId),
+          this.getHuntName(parser.huntId),
         ) ?? "";
     }
-    this._notifications.addItem(r, NotificationType.TREASURE_HUNT);
+    this._notifications.addItem(description, NotificationType.TREASURE_HUNT);
   }, "onTreasureHuntUpdate");
-  onTreasureHuntFail = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, TreasureHuntFailMessageParser);
-    if (t == null || t == null) return;
+  onTreasureHuntFail = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, TreasureHuntFailMessageParser);
+    if (parser == null || parser == null) return;
     let localizationWithParams =
       this._notifications.localization?.getLocalizationWithParams(
         "treasure_hunt.level_fail.desc",
         "",
         "level",
-        String(t.requiredLevel),
+        String(parser.requiredLevel),
         "level_paying",
-        String(t.requiredLevelPaying),
+        String(parser.requiredLevelPaying),
       ) ?? "";
     this._notifications.addItem(localizationWithParams, NotificationType.TREASURE_HUNT);
   }, "onTreasureHuntFail");
-  onTreasureHuntFirstWinner = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, TreasureHuntFirstWinnerMessageParser);
-    if (t != null) {
-      this._bufferedTreasureHuntWinnerInfo = t?.winnerInfo ?? null;
+  onTreasureHuntFirstWinner = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, TreasureHuntFirstWinnerMessageParser);
+    if (parser != null) {
+      this._bufferedTreasureHuntWinnerInfo = parser?.winnerInfo ?? null;
       this.showTreasureHuntWinner();
     }
   }, "onTreasureHuntFirstWinner");
-  showTreasureHuntWinner(e = false) {
+  showTreasureHuntWinner(imageReady = false) {
     let bufferedTreasureHuntWinnerInfo = this._bufferedTreasureHuntWinnerInfo;
     if (bufferedTreasureHuntWinnerInfo == null) return;
     let localizationWithParams =
@@ -307,71 +308,71 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
         bufferedTreasureHuntWinnerInfo.userFigure,
         AvatarScaleType.LARGE,
         bufferedTreasureHuntWinnerInfo.userGender,
-        e ? null : this,
+        imageReady ? null : this,
       ) ?? null;
-    let s = null;
+    let faceImage = null;
     if (avatarImage != null && !avatarImage.isPlaceholder()) {
-      s = HabboFaceFocuser.focusUserFace(avatarImage, AvatarSetType.HEAD, 3, 1);
+      faceImage = HabboFaceFocuser.focusUserFace(avatarImage, AvatarSetType.HEAD, 3, 1);
       avatarImage.dispose();
     }
-    if (avatarImage != null || e) {
-      this._notifications.addItemWithBitmap(localizationWithParams, NotificationType.TREASURE_HUNT, s);
+    if (avatarImage != null || imageReady) {
+      this._notifications.addItemWithBitmap(localizationWithParams, NotificationType.TREASURE_HUNT, faceImage);
     }
   }
-  onHotelClosing = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, InfoHotelClosingMessageParser);
-    if (t != null) {
-      if (!(t == null || this._notifications.singularController?.alertDialogManager == null)) {
-        this._notifications.singularController.alertDialogManager.handleHotelClosingMessage(t.minutesUntilClosing);
+  onHotelClosing = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, InfoHotelClosingMessageParser);
+    if (parser != null) {
+      if (!(parser == null || this._notifications.singularController?.alertDialogManager == null)) {
+        this._notifications.singularController.alertDialogManager.handleHotelClosingMessage(parser.minutesUntilClosing);
       }
     }
   }, "onHotelClosing");
-  onHotelMaintenance = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, MaintenanceStatusMessageParser);
-    if (t != null) {
-      if (!(t == null || this._notifications.singularController?.alertDialogManager == null)) {
+  onHotelMaintenance = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, MaintenanceStatusMessageParser);
+    if (parser != null) {
+      if (!(parser == null || this._notifications.singularController?.alertDialogManager == null)) {
         this._notifications.singularController.alertDialogManager.handleHotelMaintenanceMessage(
-          t.minutesUntilMaintenance,
-          t.duration,
+          parser.minutesUntilMaintenance,
+          parser.duration,
         );
       }
     }
   }, "onHotelMaintenance");
-  onHotelClosed = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, InfoHotelClosedMessageParser);
-    if (t != null) {
-      if (!(t == null || this._notifications.singularController?.alertDialogManager == null)) {
+  onHotelClosed = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, InfoHotelClosedMessageParser);
+    if (parser != null) {
+      if (!(parser == null || this._notifications.singularController?.alertDialogManager == null)) {
         this._notifications.singularController.alertDialogManager.handleHotelClosedMessage(
-          t.openHour,
-          t.openMinute,
-          t.userThrownOutAtClose,
+          parser.openHour,
+          parser.openMinute,
+          parser.userThrownOutAtClose,
         );
       }
     }
   }, "onHotelClosed");
-  onLoginFailedHotelClosed = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, LoginFailedHotelClosedMessageParser);
-    if (t != null) {
-      if (!(t == null || this._notifications.singularController?.alertDialogManager == null)) {
+  onLoginFailedHotelClosed = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, LoginFailedHotelClosedMessageParser);
+    if (parser != null) {
+      if (!(parser == null || this._notifications.singularController?.alertDialogManager == null)) {
         this._notifications.singularController.alertDialogManager.handleLoginFailedHotelClosedMessage(
-          t.openHour,
-          t.openMinute,
+          parser.openHour,
+          parser.openMinute,
         );
       }
     }
   }, "onLoginFailedHotelClosed");
-  onRestoreClientMessageEvent = notificationsIncomingMessagesSetName((e) => {
+  onRestoreClientMessageEvent = notificationsIncomingMessagesSetName((event) => {
     HabboWebTools.closeWebPageAndRestoreClient();
   }, "onRestoreClientMessageEvent");
-  onPetLevelNotification = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, PetLevelNotificationParser);
-    if (t == null || t == null) return;
-    this._notifications.localization?.registerParameter("notifications.text.petlevel", "pet_name", t.petName);
-    this._notifications.localization?.registerParameter("notifications.text.petlevel", "level", String(t.level));
+  onPetLevelNotification = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, PetLevelNotificationParser);
+    if (parser == null || parser == null) return;
+    this._notifications.localization?.registerParameter("notifications.text.petlevel", "pet_name", parser.petName);
+    this._notifications.localization?.registerParameter("notifications.text.petlevel", "level", String(parser.level));
     let localizationRaw = this._notifications.localization?.getLocalizationRaw("notifications.text.petlevel");
     if (localizationRaw?.value != null) {
-      let figureData = t.figureData;
-      let s =
+      let figureData = parser.figureData;
+      let petImage =
         figureData != null
           ? (this._notifications.petImageUtility?.getPetImage(
               figureData.typeId,
@@ -379,64 +380,64 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
               figureData.color,
             ) ?? null)
           : null;
-      this._notifications.singularController?.addItem(localizationRaw.value, NotificationType.PETLEVEL, s);
+      this._notifications.singularController?.addItem(localizationRaw.value, NotificationType.PETLEVEL, petImage);
     }
   }, "onPetLevelNotification");
-  onPetReceived = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, PetReceivedMessageParser);
-    if (t == null || t == null) return;
-    let r = t.boughtAsGift
+  onPetReceived = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, PetReceivedMessageParser);
+    if (parser == null || parser == null) return;
+    let localizationRaw = parser.boughtAsGift
       ? this._notifications.localization?.getLocalizationRaw("notifications.text.petbought")
       : this._notifications.localization?.getLocalizationRaw("notifications.text.petreceived");
-    if (r?.value != null) {
-      let pet = t.pet;
-      let s =
+    if (localizationRaw?.value != null) {
+      let pet = parser.pet;
+      let petImage =
         pet != null
           ? (this._notifications.petImageUtility?.getPetImage(pet.typeId, pet.paletteId, pet.color) ?? null)
           : null;
-      this._notifications.singularController?.addItem(r.value, NotificationType.PETLEVEL, s);
+      this._notifications.singularController?.addItem(localizationRaw.value, NotificationType.PETLEVEL, petImage);
     }
   }, "onPetReceived");
-  onRoomEnter = notificationsIncomingMessagesSetName((e) => {
+  onRoomEnter = notificationsIncomingMessagesSetName((event) => {
     this._notifications.singularController?.showModerationDisclaimer();
   }, "onRoomEnter");
-  onBroadcastMessageEvent = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, HabboBroadcastMessageParser);
-    if (t == null) return;
-    let r = t?.messageText ?? "";
-    r = r.replace(/\\r/g, "\r");
+  onBroadcastMessageEvent = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, HabboBroadcastMessageParser);
+    if (parser == null) return;
+    let messageText = parser?.messageText ?? "";
+    messageText = messageText.replace(/\\r/g, "\r");
     this._notifications.windowManager?.simpleAlert(
       "${notifications.broadcast.title}",
       "",
-      r,
+      messageText,
       "",
       "",
       null,
       AlertIllustrationEnum.FRANK_NEUTRAL,
     );
   }, "onBroadcastMessageEvent");
-  onNotificationDialogMessageEvent = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, NotificationDialogMessageParser);
-    if (t != null && t != null) {
-      if (NotificationsIncomingMessages.CFH_CREATED === t.type) {
+  onNotificationDialogMessageEvent = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, NotificationDialogMessageParser);
+    if (parser != null && parser != null) {
+      if (NotificationsIncomingMessages.CFH_CREATED === parser.type) {
         this.showCallCreatedNotification(
-          String(t.parameters?.getValue("message") ?? ""),
-          String(t.parameters?.getValue("linkUrl") ?? ""),
+          String(parser.parameters?.getValue("message") ?? ""),
+          String(parser.parameters?.getValue("linkUrl") ?? ""),
         );
       } else {
-        this._notifications.showNotification(t.type ?? "", t.parameters);
+        this._notifications.showNotification(parser.type ?? "", parser.parameters);
       }
     }
   }, "onNotificationDialogMessageEvent");
-  showCallCreatedNotification(e, t) {
-    let r = e.replace(/\\r/g, "\r");
-    if (t != null && t.length > 0) {
+  showCallCreatedNotification(message, linkUrl) {
+    let text = message.replace(/\\r/g, "\r");
+    if (linkUrl != null && linkUrl.length > 0) {
       this._notifications.windowManager?.simpleAlert(
         "${help.cfh.sent.title}",
         "",
-        r,
+        text,
         "${help.main.faq.link.text}",
-        t,
+        linkUrl,
         null,
         AlertIllustrationEnum.FRANK_NEUTRAL,
       );
@@ -444,7 +445,7 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
       this._notifications.windowManager?.simpleAlert(
         "${help.cfh.sent.title}",
         "",
-        r,
+        text,
         void 0,
         void 0,
         null,
@@ -452,78 +453,86 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
       );
     }
   }
-  onPetRespectFailed = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, PetRespectFailedParser);
-    if (t != null && t != null) {
+  onPetRespectFailed = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, PetRespectFailedParser);
+    if (parser != null && parser != null) {
       this._notifications.localization?.registerParameter(
         "room.error.pets.respectfailed",
         "required_age",
-        String(t.requiredDays),
+        String(parser.requiredDays),
       );
       this._notifications.localization?.registerParameter(
         "room.error.pets.respectfailed",
         "avatar_age",
-        String(t.avatarAgeInDays),
+        String(parser.avatarAgeInDays),
       );
       this._notifications.windowManager?.alert("${error.title}", "${room.error.pets.respectfailed}", 0, this.onAlert);
     }
   }, "onPetRespectFailed");
-  onClubGiftNotification = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, ClubGiftNotificationParser);
-    if (t != null) {
-      if (!(t == null || t.numGifts < 1)) {
-        this._notifications.singularController?.showClubGiftNotification(t.numGifts);
+  onClubGiftNotification = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, ClubGiftNotificationParser);
+    if (parser != null) {
+      if (!(parser == null || parser.numGifts < 1)) {
+        this._notifications.singularController?.showClubGiftNotification(parser.numGifts);
       }
     }
   }, "onClubGiftNotification");
-  onUserObject = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, UserObjectMessageParser);
-    if (t != null && t?.accountSafetyLocked) {
-      this._notifications.singularController?.showSafetyLockedNotification(t.id);
+  onUserObject = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, UserObjectMessageParser);
+    if (parser != null && parser?.accountSafetyLocked) {
+      this._notifications.singularController?.showSafetyLockedNotification(parser.id);
     }
   }, "onUserObject");
-  onAccountSafetyLockStatusChanged = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, AccountSafetyLockStatusChangeMessageParser);
-    if (t != null && t?.status === 1) {
+  onAccountSafetyLockStatusChanged = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, AccountSafetyLockStatusChangeMessageParser);
+    if (parser != null && parser?.status === 1) {
       this._notifications.singularController?.hideSafetyLockedNotification();
     }
   }, "onAccountSafetyLockStatusChanged");
-  onClubGiftSelected = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, ClubGiftSelectedParser);
-    if (t == null) return;
-    let r = t?.products?.[0] ?? null;
-    if (r == null || this._notifications.localization == null) return;
+  onClubGiftSelected = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, ClubGiftSelectedParser);
+    if (parser == null) return;
+    let product = parser?.products?.[0] ?? null;
+    if (product == null || this._notifications.localization == null) return;
     let localization = this._notifications.localization.getLocalization("notifications.text.club_gift.received") ?? "";
     let productImage =
-      this._notifications.productImageUtility?.getProductImage(r.productType, r.furniClassId, r.extraParam) ?? null;
+      this._notifications.productImageUtility?.getProductImage(
+        product.productType,
+        product.furniClassId,
+        product.extraParam,
+      ) ?? null;
     this._notifications.singularController?.addItem(localization, NotificationType.INFO, productImage);
   }, "onClubGiftSelected");
-  onActivityPointNotification = notificationsIncomingMessagesSetName((e) => {
-    if (e.change <= 0) return;
-    let t = "";
-    let r = null;
-    switch (e.type) {
+  onActivityPointNotification = notificationsIncomingMessagesSetName((event) => {
+    if (event.change <= 0) return;
+    let description = "";
+    let iconBitmap = null;
+    switch (event.type) {
       case ActivityPointTypeEnum.DIAMONDS: {
-        t =
+        description =
           this._notifications.localization?.getLocalizationWithParams(
             "notifications.text.loyalty.received",
             "",
             "amount",
-            String(e.change),
+            String(event.change),
           ) ?? "";
-        r = this._notifications.assets.getAssetByName("if_icon_diamond_png")?.content?.clone() ?? null;
+        iconBitmap = this._notifications.assets.getAssetByName("if_icon_diamond_png")?.content?.clone() ?? null;
         break;
       }
       default:
         return;
     }
-    this._notifications.singularController?.addItem(t, NotificationType.INFO, r);
+    this._notifications.singularController?.addItem(description, NotificationType.INFO, iconBitmap);
   }, "onActivityPointNotification");
-  onNftEmeraldConvertResult = notificationsIncomingMessagesSetName((e) => {
-    let t = e;
-    let r = ClassUtils.getParserAs(t, NftEmeraldConvertResultMessageParser);
-    if (r != null && !(t == null || r == null) && r.result !== NftEmeraldConvertResultMessageParser.RESULT_SUCCESS) {
-      if (r.result === NftEmeraldConvertResultMessageParser.RESULT_NOT_IN_COLLECTOR_WALLET) {
+  onNftEmeraldConvertResult = notificationsIncomingMessagesSetName((event) => {
+    let eventMessage = event;
+    let parser = ClassUtils.getParserAs(eventMessage, NftEmeraldConvertResultMessageParser);
+    if (
+      parser != null &&
+      !(eventMessage == null || parser == null) &&
+      parser.result !== NftEmeraldConvertResultMessageParser.RESULT_SUCCESS
+    ) {
+      if (parser.result === NftEmeraldConvertResultMessageParser.RESULT_NOT_IN_COLLECTOR_WALLET) {
         this._notifications.addItem(
           this._notifications.localization?.getLocalization(
             "notification.nft.emerald_convert.not_in_collector",
@@ -539,98 +548,103 @@ var NotificationsIncomingMessages = class NotificationsIncomingMessages {
       );
     }
   }, "onNftEmeraldConvertResult");
-  onChatStyleNotification = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, UserPurchasableChatStyleChangedMessageParser);
-    if (t == null || t == null) return;
+  onChatStyleNotification = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, UserPurchasableChatStyleChangedMessageParser);
+    if (parser == null || parser == null) return;
     let localization =
       this._notifications.localization?.getLocalization(
-        t.added ? "notification.chatstyles.added" : "notification.chatstyles.removed",
+        parser.added ? "notification.chatstyles.added" : "notification.chatstyles.removed",
       ) ?? "";
-    let a = this._notifications.freeFlowChat?.chatStyleLibrary?.getStyle(t.styleId)?.selectorPreview?.clone() ?? null;
-    this._notifications.addItemWithBitmap(localization, NotificationType.INFO, a);
+    let stylePreview =
+      this._notifications.freeFlowChat?.chatStyleLibrary?.getStyle(parser.styleId)?.selectorPreview?.clone() ?? null;
+    this._notifications.addItemWithBitmap(localization, NotificationType.INFO, stylePreview);
   }, "onChatStyleNotification");
-  onWiredTradeTransactionNotification = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, WiredTradeTransactionNotificationMessageParser);
-    if (t == null || t == null) return;
+  onWiredTradeTransactionNotification = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, WiredTradeTransactionNotificationMessageParser);
+    if (parser == null || parser == null) return;
     let localizationWithParams =
       this._notifications.localization?.getLocalizationWithParams(
         "wired_transactions.notification.trade_error",
         "",
         "error",
         this._notifications.localization?.getLocalization(
-          `wired_transactions.notification.trade_error.${t.tradeTransactionNotificationId}`,
+          `wired_transactions.notification.trade_error.${parser.tradeTransactionNotificationId}`,
         ) ?? "",
       ) ?? "";
     this._notifications.addItem(localizationWithParams, NotificationType.INFO, "chests_icon_trading_error");
   }, "onWiredTradeTransactionNotification");
-  onWiredTransactionSuccess = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, WiredTransactionSuccessMessageParser);
-    if (t == null) return;
-    let contents = t?.contents;
+  onWiredTransactionSuccess = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, WiredTransactionSuccessMessageParser);
+    if (parser == null) return;
+    let contents = parser?.contents;
     if (contents == null) return;
-    let a = `wired_transactions.notification.success.${contents.transactionSuccessTypeId}`;
+    let localizationKey = `wired_transactions.notification.success.${contents.transactionSuccessTypeId}`;
     if (contents.rewardContents != null && !contents.openByDefault) {
-      a += ".click_to_popup";
+      localizationKey += ".click_to_popup";
     }
-    let s = null;
+    let internalLink = null;
     if (contents.rewardContents != null) {
-      s = `wiredrewards/open/${contents.internalId}`;
+      internalLink = `wiredrewards/open/${contents.internalId}`;
     }
     let localizationWithParams =
       this._notifications.localization?.getLocalizationWithParams(
-        a,
+        localizationKey,
         this._notifications.localization?.getLocalization("wired_transactions.notification.success") ?? "",
       ) ?? "";
-    this._notifications.addItem(localizationWithParams, NotificationType.INFO, "chests_icon_successful", s);
+    this._notifications.addItem(localizationWithParams, NotificationType.INFO, "chests_icon_successful", internalLink);
   }, "onWiredTransactionSuccess");
-  onWiredTransactionFail = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, WiredTransactionFailMessageParser);
-    if (t == null || t == null) return;
+  onWiredTransactionFail = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, WiredTransactionFailMessageParser);
+    if (parser == null || parser == null) return;
     let localizationWithParams =
       this._notifications.localization?.getLocalizationWithParams(
         "wired_transactions.notification.fail",
         "",
         "reason",
         this._notifications.localization?.getLocalization(
-          `wired_transactions.notification.fail.${t.transactionFailureTypeId}`,
+          `wired_transactions.notification.fail.${parser.transactionFailureTypeId}`,
         ) ?? "",
       ) ?? "";
     this._notifications.addItem(localizationWithParams, NotificationType.INFO, "chests_icon_rejected");
   }, "onWiredTransactionFail");
-  onClaimProductResult = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, ClaimProductResultParser);
-    if (t == null || t == null) return;
-    let claimId = t.claimId ?? "";
+  onClaimProductResult = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, ClaimProductResultParser);
+    if (parser == null || parser == null) return;
+    let claimId = parser.claimId ?? "";
     let localization =
       this._notifications.localization?.getLocalization(`claim_product.name.${claimId}`, claimId) ?? claimId;
     let localizationWithParams =
       this._notifications.localization?.getLocalizationWithParams(
-        `claim_product.result.${t.result}`,
+        `claim_product.result.${parser.result}`,
         "",
         "claim_name",
         localization,
       ) ?? "";
     this._notifications.addItem(localizationWithParams, NotificationType.INFO);
   }, "onClaimProductResult");
-  onRoomMessagesNotification = notificationsIncomingMessagesSetName((e) => {
-    let t = ClassUtils.getParserAs(e, RoomMessageNotificationMessageParser);
-    if (t == null || t == null) return;
+  onRoomMessagesNotification = notificationsIncomingMessagesSetName((event) => {
+    let parser = ClassUtils.getParserAs(event, RoomMessageNotificationMessageParser);
+    if (parser == null || parser == null) return;
     this._notifications.localization?.registerParameter(
       "notifications.text.room.messages.posted",
       "room_name",
-      t.roomName,
+      parser.roomName,
     );
     this._notifications.localization?.registerParameter(
       "notifications.text.room.messages.posted",
       "messages_count",
-      String(t.messageCount),
+      String(parser.messageCount),
     );
     let localizationRaw = this._notifications.localization?.getLocalizationRaw(
       "notifications.text.room.messages.posted",
     );
-    let s = this._notifications.assets.getAssetByName("if_icon_temp_png")?.content?.clone() ?? null;
+    let iconBitmap = this._notifications.assets.getAssetByName("if_icon_temp_png")?.content?.clone() ?? null;
     if (localizationRaw?.value != null) {
-      this._notifications.singularController?.addItem(localizationRaw.value, NotificationType.ROOM_MESSAGES_POSTED, s);
+      this._notifications.singularController?.addItem(
+        localizationRaw.value,
+        NotificationType.ROOM_MESSAGES_POSTED,
+        iconBitmap,
+      );
     }
   }, "onRoomMessagesNotification");
 };

@@ -1,31 +1,31 @@
-function squaredDistanceToLineSegment(i, e, t, r, a, s) {
-  let o = i - t;
-  let d = e - r;
-  let c = a - t;
-  let f = s - r;
-  let l = o * c + d * f;
-  let b = c * c + f * f;
-  let _ = -1;
-  if (b !== 0) {
-    _ = l / b;
+function squaredDistanceToLineSegment(pointX, pointY, startX, startY, endX, endY) {
+  let offsetX = pointX - startX;
+  let offsetY = pointY - startY;
+  let segmentX = endX - startX;
+  let segmentY = endY - startY;
+  let dot = offsetX * segmentX + offsetY * segmentY;
+  let lengthSquared = segmentX * segmentX + segmentY * segmentY;
+  let projection = -1;
+  if (lengthSquared !== 0) {
+    projection = dot / lengthSquared;
   }
-  let u;
-  let p;
-  if (_ < 0) {
-    u = t;
-    p = r;
+  let closestX;
+  let closestY;
+  if (projection < 0) {
+    closestX = startX;
+    closestY = startY;
   } else {
-    if (_ > 1) {
-      u = a;
-      p = s;
+    if (projection > 1) {
+      closestX = endX;
+      closestY = endY;
     } else {
-      u = t + _ * c;
-      p = r + _ * f;
+      closestX = startX + projection * segmentX;
+      closestY = startY + projection * segmentY;
     }
   }
-  let m = i - u;
-  let v = e - p;
-  return m * m + v * v;
+  let deltaX = pointX - closestX;
+  let deltaY = pointY - closestY;
+  return deltaX * deltaX + deltaY * deltaY;
 }
 var initSquaredDistanceToLineSegment = __esm(() => {
   "use strict";

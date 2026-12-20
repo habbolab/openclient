@@ -26,7 +26,7 @@ var ChestItemGridOverlayWidget = class {
   get properties() {
     return [];
   }
-  set properties(e) {}
+  set properties(properties) {}
   get iterator() {
     return EmptyIterator.INSTANCE;
   }

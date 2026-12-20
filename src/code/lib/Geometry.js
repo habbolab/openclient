@@ -1,9 +1,9 @@
-function ensureIsAttribute(i) {
-  if (i instanceof PixiBuffer || Array.isArray(i) || i.BYTES_PER_ELEMENT) {
-    i = { buffer: i };
+function ensureIsAttribute(attribute) {
+  if (attribute instanceof PixiBuffer || Array.isArray(attribute) || attribute.BYTES_PER_ELEMENT) {
+    attribute = { buffer: attribute };
   }
-  i.buffer = ensureIsBuffer(i.buffer, false);
-  return i;
+  attribute.buffer = ensureIsBuffer(attribute.buffer, false);
+  return attribute;
 }
 var Geometry;
 var initGeometry = __esm(() => {
@@ -21,7 +21,7 @@ var initGeometry = __esm(() => {
     static {
       __name(this, "Geometry");
     }
-    constructor(e = {}) {
+    constructor(options = {}) {
       super();
       this._gpuData = Object.create(null);
       this.autoGarbageCollect = true;
@@ -34,40 +34,40 @@ var initGeometry = __esm(() => {
       this._boundsDirty = true;
       this._vertexCount = 0;
       this._vertexCountDirty = true;
-      let { attributes: t, indexBuffer: r, topology: a } = e;
+      let { attributes, indexBuffer, topology } = options;
       this.buffers = [];
       this.attributes = {};
-      if (t) for (let s in t) this.addAttribute(s, t[s]);
-      this.instanceCount = e.instanceCount ?? 1;
-      this.indexCount = e.indexCount ?? 0;
-      if (r) {
-        this.addIndex(r);
+      if (attributes) for (let name in attributes) this.addAttribute(name, attributes[name]);
+      this.instanceCount = options.instanceCount ?? 1;
+      this.indexCount = options.indexCount ?? 0;
+      if (indexBuffer) {
+        this.addIndex(indexBuffer);
       }
-      this.topology = a || "triangle-list";
+      this.topology = topology || "triangle-list";
     }
     onBufferUpdate() {
       this._boundsDirty = true;
       this._vertexCountDirty = true;
       this.emit("update", this);
     }
-    getAttribute(e) {
-      return this.attributes[e];
+    getAttribute(name) {
+      return this.attributes[name];
     }
     getIndex() {
       return this.indexBuffer;
     }
-    getBuffer(e) {
-      return this.getAttribute(e).buffer;
+    getBuffer(name) {
+      return this.getAttribute(name).buffer;
     }
     get vertexCount() {
       if (!this._vertexCountDirty) return this._vertexCount;
       this._vertexCountDirty = false;
       let attributes = this.attributes;
-      for (let t in attributes) {
-        let r = attributes[t];
-        if (r.instance) continue;
-        let buffer = r.buffer;
-        this._vertexCount = buffer.data.length / (r.stride / 4 || r.size);
+      for (let name in attributes) {
+        let attribute = attributes[name];
+        if (attribute.instance) continue;
+        let buffer = attribute.buffer;
+        this._vertexCount = buffer.data.length / (attribute.stride / 4 || attribute.size);
         return this._vertexCount;
       }
       this._vertexCount = 0;
@@ -77,18 +77,18 @@ var initGeometry = __esm(() => {
       deprecation("8.20.0", "Geometry.getSize is deprecated, please use Geometry.vertexCount instead.");
       return this.vertexCount;
     }
-    addAttribute(e, t) {
-      let r = ensureIsAttribute(t);
-      if (this.buffers.indexOf(r.buffer) === -1) {
-        this.buffers.push(r.buffer);
-        r.buffer.on("update", this.onBufferUpdate, this);
-        r.buffer.on("change", this.onBufferUpdate, this);
+    addAttribute(name, source) {
+      let attribute = ensureIsAttribute(source);
+      if (this.buffers.indexOf(attribute.buffer) === -1) {
+        this.buffers.push(attribute.buffer);
+        attribute.buffer.on("update", this.onBufferUpdate, this);
+        attribute.buffer.on("change", this.onBufferUpdate, this);
       }
-      this.attributes[e] = r;
+      this.attributes[name] = attribute;
       this._vertexCountDirty = true;
     }
-    addIndex(e) {
-      this.indexBuffer = ensureIsBuffer(e, true);
+    addIndex(source) {
+      this.indexBuffer = ensureIsBuffer(source, true);
       this.buffers.push(this.indexBuffer);
     }
     get bounds() {
@@ -98,16 +98,16 @@ var initGeometry = __esm(() => {
     }
     unload() {
       this.emit("unload", this);
-      for (let e in this._gpuData) this._gpuData[e]?.destroy();
+      for (let gpuKey in this._gpuData) this._gpuData[gpuKey]?.destroy();
       this._gpuData = Object.create(null);
     }
-    destroy(e = false) {
+    destroy(destroyBuffers = false) {
       this.emit("destroy", this);
-      for (let t of this.buffers) {
-        t.off("update", this.onBufferUpdate, this);
-        t.off("change", this.onBufferUpdate, this);
-        if (e) {
-          t.destroy();
+      for (let buffer of this.buffers) {
+        buffer.off("update", this.onBufferUpdate, this);
+        buffer.off("change", this.onBufferUpdate, this);
+        if (destroyBuffers) {
+          buffer.destroy();
         }
       }
       this.unload();

@@ -4,8 +4,8 @@ var RoomPicker = class {
     this._container = container;
     this._selectInitialRoomMessageEvent =
       newUserFlow.communicationManager?.addHabboConnectionMessageEvent(
-        new SelectInitialRoomEvent((r) => {
-          this.onSelectInitialRoomResponse(r);
+        new SelectInitialRoomEvent((event) => {
+          this.onSelectInitialRoomResponse(event);
         }),
       ) ?? null;
   }
@@ -78,9 +78,9 @@ var RoomPicker = class {
     this._container.addChild(textField);
     for (let i = 0; i < this._numOfRooms; i++) {
       let flashSprite = new FlashSprite();
-      let d = this._roomImages[i];
-      if (d != null) {
-        flashSprite.addChild(d);
+      let roomImage = this._roomImages[i];
+      if (roomImage != null) {
+        flashSprite.addChild(roomImage);
       }
       flashSprite.name = String(i + 1);
       flashSprite.x = (i + 1) * this._spaceBetweenImages + i * 280;
@@ -100,10 +100,10 @@ var RoomPicker = class {
     );
     let balloon = LoaderUI.createBalloon(640, 100, 0, false, 995918, "none");
     let flashSprite = new FlashSprite();
-    let a = this._roomImageContainers[this._roomImageContainers.length - 1] ?? new FlashSprite();
+    let lastRoomContainer = this._roomImageContainers[this._roomImageContainers.length - 1] ?? new FlashSprite();
     this._roomInfoContainer.addChild(balloon);
     balloon.x = this._spaceBetweenImages;
-    LoaderUI.lineUpVertically(a, 20, balloon);
+    LoaderUI.lineUpVertically(lastRoomContainer, 20, balloon);
     flashSprite.addChild(this._selectButton);
     flashSprite.x = 725;
     flashSprite.y = 360;
@@ -128,8 +128,8 @@ var RoomPicker = class {
       this._roomName.x = 50;
       this._roomDescription.x = 50;
       this._roomDescription.width = 260;
-      LoaderUI.lineUpVertically(a, 30, this._roomName);
-      LoaderUI.lineUpVertically(a, 55, this._roomDescription);
+      LoaderUI.lineUpVertically(lastRoomContainer, 30, this._roomName);
+      LoaderUI.lineUpVertically(lastRoomContainer, 55, this._roomDescription);
       this._roomInfoContainer.addChild(this._roomDescription);
       this._roomInfoContainer.addChild(this._roomName);
     }
@@ -147,7 +147,7 @@ var RoomPicker = class {
       if (this._selectInitialRoomMessageEvent != null) {
         this._newUserFlow.communicationManager?.removeHabboConnectionMessageEvent(this._selectInitialRoomMessageEvent);
       }
-      for (let e of this._roomImageLoaders) e.dispose();
+      for (let loader of this._roomImageLoaders) loader.dispose();
       for (this._roomImageLoaders = []; this._container.numChildren > 0;) this._container.removeChildAt(0);
       this._roomImages = [];
       this._roomImageContainers = [];
@@ -160,40 +160,40 @@ var RoomPicker = class {
       this._container = null;
     }
   }
-  onSelectInitialRoomResponse = __name((e) => {
-    let t = ClassUtils.getParserAs(e, SelectInitialRoomMessageParser);
-    if (t != null) {
-      if (t.roomId > 0) {
-        this._newUserFlow.communicationManager?.connection.send(new UpdateHomeRoomMessageComposer(t.roomId));
+  onSelectInitialRoomResponse = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, SelectInitialRoomMessageParser);
+    if (parser != null) {
+      if (parser.roomId > 0) {
+        this._newUserFlow.communicationManager?.connection.send(new UpdateHomeRoomMessageComposer(parser.roomId));
       }
       this._newUserFlow.roomPickingCompleted();
     }
   }, "onSelectInitialRoomResponse");
   getRoomDescription() {
     if (this._roomTypes == null || this._roomName == null || this._roomDescription == null) return;
-    let e = this._roomTypes[this._selectedRoomIndex - 1] ?? "";
-    this._roomName.text = this._newUserFlow.getLocalization(`room.name.${e}`, `Room ${e}`);
+    let roomType = this._roomTypes[this._selectedRoomIndex - 1] ?? "";
+    this._roomName.text = this._newUserFlow.getLocalization(`room.name.${roomType}`, `Room ${roomType}`);
     this._roomDescription.text = this._newUserFlow.getLocalization(
-      `room.description.${e}`,
+      `room.description.${roomType}`,
       `
 Two-line description`,
     );
   }
   onButtonSelect = __name((e) => {
-    let t = this._roomTypes?.[this._selectedRoomIndex - 1];
-    if (t != null) {
-      this._newUserFlow.communicationManager?.connection.send(new SelectInitialRoomComposer(t));
+    let roomType = this._roomTypes?.[this._selectedRoomIndex - 1];
+    if (roomType != null) {
+      this._newUserFlow.communicationManager?.connection.send(new SelectInitialRoomComposer(roomType));
     }
   }, "onButtonSelect");
-  onRoomClick = __name((e) => {
-    this._selectedRoomIndex = Number(e.currentTarget?.name ?? "1");
+  onRoomClick = __name((event) => {
+    this._selectedRoomIndex = Number(event.currentTarget?.name ?? "1");
     this.chooseRoom();
   }, "onRoomClick");
   chooseRoom() {
-    let e = this._roomImageContainers[this._selectedRoomIndex - 1];
-    if (!(e == null || this._selectedIcon == null || this._selectButton == null)) {
-      this._selectedIcon.x = e.x;
-      this._selectedIcon.y = e.y + e.height - this._selectedIcon.height;
+    let roomContainer = this._roomImageContainers[this._selectedRoomIndex - 1];
+    if (!(roomContainer == null || this._selectedIcon == null || this._selectButton == null)) {
+      this._selectedIcon.x = roomContainer.x;
+      this._selectedIcon.y = roomContainer.y + roomContainer.height - this._selectedIcon.height;
       this._selectedIcon.visible = true;
       this._selectButton.visible = this._loadedRoomImageCount === this._numOfRooms;
       this.getRoomDescription();

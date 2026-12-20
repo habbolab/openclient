@@ -9,10 +9,10 @@ var CollectibleEffectPreviewer = class CollectibleEffectPreviewer {
   }
   static EFFECT_PREVIEW_AVATAR_DIRECTION = 2;
   _previewerDisposed = false;
-  update(e, t) {
+  update(figure, effectId) {
     let roomPreviewer = this.roomPreviewer;
     if (roomPreviewer?.isRoomEngineReady) {
-      roomPreviewer.addAvatarIntoRoom(e, t);
+      roomPreviewer.addAvatarIntoRoom(figure, effectId);
       roomPreviewer.updateAvatarDirectionAndLocation(
         CollectibleEffectPreviewer.EFFECT_PREVIEW_AVATAR_DIRECTION,
         CollectibleEffectPreviewer.EFFECT_PREVIEW_AVATAR_DIRECTION,
@@ -21,12 +21,12 @@ var CollectibleEffectPreviewer = class CollectibleEffectPreviewer {
       roomPreviewer.updateRoomEngine();
       return;
     }
-    let avatarImage = this._avatarRenderManager?.createAvatarImage(e, AvatarScaleType.LARGE, null, this) ?? null;
+    let avatarImage = this._avatarRenderManager?.createAvatarImage(figure, AvatarScaleType.LARGE, null, this) ?? null;
     this.widget?.showPreview(avatarImage?.getCroppedImage(AvatarSetType.FULL) ?? null);
   }
-  avatarImageReady(e) {
+  avatarImageReady(figure) {
     if (this._previewerDisposed) return;
-    let avatarImage = this._avatarRenderManager?.createAvatarImage(e, AvatarScaleType.LARGE, null, this) ?? null;
+    let avatarImage = this._avatarRenderManager?.createAvatarImage(figure, AvatarScaleType.LARGE, null, this) ?? null;
     this.widget?.showPreview(avatarImage?.getCroppedImage(AvatarSetType.FULL) ?? null);
   }
   dispose() {
@@ -40,9 +40,9 @@ var CollectibleEffectPreviewer = class CollectibleEffectPreviewer {
   get disposed() {
     return this._previewerDisposed;
   }
-  set visible(e) {
+  set visible(isVisible) {
     if (this._previewWidgetWindow != null) {
-      this._previewWidgetWindow.visible = e;
+      this._previewWidgetWindow.visible = isVisible;
     }
   }
   get widget() {

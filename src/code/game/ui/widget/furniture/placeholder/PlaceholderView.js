@@ -59,8 +59,8 @@ var PlaceholderView = class {
       childByTag.procedure = this.onWindowClose;
     }
   }
-  onWindowClose = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onWindowClose = __name((windowEvent, windowModel) => {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
       this.hideWindow();
     }
   }, "onWindowClose");

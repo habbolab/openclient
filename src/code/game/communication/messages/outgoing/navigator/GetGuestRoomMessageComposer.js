@@ -3,10 +3,10 @@ var GetGuestRoomMessageComposer = class {
     __name(this, "GetGuestRoomMessageComposer");
   }
   _data = [];
-  constructor(e, t, r) {
-    this._data.push(e);
-    this._data.push(t ? 1 : 0);
-    this._data.push(r ? 1 : 0);
+  constructor(roomId, enterRoom, roomForward) {
+    this._data.push(roomId);
+    this._data.push(enterRoom ? 1 : 0);
+    this._data.push(roomForward ? 1 : 0);
   }
   get disposed() {
     return false;

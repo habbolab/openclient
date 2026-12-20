@@ -1,67 +1,68 @@
-function getGlobalBounds(i, e, t) {
-  t.clear();
-  let r;
-  let a;
-  if (i.parent) {
-    if (e) {
-      r = i.parent.worldTransform;
+function getGlobalBounds(container, skipUpdateTransform, bounds) {
+  bounds.clear();
+  let parentTransform;
+  let tempMatrix;
+  if (container.parent) {
+    if (skipUpdateTransform) {
+      parentTransform = container.parent.worldTransform;
     } else {
-      a = matrixPool.get().identity();
-      r = updateTransformBackwards(i, a);
+      tempMatrix = matrixPool.get().identity();
+      parentTransform = updateTransformBackwards(container, tempMatrix);
     }
   } else {
-    r = Matrix.IDENTITY;
+    parentTransform = Matrix.IDENTITY;
   }
-  collectGlobalBounds(i, t, r, e);
-  if (a) {
-    matrixPool.return(a);
+  collectGlobalBounds(container, bounds, parentTransform, skipUpdateTransform);
+  if (tempMatrix) {
+    matrixPool.return(tempMatrix);
   }
-  if (!t.isValid) {
-    t.set(0, 0, 0, 0);
+  if (!bounds.isValid) {
+    bounds.set(0, 0, 0, 0);
   }
-  return t;
+  return bounds;
 }
-function collectGlobalBounds(i, e, t, r) {
-  if (!i.visible || !i.measurable) return;
-  let a;
-  if (r) {
-    a = i.worldTransform;
+function collectGlobalBounds(container, targetBounds, parentTransform, skipUpdateTransform) {
+  if (!container.visible || !container.measurable) return;
+  let worldTransform;
+  if (skipUpdateTransform) {
+    worldTransform = container.worldTransform;
   } else {
-    i.updateLocalTransform();
-    a = matrixPool.get();
-    a.appendFrom(i.localTransform, t);
+    container.updateLocalTransform();
+    worldTransform = matrixPool.get();
+    worldTransform.appendFrom(container.localTransform, parentTransform);
   }
-  let s = e;
-  let o = !!i.effects.length;
-  if (o) {
-    e = boundsPool.get().clear();
+  let parentBounds = targetBounds;
+  let hasEffects = !!container.effects.length;
+  if (hasEffects) {
+    targetBounds = boundsPool.get().clear();
   }
-  if (i.boundsArea) e.addRect(i.boundsArea, a);
+  if (container.boundsArea) targetBounds.addRect(container.boundsArea, worldTransform);
   else {
-    let bounds = i.bounds;
+    let bounds = container.bounds;
     if (bounds && !bounds.isEmpty()) {
-      e.matrix = a;
-      e.addBounds(bounds);
+      targetBounds.matrix = worldTransform;
+      targetBounds.addBounds(bounds);
     }
-    for (let c = 0; c < i.children.length; c++) collectGlobalBounds(i.children[c], e, a, r);
+    for (let i = 0; i < container.children.length; i++)
+      collectGlobalBounds(container.children[i], targetBounds, worldTransform, skipUpdateTransform);
   }
-  if (o) {
-    for (let d = 0; d < i.effects.length; d++) i.effects[d].addBounds?.(e);
-    s.addBounds(e, Matrix.IDENTITY);
-    boundsPool.return(e);
+  if (hasEffects) {
+    for (let i = 0; i < container.effects.length; i++) container.effects[i].addBounds?.(targetBounds);
+    parentBounds.addBounds(targetBounds, Matrix.IDENTITY);
+    boundsPool.return(targetBounds);
   }
-  if (!r) {
-    matrixPool.return(a);
+  if (!skipUpdateTransform) {
+    matrixPool.return(worldTransform);
   }
 }
-function updateTransformBackwards(i, e) {
-  let parent = i.parent;
+function updateTransformBackwards(container, transform) {
+  let parent = container.parent;
   if (parent) {
-    updateTransformBackwards(parent, e);
+    updateTransformBackwards(parent, transform);
     parent.updateLocalTransform();
-    e.append(parent.localTransform);
+    transform.append(parent.localTransform);
   }
-  return e;
+  return transform;
 }
 var initGetGlobalBounds = __esm(() => {
   "use strict";

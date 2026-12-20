@@ -22,36 +22,36 @@ var initTextureGCSystem = __esm(() => {
     get maxIdle() {
       return (this._renderer.gc.maxUnusedTime / 1e3) * 60;
     }
-    set maxIdle(e) {
+    set maxIdle(maxIdle) {
       deprecation("8.15.0", "TextureGCSystem.run is deprecated, please use the GCSystem instead.");
-      this._renderer.gc.maxUnusedTime = (e / 60) * 1e3;
+      this._renderer.gc.maxUnusedTime = (maxIdle / 60) * 1e3;
     }
     get checkCountMax() {
       return Math.floor(this._renderer.gc._frequency / 1e3);
     }
-    set checkCountMax(e) {
+    set checkCountMax(checkCountMax) {
       deprecation("8.15.0", "TextureGCSystem.run is deprecated, please use the GCSystem instead.");
     }
     get active() {
       return this._renderer.gc.enabled;
     }
-    set active(e) {
+    set active(active) {
       deprecation("8.15.0", "TextureGCSystem.run is deprecated, please use the GCSystem instead.");
-      this._renderer.gc.enabled = e;
+      this._renderer.gc.enabled = active;
     }
     constructor(renderer) {
       this._renderer = renderer;
       this._checkCount = 0;
     }
-    init(e) {
-      if (e.textureGCActive !== TextureGCSystem.defaultOptions.textureGCActive) {
-        this.active = e.textureGCActive;
+    init(options) {
+      if (options.textureGCActive !== TextureGCSystem.defaultOptions.textureGCActive) {
+        this.active = options.textureGCActive;
       }
-      if (e.textureGCMaxIdle !== TextureGCSystem.defaultOptions.textureGCMaxIdle) {
-        this.maxIdle = e.textureGCMaxIdle;
+      if (options.textureGCMaxIdle !== TextureGCSystem.defaultOptions.textureGCMaxIdle) {
+        this.maxIdle = options.textureGCMaxIdle;
       }
-      if (e.textureGCCheckCountMax !== TextureGCSystem.defaultOptions.textureGCCheckCountMax) {
-        this.checkCountMax = e.textureGCCheckCountMax;
+      if (options.textureGCCheckCountMax !== TextureGCSystem.defaultOptions.textureGCCheckCountMax) {
+        this.checkCountMax = options.textureGCCheckCountMax;
       }
     }
     run() {

@@ -1,6 +1,6 @@
 var RoomWidgetAvatarInfoEvent = class RoomWidgetAvatarInfoEvent extends RoomWidgetUpdateEvent {
-  constructor(userId, userName, userType, roomIndex, allowNameChange, d = false, c = false) {
-    super(RoomWidgetAvatarInfoEvent.AVATAR_INFO, d, c);
+  constructor(userId, userName, userType, roomIndex, allowNameChange, bubbles = false, cancelable = false) {
+    super(RoomWidgetAvatarInfoEvent.AVATAR_INFO, bubbles, cancelable);
     this.userId = userId;
     this.userName = userName;
     this.userType = userType;

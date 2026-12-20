@@ -25,10 +25,10 @@ var NuxNoobRoomOfferView = class {
     childByName?.addEventListener(WindowMouseEvent.CLICK, this.onGo);
     childByTag?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
   }
-  onGo = __name((e) => {
+  onGo = __name((event) => {
     this._component?.context.createLinkEvent("navigator/goto/predefined_noob_lobby");
   }, "onGo");
-  onClose = __name((e) => {
+  onClose = __name((event) => {
     this._component?.destroyNoobRoomOfferView();
   }, "onClose");
 };

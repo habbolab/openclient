@@ -1,6 +1,6 @@
 var RoomObjectSamplePlaybackEvent = class extends RoomObjectFurnitureActionEvent {
-  constructor(t, roomObject, sampleId, pitch = 1, o = false, d = false) {
-    super(t, roomObject, o, d);
+  constructor(type, roomObject, sampleId, pitch = 1, bubbles = false, cancelable = false) {
+    super(type, roomObject, bubbles, cancelable);
     this._sampleId = sampleId;
     this._pitch = pitch;
   }

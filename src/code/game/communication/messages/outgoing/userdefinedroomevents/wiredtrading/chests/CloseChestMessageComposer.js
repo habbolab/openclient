@@ -3,8 +3,8 @@ var CloseChestMessageComposer = class {
     __name(this, "CloseChestMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(chestId) {
+    this._data.push(chestId);
   }
   get disposed() {
     return false;

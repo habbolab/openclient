@@ -2,10 +2,10 @@ var BitmapHelper = class BitmapHelper {
   static {
     __name(this, "BitmapHelper");
   }
-  static resizeBitmapData(bitmapData, t) {
+  static resizeBitmapData(bitmapData, scale) {
     let bitmapData2 = new BitmapData(
-      Math.round(bitmapData.width * t),
-      Math.round(bitmapData.height * t),
+      Math.round(bitmapData.width * scale),
+      Math.round(bitmapData.height * scale),
       true,
       16777215,
     );
@@ -20,19 +20,19 @@ var BitmapHelper = class BitmapHelper {
     bitmapData2.draw(bitmapData, flashMatrix, null, null, null, true);
     return bitmapData2;
   }
-  static resampleBitmapData(bitmapData, t) {
-    if (t >= 1) return BitmapHelper.resizeBitmapData(bitmapData, t);
-    let r = bitmapData.clone();
-    let a = 1;
+  static resampleBitmapData(bitmapData, scale) {
+    if (scale >= 1) return BitmapHelper.resizeBitmapData(bitmapData, scale);
+    let resampled = bitmapData.clone();
+    let currentScale = 1;
     do
-      if (t < 0.5 * a) {
-        r = BitmapHelper.resizeBitmapData(r, 0.5);
-        a = 0.5 * a;
+      if (scale < 0.5 * currentScale) {
+        resampled = BitmapHelper.resizeBitmapData(resampled, 0.5);
+        currentScale = 0.5 * currentScale;
       } else {
-        r = BitmapHelper.resizeBitmapData(r, t / a);
-        a = t;
+        resampled = BitmapHelper.resizeBitmapData(resampled, scale / currentScale);
+        currentScale = scale;
       }
-    while (a !== t);
-    return r;
+    while (currentScale !== scale);
+    return resampled;
   }
 };

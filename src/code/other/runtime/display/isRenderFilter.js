@@ -1,4 +1,4 @@
-function isRenderFilter(i) {
-  return typeof i == "object" && i !== null && "apply" in i && typeof i.apply == "function";
+function isRenderFilter(value) {
+  return typeof value == "object" && value !== null && "apply" in value && typeof value.apply == "function";
 }
 __name(isRenderFilter, "isRenderFilter");

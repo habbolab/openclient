@@ -1,6 +1,6 @@
 var RoomWidgetHabboClubUpdateEvent = class RoomWidgetHabboClubUpdateEvent extends RoomWidgetUpdateEvent {
-  constructor(daysLeft, periodsLeft, pastPeriods, allowClubDances, clubLevel, d = false, c = false) {
-    super(RoomWidgetHabboClubUpdateEvent.HABBO_CLUB, d, c);
+  constructor(daysLeft, periodsLeft, pastPeriods, allowClubDances, clubLevel, bubbles = false, cancelable = false) {
+    super(RoomWidgetHabboClubUpdateEvent.HABBO_CLUB, bubbles, cancelable);
     this.daysLeft = daysLeft;
     this.periodsLeft = periodsLeft;
     this.pastPeriods = pastPeriods;

@@ -4,30 +4,33 @@ var VariableFxIconDefinitions = class {
   }
   static METADATA_ASSET_NAME = "variablefx_icon_metadata";
   static ICON_ASSET_PREFIX = "variablefx_icon_";
-  static resolve(variableFxAssetProvider, t) {
-    let r = this.trim(t);
-    let s = this.resolveMetadata(variableFxAssetProvider)[r];
+  static resolve(variableFxAssetProvider, iconName) {
+    let trimmedName = this.trim(iconName);
+    let metadataEntry = this.resolveMetadata(variableFxAssetProvider)[trimmedName];
     return new VariableFxIconDefinition(
-      r,
-      this.ICON_ASSET_PREFIX + r.replace(/\./g, "_"),
-      s == null ? 0 : s.offsetX | 0,
-      s == null ? 0 : s.offsetY | 0,
+      trimmedName,
+      this.ICON_ASSET_PREFIX + trimmedName.replace(/\./g, "_"),
+      metadataEntry == null ? 0 : metadataEntry.offsetX | 0,
+      metadataEntry == null ? 0 : metadataEntry.offsetY | 0,
     );
   }
   static resolveMetadata(variableFxAssetProvider) {
-    let t = variableFxAssetProvider == null ? null : variableFxAssetProvider.getXml(this.METADATA_ASSET_NAME);
-    let r = {};
-    if (t == null) return r;
-    for (let a of t.children()) {
-      if (!(a instanceof XML)) continue;
-      let s = this.trim(String(a.attribute("name")));
-      if (s.length > 0) {
-        r[s] = { offsetX: parseInt(String(a.attribute("x"))), offsetY: parseInt(String(a.attribute("y"))) };
+    let metadataXml = variableFxAssetProvider == null ? null : variableFxAssetProvider.getXml(this.METADATA_ASSET_NAME);
+    let metadata = {};
+    if (metadataXml == null) return metadata;
+    for (let iconNode of metadataXml.children()) {
+      if (!(iconNode instanceof XML)) continue;
+      let iconName = this.trim(String(iconNode.attribute("name")));
+      if (iconName.length > 0) {
+        metadata[iconName] = {
+          offsetX: parseInt(String(iconNode.attribute("x"))),
+          offsetY: parseInt(String(iconNode.attribute("y"))),
+        };
       }
     }
-    return r;
+    return metadata;
   }
-  static trim(e) {
-    return e == null ? "" : e.replace(/^\s+|\s+$/g, "");
+  static trim(text) {
+    return text == null ? "" : text.replace(/^\s+|\s+$/g, "");
   }
 };

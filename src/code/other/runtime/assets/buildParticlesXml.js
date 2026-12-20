@@ -1,10 +1,10 @@
-function buildParticlesXml(i) {
-  if (i == null || i.length === 0) return "";
-  let e = i.map((t) => buildParticleXml(t)).filter((t) => t !== "");
-  return e.length === 0
+function buildParticlesXml(particles) {
+  if (particles == null || particles.length === 0) return "";
+  let particleXml = particles.map((particle) => buildParticleXml(particle)).filter((particle) => particle !== "");
+  return particleXml.length === 0
     ? ""
     : `            <particles>
-${e.join(`
+${particleXml.join(`
 `)}
             </particles>`;
 }

@@ -42,9 +42,9 @@ var AbstractAStarNode = class {
     this._nodeCostFromStart = nodeCostFromStart;
   }
   compareTo(abstractAStarNode) {
-    let t = this._nodeCostFromStart + this._nodeCostToGoal;
-    let r = abstractAStarNode._nodeCostFromStart + abstractAStarNode._nodeCostToGoal;
-    return t < r ? -1 : t > r ? 1 : 0;
+    let totalCost = this._nodeCostFromStart + this._nodeCostToGoal;
+    let otherTotalCost = abstractAStarNode._nodeCostFromStart + abstractAStarNode._nodeCostToGoal;
+    return totalCost < otherTotalCost ? -1 : totalCost > otherTotalCost ? 1 : 0;
   }
   distanceTo(iaStarNode) {
     return 0;

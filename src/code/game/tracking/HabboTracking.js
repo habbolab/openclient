@@ -16,13 +16,13 @@ var HabboTracking = class HabboTracking extends Component {
   static getInstance() {
     return this._instance;
   }
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    let a = HabboTracking._instance == null;
-    (super(e, t, assetLibraryCollection), a && (HabboTracking._instance = this));
-    let s = "development";
-    (e.root.events?.addEventListener?.(Component.COMPONENT_EVENT_ERROR, this._onError),
+  constructor(context, t = 0, assetLibraryCollection = null) {
+    let isFirstInstance = HabboTracking._instance == null;
+    (super(context, t, assetLibraryCollection), isFirstInstance && (HabboTracking._instance = this));
+    let userAgent = "development";
+    (context.root.events?.addEventListener?.(Component.COMPONENT_EVENT_ERROR, this._onError),
       ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_CLIENT_START_TIME, Date.now().toString()),
-      ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_USER_AGENT, s),
+      ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_USER_AGENT, userAgent),
       ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_CAPABILITIES, Capabilities.serverString),
       ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_IS_IN_ROOM, String(!1)),
       ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_LAST_VISITED_ROOM, String(0)),
@@ -35,8 +35,8 @@ var HabboTracking = class HabboTracking extends Component {
       }),
       new ComponentDependency(
         new IIDHabboConfigurationManager(),
-        (e) => {
-          if (e != null) {
+        (configurationManager) => {
+          if (configurationManager != null) {
             this.setErrorContextFlag(1, 0);
           }
         },
@@ -50,8 +50,8 @@ var HabboTracking = class HabboTracking extends Component {
       ),
       new ComponentDependency(
         new IIDHabboLocalizationManager(),
-        (e) => {
-          if (e != null) {
+        (localizationManager) => {
+          if (localizationManager != null) {
             this.setErrorContextFlag(1, 1);
           }
         },
@@ -249,7 +249,10 @@ var HabboTracking = class HabboTracking extends Component {
         { type: AdEvent.ROOM_AD_SHOW, callback: __name((event) => this.onRoomAdLoad(event), "callback") },
       ]),
       new ComponentDependency(new IIDHabboToolbar(), null, false, [
-        { type: HabboToolbarEvent.TOOLBAR_CLICK, callback: __name((e) => this.trackToolbarClick(e), "callback") },
+        {
+          type: HabboToolbarEvent.TOOLBAR_CLICK,
+          callback: __name((toolbarEvent) => this.trackToolbarClick(toolbarEvent), "callback"),
+        },
       ]),
     ]);
   }
@@ -265,26 +268,26 @@ var HabboTracking = class HabboTracking extends Component {
     this.addMessageEvent(new HabboAchievementNotificationMessageEvent(this.onAchievementNotification.bind(this)));
     this.addMessageEvent(new LatencyPingResponseMessageEvent(this.onLatencyPingResponse.bind(this)));
     let events = this.context.events;
-    let t = __name((s) => {
-      let o = s;
-      this.onConnectionEvent(o);
-      events.removeEventListener?.(o.type, t);
+    let connectionListener = __name((event) => {
+      let connectionEvent = event;
+      this.onConnectionEvent(connectionEvent);
+      events.removeEventListener?.(connectionEvent.type, connectionListener);
     }, "_i6e0c1e2fb54b3e");
-    let r = __name((s) => this._rf24c4b042e721a(s), "_i8d5107ad5a7d60");
-    let a = [
-      [HabboCommunicationEvent.INIT, t],
-      [HabboCommunicationEvent.ESTABLISHED, t],
-      [HabboCommunicationEvent.HANDSHAKING, t],
-      [HabboCommunicationEvent.HANDSHAKED, t],
-      [HabboCommunicationEvent.HANDSHAKE_FAIL, t],
-      [HabboCommunicationEvent.AUTHENTICATED, t],
-      [HabboHotelViewEvent.START_LOAD, r],
-      [HabboHotelViewEvent.ERROR, r],
-      [HabboHotelViewEvent.LOADED, r],
+    let hotelViewListener = __name((event) => this._rf24c4b042e721a(event), "_i8d5107ad5a7d60");
+    let eventListeners = [
+      [HabboCommunicationEvent.INIT, connectionListener],
+      [HabboCommunicationEvent.ESTABLISHED, connectionListener],
+      [HabboCommunicationEvent.HANDSHAKING, connectionListener],
+      [HabboCommunicationEvent.HANDSHAKED, connectionListener],
+      [HabboCommunicationEvent.HANDSHAKE_FAIL, connectionListener],
+      [HabboCommunicationEvent.AUTHENTICATED, connectionListener],
+      [HabboHotelViewEvent.START_LOAD, hotelViewListener],
+      [HabboHotelViewEvent.ERROR, hotelViewListener],
+      [HabboHotelViewEvent.LOADED, hotelViewListener],
     ];
-    for (let [s, o] of a) events.addEventListener?.(s, o);
+    for (let [eventType, listener] of eventListeners) events.addEventListener?.(eventType, listener);
     this.onHotelViewEvent = () => {
-      for (let [s, o] of a) events.removeEventListener?.(s, o);
+      for (let [eventType, listener] of eventListeners) events.removeEventListener?.(eventType, listener);
     };
   }
   dispose() {
@@ -296,7 +299,8 @@ var HabboTracking = class HabboTracking extends Component {
       this.onHotelViewEvent = void 0;
       this.removeUpdateReceiver(this);
       if (this._messageEvents != null && this._communication != null)
-        for (let e of this._messageEvents) this._communication.removeHabboConnectionMessageEvent(e);
+        for (let messageEvent of this._messageEvents)
+          this._communication.removeHabboConnectionMessageEvent(messageEvent);
       if (this._roomActionTimer != null) {
         this._roomActionTimer.stop();
         this._roomActionTimer.removeEventListener?.(TimerEvent.TIMER, this.onRoomActionTimerEvent);
@@ -312,46 +316,46 @@ var HabboTracking = class HabboTracking extends Component {
       super.dispose();
     }
   }
-  legacyTrackGoogle(e, t, r = null) {
+  legacyTrackGoogle(category, action, parameters = null) {
     try {
       if (ExternalInterface.available) {
-        ExternalInterface.call("FlashExternalInterface.legacyTrack", e, t, r ?? []);
+        ExternalInterface.call("FlashExternalInterface.legacyTrack", category, action, parameters ?? []);
       }
     } catch {}
   }
-  trackGoogle(e, t, r = -1) {
+  trackGoogle(category, action, value = -1) {
     try {
       if (ExternalInterface.available) {
-        ExternalInterface.call("FlashExternalInterface.track", e, t, r);
+        ExternalInterface.call("FlashExternalInterface.track", category, action, value);
       }
     } catch {}
   }
-  trackEventLog(e, t, r, a = "", s = 0) {
+  trackEventLog(category, type, action, extraString = "", extraInt = 0) {
     if (this._communication?.connection != null && this._communication.connection.connected) {
-      this._communication.connection.send(new EventLogMessageComposer(e, t, r, a, s));
+      this._communication.connection.send(new EventLogMessageComposer(category, type, action, extraString, extraInt));
     }
   }
-  trackEventLogOncePerSession(e, t, r, a = "", s = 0) {
-    let o = `${e}${t}${r}`;
-    if (!this.onceTrackedEvents.includes(o)) {
-      this.trackEventLog(e, t, r, a, s);
-      this.onceTrackedEvents.push(o);
+  trackEventLogOncePerSession(category, type, action, extraString = "", extraInt = 0) {
+    let eventKey = `${category}${type}${action}`;
+    if (!this.onceTrackedEvents.includes(eventKey)) {
+      this.trackEventLog(category, type, action, extraString, extraInt);
+      this.onceTrackedEvents.push(eventKey);
     }
   }
-  trackTalentTrackOpen(e, t) {
-    this.trackEventLog("Talent", e, "talent.open", t);
+  trackTalentTrackOpen(talentTrack, source) {
+    this.trackEventLog("Talent", talentTrack, "talent.open", source);
   }
-  logError(e) {
+  logError(message) {
     try {
       if (ExternalInterface.available) {
-        ExternalInterface.call("FlashExternalInterface.logError", e);
+        ExternalInterface.call("FlashExternalInterface.logError", message);
       }
     } catch {}
   }
-  chatLagDetected(e) {
-    this._lagWarningLogger?.chatLagDetected(e);
+  chatLagDetected(timer) {
+    this._lagWarningLogger?.chatLagDetected(timer);
   }
-  update(e) {
+  update(averageUpdateInterval) {
     let timer = getTimer();
     if (this._currentTime > -1 && timer < this._currentTime) {
       this._invalidTimeCount++;
@@ -362,9 +366,9 @@ var HabboTracking = class HabboTracking extends Component {
       ErrorReportStorage.addDebugData("Time leap counter", `Time leaps: ${this._timeLeapCount}`);
     }
     this._currentTime = timer;
-    this._performanceTracker?.update(e, this._currentTime);
-    this._latencyTracker?.update(e, this._currentTime);
-    this._framerateTracker?.trackUpdate(e, this._currentTime);
+    this._performanceTracker?.update(averageUpdateInterval, this._currentTime);
+    this._latencyTracker?.update(averageUpdateInterval, this._currentTime);
+    this._framerateTracker?.trackUpdate(averageUpdateInterval, this._currentTime);
     this._lagWarningLogger?.update(this._currentTime);
   }
   get latencyPingMs() {
@@ -378,14 +382,14 @@ var HabboTracking = class HabboTracking extends Component {
       this._communication.connection.send(messageComposer);
     }
   }
-  trackLoginStep(e, t = null) {
+  trackLoginStep(step, data = null) {
     if (this.getBoolean("processlog.enabled"))
       try {
         if (ExternalInterface.available) {
-          if (t != null) {
-            ExternalInterface.call("FlashExternalInterface.logLoginStep", e, t);
+          if (data != null) {
+            ExternalInterface.call("FlashExternalInterface.logLoginStep", step, data);
           } else {
-            ExternalInterface.call("FlashExternalInterface.logLoginStep", e);
+            ExternalInterface.call("FlashExternalInterface.logLoginStep", step);
           }
         }
       } catch {}
@@ -398,8 +402,8 @@ var HabboTracking = class HabboTracking extends Component {
   get _errorDataFlags() {
     return (this._r8d131c2c1070d0 ??= new Array(HabboTracking.ERROR_DATA_FLAG_COUNT).fill(0));
   }
-  setErrorContextFlag(e, t) {
-    this._errorDataFlags[t] = e;
+  setErrorContextFlag(value, index) {
+    this._errorDataFlags[index] = value;
   }
   loadConversionTrackingFrame() {
     try {
@@ -411,9 +415,9 @@ var HabboTracking = class HabboTracking extends Component {
   storeErrorDetails(errorEvent) {
     ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_IS_FATAL, errorEvent.critical.toString());
     ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_CLIENT_CRASH_TIME, Date.now().toString());
-    let t = "";
-    for (let r of this._errorDataFlags) t += String(r);
-    ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_CONTEXT, t);
+    let contextString = "";
+    for (let flag of this._errorDataFlags) contextString += String(flag);
+    ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_CONTEXT, contextString);
     if (this._performanceTracker != null) {
       ErrorReportStorage.setParameter(
         HabboErrorVariableEnum.ERROR_VARIABLE_FLASH_VERSION,
@@ -438,12 +442,12 @@ var HabboTracking = class HabboTracking extends Component {
       `Memory usage: ${Math.round(System.totalMemory / (1024 * 1024))} MB`,
     );
   }
-  getAliasFromAdTechUrl(e) {
-    let t = e.match(/;alias=([^;]+)/);
-    return t != null && t.length > 1 ? t[1] : "unknown";
+  getAliasFromAdTechUrl(url) {
+    let match = url.match(/;alias=([^;]+)/);
+    return match != null && match.length > 1 ? match[1] : "unknown";
   }
-  _rf24c4b042e721a(e) {
-    switch (e.type) {
+  _rf24c4b042e721a(event) {
+    switch (event.type) {
       case HabboHotelViewEvent.START_LOAD:
         this.trackLoginStep(HabboLoginTrackingStep.HOTELVIEW_LOAD_START);
         break;
@@ -493,9 +497,9 @@ var HabboTracking = class HabboTracking extends Component {
         break;
     }
   }
-  _onError = __name((e) => {
-    this.storeErrorDetails(e);
-    if (e.critical) {
+  _onError = __name((errorEvent) => {
+    this.storeErrorDetails(errorEvent);
+    if (errorEvent.critical) {
       this._crashed = true;
     }
     this.logError(this.context.root.getLastErrorMessage());
@@ -588,9 +592,9 @@ var HabboTracking = class HabboTracking extends Component {
     }
   }
   onAchievementNotification(achievementNotificationMessageEvent) {
-    let t = ClassUtils.getParserAs(achievementNotificationMessageEvent, HabboAchievementNotificationMessageParser);
-    if (t == null) return;
-    let badgeCode = t.data?.badgeCode;
+    let parser = ClassUtils.getParserAs(achievementNotificationMessageEvent, HabboAchievementNotificationMessageParser);
+    if (parser == null) return;
+    let badgeCode = parser.data?.badgeCode;
     if (badgeCode != null) {
       this.legacyTrackGoogle("achievement", "achievement", [badgeCode]);
     }
@@ -648,11 +652,14 @@ var HabboTracking = class HabboTracking extends Component {
       this.trackLoginStep(HabboLoginTrackingStep.ROOM_ENTER);
       this._roomEnterTracked = true;
     }
-    let t = ClassUtils.getParserAs(event, RoomEntryInfoMessageParser);
-    if (t != null) {
-      ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_LAST_VISITED_ROOM, String(t.guestRoomId));
+    let parser = ClassUtils.getParserAs(event, RoomEntryInfoMessageParser);
+    if (parser != null) {
+      ErrorReportStorage.setParameter(
+        HabboErrorVariableEnum.ERROR_VARIABLE_LAST_VISITED_ROOM,
+        String(parser.guestRoomId),
+      );
       ErrorReportStorage.setParameter(HabboErrorVariableEnum.ERROR_VARIABLE_IS_IN_ROOM, String(true));
-      this.legacyTrackGoogle("navigator", "private", [t.guestRoomId]);
+      this.legacyTrackGoogle("navigator", "private", [parser.guestRoomId]);
     }
   }
   handleConfigurationComplete(event) {
@@ -681,15 +688,15 @@ var HabboTracking = class HabboTracking extends Component {
       }
     }
   }
-  onRoomActionTimerEvent = __name((e) => {
+  onRoomActionTimerEvent = __name((timerEvent) => {
     if (!this.disposed && !this._crashed && this._communication != null && this._framerateTracker != null) {
-      let t = null;
+      let description = null;
       if (this._roomEngine != null) {
         let roomObjectCount = this._roomEngine.getRoomObjectCount(
           this._roomEngine.activeRoomId,
           RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
         );
-        let a =
+        let objectCount =
           this._roomEngine.getRoomObjectCount(
             this._roomEngine.activeRoomId,
             RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
@@ -698,20 +705,20 @@ var HabboTracking = class HabboTracking extends Component {
             this._roomEngine.activeRoomId,
             RoomObjectCategoryEnum.OBJECT_CATEGORY_WALLITEM,
           );
-        t = `Avatars: ${roomObjectCount}, Objects: ${a}`;
+        description = `Avatars: ${roomObjectCount}, Objects: ${objectCount}`;
       }
       this.trackEventLog(
         "ClientPerformance",
         String(this._framerateTracker.frameRate),
         "fps",
-        t ?? "",
+        description ?? "",
         this._trackedRoomId,
       );
       this._roomActionReportCount++;
     }
   }, "onRoomActionTimerEvent");
-  trackToolbarClick(e) {
-    this._toolbarClickTracker?.track(e.iconName);
+  trackToolbarClick(toolbarEvent) {
+    this._toolbarClickTracker?.track(toolbarEvent.iconName);
   }
   onZoomToggle(toolbarEvent) {
     this._toolbarClickTracker?.track(toolbarEvent.type);

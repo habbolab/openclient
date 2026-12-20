@@ -22,12 +22,12 @@ var WiredUIChoiceButton = class WiredUIChoiceButton {
   get label() {
     return this._window.findChildByName("label");
   }
-  render(e, r2147150cda4898, r) {
+  render(text, r2147150cda4898, width) {
     this._r2147150cda4898 = r2147150cda4898;
     this._r338b8156c65ddb = false;
-    this._window.width = r;
-    this.label.width = r - 32;
-    this.label.text = e;
+    this._window.width = width;
+    this.label.width = width - 32;
+    this.label.text = text;
     this.label.height = Math.ceil(this.label.textHeight) + 4;
     this._window.height = Math.max(WiredUIChoiceButton.MIN_HEIGHT, this.label.height + 20);
     this._r212cd4ecd15665(false, false);
@@ -62,19 +62,19 @@ var WiredUIChoiceButton = class WiredUIChoiceButton {
           break;
       }
   }
-  _r212cd4ecd15665(e, t) {
-    for (let r of ["choice_face", "choice_rim"]) {
-      let childByName = this._window.findChildByName(r);
-      childByName.setStateFlag(WindowState.WINDOW_STATE_HOVERING, e);
-      childByName.setStateFlag(WindowState.WINDOW_STATE_PRESSED, t);
+  _r212cd4ecd15665(hovering, pressed) {
+    for (let name of ["choice_face", "choice_rim"]) {
+      let childByName = this._window.findChildByName(name);
+      childByName.setStateFlag(WindowState.WINDOW_STATE_HOVERING, hovering);
+      childByName.setStateFlag(WindowState.WINDOW_STATE_PRESSED, pressed);
     }
-    this.label.y = Math.floor((this._window.height - this.label.height) / 2) + Number(t);
+    this.label.y = Math.floor((this._window.height - this.label.height) / 2) + Number(pressed);
   }
-  set disabled(e) {
-    if (this._window.getStateFlag(WindowState.WINDOW_STATE_DISABLED) !== e) {
+  set disabled(disabled) {
+    if (this._window.getStateFlag(WindowState.WINDOW_STATE_DISABLED) !== disabled) {
       this._r338b8156c65ddb = false;
       this._r212cd4ecd15665(false, false);
-      WindowUtils.disableSection(this._window, e);
+      WindowUtils.disableSection(this._window, disabled);
     }
   }
   dispose() {

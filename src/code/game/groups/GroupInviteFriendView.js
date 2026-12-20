@@ -8,14 +8,14 @@ var GroupInviteFriendView = class {
   _figure = null;
   _groupId = 0;
   _disposed = false;
-  constructor(e) {
-    this._window = e.clone();
+  constructor(template) {
+    this._window = template.clone();
     this.faceBitmap.disposesBitmap = false;
   }
-  initialize(controller, groupId, r) {
+  initialize(controller, groupId, friend) {
     this._controller = controller;
     this._groupId = groupId;
-    this._rcee9042fc6cc1a(r);
+    this._rcee9042fc6cc1a(friend);
     this.profileRegion.addEventListener(WindowMouseEvent.CLICK, this.onProfile);
     this._rf70e53fc7f80f5.addEventListener(WindowMouseEvent.CLICK, this.onInvite);
     this.updateState();
@@ -46,8 +46,8 @@ var GroupInviteFriendView = class {
       this.faceBitmap.invalidate();
     }
   }
-  avatarImageReady(e) {
-    if (!this._disposed && this._friend && this._figure === e) {
+  avatarImageReady(figure) {
+    if (!this._disposed && this._friend && this._figure === figure) {
       this.renderFace();
     }
   }
@@ -59,12 +59,12 @@ var GroupInviteFriendView = class {
     }
   }
   updateState() {
-    let e = this._controller._r5d16e4091959c5(this._groupId, this.userId);
-    WindowUtils.disableSection(this._rf70e53fc7f80f5, e !== 0);
+    let inviteState = this._controller._r5d16e4091959c5(this._groupId, this.userId);
+    WindowUtils.disableSection(this._rf70e53fc7f80f5, inviteState !== 0);
     this._rf70e53fc7f80f5.caption =
-      e === 2
+      inviteState === 2
         ? "${groups.invite_friends.sent}"
-        : e === 1
+        : inviteState === 1
           ? "${groups.invite_friends.sending}"
           : "${groups.invite_friends.invite}";
   }

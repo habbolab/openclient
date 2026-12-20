@@ -1,30 +1,30 @@
-function buildLogicModelXml(i) {
-  let e = [];
-  if (i.dimensions != null) {
+function buildLogicModelXml(model) {
+  let lines = [];
+  if (model.dimensions != null) {
     let t = [];
-    if (i.dimensions.x != null) {
-      t.push(`x="${i.dimensions.x}"`);
+    if (model.dimensions.x != null) {
+      t.push(`x="${model.dimensions.x}"`);
     }
-    if (i.dimensions.y != null) {
-      t.push(`y="${i.dimensions.y}"`);
+    if (model.dimensions.y != null) {
+      t.push(`y="${model.dimensions.y}"`);
     }
-    if (i.dimensions.z != null) {
-      t.push(`z="${i.dimensions.z}"`);
+    if (model.dimensions.z != null) {
+      t.push(`z="${model.dimensions.z}"`);
     }
-    if (i.dimensions.centerZ != null) {
-      t.push(`centerZ="${i.dimensions.centerZ}"`);
+    if (model.dimensions.centerZ != null) {
+      t.push(`centerZ="${model.dimensions.centerZ}"`);
     }
-    e.push(`      <dimensions ${t.join(" ")} />`);
+    lines.push(`      <dimensions ${t.join(" ")} />`);
   }
-  if (i.directions != null && i.directions.length > 0) {
-    let t = i.directions.map((r) => `         <direction id="${r}" />`).join(`
+  if (model.directions != null && model.directions.length > 0) {
+    let t = model.directions.map((direction) => `         <direction id="${direction}" />`).join(`
 `);
-    e.push(`      <directions>
+    lines.push(`      <directions>
 ${t}
       </directions>`);
   }
   return `   <model>
-${e.join(`
+${lines.join(`
 `)}
    </model>`;
 }

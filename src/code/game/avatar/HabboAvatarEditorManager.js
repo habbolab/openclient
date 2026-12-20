@@ -7,8 +7,8 @@ var HabboAvatarEditorManager = class HabboAvatarEditorManager extends Component 
   static SETUP_WITHOUT_COMMUNICATION = 3;
   static GENERIC = AvatarEditorFigureCategory.GENERIC;
   _editors = new Map();
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
@@ -71,7 +71,7 @@ var HabboAvatarEditorManager = class HabboAvatarEditorManager extends Component 
   }
   dispose() {
     this.context.removeLinkEventTracker(this);
-    for (let e of this._editors.values()) e.dispose();
+    for (let editor of this._editors.values()) editor.dispose();
     this._editors.clear();
     this._paidNameChangeView?.dispose();
     this._paidNameChangeView = null;
@@ -87,56 +87,76 @@ var HabboAvatarEditorManager = class HabboAvatarEditorManager extends Component 
     this._roomUI = null;
     super.dispose();
   }
-  openEditor(e, unknownIHabboAvatar2, r = null, a = false, s = null, o = HabboAvatarEditorManager.GENERIC) {
-    let d = this._editors.get(e) ?? null;
-    if (d == null) {
-      d = new HabboAvatarEditor(e, this);
-      this._editors.set(e, d);
+  openEditor(
+    instanceId,
+    unknownIHabboAvatar2,
+    allowedCategories = null,
+    isSideContentEnabled = false,
+    s = null,
+    defaultCategory = HabboAvatarEditorManager.GENERIC,
+  ) {
+    let editor = this._editors.get(instanceId) ?? null;
+    if (editor == null) {
+      editor = new HabboAvatarEditor(instanceId, this);
+      this._editors.set(instanceId, editor);
     }
-    return d.openWindow(unknownIHabboAvatar2, r, a, s, o ?? HabboAvatarEditorManager.GENERIC);
+    return editor.openWindow(
+      unknownIHabboAvatar2,
+      allowedCategories,
+      isSideContentEnabled,
+      s,
+      defaultCategory ?? HabboAvatarEditorManager.GENERIC,
+    );
   }
-  embedEditorToContext(e, t, unknownIHabboAvatar2 = null, a = null, s = false, o = false) {
-    this._editors.get(e)?.dispose();
-    let habboAvatarEditor = new HabboAvatarEditor(e, this, o);
-    this._editors.set(e, habboAvatarEditor);
-    habboAvatarEditor.embedToContext(t, unknownIHabboAvatar2, a, s);
+  embedEditorToContext(
+    instanceId,
+    t,
+    unknownIHabboAvatar2 = null,
+    allowedCategories = null,
+    isSideContentEnabled = false,
+    supportsSellableFurni = false,
+  ) {
+    this._editors.get(instanceId)?.dispose();
+    let habboAvatarEditor = new HabboAvatarEditor(instanceId, this, supportsSellableFurni);
+    this._editors.set(instanceId, habboAvatarEditor);
+    habboAvatarEditor.embedToContext(t, unknownIHabboAvatar2, allowedCategories, isSideContentEnabled);
     return true;
   }
-  loadAvatarInEditor(e, t, r, a = 0) {
-    this._editors.get(e)?.loadAvatarInEditor(t, r, a);
+  loadAvatarInEditor(instanceId, figureString, gender, clubMemberLevel = 0) {
+    this._editors.get(instanceId)?.loadAvatarInEditor(figureString, gender, clubMemberLevel);
   }
-  loadOwnAvatarInEditor(e) {
-    let t = this._editors.get(e) ?? null;
-    if (t != null && this._sessionData != null) {
-      t.loadAvatarInEditor(this._sessionData.figure, this._sessionData.gender, this._sessionData.clubLevel);
+  loadOwnAvatarInEditor(instanceId) {
+    let editor = this._editors.get(instanceId) ?? null;
+    if (editor != null && this._sessionData != null) {
+      editor.loadAvatarInEditor(this._sessionData.figure, this._sessionData.gender, this._sessionData.clubLevel);
     }
   }
-  close(e) {
-    let t = this._editors.get(e) ?? null;
-    if (t != null)
+  close(instanceId) {
+    let editor = this._editors.get(instanceId) ?? null;
+    if (editor != null)
       switch (
-        (e !== AvatarEditorInstanceId.DEV_TOOL_EDITOR &&
-          (t.figureData.avatarEffectType = this._inventory?.getLastActivatedEffect() ?? -1),
-        e)
+        (instanceId !== AvatarEditorInstanceId.DEV_TOOL_EDITOR &&
+          (editor.figureData.avatarEffectType = this._inventory?.getLastActivatedEffect() ?? -1),
+        instanceId)
       ) {
         case AvatarEditorInstanceId.OWN_AVATAR_EDITOR:
-          t.hide();
+          editor.hide();
           break;
         case AvatarEditorInstanceId.FURNITURE_AVATAR_EDITOR:
-          t.hide();
-          t.dispose();
-          this._editors.delete(e);
+          editor.hide();
+          editor.dispose();
+          this._editors.delete(instanceId);
           break;
         case AvatarEditorInstanceId.BOT_EDITOR:
           break;
         default:
-          t.dispose();
-          this._editors.delete(e);
+          editor.dispose();
+          this._editors.delete(instanceId);
           break;
       }
   }
-  getEditor(e) {
-    return this._editors.get(e) ?? null;
+  getEditor(instanceId) {
+    return this._editors.get(instanceId) ?? null;
   }
   get localization() {
     return this._localization;
@@ -179,10 +199,10 @@ var HabboAvatarEditorManager = class HabboAvatarEditorManager extends Component 
   get linkPattern() {
     return "avatareditor/";
   }
-  linkReceived(e) {
-    let t = e.split("/");
-    if (!(t.length < 2))
-      switch (t[1]) {
+  linkReceived(link) {
+    let linkParts = link.split("/");
+    if (!(linkParts.length < 2))
+      switch (linkParts[1]) {
         case "namechange":
           this.openPaidNameChange();
           break;

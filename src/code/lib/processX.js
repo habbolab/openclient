@@ -1,27 +1,27 @@
-function processX(i, e, t, r, a) {
-  let s = e[t];
-  for (let o = 0; o < s.length; o++) {
-    let d = s[o];
-    if (t < e.length - 1) {
-      processX(i.replace(r[t], d), e, t + 1, r, a);
+function processX(template, variationLists, depth, placeholders, results) {
+  let options = variationLists[depth];
+  for (let i = 0; i < options.length; i++) {
+    let option = options[i];
+    if (depth < variationLists.length - 1) {
+      processX(template.replace(placeholders[depth], option), variationLists, depth + 1, placeholders, results);
     } else {
-      a.push(i.replace(r[t], d));
+      results.push(template.replace(placeholders[depth], option));
     }
   }
 }
-function createStringVariations(i) {
-  let e = /\{(.*?)\}/g;
-  let t = i.match(e);
-  let r = [];
-  if (t) {
-    let a = [];
-    t.forEach((s) => {
-      let o = s.substring(1, s.length - 1).split(",");
-      a.push(o);
+function createStringVariations(template) {
+  let placeholderPattern = /\{(.*?)\}/g;
+  let placeholders = template.match(placeholderPattern);
+  let results = [];
+  if (placeholders) {
+    let optionLists = [];
+    placeholders.forEach((placeholder) => {
+      let options = placeholder.substring(1, placeholder.length - 1).split(",");
+      optionLists.push(options);
     });
-    processX(i, a, 0, t, r);
-  } else r.push(i);
-  return r;
+    processX(template, optionLists, 0, placeholders, results);
+  } else results.push(template);
+  return results;
 }
 var initProcessX = __esm(() => {
   "use strict";

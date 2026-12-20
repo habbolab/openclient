@@ -21,27 +21,27 @@ var VariableValueTableObject = class VariableValueTableObject {
   get canModify() {
     return this._canModify;
   }
-  isPropertyUpdated(e, t) {
-    let r = t;
-    return e === "variable"
-      ? this._variable.variableName !== r.variable.variableName
-      : e === "value"
-        ? this._canModify !== r.canModify || this._variable.hasValue !== r.variable.hasValue
+  isPropertyUpdated(column, other) {
+    let otherObject = other;
+    return column === "variable"
+      ? this._variable.variableName !== otherObject.variable.variableName
+      : column === "value"
+        ? this._canModify !== otherObject.canModify || this._variable.hasValue !== otherObject.variable.hasValue
           ? true
           : this._variable.hasValue
-            ? this._value !== r.value ||
+            ? this._value !== otherObject.value ||
               RoomEventsUtil.getConnectedText(this.variable, this._value) !==
-                RoomEventsUtil.getConnectedText(r.variable, r.value)
+                RoomEventsUtil.getConnectedText(otherObject.variable, otherObject.value)
             : false
         : false;
   }
-  isUpdated(e) {
-    return this.isPropertyUpdated("value", e) || this.isPropertyUpdated("variable", e);
+  isUpdated(other) {
+    return this.isPropertyUpdated("value", other) || this.isPropertyUpdated("variable", other);
   }
-  getTableCell(e) {
-    return e === "variable"
+  getTableCell(column) {
+    return column === "variable"
       ? new TableCell(TableCell.TYPE_TEXT, this._variable.variableName, false, true, this._variable.variableName)
-      : e === "value"
+      : column === "value"
         ? VariableValueTableObject.createVariableValueCell(
             this._variable,
             this._value,
@@ -51,10 +51,10 @@ var VariableValueTableObject = class VariableValueTableObject {
           )
         : new TableCell(TableCell.TYPE_TEXT, "");
   }
-  static createVariableValueCell(wiredVariable, t, userDefinedRoomEvents, a, s) {
-    t |= 0;
+  static createVariableValueCell(wiredVariable, value, userDefinedRoomEvents, highlightChanges, canModify) {
+    value |= 0;
     if (wiredVariable.hasValue) {
-      if (t === 2147483647 || t === -2147483648)
+      if (value === 2147483647 || value === -2147483648)
         return new TableCell(
           TableCell.TYPE_TEXT,
           userDefinedRoomEvents.getLocalization("wiredmenu.inspection.flash_restriction.text"),
@@ -66,24 +66,32 @@ var VariableValueTableObject = class VariableValueTableObject {
           userDefinedRoomEvents.getLocalization("wiredmenu.inspection.flash_restriction.desc"),
           16734003,
         );
-      let d = RoomEventsUtil.getPackedVariableText(wiredVariable, t);
-      return d != null
+      let text = RoomEventsUtil.getPackedVariableText(wiredVariable, value);
+      return text != null
         ? new TableCell(
             TableCell.TYPE_TEXT,
-            d,
-            wiredVariable.canWriteValue && s,
+            text,
+            wiredVariable.canWriteValue && canModify,
             true,
-            String(t),
+            String(value),
             null,
-            a,
-            d +
+            highlightChanges,
+            text +
               `
 ` +
               userDefinedRoomEvents.getLocalization("wiredmenu.inspection.packed_variable.desc"),
             10158534,
           )
-        : ((d = RoomEventsUtil.variableValueWithString(wiredVariable, t)),
-          new TableCell(TableCell.TYPE_TEXT, d, wiredVariable.canWriteValue && s, true, String(t), null, a));
+        : ((text = RoomEventsUtil.variableValueWithString(wiredVariable, value)),
+          new TableCell(
+            TableCell.TYPE_TEXT,
+            text,
+            wiredVariable.canWriteValue && canModify,
+            true,
+            String(value),
+            null,
+            highlightChanges,
+          ));
     }
     return new TableCell(TableCell.TYPE_TEXT, "");
   }

@@ -6,8 +6,8 @@ var SkinTemplateEntity = class {
   _name;
   _type;
   _rect;
-  constructor(name, type, r, rect) {
-    this._id = r;
+  constructor(name, type, id, rect) {
+    this._id = id;
     this._name = name;
     this._type = type;
     this._rect = rect;

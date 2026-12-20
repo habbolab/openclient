@@ -1,13 +1,13 @@
 var CollectibleGroupedItem = class CollectibleGroupedItem {
-  constructor(tradeNftItem, t, model) {
+  constructor(tradeNftItem, assetIds, model) {
     this._model = model;
     this._renderableItem = new RenderableTradeNftItem(tradeNftItem);
-    for (let o of t) this._assetIdLocks.set(o, false);
+    for (let assetId of assetIds) this._assetIdLocks.set(assetId, false);
     let content = this._model?.controller.assets.getAssetByName("inventory_thumb_nft_xml")?.content;
     if (content != null) {
       this._window = this._model?.controller.windowManager.buildFromXML(content);
       if (this._window != null) {
-        this._window.procedure = (...o) => this.itemEventProc(o[0], o[1]);
+        this._window.procedure = (...args) => this.itemEventProc(args[0], args[1]);
         this._bGCOLOR = this._window.findChildByTag("BG_COLOR");
       }
     }
@@ -60,42 +60,43 @@ var CollectibleGroupedItem = class CollectibleGroupedItem {
       this._isInitialized = true;
     }
   }
-  addAssetId(e) {
-    this._assetIdLocks.set(e, false);
+  addAssetId(assetId) {
+    this._assetIdLocks.set(assetId, false);
     this.unlockedAssetCountChanged();
   }
-  pop(e) {
-    let t = [];
-    for (let [r, a] of this._assetIdLocks) if ((a || t.push(r), t.length >= e)) break;
-    return t;
+  pop(count) {
+    let assetIds = [];
+    for (let [assetId, locked] of this._assetIdLocks)
+      if ((locked || assetIds.push(assetId), assetIds.length >= count)) break;
+    return assetIds;
   }
-  removeAssetId(e) {
-    let t = this._assetIdLocks.delete(e);
-    if (t) {
+  removeAssetId(assetId) {
+    let removed = this._assetIdLocks.delete(assetId);
+    if (removed) {
       this.unlockedAssetCountChanged();
     }
-    return t;
+    return removed;
   }
-  hasAsset(e, t = false) {
-    return this._assetIdLocks.has(e) ? this._assetIdLocks.get(e) === t : false;
+  hasAsset(assetId, locked = false) {
+    return this._assetIdLocks.has(assetId) ? this._assetIdLocks.get(assetId) === locked : false;
   }
-  lockAsset(e, t = false) {
-    if (!this._assetIdLocks.has(e)) return false;
-    let r = this._assetIdLocks.get(e) === true;
-    return r && t
-      ? (this._assetIdLocks.set(e, false), this.unlockedAssetCountChanged(), true)
-      : !r && !t
-        ? (this._assetIdLocks.set(e, true), this.unlockedAssetCountChanged(), true)
+  lockAsset(assetId, unlock = false) {
+    if (!this._assetIdLocks.has(assetId)) return false;
+    let locked = this._assetIdLocks.get(assetId) === true;
+    return locked && unlock
+      ? (this._assetIdLocks.set(assetId, false), this.unlockedAssetCountChanged(), true)
+      : !locked && !unlock
+        ? (this._assetIdLocks.set(assetId, true), this.unlockedAssetCountChanged(), true)
         : false;
   }
   unlockAll() {
-    let e = false;
-    for (let [t, r] of this._assetIdLocks)
-      if (r) {
-        this._assetIdLocks.set(t, false);
-        e = true;
+    let changed = false;
+    for (let [assetId, locked] of this._assetIdLocks)
+      if (locked) {
+        this._assetIdLocks.set(assetId, false);
+        changed = true;
       }
-    if (e) {
+    if (changed) {
       this.unlockedAssetCountChanged();
     }
   }
@@ -129,12 +130,12 @@ var CollectibleGroupedItem = class CollectibleGroupedItem {
     }
   }
   get unlockedAssetCount() {
-    let e = 0;
-    for (let t of this._assetIdLocks.values())
-      if (!t) {
-        e++;
+    let count = 0;
+    for (let locked of this._assetIdLocks.values())
+      if (!locked) {
+        count++;
       }
-    return e;
+    return count;
   }
   unlockedAssetCountChanged() {
     let unlockedAssetCount = this.unlockedAssetCount;

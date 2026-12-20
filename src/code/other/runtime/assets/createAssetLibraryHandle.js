@@ -1,29 +1,29 @@
-function createAssetLibraryHandle(i, e, t = true) {
-  let r = null;
-  let a = null;
+function createAssetLibraryHandle(libraryName, libraryUrl, t = true) {
+  let library = null;
+  let pendingLoad = null;
   return {
-    name: i,
+    name: libraryName,
     get() {
-      return r;
+      return library;
     },
     load() {
-      if (r != null) return Promise.resolve(r);
-      if (a != null) return a;
-      let s = globalThis.__habboResolveAssetLibraryUrl?.(e, i) ?? e;
-      a = loadAssetLibraryFromUrl(s, i, t)
-        .then((o) => {
-          r = o;
-          return o;
+      if (library != null) return Promise.resolve(library);
+      if (pendingLoad != null) return pendingLoad;
+      let resolvedUrl = globalThis.__habboResolveAssetLibraryUrl?.(libraryUrl, libraryName) ?? libraryUrl;
+      pendingLoad = loadAssetLibraryFromUrl(resolvedUrl, libraryName, t)
+        .then((loadedLibrary) => {
+          library = loadedLibrary;
+          return loadedLibrary;
         })
-        .catch((o) => {
-          throw ((a = null), o);
+        .catch((error) => {
+          throw ((pendingLoad = null), error);
         });
-      return a;
+      return pendingLoad;
     },
     reset() {
-      r?.dispose();
-      r = null;
-      a = null;
+      library?.dispose();
+      library = null;
+      pendingLoad = null;
     },
   };
 }

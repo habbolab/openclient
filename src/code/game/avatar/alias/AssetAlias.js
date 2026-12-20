@@ -6,11 +6,11 @@ var AssetAlias = class {
   _link;
   _flipH;
   _flipV;
-  constructor(e) {
-    this._name = getXmlAttribute(e, "name");
-    this._link = getXmlAttribute(e, "link");
-    this._flipH = getXmlBooleanAttribute(e, "fliph");
-    this._flipV = getXmlBooleanAttribute(e, "flipv");
+  constructor(xml) {
+    this._name = getXmlAttribute(xml, "name");
+    this._link = getXmlAttribute(xml, "link");
+    this._flipH = getXmlBooleanAttribute(xml, "fliph");
+    this._flipV = getXmlBooleanAttribute(xml, "flipv");
   }
   get name() {
     return this._name;

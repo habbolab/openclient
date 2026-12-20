@@ -51,15 +51,15 @@ var ProfilerViewer = class ProfilerViewer extends TextField {
       this.parent.swapChildren(this, this.parent.getChildAt(this.parent.numChildren - 1));
     }
   }, "refresh");
-  recursiveUpdate(profilerAgentTask, t) {
+  recursiveUpdate(profilerAgentTask, depth) {
     this.text += `${ProfilerViewer.padAlign(String(profilerAgentTask.name), 30)}|${ProfilerViewer.padAlign(String(profilerAgentTask.rounds), 10)}|${ProfilerViewer.padAlign(String(profilerAgentTask.latest), 10)}|${ProfilerViewer.padAlign(String(profilerAgentTask.average), 10)}|${ProfilerViewer.padAlign(String(profilerAgentTask.total), 10)}|\r`;
     for (let i = 0; i < profilerAgentTask.numSubTasks; i++)
-      this.recursiveUpdate(profilerAgentTask.getSubTaskAt(i), t + 1);
+      this.recursiveUpdate(profilerAgentTask.getSubTaskAt(i), depth + 1);
   }
-  static padAlign(e, t, r = " ", a = false) {
-    let s = t - e.length;
-    if (s <= 0) return e.slice(0, t);
-    let o = r.repeat(s);
-    return a ? `${o}${e}` : `${e}${o}`;
+  static padAlign(text, width, padChar = " ", alignRight = false) {
+    let padCount = width - text.length;
+    if (padCount <= 0) return text.slice(0, width);
+    let padding = padChar.repeat(padCount);
+    return alignRight ? `${padding}${text}` : `${text}${padding}`;
   }
 };

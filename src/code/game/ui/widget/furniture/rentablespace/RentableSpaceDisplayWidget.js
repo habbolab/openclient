@@ -48,16 +48,16 @@ var RentableSpaceDisplayWidget = class RentableSpaceDisplayWidget extends RoomWi
       this.ownHandler.getRentableSpaceStatus(this._roomObject.getId());
     }
   }
-  populateRentInfo(e, t, r, a, s, o, d) {
+  populateRentInfo(rented, canRent, canRentErrorCode, renterId, renterName, timeRemaining, price) {
     if (this._roomObject != null && (this.createWindow(), this._window != null)) {
-      if (e) {
+      if (rented) {
         this._window.findChildByName("rent_view").visible = false;
         this._window.findChildByName("error_view").visible = false;
         this._window.findChildByName("rented_view").visible = true;
-        this._window.findChildByName("renter_name").caption = s;
+        this._window.findChildByName("renter_name").caption = renterName;
         this._window.findChildByName("time_remaining_label").caption = FriendlyTime.getFriendlyTime(
           this.ownHandler.container?.localization ?? this.localizations,
-          o,
+          timeRemaining,
         );
         this._window.findChildByName("cancel_rent_button").visible =
           (this.ownHandler.container?.isOwnerOfFurniture(this._roomObject) ?? false) ||
@@ -67,12 +67,12 @@ var RentableSpaceDisplayWidget = class RentableSpaceDisplayWidget extends RoomWi
         this._window.findChildByName("rented_view").visible = false;
         this._window.findChildByName("error_view").visible = false;
         this._window.findChildByName("rent_view").visible = true;
-        this._window.findChildByName("price_label").caption = `${d} x`;
-        let c = d <= this.ownHandler.getUsersCreditAmount();
+        this._window.findChildByName("price_label").caption = `${price} x`;
+        let canAfford = price <= this.ownHandler.getUsersCreditAmount();
         let childByName = this._window.findChildByName("cant_rent_error");
         let childByName2 = this._window.findChildByName("rent_button");
-        if (t) {
-          if (c) {
+        if (canRent) {
+          if (canAfford) {
             childByName.visible = false;
             childByName2?.enable();
           } else {
@@ -80,7 +80,7 @@ var RentableSpaceDisplayWidget = class RentableSpaceDisplayWidget extends RoomWi
             childByName.visible = true;
           }
         } else {
-          childByName.caption = RentableSpaceDisplayWidget.errorCodesToMessages.get(r) ?? "";
+          childByName.caption = RentableSpaceDisplayWidget.errorCodesToMessages.get(canRentErrorCode) ?? "";
           childByName.visible = true;
         }
         this._window.findChildByName("rent_view")?.arrangeListItems();
@@ -90,13 +90,13 @@ var RentableSpaceDisplayWidget = class RentableSpaceDisplayWidget extends RoomWi
       }
     }
   }
-  showErrorView(e) {
+  showErrorView(errorCode) {
     if (this._window != null) {
       this._window.findChildByName("rent_view").visible = false;
       this._window.findChildByName("rented_view").visible = false;
       this._window.findChildByName("error_view").visible = true;
       this._window.findChildByName("error_message").caption =
-        RentableSpaceDisplayWidget.errorCodesToMessages.get(e) ?? "";
+        RentableSpaceDisplayWidget.errorCodesToMessages.get(errorCode) ?? "";
     }
   }
   createWindow() {
@@ -113,9 +113,9 @@ var RentableSpaceDisplayWidget = class RentableSpaceDisplayWidget extends RoomWi
       }
     }
   }
-  windowProcedure = __name((e, t) => {
-    if (!(e.type !== WindowMouseEvent.CLICK || this._roomObject == null))
-      switch (t.name) {
+  windowProcedure = __name((windowEvent, windowModel) => {
+    if (!(windowEvent.type !== WindowMouseEvent.CLICK || this._roomObject == null))
+      switch (windowModel.name) {
         case "header_button_close":
         case "error_button_close":
           this.hide(this._roomObject);

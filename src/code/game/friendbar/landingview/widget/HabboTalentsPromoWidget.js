@@ -24,8 +24,8 @@ var HabboTalentsPromoWidget = class {
     }
   }
   refresh() {}
-  onGoButton = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onGoButton = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       let currentTalentTrack = this._landingView?.sessionDataManager?.currentTalentTrack ?? "";
       this._landingView?.tracking?.trackTalentTrackOpen(currentTalentTrack, "landingpagepromo");
       this._landingView?.send(new GetTalentTrackMessageComposer(currentTalentTrack));

@@ -1,19 +1,21 @@
-function copyAndReleaseCanvas(i) {
-  let e = null;
-  let t = false;
+function copyAndReleaseCanvas(sourceCanvas) {
+  let copyCanvas = null;
+  let copied = false;
   try {
-    e = createCanvasSurface(i.width, i.height);
-    let canvasContext2d = getCanvasContext2d(e);
-    return canvasContext2d == null ? null : (canvasContext2d.drawImage(i, 0, 0), (t = true), e);
+    copyCanvas = createCanvasSurface(sourceCanvas.width, sourceCanvas.height);
+    let canvasContext2d = getCanvasContext2d(copyCanvas);
+    return canvasContext2d == null
+      ? null
+      : (canvasContext2d.drawImage(sourceCanvas, 0, 0), (copied = true), copyCanvas);
   } finally {
     try {
-      i.getContext("webgpu")?.unconfigure();
+      sourceCanvas.getContext("webgpu")?.unconfigure();
     } finally {
-      i.width = 0;
-      i.height = 0;
-      if (!t && e != null) {
-        e.width = 0;
-        e.height = 0;
+      sourceCanvas.width = 0;
+      sourceCanvas.height = 0;
+      if (!copied && copyCanvas != null) {
+        copyCanvas.width = 0;
+        copyCanvas.height = 0;
       }
     }
   }

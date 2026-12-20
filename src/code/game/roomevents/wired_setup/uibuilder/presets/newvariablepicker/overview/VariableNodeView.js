@@ -1,9 +1,9 @@
 var VariableNodeView = class VariableNodeView {
-  constructor(variableNode, picker, parent, a) {
+  constructor(variableNode, picker, parent, index) {
     this._variableNode = variableNode;
     this._picker = picker;
     this._parent = parent;
-    this._i_ = a;
+    this._i_ = index;
     let wiredStyle = this._picker.roomEvents.wiredCtrl.wiredStyle;
     this._window = this._picker.roomEvents.variablePickerHelper.acquireNodeView(wiredStyle);
     this._nodeSelectable = this._variableNode.canBeSelected(this._picker);
@@ -90,12 +90,12 @@ var VariableNodeView = class VariableNodeView {
       }
     }
   }
-  onClick = __name((e) => {
+  onClick = __name((event) => {
     if (this._nodeSelectable) {
       this._picker.select(this._variableNode.variable);
     }
   }, "onClick");
-  onOver = __name((e) => {
+  onOver = __name((event) => {
     this._parent.setHover(this);
   }, "onOver");
   initSublist() {

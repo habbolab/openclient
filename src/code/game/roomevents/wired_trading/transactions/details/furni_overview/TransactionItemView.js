@@ -35,23 +35,23 @@ var TransactionItemView = class TransactionItemView {
     this._type = type;
     this._itemType = itemType;
     this._chestBasedItemSample = itemType == null ? null : new TransactionChestItemWrapper(itemType);
-    let a = "";
+    let tooltipCaption = "";
     if (this._type === TransactionItemView.TYPE_FURNI) {
-      a = TransactionItemView.getChestBasedItemName(
+      tooltipCaption = TransactionItemView.getChestBasedItemName(
         this._chestBasedItemSample,
         this._controller.localizationManager,
         this._controller.sessionDataManager,
       );
     } else {
       if (this._type === TransactionItemView.TYPE_COINS) {
-        a = "${wiredcontracts.element.type.0}";
+        tooltipCaption = "${wiredcontracts.element.type.0}";
       } else {
         if (this._type === TransactionItemView.TYPE_INCOMPLETE_DATA) {
-          a = "${wiredchests.log_details.incomplete_data}";
+          tooltipCaption = "${wiredchests.log_details.incomplete_data}";
         }
       }
     }
-    this._window.toolTipCaption = a;
+    this._window.toolTipCaption = tooltipCaption;
     this.initializeUI();
   }
   recycle() {
@@ -97,63 +97,63 @@ var TransactionItemView = class TransactionItemView {
     this.focusOutline.visible = false;
     this.border.color = this._hovered ? 14079702 : 13355979;
   }
-  onOut = __name((e) => {
+  onOut = __name((windowEvent) => {
     this._hovered = false;
     this.updateColoring();
   }, "onOut");
-  onOver = __name((e) => {
+  onOver = __name((windowEvent) => {
     this._hovered = true;
     this.updateColoring();
   }, "onOver");
-  static initChestBasedIconUI(e, t) {
-    if (t == null) {
-      e.ltdBackgroundBitmap.visible = false;
-      e.ltdOverlayWidget.visible = false;
-      e.rarityOverlayWidget.visible = false;
-      e.furniIcon.visible = false;
+  static initChestBasedIconUI(itemView, chestItem) {
+    if (chestItem == null) {
+      itemView.ltdBackgroundBitmap.visible = false;
+      itemView.ltdOverlayWidget.visible = false;
+      itemView.rarityOverlayWidget.visible = false;
+      itemView.furniIcon.visible = false;
       return;
     }
-    e.furniIcon.visible = true;
-    let stuffData = t.stuffData;
-    let a = stuffData.uniqueSerialNumber > 0;
-    e.ltdBackgroundBitmap.visible = a;
-    e.ltdOverlayWidget.visible = a;
-    if (a) {
-      let widget = e.ltdOverlayWidget.widget;
+    itemView.furniIcon.visible = true;
+    let stuffData = chestItem.stuffData;
+    let isLimitedEdition = stuffData.uniqueSerialNumber > 0;
+    itemView.ltdBackgroundBitmap.visible = isLimitedEdition;
+    itemView.ltdOverlayWidget.visible = isLimitedEdition;
+    if (isLimitedEdition) {
+      let widget = itemView.ltdOverlayWidget.widget;
       if (widget != null) {
         widget.serialNumber = stuffData.uniqueSerialNumber;
         widget.seriesSize = stuffData.uniqueSeriesSize;
       }
     }
-    let s = t.specialType === FurniCategory.MONSTERPLANT_SEED;
-    e.rarityOverlayWidget.visible = s;
-    if (s) {
-      let widget = e.rarityOverlayWidget.widget;
+    let isMonsterPlantSeed = chestItem.specialType === FurniCategory.MONSTERPLANT_SEED;
+    itemView.rarityOverlayWidget.visible = isMonsterPlantSeed;
+    if (isMonsterPlantSeed) {
+      let widget = itemView.rarityOverlayWidget.widget;
       if (widget != null) {
         widget.rarityLevel = stuffData.rarityLevel;
       }
     }
-    let widget = e.furniIcon.widget;
+    let widget = itemView.furniIcon.widget;
     if (widget != null) {
       widget.productInfo = {
-        productTypeId: t.type.isWallItem ? 0 : 1,
-        itemTypeId: `${t.type.typeId}`,
-        extraData: t.type.legacyPosterId,
+        productTypeId: chestItem.type.isWallItem ? 0 : 1,
+        itemTypeId: `${chestItem.type.typeId}`,
+        extraData: chestItem.type.legacyPosterId,
         petFigureString: "",
         botFigureString: "",
         figureSetIds: [],
       };
     }
   }
-  static getChestBasedItemName(e, t, r) {
-    let a;
-    let type = e.type;
+  static getChestBasedItemName(chestItem, localizationManager, sessionDataManager) {
+    let itemData;
+    let type = chestItem.type;
     if (type.isWallItem) {
-      if (e.specialType === FurniCategory.POSTER && type.legacyPosterId !== "")
-        return t.getLocalization(`poster_${type.legacyPosterId}_name`);
-      a = r.getWallItemData(type.typeId);
-    } else a = r.getFloorItemData(type.typeId);
-    return a == null ? "(missing item name)" : a.localizedName;
+      if (chestItem.specialType === FurniCategory.POSTER && type.legacyPosterId !== "")
+        return localizationManager.getLocalization(`poster_${type.legacyPosterId}_name`);
+      itemData = sessionDataManager.getWallItemData(type.typeId);
+    } else itemData = sessionDataManager.getFloorItemData(type.typeId);
+    return itemData == null ? "(missing item name)" : itemData.localizedName;
   }
   get border() {
     return this._window.findChildByName("border");

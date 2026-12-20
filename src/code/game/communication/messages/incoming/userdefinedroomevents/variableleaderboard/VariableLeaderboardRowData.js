@@ -13,32 +13,56 @@ var VariableLeaderboardRowData = class VariableLeaderboardRowData {
   _level;
   _textConnectionAvailable;
   _textConnection;
-  constructor(e, t, username, figure, rawValue, o, d, c, level, l, textConnection) {
-    this._rank = e | 0;
-    this._userId = t | 0;
+  constructor(
+    rank,
+    userId,
+    username,
+    figure,
+    rawValue,
+    creationTime,
+    lastUpdateTime,
+    levelAvailable,
+    level,
+    textConnectionAvailable,
+    textConnection,
+  ) {
+    this._rank = rank | 0;
+    this._userId = userId | 0;
     this._username = username;
     this._figure = figure;
     this._rawValue = rawValue;
-    this._creationTime = Number(o);
-    this._lastUpdateTime = Number(d);
-    this._levelAvailable = !!c;
+    this._creationTime = Number(creationTime);
+    this._lastUpdateTime = Number(lastUpdateTime);
+    this._levelAvailable = !!levelAvailable;
     this._level = level;
-    this._textConnectionAvailable = !!l;
+    this._textConnectionAvailable = !!textConnectionAvailable;
     this._textConnection = textConnection;
   }
   static fromMessage(wrapper) {
-    let t = wrapper.readInteger();
-    let r = wrapper.readInteger();
-    let a = wrapper.readString();
-    let s = wrapper.readString();
-    let o = wrapper.readString();
-    let d = wrapper.readLong();
-    let c = wrapper.readLong();
-    let f = wrapper.readBoolean();
-    let l = f ? wrapper.readString() : null;
-    let b = wrapper.readBoolean();
-    let _ = b ? wrapper.readString() : null;
-    return new VariableLeaderboardRowData(t, r, a, s, o, d, c, f, l, b, _);
+    let rank = wrapper.readInteger();
+    let userId = wrapper.readInteger();
+    let username = wrapper.readString();
+    let figure = wrapper.readString();
+    let rawValue = wrapper.readString();
+    let creationTime = wrapper.readLong();
+    let lastUpdateTime = wrapper.readLong();
+    let levelAvailable = wrapper.readBoolean();
+    let level = levelAvailable ? wrapper.readString() : null;
+    let textConnectionAvailable = wrapper.readBoolean();
+    let textConnection = textConnectionAvailable ? wrapper.readString() : null;
+    return new VariableLeaderboardRowData(
+      rank,
+      userId,
+      username,
+      figure,
+      rawValue,
+      creationTime,
+      lastUpdateTime,
+      levelAvailable,
+      level,
+      textConnectionAvailable,
+      textConnection,
+    );
   }
   get rank() {
     return this._rank;

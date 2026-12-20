@@ -8,21 +8,21 @@ var DropMenuController = class DropMenuController extends DropBaseController {
     this._stringArray = null;
     super.dispose();
   }
-  populate(e) {
+  populate(items) {
     let stringArray = this.getStringArray();
     for (this._dropSelectedIndex = -1; stringArray.length > 0;) stringArray.pop();
-    for (let r of e) stringArray.push(String(r));
+    for (let item of items) stringArray.push(String(item));
     this._menuIsOpen = true;
     this.closeExpandedMenuView();
   }
-  populateWithVector(e) {
+  populateWithVector(items) {
     let stringArray = this.getStringArray();
     for (this._dropSelectedIndex = -1; stringArray.length > 0;) stringArray.pop();
-    for (let r of e) stringArray.push(r);
+    for (let item of items) stringArray.push(item);
     this._menuIsOpen = true;
     this.closeExpandedMenuView();
   }
-  populateExpandedMenu(e, dropBaseController, callback) {
+  populateExpandedMenu(menuItems, dropBaseController, callback) {
     if (!dropBaseController) return;
     let itemList = dropBaseController.getItemList();
     let region = dropBaseController.getRegion();
@@ -32,14 +32,14 @@ var DropMenuController = class DropMenuController extends DropBaseController {
     let stringArray = this.getStringArray();
     let length = stringArray.length;
     let width = itemList.width;
-    let f = width;
-    let l = 0;
+    let maxWidth = width;
+    let totalHeight = 0;
     for (let i = 0; i < length; i++) {
       let u = stringArray[i];
       if (u.length > DropMenuController.DROP_MENU_ITEM_MAX_LENGTH) {
         u = `${u.substring(0, DropMenuController.DROP_MENU_ITEM_MAX_LENGTH)}...`;
       }
-      let p = this.context.create(
+      let listItem = this.context.create(
         `${this.name}::menuItem[${i}]`,
         u,
         WindowType.WINDOW_TYPE_DROPMENU_ITEM,
@@ -57,24 +57,24 @@ var DropMenuController = class DropMenuController extends DropBaseController {
         "",
         [WindowController.TAG_EXCLUDE],
       );
-      if (p !== null) {
-        this._itemArray().push(p);
-        f = Math.max(f, p.width);
-        l += p.height;
-        p.width = width;
-        itemList.addListItem(p);
+      if (listItem !== null) {
+        this._itemArray().push(listItem);
+        maxWidth = Math.max(maxWidth, listItem.width);
+        totalHeight += listItem.height;
+        listItem.width = width;
+        itemList.addListItem(listItem);
       }
     }
-    if (f > width) {
-      dropBaseController.width += f - itemList.width;
+    if (maxWidth > width) {
+      dropBaseController.width += maxWidth - itemList.width;
       for (let i = 0; i < length; i++) {
         let u = itemList.getListItemAt(i);
         if (u !== null) {
-          u.width = f;
+          u.width = maxWidth;
         }
       }
     }
-    let b = this.context.create(
+    let padding = this.context.create(
       `${this.name}::padding`,
       "",
       WindowType.WINDOW_TYPE_CONTAINER,
@@ -91,13 +91,13 @@ var DropMenuController = class DropMenuController extends DropBaseController {
       "",
       [WindowController.TAG_EXCLUDE],
     );
-    if (b !== null) {
-      itemList.addListItem(b);
-      l += b.height;
+    if (padding !== null) {
+      itemList.addListItem(padding);
+      totalHeight += padding.height;
     }
     itemList.autoArrangeItems = true;
-    l += itemList.spacing * itemList.numListItems;
-    dropBaseController.height = Math.max(dropBaseController.height, l + 4);
+    totalHeight += itemList.spacing * itemList.numListItems;
+    dropBaseController.height = Math.max(dropBaseController.height, totalHeight + 4);
     this.fitToDesktop(dropBaseController);
     dropBaseController.activate();
     itemList.height = Math.max(itemList.height, dropBaseController.height - 4);
@@ -112,13 +112,13 @@ var DropMenuController = class DropMenuController extends DropBaseController {
         this._subMenu = null;
       }
       if (this._menuIsOpen) {
-        let t = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_COLLAPSE, this, null);
-        this.update(this, t);
-        t.recycle();
+        let windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_COLLAPSE, this, null);
+        this.update(this, windowEvent);
+        windowEvent.recycle();
       }
       this._menuIsOpen = false;
-      let e = this._itemArray();
-      for (; e.length > 0;) e.pop()?.dispose();
+      let itemArray = this._itemArray();
+      for (; itemArray.length > 0;) itemArray.pop()?.dispose();
       if (!this.disposed) {
         let titleLabel = this.getTitleLabel();
         if (titleLabel !== null) {
@@ -135,12 +135,12 @@ var DropMenuController = class DropMenuController extends DropBaseController {
     }
   }
   enumerateSelection() {
-    let e = [];
+    let selection = [];
     if (!this._disposed) {
       let stringArray = this.getStringArray();
-      for (let i = 0; i < stringArray.length; i++) e.push(stringArray[i]);
+      for (let i = 0; i < stringArray.length; i++) selection.push(stringArray[i]);
     }
-    return e;
+    return selection;
   }
   get numMenuItems() {
     return this._stringArray?.length ?? 0;
@@ -150,12 +150,12 @@ var DropMenuController = class DropMenuController extends DropBaseController {
     properties.push(this.createProperty(PropertyKeys.MENU_ITEM_ARRAY, this.getStringArray()));
     return properties;
   }
-  set properties(e) {
-    for (let t of e)
-      if (t.key === PropertyKeys.MENU_ITEM_ARRAY) {
-        this.populate(t.value);
+  set properties(properties) {
+    for (let property of properties)
+      if (property.key === PropertyKeys.MENU_ITEM_ARRAY) {
+        this.populate(property.value);
       }
-    super.properties = e;
+    super.properties = properties;
   }
   openMenu() {
     this.openExpandedMenuView();

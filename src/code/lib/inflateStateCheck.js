@@ -1,15 +1,15 @@
-var inflateStateCheck = __name((i) => {
-  if (!i) return 1;
-  let state = i.state;
-  return !state || state.strm !== i || state.mode < HEAD || state.mode > SYNC ? 1 : 0;
+var inflateStateCheck = __name((stream) => {
+  if (!stream) return 1;
+  let state = stream.state;
+  return !state || state.strm !== stream || state.mode < HEAD || state.mode > SYNC ? 1 : 0;
 }, "inflateStateCheck");
-var inflateResetKeep = __name((i) => {
-  if (inflateStateCheck(i)) return zu;
-  let state = i.state;
-  i.total_in = i.total_out = state.total = 0;
-  i.msg = "";
+var inflateResetKeep = __name((stream) => {
+  if (inflateStateCheck(stream)) return zu;
+  let state = stream.state;
+  stream.total_in = stream.total_out = state.total = 0;
+  stream.msg = "";
   if (state.wrap) {
-    i.adler = state.wrap & 1;
+    stream.adler = state.wrap & 1;
   }
   state.mode = HEAD;
   state.last = 0;
@@ -25,868 +25,871 @@ var inflateResetKeep = __name((i) => {
   state.back = -1;
   return pI;
 }, "inflateResetKeep");
-var inflateReset = __name((i) => {
-  if (inflateStateCheck(i)) return zu;
-  let state = i.state;
+var inflateReset = __name((stream) => {
+  if (inflateStateCheck(stream)) return zu;
+  let state = stream.state;
   state.wsize = 0;
   state.whave = 0;
   state.wnext = 0;
-  return inflateResetKeep(i);
+  return inflateResetKeep(stream);
 }, "inflateReset");
-var inflateReset2 = __name((i, e) => {
-  let t;
-  if (inflateStateCheck(i)) return zu;
-  let state = i.state;
-  if (e < 0) {
-    t = 0;
-    e = -e;
+var inflateReset2 = __name((stream, windowBits) => {
+  let wrap;
+  if (inflateStateCheck(stream)) return zu;
+  let state = stream.state;
+  if (windowBits < 0) {
+    wrap = 0;
+    windowBits = -windowBits;
   } else {
-    t = (e >> 4) + 5;
-    if (e < 48) {
-      e &= 15;
+    wrap = (windowBits >> 4) + 5;
+    if (windowBits < 48) {
+      windowBits &= 15;
     }
   }
-  return e && (e < 8 || e > 15)
+  return windowBits && (windowBits < 8 || windowBits > 15)
     ? zu
-    : (state.window !== null && state.wbits !== e && (state.window = null),
-      (state.wrap = t),
-      (state.wbits = e),
-      inflateReset(i));
+    : (state.window !== null && state.wbits !== windowBits && (state.window = null),
+      (state.wrap = wrap),
+      (state.wbits = windowBits),
+      inflateReset(stream));
 }, "inflateReset2");
-var inflateInit2 = __name((i, e) => {
-  if (!i) return zu;
+var inflateInit2 = __name((stream, windowBits) => {
+  if (!stream) return zu;
   let inflateState = new InflateState();
-  i.state = inflateState;
-  inflateState.strm = i;
+  stream.state = inflateState;
+  inflateState.strm = stream;
   inflateState.window = null;
   inflateState.mode = HEAD;
-  let r = inflateReset2(i, e);
-  if (r !== pI) {
-    i.state = null;
+  let ret = inflateReset2(stream, windowBits);
+  if (ret !== pI) {
+    stream.state = null;
   }
-  return r;
+  return ret;
 }, "inflateInit2");
-var inflateInit = __name((i) => inflateInit2(i, DEF_WBITS), "inflateInit");
+var inflateInit = __name((stream) => inflateInit2(stream, DEF_WBITS), "inflateInit");
 var virgin = true;
 var lenfix;
 var distfix;
-var fixedtables = __name((i) => {
+var fixedtables = __name((state) => {
   if (virgin) {
     lenfix = new Int32Array(512);
     distfix = new Int32Array(32);
-    let e = 0;
-    for (; e < 144;) i.lens[e++] = 8;
-    for (; e < 256;) i.lens[e++] = 9;
-    for (; e < 280;) i.lens[e++] = 7;
-    for (; e < 288;) i.lens[e++] = 8;
-    for (inftrees(INFLATE_LENS, i.lens, 0, 288, lenfix, 0, i.work, { bits: 9 }), e = 0; e < 32;) i.lens[e++] = 5;
-    inftrees(INFLATE_DISTS, i.lens, 0, 32, distfix, 0, i.work, { bits: 5 });
+    let sym = 0;
+    for (; sym < 144;) state.lens[sym++] = 8;
+    for (; sym < 256;) state.lens[sym++] = 9;
+    for (; sym < 280;) state.lens[sym++] = 7;
+    for (; sym < 288;) state.lens[sym++] = 8;
+    for (inftrees(INFLATE_LENS, state.lens, 0, 288, lenfix, 0, state.work, { bits: 9 }), sym = 0; sym < 32;)
+      state.lens[sym++] = 5;
+    inftrees(INFLATE_DISTS, state.lens, 0, 32, distfix, 0, state.work, { bits: 5 });
     virgin = false;
   }
-  i.lencode = lenfix;
-  i.lenbits = 9;
-  i.distcode = distfix;
-  i.distbits = 5;
+  state.lencode = lenfix;
+  state.lenbits = 9;
+  state.distcode = distfix;
+  state.distbits = 5;
 }, "fixedtables");
-var updatewindow = __name((i, e, t, r) => {
-  let a;
-  let state = i.state;
+var updatewindow = __name((stream, source, end, copy) => {
+  let dist;
+  let state = stream.state;
   if (state.window === null) {
     state.wsize = 1 << state.wbits;
     state.wnext = 0;
     state.whave = 0;
     state.window = new Uint8Array(state.wsize);
   }
-  if (r >= state.wsize) {
-    state.window.set(e.subarray(t - state.wsize, t), 0);
+  if (copy >= state.wsize) {
+    state.window.set(source.subarray(end - state.wsize, end), 0);
     state.wnext = 0;
     state.whave = state.wsize;
   } else {
-    a = state.wsize - state.wnext;
-    if (a > r) {
-      a = r;
+    dist = state.wsize - state.wnext;
+    if (dist > copy) {
+      dist = copy;
     }
-    state.window.set(e.subarray(t - r, t - r + a), state.wnext);
-    r -= a;
-    if (r) {
-      state.window.set(e.subarray(t - r, t), 0);
-      state.wnext = r;
+    state.window.set(source.subarray(end - copy, end - copy + dist), state.wnext);
+    copy -= dist;
+    if (copy) {
+      state.window.set(source.subarray(end - copy, end), 0);
+      state.wnext = copy;
       state.whave = state.wsize;
     } else {
-      state.wnext += a;
+      state.wnext += dist;
       if (state.wnext === state.wsize) {
         state.wnext = 0;
       }
       if (state.whave < state.wsize) {
-        state.whave += a;
+        state.whave += dist;
       }
     }
   }
   return 0;
 }, "updatewindow");
-var inflateCore = __name((i, e) => {
-  let t;
-  let r;
-  let a;
-  let s;
-  let o;
-  let d;
-  let c;
-  let f;
-  let l;
-  let b;
-  let _;
-  let u;
-  let p;
-  let m;
-  let v = 0;
-  let w;
-  let I;
-  let C;
-  let W;
-  let T;
-  let k;
-  let S;
-  let V;
+var inflateCore = __name((stream, flush) => {
+  let state;
+  let input;
+  let output;
+  let nextIn;
+  let nextOut;
+  let availIn;
+  let availOut;
+  let hold;
+  let bits;
+  let inCount;
+  let outCount;
+  let copy;
+  let from;
+  let fromSource;
+  let here = 0;
+  let hereBits;
+  let hereOp;
+  let hereVal;
+  let lastBits;
+  let lastOp;
+  let lastVal;
+  let len;
+  let ret;
   let uint8Array = new Uint8Array(4);
-  let X;
-  let Y;
+  let opts;
+  let need;
   let uint8Array2 = new Uint8Array([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]);
-  if (inflateStateCheck(i) || !i.output || (!i.input && i.avail_in !== 0)) return zu;
-  t = i.state;
-  if (t.mode === TYPE) {
-    t.mode = TYPEDO;
+  if (inflateStateCheck(stream) || !stream.output || (!stream.input && stream.avail_in !== 0)) return zu;
+  state = stream.state;
+  if (state.mode === TYPE) {
+    state.mode = TYPEDO;
   }
-  o = i.next_out;
-  a = i.output;
-  c = i.avail_out;
-  s = i.next_in;
-  r = i.input;
-  d = i.avail_in;
-  f = t.hold;
-  l = t.bits;
-  b = d;
-  _ = c;
-  V = pI;
+  nextOut = stream.next_out;
+  output = stream.output;
+  availOut = stream.avail_out;
+  nextIn = stream.next_in;
+  input = stream.input;
+  availIn = stream.avail_in;
+  hold = state.hold;
+  bits = state.bits;
+  inCount = availIn;
+  outCount = availOut;
+  ret = pI;
   e: for (;;)
-    switch (t.mode) {
+    switch (state.mode) {
       case HEAD:
-        if (t.wrap === 0) {
-          t.mode = TYPEDO;
+        if (state.wrap === 0) {
+          state.mode = TYPEDO;
           break;
         }
-        for (; l < 16;) {
-          if (d === 0) break e;
-          d--;
-          f += r[s++] << l;
-          l += 8;
+        for (; bits < 16;) {
+          if (availIn === 0) break e;
+          availIn--;
+          hold += input[nextIn++] << bits;
+          bits += 8;
         }
-        if (t.wrap & 2 && f === 35615) {
-          if (t.wbits === 0) {
-            t.wbits = 15;
+        if (state.wrap & 2 && hold === 35615) {
+          if (state.wbits === 0) {
+            state.wbits = 15;
           }
-          t.check = 0;
-          uint8Array[0] = f & 255;
-          uint8Array[1] = (f >>> 8) & 255;
-          t.check = crc32_1(t.check, uint8Array, 2, 0);
-          f = 0;
-          l = 0;
-          t.mode = FLAGS;
+          state.check = 0;
+          uint8Array[0] = hold & 255;
+          uint8Array[1] = (hold >>> 8) & 255;
+          state.check = crc32_1(state.check, uint8Array, 2, 0);
+          hold = 0;
+          bits = 0;
+          state.mode = FLAGS;
           break;
         }
-        if (t.head) {
-          t.head.done = false;
+        if (state.head) {
+          state.head.done = false;
         }
-        if (!(t.wrap & 1) || (((f & 255) << 8) + (f >> 8)) % 31) {
-          i.msg = "incorrect header check";
-          t.mode = BAD;
+        if (!(state.wrap & 1) || (((hold & 255) << 8) + (hold >> 8)) % 31) {
+          stream.msg = "incorrect header check";
+          state.mode = BAD;
           break;
         }
-        if ((f & 15) !== Nct) {
-          i.msg = "unknown compression method";
-          t.mode = BAD;
+        if ((hold & 15) !== Nct) {
+          stream.msg = "unknown compression method";
+          state.mode = BAD;
           break;
         }
-        f >>>= 4;
-        l -= 4;
-        S = (f & 15) + 8;
-        if (t.wbits === 0) {
-          t.wbits = S;
+        hold >>>= 4;
+        bits -= 4;
+        len = (hold & 15) + 8;
+        if (state.wbits === 0) {
+          state.wbits = len;
         }
-        if (S > 15 || S > t.wbits) {
-          i.msg = "invalid window size";
-          t.mode = BAD;
+        if (len > 15 || len > state.wbits) {
+          stream.msg = "invalid window size";
+          state.mode = BAD;
           break;
         }
-        t.dmax = 1 << t.wbits;
-        t.flags = 0;
-        i.adler = t.check = 1;
-        t.mode = f & 512 ? DICTID : TYPE;
-        f = 0;
-        l = 0;
+        state.dmax = 1 << state.wbits;
+        state.flags = 0;
+        stream.adler = state.check = 1;
+        state.mode = hold & 512 ? DICTID : TYPE;
+        hold = 0;
+        bits = 0;
         break;
       case FLAGS:
-        for (; l < 16;) {
-          if (d === 0) break e;
-          d--;
-          f += r[s++] << l;
-          l += 8;
+        for (; bits < 16;) {
+          if (availIn === 0) break e;
+          availIn--;
+          hold += input[nextIn++] << bits;
+          bits += 8;
         }
-        t.flags = f;
-        if ((t.flags & 255) !== Nct) {
-          i.msg = "unknown compression method";
-          t.mode = BAD;
+        state.flags = hold;
+        if ((state.flags & 255) !== Nct) {
+          stream.msg = "unknown compression method";
+          state.mode = BAD;
           break;
         }
-        if (t.flags & 57344) {
-          i.msg = "unknown header flags set";
-          t.mode = BAD;
+        if (state.flags & 57344) {
+          stream.msg = "unknown header flags set";
+          state.mode = BAD;
           break;
         }
-        if (t.head) {
-          t.head.text = (f >> 8) & 1;
+        if (state.head) {
+          state.head.text = (hold >> 8) & 1;
         }
-        if (t.flags & 512 && t.wrap & 4) {
-          uint8Array[0] = f & 255;
-          uint8Array[1] = (f >>> 8) & 255;
-          t.check = crc32_1(t.check, uint8Array, 2, 0);
+        if (state.flags & 512 && state.wrap & 4) {
+          uint8Array[0] = hold & 255;
+          uint8Array[1] = (hold >>> 8) & 255;
+          state.check = crc32_1(state.check, uint8Array, 2, 0);
         }
-        f = 0;
-        l = 0;
-        t.mode = TIME;
+        hold = 0;
+        bits = 0;
+        state.mode = TIME;
       case TIME:
-        for (; l < 32;) {
-          if (d === 0) break e;
-          d--;
-          f += r[s++] << l;
-          l += 8;
+        for (; bits < 32;) {
+          if (availIn === 0) break e;
+          availIn--;
+          hold += input[nextIn++] << bits;
+          bits += 8;
         }
-        if (t.head) {
-          t.head.time = f;
+        if (state.head) {
+          state.head.time = hold;
         }
-        if (t.flags & 512 && t.wrap & 4) {
-          uint8Array[0] = f & 255;
-          uint8Array[1] = (f >>> 8) & 255;
-          uint8Array[2] = (f >>> 16) & 255;
-          uint8Array[3] = (f >>> 24) & 255;
-          t.check = crc32_1(t.check, uint8Array, 4, 0);
+        if (state.flags & 512 && state.wrap & 4) {
+          uint8Array[0] = hold & 255;
+          uint8Array[1] = (hold >>> 8) & 255;
+          uint8Array[2] = (hold >>> 16) & 255;
+          uint8Array[3] = (hold >>> 24) & 255;
+          state.check = crc32_1(state.check, uint8Array, 4, 0);
         }
-        f = 0;
-        l = 0;
-        t.mode = INFLATE_MODE_OS;
+        hold = 0;
+        bits = 0;
+        state.mode = INFLATE_MODE_OS;
       case INFLATE_MODE_OS:
-        for (; l < 16;) {
-          if (d === 0) break e;
-          d--;
-          f += r[s++] << l;
-          l += 8;
+        for (; bits < 16;) {
+          if (availIn === 0) break e;
+          availIn--;
+          hold += input[nextIn++] << bits;
+          bits += 8;
         }
-        if (t.head) {
-          t.head.xflags = f & 255;
-          t.head.os = f >> 8;
+        if (state.head) {
+          state.head.xflags = hold & 255;
+          state.head.os = hold >> 8;
         }
-        if (t.flags & 512 && t.wrap & 4) {
-          uint8Array[0] = f & 255;
-          uint8Array[1] = (f >>> 8) & 255;
-          t.check = crc32_1(t.check, uint8Array, 2, 0);
+        if (state.flags & 512 && state.wrap & 4) {
+          uint8Array[0] = hold & 255;
+          uint8Array[1] = (hold >>> 8) & 255;
+          state.check = crc32_1(state.check, uint8Array, 2, 0);
         }
-        f = 0;
-        l = 0;
-        t.mode = EXLEN;
+        hold = 0;
+        bits = 0;
+        state.mode = EXLEN;
       case EXLEN:
-        if (t.flags & 1024) {
-          for (; l < 16;) {
-            if (d === 0) break e;
-            d--;
-            f += r[s++] << l;
-            l += 8;
+        if (state.flags & 1024) {
+          for (; bits < 16;) {
+            if (availIn === 0) break e;
+            availIn--;
+            hold += input[nextIn++] << bits;
+            bits += 8;
           }
-          t.length = f;
-          if (t.head) {
-            t.head.extra_len = f;
+          state.length = hold;
+          if (state.head) {
+            state.head.extra_len = hold;
           }
-          if (t.flags & 512 && t.wrap & 4) {
-            uint8Array[0] = f & 255;
-            uint8Array[1] = (f >>> 8) & 255;
-            t.check = crc32_1(t.check, uint8Array, 2, 0);
+          if (state.flags & 512 && state.wrap & 4) {
+            uint8Array[0] = hold & 255;
+            uint8Array[1] = (hold >>> 8) & 255;
+            state.check = crc32_1(state.check, uint8Array, 2, 0);
           }
-          f = 0;
-          l = 0;
-        } else if (t.head) {
-          t.head.extra = null;
+          hold = 0;
+          bits = 0;
+        } else if (state.head) {
+          state.head.extra = null;
         }
-        t.mode = EXTRA;
+        state.mode = EXTRA;
       case EXTRA:
         if (
-          t.flags & 1024 &&
-          ((u = t.length),
-          u > d && (u = d),
-          u &&
-            (t.head &&
-              ((S = t.head.extra_len - t.length),
-              t.head.extra || (t.head.extra = new Uint8Array(t.head.extra_len)),
-              t.head.extra.set(r.subarray(s, s + u), S)),
-            t.flags & 512 && t.wrap & 4 && (t.check = crc32_1(t.check, r, u, s)),
-            (d -= u),
-            (s += u),
-            (t.length -= u)),
-          t.length)
+          state.flags & 1024 &&
+          ((copy = state.length),
+          copy > availIn && (copy = availIn),
+          copy &&
+            (state.head &&
+              ((len = state.head.extra_len - state.length),
+              state.head.extra || (state.head.extra = new Uint8Array(state.head.extra_len)),
+              state.head.extra.set(input.subarray(nextIn, nextIn + copy), len)),
+            state.flags & 512 && state.wrap & 4 && (state.check = crc32_1(state.check, input, copy, nextIn)),
+            (availIn -= copy),
+            (nextIn += copy),
+            (state.length -= copy)),
+          state.length)
         )
           break e;
-        t.length = 0;
-        t.mode = NAME;
+        state.length = 0;
+        state.mode = NAME;
       case NAME:
-        if (t.flags & 2048) {
-          if (d === 0) break e;
-          u = 0;
+        if (state.flags & 2048) {
+          if (availIn === 0) break e;
+          copy = 0;
           do {
-            S = r[s + u++];
-            if (t.head && S && t.length < 65536) {
-              t.head.name += String.fromCharCode(S);
+            len = input[nextIn + copy++];
+            if (state.head && len && state.length < 65536) {
+              state.head.name += String.fromCharCode(len);
             }
-          } while (S && u < d);
-          if (t.flags & 512 && t.wrap & 4) {
-            t.check = crc32_1(t.check, r, u, s);
+          } while (len && copy < availIn);
+          if (state.flags & 512 && state.wrap & 4) {
+            state.check = crc32_1(state.check, input, copy, nextIn);
           }
-          d -= u;
-          s += u;
-          if (S) break e;
-        } else if (t.head) {
-          t.head.name = null;
+          availIn -= copy;
+          nextIn += copy;
+          if (len) break e;
+        } else if (state.head) {
+          state.head.name = null;
         }
-        t.length = 0;
-        t.mode = COMMENT;
+        state.length = 0;
+        state.mode = COMMENT;
       case COMMENT:
-        if (t.flags & 4096) {
-          if (d === 0) break e;
-          u = 0;
+        if (state.flags & 4096) {
+          if (availIn === 0) break e;
+          copy = 0;
           do {
-            S = r[s + u++];
-            if (t.head && S && t.length < 65536) {
-              t.head.comment += String.fromCharCode(S);
+            len = input[nextIn + copy++];
+            if (state.head && len && state.length < 65536) {
+              state.head.comment += String.fromCharCode(len);
             }
-          } while (S && u < d);
-          if (t.flags & 512 && t.wrap & 4) {
-            t.check = crc32_1(t.check, r, u, s);
+          } while (len && copy < availIn);
+          if (state.flags & 512 && state.wrap & 4) {
+            state.check = crc32_1(state.check, input, copy, nextIn);
           }
-          d -= u;
-          s += u;
-          if (S) break e;
-        } else if (t.head) {
-          t.head.comment = null;
+          availIn -= copy;
+          nextIn += copy;
+          if (len) break e;
+        } else if (state.head) {
+          state.head.comment = null;
         }
-        t.mode = HCRC;
+        state.mode = HCRC;
       case HCRC:
-        if (t.flags & 512) {
-          for (; l < 16;) {
-            if (d === 0) break e;
-            d--;
-            f += r[s++] << l;
-            l += 8;
+        if (state.flags & 512) {
+          for (; bits < 16;) {
+            if (availIn === 0) break e;
+            availIn--;
+            hold += input[nextIn++] << bits;
+            bits += 8;
           }
-          if (t.wrap & 4 && f !== (t.check & 65535)) {
-            i.msg = "header crc mismatch";
-            t.mode = BAD;
+          if (state.wrap & 4 && hold !== (state.check & 65535)) {
+            stream.msg = "header crc mismatch";
+            state.mode = BAD;
             break;
           }
-          f = 0;
-          l = 0;
+          hold = 0;
+          bits = 0;
         }
-        if (t.head) {
-          t.head.hcrc = (t.flags >> 9) & 1;
-          t.head.done = true;
+        if (state.head) {
+          state.head.hcrc = (state.flags >> 9) & 1;
+          state.head.done = true;
         }
-        i.adler = t.check = 0;
-        t.mode = TYPE;
+        stream.adler = state.check = 0;
+        state.mode = TYPE;
         break;
       case DICTID:
-        for (; l < 32;) {
-          if (d === 0) break e;
-          d--;
-          f += r[s++] << l;
-          l += 8;
+        for (; bits < 32;) {
+          if (availIn === 0) break e;
+          availIn--;
+          hold += input[nextIn++] << bits;
+          bits += 8;
         }
-        i.adler = t.check = zswap32(f);
-        f = 0;
-        l = 0;
-        t.mode = DICT;
+        stream.adler = state.check = zswap32(hold);
+        hold = 0;
+        bits = 0;
+        state.mode = DICT;
       case DICT:
-        if (t.havedict === 0) {
-          i.next_out = o;
-          i.avail_out = c;
-          i.next_in = s;
-          i.avail_in = d;
-          t.hold = f;
-          t.bits = l;
+        if (state.havedict === 0) {
+          stream.next_out = nextOut;
+          stream.avail_out = availOut;
+          stream.next_in = nextIn;
+          stream.avail_in = availIn;
+          state.hold = hold;
+          state.bits = bits;
           return Rgt;
         }
-        i.adler = t.check = 1;
-        t.mode = TYPE;
+        stream.adler = state.check = 1;
+        state.mode = TYPE;
       case TYPE:
-        if (e === Agt || e === jce) break e;
+        if (flush === Agt || flush === jce) break e;
       case TYPEDO:
-        if (t.last) {
-          f >>>= l & 7;
-          l -= l & 7;
-          t.mode = ___Ve;
+        if (state.last) {
+          hold >>>= bits & 7;
+          bits -= bits & 7;
+          state.mode = ___Ve;
           break;
         }
-        for (; l < 3;) {
-          if (d === 0) break e;
-          d--;
-          f += r[s++] << l;
-          l += 8;
+        for (; bits < 3;) {
+          if (availIn === 0) break e;
+          availIn--;
+          hold += input[nextIn++] << bits;
+          bits += 8;
         }
-        switch (((t.last = f & 1), (f >>>= 1), (l -= 1), f & 3)) {
+        switch (((state.last = hold & 1), (hold >>>= 1), (bits -= 1), hold & 3)) {
           case 0:
-            t.mode = STORED;
+            state.mode = STORED;
             break;
           case 1:
-            fixedtables(t);
-            t.mode = LEN_;
-            if (e === jce) {
-              f >>>= 2;
-              l -= 2;
+            fixedtables(state);
+            state.mode = LEN_;
+            if (flush === jce) {
+              hold >>>= 2;
+              bits -= 2;
               break e;
             }
             break;
           case 2:
-            t.mode = TABLE;
+            state.mode = TABLE;
             break;
           case 3:
-            i.msg = "invalid block type";
-            t.mode = BAD;
+            stream.msg = "invalid block type";
+            state.mode = BAD;
         }
-        f >>>= 2;
-        l -= 2;
+        hold >>>= 2;
+        bits -= 2;
         break;
       case STORED:
-        for (f >>>= l & 7, l -= l & 7; l < 32;) {
-          if (d === 0) break e;
-          d--;
-          f += r[s++] << l;
-          l += 8;
+        for (hold >>>= bits & 7, bits -= bits & 7; bits < 32;) {
+          if (availIn === 0) break e;
+          availIn--;
+          hold += input[nextIn++] << bits;
+          bits += 8;
         }
-        if ((f & 65535) !== ((f >>> 16) ^ 65535)) {
-          i.msg = "invalid stored block lengths";
-          t.mode = BAD;
+        if ((hold & 65535) !== ((hold >>> 16) ^ 65535)) {
+          stream.msg = "invalid stored block lengths";
+          state.mode = BAD;
           break;
         }
-        t.length = f & 65535;
-        f = 0;
-        l = 0;
-        t.mode = COPY_;
-        if (e === jce) break e;
+        state.length = hold & 65535;
+        hold = 0;
+        bits = 0;
+        state.mode = COPY_;
+        if (flush === jce) break e;
       case COPY_:
-        t.mode = COPY;
+        state.mode = COPY;
       case COPY:
-        u = t.length;
-        if (u) {
-          if (u > d) {
-            u = d;
+        copy = state.length;
+        if (copy) {
+          if (copy > availIn) {
+            copy = availIn;
           }
-          if (u > c) {
-            u = c;
+          if (copy > availOut) {
+            copy = availOut;
           }
-          if (u === 0) break e;
-          a.set(r.subarray(s, s + u), o);
-          d -= u;
-          s += u;
-          c -= u;
-          o += u;
-          t.length -= u;
+          if (copy === 0) break e;
+          output.set(input.subarray(nextIn, nextIn + copy), nextOut);
+          availIn -= copy;
+          nextIn += copy;
+          availOut -= copy;
+          nextOut += copy;
+          state.length -= copy;
           break;
         }
-        t.mode = TYPE;
+        state.mode = TYPE;
         break;
       case TABLE:
-        for (; l < 14;) {
-          if (d === 0) break e;
-          d--;
-          f += r[s++] << l;
-          l += 8;
+        for (; bits < 14;) {
+          if (availIn === 0) break e;
+          availIn--;
+          hold += input[nextIn++] << bits;
+          bits += 8;
         }
-        t.nlen = (f & 31) + 257;
-        f >>>= 5;
-        l -= 5;
-        t.ndist = (f & 31) + 1;
-        f >>>= 5;
-        l -= 5;
-        t.ncode = (f & 15) + 4;
-        f >>>= 4;
-        l -= 4;
-        if (t.nlen > 286 || t.ndist > 30) {
-          i.msg = "too many length or distance symbols";
-          t.mode = BAD;
+        state.nlen = (hold & 31) + 257;
+        hold >>>= 5;
+        bits -= 5;
+        state.ndist = (hold & 31) + 1;
+        hold >>>= 5;
+        bits -= 5;
+        state.ncode = (hold & 15) + 4;
+        hold >>>= 4;
+        bits -= 4;
+        if (state.nlen > 286 || state.ndist > 30) {
+          stream.msg = "too many length or distance symbols";
+          state.mode = BAD;
           break;
         }
-        t.have = 0;
-        t.mode = LENLENS;
+        state.have = 0;
+        state.mode = LENLENS;
       case LENLENS:
-        for (; t.have < t.ncode;) {
-          for (; l < 3;) {
-            if (d === 0) break e;
-            d--;
-            f += r[s++] << l;
-            l += 8;
+        for (; state.have < state.ncode;) {
+          for (; bits < 3;) {
+            if (availIn === 0) break e;
+            availIn--;
+            hold += input[nextIn++] << bits;
+            bits += 8;
           }
-          t.lens[uint8Array2[t.have++]] = f & 7;
-          f >>>= 3;
-          l -= 3;
+          state.lens[uint8Array2[state.have++]] = hold & 7;
+          hold >>>= 3;
+          bits -= 3;
         }
-        for (; t.have < 19;) t.lens[uint8Array2[t.have++]] = 0;
-        t.lencode = t.lendyn;
-        t.lenbits = 7;
-        X = { bits: t.lenbits };
-        V = inftrees(INFLATE_CODES, t.lens, 0, 19, t.lencode, 0, t.work, X);
-        t.lenbits = X.bits;
-        if (V) {
-          i.msg = "invalid code lengths set";
-          t.mode = BAD;
+        for (; state.have < 19;) state.lens[uint8Array2[state.have++]] = 0;
+        state.lencode = state.lendyn;
+        state.lenbits = 7;
+        opts = { bits: state.lenbits };
+        ret = inftrees(INFLATE_CODES, state.lens, 0, 19, state.lencode, 0, state.work, opts);
+        state.lenbits = opts.bits;
+        if (ret) {
+          stream.msg = "invalid code lengths set";
+          state.mode = BAD;
           break;
         }
-        t.have = 0;
-        t.mode = CODELENS;
+        state.have = 0;
+        state.mode = CODELENS;
       case CODELENS:
-        for (; t.have < t.nlen + t.ndist;) {
+        for (; state.have < state.nlen + state.ndist;) {
           for (
             ;
-            (v = t.lencode[f & ((1 << t.lenbits) - 1)]),
-              (w = v >>> 24),
-              (I = (v >>> 16) & 255),
-              (C = v & 65535),
-              !(w <= l);
+            (here = state.lencode[hold & ((1 << state.lenbits) - 1)]),
+              (hereBits = here >>> 24),
+              (hereOp = (here >>> 16) & 255),
+              (hereVal = here & 65535),
+              !(hereBits <= bits);
           ) {
-            if (d === 0) break e;
-            d--;
-            f += r[s++] << l;
-            l += 8;
+            if (availIn === 0) break e;
+            availIn--;
+            hold += input[nextIn++] << bits;
+            bits += 8;
           }
-          if (C < 16) {
-            f >>>= w;
-            l -= w;
-            t.lens[t.have++] = C;
+          if (hereVal < 16) {
+            hold >>>= hereBits;
+            bits -= hereBits;
+            state.lens[state.have++] = hereVal;
           } else {
-            if (C === 16) {
-              for (Y = w + 2; l < Y;) {
-                if (d === 0) break e;
-                d--;
-                f += r[s++] << l;
-                l += 8;
+            if (hereVal === 16) {
+              for (need = hereBits + 2; bits < need;) {
+                if (availIn === 0) break e;
+                availIn--;
+                hold += input[nextIn++] << bits;
+                bits += 8;
               }
-              f >>>= w;
-              l -= w;
-              if (t.have === 0) {
-                i.msg = "invalid bit length repeat";
-                t.mode = BAD;
+              hold >>>= hereBits;
+              bits -= hereBits;
+              if (state.have === 0) {
+                stream.msg = "invalid bit length repeat";
+                state.mode = BAD;
                 break;
               }
-              S = t.lens[t.have - 1];
-              u = 3 + (f & 3);
-              f >>>= 2;
-              l -= 2;
-            } else if (C === 17) {
-              for (Y = w + 3; l < Y;) {
-                if (d === 0) break e;
-                d--;
-                f += r[s++] << l;
-                l += 8;
+              len = state.lens[state.have - 1];
+              copy = 3 + (hold & 3);
+              hold >>>= 2;
+              bits -= 2;
+            } else if (hereVal === 17) {
+              for (need = hereBits + 3; bits < need;) {
+                if (availIn === 0) break e;
+                availIn--;
+                hold += input[nextIn++] << bits;
+                bits += 8;
               }
-              f >>>= w;
-              l -= w;
-              S = 0;
-              u = 3 + (f & 7);
-              f >>>= 3;
-              l -= 3;
+              hold >>>= hereBits;
+              bits -= hereBits;
+              len = 0;
+              copy = 3 + (hold & 7);
+              hold >>>= 3;
+              bits -= 3;
             } else {
-              for (Y = w + 7; l < Y;) {
-                if (d === 0) break e;
-                d--;
-                f += r[s++] << l;
-                l += 8;
+              for (need = hereBits + 7; bits < need;) {
+                if (availIn === 0) break e;
+                availIn--;
+                hold += input[nextIn++] << bits;
+                bits += 8;
               }
-              f >>>= w;
-              l -= w;
-              S = 0;
-              u = 11 + (f & 127);
-              f >>>= 7;
-              l -= 7;
+              hold >>>= hereBits;
+              bits -= hereBits;
+              len = 0;
+              copy = 11 + (hold & 127);
+              hold >>>= 7;
+              bits -= 7;
             }
-            if (t.have + u > t.nlen + t.ndist) {
-              i.msg = "invalid bit length repeat";
-              t.mode = BAD;
+            if (state.have + copy > state.nlen + state.ndist) {
+              stream.msg = "invalid bit length repeat";
+              state.mode = BAD;
               break;
             }
-            for (; u--;) t.lens[t.have++] = S;
+            for (; copy--;) state.lens[state.have++] = len;
           }
         }
-        if (t.mode === BAD) break;
-        if (t.lens[256] === 0) {
-          i.msg = "invalid code -- missing end-of-block";
-          t.mode = BAD;
+        if (state.mode === BAD) break;
+        if (state.lens[256] === 0) {
+          stream.msg = "invalid code -- missing end-of-block";
+          state.mode = BAD;
           break;
         }
-        t.lenbits = 9;
-        X = { bits: t.lenbits };
-        V = inftrees(INFLATE_LENS, t.lens, 0, t.nlen, t.lencode, 0, t.work, X);
-        t.lenbits = X.bits;
-        if (V) {
-          i.msg = "invalid literal/lengths set";
-          t.mode = BAD;
+        state.lenbits = 9;
+        opts = { bits: state.lenbits };
+        ret = inftrees(INFLATE_LENS, state.lens, 0, state.nlen, state.lencode, 0, state.work, opts);
+        state.lenbits = opts.bits;
+        if (ret) {
+          stream.msg = "invalid literal/lengths set";
+          state.mode = BAD;
           break;
         }
-        t.distbits = 6;
-        t.distcode = t.distdyn;
-        X = { bits: t.distbits };
-        V = inftrees(INFLATE_DISTS, t.lens, t.nlen, t.ndist, t.distcode, 0, t.work, X);
-        t.distbits = X.bits;
-        if (V) {
-          i.msg = "invalid distances set";
-          t.mode = BAD;
+        state.distbits = 6;
+        state.distcode = state.distdyn;
+        opts = { bits: state.distbits };
+        ret = inftrees(INFLATE_DISTS, state.lens, state.nlen, state.ndist, state.distcode, 0, state.work, opts);
+        state.distbits = opts.bits;
+        if (ret) {
+          stream.msg = "invalid distances set";
+          state.mode = BAD;
           break;
         }
-        t.mode = LEN_;
-        if (e === jce) break e;
+        state.mode = LEN_;
+        if (flush === jce) break e;
       case LEN_:
-        t.mode = LEN;
+        state.mode = LEN;
       case LEN:
-        if (d >= 6 && c >= 258) {
-          i.next_out = o;
-          i.avail_out = c;
-          i.next_in = s;
-          i.avail_in = d;
-          t.hold = f;
-          t.bits = l;
-          inflateFast(i, _);
-          o = i.next_out;
-          a = i.output;
-          c = i.avail_out;
-          s = i.next_in;
-          r = i.input;
-          d = i.avail_in;
-          f = t.hold;
-          l = t.bits;
-          if (t.mode === TYPE) {
-            t.back = -1;
+        if (availIn >= 6 && availOut >= 258) {
+          stream.next_out = nextOut;
+          stream.avail_out = availOut;
+          stream.next_in = nextIn;
+          stream.avail_in = availIn;
+          state.hold = hold;
+          state.bits = bits;
+          inflateFast(stream, outCount);
+          nextOut = stream.next_out;
+          output = stream.output;
+          availOut = stream.avail_out;
+          nextIn = stream.next_in;
+          input = stream.input;
+          availIn = stream.avail_in;
+          hold = state.hold;
+          bits = state.bits;
+          if (state.mode === TYPE) {
+            state.back = -1;
           }
           break;
         }
         for (
-          t.back = 0;
-          (v = t.lencode[f & ((1 << t.lenbits) - 1)]),
-            (w = v >>> 24),
-            (I = (v >>> 16) & 255),
-            (C = v & 65535),
-            !(w <= l);
+          state.back = 0;
+          (here = state.lencode[hold & ((1 << state.lenbits) - 1)]),
+            (hereBits = here >>> 24),
+            (hereOp = (here >>> 16) & 255),
+            (hereVal = here & 65535),
+            !(hereBits <= bits);
         ) {
-          if (d === 0) break e;
-          d--;
-          f += r[s++] << l;
-          l += 8;
+          if (availIn === 0) break e;
+          availIn--;
+          hold += input[nextIn++] << bits;
+          bits += 8;
         }
-        if (I && (I & 240) === 0) {
+        if (hereOp && (hereOp & 240) === 0) {
           for (
-            W = w, T = I, k = C;
-            (v = t.lencode[k + ((f & ((1 << (W + T)) - 1)) >> W)]),
-              (w = v >>> 24),
-              (I = (v >>> 16) & 255),
-              (C = v & 65535),
-              !(W + w <= l);
+            lastBits = hereBits, lastOp = hereOp, lastVal = hereVal;
+            (here = state.lencode[lastVal + ((hold & ((1 << (lastBits + lastOp)) - 1)) >> lastBits)]),
+              (hereBits = here >>> 24),
+              (hereOp = (here >>> 16) & 255),
+              (hereVal = here & 65535),
+              !(lastBits + hereBits <= bits);
           ) {
-            if (d === 0) break e;
-            d--;
-            f += r[s++] << l;
-            l += 8;
+            if (availIn === 0) break e;
+            availIn--;
+            hold += input[nextIn++] << bits;
+            bits += 8;
           }
-          f >>>= W;
-          l -= W;
-          t.back += W;
+          hold >>>= lastBits;
+          bits -= lastBits;
+          state.back += lastBits;
         }
-        f >>>= w;
-        l -= w;
-        t.back += w;
-        t.length = C;
-        if (I === 0) {
-          t.mode = LIT;
+        hold >>>= hereBits;
+        bits -= hereBits;
+        state.back += hereBits;
+        state.length = hereVal;
+        if (hereOp === 0) {
+          state.mode = LIT;
           break;
         }
-        if (I & 32) {
-          t.back = -1;
-          t.mode = TYPE;
+        if (hereOp & 32) {
+          state.back = -1;
+          state.mode = TYPE;
           break;
         }
-        if (I & 64) {
-          i.msg = "invalid literal/length code";
-          t.mode = BAD;
+        if (hereOp & 64) {
+          stream.msg = "invalid literal/length code";
+          state.mode = BAD;
           break;
         }
-        t.extra = I & 15;
-        t.mode = LENEXT;
+        state.extra = hereOp & 15;
+        state.mode = LENEXT;
       case LENEXT:
-        if (t.extra) {
-          for (Y = t.extra; l < Y;) {
-            if (d === 0) break e;
-            d--;
-            f += r[s++] << l;
-            l += 8;
+        if (state.extra) {
+          for (need = state.extra; bits < need;) {
+            if (availIn === 0) break e;
+            availIn--;
+            hold += input[nextIn++] << bits;
+            bits += 8;
           }
-          t.length += f & ((1 << t.extra) - 1);
-          f >>>= t.extra;
-          l -= t.extra;
-          t.back += t.extra;
+          state.length += hold & ((1 << state.extra) - 1);
+          hold >>>= state.extra;
+          bits -= state.extra;
+          state.back += state.extra;
         }
-        t.was = t.length;
-        t.mode = ___ir;
+        state.was = state.length;
+        state.mode = ___ir;
       case ___ir:
         for (
           ;
-          (v = t.distcode[f & ((1 << t.distbits) - 1)]),
-            (w = v >>> 24),
-            (I = (v >>> 16) & 255),
-            (C = v & 65535),
-            !(w <= l);
+          (here = state.distcode[hold & ((1 << state.distbits) - 1)]),
+            (hereBits = here >>> 24),
+            (hereOp = (here >>> 16) & 255),
+            (hereVal = here & 65535),
+            !(hereBits <= bits);
         ) {
-          if (d === 0) break e;
-          d--;
-          f += r[s++] << l;
-          l += 8;
+          if (availIn === 0) break e;
+          availIn--;
+          hold += input[nextIn++] << bits;
+          bits += 8;
         }
-        if ((I & 240) === 0) {
+        if ((hereOp & 240) === 0) {
           for (
-            W = w, T = I, k = C;
-            (v = t.distcode[k + ((f & ((1 << (W + T)) - 1)) >> W)]),
-              (w = v >>> 24),
-              (I = (v >>> 16) & 255),
-              (C = v & 65535),
-              !(W + w <= l);
+            lastBits = hereBits, lastOp = hereOp, lastVal = hereVal;
+            (here = state.distcode[lastVal + ((hold & ((1 << (lastBits + lastOp)) - 1)) >> lastBits)]),
+              (hereBits = here >>> 24),
+              (hereOp = (here >>> 16) & 255),
+              (hereVal = here & 65535),
+              !(lastBits + hereBits <= bits);
           ) {
-            if (d === 0) break e;
-            d--;
-            f += r[s++] << l;
-            l += 8;
+            if (availIn === 0) break e;
+            availIn--;
+            hold += input[nextIn++] << bits;
+            bits += 8;
           }
-          f >>>= W;
-          l -= W;
-          t.back += W;
+          hold >>>= lastBits;
+          bits -= lastBits;
+          state.back += lastBits;
         }
-        f >>>= w;
-        l -= w;
-        t.back += w;
-        if (I & 64) {
-          i.msg = "invalid distance code";
-          t.mode = BAD;
+        hold >>>= hereBits;
+        bits -= hereBits;
+        state.back += hereBits;
+        if (hereOp & 64) {
+          stream.msg = "invalid distance code";
+          state.mode = BAD;
           break;
         }
-        t.offset = C;
-        t.extra = I & 15;
-        t.mode = DISTEXT;
+        state.offset = hereVal;
+        state.extra = hereOp & 15;
+        state.mode = DISTEXT;
       case DISTEXT:
-        if (t.extra) {
-          for (Y = t.extra; l < Y;) {
-            if (d === 0) break e;
-            d--;
-            f += r[s++] << l;
-            l += 8;
+        if (state.extra) {
+          for (need = state.extra; bits < need;) {
+            if (availIn === 0) break e;
+            availIn--;
+            hold += input[nextIn++] << bits;
+            bits += 8;
           }
-          t.offset += f & ((1 << t.extra) - 1);
-          f >>>= t.extra;
-          l -= t.extra;
-          t.back += t.extra;
+          state.offset += hold & ((1 << state.extra) - 1);
+          hold >>>= state.extra;
+          bits -= state.extra;
+          state.back += state.extra;
         }
-        if (t.offset > t.dmax) {
-          i.msg = "invalid distance too far back";
-          t.mode = BAD;
+        if (state.offset > state.dmax) {
+          stream.msg = "invalid distance too far back";
+          state.mode = BAD;
           break;
         }
-        t.mode = MATCH;
+        state.mode = MATCH;
       case MATCH:
-        if (c === 0) break e;
-        u = _ - c;
-        if (t.offset > u) {
-          u = t.offset - u;
-          if (u > t.whave && t.sane) {
-            i.msg = "invalid distance too far back";
-            t.mode = BAD;
+        if (availOut === 0) break e;
+        copy = outCount - availOut;
+        if (state.offset > copy) {
+          copy = state.offset - copy;
+          if (copy > state.whave && state.sane) {
+            stream.msg = "invalid distance too far back";
+            state.mode = BAD;
             break;
           }
-          if (u > t.wnext) {
-            u -= t.wnext;
-            p = t.wsize - u;
+          if (copy > state.wnext) {
+            copy -= state.wnext;
+            from = state.wsize - copy;
           } else {
-            p = t.wnext - u;
+            from = state.wnext - copy;
           }
-          if (u > t.length) {
-            u = t.length;
+          if (copy > state.length) {
+            copy = state.length;
           }
-          m = t.window;
+          fromSource = state.window;
         } else {
-          m = a;
-          p = o - t.offset;
-          u = t.length;
+          fromSource = output;
+          from = nextOut - state.offset;
+          copy = state.length;
         }
-        if (u > c) {
-          u = c;
+        if (copy > availOut) {
+          copy = availOut;
         }
-        c -= u;
-        t.length -= u;
-        do a[o++] = m[p++];
-        while (--u);
-        if (t.length === 0) {
-          t.mode = LEN;
+        availOut -= copy;
+        state.length -= copy;
+        do output[nextOut++] = fromSource[from++];
+        while (--copy);
+        if (state.length === 0) {
+          state.mode = LEN;
         }
         break;
       case LIT:
-        if (c === 0) break e;
-        a[o++] = t.length;
-        c--;
-        t.mode = LEN;
+        if (availOut === 0) break e;
+        output[nextOut++] = state.length;
+        availOut--;
+        state.mode = LEN;
         break;
       case ___Ve:
-        if (t.wrap) {
-          for (; l < 32;) {
-            if (d === 0) break e;
-            d--;
-            f |= r[s++] << l;
-            l += 8;
+        if (state.wrap) {
+          for (; bits < 32;) {
+            if (availIn === 0) break e;
+            availIn--;
+            hold |= input[nextIn++] << bits;
+            bits += 8;
           }
-          _ -= c;
-          i.total_out += _;
-          t.total += _;
-          if (t.wrap & 4 && _) {
-            i.adler = t.check = t.flags ? crc32_1(t.check, a, _, o - _) : adler32_1(t.check, a, _, o - _);
+          outCount -= availOut;
+          stream.total_out += outCount;
+          state.total += outCount;
+          if (state.wrap & 4 && outCount) {
+            stream.adler = state.check = state.flags
+              ? crc32_1(state.check, output, outCount, nextOut - outCount)
+              : adler32_1(state.check, output, outCount, nextOut - outCount);
           }
-          _ = c;
-          if (t.wrap & 4 && (t.flags ? f : zswap32(f)) !== t.check) {
-            i.msg = "incorrect data check";
-            t.mode = BAD;
+          outCount = availOut;
+          if (state.wrap & 4 && (state.flags ? hold : zswap32(hold)) !== state.check) {
+            stream.msg = "incorrect data check";
+            state.mode = BAD;
             break;
           }
-          f = 0;
-          l = 0;
+          hold = 0;
+          bits = 0;
         }
-        t.mode = LENGTH;
+        state.mode = LENGTH;
       case LENGTH:
-        if (t.wrap && t.flags) {
-          for (; l < 32;) {
-            if (d === 0) break e;
-            d--;
-            f += r[s++] << l;
-            l += 8;
+        if (state.wrap && state.flags) {
+          for (; bits < 32;) {
+            if (availIn === 0) break e;
+            availIn--;
+            hold += input[nextIn++] << bits;
+            bits += 8;
           }
-          if (t.wrap & 4 && f !== (t.total & 4294967295)) {
-            i.msg = "incorrect length check";
-            t.mode = BAD;
+          if (state.wrap & 4 && hold !== (state.total & 4294967295)) {
+            stream.msg = "incorrect length check";
+            state.mode = BAD;
             break;
           }
-          f = 0;
-          l = 0;
+          hold = 0;
+          bits = 0;
         }
-        t.mode = DONE;
+        state.mode = DONE;
       case DONE:
-        V = Tgt;
+        ret = Tgt;
         break e;
       case BAD:
-        V = Sft;
+        ret = Sft;
         break e;
       case MEM:
         return Pft;
@@ -894,54 +897,60 @@ var inflateCore = __name((i, e) => {
       default:
         return zu;
     }
-  i.next_out = o;
-  i.avail_out = c;
-  i.next_in = s;
-  i.avail_in = d;
-  t.hold = f;
-  t.bits = l;
-  if (t.wsize || (_ !== i.avail_out && t.mode < BAD && (t.mode < ___Ve || e !== Dct))) {
-    updatewindow(i, i.output, i.next_out, _ - i.avail_out);
+  stream.next_out = nextOut;
+  stream.avail_out = availOut;
+  stream.next_in = nextIn;
+  stream.avail_in = availIn;
+  state.hold = hold;
+  state.bits = bits;
+  if (state.wsize || (outCount !== stream.avail_out && state.mode < BAD && (state.mode < ___Ve || flush !== Dct))) {
+    updatewindow(stream, stream.output, stream.next_out, outCount - stream.avail_out);
   }
-  b -= i.avail_in;
-  _ -= i.avail_out;
-  i.total_in += b;
-  i.total_out += _;
-  t.total += _;
-  if (t.wrap & 4 && _) {
-    i.adler = t.check = t.flags ? crc32_1(t.check, a, _, i.next_out - _) : adler32_1(t.check, a, _, i.next_out - _);
+  inCount -= stream.avail_in;
+  outCount -= stream.avail_out;
+  stream.total_in += inCount;
+  stream.total_out += outCount;
+  state.total += outCount;
+  if (state.wrap & 4 && outCount) {
+    stream.adler = state.check = state.flags
+      ? crc32_1(state.check, output, outCount, stream.next_out - outCount)
+      : adler32_1(state.check, output, outCount, stream.next_out - outCount);
   }
-  i.data_type =
-    t.bits + (t.last ? 64 : 0) + (t.mode === TYPE ? 128 : 0) + (t.mode === LEN_ || t.mode === COPY_ ? 256 : 0);
-  if (((b === 0 && _ === 0) || e === Dct) && V === pI) {
-    V = kgt;
+  stream.data_type =
+    state.bits +
+    (state.last ? 64 : 0) +
+    (state.mode === TYPE ? 128 : 0) +
+    (state.mode === LEN_ || state.mode === COPY_ ? 256 : 0);
+  if (((inCount === 0 && outCount === 0) || flush === Dct) && ret === pI) {
+    ret = kgt;
   }
-  return V;
+  return ret;
 }, "inflate$2");
-var inflateEnd = __name((i) => {
-  if (inflateStateCheck(i)) return zu;
-  let state = i.state;
+var inflateEnd = __name((stream) => {
+  if (inflateStateCheck(stream)) return zu;
+  let state = stream.state;
   if (state.window) {
     state.window = null;
   }
-  i.state = null;
+  stream.state = null;
   return pI;
 }, "inflateEnd");
-var inflateGetHeader = __name((i, e) => {
-  if (inflateStateCheck(i)) return zu;
-  let state = i.state;
-  return (state.wrap & 2) === 0 ? zu : ((state.head = e), (e.done = false), pI);
+var inflateGetHeader = __name((stream, head) => {
+  if (inflateStateCheck(stream)) return zu;
+  let state = stream.state;
+  return (state.wrap & 2) === 0 ? zu : ((state.head = head), (head.done = false), pI);
 }, "inflateGetHeader");
-var inflateSetDictionary = __name((i, e) => {
-  let length = e.length;
-  let r;
-  let a;
-  let s;
-  return inflateStateCheck(i) || ((r = i.state), r.wrap !== 0 && r.mode !== DICT)
+var inflateSetDictionary = __name((stream, dictionary) => {
+  let length = dictionary.length;
+  let state;
+  let dictid;
+  let ret;
+  return inflateStateCheck(stream) || ((state = stream.state), state.wrap !== 0 && state.mode !== DICT)
     ? zu
-    : r.mode === DICT && ((a = 1), (a = adler32_1(a, e, length, 0)), a !== r.check)
+    : state.mode === DICT && ((dictid = 1), (dictid = adler32_1(dictid, dictionary, length, 0)), dictid !== state.check)
       ? Sft
-      : ((s = updatewindow(i, e, length, length)), s ? ((r.mode = MEM), Pft) : ((r.havedict = 1), pI));
+      : ((ret = updatewindow(stream, dictionary, length, length)),
+        ret ? ((state.mode = MEM), Pft) : ((state.havedict = 1), pI));
 }, "inflateSetDictionary");
 var inflateReset_1 = inflateReset;
 var inflateReset2_1 = inflateReset2;

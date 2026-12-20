@@ -9,9 +9,9 @@ var WiredFurniContextMenuMessageParser = class {
     this.menu = null;
     return true;
   }
-  parse(e) {
-    this.id = e.readInteger();
-    this.menu = WiredContextMenuParser._r1dc2661cafc9e2(e);
+  parse(wrapper) {
+    this.id = wrapper.readInteger();
+    this.menu = WiredContextMenuParser._r1dc2661cafc9e2(wrapper);
     return true;
   }
 };

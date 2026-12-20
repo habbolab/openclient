@@ -15,11 +15,11 @@ var HabboAlertDialogManager = class HabboAlertDialogManager {
     this._localization = null;
     this._habboHelp = null;
   }
-  showModeratorCaution(e, t = "") {
-    this.showModerationMessage(e, t);
+  showModeratorCaution(message, linkUrl = "") {
+    this.showModerationMessage(message, linkUrl);
   }
-  showModeratorMessage(e, t = "") {
-    this.showModerationMessage(e, t, false);
+  showModeratorMessage(message, linkUrl = "") {
+    this.showModerationMessage(message, linkUrl, false);
   }
   handleUserBannedMessage(event) {
     this.showModerationMessage(event, "");
@@ -28,80 +28,88 @@ var HabboAlertDialogManager = class HabboAlertDialogManager {
     this._localization?.registerParameter("opening.hours.shutdown", "m", String(event));
     this._windowManager?.simpleAlert("", "${opening.hours.title}", "${opening.hours.shutdown}");
   }
-  handleHotelMaintenanceMessage(e, t) {
-    this._localization?.registerParameter("maintenance.shutdown", "m", String(e));
-    this._localization?.registerParameter("maintenance.shutdown", "d", String(t));
+  handleHotelMaintenanceMessage(minutes, duration) {
+    this._localization?.registerParameter("maintenance.shutdown", "m", String(minutes));
+    this._localization?.registerParameter("maintenance.shutdown", "d", String(duration));
     this._windowManager?.simpleAlert("", "${opening.hours.title}", "${maintenance.shutdown}");
   }
-  handleHotelClosedMessage(e, t, r) {
-    if (r) {
+  handleHotelClosedMessage(hours, minutes, isDisconnected) {
+    if (isDisconnected) {
       this._localization?.registerParameter(
         "opening.hours.disconnected",
         "h",
-        HabboAlertDialogManager.getTimeZeroPadded(e),
+        HabboAlertDialogManager.getTimeZeroPadded(hours),
       );
       this._localization?.registerParameter(
         "opening.hours.disconnected",
         "m",
-        HabboAlertDialogManager.getTimeZeroPadded(t),
+        HabboAlertDialogManager.getTimeZeroPadded(minutes),
       );
-      this._windowManager?.alert("${opening.hours.title}", "${opening.hours.disconnected}", 0, (a, s) => {
-        a.dispose();
+      this._windowManager?.alert("${opening.hours.title}", "${opening.hours.disconnected}", 0, (alert, event) => {
+        alert.dispose();
       });
       return;
     }
-    this._localization?.registerParameter("opening.hours.closed", "h", HabboAlertDialogManager.getTimeZeroPadded(e));
-    this._localization?.registerParameter("opening.hours.closed", "m", HabboAlertDialogManager.getTimeZeroPadded(t));
-    this._windowManager?.alert("${opening.hours.title}", "${opening.hours.closed}", 0, (a, s) => {
-      a.dispose();
+    this._localization?.registerParameter(
+      "opening.hours.closed",
+      "h",
+      HabboAlertDialogManager.getTimeZeroPadded(hours),
+    );
+    this._localization?.registerParameter(
+      "opening.hours.closed",
+      "m",
+      HabboAlertDialogManager.getTimeZeroPadded(minutes),
+    );
+    this._windowManager?.alert("${opening.hours.title}", "${opening.hours.closed}", 0, (alert, event) => {
+      alert.dispose();
     });
   }
-  handleLoginFailedHotelClosedMessage(e, t) {
+  handleLoginFailedHotelClosedMessage(hours, minutes) {
     this._localization?.registerParameter(
       "opening.hours.disconnected",
       "h",
-      HabboAlertDialogManager.getTimeZeroPadded(e),
+      HabboAlertDialogManager.getTimeZeroPadded(hours),
     );
     this._localization?.registerParameter(
       "opening.hours.disconnected",
       "m",
-      HabboAlertDialogManager.getTimeZeroPadded(t),
+      HabboAlertDialogManager.getTimeZeroPadded(minutes),
     );
-    this._windowManager?.alert("${opening.hours.title}", "${opening.hours.disconnected}", 0, (r, a) => {
-      r.dispose();
+    this._windowManager?.alert("${opening.hours.title}", "${opening.hours.disconnected}", 0, (alert, event) => {
+      alert.dispose();
     });
   }
-  handleBanInfoMessage(e, t, r) {
+  handleBanInfoMessage(reason, secondsRemaining, messageTemplate) {
     let date = new Date();
-    date.setTime(date.getTime() + t * 1e3);
-    let s = t > -1 ? date.toLocaleString() : "";
-    let o = (() => {
-      if (r.length > 0) return r.replace("{expiryDate}", s);
+    date.setTime(date.getTime() + secondsRemaining * 1e3);
+    let expiryDate = secondsRemaining > -1 ? date.toLocaleString() : "";
+    let banMessage = (() => {
+      if (messageTemplate.length > 0) return messageTemplate.replace("{expiryDate}", expiryDate);
       let localization = this._localization?.getLocalization("login.banned.until") ?? "";
       let localization2 = this._localization?.getLocalization("login.banned.reason") ?? "";
-      return `<b>${localization}</b><br>${s}<br><b>${localization2}</b><br>${e}`;
+      return `<b>${localization}</b><br>${expiryDate}<br><b>${localization2}</b><br>${reason}`;
     })();
-    this._windowManager?.simpleAlert("", "", o);
+    this._windowManager?.simpleAlert("", "", banMessage);
   }
-  showModerationMessage(e, t, r = true) {
-    let a = e.replace(/\\r/g, "\r");
+  showModerationMessage(message, linkUrl, showHabboWay = true) {
+    let formattedMessage = message.replace(/\\r/g, "\r");
     this._windowManager?.simpleAlert(
       "",
       "${mod.alert.title}",
-      a,
+      formattedMessage,
       "${mod.alert.link}",
-      t,
+      linkUrl,
       null,
       AlertIllustrationEnum.FRANK_NEUTRAL,
       null,
       () => {
-        if (r) {
+        if (showHabboWay) {
           this._habboHelp?.showHabboWay();
         }
       },
     );
   }
-  static getTimeZeroPadded(e) {
-    return `0${e}`.slice(-2);
+  static getTimeZeroPadded(value) {
+    return `0${value}`.slice(-2);
   }
 };

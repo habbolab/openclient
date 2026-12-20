@@ -3,8 +3,8 @@ var GetHotLooksMessageComposer = class {
     __name(this, "GetHotLooksMessageComposer");
   }
   _array = [];
-  constructor(e) {
-    this._array.push(new Byte(e));
+  constructor(maximumHotLooks) {
+    this._array.push(new Byte(maximumHotLooks));
   }
   getMessageArray() {
     return this._array ?? [];

@@ -49,19 +49,26 @@ var ThermometerHealthPointsRenderer = class ThermometerHealthPointsRenderer exte
   get progressPixelWidth() {
     return this._layout.fillWidth | 0;
   }
-  createFrameBitmap(e, t) {
-    return this.createTransparentBitmap(e, t);
+  createFrameBitmap(width, height) {
+    return this.createTransparentBitmap(width, height);
   }
-  renderFrame(e) {
+  renderFrame(time) {
     let bitmapData = this.mutableFrame.bitmapData;
     if (bitmapData != null) {
       bitmapData.lock();
       try {
         let variableFxBitmapComposer = new VariableFxBitmapComposer(bitmapData);
-        let a = this.calculateFilledPixelWidth();
+        let filledPixelWidth = this.calculateFilledPixelWidth();
         variableFxBitmapComposer.drawLayer(this._backgroundPrebake, 0, 0, BlendMode.NORMAL, 255);
-        if (a > 0) {
-          variableFxBitmapComposer.drawLayer(this._barPrebake, 0, 0, BlendMode.NORMAL, 255, this.createFillClip(a));
+        if (filledPixelWidth > 0) {
+          variableFxBitmapComposer.drawLayer(
+            this._barPrebake,
+            0,
+            0,
+            BlendMode.NORMAL,
+            255,
+            this.createFillClip(filledPixelWidth),
+          );
         }
         variableFxBitmapComposer.drawLayer(this._darkeningPrebake, 0, 0, BlendMode.MULTIPLY, 255);
         variableFxBitmapComposer.drawLayer(this._splittersPrebake, 0, 0, BlendMode.NORMAL, 255);
@@ -70,18 +77,18 @@ var ThermometerHealthPointsRenderer = class ThermometerHealthPointsRenderer exte
       }
     }
   }
-  static resolveThermometerHealthPointsFrameWidth(e, map = null) {
-    return this.resolveThermometerHealthPointsSegmentCount(e, map) * this.SEGMENT_WIDTH + this.FILL_X * 2 + 1;
+  static resolveThermometerHealthPointsFrameWidth(width, map = null) {
+    return this.resolveThermometerHealthPointsSegmentCount(width, map) * this.SEGMENT_WIDTH + this.FILL_X * 2 + 1;
   }
-  static resolveThermometerHealthPointsSegmentCount(e, map = null) {
+  static resolveThermometerHealthPointsSegmentCount(width, map = null) {
     return VariableFxSegmentedProgress.resolveSegmentCount(
-      e,
+      width,
       map,
       this.resolveDefaultThermometerHealthPointsSegmentCount,
     );
   }
-  static resolveDefaultThermometerHealthPointsSegmentCount(e) {
-    switch (e) {
+  static resolveDefaultThermometerHealthPointsSegmentCount(width) {
+    switch (width) {
       case VariableFxWidth.EXTRA_SMALL:
         return 4;
       case VariableFxWidth.SMALL:
@@ -95,46 +102,46 @@ var ThermometerHealthPointsRenderer = class ThermometerHealthPointsRenderer exte
     }
   }
   createPrebake(variableFxRendererContext) {
-    let t = this.resolveAssets();
-    let r = this.resolveLayout(
+    let assets = this.resolveAssets();
+    let layout = this.resolveLayout(
       variableFxRendererContext.config.width,
       variableFxRendererContext.config.extra,
-      t.background,
+      assets.background,
     );
-    let transparentBitmap = this.createTransparentBitmap(r.width, r.height);
-    let transparentBitmap2 = this.createTransparentBitmap(r.width, r.height);
-    let transparentBitmap3 = this.createTransparentBitmap(r.width, r.height);
-    let d = this.createTransparentBitmap(r.width, r.height);
-    this.prebakeBackground(transparentBitmap, t, r);
-    this.prebakeBar(transparentBitmap2, t, r);
-    this.prebakeDarkening(transparentBitmap3, t, r);
-    this.prebakeSplitters(d, t, r);
+    let transparentBitmap = this.createTransparentBitmap(layout.width, layout.height);
+    let transparentBitmap2 = this.createTransparentBitmap(layout.width, layout.height);
+    let transparentBitmap3 = this.createTransparentBitmap(layout.width, layout.height);
+    let splittersPrebake = this.createTransparentBitmap(layout.width, layout.height);
+    this.prebakeBackground(transparentBitmap, assets, layout);
+    this.prebakeBar(transparentBitmap2, assets, layout);
+    this.prebakeDarkening(transparentBitmap3, assets, layout);
+    this.prebakeSplitters(splittersPrebake, assets, layout);
     return new VariableFxGenericRendererPrebake(
       {
         backgroundPrebake: transparentBitmap,
         barPrebake: transparentBitmap2,
         darkeningPrebake: transparentBitmap3,
-        layout: r,
-        splittersPrebake: d,
+        layout,
+        splittersPrebake,
       },
       () => {
         transparentBitmap.dispose();
         transparentBitmap2.dispose();
         transparentBitmap3.dispose();
-        d.dispose();
+        splittersPrebake.dispose();
       },
     );
   }
-  prebakeBackground(bitmapData, t, r) {
+  prebakeBackground(bitmapData, assets, layout) {
     bitmapData.lock();
     try {
       let variableFxBitmapComposer = new VariableFxBitmapComposer(bitmapData);
       variableFxBitmapComposer.clear(0);
       variableFxBitmapComposer.drawThreeSlice(
-        t.background,
-        VariableFxBarSliceUtils.resolveBackgroundSliceLeftWidth(r),
-        VariableFxBarSliceUtils.resolveBackgroundSliceRightWidth(r),
-        r.width,
+        assets.background,
+        VariableFxBarSliceUtils.resolveBackgroundSliceLeftWidth(layout),
+        VariableFxBarSliceUtils.resolveBackgroundSliceRightWidth(layout),
+        layout.width,
         0,
         0,
         BlendMode.NORMAL,
@@ -144,71 +151,71 @@ var ThermometerHealthPointsRenderer = class ThermometerHealthPointsRenderer exte
       bitmapData.unlock();
     }
   }
-  prebakeBar(bitmapData, t, r) {
+  prebakeBar(bitmapData, assets, layout) {
     bitmapData.lock();
     try {
       let variableFxBitmapComposer = new VariableFxBitmapComposer(bitmapData);
       variableFxBitmapComposer.clear(0);
-      this.drawFill(variableFxBitmapComposer, t.fill, r.fillWidth, r);
-      this.drawLighting(variableFxBitmapComposer, t.lighting, r.fillWidth, r);
+      this.drawFill(variableFxBitmapComposer, assets.fill, layout.fillWidth, layout);
+      this.drawLighting(variableFxBitmapComposer, assets.lighting, layout.fillWidth, layout);
     } finally {
       bitmapData.unlock();
     }
   }
-  prebakeDarkening(bitmapData, t, r) {
+  prebakeDarkening(bitmapData, assets, layout) {
     bitmapData.lock();
     try {
       let variableFxBitmapComposer = new VariableFxBitmapComposer(bitmapData);
       variableFxBitmapComposer.clear(0);
-      this.drawFullTrackLayer(variableFxBitmapComposer, t.darkening, BlendMode.NORMAL, r);
+      this.drawFullTrackLayer(variableFxBitmapComposer, assets.darkening, BlendMode.NORMAL, layout);
     } finally {
       bitmapData.unlock();
     }
   }
-  prebakeSplitters(bitmapData, t, r) {
+  prebakeSplitters(bitmapData, assets, layout) {
     bitmapData.lock();
     try {
       let variableFxBitmapComposer = new VariableFxBitmapComposer(bitmapData);
       variableFxBitmapComposer.clear(0);
-      this.drawTopPixels(variableFxBitmapComposer, t.top, r);
-      this.drawSplitters(variableFxBitmapComposer, t.splitters, r);
+      this.drawTopPixels(variableFxBitmapComposer, assets.top, layout);
+      this.drawSplitters(variableFxBitmapComposer, assets.splitters, layout);
     } finally {
       bitmapData.unlock();
     }
   }
-  drawFill(variableFxBitmapComposer, bitmapData, r, a) {
-    if (!(r <= 0 || bitmapData.width <= 0 || bitmapData.height <= 0)) {
+  drawFill(variableFxBitmapComposer, bitmapData, fillWidth, layout) {
+    if (!(fillWidth <= 0 || bitmapData.width <= 0 || bitmapData.height <= 0)) {
       variableFxBitmapComposer.drawTiledChunk(
         bitmapData,
         new VariableFxClipRect(0, 0, 1, 1),
-        a.fillX,
-        a.fillY,
-        r,
-        a.fillHeight,
+        layout.fillX,
+        layout.fillY,
+        fillWidth,
+        layout.fillHeight,
         BlendMode.NORMAL,
         255,
       );
     }
   }
-  drawFullTrackLayer(variableFxBitmapComposer, bitmapData, r, a) {
+  drawFullTrackLayer(variableFxBitmapComposer, bitmapData, blendMode, layout) {
     variableFxBitmapComposer.drawThreeSlice(
       bitmapData,
       ThermometerHealthPointsRenderer.DARKENING_SLICE_WIDTH,
       ThermometerHealthPointsRenderer.DARKENING_SLICE_WIDTH,
-      a.fillWidth,
-      a.fillX,
-      a.fillY,
-      r,
+      layout.fillWidth,
+      layout.fillX,
+      layout.fillY,
+      blendMode,
       255,
     );
   }
-  drawLighting(variableFxBitmapComposer, bitmapData, r, a) {
-    let s = Math.min(
-      r - ThermometerHealthPointsRenderer.LIGHTING_INSET_X,
-      (a.fillWidth | 0) - ThermometerHealthPointsRenderer.LIGHTING_INSET_X * 2,
+  drawLighting(variableFxBitmapComposer, bitmapData, fillWidth, layout) {
+    let lightingWidth = Math.min(
+      fillWidth - ThermometerHealthPointsRenderer.LIGHTING_INSET_X,
+      (layout.fillWidth | 0) - ThermometerHealthPointsRenderer.LIGHTING_INSET_X * 2,
     );
     if (!(
-      s <= 0 ||
+      lightingWidth <= 0 ||
       bitmapData.width <
         ThermometerHealthPointsRenderer.LIGHTING_SOURCE_X + ThermometerHealthPointsRenderer.LIGHTING_SOURCE_WIDTH ||
       bitmapData.height <
@@ -222,52 +229,76 @@ var ThermometerHealthPointsRenderer = class ThermometerHealthPointsRenderer exte
           ThermometerHealthPointsRenderer.LIGHTING_SOURCE_WIDTH,
           ThermometerHealthPointsRenderer.LIGHTING_SOURCE_HEIGHT,
         ),
-        (a.fillX | 0) + ThermometerHealthPointsRenderer.LIGHTING_INSET_X,
+        (layout.fillX | 0) + ThermometerHealthPointsRenderer.LIGHTING_INSET_X,
         ThermometerHealthPointsRenderer.LIGHTING_Y,
-        s,
+        lightingWidth,
         1,
         BlendMode.ADD,
         255,
       );
     }
   }
-  drawTopPixels(variableFxBitmapComposer, bitmapData, r) {
-    let a = Math.min(ThermometerHealthPointsRenderer.FILL_X, bitmapData.width - 1);
-    let s = Math.max(0, bitmapData.width - ThermometerHealthPointsRenderer.FILL_X - 1);
-    let o = Math.min(ThermometerHealthPointsRenderer.FILL_Y, bitmapData.height - 1);
-    let d = Math.max(0, bitmapData.height - ThermometerHealthPointsRenderer.FILL_Y - 1);
-    let c = r.fillX | 0;
-    let f = (r.width | 0) - (r.fillX | 0) - 1;
-    let l = r.fillY | 0;
-    let b = (r.fillY | 0) + (r.fillHeight | 0) - 1;
-    this.drawSingleSourcePixel(variableFxBitmapComposer, bitmapData, a, o, c, l);
-    this.drawSingleSourcePixel(variableFxBitmapComposer, bitmapData, a, d, c, b);
-    this.drawSingleSourcePixel(variableFxBitmapComposer, bitmapData, s, o, f, l);
-    this.drawSingleSourcePixel(variableFxBitmapComposer, bitmapData, s, d, f, b);
+  drawTopPixels(variableFxBitmapComposer, bitmapData, layout) {
+    let sourceLeftX = Math.min(ThermometerHealthPointsRenderer.FILL_X, bitmapData.width - 1);
+    let sourceRightX = Math.max(0, bitmapData.width - ThermometerHealthPointsRenderer.FILL_X - 1);
+    let sourceTopY = Math.min(ThermometerHealthPointsRenderer.FILL_Y, bitmapData.height - 1);
+    let sourceBottomY = Math.max(0, bitmapData.height - ThermometerHealthPointsRenderer.FILL_Y - 1);
+    let targetLeftX = layout.fillX | 0;
+    let targetRightX = (layout.width | 0) - (layout.fillX | 0) - 1;
+    let targetTopY = layout.fillY | 0;
+    let targetBottomY = (layout.fillY | 0) + (layout.fillHeight | 0) - 1;
+    this.drawSingleSourcePixel(variableFxBitmapComposer, bitmapData, sourceLeftX, sourceTopY, targetLeftX, targetTopY);
+    this.drawSingleSourcePixel(
+      variableFxBitmapComposer,
+      bitmapData,
+      sourceLeftX,
+      sourceBottomY,
+      targetLeftX,
+      targetBottomY,
+    );
+    this.drawSingleSourcePixel(
+      variableFxBitmapComposer,
+      bitmapData,
+      sourceRightX,
+      sourceTopY,
+      targetRightX,
+      targetTopY,
+    );
+    this.drawSingleSourcePixel(
+      variableFxBitmapComposer,
+      bitmapData,
+      sourceRightX,
+      sourceBottomY,
+      targetRightX,
+      targetBottomY,
+    );
   }
-  drawSingleSourcePixel(variableFxBitmapComposer, bitmapData, r, a, s, o) {
+  drawSingleSourcePixel(variableFxBitmapComposer, bitmapData, sourceX, sourceY, targetX, targetY) {
     variableFxBitmapComposer.drawTiledChunk(
       bitmapData,
-      new VariableFxClipRect(r, a, 1, 1),
-      s,
-      o,
+      new VariableFxClipRect(sourceX, sourceY, 1, 1),
+      targetX,
+      targetY,
       1,
       1,
       BlendMode.NORMAL,
       255,
     );
   }
-  drawSplitters(variableFxBitmapComposer, bitmapData, r) {
-    let a = Math.min(r.fillHeight | 0, bitmapData.height - ThermometerHealthPointsRenderer.SPLITTER_SOURCE_Y);
-    let s = Math.min(
+  drawSplitters(variableFxBitmapComposer, bitmapData, layout) {
+    let sourceHeight = Math.min(
+      layout.fillHeight | 0,
+      bitmapData.height - ThermometerHealthPointsRenderer.SPLITTER_SOURCE_Y,
+    );
+    let sourceWidth = Math.min(
       ThermometerHealthPointsRenderer.SPLITTER_WIDTH,
       bitmapData.width - ThermometerHealthPointsRenderer.SPLITTER_SOURCE_X,
     );
-    let fillClip = this.createFillClip(r.fillWidth, r);
-    if (!(s <= 0 || a <= 0))
+    let fillClip = this.createFillClip(layout.fillWidth, layout);
+    if (!(sourceWidth <= 0 || sourceHeight <= 0))
       for (
         let i = ThermometerHealthPointsRenderer.SEGMENT_WIDTH;
-        i <= (r.fillWidth | 0) - ThermometerHealthPointsRenderer.SEGMENT_WIDTH - 1;
+        i <= (layout.fillWidth | 0) - ThermometerHealthPointsRenderer.SEGMENT_WIDTH - 1;
         i += ThermometerHealthPointsRenderer.SEGMENT_WIDTH
       )
         variableFxBitmapComposer.drawTiledChunk(
@@ -275,20 +306,20 @@ var ThermometerHealthPointsRenderer = class ThermometerHealthPointsRenderer exte
           new VariableFxClipRect(
             ThermometerHealthPointsRenderer.SPLITTER_SOURCE_X,
             ThermometerHealthPointsRenderer.SPLITTER_SOURCE_Y,
-            s,
-            a,
+            sourceWidth,
+            sourceHeight,
           ),
-          (r.fillX | 0) + i,
-          r.fillY,
-          s,
-          r.fillHeight,
+          (layout.fillX | 0) + i,
+          layout.fillY,
+          sourceWidth,
+          layout.fillHeight,
           BlendMode.NORMAL,
           255,
           fillClip,
         );
   }
-  createFillClip(e, t = this._layout) {
-    return new VariableFxClipRect(t.fillX, t.fillY, e, t.fillHeight);
+  createFillClip(fillWidth, layout = this._layout) {
+    return new VariableFxClipRect(layout.fillX, layout.fillY, fillWidth, layout.fillHeight);
   }
   resolveAssets() {
     let THERMOMETER_ASSET_NAMES = ThermometerHealthPointsRenderer.THERMOMETER_ASSET_NAMES;
@@ -301,25 +332,25 @@ var ThermometerHealthPointsRenderer = class ThermometerHealthPointsRenderer exte
       top: this.getLayer(THERMOMETER_ASSET_NAMES.top),
     };
   }
-  getLayer(e) {
-    let bitmapData = this.context.assetProvider?.getBitmapData(e);
-    if (bitmapData == null) throw new Error("Missing Variable FX thermometer health points layer '" + e + "'.");
+  getLayer(assetName) {
+    let bitmapData = this.context.assetProvider?.getBitmapData(assetName);
+    if (bitmapData == null) throw new Error("Missing Variable FX thermometer health points layer '" + assetName + "'.");
     return bitmapData;
   }
-  resolveLayout(e, map, bitmapData) {
-    let a = ThermometerHealthPointsRenderer.resolveThermometerHealthPointsFrameWidth(e, map);
+  resolveLayout(width, map, bitmapData) {
+    let frameWidth = ThermometerHealthPointsRenderer.resolveThermometerHealthPointsFrameWidth(width, map);
     return {
       fillHeight: Math.max(1, bitmapData.height - ThermometerHealthPointsRenderer.FILL_Y * 2),
-      fillWidth: Math.max(0, a - ThermometerHealthPointsRenderer.FILL_X * 2),
+      fillWidth: Math.max(0, frameWidth - ThermometerHealthPointsRenderer.FILL_X * 2),
       fillX: ThermometerHealthPointsRenderer.FILL_X,
       fillY: ThermometerHealthPointsRenderer.FILL_Y,
       height: bitmapData.height,
       sliceLeftWidth: ThermometerHealthPointsRenderer.FRAME_SLICE_WIDTH,
       sliceRightWidth: ThermometerHealthPointsRenderer.FRAME_SLICE_WIDTH,
-      width: a,
+      width: frameWidth,
     };
   }
-  createTransparentBitmap(e, t) {
-    return new BitmapData(e, t, true, 0);
+  createTransparentBitmap(width, height) {
+    return new BitmapData(width, height, true, 0);
   }
 };

@@ -9,8 +9,8 @@ var OpenDiscussionMessage = class {
   static {
     __name(this, "OpenDiscussionMessage");
   }
-  onClick = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onClick = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this._main.openThreadMessage(this._groupId, this._threadId, this._messageId);
     }
   }, "onClick");

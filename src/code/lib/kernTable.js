@@ -1,12 +1,19 @@
 var kernTable = { parse: parseKernTable };
-function parseLocaTable(i, e, t, r) {
-  for (var a = new opentypeParse.Parser(i, e), s = r ? a.parseUShort : a.parseULong, o = [], d = 0; d < t + 1; d += 1) {
-    var c = s.call(a);
-    if (r) {
-      c *= 2;
+function parseLocaTable(dataView, start, numGlyphs, isShortFormat) {
+  for (
+    var parser = new opentypeParse.Parser(dataView, start),
+      readOffset = isShortFormat ? parser.parseUShort : parser.parseULong,
+      offsets = [],
+      glyphIndex = 0;
+    glyphIndex < numGlyphs + 1;
+    glyphIndex += 1
+  ) {
+    var offset = readOffset.call(parser);
+    if (isShortFormat) {
+      offset *= 2;
     }
-    o.push(c);
+    offsets.push(offset);
   }
-  return o;
+  return offsets;
 }
 __name(parseLocaTable, "parseLocaTable");

@@ -7,13 +7,13 @@ var AddDataContainer = class {
   _base;
   _ink;
   _blend = 1;
-  constructor(e) {
-    this._id = getXmlAttribute(e, "id");
-    this._align = getXmlAttribute(e, "align");
-    this._base = getXmlAttribute(e, "base");
-    this._ink = getXmlAttribute(e, "ink");
-    if (getXmlAttribute(e, "blend").length > 0) {
-      this._blend = getXmlFloatAttribute(e, "blend", 1);
+  constructor(xml) {
+    this._id = getXmlAttribute(xml, "id");
+    this._align = getXmlAttribute(xml, "align");
+    this._base = getXmlAttribute(xml, "base");
+    this._ink = getXmlAttribute(xml, "ink");
+    if (getXmlAttribute(xml, "blend").length > 0) {
+      this._blend = getXmlFloatAttribute(xml, "blend", 1);
       if (this._blend > 1) {
         this._blend /= 100;
       }

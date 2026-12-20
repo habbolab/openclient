@@ -5,15 +5,15 @@ var VariableFxSegmentedProgress = class {
   static NO_SEGMENTS = 0;
   static MAX_SEGMENTS = 100;
   static resolveSegmentOverride(map) {
-    let t = VariableFxColorType.readExtra(map, "segments");
-    if (t == null || t.length === 0) return null;
-    let r = Number(t);
-    if (!isFinite(r)) return null;
-    let a = r | 0;
-    return a <= this.NO_SEGMENTS ? null : Math.min(this.MAX_SEGMENTS, a);
+    let segmentsText = VariableFxColorType.readExtra(map, "segments");
+    if (segmentsText == null || segmentsText.length === 0) return null;
+    let segmentsNumber = Number(segmentsText);
+    if (!isFinite(segmentsNumber)) return null;
+    let segments = segmentsNumber | 0;
+    return segments <= this.NO_SEGMENTS ? null : Math.min(this.MAX_SEGMENTS, segments);
   }
   static resolveSegmentCount(e, map, callback) {
-    let a = this.resolveSegmentOverride(map);
-    return (a ?? callback(e)) | 0;
+    let segmentOverride = this.resolveSegmentOverride(map);
+    return (segmentOverride ?? callback(e)) | 0;
   }
 };

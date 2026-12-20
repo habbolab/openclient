@@ -1,6 +1,6 @@
 var HtmlTextParam = class HtmlTextParam extends TextParam {
-  constructor(t, selectable = false, a = 0) {
-    super(t, false, a);
+  constructor(mode, selectable = false, maxLines = 0) {
+    super(mode, false, maxLines);
     this._selectable = selectable;
   }
   static {

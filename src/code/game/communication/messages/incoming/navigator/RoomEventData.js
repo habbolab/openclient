@@ -21,11 +21,11 @@ var RoomEventData = class {
     this._eventType = wrapper.readInteger();
     this._eventName = wrapper.readString();
     this._eventDescription = wrapper.readString();
-    let t = wrapper.readInteger();
-    let r = wrapper.readInteger();
+    let minutesSinceCreation = wrapper.readInteger();
+    let minutesUntilExpiration = wrapper.readInteger();
     let date = new Date();
-    let s = date.getTime() - t * 60 * 1e3;
-    let date2 = new Date(s);
+    let creationTimestamp = date.getTime() - minutesSinceCreation * 60 * 1e3;
+    let date2 = new Date(creationTimestamp);
     this._creationTime =
       date2.getDate() +
       "-" +
@@ -36,7 +36,7 @@ var RoomEventData = class {
       date2.getHours() +
       ":" +
       date2.getMinutes();
-    this._expirationDate = new Date(date.getTime() + r * 60 * 1e3);
+    this._expirationDate = new Date(date.getTime() + minutesUntilExpiration * 60 * 1e3);
     this._categoryId = wrapper.readInteger();
   }
   get disposed() {

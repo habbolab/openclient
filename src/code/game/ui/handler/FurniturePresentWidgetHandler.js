@@ -42,9 +42,9 @@ var FurniturePresentWidgetHandler = class FurniturePresentWidgetHandler {
         let model = roomObject.getModel();
         if (model == null) break;
         this._objectId = t.id;
-        let s = model.getString(RoomObjectVariableEnum.FURNITURE_DATA);
-        if (s == null) {
-          s = "";
+        let text = model.getString(RoomObjectVariableEnum.FURNITURE_DATA);
+        if (text == null) {
+          text = "";
         }
         let string = model.getString(RoomObjectVariableEnum.FURNITURE_PURCHASER_NAME);
         let string2 = model.getString(RoomObjectVariableEnum.FURNITURE_PURCHASER_FIGURE);
@@ -58,19 +58,19 @@ var FurniturePresentWidgetHandler = class FurniturePresentWidgetHandler {
           0,
           string3,
         );
-        let b = model.getNumber(RoomObjectVariableEnum.FURNITURE_TRUSTED_SENDER) === 1;
+        let trustedSender = model.getNumber(RoomObjectVariableEnum.FURNITURE_TRUSTED_SENDER) === 1;
         this._container?.events?.dispatchEvent?.(
           new RoomWidgetPresentDataUpdateEvent(
             RoomWidgetPresentDataUpdateEvent.UPDATE_PACKAGEINFO,
             t.id,
-            s,
+            text,
             this._container?.isOwnerOfFurniture(roomObject) ?? false,
             furnitureImage?.data ?? null,
             string,
             string2,
             false,
             false,
-            b,
+            trustedSender,
           ),
         );
         break;
@@ -113,105 +113,105 @@ var FurniturePresentWidgetHandler = class FurniturePresentWidgetHandler {
     if (!(event == null || this._container?.events == null))
       switch (event.type) {
         case RoomSessionPresentEvent.ROOM_SESSION_PRESENT_OPENED: {
-          let t = event;
-          let r = null;
-          let a = null;
-          let s = null;
+          let presentEvent = event;
+          let itemData = null;
+          let image = null;
+          let updateEvent = null;
           this._name = "";
-          if (t.itemType === ProductTypeEnum.PRODUCT_TYPE_STUFF) {
-            r = this._container.sessionDataManager?.getFloorItemData(t.classId) ?? null;
+          if (presentEvent.itemType === ProductTypeEnum.PRODUCT_TYPE_STUFF) {
+            itemData = this._container.sessionDataManager?.getFloorItemData(presentEvent.classId) ?? null;
           } else {
-            if (t.itemType === ProductTypeEnum.PRODUCT_TYPE_ITEM) {
-              r = this._container.sessionDataManager?.getWallItemData(t.classId) ?? null;
+            if (presentEvent.itemType === ProductTypeEnum.PRODUCT_TYPE_ITEM) {
+              itemData = this._container.sessionDataManager?.getWallItemData(presentEvent.classId) ?? null;
             }
           }
-          let o = false;
-          if (t.placedInRoom) {
+          let isOwner = false;
+          if (presentEvent.placedInRoom) {
             let roomObject = this._container.roomEngine?.getRoomObject(
               this._container.roomSession?.roomId ?? 0,
-              t.placedItemId,
+              presentEvent.placedItemId,
               RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
             );
             if (roomObject != null) {
-              o = this._container.isOwnerOfFurniture(roomObject);
+              isOwner = this._container.isOwnerOfFurniture(roomObject);
             }
           }
-          let d = null;
-          switch (t.itemType) {
+          let productData = null;
+          switch (presentEvent.itemType) {
             case ProductTypeEnum.PRODUCT_TYPE_ITEM:
-              if (r != null)
-                switch (r.className) {
+              if (itemData != null)
+                switch (itemData.className) {
                   case FurniturePresentWidgetHandler.TYPE_FLOOR:
-                    s = new RoomWidgetPresentDataUpdateEvent(
+                    updateEvent = new RoomWidgetPresentDataUpdateEvent(
                       RoomWidgetPresentDataUpdateEvent.CONTENTS_FLOOR,
                       0,
                       this._container.localization?.getLocalization("inventory.furni.item.floor.name") ?? "",
-                      o,
+                      isOwner,
                       null,
                     );
                     break;
                   case FurniturePresentWidgetHandler.TYPE_LANDSCAPE:
-                    s = new RoomWidgetPresentDataUpdateEvent(
+                    updateEvent = new RoomWidgetPresentDataUpdateEvent(
                       RoomWidgetPresentDataUpdateEvent.UPDATE_CONTENTS_LANDSCAPE,
                       0,
                       this._container.localization?.getLocalization("inventory.furni.item.landscape.name") ?? "",
-                      o,
+                      isOwner,
                       null,
                     );
                     break;
                   case FurniturePresentWidgetHandler.TYPE_WALLPAPER:
-                    s = new RoomWidgetPresentDataUpdateEvent(
+                    updateEvent = new RoomWidgetPresentDataUpdateEvent(
                       RoomWidgetPresentDataUpdateEvent.UPDATE_CONTENTS_WALLPAPER,
                       0,
                       this._container.localization?.getLocalization("inventory.furni.item.wallpaper.name") ?? "",
-                      o,
+                      isOwner,
                       null,
                     );
                     break;
                   case FurniturePresentWidgetHandler.TYPE_POSTER: {
                     let c = null;
-                    if (t.productCode.indexOf("poster") === 0) {
-                      c = `${Number.parseInt(t.productCode.replace("poster", ""), 10)}`;
+                    if (presentEvent.productCode.indexOf("poster") === 0) {
+                      c = `${Number.parseInt(presentEvent.productCode.replace("poster", ""), 10)}`;
                     }
-                    a = this._container.roomEngine?.getWallItemIcon(t.classId, this, c) ?? null;
-                    d = this._container.sessionDataManager?.getProductData(t.productCode) ?? null;
-                    if (d != null) {
-                      this._name = d.name;
+                    image = this._container.roomEngine?.getWallItemIcon(presentEvent.classId, this, c) ?? null;
+                    productData = this._container.sessionDataManager?.getProductData(presentEvent.productCode) ?? null;
+                    if (productData != null) {
+                      this._name = productData.name;
                     } else {
-                      if (r != null) {
-                        this._name = r.localizedName;
+                      if (itemData != null) {
+                        this._name = itemData.localizedName;
                       }
                     }
-                    if (a != null) {
-                      s = new RoomWidgetPresentDataUpdateEvent(
+                    if (image != null) {
+                      updateEvent = new RoomWidgetPresentDataUpdateEvent(
                         RoomWidgetPresentDataUpdateEvent.CONTENTS,
                         0,
                         this._name,
-                        o,
-                        a.data,
+                        isOwner,
+                        image.data,
                       );
                     }
                     break;
                   }
                   default:
-                    a = this._container.roomEngine?.getWallItemIcon(t.classId, this) ?? null;
-                    if (r != null) {
-                      this._name = r.localizedName;
+                    image = this._container.roomEngine?.getWallItemIcon(presentEvent.classId, this) ?? null;
+                    if (itemData != null) {
+                      this._name = itemData.localizedName;
                     }
-                    if (a != null) {
-                      s = new RoomWidgetPresentDataUpdateEvent(
+                    if (image != null) {
+                      updateEvent = new RoomWidgetPresentDataUpdateEvent(
                         RoomWidgetPresentDataUpdateEvent.CONTENTS,
                         0,
                         this._name,
-                        o,
-                        a.data,
+                        isOwner,
+                        image.data,
                       );
                     }
                     break;
                 }
               break;
             case ProductTypeEnum.PRODUCT_TYPE_CLUB:
-              s = new RoomWidgetPresentDataUpdateEvent(
+              updateEvent = new RoomWidgetPresentDataUpdateEvent(
                 RoomWidgetPresentDataUpdateEvent.CONTENTS_CLUB,
                 0,
                 this._container.localization?.getLocalization("widget.furni.present.hc") ?? "",
@@ -220,21 +220,21 @@ var FurniturePresentWidgetHandler = class FurniturePresentWidgetHandler {
               );
               break;
             default: {
-              if (t.placedItemType === ProductTypeEnum.PRODUCT_TYPE_PET) {
-                let petFigureString = t.petFigureString;
+              if (presentEvent.placedItemType === ProductTypeEnum.PRODUCT_TYPE_PET) {
+                let petFigureString = presentEvent.petFigureString;
                 if (petFigureString != null && petFigureString.length > 0) {
                   let petFigureData = new PetFigureData(petFigureString);
-                  let l = 64;
+                  let imageSize = 64;
                   if (petFigureData.typeId === PetTypeEnum.HORSE) {
-                    l = 32;
+                    imageSize = 32;
                   }
-                  a =
+                  image =
                     this._container.roomEngine?.getPetImage(
                       petFigureData.typeId,
                       petFigureData.paletteId,
                       petFigureData.color,
                       new Vector3d(90),
-                      l,
+                      imageSize,
                       this,
                       true,
                       0,
@@ -242,48 +242,50 @@ var FurniturePresentWidgetHandler = class FurniturePresentWidgetHandler {
                     ) ?? null;
                 }
               }
-              if (a == null) {
-                a = this._container.roomEngine?.getFurnitureImage(t.classId, new Vector3d(90), 64, this) ?? null;
+              if (image == null) {
+                image =
+                  this._container.roomEngine?.getFurnitureImage(presentEvent.classId, new Vector3d(90), 64, this) ??
+                  null;
               }
-              d = this._container.sessionDataManager?.getProductData(t.productCode) ?? null;
-              if (d != null) {
-                this._name = d.name;
+              productData = this._container.sessionDataManager?.getProductData(presentEvent.productCode) ?? null;
+              if (productData != null) {
+                this._name = productData.name;
               } else {
-                if (r != null) {
-                  this._name = r.localizedName;
+                if (itemData != null) {
+                  this._name = itemData.localizedName;
                 }
               }
-              if (t.itemType === ProductTypeEnum.PRODUCT_TYPE_CURRENCY && !this._name) {
+              if (presentEvent.itemType === ProductTypeEnum.PRODUCT_TYPE_CURRENCY && !this._name) {
                 let c = "widget.furni.present.title";
-                if (t.productCode === "Credits") {
+                if (presentEvent.productCode === "Credits") {
                   c = "purse_coins";
                 } else {
-                  if (t.productCode === "Duckets") {
+                  if (presentEvent.productCode === "Duckets") {
                     c = "achievements.activitypoint.0";
                   }
                 }
                 this._name = this._container.localization?.getLocalization(c) ?? "";
               }
-              if (a != null) {
-                s = new RoomWidgetPresentDataUpdateEvent(
+              if (image != null) {
+                updateEvent = new RoomWidgetPresentDataUpdateEvent(
                   RoomWidgetPresentDataUpdateEvent.CONTENTS,
                   0,
                   this._name,
-                  o,
-                  a.data,
+                  isOwner,
+                  image.data,
                 );
               }
               break;
             }
           }
-          if (s != null) {
-            s.classId = t.classId;
-            s.itemType = t.itemType;
-            s.productCode = t.productCode;
-            s.placedItemId = t.placedItemId;
-            s.placedInRoom = t.placedInRoom;
-            s.placedItemType = t.placedItemType;
-            this._container.events.dispatchEvent?.(s);
+          if (updateEvent != null) {
+            updateEvent.classId = presentEvent.classId;
+            updateEvent.itemType = presentEvent.itemType;
+            updateEvent.productCode = presentEvent.productCode;
+            updateEvent.placedItemId = presentEvent.placedItemId;
+            updateEvent.placedInRoom = presentEvent.placedInRoom;
+            updateEvent.placedItemType = presentEvent.placedItemType;
+            this._container.events.dispatchEvent?.(updateEvent);
           }
           break;
         }

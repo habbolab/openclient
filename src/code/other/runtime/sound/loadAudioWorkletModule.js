@@ -1,15 +1,15 @@
-function loadAudioWorkletModule(i, e, t) {
-  let r = workletModulesByContext.get(i);
-  if (r == null) {
-    r = new Map();
-    workletModulesByContext.set(i, r);
+function loadAudioWorkletModule(audioContext, moduleKey, moduleSource) {
+  let modulesByKey = workletModulesByContext.get(audioContext);
+  if (modulesByKey == null) {
+    modulesByKey = new Map();
+    workletModulesByContext.set(audioContext, modulesByKey);
   }
-  let a = r.get(e);
-  if (a != null) return a;
-  let objectURL = URL.createObjectURL(new Blob([t], { type: "application/javascript" }));
-  let o = i.audioWorklet.addModule(objectURL).finally(() => URL.revokeObjectURL(objectURL));
-  r.set(e, o);
-  o.catch(() => r.delete(e));
-  return o;
+  let existingLoad = modulesByKey.get(moduleKey);
+  if (existingLoad != null) return existingLoad;
+  let objectURL = URL.createObjectURL(new Blob([moduleSource], { type: "application/javascript" }));
+  let loadPromise = audioContext.audioWorklet.addModule(objectURL).finally(() => URL.revokeObjectURL(objectURL));
+  modulesByKey.set(moduleKey, loadPromise);
+  loadPromise.catch(() => modulesByKey.delete(moduleKey));
+  return loadPromise;
 }
 __name(loadAudioWorkletModule, "loadAudioWorkletModule");

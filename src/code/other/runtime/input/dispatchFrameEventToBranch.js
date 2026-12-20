@@ -1,246 +1,260 @@
-function dispatchFrameEventToBranch(i, e) {
-  let textContextMenu = createTextContextMenu(i, e);
-  let r = false;
-  let a = null;
-  let s = null;
-  let o = 0;
-  let d = false;
-  let c = false;
-  let f = __name((u, p) => Math.hypot(u.clientX - p.clientX, u.clientY - p.clientY), "distanceBetween");
-  let l = __name((u, p, m) => {
-    let v = resolveCanvasPoint(i, p, e);
-    let stageX = m?.stageX ?? v.x;
-    let stageY = m?.stageY ?? v.y;
-    let C = stageX;
-    let W = stageY;
-    e.setMousePosition(stageX, stageY);
-    if (u === FlashMouseEvent.MOUSE_WHEEL && e.hasCaptureListener(u)) {
+function dispatchFrameEventToBranch(canvas, stage) {
+  let textContextMenu = createTextContextMenu(canvas, stage);
+  let mouseButtonDown = false;
+  let primaryPointer = null;
+  let secondaryPointer = null;
+  let pinchDistance = 0;
+  let touchPointerSeen = false;
+  let pinchActive = false;
+  let distanceBetween = __name(
+    (pointerA, pointerB) => Math.hypot(pointerA.clientX - pointerB.clientX, pointerA.clientY - pointerB.clientY),
+    "distanceBetween",
+  );
+  let dispatchMouseEvent = __name((type, domEvent, options) => {
+    let canvasPoint = resolveCanvasPoint(canvas, domEvent, stage);
+    let stageX = options?.stageX ?? canvasPoint.x;
+    let stageY = options?.stageY ?? canvasPoint.y;
+    let localX = stageX;
+    let localY = stageY;
+    stage.setMousePosition(stageX, stageY);
+    if (type === FlashMouseEvent.MOUSE_WHEEL && stage.hasCaptureListener(type)) {
       let flashMouseEvent = new FlashMouseEvent(
-        u,
+        type,
         true,
         false,
-        C,
-        W,
+        localX,
+        localY,
         null,
-        isShortcutModifierPressed(p),
-        p.altKey,
-        p.shiftKey,
-        r,
-        m?.delta ?? 0,
+        isShortcutModifierPressed(domEvent),
+        domEvent.altKey,
+        domEvent.shiftKey,
+        mouseButtonDown,
+        options?.delta ?? 0,
         stageX,
         stageY,
-        p.detail,
+        domEvent.detail,
       );
-      flashMouseEvent.target = findDeepestDisplayObjectAtPoint(e, stageX, stageY) ?? e;
-      e.dispatchCaptureEvent(flashMouseEvent);
+      flashMouseEvent.target = findDeepestDisplayObjectAtPoint(stage, stageX, stageY) ?? stage;
+      stage.dispatchCaptureEvent(flashMouseEvent);
       if (flashMouseEvent.isPropagationStopped) return;
     }
-    let T =
-      shouldDispatchExclusiveDisplayMouseEvent(u) &&
-      dispatchExclusiveDisplayMouseEvent(e, u, stageX, stageY, p, r, m?.delta ?? 0);
-    let k =
-      !T &&
-      (u === FlashMouseEvent.CLICK || u === FlashMouseEvent.DOUBLE_CLICK) &&
-      dispatchDisplayObjectMouseEvent(e, u, stageX, stageY, p, r, m?.delta ?? 0);
-    if (!(T || k)) {
-      e.dispatchEvent(
+    let handledExclusively =
+      shouldDispatchExclusiveDisplayMouseEvent(type) &&
+      dispatchExclusiveDisplayMouseEvent(stage, type, stageX, stageY, domEvent, mouseButtonDown, options?.delta ?? 0);
+    let handledByDisplayObject =
+      !handledExclusively &&
+      (type === FlashMouseEvent.CLICK || type === FlashMouseEvent.DOUBLE_CLICK) &&
+      dispatchDisplayObjectMouseEvent(stage, type, stageX, stageY, domEvent, mouseButtonDown, options?.delta ?? 0);
+    if (!(handledExclusively || handledByDisplayObject)) {
+      stage.dispatchEvent(
         new FlashMouseEvent(
-          u,
+          type,
           false,
           false,
-          C,
-          W,
+          localX,
+          localY,
           null,
-          isShortcutModifierPressed(p),
-          p.altKey,
-          p.shiftKey,
-          r,
-          m?.delta ?? 0,
+          isShortcutModifierPressed(domEvent),
+          domEvent.altKey,
+          domEvent.shiftKey,
+          mouseButtonDown,
+          options?.delta ?? 0,
           stageX,
           stageY,
-          p.detail,
+          domEvent.detail,
         ),
       );
     }
   }, "dispatchMouseEvent");
-  i.addEventListener(
+  canvas.addEventListener(
     "pointerdown",
-    (u) => {
-      if (u.pointerType === "mouse") {
-        if (a == null && s == null) {
-          d = false;
-          c = false;
+    (event) => {
+      if (event.pointerType === "mouse") {
+        if (primaryPointer == null && secondaryPointer == null) {
+          touchPointerSeen = false;
+          pinchActive = false;
         }
         return;
       }
-      if (!(u.button !== 0 || s != null) && !(u.pointerType !== "touch" && u.pointerType !== "pen")) {
-        if (a != null) {
-          if (c || u.pointerType !== "touch" || a.pointerType !== "touch" || u.pointerId === a.pointerId) return;
-          u.preventDefault();
-          e.dispatchEvent(new FlashEvent(FlashMouseEvent.POINTER_CANCEL));
-          l(FlashMouseEvent.MOUSE_UP, a);
-          r = false;
-          s = u;
-          o = f(a, s);
-          c = true;
+      if (
+        !(event.button !== 0 || secondaryPointer != null) &&
+        !(event.pointerType !== "touch" && event.pointerType !== "pen")
+      ) {
+        if (primaryPointer != null) {
+          if (
+            pinchActive ||
+            event.pointerType !== "touch" ||
+            primaryPointer.pointerType !== "touch" ||
+            event.pointerId === primaryPointer.pointerId
+          )
+            return;
+          event.preventDefault();
+          stage.dispatchEvent(new FlashEvent(FlashMouseEvent.POINTER_CANCEL));
+          dispatchMouseEvent(FlashMouseEvent.MOUSE_UP, primaryPointer);
+          mouseButtonDown = false;
+          secondaryPointer = event;
+          pinchDistance = distanceBetween(primaryPointer, secondaryPointer);
+          pinchActive = true;
         } else {
-          if (!u.isPrimary) return;
-          u.preventDefault();
-          d = true;
-          c = false;
-          a = u;
-          let p = resolveCanvasPoint(i, u, e);
-          updateFocusedTextFieldOnMouseDown(e, p.x, p.y);
-          l(FlashMouseEvent.MOUSE_MOVE, u);
-          r = true;
-          l(FlashMouseEvent.MOUSE_DOWN, u);
+          if (!event.isPrimary) return;
+          event.preventDefault();
+          touchPointerSeen = true;
+          pinchActive = false;
+          primaryPointer = event;
+          let canvasPoint = resolveCanvasPoint(canvas, event, stage);
+          updateFocusedTextFieldOnMouseDown(stage, canvasPoint.x, canvasPoint.y);
+          dispatchMouseEvent(FlashMouseEvent.MOUSE_MOVE, event);
+          mouseButtonDown = true;
+          dispatchMouseEvent(FlashMouseEvent.MOUSE_DOWN, event);
         }
         try {
-          i.setPointerCapture?.(u.pointerId);
+          canvas.setPointerCapture?.(event.pointerId);
         } catch {}
       }
     },
     { passive: false },
   );
-  i.addEventListener("pointermove", (u) => {
-    if (a?.pointerId === u.pointerId) a = u;
-    else if (s?.pointerId === u.pointerId) s = u;
+  canvas.addEventListener("pointermove", (event) => {
+    if (primaryPointer?.pointerId === event.pointerId) primaryPointer = event;
+    else if (secondaryPointer?.pointerId === event.pointerId) secondaryPointer = event;
     else return;
-    if (!c) {
-      l(FlashMouseEvent.MOUSE_MOVE, u);
+    if (!pinchActive) {
+      dispatchMouseEvent(FlashMouseEvent.MOUSE_MOVE, event);
       return;
     }
-    if (a == null || s == null) return;
-    let p = f(a, s);
-    if (Math.abs(p - o) < 12 || (p < o * 1.5 && p > o / 1.5)) return;
-    let m = Math.sign(p - o);
-    o = p;
-    l(
+    if (primaryPointer == null || secondaryPointer == null) return;
+    let distance = distanceBetween(primaryPointer, secondaryPointer);
+    if (Math.abs(distance - pinchDistance) < 12 || (distance < pinchDistance * 1.5 && distance > pinchDistance / 1.5))
+      return;
+    let direction = Math.sign(distance - pinchDistance);
+    pinchDistance = distance;
+    dispatchMouseEvent(
       FlashMouseEvent.MOUSE_WHEEL,
       new WheelEvent("wheel", {
-        clientX: (a.clientX + s.clientX) / 2,
-        clientY: (a.clientY + s.clientY) / 2,
+        clientX: (primaryPointer.clientX + secondaryPointer.clientX) / 2,
+        clientY: (primaryPointer.clientY + secondaryPointer.clientY) / 2,
         ctrlKey: true,
       }),
-      { delta: m },
+      { delta: direction },
     );
   });
-  let b = __name((u) => {
-    if (a?.pointerId === u.pointerId) {
-      if (!c) {
-        l(FlashMouseEvent.MOUSE_UP, u);
-        r = false;
+  let finishTouch = __name((event) => {
+    if (primaryPointer?.pointerId === event.pointerId) {
+      if (!pinchActive) {
+        dispatchMouseEvent(FlashMouseEvent.MOUSE_UP, event);
+        mouseButtonDown = false;
       }
-      a = null;
+      primaryPointer = null;
     } else {
-      if (s?.pointerId === u.pointerId) {
-        s = null;
+      if (secondaryPointer?.pointerId === event.pointerId) {
+        secondaryPointer = null;
       }
     }
   }, "finishTouch");
-  i.addEventListener("pointerup", b);
-  let _ = __name((u) => {
-    if (a?.pointerId === u.pointerId) {
-      e.dispatchEvent(new FlashEvent(FlashMouseEvent.POINTER_CANCEL));
-      b(a);
+  canvas.addEventListener("pointerup", finishTouch);
+  let cancelTouch = __name((event) => {
+    if (primaryPointer?.pointerId === event.pointerId) {
+      stage.dispatchEvent(new FlashEvent(FlashMouseEvent.POINTER_CANCEL));
+      finishTouch(primaryPointer);
     } else {
-      if (s?.pointerId === u.pointerId) {
-        b(s);
+      if (secondaryPointer?.pointerId === event.pointerId) {
+        finishTouch(secondaryPointer);
       }
     }
   }, "cancelTouch");
-  i.addEventListener("pointercancel", _);
-  i.addEventListener("lostpointercapture", _);
-  i.addEventListener("mousemove", (u) => {
-    if (!(a != null || s != null)) {
-      l(FlashMouseEvent.MOUSE_MOVE, u);
+  canvas.addEventListener("pointercancel", cancelTouch);
+  canvas.addEventListener("lostpointercapture", cancelTouch);
+  canvas.addEventListener("mousemove", (event) => {
+    if (!(primaryPointer != null || secondaryPointer != null)) {
+      dispatchMouseEvent(FlashMouseEvent.MOUSE_MOVE, event);
     }
   });
-  i.addEventListener("mousedown", (u) => {
-    if (d) {
-      u.preventDefault();
+  canvas.addEventListener("mousedown", (event) => {
+    if (touchPointerSeen) {
+      event.preventDefault();
       return;
     }
-    i.focus();
-    if (u.button !== 0 || isMacControlClick(u)) return;
-    let p = resolveCanvasPoint(i, u, e);
-    updateFocusedTextFieldOnMouseDown(e, p.x, p.y);
-    r = true;
-    l(FlashMouseEvent.MOUSE_DOWN, u);
+    canvas.focus();
+    if (event.button !== 0 || isMacControlClick(event)) return;
+    let canvasPoint = resolveCanvasPoint(canvas, event, stage);
+    updateFocusedTextFieldOnMouseDown(stage, canvasPoint.x, canvasPoint.y);
+    mouseButtonDown = true;
+    dispatchMouseEvent(FlashMouseEvent.MOUSE_DOWN, event);
   });
-  i.addEventListener("mouseup", (u) => {
-    if (!(d || u.button !== 0 || (!r && isMacControlClick(u)))) {
-      l(FlashMouseEvent.MOUSE_UP, u);
-      r = false;
+  canvas.addEventListener("mouseup", (event) => {
+    if (!(touchPointerSeen || event.button !== 0 || (!mouseButtonDown && isMacControlClick(event)))) {
+      dispatchMouseEvent(FlashMouseEvent.MOUSE_UP, event);
+      mouseButtonDown = false;
     }
   });
-  i.addEventListener("click", (u) => {
-    if (!(u.button !== 0 || isMacControlClick(u) || (c && u.detail !== 0))) {
-      l(FlashMouseEvent.CLICK, u);
+  canvas.addEventListener("click", (event) => {
+    if (!(event.button !== 0 || isMacControlClick(event) || (pinchActive && event.detail !== 0))) {
+      dispatchMouseEvent(FlashMouseEvent.CLICK, event);
     }
   });
-  i.addEventListener("dblclick", (u) => {
-    if (!(u.button !== 0 || isMacControlClick(u) || c)) {
-      l(FlashMouseEvent.DOUBLE_CLICK, u);
+  canvas.addEventListener("dblclick", (event) => {
+    if (!(event.button !== 0 || isMacControlClick(event) || pinchActive)) {
+      dispatchMouseEvent(FlashMouseEvent.DOUBLE_CLICK, event);
     }
   });
-  i.addEventListener("contextmenu", (u) => {
-    if (!d && (u.button === 2 || isMacControlClick(u))) {
-      u.preventDefault();
-      let { x: p, y: m } = resolveCanvasPoint(i, u, e);
-      let deepestDisplayObjectAtPoint = findDeepestDisplayObjectAtPoint(e, p, m);
+  canvas.addEventListener("contextmenu", (event) => {
+    if (!touchPointerSeen && (event.button === 2 || isMacControlClick(event))) {
+      event.preventDefault();
+      let { x: canvasX, y: canvasY } = resolveCanvasPoint(canvas, event, stage);
+      let deepestDisplayObjectAtPoint = findDeepestDisplayObjectAtPoint(stage, canvasX, canvasY);
       if (
         deepestDisplayObjectAtPoint instanceof TextField &&
         deepestDisplayObjectAtPoint.replaceRangeWithText() &&
-        textContextMenu(u, deepestDisplayObjectAtPoint)
+        textContextMenu(event, deepestDisplayObjectAtPoint)
       )
         return;
-      l(FlashMouseEvent.RIGHT_CLICK, u);
+      dispatchMouseEvent(FlashMouseEvent.RIGHT_CLICK, event);
     }
   });
-  i.addEventListener(
+  canvas.addEventListener(
     "wheel",
-    (u) => {
-      let p = resolveFlashWheelEvent(u);
-      if (p != null) {
-        if (shouldSuppressBrowserCtrlWheelDefault(u)) {
-          u.preventDefault();
+    (event) => {
+      let flashWheelEvent = resolveFlashWheelEvent(event);
+      if (flashWheelEvent != null) {
+        if (shouldSuppressBrowserCtrlWheelDefault(event)) {
+          event.preventDefault();
         }
-        l(p.type, u, { delta: p.delta });
+        dispatchMouseEvent(flashWheelEvent.type, event, { delta: flashWheelEvent.delta });
       }
     },
     { passive: false },
   );
-  i.addEventListener("mouseenter", (u) => {
-    l(FlashMouseEvent.MOUSE_OVER, u);
+  canvas.addEventListener("mouseenter", (event) => {
+    dispatchMouseEvent(FlashMouseEvent.MOUSE_OVER, event);
   });
-  i.addEventListener("mouseleave", () => {
-    if (!(a != null || s != null)) {
-      r = false;
-      e.dispatchEvent(new FlashEvent(FlashEvent.MOUSE_LEAVE));
-      e.dispatchEvent(new FlashMouseEvent(FlashMouseEvent.MOUSE_OUT, false, false));
+  canvas.addEventListener("mouseleave", () => {
+    if (!(primaryPointer != null || secondaryPointer != null)) {
+      mouseButtonDown = false;
+      stage.dispatchEvent(new FlashEvent(FlashEvent.MOUSE_LEAVE));
+      stage.dispatchEvent(new FlashMouseEvent(FlashMouseEvent.MOUSE_OUT, false, false));
     }
   });
-  return () => c;
+  return () => pinchActive;
 }
 __name(dispatchFrameEventToBranch, "installMouseBridge");
-function updateFocusedTextFieldOnMouseDown(i, e, t) {
-  let focus = i.focus;
-  let displayMouseTarget = findDisplayMouseTarget(i, e, t, FlashMouseEvent.MOUSE_DOWN, false);
-  let s = displayMouseTarget instanceof TextField && displayMouseTarget.selectable ? displayMouseTarget : null;
+function updateFocusedTextFieldOnMouseDown(stage, stageX, stageY) {
+  let focus = stage.focus;
+  let displayMouseTarget = findDisplayMouseTarget(stage, stageX, stageY, FlashMouseEvent.MOUSE_DOWN, false);
+  let mouseDownTextField =
+    displayMouseTarget instanceof TextField && displayMouseTarget.selectable ? displayMouseTarget : null;
   if (focus == null) {
-    if (s == null) {
-      i.dispatchEvent(new FlashFocusEvent(FlashFocusEvent.MOUSE_FOCUS_CHANGE));
+    if (mouseDownTextField == null) {
+      stage.dispatchEvent(new FlashFocusEvent(FlashFocusEvent.MOUSE_FOCUS_CHANGE));
     }
     return;
   }
   if (focus instanceof TextField) {
-    if (s != null && s !== focus) {
-      i.focus = s;
+    if (mouseDownTextField != null && mouseDownTextField !== focus) {
+      stage.focus = mouseDownTextField;
       return;
     }
-    if (!(displayObjectContainsStagePoint(focus, e, t) || focus.keepsFocusOnOutsideClick)) {
-      i.focus = null;
+    if (!(displayObjectContainsStagePoint(focus, stageX, stageY) || focus.keepsFocusOnOutsideClick)) {
+      stage.focus = null;
     }
   }
 }

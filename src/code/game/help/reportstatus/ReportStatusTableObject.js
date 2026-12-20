@@ -17,8 +17,8 @@ var ReportStatusTableObject = class {
   isUpdated(e) {
     return true;
   }
-  getTableCell(e) {
-    switch (e) {
+  getTableCell(column) {
+    switch (column) {
       case MyReportStatus.COLUMN_REPORT_DATE:
         return new TableCell(TableCell.TYPE_TEXT, formatReportDate(this._message.creationTime));
       case MyReportStatus.COLUMN_REPORTED_ACCOUNT:
@@ -62,12 +62,12 @@ var ReportStatusTableObject = class {
         ? this._myReportStatus.localize("report.status.state.decided")
         : this._myReportStatus.localize("report.status.state.pending");
   }
-  getReportedUserDeleted(e) {
-    let t = e == null || e === "";
+  getReportedUserDeleted(reportedAccountName) {
+    let isDeleted = reportedAccountName == null || reportedAccountName === "";
     return {
-      deleted: t,
-      userName: t ? this._myReportStatus.localize("report.status.deleted", "Deleted") : e,
-      textColor: t ? 13762560 : 0,
+      deleted: isDeleted,
+      userName: isDeleted ? this._myReportStatus.localize("report.status.deleted", "Deleted") : reportedAccountName,
+      textColor: isDeleted ? 13762560 : 0,
     };
   }
 };

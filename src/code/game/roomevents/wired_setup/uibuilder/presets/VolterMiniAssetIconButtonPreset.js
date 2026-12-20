@@ -6,11 +6,11 @@ var VolterMiniAssetIconButtonPreset = class VolterMiniAssetIconButtonPreset exte
   static COLOR_YELLOW_HOVERED = 5527335;
   static COLOR_BLUE_HOVERED = 3356769;
   static COLOR_NEUTRAL_HOVERED = 16777215;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, presetWiredStyle) {
+    super(roomEvents, presetManager, presetWiredStyle);
   }
-  setupPreset(e, t, r) {
-    super.setupPreset(e, t, r);
+  setupPreset(assetName, toolTipCaption, onClick) {
+    super.setupPreset(assetName, toolTipCaption, onClick);
   }
   get hoverColor() {
     return MiniAssetIconButtonPreset.YELLOW_ASSETS.indexOf(this._assetName) !== -1
@@ -20,17 +20,17 @@ var VolterMiniAssetIconButtonPreset = class VolterMiniAssetIconButtonPreset exte
         : VolterMiniAssetIconButtonPreset.COLOR_NEUTRAL_HOVERED;
   }
   updateUI() {
-    let e = VolterMiniAssetIconButtonPreset.COLOR_INACTIVE;
+    let color = VolterMiniAssetIconButtonPreset.COLOR_INACTIVE;
     if (this._hovered) {
-      e = this.hoverColor;
+      color = this.hoverColor;
     } else {
       if (this.selected) {
-        e = this.selectedColor;
+        color = this.selectedColor;
       }
     }
-    e |= 4278190080;
-    this.clickArea.color = e;
-    this.marginLeftBg.color = e;
-    this.marginRightBg.color = e;
+    color |= 4278190080;
+    this.clickArea.color = color;
+    this.marginLeftBg.color = color;
+    this.marginRightBg.color = color;
   }
 };

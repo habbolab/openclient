@@ -7,7 +7,7 @@ var CfhTopicsInitMessageParser = class {
   flush() {
     if (this._disposed) return true;
     this._disposed = true;
-    if (this.callForHelpCategories) for (let e of this.callForHelpCategories) e.dispose();
+    if (this.callForHelpCategories) for (let category of this.callForHelpCategories) category.dispose();
     this.callForHelpCategories = null;
     return true;
   }

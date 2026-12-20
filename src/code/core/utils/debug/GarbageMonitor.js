@@ -9,7 +9,7 @@ var GarbageMonitor = class {
   }
   get list() {
     this.compact();
-    return this._entries.map((e) => e.label);
+    return this._entries.map((entry) => entry.label);
   }
   dispose() {
     if (!this._disposed) {
@@ -17,10 +17,10 @@ var GarbageMonitor = class {
       this._disposed = true;
     }
   }
-  insert(e, t = null) {
-    this._entries.push({ label: t ?? e.toString(), ref: new WeakRef(e) });
+  insert(target, label = null) {
+    this._entries.push({ label: label ?? target.toString(), ref: new WeakRef(target) });
   }
   compact() {
-    this._entries = this._entries.filter((e) => e.ref.deref() != null);
+    this._entries = this._entries.filter((entry) => entry.ref.deref() != null);
   }
 };

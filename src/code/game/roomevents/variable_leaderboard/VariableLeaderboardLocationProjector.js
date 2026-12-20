@@ -7,42 +7,48 @@ var VariableLeaderboardLocationProjector = class {
   static MAX_OFFSET_X = 32;
   static X_AXIS = new Vector3d(1, 0, 0);
   static Y_AXIS = new Vector3d(0, 1, 0);
-  static project(roomEngine, t, variableLeaderboardLocationData, a, s, o = -1) {
-    if (roomEngine == null || variableLeaderboardLocationData == null || roomEngine.getRoomCanvasGeometry(t, o) == null)
+  static project(roomEngine, roomId, variableLeaderboardLocationData, viewWidth, viewHeight, canvasId = -1) {
+    if (
+      roomEngine == null ||
+      variableLeaderboardLocationData == null ||
+      roomEngine.getRoomCanvasGeometry(roomId, canvasId) == null
+    )
       return null;
-    let d = this.projectTileCenter(
+    let anchor = this.projectTileCenter(
       roomEngine,
-      t,
+      roomId,
       variableLeaderboardLocationData.tileX,
       variableLeaderboardLocationData.tileY,
-      a,
-      s,
-      o,
+      viewWidth,
+      viewHeight,
+      canvasId,
     );
-    if (d == null) return null;
-    let scale = this.getScale(roomEngine, t, o);
-    d.x += variableLeaderboardLocationData.offsetX * scale;
-    d.y -= variableLeaderboardLocationData.altitude * scale;
-    return d;
+    if (anchor == null) return null;
+    let scale = this.getScale(roomEngine, roomId, canvasId);
+    anchor.x += variableLeaderboardLocationData.offsetX * scale;
+    anchor.y -= variableLeaderboardLocationData.altitude * scale;
+    return anchor;
   }
-  static getWindowPosition(e, t, r) {
-    return e == null ? null : new FlashPoint(e.x - t / 2, e.y - r);
+  static getWindowPosition(anchor, windowWidth, windowHeight) {
+    return anchor == null ? null : new FlashPoint(anchor.x - windowWidth / 2, anchor.y - windowHeight);
   }
-  static getScreenAnchor(e, t, r) {
-    return e == null ? null : new FlashPoint(e.x + t / 2, e.y + r);
+  static getScreenAnchor(windowPosition, windowWidth, windowHeight) {
+    return windowPosition == null
+      ? null
+      : new FlashPoint(windowPosition.x + windowWidth / 2, windowPosition.y + windowHeight);
   }
-  static unproject(roomEngine, t, r, a, s, o = -1) {
-    if (roomEngine == null || r == null) return null;
-    let roomCanvasGeometry = roomEngine.getRoomCanvasGeometry(t, o);
+  static unproject(roomEngine, roomId, screenPoint, viewWidth, viewHeight, canvasId = -1) {
+    if (roomEngine == null || screenPoint == null) return null;
+    let roomCanvasGeometry = roomEngine.getRoomCanvasGeometry(roomId, canvasId);
     if (roomCanvasGeometry == null) return null;
-    let scale = this.getScale(roomEngine, t, o);
+    let scale = this.getScale(roomEngine, roomId, canvasId);
     if (scale === 0) return null;
-    let roomCanvasScale = roomEngine.getRoomCanvasScale(t, o);
-    let roomCanvasScreenOffset = roomEngine.getRoomCanvasScreenOffset(t, o);
+    let roomCanvasScale = roomEngine.getRoomCanvasScale(roomId, canvasId);
+    let roomCanvasScreenOffset = roomEngine.getRoomCanvasScreenOffset(roomId, canvasId);
     if (roomCanvasScale === 0 || roomCanvasScreenOffset == null) return null;
     let flashPoint = new FlashPoint(
-      (r.x - roomCanvasScreenOffset.x) / roomCanvasScale - a / 2,
-      (r.y - roomCanvasScreenOffset.y) / roomCanvasScale - s / 2,
+      (screenPoint.x - roomCanvasScreenOffset.x) / roomCanvasScale - viewWidth / 2,
+      (screenPoint.y - roomCanvasScreenOffset.y) / roomCanvasScale - viewHeight / 2,
     );
     let planePosition = roomCanvasGeometry.getPlanePosition(
       flashPoint,
@@ -51,52 +57,52 @@ var VariableLeaderboardLocationProjector = class {
       this.Y_AXIS,
     );
     if (planePosition == null) return null;
-    let u = Math.floor(planePosition.x) | 0;
-    let p = Math.floor(planePosition.y) | 0;
-    let m = this.projectTileCenter(roomEngine, t, u, p, a, s, o);
-    if (m == null) return null;
-    let v = (r.x - m.x) / scale;
-    let w = Math.round(v) | 0;
-    if (w < this.MIN_OFFSET_X || w > this.MAX_OFFSET_X) {
-      let C = this.projectTileCenter(roomEngine, t, u + 1, p, a, s, o);
-      let W = this.projectTileCenter(roomEngine, t, u, p + 1, a, s, o);
-      if (C == null || W == null) return null;
-      let T = (C.x - m.x) / scale;
-      let k = (W.x - m.x) / scale;
-      let S = Math.abs(T) >= Math.abs(k);
-      let V = S ? T : k;
-      if (V === 0) return null;
-      let z = Math.round(v / V) | 0;
-      if (z === 0) {
-        z = v * V > 0 ? 1 : -1;
+    let tileX = Math.floor(planePosition.x) | 0;
+    let tileY = Math.floor(planePosition.y) | 0;
+    let tileCenter = this.projectTileCenter(roomEngine, roomId, tileX, tileY, viewWidth, viewHeight, canvasId);
+    if (tileCenter == null) return null;
+    let rawOffsetX = (screenPoint.x - tileCenter.x) / scale;
+    let offsetX = Math.round(rawOffsetX) | 0;
+    if (offsetX < this.MIN_OFFSET_X || offsetX > this.MAX_OFFSET_X) {
+      let nextXCenter = this.projectTileCenter(roomEngine, roomId, tileX + 1, tileY, viewWidth, viewHeight, canvasId);
+      let nextYCenter = this.projectTileCenter(roomEngine, roomId, tileX, tileY + 1, viewWidth, viewHeight, canvasId);
+      if (nextXCenter == null || nextYCenter == null) return null;
+      let stepX = (nextXCenter.x - tileCenter.x) / scale;
+      let stepY = (nextYCenter.x - tileCenter.x) / scale;
+      let useXAxis = Math.abs(stepX) >= Math.abs(stepY);
+      let step = useXAxis ? stepX : stepY;
+      if (step === 0) return null;
+      let tileShift = Math.round(rawOffsetX / step) | 0;
+      if (tileShift === 0) {
+        tileShift = rawOffsetX * step > 0 ? 1 : -1;
       }
-      if (S) {
-        u = (u + z) | 0;
+      if (useXAxis) {
+        tileX = (tileX + tileShift) | 0;
       } else {
-        p = (p + z) | 0;
+        tileY = (tileY + tileShift) | 0;
       }
-      m = this.projectTileCenter(roomEngine, t, u, p, a, s, o);
-      if (m == null) return null;
-      w = Math.round((r.x - m.x) / scale) | 0;
+      tileCenter = this.projectTileCenter(roomEngine, roomId, tileX, tileY, viewWidth, viewHeight, canvasId);
+      if (tileCenter == null) return null;
+      offsetX = Math.round((screenPoint.x - tileCenter.x) / scale) | 0;
     }
-    let I = Math.round((m.y - r.y) / scale) | 0;
-    return new VariableLeaderboardLocationData(u, p, w, I);
+    let altitude = Math.round((tileCenter.y - screenPoint.y) / scale) | 0;
+    return new VariableLeaderboardLocationData(tileX, tileY, offsetX, altitude);
   }
-  static projectTileCenter(roomEngine, t, r, a, s, o, d) {
-    let roomCanvasGeometry = roomEngine.getRoomCanvasGeometry(t, d);
-    let roomCanvasScreenOffset = roomEngine.getRoomCanvasScreenOffset(t, d);
+  static projectTileCenter(roomEngine, roomId, tileX, tileY, viewWidth, viewHeight, canvasId) {
+    let roomCanvasGeometry = roomEngine.getRoomCanvasGeometry(roomId, canvasId);
+    let roomCanvasScreenOffset = roomEngine.getRoomCanvasScreenOffset(roomId, canvasId);
     if (roomCanvasGeometry == null || roomCanvasScreenOffset == null) return null;
-    let screenPoint = roomCanvasGeometry.getScreenPoint(new Vector3d((r | 0) + 0.5, (a | 0) + 0.5, 0));
+    let screenPoint = roomCanvasGeometry.getScreenPoint(new Vector3d((tileX | 0) + 0.5, (tileY | 0) + 0.5, 0));
     if (screenPoint == null) return null;
-    let roomCanvasScale = roomEngine.getRoomCanvasScale(t, d);
-    screenPoint.x = (screenPoint.x + s / 2) * roomCanvasScale + roomCanvasScreenOffset.x;
-    screenPoint.y = (screenPoint.y + o / 2) * roomCanvasScale + roomCanvasScreenOffset.y;
+    let roomCanvasScale = roomEngine.getRoomCanvasScale(roomId, canvasId);
+    screenPoint.x = (screenPoint.x + viewWidth / 2) * roomCanvasScale + roomCanvasScreenOffset.x;
+    screenPoint.y = (screenPoint.y + viewHeight / 2) * roomCanvasScale + roomCanvasScreenOffset.y;
     return screenPoint;
   }
-  static getScale(roomEngine, t, r = -1) {
+  static getScale(roomEngine, roomId, canvasId = -1) {
     return (
-      (roomEngine.getRoomCanvasGeometry(t, r).scale / this.BASE_GEOMETRY_SCALE) *
-      Math.abs(roomEngine.getRoomCanvasScale(t, r))
+      (roomEngine.getRoomCanvasGeometry(roomId, canvasId).scale / this.BASE_GEOMETRY_SCALE) *
+      Math.abs(roomEngine.getRoomCanvasScale(roomId, canvasId))
     );
   }
 };

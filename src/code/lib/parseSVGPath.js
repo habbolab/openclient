@@ -1,124 +1,131 @@
-function parseSVGPath(i, e) {
-  let t = parse(i);
-  let r = [];
-  let a = null;
-  let s = 0;
-  let o = 0;
-  for (let i = 0; i < t.length; i++) {
-    let c = t[i];
-    let f = c[0];
-    let l = c;
-    switch (f) {
+function parseSVGPath(i, graphicsPath) {
+  let commands = parse(i);
+  let subpathStack = [];
+  let subpath = null;
+  let currentX = 0;
+  let currentY = 0;
+  for (let i = 0; i < commands.length; i++) {
+    let segment = commands[i];
+    let commandType = segment[0];
+    let args = segment;
+    switch (commandType) {
       case "M":
-        s = l[1];
-        o = l[2];
-        e.moveTo(s, o);
+        currentX = args[1];
+        currentY = args[2];
+        graphicsPath.moveTo(currentX, currentY);
         break;
       case "m":
-        s += l[1];
-        o += l[2];
-        e.moveTo(s, o);
+        currentX += args[1];
+        currentY += args[2];
+        graphicsPath.moveTo(currentX, currentY);
         break;
       case "H":
-        s = l[1];
-        e.lineTo(s, o);
+        currentX = args[1];
+        graphicsPath.lineTo(currentX, currentY);
         break;
       case "h":
-        s += l[1];
-        e.lineTo(s, o);
+        currentX += args[1];
+        graphicsPath.lineTo(currentX, currentY);
         break;
       case "V":
-        o = l[1];
-        e.lineTo(s, o);
+        currentY = args[1];
+        graphicsPath.lineTo(currentX, currentY);
         break;
       case "v":
-        o += l[1];
-        e.lineTo(s, o);
+        currentY += args[1];
+        graphicsPath.lineTo(currentX, currentY);
         break;
       case "L":
-        s = l[1];
-        o = l[2];
-        e.lineTo(s, o);
+        currentX = args[1];
+        currentY = args[2];
+        graphicsPath.lineTo(currentX, currentY);
         break;
       case "l":
-        s += l[1];
-        o += l[2];
-        e.lineTo(s, o);
+        currentX += args[1];
+        currentY += args[2];
+        graphicsPath.lineTo(currentX, currentY);
         break;
       case "C":
-        s = l[5];
-        o = l[6];
-        e.bezierCurveTo(l[1], l[2], l[3], l[4], s, o);
+        currentX = args[5];
+        currentY = args[6];
+        graphicsPath.bezierCurveTo(args[1], args[2], args[3], args[4], currentX, currentY);
         break;
       case "c":
-        e.bezierCurveTo(s + l[1], o + l[2], s + l[3], o + l[4], s + l[5], o + l[6]);
-        s += l[5];
-        o += l[6];
+        graphicsPath.bezierCurveTo(
+          currentX + args[1],
+          currentY + args[2],
+          currentX + args[3],
+          currentY + args[4],
+          currentX + args[5],
+          currentY + args[6],
+        );
+        currentX += args[5];
+        currentY += args[6];
         break;
       case "S":
-        s = l[3];
-        o = l[4];
-        e.bezierCurveToShort(l[1], l[2], s, o);
+        currentX = args[3];
+        currentY = args[4];
+        graphicsPath.bezierCurveToShort(args[1], args[2], currentX, currentY);
         break;
       case "s":
-        e.bezierCurveToShort(s + l[1], o + l[2], s + l[3], o + l[4]);
-        s += l[3];
-        o += l[4];
+        graphicsPath.bezierCurveToShort(currentX + args[1], currentY + args[2], currentX + args[3], currentY + args[4]);
+        currentX += args[3];
+        currentY += args[4];
         break;
       case "Q":
-        s = l[3];
-        o = l[4];
-        e.quadraticCurveTo(l[1], l[2], s, o);
+        currentX = args[3];
+        currentY = args[4];
+        graphicsPath.quadraticCurveTo(args[1], args[2], currentX, currentY);
         break;
       case "q":
-        e.quadraticCurveTo(s + l[1], o + l[2], s + l[3], o + l[4]);
-        s += l[3];
-        o += l[4];
+        graphicsPath.quadraticCurveTo(currentX + args[1], currentY + args[2], currentX + args[3], currentY + args[4]);
+        currentX += args[3];
+        currentY += args[4];
         break;
       case "T":
-        s = l[1];
-        o = l[2];
-        e.quadraticCurveToShort(s, o);
+        currentX = args[1];
+        currentY = args[2];
+        graphicsPath.quadraticCurveToShort(currentX, currentY);
         break;
       case "t":
-        s += l[1];
-        o += l[2];
-        e.quadraticCurveToShort(s, o);
+        currentX += args[1];
+        currentY += args[2];
+        graphicsPath.quadraticCurveToShort(currentX, currentY);
         break;
       case "A":
-        s = l[6];
-        o = l[7];
-        e.arcToSvg(l[1], l[2], l[3], l[4], l[5], s, o);
+        currentX = args[6];
+        currentY = args[7];
+        graphicsPath.arcToSvg(args[1], args[2], args[3], args[4], args[5], currentX, currentY);
         break;
       case "a":
-        s += l[6];
-        o += l[7];
-        e.arcToSvg(l[1], l[2], l[3], l[4], l[5], s, o);
+        currentX += args[6];
+        currentY += args[7];
+        graphicsPath.arcToSvg(args[1], args[2], args[3], args[4], args[5], currentX, currentY);
         break;
       case "Z":
       case "z":
-        e.closePath();
-        if (r.length > 0) {
-          a = r.pop();
-          if (a) {
-            s = a.startX;
-            o = a.startY;
+        graphicsPath.closePath();
+        if (subpathStack.length > 0) {
+          subpath = subpathStack.pop();
+          if (subpath) {
+            currentX = subpath.startX;
+            currentY = subpath.startY;
           } else {
-            s = 0;
-            o = 0;
+            currentX = 0;
+            currentY = 0;
           }
         }
-        a = null;
+        subpath = null;
         break;
       default:
-        warn(`Unknown SVG path command: ${f}`);
+        warn(`Unknown SVG path command: ${commandType}`);
     }
-    if (f !== "Z" && f !== "z" && a === null) {
-      a = { startX: s, startY: o };
-      r.push(a);
+    if (commandType !== "Z" && commandType !== "z" && subpath === null) {
+      subpath = { startX: currentX, startY: currentY };
+      subpathStack.push(subpath);
     }
   }
-  return e;
+  return graphicsPath;
 }
 var initParseSVGPath = __esm(() => {
   "use strict";

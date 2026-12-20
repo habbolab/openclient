@@ -3,9 +3,11 @@ var FurnitureGroupForumTerminalLogic = class extends FurnitureGuildCustomizedLog
     __name(this, "FurnitureGroupForumTerminalLogic");
   }
   openContextMenu() {}
-  updateGuildId(e) {
-    super.updateGuildId(e);
-    this.object?.getModelController()?.setString(RoomObjectVariableEnum.FURNITURE_INTERNAL_LINK, `groupforum/${e}`);
+  updateGuildId(guildId) {
+    super.updateGuildId(guildId);
+    this.object
+      ?.getModelController()
+      ?.setString(RoomObjectVariableEnum.FURNITURE_INTERNAL_LINK, `groupforum/${guildId}`);
   }
   useObject() {
     if (this.object != null) {

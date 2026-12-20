@@ -1,6 +1,6 @@
 var IssueBundle = class {
-  constructor(e, issueMessageData) {
-    this._id = e;
+  constructor(id, issueMessageData) {
+    this._id = id;
     this._state = issueMessageData.state;
     this._pickerUserId = issueMessageData.pickerUserId;
     this._pickerName = issueMessageData.pickerUserName ?? "";
@@ -42,36 +42,37 @@ var IssueBundle = class {
   get issueAgeInMilliseconds() {
     return this._issueAgeInMilliseconds;
   }
-  matches(issueMessageData, t = false) {
+  matches(issueMessageData, ignoreStateAndPicker = false) {
     return !(
       this._groupingId === 0 ||
       issueMessageData.groupingId === 0 ||
       this._groupingId !== issueMessageData.groupingId ||
       this._reportedUserId !== issueMessageData.reportedUserId ||
-      (!t && (this.state !== issueMessageData.state || this.pickerUserId !== issueMessageData.pickerUserId))
+      (!ignoreStateAndPicker &&
+        (this.state !== issueMessageData.state || this.pickerUserId !== issueMessageData.pickerUserId))
     );
   }
-  contains(e) {
-    return this._issues.getKeys().includes(e);
+  contains(issueId) {
+    return this._issues.getKeys().includes(issueId);
   }
   updateIssue(issueMessageData) {
     this.removeIssue(issueMessageData.issueId);
     this.addIssue(issueMessageData);
   }
-  removeIssue(e) {
-    let t = this._issues.remove(e) ?? null;
-    if (t != null) {
-      if ((t.message ?? "") !== "") {
+  removeIssue(issueId) {
+    let issue = this._issues.remove(issueId) ?? null;
+    if (issue != null) {
+      if ((issue.message ?? "") !== "") {
         this._messageCount--;
       }
-      if (this._oldestIssue === t) {
+      if (this._oldestIssue === issue) {
         this._oldestIssue = null;
       }
-      if (this._highestPriorityIssue === t) {
+      if (this._highestPriorityIssue === issue) {
         this._highestPriorityIssue = null;
       }
     }
-    return t;
+    return issue;
   }
   get highestPriority() {
     return this.getHighestPriorityIssue()?.priority ?? 0;
@@ -79,22 +80,22 @@ var IssueBundle = class {
   getHighestPriorityIssue() {
     if (this._highestPriorityIssue == null) {
       if (this._issues.length < 1) return null;
-      let e = null;
-      let t = null;
+      let bestOtherIssue = null;
+      let bestCategorizedIssue = null;
       for (let i = 0; i < this._issues.length; i++) {
         let withIndex = this._issues.getWithIndex(i);
         if (withIndex == null) continue;
         if (withIndex.reportedCategoryId > 0 && withIndex.reportedCategoryId < 100) {
-          if (t == null || t.priority > withIndex.priority) {
-            t = withIndex;
+          if (bestCategorizedIssue == null || bestCategorizedIssue.priority > withIndex.priority) {
+            bestCategorizedIssue = withIndex;
           }
         } else {
-          if (e == null || e.priority > withIndex.priority) {
-            e = withIndex;
+          if (bestOtherIssue == null || bestOtherIssue.priority > withIndex.priority) {
+            bestOtherIssue = withIndex;
           }
         }
       }
-      this._highestPriorityIssue = t ?? e;
+      this._highestPriorityIssue = bestCategorizedIssue ?? bestOtherIssue;
     }
     return this._highestPriorityIssue;
   }
@@ -107,16 +108,16 @@ var IssueBundle = class {
   getMessageCount() {
     return this._messageCount;
   }
-  getOpenTime(e) {
-    let t = this._oldestIssue;
-    if (t == null) {
-      for (let r of this._issues.getValues())
-        if (t == null || r.issueAgeInMilliseconds > t.issueAgeInMilliseconds) {
-          t = r;
+  getOpenTime(now) {
+    let oldestIssue = this._oldestIssue;
+    if (oldestIssue == null) {
+      for (let issue of this._issues.getValues())
+        if (oldestIssue == null || issue.issueAgeInMilliseconds > oldestIssue.issueAgeInMilliseconds) {
+          oldestIssue = issue;
         }
-      this._oldestIssue = t;
+      this._oldestIssue = oldestIssue;
     }
-    return t?.getOpenTime(e) ?? "";
+    return oldestIssue?.getOpenTime(now) ?? "";
   }
   addIssue(oldestIssue) {
     this._issues.add(oldestIssue.issueId, oldestIssue);

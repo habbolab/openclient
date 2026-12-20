@@ -12,211 +12,211 @@ var deflateModule = {
 };
 var FAST_BAD = 16209;
 var FAST_TYPE = 16191;
-var inflateFast = __name(function (e, t) {
-  let r;
-  let a;
-  let s;
-  let o;
-  let d;
-  let c;
-  let f;
-  let l;
-  let b;
-  let _;
-  let u;
-  let p;
-  let m;
-  let v;
-  let w;
-  let I;
-  let C;
-  let W;
-  let T;
-  let k;
-  let S;
-  let V;
-  let z;
-  let X;
-  let state = e.state;
-  r = e.next_in;
-  z = e.input;
-  a = r + (e.avail_in - 5);
-  s = e.next_out;
-  X = e.output;
-  o = s - (t - e.avail_out);
-  d = s + (e.avail_out - 257);
-  c = state.dmax;
-  f = state.wsize;
-  l = state.whave;
-  b = state.wnext;
-  _ = state.window;
-  u = state.hold;
-  p = state.bits;
-  m = state.lencode;
-  v = state.distcode;
-  w = (1 << state.lenbits) - 1;
-  I = (1 << state.distbits) - 1;
+var inflateFast = __name(function (stream, start) {
+  let inPos;
+  let lastIn;
+  let outPos;
+  let outStart;
+  let outEnd;
+  let maxDist;
+  let windowSize;
+  let windowHave;
+  let windowNext;
+  let slidingWindow;
+  let hold;
+  let bits;
+  let lenCode;
+  let distCode;
+  let lenMask;
+  let distMask;
+  let here;
+  let op;
+  let len;
+  let dist;
+  let copyFrom;
+  let copySource;
+  let input;
+  let output;
+  let state = stream.state;
+  inPos = stream.next_in;
+  input = stream.input;
+  lastIn = inPos + (stream.avail_in - 5);
+  outPos = stream.next_out;
+  output = stream.output;
+  outStart = outPos - (start - stream.avail_out);
+  outEnd = outPos + (stream.avail_out - 257);
+  maxDist = state.dmax;
+  windowSize = state.wsize;
+  windowHave = state.whave;
+  windowNext = state.wnext;
+  slidingWindow = state.window;
+  hold = state.hold;
+  bits = state.bits;
+  lenCode = state.lencode;
+  distCode = state.distcode;
+  lenMask = (1 << state.lenbits) - 1;
+  distMask = (1 << state.distbits) - 1;
   e: do {
-    if (p < 15) {
-      u += z[r++] << p;
-      p += 8;
-      u += z[r++] << p;
-      p += 8;
+    if (bits < 15) {
+      hold += input[inPos++] << bits;
+      bits += 8;
+      hold += input[inPos++] << bits;
+      bits += 8;
     }
-    C = m[u & w];
+    here = lenCode[hold & lenMask];
     t: for (;;) {
-      W = C >>> 24;
-      u >>>= W;
-      p -= W;
-      W = (C >>> 16) & 255;
-      if (W === 0) X[s++] = C & 65535;
-      else if (W & 16) {
-        T = C & 65535;
-        W &= 15;
-        if (W) {
-          if (p < W) {
-            u += z[r++] << p;
-            p += 8;
+      op = here >>> 24;
+      hold >>>= op;
+      bits -= op;
+      op = (here >>> 16) & 255;
+      if (op === 0) output[outPos++] = here & 65535;
+      else if (op & 16) {
+        len = here & 65535;
+        op &= 15;
+        if (op) {
+          if (bits < op) {
+            hold += input[inPos++] << bits;
+            bits += 8;
           }
-          T += u & ((1 << W) - 1);
-          u >>>= W;
-          p -= W;
+          len += hold & ((1 << op) - 1);
+          hold >>>= op;
+          bits -= op;
         }
-        if (p < 15) {
-          u += z[r++] << p;
-          p += 8;
-          u += z[r++] << p;
-          p += 8;
+        if (bits < 15) {
+          hold += input[inPos++] << bits;
+          bits += 8;
+          hold += input[inPos++] << bits;
+          bits += 8;
         }
-        C = v[u & I];
+        here = distCode[hold & distMask];
         r: for (;;) {
-          W = C >>> 24;
-          u >>>= W;
-          p -= W;
-          W = (C >>> 16) & 255;
-          if (W & 16) {
-            k = C & 65535;
-            W &= 15;
-            if (p < W) {
-              u += z[r++] << p;
-              p += 8;
-              if (p < W) {
-                u += z[r++] << p;
-                p += 8;
+          op = here >>> 24;
+          hold >>>= op;
+          bits -= op;
+          op = (here >>> 16) & 255;
+          if (op & 16) {
+            dist = here & 65535;
+            op &= 15;
+            if (bits < op) {
+              hold += input[inPos++] << bits;
+              bits += 8;
+              if (bits < op) {
+                hold += input[inPos++] << bits;
+                bits += 8;
               }
             }
-            k += u & ((1 << W) - 1);
-            if (k > c) {
-              e.msg = "invalid distance too far back";
+            dist += hold & ((1 << op) - 1);
+            if (dist > maxDist) {
+              stream.msg = "invalid distance too far back";
               state.mode = FAST_BAD;
               break e;
             }
-            u >>>= W;
-            p -= W;
-            W = s - o;
-            if (k > W) {
-              W = k - W;
-              if (W > l && state.sane) {
-                e.msg = "invalid distance too far back";
+            hold >>>= op;
+            bits -= op;
+            op = outPos - outStart;
+            if (dist > op) {
+              op = dist - op;
+              if (op > windowHave && state.sane) {
+                stream.msg = "invalid distance too far back";
                 state.mode = FAST_BAD;
                 break e;
               }
-              S = 0;
-              V = _;
-              if (b === 0) {
-                S += f - W;
-                if (W < T) {
-                  T -= W;
-                  do X[s++] = _[S++];
-                  while (--W);
-                  S = s - k;
-                  V = X;
+              copyFrom = 0;
+              copySource = slidingWindow;
+              if (windowNext === 0) {
+                copyFrom += windowSize - op;
+                if (op < len) {
+                  len -= op;
+                  do output[outPos++] = slidingWindow[copyFrom++];
+                  while (--op);
+                  copyFrom = outPos - dist;
+                  copySource = output;
                 }
-              } else if (b < W) {
-                S += f + b - W;
-                W -= b;
-                if (W < T) {
-                  T -= W;
-                  do X[s++] = _[S++];
-                  while (--W);
-                  S = 0;
-                  if (b < T) {
-                    W = b;
-                    T -= W;
-                    do X[s++] = _[S++];
-                    while (--W);
-                    S = s - k;
-                    V = X;
+              } else if (windowNext < op) {
+                copyFrom += windowSize + windowNext - op;
+                op -= windowNext;
+                if (op < len) {
+                  len -= op;
+                  do output[outPos++] = slidingWindow[copyFrom++];
+                  while (--op);
+                  copyFrom = 0;
+                  if (windowNext < len) {
+                    op = windowNext;
+                    len -= op;
+                    do output[outPos++] = slidingWindow[copyFrom++];
+                    while (--op);
+                    copyFrom = outPos - dist;
+                    copySource = output;
                   }
                 }
-              } else if (((S += b - W), W < T)) {
-                T -= W;
-                do X[s++] = _[S++];
-                while (--W);
-                S = s - k;
-                V = X;
+              } else if (((copyFrom += windowNext - op), op < len)) {
+                len -= op;
+                do output[outPos++] = slidingWindow[copyFrom++];
+                while (--op);
+                copyFrom = outPos - dist;
+                copySource = output;
               }
-              for (; T > 2;) {
-                X[s++] = V[S++];
-                X[s++] = V[S++];
-                X[s++] = V[S++];
-                T -= 3;
+              for (; len > 2;) {
+                output[outPos++] = copySource[copyFrom++];
+                output[outPos++] = copySource[copyFrom++];
+                output[outPos++] = copySource[copyFrom++];
+                len -= 3;
               }
-              if (T) {
-                X[s++] = V[S++];
-                if (T > 1) {
-                  X[s++] = V[S++];
+              if (len) {
+                output[outPos++] = copySource[copyFrom++];
+                if (len > 1) {
+                  output[outPos++] = copySource[copyFrom++];
                 }
               }
             } else {
-              S = s - k;
+              copyFrom = outPos - dist;
               do {
-                X[s++] = X[S++];
-                X[s++] = X[S++];
-                X[s++] = X[S++];
-                T -= 3;
-              } while (T > 2);
-              if (T) {
-                X[s++] = X[S++];
-                if (T > 1) {
-                  X[s++] = X[S++];
+                output[outPos++] = output[copyFrom++];
+                output[outPos++] = output[copyFrom++];
+                output[outPos++] = output[copyFrom++];
+                len -= 3;
+              } while (len > 2);
+              if (len) {
+                output[outPos++] = output[copyFrom++];
+                if (len > 1) {
+                  output[outPos++] = output[copyFrom++];
                 }
               }
             }
-          } else if ((W & 64) === 0) {
-            C = v[(C & 65535) + (u & ((1 << W) - 1))];
+          } else if ((op & 64) === 0) {
+            here = distCode[(here & 65535) + (hold & ((1 << op) - 1))];
             continue r;
           } else {
-            e.msg = "invalid distance code";
+            stream.msg = "invalid distance code";
             state.mode = FAST_BAD;
             break e;
           }
           break;
         }
-      } else if ((W & 64) === 0) {
-        C = m[(C & 65535) + (u & ((1 << W) - 1))];
+      } else if ((op & 64) === 0) {
+        here = lenCode[(here & 65535) + (hold & ((1 << op) - 1))];
         continue t;
-      } else if (W & 32) {
+      } else if (op & 32) {
         state.mode = FAST_TYPE;
         break e;
       } else {
-        e.msg = "invalid literal/length code";
+        stream.msg = "invalid literal/length code";
         state.mode = FAST_BAD;
         break e;
       }
       break;
     }
-  } while (r < a && s < d);
-  T = p >> 3;
-  r -= T;
-  p -= T << 3;
-  u &= (1 << p) - 1;
-  e.next_in = r;
-  e.next_out = s;
-  e.avail_in = r < a ? 5 + (a - r) : 5 - (r - a);
-  e.avail_out = s < d ? 257 + (d - s) : 257 - (s - d);
-  state.hold = u;
-  state.bits = p;
+  } while (inPos < lastIn && outPos < outEnd);
+  len = bits >> 3;
+  inPos -= len;
+  bits -= len << 3;
+  hold &= (1 << bits) - 1;
+  stream.next_in = inPos;
+  stream.next_out = outPos;
+  stream.avail_in = inPos < lastIn ? 5 + (lastIn - inPos) : 5 - (inPos - lastIn);
+  stream.avail_out = outPos < outEnd ? 257 + (outEnd - outPos) : 257 - (outPos - outEnd);
+  state.hold = hold;
+  state.bits = bits;
 }, "inflate_fast");
 var MAXBITS = 15;
 var ENOUGH_LENS = 852;
@@ -240,123 +240,127 @@ var dext = new Uint8Array([
   16, 16, 16, 16, 17, 17, 18, 18, 19, 19, 20, 20, 21, 21, 22, 22, 23, 23, 24, 24, 25, 25, 26, 26, 27, 27, 28, 28, 29,
   29, 64, 64,
 ]);
-var inflateTable = __name((i, e, t, r, a, s, o, d) => {
-  let bits = d.bits;
-  let f = 0;
-  let l = 0;
-  let b = 0;
-  let _ = 0;
-  let u = 0;
-  let p = 0;
-  let m = 0;
-  let v = 0;
-  let w = 0;
-  let I = 0;
-  let C;
-  let W;
-  let T;
-  let k;
-  let S;
-  let V = null;
-  let z;
+var inflateTable = __name((codeType, lens, lensIndex, codes, table, tableIndex, work, options) => {
+  let bits = options.bits;
+  let len = 0;
+  let sym = 0;
+  let minLen = 0;
+  let maxLen = 0;
+  let rootBits = 0;
+  let currBits = 0;
+  let dropBits = 0;
+  let left = 0;
+  let used = 0;
+  let huff = 0;
+  let incr;
+  let fill;
+  let low;
+  let mask;
+  let nextIndex;
+  let base = null;
+  let matchSymbol;
   let uint16Array = new Uint16Array(MAXBITS + 1);
   let uint16Array2 = new Uint16Array(MAXBITS + 1);
-  let te = null;
-  let J;
-  let ce;
-  let Ue;
-  for (f = 0; f <= MAXBITS; f++) uint16Array[f] = 0;
-  for (l = 0; l < r; l++) uint16Array[e[t + l]]++;
-  for (u = bits, _ = MAXBITS; _ >= 1 && uint16Array[_] === 0; _--);
-  if (u > _) {
-    u = _;
+  let extra = null;
+  let hereBits;
+  let hereOp;
+  let hereVal;
+  for (len = 0; len <= MAXBITS; len++) uint16Array[len] = 0;
+  for (sym = 0; sym < codes; sym++) uint16Array[lens[lensIndex + sym]]++;
+  for (rootBits = bits, maxLen = MAXBITS; maxLen >= 1 && uint16Array[maxLen] === 0; maxLen--);
+  if (rootBits > maxLen) {
+    rootBits = maxLen;
   }
-  if (_ === 0) {
-    a[s++] = (1 << 24) | (64 << 16) | 0;
-    a[s++] = (1 << 24) | (64 << 16) | 0;
-    d.bits = 1;
+  if (maxLen === 0) {
+    table[tableIndex++] = (1 << 24) | (64 << 16) | 0;
+    table[tableIndex++] = (1 << 24) | (64 << 16) | 0;
+    options.bits = 1;
     return 0;
   }
-  for (b = 1; b < _ && uint16Array[b] === 0; b++);
-  for (u < b && (u = b), v = 1, f = 1; f <= MAXBITS; f++) if (((v <<= 1), (v -= uint16Array[f]), v < 0)) return -1;
-  if (v > 0 && (i === CODES || _ !== 1)) return -1;
-  for (uint16Array2[1] = 0, f = 1; f < MAXBITS; f++) uint16Array2[f + 1] = uint16Array2[f] + uint16Array[f];
-  for (l = 0; l < r; l++)
-    if (e[t + l] !== 0) {
-      o[uint16Array2[e[t + l]]++] = l;
+  for (minLen = 1; minLen < maxLen && uint16Array[minLen] === 0; minLen++);
+  for (rootBits < minLen && (rootBits = minLen), left = 1, len = 1; len <= MAXBITS; len++)
+    if (((left <<= 1), (left -= uint16Array[len]), left < 0)) return -1;
+  if (left > 0 && (codeType === CODES || maxLen !== 1)) return -1;
+  for (uint16Array2[1] = 0, len = 1; len < MAXBITS; len++) uint16Array2[len + 1] = uint16Array2[len] + uint16Array[len];
+  for (sym = 0; sym < codes; sym++)
+    if (lens[lensIndex + sym] !== 0) {
+      work[uint16Array2[lens[lensIndex + sym]]++] = sym;
     }
-  if (i === CODES) {
-    V = te = o;
-    z = 20;
+  if (codeType === CODES) {
+    base = extra = work;
+    matchSymbol = 20;
   } else {
-    if (i === LENS) {
-      V = lbase;
-      te = lext;
-      z = 257;
+    if (codeType === LENS) {
+      base = lbase;
+      extra = lext;
+      matchSymbol = 257;
     } else {
-      V = dbase;
-      te = dext;
-      z = 0;
+      base = dbase;
+      extra = dext;
+      matchSymbol = 0;
     }
   }
-  I = 0;
-  l = 0;
-  f = b;
-  S = s;
-  p = u;
-  m = 0;
-  T = -1;
-  w = 1 << u;
-  k = w - 1;
-  if ((i === LENS && w > ENOUGH_LENS) || (i === DISTS && w > ENOUGH_DISTS)) return 1;
+  huff = 0;
+  sym = 0;
+  len = minLen;
+  nextIndex = tableIndex;
+  currBits = rootBits;
+  dropBits = 0;
+  low = -1;
+  used = 1 << rootBits;
+  mask = used - 1;
+  if ((codeType === LENS && used > ENOUGH_LENS) || (codeType === DISTS && used > ENOUGH_DISTS)) return 1;
   for (;;) {
-    J = f - m;
-    if (o[l] + 1 < z) {
-      ce = 0;
-      Ue = o[l];
+    hereBits = len - dropBits;
+    if (work[sym] + 1 < matchSymbol) {
+      hereOp = 0;
+      hereVal = work[sym];
     } else {
-      if (o[l] >= z) {
-        ce = te[o[l] - z];
-        Ue = V[o[l] - z];
+      if (work[sym] >= matchSymbol) {
+        hereOp = extra[work[sym] - matchSymbol];
+        hereVal = base[work[sym] - matchSymbol];
       } else {
-        ce = 96;
-        Ue = 0;
+        hereOp = 96;
+        hereVal = 0;
       }
     }
-    C = 1 << (f - m);
-    W = 1 << p;
-    b = W;
+    incr = 1 << (len - dropBits);
+    fill = 1 << currBits;
+    minLen = fill;
     do {
-      W -= C;
-      a[S + (I >> m) + W] = (J << 24) | (ce << 16) | Ue | 0;
-    } while (W !== 0);
-    for (C = 1 << (f - 1); I & C;) C >>= 1;
-    if (C !== 0) {
-      I &= C - 1;
-      I += C;
+      fill -= incr;
+      table[nextIndex + (huff >> dropBits) + fill] = (hereBits << 24) | (hereOp << 16) | hereVal | 0;
+    } while (fill !== 0);
+    for (incr = 1 << (len - 1); huff & incr;) incr >>= 1;
+    if (incr !== 0) {
+      huff &= incr - 1;
+      huff += incr;
     } else {
-      I = 0;
+      huff = 0;
     }
-    l++;
-    if (--uint16Array[f] === 0) {
-      if (f === _) break;
-      f = e[t + o[l]];
+    sym++;
+    if (--uint16Array[len] === 0) {
+      if (len === maxLen) break;
+      len = lens[lensIndex + work[sym]];
     }
-    if (f > u && (I & k) !== T) {
-      for (m === 0 && (m = u), S += b, p = f - m, v = 1 << p; p + m < _ && ((v -= uint16Array[p + m]), !(v <= 0));) {
-        p++;
-        v <<= 1;
+    if (len > rootBits && (huff & mask) !== low) {
+      for (
+        dropBits === 0 && (dropBits = rootBits), nextIndex += minLen, currBits = len - dropBits, left = 1 << currBits;
+        currBits + dropBits < maxLen && ((left -= uint16Array[currBits + dropBits]), !(left <= 0));
+      ) {
+        currBits++;
+        left <<= 1;
       }
-      w += 1 << p;
-      if ((i === LENS && w > ENOUGH_LENS) || (i === DISTS && w > ENOUGH_DISTS)) return 1;
-      T = I & k;
-      a[T] = (u << 24) | (p << 16) | (S - s) | 0;
+      used += 1 << currBits;
+      if ((codeType === LENS && used > ENOUGH_LENS) || (codeType === DISTS && used > ENOUGH_DISTS)) return 1;
+      low = huff & mask;
+      table[low] = (rootBits << 24) | (currBits << 16) | (nextIndex - tableIndex) | 0;
     }
   }
-  if (I !== 0) {
-    a[S + I] = ((f - m) << 24) | (64 << 16) | 0;
+  if (huff !== 0) {
+    table[nextIndex + huff] = ((len - dropBits) << 24) | (64 << 16) | 0;
   }
-  d.bits = u;
+  options.bits = rootBits;
   return 0;
 }, "inflate_table");
 var inftrees = inflateTable;
@@ -413,7 +417,7 @@ var INFLATE_ENOUGH_DISTS = 592;
 var INFLATE_MAX_WBITS = 15;
 var DEF_WBITS = INFLATE_MAX_WBITS;
 var zswap32 = __name(
-  (i) => ((i >>> 24) & 255) + ((i >>> 8) & 65280) + ((i & 65280) << 8) + ((i & 255) << 24),
+  (value) => ((value >>> 24) & 255) + ((value >>> 8) & 65280) + ((value & 65280) << 8) + ((value & 255) << 24),
   "zswap32",
 );
 function InflateState() {

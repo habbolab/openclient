@@ -62,9 +62,9 @@ var RecyclerLogic = class RecyclerLogic {
   releaseAllSlots() {
     if (this.ready) {
       for (let i = 0; i < this._numberOfSlots; i++) {
-        let t = this._furniSlotItems[i];
-        if (t != null) {
-          this._catalog?.returnInventoryFurniFromRecycler(t.id);
+        let slotItem = this._furniSlotItems[i];
+        if (slotItem != null) {
+          this._catalog?.returnInventoryFurniFromRecycler(slotItem.id);
           this._furniSlotItems[i] = null;
         }
       }
@@ -88,9 +88,9 @@ var RecyclerLogic = class RecyclerLogic {
       this._systemStatus = RecyclerStatusMessageEvent.SYSTEM_STATUS_TIMEOUT;
     }
   }
-  setSystemStatus(systemStatus, t) {
+  setSystemStatus(systemStatus, timeoutSeconds) {
     this._systemStatus = systemStatus;
-    this.setNextRecycleAllowedTimestamp(getTimer() + t * 1e3);
+    this.setNextRecycleAllowedTimestamp(getTimer() + timeoutSeconds * 1e3);
     if (!this.systemActive) {
       if (this._view == null || this._view.disposed) return;
       this._view.updateUI();
@@ -106,9 +106,9 @@ var RecyclerLogic = class RecyclerLogic {
       this.updateRecyclerSlots(),
       this.updateRecyclerButton());
   }
-  setFinished(e, t) {
+  setFinished(finishedStatus, t) {
     if (this.statusActive && ((this._localStatus = RecyclerLogic.STATUS_READY), !!this.systemActive)) {
-      switch (e) {
+      switch (finishedStatus) {
         case RecyclerFinishedMessageEvent.FINISHED_OK:
           this._view?.updateUI();
           break;
@@ -122,43 +122,43 @@ var RecyclerLogic = class RecyclerLogic {
       this.releaseAllSlots();
     }
   }
-  getSlotContent(e) {
-    return e < 0 || e >= this._furniSlotItems.length ? null : this._furniSlotItems[e];
+  getSlotContent(slotIndex) {
+    return slotIndex < 0 || slotIndex >= this._furniSlotItems.length ? null : this._furniSlotItems[slotIndex];
   }
-  placeObjectAtSlot(e, t, r, a, s, o = false) {
+  placeObjectAtSlot(slotIndex, t, category, typeId, xxxExtra, useFirstFreeSlot = false) {
     if (!this.ready) return;
-    let d;
-    if (!o) {
-      d = this._furniSlotItems[e];
-      if (d != null) {
-        this.releaseSlot(e);
+    let slotItem;
+    if (!useFirstFreeSlot) {
+      slotItem = this._furniSlotItems[slotIndex];
+      if (slotItem != null) {
+        this.releaseSlot(slotIndex);
       }
     } else if (this._furniSlotItems.length > 0) {
-      d = this._furniSlotItems[0];
-      let f = 0;
-      for (; d != null && f < this._numberOfSlots;) {
-        d = this._furniSlotItems[f];
-        if (d != null) {
-          f++;
+      slotItem = this._furniSlotItems[0];
+      let searchIndex = 0;
+      for (; slotItem != null && searchIndex < this._numberOfSlots;) {
+        slotItem = this._furniSlotItems[searchIndex];
+        if (slotItem != null) {
+          searchIndex++;
         }
       }
-      if (d == null) e = f;
+      if (slotItem == null) slotIndex = searchIndex;
       else return;
     }
-    let c = this._catalog?.openInventoryCategory() ?? 0;
-    if (c === 0) {
+    let inventoryItemId = this._catalog?.openInventoryCategory() ?? 0;
+    if (inventoryItemId === 0) {
       this._windowManager?.alert("${generic.alert.title}", "${recycler.alert.non.recyclable}", 0, this.onAlertClose);
       return;
     }
-    this._furniSlotItems[e] = new FurniSlotItem(c, r, a, s);
+    this._furniSlotItems[slotIndex] = new FurniSlotItem(inventoryItemId, category, typeId, xxxExtra);
     this.updateRecyclerSlots();
     this.updateRecyclerButton();
   }
-  releaseSlot(e) {
+  releaseSlot(slotIndex) {
     if (!this.ready) return;
-    let t = this._furniSlotItems[e];
-    if (t != null && this._catalog?.returnInventoryFurniFromRecycler(t.id)) {
-      this._furniSlotItems[e] = null;
+    let slotItem = this._furniSlotItems[slotIndex];
+    if (slotItem != null && this._catalog?.returnInventoryFurniFromRecycler(slotItem.id)) {
+      this._furniSlotItems[slotIndex] = null;
       this.updateRecyclerSlots();
       this.updateRecyclerButton();
     }
@@ -167,12 +167,12 @@ var RecyclerLogic = class RecyclerLogic {
     if (!this.isReadyToRecycle()) return;
     this._localStatus = RecyclerLogic.STATUS_WAITING_FOR_SERVER;
     this.updateRecyclerButton();
-    let e = [];
-    for (let t of this._furniSlotItems) {
-      if (t == null) return;
-      e.push(t.id);
+    let itemIds = [];
+    for (let slotItem of this._furniSlotItems) {
+      if (slotItem == null) return;
+      itemIds.push(slotItem.id);
     }
-    this._catalog?.sendRecycleItems(e);
+    this._catalog?.sendRecycleItems(itemIds);
     this._view?.updateUI();
   }
   isReadyToRecycle() {
@@ -186,15 +186,15 @@ var RecyclerLogic = class RecyclerLogic {
   hasEnoughDuckets() {
     return (this._catalog?.getPurse().getActivityPointsForType(ActivityPointTypeEnum.DUCKET) ?? 0) >= this.ducketCost;
   }
-  setRoomSessionActive(e) {
-    if (!e) {
+  setRoomSessionActive(roomSessionActive) {
+    if (!roomSessionActive) {
       this.empty();
       this.verifyRoomSessionStatus();
     }
     this.updateRecyclerButton();
   }
-  storePrizeTable(e) {
-    this._prizes = e.map((t) => new PrizeLevelContainer(t, this._catalog));
+  storePrizeTable(prizeLevels) {
+    this._prizes = prizeLevels.map((prizeLevelData) => new PrizeLevelContainer(prizeLevelData, this._catalog));
     if (this._prizeTableCallback != null) {
       this._prizeTableCallback(this._prizes);
       this._prizeTableCallback = null;
@@ -230,12 +230,14 @@ var RecyclerLogic = class RecyclerLogic {
     }
   }
   isPoolFull() {
-    return this._furniSlotItems.length < this._numberOfSlots ? false : this._furniSlotItems.every((e) => e != null);
+    return this._furniSlotItems.length < this._numberOfSlots
+      ? false
+      : this._furniSlotItems.every((slotItem) => slotItem != null);
   }
   isTradingActive() {
     return this._catalog?.tradingActive ?? false;
   }
-  onAlertClose = __name((e, t) => {
-    e?.dispose();
+  onAlertClose = __name((alert, t) => {
+    alert?.dispose();
   }, "onAlertClose");
 };

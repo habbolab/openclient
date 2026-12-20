@@ -9,48 +9,48 @@ var table = {
   tableList: tableList,
   recordList: recordList,
 };
-function getByte(i, e) {
-  return i.getUint8(e);
+function getByte(dataView, offset) {
+  return dataView.getUint8(offset);
 }
 __name(getByte, "getByte");
-function getUShort(i, e) {
-  return i.getUint16(e, false);
+function getUShort(dataView, offset) {
+  return dataView.getUint16(offset, false);
 }
 __name(getUShort, "getUShort");
-function getShort(i, e) {
-  return i.getInt16(e, false);
+function getShort(dataView, offset) {
+  return dataView.getInt16(offset, false);
 }
 __name(getShort, "getShort");
-function getULong(i, e) {
-  return i.getUint32(e, false);
+function getULong(dataView, offset) {
+  return dataView.getUint32(offset, false);
 }
 __name(getULong, "getULong");
-function getFixed(i, e) {
-  var int16 = i.getInt16(e, false);
-  var uint16 = i.getUint16(e + 2, false);
+function getFixed(dataView, offset) {
+  var int16 = dataView.getInt16(offset, false);
+  var uint16 = dataView.getUint16(offset + 2, false);
   return int16 + uint16 / 65535;
 }
 __name(getFixed, "getFixed");
-function getTag(i, e) {
-  for (var t = "", r = e; r < e + 4; r += 1) t += String.fromCharCode(i.getInt8(r));
-  return t;
+function getTag(dataView, offset) {
+  for (var tag = "", i = offset; i < offset + 4; i += 1) tag += String.fromCharCode(dataView.getInt8(i));
+  return tag;
 }
 __name(getTag, "getTag");
-function getOffset(i, e, t) {
-  for (var r = 0, a = 0; a < t; a += 1) {
-    r <<= 8;
-    r += i.getUint8(e + a);
+function getOffset(dataView, offset, byteLength) {
+  for (var value = 0, i = 0; i < byteLength; i += 1) {
+    value <<= 8;
+    value += dataView.getUint8(offset + i);
   }
-  return r;
+  return value;
 }
 __name(getOffset, "getOffset");
-function getBytes(i, e, t) {
-  for (var r = [], a = e; a < t; a += 1) r.push(i.getUint8(a));
-  return r;
+function getBytes(dataView, start, end) {
+  for (var bytes = [], i = start; i < end; i += 1) bytes.push(dataView.getUint8(i));
+  return bytes;
 }
 __name(getBytes, "getBytes");
-function bytesToString(i) {
-  for (var e = "", t = 0; t < i.length; t += 1) e += String.fromCharCode(i[t]);
-  return e;
+function bytesToString(bytes) {
+  for (var string = "", i = 0; i < bytes.length; i += 1) string += String.fromCharCode(bytes[i]);
+  return string;
 }
 __name(bytesToString, "bytesToString");

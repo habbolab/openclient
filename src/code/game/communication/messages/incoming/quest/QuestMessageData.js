@@ -42,8 +42,8 @@ var QuestMessageData = class QuestMessageData {
     this._isSeasonal = wrapper.readBoolean();
     this._secondsLeft = this._isSeasonal ? wrapper.readInteger() : 0;
   }
-  static getCampaignLocalizationKeyForCode(e) {
-    return `quests.${e}`;
+  static getCampaignLocalizationKeyForCode(code) {
+    return `quests.${code}`;
   }
   get campaignCode() {
     return this._campaignCode;
@@ -69,8 +69,8 @@ var QuestMessageData = class QuestMessageData {
   get id() {
     return this._id;
   }
-  set id(e) {
-    this._id = e;
+  set id(id) {
+    this._id = id;
   }
   get type() {
     return this._type;
@@ -110,17 +110,17 @@ var QuestMessageData = class QuestMessageData {
   }
   get waitPeriodSeconds() {
     if (this._waitPeriodSeconds < 1) return 0;
-    let t = Date.now() - this._receiveTime.getTime();
-    return Math.max(0, this._waitPeriodSeconds - Math.floor(t / 1e3));
+    let elapsedMs = Date.now() - this._receiveTime.getTime();
+    return Math.max(0, this._waitPeriodSeconds - Math.floor(elapsedMs / 1e3));
   }
   set waitPeriodSeconds(waitPeriodSeconds) {
     this._waitPeriodSeconds = waitPeriodSeconds;
   }
   get secondsLeft() {
     if (this._secondsLeft <= 0) return 0;
-    let e = Date.now();
-    let t = Math.floor((e - this._receiveTime.getTime()) / 1e3);
-    return this._secondsLeft - t;
+    let now = Date.now();
+    let elapsedSeconds = Math.floor((now - this._receiveTime.getTime()) / 1e3);
+    return this._secondsLeft - elapsedSeconds;
   }
   getCampaignLocalizationKey() {
     return QuestMessageData.getCampaignLocalizationKeyForCode(this.campaignCode);

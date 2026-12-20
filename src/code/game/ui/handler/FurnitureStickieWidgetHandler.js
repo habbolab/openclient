@@ -34,12 +34,12 @@ var FurnitureStickieWidgetHandler = class {
         if (model == null || roomObject == null) return null;
         let string = model.getString(RoomObjectVariableEnum.FURNITURE_ITEMDATA);
         if (string.length < 6) return null;
-        let o = string;
-        let d = "";
+        let colorHex = string;
+        let text = "";
         let index = string.indexOf(" ");
         if (index > 0) {
-          o = string.slice(0, index);
-          d = string.slice(index + 1);
+          colorHex = string.slice(0, index);
+          text = string.slice(index + 1);
         }
         let isRoomOwner =
           (this._container?.roomSession?.isRoomOwner ?? false) ||
@@ -49,8 +49,8 @@ var FurnitureStickieWidgetHandler = class {
             RoomWidgetStickieDataUpdateEvent.UPDATE_STICKIE_DATA,
             t.id,
             roomObject.getType(),
-            d,
-            o,
+            text,
+            colorHex,
             isRoomOwner,
           ),
         );

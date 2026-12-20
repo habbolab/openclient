@@ -6,10 +6,10 @@ var PlaceholderNameSection = class extends AbstractSectionPreset {
   _preview;
   _list;
   _placeholderPrefix = "";
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, wiredStyle) {
+    super(roomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e, placeholderPrefix) {
+  setupPreset(title, placeholderPrefix) {
     this._placeholderPrefix = placeholderPrefix;
     this._name = this._presetManager.createTextInput(new TextInputParam("", 32, null, -1, "a-zA-Z_0-9 "));
     this._preview = this._presetManager.createHtml(
@@ -24,27 +24,27 @@ var PlaceholderNameSection = class extends AbstractSectionPreset {
       this._preview.staticHeight(this._preview.fontSize * 3),
     ]);
     this._name.addListener(this.onPlaceholderChange);
-    this.initializeSection(e, this._list);
+    this.initializeSection(title, this._list);
   }
-  onPlaceholderChange = __name((e) => {
+  onPlaceholderChange = __name((input) => {
     let text = this._name.text;
-    let r = e.split(" ").join("_").toLowerCase();
-    if (text !== r) {
-      this._name.text = r;
+    let normalizedName = input.split(" ").join("_").toLowerCase();
+    if (text !== normalizedName) {
+      this._name.text = normalizedName;
     }
-    let a = this._roomEvents.localization
+    let previewText = this._roomEvents.localization
       .getLocalizationWithParams(
         "wiredfurni.params.texts.placeholder_preview",
         "",
         "placeholder",
-        `${this._placeholderPrefix}(${r.toLowerCase()})`,
+        `${this._placeholderPrefix}(${normalizedName.toLowerCase()})`,
       )
       .replace("#ffffaa", RoomEventsUtil.uintToHexColor(this._presetWiredStyle.yellowTextColor));
-    this._preview.text = a;
+    this._preview.text = previewText;
   }, "onPlaceholderChange");
-  set placeholderName(e) {
-    this._name.text = e;
-    this.onPlaceholderChange(e);
+  set placeholderName(placeholderName) {
+    this._name.text = placeholderName;
+    this.onPlaceholderChange(placeholderName);
   }
   get placeholderName() {
     return this._name.text.split(" ").join("_").toLowerCase();

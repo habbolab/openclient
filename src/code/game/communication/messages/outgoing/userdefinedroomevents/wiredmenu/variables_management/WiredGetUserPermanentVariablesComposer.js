@@ -3,9 +3,9 @@ var WiredGetUserPermanentVariablesComposer = class {
     __name(this, "WiredGetUserPermanentVariablesComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(entityType, entityId) {
+    this._data.push(entityType);
+    this._data.push(entityId);
   }
   get disposed() {
     return false;

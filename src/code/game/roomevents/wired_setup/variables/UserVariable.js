@@ -14,10 +14,10 @@ var UserVariable = class extends NewDefaultVariableType {
   }
   onEditStart(triggerable) {
     super.onEditStart(triggerable);
-    let t = triggerable.intParams[0] ?? 0;
+    let availability = triggerable.intParams[0] ?? 0;
     this._hasValueCheckbox.get(0).selected = triggerable.intParams[1] !== 0;
-    this._initialAvailability = t;
-    this._availabilityGroup.selected = t;
+    this._initialAvailability = availability;
+    this._availabilityGroup.selected = availability;
     this.initialVariableName = triggerable.stringParam;
   }
   readStringParamFromForm() {

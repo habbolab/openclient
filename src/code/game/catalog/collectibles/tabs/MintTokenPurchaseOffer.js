@@ -58,7 +58,7 @@ var MintTokenPurchaseOffer = class MintTokenPurchaseOffer {
   get pricingModel() {
     return "";
   }
-  set previewCallbackId(e) {}
+  set previewCallbackId(callbackId) {}
   get previewCallbackId() {
     return 0;
   }

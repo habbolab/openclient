@@ -7,22 +7,22 @@ var FurnitureNftCreditLogic = class FurnitureNftCreditLogic extends FurnitureLog
   getEventTypes() {
     return this.getAllEventTypes(super.getEventTypes(), [RoomObjectWidgetRequestEvent.CREDITFURNI]);
   }
-  initialize(e) {
-    super.initialize(e);
-    if (e == null || this.object == null) return;
+  initialize(xml) {
+    super.initialize(xml);
+    if (xml == null || this.object == null) return;
     let type = this.object.getType();
-    let r = type.match(/\d+$/);
-    let a = r != null ? Number.parseInt(r[0], 10) : Number.NaN;
-    if (Number.isNaN(a)) {
+    let trailingDigits = type.match(/\d+$/);
+    let creditValue = trailingDigits != null ? Number.parseInt(trailingDigits[0], 10) : Number.NaN;
+    if (Number.isNaN(creditValue)) {
       if (type === FurnitureNftCreditLogic.EMERALD_HAND_TYPE) {
-        a = 15e3;
+        creditValue = 15e3;
       } else {
         if (type === FurnitureNftCreditLogic.EMERALD_EGG_TYPE) {
-          a = 2e3;
+          creditValue = 2e3;
         }
       }
     }
-    this.object.getModelController().setNumber(RoomObjectVariableEnum.FURNITURE_CREDIT_VALUE, a);
+    this.object.getModelController().setNumber(RoomObjectVariableEnum.FURNITURE_CREDIT_VALUE, creditValue);
     this.object.getModelController().setString(RoomObjectVariableEnum.FURNITURE_NFT_CREDIT, "true");
   }
   mouseEvent(roomSpriteMouseEvent, roomGeometry) {

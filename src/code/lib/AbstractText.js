@@ -2,42 +2,42 @@ var AbstractText = class extends ViewContainer {
   static {
     __name(this, "AbstractText");
   }
-  constructor(e, styleClass) {
-    let { text: r, resolution: a, style: s, anchor: o, width: d, height: c, roundPixels: f, ...l } = e;
-    super({ ...l });
+  constructor(options, styleClass) {
+    let { text, resolution, style, anchor, width, height, roundPixels, ...rest } = options;
+    super({ ...rest });
     this.batched = true;
     this._resolution = null;
     this._autoResolution = true;
     this._didTextUpdate = true;
     this._styleClass = styleClass;
-    this.text = r ?? "";
-    this.style = s;
-    this.resolution = a ?? null;
+    this.text = text ?? "";
+    this.style = style;
+    this.resolution = resolution ?? null;
     this.allowChildren = false;
     this._anchor = new ObservablePoint({
       _onUpdate: __name(() => {
         this.onViewUpdate();
       }, "_onUpdate"),
     });
-    if (o) {
-      this.anchor = o;
+    if (anchor) {
+      this.anchor = anchor;
     }
-    this.roundPixels = f ?? false;
-    if (d !== void 0) {
-      this.width = d;
+    this.roundPixels = roundPixels ?? false;
+    if (width !== void 0) {
+      this.width = width;
     }
-    if (c !== void 0) {
-      this.height = c;
+    if (height !== void 0) {
+      this.height = height;
     }
   }
   get anchor() {
     return this._anchor;
   }
-  set anchor(e) {
-    if (typeof e == "number") {
-      this._anchor.set(e);
+  set anchor(anchor) {
+    if (typeof anchor == "number") {
+      this._anchor.set(anchor);
     } else {
-      this._anchor.copyFrom(e);
+      this._anchor.copyFrom(anchor);
     }
   }
   set text(text) {
@@ -77,43 +77,47 @@ var AbstractText = class extends ViewContainer {
   get width() {
     return Math.abs(this.scale.x) * this.bounds.width;
   }
-  set width(e) {
-    this._setWidth(e, this.bounds.width);
+  set width(width) {
+    this._setWidth(width, this.bounds.width);
   }
   get height() {
     return Math.abs(this.scale.y) * this.bounds.height;
   }
-  set height(e) {
-    this._setHeight(e, this.bounds.height);
+  set height(height) {
+    this._setHeight(height, this.bounds.height);
   }
-  getSize(e) {
-    if (!e) {
-      e = {};
+  getSize(size) {
+    if (!size) {
+      size = {};
     }
-    e.width = Math.abs(this.scale.x) * this.bounds.width;
-    e.height = Math.abs(this.scale.y) * this.bounds.height;
-    return e;
+    size.width = Math.abs(this.scale.x) * this.bounds.width;
+    size.height = Math.abs(this.scale.y) * this.bounds.height;
+    return size;
   }
-  setSize(e, t) {
-    if (typeof e == "object") {
-      t = e.height ?? e.width;
-      e = e.width;
+  setSize(widthOrSize, height) {
+    if (typeof widthOrSize == "object") {
+      height = widthOrSize.height ?? widthOrSize.width;
+      widthOrSize = widthOrSize.width;
     } else {
-      t ?? (t = e);
+      height ?? (height = widthOrSize);
     }
-    if (e !== void 0) {
-      this._setWidth(e, this.bounds.width);
+    if (widthOrSize !== void 0) {
+      this._setWidth(widthOrSize, this.bounds.width);
     }
-    if (t !== void 0) {
-      this._setHeight(t, this.bounds.height);
+    if (height !== void 0) {
+      this._setHeight(height, this.bounds.height);
     }
   }
-  containsPoint(e) {
+  containsPoint(point) {
     let width = this.bounds.width;
     let height = this.bounds.height;
-    let a = -width * this.anchor.x;
-    let s = 0;
-    return e.x >= a && e.x <= a + width && ((s = -height * this.anchor.y), e.y >= s && e.y <= s + height);
+    let left = -width * this.anchor.x;
+    let top = 0;
+    return (
+      point.x >= left &&
+      point.x <= left + width &&
+      ((top = -height * this.anchor.y), point.y >= top && point.y <= top + height)
+    );
   }
   onViewUpdate() {
     if (!this.didViewUpdate) {
@@ -121,14 +125,14 @@ var AbstractText = class extends ViewContainer {
     }
     super.onViewUpdate();
   }
-  destroy(e = false) {
+  destroy(options = false) {
     this._style?.off("update", this.onViewUpdate, this);
-    super.destroy(e);
+    super.destroy(options);
     this.owner = null;
     this._bounds = null;
     this._anchor = null;
-    if (typeof e == "boolean" ? e : e?.style) {
-      this._style.destroy(e);
+    if (typeof options == "boolean" ? options : options?.style) {
+      this._style.destroy(options);
     }
     this._style = null;
     this._text = null;

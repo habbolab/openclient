@@ -36,11 +36,11 @@ var ToolbarHoverCtrl = class ToolbarHoverCtrl {
     this._hideTimeout = null;
     this._navigator = null;
   }
-  show(e) {
+  show(position) {
     this.stopHideTimeout();
     if (this._window != null) {
       this._window.visible = true;
-      this._window.position = e;
+      this._window.position = position;
     }
   }
   hideDelayed() {
@@ -66,18 +66,18 @@ var ToolbarHoverCtrl = class ToolbarHoverCtrl {
       }
     }
   }
-  addSimpleItem(e, t, callback) {
+  addSimpleItem(name, text, callback) {
     if (this._list == null || this._simpleItemBase == null) return;
-    let a = this._simpleItemBase.clone();
-    a.name = e;
-    let childByName = a.getChildByName("text");
+    let item = this._simpleItemBase.clone();
+    item.name = name;
+    let childByName = item.getChildByName("text");
     if (childByName != null) {
-      childByName.text = t;
+      childByName.text = text;
     }
-    a.addEventListener(WindowMouseEvent.CLICK, callback);
-    a.addEventListener(WindowMouseEvent.OVER, this.setItemBgHoverState);
-    a.addEventListener(WindowMouseEvent.OUT, this.setItemBgHoverState);
-    this._list.addListItem(a);
+    item.addEventListener(WindowMouseEvent.CLICK, callback);
+    item.addEventListener(WindowMouseEvent.OVER, this.setItemBgHoverState);
+    item.addEventListener(WindowMouseEvent.OUT, this.setItemBgHoverState);
+    this._list.addListItem(item);
   }
   startHideTimeout() {
     if (this._hideTimeout == null) {
@@ -122,24 +122,24 @@ var ToolbarHoverCtrl = class ToolbarHoverCtrl {
     this._navigator?.showFrequentRooms();
     this.hideForced();
   }, "onFrequentHistoryClick");
-  onHideTimeout = __name((e) => {
+  onHideTimeout = __name((event) => {
     this.hide();
   }, "onHideTimeout");
-  setItemBgHoverState = __name((...e) => {
-    let t = e[0];
-    let childByName = t.target?.findChildByName("background");
+  setItemBgHoverState = __name((...args) => {
+    let event = args[0];
+    let childByName = event.target?.findChildByName("background");
     if (childByName != null) {
-      let s = t.type === WindowMouseEvent.OVER;
-      childByName.color = s ? ToolbarHoverCtrl.ITEM_BG_COLOR_OVER : ToolbarHoverCtrl.ITEM_BG_COLOR_OUT;
-      this.onHoverOutWindow(t);
+      let isOver = event.type === WindowMouseEvent.OVER;
+      childByName.color = isOver ? ToolbarHoverCtrl.ITEM_BG_COLOR_OVER : ToolbarHoverCtrl.ITEM_BG_COLOR_OUT;
+      this.onHoverOutWindow(event);
     }
   }, "setItemBgHoverState");
   onHoverOverWindow = __name(() => {
     this._isHoveredOver = true;
   }, "onHoverOverWindow");
-  onHoverOutWindow = __name((...e) => {
-    let t = e[0];
-    if (this._window?.hitTestGlobalPoint(new FlashPoint(t.stageX, t.stageY))) {
+  onHoverOutWindow = __name((...args) => {
+    let event = args[0];
+    if (this._window?.hitTestGlobalPoint(new FlashPoint(event.stageX, event.stageY))) {
       this._isHoveredOver = true;
       return;
     }

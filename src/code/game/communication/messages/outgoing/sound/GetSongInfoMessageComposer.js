@@ -3,9 +3,9 @@ var GetSongInfoMessageComposer = class {
     __name(this, "GetSongInfoMessageComposer");
   }
   _array = [];
-  constructor(e) {
-    this._array.push(e.length);
-    for (let t of e) this._array.push(t);
+  constructor(songIds) {
+    this._array.push(songIds.length);
+    for (let songId of songIds) this._array.push(songId);
   }
   getMessageArray() {
     return this._array ?? [];

@@ -25,18 +25,18 @@ var CraftingFurnitureItem = class extends EventDispatcher {
   get countInInventory() {
     return this._inventoryIds.length;
   }
-  set inventoryIds(t) {
-    this._inventoryIds = [...t];
+  set inventoryIds(ids) {
+    this._inventoryIds = [...ids];
   }
   getItemToMixer() {
     if (this.countInInventory === 0) return 0;
-    let t = this._inventoryIds.shift() ?? 0;
-    this._mixerIds.push(t);
-    return t;
+    let inventoryId = this._inventoryIds.shift() ?? 0;
+    this._mixerIds.push(inventoryId);
+    return inventoryId;
   }
-  returnItemToInventory(t) {
-    this._inventoryIds.push(t);
-    let index = this._mixerIds.indexOf(t);
+  returnItemToInventory(inventoryId) {
+    this._inventoryIds.push(inventoryId);
+    let index = this._mixerIds.indexOf(inventoryId);
     if (index >= 0) {
       this._mixerIds.splice(index, 1);
     }

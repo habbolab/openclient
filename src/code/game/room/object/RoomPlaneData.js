@@ -15,37 +15,37 @@ var RoomPlaneData = class RoomPlaneData {
   _normalDirection = null;
   _secondaryNormals = [];
   _masks = [];
-  constructor(type, t, r, a, s = null) {
+  constructor(type, loc, leftSide, rightSide, secondaryNormals = null) {
     this._loc = new Vector3d();
-    this._loc.assign(t);
+    this._loc.assign(loc);
     this._leftSide = new Vector3d();
-    this._leftSide.assign(r);
+    this._leftSide.assign(leftSide);
     this._rightSide = new Vector3d();
-    this._rightSide.assign(a);
+    this._rightSide.assign(rightSide);
     this._type = type;
-    if (r != null && a != null) {
-      let o = Vector3d.crossProduct(r, a);
+    if (leftSide != null && rightSide != null) {
+      let o = Vector3d.crossProduct(leftSide, rightSide);
       if (o != null) {
         this._normal = o;
-        let d = 0;
-        let c = 0;
-        let f = 0;
+        let directionX = 0;
+        let directionY = 0;
+        let directionZ = 0;
         if (o.x !== 0 || o.y !== 0) {
-          d = 360 + (Math.atan2(o.y, o.x) / Math.PI) * 180;
-          if (d >= 360) {
-            d -= 360;
+          directionX = 360 + (Math.atan2(o.y, o.x) / Math.PI) * 180;
+          if (directionX >= 360) {
+            directionX -= 360;
           }
-          let l = Math.sqrt(o.x * o.x + o.y * o.y);
-          c = 360 + (Math.atan2(o.z, l) / Math.PI) * 180;
-          if (c >= 360) {
-            c -= 360;
+          let horizontalLength = Math.sqrt(o.x * o.x + o.y * o.y);
+          directionY = 360 + (Math.atan2(o.z, horizontalLength) / Math.PI) * 180;
+          if (directionY >= 360) {
+            directionY -= 360;
           }
-        } else c = o.z < 0 ? 90 : 270;
-        this._normalDirection = new Vector3d(d, c, f);
+        } else directionY = o.z < 0 ? 90 : 270;
+        this._normalDirection = new Vector3d(directionX, directionY, directionZ);
       }
     }
-    if (s != null && s.length > 0) {
-      for (let o of s)
+    if (secondaryNormals != null && secondaryNormals.length > 0) {
+      for (let o of secondaryNormals)
         if (o != null && o.length > 0) {
           let vector3d = new Vector3d();
           vector3d.assign(o);
@@ -78,28 +78,28 @@ var RoomPlaneData = class RoomPlaneData {
   get maskCount() {
     return this._masks.length;
   }
-  getSecondaryNormal(e) {
-    if (e < 0 || e >= this.secondaryNormalCount) return null;
+  getSecondaryNormal(index) {
+    if (index < 0 || index >= this.secondaryNormalCount) return null;
     let vector3d = new Vector3d();
-    vector3d.assign(this._secondaryNormals[e] ?? null);
+    vector3d.assign(this._secondaryNormals[index] ?? null);
     return vector3d;
   }
-  addMask(e, t, r, a) {
-    this._masks.push(new RoomPlaneMaskData(e, t, r, a));
+  addMask(leftSideLoc, rightSideLoc, leftSideLength, rightSideLength) {
+    this._masks.push(new RoomPlaneMaskData(leftSideLoc, rightSideLoc, leftSideLength, rightSideLength));
   }
-  getMaskLeftSideLoc(e) {
-    return this.getMask(e)?.leftSideLoc ?? -1;
+  getMaskLeftSideLoc(index) {
+    return this.getMask(index)?.leftSideLoc ?? -1;
   }
-  getMaskRightSideLoc(e) {
-    return this.getMask(e)?.rightSideLoc ?? -1;
+  getMaskRightSideLoc(index) {
+    return this.getMask(index)?.rightSideLoc ?? -1;
   }
-  getMaskLeftSideLength(e) {
-    return this.getMask(e)?.leftSideLength ?? -1;
+  getMaskLeftSideLength(index) {
+    return this.getMask(index)?.leftSideLength ?? -1;
   }
-  getMaskRightSideLength(e) {
-    return this.getMask(e)?.rightSideLength ?? -1;
+  getMaskRightSideLength(index) {
+    return this.getMask(index)?.rightSideLength ?? -1;
   }
-  getMask(e) {
-    return e < 0 || e >= this.maskCount ? null : (this._masks[e] ?? null);
+  getMask(index) {
+    return index < 0 || index >= this.maskCount ? null : (this._masks[index] ?? null);
   }
 };

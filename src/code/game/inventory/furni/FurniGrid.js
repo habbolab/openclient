@@ -57,39 +57,47 @@ var FurniGrid = class FurniGrid {
     this._grid?.removeGridItems();
     this._grid?.destroyGridItems();
   }
-  setFilter(mainFilter, typeFilter, showingRentedItems, mergeRentedItems, s, showingNfts, furniSortOrder = "classic") {
+  setFilter(
+    mainFilter,
+    typeFilter,
+    showingRentedItems,
+    mergeRentedItems,
+    searchText,
+    showingNfts,
+    furniSortOrder = "classic",
+  ) {
     this._mainFilter = mainFilter;
     this._typeFilter = typeFilter;
     this._showingRentedItems = showingRentedItems;
     this._mergeRentedItems = mergeRentedItems;
     this._showingNfts = showingNfts;
     this._furniSortOrder = furniSortOrder;
-    this._rb6b68b9b05d803(s);
+    this._rb6b68b9b05d803(searchText);
     this._wiredTradeRequirements = null;
     this.update();
   }
-  setFilterByWired(mainFilter, typeFilter, r, wiredTradeRequirements) {
+  setFilterByWired(mainFilter, typeFilter, searchText, wiredTradeRequirements) {
     this._mainFilter = mainFilter;
     this._typeFilter = typeFilter;
     this._showingRentedItems = false;
     this._mergeRentedItems = true;
     this._showingNfts = false;
     this._furniSortOrder = "classic";
-    this._rb6b68b9b05d803(r);
+    this._rb6b68b9b05d803(searchText);
     this._wiredTradeRequirements = wiredTradeRequirements;
     this.update();
   }
-  _rb6b68b9b05d803(e) {
-    this._filter = e.toLowerCase();
-    this._rbca498831edd3c = StringUtil.toAlphaNumericLow(e, "tr");
+  _rb6b68b9b05d803(searchText) {
+    this._filter = searchText.toLowerCase();
+    this._rbca498831edd3c = StringUtil.toAlphaNumericLow(searchText, "tr");
   }
-  itemWasUpdated(e) {
-    if (this.passFilter(e) || this._passedItems.includes(e)) {
+  itemWasUpdated(item) {
+    if (this.passFilter(item) || this._passedItems.includes(item)) {
       this.update();
     }
   }
-  itemsWereUpdated(e) {
-    if (e.some((t) => this.passFilter(t) || this._passedItems.includes(t))) {
+  itemsWereUpdated(items) {
+    if (items.some((item) => this.passFilter(item) || this._passedItems.includes(item))) {
       this.update();
     }
   }
@@ -100,51 +108,55 @@ var FurniGrid = class FurniGrid {
     this._items = items;
     this.update();
   }
-  updateFurniExtra(e) {
-    let r =
+  updateFurniExtra(isAffected) {
+    let isCustomSort =
       !(!this._mergeRentedItems && this._showingRentedItems) &&
       this._furniSortOrder !== "classic" &&
       this._furniSortOrder !== "newest" &&
       this._furniSortOrder !== "oldest";
-    if (this._filter === "" && !r) return false;
-    let a = this._items.filter(e);
-    if (a.length === 0) return false;
-    let s = this._passedItems.filter((_) => !e(_));
-    let o = a.filter((_) => this.passFilter(_));
+    if (this._filter === "" && !isCustomSort) return false;
+    let affectedItems = this._items.filter(isAffected);
+    if (affectedItems.length === 0) return false;
+    let unaffectedPassedItems = this._passedItems.filter((item) => !isAffected(item));
+    let affectedPassedItems = affectedItems.filter((item) => this.passFilter(item));
     let map = new Map();
     for (let [_, u] of this._items.entries()) map.set(u, _);
-    let c = this._rd8dba04ba34c94();
-    let f = __name((_, u) => (c?.(_, u) ?? 0) || map.get(_) - map.get(u), "compare");
-    o.sort(f);
-    let l = [];
-    let b = 0;
-    for (let _ of o) {
-      let u = b;
-      let p = s.length;
-      for (; u < p;) {
-        let m = Math.floor((u + p) / 2);
-        if (f(s[m], _) <= 0) {
-          u = m + 1;
+    let sortComparator = this._rd8dba04ba34c94();
+    let compare = __name(
+      (itemA, itemB) => (sortComparator?.(itemA, itemB) ?? 0) || map.get(itemA) - map.get(itemB),
+      "compare",
+    );
+    affectedPassedItems.sort(compare);
+    let mergedItems = [];
+    let mergeIndex = 0;
+    for (let _ of affectedPassedItems) {
+      let u = mergeIndex;
+      let high = unaffectedPassedItems.length;
+      for (; u < high;) {
+        let middle = Math.floor((u + high) / 2);
+        if (compare(unaffectedPassedItems[middle], _) <= 0) {
+          u = middle + 1;
         } else {
-          p = m;
+          high = middle;
         }
       }
-      for (; b < u;) l.push(s[b++]);
-      l.push(_);
+      for (; mergeIndex < u;) mergedItems.push(unaffectedPassedItems[mergeIndex++]);
+      mergedItems.push(_);
     }
-    for (; b < s.length;) l.push(s[b++]);
-    return this._rdfa980bae89878(l);
+    for (; mergeIndex < unaffectedPassedItems.length;) mergedItems.push(unaffectedPassedItems[mergeIndex++]);
+    return this._rdfa980bae89878(mergedItems);
   }
   update() {
-    let e = this._items.filter((r) => this.passFilter(r));
-    let t = this._rd8dba04ba34c94();
-    if (t != null) {
-      e.sort(t);
+    let filteredItems = this._items.filter((item) => this.passFilter(item));
+    let sortComparator = this._rd8dba04ba34c94();
+    if (sortComparator != null) {
+      filteredItems.sort(sortComparator);
     }
-    this._rdfa980bae89878(e);
+    this._rdfa980bae89878(filteredItems);
   }
   _rdfa980bae89878(passedItems) {
-    return passedItems.length === this._passedItems.length && passedItems.every((t, r) => t === this._passedItems[r])
+    return passedItems.length === this._passedItems.length &&
+      passedItems.every((item, index) => item === this._passedItems[index])
       ? false
       : ((this._passedItems = passedItems), this.changeToPage(this._currentPage, true), this.updatePaging(), true);
   }
@@ -153,50 +165,54 @@ var FurniGrid = class FurniGrid {
       ? FurniGrid._r717d57619d4c35
       : this._furniSortOrder === "classic"
         ? null
-        : (e, t) => this.compareItems(e, t);
+        : (itemA, itemB) => this.compareItems(itemA, itemB);
   }
-  static _r717d57619d4c35(e, t) {
-    let r = e.peek();
-    let a = t.peek();
-    if (r == null || a == null) return 0;
-    let s = Number(a.hasRentPeriodStarted) - Number(r.hasRentPeriodStarted);
-    return s !== 0 ? s : r.secondsToExpiration - a.secondsToExpiration;
+  static _r717d57619d4c35(itemA, itemB) {
+    let furnitureA = itemA.peek();
+    let furnitureB = itemB.peek();
+    if (furnitureA == null || furnitureB == null) return 0;
+    let rentStartedDiff = Number(furnitureB.hasRentPeriodStarted) - Number(furnitureA.hasRentPeriodStarted);
+    return rentStartedDiff !== 0 ? rentStartedDiff : furnitureA.secondsToExpiration - furnitureB.secondsToExpiration;
   }
-  compareItems(e, t) {
-    let r = Number(t.hasUnseenItems) - Number(e.hasUnseenItems);
-    if (r !== 0) return r;
-    if (this._furniSortOrder === "newest") return t._creationIndex - e._creationIndex;
-    if (this._furniSortOrder === "oldest") return e._creationIndex - t._creationIndex;
-    if (this._furniSortOrder === "most_owned" && e.itemCount !== t.itemCount) return t.itemCount - e.itemCount;
-    if (this._furniSortOrder === "least_owned" && e.itemCount !== t.itemCount) return e.itemCount - t.itemCount;
-    let a = e.name.localeCompare(t.name, void 0, { sensitivity: "base" });
-    return this._furniSortOrder === "name_za" ? -a : a;
+  compareItems(itemA, itemB) {
+    let unseenDiff = Number(itemB.hasUnseenItems) - Number(itemA.hasUnseenItems);
+    if (unseenDiff !== 0) return unseenDiff;
+    if (this._furniSortOrder === "newest") return itemB._creationIndex - itemA._creationIndex;
+    if (this._furniSortOrder === "oldest") return itemA._creationIndex - itemB._creationIndex;
+    if (this._furniSortOrder === "most_owned" && itemA.itemCount !== itemB.itemCount)
+      return itemB.itemCount - itemA.itemCount;
+    if (this._furniSortOrder === "least_owned" && itemA.itemCount !== itemB.itemCount)
+      return itemA.itemCount - itemB.itemCount;
+    let nameOrder = itemA.name.localeCompare(itemB.name, void 0, { sensitivity: "base" });
+    return this._furniSortOrder === "name_za" ? -nameOrder : nameOrder;
   }
-  changeToPage(e, t = false) {
-    let r = Math.max(0, Math.min(e, this.pageCount - 1));
-    if (this._currentPage === r && !t) return;
-    this._currentPage = r;
-    let a = r * this._itemsPerPage;
-    let s = Math.min(a + this._itemsPerPage, this._passedItems.length);
-    let o = [];
-    let d = [];
-    for (let i = a; i < s; i++) {
-      let b = this._passedItems[i];
-      let window = b.window;
+  changeToPage(page, force = false) {
+    let clampedPage = Math.max(0, Math.min(page, this.pageCount - 1));
+    if (this._currentPage === clampedPage && !force) return;
+    this._currentPage = clampedPage;
+    let startIndex = clampedPage * this._itemsPerPage;
+    let endIndex = Math.min(startIndex + this._itemsPerPage, this._passedItems.length);
+    let pageItems = [];
+    let pageWindows = [];
+    for (let i = startIndex; i < endIndex; i++) {
+      let item = this._passedItems[i];
+      let window = item.window;
       if (window != null) {
-        o.push(b);
-        d.push(window);
+        pageItems.push(item);
+        pageWindows.push(window);
       }
     }
     let grid = this._grid;
     if (!(
-      o.length === this._currentPageItems.length &&
-      o.every((l, b) => l === this._currentPageItems[b]) &&
-      (grid == null || (grid.numGridItems === d.length && d.every((l, b) => l === grid.getGridItemAt(b))))
+      pageItems.length === this._currentPageItems.length &&
+      pageItems.every((pageItem, index) => pageItem === this._currentPageItems[index]) &&
+      (grid == null ||
+        (grid.numGridItems === pageWindows.length &&
+          pageWindows.every((pageWindow, index) => pageWindow === grid.getGridItemAt(index))))
     )) {
       this.clearGrid();
-      for (let l of d) grid?.addGridItem(l);
-      this._currentPageItems = o;
+      for (let itemWindow of pageWindows) grid?.addGridItem(itemWindow);
+      this._currentPageItems = pageItems;
     }
   }
   updatePaging() {
@@ -239,109 +255,111 @@ var FurniGrid = class FurniGrid {
       }
     }
   }
-  onPageEventProc = __name((...e) => {
-    let t = e[0];
-    let r = t?.window?.id ?? -1;
-    let childByTag = t?.window?.findChildByTag("PAGE");
-    if (!(t == null || childByTag == null || r < 0))
-      switch (t.type) {
+  onPageEventProc = __name((...args) => {
+    let event = args[0];
+    let pageIndex = event?.window?.id ?? -1;
+    let childByTag = event?.window?.findChildByTag("PAGE");
+    if (!(event == null || childByTag == null || pageIndex < 0))
+      switch (event.type) {
         case WindowMouseEvent.CLICK:
-          this.changeToPage(r);
+          this.changeToPage(pageIndex);
           this.updatePaging();
           break;
         case WindowMouseEvent.OVER:
           childByTag.textColor = 16711680;
           break;
         case WindowMouseEvent.OUT:
-          if (r !== this._currentPage) {
+          if (pageIndex !== this._currentPage) {
             childByTag.textColor = 0;
           }
           break;
       }
   }, "onPageEventProc");
-  passFilter(e) {
+  passFilter(item) {
     if (
-      !this.passMainFilter(e) ||
-      !this.passTypeFilter(e) ||
-      (!this._mergeRentedItems && this._showingRentedItems !== e.isRented) ||
-      (!this._showingNfts && e.isNft())
+      !this.passMainFilter(item) ||
+      !this.passTypeFilter(item) ||
+      (!this._mergeRentedItems && this._showingRentedItems !== item.isRented) ||
+      (!this._showingNfts && item.isNft())
     )
       return false;
     if (this._filter.length > 0) {
-      let r56a2bcad0104c3 = e._r56a2bcad0104c3;
-      let r = StringUtil.toAlphaNumericLow(e.name, r56a2bcad0104c3);
-      let a = r56a2bcad0104c3 === "tr" ? this._rbca498831edd3c : this._filter;
-      let s = e.description.toLowerCase();
-      let o = e.stuffData.chestName.toLowerCase();
+      let r56a2bcad0104c3 = item._r56a2bcad0104c3;
+      let searchableName = StringUtil.toAlphaNumericLow(item.name, r56a2bcad0104c3);
+      let nameQuery = r56a2bcad0104c3 === "tr" ? this._rbca498831edd3c : this._filter;
+      let description = item.description.toLowerCase();
+      let chestName = item.stuffData.chestName.toLowerCase();
       if (
-        !r.includes(a) &&
-        !s.includes(this._filter) &&
-        !o.includes(this._filter) &&
-        !e.furniData?._r7a595823f57f08?.toLowerCase().includes(this._filter)
+        !searchableName.includes(nameQuery) &&
+        !description.includes(this._filter) &&
+        !chestName.includes(this._filter) &&
+        !item.furniData?._r7a595823f57f08?.toLowerCase().includes(this._filter)
       )
         return false;
     }
-    return !(this._wiredTradeRequirements != null && !this._wiredTradeRequirements.canOfferFurni(e));
+    return !(this._wiredTradeRequirements != null && !this._wiredTradeRequirements.canOfferFurni(item));
   }
-  passMainFilter(e) {
+  passMainFilter(item) {
     switch (this._mainFilter) {
       case InventoryFilterTypeHelper.MAIN_ALL:
         return true;
       case InventoryFilterTypeHelper.MAIN_FLOOR_ITEMS:
-        return !e.isWallItem;
+        return !item.isWallItem;
       case InventoryFilterTypeHelper.MAIN_WALL_ITEMS:
-        return e.isWallItem && !InventoryFilterTypeHelper.isRoomLayout(e);
+        return item.isWallItem && !InventoryFilterTypeHelper.isRoomLayout(item);
       case InventoryFilterTypeHelper.MAIN_ROOM_LAYOUT:
-        return InventoryFilterTypeHelper.isRoomLayout(e);
+        return InventoryFilterTypeHelper.isRoomLayout(item);
       default:
         return true;
     }
   }
-  passTypeFilter(e) {
+  passTypeFilter(item) {
     if (this._typeFilter === InventoryFilterTypeHelper.FILTER_TYPE_ANY) return true;
     if (this._mainFilter === InventoryFilterTypeHelper.MAIN_OTHERS)
-      return InventoryFilterTypeHelper.matchesOtherFilter(e, this._typeFilter);
+      return InventoryFilterTypeHelper.matchesOtherFilter(item, this._typeFilter);
     if (InventoryFilterTypeHelper.isAttributeFilter(this._mainFilter))
-      return InventoryFilterTypeHelper.getAttributeValue(e, this._mainFilter).trim().toLowerCase() === this._typeFilter;
+      return (
+        InventoryFilterTypeHelper.getAttributeValue(item, this._mainFilter).trim().toLowerCase() === this._typeFilter
+      );
     switch (this._typeFilter) {
       case InventoryFilterTypeHelper.TYPE_SITTABLE:
-        return InventoryFilterTypeHelper.isSittable(e);
+        return InventoryFilterTypeHelper.isSittable(item);
       case InventoryFilterTypeHelper.TYPE_LAYABLE:
-        return InventoryFilterTypeHelper.isLayable(e);
+        return InventoryFilterTypeHelper.isLayable(item);
       case InventoryFilterTypeHelper.TYPE_TILES_OR_RUGS:
-        return InventoryFilterTypeHelper.isTilesOrRugs(e);
+        return InventoryFilterTypeHelper.isTilesOrRugs(item);
       case InventoryFilterTypeHelper.TYPE_LTD:
-        return InventoryFilterTypeHelper.isLtd(e);
+        return InventoryFilterTypeHelper.isLtd(item);
       case InventoryFilterTypeHelper.TYPE_WIRED:
-        return InventoryFilterTypeHelper.isWired(e);
+        return InventoryFilterTypeHelper.isWired(item);
       case InventoryFilterTypeHelper.TYPE_CREDIT_FURNI:
-        return InventoryFilterTypeHelper.isCreditFurni(e);
+        return InventoryFilterTypeHelper.isCreditFurni(item);
       case InventoryFilterTypeHelper.TYPE_CLOTHES:
-        return InventoryFilterTypeHelper.isClothes(e);
+        return InventoryFilterTypeHelper.isClothes(item);
       case InventoryFilterTypeHelper.TYPE_PET_FOOD:
-        return InventoryFilterTypeHelper.isPetFood(e);
+        return InventoryFilterTypeHelper.isPetFood(item);
       case InventoryFilterTypeHelper.TYPE_COLLECTIBLES:
-        return InventoryFilterTypeHelper.isCollectible(e);
+        return InventoryFilterTypeHelper.isCollectible(item);
       case InventoryFilterTypeHelper.TYPE_TRADABLE:
-        return InventoryFilterTypeHelper.isTradable(e);
+        return InventoryFilterTypeHelper.isTradable(item);
       case InventoryFilterTypeHelper.TYPE_NON_TRADABLE:
-        return InventoryFilterTypeHelper.isNonTradable(e);
+        return InventoryFilterTypeHelper.isNonTradable(item);
       case InventoryFilterTypeHelper.TYPE_RECYCLABLE:
-        return InventoryFilterTypeHelper.isRecyclable(e);
+        return InventoryFilterTypeHelper.isRecyclable(item);
       case InventoryFilterTypeHelper.TYPE_WINDOWS:
-        return InventoryFilterTypeHelper.isWindow(e);
+        return InventoryFilterTypeHelper.isWindow(item);
       case InventoryFilterTypeHelper.TYPE_DIMMERS:
-        return InventoryFilterTypeHelper.isDimmer(e);
+        return InventoryFilterTypeHelper.isDimmer(item);
       case InventoryFilterTypeHelper.TYPE_STICKIES:
-        return InventoryFilterTypeHelper.isStickie(e);
+        return InventoryFilterTypeHelper.isStickie(item);
       case InventoryFilterTypeHelper.TYPE_PAINTINGS:
-        return InventoryFilterTypeHelper.isPainting(e);
+        return InventoryFilterTypeHelper.isPainting(item);
       case InventoryFilterTypeHelper.TYPE_FLOORS:
-        return InventoryFilterTypeHelper.isFloor(e);
+        return InventoryFilterTypeHelper.isFloor(item);
       case InventoryFilterTypeHelper.TYPE_WALLPAPERS:
-        return InventoryFilterTypeHelper.isWallpaper(e);
+        return InventoryFilterTypeHelper.isWallpaper(item);
       case InventoryFilterTypeHelper.TYPE_LANDSCAPE:
-        return InventoryFilterTypeHelper.isLandscape(e);
+        return InventoryFilterTypeHelper.isLandscape(item);
       default:
         return true;
     }

@@ -1,30 +1,34 @@
-function resolveFlashWheelEvent(i) {
-  let e = resolveWheelDeltaX(i);
-  let t = resolveWheelDeltaY(i);
-  let r = Math.abs(e);
-  let a = Math.abs(t);
-  return r === 0 && a === 0
+function resolveFlashWheelEvent(wheelEvent) {
+  let deltaX = resolveWheelDeltaX(wheelEvent);
+  let deltaY = resolveWheelDeltaY(wheelEvent);
+  let absDeltaX = Math.abs(deltaX);
+  let absDeltaY = Math.abs(deltaY);
+  return absDeltaX === 0 && absDeltaY === 0
     ? null
-    : r > a
-      ? { type: FlashMouseEvent.MOUSE_WHEEL_HORIZONTAL, delta: e }
-      : { type: FlashMouseEvent.MOUSE_WHEEL, delta: t };
+    : absDeltaX > absDeltaY
+      ? { type: FlashMouseEvent.MOUSE_WHEEL_HORIZONTAL, delta: deltaX }
+      : { type: FlashMouseEvent.MOUSE_WHEEL, delta: deltaY };
 }
 __name(resolveFlashWheelEvent, "resolveFlashWheelEvent");
-function resolveWheelDeltaX(i) {
-  return typeof i.legacyWheelDeltaX == "number" && i.legacyWheelDeltaX !== 0
-    ? scaleLegacyWheelDelta(i.legacyWheelDeltaX)
-    : i.deltaX === 0
+function resolveWheelDeltaX(wheelEvent) {
+  return typeof wheelEvent.legacyWheelDeltaX == "number" && wheelEvent.legacyWheelDeltaX !== 0
+    ? scaleLegacyWheelDelta(wheelEvent.legacyWheelDeltaX)
+    : wheelEvent.deltaX === 0
       ? 0
-      : scaleStandardWheelDelta(-i.deltaX, i.deltaMode);
+      : scaleStandardWheelDelta(-wheelEvent.deltaX, wheelEvent.deltaMode);
 }
 __name(resolveWheelDeltaX, "resolveWheelDeltaX");
-function resolveWheelDeltaY(i) {
-  let e =
-    typeof i.legacyWheelDeltaY == "number"
-      ? i.legacyWheelDeltaY
-      : typeof i.legacyWheelDelta == "number"
-        ? i.legacyWheelDelta
+function resolveWheelDeltaY(wheelEvent) {
+  let legacyDelta =
+    typeof wheelEvent.legacyWheelDeltaY == "number"
+      ? wheelEvent.legacyWheelDeltaY
+      : typeof wheelEvent.legacyWheelDelta == "number"
+        ? wheelEvent.legacyWheelDelta
         : 0;
-  return e !== 0 ? scaleLegacyWheelDelta(e) : i.deltaY === 0 ? 0 : scaleStandardWheelDelta(-i.deltaY, i.deltaMode);
+  return legacyDelta !== 0
+    ? scaleLegacyWheelDelta(legacyDelta)
+    : wheelEvent.deltaY === 0
+      ? 0
+      : scaleStandardWheelDelta(-wheelEvent.deltaY, wheelEvent.deltaMode);
 }
 __name(resolveWheelDeltaY, "resolveWheelDeltaY");

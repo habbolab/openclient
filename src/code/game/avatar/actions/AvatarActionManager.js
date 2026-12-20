@@ -6,49 +6,53 @@ var AvatarActionManager = class {
   _actions = new Map();
   _defaultAction = null;
   _defaultLayActionDefinition = null;
-  constructor(assets, t) {
+  constructor(assets, actionsXml) {
     this._assets = assets;
-    this.updateActions(t);
+    this.updateActions(actionsXml);
   }
-  updateActions(e) {
-    let xmlChildren = getXmlChildren(e, "action");
-    for (let r of xmlChildren) {
-      let xmlAttribute = getXmlAttribute(r, "state");
+  updateActions(xml) {
+    let xmlChildren = getXmlChildren(xml, "action");
+    for (let actionXml of xmlChildren) {
+      let xmlAttribute = getXmlAttribute(actionXml, "state");
       if (xmlAttribute !== "") {
-        this._actions.set(xmlAttribute, new AvatarActionDefinition(r));
+        this._actions.set(xmlAttribute, new AvatarActionDefinition(actionXml));
       }
     }
     this.parseActionOffsets();
   }
   parseActionOffsets() {
-    for (let e of this._actions.values()) {
-      let state = e.state;
+    for (let definition of this._actions.values()) {
+      let state = definition.state;
       if (!this._assets.hasAsset(`action_offset_${state}`)) continue;
       let content = this._assets.getAssetByName(`action_offset_${state}`)?.content;
       if (content != null)
-        for (let a of getXmlChildren(content, "offset")) {
-          let xmlAttribute = getXmlAttribute(a, "size");
-          let xmlIntAttribute = getXmlIntAttribute(a, "direction");
-          let xmlIntAttribute2 = getXmlIntAttribute(a, "x");
-          let xmlIntAttribute3 = getXmlIntAttribute(a, "y");
-          let f = Number.parseFloat(getXmlAttribute(a, "z", "0"));
-          e.setOffsets(xmlAttribute, xmlIntAttribute, [xmlIntAttribute2, xmlIntAttribute3, Number.isNaN(f) ? 0 : f]);
+        for (let offsetXml of getXmlChildren(content, "offset")) {
+          let xmlAttribute = getXmlAttribute(offsetXml, "size");
+          let xmlIntAttribute = getXmlIntAttribute(offsetXml, "direction");
+          let xmlIntAttribute2 = getXmlIntAttribute(offsetXml, "x");
+          let xmlIntAttribute3 = getXmlIntAttribute(offsetXml, "y");
+          let z = Number.parseFloat(getXmlAttribute(offsetXml, "z", "0"));
+          definition.setOffsets(xmlAttribute, xmlIntAttribute, [
+            xmlIntAttribute2,
+            xmlIntAttribute3,
+            Number.isNaN(z) ? 0 : z,
+          ]);
         }
     }
   }
-  getActionDefinition(e) {
-    for (let t of this._actions.values()) if (t.id === e) return t;
+  getActionDefinition(id) {
+    for (let definition of this._actions.values()) if (definition.id === id) return definition;
     return null;
   }
-  getActionDefinitionWithState(e) {
-    return this._actions.get(e) ?? null;
+  getActionDefinitionWithState(state) {
+    return this._actions.get(state) ?? null;
   }
   getDefaultAction() {
     if (this._defaultAction != null) return this._defaultAction;
-    for (let e of this._actions.values())
-      if (e.isDefault) {
-        this._defaultAction = e;
-        return e;
+    for (let definition of this._actions.values())
+      if (definition.isDefault) {
+        this._defaultAction = definition;
+        return definition;
       }
     return null;
   }
@@ -63,51 +67,51 @@ var AvatarActionManager = class {
         this._defaultLayActionDefinition.setAssetPartDefinition("lay"),
         this._defaultLayActionDefinition);
   }
-  getCanvasOffsets(e, t, r) {
-    let a = null;
-    for (let s of e) {
-      let o = this._actions.get(s.actionType);
-      if (o?.getOffsets(t, r) != null) {
-        a = o.getOffsets(t, r);
+  getCanvasOffsets(actions, size, direction) {
+    let offsets = null;
+    for (let action of actions) {
+      let definition = this._actions.get(action.actionType);
+      if (definition?.getOffsets(size, direction) != null) {
+        offsets = definition.getOffsets(size, direction);
       }
     }
-    return a;
+    return offsets;
   }
-  sortActions(e) {
-    let t = this.filterActions(e);
-    let r = [];
-    for (let a of t) {
-      let s = this._actions.get(a.actionType);
-      if (s != null) {
-        a.definition = s;
-        r.push(a);
+  sortActions(actions) {
+    let filtered = this.filterActions(actions);
+    let sorted = [];
+    for (let action of filtered) {
+      let definition = this._actions.get(action.actionType);
+      if (definition != null) {
+        action.definition = definition;
+        sorted.push(action);
       }
     }
-    r.sort((a, s) => {
+    sorted.sort((a, s) => {
       let precedence = a.definition?.precedence ?? 0;
       let precedence2 = s.definition?.precedence ?? 0;
       return precedence < precedence2 ? 1 : precedence > precedence2 ? -1 : 0;
     });
-    return r;
+    return sorted;
   }
-  filterActions(e) {
-    let t = [];
-    let r = [];
-    for (let a of e) {
+  filterActions(actions) {
+    let allowed = [];
+    let prevented = [];
+    for (let a of actions) {
       let s = this._actions.get(a.actionType);
       if (s != null) {
-        r = r.concat(s.getPrevents(a.actionParameter));
+        prevented = prevented.concat(s.getPrevents(a.actionParameter));
       }
     }
-    for (let a of e) {
+    for (let a of actions) {
       let s = a.actionType;
       if (a.actionType === "fx") {
         s += `.${a.actionParameter}`;
       }
-      if (!r.includes(s)) {
-        t.push(a);
+      if (!prevented.includes(s)) {
+        allowed.push(a);
       }
     }
-    return t;
+    return allowed;
   }
 };

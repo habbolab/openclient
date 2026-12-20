@@ -33,18 +33,18 @@ var VariablePlaceholderAddon = class VariablePlaceholderAddon extends DefaultAdd
     );
   }
   onEditStart(triggerable) {
-    let t = triggerable.stringParam.split("	");
-    let r = t[0] ?? "";
-    let a = t.length > 1 ? t[1] : "";
-    let s = triggerable.variableIds[0] ?? "";
+    let parts = triggerable.stringParam.split("	");
+    let placeholderName = parts[0] ?? "";
+    let delimiter = parts.length > 1 ? parts[1] : "";
+    let variableId = triggerable.variableIds[0] ?? "";
     let boolean = triggerable.getBoolean(0);
     let int = triggerable.getInt(1);
     let boolean2 = triggerable.getBoolean(2);
     this._placeholderModeSection.isTextMode = boolean2;
-    this._placeholderNameSection.placeholderName = r;
+    this._placeholderNameSection.placeholderName = placeholderName;
     this._placeholderTypeSection.isShowMultiple = boolean;
-    this._placeholderTypeSection.delimiter = a;
-    this._chooseVariableSection.init(triggerable.wiredContext.roomVariablesList, s, int);
+    this._placeholderTypeSection.delimiter = delimiter;
+    this._chooseVariableSection.init(triggerable.wiredContext.roomVariablesList, variableId, int);
     this._latestSelectedVariable = this._chooseVariableSection.selected;
     this.onChangeVariable(this._chooseVariableSection.selected);
     this.updateMultipleOptionVisibility();
@@ -67,20 +67,20 @@ var VariablePlaceholderAddon = class VariablePlaceholderAddon extends DefaultAdd
   readVariableIdsFromForm() {
     return [this._chooseVariableSection.finalizeSelection];
   }
-  mergedSelectionTitle(e) {
+  mergedSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.merged.title.variables";
   }
   mergedSelections() {
     return [[0, 0]];
   }
-  setMergedType(e, t) {
-    this._chooseVariableSection.target = t;
+  setMergedType(selectionIndex, mergedType) {
+    this._chooseVariableSection.target = mergedType;
     this.updateMultipleOptionVisibility();
   }
-  getMergedType(e) {
+  getMergedType(selectionIndex) {
     return this._chooseVariableSection.target;
   }
-  getCustomSourcesForMergedType(e) {
+  getCustomSourcesForMergedType(selectionIndex) {
     return [VariableExtraSourceTypes.GLOBAL_SOURCE, VariableExtraSourceTypes.CONTEXT_SOURCE];
   }
   advancedAlwaysVisible() {
@@ -89,16 +89,16 @@ var VariablePlaceholderAddon = class VariablePlaceholderAddon extends DefaultAdd
   get forceHidePickFurniInstructions() {
     return true;
   }
-  hasCustomTypePicker(e) {
+  hasCustomTypePicker(selectionIndex) {
     return true;
   }
   static variableSelectionFilter(wiredVariable) {
     return wiredVariable.hasValue;
   }
   onChangeVariable = __name((latestSelectedVariable) => {
-    let t = latestSelectedVariable == null || !latestSelectedVariable.hasTextConnector;
-    this._placeholderModeSection.get(1).disabled = t;
-    if (t) {
+    let textModeDisabled = latestSelectedVariable == null || !latestSelectedVariable.hasTextConnector;
+    this._placeholderModeSection.get(1).disabled = textModeDisabled;
+    if (textModeDisabled) {
       this._placeholderModeSection.isTextMode = false;
     }
     if (
@@ -115,11 +115,11 @@ var VariablePlaceholderAddon = class VariablePlaceholderAddon extends DefaultAdd
     return wiredVariable == null ? "" : RoomEventsUtil.flatVariableName(wiredVariable);
   }
   updateMultipleOptionVisibility() {
-    let e =
+    let multipleUnavailable =
       this._chooseVariableSection.target === VariableExtraSourceTypes.CONTEXT_SOURCE ||
       this._chooseVariableSection.target === VariableExtraSourceTypes.GLOBAL_SOURCE;
-    this._placeholderTypeSection.get(1).disabled = e;
-    if (e) {
+    this._placeholderTypeSection.get(1).disabled = multipleUnavailable;
+    if (multipleUnavailable) {
       this._placeholderTypeSection.isShowMultiple = false;
     }
   }

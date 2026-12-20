@@ -9,9 +9,9 @@ var SearchFilterEnum = class SearchFilterEnum {
   static GROUP = 4;
   static ANYTHING = 5;
   static FILTER_PREFIX = ["", "owner:", "roomname:", "tag:", "group:", ""];
-  static filterInInput(e) {
+  static filterInInput(input) {
     for (let i = 1; i < SearchFilterEnum.FILTER_PREFIX.length; i++)
-      if (e.indexOf(SearchFilterEnum.FILTER_PREFIX[i]) === 0) return i;
+      if (input.indexOf(SearchFilterEnum.FILTER_PREFIX[i]) === 0) return i;
     return SearchFilterEnum.DEFAULT;
   }
 };

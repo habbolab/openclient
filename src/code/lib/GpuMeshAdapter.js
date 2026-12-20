@@ -16,9 +16,12 @@ var initGpuMeshAdapter = __esm(() => {
       __name(this, "GpuMeshAdapter");
     }
     init() {
-      let e = compileHighShaderGpuProgram({ name: "mesh", bits: [localUniformBit, textureBit, roundPixelsBit] });
+      let gpuProgram = compileHighShaderGpuProgram({
+        name: "mesh",
+        bits: [localUniformBit, textureBit, roundPixelsBit],
+      });
       this._shader = new Shader({
-        gpuProgram: e,
+        gpuProgram,
         resources: {
           uTexture: Texture.EMPTY._source,
           uSampler: Texture.EMPTY._source.style,
@@ -26,25 +29,25 @@ var initGpuMeshAdapter = __esm(() => {
         },
       });
     }
-    execute(e, t) {
-      let renderer = e.renderer;
-      let a = t._shader;
-      if (!a) {
-        a = this._shader;
-        a.groups[2] = renderer.texture.getTextureBindGroup(t.texture);
-      } else if (!a.gpuProgram) {
-        warn("Mesh shader has no gpuProgram", t.shader);
+    execute(meshPipe, mesh) {
+      let renderer = meshPipe.renderer;
+      let shader = mesh._shader;
+      if (!shader) {
+        shader = this._shader;
+        shader.groups[2] = renderer.texture.getTextureBindGroup(mesh.texture);
+      } else if (!shader.gpuProgram) {
+        warn("Mesh shader has no gpuProgram", mesh.shader);
         return;
       }
-      let gpuProgram = a.gpuProgram;
+      let gpuProgram = shader.gpuProgram;
       if (gpuProgram.autoAssignGlobalUniforms) {
-        a.groups[0] = renderer.globalUniforms.bindGroup;
+        shader.groups[0] = renderer.globalUniforms.bindGroup;
       }
       if (gpuProgram.autoAssignLocalUniforms) {
-        let localUniforms = e.localUniforms;
-        a.groups[1] = renderer.renderPipes.uniformBatch.getUniformBindGroup(localUniforms, true);
+        let localUniforms = meshPipe.localUniforms;
+        shader.groups[1] = renderer.renderPipes.uniformBatch.getUniformBindGroup(localUniforms, true);
       }
-      renderer.encoder.draw({ geometry: t._geometry, shader: a, state: t.state });
+      renderer.encoder.draw({ geometry: mesh._geometry, shader, state: mesh.state });
     }
     destroy() {
       this._shader.destroy();

@@ -12,7 +12,7 @@ var VariableLeaderboardController = class VariableLeaderboardController {
       new RoomEntryInfoMessageEvent((event) => this.onRoomEntryInfo(event)),
       new CloseConnectionMessageEvent((event) => this.onRoomConnectionClosed(event)),
     ];
-    for (let s of this._messageEvents) this._communication.addHabboConnectionMessageEvent(s);
+    for (let messageEvent of this._messageEvents) this._communication.addHabboConnectionMessageEvent(messageEvent);
     this.ensureContextReceiver();
   }
   static {
@@ -51,8 +51,8 @@ var VariableLeaderboardController = class VariableLeaderboardController {
   roomSessionEnded() {
     this.clearRoomState();
   }
-  roomDisposed(e) {
-    if (this._hasActiveRoom && (e | 0) === this._activeRoomId) {
+  roomDisposed(roomId) {
+    if (this._hasActiveRoom && (roomId | 0) === this._activeRoomId) {
       this.clearRoomState();
     }
   }
@@ -86,69 +86,78 @@ var VariableLeaderboardController = class VariableLeaderboardController {
     if (!parser.valid) return;
     let snapshotReceived = this._snapshotReceived;
     this._snapshotReceived = true;
-    let a = new Set();
-    let s = false;
+    let receivedOverlayIds = new Set();
+    let changed = false;
     for (let d of parser.descriptors) {
-      a.add(String(d.overlayInstanceId));
-      s = this.applyDescriptor(d) || s;
+      receivedOverlayIds.add(String(d.overlayInstanceId));
+      changed = this.applyDescriptor(d) || changed;
     }
-    let o = this._overlayOrder.concat();
-    for (let d of o)
-      if (!a.has(String(d))) {
-        s = this.applyRemoval(d) || s;
+    let knownOverlayIds = this._overlayOrder.concat();
+    for (let d of knownOverlayIds)
+      if (!receivedOverlayIds.has(String(d))) {
+        changed = this.applyRemoval(d) || changed;
       }
-    if (s || !snapshotReceived) {
+    if (changed || !snapshotReceived) {
       this.synchronizeViews();
     }
   }
   applyDescriptor(variableLeaderboardDescriptorData) {
     if (!VariableLeaderboardController.isDescriptorStructurallyValid(variableLeaderboardDescriptorData)) return false;
-    let t = String(variableLeaderboardDescriptorData.overlayInstanceId);
-    let r = this._overlays[t];
-    if (r != null && variableLeaderboardDescriptorData.queryRevision < r.descriptor.queryRevision) return false;
-    if (r == null) {
+    let key = String(variableLeaderboardDescriptorData.overlayInstanceId);
+    let overlayState = this._overlays[key];
+    if (overlayState != null && variableLeaderboardDescriptorData.queryRevision < overlayState.descriptor.queryRevision)
+      return false;
+    if (overlayState == null) {
       if (this._overlayOrder.length >= VariableLeaderboardController.MAX_OVERLAYS) return false;
-      r = new VariableLeaderboardOverlayState(variableLeaderboardDescriptorData);
-      r.resetQueryScope(VariableLeaderboardController.resolveSelection(variableLeaderboardDescriptorData, null));
+      overlayState = new VariableLeaderboardOverlayState(variableLeaderboardDescriptorData);
+      overlayState.resetQueryScope(
+        VariableLeaderboardController.resolveSelection(variableLeaderboardDescriptorData, null),
+      );
       if (
         this._editing &&
         this._editContext != null &&
         this._editContext.published &&
         variableLeaderboardDescriptorData.overlayInstanceId === this._editOverlayInstanceId
       ) {
-        r.editDraft = this._editDraft;
+        overlayState.editDraft = this._editDraft;
       }
-      this._overlays[t] = r;
+      this._overlays[key] = overlayState;
       this._overlayOrder.push(variableLeaderboardDescriptorData.overlayInstanceId);
       if (this._host != null) {
-        this.bootstrapSubscription(r);
+        this.bootstrapSubscription(overlayState);
       }
     } else {
-      let queryRevision = r.descriptor.queryRevision;
-      let selectedVariableId = r.selectedVariableId;
-      r.applyDescriptor(variableLeaderboardDescriptorData);
-      let o = VariableLeaderboardController.resolveSelection(variableLeaderboardDescriptorData, selectedVariableId);
-      if (variableLeaderboardDescriptorData.queryRevision !== queryRevision || o !== selectedVariableId) {
-        r.resetQueryScope(o);
+      let queryRevision = overlayState.descriptor.queryRevision;
+      let selectedVariableId = overlayState.selectedVariableId;
+      overlayState.applyDescriptor(variableLeaderboardDescriptorData);
+      let resolvedSelection = VariableLeaderboardController.resolveSelection(
+        variableLeaderboardDescriptorData,
+        selectedVariableId,
+      );
+      if (
+        variableLeaderboardDescriptorData.queryRevision !== queryRevision ||
+        resolvedSelection !== selectedVariableId
+      ) {
+        overlayState.resetQueryScope(resolvedSelection);
         if (this._host != null) {
-          this.bootstrapSubscription(r);
+          this.bootstrapSubscription(overlayState);
         }
       }
-      this.refreshView(r);
-      this.projectView(r);
+      this.refreshView(overlayState);
+      this.projectView(overlayState);
     }
     return true;
   }
-  applyRemoval(e) {
-    let t = String(e | 0);
-    let r = this._overlays[t];
-    if (r == null) return false;
-    if (this._editing && this._editOverlayInstanceId === e) {
+  applyRemoval(overlayInstanceId) {
+    let key = String(overlayInstanceId | 0);
+    let overlayState = this._overlays[key];
+    if (overlayState == null) return false;
+    if (this._editing && this._editOverlayInstanceId === overlayInstanceId) {
       this.endLocationEdit();
     }
-    this.removeStateView(r);
-    delete this._overlays[t];
-    let index = this._overlayOrder.indexOf(e);
+    this.removeStateView(overlayState);
+    delete this._overlays[key];
+    let index = this._overlayOrder.indexOf(overlayInstanceId);
     if (index >= 0) {
       this._overlayOrder.splice(index, 1);
     }
@@ -158,39 +167,45 @@ var VariableLeaderboardController = class VariableLeaderboardController {
     if (!this._hasActiveRoom || !this._snapshotReceived) return;
     let parser = variableLeaderboardChunkUpdateMessageEvent.getParser();
     if (!parser.valid) return;
-    let r = this._overlays[String(parser.overlayInstanceId)];
+    let overlayState = this._overlays[String(parser.overlayInstanceId)];
     if (
-      r == null ||
-      parser.queryRevision !== r.descriptor.queryRevision ||
-      parser.selectedVariableId !== r.selectedVariableId ||
-      !r.hasRequestedChunk(parser.chunkIndex)
+      overlayState == null ||
+      parser.queryRevision !== overlayState.descriptor.queryRevision ||
+      parser.selectedVariableId !== overlayState.selectedVariableId ||
+      !overlayState.hasRequestedChunk(parser.chunkIndex)
     )
       return;
-    let chunk = r.getChunk(parser.chunkIndex);
+    let chunk = overlayState.getChunk(parser.chunkIndex);
     if (!(chunk == null || parser.rows.length > VariableLeaderboardPagingState.SERVER_CHUNK_SIZE)) {
       chunk.applyRows(parser.rows);
-      r.paging.applyExactTotal(parser.totalCount);
-      this.reconcileSubscription(r);
-      this.refreshView(r);
+      overlayState.paging.applyExactTotal(parser.totalCount);
+      this.reconcileSubscription(overlayState);
+      this.refreshView(overlayState);
     }
   }
-  selectVariable(e, t) {
-    let r = this._overlays[String(e | 0)];
-    return r == null || t == null || t === r.selectedVariableId || !r.offers(t)
+  selectVariable(overlayInstanceId, variableId) {
+    let overlayState = this._overlays[String(overlayInstanceId | 0)];
+    return overlayState == null ||
+      variableId == null ||
+      variableId === overlayState.selectedVariableId ||
+      !overlayState.offers(variableId)
       ? false
-      : (r.resetQueryScope(t), this.bootstrapSubscription(r), this.refreshView(r), true);
+      : (overlayState.resetQueryScope(variableId),
+        this.bootstrapSubscription(overlayState),
+        this.refreshView(overlayState),
+        true);
   }
-  showPreviousPage(e) {
-    return this.movePage(e, -1);
+  showPreviousPage(overlayInstanceId) {
+    return this.movePage(overlayInstanceId, -1);
   }
-  showNextPage(e) {
-    return this.movePage(e, 1);
+  showNextPage(overlayInstanceId) {
+    return this.movePage(overlayInstanceId, 1);
   }
-  movePage(e, t) {
-    let r = this._overlays[String(e | 0)];
-    return r == null || !r.paging.moveTo(r.paging.clientPage + (t | 0))
+  movePage(overlayInstanceId, delta) {
+    let overlayState = this._overlays[String(overlayInstanceId | 0)];
+    return overlayState == null || !overlayState.paging.moveTo(overlayState.paging.clientPage + (delta | 0))
       ? false
-      : (this.reconcileSubscription(r), this.refreshView(r), true);
+      : (this.reconcileSubscription(overlayState), this.refreshView(overlayState), true);
   }
   bootstrapSubscription(variableLeaderboardOverlayState) {
     if (variableLeaderboardOverlayState.selectedVariableId == null) {
@@ -203,8 +218,8 @@ var VariableLeaderboardController = class VariableLeaderboardController {
   reconcileSubscription(variableLeaderboardOverlayState) {
     if (!this._hasActiveRoom || !this._snapshotReceived || variableLeaderboardOverlayState.selectedVariableId == null)
       return;
-    let t = variableLeaderboardOverlayState.paging.desiredChunkIndices();
-    if (variableLeaderboardOverlayState.replaceSubscription(t)) {
+    let chunkIndices = variableLeaderboardOverlayState.paging.desiredChunkIndices();
+    if (variableLeaderboardOverlayState.replaceSubscription(chunkIndices)) {
       this._roomEvents.send(
         new VariableLeaderboardReplaceSubscriptionMessageComposer(
           variableLeaderboardOverlayState.overlayInstanceId,
@@ -222,10 +237,10 @@ var VariableLeaderboardController = class VariableLeaderboardController {
     )) {
       this._avatarRenderManager = avatarRenderManager;
       this._groupsManager = groupsManager;
-      for (let r of this._overlayOrder) {
-        let a = this._overlays[String(r)];
-        if (a != null && a.view != null && !a.view.disposed) {
-          a.view.setDependencies(avatarRenderManager, groupsManager);
+      for (let overlayInstanceId of this._overlayOrder) {
+        let overlayState = this._overlays[String(overlayInstanceId)];
+        if (overlayState != null && overlayState.view != null && !overlayState.view.disposed) {
+          overlayState.view.setDependencies(avatarRenderManager, groupsManager);
         }
       }
       if (this._draftView != null && !this._draftView.disposed) {
@@ -235,24 +250,24 @@ var VariableLeaderboardController = class VariableLeaderboardController {
   }
   synchronizeViews() {
     if (!(this._host == null || this._variableLeaderboardControllerHostContainer == null)) {
-      for (let e of this._overlayOrder) {
-        let t = this._overlays[String(e)];
-        if (t != null) {
-          if (t.view != null && t.view.disposed) {
-            t.view = null;
+      for (let overlayInstanceId of this._overlayOrder) {
+        let overlayState = this._overlays[String(overlayInstanceId)];
+        if (overlayState != null) {
+          if (overlayState.view != null && overlayState.view.disposed) {
+            overlayState.view = null;
           }
-          if (t.view == null) {
-            let variableLeaderboardView = new VariableLeaderboardView(this._roomEvents, this, e);
+          if (overlayState.view == null) {
+            let variableLeaderboardView = new VariableLeaderboardView(this._roomEvents, this, overlayInstanceId);
             variableLeaderboardView.setDependencies(this._avatarRenderManager, this._groupsManager);
-            t.view = variableLeaderboardView;
+            overlayState.view = variableLeaderboardView;
           }
-          if (!(t.view == null || t.view.window == null)) {
-            if (!t.viewAttached) {
-              t.viewAttached = this.attachToBackgroundLayer(t.view.window);
+          if (!(overlayState.view == null || overlayState.view.window == null)) {
+            if (!overlayState.viewAttached) {
+              overlayState.viewAttached = this.attachToBackgroundLayer(overlayState.view.window);
             }
-            if (t.viewAttached) {
-              this.refreshView(t);
-              this.projectView(t);
+            if (overlayState.viewAttached) {
+              this.refreshView(overlayState);
+              this.projectView(overlayState);
             }
           }
         }
@@ -286,24 +301,26 @@ var VariableLeaderboardController = class VariableLeaderboardController {
   }
   initializeDraftView() {
     let draftDescriptor = VariableLeaderboardController.createDraftDescriptor(this._editDraft, this._editContext);
-    let t = draftDescriptor.choices.length === 0 ? null : draftDescriptor.defaultVariableId;
-    this._draftView.setDescriptor(draftDescriptor, t);
+    let selectedVariableId = draftDescriptor.choices.length === 0 ? null : draftDescriptor.defaultVariableId;
+    this._draftView.setDescriptor(draftDescriptor, selectedVariableId);
     this._draftView.setEditDraft(this._editDraft, this._editContext);
     this._draftView.setBodyState(VariableLeaderboardController.BODY_NO_ENTRIES);
     this._draftView.setPager(1, 1, false, false);
   }
   static createDraftDescriptor(variableLeaderboardConfig, variableLeaderboardContext) {
-    let r = variableLeaderboardConfig.columns.map((d) => new VariableLeaderboardColumnData(d.type, d.label, d.width));
-    let a = variableLeaderboardContext.choices.map(
-      (d) =>
+    let columns = variableLeaderboardConfig.columns.map(
+      (column) => new VariableLeaderboardColumnData(column.type, column.label, column.width),
+    );
+    let choices = variableLeaderboardContext.choices.map(
+      (choice) =>
         new VariableLeaderboardChoiceData(
-          d.variableId,
-          variableLeaderboardConfig.displayOverrideFor(d.variableId) ??
-            VariableLeaderboardDisplayNameFormatter.suggest(d.technicalName),
+          choice.variableId,
+          variableLeaderboardConfig.displayOverrideFor(choice.variableId) ??
+            VariableLeaderboardDisplayNameFormatter.suggest(choice.technicalName),
         ),
     );
     let location = variableLeaderboardConfig.location;
-    let o = a.length === 0 ? this.NULL_VARIABLE_ID : a[0].variableId;
+    let defaultVariableId = choices.length === 0 ? this.NULL_VARIABLE_ID : choices[0].variableId;
     return new VariableLeaderboardDescriptorData(
       0,
       0,
@@ -311,19 +328,22 @@ var VariableLeaderboardController = class VariableLeaderboardController {
       variableLeaderboardConfig.description,
       new VariableLeaderboardLocationData(location.tileX, location.tileY, location.offsetX, location.altitude),
       variableLeaderboardConfig.sortMode,
-      r,
-      a,
-      o,
+      columns,
+      choices,
+      defaultVariableId,
       variableLeaderboardConfig.pageSizeOption,
     );
   }
   applyLocationEditVisuals() {
-    for (let e of this._overlayOrder) {
-      let t = this._overlays[String(e)];
-      if (t == null || t.view == null || t.view.disposed) continue;
-      let r =
-        this._editing && this._editContext != null && this._editContext.published && e === this._editOverlayInstanceId;
-      t.view.setLocationEditState(r, this._editing && !r);
+    for (let overlayInstanceId of this._overlayOrder) {
+      let overlayState = this._overlays[String(overlayInstanceId)];
+      if (overlayState == null || overlayState.view == null || overlayState.view.disposed) continue;
+      let isEditedOverlay =
+        this._editing &&
+        this._editContext != null &&
+        this._editContext.published &&
+        overlayInstanceId === this._editOverlayInstanceId;
+      overlayState.view.setLocationEditState(isEditedOverlay, this._editing && !isEditedOverlay);
     }
     if (this._draftView != null && !this._draftView.disposed) {
       this._draftView.setLocationEditState(
@@ -335,12 +355,12 @@ var VariableLeaderboardController = class VariableLeaderboardController {
   refreshView(variableLeaderboardOverlayState) {
     let view = variableLeaderboardOverlayState.view;
     if (view == null || view.disposed || !variableLeaderboardOverlayState.viewAttached) return;
-    let r =
+    let entriesPerPage =
       variableLeaderboardOverlayState.editDraft == null
         ? variableLeaderboardOverlayState.descriptor.entriesPerPage
         : variableLeaderboardOverlayState.editDraft.entriesPerPage;
-    if (variableLeaderboardOverlayState.paging.entriesPerPage !== r) {
-      variableLeaderboardOverlayState.paging.entriesPerPage = r;
+    if (variableLeaderboardOverlayState.paging.entriesPerPage !== entriesPerPage) {
+      variableLeaderboardOverlayState.paging.entriesPerPage = entriesPerPage;
       variableLeaderboardOverlayState.invalidateVisibleRendering();
       this.reconcileSubscription(variableLeaderboardOverlayState);
     }
@@ -366,47 +386,52 @@ var VariableLeaderboardController = class VariableLeaderboardController {
       view.setBodyState(bodyState);
       variableLeaderboardOverlayState.renderedBodyState = bodyState;
     }
-    let s =
+    let previousEnabled =
       variableLeaderboardOverlayState.paging.totalKnown &&
       variableLeaderboardOverlayState.paging.totalCount > 0 &&
       variableLeaderboardOverlayState.paging.clientPage > 0;
-    let o =
+    let nextEnabled =
       variableLeaderboardOverlayState.paging.totalKnown &&
       variableLeaderboardOverlayState.paging.totalCount > 0 &&
       variableLeaderboardOverlayState.paging.clientPage + 1 < variableLeaderboardOverlayState.paging.pageCount;
-    let d = variableLeaderboardOverlayState.paging.clientPage + 1;
+    let pageNumber = variableLeaderboardOverlayState.paging.clientPage + 1;
     if (
-      variableLeaderboardOverlayState.renderedPageNumber !== d ||
+      variableLeaderboardOverlayState.renderedPageNumber !== pageNumber ||
       variableLeaderboardOverlayState.renderedPageCount !== variableLeaderboardOverlayState.paging.pageCount ||
-      variableLeaderboardOverlayState.renderedPreviousEnabled !== s ||
-      variableLeaderboardOverlayState.renderedNextEnabled !== o
+      variableLeaderboardOverlayState.renderedPreviousEnabled !== previousEnabled ||
+      variableLeaderboardOverlayState.renderedNextEnabled !== nextEnabled
     ) {
-      view.setPager(d, variableLeaderboardOverlayState.paging.pageCount, s, o);
-      variableLeaderboardOverlayState.markRenderedPager(d, variableLeaderboardOverlayState.paging.pageCount, s, o);
+      view.setPager(pageNumber, variableLeaderboardOverlayState.paging.pageCount, previousEnabled, nextEnabled);
+      variableLeaderboardOverlayState.markRenderedPager(
+        pageNumber,
+        variableLeaderboardOverlayState.paging.pageCount,
+        previousEnabled,
+        nextEnabled,
+      );
     }
-    let c = Date.now();
+    let now = Date.now();
     for (let i = 0; i < VariableLeaderboardPagingState.MAX_CLIENT_PAGE_SIZE; i++) {
-      let l = null;
-      let b = variableLeaderboardOverlayState.paging.firstRowIndex + i;
+      let row = null;
+      let rowIndex = variableLeaderboardOverlayState.paging.firstRowIndex + i;
       if (
         bodyState === VariableLeaderboardController.BODY_AVAILABLE &&
-        i < r &&
-        b < variableLeaderboardOverlayState.paging.totalCount
+        i < entriesPerPage &&
+        rowIndex < variableLeaderboardOverlayState.paging.totalCount
       ) {
-        l = variableLeaderboardOverlayState
-          .getChunk(Math.floor(b / VariableLeaderboardPagingState.SERVER_CHUNK_SIZE))
-          .rowAt(b % VariableLeaderboardPagingState.SERVER_CHUNK_SIZE);
+        row = variableLeaderboardOverlayState
+          .getChunk(Math.floor(rowIndex / VariableLeaderboardPagingState.SERVER_CHUNK_SIZE))
+          .rowAt(rowIndex % VariableLeaderboardPagingState.SERVER_CHUNK_SIZE);
       }
       if (
         !variableLeaderboardOverlayState.renderedRowsInitialized ||
-        !VariableLeaderboardController.rowsEqual(l, variableLeaderboardOverlayState.renderedRowAt(i))
+        !VariableLeaderboardController.rowsEqual(row, variableLeaderboardOverlayState.renderedRowAt(i))
       ) {
-        if (l == null) {
+        if (row == null) {
           view.clearRowAt(i);
         } else {
-          view.setRowAt(i, l, c);
+          view.setRowAt(i, row, now);
         }
-        variableLeaderboardOverlayState.setRenderedRowAt(i, l);
+        variableLeaderboardOverlayState.setRenderedRowAt(i, row);
       }
     }
     variableLeaderboardOverlayState.markRenderedRowsInitialized();
@@ -437,7 +462,7 @@ var VariableLeaderboardController = class VariableLeaderboardController {
       return;
     let roomViewRect = this._host.getRoomViewRect();
     if (roomViewRect == null || this._host.roomSession == null) return;
-    let r = VariableLeaderboardLocationProjector.project(
+    let anchor = VariableLeaderboardLocationProjector.project(
       this._roomEngine,
       this._host.roomSession.roomId,
       this.effectiveLocation(variableLeaderboardOverlayState),
@@ -445,9 +470,9 @@ var VariableLeaderboardController = class VariableLeaderboardController {
       roomViewRect.height,
       this._host.getFirstCanvasId(),
     );
-    if (r != null) {
+    if (anchor != null) {
       variableLeaderboardOverlayState.view.setAnchor(
-        r,
+        anchor,
         VariableLeaderboardLocationProjector.getScale(
           this._roomEngine,
           this._host.roomSession.roomId,
@@ -467,7 +492,7 @@ var VariableLeaderboardController = class VariableLeaderboardController {
       return;
     let roomViewRect = this._host.getRoomViewRect();
     if (roomViewRect == null || this._host.roomSession == null) return;
-    let t = VariableLeaderboardLocationProjector.project(
+    let anchor = VariableLeaderboardLocationProjector.project(
       this._roomEngine,
       this._host.roomSession.roomId,
       this._editDraft.location,
@@ -475,9 +500,9 @@ var VariableLeaderboardController = class VariableLeaderboardController {
       roomViewRect.height,
       this._host.getFirstCanvasId(),
     );
-    if (t != null) {
+    if (anchor != null) {
       this._draftView.setAnchor(
-        t,
+        anchor,
         VariableLeaderboardLocationProjector.getScale(
           this._roomEngine,
           this._host.roomSession.roomId,
@@ -502,35 +527,39 @@ var VariableLeaderboardController = class VariableLeaderboardController {
     )
       return;
     let widget = desktop.getWidget(RoomWidgetEnum.HIGH_SCORE_DISPLAY);
-    let r = widget == null ? null : widget.mainWindow;
-    let a = r != null && typeof r.addChild == "function" ? r : null;
+    let mainWindow = widget == null ? null : widget.mainWindow;
+    let hostContainer = mainWindow != null && typeof mainWindow.addChild == "function" ? mainWindow : null;
     if (!(
-      a == null ||
-      a.disposed ||
-      (this._host === desktop && this._variableLeaderboardControllerHostContainer === a)
+      hostContainer == null ||
+      hostContainer.disposed ||
+      (this._host === desktop && this._variableLeaderboardControllerHostContainer === hostContainer)
     )) {
       this.detachHost();
       this._host = desktop;
-      this._variableLeaderboardControllerHostContainer = a;
+      this._variableLeaderboardControllerHostContainer = hostContainer;
       this.bootstrapMissingSubscriptions();
       this.synchronizeViews();
     }
   }
   bootstrapMissingSubscriptions() {
-    for (let e of this._overlayOrder) {
-      let t = this._overlays[String(e)];
-      if (t != null && t.selectedVariableId != null && t.subscribedVariableId == null) {
-        this.bootstrapSubscription(t);
+    for (let overlayInstanceId of this._overlayOrder) {
+      let overlayState = this._overlays[String(overlayInstanceId)];
+      if (
+        overlayState != null &&
+        overlayState.selectedVariableId != null &&
+        overlayState.subscribedVariableId == null
+      ) {
+        this.bootstrapSubscription(overlayState);
       }
     }
   }
   detachHost() {
     if (!(this._host == null && this._variableLeaderboardControllerHostContainer == null)) {
-      for (let e of this._overlayOrder) {
-        let t = this._overlays[String(e)];
-        if (t != null && t.view != null && t.viewAttached) {
-          this.detachFromBackgroundLayer(t.view.window);
-          t.viewAttached = false;
+      for (let overlayInstanceId of this._overlayOrder) {
+        let overlayState = this._overlays[String(overlayInstanceId)];
+        if (overlayState != null && overlayState.view != null && overlayState.viewAttached) {
+          this.detachFromBackgroundLayer(overlayState.view.window);
+          overlayState.viewAttached = false;
         }
       }
       if (this._draftView != null && this._draftViewAttached) {
@@ -566,12 +595,12 @@ var VariableLeaderboardController = class VariableLeaderboardController {
       this._updateReceiverRegistered = true;
     }
   }
-  update(e) {
+  update(deltaMs) {
     if (this._disposed) return;
-    let t = false;
+    let hostBound = false;
     if (this._host == null) {
       this.tryBindHost();
-      t = this._host != null;
+      hostBound = this._host != null;
     } else {
       if (
         !this._hasActiveRoom ||
@@ -584,17 +613,22 @@ var VariableLeaderboardController = class VariableLeaderboardController {
         this.detachHost();
       }
     }
-    if (!t) {
+    if (!hostBound) {
       this.synchronizeViews();
     }
-    this._relativeTimeRefreshElapsedMs += e >>> 0;
+    this._relativeTimeRefreshElapsedMs += deltaMs >>> 0;
     if (this._relativeTimeRefreshElapsedMs >= VariableLeaderboardController.RELATIVE_TIME_REFRESH_INTERVAL_MS) {
       this._relativeTimeRefreshElapsedMs = 0;
-      let r = Date.now();
-      for (let a of this._overlayOrder) {
-        let s = this._overlays[String(a)];
-        if (s != null && s.view != null && !s.view.disposed && s.viewAttached) {
-          s.view.refreshRelativeTimes(r);
+      let now = Date.now();
+      for (let overlayInstanceId of this._overlayOrder) {
+        let overlayState = this._overlays[String(overlayInstanceId)];
+        if (
+          overlayState != null &&
+          overlayState.view != null &&
+          !overlayState.view.disposed &&
+          overlayState.viewAttached
+        ) {
+          overlayState.view.refreshRelativeTimes(now);
         }
       }
     }
@@ -609,17 +643,17 @@ var VariableLeaderboardController = class VariableLeaderboardController {
     this._editDraft = editDraft;
     this._editOverlayInstanceId = editContext.published ? editContext.overlayInstanceId : 0;
     this._editLocationCallback = editLocationCallback;
-    let a = this._overlays[String(this._editOverlayInstanceId)];
-    if (a != null) {
-      a.editDraft = editDraft;
-      if (a.view != null && !a.view.disposed) {
-        a.view.setEditDraft(editDraft, editContext);
+    let overlayState = this._overlays[String(this._editOverlayInstanceId)];
+    if (overlayState != null) {
+      overlayState.editDraft = editDraft;
+      if (overlayState.view != null && !overlayState.view.disposed) {
+        overlayState.view.setEditDraft(editDraft, editContext);
       }
     }
     this.synchronizeViews();
     this.applyLocationEditVisuals();
-    if (a != null) {
-      this.projectView(a);
+    if (overlayState != null) {
+      this.projectView(overlayState);
     } else {
       this.projectDraftView();
     }
@@ -628,13 +662,13 @@ var VariableLeaderboardController = class VariableLeaderboardController {
   updateEditDraft(editDraft) {
     if (!this._editing || editDraft == null) return;
     this._editDraft = editDraft;
-    let t = this._overlays[String(this._editOverlayInstanceId)];
-    if (t != null) {
-      t.editDraft = editDraft;
-      if (t.view != null && !t.view.disposed) {
-        t.view.setEditDraft(editDraft, this._editContext);
+    let overlayState = this._overlays[String(this._editOverlayInstanceId)];
+    if (overlayState != null) {
+      overlayState.editDraft = editDraft;
+      if (overlayState.view != null && !overlayState.view.disposed) {
+        overlayState.view.setEditDraft(editDraft, this._editContext);
       }
-      this.projectView(t);
+      this.projectView(overlayState);
     } else {
       if (this._editContext != null && !this._editContext.published) {
         this.synchronizeDraftView();
@@ -645,18 +679,22 @@ var VariableLeaderboardController = class VariableLeaderboardController {
       }
     }
   }
-  updateDraggedWindowPosition(e, t, r, a) {
+  updateDraggedWindowPosition(overlayInstanceId, windowPosition, windowWidth, windowHeight) {
     if (
       !this._editing ||
-      (e | 0) !== this._editOverlayInstanceId ||
+      (overlayInstanceId | 0) !== this._editOverlayInstanceId ||
       this._host == null ||
       this._host.roomSession == null
     )
       return;
     let roomViewRect = this._host.getRoomViewRect();
     if (roomViewRect == null) return;
-    let screenAnchor = VariableLeaderboardLocationProjector.getScreenAnchor(t, r | 0, a | 0);
-    let d = VariableLeaderboardLocationProjector.unproject(
+    let screenAnchor = VariableLeaderboardLocationProjector.getScreenAnchor(
+      windowPosition,
+      windowWidth | 0,
+      windowHeight | 0,
+    );
+    let location = VariableLeaderboardLocationProjector.unproject(
       this._roomEngine,
       this._host.roomSession.roomId,
       screenAnchor,
@@ -664,17 +702,17 @@ var VariableLeaderboardController = class VariableLeaderboardController {
       roomViewRect.height,
       this._host.getFirstCanvasId(),
     );
-    if (d != null) {
-      this.updateDraggedLocation(d);
+    if (location != null) {
+      this.updateDraggedLocation(location);
     }
   }
   updateDraggedLocation(variableLeaderboardLocationData) {
     if (!this._editing || this._editDraft == null || variableLeaderboardLocationData == null) return;
     this._editDraft.setLocation(variableLeaderboardLocationData);
-    let t = this._overlays[String(this._editOverlayInstanceId)];
-    if (t != null) {
-      t.editDraft = this._editDraft;
-      this.projectView(t);
+    let overlayState = this._overlays[String(this._editOverlayInstanceId)];
+    if (overlayState != null) {
+      overlayState.editDraft = this._editDraft;
+      this.projectView(overlayState);
     } else {
       if (this._draftView != null && !this._draftView.disposed) {
         this.projectDraftView();
@@ -684,13 +722,13 @@ var VariableLeaderboardController = class VariableLeaderboardController {
   }
   endLocationEdit() {
     if (!this._editing) return;
-    let e = this._overlays[String(this._editOverlayInstanceId)];
-    if (e != null) {
-      e.editDraft = null;
-      if (e.view != null && !e.view.disposed) {
-        e.view.clearEditDraft();
+    let overlayState = this._overlays[String(this._editOverlayInstanceId)];
+    if (overlayState != null) {
+      overlayState.editDraft = null;
+      if (overlayState.view != null && !overlayState.view.disposed) {
+        overlayState.view.clearEditDraft();
       }
-      this.projectView(e);
+      this.projectView(overlayState);
     }
     this.removeDraftView();
     this.clearEditState();
@@ -706,11 +744,11 @@ var VariableLeaderboardController = class VariableLeaderboardController {
   clearRoomState() {
     this.removeDraftView();
     this.detachHost();
-    for (let e of this._overlayOrder) {
-      let t = this._overlays[String(e)];
-      if (t != null) {
-        t.editDraft = null;
-        t.disposeView();
+    for (let overlayInstanceId of this._overlayOrder) {
+      let overlayState = this._overlays[String(overlayInstanceId)];
+      if (overlayState != null) {
+        overlayState.editDraft = null;
+        overlayState.disposeView();
       }
     }
     this._overlays = {};
@@ -736,9 +774,10 @@ var VariableLeaderboardController = class VariableLeaderboardController {
     }
     this._draftViewAttached = false;
   }
-  static resolveSelection(variableLeaderboardDescriptorData, t) {
+  static resolveSelection(variableLeaderboardDescriptorData, selectedVariableId) {
     if (variableLeaderboardDescriptorData.choices.length === 0) return null;
-    for (let r of variableLeaderboardDescriptorData.choices) if (r.variableId === t) return t;
+    for (let choice of variableLeaderboardDescriptorData.choices)
+      if (choice.variableId === selectedVariableId) return selectedVariableId;
     return variableLeaderboardDescriptorData.defaultVariableId;
   }
   static isDescriptorStructurallyValid(variableLeaderboardDescriptorData) {
@@ -752,34 +791,34 @@ var VariableLeaderboardController = class VariableLeaderboardController {
       variableLeaderboardDescriptorData.pageSizeOption >= VariableLeaderboardDescriptorData.PAGE_SIZE_OPTIONS.length
     )
       return false;
-    let t = new Set();
+    let variableIds = new Set();
     for (let r of variableLeaderboardDescriptorData.columns)
       if (!VariableLeaderboardColumnData.isValidWidth(r.width)) return false;
     for (let r of variableLeaderboardDescriptorData.choices) {
-      if (r.variableId == null || r.variableId.length === 0 || t.has(r.variableId)) return false;
-      t.add(r.variableId);
+      if (r.variableId == null || r.variableId.length === 0 || variableIds.has(r.variableId)) return false;
+      variableIds.add(r.variableId);
     }
     return variableLeaderboardDescriptorData.choices.length === 0
       ? variableLeaderboardDescriptorData.defaultVariableId === this.NULL_VARIABLE_ID
       : variableLeaderboardDescriptorData.defaultVariableId != null &&
-          t.has(variableLeaderboardDescriptorData.defaultVariableId);
+          variableIds.has(variableLeaderboardDescriptorData.defaultVariableId);
   }
-  static rowsEqual(e, t) {
-    return e === t
+  static rowsEqual(row, otherRow) {
+    return row === otherRow
       ? true
-      : e != null &&
-          t != null &&
-          e.rank === t.rank &&
-          e.userId === t.userId &&
-          e.username === t.username &&
-          e.figure === t.figure &&
-          e.rawValue === t.rawValue &&
-          e.creationTime === t.creationTime &&
-          e.lastUpdateTime === t.lastUpdateTime &&
-          e.levelAvailable === t.levelAvailable &&
-          e.level === t.level &&
-          e.textConnectionAvailable === t.textConnectionAvailable &&
-          e.textConnection === t.textConnection;
+      : row != null &&
+          otherRow != null &&
+          row.rank === otherRow.rank &&
+          row.userId === otherRow.userId &&
+          row.username === otherRow.username &&
+          row.figure === otherRow.figure &&
+          row.rawValue === otherRow.rawValue &&
+          row.creationTime === otherRow.creationTime &&
+          row.lastUpdateTime === otherRow.lastUpdateTime &&
+          row.levelAvailable === otherRow.levelAvailable &&
+          row.level === otherRow.level &&
+          row.textConnectionAvailable === otherRow.textConnectionAvailable &&
+          row.textConnection === otherRow.textConnection;
   }
   get disposed() {
     return this._disposed;
@@ -792,7 +831,7 @@ var VariableLeaderboardController = class VariableLeaderboardController {
         this._context.removeUpdateReceiver(this);
         this._updateReceiverRegistered = false;
       }
-      for (let e of this._messageEvents) this._communication.removeHabboConnectionMessageEvent(e);
+      for (let messageEvent of this._messageEvents) this._communication.removeHabboConnectionMessageEvent(messageEvent);
       this._messageEvents = this._roomEvents = this._context = this._communication = this._roomEngine = null;
       this._avatarRenderManager = this._groupsManager = null;
     }

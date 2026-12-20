@@ -22,7 +22,7 @@ var PivotPoint = class PivotPoint {
   static TOP_CENTER = 1;
   static TOP_LEFT = 0;
   static TOP_RIGHT = 2;
-  static pivotFromName(e) {
-    return PivotPoint.PIVOT_NAMES.indexOf(e);
+  static pivotFromName(name) {
+    return PivotPoint.PIVOT_NAMES.indexOf(name);
   }
 };

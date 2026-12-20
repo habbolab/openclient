@@ -1,6 +1,6 @@
 var SetRoomPreviewerStuffDataEvent = class extends CatalogWidgetEvent {
-  constructor(stuffData, r = false, a = false) {
-    super(CatalogWidgetEventEnum.SET_PREVIEWER_STUFFDATA, r, a);
+  constructor(stuffData, bubbles = false, cancelable = false) {
+    super(CatalogWidgetEventEnum.SET_PREVIEWER_STUFFDATA, bubbles, cancelable);
     this._stuffData = stuffData;
   }
   static {

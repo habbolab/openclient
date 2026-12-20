@@ -34,8 +34,8 @@ var DailyQuestWidget = class DailyQuestWidget {
     this._container = this._landingView?.getXmlWindow("daily_quest");
     if (this._container == null || this._landingView == null) return;
     this._landingView.communicationManager?.addHabboConnectionMessageEvent(
-      new QuestDailyMessageEvent((t) => {
-        this.onDailyQuest(t);
+      new QuestDailyMessageEvent((messageEvent) => {
+        this.onDailyQuest(messageEvent);
       }),
     );
     this._container.findChildByName("accept_button").procedure = this.onAcceptButton;
@@ -55,22 +55,22 @@ var DailyQuestWidget = class DailyQuestWidget {
   getQuestName() {
     return this._data == null ? "" : "${" + this._data.getQuestLocalizationKey() + ".name}";
   }
-  static moveChildrenToRow(e, t) {
-    let r = 0;
-    for (let i = 0; i < e.numChildren; i++) {
-      let s = e.getChildAt(i);
-      if (s != null) {
-        s.x = r;
-        r += s.width + t;
+  static moveChildrenToRow(container, gap) {
+    let nextX = 0;
+    for (let i = 0; i < container.numChildren; i++) {
+      let child = container.getChildAt(i);
+      if (child != null) {
+        child.x = nextX;
+        nextX += child.width + gap;
       }
     }
   }
   onDailyQuest(messageEvent) {
-    let t = ClassUtils.getParserAs(messageEvent, QuestDailyMessageParser);
-    if (t != null) {
-      this._data = t?.quest ?? null;
-      this._easyQuestCount = t?.easyQuestCount ?? 0;
-      this._hardQuestCount = t?.hardQuestCount ?? 0;
+    let parser = ClassUtils.getParserAs(messageEvent, QuestDailyMessageParser);
+    if (parser != null) {
+      this._data = parser?.quest ?? null;
+      this._easyQuestCount = parser?.easyQuestCount ?? 0;
+      this._hardQuestCount = parser?.hardQuestCount ?? 0;
       this.refreshContent();
     }
   }
@@ -105,7 +105,7 @@ var DailyQuestWidget = class DailyQuestWidget {
     }
     let childByName = this._container.findChildByName("difficulty_container");
     if (childByName != null) {
-      let t = childByName.x + childByName.width;
+      let rightEdge = childByName.x + childByName.width;
       childByName.visible =
         this._data != null && !this._data.accepted && this._easyQuestCount > 0 && this._hardQuestCount > 0;
       this.setupDifficultyText("easy_region", this._data != null && !this._data.easy);
@@ -113,61 +113,61 @@ var DailyQuestWidget = class DailyQuestWidget {
       DailyQuestWidget.moveChildrenToRow(childByName, 5);
       childByName.width =
         childByName.findChildByName("hard_region").x + childByName.findChildByName("hard_region").width;
-      childByName.x = t - childByName.width;
+      childByName.x = rightEdge - childByName.width;
       let childByName2 = this._container.findChildByName("hdr_line");
-      let a = childByName.visible ? childByName.x - 5 : this._headerLineRightEdge;
+      let headerLineRight = childByName.visible ? childByName.x - 5 : this._headerLineRightEdge;
       if (childByName2 != null) {
-        childByName2.width = a - childByName2.x;
+        childByName2.width = headerLineRight - childByName2.x;
       }
     }
   }
-  setupDifficultyText(e, t) {
-    let childByName = this._container?.findChildByName(e);
+  setupDifficultyText(regionName, underlined) {
+    let childByName = this._container?.findChildByName(regionName);
     let childByName2 = childByName?.findChildByName("label_txt");
     if (!(childByName == null || childByName2 == null)) {
       childByName2.width = childByName2.textWidth;
-      childByName2.underline = t;
+      childByName2.underline = underlined;
       childByName.width = childByName2.width;
     }
   }
-  getChainSpecificKey(e) {
-    return "${quests." + this._data?.campaignCode + "." + this._data?.chainCode + "." + e + "}";
+  getChainSpecificKey(suffix) {
+    return "${quests." + this._data?.campaignCode + "." + this._data?.chainCode + "." + suffix + "}";
   }
-  getText(e) {
-    return "${" + e + "}";
+  getText(key) {
+    return "${" + key + "}";
   }
-  onGoButton = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onGoButton = __name((mouseEvent) => {
+    if (mouseEvent.type === WindowMouseEvent.CLICK) {
       this._landingView?.goToRoom();
     }
   }, "onGoButton");
-  onEasyRegion = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onEasyRegion = __name((mouseEvent) => {
+    if (mouseEvent.type === WindowMouseEvent.CLICK) {
       this.sendGetDailyQuest(true);
     }
   }, "onEasyRegion");
-  onHardRegion = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onHardRegion = __name((mouseEvent) => {
+    if (mouseEvent.type === WindowMouseEvent.CLICK) {
       this.sendGetDailyQuest(false);
     }
   }, "onHardRegion");
-  onAcceptButton = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK && this._data != null) {
+  onAcceptButton = __name((mouseEvent) => {
+    if (mouseEvent.type === WindowMouseEvent.CLICK && this._data != null) {
       this._landingView?.send(new ActivateQuestMessageComposer(this._data.id));
     }
   }, "onAcceptButton");
-  onNextQuest = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK && this._data != null) {
+  onNextQuest = __name((mouseEvent) => {
+    if (mouseEvent.type === WindowMouseEvent.CLICK && this._data != null) {
       this._index++;
       this.sendGetDailyQuest(this._data.easy);
     }
   }, "onNextQuest");
-  onCancelQuest = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onCancelQuest = __name((mouseEvent) => {
+    if (mouseEvent.type === WindowMouseEvent.CLICK) {
       this._landingView?.send(new CancelQuestMessageComposer());
     }
   }, "onCancelQuest");
-  sendGetDailyQuest(e) {
-    this._landingView?.send(new GetDailyQuestMessageComposer(e, this._index));
+  sendGetDailyQuest(easy) {
+    this._landingView?.send(new GetDailyQuestMessageComposer(easy, this._index));
   }
 };

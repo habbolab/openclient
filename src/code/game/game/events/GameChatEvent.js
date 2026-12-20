@@ -1,6 +1,19 @@
 var GameChatEvent = class extends FlashEvent {
-  constructor(t, userId, message, locX, color, figure, gender, name, teamId, notify, _ = false, u = false) {
-    super(t, _, u);
+  constructor(
+    type,
+    userId,
+    message,
+    locX,
+    color,
+    figure,
+    gender,
+    name,
+    teamId,
+    notify,
+    bubbles = false,
+    cancelable = false,
+  ) {
+    super(type, bubbles, cancelable);
     this._userId = userId;
     this._message = message;
     this._locX = locX;

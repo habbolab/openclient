@@ -1,19 +1,19 @@
-function buildAlphaHitMaskFromChannels(i, e, t, r) {
-  let a = t * r;
-  let uint32Array = new Uint32Array(Math.ceil(a / 32));
-  let o = i instanceof Uint16Array ? 32768 : 128;
-  let d = 0;
-  for (let c = 0; c < a; c++) {
-    let f = i instanceof Uint16Array ? 65535 : 255;
-    if (e === 2 || e >= 4) {
-      f = i[d + (e - 1)] ?? f;
+function buildAlphaHitMaskFromChannels(data, channels, width, height) {
+  let pixelCount = width * height;
+  let uint32Array = new Uint32Array(Math.ceil(pixelCount / 32));
+  let threshold = data instanceof Uint16Array ? 32768 : 128;
+  let channelOffset = 0;
+  for (let pixelIndex = 0; pixelIndex < pixelCount; pixelIndex++) {
+    let alpha = data instanceof Uint16Array ? 65535 : 255;
+    if (channels === 2 || channels >= 4) {
+      alpha = data[channelOffset + (channels - 1)] ?? alpha;
     }
-    if (Number(f) >= o) {
-      let l = c % 32;
-      let b = (c / 32) | 0;
-      uint32Array[b] |= 1 << l;
+    if (Number(alpha) >= threshold) {
+      let bit = pixelIndex % 32;
+      let wordIndex = (pixelIndex / 32) | 0;
+      uint32Array[wordIndex] |= 1 << bit;
     }
-    d += e;
+    channelOffset += channels;
   }
   return uint32Array;
 }

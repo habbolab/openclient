@@ -1,29 +1,49 @@
-function dispatchDisplayObjectMouseEvent(i, e, t, r, a, s, o) {
-  let deepestDisplayObjectAtPoint = findDeepestDisplayObjectAtPoint(i, t, r);
+function dispatchDisplayObjectMouseEvent(root, eventType, x, y, event, modifiers, options) {
+  let deepestDisplayObjectAtPoint = findDeepestDisplayObjectAtPoint(root, x, y);
   if (deepestDisplayObjectAtPoint == null) return false;
-  let c = deepestDisplayObjectAtPoint;
-  for (; c != null && c !== i;) {
-    if ((c.mouseEnabled ?? true) && hasDisplayMouseInteraction(c, e, false, true))
-      return dispatchDisplayObjectMouseEventToTarget(deepestDisplayObjectAtPoint, e, t, r, a, s, o, true, i);
-    c = c.parent ?? null;
+  let current = deepestDisplayObjectAtPoint;
+  for (; current != null && current !== root;) {
+    if ((current.mouseEnabled ?? true) && hasDisplayMouseInteraction(current, eventType, false, true))
+      return dispatchDisplayObjectMouseEventToTarget(
+        deepestDisplayObjectAtPoint,
+        eventType,
+        x,
+        y,
+        event,
+        modifiers,
+        options,
+        true,
+        root,
+      );
+    current = current.parent ?? null;
   }
   return false;
 }
 __name(dispatchDisplayObjectMouseEvent, "dispatchDisplayObjectMouseEvent");
-function dispatchExclusiveDisplayMouseEvent(i, e, t, r, a, s, o) {
-  let deepestDisplayObjectAtPoint = findDeepestDisplayObjectAtPoint(i, t, r);
+function dispatchExclusiveDisplayMouseEvent(root, eventType, x, y, event, modifiers, options) {
+  let deepestDisplayObjectAtPoint = findDeepestDisplayObjectAtPoint(root, x, y);
   return deepestDisplayObjectAtPoint == null ||
     !isExclusiveDisplayMouseTarget(deepestDisplayObjectAtPoint) ||
-    shouldPropagateExclusiveDisplayMouseEvent(deepestDisplayObjectAtPoint, e, t, r)
+    shouldPropagateExclusiveDisplayMouseEvent(deepestDisplayObjectAtPoint, eventType, x, y)
     ? false
-    : dispatchDisplayObjectMouseEventToTarget(deepestDisplayObjectAtPoint, e, t, r, a, s, o, false, i);
+    : dispatchDisplayObjectMouseEventToTarget(
+        deepestDisplayObjectAtPoint,
+        eventType,
+        x,
+        y,
+        event,
+        modifiers,
+        options,
+        false,
+        root,
+      );
 }
 __name(dispatchExclusiveDisplayMouseEvent, "dispatchExclusiveDisplayMouseEvent");
-function shouldPropagateExclusiveDisplayMouseEvent(i, e, t, r) {
-  let a = i;
-  for (; a != null;) {
-    if (a.shouldPropagateExclusiveLauncherDisplayMouseEvent?.(e, t, r) === true) return true;
-    a = a.parent ?? null;
+function shouldPropagateExclusiveDisplayMouseEvent(target, eventType, x, y) {
+  let current = target;
+  for (; current != null;) {
+    if (current.shouldPropagateExclusiveLauncherDisplayMouseEvent?.(eventType, x, y) === true) return true;
+    current = current.parent ?? null;
   }
   return false;
 }

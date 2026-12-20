@@ -13,32 +13,32 @@ var initFindMixin = __esm(() => {
       deprecation(v8_0_0, "Container.name property has been removed, use Container.label instead");
       this.label = label;
     },
-    getChildByName(i, e = false) {
-      return this.getChildByLabel(i, e);
+    getChildByName(label, deep = false) {
+      return this.getChildByLabel(label, deep);
     },
-    getChildByLabel(i, e = false) {
+    getChildByLabel(label, deep = false) {
       let children = this.children;
-      for (let r = 0; r < children.length; r++) {
-        let a = children[r];
-        if (a.label === i || (i instanceof RegExp && i.test(a.label))) return a;
+      for (let i = 0; i < children.length; i++) {
+        let child = children[i];
+        if (child.label === label || (label instanceof RegExp && label.test(child.label))) return child;
       }
-      if (e)
-        for (let r = 0; r < children.length; r++) {
-          let childByLabel = children[r].getChildByLabel(i, true);
+      if (deep)
+        for (let i = 0; i < children.length; i++) {
+          let childByLabel = children[i].getChildByLabel(label, true);
           if (childByLabel) return childByLabel;
         }
       return null;
     },
-    getChildrenByLabel(i, e = false, t = []) {
+    getChildrenByLabel(label, deep = false, results = []) {
       let children = this.children;
-      for (let a = 0; a < children.length; a++) {
-        let s = children[a];
-        if (s.label === i || (i instanceof RegExp && i.test(s.label))) {
-          t.push(s);
+      for (let i = 0; i < children.length; i++) {
+        let child = children[i];
+        if (child.label === label || (label instanceof RegExp && label.test(child.label))) {
+          results.push(child);
         }
       }
-      if (e) for (let a = 0; a < children.length; a++) children[a].getChildrenByLabel(i, true, t);
-      return t;
+      if (deep) for (let i = 0; i < children.length; i++) children[i].getChildrenByLabel(label, true, results);
+      return results;
     },
   };
 });

@@ -3,9 +3,9 @@ var MintItemMessageComposer = class {
     __name(this, "MintItemMessageComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(itemId, walletAddress) {
+    this._data.push(itemId);
+    this._data.push(walletAddress);
   }
   getMessageArray() {
     return this._data;

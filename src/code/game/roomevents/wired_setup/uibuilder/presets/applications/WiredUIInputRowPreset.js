@@ -5,17 +5,21 @@ var WiredUIInputRowPreset = class extends WiredUIPreset {
   _picker;
   _r780cdba7cd895a;
   _row;
-  setupPreset(e) {
+  setupPreset(onClick) {
     this._picker = this._presetManager.createHierarchicalDropdownPreset();
-    this._r780cdba7cd895a = this._presetManager.createAssetButtonPreset("input_remove", "${wired.ui.input.remove}", e);
+    this._r780cdba7cd895a = this._presetManager.createAssetButtonPreset(
+      "input_remove",
+      "${wired.ui.input.remove}",
+      onClick,
+    );
     this._row = this._presetManager.createSimpleListView(false, [this._picker, this._r780cdba7cd895a], true);
   }
-  initialize(e, t) {
-    this._picker.setOptions(e);
-    this._picker.select(t);
+  initialize(options, value) {
+    this._picker.setOptions(options);
+    this._picker.select(value);
   }
-  select(e) {
-    this._picker.select(e);
+  select(value) {
+    this._picker.select(value);
   }
   get value() {
     return this._picker.value;
@@ -32,8 +36,8 @@ var WiredUIInputRowPreset = class extends WiredUIPreset {
   get childPresets() {
     return [this._row];
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._row.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._row.resizeToWidth(width);
   }
 };

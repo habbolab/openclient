@@ -3,21 +3,21 @@ var SpacingPreset = class extends WiredUIPreset {
     __name(this, "SpacingPreset");
   }
   _container;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e, t) {
+  setupPreset(vertical, size) {
     this._container = this._presetManager.createLayout("container_view");
-    if (e) {
-      this._container.height = t;
+    if (vertical) {
+      this._container.height = size;
     } else {
-      this._container.width = t;
+      this._container.width = size;
     }
   }
   get window() {
     return this._container;
   }
-  resizeToWidth(e) {}
+  resizeToWidth(width) {}
   hasStaticWidth() {
     return true;
   }

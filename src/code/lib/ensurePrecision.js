@@ -1,29 +1,29 @@
-function ensurePrecision(i, e, t) {
-  let r = t ? e.maxSupportedFragmentPrecision : e.maxSupportedVertexPrecision;
-  if (i.substring(0, 9) !== "precision") {
-    let s = t ? e.requestedFragmentPrecision : e.requestedVertexPrecision;
-    if (s === "highp" && r !== "highp") {
-      s = "mediump";
+function ensurePrecision(source, options, isFragment) {
+  let maxSupportedPrecision = isFragment ? options.maxSupportedFragmentPrecision : options.maxSupportedVertexPrecision;
+  if (source.substring(0, 9) !== "precision") {
+    let requestedPrecision = isFragment ? options.requestedFragmentPrecision : options.requestedVertexPrecision;
+    if (requestedPrecision === "highp" && maxSupportedPrecision !== "highp") {
+      requestedPrecision = "mediump";
     }
-    i = `precision ${s} float;
-${i}`;
-  } else if (r !== "highp" && i.substring(0, 15) === "precision highp") {
-    i = i.replace("precision highp", "precision mediump");
+    source = `precision ${requestedPrecision} float;
+${source}`;
+  } else if (maxSupportedPrecision !== "highp" && source.substring(0, 15) === "precision highp") {
+    source = source.replace("precision highp", "precision mediump");
   }
-  let a = e.maxSupportedFragmentPrecision === "highp" ? "highp" : "mediump";
-  return ensureSamplerPrecision(i, a);
+  let fragmentPrecision = options.maxSupportedFragmentPrecision === "highp" ? "highp" : "mediump";
+  return ensureSamplerPrecision(source, fragmentPrecision);
 }
-function ensureSamplerPrecision(i, e) {
-  let t = new Set();
-  let r = "";
-  for (let [, a] of i.matchAll(samplerPrecisionRx)) t.add(a);
-  for (let [, a] of i.matchAll(samplerUniformRx))
-    if (!t.has(a)) {
-      t.add(a);
-      r += `precision ${defaultSamplerPrecisions[a] ?? e} ${a};
+function ensureSamplerPrecision(source, defaultPrecision) {
+  let declaredSamplers = new Set();
+  let precisionDeclarations = "";
+  for (let [, a] of source.matchAll(samplerPrecisionRx)) declaredSamplers.add(a);
+  for (let [, a] of source.matchAll(samplerUniformRx))
+    if (!declaredSamplers.has(a)) {
+      declaredSamplers.add(a);
+      precisionDeclarations += `precision ${defaultSamplerPrecisions[a] ?? defaultPrecision} ${a};
 `;
     }
-  return r + i;
+  return precisionDeclarations + source;
 }
 var samplerUniformRx;
 var samplerPrecisionRx;

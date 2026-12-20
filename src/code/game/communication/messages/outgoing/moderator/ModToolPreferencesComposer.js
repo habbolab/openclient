@@ -3,11 +3,11 @@ var ModToolPreferencesComposer = class {
     __name(this, "ModToolPreferencesComposer");
   }
   _data = [];
-  constructor(e, t, r, a) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
-    this._data.push(a);
+  constructor(windowX, windowY, windowWidth, windowHeight) {
+    this._data.push(windowX);
+    this._data.push(windowY);
+    this._data.push(windowWidth);
+    this._data.push(windowHeight);
   }
   get disposed() {
     return this._data === null;

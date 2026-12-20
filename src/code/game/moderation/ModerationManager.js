@@ -6,11 +6,13 @@ var ModerationManager = class extends Component {
   _windowTracker;
   _initMsg = null;
   _currentFlatId = 0;
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
     this._startPanel = new StartPanelCtrl(this);
     this._windowTracker = new WindowTracker();
-    e.attachComponent(new NewModerationTool(e, t, assetLibraryCollection), [new IIDNewModerationTool()]);
+    context.attachComponent(new NewModerationTool(context, flags, assetLibraryCollection), [
+      new IIDNewModerationTool(),
+    ]);
   }
   get dependencies() {
     return super.dependencies.concat([
@@ -32,8 +34,8 @@ var ModerationManager = class extends Component {
       new ComponentDependency(new IIDHabboTracking(), (tracking) => {
         this._tracking = tracking;
       }),
-      new ComponentDependency(new IIDHabboLocalizationManager(), (e) => {
-        IssueCategoryNames.setLocalizationManager(e);
+      new ComponentDependency(new IIDHabboLocalizationManager(), (localizationManager) => {
+        IssueCategoryNames.setLocalizationManager(localizationManager);
       }),
       new ComponentDependency(new IIDHabboFriendBar(), (friendBar) => {
         this._friendBar = friendBar;
@@ -96,28 +98,28 @@ var ModerationManager = class extends Component {
   set currentFlatId(currentFlatId) {
     this._currentFlatId = currentFlatId;
   }
-  set cfhTopics(e) {
-    this._issueManager?.setCfhTopics(e);
+  set cfhTopics(cfhTopics) {
+    this._issueManager?.setCfhTopics(cfhTopics);
   }
-  getXmlWindow(e, t = "_xml", r = 1) {
+  getXmlWindow(assetName, suffix = "_xml", r = 1) {
     try {
-      let assetByName = this.assets.getAssetByName(e + t);
+      let assetByName = this.assets.getAssetByName(assetName + suffix);
       return assetByName != null ? (this._windowManager?.buildFromXML(assetByName.content, r) ?? null) : null;
     } catch {
       return null;
     }
   }
-  openHkPage(e, t) {
-    HabboWebTools.navigateToURL(this.getProperty(e) + t, "housekeeping");
+  openHkPage(propertyKey, path) {
+    HabboWebTools.navigateToURL(this.getProperty(propertyKey) + path, "housekeeping");
   }
-  goToRoom(e) {
-    this._navigator?.goToPrivateRoom(e);
+  goToRoom(roomId) {
+    this._navigator?.goToPrivateRoom(roomId);
   }
-  openThread(e, t) {
-    this.context.createLinkEvent(`groupforum/${e}/${t}`);
+  openThread(groupId, threadId) {
+    this.context.createLinkEvent(`groupforum/${groupId}/${threadId}`);
   }
-  openThreadMessage(e, t, r) {
-    this.context.createLinkEvent(`groupforum/${e}/${t}/${r}`);
+  openThreadMessage(groupId, threadId, messageId) {
+    this.context.createLinkEvent(`groupforum/${groupId}/${threadId}/${messageId}`);
   }
   logEvent(e, t) {
     this._tracking?.trackEventLog("Moderation", t, e);

@@ -2,14 +2,14 @@ var BorderSection = class extends AbstractSectionPreset {
   static {
     __name(this, "BorderSection");
   }
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e, t, r = null) {
+  setupPreset(title, content, r = null) {
     this.initializeSection(
-      e,
+      title,
       this._presetManager.createPaddedContainerPreset(
-        t,
+        content,
         this._presetWiredStyle.paddedSectionLeft,
         this._presetWiredStyle.paddedSectionTop,
         this._presetWiredStyle.paddedSectionLeft,

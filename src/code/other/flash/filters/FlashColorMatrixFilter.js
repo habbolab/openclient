@@ -3,7 +3,7 @@ var FlashColorMatrixFilter = class {
     __name(this, "ColorMatrixFilter");
   }
   matrix;
-  constructor(e) {
-    this.matrix = e ?? [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0];
+  constructor(matrix) {
+    this.matrix = matrix ?? [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0];
   }
 };

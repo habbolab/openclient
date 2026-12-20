@@ -1,7 +1,7 @@
-function compileShader(i, e, t) {
-  let shader = i.createShader(e);
-  i.shaderSource(shader, t);
-  i.compileShader(shader);
+function compileShader(gl, type, source) {
+  let shader = gl.createShader(type);
+  gl.shaderSource(shader, source);
+  gl.compileShader(shader);
   return shader;
 }
 var initCompileShader = __esm(() => {

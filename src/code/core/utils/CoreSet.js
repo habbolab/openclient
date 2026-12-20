@@ -19,14 +19,14 @@ var CoreSet = class {
   isEmpty() {
     return this._setValues.size === 0;
   }
-  add(e) {
-    return this._setValues.has(e) ? false : (this._setValues.add(e), true);
+  add(value) {
+    return this._setValues.has(value) ? false : (this._setValues.add(value), true);
   }
-  remove(e) {
-    return this._setValues.delete(e);
+  remove(value) {
+    return this._setValues.delete(value);
   }
-  contains(e) {
-    return this._setValues.has(e);
+  contains(value) {
+    return this._setValues.has(value);
   }
   toArray() {
     return [...this._setValues];

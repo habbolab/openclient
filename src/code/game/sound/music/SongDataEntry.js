@@ -38,8 +38,8 @@ var SongDataEntry = class extends PlayListEntry {
   set diskId(diskId) {
     this._diskId = diskId;
   }
-  constructor(e, t, r, a, soundObject) {
-    super(e, t, r, a);
+  constructor(songId, songLength, songName, creator, soundObject) {
+    super(songId, songLength, songName, creator);
     this._soundObject = soundObject;
   }
 };

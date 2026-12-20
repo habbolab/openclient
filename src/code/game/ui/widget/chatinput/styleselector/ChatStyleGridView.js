@@ -31,7 +31,7 @@ var ChatStyleGridView = class ChatStyleGridView {
   get window() {
     return this._window;
   }
-  alignToSelector(e) {
+  alignToSelector(selectorWindow) {
     if (this._window == null || this._window.parent == null) return;
     let childByName = this._window.findChildByName("font_size_title");
     let fontSizeList = this.fontSizeList;
@@ -46,7 +46,7 @@ var ChatStyleGridView = class ChatStyleGridView {
       grid.x = Math.floor((this._window.width - grid.width) / 2);
     }
     let flashRectangle = new FlashRectangle();
-    e.getGlobalRectangle(flashRectangle);
+    selectorWindow.getGlobalRectangle(flashRectangle);
     let parent = this._window.parent;
     parent.x = flashRectangle.right - this._window.width;
     parent.y = flashRectangle.bottom - this._window.height;

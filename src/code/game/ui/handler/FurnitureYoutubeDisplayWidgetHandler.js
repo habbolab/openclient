@@ -29,9 +29,13 @@ var FurnitureYoutubeDisplayWidgetHandler = class {
     return [RoomEngineToWidgetEvent.REQUEST_OPEN_WIDGET, RoomEngineToWidgetEvent.REQUEST_CLOSE_WIDGET];
   }
   processEvent(event) {
-    let t = event;
-    if (t == null || this._container?.roomEngine == null) return;
-    let roomObject = this._container.roomEngine.getRoomObject(t.roomId, t.objectId, t.category);
+    let objectEvent = event;
+    if (objectEvent == null || this._container?.roomEngine == null) return;
+    let roomObject = this._container.roomEngine.getRoomObject(
+      objectEvent.roomId,
+      objectEvent.objectId,
+      objectEvent.category,
+    );
     switch (event.type) {
       case RoomEngineToWidgetEvent.REQUEST_OPEN_WIDGET:
         if (roomObject != null) {

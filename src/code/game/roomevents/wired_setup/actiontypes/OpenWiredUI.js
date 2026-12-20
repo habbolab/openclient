@@ -18,9 +18,11 @@ var OpenWiredUI = class extends DefaultActionType {
   onEditStart(event) {
     this._option.get(0).selected = event.getInt(0) !== 0;
   }
-  buildInputs(e, t, r) {
-    this._option = e.createCheckboxGroup([new CheckboxOptionParam("${wiredfurni.params.open_ui.option}")]);
-    r.addElements(e.createSection("${wired.ui.replacement}", this._option, SectionParam.DEFAULT));
+  buildInputs(presetManager, t, wiredUIBuilder) {
+    this._option = presetManager.createCheckboxGroup([new CheckboxOptionParam("${wiredfurni.params.open_ui.option}")]);
+    wiredUIBuilder.addElements(
+      presetManager.createSection("${wired.ui.replacement}", this._option, SectionParam.DEFAULT),
+    );
   }
   advancedAlwaysVisible() {
     return true;

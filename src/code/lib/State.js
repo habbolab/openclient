@@ -47,26 +47,26 @@ var initState = __esm(() => {
     get blend() {
       return !!(this.data & (1 << STATE_BIT_BLEND));
     }
-    set blend(e) {
-      if (!!(this.data & (1 << STATE_BIT_BLEND)) !== e) {
+    set blend(blend) {
+      if (!!(this.data & (1 << STATE_BIT_BLEND)) !== blend) {
         this.data ^= 1 << STATE_BIT_BLEND;
       }
     }
     get offsets() {
       return !!(this.data & (1 << STATE_BIT_OFFSET));
     }
-    set offsets(e) {
-      if (!!(this.data & (1 << STATE_BIT_OFFSET)) !== e) {
+    set offsets(offsets) {
+      if (!!(this.data & (1 << STATE_BIT_OFFSET)) !== offsets) {
         this.data ^= 1 << STATE_BIT_OFFSET;
       }
     }
-    set cullMode(e) {
-      if (e === "none") {
+    set cullMode(cullMode) {
+      if (cullMode === "none") {
         this.culling = false;
         return;
       }
       this.culling = true;
-      this.clockwiseFrontFace = e === "front";
+      this.clockwiseFrontFace = cullMode === "front";
     }
     get cullMode() {
       return this.culling ? (this.clockwiseFrontFace ? "front" : "back") : "none";
@@ -74,32 +74,32 @@ var initState = __esm(() => {
     get culling() {
       return !!(this.data & (1 << STATE_BIT_CULLING));
     }
-    set culling(e) {
-      if (!!(this.data & (1 << STATE_BIT_CULLING)) !== e) {
+    set culling(culling) {
+      if (!!(this.data & (1 << STATE_BIT_CULLING)) !== culling) {
         this.data ^= 1 << STATE_BIT_CULLING;
       }
     }
     get depthTest() {
       return !!(this.data & (1 << STATE_BIT_DEPTH_TEST));
     }
-    set depthTest(e) {
-      if (!!(this.data & (1 << STATE_BIT_DEPTH_TEST)) !== e) {
+    set depthTest(depthTest) {
+      if (!!(this.data & (1 << STATE_BIT_DEPTH_TEST)) !== depthTest) {
         this.data ^= 1 << STATE_BIT_DEPTH_TEST;
       }
     }
     get depthMask() {
       return !!(this.data & (1 << STATE_BIT_DEPTH_MASK));
     }
-    set depthMask(e) {
-      if (!!(this.data & (1 << STATE_BIT_DEPTH_MASK)) !== e) {
+    set depthMask(depthMask) {
+      if (!!(this.data & (1 << STATE_BIT_DEPTH_MASK)) !== depthMask) {
         this.data ^= 1 << STATE_BIT_DEPTH_MASK;
       }
     }
     get clockwiseFrontFace() {
       return !!(this.data & (1 << WINDING));
     }
-    set clockwiseFrontFace(e) {
-      if (!!(this.data & (1 << WINDING)) !== e) {
+    set clockwiseFrontFace(clockwiseFrontFace) {
+      if (!!(this.data & (1 << WINDING)) !== clockwiseFrontFace) {
         this.data ^= 1 << WINDING;
       }
     }

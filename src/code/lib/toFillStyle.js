@@ -1,72 +1,72 @@
-function isColorLike(i) {
-  return ___a.isColorLike(i);
+function isColorLike(value) {
+  return ___a.isColorLike(value);
 }
-function isFillPattern(i) {
-  return i instanceof FillPattern;
+function isFillPattern(value) {
+  return value instanceof FillPattern;
 }
-function isFillGradient(i) {
-  return i instanceof PixiFillGradient;
+function isFillGradient(value) {
+  return value instanceof PixiFillGradient;
 }
-function isTexture(i) {
-  return i instanceof Texture;
+function isTexture(value) {
+  return value instanceof Texture;
 }
-function handleColorLike(i, e, t) {
-  let r = ___a.shared.setValue(e ?? 0);
-  i.color = r.toNumber();
-  i.alpha = r.alpha === 1 ? t.alpha : r.alpha;
-  i.texture = Texture.WHITE;
-  return { ...t, ...i };
+function handleColorLike(style, color, defaults) {
+  let colorValue = ___a.shared.setValue(color ?? 0);
+  style.color = colorValue.toNumber();
+  style.alpha = colorValue.alpha === 1 ? defaults.alpha : colorValue.alpha;
+  style.texture = Texture.WHITE;
+  return { ...defaults, ...style };
 }
-function handleTexture(i, e, t) {
-  i.texture = e;
-  return { ...t, ...i };
+function handleTexture(style, texture, defaults) {
+  style.texture = texture;
+  return { ...defaults, ...style };
 }
-function handleFillPattern(i, e, t) {
-  i.fill = e;
-  i.color = 16777215;
-  i.texture = e.texture;
-  i.matrix = e.transform;
-  i.textureSpace = e.textureSpace;
-  return { ...t, ...i };
+function handleFillPattern(style, fill, defaults) {
+  style.fill = fill;
+  style.color = 16777215;
+  style.texture = fill.texture;
+  style.matrix = fill.transform;
+  style.textureSpace = fill.textureSpace;
+  return { ...defaults, ...style };
 }
-function handleFillGradient(i, e, t) {
-  e.buildGradient();
-  i.fill = e;
-  i.color = 16777215;
-  i.texture = e.texture;
-  i.matrix = e.transform;
-  i.textureSpace = e.textureSpace;
-  return { ...t, ...i };
+function handleFillGradient(style, fill, defaults) {
+  fill.buildGradient();
+  style.fill = fill;
+  style.color = 16777215;
+  style.texture = fill.texture;
+  style.matrix = fill.transform;
+  style.textureSpace = fill.textureSpace;
+  return { ...defaults, ...style };
 }
-function handleFillObject(i, e) {
-  let t = { ...e, ...i };
-  let r = ___a.shared.setValue(t.color);
-  t.alpha *= r.alpha;
-  t.color = r.toNumber();
-  return t;
+function handleFillObject(style, defaults) {
+  let merged = { ...defaults, ...style };
+  let colorValue = ___a.shared.setValue(merged.color);
+  merged.alpha *= colorValue.alpha;
+  merged.color = colorValue.toNumber();
+  return merged;
 }
-function toFillStyle(i, e) {
-  if (i == null) return null;
-  let t = {};
-  let r = i;
-  return isColorLike(i)
-    ? handleColorLike(t, i, e)
-    : isTexture(i)
-      ? handleTexture(t, i, e)
-      : isFillPattern(i)
-        ? handleFillPattern(t, i, e)
-        : isFillGradient(i)
-          ? handleFillGradient(t, i, e)
-          : r.fill && isFillPattern(r.fill)
-            ? handleFillPattern(r, r.fill, e)
-            : r.fill && isFillGradient(r.fill)
-              ? handleFillGradient(r, r.fill, e)
-              : handleFillObject(r, e);
+function toFillStyle(value, defaults) {
+  if (value == null) return null;
+  let style = {};
+  let styleSource = value;
+  return isColorLike(value)
+    ? handleColorLike(style, value, defaults)
+    : isTexture(value)
+      ? handleTexture(style, value, defaults)
+      : isFillPattern(value)
+        ? handleFillPattern(style, value, defaults)
+        : isFillGradient(value)
+          ? handleFillGradient(style, value, defaults)
+          : styleSource.fill && isFillPattern(styleSource.fill)
+            ? handleFillPattern(styleSource, styleSource.fill, defaults)
+            : styleSource.fill && isFillGradient(styleSource.fill)
+              ? handleFillGradient(styleSource, styleSource.fill, defaults)
+              : handleFillObject(styleSource, defaults);
 }
-function toStrokeStyle(i, e) {
-  let { width: t, alignment: r, miterLimit: a, cap: s, join: o, pixelLine: d, ...c } = e;
-  let f = toFillStyle(i, c);
-  return f ? { width: t, alignment: r, miterLimit: a, cap: s, join: o, pixelLine: d, ...f } : null;
+function toStrokeStyle(value, defaults) {
+  let { width, alignment, miterLimit, cap, join, pixelLine, ...fillDefaults } = defaults;
+  let fillStyle = toFillStyle(value, fillDefaults);
+  return fillStyle ? { width, alignment, miterLimit, cap, join, pixelLine, ...fillStyle } : null;
 }
 var initToFillStyle = __esm(() => {
   "use strict";

@@ -38,8 +38,8 @@ var FriendFurniConfirmWidgetHandler = class {
       this._connection.addMessageEvent(this._cancelLockEvent);
     }
   }
-  sendLockConfirm(e, t) {
-    this._connection?.send(new FriendFurniConfirmLockMessageComposer(e, t));
+  sendLockConfirm(stuffId, confirmed) {
+    this._connection?.send(new FriendFurniConfirmLockMessageComposer(stuffId, confirmed));
   }
   get type() {
     return "";
@@ -55,15 +55,15 @@ var FriendFurniConfirmWidgetHandler = class {
     return null;
   }
   update() {}
-  onStartConfirmation = __name((e) => {
-    let parser = e.getParser();
+  onStartConfirmation = __name((event) => {
+    let parser = event.getParser();
     this._widget?.open(parser.stuffId, parser.isOwner);
   }, "onStartConfirmation");
-  onOtherLockConfirmed = __name((e) => {
-    this._widget?.otherConfirmed(e.getParser().stuffId);
+  onOtherLockConfirmed = __name((event) => {
+    this._widget?.otherConfirmed(event.getParser().stuffId);
   }, "onOtherLockConfirmed");
-  onCancelLock = __name((e) => {
-    this._widget?.close(e.getParser().stuffId);
+  onCancelLock = __name((event) => {
+    this._widget?.close(event.getParser().stuffId);
   }, "onCancelLock");
   removeMessageEvents() {
     if (this._connection != null) {

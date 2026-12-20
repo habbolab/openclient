@@ -44,9 +44,9 @@ var SafetyLockedNotification = class SafetyLockedNotification {
     this._catalog = null;
     this._toolbar = null;
   }
-  eventHandler = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK)
-      switch (t.name) {
+  eventHandler = __name((event, window) => {
+    if (event.type === WindowMouseEvent.CLICK)
+      switch (window.name) {
         case "unlock_link_region":
         case "unlock_link": {
           let property = this._toolbar?.getProperty("link.format.safetylock_unlock") ?? "";
@@ -57,12 +57,12 @@ var SafetyLockedNotification = class SafetyLockedNotification {
         }
       }
   }, "eventHandler");
-  onMouseOver = __name((e) => {
+  onMouseOver = __name((event) => {
     if (this._linkText != null) {
       this._linkText.textColor = SafetyLockedNotification.LINK_COLOR_HIGHLIGHT;
     }
   }, "onMouseOver");
-  onMouseOut = __name((e) => {
+  onMouseOut = __name((event) => {
     if (this._linkText != null) {
       this._linkText.textColor = SafetyLockedNotification.LINK_COLOR_NORMAL;
     }

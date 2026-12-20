@@ -17,39 +17,39 @@ var CoinChestSubController = class CoinChestSubController extends AbstractChestS
   _chestState = "";
   _chestTheme = "";
   _classNameCache = null;
-  constructor(e) {
-    super(e);
+  constructor(parentController) {
+    super(parentController);
     this._view = this.roomEvents.getXmlWindow("coins_chest_contents");
     this.addMessageEvent(new CoinsChestContentsMessageEvent((event) => this.onCoinsMessage(event)));
     this.withdrawInput.restrict = "0-9";
     this.withdrawButton.addEventListener(WindowMouseEvent.CLICK, this.onWithdrawClick);
   }
   onWithdrawClick = __name(() => {
-    let e = Number.parseInt(this.withdrawInput.text, 10);
-    if (!Number.isNaN(e)) {
-      this.parentController.send(new WithdrawCoinsFromChestMessageComposer(this.viewingChestId, e));
+    let amount = Number.parseInt(this.withdrawInput.text, 10);
+    if (!Number.isNaN(amount)) {
+      this.parentController.send(new WithdrawCoinsFromChestMessageComposer(this.viewingChestId, amount));
     }
   }, "onWithdrawClick");
   onCoinsMessage(coinsChestContentsMessageEvent) {
-    let t = ClassUtils.getParserAs(coinsChestContentsMessageEvent, CoinsChestContentsMessageParser);
-    if (t == null) return;
-    let chestId = t.chestId;
-    if (t.isUpdate) {
+    let parser = ClassUtils.getParserAs(coinsChestContentsMessageEvent, CoinsChestContentsMessageParser);
+    if (parser == null) return;
+    let chestId = parser.chestId;
+    if (parser.isUpdate) {
       if (this.parentController.activeChestId !== chestId) return;
-      this._coins = t.coins;
+      this._coins = parser.coins;
     } else {
       if (this.parentController.requestedChestId !== chestId) return;
-      this._coins = t.coins;
+      this._coins = parser.coins;
       this._chestState = CoinChestSubController.CHEST_STATES.getValue(0);
       this._classNameCache = null;
       this.parentController.setOpenStatus(chestId, this);
     }
-    this.coinAmountText.text = String(t.coins);
+    this.coinAmountText.text = String(parser.coins);
     this.balanceContainerList.x = this.balanceContainerList.parent.width / 2 - this.balanceContainerList.width / 2;
     this._chestState = CoinChestSubController.CHEST_STATES.getValue(0);
-    for (let a of CoinChestSubController.CHEST_STATES.getKeys())
-      if (t.coins >= a) {
-        this._chestState = CoinChestSubController.CHEST_STATES.getValue(a);
+    for (let threshold of CoinChestSubController.CHEST_STATES.getKeys())
+      if (parser.coins >= threshold) {
+        this._chestState = CoinChestSubController.CHEST_STATES.getValue(threshold);
       }
     this.backgroundImage.assetUri = `wired_chests_images_${this._chestTheme}_coins_chest_balance_${this._chestState}`;
     this.wrapperView.updateUI();

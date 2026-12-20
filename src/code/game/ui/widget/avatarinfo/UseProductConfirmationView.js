@@ -43,67 +43,67 @@ var UseProductConfirmationView = class UseProductConfirmationView {
       this._previewerDisposed = true;
     }
   }
-  open(e, targetRoomObjectId, requestObjectId) {
+  open(furnitureId, targetRoomObjectId, requestObjectId) {
     let roomId = this._widget.handler?.roomSession?.roomId ?? 0;
     let roomObject = this._widget.handler?.roomEngine?.getRoomObject(
       roomId,
-      e,
+      furnitureId,
       RoomObjectCategoryEnum.OBJECT_CATEGORY_FURNITURE,
     );
     if (roomObject != null) {
       this._furnitureData = this._widget.handler?.getFurniData(roomObject) ?? null;
       this._requestObjectId = roomObject.getId();
     } else {
-      this._furnitureData = this._widget.handler?.container?.sessionDataManager?.getFloorItemData(e) ?? null;
+      this._furnitureData = this._widget.handler?.container?.sessionDataManager?.getFloorItemData(furnitureId) ?? null;
       this._requestObjectId = requestObjectId;
     }
     this._targetRoomObjectId = targetRoomObjectId;
     this._petData = this._widget.handler?.roomSession?.userDataManager.getUserDataByIndex(targetRoomObjectId) ?? null;
     if (this._furnitureData == null || this._petData == null) return;
-    let o = UseProductConfirmationView.PRODUCT_PAGE_UNKNOWN;
+    let productPage = UseProductConfirmationView.PRODUCT_PAGE_UNKNOWN;
     switch (this._furnitureData.category) {
       case FurniCategory.PET_SHAMPOO:
-        o = UseProductConfirmationView.PRODUCT_PAGE_SHAMPOO;
+        productPage = UseProductConfirmationView.PRODUCT_PAGE_SHAMPOO;
         break;
       case FurniCategory.PET_CUSTOM_PART:
-        o = UseProductConfirmationView.PRODUCT_PAGE_CUSTOM_PART;
+        productPage = UseProductConfirmationView.PRODUCT_PAGE_CUSTOM_PART;
         break;
       case FurniCategory.PET_CUSTOM_PART_SHAMPOO:
-        o = UseProductConfirmationView.PRODUCT_PAGE_CUSTOM_PART_SHAMPOO;
+        productPage = UseProductConfirmationView.PRODUCT_PAGE_CUSTOM_PART_SHAMPOO;
         break;
       case FurniCategory.PET_SADDLE:
-        o = UseProductConfirmationView.PRODUCT_PAGE_SADDLE;
+        productPage = UseProductConfirmationView.PRODUCT_PAGE_SADDLE;
         break;
       case FurniCategory.MONSTERPLANT_REVIVAL:
-        o = UseProductConfirmationView.PRODUCT_PAGE_REVIVE;
+        productPage = UseProductConfirmationView.PRODUCT_PAGE_REVIVE;
         break;
       case FurniCategory.MONSTERPLANT_REBREED:
-        o = UseProductConfirmationView.PRODUCT_PAGE_REBREED;
+        productPage = UseProductConfirmationView.PRODUCT_PAGE_REBREED;
         break;
       case FurniCategory.MONSTERPLANT_FERTILIZE:
-        o = UseProductConfirmationView.PRODUCT_PAGE_FERTILIZE;
+        productPage = UseProductConfirmationView.PRODUCT_PAGE_FERTILIZE;
         break;
       default:
         break;
     }
-    if (o !== UseProductConfirmationView.PRODUCT_PAGE_UNKNOWN) {
-      this.setWindowContent(o);
+    if (productPage !== UseProductConfirmationView.PRODUCT_PAGE_UNKNOWN) {
+      this.setWindowContent(productPage);
       this._window?.center();
       if (this._window != null) {
         this._window.visible = true;
       }
     }
   }
-  imageReady(e, bitmapData) {
+  imageReady(callbackId, bitmapData) {
     if (!this.disposed) {
-      if (this._previewCallbackId === e) {
+      if (this._previewCallbackId === callbackId) {
         this.updatePreviewImage(bitmapData);
         this._previewCallbackId = 0;
       }
     }
   }
-  imageFailed(e) {}
-  setWindowContent(e) {
+  imageFailed(callbackId) {}
+  setWindowContent(productPage) {
     if (this._furnitureData == null || this._petData == null) return;
     this._widget.localization?.registerParameter("useproduct.widget.title", "name", this._petData.name);
     this._widget.localization?.registerParameter("useproduct.widget.title.monsterplant", "name", this._petData.name);
@@ -133,19 +133,19 @@ var UseProductConfirmationView = class UseProductConfirmationView {
       this._petData.ownerName,
     );
     if (this._window == null) {
-      let o = "use_product_widget_frame_xml";
-      switch (e) {
+      let frameAssetName = "use_product_widget_frame_xml";
+      switch (productPage) {
         case UseProductConfirmationView.PRODUCT_PAGE_REVIVE:
-          o = "use_product_widget_frame_monsterplant_xml";
+          frameAssetName = "use_product_widget_frame_monsterplant_xml";
           break;
         case UseProductConfirmationView.PRODUCT_PAGE_REBREED:
-          o = "use_product_widget_frame_monsterplant_rebreed_xml";
+          frameAssetName = "use_product_widget_frame_monsterplant_rebreed_xml";
           break;
         case UseProductConfirmationView.PRODUCT_PAGE_FERTILIZE:
-          o = "use_product_widget_frame_monsterplant_fertilize_xml";
+          frameAssetName = "use_product_widget_frame_monsterplant_fertilize_xml";
           break;
       }
-      let content = this._widget.assets?.getAssetByName(o)?.content ?? null;
+      let content = this._widget.assets?.getAssetByName(frameAssetName)?.content ?? null;
       this._window = content != null ? this._widget.windowManager?.buildFromXML(content) : null;
       this.addClickListener(UseProductConfirmationView.ELEM_CLOSE_BUTTON);
     }
@@ -179,7 +179,7 @@ var UseProductConfirmationView = class UseProductConfirmationView {
     let content = window.content;
     if (content == null) return;
     for (; content.numChildren > 0;) content.removeChildAt(0);
-    let window2 = this.createWindow(e);
+    let window2 = this.createWindow(productPage);
     if (window2 != null) {
       content.addChild(window2);
     }
@@ -187,54 +187,54 @@ var UseProductConfirmationView = class UseProductConfirmationView {
     this.addClickListener(UseProductConfirmationView.ELEM_PREVIEW_IMAGE_REGION);
     this.addClickListener(UseProductConfirmationView.ELEM_SAVE_BUTTON);
     this.addClickListener(UseProductConfirmationView.ELEM_CANCEL);
-    let s = this.resolvePreviewImage(this._furnitureData) ?? new BitmapData(10, 10);
-    this.updatePreviewImage(s);
+    let previewImage = this.resolvePreviewImage(this._furnitureData) ?? new BitmapData(10, 10);
+    this.updatePreviewImage(previewImage);
     this._window.invalidate();
   }
-  createWindow(e) {
-    let t = "";
-    switch (e) {
+  createWindow(productPage) {
+    let assetName = "";
+    switch (productPage) {
       case UseProductConfirmationView.PRODUCT_PAGE_SHAMPOO:
-        t = "use_product_controller_shampoo_xml";
+        assetName = "use_product_controller_shampoo_xml";
         break;
       case UseProductConfirmationView.PRODUCT_PAGE_CUSTOM_PART:
-        t = "use_product_controller_custom_part_xml";
+        assetName = "use_product_controller_custom_part_xml";
         break;
       case UseProductConfirmationView.PRODUCT_PAGE_CUSTOM_PART_SHAMPOO:
-        t = "use_product_controller_custom_part_shampoo_xml";
+        assetName = "use_product_controller_custom_part_shampoo_xml";
         break;
       case UseProductConfirmationView.PRODUCT_PAGE_SADDLE:
-        t = "use_product_controller_saddle_xml";
+        assetName = "use_product_controller_saddle_xml";
         break;
       case UseProductConfirmationView.PRODUCT_PAGE_REVIVE:
-        t = "use_product_controller_revive_monsterplant_xml";
+        assetName = "use_product_controller_revive_monsterplant_xml";
         break;
       case UseProductConfirmationView.PRODUCT_PAGE_REBREED:
-        t = "use_product_controller_rebreed_monsterplant_xml";
+        assetName = "use_product_controller_rebreed_monsterplant_xml";
         break;
       case UseProductConfirmationView.PRODUCT_PAGE_FERTILIZE:
-        t = "use_product_controller_fertilize_monsterplant_xml";
+        assetName = "use_product_controller_fertilize_monsterplant_xml";
         break;
       default:
-        throw new Error(`Invalid type for Use Product View content creation: ${e}`);
+        throw new Error(`Invalid type for Use Product View content creation: ${productPage}`);
     }
-    let content = this._widget.assets?.getAssetByName(t)?.content ?? null;
+    let content = this._widget.assets?.getAssetByName(assetName)?.content ?? null;
     return content != null ? this._widget.windowManager?.buildFromXML(content) : null;
   }
   resolvePreviewImage(furnitureData) {
     if (furnitureData == null || this._petData == null) return null;
     let petFigureData = new PetFigureData(this._petData.figure);
-    let r = furnitureData.customParams.split(" ");
-    let a = null;
-    let s = null;
+    let customParams = furnitureData.customParams.split(" ");
+    let image = null;
+    let petImage = null;
     switch (furnitureData.category) {
       case FurniCategory.PET_SHAMPOO: {
-        if (r.length < 2) break;
-        let o = r[1] ?? "";
+        if (customParams.length < 2) break;
+        let o = customParams[1] ?? "";
         let petColorsByTag =
-          this._widget.handler?.roomEngine?.getPetColorsByTag(Number.parseInt(r[0] ?? "-1", 10), o) ?? [];
+          this._widget.handler?.roomEngine?.getPetColorsByTag(Number.parseInt(customParams[0] ?? "-1", 10), o) ?? [];
         let petColor = this._widget.handler?.roomEngine?.getPetColor(
-          Number.parseInt(r[0] ?? "-1", 10),
+          Number.parseInt(customParams[0] ?? "-1", 10),
           petFigureData.paletteId,
         );
         let f = petFigureData.paletteId;
@@ -243,7 +243,7 @@ var UseProductConfirmationView = class UseProductConfirmationView {
             f = Number.parseInt(l.id, 10);
             break;
           }
-        s =
+        petImage =
           this._widget.handler?.roomEngine?.getPetImage(
             petFigureData.typeId,
             f,
@@ -258,21 +258,21 @@ var UseProductConfirmationView = class UseProductConfirmationView {
         break;
       }
       case FurniCategory.PET_CUSTOM_PART: {
-        if (r.length < 4) break;
-        let o = (r[1] ?? "").split(",");
-        let d = (r[2] ?? "").split(",");
-        let c = (r[3] ?? "").split(",");
+        if (customParams.length < 4) break;
+        let o = (customParams[1] ?? "").split(",");
+        let d = (customParams[2] ?? "").split(",");
+        let c = (customParams[3] ?? "").split(",");
         let f = [];
         for (let i = 0; i < o.length; i++) {
-          let b = Number.parseInt(o[i] ?? "-1", 10);
-          let customPart = petFigureData.getCustomPart(b);
-          let u = Number.parseInt(c[i] ?? "-1", 10);
+          let layerId = Number.parseInt(o[i] ?? "-1", 10);
+          let customPart = petFigureData.getCustomPart(layerId);
+          let paletteId = Number.parseInt(c[i] ?? "-1", 10);
           if (customPart != null) {
-            u = customPart.paletteId;
+            paletteId = customPart.paletteId;
           }
-          f.push(new PetCustomPart(b, Number.parseInt(d[i] ?? "-1", 10), u));
+          f.push(new PetCustomPart(layerId, Number.parseInt(d[i] ?? "-1", 10), paletteId));
         }
-        s =
+        petImage =
           this._widget.handler?.roomEngine?.getPetImage(
             petFigureData.typeId,
             petFigureData.paletteId,
@@ -287,16 +287,16 @@ var UseProductConfirmationView = class UseProductConfirmationView {
         break;
       }
       case FurniCategory.PET_CUSTOM_PART_SHAMPOO: {
-        if (r.length < 3) break;
-        let o = (r[1] ?? "").split(",");
-        let d = (r[2] ?? "").split(",");
+        if (customParams.length < 3) break;
+        let o = (customParams[1] ?? "").split(",");
+        let d = (customParams[2] ?? "").split(",");
         let c = [];
         for (let i = 0; i < o.length; i++) {
           let l = Number.parseInt(o[i] ?? "-1", 10);
           let partId = petFigureData.getCustomPart(l)?.partId ?? -1;
           c.push(new PetCustomPart(l, partId, Number.parseInt(d[i] ?? "-1", 10)));
         }
-        s =
+        petImage =
           this._widget.handler?.roomEngine?.getPetImage(
             petFigureData.typeId,
             petFigureData.paletteId,
@@ -311,10 +311,10 @@ var UseProductConfirmationView = class UseProductConfirmationView {
         break;
       }
       case FurniCategory.PET_SADDLE: {
-        if (r.length < 4) break;
-        let o = (r[1] ?? "").split(",");
-        let d = (r[2] ?? "").split(",");
-        let c = (r[3] ?? "").split(",");
+        if (customParams.length < 4) break;
+        let o = (customParams[1] ?? "").split(",");
+        let d = (customParams[2] ?? "").split(",");
+        let c = (customParams[3] ?? "").split(",");
         let f = [];
         for (let i = 0; i < o.length; i++)
           f.push(
@@ -328,7 +328,7 @@ var UseProductConfirmationView = class UseProductConfirmationView {
           if (o.indexOf(String(l.layerId)) === -1) {
             f.push(l);
           }
-        s =
+        petImage =
           this._widget.handler?.roomEngine?.getPetImage(
             petFigureData.typeId,
             petFigureData.paletteId,
@@ -354,7 +354,7 @@ var UseProductConfirmationView = class UseProductConfirmationView {
           let petLevel = this._petData.petLevel;
           o = petLevel < 7 ? `grw${petLevel}` : "std";
         }
-        s =
+        petImage =
           this._widget.handler?.roomEngine?.getPetImage(
             petFigureData.typeId,
             petFigureData.paletteId,
@@ -372,17 +372,20 @@ var UseProductConfirmationView = class UseProductConfirmationView {
       default:
         break;
     }
-    if (s != null) {
-      this._previewCallbackId = s.id;
-      a = s.data;
+    if (petImage != null) {
+      this._previewCallbackId = petImage.id;
+      image = petImage.data;
     }
-    return a;
+    return image;
   }
-  getRoomUserObject(e) {
+  getRoomUserObject(roomObjectId) {
     let activeRoomId = this._widget.handler?.roomEngine?.activeRoomId ?? 0;
     return (
-      this._widget.handler?.roomEngine?.getRoomObject(activeRoomId, e, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ??
-      null
+      this._widget.handler?.roomEngine?.getRoomObject(
+        activeRoomId,
+        roomObjectId,
+        RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
+      ) ?? null
     );
   }
   updatePreviewImage(bitmapData) {
@@ -409,11 +412,11 @@ var UseProductConfirmationView = class UseProductConfirmationView {
       this._window.visible = false;
     }
   }
-  addClickListener(e) {
-    this._window?.findChildByName(e)?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
+  addClickListener(elementName) {
+    this._window?.findChildByName(elementName)?.addEventListener(WindowMouseEvent.CLICK, this.onMouseClick);
   }
-  onMouseClick = __name((e) => {
-    switch (e.target?.name) {
+  onMouseClick = __name((event) => {
+    switch (event.target?.name) {
       case UseProductConfirmationView.ELEM_PREVIEW_IMAGE_REGION:
         if (this._petData != null) {
           this.selectItemFromRoom(this._petData.roomObjectId, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER);
@@ -438,17 +441,17 @@ var UseProductConfirmationView = class UseProductConfirmationView {
         break;
     }
   }, "onMouseClick");
-  selectItemFromRoom(e, t) {
-    let roomObject = this.findRoomObject(e, t);
+  selectItemFromRoom(roomObjectId, category) {
+    let roomObject = this.findRoomObject(roomObjectId, category);
     if (roomObject != null) {
       let roomId = this._widget.handler?.container?.roomSession?.roomId ?? 0;
-      this._widget.handler?.container?.roomEngine?.selectRoomObject(roomId, roomObject.getId(), t);
+      this._widget.handler?.container?.roomEngine?.selectRoomObject(roomId, roomObject.getId(), category);
       return true;
     }
     return false;
   }
-  findRoomObject(e, t) {
+  findRoomObject(roomObjectId, category) {
     let roomId = this._widget.handler?.container?.roomSession?.roomId ?? 0;
-    return this._widget.handler?.container?.roomEngine?.getRoomObject(roomId, e, t) ?? null;
+    return this._widget.handler?.container?.roomEngine?.getRoomObject(roomId, roomObjectId, category) ?? null;
   }
 };

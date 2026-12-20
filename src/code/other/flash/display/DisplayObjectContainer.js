@@ -35,76 +35,76 @@ var DisplayObjectContainer = class extends DisplayObject {
   get numChildren() {
     return this.children.length;
   }
-  addChild(e) {
-    return this.addChildAt(e, this.children.length);
+  addChild(child) {
+    return this.addChildAt(child, this.children.length);
   }
-  addChildAt(e, t) {
-    let r = false;
-    if (e.parent) {
-      r = e.parent == this;
-      if (r) {
+  addChildAt(child, index) {
+    let isSameParent = false;
+    if (child.parent) {
+      isSameParent = child.parent == this;
+      if (isSameParent) {
         this._selfReparentDepth++;
       }
-      e.parent.removeChild(e);
+      child.parent.removeChild(child);
     }
-    let a = Math.max(0, Math.min(t, this.children.length));
-    let s = a + this.getGraphicsChildCount();
+    let clampedIndex = Math.max(0, Math.min(index, this.children.length));
+    let pixiIndex = clampedIndex + this.getGraphicsChildCount();
     let contentContainer = this.getContentContainer();
-    this.children.splice(a, 0, e);
-    contentContainer.addChildAt(e.getPixiContainer(), s);
-    e.parent = this;
-    assignStage(e, this.resolveStage(), this._selfReparentDepth > 0);
-    if (r) {
+    this.children.splice(clampedIndex, 0, child);
+    contentContainer.addChildAt(child.getPixiContainer(), pixiIndex);
+    child.parent = this;
+    assignStage(child, this.resolveStage(), this._selfReparentDepth > 0);
+    if (isSameParent) {
       this._selfReparentDepth--;
     }
-    return e;
+    return child;
   }
-  getChildAt(e) {
-    let t = this.children[e];
-    if (!t) throw new Error(`Child index out of range: ${e}`);
-    return t;
+  getChildAt(index) {
+    let child = this.children[index];
+    if (!child) throw new Error(`Child index out of range: ${index}`);
+    return child;
   }
-  getChildByName(e) {
-    return this.children.find((t) => t.name === e) ?? null;
+  getChildByName(name) {
+    return this.children.find((child) => child.name === name) ?? null;
   }
-  getChildIndex(e) {
-    return this.children.indexOf(e);
+  getChildIndex(child) {
+    return this.children.indexOf(child);
   }
-  contains(e) {
-    return this.getChildIndex(e) >= 0;
+  contains(child) {
+    return this.getChildIndex(child) >= 0;
   }
-  removeChild(e) {
-    let index = this.children.indexOf(e);
+  removeChild(child) {
+    let index = this.children.indexOf(child);
     if (index < 0) throw new Error("Provided display object is not a child of this container");
     return this.removeChildAt(index);
   }
-  removeChildAt(e) {
-    let t = this.getChildAt(e);
-    this.children.splice(e, 1);
-    this.getContentContainer().removeChild(t.getPixiContainer());
-    t.parent = null;
-    assignStage(t, null, this._selfReparentDepth > 0);
-    return t;
+  removeChildAt(index) {
+    let child = this.getChildAt(index);
+    this.children.splice(index, 1);
+    this.getContentContainer().removeChild(child.getPixiContainer());
+    child.parent = null;
+    assignStage(child, null, this._selfReparentDepth > 0);
+    return child;
   }
-  setChildIndex(e, t) {
-    let childIndex = this.getChildIndex(e);
+  setChildIndex(child, index) {
+    let childIndex = this.getChildIndex(child);
     if (childIndex < 0) throw new Error("Provided display object is not a child of this container");
-    let a = Math.max(0, Math.min(t, this.children.length - 1));
-    let s = a + this.getGraphicsChildCount();
+    let clampedIndex = Math.max(0, Math.min(index, this.children.length - 1));
+    let pixiIndex = clampedIndex + this.getGraphicsChildCount();
     let contentContainer = this.getContentContainer();
     this.children.splice(childIndex, 1);
-    this.children.splice(a, 0, e);
-    contentContainer.setChildIndex(e.getPixiContainer(), s);
+    this.children.splice(clampedIndex, 0, child);
+    contentContainer.setChildIndex(child.getPixiContainer(), pixiIndex);
   }
-  swapChildren(e, t) {
-    let childIndex = this.getChildIndex(e);
-    let childIndex2 = this.getChildIndex(t);
+  swapChildren(firstChild, secondChild) {
+    let childIndex = this.getChildIndex(firstChild);
+    let childIndex2 = this.getChildIndex(secondChild);
     if (childIndex < 0 || childIndex2 < 0) throw new Error("Provided display object is not a child of this container");
-    this.children[childIndex] = t;
-    this.children[childIndex2] = e;
-    this.getContentContainer().swapChildren(e.getPixiContainer(), t.getPixiContainer());
+    this.children[childIndex] = secondChild;
+    this.children[childIndex2] = firstChild;
+    this.getContentContainer().swapChildren(firstChild.getPixiContainer(), secondChild.getPixiContainer());
   }
-  swapChildrenAt(e, t) {
-    this.swapChildren(this.getChildAt(e), this.getChildAt(t));
+  swapChildrenAt(firstIndex, secondIndex) {
+    this.swapChildren(this.getChildAt(firstIndex), this.getChildAt(secondIndex));
   }
 };

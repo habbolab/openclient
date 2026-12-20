@@ -1,25 +1,25 @@
 var ltagTable = { make: makeLtagTable, parse: parseLtagTable };
-function parseMaxpTable(i, e) {
-  var t = {};
-  var r = new opentypeParse.Parser(i, e);
-  t.version = r.parseVersion();
-  t.numGlyphs = r.parseUShort();
-  if (t.version === 1) {
-    t.maxPoints = r.parseUShort();
-    t.maxContours = r.parseUShort();
-    t.maxCompositePoints = r.parseUShort();
-    t.maxCompositeContours = r.parseUShort();
-    t.maxZones = r.parseUShort();
-    t.maxTwilightPoints = r.parseUShort();
-    t.maxStorage = r.parseUShort();
-    t.maxFunctionDefs = r.parseUShort();
-    t.maxInstructionDefs = r.parseUShort();
-    t.maxStackElements = r.parseUShort();
-    t.maxSizeOfInstructions = r.parseUShort();
-    t.maxComponentElements = r.parseUShort();
-    t.maxComponentDepth = r.parseUShort();
+function parseMaxpTable(data, start) {
+  var maxp = {};
+  var parser = new opentypeParse.Parser(data, start);
+  maxp.version = parser.parseVersion();
+  maxp.numGlyphs = parser.parseUShort();
+  if (maxp.version === 1) {
+    maxp.maxPoints = parser.parseUShort();
+    maxp.maxContours = parser.parseUShort();
+    maxp.maxCompositePoints = parser.parseUShort();
+    maxp.maxCompositeContours = parser.parseUShort();
+    maxp.maxZones = parser.parseUShort();
+    maxp.maxTwilightPoints = parser.parseUShort();
+    maxp.maxStorage = parser.parseUShort();
+    maxp.maxFunctionDefs = parser.parseUShort();
+    maxp.maxInstructionDefs = parser.parseUShort();
+    maxp.maxStackElements = parser.parseUShort();
+    maxp.maxSizeOfInstructions = parser.parseUShort();
+    maxp.maxComponentElements = parser.parseUShort();
+    maxp.maxComponentDepth = parser.parseUShort();
   }
-  return t;
+  return maxp;
 }
 __name(parseMaxpTable, "parseMaxpTable");
 function makeMaxpTable(value) {

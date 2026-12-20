@@ -6,28 +6,28 @@ var PlaneMaskVisualization = class PlaneMaskVisualization {
   static MAX_NORMAL_COORDINATE_VALUE = 1;
   _bitmaps = [];
   dispose() {
-    for (let e of this._bitmaps) e.dispose();
+    for (let bitmap of this._bitmaps) bitmap.dispose();
     this._bitmaps = [];
   }
   addBitmap(
     graphicAsset,
-    t = PlaneMaskVisualization.MIN_NORMAL_COORDINATE_VALUE,
-    r = PlaneMaskVisualization.MAX_NORMAL_COORDINATE_VALUE,
-    a = PlaneMaskVisualization.MIN_NORMAL_COORDINATE_VALUE,
-    s = PlaneMaskVisualization.MAX_NORMAL_COORDINATE_VALUE,
+    normalMinX = PlaneMaskVisualization.MIN_NORMAL_COORDINATE_VALUE,
+    normalMaxX = PlaneMaskVisualization.MAX_NORMAL_COORDINATE_VALUE,
+    normalMinY = PlaneMaskVisualization.MIN_NORMAL_COORDINATE_VALUE,
+    normalMaxY = PlaneMaskVisualization.MAX_NORMAL_COORDINATE_VALUE,
   ) {
-    this._bitmaps.push(new PlaneMaskBitmap(graphicAsset, t, r, a, s));
+    this._bitmaps.push(new PlaneMaskBitmap(graphicAsset, normalMinX, normalMaxX, normalMinY, normalMaxY));
   }
   getAsset(vector3d) {
     if (vector3d == null) return null;
-    for (let t of this._bitmaps)
+    for (let bitmap of this._bitmaps)
       if (
-        vector3d.x >= t.normalMinX &&
-        vector3d.x <= t.normalMaxX &&
-        vector3d.y >= t.normalMinY &&
-        vector3d.y <= t.normalMaxY
+        vector3d.x >= bitmap.normalMinX &&
+        vector3d.x <= bitmap.normalMaxX &&
+        vector3d.y >= bitmap.normalMinY &&
+        vector3d.y <= bitmap.normalMaxY
       )
-        return t.asset;
+        return bitmap.asset;
     return null;
   }
 };

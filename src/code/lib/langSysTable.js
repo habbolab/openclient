@@ -22,20 +22,20 @@ Parser.prototype.parseFeatureList = function () {
     ) || []
   );
 };
-Parser.prototype.parseLookupList = function (i) {
+Parser.prototype.parseLookupList = function (subtableParsers) {
   return (
     this.parsePointer(
       Parser.list(
         Parser.pointer(function () {
-          var e = this.parseUShort();
-          check.argument(1 <= e && e <= 9, "GPOS/GSUB lookup type " + e + " unknown.");
-          var t = this.parseUShort();
-          var r = t & 16;
+          var lookupType = this.parseUShort();
+          check.argument(1 <= lookupType && lookupType <= 9, "GPOS/GSUB lookup type " + lookupType + " unknown.");
+          var lookupFlag = this.parseUShort();
+          var hasMarkFilteringSet = lookupFlag & 16;
           return {
-            lookupType: e,
-            lookupFlag: t,
-            subtables: this.parseList(Parser.pointer(i[e])),
-            markFilteringSet: r ? this.parseUShort() : void 0,
+            lookupType,
+            lookupFlag,
+            subtables: this.parseList(Parser.pointer(subtableParsers[lookupType])),
+            markFilteringSet: hasMarkFilteringSet ? this.parseUShort() : void 0,
           };
         }),
       ),
@@ -45,14 +45,14 @@ Parser.prototype.parseLookupList = function (i) {
 Parser.prototype.parseFeatureVariationsList = function () {
   return (
     this.parsePointer32(function () {
-      var i = this.parseUShort();
-      var e = this.parseUShort();
-      check.argument(i === 1 && e < 1, "GPOS/GSUB feature variations table unknown.");
-      var t = this.parseRecordList32({
+      var majorVersion = this.parseUShort();
+      var minorVersion = this.parseUShort();
+      check.argument(majorVersion === 1 && minorVersion < 1, "GPOS/GSUB feature variations table unknown.");
+      var featureVariations = this.parseRecordList32({
         conditionSetOffset: Parser.offset32,
         featureTableSubstitutionOffset: Parser.offset32,
       });
-      return t;
+      return featureVariations;
     }) || []
   );
 };
@@ -70,115 +70,128 @@ var opentypeParse = {
   bytesToString: bytesToString,
   Parser: Parser,
 };
-function parseCmapTableFormat12(i, e) {
-  e.parseUShort();
-  i.length = e.parseULong();
-  i.language = e.parseULong();
-  var t;
-  i.groupCount = t = e.parseULong();
-  i.glyphIndexMap = {};
-  for (var r = 0; r < t; r += 1)
-    for (var a = e.parseULong(), s = e.parseULong(), o = e.parseULong(), d = a; d <= s; d += 1) {
-      i.glyphIndexMap[d] = o;
-      o++;
+function parseCmapTableFormat12(cmap, parser) {
+  parser.parseUShort();
+  cmap.length = parser.parseULong();
+  cmap.language = parser.parseULong();
+  var groupCount;
+  cmap.groupCount = groupCount = parser.parseULong();
+  cmap.glyphIndexMap = {};
+  for (var groupIndex = 0; groupIndex < groupCount; groupIndex += 1)
+    for (
+      var startCharCode = parser.parseULong(),
+        endCharCode = parser.parseULong(),
+        glyphId = parser.parseULong(),
+        charCode = startCharCode;
+      charCode <= endCharCode;
+      charCode += 1
+    ) {
+      cmap.glyphIndexMap[charCode] = glyphId;
+      glyphId++;
     }
 }
 __name(parseCmapTableFormat12, "parseCmapTableFormat12");
-function parseCmapTableFormat4(i, e, t, r, a) {
-  i.length = e.parseUShort();
-  i.language = e.parseUShort();
-  var s;
-  i.segCount = s = e.parseUShort() >> 1;
-  e.skip("uShort", 3);
-  i.glyphIndexMap = {};
+function parseCmapTableFormat4(cmap, parser, data, tableStart, subtableOffset) {
+  cmap.length = parser.parseUShort();
+  cmap.language = parser.parseUShort();
+  var segCount;
+  cmap.segCount = segCount = parser.parseUShort() >> 1;
+  parser.skip("uShort", 3);
+  cmap.glyphIndexMap = {};
   for (
-    var o = new opentypeParse.Parser(t, r + a + 14),
-      d = new opentypeParse.Parser(t, r + a + 16 + s * 2),
-      c = new opentypeParse.Parser(t, r + a + 16 + s * 4),
-      f = new opentypeParse.Parser(t, r + a + 16 + s * 6),
-      l = r + a + 16 + s * 8,
-      b = 0;
-    b < s - 1;
-    b += 1
+    var endCountParser = new opentypeParse.Parser(data, tableStart + subtableOffset + 14),
+      startCountParser = new opentypeParse.Parser(data, tableStart + subtableOffset + 16 + segCount * 2),
+      idDeltaParser = new opentypeParse.Parser(data, tableStart + subtableOffset + 16 + segCount * 4),
+      idRangeOffsetParser = new opentypeParse.Parser(data, tableStart + subtableOffset + 16 + segCount * 6),
+      glyphIndexOffset = tableStart + subtableOffset + 16 + segCount * 8,
+      segmentIndex = 0;
+    segmentIndex < segCount - 1;
+    segmentIndex += 1
   )
     for (
-      var _ = void 0, u = o.parseUShort(), p = d.parseUShort(), m = c.parseShort(), v = f.parseUShort(), w = p;
-      w <= u;
-      w += 1
+      var glyphIndex = void 0,
+        segmentEnd = endCountParser.parseUShort(),
+        segmentStart = startCountParser.parseUShort(),
+        idDelta = idDeltaParser.parseShort(),
+        idRangeOffset = idRangeOffsetParser.parseUShort(),
+        charCode = segmentStart;
+      charCode <= segmentEnd;
+      charCode += 1
     ) {
-      if (v !== 0) {
-        l = f.offset + f.relativeOffset - 2;
-        l += v;
-        l += (w - p) * 2;
-        _ = opentypeParse.getUShort(t, l);
-        if (_ !== 0) {
-          _ = (_ + m) & 65535;
+      if (idRangeOffset !== 0) {
+        glyphIndexOffset = idRangeOffsetParser.offset + idRangeOffsetParser.relativeOffset - 2;
+        glyphIndexOffset += idRangeOffset;
+        glyphIndexOffset += (charCode - segmentStart) * 2;
+        glyphIndex = opentypeParse.getUShort(data, glyphIndexOffset);
+        if (glyphIndex !== 0) {
+          glyphIndex = (glyphIndex + idDelta) & 65535;
         }
       } else {
-        _ = (w + m) & 65535;
+        glyphIndex = (charCode + idDelta) & 65535;
       }
-      i.glyphIndexMap[w] = _;
+      cmap.glyphIndexMap[charCode] = glyphIndex;
     }
 }
 __name(parseCmapTableFormat4, "parseCmapTableFormat4");
-function parseCmapTable(i, e) {
-  var t = {};
-  t.version = opentypeParse.getUShort(i, e);
-  check.argument(t.version === 0, "cmap table version should be 0.");
-  t.numTables = opentypeParse.getUShort(i, e + 2);
-  for (var r = -1, a = t.numTables - 1; a >= 0; a -= 1) {
-    var s = opentypeParse.getUShort(i, e + 4 + a * 8);
-    var o = opentypeParse.getUShort(i, e + 4 + a * 8 + 2);
+function parseCmapTable(data, start) {
+  var cmap = {};
+  cmap.version = opentypeParse.getUShort(data, start);
+  check.argument(cmap.version === 0, "cmap table version should be 0.");
+  cmap.numTables = opentypeParse.getUShort(data, start + 2);
+  for (var subtableOffset = -1, tableIndex = cmap.numTables - 1; tableIndex >= 0; tableIndex -= 1) {
+    var platformId = opentypeParse.getUShort(data, start + 4 + tableIndex * 8);
+    var encodingId = opentypeParse.getUShort(data, start + 4 + tableIndex * 8 + 2);
     if (
-      (s === 3 && (o === 0 || o === 1 || o === 10)) ||
-      (s === 0 && (o === 0 || o === 1 || o === 2 || o === 3 || o === 4))
+      (platformId === 3 && (encodingId === 0 || encodingId === 1 || encodingId === 10)) ||
+      (platformId === 0 &&
+        (encodingId === 0 || encodingId === 1 || encodingId === 2 || encodingId === 3 || encodingId === 4))
     ) {
-      r = opentypeParse.getULong(i, e + 4 + a * 8 + 4);
+      subtableOffset = opentypeParse.getULong(data, start + 4 + tableIndex * 8 + 4);
       break;
     }
   }
-  if (r === -1) throw new Error("No valid cmap sub-tables found.");
-  var d = new opentypeParse.Parser(i, e + r);
-  t.format = d.parseUShort();
-  if (t.format === 12) parseCmapTableFormat12(t, d);
-  else if (t.format === 4) parseCmapTableFormat4(t, d, i, e, r);
-  else throw new Error("Only format 4 and 12 cmap tables are supported (found format " + t.format + ").");
-  return t;
+  if (subtableOffset === -1) throw new Error("No valid cmap sub-tables found.");
+  var subtableParser = new opentypeParse.Parser(data, start + subtableOffset);
+  cmap.format = subtableParser.parseUShort();
+  if (cmap.format === 12) parseCmapTableFormat12(cmap, subtableParser);
+  else if (cmap.format === 4) parseCmapTableFormat4(cmap, subtableParser, data, start, subtableOffset);
+  else throw new Error("Only format 4 and 12 cmap tables are supported (found format " + cmap.format + ").");
+  return cmap;
 }
 __name(parseCmapTable, "parseCmapTable");
-function addSegment(i, e, t) {
-  i.segments.push({ end: e, start: e, delta: -(e - t), offset: 0, glyphIndex: t });
+function addSegment(cmapTable, unicode, glyphIndex) {
+  cmapTable.segments.push({ end: unicode, start: unicode, delta: -(unicode - glyphIndex), offset: 0, glyphIndex });
 }
 __name(addSegment, "addSegment");
-function addTerminatorSegment(i) {
-  i.segments.push({ end: 65535, start: 65535, delta: 1, offset: 0 });
+function addTerminatorSegment(cmapTable) {
+  cmapTable.segments.push({ end: 65535, start: 65535, delta: 1, offset: 0 });
 }
 __name(addTerminatorSegment, "addTerminatorSegment");
-function makeCmapTable(i) {
-  var e = true;
-  var t;
-  for (t = i.length - 1; t > 0; t -= 1) {
-    var r = i.get(t);
-    if (r.unicode > 65535) {
-      e = false;
+function makeCmapTable(glyphs) {
+  var isBmpOnly = true;
+  var glyphIndex;
+  for (glyphIndex = glyphs.length - 1; glyphIndex > 0; glyphIndex -= 1) {
+    var checkedGlyph = glyphs.get(glyphIndex);
+    if (checkedGlyph.unicode > 65535) {
+      isBmpOnly = false;
       break;
     }
   }
-  var a = [
+  var fields = [
     { name: "version", type: "USHORT", value: 0 },
-    { name: "numTables", type: "USHORT", value: e ? 1 : 2 },
+    { name: "numTables", type: "USHORT", value: isBmpOnly ? 1 : 2 },
     { name: "platformID", type: "USHORT", value: 3 },
     { name: "encodingID", type: "USHORT", value: 1 },
-    { name: "offset", type: "ULONG", value: e ? 12 : 20 },
+    { name: "offset", type: "ULONG", value: isBmpOnly ? 12 : 20 },
   ];
-  if (!e) {
-    a = a.concat([
+  if (!isBmpOnly) {
+    fields = fields.concat([
       { name: "cmap12PlatformID", type: "USHORT", value: 3 },
       { name: "cmap12EncodingID", type: "USHORT", value: 10 },
       { name: "cmap12Offset", type: "ULONG", value: 0 },
     ]);
   }
-  a = a.concat([
+  fields = fields.concat([
     { name: "format", type: "USHORT", value: 4 },
     { name: "cmap4Length", type: "USHORT", value: 0 },
     { name: "language", type: "USHORT", value: 0 },
@@ -187,64 +200,80 @@ function makeCmapTable(i) {
     { name: "entrySelector", type: "USHORT", value: 0 },
     { name: "rangeShift", type: "USHORT", value: 0 },
   ]);
-  var s = new table.Table("cmap", a);
-  for (s.segments = [], t = 0; t < i.length; t += 1) {
-    for (var o = i.get(t), d = 0; d < o.unicodes.length; d += 1) addSegment(s, o.unicodes[d], t);
-    s.segments = s.segments.sort(function (I, C) {
-      return I.start - C.start;
+  var cmapTable = new table.Table("cmap", fields);
+  for (cmapTable.segments = [], glyphIndex = 0; glyphIndex < glyphs.length; glyphIndex += 1) {
+    for (var glyph = glyphs.get(glyphIndex), unicodeIndex = 0; unicodeIndex < glyph.unicodes.length; unicodeIndex += 1)
+      addSegment(cmapTable, glyph.unicodes[unicodeIndex], glyphIndex);
+    cmapTable.segments = cmapTable.segments.sort(function (segmentA, segmentB) {
+      return segmentA.start - segmentB.start;
     });
   }
-  addTerminatorSegment(s);
-  var length = s.segments.length;
-  var f = 0;
-  var l = [];
-  var b = [];
-  var _ = [];
-  var u = [];
-  var p = [];
-  var m = [];
-  for (t = 0; t < length; t += 1) {
-    var v = s.segments[t];
-    if (v.end <= 65535 && v.start <= 65535) {
-      l = l.concat({ name: "end_" + t, type: "USHORT", value: v.end });
-      b = b.concat({ name: "start_" + t, type: "USHORT", value: v.start });
-      _ = _.concat({ name: "idDelta_" + t, type: "SHORT", value: v.delta });
-      u = u.concat({ name: "idRangeOffset_" + t, type: "USHORT", value: v.offset });
-      if (v.glyphId !== void 0) {
-        p = p.concat({ name: "glyph_" + t, type: "USHORT", value: v.glyphId });
+  addTerminatorSegment(cmapTable);
+  var length = cmapTable.segments.length;
+  var skippedSegments = 0;
+  var endFields = [];
+  var startFields = [];
+  var idDeltaFields = [];
+  var idRangeOffsetFields = [];
+  var glyphFields = [];
+  var cmap12Fields = [];
+  for (glyphIndex = 0; glyphIndex < length; glyphIndex += 1) {
+    var segment = cmapTable.segments[glyphIndex];
+    if (segment.end <= 65535 && segment.start <= 65535) {
+      endFields = endFields.concat({ name: "end_" + glyphIndex, type: "USHORT", value: segment.end });
+      startFields = startFields.concat({ name: "start_" + glyphIndex, type: "USHORT", value: segment.start });
+      idDeltaFields = idDeltaFields.concat({ name: "idDelta_" + glyphIndex, type: "SHORT", value: segment.delta });
+      idRangeOffsetFields = idRangeOffsetFields.concat({
+        name: "idRangeOffset_" + glyphIndex,
+        type: "USHORT",
+        value: segment.offset,
+      });
+      if (segment.glyphId !== void 0) {
+        glyphFields = glyphFields.concat({ name: "glyph_" + glyphIndex, type: "USHORT", value: segment.glyphId });
       }
     } else {
-      f += 1;
+      skippedSegments += 1;
     }
-    if (!e && v.glyphIndex !== void 0) {
-      m = m.concat({ name: "cmap12Start_" + t, type: "ULONG", value: v.start });
-      m = m.concat({ name: "cmap12End_" + t, type: "ULONG", value: v.end });
-      m = m.concat({ name: "cmap12Glyph_" + t, type: "ULONG", value: v.glyphIndex });
+    if (!isBmpOnly && segment.glyphIndex !== void 0) {
+      cmap12Fields = cmap12Fields.concat({ name: "cmap12Start_" + glyphIndex, type: "ULONG", value: segment.start });
+      cmap12Fields = cmap12Fields.concat({ name: "cmap12End_" + glyphIndex, type: "ULONG", value: segment.end });
+      cmap12Fields = cmap12Fields.concat({
+        name: "cmap12Glyph_" + glyphIndex,
+        type: "ULONG",
+        value: segment.glyphIndex,
+      });
     }
   }
-  s.segCountX2 = (length - f) * 2;
-  s.searchRange = Math.pow(2, Math.floor(Math.log(length - f) / Math.log(2))) * 2;
-  s.entrySelector = Math.log(s.searchRange / 2) / Math.log(2);
-  s.rangeShift = s.segCountX2 - s.searchRange;
-  s.fields = s.fields.concat(l);
-  s.fields.push({ name: "reservedPad", type: "USHORT", value: 0 });
-  s.fields = s.fields.concat(b);
-  s.fields = s.fields.concat(_);
-  s.fields = s.fields.concat(u);
-  s.fields = s.fields.concat(p);
-  s.cmap4Length = 14 + l.length * 2 + 2 + b.length * 2 + _.length * 2 + u.length * 2 + p.length * 2;
-  if (!e) {
-    var w = 16 + m.length * 4;
-    s.cmap12Offset = 20 + s.cmap4Length;
-    s.fields = s.fields.concat([
+  cmapTable.segCountX2 = (length - skippedSegments) * 2;
+  cmapTable.searchRange = Math.pow(2, Math.floor(Math.log(length - skippedSegments) / Math.log(2))) * 2;
+  cmapTable.entrySelector = Math.log(cmapTable.searchRange / 2) / Math.log(2);
+  cmapTable.rangeShift = cmapTable.segCountX2 - cmapTable.searchRange;
+  cmapTable.fields = cmapTable.fields.concat(endFields);
+  cmapTable.fields.push({ name: "reservedPad", type: "USHORT", value: 0 });
+  cmapTable.fields = cmapTable.fields.concat(startFields);
+  cmapTable.fields = cmapTable.fields.concat(idDeltaFields);
+  cmapTable.fields = cmapTable.fields.concat(idRangeOffsetFields);
+  cmapTable.fields = cmapTable.fields.concat(glyphFields);
+  cmapTable.cmap4Length =
+    14 +
+    endFields.length * 2 +
+    2 +
+    startFields.length * 2 +
+    idDeltaFields.length * 2 +
+    idRangeOffsetFields.length * 2 +
+    glyphFields.length * 2;
+  if (!isBmpOnly) {
+    var cmap12Length = 16 + cmap12Fields.length * 4;
+    cmapTable.cmap12Offset = 20 + cmapTable.cmap4Length;
+    cmapTable.fields = cmapTable.fields.concat([
       { name: "cmap12Format", type: "USHORT", value: 12 },
       { name: "cmap12Reserved", type: "USHORT", value: 0 },
-      { name: "cmap12Length", type: "ULONG", value: w },
+      { name: "cmap12Length", type: "ULONG", value: cmap12Length },
       { name: "cmap12Language", type: "ULONG", value: 0 },
-      { name: "cmap12nGroups", type: "ULONG", value: m.length / 3 },
+      { name: "cmap12nGroups", type: "ULONG", value: cmap12Fields.length / 3 },
     ]);
-    s.fields = s.fields.concat(m);
+    cmapTable.fields = cmapTable.fields.concat(cmap12Fields);
   }
-  return s;
+  return cmapTable;
 }
 __name(makeCmapTable, "makeCmapTable");

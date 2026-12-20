@@ -66,18 +66,19 @@ var MovingObjectLogic = class MovingObjectLogic extends ObjectLogicBase {
       roomObjectEventHandler._publishedVariableFxStatusData = null;
     }
   }
-  setMoveUpdateInterval(moveUpdateInterval, t = Number.NaN, r = Number.NaN) {
+  setMoveUpdateInterval(moveUpdateInterval, overshootTime = Number.NaN, curveStrength = Number.NaN) {
     if (moveUpdateInterval <= 0) {
       moveUpdateInterval = 1;
     }
     this._moveUpdateInterval = moveUpdateInterval;
-    this._overshootTime = !Number.isNaN(t) && t === 0 ? Number.NaN : t;
-    this._curveStrength = !Number.isNaN(r) && r === 0 ? Number.NaN : r;
+    this._overshootTime = !Number.isNaN(overshootTime) && overshootTime === 0 ? Number.NaN : overshootTime;
+    this._curveStrength = !Number.isNaN(curveStrength) && curveStrength === 0 ? Number.NaN : curveStrength;
   }
   processUpdateMessage(roomObjectUpdateMessage) {
     if (roomObjectUpdateMessage == null) return;
-    let t = roomObjectUpdateMessage instanceof RoomObjectMoveUpdateMessage ? roomObjectUpdateMessage : null;
-    if (t?.skipPositionUpdate) {
+    let moveUpdateMessage =
+      roomObjectUpdateMessage instanceof RoomObjectMoveUpdateMessage ? roomObjectUpdateMessage : null;
+    if (moveUpdateMessage?.skipPositionUpdate) {
       if (roomObjectUpdateMessage.dir != null) {
         this.object?.setDirection(roomObjectUpdateMessage.dir);
       }
@@ -88,10 +89,16 @@ var MovingObjectLogic = class MovingObjectLogic extends ObjectLogicBase {
       this._loc.assign(roomObjectUpdateMessage.loc);
       this._locDelta.assign(new Vector3d());
     }
-    if (t == null || this.object == null || roomObjectUpdateMessage.loc == null) return;
-    let targetLoc = t.targetLoc;
-    let a = Number.isNaN(t.animationTime) ? MovingObjectLogic.DEFAULT_UPDATE_INTERVAL : t.animationTime;
-    this.setMoveUpdateInterval(a, t.overshootAnimationTime, this.getCurveStrength(t));
+    if (moveUpdateMessage == null || this.object == null || roomObjectUpdateMessage.loc == null) return;
+    let targetLoc = moveUpdateMessage.targetLoc;
+    let animationTime = Number.isNaN(moveUpdateMessage.animationTime)
+      ? MovingObjectLogic.DEFAULT_UPDATE_INTERVAL
+      : moveUpdateMessage.animationTime;
+    this.setMoveUpdateInterval(
+      animationTime,
+      moveUpdateMessage.overshootAnimationTime,
+      this.getCurveStrength(moveUpdateMessage),
+    );
     this._changeTime = this._lastUpdateTime > 0 ? this._lastUpdateTime : getTimer();
     this._locDelta.assign(targetLoc);
     this._locDelta.sub(this._loc);
@@ -159,16 +166,16 @@ var MovingObjectLogic = class MovingObjectLogic extends ObjectLogicBase {
       this.updateVariableFxPublication(lastUpdateTime, modelController);
     }
     if (this._locDelta.length > 0 || locationOffset != null) {
-      let s = lastUpdateTime - this._changeTime;
-      if (s === this._moveUpdateInterval >> 1) {
-        s++;
+      let elapsedTime = lastUpdateTime - this._changeTime;
+      if (elapsedTime === this._moveUpdateInterval >> 1) {
+        elapsedTime++;
       }
-      if (s > this._moveUpdateInterval) {
-        s = this._moveUpdateInterval;
+      if (elapsedTime > this._moveUpdateInterval) {
+        elapsedTime = this._moveUpdateInterval;
       }
       if (this._locDelta.length > 0) {
         MovingObjectLogic.helper_vector.assign(this._locDelta);
-        MovingObjectLogic.helper_vector.mul(s / this._moveUpdateInterval);
+        MovingObjectLogic.helper_vector.mul(elapsedTime / this._moveUpdateInterval);
         MovingObjectLogic.helper_vector.add(this._loc);
       } else {
         MovingObjectLogic.helper_vector.assign(this._loc);
@@ -177,10 +184,10 @@ var MovingObjectLogic = class MovingObjectLogic extends ObjectLogicBase {
         MovingObjectLogic.helper_vector.add(locationOffset);
       }
       if (!Number.isNaN(this._curveStrength) && this._curveStrength !== 0) {
-        MovingObjectLogic.helper_vector.z += this.calculateCurveOffset(s, this._moveUpdateInterval);
+        MovingObjectLogic.helper_vector.z += this.calculateCurveOffset(elapsedTime, this._moveUpdateInterval);
       }
       object?.setLocation(MovingObjectLogic.helper_vector);
-      if (s === this._moveUpdateInterval) {
+      if (elapsedTime === this._moveUpdateInterval) {
         this._locDelta.assign(new Vector3d());
       }
       if (object != null && this.eventDispatcher != null) {
@@ -189,73 +196,73 @@ var MovingObjectLogic = class MovingObjectLogic extends ObjectLogicBase {
     }
     this._lastUpdateTime = lastUpdateTime;
   }
-  upsertVariableFxStatus(variableFxLogicStatus, t) {
+  upsertVariableFxStatus(variableFxLogicStatus, time) {
     if (this._variableFxStatuses == null) {
       this._variableFxStatuses = new HabboMap();
     }
-    let r = this._variableFxStatuses.getValue(variableFxLogicStatus.configId);
-    let a = MovingObjectLogic.VARIABLE_FX_CHANGE_CREATED;
-    if (r == null) {
-      r = new HabboMap();
-      this._variableFxStatuses.add(variableFxLogicStatus.configId, r);
+    let configStatuses = this._variableFxStatuses.getValue(variableFxLogicStatus.configId);
+    let changeMask = MovingObjectLogic.VARIABLE_FX_CHANGE_CREATED;
+    if (configStatuses == null) {
+      configStatuses = new HabboMap();
+      this._variableFxStatuses.add(variableFxLogicStatus.configId, configStatuses);
     }
-    let value = r.getValue(variableFxLogicStatus.variableId);
+    let value = configStatuses.getValue(variableFxLogicStatus.variableId);
     if (value != null) {
-      a = this.getVariableFxChangeMask(value.value, variableFxLogicStatus.value);
+      changeMask = this.getVariableFxChangeMask(value.value, variableFxLogicStatus.value);
       variableFxLogicStatus.createdAt = value.createdAt;
       variableFxLogicStatus.visibleUntilTime = value.visibleUntilTime;
       value.dispose();
-      r.replace(variableFxLogicStatus.variableId, variableFxLogicStatus);
+      configStatuses.replace(variableFxLogicStatus.variableId, variableFxLogicStatus);
     } else {
-      r.add(variableFxLogicStatus.variableId, variableFxLogicStatus);
+      configStatuses.add(variableFxLogicStatus.variableId, variableFxLogicStatus);
     }
-    variableFxLogicStatus.updatedAt = t;
+    variableFxLogicStatus.updatedAt = time;
     variableFxLogicStatus.updateId = ++this._variableFxStatusUpdateCounter;
     if (!variableFxLogicStatus.isInitialize) {
-      this.updateVariableFxVisibilityWindow(variableFxLogicStatus, a, t);
+      this.updateVariableFxVisibilityWindow(variableFxLogicStatus, changeMask, time);
     }
     this._variableFxStatusesDirty = true;
   }
-  removeVariableFxStatus(e, t) {
+  removeVariableFxStatus(configId, variableId) {
     if (this._variableFxStatuses == null) return;
-    let value = this._variableFxStatuses.getValue(e);
+    let value = this._variableFxStatuses.getValue(configId);
     if (value == null) return;
-    let a = value.remove(t);
-    if (a != null) {
-      a.dispose();
+    let removedStatus = value.remove(variableId);
+    if (removedStatus != null) {
+      removedStatus.dispose();
       this._variableFxStatusesDirty = true;
     }
     if (value.length === 0) {
-      this._variableFxStatuses.remove(e);
+      this._variableFxStatuses.remove(configId);
       value.dispose();
     }
   }
   clearVariableFxStatuses() {
     if (this._variableFxStatuses != null) {
-      for (let e of this._variableFxStatuses.getValues()) {
-        for (let t of e.getValues()) t.dispose();
-        e.dispose();
+      for (let configStatuses of this._variableFxStatuses.getValues()) {
+        for (let status of configStatuses.getValues()) status.dispose();
+        configStatuses.dispose();
       }
       this._variableFxStatuses.reset();
       this._variableFxStatusesDirty = true;
     }
   }
-  getVariableFxChangeMask(e, t) {
-    return t > e
+  getVariableFxChangeMask(oldValue, newValue) {
+    return newValue > oldValue
       ? MovingObjectLogic.VARIABLE_FX_CHANGE_INCREASED
-      : t < e
+      : newValue < oldValue
         ? MovingObjectLogic.VARIABLE_FX_CHANGE_DECREASED
         : MovingObjectLogic.VARIABLE_FX_CHANGE_UNCHANGED;
   }
-  updateVariableFxVisibilityWindow(variableFxLogicStatus, t, r) {
+  updateVariableFxVisibilityWindow(variableFxLogicStatus, changeMask, time) {
     let variableFxConfig = this.getVariableFxConfig(variableFxLogicStatus.configId);
     if (!(variableFxConfig == null || variableFxConfig.showMode !== MovingObjectLogic.VARIABLE_FX_SHOW_ON_CHANGE)) {
-      if ((variableFxConfig.showOnChangeMask & t) !== 0) {
-        variableFxLogicStatus.visibleUntilTime = r + variableFxConfig.showDuration;
+      if ((variableFxConfig.showOnChangeMask & changeMask) !== 0) {
+        variableFxLogicStatus.visibleUntilTime = time + variableFxConfig.showDuration;
       }
     }
   }
-  updateVariableFxPublication(e, roomObjectModelController) {
+  updateVariableFxPublication(time, roomObjectModelController) {
     if (roomObjectModelController == null) return;
     if (
       (this._variableFxStatuses == null || this._variableFxStatuses.length === 0) &&
@@ -266,32 +273,32 @@ var MovingObjectLogic = class MovingObjectLogic extends ObjectLogicBase {
       return;
     }
     let variableFxLogicManager = this.variableFxLogicManager;
-    let a = variableFxLogicManager == null ? -1 : variableFxLogicManager.updateId;
-    if (this._lastVariableFxConfigUpdateId !== a) {
-      this._lastVariableFxConfigUpdateId = a;
+    let configUpdateId = variableFxLogicManager == null ? -1 : variableFxLogicManager.updateId;
+    if (this._lastVariableFxConfigUpdateId !== configUpdateId) {
+      this._lastVariableFxConfigUpdateId = configUpdateId;
       this._variableFxStatusesDirty = true;
     }
     !(
       !this._variableFxStatusesDirty &&
-      (this._nextVariableFxVisibilityChangeTime <= 0 || e < this._nextVariableFxVisibilityChangeTime)
-    ) && this.publishVariableFxStatuses(e, roomObjectModelController);
+      (this._nextVariableFxVisibilityChangeTime <= 0 || time < this._nextVariableFxVisibilityChangeTime)
+    ) && this.publishVariableFxStatuses(time, roomObjectModelController);
   }
-  publishVariableFxStatuses(e, roomObjectModelController) {
+  publishVariableFxStatuses(time, roomObjectModelController) {
     let habboMap = new HabboMap();
-    let a = 0;
-    let s = null;
-    for (let d of this._variableFxStatuses?.getKeys() ?? []) {
-      let variableFxConfig = this.getVariableFxConfig(d);
-      let value = this._variableFxStatuses.getValue(d);
+    let nextVisibilityChangeTime = 0;
+    let statusModelData = null;
+    for (let configId of this._variableFxStatuses?.getKeys() ?? []) {
+      let variableFxConfig = this.getVariableFxConfig(configId);
+      let value = this._variableFxStatuses.getValue(configId);
       if (!(variableFxConfig == null || value == null))
-        for (let l of value.getKeys()) {
-          let value2 = value.getValue(l);
+        for (let variableId of value.getKeys()) {
+          let value2 = value.getValue(variableId);
           if (value2 == null) continue;
-          let _ = this.isVariableFxStatusVisible(value2, variableFxConfig, e);
-          let u = habboMap.getValue(d);
-          if (u == null) {
-            u = new HabboMap();
-            habboMap.add(d, u);
+          let visible = this.isVariableFxStatusVisible(value2, variableFxConfig, time);
+          let variableEntries = habboMap.getValue(configId);
+          if (variableEntries == null) {
+            variableEntries = new HabboMap();
+            habboMap.add(configId, variableEntries);
           }
           let variableFxStatusModelEntry = new VariableFxStatusModelEntry(
             value2.configId,
@@ -302,47 +309,47 @@ var MovingObjectLogic = class MovingObjectLogic extends ObjectLogicBase {
             value2.overrideMinValue,
             value2.overrideMaxValue,
             value2.extra.clone(),
-            value2.isInitialize || !_,
-            !_,
+            value2.isInitialize || !visible,
+            !visible,
           );
-          u.add(l, variableFxStatusModelEntry);
+          variableEntries.add(variableId, variableFxStatusModelEntry);
           if (
-            _ &&
+            visible &&
             variableFxConfig.showMode === MovingObjectLogic.VARIABLE_FX_SHOW_ON_CHANGE &&
             (!this._variableFxHolderHovered || !variableFxConfig.showOnMouseHover) &&
-            value2.visibleUntilTime > e &&
-            (a <= 0 || value2.visibleUntilTime < a)
+            value2.visibleUntilTime > time &&
+            (nextVisibilityChangeTime <= 0 || value2.visibleUntilTime < nextVisibilityChangeTime)
           ) {
-            a = value2.visibleUntilTime;
+            nextVisibilityChangeTime = value2.visibleUntilTime;
           }
         }
     }
     if (habboMap.length > 0) {
-      s = new VariableFxStatusModelData(++this._variableFxPublishCounter, habboMap);
+      statusModelData = new VariableFxStatusModelData(++this._variableFxPublishCounter, habboMap);
     } else {
       habboMap.dispose();
     }
-    if (this._publishedVariableFxStatusData == null && s == null) {
+    if (this._publishedVariableFxStatusData == null && statusModelData == null) {
       this._variableFxStatusesDirty = false;
-      this._nextVariableFxVisibilityChangeTime = a;
+      this._nextVariableFxVisibilityChangeTime = nextVisibilityChangeTime;
       return;
     }
     let publishedVariableFxStatusData = this._publishedVariableFxStatusData;
-    this._publishedVariableFxStatusData = s;
-    roomObjectModelController.setObject(RoomObjectVariableEnum.VARIABLE_FX_STATUSES, s);
+    this._publishedVariableFxStatusData = statusModelData;
+    roomObjectModelController.setObject(RoomObjectVariableEnum.VARIABLE_FX_STATUSES, statusModelData);
     publishedVariableFxStatusData?.dispose();
     this._variableFxStatusesDirty = false;
-    this._nextVariableFxVisibilityChangeTime = a;
+    this._nextVariableFxVisibilityChangeTime = nextVisibilityChangeTime;
   }
-  isVariableFxStatusVisible(variableFxLogicStatus, variableFxLogicConfig, r) {
+  isVariableFxStatusVisible(variableFxLogicStatus, variableFxLogicConfig, time) {
     return variableFxLogicConfig.showMode === MovingObjectLogic.VARIABLE_FX_SHOW_ALWAYS ||
       (variableFxLogicConfig.showOnMouseHover && this._variableFxHolderHovered)
       ? true
       : variableFxLogicConfig.showMode === MovingObjectLogic.VARIABLE_FX_SHOW_ON_CHANGE &&
-          variableFxLogicStatus.visibleUntilTime > r;
+          variableFxLogicStatus.visibleUntilTime > time;
   }
-  getVariableFxConfig(e) {
-    return this.variableFxLogicManager?.getConfig(e) ?? null;
+  getVariableFxConfig(configId) {
+    return this.variableFxLogicManager?.getConfig(configId) ?? null;
   }
   clearPublishedVariableFxStatusData() {
     let variableFxModelController = this.getVariableFxModelController();
@@ -353,16 +360,19 @@ var MovingObjectLogic = class MovingObjectLogic extends ObjectLogicBase {
   getVariableFxModelController() {
     return this.object?.getModelController() ?? null;
   }
-  calculateCurveOffset(e, t) {
+  calculateCurveOffset(elapsedTime, moveUpdateInterval) {
     return Number.isNaN(this._curveStrength) || this._curveStrength === 0
       ? 0
-      : 4 * (((this._curveStrength / 100) * (this._locDelta.length / 4)) / (t * t)) * e * (t - e);
+      : 4 *
+          (((this._curveStrength / 100) * (this._locDelta.length / 4)) / (moveUpdateInterval * moveUpdateInterval)) *
+          elapsedTime *
+          (moveUpdateInterval - elapsedTime);
   }
   fixDeltaAndIntervalForOvershooting() {
     if (!Number.isNaN(this._overshootTime) && this._overshootTime !== 0 && this._moveUpdateInterval !== 0) {
-      let e = this._locDelta.z;
+      let locationZ = this._locDelta.z;
       this._locDelta.mul((this._moveUpdateInterval + this._overshootTime) / this._moveUpdateInterval);
-      this._locDelta.z = e;
+      this._locDelta.z = locationZ;
       this._moveUpdateInterval += this._overshootTime;
     }
   }

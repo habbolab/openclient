@@ -20,8 +20,8 @@ var HabbiconTabView = class {
       }
     }
   }
-  onTabButtonSelected = __name((e) => {
-    let modeByTab = this.getModeByTab(e.target);
+  onTabButtonSelected = __name((event) => {
+    let modeByTab = this.getModeByTab(event.target);
     if (!(modeByTab == null || modeByTab === this._activeMode)) {
       this._activeMode = modeByTab;
       this._tabSelectedCallback(modeByTab);
@@ -38,8 +38,8 @@ var HabbiconTabView = class {
     }
     return null;
   }
-  getTabByMode(e) {
-    switch (e) {
+  getTabByMode(mode) {
+    switch (mode) {
       case HabbiconTabMode.ALL_SETS:
         return this.tabAllSets;
       case HabbiconTabMode.OWNED:

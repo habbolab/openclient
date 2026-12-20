@@ -13,13 +13,13 @@ var TraxSongInfoMessageParser = class {
   parse(wrapper) {
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) {
-      let a = wrapper.readInteger();
+      let songId = wrapper.readInteger();
       wrapper.readString();
-      let s = wrapper.readString();
-      let o = wrapper.readString();
-      let d = wrapper.readInteger();
-      let c = wrapper.readString();
-      this._songs.push(new SongInfoEntry(a, d, s, c, o));
+      let songName = wrapper.readString();
+      let songData = wrapper.readString();
+      let songLength = wrapper.readInteger();
+      let creator = wrapper.readString();
+      this._songs.push(new SongInfoEntry(songId, songLength, songName, creator, songData));
     }
     return true;
   }

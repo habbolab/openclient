@@ -40,38 +40,46 @@ var GiveVariable = class GiveVariable extends DefaultActionType {
   }
   onEditStart(triggerable) {
     let intParams = triggerable.intParams;
-    let r = triggerable.variableIds[0] ?? WiredVariable.NO_VARIABLE_ID;
-    let a = triggerable.variableIds[1] ?? null;
+    let variableId = triggerable.variableIds[0] ?? WiredVariable.NO_VARIABLE_ID;
+    let referenceVariableId = triggerable.variableIds[1] ?? null;
     this._variableTarget = intParams[0] ?? 0;
-    let s = intParams[2] ?? 0;
-    let o = (intParams[3] ?? 0) !== 0;
-    let d = intParams[4] ?? 0;
-    let c = intParams[5] ?? 0;
-    let f = intParams[6] !== 0;
-    this._picker.init(triggerable.wiredContext.roomVariablesList, r, this._variableTarget);
-    if (d === ValueOrVariableSection.OPTION_LITERAL) {
-      a = WiredVariable.NO_VARIABLE_ID;
+    let numberValue = intParams[2] ?? 0;
+    let overrideExisting = (intParams[3] ?? 0) !== 0;
+    let valueOption = intParams[4] ?? 0;
+    let valueTarget = intParams[5] ?? 0;
+    let referenceOnTarget = intParams[6] !== 0;
+    this._picker.init(triggerable.wiredContext.roomVariablesList, variableId, this._variableTarget);
+    if (valueOption === ValueOrVariableSection.OPTION_LITERAL) {
+      referenceVariableId = WiredVariable.NO_VARIABLE_ID;
     } else {
-      s = 0;
+      numberValue = 0;
     }
     let selected = this._picker.selected;
     if (selected == null || !selected.canWriteValue) {
-      s = 0;
+      numberValue = 0;
     }
     this.onVariableSelected(selected);
-    this._overrideVariable.selected = o;
-    this._initialValue.init(triggerable.wiredContext.roomVariablesList, a, c, d, s, this._variableTarget, f);
+    this._overrideVariable.selected = overrideExisting;
+    this._initialValue.init(
+      triggerable.wiredContext.roomVariablesList,
+      referenceVariableId,
+      valueTarget,
+      valueOption,
+      numberValue,
+      this._variableTarget,
+      referenceOnTarget,
+    );
   }
   onEditInitialized() {
     this._section1.getSourceTypeSelector().select(this._variableTarget);
     this._initialValue.onEditInitialized();
   }
   readIntParamsFromForm() {
-    let e = [];
-    e.push(this._variableTarget);
-    RoomEventsUtil.pushIntAsLong(e, this._initialValue.numberValue);
-    e.push(this._overrideVariable.selected ? 1 : 0);
-    e.push(
+    let intParams = [];
+    intParams.push(this._variableTarget);
+    RoomEventsUtil.pushIntAsLong(intParams, this._initialValue.numberValue);
+    intParams.push(this._overrideVariable.selected ? 1 : 0);
+    intParams.push(
       this._initialValue.option,
       this._initialValue.target,
       this._initialValue.option === ValueOrVariableSection.OPTION_VARIABLE &&
@@ -79,7 +87,7 @@ var GiveVariable = class GiveVariable extends DefaultActionType {
         ? 1
         : 0,
     );
-    return e;
+    return intParams;
   }
   readVariableIdsFromForm() {
     return [
@@ -89,8 +97,8 @@ var GiveVariable = class GiveVariable extends DefaultActionType {
         : WiredVariable.NO_VARIABLE_ID,
     ];
   }
-  mergedSelectionTitle(e) {
-    return e === 0
+  mergedSelectionTitle(selectionIndex) {
+    return selectionIndex === 0
       ? "wiredfurni.params.sources.merged.title.variables_destination"
       : "wiredfurni.params.sources.merged.title.variables_reference";
   }
@@ -100,9 +108,9 @@ var GiveVariable = class GiveVariable extends DefaultActionType {
       [1, 1],
     ];
   }
-  setMergedType(e, variableTarget) {
+  setMergedType(selectionIndex, variableTarget) {
     variableTarget |= 0;
-    if ((e | 0) === 0) {
+    if ((selectionIndex | 0) === 0) {
       this._variableTarget = variableTarget;
       this._picker.variableTarget = variableTarget;
       this._initialValue.primaryTarget = variableTarget;
@@ -110,21 +118,21 @@ var GiveVariable = class GiveVariable extends DefaultActionType {
       this._initialValue.target = variableTarget;
     }
   }
-  getCustomSourcesForMergedType(e) {
-    return (e | 0) === 0
+  getCustomSourcesForMergedType(selectionIndex) {
+    return (selectionIndex | 0) === 0
       ? [VariableExtraSourceTypes.CONTEXT_SOURCE]
       : [VariableExtraSourceTypes.GLOBAL_SOURCE, VariableExtraSourceTypes.CONTEXT_SOURCE];
   }
-  hasCustomTypePicker(e) {
+  hasCustomTypePicker(selectionIndex) {
     return true;
   }
-  getMergedType(e) {
-    return (e | 0) === 0 ? this._variableTarget : this._initialValue.target;
+  getMergedType(selectionIndex) {
+    return (selectionIndex | 0) === 0 ? this._variableTarget : this._initialValue.target;
   }
-  isInputSourceDisabled(e, t) {
+  isInputSourceDisabled(selectionIndex, sourceType) {
     return (
-      t === WiredInputSourcePicker.MERGED_SOURCE &&
-      e === 1 &&
+      sourceType === WiredInputSourcePicker.MERGED_SOURCE &&
+      selectionIndex === 1 &&
       (this._initialValue.disabled || this._initialValue.referenceVariableOnTarget)
     );
   }
@@ -137,8 +145,8 @@ var GiveVariable = class GiveVariable extends DefaultActionType {
   static variableSelectionFilter(wiredVariable) {
     return wiredVariable.canCreateAndDelete;
   }
-  onVariableSelected = __name((e) => {
-    this._initialValue.disabled = e == null || !e.hasValue;
+  onVariableSelected = __name((variable) => {
+    this._initialValue.disabled = variable == null || !variable.hasValue;
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, 1);
   }, "onVariableSelected");
 };

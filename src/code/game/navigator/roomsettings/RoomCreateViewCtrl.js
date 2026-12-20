@@ -106,20 +106,20 @@ var RoomCreateViewCtrl = class RoomCreateViewCtrl {
     this._layouts.push(new RoomLayout(-1, 2500, "snowwar1"));
     this._layouts.push(new RoomLayout(-1, 2500, "snowwar2"));
   }
-  updateArrowPos = __name((e) => {
+  updateArrowPos = __name((event) => {
     let childByName = this._selectedLayout?.view?.findChildByName("select_arrow");
     if (childByName == null) return;
-    let r = 0;
-    let a = 15;
-    let s = Math.abs(childByName.y - r) < 2 || Math.abs(childByName.y - a) < 2 ? 1 : 2;
-    childByName.y += this._arrowMovingDown ? s : -s;
-    if (childByName.y < r) {
+    let minY = 0;
+    let maxY = 15;
+    let step = Math.abs(childByName.y - minY) < 2 || Math.abs(childByName.y - maxY) < 2 ? 1 : 2;
+    childByName.y += this._arrowMovingDown ? step : -step;
+    if (childByName.y < minY) {
       this._arrowMovingDown = true;
-      childByName.y = r + 1;
+      childByName.y = minY + 1;
     } else {
-      if (childByName.y > a) {
+      if (childByName.y > maxY) {
         this._arrowMovingDown = false;
-        childByName.y = a - 1;
+        childByName.y = maxY - 1;
       }
     }
   }, "updateArrowPos");
@@ -149,9 +149,13 @@ var RoomCreateViewCtrl = class RoomCreateViewCtrl {
     this.prepareCategorySelection();
     this.prepareTradeModeSelection();
     this.refreshMaxVisitors(50);
-    let e = NavigatorUtil.getLocationRelativeTo(this._content.desktop, this._content.width, this._content.height);
-    this._content.x = e.x;
-    this._content.y = e.y;
+    let location = NavigatorUtil.getLocationRelativeTo(
+      this._content.desktop,
+      this._content.width,
+      this._content.height,
+    );
+    this._content.x = location.x;
+    this._content.y = location.y;
   }
   static addMouseClickListener(windowModel, callback) {
     if (windowModel != null) {
@@ -161,14 +165,17 @@ var RoomCreateViewCtrl = class RoomCreateViewCtrl {
   }
   prepareCategorySelection() {
     this._categoriesList = this._content?.findChildByName("categories_list");
-    let e = [];
+    let categoryNames = [];
     this._selectableAndVisibleCategories = [];
-    for (let t of this._navigator?.data.visibleCategories ?? [])
-      if (!t.automatic && (!t.staffOnly || this._navigator?.sessionData.hasSecurity(SecurityLevelEnum.COMMUNITY))) {
-        this._selectableAndVisibleCategories.push(t);
-        e.push(t.visibleName);
+    for (let category of this._navigator?.data.visibleCategories ?? [])
+      if (
+        !category.automatic &&
+        (!category.staffOnly || this._navigator?.sessionData.hasSecurity(SecurityLevelEnum.COMMUNITY))
+      ) {
+        this._selectableAndVisibleCategories.push(category);
+        categoryNames.push(category.visibleName);
       }
-    this._categoriesList?.populate(e);
+    this._categoriesList?.populate(categoryNames);
     if (this._categoriesList != null) {
       this._categoriesList.selection = 0;
     }
@@ -184,63 +191,63 @@ var RoomCreateViewCtrl = class RoomCreateViewCtrl {
       this._tradeSettings.selection = 0;
     }
   }
-  refreshMaxVisitors(e) {
+  refreshMaxVisitors(visitorLimit) {
     this._maxVisitors = this._content?.findChildByName("visitors_list");
-    let t = [];
-    for (let i = 10; i <= e; i += 5) t.push(`${i}`);
-    this._maxVisitors?.populate(t);
+    let visitorOptions = [];
+    for (let i = 10; i <= visitorLimit; i += 5) visitorOptions.push(`${i}`);
+    this._maxVisitors?.populate(visitorOptions);
     if (this._maxVisitors != null) {
       this._maxVisitors.selection = 0;
     }
   }
   refreshSelection() {
-    for (let e of this._layouts) {
-      if (e.view == null) continue;
-      let t = e === this._selectedLayout;
-      e.view.findChildByName("bg_sel").visible = t;
-      e.view.findChildByName("bg_unsel").visible = !t;
-      let childByName = e.view.findChildByName("tile_size_txt");
+    for (let layout of this._layouts) {
+      if (layout.view == null) continue;
+      let isSelected = layout === this._selectedLayout;
+      layout.view.findChildByName("bg_sel").visible = isSelected;
+      layout.view.findChildByName("bg_unsel").visible = !isSelected;
+      let childByName = layout.view.findChildByName("tile_size_txt");
       if (childByName != null) {
-        childByName.textColor = t ? 4294967295 : 4278190080;
-        childByName.color = t ? 4285432196 : 4291546059;
+        childByName.textColor = isSelected ? 4294967295 : 4278190080;
+        childByName.color = isSelected ? 4285432196 : 4291546059;
       }
-      this._navigator?.refreshButton(e.view, "tile_icon_black", !t, null, 0);
-      this._navigator?.refreshButton(e.view, "tile_icon_white", t, null, 0);
-      this._navigator?.refreshButton(e.view, "select_arrow", t, null, 0);
+      this._navigator?.refreshButton(layout.view, "tile_icon_black", !isSelected, null, 0);
+      this._navigator?.refreshButton(layout.view, "tile_icon_white", isSelected, null, 0);
+      this._navigator?.refreshButton(layout.view, "select_arrow", isSelected, null, 0);
     }
   }
   refreshRoomThumbnails() {
     if (this._list == null || this._navigator == null) return;
     for (; this._list.numListItems > 0;) this._list.removeListItemAt(0)?.destroy();
-    for (let a of this._layouts) {
-      a.view?.destroy();
-      a.view = null;
+    for (let layout of this._layouts) {
+      layout.view?.destroy();
+      layout.view = null;
     }
-    let e = 0;
-    let t = null;
+    let columnIndex = 0;
+    let row = null;
     for (let i = 0; i < this._layouts.length; i++) {
-      let s = this._layouts[i];
-      if (this.isAllowed(s, false)) {
-        if (e === 0) {
-          t = this.getRow();
-          this._list.addListItem(t);
+      let roomLayout = this._layouts[i];
+      if (this.isAllowed(roomLayout, false)) {
+        if (columnIndex === 0) {
+          row = this.getRow();
+          this._list.addListItem(row);
         }
-        if (t != null) {
-          this.addThumbnail(t, s, e % 2 === 0);
+        if (row != null) {
+          this.addThumbnail(row, roomLayout, columnIndex % 2 === 0);
         }
-        e = e === 0 ? 1 : 0;
+        columnIndex = columnIndex === 0 ? 1 : 0;
       }
     }
     this.refreshSelection();
-    let r = null;
+    let promoWindowName = null;
     if (
       this._navigator.sessionData.clubLevel < HabboClubLevelEnum.VIP &&
       !this._navigator.getBoolean("habbo_club_buy_disabled")
     ) {
-      r = "roc_vip_promo";
+      promoWindowName = "roc_vip_promo";
     }
-    if (r != null) {
-      let xmlWindow = this._navigator.getXmlWindow(r);
+    if (promoWindowName != null) {
+      let xmlWindow = this._navigator.getXmlWindow(promoWindowName);
       if (xmlWindow != null) {
         let childByName = xmlWindow.findChildByName("link");
         RoomCreateViewCtrl.addMouseClickListener(childByName, this.onHcMoreClick);
@@ -248,11 +255,11 @@ var RoomCreateViewCtrl = class RoomCreateViewCtrl {
       }
     }
   }
-  addThumbnail(e, roomLayout, r) {
+  addThumbnail(row, roomLayout, isLeftColumn) {
     let xmlWindow = this._navigator?.getXmlWindow("roc_room_thumbnail");
     if (xmlWindow == null) throw new Error("Failed to build roc_room_thumbnail");
     xmlWindow.tags.push(roomLayout.name);
-    if (!r) {
+    if (!isLeftColumn) {
       xmlWindow.x = xmlWindow.width;
     }
     RoomCreateViewCtrl.addMouseClickListener(xmlWindow, this.onContPicClick);
@@ -260,9 +267,9 @@ var RoomCreateViewCtrl = class RoomCreateViewCtrl {
     if (childByName != null) {
       childByName.assetUri = `\${image.library.url}newroom/model_${roomLayout.name}.png`;
     }
-    e.addChild(xmlWindow);
-    e.width = 2 * xmlWindow.width;
-    e.height = xmlWindow.height;
+    row.addChild(xmlWindow);
+    row.width = 2 * xmlWindow.width;
+    row.height = xmlWindow.height;
     roomLayout.view = xmlWindow;
     let childByName2 = xmlWindow.findChildByName("tile_size_txt");
     if (childByName2 != null) {
@@ -275,14 +282,14 @@ var RoomCreateViewCtrl = class RoomCreateViewCtrl {
         roomLayout.requiredClubLevel === HabboClubLevelEnum.VIP;
     }
   }
-  isAllowed(roomLayout, t = true) {
+  isAllowed(roomLayout, enforceMembership = true) {
     switch (roomLayout.requiredClubLevel) {
       case HabboClubLevelEnum.NO_CLUB:
         return true;
       case HabboClubLevelEnum.CLUB:
-        return !t || !!this._navigator?.sessionData.hasClub;
+        return !enforceMembership || !!this._navigator?.sessionData.hasClub;
       case HabboClubLevelEnum.VIP:
-        return !t || !!this._navigator?.sessionData.hasVip;
+        return !enforceMembership || !!this._navigator?.sessionData.hasVip;
       default:
         return !!this._navigator?.sessionData.hasSecurity(SecurityLevelEnum.EMPLOYEE);
     }
@@ -322,22 +329,22 @@ var RoomCreateViewCtrl = class RoomCreateViewCtrl {
   getLayout(windowModel) {
     return this.findLayout(windowModel.tags[0] ?? "");
   }
-  findLayout(e) {
-    return this._layouts.find((t) => t.name === e) ?? this._layouts[0];
+  findLayout(name) {
+    return this._layouts.find((layout) => layout.name === name) ?? this._layouts[0];
   }
-  onContPicClick = __name((e) => {
-    let target = e.target;
+  onContPicClick = __name((event) => {
+    let target = event.target;
     if (target != null) {
-      this.onChooseLayout(e, target);
+      this.onChooseLayout(event, target);
     }
   }, "onContPicClick");
-  onCancelButtonClick = __name((e) => {
+  onCancelButtonClick = __name((event) => {
     this.close();
   }, "onCancelButtonClick");
-  onHcMoreClick = __name((e) => {
+  onHcMoreClick = __name((event) => {
     this._navigator?.openCatalogClubPage("RoomCreateViewCtrl");
   }, "onHcMoreClick");
-  onCreateButtonClick = __name((e) => {
+  onCreateButtonClick = __name((event) => {
     if (
       this._navigator == null ||
       this._selectedLayout == null ||
@@ -349,19 +356,19 @@ var RoomCreateViewCtrl = class RoomCreateViewCtrl {
       return;
     let text = this._roomNameInput?.getText() ?? "";
     let text2 = this._roomDescInput?.getText() ?? "";
-    let a = `model_${this._selectedLayout.name}`;
-    let s = this._maxVisitors.enumerateSelection()[this._maxVisitors.selection];
-    let o = parseInt(typeof s == "string" ? s : "10", 10);
-    let d = 0;
+    let modelName = `model_${this._selectedLayout.name}`;
+    let selectedVisitors = this._maxVisitors.enumerateSelection()[this._maxVisitors.selection];
+    let maxVisitorCount = parseInt(typeof selectedVisitors == "string" ? selectedVisitors : "10", 10);
+    let categoryId = 0;
     for (let i = 0; i < this._selectableAndVisibleCategories.length; i++) {
-      let l = this._selectableAndVisibleCategories[i];
+      let category = this._selectableAndVisibleCategories[i];
       if (this._categoriesList.selection === i) {
-        d = l.nodeId;
+        categoryId = category.nodeId;
         break;
       }
     }
     let selection = this._tradeSettings.selection;
-    this._navigator.send(new CreateFlatMessageComposer(text, text2, a, d, o, selection));
+    this._navigator.send(new CreateFlatMessageComposer(text, text2, modelName, categoryId, maxVisitorCount, selection));
   }, "onCreateButtonClick");
   close() {
     if (this._content != null) {

@@ -9,10 +9,10 @@ var TwinkleImages = class TwinkleImages {
     __name(this, "TwinkleImages");
   }
   static IMAGE_COUNT = 6;
-  getImage(e) {
+  getImage(imageIndex) {
     if (this._questEngine != null) {
       let assetByName = this._questEngine.windowManager.assets.getAssetByName(
-        this._questEngine.interpolate(TwinkleImages.getImageUri(e)),
+        this._questEngine.interpolate(TwinkleImages.getImageUri(imageIndex)),
       );
       if (assetByName instanceof BitmapDataAsset) return assetByName.content;
     }
@@ -24,7 +24,7 @@ var TwinkleImages = class TwinkleImages {
   get disposed() {
     return this._questEngine == null;
   }
-  static getImageUri(e) {
-    return `\${image.library.questing.url}ach_twinkle${e}.png`;
+  static getImageUri(imageIndex) {
+    return `\${image.library.questing.url}ach_twinkle${imageIndex}.png`;
   }
 };

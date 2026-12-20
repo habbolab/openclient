@@ -1,8 +1,8 @@
-function srgbViewFormat(i) {
-  return srgbViewFormatRegex.test(i) ? [`${i}-srgb`] : void 0;
+function srgbViewFormat(format) {
+  return srgbViewFormatRegex.test(format) ? [`${format}-srgb`] : void 0;
 }
-function getViewDescriptorKey(i) {
-  return `${i.format || ""}.${i.dimension || ""}.${i.aspect || ""}.${i.baseMipLevel || 0}.${i.mipLevelCount || ""}.${i.baseArrayLayer || 0}.${i.arrayLayerCount || ""}`;
+function getViewDescriptorKey(descriptor) {
+  return `${descriptor.format || ""}.${descriptor.dimension || ""}.${descriptor.aspect || ""}.${descriptor.baseMipLevel || 0}.${descriptor.mipLevelCount || ""}.${descriptor.baseArrayLayer || 0}.${descriptor.arrayLayerCount || ""}`;
 }
 var GPUTextureGpuData;
 var srgbViewFormatRegex;
@@ -58,14 +58,14 @@ var initGpuTextureSystem = __esm(() => {
         onUnload: this.onSourceUnload.bind(this),
         name: "gpuTextureSource",
       });
-      let t = {
+      let uploads = {
         image: gpuUploadImageResource,
         buffer: ___$e,
         video: gpuUploadVideoResource,
         compressed: gpuUploadCompressedTextureResource,
         ...GpuTextureSystem.uploadExtensions,
       };
-      this._uploads = { ...t, cube: createGpuUploadCubeTextureResource(t) };
+      this._uploads = { ...uploads, cube: createGpuUploadCubeTextureResource(uploads) };
     }
     get managedTextures() {
       return Object.values(this._managedTextures.items);
@@ -77,56 +77,56 @@ var initGpuTextureSystem = __esm(() => {
       this._mipmapGenerator = null;
       this._mipmap3dGenerator = null;
     }
-    initSource(e) {
-      return e._gpuData[this._renderer.uid]?.gpuTexture || this._initSource(e);
+    initSource(source) {
+      return source._gpuData[this._renderer.uid]?.gpuTexture || this._initSource(source);
     }
-    _initSource(e) {
-      if (e.autoGenerateMipmaps) {
-        if (e.dimension === "3d") {
-          assertMipmap3dTexture(e.format, e.storage);
+    _initSource(source) {
+      if (source.autoGenerateMipmaps) {
+        if (source.dimension === "3d") {
+          assertMipmap3dTexture(source.format, source.storage);
         }
-        let l = Math.max(e.pixelWidth, e.pixelHeight, e.depth);
-        e.mipLevelCount = Math.floor(Math.log2(l)) + 1;
+        let maxDimension = Math.max(source.pixelWidth, source.pixelHeight, source.depth);
+        source.mipLevelCount = Math.floor(Math.log2(maxDimension)) + 1;
       }
-      let t;
-      let r;
-      if (e.sampleCount > 1) {
-        t = GPUTextureUsage.RENDER_ATTACHMENT;
-        if (e.transient && this._renderer.device.extensions.transientAttachment) {
-          t |= GPUTextureUsage.TRANSIENT_ATTACHMENT;
+      let usage;
+      let viewFormats;
+      if (source.sampleCount > 1) {
+        usage = GPUTextureUsage.RENDER_ATTACHMENT;
+        if (source.transient && this._renderer.device.extensions.transientAttachment) {
+          usage |= GPUTextureUsage.TRANSIENT_ATTACHMENT;
         }
       } else {
-        t = GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST;
-        if (e.uploadMethodId !== "compressed") {
-          t |= GPUTextureUsage.RENDER_ATTACHMENT;
-          t |= GPUTextureUsage.COPY_SRC;
+        usage = GPUTextureUsage.TEXTURE_BINDING | GPUTextureUsage.COPY_DST;
+        if (source.uploadMethodId !== "compressed") {
+          usage |= GPUTextureUsage.RENDER_ATTACHMENT;
+          usage |= GPUTextureUsage.COPY_SRC;
         }
-        if (e.storage) {
-          t |= GPUTextureUsage.STORAGE_BINDING;
+        if (source.storage) {
+          usage |= GPUTextureUsage.STORAGE_BINDING;
         }
-        r = srgbViewFormat(e.format);
+        viewFormats = srgbViewFormat(source.format);
       }
-      let a = compressedBlockData[e.format] || { blockBytes: 4, blockWidth: 1, blockHeight: 1 };
-      let s = Math.ceil(e.pixelWidth / a.blockWidth) * a.blockWidth;
-      let o = Math.ceil(e.pixelHeight / a.blockHeight) * a.blockHeight;
-      let d = {
-        label: e.label,
-        size: { width: s, height: o, depthOrArrayLayers: e.depthOrArrayLayers },
-        format: e.format,
-        viewFormats: r,
-        sampleCount: e.sampleCount,
-        mipLevelCount: e.mipLevelCount,
-        dimension: e.dimension,
-        usage: t,
+      let blockData = compressedBlockData[source.format] || { blockBytes: 4, blockWidth: 1, blockHeight: 1 };
+      let alignedWidth = Math.ceil(source.pixelWidth / blockData.blockWidth) * blockData.blockWidth;
+      let alignedHeight = Math.ceil(source.pixelHeight / blockData.blockHeight) * blockData.blockHeight;
+      let descriptor = {
+        label: source.label,
+        size: { width: alignedWidth, height: alignedHeight, depthOrArrayLayers: source.depthOrArrayLayers },
+        format: source.format,
+        viewFormats,
+        sampleCount: source.sampleCount,
+        mipLevelCount: source.mipLevelCount,
+        dimension: source.dimension,
+        usage,
       };
-      let texture = this._gpu.device.createTexture(d);
-      e._gpuData[this._renderer.uid] = new GPUTextureGpuData(texture);
-      if (this._managedTextures.add(e)) {
-        e.on("update", this.onSourceUpdate, this);
-        e.on("resize", this.onSourceResize, this);
-        e.on("updateMipmaps", this.onUpdateMipmaps, this);
+      let texture = this._gpu.device.createTexture(descriptor);
+      source._gpuData[this._renderer.uid] = new GPUTextureGpuData(texture);
+      if (this._managedTextures.add(source)) {
+        source.on("update", this.onSourceUpdate, this);
+        source.on("resize", this.onSourceResize, this);
+        source.on("updateMipmaps", this.onUpdateMipmaps, this);
       }
-      this.onSourceUpdate(e);
+      this.onSourceUpdate(source);
       return texture;
     }
     onSourceUpdate(event) {
@@ -157,11 +157,11 @@ var initGpuTextureSystem = __esm(() => {
     }
     onSourceResize(event) {
       event._gcLastUsed = this._renderer.gc.now;
-      let t = event._gpuData[this._renderer.uid];
-      let gpuTexture = t?.gpuTexture;
+      let gpuData = event._gpuData[this._renderer.uid];
+      let gpuTexture = gpuData?.gpuTexture;
       if (gpuTexture) {
         if (gpuTexture.width !== event.pixelWidth || gpuTexture.height !== event.pixelHeight) {
-          t.destroy();
+          gpuData.destroy();
           this._bindGroupHash[event.uid] = null;
           event._gpuData[this._renderer.uid] = null;
           this.initSource(event);
@@ -170,81 +170,81 @@ var initGpuTextureSystem = __esm(() => {
         this.initSource(event);
       }
     }
-    _initSampler(e) {
-      this._gpuSamplers[e._resourceId] = this._gpu.device.createSampler(e);
-      return this._gpuSamplers[e._resourceId];
+    _initSampler(style) {
+      this._gpuSamplers[style._resourceId] = this._gpu.device.createSampler(style);
+      return this._gpuSamplers[style._resourceId];
     }
-    getGpuSampler(e) {
-      return this._gpuSamplers[e._resourceId] || this._initSampler(e);
+    getGpuSampler(style) {
+      return this._gpuSamplers[style._resourceId] || this._initSampler(style);
     }
-    getGpuSource(e) {
-      e._gcLastUsed = this._renderer.gc.now;
-      return e._gpuData[this._renderer.uid]?.gpuTexture || this.initSource(e);
+    getGpuSource(source) {
+      source._gcLastUsed = this._renderer.gc.now;
+      return source._gpuData[this._renderer.uid]?.gpuTexture || this.initSource(source);
     }
-    getTextureBindGroup(e) {
-      return this._bindGroupHash[e.uid] || this._createTextureBindGroup(e);
+    getTextureBindGroup(texture) {
+      return this._bindGroupHash[texture.uid] || this._createTextureBindGroup(texture);
     }
-    _createTextureBindGroup(e) {
-      let source = e.source;
-      this._bindGroupHash[e.uid] = new BindGroup({
+    _createTextureBindGroup(texture) {
+      let source = texture.source;
+      this._bindGroupHash[texture.uid] = new BindGroup({
         0: source,
         1: source.style,
-        2: new UniformGroupExport({ uTextureMatrix: { type: "mat3x3<f32>", value: e.textureMatrix.mapCoord } }),
+        2: new UniformGroupExport({ uTextureMatrix: { type: "mat3x3<f32>", value: texture.textureMatrix.mapCoord } }),
       });
-      return this._bindGroupHash[e.uid];
+      return this._bindGroupHash[texture.uid];
     }
-    getTextureView(e, t) {
-      var r;
-      let source = e.source;
+    getTextureView(texture, viewDescriptor) {
+      var textureViews;
+      let source = texture.source;
       source._gcLastUsed = this._renderer.gc.now;
-      let s = source._gpuData[this._renderer.uid];
-      if (!s) {
+      let gpuData = source._gpuData[this._renderer.uid];
+      if (!gpuData) {
         this.initSource(source);
-        s = source._gpuData[this._renderer.uid];
+        gpuData = source._gpuData[this._renderer.uid];
       }
-      let o = t ? getViewDescriptorKey(t) : 0;
-      if (!(r = s.textureViews)[o]) {
-        r[o] = s.gpuTexture.createView({ dimension: source.viewDimension, ...t });
+      let viewKey = viewDescriptor ? getViewDescriptorKey(viewDescriptor) : 0;
+      if (!(textureViews = gpuData.textureViews)[viewKey]) {
+        textureViews[viewKey] = gpuData.gpuTexture.createView({ dimension: source.viewDimension, ...viewDescriptor });
       }
-      return s.textureViews[o];
+      return gpuData.textureViews[viewKey];
     }
-    getTextureRenderTargetView(e, t = 0, r = 0, a) {
-      var s;
-      let source = e.source;
+    getTextureRenderTargetView(texture, mipLevel = 0, layer = 0, viewDescriptor) {
+      var textureViews;
+      let source = texture.source;
       source._gcLastUsed = this._renderer.gc.now;
-      let d = source._gpuData[this._renderer.uid];
-      if (!d) {
+      let gpuData = source._gpuData[this._renderer.uid];
+      if (!gpuData) {
         this.initSource(source);
-        d = source._gpuData[this._renderer.uid];
+        gpuData = source._gpuData[this._renderer.uid];
       }
-      let c = source.dimension === "3d";
-      if (c) {
-        r = 0;
+      let is3d = source.dimension === "3d";
+      if (is3d) {
+        layer = 0;
       }
-      let f = r * (source.mipLevelCount || 1) + t + 1;
-      if (a) {
-        f = `${f}.${getViewDescriptorKey(a)}`;
+      let viewKey = layer * (source.mipLevelCount || 1) + mipLevel + 1;
+      if (viewDescriptor) {
+        viewKey = `${viewKey}.${getViewDescriptorKey(viewDescriptor)}`;
       }
-      if (!(s = d.textureViews)[f]) {
-        s[f] = d.gpuTexture.createView({
-          dimension: c ? "3d" : "2d",
-          baseMipLevel: t,
+      if (!(textureViews = gpuData.textureViews)[viewKey]) {
+        textureViews[viewKey] = gpuData.gpuTexture.createView({
+          dimension: is3d ? "3d" : "2d",
+          baseMipLevel: mipLevel,
           mipLevelCount: 1,
-          baseArrayLayer: r,
+          baseArrayLayer: layer,
           arrayLayerCount: 1,
-          ...a,
+          ...viewDescriptor,
         });
       }
-      return d.textureViews[f];
+      return gpuData.textureViews[viewKey];
     }
-    generateCanvas(e) {
+    generateCanvas(texture) {
       let renderer = this._renderer;
       let commandEncoder = renderer.gpu.device.createCommandEncoder();
       let canvas = DOMAdapter.get().createCanvas();
-      canvas.width = e.source.pixelWidth;
-      canvas.height = e.source.pixelHeight;
+      canvas.width = texture.source.pixelWidth;
+      canvas.height = texture.source.pixelHeight;
       let context = canvas.getContext("webgpu");
-      let format = e.source.format;
+      let format = texture.source.format;
       context.configure({
         device: renderer.gpu.device,
         usage: GPUTextureUsage.COPY_DST | GPUTextureUsage.COPY_SRC,
@@ -255,29 +255,29 @@ var initGpuTextureSystem = __esm(() => {
         alphaMode: "premultiplied",
       });
       commandEncoder.copyTextureToTexture(
-        { texture: renderer.texture.getGpuSource(e.source), origin: { x: 0, y: 0 } },
+        { texture: renderer.texture.getGpuSource(texture.source), origin: { x: 0, y: 0 } },
         { texture: context.getCurrentTexture() },
         { width: canvas.width, height: canvas.height },
       );
       renderer.gpu.device.queue.submit([commandEncoder.finish()]);
       return canvas;
     }
-    getPixels(e) {
-      let t = this.generateCanvas(e);
-      let optimalCanvasAndContext = CanvasPool.getOptimalCanvasAndContext(t.width, t.height);
+    getPixels(texture) {
+      let canvas = this.generateCanvas(texture);
+      let optimalCanvasAndContext = CanvasPool.getOptimalCanvasAndContext(canvas.width, canvas.height);
       let context = optimalCanvasAndContext.context;
-      context.drawImage(t, 0, 0);
-      let { width: s, height: o } = t;
-      let imageData = context.getImageData(0, 0, s, o);
+      context.drawImage(canvas, 0, 0);
+      let { width, height } = canvas;
+      let imageData = context.getImageData(0, 0, width, height);
       let uint8ClampedArray = new Uint8ClampedArray(imageData.data.buffer);
       CanvasPool.returnCanvasAndContext(optimalCanvasAndContext);
-      return { pixels: uint8ClampedArray, width: s, height: o };
+      return { pixels: uint8ClampedArray, width, height };
     }
     destroy() {
       this._managedTextures.destroy();
-      for (let e of Object.keys(this._bindGroupHash)) {
-        let t = Number(e);
-        this._bindGroupHash[t]?.destroy();
+      for (let key of Object.keys(this._bindGroupHash)) {
+        let index = Number(key);
+        this._bindGroupHash[index]?.destroy();
       }
       this._renderer = null;
       this._gpu = null;

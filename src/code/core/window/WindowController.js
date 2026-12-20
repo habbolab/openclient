@@ -91,37 +91,37 @@ var WindowController = class WindowController extends WindowModel {
   get immediateClickMode() {
     return this._immediateClickMode;
   }
-  set x(e) {
-    if (e != this._x) {
-      this.setRectangle(e, this._y, this._modelWidth, this._modelHeight);
+  set x(x) {
+    if (x != this._x) {
+      this.setRectangle(x, this._y, this._modelWidth, this._modelHeight);
     }
   }
-  set y(e) {
-    if (e != this._y) {
-      this.setRectangle(this._x, e, this._modelWidth, this._modelHeight);
+  set y(y) {
+    if (y != this._y) {
+      this.setRectangle(this._x, y, this._modelWidth, this._modelHeight);
     }
   }
-  set id(e) {
-    this._id = e;
+  set id(id) {
+    this._id = id;
   }
   set name(name) {
     this._name = name;
   }
-  set width(e) {
-    if (e != this._modelWidth) {
-      this.setRectangle(this._x, this._y, e, this._modelHeight);
+  set width(width) {
+    if (width != this._modelWidth) {
+      this.setRectangle(this._x, this._y, width, this._modelHeight);
     }
   }
-  set height(e) {
-    if (e != this._modelHeight) {
-      this.setRectangle(this._x, this._y, this._modelWidth, e);
+  set height(height) {
+    if (height != this._modelHeight) {
+      this.setRectangle(this._x, this._y, this._modelWidth, height);
     }
   }
-  set position(e) {
-    this.setRectangle(e.x, e.y, this._modelWidth, this._modelHeight);
+  set position(position) {
+    this.setRectangle(position.x, position.y, this._modelWidth, this._modelHeight);
   }
-  set rectangle(e) {
-    this.setRectangle(e.x, e.y, e.width, e.height);
+  set rectangle(rectangle) {
+    this.setRectangle(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
   }
   set background(background) {
     this._background = background;
@@ -129,13 +129,13 @@ var WindowController = class WindowController extends WindowModel {
     this._pixelHitTestEnabled = this._pixelHitTestEnabled || background;
     this._context.invalidate(this, null, WindowRedrawFlag.REDRAW);
   }
-  set color(e) {
-    this._alphaColor = e & 4278190080;
-    this._fillColor = this._background ? e : e & 16777215;
+  set color(color) {
+    this._alphaColor = color & 4278190080;
+    this._fillColor = this._background ? color : color & 16777215;
     this._context.invalidate(this, null, WindowRedrawFlag.REDRAW);
   }
-  set alpha(e) {
-    this._alphaColor = e << 24;
+  set alpha(alpha) {
+    this._alphaColor = alpha << 24;
     this._fillColor = this._background ? this._alphaColor | this._fillColor : 16777215 & this._fillColor;
     this._context.invalidate(this, null, WindowRedrawFlag.REDRAW);
   }
@@ -153,9 +153,9 @@ var WindowController = class WindowController extends WindowModel {
         this._graphics.visible = false;
       }
       this._context.invalidate(this, null, WindowRedrawFlag.REDRAW);
-      let t = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_CHILD_VISIBILITY, this, this);
-      this.update(this, t);
-      t.recycle();
+      let windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_CHILD_VISIBILITY, this, this);
+      this.update(this, windowEvent);
+      windowEvent.recycle();
     }
   }
   set type(type) {
@@ -176,8 +176,8 @@ var WindowController = class WindowController extends WindowModel {
       this._tags = tags;
     }
   }
-  set mouseThreshold(e) {
-    this._mouseThreshold = e > 255 ? 255 : e;
+  set mouseThreshold(mouseThreshold) {
+    this._mouseThreshold = mouseThreshold > 255 ? 255 : mouseThreshold;
   }
   set ignoreMouseEvents(ignoreMouseEvents) {
     this._ignoreMouseEvents = ignoreMouseEvents;
@@ -185,22 +185,22 @@ var WindowController = class WindowController extends WindowModel {
   set procedure(procedure) {
     this._procedure = procedure;
   }
-  set filters(e) {
+  set filters(filters) {
     if (this.hasGraphicsContext()) {
-      this.getGraphicContext(true).filters = e;
+      this.getGraphicContext(true).filters = filters;
     }
   }
   set debug(debug) {
     this._debug = debug;
   }
-  set properties(e) {}
+  set properties(properties) {}
   set offsetX(offsetX) {
     this._offsetX = offsetX;
   }
   set offsetY(offsetY) {
     this._offsetY = offsetY;
   }
-  set etching(e) {}
+  set etching(etching) {}
   set state(state) {
     if (state != this._state) {
       this._state = state;
@@ -216,14 +216,14 @@ var WindowController = class WindowController extends WindowModel {
   set style(style) {
     if (style != this._style) {
       this._style = style;
-      let t = [];
-      this.groupChildrenWithTag(WindowController.TAG_INTERNAL, t);
-      let r = t.length;
-      let a;
-      for (; --r > -1;) {
-        a = t[r];
-        if ((a.tags ?? []).indexOf(WindowController.TAG_IGNORE_INHERITED_STYLE) == -1) {
-          a.style = this._style;
+      let internalChildren = [];
+      this.groupChildrenWithTag(WindowController.TAG_INTERNAL, internalChildren);
+      let index = internalChildren.length;
+      let child;
+      for (; --index > -1;) {
+        child = internalChildren[index];
+        if ((child.tags ?? []).indexOf(WindowController.TAG_IGNORE_INHERITED_STYLE) == -1) {
+          child.style = this._style;
         }
       }
       this._context.invalidate(this, null, WindowRedrawFlag.REDRAW);
@@ -285,8 +285,8 @@ var WindowController = class WindowController extends WindowModel {
   hasGraphicsContext() {
     return this._graphics != null || !this.testParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT);
   }
-  getGraphicContext(e) {
-    if (e && !this._graphics) {
+  getGraphicContext(create) {
+    if (create && !this._graphics) {
       this._graphics = new GraphicContext(
         "GC {" + this._name + "}",
         GraphicContext.GC_TYPE_BITMAP,
@@ -302,10 +302,10 @@ var WindowController = class WindowController extends WindowModel {
       this._parent.setupGraphicsContext();
     }
     if (this._children && this._children.length > 0 && this._graphics.numChildContexts != this.numChildren) {
-      let e = 0;
-      for (let t of this._children) {
-        let r = t;
-        this._graphics.addChildContextAt(r.getGraphicContext(true), e++);
+      let index = 0;
+      for (let child of this._children) {
+        let childController = child;
+        this._graphics.addChildContextAt(childController.getGraphicContext(true), index++);
       }
     }
     this._graphicContextInitialized = true;
@@ -333,12 +333,12 @@ var WindowController = class WindowController extends WindowModel {
   _instanceNumber = 0;
   _propertyDefaults;
   _lookupCache = null;
-  _immediateClickListener = __name((e) => this.immediateClickHandler(e), "_immediateClickListener");
-  toWindowController(e) {
-    return e;
+  _immediateClickListener = __name((event) => this.immediateClickHandler(event), "_immediateClickListener");
+  toWindowController(window) {
+    return window;
   }
-  toGraphicContextHost(e) {
-    return e;
+  toGraphicContextHost(window) {
+    return window;
   }
   static _instanceCounter = 0;
   static RECT = new FlashRectangle();
@@ -349,20 +349,33 @@ var WindowController = class WindowController extends WindowModel {
   constructor() {
     super();
   }
-  constructWindow(e, t, r, a, s, o, parent, procedure = null, properties = null, l = null, b = 0, _ = "") {
+  constructWindow(
+    name,
+    type,
+    style,
+    paramFlags,
+    context,
+    rectangle,
+    parent,
+    procedure = null,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
     if (this._windowConstructed || this._disposed) return;
     this._windowConstructed = true;
-    let layoutByTypeAndStyle = s.getWindowFactory().getLayoutByTypeAndStyle(t, r);
-    let p =
-      o ??
+    let layoutByTypeAndStyle = context.getWindowFactory().getLayoutByTypeAndStyle(type, style);
+    let resolvedRectangle =
+      rectangle ??
       new FlashRectangle(
         0,
         0,
         layoutByTypeAndStyle ? Number(layoutByTypeAndStyle.attribute("width")) : 10,
         layoutByTypeAndStyle ? Number(layoutByTypeAndStyle.attribute("height")) : 10,
       );
-    let propertyDefaults = s.getWindowFactory().getThemeManager().getPropertyDefaults(r);
-    this.constructModel(b, e, t, r, a, s, p, l, _);
+    let propertyDefaults = context.getWindowFactory().getThemeManager().getPropertyDefaults(style);
+    this.constructModel(id, name, type, style, paramFlags, context, resolvedRectangle, tags, dynamicStyle);
     this._instanceNumber = WindowController._instanceCounter++;
     this._propertyDefaults = propertyDefaults;
     this._lastParentRectangle = new FlashRectangle();
@@ -381,17 +394,17 @@ var WindowController = class WindowController extends WindowModel {
       this._y = this._initialRectangle.y;
       this._modelWidth = this._initialRectangle.width;
       this._modelHeight = this._initialRectangle.height;
-      s.getWindowParser().parseAndConstruct(layoutByTypeAndStyle, this, null);
+      context.getWindowParser().parseAndConstruct(layoutByTypeAndStyle, this, null);
       let param = this._param;
       this._param &= ~WindowParam.WINDOW_PARAM_REFLECT_RESIZE_TO_PARENT;
-      this.setRectangle(p.x, p.y, p.width, p.height);
+      this.setRectangle(resolvedRectangle.x, resolvedRectangle.y, resolvedRectangle.width, resolvedRectangle.height);
       this._param = param;
-      this._previousRectangle.x = p.x;
-      this._previousRectangle.y = p.y;
-      this._previousRectangle.width = p.width;
-      this._previousRectangle.height = p.height;
+      this._previousRectangle.x = resolvedRectangle.x;
+      this._previousRectangle.y = resolvedRectangle.y;
+      this._previousRectangle.width = resolvedRectangle.width;
+      this._previousRectangle.height = resolvedRectangle.height;
     }
-    let defaultsByTypeAndStyle = s.getWindowFactory().getDefaultsByTypeAndStyle(t, r);
+    let defaultsByTypeAndStyle = context.getWindowFactory().getDefaultsByTypeAndStyle(type, style);
     if (defaultsByTypeAndStyle) {
       this._blend = defaultsByTypeAndStyle.blend;
       this._mouseThreshold = defaultsByTypeAndStyle.threshold;
@@ -423,9 +436,9 @@ var WindowController = class WindowController extends WindowModel {
     }
   }
   clone() {
-    let e = this.constructor;
-    let t = new e();
-    t.constructWindow(
+    let windowClass = this.constructor;
+    let copy = new windowClass();
+    copy.constructWindow(
       this._name,
       this._type,
       this._style,
@@ -439,45 +452,45 @@ var WindowController = class WindowController extends WindowModel {
       this._id,
       this._dynamicStyle,
     );
-    t._mouseThreshold = this._mouseThreshold;
-    t._ignoreMouseEvents = this._ignoreMouseEvents;
-    t._pixelHitTestEnabled = this._pixelHitTestEnabled;
-    t._debug = this._debug;
-    t._lastParentRectangle = this._lastParentRectangle.clone();
-    t._hCenterRem2 = this._hCenterRem2;
-    t._x = this._x;
-    t._y = this._y;
-    t._modelWidth = this._modelWidth;
-    t._modelHeight = this._modelHeight;
-    t._initialRectangle = this._initialRectangle.clone();
-    t._previousRectangle = this._previousRectangle.clone();
-    t._minimizedRectangle = this._minimizedRectangle ? this._minimizedRectangle.clone() : null;
-    t._maximizedRectangle = this._maximizedRectangle ? this._maximizedRectangle.clone() : null;
-    t._rectLimits = this._rectLimits ? this._rectLimits.clone(t) : null;
-    t._context = this._context;
-    t._fillColor = this._fillColor;
-    t._alphaColor = this._alphaColor;
-    t.clipping = this._clipping;
-    t._visible = this._visible;
-    t._blend = this._blend;
-    if (t._graphics && !t.testParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT)) {
-      t._graphics.blend = this._blend;
+    copy._mouseThreshold = this._mouseThreshold;
+    copy._ignoreMouseEvents = this._ignoreMouseEvents;
+    copy._pixelHitTestEnabled = this._pixelHitTestEnabled;
+    copy._debug = this._debug;
+    copy._lastParentRectangle = this._lastParentRectangle.clone();
+    copy._hCenterRem2 = this._hCenterRem2;
+    copy._x = this._x;
+    copy._y = this._y;
+    copy._modelWidth = this._modelWidth;
+    copy._modelHeight = this._modelHeight;
+    copy._initialRectangle = this._initialRectangle.clone();
+    copy._previousRectangle = this._previousRectangle.clone();
+    copy._minimizedRectangle = this._minimizedRectangle ? this._minimizedRectangle.clone() : null;
+    copy._maximizedRectangle = this._maximizedRectangle ? this._maximizedRectangle.clone() : null;
+    copy._rectLimits = this._rectLimits ? this._rectLimits.clone(copy) : null;
+    copy._context = this._context;
+    copy._fillColor = this._fillColor;
+    copy._alphaColor = this._alphaColor;
+    copy.clipping = this._clipping;
+    copy._visible = this._visible;
+    copy._blend = this._blend;
+    if (copy._graphics && !copy.testParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT)) {
+      copy._graphics.blend = this._blend;
     }
-    t._param = this._param;
-    t._state = this._state;
-    t._name = this._name;
-    t._id = this._id;
-    t.caption = this._caption;
-    t.background = this._background;
-    this.cloneChildWindows(t);
-    return t;
+    copy._param = this._param;
+    copy._state = this._state;
+    copy._name = this._name;
+    copy._id = this._id;
+    copy.caption = this._caption;
+    copy.background = this._background;
+    this.cloneChildWindows(copy);
+    return copy;
   }
   cloneChildWindows(windowController) {
     let t;
     if (this._children)
-      for (let r of this._children)
-        if ((r.tags ?? []).indexOf(WindowController.TAG_EXCLUDE) == -1) {
-          windowController.addChild(r.clone());
+      for (let child of this._children)
+        if ((child.tags ?? []).indexOf(WindowController.TAG_EXCLUDE) == -1) {
+          windowController.addChild(child.clone());
         }
   }
   dispose() {
@@ -520,8 +533,8 @@ var WindowController = class WindowController extends WindowModel {
   toString() {
     return "[Window " + getQualifiedClassName(this) + " " + this._name + " " + this._instanceNumber + "]";
   }
-  invalidate(e = null) {
-    this._context.invalidate(this, e, WindowRedrawFlag.REDRAW);
+  invalidate(region = null) {
+    this._context.invalidate(this, region, WindowRedrawFlag.REDRAW);
   }
   resolve() {
     return 0;
@@ -532,9 +545,9 @@ var WindowController = class WindowController extends WindowModel {
       this.y = Math.round(this._parent.height / 2 - this._modelHeight / 2);
     }
   }
-  setRectangle(e, t, modelWidth, modelHeight) {
-    e = Math.trunc(e);
-    t = Math.trunc(t);
+  setRectangle(x, y, modelWidth, modelHeight) {
+    x = Math.trunc(x);
+    y = Math.trunc(y);
     modelWidth = Math.trunc(modelWidth);
     modelHeight = Math.trunc(modelHeight);
     if (this._rectLimits) {
@@ -543,169 +556,180 @@ var WindowController = class WindowController extends WindowModel {
       modelWidth = Math.max(this._rectLimits.minWidth, modelWidth);
       modelWidth = Math.min(this._rectLimits.maxWidth, modelWidth);
     }
-    let s = e != this._x;
-    let o = modelWidth != this._modelWidth;
-    let d = e != this._x || t != this._y;
-    let c = o || modelHeight != this._modelHeight;
-    let f;
-    let l = this._hCenterRem2;
-    let b = false;
-    let _ = e;
-    if (c && !d) {
-      f = this._param & WindowParam.WINDOW_PARAM_ON_RESIZE_ALIGN_HORIZONTAL_MASK;
-      if (o)
-        if (f == WindowParam.WINDOW_PARAM_ON_RESIZE_ALIGN_CENTER) {
-          let u = l - (modelWidth - this._modelWidth);
-          let p = Math.trunc(u / 2);
-          e += p;
-          l = u - p * 2;
-          b = true;
-          _ = e;
-          d = e != this._x || t != this._y;
-        } else if (f == WindowParam.WINDOW_PARAM_ON_RESIZE_ALIGN_RIGHT) {
-          e -= modelWidth - this._modelWidth;
-          d = true;
+    let xChanged = x != this._x;
+    let widthChanged = modelWidth != this._modelWidth;
+    let moved = x != this._x || y != this._y;
+    let resized = widthChanged || modelHeight != this._modelHeight;
+    let alignMask;
+    let hCenterRem = this._hCenterRem2;
+    let recentered = false;
+    let centeredX = x;
+    if (resized && !moved) {
+      alignMask = this._param & WindowParam.WINDOW_PARAM_ON_RESIZE_ALIGN_HORIZONTAL_MASK;
+      if (widthChanged)
+        if (alignMask == WindowParam.WINDOW_PARAM_ON_RESIZE_ALIGN_CENTER) {
+          let u = hCenterRem - (modelWidth - this._modelWidth);
+          let centerShift = Math.trunc(u / 2);
+          x += centerShift;
+          hCenterRem = u - centerShift * 2;
+          recentered = true;
+          centeredX = x;
+          moved = x != this._x || y != this._y;
+        } else if (alignMask == WindowParam.WINDOW_PARAM_ON_RESIZE_ALIGN_RIGHT) {
+          x -= modelWidth - this._modelWidth;
+          moved = true;
         }
-      f = this._param & WindowParam.WINDOW_PARAM_ON_RESIZE_ALIGN_VERTICAL_MASK;
-      if (f == WindowParam.WINDOW_PARAM_ON_RESIZE_ALIGN_MIDDLE) {
-        t -= (modelHeight - this._modelHeight) / 2;
-        d = true;
+      alignMask = this._param & WindowParam.WINDOW_PARAM_ON_RESIZE_ALIGN_VERTICAL_MASK;
+      if (alignMask == WindowParam.WINDOW_PARAM_ON_RESIZE_ALIGN_MIDDLE) {
+        y -= (modelHeight - this._modelHeight) / 2;
+        moved = true;
       } else {
-        if (f == WindowParam.WINDOW_PARAM_ON_RESIZE_ALIGN_BOTTOM) {
-          t -= modelHeight - this._modelHeight;
-          d = true;
+        if (alignMask == WindowParam.WINDOW_PARAM_ON_RESIZE_ALIGN_BOTTOM) {
+          y -= modelHeight - this._modelHeight;
+          moved = true;
         }
       }
     }
-    e = Math.trunc(e);
-    t = Math.trunc(t);
+    x = Math.trunc(x);
+    y = Math.trunc(y);
     if (
       this.testParamFlag(WindowParam.WINDOW_PARAM_BOUND_TO_PARENT_RECT) &&
       this._parent != null &&
       this._parent.name != contextSubstituteParentName
     ) {
-      e = e < 0 ? 0 : e;
-      t = t < 0 ? 0 : t;
-      if (d) {
-        e -= e + modelWidth > this._parent.width ? e + modelWidth - this._parent.width : 0;
-        t -= t + modelHeight > this._parent.height ? t + modelHeight - this._parent.height : 0;
-        d = e != this._x || t != this._y;
+      x = x < 0 ? 0 : x;
+      y = y < 0 ? 0 : y;
+      if (moved) {
+        x -= x + modelWidth > this._parent.width ? x + modelWidth - this._parent.width : 0;
+        y -= y + modelHeight > this._parent.height ? y + modelHeight - this._parent.height : 0;
+        moved = x != this._x || y != this._y;
       } else {
-        modelWidth -= e + modelWidth > this._parent.width ? e + modelWidth - this._parent.width : 0;
-        modelHeight -= t + modelHeight > this._parent.height ? t + modelHeight - this._parent.height : 0;
-        c = modelWidth != this._modelWidth || modelHeight != this._modelHeight;
+        modelWidth -= x + modelWidth > this._parent.width ? x + modelWidth - this._parent.width : 0;
+        modelHeight -= y + modelHeight > this._parent.height ? y + modelHeight - this._parent.height : 0;
+        resized = modelWidth != this._modelWidth || modelHeight != this._modelHeight;
       }
     }
-    if (d || c) {
+    if (moved || resized) {
       let u;
-      if (d) {
+      if (moved) {
         u = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_RELOCATE, this, null, true);
         this.update(this, u);
         if (u.isWindowOperationPrevented()) {
-          d = false;
+          moved = false;
         }
         u.recycle();
       }
-      if (c) {
+      if (resized) {
         u = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_RESIZE, this, null, true);
         this.update(this, u);
         if (u.isWindowOperationPrevented()) {
-          c = false;
+          resized = false;
         }
         u.recycle();
       }
-      if (s && (d || c)) {
+      if (xChanged && (moved || resized)) {
         this._hCenterRem2 = 0;
       } else {
-        if (o && c) {
-          this._hCenterRem2 = b && (!d || e == _) ? l : 0;
+        if (widthChanged && resized) {
+          this._hCenterRem2 = recentered && (!moved || x == centeredX) ? hCenterRem : 0;
         }
       }
-      if (d) {
+      if (moved) {
         this._previousRectangle.x = this._x;
         this._previousRectangle.y = this._y;
         this._previousRectangle.width = this._modelWidth;
         this._previousRectangle.height = this._modelHeight;
-        this._x = e;
-        this._y = t;
+        this._x = x;
+        this._y = y;
       }
-      if (c) {
+      if (resized) {
         this._previousRectangle.width = this._modelWidth;
         this._previousRectangle.height = this._modelHeight;
         this._modelWidth = modelWidth;
         this._modelHeight = modelHeight;
       }
-      if (d) {
+      if (moved) {
         u = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_RELOCATED, this, null);
         this.update(this, u);
         u.recycle();
       }
-      if (c) {
+      if (resized) {
         u = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_RESIZED, this, null);
         this.update(this, u);
         u.recycle();
       }
     }
   }
-  getRegionProperties(e = null, t = null, r = null, a = null) {
-    if (e != null) {
-      e.x = this._x;
-      e.y = this._y;
-      e.width = this._modelWidth;
-      e.height = this._modelHeight;
+  getRegionProperties(
+    rectangle = null,
+    previousRectangle = null,
+    minimizedRectangle = null,
+    maximizedRectangle = null,
+  ) {
+    if (rectangle != null) {
+      rectangle.x = this._x;
+      rectangle.y = this._y;
+      rectangle.width = this._modelWidth;
+      rectangle.height = this._modelHeight;
     }
-    if (t != null) {
-      t.x = this._previousRectangle.x;
-      t.y = this._previousRectangle.y;
-      t.width = this._previousRectangle.width;
-      t.height = this._previousRectangle.height;
+    if (previousRectangle != null) {
+      previousRectangle.x = this._previousRectangle.x;
+      previousRectangle.y = this._previousRectangle.y;
+      previousRectangle.width = this._previousRectangle.width;
+      previousRectangle.height = this._previousRectangle.height;
     }
-    if (r != null && this._minimizedRectangle != null) {
-      r.x = this._minimizedRectangle.x;
-      r.y = this._minimizedRectangle.y;
-      r.width = this._minimizedRectangle.width;
-      r.height = this._minimizedRectangle.height;
+    if (minimizedRectangle != null && this._minimizedRectangle != null) {
+      minimizedRectangle.x = this._minimizedRectangle.x;
+      minimizedRectangle.y = this._minimizedRectangle.y;
+      minimizedRectangle.width = this._minimizedRectangle.width;
+      minimizedRectangle.height = this._minimizedRectangle.height;
     }
-    if (a != null && this._maximizedRectangle != null) {
-      a.x = this._maximizedRectangle.x;
-      a.y = this._maximizedRectangle.y;
-      a.width = this._maximizedRectangle.width;
-      a.height = this._maximizedRectangle.height;
+    if (maximizedRectangle != null && this._maximizedRectangle != null) {
+      maximizedRectangle.x = this._maximizedRectangle.x;
+      maximizedRectangle.y = this._maximizedRectangle.y;
+      maximizedRectangle.width = this._maximizedRectangle.width;
+      maximizedRectangle.height = this._maximizedRectangle.height;
     }
   }
-  setRegionProperties(e = null, t = null, r = null) {
-    if (r != null) {
-      if (r.width < 0 || r.height < 0) throw new Error("Invalid rectangle; maximized size can't be less than zero!");
+  setRegionProperties(rectangle = null, minimizedRectangle = null, maximizedRectangle = null) {
+    if (maximizedRectangle != null) {
+      if (maximizedRectangle.width < 0 || maximizedRectangle.height < 0)
+        throw new Error("Invalid rectangle; maximized size can't be less than zero!");
       if (this._maximizedRectangle == null) {
         this._maximizedRectangle = new FlashRectangle();
       }
-      this._maximizedRectangle.x = r.x;
-      this._maximizedRectangle.y = r.y;
-      this._maximizedRectangle.width = r.width;
-      this._maximizedRectangle.height = r.height;
+      this._maximizedRectangle.x = maximizedRectangle.x;
+      this._maximizedRectangle.y = maximizedRectangle.y;
+      this._maximizedRectangle.width = maximizedRectangle.width;
+      this._maximizedRectangle.height = maximizedRectangle.height;
     }
-    if (t != null) {
-      if (t.width < 0 || t.height < 0) throw new Error("Invalid rectangle; minimized size can't be less than zero!");
+    if (minimizedRectangle != null) {
+      if (minimizedRectangle.width < 0 || minimizedRectangle.height < 0)
+        throw new Error("Invalid rectangle; minimized size can't be less than zero!");
       if (this._minimizedRectangle == null) {
         this._minimizedRectangle = new FlashRectangle();
       }
-      this._minimizedRectangle.x = t.x;
-      this._minimizedRectangle.y = t.y;
-      this._minimizedRectangle.width = t.width;
-      this._minimizedRectangle.height = t.height;
+      this._minimizedRectangle.x = minimizedRectangle.x;
+      this._minimizedRectangle.y = minimizedRectangle.y;
+      this._minimizedRectangle.width = minimizedRectangle.width;
+      this._minimizedRectangle.height = minimizedRectangle.height;
     }
-    if (r != null && t != null && (r.width < t.width || r.height < t.height))
+    if (
+      maximizedRectangle != null &&
+      minimizedRectangle != null &&
+      (maximizedRectangle.width < minimizedRectangle.width || maximizedRectangle.height < minimizedRectangle.height)
+    )
       throw (
-        (r.width = t.width),
-        (r.height = t.height),
+        (maximizedRectangle.width = minimizedRectangle.width),
+        (maximizedRectangle.height = minimizedRectangle.height),
         new Error("Maximized rectangle can't be smaller than minimized rectangle!")
       );
-    if (e != null) {
-      this.setRectangle(e.x, e.y, e.width, e.height);
+    if (rectangle != null) {
+      this.setRectangle(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
     }
   }
-  buildFromXML(e, map = null) {
-    return this._context.getWindowParser().parseAndConstruct(e, this, map) != null;
+  buildFromXML(xml, map = null) {
+    return this._context.getWindowParser().parseAndConstruct(xml, this, map) != null;
   }
   fetchDrawBuffer() {
     return this.testParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT)
@@ -714,25 +738,25 @@ var WindowController = class WindowController extends WindowModel {
         : null
       : this.getGraphicContext(true).fetchDrawBuffer();
   }
-  getDrawRegion(e) {
+  getDrawRegion(region) {
     if (this.testParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT)) {
       if (this._parent != null) {
-        this._parent.getDrawRegion(e);
-        e.x += this._x;
-        e.y += this._y;
-        e.width = this._modelWidth;
-        e.height = this._modelHeight;
+        this._parent.getDrawRegion(region);
+        region.x += this._x;
+        region.y += this._y;
+        region.width = this._modelWidth;
+        region.height = this._modelHeight;
       } else {
-        e.x = 0;
-        e.y = 0;
-        e.width = 0;
-        e.height = 0;
+        region.x = 0;
+        region.y = 0;
+        region.width = 0;
+        region.height = 0;
       }
     } else {
-      e.x = 0;
-      e.y = 0;
-      e.width = this._modelWidth;
-      e.height = this._modelHeight;
+      region.x = 0;
+      region.y = 0;
+      region.width = this._modelWidth;
+      region.height = this._modelHeight;
     }
   }
   update(windowController, windowEvent) {
@@ -748,8 +772,8 @@ var WindowController = class WindowController extends WindowModel {
       )
         return true;
     }
-    let r;
-    let a;
+    let ancestor;
+    let mouseListenerService;
     if (windowEvent instanceof WindowMouseEvent)
       switch (windowEvent.type) {
         case WindowMouseEvent.DOWN:
@@ -758,28 +782,28 @@ var WindowController = class WindowController extends WindowModel {
           }
           if (this.disposed) return true;
           this.setStateFlag(WindowState.WINDOW_STATE_PRESSED, true);
-          a = this._context.getWindowServices().getMouseListenerService();
-          a.begin(this);
-          a.eventTypes.push(WindowMouseEvent.UP);
-          a.areaLimit = MouseListenerType.AREA_LIMIT_OUTSIDE;
+          mouseListenerService = this._context.getWindowServices().getMouseListenerService();
+          mouseListenerService.begin(this);
+          mouseListenerService.eventTypes.push(WindowMouseEvent.UP);
+          mouseListenerService.areaLimit = MouseListenerType.AREA_LIMIT_OUTSIDE;
           if (this.testParamFlag(WindowParam.WINDOW_PARAM_MOUSE_DRAGGING_TRIGGER))
-            for (r = this; r != null;) {
-              if (r.testParamFlag(WindowParam.WINDOW_PARAM_MOUSE_DRAGGING_TARGET)) {
-                this._context.getWindowServices().getMouseDraggingService().begin(r);
+            for (ancestor = this; ancestor != null;) {
+              if (ancestor.testParamFlag(WindowParam.WINDOW_PARAM_MOUSE_DRAGGING_TARGET)) {
+                this._context.getWindowServices().getMouseDraggingService().begin(ancestor);
                 break;
               }
-              r = r.parent;
+              ancestor = ancestor.parent;
             }
           if ((this._param & WindowParam.WINDOW_PARAM_MOUSE_SCALING_TRIGGER_MASK) > 0)
-            for (r = this; r != null;) {
-              if (r.testParamFlag(WindowParam.WINDOW_PARAM_MOUSE_SCALING_TARGET)) {
+            for (ancestor = this; ancestor != null;) {
+              if (ancestor.testParamFlag(WindowParam.WINDOW_PARAM_MOUSE_SCALING_TARGET)) {
                 this._context
                   .getWindowServices()
                   .getMouseScalingService()
-                  .begin(r, this._param & WindowParam.WINDOW_PARAM_MOUSE_SCALING_TRIGGER_MASK);
+                  .begin(ancestor, this._param & WindowParam.WINDOW_PARAM_MOUSE_SCALING_TRIGGER_MASK);
                 break;
               }
-              r = r.parent;
+              ancestor = ancestor.parent;
             }
           break;
         case WindowMouseEvent.UP:
@@ -812,7 +836,7 @@ var WindowController = class WindowController extends WindowModel {
           return false;
       }
     else if (windowEvent instanceof WindowEvent) {
-      let s;
+      let derivedEvent;
       switch (windowEvent.type) {
         case WindowEvent.WINDOW_EVENT_RESIZED:
           if (
@@ -829,9 +853,9 @@ var WindowController = class WindowController extends WindowModel {
                 : this._previousRectangle.bottom),
             WindowController.RECT.offset(-this._x, -this._y),
             this._context.invalidate(this, WindowController.RECT, WindowRedrawFlag.RESIZE),
-            (s = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_PARENT_RESIZED, this, null)),
-            this.notifyChildren(s),
-            s.recycle(),
+            (derivedEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_PARENT_RESIZED, this, null)),
+            this.notifyChildren(derivedEvent),
+            derivedEvent.recycle(),
             this.testParamFlag(
               WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_CENTER,
               WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MASK,
@@ -855,9 +879,9 @@ var WindowController = class WindowController extends WindowModel {
               this._parent.height += this._modelHeight - this._previousRectangle.height;
             }
             this._param = param;
-            s = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_CHILD_RESIZED, this._parent, this);
-            this._parent.update(this, s);
-            s.recycle();
+            derivedEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_CHILD_RESIZED, this._parent, this);
+            this._parent.update(this, derivedEvent);
+            derivedEvent.recycle();
           }
           break;
         case WindowEvent.WINDOW_EVENT_RELOCATED:
@@ -874,25 +898,25 @@ var WindowController = class WindowController extends WindowModel {
                 : this._previousRectangle.bottom;
             WindowController.RECT.offset(-this._x, -this._y);
             this._context.invalidate(this, WindowController.RECT, WindowRedrawFlag.RELOCATE);
-            s = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_PARENT_RELOCATED, this, null);
-            this.notifyChildren(s);
-            s.recycle();
+            derivedEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_PARENT_RELOCATED, this, null);
+            this.notifyChildren(derivedEvent);
+            derivedEvent.recycle();
             if (this._parent != null) {
-              s = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_CHILD_RELOCATED, this._parent, this);
-              this._parent.update(this, s);
-              s.recycle();
+              derivedEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_CHILD_RELOCATED, this._parent, this);
+              this._parent.update(this, derivedEvent);
+              derivedEvent.recycle();
             }
           }
           break;
         case WindowEvent.WINDOW_EVENT_ACTIVATED:
           if (windowController == this) {
-            s = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_PARENT_ACTIVATED, this, null);
-            this.notifyChildren(s);
-            s.recycle();
+            derivedEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_PARENT_ACTIVATED, this, null);
+            this.notifyChildren(derivedEvent);
+            derivedEvent.recycle();
             if (this._parent != null) {
-              s = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_CHILD_ACTIVATED, this._parent, this);
-              this._parent.update(this, s);
-              s.recycle();
+              derivedEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_CHILD_ACTIVATED, this._parent, this);
+              this._parent.update(this, derivedEvent);
+              derivedEvent.recycle();
             }
           }
           break;
@@ -971,9 +995,9 @@ var WindowController = class WindowController extends WindowModel {
           break;
         case WindowEvent.WINDOW_EVENT_CHILD_VISIBILITY:
           if (windowController == this && this._parent != null) {
-            s = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_CHILD_VISIBILITY, this._parent, this);
-            this._parent.update(this, s);
-            s.recycle();
+            derivedEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_CHILD_VISIBILITY, this._parent, this);
+            this._parent.update(this, derivedEvent);
+            derivedEvent.recycle();
           }
           break;
       }
@@ -985,64 +1009,65 @@ var WindowController = class WindowController extends WindowModel {
       !this.testParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT) &&
       (this._context.invalidate(this, null, WindowRedrawFlag.REDRAW), this._children)
     )
-      for (let e of this._children) this.toWindowController(e)?.invalidateOwnGraphicContextDescendants();
+      for (let child of this._children) this.toWindowController(child)?.invalidateOwnGraphicContextDescendants();
   }
   renderDynamicStyle() {
     if (this._dynamicStyle == "") return;
     if (!this._cachedDynamicStyle || this._cachedDynamicStyle.name != this._dynamicStyle) {
       this._cachedDynamicStyle = DynamicStyleManager.getStyle(this._dynamicStyle);
     }
-    let e;
+    let windowState;
     if (this.getStateFlag(WindowState.WINDOW_STATE_DISABLED)) {
-      e = WindowState.WINDOW_STATE_DISABLED;
+      windowState = WindowState.WINDOW_STATE_DISABLED;
     } else {
       if (this.getStateFlag(WindowState.WINDOW_STATE_PRESSED)) {
-        e = WindowState.WINDOW_STATE_PRESSED;
+        windowState = WindowState.WINDOW_STATE_PRESSED;
       } else {
         if (this.getStateFlag(WindowState.WINDOW_STATE_HOVERING)) {
-          e = WindowState.WINDOW_STATE_HOVERING;
+          windowState = WindowState.WINDOW_STATE_HOVERING;
         } else {
-          e = WindowState.WINDOW_STATE_DEFAULT;
+          windowState = WindowState.WINDOW_STATE_DEFAULT;
         }
       }
     }
-    this.applyDynamicStyleByState(this, this._cachedDynamicStyle, e);
+    this.applyDynamicStyleByState(this, this._cachedDynamicStyle, windowState);
     if (this._children) {
-      this.recursivelyUpdateChildrensDynamicStyles(this._children, e);
+      this.recursivelyUpdateChildrensDynamicStyles(this._children, windowState);
     }
   }
-  applyDynamicStyleByState(windowController, dynamicStyle, r) {
-    let styleByWindowState = dynamicStyle.getStyleByWindowState(r);
+  applyDynamicStyleByState(windowController, dynamicStyle, windowState) {
+    let styleByWindowState = dynamicStyle.getStyleByWindowState(windowState);
     windowController.offsetX = styleByWindowState.offsetX ?? 0;
     windowController.offsetY = styleByWindowState.offsetY ?? 0;
     if (windowController.hasGraphicsContext()) {
-      windowController._graphics.getDisplayObject().transform.colorTransform = dynamicStyle.getColorTransform(r);
+      windowController._graphics.getDisplayObject().transform.colorTransform =
+        dynamicStyle.getColorTransform(windowState);
     } else {
-      windowController._dynamicStyleColor = dynamicStyle.getColorTransform(r);
+      windowController._dynamicStyleColor = dynamicStyle.getColorTransform(windowState);
       windowController.invalidate();
     }
     if (styleByWindowState.etchingPoint) {
-      let s = [
+      let etching = [
         styleByWindowState.etchingColor ?? 0,
         styleByWindowState.etchingPoint[0],
         styleByWindowState.etchingPoint[1],
       ];
-      windowController.etching = s;
+      windowController.etching = etching;
       windowController.invalidate();
     } else {
       windowController.etching = [0, 0, 1];
       windowController.invalidate();
     }
   }
-  recursivelyUpdateChildrensDynamicStyles(e, t) {
-    for (let r of e) {
-      let a = r;
-      let childStyle = this._cachedDynamicStyle.getChildStyle(a);
+  recursivelyUpdateChildrensDynamicStyles(children, windowState) {
+    for (let child of children) {
+      let childWindow = child;
+      let childStyle = this._cachedDynamicStyle.getChildStyle(childWindow);
       if (childStyle) {
-        this.applyDynamicStyleByState(a, childStyle, t);
+        this.applyDynamicStyleByState(childWindow, childStyle, windowState);
       }
-      if (a._children) {
-        this.recursivelyUpdateChildrensDynamicStyles(a._children, t);
+      if (childWindow._children) {
+        this.recursivelyUpdateChildrensDynamicStyles(childWindow._children, windowState);
       }
     }
   }
@@ -1055,80 +1080,85 @@ var WindowController = class WindowController extends WindowModel {
       }
     }
   }
-  nullEventProc(...e) {}
+  nullEventProc(...args) {}
   notifyChildren(windowEvent) {
-    if (this._children) for (let t of this._children) t.update(this, windowEvent);
+    if (this._children) for (let child of this._children) child.update(this, windowEvent);
   }
-  convertPointFromGlobalToLocalSpace(e) {
-    let t = e.x;
-    let r = e.y;
+  convertPointFromGlobalToLocalSpace(point) {
+    let originalX = point.x;
+    let originalY = point.y;
     if (this._parent == null) {
-      e.x = this._x;
-      e.y = this._y;
+      point.x = this._x;
+      point.y = this._y;
     } else {
-      this._parent.getGlobalPosition(e);
-      e.x += this._x;
-      e.y += this._y;
+      this._parent.getGlobalPosition(point);
+      point.x += this._x;
+      point.y += this._y;
     }
-    e.x = t - e.x;
-    e.y = r - e.y;
+    point.x = originalX - point.x;
+    point.y = originalY - point.y;
   }
-  convertPointFromLocalToGlobalSpace(e) {
-    let t = e.x;
-    let r = e.y;
+  convertPointFromLocalToGlobalSpace(point) {
+    let originalX = point.x;
+    let originalY = point.y;
     if (this._parent == null) {
-      e.x = this._x;
-      e.y = this._y;
+      point.x = this._x;
+      point.y = this._y;
     } else {
-      this._parent.getGlobalPosition(e);
-      e.x += this._x;
-      e.y += this._y;
+      this._parent.getGlobalPosition(point);
+      point.x += this._x;
+      point.y += this._y;
     }
-    e.x += t;
-    e.y += r;
+    point.x += originalX;
+    point.y += originalY;
   }
-  getRelativeMousePosition(e) {
-    this.getGlobalPosition(e);
-    e.x = this._context.getDesktopWindow().mouseX - e.x;
-    e.y = this._context.getDesktopWindow().mouseY - e.y;
+  getRelativeMousePosition(point) {
+    this.getGlobalPosition(point);
+    point.x = this._context.getDesktopWindow().mouseX - point.x;
+    point.y = this._context.getDesktopWindow().mouseY - point.y;
   }
-  getAbsoluteMousePosition(e) {
-    e.x = this._context.getDesktopWindow().mouseX;
-    e.y = this._context.getDesktopWindow().mouseY;
+  getAbsoluteMousePosition(point) {
+    point.x = this._context.getDesktopWindow().mouseX;
+    point.y = this._context.getDesktopWindow().mouseY;
   }
-  getLocalPosition(e) {
-    e.x = this._x;
-    e.y = this._y;
+  getLocalPosition(point) {
+    point.x = this._x;
+    point.y = this._y;
   }
-  getLocalRectangle(e) {
-    e.x = this._x;
-    e.y = this._y;
-    e.width = this._modelWidth;
-    e.height = this._modelHeight;
+  getLocalRectangle(rectangle) {
+    rectangle.x = this._x;
+    rectangle.y = this._y;
+    rectangle.width = this._modelWidth;
+    rectangle.height = this._modelHeight;
   }
-  hitTestLocalPoint(e) {
-    return e.x >= this._x && e.x < this._x + this._modelWidth && e.y >= this._y && e.y < this._y + this._modelHeight;
+  hitTestLocalPoint(point) {
+    return (
+      point.x >= this._x &&
+      point.x < this._x + this._modelWidth &&
+      point.y >= this._y &&
+      point.y < this._y + this._modelHeight
+    );
   }
-  hitTestLocalRectangle(e) {
-    return this.rectangle.intersects(e);
+  hitTestLocalRectangle(rectangle) {
+    return this.rectangle.intersects(rectangle);
   }
-  validateLocalPointIntersection(e, bitmapData) {
-    return this.testLocalPointHitAgainstAlpha(e, bitmapData, this._mouseThreshold);
+  validateLocalPointIntersection(point, bitmapData) {
+    return this.testLocalPointHitAgainstAlpha(point, bitmapData, this._mouseThreshold);
   }
   get ignoreMouseEvents() {
     return this._ignoreMouseEvents;
   }
-  getGlobalPosition(e) {
+  getGlobalPosition(point) {
     if (this._parent != null) {
-      this._parent.getGlobalPosition(e);
-      e.x += this._x;
-      e.y += this._y;
+      this._parent.getGlobalPosition(point);
+      point.x += this._x;
+      point.y += this._y;
     } else {
-      e.x = this._x;
-      e.y = this._y;
+      point.x = this._x;
+      point.y = this._y;
     }
   }
-  setGlobalPosition(e) {
+  setGlobalPosition(point) {
     let flashPoint = new FlashPoint();
     if (this._parent != null) {
       this._parent.getGlobalPosition(flashPoint);
@@ -1138,22 +1168,22 @@ var WindowController = class WindowController extends WindowModel {
       flashPoint.x = this._x;
       flashPoint.y = this._y;
     }
-    this.x += e.x - flashPoint.x;
-    this.y += e.y - flashPoint.y;
+    this.x += point.x - flashPoint.x;
+    this.y += point.y - flashPoint.y;
   }
-  getGlobalRectangle(e) {
+  getGlobalRectangle(rectangle) {
     if (this._parent != null) {
-      this._parent.getGlobalRectangle(e);
-      e.x += this._x;
-      e.y += this._y;
+      this._parent.getGlobalRectangle(rectangle);
+      rectangle.x += this._x;
+      rectangle.y += this._y;
     } else {
-      e.x = this._x;
-      e.y = this._y;
+      rectangle.x = this._x;
+      rectangle.y = this._y;
     }
-    e.width = this._modelWidth;
-    e.height = this._modelHeight;
+    rectangle.width = this._modelWidth;
+    rectangle.height = this._modelHeight;
   }
-  setGlobalRectangle(e) {
+  setGlobalRectangle(rectangle) {
     let flashPoint = new FlashPoint();
     if (this._parent != null) {
       this._parent.getGlobalPosition(flashPoint);
@@ -1163,83 +1193,88 @@ var WindowController = class WindowController extends WindowModel {
       flashPoint.x = this._x;
       flashPoint.y = this._y;
     }
-    this.setRectangle(this.x + (e.x - flashPoint.x), this.y + (e.y - flashPoint.y), e.width, e.height);
+    this.setRectangle(
+      this.x + (rectangle.x - flashPoint.x),
+      this.y + (rectangle.y - flashPoint.y),
+      rectangle.width,
+      rectangle.height,
+    );
   }
-  hitTestGlobalPoint(e) {
+  hitTestGlobalPoint(point) {
     let flashRectangle = new FlashRectangle();
     this.getGlobalRectangle(flashRectangle);
-    return flashRectangle.containsPoint(e);
+    return flashRectangle.containsPoint(point);
   }
-  hitTestGlobalRectangle(e) {
+  hitTestGlobalRectangle(rectangle) {
     let flashRectangle = new FlashRectangle();
     this.getGlobalRectangle(flashRectangle);
-    return flashRectangle.intersects(e);
+    return flashRectangle.intersects(rectangle);
   }
-  validateGlobalPointIntersection(e, bitmapData) {
+  validateGlobalPointIntersection(point, bitmapData) {
     let flashPoint = new FlashPoint();
     this.getGlobalPosition(flashPoint);
-    flashPoint.x = e.x - flashPoint.x;
-    flashPoint.y = e.y - flashPoint.y;
+    flashPoint.x = point.x - flashPoint.x;
+    flashPoint.y = point.y - flashPoint.y;
     return this.testLocalPointHitAgainstAlpha(flashPoint, bitmapData, this._mouseThreshold);
   }
-  getMouseRegion(e) {
-    this.getGlobalRectangle(e);
-    if (e.width < 0) {
-      e.width = 0;
+  getMouseRegion(region) {
+    this.getGlobalRectangle(region);
+    if (region.width < 0) {
+      region.width = 0;
     }
-    if (e.height < 0) {
-      e.height = 0;
+    if (region.height < 0) {
+      region.height = 0;
     }
     if (this.testParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT)) {
       let flashRectangle = new FlashRectangle();
       this._parent?.getMouseRegion(flashRectangle);
-      if (e.left < flashRectangle.left) {
-        e.left = flashRectangle.left;
+      if (region.left < flashRectangle.left) {
+        region.left = flashRectangle.left;
       }
-      if (e.top < flashRectangle.top) {
-        e.top = flashRectangle.top;
+      if (region.top < flashRectangle.top) {
+        region.top = flashRectangle.top;
       }
-      if (e.right > flashRectangle.right) {
-        e.right = flashRectangle.right;
+      if (region.right > flashRectangle.right) {
+        region.right = flashRectangle.right;
       }
-      if (e.bottom > flashRectangle.bottom) {
-        e.bottom = flashRectangle.bottom;
+      if (region.bottom > flashRectangle.bottom) {
+        region.bottom = flashRectangle.bottom;
       }
     }
   }
-  static calculateMouseRegion(windowController, t) {
+  static calculateMouseRegion(windowController, region) {
     let flashRectangle = new FlashRectangle();
     windowController.getGlobalRectangle(flashRectangle);
     let numChildren = windowController.numChildren;
-    let s = flashRectangle.x;
-    let o = flashRectangle.y;
-    t.left = s < t.left ? s : t.left;
-    t.top = o < t.top ? o : t.top;
-    t.right = flashRectangle.right > t.right ? flashRectangle.right : t.right;
-    t.bottom = flashRectangle.bottom > t.bottom ? flashRectangle.bottom : t.bottom;
-    for (let i = 0; i < numChildren; i++) WindowController.calculateMouseRegion(windowController.getChildAt(i), t);
+    let left = flashRectangle.x;
+    let top = flashRectangle.y;
+    region.left = left < region.left ? left : region.left;
+    region.top = top < region.top ? top : region.top;
+    region.right = flashRectangle.right > region.right ? flashRectangle.right : region.right;
+    region.bottom = flashRectangle.bottom > region.bottom ? flashRectangle.bottom : region.bottom;
+    for (let i = 0; i < numChildren; i++) WindowController.calculateMouseRegion(windowController.getChildAt(i), region);
   }
   static _POINT_ZERO = new FlashPoint();
-  testLocalPointHitAgainstAlpha(e, bitmapData, r) {
-    let a = false;
-    let s;
+  testLocalPointHitAgainstAlpha(point, bitmapData, threshold) {
+    let hit = false;
+    let drawBuffer;
     if (this._modelWidth < 1 || this._modelHeight < 1) return false;
     if (this._pixelHitTestEnabled && this._mouseThreshold > 0) {
       if (this.testParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT)) {
-        a = bitmapData != null ? bitmapData.hitTest(WindowController._POINT_ZERO, r, e) : false;
+        hit = bitmapData != null ? bitmapData.hitTest(WindowController._POINT_ZERO, threshold, point) : false;
       } else {
-        if (e.x <= this._modelWidth && e.y <= this._modelHeight) {
-          s = this.getGraphicContext(true).fetchDrawBuffer();
-          if (s != null) {
-            a = s.hitTest(WindowController._POINT_ZERO, r, e);
+        if (point.x <= this._modelWidth && point.y <= this._modelHeight) {
+          drawBuffer = this.getGraphicContext(true).fetchDrawBuffer();
+          if (drawBuffer != null) {
+            hit = drawBuffer.hitTest(WindowController._POINT_ZERO, threshold, point);
           }
         }
       }
-    } else return this.isInWindowBounds(e);
-    return a;
+    } else return this.isInWindowBounds(point);
+    return hit;
   }
-  isInWindowBounds(e) {
-    return e.x >= 0 && e.x < this._modelWidth && e.y >= 0 && e.y < this._modelHeight;
+  isInWindowBounds(point) {
+    return point.x >= 0 && point.x < this._modelWidth && point.y >= 0 && point.y < this._modelHeight;
   }
   isCapableOfUsingSharedGraphicContext() {
     return true;
@@ -1250,197 +1285,197 @@ var WindowController = class WindowController extends WindowModel {
   resolveHorizontalScale() {
     return this._modelWidth / this._initialRectangle.width;
   }
-  offset(e, t) {
-    this.setRectangle(this._x + e, this._y + t, this._modelWidth, this._modelHeight);
+  offset(deltaX, deltaY) {
+    this.setRectangle(this._x + deltaX, this._y + deltaY, this._modelWidth, this._modelHeight);
   }
-  scale(e, t) {
-    this.setRectangle(this._x, this._y, this._modelWidth + e, this._modelHeight + t);
+  scale(deltaWidth, deltaHeight) {
+    this.setRectangle(this._x, this._y, this._modelWidth + deltaWidth, this._modelHeight + deltaHeight);
   }
   static expandToAccommodateChild(windowController, windowModel) {
-    let r = 0;
-    let a = 0;
-    let s = windowController.width;
-    let o = windowController.height;
-    let d = false;
+    let offsetX = 0;
+    let offsetY = 0;
+    let newWidth = windowController.width;
+    let newHeight = windowController.height;
+    let changed = false;
     if (windowModel.x < 0) {
-      r = windowModel.x;
-      s -= r;
+      offsetX = windowModel.x;
+      newWidth -= offsetX;
       windowModel.x = 0;
-      d = true;
+      changed = true;
     }
-    if (windowModel.right > s) {
-      s = windowModel.x + windowModel.width;
-      d = true;
+    if (windowModel.right > newWidth) {
+      newWidth = windowModel.x + windowModel.width;
+      changed = true;
     }
     if (windowModel.y < 0) {
-      a = windowModel.y;
-      o -= a;
+      offsetY = windowModel.y;
+      newHeight -= offsetY;
       windowModel.y = 0;
-      d = true;
+      changed = true;
     }
-    if (windowModel.bottom > o) {
-      o = windowModel.y + windowModel.height;
-      d = true;
+    if (windowModel.bottom > newHeight) {
+      newHeight = windowModel.y + windowModel.height;
+      changed = true;
     }
-    if (d) {
-      let c =
+    if (changed) {
+      let accommodateFlags =
         windowController.param &
         (WindowParam.WINDOW_PARAM_EXPAND_TO_ACCOMMODATE_CHILDREN |
           WindowParam.WINDOW_PARAM_RESIZE_TO_ACCOMMODATE_CHILDREN);
-      if (c) {
-        windowController.setParamFlag(c, false);
+      if (accommodateFlags) {
+        windowController.setParamFlag(accommodateFlags, false);
       }
-      windowController.setRectangle(windowController.x + r, windowController.y + a, s, o);
-      if (a != 0 || r != 0) {
-        let f;
+      windowController.setRectangle(windowController.x + offsetX, windowController.y + offsetY, newWidth, newHeight);
+      if (offsetY != 0 || offsetX != 0) {
+        let index;
         let numChildren = windowController.numChildren;
-        for (f = 0; f < numChildren; f++) windowController.getChildAt(f)?.offset(-r, -a);
+        for (index = 0; index < numChildren; index++) windowController.getChildAt(index)?.offset(-offsetX, -offsetY);
       }
-      if (c) {
-        windowController.setParamFlag(c, true);
+      if (accommodateFlags) {
+        windowController.setParamFlag(accommodateFlags, true);
       }
     }
   }
   scaleToAccommodateChildren() {
     if (!this._children) return;
     let e;
-    let t = 0;
-    let r = 0;
-    let a = 0;
-    let s = 0;
-    let o = false;
-    let d =
+    let left = 0;
+    let top = 0;
+    let right = 0;
+    let bottom = 0;
+    let changed = false;
+    let accommodateFlags =
       this.param &
       (WindowParam.WINDOW_PARAM_EXPAND_TO_ACCOMMODATE_CHILDREN |
         WindowParam.WINDOW_PARAM_RESIZE_TO_ACCOMMODATE_CHILDREN);
     for (let c of this._children) {
-      if (c.visible && c.x < t) {
-        a -= c.x - t;
-        t = c.x;
-        o = true;
+      if (c.visible && c.x < left) {
+        right -= c.x - left;
+        left = c.x;
+        changed = true;
       }
-      if (c.visible && c.x + c.width > a) {
-        a = c.x + c.width;
-        o = true;
+      if (c.visible && c.x + c.width > right) {
+        right = c.x + c.width;
+        changed = true;
       }
-      if (c.visible && c.y < r) {
-        s -= c.y - r;
-        r = c.y;
-        o = true;
+      if (c.visible && c.y < top) {
+        bottom -= c.y - top;
+        top = c.y;
+        changed = true;
       }
-      if (c.visible && c.y + c.height > s) {
-        s = c.y + c.height;
-        o = true;
+      if (c.visible && c.y + c.height > bottom) {
+        bottom = c.y + c.height;
+        changed = true;
       }
     }
-    if (o) {
+    if (changed) {
       let c = [];
-      let f;
+      let relativeScaleFlags;
       for (let l of this._children) {
-        f =
+        relativeScaleFlags =
           l.param &
           (WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MASK |
             WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_MASK);
-        l.setParamFlag(f, false);
-        c.push(f);
+        l.setParamFlag(relativeScaleFlags, false);
+        c.push(relativeScaleFlags);
       }
-      if (d) {
-        this.setParamFlag(d, false);
+      if (accommodateFlags) {
+        this.setParamFlag(accommodateFlags, false);
       }
-      this.setRectangle(this._x + t, this._y + r, a, s);
+      this.setRectangle(this._x + left, this._y + top, right, bottom);
       for (let l of this._children) {
-        l.offset(-t, -r);
+        l.offset(-left, -top);
         l.setParamFlag(c.shift() ?? 0, true);
       }
-      if (d) {
-        this.setParamFlag(d, true);
+      if (accommodateFlags) {
+        this.setParamFlag(accommodateFlags, true);
       }
     }
   }
   static resizeToAccommodateChildren(windowController) {
-    let t;
-    let r = 0;
-    let a = 0;
-    let s = Number.MIN_SAFE_INTEGER;
-    let o = Number.MIN_SAFE_INTEGER;
-    let d;
-    let c = false;
+    let index;
+    let offsetX = 0;
+    let offsetY = 0;
+    let maxRight = Number.MIN_SAFE_INTEGER;
+    let maxBottom = Number.MIN_SAFE_INTEGER;
+    let child;
+    let changed = false;
     let numChildren = windowController.numChildren;
-    for (t = 0; t < numChildren; t++) {
-      d = windowController.getChildAt(t);
-      if (d && d.visible && d.x + d.width > s) {
-        s = d.x + d.width;
-        c = true;
+    for (index = 0; index < numChildren; index++) {
+      child = windowController.getChildAt(index);
+      if (child && child.visible && child.x + child.width > maxRight) {
+        maxRight = child.x + child.width;
+        changed = true;
       }
-      if (d && d.visible && d.y + d.height > o) {
-        o = d.y + d.height;
-        c = true;
+      if (child && child.visible && child.y + child.height > maxBottom) {
+        maxBottom = child.y + child.height;
+        changed = true;
       }
     }
-    if (c) {
-      let l =
+    if (changed) {
+      let accommodateFlags =
         windowController.param &
         (WindowParam.WINDOW_PARAM_EXPAND_TO_ACCOMMODATE_CHILDREN |
           WindowParam.WINDOW_PARAM_RESIZE_TO_ACCOMMODATE_CHILDREN);
-      if (l) {
-        windowController.setParamFlag(l, false);
+      if (accommodateFlags) {
+        windowController.setParamFlag(accommodateFlags, false);
       }
-      if (r != 0 || a != 0)
-        for (t = 0; t < numChildren; t++) {
-          d = windowController.getChildAt(t);
-          let b = d.testParamFlag(WindowParam.WINDOW_PARAM_BOUND_TO_PARENT_RECT);
-          if (b) {
-            d.setParamFlag(WindowParam.WINDOW_PARAM_BOUND_TO_PARENT_RECT, false);
+      if (offsetX != 0 || offsetY != 0)
+        for (index = 0; index < numChildren; index++) {
+          child = windowController.getChildAt(index);
+          let boundToParent = child.testParamFlag(WindowParam.WINDOW_PARAM_BOUND_TO_PARENT_RECT);
+          if (boundToParent) {
+            child.setParamFlag(WindowParam.WINDOW_PARAM_BOUND_TO_PARENT_RECT, false);
           }
-          d.offset(-r, -a);
-          if (b) {
-            d.setParamFlag(WindowParam.WINDOW_PARAM_BOUND_TO_PARENT_RECT, true);
+          child.offset(-offsetX, -offsetY);
+          if (boundToParent) {
+            child.setParamFlag(WindowParam.WINDOW_PARAM_BOUND_TO_PARENT_RECT, true);
           }
         }
-      windowController.width = s;
-      windowController.height = o;
-      if (l) {
-        windowController.setParamFlag(l, true);
+      windowController.width = maxRight;
+      windowController.height = maxBottom;
+      if (accommodateFlags) {
+        windowController.setParamFlag(accommodateFlags, true);
       }
     }
   }
-  getStateFlag(e) {
-    return (this._state & e) != 0;
+  getStateFlag(flag) {
+    return (this._state & flag) != 0;
   }
-  setStateFlag(e, t = true) {
+  setStateFlag(flag, value = true) {
     let state = this._state;
-    this._state = t ? (this._state |= e) : (this._state &= ~e);
+    this._state = value ? (this._state |= flag) : (this._state &= ~flag);
     if (this._state != state) {
       this.renderDynamicStyle();
       this._context.invalidate(this, null, WindowRedrawFlag.STATE);
     }
   }
-  getStyleFlag(e) {
-    return (this._style & e) != 0;
+  getStyleFlag(flag) {
+    return (this._style & flag) != 0;
   }
-  setStyleFlag(e, t = true) {
+  setStyleFlag(flag, value = true) {
     let style = this._style;
-    this._style = t ? (this._style |= e) : (this._style &= ~e);
+    this._style = value ? (this._style |= flag) : (this._style &= ~flag);
     if (this._style != style) {
-      let a = [];
-      this.groupChildrenWithTag(WindowController.TAG_INTERNAL, a);
-      let s = a.length;
-      let o;
-      for (; --s > -1;) {
-        o = a[s];
-        if ((o.tags ?? []).indexOf(WindowController.TAG_IGNORE_INHERITED_STYLE) == -1) {
-          o.style = this._style;
+      let internalChildren = [];
+      this.groupChildrenWithTag(WindowController.TAG_INTERNAL, internalChildren);
+      let index = internalChildren.length;
+      let child;
+      for (; --index > -1;) {
+        child = internalChildren[index];
+        if ((child.tags ?? []).indexOf(WindowController.TAG_IGNORE_INHERITED_STYLE) == -1) {
+          child.style = this._style;
         }
       }
       this._context.invalidate(this, null, WindowRedrawFlag.REDRAW);
     }
   }
-  getParamFlag(e) {
-    return (this._param & e) != 0;
+  getParamFlag(flag) {
+    return (this._param & flag) != 0;
   }
-  setParamFlag(e, t = true) {
+  setParamFlag(flag, value = true) {
     let param = this._param;
-    this._param = t ? (this._param |= e) : (this._param &= ~e);
+    this._param = value ? (this._param |= flag) : (this._param &= ~flag);
     if (this._param != param) {
       if (this._param & WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT) {
         if (this._param & WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT && this._graphics) {
@@ -1460,85 +1495,85 @@ var WindowController = class WindowController extends WindowModel {
     let height = this._parent.height ?? 0;
     let width2 = this._lastParentRectangle.width ?? 0;
     let height2 = this._lastParentRectangle.height ?? 0;
-    let s = !this.testParamFlag(
+    let scalesHorizontally = !this.testParamFlag(
       WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_FIXED,
       WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MASK,
     );
-    let o = !this.testParamFlag(
+    let scalesVertically = !this.testParamFlag(
       WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_FIXED,
       WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_MASK,
     );
-    let d;
-    let c;
-    let f;
-    let l = this._x;
-    let b = this._y;
-    let _ = this._modelWidth;
-    let u = this._modelHeight;
-    if (s || o) {
-      if (s) {
-        d = width - width2;
-        c = this._param & WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MASK;
-        if (c == WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_STRECH) {
-          _ += d;
+    let delta;
+    let scaleMode;
+    let savedParam;
+    let newX = this._x;
+    let newY = this._y;
+    let newWidth = this._modelWidth;
+    let newHeight = this._modelHeight;
+    if (scalesHorizontally || scalesVertically) {
+      if (scalesHorizontally) {
+        delta = width - width2;
+        scaleMode = this._param & WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MASK;
+        if (scaleMode == WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_STRECH) {
+          newWidth += delta;
         } else {
-          if (c == WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MOVE) {
-            l += d;
+          if (scaleMode == WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MOVE) {
+            newX += delta;
           } else {
-            if (c == WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_CENTER) {
-              if (width < _ && this.getParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT)) {
-                l = 0;
+            if (scaleMode == WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_CENTER) {
+              if (width < newWidth && this.getParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT)) {
+                newX = 0;
               } else {
-                l = Math.floor(width / 2) - Math.floor(_ / 2);
+                newX = Math.floor(width / 2) - Math.floor(newWidth / 2);
               }
             }
           }
         }
       }
-      if (o) {
-        d = height - height2;
-        c = this._param & WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_MASK;
-        if (c == WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_STRECH) {
-          u += d;
+      if (scalesVertically) {
+        delta = height - height2;
+        scaleMode = this._param & WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_MASK;
+        if (scaleMode == WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_STRECH) {
+          newHeight += delta;
         } else {
-          if (c == WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_MOVE) {
-            b += d;
+          if (scaleMode == WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_MOVE) {
+            newY += delta;
           } else {
-            if (c == WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_CENTER) {
-              if (height < u && this.getParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT)) {
-                b = 0;
+            if (scaleMode == WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_CENTER) {
+              if (height < newHeight && this.getParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT)) {
+                newY = 0;
               } else {
-                b = Math.floor(height / 2) - Math.floor(u / 2);
+                newY = Math.floor(height / 2) - Math.floor(newHeight / 2);
               }
             }
           }
         }
       }
-      f = this._param;
+      savedParam = this._param;
       this._param &= ~(
         WindowParam.WINDOW_PARAM_REFLECT_RESIZE_TO_PARENT |
         WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MASK |
         WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_MASK
       );
-      this.setRectangle(l, b, _, u);
-      this._param = f;
+      this.setRectangle(newX, newY, newWidth, newHeight);
+      this._param = savedParam;
     } else {
       if (this.testParamFlag(WindowParam.WINDOW_PARAM_BOUND_TO_PARENT_RECT) && this._parent != null) {
-        l = l < 0 ? 0 : l;
-        b = b < 0 ? 0 : b;
-        l -= l + _ > width ? l + _ - width : 0;
-        b -= b + u > height ? b + u - height : 0;
-        _ -= l + _ > width ? l + _ - width : 0;
-        u -= b + u > height ? b + u - height : 0;
-        if (l != this._x || b != this._y || _ != this._modelWidth || u != this._modelHeight) {
-          f = this._param;
+        newX = newX < 0 ? 0 : newX;
+        newY = newY < 0 ? 0 : newY;
+        newX -= newX + newWidth > width ? newX + newWidth - width : 0;
+        newY -= newY + newHeight > height ? newY + newHeight - height : 0;
+        newWidth -= newX + newWidth > width ? newX + newWidth - width : 0;
+        newHeight -= newY + newHeight > height ? newY + newHeight - height : 0;
+        if (newX != this._x || newY != this._y || newWidth != this._modelWidth || newHeight != this._modelHeight) {
+          savedParam = this._param;
           this._param &= ~(
             WindowParam.WINDOW_PARAM_REFLECT_RESIZE_TO_PARENT |
             WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_MASK |
             WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_MASK
           );
-          this.setRectangle(l, b, _, u);
-          this._param = f;
+          this.setRectangle(newX, newY, newWidth, newHeight);
+          this._param = savedParam;
         }
       }
     }
@@ -1549,224 +1584,238 @@ var WindowController = class WindowController extends WindowModel {
   destroy() {
     if (this._state == WindowState.WINDOW_STATE_DISPOSED) return true;
     this._state = WindowState.WINDOW_STATE_DISPOSED;
-    let e = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_DESTROY, this, null);
-    this.update(this, e);
-    return e.isDefaultPrevented()
-      ? (e.recycle(), false)
-      : (e.recycle(),
-        (e = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_DESTROYED, this, null)),
-        this.update(this, e),
-        e.recycle(),
+    let windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_DESTROY, this, null);
+    this.update(this, windowEvent);
+    return windowEvent.isDefaultPrevented()
+      ? (windowEvent.recycle(), false)
+      : (windowEvent.recycle(),
+        (windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_DESTROYED, this, null)),
+        this.update(this, windowEvent),
+        windowEvent.recycle(),
         this.dispose(),
         true);
   }
   minimize() {
     if (this._state & WindowState.WINDOW_STATE_LOCKED) return false;
-    let e = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_MINIMIZE, this, null);
-    this.update(this, e);
-    return e.isDefaultPrevented()
-      ? (e.recycle(), false)
-      : (e.recycle(),
+    let windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_MINIMIZE, this, null);
+    this.update(this, windowEvent);
+    return windowEvent.isDefaultPrevented()
+      ? (windowEvent.recycle(), false)
+      : (windowEvent.recycle(),
         this.setStateFlag(WindowState.WINDOW_STATE_LOCKED, true),
-        (e = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_MINIMIZED, this, null)),
-        this.update(this, e),
-        e.recycle(),
+        (windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_MINIMIZED, this, null)),
+        this.update(this, windowEvent),
+        windowEvent.recycle(),
         true);
   }
   maximize() {
     if (this._state & WindowState.WINDOW_STATE_LOCKED) return false;
-    let e = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_MAXIMIZE, this, null);
-    this.update(this, e);
-    return e.isDefaultPrevented()
-      ? (e.recycle(), false)
-      : (e.recycle(),
+    let windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_MAXIMIZE, this, null);
+    this.update(this, windowEvent);
+    return windowEvent.isDefaultPrevented()
+      ? (windowEvent.recycle(), false)
+      : (windowEvent.recycle(),
         this.setStateFlag(WindowState.WINDOW_STATE_LOCKED, true),
-        (e = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_MAXIMIZED, this, null)),
-        this.update(this, e),
-        e.recycle(),
+        (windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_MAXIMIZED, this, null)),
+        this.update(this, windowEvent),
+        windowEvent.recycle(),
         true);
   }
   restore() {
-    let e = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_RESTORE, this, null);
-    this.update(this, e);
-    return e.isDefaultPrevented()
-      ? (e.recycle(), false)
-      : (e.recycle(),
+    let windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_RESTORE, this, null);
+    this.update(this, windowEvent);
+    return windowEvent.isDefaultPrevented()
+      ? (windowEvent.recycle(), false)
+      : (windowEvent.recycle(),
         this.setStateFlag(WindowState.WINDOW_STATE_LOCKED, false),
-        (e = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_RESTORED, this, null)),
-        this.update(this, e),
-        e.recycle(),
+        (windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_RESTORED, this, null)),
+        this.update(this, windowEvent),
+        windowEvent.recycle(),
         true);
   }
   activate() {
-    let e = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_ACTIVATE, this, null);
-    this.update(this, e);
-    return e.isDefaultPrevented()
-      ? (e.recycle(), false)
-      : (e.recycle(),
+    let windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_ACTIVATE, this, null);
+    this.update(this, windowEvent);
+    return windowEvent.isDefaultPrevented()
+      ? (windowEvent.recycle(), false)
+      : (windowEvent.recycle(),
         this.setStateFlag(WindowState.WINDOW_STATE_ACTIVE, true),
-        (e = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_ACTIVATED, this, null)),
-        this.update(this, e),
-        e.recycle(),
+        (windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_ACTIVATED, this, null)),
+        this.update(this, windowEvent),
+        windowEvent.recycle(),
         true);
   }
   deactivate() {
     if (!this.getStateFlag(WindowState.WINDOW_STATE_ACTIVE)) return true;
-    let e = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_DEACTIVATE, this, null);
-    this.update(this, e);
-    return e.isDefaultPrevented()
-      ? (e.recycle(), false)
-      : (e.recycle(),
+    let windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_DEACTIVATE, this, null);
+    this.update(this, windowEvent);
+    return windowEvent.isDefaultPrevented()
+      ? (windowEvent.recycle(), false)
+      : (windowEvent.recycle(),
         this.setStateFlag(WindowState.WINDOW_STATE_ACTIVE, false),
-        (e = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_DEACTIVATED, this, null)),
-        this.update(this, e),
-        e.recycle(),
+        (windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_DEACTIVATED, this, null)),
+        this.update(this, windowEvent),
+        windowEvent.recycle(),
         true);
   }
   lock() {
     if (this.getStateFlag(WindowState.WINDOW_STATE_LOCKED)) return true;
-    let e = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_LOCK, this, null);
-    this.update(this, e);
-    return e.isDefaultPrevented()
-      ? (e.recycle(), false)
-      : (e.recycle(),
+    let windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_LOCK, this, null);
+    this.update(this, windowEvent);
+    return windowEvent.isDefaultPrevented()
+      ? (windowEvent.recycle(), false)
+      : (windowEvent.recycle(),
         this.setStateFlag(WindowState.WINDOW_STATE_LOCKED, true),
-        (e = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_LOCKED, this, null)),
-        this.update(this, e),
-        e.recycle(),
+        (windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_LOCKED, this, null)),
+        this.update(this, windowEvent),
+        windowEvent.recycle(),
         true);
   }
   unlock() {
     if (!this.getStateFlag(WindowState.WINDOW_STATE_LOCKED)) return true;
-    let e = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_UNLOCK, this, null);
-    this.update(this, e);
-    return e.isDefaultPrevented()
-      ? (e.recycle(), false)
-      : (e.recycle(),
+    let windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_UNLOCK, this, null);
+    this.update(this, windowEvent);
+    return windowEvent.isDefaultPrevented()
+      ? (windowEvent.recycle(), false)
+      : (windowEvent.recycle(),
         this.setStateFlag(WindowState.WINDOW_STATE_LOCKED, false),
-        (e = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_UNLOCKED, this, null)),
-        this.update(this, e),
-        e.recycle(),
+        (windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_UNLOCKED, this, null)),
+        this.update(this, windowEvent),
+        windowEvent.recycle(),
         true);
   }
   enable() {
     if (!this.getStateFlag(WindowState.WINDOW_STATE_DISABLED)) return true;
-    let e = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_ENABLE, this, null);
-    this.update(this, e);
-    return e.isDefaultPrevented()
-      ? (e.recycle(), false)
-      : (e.recycle(),
+    let windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_ENABLE, this, null);
+    this.update(this, windowEvent);
+    return windowEvent.isDefaultPrevented()
+      ? (windowEvent.recycle(), false)
+      : (windowEvent.recycle(),
         this.setStateFlag(WindowState.WINDOW_STATE_DISABLED, false),
-        (e = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_ENABLED, this, null)),
-        this.update(this, e),
-        e.recycle(),
+        (windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_ENABLED, this, null)),
+        this.update(this, windowEvent),
+        windowEvent.recycle(),
         true);
   }
   disable() {
     if (this.getStateFlag(WindowState.WINDOW_STATE_DISABLED)) return true;
-    let e = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_DISABLE, this, null);
-    this.update(this, e);
-    return e.isDefaultPrevented()
-      ? (e.recycle(), false)
-      : (e.recycle(),
+    let windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_DISABLE, this, null);
+    this.update(this, windowEvent);
+    return windowEvent.isDefaultPrevented()
+      ? (windowEvent.recycle(), false)
+      : (windowEvent.recycle(),
         this.setStateFlag(WindowState.WINDOW_STATE_DISABLED, true),
-        (e = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_DISABLED, this, null)),
-        this.update(this, e),
-        e.recycle(),
+        (windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_DISABLED, this, null)),
+        this.update(this, windowEvent),
+        windowEvent.recycle(),
         true);
   }
   focus() {
     if (this.getStateFlag(WindowState.WINDOW_STATE_FOCUSED)) return true;
-    let e = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_FOCUS, this, null);
-    this.update(this, e);
-    return e.isDefaultPrevented()
-      ? (e.recycle(), false)
-      : (e.recycle(),
+    let windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_FOCUS, this, null);
+    this.update(this, windowEvent);
+    return windowEvent.isDefaultPrevented()
+      ? (windowEvent.recycle(), false)
+      : (windowEvent.recycle(),
         this.setStateFlag(WindowState.WINDOW_STATE_FOCUSED, true),
-        (e = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_FOCUSED, this, null)),
-        this.update(this, e),
-        e.recycle(),
+        (windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_FOCUSED, this, null)),
+        this.update(this, windowEvent),
+        windowEvent.recycle(),
         true);
   }
   unfocus() {
     if (!this.getStateFlag(WindowState.WINDOW_STATE_FOCUSED)) return true;
-    let e = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_UNFOCUS, this, null);
-    this.update(this, e);
-    return e.isDefaultPrevented()
-      ? (e.recycle(), false)
-      : (e.recycle(),
+    let windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_UNFOCUS, this, null);
+    this.update(this, windowEvent);
+    return windowEvent.isDefaultPrevented()
+      ? (windowEvent.recycle(), false)
+      : (windowEvent.recycle(),
         this.setStateFlag(WindowState.WINDOW_STATE_FOCUSED, false),
-        (e = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_UNFOCUSED, this, null)),
-        this.update(this, e),
-        e.recycle(),
+        (windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_UNFOCUSED, this, null)),
+        this.update(this, windowEvent),
+        windowEvent.recycle(),
         true);
   }
-  getChildUnderPoint(e) {
+  getChildUnderPoint(point) {
     if (this._visible) {
       let flashRectangle = new FlashRectangle();
       this.getMouseRegion(flashRectangle);
-      let r = flashRectangle.containsPoint(e);
-      let a;
-      let s = this.numChildren;
-      if (r) {
-        for (; s > 0; s--)
-          if (((a = this.toWindowController(this._children[s - 1])?.getChildUnderPoint(e) ?? null), a != null))
-            return a;
+      let containsPoint = flashRectangle.containsPoint(point);
+      let hit;
+      let index = this.numChildren;
+      if (containsPoint) {
+        for (; index > 0; index--)
+          if (
+            ((hit = this.toWindowController(this._children[index - 1])?.getChildUnderPoint(point) ?? null), hit != null)
+          )
+            return hit;
       }
-      if (this.validateGlobalPointIntersection(e, null)) return this;
+      if (this.validateGlobalPointIntersection(point, null)) return this;
     }
     return null;
   }
-  groupChildrenUnderPoint(e, t) {
+  groupChildrenUnderPoint(point, windows) {
     if (this._visible) {
       let r;
-      if (e.x >= this._x && e.x < this._x + this._modelWidth && e.y >= this._y && e.y < this._y + this._modelHeight) {
-        t.push(this);
+      if (
+        point.x >= this._x &&
+        point.x < this._x + this._modelWidth &&
+        point.y >= this._y &&
+        point.y < this._y + this._modelHeight
+      ) {
+        windows.push(this);
         if (this._children) {
-          e.offset(-this._x, -this._y);
-          for (let a of this._children) this.toWindowController(a)?.groupChildrenUnderPoint(e, t);
-          e.offset(this._x, this._y);
+          point.offset(-this._x, -this._y);
+          for (let a of this._children) this.toWindowController(a)?.groupChildrenUnderPoint(point, windows);
+          point.offset(this._x, this._y);
         }
       } else if (!this._clipping && this._children) {
-        e.offset(-this._x, -this._y);
-        for (let a of this._children) this.toWindowController(a)?.groupChildrenUnderPoint(e, t);
-        e.offset(this._x, this._y);
+        point.offset(-this._x, -this._y);
+        for (let a of this._children) this.toWindowController(a)?.groupChildrenUnderPoint(point, windows);
+        point.offset(this._x, this._y);
       }
     }
   }
-  groupParameterFilteredChildrenUnderPoint(e, t, r = 0) {
+  groupParameterFilteredChildrenUnderPoint(point, windows, paramFilter = 0) {
     if (this._visible) {
       let a;
-      if (e.x >= this._x && e.x < this._x + this._modelWidth && e.y >= this._y && e.y < this._y + this._modelHeight) {
-        if ((this._param & r) == r) {
-          t.push(this);
+      if (
+        point.x >= this._x &&
+        point.x < this._x + this._modelWidth &&
+        point.y >= this._y &&
+        point.y < this._y + this._modelHeight
+      ) {
+        if ((this._param & paramFilter) == paramFilter) {
+          windows.push(this);
         }
         if (this._children) {
-          e.offset(-this._x, -this._y);
-          for (let s of this._children) this.toWindowController(s)?.groupParameterFilteredChildrenUnderPoint(e, t, r);
-          e.offset(this._x, this._y);
+          point.offset(-this._x, -this._y);
+          for (let s of this._children)
+            this.toWindowController(s)?.groupParameterFilteredChildrenUnderPoint(point, windows, paramFilter);
+          point.offset(this._x, this._y);
         }
       } else if (!this._clipping && this._children) {
-        e.offset(-this._x, -this._y);
-        for (let s of this._children) this.toWindowController(s)?.groupParameterFilteredChildrenUnderPoint(e, t, r);
-        e.offset(this._x, this._y);
+        point.offset(-this._x, -this._y);
+        for (let s of this._children)
+          this.toWindowController(s)?.groupParameterFilteredChildrenUnderPoint(point, windows, paramFilter);
+        point.offset(this._x, this._y);
       }
     }
   }
-  addEventListener(e, callback, r = 0) {
+  addEventListener(type, callback, priority = 0) {
     if (!this._disposed) {
       if (!this._events) {
         this._events = new WindowEventDispatcher(this);
       }
-      this._events.addEventListener(e, callback, r);
+      this._events.addEventListener(type, callback, priority);
     }
   }
-  hasEventListener(e) {
-    return this._disposed || !this._events ? false : this._events.hasEventListener(e);
+  hasEventListener(type) {
+    return this._disposed || !this._events ? false : this._events.hasEventListener(type);
   }
-  removeEventListener(e, callback) {
+  removeEventListener(type, callback) {
     if (!this._disposed && this._events) {
-      this._events.removeEventListener(e, callback);
+      this._events.removeEventListener(type, callback);
     }
   }
   get children() {
@@ -1775,81 +1824,81 @@ var WindowController = class WindowController extends WindowModel {
   get numChildren() {
     return this._children ? this._children.length : 0;
   }
-  populate(e) {
-    let t = false;
+  populate(windows) {
+    let hasGraphics = false;
     if (!this._children) {
       this._children = new Array();
     }
-    for (let r of e)
-      if (r && r.parent != this) {
-        this._children.push(r);
-        r.parent = this;
-        t = t || !!this.toWindowController(r)?.hasGraphicsContext();
+    for (let child of windows)
+      if (child && child.parent != this) {
+        this._children.push(child);
+        child.parent = this;
+        hasGraphics = hasGraphics || !!this.toWindowController(child)?.hasGraphicsContext();
       }
-    if (this._graphicContextInitialized || t) {
+    if (this._graphicContextInitialized || hasGraphics) {
       this.setupGraphicsContext();
     }
   }
   addChild(windowModel) {
-    let t = windowModel;
-    if (t.parent != null) {
-      t.parent.removeChild(t);
+    let child = windowModel;
+    if (child.parent != null) {
+      child.parent.removeChild(child);
     }
     if (!this._children) {
       this._children = new Array();
     }
-    this._children.push(t);
-    t.parent = this;
-    if (this._graphicContextInitialized || t.hasGraphicsContext()) {
+    this._children.push(child);
+    child.parent = this;
+    if (this._graphicContextInitialized || child.hasGraphicsContext()) {
       this.setupGraphicsContext();
-      if (t.getGraphicContext(true).parent != this._graphics) {
-        this._graphics?.addChildContext(t.getGraphicContext(true));
+      if (child.getGraphicContext(true).parent != this._graphics) {
+        this._graphics?.addChildContext(child.getGraphicContext(true));
       }
     }
-    let r = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_CHILD_ADDED, this, windowModel);
-    this.update(this, r);
-    r.recycle();
+    let event = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_CHILD_ADDED, this, windowModel);
+    this.update(this, event);
+    event.recycle();
     return windowModel;
   }
-  addChildAt(windowModel, t) {
-    let r = windowModel;
-    if (r.parent != null) {
-      r.parent.removeChild(r);
+  addChildAt(windowModel, index) {
+    let child = windowModel;
+    if (child.parent != null) {
+      child.parent.removeChild(child);
     }
     if (!this._children) {
       this._children = new Array();
     }
-    this._children.splice(t, 0, r);
-    r.parent = this;
-    if (this._graphicContextInitialized || r.hasGraphicsContext()) {
+    this._children.splice(index, 0, child);
+    child.parent = this;
+    if (this._graphicContextInitialized || child.hasGraphicsContext()) {
       this.setupGraphicsContext();
-      if (r.getGraphicContext(true).parent != this._graphics) {
-        this._graphics?.addChildContextAt(r.getGraphicContext(true), t);
+      if (child.getGraphicContext(true).parent != this._graphics) {
+        this._graphics?.addChildContextAt(child.getGraphicContext(true), index);
       }
     }
-    let a = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_CHILD_ADDED, this, windowModel);
-    this.update(this, a);
-    a.recycle();
+    let event = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_CHILD_ADDED, this, windowModel);
+    this.update(this, event);
+    event.recycle();
     return windowModel;
   }
-  getChildAt(e) {
-    return this._children && e < this._children.length && e > -1 ? this._children[e] : null;
+  getChildAt(index) {
+    return this._children && index < this._children.length && index > -1 ? this._children[index] : null;
   }
-  getChildByID(e) {
+  getChildByID(id) {
     if (this._children) {
-      for (let t of this._children) if (t.id == e) return t;
+      for (let child of this._children) if (child.id == id) return child;
     }
     return null;
   }
-  getChildByName(e) {
-    if (this._lookupCache?.has(e)) return this._lookupCache.get(e) ?? null;
+  getChildByName(name) {
+    if (this._lookupCache?.has(name)) return this._lookupCache.get(name) ?? null;
     if (this._children) {
-      for (let t of this._children)
-        if (t.name == e) {
+      for (let child of this._children)
+        if (child.name == name) {
           if (this._lookupCache != null) {
-            this._lookupCache.set(e, t);
+            this._lookupCache.set(name, child);
           }
-          return t;
+          return child;
         }
     }
     return null;
@@ -1859,45 +1908,45 @@ var WindowController = class WindowController extends WindowModel {
       this._lookupCache = new Map();
     }
   }
-  findChildByName(e) {
-    if (this._lookupCache?.has(e)) return this._lookupCache.get(e) ?? null;
-    let t;
+  findChildByName(name) {
+    if (this._lookupCache?.has(name)) return this._lookupCache.get(name) ?? null;
+    let found;
     if (this._children) {
       for (let r of this._children)
-        if (r.name == e) {
+        if (r.name == name) {
           if (this._lookupCache != null) {
-            this._lookupCache.set(e, r);
+            this._lookupCache.set(name, r);
           }
           return r;
         }
       for (let r of this._children)
-        if (((t = r.findChildByName(e)), t)) {
+        if (((found = r.findChildByName(name)), found)) {
           if (this._lookupCache != null) {
-            this._lookupCache.set(e, t);
+            this._lookupCache.set(name, found);
           }
-          return t;
+          return found;
         }
     }
     return null;
   }
-  getChildByTag(e) {
+  getChildByTag(tag) {
     if (this._children) {
-      for (let t of this._children) if ((t.tags ?? []).indexOf(e) > -1) return t;
+      for (let child of this._children) if ((child.tags ?? []).indexOf(tag) > -1) return child;
     }
     return null;
   }
-  findChildByTag(e) {
-    if ((this._tags ?? []).indexOf(e) > -1) return this;
-    let t = this.getChildByTag(e);
-    if (t == null && this._children) {
-      for (let r of this._children) if (((t = r.findChildByTag(e)), t != null)) break;
+  findChildByTag(tag) {
+    if ((this._tags ?? []).indexOf(tag) > -1) return this;
+    let found = this.getChildByTag(tag);
+    if (found == null && this._children) {
+      for (let child of this._children) if (((found = child.findChildByTag(tag)), found != null)) break;
     }
-    return t;
+    return found;
   }
   windowIsChild(windowModel) {
     if (this == windowModel) return true;
     if (this._children) {
-      for (let t of this._children) if (t.windowIsChild(windowModel)) return true;
+      for (let child of this._children) if (child.windowIsChild(windowModel)) return true;
     }
     return false;
   }
@@ -1910,123 +1959,126 @@ var WindowController = class WindowController extends WindowModel {
     if (index < 0) return null;
     this._children.splice(index, 1);
     windowModel.parent = null;
-    let r = this.toGraphicContextHost(windowModel);
-    if (r && r.hasGraphicsContext()) {
-      this._graphics?.removeChildContext(r.getGraphicContext(true));
+    let childHost = this.toGraphicContextHost(windowModel);
+    if (childHost && childHost.hasGraphicsContext()) {
+      this._graphics?.removeChildContext(childHost.getGraphicContext(true));
     }
-    let a = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_CHILD_REMOVED, this, windowModel);
-    this.update(this, a);
-    a.recycle();
+    let event = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_CHILD_REMOVED, this, windowModel);
+    this.update(this, event);
+    event.recycle();
     return windowModel;
   }
-  removeChildAt(e) {
-    let t = this.getChildAt(e);
-    return t ? this.removeChild(t) : null;
+  removeChildAt(index) {
+    let child = this.getChildAt(index);
+    return child ? this.removeChild(child) : null;
   }
-  setChildIndex(windowModel, t) {
+  setChildIndex(windowModel, newIndex) {
     if (!this._children) return;
     let index = this._children.indexOf(windowModel);
-    if (index > -1 && t != index) {
+    if (index > -1 && newIndex != index) {
       this._children.splice(index, 1);
-      this._children.splice(t, 0, windowModel);
-      let a = windowModel;
-      if (a.hasGraphicsContext()) {
-        this._graphics?.setChildContextIndex(a.getGraphicContext(true), this.getChildIndex(a));
+      this._children.splice(newIndex, 0, windowModel);
+      let childController = windowModel;
+      if (childController.hasGraphicsContext()) {
+        this._graphics?.setChildContextIndex(
+          childController.getGraphicContext(true),
+          this.getChildIndex(childController),
+        );
       }
     }
   }
-  swapChildren(e, t) {
-    if (this._children && e != null && t != null && e != t) {
-      let r = this._children.indexOf(e);
-      if (r < 0) return;
-      let a = this._children.indexOf(t);
-      if (a < 0) return;
-      if (a < r) {
-        let s = e;
-        e = t;
-        t = s;
-        let o = r;
-        r = a;
-        a = o;
+  swapChildren(first, second) {
+    if (this._children && first != null && second != null && first != second) {
+      let firstIndex = this._children.indexOf(first);
+      if (firstIndex < 0) return;
+      let secondIndex = this._children.indexOf(second);
+      if (secondIndex < 0) return;
+      if (secondIndex < firstIndex) {
+        let tempWindow = first;
+        first = second;
+        second = tempWindow;
+        let tempIndex = firstIndex;
+        firstIndex = secondIndex;
+        secondIndex = tempIndex;
       }
-      this._children.splice(a, 1);
-      this._children.splice(r, 1);
-      this._children.splice(r, 0, t);
-      this._children.splice(a, 0, e);
-      if (e.hasGraphicsContext() || t.hasGraphicsContext()) {
-        this._graphics?.swapChildContexts(e.getGraphicContext(true), t.getGraphicContext(true));
+      this._children.splice(secondIndex, 1);
+      this._children.splice(firstIndex, 1);
+      this._children.splice(firstIndex, 0, second);
+      this._children.splice(secondIndex, 0, first);
+      if (first.hasGraphicsContext() || second.hasGraphicsContext()) {
+        this._graphics?.swapChildContexts(first.getGraphicContext(true), second.getGraphicContext(true));
       }
     }
   }
-  swapChildrenAt(e, t) {
+  swapChildrenAt(firstIndex, secondIndex) {
     if (this._children) {
-      this.swapChildren(this._children[e], this._children[t]);
-      this._graphics?.swapChildContextsAt(e, t);
+      this.swapChildren(this._children[firstIndex], this._children[secondIndex]);
+      this._graphics?.swapChildContextsAt(firstIndex, secondIndex);
     }
   }
-  groupChildrenWithID(e, t, r = 0) {
+  groupChildrenWithID(id, windows, depth = 0) {
     if (!this._children) return 0;
     let a;
-    let s = 0;
-    for (let o of this._children) {
-      if (o.id == e) {
-        t.push(o);
-        s++;
+    let count = 0;
+    for (let child of this._children) {
+      if (child.id == id) {
+        windows.push(child);
+        count++;
       }
-      if (r > 0 || r < 0) {
-        r--;
-        s += this.toWindowController(o)?.groupChildrenWithID(e, t, r) ?? 0;
+      if (depth > 0 || depth < 0) {
+        depth--;
+        count += this.toWindowController(child)?.groupChildrenWithID(id, windows, depth) ?? 0;
       }
     }
-    return s;
+    return count;
   }
-  groupChildrenWithTag(e, t, r = 0) {
+  groupChildrenWithTag(tag, windows, depth = 0) {
     if (!this._children) return 0;
     let a;
-    let s = 0;
-    for (let o of this._children) {
-      if ((o.tags ?? []).indexOf(e) > -1) {
-        t.push(o);
-        s++;
+    let count = 0;
+    for (let child of this._children) {
+      if ((child.tags ?? []).indexOf(tag) > -1) {
+        windows.push(child);
+        count++;
       }
-      if (r > 0 || r < 0) {
-        s += this.toWindowController(o)?.groupChildrenWithTag(e, t, r - 1) ?? 0;
+      if (depth > 0 || depth < 0) {
+        count += this.toWindowController(child)?.groupChildrenWithTag(tag, windows, depth - 1) ?? 0;
       }
     }
-    return s;
+    return count;
   }
-  findParentByName(e) {
-    return this._name == e
+  findParentByName(name) {
+    return this._name == name
       ? this
       : this._parent != null
-        ? this._parent.name == e
+        ? this._parent.name == name
           ? this._parent
-          : this._parent.findParentByName(e)
+          : this._parent.findParentByName(name)
         : null;
   }
   requiresOwnGraphicContext() {
     if (this.testParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT)) {
       let e;
       if (this._children) {
-        for (let t of this._children) if (this.toWindowController(t)?.requiresOwnGraphicContext()) return true;
+        for (let child of this._children) if (this.toWindowController(child)?.requiresOwnGraphicContext()) return true;
       }
       return false;
     } else return true;
   }
-  createProperty(e, t) {
-    return this._propertyDefaults.get(e).withValue(t);
+  createProperty(key, value) {
+    return this._propertyDefaults.get(key).withValue(value);
   }
-  getDefaultProperty(e) {
-    return this._propertyDefaults.get(e);
+  getDefaultProperty(key) {
+    return this._propertyDefaults.get(key);
   }
   isEnabled() {
     return !this.getStateFlag(WindowState.WINDOW_STATE_DISABLED);
   }
-  enableChildren(e, t) {
-    for (let r of t) {
-      let childByName = this.findChildByName(r);
+  enableChildren(enabled, names) {
+    for (let name of names) {
+      let childByName = this.findChildByName(name);
       if (childByName != null) {
-        if (e) {
+        if (enabled) {
           childByName.enable();
         } else {
           childByName.disable();
@@ -2034,11 +2086,11 @@ var WindowController = class WindowController extends WindowModel {
       }
     }
   }
-  activateChildren(e, t) {
-    for (let r of t) {
-      let childByName = this.findChildByName(r);
+  activateChildren(activated, names) {
+    for (let name of names) {
+      let childByName = this.findChildByName(name);
       if (childByName != null) {
-        if (e) {
+        if (activated) {
           childByName.activate();
         } else {
           childByName.deactivate();
@@ -2046,11 +2098,11 @@ var WindowController = class WindowController extends WindowModel {
       }
     }
   }
-  setVisibleChildren(e, t) {
-    for (let r of t) {
-      let childByName = this.findChildByName(r);
+  setVisibleChildren(visible, names) {
+    for (let name of names) {
+      let childByName = this.findChildByName(name);
       if (childByName != null) {
-        childByName.visible = e;
+        childByName.visible = visible;
       }
     }
   }
@@ -2070,37 +2122,37 @@ var WindowController = class WindowController extends WindowModel {
     }
   }
   immediateClickHandler(event) {
-    let t = event;
-    let flashPoint = new FlashPoint(t.stageX, t.stageY);
-    let a = [];
-    for (this.desktop.groupChildrenUnderPoint(flashPoint, a); a.length > 0;) {
-      let o = a.pop();
-      if (o == this) break;
-      if (o && o.getParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR)) return;
+    let mouseEvent = event;
+    let flashPoint = new FlashPoint(mouseEvent.stageX, mouseEvent.stageY);
+    let windows = [];
+    for (this.desktop.groupChildrenUnderPoint(flashPoint, windows); windows.length > 0;) {
+      let window = windows.pop();
+      if (window == this) break;
+      if (window && window.getParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR)) return;
     }
     this.getRelativeMousePosition(flashPoint);
-    let s = WindowMouseEvent.allocate(
+    let clickEvent = WindowMouseEvent.allocate(
       WindowMouseEvent.CLICK,
       this,
       null,
       flashPoint.x,
       flashPoint.y,
-      t.stageX,
-      t.stageY,
-      t.altKey,
-      t.ctrlKey,
-      t.shiftKey,
-      t.buttonDown,
-      t.delta,
+      mouseEvent.stageX,
+      mouseEvent.stageY,
+      mouseEvent.altKey,
+      mouseEvent.ctrlKey,
+      mouseEvent.shiftKey,
+      mouseEvent.buttonDown,
+      mouseEvent.delta,
     );
     if (this._events) {
-      this._events.dispatchEvent(s);
+      this._events.dispatchEvent(clickEvent);
     }
-    if (!s.isWindowOperationPrevented()) {
+    if (!clickEvent.isWindowOperationPrevented()) {
       let procedure = this.procedure;
-      procedure?.(s, this);
+      procedure?.(clickEvent, this);
     }
     event.stopImmediatePropagation();
-    s.recycle();
+    clickEvent.recycle();
   }
 };

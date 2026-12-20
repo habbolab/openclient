@@ -7,49 +7,49 @@ var VariableFxAnimatedColor = class {
   _startTimeMs = 0;
   _target = 0;
   _value = 0;
-  constructor(e) {
-    this._durationMs = Math.max(0, Math.trunc(e));
+  constructor(durationMs) {
+    this._durationMs = Math.max(0, Math.trunc(durationMs));
   }
   get value() {
     return this._value;
   }
-  snapTo(e, startTimeMs) {
-    let r = this.normalizeColor(e);
-    this._source = r;
+  snapTo(rgb, startTimeMs) {
+    let color = this.normalizeColor(rgb);
+    this._source = color;
     this._startTimeMs = startTimeMs;
-    this._target = r;
-    this._value = r;
+    this._target = color;
+    this._value = color;
   }
-  setTarget(e, startTimeMs) {
+  setTarget(rgb, startTimeMs) {
     this.update(startTimeMs);
     this._source = this._value;
     this._startTimeMs = startTimeMs;
-    this._target = this.normalizeColor(e);
+    this._target = this.normalizeColor(rgb);
   }
-  needsUpdate(e) {
+  needsUpdate(timeMs) {
     return this._value !== this._target;
   }
-  update(e) {
+  update(timeMs) {
     let value = this._value;
-    if (this._durationMs === 0 || e >= this._startTimeMs + this._durationMs) {
+    if (this._durationMs === 0 || timeMs >= this._startTimeMs + this._durationMs) {
       this._value = this._target;
       return value !== this._value;
     }
-    let r = Math.max(0, (e - this._startTimeMs) / this._durationMs);
+    let progress = Math.max(0, (timeMs - this._startTimeMs) / this._durationMs);
     this._value = this.fromRgb(
-      this.interpolateChannel((this._source >> 16) & 255, (this._target >> 16) & 255, r),
-      this.interpolateChannel((this._source >> 8) & 255, (this._target >> 8) & 255, r),
-      this.interpolateChannel(this._source & 255, this._target & 255, r),
+      this.interpolateChannel((this._source >> 16) & 255, (this._target >> 16) & 255, progress),
+      this.interpolateChannel((this._source >> 8) & 255, (this._target >> 8) & 255, progress),
+      this.interpolateChannel(this._source & 255, this._target & 255, progress),
     );
     return value !== this._value;
   }
-  fromRgb(e, t, r) {
-    return (e << 16) | (t << 8) | r;
+  fromRgb(red, green, blue) {
+    return (red << 16) | (green << 8) | blue;
   }
-  interpolateChannel(e, t, r) {
-    return Math.round(e + (t - e) * r);
+  interpolateChannel(from, to, progress) {
+    return Math.round(from + (to - from) * progress);
   }
-  normalizeColor(e) {
-    return e & 16777215;
+  normalizeColor(color) {
+    return color & 16777215;
   }
 };

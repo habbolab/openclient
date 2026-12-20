@@ -1,48 +1,48 @@
-function compileHighShader({ template: i, bits: e }) {
-  let t = generateCacheId(i, e);
-  if (shaderCacheMap[t]) return shaderCacheMap[t];
-  let { vertex: r, fragment: a } = compileInputsAndOutputs(i, e);
-  shaderCacheMap[t] = compileBits(r, a, e);
-  return shaderCacheMap[t];
+function compileHighShader({ template, bits }) {
+  let cacheId = generateCacheId(template, bits);
+  if (shaderCacheMap[cacheId]) return shaderCacheMap[cacheId];
+  let { vertex, fragment } = compileInputsAndOutputs(template, bits);
+  shaderCacheMap[cacheId] = compileBits(vertex, fragment, bits);
+  return shaderCacheMap[cacheId];
 }
-function compileHighShaderGl({ template: i, bits: e }) {
-  let t = generateCacheId(i, e);
-  if (!shaderCacheMap[t]) {
-    shaderCacheMap[t] = compileBits(i.vertex, i.fragment, e);
+function compileHighShaderGl({ template, bits }) {
+  let cacheId = generateCacheId(template, bits);
+  if (!shaderCacheMap[cacheId]) {
+    shaderCacheMap[cacheId] = compileBits(template.vertex, template.fragment, bits);
   }
-  return shaderCacheMap[t];
+  return shaderCacheMap[cacheId];
 }
-function compileInputsAndOutputs(i, e) {
-  let t = e.map((o) => o.vertex).filter((o) => !!o);
-  let r = e.map((o) => o.fragment).filter((o) => !!o);
-  let a = compileInputs(t, i.vertex, true);
-  a = compileOutputs(t, a);
-  let s = compileInputs(r, i.fragment, true);
-  return { vertex: a, fragment: s };
+function compileInputsAndOutputs(template, bits) {
+  let vertexBits = bits.map((bit) => bit.vertex).filter((candidate) => !!candidate);
+  let fragmentBits = bits.map((bit) => bit.fragment).filter((candidate) => !!candidate);
+  let vertex = compileInputs(vertexBits, template.vertex, true);
+  vertex = compileOutputs(vertexBits, vertex);
+  let fragment = compileInputs(fragmentBits, template.fragment, true);
+  return { vertex, fragment };
 }
-function generateCacheId(i, e) {
+function generateCacheId(template, bits) {
   return (
-    e
-      .map((t) => {
-        if (!bitCacheMap.has(t)) {
-          bitCacheMap.set(t, bitCacheId++);
+    bits
+      .map((bit) => {
+        if (!bitCacheMap.has(bit)) {
+          bitCacheMap.set(bit, bitCacheId++);
         }
-        return bitCacheMap.get(t);
+        return bitCacheMap.get(bit);
       })
-      .sort((t, r) => t - r)
+      .sort((first, second) => first - second)
       .join("-") +
-    i.vertex +
-    i.fragment
+    template.vertex +
+    template.fragment
   );
 }
-function compileBits(i, e, t) {
-  let r = compileHooks(i);
-  let a = compileHooks(e);
-  t.forEach((s) => {
-    addBits(s.vertex, r, s.name);
-    addBits(s.fragment, a, s.name);
+function compileBits(vertex, fragment, bits) {
+  let vertexHooks = compileHooks(vertex);
+  let fragmentHooks = compileHooks(fragment);
+  bits.forEach((bit) => {
+    addBits(bit.vertex, vertexHooks, bit.name);
+    addBits(bit.fragment, fragmentHooks, bit.name);
   });
-  return { vertex: injectBits(i, r), fragment: injectBits(e, a) };
+  return { vertex: injectBits(vertex, vertexHooks), fragment: injectBits(fragment, fragmentHooks) };
 }
 var shaderCacheMap;
 var bitCacheMap;

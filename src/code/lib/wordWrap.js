@@ -1,85 +1,88 @@
-function getFromCache(i, e, t, r, a) {
-  let s = t[i];
-  if (typeof s != "number") {
-    s = a(i, e, r) + e;
-    t[i] = s;
+function getFromCache(text, letterSpacing, cache, context, measureText) {
+  let width = cache[text];
+  if (typeof width != "number") {
+    width = measureText(text, letterSpacing, context) + letterSpacing;
+    cache[text] = width;
   }
-  return s;
+  return width;
 }
-function wordWrap(i, e, t, r, a, s, o) {
-  let context = t.getContext("2d", measureContextSettings);
-  context.font = e._fontString;
-  let c = 0;
-  let f = "";
-  let l = [];
-  let b = Object.create(null);
-  let { letterSpacing: _, whiteSpace: u } = e;
-  let p = collapseSpaces(u);
-  let m = collapseNewlines(u);
-  let v = !p;
-  let w = e.wordWrapWidth + _;
-  let I = tokenize(i);
-  for (let i = 0; i < I.length; i++) {
-    let T = I[i];
-    if (isNewline(T)) {
-      if (!m) {
-        l.push(trimRight(f));
-        v = !p;
-        f = "";
-        c = 0;
+function wordWrap(i, style, canvas, measureText, canBreakWords, s, o) {
+  let context = canvas.getContext("2d", measureContextSettings);
+  context.font = style._fontString;
+  let lineWidth = 0;
+  let line = "";
+  let lines = [];
+  let widthCache = Object.create(null);
+  let { letterSpacing, whiteSpace } = style;
+  let shouldCollapseSpaces = collapseSpaces(whiteSpace);
+  let shouldCollapseNewlines = collapseNewlines(whiteSpace);
+  let canPrependSpaces = !shouldCollapseSpaces;
+  let maxLineWidth = style.wordWrapWidth + letterSpacing;
+  let tokens = tokenize(i);
+  for (let i = 0; i < tokens.length; i++) {
+    let token = tokens[i];
+    if (isNewline(token)) {
+      if (!shouldCollapseNewlines) {
+        lines.push(trimRight(line));
+        canPrependSpaces = !shouldCollapseSpaces;
+        line = "";
+        lineWidth = 0;
         continue;
       }
-      T = " ";
+      token = " ";
     }
-    if (p) {
-      let S = isBreakingSpace(T);
-      let V = isBreakingSpace(f[f.length - 1]);
+    if (shouldCollapseSpaces) {
+      let S = isBreakingSpace(token);
+      let V = isBreakingSpace(line[line.length - 1]);
       if (S && V) continue;
     }
-    let fromCache = getFromCache(T, _, b, context, r);
-    if (fromCache > w) {
-      if ((f !== "" && (l.push(trimRight(f)), (f = ""), (c = 0)), a(T, e.breakWords))) {
-        let characterGroups = getCharacterGroups(T, e.breakWords, o, s);
+    let fromCache = getFromCache(token, letterSpacing, widthCache, context, measureText);
+    if (fromCache > maxLineWidth) {
+      if (
+        (line !== "" && (lines.push(trimRight(line)), (line = ""), (lineWidth = 0)),
+        canBreakWords(token, style.breakWords))
+      ) {
+        let characterGroups = getCharacterGroups(token, style.breakWords, o, s);
         for (let V of characterGroups) {
-          let fromCache = getFromCache(V, _, b, context, r);
-          if (fromCache + c > w) {
-            l.push(trimRight(f));
-            v = false;
-            f = "";
-            c = 0;
+          let fromCache = getFromCache(V, letterSpacing, widthCache, context, measureText);
+          if (fromCache + lineWidth > maxLineWidth) {
+            lines.push(trimRight(line));
+            canPrependSpaces = false;
+            line = "";
+            lineWidth = 0;
           }
-          f += V;
-          c += fromCache;
+          line += V;
+          lineWidth += fromCache;
         }
       } else {
-        if (f.length > 0) {
-          l.push(trimRight(f));
-          f = "";
-          c = 0;
+        if (line.length > 0) {
+          lines.push(trimRight(line));
+          line = "";
+          lineWidth = 0;
         }
-        l.push(trimRight(T));
-        v = false;
-        f = "";
-        c = 0;
+        lines.push(trimRight(token));
+        canPrependSpaces = false;
+        line = "";
+        lineWidth = 0;
       }
     } else {
-      if (fromCache + c > w) {
-        v = false;
-        l.push(trimRight(f));
-        f = "";
-        c = 0;
+      if (fromCache + lineWidth > maxLineWidth) {
+        canPrependSpaces = false;
+        lines.push(trimRight(line));
+        line = "";
+        lineWidth = 0;
       }
-      if (f.length > 0 || !isBreakingSpace(T) || v) {
-        f += T;
-        c += fromCache;
+      if (line.length > 0 || !isBreakingSpace(token) || canPrependSpaces) {
+        line += token;
+        lineWidth += fromCache;
       }
     }
   }
-  let C = trimRight(f);
-  if (C.length > 0) {
-    l.push(C);
+  let lastLine = trimRight(line);
+  if (lastLine.length > 0) {
+    lines.push(lastLine);
   }
-  return l.join(`
+  return lines.join(`
 `);
 }
 var measureContextSettings;

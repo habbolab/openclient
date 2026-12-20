@@ -68,21 +68,21 @@ var CollectionsTab = class CollectionsTab {
   onWalletsAddressesUpdated(event) {
     this.initializeWallets(event);
   }
-  set activeWallet(e) {
+  set activeWallet(walletAddress) {
     let walletAddresses = this._collectiblesView.walletAddresses ?? [];
-    let r = e != null ? walletAddresses.indexOf(e) : -1;
-    if (!(r === -1 && e != null)) {
+    let walletIndex = walletAddress != null ? walletAddresses.indexOf(walletAddress) : -1;
+    if (!(walletIndex === -1 && walletAddress != null)) {
       this._ignoreWalletSelectionEvents = true;
       if (this.walletSelection != null) {
-        this.walletSelection.selection = r;
-        let s = this.walletSelection.enumerateSelection()[r] ?? "";
-        if (s.length > 19) {
-          this.walletSelection.caption = `${s.substring(0, 19)}...`;
+        this.walletSelection.selection = walletIndex;
+        let selectedAddress = this.walletSelection.enumerateSelection()[walletIndex] ?? "";
+        if (selectedAddress.length > 19) {
+          this.walletSelection.caption = `${selectedAddress.substring(0, 19)}...`;
         }
       }
       this._ignoreWalletSelectionEvents = false;
       this.setReady(false);
-      this.requestCollections(e);
+      this.requestCollections(walletAddress);
     }
   }
   activateCollection(activeNavigationNode) {
@@ -103,18 +103,18 @@ var CollectionsTab = class CollectionsTab {
   sendClaimWaitNotification() {
     this.controller.catalog.events.dispatchEvent?.(new CatalogEvent(CatalogEvent.COLLECTIBLES_CLAIM_WAIT));
   }
-  update(e) {
+  update(deltaTime) {
     if (!this._disposed) {
       if (this._isReady) {
-        let t = CollectionsTab.BG_STAR_ROTATE_SPEED * (e / 1e3);
+        let t = CollectionsTab.BG_STAR_ROTATE_SPEED * (deltaTime / 1e3);
         if (this._rotatingStar != null) {
           this._rotatingStar.rotation += t;
           this._rotatingStar.rotation %= 360;
           this._rotatingStar.invalidate();
         }
-        this._collectionView?.updateBonusProgressBar(false, e);
+        this._collectionView?.updateBonusProgressBar(false, deltaTime);
       } else if (this._loadingIcon != null) {
-        let t = CollectionsTab.LOADING_ICON_ROTATION_SPEED * (e / 1e3);
+        let t = CollectionsTab.LOADING_ICON_ROTATION_SPEED * (deltaTime / 1e3);
         this._loadingIcon.rotation += t;
         this._loadingIcon.rotation %= 360;
         this._loadingIcon.invalidate();
@@ -141,12 +141,12 @@ var CollectionsTab = class CollectionsTab {
       new NftBonusItemClaimResultMessageEvent(this.onBonusClaimResult),
       new NftRewardItemClaimResultMessageEvent(this.onRewardClaimResult),
     ];
-    for (let e of this._messageEvents) this._collectiblesController.addMessageEvent(e);
+    for (let messageEvent of this._messageEvents) this._collectiblesController.addMessageEvent(messageEvent);
   }
-  initializeWallets(e) {
+  initializeWallets(walletAddresses) {
     let walletSelection = this.walletSelection;
     if (walletSelection != null) {
-      if (e == null || e.length === 0) {
+      if (walletAddresses == null || walletAddresses.length === 0) {
         walletSelection.color = 13421772;
         walletSelection.disable();
         return;
@@ -154,7 +154,9 @@ var CollectionsTab = class CollectionsTab {
       walletSelection.color = 16777215;
       walletSelection.enable();
       walletSelection.populate(
-        e.map((r) => (r === this._collectiblesView.stardustWallet ? CollectiblesView.STARDUST_WALLET_DISPLAY_NAME : r)),
+        walletAddresses.map((address) =>
+          address === this._collectiblesView.stardustWallet ? CollectiblesView.STARDUST_WALLET_DISPLAY_NAME : address,
+        ),
       );
     }
   }
@@ -165,23 +167,23 @@ var CollectionsTab = class CollectionsTab {
       this.controller.localizationManager.getLocalization("collectibles.sort.score", "Score"),
     ]);
   }
-  onSortSelectAction = __name((e) => {
+  onSortSelectAction = __name((event) => {
     this.populateNavigationList();
   }, "onSortSelectAction");
   populateNavigationList() {
     this.clearNavigationList();
-    let e = [...this._collectionList];
+    let collections = [...this._collectionList];
     if (this.sortSelection?.selection === 1) {
-      e = this.sortCollectionsByProgress(e);
+      collections = this.sortCollectionsByProgress(collections);
     } else {
       if (this.sortSelection?.selection === 2) {
-        e = this.sortCollectionsByScore(e);
+        collections = this.sortCollectionsByScore(collections);
       } else {
-        e = this.sortCollectionsByClaimable(e);
+        collections = this.sortCollectionsByClaimable(collections);
       }
     }
-    for (let t of e) {
-      let collectionsNavigationNodeRenderer = new CollectionsNavigationNodeRenderer(this, t);
+    for (let collection of collections) {
+      let collectionsNavigationNodeRenderer = new CollectionsNavigationNodeRenderer(this, collection);
       if (collectionsNavigationNodeRenderer.window != null) {
         this._navigationList?.addListItem(collectionsNavigationNodeRenderer.window);
       }
@@ -189,45 +191,46 @@ var CollectionsTab = class CollectionsTab {
     }
     this.filterSearchResults();
   }
-  onFilterChangeAction = __name((e) => {
+  onFilterChangeAction = __name((event) => {
     this.filterSearchResults();
   }, "onFilterChangeAction");
   filterSearchResults() {
     if (this._navigationList == null) return;
-    let e = (this.searchInput?.text ?? "").toLowerCase();
+    let searchText = (this.searchInput?.text ?? "").toLowerCase();
     this._navigationList.autoArrangeItems = false;
-    for (let t of this._renderableItems)
-      if (t.window != null) {
-        t.window.visible = e.length === 0 || t.nftCollection.collectionName.toLowerCase().includes(e);
+    for (let renderableItem of this._renderableItems)
+      if (renderableItem.window != null) {
+        renderableItem.window.visible =
+          searchText.length === 0 || renderableItem.nftCollection.collectionName.toLowerCase().includes(searchText);
       }
     this._navigationList.autoArrangeItems = true;
-    this.setSearchState(e.length > 0);
+    this.setSearchState(searchText.length > 0);
   }
-  setSearchState(e) {
+  setSearchState(hasSearchText) {
     if (this.searchIcon != null) {
-      this.searchIcon.visible = e;
+      this.searchIcon.visible = hasSearchText;
     }
     if (this.searchPlaceholder != null) {
-      this.searchPlaceholder.visible = !e;
+      this.searchPlaceholder.visible = !hasSearchText;
     }
   }
-  onClearSearchAction = __name((e) => {
+  onClearSearchAction = __name((event) => {
     if (this.searchInput != null) {
       this.searchInput.text = "";
     }
     this.filterSearchResults();
   }, "onClearSearchAction");
-  onWalletSelectAction = __name((e) => {
+  onWalletSelectAction = __name((event) => {
     if (!this._ignoreWalletSelectionEvents) {
       this._collectiblesView.setActiveWalletIndex(this.walletSelection?.selection ?? -1);
     }
   }, "onWalletSelectAction");
-  onNftCollectionsMessage = __name((e) => {
+  onNftCollectionsMessage = __name((event) => {
     if (!this._pendingNavigationRefresh || (this._navigationList?.numListItems ?? 0) !== 0) return;
     this._pendingNavigationRefresh = false;
-    let t = ClassUtils.getParserAs(e, NftCollectionsMessageEventParser);
-    if (t != null) {
-      this._collectionList = t?.nftCollections ?? [];
+    let parser = ClassUtils.getParserAs(event, NftCollectionsMessageEventParser);
+    if (parser != null) {
+      this._collectionList = parser?.nftCollections ?? [];
       if (this.sortSelection != null) {
         this.sortSelection.selection = 0;
       }
@@ -241,61 +244,68 @@ var CollectionsTab = class CollectionsTab {
       }
     }
   }, "onNftCollectionsMessage");
-  sortCollectionsByScore(e) {
-    let t = e.filter((a) => a.collectionScore > 0);
-    let r = e.filter((a) => a.collectionScore <= 0);
-    t.sort((a, s) => s.collectionScore - a.collectionScore);
-    return t.concat(r);
+  sortCollectionsByScore(collections) {
+    let scoredCollections = collections.filter((collection) => collection.collectionScore > 0);
+    let unscoredCollections = collections.filter((collection) => collection.collectionScore <= 0);
+    scoredCollections.sort((left, right) => right.collectionScore - left.collectionScore);
+    return scoredCollections.concat(unscoredCollections);
   }
-  sortCollectionsByClaimable(e) {
-    let t = e.filter((s) => s.canClaimBonus);
-    let r = e.filter((s) => s.hasBonusItem && !s.canClaimBonus && !s.isBonusSnapshotPassed());
-    let a = e.filter((s) => !t.includes(s) && !r.includes(s));
-    return t.concat(r, a);
+  sortCollectionsByClaimable(collections) {
+    let claimableCollections = collections.filter((collection) => collection.canClaimBonus);
+    let pendingBonusCollections = collections.filter(
+      (collection) => collection.hasBonusItem && !collection.canClaimBonus && !collection.isBonusSnapshotPassed(),
+    );
+    let otherCollections = collections.filter(
+      (collection) => !claimableCollections.includes(collection) && !pendingBonusCollections.includes(collection),
+    );
+    return claimableCollections.concat(pendingBonusCollections, otherCollections);
   }
-  sortCollectionsByProgress(e) {
-    let t = e.filter((a) => a.progressPercentage > 0);
-    let r = e.filter((a) => a.progressPercentage <= 0);
-    t.sort((a, s) => s.progressPercentage - a.progressPercentage);
-    return t.concat(r);
+  sortCollectionsByProgress(collections) {
+    let progressedCollections = collections.filter((collection) => collection.progressPercentage > 0);
+    let unprogressedCollections = collections.filter((collection) => collection.progressPercentage <= 0);
+    progressedCollections.sort((left, right) => right.progressPercentage - left.progressPercentage);
+    return progressedCollections.concat(unprogressedCollections);
   }
-  sendClaimNotification(e) {
+  sendClaimNotification(success) {
     this.controller.catalog.events.dispatchEvent?.(
-      new CatalogEvent(e ? CatalogEvent.COLLECTIBLES_CLAIM_SUCCESS : CatalogEvent.COLLECTIBLES_CLAIM_FAIL),
+      new CatalogEvent(success ? CatalogEvent.COLLECTIBLES_CLAIM_SUCCESS : CatalogEvent.COLLECTIBLES_CLAIM_FAIL),
     );
   }
-  onBonusClaimResult = __name((e) => {
-    let t = ClassUtils.getParserAs(e, NftBonusItemClaimResultMessageEventParser);
+  onBonusClaimResult = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, NftBonusItemClaimResultMessageEventParser);
     if (
-      t == null ||
-      (this.sendClaimNotification(t.success ?? false), this._collectiblesView.activeWallet !== t.walletAddress)
+      parser == null ||
+      (this.sendClaimNotification(parser.success ?? false),
+      this._collectiblesView.activeWallet !== parser.walletAddress)
     )
       return;
-    let collectionById = this.getCollectionById(t.collectionId ?? "");
+    let collectionById = this.getCollectionById(parser.collectionId ?? "");
     if (collectionById != null) {
-      collectionById.claimBonusFinished(t.success ?? false);
-      if (this._collectionView?.nftCollection.collectionId === t.collectionId) {
-        this._collectionView?.claimingFinished(true, t.success ?? false);
+      collectionById.claimBonusFinished(parser.success ?? false);
+      if (this._collectionView?.nftCollection.collectionId === parser.collectionId) {
+        this._collectionView?.claimingFinished(true, parser.success ?? false);
       }
     }
   }, "onBonusClaimResult");
-  onRewardClaimResult = __name((e) => {
-    let t = ClassUtils.getParserAs(e, NftRewardItemClaimResultMessageEventParser);
+  onRewardClaimResult = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, NftRewardItemClaimResultMessageEventParser);
     if (
-      t == null ||
-      (this.sendClaimNotification(t.success ?? false), this._collectiblesView.activeWallet !== t.walletAddress)
+      parser == null ||
+      (this.sendClaimNotification(parser.success ?? false),
+      this._collectiblesView.activeWallet !== parser.walletAddress)
     )
       return;
-    let collectionById = this.getCollectionById(t.collectionId ?? "");
+    let collectionById = this.getCollectionById(parser.collectionId ?? "");
     if (collectionById != null) {
-      collectionById.claimRewardFinished(t.success ?? false);
-      if (this._collectionView?.nftCollection.collectionId === t.collectionId) {
-        this._collectionView?.claimingFinished(false, t.success ?? false);
+      collectionById.claimRewardFinished(parser.success ?? false);
+      if (this._collectionView?.nftCollection.collectionId === parser.collectionId) {
+        this._collectionView?.claimingFinished(false, parser.success ?? false);
       }
     }
   }, "onRewardClaimResult");
-  getCollectionById(e) {
-    for (let t of this._renderableItems) if (t.nftCollection.collectionId === e) return t.nftCollection;
+  getCollectionById(collectionId) {
+    for (let renderableItem of this._renderableItems)
+      if (renderableItem.nftCollection.collectionId === collectionId) return renderableItem.nftCollection;
     return null;
   }
   setReady(isReady) {
@@ -307,24 +317,24 @@ var CollectionsTab = class CollectionsTab {
     }
     this._isReady = isReady;
   }
-  requestCollections(e) {
+  requestCollections(walletAddress) {
     this.clearNavigationList();
     this._pendingNavigationRefresh = true;
-    this._collectiblesController.send(new GetNftCollectionsMessageComposer(e ?? ""));
+    this._collectiblesController.send(new GetNftCollectionsMessageComposer(walletAddress ?? ""));
   }
   clearNavigationList() {
     this._activeNavigationNode = null;
     this._navigationList?.removeListItems();
-    for (let e of this._renderableItems) e.dispose();
+    for (let renderableItem of this._renderableItems) renderableItem.dispose();
     this._renderableItems = [];
     this._collectionView?.dispose();
     this._collectionView = null;
   }
   removeMessageEvents() {
     if (this._messageEvents != null) {
-      for (let e of this._messageEvents) {
-        this._collectiblesController.removeMessageEvent(e);
-        e.dispose();
+      for (let messageEvent of this._messageEvents) {
+        this._collectiblesController.removeMessageEvent(messageEvent);
+        messageEvent.dispose();
       }
       this._messageEvents = null;
     }

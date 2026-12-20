@@ -1,18 +1,20 @@
-function normalizeClickCount(i) {
-  return !Number.isFinite(i) || i <= 0 ? 0 : Math.trunc(i);
+function normalizeClickCount(clickCount) {
+  return !Number.isFinite(clickCount) || clickCount <= 0 ? 0 : Math.trunc(clickCount);
 }
 __name(normalizeClickCount, "normalizeClickCount");
-function isDoubleClickOfPreviousClick(i, e) {
+function isDoubleClickOfPreviousClick(previousEvent, event) {
   if (
-    i == null ||
-    i.type !== FlashMouseEvent.CLICK ||
-    e.type !== FlashMouseEvent.DOUBLE_CLICK ||
-    i.stageX !== e.stageX ||
-    i.stageY !== e.stageY
+    previousEvent == null ||
+    previousEvent.type !== FlashMouseEvent.CLICK ||
+    event.type !== FlashMouseEvent.DOUBLE_CLICK ||
+    previousEvent.stageX !== event.stageX ||
+    previousEvent.stageY !== event.stageY
   )
     return false;
-  let t = normalizeClickCount(i.clickCount);
-  let r = normalizeClickCount(e.clickCount);
-  return r < 2 ? false : t === 0 || t === r || t + 1 === r;
+  let previousClickCount = normalizeClickCount(previousEvent.clickCount);
+  let clickCount = normalizeClickCount(event.clickCount);
+  return clickCount < 2
+    ? false
+    : previousClickCount === 0 || previousClickCount === clickCount || previousClickCount + 1 === clickCount;
 }
 __name(isDoubleClickOfPreviousClick, "isDoubleClickOfPreviousClick");

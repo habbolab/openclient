@@ -161,8 +161,8 @@ var AvatarEditor = class AvatarEditor extends FlashSprite {
       ExternalInterface.call(AvatarEditor.CHECK_FOR_HC_MEMBERSHIP_FUNCTION);
     }
   }
-  checkForHcMembership(t) {
-    if (t === "OK") {
+  checkForHcMembership(result) {
+    if (result === "OK") {
       this._hcMember = true;
       this.populateColors();
       if (this._hcLockOverlay != null) {
@@ -173,26 +173,26 @@ var AvatarEditor = class AvatarEditor extends FlashSprite {
   nameChangeCompleted(t = false) {
     this._context.editorFinished();
   }
-  showHideGrid(t = false) {
+  showHideGrid(visible = false) {
     if (this._grid != null) {
-      this._grid.visible = t;
+      this._grid.visible = visible;
     }
     if (this._colorGrid != null) {
-      this._colorGrid.visible = t;
+      this._colorGrid.visible = visible;
     }
     if (this._maleRadioButton != null) {
-      this._maleRadioButton.visible = t;
+      this._maleRadioButton.visible = visible;
     }
     if (this._femaleRadioButton != null) {
-      this._femaleRadioButton.visible = t;
+      this._femaleRadioButton.visible = visible;
     }
     if (this._saveButton != null) {
-      this._saveButton.visible = t;
+      this._saveButton.visible = visible;
     }
   }
-  showHideButtons(t) {
+  showHideButtons(visible) {
     if (this._saveButton != null) {
-      this._saveButton.visible = t;
+      this._saveButton.visible = visible;
     }
   }
   onRandomize = __name((t) => {
@@ -375,49 +375,51 @@ var AvatarEditor = class AvatarEditor extends FlashSprite {
     this._hairThumbButtons = [];
     this._thumbs.clear();
   }
-  rebuildGrids(t) {
+  rebuildGrids(withListener) {
     this.clearGrids();
     this.populateThumbs();
     for (let i = 0; i < AvatarEditor.CATEGORIES.length; i++) {
-      let a = AvatarEditor.CATEGORIES[i];
-      let s = this._thumbs.get(a) ?? [];
-      let o = this.getSelectedColorsForGender(this._gender).get(a) ?? [];
-      let d = Math.min(s.length, AvatarEditor.MAX_THUMBS_PER_CATEGORY);
-      if (a === AvatarFigurePartType.HAIR) {
+      let category = AvatarEditor.CATEGORIES[i];
+      let categoryThumbs = this._thumbs.get(category) ?? [];
+      let categoryColors = this.getSelectedColorsForGender(this._gender).get(category) ?? [];
+      let thumbCount = Math.min(categoryThumbs.length, AvatarEditor.MAX_THUMBS_PER_CATEGORY);
+      if (category === AvatarFigurePartType.HAIR) {
         this._hairThumbButtons = [];
       }
-      for (let j = 0; j < d; j++) {
-        let l = (s[j] ?? "").split("-");
-        let b = l[0] ?? "";
-        let _ = l[1] ?? "";
-        if (o.length > 1) {
-          this._multiColorSets.set(_, [...o]);
+      for (let j = 0; j < thumbCount; j++) {
+        let thumbParts = (categoryThumbs[j] ?? "").split("-");
+        let partType = thumbParts[0] ?? "";
+        let setId = thumbParts[1] ?? "";
+        if (categoryColors.length > 1) {
+          this._multiColorSets.set(setId, [...categoryColors]);
         }
-        let u = j * 50 + j * 10;
-        let p = i * 53 + i * 10;
-        let roundButton = new RoundButton(u, p, this.gridClick);
-        let v = t
+        let buttonX = j * 50 + j * 10;
+        let buttonY = i * 53 + i * 10;
+        let roundButton = new RoundButton(buttonX, buttonY, this.gridClick);
+        let avatarImage = withListener
           ? (this._context.avatarRenderManager_?.createAvatarImage(
-              l.concat(o).join("-"),
+              thumbParts.concat(categoryColors).join("-"),
               AvatarScaleType.LARGE,
               null,
               this,
             ) ?? null)
-          : (this._context.avatarRenderManager_?.createAvatarImage(l.concat(o).join("-"), AvatarScaleType.LARGE) ??
-            null);
-        let croppedImage = v?.getCroppedImage(
-          b === AvatarFigurePartType.HEAD ? AvatarSetType.HEAD : AvatarSetType.FULL,
+          : (this._context.avatarRenderManager_?.createAvatarImage(
+              thumbParts.concat(categoryColors).join("-"),
+              AvatarScaleType.LARGE,
+            ) ?? null);
+        let croppedImage = avatarImage?.getCroppedImage(
+          partType === AvatarFigurePartType.HEAD ? AvatarSetType.HEAD : AvatarSetType.FULL,
         );
         this._grid?.addChild(roundButton);
         this._allThumbButtons.push(roundButton);
-        if (b === AvatarFigurePartType.HAIR) {
+        if (partType === AvatarFigurePartType.HAIR) {
           this._hairThumbButtons.push(roundButton);
         }
         if (croppedImage != null) {
           roundButton.addIcon(croppedImage);
         }
-        v?.dispose();
-        roundButton.name = `${b}_${_}`;
+        avatarImage?.dispose();
+        roundButton.name = `${partType}_${setId}`;
         if (this._currentlyEditedThumb != null && roundButton.name === this._currentlyEditedThumb.name) {
           roundButton.select();
           this._currentlyEditedThumb = roundButton;
@@ -428,40 +430,45 @@ var AvatarEditor = class AvatarEditor extends FlashSprite {
     this.updateSelections();
   }
   updateFigure() {
-    let t = this;
-    let r = {
+    let editor = this;
+    let listener = {
       get disposed() {
-        return t._avatarImageListener !== this;
+        return editor._avatarImageListener !== this;
       },
       dispose() {
         if (!this.disposed) {
-          t._avatarImageListener = null;
+          editor._avatarImageListener = null;
         }
       },
-      avatarImageReady(a) {
+      avatarImageReady(figure) {
         if (!this.disposed) {
           this.dispose();
-          t.updateOnboardingAvatarImage(a);
+          editor.updateOnboardingAvatarImage(figure);
         }
       },
     };
-    this._avatarImageListener = r;
-    this.updateOnboardingAvatarImage(this.getFigure(), r);
+    this._avatarImageListener = listener;
+    this.updateOnboardingAvatarImage(this.getFigure(), listener);
     this.updateSelections();
   }
-  updateOnboardingAvatarImage(t, r = null) {
+  updateOnboardingAvatarImage(figure, listener = null) {
     let figureContainer = this._figureContainer;
-    let avatarImage = this._context.avatarRenderManager_?.createAvatarImage(t, AvatarScaleType.LARGE, this._gender, r);
-    if (figureContainer == null || avatarImage == null || r?.disposed) {
+    let avatarImage = this._context.avatarRenderManager_?.createAvatarImage(
+      figure,
+      AvatarScaleType.LARGE,
+      this._gender,
+      listener,
+    );
+    if (figureContainer == null || avatarImage == null || listener?.disposed) {
       avatarImage?.dispose();
       return;
     }
     try {
       avatarImage.setDirection(AvatarSetType.FULL, 4);
-      let o = avatarImage.getImage(AvatarSetType.FULL, false)?.clone();
-      if (o != null) {
+      let image = avatarImage.getImage(AvatarSetType.FULL, false)?.clone();
+      if (image != null) {
         let bitmapData = figureContainer.bitmapData;
-        figureContainer.bitmapData = o;
+        figureContainer.bitmapData = image;
         bitmapData?.dispose();
       }
     } finally {
@@ -469,38 +476,38 @@ var AvatarEditor = class AvatarEditor extends FlashSprite {
     }
   }
   getFigure() {
-    let t = [];
+    let parts = [];
     let selectedSetsForGender = this.getSelectedSetsForGender(this._gender);
     let selectedColorsForGender = this.getSelectedColorsForGender(this._gender);
-    for (let [s, o] of selectedSetsForGender.entries()) {
-      let d = [...(selectedColorsForGender.get(s) ?? [])];
-      if (d.length > 1) {
-        d[1] = "25";
+    for (let [partType, setId] of selectedSetsForGender.entries()) {
+      let colorIds = [...(selectedColorsForGender.get(partType) ?? [])];
+      if (colorIds.length > 1) {
+        colorIds[1] = "25";
       }
-      t.push([s, o].concat(d).join("-"));
+      parts.push([partType, setId].concat(colorIds).join("-"));
     }
-    return t.join(".");
+    return parts.join(".");
   }
   setRandomFigure() {
-    let r = this.getRandomFigureData().split(".");
+    let figureParts = this.getRandomFigureData().split(".");
     let selectedSetsForGender = this.getSelectedSetsForGender(this._gender);
     let selectedColorsForGender = this.getSelectedColorsForGender(this._gender);
-    let o = "";
-    for (let d of r) {
-      let c = d.split("-");
-      if (c.length < 3) continue;
-      let f = c[0] ?? "";
-      let l = c[1] ?? "";
-      let b = [c[2] ?? ""];
-      selectedSetsForGender.set(f, l);
-      if (c.length > 3 && c[3] != null) {
-        b.push(c[3]);
+    let hairButtonName = "";
+    for (let d of figureParts) {
+      let partFields = d.split("-");
+      if (partFields.length < 3) continue;
+      let partType = partFields[0] ?? "";
+      let setId = partFields[1] ?? "";
+      let colorIds = [partFields[2] ?? ""];
+      selectedSetsForGender.set(partType, setId);
+      if (partFields.length > 3 && partFields[3] != null) {
+        colorIds.push(partFields[3]);
       }
-      selectedColorsForGender.set(f, b);
-      let u = (this._colors.get(f) ?? []).find((p) => p.name === `${f}_${c[2]}`);
-      this.setSelectedColor(f, u);
-      if (f === AvatarFigurePartType.HAIR) {
-        o = `${f}_${l}`;
+      selectedColorsForGender.set(partType, colorIds);
+      let colorButton = (this._colors.get(partType) ?? []).find((p) => p.name === `${partType}_${partFields[2]}`);
+      this.setSelectedColor(partType, colorButton);
+      if (partType === AvatarFigurePartType.HAIR) {
+        hairButtonName = `${partType}_${setId}`;
       }
     }
     this._editedSetType = AvatarFigurePartType.HAIR;
@@ -509,7 +516,7 @@ var AvatarEditor = class AvatarEditor extends FlashSprite {
     this.updateFigure();
     this.renderColors();
     for (let d of this._hairThumbButtons)
-      if (d.name === o) {
+      if (d.name === hairButtonName) {
         d.select();
         d.currentlyEditing();
         this._currentlyEditedThumb = d;
@@ -521,21 +528,21 @@ var AvatarEditor = class AvatarEditor extends FlashSprite {
     }
   }
   getRandomFigureData() {
-    let t =
+    let figures =
       this._gender === AvatarEditor.GENDER_MALE ? AvatarEditor.RANDOM_MALE_FIGURES : AvatarEditor.RANDOM_FEMALE_FIGURES;
     let selectedSetsForGender = this.getSelectedSetsForGender(this._gender);
-    let a = t.filter(
-      (o) =>
-        o.split(".").filter((c) => {
-          let [f, l] = c.split("-");
-          return selectedSetsForGender.get(f) !== l;
+    let differingFigures = figures.filter(
+      (figure) =>
+        figure.split(".").filter((part) => {
+          let [partType, setId] = part.split("-");
+          return selectedSetsForGender.get(partType) !== setId;
         }).length > 1,
     );
-    let s = a.length > 0 ? a : t;
-    return s[Math.floor(Math.random() * s.length)];
+    let candidates = differingFigures.length > 0 ? differingFigures : figures;
+    return candidates[Math.floor(Math.random() * candidates.length)];
   }
   populateThumbs() {
-    for (let t of AvatarEditor.CATEGORIES) this._thumbs.set(t, this.populateCategory(t));
+    for (let category of AvatarEditor.CATEGORIES) this._thumbs.set(category, this.populateCategory(category));
     this._thumbs.set(AvatarFigurePartType.EYE_ACCESSORY, this.populateCategory(AvatarFigurePartType.EYE_ACCESSORY));
     this._thumbs.set(AvatarFigurePartType.FACE_ACCESSORY, this.populateCategory(AvatarFigurePartType.FACE_ACCESSORY));
     this._thumbs.set(AvatarFigurePartType.HEAD_ACCESSORY, this.populateCategory(AvatarFigurePartType.HEAD_ACCESSORY));
@@ -544,136 +551,140 @@ var AvatarEditor = class AvatarEditor extends FlashSprite {
     let figureData = this._context.avatarRenderManager_?.getFigureData();
     this._colors.clear();
     if (figureData != null)
-      for (let r of AvatarEditor.CATEGORIES.concat(AvatarEditor.EXTRA_CATEGORIES)) {
-        let setType = figureData.getSetType(r);
+      for (let category of AvatarEditor.CATEGORIES.concat(AvatarEditor.EXTRA_CATEGORIES)) {
+        let setType = figureData.getSetType(category);
         if (setType == null) continue;
         let palette = figureData.getPalette(setType.paletteID);
         if (palette == null) continue;
-        let o = [];
-        for (let d of palette.colors.values()) {
-          if (o.length === AvatarEditor.COLOR_GRID_ROWS * AvatarEditor.COLOR_GRID_COLUMNS) break;
-          if (d.isSelectable) {
-            o.push(this.createColorButton(d, r));
+        let colorButtons = [];
+        for (let partColor of palette.colors.values()) {
+          if (colorButtons.length === AvatarEditor.COLOR_GRID_ROWS * AvatarEditor.COLOR_GRID_COLUMNS) break;
+          if (partColor.isSelectable) {
+            colorButtons.push(this.createColorButton(partColor, category));
           }
         }
-        o.sort((d, c) => d.index - c.index);
-        this._colors.set(r, o);
+        colorButtons.sort((d, c) => d.index - c.index);
+        this._colors.set(category, colorButtons);
       }
   }
-  createColorButton(partColor, r) {
+  createColorButton(partColor, category) {
     let colorButton = new ColorButton(0, 0, this.colorSelected, 16777215, partColor.rgb);
-    colorButton.name = `${r}_${partColor.id}`;
+    colorButton.name = `${category}_${partColor.id}`;
     colorButton.setColor(partColor.rgb);
     colorButton.index = partColor.index;
     colorButton.club = partColor.clubLevel > 0;
     return colorButton;
   }
-  colorSelected = __name((t) => {
-    let r = t.name.split("_");
-    let a = r[0] ?? "";
-    let o = [r[1] ?? ""];
-    let d = this.getSelectedSetsForGender(this._gender).get(a);
-    let c = d != null ? this._multiColorSets.get(d) : null;
-    if (c != null && c.length > 1) {
-      o.push("25");
+  colorSelected = __name((colorButton) => {
+    let nameParts = colorButton.name.split("_");
+    let category = nameParts[0] ?? "";
+    let colorIds = [nameParts[1] ?? ""];
+    let setId = this.getSelectedSetsForGender(this._gender).get(category);
+    let multiColorIds = setId != null ? this._multiColorSets.get(setId) : null;
+    if (multiColorIds != null && multiColorIds.length > 1) {
+      colorIds.push("25");
     }
-    this.getSelectedColorsForGender(this._gender).set(a, o);
-    this.setSelectedColor(a, t);
+    this.getSelectedColorsForGender(this._gender).set(category, colorIds);
+    this.setSelectedColor(category, colorButton);
     this.rebuildGrids(true);
     this.updateFigure();
   }, "colorSelected");
-  setSelectedColor(t, r) {
-    this._selectedColors.get(t)?.unselect();
-    if (r == null) {
-      this._selectedColors.delete(t);
+  setSelectedColor(category, colorButton) {
+    this._selectedColors.get(category)?.unselect();
+    if (colorButton == null) {
+      this._selectedColors.delete(category);
       return;
     }
-    this._selectedColors.set(t, r);
-    r.select();
+    this._selectedColors.set(category, colorButton);
+    colorButton.select();
   }
   renderColors() {
     if (this._colorGrid == null) return;
     for (; this._colorGrid.numChildren > 0;) this._colorGrid.removeChildAt(0);
-    let t = this._colors.get(this._editedSetType);
-    if (t != null)
-      for (let i = 0; i < t.length; i++) {
-        let a = t[i];
-        let s = i % AvatarEditor.COLOR_GRID_COLUMNS;
-        let o = Math.trunc(i / AvatarEditor.COLOR_GRID_COLUMNS);
-        a.x = s * 50 + s * 2;
-        a.y = o * 53 + o * 10;
-        this._colorGrid.addChild(a);
+    let colorButtons = this._colors.get(this._editedSetType);
+    if (colorButtons != null)
+      for (let i = 0; i < colorButtons.length; i++) {
+        let colorButton = colorButtons[i];
+        let column = i % AvatarEditor.COLOR_GRID_COLUMNS;
+        let row = Math.trunc(i / AvatarEditor.COLOR_GRID_COLUMNS);
+        colorButton.x = column * 50 + column * 2;
+        colorButton.y = row * 53 + row * 10;
+        this._colorGrid.addChild(colorButton);
       }
   }
-  populateCategory(t) {
-    let r = [];
+  populateCategory(category) {
+    let setIds = [];
     let figureData = this._context.avatarRenderManager_?.getFigureData();
-    let setType = figureData?.getSetType(t) ?? null;
-    let o = setType != null ? (figureData?.getPalette(setType.paletteID) ?? null) : null;
-    if (setType == null || o == null) return r;
-    let d = 0;
-    for (let c of setType.partSets.getValues()) {
-      let f = true;
-      if (c.clubLevel > 0) {
-        f = this._showHcItems;
+    let setType = figureData?.getSetType(category) ?? null;
+    let palette = setType != null ? (figureData?.getPalette(setType.paletteID) ?? null) : null;
+    if (setType == null || palette == null) return setIds;
+    let count = 0;
+    for (let partSet of setType.partSets.getValues()) {
+      let allowed = true;
+      if (partSet.clubLevel > 0) {
+        allowed = this._showHcItems;
       }
       if (
-        !(!f || !c.hiddenLayers || (c.gender !== this._gender && c.gender !== AvatarEditor.GENDER_UNISEX)) &&
-        (r.push([t, c.id].join("-")), d++, d === AvatarEditor.MAX_SETS_PER_TYPE)
+        !(
+          !allowed ||
+          !partSet.hiddenLayers ||
+          (partSet.gender !== this._gender && partSet.gender !== AvatarEditor.GENDER_UNISEX)
+        ) &&
+        (setIds.push([category, partSet.id].join("-")), count++, count === AvatarEditor.MAX_SETS_PER_TYPE)
       )
         break;
     }
-    return r;
+    return setIds;
   }
   getCurrentlySelectedItems() {
-    let t = [];
+    let items = [];
     let selectedSetsForGender = this.getSelectedSetsForGender(this._gender);
     for (let a of AvatarEditor.CATEGORIES) {
       let s = selectedSetsForGender.get(a);
       if (s != null) {
-        t.push(s);
+        items.push(s);
       }
     }
     for (let a of AvatarEditor.EXTRA_CATEGORIES) {
       let s = selectedSetsForGender.get(a);
       if (s != null) {
-        t.push(s);
+        items.push(s);
       }
     }
-    return t;
+    return items;
   }
   updateSelections() {
     let currentlySelectedItems = this.getCurrentlySelectedItems();
-    for (let r of this._allThumbButtons) {
-      let s = r.name.split("_")[1] ?? "";
-      if (currentlySelectedItems.includes(s)) {
-        r.select();
+    for (let button of this._allThumbButtons) {
+      let setId = button.name.split("_")[1] ?? "";
+      if (currentlySelectedItems.includes(setId)) {
+        button.select();
       } else {
-        r.unselect();
+        button.unselect();
       }
     }
   }
   gridClick = __name((currentlyEditedThumb) => {
-    let r = currentlyEditedThumb.name.split("_");
-    let a = r[0] ?? "";
-    let s = r[1] ?? "";
+    let nameParts = currentlyEditedThumb.name.split("_");
+    let category = nameParts[0] ?? "";
+    let setId = nameParts[1] ?? "";
     let currentlySelectedItems = this.getCurrentlySelectedItems();
     this._currentlyEditedThumb?.unselect();
-    let d = currentlySelectedItems.includes(s);
+    let alreadySelected = currentlySelectedItems.includes(setId);
     this._currentlyEditedThumb = currentlyEditedThumb;
     if (
-      a === AvatarFigurePartType.HEAD ||
-      a === AvatarFigurePartType.LEGS ||
-      (this._gender === AvatarEditor.GENDER_FEMALE && a === AvatarFigurePartType.CHEST)
+      category === AvatarFigurePartType.HEAD ||
+      category === AvatarFigurePartType.LEGS ||
+      (this._gender === AvatarEditor.GENDER_FEMALE && category === AvatarFigurePartType.CHEST)
     ) {
-      d = false;
+      alreadySelected = false;
     }
-    this._editedSetType = a;
-    if (d) {
+    this._editedSetType = category;
+    if (alreadySelected) {
       this.getSelectedSetsForGender(this._gender).delete(this._editedSetType);
       this._currentlyEditedThumb = null;
     } else {
-      this.getSelectedSetsForGender(this._gender).set(this._editedSetType, s);
+      this.getSelectedSetsForGender(this._gender).set(this._editedSetType, setId);
       this._currentlyEditedThumb.select();
       this._currentlyEditedThumb.currentlyEditing();
     }
@@ -686,20 +697,20 @@ var AvatarEditor = class AvatarEditor extends FlashSprite {
     );
     this._context.submitName();
   }, "saveOutfit");
-  getSelectedSetsForGender(t) {
-    let r = this._selectedSetIdsByGender.get(t);
-    if (r == null) {
-      r = new Map();
-      this._selectedSetIdsByGender.set(t, r);
+  getSelectedSetsForGender(gender) {
+    let sets = this._selectedSetIdsByGender.get(gender);
+    if (sets == null) {
+      sets = new Map();
+      this._selectedSetIdsByGender.set(gender, sets);
     }
-    return r;
+    return sets;
   }
-  getSelectedColorsForGender(t) {
-    let r = this._selectedColorIdsByGender.get(t);
-    if (r == null) {
-      r = new Map();
-      this._selectedColorIdsByGender.set(t, r);
+  getSelectedColorsForGender(gender) {
+    let colors = this._selectedColorIdsByGender.get(gender);
+    if (colors == null) {
+      colors = new Map();
+      this._selectedColorIdsByGender.set(gender, colors);
     }
-    return r;
+    return colors;
   }
 };

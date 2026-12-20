@@ -44,12 +44,12 @@ var ConditionTypes = class {
   get types() {
     return this._types;
   }
-  getByCode(e) {
-    for (let t of this._types) if (t.code === e || t.negativeCode === e) return t;
+  getByCode(code) {
+    for (let type of this._types) if (type.code === code || type.negativeCode === code) return type;
     return null;
   }
-  getElementByCode(e) {
-    return this.getByCode(e);
+  getElementByCode(code) {
+    return this.getByCode(code);
   }
   acceptTriggerable(triggerable) {
     return triggerable instanceof ConditionDefinition;

@@ -33,11 +33,11 @@ var WiredUIKeyboardView = class {
     let childByName = this._window.findChildByName("keyboard_background");
     childByName.etching = [0, 0, 0];
     this._window.addChildAt(childByName, 0);
-    this._window.procedure = (a, s) => {
-      if (a instanceof WindowEvent && a.type === WindowMouseEvent.DOWN && this._displayStage) {
+    this._window.procedure = (event, target) => {
+      if (event instanceof WindowEvent && event.type === WindowMouseEvent.DOWN && this._displayStage) {
         this._r5dcfdcc5e0f215();
       } else {
-        if (a instanceof WindowEvent && a.type === WindowMouseEvent.CLICK && s === this._r5e641fd6fa5663) {
+        if (event instanceof WindowEvent && event.type === WindowMouseEvent.CLICK && target === this._r5e641fd6fa5663) {
           this._window.blend = this._window.blend === 1 ? 0.3 : 1;
         }
       }
@@ -66,18 +66,18 @@ var WiredUIKeyboardView = class {
     for (let r of this._keys.values()) r.window.visible = false;
     let r5f4d003b001309 = this._r5f4d003b001309;
     for (let r of WiredUIKeyboardLayout.ROWS.flat()) {
-      let a =
+      let isArrow =
         WiredUIKeyboardLayout._rff3a15b3ae1621.includes(r) ||
         (data.bindWasdToArrows && WiredUIKeyboardLayout._rc3db095599e7a1.includes(r));
-      if (!this.hasKey(r) && !(r5f4d003b001309 && a)) continue;
-      let s = this._keys.get(r);
-      if (!s) {
-        s = new WiredUIKeyboardKey(this._re2f2f32f5192da, r, this.press, this.release);
-        this._window.content.addChild(s.window);
-        this._keys.set(r, s);
+      if (!this.hasKey(r) && !(r5f4d003b001309 && isArrow)) continue;
+      let key = this._keys.get(r);
+      if (!key) {
+        key = new WiredUIKeyboardKey(this._re2f2f32f5192da, r, this.press, this.release);
+        this._window.content.addChild(key.window);
+        this._keys.set(r, key);
       }
-      s.window.visible = true;
-      s.enabled = this.hasKey(r);
+      key.window.visible = true;
+      key.enabled = this.hasKey(r);
     }
     this._rb2240f16f1d924();
     this.layout();
@@ -96,101 +96,108 @@ var WiredUIKeyboardView = class {
     this._r5dcfdcc5e0f215();
   }
   layout() {
-    let e = this.hasKey(32);
-    let t = this.hasKey(13);
+    let hasSpace = this.hasKey(32);
+    let hasEnter = this.hasKey(13);
     let r5f4d003b001309 = this._r5f4d003b001309;
-    let a = this._data.bindWasdToArrows && r5f4d003b001309;
-    let s = 3 * __wM + 2 * __s0;
-    let o = a ? 2 * s + __Nht : s;
-    let d = [];
-    let c = [];
+    let showWasd = this._data.bindWasdToArrows && r5f4d003b001309;
+    let clusterWidth = 3 * __wM + 2 * __s0;
+    let totalClusterWidth = showWasd ? 2 * clusterWidth + __Nht : clusterWidth;
+    let letters = [];
+    let digits = [];
     for (let _ of WiredUIKeyboardLayout.ROWS.flat())
-      if (!(!this.hasKey(_) || (a && WiredUIKeyboardLayout._rc3db095599e7a1.includes(_)))) {
+      if (!(!this.hasKey(_) || (showWasd && WiredUIKeyboardLayout._rc3db095599e7a1.includes(_)))) {
         if (_ >= 48 && _ <= 57) {
-          c.push(_);
+          digits.push(_);
         } else {
           if (_ >= 65 && _ <= 90) {
-            d.push(_);
+            letters.push(_);
           }
         }
       }
-    let f = Math.min(__Dht, Math.max(c.length, d.length));
-    let l = Math.max(200, o + 20, f * (__wM + __s0) - __s0 + 20);
-    this._window.width += l - this._window.content.width;
-    let b = this._r9220538472ca52(c, l, 10);
-    if (c.length && d.length) {
-      b += __eKe;
+    let columns = Math.min(__Dht, Math.max(digits.length, letters.length));
+    let contentWidth = Math.max(200, totalClusterWidth + 20, columns * (__wM + __s0) - __s0 + 20);
+    this._window.width += contentWidth - this._window.content.width;
+    let y = this._r9220538472ca52(digits, contentWidth, 10);
+    if (digits.length && letters.length) {
+      y += __eKe;
     }
-    b = this._r9220538472ca52(d, l, b);
+    y = this._r9220538472ca52(letters, contentWidth, y);
     if (r5f4d003b001309) {
-      if (c.length || d.length) {
-        b += __eKe;
+      if (digits.length || letters.length) {
+        y += __eKe;
       }
-      let _ = Math.floor((l - o) / 2);
-      if (a) {
-        this._ra098d5f028d86a(WiredUIKeyboardLayout._rc3db095599e7a1, _, b);
-        _ += s + __Nht;
+      let _ = Math.floor((contentWidth - totalClusterWidth) / 2);
+      if (showWasd) {
+        this._ra098d5f028d86a(WiredUIKeyboardLayout._rc3db095599e7a1, _, y);
+        _ += clusterWidth + __Nht;
       }
-      this._ra098d5f028d86a(WiredUIKeyboardLayout._rff3a15b3ae1621, _, b);
-      b += 2 * (__sDe + __s0);
+      this._ra098d5f028d86a(WiredUIKeyboardLayout._rff3a15b3ae1621, _, y);
+      y += 2 * (__sDe + __s0);
     }
-    if (e || t) {
-      if (c.length || d.length || r5f4d003b001309) {
-        b += __eKe;
+    if (hasSpace || hasEnter) {
+      if (digits.length || letters.length || r5f4d003b001309) {
+        y += __eKe;
       }
-      let _ = t ? __wM * WiredUIKeyboardLayout.units(13) : 0;
-      let u = e && t ? __s0 : 0;
-      let p = e ? Math.min(160, l - 20 - _ - u) : 0;
-      let m = Math.floor((l - p - u - _) / 2);
-      if (e) {
-        this._r5ee778bf3c9645(32, m, b, p);
+      let _ = hasEnter ? __wM * WiredUIKeyboardLayout.units(13) : 0;
+      let gap = hasSpace && hasEnter ? __s0 : 0;
+      let spaceWidth = hasSpace ? Math.min(160, contentWidth - 20 - _ - gap) : 0;
+      let startX = Math.floor((contentWidth - spaceWidth - gap - _) / 2);
+      if (hasSpace) {
+        this._r5ee778bf3c9645(32, startX, y, spaceWidth);
       }
-      if (t) {
-        this._r5ee778bf3c9645(13, m + p + u, b, _);
+      if (hasEnter) {
+        this._r5ee778bf3c9645(13, startX + spaceWidth + gap, y, _);
       }
-      b += __sDe + __s0;
+      y += __sDe + __s0;
     }
-    this._window.height += b + 6 - this._window.content.height;
+    this._window.height += y + 6 - this._window.content.height;
   }
-  _r9220538472ca52(e, t, r) {
-    let a = __wM + __s0;
-    let s = Math.max(1, Math.min(__Dht, Math.floor((t - 20 + __s0) / a)));
-    for (let i = 0; i < e.length; i += s) {
-      let d = Math.min(s, e.length - i);
-      let c = Math.floor((t - d * a + __s0) / 2);
-      for (let j = 0; j < d; j++) this._r5ee778bf3c9645(e[i + j], c + j * a, r, __wM);
-      r += __sDe + __s0;
+  _r9220538472ca52(codes, width, y) {
+    let step = __wM + __s0;
+    let perRow = Math.max(1, Math.min(__Dht, Math.floor((width - 20 + __s0) / step)));
+    for (let i = 0; i < codes.length; i += perRow) {
+      let count = Math.min(perRow, codes.length - i);
+      let startX = Math.floor((width - count * step + __s0) / 2);
+      for (let j = 0; j < count; j++) this._r5ee778bf3c9645(codes[i + j], startX + j * step, y, __wM);
+      y += __sDe + __s0;
     }
-    return r;
+    return y;
   }
-  _ra098d5f028d86a(e, t, r) {
-    e.forEach((a, s) =>
-      this._r5ee778bf3c9645(a, t + (s === 0 ? 1 : s - 1) * (__wM + __s0), r + (s === 0 ? 0 : __sDe + __s0), __wM),
+  _ra098d5f028d86a(codes, x, y) {
+    codes.forEach((code, index) =>
+      this._r5ee778bf3c9645(
+        code,
+        x + (index === 0 ? 1 : index - 1) * (__wM + __s0),
+        y + (index === 0 ? 0 : __sDe + __s0),
+        __wM,
+      ),
     );
   }
-  _r5ee778bf3c9645(e, t, r, a) {
-    let s = this._keys.get(e);
-    s._r474facda3b8955(a);
-    s.window.x = t;
-    s.window.y = r;
+  _r5ee778bf3c9645(code, x, y, width) {
+    let key = this._keys.get(code);
+    key._r474facda3b8955(width);
+    key.window.x = x;
+    key.window.y = y;
   }
-  hasKey(e) {
-    return WiredUIKeyboardLayout._rae37d8d4b335ac(e) !== null && this._data.keys.includes(this._rd57b847e202cb5(e));
+  hasKey(code) {
+    return (
+      WiredUIKeyboardLayout._rae37d8d4b335ac(code) !== null && this._data.keys.includes(this._rd57b847e202cb5(code))
+    );
   }
-  _rd57b847e202cb5(e) {
-    return this._data.bindWasdToArrows ? WiredUIKeyboardLayout._re51c43460001af(e) : e;
+  _rd57b847e202cb5(code) {
+    return this._data.bindWasdToArrows ? WiredUIKeyboardLayout._re51c43460001af(code) : code;
   }
   get _r5f4d003b001309() {
-    return WiredUIKeyboardLayout._rff3a15b3ae1621.some((e) => this.hasKey(e));
+    return WiredUIKeyboardLayout._rff3a15b3ae1621.some((code) => this.hasKey(code));
   }
-  _ra6c4e4a5db8e67(e) {
-    if (e >= 96 && e <= 105) {
-      e -= 48;
+  _ra6c4e4a5db8e67(keyCode) {
+    if (keyCode >= 96 && keyCode <= 105) {
+      keyCode -= 48;
     }
-    for (let t of this._keys.values()) if (this._rff4b48d53c6700(t.code) === e) return t;
+    for (let key of this._keys.values()) if (this._rff4b48d53c6700(key.code) === keyCode) return key;
   }
-  _rff4b48d53c6700(e) {
-    return this._data.bindWasdToArrows ? WiredUIKeyboardLayout._r58c2b118c0f1c3(e, this._r45bfdf35620222) : e;
+  _rff4b48d53c6700(code) {
+    return this._data.bindWasdToArrows ? WiredUIKeyboardLayout._r58c2b118c0f1c3(code, this._r45bfdf35620222) : code;
   }
   _r3c1878e9f7cae7 = __name(() => {
     let keyboardLayout = this._roomEvents.sessionDataManager.keyboardLayout;
@@ -201,9 +208,9 @@ var WiredUIKeyboardView = class {
     }
   }, "_r3c1878e9f7cae7");
   _rb2240f16f1d924() {
-    for (let e of this._keys.values())
-      if (!WiredUIKeyboardLayout._rff3a15b3ae1621.includes(e.code)) {
-        e.window.caption = WiredUIKeyboardLayout.label(this._rff4b48d53c6700(e.code));
+    for (let key of this._keys.values())
+      if (!WiredUIKeyboardLayout._rff3a15b3ae1621.includes(key.code)) {
+        key.window.caption = WiredUIKeyboardLayout.label(this._rff4b48d53c6700(key.code));
       }
   }
   get _r13fe84ed1e3c4a() {
@@ -238,8 +245,8 @@ var WiredUIKeyboardView = class {
       childByName.focus();
     }
   }
-  _rb78ec62328e06e = __name((e) => {
-    if (e instanceof WindowKeyboardEvent && e.keyCode === 13 && this._chatInput?.focused) {
+  _rb78ec62328e06e = __name((event) => {
+    if (event instanceof WindowKeyboardEvent && event.keyCode === 13 && this._chatInput?.focused) {
       this._r5dcfdcc5e0f215();
     }
   }, "_rb78ec62328e06e");
@@ -258,81 +265,81 @@ var WiredUIKeyboardView = class {
       this._r0374f22650bc8d();
     }
   }, "_r037c7cb16833bf");
-  onKeyDown = __name((e) => {
-    if (e instanceof FlashKeyboardEvent) {
+  onKeyDown = __name((event) => {
+    if (event instanceof FlashKeyboardEvent) {
       if (!this._rae96c6b8626407) {
         this._r0374f22650bc8d();
         return;
       }
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      if (e.keyCode === WiredUIKeyboardLayout._reb7d29ce41f437) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (event.keyCode === WiredUIKeyboardLayout._reb7d29ce41f437) {
         this._r0374f22650bc8d();
         this._re70b2ee3fbb325 = true;
       } else {
-        let t = this._ra6c4e4a5db8e67(e.keyCode);
-        if (t?.window.visible) {
-          this.press(t, true);
+        let key = this._ra6c4e4a5db8e67(event.keyCode);
+        if (key?.window.visible) {
+          this.press(key, true);
         }
       }
     }
   }, "onKeyDown");
-  onKeyUp = __name((e) => {
-    if (!(e instanceof FlashKeyboardEvent)) return;
-    if (e.keyCode === WiredUIKeyboardLayout._reb7d29ce41f437) {
-      let r = this._re70b2ee3fbb325 && this._rae96c6b8626407;
+  onKeyUp = __name((event) => {
+    if (!(event instanceof FlashKeyboardEvent)) return;
+    if (event.keyCode === WiredUIKeyboardLayout._reb7d29ce41f437) {
+      let openChat = this._re70b2ee3fbb325 && this._rae96c6b8626407;
       this._re70b2ee3fbb325 = false;
-      if (r) {
-        e.preventDefault();
-        e.stopImmediatePropagation();
+      if (openChat) {
+        event.preventDefault();
+        event.stopImmediatePropagation();
         this._r1a52cd4b4c544a();
         return;
       }
     }
-    let t = this._ra6c4e4a5db8e67(e.keyCode);
-    if (t) {
-      this.release(t, true);
+    let key = this._ra6c4e4a5db8e67(event.keyCode);
+    if (key) {
+      this.release(key, true);
     }
     if (this._rae96c6b8626407) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
+      event.preventDefault();
+      event.stopImmediatePropagation();
     }
   }, "onKeyUp");
-  _rf9914824f12639 = __name((e) => {
-    if (this._rae96c6b8626407 && e instanceof FlashEvent) {
-      e.preventDefault();
+  _rf9914824f12639 = __name((event) => {
+    if (this._rae96c6b8626407 && event instanceof FlashEvent) {
+      event.preventDefault();
     }
   }, "_rf9914824f12639");
-  press = __name((e, t) => {
-    if (!(!this._window.visible || !e.window.visible || !this.hasKey(e.code))) {
-      if (!t) {
+  press = __name((key, fromKeyboard) => {
+    if (!(!this._window.visible || !key.window.visible || !this.hasKey(key.code))) {
+      if (!fromKeyboard) {
         this._r5dcfdcc5e0f215();
       }
-      if (e.press(t)) {
-        this._r2d9a48cff143b7.push(e);
-        this._r6009bcbe949fb0(e);
-        e._r670d2cefc3ac8f = performance.now() + __vGr;
-        this._rf7c1d7a0791d24(WiredUIKeyboardLayout._rae37d8d4b335ac(this._rd57b847e202cb5(e.code)), "");
+      if (key.press(fromKeyboard)) {
+        this._r2d9a48cff143b7.push(key);
+        this._r6009bcbe949fb0(key);
+        key._r670d2cefc3ac8f = performance.now() + __vGr;
+        this._rf7c1d7a0791d24(WiredUIKeyboardLayout._rae37d8d4b335ac(this._rd57b847e202cb5(key.code)), "");
         if (this._data.repeatTriggerWhenPressed && this._r1d56d79e9a2278 === null) {
           this._r1d56d79e9a2278 = setInterval(this.onRepeat, 10);
         }
       }
     }
   }, "press");
-  release = __name((e, t) => {
-    let held = e.held;
-    e.release(t);
-    !(!held || e.held) &&
-      (this._r2d9a48cff143b7.splice(this._r2d9a48cff143b7.indexOf(e), 1),
-      this._r6009bcbe949fb0(e),
+  release = __name((key, fromKeyboard) => {
+    let held = key.held;
+    key.release(fromKeyboard);
+    !(!held || key.held) &&
+      (this._r2d9a48cff143b7.splice(this._r2d9a48cff143b7.indexOf(key), 1),
+      this._r6009bcbe949fb0(key),
       this._r2d9a48cff143b7.length || this._r7cc7c96d7b02be());
   }, "release");
-  _r6009bcbe949fb0(e) {
-    let t = this._rd57b847e202cb5(e.code);
-    let r = this._r2d9a48cff143b7.some((a) => this._rd57b847e202cb5(a.code) === t);
-    for (let a of this._keys.values())
-      if (this._rd57b847e202cb5(a.code) === t) {
-        a.setPressed(r);
+  _r6009bcbe949fb0(key) {
+    let code = this._rd57b847e202cb5(key.code);
+    let isHeld = this._r2d9a48cff143b7.some((heldKey) => this._rd57b847e202cb5(heldKey.code) === code);
+    for (let key of this._keys.values())
+      if (this._rd57b847e202cb5(key.code) === code) {
+        key.setPressed(isHeld);
       }
   }
   onRepeat = __name(() => {
@@ -340,12 +347,12 @@ var WiredUIKeyboardView = class {
       this._r0374f22650bc8d();
       return;
     }
-    let e = this._r2d9a48cff143b7.at(-1);
-    if (!e) return;
-    let t = performance.now();
-    if (t >= e._r670d2cefc3ac8f) {
-      e._r670d2cefc3ac8f = t + __wGr;
-      this._rf7c1d7a0791d24(WiredUIKeyboardLayout._rae37d8d4b335ac(this._rd57b847e202cb5(e.code)), "");
+    let key = this._r2d9a48cff143b7.at(-1);
+    if (!key) return;
+    let now = performance.now();
+    if (now >= key._r670d2cefc3ac8f) {
+      key._r670d2cefc3ac8f = now + __wGr;
+      this._rf7c1d7a0791d24(WiredUIKeyboardLayout._rae37d8d4b335ac(this._rd57b847e202cb5(key.code)), "");
     }
   }, "onRepeat");
   _r7cc7c96d7b02be() {
@@ -360,7 +367,7 @@ var WiredUIKeyboardView = class {
   _r0374f22650bc8d = __name(() => {
     this._r7cc7c96d7b02be();
     this._r2d9a48cff143b7.length = 0;
-    for (let e of this._keys.values()) e.reset();
+    for (let key of this._keys.values()) key.reset();
   }, "_r0374f22650bc8d");
   _r3e23d925cd6b52() {
     return false;
@@ -401,7 +408,7 @@ var WiredUIKeyboardView = class {
   dispose() {
     if (!this._disposed) {
       this.hide();
-      for (let e of this._keys.values()) e.dispose();
+      for (let key of this._keys.values()) key.dispose();
       this._keys.clear();
       if (this._window) {
         this._r13fe84ed1e3c4a.removeEventListener(WindowEvent.WINDOW_EVENT_UNFOCUSED, this._r037c7cb16833bf);

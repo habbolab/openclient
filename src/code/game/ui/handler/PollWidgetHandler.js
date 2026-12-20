@@ -21,17 +21,21 @@ var PollWidgetHandler = class {
     return [RoomWidgetPollMessage.ANSWER, RoomWidgetPollMessage.REJECT, RoomWidgetPollMessage.START];
   }
   processWidgetMessage(roomWidgetMessage) {
-    let t = roomWidgetMessage instanceof RoomWidgetPollMessage ? roomWidgetMessage : null;
-    if (t == null || this._container?.roomSession == null) return null;
+    let pollMessage = roomWidgetMessage instanceof RoomWidgetPollMessage ? roomWidgetMessage : null;
+    if (pollMessage == null || this._container?.roomSession == null) return null;
     switch (roomWidgetMessage.type) {
       case RoomWidgetPollMessage.START:
-        this._container.roomSession.sendPollStartMessage(t.id);
+        this._container.roomSession.sendPollStartMessage(pollMessage.id);
         break;
       case RoomWidgetPollMessage.REJECT:
-        this._container.roomSession.sendPollRejectMessage(t.id);
+        this._container.roomSession.sendPollRejectMessage(pollMessage.id);
         break;
       case RoomWidgetPollMessage.ANSWER:
-        this._container.roomSession.sendPollAnswerMessage(t.id, t.questionId, t.answers ?? []);
+        this._container.roomSession.sendPollAnswerMessage(
+          pollMessage.id,
+          pollMessage.questionId,
+          pollMessage.answers ?? [],
+        );
         break;
     }
     return null;
@@ -41,31 +45,31 @@ var PollWidgetHandler = class {
   }
   processEvent(event) {
     if (this._container?.events == null) return;
-    let t = event;
-    if (t == null) return;
-    let r = null;
+    let pollEvent = event;
+    if (pollEvent == null) return;
+    let updateEvent = null;
     switch (event.type) {
       case RoomSessionPollEvent.OFFER:
-        r = new RoomWidgetPollUpdateEvent(t.id, RoomWidgetPollUpdateEvent.OFFER);
-        r.summary = t.summary;
-        r.headline = t.headline;
+        updateEvent = new RoomWidgetPollUpdateEvent(pollEvent.id, RoomWidgetPollUpdateEvent.OFFER);
+        updateEvent.summary = pollEvent.summary;
+        updateEvent.headline = pollEvent.headline;
         break;
       case RoomSessionPollEvent.ERROR:
-        r = new RoomWidgetPollUpdateEvent(t.id, RoomWidgetPollUpdateEvent.ERROR);
-        r.summary = t.summary;
-        r.headline = t.headline;
+        updateEvent = new RoomWidgetPollUpdateEvent(pollEvent.id, RoomWidgetPollUpdateEvent.ERROR);
+        updateEvent.summary = pollEvent.summary;
+        updateEvent.headline = pollEvent.headline;
         break;
       case RoomSessionPollEvent.CONTENT:
-        r = new RoomWidgetPollUpdateEvent(t.id, RoomWidgetPollUpdateEvent.CONTENT);
-        r.startMessage = t.startMessage;
-        r.endMessage = t.endMessage;
-        r.numQuestions = t.numQuestions;
-        r.questionArray = t.questionArray ?? [];
-        r.npsPoll = t.npsPoll;
+        updateEvent = new RoomWidgetPollUpdateEvent(pollEvent.id, RoomWidgetPollUpdateEvent.CONTENT);
+        updateEvent.startMessage = pollEvent.startMessage;
+        updateEvent.endMessage = pollEvent.endMessage;
+        updateEvent.numQuestions = pollEvent.numQuestions;
+        updateEvent.questionArray = pollEvent.questionArray ?? [];
+        updateEvent.npsPoll = pollEvent.npsPoll;
         break;
     }
-    if (r != null) {
-      this._container.events.dispatchEvent?.(r);
+    if (updateEvent != null) {
+      this._container.events.dispatchEvent?.(updateEvent);
     }
   }
   update() {}

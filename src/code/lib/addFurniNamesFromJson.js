@@ -1,6 +1,6 @@
-function addFurniNamesFromJson(i, e) {
-  let furnitype = i?.furnitype;
-  for (let r of Array.isArray(furnitype) ? furnitype : furnitype == null ? [] : [furnitype])
-    addName_(e, r.classname, r.name);
+function addFurniNamesFromJson(data, names) {
+  let furnitype = data?.furnitype;
+  for (let entry of Array.isArray(furnitype) ? furnitype : furnitype == null ? [] : [furnitype])
+    addName_(names, entry.classname, entry.name);
 }
 __name(addFurniNamesFromJson, "addFurniNamesFromJson");

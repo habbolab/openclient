@@ -4,18 +4,18 @@ var FurnitureInternalLinkLogic = class extends FurnitureLogic {
   }
   _showStateOnceRendered = false;
   _updateCount = 0;
-  initialize(e) {
-    super.initialize(e);
-    if (e == null || this.object == null) return;
-    let t = e.child("action");
-    if (t.length() !== 0) {
-      let [r] = t.toArray();
-      if (r == null || !(r instanceof Object) || !("attribute" in r)) return;
-      let a = r;
+  initialize(xml) {
+    super.initialize(xml);
+    if (xml == null || this.object == null) return;
+    let actionNodes = xml.child("action");
+    if (actionNodes.length() !== 0) {
+      let [actionNode] = actionNodes.toArray();
+      if (actionNode == null || !(actionNode instanceof Object) || !("attribute" in actionNode)) return;
+      let actionElement = actionNode;
       this.object
         .getModelController()
-        .setString(RoomObjectVariableEnum.FURNITURE_INTERNAL_LINK, String(a.attribute("link")));
-      if (String(a.attribute("startState")) === "1") {
+        .setString(RoomObjectVariableEnum.FURNITURE_INTERNAL_LINK, String(actionElement.attribute("link")));
+      if (String(actionElement.attribute("startState")) === "1") {
         this._showStateOnceRendered = true;
       }
     }
@@ -30,8 +30,8 @@ var FurnitureInternalLinkLogic = class extends FurnitureLogic {
       );
     }
   }
-  update(e) {
-    super.update(e);
+  update(time) {
+    super.update(time);
     if (this._showStateOnceRendered) {
       this._updateCount++;
       if (this._updateCount === 20) {
@@ -49,8 +49,8 @@ var FurnitureInternalLinkLogic = class extends FurnitureLogic {
     }
     super.mouseEvent(roomSpriteMouseEvent, roomGeometry);
   }
-  setAnimationState(e) {
+  setAnimationState(state) {
     if (this.object == null) return;
-    this.object.getModelController()?.setNumber(RoomObjectVariableEnum.FURNITURE_AUTOMATIC_STATE_INDEX, e, false);
+    this.object.getModelController()?.setNumber(RoomObjectVariableEnum.FURNITURE_AUTOMATIC_STATE_INDEX, state, false);
   }
 };

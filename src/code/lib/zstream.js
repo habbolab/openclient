@@ -11,10 +11,10 @@ var {
   Z_DEFAULT_STRATEGY: lgt,
   Z_DEFLATED: bgt,
 } = pakoZlibConstants;
-function PakoDeflate(i) {
+function PakoDeflate(userOptions) {
   this.options = pakoCommon.assign(
     { level: fgt, method: bgt, chunkSize: 16384, windowBits: 15, memLevel: 8, strategy: lgt },
-    i || {},
+    userOptions || {},
   );
   let options = this.options;
   if (options.raw && options.windowBits > 0) {
@@ -30,7 +30,7 @@ function PakoDeflate(i) {
   this.chunks = [];
   this.strm = new zstream();
   this.strm.avail_out = 0;
-  let t = ___J.deflateInit2(
+  let status = ___J.deflateInit2(
     this.strm,
     options.level,
     options.method,
@@ -38,40 +38,40 @@ function PakoDeflate(i) {
     options.memLevel,
     options.strategy,
   );
-  if (t !== $ce) throw new Error(messages[t]);
+  if (status !== $ce) throw new Error(messages[status]);
   if (options.header) {
     ___J.deflateSetHeader(this.strm, options.header);
   }
   if (options.dictionary) {
-    let r;
+    let dictionary;
     if (typeof options.dictionary == "string") {
-      r = pakoStrings.string2buf(options.dictionary);
+      dictionary = pakoStrings.string2buf(options.dictionary);
     } else {
       if (deflateObjectToString.call(options.dictionary) === "[object ArrayBuffer]") {
-        r = new Uint8Array(options.dictionary);
+        dictionary = new Uint8Array(options.dictionary);
       } else {
-        r = options.dictionary;
+        dictionary = options.dictionary;
       }
     }
-    t = ___J.deflateSetDictionary(this.strm, r);
-    if (t !== $ce) throw new Error(messages[t]);
+    status = ___J.deflateSetDictionary(this.strm, dictionary);
+    if (status !== $ce) throw new Error(messages[status]);
     this._dict_set = true;
   }
 }
 __name(PakoDeflate, "Deflate$1");
-PakoDeflate.prototype.push = function (i, e) {
+PakoDeflate.prototype.push = function (data, flush) {
   let strm = this.strm;
   let chunkSize = this.options.chunkSize;
-  let a;
-  let s;
+  let status;
+  let flushMode;
   if (this.ended) return false;
   for (
-    e === ~~e ? (s = e) : (s = e === true ? dgt : ngt),
-      typeof i == "string"
-        ? (strm.input = pakoStrings.string2buf(i))
-        : deflateObjectToString.call(i) === "[object ArrayBuffer]"
-          ? (strm.input = new Uint8Array(i))
-          : (strm.input = i),
+    flush === ~~flush ? (flushMode = flush) : (flushMode = flush === true ? dgt : ngt),
+      typeof data == "string"
+        ? (strm.input = pakoStrings.string2buf(data))
+        : deflateObjectToString.call(data) === "[object ArrayBuffer]"
+          ? (strm.input = new Uint8Array(data))
+          : (strm.input = data),
       strm.next_in = 0,
       strm.avail_in = strm.input.length;
     ;
@@ -81,26 +81,26 @@ PakoDeflate.prototype.push = function (i, e) {
       strm.next_out = 0;
       strm.avail_out = chunkSize;
     }
-    if ((s === sgt || s === ogt) && strm.avail_out <= 6) {
+    if ((flushMode === sgt || flushMode === ogt) && strm.avail_out <= 6) {
       this.onData(strm.output.subarray(0, strm.next_out));
       strm.avail_out = 0;
       continue;
     }
-    a = ___J.deflate(strm, s);
-    if (a === cgt) {
+    status = ___J.deflate(strm, flushMode);
+    if (status === cgt) {
       if (strm.next_out > 0) {
         this.onData(strm.output.subarray(0, strm.next_out));
       }
-      a = ___J.deflateEnd(this.strm);
-      this.onEnd(a);
+      status = ___J.deflateEnd(this.strm);
+      this.onEnd(status);
       this.ended = true;
-      return a === $ce;
+      return status === $ce;
     }
     if (strm.avail_out === 0) {
       this.onData(strm.output);
       continue;
     }
-    if (s > 0 && strm.next_out > 0) {
+    if (flushMode > 0 && strm.next_out > 0) {
       this.onData(strm.output.subarray(0, strm.next_out));
       strm.avail_out = 0;
       continue;
@@ -120,22 +120,22 @@ PakoDeflate.prototype.onEnd = function (err) {
   this.err = err;
   this.msg = this.strm.msg;
 };
-function pakoDeflateBuffer(i, e) {
-  let pakoDeflate = new PakoDeflate(e);
-  pakoDeflate.push(i, true);
+function pakoDeflateBuffer(input, options) {
+  let pakoDeflate = new PakoDeflate(options);
+  pakoDeflate.push(input, true);
   if (pakoDeflate.err) throw pakoDeflate.msg || messages[pakoDeflate.err];
   return pakoDeflate.result;
 }
 __name(pakoDeflateBuffer, "deflate$1");
-function pakoDeflateRaw(i, e) {
-  e = e || {};
-  e.raw = true;
-  return pakoDeflateBuffer(i, e);
+function pakoDeflateRaw(input, options) {
+  options = options || {};
+  options.raw = true;
+  return pakoDeflateBuffer(input, options);
 }
 __name(pakoDeflateRaw, "deflateRaw$1");
-function pakoGzip(i, e) {
-  e = e || {};
-  e.gzip = true;
-  return pakoDeflateBuffer(i, e);
+function pakoGzip(input, options) {
+  options = options || {};
+  options.gzip = true;
+  return pakoDeflateBuffer(input, options);
 }
 __name(pakoGzip, "gzip$1");

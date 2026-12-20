@@ -81,27 +81,34 @@ var FurnitureBadgeDisplayWidgetHandler = class FurnitureBadgeDisplayWidgetHandle
   }
   processEvent(event) {}
   update() {}
-  handleEngravingRequest(roomWidgetFurniToWidgetMessage, t) {
+  handleEngravingRequest(roomWidgetFurniToWidgetMessage, isBadgeDisplay) {
     let stuffData = this.getStuffData(roomWidgetFurniToWidgetMessage);
     let localization = this._container?.localization;
     if (stuffData == null || localization == null) return;
     let value = stuffData.getValue(1);
     let badgeName = localization.getBadgeName(value);
-    let d =
+    let badgeDescription =
       `\r
 ` + localization.getBadgeDesc(value);
     let value2 = stuffData.getValue(2);
     let value3 = stuffData.getValue(3);
-    let l = t ? "badge.display.engraving.text" : "resolution.engraving.text";
-    let b = localization.getLocalizationWithParams(l, "%badgename%", "badgename", badgeName, "badgedesc", d);
-    if (b == null) {
-      b = badgeName;
+    let localizationKey = isBadgeDisplay ? "badge.display.engraving.text" : "resolution.engraving.text";
+    let message = localization.getLocalizationWithParams(
+      localizationKey,
+      "%badgename%",
+      "badgename",
+      badgeName,
+      "badgedesc",
+      badgeDescription,
+    );
+    if (message == null) {
+      message = badgeName;
     }
-    if (!t) {
+    if (!isBadgeDisplay) {
       this.dispatchTrophyDataUpdate(
         value2,
         value3,
-        b,
+        message,
         localization.getLocalization("widget.furni.trophy.title", "Trophy"),
         TrophyTheme.getHeaderColor(TrophyTheme.GOLD),
         TrophyTheme.GOLD,
@@ -112,7 +119,7 @@ var FurnitureBadgeDisplayWidgetHandler = class FurnitureBadgeDisplayWidgetHandle
     this._pendingBadgeCode = value;
     this._pendingUserName = value2;
     this._pendingDate = value3;
-    this._pendingMessage = b;
+    this._pendingMessage = message;
     this._pendingFrameTitle = localization.getLocalization("widget.furni.badge_display.title", "Badge Display");
     if (this._container?.connection != null) {
       this._container.connection.send(new GetBadgeInfoComposer(value));
@@ -121,7 +128,7 @@ var FurnitureBadgeDisplayWidgetHandler = class FurnitureBadgeDisplayWidgetHandle
     this.dispatchTrophyDataUpdate(
       value2,
       value3,
-      b,
+      message,
       this._pendingFrameTitle,
       this.getBadgeDisplayHeaderColor(BadgeRarity.COMMON),
       this.getBadgeDisplayBackgroundTheme(BadgeRarity.COMMON),
@@ -143,9 +150,9 @@ var FurnitureBadgeDisplayWidgetHandler = class FurnitureBadgeDisplayWidgetHandle
     stringArrayStuffData.initializeFromRoomObjectModel(model);
     return stringArrayStuffData;
   }
-  onBadgeInfo = __name((e) => {
-    if (this.disposed || this._pendingBadgeCode == null || e == null) return;
-    let parser = e.getParser();
+  onBadgeInfo = __name((event) => {
+    if (this.disposed || this._pendingBadgeCode == null || event == null) return;
+    let parser = event.getParser();
     if (!(parser == null || parser.badgeCode !== this._pendingBadgeCode)) {
       this.dispatchTrophyDataUpdate(
         this._pendingUserName ?? "",
@@ -159,61 +166,61 @@ var FurnitureBadgeDisplayWidgetHandler = class FurnitureBadgeDisplayWidgetHandle
       this.clearPendingBadgeDisplayRequest();
     }
   }, "onBadgeInfo");
-  getBadgeDisplayMessage(e, t, r) {
-    let a = [];
-    if (e !== "") {
-      a.push(
-        e +
+  getBadgeDisplayMessage(message, rarityId, ownerCount) {
+    let parts = [];
+    if (message !== "") {
+      parts.push(
+        message +
           `
 
 
 `,
       );
     }
-    a.push(this.getBadgeRarityLine(t));
-    if (BadgeLeaderboardUtil.shouldShowOwnerCount(r)) {
-      a.push(" - " + this.getBadgeOwnerCountLine(r));
+    parts.push(this.getBadgeRarityLine(rarityId));
+    if (BadgeLeaderboardUtil.shouldShowOwnerCount(ownerCount)) {
+      parts.push(" - " + this.getBadgeOwnerCountLine(ownerCount));
     }
-    return a.join("");
+    return parts.join("");
   }
-  getBadgeRarityLine(e) {
+  getBadgeRarityLine(rarityId) {
     return (
       this._container?.localization?.getLocalizationWithParams(
         "badge.rarity.badge",
         "%rarity% badge",
         "rarity",
-        this.getBadgeRarityText(e),
+        this.getBadgeRarityText(rarityId),
       ) ?? ""
     );
   }
-  getBadgeOwnerCountLine(e) {
+  getBadgeOwnerCountLine(ownerCount) {
     return (
       this._container?.localization?.getLocalizationWithParams(
         "badge.owner_count",
         "Owned by %count% users",
         "count",
-        BadgeLeaderboardUtil.formatOwnerCount(e),
+        BadgeLeaderboardUtil.formatOwnerCount(ownerCount),
       ) ?? ""
     );
   }
-  getBadgeRarityText(e) {
-    let labelLocalizationKey = BadgeRarity.getLabelLocalizationKey(e, this.isUncommonBadgeRarityEnabled());
+  getBadgeRarityText(rarityId) {
+    let labelLocalizationKey = BadgeRarity.getLabelLocalizationKey(rarityId, this.isUncommonBadgeRarityEnabled());
     return (
       this._container?.localization?.getLocalization(labelLocalizationKey, labelLocalizationKey) ?? labelLocalizationKey
     );
   }
-  dispatchTrophyDataUpdate(e, t, r, a, s, o, d) {
+  dispatchTrophyDataUpdate(userName, date, message, frameTitle, headerColor, backgroundTheme, backgroundColor) {
     let roomWidgetAchievementResolutionTrophyDataUpdateEvent = new RoomWidgetAchievementResolutionTrophyDataUpdateEvent(
       RoomWidgetAchievementResolutionTrophyDataUpdateEvent.UPDATE_TROPHY_DATA,
-      o + 1,
-      e,
-      t,
-      r,
+      backgroundTheme + 1,
+      userName,
+      date,
+      message,
       FurnitureBadgeDisplayWidgetHandler.TROPHY_VIEW_TYPE,
-      a,
-      s,
-      o,
-      d,
+      frameTitle,
+      headerColor,
+      backgroundTheme,
+      backgroundColor,
     );
     this._container?.events?.dispatchEvent?.(roomWidgetAchievementResolutionTrophyDataUpdateEvent);
   }
@@ -224,29 +231,30 @@ var FurnitureBadgeDisplayWidgetHandler = class FurnitureBadgeDisplayWidgetHandle
     this._pendingMessage = null;
     this._pendingFrameTitle = null;
   }
-  getBadgeDisplayBackgroundTheme(e) {
-    return e === BadgeRarity.UNIQUE ? TrophyTheme.GOLD : TrophyTheme.SILVER;
+  getBadgeDisplayBackgroundTheme(rarityId) {
+    return rarityId === BadgeRarity.UNIQUE ? TrophyTheme.GOLD : TrophyTheme.SILVER;
   }
-  getBadgeDisplayBackgroundColor(e) {
-    return !BadgeRarity.isStandaloneTier(e, this.isUncommonBadgeRarityEnabled()) || e === BadgeRarity.UNIQUE
+  getBadgeDisplayBackgroundColor(rarityId) {
+    return !BadgeRarity.isStandaloneTier(rarityId, this.isUncommonBadgeRarityEnabled()) ||
+      rarityId === BadgeRarity.UNIQUE
       ? TrophyTheme.DEFAULT_BACKGROUND_TINT
-      : this.getBadgeDisplayTintColor(e);
+      : this.getBadgeDisplayTintColor(rarityId);
   }
-  getBadgeDisplayHeaderColor(e) {
-    return BadgeRarity.isStandaloneTier(e, this.isUncommonBadgeRarityEnabled())
-      ? e === BadgeRarity.UNIQUE
+  getBadgeDisplayHeaderColor(rarityId) {
+    return BadgeRarity.isStandaloneTier(rarityId, this.isUncommonBadgeRarityEnabled())
+      ? rarityId === BadgeRarity.UNIQUE
         ? TrophyTheme.getHeaderColor(TrophyTheme.GOLD)
-        : this.multiplyColor(TrophyTheme.getHeaderColor(TrophyTheme.SILVER), this.getBadgeDisplayTintColor(e))
+        : this.multiplyColor(TrophyTheme.getHeaderColor(TrophyTheme.SILVER), this.getBadgeDisplayTintColor(rarityId))
       : TrophyTheme.getHeaderColor(TrophyTheme.SILVER);
   }
-  getBadgeDisplayTintColor(e) {
+  getBadgeDisplayTintColor(rarityId) {
     return this.lightenColor(
-      BadgeRarity.getDisplayColor(e, this.isUncommonBadgeRarityEnabled()),
-      this.getBackgroundLighteningFactor(e),
+      BadgeRarity.getDisplayColor(rarityId, this.isUncommonBadgeRarityEnabled()),
+      this.getBackgroundLighteningFactor(rarityId),
     );
   }
-  getBackgroundLighteningFactor(e) {
-    switch (e) {
+  getBackgroundLighteningFactor(rarityId) {
+    switch (rarityId) {
       case BadgeRarity.UNCOMMON:
         return 0.25;
       case BadgeRarity.RARE:
@@ -264,19 +272,19 @@ var FurnitureBadgeDisplayWidgetHandler = class FurnitureBadgeDisplayWidgetHandle
   isUncommonBadgeRarityEnabled() {
     return this._container?.config?.getBoolean("badge_rarity.uncommon") ?? false;
   }
-  lightenColor(e, t) {
-    let r = (e >> 16) & 255;
-    let a = (e >> 8) & 255;
-    let s = e & 255;
-    r = r + Math.trunc((255 - r) * t);
-    a = a + Math.trunc((255 - a) * t);
-    s = s + Math.trunc((255 - s) * t);
-    return (4278190080 | (r << 16) | (a << 8) | s) >>> 0;
+  lightenColor(color, factor) {
+    let red = (color >> 16) & 255;
+    let green = (color >> 8) & 255;
+    let blue = color & 255;
+    red = red + Math.trunc((255 - red) * factor);
+    green = green + Math.trunc((255 - green) * factor);
+    blue = blue + Math.trunc((255 - blue) * factor);
+    return (4278190080 | (red << 16) | (green << 8) | blue) >>> 0;
   }
-  multiplyColor(e, t) {
-    let r = Math.trunc((((e >> 16) & 255) * ((t >> 16) & 255)) / 255);
-    let a = Math.trunc((((e >> 8) & 255) * ((t >> 8) & 255)) / 255);
-    let s = Math.trunc(((e & 255) * (t & 255)) / 255);
-    return (4278190080 | (r << 16) | (a << 8) | s) >>> 0;
+  multiplyColor(color, tintColor) {
+    let red = Math.trunc((((color >> 16) & 255) * ((tintColor >> 16) & 255)) / 255);
+    let green = Math.trunc((((color >> 8) & 255) * ((tintColor >> 8) & 255)) / 255);
+    let blue = Math.trunc(((color & 255) * (tintColor & 255)) / 255);
+    return (4278190080 | (red << 16) | (green << 8) | blue) >>> 0;
   }
 };

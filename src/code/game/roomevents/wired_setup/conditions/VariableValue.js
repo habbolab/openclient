@@ -12,40 +12,48 @@ var VariableValue = class VariableValue extends DefaultConditionType {
     return ConditionCodes.VARIABLE_VALUE;
   }
   readIntParamsFromForm() {
-    let e = [];
-    e.push(this._variableTarget);
-    e.push(this._comparisonOperatorGroup.selected);
-    e.push(this._section3.option);
-    RoomEventsUtil.pushIntAsLong(e, this._section3.numberValue);
-    e.push(this._section3.target);
-    e.push(
+    let intParams = [];
+    intParams.push(this._variableTarget);
+    intParams.push(this._comparisonOperatorGroup.selected);
+    intParams.push(this._section3.option);
+    RoomEventsUtil.pushIntAsLong(intParams, this._section3.numberValue);
+    intParams.push(this._section3.target);
+    intParams.push(
       this._section3.option === ValueOrVariableSection.OPTION_VARIABLE && this._section3.referenceVariableOnTarget
         ? 1
         : 0,
     );
-    return e;
+    return intParams;
   }
   readVariableIdsFromForm() {
     return [this._picker.finalizeSelection, this._section3.finalizeSelection];
   }
   onEditStart(triggerable) {
     let intParams = triggerable.intParams;
-    let r = triggerable.variableIds[1];
-    let a = triggerable.variableIds[0];
+    let referenceVariableId = triggerable.variableIds[1];
+    let variableId = triggerable.variableIds[0];
     this._variableTarget = intParams[0];
-    let s = intParams[1];
-    let o = intParams[2];
-    let d = intParams[4];
-    let c = intParams[5];
-    let f = intParams.length > 6 && intParams[6] !== 0;
-    this._picker.init(triggerable.wiredContext.roomVariablesList, a, this._variableTarget);
-    this._comparisonOperatorGroup.selected = s;
-    if (o === 0) {
-      r = WiredVariable.NO_VARIABLE_ID;
+    let comparison = intParams[1];
+    let valueOption = intParams[2];
+    let numberValue = intParams[4];
+    let valueTarget = intParams[5];
+    let referenceOnTarget = intParams.length > 6 && intParams[6] !== 0;
+    this._picker.init(triggerable.wiredContext.roomVariablesList, variableId, this._variableTarget);
+    this._comparisonOperatorGroup.selected = comparison;
+    if (valueOption === 0) {
+      referenceVariableId = WiredVariable.NO_VARIABLE_ID;
     } else {
-      d = 0;
+      numberValue = 0;
     }
-    this._section3.init(triggerable.wiredContext.roomVariablesList, r, c, o, d, this._variableTarget, f);
+    this._section3.init(
+      triggerable.wiredContext.roomVariablesList,
+      referenceVariableId,
+      valueTarget,
+      valueOption,
+      numberValue,
+      this._variableTarget,
+      referenceOnTarget,
+    );
   }
   onEditInitialized() {
     this._section1.getSourceTypeSelector().select(this._variableTarget);

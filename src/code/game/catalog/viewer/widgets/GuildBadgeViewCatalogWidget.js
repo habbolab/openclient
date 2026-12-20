@@ -20,12 +20,12 @@ var GuildBadgeViewCatalogWidget = class extends CatalogWidget {
     }
     super.dispose();
   }
-  onGuildSelected = __name((t) => {
+  onGuildSelected = __name((event) => {
     if (this.disposed) return;
     let widget = this._window?.findChildByName("badge")?.widget;
     if (widget != null) {
-      widget.badgeId = t.badgeCode;
-      widget.groupId = t.guildId;
+      widget.badgeId = event.badgeCode;
+      widget.groupId = event.guildId;
     }
   }, "onGuildSelected");
 };

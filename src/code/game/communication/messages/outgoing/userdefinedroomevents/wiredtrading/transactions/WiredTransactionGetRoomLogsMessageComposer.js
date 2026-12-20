@@ -3,9 +3,9 @@ var WiredTransactionGetRoomLogsMessageComposer = class {
     __name(this, "WiredTransactionGetRoomLogsMessageComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(pageSize, pageIndex) {
+    this._data.push(pageSize);
+    this._data.push(pageIndex);
   }
   get disposed() {
     return false;

@@ -6,10 +6,10 @@ var Sound = class Sound extends EventDispatcher {
   _decodePromise = null;
   _isBuffering = false;
   _r598d8e1c0a9666 = null;
-  constructor(e = null) {
+  constructor(source = null) {
     super();
-    if (e != null) {
-      this.assignSoundSource(e);
+    if (source != null) {
+      this.assignSoundSource(source);
     }
   }
   get length() {
@@ -21,102 +21,103 @@ var Sound = class Sound extends EventDispatcher {
   get audioBuffer() {
     return this.OUTPUT_SAMPLE_RATE;
   }
-  play(e = 0, t = 0, r = null) {
-    let soundChannel = new SoundChannel(this, e, t, r ?? new SoundTransform());
+  play(startTime = 0, loops = 0, soundTransform = null) {
+    let soundChannel = new SoundChannel(this, startTime, loops, soundTransform ?? new SoundTransform());
     soundChannel.start();
     return soundChannel;
   }
-  playWorkletStream(e, t = new SoundTransform()) {
-    let soundChannel = new SoundChannel(this, 0, 0, t);
-    soundChannel.startWorkletStream(e);
+  playWorkletStream(config, soundTransform = new SoundTransform()) {
+    let soundChannel = new SoundChannel(this, 0, 0, soundTransform);
+    soundChannel.startWorkletStream(config);
     return soundChannel;
   }
-  loadPCMFromByteArray(e, t, r = "float", a = true, s = defaultSampleRate) {
+  loadPCMFromByteArray(bytes, sampleCount, format = "float", stereo = true, sampleRate = defaultSampleRate) {
     let audioContext = getAudioContext();
     if (audioContext == null) return;
-    let d = a ? 2 : 1;
-    let c = Math.max(0, t | 0);
-    let buffer = audioContext.createBuffer(d, c, s);
-    let l = Array.from({ length: d }, (m, v) => buffer.getChannelData(v));
-    let b = e.toUint8Array();
-    let dataView = new DataView(b.buffer, b.byteOffset, b.byteLength);
-    let u = e.endian === "littleEndian";
-    let p = 0;
-    if (r === "float")
-      for (let i = 0; i < c; i++)
-        for (let j = 0; j < d; j++) {
+    let channelCount = stereo ? 2 : 1;
+    let frameCount = Math.max(0, sampleCount | 0);
+    let buffer = audioContext.createBuffer(channelCount, frameCount, sampleRate);
+    let channels = Array.from({ length: channelCount }, (m, channelIndex) => buffer.getChannelData(channelIndex));
+    let rawBytes = bytes.toUint8Array();
+    let dataView = new DataView(rawBytes.buffer, rawBytes.byteOffset, rawBytes.byteLength);
+    let littleEndian = bytes.endian === "littleEndian";
+    let byteOffset = 0;
+    if (format === "float")
+      for (let i = 0; i < frameCount; i++)
+        for (let j = 0; j < channelCount; j++) {
           let w = 0;
-          if (p + 4 <= b.byteLength) {
-            w = dataView.getFloat32(p, u);
-            p += 4;
+          if (byteOffset + 4 <= rawBytes.byteLength) {
+            w = dataView.getFloat32(byteOffset, littleEndian);
+            byteOffset += 4;
           }
-          l[j][i] = clampSample(w);
+          channels[j][i] = clampSample(w);
         }
-    else if (r === "short")
-      for (let i = 0; i < c; i++)
-        for (let j = 0; j < d; j++) {
+    else if (format === "short")
+      for (let i = 0; i < frameCount; i++)
+        for (let j = 0; j < channelCount; j++) {
           let w = 0;
-          if (p + 2 <= b.byteLength) {
-            w = dataView.getInt16(p, u) / 32768;
-            p += 2;
+          if (byteOffset + 2 <= rawBytes.byteLength) {
+            w = dataView.getInt16(byteOffset, littleEndian) / 32768;
+            byteOffset += 2;
           }
-          l[j][i] = clampSample(w);
+          channels[j][i] = clampSample(w);
         }
-    else if (r === "byte")
-      for (let i = 0; i < c; i++)
-        for (let j = 0; j < d; j++) {
+    else if (format === "byte")
+      for (let i = 0; i < frameCount; i++)
+        for (let j = 0; j < channelCount; j++) {
           let w = 0;
-          if (p < b.byteLength) {
-            w = (b[p] - 128) / 128;
-            p += 1;
+          if (byteOffset < rawBytes.byteLength) {
+            w = (rawBytes[byteOffset] - 128) / 128;
+            byteOffset += 1;
           }
-          l[j][i] = clampSample(w);
+          channels[j][i] = clampSample(w);
         }
-    else throw new Error(`Unsupported PCM format: ${r}`);
+    else throw new Error(`Unsupported PCM format: ${format}`);
     this.setAudioBuffer(buffer);
   }
-  extract(e, t, r = 0) {
+  extract(target, length, startPosition = 0) {
     if (this.OUTPUT_SAMPLE_RATE == null) return 0;
-    let a = Math.max(0, r | 0);
+    let start = Math.max(0, startPosition | 0);
     let sampleRate = this.OUTPUT_SAMPLE_RATE.sampleRate;
-    let o = Math.max(0, Math.floor((this.OUTPUT_SAMPLE_RATE.length * defaultSampleRate) / sampleRate - a));
-    let d = Math.max(0, Math.min(t | 0, o));
+    let available = Math.max(0, Math.floor((this.OUTPUT_SAMPLE_RATE.length * defaultSampleRate) / sampleRate - start));
+    let count = Math.max(0, Math.min(length | 0, available));
     let channelData = this.OUTPUT_SAMPLE_RATE.getChannelData(0);
-    let f = this.OUTPUT_SAMPLE_RATE.numberOfChannels > 1 ? this.OUTPUT_SAMPLE_RATE.getChannelData(1) : channelData;
-    let uint8Array = new Uint8Array(d * 8);
+    let rightChannel =
+      this.OUTPUT_SAMPLE_RATE.numberOfChannels > 1 ? this.OUTPUT_SAMPLE_RATE.getChannelData(1) : channelData;
+    let uint8Array = new Uint8Array(count * 8);
     let dataView = new DataView(uint8Array.buffer);
-    let _ = e.endian === "littleEndian";
-    let u = 0;
-    for (let i = 0; i < d; i++) {
-      let m = ((a + i) * sampleRate) / defaultSampleRate;
-      let v = Math.floor(m);
-      let w = Math.min(v + 1, this.OUTPUT_SAMPLE_RATE.length - 1);
-      let I = m - v;
-      let C = channelData[v] ?? 0;
-      let W = channelData[w] ?? 0;
-      let T = f[v] ?? 0;
-      let k = f[w] ?? 0;
-      let S = C + (W - C) * I;
-      let V = T + (k - T) * I;
-      dataView.setFloat32(u, S, _);
-      dataView.setFloat32(u + 4, V, _);
-      u += 8;
+    let littleEndian = target.endian === "littleEndian";
+    let writeOffset = 0;
+    for (let i = 0; i < count; i++) {
+      let sourcePosition = ((start + i) * sampleRate) / defaultSampleRate;
+      let index = Math.floor(sourcePosition);
+      let nextIndex = Math.min(index + 1, this.OUTPUT_SAMPLE_RATE.length - 1);
+      let fraction = sourcePosition - index;
+      let left0 = channelData[index] ?? 0;
+      let left1 = channelData[nextIndex] ?? 0;
+      let right0 = rightChannel[index] ?? 0;
+      let right1 = rightChannel[nextIndex] ?? 0;
+      let leftSample = left0 + (left1 - left0) * fraction;
+      let rightSample = right0 + (right1 - right0) * fraction;
+      dataView.setFloat32(writeOffset, leftSample, littleEndian);
+      dataView.setFloat32(writeOffset + 4, rightSample, littleEndian);
+      writeOffset += 8;
     }
-    e.writeBytes(ByteArray.wrapBytes(uint8Array));
-    return d;
+    target.writeBytes(ByteArray.wrapBytes(uint8Array));
+    return count;
   }
-  load(e) {
-    let t = resolveHttpRequestUrl(e.url ?? "");
-    if (t.length === 0) return;
+  load(request) {
+    let url = resolveHttpRequestUrl(request.url ?? "");
+    if (url.length === 0) return;
     this._isBuffering = true;
     this._r598d8e1c0a9666?.abort();
     let abortController = new AbortController();
     this._r598d8e1c0a9666 = abortController;
-    this._decodePromise = fetch(t, { signal: abortController.signal })
-      .then(async (a) => {
-        if (!a.ok) throw new Error(`Sound request failed with status ${a.status}`);
-        let s = await a.arrayBuffer();
-        return this.decodeAudioData(s, abortController.signal);
+    this._decodePromise = fetch(url, { signal: abortController.signal })
+      .then(async (response) => {
+        if (!response.ok) throw new Error(`Sound request failed with status ${response.status}`);
+        let arrayBuffer = await response.arrayBuffer();
+        return this.decodeAudioData(arrayBuffer, abortController.signal);
       })
       .catch(() => {
         if (!abortController.signal.aborted) {
@@ -141,31 +142,31 @@ var Sound = class Sound extends EventDispatcher {
       ? Promise.resolve(this.OUTPUT_SAMPLE_RATE)
       : (this._decodePromise ?? Promise.resolve(null));
   }
-  assignSoundSource(e) {
-    if (e instanceof Sound) {
-      this.OUTPUT_SAMPLE_RATE = e.OUTPUT_SAMPLE_RATE;
-      this._decodePromise = e._decodePromise;
-      this._isBuffering = e._isBuffering;
+  assignSoundSource(source) {
+    if (source instanceof Sound) {
+      this.OUTPUT_SAMPLE_RATE = source.OUTPUT_SAMPLE_RATE;
+      this._decodePromise = source._decodePromise;
+      this._isBuffering = source._isBuffering;
       return;
     }
-    if (e instanceof ByteArray || e instanceof ArrayBuffer || e instanceof Uint8Array) {
+    if (source instanceof ByteArray || source instanceof ArrayBuffer || source instanceof Uint8Array) {
       this._isBuffering = true;
-      this._decodePromise = this.decodeAudioData(copyToArrayBuffer(e));
+      this._decodePromise = this.decodeAudioData(copyToArrayBuffer(source));
       return;
     }
-    this.setAudioBuffer(e);
+    this.setAudioBuffer(source);
   }
-  async decodeAudioData(e, t) {
+  async decodeAudioData(data, signal) {
     try {
       let offlineAudioContext = getOfflineAudioContext();
       if (offlineAudioContext == null) {
         this._isBuffering = false;
         return null;
       }
-      let a = await offlineAudioContext.decodeAudioData(e);
-      return t?.aborted ? null : (this.setAudioBuffer(a), a);
+      let decodedBuffer = await offlineAudioContext.decodeAudioData(data);
+      return signal?.aborted ? null : (this.setAudioBuffer(decodedBuffer), decodedBuffer);
     } catch {
-      if (!t?.aborted) {
+      if (!signal?.aborted) {
         this._isBuffering = false;
         this.dispatchEvent(new IOErrorEvent(IOErrorEvent.IO_ERROR));
       }

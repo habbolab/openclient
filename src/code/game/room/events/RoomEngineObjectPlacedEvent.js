@@ -13,28 +13,28 @@ var RoomEngineObjectPlacedEvent = class extends RoomEngineObjectEvent {
   _instanceData;
   _placementSource;
   constructor(
-    e,
-    t,
-    r,
-    a,
+    type,
+    roomId,
+    objectId,
+    category,
     wallLocation,
-    o,
-    d,
-    c,
+    x,
+    y,
+    z,
     direction,
     placedInRoom,
     placedOnFloor,
     placedOnWall,
     instanceData,
     placementSource,
-    m = false,
-    v = false,
+    bubbles = false,
+    cancelable = false,
   ) {
-    super(e, t, r, a, m, v);
+    super(type, roomId, objectId, category, bubbles, cancelable);
     this._wallLocation = wallLocation;
-    this._x = o;
-    this._y = d;
-    this._z = c;
+    this._x = x;
+    this._y = y;
+    this._z = z;
     this._direction = direction;
     this._placedInRoom = placedInRoom;
     this._placedOnFloor = placedOnFloor;

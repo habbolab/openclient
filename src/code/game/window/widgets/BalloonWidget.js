@@ -78,15 +78,15 @@ var BalloonWidget = class BalloonWidget {
           BalloonWidget.ARROW_DISPLACEMENT_DEFAULT.withValue(this._arrowDisplacement),
         ];
   }
-  set properties(e) {
+  set properties(properties) {
     this._settingProperties = true;
-    for (let t of e)
-      switch (t.key) {
+    for (let property of properties)
+      switch (property.key) {
         case BalloonWidget.ARROW_PIVOT_KEY:
-          this.arrowPivot = String(t.value);
+          this.arrowPivot = String(property.value);
           break;
         case BalloonWidget.ARROW_DISPLACEMENT_KEY:
-          this.arrowDisplacement = Number(t.value);
+          this.arrowDisplacement = Number(property.value);
           break;
       }
     this._settingProperties = false;
@@ -105,8 +105,8 @@ var BalloonWidget = class BalloonWidget {
   get arrowDisplacement() {
     return this._arrowDisplacement;
   }
-  set arrowDisplacement(e) {
-    this._arrowDisplacement = Math.trunc(e);
+  set arrowDisplacement(arrowDisplacement) {
+    this._arrowDisplacement = Math.trunc(arrowDisplacement);
     this.refresh();
   }
   onChange = __name(() => {
@@ -141,29 +141,29 @@ var BalloonWidget = class BalloonWidget {
       this._arrowBitmap == null
     )
       return;
-    let e = BalloonPivotEnum.directionFromPivot(this._arrowPivot).trim();
-    let t = this._widgetRoot.width;
-    let r = this._widgetRoot.height;
-    switch (e) {
+    let direction = BalloonPivotEnum.directionFromPivot(this._arrowPivot).trim();
+    let widgetWidth = this._widgetRoot.width;
+    let widgetHeight = this._widgetRoot.height;
+    switch (direction) {
       case BalloonPivotEnum.UP:
       case BalloonPivotEnum.DOWN:
-        t = this._contents.width;
-        r = this._contents.height + BalloonWidget.ARROW_HEIGHT - 1;
+        widgetWidth = this._contents.width;
+        widgetHeight = this._contents.height + BalloonWidget.ARROW_HEIGHT - 1;
         break;
       case BalloonPivotEnum.LEFT:
       case BalloonPivotEnum.RIGHT:
-        t = this._contents.width + BalloonWidget.ARROW_HEIGHT - 1;
-        r = this._contents.height;
+        widgetWidth = this._contents.width + BalloonWidget.ARROW_HEIGHT - 1;
+        widgetHeight = this._contents.height;
         break;
     }
     this._isResizing = true;
     if (this._widgetWindow.testParamFlag(WindowParam.WINDOW_PARAM_RESIZE_TO_ACCOMMODATE_CHILDREN)) {
-      this._widgetRoot.width = t;
-      this._widgetRoot.height = r;
+      this._widgetRoot.width = widgetWidth;
+      this._widgetRoot.height = widgetHeight;
     } else {
       if (this._widgetWindow.testParamFlag(WindowParam.WINDOW_PARAM_EXPAND_TO_ACCOMMODATE_CHILDREN)) {
-        this._widgetRoot.width = Math.max(this._widgetWindow.width, t);
-        this._widgetRoot.height = Math.max(this._widgetWindow.height, r);
+        this._widgetRoot.width = Math.max(this._widgetWindow.width, widgetWidth);
+        this._widgetRoot.height = Math.max(this._widgetWindow.height, widgetHeight);
       } else {
         this._widgetRoot.width = this._widgetWindow.width;
         this._widgetRoot.height = this._widgetWindow.height;
@@ -172,36 +172,36 @@ var BalloonWidget = class BalloonWidget {
     this._widgetWindow.width = this._widgetRoot.width;
     this._widgetWindow.height = this._widgetRoot.height;
     this._isResizing = false;
-    let a = 0;
-    switch (((this._arrowBitmap.assetUri = `${BalloonWidget.ARROW_ASSET_PREFIX}${e}`), e)) {
+    let arrowOffset = 0;
+    switch (((this._arrowBitmap.assetUri = `${BalloonWidget.ARROW_ASSET_PREFIX}${direction}`), direction)) {
       case BalloonPivotEnum.UP:
       case BalloonPivotEnum.DOWN:
         switch (BalloonPivotEnum.positionFromPivot(this._arrowPivot)) {
           case BalloonPivotEnum.MINIMUM:
-            a = BalloonWidget.ARROW_EDGE_MARGIN;
+            arrowOffset = BalloonWidget.ARROW_EDGE_MARGIN;
             break;
           case BalloonPivotEnum.MIDDLE:
-            a = (this._widgetRoot.width - BalloonWidget.ARROW_WIDTH) / 2;
+            arrowOffset = (this._widgetRoot.width - BalloonWidget.ARROW_WIDTH) / 2;
             break;
           case BalloonPivotEnum.MAXIMUM:
-            a = this._widgetRoot.width - BalloonWidget.ARROW_EDGE_MARGIN - BalloonWidget.ARROW_WIDTH;
+            arrowOffset = this._widgetRoot.width - BalloonWidget.ARROW_EDGE_MARGIN - BalloonWidget.ARROW_WIDTH;
             break;
         }
         this._isResizing = true;
         this._contents.rectangle = new FlashRectangle(
           0,
-          e === BalloonPivotEnum.UP ? BalloonWidget.ARROW_HEIGHT - 1 : 0,
+          direction === BalloonPivotEnum.UP ? BalloonWidget.ARROW_HEIGHT - 1 : 0,
           this._widgetRoot.width,
           this._widgetRoot.height + 1 - BalloonWidget.ARROW_HEIGHT,
         );
         this._isResizing = false;
         this._arrowBitmap.rectangle = new FlashRectangle(
           MathUtil.clamp(
-            a + this._arrowDisplacement,
+            arrowOffset + this._arrowDisplacement,
             BalloonWidget.ARROW_EDGE_MARGIN,
             this._widgetRoot.width - BalloonWidget.ARROW_EDGE_MARGIN,
           ),
-          e === BalloonPivotEnum.UP ? 0 : this._contents.bottom - 1,
+          direction === BalloonPivotEnum.UP ? 0 : this._contents.bottom - 1,
           BalloonWidget.ARROW_WIDTH,
           BalloonWidget.ARROW_HEIGHT,
         );
@@ -210,27 +210,27 @@ var BalloonWidget = class BalloonWidget {
       case BalloonPivotEnum.RIGHT:
         switch (BalloonPivotEnum.positionFromPivot(this._arrowPivot)) {
           case BalloonPivotEnum.MINIMUM:
-            a = BalloonWidget.ARROW_EDGE_MARGIN;
+            arrowOffset = BalloonWidget.ARROW_EDGE_MARGIN;
             break;
           case BalloonPivotEnum.MIDDLE:
-            a = (this._widgetRoot.height - BalloonWidget.ARROW_WIDTH) / 2;
+            arrowOffset = (this._widgetRoot.height - BalloonWidget.ARROW_WIDTH) / 2;
             break;
           case BalloonPivotEnum.MAXIMUM:
-            a = this._widgetRoot.height - BalloonWidget.ARROW_EDGE_MARGIN - BalloonWidget.ARROW_WIDTH;
+            arrowOffset = this._widgetRoot.height - BalloonWidget.ARROW_EDGE_MARGIN - BalloonWidget.ARROW_WIDTH;
             break;
         }
         this._isResizing = true;
         this._contents.rectangle = new FlashRectangle(
-          e === BalloonPivotEnum.LEFT ? BalloonWidget.ARROW_HEIGHT - 1 : 0,
+          direction === BalloonPivotEnum.LEFT ? BalloonWidget.ARROW_HEIGHT - 1 : 0,
           0,
           this._widgetRoot.width + 1 - BalloonWidget.ARROW_HEIGHT,
           this._widgetRoot.height,
         );
         this._isResizing = false;
         this._arrowBitmap.rectangle = new FlashRectangle(
-          e === BalloonPivotEnum.LEFT ? 0 : this._contents.right - 1,
+          direction === BalloonPivotEnum.LEFT ? 0 : this._contents.right - 1,
           MathUtil.clamp(
-            a + this._arrowDisplacement,
+            arrowOffset + this._arrowDisplacement,
             BalloonWidget.ARROW_EDGE_MARGIN,
             this._widgetRoot.height - BalloonWidget.ARROW_EDGE_MARGIN,
           ),

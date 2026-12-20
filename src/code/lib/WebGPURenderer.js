@@ -62,7 +62,7 @@ var initWebGPURenderer = __esm(() => {
       __name(this, "WebGPURenderer");
     }
     constructor() {
-      let e = {
+      let options = {
         name: "webgpu",
         type: RendererType.WEBGPU,
         systems: webgpuSystems,
@@ -70,7 +70,7 @@ var initWebGPURenderer = __esm(() => {
         renderPipeAdaptors: webgpuRenderPipeAdaptors,
         loaders: webgpuLoaders,
       };
-      super(e);
+      super(options);
     }
   };
 });

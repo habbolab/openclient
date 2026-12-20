@@ -16,14 +16,15 @@ var AchievementCategory = class {
       }
   }
   getProgress() {
-    let e = 0;
-    for (let t of this._achievements) e += t.finalLevel ? t.level : t.level - 1;
-    return e;
+    let total = 0;
+    for (let achievementData of this._achievements)
+      total += achievementData.finalLevel ? achievementData.level : achievementData.level - 1;
+    return total;
   }
   getMaxProgress() {
-    let e = 0;
-    for (let t of this._achievements) e += t.levelCount;
-    return e;
+    let total = 0;
+    for (let achievementData of this._achievements) total += achievementData.levelCount;
+    return total;
   }
   get code() {
     return this._code;

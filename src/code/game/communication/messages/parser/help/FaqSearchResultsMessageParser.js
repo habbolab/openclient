@@ -14,9 +14,9 @@ var FaqSearchResultsMessageParser = class {
     this._data = new HabboMap();
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) {
-      let a = wrapper.readInteger();
-      let s = wrapper.readString();
-      this._data.add(a, s);
+      let faqId = wrapper.readInteger();
+      let title = wrapper.readString();
+      this._data.add(faqId, title);
     }
     return true;
   }

@@ -65,11 +65,11 @@ var ModActionCtrl = class ModActionCtrl {
   getFrame() {
     return this._frame;
   }
-  showDefaultSanction(e, t) {
-    if (this._frame == null || e !== this._targetUserId) return;
+  showDefaultSanction(userId, caption) {
+    if (this._frame == null || userId !== this._targetUserId) return;
     let childByName = this._frame.findChildByName("default_sanction_label");
     if (childByName != null) {
-      childByName.caption = t;
+      childByName.caption = caption;
     }
     this._frame.findChildByName("default_sanction_button")?.enable();
   }
@@ -87,21 +87,21 @@ var ModActionCtrl = class ModActionCtrl {
   logEvent(e, t = "") {
     this._userInfoCtrl?.logEvent(e, t);
   }
-  trackAction(e) {
-    this._userInfoCtrl?.trackAction(`modAction_${e}`);
+  trackAction(action) {
+    this._userInfoCtrl?.trackAction(`modAction_${action}`);
   }
   initializeTopicToSanctionTypeMapping() {
     if (ModActionCtrl._topicIdToSanctionTypeId == null) {
       ModActionCtrl._topicIdToSanctionTypeId = new HabboMap();
       let property = this._main.getProperty("cfh.topic_id.to.sanction_type_id");
       if (property.length > 0)
-        for (let t of property.split(",")) {
-          let r = t.split("=");
-          if (r.length === 2) {
-            let a = Number.parseInt(r[0] ?? "", 10);
-            let s = Number.parseInt(r[1] ?? "", 10);
-            if (!Number.isNaN(a) && !Number.isNaN(s)) {
-              ModActionCtrl._topicIdToSanctionTypeId.add(a, s);
+        for (let entry of property.split(",")) {
+          let parts = entry.split("=");
+          if (parts.length === 2) {
+            let topicId = Number.parseInt(parts[0] ?? "", 10);
+            let sanctionTypeId = Number.parseInt(parts[1] ?? "", 10);
+            if (!Number.isNaN(topicId) && !Number.isNaN(sanctionTypeId)) {
+              ModActionCtrl._topicIdToSanctionTypeId.add(topicId, sanctionTypeId);
             }
           }
         }
@@ -111,30 +111,30 @@ var ModActionCtrl = class ModActionCtrl {
     this._topicDropdown = this._frame?.findChildByName("cfh_topics");
     this._topicDropdown?.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.refreshSanctionDataForSelectedTopic);
     this._topicIds = [];
-    let e = [];
-    let t = 0;
-    for (let r of this._main.issueManager.getCfhTopics())
-      for (let a of r.topics ?? []) {
-        e[t] = `\${help.cfh.topic.${a.id}}`;
-        this._topicIds[t] = a.id;
-        t++;
+    let topicLabels = [];
+    let index = 0;
+    for (let category of this._main.issueManager.getCfhTopics())
+      for (let topic of category.topics ?? []) {
+        topicLabels[index] = `\${help.cfh.topic.${topic.id}}`;
+        this._topicIds[index] = topic.id;
+        index++;
       }
-    this._topicDropdown?.populate(e);
+    this._topicDropdown?.populate(topicLabels);
   }
   initializeActionTypeDropdown() {
     this._actionTypeDropdown = this._frame?.findChildByName("sanction_type");
-    this._actionTypeDropdown?.populate((ModActionCtrl._actionTypes ?? []).map((e) => e.name));
+    this._actionTypeDropdown?.populate((ModActionCtrl._actionTypes ?? []).map((actionType) => actionType.name));
   }
   refreshSanctionDataForSelectedTopic = __name(() => {
     let selection = this._topicDropdown?.selection ?? -1;
-    let t = this._topicIds[selection] ?? 0;
-    let r = ModActionCtrl._topicIdToSanctionTypeId?.getValue(t) ?? 0;
-    if (!r) {
-      r = ModActionCtrl._topicIdToSanctionTypeId?.getValue(0) ?? 0;
+    let topicId = this._topicIds[selection] ?? 0;
+    let sanctionTypeId = ModActionCtrl._topicIdToSanctionTypeId?.getValue(topicId) ?? 0;
+    if (!sanctionTypeId) {
+      sanctionTypeId = ModActionCtrl._topicIdToSanctionTypeId?.getValue(0) ?? 0;
     }
-    if (r) {
+    if (sanctionTypeId) {
       for (let i = 0; i < (ModActionCtrl._actionTypes?.length ?? 0); i++)
-        if (ModActionCtrl._actionTypes?.[i]?.actionId === r) {
+        if (ModActionCtrl._actionTypes?.[i]?.actionId === sanctionTypeId) {
           if (this._actionTypeDropdown != null) {
             this._actionTypeDropdown.selection = i;
           }
@@ -143,24 +143,29 @@ var ModActionCtrl = class ModActionCtrl {
     } else if (this._actionTypeDropdown != null) {
       this._actionTypeDropdown.selection = -1;
     }
-    this._main.issueManager.requestSanctionDataForAccount(this._targetUserId, t);
+    this._main.issueManager.requestSanctionDataForAccount(this._targetUserId, topicId);
   }, "refreshSanctionDataForSelectedTopic");
-  onDefaultSanctionButton = __name((e) => {
-    if (e.type !== WindowMouseEvent.CLICK) return;
+  onDefaultSanctionButton = __name((event) => {
+    if (event.type !== WindowMouseEvent.CLICK) return;
     if ((this._topicDropdown?.selection ?? -1) < 0) {
       this._main.windowManager.alert("Alert", "Please select a topic.", 0, this.onAlertClose);
       return;
     }
     this.trackAction("defaultAction");
     this.logEvent("action.default");
-    let t = this._topicIds[this._topicDropdown?.selection ?? -1] ?? 0;
+    let topicId = this._topicIds[this._topicDropdown?.selection ?? -1] ?? 0;
     this._main.connection?.send(
-      new DefaultSanctionMessageComposer(this._targetUserId, t, this._messageInput?.text ?? "", this.getIssueId()),
+      new DefaultSanctionMessageComposer(
+        this._targetUserId,
+        topicId,
+        this._messageInput?.text ?? "",
+        this.getIssueId(),
+      ),
     );
     this.dispose();
   }, "onDefaultSanctionButton");
-  onCustomSanctionButton = __name((e) => {
-    if (e.type !== WindowMouseEvent.CLICK) return;
+  onCustomSanctionButton = __name((event) => {
+    if (event.type !== WindowMouseEvent.CLICK) return;
     if ((this._topicDropdown?.selection ?? -1) < 0) {
       this._main.windowManager.alert("Alert", "Please select a topic.", 0, this.onAlertClose);
       return;
@@ -169,10 +174,10 @@ var ModActionCtrl = class ModActionCtrl {
       this._main.windowManager.alert("Alert", "Please select a sanction.", 0, this.onAlertClose);
       return;
     }
-    let t = this._topicIds[this._topicDropdown?.selection ?? -1] ?? 0;
-    let r = ModActionCtrl._actionTypes?.[this._actionTypeDropdown?.selection ?? -1] ?? null;
-    if (r != null) {
-      switch (r.actionType) {
+    let topicId = this._topicIds[this._topicDropdown?.selection ?? -1] ?? 0;
+    let actionType = ModActionCtrl._actionTypes?.[this._actionTypeDropdown?.selection ?? -1] ?? null;
+    if (actionType != null) {
+      switch (actionType.actionType) {
         case ModActionDefinition.ALERT:
           if (!this._main.initMsg?.alertPermission) {
             this._main.windowManager.alert("Alert", "You have insufficient permissions.", 0, this.onAlertClose);
@@ -180,13 +185,13 @@ var ModActionCtrl = class ModActionCtrl {
           }
           this.trackAction("sendCaution");
           this._main.connection?.send(
-            new ModAlertMessageComposer(this._targetUserId, this._messageInput?.text ?? "", t, this.getIssueId()),
+            new ModAlertMessageComposer(this._targetUserId, this._messageInput?.text ?? "", topicId, this.getIssueId()),
           );
           break;
         case ModActionDefinition.MUTE:
           this.trackAction("mute");
           this._main.connection?.send(
-            new ModMuteMessageComposer(this._targetUserId, this._messageInput?.text ?? "", t, this.getIssueId()),
+            new ModMuteMessageComposer(this._targetUserId, this._messageInput?.text ?? "", topicId, this.getIssueId()),
           );
           break;
         case ModActionDefinition.BAN:
@@ -199,9 +204,9 @@ var ModActionCtrl = class ModActionCtrl {
             new ModBanMessageComposer(
               this._targetUserId,
               this._messageInput?.text ?? "",
-              t,
-              r.sanctionTypeId,
-              r.actionId === 106,
+              topicId,
+              actionType.sanctionTypeId,
+              actionType.actionId === 106,
               this.getIssueId(),
             ),
           );
@@ -213,7 +218,7 @@ var ModActionCtrl = class ModActionCtrl {
           }
           this.trackAction("kick");
           this._main.connection?.send(
-            new ModKickMessageComposer(this._targetUserId, this._messageInput?.text ?? "", t, this.getIssueId()),
+            new ModKickMessageComposer(this._targetUserId, this._messageInput?.text ?? "", topicId, this.getIssueId()),
           );
           break;
         case ModActionDefinition.TRADING_LOCK:
@@ -222,8 +227,8 @@ var ModActionCtrl = class ModActionCtrl {
             new ModTradingLockMessageComposer(
               this._targetUserId,
               this._messageInput?.text ?? "",
-              r.actionLengthHours * 60,
-              t,
+              actionType.actionLengthHours * 60,
+              topicId,
               this.getIssueId(),
             ),
           );
@@ -235,7 +240,12 @@ var ModActionCtrl = class ModActionCtrl {
           }
           this.trackAction("sendCaution");
           this._main.connection?.send(
-            new ModMessageMessageComposer(this._targetUserId, this._messageInput?.text ?? "", t, this.getIssueId()),
+            new ModMessageMessageComposer(
+              this._targetUserId,
+              this._messageInput?.text ?? "",
+              topicId,
+              this.getIssueId(),
+            ),
           );
           break;
       }
@@ -243,14 +253,14 @@ var ModActionCtrl = class ModActionCtrl {
       this.dispose();
     }
   }, "onCustomSanctionButton");
-  onClose = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onClose = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.trackAction("close");
       this.dispose();
     }
   }, "onClose");
-  onAlertClose = __name((e) => {
-    e.dispose();
+  onAlertClose = __name((alert) => {
+    alert.dispose();
   }, "onAlertClose");
   getIssueId() {
     return this._relatedIssue?.issueId ?? ModBanMessageComposer.NO_ISSUE_ID;

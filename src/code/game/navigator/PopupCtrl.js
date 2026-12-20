@@ -68,48 +68,48 @@ var PopupCtrl = class {
     this._displayTimer.reset();
     this._hideTimer.reset();
   }
-  refreshContent(e) {}
-  refreshPopupArrows(e, t) {
-    this.refreshPopupArrow(e, true, t);
-    this.refreshPopupArrow(e, false, !t);
+  refreshContent(popup) {}
+  refreshPopupArrows(popup, leftSide) {
+    this.refreshPopupArrow(popup, true, leftSide);
+    this.refreshPopupArrow(popup, false, !leftSide);
   }
-  refreshPopupArrow(e, t, r) {
-    let a = `popup_arrow_${t ? "left" : "right"}`;
-    let s = e.findChildByName(a);
-    if (!r) {
-      if (s != null) {
-        s.visible = false;
+  refreshPopupArrow(popup, isLeft, visible) {
+    let name = `popup_arrow_${isLeft ? "left" : "right"}`;
+    let arrow = popup.findChildByName(name);
+    if (!visible) {
+      if (arrow != null) {
+        arrow.visible = false;
       }
       return;
     }
-    if (s == null) {
-      s = this._navigator?.getButton(a, a, null) ?? null;
-      if (s == null) return;
-      s.setParamFlag(HabboWindowParam.USE_PARENT_GRAPHIC_CONTEXT, false);
-      e.addChild(s);
+    if (arrow == null) {
+      arrow = this._navigator?.getButton(name, name, null) ?? null;
+      if (arrow == null) return;
+      arrow.setParamFlag(HabboWindowParam.USE_PARENT_GRAPHIC_CONTEXT, false);
+      popup.addChild(arrow);
     }
-    s.visible = true;
-    s.y = e.height * 0.5 - s.height * 0.5;
-    s.x = t ? 1 - s.width : e.width - 1;
+    arrow.visible = true;
+    arrow.y = popup.height * 0.5 - arrow.height * 0.5;
+    arrow.x = isLeft ? 1 - arrow.width : popup.width - 1;
   }
-  onDisplayTimer = __name((e) => {
+  onDisplayTimer = __name((event) => {
     if (this._popup != null) {
       this._popup.visible = true;
       this._popup.activate();
     }
   }, "onDisplayTimer");
-  onHideTimer = __name((e) => {
+  onHideTimer = __name((event) => {
     if (this._popup != null) {
       this._popup.visible = false;
     }
   }, "onHideTimer");
-  onPopup = __name((...e) => {
-    let t = e[0];
-    if (t instanceof WindowMouseEvent) {
-      if (t.type === WindowMouseEvent.OVER) {
+  onPopup = __name((...args) => {
+    let event = args[0];
+    if (event instanceof WindowMouseEvent) {
+      if (event.type === WindowMouseEvent.OVER) {
         this._hideTimer.reset();
       } else {
-        if (t.type === WindowMouseEvent.OUT && this._popup != null) {
+        if (event.type === WindowMouseEvent.OUT && this._popup != null) {
           if (!NavigatorUtil.containsMouse(this._popup)) {
             this.closePopup();
           }

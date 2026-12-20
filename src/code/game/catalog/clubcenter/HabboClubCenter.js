@@ -13,8 +13,8 @@ var HabboClubCenter = class HabboClubCenter extends Component {
   _badgeId = null;
   _giftsAvailable = 0;
   _badgeFragments = null;
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
   }
   get dependencies() {
     return [
@@ -81,7 +81,8 @@ var HabboClubCenter = class HabboClubCenter extends Component {
   }
   dispose() {
     if (this._messageEvents != null && this._communicationManager != null)
-      for (let e of this._messageEvents) this._communicationManager.removeHabboConnectionMessageEvent(e);
+      for (let messageEvent of this._messageEvents)
+        this._communicationManager.removeHabboConnectionMessageEvent(messageEvent);
     this._sessionDataManager?.events.removeEventListener?.(BadgeImageReadyEvent.BADGE_READY, this.onBadgeReady);
     this._offerCenter = null;
     this.removeView();
@@ -92,10 +93,10 @@ var HabboClubCenter = class HabboClubCenter extends Component {
   get linkPattern() {
     return "habboUI/";
   }
-  linkReceived(e) {
-    let t = e.split("/");
-    if (!(t.length < 3)) {
-      if (t[1] === "open" && t[2] === "hccenter") {
+  linkReceived(link) {
+    let parts = link.split("/");
+    if (!(parts.length < 3)) {
+      if (parts[1] === "open" && parts[2] === "hccenter") {
         this.showClubCenter();
       }
     }
@@ -144,8 +145,8 @@ var HabboClubCenter = class HabboClubCenter extends Component {
   openHelpPage() {
     this.context.createLinkEvent("habbopages/habboclub");
   }
-  processHotelLink(e) {
-    this.context.createLinkEvent(e);
+  processHotelLink(link) {
+    this.context.createLinkEvent(link);
   }
   isKickbackEnabled() {
     let property = this.getProperty("hccenter.activity.enabled");
@@ -197,42 +198,42 @@ var HabboClubCenter = class HabboClubCenter extends Component {
       this._messageEvents.push(this._communicationManager.addHabboConnectionMessageEvent(messageEvent));
     }
   }
-  onKickbackInfoMessageEvent = __name((e) => {
-    let t = ClassUtils.getParserAs(e, ScrSendKickbackInfoMessageParser);
-    if (t != null) {
-      this._data = t.data;
+  onKickbackInfoMessageEvent = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, ScrSendKickbackInfoMessageParser);
+    if (parser != null) {
+      this._data = parser.data;
       this._dataRequestPending = false;
       this._lastDataUpdateTime = Date.now();
       this.populate();
     }
   }, "onKickbackInfoMessageEvent");
-  onClubGiftInfo = __name((e) => {
-    let parser = e.getParser();
+  onClubGiftInfo = __name((event) => {
+    let parser = event.getParser();
     if (parser != null) {
       this._giftsAvailable = parser.giftsAvailable;
       this.populate();
     }
   }, "onClubGiftInfo");
-  onBadgeReady = __name((e) => {
-    if (!(e.badgeId !== this._badgeId || this._sessionDataManager == null)) {
+  onBadgeReady = __name((event) => {
+    if (!(event.badgeId !== this._badgeId || this._sessionDataManager == null)) {
       this._sessionDataManager.events.removeEventListener?.(BadgeImageReadyEvent.BADGE_READY, this.onBadgeReady);
       this.populate();
     }
   }, "onBadgeReady");
-  onBadges = __name((e) => {
-    let t = ClassUtils.getParserAs(e, BadgesParser);
-    if (t == null) return;
+  onBadges = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, BadgesParser);
+    if (parser == null) return;
     if (this._badgeFragments == null) {
-      this._badgeFragments = new Array(t.totalFragments).fill(null);
+      this._badgeFragments = new Array(parser.totalFragments).fill(null);
     }
     let habboMap = new HabboMap();
-    if (t.currentFragment != null) {
-      habboMap.concatenate(t.currentFragment);
+    if (parser.currentFragment != null) {
+      habboMap.concatenate(parser.currentFragment);
     }
-    let a = this.addMessageFragment(habboMap, t.totalFragments, t.fragmentNo, this._badgeFragments);
-    if (a != null) {
+    let badgeMap = this.addMessageFragment(habboMap, parser.totalFragments, parser.fragmentNo, this._badgeFragments);
+    if (badgeMap != null) {
       this._badgeFragments = null;
-      this._badgeId = BadgeResolver.resolveClubBadgeId(a.getKeys());
+      this._badgeId = BadgeResolver.resolveClubBadgeId(badgeMap.getKeys());
     }
   }, "onBadges");
   updateNeeded() {
@@ -274,12 +275,12 @@ var HabboClubCenter = class HabboClubCenter extends Component {
   getPurse() {
     return this.catalog?.getPurse() ?? null;
   }
-  addMessageFragment(map, t, r, a) {
-    if (t === 1) return map;
-    a[r] = map;
-    for (let o of a) if (o == null) return null;
+  addMessageFragment(map, totalFragments, fragmentNo, fragments) {
+    if (totalFragments === 1) return map;
+    fragments[fragmentNo] = map;
+    for (let o of fragments) if (o == null) return null;
     let habboMap = new HabboMap();
-    for (let o of a)
+    for (let o of fragments)
       if (o != null) {
         habboMap.concatenate(o);
         o.dispose();

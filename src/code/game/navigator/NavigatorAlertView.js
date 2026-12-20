@@ -25,13 +25,13 @@ var NavigatorAlertView = class NavigatorAlertView {
       this._alertFrame.caption = this._title;
     }
     this.setupAlertWindow(this._alertFrame);
-    let r = NavigatorUtil.getLocationRelativeTo(
+    let location = NavigatorUtil.getLocationRelativeTo(
       this._alertFrame.desktop,
       this._alertFrame.width,
       this._alertFrame.height,
     );
-    this._alertFrame.x = r.x;
-    this._alertFrame.y = r.y;
+    this._alertFrame.x = location.x;
+    this._alertFrame.y = location.y;
     NavigatorAlertView._openAlertViews.set(this._xmlFileName, this);
     this._alertFrame.activate();
   }
@@ -46,8 +46,8 @@ var NavigatorAlertView = class NavigatorAlertView {
       this._navigator = null;
     }
   }
-  setupAlertWindow(e) {}
-  onClose = __name((e) => {
+  setupAlertWindow(frameController) {}
+  onClose = __name((event) => {
     this.dispose();
   }, "onClose");
   getAlertWindow() {
@@ -55,8 +55,9 @@ var NavigatorAlertView = class NavigatorAlertView {
     xmlWindow?.findChildByTag("close")?.addEventListener(WindowMouseEvent.CLICK, this.onClose);
     return xmlWindow;
   }
-  static findAlertView(e) {
-    for (let t of NavigatorAlertView._openAlertViews.values()) if (t?._alertFrame === e) return t;
+  static findAlertView(alertFrame) {
+    for (let alertView of NavigatorAlertView._openAlertViews.values())
+      if (alertView?._alertFrame === alertFrame) return alertView;
     return null;
   }
 };

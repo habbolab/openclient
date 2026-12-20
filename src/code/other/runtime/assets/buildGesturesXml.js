@@ -1,18 +1,18 @@
-function buildGesturesXml(i) {
-  if (i.gestures == null) return null;
-  let e = i.gestures
-    .map((t) => {
-      let r = joinXmlAttributes([
-        ["id", t.id],
-        ["animationId", t.animationId],
+function buildGesturesXml(logic) {
+  if (logic.gestures == null) return null;
+  let gestureLines = logic.gestures
+    .map((gesture) => {
+      let attributes = joinXmlAttributes([
+        ["id", gesture.id],
+        ["animationId", gesture.animationId],
       ]);
-      return r !== "" ? `         <gesture ${r} />` : "";
+      return attributes !== "" ? `         <gesture ${attributes} />` : "";
     })
-    .filter((t) => t !== "");
-  return e.length === 0
+    .filter((line) => line !== "");
+  return gestureLines.length === 0
     ? "      <gestures />"
     : `      <gestures>
-${e.join(`
+${gestureLines.join(`
 `)}
       </gestures>`;
 }

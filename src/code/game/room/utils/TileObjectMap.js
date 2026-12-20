@@ -12,28 +12,28 @@ var TileObjectMap = class {
     this._height = height;
   }
   clear() {
-    for (let e of this._tileObjectMap) for (let i = 0; i < this._width; i++) e[i] = null;
+    for (let row of this._tileObjectMap) for (let i = 0; i < this._width; i++) row[i] = null;
   }
-  populate(e) {
+  populate(roomObjects) {
     this.clear();
-    for (let t of e) this.addRoomObject(t);
+    for (let roomObject of roomObjects) this.addRoomObject(roomObject);
   }
   dispose() {
     this._tileObjectMap = [];
     this._width = 0;
     this._height = 0;
   }
-  getObjectIntTile(e, t) {
-    e = Math.trunc(e);
-    t = Math.trunc(t);
-    return e >= 0 && e < this._width && t >= 0 && t < this._height ? this._tileObjectMap[t][e] : null;
+  getObjectIntTile(x, y) {
+    x = Math.trunc(x);
+    y = Math.trunc(y);
+    return x >= 0 && x < this._width && y >= 0 && y < this._height ? this._tileObjectMap[y][x] : null;
   }
-  setObjectInTile(e, t, roomObject) {
+  setObjectInTile(x, y, roomObject) {
     if (roomObject.isInitialized()) {
-      e = Math.trunc(e);
-      t = Math.trunc(t);
-      if (e >= 0 && e < this._width && t >= 0 && t < this._height) {
-        this._tileObjectMap[t][e] = roomObject;
+      x = Math.trunc(x);
+      y = Math.trunc(y);
+      if (x >= 0 && x < this._width && y >= 0 && y < this._height) {
+        this._tileObjectMap[y][x] = roomObject;
       }
     }
   }
@@ -44,18 +44,18 @@ var TileObjectMap = class {
     if (location == null) return;
     let direction = roomObject.getDirection();
     if (direction == null) return;
-    let s = Math.trunc(location.x);
-    let o = Math.trunc(location.y);
-    let { width: d, height: c } = getObjectTileSize(model);
-    let f = 0;
-    let l = ((((direction.x + 45) | 0) % 360) / 90) | 0;
-    if (l === 1 || l === 3) {
-      f = d;
-      d = c;
-      c = f;
+    let tileX = Math.trunc(location.x);
+    let tileY = Math.trunc(location.y);
+    let { width, height } = getObjectTileSize(model);
+    let previousWidth = 0;
+    let rotation = ((((direction.x + 45) | 0) % 360) / 90) | 0;
+    if (rotation === 1 || rotation === 3) {
+      previousWidth = width;
+      width = height;
+      height = previousWidth;
     }
-    for (let i = o; i < o + c; i++)
-      for (let j = s; j < s + d; j++) {
+    for (let i = tileY; i < tileY + height; i++)
+      for (let j = tileX; j < tileX + width; j++) {
         let objectIntTile = this.getObjectIntTile(j, i);
         if (
           objectIntTile == null ||
@@ -66,15 +66,15 @@ var TileObjectMap = class {
       }
   }
   toString() {
-    let e = "";
+    let output = "";
     for (let i = 0; i < this._height; i++) {
       for (let j = 0; j < this._width; j++) {
-        let a = this._tileObjectMap[i][j];
-        e += `${a != null ? a.getId() : "x"}	`;
+        let objectInTile = this._tileObjectMap[i][j];
+        output += `${objectInTile != null ? objectInTile.getId() : "x"}	`;
       }
-      e += `
+      output += `
 `;
     }
-    return e;
+    return output;
   }
 };

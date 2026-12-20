@@ -14,24 +14,24 @@ var WiredUIKeyboardLayout = class {
   ];
   static _re23f97f8de203c = { 13: "enter", 32: "space", 37: "left", 38: "up", 39: "right", 40: "down" };
   static _r38b0c371819688 = { 13: "Enter", 32: "Space", 37: "\u2190", 38: "\u2191", 39: "\u2192", 40: "\u2193" };
-  static _rae37d8d4b335ac(e) {
-    return e === this._reb7d29ce41f437
+  static _rae37d8d4b335ac(code) {
+    return code === this._reb7d29ce41f437
       ? null
-      : (e >= 65 && e <= 90) || (e >= 48 && e <= 57)
-        ? "key_" + String.fromCharCode(e).toLowerCase()
-        : this._re23f97f8de203c[e]
-          ? "key_" + this._re23f97f8de203c[e]
+      : (code >= 65 && code <= 90) || (code >= 48 && code <= 57)
+        ? "key_" + String.fromCharCode(code).toLowerCase()
+        : this._re23f97f8de203c[code]
+          ? "key_" + this._re23f97f8de203c[code]
           : null;
   }
-  static label(e) {
-    return this._r38b0c371819688[e] ?? String.fromCharCode(e);
+  static label(code) {
+    return this._r38b0c371819688[code] ?? String.fromCharCode(code);
   }
-  static _re51c43460001af(e) {
-    return this._rff3a15b3ae1621[this._rc3db095599e7a1.indexOf(e)] ?? e;
+  static _re51c43460001af(code) {
+    return this._rff3a15b3ae1621[this._rc3db095599e7a1.indexOf(code)] ?? code;
   }
-  static _r58c2b118c0f1c3(e, t) {
-    if (t === KeyboardLayoutEnum._r7af31ccb1bbcce)
-      switch (e) {
+  static _r58c2b118c0f1c3(code, layout) {
+    if (layout === KeyboardLayoutEnum._r7af31ccb1bbcce)
+      switch (code) {
         case 87:
           return 90;
         case 90:
@@ -41,9 +41,9 @@ var WiredUIKeyboardLayout = class {
         case 81:
           return 65;
       }
-    return e;
+    return code;
   }
-  static units(e) {
-    return e === 32 ? 5 : e === 13 ? 2 : 1;
+  static units(code) {
+    return code === 32 ? 5 : code === 13 ? 2 : 1;
   }
 };

@@ -3,8 +3,8 @@ var GetNftCollectionsMessageComposer = class {
     __name(this, "GetNftCollectionsMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(walletAddress) {
+    this._data.push(walletAddress);
   }
   getMessageArray() {
     return this._data;

@@ -2,11 +2,11 @@ var SliderValueInteger = class {
   static {
     __name(this, "SliderValueInteger");
   }
-  toIntParam(e) {
-    return Number.parseInt(e, 10) || 0;
+  toIntParam(input) {
+    return Number.parseInt(input, 10) || 0;
   }
-  toString(e) {
-    return e.toString();
+  toString(value) {
+    return value.toString();
   }
   get precision() {
     return 0;

@@ -13,8 +13,8 @@ var FriendNotification = class FriendNotification {
   static TYPE_QUEST = 2;
   static TYPE_PLAYING_GAME = 3;
   static TYPE_FINISHED_GAME = 4;
-  static typeCodeToString(e) {
-    switch (e) {
+  static typeCodeToString(typeCode) {
+    switch (typeCode) {
       case FriendNotification.TYPE_MESSENGER:
         return "instant_message";
       case FriendNotification.TYPE_ROOM_EVENT:

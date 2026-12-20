@@ -16,17 +16,17 @@ var ChatBubbleSimulationWithLimitedWideRect = class ChatBubbleSimulationWithLimi
   get x() {
     return this._x;
   }
-  set x(e) {
-    this._x = this._x + (e - this._x) * (1 - ChatBubbleSimulationEntity.X_SMOOTHING);
+  set x(x) {
+    this._x = this._x + (x - this._x) * (1 - ChatBubbleSimulationEntity.X_SMOOTHING);
     this._visualRect.x = this._x;
     if (this._collisionRect != null) {
       this._collisionRect.x = this._visualRect.x + this._wideRectOffset;
     }
   }
-  initializePosition(e, t) {
+  initializePosition(x, y) {
     let overlap = this._visualization?.overlap;
-    this._x = e + (overlap?.x ?? 0);
-    this._y = t + (overlap?.y ?? 0);
+    this._x = x + (overlap?.x ?? 0);
+    this._y = y + (overlap?.y ?? 0);
     this._visualRect.x = this._x;
     this._visualRect.y = this._y;
     if (this._collisionRect != null) {

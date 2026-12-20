@@ -24,16 +24,16 @@ var GameStatusData = class {
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) {
       let count = wrapper.readInteger();
-      let s = [];
+      let turnEvents = [];
       for (let j = 0; j < count; j++) {
-        let d = wrapper.readInteger();
-        let c = SnowWarGameEventData.create(d);
-        if (c) {
-          c.parse(wrapper);
-          s.push(c);
+        let eventType = wrapper.readInteger();
+        let gameEvent = SnowWarGameEventData.create(eventType);
+        if (gameEvent) {
+          gameEvent.parse(wrapper);
+          turnEvents.push(gameEvent);
         }
       }
-      this._gameEvents.add(i, s);
+      this._gameEvents.add(i, turnEvents);
     }
   }
 };

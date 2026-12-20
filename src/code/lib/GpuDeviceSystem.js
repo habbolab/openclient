@@ -38,23 +38,26 @@ var initGpuDeviceSystem = __esm(() => {
     }
     async _restoreDevice() {
       if (!this._renderer) return;
-      let e = await this._createDeviceAndAdaptor(this._options);
+      let gpu = await this._createDeviceAndAdaptor(this._options);
       if (!this._renderer) {
-        e.device.destroy();
+        gpu.device.destroy();
         return;
       }
-      this._setGpu(e);
+      this._setGpu(gpu);
     }
-    contextChange(e) {
-      this._renderer.gpu = e;
+    contextChange(gpu) {
+      this._renderer.gpu = gpu;
     }
-    async _createDeviceAndAdaptor(e) {
+    async _createDeviceAndAdaptor(options) {
       let adapter = await DOMAdapter.get()
         .getNavigator()
-        .gpu.requestAdapter({ powerPreference: e.powerPreference, forceFallbackAdapter: e.forceFallbackAdapter });
+        .gpu.requestAdapter({
+          powerPreference: options.powerPreference,
+          forceFallbackAdapter: options.forceFallbackAdapter,
+        });
       if (!adapter)
         throw new Error("WebGPU not supported. No GPU adapter was returned by navigator.gpu.requestAdapter().");
-      let r = [
+      let requiredFeatures = [
         "texture-compression-bc",
         "texture-compression-astc",
         "texture-compression-etc2",
@@ -63,7 +66,7 @@ var initGpuDeviceSystem = __esm(() => {
         "texture-formats-tier1",
       ].filter((s) => adapter.features.has(s));
       let device = await adapter.requestDevice({
-        requiredFeatures: r,
+        requiredFeatures,
         requiredLimits: {
           maxSampledTexturesPerShaderStage: adapter.limits.maxSampledTexturesPerShaderStage,
           maxSamplersPerShaderStage: adapter.limits.maxSamplersPerShaderStage,

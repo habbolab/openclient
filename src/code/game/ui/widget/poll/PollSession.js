@@ -1,6 +1,6 @@
 var PollSession = class {
-  constructor(e, pollWidget) {
-    this._id = e;
+  constructor(id, pollWidget) {
+    this._id = id;
     this._pollWidget = pollWidget;
   }
   static {
@@ -27,9 +27,9 @@ var PollSession = class {
       this._pollWidget = null;
     }
   }
-  showOffer(e, t) {
+  showOffer(headline, summary) {
     this.hideOffer();
-    this._pollOfferDialog = new PollOfferDialog(this._id, e, t, this._pollWidget);
+    this._pollOfferDialog = new PollOfferDialog(this._id, headline, summary, this._pollWidget);
     this._pollOfferDialog.start();
   }
   hideOffer() {
@@ -40,11 +40,11 @@ var PollSession = class {
       this._pollOfferDialog = null;
     }
   }
-  showContent(e, endMessage, r, a) {
+  showContent(startMessage, endMessage, questions, npsPoll) {
     this.hideOffer();
     this.hideContent();
     this._endMessage = endMessage;
-    this._pollContentDialog = new PollContentDialog(this._id, e, r, this._pollWidget, a);
+    this._pollContentDialog = new PollContentDialog(this._id, startMessage, questions, this._pollWidget, npsPoll);
     this._pollContentDialog.start();
   }
   hideContent() {
@@ -56,8 +56,8 @@ var PollSession = class {
     }
   }
   showThanks() {
-    this._pollWidget?.windowManager?.alert("${poll_thanks_title}", this._endMessage, 0, (e, t) => {
-      e.dispose();
+    this._pollWidget?.windowManager?.alert("${poll_thanks_title}", this._endMessage, 0, (alertDialog, dialogEvent) => {
+      alertDialog.dispose();
     });
   }
 };

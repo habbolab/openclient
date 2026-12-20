@@ -7,12 +7,12 @@ var GuestRoomPasswordInput = class {
   }
   _window = null;
   _roomData = null;
-  show(roomData, t = null) {
+  show(roomData, position = null) {
     this._roomData = roomData;
     if (this._roomData == null || (this.createWindow(), this._window == null)) return;
-    if (t != null) {
-      t.offset(-(this._window.width / 2), -(this._window.height / 2));
-      this._window.setGlobalPosition(t);
+    if (position != null) {
+      position.offset(-(this._window.width / 2), -(this._window.height / 2));
+      this._window.setGlobalPosition(position);
     }
     this._window.visible = true;
     this._window.activate();
@@ -50,20 +50,20 @@ var GuestRoomPasswordInput = class {
     childByName2?.addEventListener(WindowMouseEvent.CLICK, this.close);
     childByTag?.addEventListener(WindowMouseEvent.CLICK, this.close);
   }
-  setInfoText(e) {
+  setInfoText(text) {
     let childByName = this._window?.findChildByName("info");
     if (childByName != null) {
-      childByName.caption = e;
+      childByName.caption = text;
     }
   }
-  onTry = __name((e) => {
+  onTry = __name((event) => {
     let childByName = this._window?.findChildByName("password_input");
     if (!(childByName == null || this._roomData == null)) {
       this._navigator?.goToRoom(this._roomData.flatId, true, childByName.text);
       this.hide();
     }
   }, "onTry");
-  close = __name((e) => {
+  close = __name((event) => {
     if (this._window != null) {
       this._window.dispose();
       this._window = null;

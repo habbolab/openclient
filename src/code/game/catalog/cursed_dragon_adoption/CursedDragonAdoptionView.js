@@ -37,29 +37,29 @@ var CursedDragonAdoptionView = class CursedDragonAdoptionView {
     if (!this._controller.canClaim) {
       this.closeConfirmation();
     }
-    let e =
+    let caption =
       this._controller.claimState === CursedDragonAdoptionController.CLAIM_STATE_CLAIMED
         ? "${cursed_dragon_adoption.adopted}"
         : "${cursed_dragon_adoption.adopt}";
-    this.blueAdoptButton.caption = e;
-    this.purpleAdoptButton.caption = e;
+    this.blueAdoptButton.caption = caption;
+    this.purpleAdoptButton.caption = caption;
     this.updateButtons();
   }
   updateButtons() {
-    let e = !this._controller.canClaim || this._confirmWindow !== null;
-    WindowUtils.disableSection(this.blueAdoptButton, e);
-    WindowUtils.disableSection(this.purpleAdoptButton, e);
+    let disabled = !this._controller.canClaim || this._confirmWindow !== null;
+    WindowUtils.disableSection(this.blueAdoptButton, disabled);
+    WindowUtils.disableSection(this.purpleAdoptButton, disabled);
   }
-  onBlueAdopt = __name((e) => {
+  onBlueAdopt = __name((event) => {
     this.confirmAdoption(CursedDragonAdoptionController.ADOPT_BLUE);
   }, "onBlueAdopt");
-  onPurpleAdopt = __name((e) => {
+  onPurpleAdopt = __name((event) => {
     this.confirmAdoption(CursedDragonAdoptionController.ADOPT_PURPLE);
   }, "onPurpleAdopt");
   confirmAdoption(selectedAdoptionType) {
     if (!this._controller.canClaim || this._confirmWindow !== null) return;
     this._selectedAdoptionType = selectedAdoptionType;
-    let t =
+    let colourNameKey =
       selectedAdoptionType === CursedDragonAdoptionController.ADOPT_BLUE
         ? "cursed_dragon_adoption.blue.name"
         : "cursed_dragon_adoption.purple.name";
@@ -69,18 +69,18 @@ var CursedDragonAdoptionView = class CursedDragonAdoptionView {
         "cursed_dragon_adoption.confirm.desc",
         "",
         "colour",
-        this._controller.localizationManager.getLocalization(t),
+        this._controller.localizationManager.getLocalization(colourNameKey),
       ),
       0,
       this.onAdoptionConfirmed,
     );
     this.updateButtons();
   }
-  onAdoptionConfirmed = __name((...e) => {
-    let t = e[1];
+  onAdoptionConfirmed = __name((...args) => {
+    let event = args[1];
     let selectedAdoptionType = this._selectedAdoptionType;
     this.closeConfirmation();
-    if (t.type === WindowEvent.WINDOW_EVENT_OK) {
+    if (event.type === WindowEvent.WINDOW_EVENT_OK) {
       this._controller.makeClaim(selectedAdoptionType);
     }
     this.updateButtons();
@@ -92,7 +92,7 @@ var CursedDragonAdoptionView = class CursedDragonAdoptionView {
       this._selectedAdoptionType = -1;
     }
   }
-  onClose = __name((e) => {
+  onClose = __name((event) => {
     this.hide();
   }, "onClose");
   get disposed() {

@@ -18,8 +18,8 @@ var AvatarRenderManager = class AvatarRenderManager extends Component {
   _effectAssetsDownloadManagerReady = false;
   _initDownloadBuffer = [];
   _activeImages = new Set();
-  constructor(e, t = 0, assetLibraryCollection = null, inNuxFlow = false) {
-    super(e, t | Component.COMPONENT_FLAG_DISPOSABLE, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null, inNuxFlow = false) {
+    super(context, flags | Component.COMPONENT_FLAG_DISPOSABLE, assetLibraryCollection);
     this._localization ??= null;
     this._inNuxFlow = inNuxFlow;
   }
@@ -88,12 +88,12 @@ var AvatarRenderManager = class AvatarRenderManager extends Component {
     }
   }
   requestActions() {
-    let e = `${this.getProperty("flash.dynamic.avatar.download.url")}HabboAvatarActions.xml`;
+    let actionsUrl = `${this.getProperty("flash.dynamic.avatar.download.url")}HabboAvatarActions.xml`;
     this.assets
-      .loadAssetFromFile("HabboAvatarActions", new URLRequest(e), "text/xml")
+      .loadAssetFromFile("HabboAvatarActions", new URLRequest(actionsUrl), "text/xml")
       .addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.onAvatarActionsLoaded);
   }
-  onAvatarActionsLoaded = __name((e = null) => {
+  onAvatarActionsLoaded = __name((event = null) => {
     if (this._avatarStructure == null) return;
     let defaultAvatarActionsXml = createDefaultAvatarActionsXml();
     this._avatarStructure.updateActions(
@@ -106,23 +106,23 @@ var AvatarRenderManager = class AvatarRenderManager extends Component {
   }, "onAvatarActionsLoaded");
   registerBuiltInAnimations() {
     if (this._avatarStructure != null)
-      for (let e of AvatarRenderManager.BUILT_IN_ANIMATION_ASSET_NAMES) {
-        let t = toXmlElementForAvatarRenderer(this.assets.getAssetByName(e)?.content);
-        if (t != null) {
-          this._avatarStructure.registerAnimation(t);
+      for (let assetName of AvatarRenderManager.BUILT_IN_ANIMATION_ASSET_NAMES) {
+        let animationXml = toXmlElementForAvatarRenderer(this.assets.getAssetByName(assetName)?.content);
+        if (animationXml != null) {
+          this._avatarStructure.registerAnimation(animationXml);
         }
       }
   }
-  onConfigurationComplete = __name((e) => {
+  onConfigurationComplete = __name((event) => {
     this.requestActions();
     if (this._avatarStructure == null) return;
-    let t = this.resolveFigureDataUrl();
-    this._figureDataAssetName = t;
+    let figureDataUrl = this.resolveFigureDataUrl();
+    this._figureDataAssetName = figureDataUrl;
     let assetByName = this.assets.getAssetByName(this._figureDataAssetName);
     if (assetByName != null) {
       this.assets.removeAsset(assetByName)?.dispose();
     }
-    new AvatarStructureDownload(this.assets, t, this._avatarStructure.figureData).addEventListener(
+    new AvatarStructureDownload(this.assets, figureDataUrl, this._avatarStructure.figureData).addEventListener(
       AvatarStructureDownload.STRUCTURE_DONE,
       this.onFigureDataDownloadDone,
     );
@@ -145,12 +145,12 @@ var AvatarRenderManager = class AvatarRenderManager extends Component {
       );
     }
     if (this._effectAssetDownloadManager == null) {
-      let s = `${this.getProperty("flash.dynamic.avatar.download.url")}effectmap.xml`;
+      let effectMapUrl = `${this.getProperty("flash.dynamic.avatar.download.url")}effectmap.xml`;
       let property = this.getProperty("flash.dynamic.avatar.download.url");
       let property2 = this.getProperty("flash.dynamic.avatar.download.name.template");
       this._effectAssetDownloadManager = new EffectAssetDownloadManager(
         this.context.assets,
-        s,
+        effectMapUrl,
         property,
         this._avatarStructure,
         property2,
@@ -166,13 +166,13 @@ var AvatarRenderManager = class AvatarRenderManager extends Component {
     this._mandatoryLibrariesReady = true;
     this.checkIfReady();
   }
-  onAvatarAssetsLibraryReady = __name((e) => {
-    this._aliasCollection?.onAvatarAssetsLibraryReady(e.library);
+  onAvatarAssetsLibraryReady = __name((event) => {
+    this._aliasCollection?.onAvatarAssetsLibraryReady(event.library);
   }, "onAvatarAssetsLibraryReady");
-  onEffectAssetsLibraryReady = __name((e) => {
-    this._aliasCollection?.onAvatarAssetsLibraryReady(e.library);
+  onEffectAssetsLibraryReady = __name((event) => {
+    this._aliasCollection?.onAvatarAssetsLibraryReady(event.library);
   }, "onEffectAssetsLibraryReady");
-  onFigureDataDownloadDone = __name((e = null) => {
+  onFigureDataDownloadDone = __name((event = null) => {
     let assetByName = this.assets.getAssetByName(this._figureDataAssetName);
     if (assetByName != null) {
       this.assets.removeAsset(assetByName)?.dispose();
@@ -189,11 +189,11 @@ var AvatarRenderManager = class AvatarRenderManager extends Component {
       ? `${figurePartListUrl}/${figurePartListHash}`
       : this.getProperty("external.figurepartlist.txt");
   }
-  onAvatarAssetsDownloadManagerReady = __name((e = null) => {
+  onAvatarAssetsDownloadManagerReady = __name((event = null) => {
     this._avatarAssetsDownloadManagerReady = true;
     this.checkIfReady();
   }, "onAvatarAssetsDownloadManagerReady");
-  onEffectAssetsDownloadManagerReady = __name((e = null) => {
+  onEffectAssetsDownloadManagerReady = __name((event = null) => {
     this._effectAssetsDownloadManagerReady = true;
     this.checkIfReady();
   }, "onEffectAssetsDownloadManagerReady");
@@ -217,15 +217,15 @@ var AvatarRenderManager = class AvatarRenderManager extends Component {
   }
   purgeInitDownloadBuffer() {
     if (this._avatarAssetDownloadManager != null) {
-      for (let [e, t] of this._initDownloadBuffer)
-        if (t == null || !t.disposed) {
-          this._avatarAssetDownloadManager.loadFigureSetData(e, t);
+      for (let [figureContainer, avatarImage] of this._initDownloadBuffer)
+        if (avatarImage == null || !avatarImage.disposed) {
+          this._avatarAssetDownloadManager.loadFigureSetData(figureContainer, avatarImage);
         }
       this._initDownloadBuffer = [];
     }
   }
-  createFigureContainer(e) {
-    return new AvatarFigureContainer(e);
+  createFigureContainer(figureString) {
+    return new AvatarFigureContainer(figureString);
   }
   isFigureReady(avatarFigureContainer) {
     return avatarFigureContainer == null || this._avatarAssetDownloadManager == null
@@ -241,8 +241,8 @@ var AvatarRenderManager = class AvatarRenderManager extends Component {
       this._avatarAssetDownloadManager.loadFigureSetData(avatarFigureContainer, unknownIHabboAvatar1);
     }
   }
-  createAvatarImage(e, t, r = null, unknownIHabboAvatar1 = null, s = null) {
-    let avatarFigureContainer = new AvatarFigureContainer(e);
+  createAvatarImage(figureString, scale, gender = null, unknownIHabboAvatar1 = null, effectListener = null) {
+    let avatarFigureContainer = new AvatarFigureContainer(figureString);
     if (this._avatarStructure == null) {
       this._initDownloadBuffer.push([avatarFigureContainer, unknownIHabboAvatar1]);
       return null;
@@ -251,17 +251,17 @@ var AvatarRenderManager = class AvatarRenderManager extends Component {
       this._initDownloadBuffer.push([avatarFigureContainer, unknownIHabboAvatar1]);
       return null;
     }
-    if (r != null) {
-      this.validateAvatarFigure(avatarFigureContainer, r);
+    if (gender != null) {
+      this.validateAvatarFigure(avatarFigureContainer, gender);
     }
     if (this._mode === RenderMode.LOCAL || this._avatarAssetDownloadManager?.isReady(avatarFigureContainer)) {
       let avatarImage = new AvatarImage(
         this._avatarStructure,
         this._aliasCollection,
         avatarFigureContainer,
-        t,
+        scale,
         this._effectAssetDownloadManager,
-        s,
+        effectListener,
       );
       this._activeImages.add(avatarImage);
       return avatarImage;
@@ -273,13 +273,13 @@ var AvatarRenderManager = class AvatarRenderManager extends Component {
       this._avatarStructure,
       this._aliasCollection,
       this._placeholderFigure,
-      t,
+      scale,
       this._effectAssetDownloadManager,
     );
     this._avatarAssetDownloadManager?.loadFigureSetData(avatarFigureContainer, unknownIHabboAvatar1);
     return placeholderAvatarImage;
   }
-  createBlockedAvatarImage(e, t) {
+  createBlockedAvatarImage(figureString, scale) {
     if (this._blockedAvatarFigure == null) {
       this._blockedAvatarFigure = new AvatarFigureContainer(AvatarRenderManager.AVATAR_PLACEHOLDER_FIGURE);
     }
@@ -287,7 +287,7 @@ var AvatarRenderManager = class AvatarRenderManager extends Component {
       this._avatarStructure,
       this._aliasCollection,
       this._blockedAvatarFigure,
-      t,
+      scale,
       this._effectAssetDownloadManager,
     );
   }
@@ -297,29 +297,33 @@ var AvatarRenderManager = class AvatarRenderManager extends Component {
   getFigureData() {
     return this._avatarStructure?.figureData ?? null;
   }
-  isValidFigureSetForGender(e, t) {
-    let figurePartSet = this.getFigureData()?.getFigurePartSet(e) ?? null;
+  isValidFigureSetForGender(setId, gender) {
+    let figurePartSet = this.getFigureData()?.getFigurePartSet(setId) ?? null;
     return figurePartSet == null
       ? false
-      : figurePartSet.gender.toUpperCase() === "U" || figurePartSet.gender.toUpperCase() === t.toUpperCase();
+      : figurePartSet.gender.toUpperCase() === "U" || figurePartSet.gender.toUpperCase() === gender.toUpperCase();
   }
-  getFigureStringWithFigureIds(e, t, r) {
+  getFigureStringWithFigureIds(figure, gender, setIds) {
     let figureDataContainer = new FigureDataContainer();
-    figureDataContainer.loadAvatarData(e, t);
-    for (let s of this.resolveFigureSets(r))
-      figureDataContainer.savePartData(s.type, s.id, figureDataContainer.getColourIds(s.type));
+    figureDataContainer.loadAvatarData(figure, gender);
+    for (let figurePartSet of this.resolveFigureSets(setIds))
+      figureDataContainer.savePartData(
+        figurePartSet.type,
+        figurePartSet.id,
+        figureDataContainer.getColourIds(figurePartSet.type),
+      );
     return figureDataContainer.getFigureString();
   }
-  resolveFigureSets(e) {
+  resolveFigureSets(setIds) {
     let figureData = this.getFigureData();
-    let r = [];
-    for (let a of e) {
-      let figurePartSet = figureData?.getFigurePartSet(a) ?? null;
+    let figurePartSets = [];
+    for (let setId of setIds) {
+      let figurePartSet = figureData?.getFigurePartSet(setId) ?? null;
       if (figurePartSet != null) {
-        r.push(figurePartSet);
+        figurePartSets.push(figurePartSet);
       }
     }
-    return r;
+    return figurePartSets;
   }
   getItemIds() {
     return this._avatarStructure?.getItemIds() ?? [];
@@ -327,11 +331,11 @@ var AvatarRenderManager = class AvatarRenderManager extends Component {
   getAnimationManager() {
     return this._avatarStructure?.animationManager ?? null;
   }
-  getMandatoryAvatarPartSetIds(e, t) {
-    return this._avatarStructure?.getMandatorySetTypeIds(e, t) ?? [];
+  getMandatoryAvatarPartSetIds(gender, clubLevel) {
+    return this._avatarStructure?.getMandatorySetTypeIds(gender, clubLevel) ?? [];
   }
-  getAssetByName(e) {
-    return this._aliasCollection?.getAssetByName(e) ?? null;
+  getAssetByName(name) {
+    return this._aliasCollection?.getAssetByName(name) ?? null;
   }
   get mode() {
     return this._mode;
@@ -339,48 +343,48 @@ var AvatarRenderManager = class AvatarRenderManager extends Component {
   set mode(mode) {
     this._mode = mode;
   }
-  injectFigureData(e) {
-    this._avatarStructure?.injectFigureData(toXmlElementForAvatarRenderer(e));
+  injectFigureData(figureData) {
+    this._avatarStructure?.injectFigureData(toXmlElementForAvatarRenderer(figureData));
   }
-  registerAnimation(e) {
-    if (e != null) {
-      this._avatarStructure?.registerAnimation(toXmlElementForAvatarRenderer(e));
+  registerAnimation(animation) {
+    if (animation != null) {
+      this._avatarStructure?.registerAnimation(toXmlElementForAvatarRenderer(animation));
     }
   }
-  validateAvatarFigure(avatarFigureContainer, t) {
+  validateAvatarFigure(avatarFigureContainer, gender) {
     if (this._avatarStructure == null) {
       ErrorReportStorage.addDebugData("AvatarRenderManager", "validateAvatarFigure: structure is null!");
       return false;
     }
-    let r = false;
-    let mandatorySetTypeIds = this._avatarStructure.getMandatorySetTypeIds(t, 2);
+    let changed = false;
+    let mandatorySetTypeIds = this._avatarStructure.getMandatorySetTypeIds(gender, 2);
     let figureData = this._avatarStructure.figureData;
-    for (let d of mandatorySetTypeIds) {
-      if (!avatarFigureContainer.hasPartType(d)) {
-        let defaultPartSet = this._avatarStructure.getDefaultPartSet(d, t);
+    for (let setTypeId of mandatorySetTypeIds) {
+      if (!avatarFigureContainer.hasPartType(setTypeId)) {
+        let defaultPartSet = this._avatarStructure.getDefaultPartSet(setTypeId, gender);
         if (defaultPartSet != null) {
-          avatarFigureContainer.updatePart(d, defaultPartSet.id, [0]);
-          r = true;
+          avatarFigureContainer.updatePart(setTypeId, defaultPartSet.id, [0]);
+          changed = true;
         }
         continue;
       }
-      let setType = figureData.getSetType(d);
+      let setType = figureData.getSetType(setTypeId);
       if (setType == null) {
         ErrorReportStorage.addDebugData("AvatarRenderManager", "validateAvatarFigure: setType is null!");
         continue;
       }
-      if (setType.getPartSet(avatarFigureContainer.getPartSetId(d)) != null) continue;
-      let defaultPartSet = this._avatarStructure.getDefaultPartSet(d, t);
+      if (setType.getPartSet(avatarFigureContainer.getPartSetId(setTypeId)) != null) continue;
+      let defaultPartSet = this._avatarStructure.getDefaultPartSet(setTypeId, gender);
       if (defaultPartSet != null) {
-        avatarFigureContainer.updatePart(d, defaultPartSet.id, [0]);
-        r = true;
+        avatarFigureContainer.updatePart(setTypeId, defaultPartSet.id, [0]);
+        changed = true;
       }
     }
-    return !r;
+    return !changed;
   }
-  resolveClubLevel(avatarFigureContainer, t, r = null) {
+  resolveClubLevel(avatarFigureContainer, userClubLevel, bodyPartIds = null) {
     if (avatarFigureContainer == null || this._avatarStructure == null) return 0;
-    let a = 0;
+    let maxClubLevel = 0;
     let figureData = this._avatarStructure.figureData;
     let partTypeIds = avatarFigureContainer.getPartTypeIds();
     for (let d of partTypeIds) {
@@ -388,32 +392,32 @@ var AvatarRenderManager = class AvatarRenderManager extends Component {
       if (setType == null) continue;
       let partSet = setType.getPartSet(avatarFigureContainer.getPartSetId(d));
       if (partSet == null) continue;
-      a = Math.max(partSet.clubLevel, a);
+      maxClubLevel = Math.max(partSet.clubLevel, maxClubLevel);
       let palette = figureData.getPalette(setType.paletteID);
       if (palette != null)
-        for (let b of avatarFigureContainer.getPartColorIds(d)) {
-          let color = palette.getColor(b);
+        for (let colorId of avatarFigureContainer.getPartColorIds(d)) {
+          let color = palette.getColor(colorId);
           if (color != null) {
-            a = Math.max(color.clubLevel, a);
+            maxClubLevel = Math.max(color.clubLevel, maxClubLevel);
           }
         }
     }
-    if (r == null) {
-      r = this._avatarStructure.getBodyPartsUnordered(AvatarSetType.FULL);
+    if (bodyPartIds == null) {
+      bodyPartIds = this._avatarStructure.getBodyPartsUnordered(AvatarSetType.FULL);
     }
-    for (let d of r) {
+    for (let d of bodyPartIds) {
       let setType = figureData.getSetType(d);
       if (!(setType == null || partTypeIds.includes(d))) {
-        a = Math.max(setType.optionalFromClubLevel(t), a);
+        maxClubLevel = Math.max(setType.optionalFromClubLevel(userClubLevel), maxClubLevel);
       }
     }
-    return a;
+    return maxClubLevel;
   }
   resetAssetManager() {
     this._aliasCollection?.reset();
   }
   resetAllCaches() {
-    for (let e of this._activeImages) e.resetCache();
+    for (let avatarImage of this._activeImages) avatarImage.resetCache();
   }
   purgeAssets() {
     this._avatarAssetDownloadManager?.purge();

@@ -3,25 +3,25 @@ var SpacerPreset = class extends WiredUIPreset {
     __name(this, "SpacerPreset");
   }
   _container;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e) {
+  setupPreset(height) {
     this._container = this._presetManager.createLayout("container_view");
-    this._container.height = e;
+    this._container.height = height;
   }
-  set backgroundEnabled(e) {
-    this._container.background = e;
+  set backgroundEnabled(enabled) {
+    this._container.background = enabled;
   }
-  set backgroundColor(e) {
-    this._container.color = 4278190080 | e;
+  set backgroundColor(color) {
+    this._container.color = 4278190080 | color;
   }
   get window() {
     return this._container;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._container.width = e;
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._container.width = width;
   }
   dispose() {
     if (!this.disposed) {

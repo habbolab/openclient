@@ -9,8 +9,8 @@ var RewardTrackPrizeView = class RewardTrackPrizeView {
   _window;
   _productIconBaseY;
   _disposed = false;
-  constructor(e) {
-    this._window = e.clone();
+  constructor(template) {
+    this._window = template.clone();
     this._productIconBaseY = Math.trunc(this.productIcon.y);
     this.clickRegion.addEventListener(WindowMouseEvent.CLICK, this._onClick);
   }

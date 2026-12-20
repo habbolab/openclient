@@ -10,8 +10,8 @@ var ButtonMenuView = class ButtonMenuView extends ContextInfoView {
   static ICON_ARROW_LEFT = "arrow_left";
   static ICON_ARROW_RIGHT = "arrow_right";
   _buttons = null;
-  buttonEventProcBound = __name((e, t) => {
-    this.buttonEventProc(e, t);
+  buttonEventProcBound = __name((windowEvent, windowModel) => {
+    this.buttonEventProc(windowEvent, windowModel);
   }, "buttonEventProcBound");
   constructor(unknownIHabboUiWidgetContextmenu1) {
     super(unknownIHabboUiWidgetContextmenu1);
@@ -20,10 +20,10 @@ var ButtonMenuView = class ButtonMenuView extends ContextInfoView {
     this._buttons = null;
     super.dispose();
   }
-  showButtonGrid(e, t = true) {
-    let listItemByName = this._buttons?.getListItemByName(e);
+  showButtonGrid(name, visible = true) {
+    let listItemByName = this._buttons?.getListItemByName(name);
     if (listItemByName != null) {
-      listItemByName.visible = t;
+      listItemByName.visible = visible;
       for (let i = 0; i < listItemByName.numGridItems; i++) {
         let childByTag = listItemByName.getGridItemAt(i)?.findChildByTag("icon");
         if (childByTag != null) {
@@ -32,24 +32,25 @@ var ButtonMenuView = class ButtonMenuView extends ContextInfoView {
       }
     }
   }
-  showButton(e, t = true, r = true, a = false, s = false) {
-    let listItemByName = this._buttons?.getListItemByName(e);
+  showButton(name, visible = true, enabled = true, showVipIcon = false, showDucketIcon = false) {
+    let listItemByName = this._buttons?.getListItemByName(name);
     if (listItemByName == null) return;
-    listItemByName.visible = t;
+    listItemByName.visible = visible;
     let childByName = listItemByName.getChildByName("button");
-    let c = r || a;
-    if (c) {
+    let isEnabled = enabled || showVipIcon;
+    if (isEnabled) {
       childByName?.enable();
     } else {
       childByName?.disable();
     }
     let childByName2 = childByName?.getChildByName("label");
     if (childByName2 != null) {
-      childByName2.textColor = c && !a ? ContextInfoView.LINK_COLOR_ENABLED : ContextInfoView.LINK_COLOR_DISABLED;
+      childByName2.textColor =
+        isEnabled && !showVipIcon ? ContextInfoView.LINK_COLOR_ENABLED : ContextInfoView.LINK_COLOR_DISABLED;
     }
     let childByName3 = childByName?.getChildByName("icon");
     if (childByName3 != null && childByName2 != null) {
-      childByName3.color = c ? ContextInfoView.ICON_COLOR_ENABLED : ContextInfoView.ICON_COLOR_DISABLED;
+      childByName3.color = isEnabled ? ContextInfoView.ICON_COLOR_ENABLED : ContextInfoView.ICON_COLOR_DISABLED;
       if (childByName3.tags.indexOf(ButtonMenuView.ICON_ARROW_LEFT) > -1) {
         childByName3.x =
           childByName2.x +
@@ -61,17 +62,17 @@ var ButtonMenuView = class ButtonMenuView extends ContextInfoView {
         childByName3.x =
           childByName2.x + (childByName2.width + childByName2.textWidth) / 2 + ButtonMenuView.ICON_MARGIN;
       }
-      childByName3.visible = a || s;
+      childByName3.visible = showVipIcon || showDucketIcon;
     }
-    if (a) {
+    if (showVipIcon) {
       let childByName2 = childByName?.getChildByName(ButtonMenuView.ICON_VIP);
       if (childByName2 != null) {
         childByName2.visible = true;
       }
     }
-    let b = childByName?.getChildByName(ButtonMenuView.ICON_DUCKET);
-    if (b != null) {
-      b.visible = s;
+    let ducketIcon = childByName?.getChildByName(ButtonMenuView.ICON_DUCKET);
+    if (ducketIcon != null) {
+      ducketIcon.visible = showDucketIcon;
     }
   }
   buttonEventProc(windowEvent, windowModel) {

@@ -64,7 +64,7 @@ var CountdownWidget = class CountdownWidget {
   get iterator() {
     return EmptyIterator.INSTANCE;
   }
-  update(e) {
+  update(time) {
     this.updateTime();
   }
   get properties() {
@@ -77,41 +77,41 @@ var CountdownWidget = class CountdownWidget {
           CountdownWidget.COLOR_STYLE_DEFAULT.withValue(this.colorStyle),
         ];
   }
-  set properties(e) {
+  set properties(properties) {
     if (!this._disposed)
-      for (let t of e)
-        switch (t.key) {
+      for (let property of properties)
+        switch (property.key) {
           case CountdownWidget.RUNNING_KEY:
-            this.running = !!t.value;
+            this.running = !!property.value;
             break;
           case CountdownWidget.DIGITS_KEY:
-            this.digits = Number(t.value);
+            this.digits = Number(property.value);
             break;
           case CountdownWidget.SECONDS_KEY:
-            this.seconds = Number(t.value);
+            this.seconds = Number(property.value);
             break;
           case CountdownWidget.COLOR_STYLE_KEY:
-            this.colorStyle = Number(t.value);
+            this.colorStyle = Number(property.value);
             break;
         }
   }
   get colorStyle() {
     return this._colorStyle;
   }
-  set colorStyle(e) {
-    this._colorStyle = Math.trunc(e);
+  set colorStyle(colorStyle) {
+    this._colorStyle = Math.trunc(colorStyle);
     let numListItems = this._widgetRoot?.numListItems ?? 0;
     for (let i = 0; i < numListItems; i++) {
       let childByName = this._widgetRoot?.getListItemAt(i)?.getChildByName("unit");
       if (childByName == null) continue;
-      let o = childByName.textColor;
-      let d = childByName.etchingColor;
+      let textColor = childByName.textColor;
+      let etchingColor = childByName.etchingColor;
       if (this._colorStyle >= 0 && this._colorStyle < CountdownWidget.COLOR_STYLES_VALUES.length) {
-        o = CountdownWidget.COLOR_STYLES_VALUES[this._colorStyle];
-        d = CountdownWidget.COLOR_STYLES_ETCHING_VALUES[this._colorStyle];
+        textColor = CountdownWidget.COLOR_STYLES_VALUES[this._colorStyle];
+        etchingColor = CountdownWidget.COLOR_STYLES_ETCHING_VALUES[this._colorStyle];
       }
-      childByName.textColor = o;
-      childByName.etchingColor = d;
+      childByName.textColor = textColor;
+      childByName.etchingColor = etchingColor;
     }
   }
   get running() {
@@ -129,16 +129,16 @@ var CountdownWidget = class CountdownWidget {
   get digits() {
     return ((this._widgetRoot?.numListItems ?? 0) + 1) / 2;
   }
-  set digits(e) {
-    let t = Math.max(2, Math.min(4, Math.trunc(e)));
+  set digits(digits) {
+    let digitCount = Math.max(2, Math.min(4, Math.trunc(digits)));
     if (!(
-      t === this.digits ||
+      digitCount === this.digits ||
       this._widgetRoot == null ||
       this._counterTemplate == null ||
       this._countdownWidgetSeparatorTemplate == null
     )) {
       this._widgetRoot.removeListItems();
-      for (let i = 0; i < t; i++) {
+      for (let i = 0; i < digitCount; i++) {
         if (i !== 0) {
           this._widgetRoot.addListItem(this._countdownWidgetSeparatorTemplate.clone());
         }
@@ -152,35 +152,37 @@ var CountdownWidget = class CountdownWidget {
       ? Math.max(0, this._startSeconds - Math.trunc((getTimer() - this._startTime) / 1e3))
       : this._startSeconds;
   }
-  set seconds(e) {
-    this._startSeconds = Math.trunc(e);
+  set seconds(seconds) {
+    this._startSeconds = Math.trunc(seconds);
     this._startTime = getTimer();
     this.updateTime();
   }
-  updateTime(e = false) {
+  updateTime(forceUpdate = false) {
     let seconds = this.seconds;
-    if (seconds === this._displayedTime && !e) return;
+    if (seconds === this._displayedTime && !forceUpdate) return;
     let digits = this.digits;
     let maxUnitIndex = CountdownWidget.getMaxUnitIndex(digits, seconds);
     for (let i = 0; i < digits; i++) {
-      let o = maxUnitIndex + i;
-      let d = this._widgetRoot?.getListItemAt(i * 2);
-      if (d == null) continue;
-      let c = Math.trunc(seconds / CountdownWidget.UNIT_SECONDS[o]) % CountdownWidget.UNIT_MAX_VALUES[o];
-      let childByName = d.getChildByName("value");
-      let childByName2 = d.getChildByName("unit");
+      let unitIndex = maxUnitIndex + i;
+      let listItem = this._widgetRoot?.getListItemAt(i * 2);
+      if (listItem == null) continue;
+      let unitValue =
+        Math.trunc(seconds / CountdownWidget.UNIT_SECONDS[unitIndex]) % CountdownWidget.UNIT_MAX_VALUES[unitIndex];
+      let childByName = listItem.getChildByName("value");
+      let childByName2 = listItem.getChildByName("unit");
       if (childByName != null) {
-        childByName.caption = `${c < 10 ? "0" : ""}${c}`;
+        childByName.caption = `${unitValue < 10 ? "0" : ""}${unitValue}`;
       }
       if (childByName2 != null) {
-        childByName2.caption = `\${${CountdownWidget.UNIT_KEY_PREFIX}${CountdownWidget.UNIT_KEYS[o]}}`;
+        childByName2.caption = `\${${CountdownWidget.UNIT_KEY_PREFIX}${CountdownWidget.UNIT_KEYS[unitIndex]}}`;
       }
     }
     this._displayedTime = seconds;
   }
-  static getMaxUnitIndex(e, t) {
-    let r = 0;
-    for (; r < CountdownWidget.UNIT_SECONDS.length - e; r++) if (t >= CountdownWidget.UNIT_SECONDS[r]) return r;
-    return r;
+  static getMaxUnitIndex(digits, seconds) {
+    let unitIndex = 0;
+    for (; unitIndex < CountdownWidget.UNIT_SECONDS.length - digits; unitIndex++)
+      if (seconds >= CountdownWidget.UNIT_SECONDS[unitIndex]) return unitIndex;
+    return unitIndex;
   }
 };

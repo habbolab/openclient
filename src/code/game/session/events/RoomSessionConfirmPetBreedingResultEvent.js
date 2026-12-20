@@ -1,6 +1,6 @@
 var RoomSessionConfirmPetBreedingResultEvent = class RoomSessionConfirmPetBreedingResultEvent extends RoomSessionEvent {
-  constructor(roomSession, breedingNestStuffId, result, s = false, o = false) {
-    super(RoomSessionConfirmPetBreedingResultEvent.CONFIRM_PET_BREEDING_RESULT, roomSession, s, o);
+  constructor(roomSession, breedingNestStuffId, result, openLandingPage = false, bubbles = false) {
+    super(RoomSessionConfirmPetBreedingResultEvent.CONFIRM_PET_BREEDING_RESULT, roomSession, openLandingPage, bubbles);
     this._breedingNestStuffId = breedingNestStuffId;
     this._result = result;
   }

@@ -1,265 +1,295 @@
 var uniformSingleSetters = {
-  f32(i, e, t, r, a, s, o) {
-    if (t !== r) {
-      e.value = r;
-      o.uniform1f(a[i].location, r);
+  f32(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    if (cachedValue !== value) {
+      uniform.value = value;
+      gl.uniform1f(uniformData[name].location, value);
     }
   },
-  "vec2<f32>"(i, e, t, r, a, s, o) {
-    if (t[0] !== r[0] || t[1] !== r[1]) {
-      t[0] = r[0];
-      t[1] = r[1];
-      o.uniform2f(a[i].location, r[0], r[1]);
+  "vec2<f32>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    if (cachedValue[0] !== value[0] || cachedValue[1] !== value[1]) {
+      cachedValue[0] = value[0];
+      cachedValue[1] = value[1];
+      gl.uniform2f(uniformData[name].location, value[0], value[1]);
     }
   },
-  "vec3<f32>"(i, e, t, r, a, s, o) {
-    if (t[0] !== r[0] || t[1] !== r[1] || t[2] !== r[2]) {
-      t[0] = r[0];
-      t[1] = r[1];
-      t[2] = r[2];
-      o.uniform3f(a[i].location, r[0], r[1], r[2]);
+  "vec3<f32>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    if (cachedValue[0] !== value[0] || cachedValue[1] !== value[1] || cachedValue[2] !== value[2]) {
+      cachedValue[0] = value[0];
+      cachedValue[1] = value[1];
+      cachedValue[2] = value[2];
+      gl.uniform3f(uniformData[name].location, value[0], value[1], value[2]);
     }
   },
-  "vec4<f32>"(i, e, t, r, a, s, o) {
-    if (t[0] !== r[0] || t[1] !== r[1] || t[2] !== r[2] || t[3] !== r[3]) {
-      t[0] = r[0];
-      t[1] = r[1];
-      t[2] = r[2];
-      t[3] = r[3];
-      o.uniform4f(a[i].location, r[0], r[1], r[2], r[3]);
+  "vec4<f32>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    if (
+      cachedValue[0] !== value[0] ||
+      cachedValue[1] !== value[1] ||
+      cachedValue[2] !== value[2] ||
+      cachedValue[3] !== value[3]
+    ) {
+      cachedValue[0] = value[0];
+      cachedValue[1] = value[1];
+      cachedValue[2] = value[2];
+      cachedValue[3] = value[3];
+      gl.uniform4f(uniformData[name].location, value[0], value[1], value[2], value[3]);
     }
   },
-  i32(i, e, t, r, a, s, o) {
-    if (t !== r) {
-      e.value = r;
-      o.uniform1i(a[i].location, r);
+  i32(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    if (cachedValue !== value) {
+      uniform.value = value;
+      gl.uniform1i(uniformData[name].location, value);
     }
   },
-  "vec2<i32>"(i, e, t, r, a, s, o) {
-    if (t[0] !== r[0] || t[1] !== r[1]) {
-      t[0] = r[0];
-      t[1] = r[1];
-      o.uniform2i(a[i].location, r[0], r[1]);
+  "vec2<i32>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    if (cachedValue[0] !== value[0] || cachedValue[1] !== value[1]) {
+      cachedValue[0] = value[0];
+      cachedValue[1] = value[1];
+      gl.uniform2i(uniformData[name].location, value[0], value[1]);
     }
   },
-  "vec3<i32>"(i, e, t, r, a, s, o) {
-    if (t[0] !== r[0] || t[1] !== r[1] || t[2] !== r[2]) {
-      t[0] = r[0];
-      t[1] = r[1];
-      t[2] = r[2];
-      o.uniform3i(a[i].location, r[0], r[1], r[2]);
+  "vec3<i32>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    if (cachedValue[0] !== value[0] || cachedValue[1] !== value[1] || cachedValue[2] !== value[2]) {
+      cachedValue[0] = value[0];
+      cachedValue[1] = value[1];
+      cachedValue[2] = value[2];
+      gl.uniform3i(uniformData[name].location, value[0], value[1], value[2]);
     }
   },
-  "vec4<i32>"(i, e, t, r, a, s, o) {
-    if (t[0] !== r[0] || t[1] !== r[1] || t[2] !== r[2] || t[3] !== r[3]) {
-      t[0] = r[0];
-      t[1] = r[1];
-      t[2] = r[2];
-      t[3] = r[3];
-      o.uniform4i(a[i].location, r[0], r[1], r[2], r[3]);
+  "vec4<i32>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    if (
+      cachedValue[0] !== value[0] ||
+      cachedValue[1] !== value[1] ||
+      cachedValue[2] !== value[2] ||
+      cachedValue[3] !== value[3]
+    ) {
+      cachedValue[0] = value[0];
+      cachedValue[1] = value[1];
+      cachedValue[2] = value[2];
+      cachedValue[3] = value[3];
+      gl.uniform4i(uniformData[name].location, value[0], value[1], value[2], value[3]);
     }
   },
-  u32(i, e, t, r, a, s, o) {
-    if (t !== r) {
-      e.value = r;
-      o.uniform1ui(a[i].location, r);
+  u32(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    if (cachedValue !== value) {
+      uniform.value = value;
+      gl.uniform1ui(uniformData[name].location, value);
     }
   },
-  "vec2<u32>"(i, e, t, r, a, s, o) {
-    if (t[0] !== r[0] || t[1] !== r[1]) {
-      t[0] = r[0];
-      t[1] = r[1];
-      o.uniform2ui(a[i].location, r[0], r[1]);
+  "vec2<u32>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    if (cachedValue[0] !== value[0] || cachedValue[1] !== value[1]) {
+      cachedValue[0] = value[0];
+      cachedValue[1] = value[1];
+      gl.uniform2ui(uniformData[name].location, value[0], value[1]);
     }
   },
-  "vec3<u32>"(i, e, t, r, a, s, o) {
-    if (t[0] !== r[0] || t[1] !== r[1] || t[2] !== r[2]) {
-      t[0] = r[0];
-      t[1] = r[1];
-      t[2] = r[2];
-      o.uniform3ui(a[i].location, r[0], r[1], r[2]);
+  "vec3<u32>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    if (cachedValue[0] !== value[0] || cachedValue[1] !== value[1] || cachedValue[2] !== value[2]) {
+      cachedValue[0] = value[0];
+      cachedValue[1] = value[1];
+      cachedValue[2] = value[2];
+      gl.uniform3ui(uniformData[name].location, value[0], value[1], value[2]);
     }
   },
-  "vec4<u32>"(i, e, t, r, a, s, o) {
-    if (t[0] !== r[0] || t[1] !== r[1] || t[2] !== r[2] || t[3] !== r[3]) {
-      t[0] = r[0];
-      t[1] = r[1];
-      t[2] = r[2];
-      t[3] = r[3];
-      o.uniform4ui(a[i].location, r[0], r[1], r[2], r[3]);
+  "vec4<u32>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    if (
+      cachedValue[0] !== value[0] ||
+      cachedValue[1] !== value[1] ||
+      cachedValue[2] !== value[2] ||
+      cachedValue[3] !== value[3]
+    ) {
+      cachedValue[0] = value[0];
+      cachedValue[1] = value[1];
+      cachedValue[2] = value[2];
+      cachedValue[3] = value[3];
+      gl.uniform4ui(uniformData[name].location, value[0], value[1], value[2], value[3]);
     }
   },
-  bool(i, e, t, r, a, s, o) {
-    if (t !== r) {
-      e.value = r;
-      o.uniform1i(a[i].location, r);
+  bool(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    if (cachedValue !== value) {
+      uniform.value = value;
+      gl.uniform1i(uniformData[name].location, value);
     }
   },
-  "vec2<bool>"(i, e, t, r, a, s, o) {
-    if (t[0] !== r[0] || t[1] !== r[1]) {
-      t[0] = r[0];
-      t[1] = r[1];
-      o.uniform2i(a[i].location, r[0], r[1]);
+  "vec2<bool>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    if (cachedValue[0] !== value[0] || cachedValue[1] !== value[1]) {
+      cachedValue[0] = value[0];
+      cachedValue[1] = value[1];
+      gl.uniform2i(uniformData[name].location, value[0], value[1]);
     }
   },
-  "vec3<bool>"(i, e, t, r, a, s, o) {
-    if (t[0] !== r[0] || t[1] !== r[1] || t[2] !== r[2]) {
-      t[0] = r[0];
-      t[1] = r[1];
-      t[2] = r[2];
-      o.uniform3i(a[i].location, r[0], r[1], r[2]);
+  "vec3<bool>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    if (cachedValue[0] !== value[0] || cachedValue[1] !== value[1] || cachedValue[2] !== value[2]) {
+      cachedValue[0] = value[0];
+      cachedValue[1] = value[1];
+      cachedValue[2] = value[2];
+      gl.uniform3i(uniformData[name].location, value[0], value[1], value[2]);
     }
   },
-  "vec4<bool>"(i, e, t, r, a, s, o) {
-    if (t[0] !== r[0] || t[1] !== r[1] || t[2] !== r[2] || t[3] !== r[3]) {
-      t[0] = r[0];
-      t[1] = r[1];
-      t[2] = r[2];
-      t[3] = r[3];
-      o.uniform4i(a[i].location, r[0], r[1], r[2], r[3]);
+  "vec4<bool>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    if (
+      cachedValue[0] !== value[0] ||
+      cachedValue[1] !== value[1] ||
+      cachedValue[2] !== value[2] ||
+      cachedValue[3] !== value[3]
+    ) {
+      cachedValue[0] = value[0];
+      cachedValue[1] = value[1];
+      cachedValue[2] = value[2];
+      cachedValue[3] = value[3];
+      gl.uniform4i(uniformData[name].location, value[0], value[1], value[2], value[3]);
     }
   },
-  "mat2x2<f32>"(i, e, t, r, a, s, o) {
-    o.uniformMatrix2fv(a[i].location, false, r);
+  "mat2x2<f32>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    gl.uniformMatrix2fv(uniformData[name].location, false, value);
   },
-  "mat3x3<f32>"(i, e, t, r, a, s, o) {
-    o.uniformMatrix3fv(a[i].location, false, r);
+  "mat3x3<f32>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    gl.uniformMatrix3fv(uniformData[name].location, false, value);
   },
-  "mat4x4<f32>"(i, e, t, r, a, s, o) {
-    o.uniformMatrix4fv(a[i].location, false, r);
+  "mat4x4<f32>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    gl.uniformMatrix4fv(uniformData[name].location, false, value);
   },
 };
 var uniformArraySetters = {
-  f32(i, e, t, r, a, s, o) {
-    o.uniform1fv(a[i].location, r);
+  f32(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    gl.uniform1fv(uniformData[name].location, value);
   },
-  "vec2<f32>"(i, e, t, r, a, s, o) {
-    o.uniform2fv(a[i].location, r);
+  "vec2<f32>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    gl.uniform2fv(uniformData[name].location, value);
   },
-  "vec3<f32>"(i, e, t, r, a, s, o) {
-    o.uniform3fv(a[i].location, r);
+  "vec3<f32>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    gl.uniform3fv(uniformData[name].location, value);
   },
-  "vec4<f32>"(i, e, t, r, a, s, o) {
-    o.uniform4fv(a[i].location, r);
+  "vec4<f32>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    gl.uniform4fv(uniformData[name].location, value);
   },
-  "mat2x2<f32>"(i, e, t, r, a, s, o) {
-    o.uniformMatrix2fv(a[i].location, false, r);
+  "mat2x2<f32>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    gl.uniformMatrix2fv(uniformData[name].location, false, value);
   },
-  "mat3x3<f32>"(i, e, t, r, a, s, o) {
-    o.uniformMatrix3fv(a[i].location, false, r);
+  "mat3x3<f32>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    gl.uniformMatrix3fv(uniformData[name].location, false, value);
   },
-  "mat4x4<f32>"(i, e, t, r, a, s, o) {
-    o.uniformMatrix4fv(a[i].location, false, r);
+  "mat4x4<f32>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    gl.uniformMatrix4fv(uniformData[name].location, false, value);
   },
-  i32(i, e, t, r, a, s, o) {
-    o.uniform1iv(a[i].location, r);
+  i32(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    gl.uniform1iv(uniformData[name].location, value);
   },
-  "vec2<i32>"(i, e, t, r, a, s, o) {
-    o.uniform2iv(a[i].location, r);
+  "vec2<i32>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    gl.uniform2iv(uniformData[name].location, value);
   },
-  "vec3<i32>"(i, e, t, r, a, s, o) {
-    o.uniform3iv(a[i].location, r);
+  "vec3<i32>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    gl.uniform3iv(uniformData[name].location, value);
   },
-  "vec4<i32>"(i, e, t, r, a, s, o) {
-    o.uniform4iv(a[i].location, r);
+  "vec4<i32>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    gl.uniform4iv(uniformData[name].location, value);
   },
-  u32(i, e, t, r, a, s, o) {
-    o.uniform1iv(a[i].location, r);
+  u32(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    gl.uniform1iv(uniformData[name].location, value);
   },
-  "vec2<u32>"(i, e, t, r, a, s, o) {
-    o.uniform2iv(a[i].location, r);
+  "vec2<u32>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    gl.uniform2iv(uniformData[name].location, value);
   },
-  "vec3<u32>"(i, e, t, r, a, s, o) {
-    o.uniform3iv(a[i].location, r);
+  "vec3<u32>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    gl.uniform3iv(uniformData[name].location, value);
   },
-  "vec4<u32>"(i, e, t, r, a, s, o) {
-    o.uniform4iv(a[i].location, r);
+  "vec4<u32>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    gl.uniform4iv(uniformData[name].location, value);
   },
-  bool(i, e, t, r, a, s, o) {
-    o.uniform1iv(a[i].location, r);
+  bool(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    gl.uniform1iv(uniformData[name].location, value);
   },
-  "vec2<bool>"(i, e, t, r, a, s, o) {
-    o.uniform2iv(a[i].location, r);
+  "vec2<bool>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    gl.uniform2iv(uniformData[name].location, value);
   },
-  "vec3<bool>"(i, e, t, r, a, s, o) {
-    o.uniform3iv(a[i].location, r);
+  "vec3<bool>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    gl.uniform3iv(uniformData[name].location, value);
   },
-  "vec4<bool>"(i, e, t, r, a, s, o) {
-    o.uniform4iv(a[i].location, r);
+  "vec4<bool>"(name, uniform, cachedValue, value, uniformData, uniforms, gl) {
+    gl.uniform4iv(uniformData[name].location, value);
   },
 };
 var uniformParserSetters = [
-  (i, e, t, r, a, s, o) => {
-    o.uniformMatrix3fv(a[i].location, false, s[i].toArray(true));
+  (name, uniform, cachedValue, value, uniformData, uniforms, gl) => {
+    gl.uniformMatrix3fv(uniformData[name].location, false, uniforms[name].toArray(true));
   },
-  (i, e, t, r, a, s, o) => {
-    t = a[i].value;
-    r = s[i];
-    if (t[0] !== r.x || t[1] !== r.y || t[2] !== r.width || t[3] !== r.height) {
-      t[0] = r.x;
-      t[1] = r.y;
-      t[2] = r.width;
-      t[3] = r.height;
-      o.uniform4f(a[i].location, r.x, r.y, r.width, r.height);
+  (name, uniform, cachedValue, value, uniformData, uniforms, gl) => {
+    cachedValue = uniformData[name].value;
+    value = uniforms[name];
+    if (
+      cachedValue[0] !== value.x ||
+      cachedValue[1] !== value.y ||
+      cachedValue[2] !== value.width ||
+      cachedValue[3] !== value.height
+    ) {
+      cachedValue[0] = value.x;
+      cachedValue[1] = value.y;
+      cachedValue[2] = value.width;
+      cachedValue[3] = value.height;
+      gl.uniform4f(uniformData[name].location, value.x, value.y, value.width, value.height);
     }
   },
-  (i, e, t, r, a, s, o) => {
-    t = a[i].value;
-    r = s[i];
-    if (t[0] !== r.x || t[1] !== r.y) {
-      t[0] = r.x;
-      t[1] = r.y;
-      o.uniform2f(a[i].location, r.x, r.y);
+  (name, uniform, cachedValue, value, uniformData, uniforms, gl) => {
+    cachedValue = uniformData[name].value;
+    value = uniforms[name];
+    if (cachedValue[0] !== value.x || cachedValue[1] !== value.y) {
+      cachedValue[0] = value.x;
+      cachedValue[1] = value.y;
+      gl.uniform2f(uniformData[name].location, value.x, value.y);
     }
   },
-  (i, e, t, r, a, s, o) => {
-    t = a[i].value;
-    r = s[i];
-    if (t[0] !== r.red || t[1] !== r.green || t[2] !== r.blue || t[3] !== r.alpha) {
-      t[0] = r.red;
-      t[1] = r.green;
-      t[2] = r.blue;
-      t[3] = r.alpha;
-      o.uniform4f(a[i].location, r.red, r.green, r.blue, r.alpha);
+  (name, uniform, cachedValue, value, uniformData, uniforms, gl) => {
+    cachedValue = uniformData[name].value;
+    value = uniforms[name];
+    if (
+      cachedValue[0] !== value.red ||
+      cachedValue[1] !== value.green ||
+      cachedValue[2] !== value.blue ||
+      cachedValue[3] !== value.alpha
+    ) {
+      cachedValue[0] = value.red;
+      cachedValue[1] = value.green;
+      cachedValue[2] = value.blue;
+      cachedValue[3] = value.alpha;
+      gl.uniform4f(uniformData[name].location, value.red, value.green, value.blue, value.alpha);
     }
   },
-  (i, e, t, r, a, s, o) => {
-    t = a[i].value;
-    r = s[i];
-    if (t[0] !== r.red || t[1] !== r.green || t[2] !== r.blue) {
-      t[0] = r.red;
-      t[1] = r.green;
-      t[2] = r.blue;
-      o.uniform3f(a[i].location, r.red, r.green, r.blue);
+  (name, uniform, cachedValue, value, uniformData, uniforms, gl) => {
+    cachedValue = uniformData[name].value;
+    value = uniforms[name];
+    if (cachedValue[0] !== value.red || cachedValue[1] !== value.green || cachedValue[2] !== value.blue) {
+      cachedValue[0] = value.red;
+      cachedValue[1] = value.green;
+      cachedValue[2] = value.blue;
+      gl.uniform3f(uniformData[name].location, value.red, value.green, value.blue);
     }
   },
 ];
-function generateUniformsSyncPolyfill(i, e) {
-  let t = {};
-  for (let r in i.uniformStructures) {
-    if (!e[r]) continue;
-    let a = i.uniformStructures[r];
-    let s = false;
+function generateUniformsSyncPolyfill(i, uniformData) {
+  let syncFunctions = {};
+  for (let name in i.uniformStructures) {
+    if (!uniformData[name]) continue;
+    let uniformStructure = i.uniformStructures[name];
+    let found = false;
     for (let i = 0; i < uniformParsers.length; i++) {
-      let d = uniformParsers[i];
-      if (a.type === d.type && d.test(a)) {
-        t[r] = uniformParserSetters[i];
-        s = true;
+      let parser = uniformParsers[i];
+      if (uniformStructure.type === parser.type && parser.test(uniformStructure)) {
+        syncFunctions[name] = uniformParserSetters[i];
+        found = true;
         break;
       }
     }
-    if (!s) {
-      let o = a.size === 1 ? uniformSingleSetters : uniformArraySetters;
-      t[r] = o[a.type];
+    if (!found) {
+      let setters = uniformStructure.size === 1 ? uniformSingleSetters : uniformArraySetters;
+      syncFunctions[name] = setters[uniformStructure.type];
     }
   }
-  return (r, a, s) => {
-    let o = s.gl;
-    for (let d in t) {
-      let c = a[d];
-      let f = r[d];
-      let value = r[d].value;
-      t[d](d, f, value, c, r, a, o);
+  return (uniformData, uniforms, renderer) => {
+    let gl = renderer.gl;
+    for (let name in syncFunctions) {
+      let uniformValue = uniforms[name];
+      let uniform = uniformData[name];
+      let value = uniformData[name].value;
+      syncFunctions[name](name, uniform, value, uniformValue, uniformData, uniforms, gl);
     }
   };
 }

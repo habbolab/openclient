@@ -1,7 +1,7 @@
-function getObjectTileSize(i) {
+function getObjectTileSize(model) {
   return {
-    width: toPositiveInt(i.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_X)),
-    height: toPositiveInt(i.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Y)),
+    width: toPositiveInt(model.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_X)),
+    height: toPositiveInt(model.getNumber(RoomObjectVariableEnum.FURNITURE_SIZE_Y)),
   };
 }
 __name(getObjectTileSize, "getObjectTileSize");

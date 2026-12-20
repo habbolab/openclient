@@ -8,11 +8,11 @@ var FontEnum = class {
   static {
     this.init();
   }
-  static isSystemFont(e) {
-    return this._systemFonts.getValue(e) != null;
+  static isSystemFont(fontName) {
+    return this._systemFonts.getValue(fontName) != null;
   }
-  static isEmbeddedFont(e) {
-    return this._embeddedFonts.getValue(e) != null;
+  static isEmbeddedFont(fontName) {
+    return this._embeddedFonts.getValue(fontName) != null;
   }
   static get systemFonts() {
     return this._systemFonts;
@@ -20,40 +20,40 @@ var FontEnum = class {
   static get embeddedFonts() {
     return this._embeddedFonts;
   }
-  static registerFont(e) {
-    FlashFont.registerFont(e);
-    let qualifiedClassName = getQualifiedClassName(e);
-    let r = FlashFont.enumerateFonts(false);
-    let a = null;
-    for (let i = r.length; i > 0; i--) {
-      let o = r[i - 1] ?? null;
-      if (o != null && getQualifiedClassName(o) === qualifiedClassName) {
-        a = o;
+  static registerFont(fontClass) {
+    FlashFont.registerFont(fontClass);
+    let qualifiedClassName = getQualifiedClassName(fontClass);
+    let enumeratedFonts = FlashFont.enumerateFonts(false);
+    let registeredFont = null;
+    for (let i = enumeratedFonts.length; i > 0; i--) {
+      let font = enumeratedFonts[i - 1] ?? null;
+      if (font != null && getQualifiedClassName(font) === qualifiedClassName) {
+        registeredFont = font;
         break;
       }
     }
-    if (a == null) {
-      a = new FlashFont(qualifiedClassName, FlashFont.EMBEDDED, FlashFont.REGULAR);
+    if (registeredFont == null) {
+      registeredFont = new FlashFont(qualifiedClassName, FlashFont.EMBEDDED, FlashFont.REGULAR);
     }
-    this._embeddedFonts.add(a.fontName, a);
-    return a;
+    this._embeddedFonts.add(registeredFont.fontName, registeredFont);
+    return registeredFont;
   }
   static refresh() {
-    let e = FlashFont.enumerateFonts(false);
-    for (let t of e) {
-      let value = this._embeddedFonts.getValue(t.fontName);
-      if (value == null || value.fontType !== t.fontType || value.fontStyle !== t.fontStyle) {
-        this._embeddedFonts.add(t.fontName, t);
+    let fonts = FlashFont.enumerateFonts(false);
+    for (let font of fonts) {
+      let value = this._embeddedFonts.getValue(font.fontName);
+      if (value == null || value.fontType !== font.fontType || value.fontStyle !== font.fontStyle) {
+        this._embeddedFonts.add(font.fontName, font);
       }
     }
   }
   static init() {
     if (!this._init) {
-      let e = FlashFont.enumerateFonts(true);
-      let t = FlashFont.enumerateFonts(false);
-      for (let r of e)
-        if (!t.includes(r)) {
-          this._systemFonts.add(r.fontName, r);
+      let allFonts = FlashFont.enumerateFonts(true);
+      let embeddedFonts = FlashFont.enumerateFonts(false);
+      for (let font of allFonts)
+        if (!embeddedFonts.includes(font)) {
+          this._systemFonts.add(font.fontName, font);
         }
       this._init = true;
     }

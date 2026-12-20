@@ -1,5 +1,5 @@
-function compileBufferSync(i, e, t) {
-  let r = [
+function compileBufferSync(uniforms, syncCodeByType, arraySyncCode) {
+  let codeLines = [
     `
         var v = null;
         var v2 = null;
@@ -9,37 +9,37 @@ function compileBufferSync(i, e, t) {
         var arrayOffset = null;
     `,
   ];
-  let a = 0;
-  for (let o = 0; o < i.length; o++) {
-    let d = i[o];
-    let name = d.data.name;
-    let f = false;
-    let l = 0;
+  let previousOffset = 0;
+  for (let uniformIndex = 0; uniformIndex < uniforms.length; uniformIndex++) {
+    let uniform = uniforms[uniformIndex];
+    let name = uniform.data.name;
+    let handledByParser = false;
+    let offset = 0;
     for (let j = 0; j < uniformParsers.length; j++)
-      if (uniformParsers[j].test(d.data)) {
-        l = d.offset / 4;
-        r.push(`name = "${name}";`, `offset += ${l - a};`, uniformParsers[j].ubo);
-        f = true;
+      if (uniformParsers[j].test(uniform.data)) {
+        offset = uniform.offset / 4;
+        codeLines.push(`name = "${name}";`, `offset += ${offset - previousOffset};`, uniformParsers[j].ubo);
+        handledByParser = true;
         break;
       }
-    if (!f)
-      if (d.data.size > 1) {
-        l = d.offset / 4;
-        r.push(t(d, l - a));
+    if (!handledByParser)
+      if (uniform.data.size > 1) {
+        offset = uniform.offset / 4;
+        codeLines.push(arraySyncCode(uniform, offset - previousOffset));
       } else {
-        let b = e[d.data.type];
-        l = d.offset / 4;
-        r.push(`
+        let syncCode = syncCodeByType[uniform.data.type];
+        offset = uniform.offset / 4;
+        codeLines.push(`
                     v = uv.${name};
-                    offset += ${l - a};
-                    ${b};
+                    offset += ${offset - previousOffset};
+                    ${syncCode};
                 `);
       }
-    a = l;
+    previousOffset = offset;
   }
-  let s = r.join(`
+  let source = codeLines.join(`
 `);
-  return new Function("uv", "data", "dataInt32", "offset", s);
+  return new Function("uv", "data", "dataInt32", "offset", source);
 }
 var initCompileBufferSync = __esm(() => {
   "use strict";

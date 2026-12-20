@@ -2,8 +2,8 @@ var UserBanManagementTool = class extends AbstractModToolTab {
   static {
     __name(this, "UserBanManagementTool");
   }
-  constructor(newModerationTool, t) {
-    super(newModerationTool, t);
+  constructor(newModerationTool, window) {
+    super(newModerationTool, window);
     this.getBanRadio.select();
     this.performBanAction.addEventListener(WindowMouseEvent.CLICK, this.onBanClick);
   }
@@ -27,8 +27,8 @@ var UserBanManagementTool = class extends AbstractModToolTab {
       this.onBanConfirmClicked,
     );
   }, "onBanClick");
-  onBanConfirmClicked = __name((e, t) => {
-    e.dispose();
+  onBanConfirmClicked = __name((alert, event) => {
+    alert.dispose();
     this.tool.setToolCompletion(0);
   }, "onBanConfirmClicked");
   get usernameInput() {

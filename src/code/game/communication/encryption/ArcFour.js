@@ -8,31 +8,31 @@ var ArcFour = class {
   _markedI = 0;
   _markedJ = 0;
   _markedSbox = [];
-  init(e) {
-    let t = e.toUint8Array();
-    let length = e.length;
+  init(key) {
+    let keyBytes = key.toUint8Array();
+    let length = key.length;
     for (this._i_ = 0; this._i_ < 256; this._i_++) this.sbox[this._i_] = this._i_;
     for (this._j_ = 0, this._i_ = 0; this._i_ < 256; this._i_++) {
-      this._j_ = (this._j_ + this.sbox[this._i_] + t[this._i_ % length]) % 256;
-      let a = this.sbox[this._i_];
+      this._j_ = (this._j_ + this.sbox[this._i_] + keyBytes[this._i_ % length]) % 256;
+      let swapped = this.sbox[this._i_];
       this.sbox[this._i_] = this.sbox[this._j_];
-      this.sbox[this._j_] = a;
+      this.sbox[this._j_] = swapped;
     }
     this._i_ = 0;
     this._j_ = 0;
   }
-  encipher(e) {
-    let t = e.toUint8Array();
-    let r = 0;
-    for (; r < t.length;) {
-      t[r] ^= this.next();
-      r += 1;
+  encipher(bytes) {
+    let data = bytes.toUint8Array();
+    let index = 0;
+    for (; index < data.length;) {
+      data[index] ^= this.next();
+      index += 1;
     }
-    e.clear();
-    e.writeBytes(ByteArray.fromBytesCopy(t));
+    bytes.clear();
+    bytes.writeBytes(ByteArray.fromBytesCopy(data));
   }
-  decipher(e) {
-    this.encipher(e);
+  decipher(bytes) {
+    this.encipher(bytes);
   }
   mark() {
     this._markedI = this._i_;
@@ -47,9 +47,9 @@ var ArcFour = class {
   next() {
     this._i_ = (this._i_ + 1) & 255;
     this._j_ = (this._j_ + this.sbox[this._i_]) & 255;
-    let e = this.sbox[this._i_];
+    let swapped = this.sbox[this._i_];
     this.sbox[this._i_] = this.sbox[this._j_];
-    this.sbox[this._j_] = e;
-    return this.sbox[(e + this.sbox[this._i_]) & 255];
+    this.sbox[this._j_] = swapped;
+    return this.sbox[(swapped + this.sbox[this._i_]) & 255];
   }
 };

@@ -9,11 +9,11 @@ var EffectPreviewer = class EffectPreviewer {
   }
   static EFFECT_PREVIEW_AVATAR_DIRECTION = 2;
   _previewerDisposed = false;
-  update(e, t) {
+  update(figure, effectId) {
     this.roomPreviewer?.updateRoomWallsAndFloorVisibility(false, false);
     let roomPreviewer = this.roomPreviewer;
     if (roomPreviewer?.isRoomEngineReady) {
-      roomPreviewer.addAvatarIntoRoom(e, t);
+      roomPreviewer.addAvatarIntoRoom(figure, effectId);
       roomPreviewer.updateAvatarDirectionAndLocation(
         EffectPreviewer.EFFECT_PREVIEW_AVATAR_DIRECTION,
         EffectPreviewer.EFFECT_PREVIEW_AVATAR_DIRECTION,
@@ -22,12 +22,12 @@ var EffectPreviewer = class EffectPreviewer {
       roomPreviewer.updateRoomEngine();
       return;
     }
-    let avatarImage = this._avatarRenderManager?.createAvatarImage(e, AvatarScaleType.LARGE, null, this) ?? null;
+    let avatarImage = this._avatarRenderManager?.createAvatarImage(figure, AvatarScaleType.LARGE, null, this) ?? null;
     this.widget?.showPreview(avatarImage?.getCroppedImage(AvatarSetType.FULL) ?? null);
   }
-  avatarImageReady(e) {
+  avatarImageReady(figure) {
     if (this._previewerDisposed) return;
-    let avatarImage = this._avatarRenderManager?.createAvatarImage(e, AvatarScaleType.LARGE, null, this) ?? null;
+    let avatarImage = this._avatarRenderManager?.createAvatarImage(figure, AvatarScaleType.LARGE, null, this) ?? null;
     this.widget?.showPreview(avatarImage?.getCroppedImage(AvatarSetType.FULL) ?? null);
   }
   dispose() {
@@ -41,9 +41,9 @@ var EffectPreviewer = class EffectPreviewer {
   get disposed() {
     return this._previewerDisposed;
   }
-  set visible(e) {
+  set visible(visible) {
     if (this._previewWidgetWindow != null) {
-      this._previewWidgetWindow.visible = e;
+      this._previewWidgetWindow.visible = visible;
     }
   }
   get widget() {

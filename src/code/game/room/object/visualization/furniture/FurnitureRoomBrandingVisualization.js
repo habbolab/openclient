@@ -15,23 +15,23 @@ var FurnitureRoomBrandingVisualization = class FurnitureRoomBrandingVisualizatio
   _brandingOffsetY = 0;
   _brandingOffsetZ = 0;
   _dynamicAssetName = null;
-  static releaseRoomAssets(e) {
-    let t = String(e);
-    let r = this._dynamicAssetsByRoom.get(t);
-    if (r != null) {
-      this._dynamicAssetsByRoom.delete(t);
-      for (let [a, s] of r) {
-        let o = this._dynamicAssetRooms.get(a);
-        if (o != null) {
-          for (let d of s) {
-            let c = o.get(d);
-            if (c != null) {
-              c.delete(t);
-              !(c.size > 0) && (o.delete(d), a.disposeAsset(d));
+  static releaseRoomAssets(roomId) {
+    let roomKey = String(roomId);
+    let assetsByCollection = this._dynamicAssetsByRoom.get(roomKey);
+    if (assetsByCollection != null) {
+      this._dynamicAssetsByRoom.delete(roomKey);
+      for (let [assetCollection, assetNames] of assetsByCollection) {
+        let roomsByAsset = this._dynamicAssetRooms.get(assetCollection);
+        if (roomsByAsset != null) {
+          for (let assetName of assetNames) {
+            let rooms = roomsByAsset.get(assetName);
+            if (rooms != null) {
+              rooms.delete(roomKey);
+              !(rooms.size > 0) && (roomsByAsset.delete(assetName), assetCollection.disposeAsset(assetName));
             }
           }
-          if (o.size === 0) {
-            this._dynamicAssetRooms.delete(a);
+          if (roomsByAsset.size === 0) {
+            this._dynamicAssetRooms.delete(assetCollection);
           }
         }
       }
@@ -45,12 +45,14 @@ var FurnitureRoomBrandingVisualization = class FurnitureRoomBrandingVisualizatio
     super.dispose();
     this.imageUrl = null;
   }
-  updateObject(e, t) {
-    return super.updateObject(e, t) ? (this._imageReady && this.checkAndCreateImageForCurrentState(e), true) : false;
+  updateObject(scale, direction) {
+    return super.updateObject(scale, direction)
+      ? (this._imageReady && this.checkAndCreateImageForCurrentState(scale), true)
+      : false;
   }
-  updateModel(e) {
-    let t = super.updateModel(e);
-    if (t) {
+  updateModel(scale) {
+    let updated = super.updateModel(scale);
+    if (updated) {
       let model = this.object?.getModel();
       if (model != null) {
         this._brandingOffsetX = model.getNumber(RoomObjectVariableEnum.FURNITURE_BRANDING_OFFSET_X) | 0;
@@ -65,10 +67,10 @@ var FurnitureRoomBrandingVisualization = class FurnitureRoomBrandingVisualizatio
         return true;
       }
     } else if (((this._imageReady = this.checkIfImageReady()), this._imageReady)) {
-      this.checkAndCreateImageForCurrentState(e);
+      this.checkAndCreateImageForCurrentState(scale);
       return true;
     }
-    return t;
+    return updated;
   }
   checkIfImageChanged() {
     let model = this.object?.getModel();
@@ -89,14 +91,14 @@ var FurnitureRoomBrandingVisualization = class FurnitureRoomBrandingVisualizatio
     let content = (this.assetCollection?.getAsset(string) ?? null)?.asset?.content;
     return content == null ? false : (this.imageReady(content, string), true);
   }
-  imageReady(bitmapData, t) {
-    this.imageUrl = bitmapData != null ? t : null;
+  imageReady(bitmapData, url) {
+    this.imageUrl = bitmapData != null ? url : null;
   }
-  getSpriteAssetName(e, t) {
-    let spriteAssetName = super.getSpriteAssetName(e, t);
-    let spriteTag = this.getSpriteTag(e, this.direction, t);
+  getSpriteAssetName(scale, layerId) {
+    let spriteAssetName = super.getSpriteAssetName(scale, layerId);
+    let spriteTag = this.getSpriteTag(scale, this.direction, layerId);
     return this.imageUrl != null && spriteTag === FurnitureRoomBrandingVisualization.BRANDED_IMAGE_SPRITE_TAG
-      ? `${this.imageUrl}_${this.getSize(e)}_${this.object?.getState(0) ?? 0}`
+      ? `${this.imageUrl}_${this.getSize(scale)}_${this.object?.getState(0) ?? 0}`
       : spriteAssetName;
   }
   getLibraryAssetNameForSprite(graphicAsset, roomObjectSprite) {
@@ -107,70 +109,70 @@ var FurnitureRoomBrandingVisualization = class FurnitureRoomBrandingVisualizatio
       ? string
       : super.getLibraryAssetNameForSprite(graphicAsset, roomObjectSprite);
   }
-  getAdClickUrl(e) {
-    return super.getAdClickUrl(e);
+  getAdClickUrl(roomObjectModel) {
+    return super.getAdClickUrl(roomObjectModel);
   }
-  checkAndCreateImageForCurrentState(e) {
+  checkAndCreateImageForCurrentState(scale) {
     if (this.object == null || this.imageUrl == null || this.assetCollection == null) return;
     let asset = this.assetCollection.getAsset(this.imageUrl);
     if (asset == null) return;
     let state = this.object.getState(0);
-    let a = this.getSize(e);
-    let s = `${this.imageUrl}_${a}_${state}`;
-    if (this.assetCollection.getAsset(s) != null) {
-      if (this._dynamicAssetName !== s) {
+    let size = this.getSize(scale);
+    let dynamicAssetName = `${this.imageUrl}_${size}_${state}`;
+    if (this.assetCollection.getAsset(dynamicAssetName) != null) {
+      if (this._dynamicAssetName !== dynamicAssetName) {
         this.clearBrandedSpriteAssets();
       }
-      this._dynamicAssetName = s;
-      this.registerDynamicAsset(s);
+      this._dynamicAssetName = dynamicAssetName;
+      this.registerDynamicAsset(dynamicAssetName);
       return;
     }
     let content = asset.asset?.content;
     if (content == null) return;
-    let d = true;
+    let scalable = true;
     if (this.imageUrl.includes("noscale")) {
-      d = false;
+      scalable = false;
     }
     if (this.imageUrl.includes("force32")) {
-      a = 32;
+      size = 32;
     }
-    let c;
-    if (a === 32 && d) {
+    let bitmapData;
+    if (size === 32 && scalable) {
       let flashMatrix = new FlashMatrix();
       flashMatrix.scale(0.5, 0.5);
-      c = new BitmapData(content.width / 2, content.height / 2, true, 16777215);
-      c.draw(content, flashMatrix);
-    } else c = content.clone();
-    let f = 0;
-    let l = 0;
-    let b = false;
-    let _ = false;
+      bitmapData = new BitmapData(content.width / 2, content.height / 2, true, 16777215);
+      bitmapData.draw(content, flashMatrix);
+    } else bitmapData = content.clone();
+    let offsetX = 0;
+    let offsetY = 0;
+    let flipH = false;
+    let flipV = false;
     switch (state) {
       case FurnitureRoomBrandingVisualization.OBJECT_STATE_DEFAULT:
         break;
       case FurnitureRoomBrandingVisualization.OBJECT_STATE_FLIPH:
-        f = -c.width;
-        b = true;
+        offsetX = -bitmapData.width;
+        flipH = true;
         break;
       case FurnitureRoomBrandingVisualization.OBJECT_STATE_FLIPH_FLIPV:
-        f = -c.width;
-        l = -c.height;
-        b = true;
-        _ = true;
+        offsetX = -bitmapData.width;
+        offsetY = -bitmapData.height;
+        flipH = true;
+        flipV = true;
         break;
       case FurnitureRoomBrandingVisualization.OBJECT_STATE_FLIPV:
-        l = -c.height;
-        _ = true;
+        offsetY = -bitmapData.height;
+        flipV = true;
         break;
       default:
         break;
     }
-    if (this._dynamicAssetName !== s) {
+    if (this._dynamicAssetName !== dynamicAssetName) {
       this.clearBrandedSpriteAssets();
     }
-    if (this.assetCollection.addAsset(s, c, true, f, l, b, _)) {
-      this._dynamicAssetName = s;
-      this.registerDynamicAsset(s);
+    if (this.assetCollection.addAsset(dynamicAssetName, bitmapData, true, offsetX, offsetY, flipH, flipV)) {
+      this._dynamicAssetName = dynamicAssetName;
+      this.registerDynamicAsset(dynamicAssetName);
     }
   }
   clearBrandedSpriteAssets() {
@@ -181,37 +183,37 @@ var FurnitureRoomBrandingVisualization = class FurnitureRoomBrandingVisualizatio
       }
     }
   }
-  static registerRoomAsset(e, t, r) {
-    let a = this._dynamicAssetsByRoom.get(e);
-    if (a == null) {
-      a = new Map();
-      this._dynamicAssetsByRoom.set(e, a);
+  static registerRoomAsset(roomId, assetCollection, assetName) {
+    let assetsByCollection = this._dynamicAssetsByRoom.get(roomId);
+    if (assetsByCollection == null) {
+      assetsByCollection = new Map();
+      this._dynamicAssetsByRoom.set(roomId, assetsByCollection);
     }
-    let s = a.get(t);
-    if (s == null) {
-      s = new Set();
-      a.set(t, s);
+    let assetNames = assetsByCollection.get(assetCollection);
+    if (assetNames == null) {
+      assetNames = new Set();
+      assetsByCollection.set(assetCollection, assetNames);
     }
-    s.add(r);
-    let o = this._dynamicAssetRooms.get(t);
-    if (o == null) {
-      o = new Map();
-      this._dynamicAssetRooms.set(t, o);
+    assetNames.add(assetName);
+    let roomsByAsset = this._dynamicAssetRooms.get(assetCollection);
+    if (roomsByAsset == null) {
+      roomsByAsset = new Map();
+      this._dynamicAssetRooms.set(assetCollection, roomsByAsset);
     }
-    let d = o.get(r);
-    if (d == null) {
-      d = new Set();
-      o.set(r, d);
+    let rooms = roomsByAsset.get(assetName);
+    if (rooms == null) {
+      rooms = new Set();
+      roomsByAsset.set(assetName, rooms);
     }
-    d.add(e);
+    rooms.add(roomId);
   }
   getRoomId() {
     return this.object?.getModel()?.getString(RoomObjectVariableEnum.OBJECT_ROOM_ID) ?? null;
   }
-  registerDynamicAsset(e) {
+  registerDynamicAsset(assetName) {
     let roomId = this.getRoomId();
     if (!(roomId == null || roomId.length === 0 || this.assetCollection == null)) {
-      FurnitureRoomBrandingVisualization.registerRoomAsset(roomId, this.assetCollection, e);
+      FurnitureRoomBrandingVisualization.registerRoomAsset(roomId, this.assetCollection, assetName);
     }
   }
 };

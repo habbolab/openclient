@@ -3,8 +3,8 @@ var RoomObjectSprite = class RoomObjectSprite {
     __name(this, "RoomObjectSprite");
   }
   static _nextInstanceId = 0;
-  static toInt(e) {
-    return e | 0;
+  static toInt(value) {
+    return value | 0;
   }
   _asset = null;
   _nativeTexture = null;
@@ -117,20 +117,20 @@ var RoomObjectSprite = class RoomObjectSprite {
   get alpha() {
     return this._alpha;
   }
-  set alpha(e) {
-    let t = e & 255;
-    if (t !== this._alpha) {
-      this._alpha = t;
+  set alpha(value) {
+    let maskedAlpha = value & 255;
+    if (maskedAlpha !== this._alpha) {
+      this._alpha = maskedAlpha;
       this._updateId++;
     }
   }
   get color() {
     return this._color;
   }
-  set color(e) {
-    let t = e & 16777215;
-    if (t !== this._color) {
-      this._color = t;
+  set color(value) {
+    let maskedColor = value & 16777215;
+    if (maskedColor !== this._color) {
+      this._color = maskedColor;
       this._updateId++;
     }
   }
@@ -182,26 +182,26 @@ var RoomObjectSprite = class RoomObjectSprite {
   get direction() {
     return this._direction;
   }
-  set direction(e) {
-    this._direction = RoomObjectSprite.toInt(e);
+  set direction(value) {
+    this._direction = RoomObjectSprite.toInt(value);
   }
   get offsetX() {
     return this._offsetX;
   }
-  set offsetX(e) {
-    let t = RoomObjectSprite.toInt(e);
-    if (t !== this._offsetX) {
-      this._offsetX = t;
+  set offsetX(value) {
+    let roundedOffset = RoomObjectSprite.toInt(value);
+    if (roundedOffset !== this._offsetX) {
+      this._offsetX = roundedOffset;
       this._updateId++;
     }
   }
   get offsetY() {
     return this._offsetY;
   }
-  set offsetY(e) {
-    let t = RoomObjectSprite.toInt(e);
-    if (t !== this._offsetY) {
-      this._offsetY = t;
+  set offsetY(value) {
+    let roundedOffset = RoomObjectSprite.toInt(value);
+    if (roundedOffset !== this._offsetY) {
+      this._offsetY = roundedOffset;
       this._updateId++;
     }
   }
@@ -274,8 +274,8 @@ var RoomObjectSprite = class RoomObjectSprite {
   get planeId() {
     return this._planeId;
   }
-  set planeId(e) {
-    this._planeId = RoomObjectSprite.toInt(e);
+  set planeId(value) {
+    this._planeId = RoomObjectSprite.toInt(value);
   }
   dispose() {
     this._asset = null;

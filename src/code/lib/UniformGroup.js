@@ -12,7 +12,7 @@ var initUniformGroup = __esm(() => {
     static {
       __name(this, "_UniformGroup");
     }
-    constructor(uniformStructures, t) {
+    constructor(uniformStructures, options) {
       super();
       this.uid = uid("uniform");
       this._resourceType = "uniformGroup";
@@ -20,33 +20,35 @@ var initUniformGroup = __esm(() => {
       this.isUniformGroup = true;
       this._dirtyId = 0;
       this.destroyed = false;
-      t = { ...UniformGroup.defaultOptions, ...t };
+      options = { ...UniformGroup.defaultOptions, ...options };
       this.uniformStructures = uniformStructures;
-      let r = {};
-      for (let a in uniformStructures) {
-        let s = uniformStructures[a];
-        s.name = a;
-        s.size = s.size ?? 1;
-        if (!UNIFORM_TYPES_MAP[s.type]) {
-          let o = s.type.match(/^array<(\w+(?:<\w+>)?),\s*(\d+)>$/);
-          if (o) {
-            let [, d, c] = o;
-            throw new Error(`Uniform type ${s.type} is not supported. Use type: '${d}', size: ${c} instead.`);
+      let uniforms = {};
+      for (let name in uniformStructures) {
+        let structure = uniformStructures[name];
+        structure.name = name;
+        structure.size = structure.size ?? 1;
+        if (!UNIFORM_TYPES_MAP[structure.type]) {
+          let arrayMatch = structure.type.match(/^array<(\w+(?:<\w+>)?),\s*(\d+)>$/);
+          if (arrayMatch) {
+            let [, baseType, arraySize] = arrayMatch;
+            throw new Error(
+              `Uniform type ${structure.type} is not supported. Use type: '${baseType}', size: ${arraySize} instead.`,
+            );
           }
           throw new Error(
-            `Uniform type ${s.type} is not supported. Supported uniform types are: ${uniformTypes.join(", ")}`,
+            `Uniform type ${structure.type} is not supported. Supported uniform types are: ${uniformTypes.join(", ")}`,
           );
         }
-        s.value ?? (s.value = getDefaultUniformValue(s.type, s.size));
-        r[a] = s.value;
+        structure.value ?? (structure.value = getDefaultUniformValue(structure.type, structure.size));
+        uniforms[name] = structure.value;
       }
-      this.uniforms = r;
+      this.uniforms = uniforms;
       this._dirtyId = 1;
-      this.ubo = t.ubo;
-      this.isStatic = t.isStatic;
+      this.ubo = options.ubo;
+      this.isStatic = options.isStatic;
       this._signature = createIdFromString(
-        Object.keys(r)
-          .map((a) => `${a}-${uniformStructures[a].type}`)
+        Object.keys(uniforms)
+          .map((uniformName) => `${uniformName}-${uniformStructures[uniformName].type}`)
           .join("-"),
         "uniform-group",
       );
@@ -64,9 +66,9 @@ var initUniformGroup = __esm(() => {
     get _gcLastUsed() {
       return this._buffer?._gcLastUsed ?? -1;
     }
-    set _gcLastUsed(e) {
+    set _gcLastUsed(gcLastUsed) {
       if (this._buffer) {
-        this._buffer._gcLastUsed = e;
+        this._buffer._gcLastUsed = gcLastUsed;
       }
     }
     onBufferChange() {

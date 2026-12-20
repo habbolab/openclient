@@ -1,23 +1,23 @@
 var destroyCallbackRegistry = new WeakMap();
-function addDestroyCallback(i, e) {
-  if (i.destroyed) {
-    e();
+function addDestroyCallback(target, callback) {
+  if (target.destroyed) {
+    callback();
     return;
   }
-  let t = destroyCallbackRegistry.get(i);
-  if (t == null) {
-    let r = new Set();
-    t = {
-      callbacks: r,
+  let entry = destroyCallbackRegistry.get(target);
+  if (entry == null) {
+    let callbacks = new Set();
+    entry = {
+      callbacks,
       onDestroy: __name(() => {
-        for (let a of r) a();
-        r.clear();
-        destroyCallbackRegistry.delete(i);
+        for (let destroyCallback of callbacks) destroyCallback();
+        callbacks.clear();
+        destroyCallbackRegistry.delete(target);
       }, "onDestroy"),
     };
-    destroyCallbackRegistry.set(i, t);
-    i.on("destroy", t.onDestroy);
+    destroyCallbackRegistry.set(target, entry);
+    target.on("destroy", entry.onDestroy);
   }
-  t.callbacks.add(e);
+  entry.callbacks.add(callback);
 }
 __name(addDestroyCallback, "addDestroyCallback");

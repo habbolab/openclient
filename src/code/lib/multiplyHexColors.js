@@ -1,16 +1,16 @@
-function multiplyHexColors(i, e) {
-  if (i === 16777215 || !e) return e;
-  if (e === 16777215 || !i) return i;
-  let t = (i >> 16) & 255;
-  let r = (i >> 8) & 255;
-  let a = i & 255;
-  let s = (e >> 16) & 255;
-  let o = (e >> 8) & 255;
-  let d = e & 255;
-  let c = ((t * s) / 255) | 0;
-  let f = ((r * o) / 255) | 0;
-  let l = ((a * d) / 255) | 0;
-  return (c << 16) + (f << 8) + l;
+function multiplyHexColors(colorA, colorB) {
+  if (colorA === 16777215 || !colorB) return colorB;
+  if (colorB === 16777215 || !colorA) return colorA;
+  let redA = (colorA >> 16) & 255;
+  let greenA = (colorA >> 8) & 255;
+  let blueA = colorA & 255;
+  let redB = (colorB >> 16) & 255;
+  let greenB = (colorB >> 8) & 255;
+  let blueB = colorB & 255;
+  let red = ((redA * redB) / 255) | 0;
+  let green = ((greenA * greenB) / 255) | 0;
+  let blue = ((blueA * blueB) / 255) | 0;
+  return (red << 16) + (green << 8) + blue;
 }
 var initMultiplyHexColors = __esm(() => {
   "use strict";

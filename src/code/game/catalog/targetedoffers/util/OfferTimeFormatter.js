@@ -2,28 +2,28 @@ var OfferTimeFormatter = class {
   static {
     __name(this, "OfferTimeFormatter");
   }
-  static getStringFromSeconds(e, t) {
-    if (e == null) return this.convertSecondsToTime(t);
-    let r = Math.floor(t / 60 / 60);
-    return r > 24
-      ? FriendlyTime.getFriendlyTime(e, t, "", 1)
-      : r > 0
-        ? FriendlyTime.getLocalization(e, "friendlytime.hours.short", r)
-        : this.convertSecondsToTime(t);
+  static getStringFromSeconds(localization, seconds) {
+    if (localization == null) return this.convertSecondsToTime(seconds);
+    let hours = Math.floor(seconds / 60 / 60);
+    return hours > 24
+      ? FriendlyTime.getFriendlyTime(localization, seconds, "", 1)
+      : hours > 0
+        ? FriendlyTime.getLocalization(localization, "friendlytime.hours.short", hours)
+        : this.convertSecondsToTime(seconds);
   }
-  static convertSecondsToTime(e) {
-    let t = Math.floor(e / 60 / 60);
-    let r = Math.floor((e - t * 60 * 60) / 60);
-    let a = e - t * 60 * 60 - r * 60;
-    let s = "";
-    if (t > 0) {
-      s = `${t}:`;
+  static convertSecondsToTime(seconds) {
+    let hours = Math.floor(seconds / 60 / 60);
+    let minutes = Math.floor((seconds - hours * 60 * 60) / 60);
+    let remainingSeconds = seconds - hours * 60 * 60 - minutes * 60;
+    let text = "";
+    if (hours > 0) {
+      text = `${hours}:`;
     }
-    s += r < 10 ? `0${r}` : `${r}`;
-    if (t === 0) {
-      s += ":";
-      s += a < 10 ? `0${a}` : `${a}`;
+    text += minutes < 10 ? `0${minutes}` : `${minutes}`;
+    if (hours === 0) {
+      text += ":";
+      text += remainingSeconds < 10 ? `0${remainingSeconds}` : `${remainingSeconds}`;
     }
-    return s;
+    return text;
   }
 };

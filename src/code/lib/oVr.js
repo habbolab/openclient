@@ -1,7 +1,7 @@
 var __oVr = Object.defineProperty;
 var __tv = __name((i, value) => __oVr(i, "name", { value, configurable: true }), "__name");
 function __z7e() {
-  let i = [
+  let strings = [
     "q29TBxvUAwnHDgLVBKnVBMzPz0LUAxq",
     "C2v0ugfYyw1LDgvY",
     "x3i2yJjKody2zJjLoge4ma",
@@ -160,7 +160,7 @@ function __z7e() {
     "Dw5SB2fK",
   ];
   __z7e = __name(function () {
-    return i;
+    return strings;
   }, "_0x1f8c");
   return __z7e();
 }

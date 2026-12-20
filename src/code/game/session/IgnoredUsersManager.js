@@ -31,21 +31,21 @@ var IgnoredUsersManager = class {
   initIgnoreList() {
     this._sessionDataManager?.send(new GetIgnoredUsersMessageComposer());
   }
-  ignoreUser(e) {
-    this._sessionDataManager?.send(new IgnoreUserMessageComposer(e));
+  ignoreUser(userId) {
+    this._sessionDataManager?.send(new IgnoreUserMessageComposer(userId));
   }
-  unignoreUser(e) {
-    this._sessionDataManager?.send(new UnignoreUserMessageComposer(e));
+  unignoreUser(userId) {
+    this._sessionDataManager?.send(new UnignoreUserMessageComposer(userId));
   }
   isIgnored(ignoredUserId) {
     return this._ignoredUserIds.includes(ignoredUserId);
   }
-  onIgnoreList = __name((e) => {
-    this._ignoredUserIds = [...e.ignoredUserIds];
+  onIgnoreList = __name((event) => {
+    this._ignoredUserIds = [...event.ignoredUserIds];
   }, "onIgnoreList");
-  onIgnoreResult = __name((e) => {
-    let userId = e.userId;
-    switch (e.result) {
+  onIgnoreResult = __name((event) => {
+    let userId = event.userId;
+    switch (event.result) {
       case 1:
         this.addUserToIgnoreList(userId);
         break;

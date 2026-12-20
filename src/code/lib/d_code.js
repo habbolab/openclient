@@ -1,145 +1,150 @@
-var d_code = __name((i) => (i < 256 ? distCode[i] : distCode[256 + (i >>> 7)]), "d_code");
-var put_short = __name((i, e) => {
-  i.pending_buf[i.pending++] = e & 255;
-  i.pending_buf[i.pending++] = (e >>> 8) & 255;
+var d_code = __name((distance) => (distance < 256 ? distCode[distance] : distCode[256 + (distance >>> 7)]), "d_code");
+var put_short = __name((state, value) => {
+  state.pending_buf[state.pending++] = value & 255;
+  state.pending_buf[state.pending++] = (value >>> 8) & 255;
 }, "put_short");
-var send_bits = __name((i, e, t) => {
-  if (i.bi_valid > BUF_SIZE - t) {
-    i.bi_buf |= (e << i.bi_valid) & 65535;
-    put_short(i, i.bi_buf);
-    i.bi_buf = e >> (BUF_SIZE - i.bi_valid);
-    i.bi_valid += t - BUF_SIZE;
+var send_bits = __name((state, value, length) => {
+  if (state.bi_valid > BUF_SIZE - length) {
+    state.bi_buf |= (value << state.bi_valid) & 65535;
+    put_short(state, state.bi_buf);
+    state.bi_buf = value >> (BUF_SIZE - state.bi_valid);
+    state.bi_valid += length - BUF_SIZE;
   } else {
-    i.bi_buf |= (e << i.bi_valid) & 65535;
-    i.bi_valid += t;
+    state.bi_buf |= (value << state.bi_valid) & 65535;
+    state.bi_valid += length;
   }
 }, "send_bits");
-var send_code = __name((i, e, t) => {
-  send_bits(i, t[e * 2], t[e * 2 + 1]);
+var send_code = __name((state, code, tree) => {
+  send_bits(state, tree[code * 2], tree[code * 2 + 1]);
 }, "send_code");
-var bi_reverse = __name((i, e) => {
-  let t = 0;
+var bi_reverse = __name((code, length) => {
+  let result = 0;
   do {
-    t |= i & 1;
-    i >>>= 1;
-    t <<= 1;
-  } while (--e > 0);
-  return t >>> 1;
+    result |= code & 1;
+    code >>>= 1;
+    result <<= 1;
+  } while (--length > 0);
+  return result >>> 1;
 }, "bi_reverse");
-var bi_flush = __name((i) => {
-  if (i.bi_valid === 16) {
-    put_short(i, i.bi_buf);
-    i.bi_buf = 0;
-    i.bi_valid = 0;
+var bi_flush = __name((state) => {
+  if (state.bi_valid === 16) {
+    put_short(state, state.bi_buf);
+    state.bi_buf = 0;
+    state.bi_valid = 0;
   } else {
-    if (i.bi_valid >= 8) {
-      i.pending_buf[i.pending++] = i.bi_buf & 255;
-      i.bi_buf >>= 8;
-      i.bi_valid -= 8;
+    if (state.bi_valid >= 8) {
+      state.pending_buf[state.pending++] = state.bi_buf & 255;
+      state.bi_buf >>= 8;
+      state.bi_valid -= 8;
     }
   }
 }, "bi_flush");
-var gen_bitlen = __name((i, e) => {
-  let dyn_tree = e.dyn_tree;
-  let max_code = e.max_code;
-  let static_tree = e.stat_desc.static_tree;
-  let has_stree = e.stat_desc.has_stree;
-  let extra_bits = e.stat_desc.extra_bits;
-  let extra_base = e.stat_desc.extra_base;
-  let max_length = e.stat_desc.max_length;
-  let f;
-  let l;
-  let b;
-  let _;
-  let u;
-  let p;
-  let m = 0;
-  for (_ = 0; _ <= TREES_MAX_BITS; _++) i.bl_count[_] = 0;
-  for (dyn_tree[i.heap[i.heap_max] * 2 + 1] = 0, f = i.heap_max + 1; f < TREES_HEAP_SIZE; f++) {
-    l = i.heap[f];
-    _ = dyn_tree[dyn_tree[l * 2 + 1] * 2 + 1] + 1;
-    if (_ > max_length) {
-      _ = max_length;
-      m++;
+var gen_bitlen = __name((state, treeDesc) => {
+  let dyn_tree = treeDesc.dyn_tree;
+  let max_code = treeDesc.max_code;
+  let static_tree = treeDesc.stat_desc.static_tree;
+  let has_stree = treeDesc.stat_desc.has_stree;
+  let extra_bits = treeDesc.stat_desc.extra_bits;
+  let extra_base = treeDesc.stat_desc.extra_base;
+  let max_length = treeDesc.stat_desc.max_length;
+  let heapIndex;
+  let node;
+  let otherNode;
+  let bits;
+  let extraBitCount;
+  let frequency;
+  let overflow = 0;
+  for (bits = 0; bits <= TREES_MAX_BITS; bits++) state.bl_count[bits] = 0;
+  for (
+    dyn_tree[state.heap[state.heap_max] * 2 + 1] = 0, heapIndex = state.heap_max + 1;
+    heapIndex < TREES_HEAP_SIZE;
+    heapIndex++
+  ) {
+    node = state.heap[heapIndex];
+    bits = dyn_tree[dyn_tree[node * 2 + 1] * 2 + 1] + 1;
+    if (bits > max_length) {
+      bits = max_length;
+      overflow++;
     }
-    dyn_tree[l * 2 + 1] = _;
-    !(l > max_code) &&
-      (i.bl_count[_]++,
-      (u = 0),
-      l >= extra_base && (u = extra_bits[l - extra_base]),
-      (p = dyn_tree[l * 2]),
-      (i.opt_len += p * (_ + u)),
-      has_stree && (i.static_len += p * (static_tree[l * 2 + 1] + u)));
+    dyn_tree[node * 2 + 1] = bits;
+    !(node > max_code) &&
+      (state.bl_count[bits]++,
+      (extraBitCount = 0),
+      node >= extra_base && (extraBitCount = extra_bits[node - extra_base]),
+      (frequency = dyn_tree[node * 2]),
+      (state.opt_len += frequency * (bits + extraBitCount)),
+      has_stree && (state.static_len += frequency * (static_tree[node * 2 + 1] + extraBitCount)));
   }
-  if (m !== 0) {
+  if (overflow !== 0) {
     do {
-      for (_ = max_length - 1; i.bl_count[_] === 0;) _--;
-      i.bl_count[_]--;
-      i.bl_count[_ + 1] += 2;
-      i.bl_count[max_length]--;
-      m -= 2;
-    } while (m > 0);
-    for (_ = max_length; _ !== 0; _--)
-      for (l = i.bl_count[_]; l !== 0;) {
-        b = i.heap[--f];
-        !(b > max_code) &&
-          (dyn_tree[b * 2 + 1] !== _ &&
-            ((i.opt_len += (_ - dyn_tree[b * 2 + 1]) * dyn_tree[b * 2]), (dyn_tree[b * 2 + 1] = _)),
-          l--);
+      for (bits = max_length - 1; state.bl_count[bits] === 0;) bits--;
+      state.bl_count[bits]--;
+      state.bl_count[bits + 1] += 2;
+      state.bl_count[max_length]--;
+      overflow -= 2;
+    } while (overflow > 0);
+    for (bits = max_length; bits !== 0; bits--)
+      for (node = state.bl_count[bits]; node !== 0;) {
+        otherNode = state.heap[--heapIndex];
+        !(otherNode > max_code) &&
+          (dyn_tree[otherNode * 2 + 1] !== bits &&
+            ((state.opt_len += (bits - dyn_tree[otherNode * 2 + 1]) * dyn_tree[otherNode * 2]),
+            (dyn_tree[otherNode * 2 + 1] = bits)),
+          node--);
       }
   }
 }, "gen_bitlen");
-var gen_codes = __name((i, e, t) => {
-  let r = new Array(TREES_MAX_BITS + 1);
-  let a = 0;
-  let s;
-  let o;
-  for (s = 1; s <= TREES_MAX_BITS; s++) {
-    a = (a + t[s - 1]) << 1;
-    r[s] = a;
+var gen_codes = __name((tree, maxCode, blCount) => {
+  let nextCode = new Array(TREES_MAX_BITS + 1);
+  let code = 0;
+  let bits;
+  let node;
+  for (bits = 1; bits <= TREES_MAX_BITS; bits++) {
+    code = (code + blCount[bits - 1]) << 1;
+    nextCode[bits] = code;
   }
-  for (o = 0; o <= e; o++) {
-    let d = i[o * 2 + 1];
-    if (d !== 0) {
-      i[o * 2] = bi_reverse(r[d]++, d);
+  for (node = 0; node <= maxCode; node++) {
+    let length = tree[node * 2 + 1];
+    if (length !== 0) {
+      tree[node * 2] = bi_reverse(nextCode[length]++, length);
     }
   }
 }, "gen_codes");
 var tr_static_init = __name(() => {
   let i;
-  let e;
-  let t;
-  let r;
-  let a;
-  let s = new Array(TREES_MAX_BITS + 1);
-  for (t = 0, r = 0; r < TREES_LENGTH_CODES - 1; r++)
-    for (baseLength[r] = t, i = 0; i < 1 << extraLbits[r]; i++) lengthCode[t++] = r;
-  for (lengthCode[t - 1] = r, a = 0, r = 0; r < 16; r++)
-    for (baseDist[r] = a, i = 0; i < 1 << extraDbits[r]; i++) distCode[a++] = r;
-  for (a >>= 7; r < TREES_D_CODES; r++)
-    for (baseDist[r] = a << 7, i = 0; i < 1 << (extraDbits[r] - 7); i++) distCode[256 + a++] = r;
-  for (e = 0; e <= TREES_MAX_BITS; e++) s[e] = 0;
+  let bits;
+  let length;
+  let code;
+  let dist;
+  let blCount = new Array(TREES_MAX_BITS + 1);
+  for (length = 0, code = 0; code < TREES_LENGTH_CODES - 1; code++)
+    for (baseLength[code] = length, i = 0; i < 1 << extraLbits[code]; i++) lengthCode[length++] = code;
+  for (lengthCode[length - 1] = code, dist = 0, code = 0; code < 16; code++)
+    for (baseDist[code] = dist, i = 0; i < 1 << extraDbits[code]; i++) distCode[dist++] = code;
+  for (dist >>= 7; code < TREES_D_CODES; code++)
+    for (baseDist[code] = dist << 7, i = 0; i < 1 << (extraDbits[code] - 7); i++) distCode[256 + dist++] = code;
+  for (bits = 0; bits <= TREES_MAX_BITS; bits++) blCount[bits] = 0;
   for (i = 0; i <= 143;) {
     staticLtree[i * 2 + 1] = 8;
     i++;
-    s[8]++;
+    blCount[8]++;
   }
   for (; i <= 255;) {
     staticLtree[i * 2 + 1] = 9;
     i++;
-    s[9]++;
+    blCount[9]++;
   }
   for (; i <= 279;) {
     staticLtree[i * 2 + 1] = 7;
     i++;
-    s[7]++;
+    blCount[7]++;
   }
   for (; i <= 287;) {
     staticLtree[i * 2 + 1] = 8;
     i++;
-    s[8]++;
+    blCount[8]++;
   }
-  for (gen_codes(staticLtree, TREES_L_CODES + 1, s), i = 0; i < TREES_D_CODES; i++) {
+  for (gen_codes(staticLtree, TREES_L_CODES + 1, blCount), i = 0; i < TREES_D_CODES; i++) {
     staticDtree[i * 2 + 1] = 5;
     staticDtree[i * 2] = bi_reverse(i, 5);
   }
@@ -147,296 +152,320 @@ var tr_static_init = __name(() => {
   staticDDesc = new StaticTreeDesc(staticDtree, extraDbits, 0, TREES_D_CODES, TREES_MAX_BITS);
   staticBlDesc = new StaticTreeDesc(new Array(0), extraBlbits, 0, TREES_BL_CODES, MAX_BL_BITS);
 }, "tr_static_init");
-var init_block = __name((i) => {
+var init_block = __name((state) => {
   let e;
-  for (e = 0; e < TREES_L_CODES; e++) i.dyn_ltree[e * 2] = 0;
-  for (e = 0; e < TREES_D_CODES; e++) i.dyn_dtree[e * 2] = 0;
-  for (e = 0; e < TREES_BL_CODES; e++) i.bl_tree[e * 2] = 0;
-  i.dyn_ltree[END_BLOCK * 2] = 1;
-  i.opt_len = i.static_len = 0;
-  i.sym_next = i.matches = 0;
+  for (e = 0; e < TREES_L_CODES; e++) state.dyn_ltree[e * 2] = 0;
+  for (e = 0; e < TREES_D_CODES; e++) state.dyn_dtree[e * 2] = 0;
+  for (e = 0; e < TREES_BL_CODES; e++) state.bl_tree[e * 2] = 0;
+  state.dyn_ltree[END_BLOCK * 2] = 1;
+  state.opt_len = state.static_len = 0;
+  state.sym_next = state.matches = 0;
 }, "init_block");
-var bi_windup = __name((i) => {
-  if (i.bi_valid > 8) {
-    put_short(i, i.bi_buf);
+var bi_windup = __name((state) => {
+  if (state.bi_valid > 8) {
+    put_short(state, state.bi_buf);
   } else {
-    if (i.bi_valid > 0) {
-      i.pending_buf[i.pending++] = i.bi_buf;
+    if (state.bi_valid > 0) {
+      state.pending_buf[state.pending++] = state.bi_buf;
     }
   }
-  i.bi_buf = 0;
-  i.bi_valid = 0;
+  state.bi_buf = 0;
+  state.bi_valid = 0;
 }, "bi_windup");
-var smaller = __name((i, e, t, r) => {
-  let a = e * 2;
-  let s = t * 2;
-  return i[a] < i[s] || (i[a] === i[s] && r[e] <= r[t]);
+var smaller = __name((tree, leftNode, rightNode, depth) => {
+  let leftIndex = leftNode * 2;
+  let rightIndex = rightNode * 2;
+  return (
+    tree[leftIndex] < tree[rightIndex] || (tree[leftIndex] === tree[rightIndex] && depth[leftNode] <= depth[rightNode])
+  );
 }, "smaller");
-var pqdownheap = __name((i, e, t) => {
-  let r = i.heap[t];
-  let a = t << 1;
+var pqdownheap = __name((state, tree, heapIndex) => {
+  let node = state.heap[heapIndex];
+  let childIndex = heapIndex << 1;
   for (
     ;
-    a <= i.heap_len &&
-    (a < i.heap_len && smaller(e, i.heap[a + 1], i.heap[a], i.depth) && a++, !smaller(e, r, i.heap[a], i.depth));
+    childIndex <= state.heap_len &&
+    (childIndex < state.heap_len &&
+      smaller(tree, state.heap[childIndex + 1], state.heap[childIndex], state.depth) &&
+      childIndex++,
+    !smaller(tree, node, state.heap[childIndex], state.depth));
   ) {
-    i.heap[t] = i.heap[a];
-    t = a;
-    a <<= 1;
+    state.heap[heapIndex] = state.heap[childIndex];
+    heapIndex = childIndex;
+    childIndex <<= 1;
   }
-  i.heap[t] = r;
+  state.heap[heapIndex] = node;
 }, "pqdownheap");
-var compress_block = __name((i, e, t) => {
-  let r;
-  let a;
-  let s = 0;
-  let o;
-  let d;
-  if (i.sym_next !== 0)
+var compress_block = __name((state, literalTree, distanceTree) => {
+  let distance;
+  let lengthOrLiteral;
+  let symbolIndex = 0;
+  let code;
+  let extraBitCount;
+  if (state.sym_next !== 0)
     do {
-      r = i.pending_buf[i.sym_buf + s++] & 255;
-      r += (i.pending_buf[i.sym_buf + s++] & 255) << 8;
-      a = i.pending_buf[i.sym_buf + s++];
-      if (r === 0) {
-        send_code(i, a, e);
+      distance = state.pending_buf[state.sym_buf + symbolIndex++] & 255;
+      distance += (state.pending_buf[state.sym_buf + symbolIndex++] & 255) << 8;
+      lengthOrLiteral = state.pending_buf[state.sym_buf + symbolIndex++];
+      if (distance === 0) {
+        send_code(state, lengthOrLiteral, literalTree);
       } else {
-        o = lengthCode[a];
-        send_code(i, o + TREES_LITERALS + 1, e);
-        d = extraLbits[o];
-        if (d !== 0) {
-          a -= baseLength[o];
-          send_bits(i, a, d);
+        code = lengthCode[lengthOrLiteral];
+        send_code(state, code + TREES_LITERALS + 1, literalTree);
+        extraBitCount = extraLbits[code];
+        if (extraBitCount !== 0) {
+          lengthOrLiteral -= baseLength[code];
+          send_bits(state, lengthOrLiteral, extraBitCount);
         }
-        r--;
-        o = d_code(r);
-        send_code(i, o, t);
-        d = extraDbits[o];
-        if (d !== 0) {
-          r -= baseDist[o];
-          send_bits(i, r, d);
+        distance--;
+        code = d_code(distance);
+        send_code(state, code, distanceTree);
+        extraBitCount = extraDbits[code];
+        if (extraBitCount !== 0) {
+          distance -= baseDist[code];
+          send_bits(state, distance, extraBitCount);
         }
       }
-    } while (s < i.sym_next);
-  send_code(i, END_BLOCK, e);
+    } while (symbolIndex < state.sym_next);
+  send_code(state, END_BLOCK, literalTree);
 }, "compress_block");
-var build_tree = __name((i, e) => {
-  let dyn_tree = e.dyn_tree;
-  let static_tree = e.stat_desc.static_tree;
-  let has_stree = e.stat_desc.has_stree;
-  let elems = e.stat_desc.elems;
+var build_tree = __name((state, treeDesc) => {
+  let dyn_tree = treeDesc.dyn_tree;
+  let static_tree = treeDesc.stat_desc.static_tree;
+  let has_stree = treeDesc.stat_desc.has_stree;
+  let elems = treeDesc.stat_desc.elems;
   let o;
   let d;
-  let c = -1;
-  let f;
-  for (i.heap_len = 0, i.heap_max = TREES_HEAP_SIZE, o = 0; o < elems; o++)
+  let maxCode = -1;
+  let parentNode;
+  for (state.heap_len = 0, state.heap_max = TREES_HEAP_SIZE, o = 0; o < elems; o++)
     if (dyn_tree[o * 2] !== 0) {
-      i.heap[++i.heap_len] = c = o;
-      i.depth[o] = 0;
+      state.heap[++state.heap_len] = maxCode = o;
+      state.depth[o] = 0;
     } else {
       dyn_tree[o * 2 + 1] = 0;
     }
-  for (; i.heap_len < 2;) {
-    f = i.heap[++i.heap_len] = c < 2 ? ++c : 0;
-    dyn_tree[f * 2] = 1;
-    i.depth[f] = 0;
-    i.opt_len--;
+  for (; state.heap_len < 2;) {
+    parentNode = state.heap[++state.heap_len] = maxCode < 2 ? ++maxCode : 0;
+    dyn_tree[parentNode * 2] = 1;
+    state.depth[parentNode] = 0;
+    state.opt_len--;
     if (has_stree) {
-      i.static_len -= static_tree[f * 2 + 1];
+      state.static_len -= static_tree[parentNode * 2 + 1];
     }
   }
-  for (e.max_code = c, o = i.heap_len >> 1; o >= 1; o--) pqdownheap(i, dyn_tree, o);
-  f = elems;
+  for (treeDesc.max_code = maxCode, o = state.heap_len >> 1; o >= 1; o--) pqdownheap(state, dyn_tree, o);
+  parentNode = elems;
   do {
-    o = i.heap[1];
-    i.heap[1] = i.heap[i.heap_len--];
-    pqdownheap(i, dyn_tree, 1);
-    d = i.heap[1];
-    i.heap[--i.heap_max] = o;
-    i.heap[--i.heap_max] = d;
-    dyn_tree[f * 2] = dyn_tree[o * 2] + dyn_tree[d * 2];
-    i.depth[f] = (i.depth[o] >= i.depth[d] ? i.depth[o] : i.depth[d]) + 1;
-    dyn_tree[o * 2 + 1] = dyn_tree[d * 2 + 1] = f;
-    i.heap[1] = f++;
-    pqdownheap(i, dyn_tree, 1);
-  } while (i.heap_len >= 2);
-  i.heap[--i.heap_max] = i.heap[1];
-  gen_bitlen(i, e);
-  gen_codes(dyn_tree, c, i.bl_count);
+    o = state.heap[1];
+    state.heap[1] = state.heap[state.heap_len--];
+    pqdownheap(state, dyn_tree, 1);
+    d = state.heap[1];
+    state.heap[--state.heap_max] = o;
+    state.heap[--state.heap_max] = d;
+    dyn_tree[parentNode * 2] = dyn_tree[o * 2] + dyn_tree[d * 2];
+    state.depth[parentNode] = (state.depth[o] >= state.depth[d] ? state.depth[o] : state.depth[d]) + 1;
+    dyn_tree[o * 2 + 1] = dyn_tree[d * 2 + 1] = parentNode;
+    state.heap[1] = parentNode++;
+    pqdownheap(state, dyn_tree, 1);
+  } while (state.heap_len >= 2);
+  state.heap[--state.heap_max] = state.heap[1];
+  gen_bitlen(state, treeDesc);
+  gen_codes(dyn_tree, maxCode, state.bl_count);
 }, "build_tree");
-var scan_tree = __name((i, e, t) => {
+var scan_tree = __name((state, tree, maxCode) => {
   let r;
-  let a = -1;
-  let s;
-  let o = e[1];
-  let d = 0;
-  let c = 7;
-  let f = 4;
-  for (o === 0 && ((c = 138), (f = 3)), e[(t + 1) * 2 + 1] = 65535, r = 0; r <= t; r++) {
-    s = o;
-    o = e[(r + 1) * 2 + 1];
-    !(++d < c && s === o) &&
-      (d < f
-        ? (i.bl_tree[s * 2] += d)
-        : s !== 0
-          ? (s !== a && i.bl_tree[s * 2]++, i.bl_tree[REP_3_6 * 2]++)
-          : d <= 10
-            ? i.bl_tree[REPZ_3_10 * 2]++
-            : i.bl_tree[REPZ_11_138 * 2]++,
-      (d = 0),
-      (a = s),
-      o === 0 ? ((c = 138), (f = 3)) : s === o ? ((c = 6), (f = 3)) : ((c = 7), (f = 4)));
+  let prevLength = -1;
+  let curLength;
+  let nextLength = tree[1];
+  let count = 0;
+  let maxCount = 7;
+  let minCount = 4;
+  for (
+    nextLength === 0 && ((maxCount = 138), (minCount = 3)), tree[(maxCode + 1) * 2 + 1] = 65535, r = 0;
+    r <= maxCode;
+    r++
+  ) {
+    curLength = nextLength;
+    nextLength = tree[(r + 1) * 2 + 1];
+    !(++count < maxCount && curLength === nextLength) &&
+      (count < minCount
+        ? (state.bl_tree[curLength * 2] += count)
+        : curLength !== 0
+          ? (curLength !== prevLength && state.bl_tree[curLength * 2]++, state.bl_tree[REP_3_6 * 2]++)
+          : count <= 10
+            ? state.bl_tree[REPZ_3_10 * 2]++
+            : state.bl_tree[REPZ_11_138 * 2]++,
+      (count = 0),
+      (prevLength = curLength),
+      nextLength === 0
+        ? ((maxCount = 138), (minCount = 3))
+        : curLength === nextLength
+          ? ((maxCount = 6), (minCount = 3))
+          : ((maxCount = 7), (minCount = 4)));
   }
 }, "scan_tree");
-var send_tree = __name((i, e, t) => {
+var send_tree = __name((state, tree, maxCode) => {
   let r;
-  let a = -1;
-  let s;
-  let o = e[1];
-  let d = 0;
-  let c = 7;
-  let f = 4;
-  for (o === 0 && ((c = 138), (f = 3)), r = 0; r <= t; r++)
-    if (((s = o), (o = e[(r + 1) * 2 + 1]), !(++d < c && s === o))) {
-      if (d < f)
-        do send_code(i, s, i.bl_tree);
-        while (--d !== 0);
-      else if (s !== 0) {
-        if (s !== a) {
-          send_code(i, s, i.bl_tree);
-          d--;
+  let prevLength = -1;
+  let curLength;
+  let nextLength = tree[1];
+  let count = 0;
+  let maxCount = 7;
+  let minCount = 4;
+  for (nextLength === 0 && ((maxCount = 138), (minCount = 3)), r = 0; r <= maxCode; r++)
+    if (
+      ((curLength = nextLength),
+      (nextLength = tree[(r + 1) * 2 + 1]),
+      !(++count < maxCount && curLength === nextLength))
+    ) {
+      if (count < minCount)
+        do send_code(state, curLength, state.bl_tree);
+        while (--count !== 0);
+      else if (curLength !== 0) {
+        if (curLength !== prevLength) {
+          send_code(state, curLength, state.bl_tree);
+          count--;
         }
-        send_code(i, REP_3_6, i.bl_tree);
-        send_bits(i, d - 3, 2);
+        send_code(state, REP_3_6, state.bl_tree);
+        send_bits(state, count - 3, 2);
       } else {
-        if (d <= 10) {
-          send_code(i, REPZ_3_10, i.bl_tree);
-          send_bits(i, d - 3, 3);
+        if (count <= 10) {
+          send_code(state, REPZ_3_10, state.bl_tree);
+          send_bits(state, count - 3, 3);
         } else {
-          send_code(i, REPZ_11_138, i.bl_tree);
-          send_bits(i, d - 11, 7);
+          send_code(state, REPZ_11_138, state.bl_tree);
+          send_bits(state, count - 11, 7);
         }
       }
-      d = 0;
-      a = s;
-      if (o === 0) {
-        c = 138;
-        f = 3;
+      count = 0;
+      prevLength = curLength;
+      if (nextLength === 0) {
+        maxCount = 138;
+        minCount = 3;
       } else {
-        if (s === o) {
-          c = 6;
-          f = 3;
+        if (curLength === nextLength) {
+          maxCount = 6;
+          minCount = 3;
         } else {
-          c = 7;
-          f = 4;
+          maxCount = 7;
+          minCount = 4;
         }
       }
     }
 }, "send_tree");
-var build_bl_tree = __name((i) => {
-  let e;
+var build_bl_tree = __name((state) => {
+  let maxBlIndex;
   for (
-    scan_tree(i, i.dyn_ltree, i.l_desc.max_code),
-      scan_tree(i, i.dyn_dtree, i.d_desc.max_code),
-      build_tree(i, i.bl_desc),
-      e = TREES_BL_CODES - 1;
-    e >= 3 && i.bl_tree[blOrder[e] * 2 + 1] === 0;
-    e--
+    scan_tree(state, state.dyn_ltree, state.l_desc.max_code),
+      scan_tree(state, state.dyn_dtree, state.d_desc.max_code),
+      build_tree(state, state.bl_desc),
+      maxBlIndex = TREES_BL_CODES - 1;
+    maxBlIndex >= 3 && state.bl_tree[blOrder[maxBlIndex] * 2 + 1] === 0;
+    maxBlIndex--
   );
-  i.opt_len += 3 * (e + 1) + 5 + 5 + 4;
-  return e;
+  state.opt_len += 3 * (maxBlIndex + 1) + 5 + 5 + 4;
+  return maxBlIndex;
 }, "build_bl_tree");
-var send_all_trees = __name((i, e, t, r) => {
+var send_all_trees = __name((state, literalCodes, distanceCodes, blCodes) => {
   let a;
-  for (send_bits(i, e - 257, 5), send_bits(i, t - 1, 5), send_bits(i, r - 4, 4), a = 0; a < r; a++)
-    send_bits(i, i.bl_tree[blOrder[a] * 2 + 1], 3);
-  send_tree(i, i.dyn_ltree, e - 1);
-  send_tree(i, i.dyn_dtree, t - 1);
+  for (
+    send_bits(state, literalCodes - 257, 5),
+      send_bits(state, distanceCodes - 1, 5),
+      send_bits(state, blCodes - 4, 4),
+      a = 0;
+    a < blCodes;
+    a++
+  )
+    send_bits(state, state.bl_tree[blOrder[a] * 2 + 1], 3);
+  send_tree(state, state.dyn_ltree, literalCodes - 1);
+  send_tree(state, state.dyn_dtree, distanceCodes - 1);
 }, "send_all_trees");
-var detect_data_type = __name((i) => {
-  let e = 4093624447;
+var detect_data_type = __name((state) => {
+  let blockMask = 4093624447;
   let t;
-  for (t = 0; t <= 31; t++, e >>>= 1) if (e & 1 && i.dyn_ltree[t * 2] !== 0) return 0;
-  if (i.dyn_ltree[18] !== 0 || i.dyn_ltree[20] !== 0 || i.dyn_ltree[26] !== 0) return 1;
-  for (t = 32; t < TREES_LITERALS; t++) if (i.dyn_ltree[t * 2] !== 0) return 1;
+  for (t = 0; t <= 31; t++, blockMask >>>= 1) if (blockMask & 1 && state.dyn_ltree[t * 2] !== 0) return 0;
+  if (state.dyn_ltree[18] !== 0 || state.dyn_ltree[20] !== 0 || state.dyn_ltree[26] !== 0) return 1;
+  for (t = 32; t < TREES_LITERALS; t++) if (state.dyn_ltree[t * 2] !== 0) return 1;
   return 0;
 }, "detect_data_type");
 var static_init_done = false;
-var tr_init = __name((i) => {
+var tr_init = __name((state) => {
   if (!static_init_done) {
     tr_static_init();
     static_init_done = true;
   }
-  i.l_desc = new TreeDesc(i.dyn_ltree, staticLDesc);
-  i.d_desc = new TreeDesc(i.dyn_dtree, staticDDesc);
-  i.bl_desc = new TreeDesc(i.bl_tree, staticBlDesc);
-  i.bi_buf = 0;
-  i.bi_valid = 0;
-  init_block(i);
+  state.l_desc = new TreeDesc(state.dyn_ltree, staticLDesc);
+  state.d_desc = new TreeDesc(state.dyn_dtree, staticDDesc);
+  state.bl_desc = new TreeDesc(state.bl_tree, staticBlDesc);
+  state.bi_buf = 0;
+  state.bi_valid = 0;
+  init_block(state);
 }, "_tr_init$1");
-var tr_stored_block = __name((i, e, t, r) => {
-  send_bits(i, (STORED_BLOCK << 1) + (r ? 1 : 0), 3);
-  bi_windup(i);
-  put_short(i, t);
-  put_short(i, ~t);
-  if (t) {
-    i.pending_buf.set(i.window.subarray(e, e + t), i.pending);
+var tr_stored_block = __name((state, bufferStart, storedLength, last) => {
+  send_bits(state, (STORED_BLOCK << 1) + (last ? 1 : 0), 3);
+  bi_windup(state);
+  put_short(state, storedLength);
+  put_short(state, ~storedLength);
+  if (storedLength) {
+    state.pending_buf.set(state.window.subarray(bufferStart, bufferStart + storedLength), state.pending);
   }
-  i.pending += t;
+  state.pending += storedLength;
 }, "_tr_stored_block$1");
-var tr_align = __name((i) => {
-  send_bits(i, STATIC_TREES << 1, 3);
-  send_code(i, END_BLOCK, staticLtree);
-  bi_flush(i);
+var tr_align = __name((state) => {
+  send_bits(state, STATIC_TREES << 1, 3);
+  send_code(state, END_BLOCK, staticLtree);
+  bi_flush(state);
 }, "_tr_align$1");
-var tr_flush_block = __name((i, e, t, r) => {
-  let a;
-  let s;
-  let o = 0;
-  if (i.level > 0) {
-    if (i.strm.data_type === 2) {
-      i.strm.data_type = detect_data_type(i);
+var tr_flush_block = __name((state, bufferStart, storedLength, last) => {
+  let optLenBytes;
+  let staticLenBytes;
+  let maxBlIndex = 0;
+  if (state.level > 0) {
+    if (state.strm.data_type === 2) {
+      state.strm.data_type = detect_data_type(state);
     }
-    build_tree(i, i.l_desc);
-    build_tree(i, i.d_desc);
-    o = build_bl_tree(i);
-    a = (i.opt_len + 3 + 7) >>> 3;
-    s = (i.static_len + 3 + 7) >>> 3;
-    if (s <= a) {
-      a = s;
+    build_tree(state, state.l_desc);
+    build_tree(state, state.d_desc);
+    maxBlIndex = build_bl_tree(state);
+    optLenBytes = (state.opt_len + 3 + 7) >>> 3;
+    staticLenBytes = (state.static_len + 3 + 7) >>> 3;
+    if (staticLenBytes <= optLenBytes) {
+      optLenBytes = staticLenBytes;
     }
   } else {
-    a = s = t + 5;
+    optLenBytes = staticLenBytes = storedLength + 5;
   }
-  if (t + 4 <= a && e !== -1) {
-    tr_stored_block(i, e, t, r);
+  if (storedLength + 4 <= optLenBytes && bufferStart !== -1) {
+    tr_stored_block(state, bufferStart, storedLength, last);
   } else {
-    if (i.strategy === 4 || s === a) {
-      send_bits(i, (STATIC_TREES << 1) + (r ? 1 : 0), 3);
-      compress_block(i, staticLtree, staticDtree);
+    if (state.strategy === 4 || staticLenBytes === optLenBytes) {
+      send_bits(state, (STATIC_TREES << 1) + (last ? 1 : 0), 3);
+      compress_block(state, staticLtree, staticDtree);
     } else {
-      send_bits(i, (DYN_TREES << 1) + (r ? 1 : 0), 3);
-      send_all_trees(i, i.l_desc.max_code + 1, i.d_desc.max_code + 1, o + 1);
-      compress_block(i, i.dyn_ltree, i.dyn_dtree);
+      send_bits(state, (DYN_TREES << 1) + (last ? 1 : 0), 3);
+      send_all_trees(state, state.l_desc.max_code + 1, state.d_desc.max_code + 1, maxBlIndex + 1);
+      compress_block(state, state.dyn_ltree, state.dyn_dtree);
     }
   }
-  init_block(i);
-  if (r) {
-    bi_windup(i);
+  init_block(state);
+  if (last) {
+    bi_windup(state);
   }
 }, "_tr_flush_block$1");
-var tr_tally = __name((i, e, t) => {
-  i.pending_buf[i.sym_buf + i.sym_next++] = e;
-  i.pending_buf[i.sym_buf + i.sym_next++] = e >> 8;
-  i.pending_buf[i.sym_buf + i.sym_next++] = t;
-  if (e === 0) {
-    i.dyn_ltree[t * 2]++;
+var tr_tally = __name((state, distance, lengthOrLiteral) => {
+  state.pending_buf[state.sym_buf + state.sym_next++] = distance;
+  state.pending_buf[state.sym_buf + state.sym_next++] = distance >> 8;
+  state.pending_buf[state.sym_buf + state.sym_next++] = lengthOrLiteral;
+  if (distance === 0) {
+    state.dyn_ltree[lengthOrLiteral * 2]++;
   } else {
-    i.matches++;
-    e--;
-    i.dyn_ltree[(lengthCode[t] + TREES_LITERALS + 1) * 2]++;
-    i.dyn_dtree[d_code(e) * 2]++;
+    state.matches++;
+    distance--;
+    state.dyn_ltree[(lengthCode[lengthOrLiteral] + TREES_LITERALS + 1) * 2]++;
+    state.dyn_dtree[d_code(distance) * 2]++;
   }
-  return i.sym_next === i.sym_end;
+  return state.sym_next === state.sym_end;
 }, "_tr_tally$1");
 var _tr_init = tr_init;
 var _tr_stored_block = tr_stored_block;
@@ -450,40 +479,40 @@ var trees = {
   _tr_tally: _tr_tally,
   _tr_align: _tr_align,
 };
-var adler32 = __name((i, e, t, r) => {
-  let a = (i & 65535) | 0;
-  let s = ((i >>> 16) & 65535) | 0;
-  let o = 0;
-  for (; t !== 0;) {
-    o = t > 2e3 ? 2e3 : t;
-    t -= o;
+var adler32 = __name((adler, buffer, length, position) => {
+  let lowSum = (adler & 65535) | 0;
+  let highSum = ((adler >>> 16) & 65535) | 0;
+  let chunkLength = 0;
+  for (; length !== 0;) {
+    chunkLength = length > 2e3 ? 2e3 : length;
+    length -= chunkLength;
     do {
-      a = (a + e[r++]) | 0;
-      s = (s + a) | 0;
-    } while (--o);
-    a %= 65521;
-    s %= 65521;
+      lowSum = (lowSum + buffer[position++]) | 0;
+      highSum = (highSum + lowSum) | 0;
+    } while (--chunkLength);
+    lowSum %= 65521;
+    highSum %= 65521;
   }
-  return a | (s << 16) | 0;
+  return lowSum | (highSum << 16) | 0;
 }, "adler32");
 var adler32_1 = adler32;
 var makeTable = __name(() => {
-  let i;
-  let e = [];
-  for (var t = 0; t < 256; t++) {
-    i = t;
-    for (var r = 0; r < 8; r++) i = i & 1 ? 3988292384 ^ (i >>> 1) : i >>> 1;
-    e[t] = i;
+  let value;
+  let table = [];
+  for (var i = 0; i < 256; i++) {
+    value = i;
+    for (var r = 0; r < 8; r++) value = value & 1 ? 3988292384 ^ (value >>> 1) : value >>> 1;
+    table[i] = value;
   }
-  return e;
+  return table;
 }, "makeTable");
 var pakoCrcTable = new Uint32Array(makeTable());
-var crc32 = __name((i, e, t, r) => {
-  let a = pakoCrcTable;
-  let s = r + t;
-  i ^= -1;
-  for (let o = r; o < s; o++) i = (i >>> 8) ^ a[(i ^ e[o]) & 255];
-  return i ^ -1;
+var crc32 = __name((crc, buffer, length, position) => {
+  let table = pakoCrcTable;
+  let end = position + length;
+  crc ^= -1;
+  for (let i = position; i < end; i++) crc = (crc >>> 8) ^ table[(crc ^ buffer[i]) & 255];
+  return crc ^ -1;
 }, "crc32");
 var crc32_1 = crc32;
 var messages = {
@@ -575,462 +604,479 @@ var BS_BLOCK_DONE = 2;
 var BS_FINISH_STARTED = 3;
 var BS_FINISH_DONE = 4;
 var OS_CODE = 3;
-var err = __name((i, e) => {
-  i.msg = messages[e];
-  return e;
+var err = __name((strm, errorCode) => {
+  strm.msg = messages[errorCode];
+  return errorCode;
 }, "err");
-var rank = __name((i) => i * 2 - (i > 4 ? 9 : 0), "rank");
-var zero = __name((i) => {
-  let e = i.length;
-  for (; --e >= 0;) i[e] = 0;
+var rank = __name((flush) => flush * 2 - (flush > 4 ? 9 : 0), "rank");
+var zero = __name((buffer) => {
+  let e = buffer.length;
+  for (; --e >= 0;) buffer[e] = 0;
 }, "zero");
-var slide_hash = __name((i) => {
-  let e;
-  let t;
-  let r;
-  let w_size = i.w_size;
-  e = i.hash_size;
-  r = e;
+var slide_hash = __name((state) => {
+  let remaining;
+  let entry;
+  let index;
+  let w_size = state.w_size;
+  remaining = state.hash_size;
+  index = remaining;
   do {
-    t = i.head[--r];
-    i.head[r] = t >= w_size ? t - w_size : 0;
-  } while (--e);
-  e = w_size;
-  r = e;
+    entry = state.head[--index];
+    state.head[index] = entry >= w_size ? entry - w_size : 0;
+  } while (--remaining);
+  remaining = w_size;
+  index = remaining;
   do {
-    t = i.prev[--r];
-    i.prev[r] = t >= w_size ? t - w_size : 0;
-  } while (--e);
+    entry = state.prev[--index];
+    state.prev[index] = entry >= w_size ? entry - w_size : 0;
+  } while (--remaining);
 }, "slide_hash");
-var HASH_ZLIB = __name((i, e, t) => ((e << i.hash_shift) ^ t) & i.hash_mask, "HASH_ZLIB");
+var HASH_ZLIB = __name(
+  (state, hash, byteValue) => ((hash << state.hash_shift) ^ byteValue) & state.hash_mask,
+  "HASH_ZLIB",
+);
 var HASH = HASH_ZLIB;
-var flushPending = __name((i) => {
-  let state = i.state;
-  let t = state.pending;
-  if (t > i.avail_out) {
-    t = i.avail_out;
+var flushPending = __name((strm) => {
+  let state = strm.state;
+  let length = state.pending;
+  if (length > strm.avail_out) {
+    length = strm.avail_out;
   }
-  if (t !== 0) {
-    i.output.set(state.pending_buf.subarray(state.pending_out, state.pending_out + t), i.next_out);
-    i.next_out += t;
-    state.pending_out += t;
-    i.total_out += t;
-    i.avail_out -= t;
-    state.pending -= t;
+  if (length !== 0) {
+    strm.output.set(state.pending_buf.subarray(state.pending_out, state.pending_out + length), strm.next_out);
+    strm.next_out += length;
+    state.pending_out += length;
+    strm.total_out += length;
+    strm.avail_out -= length;
+    state.pending -= length;
     if (state.pending === 0) {
       state.pending_out = 0;
     }
   }
 }, "flush_pending");
-var flushBlockOnly = __name((i, e) => {
-  cmt(i, i.block_start >= 0 ? i.block_start : -1, i.strstart - i.block_start, e);
-  i.block_start = i.strstart;
-  flushPending(i.strm);
+var flushBlockOnly = __name((state, last) => {
+  cmt(state, state.block_start >= 0 ? state.block_start : -1, state.strstart - state.block_start, last);
+  state.block_start = state.strstart;
+  flushPending(state.strm);
 }, "flush_block_only");
-var put_byte = __name((i, e) => {
-  i.pending_buf[i.pending++] = e;
+var put_byte = __name((state, byteValue) => {
+  state.pending_buf[state.pending++] = byteValue;
 }, "put_byte");
-var putShortMSB = __name((i, e) => {
-  i.pending_buf[i.pending++] = (e >>> 8) & 255;
-  i.pending_buf[i.pending++] = e & 255;
+var putShortMSB = __name((state, value) => {
+  state.pending_buf[state.pending++] = (value >>> 8) & 255;
+  state.pending_buf[state.pending++] = value & 255;
 }, "putShortMSB");
-var read_buf = __name((i, e, t, r) => {
-  let a = i.avail_in;
-  if (a > r) {
-    a = r;
+var read_buf = __name((strm, buffer, start, size) => {
+  let length = strm.avail_in;
+  if (length > size) {
+    length = size;
   }
-  return a === 0
+  return length === 0
     ? 0
-    : ((i.avail_in -= a),
-      e.set(i.input.subarray(i.next_in, i.next_in + a), t),
-      i.state.wrap === 1
-        ? (i.adler = adler32_1(i.adler, e, a, t))
-        : i.state.wrap === 2 && (i.adler = crc32_1(i.adler, e, a, t)),
-      (i.next_in += a),
-      (i.total_in += a),
-      a);
+    : ((strm.avail_in -= length),
+      buffer.set(strm.input.subarray(strm.next_in, strm.next_in + length), start),
+      strm.state.wrap === 1
+        ? (strm.adler = adler32_1(strm.adler, buffer, length, start))
+        : strm.state.wrap === 2 && (strm.adler = crc32_1(strm.adler, buffer, length, start)),
+      (strm.next_in += length),
+      (strm.total_in += length),
+      length);
 }, "read_buf");
-var longest_match = __name((i, e) => {
-  let t = i.max_chain_length;
-  let r = i.strstart;
-  let a;
-  let s;
-  let o = i.prev_length;
-  let d = i.nice_match;
-  let c = i.strstart > i.w_size - MIN_LOOKAHEAD ? i.strstart - (i.w_size - MIN_LOOKAHEAD) : 0;
-  let window = i.window;
-  let w_mask = i.w_mask;
-  let prev = i.prev;
-  let _ = i.strstart + DEFLATE_MAX_MATCH;
-  let u = window[r + o - 1];
-  let p = window[r + o];
-  if (i.prev_length >= i.good_match) {
-    t >>= 2;
+var longest_match = __name((state, curMatch) => {
+  let chainLength = state.max_chain_length;
+  let scan = state.strstart;
+  let match;
+  let length;
+  let bestLength = state.prev_length;
+  let niceMatch = state.nice_match;
+  let limit = state.strstart > state.w_size - MIN_LOOKAHEAD ? state.strstart - (state.w_size - MIN_LOOKAHEAD) : 0;
+  let window = state.window;
+  let w_mask = state.w_mask;
+  let prev = state.prev;
+  let strEnd = state.strstart + DEFLATE_MAX_MATCH;
+  let scanEnd1 = window[scan + bestLength - 1];
+  let scanEnd = window[scan + bestLength];
+  if (state.prev_length >= state.good_match) {
+    chainLength >>= 2;
   }
-  if (d > i.lookahead) {
-    d = i.lookahead;
+  if (niceMatch > state.lookahead) {
+    niceMatch = state.lookahead;
   }
   do
     if (
-      ((a = e),
-      !(window[a + o] !== p || window[a + o - 1] !== u || window[a] !== window[r] || window[++a] !== window[r + 1]))
+      ((match = curMatch),
+      !(
+        window[match + bestLength] !== scanEnd ||
+        window[match + bestLength - 1] !== scanEnd1 ||
+        window[match] !== window[scan] ||
+        window[++match] !== window[scan + 1]
+      ))
     ) {
-      r += 2;
-      a++;
+      scan += 2;
+      match++;
       do;
       while (
-        window[++r] === window[++a] &&
-        window[++r] === window[++a] &&
-        window[++r] === window[++a] &&
-        window[++r] === window[++a] &&
-        window[++r] === window[++a] &&
-        window[++r] === window[++a] &&
-        window[++r] === window[++a] &&
-        window[++r] === window[++a] &&
-        r < _
+        window[++scan] === window[++match] &&
+        window[++scan] === window[++match] &&
+        window[++scan] === window[++match] &&
+        window[++scan] === window[++match] &&
+        window[++scan] === window[++match] &&
+        window[++scan] === window[++match] &&
+        window[++scan] === window[++match] &&
+        window[++scan] === window[++match] &&
+        scan < strEnd
       );
-      s = DEFLATE_MAX_MATCH - (_ - r);
-      r = _ - DEFLATE_MAX_MATCH;
-      if (s > o) {
-        i.match_start = e;
-        o = s;
-        if (s >= d) break;
-        u = window[r + o - 1];
-        p = window[r + o];
+      length = DEFLATE_MAX_MATCH - (strEnd - scan);
+      scan = strEnd - DEFLATE_MAX_MATCH;
+      if (length > bestLength) {
+        state.match_start = curMatch;
+        bestLength = length;
+        if (length >= niceMatch) break;
+        scanEnd1 = window[scan + bestLength - 1];
+        scanEnd = window[scan + bestLength];
       }
     }
-  while ((e = prev[e & w_mask]) > c && --t !== 0);
-  return o <= i.lookahead ? o : i.lookahead;
+  while ((curMatch = prev[curMatch & w_mask]) > limit && --chainLength !== 0);
+  return bestLength <= state.lookahead ? bestLength : state.lookahead;
 }, "longest_match");
-var fill_window = __name((i) => {
-  let w_size = i.w_size;
-  let t;
-  let r;
-  let a;
+var fill_window = __name((state) => {
+  let w_size = state.w_size;
+  let bytesRead;
+  let more;
+  let insertStart;
   do {
-    r = i.window_size - i.lookahead - i.strstart;
-    if (i.strstart >= w_size + (w_size - MIN_LOOKAHEAD)) {
-      i.window.set(i.window.subarray(w_size, w_size + w_size - r), 0);
-      i.match_start -= w_size;
-      i.strstart -= w_size;
-      i.block_start -= w_size;
-      if (i.insert > i.strstart) {
-        i.insert = i.strstart;
+    more = state.window_size - state.lookahead - state.strstart;
+    if (state.strstart >= w_size + (w_size - MIN_LOOKAHEAD)) {
+      state.window.set(state.window.subarray(w_size, w_size + w_size - more), 0);
+      state.match_start -= w_size;
+      state.strstart -= w_size;
+      state.block_start -= w_size;
+      if (state.insert > state.strstart) {
+        state.insert = state.strstart;
       }
-      slide_hash(i);
-      r += w_size;
+      slide_hash(state);
+      more += w_size;
     }
-    if (i.strm.avail_in === 0) break;
-    t = read_buf(i.strm, i.window, i.strstart + i.lookahead, r);
-    i.lookahead += t;
-    if (i.lookahead + i.insert >= DEFLATE_MIN_MATCH)
+    if (state.strm.avail_in === 0) break;
+    bytesRead = read_buf(state.strm, state.window, state.strstart + state.lookahead, more);
+    state.lookahead += bytesRead;
+    if (state.lookahead + state.insert >= DEFLATE_MIN_MATCH)
       for (
-        a = i.strstart - i.insert, i.ins_h = i.window[a], i.ins_h = HASH(i, i.ins_h, i.window[a + 1]);
-        i.insert &&
-        ((i.ins_h = HASH(i, i.ins_h, i.window[a + DEFLATE_MIN_MATCH - 1])),
-        (i.prev[a & i.w_mask] = i.head[i.ins_h]),
-        (i.head[i.ins_h] = a),
-        a++,
-        i.insert--,
-        !(i.lookahead + i.insert < DEFLATE_MIN_MATCH));
+        insertStart = state.strstart - state.insert,
+          state.ins_h = state.window[insertStart],
+          state.ins_h = HASH(state, state.ins_h, state.window[insertStart + 1]);
+        state.insert &&
+        ((state.ins_h = HASH(state, state.ins_h, state.window[insertStart + DEFLATE_MIN_MATCH - 1])),
+        (state.prev[insertStart & state.w_mask] = state.head[state.ins_h]),
+        (state.head[state.ins_h] = insertStart),
+        insertStart++,
+        state.insert--,
+        !(state.lookahead + state.insert < DEFLATE_MIN_MATCH));
       );
-  } while (i.lookahead < MIN_LOOKAHEAD && i.strm.avail_in !== 0);
+  } while (state.lookahead < MIN_LOOKAHEAD && state.strm.avail_in !== 0);
 }, "fill_window");
-var deflate_stored = __name((i, e) => {
-  let t = i.pending_buf_size - 5 > i.w_size ? i.w_size : i.pending_buf_size - 5;
-  let r;
-  let a;
-  let s;
-  let o = 0;
-  let d = i.strm.avail_in;
+var deflate_stored = __name((state, flush) => {
+  let minBlock = state.pending_buf_size - 5 > state.w_size ? state.w_size : state.pending_buf_size - 5;
+  let length;
+  let left;
+  let have;
+  let last = 0;
+  let used = state.strm.avail_in;
   do {
-    r = 65535;
-    s = (i.bi_valid + 42) >> 3;
+    length = 65535;
+    have = (state.bi_valid + 42) >> 3;
     if (
-      i.strm.avail_out < s ||
-      ((s = i.strm.avail_out - s),
-      (a = i.strstart - i.block_start),
-      r > a + i.strm.avail_in && (r = a + i.strm.avail_in),
-      r > s && (r = s),
-      r < t && ((r === 0 && e !== Gu) || e === m7 || r !== a + i.strm.avail_in))
+      state.strm.avail_out < have ||
+      ((have = state.strm.avail_out - have),
+      (left = state.strstart - state.block_start),
+      length > left + state.strm.avail_in && (length = left + state.strm.avail_in),
+      length > have && (length = have),
+      length < minBlock && ((length === 0 && flush !== Gu) || flush === m7 || length !== left + state.strm.avail_in))
     )
       break;
-    o = e === Gu && r === a + i.strm.avail_in ? 1 : 0;
-    MYe(i, 0, 0, o);
-    i.pending_buf[i.pending - 4] = r;
-    i.pending_buf[i.pending - 3] = r >> 8;
-    i.pending_buf[i.pending - 2] = ~r;
-    i.pending_buf[i.pending - 1] = ~r >> 8;
-    flushPending(i.strm);
-    if (a) {
-      if (a > r) {
-        a = r;
+    last = flush === Gu && length === left + state.strm.avail_in ? 1 : 0;
+    MYe(state, 0, 0, last);
+    state.pending_buf[state.pending - 4] = length;
+    state.pending_buf[state.pending - 3] = length >> 8;
+    state.pending_buf[state.pending - 2] = ~length;
+    state.pending_buf[state.pending - 1] = ~length >> 8;
+    flushPending(state.strm);
+    if (left) {
+      if (left > length) {
+        left = length;
       }
-      i.strm.output.set(i.window.subarray(i.block_start, i.block_start + a), i.strm.next_out);
-      i.strm.next_out += a;
-      i.strm.avail_out -= a;
-      i.strm.total_out += a;
-      i.block_start += a;
-      r -= a;
+      state.strm.output.set(state.window.subarray(state.block_start, state.block_start + left), state.strm.next_out);
+      state.strm.next_out += left;
+      state.strm.avail_out -= left;
+      state.strm.total_out += left;
+      state.block_start += left;
+      length -= left;
     }
-    if (r) {
-      read_buf(i.strm, i.strm.output, i.strm.next_out, r);
-      i.strm.next_out += r;
-      i.strm.avail_out -= r;
-      i.strm.total_out += r;
+    if (length) {
+      read_buf(state.strm, state.strm.output, state.strm.next_out, length);
+      state.strm.next_out += length;
+      state.strm.avail_out -= length;
+      state.strm.total_out += length;
     }
-  } while (o === 0);
-  d -= i.strm.avail_in;
-  if (d) {
-    if (d >= i.w_size) {
-      i.matches = 2;
-      i.window.set(i.strm.input.subarray(i.strm.next_in - i.w_size, i.strm.next_in), 0);
-      i.strstart = i.w_size;
-      i.insert = i.strstart;
+  } while (last === 0);
+  used -= state.strm.avail_in;
+  if (used) {
+    if (used >= state.w_size) {
+      state.matches = 2;
+      state.window.set(state.strm.input.subarray(state.strm.next_in - state.w_size, state.strm.next_in), 0);
+      state.strstart = state.w_size;
+      state.insert = state.strstart;
     } else {
-      if (i.window_size - i.strstart <= d) {
-        i.strstart -= i.w_size;
-        i.window.set(i.window.subarray(i.w_size, i.w_size + i.strstart), 0);
-        if (i.matches < 2) {
-          i.matches++;
+      if (state.window_size - state.strstart <= used) {
+        state.strstart -= state.w_size;
+        state.window.set(state.window.subarray(state.w_size, state.w_size + state.strstart), 0);
+        if (state.matches < 2) {
+          state.matches++;
         }
-        if (i.insert > i.strstart) {
-          i.insert = i.strstart;
+        if (state.insert > state.strstart) {
+          state.insert = state.strstart;
         }
       }
-      i.window.set(i.strm.input.subarray(i.strm.next_in - d, i.strm.next_in), i.strstart);
-      i.strstart += d;
-      i.insert += d > i.w_size - i.insert ? i.w_size - i.insert : d;
+      state.window.set(state.strm.input.subarray(state.strm.next_in - used, state.strm.next_in), state.strstart);
+      state.strstart += used;
+      state.insert += used > state.w_size - state.insert ? state.w_size - state.insert : used;
     }
-    i.block_start = i.strstart;
+    state.block_start = state.strstart;
   }
-  if (i.high_water < i.strstart) {
-    i.high_water = i.strstart;
+  if (state.high_water < state.strstart) {
+    state.high_water = state.strstart;
   }
-  return o
+  return last
     ? BS_FINISH_DONE
-    : e !== m7 && e !== Gu && i.strm.avail_in === 0 && i.strstart === i.block_start
+    : flush !== m7 && flush !== Gu && state.strm.avail_in === 0 && state.strstart === state.block_start
       ? BS_BLOCK_DONE
-      : ((s = i.window_size - i.strstart),
-        i.strm.avail_in > s &&
-          i.block_start >= i.w_size &&
-          ((i.block_start -= i.w_size),
-          (i.strstart -= i.w_size),
-          i.window.set(i.window.subarray(i.w_size, i.w_size + i.strstart), 0),
-          i.matches < 2 && i.matches++,
-          (s += i.w_size),
-          i.insert > i.strstart && (i.insert = i.strstart)),
-        s > i.strm.avail_in && (s = i.strm.avail_in),
-        s &&
-          (read_buf(i.strm, i.window, i.strstart, s),
-          (i.strstart += s),
-          (i.insert += s > i.w_size - i.insert ? i.w_size - i.insert : s)),
-        i.high_water < i.strstart && (i.high_water = i.strstart),
-        (s = (i.bi_valid + 42) >> 3),
-        (s = i.pending_buf_size - s > 65535 ? 65535 : i.pending_buf_size - s),
-        (t = s > i.w_size ? i.w_size : s),
-        (a = i.strstart - i.block_start),
-        (a >= t || ((a || e === Gu) && e !== m7 && i.strm.avail_in === 0 && a <= s)) &&
-          ((r = a > s ? s : a),
-          (o = e === Gu && i.strm.avail_in === 0 && r === a ? 1 : 0),
-          MYe(i, i.block_start, r, o),
-          (i.block_start += r),
-          flushPending(i.strm)),
-        o ? BS_FINISH_STARTED : BS_NEED_MORE);
+      : ((have = state.window_size - state.strstart),
+        state.strm.avail_in > have &&
+          state.block_start >= state.w_size &&
+          ((state.block_start -= state.w_size),
+          (state.strstart -= state.w_size),
+          state.window.set(state.window.subarray(state.w_size, state.w_size + state.strstart), 0),
+          state.matches < 2 && state.matches++,
+          (have += state.w_size),
+          state.insert > state.strstart && (state.insert = state.strstart)),
+        have > state.strm.avail_in && (have = state.strm.avail_in),
+        have &&
+          (read_buf(state.strm, state.window, state.strstart, have),
+          (state.strstart += have),
+          (state.insert += have > state.w_size - state.insert ? state.w_size - state.insert : have)),
+        state.high_water < state.strstart && (state.high_water = state.strstart),
+        (have = (state.bi_valid + 42) >> 3),
+        (have = state.pending_buf_size - have > 65535 ? 65535 : state.pending_buf_size - have),
+        (minBlock = have > state.w_size ? state.w_size : have),
+        (left = state.strstart - state.block_start),
+        (left >= minBlock || ((left || flush === Gu) && flush !== m7 && state.strm.avail_in === 0 && left <= have)) &&
+          ((length = left > have ? have : left),
+          (last = flush === Gu && state.strm.avail_in === 0 && length === left ? 1 : 0),
+          MYe(state, state.block_start, length, last),
+          (state.block_start += length),
+          flushPending(state.strm)),
+        last ? BS_FINISH_STARTED : BS_NEED_MORE);
 }, "deflate_stored");
-var deflate_fast = __name((i, e) => {
-  let t;
-  let r;
+var deflate_fast = __name((state, flush) => {
+  let hashHead;
+  let bflush;
   for (;;) {
-    if (i.lookahead < MIN_LOOKAHEAD) {
-      fill_window(i);
-      if (i.lookahead < MIN_LOOKAHEAD && e === m7) return BS_NEED_MORE;
-      if (i.lookahead === 0) break;
+    if (state.lookahead < MIN_LOOKAHEAD) {
+      fill_window(state);
+      if (state.lookahead < MIN_LOOKAHEAD && flush === m7) return BS_NEED_MORE;
+      if (state.lookahead === 0) break;
     }
-    t = 0;
-    if (i.lookahead >= DEFLATE_MIN_MATCH) {
-      i.ins_h = HASH(i, i.ins_h, i.window[i.strstart + DEFLATE_MIN_MATCH - 1]);
-      t = i.prev[i.strstart & i.w_mask] = i.head[i.ins_h];
-      i.head[i.ins_h] = i.strstart;
+    hashHead = 0;
+    if (state.lookahead >= DEFLATE_MIN_MATCH) {
+      state.ins_h = HASH(state, state.ins_h, state.window[state.strstart + DEFLATE_MIN_MATCH - 1]);
+      hashHead = state.prev[state.strstart & state.w_mask] = state.head[state.ins_h];
+      state.head[state.ins_h] = state.strstart;
     }
-    if (t !== 0 && i.strstart - t <= i.w_size - MIN_LOOKAHEAD) {
-      i.match_length = longest_match(i, t);
+    if (hashHead !== 0 && state.strstart - hashHead <= state.w_size - MIN_LOOKAHEAD) {
+      state.match_length = longest_match(state, hashHead);
     }
-    if (i.match_length >= DEFLATE_MIN_MATCH) {
+    if (state.match_length >= DEFLATE_MIN_MATCH) {
       if (
-        ((r = p7(i, i.strstart - i.match_start, i.match_length - DEFLATE_MIN_MATCH)),
-        (i.lookahead -= i.match_length),
-        i.match_length <= i.max_lazy_match && i.lookahead >= DEFLATE_MIN_MATCH)
+        ((bflush = p7(state, state.strstart - state.match_start, state.match_length - DEFLATE_MIN_MATCH)),
+        (state.lookahead -= state.match_length),
+        state.match_length <= state.max_lazy_match && state.lookahead >= DEFLATE_MIN_MATCH)
       ) {
-        i.match_length--;
+        state.match_length--;
         do {
-          i.strstart++;
-          i.ins_h = HASH(i, i.ins_h, i.window[i.strstart + DEFLATE_MIN_MATCH - 1]);
-          t = i.prev[i.strstart & i.w_mask] = i.head[i.ins_h];
-          i.head[i.ins_h] = i.strstart;
-        } while (--i.match_length !== 0);
-        i.strstart++;
+          state.strstart++;
+          state.ins_h = HASH(state, state.ins_h, state.window[state.strstart + DEFLATE_MIN_MATCH - 1]);
+          hashHead = state.prev[state.strstart & state.w_mask] = state.head[state.ins_h];
+          state.head[state.ins_h] = state.strstart;
+        } while (--state.match_length !== 0);
+        state.strstart++;
       } else {
-        i.strstart += i.match_length;
-        i.match_length = 0;
-        i.ins_h = i.window[i.strstart];
-        i.ins_h = HASH(i, i.ins_h, i.window[i.strstart + 1]);
+        state.strstart += state.match_length;
+        state.match_length = 0;
+        state.ins_h = state.window[state.strstart];
+        state.ins_h = HASH(state, state.ins_h, state.window[state.strstart + 1]);
       }
     } else {
-      r = p7(i, 0, i.window[i.strstart]);
-      i.lookahead--;
-      i.strstart++;
+      bflush = p7(state, 0, state.window[state.strstart]);
+      state.lookahead--;
+      state.strstart++;
     }
-    if (r && (flushBlockOnly(i, false), i.strm.avail_out === 0)) return BS_NEED_MORE;
+    if (bflush && (flushBlockOnly(state, false), state.strm.avail_out === 0)) return BS_NEED_MORE;
   }
-  i.insert = i.strstart < DEFLATE_MIN_MATCH - 1 ? i.strstart : DEFLATE_MIN_MATCH - 1;
-  return e === Gu
-    ? (flushBlockOnly(i, true), i.strm.avail_out === 0 ? BS_FINISH_STARTED : BS_FINISH_DONE)
-    : i.sym_next && (flushBlockOnly(i, false), i.strm.avail_out === 0)
+  state.insert = state.strstart < DEFLATE_MIN_MATCH - 1 ? state.strstart : DEFLATE_MIN_MATCH - 1;
+  return flush === Gu
+    ? (flushBlockOnly(state, true), state.strm.avail_out === 0 ? BS_FINISH_STARTED : BS_FINISH_DONE)
+    : state.sym_next && (flushBlockOnly(state, false), state.strm.avail_out === 0)
       ? BS_NEED_MORE
       : BS_BLOCK_DONE;
 }, "deflate_fast");
-var deflate_slow = __name((i, e) => {
-  let t;
-  let r;
-  let a;
+var deflate_slow = __name((state, flush) => {
+  let hashHead;
+  let bflush;
+  let maxInsert;
   for (;;) {
-    if (i.lookahead < MIN_LOOKAHEAD) {
-      fill_window(i);
-      if (i.lookahead < MIN_LOOKAHEAD && e === m7) return BS_NEED_MORE;
-      if (i.lookahead === 0) break;
+    if (state.lookahead < MIN_LOOKAHEAD) {
+      fill_window(state);
+      if (state.lookahead < MIN_LOOKAHEAD && flush === m7) return BS_NEED_MORE;
+      if (state.lookahead === 0) break;
     }
-    t = 0;
-    if (i.lookahead >= DEFLATE_MIN_MATCH) {
-      i.ins_h = HASH(i, i.ins_h, i.window[i.strstart + DEFLATE_MIN_MATCH - 1]);
-      t = i.prev[i.strstart & i.w_mask] = i.head[i.ins_h];
-      i.head[i.ins_h] = i.strstart;
+    hashHead = 0;
+    if (state.lookahead >= DEFLATE_MIN_MATCH) {
+      state.ins_h = HASH(state, state.ins_h, state.window[state.strstart + DEFLATE_MIN_MATCH - 1]);
+      hashHead = state.prev[state.strstart & state.w_mask] = state.head[state.ins_h];
+      state.head[state.ins_h] = state.strstart;
     }
-    i.prev_length = i.match_length;
-    i.prev_match = i.match_start;
-    i.match_length = DEFLATE_MIN_MATCH - 1;
-    if (t !== 0 && i.prev_length < i.max_lazy_match && i.strstart - t <= i.w_size - MIN_LOOKAHEAD) {
-      i.match_length = longest_match(i, t);
+    state.prev_length = state.match_length;
+    state.prev_match = state.match_start;
+    state.match_length = DEFLATE_MIN_MATCH - 1;
+    if (
+      hashHead !== 0 &&
+      state.prev_length < state.max_lazy_match &&
+      state.strstart - hashHead <= state.w_size - MIN_LOOKAHEAD
+    ) {
+      state.match_length = longest_match(state, hashHead);
       if (
-        i.match_length <= 5 &&
-        (i.strategy === hmt || (i.match_length === DEFLATE_MIN_MATCH && i.strstart - i.match_start > 4096))
+        state.match_length <= 5 &&
+        (state.strategy === hmt ||
+          (state.match_length === DEFLATE_MIN_MATCH && state.strstart - state.match_start > 4096))
       ) {
-        i.match_length = DEFLATE_MIN_MATCH - 1;
+        state.match_length = DEFLATE_MIN_MATCH - 1;
       }
     }
-    if (i.prev_length >= DEFLATE_MIN_MATCH && i.match_length <= i.prev_length) {
-      a = i.strstart + i.lookahead - DEFLATE_MIN_MATCH;
-      r = p7(i, i.strstart - 1 - i.prev_match, i.prev_length - DEFLATE_MIN_MATCH);
-      i.lookahead -= i.prev_length - 1;
-      i.prev_length -= 2;
+    if (state.prev_length >= DEFLATE_MIN_MATCH && state.match_length <= state.prev_length) {
+      maxInsert = state.strstart + state.lookahead - DEFLATE_MIN_MATCH;
+      bflush = p7(state, state.strstart - 1 - state.prev_match, state.prev_length - DEFLATE_MIN_MATCH);
+      state.lookahead -= state.prev_length - 1;
+      state.prev_length -= 2;
       do
-        if (++i.strstart <= a) {
-          i.ins_h = HASH(i, i.ins_h, i.window[i.strstart + DEFLATE_MIN_MATCH - 1]);
-          t = i.prev[i.strstart & i.w_mask] = i.head[i.ins_h];
-          i.head[i.ins_h] = i.strstart;
+        if (++state.strstart <= maxInsert) {
+          state.ins_h = HASH(state, state.ins_h, state.window[state.strstart + DEFLATE_MIN_MATCH - 1]);
+          hashHead = state.prev[state.strstart & state.w_mask] = state.head[state.ins_h];
+          state.head[state.ins_h] = state.strstart;
         }
-      while (--i.prev_length !== 0);
-      i.match_available = 0;
-      i.match_length = DEFLATE_MIN_MATCH - 1;
-      i.strstart++;
-      if (r && (flushBlockOnly(i, false), i.strm.avail_out === 0)) return BS_NEED_MORE;
-    } else if (i.match_available) {
-      r = p7(i, 0, i.window[i.strstart - 1]);
-      if (r) {
-        flushBlockOnly(i, false);
+      while (--state.prev_length !== 0);
+      state.match_available = 0;
+      state.match_length = DEFLATE_MIN_MATCH - 1;
+      state.strstart++;
+      if (bflush && (flushBlockOnly(state, false), state.strm.avail_out === 0)) return BS_NEED_MORE;
+    } else if (state.match_available) {
+      bflush = p7(state, 0, state.window[state.strstart - 1]);
+      if (bflush) {
+        flushBlockOnly(state, false);
       }
-      i.strstart++;
-      i.lookahead--;
-      if (i.strm.avail_out === 0) return BS_NEED_MORE;
+      state.strstart++;
+      state.lookahead--;
+      if (state.strm.avail_out === 0) return BS_NEED_MORE;
     } else {
-      i.match_available = 1;
-      i.strstart++;
-      i.lookahead--;
+      state.match_available = 1;
+      state.strstart++;
+      state.lookahead--;
     }
   }
-  if (i.match_available) {
-    r = p7(i, 0, i.window[i.strstart - 1]);
-    i.match_available = 0;
+  if (state.match_available) {
+    bflush = p7(state, 0, state.window[state.strstart - 1]);
+    state.match_available = 0;
   }
-  i.insert = i.strstart < DEFLATE_MIN_MATCH - 1 ? i.strstart : DEFLATE_MIN_MATCH - 1;
-  return e === Gu
-    ? (flushBlockOnly(i, true), i.strm.avail_out === 0 ? BS_FINISH_STARTED : BS_FINISH_DONE)
-    : i.sym_next && (flushBlockOnly(i, false), i.strm.avail_out === 0)
+  state.insert = state.strstart < DEFLATE_MIN_MATCH - 1 ? state.strstart : DEFLATE_MIN_MATCH - 1;
+  return flush === Gu
+    ? (flushBlockOnly(state, true), state.strm.avail_out === 0 ? BS_FINISH_STARTED : BS_FINISH_DONE)
+    : state.sym_next && (flushBlockOnly(state, false), state.strm.avail_out === 0)
       ? BS_NEED_MORE
       : BS_BLOCK_DONE;
 }, "deflate_slow");
-var deflate_rle = __name((i, e) => {
-  let t;
-  let r;
-  let a;
-  let s;
-  let window = i.window;
+var deflate_rle = __name((state, flush) => {
+  let bflush;
+  let prev;
+  let scan;
+  let strEnd;
+  let window = state.window;
   for (;;) {
-    if (i.lookahead <= DEFLATE_MAX_MATCH) {
-      fill_window(i);
-      if (i.lookahead <= DEFLATE_MAX_MATCH && e === m7) return BS_NEED_MORE;
-      if (i.lookahead === 0) break;
+    if (state.lookahead <= DEFLATE_MAX_MATCH) {
+      fill_window(state);
+      if (state.lookahead <= DEFLATE_MAX_MATCH && flush === m7) return BS_NEED_MORE;
+      if (state.lookahead === 0) break;
     }
-    i.match_length = 0;
+    state.match_length = 0;
     if (
-      i.lookahead >= DEFLATE_MIN_MATCH &&
-      i.strstart > 0 &&
-      ((a = i.strstart - 1), (r = window[a]), r === window[++a] && r === window[++a] && r === window[++a])
+      state.lookahead >= DEFLATE_MIN_MATCH &&
+      state.strstart > 0 &&
+      ((scan = state.strstart - 1),
+      (prev = window[scan]),
+      prev === window[++scan] && prev === window[++scan] && prev === window[++scan])
     ) {
-      s = i.strstart + DEFLATE_MAX_MATCH;
+      strEnd = state.strstart + DEFLATE_MAX_MATCH;
       do;
       while (
-        r === window[++a] &&
-        r === window[++a] &&
-        r === window[++a] &&
-        r === window[++a] &&
-        r === window[++a] &&
-        r === window[++a] &&
-        r === window[++a] &&
-        r === window[++a] &&
-        a < s
+        prev === window[++scan] &&
+        prev === window[++scan] &&
+        prev === window[++scan] &&
+        prev === window[++scan] &&
+        prev === window[++scan] &&
+        prev === window[++scan] &&
+        prev === window[++scan] &&
+        prev === window[++scan] &&
+        scan < strEnd
       );
-      i.match_length = DEFLATE_MAX_MATCH - (s - a);
-      if (i.match_length > i.lookahead) {
-        i.match_length = i.lookahead;
+      state.match_length = DEFLATE_MAX_MATCH - (strEnd - scan);
+      if (state.match_length > state.lookahead) {
+        state.match_length = state.lookahead;
       }
     }
-    if (i.match_length >= DEFLATE_MIN_MATCH) {
-      t = p7(i, 1, i.match_length - DEFLATE_MIN_MATCH);
-      i.lookahead -= i.match_length;
-      i.strstart += i.match_length;
-      i.match_length = 0;
+    if (state.match_length >= DEFLATE_MIN_MATCH) {
+      bflush = p7(state, 1, state.match_length - DEFLATE_MIN_MATCH);
+      state.lookahead -= state.match_length;
+      state.strstart += state.match_length;
+      state.match_length = 0;
     } else {
-      t = p7(i, 0, i.window[i.strstart]);
-      i.lookahead--;
-      i.strstart++;
+      bflush = p7(state, 0, state.window[state.strstart]);
+      state.lookahead--;
+      state.strstart++;
     }
-    if (t && (flushBlockOnly(i, false), i.strm.avail_out === 0)) return BS_NEED_MORE;
+    if (bflush && (flushBlockOnly(state, false), state.strm.avail_out === 0)) return BS_NEED_MORE;
   }
-  i.insert = 0;
-  return e === Gu
-    ? (flushBlockOnly(i, true), i.strm.avail_out === 0 ? BS_FINISH_STARTED : BS_FINISH_DONE)
-    : i.sym_next && (flushBlockOnly(i, false), i.strm.avail_out === 0)
+  state.insert = 0;
+  return flush === Gu
+    ? (flushBlockOnly(state, true), state.strm.avail_out === 0 ? BS_FINISH_STARTED : BS_FINISH_DONE)
+    : state.sym_next && (flushBlockOnly(state, false), state.strm.avail_out === 0)
       ? BS_NEED_MORE
       : BS_BLOCK_DONE;
 }, "deflate_rle");
-var deflate_huff = __name((i, e) => {
-  let t;
+var deflate_huff = __name((state, flush) => {
+  let bflush;
   for (;;) {
-    if (i.lookahead === 0 && (fill_window(i), i.lookahead === 0)) {
-      if (e === m7) return BS_NEED_MORE;
+    if (state.lookahead === 0 && (fill_window(state), state.lookahead === 0)) {
+      if (flush === m7) return BS_NEED_MORE;
       break;
     }
-    i.match_length = 0;
-    t = p7(i, 0, i.window[i.strstart]);
-    i.lookahead--;
-    i.strstart++;
-    if (t && (flushBlockOnly(i, false), i.strm.avail_out === 0)) return BS_NEED_MORE;
+    state.match_length = 0;
+    bflush = p7(state, 0, state.window[state.strstart]);
+    state.lookahead--;
+    state.strstart++;
+    if (bflush && (flushBlockOnly(state, false), state.strm.avail_out === 0)) return BS_NEED_MORE;
   }
-  i.insert = 0;
-  return e === Gu
-    ? (flushBlockOnly(i, true), i.strm.avail_out === 0 ? BS_FINISH_STARTED : BS_FINISH_DONE)
-    : i.sym_next && (flushBlockOnly(i, false), i.strm.avail_out === 0)
+  state.insert = 0;
+  return flush === Gu
+    ? (flushBlockOnly(state, true), state.strm.avail_out === 0 ? BS_FINISH_STARTED : BS_FINISH_DONE)
+    : state.sym_next && (flushBlockOnly(state, false), state.strm.avail_out === 0)
       ? BS_NEED_MORE
       : BS_BLOCK_DONE;
 }, "deflate_huff");

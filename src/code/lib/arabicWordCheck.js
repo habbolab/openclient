@@ -1,24 +1,24 @@
 var arabicWordCheck = { startCheck: arabicWordStartCheck, endCheck: arabicWordEndCheck };
-function arabicSentenceStartCheck(i) {
-  var current = i.current;
-  var t = i.get(-1);
-  return (isArabicChar(current) || isTashkeelArabicChar(current)) && !isArabicChar(t);
+function arabicSentenceStartCheck(context) {
+  var current = context.current;
+  var previous = context.get(-1);
+  return (isArabicChar(current) || isTashkeelArabicChar(current)) && !isArabicChar(previous);
 }
 __name(arabicSentenceStartCheck, "arabicSentenceStartCheck");
-function arabicSentenceEndCheck(i) {
-  var e = i.get(1);
+function arabicSentenceEndCheck(context) {
+  var next = context.get(1);
   switch (true) {
-    case e === null:
+    case next === null:
       return true;
-    case !isArabicChar(e) && !isTashkeelArabicChar(e):
-      var t = isWhiteSpace(e);
-      if (!t) return true;
-      if (t) {
-        var r = false;
-        r = i.lookahead.some(function (a) {
-          return isArabicChar(a) || isTashkeelArabicChar(a);
+    case !isArabicChar(next) && !isTashkeelArabicChar(next):
+      var isSpace = isWhiteSpace(next);
+      if (!isSpace) return true;
+      if (isSpace) {
+        var hasArabicAhead = false;
+        hasArabicAhead = context.lookahead.some(function (char) {
+          return isArabicChar(char) || isTashkeelArabicChar(char);
         });
-        if (!r) return true;
+        if (!hasArabicAhead) return true;
       }
       break;
     default:

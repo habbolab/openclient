@@ -6,11 +6,13 @@ var UserSongDisksInventoryMessageParser = class {
   get songDiskCount() {
     return this._songDiskInventory.length;
   }
-  getDiskId(e) {
-    return e >= 0 && e < this._songDiskInventory.length ? (this._songDiskInventory.getKey(e) ?? -1) : -1;
+  getDiskId(index) {
+    return index >= 0 && index < this._songDiskInventory.length ? (this._songDiskInventory.getKey(index) ?? -1) : -1;
   }
-  getSongId(e) {
-    return e >= 0 && e < this._songDiskInventory.length ? (this._songDiskInventory.getWithIndex(e) ?? -1) : -1;
+  getSongId(index) {
+    return index >= 0 && index < this._songDiskInventory.length
+      ? (this._songDiskInventory.getWithIndex(index) ?? -1)
+      : -1;
   }
   flush() {
     this._songDiskInventory.reset();
@@ -19,9 +21,9 @@ var UserSongDisksInventoryMessageParser = class {
   parse(wrapper) {
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) {
-      let a = wrapper.readInteger();
-      let s = wrapper.readInteger();
-      this._songDiskInventory.add(a, s);
+      let diskId = wrapper.readInteger();
+      let songId = wrapper.readInteger();
+      this._songDiskInventory.add(diskId, songId);
     }
     return true;
   }

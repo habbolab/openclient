@@ -3,10 +3,10 @@ var PollAnswerComposer = class {
     __name(this, "PollAnswerComposer");
   }
   _data;
-  constructor(e, t, r) {
-    this._data = [e, t];
-    this._data.push(r.length);
-    for (let i = 0; i < r.length; i++) this._data.push(String(r[i]));
+  constructor(pollId, questionId, answers) {
+    this._data = [pollId, questionId];
+    this._data.push(answers.length);
+    for (let i = 0; i < answers.length; i++) this._data.push(String(answers[i]));
   }
   getMessageArray() {
     return this._data;

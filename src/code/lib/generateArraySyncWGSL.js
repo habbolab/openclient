@@ -1,22 +1,22 @@
-function generateArraySyncWGSL(i, e) {
-  let { size: t, align: r } = wgslAlignSizeData[i.data.type];
-  let a = (Math.max(t, r) - t) / 4;
-  let s = i.data.type.indexOf("i32") >= 0 ? "dataInt32" : "data";
+function generateArraySyncWGSL(uniform, offset) {
+  let { size, align } = wgslAlignSizeData[uniform.data.type];
+  let padding = (Math.max(size, align) - size) / 4;
+  let dataName = uniform.data.type.indexOf("i32") >= 0 ? "dataInt32" : "data";
   return `
-         v = uv.${i.data.name};
-         ${e !== 0 ? `offset += ${e};` : ""}
+         v = uv.${uniform.data.name};
+         ${offset !== 0 ? `offset += ${offset};` : ""}
 
          arrayOffset = offset;
 
          t = 0;
 
-         for(var i=0; i < ${i.data.size}; i++)
+         for(var i=0; i < ${uniform.data.size}; i++)
          {
-             for(var j = 0; j < ${t / 4}; j++)
+             for(var j = 0; j < ${size / 4}; j++)
              {
-                 ${s}[arrayOffset++] = v[t++];
+                 ${dataName}[arrayOffset++] = v[t++];
              }
-             ${a !== 0 ? `arrayOffset += ${a};` : ""}
+             ${padding !== 0 ? `arrayOffset += ${padding};` : ""}
          }
      `;
 }

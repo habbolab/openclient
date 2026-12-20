@@ -38,9 +38,9 @@ var VideoOfferExtension = class VideoOfferExtension {
       }
     }
   }
-  offersAvailable(e) {
+  offersAvailable(offerCount) {
     if (this._toolbar != null) {
-      if (e <= 0 || this._closedByUser || (this.inventory.clubIsExpiring && this.isClubExtensionEnabled())) {
+      if (offerCount <= 0 || this._closedByUser || (this.inventory.clubIsExpiring && this.isClubExtensionEnabled())) {
         if (this._view != null) {
           this.destroyWindow();
         }
@@ -71,15 +71,15 @@ var VideoOfferExtension = class VideoOfferExtension {
   createWindow() {
     if (this._toolbar == null) throw new Error("Toolbar is not available.");
     let assetByName = this._toolbar.assets.getAssetByName("video_offer_promotion_xml");
-    let t = this._toolbar.windowManager.buildFromXML(assetByName?.content, 1);
-    if (t == null) throw new Error("Failed to construct video offer extension from XML.");
+    let view = this._toolbar.windowManager.buildFromXML(assetByName?.content, 1);
+    if (view == null) throw new Error("Failed to construct video offer extension from XML.");
     let localization =
       this._toolbar.localization?.getLocalization(
         "supersaverads.video.promo.offer",
         "Watch a video and earn a credit!",
       ) ?? "Watch a video and earn a credit!";
-    let childByName = t.findChildByName("promo_text");
-    let childByName2 = t.findChildByName("promo_text_shadow");
+    let childByName = view.findChildByName("promo_text");
+    let childByName2 = view.findChildByName("promo_text_shadow");
     if (childByName != null) {
       childByName.text = localization;
     }
@@ -87,26 +87,26 @@ var VideoOfferExtension = class VideoOfferExtension {
       childByName2.text = localization;
     }
     let assetByName2 = this._toolbar.assets.getAssetByName("offer_icon_png");
-    let childByName3 = t.findChildByName("promo_icon");
+    let childByName3 = view.findChildByName("promo_icon");
     let content = assetByName2?.content;
     if (content != null && childByName3 != null) {
       childByName3.bitmap = new BitmapData(childByName3.width, childByName3.height, true, 0);
       childByName3.bitmap.copyPixels(content, content.rect, new FlashPoint(0, 0));
     }
-    this._textRegion = t.findChildByName("text_region");
+    this._textRegion = view.findChildByName("text_region");
     this._textRegion?.addEventListener(WindowMouseEvent.CLICK, this.onTextRegionClicked);
     this._textRegion?.addEventListener(WindowMouseEvent.OVER, this.onTextRegionMouseOver);
     this._textRegion?.addEventListener(WindowMouseEvent.OUT, this.onTextRegionMouseOut);
-    this._promoCloseIcon = t.findChildByName("promo_close_icon");
+    this._promoCloseIcon = view.findChildByName("promo_close_icon");
     this._promoCloseIcon?.addEventListener(WindowMouseEvent.CLICK, this.onCloseClicked);
     this._promoCloseIcon?.addEventListener(WindowMouseEvent.OVER, this.onCloseMouseOver);
     this._promoCloseIcon?.addEventListener(WindowMouseEvent.OUT, this.onCloseMouseOut);
     this._toolbar.extensionView?.attachExtension(
       VideoOfferExtension.EXTENSION_ID,
-      t,
+      view,
       ExtensionFixedSlotsEnum.SLOT_CLUB_PROMO,
     );
-    return t;
+    return view;
   }
   destroyWindow() {
     if (this._textRegion != null) {
@@ -124,35 +124,35 @@ var VideoOfferExtension = class VideoOfferExtension {
     this._view?.dispose();
     this._view = null;
   }
-  onCloseClicked = __name((e) => {
+  onCloseClicked = __name((windowMouseEvent) => {
     this._closedByUser = true;
     this.destroyWindow();
     this.connection?.send(
       new EventLogMessageComposer("SuperSaverAds", "client_action", "supersaverads.video.promo.close_clicked"),
     );
   }, "onCloseClicked");
-  onCloseMouseOver = __name((e) => {
+  onCloseMouseOver = __name((windowMouseEvent) => {
     if (this._promoCloseIcon != null) {
       this._promoCloseIcon.color = VideoOfferExtension.CLOSE_COLOR_OVER;
     }
   }, "onCloseMouseOver");
-  onCloseMouseOut = __name((e) => {
+  onCloseMouseOut = __name((windowMouseEvent) => {
     if (this._promoCloseIcon != null) {
       this._promoCloseIcon.color = VideoOfferExtension.CLOSE_COLOR_NORMAL;
     }
   }, "onCloseMouseOut");
-  onTextRegionClicked = __name((e) => {
+  onTextRegionClicked = __name((windowMouseEvent) => {
     if (!this.catalog.videoOffers.launch(VideoOfferTypeEnum.CREDIT)) {
       this.destroyWindow();
     }
   }, "onTextRegionClicked");
-  onTextRegionMouseOver = __name((e) => {
+  onTextRegionMouseOver = __name((windowMouseEvent) => {
     let childByName = this._view?.findChildByName("promo_text");
     if (childByName != null) {
       childByName.textColor = VideoOfferExtension.LINK_COLOR_HIGHLIGHT;
     }
   }, "onTextRegionMouseOver");
-  onTextRegionMouseOut = __name((e) => {
+  onTextRegionMouseOut = __name((windowMouseEvent) => {
     let childByName = this._view?.findChildByName("promo_text");
     if (childByName != null) {
       childByName.textColor = VideoOfferExtension.LINK_COLOR_NORMAL;

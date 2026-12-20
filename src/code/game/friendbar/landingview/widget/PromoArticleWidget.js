@@ -23,8 +23,8 @@ var PromoArticleWidget = class PromoArticleWidget {
     this._container = this._landingView?.getXmlWindow("promo_article");
     this._container.procedure = this.onMouse;
     this._landingView?.communicationManager?.addHabboConnectionMessageEvent(
-      new PromoArticlesMessageEvent((e) => {
-        this.onPromoArticles(e);
+      new PromoArticlesMessageEvent((event) => {
+        this.onPromoArticles(event);
       }),
     );
   }
@@ -47,11 +47,11 @@ var PromoArticleWidget = class PromoArticleWidget {
   set settings(commonWidgetSettings) {
     WidgetContainerLayout.applyCommonWidgetSettings(this._container, commonWidgetSettings);
   }
-  update(e) {
-    let t = this._fadeElapsedMs + e;
+  update(elapsedMs) {
+    let newElapsedMs = this._fadeElapsedMs + elapsedMs;
     if (this._fadeElapsedMs < PromoArticleWidget.FADE_LENGTH) {
       this.setBlend(Math.max(0, 1 - this._fadeElapsedMs / PromoArticleWidget.FADE_LENGTH));
-      if (t >= PromoArticleWidget.FADE_LENGTH) {
+      if (newElapsedMs >= PromoArticleWidget.FADE_LENGTH) {
         this.refreshContent();
       }
     } else {
@@ -59,7 +59,7 @@ var PromoArticleWidget = class PromoArticleWidget {
         Math.min(1, (this._fadeElapsedMs - PromoArticleWidget.FADE_LENGTH) / PromoArticleWidget.FADE_LENGTH),
       );
     }
-    this._fadeElapsedMs = t;
+    this._fadeElapsedMs = newElapsedMs;
     if (this._fadeElapsedMs >= PromoArticleWidget.FADE_LENGTH * 2) {
       this.stopFade();
     }
@@ -69,37 +69,37 @@ var PromoArticleWidget = class PromoArticleWidget {
     this.setNavigationDisks();
   }
   setArticleContent() {
-    let e = this._articles[this._currentArticleIndex];
-    if (!(e == null || this._container == null)) {
-      this._container.findChildByName("promo_title").caption = e.title;
-      this._container.findChildByName("promo_text").caption = e.bodyText;
+    let article = this._articles[this._currentArticleIndex];
+    if (!(article == null || this._container == null)) {
+      this._container.findChildByName("promo_title").caption = article.title;
+      this._container.findChildByName("promo_text").caption = article.bodyText;
       this._container.findChildByName("button").visible = !(
-        e.linkType === PromoArticleData.LINK_TYPE_NO_LINK ||
-        (e.linkType === PromoArticleData.LINK_TYPE_URL && e.linkContent === "")
+        article.linkType === PromoArticleData.LINK_TYPE_NO_LINK ||
+        (article.linkType === PromoArticleData.LINK_TYPE_URL && article.linkContent === "")
       );
       this._container.findChildByName("button").immediateClickMode = true;
-      this._container.findChildByName("button").caption = e.buttonText;
-      this._container.findChildByName("promo_image").visible = e.imageUrl !== "";
-      this._container.findChildByName("promo_image").assetUri = "${image.library.url}" + e.imageUrl;
+      this._container.findChildByName("button").caption = article.buttonText;
+      this._container.findChildByName("promo_image").visible = article.imageUrl !== "";
+      this._container.findChildByName("promo_image").assetUri = "${image.library.url}" + article.imageUrl;
     }
   }
   setNavigationDisks() {
     let childByName = this._container?.findChildByName("navigation");
     if (childByName != null)
       for (let i = 0; i < PromoArticleWidget.MAX_ARTICLES; i++) {
-        let r = childByName.getChildAt(i);
-        if (r != null)
+        let navigationEntry = childByName.getChildAt(i);
+        if (navigationEntry != null)
           if (this._articles.length > i) {
-            let a = r.getChildAt(0);
-            if (a != null) {
-              a.assetUri = "progress_disk_flat_" + (this._currentArticleIndex === i ? "on" : "off");
+            let disk = navigationEntry.getChildAt(0);
+            if (disk != null) {
+              disk.assetUri = "progress_disk_flat_" + (this._currentArticleIndex === i ? "on" : "off");
             }
-            r.visible = true;
-          } else r.visible = false;
+            navigationEntry.visible = true;
+          } else navigationEntry.visible = false;
       }
   }
   goToArticle(currentArticleIndex) {
-    let t = currentArticleIndex === this._currentArticleIndex;
+    let sameArticle = currentArticleIndex === this._currentArticleIndex;
     if (this._articles.length !== 0) {
       if (currentArticleIndex < 0) {
         this._currentArticleIndex = this._articles.length - 1;
@@ -110,7 +110,7 @@ var PromoArticleWidget = class PromoArticleWidget {
           this._currentArticleIndex = currentArticleIndex;
         }
       }
-      if (t) {
+      if (sameArticle) {
         this.refreshContent();
       } else {
         this.startFade();
@@ -126,56 +126,56 @@ var PromoArticleWidget = class PromoArticleWidget {
     this.setBlend(1);
   }
   followLink() {
-    let e = this._articles[this._currentArticleIndex];
-    if (e != null)
-      switch (e.linkType) {
+    let article = this._articles[this._currentArticleIndex];
+    if (article != null)
+      switch (article.linkType) {
         case PromoArticleData.LINK_TYPE_URL:
-          HabboWebTools.openWebPage(e.linkContent);
+          HabboWebTools.openWebPage(article.linkContent);
           break;
         case PromoArticleData.LINK_TYPE_INTERNAL:
-          this._landingView?.context.createLinkEvent(e.linkContent);
+          this._landingView?.context.createLinkEvent(article.linkContent);
           break;
       }
   }
-  onMouse = __name((e, t) => {
-    if (t.name === "article_navigation") {
-      if (e.type === WindowMouseEvent.OVER) {
-        this.hoverOverNavigation(t, true);
+  onMouse = __name((event, target) => {
+    if (target.name === "article_navigation") {
+      if (event.type === WindowMouseEvent.OVER) {
+        this.hoverOverNavigation(target, true);
       } else {
-        if (e.type === WindowMouseEvent.OUT && t.id !== this._currentArticleIndex) {
-          this.hoverOverNavigation(t, false);
+        if (event.type === WindowMouseEvent.OUT && target.id !== this._currentArticleIndex) {
+          this.hoverOverNavigation(target, false);
         }
       }
     }
-    if (e.type === WindowMouseEvent.CLICK)
-      switch (t.name) {
+    if (event.type === WindowMouseEvent.CLICK)
+      switch (target.name) {
         case "button":
           this.followLink();
           break;
         case "article_navigation":
-          this.goToArticle(t.id);
+          this.goToArticle(target.id);
           break;
       }
   }, "onMouse");
-  hoverOverNavigation(windowModel, t) {
-    let r = windowModel.getChildAt(0);
-    if (r != null) {
-      r.assetUri = "progress_disk_flat_" + (t ? "on" : "off");
+  hoverOverNavigation(windowModel, hovering) {
+    let disk = windowModel.getChildAt(0);
+    if (disk != null) {
+      disk.assetUri = "progress_disk_flat_" + (hovering ? "on" : "off");
     }
   }
   onPromoArticles(promoArticlesMessageEvent) {
-    let t = ClassUtils.getParserAs(promoArticlesMessageEvent, PromoArticlesMessageParser);
-    if (t != null) {
-      this._articles = t?.articles ?? [];
+    let parser = ClassUtils.getParserAs(promoArticlesMessageEvent, PromoArticlesMessageParser);
+    if (parser != null) {
+      this._articles = parser?.articles ?? [];
       this.refresh();
     }
   }
-  setBlend(e) {
+  setBlend(blend) {
     if (this._container != null) {
-      this._container.findChildByName("promo_title").blend = e;
-      this._container.findChildByName("promo_text").blend = e;
-      this._container.findChildByName("button").blend = e;
-      this._container.findChildByName("promo_image").blend = e;
+      this._container.findChildByName("promo_title").blend = blend;
+      this._container.findChildByName("promo_text").blend = blend;
+      this._container.findChildByName("button").blend = blend;
+      this._container.findChildByName("promo_image").blend = blend;
     }
   }
 };

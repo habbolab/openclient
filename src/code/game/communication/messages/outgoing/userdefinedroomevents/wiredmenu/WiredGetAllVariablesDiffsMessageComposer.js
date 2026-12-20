@@ -3,15 +3,15 @@ var WiredGetAllVariablesDiffsMessageComposer = class {
     __name(this, "WiredGetAllVariablesDiffsMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    if (!e) {
+  constructor(variableIdToHash) {
+    if (!variableIdToHash) {
       this._data.push(0);
       return;
     }
-    this._data.push(e.size);
-    for (let [t, r] of e) {
-      this._data.push(t);
-      this._data.push(r);
+    this._data.push(variableIdToHash.size);
+    for (let [variableId, hash] of variableIdToHash) {
+      this._data.push(variableId);
+      this._data.push(hash);
     }
   }
   get disposed() {

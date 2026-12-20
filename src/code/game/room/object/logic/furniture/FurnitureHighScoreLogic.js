@@ -24,13 +24,14 @@ var FurnitureHighScoreLogic = class FurnitureHighScoreLogic extends FurnitureLog
       this.object.getModelController().getNumber(RoomObjectVariableEnum.FURNITURE_REAL_ROOM_OBJECT) !== 1
     )
       return;
-    let t = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
-    if (t != null) {
-      let r =
-        t.state === FurnitureHighScoreLogic.SHOW_WIDGET_IN_STATE
+    let dataUpdateMessage =
+      roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
+    if (dataUpdateMessage != null) {
+      let eventType =
+        dataUpdateMessage.state === FurnitureHighScoreLogic.SHOW_WIDGET_IN_STATE
           ? RoomObjectWidgetRequestEvent.HIGH_SCORE_DISPLAY
           : RoomObjectWidgetRequestEvent.HIDE_HIGH_SCORE_DISPLAY;
-      this.eventDispatcher?.dispatchEvent?.(new RoomObjectWidgetRequestEvent(r, this.object));
+      this.eventDispatcher?.dispatchEvent?.(new RoomObjectWidgetRequestEvent(eventType, this.object));
     }
   }
   mouseEvent(roomSpriteMouseEvent, roomGeometry) {

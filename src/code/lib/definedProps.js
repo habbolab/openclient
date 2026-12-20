@@ -1,10 +1,10 @@
-function definedProps(i) {
-  let e = {};
-  for (let t in i)
-    if (i[t] !== void 0) {
-      e[t] = i[t];
+function definedProps(source) {
+  let result = {};
+  for (let key in source)
+    if (source[key] !== void 0) {
+      result[key] = source[key];
     }
-  return e;
+  return result;
 }
 var initDefinedProps = __esm(() => {
   "use strict";

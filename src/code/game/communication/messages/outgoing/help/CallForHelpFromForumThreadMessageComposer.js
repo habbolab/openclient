@@ -3,8 +3,8 @@ var CallForHelpFromForumThreadMessageComposer = class {
     __name(this, "CallForHelpFromForumThreadMessageComposer");
   }
   _data = [];
-  constructor(e, t, r, a, s, o) {
-    this._data = [e, t, r, a, s, o];
+  constructor(groupId, threadId, topicId, message, name, email) {
+    this._data = [groupId, threadId, topicId, message, name, email];
   }
   get disposed() {
     return false;

@@ -12,68 +12,77 @@ var AnimationSizeData = class extends SizeData {
       this._animations = null;
     }
   }
-  defineAnimations(e) {
-    if (e == null) return true;
-    let t = ["id"];
-    for (let r of e.child("animation").toArray()) {
-      if (!(r instanceof Object) || !("attribute" in r) || !XMLValidator.checkRequiredAttributes(r, t)) return false;
-      let a = r;
-      let s = Number.parseInt(String(a.attribute("id") ?? "0"), 10);
-      let o = false;
-      let d = String(a.attribute("transitionTo") ?? "");
-      if (d.length > 0) {
-        s = FurnitureAnimationData.getTransitionToAnimationId(Number.parseInt(d, 10));
-        o = true;
+  defineAnimations(xml) {
+    if (xml == null) return true;
+    let requiredAttributes = ["id"];
+    for (let animationXml of xml.child("animation").toArray()) {
+      if (
+        !(animationXml instanceof Object) ||
+        !("attribute" in animationXml) ||
+        !XMLValidator.checkRequiredAttributes(animationXml, requiredAttributes)
+      )
+        return false;
+      let animationElement = animationXml;
+      let animationId = Number.parseInt(String(animationElement.attribute("id") ?? "0"), 10);
+      let isTransition = false;
+      let transitionTo = String(animationElement.attribute("transitionTo") ?? "");
+      if (transitionTo.length > 0) {
+        animationId = FurnitureAnimationData.getTransitionToAnimationId(Number.parseInt(transitionTo, 10));
+        isTransition = true;
       }
-      let c = String(a.attribute("transitionFrom") ?? "");
-      if (c.length > 0) {
-        s = FurnitureAnimationData.getTransitionFromAnimationId(Number.parseInt(c, 10));
-        o = true;
+      let transitionFrom = String(animationElement.attribute("transitionFrom") ?? "");
+      if (transitionFrom.length > 0) {
+        animationId = FurnitureAnimationData.getTransitionFromAnimationId(Number.parseInt(transitionFrom, 10));
+        isTransition = true;
       }
       let animationData = this.createAnimationData();
-      if (!animationData.initialize(a)) {
+      if (!animationData.initialize(animationElement)) {
         animationData.dispose();
         return false;
       }
-      let l = String(a.attribute("immediateChangeFrom") ?? "");
-      if (l.length > 0) {
-        let b = [];
-        for (let _ of l.split(",")) {
-          let u = Number.parseInt(_, 10);
-          if (!Number.isNaN(u) && !b.includes(u)) {
-            b.push(u);
+      let immediateChangeFrom = String(animationElement.attribute("immediateChangeFrom") ?? "");
+      if (immediateChangeFrom.length > 0) {
+        let immediateChanges = [];
+        for (let idText of immediateChangeFrom.split(",")) {
+          let immediateChangeId = Number.parseInt(idText, 10);
+          if (!Number.isNaN(immediateChangeId) && !immediateChanges.includes(immediateChangeId)) {
+            immediateChanges.push(immediateChangeId);
           }
         }
-        animationData.setImmediateChanges(b);
+        animationData.setImmediateChanges(immediateChanges);
       }
-      this._animations.add(s, animationData);
-      if (!o) {
-        this._animationIds.push(s);
+      this._animations.add(animationId, animationData);
+      if (!isTransition) {
+        this._animationIds.push(animationId);
       }
     }
     return true;
   }
-  hasAnimation(e) {
-    return this._animations.getValue(e) != null;
+  hasAnimation(animationId) {
+    return this._animations.getValue(animationId) != null;
   }
   getAnimationCount() {
     return this._animationIds.length;
   }
-  getAnimationId(e) {
+  getAnimationId(index) {
     let animationCount = this.getAnimationCount();
-    return e >= 0 && animationCount > 0 ? (this._animationIds[e % animationCount] ?? 0) : 0;
+    return index >= 0 && animationCount > 0 ? (this._animationIds[index % animationCount] ?? 0) : 0;
   }
-  isImmediateChange(e, t) {
-    return this._animations.getValue(e)?.isImmediateChange(t) ?? false;
+  isImmediateChange(animationId, currentAnimationId) {
+    return this._animations.getValue(animationId)?.isImmediateChange(currentAnimationId) ?? false;
   }
-  getStartFrame(e, t) {
-    return this._animations.getValue(e)?.getStartFrame(t) ?? 0;
+  getStartFrame(animationId, direction) {
+    return this._animations.getValue(animationId)?.getStartFrame(direction) ?? 0;
   }
-  getFrame(e, t, r, a) {
-    return this._animations.getValue(e)?.getFrame(t, r, a) ?? null;
+  getFrame(animationId, direction, layerId, frameCounter) {
+    return this._animations.getValue(animationId)?.getFrame(direction, layerId, frameCounter) ?? null;
   }
-  getFrameFromSequence(e, t, r, a, s, o) {
-    return this._animations.getValue(e)?.getFrameFromSequence(t, r, a, s, o) ?? null;
+  getFrameFromSequence(animationId, direction, layerId, sequenceId, sequenceOffset, frameCounter) {
+    return (
+      this._animations
+        .getValue(animationId)
+        ?.getFrameFromSequence(direction, layerId, sequenceId, sequenceOffset, frameCounter) ?? null
+    );
   }
   createAnimationData() {
     return new FurnitureAnimationData();

@@ -17,7 +17,7 @@ var RoomWidgetRentableBotInfoUpdateEvent = class RoomWidgetRentableBotInfoUpdate
   amIAnyRoomController = false;
   myRoomControllerLevel = RoomControllerLevelEnum.NOT_CONTROLLER;
   botSkills;
-  constructor(e = false, t = false) {
-    super(RoomWidgetRentableBotInfoUpdateEvent.RENTABLE_BOT, e, t);
+  constructor(bubbles = false, cancelable = false) {
+    super(RoomWidgetRentableBotInfoUpdateEvent.RENTABLE_BOT, bubbles, cancelable);
   }
 };

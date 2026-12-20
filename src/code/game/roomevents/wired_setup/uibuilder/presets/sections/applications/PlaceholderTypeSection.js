@@ -4,35 +4,35 @@ var PlaceholderTypeSection = class extends AbstractSectionPreset {
   }
   _options;
   _delimiterInput;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, wiredStyle) {
+    super(roomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e = null) {
+  setupPreset(typeKeyPrefix = null) {
     this._delimiterInput = this._presetManager.createNamedTextInput(
       new TextInputParam("", 5, null, 55),
       this.l("texts.select_delimiter"),
     );
-    e = e == null ? "" : `${e}.`;
+    typeKeyPrefix = typeKeyPrefix == null ? "" : `${typeKeyPrefix}.`;
     this._options = this._presetManager.createRadioGroup([
-      new RadioButtonParam(0, this.l(`texts.placeholder_type.${e}1`)),
-      new RadioButtonParam(1, this.l(`texts.placeholder_type.${e}2`), null, this._delimiterInput),
+      new RadioButtonParam(0, this.l(`texts.placeholder_type.${typeKeyPrefix}1`)),
+      new RadioButtonParam(1, this.l(`texts.placeholder_type.${typeKeyPrefix}2`), null, this._delimiterInput),
     ]);
     this.initializeSection(this.l("texts.placeholder_type"), this._options);
   }
   get isShowMultiple() {
     return this._options.selected === 1;
   }
-  set isShowMultiple(e) {
-    this._options.selected = e ? 1 : 0;
+  set isShowMultiple(isShowMultiple) {
+    this._options.selected = isShowMultiple ? 1 : 0;
   }
   get delimiter() {
     return this.isShowMultiple ? this._delimiterInput.text : "";
   }
-  set delimiter(e) {
-    this._delimiterInput.text = e;
+  set delimiter(delimiter) {
+    this._delimiterInput.text = delimiter;
   }
-  get(e) {
-    return this._options.get(e);
+  get(id) {
+    return this._options.get(id);
   }
   dispose() {
     if (!this.disposed) {

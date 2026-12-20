@@ -11,9 +11,9 @@ var TotalGroupLeaderboardTable = class extends LeaderboardTable {
     super.dispose();
     this._ownEntry = null;
   }
-  addGroupEntries(e, t, r) {
-    this._ownEntry = r > 0 ? (e.pop() ?? null) : null;
-    super.addGroupEntries(e, t, r);
+  addGroupEntries(entries, totalListSize, favouriteGroupId) {
+    this._ownEntry = favouriteGroupId > 0 ? (entries.pop() ?? null) : null;
+    super.addGroupEntries(entries, totalListSize, favouriteGroupId);
   }
   getVisibleEntries() {
     let visibleEntries = super.getVisibleEntries();
@@ -22,7 +22,13 @@ var TotalGroupLeaderboardTable = class extends LeaderboardTable {
     }
     return visibleEntries;
   }
-  getMessageComposer(e, t, r) {
-    return new Game2GetTotalGroupLeaderboardComposer(e, t, r, this._viewSize, this._windowSize);
+  getMessageComposer(gameType, startRank, scrollDirection) {
+    return new Game2GetTotalGroupLeaderboardComposer(
+      gameType,
+      startRank,
+      scrollDirection,
+      this._viewSize,
+      this._windowSize,
+    );
   }
 };

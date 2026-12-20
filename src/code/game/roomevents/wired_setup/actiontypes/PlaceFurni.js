@@ -119,12 +119,18 @@ var PlaceFurni = class PlaceFurni extends DefaultActionType {
     this.updateOffsetField(this._offsetXInput, this._offsetCheckboxes, 0, triggerable.getInt(3));
     this.updateOffsetField(this._offsetYInput, this._offsetCheckboxes, 1, triggerable.getInt(4));
     this.updateOffsetField(this._offsetAltitudeInput, this._offsetCheckboxes, 2, triggerable.getInt(5));
-    let t = triggerable.variableIds.length > 0 ? triggerable.variableIds[0] : WiredVariable.NO_VARIABLE_ID;
-    let r = triggerable.variableIds.length > 1 ? triggerable.variableIds[1] : WiredVariable.NO_VARIABLE_ID;
-    this._spawnVariableSection.init(triggerable.wiredContext.roomVariablesList, t, WiredVariableTarget.FURNI);
+    let spawnVariableId =
+      triggerable.variableIds.length > 0 ? triggerable.variableIds[0] : WiredVariable.NO_VARIABLE_ID;
+    let spawnValueVariableId =
+      triggerable.variableIds.length > 1 ? triggerable.variableIds[1] : WiredVariable.NO_VARIABLE_ID;
+    this._spawnVariableSection.init(
+      triggerable.wiredContext.roomVariablesList,
+      spawnVariableId,
+      WiredVariableTarget.FURNI,
+    );
     this._spawnValueSection.init(
       triggerable.wiredContext.roomVariablesList,
-      r,
+      spawnValueVariableId,
       triggerable.getInt(9),
       triggerable.getInt(7),
       triggerable.getInt(8),
@@ -139,9 +145,9 @@ var PlaceFurni = class PlaceFurni extends DefaultActionType {
     this._spawnValueSection.onEditInitialized();
   }
   readIntParamsFromForm() {
-    let e = this._spawnWithVariable.get(0).selected && !this._spawnValueSection.disabled;
-    let t = e ? this._spawnValueSection.option : 0;
-    let r = e ? this._spawnValueSection.numberValue : 0;
+    let usesSpawnValue = this._spawnWithVariable.get(0).selected && !this._spawnValueSection.disabled;
+    let valueOption = usesSpawnValue ? this._spawnValueSection.option : 0;
+    let valueNumber = usesSpawnValue ? this._spawnValueSection.numberValue : 0;
     return [
       this._isUserSource ? 1 : 0,
       this._targetLocationGroup.selected,
@@ -150,22 +156,22 @@ var PlaceFurni = class PlaceFurni extends DefaultActionType {
       this.readOffsetValue(1, this._offsetYInput),
       this.readOffsetValue(2, this._offsetAltitudeInput),
       this._spawnWithVariable.get(0).selected ? 1 : 0,
-      t,
-      r,
+      valueOption,
+      valueNumber,
       this._spawnValueSection.target,
     ];
   }
   readVariableIdsFromForm() {
-    let e = this._spawnWithVariable.get(0).selected
+    let spawnVariableId = this._spawnWithVariable.get(0).selected
       ? this._spawnVariableSection.finalizeSelection
       : WiredVariable.NO_VARIABLE_ID;
-    let r =
+    let spawnValueVariableId =
       this._spawnWithVariable.get(0).selected &&
       !this._spawnValueSection.disabled &&
       this._spawnValueSection.option === 1
         ? this._spawnValueSection.finalizeSelection
         : WiredVariable.NO_VARIABLE_ID;
-    return [e, r];
+    return [spawnVariableId, spawnValueVariableId];
   }
   get allowScrolling() {
     return true;
@@ -176,34 +182,34 @@ var PlaceFurni = class PlaceFurni extends DefaultActionType {
       [2, 1],
     ];
   }
-  setMergedType(e, t) {
-    if (e === 0) {
-      this._isUserSource = t === WiredInputSourcePicker.USER_SOURCE;
+  setMergedType(mergedIndex, sourceType) {
+    if (mergedIndex === 0) {
+      this._isUserSource = sourceType === WiredInputSourcePicker.USER_SOURCE;
     } else {
-      if (e === 1) {
-        this._spawnValueSection.target = t;
+      if (mergedIndex === 1) {
+        this._spawnValueSection.target = sourceType;
       }
     }
   }
-  getMergedType(e) {
-    return e === 0
+  getMergedType(mergedIndex) {
+    return mergedIndex === 0
       ? this._isUserSource
         ? WiredInputSourcePicker.USER_SOURCE
         : WiredInputSourcePicker.FURNI_SOURCE
       : this._spawnValueSection.target;
   }
-  isInputSourceDisabled(e, t) {
-    return t !== WiredInputSourcePicker.MERGED_SOURCE
+  isInputSourceDisabled(mergedIndex, sourceType) {
+    return sourceType !== WiredInputSourcePicker.MERGED_SOURCE
       ? false
-      : e === 0
+      : mergedIndex === 0
         ? !this.requiresCustomReferenceSource()
         : !this._spawnWithVariable.get(0).selected || this._spawnValueSection.disabled;
   }
-  hasCustomTypePicker(e) {
-    return e === 1;
+  hasCustomTypePicker(mergedIndex) {
+    return mergedIndex === 1;
   }
-  getCustomSourcesForMergedType(e) {
-    return e === 1 ? [VariableExtraSourceTypes.GLOBAL_SOURCE, VariableExtraSourceTypes.CONTEXT_SOURCE] : [];
+  getCustomSourcesForMergedType(mergedIndex) {
+    return mergedIndex === 1 ? [VariableExtraSourceTypes.GLOBAL_SOURCE, VariableExtraSourceTypes.CONTEXT_SOURCE] : [];
   }
   get widthModifier() {
     return 1.2;
@@ -211,8 +217,8 @@ var PlaceFurni = class PlaceFurni extends DefaultActionType {
   furniSelectionTitle(e) {
     return "wiredfurni.params.sources.furni.title.place_furni";
   }
-  mergedSelectionTitle(e) {
-    return e === 0
+  mergedSelectionTitle(mergedIndex) {
+    return mergedIndex === 0
       ? "wiredfurni.params.sources.merged.title.custom_target"
       : "wiredfurni.params.sources.merged.title.variables_reference";
   }
@@ -225,8 +231,8 @@ var PlaceFurni = class PlaceFurni extends DefaultActionType {
   onTargetAltitudeChange = __name((e) => {
     this.updateCustomReferenceSourceState();
   }, "onTargetAltitudeChange");
-  onSpawnWithVariableChanged = __name((e, t) => {
-    if (e === 0) {
+  onSpawnWithVariableChanged = __name((optionIndex, t) => {
+    if (optionIndex === 0) {
       this.updateSpawnValueState();
     }
   }, "onSpawnWithVariableChanged");
@@ -238,9 +244,9 @@ var PlaceFurni = class PlaceFurni extends DefaultActionType {
   }
   updateSpawnValueState() {
     let selected = this._spawnVariableSection.selected;
-    let t = selected != null && selected.hasValue;
+    let hasValue = selected != null && selected.hasValue;
     let selected2 = this._spawnWithVariable.get(0).selected;
-    this._spawnValueSection.disabled = !selected2 || !t;
+    this._spawnValueSection.disabled = !selected2 || !hasValue;
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, 1);
   }
   requiresCustomReferenceSource() {
@@ -249,12 +255,12 @@ var PlaceFurni = class PlaceFurni extends DefaultActionType {
       this._targetAltitudeGroup.selected === PlaceFurni.TARGET_ALTITUDE_CUSTOM
     );
   }
-  readOffsetValue(e, numberInputPreset) {
-    return this._offsetCheckboxes.get(e).selected ? numberInputPreset.value : 0;
+  readOffsetValue(optionIndex, numberInputPreset) {
+    return this._offsetCheckboxes.get(optionIndex).selected ? numberInputPreset.value : 0;
   }
-  updateOffsetField(numberInputPreset, checkboxGroupPreset, r, a) {
-    numberInputPreset.value = a;
-    checkboxGroupPreset.get(r).selected = a !== 0;
+  updateOffsetField(numberInputPreset, checkboxGroupPreset, optionIndex, offset) {
+    numberInputPreset.value = offset;
+    checkboxGroupPreset.get(optionIndex).selected = offset !== 0;
   }
   static filterSpawnVariable(wiredVariable) {
     return (

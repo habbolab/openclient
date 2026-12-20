@@ -5,11 +5,11 @@ var ItemData = class {
   _id;
   _itemData;
   _state;
-  constructor(e, itemData) {
-    this._id = e;
+  constructor(id, itemData) {
+    this._id = id;
     this._itemData = itemData;
-    let r = Number.parseFloat(this._itemData);
-    this._state = Number.isNaN(r) ? 0 : Number.parseInt(this._itemData, 10);
+    let parsedValue = Number.parseFloat(this._itemData);
+    this._state = Number.isNaN(parsedValue) ? 0 : Number.parseInt(this._itemData, 10);
   }
   get id() {
     return this._id;

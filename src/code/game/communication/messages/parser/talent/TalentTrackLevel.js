@@ -45,16 +45,16 @@ var TalentTrackLevel = class {
     return this._rewardPerks.length + this._rewardProducts.length;
   }
   get levelProgress() {
-    let e = 1 / this._tasks.length;
-    let t = 0;
-    for (let r of this._tasks)
-      if (r.state === TalentTrack.STATE_ACHIEVED) {
-        t += e;
+    let progressPerTask = 1 / this._tasks.length;
+    let progress = 0;
+    for (let task of this._tasks)
+      if (task.state === TalentTrack.STATE_ACHIEVED) {
+        progress += progressPerTask;
       }
-    return MathUtil.clamp(t);
+    return MathUtil.clamp(progress);
   }
-  findTaskByAchievementId(e) {
-    for (let t of this._tasks) if (t.achievementId === e) return t;
+  findTaskByAchievementId(achievementId) {
+    for (let task of this._tasks) if (task.achievementId === achievementId) return task;
     return null;
   }
 };

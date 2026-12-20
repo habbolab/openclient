@@ -53,17 +53,17 @@ var WiredChestUpgradeConfirmationView = class {
     this.updateUI();
   }
   initializeDropMenu() {
-    let e = this._chestType === WiredChestType.TYPE_COIN ? "coins" : "furni";
-    let integer = this._controller.getInteger(`wired.${e}_chest.max_upgrades`, 0);
-    let r = ["1"];
-    let a = 2;
-    let s = this._currentCapacityLevel + 2;
-    for (; s <= integer;) {
-      r.push(String(a));
-      a += 1;
-      s += 1;
+    let chestKind = this._chestType === WiredChestType.TYPE_COIN ? "coins" : "furni";
+    let integer = this._controller.getInteger(`wired.${chestKind}_chest.max_upgrades`, 0);
+    let amountLabels = ["1"];
+    let nextAmount = 2;
+    let nextLevel = this._currentCapacityLevel + 2;
+    for (; nextLevel <= integer;) {
+      amountLabels.push(String(nextAmount));
+      nextAmount += 1;
+      nextLevel += 1;
     }
-    this.amountSelection.populate(r);
+    this.amountSelection.populate(amountLabels);
     this.amountSelection.selection = 0;
     RoomEventsUtil.disableSection(this.amountSelection, this._currentCapacityLevel >= integer);
   }
@@ -71,7 +71,7 @@ var WiredChestUpgradeConfirmationView = class {
     this.updateUI();
   }, "onAmountSelected");
   updateUI() {
-    let e = this.amountSelection.selection + 1;
+    let amount = this.amountSelection.selection + 1;
     this.buyButton.enable();
     this.cancelButton.enable();
     let furnitureImage = this._controller.roomEvents.roomEngine.getFurnitureImage(
@@ -83,57 +83,59 @@ var WiredChestUpgradeConfirmationView = class {
     if (furnitureImage?.data != null) {
       this.showChestPreview(furnitureImage.data);
     }
-    let r = null;
-    let a = this._chestType === WiredChestType.TYPE_COIN ? "coins" : "furni";
-    let integer = this._controller.getInteger(`wired.${a}_chest.initial_capacity`, 0);
-    let integer2 = this._controller.getInteger(`wired.${a}_chest.upgrade_capacity`, 0);
-    let integer3 = this._controller.getInteger(`wired.${a}_chest.max_upgrades`, 0);
-    let c = this._controller.getInteger("wired.chests.upgrade_cost_credits", 999);
-    let f = this._controller.getInteger("wired.chests.upgrade_cost_diamonds", 999);
-    let l = this._currentCapacityLevel >= integer3;
+    let errorKey = null;
+    let chestKind = this._chestType === WiredChestType.TYPE_COIN ? "coins" : "furni";
+    let integer = this._controller.getInteger(`wired.${chestKind}_chest.initial_capacity`, 0);
+    let integer2 = this._controller.getInteger(`wired.${chestKind}_chest.upgrade_capacity`, 0);
+    let integer3 = this._controller.getInteger(`wired.${chestKind}_chest.max_upgrades`, 0);
+    let creditCost = this._controller.getInteger("wired.chests.upgrade_cost_credits", 999);
+    let diamondCost = this._controller.getInteger("wired.chests.upgrade_cost_diamonds", 999);
+    let atCapacity = this._currentCapacityLevel >= integer3;
     let purse = this._controller.catalog.getPurse();
-    let _ = purse.credits < c * e || purse.getActivityPointsForType(ActivityPointTypeEnum.DIAMONDS) < f * e;
-    if (l) {
-      r = "wiredchests.upgrade.error.reason.at_capacity";
+    let cannotAfford =
+      purse.credits < creditCost * amount ||
+      purse.getActivityPointsForType(ActivityPointTypeEnum.DIAMONDS) < diamondCost * amount;
+    if (atCapacity) {
+      errorKey = "wiredchests.upgrade.error.reason.at_capacity";
     } else {
-      if (_) {
-        r = "wiredchests.upgrade.error.reason.not_enough_currency";
+      if (cannotAfford) {
+        errorKey = "wiredchests.upgrade.error.reason.not_enough_currency";
       }
     }
-    let u = integer + this._currentCapacityLevel * integer2;
-    let p = integer2 * e;
-    let m = u + p;
+    let currentCapacity = integer + this._currentCapacityLevel * integer2;
+    let extraCapacity = integer2 * amount;
+    let newCapacity = currentCapacity + extraCapacity;
     this.productNameText.text = this._controller.localization.getLocalizationWithParams(
       "wiredchests.upgrade.capacity.extra",
       "",
       "purchase_capacity",
-      String(p),
+      String(extraCapacity),
     );
     this.currentCapacityText.text = this._controller.localization.getLocalizationWithParams(
       "wiredchests.upgrade.capacity.current",
       "",
       "current_capacity",
-      String(u),
+      String(currentCapacity),
     );
     this.newCapacity.text = this._controller.localization.getLocalizationWithParams(
       "wiredchests.upgrade.capacity.new",
       "",
       "new_capacity",
-      String(m),
+      String(newCapacity),
     );
-    this.priceCreditsText.text = String(c * e);
-    this.priceDiamondsText.text = String(f * e);
-    this.priceCreditsText.visible = c !== 0;
-    this.priceDiamondsText.visible = f !== 0;
-    this.pricePlusText.visible = c !== 0 && f !== 0;
-    this.errorText.visible = r != null;
-    if (r != null) {
+    this.priceCreditsText.text = String(creditCost * amount);
+    this.priceDiamondsText.text = String(diamondCost * amount);
+    this.priceCreditsText.visible = creditCost !== 0;
+    this.priceDiamondsText.visible = diamondCost !== 0;
+    this.pricePlusText.visible = creditCost !== 0 && diamondCost !== 0;
+    this.errorText.visible = errorKey != null;
+    if (errorKey != null) {
       this.buyButton.disable();
       this.errorText.text = this._controller.localization.getLocalizationWithParams(
         "wiredchests.upgrade.error",
         "",
         "reason",
-        this._controller.localization.getLocalization(r),
+        this._controller.localization.getLocalization(errorKey),
       );
     }
   }
@@ -152,15 +154,15 @@ var WiredChestUpgradeConfirmationView = class {
       this._controller.windowManager.getDesktop(WiredChestWrapperView.DESKTOP_WINDOW_LAYER)?.removeChild(this._window);
     }
   }
-  onWindowClose = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onWindowClose = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.hide();
     }
   }, "onWindowClose");
-  imageReady(e, bitmapData) {
+  imageReady(imageId, bitmapData) {
     this.showChestPreview(bitmapData);
   }
-  imageFailed(e) {
+  imageFailed(imageId) {
     this.showChestPreview(null);
   }
   dispose() {

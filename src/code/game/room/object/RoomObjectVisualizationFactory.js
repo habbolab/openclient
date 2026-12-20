@@ -8,8 +8,8 @@ var RoomObjectVisualizationFactory = class extends Component {
   _variableFxAssetProvider;
   _variableFxRendererRegistry;
   _cacheVisualizationDatas;
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, t = 0, assetLibraryCollection = null) {
+    super(context, t, assetLibraryCollection);
     this._cacheVisualizationDatas = t === 0;
     this._visualizationDatas = new HabboMap();
     this._variableFxAssetProvider = new AssetLibraryVariableFxAssetProvider(this.assets);
@@ -46,110 +46,110 @@ var RoomObjectVisualizationFactory = class extends Component {
       super.dispose();
     }
   }
-  createRoomObjectVisualizationInstance(e, t = null) {
-    let roomObjectVisualization = this.createRoomObjectVisualization(e);
+  createRoomObjectVisualizationInstance(type, roomId = null) {
+    let roomObjectVisualization = this.createRoomObjectVisualization(type);
     if (roomObjectVisualization == null) return null;
-    let a = new roomObjectVisualization();
-    if (t != null) {
-      if (a instanceof AvatarVisualization || a instanceof AnimatedPetVisualization) {
-        a.roomData = this.getAvatarVisualizationRoomData(t);
+    let visualization = new roomObjectVisualization();
+    if (roomId != null) {
+      if (visualization instanceof AvatarVisualization || visualization instanceof AnimatedPetVisualization) {
+        visualization.roomData = this.getAvatarVisualizationRoomData(roomId);
       } else {
-        if (a instanceof FurnitureVisualization) {
-          a.roomData = this.getFurnitureVisualizationRoomData(t);
+        if (visualization instanceof FurnitureVisualization) {
+          visualization.roomData = this.getFurnitureVisualizationRoomData(roomId);
         }
       }
     }
-    return a ?? null;
+    return visualization ?? null;
   }
-  getRoomObjectVisualizationDataInstance(e, t, r) {
-    let value = this._visualizationDatas.getValue(e) ?? null;
+  getRoomObjectVisualizationDataInstance(key, type, xml) {
+    let value = this._visualizationDatas.getValue(key) ?? null;
     if (value != null) return value;
-    let roomObjectVisualizationData = this.getRoomObjectVisualizationData(t);
+    let roomObjectVisualizationData = this.getRoomObjectVisualizationData(type);
     if (roomObjectVisualizationData == null) return null;
-    let o = new roomObjectVisualizationData();
-    return o.initialize(r)
-      ? (this.injectVisualizationDataDependencies(o),
-        this._cacheVisualizationDatas && this._visualizationDatas.add(e, o),
-        o)
-      : (o.dispose(), null);
+    let visualizationData = new roomObjectVisualizationData();
+    return visualizationData.initialize(xml)
+      ? (this.injectVisualizationDataDependencies(visualizationData),
+        this._cacheVisualizationDatas && this._visualizationDatas.add(key, visualizationData),
+        visualizationData)
+      : (visualizationData.dispose(), null);
   }
   createGraphicAssetCollection() {
     return new GraphicAssetCollection();
   }
-  getAvatarVisualizationRoomData(e) {
-    let t = this._avatarVisualizationRoomDatas.getValue(e);
-    if (t == null) {
-      t = new AvatarVisualizationRoomData(this._variableFxAssetProvider, this._variableFxRendererRegistry);
-      this._avatarVisualizationRoomDatas.add(e, t);
+  getAvatarVisualizationRoomData(roomId) {
+    let roomData = this._avatarVisualizationRoomDatas.getValue(roomId);
+    if (roomData == null) {
+      roomData = new AvatarVisualizationRoomData(this._variableFxAssetProvider, this._variableFxRendererRegistry);
+      this._avatarVisualizationRoomDatas.add(roomId, roomData);
     }
-    return t;
+    return roomData;
   }
-  getFurnitureVisualizationRoomData(e) {
-    let t = this._furnitureVisualizationRoomDatas.getValue(e);
-    if (t == null) {
-      t = new FurnitureVisualizationRoomData(this._variableFxAssetProvider, this._variableFxRendererRegistry);
-      this._furnitureVisualizationRoomDatas.add(e, t);
+  getFurnitureVisualizationRoomData(roomId) {
+    let roomData = this._furnitureVisualizationRoomDatas.getValue(roomId);
+    if (roomData == null) {
+      roomData = new FurnitureVisualizationRoomData(this._variableFxAssetProvider, this._variableFxRendererRegistry);
+      this._furnitureVisualizationRoomDatas.add(roomId, roomData);
     }
-    return t;
+    return roomData;
   }
-  disposeRoomVisualizationData(e) {
-    this._avatarVisualizationRoomDatas.remove(e)?.dispose();
-    this._furnitureVisualizationRoomDatas.remove(e)?.dispose();
+  disposeRoomVisualizationData(roomId) {
+    this._avatarVisualizationRoomDatas.remove(roomId)?.dispose();
+    this._furnitureVisualizationRoomDatas.remove(roomId)?.dispose();
   }
-  updateVariableFxConfigs(e, t) {
-    for (let r of t) {
-      let a = r.isUserFx
-        ? this.getAvatarVisualizationRoomData(e).variableFxVisualizationManager
-        : this.getFurnitureVisualizationRoomData(e).variableFxVisualizationManager;
+  updateVariableFxConfigs(roomId, configs) {
+    for (let config of configs) {
+      let manager = config.isUserFx
+        ? this.getAvatarVisualizationRoomData(roomId).variableFxVisualizationManager
+        : this.getFurnitureVisualizationRoomData(roomId).variableFxVisualizationManager;
       let byCategoryAndStyleId = VariableFxPreviewStyleDefinitions.getByCategoryAndStyleId(
-        r.categoryId,
-        r.variableFxStyleId,
+        config.categoryId,
+        config.variableFxStyleId,
       );
-      a.upsertConfig(
-        r.configId,
+      manager.upsertConfig(
+        config.configId,
         new VariableFxConfigData(
-          VariableFxIdResolver.resolveCategoryById(r.categoryId),
+          VariableFxIdResolver.resolveCategoryById(config.categoryId),
           byCategoryAndStyleId.serverStyle,
-          VariableFxIdResolver.resolveRendererById(r.rendererId),
-          VariableFxIdResolver.resolveWidthById(r.widthId),
-          VariableFxIdResolver.resolveColorById(r.colorId),
-          r.defaultMinValue,
-          r.defaultMaxValue,
-          r.extra,
-          r.categoryId,
-          r.variableFxStyleId,
-          r.rendererId,
+          VariableFxIdResolver.resolveRendererById(config.rendererId),
+          VariableFxIdResolver.resolveWidthById(config.widthId),
+          VariableFxIdResolver.resolveColorById(config.colorId),
+          config.defaultMinValue,
+          config.defaultMaxValue,
+          config.extra,
+          config.categoryId,
+          config.variableFxStyleId,
+          config.rendererId,
         ),
       );
     }
   }
-  removeVariableFxConfigs(e, t) {
-    let avatarVisualizationRoomData = this.getAvatarVisualizationRoomData(e);
-    let furnitureVisualizationRoomData = this.getFurnitureVisualizationRoomData(e);
-    for (let s of t) {
-      avatarVisualizationRoomData.variableFxVisualizationManager.removeConfig(s | 0);
-      furnitureVisualizationRoomData.variableFxVisualizationManager.removeConfig(s | 0);
+  removeVariableFxConfigs(roomId, configIds) {
+    let avatarVisualizationRoomData = this.getAvatarVisualizationRoomData(roomId);
+    let furnitureVisualizationRoomData = this.getFurnitureVisualizationRoomData(roomId);
+    for (let configId of configIds) {
+      avatarVisualizationRoomData.variableFxVisualizationManager.removeConfig(configId | 0);
+      furnitureVisualizationRoomData.variableFxVisualizationManager.removeConfig(configId | 0);
     }
   }
-  injectVisualizationDataDependencies(e) {
-    if (e instanceof AvatarVisualizationData) {
-      e.avatarRenderer = this._avatarRenderer;
+  injectVisualizationDataDependencies(visualizationData) {
+    if (visualizationData instanceof AvatarVisualizationData) {
+      visualizationData.avatarRenderer = this._avatarRenderer;
       return;
     }
-    if (e instanceof AnimatedPetVisualizationData) {
-      e.commonAssets = this.assets;
+    if (visualizationData instanceof AnimatedPetVisualizationData) {
+      visualizationData.commonAssets = this.assets;
       return;
     }
-    if (e instanceof AvatarFurnitureVisualizationData) {
-      e.avatarRenderer = this._avatarRenderer;
+    if (visualizationData instanceof AvatarFurnitureVisualizationData) {
+      visualizationData.avatarRenderer = this._avatarRenderer;
       return;
     }
-    if (e instanceof SnowballVisualizationData) {
-      e.assets = this.assets;
+    if (visualizationData instanceof SnowballVisualizationData) {
+      visualizationData.assets = this.assets;
     }
   }
-  createRoomObjectVisualization(e) {
-    switch (e) {
+  createRoomObjectVisualization(type) {
+    switch (type) {
       case RoomObjectVisualizationEnum.ROOM:
         return RoomVisualization;
       case RoomObjectVisualizationEnum.TILE_CURSOR:
@@ -238,8 +238,8 @@ var RoomObjectVisualizationFactory = class extends Component {
         return null;
     }
   }
-  getRoomObjectVisualizationData(e) {
-    switch (e) {
+  getRoomObjectVisualizationData(type) {
+    switch (type) {
       case RoomObjectVisualizationEnum.FURNITURE_LABEL:
       case RoomObjectVisualizationEnum.FURNITURE_REGION:
       case RoomObjectVisualizationEnum.FURNITURE_STATIC:

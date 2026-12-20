@@ -1,7 +1,7 @@
 var HabbiconSetRailRowView = class HabbiconSetRailRowView {
-  constructor(e, selectCallback) {
+  constructor(template, selectCallback) {
     this._selectCallback = selectCallback;
-    this._window = e.clone();
+    this._window = template.clone();
     this._progressView = new HabbiconProgressBarView(this.setRowProgressBar);
     this._window.addEventListener(WindowMouseEvent.CLICK, this.onClicked);
     this._window.addEventListener(WindowMouseEvent.OVER, this.onWindowOver);
@@ -35,12 +35,12 @@ var HabbiconSetRailRowView = class HabbiconSetRailRowView {
     this._active = active;
     this.updateLook();
   }
-  refreshProgress(e) {
-    this._progressView.setRatio(this._set.progressRatio, e);
+  refreshProgress(animate) {
+    this._progressView.setRatio(this._set.progressRatio, animate);
     this.setRowProgressText.text = this._set.completed + " / " + this._set.total;
   }
-  update(e) {
-    this._progressView.update(e);
+  update(deltaTime) {
+    this._progressView.update(deltaTime);
   }
   dispose() {
     if (!this._disposed) {
@@ -75,13 +75,13 @@ var HabbiconSetRailRowView = class HabbiconSetRailRowView {
     let setIcon = this.setIcon;
     if (setIcon == null) return;
     this.clearIcon();
-    let t =
+    let previewBitmap =
       this._set.habbicons?.length > 0
         ? HabbiconAssetManager.getPreviewBitmap(this._set.habbicons[0].habbiconId, false)
         : null;
-    if (t != null) {
+    if (previewBitmap != null) {
       setIcon.disposesBitmap = true;
-      setIcon.bitmap = t.clone();
+      setIcon.bitmap = previewBitmap.clone();
       setIcon.visible = true;
       setIcon.invalidate();
     } else {
@@ -97,25 +97,26 @@ var HabbiconSetRailRowView = class HabbiconSetRailRowView {
     }
   }
   updateLook() {
-    let e = this._active
+    let background = this._active
       ? HabbiconSetRailRowView.BACKGROUND_ACTIVE
       : this._hovered
         ? HabbiconSetRailRowView.BACKGROUND_HOVER
         : HabbiconSetRailRowView.BACKGROUND_IDLE;
-    let t = this._active || this._hovered ? HabbiconSetRailRowView.BORDER_ACTIVE : HabbiconSetRailRowView.BORDER_IDLE;
-    this.setRowBackground.color = (4278190080 | e) >>> 0;
-    this._window.color = (4278190080 | t) >>> 0;
+    let border =
+      this._active || this._hovered ? HabbiconSetRailRowView.BORDER_ACTIVE : HabbiconSetRailRowView.BORDER_IDLE;
+    this.setRowBackground.color = (4278190080 | background) >>> 0;
+    this._window.color = (4278190080 | border) >>> 0;
   }
-  onClicked = __name((e) => {
+  onClicked = __name((event) => {
     if (this._selectCallback != null && this._set != null) {
       this._selectCallback(this._set);
     }
   }, "onClicked");
-  onWindowOver = __name((e) => {
+  onWindowOver = __name((event) => {
     this._hovered = true;
     this.updateLook();
   }, "onWindowOver");
-  onWindowOut = __name((e) => {
+  onWindowOut = __name((event) => {
     this._hovered = false;
     this.updateLook();
   }, "onWindowOut");

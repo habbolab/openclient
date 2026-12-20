@@ -9,10 +9,10 @@ var initGpuRenderTargetSystem = __esm(() => {
     static {
       __name(this, "GpuRenderTargetSystem");
     }
-    constructor(e) {
-      super(e);
+    constructor(renderer) {
+      super(renderer);
       this.adaptor = new GpuRenderTargetAdaptor();
-      this.adaptor.init(e, this);
+      this.adaptor.init(renderer, this);
     }
   };
   GpuRenderTargetSystem.extension = { type: [ExtensionType.WebGPUSystem], name: "renderTarget" };

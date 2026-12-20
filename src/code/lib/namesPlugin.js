@@ -1,5 +1,5 @@
-function namesPlugin(i, e) {
-  var t = {
+function namesPlugin(colordClass, parsers) {
+  var namedColors = {
     white: "#ffffff",
     bisque: "#ffe4c4",
     blue: "#0000ff",
@@ -149,22 +149,22 @@ function namesPlugin(i, e) {
     olivedrab: "#6b8e23",
     olive: "#808000",
   };
-  var r = {};
-  for (var a in t) r[t[a]] = a;
-  var s = {};
-  i.prototype.toName = function (o) {
+  var hexToName = {};
+  for (var a in namedColors) hexToName[namedColors[a]] = a;
+  var rgbCache = {};
+  colordClass.prototype.toName = function (o) {
     if (!(this.rgba.a || this.rgba.r || this.rgba.g || this.rgba.b)) return "transparent";
     var d;
     var c;
-    var f = r[this.toHex()];
+    var f = hexToName[this.toHex()];
     if (f) return f;
     if (o?.closest) {
       var l = this.toRgb();
       var b = 1 / 0;
       var _ = "black";
-      if (!s.length) for (var u in t) s[u] = new i(t[u]).toRgb();
-      for (var p in t) {
-        var m = ((d = l), (c = s[p]), Math.pow(d.r - c.r, 2) + Math.pow(d.g - c.g, 2) + Math.pow(d.b - c.b, 2));
+      if (!rgbCache.length) for (var u in namedColors) rgbCache[u] = new colordClass(namedColors[u]).toRgb();
+      for (var p in namedColors) {
+        var m = ((d = l), (c = rgbCache[p]), Math.pow(d.r - c.r, 2) + Math.pow(d.g - c.g, 2) + Math.pow(d.b - c.b, 2));
         if (m < b) {
           b = m;
           _ = p;
@@ -173,11 +173,11 @@ function namesPlugin(i, e) {
       return _;
     }
   };
-  e.string.push([
+  parsers.string.push([
     function (o) {
       var d = o.toLowerCase();
-      var c = d === "transparent" ? "#0000" : t[d];
-      return c ? new i(c).toRgb() : null;
+      var c = d === "transparent" ? "#0000" : namedColors[d];
+      return c ? new colordClass(c).toRgb() : null;
     },
     "name",
   ]);

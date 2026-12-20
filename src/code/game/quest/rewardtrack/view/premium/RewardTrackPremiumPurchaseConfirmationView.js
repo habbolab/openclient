@@ -74,8 +74,8 @@ var RewardTrackPremiumPurchaseConfirmationView = class RewardTrackPremiumPurchas
     this._retryEnableTimer = null;
     this.setPending(false);
   }, "onRetryTimerComplete");
-  onCloseOrCancelClick = __name((e) => {
-    if (!(e.type !== WindowMouseEvent.CLICK || this._purchasePending)) {
+  onCloseOrCancelClick = __name((event) => {
+    if (!(event.type !== WindowMouseEvent.CLICK || this._purchasePending)) {
       this._controller.closePremiumPurchaseConfirmation();
     }
   }, "onCloseOrCancelClick");

@@ -87,28 +87,28 @@ var MeMenuWidget = class MeMenuWidget extends RoomWidgetBase {
   get unreadMiniMailMessageCount() {
     return this.handler.container?.messenger?.getOnlineIndicatorPreference() ?? 0;
   }
-  changeView(e) {
-    let t = null;
-    switch (e) {
+  changeView(viewName) {
+    let view = null;
+    switch (viewName) {
       case MeMenuWidget.MAIN_VIEW:
-        t = new MeMenuMainView(this.config);
+        view = new MeMenuMainView(this.config);
         break;
       case MeMenuWidget.DANCE_MOVES_VIEW:
-        t = new MeMenuDanceView();
+        view = new MeMenuDanceView();
         break;
       case MeMenuWidget.SETTINGS_VIEW:
-        t = new MeMenuSettingsMenuView();
+        view = new MeMenuSettingsMenuView();
         break;
       case MeMenuWidget.SOUND_SETTINGS_VIEW:
-        t = new MeMenuSoundSettingsView();
+        view = new MeMenuSoundSettingsView();
         break;
       default:
         break;
     }
-    if (t != null) {
+    if (view != null) {
       this._currentView?.dispose();
-      this._currentView = t;
-      this._currentView.init(this, e);
+      this._currentView = view;
+      this._currentView.init(this, viewName);
       let mainContainer = this.mainContainer;
       if (mainContainer != null && this._currentView.window != null) {
         for (; mainContainer.numChildren > 0;) mainContainer.removeChildAt(0);
@@ -123,18 +123,18 @@ var MeMenuWidget = class MeMenuWidget extends RoomWidgetBase {
   }
   updateSize() {
     if (this._currentView?.window == null || this._mainWindow == null) return;
-    let e = 5;
+    let margin = 5;
     let window = this._currentView.window;
     let mainContainer = this.mainContainer;
     if (mainContainer != null)
       if (
-        ((window.position = new FlashPoint(e, e)),
-        (mainContainer.width = window.width + e * 2),
-        (mainContainer.height = window.height + e * 2),
+        ((window.position = new FlashPoint(margin, margin)),
+        (mainContainer.width = window.width + margin * 2),
+        (mainContainer.height = window.height + margin * 2),
         (this._config?.getBoolean("simple.memenu.enabled") ?? false) && this.handler.container?.toolbar != null)
       ) {
         let rect = this.handler.container.toolbar.getRect();
-        this._mainWindow.x = rect.right + e;
+        this._mainWindow.x = rect.right + margin;
         this._mainWindow.y = rect.bottom - this._mainWindow.height;
       } else {
         this._mainWindow.x = MeMenuWidget.DEFAULT_VIEW_LOCATION_BOTTOM.x;
@@ -233,16 +233,16 @@ var MeMenuWidget = class MeMenuWidget extends RoomWidgetBase {
     }
     return this._mainWindow?.findChildByTag("MAIN_CONTENT");
   }
-  onUserInfo = __name((e) => {
-    this._userId = e.webID;
+  onUserInfo = __name((event) => {
+    this._userId = event.webID;
   }, "onUserInfo");
-  onSettingsUpdate = __name((e) => {
+  onSettingsUpdate = __name((event) => {
     if (this._isActive && this._currentView?.window?.name === MeMenuWidget.SOUND_SETTINGS_VIEW) {
-      this._currentView.updateSettings(e);
+      this._currentView.updateSettings(event);
     }
   }, "onSettingsUpdate");
-  onTutorialEvent = __name((e) => {
-    switch (e.type) {
+  onTutorialEvent = __name((event) => {
+    switch (event.type) {
       case RoomWidgetTutorialEvent.AE_HIGHLIGHT:
         if (!this._isActive || this._currentView?.window?.name !== MeMenuWidget.MAIN_VIEW) return;
         this._currentView.setIconAssets("clothes_icon", MeMenuWidget.MAIN_VIEW, "clothes_highlighter_blue");
@@ -252,7 +252,7 @@ var MeMenuWidget = class MeMenuWidget extends RoomWidgetBase {
         break;
     }
   }, "onTutorialEvent");
-  onToolbarClicked = __name((e) => {
+  onToolbarClicked = __name((event) => {
     if (this._isActive) {
       if (this._mainWindow != null && WindowToggle.isHiddenByOtherWindows(this._mainWindow)) {
         this._mainWindow.activate();
@@ -266,56 +266,56 @@ var MeMenuWidget = class MeMenuWidget extends RoomWidgetBase {
       this.changeView(MeMenuWidget.MAIN_VIEW);
     } else this.hide();
   }, "onToolbarClicked");
-  onUpdateEffects = __name((e) => {
+  onUpdateEffects = __name((event) => {
     this._hasEffectOn = false;
-    for (let t of e.effects ?? [])
-      if (t?.isInUse) {
+    for (let effect of event.effects ?? [])
+      if (effect?.isInUse) {
         this._hasEffectOn = true;
       }
   }, "onUpdateEffects");
-  onAvatarDeselected = __name((e) => {
+  onAvatarDeselected = __name((event) => {
     if (this._currentView?.window?.name !== MeMenuWidget.MY_CLOTHES_VIEW) {
       this.hide();
     }
   }, "onAvatarDeselected");
-  onAvatarEditorClosed = __name((e) => {
+  onAvatarEditorClosed = __name((event) => {
     if (this._currentView?.window?.name === MeMenuWidget.MY_CLOTHES_VIEW) {
       this.changeView(MeMenuWidget.MAIN_VIEW);
     }
   }, "onAvatarEditorClosed");
-  onHideAvatarEditor = __name((e) => {
+  onHideAvatarEditor = __name((event) => {
     if (this._currentView?.window?.name === MeMenuWidget.MY_CLOTHES_VIEW) {
       this.changeView(MeMenuWidget.MAIN_VIEW);
     }
   }, "onHideAvatarEditor");
-  onWaveEvent = __name((e) => {}, "onWaveEvent");
-  onMiniMailUpdate = __name((e) => {
+  onWaveEvent = __name((event) => {}, "onWaveEvent");
+  onMiniMailUpdate = __name((event) => {
     this._currentView?.updateUnseenItemCount(
       MeMenuMainView.VIEW_ELEMENT_TYPE_MINI_MAIL,
       this.unreadMiniMailMessageCount,
     );
   }, "onMiniMailUpdate");
-  onDanceEvent = __name((e) => {}, "onDanceEvent");
-  onHabboClubEvent = __name((e) => {
-    let t = e.daysLeft !== this._habboClubDays;
-    this._habboClubDays = e.daysLeft;
-    this._habboClubPeriods = e.periodsLeft;
-    this._clubPastPeriodCount = e.pastPeriods;
-    this._allowHabboClubDances = e.allowClubDances;
-    t = t || e.clubLevel !== this._habboClubLevel;
-    this._habboClubLevel = e.clubLevel;
-    if (t && this._currentView?.window != null) {
+  onDanceEvent = __name((event) => {}, "onDanceEvent");
+  onHabboClubEvent = __name((event) => {
+    let isChanged = event.daysLeft !== this._habboClubDays;
+    this._habboClubDays = event.daysLeft;
+    this._habboClubPeriods = event.periodsLeft;
+    this._clubPastPeriodCount = event.pastPeriods;
+    this._allowHabboClubDances = event.allowClubDances;
+    isChanged = isChanged || event.clubLevel !== this._habboClubLevel;
+    this._habboClubLevel = event.clubLevel;
+    if (isChanged && this._currentView?.window != null) {
       this.changeView(this._currentView.window.name);
     }
   }, "onHabboClubEvent");
-  onCreditBalance = __name((e) => {
-    this._creditBalance = e.balance;
+  onCreditBalance = __name((event) => {
+    this._creditBalance = event.balance;
     this.localizations?.registerParameter("widget.memenu.credits", "credits", this._creditBalance.toString());
   }, "onCreditBalance");
-  onNormalMode = __name((e) => {
+  onNormalMode = __name((event) => {
     this._isGameMode = false;
   }, "onNormalMode");
-  onGameMode = __name((e) => {
+  onGameMode = __name((event) => {
     this._isGameMode = true;
   }, "onGameMode");
 };

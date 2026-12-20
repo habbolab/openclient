@@ -12,21 +12,21 @@ var HabbiconCollectionTrayView = class {
   }
   _groupViews = [];
   _disposed = false;
-  refresh(e, t) {
+  refresh(tabMode, groups) {
     this.clearGroupViews();
-    let r = e === HabbiconTabMode.FAVOURITES;
-    this.trayTitle.text = r ? "${habbicon_book.tab.favourited}" : "${habbicon_book.tab.owned}";
-    this.traySummary.text = this.resolveSummaryText(r, t);
-    if (t != null)
-      for (let a of t) {
-        if (a == null) continue;
+    let isFavourites = tabMode === HabbiconTabMode.FAVOURITES;
+    this.trayTitle.text = isFavourites ? "${habbicon_book.tab.favourited}" : "${habbicon_book.tab.owned}";
+    this.traySummary.text = this.resolveSummaryText(isFavourites, groups);
+    if (groups != null)
+      for (let group of groups) {
+        if (group == null) continue;
         let habbiconCollectionTrayGroupView = new HabbiconCollectionTrayGroupView(
           this._groupTemplate,
           this._tileTemplate,
           this._controller,
           this._tileClickCallback,
         );
-        habbiconCollectionTrayGroupView.initialize(a);
+        habbiconCollectionTrayGroupView.initialize(group);
         this.trayGroupList.addListItem(habbiconCollectionTrayGroupView.window);
         this._groupViews.push(habbiconCollectionTrayGroupView);
       }
@@ -35,9 +35,9 @@ var HabbiconCollectionTrayView = class {
   }
   refreshEntry(habbiconEntryModel) {
     if (habbiconEntryModel != null) {
-      for (let t of this._groupViews)
-        if (this.matchesEntryGroup(t.group, habbiconEntryModel)) {
-          t.refreshEntry(habbiconEntryModel);
+      for (let groupView of this._groupViews)
+        if (this.matchesEntryGroup(groupView.group, habbiconEntryModel)) {
+          groupView.refreshEntry(habbiconEntryModel);
           return;
         }
     }
@@ -58,7 +58,7 @@ var HabbiconCollectionTrayView = class {
     return this._disposed;
   }
   clearGroupViews() {
-    for (let e of this._groupViews) e.dispose();
+    for (let groupView of this._groupViews) groupView.dispose();
     this._groupViews.length = 0;
   }
   removeTemplatesFromLayout() {
@@ -66,25 +66,25 @@ var HabbiconCollectionTrayView = class {
       this.trayGroupList.removeListItem(this._groupTemplate);
     }
   }
-  resolveSummaryText(e, t) {
-    return t == null || t.length === 0
-      ? e
+  resolveSummaryText(isFavourites, groups) {
+    return groups == null || groups.length === 0
+      ? isFavourites
         ? "${habbicon_book.tray.empty.favourited}"
         : "${habbicon_book.tray.empty.owned}"
       : this._controller.localizationManager.getLocalizationWithParams(
-          e ? "habbicon_book.tray.favourited.summary" : "habbicon_book.tray.owned.summary",
+          isFavourites ? "habbicon_book.tray.favourited.summary" : "habbicon_book.tray.owned.summary",
           "",
           "count",
-          String(this.countEntries(t)),
+          String(this.countEntries(groups)),
         );
   }
-  countEntries(e) {
-    let t = 0;
-    for (let r of e)
-      if (r != null && r.habbicons != null) {
-        t += r.habbicons.length;
+  countEntries(groups) {
+    let count = 0;
+    for (let group of groups)
+      if (group != null && group.habbicons != null) {
+        count += group.habbicons.length;
       }
-    return t;
+    return count;
   }
   matchesEntryGroup(habbiconSetModel, habbiconEntryModel) {
     return habbiconSetModel == null

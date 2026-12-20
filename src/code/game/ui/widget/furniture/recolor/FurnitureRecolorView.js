@@ -29,36 +29,36 @@ var FurnitureRecolorView = class {
   _defaultPalette;
   _roomPalette;
   _disposed = false;
-  open(roomObject, t, r) {
+  open(roomObject, color, roomColorList) {
     this._defaultPalette.setColors(this._controller.allowedColors);
-    this.updateRoomColors(r);
+    this.updateRoomColors(roomColorList);
     this.roomColors.scrollV = 0;
-    this._originalPreview.open(roomObject, t);
-    this._preview.open(roomObject, t);
-    this.onPaletteColor(t);
+    this._originalPreview.open(roomObject, color);
+    this._preview.open(roomObject, color);
+    this.onPaletteColor(color);
     this.scopeMenu.selection = 0;
     this._window.visible = true;
     this._window.activate();
   }
-  updateOriginalColor(e) {
-    this._originalPreview.setColor(e);
+  updateOriginalColor(color) {
+    this._originalPreview.setColor(color);
   }
-  updateRoomColors(e) {
-    this._roomPalette.setColors(e);
+  updateRoomColors(colors) {
+    this._roomPalette.setColors(colors);
   }
   hide() {
     this._window.visible = false;
   }
-  onClose = __name((e) => {
+  onClose = __name((event) => {
     this.hide();
   }, "onClose");
-  onApply = __name((e) => {
+  onApply = __name((event) => {
     if (this._controller.allowedColors.indexOf(this._color) >= 0) {
       this._controller.apply(this._color, this.scopeMenu.selection);
     }
   }, "onApply");
-  onPaletteColor = __name((e) => {
-    this._color = e >>> 0;
+  onPaletteColor = __name((color) => {
+    this._color = color >>> 0;
     this._preview.setColor(this._color);
     this._defaultPalette.selectedColor = this._color;
     this._roomPalette.selectedColor = this._color;

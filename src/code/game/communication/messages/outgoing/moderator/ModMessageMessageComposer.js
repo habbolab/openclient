@@ -3,14 +3,14 @@ var ModMessageMessageComposer = class {
     __name(this, "ModMessageMessageComposer");
   }
   _data = [];
-  constructor(e, t, r, a) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(userId, message, topicId, issueId) {
+    this._data.push(userId);
+    this._data.push(message);
     this._data.push("");
     this._data.push("");
-    this._data.push(r);
-    if (a !== ModBanMessageComposer.NO_ISSUE_ID) {
-      this._data.push(a);
+    this._data.push(topicId);
+    if (issueId !== ModBanMessageComposer.NO_ISSUE_ID) {
+      this._data.push(issueId);
     }
   }
   get disposed() {

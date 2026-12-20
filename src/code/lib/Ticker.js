@@ -23,10 +23,10 @@ var initTicker = __esm(() => {
       this._head = new TickerListener(null, null, 1 / 0);
       this.deltaMS = 1 / Ticker.targetFPMS;
       this.elapsedMS = 1 / Ticker.targetFPMS;
-      this._tick = (e) => {
+      this._tick = (currentTime) => {
         this._requestId = null;
         if (this.started) {
-          this.update(e);
+          this.update(currentTime);
           if (this.started && this._requestId === null && this._head.next) {
             // patch 047-frames-while-hidden
             this._requestId = ocFrames.request(this._tick);
@@ -61,39 +61,39 @@ var initTicker = __esm(() => {
         }
       }
     }
-    add(e, r, t = UpdatePriority.NORMAL) {
-      return this._addListener(new TickerListener(e, r, t));
+    add(callback, context, priority = UpdatePriority.NORMAL) {
+      return this._addListener(new TickerListener(callback, context, priority));
     }
-    addOnce(e, r, t = UpdatePriority.NORMAL) {
-      return this._addListener(new TickerListener(e, r, t, true));
+    addOnce(callback, context, priority = UpdatePriority.NORMAL) {
+      return this._addListener(new TickerListener(callback, context, priority, true));
     }
-    _addListener(e) {
-      let r = this._head.next;
-      let t = this._head;
-      if (!r) e.connect(t);
+    _addListener(listener) {
+      let current = this._head.next;
+      let previous = this._head;
+      if (!current) listener.connect(previous);
       else {
-        for (; r;) {
-          if (e.priority > r.priority) {
-            e.connect(t);
+        for (; current;) {
+          if (listener.priority > current.priority) {
+            listener.connect(previous);
             break;
           }
-          t = r;
-          r = r.next;
+          previous = current;
+          current = current.next;
         }
-        if (!e.previous) {
-          e.connect(t);
+        if (!listener.previous) {
+          listener.connect(previous);
         }
       }
       this._startIfPossible();
       return this;
     }
-    remove(e, r) {
-      let t = this._head.next;
-      for (; t;)
-        if (t.match(e, r)) {
-          t = t.destroy();
+    remove(callback, context) {
+      let listener = this._head.next;
+      for (; listener;)
+        if (listener.match(callback, context)) {
+          listener = listener.destroy();
         } else {
-          t = t.next;
+          listener = listener.next;
         }
       if (!this._head.next) {
         this._cancelIfNeeded();
@@ -102,10 +102,10 @@ var initTicker = __esm(() => {
     }
     get count() {
       if (!this._head) return 0;
-      let e = 0;
-      let r = this._head;
-      for (; (r = r.next);) e++;
-      return e;
+      let count = 0;
+      let node = this._head;
+      for (; (node = node.next);) count++;
+      return count;
     }
     start() {
       if (!this.started) {
@@ -122,30 +122,30 @@ var initTicker = __esm(() => {
     destroy() {
       if (!this._protected) {
         this.stop();
-        let e = this._head.next;
-        for (; e;) e = e.destroy(true);
+        let listener = this._head.next;
+        for (; listener;) listener = listener.destroy(true);
         this._head.destroy();
         this._head = null;
       }
     }
     update(lastTime = performance.now()) {
-      let r;
+      let deltaMS;
       if (lastTime > this.lastTime) {
-        r = this.elapsedMS = lastTime - this.lastTime;
-        if (r > this._maxElapsedMS) {
-          r = this._maxElapsedMS;
+        deltaMS = this.elapsedMS = lastTime - this.lastTime;
+        if (deltaMS > this._maxElapsedMS) {
+          deltaMS = this._maxElapsedMS;
         }
-        r *= this.speed;
+        deltaMS *= this.speed;
         if (this._minElapsedMS) {
-          let s = (lastTime - this._lastFrame) | 0;
-          if (s < this._minElapsedMS) return;
-          this._lastFrame = lastTime - (s % this._minElapsedMS);
+          let sinceLastFrame = (lastTime - this._lastFrame) | 0;
+          if (sinceLastFrame < this._minElapsedMS) return;
+          this._lastFrame = lastTime - (sinceLastFrame % this._minElapsedMS);
         }
-        this.deltaMS = r;
+        this.deltaMS = deltaMS;
         this.deltaTime = this.deltaMS * Ticker.targetFPMS;
         let head = this._head;
-        let i = head.next;
-        for (; i;) i = i.emit(this);
+        let listener = head.next;
+        for (; listener;) listener = listener.emit(this);
         if (!head.next) {
           this._cancelIfNeeded();
         }
@@ -159,8 +159,8 @@ var initTicker = __esm(() => {
       return 1e3 / this._maxElapsedMS;
     }
     set minFPS(maxFPS) {
-      let r = Math.min(Math.max(0, maxFPS) / 1e3, Ticker.targetFPMS);
-      this._maxElapsedMS = 1 / r;
+      let minFPMS = Math.min(Math.max(0, maxFPS) / 1e3, Ticker.targetFPMS);
+      this._maxElapsedMS = 1 / minFPMS;
       if (this._minElapsedMS && maxFPS > this.maxFPS) {
         this.maxFPS = maxFPS;
       }
@@ -180,17 +180,17 @@ var initTicker = __esm(() => {
     }
     static get shared() {
       if (!Ticker._shared) {
-        let e = (Ticker._shared = new Ticker());
-        e.autoStart = true;
-        e._protected = true;
+        let ticker = (Ticker._shared = new Ticker());
+        ticker.autoStart = true;
+        ticker._protected = true;
       }
       return Ticker._shared;
     }
     static get system() {
       if (!Ticker._system) {
-        let e = (Ticker._system = new Ticker());
-        e.autoStart = true;
-        e._protected = true;
+        let ticker = (Ticker._system = new Ticker());
+        ticker.autoStart = true;
+        ticker._protected = true;
       }
       return Ticker._system;
     }

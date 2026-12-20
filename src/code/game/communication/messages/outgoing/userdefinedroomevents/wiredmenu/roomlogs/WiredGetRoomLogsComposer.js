@@ -3,12 +3,12 @@ var WiredGetRoomLogsComposer = class {
     __name(this, "WiredGetRoomLogsComposer");
   }
   _data = [];
-  constructor(e, t, r, a, s) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
-    this._data.push(a);
-    this._data.push(s);
+  constructor(currentPage, pageSize, logLevelFilter, logSourceFilter, query) {
+    this._data.push(currentPage);
+    this._data.push(pageSize);
+    this._data.push(logLevelFilter);
+    this._data.push(logSourceFilter);
+    this._data.push(query);
   }
   get disposed() {
     return false;

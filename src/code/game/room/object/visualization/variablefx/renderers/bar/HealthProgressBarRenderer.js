@@ -37,8 +37,8 @@ var HealthProgressBarRenderer = class HealthProgressBarRenderer extends ClassicP
   get usesSeparateBarEndOverlaySource() {
     return true;
   }
-  resolveFrameWidth(e) {
-    switch (e) {
+  resolveFrameWidth(width) {
+    switch (width) {
       case VariableFxWidth.SMALL:
         return 32;
       case VariableFxWidth.LARGE:

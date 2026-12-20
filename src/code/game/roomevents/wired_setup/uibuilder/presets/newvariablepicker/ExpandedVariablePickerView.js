@@ -8,15 +8,15 @@ var ExpandedVariablePickerView = class {
     this._configs = new TabButtonConfigs(this._picker);
     this._tabButtons = [];
     this.expandedWindow.width = this._picker.window.width;
-    let r = (this.expandedWindow.width - 3) / this._configs.tabButtons.length;
-    let a = r % this._configs.tabButtons.length;
-    for (let s of this._configs.tabButtons) {
-      let o = 0;
-      if (a > 0) {
-        o += 1;
-        a -= 1;
+    let tabWidth = (this.expandedWindow.width - 3) / this._configs.tabButtons.length;
+    let remainder = tabWidth % this._configs.tabButtons.length;
+    for (let tabConfig of this._configs.tabButtons) {
+      let extraWidth = 0;
+      if (remainder > 0) {
+        extraWidth += 1;
+        remainder -= 1;
       }
-      let tabButtonView = new TabButtonView(this, s, r + o);
+      let tabButtonView = new TabButtonView(this, tabConfig, tabWidth + extraWidth);
       this._tabButtons.push(tabButtonView);
       this.buttonList.addListItem(tabButtonView.window);
     }
@@ -62,13 +62,13 @@ var ExpandedVariablePickerView = class {
   onVisible() {
     this.loadTab(this._selectedTab.tabConfig);
   }
-  tabById(e) {
-    for (let t of this._tabButtons) if (t.tabConfig.tabId === e) return t;
+  tabById(tabId) {
+    for (let tabButton of this._tabButtons) if (tabButton.tabConfig.tabId === tabId) return tabButton;
     return null;
   }
-  selectTab(selectedTab, t = false) {
+  selectTab(selectedTab, reload = false) {
     if (this._selectedTab === selectedTab) {
-      if (t && this._selectedTab != null) {
+      if (reload && this._selectedTab != null) {
         this.loadTab(this._selectedTab.tabConfig);
       }
       return;
@@ -90,13 +90,13 @@ var ExpandedVariablePickerView = class {
       this._activeItemsView.dispose();
       this._activeItemsView = null;
     }
-    let t = tabButtonConfig.filteredVariables();
-    if (t.childrenCount === 0) {
+    let rootNode = tabButtonConfig.filteredVariables();
+    if (rootNode.childrenCount === 0) {
       this.emptyContainer.visible = true;
       this.contentBox.height = this.emptyContainer.height;
     } else {
       this.emptyContainer.visible = false;
-      this._activeItemsView = new VariableNodeListView(this._picker, t.children, this.contentBox.width, true);
+      this._activeItemsView = new VariableNodeListView(this._picker, rootNode.children, this.contentBox.width, true);
       this.contentBox.addChild(this._activeItemsView.window);
       this.contentBox.height = this._activeItemsView.window.height;
     }
@@ -104,7 +104,7 @@ var ExpandedVariablePickerView = class {
   dispose() {
     if (!this._disposed) {
       this.buttonList.removeListItems();
-      for (let e of this._tabButtons) e.dispose();
+      for (let tabButton of this._tabButtons) tabButton.dispose();
       if (this._activeItemsView != null) {
         this._activeItemsView.dispose();
         this._activeItemsView = null;

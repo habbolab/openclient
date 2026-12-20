@@ -6,8 +6,8 @@ var DeferredGameEventsEvent = class extends SnowWarGameEvent {
   static {
     __name(this, "DeferredGameEventsEvent");
   }
-  apply(t) {
-    for (let r of this._resolve?.() ?? []) r?.apply(t);
+  apply(synchronizedGameStage) {
+    for (let gameEvent of this._resolve?.() ?? []) gameEvent?.apply(synchronizedGameStage);
   }
   dispose() {
     super.dispose();

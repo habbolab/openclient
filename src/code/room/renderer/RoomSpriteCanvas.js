@@ -1,7 +1,7 @@
 var RoomSpriteCanvas = class RoomSpriteCanvas {
-  constructor(container, t, r, a, s) {
+  constructor(container, canvasId, width, height, scale) {
     this.container = container;
-    this._id = t;
+    this._id = canvasId;
     this.master = new FlashSprite();
     this.master.mouseEnabled = false;
     this.display = new FlashSprite();
@@ -21,14 +21,14 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
     this.display.mouseEnabled = true;
     this.display.doubleClickEnabled = true;
     this._canvasGeometry = new RoomGeometry(
-      s,
+      scale,
       new Vector3d(-135, 30, 0),
       new Vector3d(11, 11, 5),
       new Vector3d(-135, 0.5, 0),
     );
     this._bitmapDataCache = new BitmapDataCache(16, 32, 1);
     this._roomObjectCache = new RoomObjectCache(this.container?.roomObjectVariableAccurateZ ?? null);
-    this.initialize(r, a);
+    this.initialize(width, height);
   }
   static {
     __name(this, "RoomSpriteCanvas");
@@ -181,9 +181,9 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
   get displayScale() {
     return this._isFlipped ? -this._scale : this._scale;
   }
-  initialize(e, t) {
-    this._canvasWidth = Math.max(1, e);
-    this._canvasHeight = Math.max(1, t);
+  initialize(width, height) {
+    this._canvasWidth = Math.max(1, width);
+    this._canvasHeight = Math.max(1, height);
     this.ensureMaskSprite();
     this._zoomProxyDirty = true;
     this._canvasMaskSprite?.graphics.clear();
@@ -198,7 +198,7 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
     this._eventCache.clear();
     this._mouseActiveObjects.clear();
     this._bitmapSpriteKeys.clear();
-    for (let e of this._spritePool) this.cleanSprite(e, true);
+    for (let sprite of this._spritePool) this.cleanSprite(sprite, true);
     for (
       this._spritePool.length = 0,
         this._canvasHighlightFilter?.destroy(),
@@ -220,14 +220,14 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
     this._canvasMaskSprite?.getPixiContainer().destroy({ children: true, context: true });
     this._canvasMaskSprite = null;
   }
-  roomObjectRemoved(e) {
-    this._roomObjectCache.removeObjectCache(e);
-    this._mouseActiveObjects.delete(e);
-    if (e === this._highlightedObjectId) {
+  roomObjectRemoved(objectId) {
+    this._roomObjectCache.removeObjectCache(objectId);
+    this._mouseActiveObjects.delete(objectId);
+    if (objectId === this._highlightedObjectId) {
       this.setHighlightedObject(null, false);
     }
   }
-  render(roomSpriteCanvasRenderTimestamp, t = false) {
+  render(roomSpriteCanvasRenderTimestamp, forceRender = false) {
     if (
       this.container == null ||
       (roomSpriteCanvasRenderTimestamp === -1 &&
@@ -241,7 +241,7 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
       this._bitmapDataCache.compress();
     }
     if (this.updateZoomProxy()) {
-      t = true;
+      forceRender = true;
     }
     if (
       this.display.x !== this._screenOffsetX ||
@@ -251,40 +251,46 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
     ) {
       this.display.x = this._screenOffsetX;
       this.display.y = this._screenOffsetY;
-      t = true;
+      forceRender = true;
     }
-    let a = 0;
+    let activeCount = 0;
     let roomObjectCount = this.container.getRoomObjectCount();
     for (let i = 0; i < roomObjectCount; i++) {
       let roomObjectWithIndex = this.container.getRoomObjectWithIndex(i);
       if (roomObjectWithIndex == null) continue;
       let roomObjectIdWithIndex = this.container.getRoomObjectIdWithIndex(i);
       if (roomObjectIdWithIndex != null) {
-        a += this.renderObject(roomObjectWithIndex, roomObjectIdWithIndex, roomSpriteCanvasRenderTimestamp, t, a);
+        activeCount += this.renderObject(
+          roomObjectWithIndex,
+          roomObjectIdWithIndex,
+          roomSpriteCanvasRenderTimestamp,
+          forceRender,
+          activeCount,
+        );
       }
     }
     if (this._sortableSprites.length > 1) {
-      this._sortableSprites.sort((d, c) => d.z - c.z);
+      this._sortableSprites.sort((spriteA, spriteB) => spriteA.z - spriteB.z);
       this._sortableSprites.reverse();
     }
-    if (a < this._sortableSprites.length) {
-      this._sortableSprites.splice(a);
+    if (activeCount < this._sortableSprites.length) {
+      this._sortableSprites.splice(activeCount);
     }
-    let o = false;
-    for (let i = 0; i < a; i++) {
-      let c = this._sortableSprites[i];
-      this.updateSprite(i, c);
-      if (c.sprite != null && c.sprite.blendMode !== BlendMode.NORMAL) {
-        o = true;
+    let hasBlendedSprites = false;
+    for (let i = 0; i < activeCount; i++) {
+      let sortableSprite = this._sortableSprites[i];
+      this.updateSprite(i, sortableSprite);
+      if (sortableSprite.sprite != null && sortableSprite.sprite.blendMode !== BlendMode.NORMAL) {
+        hasBlendedSprites = true;
       }
     }
     this._previousHighlightedObjectId = this._highlightedObjectId;
-    this.cleanSprites(a);
-    if (o !== this._hasBlendedSprites) {
-      this._hasBlendedSprites = o;
+    this.cleanSprites(activeCount);
+    if (hasBlendedSprites !== this._hasBlendedSprites) {
+      this._hasBlendedSprites = hasBlendedSprites;
       this.updateZoomProxy();
     }
-    this.renderZoomProxy(t || a > 0);
+    this.renderZoomProxy(forceRender || activeCount > 0);
     this._lastRenderDuration = getTimer() - timer;
     this.calculateUpdateInterval(roomSpriteCanvasRenderTimestamp);
     this._roomSpriteCanvasRenderTimestamp = roomSpriteCanvasRenderTimestamp;
@@ -297,28 +303,28 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
   getPlaneSortableSprites() {
     return this._roomObjectCache.getPlaneSortableSprites();
   }
-  setScale(e, t = null, r = null, a = false) {
-    this.setTransform(Math.abs(e), this._isFlipped, t, r);
+  setScale(scale, pivot = null, destination = null, a = false) {
+    this.setTransform(Math.abs(scale), this._isFlipped, pivot, destination);
   }
-  setFlip(e, t = null, r = null) {
-    this.setTransform(this._scale, e, t, r);
+  setFlip(isFlipped, pivot = null, destination = null) {
+    this.setTransform(this._scale, isFlipped, pivot, destination);
   }
-  setTransform(scale, isFlipped, r, a) {
+  setTransform(scale, isFlipped, pivot, destination) {
     if (this.master == null || this.display == null) return;
-    let s = r ?? new FlashPoint(this._canvasWidth / 2, this._canvasHeight / 2);
-    let o = a ?? s;
+    let pivotPoint = pivot ?? new FlashPoint(this._canvasWidth / 2, this._canvasHeight / 2);
+    let destinationPoint = destination ?? pivotPoint;
     let flashPoint = new FlashPoint(
-      (s.x - this._screenOffsetX) / this.displayScale,
-      (s.y - this._screenOffsetY) / this.displayScale,
+      (pivotPoint.x - this._screenOffsetX) / this.displayScale,
+      (pivotPoint.y - this._screenOffsetY) / this.displayScale,
     );
     this._scale = scale;
     this._isFlipped = isFlipped;
-    this.screenOffsetX = o.x - flashPoint.x * this.displayScale;
-    this.screenOffsetY = o.y - flashPoint.y * this.displayScale;
+    this.screenOffsetX = destinationPoint.x - flashPoint.x * this.displayScale;
+    this.screenOffsetY = destinationPoint.y - flashPoint.y * this.displayScale;
     this._zoomProxyDirty = true;
   }
-  _re7e27d9e78529a(e = 0, t = false, r) {
-    if (t) return this._r43ec2d10d17a92(e, true, r);
+  _re7e27d9e78529a(fillColor = 0, fullCanvas = false, overrideResolver) {
+    if (fullCanvas) return this._r43ec2d10d17a92(fillColor, true, overrideResolver);
     let noSpriteVisibilityChecking = this._noSpriteVisibilityChecking;
     this._noSpriteVisibilityChecking = true;
     let scale = this._scale;
@@ -334,7 +340,7 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
         this.display.stage.quality = StageQuality.LOW;
       }
       this.render(-1, true);
-      return this._r43ec2d10d17a92(e, false, r);
+      return this._r43ec2d10d17a92(fillColor, false, overrideResolver);
     } finally {
       this._noSpriteVisibilityChecking = noSpriteVisibilityChecking;
       this.setScale(scale);
@@ -346,85 +352,87 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
       }
     }
   }
-  _r43ec2d10d17a92(e, t, r) {
+  _r43ec2d10d17a92(fillColor, fullCanvas, overrideResolver) {
     let map = new Map();
-    let s = [];
-    let o = [];
-    let d = [];
+    let hiddenSprites = [];
+    let boundsSprites = [];
+    let savedFilters = [];
     let map2 = new Map();
-    let f = null;
-    let l = false;
+    let brightnessFilter = null;
+    let hasDrawnSprite = false;
     try {
       for (let i = 0; i < this.activeSpriteCount; i++) {
         let sprite = this.getSprite(i);
         let sprite2 = this._sortableSprites[i]?.sprite;
         if (!sprite?.visible || sprite2 == null) continue;
-        let C = map.get(sprite.identifier);
-        if (r && !C) {
+        let override = map.get(sprite.identifier);
+        if (overrideResolver && !override) {
           let roomObject = this.container?.getRoomObject(sprite.identifier);
           if (roomObject != null) {
-            C = r(roomObject);
-            map.set(sprite.identifier, C);
+            override = overrideResolver(roomObject);
+            map.set(sprite.identifier, override);
           }
         }
         if (
-          C?.visibility === "hidden" ||
-          sprite2.instanceId === C?._r64e603212ac23f ||
+          override?.visibility === "hidden" ||
+          sprite2.instanceId === override?._r64e603212ac23f ||
           (sprite2.spriteType === RoomObjectSpriteType.ROOM_PLANE && sprite2.skipMouseHandling)
         ) {
-          s.push(sprite);
+          hiddenSprites.push(sprite);
           sprite.visible = false;
           continue;
         }
-        let W = C?.visibility !== "bounds" && sprite2.instanceId !== C?._r6eafea6894072f;
-        if (W) {
-          l = true;
+        let drawsSprite = override?.visibility !== "bounds" && sprite2.instanceId !== override?._r6eafea6894072f;
+        if (drawsSprite) {
+          hasDrawnSprite = true;
         } else {
-          o.push(sprite);
+          boundsSprites.push(sprite);
         }
         if (
-          C?.avatarImage &&
+          override?.avatarImage &&
           (sprite2.spriteType === RoomObjectSpriteType.AVATAR || sprite2.spriteType === RoomObjectSpriteType.AVATAR_OWN)
         ) {
           map2.set(sprite, sprite.nativeTexture);
-          sprite.nativeTexture = C.avatarImage.texture;
+          sprite.nativeTexture = override.avatarImage.texture;
         }
         let filters = sprite.filters;
-        let k = W && sprite.blendMode === BlendMode.ADD;
-        if (!k && filters.length === 0) continue;
-        let S = filters.filter(
-          (V) =>
-            V !== this._avatarHighlightFilter && V !== this._canvasHighlightFilter && !C?._r6e105883445000?.includes(V),
+        let isAdditive = drawsSprite && sprite.blendMode === BlendMode.ADD;
+        if (!isAdditive && filters.length === 0) continue;
+        let keptFilters = filters.filter(
+          (filter) =>
+            filter !== this._avatarHighlightFilter &&
+            filter !== this._canvasHighlightFilter &&
+            !override?._r6e105883445000?.includes(filter),
         );
-        if (k) {
-          f ??= createBrightnessToAlphaFilter();
-          S.push(f);
-        } else if (S.length === filters.length) continue;
-        d.push({ sprite, filters });
-        sprite.filters = S;
+        if (isAdditive) {
+          brightnessFilter ??= createBrightnessToAlphaFilter();
+          keptFilters.push(brightnessFilter);
+        } else if (keptFilters.length === filters.length) continue;
+        savedFilters.push({ sprite, filters });
+        sprite.filters = keptFilters;
       }
       let localBounds = this.scene.getPixiContainer().getLocalBounds();
-      let _ = t ? this._canvasWidth : Math.max(1, Math.ceil(localBounds.width));
-      let u = t ? this._canvasHeight : Math.max(1, Math.ceil(localBounds.height));
-      let p = t
+      let _ = fullCanvas ? this._canvasWidth : Math.max(1, Math.ceil(localBounds.width));
+      let u = fullCanvas ? this._canvasHeight : Math.max(1, Math.ceil(localBounds.height));
+      let drawMatrix = fullCanvas
         ? new FlashMatrix(this.displayScale, 0, 0, this.displayScale, this._screenOffsetX, this._screenOffsetY)
         : new FlashMatrix(1, 0, 0, 1, -localBounds.x, -localBounds.y);
-      for (let v of o) v.visible = false;
-      let bitmapData = new BitmapData(_, u, true, e);
+      for (let v of boundsSprites) v.visible = false;
+      let bitmapData = new BitmapData(_, u, true, fillColor);
       try {
-        if (l) {
-          bitmapData.draw(this.scene, p, null, null, null, t && this._zoomProxyActive);
+        if (hasDrawnSprite) {
+          bitmapData.draw(this.scene, drawMatrix, null, null, null, fullCanvas && this._zoomProxyActive);
         }
         return bitmapData;
       } catch (error) {
         throw (bitmapData.dispose(), error);
       }
     } finally {
-      for (let b of s) b.visible = true;
-      for (let b of o) b.visible = true;
+      for (let b of hiddenSprites) b.visible = true;
+      for (let b of boundsSprites) b.visible = true;
       for (let [b, _] of map2) b.nativeTexture = _;
-      for (let { sprite: b, filters: _ } of d) b.filters = _;
-      f?.destroy();
+      for (let { sprite: b, filters: _ } of savedFilters) b.filters = _;
+      brightnessFilter?.destroy();
     }
   }
   skipSpriteVisibilityChecking() {
@@ -434,38 +442,47 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
   resumeSpriteVisibilityChecking() {
     this._noSpriteVisibilityChecking = false;
   }
-  handleMouseEvent(e, t, r, a, s, o, d) {
-    e -= this._screenOffsetX;
-    t -= this._screenOffsetY;
-    this._mouseLocation.x = e / this.displayScale;
-    this._mouseLocation.y = t / this.displayScale;
-    if (this._mouseCheckCount > 0 && r === FlashMouseEvent.MOUSE_MOVE) return this._mouseSpriteWasHit;
+  handleMouseEvent(mouseX, mouseY, eventType, altKey, ctrlKey, shiftKey, buttonDown) {
+    mouseX -= this._screenOffsetX;
+    mouseY -= this._screenOffsetY;
+    this._mouseLocation.x = mouseX / this.displayScale;
+    this._mouseLocation.y = mouseY / this.displayScale;
+    if (this._mouseCheckCount > 0 && eventType === FlashMouseEvent.MOUSE_MOVE) return this._mouseSpriteWasHit;
     this._eventId++;
-    let c = false;
-    if (r === FlashMouseEvent.CLICK || r === FlashMouseEvent.DOUBLE_CLICK) {
-      c = this.checkMouseClickHits(
-        e / this.displayScale,
-        t / this.displayScale,
-        r === FlashMouseEvent.DOUBLE_CLICK,
-        a,
-        s,
-        o,
-        d,
+    let clickHit = false;
+    if (eventType === FlashMouseEvent.CLICK || eventType === FlashMouseEvent.DOUBLE_CLICK) {
+      clickHit = this.checkMouseClickHits(
+        mouseX / this.displayScale,
+        mouseY / this.displayScale,
+        eventType === FlashMouseEvent.DOUBLE_CLICK,
+        altKey,
+        ctrlKey,
+        shiftKey,
+        buttonDown,
       );
     }
-    this._mouseSpriteWasHit = this.checkMouseHits(e / this.displayScale, t / this.displayScale, r, a, s, o, d) || c;
+    this._mouseSpriteWasHit =
+      this.checkMouseHits(
+        mouseX / this.displayScale,
+        mouseY / this.displayScale,
+        eventType,
+        altKey,
+        ctrlKey,
+        shiftKey,
+        buttonDown,
+      ) || clickHit;
     this._mouseCheckCount++;
     return this._mouseSpriteWasHit;
   }
-  getRoomObjectsAtPoint(e, t, r) {
-    let a = (e - this._screenOffsetX) / this.displayScale;
-    let s = (t - this._screenOffsetY) / this.displayScale;
+  getRoomObjectsAtPoint(canvasX, canvasY, tolerance) {
+    let localX = (canvasX - this._screenOffsetX) / this.displayScale;
+    let localY = (canvasY - this._screenOffsetY) / this.displayScale;
     let map = new Map();
     for (let i = this.activeSpriteCount - 1; i >= 0; i--) {
       let sprite = this.getSprite(i);
       if (sprite == null || sprite.skipMouseHandling) continue;
       let objectId = this.getObjectId(sprite);
-      if (!map.has(objectId) && sprite.hitTestWithTolerance(a - sprite.x, s - sprite.y, r)) {
+      if (!map.has(objectId) && sprite.hitTestWithTolerance(localX - sprite.x, localY - sprite.y, tolerance)) {
         let roomObject = this.container?.getRoomObject(objectId);
         if (roomObject != null) {
           map.set(objectId, roomObject);
@@ -474,8 +491,9 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
     }
     return [...map.values()];
   }
-  setHighlightedObject(e, highlightAvatarOnly) {
-    this._highlightedObjectId = e == null ? null : (this.container?.getRoomObjectIdentifier(e) ?? null);
+  setHighlightedObject(roomObject, highlightAvatarOnly) {
+    this._highlightedObjectId =
+      roomObject == null ? null : (this.container?.getRoomObjectIdentifier(roomObject) ?? null);
     this._highlightAvatarOnly = highlightAvatarOnly;
   }
   setRoomColor(spriteRoomColor) {
@@ -490,9 +508,9 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
       this._zoomProxyDirty = true;
     }
   }
-  applyRoomColor(e) {
-    let t = e.blendMode === BlendMode.ADD || e.blendMode === BlendMode.SCREEN;
-    e.roomColor = t ? 16777215 : this._spriteRoomColor;
+  applyRoomColor(sprite) {
+    let ignoresRoomColor = sprite.blendMode === BlendMode.ADD || sprite.blendMode === BlendMode.SCREEN;
+    sprite.roomColor = ignoresRoomColor ? 16777215 : this._spriteRoomColor;
   }
   update() {
     this._mouseCheckCount = 0;
@@ -500,26 +518,39 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
   getId() {
     return this._id;
   }
-  createMouseEvent(e, t, r, a, s, o, d, c, f, l) {
-    let b = e - this._canvasWidth / 2;
-    let _ = t - this._canvasHeight / 2;
-    let u = `canvas_${this._id}`;
-    return new RoomSpriteMouseEvent(s, `${u}_${this._eventId}`, u, o, b, _, r, a, c, d, f, l);
+  createMouseEvent(mouseX, mouseY, localX, localY, eventType, spriteTag, altKey, ctrlKey, shiftKey, buttonDown) {
+    let screenX = mouseX - this._canvasWidth / 2;
+    let screenY = mouseY - this._canvasHeight / 2;
+    let canvasName = `canvas_${this._id}`;
+    return new RoomSpriteMouseEvent(
+      eventType,
+      `${canvasName}_${this._eventId}`,
+      canvasName,
+      spriteTag,
+      screenX,
+      screenY,
+      localX,
+      localY,
+      ctrlKey,
+      altKey,
+      shiftKey,
+      buttonDown,
+    );
   }
-  bufferMouseEvent(roomSpriteMouseEvent, t) {
-    this._eventCache.delete(t);
-    this._eventCache.set(t, roomSpriteMouseEvent);
+  bufferMouseEvent(roomSpriteMouseEvent, objectId) {
+    this._eventCache.delete(objectId);
+    this._eventCache.set(objectId, roomSpriteMouseEvent);
   }
   processMouseEvents() {
     if (this.container != null) {
-      for (let [e, t] of this._eventCache.entries()) {
-        let roomObject = this.container.getRoomObject(e);
+      for (let [objectId, mouseEvent] of this._eventCache.entries()) {
+        let roomObject = this.container.getRoomObject(objectId);
         if (roomObject == null) continue;
         if (this._mouseListener != null) {
-          this._mouseListener.processRoomCanvasMouseEvent(t, roomObject, this._canvasGeometry);
+          this._mouseListener.processRoomCanvasMouseEvent(mouseEvent, roomObject, this._canvasGeometry);
           continue;
         }
-        roomObject.getMouseHandler()?.mouseEvent(t, this._canvasGeometry);
+        roomObject.getMouseHandler()?.mouseEvent(mouseEvent, this._canvasGeometry);
       }
       this._eventCache.clear();
     }
@@ -538,76 +569,78 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
     }
   }
   updateZoomProxy() {
-    let e = this.shouldUseZoomProxy();
-    let t = false;
-    if (this._zoomProxyActive !== e) {
-      this._zoomProxyActive = e;
+    let useZoomProxy = this.shouldUseZoomProxy();
+    let changed = false;
+    if (this._zoomProxyActive !== useZoomProxy) {
+      this._zoomProxyActive = useZoomProxy;
       this._zoomProxyDirty = true;
-      t = true;
+      changed = true;
     }
     if (this.display.scaleX !== this.displayScale || this.display.scaleY !== this.displayScale) {
       this.display.scaleX = this.displayScale;
       this.display.scaleY = this.displayScale;
-      t = true;
+      changed = true;
     }
     if (this.scene.scaleX !== 1 || this.scene.scaleY !== 1) {
       this.scene.scaleX = 1;
       this.scene.scaleY = 1;
-      t = true;
+      changed = true;
     }
-    if (this.scene.visible === e) {
-      this.scene.visible = !e;
-      t = true;
+    if (this.scene.visible === useZoomProxy) {
+      this.scene.visible = !useZoomProxy;
+      changed = true;
     }
-    if (this._zoomProxy.visible !== e) {
-      this._zoomProxy.visible = e;
-      t = true;
+    if (this._zoomProxy.visible !== useZoomProxy) {
+      this._zoomProxy.visible = useZoomProxy;
+      changed = true;
     }
     if (this._zoomProxy.scaleX !== 1 || this._zoomProxy.scaleY !== 1) {
       this._zoomProxy.scaleX = 1;
       this._zoomProxy.scaleY = 1;
-      t = true;
+      changed = true;
     }
-    if (e) {
-      let r =
+    if (useZoomProxy) {
+      let proxyX =
         Math.floor(
           Math.min(
             -this._screenOffsetX / this.displayScale,
             (this._canvasWidth - this._screenOffsetX) / this.displayScale,
           ),
         ) - 1;
-      let a =
+      let proxyY =
         Math.floor(
           Math.min(
             -this._screenOffsetY / this.displayScale,
             (this._canvasHeight - this._screenOffsetY) / this.displayScale,
           ),
         ) - 1;
-      if (this._zoomProxy.x !== r || this._zoomProxy.y !== a) {
-        this._zoomProxy.x = r;
-        this._zoomProxy.y = a;
+      if (this._zoomProxy.x !== proxyX || this._zoomProxy.y !== proxyY) {
+        this._zoomProxy.x = proxyX;
+        this._zoomProxy.y = proxyY;
         this._zoomProxyDirty = true;
-        t = true;
+        changed = true;
       }
       if (this.ensureZoomProxyTexture()) {
-        t = true;
+        changed = true;
       }
     } else if (this._zoomProxyTexture != null) {
       this.disposeZoomProxyTexture();
-      t = true;
+      changed = true;
     }
-    return t;
+    return changed;
   }
   shouldUseZoomProxy() {
     return !this._hasBlendedSprites && this._scale > 0 && this._scale < 1 && getApplicationRenderer() != null;
   }
   ensureZoomProxyTexture() {
-    let e = Math.ceil(this._canvasWidth / this._scale) + 3;
-    let t = Math.ceil(this._canvasHeight / this._scale) + 3;
-    return this._zoomProxyTexture != null && this._zoomProxyTexture.width === e && this._zoomProxyTexture.height === t
+    let textureWidth = Math.ceil(this._canvasWidth / this._scale) + 3;
+    let textureHeight = Math.ceil(this._canvasHeight / this._scale) + 3;
+    return this._zoomProxyTexture != null &&
+      this._zoomProxyTexture.width === textureWidth &&
+      this._zoomProxyTexture.height === textureHeight
       ? false
       : (this.disposeZoomProxyTexture(),
-        (this._zoomProxyTexture = createRenderTexture(e, t)),
+        (this._zoomProxyTexture = createRenderTexture(textureWidth, textureHeight)),
         setDisplayObjectTexture(this._zoomProxy, this._zoomProxyTexture),
         setTextureScaleMode(this._zoomProxyTexture, "linear"),
         (this._zoomProxyDirty = true),
@@ -618,8 +651,8 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
     destroyTexture(this._zoomProxyTexture);
     this._zoomProxyTexture = null;
   }
-  renderZoomProxy(e) {
-    if (!this._zoomProxyActive || this._zoomProxyTexture == null || (!this._zoomProxyDirty && !e)) return;
+  renderZoomProxy(contentChanged) {
+    if (!this._zoomProxyActive || this._zoomProxyTexture == null || (!this._zoomProxyDirty && !contentChanged)) return;
     let visible = this.scene.visible;
     try {
       this.scene.visible = true;
@@ -631,113 +664,125 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
       this.scene.visible = visible;
     }
   }
-  getRoomObjectCacheItem(e) {
-    return this._roomObjectCache.getObjectCache(e);
+  getRoomObjectCacheItem(objectId) {
+    return this._roomObjectCache.getObjectCache(objectId);
   }
-  renderObject(roomObject, t, r, a, s) {
+  renderObject(roomObject, objectId, time, forceUpdate, spriteOffset) {
     let visualization = roomObject.getVisualization();
     if (visualization == null) {
-      this._roomObjectCache.removeObjectCache(t);
+      this._roomObjectCache.removeObjectCache(objectId);
       return 0;
     }
-    let roomObjectCacheItem = this.getRoomObjectCacheItem(t);
+    let roomObjectCacheItem = this.getRoomObjectCacheItem(objectId);
     roomObjectCacheItem.objectId = roomObject.getId();
     let location = roomObjectCacheItem.location;
     let sprites = roomObjectCacheItem.sprites;
     let screenLocation = location.getScreenLocation(roomObject, this._canvasGeometry);
     if (screenLocation == null) {
-      this._roomObjectCache.removeObjectCache(t);
+      this._roomObjectCache.removeObjectCache(objectId);
       return 0;
     }
-    visualization.update(this._canvasGeometry, r, !sprites.isEmpty || a, this._skipObjectUpdate && this._runningSlow);
+    visualization.update(
+      this._canvasGeometry,
+      time,
+      !sprites.isEmpty || forceUpdate,
+      this._skipObjectUpdate && this._runningSlow,
+    );
     if (location.locationChanged) {
-      a = true;
+      forceUpdate = true;
     }
-    if (!sprites.needsUpdate(visualization.instanceId, visualization.updateId) && !a) return sprites.spriteCount;
+    if (!sprites.needsUpdate(visualization.instanceId, visualization.updateId) && !forceUpdate)
+      return sprites.spriteCount;
     let spriteCount = visualization.spriteCount;
-    let _ = hasAdditionalSprites(visualization) ? visualization : null;
-    let u = spriteCount + (_?.additionalSpriteCount ?? 0);
-    let p = screenLocation.x;
-    let m = screenLocation.y;
-    let v = screenLocation.z;
-    v += Math.abs(p) * 12e-8;
-    let w = p + Math.trunc(this._canvasWidth / 2);
-    let I = m + Math.trunc(this._canvasHeight / 2);
-    let C = 0;
-    for (let i = 0; i < u; i++) {
-      let T = i < spriteCount ? visualization.getSprite(i) : _.getAdditionalSprite(i - spriteCount);
-      let asset = T?.asset ?? null;
-      let nativeTexture = T?.nativeTexture ?? null;
-      if (T == null || !T.visible || (asset == null && nativeTexture == null)) continue;
-      this.trackBitmapSprite(roomObject, t, T);
-      let width = T.width;
-      let height = T.height;
+    let additionalSprites = hasAdditionalSprites(visualization) ? visualization : null;
+    let totalSpriteCount = spriteCount + (additionalSprites?.additionalSpriteCount ?? 0);
+    let screenX = screenLocation.x;
+    let screenY = screenLocation.y;
+    let screenZ = screenLocation.z;
+    screenZ += Math.abs(screenX) * 12e-8;
+    let originX = screenX + Math.trunc(this._canvasWidth / 2);
+    let originY = screenY + Math.trunc(this._canvasHeight / 2);
+    let sortableCount = 0;
+    for (let i = 0; i < totalSpriteCount; i++) {
+      let roomObjectSprite =
+        i < spriteCount ? visualization.getSprite(i) : additionalSprites.getAdditionalSprite(i - spriteCount);
+      let asset = roomObjectSprite?.asset ?? null;
+      let nativeTexture = roomObjectSprite?.nativeTexture ?? null;
+      if (roomObjectSprite == null || !roomObjectSprite.visible || (asset == null && nativeTexture == null)) continue;
+      this.trackBitmapSprite(roomObject, objectId, roomObjectSprite);
+      let width = roomObjectSprite.width;
+      let height = roomObjectSprite.height;
       if (width <= 0 || height <= 0) continue;
-      let X = this.snapSpriteCoordinate(
-        w + T.offsetX + (nativeTexture != null && T.flipH ? width : 0),
+      let spriteX = this.snapSpriteCoordinate(
+        originX + roomObjectSprite.offsetX + (nativeTexture != null && roomObjectSprite.flipH ? width : 0),
         this._screenOffsetX,
       );
-      let Y = this.snapSpriteCoordinate(
-        I + T.offsetY + (nativeTexture != null && T.flipV ? height : 0),
+      let spriteY = this.snapSpriteCoordinate(
+        originY + roomObjectSprite.offsetY + (nativeTexture != null && roomObjectSprite.flipV ? height : 0),
         this._screenOffsetY,
       );
-      let te = X + this._screenOffsetX;
-      let J = Y + this._screenOffsetY;
-      let ce = nativeTexture != null && T.flipH ? te - width : te;
-      let Ue = nativeTexture != null && T.flipV ? J - height : J;
-      if (!this._noSpriteVisibilityChecking && !this.rectangleVisible(ce, Ue, width, height)) continue;
-      let me = sprites.getSprite(C);
-      if (me == null) {
-        me = new SortableSprite();
-        sprites.addSprite(me);
-        this._sortableSprites.push(me);
-        me.name = t;
+      let displayX = spriteX + this._screenOffsetX;
+      let displayY = spriteY + this._screenOffsetY;
+      let boundsX = nativeTexture != null && roomObjectSprite.flipH ? displayX - width : displayX;
+      let boundsY = nativeTexture != null && roomObjectSprite.flipV ? displayY - height : displayY;
+      if (!this._noSpriteVisibilityChecking && !this.rectangleVisible(boundsX, boundsY, width, height)) continue;
+      let sortableSprite = sprites.getSprite(sortableCount);
+      if (sortableSprite == null) {
+        sortableSprite = new SortableSprite();
+        sprites.addSprite(sortableSprite);
+        this._sortableSprites.push(sortableSprite);
+        sortableSprite.name = objectId;
       }
-      if (T.spriteType === RoomObjectSpriteType.AVATAR || T.spriteType === RoomObjectSpriteType.AVATAR_OWN) {
-        T.libraryAssetName = roomObject.getAvatarLibraryAssetName();
+      if (
+        roomObjectSprite.spriteType === RoomObjectSpriteType.AVATAR ||
+        roomObjectSprite.spriteType === RoomObjectSpriteType.AVATAR_OWN
+      ) {
+        roomObjectSprite.libraryAssetName = roomObject.getAvatarLibraryAssetName();
       }
-      me.x = X;
-      me.y = Y;
-      me.z = v + T.relativeDepth + 37e-12 * s;
-      me.sprite = T;
-      me.additional = i >= spriteCount;
-      C++;
-      s++;
+      sortableSprite.x = spriteX;
+      sortableSprite.y = spriteY;
+      sortableSprite.z = screenZ + roomObjectSprite.relativeDepth + 37e-12 * spriteOffset;
+      sortableSprite.sprite = roomObjectSprite;
+      sortableSprite.additional = i >= spriteCount;
+      sortableCount++;
+      spriteOffset++;
     }
-    sprites.setSpriteCount(C);
-    return C;
+    sprites.setSpriteCount(sortableCount);
+    return sortableCount;
   }
-  snapSpriteCoordinate(e, t) {
-    return this._scale === 0.5 ? e : (Math.round(t + e * this.displayScale) - t) / this.displayScale;
+  snapSpriteCoordinate(coordinate, screenOffset) {
+    return this._scale === 0.5
+      ? coordinate
+      : (Math.round(screenOffset + coordinate * this.displayScale) - screenOffset) / this.displayScale;
   }
-  rectangleVisible(e, t, r, a) {
+  rectangleVisible(x, y, width, height) {
     if (this.displayScale !== 1) {
-      e = (e - this._screenOffsetX) * this.displayScale + this._screenOffsetX;
-      t = (t - this._screenOffsetY) * this.displayScale + this._screenOffsetY;
-      r *= this.displayScale;
-      a *= this.displayScale;
-      if (r < 0) {
-        e += r;
-        r = -r;
+      x = (x - this._screenOffsetX) * this.displayScale + this._screenOffsetX;
+      y = (y - this._screenOffsetY) * this.displayScale + this._screenOffsetY;
+      width *= this.displayScale;
+      height *= this.displayScale;
+      if (width < 0) {
+        x += width;
+        width = -width;
       }
-      if (a < 0) {
-        t += a;
-        a = -a;
+      if (height < 0) {
+        y += height;
+        height = -height;
       }
     }
-    return e < this._canvasWidth && e + r >= 0 && t < this._canvasHeight && t + a >= 0;
+    return x < this._canvasWidth && x + width >= 0 && y < this._canvasHeight && y + height >= 0;
   }
-  calculateUpdateInterval(e) {
+  calculateUpdateInterval(timestamp) {
     if (this._roomSpriteCanvasRenderTimestamp <= 0) return;
-    let t = e - this._roomSpriteCanvasRenderTimestamp;
+    let interval = timestamp - this._roomSpriteCanvasRenderTimestamp;
     if (
-      !(t <= 0) &&
-      (t > RoomSpriteCanvas.SLOW_FRAME_UPDATE_INTERVAL * 3 && (this._haltedInterval = t),
-      !(t > RoomSpriteCanvas.MAXIMUM_VALID_FRAME_UPDATE_INTERVAL) &&
+      !(interval <= 0) &&
+      (interval > RoomSpriteCanvas.SLOW_FRAME_UPDATE_INTERVAL * 3 && (this._haltedInterval = interval),
+      !(interval > RoomSpriteCanvas.MAXIMUM_VALID_FRAME_UPDATE_INTERVAL) &&
         (this._renderedFrameCount++,
         !(this._renderedFrameCount <= RoomSpriteCanvas.SKIP_FRAME_COUNT_FOR_UPDATE_INTERVAL) &&
           (this._updateIntervalSampleCount++,
-          (this._updateIntervalSum += t),
+          (this._updateIntervalSum += interval),
           (this._renderDurationSum += this._lastRenderDuration),
           !(this._updateIntervalSampleCount < RoomSpriteCanvas.UPDATE_INTERVAL_AVERAGE_PERIOD))))
     ) {
@@ -754,30 +799,30 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
         }
       }
       if (this._fpsCounterEnabled) {
-        let r = (1e3 / this._averageUpdateInterval).toFixed(1);
-        let a = this._averageRenderDuration < 1 ? "<1.0" : this._averageRenderDuration.toFixed(1);
-        let s =
+        let updateFps = (1e3 / this._averageUpdateInterval).toFixed(1);
+        let renderDuration = this._averageRenderDuration < 1 ? "<1.0" : this._averageRenderDuration.toFixed(1);
+        let fpsText =
           this._pingMs >= 0
             ? `ping: ${this._pingMs}ms
 `
             : "";
         let host = RendererSettings.host;
-        s += `render fps: ${host == null ? "unavailable" : host.renderFps.toFixed(1)}`;
-        s += `
-room update fps: ${r}
-room update time: ${a}ms`;
-        s += `
+        fpsText += `render fps: ${host == null ? "unavailable" : host.renderFps.toFixed(1)}`;
+        fpsText += `
+room update fps: ${updateFps}
+room update time: ${renderDuration}ms`;
+        fpsText += `
 graphics: ${host == null ? "unavailable" : rendererBackendLabels[host.backend]}`;
         let rendererName = host?.rendererName;
         if (rendererName != null) {
-          s += `
+          fpsText += `
 renderer: ${rendererName.length > 56 ? `${rendererName.slice(0, 53)}...` : rendererName}`;
         }
         if (this._haltedInterval > 0) {
-          s += `
+          fpsText += `
 halted ${this._haltedInterval}ms`;
         }
-        this.ensureFpsCounterField().text = s;
+        this.ensureFpsCounterField().text = fpsText;
       }
       this._haltedInterval = 0;
     }
@@ -817,9 +862,9 @@ halted ${this._haltedInterval}ms`;
       this._fpsCounterField.y = Math.max(0, this._canvasHeight - (this._fpsCounterField.height + 60));
     }
   }
-  _r56e8971cbbb22f(e, t) {
-    if (e instanceof BitmapData) {
-      e.fillRect(e.rect, 4278190080);
+  _r56e8971cbbb22f(target, lightLevels) {
+    if (target instanceof BitmapData) {
+      target.fillRect(target.rect, 4278190080);
     }
     let colorTransform = new ColorTransform(0, 0, 0);
     let flashMatrix = new FlashMatrix();
@@ -828,26 +873,26 @@ halted ${this._haltedInterval}ms`;
       let sprite = this.getSprite(i);
       if (!sprite?.visible || sprite.alpha === 0 || sprite.blendMode === BlendMode.ADD) continue;
       let roomObject = this.container?.getRoomObject(sprite.identifier);
-      let f = roomObject == null ? 0 : (t.get(roomObject) ?? 0);
+      let lightLevel = roomObject == null ? 0 : (lightLevels.get(roomObject) ?? 0);
       flashMatrix.a = sprite.scaleX * display.scaleX;
       flashMatrix.d = sprite.scaleY * display.scaleY;
       flashMatrix.tx = display.x + sprite.x * display.scaleX;
       flashMatrix.ty = display.y + sprite.y * display.scaleY;
       let nativeTexture = sprite.nativeTexture;
-      let b = Math.round(f * 255);
-      if (e instanceof LightMaskRenderer) {
-        let u = nativeTexture ?? sprite.bitmapData?.texture;
-        if (u != null) {
-          e.add(u, b, sprite.alpha, flashMatrix);
+      let lightOffset = Math.round(lightLevel * 255);
+      if (target instanceof LightMaskRenderer) {
+        let texture = nativeTexture ?? sprite.bitmapData?.texture;
+        if (texture != null) {
+          target.add(texture, lightOffset, sprite.alpha, flashMatrix);
         }
         continue;
       }
-      colorTransform.redOffset = colorTransform.greenOffset = colorTransform.blueOffset = b;
+      colorTransform.redOffset = colorTransform.greenOffset = colorTransform.blueOffset = lightOffset;
       colorTransform.alphaMultiplier = sprite.alpha;
       let bitmapData = sprite.bitmapData ?? (nativeTexture == null ? null : BitmapData.fromTexture(nativeTexture));
       if (bitmapData != null)
         try {
-          e.draw(bitmapData, flashMatrix, colorTransform);
+          target.draw(bitmapData, flashMatrix, colorTransform);
         } finally {
           if (bitmapData !== sprite.bitmapData) {
             bitmapData.dispose();
@@ -855,74 +900,76 @@ halted ${this._haltedInterval}ms`;
         }
     }
   }
-  getSprite(e) {
-    return e < 0 || e >= this._spriteCount || e >= this.scene.numChildren ? null : this.scene.getChildAt(e);
+  getSprite(index) {
+    return index < 0 || index >= this._spriteCount || index >= this.scene.numChildren
+      ? null
+      : this.scene.getChildAt(index);
   }
-  createSprite(sortableSprite, t = -1) {
+  createSprite(sortableSprite, index = -1) {
     let sprite = sortableSprite.sprite;
     if (sprite == null) return;
-    let a = this._spritePool.pop() ?? null;
-    if (a == null) {
-      a = new ExtendedSprite();
+    let extendedSprite = this._spritePool.pop() ?? null;
+    if (extendedSprite == null) {
+      extendedSprite = new ExtendedSprite();
     }
-    a.x = sortableSprite.x;
-    a.y = sortableSprite.y;
-    a.offsetRefX = sprite.offsetX;
-    a.offsetRefY = sprite.offsetY;
-    a.identifier = sortableSprite.name;
-    a.alpha = sprite.alpha / 255;
-    a.tag = sprite.tag;
-    a.blendMode = sprite.blendMode;
-    this.applyRoomColor(a);
-    this.updateSpriteFilters(a, sortableSprite, sprite);
-    a.varyingDepth = sprite.varyingDepth;
-    a.clickHandling = sprite.clickHandling;
-    a.skipMouseHandling = sprite.skipMouseHandling;
-    a.smoothing = false;
-    a._pixelSnapping = "always";
-    a.visible = true;
-    this.updateSpriteBitmap(a, sprite);
-    this.updateEnterRoomEffect(a, sprite, RoomEnterEffect.isVisualizationOn());
-    a.alphaTolerance = sprite.alphaTolerance;
-    if (t < 0 || t >= this._spriteCount) {
-      this.scene.addChild(a);
+    extendedSprite.x = sortableSprite.x;
+    extendedSprite.y = sortableSprite.y;
+    extendedSprite.offsetRefX = sprite.offsetX;
+    extendedSprite.offsetRefY = sprite.offsetY;
+    extendedSprite.identifier = sortableSprite.name;
+    extendedSprite.alpha = sprite.alpha / 255;
+    extendedSprite.tag = sprite.tag;
+    extendedSprite.blendMode = sprite.blendMode;
+    this.applyRoomColor(extendedSprite);
+    this.updateSpriteFilters(extendedSprite, sortableSprite, sprite);
+    extendedSprite.varyingDepth = sprite.varyingDepth;
+    extendedSprite.clickHandling = sprite.clickHandling;
+    extendedSprite.skipMouseHandling = sprite.skipMouseHandling;
+    extendedSprite.smoothing = false;
+    extendedSprite._pixelSnapping = "always";
+    extendedSprite.visible = true;
+    this.updateSpriteBitmap(extendedSprite, sprite);
+    this.updateEnterRoomEffect(extendedSprite, sprite, RoomEnterEffect.isVisualizationOn());
+    extendedSprite.alphaTolerance = sprite.alphaTolerance;
+    if (index < 0 || index >= this._spriteCount) {
+      this.scene.addChild(extendedSprite);
       this._spriteCount++;
     } else {
-      this.scene.addChildAt(a, t);
+      this.scene.addChildAt(extendedSprite, index);
     }
     this.activeSpriteCount++;
     this._zoomProxyDirty = true;
   }
-  updateSprite(e, sortableSprite) {
-    if (e >= this._spriteCount) {
+  updateSprite(index, sortableSprite) {
+    if (index >= this._spriteCount) {
       this.createSprite(sortableSprite);
       return true;
     }
     let sprite = sortableSprite.sprite;
     if (sprite == null) return false;
-    let sprite2 = this.getSprite(e);
+    let sprite2 = this.getSprite(index);
     if (sprite2 == null) return false;
     let nativeTexture = sprite2.nativeTexture;
     let nativeTexture2 = sprite.nativeTexture;
-    let d = nativeTexture != null && nativeTexture.source == null;
-    let c = nativeTexture2 != null && nativeTexture2.source == null;
-    if (d && !c) {
-      this.scene.removeChildAt(e);
+    let hasEmptyTexture = nativeTexture != null && nativeTexture.source == null;
+    let nextHasEmptyTexture = nativeTexture2 != null && nativeTexture2.source == null;
+    if (hasEmptyTexture && !nextHasEmptyTexture) {
+      this.scene.removeChildAt(index);
       this.cleanSprite(sprite2, true);
-      this.createSprite(sortableSprite, e);
+      this.createSprite(sortableSprite, index);
       return true;
     }
     if (sprite2.varyingDepth !== sprite.varyingDepth)
       return sprite2.varyingDepth && !sprite.varyingDepth
-        ? (this.scene.removeChildAt(e),
+        ? (this.scene.removeChildAt(index),
           this._spritePool.push(sprite2),
           (this._zoomProxyDirty = true),
-          this.updateSprite(e, sortableSprite))
-        : (this.createSprite(sortableSprite, e), true);
-    let f = RoomEnterEffect.isVisualizationOn();
-    let l = false;
-    let b = d || sprite2.needsUpdate(sprite.instanceId, sprite.updateId) || f;
-    if (b) {
+          this.updateSprite(index, sortableSprite))
+        : (this.createSprite(sortableSprite, index), true);
+    let enterEffectOn = RoomEnterEffect.isVisualizationOn();
+    let spriteChanged = false;
+    let contentChanged = hasEmptyTexture || sprite2.needsUpdate(sprite.instanceId, sprite.updateId) || enterEffectOn;
+    if (contentChanged) {
       sprite2.alphaTolerance = sprite.alphaTolerance;
       sprite2.alpha = sprite.alpha / 255;
       sprite2.tag = sprite.tag;
@@ -933,40 +980,47 @@ halted ${this._haltedInterval}ms`;
       sprite2.clickHandling = sprite.clickHandling;
       sprite2.skipMouseHandling = sprite.skipMouseHandling;
       this.updateSpriteBitmap(sprite2, sprite);
-      this.updateEnterRoomEffect(sprite2, sprite, f);
-      l = true;
+      this.updateEnterRoomEffect(sprite2, sprite, enterEffectOn);
+      spriteChanged = true;
     }
-    let _ =
+    let highlightChanged =
       this._highlightedObjectId !== this._previousHighlightedObjectId &&
       (sprite2.identifier === this._highlightedObjectId || sprite2.identifier === this._previousHighlightedObjectId);
-    if (b || _) {
+    if (contentChanged || highlightChanged) {
       this.updateSpriteFilters(sprite2, sortableSprite, sprite);
-      l = true;
+      spriteChanged = true;
     }
     if (sprite2.visible !== sprite.visible) {
-      l = true;
+      spriteChanged = true;
     }
     if (sprite2.x !== sortableSprite.x || sprite2.y !== sortableSprite.y) {
-      l = true;
+      spriteChanged = true;
     }
     if (sprite2.offsetRefX !== sprite.offsetX || sprite2.offsetRefY !== sprite.offsetY) {
-      l = true;
+      spriteChanged = true;
     }
     sprite2.visible = sprite.visible;
     sprite2.x = sortableSprite.x;
     sprite2.y = sortableSprite.y;
     sprite2.offsetRefX = sprite.offsetX;
     sprite2.offsetRefY = sprite.offsetY;
-    if (l) {
+    if (spriteChanged) {
       this._zoomProxyDirty = true;
     }
     return true;
   }
-  updateSpriteFilters(e, t, r) {
-    let a = null;
-    if (this._highlightedObjectId === t.name && !t.additional && r.blendMode === BlendMode.NORMAL) {
+  updateSpriteFilters(extendedSprite, sortableSprite, roomObjectSprite) {
+    let highlightFilter = null;
+    if (
+      this._highlightedObjectId === sortableSprite.name &&
+      !sortableSprite.additional &&
+      roomObjectSprite.blendMode === BlendMode.NORMAL
+    ) {
       if (this._highlightAvatarOnly) {
-        if (r.spriteType === RoomObjectSpriteType.AVATAR || r.spriteType === RoomObjectSpriteType.AVATAR_OWN) {
+        if (
+          roomObjectSprite.spriteType === RoomObjectSpriteType.AVATAR ||
+          roomObjectSprite.spriteType === RoomObjectSpriteType.AVATAR_OWN
+        ) {
           this._avatarHighlightFilter ??= createColorMatrixRenderFilter([
             ...RoomSpriteCanvas.HIGHLIGHT_COLOR_MATRIX,
             0,
@@ -975,7 +1029,7 @@ halted ${this._haltedInterval}ms`;
             0.8,
             0,
           ]);
-          a = this._avatarHighlightFilter;
+          highlightFilter = this._avatarHighlightFilter;
         }
       } else {
         this._canvasHighlightFilter ??= createColorMatrixRenderFilter([
@@ -986,14 +1040,14 @@ halted ${this._haltedInterval}ms`;
           1,
           0,
         ]);
-        a = this._canvasHighlightFilter;
+        highlightFilter = this._canvasHighlightFilter;
       }
     }
-    let filters = r.filters ?? [];
-    e.filters = a == null ? filters : [...filters, a];
+    let filters = roomObjectSprite.filters ?? [];
+    extendedSprite.filters = highlightFilter == null ? filters : [...filters, highlightFilter];
   }
-  updateEnterRoomEffect(extendedSprite, roomObjectSprite, r) {
-    if (!(!r || (extendedSprite.bitmapData == null && extendedSprite.nativeTexture == null)))
+  updateEnterRoomEffect(extendedSprite, roomObjectSprite, visualizationOn) {
+    if (!(!visualizationOn || (extendedSprite.bitmapData == null && extendedSprite.nativeTexture == null)))
       switch (roomObjectSprite.spriteType) {
         case RoomObjectSpriteType.AVATAR_OWN:
           break;
@@ -1008,7 +1062,7 @@ halted ${this._haltedInterval}ms`;
           break;
       }
   }
-  cleanSprites(activeSpriteCount, t = false) {
+  cleanSprites(activeSpriteCount, disposeSprites = false) {
     if (activeSpriteCount < 0) {
       activeSpriteCount = 0;
     }
@@ -1016,18 +1070,18 @@ halted ${this._haltedInterval}ms`;
       for (let i = this._spriteCount - 1; i >= activeSpriteCount; i--) {
         let sprite = this.getSprite(i);
         if (sprite != null) {
-          this.cleanSprite(sprite, t);
+          this.cleanSprite(sprite, disposeSprites);
         }
       }
       this._zoomProxyDirty = true;
     }
     this.activeSpriteCount = activeSpriteCount;
   }
-  cleanSprite(extendedSprite, t) {
+  cleanSprite(extendedSprite, disposeSprite) {
     if (extendedSprite.filters.length > 0) {
       extendedSprite.filters = [];
     }
-    if (t) {
+    if (disposeSprite) {
       extendedSprite.visible = false;
       extendedSprite.dispose();
       return;
@@ -1040,113 +1094,151 @@ halted ${this._haltedInterval}ms`;
     extendedSprite.bitmapData = null;
     this._zoomProxyDirty = true;
   }
-  updateSpriteBitmap(e, t) {
-    if (t.nativeTexture != null) {
-      if (e.bitmapData !== t.asset) {
-        e.bitmapData = t.asset;
+  updateSpriteBitmap(extendedSprite, roomObjectSprite) {
+    if (roomObjectSprite.nativeTexture != null) {
+      if (extendedSprite.bitmapData !== roomObjectSprite.asset) {
+        extendedSprite.bitmapData = roomObjectSprite.asset;
       }
-      e.nativeTexture = t.nativeTexture;
-      e.tintColor = t.color;
-      e.scaleX = t.flipH ? -t.renderScale : t.renderScale;
-      e.scaleY = t.flipV ? -t.renderScale : t.renderScale;
+      extendedSprite.nativeTexture = roomObjectSprite.nativeTexture;
+      extendedSprite.tintColor = roomObjectSprite.color;
+      extendedSprite.scaleX = roomObjectSprite.flipH ? -roomObjectSprite.renderScale : roomObjectSprite.renderScale;
+      extendedSprite.scaleY = roomObjectSprite.flipV ? -roomObjectSprite.renderScale : roomObjectSprite.renderScale;
       return;
     }
-    e.nativeTexture = null;
-    e.tintColor = 16777215;
-    e.scaleX = t.renderScale;
-    e.scaleY = t.renderScale;
-    let bitmapData = this.getBitmapData(t.asset, t.assetName, t.flipH, t.flipV, t.color);
-    if (e.bitmapData !== bitmapData) {
-      e.bitmapData = bitmapData;
+    extendedSprite.nativeTexture = null;
+    extendedSprite.tintColor = 16777215;
+    extendedSprite.scaleX = roomObjectSprite.renderScale;
+    extendedSprite.scaleY = roomObjectSprite.renderScale;
+    let bitmapData = this.getBitmapData(
+      roomObjectSprite.asset,
+      roomObjectSprite.assetName,
+      roomObjectSprite.flipH,
+      roomObjectSprite.flipV,
+      roomObjectSprite.color,
+    );
+    if (extendedSprite.bitmapData !== bitmapData) {
+      extendedSprite.bitmapData = bitmapData;
     }
   }
-  trackBitmapSprite(e, t, r) {
-    if (r.nativeTexture != null || r.asset == null || r.spriteType !== RoomObjectSpriteType.DEFAULT) return;
-    let a = `${t}:${e.getId()}:${e.getType()}`;
-    if (!this._bitmapSpriteKeys.has(a)) {
-      this._bitmapSpriteKeys.add(a);
+  trackBitmapSprite(roomObject, objectId, roomObjectSprite) {
+    if (
+      roomObjectSprite.nativeTexture != null ||
+      roomObjectSprite.asset == null ||
+      roomObjectSprite.spriteType !== RoomObjectSpriteType.DEFAULT
+    )
+      return;
+    let spriteKey = `${objectId}:${roomObject.getId()}:${roomObject.getType()}`;
+    if (!this._bitmapSpriteKeys.has(spriteKey)) {
+      this._bitmapSpriteKeys.add(spriteKey);
     }
   }
-  getBitmapData(bitmapData, t, r, a, s) {
+  getBitmapData(bitmapData, assetName, flipH, flipV, color) {
     if (bitmapData == null) return null;
-    s &= 16777215;
-    if (!r && !a && s === 16777215) return bitmapData;
-    if (r || a) {
-      let flippedBitmapData = this.getFlippedBitmapData(bitmapData, t, true, r, a);
-      return flippedBitmapData != null && s !== 16777215
-        ? this.getColoredBitmapData(flippedBitmapData, "", s, true)
+    color &= 16777215;
+    if (!flipH && !flipV && color === 16777215) return bitmapData;
+    if (flipH || flipV) {
+      let flippedBitmapData = this.getFlippedBitmapData(bitmapData, assetName, true, flipH, flipV);
+      return flippedBitmapData != null && color !== 16777215
+        ? this.getColoredBitmapData(flippedBitmapData, "", color, true)
         : flippedBitmapData;
     }
-    return this.getColoredBitmapData(bitmapData, t, s, true);
+    return this.getColoredBitmapData(bitmapData, assetName, color, true);
   }
-  getFlippedBitmapData(bitmapData, t, r = false, a = true, s = false) {
-    let o = `${t}${a ? " FH" : ""}${s ? " FV" : ""}`;
-    let d = t.length > 0 ? this._bitmapDataCache.getBitmapData(o) : null;
-    if (d != null || !r) return d;
+  getFlippedBitmapData(bitmapData, assetName, createIfMissing = false, flipH = true, flipV = false) {
+    let cacheKey = `${assetName}${flipH ? " FH" : ""}${flipV ? " FV" : ""}`;
+    let flippedBitmapData = assetName.length > 0 ? this._bitmapDataCache.getBitmapData(cacheKey) : null;
+    if (flippedBitmapData != null || !createIfMissing) return flippedBitmapData;
     try {
-      d = new ExtendedBitmapData(bitmapData.width, bitmapData.height, true, 16777215);
+      flippedBitmapData = new ExtendedBitmapData(bitmapData.width, bitmapData.height, true, 16777215);
     } catch {
-      d = new ExtendedBitmapData(1, 1, true, 16777215);
+      flippedBitmapData = new ExtendedBitmapData(1, 1, true, 16777215);
     }
     let flashMatrix = new FlashMatrix();
-    if (a) {
+    if (flipH) {
       flashMatrix.scale(-1, 1);
       flashMatrix.translate(bitmapData.width, 0);
     }
-    if (s) {
+    if (flipV) {
       flashMatrix.scale(1, -1);
       flashMatrix.translate(0, bitmapData.height);
     }
-    d.draw(bitmapData, flashMatrix);
-    if (t.length > 0) {
-      this._bitmapDataCache.addBitmapData(o, d);
+    flippedBitmapData.draw(bitmapData, flashMatrix);
+    if (assetName.length > 0) {
+      this._bitmapDataCache.addBitmapData(cacheKey, flippedBitmapData);
     }
-    return d;
+    return flippedBitmapData;
   }
-  getColoredBitmapData(bitmapData, t, r, a = false) {
-    let s = `${t} ${r}`;
-    let o = t.length > 0 ? this._bitmapDataCache.getBitmapData(s) : null;
-    if (o != null || !a) return o;
-    let d = (r >> 16) & 255;
-    let c = (r >> 8) & 255;
-    let f = r & 255;
+  getColoredBitmapData(bitmapData, assetName, color, createIfMissing = false) {
+    let cacheKey = `${assetName} ${color}`;
+    let coloredBitmapData = assetName.length > 0 ? this._bitmapDataCache.getBitmapData(cacheKey) : null;
+    if (coloredBitmapData != null || !createIfMissing) return coloredBitmapData;
+    let red = (color >> 16) & 255;
+    let green = (color >> 8) & 255;
+    let blue = color & 255;
     try {
-      o = new ExtendedBitmapData(bitmapData.width, bitmapData.height, true, 16777215);
-      o.copyPixels(bitmapData, bitmapData.rect, RoomSpriteCanvas.ZERO_POINT);
+      coloredBitmapData = new ExtendedBitmapData(bitmapData.width, bitmapData.height, true, 16777215);
+      coloredBitmapData.copyPixels(bitmapData, bitmapData.rect, RoomSpriteCanvas.ZERO_POINT);
     } catch {
-      o = new ExtendedBitmapData(1, 1, true, 16777215);
+      coloredBitmapData = new ExtendedBitmapData(1, 1, true, 16777215);
     }
-    this._colorTransform.redMultiplier = d / 255;
-    this._colorTransform.greenMultiplier = c / 255;
-    this._colorTransform.blueMultiplier = f / 255;
-    o.colorTransform(o.rect, this._colorTransform);
-    if (t.length > 0) {
-      this._bitmapDataCache.addBitmapData(s, o);
+    this._colorTransform.redMultiplier = red / 255;
+    this._colorTransform.greenMultiplier = green / 255;
+    this._colorTransform.blueMultiplier = blue / 255;
+    coloredBitmapData.colorTransform(coloredBitmapData.rect, this._colorTransform);
+    if (assetName.length > 0) {
+      this._bitmapDataCache.addBitmapData(cacheKey, coloredBitmapData);
     }
-    return o;
+    return coloredBitmapData;
   }
-  checkMouseClickHits(e, t, r, a = false, s = false, o = false, d = false) {
-    let c = false;
-    let f = [];
-    let l = r ? FlashMouseEvent.DOUBLE_CLICK : FlashMouseEvent.CLICK;
+  checkMouseClickHits(
+    canvasX,
+    canvasY,
+    isDoubleClick,
+    altKey = false,
+    ctrlKey = false,
+    shiftKey = false,
+    buttonDown = false,
+  ) {
+    let hit = false;
+    let hitObjectIds = [];
+    let eventType = isDoubleClick ? FlashMouseEvent.DOUBLE_CLICK : FlashMouseEvent.CLICK;
     for (let i = this.activeSpriteCount - 1; i >= 0; i--) {
       let sprite = this.getSprite(i);
-      if (!(sprite == null || !sprite.clickHandling) && sprite.hitTest(e - sprite.x, t - sprite.y)) {
+      if (!(sprite == null || !sprite.clickHandling) && sprite.hitTest(canvasX - sprite.x, canvasY - sprite.y)) {
         let objectId = this.getObjectId(sprite);
-        if (!f.includes(objectId)) {
-          let mouseEvent = this.createMouseEvent(e, t, e - sprite.x, t - sprite.y, l, sprite.tag, a, s, o, d);
+        if (!hitObjectIds.includes(objectId)) {
+          let mouseEvent = this.createMouseEvent(
+            canvasX,
+            canvasY,
+            canvasX - sprite.x,
+            canvasY - sprite.y,
+            eventType,
+            sprite.tag,
+            altKey,
+            ctrlKey,
+            shiftKey,
+            buttonDown,
+          );
           this.bufferMouseEvent(mouseEvent, objectId);
-          f.push(objectId);
+          hitObjectIds.push(objectId);
         }
-        c = true;
+        hit = true;
       }
     }
     this.processMouseEvents();
-    return c;
+    return hit;
   }
-  checkMouseHits(mouseOldX, mouseOldY, r, a = false, s = false, o = false, d = false) {
-    let c = false;
-    let f = [];
+  checkMouseHits(
+    mouseOldX,
+    mouseOldY,
+    eventType,
+    altKey = false,
+    ctrlKey = false,
+    shiftKey = false,
+    buttonDown = false,
+  ) {
+    let hit = false;
+    let hitObjectIds = [];
     let l = true;
     for (let i = this.activeSpriteCount - 1; i >= 0; i--) {
       let sprite = this.getSprite(i);
@@ -1154,24 +1246,35 @@ halted ${this._haltedInterval}ms`;
         sprite == null ||
         !sprite.hitTest(mouseOldX - sprite.x, mouseOldY - sprite.y, l) ||
         sprite.skipMouseHandling ||
-        (sprite.clickHandling && (r === FlashMouseEvent.CLICK || r === FlashMouseEvent.DOUBLE_CLICK))
+        (sprite.clickHandling && (eventType === FlashMouseEvent.CLICK || eventType === FlashMouseEvent.DOUBLE_CLICK))
       )
         continue;
       let objectId = this.getObjectId(sprite);
-      if (f.includes(objectId)) {
-        c = true;
+      if (hitObjectIds.includes(objectId)) {
+        hit = true;
         continue;
       }
       let tag = sprite.tag;
-      let m = this._mouseActiveObjects.get(objectId) ?? null;
-      if (m != null && m.spriteTag !== tag) {
+      let mouseData = this._mouseActiveObjects.get(objectId) ?? null;
+      if (mouseData != null && mouseData.spriteTag !== tag) {
         this.bufferMouseEvent(
-          this.createMouseEvent(0, 0, 0, 0, FlashMouseEvent.ROLL_OUT, m.spriteTag, a, s, o, d),
+          this.createMouseEvent(
+            0,
+            0,
+            0,
+            0,
+            FlashMouseEvent.ROLL_OUT,
+            mouseData.spriteTag,
+            altKey,
+            ctrlKey,
+            shiftKey,
+            buttonDown,
+          ),
           objectId,
         );
       }
-      let v =
-        r === FlashMouseEvent.MOUSE_MOVE && (m == null || m.spriteTag !== tag)
+      let mouseEvent =
+        eventType === FlashMouseEvent.MOUSE_MOVE && (mouseData == null || mouseData.spriteTag !== tag)
           ? this.createMouseEvent(
               mouseOldX,
               mouseOldY,
@@ -1179,37 +1282,62 @@ halted ${this._haltedInterval}ms`;
               mouseOldY - sprite.y,
               FlashMouseEvent.ROLL_OVER,
               tag,
-              a,
-              s,
-              o,
-              d,
+              altKey,
+              ctrlKey,
+              shiftKey,
+              buttonDown,
             )
-          : this.createMouseEvent(mouseOldX, mouseOldY, mouseOldX - sprite.x, mouseOldY - sprite.y, r, tag, a, s, o, d);
-      v.spriteOffsetX = sprite.offsetRefX;
-      v.spriteOffsetY = sprite.offsetRefY;
-      if (m == null) {
-        m = new ObjectMouseData();
-        m.objectId = objectId;
-        this._mouseActiveObjects.set(objectId, m);
+          : this.createMouseEvent(
+              mouseOldX,
+              mouseOldY,
+              mouseOldX - sprite.x,
+              mouseOldY - sprite.y,
+              eventType,
+              tag,
+              altKey,
+              ctrlKey,
+              shiftKey,
+              buttonDown,
+            );
+      mouseEvent.spriteOffsetX = sprite.offsetRefX;
+      mouseEvent.spriteOffsetY = sprite.offsetRefY;
+      if (mouseData == null) {
+        mouseData = new ObjectMouseData();
+        mouseData.objectId = objectId;
+        this._mouseActiveObjects.set(objectId, mouseData);
       }
-      m.spriteTag = tag;
-      if (r !== FlashMouseEvent.MOUSE_MOVE || mouseOldX !== this._mouseOldX || mouseOldY !== this._mouseOldY) {
-        this.bufferMouseEvent(v, objectId);
+      mouseData.spriteTag = tag;
+      if (eventType !== FlashMouseEvent.MOUSE_MOVE || mouseOldX !== this._mouseOldX || mouseOldY !== this._mouseOldY) {
+        this.bufferMouseEvent(mouseEvent, objectId);
       }
-      f.push(objectId);
-      c = true;
+      hitObjectIds.push(objectId);
+      hit = true;
     }
-    for (let b of [...this._mouseActiveObjects.keys()]) {
-      if (f.includes(b)) continue;
-      let _ = this._mouseActiveObjects.get(b) ?? null;
-      if (_ != null) {
-        this._mouseActiveObjects.delete(b);
-        this.bufferMouseEvent(this.createMouseEvent(0, 0, 0, 0, FlashMouseEvent.ROLL_OUT, _.spriteTag, a, s, o, d), b);
+    for (let activeObjectId of [...this._mouseActiveObjects.keys()]) {
+      if (hitObjectIds.includes(activeObjectId)) continue;
+      let activeMouseData = this._mouseActiveObjects.get(activeObjectId) ?? null;
+      if (activeMouseData != null) {
+        this._mouseActiveObjects.delete(activeObjectId);
+        this.bufferMouseEvent(
+          this.createMouseEvent(
+            0,
+            0,
+            0,
+            0,
+            FlashMouseEvent.ROLL_OUT,
+            activeMouseData.spriteTag,
+            altKey,
+            ctrlKey,
+            shiftKey,
+            buttonDown,
+          ),
+          activeObjectId,
+        );
       }
     }
     this.processMouseEvents();
     this._mouseOldX = mouseOldX;
     this._mouseOldY = mouseOldY;
-    return c;
+    return hit;
   }
 };

@@ -15,8 +15,8 @@ var RoomWidgetFurniActionMessage = class extends RoomWidgetMessage {
   _furniCategory;
   _offerId;
   _objectData;
-  constructor(e, furniId, furniCategory, offerId = -1, objectData = null) {
-    super(e);
+  constructor(type, furniId, furniCategory, offerId = -1, objectData = null) {
+    super(type);
     this._furniId = furniId;
     this._furniCategory = furniCategory;
     this._offerId = offerId;

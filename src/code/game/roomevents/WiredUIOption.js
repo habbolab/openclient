@@ -2,8 +2,8 @@ var WiredUIOption = class WiredUIOption {
   static {
     __name(this, "WiredUIOption");
   }
-  constructor(e = "", text = "") {
-    this.id = e;
+  constructor(id = "", text = "") {
+    this.id = id;
     this.text = text;
   }
   clone() {

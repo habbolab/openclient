@@ -17,10 +17,10 @@ var CinematicOperation = class {
   static _r0616d1e3f7fa63 = 79;
   static _r09ec78b0dfbc01 = 80;
   static _r2c0dba6b999425 = 86;
-  getInt(e) {
-    return (this.params[e] ?? 0) | 0;
+  getInt(index) {
+    return (this.params[index] ?? 0) | 0;
   }
-  getBoolean(e) {
-    return this.params[e] === 1;
+  getBoolean(index) {
+    return this.params[index] === 1;
   }
 };

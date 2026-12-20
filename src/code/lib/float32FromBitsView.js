@@ -1,41 +1,41 @@
 var float32FromBitsView = new DataView(new ArrayBuffer(4));
-function float32FromBits(i) {
-  float32FromBitsView.setUint32(0, i >>> 0, true);
+function float32FromBits(bits) {
+  float32FromBitsView.setUint32(0, bits >>> 0, true);
   return float32FromBitsView.getFloat32(0, true);
 }
 __name(float32FromBits, "float32FromBits");
-function air32GlyphRasterKey(i, e, t = []) {
-  if (!Number.isSafeInteger(i)) throw new TypeError("glyphId must be a safe integer");
-  return [i, ...e.matrixBits, e.width, e.height, ...t].join(":");
+function air32GlyphRasterKey(glyphId, raster, extra = []) {
+  if (!Number.isSafeInteger(glyphId)) throw new TypeError("glyphId must be a safe integer");
+  return [glyphId, ...raster.matrixBits, raster.width, raster.height, ...extra].join(":");
 }
 __name(air32GlyphRasterKey, "air32GlyphRasterKey");
-function setupAxis(i, e, t, r) {
+function setupAxis(pen, reference, scale, applyBias) {
   let fround = Math.fround;
-  let s = fround(e * t);
-  let o = fround(i - s);
-  let d = Math.floor(o - (r ? oneThirdBias : 0));
-  let c = fround(fround(o - 0.5) - d);
-  return { scaledReference: s, biasedPen: o, offset: d, translation: c };
+  let scaledReference = fround(reference * scale);
+  let biasedPen = fround(pen - scaledReference);
+  let offset = Math.floor(biasedPen - (applyBias ? oneThirdBias : 0));
+  let translation = fround(fround(biasedPen - 0.5) - offset);
+  return { scaledReference, biasedPen, offset, translation };
 }
 __name(setupAxis, "setupAxis");
-function finitePositive(i, e) {
-  if (!Number.isFinite(i) || i <= 0) throw new RangeError(`${e} must be positive and finite`);
-  return i;
+function finitePositive(value, label) {
+  if (!Number.isFinite(value) || value <= 0) throw new RangeError(`${label} must be positive and finite`);
+  return value;
 }
 __name(finitePositive, "finitePositive");
 function parseImp1(i) {
-  let e = asUint8Array(i);
-  if (e.byteLength < 80) throw new RangeError("IMP1 block is shorter than its 0x50-byte header");
-  let dataView = new DataView(e.buffer, e.byteOffset, e.byteLength);
+  let bytes = asUint8Array(i);
+  if (bytes.byteLength < 80) throw new RangeError("IMP1 block is shorter than its 0x50-byte header");
+  let dataView = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   if (dataView.getUint32(0, true) !== 1229803569) throw new Error("invalid IMP1 magic");
   let uint32 = dataView.getUint32(4, true);
   let uint322 = dataView.getUint32(8, true);
   let uint323 = dataView.getUint32(12, true);
   if (uint322 !== 80) throw new Error(`unsupported IMP1 header size ${uint322}`);
-  let d = uint322 + uint323 * 20;
-  if (uint32 !== d || uint32 > e.byteLength)
-    throw new Error(`inconsistent IMP1 size: header declares ${uint32}, commands require ${d}`);
-  let c = {
+  let expectedBytes = uint322 + uint323 * 20;
+  if (uint32 !== expectedBytes || uint32 > bytes.byteLength)
+    throw new Error(`inconsistent IMP1 size: header declares ${uint32}, commands require ${expectedBytes}`);
+  let imp1 = {
     magic: "IMP1",
     totalBytes: uint32,
     headerBytes: uint322,
@@ -62,54 +62,61 @@ function parseImp1(i) {
     sazMask: dataView.getUint32(76, true),
     commands: [],
   };
-  if (c.pathType !== 0 && c.pathType !== 1) throw new Error(`unsupported IMP1 path type ${c.pathType}`);
+  if (imp1.pathType !== 0 && imp1.pathType !== 1) throw new Error(`unsupported IMP1 path type ${imp1.pathType}`);
   for (let i = 0; i < uint323; i++) {
-    let l = uint322 + i * 20;
-    let uint32 = dataView.getUint32(l, true);
+    let commandOffset = uint322 + i * 20;
+    let uint32 = dataView.getUint32(commandOffset, true);
     if (uint32 > 2) throw new Error(`unsupported IMP1 opcode ${uint32}`);
-    c.commands.push({
+    imp1.commands.push({
       opcode: uint32,
       type: ["move", "line", "quadratic"][uint32],
-      x: dataView.getFloat32(l + 4, true),
-      y: dataView.getFloat32(l + 8, true),
-      controlX: dataView.getFloat32(l + 12, true),
-      controlY: dataView.getFloat32(l + 16, true),
+      x: dataView.getFloat32(commandOffset + 4, true),
+      y: dataView.getFloat32(commandOffset + 8, true),
+      controlX: dataView.getFloat32(commandOffset + 12, true),
+      controlY: dataView.getFloat32(commandOffset + 16, true),
     });
   }
-  return c;
+  return imp1;
 }
 __name(parseImp1, "parseImp1");
-function asUint8Array(i) {
-  if (i instanceof Uint8Array) return i;
-  if (i instanceof ArrayBuffer) return new Uint8Array(i);
-  if (ArrayBuffer.isView(i)) return new Uint8Array(i.buffer, i.byteOffset, i.byteLength);
+function asUint8Array(input) {
+  if (input instanceof Uint8Array) return input;
+  if (input instanceof ArrayBuffer) return new Uint8Array(input);
+  if (ArrayBuffer.isView(input)) return new Uint8Array(input.buffer, input.byteOffset, input.byteLength);
   throw new TypeError("IMP1 input must be an ArrayBuffer or typed array");
 }
 __name(asUint8Array, "asUint8Array");
-function prepareAir32NativeProfile(i) {
-  if (!i || !Array.isArray(i.glyphs)) throw new TypeError("native profile must contain a glyphs array");
+function prepareAir32NativeProfile(profile) {
+  if (!profile || !Array.isArray(profile.glyphs)) throw new TypeError("native profile must contain a glyphs array");
   let map = new Map();
-  for (let t of i.glyphs) {
-    if (!Number.isSafeInteger(t.codepoint) || typeof t.imp1Base64 != "string")
+  for (let glyph of profile.glyphs) {
+    if (!Number.isSafeInteger(glyph.codepoint) || typeof glyph.imp1Base64 != "string")
       throw new TypeError("native glyph records require codepoint and imp1Base64");
-    let r = parseImp1(decodeBase64(t.imp1Base64));
-    if (r.userId !== t.codepoint) throw new Error(`IMP1 user id does not match U+${t.codepoint.toString(16)}`);
-    let a = (t.renders ?? []).map((s) => {
-      let o = s.rawImageBase64 ? decodeBase64(s.rawImageBase64) : null;
-      if (o && o.length !== s.rowStride * s.imageHeight)
-        throw new Error(`raw mapper image has an invalid size for U+${t.codepoint.toString(16)}`);
-      return { ...s, rawImage: o };
+    let imp1 = parseImp1(decodeBase64(glyph.imp1Base64));
+    if (imp1.userId !== glyph.codepoint)
+      throw new Error(`IMP1 user id does not match U+${glyph.codepoint.toString(16)}`);
+    let renders = (glyph.renders ?? []).map((render) => {
+      let rawImage = render.rawImageBase64 ? decodeBase64(render.rawImageBase64) : null;
+      if (rawImage && rawImage.length !== render.rowStride * render.imageHeight)
+        throw new Error(`raw mapper image has an invalid size for U+${glyph.codepoint.toString(16)}`);
+      return { ...render, rawImage };
     });
-    map.set(t.codepoint, { ...t, imp1: r, renders: a });
+    map.set(glyph.codepoint, { ...glyph, imp1, renders });
   }
-  return { schemaVersion: i.schemaVersion, runtime: i.runtime, fontSha256: i.fontSha256, glyphs: map, source: i };
+  return {
+    schemaVersion: profile.schemaVersion,
+    runtime: profile.runtime,
+    fontSha256: profile.fontSha256,
+    glyphs: map,
+    source: profile,
+  };
 }
 __name(prepareAir32NativeProfile, "prepareAir32NativeProfile");
 function decodeBase64(i) {
   if (typeof globalThis.atob == "function") {
-    let e = globalThis.atob(i);
-    let uint8Array = new Uint8Array(e.length);
-    for (let i = 0; i < e.length; i++) uint8Array[i] = e.charCodeAt(i);
+    let binary = globalThis.atob(i);
+    let uint8Array = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) uint8Array[i] = binary.charCodeAt(i);
     return uint8Array;
   }
   throw new Error("a standards-compatible atob implementation is required");

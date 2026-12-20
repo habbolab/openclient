@@ -6,11 +6,11 @@ var HabboNuxDialogs = class extends Component {
   _nuxGiftSelectionView = null;
   _noobRoomOfferView = null;
   _popupDelayTimer = null;
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
   }
   get dependencies() {
-    let e = __name((event) => this.onRoomSessionEvent(event), "onRoomSessionEventCallback");
+    let roomSessionEventCallback = __name((event) => this.onRoomSessionEvent(event), "onRoomSessionEventCallback");
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
@@ -41,25 +41,25 @@ var HabboNuxDialogs = class extends Component {
         },
         false,
         [
-          { type: RoomSessionEvent.STARTED, callback: e },
-          { type: RoomSessionEvent.ENDED, callback: e },
+          { type: RoomSessionEvent.STARTED, callback: roomSessionEventCallback },
+          { type: RoomSessionEvent.ENDED, callback: roomSessionEventCallback },
         ],
       ),
     ]);
   }
   initComponent() {
-    let e = __name(
+    let notCompleteCallback = __name(
       (event) => this.onNewUserExperienceNotCompleteMessage(event),
       "onNewUserExperienceNotCompleteMessageCallback",
     );
-    let t = __name(
+    let giftOfferCallback = __name(
       (event) => this.onNewUserExperienceGiftOfferMessage(event),
       "onNewUserExperienceGiftOfferMessageCallback",
     );
     this._connection = this._communicationManager?.connection ?? null;
     if (this._connection != null) {
-      this._connection.addMessageEvent(new NewUserExperienceNotCompleteEvent(e));
-      this._connection.addMessageEvent(new NewUserExperienceGiftOfferEvent(t));
+      this._connection.addMessageEvent(new NewUserExperienceNotCompleteEvent(notCompleteCallback));
+      this._connection.addMessageEvent(new NewUserExperienceGiftOfferEvent(giftOfferCallback));
     }
     this.context.addLinkEventTracker(this);
   }
@@ -81,12 +81,12 @@ var HabboNuxDialogs = class extends Component {
   get linkPattern() {
     return "nux/";
   }
-  linkReceived(e) {
-    let t = e.split("/");
-    if (!(t.length < 2))
-      switch (t[1]) {
+  linkReceived(link) {
+    let parts = link.split("/");
+    if (!(parts.length < 2))
+      switch (parts[1]) {
         case "lobbyoffer":
-          if (t.length > 2 && t[2] === "show") {
+          if (parts.length > 2 && parts[2] === "show") {
             this.createNoobRoomOfferView();
           } else {
             this.destroyNoobRoomOfferView();
@@ -130,30 +130,30 @@ var HabboNuxDialogs = class extends Component {
   get configuration() {
     return this;
   }
-  onNeverAgainConfirmClose = __name((e, t) => {
-    e.dispose();
-    if (t.type === WindowEvent.WINDOW_EVENT_OK) {
+  onNeverAgainConfirmClose = __name((alert, event) => {
+    alert.dispose();
+    if (event.type === WindowEvent.WINDOW_EVENT_OK) {
       this.destroyNuxOfferView();
       this._connection?.send(
         new SetPhoneNumberVerificationStatusMessageComposer(PhoneNumberCollectStateEnum.NEVER_AGAIN),
       );
     }
   }, "onNeverAgainConfirmClose");
-  onNewUserExperienceNotCompleteMessage = __name((e) => {
+  onNewUserExperienceNotCompleteMessage = __name((message) => {
     this.createNuxOfferView();
   }, "onNewUserExperienceNotCompleteMessage");
-  onNewUserExperienceGiftOfferMessage = __name((e) => {
-    this.createGiftSelectionView(e.getParser().giftOptions);
+  onNewUserExperienceGiftOfferMessage = __name((message) => {
+    this.createGiftSelectionView(message.getParser().giftOptions);
   }, "onNewUserExperienceGiftOfferMessage");
-  onRoomSessionEvent = __name((e) => {
+  onRoomSessionEvent = __name((event) => {
     if (!(!this.getBoolean("nux.lobbies.enabled") || !this._sessionDataManager?.isRealNoob))
       if (
-        e.type === RoomSessionEvent.STARTED &&
-        e.session != null &&
-        e.session.roomId === this._navigator?.homeRoomId
+        event.type === RoomSessionEvent.STARTED &&
+        event.session != null &&
+        event.session.roomId === this._navigator?.homeRoomId
       ) {
-        let t = this.getInteger("nux.noob.lobby.popup.delay", 70) * 1e3;
-        this._popupDelayTimer = new Timer(t, 1);
+        let delay = this.getInteger("nux.noob.lobby.popup.delay", 70) * 1e3;
+        this._popupDelayTimer = new Timer(delay, 1);
         this._popupDelayTimer.addEventListener(TimerEvent.TIMER, this.createNoobRoomOfferView);
         this._popupDelayTimer.start();
       } else this.destroyNoobRoomOfferView();
@@ -166,15 +166,15 @@ var HabboNuxDialogs = class extends Component {
     this._nuxOfferOldUserView?.dispose();
     this._nuxOfferOldUserView = null;
   }
-  createGiftSelectionView(e) {
+  createGiftSelectionView(giftOptions) {
     this.destroyGiftSelectionView();
-    this._nuxGiftSelectionView = new NuxGiftSelectionView(this, e);
+    this._nuxGiftSelectionView = new NuxGiftSelectionView(this, giftOptions);
   }
   destroyGiftSelectionView() {
     this._nuxGiftSelectionView?.dispose();
     this._nuxGiftSelectionView = null;
   }
-  createNoobRoomOfferView = __name((e = null) => {
+  createNoobRoomOfferView = __name((event = null) => {
     if (!(!this.getBoolean("nux.lobbies.enabled") || !this._sessionDataManager?.isRealNoob)) {
       this.destroyNoobRoomOfferView();
       this._noobRoomOfferView = new NuxNoobRoomOfferView(this);

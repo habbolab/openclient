@@ -52,15 +52,20 @@ var VariableFxAudienceVariablePopup = class VariableFxAudienceVariablePopup exte
     this._framePreset.resizeToWidth(VariableFxAudienceVariablePopup.WIDTH);
     this._framePreset.window.visible = false;
   }
-  open(unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1, t, r, a) {
+  open(
+    unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1,
+    variableId,
+    selectValue,
+    value,
+  ) {
     this._refreshing = true;
     this._audienceVariablePicker.init(
       unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1,
-      t,
+      variableId,
       WiredInputSourcePicker.USER_SOURCE,
     );
-    this._selectValueOption.selected = r;
-    this._audienceValueInput.value = a;
+    this._selectValueOption.selected = selectValue;
+    this._audienceValueInput.value = value;
     this._refreshing = false;
     this.refreshValueControls();
     this.show();
@@ -106,14 +111,14 @@ var VariableFxAudienceVariablePopup = class VariableFxAudienceVariablePopup exte
   }, "onSelectValueChange");
   refreshValueControls() {
     let selected = this._audienceVariablePicker.selected;
-    let t = selected != null && selected.hasValue;
-    if (!t && this._selectValueOption.selected) {
+    let hasValue = selected != null && selected.hasValue;
+    if (!hasValue && this._selectValueOption.selected) {
       this._refreshing = true;
       this._selectValueOption.selected = false;
       this._refreshing = false;
     }
-    this._selectValueOption.disabled = !t;
-    this._audienceValueInput.disabled = !t || !this._selectValueOption.selected;
+    this._selectValueOption.disabled = !hasValue;
+    this._audienceValueInput.disabled = !hasValue || !this._selectValueOption.selected;
     this._saveButton.disabled = selected == null;
   }
   static variableSelectionFilter(wiredVariable) {

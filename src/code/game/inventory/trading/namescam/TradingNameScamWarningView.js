@@ -112,7 +112,7 @@ var TradingNameScamWarningView = class TradingNameScamWarningView {
     this._closeLockSecondsLeft = 0;
     this.updateCloseLockUI();
   }
-  onCloseLockTimer = __name((e) => {
+  onCloseLockTimer = __name((timerEvent) => {
     this._closeLockSecondsLeft -= 1;
     if (this._closeLockSecondsLeft <= 0) {
       this.stopCloseLockCountdown();
@@ -143,31 +143,31 @@ var TradingNameScamWarningView = class TradingNameScamWarningView {
       }
     }
   }
-  updateMatchesSection(e, t, r, a, s) {
-    if (e == null || r == null) return;
-    let o = s != null && s.length > 0;
-    e.visible = o;
-    if (!o) {
-      e.height = 0;
-      r.text = "";
+  updateMatchesSection(section, header, text, headerKey, matches) {
+    if (section == null || text == null) return;
+    let hasMatches = matches != null && matches.length > 0;
+    section.visible = hasMatches;
+    if (!hasMatches) {
+      section.height = 0;
+      text.text = "";
       return;
     }
-    if (t != null) {
-      t.text = this._localization?.getLocalization(a) ?? a;
+    if (header != null) {
+      header.text = this._localization?.getLocalization(headerKey) ?? headerKey;
     }
-    r.text = s.join("\r");
-    r.height = r.textHeight + TradingNameScamWarningView.SECTION_PADDING;
-    e.height = r.y + r.height + TradingNameScamWarningView.SECTION_PADDING;
+    text.text = matches.join("\r");
+    text.height = text.textHeight + TradingNameScamWarningView.SECTION_PADDING;
+    section.height = text.y + text.height + TradingNameScamWarningView.SECTION_PADDING;
   }
-  onOpenProfileClicked = __name((...e) => {
-    let t = e[0];
-    if (!(t == null || t.type !== WindowMouseEvent.CLICK)) {
+  onOpenProfileClicked = __name((...args) => {
+    let windowEvent = args[0];
+    if (!(windowEvent == null || windowEvent.type !== WindowMouseEvent.CLICK)) {
       this._controller?.openProfile(this.openProfileButton?.id ?? 0);
     }
   }, "onOpenProfileClicked");
-  onWindowClose = __name((...e) => {
-    let t = e[0];
-    if (!(t == null || t.type !== WindowMouseEvent.CLICK || this._closeLockSecondsLeft > 0)) {
+  onWindowClose = __name((...args) => {
+    let windowEvent = args[0];
+    if (!(windowEvent == null || windowEvent.type !== WindowMouseEvent.CLICK || this._closeLockSecondsLeft > 0)) {
       this.hide();
     }
   }, "onWindowClose");

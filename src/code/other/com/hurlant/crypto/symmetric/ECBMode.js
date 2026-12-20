@@ -16,35 +16,35 @@ var ECBMode = class {
   getBlockSize() {
     return this._key?.getBlockSize() ?? 0;
   }
-  encrypt(e) {
-    this._padding?.pad(e);
-    e.position = 0;
+  encrypt(data) {
+    this._padding?.pad(data);
+    data.position = 0;
     let blockSize = this._key?.getBlockSize() ?? 0;
     let byteArray = new ByteArray();
-    for (let i = 0; i < e.length; i += blockSize) {
-      let s = sliceByteArray(e, i, blockSize);
-      this._key?.encrypt(s);
-      byteArray.writeBytes(s);
+    for (let i = 0; i < data.length; i += blockSize) {
+      let block = sliceByteArray(data, i, blockSize);
+      this._key?.encrypt(block);
+      byteArray.writeBytes(block);
     }
-    e.clear();
-    e.writeBytes(byteArray);
-    e.position = 0;
+    data.clear();
+    data.writeBytes(byteArray);
+    data.position = 0;
   }
-  decrypt(e) {
-    e.position = 0;
+  decrypt(data) {
+    data.position = 0;
     let blockSize = this._key?.getBlockSize() ?? 0;
-    if (blockSize <= 0 || e.length % blockSize !== 0)
+    if (blockSize <= 0 || data.length % blockSize !== 0)
       throw new Error(`ECB mode cipher length must be a multiple of blocksize ${blockSize}`);
     let byteArray = new ByteArray();
-    for (let i = 0; i < e.length; i += blockSize) {
-      let s = sliceByteArray(e, i, blockSize);
-      this._key?.decrypt(s);
-      byteArray.writeBytes(s);
+    for (let i = 0; i < data.length; i += blockSize) {
+      let block = sliceByteArray(data, i, blockSize);
+      this._key?.decrypt(block);
+      byteArray.writeBytes(block);
     }
     this._padding?.unpad(byteArray);
-    e.clear();
-    e.writeBytes(byteArray);
-    e.position = 0;
+    data.clear();
+    data.writeBytes(byteArray);
+    data.position = 0;
   }
   dispose() {
     this._key?.dispose();

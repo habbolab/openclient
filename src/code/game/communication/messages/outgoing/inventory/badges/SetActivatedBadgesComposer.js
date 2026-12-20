@@ -10,12 +10,12 @@ var SetActivatedBadgesComposer = class SetActivatedBadgesComposer {
     }
   }
   getMessageArray() {
-    let e = [];
+    let messageArray = [];
     for (let i = 1; i <= SetActivatedBadgesComposer.MAX_ACTIVATED_BADGES; i++) {
-      e.push(i);
-      e.push(i <= this._activatedBadges.length ? this._activatedBadges[i - 1] : "");
+      messageArray.push(i);
+      messageArray.push(i <= this._activatedBadges.length ? this._activatedBadges[i - 1] : "");
     }
-    return e;
+    return messageArray;
   }
   dispose() {}
 };

@@ -3,14 +3,14 @@ var WiredSetPreferencesMessageComposer = class {
     __name(this, "WiredSetPreferencesMessageComposer");
   }
   _data = [];
-  constructor(e, t, r, a, s) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
+  constructor(wiredMenuButton, wiredInspectButton, playTestMode, wiredWhisperDisabled, uiStyle) {
+    this._data.push(wiredMenuButton);
+    this._data.push(wiredInspectButton);
+    this._data.push(playTestMode);
     this._data.push(0);
     this._data.push(false);
-    this._data.push(a);
-    this._data.push(s);
+    this._data.push(wiredWhisperDisabled);
+    this._data.push(uiStyle);
   }
   get disposed() {
     return false;

@@ -28,9 +28,9 @@ var WebCaptchaView = class WebCaptchaView extends FlashSprite {
       this._controller = null;
     }
   }
-  onAddedToStage = __name((t) => {
+  onAddedToStage = __name((event) => {
     if (this._controller == null) return;
-    let r = `${this._controller.getProperty(HabboProperty.WEB_API)}${WebCaptchaView.CAPTCHA_ENDPOINT}`;
+    let url = `${this._controller.getProperty(HabboProperty.WEB_API)}${WebCaptchaView.CAPTCHA_ENDPOINT}`;
     if (typeof document > "u") {
       this._controller.handleCaptchaError();
       return;
@@ -44,7 +44,7 @@ var WebCaptchaView = class WebCaptchaView extends FlashSprite {
     this._overlayElement.style.background = "rgba(0, 0, 0, 0.75)";
     this._overlayElement.style.zIndex = "2147483647";
     this._captchaFrame = document.createElement("iframe");
-    this._captchaFrame.src = r;
+    this._captchaFrame.src = url;
     this._captchaFrame.style.border = "0";
     this._captchaFrame.style.width = "100%";
     this._captchaFrame.style.height = "100%";

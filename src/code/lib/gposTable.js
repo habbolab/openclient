@@ -1,50 +1,50 @@
 var gposTable = { parse: parseGposTable, make: makeGposTable };
-function parseWindowsKernTable(i) {
-  var e = {};
-  i.skip("uShort");
-  var t = i.parseUShort();
-  check.argument(t === 0, "Unsupported kern sub-table version.");
-  i.skip("uShort", 2);
-  var r = i.parseUShort();
-  i.skip("uShort", 3);
-  for (var a = 0; a < r; a += 1) {
-    var s = i.parseUShort();
-    var o = i.parseUShort();
-    var d = i.parseShort();
-    e[s + "," + o] = d;
+function parseWindowsKernTable(parser) {
+  var pairs = {};
+  parser.skip("uShort");
+  var version = parser.parseUShort();
+  check.argument(version === 0, "Unsupported kern sub-table version.");
+  parser.skip("uShort", 2);
+  var pairCount = parser.parseUShort();
+  parser.skip("uShort", 3);
+  for (var pairIndex = 0; pairIndex < pairCount; pairIndex += 1) {
+    var leftGlyph = parser.parseUShort();
+    var rightGlyph = parser.parseUShort();
+    var value = parser.parseShort();
+    pairs[leftGlyph + "," + rightGlyph] = value;
   }
-  return e;
+  return pairs;
 }
 __name(parseWindowsKernTable, "parseWindowsKernTable");
-function parseMacKernTable(i) {
-  var e = {};
-  i.skip("uShort");
-  var t = i.parseULong();
-  if (t > 1) {
+function parseMacKernTable(parser) {
+  var pairs = {};
+  parser.skip("uShort");
+  var tableCount = parser.parseULong();
+  if (tableCount > 1) {
     console.warn("Only the first kern subtable is supported.");
   }
-  i.skip("uLong");
-  var r = i.parseUShort();
-  var a = r & 255;
-  i.skip("uShort");
-  if (a === 0) {
-    var s = i.parseUShort();
-    i.skip("uShort", 3);
-    for (var o = 0; o < s; o += 1) {
-      var d = i.parseUShort();
-      var c = i.parseUShort();
-      var f = i.parseShort();
-      e[d + "," + c] = f;
+  parser.skip("uLong");
+  var coverage = parser.parseUShort();
+  var format = coverage & 255;
+  parser.skip("uShort");
+  if (format === 0) {
+    var pairCount = parser.parseUShort();
+    parser.skip("uShort", 3);
+    for (var pairIndex = 0; pairIndex < pairCount; pairIndex += 1) {
+      var leftGlyph = parser.parseUShort();
+      var rightGlyph = parser.parseUShort();
+      var value = parser.parseShort();
+      pairs[leftGlyph + "," + rightGlyph] = value;
     }
   }
-  return e;
+  return pairs;
 }
 __name(parseMacKernTable, "parseMacKernTable");
-function parseKernTable(i, e) {
-  var t = new opentypeParse.Parser(i, e);
-  var r = t.parseUShort();
-  if (r === 0) return parseWindowsKernTable(t);
-  if (r === 1) return parseMacKernTable(t);
-  throw new Error("Unsupported kern table version (" + r + ").");
+function parseKernTable(data, start) {
+  var parser = new opentypeParse.Parser(data, start);
+  var version = parser.parseUShort();
+  if (version === 0) return parseWindowsKernTable(parser);
+  if (version === 1) return parseMacKernTable(parser);
+  throw new Error("Unsupported kern table version (" + version + ").");
 }
 __name(parseKernTable, "parseKernTable");

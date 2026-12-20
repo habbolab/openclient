@@ -6,20 +6,20 @@ var SetType = class {
   _type;
   _paletteID;
   _isMandatory = new Map();
-  constructor(e) {
-    this._type = getXmlAttribute(e, "type");
-    this._paletteID = getXmlIntAttribute(e, "paletteid");
-    this._isMandatory.set("F", [getXmlIntAttribute(e, "mand_f_0") !== 0, getXmlIntAttribute(e, "mand_f_1") !== 0]);
-    this._isMandatory.set("M", [getXmlIntAttribute(e, "mand_m_0") !== 0, getXmlIntAttribute(e, "mand_m_1") !== 0]);
-    this.append(e);
+  constructor(xml) {
+    this._type = getXmlAttribute(xml, "type");
+    this._paletteID = getXmlIntAttribute(xml, "paletteid");
+    this._isMandatory.set("F", [getXmlIntAttribute(xml, "mand_f_0") !== 0, getXmlIntAttribute(xml, "mand_f_1") !== 0]);
+    this._isMandatory.set("M", [getXmlIntAttribute(xml, "mand_m_0") !== 0, getXmlIntAttribute(xml, "mand_m_1") !== 0]);
+    this.append(xml);
   }
   dispose() {
-    for (let e of this._partSets.getValues()) e.dispose();
+    for (let partSet of this._partSets.getValues()) partSet.dispose();
     this._partSets.dispose();
   }
-  cleanUp(e) {
-    for (let t of getXmlChildren(e, "set")) {
-      let xmlAttribute = getXmlAttribute(t, "id");
+  cleanUp(xml) {
+    for (let setXml of getXmlChildren(xml, "set")) {
+      let xmlAttribute = getXmlAttribute(setXml, "id");
       let value = this._partSets.getValue(xmlAttribute);
       if (value != null) {
         value.dispose();
@@ -27,20 +27,20 @@ var SetType = class {
       }
     }
   }
-  append(e) {
-    for (let t of getXmlChildren(e, "set"))
-      this._partSets.add(getXmlAttribute(t, "id"), new FigurePartSet(t, this._type));
+  append(xml) {
+    for (let setXml of getXmlChildren(xml, "set"))
+      this._partSets.add(getXmlAttribute(setXml, "id"), new FigurePartSet(setXml, this._type));
   }
-  getDefaultPartSet(e) {
+  getDefaultPartSet(gender) {
     let keys = this._partSets.getKeys();
     for (let i = keys.length - 1; i >= 0; i--) {
       let value = this._partSets.getValue(keys[i]);
-      if (value != null && value.clubLevel === 0 && (value.gender === e || value.gender === "U")) return value;
+      if (value != null && value.clubLevel === 0 && (value.gender === gender || value.gender === "U")) return value;
     }
     return null;
   }
-  getPartSet(e) {
-    return this._partSets.getValue(String(e)) ?? null;
+  getPartSet(id) {
+    return this._partSets.getValue(String(id)) ?? null;
   }
   get type() {
     return this._type;
@@ -48,15 +48,15 @@ var SetType = class {
   get paletteID() {
     return this._paletteID;
   }
-  isMandatory(e, t) {
-    if (e == null || e.length === 0) return false;
-    let r = this._isMandatory.get(e.toUpperCase());
-    return r == null ? false : (r[Math.min(t, 1)] ?? false);
+  isMandatory(gender, clubLevel) {
+    if (gender == null || gender.length === 0) return false;
+    let mandatory = this._isMandatory.get(gender.toUpperCase());
+    return mandatory == null ? false : (mandatory[Math.min(clubLevel, 1)] ?? false);
   }
-  optionalFromClubLevel(e) {
-    if (e == null || e.length === 0) return -1;
-    let t = this._isMandatory.get(e.toUpperCase());
-    return t == null ? -1 : t.indexOf(false);
+  optionalFromClubLevel(gender) {
+    if (gender == null || gender.length === 0) return -1;
+    let mandatory = this._isMandatory.get(gender.toUpperCase());
+    return mandatory == null ? -1 : mandatory.indexOf(false);
   }
   get partSets() {
     return this._partSets;

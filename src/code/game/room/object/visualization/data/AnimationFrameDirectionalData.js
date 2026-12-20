@@ -1,6 +1,6 @@
 var AnimationFrameDirectionalData = class extends AnimationFrameData {
-  constructor(t, r, a, s, o, directionalOffsets, c) {
-    super(t, r, a, s, o, c);
+  constructor(id, x, y, randomX, randomY, directionalOffsets, repeats) {
+    super(id, x, y, randomX, randomY, repeats);
     this._directionalOffsets = directionalOffsets;
   }
   static {
@@ -9,10 +9,10 @@ var AnimationFrameDirectionalData = class extends AnimationFrameData {
   hasDirectionalOffsets() {
     return this._directionalOffsets != null;
   }
-  getX(t) {
-    return this._directionalOffsets?.getOffsetX(t, super.getX(t)) ?? super.getX(t);
+  getX(direction) {
+    return this._directionalOffsets?.getOffsetX(direction, super.getX(direction)) ?? super.getX(direction);
   }
-  getY(t) {
-    return this._directionalOffsets?.getOffsetY(t, super.getY(t)) ?? super.getY(t);
+  getY(direction) {
+    return this._directionalOffsets?.getOffsetY(direction, super.getY(direction)) ?? super.getY(direction);
   }
 };

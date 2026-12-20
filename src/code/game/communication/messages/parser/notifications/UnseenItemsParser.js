@@ -11,18 +11,18 @@ var UnseenItemsParser = class {
     this._items = new HabboMap();
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) {
-      let a = wrapper.readInteger();
-      let s = [];
+      let category = wrapper.readInteger();
+      let itemIds = [];
       let count = wrapper.readInteger();
-      for (let j = 0; j < count; j++) s.push(wrapper.readInteger());
-      this._items.add(a, s);
+      for (let j = 0; j < count; j++) itemIds.push(wrapper.readInteger());
+      this._items.add(category, itemIds);
     }
     return true;
   }
   getCategories() {
     return this._items?.getKeys() ?? [];
   }
-  getItemsByCategory(e) {
-    return this._items?.getValue(e) ?? [];
+  getItemsByCategory(category) {
+    return this._items?.getValue(category) ?? [];
   }
 };

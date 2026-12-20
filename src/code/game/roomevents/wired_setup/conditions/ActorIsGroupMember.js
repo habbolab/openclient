@@ -41,17 +41,17 @@ var ActorIsGroupMember = class ActorIsGroupMember extends DefaultConditionType {
     }
   }
   maybeGetGuildMemberships() {
-    let e = Date.now();
-    if (e > this._lastGuildRequestTime + 1e3 * ActorIsGroupMember.REQUEST_TIMEOUT) {
-      this._lastGuildRequestTime = e;
+    let now = Date.now();
+    if (now > this._lastGuildRequestTime + 1e3 * ActorIsGroupMember.REQUEST_TIMEOUT) {
+      this._lastGuildRequestTime = now;
       this.roomEvents.send(new GetGuildMembershipsMessageComposer());
     }
   }
   initGuilds(guilds) {
-    let t = [];
+    let options = [];
     this._guilds = guilds;
-    for (let r of this._guilds) t.push(new ExpandableDropdownOption(r.groupId, r.groupName));
-    this._groupDropdown.reinit(t, this._selectedGroupId);
+    for (let guild of this._guilds) options.push(new ExpandableDropdownOption(guild.groupId, guild.groupName));
+    this._groupDropdown.reinit(options, this._selectedGroupId);
   }
   onGuildMemberships(guildMembershipsMessageEvent) {
     this.initGuilds(guildMembershipsMessageEvent.guilds);

@@ -39,7 +39,7 @@ var OverrideHeight = class extends DefaultActionType {
   readIntParamsFromForm() {
     return [this._height.value, this._type.selected];
   }
-  onChangeType = __name((e) => {
-    this._height.disabled = e === 1;
+  onChangeType = __name((selectedType) => {
+    this._height.disabled = selectedType === 1;
   }, "onChangeType");
 };

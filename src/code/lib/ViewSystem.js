@@ -18,42 +18,42 @@ var initViewSystem = __esm(() => {
     get autoDensity() {
       return this.texture.source.autoDensity;
     }
-    set autoDensity(e) {
-      this.texture.source.autoDensity = e;
+    set autoDensity(value) {
+      this.texture.source.autoDensity = value;
     }
     get resolution() {
       return this.texture.source._resolution;
     }
-    set resolution(e) {
-      this.texture.source.resize(this.texture.source.width, this.texture.source.height, e);
+    set resolution(value) {
+      this.texture.source.resize(this.texture.source.width, this.texture.source.height, value);
     }
     constructor(renderer) {
       this._renderer = renderer;
     }
-    init(e) {
-      e = { ...ViewSystem.defaultOptions, ...e };
-      if (e.view) {
+    init(options) {
+      options = { ...ViewSystem.defaultOptions, ...options };
+      if (options.view) {
         deprecation(v8_0_0, "ViewSystem.view has been renamed to ViewSystem.canvas");
-        e.canvas = e.view;
+        options.canvas = options.view;
       }
-      this.screen = new Rectangle(0, 0, e.width, e.height);
-      this.canvas = e.canvas || DOMAdapter.get().createCanvas();
-      this.antialias = !!e.antialias;
-      let { depth: t, ...r } = e;
-      this.texture = getCanvasTexture(this.canvas, r);
-      this.renderTarget = new RenderTargetExport({ colorTextures: [this.texture], depth: !!t, isRoot: true });
-      this.texture.source.transparent = e.backgroundAlpha < 1;
+      this.screen = new Rectangle(0, 0, options.width, options.height);
+      this.canvas = options.canvas || DOMAdapter.get().createCanvas();
+      this.antialias = !!options.antialias;
+      let { depth, ...textureOptions } = options;
+      this.texture = getCanvasTexture(this.canvas, textureOptions);
+      this.renderTarget = new RenderTargetExport({ colorTextures: [this.texture], depth: !!depth, isRoot: true });
+      this.texture.source.transparent = options.backgroundAlpha < 1;
       this.texture.source.on("resize", this._updateScreenSize, this);
-      this.resolution = e.resolution;
+      this.resolution = options.resolution;
       this._updateScreenSize();
     }
-    resize(e, t, r) {
-      this.texture.source.resize(e, t, r);
+    resize(desiredScreenWidth, desiredScreenHeight, resolution) {
+      this.texture.source.resize(desiredScreenWidth, desiredScreenHeight, resolution);
       this.screen.width = this.texture.frame.width;
       this.screen.height = this.texture.frame.height;
     }
-    destroy(e = false) {
-      if ((typeof e == "boolean" ? e : !!e?.removeView) && this.canvas.parentNode) {
+    destroy(options = false) {
+      if ((typeof options == "boolean" ? options : !!options?.removeView) && this.canvas.parentNode) {
         this.canvas.parentNode.removeChild(this.canvas);
       }
       this.texture.source.off("resize", this._updateScreenSize, this);

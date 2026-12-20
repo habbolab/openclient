@@ -46,8 +46,8 @@ var CollectiblesGridView = class {
       this._grid.destroyGridItems();
     }
   }
-  setFilter(typeFilter, t) {
-    this._nameFilter = (t ?? "").toLowerCase();
+  setFilter(typeFilter, nameFilter) {
+    this._nameFilter = (nameFilter ?? "").toLowerCase();
     this._typeFilter = typeFilter;
     this.update();
   }
@@ -64,36 +64,36 @@ var CollectiblesGridView = class {
     this.update();
   }
   update() {
-    let e = this._items.filter((t) => this.passFilter(t));
-    if (e.length === this._passedItems.length) {
-      let t = false;
-      for (let i = 0; i < e.length; i++)
-        if (e[i] !== this._passedItems[i]) {
-          t = true;
+    let passedItems = this._items.filter((item) => this.passFilter(item));
+    if (passedItems.length === this._passedItems.length) {
+      let changed = false;
+      for (let i = 0; i < passedItems.length; i++)
+        if (passedItems[i] !== this._passedItems[i]) {
+          changed = true;
           break;
         }
-      if (!t) return;
+      if (!changed) return;
     }
-    this._passedItems = e;
+    this._passedItems = passedItems;
     this.changeToPage(this._currentPage, true);
     this.updatePaging();
   }
-  changeToPage(e, t = false) {
-    if (e > -1 && this._currentPage === e && !t) return;
-    if (e < 0) {
-      e = 0;
+  changeToPage(page, force = false) {
+    if (page > -1 && this._currentPage === page && !force) return;
+    if (page < 0) {
+      page = 0;
     }
-    this._currentPage = Math.max(0, Math.min(e, this.pageCount - 1));
+    this._currentPage = Math.max(0, Math.min(page, this.pageCount - 1));
     this._currentPageItems = [];
     this.clearGrid();
-    let r = this._currentPage * this._itemsPerPage;
-    let a = Math.min(r + this._itemsPerPage, this._passedItems.length);
-    for (let i = r; i < a; i++) {
-      let o = this._passedItems[i];
-      let window = o?.window;
-      if (o != null && window != null) {
+    let start = this._currentPage * this._itemsPerPage;
+    let end = Math.min(start + this._itemsPerPage, this._passedItems.length);
+    for (let i = start; i < end; i++) {
+      let item = this._passedItems[i];
+      let window = item?.window;
+      if (item != null && window != null) {
         this._grid?.addGridItem(window);
-        this._currentPageItems.push(o);
+        this._currentPageItems.push(item);
       }
     }
   }
@@ -136,14 +136,14 @@ var CollectiblesGridView = class {
       }
     }
   }
-  onPageEventProc = __name((...e) => {
-    let t = e[0];
-    let window = t.window;
-    let a = window?.id ?? 0;
+  onPageEventProc = __name((...args) => {
+    let event = args[0];
+    let window = event.window;
+    let pageId = window?.id ?? 0;
     let childByTag = window?.findChildByTag("PAGE");
-    switch (t.type) {
+    switch (event.type) {
       case WindowMouseEvent.CLICK:
-        this.changeToPage(a);
+        this.changeToPage(pageId);
         this.updatePaging();
         break;
       case WindowMouseEvent.OVER:
@@ -152,7 +152,7 @@ var CollectiblesGridView = class {
         }
         break;
       case WindowMouseEvent.OUT:
-        if (childByTag != null && a !== this._currentPage) {
+        if (childByTag != null && pageId !== this._currentPage) {
           childByTag.textColor = 0;
         }
         break;

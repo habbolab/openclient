@@ -1,5 +1,5 @@
-function isCanvasFilterCapable(i) {
-  return typeof i.getCanvasFilterString == "function";
+function isCanvasFilterCapable(filter) {
+  return typeof filter.getCanvasFilterString == "function";
 }
 var CanvasFilterFrame;
 var CanvasFilterSystem;
@@ -38,20 +38,20 @@ var initCanvasFilterSystem = __esm(() => {
       this._warnedFilterTypes = new Set();
       this.renderer = renderer;
     }
-    push(e) {
-      let t = this._pushFilterFrame();
-      let filters = e.filterEffect.filters;
-      t.skip = false;
-      t.useClip = false;
-      t.filters = filters;
-      t.container = e.container;
-      t.cssFilterString = "";
+    push(instruction) {
+      let frame = this._pushFilterFrame();
+      let filters = instruction.filterEffect.filters;
+      frame.skip = false;
+      frame.useClip = false;
+      frame.filters = filters;
+      frame.container = instruction.container;
+      frame.cssFilterString = "";
       if (filters.every((c) => !c.enabled)) {
-        t.skip = true;
+        frame.skip = true;
         return;
       }
-      let a = [];
-      let s = 1;
+      let cssFilters = [];
+      let filterAlpha = 1;
       for (let c of filters) {
         if (!c.enabled) continue;
         if (!isCanvasFilterCapable(c)) {
@@ -64,63 +64,63 @@ var initCanvasFilterSystem = __esm(() => {
           continue;
         }
         if (canvasFilterString) {
-          a.push(canvasFilterString);
+          cssFilters.push(canvasFilterString);
         }
       }
-      if (a.length === 0 && s === 1) {
-        t.skip = true;
+      if (cssFilters.length === 0 && filterAlpha === 1) {
+        frame.skip = true;
         return;
       }
-      t.cssFilterString = a.join(" ");
-      this._calculateFilterArea(e, t.bounds);
-      t.useClip = !!e.filterEffect.filterArea;
+      frame.cssFilterString = cssFilters.join(" ");
+      this._calculateFilterArea(instruction, frame.bounds);
+      frame.useClip = !!instruction.filterEffect.filterArea;
       let activeContext = this.renderer.canvasContext.activeContext;
       let filter = activeContext.filter || "none";
       this._savedStates.push({ filter, alphaMultiplier: this._alphaMultiplier });
       if (
-        t.useClip &&
-        Number.isFinite(t.bounds.width) &&
-        Number.isFinite(t.bounds.height) &&
-        t.bounds.width > 0 &&
-        t.bounds.height > 0
+        frame.useClip &&
+        Number.isFinite(frame.bounds.width) &&
+        Number.isFinite(frame.bounds.height) &&
+        frame.bounds.width > 0 &&
+        frame.bounds.height > 0
       ) {
         let activeResolution = this.renderer.canvasContext.activeResolution || 1;
         activeContext.save();
         activeContext.setTransform(1, 0, 0, 1, 0, 0);
         activeContext.beginPath();
         activeContext.rect(
-          t.bounds.x * activeResolution,
-          t.bounds.y * activeResolution,
-          t.bounds.width * activeResolution,
-          t.bounds.height * activeResolution,
+          frame.bounds.x * activeResolution,
+          frame.bounds.y * activeResolution,
+          frame.bounds.width * activeResolution,
+          frame.bounds.height * activeResolution,
         );
         activeContext.clip();
-      } else t.useClip = false;
-      if (s !== 1) {
-        this._alphaMultiplier *= s;
+      } else frame.useClip = false;
+      if (filterAlpha !== 1) {
+        this._alphaMultiplier *= filterAlpha;
       }
-      if (t.cssFilterString) {
-        activeContext.filter = filter !== "none" ? `${filter} ${t.cssFilterString}` : t.cssFilterString;
+      if (frame.cssFilterString) {
+        activeContext.filter = filter !== "none" ? `${filter} ${frame.cssFilterString}` : frame.cssFilterString;
       }
     }
     pop() {
-      let e = this._popFilterFrame();
-      if (e.skip) return;
-      let t = this._savedStates.pop();
-      if (!t) return;
+      let frame = this._popFilterFrame();
+      if (frame.skip) return;
+      let savedState = this._savedStates.pop();
+      if (!savedState) return;
       let activeContext = this.renderer.canvasContext.activeContext;
-      if (e.useClip) {
+      if (frame.useClip) {
         activeContext.restore();
       } else {
-        activeContext.filter = t.filter;
+        activeContext.filter = savedState.filter;
       }
-      this._alphaMultiplier = t.alphaMultiplier;
+      this._alphaMultiplier = savedState.alphaMultiplier;
     }
-    generateFilteredTexture({ texture: e, filters: t }) {
-      if (!t?.length || t.every((w) => !w.enabled)) return e;
-      let r = [];
-      let a = 1;
-      for (let w of t) {
+    generateFilteredTexture({ texture, filters }) {
+      if (!filters?.length || filters.every((w) => !w.enabled)) return texture;
+      let cssFilters = [];
+      let alpha = 1;
+      for (let w of filters) {
         if (!w.enabled) continue;
         if (!isCanvasFilterCapable(w)) {
           this._warnUnsupportedFilter(w);
@@ -132,56 +132,57 @@ var initCanvasFilterSystem = __esm(() => {
           continue;
         }
         if (canvasFilterString) {
-          r.push(canvasFilterString);
+          cssFilters.push(canvasFilterString);
         }
       }
-      if (r.length === 0 && a === 1) return e;
-      let canvasSource = canvasUtils.getCanvasSource(e);
-      if (!canvasSource) return e;
-      let frame = e.frame;
-      let resolution = e.source._resolution ?? e.source.resolution ?? 1;
+      if (cssFilters.length === 0 && alpha === 1) return texture;
+      let canvasSource = canvasUtils.getCanvasSource(texture);
+      if (!canvasSource) return texture;
+      let frame = texture.frame;
+      let resolution = texture.source._resolution ?? texture.source.resolution ?? 1;
       let width = frame.width;
       let height = frame.height;
       let optimalCanvasAndContext = CanvasPool.getOptimalCanvasAndContext(width, height, resolution);
-      let { canvas: b, context: _ } = optimalCanvasAndContext;
-      _.setTransform(1, 0, 0, 1, 0, 0);
-      _.clearRect(0, 0, b.width, b.height);
-      if (r.length) {
-        _.filter = r.join(" ");
+      let { canvas, context } = optimalCanvasAndContext;
+      context.setTransform(1, 0, 0, 1, 0, 0);
+      context.clearRect(0, 0, canvas.width, canvas.height);
+      if (cssFilters.length) {
+        context.filter = cssFilters.join(" ");
       }
-      if (a !== 1) {
-        _.globalAlpha = a;
+      if (alpha !== 1) {
+        context.globalAlpha = alpha;
       }
-      let u = frame.x * resolution;
-      let p = frame.y * resolution;
-      let m = width * resolution;
-      let v = height * resolution;
-      _.drawImage(canvasSource, u, p, m, v, 0, 0, m, v);
-      _.filter = "none";
-      _.globalAlpha = 1;
-      return getPo2TextureFromSource(b, width, height, resolution);
+      let sourceX = frame.x * resolution;
+      let sourceY = frame.y * resolution;
+      let sourceWidth = width * resolution;
+      let sourceHeight = height * resolution;
+      context.drawImage(canvasSource, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, sourceWidth, sourceHeight);
+      context.filter = "none";
+      context.globalAlpha = 1;
+      return getPo2TextureFromSource(canvas, width, height, resolution);
     }
-    _calculateFilterArea(e, t) {
-      if (e.renderables) {
-        getGlobalRenderableBounds(e.renderables, t);
+    _calculateFilterArea(instruction, bounds) {
+      if (instruction.renderables) {
+        getGlobalRenderableBounds(instruction.renderables, bounds);
       } else {
-        if (e.filterEffect.filterArea) {
-          t.clear();
-          t.addRect(e.filterEffect.filterArea);
-          t.applyMatrix(e.container.worldTransform);
+        if (instruction.filterEffect.filterArea) {
+          bounds.clear();
+          bounds.addRect(instruction.filterEffect.filterArea);
+          bounds.applyMatrix(instruction.container.worldTransform);
         } else {
-          e.container.getFastGlobalBounds(true, t);
+          instruction.container.getFastGlobalBounds(true, bounds);
         }
       }
-      if (e.container) {
-        let cacheToLocalTransform = (e.container.renderGroup || e.container.parentRenderGroup)?.cacheToLocalTransform;
+      if (instruction.container) {
+        let cacheToLocalTransform = (instruction.container.renderGroup || instruction.container.parentRenderGroup)
+          ?.cacheToLocalTransform;
         if (cacheToLocalTransform) {
-          t.applyMatrix(cacheToLocalTransform);
+          bounds.applyMatrix(cacheToLocalTransform);
         }
       }
     }
-    _warnUnsupportedFilter(e) {
-      let name = e?.constructor?.name || "Filter";
+    _warnUnsupportedFilter(filter) {
+      let name = filter?.constructor?.name || "Filter";
       if (!this._warnedFilterTypes.has(name)) {
         this._warnedFilterTypes.add(name);
         console.warn(`CanvasRenderer: filter "${name}" is not supported in Canvas2D and will be skipped.`);
@@ -191,12 +192,12 @@ var initCanvasFilterSystem = __esm(() => {
       return this._alphaMultiplier;
     }
     _pushFilterFrame() {
-      let e = this._filterStack[this._filterStackIndex];
-      if (!e) {
-        e = this._filterStack[this._filterStackIndex] = new CanvasFilterFrame();
+      let frame = this._filterStack[this._filterStackIndex];
+      if (!frame) {
+        frame = this._filterStack[this._filterStackIndex] = new CanvasFilterFrame();
       }
       this._filterStackIndex++;
-      return e;
+      return frame;
     }
     _popFilterFrame() {
       return this._filterStackIndex <= 0

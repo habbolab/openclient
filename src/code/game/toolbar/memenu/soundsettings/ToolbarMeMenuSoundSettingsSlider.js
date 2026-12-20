@@ -18,22 +18,22 @@ var ToolbarMeMenuSoundSettingsSlider = class {
     this._soundSettingsItem = null;
     this._sliderContainer = null;
   }
-  setValue(e) {
+  setValue(value) {
     if (this._sliderContainer == null) return;
     let childByName = this._sliderContainer.findChildByName("slider_button");
     if (childByName != null) {
-      childByName.x = this.getSliderPosition(e);
+      childByName.x = this.getSliderPosition(value);
     }
   }
-  getSliderPosition(e) {
-    return Math.trunc(this._referenceWidth * ((e - this._minValue) / (this._maxValue - this._minValue)));
+  getSliderPosition(value) {
+    return Math.trunc(this._referenceWidth * ((value - this._minValue) / (this._maxValue - this._minValue)));
   }
-  getValue(e) {
-    return (e / this._referenceWidth) * (this._maxValue - this._minValue) + this._minValue;
+  getValue(position) {
+    return (position / this._referenceWidth) * (this._maxValue - this._minValue) + this._minValue;
   }
-  buttonProcedure = __name((e, t) => {
-    if (e.type === WindowEvent.WINDOW_EVENT_RELOCATED) {
-      this._soundSettingsItem?.saveVolume(this.getValue(t.x), false);
+  buttonProcedure = __name((event, window) => {
+    if (event.type === WindowEvent.WINDOW_EVENT_RELOCATED) {
+      this._soundSettingsItem?.saveVolume(this.getValue(window.x), false);
     }
   }, "buttonProcedure");
   displaySlider() {

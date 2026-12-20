@@ -22,22 +22,22 @@ var WindowMouseListener = class extends WindowMouseOperator {
     this._eventTypes.length = 0;
     return super.end(windowModel);
   }
-  handler = __name((...e) => {
-    let t = e[0];
+  handler = __name((...args) => {
+    let event = args[0];
     if (
-      !(!this._working || this._window === null || this._window.disposed || t == null) &&
-      !(this._eventTypes.indexOf(t.type) < 0)
+      !(!this._working || this._window === null || this._window.disposed || event == null) &&
+      !(this._eventTypes.indexOf(event.type) < 0)
     ) {
-      if (t instanceof WindowMouseEvent) {
-        let r = this._window.hitTestGlobalPoint(new FlashPoint(t.stageX, t.stageY));
+      if (event instanceof WindowMouseEvent) {
+        let isInside = this._window.hitTestGlobalPoint(new FlashPoint(event.stageX, event.stageY));
         if (
-          (this._areaLimit === MouseListenerType.AREA_LIMIT_INSIDE && !r) ||
-          (this._areaLimit === MouseListenerType.AREA_LIMIT_OUTSIDE && r)
+          (this._areaLimit === MouseListenerType.AREA_LIMIT_INSIDE && !isInside) ||
+          (this._areaLimit === MouseListenerType.AREA_LIMIT_OUTSIDE && isInside)
         )
           return;
       }
-      this._window.update(null, t);
+      this._window.update(null, event);
     }
   }, "handler");
-  operate(e, t) {}
+  operate(mouseX, mouseY) {}
 };

@@ -53,136 +53,136 @@ var initBounds = __esm(() => {
       this.maxX = maxX;
       this.maxY = maxY;
     }
-    addFrame(e, t, r, a, s) {
-      if (!s) {
-        s = this.matrix;
+    addFrame(left, top, right, bottom, matrix) {
+      if (!matrix) {
+        matrix = this.matrix;
       }
-      let o = s.a;
-      let d = s.b;
-      let c = s.c;
-      let f = s.d;
-      let l = s.tx;
-      let b = s.ty;
-      let _ = this.minX;
-      let u = this.minY;
-      let p = this.maxX;
-      let m = this.maxY;
-      let v = o * e + c * t + l;
-      let w = d * e + f * t + b;
-      if (v < _) {
-        _ = v;
-      }
-      if (w < u) {
-        u = w;
-      }
-      if (v > p) {
-        p = v;
-      }
-      if (w > m) {
-        m = w;
-      }
-      v = o * r + c * t + l;
-      w = d * r + f * t + b;
-      if (v < _) {
-        _ = v;
-      }
-      if (w < u) {
-        u = w;
-      }
-      if (v > p) {
-        p = v;
-      }
-      if (w > m) {
-        m = w;
-      }
-      v = o * e + c * a + l;
-      w = d * e + f * a + b;
-      if (v < _) {
-        _ = v;
-      }
-      if (w < u) {
-        u = w;
-      }
-      if (v > p) {
-        p = v;
-      }
-      if (w > m) {
-        m = w;
-      }
-      v = o * r + c * a + l;
-      w = d * r + f * a + b;
-      if (v < _) {
-        _ = v;
-      }
-      if (w < u) {
-        u = w;
-      }
-      if (v > p) {
-        p = v;
-      }
-      if (w > m) {
-        m = w;
-      }
-      this.minX = _;
-      this.minY = u;
-      this.maxX = p;
-      this.maxY = m;
-    }
-    addRect(e, t) {
-      this.addFrame(e.x, e.y, e.x + e.width, e.y + e.height, t);
-    }
-    addBounds(e, t) {
-      this.addFrame(e.minX, e.minY, e.maxX, e.maxY, t);
-    }
-    addBoundsMask(e) {
-      this.minX = this.minX > e.minX ? this.minX : e.minX;
-      this.minY = this.minY > e.minY ? this.minY : e.minY;
-      this.maxX = this.maxX < e.maxX ? this.maxX : e.maxX;
-      this.maxY = this.maxY < e.maxY ? this.maxY : e.maxY;
-    }
-    applyMatrix(e) {
+      let matrixA = matrix.a;
+      let matrixB = matrix.b;
+      let matrixC = matrix.c;
+      let matrixD = matrix.d;
+      let matrixTx = matrix.tx;
+      let matrixTy = matrix.ty;
       let minX = this.minX;
       let minY = this.minY;
       let maxX = this.maxX;
       let maxY = this.maxY;
-      let { a: o, b: d, c, d: f, tx: l, ty: b } = e;
-      let _ = o * minX + c * minY + l;
-      let u = d * minX + f * minY + b;
-      this.minX = _;
-      this.minY = u;
-      this.maxX = _;
-      this.maxY = u;
-      _ = o * maxX + c * minY + l;
-      u = d * maxX + f * minY + b;
-      this.minX = _ < this.minX ? _ : this.minX;
-      this.minY = u < this.minY ? u : this.minY;
-      this.maxX = _ > this.maxX ? _ : this.maxX;
-      this.maxY = u > this.maxY ? u : this.maxY;
-      _ = o * minX + c * maxY + l;
-      u = d * minX + f * maxY + b;
-      this.minX = _ < this.minX ? _ : this.minX;
-      this.minY = u < this.minY ? u : this.minY;
-      this.maxX = _ > this.maxX ? _ : this.maxX;
-      this.maxY = u > this.maxY ? u : this.maxY;
-      _ = o * maxX + c * maxY + l;
-      u = d * maxX + f * maxY + b;
-      this.minX = _ < this.minX ? _ : this.minX;
-      this.minY = u < this.minY ? u : this.minY;
-      this.maxX = _ > this.maxX ? _ : this.maxX;
-      this.maxY = u > this.maxY ? u : this.maxY;
+      let x = matrixA * left + matrixC * top + matrixTx;
+      let y = matrixB * left + matrixD * top + matrixTy;
+      if (x < minX) {
+        minX = x;
+      }
+      if (y < minY) {
+        minY = y;
+      }
+      if (x > maxX) {
+        maxX = x;
+      }
+      if (y > maxY) {
+        maxY = y;
+      }
+      x = matrixA * right + matrixC * top + matrixTx;
+      y = matrixB * right + matrixD * top + matrixTy;
+      if (x < minX) {
+        minX = x;
+      }
+      if (y < minY) {
+        minY = y;
+      }
+      if (x > maxX) {
+        maxX = x;
+      }
+      if (y > maxY) {
+        maxY = y;
+      }
+      x = matrixA * left + matrixC * bottom + matrixTx;
+      y = matrixB * left + matrixD * bottom + matrixTy;
+      if (x < minX) {
+        minX = x;
+      }
+      if (y < minY) {
+        minY = y;
+      }
+      if (x > maxX) {
+        maxX = x;
+      }
+      if (y > maxY) {
+        maxY = y;
+      }
+      x = matrixA * right + matrixC * bottom + matrixTx;
+      y = matrixB * right + matrixD * bottom + matrixTy;
+      if (x < minX) {
+        minX = x;
+      }
+      if (y < minY) {
+        minY = y;
+      }
+      if (x > maxX) {
+        maxX = x;
+      }
+      if (y > maxY) {
+        maxY = y;
+      }
+      this.minX = minX;
+      this.minY = minY;
+      this.maxX = maxX;
+      this.maxY = maxY;
     }
-    fit(e) {
-      if (this.minX < e.left) {
-        this.minX = e.left;
+    addRect(rectangle, matrix) {
+      this.addFrame(rectangle.x, rectangle.y, rectangle.x + rectangle.width, rectangle.y + rectangle.height, matrix);
+    }
+    addBounds(bounds, matrix) {
+      this.addFrame(bounds.minX, bounds.minY, bounds.maxX, bounds.maxY, matrix);
+    }
+    addBoundsMask(mask) {
+      this.minX = this.minX > mask.minX ? this.minX : mask.minX;
+      this.minY = this.minY > mask.minY ? this.minY : mask.minY;
+      this.maxX = this.maxX < mask.maxX ? this.maxX : mask.maxX;
+      this.maxY = this.maxY < mask.maxY ? this.maxY : mask.maxY;
+    }
+    applyMatrix(matrix) {
+      let minX = this.minX;
+      let minY = this.minY;
+      let maxX = this.maxX;
+      let maxY = this.maxY;
+      let { a: matrixA, b: matrixB, c: matrixC, d: matrixD, tx: matrixTx, ty: matrixTy } = matrix;
+      let x = matrixA * minX + matrixC * minY + matrixTx;
+      let y = matrixB * minX + matrixD * minY + matrixTy;
+      this.minX = x;
+      this.minY = y;
+      this.maxX = x;
+      this.maxY = y;
+      x = matrixA * maxX + matrixC * minY + matrixTx;
+      y = matrixB * maxX + matrixD * minY + matrixTy;
+      this.minX = x < this.minX ? x : this.minX;
+      this.minY = y < this.minY ? y : this.minY;
+      this.maxX = x > this.maxX ? x : this.maxX;
+      this.maxY = y > this.maxY ? y : this.maxY;
+      x = matrixA * minX + matrixC * maxY + matrixTx;
+      y = matrixB * minX + matrixD * maxY + matrixTy;
+      this.minX = x < this.minX ? x : this.minX;
+      this.minY = y < this.minY ? y : this.minY;
+      this.maxX = x > this.maxX ? x : this.maxX;
+      this.maxY = y > this.maxY ? y : this.maxY;
+      x = matrixA * maxX + matrixC * maxY + matrixTx;
+      y = matrixB * maxX + matrixD * maxY + matrixTy;
+      this.minX = x < this.minX ? x : this.minX;
+      this.minY = y < this.minY ? y : this.minY;
+      this.maxX = x > this.maxX ? x : this.maxX;
+      this.maxY = y > this.maxY ? y : this.maxY;
+    }
+    fit(rectangle) {
+      if (this.minX < rectangle.left) {
+        this.minX = rectangle.left;
       }
-      if (this.maxX > e.right) {
-        this.maxX = e.right;
+      if (this.maxX > rectangle.right) {
+        this.maxX = rectangle.right;
       }
-      if (this.minY < e.top) {
-        this.minY = e.top;
+      if (this.minY < rectangle.top) {
+        this.minY = rectangle.top;
       }
-      if (this.maxY > e.bottom) {
-        this.maxY = e.bottom;
+      if (this.maxY > rectangle.bottom) {
+        this.maxY = rectangle.bottom;
       }
       return this;
     }
@@ -201,11 +201,11 @@ var initBounds = __esm(() => {
       }
       return this;
     }
-    pad(e, t = e) {
-      this.minX -= e;
-      this.maxX += e;
-      this.minY -= t;
-      this.maxY += t;
+    pad(paddingX, paddingY = paddingX) {
+      this.minX -= paddingX;
+      this.maxX += paddingX;
+      this.minY -= paddingY;
+      this.maxY += paddingY;
       return this;
     }
     ceil() {
@@ -218,40 +218,40 @@ var initBounds = __esm(() => {
     clone() {
       return new Bounds(this.minX, this.minY, this.maxX, this.maxY);
     }
-    scale(e, t = e) {
-      this.minX *= e;
-      this.minY *= t;
-      this.maxX *= e;
-      this.maxY *= t;
+    scale(scaleX, scaleY = scaleX) {
+      this.minX *= scaleX;
+      this.minY *= scaleY;
+      this.maxX *= scaleX;
+      this.maxY *= scaleY;
       return this;
     }
     get x() {
       return this.minX;
     }
     set x(minX) {
-      let t = this.maxX - this.minX;
+      let width = this.maxX - this.minX;
       this.minX = minX;
-      this.maxX = minX + t;
+      this.maxX = minX + width;
     }
     get y() {
       return this.minY;
     }
     set y(minY) {
-      let t = this.maxY - this.minY;
+      let height = this.maxY - this.minY;
       this.minY = minY;
-      this.maxY = minY + t;
+      this.maxY = minY + height;
     }
     get width() {
       return this.maxX - this.minX;
     }
-    set width(e) {
-      this.maxX = this.minX + e;
+    set width(width) {
+      this.maxX = this.minX + width;
     }
     get height() {
       return this.maxY - this.minY;
     }
-    set height(e) {
-      this.maxY = this.minY + e;
+    set height(height) {
+      this.maxY = this.minY + height;
     }
     get left() {
       return this.minX;
@@ -271,46 +271,46 @@ var initBounds = __esm(() => {
     get isValid() {
       return this.minX + this.minY !== 1 / 0;
     }
-    addVertexData(e, t, r, a) {
-      let s = this.minX;
-      let o = this.minY;
-      let d = this.maxX;
-      let c = this.maxY;
-      if (!a) {
-        a = this.matrix;
+    addVertexData(vertices, beginOffset, endOffset, matrix) {
+      let minX = this.minX;
+      let minY = this.minY;
+      let maxX = this.maxX;
+      let maxY = this.maxY;
+      if (!matrix) {
+        matrix = this.matrix;
       }
-      let f = a.a;
-      let l = a.b;
-      let b = a.c;
-      let _ = a.d;
-      let u = a.tx;
-      let p = a.ty;
-      for (let i = t; i < r; i += 2) {
-        let v = e[i];
-        let w = e[i + 1];
-        let I = f * v + b * w + u;
-        let C = l * v + _ * w + p;
-        s = I < s ? I : s;
-        o = C < o ? C : o;
-        d = I > d ? I : d;
-        c = C > c ? C : c;
+      let matrixA = matrix.a;
+      let matrixB = matrix.b;
+      let matrixC = matrix.c;
+      let matrixD = matrix.d;
+      let matrixTx = matrix.tx;
+      let matrixTy = matrix.ty;
+      for (let i = beginOffset; i < endOffset; i += 2) {
+        let x = vertices[i];
+        let y = vertices[i + 1];
+        let transformedX = matrixA * x + matrixC * y + matrixTx;
+        let transformedY = matrixB * x + matrixD * y + matrixTy;
+        minX = transformedX < minX ? transformedX : minX;
+        minY = transformedY < minY ? transformedY : minY;
+        maxX = transformedX > maxX ? transformedX : maxX;
+        maxY = transformedY > maxY ? transformedY : maxY;
       }
-      this.minX = s;
-      this.minY = o;
-      this.maxX = d;
-      this.maxY = c;
+      this.minX = minX;
+      this.minY = minY;
+      this.maxX = maxX;
+      this.maxY = maxY;
     }
-    containsPoint(e, t) {
-      return this.minX <= e && this.minY <= t && this.maxX >= e && this.maxY >= t;
+    containsPoint(x, y) {
+      return this.minX <= x && this.minY <= y && this.maxX >= x && this.maxY >= y;
     }
     toString() {
       return `[pixi.js:Bounds minX=${this.minX} minY=${this.minY} maxX=${this.maxX} maxY=${this.maxY} width=${this.width} height=${this.height}]`;
     }
-    copyFrom(e) {
-      this.minX = e.minX;
-      this.minY = e.minY;
-      this.maxX = e.maxX;
-      this.maxY = e.maxY;
+    copyFrom(bounds) {
+      this.minX = bounds.minX;
+      this.minY = bounds.minY;
+      this.maxX = bounds.maxX;
+      this.maxY = bounds.maxY;
       return this;
     }
   };

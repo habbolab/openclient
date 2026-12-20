@@ -1,6 +1,6 @@
 var TextLineMetrics = class {
-  constructor(e = 0, width = 0, height = 0, ascent = 0, descent = 0, leading = 0) {
-    this.x = e;
+  constructor(x = 0, width = 0, height = 0, ascent = 0, descent = 0, leading = 0) {
+    this.x = x;
     this.width = width;
     this.height = height;
     this.ascent = ascent;

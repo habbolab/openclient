@@ -59,16 +59,16 @@ var FurnitureClothingChangeWidgetHandler = class FurnitureClothingChangeWidgetHa
         let model = this._container?.roomEngine?.getRoomObject(t.roomId, t.objectId, t.objectCategory)?.getModel();
         if (model == null || this._container?.avatarEditor == null) return null;
         this._objectId = t.objectId;
-        let s = FurnitureClothingChangeWidgetHandler.MALE;
-        let o = model.getString(RoomObjectVariableEnum.FURNITURE_CLOTHING_BOY);
-        if (o == null || o === "") {
-          o = FurnitureClothingChangeWidgetHandler.DEFAULT_BOY_CLOTHES;
+        let gender = FurnitureClothingChangeWidgetHandler.MALE;
+        let clothes = model.getString(RoomObjectVariableEnum.FURNITURE_CLOTHING_BOY);
+        if (clothes == null || clothes === "") {
+          clothes = FurnitureClothingChangeWidgetHandler.DEFAULT_BOY_CLOTHES;
         }
         if (t.gender === FurnitureClothingChangeWidgetHandler.FEMALE) {
-          s = FurnitureClothingChangeWidgetHandler.FEMALE;
-          o = model.getString(RoomObjectVariableEnum.FURNITURE_CLOTHING_GIRL);
-          if (o == null || o === "") {
-            o = FurnitureClothingChangeWidgetHandler.DEFAULT_GIRL_CLOTHES;
+          gender = FurnitureClothingChangeWidgetHandler.FEMALE;
+          clothes = model.getString(RoomObjectVariableEnum.FURNITURE_CLOTHING_GIRL);
+          if (clothes == null || clothes === "") {
+            clothes = FurnitureClothingChangeWidgetHandler.DEFAULT_GIRL_CLOTHES;
           }
         }
         if (
@@ -82,8 +82,8 @@ var FurnitureClothingChangeWidgetHandler = class FurnitureClothingChangeWidgetHa
         ) {
           this._container.avatarEditor.loadAvatarInEditor(
             AvatarEditorInstanceId.FURNITURE_AVATAR_EDITOR,
-            o,
-            s,
+            clothes,
+            gender,
             HabboClubLevelEnum.NO_CLUB,
           );
           this._container.events?.dispatchEvent?.(
@@ -105,9 +105,9 @@ var FurnitureClothingChangeWidgetHandler = class FurnitureClothingChangeWidgetHa
     return [];
   }
   processEvent(event) {}
-  saveFigure(e, t) {
+  saveFigure(figureString, gender) {
     if (this._container != null) {
-      this._container.roomSession?.sendUpdateClothingChangeFurniture(this._objectId, t, e);
+      this._container.roomSession?.sendUpdateClothingChangeFurniture(this._objectId, gender, figureString);
       this._container.avatarEditor?.close(AvatarEditorInstanceId.FURNITURE_AVATAR_EDITOR);
     }
   }

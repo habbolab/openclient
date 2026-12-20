@@ -1,6 +1,6 @@
 var SelectProductEvent = class extends CatalogWidgetEvent {
-  constructor(offer, r = false, a = false) {
-    super(CatalogWidgetEventEnum.SELECT_PRODUCT, r, a);
+  constructor(offer, bubbles = false, cancelable = false) {
+    super(CatalogWidgetEventEnum.SELECT_PRODUCT, bubbles, cancelable);
     this._offer = offer;
   }
   static {

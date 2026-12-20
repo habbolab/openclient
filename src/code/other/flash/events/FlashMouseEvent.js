@@ -1,8 +1,8 @@
 var FlashMouseEvent = class extends FlashEvent {
   constructor(
-    t = "",
-    r = false,
-    a = false,
+    type = "",
+    bubbles = false,
+    cancelable = false,
     localX = 0,
     localY = 0,
     relatedObject = null,
@@ -15,7 +15,7 @@ var FlashMouseEvent = class extends FlashEvent {
     stageY = localY,
     clickCount = 0,
   ) {
-    super(t, r, a);
+    super(type, bubbles, cancelable);
     this.localX = localX;
     this.localY = localY;
     this.relatedObject = relatedObject;

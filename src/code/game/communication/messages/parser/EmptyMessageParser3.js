@@ -5,7 +5,7 @@ var EmptyMessageParser3 = class {
   flush() {
     return true;
   }
-  parse(e) {
+  parse(wrapper) {
     return true;
   }
 };

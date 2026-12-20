@@ -13,257 +13,327 @@ var CollisionDetection = class CollisionDetection {
   static BOUNDING_DATA_TRIPLE_CIRCLE_FIRST_OFFSET = 3;
   static BOUNDING_DATA_TRIPLE_CIRCLE_THIRD_OFFSET = 4;
   static BOUNDING_DATA_TRIPLE_CIRCLE_LARGEST_DISTANCE = 5;
-  static testForObjectToObjectCollision(e, t) {
-    if (t === e) return false;
-    switch (t.boundingType) {
+  static testForObjectToObjectCollision(sourceObject, targetObject) {
+    if (targetObject === sourceObject) return false;
+    switch (targetObject.boundingType) {
       case CollisionDetection.BOUNDING_TYPE_CIRCLE:
-        switch (e.boundingType) {
+        switch (sourceObject.boundingType) {
           case CollisionDetection.BOUNDING_TYPE_POINT:
-            return CollisionDetection.testPointToCircleCollision(e, t);
+            return CollisionDetection.testPointToCircleCollision(sourceObject, targetObject);
           case CollisionDetection.BOUNDING_TYPE_CIRCLE:
-            return CollisionDetection.testCircleToCircleCollision(e, t);
+            return CollisionDetection.testCircleToCircleCollision(sourceObject, targetObject);
           case CollisionDetection.BOUNDING_TYPE_TRIPLE_CIRCLE:
-            return CollisionDetection.testCircleToTripleCircleCollision(t, e);
+            return CollisionDetection.testCircleToTripleCircleCollision(targetObject, sourceObject);
           default:
             return false;
         }
       case CollisionDetection.BOUNDING_TYPE_TRIPLE_CIRCLE:
-        switch (e.boundingType) {
+        switch (sourceObject.boundingType) {
           case CollisionDetection.BOUNDING_TYPE_POINT:
-            return CollisionDetection.testPointToTripleCircleCollision(e, t);
+            return CollisionDetection.testPointToTripleCircleCollision(sourceObject, targetObject);
           case CollisionDetection.BOUNDING_TYPE_CIRCLE:
-            return CollisionDetection.testCircleToTripleCircleCollision(e, t);
+            return CollisionDetection.testCircleToTripleCircleCollision(sourceObject, targetObject);
           case CollisionDetection.BOUNDING_TYPE_TRIPLE_CIRCLE:
-            return CollisionDetection.testTripleCircleToTripleCircleCollision(e, t);
+            return CollisionDetection.testTripleCircleToTripleCircleCollision(sourceObject, targetObject);
           default:
             return false;
         }
       case CollisionDetection.BOUNDING_TYPE_BOX:
         return (
-          e.boundingType === CollisionDetection.BOUNDING_TYPE_POINT && CollisionDetection.testPointToBoxCollision(e, t)
+          sourceObject.boundingType === CollisionDetection.BOUNDING_TYPE_POINT &&
+          CollisionDetection.testPointToBoxCollision(sourceObject, targetObject)
         );
       default:
         return false;
     }
   }
-  static testPointToCircleCollision(e, t) {
-    return e.location3D.isInDistance(t.location3D, t.boundingData[0]);
+  static testPointToCircleCollision(pointObject, circleObject) {
+    return pointObject.location3D.isInDistance(circleObject.location3D, circleObject.boundingData[0]);
   }
-  static testPointToBoxCollision(e, t) {
-    let boundingData = t.boundingData;
+  static testPointToBoxCollision(pointObject, boxObject) {
+    let boundingData = boxObject.boundingData;
     return (
-      e.location3D.x > t.location3D.x + boundingData[0] &&
-      e.location3D.x < t.location3D.x + boundingData[2] &&
-      e.location3D.y > t.location3D.y + boundingData[1] &&
-      e.location3D.y < t.location3D.y + boundingData[3]
+      pointObject.location3D.x > boxObject.location3D.x + boundingData[0] &&
+      pointObject.location3D.x < boxObject.location3D.x + boundingData[2] &&
+      pointObject.location3D.y > boxObject.location3D.y + boundingData[1] &&
+      pointObject.location3D.y < boxObject.location3D.y + boundingData[3]
     );
   }
-  static testCircleToCircleCollision(e, t) {
-    return e.location3D.isInDistance(t.location3D, e.boundingData[0] + t.boundingData[0]);
+  static testCircleToCircleCollision(firstCircleObject, secondCircleObject) {
+    return firstCircleObject.location3D.isInDistance(
+      secondCircleObject.location3D,
+      firstCircleObject.boundingData[0] + secondCircleObject.boundingData[0],
+    );
   }
-  static testPointToTripleCircleCollision(e, t) {
+  static testPointToTripleCircleCollision(pointObject, tripleCircleObject) {
     if (
-      CollisionDetection.absoluteValue(t.location3D.x - e.location3D.x) > t.boundingData[5] ||
-      CollisionDetection.absoluteValue(t.location3D.y - e.location3D.y) > t.boundingData[5]
+      CollisionDetection.absoluteValue(tripleCircleObject.location3D.x - pointObject.location3D.x) >
+        tripleCircleObject.boundingData[5] ||
+      CollisionDetection.absoluteValue(tripleCircleObject.location3D.y - pointObject.location3D.y) >
+        tripleCircleObject.boundingData[5]
     )
       return false;
-    let s =
-      t.location3D.x +
-      JavaMathUtil.javaDiv((Direction360.getBaseVectorXComponent(t.direction360.intValue()) * t.boundingData[3]) / 256);
-    let o =
-      t.location3D.y +
-      JavaMathUtil.javaDiv((Direction360.getBaseVectorYComponent(t.direction360.intValue()) * t.boundingData[3]) / 256);
+    let firstCircleX =
+      tripleCircleObject.location3D.x +
+      JavaMathUtil.javaDiv(
+        (Direction360.getBaseVectorXComponent(tripleCircleObject.direction360.intValue()) *
+          tripleCircleObject.boundingData[3]) /
+          256,
+      );
+    let firstCircleY =
+      tripleCircleObject.location3D.y +
+      JavaMathUtil.javaDiv(
+        (Direction360.getBaseVectorYComponent(tripleCircleObject.direction360.intValue()) *
+          tripleCircleObject.boundingData[3]) /
+          256,
+      );
     if (
-      Location3D.isInDistanceStatic(s, o, e.location3D.x, e.location3D.y, t.boundingData[0]) ||
-      Location3D.isInDistanceStatic(t.location3D.x, t.location3D.y, e.location3D.x, e.location3D.y, t.boundingData[1])
-    )
-      return true;
-    let d =
-      t.location3D.x +
-      JavaMathUtil.javaDiv((Direction360.getBaseVectorXComponent(t.direction360.intValue()) * t.boundingData[4]) / 256);
-    let c =
-      t.location3D.y +
-      JavaMathUtil.javaDiv((Direction360.getBaseVectorYComponent(t.direction360.intValue()) * t.boundingData[4]) / 256);
-    return Location3D.isInDistanceStatic(d, c, e.location3D.x, e.location3D.y, t.boundingData[2]);
-  }
-  static testCircleToTripleCircleCollision(e, t) {
-    if (
-      CollisionDetection.absoluteValue(t.location3D.x - e.location3D.x) > e.boundingData[0] + t.boundingData[5] ||
-      CollisionDetection.absoluteValue(t.location3D.y - e.location3D.y) > e.boundingData[0] + t.boundingData[5]
-    )
-      return false;
-    let s =
-      t.location3D.x +
-      JavaMathUtil.javaDiv((Direction360.getBaseVectorXComponent(t.direction360.intValue()) * t.boundingData[3]) / 256);
-    let o =
-      t.location3D.y +
-      JavaMathUtil.javaDiv((Direction360.getBaseVectorYComponent(t.direction360.intValue()) * t.boundingData[3]) / 256);
-    if (
-      Location3D.isInDistanceStatic(s, o, e.location3D.x, e.location3D.y, t.boundingData[0] + e.boundingData[0]) ||
       Location3D.isInDistanceStatic(
-        t.location3D.x,
-        t.location3D.y,
-        e.location3D.x,
-        e.location3D.y,
-        t.boundingData[1] + e.boundingData[0],
+        firstCircleX,
+        firstCircleY,
+        pointObject.location3D.x,
+        pointObject.location3D.y,
+        tripleCircleObject.boundingData[0],
+      ) ||
+      Location3D.isInDistanceStatic(
+        tripleCircleObject.location3D.x,
+        tripleCircleObject.location3D.y,
+        pointObject.location3D.x,
+        pointObject.location3D.y,
+        tripleCircleObject.boundingData[1],
       )
     )
       return true;
-    let d =
-      t.location3D.x +
-      JavaMathUtil.javaDiv((Direction360.getBaseVectorXComponent(t.direction360.intValue()) * t.boundingData[4]) / 256);
-    let c =
-      t.location3D.y +
-      JavaMathUtil.javaDiv((Direction360.getBaseVectorYComponent(t.direction360.intValue()) * t.boundingData[4]) / 256);
-    return Location3D.isInDistanceStatic(d, c, e.location3D.x, e.location3D.y, t.boundingData[2] + e.boundingData[0]);
-  }
-  static testTripleCircleToTripleCircleCollision(e, t) {
-    if (
-      CollisionDetection.absoluteValue(t.location3D.x - e.location3D.x) >
-        e.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_LARGEST_DISTANCE] +
-          t.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_LARGEST_DISTANCE] ||
-      CollisionDetection.absoluteValue(t.location3D.y - e.location3D.y) >
-        e.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_LARGEST_DISTANCE] +
-          t.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_LARGEST_DISTANCE]
-    )
-      return false;
-    let s =
-      e.location3D.x +
+    let thirdCircleX =
+      tripleCircleObject.location3D.x +
       JavaMathUtil.javaDiv(
-        (Direction360.getBaseVectorXComponent(e.direction360.intValue()) *
-          e.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_FIRST_OFFSET]) /
+        (Direction360.getBaseVectorXComponent(tripleCircleObject.direction360.intValue()) *
+          tripleCircleObject.boundingData[4]) /
           256,
       );
-    let o =
-      e.location3D.y +
+    let thirdCircleY =
+      tripleCircleObject.location3D.y +
       JavaMathUtil.javaDiv(
-        (Direction360.getBaseVectorYComponent(e.direction360.intValue()) *
-          e.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_FIRST_OFFSET]) /
-          256,
-      );
-    let d =
-      t.location3D.x +
-      JavaMathUtil.javaDiv(
-        (Direction360.getBaseVectorXComponent(t.direction360.intValue()) *
-          t.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_FIRST_OFFSET]) /
-          256,
-      );
-    let c =
-      t.location3D.y +
-      JavaMathUtil.javaDiv(
-        (Direction360.getBaseVectorYComponent(t.direction360.intValue()) *
-          t.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_FIRST_OFFSET]) /
-          256,
-      );
-    if (
-      Location3D.isInDistanceStatic(
-        s,
-        o,
-        d,
-        c,
-        e.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_FIRST_RADIUS] +
-          t.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_FIRST_RADIUS],
-      ) ||
-      Location3D.isInDistanceStatic(
-        s,
-        o,
-        t.location3D.x,
-        t.location3D.y,
-        e.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_FIRST_RADIUS] +
-          t.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_SECOND_RADIUS],
-      )
-    )
-      return true;
-    let f =
-      t.location3D.x +
-      JavaMathUtil.javaDiv(
-        (Direction360.getBaseVectorXComponent(t.direction360.intValue()) *
-          t.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_THIRD_OFFSET]) /
-          256,
-      );
-    let l =
-      t.location3D.y +
-      JavaMathUtil.javaDiv(
-        (Direction360.getBaseVectorYComponent(t.direction360.intValue()) *
-          t.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_THIRD_OFFSET]) /
-          256,
-      );
-    if (
-      Location3D.isInDistanceStatic(
-        s,
-        o,
-        f,
-        l,
-        e.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_FIRST_RADIUS] +
-          t.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_THIRD_RADIUS],
-      ) ||
-      Location3D.isInDistanceStatic(
-        e.location3D.x,
-        e.location3D.y,
-        d,
-        c,
-        e.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_SECOND_RADIUS] +
-          t.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_FIRST_RADIUS],
-      ) ||
-      Location3D.isInDistanceStatic(
-        e.location3D.x,
-        e.location3D.y,
-        t.location3D.x,
-        t.location3D.y,
-        e.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_SECOND_RADIUS] +
-          t.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_SECOND_RADIUS],
-      ) ||
-      Location3D.isInDistanceStatic(
-        e.location3D.x,
-        e.location3D.y,
-        f,
-        l,
-        e.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_SECOND_RADIUS] +
-          t.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_THIRD_RADIUS],
-      )
-    )
-      return true;
-    let b =
-      e.location3D.x +
-      JavaMathUtil.javaDiv(
-        (Direction360.getBaseVectorXComponent(e.direction360.intValue()) *
-          e.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_THIRD_OFFSET]) /
-          256,
-      );
-    let _ =
-      e.location3D.y +
-      JavaMathUtil.javaDiv(
-        (Direction360.getBaseVectorYComponent(e.direction360.intValue()) *
-          e.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_THIRD_OFFSET]) /
+        (Direction360.getBaseVectorYComponent(tripleCircleObject.direction360.intValue()) *
+          tripleCircleObject.boundingData[4]) /
           256,
       );
     return Location3D.isInDistanceStatic(
-      b,
-      _,
-      d,
-      c,
-      e.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_THIRD_RADIUS] +
-        t.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_FIRST_RADIUS],
+      thirdCircleX,
+      thirdCircleY,
+      pointObject.location3D.x,
+      pointObject.location3D.y,
+      tripleCircleObject.boundingData[2],
+    );
+  }
+  static testCircleToTripleCircleCollision(circleObject, tripleCircleObject) {
+    if (
+      CollisionDetection.absoluteValue(tripleCircleObject.location3D.x - circleObject.location3D.x) >
+        circleObject.boundingData[0] + tripleCircleObject.boundingData[5] ||
+      CollisionDetection.absoluteValue(tripleCircleObject.location3D.y - circleObject.location3D.y) >
+        circleObject.boundingData[0] + tripleCircleObject.boundingData[5]
+    )
+      return false;
+    let firstCircleX =
+      tripleCircleObject.location3D.x +
+      JavaMathUtil.javaDiv(
+        (Direction360.getBaseVectorXComponent(tripleCircleObject.direction360.intValue()) *
+          tripleCircleObject.boundingData[3]) /
+          256,
+      );
+    let firstCircleY =
+      tripleCircleObject.location3D.y +
+      JavaMathUtil.javaDiv(
+        (Direction360.getBaseVectorYComponent(tripleCircleObject.direction360.intValue()) *
+          tripleCircleObject.boundingData[3]) /
+          256,
+      );
+    if (
+      Location3D.isInDistanceStatic(
+        firstCircleX,
+        firstCircleY,
+        circleObject.location3D.x,
+        circleObject.location3D.y,
+        tripleCircleObject.boundingData[0] + circleObject.boundingData[0],
+      ) ||
+      Location3D.isInDistanceStatic(
+        tripleCircleObject.location3D.x,
+        tripleCircleObject.location3D.y,
+        circleObject.location3D.x,
+        circleObject.location3D.y,
+        tripleCircleObject.boundingData[1] + circleObject.boundingData[0],
+      )
+    )
+      return true;
+    let thirdCircleX =
+      tripleCircleObject.location3D.x +
+      JavaMathUtil.javaDiv(
+        (Direction360.getBaseVectorXComponent(tripleCircleObject.direction360.intValue()) *
+          tripleCircleObject.boundingData[4]) /
+          256,
+      );
+    let thirdCircleY =
+      tripleCircleObject.location3D.y +
+      JavaMathUtil.javaDiv(
+        (Direction360.getBaseVectorYComponent(tripleCircleObject.direction360.intValue()) *
+          tripleCircleObject.boundingData[4]) /
+          256,
+      );
+    return Location3D.isInDistanceStatic(
+      thirdCircleX,
+      thirdCircleY,
+      circleObject.location3D.x,
+      circleObject.location3D.y,
+      tripleCircleObject.boundingData[2] + circleObject.boundingData[0],
+    );
+  }
+  static testTripleCircleToTripleCircleCollision(sourceObject, targetObject) {
+    if (
+      CollisionDetection.absoluteValue(targetObject.location3D.x - sourceObject.location3D.x) >
+        sourceObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_LARGEST_DISTANCE] +
+          targetObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_LARGEST_DISTANCE] ||
+      CollisionDetection.absoluteValue(targetObject.location3D.y - sourceObject.location3D.y) >
+        sourceObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_LARGEST_DISTANCE] +
+          targetObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_LARGEST_DISTANCE]
+    )
+      return false;
+    let sourceFirstX =
+      sourceObject.location3D.x +
+      JavaMathUtil.javaDiv(
+        (Direction360.getBaseVectorXComponent(sourceObject.direction360.intValue()) *
+          sourceObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_FIRST_OFFSET]) /
+          256,
+      );
+    let sourceFirstY =
+      sourceObject.location3D.y +
+      JavaMathUtil.javaDiv(
+        (Direction360.getBaseVectorYComponent(sourceObject.direction360.intValue()) *
+          sourceObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_FIRST_OFFSET]) /
+          256,
+      );
+    let targetFirstX =
+      targetObject.location3D.x +
+      JavaMathUtil.javaDiv(
+        (Direction360.getBaseVectorXComponent(targetObject.direction360.intValue()) *
+          targetObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_FIRST_OFFSET]) /
+          256,
+      );
+    let targetFirstY =
+      targetObject.location3D.y +
+      JavaMathUtil.javaDiv(
+        (Direction360.getBaseVectorYComponent(targetObject.direction360.intValue()) *
+          targetObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_FIRST_OFFSET]) /
+          256,
+      );
+    if (
+      Location3D.isInDistanceStatic(
+        sourceFirstX,
+        sourceFirstY,
+        targetFirstX,
+        targetFirstY,
+        sourceObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_FIRST_RADIUS] +
+          targetObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_FIRST_RADIUS],
+      ) ||
+      Location3D.isInDistanceStatic(
+        sourceFirstX,
+        sourceFirstY,
+        targetObject.location3D.x,
+        targetObject.location3D.y,
+        sourceObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_FIRST_RADIUS] +
+          targetObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_SECOND_RADIUS],
+      )
+    )
+      return true;
+    let targetThirdX =
+      targetObject.location3D.x +
+      JavaMathUtil.javaDiv(
+        (Direction360.getBaseVectorXComponent(targetObject.direction360.intValue()) *
+          targetObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_THIRD_OFFSET]) /
+          256,
+      );
+    let targetThirdY =
+      targetObject.location3D.y +
+      JavaMathUtil.javaDiv(
+        (Direction360.getBaseVectorYComponent(targetObject.direction360.intValue()) *
+          targetObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_THIRD_OFFSET]) /
+          256,
+      );
+    if (
+      Location3D.isInDistanceStatic(
+        sourceFirstX,
+        sourceFirstY,
+        targetThirdX,
+        targetThirdY,
+        sourceObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_FIRST_RADIUS] +
+          targetObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_THIRD_RADIUS],
+      ) ||
+      Location3D.isInDistanceStatic(
+        sourceObject.location3D.x,
+        sourceObject.location3D.y,
+        targetFirstX,
+        targetFirstY,
+        sourceObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_SECOND_RADIUS] +
+          targetObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_FIRST_RADIUS],
+      ) ||
+      Location3D.isInDistanceStatic(
+        sourceObject.location3D.x,
+        sourceObject.location3D.y,
+        targetObject.location3D.x,
+        targetObject.location3D.y,
+        sourceObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_SECOND_RADIUS] +
+          targetObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_SECOND_RADIUS],
+      ) ||
+      Location3D.isInDistanceStatic(
+        sourceObject.location3D.x,
+        sourceObject.location3D.y,
+        targetThirdX,
+        targetThirdY,
+        sourceObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_SECOND_RADIUS] +
+          targetObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_THIRD_RADIUS],
+      )
+    )
+      return true;
+    let sourceThirdX =
+      sourceObject.location3D.x +
+      JavaMathUtil.javaDiv(
+        (Direction360.getBaseVectorXComponent(sourceObject.direction360.intValue()) *
+          sourceObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_THIRD_OFFSET]) /
+          256,
+      );
+    let sourceThirdY =
+      sourceObject.location3D.y +
+      JavaMathUtil.javaDiv(
+        (Direction360.getBaseVectorYComponent(sourceObject.direction360.intValue()) *
+          sourceObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_THIRD_OFFSET]) /
+          256,
+      );
+    return Location3D.isInDistanceStatic(
+      sourceThirdX,
+      sourceThirdY,
+      targetFirstX,
+      targetFirstY,
+      sourceObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_THIRD_RADIUS] +
+        targetObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_FIRST_RADIUS],
     ) ||
       Location3D.isInDistanceStatic(
-        b,
-        _,
-        t.location3D.x,
-        t.location3D.y,
-        e.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_THIRD_RADIUS] +
-          t.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_SECOND_RADIUS],
+        sourceThirdX,
+        sourceThirdY,
+        targetObject.location3D.x,
+        targetObject.location3D.y,
+        sourceObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_THIRD_RADIUS] +
+          targetObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_SECOND_RADIUS],
       )
       ? true
       : Location3D.isInDistanceStatic(
-          b,
-          _,
-          f,
-          l,
-          e.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_THIRD_RADIUS] +
-            t.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_THIRD_RADIUS],
+          sourceThirdX,
+          sourceThirdY,
+          targetThirdX,
+          targetThirdY,
+          sourceObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_THIRD_RADIUS] +
+            targetObject.boundingData[CollisionDetection.BOUNDING_DATA_TRIPLE_CIRCLE_THIRD_RADIUS],
         );
   }
-  static absoluteValue(e) {
-    return e < 0 ? -e : e;
+  static absoluteValue(value) {
+    return value < 0 ? -value : value;
   }
 };

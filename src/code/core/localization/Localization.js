@@ -18,9 +18,9 @@ var Localization = class {
   get raw() {
     return this._currentValue;
   }
-  getValueWithParameter(e, value) {
+  getValueWithParameter(parameterName, value) {
     let map = new Map(this._parameters);
-    map.set(e, { id: "%", value });
+    map.set(parameterName, { id: "%", value });
     return this.fillParameterValues(map);
   }
   setValue(currentValue) {
@@ -41,48 +41,48 @@ var Localization = class {
       this._listeners.splice(index, 1);
     }
   }
-  registerParameter(e, value, r = "%") {
+  registerParameter(parameterName, value, id = "%") {
     this._parameters ??= new globalThis.Map();
-    this._parameters.set(e, { id: r, value });
+    this._parameters.set(parameterName, { id, value });
     this.updateListeners();
   }
   updateListeners() {
-    let e = this._manager.interpolate(this.value ?? "");
-    for (let t of this._listeners ?? []) t.localization = e;
+    let interpolated = this._manager.interpolate(this.value ?? "");
+    for (let localizable of this._listeners ?? []) localizable.localization = interpolated;
   }
-  fillParameterValues(e = this._parameters) {
-    let t = this._currentValue;
-    if (t == null) return null;
-    if (e != null)
-      for (let [s, o] of e) {
-        let d = `${o.id}${s}${o.id}`;
+  fillParameterValues(parameters = this._parameters) {
+    let text = this._currentValue;
+    if (text == null) return null;
+    if (parameters != null)
+      for (let [parameterName, o] of parameters) {
+        let d = `${o.id}${parameterName}${o.id}`;
         let regExp = new RegExp(d, "gim");
-        t = t.replace(regExp, o.value);
-        if (t.toLowerCase().includes(`${o.id}{${s}`)) {
-          let f = 3;
+        text = text.replace(regExp, o.value);
+        if (text.toLowerCase().includes(`${o.id}{${parameterName}`)) {
+          let pluralForm = 3;
           switch (Number.parseInt(o.value, 10)) {
             case 0:
-              f = 1;
+              pluralForm = 1;
               break;
             case 1:
-              f = 2;
+              pluralForm = 2;
               break;
           }
-          let regExp = new RegExp(`${o.id}\\{${s}\\|([^|]*)\\|([^|]*)\\|([^}]*)\\}`, "gim");
+          let regExp = new RegExp(`${o.id}\\{${parameterName}\\|([^|]*)\\|([^|]*)\\|([^}]*)\\}`, "gim");
           let regExp2 = new RegExp(`${o.id}${o.id}`, "gim");
-          t = t.replace(regExp, `$${f}`);
-          t = t.replace(regExp2, o.value);
+          text = text.replace(regExp, `$${pluralForm}`);
+          text = text.replace(regExp2, o.value);
         }
       }
-    let r = /%%%([A-Za-z0-9_])+%%%/g;
-    let a = t.match(r);
-    if (a != null)
-      for (let i = a.length - 1; i >= 0; i--) {
-        let o = a[i].substring(3, a[i].length - 3);
+    let placeholderPattern = /%%%([A-Za-z0-9_])+%%%/g;
+    let placeholders = text.match(placeholderPattern);
+    if (placeholders != null)
+      for (let i = placeholders.length - 1; i >= 0; i--) {
+        let o = placeholders[i].substring(3, placeholders[i].length - 3);
         let d = `${this._key}.${o}`;
         let localization = this._manager.getLocalization(d, o);
-        t = t.replace(a[i], localization);
+        text = text.replace(placeholders[i], localization);
       }
-    return t;
+    return text;
   }
 };

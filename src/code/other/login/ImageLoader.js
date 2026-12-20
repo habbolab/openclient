@@ -8,13 +8,13 @@ var ImageLoader = class ImageLoader extends EventDispatcher {
   static {
     __name(this, "ImageLoader");
   }
-  static createLoader(t, r, a) {
-    let imageLoader = new ImageLoader(t, r);
-    imageLoader.addEventListener(FlashEvent.COMPLETE, a);
+  static createLoader(loader, url, onComplete) {
+    let imageLoader = new ImageLoader(loader, url);
+    imageLoader.addEventListener(FlashEvent.COMPLETE, onComplete);
     return imageLoader;
   }
-  static async loadBitmapDataFromUrl(t) {
-    return loadImageUrlAsBitmapData(t);
+  static async loadBitmapDataFromUrl(url) {
+    return loadImageUrlAsBitmapData(url);
   }
   async load() {
     try {
@@ -23,8 +23,8 @@ var ImageLoader = class ImageLoader extends EventDispatcher {
       this._loader.bitmapData = imageUrlAsBitmapData;
       this.dispatchEvent(new ImageLoaderEvent(FlashEvent.COMPLETE, this._loader, this._url));
     } catch (error) {
-      let r = error instanceof Error ? error.message : String(error);
-      this.dispatchEvent(new FlashErrorEvent(FlashErrorEvent.ERROR, false, false, r));
+      let message = error instanceof Error ? error.message : String(error);
+      this.dispatchEvent(new FlashErrorEvent(FlashErrorEvent.ERROR, false, false, message));
     }
   }
 };

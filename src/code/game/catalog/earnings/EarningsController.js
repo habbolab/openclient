@@ -5,8 +5,8 @@ var EarningsController = class extends Component {
   _view = null;
   _isFirstRewardStatus = true;
   _showingIndicator = false;
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
   }
   get dependencies() {
     return super.dependencies.concat([
@@ -49,10 +49,10 @@ var EarningsController = class extends Component {
   get linkPattern() {
     return "habboUI/";
   }
-  linkReceived(e) {
-    let t = e.split("/");
-    if (!(t.length < 3)) {
-      if (t[1] === "open" && t[2] === "vault") {
+  linkReceived(link) {
+    let parts = link.split("/");
+    if (!(parts.length < 3)) {
+      if (parts[1] === "open" && parts[2] === "vault") {
         this.showEarnings();
       }
     }
@@ -72,8 +72,8 @@ var EarningsController = class extends Component {
   withdrawVaultCredits() {
     this._sessionDataManager?.withdrawCreditVault();
   }
-  claimReward(e) {
-    this._sessionDataManager?.claimReward(e);
+  claimReward(rewardCategory) {
+    this._sessionDataManager?.claimReward(rewardCategory);
   }
   removeView() {
     this._view?.dispose();
@@ -82,7 +82,8 @@ var EarningsController = class extends Component {
   dispose() {
     if (!this.disposed) {
       if (this._messageEvents != null && this._communicationManager != null)
-        for (let e of this._messageEvents) this._communicationManager.removeHabboConnectionMessageEvent(e);
+        for (let messageEvent of this._messageEvents)
+          this._communicationManager.removeHabboConnectionMessageEvent(messageEvent);
       this.removeView();
       this._messageEvents = null;
       this._communicationManager = null;
@@ -100,12 +101,16 @@ var EarningsController = class extends Component {
       this._messageEvents?.push(this._communicationManager.addHabboConnectionMessageEvent(messageEvent));
     }
   }
-  onIncomeRewardStatusMessageEvent = __name((e) => {
-    let t = ClassUtils.getParserAs(e, IncomeRewardStatusMessageEventParser);
-    if (t != null && t != null && (this._view?.onIncomeRewardDataReceived(t.data ?? []), !!this._isFirstRewardStatus)) {
+  onIncomeRewardStatusMessageEvent = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, IncomeRewardStatusMessageEventParser);
+    if (
+      parser != null &&
+      parser != null &&
+      (this._view?.onIncomeRewardDataReceived(parser.data ?? []), !!this._isFirstRewardStatus)
+    ) {
       this._isFirstRewardStatus = false;
-      for (let r of t.data)
-        if (r.rewardType !== 0 && r.amount > 0) {
+      for (let reward of parser.data)
+        if (reward.rewardType !== 0 && reward.amount > 0) {
           this._showingIndicator = true;
           break;
         }
@@ -114,10 +119,10 @@ var EarningsController = class extends Component {
       }
     }
   }, "onIncomeRewardStatusMessageEvent");
-  onIncomeRewardClaimResponseMessageEvent = __name((e) => {
-    let t = ClassUtils.getParserAs(e, IncomeRewardClaimResponseMessageEventParser);
-    if (t != null && t != null) {
-      this._view?.onIncomeRewardClaimResponse(t.rewardCategory, t.result);
+  onIncomeRewardClaimResponseMessageEvent = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, IncomeRewardClaimResponseMessageEventParser);
+    if (parser != null && parser != null) {
+      this._view?.onIncomeRewardClaimResponse(parser.rewardCategory, parser.result);
     }
   }, "onIncomeRewardClaimResponseMessageEvent");
   onIncomeRewardNotificationMessageEvent = __name(() => {

@@ -25,94 +25,109 @@ var initGlRenderTargetAdaptor = __esm(() => {
       this._clearColorCache = [0, 0, 0, 0];
       this._viewPortCache = new Rectangle();
       this._boundFramebuffer = void 0;
-      let e = this._renderer.gl;
+      let gl = this._renderer.gl;
       this._drawBuffersCache = [];
       for (let i = 1; i <= 16; i++)
-        this._drawBuffersCache[i] = Array.from({ length: i }, (t, i) => e.COLOR_ATTACHMENT0 + i);
+        this._drawBuffersCache[i] = Array.from({ length: i }, (t, i) => gl.COLOR_ATTACHMENT0 + i);
     }
-    copyToTexture(e, r, t, i, s) {
+    copyToTexture(sourceRenderTarget, destinationTexture, originSrc, size, originDest) {
       let renderTargetSystem = this._renderTargetSystem;
       let renderer = this._renderer;
-      let gpuRenderTarget = renderTargetSystem.getGpuRenderTarget(e);
-      let f = renderer.gl;
-      this.finishRenderPass(e);
-      f.bindFramebuffer(f.FRAMEBUFFER, gpuRenderTarget.resolveTargetFramebuffer);
+      let gpuRenderTarget = renderTargetSystem.getGpuRenderTarget(sourceRenderTarget);
+      let gl = renderer.gl;
+      this.finishRenderPass(sourceRenderTarget);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, gpuRenderTarget.resolveTargetFramebuffer);
       this._boundFramebuffer = gpuRenderTarget.resolveTargetFramebuffer;
-      renderer.texture.bind(r, 0);
-      f.copyTexSubImage2D(f.TEXTURE_2D, 0, s.x, s.y, t.x, t.y, i.width, i.height);
-      return r;
+      renderer.texture.bind(destinationTexture, 0);
+      gl.copyTexSubImage2D(
+        gl.TEXTURE_2D,
+        0,
+        originDest.x,
+        originDest.y,
+        originSrc.x,
+        originSrc.y,
+        size.width,
+        size.height,
+      );
+      return destinationTexture;
     }
-    copyDepthTexture(e, r, t, i, s) {
+    copyDepthTexture(sourceRenderTarget, destinationTexture, originSrc, size, originDest) {
       let renderTargetSystem = this._renderTargetSystem;
-      let d = this._renderer.gl;
-      this.finishRenderPass(e);
-      let renderTarget = renderTargetSystem.getRenderTarget(r);
-      let gpuRenderTarget = renderTargetSystem.getGpuRenderTarget(e);
+      let gl = this._renderer.gl;
+      this.finishRenderPass(sourceRenderTarget);
+      let renderTarget = renderTargetSystem.getRenderTarget(destinationTexture);
+      let gpuRenderTarget = renderTargetSystem.getGpuRenderTarget(sourceRenderTarget);
       let gpuRenderTarget2 = renderTargetSystem.getGpuRenderTarget(renderTarget);
-      d.bindFramebuffer(d.READ_FRAMEBUFFER, gpuRenderTarget.framebuffer);
-      d.bindFramebuffer(d.DRAW_FRAMEBUFFER, gpuRenderTarget2.framebuffer);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, gpuRenderTarget.framebuffer);
+      gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, gpuRenderTarget2.framebuffer);
       this._boundFramebuffer = void 0;
-      d.blitFramebuffer(
-        t.x,
-        t.y,
-        t.x + i.width,
-        t.y + i.height,
-        s.x,
-        s.y,
-        s.x + i.width,
-        s.y + i.height,
-        d.DEPTH_BUFFER_BIT,
-        d.NEAREST,
+      gl.blitFramebuffer(
+        originSrc.x,
+        originSrc.y,
+        originSrc.x + size.width,
+        originSrc.y + size.height,
+        originDest.x,
+        originDest.y,
+        originDest.x + size.width,
+        originDest.y + size.height,
+        gl.DEPTH_BUFFER_BIT,
+        gl.NEAREST,
       );
     }
-    startRenderPass(e, r = true, t, i, s = 0, o = 0) {
-      let gpuRenderTarget = this._renderTargetSystem.getGpuRenderTarget(e);
-      if (o !== 0 && this._renderer.context.webGLVersion < 2)
+    startRenderPass(renderTarget, clear = true, clearColor, viewport, mipLevel = 0, layer = 0) {
+      let gpuRenderTarget = this._renderTargetSystem.getGpuRenderTarget(renderTarget);
+      if (layer !== 0 && this._renderer.context.webGLVersion < 2)
         throw new Error("[RenderTargetSystem] Rendering to array layers requires WebGL2.");
-      if (s > 0) {
+      if (mipLevel > 0) {
         if (gpuRenderTarget.msaa)
           throw new Error("[RenderTargetSystem] Rendering to mip levels is not supported with MSAA render targets.");
         if (this._renderer.context.webGLVersion < 2)
           throw new Error("[RenderTargetSystem] Rendering to mip levels requires WebGL2.");
       }
-      e.colorAttachments.forEach((_) => {
-        this._renderer.texture.unbind(_.texture);
+      renderTarget.colorAttachments.forEach((attachment) => {
+        this._renderer.texture.unbind(attachment.texture);
       });
-      let f = this._renderer.gl;
+      let gl = this._renderer.gl;
       this.bindFramebuffer(gpuRenderTarget.framebuffer);
       if (
-        !e.isRoot &&
-        e.colorAttachments.length > 0 &&
-        (gpuRenderTarget._attachedMipLevel !== s || gpuRenderTarget._attachedLayer !== o)
+        !renderTarget.isRoot &&
+        renderTarget.colorAttachments.length > 0 &&
+        (gpuRenderTarget._attachedMipLevel !== mipLevel || gpuRenderTarget._attachedLayer !== layer)
       ) {
-        e.colorAttachments.forEach((_, u) => {
-          let texture = _.texture;
+        renderTarget.colorAttachments.forEach((attachment, index) => {
+          let texture = attachment.texture;
           let glSource = this._renderer.texture.getGlSource(texture);
-          if (glSource.target === f.TEXTURE_2D) {
-            if (o !== 0)
+          if (glSource.target === gl.TEXTURE_2D) {
+            if (layer !== 0)
               throw new Error("[RenderTargetSystem] layer must be 0 when rendering to 2D textures in WebGL.");
-            f.framebufferTexture2D(f.FRAMEBUFFER, f.COLOR_ATTACHMENT0 + u, f.TEXTURE_2D, glSource.texture, s);
-          } else if (glSource.target === f.TEXTURE_2D_ARRAY || glSource.target === f.TEXTURE_3D)
-            f.framebufferTextureLayer(f.FRAMEBUFFER, f.COLOR_ATTACHMENT0 + u, glSource.texture, s, o);
-          else if (glSource.target === f.TEXTURE_CUBE_MAP) {
-            if (o < 0 || o > 5) throw new Error("[RenderTargetSystem] Cube map layer must be between 0 and 5.");
-            f.framebufferTexture2D(
-              f.FRAMEBUFFER,
-              f.COLOR_ATTACHMENT0 + u,
-              f.TEXTURE_CUBE_MAP_POSITIVE_X + o,
+            gl.framebufferTexture2D(
+              gl.FRAMEBUFFER,
+              gl.COLOR_ATTACHMENT0 + index,
+              gl.TEXTURE_2D,
               glSource.texture,
-              s,
+              mipLevel,
+            );
+          } else if (glSource.target === gl.TEXTURE_2D_ARRAY || glSource.target === gl.TEXTURE_3D)
+            gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + index, glSource.texture, mipLevel, layer);
+          else if (glSource.target === gl.TEXTURE_CUBE_MAP) {
+            if (layer < 0 || layer > 5) throw new Error("[RenderTargetSystem] Cube map layer must be between 0 and 5.");
+            gl.framebufferTexture2D(
+              gl.FRAMEBUFFER,
+              gl.COLOR_ATTACHMENT0 + index,
+              gl.TEXTURE_CUBE_MAP_POSITIVE_X + layer,
+              glSource.texture,
+              mipLevel,
             );
           } else throw new Error("[RenderTargetSystem] Unsupported texture target for render-to-layer in WebGL.");
         });
-        gpuRenderTarget._attachedMipLevel = s;
-        gpuRenderTarget._attachedLayer = o;
+        gpuRenderTarget._attachedMipLevel = mipLevel;
+        gpuRenderTarget._attachedLayer = layer;
       }
       if (gpuRenderTarget.framebuffer) {
-        if (e.depthStencilAttachment) {
-          this._attachDepthStencilTexture(e, s, o);
+        if (renderTarget.depthStencilAttachment) {
+          this._attachDepthStencilTexture(renderTarget, mipLevel, layer);
         } else {
-          if (!gpuRenderTarget.depthStencilRenderBuffer && (e.stencil || e.depth)) {
+          if (!gpuRenderTarget.depthStencilRenderBuffer && (renderTarget.stencil || renderTarget.depth)) {
             this._initStencil(gpuRenderTarget);
           }
         }
@@ -120,41 +135,41 @@ var initGlRenderTargetAdaptor = __esm(() => {
       // patch 023-stencil-clear-firefox
       if (gpuRenderTarget._ocClearStencil && gpuRenderTarget.framebuffer) {
         gpuRenderTarget._ocClearStencil = false;
-        let scissor = f.isEnabled(f.SCISSOR_TEST);
-        if (scissor) f.disable(f.SCISSOR_TEST);
-        f.clear(f.STENCIL_BUFFER_BIT);
-        if (scissor) f.enable(f.SCISSOR_TEST);
+        let scissor = gl.isEnabled(gl.SCISSOR_TEST);
+        if (scissor) gl.disable(gl.SCISSOR_TEST);
+        gl.clear(gl.STENCIL_BUFFER_BIT);
+        if (scissor) gl.enable(gl.SCISSOR_TEST);
       }
       // end patch 023-stencil-clear-firefox
-      if (e.colorAttachments.length > 1) {
-        this._setDrawBuffers(e, f);
+      if (renderTarget.colorAttachments.length > 1) {
+        this._setDrawBuffers(renderTarget, gl);
       }
-      let l = i.y;
-      if (e.isRoot) {
-        l = e.pixelHeight - i.height - i.y;
+      let viewportY = viewport.y;
+      if (renderTarget.isRoot) {
+        viewportY = renderTarget.pixelHeight - viewport.height - viewport.y;
       }
       let viewPortCache = this._viewPortCache;
       if (
-        viewPortCache.x !== i.x ||
-        viewPortCache.y !== l ||
-        viewPortCache.width !== i.width ||
-        viewPortCache.height !== i.height
+        viewPortCache.x !== viewport.x ||
+        viewPortCache.y !== viewportY ||
+        viewPortCache.width !== viewport.width ||
+        viewPortCache.height !== viewport.height
       ) {
-        viewPortCache.x = i.x;
-        viewPortCache.y = l;
-        viewPortCache.width = i.width;
-        viewPortCache.height = i.height;
-        f.viewport(i.x, l, i.width, i.height);
+        viewPortCache.x = viewport.x;
+        viewPortCache.y = viewportY;
+        viewPortCache.width = viewport.width;
+        viewPortCache.height = viewport.height;
+        gl.viewport(viewport.x, viewportY, viewport.width, viewport.height);
       }
-      this.clear(e, r, t);
+      this.clear(renderTarget, clear, clearColor);
     }
-    finishRenderPass(e) {
-      let gpuRenderTarget = this._renderTargetSystem.getGpuRenderTarget(e);
-      if (!gpuRenderTarget.msaa || e.colorAttachments.length === 0) return;
-      let i = this._renderer.gl;
-      i.bindFramebuffer(i.FRAMEBUFFER, gpuRenderTarget.resolveTargetFramebuffer);
-      i.bindFramebuffer(i.READ_FRAMEBUFFER, gpuRenderTarget.framebuffer);
-      i.blitFramebuffer(
+    finishRenderPass(renderTarget) {
+      let gpuRenderTarget = this._renderTargetSystem.getGpuRenderTarget(renderTarget);
+      if (!gpuRenderTarget.msaa || renderTarget.colorAttachments.length === 0) return;
+      let gl = this._renderer.gl;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, gpuRenderTarget.resolveTargetFramebuffer);
+      gl.bindFramebuffer(gl.READ_FRAMEBUFFER, gpuRenderTarget.framebuffer);
+      gl.blitFramebuffer(
         0,
         0,
         gpuRenderTarget.width,
@@ -163,108 +178,110 @@ var initGlRenderTargetAdaptor = __esm(() => {
         0,
         gpuRenderTarget.width,
         gpuRenderTarget.height,
-        i.COLOR_BUFFER_BIT,
-        i.NEAREST,
+        gl.COLOR_BUFFER_BIT,
+        gl.NEAREST,
       );
-      i.bindFramebuffer(i.FRAMEBUFFER, gpuRenderTarget.framebuffer);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, gpuRenderTarget.framebuffer);
       this._boundFramebuffer = gpuRenderTarget.framebuffer;
     }
-    initGpuRenderTarget(e) {
-      let t = this._renderer.gl;
+    initGpuRenderTarget(renderTarget) {
+      let gl = this._renderer.gl;
       let glRenderTarget = new GlRenderTarget();
       glRenderTarget._attachedMipLevel = 0;
       glRenderTarget._attachedLayer = 0;
-      let colorTexture = e.colorTexture;
+      let colorTexture = renderTarget.colorTexture;
       return colorTexture instanceof CanvasSource
         ? (this._renderer.context.ensureCanvasSize(colorTexture.resource),
           (glRenderTarget.framebuffer = null),
           glRenderTarget)
-        : ((glRenderTarget.width = e.pixelWidth),
-          (glRenderTarget.height = e.pixelHeight),
-          e.colorAttachments.length === 0 ? this._initDepth(e, glRenderTarget) : this._initColor(e, glRenderTarget),
-          e.depthStencilAttachment && this._attachDepthStencilTexture(e, 0, 0),
-          t.bindFramebuffer(t.FRAMEBUFFER, null),
+        : ((glRenderTarget.width = renderTarget.pixelWidth),
+          (glRenderTarget.height = renderTarget.pixelHeight),
+          renderTarget.colorAttachments.length === 0
+            ? this._initDepth(renderTarget, glRenderTarget)
+            : this._initColor(renderTarget, glRenderTarget),
+          renderTarget.depthStencilAttachment && this._attachDepthStencilTexture(renderTarget, 0, 0),
+          gl.bindFramebuffer(gl.FRAMEBUFFER, null),
           (this._boundFramebuffer = null),
           glRenderTarget);
     }
-    destroyGpuRenderTarget(e) {
-      let r = this._renderer.gl;
-      if (e.framebuffer) {
-        r.deleteFramebuffer(e.framebuffer);
-        e.framebuffer = null;
+    destroyGpuRenderTarget(glRenderTarget) {
+      let gl = this._renderer.gl;
+      if (glRenderTarget.framebuffer) {
+        gl.deleteFramebuffer(glRenderTarget.framebuffer);
+        glRenderTarget.framebuffer = null;
       }
-      if (e.resolveTargetFramebuffer) {
-        r.deleteFramebuffer(e.resolveTargetFramebuffer);
-        e.resolveTargetFramebuffer = null;
+      if (glRenderTarget.resolveTargetFramebuffer) {
+        gl.deleteFramebuffer(glRenderTarget.resolveTargetFramebuffer);
+        glRenderTarget.resolveTargetFramebuffer = null;
       }
-      if (e.depthStencilRenderBuffer) {
-        r.deleteRenderbuffer(e.depthStencilRenderBuffer);
-        e.depthStencilRenderBuffer = null;
+      if (glRenderTarget.depthStencilRenderBuffer) {
+        gl.deleteRenderbuffer(glRenderTarget.depthStencilRenderBuffer);
+        glRenderTarget.depthStencilRenderBuffer = null;
       }
-      e.msaaRenderBuffer.forEach((t) => {
-        r.deleteRenderbuffer(t);
+      glRenderTarget.msaaRenderBuffer.forEach((renderbuffer) => {
+        gl.deleteRenderbuffer(renderbuffer);
       });
-      e.msaaRenderBuffer.length = 0;
+      glRenderTarget.msaaRenderBuffer.length = 0;
     }
-    clear(e, r, t, i, s = 0, o = 0) {
-      if (!r) return;
+    clear(renderTarget, clear, clearColor, i, s = 0, o = 0) {
+      if (!clear) return;
       if (o !== 0) throw new Error("[RenderTargetSystem] Clearing array layers is not supported in WebGL renderer.");
       let renderTargetSystem = this._renderTargetSystem;
-      if (typeof r == "boolean") {
-        r = r ? Clear.ALL : Clear.NONE;
+      if (typeof clear == "boolean") {
+        clear = clear ? Clear.ALL : Clear.NONE;
       }
-      if (e.colorAttachments.length === 0 && ((r &= ~Clear.COLOR), !r)) return;
-      let c = this._renderer.gl;
-      let f = !!(r & Clear.DEPTH) && !this._renderer.state.depthMaskEnabled;
-      if (r & Clear.COLOR) {
-        t ?? (t = renderTargetSystem.defaultClearColor);
+      if (renderTarget.colorAttachments.length === 0 && ((clear &= ~Clear.COLOR), !clear)) return;
+      let gl = this._renderer.gl;
+      let restoreDepthMask = !!(clear & Clear.DEPTH) && !this._renderer.state.depthMaskEnabled;
+      if (clear & Clear.COLOR) {
+        clearColor ?? (clearColor = renderTargetSystem.defaultClearColor);
         let clearColorCache = this._clearColorCache;
-        let b = t;
+        let color = clearColor;
         if (
-          clearColorCache[0] !== b[0] ||
-          clearColorCache[1] !== b[1] ||
-          clearColorCache[2] !== b[2] ||
-          clearColorCache[3] !== b[3]
+          clearColorCache[0] !== color[0] ||
+          clearColorCache[1] !== color[1] ||
+          clearColorCache[2] !== color[2] ||
+          clearColorCache[3] !== color[3]
         ) {
-          clearColorCache[0] = b[0];
-          clearColorCache[1] = b[1];
-          clearColorCache[2] = b[2];
-          clearColorCache[3] = b[3];
-          c.clearColor(b[0], b[1], b[2], b[3]);
+          clearColorCache[0] = color[0];
+          clearColorCache[1] = color[1];
+          clearColorCache[2] = color[2];
+          clearColorCache[3] = color[3];
+          gl.clearColor(color[0], color[1], color[2], color[3]);
         }
       }
-      if (f) {
-        c.depthMask(true);
+      if (restoreDepthMask) {
+        gl.depthMask(true);
       }
-      c.clear(r);
-      if (f) {
-        c.depthMask(false);
+      gl.clear(clear);
+      if (restoreDepthMask) {
+        gl.depthMask(false);
       }
     }
-    resizeGpuRenderTarget(e) {
-      if (e.isRoot) return;
-      let gpuRenderTarget = this._renderTargetSystem.getGpuRenderTarget(e);
-      gpuRenderTarget.width = e.pixelWidth;
-      gpuRenderTarget.height = e.pixelHeight;
-      if (e.colorAttachments.length > 0) {
-        this._resizeColor(e, gpuRenderTarget);
+    resizeGpuRenderTarget(renderTarget) {
+      if (renderTarget.isRoot) return;
+      let gpuRenderTarget = this._renderTargetSystem.getGpuRenderTarget(renderTarget);
+      gpuRenderTarget.width = renderTarget.pixelWidth;
+      gpuRenderTarget.height = renderTarget.pixelHeight;
+      if (renderTarget.colorAttachments.length > 0) {
+        this._resizeColor(renderTarget, gpuRenderTarget);
       }
       if (gpuRenderTarget.depthStencilRenderBuffer) {
         this._resizeStencil(gpuRenderTarget);
       }
       this._boundFramebuffer = void 0;
     }
-    _initColor(e, r) {
+    _initColor(renderTarget, glRenderTarget) {
       let renderer = this._renderer;
-      let i = renderer.gl;
-      let framebuffer = i.createFramebuffer();
-      r.resolveTargetFramebuffer = framebuffer;
-      i.bindFramebuffer(i.FRAMEBUFFER, framebuffer);
-      e.colorAttachments.forEach((d, c) => {
-        let texture = d.texture;
+      let gl = renderer.gl;
+      let framebuffer = gl.createFramebuffer();
+      glRenderTarget.resolveTargetFramebuffer = framebuffer;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+      renderTarget.colorAttachments.forEach((attachment, index) => {
+        let texture = attachment.texture;
         if (texture.antialias) {
           if (renderer.context.supports.msaa) {
-            r.msaa = true;
+            glRenderTarget.msaa = true;
           } else {
             warn("[RenderTexture] Antialiasing on textures is not supported in WebGL1");
           }
@@ -272,144 +289,168 @@ var initGlRenderTargetAdaptor = __esm(() => {
         renderer.texture.bindSource(texture, 0);
         let glSource = renderer.texture.getGlSource(texture);
         let texture2 = glSource.texture;
-        if (glSource.target === i.TEXTURE_2D)
-          i.framebufferTexture2D(i.FRAMEBUFFER, i.COLOR_ATTACHMENT0 + c, i.TEXTURE_2D, texture2, 0);
-        else if (glSource.target === i.TEXTURE_2D_ARRAY || glSource.target === i.TEXTURE_3D)
-          i.framebufferTextureLayer(i.FRAMEBUFFER, i.COLOR_ATTACHMENT0 + c, texture2, 0, 0);
-        else if (glSource.target === i.TEXTURE_CUBE_MAP)
-          i.framebufferTexture2D(i.FRAMEBUFFER, i.COLOR_ATTACHMENT0 + c, i.TEXTURE_CUBE_MAP_POSITIVE_X, texture2, 0);
+        if (glSource.target === gl.TEXTURE_2D)
+          gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + index, gl.TEXTURE_2D, texture2, 0);
+        else if (glSource.target === gl.TEXTURE_2D_ARRAY || glSource.target === gl.TEXTURE_3D)
+          gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + index, texture2, 0, 0);
+        else if (glSource.target === gl.TEXTURE_CUBE_MAP)
+          gl.framebufferTexture2D(
+            gl.FRAMEBUFFER,
+            gl.COLOR_ATTACHMENT0 + index,
+            gl.TEXTURE_CUBE_MAP_POSITIVE_X,
+            texture2,
+            0,
+          );
         else throw new Error("[RenderTargetSystem] Unsupported texture target for framebuffer attachment.");
       });
-      if (r.msaa) {
-        let framebuffer = i.createFramebuffer();
-        r.framebuffer = framebuffer;
-        i.bindFramebuffer(i.FRAMEBUFFER, framebuffer);
-        e.colorAttachments.forEach((c, f) => {
-          let renderbuffer = i.createRenderbuffer();
-          r.msaaRenderBuffer[f] = renderbuffer;
+      if (glRenderTarget.msaa) {
+        let framebuffer = gl.createFramebuffer();
+        glRenderTarget.framebuffer = framebuffer;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+        renderTarget.colorAttachments.forEach((attachment, index) => {
+          let renderbuffer = gl.createRenderbuffer();
+          glRenderTarget.msaaRenderBuffer[index] = renderbuffer;
         });
-      } else r.framebuffer = framebuffer;
-      this._resizeColor(e, r);
+      } else glRenderTarget.framebuffer = framebuffer;
+      this._resizeColor(renderTarget, glRenderTarget);
     }
-    _initDepth(e, r) {
+    _initDepth(e, glRenderTarget) {
       let renderer = this._renderer;
       if (renderer.context.webGLVersion < 2)
         throw new Error("[RenderTargetSystem] Depth-only render targets require WebGL2.");
-      let i = renderer.gl;
-      let framebuffer = i.createFramebuffer();
-      r.resolveTargetFramebuffer = framebuffer;
-      r.framebuffer = framebuffer;
-      i.bindFramebuffer(i.FRAMEBUFFER, framebuffer);
-      i.drawBuffers([i.NONE]);
-      i.readBuffer(i.NONE);
+      let gl = renderer.gl;
+      let framebuffer = gl.createFramebuffer();
+      glRenderTarget.resolveTargetFramebuffer = framebuffer;
+      glRenderTarget.framebuffer = framebuffer;
+      gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+      gl.drawBuffers([gl.NONE]);
+      gl.readBuffer(gl.NONE);
     }
-    _resizeColor(e, r) {
-      let texture = e.colorAttachments[0].texture;
-      r._attachedMipLevel = 0;
-      r._attachedLayer = 0;
-      e.colorAttachments.forEach((i, s) => {
-        if (s !== 0) {
-          i.texture.resize(texture.width, texture.height, texture._resolution);
+    _resizeColor(renderTarget, glRenderTarget) {
+      let texture = renderTarget.colorAttachments[0].texture;
+      glRenderTarget._attachedMipLevel = 0;
+      glRenderTarget._attachedLayer = 0;
+      renderTarget.colorAttachments.forEach((attachment, index) => {
+        if (index !== 0) {
+          attachment.texture.resize(texture.width, texture.height, texture._resolution);
         }
       });
-      if (r.msaa) {
+      if (glRenderTarget.msaa) {
         let renderer = this._renderer;
-        let s = renderer.gl;
-        let framebuffer = r.framebuffer;
-        s.bindFramebuffer(s.FRAMEBUFFER, framebuffer);
-        e.colorAttachments.forEach((d, c) => {
-          let texture = d.texture;
+        let gl = renderer.gl;
+        let framebuffer = glRenderTarget.framebuffer;
+        gl.bindFramebuffer(gl.FRAMEBUFFER, framebuffer);
+        renderTarget.colorAttachments.forEach((attachment, index) => {
+          let texture = attachment.texture;
           renderer.texture.bindSource(texture, 0);
           let internalFormat = renderer.texture.getGlSource(texture).internalFormat;
-          let _ = r.msaaRenderBuffer[c];
-          s.bindRenderbuffer(s.RENDERBUFFER, _);
-          s.renderbufferStorageMultisample(s.RENDERBUFFER, 4, internalFormat, texture.pixelWidth, texture.pixelHeight);
-          s.framebufferRenderbuffer(s.FRAMEBUFFER, s.COLOR_ATTACHMENT0 + c, s.RENDERBUFFER, _);
+          let renderbuffer = glRenderTarget.msaaRenderBuffer[index];
+          gl.bindRenderbuffer(gl.RENDERBUFFER, renderbuffer);
+          gl.renderbufferStorageMultisample(
+            gl.RENDERBUFFER,
+            4,
+            internalFormat,
+            texture.pixelWidth,
+            texture.pixelHeight,
+          );
+          gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + index, gl.RENDERBUFFER, renderbuffer);
         });
       }
     }
-    _attachDepthStencilTexture(e, r, t) {
+    _attachDepthStencilTexture(renderTarget, mipLevel, layer) {
       let renderer = this._renderer;
-      let s = renderer.gl;
-      let texture = e.depthStencilAttachment.texture;
+      let gl = renderer.gl;
+      let texture = renderTarget.depthStencilAttachment.texture;
       let glSource = renderer.texture.getGlSource(texture);
       let texture2 = glSource.texture;
       let format = texture.format;
-      let l;
+      let attachmentPoint;
       if (format === "depth24plus-stencil8" || format === "depth32float-stencil8") {
-        l = s.DEPTH_STENCIL_ATTACHMENT;
+        attachmentPoint = gl.DEPTH_STENCIL_ATTACHMENT;
       } else {
         if (format === "stencil8") {
-          l = s.STENCIL_ATTACHMENT;
+          attachmentPoint = gl.STENCIL_ATTACHMENT;
         } else {
-          l = s.DEPTH_ATTACHMENT;
+          attachmentPoint = gl.DEPTH_ATTACHMENT;
         }
       }
-      if (glSource.target === s.TEXTURE_2D) {
-        s.framebufferTexture2D(s.FRAMEBUFFER, l, s.TEXTURE_2D, texture2, r);
+      if (glSource.target === gl.TEXTURE_2D) {
+        gl.framebufferTexture2D(gl.FRAMEBUFFER, attachmentPoint, gl.TEXTURE_2D, texture2, mipLevel);
       } else {
-        if (glSource.target === s.TEXTURE_2D_ARRAY || glSource.target === s.TEXTURE_3D) {
-          s.framebufferTextureLayer(s.FRAMEBUFFER, l, texture2, r, t);
+        if (glSource.target === gl.TEXTURE_2D_ARRAY || glSource.target === gl.TEXTURE_3D) {
+          gl.framebufferTextureLayer(gl.FRAMEBUFFER, attachmentPoint, texture2, mipLevel, layer);
         } else {
-          if (glSource.target === s.TEXTURE_CUBE_MAP) {
-            s.framebufferTexture2D(s.FRAMEBUFFER, l, s.TEXTURE_CUBE_MAP_POSITIVE_X + t, texture2, r);
+          if (glSource.target === gl.TEXTURE_CUBE_MAP) {
+            gl.framebufferTexture2D(
+              gl.FRAMEBUFFER,
+              attachmentPoint,
+              gl.TEXTURE_CUBE_MAP_POSITIVE_X + layer,
+              texture2,
+              mipLevel,
+            );
           }
         }
       }
     }
-    _initStencil(e) {
-      if (e.framebuffer === null) return;
-      let r = this._renderer.gl;
-      let renderbuffer = r.createRenderbuffer();
-      e.depthStencilRenderBuffer = renderbuffer;
-      r.bindRenderbuffer(r.RENDERBUFFER, renderbuffer);
-      r.framebufferRenderbuffer(r.FRAMEBUFFER, r.DEPTH_STENCIL_ATTACHMENT, r.RENDERBUFFER, renderbuffer);
-      this._resizeStencil(e);
+    _initStencil(glRenderTarget) {
+      if (glRenderTarget.framebuffer === null) return;
+      let gl = this._renderer.gl;
+      let renderbuffer = gl.createRenderbuffer();
+      glRenderTarget.depthStencilRenderBuffer = renderbuffer;
+      gl.bindRenderbuffer(gl.RENDERBUFFER, renderbuffer);
+      gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_STENCIL_ATTACHMENT, gl.RENDERBUFFER, renderbuffer);
+      this._resizeStencil(glRenderTarget);
     }
-    _resizeStencil(e) {
-      let r = this._renderer.gl;
-      r.bindRenderbuffer(r.RENDERBUFFER, e.depthStencilRenderBuffer);
-      if (e.msaa) {
-        r.renderbufferStorageMultisample(r.RENDERBUFFER, 4, r.DEPTH24_STENCIL8, e.width, e.height);
+    _resizeStencil(glRenderTarget) {
+      let gl = this._renderer.gl;
+      gl.bindRenderbuffer(gl.RENDERBUFFER, glRenderTarget.depthStencilRenderBuffer);
+      if (glRenderTarget.msaa) {
+        gl.renderbufferStorageMultisample(
+          gl.RENDERBUFFER,
+          4,
+          gl.DEPTH24_STENCIL8,
+          glRenderTarget.width,
+          glRenderTarget.height,
+        );
       } else {
-        r.renderbufferStorage(
-          r.RENDERBUFFER,
-          this._renderer.context.webGLVersion === 2 ? r.DEPTH24_STENCIL8 : r.DEPTH_STENCIL,
-          e.width,
-          e.height,
+        gl.renderbufferStorage(
+          gl.RENDERBUFFER,
+          this._renderer.context.webGLVersion === 2 ? gl.DEPTH24_STENCIL8 : gl.DEPTH_STENCIL,
+          glRenderTarget.width,
+          glRenderTarget.height,
         );
       }
       // patch 023-stencil-clear-firefox
-      e._ocClearStencil = true;
+      glRenderTarget._ocClearStencil = true;
       // end patch 023-stencil-clear-firefox
     }
-    prerender(e) {
-      if (e.colorAttachments.length === 0) return;
-      let resource = e.colorAttachments[0].texture.resource;
+    prerender(renderTarget) {
+      if (renderTarget.colorAttachments.length === 0) return;
+      let resource = renderTarget.colorAttachments[0].texture.resource;
       if (this._renderer.context.multiView && CanvasSource.test(resource)) {
         this._renderer.context.ensureCanvasSize(resource);
       }
     }
-    postrender(e) {
-      if (!this._renderer.context.multiView || e.colorAttachments.length === 0) return;
-      let texture = e.colorAttachments[0].texture;
+    postrender(renderTarget) {
+      if (!this._renderer.context.multiView || renderTarget.colorAttachments.length === 0) return;
+      let texture = renderTarget.colorAttachments[0].texture;
       if (CanvasSource.test(texture.resource)) {
         let canvas = this._renderer.context.canvas;
-        let i = texture;
-        i.context2D.drawImage(canvas, 0, i.pixelHeight - canvas.height);
+        let canvasSource = texture;
+        canvasSource.context2D.drawImage(canvas, 0, canvasSource.pixelHeight - canvas.height);
       }
     }
-    _setDrawBuffers(e, r) {
-      let length = e.colorAttachments.length;
-      let i = this._drawBuffersCache[length];
+    _setDrawBuffers(renderTarget, gl) {
+      let length = renderTarget.colorAttachments.length;
+      let attachmentBuffers = this._drawBuffersCache[length];
       if (this._renderer.context.webGLVersion === 1) {
         let drawBuffers = this._renderer.context.extensions.drawBuffers;
         if (drawBuffers) {
-          drawBuffers.drawBuffersWEBGL(i);
+          drawBuffers.drawBuffersWEBGL(attachmentBuffers);
         } else {
           warn("[RenderTexture] This WebGL1 context does not support rendering to multiple targets");
         }
-      } else r.drawBuffers(i);
+      } else gl.drawBuffers(attachmentBuffers);
     }
     resetState() {
       this._boundFramebuffer = void 0;

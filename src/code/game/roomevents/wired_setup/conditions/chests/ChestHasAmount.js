@@ -21,18 +21,24 @@ var ChestHasAmount = class extends DefaultConditionType {
   }
   onEditStart(triggerable) {
     let intParams = triggerable.intParams;
-    let r = triggerable.variableIds[0];
-    let a = intParams[0];
-    let s = intParams[1];
-    let o = intParams[2];
-    if (s === 0) {
-      r = WiredVariable.NO_VARIABLE_ID;
+    let variableId = triggerable.variableIds[0];
+    let amount = intParams[0];
+    let amountOption = intParams[1];
+    let amountTarget = intParams[2];
+    if (amountOption === 0) {
+      variableId = WiredVariable.NO_VARIABLE_ID;
     } else {
-      a = 1;
+      amount = 1;
     }
-    this._amountSection.init(triggerable.wiredContext.roomVariablesList, r, o, s, a);
-    let d = intParams[3];
-    this._compareRadioGroup.selected = d;
+    this._amountSection.init(
+      triggerable.wiredContext.roomVariablesList,
+      variableId,
+      amountTarget,
+      amountOption,
+      amount,
+    );
+    let compareMode = intParams[3];
+    this._compareRadioGroup.selected = compareMode;
   }
   onEditInitialized() {
     this._amountSection.onEditInitialized();
@@ -63,28 +69,28 @@ var ChestHasAmount = class extends DefaultConditionType {
     );
     wiredUIBuilder.addElements(this._comparisonSection, this._amountSection);
   }
-  mergedSelectionTitle(e) {
+  mergedSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.merged.title.variables_reference";
   }
-  furniSelectionTitle(e) {
+  furniSelectionTitle(selectionIndex) {
     return "wiredfurni.params.sources.furni.title.chests";
   }
   mergedSelections() {
     return [[1, 0]];
   }
-  setMergedType(e, t) {
-    this._amountSection.target = t;
+  setMergedType(selectionIndex, mergedType) {
+    this._amountSection.target = mergedType;
   }
-  getMergedType(e) {
+  getMergedType(selectionIndex) {
     return this._amountSection.target;
   }
   get forceHidePickFurniInstructions() {
     return true;
   }
-  getCustomSourcesForMergedType(e) {
+  getCustomSourcesForMergedType(selectionIndex) {
     return [VariableExtraSourceTypes.GLOBAL_SOURCE, VariableExtraSourceTypes.CONTEXT_SOURCE];
   }
-  hasCustomTypePicker(e) {
+  hasCustomTypePicker(selectionIndex) {
     return true;
   }
   advancedAlwaysVisible() {

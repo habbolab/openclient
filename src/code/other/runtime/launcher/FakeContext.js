@@ -7,11 +7,11 @@ var FakeContext = class {
   _configuration = null;
   _arguments;
   _disposed = false;
-  constructor(e) {
+  constructor(contextArguments) {
     this._events = new EventDispatcher();
     this._assets = new AssetLibraryCollection("fakeAssetCollection");
     this._assets.addAssetLibrary(new AssetLibrary("_assetsTemp@"));
-    this._arguments = new Map(e);
+    this._arguments = new Map(contextArguments);
   }
   get assets() {
     return this._assets;
@@ -22,17 +22,17 @@ var FakeContext = class {
   get root() {
     return null;
   }
-  error(e, t, r = -1, error = null) {
+  error(message, critical, category = -1, error = null) {
     return false;
   }
   getLastErrorMessage() {
     return "";
   }
-  debug(e) {}
+  debug(message) {}
   getLastDebugMessage() {
     return "";
   }
-  warning(e) {}
+  warning(message) {}
   getLastWarningMessage() {
     return "";
   }
@@ -42,20 +42,20 @@ var FakeContext = class {
   loadFromFile(urlRequest, loaderContext) {
     return null;
   }
-  attachComponent(component, t) {}
+  attachComponent(component, identifiers) {}
   detachComponent(component) {}
-  prepareComponent(e, t = 0, applicationDomain = null) {
+  prepareComponent(resource, flags = 0, applicationDomain = null) {
     return null;
   }
-  prepareAssetLibrary(e, t) {
+  prepareAssetLibrary(manifest, resource) {
     return false;
   }
-  registerUpdateReceiver(e, t) {}
-  removeUpdateReceiver(e) {}
-  toXMLString(e = 0) {
+  registerUpdateReceiver(receiver, priority) {}
+  removeUpdateReceiver(receiver) {}
+  toXMLString(indent = 0) {
     return "";
   }
-  queueInterface(e, callback = null) {
+  queueInterface(identifier, callback = null) {
     return null;
   }
   release(e) {
@@ -81,31 +81,31 @@ var FakeContext = class {
   }
   addLinkEventTracker(linkEventTracker) {}
   removeLinkEventTracker(linkEventTracker) {}
-  createLinkEvent(e) {}
+  createLinkEvent(link) {}
   get linkEventTrackers() {
     return [];
   }
   initialize() {}
   purge() {}
-  hibernate(e, t = 1) {}
+  hibernate(hibernationLevel, updatesPerSecond = 1) {}
   resume() {}
-  readConfigDocument(e, eventDispatcher = null) {}
-  writeDictionaryToProxy(e, t) {
+  readConfigDocument(configDocument, eventDispatcher = null) {}
+  writeDictionaryToProxy(key, value) {
     return false;
   }
-  readDictionaryFromProxy(e) {
+  readDictionaryFromProxy(key) {
     return new Map();
   }
-  writeXMLToProxy(e, t) {
+  writeXMLToProxy(key, value) {
     return false;
   }
-  readXMLFromProxy(e) {
+  readXMLFromProxy(key) {
     return xmlFactory("");
   }
-  readStringFromProxy(e) {
+  readStringFromProxy(key) {
     return "";
   }
-  writeStringToProxy(e, t) {
+  writeStringToProxy(key, value) {
     return false;
   }
   getNumberOfFilesPending() {
@@ -114,30 +114,30 @@ var FakeContext = class {
   getNumberOfFilesLoaded() {
     return 0;
   }
-  setProfilerMode(e) {}
+  setProfilerMode(enabled) {}
   get arguments() {
     return this._arguments;
   }
   clearArguments() {
     this._arguments = new Map();
   }
-  propertyExists(e) {
+  propertyExists(key) {
     return false;
   }
-  getProperty(e, t = null) {
+  getProperty(key, parameters = null) {
     return "";
   }
-  setProperty(e, t, r = false, a = false) {}
-  getBoolean(e) {
+  setProperty(key, value, lockKey = false, a = false) {}
+  getBoolean(key) {
     return false;
   }
-  getInteger(e, t) {
+  getInteger(key, defaultValue) {
     return 0;
   }
-  interpolate(e) {
+  interpolate(input) {
     return "";
   }
-  updateUrlProtocol(e) {
+  updateUrlProtocol(url) {
     return "";
   }
   get fileProxy() {

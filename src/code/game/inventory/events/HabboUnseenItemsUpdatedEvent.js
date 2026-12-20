@@ -8,16 +8,17 @@ var HabboUnseenItemsUpdatedEvent = class HabboUnseenItemsUpdatedEvent extends Fl
   constructor() {
     super(HabboUnseenItemsUpdatedEvent.UNSEEN_ITEMS_CHANGED);
   }
-  getCategoryCount(e) {
-    return this._categoryCounts.get(e) ?? 0;
+  getCategoryCount(category) {
+    return this._categoryCounts.get(category) ?? 0;
   }
-  setCategoryCount(e, t) {
-    this._categoryCounts.set(e, t);
+  setCategoryCount(category, count) {
+    this._categoryCounts.set(category, count);
   }
   clone() {
     let habboUnseenItemsUpdatedEvent = new HabboUnseenItemsUpdatedEvent();
     habboUnseenItemsUpdatedEvent.inventoryCount = this.inventoryCount;
-    for (let [t, r] of this._categoryCounts.entries()) habboUnseenItemsUpdatedEvent.setCategoryCount(t, r);
+    for (let [category, count] of this._categoryCounts.entries())
+      habboUnseenItemsUpdatedEvent.setCategoryCount(category, count);
     return habboUnseenItemsUpdatedEvent;
   }
 };

@@ -1,56 +1,56 @@
-function buildObjectAssetsXml(i, e) {
-  let t = Object.entries(e.assets ?? {})
-    .filter(([a]) => !isGeneratedDataAssetName(a, i))
-    .map(([a, s]) => {
-      let o = [`name="${escapeXmlAttribute(a)}"`];
-      let { offsetX: assetOffsets, offsetY: assetOffsets2 } = getAssetOffsets(e, a, s);
-      if (s.source != null && s.source !== "") {
-        o.push(`source="${escapeXmlAttribute(s.source)}"`);
+function buildObjectAssetsXml(objectType, definition) {
+  let assetLines = Object.entries(definition.assets ?? {})
+    .filter(([assetName]) => !isGeneratedDataAssetName(assetName, objectType))
+    .map(([assetName, asset]) => {
+      let attributes = [`name="${escapeXmlAttribute(assetName)}"`];
+      let { offsetX: assetOffsets, offsetY: assetOffsets2 } = getAssetOffsets(definition, assetName, asset);
+      if (asset.source != null && asset.source !== "") {
+        attributes.push(`source="${escapeXmlAttribute(asset.source)}"`);
       }
       if (assetOffsets != null) {
-        o.push(`x="${assetOffsets}"`);
+        attributes.push(`x="${assetOffsets}"`);
       }
       if (assetOffsets2 != null) {
-        o.push(`y="${assetOffsets2}"`);
+        attributes.push(`y="${assetOffsets2}"`);
       }
-      if (s.flipH === true) {
-        o.push('flipH="1"');
+      if (asset.flipH === true) {
+        attributes.push('flipH="1"');
       }
-      if (s.flipV === true) {
-        o.push('flipV="1"');
+      if (asset.flipV === true) {
+        attributes.push('flipV="1"');
       }
-      if (s.usesPalette === true) {
-        o.push('usesPalette="1"');
+      if (asset.usesPalette === true) {
+        attributes.push('usesPalette="1"');
       }
-      return `   <asset ${o.join(" ")} />`;
+      return `   <asset ${attributes.join(" ")} />`;
     });
-  let r = Object.entries(e.palettes ?? {}).map(([a, s]) => {
-    let o = [`id="${escapeXmlAttribute(String(s.id ?? a))}"`];
-    if (s.source != null && s.source !== "") {
-      o.push(`source="${escapeXmlAttribute(s.source)}"`);
+  let paletteLines = Object.entries(definition.palettes ?? {}).map(([paletteKey, palette]) => {
+    let attributes = [`id="${escapeXmlAttribute(String(palette.id ?? paletteKey))}"`];
+    if (palette.source != null && palette.source !== "") {
+      attributes.push(`source="${escapeXmlAttribute(palette.source)}"`);
     }
-    if (s.master === true) {
-      o.push('master="true"');
+    if (palette.master === true) {
+      attributes.push('master="true"');
     }
-    if (s.tags != null && s.tags.length > 0) {
-      o.push(`tags="${escapeXmlAttribute(s.tags.join(","))}"`);
+    if (palette.tags != null && palette.tags.length > 0) {
+      attributes.push(`tags="${escapeXmlAttribute(palette.tags.join(","))}"`);
     }
-    if (s.breed != null) {
-      o.push(`breed="${s.breed}"`);
+    if (palette.breed != null) {
+      attributes.push(`breed="${palette.breed}"`);
     }
-    if (s.colorTag != null) {
-      o.push(`colortag="${s.colorTag}"`);
+    if (palette.colorTag != null) {
+      attributes.push(`colortag="${palette.colorTag}"`);
     }
-    if (s.color1 != null && s.color1 !== "") {
-      o.push(`color1="${escapeXmlAttribute(s.color1)}"`);
+    if (palette.color1 != null && palette.color1 !== "") {
+      attributes.push(`color1="${escapeXmlAttribute(palette.color1)}"`);
     }
-    if (s.color2 != null && s.color2 !== "") {
-      o.push(`color2="${escapeXmlAttribute(s.color2)}"`);
+    if (palette.color2 != null && palette.color2 !== "") {
+      attributes.push(`color2="${escapeXmlAttribute(palette.color2)}"`);
     }
-    return `   <palette ${o.join(" ")} />`;
+    return `   <palette ${attributes.join(" ")} />`;
   });
   return withXmlDeclaration(`<assets>
-${[...t, ...r].join(`
+${[...assetLines, ...paletteLines].join(`
 `)}
 </assets>`);
 }

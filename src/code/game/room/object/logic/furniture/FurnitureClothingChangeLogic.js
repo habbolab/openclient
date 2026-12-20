@@ -12,9 +12,9 @@ var FurnitureClothingChangeLogic = class extends FurnitureLogic {
   }
   processUpdateMessage(roomObjectUpdateMessage) {
     super.processUpdateMessage(roomObjectUpdateMessage);
-    let t = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
-    if (t?.data != null) {
-      this.updateClothingData(t.data.getLegacyString());
+    let dataMessage = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
+    if (dataMessage?.data != null) {
+      this.updateClothingData(dataMessage.data.getLegacyString());
     }
   }
   mouseEvent(roomSpriteMouseEvent, roomGeometry) {
@@ -33,15 +33,15 @@ var FurnitureClothingChangeLogic = class extends FurnitureLogic {
       );
     }
   }
-  updateClothingData(e) {
-    if (this.object == null || e.length === 0) return;
-    let t = e.split(",");
+  updateClothingData(clothingData) {
+    if (this.object == null || clothingData.length === 0) return;
+    let clothingParts = clothingData.split(",");
     let modelController = this.object.getModelController();
-    if (t.length > 0) {
-      modelController.setString(RoomObjectVariableEnum.FURNITURE_CLOTHING_BOY, t[0]);
+    if (clothingParts.length > 0) {
+      modelController.setString(RoomObjectVariableEnum.FURNITURE_CLOTHING_BOY, clothingParts[0]);
     }
-    if (t.length > 1) {
-      modelController.setString(RoomObjectVariableEnum.FURNITURE_CLOTHING_GIRL, t[1]);
+    if (clothingParts.length > 1) {
+      modelController.setString(RoomObjectVariableEnum.FURNITURE_CLOTHING_GIRL, clothingParts[1]);
     }
   }
 };

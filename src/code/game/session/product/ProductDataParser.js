@@ -15,9 +15,9 @@ var ProductDataParser = class ProductDataParser extends EventDispatcherWrapper {
   _dataAssetLibrary = new AssetLibrary("ProductDataParserAssetLib");
   _dataUrl = null;
   _downloadRetriesLeft = 0;
-  requestData(t) {
+  requestData(url) {
     let assetFromFile =
-      this._dataAssetLibrary?.loadAssetFromFile("productdata", new URLRequest(t), "text/plain") ?? null;
+      this._dataAssetLibrary?.loadAssetFromFile("productdata", new URLRequest(url), "text/plain") ?? null;
     if (assetFromFile != null) {
       assetFromFile.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.parseProductsData);
       assetFromFile.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this.productsDataError);
@@ -37,13 +37,13 @@ var ProductDataParser = class ProductDataParser extends EventDispatcherWrapper {
   }
   retryLoadIfPossible() {
     if (this._dataUrl == null || this._downloadRetriesLeft <= 0) return false;
-    let t = ProductDataParser.appendRetryParam(this._dataUrl, this._downloadRetriesLeft);
+    let retryUrl = ProductDataParser.appendRetryParam(this._dataUrl, this._downloadRetriesLeft);
     this._downloadRetriesLeft--;
-    this.requestData(t);
+    this.requestData(retryUrl);
     return true;
   }
-  static appendRetryParam(t, r) {
-    return t.indexOf("?") > 0 ? `${t}&retry=${r}` : `${t}?retry=${r}`;
+  static appendRetryParam(url, retriesLeft) {
+    return url.indexOf("?") > 0 ? `${url}&retry=${retriesLeft}` : `${url}?retry=${retriesLeft}`;
   }
   onMalformedData(event) {
     if (!this.retryLoadIfPossible()) {
@@ -51,11 +51,11 @@ var ProductDataParser = class ProductDataParser extends EventDispatcherWrapper {
       Core.error("XML Product data was malformed", true, Core.ERROR_CATEGORY_PRODUCT_DATA);
     }
   }
-  parseProductsData = __name((t) => {
-    let target = t.target;
+  parseProductsData = __name((event) => {
+    let target = event.target;
     this.removeLoaderListeners(target);
     if (target == null) {
-      this.onMalformedData(t.status);
+      this.onMalformedData(event.status);
       return;
     }
     let content = target.assetLoader?.content ?? null;
@@ -64,108 +64,108 @@ var ProductDataParser = class ProductDataParser extends EventDispatcherWrapper {
       this._dataAssetLibrary?.removeAsset(assetByName)?.dispose();
     }
     if (content == null) {
-      this.onMalformedData(t.status);
+      this.onMalformedData(event.status);
       return;
     }
-    let o;
+    let text;
     if (content instanceof ByteArray) {
       content.position = 0;
-      o = content.readUTFBytes(content.length);
+      text = content.readUTFBytes(content.length);
     } else {
-      o = String(content);
+      text = String(content);
     }
-    if (o.length === 0) {
-      this.onMalformedData(t.status);
+    if (text.length === 0) {
+      this.onMalformedData(event.status);
       return;
     }
-    let d = o.trimStart();
-    if (d.startsWith("{")) {
-      if (!this.parseJsonFormat(d)) {
-        this.onMalformedData(t.status);
+    let trimmed = text.trimStart();
+    if (trimmed.startsWith("{")) {
+      if (!this.parseJsonFormat(trimmed)) {
+        this.onMalformedData(event.status);
       }
     } else {
-      if (d.startsWith("<")) {
-        if (!this.parseXmlFormat(d)) {
-          this.onMalformedData(t.status);
+      if (trimmed.startsWith("<")) {
+        if (!this.parseXmlFormat(trimmed)) {
+          this.onMalformedData(event.status);
         }
       } else {
-        this.parseLingoFormat(o);
+        this.parseLingoFormat(text);
       }
     }
   }, "parseProductsData");
-  parseJsonFormat(t) {
+  parseJsonFormat(json) {
     if (this._products == null) return false;
-    let r = null;
+    let data = null;
     try {
-      r = JSON.parse(t);
+      data = JSON.parse(json);
     } catch {
       return false;
     }
-    if (r == null) return false;
-    for (let a of ProductDataParser.asArray(r.productdata?.product)) {
-      let s = ProductDataParser.stringOrEmpty(a.code);
-      if (s.length !== 0) {
-        this._products[s] = new ProductData(
-          s,
-          ProductDataParser.stringOrEmpty(a.name),
-          this._includeDescriptions ? ProductDataParser.stringOrEmpty(a.description) : "",
+    if (data == null) return false;
+    for (let product of ProductDataParser.asArray(data.productdata?.product)) {
+      let code = ProductDataParser.stringOrEmpty(product.code);
+      if (code.length !== 0) {
+        this._products[code] = new ProductData(
+          code,
+          ProductDataParser.stringOrEmpty(product.name),
+          this._includeDescriptions ? ProductDataParser.stringOrEmpty(product.description) : "",
         );
       }
     }
     this.dispatchEvent(new FlashEvent(ProductDataParser.READY));
     return true;
   }
-  parseXmlFormat(t) {
-    let r = null;
+  parseXmlFormat(xml) {
+    let root = null;
     try {
-      r = xmlFactory(t);
+      root = xmlFactory(xml);
     } catch {
       return false;
     }
-    if (r == null || this._products == null) return false;
-    for (let a of iterateChildElementsByTag(r, "product")) {
-      let attribute = ProductDataParser.getAttribute(a, "code");
+    if (root == null || this._products == null) return false;
+    for (let product of iterateChildElementsByTag(root, "product")) {
+      let attribute = ProductDataParser.getAttribute(product, "code");
       this._products[attribute] = new ProductData(
         attribute,
-        ProductDataParser.getChildText(a, "name"),
-        this._includeDescriptions ? ProductDataParser.getChildText(a, "description") : "",
+        ProductDataParser.getChildText(product, "name"),
+        this._includeDescriptions ? ProductDataParser.getChildText(product, "description") : "",
       );
     }
     this.dispatchEvent(new FlashEvent(ProductDataParser.READY));
     return true;
   }
-  parseLingoFormat(t) {
+  parseLingoFormat(text) {
     if (this._products == null) return;
-    let r = t.replace(/"{1,}/g, "").split(/\n\r{1,}|\n{1,}|\r{1,}/gm);
-    for (let a of r) {
-      let s = a.match(/\[+?((.)*?)\]/g) ?? [];
-      for (let o of s) {
-        o = o.replace(/\[{1,}/g, "").replace(/\]{1,}/g, "");
-        let d = o.split(",");
-        let c = d.shift() ?? "";
-        let f = d.shift() ?? "";
-        this._products[c] = new ProductData(c, f, this._includeDescriptions ? d.join(",") : "");
+    let lines = text.replace(/"{1,}/g, "").split(/\n\r{1,}|\n{1,}|\r{1,}/gm);
+    for (let line of lines) {
+      let entries = line.match(/\[+?((.)*?)\]/g) ?? [];
+      for (let entry of entries) {
+        entry = entry.replace(/\[{1,}/g, "").replace(/\]{1,}/g, "");
+        let fields = entry.split(",");
+        let code = fields.shift() ?? "";
+        let name = fields.shift() ?? "";
+        this._products[code] = new ProductData(code, name, this._includeDescriptions ? fields.join(",") : "");
       }
     }
     this.dispatchEvent(new FlashEvent(ProductDataParser.READY));
   }
-  productsDataError = __name((t) => {
-    let target = t.target;
+  productsDataError = __name((event) => {
+    let target = event.target;
     this.removeLoaderListeners(target);
     !this.retryLoadIfPossible() &&
-      (HabboWebTools.logEventLog(`productdata download error ${t.status}`),
+      (HabboWebTools.logEventLog(`productdata download error ${event.status}`),
       Core.error("Could not download productdata", true, Core.ERROR_CATEGORY_PRODUCT_DATA));
   }, "productsDataError");
-  static getAttribute(t, r) {
-    return t.attribute(r).toString();
+  static getAttribute(node, name) {
+    return node.attribute(name).toString();
   }
-  static getChildText(t, r) {
-    return t.child(r).toString();
+  static getChildText(node, name) {
+    return node.child(name).toString();
   }
-  static stringOrEmpty(t) {
-    return t == null ? "" : String(t);
+  static stringOrEmpty(value) {
+    return value == null ? "" : String(value);
   }
-  static asArray(t) {
-    return t == null ? [] : Array.isArray(t) ? t : [t];
+  static asArray(value) {
+    return value == null ? [] : Array.isArray(value) ? value : [value];
   }
 };

@@ -72,27 +72,27 @@ var WiredTransactionLogsView = class WiredTransactionLogsView {
         : "wiredchests.logs.room_id",
     );
     this.idValueText.text = `${logs.logListId}`;
-    let t = this.calculateLastPage();
+    let lastPage = this.calculateLastPage();
     RoomEventsUtil.disableSection(this.firstPageButton, logs.currentPage <= 1);
     RoomEventsUtil.disableSection(this.previousPageButton, logs.currentPage <= 1);
-    RoomEventsUtil.disableSection(this.nextPageButton, logs.currentPage >= t);
-    RoomEventsUtil.disableSection(this.lastPageButton, logs.currentPage >= t);
-    let a = this.loc("wiredchests.logs.bottom_text").split("%page%");
-    if (a.length === 2) {
-      let o = a[0];
-      let d = a[1];
+    RoomEventsUtil.disableSection(this.nextPageButton, logs.currentPage >= lastPage);
+    RoomEventsUtil.disableSection(this.lastPageButton, logs.currentPage >= lastPage);
+    let bottomTextParts = this.loc("wiredchests.logs.bottom_text").split("%page%");
+    if (bottomTextParts.length === 2) {
+      let o = bottomTextParts[0];
+      let textEnd = bottomTextParts[1];
       this.pageTextStart.text = o.replace("%transaction_count%", `${logs.totalLogs}`);
-      this.pageTextEnd.text = d.replace("%page_count%", `${t}`);
+      this.pageTextEnd.text = textEnd.replace("%page_count%", `${lastPage}`);
       this.pageNumberInput.text = `${logs.currentPage}`;
     }
-    let s = [];
-    for (let o of logs.logs ?? []) s.push(new TransactionTableObject(this._controller, o));
-    this._transactionsTableView.setObjects(s);
+    let tableObjects = [];
+    for (let o of logs.logs ?? []) tableObjects.push(new TransactionTableObject(this._controller, o));
+    this._transactionsTableView.setObjects(tableObjects);
     this._transactionsTableView.scrollToTop();
     this._window.activate();
   }
-  loc(e) {
-    return this._controller.localizationManager.getLocalization(e, e);
+  loc(key) {
+    return this._controller.localizationManager.getLocalization(key, key);
   }
   dispose() {
     if (!this._disposed) {
@@ -109,7 +109,7 @@ var WiredTransactionLogsView = class WiredTransactionLogsView {
   }
   createTransactionTable() {
     this._transactionsTableView = new TableView(this._windowManager, this.tableView, true, true);
-    let e = [
+    let columns = [
       new TableColumn(WiredTransactionLogsView.LOG_COLUMN_TYPE, this.loc("wiredchests.logs.col.type"), 0.17),
       new TableColumn(WiredTransactionLogsView.LOG_COLUMN_TIMESTAMP, this.loc("wiredchests.logs.col.timestamp"), 0.15),
       new TableColumn(WiredTransactionLogsView.LOG_COLUMN_USERNAME, this.loc("wiredchests.logs.col.username"), 0.14),
@@ -118,7 +118,7 @@ var WiredTransactionLogsView = class WiredTransactionLogsView {
       new TableColumn(WiredTransactionLogsView.LOG_COLUMN_CHESTS, this.loc("wiredchests.logs.col.chests"), 0.12),
       new TableColumn(WiredTransactionLogsView.LOG_COLUMN_DETAILS, this.loc("wiredchests.logs.col.details"), 0.14),
     ];
-    this._transactionsTableView.initialize(e, true, true);
+    this._transactionsTableView.initialize(columns, true, true);
   }
   calculateLastPage() {
     return this._controller.logs == null
@@ -126,19 +126,19 @@ var WiredTransactionLogsView = class WiredTransactionLogsView {
       : Math.trunc(Math.max(this._controller.logs.totalLogs - 1, 0) / TransactionConfig.PAGE_SIZE + 1);
   }
   navigateToInputPage() {
-    let e = Number.parseInt(this.pageNumberInput.text || "0", 10);
-    let t = this.calculateLastPage();
-    if (e < 1) {
-      e = 1;
-      this.pageNumberInput.text = `${e}`;
+    let pageNumber = Number.parseInt(this.pageNumberInput.text || "0", 10);
+    let lastPage = this.calculateLastPage();
+    if (pageNumber < 1) {
+      pageNumber = 1;
+      this.pageNumberInput.text = `${pageNumber}`;
     } else {
-      if (e > t) {
-        e = t;
-        this.pageNumberInput.text = `${e}`;
+      if (pageNumber > lastPage) {
+        pageNumber = lastPage;
+        this.pageNumberInput.text = `${pageNumber}`;
       }
     }
-    if (this._controller.logs != null && e !== this._controller.logs.currentPage) {
-      this.requestPage(e);
+    if (this._controller.logs != null && pageNumber !== this._controller.logs.currentPage) {
+      this.requestPage(pageNumber);
     }
   }
   requestPage(pendingPageIndex) {
@@ -166,39 +166,39 @@ var WiredTransactionLogsView = class WiredTransactionLogsView {
       this._loadingIcon.setVisible(this.loadingIconWindow, true);
     }
   }
-  onClose = __name((e) => {
+  onClose = __name((windowEvent) => {
     this.hide();
   }, "onClose");
-  onLastPageClick = __name((e) => {
+  onLastPageClick = __name((windowEvent) => {
     if (this._controller.logs != null) {
       this.requestPage(this.calculateLastPage());
     }
   }, "onLastPageClick");
-  onNextPageClick = __name((e) => {
+  onNextPageClick = __name((windowEvent) => {
     if (this._controller.logs != null) {
       this.requestPage(this._controller.logs.currentPage + 1);
     }
   }, "onNextPageClick");
-  onPreviousPageClick = __name((e) => {
+  onPreviousPageClick = __name((windowEvent) => {
     if (this._controller.logs != null) {
       this.requestPage(this._controller.logs.currentPage - 1);
     }
   }, "onPreviousPageClick");
-  onFirstPageClick = __name((e) => {
+  onFirstPageClick = __name((windowEvent) => {
     if (this._controller.logs != null) {
       this.requestPage(1);
     }
   }, "onFirstPageClick");
-  onRefreshClick = __name((e) => {
+  onRefreshClick = __name((windowEvent) => {
     if (this._controller.logs != null) {
       this.requestPage(this._controller.logs.currentPage);
     }
   }, "onRefreshClick");
-  onPageInputClickAway = __name((e) => {
+  onPageInputClickAway = __name((windowEvent) => {
     this.navigateToInputPage();
   }, "onPageInputClickAway");
-  onPageInputDown = __name((e) => {
-    if (e.keyCode === 13) {
+  onPageInputDown = __name((keyboardEvent) => {
+    if (keyboardEvent.keyCode === 13) {
       this.navigateToInputPage();
     }
   }, "onPageInputDown");

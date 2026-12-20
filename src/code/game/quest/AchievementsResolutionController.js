@@ -50,13 +50,13 @@ var AchievementsResolutionController = class AchievementsResolutionController {
       this.selectAchievement(this._selectedAchievementId);
     }
   }
-  onResolutionProgress(e, t, r, a, s, o) {
+  onResolutionProgress(stuffId, achievementId, badgeCode, progress, total, secondsLeft) {
     this._progressView ??= new AchievementResolutionProgressView(this);
-    this._progressView.show(e, t, r, a, s, o);
+    this._progressView.show(stuffId, achievementId, badgeCode, progress, total, secondsLeft);
   }
-  onResolutionCompleted(e, t) {
+  onResolutionCompleted(badgeCode, stuffCode) {
     this._completedView ??= new AchievementResolutionCompletedView(this);
-    this._completedView.show(t, e);
+    this._completedView.show(stuffCode, badgeCode);
   }
   onLevelUp(achievementLevelUpData) {
     if (this._progressView?.visible && achievementLevelUpData.type === this._progressView.achievementId) {
@@ -68,19 +68,21 @@ var AchievementsResolutionController = class AchievementsResolutionController {
       this.questEngine.send(new GetResolutionAchievementsMessageComposer(this._progressView.stuffId, 0));
     }
   }
-  resetResolution(e) {
-    if (!(!this._progressView?.visible || e !== this._progressView.stuffId)) {
+  resetResolution(stuffId) {
+    if (!(!this._progressView?.visible || stuffId !== this._progressView.stuffId)) {
       this.questEngine.windowManager.confirm(
         "${resolution.reset.confirmation.title}",
         "${resolution.reset.confirmation.text}",
         0,
-        (...t) => {
-          let r = t[0];
-          let a = t[1];
-          r?.dispose();
-          if (a?.type === WindowEvent.WINDOW_EVENT_OK) {
-            this.questEngine.send(new ResetResolutionAchievementMessageComposer(e));
-            this.questEngine.send(new GetResolutionAchievementsMessageComposer(this._progressView?.stuffId ?? e, 0));
+        (...args) => {
+          let confirmWindow = args[0];
+          let windowEvent = args[1];
+          confirmWindow?.dispose();
+          if (windowEvent?.type === WindowEvent.WINDOW_EVENT_OK) {
+            this.questEngine.send(new ResetResolutionAchievementMessageComposer(stuffId));
+            this.questEngine.send(
+              new GetResolutionAchievementsMessageComposer(this._progressView?.stuffId ?? stuffId, 0),
+            );
           }
         },
       );
@@ -109,7 +111,7 @@ var AchievementsResolutionController = class AchievementsResolutionController {
     if (this._window == null) return;
     let childByTag = this._window.findChildByTag("close");
     if (childByTag != null) {
-      childByTag.procedure = (...t) => this.onWindowClose(t[0], t[1]);
+      childByTag.procedure = (...args) => this.onWindowClose(args[0], args[1]);
     }
     this._window.center();
     this._window.visible = true;
@@ -122,9 +124,9 @@ var AchievementsResolutionController = class AchievementsResolutionController {
       this.close();
     }
   }
-  addClickListener(e) {
-    let childByName = this._window?.findChildByName(e);
-    childByName?.addEventListener(WindowMouseEvent.CLICK, (...r) => this.onMouseClick(r[0]));
+  addClickListener(elementName) {
+    let childByName = this._window?.findChildByName(elementName);
+    childByName?.addEventListener(WindowMouseEvent.CLICK, (...args) => this.onMouseClick(args[0]));
   }
   onMouseClick(windowMouseEvent) {
     switch (windowMouseEvent.target?.name) {
@@ -140,11 +142,11 @@ var AchievementsResolutionController = class AchievementsResolutionController {
           "${resolution.confirmation.title}",
           "${resolution.confirmation.text}",
           0,
-          (...r) => {
-            let a = r[0];
-            let s = r[1];
-            a?.dispose();
-            if (s?.type === WindowEvent.WINDOW_EVENT_OK) {
+          (...args) => {
+            let confirmWindow = args[0];
+            let windowEvent = args[1];
+            confirmWindow?.dispose();
+            if (windowEvent?.type === WindowEvent.WINDOW_EVENT_OK) {
               this.questEngine.send(
                 new GetResolutionAchievementsMessageComposer(this._stuffId, this._selectedAchievementId),
               );
@@ -163,28 +165,28 @@ var AchievementsResolutionController = class AchievementsResolutionController {
     let xmlWindow = this.questEngine.getXmlWindow("AchievementSimple");
     if (!(childByName == null || xmlWindow == null)) {
       childByName.destroyGridItems();
-      for (let r of this._achievements) {
-        let a = xmlWindow.clone();
-        a.id = r.achievementId;
-        this.refreshBadgeImage(a, r);
-        let childByName2 = a.findChildByName("bg_region");
+      for (let achievement of this._achievements) {
+        let gridItem = xmlWindow.clone();
+        gridItem.id = achievement.achievementId;
+        this.refreshBadgeImage(gridItem, achievement);
+        let childByName2 = gridItem.findChildByName("bg_region");
         if (childByName2 != null) {
-          childByName2.procedure = (...d) => this.onSelectAchievementProc(d[0], d[1]);
+          childByName2.procedure = (...args) => this.onSelectAchievementProc(args[0], args[1]);
         }
-        let childByName3 = a.findChildByName("bg_selected_bitmap");
+        let childByName3 = gridItem.findChildByName("bg_selected_bitmap");
         if (childByName3 != null) {
           childByName3.visible = false;
         }
-        childByName.addGridItem(a);
+        childByName.addGridItem(gridItem);
       }
     }
   }
-  hiliteGridItem(e, t) {
-    let gridItemByID = this._window?.findChildByName("achievements")?.getGridItemByID(e);
+  hiliteGridItem(achievementId, selected) {
+    let gridItemByID = this._window?.findChildByName("achievements")?.getGridItemByID(achievementId);
     if (gridItemByID != null) {
       let childByName = gridItemByID.findChildByName("bg_selected_bitmap");
       if (childByName != null) {
-        childByName.visible = t;
+        childByName.visible = selected;
       }
     }
   }
@@ -220,13 +222,13 @@ var AchievementsResolutionController = class AchievementsResolutionController {
       this.disable(achievement.state);
     }
   }
-  disable(e) {
+  disable(state) {
     if (this._window == null) return;
     this._window.setVisibleChildren(false, [AchievementsResolutionController.ELEM_SAVE_BUTTON]);
     this._window.setVisibleChildren(true, [AchievementsResolutionController.ELEM_DISABLED_INFO]);
     let childByName = this._window.findChildByName(AchievementsResolutionController.ELEM_DISABLED_INFO);
     if (childByName != null) {
-      childByName.caption = `\${resolution.disabled.${e}}`;
+      childByName.caption = `\${resolution.disabled.${state}}`;
     }
   }
   enable() {
@@ -240,8 +242,8 @@ var AchievementsResolutionController = class AchievementsResolutionController {
       this.selectAchievement(windowModel.parent?.id ?? -1);
     }
   }
-  refreshBadgeImage(e, achievementResolutionData) {
-    let childByName = e.findChildByName("achievement_pic_bitmap");
+  refreshBadgeImage(container, achievementResolutionData) {
+    let childByName = container.findChildByName("achievement_pic_bitmap");
     let widget = childByName?.widget;
     let childByName2 = childByName?.rootWindow?.findChildByName("bitmap");
     if (childByName != null) {
@@ -275,8 +277,8 @@ var AchievementsResolutionController = class AchievementsResolutionController {
       childByName.visible = true;
     }
   }
-  findAchievement(e) {
-    for (let t of this._achievements) if (t.achievementId === e) return t;
+  findAchievement(achievementId) {
+    for (let achievement of this._achievements) if (achievement.achievementId === achievementId) return achievement;
     return null;
   }
 };

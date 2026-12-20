@@ -5,17 +5,17 @@ var ChatTabLayout = class {
   static COLUMN_GAP = 8;
   static LITERAL_TAB_SPACES = "    ";
   static MEASUREMENT_GUARD_BASE = "|";
-  static apply(textField, t, textFormat, styleSheet, s, o, d) {
-    s |= 0;
-    if (!d) {
+  static apply(textField, htmlText, textFormat, styleSheet, width, fontSizeScale, tableTabMarkupEnabled) {
+    width |= 0;
+    if (!tableTabMarkupEnabled) {
       if (textFormat.tabStops == null) {
         textFormat.tabStops = [];
       }
-      this.configureTextField(textField, textFormat, styleSheet, s, true);
-      textField.htmlText = t;
+      this.configureTextField(textField, textFormat, styleSheet, width, true);
+      textField.htmlText = htmlText;
       return;
     }
-    let c = t
+    let normalizedText = htmlText
       .split("	")
       .join(this.LITERAL_TAB_SPACES)
       .replace(
@@ -23,91 +23,91 @@ var ChatTabLayout = class {
         `
 `,
       );
-    let f = this.calculateLayout(textField, c, textFormat, styleSheet, s, o);
-    textFormat.tabStops = f.tabStops;
-    this.configureTextField(textField, textFormat, styleSheet, s, true);
-    textField.htmlText = this.createRenderedHtml(c, f.terminalRows);
+    let layout = this.calculateLayout(textField, normalizedText, textFormat, styleSheet, width, fontSizeScale);
+    textFormat.tabStops = layout.tabStops;
+    this.configureTextField(textField, textFormat, styleSheet, width, true);
+    textField.htmlText = this.createRenderedHtml(normalizedText, layout.terminalRows);
   }
-  static calculateLayout(textField, t, textFormat, styleSheet, s, o) {
-    let d = [];
-    let c = [];
-    for (let w of t.split(`
+  static calculateLayout(textField, text, textFormat, styleSheet, width, fontSizeScale) {
+    let rowCells = [];
+    let allCells = [];
+    for (let w of text.split(`
 `)) {
       let I = w.split(ChatMarkup.TABLE_TAB_MARKER);
-      d.push(I);
-      for (let C of I) c.push(C);
+      rowCells.push(I);
+      for (let cell of I) allCells.push(cell);
     }
-    let measurementGuard = this.createMeasurementGuard(t);
-    let l =
-      c.join(
+    let measurementGuard = this.createMeasurementGuard(text);
+    let measurementHtml =
+      allCells.join(
         measurementGuard +
           `
 `,
       ) + measurementGuard;
     textFormat.tabStops = [];
-    this.configureTextField(textField, textFormat, styleSheet, s, false);
-    textField.htmlText = l;
-    let b = [];
-    let _ = [];
-    let u = 0;
-    for (let i = 0; i < d.length; i++) {
-      let I = d[i];
+    this.configureTextField(textField, textFormat, styleSheet, width, false);
+    textField.htmlText = measurementHtml;
+    let columnWidths = [];
+    let terminalRows = [];
+    let cellIndex = 0;
+    for (let i = 0; i < rowCells.length; i++) {
+      let I = rowCells[i];
       for (let j = 0; j < I.length; j++) {
-        let cellWidth = this.getCellWidth(textField, u, measurementGuard);
-        if (j < I.length - 1 && (b[j] == null || cellWidth > b[j])) {
-          b[j] = cellWidth;
+        let cellWidth = this.getCellWidth(textField, cellIndex, measurementGuard);
+        if (j < I.length - 1 && (columnWidths[j] == null || cellWidth > columnWidths[j])) {
+          columnWidths[j] = cellWidth;
         }
         if (j === I.length - 1 && I.length > 1) {
-          _[i] = !this.hasVisibleContent(textField, u, measurementGuard);
+          terminalRows[i] = !this.hasVisibleContent(textField, cellIndex, measurementGuard);
         }
-        u++;
+        cellIndex++;
       }
     }
-    let p = Math.max(1, Math.round(this.COLUMN_GAP * o)) | 0;
-    let m = 0;
-    let v = [];
-    for (let w of b) {
-      m = (m + (Math.ceil(Number(w)) | 0) + p) | 0;
-      v.push(m);
+    let columnGap = Math.max(1, Math.round(this.COLUMN_GAP * fontSizeScale)) | 0;
+    let tabStop = 0;
+    let tabStops = [];
+    for (let w of columnWidths) {
+      tabStop = (tabStop + (Math.ceil(Number(w)) | 0) + columnGap) | 0;
+      tabStops.push(tabStop);
     }
-    return { tabStops: v, terminalRows: _ };
+    return { tabStops, terminalRows };
   }
-  static createMeasurementGuard(e) {
-    let t = this.MEASUREMENT_GUARD_BASE;
-    for (; e.indexOf(t) !== -1;) t += this.MEASUREMENT_GUARD_BASE;
-    return t;
+  static createMeasurementGuard(text) {
+    let guard = this.MEASUREMENT_GUARD_BASE;
+    for (; text.indexOf(guard) !== -1;) guard += this.MEASUREMENT_GUARD_BASE;
+    return guard;
   }
-  static getCellWidth(textField, t, r) {
-    let lineOffset = textField.getLineOffset(t);
-    let o = textField.getLineText(t).lastIndexOf(r);
-    let charBoundaries = textField.getCharBoundaries(lineOffset + o);
-    let lineMetrics = textField.getLineMetrics(t);
+  static getCellWidth(textField, lineIndex, guard) {
+    let lineOffset = textField.getLineOffset(lineIndex);
+    let guardIndex = textField.getLineText(lineIndex).lastIndexOf(guard);
+    let charBoundaries = textField.getCharBoundaries(lineOffset + guardIndex);
+    let lineMetrics = textField.getLineMetrics(lineIndex);
     return charBoundaries != null ? Math.max(0, charBoundaries.x - lineMetrics.x) : Math.max(0, lineMetrics.width);
   }
-  static hasVisibleContent(textField, t, r) {
-    let lineText = textField.getLineText(t);
-    return lineText.substring(0, lineText.lastIndexOf(r)).search(/[^ \t]/) !== -1;
+  static hasVisibleContent(textField, lineIndex, guard) {
+    let lineText = textField.getLineText(lineIndex);
+    return lineText.substring(0, lineText.lastIndexOf(guard)).search(/[^ \t]/) !== -1;
   }
-  static createRenderedHtml(e, t) {
-    return e
+  static createRenderedHtml(text, terminalRows) {
+    return text
       .split(
         `
 `,
       )
-      .map((r, a) => {
-        if (t[a]) {
-          let s = r.lastIndexOf(ChatMarkup.TABLE_TAB_MARKER);
-          r = r.substring(0, s) + r.substring(s + ChatMarkup.TABLE_TAB_MARKER.length);
+      .map((line, lineIndex) => {
+        if (terminalRows[lineIndex]) {
+          let markerIndex = line.lastIndexOf(ChatMarkup.TABLE_TAB_MARKER);
+          line = line.substring(0, markerIndex) + line.substring(markerIndex + ChatMarkup.TABLE_TAB_MARKER.length);
         }
-        return r.split(ChatMarkup.TABLE_TAB_MARKER).join("	");
+        return line.split(ChatMarkup.TABLE_TAB_MARKER).join("	");
       }).join(`
 `);
   }
-  static configureTextField(textField, textFormat, styleSheet, a, s) {
+  static configureTextField(textField, textFormat, styleSheet, width, wordWrap) {
     textField.styleSheet = null;
     textField.defaultTextFormat = textFormat;
     textField.styleSheet = styleSheet;
-    textField.width = a;
-    textField.wordWrap = s;
+    textField.width = width;
+    textField.wordWrap = wordWrap;
   }
 };

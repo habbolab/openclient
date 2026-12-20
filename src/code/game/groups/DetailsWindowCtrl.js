@@ -20,8 +20,8 @@ var DetailsWindowCtrl = class {
   get disposed() {
     return this._manager == null;
   }
-  isDisplayingGroup(e) {
-    return this._window != null && this._window.visible && e === this._groupId;
+  isDisplayingGroup(groupId) {
+    return this._window != null && this._window.visible && groupId === this._groupId;
   }
   onGroupDetails(groupDetailsData) {
     if (
@@ -29,13 +29,13 @@ var DetailsWindowCtrl = class {
       groupDetailsData.openDetails
     ) {
       this._groupId = groupDetailsData.groupId;
-      let t = this._window == null;
+      let isNewWindow = this._window == null;
       this.prepareWindow();
       let childByName = this._window?.findChildByName("group_cont");
       if (childByName == null) return;
       this._groupDetailsCtrl?.onGroupDetails(childByName, groupDetailsData);
       this._window?.resizeToFitContent();
-      if (t) {
+      if (isNewWindow) {
         this._window?.center();
       }
       if (groupDetailsData.openDetails && this._window != null) {
@@ -66,8 +66,8 @@ var DetailsWindowCtrl = class {
       }
     }
   }
-  onClose = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onClose = __name((windowEvent, targetWindow) => {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
       this.close();
     }
   }, "onClose");

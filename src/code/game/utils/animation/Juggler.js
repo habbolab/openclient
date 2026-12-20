@@ -26,85 +26,86 @@ var Juggler = class Juggler {
       this._objects[index] = null;
     }
   }
-  removeTweens(e) {
-    if (e != null)
+  removeTweens(target) {
+    if (target != null)
       for (let i = this._objects.length - 1; i >= 0; i--) {
-        let r = this._objects[i];
-        let a = r instanceof Tween ? r : null;
-        if (a?.target === e) {
-          a.removeEventListener(Juggler.REMOVE_FROM_JUGGLER, this.onRemoveFromJuggler);
+        let object = this._objects[i];
+        let tween = object instanceof Tween ? object : null;
+        if (tween?.target === target) {
+          tween.removeEventListener(Juggler.REMOVE_FROM_JUGGLER, this.onRemoveFromJuggler);
           this._objects[i] = null;
         }
       }
   }
-  containsTweens(e) {
-    if (e == null) return false;
+  containsTweens(target) {
+    if (target == null) return false;
     for (let i = this._objects.length - 1; i >= 0; i--) {
-      let r = this._objects[i];
-      if ((r instanceof Tween ? r : null)?.target === e) return true;
+      let object = this._objects[i];
+      if ((object instanceof Tween ? object : null)?.target === target) return true;
     }
     return false;
   }
   purge() {
     for (let i = this._objects.length - 1; i >= 0; i--) {
-      let t = this._objects[i];
-      (t instanceof EventDispatcher ? t : null)?.removeEventListener(
+      let object = this._objects[i];
+      (object instanceof EventDispatcher ? object : null)?.removeEventListener(
         Juggler.REMOVE_FROM_JUGGLER,
         this.onRemoveFromJuggler,
       );
       this._objects[i] = null;
     }
   }
-  delayCall(callback, t, ...r) {
+  delayCall(callback, delay, ...args) {
     if (callback == null) return null;
-    let a = DelayedCall.fromPool(callback, t, r);
-    a.addEventListener(Juggler.REMOVE_FROM_JUGGLER, this.onPooledDelayedCallComplete);
-    this.add(a);
-    return a;
+    let delayedCall = DelayedCall.fromPool(callback, delay, args);
+    delayedCall.addEventListener(Juggler.REMOVE_FROM_JUGGLER, this.onPooledDelayedCallComplete);
+    this.add(delayedCall);
+    return delayedCall;
   }
-  repeatCall(callback, t, r = 0, ...a) {
+  repeatCall(callback, delay, repeatCount = 0, ...args) {
     if (callback == null) return null;
-    let s = DelayedCall.fromPool(callback, t, a);
-    s.repeatCount = r;
-    s.addEventListener(Juggler.REMOVE_FROM_JUGGLER, this.onPooledDelayedCallComplete);
-    this.add(s);
-    return s;
+    let delayedCall = DelayedCall.fromPool(callback, delay, args);
+    delayedCall.repeatCount = repeatCount;
+    delayedCall.addEventListener(Juggler.REMOVE_FROM_JUGGLER, this.onPooledDelayedCallComplete);
+    this.add(delayedCall);
+    return delayedCall;
   }
-  tween(e, t, r) {
-    if (e == null) throw new TypeError("target must not be null");
-    let a = Tween.fromPool(e, t);
-    let s = a;
-    let o = e;
-    for (let d of Object.keys(r)) {
-      let c = r[d];
-      if (d in s) s[d] = c;
-      else if (Tween.getPropertyName(d) in o) a.animate(d, Number(c));
-      else throw new Error(`Invalid property: ${d}`);
+  tween(target, time, properties) {
+    if (target == null) throw new TypeError("target must not be null");
+    let tween = Tween.fromPool(target, time);
+    let tweenFields = tween;
+    let targetFields = target;
+    for (let key of Object.keys(properties)) {
+      let value = properties[key];
+      if (key in tweenFields) tweenFields[key] = value;
+      else if (Tween.getPropertyName(key) in targetFields) tween.animate(key, Number(value));
+      else throw new Error(`Invalid property: ${key}`);
     }
-    a.addEventListener(Juggler.REMOVE_FROM_JUGGLER, this.onPooledTweenComplete);
-    this.add(a);
-    return a;
+    tween.addEventListener(Juggler.REMOVE_FROM_JUGGLER, this.onPooledTweenComplete);
+    this.add(tween);
+    return tween;
   }
-  advanceTime(e) {
-    let t = this._objects.length;
-    let r = 0;
-    let a = 0;
-    this.mElapsedTime += e;
-    if (t !== 0) {
-      for (a = 0; a < t; a++) {
-        let s = this._objects[a];
-        if (s != null) {
-          if (r !== a) {
-            this._objects[r] = s;
-            this._objects[a] = null;
+  advanceTime(deltaTime) {
+    let numObjects = this._objects.length;
+    let liveCount = 0;
+    let index = 0;
+    this.mElapsedTime += deltaTime;
+    if (numObjects !== 0) {
+      for (index = 0; index < numObjects; index++) {
+        let object = this._objects[index];
+        if (object != null) {
+          if (liveCount !== index) {
+            this._objects[liveCount] = object;
+            this._objects[index] = null;
           }
-          s.advanceTime(e);
-          r++;
+          object.advanceTime(deltaTime);
+          liveCount++;
         }
       }
-      if (r !== a) {
-        for (t = this._objects.length; a < t;) this._objects[r++] = this._objects[a++] ?? null;
-        this._objects.length = r;
+      if (liveCount !== index) {
+        for (numObjects = this._objects.length; index < numObjects;)
+          this._objects[liveCount++] = this._objects[index++] ?? null;
+        this._objects.length = liveCount;
       }
     }
   }
@@ -114,25 +115,25 @@ var Juggler = class Juggler {
   get objects() {
     return this._objects;
   }
-  onPooledDelayedCallComplete = __name((...e) => {
-    let target = e[0]?.target;
+  onPooledDelayedCallComplete = __name((...args) => {
+    let target = args[0]?.target;
     if (target != null) {
       DelayedCall.toPool(target);
     }
   }, "onPooledDelayedCallComplete");
-  onPooledTweenComplete = __name((...e) => {
-    let target = e[0]?.target;
+  onPooledTweenComplete = __name((...args) => {
+    let target = args[0]?.target;
     if (target != null) {
       Tween.toPool(target);
     }
   }, "onPooledTweenComplete");
-  onRemoveFromJuggler = __name((...e) => {
-    let target = e[0]?.target;
+  onRemoveFromJuggler = __name((...args) => {
+    let target = args[0]?.target;
     if (target == null) return;
     this.remove(target);
-    let a = target instanceof Tween ? target : null;
-    if (a?.isComplete) {
-      this.add(a.nextTween);
+    let tween = target instanceof Tween ? target : null;
+    if (tween?.isComplete) {
+      this.add(tween.nextTween);
     }
   }, "onRemoveFromJuggler");
 };

@@ -3,8 +3,8 @@ var CancelEventMessageComposer = class {
     __name(this, "CancelEventMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(adId) {
+    this._data.push(adId);
   }
   getMessageArray() {
     return this._data;

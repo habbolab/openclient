@@ -13,14 +13,14 @@ var CraftingProgressBarController = class {
     this._progressTimer.stop();
     this._widget = null;
   }
-  setProgress(e) {
+  setProgress(progress) {
     let childByName = this.container?.findChildByName("bar") ?? null;
     let childByName2 = this.container?.findChildByName("btn_cancel") ?? null;
     if (childByName != null && childByName2 != null) {
-      childByName.width = childByName2.width * e;
+      childByName.width = childByName2.width * progress;
     }
   }
-  onProgressTimerEvent = __name((e) => {
+  onProgressTimerEvent = __name((event) => {
     this.mProgress += 0.02;
     this.setProgress(this.mProgress);
     if (this.mProgress >= 1) {
@@ -43,8 +43,8 @@ var CraftingProgressBarController = class {
       this.container.procedure = this.onTriggered;
     }
   }
-  onTriggered = __name((e, t) => {
-    if (e.type === WindowMouseEvent.DOWN) {
+  onTriggered = __name((event, target) => {
+    if (event.type === WindowMouseEvent.DOWN) {
       this._widget?.infoCtrl?.cancelCrafting();
     }
   }, "onTriggered");

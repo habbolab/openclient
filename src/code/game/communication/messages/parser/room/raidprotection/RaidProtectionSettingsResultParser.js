@@ -12,9 +12,9 @@ var RaidProtectionSettingsResultParser = class {
   _resultCode = 0;
   _settings = null;
   parse(wrapper) {
-    let t = wrapper.readInteger();
+    let roomId = wrapper.readInteger();
     this._resultCode = wrapper.readInteger();
-    this._settings = RaidProtectionSettingsSnapshot.readAfterRoomId(t, wrapper);
+    this._settings = RaidProtectionSettingsSnapshot.readAfterRoomId(roomId, wrapper);
     return true;
   }
   flush() {

@@ -1,22 +1,23 @@
-function loadImageElement(i) {
-  return new Promise((e, t) => {
+function loadImageElement(url) {
+  return new Promise((resolve, reject) => {
     let image = new Image();
-    image.onload = () => e(image);
-    image.onerror = () => t(new Error("IOError: Image load failed"));
-    image.src = i;
+    image.onload = () => resolve(image);
+    image.onerror = () => reject(new Error("IOError: Image load failed"));
+    image.src = url;
   });
 }
 __name(loadImageElement, "loadImageElement_");
-function bitmapDataFromImageSource(i, e, t) {
-  let r = Math.max(1, Math.ceil(e));
-  let a = Math.max(1, Math.ceil(t));
-  let s = typeof OffscreenCanvas < "u" ? new OffscreenCanvas(r, a) : document.createElement("canvas");
-  s.width = r;
-  s.height = a;
-  let context = s.getContext("2d", { willReadFrequently: true });
+function bitmapDataFromImageSource(imageSource, width, height) {
+  let pixelWidth = Math.max(1, Math.ceil(width));
+  let pixelHeight = Math.max(1, Math.ceil(height));
+  let canvas =
+    typeof OffscreenCanvas < "u" ? new OffscreenCanvas(pixelWidth, pixelHeight) : document.createElement("canvas");
+  canvas.width = pixelWidth;
+  canvas.height = pixelHeight;
+  let context = canvas.getContext("2d", { willReadFrequently: true });
   if (context == null) throw new Error("IOError: Missing 2D context");
-  context.drawImage(i, 0, 0, r, a);
-  let imageData = context.getImageData(0, 0, r, a);
-  return BitmapData.fromRgbaBytes(r, a, imageData.data);
+  context.drawImage(imageSource, 0, 0, pixelWidth, pixelHeight);
+  let imageData = context.getImageData(0, 0, pixelWidth, pixelHeight);
+  return BitmapData.fromRgbaBytes(pixelWidth, pixelHeight, imageData.data);
 }
 __name(bitmapDataFromImageSource, "bitmapDataFromImageSource");

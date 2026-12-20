@@ -27,14 +27,14 @@ var PerkManager = class {
       this._sessionDataManager = null;
     }
   }
-  isPerkAllowed(e) {
-    return this._perks.get(e)?.isAllowed ?? false;
+  isPerkAllowed(perkCode) {
+    return this._perks.get(perkCode)?.isAllowed ?? false;
   }
-  getPerkErrorMessage(e) {
-    return this._perks.get(e)?.errorMessage ?? "";
+  getPerkErrorMessage(perkCode) {
+    return this._perks.get(perkCode)?.errorMessage ?? "";
   }
-  onPerkAllowances = __name((e) => {
-    for (let t of e.getParser().getPerks()) this._perks.set(t.code, t);
+  onPerkAllowances = __name((event) => {
+    for (let perk of event.getParser().getPerks()) this._perks.set(perk.code, perk);
     this._ready = true;
     this._sessionDataManager?.events.dispatchEvent?.(new PerksUpdatedEvent());
   }, "onPerkAllowances");

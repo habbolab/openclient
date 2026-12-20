@@ -8,51 +8,56 @@ var LinkDataframeSendPreset = class extends WiredUIPreset {
   _count = 0;
   _initializing = false;
   _loadError = null;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e) {
-    let t = [];
-    for (let i = 0; i <= LinkDataframeCodec.MAX_ROWS; i++) t.push(new ExpandableDropdownOption(i, String(i)));
+  setupPreset(sourceOptions) {
+    let countOptions = [];
+    for (let i = 0; i <= LinkDataframeCodec.MAX_ROWS; i++)
+      countOptions.push(new ExpandableDropdownOption(i, String(i)));
     this._countDropdown = this._presetManager.createDropdown(
-      new DropdownParam("", t, (event) => this.onCountChanged(event)),
+      new DropdownParam("", countOptions, (event) => this.onCountChanged(event)),
     );
-    let r = [this._presetManager.createSection("${wiredfurni.params.link.row_count}", this._countDropdown)];
+    let sections = [this._presetManager.createSection("${wiredfurni.params.link.row_count}", this._countDropdown)];
     for (let i = 0; i < LinkDataframeCodec.MAX_ROWS; i++) {
-      let linkDataframeSendRow = this._presetManager.createLinkDataframeSendRow(i, () => this.onRowChanged(), e);
+      let linkDataframeSendRow = this._presetManager.createLinkDataframeSendRow(
+        i,
+        () => this.onRowChanged(),
+        sourceOptions,
+      );
       linkDataframeSendRow.visible = false;
       this._rows.push(linkDataframeSendRow);
-      r.push(linkDataframeSendRow);
+      sections.push(linkDataframeSendRow);
     }
-    this._content = this._presetManager.createSimpleListView(true, r);
+    this._content = this._presetManager.createSimpleListView(true, sections);
   }
   initialize(triggerable) {
     this.hideDetachedWindows();
     this._initializing = true;
     let intParams = triggerable.intParams;
-    let r = intParams.length === 37 ? LinkDataframeCodec.decode(triggerable.stringParam, intParams[0]) : null;
+    let rows = intParams.length === 37 ? LinkDataframeCodec.decode(triggerable.stringParam, intParams[0]) : null;
     this._loadError =
-      r == null || triggerable.variableIds.length !== LinkDataframeCodec.MAX_ROWS
+      rows == null || triggerable.variableIds.length !== LinkDataframeCodec.MAX_ROWS
         ? "wiredfurni.error.link.invalid_dataframe"
         : null;
     if (this._loadError != null) {
       this._count = 0;
       this._countDropdown.selectedId = 0;
-      for (let a of this._rows) a.visible = false;
+      for (let row of this._rows) row.visible = false;
       this._initializing = false;
       return;
     }
     this._count = intParams[0] | 0;
     this._countDropdown.selectedId = this._count;
     for (let i = 0; i < LinkDataframeCodec.MAX_ROWS; i++) {
-      let s = i < this._count ? r[i] : ["", ""];
-      let o = 1 + i * 3;
+      let rowData = i < this._count ? rows[i] : ["", ""];
+      let offset = 1 + i * 3;
       this._rows[i].initialize(
-        s[0],
-        s[1],
-        intParams[o],
-        intParams[o + 1],
-        intParams[o + 2],
+        rowData[0],
+        rowData[1],
+        intParams[offset],
+        intParams[offset + 1],
+        intParams[offset + 2],
         triggerable.variableIds[i],
         triggerable.wiredContext.roomVariablesList,
       );
@@ -62,30 +67,30 @@ var LinkDataframeSendPreset = class extends WiredUIPreset {
     this._content.resize();
   }
   onEditInitialized() {
-    if (this._loadError == null) for (let e of this._rows) e.onEditInitialized();
+    if (this._loadError == null) for (let row of this._rows) row.onEditInitialized();
   }
-  setTarget(e, t) {
-    this._rows[e | 0].target = t;
+  setTarget(index, target) {
+    this._rows[index | 0].target = target;
   }
-  getTarget(e) {
-    return this._rows[e | 0].target;
+  getTarget(index) {
+    return this._rows[index | 0].target;
   }
-  isSourcePickingDisabled(e) {
-    e |= 0;
-    return e >= this._count || this._rows[e].isSourcePickingDisabled();
+  isSourcePickingDisabled(index) {
+    index |= 0;
+    return index >= this._count || this._rows[index].isSourcePickingDisabled();
   }
   get intParams() {
-    let e = [this._count];
-    for (let t of this._rows) e.push(t.mode, t.literal, t.target);
-    return e;
+    let intParams = [this._count];
+    for (let row of this._rows) intParams.push(row.mode, row.literal, row.target);
+    return intParams;
   }
   get stringParam() {
-    let e = [];
-    for (let i = 0; i < this._count; i++) e.push([this._rows[i].key, this._rows[i].text]);
-    return JSON.stringify(e);
+    let entries = [];
+    for (let i = 0; i < this._count; i++) entries.push([this._rows[i].key, this._rows[i].text]);
+    return JSON.stringify(entries);
   }
   get variableIds() {
-    return this._rows.map((e) => e.variableId);
+    return this._rows.map((row) => row.variableId);
   }
   readVariableIds() {
     for (let i = 0; i < this._count; i++) this._rows[i].finalizeVariable();
@@ -96,10 +101,10 @@ var LinkDataframeSendPreset = class extends WiredUIPreset {
   }
   get validationError() {
     if (this._loadError != null) return this.localizedError(this._loadError);
-    let e = [];
+    let keys = [];
     for (let i = 0; i < this._count; i++) {
-      let r = this._rows[i];
-      let validationError = r.validationError;
+      let row = this._rows[i];
+      let validationError = row.validationError;
       if (validationError != null)
         return this.localizations.getLocalizationWithParams(
           "wiredfurni.params.link.row_error",
@@ -109,25 +114,25 @@ var LinkDataframeSendPreset = class extends WiredUIPreset {
           "error",
           validationError,
         );
-      if (e.includes(r.key)) return this.localizedError("wiredfurni.error.variables.name_uniq");
-      e.push(r.key);
+      if (keys.includes(row.key)) return this.localizedError("wiredfurni.error.variables.name_uniq");
+      keys.push(row.key);
     }
     return this.localizedError(LinkDataframeCodec.storageError(this.stringParam, this.intParams, this.variableIds));
   }
-  localizedError(e) {
-    return e == null ? null : this.localizations.getLocalization(e);
+  localizedError(key) {
+    return key == null ? null : this.localizations.getLocalization(key);
   }
   hideDetachedWindows() {
-    for (let e of this._rows) e.hideDetachedWindows();
+    for (let row of this._rows) row.hideDetachedWindows();
   }
   onCountChanged(expandableDropdownOption) {
     if (!(this._initializing || this._content == null || expandableDropdownOption.id === this._count)) {
       this._count = expandableDropdownOption.id;
       for (let i = 0; i < this._rows.length; i++) {
-        let r = this._rows[i];
-        r.visible = i < this._count;
-        if (!r.visible) {
-          r.hideDetachedWindows();
+        let row = this._rows[i];
+        row.visible = i < this._count;
+        if (!row.visible) {
+          row.hideDetachedWindows();
         }
         this._roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, i);
       }
@@ -138,9 +143,9 @@ var LinkDataframeSendPreset = class extends WiredUIPreset {
     this._content.resize();
     this._roomEvents.wiredCtrl.resizeFrame();
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._content.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._content.resizeToWidth(width);
   }
   get window() {
     return this._content.window;

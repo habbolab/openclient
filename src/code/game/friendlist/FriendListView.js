@@ -31,21 +31,21 @@ var FriendListView = class FriendListView {
       this._mainWindow.activate();
     }
   }
-  showInfo(windowEvent, t) {
-    let r = windowEvent;
-    if (!(r == null || this._infoText == null)) {
-      if (r.type === WindowMouseEvent.OUT) {
+  showInfo(windowEvent, text) {
+    let mouseEvent = windowEvent;
+    if (!(mouseEvent == null || this._infoText == null)) {
+      if (mouseEvent.type === WindowMouseEvent.OUT) {
         this._infoText.text = "";
       } else {
-        if (r.type === WindowMouseEvent.OVER) {
-          this._infoText.text = t;
+        if (mouseEvent.type === WindowMouseEvent.OVER) {
+          this._infoText.text = text;
         }
       }
     }
   }
-  refresh(e) {
+  refresh(reason) {
     if (this._mainWindow != null) {
-      this._friendListTabsView.refresh(e);
+      this._friendListTabsView.refresh(reason);
       this.refreshWindowSize();
     }
   }
@@ -114,11 +114,11 @@ var FriendListView = class FriendListView {
       this._mainWindow == null
     )
       return;
-    let r = this._savedWindowHeight === -1 ? 0 : this._mainWindow.height - this._savedWindowHeight;
-    let a = this._lastWindowWidth === -1 ? 0 : this._mainWindow.width - this._lastWindowWidth;
-    this._friendList.tabs.tabContentHeight = Math.max(100, this._friendList.tabs.tabContentHeight + r);
-    this._friendList.tabs.windowWidth = Math.max(147, this._friendList.tabs.windowWidth + a);
-    this.refresh(`resize: ${r}`);
+    let heightDelta = this._savedWindowHeight === -1 ? 0 : this._mainWindow.height - this._savedWindowHeight;
+    let widthDelta = this._lastWindowWidth === -1 ? 0 : this._mainWindow.width - this._lastWindowWidth;
+    this._friendList.tabs.tabContentHeight = Math.max(100, this._friendList.tabs.tabContentHeight + heightDelta);
+    this._friendList.tabs.windowWidth = Math.max(147, this._friendList.tabs.windowWidth + widthDelta);
+    this.refresh(`resize: ${heightDelta}`);
   }
   refreshWindowSize() {
     if (!(this._mainWindow == null || this._customFooter == null)) {
@@ -153,21 +153,21 @@ var FriendListView = class FriendListView {
   onEditCategoriesButtonClick(windowEvent, windowModel) {
     this.showInfo(windowEvent, "${friendlist.tip.preferences}");
     if (windowEvent.type !== WindowMouseEvent.CLICK) return;
-    let r = windowEvent;
-    this._friendList.openHabboWebPage("link.format.friendlist.pref", new Map(), r.stageX, r.stageY);
+    let mouseEvent = windowEvent;
+    this._friendList.openHabboWebPage("link.format.friendlist.pref", new Map(), mouseEvent.stageX, mouseEvent.stageY);
   }
   get mainWindow() {
     return this._mainWindow;
   }
-  alignBottomLeftTo(e) {
+  alignBottomLeftTo(position) {
     if (this._mainWindow == null) return;
-    let t = e.clone();
-    t.y -= this._mainWindow.height;
+    let aligned = position.clone();
+    aligned.y -= this._mainWindow.height;
     let width =
       this._friendList.windowManager.getWindowContext(FriendListView.WINDOW_CONTEXT_LAYER)?.getDesktopWindow().width ??
       0;
-    t.x = Math.min(width - this._mainWindow.width, t.x);
-    t.x = Math.max(FriendListView.MIN_LEFT_MARGIN, t.x);
-    this._mainWindow.position = t;
+    aligned.x = Math.min(width - this._mainWindow.width, aligned.x);
+    aligned.x = Math.max(FriendListView.MIN_LEFT_MARGIN, aligned.x);
+    this._mainWindow.position = aligned;
   }
 };

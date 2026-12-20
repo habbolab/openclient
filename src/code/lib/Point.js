@@ -7,29 +7,29 @@ var initPoint = __esm(() => {
     static {
       __name(this, "Point");
     }
-    constructor(e = 0, t = 0) {
+    constructor(x = 0, y = 0) {
       this.x = 0;
       this.y = 0;
-      this.x = e;
-      this.y = t;
+      this.x = x;
+      this.y = y;
     }
     clone() {
       return new Point(this.x, this.y);
     }
-    copyFrom(e) {
-      this.set(e.x, e.y);
+    copyFrom(point) {
+      this.set(point.x, point.y);
       return this;
     }
-    copyTo(e) {
-      e.set(this.x, this.y);
-      return e;
+    copyTo(point) {
+      point.set(this.x, this.y);
+      return point;
     }
-    equals(e) {
-      return e.x === this.x && e.y === this.y;
+    equals(point) {
+      return point.x === this.x && point.y === this.y;
     }
-    set(e = 0, t = e) {
-      this.x = e;
-      this.y = t;
+    set(x = 0, y = x) {
+      this.x = x;
+      this.y = y;
       return this;
     }
     toString() {

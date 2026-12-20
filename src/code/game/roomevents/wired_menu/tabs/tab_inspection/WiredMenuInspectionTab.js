@@ -22,8 +22,8 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
   _highlighter;
   _removedVariable = -1;
   _newVariablePicker;
-  constructor(wiredMenuController, t) {
-    super(wiredMenuController, t);
+  constructor(wiredMenuController, container) {
+    super(wiredMenuController, container);
     this._highlighter = new VariableHoldersHighlighter(wiredMenuController.roomEvents);
     this._variableValuesTableView = new TableView(wiredMenuController.windowManager, this.variableValuesTableContainer);
     this._typePicker = new VariableTypePicker(this.typePickerContainer, this.onSelectVariableType);
@@ -38,7 +38,7 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
     this.deleteVariableButton.addEventListener(WindowMouseEvent.CLICK, this.onDeleteVariableClicked);
     this.addVariableButton.addEventListener(WindowMouseEvent.CLICK, this.onAddVariableClicked);
     this.createVariableButton.addEventListener(WindowMouseEvent.CLICK, this.onCreateVariableClicked);
-    t.procedure = this.windowProcedure;
+    container.procedure = this.windowProcedure;
   }
   startViewing() {
     super.startViewing();
@@ -71,56 +71,56 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
     }
     this._highlighter.update(e);
   }
-  inspectFurni(e, t = false) {
+  inspectFurni(objectId, force = false) {
     if (
       !this.isViewing ||
-      (this.pinCheckbox.isSelected && this._state === WiredMenuInspectionTab.STATE_DISPLAYING && !t)
+      (this.pinCheckbox.isSelected && this._state === WiredMenuInspectionTab.STATE_DISPLAYING && !force)
     )
       return;
-    if (t) {
+    if (force) {
       this.pinCheckbox.select();
     }
-    let r = this._typePicker.selectedType === WiredObjectInspectionData.INSPECTION_TYPE_FURNI;
-    if (t && !r) {
+    let isFurniSelected = this._typePicker.selectedType === WiredObjectInspectionData.INSPECTION_TYPE_FURNI;
+    if (force && !isFurniSelected) {
       this._typePicker.selectedType = WiredObjectInspectionData.INSPECTION_TYPE_FURNI;
       this.updatePreviewUI();
-    } else if (!r) return;
+    } else if (!isFurniSelected) return;
     if (this._typePicker.selectedType === WiredObjectInspectionData.INSPECTION_TYPE_FURNI) {
       if (
         this._data != null &&
         this._data.type === WiredObjectInspectionData.INSPECTION_TYPE_FURNI &&
-        this._data.objectId === e
+        this._data.objectId === objectId
       )
         return;
       this._state = WiredMenuInspectionTab.STATE_FETCHING_HOLDING_VARIABLES;
       this.updateLoadingState();
-      this.requestVariablesForObject(WiredObjectInspectionData.INSPECTION_TYPE_FURNI, e);
+      this.requestVariablesForObject(WiredObjectInspectionData.INSPECTION_TYPE_FURNI, objectId);
     }
   }
-  inspectUser(e, t = false) {
+  inspectUser(userIndex, force = false) {
     if (
       !this.isViewing ||
-      (this.pinCheckbox.isSelected && this._state === WiredMenuInspectionTab.STATE_DISPLAYING && !t)
+      (this.pinCheckbox.isSelected && this._state === WiredMenuInspectionTab.STATE_DISPLAYING && !force)
     )
       return;
-    if (t) {
+    if (force) {
       this.pinCheckbox.select();
     }
-    let r = this._typePicker.selectedType === WiredObjectInspectionData.INSPECTION_TYPE_USER;
-    if (t && !r) {
+    let isUserSelected = this._typePicker.selectedType === WiredObjectInspectionData.INSPECTION_TYPE_USER;
+    if (force && !isUserSelected) {
       this._typePicker.selectedType = WiredObjectInspectionData.INSPECTION_TYPE_USER;
       this.updatePreviewUI();
-    } else if (!r) return;
+    } else if (!isUserSelected) return;
     if (this._typePicker.selectedType === WiredObjectInspectionData.INSPECTION_TYPE_USER) {
       if (
         this._data != null &&
         this._data.type === WiredObjectInspectionData.INSPECTION_TYPE_USER &&
-        this._data.userIndex === e
+        this._data.userIndex === userIndex
       )
         return;
       this._state = WiredMenuInspectionTab.STATE_FETCHING_HOLDING_VARIABLES;
       this.updateLoadingState();
-      this.requestVariablesForObject(WiredObjectInspectionData.INSPECTION_TYPE_USER, e);
+      this.requestVariablesForObject(WiredObjectInspectionData.INSPECTION_TYPE_USER, userIndex);
     }
   }
   isDataReady() {
@@ -158,9 +158,9 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
     this._newVariablePicker.width = this.variablePickerContainer.width;
     this.createVariableBubble.visible = false;
   }
-  maybePollNewVariables(e = true) {
+  maybePollNewVariables(isPoll = true) {
     if (this._state === WiredMenuInspectionTab.STATE_DISPLAYING) {
-      if (!e) {
+      if (!isPoll) {
         this._state = WiredMenuInspectionTab.STATE_FETCHING_HOLDING_VARIABLES;
         this.updateLoadingState();
       }
@@ -181,19 +181,19 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
     this.onDataChanged(data, null);
     this.updateTableUI();
   }
-  onCellEdit = __name((e, t, r) => {
-    if (t !== WiredMenuInspectionTab.VARIABLES_COLUMN_VALUE) return;
-    let a = e;
-    let variable = a?.variable;
+  onCellEdit = __name((tableObject, column, text) => {
+    if (column !== WiredMenuInspectionTab.VARIABLES_COLUMN_VALUE) return;
+    let valueObject = tableObject;
+    let variable = valueObject?.variable;
     if (
-      a == null ||
+      valueObject == null ||
       variable == null ||
       !this.controller.hasWritePermission ||
       !variable.hasValue ||
       !variable.canWriteValue
     )
       return;
-    let intFromString = RoomEventsUtil.getIntFromString(r, -2147483648, true);
+    let intFromString = RoomEventsUtil.getIntFromString(text, -2147483648, true);
     if (intFromString !== -2147483648) {
       this.controller.send(
         new WiredSetObjectVariableValueMessageComposer(
@@ -213,18 +213,18 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
       this.controller.variablesSynchronizer.getAllVariables(this.initializeCreateVariableBubble, true);
     }
   }, "onAddVariableClicked");
-  windowProcedure = __name((e, t) => {
+  windowProcedure = __name((event, component) => {
     if (
-      e.type === WindowMouseEvent.CLICK &&
+      event.type === WindowMouseEvent.CLICK &&
       this.createVariableBubble.visible &&
-      t.name !== "add_var_btn" &&
-      !this.createVariableBubble.windowIsChild(t)
+      component.name !== "add_var_btn" &&
+      !this.createVariableBubble.windowIsChild(component)
     ) {
       this.createVariableBubble.visible = false;
     }
   }, "windowProcedure");
-  initializeCreateVariableBubble = __name((e) => {
-    this._newVariablePicker.init(new VariableList(e), "", this._typePicker.selectedType);
+  initializeCreateVariableBubble = __name((variables) => {
+    this._newVariablePicker.init(new VariableList(variables), "", this._typePicker.selectedType);
     RoomEventsUtil.disableSection(this.createVariableButton, true);
     this.createVariableBubble.visible = true;
   }, "initializeCreateVariableBubble");
@@ -251,16 +251,16 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
     let selected = this._newVariablePicker.selected;
     if (selected == null) return;
     this._newVariablePicker.finalize();
-    let r = 0;
+    let value = 0;
     if (selected.hasValue) {
-      r = Number(this.valueInput.text) | 0;
+      value = Number(this.valueInput.text) | 0;
     }
     this.controller.send(
       new WiredSetObjectVariableValueMessageComposer(
         selected.variableTarget,
         this.getObjectIdForType(),
         selected.variableId,
-        r,
+        value,
         WiredSetObjectVariableValueMessageComposer.ACTION_CREATE,
       ),
     );
@@ -284,10 +284,10 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
     }
   }
   onWiredMenuError(wiredMenuErrorEvent) {
-    let t = ClassUtils.getParserAs(wiredMenuErrorEvent, WiredMenuErrorMessageParser);
+    let parser = ClassUtils.getParserAs(wiredMenuErrorEvent, WiredMenuErrorMessageParser);
     if (
-      t != null &&
-      t.errorCode === WiredMenuErrorMessageParser.ERROR_OBJECT_NOT_FOUND &&
+      parser != null &&
+      parser.errorCode === WiredMenuErrorMessageParser.ERROR_OBJECT_NOT_FOUND &&
       this._state !== WiredMenuInspectionTab.STATE_DISPLAYING
     ) {
       this.clearDataAndState();
@@ -296,14 +296,14 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
     }
   }
   get allVariablesAvailable() {
-    for (let e of this._data.variableValues.getKeys()) if (!(e in this._variablesById)) return false;
+    for (let variableId of this._data.variableValues.getKeys()) if (!(variableId in this._variablesById)) return false;
     return true;
   }
   updatePreviewUI() {
-    let e = this._typePicker.selectedType === VariableExtraSourceTypes.GLOBAL_SOURCE;
-    RoomEventsUtil.disableSection(this.pinContainer, e);
-    let t = this._typePicker.selectedType === WiredObjectInspectionData.INSPECTION_TYPE_FURNI;
-    let r = this._typePicker.selectedType === WiredObjectInspectionData.INSPECTION_TYPE_USER;
+    let isGlobal = this._typePicker.selectedType === VariableExtraSourceTypes.GLOBAL_SOURCE;
+    RoomEventsUtil.disableSection(this.pinContainer, isGlobal);
+    let isFurni = this._typePicker.selectedType === WiredObjectInspectionData.INSPECTION_TYPE_FURNI;
+    let isUser = this._typePicker.selectedType === WiredObjectInspectionData.INSPECTION_TYPE_USER;
     RoomEventsUtil.disableSection(
       this.highlightWiredButton,
       this._data == null ||
@@ -311,29 +311,29 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
         this._data.configuredInWireds == null ||
         this._data.configuredInWireds.length === 0,
     );
-    this.highlightWiredButton.visible = t;
-    if (e) {
+    this.highlightWiredButton.visible = isFurni;
+    if (isGlobal) {
       this._holderPreviewer.setGlobalPlaceholder();
       return;
     }
-    if (!t && !r) {
+    if (!isFurni && !isUser) {
       this._holderPreviewer.clearPreviewer();
       return;
     }
     if (this._state === WiredMenuInspectionTab.STATE_NOTHING) {
-      if (t) {
+      if (isFurni) {
         this._holderPreviewer.setFurniInstructions();
       } else {
-        if (r) {
+        if (isUser) {
           this._holderPreviewer.setUserInstructions();
         }
       }
     } else {
       if (this._state === WiredMenuInspectionTab.STATE_DISPLAYING) {
-        if (t) {
+        if (isFurni) {
           this._holderPreviewer.setFurniByObjectId(this._data.objectId);
         } else {
-          if (r) {
+          if (isUser) {
             this._holderPreviewer.setPreviewByUserIndex(this._data.userIndex);
           }
         }
@@ -348,22 +348,29 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
       this._data.configuredInWireds != null &&
       this._data.configuredInWireds.length > 0
     ) {
-      for (let t of this._data.configuredInWireds) this._highlighter.highlightObject(t, null);
+      for (let wired of this._data.configuredInWireds) this._highlighter.highlightObject(wired, null);
       this._highlightingForFurni = this._data.objectId;
     } else this._highlightingForFurni = -1;
   }, "onHighlightWiredsClicked");
-  onDataChanged(e, t) {
-    if (t == null) {
+  onDataChanged(previousData, currentData) {
+    if (currentData == null) {
       this.clearHighlights();
     }
     if (
-      t != null &&
+      currentData != null &&
       this._highlightingForFurni !== -1 &&
-      (t.type !== WiredObjectInspectionData.INSPECTION_TYPE_FURNI || t.objectId !== this._highlightingForFurni)
+      (currentData.type !== WiredObjectInspectionData.INSPECTION_TYPE_FURNI ||
+        currentData.objectId !== this._highlightingForFurni)
     ) {
       this.clearHighlights();
     }
-    if (e == null || t == null || e.type !== t.type || e.objectId !== t.objectId || e.userIndex !== t.userIndex) {
+    if (
+      previousData == null ||
+      currentData == null ||
+      previousData.type !== currentData.type ||
+      previousData.objectId !== currentData.objectId ||
+      previousData.userIndex !== currentData.userIndex
+    ) {
       this.createVariableBubble.visible = false;
     }
   }
@@ -380,60 +387,61 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
         RoomEventsUtil.disableSection(this.variableValuesTableContainer, false);
       }
       let variableValues = this._data.variableValues;
-      let t = [];
+      let variables = [];
       for (let s of variableValues.getKeys()) {
-        let o = this._variablesById[s];
-        if (o != null) {
-          t.push(o);
+        let variable = this._variablesById[s];
+        if (variable != null) {
+          variables.push(variable);
         }
       }
-      RoomEventsUtil.sortVariables(t);
-      let r = this.getObjectIdForType() === this._previousObjectId && this._data.type === this._previousDataType;
-      let a = [];
-      for (let s of t)
+      RoomEventsUtil.sortVariables(variables);
+      let highlightChanges =
+        this.getObjectIdForType() === this._previousObjectId && this._data.type === this._previousDataType;
+      let tableObjects = [];
+      for (let s of variables)
         if (!s.isInvisible) {
-          a.push(
+          tableObjects.push(
             new VariableValueTableObject(
               s,
               variableValues.getValue(s.variableId),
               this.controller.hasWritePermission,
-              r,
+              highlightChanges,
               this.localization,
             ),
           );
         }
-      this._variableValuesTableView.setObjects(a);
+      this._variableValuesTableView.setObjects(tableObjects);
       this._previousObjectId = this.getObjectIdForType();
       this._previousDataType = this._data.type;
     }
     this.updateButtonsUI();
   }
   updateButtonsUI() {
-    let e = false;
-    let t = false;
+    let canDelete = false;
+    let canAdd = false;
     if (this.controller.hasWritePermission) {
       let selected = this._variableValuesTableView.selected;
       if (this._data != null && this._data.type !== VariableExtraSourceTypes.GLOBAL_SOURCE) {
         if (selected != null && selected.variable != null && selected.variable.canCreateAndDelete) {
-          e = true;
+          canDelete = true;
         }
-        t = true;
+        canAdd = true;
       }
     }
-    RoomEventsUtil.disableSection(this.deleteVariableButton, !e);
-    RoomEventsUtil.disableSection(this.addVariableButton, !t);
+    RoomEventsUtil.disableSection(this.deleteVariableButton, !canDelete);
+    RoomEventsUtil.disableSection(this.addVariableButton, !canAdd);
   }
-  onRowSelected = __name((e) => {
+  onRowSelected = __name((selected) => {
     this.updateButtonsUI();
-    if (e == null && this._removedVariable !== -1) {
+    if (selected == null && this._removedVariable !== -1) {
       let objectByIndex = this._variableValuesTableView.getObjectByIndex(this._removedVariable);
       this._variableValuesTableView.trySelect(objectByIndex);
       this._removedVariable = -1;
     }
   }, "onRowSelected");
-  onAllVariables = __name((e) => {
+  onAllVariables = __name((variables) => {
     this._variablesById = Object.create(null);
-    for (let t of e) this._variablesById[t.variableId] = t;
+    for (let variable of variables) this._variablesById[variable.variableId] = variable;
     if (this._state === WiredMenuInspectionTab.STATE_AWAITING_VARIABLES) {
       this._state = WiredMenuInspectionTab.STATE_DISPLAYING;
       this.updateTableUI();
@@ -441,27 +449,28 @@ var WiredMenuInspectionTab = class WiredMenuInspectionTab extends WiredMenuDefau
       this.updatePreviewUI();
     }
   }, "onAllVariables");
-  onSelectVariableType = __name((e) => {
+  onSelectVariableType = __name((type) => {
     this.clearDataAndState();
     this.initializeInterface();
-    if (e === VariableExtraSourceTypes.GLOBAL_SOURCE) {
+    if (type === VariableExtraSourceTypes.GLOBAL_SOURCE) {
       this._state = WiredMenuInspectionTab.STATE_FETCHING_HOLDING_VARIABLES;
-      this.requestVariablesForObject(e, 0);
+      this.requestVariablesForObject(type, 0);
       this.updateLoadingState();
     }
     this.updatePreviewUI();
     this.updateButtonsUI();
   }, "onSelectVariableType");
-  requestVariablesForObject(e, t) {
+  requestVariablesForObject(type, objectId) {
     this._lastDataRequestTime = getTimer();
-    this.controller.send(new WiredGetVariablesForObjectMessageComposer(e, t));
+    this.controller.send(new WiredGetVariablesForObjectMessageComposer(type, objectId));
   }
-  onChangeCreateVariable = __name((e) => {
-    RoomEventsUtil.disableSection(this.valueSettingContainer, e != null && !e.hasValue);
-    RoomEventsUtil.disableSection(this.createVariableButton, e == null);
+  onChangeCreateVariable = __name((variable) => {
+    RoomEventsUtil.disableSection(this.valueSettingContainer, variable != null && !variable.hasValue);
+    RoomEventsUtil.disableSection(this.createVariableButton, variable == null);
   }, "onChangeCreateVariable");
   variableFilter = __name(
-    (e) => e.canCreateAndDelete && (this._data == null || !this._data.variableValues.hasKey(e.variableId)),
+    (variable) =>
+      variable.canCreateAndDelete && (this._data == null || !this._data.variableValues.hasKey(variable.variableId)),
     "variableFilter",
   );
   get variableValuesTableContainer() {

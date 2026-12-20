@@ -29,10 +29,10 @@ var ChestItemTypeScanner = class ChestItemTypeScanner extends DefaultAddonType {
     wiredUIBuilder.addElements(usageInfoSection, this._chooseVariableSection, section);
   }
   onEditStart(triggerable) {
-    let t = triggerable.variableIds[0] ?? "";
+    let variableId = triggerable.variableIds[0] ?? "";
     this._chooseVariableSection.init(
       triggerable.wiredContext.roomVariablesList,
-      t,
+      variableId,
       VariableExtraSourceTypes.CONTEXT_SOURCE,
     );
     this._scanningMode.selected = triggerable.getInt(0);

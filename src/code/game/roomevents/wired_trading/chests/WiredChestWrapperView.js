@@ -15,9 +15,9 @@ var WiredChestWrapperView = class WiredChestWrapperView {
     this.viewLogsButton.addEventListener(WindowMouseEvent.CLICK, this.onViewLogsClick);
     this.lockChestCheckbox.addEventListener(WindowEvent.WINDOW_EVENT_SELECT, this.onAttemptLockChest);
     this.lockChestCheckbox.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECT, this.onAttemptUnlockChest);
-    for (let r of [this.lockChestCheckbox, this.autoLockChestCheckbox]) {
-      r.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onOptionsChanged);
-      r.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECTED, this.onOptionsChanged);
+    for (let checkbox of [this.lockChestCheckbox, this.autoLockChestCheckbox]) {
+      checkbox.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onOptionsChanged);
+      checkbox.addEventListener(WindowEvent.WINDOW_EVENT_UNSELECTED, this.onOptionsChanged);
     }
     this.capacityInput.addEventListener(WindowMouseEvent.CLICK_AWAY, this.onOptionsChanged);
     this.capacityInput.addEventListener(WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN, this.onCapacityKeyDown);
@@ -135,9 +135,9 @@ var WiredChestWrapperView = class WiredChestWrapperView {
       this.onWithdrawAllConfirmed,
     );
   }, "onWithdrawAllClick");
-  onWithdrawAllConfirmed = __name((e, t) => {
-    e.dispose();
-    if (t.type === WindowEvent.WINDOW_EVENT_OK) {
+  onWithdrawAllConfirmed = __name((dialog, event) => {
+    dialog.dispose();
+    if (event.type === WindowEvent.WINDOW_EVENT_OK) {
       this._controller.send(new WithdrawAllFromChestMessageComposer(this._viewingChestId));
     }
   }, "onWithdrawAllConfirmed");
@@ -151,17 +151,17 @@ var WiredChestWrapperView = class WiredChestWrapperView {
   relocateBubbleAndFocus() {
     WiredChestWrapperView.relocateBubbleFocus(this._lockInfoBubble, this.lockInfoButton);
   }
-  static relocateBubbleFocus(bubbleController, t) {
+  static relocateBubbleFocus(bubbleController, anchorWindow) {
     let flashRectangle = new FlashRectangle();
-    t.getGlobalRectangle(flashRectangle);
+    anchorWindow.getGlobalRectangle(flashRectangle);
     bubbleController.position = new FlashPoint(
       flashRectangle.x + flashRectangle.width + 3,
       flashRectangle.y + 1 + flashRectangle.height / 2 - bubbleController.height / 2,
     );
     bubbleController.activate();
   }
-  onWindowClose = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onWindowClose = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.hide();
     }
   }, "onWindowClose");
@@ -224,13 +224,14 @@ var WiredChestWrapperView = class WiredChestWrapperView {
   }
   get maxCapacity() {
     if (this._maxCapacityCache !== -1) return this._maxCapacityCache;
-    let e = this._subController != null && this._subController.type === WiredChestType.TYPE_COIN ? "coins" : "furni";
+    let chestKind =
+      this._subController != null && this._subController.type === WiredChestType.TYPE_COIN ? "coins" : "furni";
     if (this.isStarterChest) {
-      this._maxCapacityCache = this._controller.getInteger(`wired.${e}_chest.starter_capacity`, 0);
+      this._maxCapacityCache = this._controller.getInteger(`wired.${chestKind}_chest.starter_capacity`, 0);
       return this._maxCapacityCache;
     }
-    let integer = this._controller.getInteger(`wired.${e}_chest.initial_capacity`, 0);
-    let integer2 = this._controller.getInteger(`wired.${e}_chest.upgrade_capacity`, 0);
+    let integer = this._controller.getInteger(`wired.${chestKind}_chest.initial_capacity`, 0);
+    let integer2 = this._controller.getInteger(`wired.${chestKind}_chest.upgrade_capacity`, 0);
     this._maxCapacityCache = integer + integer2 * this.currentCapacityLevel;
     return this._maxCapacityCache;
   }
@@ -266,10 +267,10 @@ var WiredChestWrapperView = class WiredChestWrapperView {
       this._ignoreCapacityChangeEvents = false;
       return;
     }
-    let t = stuffDataMap.getValue(WiredChestWrapperView.IS_WIRED_ENABLED) === "1";
+    let isWiredEnabled = stuffDataMap.getValue(WiredChestWrapperView.IS_WIRED_ENABLED) === "1";
     this._ignoreResizeEvents = true;
     if (this.canRead) {
-      if (t) {
+      if (isWiredEnabled) {
         this.settingsButton.visible = true;
         this.notificationSettingsButton.visible = true;
         this.lockingOptions.visible = true;
@@ -338,20 +339,20 @@ var WiredChestWrapperView = class WiredChestWrapperView {
     let stuffDataMap = this.getStuffDataMap();
     if (stuffDataMap == null) return;
     this._ignoreResizeEvents = true;
-    let t = stuffDataMap.getValue(WiredChestWrapperView.EVERYONE_CAN_DONATE_KEY) === "1";
+    let everyoneCanDonate = stuffDataMap.getValue(WiredChestWrapperView.EVERYONE_CAN_DONATE_KEY) === "1";
     let value = stuffDataMap.getValue(WiredChestWrapperView.CHEST_NAME_KEY) ?? "";
-    let a = stuffDataMap.getValue(WiredChestWrapperView.CHEST_DESC_KEY) ?? "";
-    if (a === "") {
-      a = "${wiredchests.description_placeholder}";
+    let description = stuffDataMap.getValue(WiredChestWrapperView.CHEST_DESC_KEY) ?? "";
+    if (description === "") {
+      description = "${wiredchests.description_placeholder}";
     }
-    let s = Number(stuffDataMap.getValue(WiredChestWrapperView.CAPACITY_KEY) ?? 0);
+    let capacity = Number(stuffDataMap.getValue(WiredChestWrapperView.CAPACITY_KEY) ?? 0);
     this.itemCountText.caption = this._controller.localization.getLocalizationWithParams(
       "wiredchests.space_used2",
       "",
       "count",
       String(this._subController.itemCount),
       "total",
-      String(s),
+      String(capacity),
     );
     this.itemCountTextBottom.caption = this._controller.localization.getLocalizationWithParams(
       "wiredchests.space_used",
@@ -359,10 +360,10 @@ var WiredChestWrapperView = class WiredChestWrapperView {
       "count",
       String(this._subController.itemCount),
       "total",
-      String(s),
+      String(capacity),
     );
     this._window.caption = value.length > 0 ? value : this._subController.title;
-    this.description.text = a;
+    this.description.text = description;
     RoomEventsUtil.disableSection(
       this.lockChestCheckbox,
       !this._canEditSettings && (!this._isRoomOwner || this.lockChestCheckbox.isSelected),
@@ -372,7 +373,7 @@ var WiredChestWrapperView = class WiredChestWrapperView {
     RoomEventsUtil.disableSection(this.withdrawAllButton, !this.canWithdraw);
     RoomEventsUtil.disableSection(
       this.startDepositButton,
-      !t && (!this.canEdit || (this.lockChestCheckbox.isSelected && !this._canEditSettings)),
+      !everyoneCanDonate && (!this.canEdit || (this.lockChestCheckbox.isSelected && !this._canEditSettings)),
     );
     RoomEventsUtil.disableSection(this.viewLogsButton, !this.canRead);
     RoomEventsUtil.disableSection(this.settingsButton, !this._canEditSettings);
@@ -414,14 +415,14 @@ var WiredChestWrapperView = class WiredChestWrapperView {
       }
     }
   }, "onCapacityChange");
-  onCapacityKeyDown = __name((e) => {
-    if (e.keyCode === 13) {
+  onCapacityKeyDown = __name((event) => {
+    if (event.keyCode === 13) {
       this.onOptionsChanged();
     }
   }, "onCapacityKeyDown");
-  onAttemptLockChest = __name((e) => {
+  onAttemptLockChest = __name((event) => {
     if (!(this._ignoreCheckboxSelectedEvents || this._ignoreCheckboxSelectEvents || this._canEditSettings)) {
-      e.preventWindowOperation?.();
+      event.preventWindowOperation?.();
       this._controller.roomEvents.windowManager.confirm(
         "${wiredchests.lock.confirm.title}",
         "${wiredchests.lock.confirm.desc}",
@@ -430,9 +431,9 @@ var WiredChestWrapperView = class WiredChestWrapperView {
       );
     }
   }, "onAttemptLockChest");
-  onAttemptUnlockChest = __name((e) => {
+  onAttemptUnlockChest = __name((event) => {
     if (!(this._ignoreCheckboxSelectedEvents || this._ignoreCheckboxSelectEvents)) {
-      e.preventWindowOperation?.();
+      event.preventWindowOperation?.();
       this._controller.roomEvents.windowManager.confirm(
         "${wiredchests.unlock.confirm.title}",
         "${wiredchests.unlock.confirm.desc}",
@@ -441,17 +442,17 @@ var WiredChestWrapperView = class WiredChestWrapperView {
       );
     }
   }, "onAttemptUnlockChest");
-  onConfirmLockChest = __name((e, t) => {
-    e.dispose();
-    if (t.type === WindowEvent.WINDOW_EVENT_OK) {
+  onConfirmLockChest = __name((dialog, event) => {
+    dialog.dispose();
+    if (event.type === WindowEvent.WINDOW_EVENT_OK) {
       this._ignoreCheckboxSelectEvents = true;
       this.lockChestCheckbox.select();
       this._ignoreCheckboxSelectEvents = false;
     }
   }, "onConfirmLockChest");
-  onConfirmUnlockChest = __name((e, t) => {
-    e.dispose();
-    if (t.type === WindowEvent.WINDOW_EVENT_OK) {
+  onConfirmUnlockChest = __name((dialog, event) => {
+    dialog.dispose();
+    if (event.type === WindowEvent.WINDOW_EVENT_OK) {
       this._ignoreCheckboxSelectEvents = true;
       this.lockChestCheckbox.unselect();
       this._ignoreCheckboxSelectEvents = false;
@@ -475,14 +476,14 @@ var WiredChestWrapperView = class WiredChestWrapperView {
     this._ignoreResizeEvents = true;
     let view = coinChestSubController?.view ?? null;
     if (this.chestContents.numChildren > 0) {
-      let r = this.chestContents.getChildAt(0);
-      if (view === r) {
+      let currentView = this.chestContents.getChildAt(0);
+      if (view === currentView) {
         this._ignoreResizeEvents = false;
         return;
       }
-      r.setParamFlag(WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_STRECH, false);
-      r.setParamFlag(WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_STRECH, false);
-      this.chestContents.removeChild(r);
+      currentView.setParamFlag(WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_STRECH, false);
+      currentView.setParamFlag(WindowParam.WINDOW_PARAM_RELATIVE_VERTICAL_SCALE_STRECH, false);
+      this.chestContents.removeChild(currentView);
     }
     if (view != null) {
       view.setParamFlag(WindowParam.WINDOW_PARAM_RELATIVE_HORIZONTAL_SCALE_STRECH, false);

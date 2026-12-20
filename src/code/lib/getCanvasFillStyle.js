@@ -1,4 +1,4 @@
-function getCanvasFillStyle(i, e, t, r = 0, a = 0, s = 0) {
+function getCanvasFillStyle(i, context, metrics, padding = 0, offsetX = 0, offsetY = 0) {
   if (i.texture === Texture.WHITE && !i.fill)
     return ___a.shared
       .setValue(i.color)
@@ -7,50 +7,62 @@ function getCanvasFillStyle(i, e, t, r = 0, a = 0, s = 0) {
   if (i.fill) {
     if (i.fill instanceof FillPattern) {
       let fill = i.fill;
-      let pattern = e.createPattern(fill.texture.source.resource, "repeat");
+      let pattern = context.createPattern(fill.texture.source.resource, "repeat");
       canvasUtils.applyPatternTransform(pattern, fill.transform, false);
       return pattern;
     } else if (i.fill instanceof PixiFillGradient) {
       let fill = i.fill;
       let d = fill.type === "linear";
-      let c = fill.textureSpace === "local";
-      let f = 1;
-      let l = 1;
-      if (c && t) {
-        f = t.width + r;
-        l = t.height + r;
+      let isLocalSpace = fill.textureSpace === "local";
+      let scaleX = 1;
+      let scaleY = 1;
+      if (isLocalSpace && metrics) {
+        scaleX = metrics.width + padding;
+        scaleY = metrics.height + padding;
       }
-      let b;
-      let _ = false;
+      let gradient;
+      let isVertical = false;
       if (d) {
         let { start: u, end: p } = fill;
-        b = e.createLinearGradient(u.x * f + a, u.y * l + s, p.x * f + a, p.y * l + s);
-        _ = Math.abs(p.x - u.x) < Math.abs((p.y - u.y) * 0.1);
+        gradient = context.createLinearGradient(
+          u.x * scaleX + offsetX,
+          u.y * scaleY + offsetY,
+          p.x * scaleX + offsetX,
+          p.y * scaleY + offsetY,
+        );
+        isVertical = Math.abs(p.x - u.x) < Math.abs((p.y - u.y) * 0.1);
       } else {
-        let { center: u, innerRadius: p, outerCenter: m, outerRadius: v } = fill;
-        b = e.createRadialGradient(u.x * f + a, u.y * l + s, p * f, m.x * f + a, m.y * l + s, v * f);
+        let { center: u, innerRadius: p, outerCenter: m, outerRadius } = fill;
+        gradient = context.createRadialGradient(
+          u.x * scaleX + offsetX,
+          u.y * scaleY + offsetY,
+          p * scaleX,
+          m.x * scaleX + offsetX,
+          m.y * scaleY + offsetY,
+          outerRadius * scaleX,
+        );
       }
-      if (_ && c && t) {
-        let u = t.lineHeight / l;
-        for (let i = 0; i < t.lines.length; i++) {
-          let m = (i * t.lineHeight + r / 2) / l;
-          fill.colorStops.forEach((v) => {
-            let w = m + v.offset * u;
-            w = Math.max(0, Math.min(1, w));
-            b.addColorStop(
-              Math.floor(w * gradientStopPrecision) / gradientStopPrecision,
-              ___a.shared.setValue(v.color).toHex(),
+      if (isVertical && isLocalSpace && metrics) {
+        let u = metrics.lineHeight / scaleY;
+        for (let i = 0; i < metrics.lines.length; i++) {
+          let m = (i * metrics.lineHeight + padding / 2) / scaleY;
+          fill.colorStops.forEach((colorStop) => {
+            let stopOffset = m + colorStop.offset * u;
+            stopOffset = Math.max(0, Math.min(1, stopOffset));
+            gradient.addColorStop(
+              Math.floor(stopOffset * gradientStopPrecision) / gradientStopPrecision,
+              ___a.shared.setValue(colorStop.color).toHex(),
             );
           });
         }
       } else
-        fill.colorStops.forEach((u) => {
-          b.addColorStop(u.offset, ___a.shared.setValue(u.color).toHex());
+        fill.colorStops.forEach((colorStop) => {
+          gradient.addColorStop(colorStop.offset, ___a.shared.setValue(colorStop.color).toHex());
         });
-      return b;
+      return gradient;
     }
   } else {
-    let pattern = e.createPattern(i.texture.source.resource, "repeat");
+    let pattern = context.createPattern(i.texture.source.resource, "repeat");
     let d = i.matrix.copyTo(Matrix.shared);
     d.scale(i.texture.source.pixelWidth, i.texture.source.pixelHeight);
     pattern.setTransform(d);

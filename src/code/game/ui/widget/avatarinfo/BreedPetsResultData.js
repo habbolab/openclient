@@ -9,13 +9,13 @@ var BreedPetsResultData = class {
   userName = "";
   rarityLevel = 0;
   hasMutation = false;
-  populate(e) {
-    this.stuffId = e.stuffId;
-    this.classId = e.classId;
-    this.productCode = e.productCode;
-    this.userId = e.userId;
-    this.userName = e.userName;
-    this.rarityLevel = e.rarityLevel;
-    this.hasMutation = e.hasMutation;
+  populate(resultInfo) {
+    this.stuffId = resultInfo.stuffId;
+    this.classId = resultInfo.classId;
+    this.productCode = resultInfo.productCode;
+    this.userId = resultInfo.userId;
+    this.userName = resultInfo.userName;
+    this.rarityLevel = resultInfo.rarityLevel;
+    this.hasMutation = resultInfo.hasMutation;
   }
 };

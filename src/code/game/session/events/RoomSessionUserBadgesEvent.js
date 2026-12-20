@@ -1,8 +1,10 @@
 var RoomSessionUserBadgesEvent = class RoomSessionUserBadgesEvent extends RoomSessionEvent {
-  constructor(roomSession, userId, a = null, s = false, o = false) {
-    super(RoomSessionUserBadgesEvent.USER_BADGES, roomSession, s, o);
+  constructor(roomSession, userId, badges = null, openLandingPage = false, bubbles = false) {
+    super(RoomSessionUserBadgesEvent.USER_BADGES, roomSession, openLandingPage, bubbles);
     this._userId = userId;
-    this._selectedBadges = (a ?? []).map((d, c) => (typeof d == "string" ? new SelectedBadgeData(c + 1, d, 0, 0) : d));
+    this._selectedBadges = (badges ?? []).map((badge, index) =>
+      typeof badge == "string" ? new SelectedBadgeData(index + 1, badge, 0, 0) : badge,
+    );
   }
   static {
     __name(this, "RoomSessionUserBadgesEvent");
@@ -16,6 +18,6 @@ var RoomSessionUserBadgesEvent = class RoomSessionUserBadgesEvent extends RoomSe
     return this._selectedBadges;
   }
   get badges() {
-    return this._selectedBadges.map((t) => t.badgeCode);
+    return this._selectedBadges.map((badge) => badge.badgeCode);
   }
 };

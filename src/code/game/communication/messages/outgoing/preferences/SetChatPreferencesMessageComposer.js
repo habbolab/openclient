@@ -3,17 +3,17 @@ var SetChatPreferencesMessageComposer = class {
     __name(this, "SetChatPreferencesMessageComposer");
   }
   _array = [];
-  constructor(e, t, r) {
+  constructor(chatMode, bubbleWidth, scrollSpeed) {
     this._array.push(false);
-    if (typeof e == "boolean") {
-      this._array.push(e ? RoomChatSettings.CHAT_MODE_LINE_BY_LINE : RoomChatSettings.CHAT_MODE_FREE_FLOW);
+    if (typeof chatMode == "boolean") {
+      this._array.push(chatMode ? RoomChatSettings.CHAT_MODE_LINE_BY_LINE : RoomChatSettings.CHAT_MODE_FREE_FLOW);
       this._array.push(RoomChatSettings.CHAT_BUBBLE_WIDTH_NORMAL);
       this._array.push(RoomChatSettings.CHAT_SCROLL_SPEED_NORMAL);
       return;
     }
-    this._array.push(e);
-    this._array.push(t ?? RoomChatSettings.CHAT_BUBBLE_WIDTH_NORMAL);
-    this._array.push(r ?? RoomChatSettings.CHAT_SCROLL_SPEED_NORMAL);
+    this._array.push(chatMode);
+    this._array.push(bubbleWidth ?? RoomChatSettings.CHAT_BUBBLE_WIDTH_NORMAL);
+    this._array.push(scrollSpeed ?? RoomChatSettings.CHAT_SCROLL_SPEED_NORMAL);
   }
   getMessageArray() {
     return this._array ?? [];

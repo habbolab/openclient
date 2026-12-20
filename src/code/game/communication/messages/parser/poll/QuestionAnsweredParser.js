@@ -26,9 +26,9 @@ var QuestionAnsweredParser = class {
     this._answerCounts = new HabboMap();
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) {
-      let a = wrapper.readString();
-      let s = wrapper.readInteger();
-      this._answerCounts.add(a, s);
+      let answer = wrapper.readString();
+      let answerCount = wrapper.readInteger();
+      this._answerCounts.add(answer, answerCount);
     }
     return true;
   }

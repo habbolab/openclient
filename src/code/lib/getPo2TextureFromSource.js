@@ -1,21 +1,21 @@
-function getPo2TextureFromSource(i, e, t, r, autoGenerateMipmaps = false, scaleMode) {
-  let o = tempBounds;
-  o.minX = 0;
-  o.minY = 0;
-  o.maxX = (i.width / r) | 0;
-  o.maxY = (i.height / r) | 0;
+function getPo2TextureFromSource(source, width, height, resolution, autoGenerateMipmaps = false, scaleMode) {
+  let bounds = tempBounds;
+  bounds.minX = 0;
+  bounds.minY = 0;
+  bounds.maxX = (source.width / resolution) | 0;
+  bounds.maxY = (source.height / resolution) | 0;
   let optimalTexture = TexturePool.getOptimalTexture({
-    width: o.width,
-    height: o.height,
-    resolution: r,
+    width: bounds.width,
+    height: bounds.height,
+    resolution,
     autoGenerateMipmaps,
     scaleMode,
   });
   optimalTexture.source.uploadMethodId = "image";
-  optimalTexture.source.resource = i;
+  optimalTexture.source.resource = source;
   optimalTexture.source.alphaMode = "premultiply-alpha-on-upload";
-  optimalTexture.frame.width = e / r;
-  optimalTexture.frame.height = t / r;
+  optimalTexture.frame.width = width / resolution;
+  optimalTexture.frame.height = height / resolution;
   optimalTexture.source.emit("update", optimalTexture.source);
   optimalTexture.updateUvs();
   return optimalTexture;

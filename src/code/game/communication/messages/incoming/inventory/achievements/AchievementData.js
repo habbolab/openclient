@@ -36,13 +36,14 @@ var AchievementData = class {
     this._levelCount = wrapper.readInteger();
     this._displayMethod = wrapper.readInteger();
     this._state = wrapper.readShort();
-    let t = this._badgeId;
-    if (t.indexOf("ACH_") === 0) {
-      t = t.substring(4);
+    let code = this._badgeId;
+    if (code.indexOf("ACH_") === 0) {
+      code = code.substring(4);
     }
-    let r = "0123456789";
-    for (; t.length > 0 && r.indexOf(t.charAt(t.length - 1)) !== -1;) t = t.substring(0, t.length - 1);
-    this._code = t;
+    let digits = "0123456789";
+    for (; code.length > 0 && digits.indexOf(code.charAt(code.length - 1)) !== -1;)
+      code = code.substring(0, code.length - 1);
+    this._code = code;
   }
   get achievementId() {
     return this._achievementId;

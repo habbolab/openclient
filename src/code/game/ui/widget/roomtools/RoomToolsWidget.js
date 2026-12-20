@@ -11,12 +11,12 @@ var RoomToolsWidget = class RoomToolsWidget extends RoomWidgetBase {
   _desktop;
   _freeFlowChat;
   _roomButtonTimer = null;
-  constructor(e, t, r, desktop, freeFlowChat) {
-    super(e, t, r, e.containerRef?.localization ?? null);
+  constructor(handler, windowManager, assets, desktop, freeFlowChat) {
+    super(handler, windowManager, assets, handler.containerRef?.localization ?? null);
     this._desktop = desktop;
     this._freeFlowChat = freeFlowChat;
-    this._roomInfoCtrl = new RoomToolsInfoCtrl(this, t, r);
-    this._toolbarView = new RoomToolsToolbarCtrl(this, t, r);
+    this._roomInfoCtrl = new RoomToolsInfoCtrl(this, windowManager, assets);
+    this._toolbarView = new RoomToolsToolbarCtrl(this, windowManager, assets);
     this.handler.widget = this;
     this._toolbarView.updateRoomHistoryButtons();
     this._toolbarView.setChatHistoryButton(this._freeFlowChat != null);
@@ -89,10 +89,10 @@ var RoomToolsWidget = class RoomToolsWidget extends RoomWidgetBase {
     RoomToolsWidget.ROOM_VISIT_HISTORY.onRoomEntered(guestRoomData.flatId, guestRoomData.roomName);
     this._toolbarView?.setLikeButton(this.handler.canRate);
   }
-  showRoomInfo(e, currentRoomName, r, a) {
+  showRoomInfo(e, currentRoomName, ownerName, roomTags) {
     this._currentRoomName = currentRoomName;
     !(this.isRoomEnterInfoEnabled || !this._r1dd1a30bcbefe5()) &&
-      this._roomInfoCtrl?.showRoomInfo(e, currentRoomName, r, a);
+      this._roomInfoCtrl?.showRoomInfo(e, currentRoomName, ownerName, roomTags);
   }
   enterNewRoom(e) {
     if (!(this._toolbarView == null || this._roomInfoCtrl == null)) {
@@ -104,8 +104,8 @@ var RoomToolsWidget = class RoomToolsWidget extends RoomWidgetBase {
       this._roomInfoCtrl.setElementVisible("tags", true);
     }
   }
-  setCollapsed(e) {
-    this._toolbarView?.setCollapsed(e || this.isRoomEnterInfoEnabled);
+  setCollapsed(isCollapsed) {
+    this._toolbarView?.setCollapsed(isCollapsed || this.isRoomEnterInfoEnabled);
   }
   get _rcd3705bdcee63e() {
     return this.isRoomEnterInfoEnabled;
@@ -121,8 +121,8 @@ var RoomToolsWidget = class RoomToolsWidget extends RoomWidgetBase {
       this._toolbarView.visible = !isRoomEnterInfoEnabled;
     }
   }
-  getIconLocation(e) {
-    return this._toolbarView?.window?.findChildByName(e) ?? null;
+  getIconLocation(iconName) {
+    return this._toolbarView?.window?.findChildByName(iconName) ?? null;
   }
   getWidgetAreaWidth() {
     return this._toolbarView?.right ?? 0;
@@ -134,37 +134,37 @@ var RoomToolsWidget = class RoomToolsWidget extends RoomWidgetBase {
     return this._toolbarView?.right ?? 0;
   }
   getCurrentRoomZoomText() {
-    let e = this._desktop != null ? this._desktop.getCurrentRoomCanvasZoomScale() : Number.NaN;
-    if (Number.isNaN(e) || e <= 0) {
-      e = 1;
+    let zoomScale = this._desktop != null ? this._desktop.getCurrentRoomCanvasZoomScale() : Number.NaN;
+    if (Number.isNaN(zoomScale) || zoomScale <= 0) {
+      zoomScale = 1;
     }
-    return String(Math.round(Math.log(e) / Math.LN2) + 1);
+    return String(Math.round(Math.log(zoomScale) / Math.LN2) + 1);
   }
-  canZoomRoom(e) {
-    return this._desktop != null && this._desktop.canZoomRoomCanvas(e);
+  canZoomRoom(direction) {
+    return this._desktop != null && this._desktop.canZoomRoomCanvas(direction);
   }
-  zoomRoom(e) {
-    this._desktop?.zoomRoomCanvas(e);
+  zoomRoom(direction) {
+    this._desktop?.zoomRoomCanvas(direction);
   }
   goToNextRoom() {
-    let e = RoomToolsWidget.ROOM_VISIT_HISTORY.goForward();
-    if (e != null) {
-      this.handler.goToPrivateRoom(e.flatId);
+    let entry = RoomToolsWidget.ROOM_VISIT_HISTORY.goForward();
+    if (entry != null) {
+      this.handler.goToPrivateRoom(entry.flatId);
       this._toolbarView?.disableRoomHistoryButtons();
     }
   }
   goToPreviousRoom() {
-    let e = RoomToolsWidget.ROOM_VISIT_HISTORY.goBack();
-    if (e != null) {
-      this.handler.goToPrivateRoom(e.flatId);
+    let entry = RoomToolsWidget.ROOM_VISIT_HISTORY.goBack();
+    if (entry != null) {
+      this.handler.goToPrivateRoom(entry.flatId);
       this._toolbarView?.disableRoomHistoryButtons();
     }
   }
-  onAchievementsUpdated = __name((e) => {
-    this._toolbarView?.setAchievementsButton(e.achievements.length > 0);
+  onAchievementsUpdated = __name((event) => {
+    this._toolbarView?.setAchievementsButton(event.achievements.length > 0);
   }, "onAchievementsUpdated");
-  roomButtonTimerEventHandler = __name((e) => {
-    let target = e.target;
+  roomButtonTimerEventHandler = __name((event) => {
+    let target = event.target;
     target?.stop();
     target?.removeEventListener(TimerEvent.TIMER, this.roomButtonTimerEventHandler);
     this._toolbarView?.updateRoomHistoryButtons();

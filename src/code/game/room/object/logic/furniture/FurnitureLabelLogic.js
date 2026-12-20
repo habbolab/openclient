@@ -2,22 +2,22 @@ var FurnitureLabelLogic = class extends FurnitureLogic {
   static {
     __name(this, "FurnitureLabelLogic");
   }
-  processUpdateMessage(e) {
-    if (e instanceof RoomObjectFurnitureLabelUpdateMessage) {
-      let t =
-        e.text == null
+  processUpdateMessage(roomObjectUpdateMessage) {
+    if (roomObjectUpdateMessage instanceof RoomObjectFurnitureLabelUpdateMessage) {
+      let labelData =
+        roomObjectUpdateMessage.text == null
           ? null
           : new FurnitureLabelData(
               this.object.getId(),
-              e.text,
+              roomObjectUpdateMessage.text,
               FurnitureLabelData.TYPE_LABEL,
-              e.bubbleColor,
-              e.visibility,
-              e.alwaysOpen,
+              roomObjectUpdateMessage.bubbleColor,
+              roomObjectUpdateMessage.visibility,
+              roomObjectUpdateMessage.alwaysOpen,
             );
-      this.object.getModelController().setObject(RoomObjectVariableEnum.FURNITURE_LABEL_DATA, t);
+      this.object.getModelController().setObject(RoomObjectVariableEnum.FURNITURE_LABEL_DATA, labelData);
       return;
     }
-    super.processUpdateMessage(e);
+    super.processUpdateMessage(roomObjectUpdateMessage);
   }
 };

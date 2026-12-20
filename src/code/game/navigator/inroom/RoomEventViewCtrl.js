@@ -55,10 +55,10 @@ var RoomEventViewCtrl = class {
       this._eventNameInput?.goBackToInitialState();
     }
   }
-  getInput(e) {
-    return this._window?.findChildByName(e);
+  getInput(name) {
+    return this._window?.findChildByName(name);
   }
-  onClose = __name((e) => {
+  onClose = __name((event) => {
     this.close();
   }, "onClose");
   save() {
@@ -71,33 +71,33 @@ var RoomEventViewCtrl = class {
       this._navigator.send(new EditEventMessageComposer(adId, text, text2));
     }
   }
-  onEndButtonClick = __name((e) => {
+  onEndButtonClick = __name((event) => {
     let roomEventData = this._navigator?.data.roomEventData ?? null;
     if (roomEventData != null) {
       this._navigator?.send(new CancelEventMessageComposer(roomEventData.adId));
     }
     this.close();
   }, "onEndButtonClick");
-  onCancelButtonClick = __name((e) => {
+  onCancelButtonClick = __name((event) => {
     this.close();
   }, "onCancelButtonClick");
-  onUnfocus = __name((e) => {
+  onUnfocus = __name((event) => {
     if (this._navigator?.data.roomEventData != null) {
       this.save();
     }
   }, "onUnfocus");
-  onRoomAdError = __name((e) => {
+  onRoomAdError = __name((event) => {
     this.clearErrors();
-    let t = ClassUtils.getParserAs(e, RoomAdErrorMessageParser);
-    if (t == null) return;
-    let errorCode = t.errorCode;
+    let parser = ClassUtils.getParserAs(event, RoomAdErrorMessageParser);
+    if (parser == null) return;
+    let errorCode = parser.errorCode;
     if (errorCode === 0) {
       this._eventNameInput?.displayError(this._navigator?.getText("roomad.error.0.description") ?? "");
-      this._eventNameInput?.setText(t.filteredText);
+      this._eventNameInput?.setText(parser.filteredText);
     } else {
       if (errorCode === 1) {
         this._eventDescriptionInput?.displayError(this._navigator?.getText("roomad.error.0.description") ?? "");
-        this._eventDescriptionInput?.setText(t.filteredText);
+        this._eventDescriptionInput?.setText(parser.filteredText);
       }
     }
   }, "onRoomAdError");

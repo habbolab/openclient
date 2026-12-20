@@ -3,8 +3,8 @@ var RoundButton = class extends Button {
     __name(this, "RoundButton");
   }
   _roundButtonIcon = null;
-  constructor(e, t, callback, a = 16777215) {
-    super("", new FlashRectangle(e, t, 50, 53), false, callback, a);
+  constructor(x, y, callback, glowColour = 16777215) {
+    super("", new FlashRectangle(x, y, 50, 53), false, callback, glowColour);
     this.addEventListener(FlashEvent.ADDED_TO_STAGE, this.onRoundButtonAddedToStage);
   }
   addIcon(roundButtonIcon) {
@@ -14,7 +14,7 @@ var RoundButton = class extends Button {
     bitmap.y = (this.height - bitmap.height) / 2;
     this.addChild(bitmap);
   }
-  onRoundButtonAddedToStage = __name((e) => {
+  onRoundButtonAddedToStage = __name((event) => {
     if (this._roundButtonIcon != null) {
       this.addIcon(this._roundButtonIcon);
     }

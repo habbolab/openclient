@@ -63,7 +63,7 @@ var initWebGLRenderer = __esm(() => {
       __name(this, "WebGLRenderer");
     }
     constructor() {
-      let e = {
+      let options = {
         name: "webgl",
         type: RendererType.WEBGL,
         systems: ___qe,
@@ -71,7 +71,7 @@ var initWebGLRenderer = __esm(() => {
         renderPipeAdaptors: webglRenderPipeAdaptors,
         loaders: webglLoaders,
       };
-      super(e);
+      super(options);
     }
   };
 });

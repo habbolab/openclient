@@ -32,8 +32,8 @@ var FrontPageItem = class FrontPageItem {
         this.productOfferID = wrapper.readInteger();
         break;
     }
-    let t = wrapper.readInteger();
-    this._expirationTime = t > 0 ? t * 1e3 + getTimer() : 0;
+    let expirationSeconds = wrapper.readInteger();
+    this._expirationTime = expirationSeconds > 0 ? expirationSeconds * 1e3 + getTimer() : 0;
   }
   get hasExpiration() {
     return this._expirationTime > 0;

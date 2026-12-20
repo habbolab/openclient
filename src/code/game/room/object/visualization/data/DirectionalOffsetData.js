@@ -4,14 +4,14 @@ var DirectionalOffsetData = class {
   }
   _offsetX = new Map();
   _offsetY = new Map();
-  getOffsetX(e, t) {
-    return this._offsetX.get(e) ?? t;
+  getOffsetX(direction, defaultValue) {
+    return this._offsetX.get(direction) ?? defaultValue;
   }
-  getOffsetY(e, t) {
-    return this._offsetY.get(e) ?? t;
+  getOffsetY(direction, defaultValue) {
+    return this._offsetY.get(direction) ?? defaultValue;
   }
-  setOffset(e, t, r) {
-    this._offsetX.set(e, t);
-    this._offsetY.set(e, r);
+  setOffset(direction, offsetX, offsetY) {
+    this._offsetX.set(direction, offsetX);
+    this._offsetY.set(direction, offsetY);
   }
 };

@@ -21,7 +21,14 @@ var WeeklyGroupLeaderboardTable = class extends TotalGroupLeaderboardTable {
   set maxOffset(maxOffset) {
     this._maxOffset = maxOffset;
   }
-  getMessageComposer(e, t, r) {
-    return new Game2GetWeeklyGroupLeaderboardComposer(e, this._offset, t, r, this._viewSize, this._windowSize);
+  getMessageComposer(gameType, startRank, scrollDirection) {
+    return new Game2GetWeeklyGroupLeaderboardComposer(
+      gameType,
+      this._offset,
+      startRank,
+      scrollDirection,
+      this._viewSize,
+      this._windowSize,
+    );
   }
 };

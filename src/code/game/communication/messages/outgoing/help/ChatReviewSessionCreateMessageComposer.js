@@ -3,8 +3,8 @@ var ChatReviewSessionCreateMessageComposer = class {
     __name(this, "ChatReviewSessionCreateMessageComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data = [e, t];
+  constructor(reportedUserId, reportedRoomId) {
+    this._data = [reportedUserId, reportedRoomId];
   }
   get disposed() {
     return this._data === null;

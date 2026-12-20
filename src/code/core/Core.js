@@ -33,26 +33,31 @@ var Core = class {
   static get instance() {
     return this._instance;
   }
-  static instantiate(displayObjectContainer, t, r = null, a = null) {
+  static instantiate(displayObjectContainer, setupFlags, errorReporter = null, startupArguments = null) {
     if (this._instance == null) {
-      this._instance = new CoreComponentContext(displayObjectContainer, r ?? new DefaultCoreErrorReporter(), t, a);
+      this._instance = new CoreComponentContext(
+        displayObjectContainer,
+        errorReporter ?? new DefaultCoreErrorReporter(),
+        setupFlags,
+        startupArguments,
+      );
     }
     return this._instance;
   }
   static registerInstance(instance) {
     this._instance = instance;
   }
-  static error(e, t, r = -1, error = null) {
-    this._instance?.error(e, t, r, error);
+  static error(message, critical, category = -1, error = null) {
+    this._instance?.error(message, critical, category, error);
   }
-  static warning(e) {
-    this._instance?.warning(e);
+  static warning(message) {
+    this._instance?.warning(message);
   }
-  static debug(e) {
-    this._instance?.debug(e);
+  static debug(message) {
+    this._instance?.debug(message);
   }
-  static crash(e, t, error = null) {
-    this._instance?.error(e, true, t, error);
+  static crash(message, category, error = null) {
+    this._instance?.error(message, true, category, error);
   }
   static purge() {
     this._instance?.purge();

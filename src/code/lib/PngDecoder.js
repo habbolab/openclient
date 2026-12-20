@@ -20,10 +20,10 @@ var PngDecoder = class extends IOBuffer {
   _numberOfPlays;
   _frames;
   _writingDataChunks;
-  constructor(e, t = {}) {
-    super(e);
-    let { checkCrc: r = false } = t;
-    this._checkCrc = r;
+  constructor(data, options = {}) {
+    super(data);
+    let { checkCrc: shouldCheckCrc = false } = options;
+    this._checkCrc = shouldCheckCrc;
     this._inflator = new PngPakoInflate();
     this._png = { width: -1, height: -1, channels: -1, data: new Uint8Array(0), depth: 1, text: {} };
     this._apng = {
@@ -54,63 +54,63 @@ var PngDecoder = class extends IOBuffer {
   }
   decode() {
     for (checkSignature(this); !this._end;) {
-      let e = this.readUint32();
-      let t = this.readChars(4);
-      this.decodeChunk(e, t);
+      let length = this.readUint32();
+      let type = this.readChars(4);
+      this.decodeChunk(length, type);
     }
     this.decodeImage();
     return this._png;
   }
   decodeApng() {
     for (checkSignature(this); !this._end;) {
-      let e = this.readUint32();
-      let t = this.readChars(4);
-      this.decodeApngChunk(e, t);
+      let length = this.readUint32();
+      let type = this.readChars(4);
+      this.decodeApngChunk(length, type);
     }
     this.decodeApngImage();
     return this._apng;
   }
-  decodeChunk(e, t) {
+  decodeChunk(length, type) {
     let offset = this.offset;
-    switch (t) {
+    switch (type) {
       case "IHDR":
         this.decodeIHDR();
         break;
       case "PLTE":
-        this.decodePLTE(e);
+        this.decodePLTE(length);
         break;
       case "IDAT":
-        this.decodeIDAT(e);
+        this.decodeIDAT(length);
         break;
       case "IEND":
         this._end = true;
         break;
       case "tRNS":
-        this.decodetRNS(e);
+        this.decodetRNS(length);
         break;
       case "iCCP":
-        this.decodeiCCP(e);
+        this.decodeiCCP(length);
         break;
       case textChunkType:
-        decodetEXt(this._png.text, this, e);
+        decodetEXt(this._png.text, this, length);
         break;
       case "pHYs":
         this.decodepHYs();
         break;
       default:
-        this.skip(e);
+        this.skip(length);
         break;
     }
-    if (this.offset - offset !== e) throw new Error(`Length mismatch while decoding chunk ${t}`);
+    if (this.offset - offset !== length) throw new Error(`Length mismatch while decoding chunk ${type}`);
     if (this._checkCrc) {
-      checkCrc(this, e + 4, t);
+      checkCrc(this, length + 4, type);
     } else {
       this.skip(4);
     }
   }
-  decodeApngChunk(e, t) {
+  decodeApngChunk(length, type) {
     let offset = this.offset;
-    switch ((t !== "fdAT" && t !== "IDAT" && this._writingDataChunks && this.pushDataToFrame(), t)) {
+    switch ((type !== "fdAT" && type !== "IDAT" && this._writingDataChunks && this.pushDataToFrame(), type)) {
       case "acTL":
         this.decodeACTL();
         break;
@@ -118,16 +118,16 @@ var PngDecoder = class extends IOBuffer {
         this.decodeFCTL();
         break;
       case "fdAT":
-        this.decodeFDAT(e);
+        this.decodeFDAT(length);
         break;
       default:
-        this.decodeChunk(e, t);
-        this.offset = offset + e;
+        this.decodeChunk(length, type);
+        this.offset = offset + length;
         break;
     }
-    if (this.offset - offset !== e) throw new Error(`Length mismatch while decoding chunk ${t}`);
+    if (this.offset - offset !== length) throw new Error(`Length mismatch while decoding chunk ${type}`);
     if (this._checkCrc) {
-      checkCrc(this, e + 4, t);
+      checkCrc(this, length + 4, type);
     } else {
       this.skip(4);
     }
@@ -137,30 +137,30 @@ var PngDecoder = class extends IOBuffer {
     png.width = this.readUint32();
     png.height = this.readUint32();
     png.depth = checkBitDepth(this.readUint8());
-    let t = this.readUint8();
-    this._colorType = t;
-    let r;
-    switch (t) {
+    let colorType = this.readUint8();
+    this._colorType = colorType;
+    let channels;
+    switch (colorType) {
       case ColorType.GREYSCALE:
-        r = 1;
+        channels = 1;
         break;
       case ColorType.TRUECOLOUR:
-        r = 3;
+        channels = 3;
         break;
       case ColorType.INDEXED_COLOUR:
-        r = 1;
+        channels = 1;
         break;
       case ColorType.GREYSCALE_ALPHA:
-        r = 2;
+        channels = 2;
         break;
       case ColorType.TRUECOLOUR_ALPHA:
-        r = 4;
+        channels = 4;
         break;
       case ColorType.UNKNOWN:
       default:
-        throw new Error(`Unknown color type: ${t}`);
+        throw new Error(`Unknown color type: ${colorType}`);
     }
-    this._png.channels = r;
+    this._png.channels = channels;
     this._compressionMethod = this.readUint8();
     if (this._compressionMethod !== CompressionMethod.DEFLATE)
       throw new Error(`Unsupported compression method: ${this._compressionMethod}`);
@@ -173,7 +173,7 @@ var PngDecoder = class extends IOBuffer {
     this._isAnimated = true;
   }
   decodeFCTL() {
-    let e = {
+    let frame = {
       sequenceNumber: this.readUint32(),
       width: this.readUint32(),
       height: this.readUint32(),
@@ -185,59 +185,59 @@ var PngDecoder = class extends IOBuffer {
       blendOp: this.readUint8(),
       data: new Uint8Array(0),
     };
-    this._frames.push(e);
+    this._frames.push(frame);
   }
-  decodePLTE(e) {
-    if (e % 3 !== 0) throw new RangeError(`PLTE field length must be a multiple of 3. Got ${e}`);
-    let t = e / 3;
+  decodePLTE(length) {
+    if (length % 3 !== 0) throw new RangeError(`PLTE field length must be a multiple of 3. Got ${length}`);
+    let colorCount = length / 3;
     this._hasPalette = true;
-    let r = [];
-    this._palette = r;
-    for (let i = 0; i < t; i++) r.push([this.readUint8(), this.readUint8(), this.readUint8()]);
+    let palette = [];
+    this._palette = palette;
+    for (let i = 0; i < colorCount; i++) palette.push([this.readUint8(), this.readUint8(), this.readUint8()]);
   }
-  decodeIDAT(e) {
+  decodeIDAT(length) {
     this._writingDataChunks = true;
-    let t = e;
-    let r = this.offset + this.byteOffset;
-    this._inflator.push(new Uint8Array(this.buffer, r, t));
+    let dataLength = length;
+    let dataOffset = this.offset + this.byteOffset;
+    this._inflator.push(new Uint8Array(this.buffer, dataOffset, dataLength));
     if (this._inflator.err) throw new Error(`Error while decompressing the data: ${this._inflator.err}`);
-    this.skip(e);
+    this.skip(length);
   }
-  decodeFDAT(e) {
+  decodeFDAT(length) {
     this._writingDataChunks = true;
-    let t = e;
-    let r = this.offset + this.byteOffset;
-    r += 4;
-    t -= 4;
-    this._inflator.push(new Uint8Array(this.buffer, r, t));
+    let dataLength = length;
+    let dataOffset = this.offset + this.byteOffset;
+    dataOffset += 4;
+    dataLength -= 4;
+    this._inflator.push(new Uint8Array(this.buffer, dataOffset, dataLength));
     if (this._inflator.err) throw new Error(`Error while decompressing the data: ${this._inflator.err}`);
-    this.skip(e);
+    this.skip(length);
   }
-  decodetRNS(e) {
+  decodetRNS(length) {
     switch (this._colorType) {
       case ColorType.GREYSCALE:
       case ColorType.TRUECOLOUR: {
-        if (e % 2 !== 0) throw new RangeError(`tRNS chunk length must be a multiple of 2. Got ${e}`);
-        if (e / 2 > this._png.width * this._png.height)
+        if (length % 2 !== 0) throw new RangeError(`tRNS chunk length must be a multiple of 2. Got ${length}`);
+        if (length / 2 > this._png.width * this._png.height)
           throw new Error(
-            `tRNS chunk contains more alpha values than there are pixels (${e / 2} vs ${this._png.width * this._png.height})`,
+            `tRNS chunk contains more alpha values than there are pixels (${length / 2} vs ${this._png.width * this._png.height})`,
           );
         this._hasTransparency = true;
-        this._transparency = new Uint16Array(e / 2);
-        for (let i = 0; i < e / 2; i++) this._transparency[i] = this.readUint16();
+        this._transparency = new Uint16Array(length / 2);
+        for (let i = 0; i < length / 2; i++) this._transparency[i] = this.readUint16();
         break;
       }
       case ColorType.INDEXED_COLOUR: {
-        if (e > this._palette.length)
+        if (length > this._palette.length)
           throw new Error(
-            `tRNS chunk contains more alpha values than there are palette colors (${e} vs ${this._palette.length})`,
+            `tRNS chunk contains more alpha values than there are palette colors (${length} vs ${this._palette.length})`,
           );
-        let t = 0;
-        for (; t < e; t++) {
-          let r = this.readByte();
-          this._palette[t].push(r);
+        let index = 0;
+        for (; index < length; index++) {
+          let alpha = this.readByte();
+          this._palette[index].push(alpha);
         }
-        for (; t < this._palette.length; t++) this._palette[t].push(255);
+        for (; index < this._palette.length; index++) this._palette[index].push(255);
         break;
       }
       case ColorType.UNKNOWN:
@@ -247,18 +247,19 @@ var PngDecoder = class extends IOBuffer {
         throw new Error(`tRNS chunk is not supported for color type ${this._colorType}`);
     }
   }
-  decodeiCCP(e) {
-    let t = readKeyword(this);
-    let r = this.readUint8();
-    if (r !== CompressionMethod.DEFLATE) throw new Error(`Unsupported iCCP compression method: ${r}`);
-    let a = this.readBytes(e - t.length - 2);
-    this._png.iccEmbeddedProfile = { name: t, profile: pngPakoInflate(a) };
+  decodeiCCP(length) {
+    let name = readKeyword(this);
+    let compressionMethod = this.readUint8();
+    if (compressionMethod !== CompressionMethod.DEFLATE)
+      throw new Error(`Unsupported iCCP compression method: ${compressionMethod}`);
+    let compressedProfile = this.readBytes(length - name.length - 2);
+    this._png.iccEmbeddedProfile = { name, profile: pngPakoInflate(compressedProfile) };
   }
   decodepHYs() {
-    let e = this.readUint32();
-    let t = this.readUint32();
-    let r = this.readByte();
-    this._png.resolution = { x: e, y: t, unit: r };
+    let x = this.readUint32();
+    let y = this.readUint32();
+    let unit = this.readByte();
+    this._png.resolution = { x, y, unit };
   }
   decodeApngImage() {
     this._apng.width = this._png.width;
@@ -270,7 +271,7 @@ var PngDecoder = class extends IOBuffer {
     this._apng.text = this._png.text;
     this._apng.resolution = this._png.resolution;
     for (let i = 0; i < this._numberOfFrames; i++) {
-      let t = {
+      let apngFrame = {
         sequenceNumber: this._frames[i].sequenceNumber,
         delayNumber: this._frames[i].delayNumber,
         delayDenominator: this._frames[i].delayDenominator,
@@ -279,12 +280,12 @@ var PngDecoder = class extends IOBuffer {
             ? new Uint8Array(this._apng.width * this._apng.height * this._apng.channels)
             : new Uint16Array(this._apng.width * this._apng.height * this._apng.channels),
       };
-      let r = this._frames.at(i);
-      if (r) {
-        r.data = decodeInterlaceNull({
-          data: r.data,
-          width: r.width,
-          height: r.height,
+      let sourceFrame = this._frames.at(i);
+      if (sourceFrame) {
+        sourceFrame.data = decodeInterlaceNull({
+          data: sourceFrame.data,
+          width: sourceFrame.width,
+          height: sourceFrame.height,
           channels: this._apng.channels,
           depth: this._apng.depth,
         });
@@ -296,61 +297,64 @@ var PngDecoder = class extends IOBuffer {
         }
         if (
           i === 0 ||
-          (r.xOffset === 0 && r.yOffset === 0 && r.width === this._png.width && r.height === this._png.height)
+          (sourceFrame.xOffset === 0 &&
+            sourceFrame.yOffset === 0 &&
+            sourceFrame.width === this._png.width &&
+            sourceFrame.height === this._png.height)
         )
-          t.data = r.data;
+          apngFrame.data = sourceFrame.data;
         else {
-          let a = this._apng.frames.at(i - 1);
-          this.disposeFrame(r, a, t);
-          this.addFrameDataToCanvas(t, r);
+          let previousFrame = this._apng.frames.at(i - 1);
+          this.disposeFrame(sourceFrame, previousFrame, apngFrame);
+          this.addFrameDataToCanvas(apngFrame, sourceFrame);
         }
-        this._apng.frames.push(t);
+        this._apng.frames.push(apngFrame);
       }
     }
     return this._apng;
   }
-  disposeFrame(e, t, r) {
-    switch (e.disposeOp) {
+  disposeFrame(frame, previousFrame, canvasFrame) {
+    switch (frame.disposeOp) {
       case DisposeOpType.NONE:
         break;
       case DisposeOpType.BACKGROUND:
         for (let i = 0; i < this._png.height; i++)
           for (let j = 0; j < this._png.width; j++) {
-            let o = (i * e.width + j) * this._png.channels;
-            for (let k = 0; k < this._png.channels; k++) r.data[o + k] = 0;
+            let offset = (i * frame.width + j) * this._png.channels;
+            for (let k = 0; k < this._png.channels; k++) canvasFrame.data[offset + k] = 0;
           }
         break;
       case DisposeOpType.PREVIOUS:
-        r.data.set(t.data);
+        canvasFrame.data.set(previousFrame.data);
         break;
       default:
         throw new Error("Unknown disposeOp");
     }
   }
-  addFrameDataToCanvas(e, t) {
-    let r = 1 << this._png.depth;
-    let a = __name((s, o) => {
-      let d = ((s + t.yOffset) * this._png.width + t.xOffset + o) * this._png.channels;
-      let c = (s * t.width + o) * this._png.channels;
+  addFrameDataToCanvas(canvasFrame, frame) {
+    let maxAlpha = 1 << this._png.depth;
+    let a = __name((row, column) => {
+      let d = ((row + frame.yOffset) * this._png.width + frame.xOffset + column) * this._png.channels;
+      let c = (row * frame.width + column) * this._png.channels;
       return { index: d, frameIndex: c };
     }, "calculatePixelIndices");
-    switch (t.blendOp) {
+    switch (frame.blendOp) {
       case BlendOpType.SOURCE:
-        for (let i = 0; i < t.height; i++)
-          for (let j = 0; j < t.width; j++) {
+        for (let i = 0; i < frame.height; i++)
+          for (let j = 0; j < frame.width; j++) {
             let { index: d, frameIndex: c } = a(i, j);
-            for (let k = 0; k < this._png.channels; k++) e.data[d + k] = t.data[c + k];
+            for (let k = 0; k < this._png.channels; k++) canvasFrame.data[d + k] = frame.data[c + k];
           }
         break;
       case BlendOpType.OVER:
-        for (let i = 0; i < t.height; i++)
-          for (let j = 0; j < t.width; j++) {
+        for (let i = 0; i < frame.height; i++)
+          for (let j = 0; j < frame.width; j++) {
             let { index: d, frameIndex: c } = a(i, j);
             for (let k = 0; k < this._png.channels; k++) {
-              let l = t.data[c + this._png.channels - 1] / r;
-              let b = k % (this._png.channels - 1) === 0 ? 1 : t.data[c + k];
-              let _ = Math.floor(l * b + (1 - l) * e.data[d + k]);
-              e.data[d + k] += _;
+              let alpha = frame.data[c + this._png.channels - 1] / maxAlpha;
+              let sourceChannel = k % (this._png.channels - 1) === 0 ? 1 : frame.data[c + k];
+              let blended = Math.floor(alpha * sourceChannel + (1 - alpha) * canvasFrame.data[d + k]);
+              canvasFrame.data[d + k] += blended;
             }
           }
         break;
@@ -360,12 +364,12 @@ var PngDecoder = class extends IOBuffer {
   }
   decodeImage() {
     if (this._inflator.err) throw new Error(`Error while decompressing the data: ${this._inflator.err}`);
-    let e = this._isAnimated ? (this._frames?.at(0)).data : this._inflator.result;
+    let imageData = this._isAnimated ? (this._frames?.at(0)).data : this._inflator.result;
     if (this._filterMethod !== FilterMethod.ADAPTIVE)
       throw new Error(`Filter method ${this._filterMethod} not supported`);
     if (this._interlaceMethod === InterlaceMethod.NO_INTERLACE)
       this._png.data = decodeInterlaceNull({
-        data: e,
+        data: imageData,
         width: this._png.width,
         height: this._png.height,
         channels: this._png.channels,
@@ -373,7 +377,7 @@ var PngDecoder = class extends IOBuffer {
       });
     else if (this._interlaceMethod === InterlaceMethod.ADAM7)
       this._png.data = decodeInterlaceAdam7({
-        data: e,
+        data: imageData,
         width: this._png.width,
         height: this._png.height,
         channels: this._png.channels,
@@ -389,9 +393,9 @@ var PngDecoder = class extends IOBuffer {
   }
   pushDataToFrame() {
     let result = this._inflator.result;
-    let t = this._frames.at(-1);
-    if (t) {
-      t.data = result;
+    let frame = this._frames.at(-1);
+    if (frame) {
+      frame.data = result;
     } else {
       this._frames.push({
         sequenceNumber: 0,

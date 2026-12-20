@@ -3,8 +3,8 @@ var MakeNftMarketplaceOfferMessageComposer = class {
     __name(this, "MakeNftMarketplaceOfferMessageComposer");
   }
   _array;
-  constructor(e, t, r) {
-    this._array = [e | 0, t | 0, r | 0];
+  constructor(itemType, itemRef, price) {
+    this._array = [itemType | 0, itemRef | 0, price | 0];
   }
   getMessageArray() {
     return this._array;

@@ -1,72 +1,76 @@
 var float32BitsView = new DataView(new ArrayBuffer(4));
-function float32Bits(i) {
-  if (!Number.isFinite(i)) throw new TypeError("value must be finite");
-  float32BitsView.setFloat32(0, i, true);
+function float32Bits(value) {
+  if (!Number.isFinite(value)) throw new TypeError("value must be finite");
+  float32BitsView.setFloat32(0, value, true);
   return float32BitsView.getUint32(0, true);
 }
 __name(float32Bits, "float32Bits");
-function air32TransformAndFlattenImp1(i, e) {
+function air32TransformAndFlattenImp1(i, matrix) {
   if (!i || !Array.isArray(i.commands)) throw new TypeError("imp1 must be a parsed IMP1 glyph");
   if (i.pathType !== 0) throw new RangeError("only filled IMP1 paths are currently supported");
-  if (!Array.isArray(e) || e.length < 6 || e.slice(0, 6).some((_) => !Number.isFinite(_)))
+  if (
+    !Array.isArray(matrix) ||
+    matrix.length < 6 ||
+    matrix.slice(0, 6).some((component) => !Number.isFinite(component))
+  )
     throw new TypeError("matrix must contain six finite affine components");
   let fround = Math.fround;
-  let [r, a, s, o, d, c] = e;
-  let f = __name((_, u) => ({ x: fround(_ * r + u * a + s), y: fround(_ * o + u * d + c) }), "transform");
-  let l = [];
-  let b = { x: 0, y: 0 };
-  for (let _ of i.commands) {
-    let u = f(_.x, _.y);
-    if (_.opcode === 0) {
-      l.push({ opcode: 0, type: "move", ...u });
-      b = u;
+  let [xx, xy, tx, yx, yy, ty] = matrix;
+  let transform = __name((x, y) => ({ x: fround(x * xx + y * xy + tx), y: fround(x * yx + y * yy + ty) }), "transform");
+  let flattened = [];
+  let previous = { x: 0, y: 0 };
+  for (let command of i.commands) {
+    let point = transform(command.x, command.y);
+    if (command.opcode === 0) {
+      flattened.push({ opcode: 0, type: "move", ...point });
+      previous = point;
       continue;
     }
-    if (_.opcode === 1) {
-      l.push({ opcode: 1, type: "line", ...u });
-      b = u;
+    if (command.opcode === 1) {
+      flattened.push({ opcode: 1, type: "line", ...point });
+      previous = point;
       continue;
     }
-    if (_.opcode !== 2) throw new RangeError(`unsupported IMP1 opcode ${_.opcode}`);
-    let p = f(_.controlX, _.controlY);
-    let m = fround(p.x - (u.x + b.x) * 0.5);
-    let v = fround(p.y - (u.y + b.y) * 0.5);
-    let w = fround(Math.sqrt(m * m + v * v));
-    let I = Math.trunc(Math.sqrt(w * 5)) + 1;
-    let C = fround(1 / I);
-    let W = C;
-    for (let i = 1; i < I; ++i) {
-      let k = fround(1 - W);
-      let S = fround(k * k);
-      let V = fround((W + W) * k);
-      let z = fround(W * W);
-      l.push({
+    if (command.opcode !== 2) throw new RangeError(`unsupported IMP1 opcode ${command.opcode}`);
+    let control = transform(command.controlX, command.controlY);
+    let deviationX = fround(control.x - (point.x + previous.x) * 0.5);
+    let deviationY = fround(control.y - (point.y + previous.y) * 0.5);
+    let deviation = fround(Math.sqrt(deviationX * deviationX + deviationY * deviationY));
+    let segmentCount = Math.trunc(Math.sqrt(deviation * 5)) + 1;
+    let step = fround(1 / segmentCount);
+    let t = step;
+    for (let i = 1; i < segmentCount; ++i) {
+      let inverseT = fround(1 - t);
+      let inverseSquared = fround(inverseT * inverseT);
+      let cross = fround((t + t) * inverseT);
+      let tSquared = fround(t * t);
+      flattened.push({
         opcode: 1,
         type: "line",
-        x: fround(b.x * S + p.x * V + u.x * z),
-        y: fround(b.y * S + p.y * V + u.y * z),
+        x: fround(previous.x * inverseSquared + control.x * cross + point.x * tSquared),
+        y: fround(previous.y * inverseSquared + control.y * cross + point.y * tSquared),
       });
-      W = fround(W + C);
+      t = fround(t + step);
     }
-    l.push({ opcode: 1, type: "line", ...u });
-    b = u;
+    flattened.push({ opcode: 1, type: "line", ...point });
+    previous = point;
   }
-  return { pathType: i.pathType, strokeWidth: 0, commandCount: l.length, commands: l };
+  return { pathType: i.pathType, strokeWidth: 0, commandCount: flattened.length, commands: flattened };
 }
 __name(air32TransformAndFlattenImp1, "air32TransformAndFlattenImp1");
-function air32FlattenedPathToLines(i) {
-  if (!i || !Array.isArray(i.commands)) throw new TypeError("path must contain flattened commands");
-  let e = [];
-  let t = null;
-  for (let r of i.commands) {
-    let a = { x: r.x, y: r.y };
-    if (r.opcode === 0) t = a;
-    else if (r.opcode === 1) {
-      if (t === null) throw new Error("line command precedes a move");
-      e.push({ from: t, to: a });
-      t = a;
-    } else throw new RangeError(`flattened path retained opcode ${r.opcode}`);
+function air32FlattenedPathToLines(path) {
+  if (!path || !Array.isArray(path.commands)) throw new TypeError("path must contain flattened commands");
+  let lines = [];
+  let current = null;
+  for (let command of path.commands) {
+    let point = { x: command.x, y: command.y };
+    if (command.opcode === 0) current = point;
+    else if (command.opcode === 1) {
+      if (current === null) throw new Error("line command precedes a move");
+      lines.push({ from: current, to: point });
+      current = point;
+    } else throw new RangeError(`flattened path retained opcode ${command.opcode}`);
   }
-  return e;
+  return lines;
 }
 __name(air32FlattenedPathToLines, "air32FlattenedPathToLines");

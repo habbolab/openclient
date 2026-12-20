@@ -1,6 +1,6 @@
 var RoomSessionPresentEvent = class extends RoomSessionEvent {
   constructor(
-    t,
+    type,
     roomSession,
     classId,
     itemType,
@@ -9,10 +9,10 @@ var RoomSessionPresentEvent = class extends RoomSessionEvent {
     placedItemType,
     placedInRoom,
     petFigureString,
-    b = false,
-    _ = false,
+    openLandingPage = false,
+    bubbles = false,
   ) {
-    super(t, roomSession, b, _);
+    super(type, roomSession, openLandingPage, bubbles);
     this._classId = classId;
     this._itemType = itemType;
     this._productCode = productCode;

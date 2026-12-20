@@ -27,185 +27,227 @@ var initShapePath = __esm(() => {
       this._graphicsPath2D = graphicsPath2D;
       this.signed = graphicsPath2D.checkForHoles;
     }
-    moveTo(e, t) {
-      this.startPoly(e, t);
+    moveTo(x, y) {
+      this.startPoly(x, y);
       return this;
     }
-    lineTo(e, t) {
+    lineTo(x, y) {
       this._ensurePoly();
       let points = this._currentPoly.points;
-      let a = points[points.length - 2];
-      let s = points[points.length - 1];
-      if (a !== e || s !== t) {
-        points.push(e, t);
+      let lastX = points[points.length - 2];
+      let lastY = points[points.length - 1];
+      if (lastX !== x || lastY !== y) {
+        points.push(x, y);
       }
       return this;
     }
-    arc(e, t, r, a, s, o) {
+    arc(x, y, radius, startAngle, endAngle, counterclockwise) {
       this._ensurePoly(false);
       let points = this._currentPoly.points;
-      buildArc(points, e, t, r, a, s, o);
+      buildArc(points, x, y, radius, startAngle, endAngle, counterclockwise);
       return this;
     }
-    arcTo(e, t, r, a, s) {
+    arcTo(x1, y1, x2, y2, radius) {
       this._ensurePoly();
       let points = this._currentPoly.points;
-      buildArcTo(points, e, t, r, a, s);
+      buildArcTo(points, x1, y1, x2, y2, radius);
       return this;
     }
-    arcToSvg(e, t, r, a, s, o, d) {
+    arcToSvg(rx, ry, xAxisRotation, largeArcFlag, sweepFlag, x, y) {
       let points = this._currentPoly.points;
-      buildArcToSvg(points, this._currentPoly.lastX, this._currentPoly.lastY, o, d, e, t, r, a, s);
+      buildArcToSvg(
+        points,
+        this._currentPoly.lastX,
+        this._currentPoly.lastY,
+        x,
+        y,
+        rx,
+        ry,
+        xAxisRotation,
+        largeArcFlag,
+        sweepFlag,
+      );
       return this;
     }
-    bezierCurveTo(e, t, r, a, s, o, d) {
+    bezierCurveTo(cp1x, cp1y, cp2x, cp2y, x, y, smoothness) {
       this._ensurePoly();
       let currentPoly = this._currentPoly;
-      buildAdaptiveBezier(this._currentPoly.points, currentPoly.lastX, currentPoly.lastY, e, t, r, a, s, o, d);
+      buildAdaptiveBezier(
+        this._currentPoly.points,
+        currentPoly.lastX,
+        currentPoly.lastY,
+        cp1x,
+        cp1y,
+        cp2x,
+        cp2y,
+        x,
+        y,
+        smoothness,
+      );
       return this;
     }
-    quadraticCurveTo(e, t, r, a, s) {
+    quadraticCurveTo(cpx, cpy, x, y, smoothing) {
       this._ensurePoly();
       let currentPoly = this._currentPoly;
-      buildAdaptiveQuadratic(this._currentPoly.points, currentPoly.lastX, currentPoly.lastY, e, t, r, a, s);
+      buildAdaptiveQuadratic(this._currentPoly.points, currentPoly.lastX, currentPoly.lastY, cpx, cpy, x, y, smoothing);
       return this;
     }
     closePath() {
       this.endPoly(true);
       return this;
     }
-    addPath(e, t) {
+    addPath(path, transform) {
       this.endPoly();
-      if (t && !t.isIdentity()) {
-        e = e.clone(true);
-        e.transform(t);
+      if (transform && !transform.isIdentity()) {
+        path = path.clone(true);
+        path.transform(transform);
       }
       let shapePrimitives = this.shapePrimitives;
       let length = shapePrimitives.length;
-      for (let i = 0; i < e.instructions.length; i++) {
-        let o = e.instructions[i];
+      for (let i = 0; i < path.instructions.length; i++) {
+        let o = path.instructions[i];
         this[o.action](...o.data);
       }
-      if (e.checkForHoles && shapePrimitives.length - length > 1) {
-        let s = null;
+      if (path.checkForHoles && shapePrimitives.length - length > 1) {
+        let previousPolygon = null;
         for (let o = length; o < shapePrimitives.length; o++) {
-          let d = shapePrimitives[o];
-          if (d.shape.type === "polygon") {
-            let shape = d.shape;
-            let shape2 = s?.shape;
+          let primitive = shapePrimitives[o];
+          if (primitive.shape.type === "polygon") {
+            let shape = primitive.shape;
+            let shape2 = previousPolygon?.shape;
             if (shape2 && shape2.containsPolygon(shape)) {
-              if (!s.holes) {
-                s.holes = [];
+              if (!previousPolygon.holes) {
+                previousPolygon.holes = [];
               }
-              s.holes.push(d);
+              previousPolygon.holes.push(primitive);
               shapePrimitives.copyWithin(o, o + 1);
               shapePrimitives.length--;
               o--;
             } else {
-              s = d;
+              previousPolygon = primitive;
             }
           }
         }
       }
       return this;
     }
-    finish(e = false) {
-      this.endPoly(e);
+    finish(closePath = false) {
+      this.endPoly(closePath);
     }
-    rect(e, t, r, a, s) {
-      this.drawShape(new Rectangle(e, t, r, a), s);
+    rect(x, y, width, height, transform) {
+      this.drawShape(new Rectangle(x, y, width, height), transform);
       return this;
     }
-    circle(e, t, r, a) {
-      this.drawShape(new Circle(e, t, r), a);
+    circle(x, y, radius, transform) {
+      this.drawShape(new Circle(x, y, radius), transform);
       return this;
     }
-    poly(e, t, r) {
-      let polygon = new Polygon(e);
-      polygon.closePath = t;
-      this.drawShape(polygon, r);
+    poly(points, closePath, transform) {
+      let polygon = new Polygon(points);
+      polygon.closePath = closePath;
+      this.drawShape(polygon, transform);
       return this;
     }
-    regularPoly(e, t, r, a, s = 0, o) {
-      a = Math.max(a | 0, 3);
-      let d = (-1 * Math.PI) / 2 + s;
-      let c = (Math.PI * 2) / a;
-      let f = [];
-      for (let i = 0; i < a; i++) {
-        let b = d - i * c;
-        f.push(e + r * Math.cos(b), t + r * Math.sin(b));
+    regularPoly(x, y, radius, sides, rotation = 0, transform) {
+      sides = Math.max(sides | 0, 3);
+      let startAngle = (-1 * Math.PI) / 2 + rotation;
+      let angleStep = (Math.PI * 2) / sides;
+      let points = [];
+      for (let i = 0; i < sides; i++) {
+        let angle = startAngle - i * angleStep;
+        points.push(x + radius * Math.cos(angle), y + radius * Math.sin(angle));
       }
-      this.poly(f, true, o);
+      this.poly(points, true, transform);
       return this;
     }
-    roundPoly(e, t, r, a, s, o = 0, d) {
-      a = Math.max(a | 0, 3);
-      if (s <= 0) return this.regularPoly(e, t, r, a, o);
-      let c = r * Math.sin(Math.PI / a) - 0.001;
-      s = Math.min(s, c);
-      let f = (-1 * Math.PI) / 2 + o;
-      let l = (Math.PI * 2) / a;
-      let b = ((a - 2) * Math.PI) / a / 2;
-      for (let i = 0; i < a; i++) {
-        let u = i * l + f;
-        let p = e + r * Math.cos(u);
-        let m = t + r * Math.sin(u);
-        let v = u + Math.PI + b;
-        let w = u - Math.PI - b;
-        let I = p + s * Math.cos(v);
-        let C = m + s * Math.sin(v);
-        let W = p + s * Math.cos(w);
-        let T = m + s * Math.sin(w);
+    roundPoly(x, y, radius, sides, corner, rotation = 0, smoothness) {
+      sides = Math.max(sides | 0, 3);
+      if (corner <= 0) return this.regularPoly(x, y, radius, sides, rotation);
+      let maxCorner = radius * Math.sin(Math.PI / sides) - 0.001;
+      corner = Math.min(corner, maxCorner);
+      let startAngle = (-1 * Math.PI) / 2 + rotation;
+      let angleStep = (Math.PI * 2) / sides;
+      let halfInteriorAngle = ((sides - 2) * Math.PI) / sides / 2;
+      for (let i = 0; i < sides; i++) {
+        let angle = i * angleStep + startAngle;
+        let vertexX = x + radius * Math.cos(angle);
+        let vertexY = y + radius * Math.sin(angle);
+        let angleA = angle + Math.PI + halfInteriorAngle;
+        let angleB = angle - Math.PI - halfInteriorAngle;
+        let cornerStartX = vertexX + corner * Math.cos(angleA);
+        let cornerStartY = vertexY + corner * Math.sin(angleA);
+        let cornerEndX = vertexX + corner * Math.cos(angleB);
+        let cornerEndY = vertexY + corner * Math.sin(angleB);
         if (i === 0) {
-          this.moveTo(I, C);
+          this.moveTo(cornerStartX, cornerStartY);
         } else {
-          this.lineTo(I, C);
+          this.lineTo(cornerStartX, cornerStartY);
         }
-        this.quadraticCurveTo(p, m, W, T, d);
+        this.quadraticCurveTo(vertexX, vertexY, cornerEndX, cornerEndY, smoothness);
       }
       return this.closePath();
     }
-    roundShape(e, t, r = false, a) {
-      return e.length < 3
+    roundShape(points, radius, useQuadratic = false, smoothness) {
+      return points.length < 3
         ? this
-        : (r ? roundedShapeQuadraticCurve(this, e, t, a) : roundedShapeArc(this, e, t), this.closePath());
+        : (useQuadratic
+            ? roundedShapeQuadraticCurve(this, points, radius, smoothness)
+            : roundedShapeArc(this, points, radius),
+          this.closePath());
     }
-    filletRect(e, t, r, a, s) {
-      if (s === 0) return this.rect(e, t, r, a);
-      let o = Math.min(r, a) / 2;
-      let d = Math.min(o, Math.max(-o, s));
-      let c = e + r;
-      let f = t + a;
-      let l = d < 0 ? -d : 0;
-      let b = Math.abs(d);
-      return this.moveTo(e, t + b)
-        .arcTo(e + l, t + l, e + b, t, b)
-        .lineTo(c - b, t)
-        .arcTo(c - l, t + l, c, t + b, b)
-        .lineTo(c, f - b)
-        .arcTo(c - l, f - l, e + r - b, f, b)
-        .lineTo(e + b, f)
-        .arcTo(e + l, f - l, e, f - b, b)
+    filletRect(x, y, width, height, fillet) {
+      if (fillet === 0) return this.rect(x, y, width, height);
+      let maxRadius = Math.min(width, height) / 2;
+      let radius = Math.min(maxRadius, Math.max(-maxRadius, fillet));
+      let right = x + width;
+      let bottom = y + height;
+      let curveInset = radius < 0 ? -radius : 0;
+      let cornerRadius = Math.abs(radius);
+      return this.moveTo(x, y + cornerRadius)
+        .arcTo(x + curveInset, y + curveInset, x + cornerRadius, y, cornerRadius)
+        .lineTo(right - cornerRadius, y)
+        .arcTo(right - curveInset, y + curveInset, right, y + cornerRadius, cornerRadius)
+        .lineTo(right, bottom - cornerRadius)
+        .arcTo(right - curveInset, bottom - curveInset, x + width - cornerRadius, bottom, cornerRadius)
+        .lineTo(x + cornerRadius, bottom)
+        .arcTo(x + curveInset, bottom - curveInset, x, bottom - cornerRadius, cornerRadius)
         .closePath();
     }
-    chamferRect(e, t, r, a, s, o) {
-      if (s <= 0) return this.rect(e, t, r, a);
-      let d = Math.min(s, Math.min(r, a) / 2);
-      let c = e + r;
-      let f = t + a;
-      let l = [e + d, t, c - d, t, c, t + d, c, f - d, c - d, f, e + d, f, e, f - d, e, t + d];
-      for (let i = l.length - 1; i >= 2; i -= 2)
-        if (l[i] === l[i - 2] && l[i - 1] === l[i - 3]) {
-          l.splice(i - 1, 2);
+    chamferRect(x, y, width, height, chamfer, transform) {
+      if (chamfer <= 0) return this.rect(x, y, width, height);
+      let chamferSize = Math.min(chamfer, Math.min(width, height) / 2);
+      let right = x + width;
+      let bottom = y + height;
+      let points = [
+        x + chamferSize,
+        y,
+        right - chamferSize,
+        y,
+        right,
+        y + chamferSize,
+        right,
+        bottom - chamferSize,
+        right - chamferSize,
+        bottom,
+        x + chamferSize,
+        bottom,
+        x,
+        bottom - chamferSize,
+        x,
+        y + chamferSize,
+      ];
+      for (let i = points.length - 1; i >= 2; i -= 2)
+        if (points[i] === points[i - 2] && points[i - 1] === points[i - 3]) {
+          points.splice(i - 1, 2);
         }
-      return this.poly(l, true, o);
+      return this.poly(points, true, transform);
     }
-    ellipse(e, t, r, a, s) {
-      this.drawShape(new Ellipse(e, t, r, a), s);
+    ellipse(x, y, radiusX, radiusY, transform) {
+      this.drawShape(new Ellipse(x, y, radiusX, radiusY), transform);
       return this;
     }
-    roundRect(e, t, r, a, s, o) {
-      this.drawShape(new RoundedRectangle(e, t, r, a, s), o);
+    roundRect(x, y, width, height, radius, transform) {
+      this.drawShape(new RoundedRectangle(x, y, width, height, radius), transform);
       return this;
     }
     drawShape(shape, transform) {
@@ -213,14 +255,14 @@ var initShapePath = __esm(() => {
       this.shapePrimitives.push({ shape, transform });
       return this;
     }
-    startPoly(e, t) {
-      let r = this._currentPoly;
-      if (r) {
+    startPoly(x, y) {
+      let polygon = this._currentPoly;
+      if (polygon) {
         this.endPoly();
       }
-      r = new Polygon();
-      r.points.push(e, t);
-      this._currentPoly = r;
+      polygon = new Polygon();
+      polygon.points.push(x, y);
+      this._currentPoly = polygon;
       return this;
     }
     endPoly(e = false) {
@@ -232,19 +274,19 @@ var initShapePath = __esm(() => {
       this._currentPoly = null;
       return this;
     }
-    _ensurePoly(e = true) {
-      if (!this._currentPoly && ((this._currentPoly = new Polygon()), e)) {
-        let t = this.shapePrimitives[this.shapePrimitives.length - 1];
-        if (t) {
-          let r = t.shape.x;
-          let a = t.shape.y;
-          if (t.transform && !t.transform.isIdentity()) {
-            let transform = t.transform;
-            let o = r;
-            r = transform.a * r + transform.c * a + transform.tx;
-            a = transform.b * o + transform.d * a + transform.ty;
+    _ensurePoly(addStartPoint = true) {
+      if (!this._currentPoly && ((this._currentPoly = new Polygon()), addStartPoint)) {
+        let lastPrimitive = this.shapePrimitives[this.shapePrimitives.length - 1];
+        if (lastPrimitive) {
+          let x = lastPrimitive.shape.x;
+          let y = lastPrimitive.shape.y;
+          if (lastPrimitive.transform && !lastPrimitive.transform.isIdentity()) {
+            let transform = lastPrimitive.transform;
+            let previousX = x;
+            x = transform.a * x + transform.c * y + transform.tx;
+            y = transform.b * previousX + transform.d * y + transform.ty;
           }
-          this._currentPoly.points.push(r, a);
+          this._currentPoly.points.push(x, y);
         } else this._currentPoly.points.push(0, 0);
       }
     }
@@ -253,8 +295,8 @@ var initShapePath = __esm(() => {
       this.shapePrimitives.length = 0;
       this._currentPoly = null;
       for (let i = 0; i < graphicsPath2D.instructions.length; i++) {
-        let r = graphicsPath2D.instructions[i];
-        this[r.action](...r.data);
+        let instruction = graphicsPath2D.instructions[i];
+        this[instruction.action](...instruction.data);
       }
       this.finish();
     }
@@ -263,10 +305,10 @@ var initShapePath = __esm(() => {
       bounds.clear();
       let shapePrimitives = this.shapePrimitives;
       for (let i = 0; i < shapePrimitives.length; i++) {
-        let a = shapePrimitives[i];
-        let bounds2 = a.shape.getBounds(__j_r);
-        if (a.transform) {
-          bounds.addRect(bounds2, a.transform);
+        let primitive = shapePrimitives[i];
+        let bounds2 = primitive.shape.getBounds(__j_r);
+        if (primitive.transform) {
+          bounds.addRect(bounds2, primitive.transform);
         } else {
           bounds.addRect(bounds2);
         }

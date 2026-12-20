@@ -3,9 +3,9 @@ var WiredGenerateWebApiKeyMessageComposer = class {
     __name(this, "WiredGenerateWebApiKeyMessageComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(wiredId, isReadKey) {
+    this._data.push(wiredId);
+    this._data.push(isReadKey);
   }
   get disposed() {
     return false;

@@ -16,21 +16,21 @@ var WiredLogPage = class {
     this._elements = [];
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) this._elements.push(new WiredLogEntry(wrapper));
-    let r = -1;
-    let a = -1;
-    let s = null;
+    let logLevelFilter = -1;
+    let logSourceFilter = -1;
+    let query = null;
     if (wrapper.readBoolean()) {
-      r = wrapper.readByte();
+      logLevelFilter = wrapper.readByte();
     }
     if (wrapper.readBoolean()) {
-      a = wrapper.readByte();
+      logSourceFilter = wrapper.readByte();
     }
     if (wrapper.readBoolean()) {
-      s = wrapper.readString();
+      query = wrapper.readString();
     }
-    this._logLevelFilter = r;
-    this._logSourceFilter = a;
-    this._query = s;
+    this._logLevelFilter = logLevelFilter;
+    this._logSourceFilter = logSourceFilter;
+    this._query = query;
   }
   get totalEntries() {
     return this._totalEntries;

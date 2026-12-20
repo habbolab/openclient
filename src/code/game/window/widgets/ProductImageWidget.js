@@ -41,17 +41,17 @@ var ProductImageWidget = class ProductImageWidget {
     if (this._disposed) return [];
     let propertyDefaults =
       this._windowManager?.getThemeManager().getPropertyDefaults(this._widgetWindow?.style ?? 0) ?? null;
-    let t = [];
-    let r = propertyDefaults?.get(ProductImageWidget.PIVOT_POINT_KEY) ?? null;
-    if (r != null) {
-      t.push(r.withValue(PivotPoint.PIVOT_NAMES[this._pivot]));
+    let properties = [];
+    let pivotProperty = propertyDefaults?.get(ProductImageWidget.PIVOT_POINT_KEY) ?? null;
+    if (pivotProperty != null) {
+      properties.push(pivotProperty.withValue(PivotPoint.PIVOT_NAMES[this._pivot]));
     }
-    return t;
+    return properties;
   }
-  set properties(e) {
-    for (let t of e)
-      if (t.key === ProductImageWidget.PIVOT_POINT_KEY) {
-        this.pivot = PivotPoint.pivotFromName(String(t.value));
+  set properties(properties) {
+    for (let property of properties)
+      if (property.key === ProductImageWidget.PIVOT_POINT_KEY) {
+        this.pivot = PivotPoint.pivotFromName(String(property.value));
       }
   }
   get iterator() {
@@ -95,9 +95,9 @@ var ProductImageWidget = class ProductImageWidget {
       this.petImageWidget.widget?.refresh();
     }
   }
-  set unknownImageUri(e) {
+  set unknownImageUri(unknownImageUri) {
     if (this.unknownImageWindow != null) {
-      this.unknownImageWindow.assetUri = e;
+      this.unknownImageWindow.assetUri = unknownImageUri;
     }
   }
   previewImage(productDisplayInfo) {
@@ -233,12 +233,12 @@ var ProductImageWidget = class ProductImageWidget {
       this.unknownImageWindow.visible = true;
     }
   }
-  imageReady(e, bitmapData) {
-    if (this._imageRequestId === e && this.productPreviewBitmap != null) {
+  imageReady(requestId, bitmapData) {
+    if (this._imageRequestId === requestId && this.productPreviewBitmap != null) {
       this.setPreviewImage(bitmapData);
     }
   }
-  imageFailed(e) {}
+  imageFailed(requestId) {}
   dispose() {
     if (!this._disposed) {
       this._disposed = true;
@@ -274,36 +274,36 @@ var ProductImageWidget = class ProductImageWidget {
     this._lastProductTypeId = productDisplayInfo.productTypeId;
     this._lastItemTypeId = productDisplayInfo.itemTypeId;
     if (productDisplayInfo.productTypeId === ProductCategoryEnum.CHAT_STYLE) {
-      let t = "";
+      let chatStyleName = "";
       if (this._sameProductCount === 7) {
-        t = "Evil Frank";
+        chatStyleName = "Evil Frank";
       }
       if (this._sameProductCount === 10) {
-        t = "Bonne Blonde";
+        chatStyleName = "Bonne Blonde";
       }
       if (this._sameProductCount === 15) {
-        t = "Furni fairy";
+        chatStyleName = "Furni fairy";
       }
       if (this._sameProductCount === 22) {
-        t = "Wacky Wired";
+        chatStyleName = "Wacky Wired";
       }
       if (this._sameProductCount === 35) {
-        t = "Quacky duck";
+        chatStyleName = "Quacky duck";
       }
       if (this._sameProductCount === 70) {
-        t = "Pixel poo";
+        chatStyleName = "Pixel poo";
       }
       if (this._sameProductCount === 100) {
-        t = "Bobba filtered";
+        chatStyleName = "Bobba filtered";
       }
-      if (t.length > 0) {
+      if (chatStyleName.length > 0) {
         let imageResult = new ImageResult();
         imageResult.data =
           this._windowManager != null
             ? ProductPreviewUtils.createChatItemPreview(
                 this._windowManager,
                 parseInt(productDisplayInfo.itemTypeId, 10),
-                t,
+                chatStyleName,
               )
             : null;
         return imageResult.data == null ? false : ((this.imageResult = imageResult), true);
@@ -324,38 +324,38 @@ var ProductImageWidget = class ProductImageWidget {
       widgetWindowController.y = this._widgetRoot.height / 2 - widgetWindowController.height / 2;
     }
   }
-  set avatarResult(e) {
+  set avatarResult(figure) {
     this.clearPreviewer();
     if (this.avatarImageWidget != null) {
       this.avatarImageWidget.visible = true;
       let widget = this.avatarImageWidget.widget;
       if (widget != null) {
-        widget.figure = e;
+        widget.figure = figure;
       }
       this.centerWindow(this.avatarImageWidget);
     }
   }
-  set badgeResult(e) {
+  set badgeResult(badgeId) {
     this.clearPreviewer();
     if (this.badgeImageWidget != null) {
       this.badgeImageWidget.visible = true;
       let widget = this.badgeImageWidget.widget;
       if (widget != null) {
-        widget.badgeId = e;
+        widget.badgeId = badgeId;
       }
     }
   }
-  set petResult(e) {
+  set petResult(petFigure) {
     this.clearPreviewer();
     if (this.petImageWidget != null) {
       this.petImageWidget.visible = true;
       let widget = this.petImageWidget.widget;
       if (widget != null) {
-        widget.figure = e;
+        widget.figure = petFigure;
       }
     }
   }
-  setEffectResult(e, t) {
+  setEffectResult(figure, effectId) {
     this.clearPreviewer();
     this.centerWindow(this.effectImageWidget);
     if (this.effectImageWidget != null) {
@@ -363,7 +363,7 @@ var ProductImageWidget = class ProductImageWidget {
     }
     if (this._effectPreviewer != null) {
       this._effectPreviewer.visible = true;
-      this._effectPreviewer.update(e, t);
+      this._effectPreviewer.update(figure, effectId);
     }
   }
   setPreviewImage(bitmapData) {

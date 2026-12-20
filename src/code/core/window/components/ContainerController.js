@@ -11,15 +11,41 @@ var ContainerController = class extends WindowController {
   get iterator() {
     return new ContainerIterator(this);
   }
-  constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
-    super.constructWindow(e, t, r, a, s, o, d, c ?? void 0, f ?? void 0, l ?? void 0, b, _);
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure = null,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
+    super.constructWindow(
+      name,
+      type,
+      style,
+      param,
+      context,
+      rectangle,
+      parent,
+      procedure ?? void 0,
+      properties ?? void 0,
+      tags ?? void 0,
+      id,
+      dynamicStyle,
+    );
     this._containerSelf._pixelHitTestEnabled =
       this._containerSelf._background ||
       this._interactiveSelf.testParamFlag(WindowParam.WINDOW_PARAM_INPUT_EVENT_PROCESSOR) ||
       !this._interactiveSelf.testParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT);
   }
-  getGraphicContext(e) {
-    if (e && !this._containerSelf._graphics) {
+  getGraphicContext(create) {
+    if (create && !this._containerSelf._graphics) {
       this._containerSelf._graphics = new GraphicContext(
         `GC {${this._containerSelf._name}}`,
         this._interactiveSelf.testParamFlag(WindowParam.WINDOW_PARAM_USE_PARENT_GRAPHIC_CONTEXT)

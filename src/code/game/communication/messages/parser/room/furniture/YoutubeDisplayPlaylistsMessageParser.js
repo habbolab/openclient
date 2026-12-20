@@ -23,10 +23,10 @@ var YoutubeDisplayPlaylistsMessageParser = class {
     let count = wrapper.readInteger();
     this._playlists = [];
     for (let i = 0; i < count; i++) {
-      let a = wrapper.readString();
-      let s = wrapper.readString();
-      let o = wrapper.readString();
-      this._playlists.push(new YoutubeDisplayPlaylist(a, s, o));
+      let playlistId = wrapper.readString();
+      let title = wrapper.readString();
+      let description = wrapper.readString();
+      this._playlists.push(new YoutubeDisplayPlaylist(playlistId, title, description));
     }
     this._selectedPlaylistId = wrapper.readString();
     return true;

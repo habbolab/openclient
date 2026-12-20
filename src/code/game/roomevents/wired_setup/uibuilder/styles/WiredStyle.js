@@ -137,8 +137,8 @@ var WiredStyle = class {
   createSplitterVerticalView() {
     return this.recreateElement("ruler_view_vertical");
   }
-  createTextView(e = true) {
-    return this.recreateElement(e ? "text_bold_view" : "text_view");
+  createTextView(bold = true) {
+    return this.recreateElement(bold ? "text_bold_view" : "text_view");
   }
   createHtmlView() {
     return this.recreateElement("text_html");
@@ -170,8 +170,8 @@ var WiredStyle = class {
   createAssetButton() {
     return this.recreateElement("asset_button");
   }
-  createIconButton(e) {
-    return this.recreateElement(`iconbutton_${e}`);
+  createIconButton(iconName) {
+    return this.recreateElement(`iconbutton_${iconName}`);
   }
   createMiniButton() {
     return this.recreateElement("mini_button_view");
@@ -213,9 +213,9 @@ var WiredStyle = class {
   createMessageEditorPreview() {
     throw new Error(`Message editor is not supported for wired style ${this.name}`);
   }
-  recreateElement(e) {
-    let r = this.styleTemplate.findChildByName(e).clone();
-    r.visible = true;
-    return r;
+  recreateElement(name) {
+    let element = this.styleTemplate.findChildByName(name).clone();
+    element.visible = true;
+    return element;
   }
 };

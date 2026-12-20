@@ -6,58 +6,67 @@ var SHA1 = class SHA1 extends SHABase {
   getHashSize() {
     return SHA1.HASH_SIZE;
   }
-  core(e, t) {
-    e[t >> 5] = (e[t >> 5] ?? 0) | (128 << (24 - (t % 32)));
-    e[(((t + 64) >> 9) << 4) + 15] = t >>> 0;
-    let r = new Array(80).fill(0);
-    let a = 1732584193;
-    let s = 4023233417;
-    let o = 2562383102;
-    let d = 271733878;
-    let c = 3285377520;
-    for (let i = 0; i < e.length; i += 16) {
-      let l = a;
-      let b = s;
-      let _ = o;
-      let u = d;
-      let p = c;
+  core(words, bitLength) {
+    words[bitLength >> 5] = (words[bitLength >> 5] ?? 0) | (128 << (24 - (bitLength % 32)));
+    words[(((bitLength + 64) >> 9) << 4) + 15] = bitLength >>> 0;
+    let schedule = new Array(80).fill(0);
+    let stateA = 1732584193;
+    let stateB = 4023233417;
+    let stateC = 2562383102;
+    let stateD = 271733878;
+    let stateE = 3285377520;
+    for (let i = 0; i < words.length; i += 16) {
+      let savedA = stateA;
+      let savedB = stateB;
+      let savedC = stateC;
+      let savedD = stateD;
+      let savedE = stateE;
       for (let j = 0; j < 80; j++) {
         if (j < 16) {
-          r[j] = e[i + j] ?? 0;
+          schedule[j] = words[i + j] ?? 0;
         } else {
-          r[j] = this.rol((r[j - 3] ?? 0) ^ (r[j - 8] ?? 0) ^ (r[j - 14] ?? 0) ^ (r[j - 16] ?? 0), 1);
+          schedule[j] = this.rol(
+            (schedule[j - 3] ?? 0) ^ (schedule[j - 8] ?? 0) ^ (schedule[j - 14] ?? 0) ^ (schedule[j - 16] ?? 0),
+            1,
+          );
         }
-        let v = (this.rol(a, 5) + this.roundFunctionFt(j, s, o, d) + c + (r[j] ?? 0) + this.kt(j)) >>> 0;
-        c = d;
-        d = o;
-        o = this.rol(s, 30);
-        s = a;
-        a = v;
+        let temp =
+          (this.rol(stateA, 5) +
+            this.roundFunctionFt(j, stateB, stateC, stateD) +
+            stateE +
+            (schedule[j] ?? 0) +
+            this.kt(j)) >>>
+          0;
+        stateE = stateD;
+        stateD = stateC;
+        stateC = this.rol(stateB, 30);
+        stateB = stateA;
+        stateA = temp;
       }
-      a = (a + l) >>> 0;
-      s = (s + b) >>> 0;
-      o = (o + _) >>> 0;
-      d = (d + u) >>> 0;
-      c = (c + p) >>> 0;
+      stateA = (stateA + savedA) >>> 0;
+      stateB = (stateB + savedB) >>> 0;
+      stateC = (stateC + savedC) >>> 0;
+      stateD = (stateD + savedD) >>> 0;
+      stateE = (stateE + savedE) >>> 0;
     }
-    return [a, s, o, d, c];
+    return [stateA, stateB, stateC, stateD, stateE];
   }
   toString() {
     return "sha1";
   }
-  rol(e, t) {
-    return ((e << t) | (e >>> (32 - t))) >>> 0;
+  rol(value, shift) {
+    return ((value << shift) | (value >>> (32 - shift))) >>> 0;
   }
-  roundFunctionFt(e, t, r, a) {
-    return e < 20
-      ? ((t & r) | (~t & a)) >>> 0
-      : e < 40
-        ? (t ^ r ^ a) >>> 0
-        : e < 60
-          ? ((t & r) | (t & a) | (r & a)) >>> 0
-          : (t ^ r ^ a) >>> 0;
+  roundFunctionFt(round, stateB, stateC, stateD) {
+    return round < 20
+      ? ((stateB & stateC) | (~stateB & stateD)) >>> 0
+      : round < 40
+        ? (stateB ^ stateC ^ stateD) >>> 0
+        : round < 60
+          ? ((stateB & stateC) | (stateB & stateD) | (stateC & stateD)) >>> 0
+          : (stateB ^ stateC ^ stateD) >>> 0;
   }
-  kt(e) {
-    return e < 20 ? 1518500249 : e < 40 ? 1859775393 : e < 60 ? 2400959708 : 3395469782;
+  kt(round) {
+    return round < 20 ? 1518500249 : round < 40 ? 1859775393 : round < 60 ? 2400959708 : 3395469782;
   }
 };

@@ -13,20 +13,20 @@ var RoomObjectUserTypes = class RoomObjectUserTypes {
     [RoomObjectUserTypes.BOT, 3],
     [RoomObjectUserTypes.RENTABLE_BOT, 4],
   ]);
-  static getTypeId(e) {
-    return this.TYPE_IDS_BY_NAME.get(e) ?? 0;
+  static getTypeId(name) {
+    return this.TYPE_IDS_BY_NAME.get(name) ?? 0;
   }
-  static getName(e) {
-    for (let [t, r] of this.TYPE_IDS_BY_NAME.entries()) if (r === e) return t;
+  static getName(typeId) {
+    for (let [name, id] of this.TYPE_IDS_BY_NAME.entries()) if (id === typeId) return name;
     return null;
   }
-  static getVisualizationType(e) {
-    switch (e) {
+  static getVisualizationType(type) {
+    switch (type) {
       case RoomObjectUserTypes.BOT:
       case RoomObjectUserTypes.RENTABLE_BOT:
         return RoomObjectUserTypes.USER;
       default:
-        return e;
+        return type;
     }
   }
 };

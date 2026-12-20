@@ -19,8 +19,8 @@ var ItemMessageData = class {
   _ownerId = 0;
   _ownerName = "";
   _secondsToExpiration = 0;
-  constructor(e, type, isOldFormat) {
-    this._id = e;
+  constructor(id, type, isOldFormat) {
+    this._id = id;
     this._type = type;
     this._isOldFormat = isOldFormat;
   }
@@ -68,17 +68,17 @@ var ItemMessageData = class {
   get y() {
     return this._y;
   }
-  set y(e) {
+  set y(y) {
     if (!this._readOnly) {
-      this._y = e;
+      this._y = y;
     }
   }
   get z() {
     return this._z;
   }
-  set z(e) {
+  set z(z) {
     if (!this._readOnly) {
-      this._z = e;
+      this._z = z;
     }
   }
   get dir() {

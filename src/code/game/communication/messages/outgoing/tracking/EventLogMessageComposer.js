@@ -7,12 +7,12 @@ var EventLogMessageComposer = class {
   _action;
   _extraString;
   _extraInt;
-  constructor(e, t, r, a = "", s = 0) {
-    this._category = e || "";
-    this._type = t || "";
-    this._action = r || "";
-    this._extraString = a || "";
-    this._extraInt = s || 0;
+  constructor(category, type, action, extraString = "", extraInt = 0) {
+    this._category = category || "";
+    this._type = type || "";
+    this._action = action || "";
+    this._extraString = extraString || "";
+    this._extraInt = extraInt || 0;
   }
   dispose() {}
   getMessageArray() {

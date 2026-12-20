@@ -124,63 +124,63 @@ var unicodeRanges = [
   { begin: 66208, end: 66271 },
   { begin: 127024, end: 127135 },
 ];
-function getUnicodeRange(i) {
-  for (var e = 0; e < unicodeRanges.length; e += 1) {
-    var t = unicodeRanges[e];
-    if (i >= t.begin && i < t.end) return e;
+function getUnicodeRange(codePoint) {
+  for (var rangeIndex = 0; rangeIndex < unicodeRanges.length; rangeIndex += 1) {
+    var range = unicodeRanges[rangeIndex];
+    if (codePoint >= range.begin && codePoint < range.end) return rangeIndex;
   }
   return -1;
 }
 __name(getUnicodeRange, "getUnicodeRange");
-function parseOS2Table(i, e) {
-  var t = {};
-  var r = new opentypeParse.Parser(i, e);
-  t.version = r.parseUShort();
-  t.xAvgCharWidth = r.parseShort();
-  t.usWeightClass = r.parseUShort();
-  t.usWidthClass = r.parseUShort();
-  t.fsType = r.parseUShort();
-  t.ySubscriptXSize = r.parseShort();
-  t.ySubscriptYSize = r.parseShort();
-  t.ySubscriptXOffset = r.parseShort();
-  t.ySubscriptYOffset = r.parseShort();
-  t.ySuperscriptXSize = r.parseShort();
-  t.ySuperscriptYSize = r.parseShort();
-  t.ySuperscriptXOffset = r.parseShort();
-  t.ySuperscriptYOffset = r.parseShort();
-  t.yStrikeoutSize = r.parseShort();
-  t.yStrikeoutPosition = r.parseShort();
-  t.sFamilyClass = r.parseShort();
-  t.panose = [];
-  for (var a = 0; a < 10; a++) t.panose[a] = r.parseByte();
-  t.ulUnicodeRange1 = r.parseULong();
-  t.ulUnicodeRange2 = r.parseULong();
-  t.ulUnicodeRange3 = r.parseULong();
-  t.ulUnicodeRange4 = r.parseULong();
-  t.achVendID = String.fromCharCode(r.parseByte(), r.parseByte(), r.parseByte(), r.parseByte());
-  t.fsSelection = r.parseUShort();
-  t.usFirstCharIndex = r.parseUShort();
-  t.usLastCharIndex = r.parseUShort();
-  t.sTypoAscender = r.parseShort();
-  t.sTypoDescender = r.parseShort();
-  t.sTypoLineGap = r.parseShort();
-  t.usWinAscent = r.parseUShort();
-  t.usWinDescent = r.parseUShort();
-  if (t.version >= 1) {
-    t.ulCodePageRange1 = r.parseULong();
-    t.ulCodePageRange2 = r.parseULong();
+function parseOS2Table(data, start) {
+  var os2 = {};
+  var parser = new opentypeParse.Parser(data, start);
+  os2.version = parser.parseUShort();
+  os2.xAvgCharWidth = parser.parseShort();
+  os2.usWeightClass = parser.parseUShort();
+  os2.usWidthClass = parser.parseUShort();
+  os2.fsType = parser.parseUShort();
+  os2.ySubscriptXSize = parser.parseShort();
+  os2.ySubscriptYSize = parser.parseShort();
+  os2.ySubscriptXOffset = parser.parseShort();
+  os2.ySubscriptYOffset = parser.parseShort();
+  os2.ySuperscriptXSize = parser.parseShort();
+  os2.ySuperscriptYSize = parser.parseShort();
+  os2.ySuperscriptXOffset = parser.parseShort();
+  os2.ySuperscriptYOffset = parser.parseShort();
+  os2.yStrikeoutSize = parser.parseShort();
+  os2.yStrikeoutPosition = parser.parseShort();
+  os2.sFamilyClass = parser.parseShort();
+  os2.panose = [];
+  for (var i = 0; i < 10; i++) os2.panose[i] = parser.parseByte();
+  os2.ulUnicodeRange1 = parser.parseULong();
+  os2.ulUnicodeRange2 = parser.parseULong();
+  os2.ulUnicodeRange3 = parser.parseULong();
+  os2.ulUnicodeRange4 = parser.parseULong();
+  os2.achVendID = String.fromCharCode(parser.parseByte(), parser.parseByte(), parser.parseByte(), parser.parseByte());
+  os2.fsSelection = parser.parseUShort();
+  os2.usFirstCharIndex = parser.parseUShort();
+  os2.usLastCharIndex = parser.parseUShort();
+  os2.sTypoAscender = parser.parseShort();
+  os2.sTypoDescender = parser.parseShort();
+  os2.sTypoLineGap = parser.parseShort();
+  os2.usWinAscent = parser.parseUShort();
+  os2.usWinDescent = parser.parseUShort();
+  if (os2.version >= 1) {
+    os2.ulCodePageRange1 = parser.parseULong();
+    os2.ulCodePageRange2 = parser.parseULong();
   }
-  if (t.version >= 2) {
-    t.sxHeight = r.parseShort();
-    t.sCapHeight = r.parseShort();
-    t.usDefaultChar = r.parseUShort();
-    t.usBreakChar = r.parseUShort();
-    t.usMaxContent = r.parseUShort();
+  if (os2.version >= 2) {
+    os2.sxHeight = parser.parseShort();
+    os2.sCapHeight = parser.parseShort();
+    os2.usDefaultChar = parser.parseUShort();
+    os2.usBreakChar = parser.parseUShort();
+    os2.usMaxContent = parser.parseUShort();
   }
-  return t;
+  return os2;
 }
 __name(parseOS2Table, "parseOS2Table");
-function makeOS2Table(i) {
+function makeOS2Table(options) {
   return new table.Table(
     "OS/2",
     [
@@ -231,7 +231,7 @@ function makeOS2Table(i) {
       { name: "usBreakChar", type: "USHORT", value: 0 },
       { name: "usMaxContext", type: "USHORT", value: 0 },
     ],
-    i,
+    options,
   );
 }
 __name(makeOS2Table, "makeOS2Table");

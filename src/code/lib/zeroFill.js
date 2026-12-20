@@ -1,5 +1,5 @@
-function zeroFill(i) {
-  let e = i.length;
-  for (; --e >= 0;) i[e] = 0;
+function zeroFill(array) {
+  let index = array.length;
+  for (; --index >= 0;) array[index] = 0;
 }
 __name(zeroFill, "zero$1");

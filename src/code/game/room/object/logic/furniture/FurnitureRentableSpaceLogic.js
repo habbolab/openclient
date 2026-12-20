@@ -8,8 +8,8 @@ var FurnitureRentableSpaceLogic = class extends FurnitureLogic {
   getEventTypes() {
     return this.getAllEventTypes(super.getEventTypes(), [RoomObjectDataRequestEvent.CURRENT_USER_ID]);
   }
-  update(e) {
-    super.update(e);
+  update(time) {
+    super.update(time);
     if (this.object == null) return;
     let model = this.object.getModel();
     if (model == null) return;

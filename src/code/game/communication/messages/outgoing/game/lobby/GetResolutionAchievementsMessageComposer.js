@@ -3,9 +3,9 @@ var GetResolutionAchievementsMessageComposer = class {
     __name(this, "GetResolutionAchievementsMessageComposer");
   }
   _data = [];
-  constructor(e, t = 0) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(stuffId, achievementId = 0) {
+    this._data.push(stuffId);
+    this._data.push(achievementId);
   }
   getMessageArray() {
     return this._data;

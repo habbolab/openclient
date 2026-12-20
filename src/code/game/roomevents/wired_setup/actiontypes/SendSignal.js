@@ -29,25 +29,25 @@ var SendSignal = class extends DefaultActionType {
   readIntParamsFromForm() {
     return [this._signalOptions.get(0).selected ? 1 : 0, this._signalOptions.get(1).selected ? 1 : 0];
   }
-  furniSelectionTitle(e) {
-    return e === 0
+  furniSelectionTitle(index) {
+    return index === 0
       ? "wiredfurni.params.sources.furni.title.signal_antenna"
       : "wiredfurni.params.sources.furni.title.signal_forward";
   }
   userSelectionTitle(e) {
     return "wiredfurni.params.sources.users.title.signal_forward";
   }
-  onChangeCheckbox = __name((e, t) => {
+  onChangeCheckbox = __name((optionIndex, selected) => {
     if (!this._ignoreCheckboxEvents) {
-      if (t) {
+      if (selected) {
         this.roomEvents.windowManager.confirm(
           "${wiredfurni.params.signal_warning.title}",
           "${wiredfurni.params.signal_warning.desc}",
           0,
-          (r, a) => {
-            r.dispose();
-            if (a.type !== WindowEvent.WINDOW_EVENT_OK) {
-              this._signalOptions.get(e).selected = false;
+          (confirmWindow, windowEvent) => {
+            confirmWindow.dispose();
+            if (windowEvent.type !== WindowEvent.WINDOW_EVENT_OK) {
+              this._signalOptions.get(optionIndex).selected = false;
             }
           },
         );

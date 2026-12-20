@@ -1,4 +1,4 @@
-function getOptionalEventsForEffects(i) {
-  return i != null && typeof i == "object" && "events" in i ? (i.events ?? null) : null;
+function getOptionalEventsForEffects(value) {
+  return value != null && typeof value == "object" && "events" in value ? (value.events ?? null) : null;
 }
 __name(getOptionalEventsForEffects, "getOptionalEvents");

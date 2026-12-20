@@ -1,27 +1,27 @@
-function extractSubpaths(i) {
-  return i.split(/(?=[Mm])/).filter((r) => r.trim().length > 0);
+function extractSubpaths(path) {
+  return path.split(/(?=[Mm])/).filter((subpath) => subpath.trim().length > 0);
 }
 function calculatePathArea(i) {
-  let e = i.match(/[-+]?[0-9]*\.?[0-9]+/g);
-  if (!e || e.length < 4) return 0;
-  let t = e.map(Number);
-  let r = [];
-  let a = [];
-  for (let i = 0; i < t.length; i += 2)
-    if (i + 1 < t.length) {
-      r.push(t[i]);
-      a.push(t[i + 1]);
+  let numbers = i.match(/[-+]?[0-9]*\.?[0-9]+/g);
+  if (!numbers || numbers.length < 4) return 0;
+  let values = numbers.map(Number);
+  let xs = [];
+  let ys = [];
+  for (let i = 0; i < values.length; i += 2)
+    if (i + 1 < values.length) {
+      xs.push(values[i]);
+      ys.push(values[i + 1]);
     }
-  if (r.length === 0 || a.length === 0) return 0;
-  let s = Math.min(...r);
-  let o = Math.max(...r);
-  let d = Math.min(...a);
-  let c = Math.max(...a);
-  return (o - s) * (c - d);
+  if (xs.length === 0 || ys.length === 0) return 0;
+  let minX = Math.min(...xs);
+  let maxX = Math.max(...xs);
+  let minY = Math.min(...ys);
+  let maxY = Math.max(...ys);
+  return (maxX - minX) * (maxY - minY);
 }
-function appendSVGPath(i, e) {
-  let graphicsPath = new GraphicsPath(i, false);
-  for (let r of graphicsPath.instructions) e.instructions.push(r);
+function appendSVGPath(svgPath, path) {
+  let graphicsPath = new GraphicsPath(svgPath, false);
+  for (let instruction of graphicsPath.instructions) path.instructions.push(instruction);
 }
 var initExtractSubpaths = __esm(() => {
   "use strict";

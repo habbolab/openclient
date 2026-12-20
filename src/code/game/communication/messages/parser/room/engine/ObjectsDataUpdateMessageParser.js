@@ -6,8 +6,8 @@ var ObjectsDataUpdateMessageParser = class {
   get objectCount() {
     return this._objects.length;
   }
-  getObjectData(e) {
-    return e < 0 || e >= this.objectCount ? null : (this._objects[e] ?? null);
+  getObjectData(index) {
+    return index < 0 || index >= this.objectCount ? null : (this._objects[index] ?? null);
   }
   flush() {
     this._objects = [];
@@ -18,14 +18,14 @@ var ObjectsDataUpdateMessageParser = class {
     let count = wrapper.readInteger();
     this._objects = [];
     for (let i = 0; i < count; i++) {
-      let a = wrapper.readInteger();
-      let s = ObjectDataParser.parseStuffData(wrapper);
-      let o = 0;
-      let legacyString = s.getLegacyString();
+      let id = wrapper.readInteger();
+      let stuffData = ObjectDataParser.parseStuffData(wrapper);
+      let state = 0;
+      let legacyString = stuffData.getLegacyString();
       if (!Number.isNaN(Number.parseFloat(legacyString))) {
-        o = Number.parseInt(legacyString, 10);
+        state = Number.parseInt(legacyString, 10);
       }
-      this._objects.push(new ObjectData(a, o, s));
+      this._objects.push(new ObjectData(id, state, stuffData));
     }
     return true;
   }

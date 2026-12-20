@@ -39,31 +39,37 @@ var MusicInventoryGridView = class {
       let songDiskInventoryDiskId = this._musicController.getSongDiskInventoryDiskId(i);
       let songDiskInventorySongId = this._musicController.getSongDiskInventorySongId(i);
       let songInfo = this._musicController.getSongInfo(songDiskInventorySongId);
-      let c = null;
-      let f = null;
+      let trackName = null;
+      let diskColor = null;
       if (songInfo != null) {
-        c = songInfo.name;
-        f = this._widget.getDiskColorTransformFromSongData(songInfo.songData);
+        trackName = songInfo.name;
+        diskColor = this._widget.getDiskColorTransformFromSongData(songInfo.songData);
       }
-      let l = null;
+      let gridItem = null;
       if (keys.indexOf(songDiskInventoryDiskId) === -1) {
-        l = new MusicInventoryGridItem(this._widget, songDiskInventoryDiskId, songDiskInventorySongId, c, f);
+        gridItem = new MusicInventoryGridItem(
+          this._widget,
+          songDiskInventoryDiskId,
+          songDiskInventorySongId,
+          trackName,
+          diskColor,
+        );
       } else {
-        l = items.getValue(songDiskInventoryDiskId) ?? null;
+        gridItem = items.getValue(songDiskInventoryDiskId) ?? null;
         keys.splice(keys.indexOf(songDiskInventoryDiskId), 1);
       }
-      if (l?.window != null) {
-        l.window.procedure = this.gridItemEventProc;
-        if (l.toPlayListButton) {
-          l.toPlayListButton.procedure = this.gridItemEventProc;
+      if (gridItem?.window != null) {
+        gridItem.window.procedure = this.gridItemEventProc;
+        if (gridItem.toPlayListButton) {
+          gridItem.toPlayListButton.procedure = this.gridItemEventProc;
         }
-        this._musicItemGrid.addGridItem(l.window);
-        this._items.add(songDiskInventoryDiskId, l);
+        this._musicItemGrid.addGridItem(gridItem.window);
+        this._items.add(songDiskInventoryDiskId, gridItem);
       }
     }
-    for (let a of keys) {
-      (items.getValue(a) ?? null)?.destroy();
-      items.remove(a);
+    for (let diskId of keys) {
+      (items.getValue(diskId) ?? null)?.destroy();
+      items.remove(diskId);
     }
   }
   setPreviewIconToPause() {
@@ -82,10 +88,10 @@ var MusicInventoryGridView = class {
       this._selectedItem = null;
     }
   }
-  gridItemEventProc = __name((e, t) => {
-    let r = e.type === WindowMouseEvent.DOUBLE_CLICK;
-    if (e.type !== WindowMouseEvent.CLICK && !r) return;
-    if (t.name === "button_to_playlist" || r) {
+  gridItemEventProc = __name((event, target) => {
+    let isDoubleClick = event.type === WindowMouseEvent.DOUBLE_CLICK;
+    if (event.type !== WindowMouseEvent.CLICK && !isDoubleClick) return;
+    if (target.name === "button_to_playlist" || isDoubleClick) {
       if (this._selectedItem != null) {
         this._selectedItem.deselect();
         this.stopPreview();
@@ -94,7 +100,7 @@ var MusicInventoryGridView = class {
       }
       return;
     }
-    if (t.name === "button_play_pause") {
+    if (target.name === "button_play_pause") {
       if (this._selectedItem?.playButtonState === MusicInventoryGridItem.BUTTON_STATE_PLAY) {
         this._selectedItem.playButtonState = MusicInventoryGridItem.BUTTON_STATE_DOWNLOAD;
         this._widget.playUserSong(this._selectedItem.songId);
@@ -103,7 +109,7 @@ var MusicInventoryGridView = class {
       }
       return;
     }
-    let gridItemIndex = this._musicItemGrid?.getGridItemIndex(e.window) ?? -1;
+    let gridItemIndex = this._musicItemGrid?.getGridItemIndex(event.window) ?? -1;
     if (gridItemIndex === -1) return;
     let withIndex = this._items.getWithIndex(gridItemIndex);
     if (withIndex !== this._selectedItem) {
@@ -118,11 +124,11 @@ var MusicInventoryGridView = class {
     this._widget.stopUserSong();
     this.setPreviewIconToPlay();
   }
-  onSongInfoReceivedEvent = __name((e) => {
-    let songInfo = this._musicController?.getSongInfo(e.id);
+  onSongInfoReceivedEvent = __name((event) => {
+    let songInfo = this._musicController?.getSongInfo(event.id);
     if (songInfo == null) return;
-    let value = this._items.getValue(e.id) ?? null;
+    let value = this._items.getValue(event.id) ?? null;
     let diskColorTransformFromSongData = this._widget.getDiskColorTransformFromSongData(songInfo.songData);
-    value?.update(e.id, songInfo.name, diskColorTransformFromSongData);
+    value?.update(event.id, songInfo.name, diskColorTransformFromSongData);
   }, "onSongInfoReceivedEvent");
 };

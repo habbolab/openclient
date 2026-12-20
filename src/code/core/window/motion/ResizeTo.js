@@ -8,8 +8,8 @@ var ResizeTo = class extends Interval {
   _endHeight;
   _deltaWidth = 0;
   _deltaHeight = 0;
-  constructor(windowModel, t, endWidth, endHeight) {
-    super(windowModel, t);
+  constructor(windowModel, duration, endWidth, endHeight) {
+    super(windowModel, duration);
     this._endWidth = endWidth;
     this._endHeight = endHeight;
   }
@@ -22,10 +22,10 @@ var ResizeTo = class extends Interval {
       this._deltaHeight = this._endHeight - this._startHeight;
     }
   }
-  update(e) {
+  update(progress) {
     if (this.target) {
-      this.target.width = this._startWidth + this._deltaWidth * e;
-      this.target.height = this._startHeight + this._deltaHeight * e;
+      this.target.width = this._startWidth + this._deltaWidth * progress;
+      this.target.height = this._startHeight + this._deltaHeight * progress;
     }
   }
 };

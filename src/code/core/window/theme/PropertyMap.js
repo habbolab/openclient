@@ -3,39 +3,39 @@ var PropertyMap = class PropertyMap {
     __name(this, "PropertyMap");
   }
   _map = new Map();
-  add(e, t, r, a = []) {
-    this._map.set(e, new PropertyStruct(e, t, r, false, a));
+  add(key, value, type, enumeration = []) {
+    this._map.set(key, new PropertyStruct(key, value, type, false, enumeration));
   }
-  addBoolean(e, t) {
-    this.add(e, t, PropertyStruct.BOOLEAN);
+  addBoolean(key, value) {
+    this.add(key, value, PropertyStruct.BOOLEAN);
   }
-  addInt(e, t) {
-    this.add(e, t, PropertyStruct.INT);
+  addInt(key, value) {
+    this.add(key, value, PropertyStruct.INT);
   }
-  addUint(e, t) {
-    this.add(e, t, PropertyStruct.UINT);
+  addUint(key, value) {
+    this.add(key, value, PropertyStruct.UINT);
   }
-  addHex(e, t) {
-    this.add(e, t, PropertyStruct.HEX);
+  addHex(key, value) {
+    this.add(key, value, PropertyStruct.HEX);
   }
-  addNumber(e, t) {
-    this.add(e, t, PropertyStruct.NUMBER);
+  addNumber(key, value) {
+    this.add(key, value, PropertyStruct.NUMBER);
   }
-  addString(e, t) {
-    this.add(e, t, PropertyStruct.STRING);
+  addString(key, value) {
+    this.add(key, value, PropertyStruct.STRING);
   }
-  addEnumeration(e, t, r) {
-    this.add(e, t, PropertyStruct.STRING, r);
+  addEnumeration(key, value, enumeration) {
+    this.add(key, value, PropertyStruct.STRING, enumeration);
   }
-  addArray(e, t) {
-    this.add(e, t, PropertyStruct.ARRAY);
+  addArray(key, value) {
+    this.add(key, value, PropertyStruct.ARRAY);
   }
-  get(e) {
-    return this._map.get(e) ?? new PropertyStruct(e, null, PropertyStruct.STRING);
+  get(key) {
+    return this._map.get(key) ?? new PropertyStruct(key, null, PropertyStruct.STRING);
   }
   clone() {
     let propertyMap = new PropertyMap();
-    for (let [t, r] of this._map.entries()) propertyMap._map.set(t, r);
+    for (let [key, property] of this._map.entries()) propertyMap._map.set(key, property);
     return propertyMap;
   }
 };

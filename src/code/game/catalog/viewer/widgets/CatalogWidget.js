@@ -38,24 +38,24 @@ var CatalogWidget = class {
     return true;
   }
   closed() {}
-  getAssetXML(e) {
-    let assetByName = this.page?.viewer.catalog?.assets.getAssetByName(e) ?? null;
+  getAssetXML(assetName) {
+    let assetByName = this.page?.viewer.catalog?.assets.getAssetByName(assetName) ?? null;
     if (!(assetByName instanceof XmlAsset)) return null;
     let content = assetByName.content;
     return content instanceof xmlFactory ? content : null;
   }
-  attachWidgetView(e) {
+  attachWidgetView(assetName) {
     if (this._isEmbedded || this._window == null) return;
-    let assetXML = this.getAssetXML(e);
+    let assetXML = this.getAssetXML(assetName);
     if (assetXML == null || this.page == null) return;
-    let a = this.page.viewer.catalog.windowManager.buildFromXML(assetXML);
-    if (a != null) {
+    let view = this.page.viewer.catalog.windowManager.buildFromXML(assetXML);
+    if (view != null) {
       this._window.removeChildAt(0);
-      this._window.addChild(a);
+      this._window.addChild(view);
     }
   }
-  getAssetBitmapData(e) {
-    let assetByName = this.page?.viewer.catalog?.assets.getAssetByName(e) ?? null;
+  getAssetBitmapData(assetName) {
+    let assetByName = this.page?.viewer.catalog?.assets.getAssetByName(assetName) ?? null;
     if (!(assetByName instanceof BitmapDataAsset)) return null;
     let content = assetByName.content;
     return content instanceof BitmapData ? content : null;

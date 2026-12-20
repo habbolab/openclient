@@ -3,7 +3,7 @@ var RoomWidgetGetSettingsMessage = class extends RoomWidgetMessage {
     __name(this, "RoomWidgetGetSettingsMessage");
   }
   static GET_SETTINGS = "RWGSM_GET_SETTINGS";
-  constructor(e) {
-    super(e);
+  constructor(type) {
+    super(type);
   }
 };

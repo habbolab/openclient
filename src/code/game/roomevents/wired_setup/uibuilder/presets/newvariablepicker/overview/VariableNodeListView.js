@@ -1,28 +1,28 @@
 var VariableNodeListView = class VariableNodeListView {
-  constructor(picker, t, r, a = false) {
+  constructor(picker, nodes, width, isTopLevel = false) {
     this._picker = picker;
     this._window = this._picker.expandedView.overviewTemplate.clone();
-    if (!a) {
+    if (!isTopLevel) {
       this._window.style = 12;
     }
-    this._window.width = r;
-    if (t != null && t.length > 0) {
-      for (let i = 0; i < t.length; i += 1) {
-        let c = t[i];
-        let variableNodeView = new VariableNodeView(c, this._picker, this, i);
+    this._window.width = width;
+    if (nodes != null && nodes.length > 0) {
+      for (let i = 0; i < nodes.length; i += 1) {
+        let node = nodes[i];
+        let variableNodeView = new VariableNodeView(node, this._picker, this, i);
         this.nodesList.addListItem(variableNodeView.window);
         this._childNodes.push(variableNodeView);
       }
-      let s = this._childNodes[0].window.height * t.length;
-      this.nodesList.height = Math.min(s, VariableNodeListView.MAX_HEIGHT);
-      let o = r - this.scrollbarWidth;
-      if (!a) {
-        o -= 3;
+      let totalHeight = this._childNodes[0].window.height * nodes.length;
+      this.nodesList.height = Math.min(totalHeight, VariableNodeListView.MAX_HEIGHT);
+      let nodeWidth = width - this.scrollbarWidth;
+      if (!isTopLevel) {
+        nodeWidth -= 3;
       }
-      for (let d of this._childNodes) {
-        d.window.width = o;
-        if (!a) {
-          d.window.x = 1;
+      for (let childNode of this._childNodes) {
+        childNode.window.width = nodeWidth;
+        if (!isTopLevel) {
+          childNode.window.x = 1;
         }
       }
     } else this.nodesList.height = 10;
@@ -62,7 +62,7 @@ var VariableNodeListView = class VariableNodeListView {
   }
   dispose() {
     if (!this._disposed) {
-      for (let e of this._childNodes) e.dispose();
+      for (let childNode of this._childNodes) childNode.dispose();
       this.nodesList.removeListItems();
       this._childNodes = null;
       this._picker = null;

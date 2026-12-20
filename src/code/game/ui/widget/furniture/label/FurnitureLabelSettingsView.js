@@ -7,8 +7,11 @@ var FurnitureLabelSettingsView = class FurnitureLabelSettingsView {
     );
     this._window.procedure = this.windowProcedure;
     this.colorDropdown.populate(
-      ["blue", "teal", "green", "gold", "orange", "red", "purple", "charcoal"].map((r) =>
-        this.localize("widget.furniture_label.settings.color." + r, r[0].toUpperCase() + r.slice(1)),
+      ["blue", "teal", "green", "gold", "orange", "red", "purple", "charcoal"].map((colorName) =>
+        this.localize(
+          "widget.furniture_label.settings.color." + colorName,
+          colorName[0].toUpperCase() + colorName.slice(1),
+        ),
       ),
     );
     this.visibilityDropdown.populate([
@@ -30,8 +33,8 @@ var FurnitureLabelSettingsView = class FurnitureLabelSettingsView {
   get disposed() {
     return this._disposed;
   }
-  open(e, furnitureLabelData) {
-    this._furnitureId = e | 0;
+  open(furnitureId, furnitureLabelData) {
+    this._furnitureId = furnitureId | 0;
     let index = FurnitureLabelSettingsView.COLORS.indexOf(furnitureLabelData.bubbleColor);
     this.colorDropdown.selection = index < 0 ? 0 : index;
     this.visibilityDropdown.selection =
@@ -46,19 +49,19 @@ var FurnitureLabelSettingsView = class FurnitureLabelSettingsView {
     this._window.visible = false;
   }
   save() {
-    let e = this.colorDropdown.selection;
-    if (e < 0 || e >= FurnitureLabelSettingsView.COLORS.length) {
-      e = 0;
+    let colorIndex = this.colorDropdown.selection;
+    if (colorIndex < 0 || colorIndex >= FurnitureLabelSettingsView.COLORS.length) {
+      colorIndex = 0;
     }
-    let t =
+    let visibility =
       this.visibilityDropdown.selection === 0
         ? FurnitureLabelData.VISIBILITY_EVERYONE
         : FurnitureLabelData.VISIBILITY_WIRED_INSPECTORS;
     this._handler.saveLabelSettings(
       this._furnitureId,
-      FurnitureLabelSettingsView.COLORS[e],
-      t,
-      t === FurnitureLabelData.VISIBILITY_EVERYONE && this.alwaysOpenCheckbox.isSelected,
+      FurnitureLabelSettingsView.COLORS[colorIndex],
+      visibility,
+      visibility === FurnitureLabelData.VISIBILITY_EVERYONE && this.alwaysOpenCheckbox.isSelected,
     );
     this.close();
   }
@@ -72,15 +75,15 @@ var FurnitureLabelSettingsView = class FurnitureLabelSettingsView {
   updateAlwaysOpenAvailability() {
     WindowUtils.disableSection(this.alwaysOpenSection, this.visibilityDropdown.selection !== 0);
   }
-  onColorSelected = __name((e) => {
+  onColorSelected = __name((event) => {
     this.updateColorPreview();
   }, "onColorSelected");
-  onVisibilitySelected = __name((e) => {
+  onVisibilitySelected = __name((event) => {
     this.updateAlwaysOpenAvailability();
   }, "onVisibilitySelected");
-  windowProcedure = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK)
-      switch (t.name) {
+  windowProcedure = __name((windowEvent, windowModel) => {
+    if (windowEvent.type === WindowMouseEvent.CLICK)
+      switch (windowModel.name) {
         case "header_button_close":
         case "cancel_button":
           this.close();
@@ -90,8 +93,8 @@ var FurnitureLabelSettingsView = class FurnitureLabelSettingsView {
           break;
       }
   }, "windowProcedure");
-  localize(e, t) {
-    return this._widget.localizations.getLocalization(e, t);
+  localize(key, defaultText) {
+    return this._widget.localizations.getLocalization(key, defaultText);
   }
   get colorDropdown() {
     return this._window.findChildByName("color_dropdown");

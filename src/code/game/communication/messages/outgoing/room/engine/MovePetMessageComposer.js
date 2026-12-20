@@ -3,11 +3,11 @@ var MovePetMessageComposer = class {
     __name(this, "MovePetMessageComposer");
   }
   _data = [];
-  constructor(e, t, r, a) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
-    this._data.push(a);
+  constructor(petId, x, y, direction) {
+    this._data.push(petId);
+    this._data.push(x);
+    this._data.push(y);
+    this._data.push(direction);
   }
   getMessageArray() {
     return this._data ?? [];

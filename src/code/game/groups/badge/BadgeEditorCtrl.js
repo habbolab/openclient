@@ -50,7 +50,7 @@ var BadgeEditorCtrl = class {
   dispose() {
     if (!this._disposed) {
       this._manager?.events.removeEventListener?.(HabboGroupsEditorData.EDIT_INFO, this.onHabboGroupsEditorData);
-      this._layers?.forEach((e) => e.dispose());
+      this._layers?.forEach((badgeLayerCtrl) => badgeLayerCtrl.dispose());
       this._layers = null;
       this._badgeSelectPartCtrl?.dispose();
       this._badgeSelectPartCtrl = null;
@@ -60,7 +60,7 @@ var BadgeEditorCtrl = class {
       this._partSelectGrid = null;
       this._partEditContainer?.dispose();
       this._partEditContainer = null;
-      this._badgePreviewImages?.forEach((e) => e.dispose());
+      this._badgePreviewImages?.forEach((previewImage) => previewImage.dispose());
       this._badgePreviewImages = null;
       this._window?.dispose();
       this._window = null;
@@ -71,7 +71,7 @@ var BadgeEditorCtrl = class {
       this._disposed = true;
     }
   }
-  onHabboGroupsEditorData = __name((e) => {
+  onHabboGroupsEditorData = __name((habboGroupsEditorData) => {
     this._badgeSelectPartCtrl?.loadData();
     this.createWindow(null, null);
   }, "onHabboGroupsEditorData");
@@ -99,7 +99,7 @@ var BadgeEditorCtrl = class {
       this._partSelectContainer.visible = false;
       this._partSelectGrid = this._partSelectContainer.findChildByName("part_select_grid");
     }
-    for (let a of this._layers ?? []) a.createWindow();
+    for (let badgeLayerCtrl of this._layers ?? []) badgeLayerCtrl.createWindow();
     this.resetLayerOptions(this._savedLayerOptions);
     this._hostContainer.addChild(this._window);
   }
@@ -143,13 +143,13 @@ var BadgeEditorCtrl = class {
   }
   updatePreviewImage(badgeLayerOptions) {
     let partItemImage = this._badgeSelectPartCtrl?.getPartItemImage(badgeLayerOptions) ?? null;
-    let r = this._badgePreviewImages?.[badgeLayerOptions.layerIndex_] ?? null;
-    if (r != null) {
+    let previewImage = this._badgePreviewImages?.[badgeLayerOptions.layerIndex_] ?? null;
+    if (previewImage != null) {
       if (partItemImage != null) {
-        r.bitmap = partItemImage.clone();
-        r.visible = true;
+        previewImage.bitmap = partItemImage.clone();
+        previewImage.visible = true;
       } else {
-        r.visible = false;
+        previewImage.visible = false;
       }
     }
   }
@@ -178,59 +178,61 @@ var BadgeEditorCtrl = class {
     }
   }
   getBadgeSettings() {
-    let e = [];
-    for (let t of this._layers ?? []) {
-      let layerPartId = this.getLayerPartId(t.layerOptions);
+    let badgeSettings = [];
+    for (let badgeLayerCtrl of this._layers ?? []) {
+      let layerPartId = this.getLayerPartId(badgeLayerCtrl.layerOptions);
       if (layerPartId < 0) continue;
-      let layerColorId = this.getLayerColorId(t.layerOptions);
+      let layerColorId = this.getLayerColorId(badgeLayerCtrl.layerOptions);
       if (!(layerColorId < 0)) {
-        e.push(layerPartId, layerColorId, t.layerOptions.position);
+        badgeSettings.push(layerPartId, layerColorId, badgeLayerCtrl.layerOptions.position);
       }
     }
-    return e;
+    return badgeSettings;
   }
   get primaryColorIndex() {
     if (this._layers == null) return 0;
-    let e = 0;
-    for (let t of this._layers)
-      if (!(this.getLayerPartId(t.layerOptions) < 0 || this.getLayerColorId(t.layerOptions) < 0)) {
-        e = t.layerOptions.colorIndex;
+    let colorIndex = 0;
+    for (let badgeLayerCtrl of this._layers)
+      if (!(
+        this.getLayerPartId(badgeLayerCtrl.layerOptions) < 0 || this.getLayerColorId(badgeLayerCtrl.layerOptions) < 0
+      )) {
+        colorIndex = badgeLayerCtrl.layerOptions.colorIndex;
       }
-    return e;
+    return colorIndex;
   }
   get secondaryColorIndex() {
     return this._layers?.[0].layerOptions.colorIndex ?? 0;
   }
   getBadgeBitmap() {
     let bitmapData = new BitmapData(BadgeEditorPartItem.IMAGE_WIDTH, BadgeEditorPartItem.IMAGE_HEIGHT, true, 15329761);
-    for (let t of this._badgePreviewImages ?? [])
-      if (t?.visible && t.bitmap != null) {
-        bitmapData.copyPixels(t.bitmap, bitmapData.rect, new FlashPoint(), null, null, true);
+    for (let previewImage of this._badgePreviewImages ?? [])
+      if (previewImage?.visible && previewImage.bitmap != null) {
+        bitmapData.copyPixels(previewImage.bitmap, bitmapData.rect, new FlashPoint(), null, null, true);
       }
     return bitmapData;
   }
-  createLayerOption(e) {
-    let t = this._savedLayerOptions?.[e];
+  createLayerOption(layerIndex) {
+    let savedLayer = this._savedLayerOptions?.[layerIndex];
     let badgeLayerOptions = new BadgeLayerOptions();
-    badgeLayerOptions.layerIndex_ = e;
+    badgeLayerOptions.layerIndex_ = layerIndex;
     badgeLayerOptions.colorIndex = 0;
-    if (t == null || this._manager?.guildEditorData == null) return badgeLayerOptions;
-    badgeLayerOptions.setGrid(t.position);
+    if (savedLayer == null || this._manager?.guildEditorData == null) return badgeLayerOptions;
+    badgeLayerOptions.setGrid(savedLayer.position);
     for (let i = 0; i < this._manager.guildEditorData.badgeColors.length; i++)
-      if (this._manager.guildEditorData.badgeColors[i].id === t.colorId) {
+      if (this._manager.guildEditorData.badgeColors[i].id === savedLayer.colorId) {
         badgeLayerOptions.colorIndex = i;
         break;
       }
-    if (e === BadgeLayerCtrl.BASE_LAYER_INDEX) {
+    if (layerIndex === BadgeLayerCtrl.BASE_LAYER_INDEX) {
       for (let i = 0; i < this._manager.guildEditorData.baseParts.length; i++)
-        if (this._manager.guildEditorData.baseParts[i].id === t.partId) {
+        if (this._manager.guildEditorData.baseParts[i].id === savedLayer.partId) {
           badgeLayerOptions.partIndex = i;
           break;
         }
     } else {
       // patch 071-badge-backgrounds-as-symbols
       for (let i = 0; i < this._manager.guildEditorData.symbolParts.length; i++)
-        if (this._manager.guildEditorData.symbolParts[i].id === t.partId) {
+        if (this._manager.guildEditorData.symbolParts[i].id === savedLayer.partId) {
           badgeLayerOptions.partIndex = i;
           break;
         }

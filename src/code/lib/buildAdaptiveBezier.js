@@ -1,113 +1,134 @@
-function buildAdaptiveBezier(i, e, t, r, a, s, o, d, c, f) {
-  let b = Math.min(0.99, Math.max(0, f ?? GraphicsContextSystemExport.defaultOptions.bezierSmoothness));
-  let _ = (__L_r - b) / 1;
-  _ *= _;
-  begin(e, t, r, a, s, o, d, c, i, _);
-  return i;
+function buildAdaptiveBezier(
+  points,
+  startX,
+  startY,
+  controlX1,
+  controlY1,
+  controlX2,
+  controlY2,
+  endX,
+  endY,
+  smoothness,
+) {
+  let clampedSmoothness = Math.min(
+    0.99,
+    Math.max(0, smoothness ?? GraphicsContextSystemExport.defaultOptions.bezierSmoothness),
+  );
+  let distanceToleranceSquared = (__L_r - clampedSmoothness) / 1;
+  distanceToleranceSquared *= distanceToleranceSquared;
+  begin(startX, startY, controlX1, controlY1, controlX2, controlY2, endX, endY, points, distanceToleranceSquared);
+  return points;
 }
-function begin(i, e, t, r, a, s, o, d, c, f) {
-  recursive(i, e, t, r, a, s, o, d, c, f, 0);
-  c.push(o, d);
+function begin(startX, startY, controlX1, controlY1, controlX2, controlY2, endX, endY, points, distanceTolerance) {
+  recursive(startX, startY, controlX1, controlY1, controlX2, controlY2, endX, endY, points, distanceTolerance, 0);
+  points.push(endX, endY);
 }
-function recursive(i, e, t, r, a, s, o, d, c, f, l) {
-  if (l > __P_r) return;
-  let b = Math.PI;
-  let _ = (i + t) / 2;
-  let u = (e + r) / 2;
-  let p = (t + a) / 2;
-  let m = (r + s) / 2;
-  let v = (a + o) / 2;
-  let w = (s + d) / 2;
-  let I = (_ + p) / 2;
-  let C = (u + m) / 2;
-  let W = (p + v) / 2;
-  let T = (m + w) / 2;
-  let k = (I + W) / 2;
-  let S = (C + T) / 2;
-  if (l > 0) {
-    let V = o - i;
-    let z = d - e;
-    let X = Math.abs((t - o) * z - (r - d) * V);
-    let Y = Math.abs((a - o) * z - (s - d) * V);
-    let te;
-    let J;
-    if (X > fltEpsilon && Y > fltEpsilon) {
-      if ((X + Y) * (X + Y) <= f * (V * V + z * z)) {
+function recursive(x1, y1, x2, y2, x3, y3, x4, y4, points, distanceTolerance, level) {
+  if (level > __P_r) return;
+  let pi = Math.PI;
+  let x12 = (x1 + x2) / 2;
+  let y12 = (y1 + y2) / 2;
+  let x23 = (x2 + x3) / 2;
+  let y23 = (y2 + y3) / 2;
+  let x34 = (x3 + x4) / 2;
+  let y34 = (y3 + y4) / 2;
+  let x123 = (x12 + x23) / 2;
+  let y123 = (y12 + y23) / 2;
+  let x234 = (x23 + x34) / 2;
+  let y234 = (y23 + y34) / 2;
+  let x1234 = (x123 + x234) / 2;
+  let y1234 = (y123 + y234) / 2;
+  if (level > 0) {
+    let deltaX = x4 - x1;
+    let deltaY = y4 - y1;
+    let startCross = Math.abs((x2 - x4) * deltaY - (y2 - y4) * deltaX);
+    let endCross = Math.abs((x3 - x4) * deltaY - (y3 - y4) * deltaX);
+    let firstAngleDelta;
+    let secondAngleDelta;
+    if (startCross > fltEpsilon && endCross > fltEpsilon) {
+      if (
+        (startCross + endCross) * (startCross + endCross) <=
+        distanceTolerance * (deltaX * deltaX + deltaY * deltaY)
+      ) {
         if (angleTolerance < ___He) {
-          c.push(k, S);
+          points.push(x1234, y1234);
           return;
         }
-        let ce = Math.atan2(s - r, a - t);
-        te = Math.abs(ce - Math.atan2(r - e, t - i));
-        J = Math.abs(Math.atan2(d - s, o - a) - ce);
-        if (te >= b) {
-          te = 2 * b - te;
+        let middleAngle = Math.atan2(y3 - y2, x3 - x2);
+        firstAngleDelta = Math.abs(middleAngle - Math.atan2(y2 - y1, x2 - x1));
+        secondAngleDelta = Math.abs(Math.atan2(y4 - y3, x4 - x3) - middleAngle);
+        if (firstAngleDelta >= pi) {
+          firstAngleDelta = 2 * pi - firstAngleDelta;
         }
-        if (J >= b) {
-          J = 2 * b - J;
+        if (secondAngleDelta >= pi) {
+          secondAngleDelta = 2 * pi - secondAngleDelta;
         }
-        if (te + J < angleTolerance) {
-          c.push(k, S);
+        if (firstAngleDelta + secondAngleDelta < angleTolerance) {
+          points.push(x1234, y1234);
           return;
         }
         if (cuspLimit !== 0) {
-          if (te > cuspLimit) {
-            c.push(t, r);
+          if (firstAngleDelta > cuspLimit) {
+            points.push(x2, y2);
             return;
           }
-          if (J > cuspLimit) {
-            c.push(a, s);
+          if (secondAngleDelta > cuspLimit) {
+            points.push(x3, y3);
             return;
           }
         }
       }
-    } else if (X > fltEpsilon) {
-      if (X * X <= f * (V * V + z * z)) {
+    } else if (startCross > fltEpsilon) {
+      if (startCross * startCross <= distanceTolerance * (deltaX * deltaX + deltaY * deltaY)) {
         if (angleTolerance < ___He) {
-          c.push(k, S);
+          points.push(x1234, y1234);
           return;
         }
-        te = Math.abs(Math.atan2(s - r, a - t) - Math.atan2(r - e, t - i));
-        if (te >= b) {
-          te = 2 * b - te;
+        firstAngleDelta = Math.abs(Math.atan2(y3 - y2, x3 - x2) - Math.atan2(y2 - y1, x2 - x1));
+        if (firstAngleDelta >= pi) {
+          firstAngleDelta = 2 * pi - firstAngleDelta;
         }
-        if (te < angleTolerance) {
-          c.push(t, r);
-          c.push(a, s);
+        if (firstAngleDelta < angleTolerance) {
+          points.push(x2, y2);
+          points.push(x3, y3);
           return;
         }
-        if (cuspLimit !== 0 && te > cuspLimit) {
-          c.push(t, r);
+        if (cuspLimit !== 0 && firstAngleDelta > cuspLimit) {
+          points.push(x2, y2);
           return;
         }
       }
-    } else if (Y > fltEpsilon) {
-      if (Y * Y <= f * (V * V + z * z)) {
+    } else if (endCross > fltEpsilon) {
+      if (endCross * endCross <= distanceTolerance * (deltaX * deltaX + deltaY * deltaY)) {
         if (angleTolerance < ___He) {
-          c.push(k, S);
+          points.push(x1234, y1234);
           return;
         }
-        te = Math.abs(Math.atan2(d - s, o - a) - Math.atan2(s - r, a - t));
-        if (te >= b) {
-          te = 2 * b - te;
+        firstAngleDelta = Math.abs(Math.atan2(y4 - y3, x4 - x3) - Math.atan2(y3 - y2, x3 - x2));
+        if (firstAngleDelta >= pi) {
+          firstAngleDelta = 2 * pi - firstAngleDelta;
         }
-        if (te < angleTolerance) {
-          c.push(t, r);
-          c.push(a, s);
+        if (firstAngleDelta < angleTolerance) {
+          points.push(x2, y2);
+          points.push(x3, y3);
           return;
         }
-        if (cuspLimit !== 0 && te > cuspLimit) {
-          c.push(a, s);
+        if (cuspLimit !== 0 && firstAngleDelta > cuspLimit) {
+          points.push(x3, y3);
           return;
         }
       }
-    } else if (((V = k - (i + o) / 2), (z = S - (e + d) / 2), V * V + z * z <= f)) {
-      c.push(k, S);
+    } else if (
+      ((deltaX = x1234 - (x1 + x4) / 2),
+      (deltaY = y1234 - (y1 + y4) / 2),
+      deltaX * deltaX + deltaY * deltaY <= distanceTolerance)
+    ) {
+      points.push(x1234, y1234);
       return;
     }
   }
-  recursive(i, e, _, u, I, C, k, S, c, f, l + 1);
-  recursive(k, S, W, T, v, w, o, d, c, f, l + 1);
+  recursive(x1, y1, x12, y12, x123, y123, x1234, y1234, points, distanceTolerance, level + 1);
+  recursive(x1234, y1234, x234, y234, x34, y34, x4, y4, points, distanceTolerance, level + 1);
 }
 var __P_r;
 var fltEpsilon;

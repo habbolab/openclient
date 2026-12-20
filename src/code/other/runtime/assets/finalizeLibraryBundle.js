@@ -1,26 +1,26 @@
-async function finalizeLibraryBundle(i, e, resolvedUrl) {
-  if (isLoadedLibraryBundle(i)) {
-    let o = appendGeneratedXmlAssets(i.assets, collectAssetNames(i.assets));
+async function finalizeLibraryBundle(bundle, e, resolvedUrl) {
+  if (isLoadedLibraryBundle(bundle)) {
+    let bundleAssets = appendGeneratedXmlAssets(bundle.assets, collectAssetNames(bundle.assets));
     return {
-      ...i,
-      name: i.name || e.libraryName,
-      assets: o,
-      manifest: i.manifest || buildManifestXml(i.name || e.libraryName, o, i.aliases),
-      definitions: i.definitions instanceof Map ? i.definitions : new Map(),
+      ...bundle,
+      name: bundle.name || e.libraryName,
+      assets: bundleAssets,
+      manifest: bundle.manifest || buildManifestXml(bundle.name || e.libraryName, bundleAssets, bundle.aliases),
+      definitions: bundle.definitions instanceof Map ? bundle.definitions : new Map(),
       sourceType: "hab",
       sourceUrl: e.sourceUrl,
       resolvedUrl,
     };
   }
-  let r = decodeBundleEntries(i.assets ?? []);
-  let aliases = i.aliases ?? [];
-  let s = appendGeneratedXmlAssets(r, collectAssetNames(r));
+  let decodedAssets = decodeBundleEntries(bundle.assets ?? []);
+  let aliases = bundle.aliases ?? [];
+  let assets = appendGeneratedXmlAssets(decodedAssets, collectAssetNames(decodedAssets));
   return {
-    name: i.name ?? e.libraryName,
-    manifest: i.manifest ?? buildManifestXml(i.name ?? e.libraryName, s, aliases),
-    assets: s,
+    name: bundle.name ?? e.libraryName,
+    manifest: bundle.manifest ?? buildManifestXml(bundle.name ?? e.libraryName, assets, aliases),
+    assets,
     aliases,
-    definitions: new Map(Object.entries(i.definitions ?? {})),
+    definitions: new Map(Object.entries(bundle.definitions ?? {})),
     sourceType: "hab",
     sourceUrl: e.sourceUrl,
     resolvedUrl,

@@ -12,17 +12,17 @@ var MoveToDirection = class extends DefaultActionType {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
   buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
-    let a = [];
+    let directionParams = [];
     for (let i = 0; i < 8; i += 1) {
       let radioButtonParam = new RadioButtonParam(i, "");
       radioButtonParam.iconAssetName = `move_${i}`;
-      a.push(radioButtonParam);
+      directionParams.push(radioButtonParam);
     }
-    this._startDirectionGroup = presetManager.createRadioGroup(a, null, 4);
+    this._startDirectionGroup = presetManager.createRadioGroup(directionParams, null, 4);
     this._startDirectionGroup.selected = 0;
-    let s = [];
-    for (let i = 0; i <= 6; i += 1) s.push(new RadioButtonParam(i, this.l(`turn.${i}`)));
-    this._turnGroup = presetManager.createRadioGroup(s);
+    let turnParams = [];
+    for (let i = 0; i <= 6; i += 1) turnParams.push(new RadioButtonParam(i, this.l(`turn.${i}`)));
+    this._turnGroup = presetManager.createRadioGroup(turnParams);
     this._turnGroup.selected = 0;
     this._blockOnCollide = presetManager.createCheckboxGroup([new CheckboxOptionParam(this.l("user_collide.0"), 0)]);
     wiredUIBuilder.addElements(

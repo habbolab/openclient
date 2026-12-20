@@ -1,6 +1,6 @@
 var CatalogWidgetToggleEvent = class extends CatalogWidgetEvent {
-  constructor(widgetId, enabled, a = false, s = false) {
-    super(CatalogWidgetEventEnum.TOGGLE, a, s);
+  constructor(widgetId, enabled, bubbles = false, cancelable = false) {
+    super(CatalogWidgetEventEnum.TOGGLE, bubbles, cancelable);
     this._widgetId = widgetId;
     this._enabled = enabled;
   }

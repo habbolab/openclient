@@ -1,26 +1,26 @@
-function buildLayerAttributes(i, e) {
-  let t = [`id="${escapeXmlAttribute(i)}"`];
-  if (e.alpha != null) {
-    t.push(`alpha="${Math.trunc(e.alpha)}"`);
+function buildLayerAttributes(layerId, layer) {
+  let attributes = [`id="${escapeXmlAttribute(layerId)}"`];
+  if (layer.alpha != null) {
+    attributes.push(`alpha="${Math.trunc(layer.alpha)}"`);
   }
-  if (e.x != null) {
-    t.push(`x="${Math.trunc(e.x)}"`);
+  if (layer.x != null) {
+    attributes.push(`x="${Math.trunc(layer.x)}"`);
   }
-  if (e.y != null) {
-    t.push(`y="${Math.trunc(e.y)}"`);
+  if (layer.y != null) {
+    attributes.push(`y="${Math.trunc(layer.y)}"`);
   }
-  if (e.z != null) {
-    t.push(`z="${Math.trunc(e.z)}"`);
+  if (layer.z != null) {
+    attributes.push(`z="${Math.trunc(layer.z)}"`);
   }
-  if (e.ink != null && e.ink !== "") {
-    t.push(`ink="${escapeXmlAttribute(e.ink)}"`);
+  if (layer.ink != null && layer.ink !== "") {
+    attributes.push(`ink="${escapeXmlAttribute(layer.ink)}"`);
   }
-  if (e.tag != null && e.tag !== "") {
-    t.push(`tag="${escapeXmlAttribute(e.tag)}"`);
+  if (layer.tag != null && layer.tag !== "") {
+    attributes.push(`tag="${escapeXmlAttribute(layer.tag)}"`);
   }
-  if (e.ignoreMouse === true) {
-    t.push('ignoreMouse="1"');
+  if (layer.ignoreMouse === true) {
+    attributes.push('ignoreMouse="1"');
   }
-  return ` ${t.join(" ")}`;
+  return ` ${attributes.join(" ")}`;
 }
 __name(buildLayerAttributes, "buildLayerAttributes");

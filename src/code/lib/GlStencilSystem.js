@@ -14,27 +14,27 @@ var initGlStencilSystem = __esm(() => {
       this._renderer = renderer;
       renderer.renderTarget.onRenderTargetChange.add(this);
     }
-    contextChange(e) {
-      this._gl = e;
+    contextChange(gl) {
+      this._gl = gl;
       this._comparisonFuncMapping = {
-        always: e.ALWAYS,
-        never: e.NEVER,
-        equal: e.EQUAL,
-        "not-equal": e.NOTEQUAL,
-        less: e.LESS,
-        "less-equal": e.LEQUAL,
-        greater: e.GREATER,
-        "greater-equal": e.GEQUAL,
+        always: gl.ALWAYS,
+        never: gl.NEVER,
+        equal: gl.EQUAL,
+        "not-equal": gl.NOTEQUAL,
+        less: gl.LESS,
+        "less-equal": gl.LEQUAL,
+        greater: gl.GREATER,
+        "greater-equal": gl.GEQUAL,
       };
       this._stencilOpsMapping = {
-        keep: e.KEEP,
-        zero: e.ZERO,
-        replace: e.REPLACE,
-        invert: e.INVERT,
-        "increment-clamp": e.INCR,
-        "decrement-clamp": e.DECR,
-        "increment-wrap": e.INCR_WRAP,
-        "decrement-wrap": e.DECR_WRAP,
+        keep: gl.KEEP,
+        zero: gl.ZERO,
+        replace: gl.REPLACE,
+        invert: gl.INVERT,
+        "increment-clamp": gl.INCR,
+        "decrement-clamp": gl.DECR,
+        "increment-wrap": gl.INCR_WRAP,
+        "decrement-wrap": gl.DECR_WRAP,
       };
       this._activeGpuRenderTarget = null;
       this.resetState();
@@ -51,31 +51,31 @@ var initGlStencilSystem = __esm(() => {
       this._stencilCache.stencilMode = STENCIL_MODES.NONE;
       this._stencilCache.stencilReference = 0;
     }
-    setStencilMode(e, t) {
+    setStencilMode(stencilMode, stencilReference) {
       let activeGpuRenderTarget =
         this._activeGpuRenderTarget ??
         (this._activeGpuRenderTarget = this._renderer.renderTarget.getGpuRenderTarget(this._activeRenderTarget));
-      let a = this._gl;
-      let s = GpuStencilModesToPixi[e];
+      let gl = this._gl;
+      let stencilModeState = GpuStencilModesToPixi[stencilMode];
       let stencilCache = this._stencilCache;
-      activeGpuRenderTarget.stencilMode = e;
-      activeGpuRenderTarget.stencilReference = t;
-      if (e === STENCIL_MODES.DISABLED) {
+      activeGpuRenderTarget.stencilMode = stencilMode;
+      activeGpuRenderTarget.stencilReference = stencilReference;
+      if (stencilMode === STENCIL_MODES.DISABLED) {
         if (this._stencilCache.enabled) {
           this._stencilCache.enabled = false;
-          a.disable(a.STENCIL_TEST);
+          gl.disable(gl.STENCIL_TEST);
         }
         return;
       }
       if (!this._stencilCache.enabled) {
         this._stencilCache.enabled = true;
-        a.enable(a.STENCIL_TEST);
+        gl.enable(gl.STENCIL_TEST);
       }
-      if (e !== stencilCache.stencilMode || stencilCache.stencilReference !== t) {
-        stencilCache.stencilMode = e;
-        stencilCache.stencilReference = t;
-        a.stencilFunc(this._comparisonFuncMapping[s.stencilBack.compare], t, 255);
-        a.stencilOp(a.KEEP, a.KEEP, this._stencilOpsMapping[s.stencilBack.passOp]);
+      if (stencilMode !== stencilCache.stencilMode || stencilCache.stencilReference !== stencilReference) {
+        stencilCache.stencilMode = stencilMode;
+        stencilCache.stencilReference = stencilReference;
+        gl.stencilFunc(this._comparisonFuncMapping[stencilModeState.stencilBack.compare], stencilReference, 255);
+        gl.stencilOp(gl.KEEP, gl.KEEP, this._stencilOpsMapping[stencilModeState.stencilBack.passOp]);
       }
     }
     destroy() {

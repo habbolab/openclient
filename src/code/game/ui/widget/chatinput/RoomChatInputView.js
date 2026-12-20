@@ -72,44 +72,44 @@ var RoomChatInputView = class RoomChatInputView {
   _chatReminderCount = 0;
   _helpButtonHideTimer = null;
   _chatStyleSelector = null;
-  onTypingTimerCompleteBound = __name((e) => {
-    this.onTypingTimerComplete(e);
+  onTypingTimerCompleteBound = __name((timerEvent) => {
+    this.onTypingTimerComplete(timerEvent);
   }, "onTypingTimerCompleteBound");
-  onIdleTimerCompleteBound = __name((e) => {
-    this.onIdleTimerComplete(e);
+  onIdleTimerCompleteBound = __name((timerEvent) => {
+    this.onIdleTimerComplete(timerEvent);
   }, "onIdleTimerCompleteBound");
-  onNuxIdleTimerComplete = __name((e) => {
-    this.handleNuxIdleTimerComplete(e);
+  onNuxIdleTimerComplete = __name((timerEvent) => {
+    this.handleNuxIdleTimerComplete(timerEvent);
   }, "onNuxIdleTimerComplete");
-  onChatReminderTimerBound = __name((e) => {
-    this.onChatReminderTimer(e);
+  onChatReminderTimerBound = __name((timerEvent) => {
+    this.onChatReminderTimer(timerEvent);
   }, "onChatReminderTimerBound");
-  onRemoveDimmerBound = __name((e) => {
-    this.onRemoveDimmer(e);
+  onRemoveDimmerBound = __name((timerEvent) => {
+    this.onRemoveDimmer(timerEvent);
   }, "onRemoveDimmerBound");
   updatePositionBound = __name(() => {
     this.updatePosition();
   }, "updatePositionBound");
-  windowMouseEventProcessorBound = __name((e = null, t = null) => {
-    this.windowMouseEventProcessor(e, t);
+  windowMouseEventProcessorBound = __name((windowEvent = null, windowModel = null) => {
+    this.windowMouseEventProcessor(windowEvent, windowModel);
   }, "windowMouseEventProcessorBound");
-  windowKeyEventProcessorBound = __name((e = null, t = null) => {
-    this.windowKeyEventProcessor(e, t);
+  windowKeyEventProcessorBound = __name((windowEvent = null, windowModel = null) => {
+    this.windowKeyEventProcessor(windowEvent, windowModel);
   }, "windowKeyEventProcessorBound");
-  keyUpHandlerBound = __name((e) => {
-    this.keyUpHandler(e);
+  keyUpHandlerBound = __name((windowKeyboardEvent) => {
+    this.keyUpHandler(windowKeyboardEvent);
   }, "keyUpHandlerBound");
-  onInputChangedBound = __name((e) => {
-    this.onInputChanged(e);
+  onInputChangedBound = __name((windowEvent) => {
+    this.onInputChanged(windowEvent);
   }, "onInputChangedBound");
-  onInputHoverRegionMouseEventBound = __name((e) => {
-    this.onInputHoverRegionMouseEvent(e);
+  onInputHoverRegionMouseEventBound = __name((windowMouseEvent) => {
+    this.onInputHoverRegionMouseEvent(windowMouseEvent);
   }, "onInputHoverRegionMouseEventBound");
-  onHelpButtonMouseEventBound = __name((e) => {
-    this.onHelpButtonMouseEvent(e);
+  onHelpButtonMouseEventBound = __name((windowMouseEvent) => {
+    this.onHelpButtonMouseEvent(windowMouseEvent);
   }, "onHelpButtonMouseEventBound");
-  onHelpButtonHideTimer = __name((e) => {
-    this.handleHelpButtonHideTimer(e);
+  onHelpButtonHideTimer = __name((timerEvent) => {
+    this.handleHelpButtonHideTimer(timerEvent);
   }, "onHelpButtonHideTimer");
   get window() {
     return this._window;
@@ -218,11 +218,11 @@ var RoomChatInputView = class RoomChatInputView {
   }
   createWindow() {
     if (this._bubblecont != null) return;
-    let e = this._isGameSession ? "chatinput_game_window" : "chatinput_window_new";
-    let content = this.widget.assets?.getAssetByName(e)?.content;
+    let assetName = this._isGameSession ? "chatinput_game_window" : "chatinput_window_new";
+    let content = this.widget.assets?.getAssetByName(assetName)?.content;
     if (content == null) return;
-    let r = this.widget.windowManager?.buildFromXML(content, this._isGameSession ? 2 : 1);
-    this._window = WindowTypeGuards.isWindowContainer(r) ? r : null;
+    let builtWindow = this.widget.windowManager?.buildFromXML(content, this._isGameSession ? 2 : 1);
+    this._window = WindowTypeGuards.isWindowContainer(builtWindow) ? builtWindow : null;
     if (
       this._window != null &&
       ((this._window.width = this._window.desktop.width),
@@ -296,43 +296,43 @@ var RoomChatInputView = class RoomChatInputView {
       let sessionDataManager = this.sessionDataManager;
       let freeFlowChat = this.widget.handler.container?.freeFlowChat;
       if (sessionDataManager == null || freeFlowChat == null || freeFlowChat.chatStyleLibrary == null) return;
-      let a = [];
-      let s = this.widget.roomUi?.getProperty("disabled.custom.chat.styles", "").split(",") ?? [];
-      let o = sessionDataManager.hasSecurity?.(SecurityLevelEnum.EMPLOYEE) === true;
-      for (let d of freeFlowChat.chatStyleLibrary.getStyleIds()) {
-        let style = freeFlowChat.chatStyleLibrary.getStyle(d);
+      let styleIds = [];
+      let disabledStyleIds = this.widget.roomUi?.getProperty("disabled.custom.chat.styles", "").split(",") ?? [];
+      let isEmployee = sessionDataManager.hasSecurity?.(SecurityLevelEnum.EMPLOYEE) === true;
+      for (let styleId of freeFlowChat.chatStyleLibrary.getStyleIds()) {
+        let style = freeFlowChat.chatStyleLibrary.getStyle(styleId);
         if (!(style == null || style.isSystemStyle)) {
-          if (this.isNftChatStyle(d)) {
-            if (sessionDataManager.hasNftChatStyle?.(d) === true) {
-              a.push(d);
+          if (this.isNftChatStyle(styleId)) {
+            if (sessionDataManager.hasNftChatStyle?.(styleId) === true) {
+              styleIds.push(styleId);
             }
             continue;
           }
-          if (this.isStaticStyle(d) && !style.purchasable) {
-            if (style.isStaffOverrideable && o) {
-              a.push(d);
+          if (this.isStaticStyle(styleId) && !style.purchasable) {
+            if (style.isStaffOverrideable && isEmployee) {
+              styleIds.push(styleId);
               continue;
             }
-            if (style.isAmbassadorOnly && (o || sessionDataManager.isAmbassador === true)) {
-              a.push(d);
+            if (style.isAmbassadorOnly && (isEmployee || sessionDataManager.isAmbassador === true)) {
+              styleIds.push(styleId);
               continue;
             }
-            if (s.includes(d.toString())) continue;
+            if (disabledStyleIds.includes(styleId.toString())) continue;
             if (style.isHcOnly && sessionDataManager.hasClub === true) {
-              a.push(d);
+              styleIds.push(styleId);
               continue;
             }
             if (!style.isHcOnly && !style.isAmbassadorOnly) {
-              a.push(d);
+              styleIds.push(styleId);
               continue;
             }
           }
-          if (sessionDataManager.hasPurchasableChatStyle?.(d) === true) {
-            a.push(d);
+          if (sessionDataManager.hasPurchasableChatStyle?.(styleId) === true) {
+            styleIds.push(styleId);
           }
         }
       }
-      this.createChatStyleSelectorMenuItems(a);
+      this.createChatStyleSelectorMenuItems(styleIds);
       return;
     }
     let childByName = this._bubblecont?.findChildByName("chat_input_container");
@@ -340,11 +340,11 @@ var RoomChatInputView = class RoomChatInputView {
       childByName.removeListItemAt(0);
     }
   }
-  isNftChatStyle(e) {
-    return e >= 1e3 && e <= 9999;
+  isNftChatStyle(styleId) {
+    return styleId >= 1e3 && styleId <= 9999;
   }
-  isStaticStyle(e) {
-    return e < 1e3;
+  isStaticStyle(styleId) {
+    return styleId < 1e3;
   }
   customChatStylesEnabled() {
     return this.widget.roomUi?.getBoolean("custom.chat.styles.enabled") === true;
@@ -384,7 +384,7 @@ var RoomChatInputView = class RoomChatInputView {
       this.widget.windowManager?.destroy(childByName);
     }
   }
-  updatePosition(e = null) {
+  updatePosition(event = null) {
     if (this._window == null || this._bubblecont == null) return;
     this._window.width = this._window.desktop.width;
     this._window.height = this._window.desktop.height;
@@ -413,21 +413,21 @@ var RoomChatInputView = class RoomChatInputView {
     }
     let toolBarWidth = this.widget.getToolBarWidth();
     let friendBarWidth = this.widget.getFriendBarWidth();
-    let a = this._window.desktop.width / 2 - this._bubblecont.width / 2;
-    let s = 0;
-    let o = this._bubblecont.width + RoomChatInputView.MARGIN_H;
+    let centeredX = this._window.desktop.width / 2 - this._bubblecont.width / 2;
+    let targetX = 0;
+    let requiredWidth = this._bubblecont.width + RoomChatInputView.MARGIN_H;
     if (
-      this._window.desktop.width - toolBarWidth - friendBarWidth > o &&
-      a >= toolBarWidth + RoomChatInputView.MARGIN_H + RoomChatInputView.TOOLBAR_EXTRA_H &&
-      a + this._bubblecont.width <= this._window.desktop.width - friendBarWidth
+      this._window.desktop.width - toolBarWidth - friendBarWidth > requiredWidth &&
+      centeredX >= toolBarWidth + RoomChatInputView.MARGIN_H + RoomChatInputView.TOOLBAR_EXTRA_H &&
+      centeredX + this._bubblecont.width <= this._window.desktop.width - friendBarWidth
     ) {
-      s = a;
+      targetX = centeredX;
       this._bubblecont.y = this._window.desktop.height - 104;
     } else {
-      s = this.widget.getRoomToolsWidth() + RoomChatInputView.MARGIN_H;
+      targetX = this.widget.getRoomToolsWidth() + RoomChatInputView.MARGIN_H;
       this._bubblecont.y = this._window.desktop.height - 160;
     }
-    this._bubblecont.x = Math.max(a, s);
+    this._bubblecont.x = Math.max(centeredX, targetX);
     this._chatStyleSelector?.alignMenuToSelector();
     this._habbiconSelector?.alignToAnchor();
   }
@@ -469,21 +469,21 @@ var RoomChatInputView = class RoomChatInputView {
       this._blockText.visible = true;
     }
   }
-  updateBlockText(e) {
+  updateBlockText(seconds) {
     if (this._blockText != null) {
       this._blockText.caption =
-        this.widget.localizations?.registerParameter("chat.input.alert.flood", "time", `${e}`) ?? "";
+        this.widget.localizations?.registerParameter("chat.input.alert.flood", "time", `${seconds}`) ?? "";
     }
   }
-  displaySpecialChatMessage(e, t = "") {
+  displaySpecialChatMessage(command, userName = "") {
     if (!(this.widget.anotherFieldHasFocus || this._bubblecont == null || this._inputField == null)) {
       this._inputField.enable();
       this._inputField.selectable = true;
       this._inputField.text = "";
       this.setInputFieldFocus();
-      this._inputField.text += `${e} `;
-      if (t.length > 0) {
-        this._inputField.text += `${t} `;
+      this._inputField.text += `${command} `;
+      if (userName.length > 0) {
+        this._inputField.text += `${userName} `;
       }
       this._inputField.setSelection(this._inputField.text.length, this._inputField.text.length);
       this._lastInputText = this._inputField.text;
@@ -510,24 +510,24 @@ var RoomChatInputView = class RoomChatInputView {
     )
       return;
     this.setInputFieldFocus();
-    let r = 0;
-    let a = false;
-    let s = 0;
+    let charCode = 0;
+    let shiftKey = false;
+    let keyCode = 0;
     if (windowEvent instanceof WindowKeyboardEvent || windowEvent instanceof FlashKeyboardEvent) {
-      r = windowEvent.charCode;
-      a = windowEvent.shiftKey;
-      s = windowEvent.keyCode;
+      charCode = windowEvent.charCode;
+      shiftKey = windowEvent.shiftKey;
+      keyCode = windowEvent.keyCode;
     } else return;
-    if (r === Keyboard.SPACE) {
+    if (charCode === Keyboard.SPACE) {
       this.checkSpecialKeywordForInput();
     }
-    if (r === Keyboard.ENTER || s === Keyboard.ENTER) {
-      this.sendChatFromInputField(a);
+    if (charCode === Keyboard.ENTER || keyCode === Keyboard.ENTER) {
+      this.sendChatFromInputField(shiftKey);
       this.setButtonPressedState(true);
     }
-    if (r === Keyboard.BACKSPACE && this._inputField != null) {
-      let o = this._inputField.text.split(" ");
-      if (o[0] === this._chatModeIdWhisper && o.length === 3 && o[2] === "") {
+    if (charCode === Keyboard.BACKSPACE && this._inputField != null) {
+      let parts = this._inputField.text.split(" ");
+      if (parts[0] === this._chatModeIdWhisper && parts.length === 3 && parts[2] === "") {
         this._inputField.text = "";
         this._lastInputText = "";
       }
@@ -538,7 +538,7 @@ var RoomChatInputView = class RoomChatInputView {
       this.setButtonPressedState(false);
     }
   }
-  setButtonPressedState(e) {}
+  setButtonPressedState(pressed) {}
   onInputChanged(windowEvent) {
     if (this.widget.anotherFieldHasFocus) return;
     let window = windowEvent.window;
@@ -656,14 +656,14 @@ var RoomChatInputView = class RoomChatInputView {
       this._inputField.focus();
     }
   }
-  setInputFieldColor(e) {
+  setInputFieldColor(color) {
     if (this._inputField == null) return;
-    this._inputField.textColor = e;
+    this._inputField.textColor = color;
     let textFormat = this._inputField.getTextFormat();
-    textFormat.color = e;
+    textFormat.color = color;
     this._inputField.setTextFormat(textFormat);
   }
-  sendChatFromInputField(e = false) {
+  sendChatFromInputField(shift = false) {
     if (
       (this._isGameSession && this._window?.visible !== true) ||
       this.widget.floodBlocked ||
@@ -673,48 +673,49 @@ var RoomChatInputView = class RoomChatInputView {
       this._inputField.text === ""
     )
       return;
-    let t = e && !this._isGameSession ? RoomWidgetChatMessage.CHAT_TYPE_SHOUT : RoomWidgetChatMessage.CHAT_TYPE_SPEAK;
-    let r = this._inputField.text;
-    let a = r.split(" ");
-    let s = "";
-    let o = "";
-    switch (a[0]) {
+    let chatType =
+      shift && !this._isGameSession ? RoomWidgetChatMessage.CHAT_TYPE_SHOUT : RoomWidgetChatMessage.CHAT_TYPE_SPEAK;
+    let text = this._inputField.text;
+    let words = text.split(" ");
+    let recipientName = "";
+    let remainingInput = "";
+    switch (words[0]) {
       case ":dev":
         break;
       case this._chatModeIdWhisper:
         if (this._isGameSession) break;
-        t = RoomWidgetChatMessage.CHAT_TYPE_WHISPER;
-        s = a[1] ?? "";
-        o = `${this._chatModeIdWhisper} ${s} `;
-        a.shift();
-        a.shift();
+        chatType = RoomWidgetChatMessage.CHAT_TYPE_WHISPER;
+        recipientName = words[1] ?? "";
+        remainingInput = `${this._chatModeIdWhisper} ${recipientName} `;
+        words.shift();
+        words.shift();
         break;
       case this._chatModeIdShout:
         if (this._isGameSession) break;
-        t = RoomWidgetChatMessage.CHAT_TYPE_SHOUT;
-        a.shift();
+        chatType = RoomWidgetChatMessage.CHAT_TYPE_SHOUT;
+        words.shift();
         break;
       case this._chatModeIdSpeak:
         if (this._isGameSession) break;
-        t = RoomWidgetChatMessage.CHAT_TYPE_SPEAK;
-        a.shift();
+        chatType = RoomWidgetChatMessage.CHAT_TYPE_SPEAK;
+        words.shift();
         break;
     }
-    r = a.join(" ");
-    let d = SystemChatStyleEnum.NORMAL;
+    text = words.join(" ");
+    let styleId = SystemChatStyleEnum.NORMAL;
     if (this.customChatStylesEnabled() && this._chatStyleSelector != null) {
-      d = this._chatStyleSelector.selectedStyleId;
+      styleId = this._chatStyleSelector.selectedStyleId;
     }
     this._roomChatInputViewTypingTimer?.reset();
     this._idleTimer?.reset();
-    this.widget.sendChat(r, t, s, d);
+    this.widget.sendChat(text, chatType, recipientName, styleId);
     this._isTyping = false;
     if (this._typingStatusSent) {
       this.sendTypingMessage();
     }
     this._typingStatusSent = false;
-    this._inputField.text = o;
-    this._lastInputText = o;
+    this._inputField.text = remainingInput;
+    this._lastInputText = remainingInput;
   }
   _rdb7d24d0b36752() {
     return this._inputField?.focused === true
@@ -724,22 +725,22 @@ var RoomChatInputView = class RoomChatInputView {
   get sessionDataManager() {
     return this.widget.handler.container?.sessionDataManager ?? null;
   }
-  createChatStyleSelectorMenuItems(e) {
+  createChatStyleSelectorMenuItems(styleIds) {
     let childByName = this._bubblecont?.findChildByName("styles");
     if (childByName == null) return;
     if (this._chatStyleSelector == null) {
       this._chatStyleSelector = new ChatStyleSelector(this, childByName);
       this._chatStyleSelector.gridColumns = Math.max(
         ChatStyleSelector.MIN_GRID_COLUMNS,
-        Math.min(ChatStyleSelector.MAX_GRID_COLUMNS, Math.floor(e.length / 6) + 1),
+        Math.min(ChatStyleSelector.MAX_GRID_COLUMNS, Math.floor(styleIds.length / 6) + 1),
       );
     } else {
       this._chatStyleSelector.clear();
     }
     let chatStyleLibrary = this.widget.handler.container?.freeFlowChat?.chatStyleLibrary;
-    for (let i = e.length - 1; i >= 0; i--) {
-      let s = e[i];
-      this._chatStyleSelector.addItem(s, chatStyleLibrary?.getStyle(s)?.selectorPreview ?? null);
+    for (let i = styleIds.length - 1; i >= 0; i--) {
+      let styleId = styleIds[i];
+      this._chatStyleSelector.addItem(styleId, chatStyleLibrary?.getStyle(styleId)?.selectorPreview ?? null);
     }
     this._chatStyleSelector.initSelection();
     this._chatStyleSelector.initFontSizeSelection(this.widget.handler.container?.freeFlowChat?.chatFontSizeMode ?? 0);
@@ -777,12 +778,12 @@ var RoomChatInputView = class RoomChatInputView {
       }
     }
   }
-  chatInputWindowProcedure = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
-      this.hideSelectorsIfClickOutside(t);
+  chatInputWindowProcedure = __name((windowEvent, windowModel) => {
+    if (windowEvent.type === WindowMouseEvent.CLICK) {
+      this.hideSelectorsIfClickOutside(windowModel);
     } else {
-      if (e.type === WindowMouseEvent.CLICK_AWAY) {
-        this.hideSelectorsIfClickOutside(e.related);
+      if (windowEvent.type === WindowMouseEvent.CLICK_AWAY) {
+        this.hideSelectorsIfClickOutside(windowEvent.related);
       }
     }
   }, "chatInputWindowProcedure");
@@ -799,8 +800,8 @@ var RoomChatInputView = class RoomChatInputView {
       this._chatStyleSelector.hide();
     }
   }
-  onHabbiconButtonMouseEvent = __name((e) => {
-    if (this.habbiconsEnabled() && e.type === WindowMouseEvent.CLICK) {
+  onHabbiconButtonMouseEvent = __name((windowMouseEvent) => {
+    if (this.habbiconsEnabled() && windowMouseEvent.type === WindowMouseEvent.CLICK) {
       if (this._habbiconSelector != null) {
         this.hideChatStyleSelector();
         this._habbiconSelector.toggle();
@@ -853,16 +854,16 @@ var RoomChatInputView = class RoomChatInputView {
     this.hideHabbiconSelector();
     this.hideChatStyleSelector();
   }
-  insertHabbiconToken(e) {
+  insertHabbiconToken(token) {
     if (!(
       this.widget.anotherFieldHasFocus ||
       !this.habbiconsEnabled() ||
       this._inputField == null ||
-      e == null ||
-      e.length === 0
+      token == null ||
+      token.length === 0
     )) {
       this.setInputFieldFocus();
-      this._inputField.text += e;
+      this._inputField.text += token;
       this._inputField.setSelection(this._inputField.text.length, this._inputField.text.length);
       this._lastInputText = this._inputField.text;
     }
@@ -918,10 +919,10 @@ var RoomChatInputView = class RoomChatInputView {
       this._habbiconAssetsListenerRegistered = false;
     }
   }
-  onHabbiconButtonDataUpdated = __name((e) => {
+  onHabbiconButtonDataUpdated = __name((event) => {
     this.updateHabbiconButtonSetIcon();
   }, "onHabbiconButtonDataUpdated");
-  onHabbiconAssetsLoaded = __name((e) => {
+  onHabbiconAssetsLoaded = __name((event) => {
     this.updateHabbiconButtonSetIcon();
   }, "onHabbiconAssetsLoaded");
   updateHabbiconButtonSetIcon() {
@@ -929,21 +930,21 @@ var RoomChatInputView = class RoomChatInputView {
       this.clearHabbiconButtonSetIcon();
       return;
     }
-    let e = this.resolveHabbiconButtonSetIconCollectionId();
-    if (e <= 0) {
+    let collectionId = this.resolveHabbiconButtonSetIconCollectionId();
+    if (collectionId <= 0) {
       this.clearHabbiconButtonSetIcon();
       return;
     }
-    if (this._habbiconButtonSetIconCollectionId === e && this._habbiconButtonSetIconBitmap != null) {
+    if (this._habbiconButtonSetIconCollectionId === collectionId && this._habbiconButtonSetIconBitmap != null) {
       this._chatExtraSetIcon.visible = true;
       return;
     }
-    let outlinedCollectionIconBitmap = HabbiconAssetManager.getOutlinedCollectionIconBitmap(e);
+    let outlinedCollectionIconBitmap = HabbiconAssetManager.getOutlinedCollectionIconBitmap(collectionId);
     if (outlinedCollectionIconBitmap == null) {
       this.clearHabbiconButtonSetIcon();
       return;
     }
-    this.setHabbiconButtonSetIconBitmap(e, outlinedCollectionIconBitmap);
+    this.setHabbiconButtonSetIconBitmap(collectionId, outlinedCollectionIconBitmap);
   }
   setHabbiconButtonSetIconBitmap(habbiconButtonSetIconCollectionId, bitmapData) {
     let bitmapData2 = new BitmapData(bitmapData.width, bitmapData.height, true, 0);
@@ -971,17 +972,17 @@ var RoomChatInputView = class RoomChatInputView {
     if (habbiconController == null || !habbiconController.hasLoadedShopData) return 0;
     let recentHabbiconIds = habbiconController.recentHabbiconIds;
     if (recentHabbiconIds != null && recentHabbiconIds.length > 0) {
-      let r = this.resolveCollectionIdForHabbicon(habbiconController, recentHabbiconIds[0] | 0);
-      if (r > 0) return r;
+      let collectionId = this.resolveCollectionIdForHabbicon(habbiconController, recentHabbiconIds[0] | 0);
+      if (collectionId > 0) return collectionId;
     }
     return this.resolveDefaultHabbiconButtonCollectionId(habbiconController);
   }
-  resolveCollectionIdForHabbicon(habbiconController, t) {
-    if (t <= 0) return 0;
-    let r = habbiconController.tryGetShopItem(t);
-    if (r != null && r.collectionId > 0) return r.collectionId;
-    for (let a of habbiconController.shopCollections ?? [])
-      if (a != null && a.rewardHabbiconId === t) return a.collectionId;
+  resolveCollectionIdForHabbicon(habbiconController, habbiconId) {
+    if (habbiconId <= 0) return 0;
+    let shopItem = habbiconController.tryGetShopItem(habbiconId);
+    if (shopItem != null && shopItem.collectionId > 0) return shopItem.collectionId;
+    for (let collection of habbiconController.shopCollections ?? [])
+      if (collection != null && collection.rewardHabbiconId === habbiconId) return collection.collectionId;
     return 0;
   }
   resolveDefaultHabbiconButtonCollectionId(habbiconController) {
@@ -1016,10 +1017,10 @@ var RoomChatInputView = class RoomChatInputView {
   get habbiconController() {
     return this._widget?.roomUi?.habbiconController ?? null;
   }
-  static isWindowInTree(e, t) {
-    for (; e != null;) {
-      if (e === t) return true;
-      e = e.parent;
+  static isWindowInTree(node, root) {
+    for (; node != null;) {
+      if (node === root) return true;
+      node = node.parent;
     }
     return false;
   }

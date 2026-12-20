@@ -8,8 +8,8 @@ var SelfDonationTool = class extends Component {
   _r017864ed9551ee = null;
   _r8c30606c3a7b18 = null;
   _previewerDisposed = false;
-  constructor(roomEvents, t, r = 0, assetLibraryCollection = null) {
-    super(t, r, assetLibraryCollection);
+  constructor(roomEvents, context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
     this._roomEvents = roomEvents;
     this._presetManager = new UbuntuPresetManager(roomEvents);
   }
@@ -28,16 +28,16 @@ var SelfDonationTool = class extends Component {
     this.context.addLinkEventTracker(this);
     this._messageEvents = [];
     this._messageEvents.push(new SelfDonationResultMessageEvent((event) => this.onSelfDonationResult(event)));
-    for (let e of this._messageEvents) this.addMessageEvent(e);
+    for (let messageEvent of this._messageEvents) this.addMessageEvent(messageEvent);
   }
   get linkPattern() {
     return "selfdonation/";
   }
-  linkReceived(e) {
-    let t = e.split("/");
-    if (!(t.length < 2)) {
+  linkReceived(link) {
+    let parts = link.split("/");
+    if (!(parts.length < 2)) {
       false;
-      if (t[1] === "open") {
+      if (parts[1] === "open") {
         this.open();
       }
     }
@@ -57,10 +57,10 @@ var SelfDonationTool = class extends Component {
     }
     this.onDonate(new ChestItemType(false, floorItemDataByName.id, ""), r, String(t.code));
   }
-  onDonate(e, t, r = "") {
-    let a = this.validate(e, t, r);
-    if (a != null) {
-      this._roomEvents.windowManager.alert("${wiredfurni.error.title}", a, 0, null);
+  onDonate(chestItemType, amount, bodyKey = "") {
+    let validationError = this.validate(chestItemType, amount, bodyKey);
+    if (validationError != null) {
+      this._roomEvents.windowManager.alert("${wiredfurni.error.title}", validationError, 0, null);
       return;
     }
     if (this._communication == null || this._communication.connection == null) {
@@ -73,45 +73,51 @@ var SelfDonationTool = class extends Component {
       return;
     }
     this._communication.connection.send(
-      new SelfDonateItemMessageComposer(e.isWallItem, e.typeId, e.legacyPosterId, t, r),
+      new SelfDonateItemMessageComposer(
+        chestItemType.isWallItem,
+        chestItemType.typeId,
+        chestItemType.legacyPosterId,
+        amount,
+        bodyKey,
+      ),
     );
   }
-  onSelfDonationResult = __name((e) => {
-    let parser = e.getParser();
+  onSelfDonationResult = __name((event) => {
+    let parser = event.getParser();
     if (parser == null) return;
-    let r;
-    let a;
+    let bodyKey;
+    let titleKey;
     switch (parser.resultCode) {
       case SelfDonationResultMessageParser.RESULT_SUCCESS:
-        r = "selfdonation.result.success";
-        a = "selfdonation.success";
+        bodyKey = "selfdonation.result.success";
+        titleKey = "selfdonation.success";
         break;
       case SelfDonationResultMessageParser.RESULT_NOT_ALLOWED:
-        r = "selfdonation.result.not_allowed";
-        a = "selfdonation.fail";
+        bodyKey = "selfdonation.result.not_allowed";
+        titleKey = "selfdonation.fail";
         break;
       default:
-        r = "selfdonation.result.failed";
-        a = "selfdonation.fail";
+        bodyKey = "selfdonation.result.failed";
+        titleKey = "selfdonation.fail";
         break;
     }
-    let localization = this.localization.getLocalization(a, a);
-    let localization2 = this.localization.getLocalization(r, r);
+    let localization = this.localization.getLocalization(titleKey, titleKey);
+    let localization2 = this.localization.getLocalization(bodyKey, bodyKey);
     this._roomEvents.windowManager.alert(localization, localization2, 0, null);
   }, "onSelfDonationResult");
-  validate(e, t, r) {
+  validate(chestItemType, amount, r) {
     return (!false || r === "") && !this.isSandboxEnvironment
       ? this.sandboxWarningText
-      : e == null
+      : chestItemType == null
         ? this.localization.getLocalization("selfdonation.select_item", "Select a furniture item first.")
-        : t < 1 || t > SelfDonationToolView.MAX_AMOUNT
+        : amount < 1 || amount > SelfDonationToolView.MAX_AMOUNT
           ? this.localization.getLocalizationWithParams(
               "selfdonation.invalid_amount",
               "Please enter an amount between 1 and %max%.",
               "max",
               `${SelfDonationToolView.MAX_AMOUNT}`,
             )
-          : this.getFurnitureData(e) == null
+          : this.getFurnitureData(chestItemType) == null
             ? this.localization.getLocalization(
                 "selfdonation.invalid_item",
                 "This item cannot be donated from the sandbox tool.",
@@ -152,7 +158,8 @@ var SelfDonationTool = class extends Component {
       this._r017864ed9551ee?.dispose();
       this._r017864ed9551ee = null;
       this._r8c30606c3a7b18 = null;
-      if (this._messageEvents != null) for (let e of this._messageEvents) this.removeMessageEvent(e);
+      if (this._messageEvents != null)
+        for (let messageEvent of this._messageEvents) this.removeMessageEvent(messageEvent);
       this._messageEvents = null;
       if (this._view != null) {
         this._view.dispose();

@@ -15,25 +15,30 @@ var RoomTileCursorLogic = class RoomTileCursorLogic extends ObjectLogicBase {
     }
   }
   processUpdateMessage(roomObjectUpdateMessage) {
-    let t = roomObjectUpdateMessage instanceof RoomObjectTileCursorUpdateMessage ? roomObjectUpdateMessage : null;
-    if (t != null) {
-      if (!(this._lastSourceEventId != null && this._lastSourceEventId === t.sourceEventId)) {
-        if (t.toggleVisibility) {
+    let tileCursorMessage =
+      roomObjectUpdateMessage instanceof RoomObjectTileCursorUpdateMessage ? roomObjectUpdateMessage : null;
+    if (tileCursorMessage != null) {
+      if (!(this._lastSourceEventId != null && this._lastSourceEventId === tileCursorMessage.sourceEventId)) {
+        if (tileCursorMessage.toggleVisibility) {
           this._hiddenOnPurpose = !this._hiddenOnPurpose;
         }
         super.processUpdateMessage(roomObjectUpdateMessage);
         if (this.object != null) {
-          if (this._hiddenOnPurpose || !t.visible) {
+          if (this._hiddenOnPurpose || !tileCursorMessage.visible) {
             this.object.setState(RoomTileCursorLogic.STATE_DISABLED, 0);
           } else {
-            this.object.getModelController().setNumber(RoomObjectVariableEnum.TILE_CURSOR_HEIGHT, t.height);
+            this.object
+              .getModelController()
+              .setNumber(RoomObjectVariableEnum.TILE_CURSOR_HEIGHT, tileCursorMessage.height);
             this.object.setState(
-              t.height > 0.8 ? RoomTileCursorLogic.STATE_SHOW_TILE_HEIGHT : RoomTileCursorLogic.STATE_ENABLED,
+              tileCursorMessage.height > 0.8
+                ? RoomTileCursorLogic.STATE_SHOW_TILE_HEIGHT
+                : RoomTileCursorLogic.STATE_ENABLED,
               0,
             );
           }
         }
-        this._lastSourceEventId = t.sourceEventId;
+        this._lastSourceEventId = tileCursorMessage.sourceEventId;
       }
     }
   }

@@ -10,7 +10,7 @@ var ChatHistoryBuffer = class ChatHistoryBuffer {
   }
   dispose() {
     this._component?.chatHistoryScrollView?.deactivateView();
-    for (let e of this._entries) e.bitmap.dispose();
+    for (let entry of this._entries) entry.bitmap.dispose();
     this._entries = [];
     this._component = null;
   }
@@ -20,16 +20,16 @@ var ChatHistoryBuffer = class ChatHistoryBuffer {
   insertChat(chatItem) {
     let component = this._component;
     if (component?.chatBubbleFactory == null) return;
-    let r;
+    let historyLineEntry;
     try {
-      r = component.chatBubbleFactory.getHistoryLineEntry(chatItem);
+      historyLineEntry = component.chatBubbleFactory.getHistoryLineEntry(chatItem);
     } catch (error) {
       if ((typeof error == "object" && error != null && "errorID" in error ? Number(error.errorID) : -1) === 2015)
         return;
       throw error;
     }
-    this._entries.push(r);
-    this.checkBufferOverflowAndSpliceTop(r);
+    this._entries.push(historyLineEntry);
+    this.checkBufferOverflowAndSpliceTop(historyLineEntry);
     let chatHistoryScrollView = component.chatHistoryScrollView;
     if (chatHistoryScrollView?.isActive) {
       chatHistoryScrollView.addHistoryEntry(this._entries[this._entries.length - 1]);
@@ -46,9 +46,10 @@ var ChatHistoryBuffer = class ChatHistoryBuffer {
     return this._entries;
   }
   get totalHeight() {
-    let e = 0;
-    for (let t of this._entries) e += t.bitmap.height - t.overlap.y - ChatHistoryLayoutEnum.ENTRY_VERTICAL_OVERLAP;
-    return e;
+    let height = 0;
+    for (let entry of this._entries)
+      height += entry.bitmap.height - entry.overlap.y - ChatHistoryLayoutEnum.ENTRY_VERTICAL_OVERLAP;
+    return height;
   }
   checkBufferOverflowAndSpliceTop(chatHistoryEntryBitmapBubble) {
     let component = this._component;

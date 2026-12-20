@@ -1,5 +1,5 @@
-function getUrlExtension(i) {
-  return i.split(".").pop().split("?").shift().split("#").shift();
+function getUrlExtension(url) {
+  return url.split(".").pop().split("?").shift().split("#").shift();
 }
 var Resolver;
 var initResolver = __esm(() => {
@@ -17,9 +17,12 @@ var initResolver = __esm(() => {
     constructor() {
       this._defaultBundleIdentifierOptions = {
         connector: "-",
-        createBundleAssetId: __name((e, t) => `${e}${this._bundleIdConnector}${t}`, "createBundleAssetId"),
+        createBundleAssetId: __name(
+          (bundleId, assetId) => `${bundleId}${this._bundleIdConnector}${assetId}`,
+          "createBundleAssetId",
+        ),
         extractAssetIdFromBundle: __name(
-          (e, t) => t.replace(`${e}${this._bundleIdConnector}`, ""),
+          (bundleId, bundleAssetId) => bundleAssetId.replace(`${bundleId}${this._bundleIdConnector}`, ""),
           "extractAssetIdFromBundle",
         ),
       };
@@ -32,18 +35,18 @@ var initResolver = __esm(() => {
       this._resolverHash = {};
       this._bundles = {};
     }
-    setBundleIdentifier(e) {
-      this._bundleIdConnector = e.connector ?? this._bundleIdConnector;
-      this._createBundleAssetId = e.createBundleAssetId ?? this._createBundleAssetId;
-      this._extractAssetIdFromBundle = e.extractAssetIdFromBundle ?? this._extractAssetIdFromBundle;
+    setBundleIdentifier(bundleIdentifier) {
+      this._bundleIdConnector = bundleIdentifier.connector ?? this._bundleIdConnector;
+      this._createBundleAssetId = bundleIdentifier.createBundleAssetId ?? this._createBundleAssetId;
+      this._extractAssetIdFromBundle = bundleIdentifier.extractAssetIdFromBundle ?? this._extractAssetIdFromBundle;
       if (this._extractAssetIdFromBundle("foo", this._createBundleAssetId("foo", "bar")) !== "bar")
         throw new Error("[Resolver] GenerateBundleAssetId are not working correctly");
     }
-    prefer(...e) {
-      e.forEach((t) => {
-        this._preferredOrder.push(t);
-        if (!t.priority) {
-          t.priority = Object.keys(t.params);
+    prefer(...preferredOrders) {
+      preferredOrders.forEach((preferredOrder) => {
+        this._preferredOrder.push(preferredOrder);
+        if (!preferredOrder.priority) {
+          preferredOrder.priority = Object.keys(preferredOrder.params);
         }
       });
       this._resolverHash = {};
@@ -77,25 +80,32 @@ var initResolver = __esm(() => {
     setDefaultSearchParams(defaultSearchParams) {
       if (typeof defaultSearchParams == "string") this._defaultSearchParams = defaultSearchParams;
       else {
-        let t = defaultSearchParams;
-        this._defaultSearchParams = Object.keys(t)
-          .map((r) => `${encodeURIComponent(r)}=${encodeURIComponent(t[r])}`)
+        let params = defaultSearchParams;
+        this._defaultSearchParams = Object.keys(params)
+          .map((key) => `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`)
           .join("&");
       }
     }
-    getAlias(e) {
-      let { alias: t, src: r } = e;
+    getAlias(asset) {
+      let { alias, src } = asset;
       return convertToList(
-        t || r,
-        (s) => (typeof s == "string" ? s : Array.isArray(s) ? s.map((o) => o?.src ?? o) : s?.src ? s.src : s),
+        alias || src,
+        (value) =>
+          typeof value == "string"
+            ? value
+            : Array.isArray(value)
+              ? value.map((item) => item?.src ?? item)
+              : value?.src
+                ? value.src
+                : value,
         true,
       );
     }
-    removeAlias(e, t) {
-      if (this._assetMap[e]) {
-        if (!(t && t !== this._resolverHash[e])) {
-          delete this._resolverHash[e];
-          delete this._assetMap[e];
+    removeAlias(alias, asset) {
+      if (this._assetMap[alias]) {
+        if (!(asset && asset !== this._resolverHash[alias])) {
+          delete this._resolverHash[alias];
+          delete this._assetMap[alias];
         }
       }
     }
@@ -104,180 +114,182 @@ var initResolver = __esm(() => {
         warn("[Resolver] Manifest already exists, this will be overwritten");
       }
       this._manifest = manifest;
-      manifest.bundles.forEach((t) => {
-        this.addBundle(t.name, t.assets);
+      manifest.bundles.forEach((bundle) => {
+        this.addBundle(bundle.name, bundle.assets);
       });
     }
-    addBundle(e, t) {
-      let r = [];
-      let a = t;
-      if (!Array.isArray(t)) {
-        a = Object.entries(t).map(([s, o]) =>
-          typeof o == "string" || Array.isArray(o) ? { alias: s, src: o } : { alias: s, ...o },
+    addBundle(bundleId, assets) {
+      let assetIds = [];
+      let assetList = assets;
+      if (!Array.isArray(assets)) {
+        assetList = Object.entries(assets).map(([alias, src]) =>
+          typeof src == "string" || Array.isArray(src) ? { alias, src } : { alias, ...src },
         );
       }
-      a.forEach((s) => {
-        let src = s.src;
-        let alias = s.alias;
-        let c;
+      assetList.forEach((asset) => {
+        let src = asset.src;
+        let alias = asset.alias;
+        let aliases;
         if (typeof alias == "string") {
-          let f = this._createBundleAssetId(e, alias);
-          r.push(f);
-          c = [alias, f];
+          let f = this._createBundleAssetId(bundleId, alias);
+          assetIds.push(f);
+          aliases = [alias, f];
         } else {
-          let f = alias.map((l) => this._createBundleAssetId(e, l));
-          r.push(...f);
-          c = [...alias, ...f];
+          let f = alias.map((aliasName) => this._createBundleAssetId(bundleId, aliasName));
+          assetIds.push(...f);
+          aliases = [...alias, ...f];
         }
-        this.add({ ...s, alias: c, src });
+        this.add({ ...asset, alias: aliases, src });
       });
-      this._bundles[e] = r;
+      this._bundles[bundleId] = assetIds;
     }
-    add(e) {
-      let t = [];
-      if (Array.isArray(e)) {
-        t.push(...e);
+    add(assets) {
+      let assetList = [];
+      if (Array.isArray(assets)) {
+        assetList.push(...assets);
       } else {
-        t.push(e);
+        assetList.push(assets);
       }
-      let r;
-      r = __name((s) => {
-        if (this.hasKey(s)) {
-          warn(`[Resolver] already has key: ${s} overwriting`);
+      let keyCheck;
+      keyCheck = __name((key) => {
+        if (this.hasKey(key)) {
+          warn(`[Resolver] already has key: ${key} overwriting`);
         }
       }, "keyCheck");
-      convertToList(t).forEach((s) => {
-        let { src: o } = s;
-        let { data: d, format: c, loadParser: f, parser: l } = s;
-        let b = convertToList(o).map((m) =>
-          typeof m == "string" ? createStringVariations(m) : Array.isArray(m) ? m : [m],
+      convertToList(assetList).forEach((asset) => {
+        let { src } = asset;
+        let { data, format, loadParser, parser } = asset;
+        let srcVariations = convertToList(src).map((srcItem) =>
+          typeof srcItem == "string" ? createStringVariations(srcItem) : Array.isArray(srcItem) ? srcItem : [srcItem],
         );
-        let alias = this.getAlias(s);
+        let alias = this.getAlias(asset);
         if (Array.isArray(alias)) {
-          alias.forEach(r);
+          alias.forEach(keyCheck);
         } else {
-          r(alias);
+          keyCheck(alias);
         }
-        let u = [];
-        let p = __name((m) => {
-          let v = this._parsers.find((w) => w.test(m));
-          return { src: m, ...v?.parse(m) };
+        let resolvedAssets = [];
+        let parseUrl = __name((url) => {
+          let matchedParser = this._parsers.find((candidate) => candidate.test(url));
+          return { src: url, ...matchedParser?.parse(url) };
         }, "parseUrl");
-        b.forEach((m) => {
-          m.forEach((v) => {
-            let w = {};
-            if (typeof v != "object") {
-              w = p(v);
+        srcVariations.forEach((variations) => {
+          variations.forEach((variation) => {
+            let resolved = {};
+            if (typeof variation != "object") {
+              resolved = parseUrl(variation);
             } else {
-              d = v.data ?? d;
-              c = v.format ?? c;
-              if (v.loadParser || v.parser) {
-                f = v.loadParser ?? f;
-                l = v.parser ?? l;
+              data = variation.data ?? data;
+              format = variation.format ?? format;
+              if (variation.loadParser || variation.parser) {
+                loadParser = variation.loadParser ?? loadParser;
+                parser = variation.parser ?? parser;
               }
-              w = { ...p(v.src), ...v };
+              resolved = { ...parseUrl(variation.src), ...variation };
             }
-            if (!alias) throw new Error(`[Resolver] alias is undefined for this asset: ${w.src}`);
-            w = this._buildResolvedAsset(w, {
+            if (!alias) throw new Error(`[Resolver] alias is undefined for this asset: ${resolved.src}`);
+            resolved = this._buildResolvedAsset(resolved, {
               aliases: alias,
-              data: d,
-              format: c,
-              loadParser: f,
-              parser: l,
-              progressSize: s.progressSize,
+              data,
+              format,
+              loadParser,
+              parser,
+              progressSize: asset.progressSize,
             });
-            u.push(w);
+            resolvedAssets.push(resolved);
           });
         });
-        alias.forEach((m) => {
-          this._assetMap[m] = u;
+        alias.forEach((aliasName) => {
+          this._assetMap[aliasName] = resolvedAssets;
         });
       });
     }
-    resolveBundle(e) {
-      let t = isSingleItem(e);
-      e = convertToList(e);
-      let r = {};
-      e.forEach((a) => {
-        let s = this._bundles[a];
-        if (s) {
-          let o = this.resolve(s);
-          let d = {};
-          for (let c in o) {
-            let f = o[c];
-            d[this._extractAssetIdFromBundle(a, c)] = f;
+    resolveBundle(bundleIds) {
+      let isSingle = isSingleItem(bundleIds);
+      bundleIds = convertToList(bundleIds);
+      let result = {};
+      bundleIds.forEach((bundleId) => {
+        let assetIds = this._bundles[bundleId];
+        if (assetIds) {
+          let resolved = this.resolve(assetIds);
+          let bundle = {};
+          for (let assetId in resolved) {
+            let asset = resolved[assetId];
+            bundle[this._extractAssetIdFromBundle(bundleId, assetId)] = asset;
           }
-          r[a] = d;
+          result[bundleId] = bundle;
         }
       });
-      return t ? r[e[0]] : r;
+      return isSingle ? result[bundleIds[0]] : result;
     }
-    resolveUrl(e) {
-      let t = this.resolve(e);
-      if (typeof e != "string") {
-        let r = {};
-        for (let a in t) r[a] = t[a].src;
-        return r;
+    resolveUrl(keys) {
+      let resolved = this.resolve(keys);
+      if (typeof keys != "string") {
+        let urls = {};
+        for (let key in resolved) urls[key] = resolved[key].src;
+        return urls;
       }
-      return t.src;
+      return resolved.src;
     }
-    resolve(e) {
-      let t = isSingleItem(e);
-      e = convertToList(e);
-      let r = {};
-      e.forEach((a) => {
-        if (!this._resolverHash[a])
-          if (this._assetMap[a]) {
-            let s = this._assetMap[a];
-            let o = this._getPreferredOrder(s);
-            o?.priority.forEach((d) => {
-              o.params[d].forEach((c) => {
-                let f = s.filter((l) => (l[d] ? l[d] === c : false));
-                if (f.length) {
-                  s = f;
+    resolve(keys) {
+      let isSingle = isSingleItem(keys);
+      keys = convertToList(keys);
+      let result = {};
+      keys.forEach((key) => {
+        if (!this._resolverHash[key])
+          if (this._assetMap[key]) {
+            let assets = this._assetMap[key];
+            let preferredOrder = this._getPreferredOrder(assets);
+            preferredOrder?.priority.forEach((priorityKey) => {
+              preferredOrder.params[priorityKey].forEach((priorityValue) => {
+                let matches = assets.filter((asset) =>
+                  asset[priorityKey] ? asset[priorityKey] === priorityValue : false,
+                );
+                if (matches.length) {
+                  assets = matches;
                 }
               });
             });
-            this._resolverHash[a] = s[0];
-          } else this._resolverHash[a] = this._buildResolvedAsset({ alias: [a], src: a }, {});
-        r[a] = this._resolverHash[a];
+            this._resolverHash[key] = assets[0];
+          } else this._resolverHash[key] = this._buildResolvedAsset({ alias: [key], src: key }, {});
+        result[key] = this._resolverHash[key];
       });
-      return t ? r[e[0]] : r;
+      return isSingle ? result[keys[0]] : result;
     }
-    hasKey(e) {
-      return !!this._assetMap[e];
+    hasKey(key) {
+      return !!this._assetMap[key];
     }
-    hasBundle(e) {
-      return !!this._bundles[e];
+    hasBundle(bundleId) {
+      return !!this._bundles[bundleId];
     }
-    _getPreferredOrder(e) {
-      for (let i = 0; i < e.length; i++) {
-        let r = e[i];
-        let a = this._preferredOrder.find((s) => s.params.format.includes(r.format));
-        if (a) return a;
+    _getPreferredOrder(assets) {
+      for (let i = 0; i < assets.length; i++) {
+        let asset = assets[i];
+        let preferredOrder = this._preferredOrder.find((candidate) => candidate.params.format.includes(asset.format));
+        if (preferredOrder) return preferredOrder;
       }
       return this._preferredOrder[0];
     }
-    _appendDefaultSearchParams(e) {
-      if (!this._defaultSearchParams) return e;
-      let t = /\?/.test(e) ? "&" : "?";
-      return `${e}${t}${this._defaultSearchParams}`;
+    _appendDefaultSearchParams(url) {
+      if (!this._defaultSearchParams) return url;
+      let separator = /\?/.test(url) ? "&" : "?";
+      return `${url}${separator}${this._defaultSearchParams}`;
     }
-    _buildResolvedAsset(e, t) {
-      let { aliases: r, data: a, loadParser: s, parser: o, format: d, progressSize: c } = t;
+    _buildResolvedAsset(asset, options) {
+      let { aliases, data, loadParser, parser, format, progressSize } = options;
       if (this._basePath || this._rootPath) {
-        e.src = path.toAbsolute(e.src, this._basePath, this._rootPath);
+        asset.src = path.toAbsolute(asset.src, this._basePath, this._rootPath);
       }
-      e.alias = r ?? e.alias ?? [e.src];
-      e.src = this._appendDefaultSearchParams(e.src);
-      e.data = { ...(a || {}), ...e.data };
-      e.loadParser = s ?? e.loadParser;
-      e.parser = o ?? e.parser;
-      e.format = d ?? e.format ?? getUrlExtension(e.src);
-      if (c !== void 0) {
-        e.progressSize = c;
+      asset.alias = aliases ?? asset.alias ?? [asset.src];
+      asset.src = this._appendDefaultSearchParams(asset.src);
+      asset.data = { ...(data || {}), ...asset.data };
+      asset.loadParser = loadParser ?? asset.loadParser;
+      asset.parser = parser ?? asset.parser;
+      asset.format = format ?? asset.format ?? getUrlExtension(asset.src);
+      if (progressSize !== void 0) {
+        asset.progressSize = progressSize;
       }
-      return e;
+      return asset;
     }
   };
   Resolver.RETINA_PREFIX = /@([0-9\.]+)x/;

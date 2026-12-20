@@ -17,7 +17,7 @@ var ConfirmBreedingRequestParser = class {
       this._pet2.dispose();
       this._pet2 = null;
     }
-    for (let e of this._rarityCategories) e.dispose();
+    for (let rarityCategory of this._rarityCategories) rarityCategory.dispose();
     this._rarityCategories = [];
     return true;
   }

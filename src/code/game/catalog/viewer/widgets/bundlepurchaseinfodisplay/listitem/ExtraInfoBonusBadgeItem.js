@@ -1,6 +1,6 @@
 var ExtraInfoBonusBadgeItem = class extends ExtraInfoListItem {
-  constructor(t, extraInfoItemData, catalog) {
-    super(null, t, extraInfoItemData, ExtraInfoListItem.ALIGN_TOP);
+  constructor(itemId, extraInfoItemData, catalog) {
+    super(null, itemId, extraInfoItemData, ExtraInfoListItem.ALIGN_TOP);
     this._catalog = catalog;
   }
   static {

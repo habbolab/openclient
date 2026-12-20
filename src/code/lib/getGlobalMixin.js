@@ -1,5 +1,5 @@
-function bgr2rgb(i) {
-  return ((i & 255) << 16) + (i & 65280) + ((i >> 16) & 255);
+function bgr2rgb(color) {
+  return ((color & 255) << 16) + (color & 65280) + ((color >> 16) & 255);
 }
 var getGlobalMixin;
 var initGetGlobalMixin = __esm(() => {
@@ -11,43 +11,43 @@ var initGetGlobalMixin = __esm(() => {
   initMultiplyColors();
   __name(bgr2rgb, "bgr2rgb");
   getGlobalMixin = {
-    getGlobalAlpha(i) {
-      if (i)
+    getGlobalAlpha(skipUpdate) {
+      if (skipUpdate)
         return this.renderGroup
           ? this.renderGroup.worldAlpha
           : this.parentRenderGroup
             ? this.parentRenderGroup.worldAlpha * this.alpha
             : this.alpha;
-      let e = this.alpha;
-      let t = this.parent;
-      for (; t;) {
-        e *= t.alpha;
-        t = t.parent;
+      let alpha = this.alpha;
+      let parent = this.parent;
+      for (; parent;) {
+        alpha *= parent.alpha;
+        parent = parent.parent;
       }
-      return e;
+      return alpha;
     },
-    getGlobalTransform(i = new Matrix(), e) {
-      if (e) return i.copyFrom(this.worldTransform);
+    getGlobalTransform(matrix = new Matrix(), skipUpdate) {
+      if (skipUpdate) return matrix.copyFrom(this.worldTransform);
       this.updateLocalTransform();
-      let t = updateTransformBackwards(this, matrixPool.get().identity());
-      i.appendFrom(this.localTransform, t);
-      matrixPool.return(t);
-      return i;
+      let parentTransform = updateTransformBackwards(this, matrixPool.get().identity());
+      matrix.appendFrom(this.localTransform, parentTransform);
+      matrixPool.return(parentTransform);
+      return matrix;
     },
-    getGlobalTint(i) {
-      if (i)
+    getGlobalTint(skipUpdate) {
+      if (skipUpdate)
         return this.renderGroup
           ? bgr2rgb(this.renderGroup.worldColor)
           : this.parentRenderGroup
             ? bgr2rgb(multiplyColors(this.localColor, this.parentRenderGroup.worldColor))
             : this.tint;
-      let e = this.localColor;
-      let t = this.parent;
-      for (; t;) {
-        e = multiplyColors(e, t.localColor);
-        t = t.parent;
+      let color = this.localColor;
+      let parent = this.parent;
+      for (; parent;) {
+        color = multiplyColors(color, parent.localColor);
+        parent = parent.parent;
       }
-      return bgr2rgb(e);
+      return bgr2rgb(color);
     },
   };
 });

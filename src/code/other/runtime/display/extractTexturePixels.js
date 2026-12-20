@@ -1,4 +1,4 @@
-function extractTexturePixels(i) {
-  return i instanceof Texture ? (applicationRenderer?.extract.pixels(i) ?? null) : null;
+function extractTexturePixels(texture) {
+  return texture instanceof Texture ? (applicationRenderer?.extract.pixels(texture) ?? null) : null;
 }
 __name(extractTexturePixels, "extractTexturePixels");

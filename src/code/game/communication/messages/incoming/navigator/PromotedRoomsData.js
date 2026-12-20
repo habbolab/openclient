@@ -17,7 +17,7 @@ var PromotedRoomsData = class {
   dispose() {
     if (!this._disposed) {
       this._disposed = true;
-      if (this._entries) for (let e of this._entries) e.dispose();
+      if (this._entries) for (let entry of this._entries) entry.dispose();
       this._entries = null;
     }
   }

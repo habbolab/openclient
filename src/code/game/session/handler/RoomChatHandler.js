@@ -90,9 +90,9 @@ var RoomChatHandler = class extends BaseHandler {
     if (petData == null) return;
     let petUserData = session.userDataManager.getPetUserData(petData.id);
     if (petUserData == null) return;
-    let o = RoomSessionChatEvent.CHAT_TYPE_PETRESPECT;
+    let chatType = RoomSessionChatEvent.CHAT_TYPE_PETRESPECT;
     if (parser.isTreat()) {
-      o = RoomSessionChatEvent.CHAT_TYPE_PETTREAT;
+      chatType = RoomSessionChatEvent.CHAT_TYPE_PETTREAT;
     }
     this.dispatch(
       new RoomSessionChatEvent(
@@ -100,7 +100,7 @@ var RoomChatHandler = class extends BaseHandler {
         session,
         petUserData.roomObjectId,
         "",
-        o,
+        chatType,
         SystemChatStyleEnum.GENERIC,
       ),
     );
@@ -111,22 +111,22 @@ var RoomChatHandler = class extends BaseHandler {
     if (parser == null || session == null) return;
     let petUserData = session.userDataManager.getPetUserData(parser.petId);
     if (petUserData == null) return;
-    let s = RoomSessionChatEvent.CHAT_TYPE_PETREVIVE;
+    let chatType = RoomSessionChatEvent.CHAT_TYPE_PETREVIVE;
     switch (parser.supplementType) {
       case PetSupplementTypeEnum.REVIVE:
-        s = RoomSessionChatEvent.CHAT_TYPE_PETREVIVE;
+        chatType = RoomSessionChatEvent.CHAT_TYPE_PETREVIVE;
         break;
       case PetSupplementTypeEnum.REBREED_FERTILIZER:
-        s = RoomSessionChatEvent.CHAT_TYPE_PET_REBREED_FERTILIZE;
+        chatType = RoomSessionChatEvent.CHAT_TYPE_PET_REBREED_FERTILIZE;
         break;
       case PetSupplementTypeEnum.SPEED_FERTILIZER:
-        s = RoomSessionChatEvent.CHAT_TYPE_PET_SPEED_FERTILIZE;
+        chatType = RoomSessionChatEvent.CHAT_TYPE_PET_SPEED_FERTILIZE;
         break;
     }
-    let o = -1;
+    let userRoomObjectId = -1;
     let userData = session.userDataManager.getUserData(parser.userId);
     if (userData != null) {
-      o = userData.roomObjectId;
+      userRoomObjectId = userData.roomObjectId;
     }
     this.dispatch(
       new RoomSessionChatEvent(
@@ -134,10 +134,10 @@ var RoomChatHandler = class extends BaseHandler {
         session,
         petUserData.roomObjectId,
         "",
-        s,
+        chatType,
         SystemChatStyleEnum.GENERIC,
         null,
-        o,
+        userRoomObjectId,
       ),
     );
   }
@@ -181,8 +181,8 @@ var RoomChatHandler = class extends BaseHandler {
   onRoomShout(messageEvent) {
     this.dispatchChatEvent(messageEvent, RoomSessionChatEvent.CHAT_TYPE_SHOUT);
   }
-  dispatchChatEvent(e, t) {
-    let parser = e.getParser();
+  dispatchChatEvent(messageEvent, chatType) {
+    let parser = messageEvent.getParser();
     let session = this.getSession();
     if (!(parser == null || session == null)) {
       this.dispatch(
@@ -191,7 +191,7 @@ var RoomChatHandler = class extends BaseHandler {
           session,
           parser.userId,
           parser.text,
-          t,
+          chatType,
           parser.styleId,
           parser.links,
           -1,

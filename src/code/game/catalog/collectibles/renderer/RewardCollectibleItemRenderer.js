@@ -1,7 +1,7 @@
 var RewardCollectibleItemRenderer = class extends AbstractCollectibleItemRenderer {
-  constructor(collectiblesController, rewardClaim, a, rewardClaimsTab) {
+  constructor(collectiblesController, rewardClaim, clickTarget, rewardClaimsTab) {
     let baseItemWrapper = new BaseItemWrapper(rewardClaim.claimItem);
-    super(collectiblesController, baseItemWrapper, a);
+    super(collectiblesController, baseItemWrapper, clickTarget);
     this._collectiblesController = collectiblesController;
     this._rewardClaim = rewardClaim;
     this._rewardClaimsTab = rewardClaimsTab;
@@ -26,9 +26,9 @@ var RewardCollectibleItemRenderer = class extends AbstractCollectibleItemRendere
       this.walletText.caption = this._rewardClaim.wallet;
     }
   }
-  updateExpiresText(t) {
+  updateExpiresText(formattedExpiryDate) {
     if (this.expiresText != null) {
-      this.expiresText.caption = `<b>${this.localization.getLocalization("collectibles.claim.expiration")}</b> ${t}`;
+      this.expiresText.caption = `<b>${this.localization.getLocalization("collectibles.claim.expiration")}</b> ${formattedExpiryDate}`;
     }
   }
   get item() {

@@ -18,23 +18,26 @@ var UserListCtrl = class UserListCtrl {
   dispose() {
     this._navigator = null;
   }
-  refresh(itemListWindow, t, r, a) {
-    let s = [];
-    let o = r.toLowerCase();
-    for (let d of t)
-      if (((r === "" || d.userName.toLowerCase().includes(o)) && s.push(d), s.length >= UserListCtrl.DISPLAY_LIMIT))
+  refresh(itemListWindow, users, filterText, highlightedUserId) {
+    let visibleUsers = [];
+    let lowerFilter = filterText.toLowerCase();
+    for (let d of users)
+      if (
+        ((filterText === "" || d.userName.toLowerCase().includes(lowerFilter)) && visibleUsers.push(d),
+        visibleUsers.length >= UserListCtrl.DISPLAY_LIMIT)
+      )
         break;
     itemListWindow.autoArrangeItems = false;
-    for (let d = 0; !this.refreshEntry(itemListWindow, d, s[d] ?? null, a); d++);
+    for (let d = 0; !this.refreshEntry(itemListWindow, d, visibleUsers[d] ?? null, highlightedUserId); d++);
     itemListWindow.autoArrangeItems = true;
     itemListWindow.invalidate();
-    this._userCount = s.length;
+    this._userCount = visibleUsers.length;
   }
   getRowView() {
     return this._navigator?.getXmlWindow(this._isFriendList ? "ros_friend" : "ros_flat_controller");
   }
-  getBgColor(e, t) {
-    return t ? 4290173439 : e % 2 !== 0 ? 4294967295 : 4293519841;
+  getBgColor(rowIndex, isHighlighted) {
+    return isHighlighted ? 4290173439 : rowIndex % 2 !== 0 ? 4294967295 : 4293519841;
   }
   onBgMouseClick(windowEvent) {
     if (this._navigator == null) return;
@@ -47,48 +50,48 @@ var UserListCtrl = class UserListCtrl {
       this._navigator.send(new RemoveRightsMessageComposer([target.id]));
     }
   }
-  getListEntry(e) {
+  getListEntry(rowId) {
     let rowView = this.getRowView();
     let childByName = rowView.findChildByName("bg_region");
     childByName?.addEventListener(WindowMouseEvent.CLICK, this.onRowBgMouseClick);
     childByName?.addEventListener(WindowMouseEvent.OVER, this.onBgMouseOver);
     childByName?.addEventListener(WindowMouseEvent.OUT, this.onBgMouseOut);
     ExtendedProfileIcon.setup(rowView, this.onUserInfoMouseClick);
-    rowView.id = e;
+    rowView.id = rowId;
     return rowView;
   }
-  refreshEntry(itemListWindow, t, bannedUserData, a) {
-    let s = itemListWindow.getListItemAt(t);
-    if (s == null) {
+  refreshEntry(itemListWindow, rowIndex, bannedUserData, highlightedUserId) {
+    let listItem = itemListWindow.getListItemAt(rowIndex);
+    if (listItem == null) {
       if (bannedUserData == null) return true;
-      s = this.getListEntry(t);
-      itemListWindow.addListItem(s);
+      listItem = this.getListEntry(rowIndex);
+      itemListWindow.addListItem(listItem);
     }
     if (bannedUserData != null) {
-      s.color = this.getBgColor(t, bannedUserData.userId === a);
-      this.refreshEntryDetails(s, bannedUserData);
-      s.visible = true;
-      s.height = 20;
+      listItem.color = this.getBgColor(rowIndex, bannedUserData.userId === highlightedUserId);
+      this.refreshEntryDetails(listItem, bannedUserData);
+      listItem.visible = true;
+      listItem.height = 20;
     } else {
-      s.height = 0;
-      s.visible = false;
+      listItem.height = 0;
+      listItem.visible = false;
     }
     return false;
   }
-  refreshEntryDetails(e, bannedUserData) {
-    e.findChildByName("user_name_txt").caption = bannedUserData.userName;
-    let childByName = e.findChildByName("bg_region");
+  refreshEntryDetails(rowView, bannedUserData) {
+    rowView.findChildByName("user_name_txt").caption = bannedUserData.userName;
+    let childByName = rowView.findChildByName("bg_region");
     if (childByName != null) {
       childByName.id = bannedUserData.userId;
     }
-    let childByName2 = e.findChildByName("user_info_region");
+    let childByName2 = rowView.findChildByName("user_info_region");
     if (childByName2 != null) {
       childByName2.id = bannedUserData.userId;
     }
-    ExtendedProfileIcon.setUserInfoState(false, e);
+    ExtendedProfileIcon.setUserInfoState(false, rowView);
   }
-  onBgMouseOver = __name((e) => {
-    let parent = e.target?.parent;
+  onBgMouseOver = __name((event) => {
+    let parent = event.target?.parent;
     if (parent == null) return;
     parent.color = this.getBgColor(-1, true);
     let childByName = parent.findChildByName("arrow_icon");
@@ -96,8 +99,8 @@ var UserListCtrl = class UserListCtrl {
       childByName.visible = true;
     }
   }, "onBgMouseOver");
-  onBgMouseOut = __name((e) => {
-    let parent = e.target?.parent;
+  onBgMouseOut = __name((event) => {
+    let parent = event.target?.parent;
     if (parent == null) return;
     parent.color = this.getBgColor(parent.id, false);
     let childByName = parent.findChildByName("arrow_icon");
@@ -105,14 +108,14 @@ var UserListCtrl = class UserListCtrl {
       childByName.visible = false;
     }
   }, "onBgMouseOut");
-  onUserInfoMouseClick = __name((e) => {
-    let t = e.target?.id ?? 0;
-    if (!(this._navigator == null || t <= 0)) {
+  onUserInfoMouseClick = __name((event) => {
+    let userId = event.target?.id ?? 0;
+    if (!(this._navigator == null || userId <= 0)) {
       this._navigator.trackGoogle("extendedProfile", "navigator_roomSettingsUsersList");
-      this._navigator.send(new GetExtendedProfileMessageComposer(t));
+      this._navigator.send(new GetExtendedProfileMessageComposer(userId));
     }
   }, "onUserInfoMouseClick");
-  onRowBgMouseClick = __name((e) => {
-    this.onBgMouseClick(e);
+  onRowBgMouseClick = __name((event) => {
+    this.onBgMouseClick(event);
   }, "onRowBgMouseClick");
 };

@@ -6,15 +6,17 @@ var DealPrizeContainer = class extends PrizeContainer {
   _furnitureDatas = [];
   _dealIconBitmap;
   _gridItemLayout;
-  constructor(subProducts, t, catalog) {
+  constructor(subProducts, oddsLevelId, catalog) {
     let assetByName = catalog?.assets.getAssetByName("gridItem");
     let assetByName2 = catalog?.assets.getAssetByName("ctlg_pic_deal_icon_narrow");
-    let o = subProducts.map((d) => catalog?.getFurnitureData(d.productItemTypeId, d.productItemType) ?? null);
-    super("deal", -1, null, t, catalog);
+    let furnitureDatas = subProducts.map(
+      (subProduct) => catalog?.getFurnitureData(subProduct.productItemTypeId, subProduct.productItemType) ?? null,
+    );
+    super("deal", -1, null, oddsLevelId, catalog);
     this._subProducts = subProducts;
     this._gridItemLayout = assetByName?.content ?? null;
     this._dealIconBitmap = assetByName2?.content ?? null;
-    this._furnitureDatas.push(...o);
+    this._furnitureDatas.push(...furnitureDatas);
   }
   setIcon(roomEngine) {
     let childByName = this.view?.findChildByName("image");

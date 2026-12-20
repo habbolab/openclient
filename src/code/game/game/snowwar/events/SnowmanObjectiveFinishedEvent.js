@@ -7,7 +7,7 @@ var SnowmanObjectiveFinishedEvent = class extends SnowWarGameEvent {
   static {
     __name(this, "SnowmanObjectiveFinishedEvent");
   }
-  apply(t) {
+  apply(synchronizedGameStage) {
     this._snowmanObjective?.finish(this._outcome);
   }
   dispose() {

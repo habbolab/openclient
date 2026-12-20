@@ -1,6 +1,6 @@
 var BundlePurchaseExtraInfoWidget = class BundlePurchaseExtraInfoWidget extends CatalogWidget {
-  constructor(t, catalog) {
-    super(t);
+  constructor(window, catalog) {
+    super(window);
     this._catalog = catalog;
   }
   static {
@@ -57,12 +57,12 @@ var BundlePurchaseExtraInfoWidget = class BundlePurchaseExtraInfoWidget extends 
     extraInfoItemData.quantity = this._lastSpinnerValue;
     this._promoItemId = this._extraInfoViewManager?.addItem(extraInfoItemData) ?? -1;
   }
-  updatePromoItem(t) {
+  updatePromoItem(quantity) {
     if (this._promoItemId === -1) return;
     let item = this._extraInfoViewManager?.getItem(this._promoItemId);
     let data = item?.data;
     if (!(item == null || data == null)) {
-      data.quantity = t;
+      data.quantity = quantity;
       item.update(data);
     }
   }
@@ -81,17 +81,17 @@ var BundlePurchaseExtraInfoWidget = class BundlePurchaseExtraInfoWidget extends 
     this._discountItemId = this._extraInfoViewManager?.addItem(extraInfoItemData) ?? -1;
     this._catalog.utils.discountShownEventTrack();
   }
-  updateDiscountValueItem(t) {
+  updateDiscountValueItem(quantity) {
     if (this._discountItemId === -1) return;
     let item = this._extraInfoViewManager?.getItem(this._discountItemId);
     let data = item?.data;
     if (!(item == null || data == null)) {
-      data.quantity = t;
-      data.discountPriceCredits = this._catalog.utils.calculateBundlePrice(true, this._offerPriceInCredits, t);
+      data.quantity = quantity;
+      data.discountPriceCredits = this._catalog.utils.calculateBundlePrice(true, this._offerPriceInCredits, quantity);
       data.discountPriceActivityPoints = this._catalog.utils.calculateBundlePrice(
         true,
         this._offerPriceInActivityPoints,
-        t,
+        quantity,
       );
       item.update(data);
     }
@@ -113,41 +113,41 @@ var BundlePurchaseExtraInfoWidget = class BundlePurchaseExtraInfoWidget extends 
       this._bundleInfoItemId = -1;
     }
   }
-  onResetEvent = __name((t) => {
-    if (!(this.disposed || t.data == null)) {
+  onResetEvent = __name((event) => {
+    if (!(this.disposed || event.data == null)) {
       if (this.window != null) {
         this.window.visible = true;
       }
-      this._offerPriceInCredits = t.data.priceCredits;
-      this._offerPriceInActivityPoints = t.data.priceActivityPoints;
-      this._offerActivityPointType = t.data.activityPointType;
-      this._itemBadgeCode = t.data.badgeCode;
+      this._offerPriceInCredits = event.data.priceCredits;
+      this._offerPriceInActivityPoints = event.data.priceActivityPoints;
+      this._offerActivityPointType = event.data.activityPointType;
+      this._itemBadgeCode = event.data.badgeCode;
       this._extraInfoViewManager?.clear();
       this._discountItemId = -1;
       this._promoItemId = -1;
       this._promoItemDropDownTimer?.start();
     }
   }, "onResetEvent");
-  onSpinnerEvent = __name((t) => {
+  onSpinnerEvent = __name((event) => {
     if (!(
       this.disposed ||
       !this._catalog.bundleDiscountEnabled ||
-      t.type !== CatalogWidgetSpinnerEvent.VALUE_CHANGED
+      event.type !== CatalogWidgetSpinnerEvent.VALUE_CHANGED
     )) {
-      if (t.value !== this._lastSpinnerValue) {
+      if (event.value !== this._lastSpinnerValue) {
         if (
-          t.value >= (this._catalog.bundleDiscountRuleset?.bundleSize ?? Number.MAX_SAFE_INTEGER) &&
+          event.value >= (this._catalog.bundleDiscountRuleset?.bundleSize ?? Number.MAX_SAFE_INTEGER) &&
           this._discountItemId === -1
         ) {
           this.createDiscountValueItem();
         } else {
-          if (t.value < (this._catalog.bundleDiscountRuleset?.bundleSize ?? Number.MAX_SAFE_INTEGER)) {
+          if (event.value < (this._catalog.bundleDiscountRuleset?.bundleSize ?? Number.MAX_SAFE_INTEGER)) {
             this.removeDiscountValueItem();
           }
         }
-        this.updatePromoItem(t.value);
-        this.updateDiscountValueItem(t.value);
-        this._lastSpinnerValue = t.value;
+        this.updatePromoItem(event.value);
+        this.updateDiscountValueItem(event.value);
+        this._lastSpinnerValue = event.value;
         this.removeBundleInfoItem();
         if (this._lastSpinnerValue >= this._catalog.utils.bundleDiscountHighestFlatPriceStep) {
           this.removePromoItem();
@@ -162,13 +162,13 @@ var BundlePurchaseExtraInfoWidget = class BundlePurchaseExtraInfoWidget extends 
       }
     }
   }, "onSpinnerEvent");
-  onHideEvent = __name((t) => {
+  onHideEvent = __name((event) => {
     if (this.window != null) {
       this.window.visible = false;
     }
   }, "onHideEvent");
-  onExtraInfoItemClickedEvent = __name((t) => {
-    switch (t.id) {
+  onExtraInfoItemClickedEvent = __name((event) => {
+    switch (event.id) {
       case this._promoItemId:
         if (this._bundleInfoItemId === -1) {
           this.createBundleInfoItem();
@@ -179,7 +179,7 @@ var BundlePurchaseExtraInfoWidget = class BundlePurchaseExtraInfoWidget extends 
         break;
     }
   }, "onExtraInfoItemClickedEvent");
-  onPromoItemDropDownTimerEvent = __name((t) => {
+  onPromoItemDropDownTimerEvent = __name((event) => {
     this.createPromoItem();
   }, "onPromoItemDropDownTimerEvent");
 };

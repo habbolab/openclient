@@ -10,12 +10,12 @@ var RelationshipStatusEnum = class RelationshipStatusEnum {
   static get displayableStatuses() {
     return [RelationshipStatusEnum.HEART, RelationshipStatusEnum.SMILE, RelationshipStatusEnum.BOBBA];
   }
-  static statusAsString(e) {
-    return RelationshipStatusEnum._asString[e] ?? RelationshipStatusEnum._asString[RelationshipStatusEnum.NONE];
+  static statusAsString(status) {
+    return RelationshipStatusEnum._asString[status] ?? RelationshipStatusEnum._asString[RelationshipStatusEnum.NONE];
   }
-  static stringAsStatus(e) {
-    for (let t of RelationshipStatusEnum.displayableStatuses)
-      if (RelationshipStatusEnum.statusAsString(t) === e) return t;
+  static stringAsStatus(statusName) {
+    for (let status of RelationshipStatusEnum.displayableStatuses)
+      if (RelationshipStatusEnum.statusAsString(status) === statusName) return status;
     return RelationshipStatusEnum.NONE;
   }
 };

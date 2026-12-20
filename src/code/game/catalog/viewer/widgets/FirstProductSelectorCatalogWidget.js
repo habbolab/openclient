@@ -14,7 +14,7 @@ var FirstProductSelectorCatalogWidget = class extends CatalogWidget {
     this.events?.removeEventListener?.(CatalogWidgetEventEnum.WIDGETS_INITIALIZED, this.onWidgetsInitialized);
     super.dispose();
   }
-  onWidgetsInitialized = __name((e) => {
+  onWidgetsInitialized = __name((event) => {
     if (!((this.page?.offers.length ?? 0) === 0 || this.page == null)) {
       this.events?.dispatchEvent?.(new SelectProductEvent(this.page.offers[0]));
     }

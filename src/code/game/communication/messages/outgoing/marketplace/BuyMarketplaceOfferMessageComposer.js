@@ -3,8 +3,8 @@ var BuyMarketplaceOfferMessageComposer = class {
     __name(this, "BuyMarketplaceOfferMessageComposer");
   }
   _array = [];
-  constructor(e) {
-    this._array.push(e);
+  constructor(offerId) {
+    this._array.push(offerId);
   }
   getMessageArray() {
     return this._array ?? [];

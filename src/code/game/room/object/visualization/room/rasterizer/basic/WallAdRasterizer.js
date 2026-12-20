@@ -2,37 +2,50 @@ var WallAdRasterizer = class extends WallRasterizer {
   static {
     __name(this, "WallAdRasterizer");
   }
-  getTextureIdentifier(e, vector3d) {
-    return String(e);
+  getTextureIdentifier(scale, vector3d) {
+    return String(scale);
   }
   initializePlanes() {
-    let e = this.data?.child("wallAds") ?? null;
-    if (e?.length() != null && e.length() > 0) {
-      this.parseWalls(e.toArray()[0]);
+    let wallAdsElement = this.data?.child("wallAds") ?? null;
+    if (wallAdsElement?.length() != null && wallAdsElement.length() > 0) {
+      this.parseWalls(wallAdsElement.toArray()[0]);
     }
   }
-  parseWalls(e) {
-    if (e != null)
-      for (let t of e.child("wallAd").toArray()) {
-        let r = t;
-        let a = String(r.attribute("id") ?? "");
-        if (a.length === 0) continue;
+  parseWalls(wallAdsElement) {
+    if (wallAdsElement != null)
+      for (let wallAdNode of wallAdsElement.child("wallAd").toArray()) {
+        let wallAdElement = wallAdNode;
+        let planeId = String(wallAdElement.attribute("id") ?? "");
+        if (planeId.length === 0) continue;
         let wallPlane = new WallPlane();
-        this.parseVisualizations(wallPlane, r.child("visualization").toArray());
-        if (this.getPlane(a) == null) {
-          this.addPlane(a, wallPlane);
+        this.parseVisualizations(wallPlane, wallAdElement.child("visualization").toArray());
+        if (this.getPlane(planeId) == null) {
+          this.addPlane(planeId, wallPlane);
         } else {
           wallPlane.dispose();
         }
       }
   }
-  render(bitmapData, t, r, a, s, vector3d, d, c = 0, f = 0, l = 0, b = 0, _ = 0) {
-    let u = this.getPlane(t);
-    if (u == null) {
-      u = this.getPlane(PlaneRasterizer.DEFAULT_TYPE);
+  render(
+    bitmapData,
+    type,
+    width,
+    height,
+    scale,
+    vector3d,
+    useTexture,
+    offsetX = 0,
+    offsetY = 0,
+    maxX = 0,
+    maxY = 0,
+    timeSinceStartMs = 0,
+  ) {
+    let plane = this.getPlane(type);
+    if (plane == null) {
+      plane = this.getPlane(PlaneRasterizer.DEFAULT_TYPE);
     }
-    if (u == null) return null;
-    let p = u.render(bitmapData, r, a, s, vector3d, d);
-    return p != null ? new PlaneBitmapData(p, -1) : null;
+    if (plane == null) return null;
+    let renderedTexture = plane.render(bitmapData, width, height, scale, vector3d, useTexture);
+    return renderedTexture != null ? new PlaneBitmapData(renderedTexture, -1) : null;
   }
 };

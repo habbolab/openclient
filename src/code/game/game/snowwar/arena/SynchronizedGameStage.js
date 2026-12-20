@@ -7,36 +7,37 @@ var SynchronizedGameStage = class extends DefaultGameStage {
   _removedGameObjects = [];
   dispose() {
     super.dispose();
-    for (let e of this._gameObjects.getValues()) e.dispose();
+    for (let gameObject of this._gameObjects.getValues()) gameObject.dispose();
     this._gameObjects.dispose();
     this._gameObjects = null;
     this._gameObjectsToBeDeleted = [];
     this._removedGameObjects = [];
   }
-  addGameObject(e, synchronizedGameObject) {
-    this._gameObjects.add(e, synchronizedGameObject);
+  addGameObject(gameObjectId, synchronizedGameObject) {
+    this._gameObjects.add(gameObjectId, synchronizedGameObject);
     synchronizedGameObject.isActive = true;
   }
-  addInactiveGameObject(e, synchronizedGameObject) {
-    this._gameObjects.add(e, synchronizedGameObject);
+  addInactiveGameObject(gameObjectId, synchronizedGameObject) {
+    this._gameObjects.add(gameObjectId, synchronizedGameObject);
     synchronizedGameObject.isActive = false;
   }
-  addGameObjectById(e, synchronizedGameObject) {
-    this._gameObjects.add(e, synchronizedGameObject);
+  addGameObjectById(gameObjectId, synchronizedGameObject) {
+    this._gameObjects.add(gameObjectId, synchronizedGameObject);
     synchronizedGameObject.isActive = true;
-    if (synchronizedGameObject.gameObjectId !== e) throw new Error(`Could not add gameobject with id:${String(e)}`);
+    if (synchronizedGameObject.gameObjectId !== gameObjectId)
+      throw new Error(`Could not add gameobject with id:${String(gameObjectId)}`);
   }
-  removeGameObject(e) {
-    let t = this._gameObjects.remove(e);
-    if (t != null) {
-      t.onRemove();
-      this._removedGameObjects.push(t);
+  removeGameObject(gameObjectId) {
+    let removedGameObject = this._gameObjects.remove(gameObjectId);
+    if (removedGameObject != null) {
+      removedGameObject.onRemove();
+      this._removedGameObjects.push(removedGameObject);
     }
   }
   removeAllGameObjects() {
-    for (let e of this._gameObjects.getValues()) {
-      e.onRemove();
-      this._removedGameObjects.push(e);
+    for (let gameObject of this._gameObjects.getValues()) {
+      gameObject.onRemove();
+      this._removedGameObjects.push(gameObject);
     }
     this._gameObjects = new HabboMap();
   }
@@ -46,8 +47,8 @@ var SynchronizedGameStage = class extends DefaultGameStage {
       synchronizedGameObject.isActive = false;
     }
   }
-  getGameObject(e) {
-    return this._gameObjects.getValue(e) ?? null;
+  getGameObject(gameObjectId) {
+    return this._gameObjects.getValue(gameObjectId) ?? null;
   }
   getGameObjects() {
     return this._gameObjects.getValues();
@@ -59,28 +60,28 @@ var SynchronizedGameStage = class extends DefaultGameStage {
       this._gameObjectsToBeDeleted = [];
     }
   }
-  calculateChecksum(e) {
-    let t = QuickRandom.iterateSeed(e);
-    for (let r of this._gameObjects.getValues()) {
-      if (r.isGhost && r instanceof HumanGameObject) {
-        r.addGhostLocation(e);
+  calculateChecksum(turn) {
+    let checksum = QuickRandom.iterateSeed(turn);
+    for (let gameObject of this._gameObjects.getValues()) {
+      if (gameObject.isGhost && gameObject instanceof HumanGameObject) {
+        gameObject.addGhostLocation(turn);
         continue;
       }
-      if (!r.isActive || r.isGhost) continue;
-      let a = 1;
-      let numberOfVariables = r.numberOfVariables;
+      if (!gameObject.isActive || gameObject.isGhost) continue;
+      let weight = 1;
+      let numberOfVariables = gameObject.numberOfVariables;
       for (let i = 0; i < numberOfVariables; i++) {
-        t += r.getVariable(i) * a;
-        a++;
+        checksum += gameObject.getVariable(i) * weight;
+        weight++;
       }
     }
-    return t;
+    return checksum;
   }
   countActiveObjects(e) {
-    let t = 0;
-    for (let r of this._gameObjects.getValues())
-      if (r.isActive) {
-        t++;
+    let activeCount = 0;
+    for (let gameObject of this._gameObjects.getValues())
+      if (gameObject.isActive) {
+        activeCount++;
       }
   }
   resetRemovedGameObjects() {

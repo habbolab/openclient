@@ -6,95 +6,95 @@ var initChildrenHelperMixin = __esm(() => {
   initDeprecation();
   childrenHelperMixin = {
     allowChildren: true,
-    removeChildren(i = 0, e) {
-      let t = e ?? this.children.length;
-      let r = t - i;
-      let a = [];
-      if (r > 0 && r <= t) {
-        for (let o = t - 1; o >= i; o--) {
-          let d = this.children[o];
+    removeChildren(i = 0, endIndex) {
+      let end = endIndex ?? this.children.length;
+      let range = end - i;
+      let removed = [];
+      if (range > 0 && range <= end) {
+        for (let index = end - 1; index >= i; index--) {
+          let d = this.children[index];
           if (d) {
-            a.push(d);
+            removed.push(d);
             d.parent = null;
           }
         }
-        removeItems(this.children, i, t);
+        removeItems(this.children, i, end);
         let renderGroup = this.renderGroup || this.parentRenderGroup;
         if (renderGroup) {
-          renderGroup.removeChildren(a);
+          renderGroup.removeChildren(removed);
         }
-        for (let i = 0; i < a.length; ++i) {
-          let d = a[i];
+        for (let i = 0; i < removed.length; ++i) {
+          let d = removed[i];
           d.parentRenderLayer?.detach(d);
           this.emit("childRemoved", d, this, i);
-          a[i].emit("removed", this);
+          removed[i].emit("removed", this);
         }
-        if (a.length > 0) {
+        if (removed.length > 0) {
           this._didViewChangeTick++;
         }
-        return a;
-      } else if (r === 0 && this.children.length === 0) return a;
+        return removed;
+      } else if (range === 0 && this.children.length === 0) return removed;
       throw new RangeError("removeChildren: numeric values are outside the acceptable range.");
     },
-    removeChildAt(i) {
-      let e = this.getChildAt(i);
-      return this.removeChild(e);
+    removeChildAt(index) {
+      let child = this.getChildAt(index);
+      return this.removeChild(child);
     },
-    getChildAt(i) {
-      if (i < 0 || i >= this.children.length) throw new Error(`getChildAt: Index (${i}) does not exist.`);
-      return this.children[i];
+    getChildAt(index) {
+      if (index < 0 || index >= this.children.length) throw new Error(`getChildAt: Index (${index}) does not exist.`);
+      return this.children[index];
     },
-    setChildIndex(i, e) {
-      if (e < 0 || e >= this.children.length)
-        throw new Error(`The index ${e} supplied is out of bounds ${this.children.length}`);
-      this.getChildIndex(i);
-      this.addChildAt(i, e);
+    setChildIndex(child, index) {
+      if (index < 0 || index >= this.children.length)
+        throw new Error(`The index ${index} supplied is out of bounds ${this.children.length}`);
+      this.getChildIndex(child);
+      this.addChildAt(child, index);
     },
-    getChildIndex(i) {
-      let index = this.children.indexOf(i);
+    getChildIndex(child) {
+      let index = this.children.indexOf(child);
       if (index === -1) throw new Error("The supplied Container must be a child of the caller");
       return index;
     },
-    addChildAt(i, e) {
+    addChildAt(child, targetIndex) {
       if (!this.allowChildren) {
         deprecation(v8_0_0, "addChildAt: Only Containers will be allowed to add children in v8.0.0");
       }
-      let { children: t } = this;
-      if (e < 0 || e > t.length)
-        throw new Error(`${i}addChildAt: The index ${e} supplied is out of bounds ${t.length}`);
-      let r = i.parent === this;
-      if (i.parent) {
-        let index = i.parent.children.indexOf(i);
-        if (r) {
-          if (index === e) return i;
-          i.parent.children.splice(index, 1);
-        } else i.removeFromParent();
+      let { children } = this;
+      if (targetIndex < 0 || targetIndex > children.length)
+        throw new Error(`${child}addChildAt: The index ${targetIndex} supplied is out of bounds ${children.length}`);
+      let isChildOfThis = child.parent === this;
+      if (child.parent) {
+        let index = child.parent.children.indexOf(child);
+        if (isChildOfThis) {
+          if (index === targetIndex) return child;
+          child.parent.children.splice(index, 1);
+        } else child.removeFromParent();
       }
-      if (e === t.length) {
-        t.push(i);
+      if (targetIndex === children.length) {
+        children.push(child);
       } else {
-        t.splice(e, 0, i);
+        children.splice(targetIndex, 0, child);
       }
       let renderGroup = this.renderGroup || this.parentRenderGroup;
       if (this.sortableChildren) {
         this.sortDirty = true;
       }
-      return r
-        ? (renderGroup && (renderGroup.structureDidChange = true), i)
-        : ((i.parent = this),
-          (i.didChange = true),
-          (i._updateFlags = 15),
-          renderGroup && renderGroup.addChild(i),
-          this.emit("childAdded", i, this, e),
-          i.emit("added", this),
-          i);
+      return isChildOfThis
+        ? (renderGroup && (renderGroup.structureDidChange = true), child)
+        : ((child.parent = this),
+          (child.didChange = true),
+          (child._updateFlags = 15),
+          renderGroup && renderGroup.addChild(child),
+          this.emit("childAdded", child, this, targetIndex),
+          child.emit("added", this),
+          child);
     },
-    swapChildren(i, e) {
-      if (i === e) return;
-      let childIndex = this.getChildIndex(i);
-      let childIndex2 = this.getChildIndex(e);
-      this.children[childIndex] = e;
-      this.children[childIndex2] = i;
+    swapChildren(child, child2) {
+      if (child === child2) return;
+      let childIndex = this.getChildIndex(child);
+      let childIndex2 = this.getChildIndex(child2);
+      this.children[childIndex] = child2;
+      this.children[childIndex2] = child;
       let renderGroup = this.renderGroup || this.parentRenderGroup;
       if (renderGroup) {
         renderGroup.structureDidChange = true;
@@ -104,31 +104,31 @@ var initChildrenHelperMixin = __esm(() => {
     removeFromParent() {
       this.parent?.removeChild(this);
     },
-    reparentChild(...i) {
-      return i.length === 1
-        ? this.reparentChildAt(i[0], this.children.length)
-        : (i.forEach((e) => this.reparentChildAt(e, this.children.length)), i[0]);
+    reparentChild(...children) {
+      return children.length === 1
+        ? this.reparentChildAt(children[0], this.children.length)
+        : (children.forEach((e) => this.reparentChildAt(e, this.children.length)), children[0]);
     },
-    reparentChildAt(i, e) {
-      if (i.parent === this) {
-        this.setChildIndex(i, e);
-        return i;
+    reparentChildAt(child, index) {
+      if (child.parent === this) {
+        this.setChildIndex(child, index);
+        return child;
       }
-      let t = i.worldTransform.clone();
-      i.removeFromParent();
-      this.addChildAt(i, e);
-      let r = this.worldTransform.clone();
-      r.invert();
-      t.prepend(r);
-      i.setFromMatrix(t);
-      return i;
+      let childMatrix = child.worldTransform.clone();
+      child.removeFromParent();
+      this.addChildAt(child, index);
+      let parentMatrix = this.worldTransform.clone();
+      parentMatrix.invert();
+      childMatrix.prepend(parentMatrix);
+      child.setFromMatrix(childMatrix);
+      return child;
     },
-    replaceChild(i, e) {
-      i.updateLocalTransform();
-      this.addChildAt(e, this.getChildIndex(i));
-      e.setFromMatrix(i.localTransform);
-      e.updateLocalTransform();
-      this.removeChild(i);
+    replaceChild(oldChild, newChild) {
+      oldChild.updateLocalTransform();
+      this.addChildAt(newChild, this.getChildIndex(oldChild));
+      newChild.setFromMatrix(oldChild.localTransform);
+      newChild.updateLocalTransform();
+      this.removeChild(oldChild);
     },
   };
 });

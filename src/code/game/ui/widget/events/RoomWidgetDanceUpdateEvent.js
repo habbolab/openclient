@@ -1,6 +1,6 @@
 var RoomWidgetDanceUpdateEvent = class RoomWidgetDanceUpdateEvent extends RoomWidgetUpdateEvent {
-  constructor(style, r = false, a = false) {
-    super(RoomWidgetDanceUpdateEvent.UPDATE_DANCE, r, a);
+  constructor(style, bubbles = false, cancelable = false) {
+    super(RoomWidgetDanceUpdateEvent.UPDATE_DANCE, bubbles, cancelable);
     this.style = style;
   }
   static {

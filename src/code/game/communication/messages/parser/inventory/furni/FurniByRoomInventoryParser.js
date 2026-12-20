@@ -12,16 +12,16 @@ var FurniByRoomInventoryParser = class {
   }
   parse(wrapper) {
     let count = wrapper.readInteger();
-    let r = [];
+    let rooms = [];
     for (let i = 0; i < count; i++)
-      r.push({
+      rooms.push({
         roomId: wrapper.readInteger(),
         roomName: wrapper.readString(),
         ownerName: wrapper.readString(),
         doorMode: wrapper.readInteger(),
         furniCount: wrapper.readInteger(),
       });
-    this._rooms = r;
+    this._rooms = rooms;
     return true;
   }
 };

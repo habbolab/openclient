@@ -11,10 +11,10 @@ var MiniAssetIconButtonPreset = class MiniAssetIconButtonPreset extends WiredUIP
   _hovered = false;
   _assetName = "";
   _onClick = null;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, presetWiredStyle) {
+    super(roomEvents, presetManager, presetWiredStyle);
   }
-  setupPreset(assetName, t, onClick) {
+  setupPreset(assetName, toolTipCaption, onClick) {
     this._assetName = assetName;
     this._container = this._presetWiredStyle.createMiniButton();
     this._onClick = onClick;
@@ -22,7 +22,7 @@ var MiniAssetIconButtonPreset = class MiniAssetIconButtonPreset extends WiredUIP
     this.clickArea.addEventListener(WindowMouseEvent.OVER, this.onHoverStart);
     this.clickArea.addEventListener(WindowMouseEvent.OUT, this.onHoverEnd);
     this.clickArea.addEventListener(WindowMouseEvent.CLICK, this.iconClicked);
-    this.clickArea.toolTipCaption = t;
+    this.clickArea.toolTipCaption = toolTipCaption;
     this.updateUI();
   }
   onHoverEnd = __name((...e) => {

@@ -1,18 +1,18 @@
-function joinXmlAttributes(i) {
-  let e = [];
-  for (let [t, r] of i)
-    if (r != null) {
-      if (typeof r == "string") {
-        if (r === "") continue;
-        e.push(`${t}="${escapeXmlAttribute(r)}"`);
+function joinXmlAttributes(attributes) {
+  let parts = [];
+  for (let [name, value] of attributes)
+    if (value != null) {
+      if (typeof value == "string") {
+        if (value === "") continue;
+        parts.push(`${name}="${escapeXmlAttribute(value)}"`);
         continue;
       }
-      if (typeof r == "boolean") {
-        e.push(`${t}="${r ? 1 : 0}"`);
+      if (typeof value == "boolean") {
+        parts.push(`${name}="${value ? 1 : 0}"`);
         continue;
       }
-      e.push(`${t}="${Math.trunc(r)}"`);
+      parts.push(`${name}="${Math.trunc(value)}"`);
     }
-  return e.join(" ");
+  return parts.join(" ");
 }
 __name(joinXmlAttributes, "joinXmlAttributes");

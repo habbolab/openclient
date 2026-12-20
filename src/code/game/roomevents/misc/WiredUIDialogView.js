@@ -16,16 +16,16 @@ var WiredUIDialogView = class extends WiredUIDialogBaseView {
   initialize() {
     if (!this.initialized) {
       super.initialize();
-      this.window.procedure = (t, r) => {
-        if (!(t instanceof WindowEvent) || t.type !== WindowMouseEvent.CLICK) return;
-        let a = r;
-        if (a.tags.includes("close")) {
+      this.window.procedure = (event, clickedWindow) => {
+        if (!(event instanceof WindowEvent) || event.type !== WindowMouseEvent.CLICK) return;
+        let target = clickedWindow;
+        if (target.tags.includes("close")) {
           this._controller._r21bab0cf2d25ba(this._furniId);
         } else {
-          if (a.name === "primary_button" || a.name === "single_button") {
+          if (target.name === "primary_button" || target.name === "single_button") {
             this._controller._r0b6872c186fa7a(this._furniId, "primary");
           } else {
-            if (a.name === "secondary_button") {
+            if (target.name === "secondary_button") {
               this._controller._r0b6872c186fa7a(this._furniId, "secondary");
             }
           }

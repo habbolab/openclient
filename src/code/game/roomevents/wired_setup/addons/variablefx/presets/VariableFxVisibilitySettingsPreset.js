@@ -102,10 +102,10 @@ var VariableFxVisibilitySettingsPreset = class VariableFxVisibilitySettingsPrese
       variableFxEditorState.showMode !== VariableFxShowModeIds.WHEN_VARIABLE_CHANGES;
     this._refreshing = false;
   }
-  onAudienceChange = __name((e) => {
+  onAudienceChange = __name((selection) => {
     if (this._refreshing) return;
-    let t = e;
-    if (t != null && VariableFxVisibilitySettingsPreset.isVariableAudience(t.id)) {
+    let option = selection;
+    if (option != null && VariableFxVisibilitySettingsPreset.isVariableAudience(option.id)) {
       this._audiencePopup.open(
         this._variables,
         this._state.audienceVariableId,
@@ -117,10 +117,12 @@ var VariableFxVisibilitySettingsPreset = class VariableFxVisibilitySettingsPrese
     }
     this.stateChanged();
   }, "onAudienceChange");
-  onAudienceVariableSaved = __name((e, t, r) => {
-    this._state.visibility = t ? VariableFxVisibilityIds.HAS_VARIABLE_VALUE : VariableFxVisibilityIds.HAS_VARIABLE;
-    this._state.audienceVariableId = e;
-    this._state.audienceVariableValue = t ? r : 0;
+  onAudienceVariableSaved = __name((variableId, hasValue, value) => {
+    this._state.visibility = hasValue
+      ? VariableFxVisibilityIds.HAS_VARIABLE_VALUE
+      : VariableFxVisibilityIds.HAS_VARIABLE;
+    this._state.audienceVariableId = variableId;
+    this._state.audienceVariableValue = hasValue ? value : 0;
     this._state.sanitize();
     this.refreshForState(this._state);
     this._messageListener.variableFxStateChanged(this._state, false);
@@ -145,9 +147,9 @@ var VariableFxVisibilitySettingsPreset = class VariableFxVisibilitySettingsPrese
   get window() {
     return this._section.window;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._section.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._section.resizeToWidth(width);
   }
   get childPresets() {
     return [this._section, this._audiencePopup];
@@ -156,29 +158,29 @@ var VariableFxVisibilitySettingsPreset = class VariableFxVisibilitySettingsPrese
     this._audiencePopup.hide();
   }
   createAudienceOptions() {
-    let e = [];
+    let options = [];
     if (this._state == null || this._state.sourceType === WiredInputSourcePicker.USER_SOURCE) {
-      e.push(
+      options.push(
         new ExpandableDropdownOption(
           VariableFxVisibilityIds.ONLY_USER,
           "${wiredfurni.params.variablefx.visibility.only_user}",
         ),
       );
-      e.push(
+      options.push(
         new ExpandableDropdownOption(
           VariableFxVisibilityIds.GAME_TEAM,
           "${wiredfurni.params.variablefx.visibility.game_team}",
         ),
       );
     }
-    e.push(new ExpandableDropdownOption(this.variableAudienceOptionId, this.variableAudienceOptionText()));
-    e.push(
+    options.push(new ExpandableDropdownOption(this.variableAudienceOptionId, this.variableAudienceOptionText()));
+    options.push(
       new ExpandableDropdownOption(
         VariableFxVisibilityIds.EVERYONE,
         "${wiredfurni.params.variablefx.visibility.everyone}",
       ),
     );
-    return e;
+    return options;
   }
   get variableAudienceOptionId() {
     return this._state != null && this._state.visibility === VariableFxVisibilityIds.HAS_VARIABLE_VALUE
@@ -197,7 +199,7 @@ var VariableFxVisibilitySettingsPreset = class VariableFxVisibilitySettingsPrese
         this._state.audienceVariableId,
       );
     if (this._state.visibility === VariableFxVisibilityIds.HAS_VARIABLE_VALUE) {
-      let t =
+      let valueText =
         RoomEventsUtil.variableValueWithString(audienceVariable, this._state.audienceVariableValue) ??
         String(this._state.audienceVariableValue);
       return this.localizations.getLocalizationWithParams(
@@ -206,7 +208,7 @@ var VariableFxVisibilitySettingsPreset = class VariableFxVisibilitySettingsPrese
         "variable",
         audienceVariable.variableName,
         "value",
-        t,
+        valueText,
       );
     }
     return this.localizations.getLocalizationWithParams(
@@ -221,8 +223,8 @@ var VariableFxVisibilitySettingsPreset = class VariableFxVisibilitySettingsPrese
       ? null
       : RoomEventsUtil.findVariableById(this._variables.variables, this._state.audienceVariableId);
   }
-  static isVariableAudience(e) {
-    return e === VariableFxVisibilityIds.HAS_VARIABLE || e === VariableFxVisibilityIds.HAS_VARIABLE_VALUE;
+  static isVariableAudience(optionId) {
+    return optionId === VariableFxVisibilityIds.HAS_VARIABLE || optionId === VariableFxVisibilityIds.HAS_VARIABLE_VALUE;
   }
   dispose() {
     if (!this.disposed) {

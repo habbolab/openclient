@@ -7,8 +7,8 @@ var FloorEditorPreset = class extends WiredUIPreset {
   _buttonRowPreset;
   _floorDrawingPreset;
   _centeredDrawing;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, presetWiredStyle) {
+    super(roomEvents, presetManager, presetWiredStyle);
   }
   setupPreset(buttonRowPreset, floorDrawingPreset) {
     this._buttonRowPreset = buttonRowPreset;
@@ -24,10 +24,10 @@ var FloorEditorPreset = class extends WiredUIPreset {
   get window() {
     return this._container;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._list.resizeToWidth(e);
-    this._container.width = e;
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._list.resizeToWidth(width);
+    this._container.width = width;
     this._container.height = this._list.window.height;
   }
   get childPresets() {

@@ -30,10 +30,10 @@ var Motion = class {
   start() {
     this._running = true;
   }
-  update(e) {}
+  update(progress) {}
   stop() {
     this._target = null;
     this._running = false;
   }
-  tick(e) {}
+  tick(now) {}
 };

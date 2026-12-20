@@ -5,8 +5,8 @@ var initGpuUploadVideoResource = __esm(() => {
   initGpuUploadImageResource();
   gpuUploadVideoResource = {
     type: "video",
-    upload(i, e, t, r) {
-      gpuUploadImageResource.upload(i, e, t, r);
+    upload(source, texture, gpu, layer) {
+      gpuUploadImageResource.upload(source, texture, gpu, layer);
     },
   };
 });

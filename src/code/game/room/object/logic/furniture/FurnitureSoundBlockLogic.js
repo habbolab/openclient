@@ -32,18 +32,18 @@ var FurnitureSoundBlockLogic = class FurnitureSoundBlockLogic extends FurnitureM
     }
     super.dispose();
   }
-  initialize(e) {
-    super.initialize(e);
-    if (e == null) return;
-    let t = e.child("sound");
-    if (t.length() === 0) return;
-    let r = t.child("sample");
-    if (r.length() === 0) return;
-    let [a] = r.toArray();
-    if (a == null || !(a instanceof Object) || !("attribute" in a)) return;
-    let s = a;
-    this._sampleId = Number.parseInt(String(s.attribute("id") ?? "-1"), 10);
-    this._noPitch = String(s.attribute("nopitch") ?? "") === "true";
+  initialize(xml) {
+    super.initialize(xml);
+    if (xml == null) return;
+    let soundXml = xml.child("sound");
+    if (soundXml.length() === 0) return;
+    let sampleXml = soundXml.child("sample");
+    if (sampleXml.length() === 0) return;
+    let [sampleNode] = sampleXml.toArray();
+    if (sampleNode == null || !(sampleNode instanceof Object) || !("attribute" in sampleNode)) return;
+    let sampleElement = sampleNode;
+    this._sampleId = Number.parseInt(String(sampleElement.attribute("id") ?? "-1"), 10);
+    this._noPitch = String(sampleElement.attribute("nopitch") ?? "") === "true";
     this.object
       ?.getModelController()
       ?.setNumber(RoomObjectVariableEnum.FURNITURE_SOUNDBLOCK_RELATIVE_ANIMATION_SPEED, 1);
@@ -52,8 +52,9 @@ var FurnitureSoundBlockLogic = class FurnitureSoundBlockLogic extends FurnitureM
     super.processUpdateMessage(roomObjectUpdateMessage);
     if (this.object == null) return;
     let location = this.object.getLocation();
-    let r = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
-    if (r != null) {
+    let dataUpdateMessage =
+      roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
+    if (dataUpdateMessage != null) {
       if (
         this._state === FurnitureSoundBlockLogic.STATE_UNINITIALIZED &&
         this.object.getModelController().getNumber(RoomObjectVariableEnum.FURNITURE_REAL_ROOM_OBJECT) === 1 &&
@@ -88,18 +89,18 @@ var FurnitureSoundBlockLogic = class FurnitureSoundBlockLogic extends FurnitureM
       }
       if (
         this._state !== FurnitureSoundBlockLogic.STATE_UNINITIALIZED &&
-        r.state !== this._state &&
+        dataUpdateMessage.state !== this._state &&
         location != null &&
         this.eventDispatcher != null
       ) {
         this.playSoundAt(location.z);
       }
-      this._state = r.state;
+      this._state = dataUpdateMessage.state;
     }
   }
-  playSoundAt(e) {
+  playSoundAt(height) {
     if (this.object == null || this.eventDispatcher == null) return;
-    let pitchForHeight = this.getPitchForHeight(e);
+    let pitchForHeight = this.getPitchForHeight(height);
     this.object
       .getModelController()
       .setNumber(RoomObjectVariableEnum.FURNITURE_SOUNDBLOCK_RELATIVE_ANIMATION_SPEED, pitchForHeight);
@@ -112,11 +113,14 @@ var FurnitureSoundBlockLogic = class FurnitureSoundBlockLogic extends FurnitureM
       ),
     );
   }
-  getPitchForHeight(e) {
-    let t = (e * 2) | 0;
-    if (t > FurnitureSoundBlockLogic.HIGHEST_SEMITONE) {
-      t = Math.min(0, FurnitureSoundBlockLogic.LOWEST_SEMITONE + (t - FurnitureSoundBlockLogic.HIGHEST_SEMITONE - 1));
+  getPitchForHeight(height) {
+    let semitone = (height * 2) | 0;
+    if (semitone > FurnitureSoundBlockLogic.HIGHEST_SEMITONE) {
+      semitone = Math.min(
+        0,
+        FurnitureSoundBlockLogic.LOWEST_SEMITONE + (semitone - FurnitureSoundBlockLogic.HIGHEST_SEMITONE - 1),
+      );
     }
-    return this._noPitch ? 1 : Math.pow(2, t / 12);
+    return this._noPitch ? 1 : Math.pow(2, semitone / 12);
   }
 };

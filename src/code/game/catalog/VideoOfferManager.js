@@ -66,11 +66,11 @@ var VideoOfferManager = class VideoOfferManager {
         ),
         this._offersAvailable > this._offersViewed);
   }
-  onCampaignsReady = __name((...e) => {
-    let t = String(e[0] ?? "0");
+  onCampaignsReady = __name((...args) => {
+    let campaignCount = String(args[0] ?? "0");
     for (
       this._offersReceived = true,
-        this._offersAvailable = Number.parseInt(t, 10),
+        this._offersAvailable = Number.parseInt(campaignCount, 10),
         Number.isNaN(this._offersAvailable) && (this._offersAvailable = 0);
       this._launchers.length > 0;
     )
@@ -98,8 +98,8 @@ var VideoOfferManager = class VideoOfferManager {
       this._callbacksAdded = true;
     }
   }
-  onUserRights = __name((e) => {
-    if (e.securityLevel >= SecurityLevelEnum.CELEBRITY) {
+  onUserRights = __name((userRights) => {
+    if (userRights.securityLevel >= SecurityLevelEnum.CELEBRITY) {
       this._enabled = false;
       this.addCallbacks();
     }

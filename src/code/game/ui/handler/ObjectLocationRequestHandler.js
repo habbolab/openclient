@@ -25,59 +25,66 @@ var ObjectLocationRequestHandler = class {
   }
   processWidgetMessage(roomWidgetMessage) {
     if (roomWidgetMessage == null || this._container == null) return null;
-    let t = roomWidgetMessage instanceof RoomWidgetGetObjectLocationMessage ? roomWidgetMessage : null;
-    if (t == null) return null;
+    let locationMessage = roomWidgetMessage instanceof RoomWidgetGetObjectLocationMessage ? roomWidgetMessage : null;
+    if (locationMessage == null) return null;
     let roomSession = this._container.roomSession;
-    let a = null;
-    let s = null;
-    let o = null;
+    let boundingRectangle = null;
+    let screenLocation = null;
+    let roomViewRect = null;
     switch (roomWidgetMessage.type) {
       case RoomWidgetGetObjectLocationMessage.WIDGET_MESSAGE_GET_OBJECT_LOCATION: {
         if (roomSession?.userDataManager == null) return null;
-        let userDataByType = roomSession.userDataManager.getUserDataByType(t.objectId, t.objectType);
+        let userDataByType = roomSession.userDataManager.getUserDataByType(
+          locationMessage.objectId,
+          locationMessage.objectType,
+        );
         if (userDataByType != null) {
-          a =
+          boundingRectangle =
             this._container.roomEngine?.getRoomObjectBoundingRectangle(
               roomSession.roomId,
               userDataByType.roomObjectId,
               RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
               this._container.getFirstCanvasId(),
             ) ?? null;
-          s =
+          screenLocation =
             this._container.roomEngine?.getRoomObjectScreenLocation(
               roomSession.roomId,
               userDataByType.roomObjectId,
               RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
               this._container.getFirstCanvasId(),
             ) ?? null;
-          o = this._container.getRoomViewRect();
-          if (a != null && o != null && s != null) {
-            a.offset(o.x, o.y);
-            s.offset(o.x, o.y);
+          roomViewRect = this._container.getRoomViewRect();
+          if (boundingRectangle != null && roomViewRect != null && screenLocation != null) {
+            boundingRectangle.offset(roomViewRect.x, roomViewRect.y);
+            screenLocation.offset(roomViewRect.x, roomViewRect.y);
           }
         }
-        return new RoomWidgetUserLocationUpdateEvent(t.objectId, a, s);
+        return new RoomWidgetUserLocationUpdateEvent(locationMessage.objectId, boundingRectangle, screenLocation);
       }
       case RoomWidgetGetObjectLocationMessage.WIDGET_MESSAGE_GET_GAME_OBJECT_LOCATION:
         return roomSession == null
           ? null
-          : ((a =
+          : ((boundingRectangle =
               this._container.roomEngine?.getRoomObjectBoundingRectangle(
                 roomSession.roomId,
-                t.objectId,
+                locationMessage.objectId,
                 RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
                 this._container.getFirstCanvasId(),
               ) ?? null),
-            (s =
+            (screenLocation =
               this._container.roomEngine?.getRoomObjectScreenLocation(
                 roomSession.roomId,
-                t.objectId,
+                locationMessage.objectId,
                 RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
                 this._container.getFirstCanvasId(),
               ) ?? null),
-            (o = this._container.getRoomViewRect()),
-            a != null && o != null && s != null && (a.offset(o.x, o.y), s.offset(o.x, o.y)),
-            new RoomWidgetUserLocationUpdateEvent(t.objectId, a, s));
+            (roomViewRect = this._container.getRoomViewRect()),
+            boundingRectangle != null &&
+              roomViewRect != null &&
+              screenLocation != null &&
+              (boundingRectangle.offset(roomViewRect.x, roomViewRect.y),
+              screenLocation.offset(roomViewRect.x, roomViewRect.y)),
+            new RoomWidgetUserLocationUpdateEvent(locationMessage.objectId, boundingRectangle, screenLocation));
     }
     return null;
   }

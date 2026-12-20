@@ -12,28 +12,28 @@ var FixedSizeStack = class {
     this._data = [];
     this._index = 0;
   }
-  addValue(e) {
+  addValue(value) {
     if (this._data.length < this._maxSize) {
-      this._data.push(e);
+      this._data.push(value);
     } else {
-      this._data[this._index] = e;
+      this._data[this._index] = value;
     }
     this._index = (this._index + 1) % this._maxSize;
   }
   getMax() {
-    let e = Number.MIN_SAFE_INTEGER;
+    let max = Number.MIN_SAFE_INTEGER;
     for (let i = 0; i < this._maxSize; i++)
-      if ((this._data[i] ?? Number.MIN_SAFE_INTEGER) > e) {
-        e = this._data[i] ?? e;
+      if ((this._data[i] ?? Number.MIN_SAFE_INTEGER) > max) {
+        max = this._data[i] ?? max;
       }
-    return e;
+    return max;
   }
   getMin() {
-    let e = Number.MAX_SAFE_INTEGER;
+    let min = Number.MAX_SAFE_INTEGER;
     for (let i = 0; i < this._maxSize; i++)
-      if ((this._data[i] ?? Number.MAX_SAFE_INTEGER) < e) {
-        e = this._data[i] ?? e;
+      if ((this._data[i] ?? Number.MAX_SAFE_INTEGER) < min) {
+        min = this._data[i] ?? min;
       }
-    return e;
+    return min;
   }
 };

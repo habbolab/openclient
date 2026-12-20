@@ -19,7 +19,7 @@ var ComposeMessageView = class ComposeMessageView {
   _threadData;
   _hasErrors = false;
   _postPending = false;
-  constructor(mainView, t, r, forumData, threadData, messageData) {
+  constructor(mainView, windowX, windowY, forumData, threadData, messageData) {
     this._mainView = mainView;
     this._controller = this._mainView.controller;
     this._forumData = forumData;
@@ -27,12 +27,12 @@ var ComposeMessageView = class ComposeMessageView {
     this._window = this._controller.windowManager.buildFromXML(
       this._controller.assets.getAssetByName("groupforum_compose_message_xml")?.content,
     );
-    this._window.x = t;
+    this._window.x = windowX;
     let width = this._controller.windowManager.getDesktop(1)?.width ?? this._window.width;
     if (this._window.x + this._window.width > width) {
       this._window.x = width - this._window.width;
     }
-    this._window.y = r;
+    this._window.y = windowY;
     this.initControls(messageData);
     if ((this._status.caption?.length ?? 0) === 0) {
       this._status.caption = this._controller.localizationManager.getLocalization("groupforum.compose.reply_hint");
@@ -59,9 +59,9 @@ var ComposeMessageView = class ComposeMessageView {
     this._window.dispose();
   }
   initControls(messageData) {
-    let t = GroupForumView.initTopAreaForForum(this._window, this._forumData);
-    t.removeEventListener(WindowMouseEvent.CLICK, this.onTopAreaClick);
-    t.addEventListener(WindowMouseEvent.CLICK, this.onTopAreaClick);
+    let topArea = GroupForumView.initTopAreaForForum(this._window, this._forumData);
+    topArea.removeEventListener(WindowMouseEvent.CLICK, this.onTopAreaClick);
+    topArea.addEventListener(WindowMouseEvent.CLICK, this.onTopAreaClick);
     let childByName = this._window.findChildByName("thread_subject_header");
     this._subjectText = this._window.findChildByName("thread_subject");
     if (this._threadData != null) {
@@ -113,20 +113,20 @@ var ComposeMessageView = class ComposeMessageView {
       ),
     );
     stringBuffer.add("\r");
-    let r = messageData.messageText.split("\r");
-    let a = false;
-    for (let s of r)
-      if (MessageListView.QUOTE_PATTERN.exec(s) != null) {
-        if (!a) {
-          a = true;
+    let lines = messageData.messageText.split("\r");
+    let quoteSkipped = false;
+    for (let line of lines)
+      if (MessageListView.QUOTE_PATTERN.exec(line) != null) {
+        if (!quoteSkipped) {
+          quoteSkipped = true;
           stringBuffer
             .add("> ")
             .add(this._controller.localizationManager.getLocalization("groupforum.compose.skipped_quote"))
             .add("\r");
         }
       } else {
-        stringBuffer.add("> ").add(s).add("\r");
-        a = false;
+        stringBuffer.add("> ").add(line).add("\r");
+        quoteSkipped = false;
       }
     stringBuffer.add("\r");
     this._messageText.text = stringBuffer.toString();
@@ -146,8 +146,8 @@ var ComposeMessageView = class ComposeMessageView {
       );
     }
     if (!this._hasErrors && !this._postPending) {
-      let e = getTimer() - this._controller.lastPostTime;
-      if (e < ComposeMessageView.POST_COOLDOWN_MS) {
+      let elapsedMs = getTimer() - this._controller.lastPostTime;
+      if (elapsedMs < ComposeMessageView.POST_COOLDOWN_MS) {
         this._hasErrors = true;
         this._status.caption = this._controller.localizationManager.getLocalizationWithParams(
           "groupforum.compose.post_cooldown",
@@ -155,7 +155,7 @@ var ComposeMessageView = class ComposeMessageView {
           "time_remaining",
           FriendlyTime.getFriendlyTime(
             this._controller.localizationManager,
-            Math.floor((ComposeMessageView.POST_COOLDOWN_MS - e) / 1e3) + 1,
+            Math.floor((ComposeMessageView.POST_COOLDOWN_MS - elapsedMs) / 1e3) + 1,
             "",
             1,
           ),

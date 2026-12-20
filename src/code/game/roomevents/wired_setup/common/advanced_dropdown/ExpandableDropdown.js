@@ -21,12 +21,12 @@ var ExpandableDropdown = class {
   get dropdownOptions() {
     return this._dropdownOptions;
   }
-  init(options, t) {
+  init(options, selectedOptionId) {
     this._options = options;
     this._ignoreNextCollapse = false;
     this._advancedShown = false;
     this._currentOptionId = 0;
-    this.populate(t);
+    this.populate(selectedOptionId);
   }
   get selectedOption() {
     let selection = this._dropdown.selection;
@@ -37,8 +37,8 @@ var ExpandableDropdown = class {
   get selectedOptionId() {
     return this.selectedOption?.id ?? -1;
   }
-  set selectedOptionId(e) {
-    this.init(this._options, e);
+  set selectedOptionId(optionId) {
+    this.init(this._options, optionId);
   }
   dispose() {
     if (!this._disposed) {
@@ -51,37 +51,40 @@ var ExpandableDropdown = class {
       this._disposed = true;
     }
   }
-  populate(currentOptionId, t = false) {
-    let r = -1;
+  populate(currentOptionId, showAdvanced = false) {
+    let selectedIndex = -1;
     this._dropdownOptions.splice(0, this._dropdownOptions.length);
-    let a = [];
-    for (let s of this._options) {
-      if (currentOptionId === s.id && ((r = this._dropdownOptions.length), s.isAdvanced && !t)) {
+    let displayStrings = [];
+    for (let option of this._options) {
+      if (
+        currentOptionId === option.id &&
+        ((selectedIndex = this._dropdownOptions.length), option.isAdvanced && !showAdvanced)
+      ) {
         this._advancedShown = true;
         this.populate(currentOptionId, true);
         return;
       }
-      if (!s.isAdvanced || t) {
-        this._dropdownOptions.push(s);
-        a.push(s.displayString);
+      if (!option.isAdvanced || showAdvanced) {
+        this._dropdownOptions.push(option);
+        displayStrings.push(option.displayString);
       }
     }
-    if (this.advancedOptionsAvailable && !t) {
-      a.push(this._showMoreLocalization);
+    if (this.advancedOptionsAvailable && !showAdvanced) {
+      displayStrings.push(this._showMoreLocalization);
     }
     this._ignoreNextCollapse = true;
-    this._dropdown.populateWithVector(a);
-    if (r !== -1) {
-      this._dropdown.selection = r;
+    this._dropdown.populateWithVector(displayStrings);
+    if (selectedIndex !== -1) {
+      this._dropdown.selection = selectedIndex;
       this._currentOptionId = currentOptionId;
     } else {
       this._currentOptionId = -1;
     }
   }
   get advancedOptionsAvailable() {
-    return this._options.some((e) => e.isAdvanced);
+    return this._options.some((option) => option.isAdvanced);
   }
-  onSelectAction = __name((e) => {
+  onSelectAction = __name((event) => {
     if (this._dropdown.selection >= this._dropdownOptions.length) {
       this._advancedShown = true;
       this.populate(this._currentOptionId, true);
@@ -91,7 +94,7 @@ var ExpandableDropdown = class {
     this._currentOptionId = this.selectedOptionId;
     this._onChangeCallback?.(this.selectedOption);
   }, "onSelectAction");
-  onDropdownCollapse = __name((e) => {
+  onDropdownCollapse = __name((event) => {
     if (this._ignoreNextCollapse) {
       this._ignoreNextCollapse = false;
       return;

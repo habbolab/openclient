@@ -1,7 +1,7 @@
-function* iterateChildElementsByTag(i, e) {
-  for (let t = i.toDomElement()?.firstElementChild; t != null; t = t.nextElementSibling)
-    if (t.tagName === e) {
-      yield new XML(t);
+function* iterateChildElementsByTag(xml, tagName) {
+  for (let element = xml.toDomElement()?.firstElementChild; element != null; element = element.nextElementSibling)
+    if (element.tagName === tagName) {
+      yield new XML(element);
     }
 }
 __name(iterateChildElementsByTag, "iterateChildElementsByTag");

@@ -1,6 +1,6 @@
 var PathResetEvent = class PathResetEvent extends FlashEvent {
-  constructor(objectId, r = false, a = false) {
-    super(PathResetEvent.MOVING_OBJECT_PATH_RESET, r, a);
+  constructor(objectId, bubbles = false, cancelable = false) {
+    super(PathResetEvent.MOVING_OBJECT_PATH_RESET, bubbles, cancelable);
     this.objectId = objectId;
   }
   static {

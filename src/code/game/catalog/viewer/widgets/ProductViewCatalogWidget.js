@@ -1,6 +1,6 @@
 var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWidget {
-  constructor(t, catalog) {
-    super(t);
+  constructor(window, catalog) {
+    super(window);
     this._catalog = catalog;
   }
   static {
@@ -117,9 +117,9 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
     if (!super.init()) return false;
     this.attachWidgetView(CatalogWidgetEnum.PRODUCT_VIEW);
     if (!this._isEmbedded && this._window?.getChildAt(0) != null) {
-      let a = this._window.getChildAt(0);
-      a.width = this._window.width;
-      a.height = this._window.height;
+      let firstChild = this._window.getChildAt(0);
+      firstChild.width = this._window.width;
+      firstChild.height = this._window.height;
     }
     this._roomCanvasEnabled = this._window?.tags.indexOf("NO_ROOM_CANVAS") === -1;
     this._productName = this._window?.findChildByName("ctlg_product_name") ?? null;
@@ -202,17 +202,17 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
     );
     return true;
   }
-  imageReady(t, bitmapData) {
+  imageReady(callbackId, bitmapData) {
     if (!(this.disposed || this.page?.offers == null)) {
-      for (let a of this.page.offers)
-        if (a.previewCallbackId === t) {
+      for (let offer of this.page.offers)
+        if (offer.previewCallbackId === callbackId) {
           this.setPreviewImage(bitmapData, true);
-          a.previewCallbackId = 0;
+          offer.previewCallbackId = 0;
           break;
         }
     }
   }
-  imageFailed(t) {}
+  imageFailed(callbackId) {}
   closed() {
     if (this._catalog?.roomPreviewer != null) {
       this._catalog.roomPreviewer.disableUpdate = true;
@@ -220,12 +220,12 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
     this.setPreviewMode(ProductViewCatalogWidget.PREVIEW_MODE_NONE);
   }
   onDragAndDropDone(t, r) {}
-  refreshRoomCanvasBinding(t = false) {
+  refreshRoomCanvasBinding(resetRoom = false) {
     if (this._roomCanvas == null) return;
     let roomPreviewer = this._catalog?.roomPreviewer ?? null;
     if (roomPreviewer == null) return;
     roomPreviewer.disableUpdate = false;
-    if (t) {
+    if (resetRoom) {
       roomPreviewer.reset(false);
     }
     let roomCanvas = roomPreviewer.getRoomCanvas(this._roomCanvas.width, this._roomCanvas.height);
@@ -264,30 +264,30 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
       }
     }
   }
-  onRoomChanged = __name((t) => {
+  onRoomChanged = __name((event) => {
     this.refreshRoomCanvasBinding();
     if (this._previewProductEvent != null) {
       this.onPreviewProduct(this._previewProductEvent);
     }
   }, "onRoomChanged");
-  onRotateAvatarLeft = __name((t) => {
+  onRotateAvatarLeft = __name((event) => {
     this.rotateCurrentPreview(1);
-    t.stopPropagation();
+    event.stopPropagation();
   }, "onRotateAvatarLeft");
-  onRotateAvatarRight = __name((t) => {
+  onRotateAvatarRight = __name((event) => {
     this.rotateCurrentPreview(-1);
-    t.stopPropagation();
+    event.stopPropagation();
   }, "onRotateAvatarRight");
-  onTogglePreviewMagic = __name((t) => {
+  onTogglePreviewMagic = __name((event) => {
     this.cyclePreviewAvatarAction();
-    t.stopPropagation();
+    event.stopPropagation();
   }, "onTogglePreviewMagic");
-  onTogglePreviewZoom = __name((t) => {
+  onTogglePreviewZoom = __name((event) => {
     this.togglePreviewZoom();
-    t.stopPropagation();
+    event.stopPropagation();
   }, "onTogglePreviewZoom");
-  roomCanvasContainerProcedure = __name((t, r) => {
-    switch (t.type) {
+  roomCanvasContainerProcedure = __name((event, r) => {
+    switch (event.type) {
       case WindowMouseEvent.CLICK:
         this._catalog?.roomPreviewer?.changeRoomObjectState();
         break;
@@ -318,8 +318,8 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
     }
   }
   onPreviewProduct = __name((previewProductEvent) => {
-    let r = ProductViewCatalogWidget.PREVIEW_MODE_NONE;
-    let a = false;
+    let previewMode = ProductViewCatalogWidget.PREVIEW_MODE_NONE;
+    let rotationAvailable = false;
     if (previewProductEvent == null) return;
     this._previewProductEvent = previewProductEvent;
     this.removeEffectSprites();
@@ -421,29 +421,30 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
         this._roomCanvasContainer.visible = false;
       }
     } else {
-      ({ previewMode: r, rotationAvailable: a } = this.getOfferPreview(previewProductEvent.offer));
+      ({ previewMode, rotationAvailable } = this.getOfferPreview(previewProductEvent.offer));
     }
-    this.setPreviewMode(r, a);
-    let s = this._roomCanvasEnabled && this._roomCanvas != null && this._roomCanvasContainer?.visible === true;
+    this.setPreviewMode(previewMode, rotationAvailable);
+    let isRoomCanvasVisible =
+      this._roomCanvasEnabled && this._roomCanvas != null && this._roomCanvasContainer?.visible === true;
     if (this._productName) {
-      this._productName.textColor = s ? 4294967295 : 4278190080;
+      this._productName.textColor = isRoomCanvasVisible ? 4294967295 : 4278190080;
     }
     if (this._productDescription) {
-      this._productDescription.textColor = s ? 4294967295 : 4278190080;
+      this._productDescription.textColor = isRoomCanvasVisible ? 4294967295 : 4278190080;
     }
     this._window?.invalidate();
   }, "onPreviewProduct");
-  getOfferPreview(t) {
-    let r = null;
-    let a = null;
-    let s = ProductViewCatalogWidget.PREVIEW_MODE_NONE;
-    let o = false;
-    switch (t.pricingModel) {
+  getOfferPreview(offer) {
+    let image = null;
+    let offset = null;
+    let previewMode = ProductViewCatalogWidget.PREVIEW_MODE_NONE;
+    let rotationAvailable = false;
+    switch (offer.pricingModel) {
       case Offer.PRICING_MODEL_BUNDLE:
-        r = this._dynDealBackground?.clone() ?? null;
+        image = this._dynDealBackground?.clone() ?? null;
         if (this._bundleGrid != null) {
           this._bundleGrid.visible = true;
-          let productContainer = t.productContainer;
+          let productContainer = offer.productContainer;
           if (productContainer != null && this._gridItemLayout != null) {
             productContainer.populateItemGrid(this._bundleGrid, this._gridItemLayout);
             this._bundleGrid.scrollV = 0;
@@ -456,43 +457,43 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
       case Offer.PRICING_MODEL_SINGLE:
       case Offer.PRICING_MODEL_MULTI:
       case Offer.PRICING_MODEL_FURNI:
-        ({ image: r, offset: a, previewMode: s, rotationAvailable: o } = this.getProductPreview(t.product, t));
+        ({ image, offset, previewMode, rotationAvailable } = this.getProductPreview(offer.product, offer));
         break;
       default:
         break;
     }
-    this.setPreviewImage(r, r != null, a);
-    return { previewMode: s, rotationAvailable: o };
+    this.setPreviewImage(image, image != null, offset);
+    return { previewMode, rotationAvailable };
   }
-  getProductPreview(t, r) {
-    let a = null;
-    let s = ProductViewCatalogWidget.PREVIEW_MODE_NONE;
-    let o = false;
-    if (t == null) return { image: null, offset: null, previewMode: s, rotationAvailable: o };
+  getProductPreview(product, offer) {
+    let imageResult = null;
+    let previewMode = ProductViewCatalogWidget.PREVIEW_MODE_NONE;
+    let rotationAvailable = false;
+    if (product == null) return { image: null, offset: null, previewMode, rotationAvailable };
     let roomPreviewer = this._catalog?.roomPreviewer ?? null;
     switch (
       (this._roomCanvasContainer != null &&
         this._roomCanvasEnabled &&
         (this._roomCanvasContainer.visible =
-          t.productType === ProductTypeEnum.PRODUCT_TYPE_STUFF ||
-          t.productType === ProductTypeEnum.PRODUCT_TYPE_ITEM ||
-          t.productType === ProductTypeEnum.PRODUCT_TYPE_EFFECT),
-      t.productType)
+          product.productType === ProductTypeEnum.PRODUCT_TYPE_STUFF ||
+          product.productType === ProductTypeEnum.PRODUCT_TYPE_ITEM ||
+          product.productType === ProductTypeEnum.PRODUCT_TYPE_EFFECT),
+      product.productType)
     ) {
       case ProductTypeEnum.PRODUCT_TYPE_STUFF:
         if (roomPreviewer != null && this._roomCanvas != null) {
-          roomPreviewer.addViewOffset.y = t.isUniqueLimitedItem ? -15 : 0;
+          roomPreviewer.addViewOffset.y = product.isUniqueLimitedItem ? -15 : 0;
           roomPreviewer.disableUpdate = false;
-          if (t.furnitureData == null) break;
+          if (product.furnitureData == null) break;
           if (
-            t.furnitureData?.category === FurniCategory.FIGURE_PURCHASABLE_SET &&
+            product.furnitureData?.category === FurniCategory.FIGURE_PURCHASABLE_SET &&
             this._catalog?.avatarRenderManager_ != null &&
             this._catalog.sessionDataManager != null
           ) {
-            let floorItemData = this._catalog.sessionDataManager.getFloorItemData(t.furnitureData.id);
-            let f = [];
-            for (let b of floorItemData?.customParams.split(",") ?? []) {
-              let _ = Number.parseInt(b, 10);
+            let floorItemData = this._catalog.sessionDataManager.getFloorItemData(product.furnitureData.id);
+            let figureSetIds = [];
+            for (let figureSetText of floorItemData?.customParams.split(",") ?? []) {
+              let _ = Number.parseInt(figureSetText, 10);
               if (!Number.isNaN(_)) {
                 if (
                   this._catalog.avatarRenderManager_.isValidFigureSetForGender(
@@ -500,50 +501,50 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
                     this._catalog.sessionDataManager.gender,
                   )
                 ) {
-                  f.push(_);
+                  figureSetIds.push(_);
                 }
               }
             }
             let figureStringWithFigureIds = this._catalog.avatarRenderManager_.getFigureStringWithFigureIds(
               this._catalog.sessionDataManager.figure,
               this._catalog.sessionDataManager.gender,
-              f,
+              figureSetIds,
             );
             roomPreviewer.addAvatarIntoRoom(figureStringWithFigureIds, 0);
             this.applyPreviewAvatarDirection(roomPreviewer);
             this.applyPreviewAvatarAction(roomPreviewer);
-            s = ProductViewCatalogWidget.PREVIEW_MODE_AVATAR;
+            previewMode = ProductViewCatalogWidget.PREVIEW_MODE_AVATAR;
           } else {
-            roomPreviewer.addFurnitureIntoRoom(t.productClassId, new Vector3d(90, 0, 0), this._overrideStuffData);
-            s = ProductViewCatalogWidget.PREVIEW_MODE_FLOOR_FURNITURE;
-            o = roomPreviewer.canRotatePreviewFurniture();
+            roomPreviewer.addFurnitureIntoRoom(product.productClassId, new Vector3d(90, 0, 0), this._overrideStuffData);
+            previewMode = ProductViewCatalogWidget.PREVIEW_MODE_FLOOR_FURNITURE;
+            rotationAvailable = roomPreviewer.canRotatePreviewFurniture();
           }
         } else {
-          a =
+          imageResult =
             this.page?.viewer.roomEngine?.getFurnitureImage(
-              t.productClassId,
+              product.productClassId,
               new Vector3d(90, 0, 0),
               64,
               this,
               0,
-              t.extraParam,
+              product.extraParam,
               -1,
               -1,
               this._overrideStuffData,
             ) ?? null;
-          r.previewCallbackId = a?.id ?? 0;
+          offer.previewCallbackId = imageResult?.id ?? 0;
         }
         break;
       case ProductTypeEnum.PRODUCT_TYPE_ITEM:
         if (
           roomPreviewer != null &&
           this._roomCanvas != null &&
-          t.furnitureData != null &&
+          product.furnitureData != null &&
           [
             ProductViewCatalogWidget.WALL_PAPER,
             ProductViewCatalogWidget.FLOOR,
             ProductViewCatalogWidget.LANDSCAPE,
-          ].indexOf(t.furnitureData.category) !== -1
+          ].indexOf(product.furnitureData.category) !== -1
         ) {
           let activeRoomId = this._catalog?.roomEngine?.activeRoomId ?? 0;
           let roomStringValue =
@@ -554,12 +555,19 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
           let roomStringValue3 =
             this._catalog?.roomEngine?.getRoomStringValue(activeRoomId, RoomObjectVariableEnum.ROOM_LANDSCAPE_TYPE) ||
             "1.1";
-          let _ = t.furnitureData.category === ProductViewCatalogWidget.FLOOR ? t.extraParam : roomStringValue2;
-          let u = t.furnitureData.category === ProductViewCatalogWidget.WALL_PAPER ? t.extraParam : roomStringValue;
-          let p = t.furnitureData.category === ProductViewCatalogWidget.LANDSCAPE ? t.extraParam : roomStringValue3;
+          let _ =
+            product.furnitureData.category === ProductViewCatalogWidget.FLOOR ? product.extraParam : roomStringValue2;
+          let wallType =
+            product.furnitureData.category === ProductViewCatalogWidget.WALL_PAPER
+              ? product.extraParam
+              : roomStringValue;
+          let landscapeType =
+            product.furnitureData.category === ProductViewCatalogWidget.LANDSCAPE
+              ? product.extraParam
+              : roomStringValue3;
           roomPreviewer.updateRoomWallsAndFloorVisibility(true, true);
-          roomPreviewer.updateObjectRoom(_, u, p);
-          if (t.furnitureData.category === ProductViewCatalogWidget.LANDSCAPE) {
+          roomPreviewer.updateObjectRoom(_, wallType, landscapeType);
+          if (product.furnitureData.category === ProductViewCatalogWidget.LANDSCAPE) {
             let furnitureDataByName =
               this._catalog?.getFurnitureDataByName("window_double_default", ProductTypeEnum.PRODUCT_TYPE_ITEM) ?? null;
             if (furnitureDataByName != null) {
@@ -572,117 +580,118 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
           }
         } else if (roomPreviewer != null && this._roomCanvas != null) {
           roomPreviewer.disableUpdate = false;
-          roomPreviewer.addWallItemIntoRoom(t.productClassId, new Vector3d(90, 0, 0), t.extraParam);
-          s = roomPreviewer.hasPreviewWallItem()
+          roomPreviewer.addWallItemIntoRoom(product.productClassId, new Vector3d(90, 0, 0), product.extraParam);
+          previewMode = roomPreviewer.hasPreviewWallItem()
             ? ProductViewCatalogWidget.PREVIEW_MODE_WALL_ITEM
             : ProductViewCatalogWidget.PREVIEW_MODE_NONE;
         } else {
-          a =
+          imageResult =
             this.page?.viewer.roomEngine?.getWallItemImage(
-              t.productClassId,
+              product.productClassId,
               new Vector3d(90, 0, 0),
               64,
               this,
               0,
-              t.extraParam,
+              product.extraParam,
             ) ?? null;
-          r.previewCallbackId = a?.id ?? 0;
+          offer.previewCallbackId = imageResult?.id ?? 0;
         }
         break;
       case ProductTypeEnum.PRODUCT_TYPE_RENTABLE_BOT: {
         let avatarImage =
-          this._catalog?.avatarRenderManager_?.createAvatarImage(t.extraParam, AvatarScaleType.LARGE, null) ?? null;
+          this._catalog?.avatarRenderManager_?.createAvatarImage(product.extraParam, AvatarScaleType.LARGE, null) ??
+          null;
         if (avatarImage != null) {
           avatarImage.appendAction(AvatarAction.GESTURE, AvatarAction.GESTURE_SMILE);
           avatarImage.setDirection(AvatarSetType.FULL, 4);
           avatarImage.setDirection(AvatarSetType.HEAD, 3);
           let croppedImage = avatarImage.getCroppedImage(AvatarSetType.FULL);
           avatarImage.dispose();
-          return { image: croppedImage, offset: null, previewMode: s, rotationAvailable: o };
+          return { image: croppedImage, offset: null, previewMode, rotationAvailable };
         }
         break;
       }
       case ProductTypeEnum.PRODUCT_TYPE_EFFECT:
         if (roomPreviewer != null && this._roomCanvas != null) {
           roomPreviewer.disableUpdate = false;
-          roomPreviewer.addAvatarIntoRoom(this._catalog?.sessionDataManager?.figure ?? "", t.productClassId);
+          roomPreviewer.addAvatarIntoRoom(this._catalog?.sessionDataManager?.figure ?? "", product.productClassId);
           this.applyPreviewAvatarDirection(roomPreviewer);
           this.applyPreviewAvatarAction(roomPreviewer);
-          s = ProductViewCatalogWidget.PREVIEW_MODE_AVATAR;
+          previewMode = ProductViewCatalogWidget.PREVIEW_MODE_AVATAR;
           break;
         }
-        return { ...this.getEffectPreviewImage(t.productClassId), previewMode: s, rotationAvailable: o };
+        return { ...this.getEffectPreviewImage(product.productClassId), previewMode, rotationAvailable };
       case ProductTypeEnum.PRODUCT_TYPE_CLUB:
         break;
       case ProductTypeEnum.PRODUCT_TYPE_HABBICON: {
-        let c = this.getHabbiconPreviewBitmap(t.extraParam);
-        if (c == null) {
+        let habbiconImage = this.getHabbiconPreviewBitmap(product.extraParam);
+        if (habbiconImage == null) {
           HabbiconAssetManager.addEventListener(HabbiconAssetManager.ASSETS_LOADED, this.onProductHabbiconAssetsLoaded);
-          c = new BitmapData(40, 40, false, 9408399);
+          habbiconImage = new BitmapData(40, 40, false, 9408399);
         }
-        return { image: c, offset: null, previewMode: s, rotationAvailable: o };
+        return { image: habbiconImage, offset: null, previewMode, rotationAvailable };
       }
       default:
         if (
-          ProductDisplayWrapper.isSupported(t.productType) &&
+          ProductDisplayWrapper.isSupported(product.productType) &&
           this._productImageWidgetWindow != null &&
           this._productImageWidget != null
         ) {
           this._productImageWidgetWindow.visible = true;
-          this._productImageWidget.productInfo = new ProductDisplayWrapper(t);
+          this._productImageWidget.productInfo = new ProductDisplayWrapper(product);
           if (this._roomCanvasContainer != null) {
             this._roomCanvasContainer.visible = false;
           }
           // patch 017-chat-style-preview-once
-          a = { data: null };
+          imageResult = { data: null };
           // end patch 017-chat-style-preview-once
         }
         break;
     }
-    return a != null
-      ? { image: a.data, offset: null, previewMode: s, rotationAvailable: o }
+    return imageResult != null
+      ? { image: imageResult.data, offset: null, previewMode, rotationAvailable }
       : {
-          image: t.initIcon(r.productContainer ?? {}, this, null, r, null, this._overrideStuffData),
+          image: product.initIcon(offer.productContainer ?? {}, this, null, offer, null, this._overrideStuffData),
           offset: null,
-          previewMode: s,
-          rotationAvailable: o,
+          previewMode,
+          rotationAvailable,
         };
   }
-  rotateCurrentPreview(t) {
+  rotateCurrentPreview(direction) {
     let roomPreviewer = this._catalog?.roomPreviewer ?? null;
     if (roomPreviewer != null)
       switch (this._previewMode) {
         case ProductViewCatalogWidget.PREVIEW_MODE_AVATAR:
-          this.rotatePreviewAvatar(t, roomPreviewer);
+          this.rotatePreviewAvatar(direction, roomPreviewer);
           break;
         case ProductViewCatalogWidget.PREVIEW_MODE_FLOOR_FURNITURE:
-          roomPreviewer.rotatePreviewFurniture(t > 0);
+          roomPreviewer.rotatePreviewFurniture(direction > 0);
           break;
         case ProductViewCatalogWidget.PREVIEW_MODE_WALL_ITEM:
           roomPreviewer.rotatePreviewWallItem();
           break;
       }
   }
-  rotatePreviewAvatar(t, roomPreviewer) {
+  rotatePreviewAvatar(directionDelta, roomPreviewer) {
     if (!(this._previewMode !== ProductViewCatalogWidget.PREVIEW_MODE_AVATAR || roomPreviewer == null)) {
       if (
         this._previewAvatarAction === ProductViewCatalogWidget.PREVIEW_ACTION_SIT &&
-        this.isDiagonalAvatarDirection(this._previewAvatarDirection + t)
+        this.isDiagonalAvatarDirection(this._previewAvatarDirection + directionDelta)
       ) {
-        t *= 2;
+        directionDelta *= 2;
       } else {
         if (
           this._previewAvatarAction === ProductViewCatalogWidget.PREVIEW_ACTION_LAY &&
-          !this.isValidLayingDirection(this._previewAvatarDirection + t)
+          !this.isValidLayingDirection(this._previewAvatarDirection + directionDelta)
         ) {
           if (this._previewAvatarDirection === 0) {
-            t = 2;
+            directionDelta = 2;
           } else {
-            t = -this._previewAvatarDirection;
+            directionDelta = -this._previewAvatarDirection;
           }
         }
       }
-      this._previewAvatarDirection = this.normalizeAvatarDirection(this._previewAvatarDirection + t);
+      this._previewAvatarDirection = this.normalizeAvatarDirection(this._previewAvatarDirection + directionDelta);
       this._previewAvatarHeadDirection = this._previewAvatarDirection;
       this.applyPreviewAvatarDirection(roomPreviewer);
     }
@@ -715,14 +724,14 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
       roomPreviewer.updateRoomEngine();
     }
   }
-  setPreviewMode(t, r = false) {
-    let a = t;
+  setPreviewMode(requestedMode, rotationAvailable = false) {
+    let previewMode = requestedMode;
     if (!this._roomCanvasEnabled || this._roomCanvasContainer == null || !this._roomCanvasContainer.visible) {
-      a = ProductViewCatalogWidget.PREVIEW_MODE_NONE;
+      previewMode = ProductViewCatalogWidget.PREVIEW_MODE_NONE;
     }
     if (
       this._previewMode === ProductViewCatalogWidget.PREVIEW_MODE_AVATAR &&
-      a !== ProductViewCatalogWidget.PREVIEW_MODE_AVATAR
+      previewMode !== ProductViewCatalogWidget.PREVIEW_MODE_AVATAR
     ) {
       this.resetPreviewAvatarDirection();
       this.resetPreviewAvatarAction();
@@ -731,13 +740,14 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
     }
     if (
       this._previewMode !== ProductViewCatalogWidget.PREVIEW_MODE_AVATAR &&
-      a === ProductViewCatalogWidget.PREVIEW_MODE_AVATAR
+      previewMode === ProductViewCatalogWidget.PREVIEW_MODE_AVATAR
     ) {
       this._previewZoomLevel = ProductViewCatalogWidget.PREVIEW_ZOOM_LEVEL_CLOSE;
       this.setPreviewZoomAnimationTarget(1, true);
     }
-    this._previewMode = a;
-    this._canRotateFloorFurniture = this._previewMode === ProductViewCatalogWidget.PREVIEW_MODE_FLOOR_FURNITURE && r;
+    this._previewMode = previewMode;
+    this._canRotateFloorFurniture =
+      this._previewMode === ProductViewCatalogWidget.PREVIEW_MODE_FLOOR_FURNITURE && rotationAvailable;
     this.setFloorFurnitureRotationAvailabilityMonitorEnabled(
       this._previewMode === ProductViewCatalogWidget.PREVIEW_MODE_FLOOR_FURNITURE,
     );
@@ -749,9 +759,9 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
     }
     this.updatePreviewControls();
   }
-  setFloorFurnitureRotationAvailabilityMonitorEnabled(t) {
+  setFloorFurnitureRotationAvailabilityMonitorEnabled(enabled) {
     if (this._roomCanvasSprite != null) {
-      if (t) {
+      if (enabled) {
         if (!this._roomCanvasSprite.hasEventListener(FlashEvent.ENTER_FRAME)) {
           this._roomCanvasSprite.addEventListener(
             FlashEvent.ENTER_FRAME,
@@ -766,33 +776,33 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
       }
     }
   }
-  onFloorFurnitureRotationAvailabilityFrame = __name((t) => {
+  onFloorFurnitureRotationAvailabilityFrame = __name((event) => {
     let roomPreviewer = this._catalog?.roomPreviewer ?? null;
     if (this._previewMode !== ProductViewCatalogWidget.PREVIEW_MODE_FLOOR_FURNITURE || roomPreviewer == null) {
       this.setFloorFurnitureRotationAvailabilityMonitorEnabled(false);
       return;
     }
-    let a = roomPreviewer.canRotatePreviewFurniture();
-    if (this._canRotateFloorFurniture !== a) {
-      this._canRotateFloorFurniture = a;
+    let canRotate = roomPreviewer.canRotatePreviewFurniture();
+    if (this._canRotateFloorFurniture !== canRotate) {
+      this._canRotateFloorFurniture = canRotate;
       this.updatePreviewControls();
     }
   }, "onFloorFurnitureRotationAvailabilityFrame");
   updatePreviewControls() {
-    let t = this._previewMode === ProductViewCatalogWidget.PREVIEW_MODE_AVATAR;
-    let r = this._previewMode !== ProductViewCatalogWidget.PREVIEW_MODE_NONE;
-    let a =
-      r &&
+    let isAvatarMode = this._previewMode === ProductViewCatalogWidget.PREVIEW_MODE_AVATAR;
+    let hasPreview = this._previewMode !== ProductViewCatalogWidget.PREVIEW_MODE_NONE;
+    let canRotate =
+      hasPreview &&
       (this._previewMode !== ProductViewCatalogWidget.PREVIEW_MODE_FLOOR_FURNITURE || this._canRotateFloorFurniture);
-    this.setPreviewButtonState(this._rotateAvatarLeftButton, r, a);
-    this.setPreviewButtonState(this._rotateAvatarRightButton, r, a);
-    this.setPreviewButtonState(this._togglePreviewMagicButton, t, t);
-    this.setPreviewButtonState(this._togglePreviewZoomButton, t, t);
+    this.setPreviewButtonState(this._rotateAvatarLeftButton, hasPreview, canRotate);
+    this.setPreviewButtonState(this._rotateAvatarRightButton, hasPreview, canRotate);
+    this.setPreviewButtonState(this._togglePreviewMagicButton, isAvatarMode, isAvatarMode);
+    this.setPreviewButtonState(this._togglePreviewZoomButton, isAvatarMode, isAvatarMode);
   }
-  setPreviewButtonState(windowModel, r, a) {
+  setPreviewButtonState(windowModel, visible, enabled) {
     if (windowModel != null) {
-      windowModel.visible = r;
-      if (a) {
+      windowModel.visible = visible;
+      if (enabled) {
         windowModel.enable();
       } else {
         windowModel.disable();
@@ -857,16 +867,16 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
       roomPreviewer.updateRoomEngine();
     }
   }
-  getNextPreviewAvatarAction(t) {
-    let r = t;
-    do r = (r + 1) % ProductViewCatalogWidget.PREVIEW_ACTION_COUNT;
-    while (this.isPreviewAvatarActionSkippedForDirection(r, this._previewAvatarDirection));
-    return r;
+  getNextPreviewAvatarAction(action) {
+    let nextAction = action;
+    do nextAction = (nextAction + 1) % ProductViewCatalogWidget.PREVIEW_ACTION_COUNT;
+    while (this.isPreviewAvatarActionSkippedForDirection(nextAction, this._previewAvatarDirection));
+    return nextAction;
   }
-  isPreviewAvatarActionSkippedForDirection(t, r) {
+  isPreviewAvatarActionSkippedForDirection(action, direction) {
     return (
-      (t === ProductViewCatalogWidget.PREVIEW_ACTION_SIT && this.isDiagonalAvatarDirection(r)) ||
-      (t === ProductViewCatalogWidget.PREVIEW_ACTION_LAY && !this.isValidLayingDirection(r))
+      (action === ProductViewCatalogWidget.PREVIEW_ACTION_SIT && this.isDiagonalAvatarDirection(direction)) ||
+      (action === ProductViewCatalogWidget.PREVIEW_ACTION_LAY && !this.isValidLayingDirection(direction))
     );
   }
   resetPreviewZoom() {
@@ -877,20 +887,20 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
       this._previewZoomLevel === ProductViewCatalogWidget.PREVIEW_ZOOM_LEVEL_CLOSE ? 1 : 0,
     );
   }
-  setPreviewZoomAnimationTarget(t, r = false) {
-    t = Math.max(0, Math.min(1, t));
-    this._previewZoomAnimationTargetProgress = t;
-    if (r) {
+  setPreviewZoomAnimationTarget(targetProgress, immediate = false) {
+    targetProgress = Math.max(0, Math.min(1, targetProgress));
+    this._previewZoomAnimationTargetProgress = targetProgress;
+    if (immediate) {
       this.stopPreviewZoomAnimation();
-      this._previewZoomAnimationProgress = t;
+      this._previewZoomAnimationProgress = targetProgress;
       this._previewZoomAnimationDistance = 0;
       this._previewZoomAnimationSpeed = 0;
       this._previewZoomAnimationStarting = false;
       this.applyRoomCanvasZoom();
       return;
     }
-    let a = Math.abs(this._previewZoomAnimationTargetProgress - this._previewZoomAnimationProgress);
-    if (a <= 0) {
+    let distance = Math.abs(this._previewZoomAnimationTargetProgress - this._previewZoomAnimationProgress);
+    if (distance <= 0) {
       this.stopPreviewZoomAnimation();
       this._previewZoomAnimationProgress = this._previewZoomAnimationTargetProgress;
       this._previewZoomAnimationSpeed = 0;
@@ -898,7 +908,7 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
       this.applyRoomCanvasZoom();
       return;
     }
-    this._previewZoomAnimationDistance = a;
+    this._previewZoomAnimationDistance = distance;
     this._previewZoomAnimationStarting = true;
     this.startPreviewZoomAnimation();
   }
@@ -912,10 +922,10 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
       this._roomCanvasSprite.removeEventListener(FlashEvent.ENTER_FRAME, this.onPreviewZoomAnimationFrame);
     }
   }
-  onPreviewZoomAnimationFrame = __name((t) => {
-    let r = this._previewZoomAnimationTargetProgress - this._previewZoomAnimationProgress;
-    let a = Math.abs(r);
-    if (a <= ProductViewCatalogWidget.PREVIEW_ZOOM_SPEED_SLOW) {
+  onPreviewZoomAnimationFrame = __name((event) => {
+    let remaining = this._previewZoomAnimationTargetProgress - this._previewZoomAnimationProgress;
+    let distance = Math.abs(remaining);
+    if (distance <= ProductViewCatalogWidget.PREVIEW_ZOOM_SPEED_SLOW) {
       this._previewZoomAnimationProgress = this._previewZoomAnimationTargetProgress;
       this._previewZoomAnimationSpeed = 0;
       this._previewZoomAnimationStarting = false;
@@ -923,25 +933,25 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
       this.applyRoomCanvasZoom();
       return;
     }
-    if (a > this._previewZoomAnimationDistance) {
-      this._previewZoomAnimationDistance = a;
+    if (distance > this._previewZoomAnimationDistance) {
+      this._previewZoomAnimationDistance = distance;
     }
-    let s = Math.sin((Math.PI * a) / this._previewZoomAnimationDistance);
-    let o = ProductViewCatalogWidget.PREVIEW_ZOOM_SPEED_SLOW * 0.5;
-    let d = this._previewZoomAnimationDistance / ProductViewCatalogWidget.PREVIEW_ZOOM_MOVE_SPEED_DENOMINATOR;
-    let c = o + (d - o) * s;
+    let sine = Math.sin((Math.PI * distance) / this._previewZoomAnimationDistance);
+    let minSpeed = ProductViewCatalogWidget.PREVIEW_ZOOM_SPEED_SLOW * 0.5;
+    let maxSpeed = this._previewZoomAnimationDistance / ProductViewCatalogWidget.PREVIEW_ZOOM_MOVE_SPEED_DENOMINATOR;
+    let speed = minSpeed + (maxSpeed - minSpeed) * sine;
     if (this._previewZoomAnimationStarting) {
-      if (c < this._previewZoomAnimationSpeed) {
-        c = this._previewZoomAnimationSpeed;
-        if (c > a) {
-          c = a;
+      if (speed < this._previewZoomAnimationSpeed) {
+        speed = this._previewZoomAnimationSpeed;
+        if (speed > distance) {
+          speed = distance;
         }
       } else {
         this._previewZoomAnimationStarting = false;
       }
     }
-    this._previewZoomAnimationSpeed = c;
-    this._previewZoomAnimationProgress += r > 0 ? c : -c;
+    this._previewZoomAnimationSpeed = speed;
+    this._previewZoomAnimationProgress += remaining > 0 ? speed : -speed;
     this.applyRoomCanvasZoom();
   }, "onPreviewZoomAnimationFrame");
   applyRoomCanvasZoom() {
@@ -949,44 +959,45 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
     if (this._roomCanvasSprite != null) {
       this._roomCanvasSprite.scrollRect = new FlashRectangle(0, 0, this._roomCanvas.width, this._roomCanvas.height);
     }
-    let t =
+    let scale =
       ProductViewCatalogWidget.PREVIEW_ZOOM_LEVEL_NORMAL +
       (ProductViewCatalogWidget.PREVIEW_ZOOM_LEVEL_CLOSE - ProductViewCatalogWidget.PREVIEW_ZOOM_LEVEL_NORMAL) *
         this._previewZoomAnimationProgress;
-    let r = ProductViewCatalogWidget.PREVIEW_ZOOM_IN_CAMERA_OFFSET_Y * this._previewZoomAnimationProgress;
-    this._roomCanvasDisplayObject.scaleX = t;
-    this._roomCanvasDisplayObject.scaleY = t;
-    this._roomCanvasDisplayObject.x = -(this._roomCanvas.width * t - this._roomCanvas.width) / 2;
-    this._roomCanvasDisplayObject.y = -(this._roomCanvas.height * t - this._roomCanvas.height) / 2 - r;
+    let cameraOffsetY = ProductViewCatalogWidget.PREVIEW_ZOOM_IN_CAMERA_OFFSET_Y * this._previewZoomAnimationProgress;
+    this._roomCanvasDisplayObject.scaleX = scale;
+    this._roomCanvasDisplayObject.scaleY = scale;
+    this._roomCanvasDisplayObject.x = -(this._roomCanvas.width * scale - this._roomCanvas.width) / 2;
+    this._roomCanvasDisplayObject.y = -(this._roomCanvas.height * scale - this._roomCanvas.height) / 2 - cameraOffsetY;
   }
-  normalizeAvatarDirection(t) {
-    t %= ProductViewCatalogWidget.PREVIEW_AVATAR_DIRECTION_COUNT;
-    if (t < 0) {
-      t += ProductViewCatalogWidget.PREVIEW_AVATAR_DIRECTION_COUNT;
+  normalizeAvatarDirection(direction) {
+    direction %= ProductViewCatalogWidget.PREVIEW_AVATAR_DIRECTION_COUNT;
+    if (direction < 0) {
+      direction += ProductViewCatalogWidget.PREVIEW_AVATAR_DIRECTION_COUNT;
     }
-    return t;
+    return direction;
   }
-  isDiagonalAvatarDirection(t) {
-    return this.normalizeAvatarDirection(t) % 2 !== 0;
+  isDiagonalAvatarDirection(direction) {
+    return this.normalizeAvatarDirection(direction) % 2 !== 0;
   }
-  isValidLayingDirection(t) {
-    let r = this.normalizeAvatarDirection(t);
-    return r === 0 || r === 2;
+  isValidLayingDirection(direction) {
+    let normalizedDirection = this.normalizeAvatarDirection(direction);
+    return normalizedDirection === 0 || normalizedDirection === 2;
   }
   updateAvailabilityIndicators(unknownIHabboCatalog1) {
     let product = unknownIHabboCatalog1?.product ?? null;
     let furnitureData = product?.furnitureData ?? null;
-    let s = this.page == null || !this.page.isBuilderPage;
-    let o =
+    let isNotBuilderPage = this.page == null || !this.page.isBuilderPage;
+    let isFurnitureProduct =
       product != null &&
       furnitureData != null &&
       (product.productType === ProductTypeEnum.PRODUCT_TYPE_STUFF ||
         product.productType === ProductTypeEnum.PRODUCT_TYPE_ITEM);
     if (this._tradeableIcon != null) {
-      this._tradeableIcon.visible = s && o && !furnitureData.tradeable;
+      this._tradeableIcon.visible = isNotBuilderPage && isFurnitureProduct && !furnitureData.tradeable;
     }
     if (this._recyclableIcon != null) {
-      this._recyclableIcon.visible = s && o && (!furnitureData.recyclable || !furnitureData.tradeable);
+      this._recyclableIcon.visible =
+        isNotBuilderPage && isFurnitureProduct && (!furnitureData.recyclable || !furnitureData.tradeable);
     }
   }
   setSpinnerToBundleRuleset() {
@@ -1021,180 +1032,187 @@ var ProductViewCatalogWidget = class ProductViewCatalogWidget extends CatalogWid
       new CatalogWidgetBundleDisplayExtraInfoEvent(CatalogWidgetBundleDisplayExtraInfoEvent.RESET, extraInfoItemData),
     );
   }
-  getEffectPreviewImage(t) {
+  getEffectPreviewImage(effectId) {
     if (this._teaserImage == null) return { image: null, offset: null };
-    let r = 4291611852;
+    let backgroundColor = 4291611852;
     let childByName = this._window?.findChildByName("pixelsBackground");
     if (childByName != null) {
       childByName.visible = true;
-      r = childByName.color;
+      backgroundColor = childByName.color;
     }
-    let bitmapData = new BitmapData(this._teaserImage.width, this._teaserImage.height, false, r);
+    let bitmapData = new BitmapData(this._teaserImage.width, this._teaserImage.height, false, backgroundColor);
     let figure = this._catalog?.sessionDataManager?.figure ?? "";
     let avatarImage = this._catalog?.avatarRenderManager_?.createAvatarImage(figure, AvatarScaleType.LARGE) ?? null;
     if (avatarImage == null) return { image: bitmapData, offset: null };
-    let c = null;
+    let avatarBitmap = null;
     try {
       avatarImage.setDirection(AvatarSetType.HEAD, 3);
       avatarImage.initActionAppends();
       avatarImage.appendAction(AvatarAction.GESTURE, AvatarAction.GESTURE_SMILE);
-      avatarImage.appendAction(AvatarAction.EFFECT, t);
+      avatarImage.appendAction(AvatarAction.EFFECT, effectId);
       avatarImage.endActionAppends();
       avatarImage.updateAnimationByFrames(1);
       avatarImage.updateAnimationByFrames(1);
-      c = avatarImage.getImage(AvatarSetType.FULL, true);
+      avatarBitmap = avatarImage.getImage(AvatarSetType.FULL, true);
       let flashPoint = new FlashPoint(0, 0);
       let flashPoint2 = new FlashPoint(0, 0);
-      if (c != null) {
-        flashPoint2.x = (bitmapData.width - c.width) / 2;
-        flashPoint2.y = (bitmapData.height - c.height) / 2;
-        for (let p of avatarImage.getSprites()) {
-          if (p.id !== "avatar") continue;
-          let layerData = avatarImage.getLayerData(p);
+      if (avatarBitmap != null) {
+        flashPoint2.x = (bitmapData.width - avatarBitmap.width) / 2;
+        flashPoint2.y = (bitmapData.height - avatarBitmap.height) / 2;
+        for (let sprite of avatarImage.getSprites()) {
+          if (sprite.id !== "avatar") continue;
+          let layerData = avatarImage.getLayerData(sprite);
           if (layerData != null) {
             flashPoint.x = layerData.dx;
             flashPoint.y = layerData.dy;
           }
         }
-        let b = 64;
-        let flashPoint3 = new FlashPoint((c.width - b) / 2, c.height - b / 4);
-        let u = flashPoint2.add(flashPoint3);
-        this.addEffectSprites(bitmapData, avatarImage, flashPoint, u, false);
-        bitmapData.copyPixels(c, c.rect, flashPoint2, null, null, true);
-        this.addEffectSprites(bitmapData, avatarImage, flashPoint, u, true);
+        let avatarSize = 64;
+        let flashPoint3 = new FlashPoint((avatarBitmap.width - avatarSize) / 2, avatarBitmap.height - avatarSize / 4);
+        let effectOrigin = flashPoint2.add(flashPoint3);
+        this.addEffectSprites(bitmapData, avatarImage, flashPoint, effectOrigin, false);
+        bitmapData.copyPixels(avatarBitmap, avatarBitmap.rect, flashPoint2, null, null, true);
+        this.addEffectSprites(bitmapData, avatarImage, flashPoint, effectOrigin, true);
       }
       return { image: bitmapData, offset: flashPoint };
     } finally {
-      c?.dispose();
+      avatarBitmap?.dispose();
       avatarImage.dispose();
     }
   }
-  addEffectSprites(bitmapData, r, a, s, o = true) {
-    for (let d of r.getSprites()) {
-      let c = 0;
-      let f = d.getDirectionOffsetX(r.getDirection());
-      let l = d.getDirectionOffsetY(r.getDirection());
-      let directionOffsetZ = d.getDirectionOffsetZ(r.getDirection());
-      let _ = 0;
-      if (o) {
+  addEffectSprites(bitmapData, avatarImage, offset, origin, drawFront = true) {
+    for (let sprite of avatarImage.getSprites()) {
+      let animationFrame = 0;
+      let offsetX = sprite.getDirectionOffsetX(avatarImage.getDirection());
+      let offsetY = sprite.getDirectionOffsetY(avatarImage.getDirection());
+      let directionOffsetZ = sprite.getDirectionOffsetZ(avatarImage.getDirection());
+      let direction = 0;
+      if (drawFront) {
         if (directionOffsetZ < 0) continue;
       } else if (directionOffsetZ >= 0) continue;
-      if (d.hasDirections) {
-        _ = r.getDirection();
+      if (sprite.hasDirections) {
+        direction = avatarImage.getDirection();
       }
-      let layerData = r.getLayerData(d);
+      let layerData = avatarImage.getLayerData(sprite);
       if (layerData != null) {
-        c = layerData.animationFrame;
-        f += layerData.dx;
-        l += layerData.dy;
-        _ += layerData.directionOffset;
+        animationFrame = layerData.animationFrame;
+        offsetX += layerData.dx;
+        offsetY += layerData.dy;
+        direction += layerData.directionOffset;
       }
-      if (_ < 0) {
-        _ += 8;
+      if (direction < 0) {
+        direction += 8;
       }
-      if (_ > 7) {
-        _ -= 8;
+      if (direction > 7) {
+        direction -= 8;
       }
-      let p = `${r.getScale()}_${d.member}_${_}_${c}`;
-      let asset = r.getAsset(p);
+      let assetName = `${avatarImage.getScale()}_${sprite.member}_${direction}_${animationFrame}`;
+      let asset = avatarImage.getAsset(assetName);
       if (asset == null || !(asset.content instanceof BitmapData)) continue;
-      let v = asset.content.clone();
-      let w = s.x - asset.offset.x + f;
-      let I = s.y - asset.offset.y + l;
-      if (d.ink === 33) {
-        bitmapData.draw(v, new FlashMatrix(1, 0, 0, 1, w - a.x, I - a.y), null, BlendMode.ADD, null, false);
+      let spriteBitmap = asset.content.clone();
+      let drawX = origin.x - asset.offset.x + offsetX;
+      let drawY = origin.y - asset.offset.y + offsetY;
+      if (sprite.ink === 33) {
+        bitmapData.draw(
+          spriteBitmap,
+          new FlashMatrix(1, 0, 0, 1, drawX - offset.x, drawY - offset.y),
+          null,
+          BlendMode.ADD,
+          null,
+          false,
+        );
       } else {
-        bitmapData.copyPixels(v, v.rect, new FlashPoint(w - a.x, I - a.y));
+        bitmapData.copyPixels(spriteBitmap, spriteBitmap.rect, new FlashPoint(drawX - offset.x, drawY - offset.y));
       }
-      v.dispose();
+      spriteBitmap.dispose();
     }
   }
   removeEffectSprites() {
-    for (let t of this._effectSprites) {
-      if (t.parent === this._window) {
-        this._window?.removeChild(t);
+    for (let sprite of this._effectSprites) {
+      if (sprite.parent === this._window) {
+        this._window?.removeChild(sprite);
       }
-      t.dispose();
+      sprite.dispose();
     }
     this._effectSprites = [];
   }
-  setPreviewImage(bitmapData, r, a = null) {
-    let s = bitmapData ?? new BitmapData(1, 1);
-    let o = r || bitmapData == null;
+  setPreviewImage(bitmapData, disposeImage, offset = null) {
+    let image = bitmapData ?? new BitmapData(1, 1);
+    let disposeAfterDraw = disposeImage || bitmapData == null;
     if (this._teaserImage != null && !this.window?.disposed) {
       if (this._teaserImage.bitmap == null) {
         this._teaserImage.bitmap = new BitmapData(this._teaserImage.width, this._teaserImage.height, true, 16777215);
       }
       this._teaserImage.bitmap.fillRect(this._teaserImage.bitmap.rect, 16777215);
       let flashPoint = new FlashPoint(
-        (this._teaserImage.width - s.width) / 2,
-        (this._teaserImage.height - s.height) / 2,
+        (this._teaserImage.width - image.width) / 2,
+        (this._teaserImage.height - image.height) / 2,
       );
-      this._teaserImage.bitmap.copyPixels(s, s.rect, flashPoint, null, null, true);
+      this._teaserImage.bitmap.copyPixels(image, image.rect, flashPoint, null, null, true);
       this._teaserImage.invalidate();
-      this._teaserImage.x = this._teaserImagePosition.x + (a?.x ?? 0);
-      this._teaserImage.y = this._teaserImagePosition.y + (a?.y ?? 0);
+      this._teaserImage.x = this._teaserImagePosition.x + (offset?.x ?? 0);
+      this._teaserImage.y = this._teaserImagePosition.y + (offset?.y ?? 0);
     }
-    if (o) {
-      s.dispose();
+    if (disposeAfterDraw) {
+      image.dispose();
     }
   }
-  setPreviewFromAsset(t) {
-    if (t === "" || this._catalog?.assets == null) return;
-    let assetByName = this._catalog.assets.getAssetByName(t);
+  setPreviewFromAsset(assetName) {
+    if (assetName === "" || this._catalog?.assets == null) return;
+    let assetByName = this._catalog.assets.getAssetByName(assetName);
     if (assetByName == null) {
-      this.retrievePreviewAsset(t);
+      this.retrievePreviewAsset(assetName);
       return;
     }
     this.setPreviewImage(assetByName.content, false);
   }
-  retrievePreviewAsset(t) {
-    if (t === "" || this._catalog == null) return;
+  retrievePreviewAsset(assetName) {
+    if (assetName === "" || this._catalog == null) return;
     let assetFromFile = this._catalog.assets.loadAssetFromFile(
-      t,
-      new URLRequest(`${this._catalog.imageGalleryHost}${t}.gif`),
+      assetName,
+      new URLRequest(`${this._catalog.imageGalleryHost}${assetName}.gif`),
       "image/gif",
     );
     assetFromFile?.addEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.onPreviewImageReady);
   }
-  onPreviewImageReady = __name((t) => {
-    let target = t.target;
+  onPreviewImageReady = __name((event) => {
+    let target = event.target;
     if (target != null) {
       this.setPreviewFromAsset(target.assetName);
       target.removeEventListener(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, this.onPreviewImageReady);
     }
   }, "onPreviewImageReady");
-  onStuffDataSet = __name((t) => {
-    this._overrideStuffData = t.stuffData;
+  onStuffDataSet = __name((event) => {
+    this._overrideStuffData = event.stuffData;
     if (this._previewProductEvent != null) {
       this._catalog?.roomPreviewer?.reset(false);
       this.onPreviewProduct(this._previewProductEvent);
     }
   }, "onStuffDataSet");
-  onSpinnerEvent = __name((t) => {
-    if (t.type !== CatalogWidgetSpinnerEvent.VALUE_CHANGED || this._previewProductEvent == null) return;
+  onSpinnerEvent = __name((event) => {
+    if (event.type !== CatalogWidgetSpinnerEvent.VALUE_CHANGED || this._previewProductEvent == null) return;
     let childByName = this.window?.findChildByName("price_box_new");
     if (childByName != null && this._catalog?.utils != null) {
       this._catalog.utils.showPriceInContainer(childByName, this._previewProductEvent.offer);
     }
   }, "onSpinnerEvent");
-  onTotalPriceWidgetInitialized = __name((t) => {
+  onTotalPriceWidgetInitialized = __name((event) => {
     this._totalPriceWidgetInitialized = true;
   }, "onTotalPriceWidgetInitialized");
   static ninjaEffectBundled(selectProductEvent) {
     return selectProductEvent.offer.productContainer?.products.length !== 2
       ? false
       : selectProductEvent.offer.productContainer.products.some(
-          (r) =>
-            r.productType === ProductTypeEnum.PRODUCT_TYPE_EFFECT &&
-            r.productClassId === Product.EFFECT_CLASSID_NINJA_DISAPPEAR,
+          (product) =>
+            product.productType === ProductTypeEnum.PRODUCT_TYPE_EFFECT &&
+            product.productClassId === Product.EFFECT_CLASSID_NINJA_DISAPPEAR,
         );
   }
-  getHabbiconPreviewBitmap(t) {
-    let previewBitmap = HabbiconAssetManager.getPreviewBitmap(Number(t) | 0, false);
+  getHabbiconPreviewBitmap(extraParam) {
+    let previewBitmap = HabbiconAssetManager.getPreviewBitmap(Number(extraParam) | 0, false);
     return previewBitmap != null ? previewBitmap.clone() : null;
   }
-  onProductHabbiconAssetsLoaded = __name((t) => {
+  onProductHabbiconAssetsLoaded = __name((event) => {
     HabbiconAssetManager.removeEventListener(HabbiconAssetManager.ASSETS_LOADED, this.onProductHabbiconAssetsLoaded);
     if (!this.disposed && this._previewProductEvent != null) {
       this.onPreviewProduct(this._previewProductEvent);

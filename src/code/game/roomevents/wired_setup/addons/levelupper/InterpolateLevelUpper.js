@@ -9,24 +9,24 @@ var InterpolateLevelUpper = class InterpolateLevelUpper extends AbstractLevelUpC
     this.xpToLevel = InterpolateLevelUpper.generateTree(map);
     this._maxedProgressInfo = this.findProgressInfoForMax();
   }
-  xpForLevel(e) {
-    if (e <= 1) return 0;
-    let t = 0;
-    for (let r of this.xpToLevel.getKeys()) {
-      let value = this.xpToLevel.getValue(r);
-      if (value === e) return r;
-      if (value > e) {
-        let lowerEntryKey = this.getLowerEntryKey(r);
-        let o = lowerEntryKey == null ? 1 : this.xpToLevel.getValue(lowerEntryKey);
-        let d = lowerEntryKey ?? 0;
-        let c = value - o;
-        let l = (r - d) / c;
-        let b = e - o;
-        return d + ((l * b) | 0);
+  xpForLevel(level) {
+    if (level <= 1) return 0;
+    let lastXp = 0;
+    for (let xp of this.xpToLevel.getKeys()) {
+      let value = this.xpToLevel.getValue(xp);
+      if (value === level) return xp;
+      if (value > level) {
+        let lowerEntryKey = this.getLowerEntryKey(xp);
+        let lowerLevel = lowerEntryKey == null ? 1 : this.xpToLevel.getValue(lowerEntryKey);
+        let lowerXp = lowerEntryKey ?? 0;
+        let levelSpan = value - lowerLevel;
+        let xpPerLevel = (xp - lowerXp) / levelSpan;
+        let levelOffset = level - lowerLevel;
+        return lowerXp + ((xpPerLevel * levelOffset) | 0);
       }
-      t = r;
+      lastXp = xp;
     }
-    return t;
+    return lastXp;
   }
   get maxLevel() {
     return this._maxedProgressInfo.currentLevel | 0;
@@ -34,113 +34,113 @@ var InterpolateLevelUpper = class InterpolateLevelUpper extends AbstractLevelUpC
   get maxXp() {
     return this._maxedProgressInfo.currentLevelXp;
   }
-  currentLevel(e) {
-    return this.findProgressInfo(e).currentLevel | 0;
+  currentLevel(xp) {
+    return this.findProgressInfo(xp).currentLevel | 0;
   }
-  totalXpRequired(e) {
-    let progressInfo = this.findProgressInfo(e);
+  totalXpRequired(xp) {
+    let progressInfo = this.findProgressInfo(xp);
     return progressInfo.nextLevelXp - progressInfo.currentLevelXp;
   }
-  progress(e) {
-    let progressInfo = this.findProgressInfo(e);
+  progress(xp) {
+    let progressInfo = this.findProgressInfo(xp);
     return progressInfo.currentXp - progressInfo.currentLevelXp;
   }
-  progressPercentage(e) {
-    let progressInfo = this.findProgressInfo(e);
-    let r = progressInfo.nextLevelXp - progressInfo.currentLevelXp;
-    return (((progressInfo.currentXp - progressInfo.currentLevelXp) / r) * 100) | 0;
+  progressPercentage(xp) {
+    let progressInfo = this.findProgressInfo(xp);
+    let levelXpSpan = progressInfo.nextLevelXp - progressInfo.currentLevelXp;
+    return (((progressInfo.currentXp - progressInfo.currentLevelXp) / levelXpSpan) * 100) | 0;
   }
-  xpRemaining(e) {
-    let progressInfo = this.findProgressInfo(e);
+  xpRemaining(xp) {
+    let progressInfo = this.findProgressInfo(xp);
     return progressInfo.nextLevelXp - progressInfo.currentXp;
   }
-  isMaxed(e) {
-    return this.findProgressInfo(e).isMaxed;
+  isMaxed(xp) {
+    return this.findProgressInfo(xp).isMaxed;
   }
   findProgressInfoForMax() {
     if (this.xpToLevel.length === 0) return new LevelUpProgressInfo(1, 1, 0, 0, 0, true);
-    let e = this.lastEntryKey();
-    let t = Number(this.xpToLevel.getValue(e));
-    let r = Number(e);
-    return new LevelUpProgressInfo(t, t, r, r, r, true);
+    let lastXpKey = this.lastEntryKey();
+    let maxLevel = Number(this.xpToLevel.getValue(lastXpKey));
+    let maxXp = Number(lastXpKey);
+    return new LevelUpProgressInfo(maxLevel, maxLevel, maxXp, maxXp, maxXp, true);
   }
-  findProgressInfo(e) {
-    e = this.boundedValue(e);
-    let t = this.floorEntryKey(e);
-    let r = this.ceilingEntryKey(e + 1);
-    if (r == null) return this._maxedProgressInfo;
-    let a = t == null ? 1 : Number(this.xpToLevel.getValue(t));
-    let s = t == null ? 0 : Number(t);
-    let o = Number(this.xpToLevel.getValue(r));
-    let d = Number(r);
-    let c = o - a;
-    let l = (d - s) / c;
-    let b = e - s;
-    let _ = Math.min(Math.max((b / l) | 0, 0), c - 1);
-    let u = a + _;
-    let p = s + ((l * _) | 0);
-    let m = -1;
-    let v = -1;
-    let w = true;
-    let I = true;
-    for (; w;) {
-      w = false;
-      if (_ === c - 1) {
-        m = o;
-        v = d;
+  findProgressInfo(xp) {
+    xp = this.boundedValue(xp);
+    let floorKey = this.floorEntryKey(xp);
+    let ceilingKey = this.ceilingEntryKey(xp + 1);
+    if (ceilingKey == null) return this._maxedProgressInfo;
+    let floorLevel = floorKey == null ? 1 : Number(this.xpToLevel.getValue(floorKey));
+    let floorXp = floorKey == null ? 0 : Number(floorKey);
+    let ceilingLevel = Number(this.xpToLevel.getValue(ceilingKey));
+    let ceilingXp = Number(ceilingKey);
+    let levelSpan = ceilingLevel - floorLevel;
+    let xpPerLevel = (ceilingXp - floorXp) / levelSpan;
+    let xpIntoSpan = xp - floorXp;
+    let levelOffset = Math.min(Math.max((xpIntoSpan / xpPerLevel) | 0, 0), levelSpan - 1);
+    let currentLevel = floorLevel + levelOffset;
+    let currentLevelXp = floorXp + ((xpPerLevel * levelOffset) | 0);
+    let nextLevel = -1;
+    let nextLevelXp = -1;
+    let searching = true;
+    let canAdvance = true;
+    for (; searching;) {
+      searching = false;
+      if (levelOffset === levelSpan - 1) {
+        nextLevel = ceilingLevel;
+        nextLevelXp = ceilingXp;
       } else {
-        m = a + _ + 1;
-        v = s + ((l * (_ + 1)) | 0);
-        if (I && b + s >= v) {
-          _++;
-          u = a + _;
-          p = s + ((l * _) | 0);
-          w = true;
-          I = false;
+        nextLevel = floorLevel + levelOffset + 1;
+        nextLevelXp = floorXp + ((xpPerLevel * (levelOffset + 1)) | 0);
+        if (canAdvance && xpIntoSpan + floorXp >= nextLevelXp) {
+          levelOffset++;
+          currentLevel = floorLevel + levelOffset;
+          currentLevelXp = floorXp + ((xpPerLevel * levelOffset) | 0);
+          searching = true;
+          canAdvance = false;
         }
       }
     }
-    return new LevelUpProgressInfo(u, m, p, e, v, false);
+    return new LevelUpProgressInfo(currentLevel, nextLevel, currentLevelXp, xp, nextLevelXp, false);
   }
   static generateTree(map) {
     let habboMap = new HabboMap();
-    for (let r of map.getKeys()) {
-      let value = map.getValue(r);
-      habboMap.add(value, r);
+    for (let key of map.getKeys()) {
+      let value = map.getValue(key);
+      habboMap.add(value, key);
     }
     return habboMap;
   }
-  getLowerEntryKey(e) {
-    let t = null;
-    for (let r of this.xpToLevel.getKeys())
-      if (r < e && (t == null || r > t)) {
-        t = r;
+  getLowerEntryKey(limit) {
+    let best = null;
+    for (let key of this.xpToLevel.getKeys())
+      if (key < limit && (best == null || key > best)) {
+        best = key;
       }
-    return t;
+    return best;
   }
-  floorEntryKey(e) {
-    let t = null;
-    for (let r of this.xpToLevel.getKeys())
-      if (r <= e && (t == null || r > t)) {
-        t = r;
+  floorEntryKey(limit) {
+    let best = null;
+    for (let key of this.xpToLevel.getKeys())
+      if (key <= limit && (best == null || key > best)) {
+        best = key;
       }
-    return t;
+    return best;
   }
-  ceilingEntryKey(e) {
-    let t = null;
-    for (let r of this.xpToLevel.getKeys())
-      if (r >= e && (t == null || r < t)) {
-        t = r;
+  ceilingEntryKey(limit) {
+    let best = null;
+    for (let key of this.xpToLevel.getKeys())
+      if (key >= limit && (best == null || key < best)) {
+        best = key;
       }
-    return t;
+    return best;
   }
   lastEntryKey() {
-    let e = null;
-    for (let t of this.xpToLevel.getKeys())
-      if (e == null || t > e) {
-        e = t;
+    let best = null;
+    for (let key of this.xpToLevel.getKeys())
+      if (best == null || key > best) {
+        best = key;
       }
-    return e;
+    return best;
   }
 };
 var LevelUpProgressInfo = class {

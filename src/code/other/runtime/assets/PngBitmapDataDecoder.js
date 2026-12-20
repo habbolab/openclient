@@ -2,149 +2,155 @@ var PngBitmapDataDecoder = class {
   static {
     __name(this, "PngBitmapDataDecoder");
   }
-  decode(e) {
-    let t = decodePng(e.toUint8Array());
-    let r = this.normalizePngPixelData({
-      channels: t.channels,
-      data: t.data,
-      depth: t.depth,
-      height: t.height,
-      palette: t.palette,
-      transparency: t.transparency,
-      width: t.width,
+  decode(source) {
+    let png = decodePng(source.toUint8Array());
+    let pixels = this.normalizePngPixelData({
+      channels: png.channels,
+      data: png.data,
+      depth: png.depth,
+      height: png.height,
+      palette: png.palette,
+      transparency: png.transparency,
+      width: png.width,
     });
-    if (r.channels === 4 && (r.data instanceof Uint8Array || r.data instanceof Uint8ClampedArray))
-      return BitmapData.fromRgbaBytes(t.width, t.height, r.data);
-    let a = __name((s) => this.writeNativePixels(s, r.channels, r.data), "writeDecodedPixels");
-    return r.channels === 1 || r.channels === 3
-      ? BitmapData.fromPixelWriterToCanvas(t.width, t.height, a)
-      : BitmapData.fromPixelWriter(t.width, t.height, a);
+    if (pixels.channels === 4 && (pixels.data instanceof Uint8Array || pixels.data instanceof Uint8ClampedArray))
+      return BitmapData.fromRgbaBytes(png.width, png.height, pixels.data);
+    let writeDecodedPixels = __name(
+      (s) => this.writeNativePixels(s, pixels.channels, pixels.data),
+      "writeDecodedPixels",
+    );
+    return pixels.channels === 1 || pixels.channels === 3
+      ? BitmapData.fromPixelWriterToCanvas(png.width, png.height, writeDecodedPixels)
+      : BitmapData.fromPixelWriter(png.width, png.height, writeDecodedPixels);
   }
-  writeNativePixels(e, t, r) {
-    let a = Math.min(e.length, Math.floor(r.length / Math.max(1, t)));
-    let s = 0;
-    for (let i = 0; i < a; i++) {
-      let d = r[s] ?? 0;
-      let c = d;
-      let f = d;
-      let l = d;
-      let b = 255;
-      switch (t) {
+  writeNativePixels(target, channels, data) {
+    let count = Math.min(target.length, Math.floor(data.length / Math.max(1, channels)));
+    let readIndex = 0;
+    for (let i = 0; i < count; i++) {
+      let gray = data[readIndex] ?? 0;
+      let red = gray;
+      let green = gray;
+      let blue = gray;
+      let alpha = 255;
+      switch (channels) {
         case 2:
-          b = r[s + 1] ?? 255;
+          alpha = data[readIndex + 1] ?? 255;
           break;
         case 3:
-          f = r[s + 1] ?? d;
-          l = r[s + 2] ?? f;
+          green = data[readIndex + 1] ?? gray;
+          blue = data[readIndex + 2] ?? green;
           break;
         default:
-          if (t >= 4) {
-            f = r[s + 1] ?? d;
-            l = r[s + 2] ?? f;
-            b = r[s + 3] ?? 255;
+          if (channels >= 4) {
+            green = data[readIndex + 1] ?? gray;
+            blue = data[readIndex + 2] ?? green;
+            alpha = data[readIndex + 3] ?? 255;
           }
           break;
       }
-      e[i] = (((b & 255) << 24) | ((l & 255) << 16) | ((f & 255) << 8) | (c & 255)) >>> 0;
-      s += t;
+      target[i] = (((alpha & 255) << 24) | ((blue & 255) << 16) | ((green & 255) << 8) | (red & 255)) >>> 0;
+      readIndex += channels;
     }
   }
-  expandPackedGrayscale(e, t, r, a) {
-    let uint8Array = new Uint8Array(t * r);
-    let o = (1 << a) - 1;
-    let d = Math.floor(8 / a);
-    let c = 0;
-    let f = 0;
-    for (let i = 0; i < r; i++) {
-      let b = 0;
-      for (; b < t;) {
-        let _ = e[c++] ?? 0;
-        for (let u = 0; u < d && b < t; u++) {
-          let p = 8 - (u + 1) * a;
-          let m = (_ >> p) & o;
-          uint8Array[f++] = Math.round((m / o) * 255);
-          b++;
+  expandPackedGrayscale(packed, width, height, depth) {
+    let uint8Array = new Uint8Array(width * height);
+    let maxValue = (1 << depth) - 1;
+    let samplesPerByte = Math.floor(8 / depth);
+    let readIndex = 0;
+    let writeIndex = 0;
+    for (let i = 0; i < height; i++) {
+      let x = 0;
+      for (; x < width;) {
+        let byte = packed[readIndex++] ?? 0;
+        for (let u = 0; u < samplesPerByte && x < width; u++) {
+          let shift = 8 - (u + 1) * depth;
+          let value = (byte >> shift) & maxValue;
+          uint8Array[writeIndex++] = Math.round((value / maxValue) * 255);
+          x++;
         }
       }
     }
     return uint8Array;
   }
-  addGrayscaleKeyAlpha(e, t) {
-    let uint8Array = new Uint8Array(e.length * 2);
-    let a = 0;
-    let s = 0;
-    for (; a < e.length;) {
-      let o = e[a++] ?? 0;
-      uint8Array[s++] = o;
-      uint8Array[s++] = o === t ? 0 : 255;
+  addGrayscaleKeyAlpha(gray, keyValue) {
+    let uint8Array = new Uint8Array(gray.length * 2);
+    let readIndex = 0;
+    let writeIndex = 0;
+    for (; readIndex < gray.length;) {
+      let value = gray[readIndex++] ?? 0;
+      uint8Array[writeIndex++] = value;
+      uint8Array[writeIndex++] = value === keyValue ? 0 : 255;
     }
     return uint8Array;
   }
-  applyTransparencyKey(e, t, r) {
-    if (t === 1) {
-      let a = e.constructor;
-      let s = new a((e.length / t) * 2);
-      let o = e instanceof Uint16Array ? 65535 : 255;
-      let d = r[0] ?? 0;
+  applyTransparencyKey(data, channels, key) {
+    if (channels === 1) {
+      let a = data.constructor;
+      let s = new a((data.length / channels) * 2);
+      let o = data instanceof Uint16Array ? 65535 : 255;
+      let d = key[0] ?? 0;
       let c = 0;
       let f = 0;
-      for (; c < e.length;) {
-        let l = e[c++] ?? 0;
+      for (; c < data.length;) {
+        let l = data[c++] ?? 0;
         s[f++] = l;
         s[f++] = l === d ? 0 : o;
       }
       return { channels: 2, data: s };
     }
-    if (t === 3) {
-      let a = e.constructor;
-      let s = new a((e.length / t) * 4);
-      let o = e instanceof Uint16Array ? 65535 : 255;
+    if (channels === 3) {
+      let a = data.constructor;
+      let s = new a((data.length / channels) * 4);
+      let o = data instanceof Uint16Array ? 65535 : 255;
       let d = 0;
       let c = 0;
-      for (; d < e.length;) {
-        let f = e[d++] ?? 0;
-        let l = e[d++] ?? 0;
-        let b = e[d++] ?? 0;
+      for (; d < data.length;) {
+        let f = data[d++] ?? 0;
+        let l = data[d++] ?? 0;
+        let b = data[d++] ?? 0;
         s[c++] = f;
         s[c++] = l;
         s[c++] = b;
-        s[c++] = f === (r[0] ?? 0) && l === (r[1] ?? 0) && b === (r[2] ?? 0) ? 0 : o;
+        s[c++] = f === (key[0] ?? 0) && l === (key[1] ?? 0) && b === (key[2] ?? 0) ? 0 : o;
       }
       return { channels: 4, data: s };
     }
-    return { channels: t, data: e };
+    return { channels, data };
   }
-  normalizePngPixelData(e) {
-    if (e.palette?.length)
+  normalizePngPixelData(png) {
+    if (png.palette?.length)
       return {
-        channels: e.palette[0]?.length ?? 4,
+        channels: png.palette[0]?.length ?? 4,
         data: convertIndexedToRgb({
-          channels: e.channels ?? 1,
-          data: e.data,
-          depth: e.depth ?? 8,
-          height: e.height,
-          palette: e.palette,
+          channels: png.channels ?? 1,
+          data: png.data,
+          depth: png.depth ?? 8,
+          height: png.height,
+          palette: png.palette,
           text: {},
-          transparency: e.transparency,
-          width: e.width,
+          transparency: png.transparency,
+          width: png.width,
         }),
       };
-    if ((e.depth ?? 8) < 8 && (e.channels ?? 1) === 1) {
-      let t = this.expandPackedGrayscale(e.data, e.width, e.height, e.depth ?? 8);
-      if ((e.transparency?.length ?? 0) === 1) {
-        let r = (1 << (e.depth ?? 8)) - 1;
-        let a = e.transparency?.[0] ?? 0;
-        let s = r > 0 ? Math.round((a / r) * 255) : a;
-        return { channels: 2, data: this.addGrayscaleKeyAlpha(t, s) };
+    if ((png.depth ?? 8) < 8 && (png.channels ?? 1) === 1) {
+      let expanded = this.expandPackedGrayscale(png.data, png.width, png.height, png.depth ?? 8);
+      if ((png.transparency?.length ?? 0) === 1) {
+        let maxValue = (1 << (png.depth ?? 8)) - 1;
+        let key = png.transparency?.[0] ?? 0;
+        let scaledKey = maxValue > 0 ? Math.round((key / maxValue) * 255) : key;
+        return { channels: 2, data: this.addGrayscaleKeyAlpha(expanded, scaledKey) };
       }
-      return { channels: 1, data: t };
+      return { channels: 1, data: expanded };
     }
-    return (e.transparency?.length ?? 0) > 0
+    return (png.transparency?.length ?? 0) > 0
       ? this.applyTransparencyKey(
-          e.data,
-          Math.max(1, e.channels ?? Math.round(e.data.length / (e.width * e.height))),
-          e.transparency,
+          png.data,
+          Math.max(1, png.channels ?? Math.round(png.data.length / (png.width * png.height))),
+          png.transparency,
         )
-      : { channels: Math.max(1, e.channels ?? Math.round(e.data.length / (e.width * e.height))), data: e.data };
+      : {
+          channels: Math.max(1, png.channels ?? Math.round(png.data.length / (png.width * png.height))),
+          data: png.data,
+        };
   }
 };

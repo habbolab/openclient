@@ -7,7 +7,7 @@ var RadioButtonGroup = class {
   }
   buttons = [];
   get selected() {
-    for (let e of this.buttons) if (e.selected) return e;
+    for (let button of this.buttons) if (button.selected) return button;
     return null;
   }
   performSelectedAction() {

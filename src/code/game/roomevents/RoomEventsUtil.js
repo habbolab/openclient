@@ -6,237 +6,241 @@ var RoomEventsUtil = class RoomEventsUtil {
   static VARIABLE_SYNTAX_MODE_NONE = 1;
   static INT_MAX_VALUE = 2147483647;
   static INT_MIN_VALUE = -2147483648;
-  static setProcDirectly(e, t) {
-    e.setParamFlag(HabboWindowParam.INPUT_EVENT_PROCESSOR, true);
-    e.procedure = t;
+  static setProcDirectly(window, callback) {
+    window.setParamFlag(HabboWindowParam.INPUT_EVENT_PROCESSOR, true);
+    window.procedure = callback;
   }
-  static getLowestPoint(e) {
-    let t = 0;
-    for (let i = 0; i < e.numChildren; i += 1) {
-      let a = e.getChildAt(i);
-      if (a != null && a.visible && a.height > 0) {
-        t = Math.max(t, a.y + a.height);
+  static getLowestPoint(container) {
+    let lowestPoint = 0;
+    for (let i = 0; i < container.numChildren; i += 1) {
+      let child = container.getChildAt(i);
+      if (child != null && child.visible && child.height > 0) {
+        lowestPoint = Math.max(lowestPoint, child.y + child.height);
       }
     }
-    return t;
+    return lowestPoint;
   }
-  static getLowestPointList(e) {
-    let t = 0;
-    for (let i = 0; i < e.numListItems; i += 1) {
-      let a = e.getListItemAt(i);
-      if (a != null && a.visible && a.height > 0) {
-        t = Math.max(t, a.y + a.height);
+  static getLowestPointList(itemList) {
+    let lowestPoint = 0;
+    for (let i = 0; i < itemList.numListItems; i += 1) {
+      let item = itemList.getListItemAt(i);
+      if (item != null && item.visible && item.height > 0) {
+        lowestPoint = Math.max(lowestPoint, item.y + item.height);
       }
     }
-    return t;
+    return lowestPoint;
   }
-  static hideChildren(e, t = false) {
-    for (let i = 0; i < e.numChildren; i += 1) {
-      let a = e.getChildAt(i);
-      if (a != null) {
-        if (!(t && a.name === "ruler")) {
-          a.visible = false;
+  static hideChildren(container, skipRuler = false) {
+    for (let i = 0; i < container.numChildren; i += 1) {
+      let child = container.getChildAt(i);
+      if (child != null) {
+        if (!(skipRuler && child.name === "ruler")) {
+          child.visible = false;
         }
       }
     }
   }
-  static showChildren(e) {
-    for (let i = 0; i < e.numChildren; i += 1) e.getChildAt(i).visible = true;
+  static showChildren(container) {
+    for (let i = 0; i < container.numChildren; i += 1) container.getChildAt(i).visible = true;
   }
-  static moveChildrenToColumn(e, t, r, a) {
-    for (let s of t) {
-      let childByName = e.getChildByName(s);
+  static moveChildrenToColumn(container, names, y, gap) {
+    for (let name of names) {
+      let childByName = container.getChildByName(name);
       if (childByName != null && childByName.visible && childByName.height > 0) {
-        childByName.y = r;
-        r += childByName.height + a;
+        childByName.y = y;
+        y += childByName.height + gap;
       }
     }
   }
-  static moveAllChildrenToColumn(e, t, r) {
-    for (let i = 0; i < e.numChildren; i += 1) {
-      let s = e.getChildAt(i);
-      if (s != null && s.visible && s.height > 0) {
-        s.y = t;
-        t += s.height + r;
+  static moveAllChildrenToColumn(container, y, gap) {
+    for (let i = 0; i < container.numChildren; i += 1) {
+      let child = container.getChildAt(i);
+      if (child != null && child.visible && child.height > 0) {
+        child.y = y;
+        y += child.height + gap;
       }
     }
   }
-  static select(e, t) {
-    if (t) {
-      e.select();
+  static select(selectable, selected) {
+    if (selected) {
+      selectable.select();
     } else {
-      e.unselect();
+      selectable.unselect();
     }
   }
-  static flatVariableName(e) {
-    return e.variableName.replace("@", "").replace("~", "").replace(/\./g, "_");
+  static flatVariableName(variable) {
+    return variable.variableName.replace("@", "").replace("~", "").replace(/\./g, "_");
   }
-  static splitName(e) {
-    return e.variableName.split(".");
+  static splitName(variable) {
+    return variable.variableName.split(".");
   }
-  static variableValueWithString(e, t) {
-    if (!e.hasValue) return null;
-    if (t === RoomEventsUtil.INT_MAX_VALUE || t === RoomEventsUtil.INT_MIN_VALUE) return "Hidden";
-    let connectedText = RoomEventsUtil.getConnectedText(e, t);
-    return `${t}${connectedText == null ? "" : ` (${connectedText})`}`;
+  static variableValueWithString(variable, value) {
+    if (!variable.hasValue) return null;
+    if (value === RoomEventsUtil.INT_MAX_VALUE || value === RoomEventsUtil.INT_MIN_VALUE) return "Hidden";
+    let connectedText = RoomEventsUtil.getConnectedText(variable, value);
+    return `${value}${connectedText == null ? "" : ` (${connectedText})`}`;
   }
-  static getConnectedText(e, t) {
-    t |= 0;
-    let textConnector = e.textConnector;
+  static getConnectedText(variable, value) {
+    value |= 0;
+    let textConnector = variable.textConnector;
     if (textConnector == null) return null;
-    let packedVariableText = this.getPackedVariableText(e, t);
-    return packedVariableText ?? textConnector.getValue(t) ?? e.textConnectorFallback;
+    let packedVariableText = this.getPackedVariableText(variable, value);
+    return packedVariableText ?? textConnector.getValue(value) ?? variable.textConnectorFallback;
   }
-  static getPackedVariableText(e, t) {
-    t |= 0;
-    if (!e.hasTextConnector) return null;
-    if (e.variableType === WiredVariableType.INTERNAL && t >= 0) {
-      if (e.variableName === "@projectile.animation.position" && t <= 65535)
-        return `x: ${(t << 16) >> 24}, y: ${(t << 24) >> 24}`;
-      if (e.variableName === "@position" && t <= 65535) return `x: ${t >> 8}, y: ${t & 255}`;
-      if (e.variableName === "@occupation" && t <= 16777215)
-        return `x: ${t >> 16}, y: ${(t >> 8) & 255}, r: ${t & 255}`;
-    } else if (e.variableType === WiredVariableType.DYNAMIC && t >= 0 && t <= 16777215) {
-      if (e.variableName === "~recolorable_furni.color.rgb") {
-        let r = t.toString(16).toUpperCase();
-        return "#" + "000000".substring(r.length) + r;
+  static getPackedVariableText(variable, value) {
+    value |= 0;
+    if (!variable.hasTextConnector) return null;
+    if (variable.variableType === WiredVariableType.INTERNAL && value >= 0) {
+      if (variable.variableName === "@projectile.animation.position" && value <= 65535)
+        return `x: ${(value << 16) >> 24}, y: ${(value << 24) >> 24}`;
+      if (variable.variableName === "@position" && value <= 65535) return `x: ${value >> 8}, y: ${value & 255}`;
+      if (variable.variableName === "@occupation" && value <= 16777215)
+        return `x: ${value >> 16}, y: ${(value >> 8) & 255}, r: ${value & 255}`;
+    } else if (variable.variableType === WiredVariableType.DYNAMIC && value >= 0 && value <= 16777215) {
+      if (variable.variableName === "~recolorable_furni.color.rgb") {
+        let hex = value.toString(16).toUpperCase();
+        return "#" + "000000".substring(hex.length) + hex;
       }
-      if (e.variableName === "~recolorable_furni.color.hsl") return `hsl(${t >> 16},${(t >> 8) & 255},${t & 255})`;
+      if (variable.variableName === "~recolorable_furni.color.hsl")
+        return `hsl(${value >> 16},${(value >> 8) & 255},${value & 255})`;
     }
     return null;
   }
-  static getIntFromInput(e, t, r = false) {
-    return RoomEventsUtil.getIntFromString(e.text, t, r);
+  static getIntFromInput(input, fallback, allowRadixPrefix = false) {
+    return RoomEventsUtil.getIntFromString(input.text, fallback, allowRadixPrefix);
   }
-  static getIntFromString(e, t, r = false) {
-    if (r && e.indexOf("0b") === 0) return Number.parseInt(e.substring(2), 2);
-    if (r && e.indexOf("0x") === 0) return Number.parseInt(e.substring(2), 16);
-    let a = Number(e);
-    return Number.isNaN(a) ? t : a | 0;
+  static getIntFromString(text, fallback, allowRadixPrefix = false) {
+    if (allowRadixPrefix && text.indexOf("0b") === 0) return Number.parseInt(text.substring(2), 2);
+    if (allowRadixPrefix && text.indexOf("0x") === 0) return Number.parseInt(text.substring(2), 16);
+    let number = Number(text);
+    return Number.isNaN(number) ? fallback : number | 0;
   }
-  static pushIntAsLong(e, t) {
-    e.push(t < 0 ? -1 : 0);
-    e.push(t);
+  static pushIntAsLong(list, value) {
+    list.push(value < 0 ? -1 : 0);
+    list.push(value);
   }
-  static getBlend(e) {
-    return "color" in e && RoomEventsUtil.isBackgroundController(e) ? ((e.color >>> 24) & 255) / 255 : e.blend;
+  static getBlend(window) {
+    return "color" in window && RoomEventsUtil.isBackgroundController(window)
+      ? ((window.color >>> 24) & 255) / 255
+      : window.blend;
   }
-  static setBlend(e, t) {
-    if ("color" in e && RoomEventsUtil.isBackgroundController(e)) {
-      let r = Math.max(0, Math.min(255, Math.trunc(t * 255)));
-      e.color = (e.color & 16777215) | (r << 24);
-    } else e.blend = t;
+  static setBlend(window, blend) {
+    if ("color" in window && RoomEventsUtil.isBackgroundController(window)) {
+      let alpha = Math.max(0, Math.min(255, Math.trunc(blend * 255)));
+      window.color = (window.color & 16777215) | (alpha << 24);
+    } else window.blend = blend;
   }
-  static disableSection(e, t = true) {
-    if (e.tags.indexOf("DO_NOT_DISABLE") !== -1) return;
-    let r = -1;
-    if (e.isEnabled() && t) {
-      r = RoomEventsUtil.getBlend(e);
-      let o = `BLEND=${r}`;
-      if (e.tags.indexOf(o) === -1) {
-        e.tags.push(o);
+  static disableSection(window, disabled = true) {
+    if (window.tags.indexOf("DO_NOT_DISABLE") !== -1) return;
+    let storedBlend = -1;
+    if (window.isEnabled() && disabled) {
+      storedBlend = RoomEventsUtil.getBlend(window);
+      let o = `BLEND=${storedBlend}`;
+      if (window.tags.indexOf(o) === -1) {
+        window.tags.push(o);
       }
-    } else if (!e.isEnabled() && !t)
-      for (let o of e.tags)
+    } else if (!window.isEnabled() && !disabled)
+      for (let o of window.tags)
         if (o.indexOf("BLEND=") === 0) {
-          r = Number(o.substring(6));
+          storedBlend = Number(o.substring(6));
         }
-    let a = r === -1 ? RoomEventsUtil.getBlend(e) : t ? r / 2 : r;
-    let s = e.tags.indexOf("#icon") !== -1;
-    if (!RoomEventsUtil.isEnableableWindow(e))
+    let targetBlend = storedBlend === -1 ? RoomEventsUtil.getBlend(window) : disabled ? storedBlend / 2 : storedBlend;
+    let isIcon = window.tags.indexOf("#icon") !== -1;
+    if (!RoomEventsUtil.isEnableableWindow(window))
       if (
-        RoomEventsUtil.isWindowContainer(e) ||
-        RoomEventsUtil.isItemListWindow(e) ||
-        RoomEventsUtil.isSelectorWindow(e)
+        RoomEventsUtil.isWindowContainer(window) ||
+        RoomEventsUtil.isItemListWindow(window) ||
+        RoomEventsUtil.isSelectorWindow(window)
       ) {
-        if (RoomEventsUtil.hasChildren(e)) for (let o of e.children) RoomEventsUtil.disableSection(o, t);
-        else if (RoomEventsUtil.isWindowContainer(e))
-          for (let i = 0; i < e.numChildren; i += 1) {
-            let d = e.getChildAt(i);
-            if (d != null) {
-              RoomEventsUtil.disableSection(d, t);
+        if (RoomEventsUtil.hasChildren(window))
+          for (let o of window.children) RoomEventsUtil.disableSection(o, disabled);
+        else if (RoomEventsUtil.isWindowContainer(window))
+          for (let i = 0; i < window.numChildren; i += 1) {
+            let child = window.getChildAt(i);
+            if (child != null) {
+              RoomEventsUtil.disableSection(child, disabled);
             }
           }
-        if (RoomEventsUtil.hasBackgroundProperty(e) || RoomEventsUtil.isBackgroundController(e)) {
-          RoomEventsUtil.setBlend(e, a);
+        if (RoomEventsUtil.hasBackgroundProperty(window) || RoomEventsUtil.isBackgroundController(window)) {
+          RoomEventsUtil.setBlend(window, targetBlend);
         }
-      } else if (!s) {
-        RoomEventsUtil.setBlend(e, a);
+      } else if (!isIcon) {
+        RoomEventsUtil.setBlend(window, targetBlend);
       }
-    if (t) {
-      e.disable();
+    if (disabled) {
+      window.disable();
     } else {
-      e.enable();
+      window.enable();
     }
   }
-  static variableCompare(e, t) {
-    let r = e.variableType === WiredVariableType.INTERNAL;
-    let a = t.variableType === WiredVariableType.INTERNAL;
-    if (r && !a) return 1;
-    if (a && !r) return -1;
-    if (r) {
-      let s = Number(e.variableId);
-      let o = Number(t.variableId);
-      return s > o ? -1 : s === o ? 0 : 1;
+  static variableCompare(left, right) {
+    let leftInternal = left.variableType === WiredVariableType.INTERNAL;
+    let rightInternal = right.variableType === WiredVariableType.INTERNAL;
+    if (leftInternal && !rightInternal) return 1;
+    if (rightInternal && !leftInternal) return -1;
+    if (leftInternal) {
+      let leftId = Number(left.variableId);
+      let rightId = Number(right.variableId);
+      return leftId > rightId ? -1 : leftId === rightId ? 0 : 1;
     }
-    return e.variableName.localeCompare(t.variableName);
+    return left.variableName.localeCompare(right.variableName);
   }
-  static sortVariables(e) {
-    e.sort(RoomEventsUtil.variableCompare);
+  static sortVariables(variables) {
+    variables.sort(RoomEventsUtil.variableCompare);
   }
-  static compareIntArrays(e, t) {
-    if (e.length !== t.length) return false;
-    for (let i = 0; i < e.length; i += 1) if (e[i] !== t[i]) return false;
+  static compareIntArrays(first, second) {
+    if (first.length !== second.length) return false;
+    for (let i = 0; i < first.length; i += 1) if (first[i] !== second[i]) return false;
     return true;
   }
-  static findVariableById(e, t) {
-    for (let r of e) if (r.variableId === t) return r;
+  static findVariableById(variables, variableId) {
+    for (let variable of variables) if (variable.variableId === variableId) return variable;
     return null;
   }
-  static uintToHexColor(e) {
-    let t = e.toString(16);
-    for (; t.length < 6;) t = `0${t}`;
-    return `#${t}`;
+  static uintToHexColor(color) {
+    let hex = color.toString(16);
+    for (; hex.length < 6;) hex = `0${hex}`;
+    return `#${hex}`;
   }
-  static snakeToTitle(e) {
-    return e
-      ? e
+  static snakeToTitle(text) {
+    return text
+      ? text
           .toLowerCase()
           .replace(/_/g, " ")
-          .replace(/\b\w/g, (t) => t.toUpperCase())
+          .replace(/\b\w/g, (letter) => letter.toUpperCase())
       : "";
   }
-  static lightenColor(e, t) {
-    let r = ColorConverter.rgbToHSL(e);
-    let a = r & 255;
-    a = Math.min(255, Math.trunc(a * t));
-    r = (r & -256) | a;
-    return ColorConverter.hslToRGB(r);
+  static lightenColor(color, factor) {
+    let hsl = ColorConverter.rgbToHSL(color);
+    let lightness = hsl & 255;
+    lightness = Math.min(255, Math.trunc(lightness * factor));
+    hsl = (hsl & -256) | lightness;
+    return ColorConverter.hslToRGB(hsl);
   }
-  static isWindowContainer(e) {
+  static isWindowContainer(window) {
     return (
-      e instanceof ContainerController ||
-      e instanceof TabContainerButtonController ||
-      e instanceof BackgroundController ||
-      e instanceof ContainerButtonController
+      window instanceof ContainerController ||
+      window instanceof TabContainerButtonController ||
+      window instanceof BackgroundController ||
+      window instanceof ContainerButtonController
     );
   }
-  static isItemListWindow(e) {
-    return "numListItems" in e && "getListItemAt" in e;
+  static isItemListWindow(window) {
+    return "numListItems" in window && "getListItemAt" in window;
   }
-  static isSelectorWindow(e) {
-    return "getSelectableIndex" in e && "getSelected" in e;
+  static isSelectorWindow(window) {
+    return "getSelectableIndex" in window && "getSelected" in window;
   }
-  static isBackgroundController(e) {
-    return e instanceof BackgroundController;
+  static isBackgroundController(window) {
+    return window instanceof BackgroundController;
   }
-  static hasBackgroundProperty(e) {
-    return e instanceof BorderController;
+  static hasBackgroundProperty(window) {
+    return window instanceof BorderController;
   }
-  static isEnableableWindow(e) {
-    return e instanceof ButtonController || e instanceof DropListItemController;
+  static isEnableableWindow(window) {
+    return window instanceof ButtonController || window instanceof DropListItemController;
   }
-  static hasChildren(e) {
-    return "children" in e;
+  static hasChildren(window) {
+    return "children" in window;
   }
 };

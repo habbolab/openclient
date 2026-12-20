@@ -45,62 +45,72 @@ fn mainFragment(@location(0) uv: vec2<f32>) -> @location(0) vec4<f32> {
   return vec4(vec3<f32>(packed) / 255.0, 1.0);
 }
 `;
-function extractAlphaHitMask(i, e) {
-  let pixelWidth = e.source.pixelWidth;
-  let pixelHeight = e.source.pixelHeight;
+function extractAlphaHitMask(i, texture) {
+  let pixelWidth = texture.source.pixelWidth;
+  let pixelHeight = texture.source.pixelHeight;
   if (
-    e.rotate !== 0 ||
-    e.trim != null ||
-    e.frame.x !== 0 ||
-    e.frame.y !== 0 ||
-    pixelWidth !== e.width ||
-    pixelHeight !== e.height
+    texture.rotate !== 0 ||
+    texture.trim != null ||
+    texture.frame.x !== 0 ||
+    texture.frame.y !== 0 ||
+    pixelWidth !== texture.width ||
+    pixelHeight !== texture.height
   )
     return null;
-  let a = pixelWidth * pixelHeight;
-  let s = Math.min(pixelWidth, Math.ceil(a / 24));
-  let o = Math.ceil(Math.ceil(a / 24) / s);
-  let uniformGroupExport = new UniformGroupExport({ uPackedWidth: { value: s, type: "f32" } });
+  let pixelCount = pixelWidth * pixelHeight;
+  let packedWidth = Math.min(pixelWidth, Math.ceil(pixelCount / 24));
+  let packedHeight = Math.ceil(Math.ceil(pixelCount / 24) / packedWidth);
+  let uniformGroupExport = new UniformGroupExport({ uPackedWidth: { value: packedWidth, type: "f32" } });
   let filterExport = new FilterExport({
     gpuProgram: GpuProgram.from({
       vertex: { source: alphaPackShaderSource, entryPoint: "mainVertex" },
       fragment: { source: alphaPackShaderSource, entryPoint: "mainFragment" },
       name: "habbo-room-plane-alpha-pack",
     }),
-    resources: { alphaPackUniforms: uniformGroupExport, uPlaneTexture: e.source },
+    resources: { alphaPackUniforms: uniformGroupExport, uPlaneTexture: texture.source },
     resolution: 1,
     antialias: false,
     blendMode: "none",
   });
   let sprite = new Sprite(Texture.WHITE);
-  sprite.width = s;
-  sprite.height = o;
+  sprite.width = packedWidth;
+  sprite.height = packedHeight;
   sprite.filters = [filterExport];
-  let l = RenderTexture.create({ width: s, height: o, resolution: 1, antialias: false });
-  let b = null;
+  let renderTexture = RenderTexture.create({
+    width: packedWidth,
+    height: packedHeight,
+    resolution: 1,
+    antialias: false,
+  });
+  let canvas = null;
   try {
-    i.render({ container: sprite, target: l, clear: true });
-    let _ = extractRendererCanvas(i, { target: l, resolution: 1, antialias: false, clearColor: "#00000000" });
-    b = copyAndReleaseCanvas(_);
-    let context = b?.getContext("2d");
+    i.render({ container: sprite, target: renderTexture, clear: true });
+    let rendererCanvas = extractRendererCanvas(i, {
+      target: renderTexture,
+      resolution: 1,
+      antialias: false,
+      clearColor: "#00000000",
+    });
+    canvas = copyAndReleaseCanvas(rendererCanvas);
+    let context = canvas?.getContext("2d");
     if (context == null || !("getImageData" in context)) return null;
-    let data = context.getImageData(0, 0, s, o).data;
-    let uint32Array = new Uint32Array(Math.ceil(a / 32));
-    for (let i = 0; i < Math.ceil(a / 8); i++) {
-      let w = Math.floor(i / 3) * 4 + (i % 3);
-      uint32Array[i >>> 2] |= data[w] << ((i % 4) * 8);
+    let data = context.getImageData(0, 0, packedWidth, packedHeight).data;
+    let uint32Array = new Uint32Array(Math.ceil(pixelCount / 32));
+    for (let i = 0; i < Math.ceil(pixelCount / 8); i++) {
+      let dataIndex = Math.floor(i / 3) * 4 + (i % 3);
+      uint32Array[i >>> 2] |= data[dataIndex] << ((i % 4) * 8);
     }
     return uint32Array;
   } finally {
-    if (b != null) {
-      b.width = 0;
-      b.height = 0;
+    if (canvas != null) {
+      canvas.width = 0;
+      canvas.height = 0;
     }
     sprite.filters = null;
     sprite.destroy();
     filterExport.destroy();
     uniformGroupExport.buffer?.destroy();
-    l.destroy(true);
+    renderTexture.destroy(true);
   }
 }
 __name(extractAlphaHitMask, "extractAlphaHitMask");

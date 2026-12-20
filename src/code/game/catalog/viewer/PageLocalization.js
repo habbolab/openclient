@@ -60,27 +60,27 @@ var PageLocalization = class PageLocalization {
     this._images = [];
     this._texts = [];
   }
-  hasLinks(e) {
-    return PageLocalization.LAYOUT_LINKS.has(e);
+  hasLinks(layoutName) {
+    return PageLocalization.LAYOUT_LINKS.has(layoutName);
   }
-  getLinks(e) {
-    return PageLocalization.LAYOUT_LINKS.get(e) ?? [];
+  getLinks(layoutName) {
+    return PageLocalization.LAYOUT_LINKS.get(layoutName) ?? [];
   }
-  getTextElementName(e, t) {
-    let r = PageLocalization.LAYOUTS_TEXT_FIELDS.get(t) ?? PageLocalization.DEFAULT_TEXT_FIELDS;
-    return e < r.length ? (r[e] ?? "") : "";
+  getTextElementName(index, layoutName) {
+    let fieldNames = PageLocalization.LAYOUTS_TEXT_FIELDS.get(layoutName) ?? PageLocalization.DEFAULT_TEXT_FIELDS;
+    return index < fieldNames.length ? (fieldNames[index] ?? "") : "";
   }
-  getImageElementName(e, t) {
-    let r = PageLocalization.LAYOUTS_IMAGE_FIELDS.get(t) ?? PageLocalization.DEFAULT_IMAGE_FIELDS;
-    return e < r.length ? (r[e] ?? "") : "";
+  getImageElementName(index, layoutName) {
+    let fieldNames = PageLocalization.LAYOUTS_IMAGE_FIELDS.get(layoutName) ?? PageLocalization.DEFAULT_IMAGE_FIELDS;
+    return index < fieldNames.length ? (fieldNames[index] ?? "") : "";
   }
-  getTextElementContent(e) {
-    return e < this._texts.length ? (this._texts[e] ?? "") : "";
+  getTextElementContent(index) {
+    return index < this._texts.length ? (this._texts[index] ?? "") : "";
   }
-  getImageElementContent(e) {
-    return e < this._images.length ? (this._images[e] ?? "") : "";
+  getImageElementContent(index) {
+    return index < this._images.length ? (this._images[index] ?? "") : "";
   }
-  getColorUintFromText(e) {
-    return e >= this._texts.length ? 0 : Number(String(this._texts[e]).replace("#", "0x")) || 0;
+  getColorUintFromText(index) {
+    return index >= this._texts.length ? 0 : Number(String(this._texts[index]).replace("#", "0x")) || 0;
   }
 };

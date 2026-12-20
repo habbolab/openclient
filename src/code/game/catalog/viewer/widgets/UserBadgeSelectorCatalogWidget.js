@@ -1,6 +1,6 @@
 var UserBadgeSelectorCatalogWidget = class UserBadgeSelectorCatalogWidget extends CatalogWidget {
-  constructor(t, catalog) {
-    super(t);
+  constructor(widgetWindow, catalog) {
+    super(widgetWindow);
     this._catalog = catalog;
     this._excludedBadges = this._catalog?.getProperty("badge.display.excluded.badgeCodes").split(",") ?? [];
   }
@@ -62,39 +62,39 @@ var UserBadgeSelectorCatalogWidget = class UserBadgeSelectorCatalogWidget extend
   }
   rebuildBadgeSearchCache() {
     this._badgeSearchTexts = {};
-    for (let t of this._allBadgeIds) this._badgeSearchTexts[t] = this.buildBadgeSearchText(t);
+    for (let badgeId of this._allBadgeIds) this._badgeSearchTexts[badgeId] = this.buildBadgeSearchText(badgeId);
   }
   resetBadgeSelectorGrid() {
     if (this._itemGrid == null) return;
     this._itemGrid.destroyGridItems();
-    let t = 0;
-    for (let r of this._filteredBadgeIds) this._itemGrid.addGridItem(this.createGridItem(r, t++));
+    let index = 0;
+    for (let badgeId of this._filteredBadgeIds) this._itemGrid.addGridItem(this.createGridItem(badgeId, index++));
     this.restoreSelectionState();
   }
-  onWidgetsInitialized = __name((t) => {
-    let r = this.page?.offers[0] ?? null;
-    if (r != null) {
+  onWidgetsInitialized = __name((event) => {
+    let offer = this.page?.offers[0] ?? null;
+    if (offer != null) {
       this.events?.dispatchEvent?.(new CatalogWidgetEvent(CatalogWidgetEventEnum.EXTRA_PARAM_REQUIRED_FOR_BUY));
-      this.events?.dispatchEvent?.(new SelectProductEvent(r));
+      this.events?.dispatchEvent?.(new SelectProductEvent(offer));
     }
   }, "onWidgetsInitialized");
-  createGridItem(t, r) {
-    let s = this.page?.viewer.catalog?.windowManager.buildFromXML(this._gridItemLayout);
-    if (s == null) throw new Error("Badge grid item template is missing.");
-    let widget = s.findChildByName("badgeWidget")?.widget;
+  createGridItem(badgeId, index) {
+    let gridItem = this.page?.viewer.catalog?.windowManager.buildFromXML(this._gridItemLayout);
+    if (gridItem == null) throw new Error("Badge grid item template is missing.");
+    let widget = gridItem.findChildByName("badgeWidget")?.widget;
     if (widget != null) {
       widget.type = BadgeImageTypeEnum.NORMAL;
-      widget.badgeId = t;
+      widget.badgeId = badgeId;
     }
-    s.id = r;
-    s.name = UserBadgeSelectorCatalogWidget.BADGE_GRID_ITEM_NAME;
-    s.procedure = this.badgeGridItemWindowProc;
-    return s;
+    gridItem.id = index;
+    gridItem.name = UserBadgeSelectorCatalogWidget.BADGE_GRID_ITEM_NAME;
+    gridItem.procedure = this.badgeGridItemWindowProc;
+    return gridItem;
   }
-  setBadgeGridItemSelectionBg(t, r) {
-    let childByName = this._itemGrid?.getGridItemAt(t)?.findChildByName("bg");
+  setBadgeGridItemSelectionBg(index, selected) {
+    let childByName = this._itemGrid?.getGridItemAt(index)?.findChildByName("bg");
     if (childByName != null) {
-      childByName.style = r ? 0 : 2;
+      childByName.style = selected ? 0 : 2;
     }
   }
   restoreSelectionState() {
@@ -104,7 +104,7 @@ var UserBadgeSelectorCatalogWidget = class UserBadgeSelectorCatalogWidget extend
       this.setBadgeGridItemSelectionBg(index, true);
     }
   }
-  clearSelectedBadge(t = true) {
+  clearSelectedBadge(dispatchEvents = true) {
     if (this._selectedBadgeId != null && this._filteredBadgeIds != null) {
       let index = this._filteredBadgeIds.indexOf(this._selectedBadgeId);
       if (index >= 0) {
@@ -112,21 +112,21 @@ var UserBadgeSelectorCatalogWidget = class UserBadgeSelectorCatalogWidget extend
       }
     }
     this._selectedBadgeId = null;
-    if (t) {
+    if (dispatchEvents) {
       this.events?.dispatchEvent?.(new SetExtraPurchaseParameterEvent(""));
       this.page?.dispatchWidgetEvent?.(new SetRoomPreviewerStuffDataEvent(this.getPreviewerStuffData("")));
     }
   }
-  setSelectedBadgeByIndex(t) {
-    if (!(this._filteredBadgeIds == null || t < 0 || t >= this._filteredBadgeIds.length)) {
+  setSelectedBadgeByIndex(index) {
+    if (!(this._filteredBadgeIds == null || index < 0 || index >= this._filteredBadgeIds.length)) {
       if (this._selectedBadgeId != null) {
         let index = this._filteredBadgeIds.indexOf(this._selectedBadgeId);
         if (index >= 0) {
           this.setBadgeGridItemSelectionBg(index, false);
         }
       }
-      this._selectedBadgeId = this._filteredBadgeIds[t] ?? null;
-      this.setBadgeGridItemSelectionBg(t, true);
+      this._selectedBadgeId = this._filteredBadgeIds[index] ?? null;
+      this.setBadgeGridItemSelectionBg(index, true);
       this.events?.dispatchEvent?.(new SetExtraPurchaseParameterEvent(this._selectedBadgeId ?? ""));
       this.page?.dispatchWidgetEvent?.(
         new SetRoomPreviewerStuffDataEvent(this.getPreviewerStuffData(this._selectedBadgeId)),
@@ -134,50 +134,50 @@ var UserBadgeSelectorCatalogWidget = class UserBadgeSelectorCatalogWidget extend
     }
   }
   getBadgeGridItemWindow(windowModel) {
-    let r = windowModel;
-    for (; r != null;) {
-      if (r.name === UserBadgeSelectorCatalogWidget.BADGE_GRID_ITEM_NAME) return r;
-      r = r.parent;
+    let currentWindow = windowModel;
+    for (; currentWindow != null;) {
+      if (currentWindow.name === UserBadgeSelectorCatalogWidget.BADGE_GRID_ITEM_NAME) return currentWindow;
+      currentWindow = currentWindow.parent;
     }
     return null;
   }
-  badgeGridItemWindowProc = __name((t, r) => {
-    if (t.type !== WindowMouseEvent.CLICK) return;
-    let badgeGridItemWindow = this.getBadgeGridItemWindow(r);
+  badgeGridItemWindowProc = __name((event, targetWindow) => {
+    if (event.type !== WindowMouseEvent.CLICK) return;
+    let badgeGridItemWindow = this.getBadgeGridItemWindow(targetWindow);
     if (badgeGridItemWindow != null) {
       this.setSelectedBadgeByIndex(badgeGridItemWindow.id);
     }
   }, "badgeGridItemWindowProc");
-  getPreviewerStuffData(t) {
-    let r = ["0", t ?? "", "", ""];
+  getPreviewerStuffData(badgeId) {
+    let stuffArray = ["0", badgeId ?? "", "", ""];
     let stringArrayStuffData = new StringArrayStuffData();
-    stringArrayStuffData.setArray(r);
+    stringArrayStuffData.setArray(stuffArray);
     return stringArrayStuffData;
   }
-  onWidgetEvent = __name((t, r) => {
-    r ??= t.target;
-    if (t.type === WindowMouseEvent.CLICK) {
-      if (r?.name === "search_placeholder") {
+  onWidgetEvent = __name((event, target) => {
+    target ??= event.target;
+    if (event.type === WindowMouseEvent.CLICK) {
+      if (target?.name === "search_placeholder") {
         this.focusSearchInput();
       } else {
-        if (r?.name === "cancel_search_btn" || r?.parent?.name === "cancel_search_btn") {
+        if (target?.name === "cancel_search_btn" || target?.parent?.name === "cancel_search_btn") {
           this.clearSearch();
         }
       }
-    } else if (t.type === WindowEvent.WINDOW_EVENT_CHANGE) {
-      let a = r;
-      if (a == null || a.name !== "search_input") return;
-      if (a.text.length > UserBadgeSelectorCatalogWidget.MAX_SEARCH_STRING_LENGTH) {
-        a.text = a.text.substring(0, UserBadgeSelectorCatalogWidget.MAX_SEARCH_STRING_LENGTH);
+    } else if (event.type === WindowEvent.WINDOW_EVENT_CHANGE) {
+      let searchInput = target;
+      if (searchInput == null || searchInput.name !== "search_input") return;
+      if (searchInput.text.length > UserBadgeSelectorCatalogWidget.MAX_SEARCH_STRING_LENGTH) {
+        searchInput.text = searchInput.text.substring(0, UserBadgeSelectorCatalogWidget.MAX_SEARCH_STRING_LENGTH);
       }
-      a.scrollH = 0;
-      this._searchText = this.normalizeSearchText(a.text);
+      searchInput.scrollH = 0;
+      this._searchText = this.normalizeSearchText(searchInput.text);
       this.applyBadgeFilter();
       this.updateSearchUiState();
     } else if (
-      t.type === WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN &&
-      r?.name === "search_input" &&
-      t?.keyCode === 27
+      event.type === WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN &&
+      target?.name === "search_input" &&
+      event?.keyCode === 27
     ) {
       this.clearSearch();
     }
@@ -199,44 +199,44 @@ var UserBadgeSelectorCatalogWidget = class UserBadgeSelectorCatalogWidget extend
     this.applyBadgeFilter();
     this.updateSearchUiState();
   }
-  applyBadgeFilter(t = true) {
+  applyBadgeFilter(clearSelection = true) {
     this._filteredBadgeIds = [];
-    for (let r of this._allBadgeIds)
-      if (this.matchesSearch(r)) {
-        this._filteredBadgeIds.push(r);
+    for (let badgeId of this._allBadgeIds)
+      if (this.matchesSearch(badgeId)) {
+        this._filteredBadgeIds.push(badgeId);
       }
-    if (t && this._selectedBadgeId != null && !this._filteredBadgeIds.includes(this._selectedBadgeId)) {
+    if (clearSelection && this._selectedBadgeId != null && !this._filteredBadgeIds.includes(this._selectedBadgeId)) {
       this.clearSelectedBadge();
     }
     this.resetBadgeSelectorGrid();
   }
-  matchesSearch(t) {
-    return this._searchText === "" ? true : (this._badgeSearchTexts?.[t] ?? "").indexOf(this._searchText) >= 0;
+  matchesSearch(badgeId) {
+    return this._searchText === "" ? true : (this._badgeSearchTexts?.[badgeId] ?? "").indexOf(this._searchText) >= 0;
   }
-  buildBadgeSearchText(t) {
-    return t == null || this._catalog == null || this._catalog.localization == null
+  buildBadgeSearchText(badgeId) {
+    return badgeId == null || this._catalog == null || this._catalog.localization == null
       ? ""
       : this.normalizeSearchText(
-          `${t} ${this._catalog.localization.getBadgeName(t)} ${this._catalog.localization.getBadgeDesc(t)}`,
+          `${badgeId} ${this._catalog.localization.getBadgeName(badgeId)} ${this._catalog.localization.getBadgeDesc(badgeId)}`,
         );
   }
-  normalizeSearchText(t) {
-    return t == null ? "" : t.toLowerCase();
+  normalizeSearchText(text) {
+    return text == null ? "" : text.toLowerCase();
   }
   updateSearchUiState() {
     if (this._window == null) return;
     let childByName = this._window.findChildByName("search_input");
     let childByName2 = this._window.findChildByName("search_placeholder");
     let childByName3 = this._window.findChildByName("cancel_search_btn");
-    let s = childByName != null && childByName.text.length > 0;
+    let hasSearchText = childByName != null && childByName.text.length > 0;
     if (childByName2 != null) {
-      childByName2.visible = !s;
+      childByName2.visible = !hasSearchText;
     }
     if (childByName3 != null) {
-      childByName3.visible = s;
+      childByName3.visible = hasSearchText;
     }
   }
-  onUserBadgesUpdated = __name((t) => {
+  onUserBadgesUpdated = __name((event) => {
     this.refreshBadgeData();
     this.applyBadgeFilter();
     this.updateSearchUiState();

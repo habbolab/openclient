@@ -7,14 +7,14 @@ var HeightMapMessageParser = class HeightMapMessageParser {
   _data = null;
   _width = 0;
   _height = 0;
-  static decodeTileHeight(e, t) {
-    return e === -1 ? -1 : (e & t) / 256;
+  static decodeTileHeight(value, tileHeightMask) {
+    return value === -1 ? -1 : (value & tileHeightMask) / 256;
   }
-  static decodeIsStackingBlocked(e, t) {
-    return !!(e & t);
+  static decodeIsStackingBlocked(value, stackingBlockedMask) {
+    return !!(value & stackingBlockedMask);
   }
-  static decodeIsRoomTile(e) {
-    return e !== -1;
+  static decodeIsRoomTile(value) {
+    return value !== -1;
   }
   get width() {
     return this._width;
@@ -22,30 +22,30 @@ var HeightMapMessageParser = class HeightMapMessageParser {
   get height() {
     return this._height;
   }
-  set stackingBlockedMaskBit(e) {
-    this._stackingBlockedMask = 1 << e;
+  set stackingBlockedMaskBit(bit) {
+    this._stackingBlockedMask = 1 << bit;
     this._tileHeightMask = this._stackingBlockedMask - 1;
   }
-  decodeTileHeight(e) {
-    return HeightMapMessageParser.decodeTileHeight(e, this._tileHeightMask);
+  decodeTileHeight(value) {
+    return HeightMapMessageParser.decodeTileHeight(value, this._tileHeightMask);
   }
-  decodeIsStackingBlocked(e) {
-    return HeightMapMessageParser.decodeIsStackingBlocked(e, this._stackingBlockedMask);
+  decodeIsStackingBlocked(value) {
+    return HeightMapMessageParser.decodeIsStackingBlocked(value, this._stackingBlockedMask);
   }
-  getTileHeight(e, t) {
-    return e < 0 || e >= this._width || t < 0 || t >= this._height || !this._data
+  getTileHeight(x, y) {
+    return x < 0 || x >= this._width || y < 0 || y >= this._height || !this._data
       ? -1
-      : this.decodeTileHeight(this._data[t * this._width + e] ?? -1);
+      : this.decodeTileHeight(this._data[y * this._width + x] ?? -1);
   }
-  getStackingBlocked(e, t) {
-    return e < 0 || e >= this._width || t < 0 || t >= this._height || !this._data
+  getStackingBlocked(x, y) {
+    return x < 0 || x >= this._width || y < 0 || y >= this._height || !this._data
       ? true
-      : this.decodeIsStackingBlocked(this._data[t * this._width + e] ?? -1);
+      : this.decodeIsStackingBlocked(this._data[y * this._width + x] ?? -1);
   }
-  isRoomTile(e, t) {
-    return e < 0 || e >= this._width || t < 0 || t >= this._height || !this._data
+  isRoomTile(x, y) {
+    return x < 0 || x >= this._width || y < 0 || y >= this._height || !this._data
       ? false
-      : HeightMapMessageParser.decodeIsRoomTile(this._data[t * this._width + e] ?? -1);
+      : HeightMapMessageParser.decodeIsRoomTile(this._data[y * this._width + x] ?? -1);
   }
   flush() {
     this._data = null;
@@ -56,10 +56,10 @@ var HeightMapMessageParser = class HeightMapMessageParser {
   parse(wrapper) {
     if (!wrapper) return false;
     this._width = wrapper.readInteger();
-    let t = wrapper.readInteger();
-    this._height = t / this._width;
-    this._data = new Array(t);
-    for (let i = 0; i < t; i++) this._data[i] = wrapper.readShort();
+    let tileCount = wrapper.readInteger();
+    this._height = tileCount / this._width;
+    this._data = new Array(tileCount);
+    for (let i = 0; i < tileCount; i++) this._data[i] = wrapper.readShort();
     return true;
   }
 };

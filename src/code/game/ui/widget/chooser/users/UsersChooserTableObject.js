@@ -11,8 +11,8 @@ var UsersChooserTableObject = class {
   get identifier() {
     return `${this._chooserItem.type}-${this._chooserItem.id}`;
   }
-  getTableCell(e) {
-    switch (e) {
+  getTableCell(columnName) {
+    switch (columnName) {
       case UsersView.COLUMN_USER_NAME:
         return new TableCell(TableCell.TYPE_TEXT, this._chooserItem.name, false, true);
       case UsersView.COLUMN_TYPE:

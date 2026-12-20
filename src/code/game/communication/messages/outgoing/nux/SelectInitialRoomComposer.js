@@ -3,9 +3,9 @@ var SelectInitialRoomComposer = class {
     __name(this, "SelectInitialRoomComposer");
   }
   _data;
-  constructor(e) {
+  constructor(roomType) {
     this._data = [];
-    this._data.push(e);
+    this._data.push(roomType);
   }
   getMessageArray() {
     return this._data;

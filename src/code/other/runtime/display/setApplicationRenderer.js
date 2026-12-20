@@ -5,18 +5,18 @@ var rendererDestroyRunner = {
     rendererContextRestoreCount++;
   },
 };
-function setApplicationRenderer(i) {
-  if (applicationRenderer !== i) {
+function setApplicationRenderer(renderer) {
+  if (applicationRenderer !== renderer) {
     if (applicationRenderer) {
       applicationRenderer.runners.destroy.remove(rendererDestroyRunner);
       rendererDestroyRunner.destroy();
     }
-    applicationRenderer = i;
-    if ("canvasContext" in i) {
-      Object.assign(i.canvasContext.blendModes, { invert: "difference" });
+    applicationRenderer = renderer;
+    if ("canvasContext" in renderer) {
+      Object.assign(renderer.canvasContext.blendModes, { invert: "difference" });
     }
-    i.canvas.addEventListener("webglcontextrestored", onRendererContextRestored);
-    i.runners.destroy.add(rendererDestroyRunner);
+    renderer.canvas.addEventListener("webglcontextrestored", onRendererContextRestored);
+    renderer.runners.destroy.add(rendererDestroyRunner);
   }
 }
 __name(setApplicationRenderer, "setApplicationRenderer");

@@ -60,11 +60,12 @@ var CatalogPromoWidget = class {
       this._landingView?.catalog?.openCatalogPage(this._targetCatalogPageName);
     }
   }, "onOpenPageButtonClicked");
-  setCustomLocalization(e, t, r) {
-    let localizationRaw = this._landingView?.localizationManager?.getLocalizationRaw?.(`${t}.${r}`) ?? null;
-    let childByName = this._container?.findChildByName(e);
+  setCustomLocalization(elementName, keyPrefix, pageName) {
+    let localizationRaw =
+      this._landingView?.localizationManager?.getLocalizationRaw?.(`${keyPrefix}.${pageName}`) ?? null;
+    let childByName = this._container?.findChildByName(elementName);
     if (localizationRaw != null && childByName != null) {
-      childByName.caption = `\${${t}.${r}}`;
+      childByName.caption = `\${${keyPrefix}.${pageName}}`;
     }
   }
 };

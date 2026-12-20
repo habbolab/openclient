@@ -10,20 +10,20 @@ var FriendCategories = class FriendCategories {
     this._deps = deps;
   }
   addFriend(friend) {
-    let t = friend.online ? friend.categoryId : FriendCategory.CATID_OFFLINE;
-    let category = this.findCategory(t);
+    let categoryId = friend.online ? friend.categoryId : FriendCategory.CATID_OFFLINE;
+    let category = this.findCategory(categoryId);
     return category != null ? (category.addFriend(friend), this._allFriends.set(friend.id, friend), category) : null;
   }
-  sort(e = false) {
-    for (let t of this._categories)
-      if (!e || t.friends.length < FriendCategories.STOP_SORTING_FRIENDLIST) {
-        t.sort();
+  sort(limitSorting = false) {
+    for (let category of this._categories)
+      if (!limitSorting || category.friends.length < FriendCategories.STOP_SORTING_FRIENDLIST) {
+        category.sort();
       }
   }
   getSelectedFriends() {
-    let e = [];
-    for (let t of this._categories) t.getSelectedFriends(e);
-    return e;
+    let selectedFriends = [];
+    for (let category of this._categories) category.getSelectedFriends(selectedFriends);
+    return selectedFriends;
   }
   getSelectedFriend() {
     let selectedFriends = this.getSelectedFriends();
@@ -32,10 +32,10 @@ var FriendCategories = class FriendCategories {
   getAllFriends() {
     return this._allFriends;
   }
-  getFriendCount(e, t = false) {
-    let r = 0;
-    for (let a of this._categories) r += a.getFriendCount(e, t);
-    return r;
+  getFriendCount(onlineOnly, followableOnly = false) {
+    let count = 0;
+    for (let category of this._categories) count += category.getFriendCount(onlineOnly, followableOnly);
+    return count;
   }
   getCategories() {
     return this._categories;
@@ -43,19 +43,19 @@ var FriendCategories = class FriendCategories {
   addCategory(friendCategory) {
     this._categories.push(friendCategory);
   }
-  findFriend(e) {
-    return this._allFriends.get(e) ?? null;
+  findFriend(friendId) {
+    return this._allFriends.get(friendId) ?? null;
   }
-  findCategory(e) {
-    for (let t of this._categories) if (t.id === e) return t;
+  findCategory(categoryId) {
+    for (let category of this._categories) if (category.id === categoryId) return category;
     return null;
   }
   onFriendListUpdate(messageEvent) {
-    let t = ClassUtils.getParserAs(messageEvent, FriendListUpdateMessageParser);
-    if (t != null) {
-      this.updateCategories(t.cats);
-      for (let r of t.removedFriendIds) this.removeFriend(r, true);
-      for (let r of t.updatedFriends) {
+    let parser = ClassUtils.getParserAs(messageEvent, FriendListUpdateMessageParser);
+    if (parser != null) {
+      this.updateCategories(parser.cats);
+      for (let r of parser.removedFriendIds) this.removeFriend(r, true);
+      for (let r of parser.updatedFriends) {
         this._deps.messenger.setFollowingAllowed(r.id, r.followingAllowed && r.online);
         let a = this.isFriendOnline(r.id);
         if (a && !r.online) {
@@ -73,7 +73,7 @@ var FriendCategories = class FriendCategories {
           this.notifyFriendOnline(friend);
         }
       }
-      for (let r of t.addedFriends) {
+      for (let r of parser.addedFriends) {
         let friend = new Friend(r);
         this.removeFriend(r.id, true);
         this.addFriend(friend);
@@ -82,27 +82,27 @@ var FriendCategories = class FriendCategories {
       this._deps.view?.refreshList();
     }
   }
-  notifyFriendOnline(friend, t = null) {
+  notifyFriendOnline(friend, existingImage = null) {
     if (!this._deps.messenger.getBoolean("friend_online_indicator.enabled") || !this.shouldNotifyFriendOnline(friend))
       return;
-    let r = t;
-    let a = null;
-    if (r == null) {
+    let avatarImage = existingImage;
+    let face = null;
+    if (avatarImage == null) {
       let friendOnlineImageListener = new FriendOnlineImageListener(friend, this);
-      r = this._deps.avatarManager.createAvatarImage(
+      avatarImage = this._deps.avatarManager.createAvatarImage(
         friend.figure,
         AvatarScaleType.LARGE,
         null,
         friendOnlineImageListener,
       );
     }
-    if (r == null || r.isPlaceholder()) {
-      r?.dispose();
+    if (avatarImage == null || avatarImage.isPlaceholder()) {
+      avatarImage?.dispose();
       return;
     }
-    a = HabboFaceFocuser.focusUserFace(r, AvatarSetType.HEAD, 2, 1);
-    a = HabboFaceFocuser.cutCircleFromBitmap(a, 22);
-    r.dispose();
+    face = HabboFaceFocuser.focusUserFace(avatarImage, AvatarSetType.HEAD, 2, 1);
+    face = HabboFaceFocuser.cutCircleFromBitmap(face, 22);
+    avatarImage.dispose();
     let localizationWithParams = this._deps.localizations.getLocalizationWithParams(
       "notifications.friend_online",
       "",
@@ -112,7 +112,7 @@ var FriendCategories = class FriendCategories {
     this._deps.notifications.addItemWithBitmap(
       localizationWithParams,
       NotificationType.FRIEND_ONLINE,
-      a,
+      face,
       `messenger/${friend.id}`,
     );
   }
@@ -126,7 +126,7 @@ var FriendCategories = class FriendCategories {
         return true;
     }
   }
-  updateCategories(e) {
+  updateCategories(receivedCategories) {
     this.flushReceivedStatus();
     let category = this.findCategory(FriendCategory.CATID_OFFLINE);
     let category2 = this.findCategory(FriendCategory.CATID_ONLINE);
@@ -136,7 +136,7 @@ var FriendCategories = class FriendCategories {
     if (category2 != null) {
       category2.received = true;
     }
-    for (let a of e) {
+    for (let a of receivedCategories) {
       let category = this.findCategory(a.id);
       if (category != null) {
         category.received = true;
@@ -151,36 +151,36 @@ var FriendCategories = class FriendCategories {
         a.dispose();
       }
   }
-  removeFriend(e, t) {
-    if (t) {
-      this._allFriends.delete(e);
+  removeFriend(friendId, dispose) {
+    if (dispose) {
+      this._allFriends.delete(friendId);
     }
-    let r = null;
-    for (let a of this._categories) {
-      r = a.removeFriend(e);
-      if (r != null && t) {
-        r.dispose();
+    let removedFriend = null;
+    for (let category of this._categories) {
+      removedFriend = category.removeFriend(friendId);
+      if (removedFriend != null && dispose) {
+        removedFriend.dispose();
       }
     }
-    return r;
+    return removedFriend;
   }
   flushReceivedStatus() {
-    for (let e of this._categories) e.received = false;
+    for (let category of this._categories) category.received = false;
   }
   getCategoriesNotReceived() {
-    return this._categories.filter((e) => !e.received);
+    return this._categories.filter((category) => !category.received);
   }
-  isFriendOnline(e) {
-    let friend = this.findFriend(e);
+  isFriendOnline(friendId) {
+    let friend = this.findFriend(friendId);
     return friend == null ? false : friend.online;
   }
   getFriends() {
     return Array.from(this._allFriends.values());
   }
   getFriendNames() {
-    let e = [];
-    for (let t of this._allFriends.values()) e.push(t.name);
-    return e;
+    let names = [];
+    for (let friend of this._allFriends.values()) names.push(friend.name);
+    return names;
   }
   get view() {
     return this._deps.view;

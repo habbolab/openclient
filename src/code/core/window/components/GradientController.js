@@ -50,42 +50,68 @@ var GradientController = class GradientController extends WindowController {
   get mode() {
     return this._mode;
   }
-  set mode(e) {
-    let t = GradientController.normalizeMode(e);
-    if (this._mode !== t) {
-      this._mode = t;
+  set mode(mode) {
+    let normalizedMode = GradientController.normalizeMode(mode);
+    if (this._mode !== normalizedMode) {
+      this._mode = normalizedMode;
       this.invalidate();
     }
   }
   get direction() {
     return this._direction;
   }
-  set direction(e) {
-    let t = GradientController.normalizeDirection(e);
-    if (this._direction !== t) {
-      this._direction = t;
+  set direction(direction) {
+    let normalizedDirection = GradientController.normalizeDirection(direction);
+    if (this._direction !== normalizedDirection) {
+      this._direction = normalizedDirection;
       this.invalidate();
     }
   }
-  constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure = null,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
     this._color1 = GradientController.DEFAULT_COLOR1;
     this._color2 = GradientController.DEFAULT_COLOR2;
     this._mode = GradientController.DEFAULT_MODE;
     this._direction = GradientController.DEFAULT_DIRECTION;
-    super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
+    super.constructWindow(
+      name,
+      type,
+      style,
+      param,
+      context,
+      rectangle,
+      parent,
+      procedure,
+      properties,
+      tags,
+      id,
+      dynamicStyle,
+    );
   }
-  static normalizeMode(e) {
-    return e === this.MODE_RADIAL ? this.MODE_RADIAL : this.MODE_LINEAR;
+  static normalizeMode(mode) {
+    return mode === this.MODE_RADIAL ? this.MODE_RADIAL : this.MODE_LINEAR;
   }
-  static normalizeDirection(e) {
-    return this.DIRECTIONS.includes(e) ? e : this.DEFAULT_DIRECTION;
+  static normalizeDirection(direction) {
+    return this.DIRECTIONS.includes(direction) ? direction : this.DEFAULT_DIRECTION;
   }
   get properties() {
-    let e = [...super.properties];
-    e.push(this.createProperty(PropertyKeys.GRADIENT_COLOR1, this._color1));
-    e.push(this.createProperty(PropertyKeys.GRADIENT_COLOR2, this._color2));
-    e.push(this.createProperty(PropertyKeys.GRADIENT_MODE, this._mode));
-    e.push(
+    let properties = [...super.properties];
+    properties.push(this.createProperty(PropertyKeys.GRADIENT_COLOR1, this._color1));
+    properties.push(this.createProperty(PropertyKeys.GRADIENT_COLOR2, this._color2));
+    properties.push(this.createProperty(PropertyKeys.GRADIENT_MODE, this._mode));
+    properties.push(
       new PropertyStruct(
         PropertyKeys.DIRECTION,
         this._direction,
@@ -94,48 +120,48 @@ var GradientController = class GradientController extends WindowController {
         GradientController.DIRECTIONS,
       ),
     );
-    return e;
+    return properties;
   }
-  set properties(e) {
-    let t = false;
-    for (let r of e)
-      switch (r.key) {
+  set properties(properties) {
+    let changed = false;
+    for (let property of properties)
+      switch (property.key) {
         case PropertyKeys.GRADIENT_COLOR1: {
-          let a = Number(r.value) >>> 0;
+          let a = Number(property.value) >>> 0;
           if (this._color1 !== a) {
             this._color1 = a;
-            t = true;
+            changed = true;
           }
           break;
         }
         case PropertyKeys.GRADIENT_COLOR2: {
-          let a = Number(r.value) >>> 0;
+          let a = Number(property.value) >>> 0;
           if (this._color2 !== a) {
             this._color2 = a;
-            t = true;
+            changed = true;
           }
           break;
         }
         case PropertyKeys.GRADIENT_MODE: {
-          let a = GradientController.normalizeMode(String(r.value));
+          let a = GradientController.normalizeMode(String(property.value));
           if (this._mode !== a) {
             this._mode = a;
-            t = true;
+            changed = true;
           }
           break;
         }
         case PropertyKeys.DIRECTION: {
-          let a = GradientController.normalizeDirection(String(r.value));
+          let a = GradientController.normalizeDirection(String(property.value));
           if (this._direction !== a) {
             this._direction = a;
-            t = true;
+            changed = true;
           }
           break;
         }
       }
-    if (t) {
+    if (changed) {
       this.invalidate();
     }
-    super.properties = e;
+    super.properties = properties;
   }
 };

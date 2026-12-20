@@ -50,8 +50,8 @@ var AvatarAction = class AvatarAction {
   static TYPING = "typing";
   static USE_OBJECT = "usei";
   static VOTE = "vote";
-  static getExpressionTime(e) {
-    switch (e) {
+  static getExpressionTime(expressionId) {
+    switch (expressionId) {
       case 1:
         return 5e3;
       case 2:
@@ -78,17 +78,17 @@ var AvatarAction = class AvatarAction {
         return 0;
     }
   }
-  static getExpressionId(e) {
-    return e === AvatarAction.EXPRESSION_67 ? 67 : AvatarAction.getExpressionMap().indexOf(e);
+  static getExpressionId(expression) {
+    return expression === AvatarAction.EXPRESSION_67 ? 67 : AvatarAction.getExpressionMap().indexOf(expression);
   }
-  static getExpression(e) {
-    return e === 67 ? AvatarAction.EXPRESSION_67 : (AvatarAction.getExpressionMap()[e] ?? "");
+  static getExpression(expressionId) {
+    return expressionId === 67 ? AvatarAction.EXPRESSION_67 : (AvatarAction.getExpressionMap()[expressionId] ?? "");
   }
-  static getGestureId(e) {
-    return AvatarAction.getGestureMap().indexOf(e);
+  static getGestureId(gesture) {
+    return AvatarAction.getGestureMap().indexOf(gesture);
   }
-  static getGesture(e) {
-    return AvatarAction.getGestureMap()[e] ?? "";
+  static getGesture(gestureId) {
+    return AvatarAction.getGestureMap()[gestureId] ?? "";
   }
   static getGestureMap() {
     return [

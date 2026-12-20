@@ -3,12 +3,12 @@ var PickIssuesMessageComposer = class {
     __name(this, "PickIssuesMessageComposer");
   }
   _data = [];
-  constructor(e, t, r, a) {
-    this._data.push(e.length);
-    for (let s of e) this._data.push(s);
-    this._data.push(t);
-    this._data.push(r);
-    this._data.push(a);
+  constructor(issueIds, retryEnabled, retryCount, message) {
+    this._data.push(issueIds.length);
+    for (let issueId of issueIds) this._data.push(issueId);
+    this._data.push(retryEnabled);
+    this._data.push(retryCount);
+    this._data.push(message);
   }
   get disposed() {
     return false;

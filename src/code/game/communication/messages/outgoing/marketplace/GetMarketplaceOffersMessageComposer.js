@@ -3,13 +3,20 @@ var GetMarketplaceOffersMessageComposer = class {
     __name(this, "GetMarketplaceOffersMessageComposer");
   }
   _array = [];
-  constructor(e, t, r, a, s = true, o = MarketplaceOfferSource.ALL) {
-    this._array.push(e);
-    this._array.push(t);
-    this._array.push(r);
-    this._array.push(a);
-    this._array.push(s);
-    this._array.push(o);
+  constructor(
+    minPrice,
+    maxPrice,
+    searchString,
+    sortOrder,
+    combineUniques = true,
+    marketplaceOfferSource = MarketplaceOfferSource.ALL,
+  ) {
+    this._array.push(minPrice);
+    this._array.push(maxPrice);
+    this._array.push(searchString);
+    this._array.push(sortOrder);
+    this._array.push(combineUniques);
+    this._array.push(marketplaceOfferSource);
   }
   getMessageArray() {
     return this._array ?? [];

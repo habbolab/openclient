@@ -3,8 +3,8 @@ var OpenFlatConnectionMessageComposer = class {
     __name(this, "OpenFlatConnectionMessageComposer");
   }
   _message;
-  constructor(e, t = "", r = -1) {
-    this._message = [e, t, r];
+  constructor(roomId, password = "", r = -1) {
+    this._message = [roomId, password, r];
   }
   getMessageArray() {
     return this._message ?? [];

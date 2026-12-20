@@ -1,229 +1,252 @@
 var metaTable = { parse: parseMetaTable, make: makeMetaTable };
-function log2(i) {
-  return (Math.log(i) / Math.log(2)) | 0;
+function log2(value) {
+  return (Math.log(value) / Math.log(2)) | 0;
 }
 __name(log2, "log2");
-function computeCheckSum(i) {
-  for (; i.length % 4 !== 0;) i.push(0);
-  for (var e = 0, t = 0; t < i.length; t += 4) e += (i[t] << 24) + (i[t + 1] << 16) + (i[t + 2] << 8) + i[t + 3];
-  e %= Math.pow(2, 32);
-  return e;
+function computeCheckSum(bytes) {
+  for (; bytes.length % 4 !== 0;) bytes.push(0);
+  for (var sum = 0, offset = 0; offset < bytes.length; offset += 4)
+    sum += (bytes[offset] << 24) + (bytes[offset + 1] << 16) + (bytes[offset + 2] << 8) + bytes[offset + 3];
+  sum %= Math.pow(2, 32);
+  return sum;
 }
 __name(computeCheckSum, "computeCheckSum");
-function makeTableRecord(i, e, t, r) {
+function makeTableRecord(tag, checkSum, offset, length) {
   return new table.Record("Table Record", [
-    { name: "tag", type: "TAG", value: i !== void 0 ? i : "" },
-    { name: "checkSum", type: "ULONG", value: e !== void 0 ? e : 0 },
-    { name: "offset", type: "ULONG", value: t !== void 0 ? t : 0 },
-    { name: "length", type: "ULONG", value: r !== void 0 ? r : 0 },
+    { name: "tag", type: "TAG", value: tag !== void 0 ? tag : "" },
+    { name: "checkSum", type: "ULONG", value: checkSum !== void 0 ? checkSum : 0 },
+    { name: "offset", type: "ULONG", value: offset !== void 0 ? offset : 0 },
+    { name: "length", type: "ULONG", value: length !== void 0 ? length : 0 },
   ]);
 }
 __name(makeTableRecord, "makeTableRecord");
-function makeSfntTable(i) {
-  var e = new table.Table("sfnt", [
+function makeSfntTable(tables) {
+  var sfnt = new table.Table("sfnt", [
     { name: "version", type: "TAG", value: "OTTO" },
     { name: "numTables", type: "USHORT", value: 0 },
     { name: "searchRange", type: "USHORT", value: 0 },
     { name: "entrySelector", type: "USHORT", value: 0 },
     { name: "rangeShift", type: "USHORT", value: 0 },
   ]);
-  e.tables = i;
-  e.numTables = i.length;
-  var t = Math.pow(2, log2(e.numTables));
-  e.searchRange = 16 * t;
-  e.entrySelector = log2(t);
-  e.rangeShift = e.numTables * 16 - e.searchRange;
-  for (var r = [], a = [], s = e.sizeOf() + makeTableRecord().sizeOf() * e.numTables; s % 4 !== 0;) {
-    s += 1;
-    a.push({ name: "padding", type: "BYTE", value: 0 });
+  sfnt.tables = tables;
+  sfnt.numTables = tables.length;
+  var pow2 = Math.pow(2, log2(sfnt.numTables));
+  sfnt.searchRange = 16 * pow2;
+  sfnt.entrySelector = log2(pow2);
+  sfnt.rangeShift = sfnt.numTables * 16 - sfnt.searchRange;
+  for (
+    var tableRecords = [], tableFields = [], offset = sfnt.sizeOf() + makeTableRecord().sizeOf() * sfnt.numTables;
+    offset % 4 !== 0;
+  ) {
+    offset += 1;
+    tableFields.push({ name: "padding", type: "BYTE", value: 0 });
   }
-  for (var o = 0; o < i.length; o += 1) {
-    var d = i[o];
-    check.argument(d.tableName.length === 4, "Table name" + d.tableName + " is invalid.");
-    var c = d.sizeOf();
-    var f = makeTableRecord(d.tableName, computeCheckSum(d.encode()), s, c);
+  for (var tableIndex = 0; tableIndex < tables.length; tableIndex += 1) {
+    var tableEntry = tables[tableIndex];
+    check.argument(tableEntry.tableName.length === 4, "Table name" + tableEntry.tableName + " is invalid.");
+    var tableLength = tableEntry.sizeOf();
+    var record = makeTableRecord(tableEntry.tableName, computeCheckSum(tableEntry.encode()), offset, tableLength);
     for (
-      r.push({ name: f.tag + " Table Record", type: "RECORD", value: f }),
-        a.push({ name: d.tableName + " table", type: "RECORD", value: d }),
-        s += c,
-        check.argument(!isNaN(s), "Something went wrong calculating the offset.");
-      s % 4 !== 0;
+      tableRecords.push({ name: record.tag + " Table Record", type: "RECORD", value: record }),
+        tableFields.push({ name: tableEntry.tableName + " table", type: "RECORD", value: tableEntry }),
+        offset += tableLength,
+        check.argument(!isNaN(offset), "Something went wrong calculating the offset.");
+      offset % 4 !== 0;
     ) {
-      s += 1;
-      a.push({ name: "padding", type: "BYTE", value: 0 });
+      offset += 1;
+      tableFields.push({ name: "padding", type: "BYTE", value: 0 });
     }
   }
-  r.sort(function (l, b) {
+  tableRecords.sort(function (l, b) {
     return l.value.tag > b.value.tag ? 1 : -1;
   });
-  e.fields = e.fields.concat(r);
-  e.fields = e.fields.concat(a);
-  return e;
+  sfnt.fields = sfnt.fields.concat(tableRecords);
+  sfnt.fields = sfnt.fields.concat(tableFields);
+  return sfnt;
 }
 __name(makeSfntTable, "makeSfntTable");
-function metricsForChar(i, e, t) {
-  for (var r = 0; r < e.length; r += 1) {
-    var a = i.charToGlyphIndex(e[r]);
-    if (a > 0) {
-      var s = i.glyphs.get(a);
-      return s.getMetrics();
+function metricsForChar(font, chars, fallbackMetrics) {
+  for (var index = 0; index < chars.length; index += 1) {
+    var glyphIndex = font.charToGlyphIndex(chars[index]);
+    if (glyphIndex > 0) {
+      var glyph = font.glyphs.get(glyphIndex);
+      return glyph.getMetrics();
     }
   }
-  return t;
+  return fallbackMetrics;
 }
 __name(metricsForChar, "metricsForChar");
-function average(i) {
-  for (var e = 0, t = 0; t < i.length; t += 1) e += i[t];
-  return e / i.length;
+function average(values) {
+  for (var sum = 0, index = 0; index < values.length; index += 1) sum += values[index];
+  return sum / values.length;
 }
 __name(average, "average");
-function fontToSfntTable(i) {
+function fontToSfntTable(font) {
   for (
-    var e = [], t = [], r = [], a = [], s = [], o = [], d = [], c, f = 0, l = 0, b = 0, _ = 0, u = 0, p = 0;
-    p < i.glyphs.length;
-    p += 1
+    var xMins = [],
+      yMins = [],
+      xMaxs = [],
+      yMaxs = [],
+      advanceWidths = [],
+      leftSideBearings = [],
+      rightSideBearings = [],
+      firstCharIndex,
+      lastCharIndex = 0,
+      unicodeRange1 = 0,
+      unicodeRange2 = 0,
+      unicodeRange3 = 0,
+      unicodeRange4 = 0,
+      glyphIndex = 0;
+    glyphIndex < font.glyphs.length;
+    glyphIndex += 1
   ) {
-    var m = i.glyphs.get(p);
-    var v = m.unicode | 0;
-    if (isNaN(m.advanceWidth)) throw new Error("Glyph " + m.name + " (" + p + "): advanceWidth is not a number.");
-    if ((c > v || c === void 0) && v > 0) {
-      c = v;
+    var glyph = font.glyphs.get(glyphIndex);
+    var unicode = glyph.unicode | 0;
+    if (isNaN(glyph.advanceWidth))
+      throw new Error("Glyph " + glyph.name + " (" + glyphIndex + "): advanceWidth is not a number.");
+    if ((firstCharIndex > unicode || firstCharIndex === void 0) && unicode > 0) {
+      firstCharIndex = unicode;
     }
-    if (f < v) {
-      f = v;
+    if (lastCharIndex < unicode) {
+      lastCharIndex = unicode;
     }
-    var w = os2Table.getUnicodeRange(v);
-    if (w < 32) l |= 1 << w;
-    else if (w < 64) b |= 1 << (w - 32);
-    else if (w < 96) _ |= 1 << (w - 64);
-    else if (w < 123) u |= 1 << (w - 96);
+    var rangeBit = os2Table.getUnicodeRange(unicode);
+    if (rangeBit < 32) unicodeRange1 |= 1 << rangeBit;
+    else if (rangeBit < 64) unicodeRange2 |= 1 << (rangeBit - 32);
+    else if (rangeBit < 96) unicodeRange3 |= 1 << (rangeBit - 64);
+    else if (rangeBit < 123) unicodeRange4 |= 1 << (rangeBit - 96);
     else throw new Error("Unicode ranges bits > 123 are reserved for internal usage");
-    if (m.name !== ".notdef") {
-      var I = m.getMetrics();
-      e.push(I.xMin);
-      t.push(I.yMin);
-      r.push(I.xMax);
-      a.push(I.yMax);
-      o.push(I.leftSideBearing);
-      d.push(I.rightSideBearing);
-      s.push(m.advanceWidth);
+    if (glyph.name !== ".notdef") {
+      var glyphMetrics = glyph.getMetrics();
+      xMins.push(glyphMetrics.xMin);
+      yMins.push(glyphMetrics.yMin);
+      xMaxs.push(glyphMetrics.xMax);
+      yMaxs.push(glyphMetrics.yMax);
+      leftSideBearings.push(glyphMetrics.leftSideBearing);
+      rightSideBearings.push(glyphMetrics.rightSideBearing);
+      advanceWidths.push(glyph.advanceWidth);
     }
   }
-  var C = {
-    xMin: Math.min.apply(null, e),
-    yMin: Math.min.apply(null, t),
-    xMax: Math.max.apply(null, r),
-    yMax: Math.max.apply(null, a),
-    advanceWidthMax: Math.max.apply(null, s),
-    advanceWidthAvg: average(s),
-    minLeftSideBearing: Math.min.apply(null, o),
-    maxLeftSideBearing: Math.max.apply(null, o),
-    minRightSideBearing: Math.min.apply(null, d),
+  var fontMetrics = {
+    xMin: Math.min.apply(null, xMins),
+    yMin: Math.min.apply(null, yMins),
+    xMax: Math.max.apply(null, xMaxs),
+    yMax: Math.max.apply(null, yMaxs),
+    advanceWidthMax: Math.max.apply(null, advanceWidths),
+    advanceWidthAvg: average(advanceWidths),
+    minLeftSideBearing: Math.min.apply(null, leftSideBearings),
+    maxLeftSideBearing: Math.max.apply(null, leftSideBearings),
+    minRightSideBearing: Math.min.apply(null, rightSideBearings),
   };
-  C.ascender = i.ascender;
-  C.descender = i.descender;
-  var W = ___tr.make({
+  fontMetrics.ascender = font.ascender;
+  fontMetrics.descender = font.descender;
+  var headTable = ___tr.make({
     flags: 3,
-    unitsPerEm: i.unitsPerEm,
-    xMin: C.xMin,
-    yMin: C.yMin,
-    xMax: C.xMax,
-    yMax: C.yMax,
+    unitsPerEm: font.unitsPerEm,
+    xMin: fontMetrics.xMin,
+    yMin: fontMetrics.yMin,
+    xMax: fontMetrics.xMax,
+    yMax: fontMetrics.yMax,
     lowestRecPPEM: 3,
-    createdTimestamp: i.createdTimestamp,
+    createdTimestamp: font.createdTimestamp,
   });
-  var T = hheaTable.make({
-    ascender: C.ascender,
-    descender: C.descender,
-    advanceWidthMax: C.advanceWidthMax,
-    minLeftSideBearing: C.minLeftSideBearing,
-    minRightSideBearing: C.minRightSideBearing,
-    xMaxExtent: C.maxLeftSideBearing + (C.xMax - C.xMin),
-    numberOfHMetrics: i.glyphs.length,
+  var hheaData = hheaTable.make({
+    ascender: fontMetrics.ascender,
+    descender: fontMetrics.descender,
+    advanceWidthMax: fontMetrics.advanceWidthMax,
+    minLeftSideBearing: fontMetrics.minLeftSideBearing,
+    minRightSideBearing: fontMetrics.minRightSideBearing,
+    xMaxExtent: fontMetrics.maxLeftSideBearing + (fontMetrics.xMax - fontMetrics.xMin),
+    numberOfHMetrics: font.glyphs.length,
   });
-  var k = maxp.make(i.glyphs.length);
-  var S = os2Table.make(
+  var maxpTable = maxp.make(font.glyphs.length);
+  var os2 = os2Table.make(
     Object.assign(
       {
-        xAvgCharWidth: Math.round(C.advanceWidthAvg),
-        usFirstCharIndex: c,
-        usLastCharIndex: f,
-        ulUnicodeRange1: l,
-        ulUnicodeRange2: b,
-        ulUnicodeRange3: _,
-        ulUnicodeRange4: u,
-        sTypoAscender: C.ascender,
-        sTypoDescender: C.descender,
+        xAvgCharWidth: Math.round(fontMetrics.advanceWidthAvg),
+        usFirstCharIndex: firstCharIndex,
+        usLastCharIndex: lastCharIndex,
+        ulUnicodeRange1: unicodeRange1,
+        ulUnicodeRange2: unicodeRange2,
+        ulUnicodeRange3: unicodeRange3,
+        ulUnicodeRange4: unicodeRange4,
+        sTypoAscender: fontMetrics.ascender,
+        sTypoDescender: fontMetrics.descender,
         sTypoLineGap: 0,
-        usWinAscent: C.yMax,
-        usWinDescent: Math.abs(C.yMin),
+        usWinAscent: fontMetrics.yMax,
+        usWinDescent: Math.abs(fontMetrics.yMin),
         ulCodePageRange1: 1,
-        sxHeight: metricsForChar(i, "xyvw", { yMax: Math.round(C.ascender / 2) }).yMax,
-        sCapHeight: metricsForChar(i, "HIKLEFJMNTZBDPRAGOQSUVWXY", C).yMax,
-        usDefaultChar: i.hasChar(" ") ? 32 : 0,
-        usBreakChar: i.hasChar(" ") ? 32 : 0,
+        sxHeight: metricsForChar(font, "xyvw", { yMax: Math.round(fontMetrics.ascender / 2) }).yMax,
+        sCapHeight: metricsForChar(font, "HIKLEFJMNTZBDPRAGOQSUVWXY", fontMetrics).yMax,
+        usDefaultChar: font.hasChar(" ") ? 32 : 0,
+        usBreakChar: font.hasChar(" ") ? 32 : 0,
       },
-      i.tables.os2,
+      font.tables.os2,
     ),
   );
-  var V = hmtxTable.make(i.glyphs);
-  var z = cmap.make(i.glyphs);
-  var englishName = i.getEnglishName("fontFamily");
-  var englishName2 = i.getEnglishName("fontSubfamily");
-  var te = englishName + " " + englishName2;
-  var J = i.getEnglishName("postScriptName");
-  if (!J) {
-    J = englishName.replace(/\s/g, "") + "-" + englishName2;
+  var hmtx = hmtxTable.make(font.glyphs);
+  var cmapTable = cmap.make(font.glyphs);
+  var englishName = font.getEnglishName("fontFamily");
+  var englishName2 = font.getEnglishName("fontSubfamily");
+  var fullName = englishName + " " + englishName2;
+  var postScriptName = font.getEnglishName("postScriptName");
+  if (!postScriptName) {
+    postScriptName = englishName.replace(/\s/g, "") + "-" + englishName2;
   }
-  var ce = {};
-  for (var Ue in i.names) ce[Ue] = i.names[Ue];
-  if (!ce.uniqueID) {
-    ce.uniqueID = { en: i.getEnglishName("manufacturer") + ":" + te };
+  var names = {};
+  for (var nameKey in font.names) names[nameKey] = font.names[nameKey];
+  if (!names.uniqueID) {
+    names.uniqueID = { en: font.getEnglishName("manufacturer") + ":" + fullName };
   }
-  if (!ce.postScriptName) {
-    ce.postScriptName = { en: J };
+  if (!names.postScriptName) {
+    names.postScriptName = { en: postScriptName };
   }
-  if (!ce.preferredFamily) {
-    ce.preferredFamily = i.names.fontFamily;
+  if (!names.preferredFamily) {
+    names.preferredFamily = font.names.fontFamily;
   }
-  if (!ce.preferredSubfamily) {
-    ce.preferredSubfamily = i.names.fontSubfamily;
+  if (!names.preferredSubfamily) {
+    names.preferredSubfamily = font.names.fontSubfamily;
   }
-  var me = [];
-  var Ye = nameTable.make(ce, me);
-  var Ct = me.length > 0 ? ltagTable.make(me) : void 0;
-  var q = postTable.make();
-  var pe = cffTable.make(i.glyphs, {
-    version: i.getEnglishName("version"),
-    fullName: te,
+  var languageTags = [];
+  var nameData = nameTable.make(names, languageTags);
+  var ltag = languageTags.length > 0 ? ltagTable.make(languageTags) : void 0;
+  var post = postTable.make();
+  var cff = cffTable.make(font.glyphs, {
+    version: font.getEnglishName("version"),
+    fullName,
     familyName: englishName,
     weightName: englishName2,
-    postScriptName: J,
-    unitsPerEm: i.unitsPerEm,
-    fontBBox: [0, C.yMin, C.ascender, C.advanceWidthMax],
+    postScriptName,
+    unitsPerEm: font.unitsPerEm,
+    fontBBox: [0, fontMetrics.yMin, fontMetrics.ascender, fontMetrics.advanceWidthMax],
   });
-  var De = i.metas && Object.keys(i.metas).length > 0 ? metaTable.make(i.metas) : void 0;
-  var Oe = [W, T, k, S, Ye, z, q, pe, V];
-  if (Ct) {
-    Oe.push(Ct);
+  var meta = font.metas && Object.keys(font.metas).length > 0 ? metaTable.make(font.metas) : void 0;
+  var sfntTables = [headTable, hheaData, maxpTable, os2, nameData, cmapTable, post, cff, hmtx];
+  if (ltag) {
+    sfntTables.push(ltag);
   }
-  if (i.tables.gsub) {
-    Oe.push(gsubTable.make(i.tables.gsub));
+  if (font.tables.gsub) {
+    sfntTables.push(gsubTable.make(font.tables.gsub));
   }
-  if (De) {
-    Oe.push(De);
+  if (meta) {
+    sfntTables.push(meta);
   }
   for (
-    var Ae = makeSfntTable(Oe), wr = Ae.encode(), pr = computeCheckSum(wr), fields = Ae.fields, Ws = false, Bo = 0;
-    Bo < fields.length;
-    Bo += 1
+    var sfntTable = makeSfntTable(sfntTables),
+      encoded = sfntTable.encode(),
+      checkSum = computeCheckSum(encoded),
+      fields = sfntTable.fields,
+      foundHead = false,
+      fieldIndex = 0;
+    fieldIndex < fields.length;
+    fieldIndex += 1
   )
-    if (fields[Bo].name === "head table") {
-      fields[Bo].value.checkSumAdjustment = 2981146554 - pr;
-      Ws = true;
+    if (fields[fieldIndex].name === "head table") {
+      fields[fieldIndex].value.checkSumAdjustment = 2981146554 - checkSum;
+      foundHead = true;
       break;
     }
-  if (!Ws) throw new Error("Could not find head table with checkSum to adjust.");
-  return Ae;
+  if (!foundHead) throw new Error("Could not find head table with checkSum to adjust.");
+  return sfntTable;
 }
 __name(fontToSfntTable, "fontToSfntTable");

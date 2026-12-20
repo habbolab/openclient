@@ -32,23 +32,23 @@ var TalentTrackController = class TalentTrackController {
   }
   initialize() {
     this._habboTalent?.communicationManager?.addHabboConnectionMessageEvent(
-      new TalentTrackMessageEvent((e) => {
-        this.onTalentTrack(e);
+      new TalentTrackMessageEvent((messageEvent) => {
+        this.onTalentTrack(messageEvent);
       }),
     );
     this._habboTalent?.communicationManager?.addHabboConnectionMessageEvent(
-      new HabboGroupDetailsMessageEvent((e) => {
-        this.onGroupDetails(e);
+      new HabboGroupDetailsMessageEvent((messageEvent) => {
+        this.onGroupDetails(messageEvent);
       }),
     );
     this._habboTalent?.communicationManager?.addHabboConnectionMessageEvent(
-      new EmailStatusResultEvent((e) => {
-        this.onEmailStatus(e);
+      new EmailStatusResultEvent((messageEvent) => {
+        this.onEmailStatus(messageEvent);
       }),
     );
     this._habboTalent?.communicationManager?.addHabboConnectionMessageEvent(
-      new ChangeEmailResultEvent((e) => {
-        this.onChangeEmailResult(e);
+      new ChangeEmailResultEvent((messageEvent) => {
+        this.onChangeEmailResult(messageEvent);
       }),
     );
   }
@@ -99,37 +99,37 @@ var TalentTrackController = class TalentTrackController {
     this._modalDialog = this._habboTalent?.getModalXmlWindow("talent_track");
     this._window = this._modalDialog?.rootWindow;
     if (this._window == null || this._talentTrack == null) return;
-    this._window.procedure = (a, s) => {
-      this.onWindowEvent(a, s);
+    this._window.procedure = (windowEvent, windowModel) => {
+      this.onWindowEvent(windowEvent, windowModel);
     };
     if (this._modalDialog?.background != null) {
-      this._modalDialog.background.procedure = (a) => {
-        this.onTrackBackgroundEvent(a);
+      this._modalDialog.background.procedure = (event) => {
+        this.onTrackBackgroundEvent(event);
       };
     }
-    let e = __name((a) => {
-      this.onDesktopResized(a);
+    let resizeListener = __name((windowEvent) => {
+      this.onDesktopResized(windowEvent);
     }, "onDesktopResizedCallback");
-    this._desktopResizedListener = e;
+    this._desktopResizedListener = resizeListener;
     this._habboTalent?.windowManager
       ?.getWindowContext(TalentTrackController.MODAL_DIALOG_LAYER)
       ?.getDesktopWindow()
-      .addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, e);
+      .addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, resizeListener);
     this._panorama = this._window.findChildByName("panorama");
     let citizenshipEnabled = this._habboTalent?.citizenshipEnabled ?? false;
-    for (let a of TalentEnum.asArray) {
-      let s = this._panorama?.getListItemByName(TalentTrackController.BEGIN_PANE_PREFIX + a);
-      if (s != null) {
-        s.visible = a === this._talentTrack.name && citizenshipEnabled;
-        this.showAvatarInContainer(s, s.visible);
+    for (let talentName of TalentEnum.asArray) {
+      let beginPane = this._panorama?.getListItemByName(TalentTrackController.BEGIN_PANE_PREFIX + talentName);
+      if (beginPane != null) {
+        beginPane.visible = talentName === this._talentTrack.name && citizenshipEnabled;
+        this.showAvatarInContainer(beginPane, beginPane.visible);
       }
-      if (a !== TalentEnum.CITIZENSHIP) {
-        s = this._panorama?.getListItemByName(
-          TalentTrackController.BEGIN_PANE_PREFIX + a + TalentTrackController.NO_CITIZENSHIP_SUFFIX,
+      if (talentName !== TalentEnum.CITIZENSHIP) {
+        beginPane = this._panorama?.getListItemByName(
+          TalentTrackController.BEGIN_PANE_PREFIX + talentName + TalentTrackController.NO_CITIZENSHIP_SUFFIX,
         );
-        if (s != null) {
-          s.visible = a === this._talentTrack.name && !citizenshipEnabled;
-          this.showAvatarInContainer(s, s.visible);
+        if (beginPane != null) {
+          beginPane.visible = talentName === this._talentTrack.name && !citizenshipEnabled;
+          this.showAvatarInContainer(beginPane, beginPane.visible);
         }
       }
     }
@@ -139,43 +139,43 @@ var TalentTrackController = class TalentTrackController {
     if (citizenshipEnabled && this._talentTrack.name !== TalentEnum.CITIZENSHIP) {
       this._talentTrack.removeFirstLevel();
     }
-    let r = 0;
+    let ongoingLevelIndex = 0;
     for (let i = 0; i < this._talentTrack.levels.length; i++) {
       let levelPane = this.createLevelPane(this._talentTrack.levels[i], i);
       if (levelPane != null) {
         this._panorama?.addListItem(levelPane);
       }
       if (this._talentTrack.levels[i].state === TalentTrack.STATE_ONGOING) {
-        r = i;
+        ongoingLevelIndex = i;
       }
     }
     this._talentProgressMeter = new TalentProgressMeter(this._habboTalent, this);
     this.resizeWindow();
-    this.scrollToLevel(r);
+    this.scrollToLevel(ongoingLevelIndex);
   }
-  createLevelPane(talentTrackLevel, t) {
-    let r = this._window?.findChildByName("level_pane")?.clone();
-    if (r == null) return null;
-    r.name = TalentTrackController.LEVEL_PANE_PREFIX + t;
+  createLevelPane(talentTrackLevel, levelIndex) {
+    let levelPane = this._window?.findChildByName("level_pane")?.clone();
+    if (levelPane == null) return null;
+    levelPane.name = TalentTrackController.LEVEL_PANE_PREFIX + levelIndex;
     this.setChildCaption(
-      r,
+      levelPane,
       "level_title",
       "${talent.track." + this._talentTrack?.name + ".level." + talentTrackLevel.level + ".title}",
     );
     this.setChildCaption(
-      r,
+      levelPane,
       "level_description",
       "${talent.track." + this._talentTrack?.name + ".level." + talentTrackLevel.level + ".description}",
     );
-    let childByName = r.findChildByName("level_illustration");
+    let childByName = levelPane.findChildByName("level_illustration");
     if (childByName != null) {
       childByName.caption =
         "${image.library.url}talent/" + this._talentTrack?.name + "_" + talentTrackLevel.level + ".png";
     }
-    let childByName2 = r.findChildByName("task_list_top");
-    let childByName3 = r.findChildByName("task_list_bottom");
-    for (let d of talentTrackLevel.tasks) {
-      let taskPane = this.createTaskPane(d);
+    let childByName2 = levelPane.findChildByName("task_list_top");
+    let childByName3 = levelPane.findChildByName("task_list_bottom");
+    for (let task of talentTrackLevel.tasks) {
+      let taskPane = this.createTaskPane(task);
       if (taskPane != null) {
         if ((childByName2?.numListItems ?? 0) <= (childByName3?.numListItems ?? 0)) {
           childByName2?.addListItem(taskPane);
@@ -186,52 +186,52 @@ var TalentTrackController = class TalentTrackController {
     }
     childByName2?.arrangeListItems();
     childByName3?.arrangeListItems();
-    return r;
+    return levelPane;
   }
-  createTaskPane(e) {
-    let t =
-      e.state === TalentTrack.STATE_ACHIEVED
+  createTaskPane(task) {
+    let paneName =
+      task.state === TalentTrack.STATE_ACHIEVED
         ? "task_achieved"
-        : e.state === TalentTrack.STATE_ONGOING
+        : task.state === TalentTrack.STATE_ONGOING
           ? "task_ongoing"
           : "task_locked";
-    let r = this._window?.findChildByName(t)?.clone();
-    if (r == null || e.badgeCode === "") return null;
-    let childByName = r.findChildByName("badge");
-    if (childByName?.widget != null && e.state !== TalentTrack.STATE_LOCKED) {
-      childByName.widget.badgeId = e.badgeCode;
+    let taskPane = this._window?.findChildByName(paneName)?.clone();
+    if (taskPane == null || task.badgeCode === "") return null;
+    let childByName = taskPane.findChildByName("badge");
+    if (childByName?.widget != null && task.state !== TalentTrack.STATE_LOCKED) {
+      childByName.widget.badgeId = task.badgeCode;
     }
-    let childByName2 = r.findChildByName("title");
-    let childByName3 = r.findChildByName("description");
+    let childByName2 = taskPane.findChildByName("title");
+    let childByName3 = taskPane.findChildByName("description");
     if (childByName2 != null) {
       childByName2.caption = (
-        this._habboTalent?.localizationManager?.getAchievementName(e.badgeCode) ?? ""
+        this._habboTalent?.localizationManager?.getAchievementName(task.badgeCode) ?? ""
       ).toUpperCase();
     }
     if (childByName3 != null) {
-      childByName3.caption = this._habboTalent?.localizationManager?.getAchievementInstruction(e.badgeCode) ?? "";
+      childByName3.caption = this._habboTalent?.localizationManager?.getAchievementInstruction(task.badgeCode) ?? "";
     }
-    let d = r.findChildByName("task_ongoing_region");
-    if (d != null) {
-      d.id = e.achievementId;
+    let ongoingRegion = taskPane.findChildByName("task_ongoing_region");
+    if (ongoingRegion != null) {
+      ongoingRegion.id = task.achievementId;
     }
-    return r;
+    return taskPane;
   }
-  setCaption(e, t) {
-    let childByName = this._window?.findChildByName(e);
+  setCaption(name, caption) {
+    let childByName = this._window?.findChildByName(name);
     if (childByName != null) {
-      childByName.caption = t;
+      childByName.caption = caption;
     }
   }
-  setChildCaption(e, t, r) {
-    let childByName = e.findChildByName(t);
+  setChildCaption(parent, name, caption) {
+    let childByName = parent.findChildByName(name);
     if (childByName != null) {
-      childByName.caption = r;
+      childByName.caption = caption;
     }
   }
-  showAvatarInContainer(e, t) {
-    if (!t) return;
-    let childByName = e.findChildByName("avatar_image");
+  showAvatarInContainer(container, visible) {
+    if (!visible) return;
+    let childByName = container.findChildByName("avatar_image");
     if (childByName?.widget != null) {
       childByName.widget.figure = this._habboTalent?.sessionManager?.figure ?? "";
     }
@@ -295,13 +295,13 @@ var TalentTrackController = class TalentTrackController {
       this.destroyWindow();
     }
   }
-  scrollToLevel(e) {
+  scrollToLevel(level) {
     if (this._panorama == null) return;
-    if (e === 0) {
+    if (level === 0) {
       this._panorama.scrollH = 0;
       return;
     }
-    let listItemByName = this._panorama.getListItemByName(TalentTrackController.LEVEL_PANE_PREFIX + e);
+    let listItemByName = this._panorama.getListItemByName(TalentTrackController.LEVEL_PANE_PREFIX + level);
     if (listItemByName != null) {
       this._panorama.scrollH = MathUtil.map(
         listItemByName.x - 20,
@@ -312,9 +312,9 @@ var TalentTrackController = class TalentTrackController {
       );
     }
   }
-  createTaskProgressDialog(e) {
+  createTaskProgressDialog(achievementId) {
     this.destroyTaskProgressDialog();
-    let taskByAchievementId = this._talentTrack?.findTaskByAchievementId(e) ?? null;
+    let taskByAchievementId = this._talentTrack?.findTaskByAchievementId(achievementId) ?? null;
     if (taskByAchievementId == null || taskByAchievementId.badgeCode === "") return;
     if (taskByAchievementId.badgeCode === TalentTrackTask.GUIDE_ADVERTISEMENT_READER_1) {
       this.setupTourAdvertisement();
@@ -325,11 +325,11 @@ var TalentTrackController = class TalentTrackController {
     if (rootWindow == null) return;
     let taskProgressPopup = this._taskProgressPopup;
     if (taskProgressPopup == null) return;
-    taskProgressPopup.background.procedure = (d) => {
-      this.onTaskProgressBackgroundEvent(d);
+    taskProgressPopup.background.procedure = (event) => {
+      this.onTaskProgressBackgroundEvent(event);
     };
-    rootWindow.procedure = (d, c) => {
-      this.onTaskProgressWindowEvent(d, c);
+    rootWindow.procedure = (windowEvent, windowModel) => {
+      this.onTaskProgressWindowEvent(windowEvent, windowModel);
     };
     this.setChildCaption(
       rootWindow,
@@ -364,14 +364,14 @@ var TalentTrackController = class TalentTrackController {
         emailContainer.visible = true;
         let childByName = emailContainer.findChildByName("change_email_region");
         if (childByName != null) {
-          childByName.procedure = (l) => {
-            this.onChangeEmail(l);
+          childByName.procedure = (event) => {
+            this.onChangeEmail(event);
           };
         }
         let emailText = this.getEmailText();
         if (emailText != null) {
-          emailText.procedure = (l) => {
-            this.onEmailTxt(l);
+          emailText.procedure = (event) => {
+            this.onEmailTxt(event);
           };
         }
         this._habboTalent?.send(new GetEmailStatusComposer());
@@ -423,18 +423,18 @@ var TalentTrackController = class TalentTrackController {
     this._taskProgressPopup = this._habboTalent?.getModalXmlWindow("tour_task_progress_dialog");
     let rootWindow = this._taskProgressPopup?.rootWindow;
     if (rootWindow?.findChildByName("take_tour_button") != null) {
-      rootWindow.findChildByName("take_tour_button").procedure = (t) => {
-        this.onTakeTour(t);
+      rootWindow.findChildByName("take_tour_button").procedure = (event) => {
+        this.onTakeTour(event);
       };
     }
     if (rootWindow?.findChildByName("decline_tour_region") != null) {
-      rootWindow.findChildByName("decline_tour_region").procedure = (t) => {
-        this.onDeclineTour(t);
+      rootWindow.findChildByName("decline_tour_region").procedure = (event) => {
+        this.onDeclineTour(event);
       };
     }
     if (rootWindow?.findChildByName("header_button_close") != null) {
-      rootWindow.findChildByName("header_button_close").procedure = (t) => {
-        this.onCloseTourAd(t);
+      rootWindow.findChildByName("header_button_close").procedure = (event) => {
+        this.onCloseTourAd(event);
       };
     }
   }
@@ -477,13 +477,13 @@ var TalentTrackController = class TalentTrackController {
       this.destroyTaskProgressDialog();
     }
   }
-  closeAndLog(e) {
+  closeAndLog(taskName) {
     this.destroyWindow();
     this._habboTalent?.tracking?.trackEventLog(
       "Talent",
       this._talentTrack?.name ?? "",
       "talent.progress.click_activity",
-      e,
+      taskName,
     );
   }
   getEmailContainer() {
@@ -494,26 +494,26 @@ var TalentTrackController = class TalentTrackController {
   getEmailText() {
     return this.getEmailContainer()?.findChildByName("email_txt");
   }
-  setEmailErrorStatus(e, t = 0) {
+  setEmailErrorStatus(submitted, resultCode = 0) {
     let emailContainer = this.getEmailContainer();
     if (emailContainer == null) return;
-    let a = e && t !== ChangeEmailResultParser.EMAIL_STATUS_OK;
-    this.setChildCaption(emailContainer, "error_txt", "${welcome.gift.email.error." + t + "}");
+    let showError = submitted && resultCode !== ChangeEmailResultParser.EMAIL_STATUS_OK;
+    this.setChildCaption(emailContainer, "error_txt", "${welcome.gift.email.error." + resultCode + "}");
     let childByName = emailContainer.findChildByName("error_txt");
     let childByName2 = emailContainer.findChildByName("error_border");
     let childByName3 = emailContainer.findChildByName("change_email_region");
-    let c = emailContainer.findChildByName("changed_container");
+    let changedContainer = emailContainer.findChildByName("changed_container");
     if (childByName != null) {
-      childByName.visible = a;
+      childByName.visible = showError;
     }
     if (childByName2 != null) {
-      childByName2.visible = a;
+      childByName2.visible = showError;
     }
     if (childByName3 != null) {
-      childByName3.visible = !e;
+      childByName3.visible = !submitted;
     }
-    if (c != null) {
-      c.visible = e && t === ChangeEmailResultParser.EMAIL_STATUS_OK;
+    if (changedContainer != null) {
+      changedContainer.visible = submitted && resultCode === ChangeEmailResultParser.EMAIL_STATUS_OK;
     }
   }
   destroyTaskProgressDialog() {

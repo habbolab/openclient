@@ -32,53 +32,55 @@ var initBindGroupSystem = __esm(() => {
       this._gpu = gpu;
       this._hash = Object.create(null);
     }
-    getBindGroup(e, t, r) {
-      let a = `${e._key}:${(t._layoutKey << 4) | r}`;
-      let s = this._hash[a];
-      return s ? ((s._gcLastUsed = this._renderer.gc.now), s.gpuBindGroup) : this._createBindGroup(a, e, t, r);
+    getBindGroup(bindGroup, program, groupIndex) {
+      let key = `${bindGroup._key}:${(program._layoutKey << 4) | groupIndex}`;
+      let entry = this._hash[key];
+      return entry
+        ? ((entry._gcLastUsed = this._renderer.gc.now), entry.gpuBindGroup)
+        : this._createBindGroup(key, bindGroup, program, groupIndex);
     }
-    _createBindGroup(e, t, r, a) {
+    _createBindGroup(key, sourceGroup, program, groupIndex) {
       let device = this._gpu.device;
-      let o = r.layout[a];
-      let d = [];
+      let layout = program.layout[groupIndex];
+      let entries = [];
       let renderer = this._renderer;
-      for (let b in o) {
-        let _ = t.resources[b] ?? t.resources[o[b]];
-        if (!_ || _.destroyed)
+      for (let name in layout) {
+        let resource = sourceGroup.resources[name] ?? sourceGroup.resources[layout[name]];
+        if (!resource || resource.destroyed)
           throw new Error(
-            `[BindGroup] the resource bound as '${b}' was destroyed while a shader still uses it. Remove it from the shader before destroying it.`,
+            `[BindGroup] the resource bound as '${name}' was destroyed while a shader still uses it. Remove it from the shader before destroying it.`,
           );
-        let u;
-        if (_._resourceType === "uniformGroup") {
-          let p = _;
+        let gpuResource;
+        if (resource._resourceType === "uniformGroup") {
+          let p = resource;
           renderer.ubo.updateUniformGroup(p);
           let buffer = p.buffer;
-          u = { buffer: renderer.buffer.getGPUBuffer(buffer), offset: 0, size: buffer.descriptor.size };
-        } else if (_._resourceType === "buffer") {
-          let p = _;
-          u = { buffer: renderer.buffer.getGPUBuffer(p), offset: 0, size: p.descriptor.size };
-        } else if (_._resourceType === "bufferResource") {
-          let p = _;
-          u = {
+          gpuResource = { buffer: renderer.buffer.getGPUBuffer(buffer), offset: 0, size: buffer.descriptor.size };
+        } else if (resource._resourceType === "buffer") {
+          let p = resource;
+          gpuResource = { buffer: renderer.buffer.getGPUBuffer(p), offset: 0, size: p.descriptor.size };
+        } else if (resource._resourceType === "bufferResource") {
+          let p = resource;
+          gpuResource = {
             buffer: renderer.buffer.getGPUBuffer(p.buffer),
             offset: p.offset,
             size: p.size ?? p.buffer.descriptor.size,
           };
-        } else if (_._resourceType === "textureSampler") {
-          let p = _;
-          u = renderer.texture.getGpuSampler(p);
-        } else if (_._resourceType === "textureSource") {
-          let p = _;
-          u = renderer.texture.getTextureView(p);
-        } else if (_._resourceType === "textureView") {
-          let p = _;
-          u = renderer.texture.getTextureView(p.source, p.viewDescriptor);
+        } else if (resource._resourceType === "textureSampler") {
+          let p = resource;
+          gpuResource = renderer.texture.getGpuSampler(p);
+        } else if (resource._resourceType === "textureSource") {
+          let p = resource;
+          gpuResource = renderer.texture.getTextureView(p);
+        } else if (resource._resourceType === "textureView") {
+          let p = resource;
+          gpuResource = renderer.texture.getTextureView(p.source, p.viewDescriptor);
         }
-        d.push({ binding: o[b], resource: u });
+        entries.push({ binding: layout[name], resource: gpuResource });
       }
-      let f = renderer.shader.getProgramData(r).bindGroups[a];
-      let bindGroup = device.createBindGroup({ layout: f, entries: d });
-      this._hash[e] = new GpuBindGroupEntry(bindGroup, renderer.gc.now);
+      let bindGroupLayout = renderer.shader.getProgramData(program).bindGroups[groupIndex];
+      let bindGroup = device.createBindGroup({ layout: bindGroupLayout, entries });
+      this._hash[key] = new GpuBindGroupEntry(bindGroup, renderer.gc.now);
       return bindGroup;
     }
     destroy() {

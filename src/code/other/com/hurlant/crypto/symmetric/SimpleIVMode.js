@@ -4,9 +4,9 @@ var SimpleIVMode = class {
   }
   mode;
   cipher;
-  constructor(e) {
-    this.mode = e;
-    this.cipher = e;
+  constructor(mode) {
+    this.mode = mode;
+    this.cipher = mode;
   }
   getBlockSize() {
     return this.mode?.getBlockSize() ?? 0;
@@ -17,29 +17,29 @@ var SimpleIVMode = class {
     this.cipher = null;
     Memory.gc();
   }
-  encrypt(e) {
-    this.cipher?.encrypt(e);
+  encrypt(bytes) {
+    this.cipher?.encrypt(bytes);
     let byteArray = new ByteArray();
     byteArray.writeBytes(this.mode?.IV ?? new ByteArray());
-    byteArray.writeBytes(e);
-    e.clear();
-    e.writeBytes(byteArray);
-    e.position = 0;
+    byteArray.writeBytes(bytes);
+    bytes.clear();
+    bytes.writeBytes(byteArray);
+    bytes.position = 0;
   }
-  decrypt(e) {
+  decrypt(bytes) {
     let byteArray = new ByteArray();
-    byteArray.writeBytes(e, 0, this.getBlockSize());
+    byteArray.writeBytes(bytes, 0, this.getBlockSize());
     byteArray.position = 0;
     if (this.mode != null) {
       this.mode.IV = byteArray;
     }
     let byteArray2 = new ByteArray();
-    byteArray2.writeBytes(e, this.getBlockSize());
+    byteArray2.writeBytes(bytes, this.getBlockSize());
     byteArray2.position = 0;
     this.cipher?.decrypt(byteArray2);
-    e.clear();
-    e.writeBytes(byteArray2);
-    e.position = 0;
+    bytes.clear();
+    bytes.writeBytes(byteArray2);
+    bytes.position = 0;
   }
   toString() {
     return `simple-${this.cipher?.toString() ?? ""}`;

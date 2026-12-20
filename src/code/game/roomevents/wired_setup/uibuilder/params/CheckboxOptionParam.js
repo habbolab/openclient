@@ -1,7 +1,7 @@
 var CheckboxOptionParam = class {
-  constructor(text, t = -1, extra1 = null, extra2 = null) {
+  constructor(text, id = -1, extra1 = null, extra2 = null) {
     this._text = text;
-    this._id = t;
+    this._id = id;
     this._extra1 = extra1;
     this._extra2 = extra2;
   }
@@ -33,7 +33,7 @@ var CheckboxOptionParam = class {
   get id() {
     return this._id;
   }
-  set id(e) {
-    this._id = e;
+  set id(id) {
+    this._id = id;
   }
 };

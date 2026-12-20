@@ -10,30 +10,34 @@ var FurniturePresentLogic = class FurniturePresentLogic extends FurnitureLogic {
   getEventTypes() {
     return this.getAllEventTypes(super.getEventTypes(), [RoomObjectWidgetRequestEvent.PRESENT]);
   }
-  initialize(e) {
-    super.initialize(e);
-    if (e == null || this.object == null) return;
-    let t = e.child("particlesystems");
-    if (t.length() !== 0) {
-      this.object.getModelController().setString(RoomObjectVariableEnum.FURNITURE_FIREWORKS_DATA, String(t));
+  initialize(xml) {
+    super.initialize(xml);
+    if (xml == null || this.object == null) return;
+    let particleSystems = xml.child("particlesystems");
+    if (particleSystems.length() !== 0) {
+      this.object
+        .getModelController()
+        .setString(RoomObjectVariableEnum.FURNITURE_FIREWORKS_DATA, String(particleSystems));
     }
   }
   processUpdateMessage(roomObjectUpdateMessage) {
     super.processUpdateMessage(roomObjectUpdateMessage);
-    let t = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
-    if (t?.data != null && this.object != null) {
-      t.data.writeRoomObjectModel(this.object.getModelController());
+    let dataUpdateMessage =
+      roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
+    if (dataUpdateMessage?.data != null && this.object != null) {
+      dataUpdateMessage.data.writeRoomObjectModel(this.object.getModelController());
       this.setObjectVariables();
     }
-    let r = roomObjectUpdateMessage instanceof RoomObjectModelDataUpdateMessage ? roomObjectUpdateMessage : null;
+    let modelDataUpdateMessage =
+      roomObjectUpdateMessage instanceof RoomObjectModelDataUpdateMessage ? roomObjectUpdateMessage : null;
     if (
-      r != null &&
-      r.numberKey === RoomObjectVariableEnum.FURNITURE_DISABLE_PICKING_ANIMATION &&
+      modelDataUpdateMessage != null &&
+      modelDataUpdateMessage.numberKey === RoomObjectVariableEnum.FURNITURE_DISABLE_PICKING_ANIMATION &&
       this.object != null
     ) {
       this.object
         .getModelController()
-        .setNumber(RoomObjectVariableEnum.FURNITURE_DISABLE_PICKING_ANIMATION, r.numberValue);
+        .setNumber(RoomObjectVariableEnum.FURNITURE_DISABLE_PICKING_ANIMATION, modelDataUpdateMessage.numberValue);
     }
   }
   mouseEvent(roomSpriteMouseEvent, roomGeometry) {
@@ -97,9 +101,9 @@ var FurniturePresentLogic = class FurniturePresentLogic extends FurnitureLogic {
         mapStuffData.getValue(FurniturePresentLogic.TRUSTED_SENDER) === "true" ? 1 : 0,
       );
   }
-  setObjectVariable(e, t) {
-    if (this.object != null && t != null) {
-      this.object.getModelController().setString(e, t);
+  setObjectVariable(key, value) {
+    if (this.object != null && value != null) {
+      this.object.getModelController().setString(key, value);
     }
   }
 };

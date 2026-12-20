@@ -6,15 +6,15 @@ var VipBuyItem = class {
     this._window = this._catalog.utils.createWindow("vip_buy_item");
     if (this._window == null) return;
     let localization = this._catalog.localization;
-    let s = "-";
+    let headerText = "-";
     if (this._offer.months > 0) {
       localization?.registerParameter("catalog.vip.item.header.months", "num_months", String(this._offer.months));
-      s = localization?.getLocalizationRaw("catalog.vip.item.header.months")?.value ?? s;
+      headerText = localization?.getLocalizationRaw("catalog.vip.item.header.months")?.value ?? headerText;
     } else {
       localization?.registerParameter("catalog.vip.item.header.days", "num_days", String(this._offer.extraDays));
-      s = localization?.getLocalizationRaw("catalog.vip.item.header.days")?.value ?? s;
+      headerText = localization?.getLocalizationRaw("catalog.vip.item.header.days")?.value ?? headerText;
     }
-    this._window.findChildByName("item_header").caption = s;
+    this._window.findChildByName("item_header").caption = headerText;
     this._catalog.utils.showPriceInContainer(this._window.findChildByName("item_price"), this._offer);
     this._window.findChildByName("item_buy")?.addEventListener(WindowMouseEvent.CLICK, this.onBuy);
     let childByName = this._window.findChildByName("item_gift");

@@ -3,8 +3,8 @@ var GetCraftableProductsComposer = class {
     __name(this, "GetCraftableProductsComposer");
   }
   _array = [];
-  constructor(e) {
-    this._array.push(e);
+  constructor(craftingFurniId) {
+    this._array.push(craftingFurniId);
   }
   get disposed() {
     return false;

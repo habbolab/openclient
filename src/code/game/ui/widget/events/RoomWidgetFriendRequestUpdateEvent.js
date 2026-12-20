@@ -1,6 +1,6 @@
 var RoomWidgetFriendRequestUpdateEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, requestId, userId = 0, userName = null, o = false, d = false) {
-    super(t, o, d);
+  constructor(type, requestId, userId = 0, userName = null, bubbles = false, cancelable = false) {
+    super(type, bubbles, cancelable);
     this.requestId = requestId;
     this.userId = userId;
     this.userName = userName;

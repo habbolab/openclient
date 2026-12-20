@@ -9,9 +9,9 @@ var AvatarSearchResults = class {
   constructor(deps) {
     this._deps = deps;
   }
-  getResult(e) {
-    for (let t of this._friends) if (t.avatarId === e) return t;
-    for (let t of this._others_) if (t.avatarId === e) return t;
+  getResult(avatarId) {
+    for (let t of this._friends) if (t.avatarId === avatarId) return t;
+    for (let t of this._others_) if (t.avatarId === avatarId) return t;
     return null;
   }
   searchReceived(friends, others_) {
@@ -19,11 +19,11 @@ var AvatarSearchResults = class {
     this._others_ = others_;
     this._deps.view?.refreshList();
   }
-  setFriendRequestSent(e) {
-    this._friendRequestsSent.set(e, "yes");
+  setFriendRequestSent(avatarId) {
+    this._friendRequestsSent.set(avatarId, "yes");
   }
-  isFriendRequestSent(e) {
-    return this._friendRequestsSent.has(e);
+  isFriendRequestSent(avatarId) {
+    return this._friendRequestsSent.has(avatarId);
   }
   get friends() {
     return this._friends;

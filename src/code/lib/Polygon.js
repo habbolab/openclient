@@ -12,115 +12,115 @@ var initPolygon = __esm(() => {
     static {
       __name(this, "Polygon");
     }
-    constructor(...e) {
+    constructor(...args) {
       this.type = "polygon";
-      let t = Array.isArray(e[0]) ? e[0] : e;
-      if (typeof t[0] != "number") {
-        let r = [];
-        for (let i = 0, length = t.length; i < length; i++) r.push(t[i].x, t[i].y);
-        t = r;
+      let points = Array.isArray(args[0]) ? args[0] : args;
+      if (typeof points[0] != "number") {
+        let flatPoints = [];
+        for (let i = 0, length = points.length; i < length; i++) flatPoints.push(points[i].x, points[i].y);
+        points = flatPoints;
       }
-      this.points = t;
+      this.points = points;
       this.closePath = true;
     }
     isClockwise() {
-      let e = 0;
+      let sum = 0;
       let points = this.points;
       let length = points.length;
       for (let i = 0; i < length; i += 2) {
-        let s = points[i];
-        let o = points[i + 1];
-        let d = points[(i + 2) % length];
-        let c = points[(i + 3) % length];
-        e += (d - s) * (c + o);
+        let x1 = points[i];
+        let y1 = points[i + 1];
+        let x2 = points[(i + 2) % length];
+        let y2 = points[(i + 3) % length];
+        sum += (x2 - x1) * (y2 + y1);
       }
-      return e < 0;
+      return sum < 0;
     }
-    containsPolygon(e) {
+    containsPolygon(polygon) {
       let bounds = this.getBounds(polygonTempRect);
-      let bounds2 = e.getBounds(polygonTempRect2);
+      let bounds2 = polygon.getBounds(polygonTempRect2);
       if (!bounds.containsRect(bounds2)) return false;
-      let points = e.points;
+      let points = polygon.points;
       for (let i = 0; i < points.length; i += 2) {
-        let o = points[i];
-        let d = points[i + 1];
-        if (!this.contains(o, d)) return false;
+        let x = points[i];
+        let y = points[i + 1];
+        if (!this.contains(x, y)) return false;
       }
       return true;
     }
     clone() {
-      let e = this.points.slice();
-      let polygon = new Polygon(e);
+      let points = this.points.slice();
+      let polygon = new Polygon(points);
       polygon.closePath = this.closePath;
       return polygon;
     }
-    contains(e, t) {
-      let r = false;
-      let a = this.points.length / 2;
-      for (let s = 0, o = a - 1; s < a; o = s++) {
-        let d = this.points[s * 2];
-        let c = this.points[s * 2 + 1];
-        let f = this.points[o * 2];
-        let l = this.points[o * 2 + 1];
-        if (c > t != l > t && e < (f - d) * ((t - c) / (l - c)) + d) {
-          r = !r;
+    contains(x, y) {
+      let inside = false;
+      let pointCount = this.points.length / 2;
+      for (let i = 0, j = pointCount - 1; i < pointCount; j = i++) {
+        let xi = this.points[i * 2];
+        let yi = this.points[i * 2 + 1];
+        let xj = this.points[j * 2];
+        let yj = this.points[j * 2 + 1];
+        if (yi > y != yj > y && x < (xj - xi) * ((y - yi) / (yj - yi)) + xi) {
+          inside = !inside;
         }
       }
-      return r;
+      return inside;
     }
-    strokeContains(e, t, r, a = 0.5) {
-      let { points: s } = this;
-      let o = a === 0.5 ? a : (a - 0.5) * getOrientationOfPoints(s) + 0.5;
-      let d = r * o;
-      let c = r - d;
-      let f = d * d;
-      let l = c * c;
-      let b = s.length - (this.closePath ? 0 : 2);
-      for (let i = 0; i < b; i += 2) {
-        let u = s[i];
-        let p = s[i + 1];
-        let m = s[(i + 2) % s.length];
-        let v = s[(i + 3) % s.length];
-        let w = squaredDistanceToLineSegment(e, t, u, p, m, v);
-        let I = Math.sign((m - u) * (t - p) - (v - p) * (e - u));
-        if (w <= (I < 0 ? f : l)) return true;
+    strokeContains(x, y, width, alignment = 0.5) {
+      let { points } = this;
+      let alignmentRatio = alignment === 0.5 ? alignment : (alignment - 0.5) * getOrientationOfPoints(points) + 0.5;
+      let innerWidth = width * alignmentRatio;
+      let outerWidth = width - innerWidth;
+      let innerWidthSquared = innerWidth * innerWidth;
+      let outerWidthSquared = outerWidth * outerWidth;
+      let end = points.length - (this.closePath ? 0 : 2);
+      for (let i = 0; i < end; i += 2) {
+        let x1 = points[i];
+        let y1 = points[i + 1];
+        let x2 = points[(i + 2) % points.length];
+        let y2 = points[(i + 3) % points.length];
+        let distanceSquared = squaredDistanceToLineSegment(x, y, x1, y1, x2, y2);
+        let side = Math.sign((x2 - x1) * (y - y1) - (y2 - y1) * (x - x1));
+        if (distanceSquared <= (side < 0 ? innerWidthSquared : outerWidthSquared)) return true;
       }
       return false;
     }
-    getBounds(e) {
-      if (!e) {
-        e = new Rectangle();
+    getBounds(rectangle) {
+      if (!rectangle) {
+        rectangle = new Rectangle();
       }
       let points = this.points;
-      let r = 1 / 0;
-      let a = -1 / 0;
-      let s = 1 / 0;
-      let o = -1 / 0;
+      let minX = 1 / 0;
+      let maxX = -1 / 0;
+      let minY = 1 / 0;
+      let maxY = -1 / 0;
       for (let i = 0, length = points.length; i < length; i += 2) {
-        let f = points[i];
-        let l = points[i + 1];
-        r = f < r ? f : r;
-        a = f > a ? f : a;
-        s = l < s ? l : s;
-        o = l > o ? l : o;
+        let x = points[i];
+        let y = points[i + 1];
+        minX = x < minX ? x : minX;
+        maxX = x > maxX ? x : maxX;
+        minY = y < minY ? y : minY;
+        maxY = y > maxY ? y : maxY;
       }
-      e.x = r;
-      e.width = a - r;
-      e.y = s;
-      e.height = o - s;
-      return e;
+      rectangle.x = minX;
+      rectangle.width = maxX - minX;
+      rectangle.y = minY;
+      rectangle.height = maxY - minY;
+      return rectangle;
     }
-    copyFrom(e) {
-      this.points = e.points.slice();
-      this.closePath = e.closePath;
+    copyFrom(polygon) {
+      this.points = polygon.points.slice();
+      this.closePath = polygon.closePath;
       return this;
     }
-    copyTo(e) {
-      e.copyFrom(this);
-      return e;
+    copyTo(polygon) {
+      polygon.copyFrom(this);
+      return polygon;
     }
     toString() {
-      return `[pixi.js/math:PolygoncloseStroke=${this.closePath}points=${this.points.reduce((e, t) => `${e}, ${t}`, "")}]`;
+      return `[pixi.js/math:PolygoncloseStroke=${this.closePath}points=${this.points.reduce((text, value) => `${text}, ${value}`, "")}]`;
     }
     get lastX() {
       return this.points[this.points.length - 2];

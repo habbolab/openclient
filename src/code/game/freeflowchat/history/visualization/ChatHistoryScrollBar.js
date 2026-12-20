@@ -32,29 +32,29 @@ var ChatHistoryScrollBar = class {
   _dragStartStageY = 0;
   _dragStartViewTopY = 0;
   _chatStage = null;
-  handleAddedToStage = __name((e) => {
+  handleAddedToStage = __name((event) => {
     this._chatStage = this._thumbSprite.stage;
   }, "handleAddedToStage");
-  onRemovedFromStage = __name((e) => {
+  onRemovedFromStage = __name((event) => {
     this.cancelScroll();
     this._chatStage = null;
   }, "onRemovedFromStage");
-  mouseDownEventHandler = __name((e) => {
-    let t = e;
-    this._dragStartStageY = t.stageY;
+  mouseDownEventHandler = __name((event) => {
+    let mouseEvent = event;
+    this._dragStartStageY = mouseEvent.stageY;
     this._dragStartViewTopY = this._scrollView.topY;
     this._scrollView.beginUserScrollInteraction();
     this._chatStage?.addEventListener(FlashMouseEvent.MOUSE_UP, this.scrollBarDragEventHandler);
     this._chatStage?.addEventListener(FlashMouseEvent.MOUSE_MOVE, this.scrollBarDragEventHandler);
-    e.stopImmediatePropagation();
+    event.stopImmediatePropagation();
   }, "mouseDownEventHandler");
-  scrollBarDragEventHandler = __name((e) => {
-    let t = e;
-    switch (t.type) {
+  scrollBarDragEventHandler = __name((event) => {
+    let mouseEvent = event;
+    switch (mouseEvent.type) {
       case FlashMouseEvent.MOUSE_MOVE: {
-        let r = this._scrollView.bufferHeight / this._background.height;
-        let a = (t.stageY - this._dragStartStageY) * r;
-        this._scrollView.topY = this._dragStartViewTopY + a;
+        let scrollRatio = this._scrollView.bufferHeight / this._background.height;
+        let scrollDelta = (mouseEvent.stageY - this._dragStartStageY) * scrollRatio;
+        this._scrollView.topY = this._dragStartViewTopY + scrollDelta;
         break;
       }
       case FlashMouseEvent.MOUSE_UP:
@@ -63,7 +63,7 @@ var ChatHistoryScrollBar = class {
       default:
         break;
     }
-    e.stopImmediatePropagation();
+    event.stopImmediatePropagation();
   }, "scrollBarDragEventHandler");
   dispose() {
     this.cancelScroll();
@@ -74,8 +74,8 @@ var ChatHistoryScrollBar = class {
     this._thumbSprite.dispose();
     this._background.dispose();
   }
-  set height(e) {
-    this._background.height = e;
+  set height(height) {
+    this._background.height = height;
     this.updateThumbTrack();
   }
   get displayObject() {

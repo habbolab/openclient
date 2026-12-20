@@ -18,29 +18,29 @@ var initColorMaskPipe = __esm(() => {
       this._colorStackIndex = 1;
       this._currentColor = 15;
     }
-    push(e, t, r) {
-      this._renderer.renderPipes.batch.break(r);
+    push(effect, container, instructionSet) {
+      this._renderer.renderPipes.batch.break(instructionSet);
       let colorStack = this._colorStack;
-      colorStack[this._colorStackIndex] = colorStack[this._colorStackIndex - 1] & e.mask;
-      let o = this._colorStack[this._colorStackIndex];
-      if (o !== this._currentColor) {
-        this._currentColor = o;
-        r.add({ renderPipeId: "colorMask", colorMask: o, canBundle: false });
+      colorStack[this._colorStackIndex] = colorStack[this._colorStackIndex - 1] & effect.mask;
+      let nextColor = this._colorStack[this._colorStackIndex];
+      if (nextColor !== this._currentColor) {
+        this._currentColor = nextColor;
+        instructionSet.add({ renderPipeId: "colorMask", colorMask: nextColor, canBundle: false });
       }
       this._colorStackIndex++;
     }
-    pop(e, t, r) {
-      this._renderer.renderPipes.batch.break(r);
+    pop(effect, container, instructionSet) {
+      this._renderer.renderPipes.batch.break(instructionSet);
       let colorStack = this._colorStack;
       this._colorStackIndex--;
-      let o = colorStack[this._colorStackIndex - 1];
-      if (o !== this._currentColor) {
-        this._currentColor = o;
-        r.add({ renderPipeId: "colorMask", colorMask: o, canBundle: false });
+      let nextColor = colorStack[this._colorStackIndex - 1];
+      if (nextColor !== this._currentColor) {
+        this._currentColor = nextColor;
+        instructionSet.add({ renderPipeId: "colorMask", colorMask: nextColor, canBundle: false });
       }
     }
-    execute(e) {
-      this._renderer.colorMask.setMask(e.colorMask);
+    execute(instruction) {
+      this._renderer.colorMask.setMask(instruction.colorMask);
     }
     destroy() {
       this._renderer = null;

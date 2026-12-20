@@ -4,21 +4,21 @@ var ButtonRowPreset = class extends WiredUIPreset {
   }
   _container;
   _list;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e) {
+  setupPreset(buttons) {
     this._container = this._presetManager.createLayout("growing_container_view");
-    this._list = this._presetManager.createSimpleListView(false, e);
+    this._list = this._presetManager.createSimpleListView(false, buttons);
     this._list.spacing = this._presetWiredStyle.buttonRowSpacing;
     this._container.addChild(this._list.window);
   }
   get window() {
     return this._container;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._list.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._list.resizeToWidth(width);
   }
   get childPresets() {
     return [this._list];

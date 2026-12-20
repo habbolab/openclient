@@ -9,11 +9,11 @@ var SetSandboxUserEffect = class extends DefaultActionType {
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(e, t, r) {
-    this._effectId = e.createNumberInput(new NumberInputParam(0, 0, 2147483647));
-    r.addElements(
-      e.createUsageInfoSection("${wiredfurni.params.user_effect.sandbox_usage_info}"),
-      e.createSection("${wiredfurni.params.give_effect.id}", this._effectId),
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._effectId = presetManager.createNumberInput(new NumberInputParam(0, 0, 2147483647));
+    wiredUIBuilder.addElements(
+      presetManager.createUsageInfoSection("${wiredfurni.params.user_effect.sandbox_usage_info}"),
+      presetManager.createSection("${wiredfurni.params.give_effect.id}", this._effectId),
     );
   }
   onEditStart(event) {

@@ -30,12 +30,12 @@ var PetColorResult = class PetColorResult {
   _id;
   _isMaster;
   _layerTags;
-  constructor(e, t, breed, a, s, isMaster, layerTags) {
-    this._primaryColor = e & 16777215;
-    this._secondaryColor = t & 16777215;
+  constructor(primaryColor, secondaryColor, breed, tagIndex, id, isMaster, layerTags) {
+    this._primaryColor = primaryColor & 16777215;
+    this._secondaryColor = secondaryColor & 16777215;
     this._breed = breed;
-    this._tag = a > -1 && a < PetColorResult.COLOR_TAGS.length ? PetColorResult.COLOR_TAGS[a] : "";
-    this._id = s;
+    this._tag = tagIndex > -1 && tagIndex < PetColorResult.COLOR_TAGS.length ? PetColorResult.COLOR_TAGS[tagIndex] : "";
+    this._id = id;
     this._isMaster = isMaster;
     this._layerTags = layerTags;
   }

@@ -3,9 +3,9 @@ var CompetitionRoomsSearchMessageComposer = class {
     __name(this, "CompetitionRoomsSearchMessageComposer");
   }
   _data = [];
-  constructor(e, t) {
-    this._data.push(e);
-    this._data.push(t);
+  constructor(goalId, pageIndex) {
+    this._data.push(goalId);
+    this._data.push(pageIndex);
   }
   get disposed() {
     return false;

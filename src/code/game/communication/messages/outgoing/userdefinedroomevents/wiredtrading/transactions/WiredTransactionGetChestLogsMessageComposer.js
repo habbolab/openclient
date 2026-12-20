@@ -3,10 +3,10 @@ var WiredTransactionGetChestLogsMessageComposer = class {
     __name(this, "WiredTransactionGetChestLogsMessageComposer");
   }
   _data = [];
-  constructor(e, t, r) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
+  constructor(chestId, pageSize, pageIndex) {
+    this._data.push(chestId);
+    this._data.push(pageSize);
+    this._data.push(pageIndex);
   }
   get disposed() {
     return false;

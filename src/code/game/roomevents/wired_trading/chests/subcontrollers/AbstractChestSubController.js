@@ -15,8 +15,8 @@ var AbstractChestSubController = class {
   get roomEvents() {
     return this._parentController.roomEvents;
   }
-  localize(e) {
-    return this.localization.getLocalization(e, e);
+  localize(key) {
+    return this.localization.getLocalization(key, key);
   }
   get localization() {
     return this._parentController.localization;
@@ -26,9 +26,9 @@ var AbstractChestSubController = class {
     this._parentController.addMessageEvent(messageEvent);
   }
   removeMessageEvents() {
-    for (let e of this._messageEvents) {
-      this._parentController.removeMessageEvent(e);
-      e.dispose();
+    for (let messageEvent of this._messageEvents) {
+      this._parentController.removeMessageEvent(messageEvent);
+      messageEvent.dispose();
     }
     this._messageEvents = null;
   }

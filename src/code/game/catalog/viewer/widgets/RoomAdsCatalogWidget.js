@@ -59,34 +59,34 @@ var RoomAdsCatalogWidget = class extends CatalogWidget {
     this._catalog = null;
     super.dispose();
   }
-  getExtensionMinutes(roomAdPurchaseData, r) {
+  getExtensionMinutes(roomAdPurchaseData, durationMinutes) {
     if (!(this._catalog?.getBoolean("roomad.limited_extension") ?? false) || roomAdPurchaseData?.expirationTime == null)
-      return r;
-    let s = Date.now();
+      return durationMinutes;
+    let now = Date.now();
     let time = roomAdPurchaseData.expirationTime.getTime();
-    return (s - time) / (1e3 * 60) + r;
+    return (now - time) / (1e3 * 60) + durationMinutes;
   }
   populateEventCategories() {
     if (this.window == null) return;
     this._categoriesList?.removeEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onEventCategoryMenuEvent);
     this._categoriesList = this.window.findChildByName("categories_list");
-    let t = [];
-    for (let r of this._catalog?.navigator?.visibleEventCategories ?? [])
-      if (r.visible) {
-        t.push(`\${navigator.searchcode.title.eventcategory__${r.categoryId}}`);
+    let categoryNames = [];
+    for (let category of this._catalog?.navigator?.visibleEventCategories ?? [])
+      if (category.visible) {
+        categoryNames.push(`\${navigator.searchcode.title.eventcategory__${category.categoryId}}`);
       }
-    this._categoriesList?.populate(t);
+    this._categoriesList?.populate(categoryNames);
     if ((this._categoriesList?.numMenuItems ?? 0) > 0) {
       this._categoriesList.selection = 0;
     }
     this._categoriesList?.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onEventCategoryMenuEvent);
   }
-  onRoomInitialized = __name((t) => {
-    if (!RoomId.isRoomPreviewerId(t.roomId)) {
-      this.setDefaultRoom(t.roomId, false);
+  onRoomInitialized = __name((event) => {
+    if (!RoomId.isRoomPreviewerId(event.roomId)) {
+      this.setDefaultRoom(event.roomId, false);
     }
   }, "onRoomInitialized");
-  setDefaultRoom(t, r = false) {
+  setDefaultRoom(activeRoomId, populateMenu = false) {
     let childByName = this.window?.findChildByName("room_drop_menu");
     if (childByName == null) return;
     if (this._rooms == null) {
@@ -95,40 +95,40 @@ var RoomAdsCatalogWidget = class extends CatalogWidget {
       }
       return;
     }
-    let s = 0;
-    let o = [];
+    let selectedIndex = 0;
+    let roomNames = [];
     for (let i = 0; i < this._rooms.length; i++) {
-      let l = this._rooms[i];
-      if (r) {
-        o.push(l.roomName.length > 25 ? `${l.roomName.substring(0, 25)}...` : l.roomName);
+      let room = this._rooms[i];
+      if (populateMenu) {
+        roomNames.push(room.roomName.length > 25 ? `${room.roomName.substring(0, 25)}...` : room.roomName);
       }
-      if (l.roomId === t) {
-        s = i;
+      if (room.roomId === activeRoomId) {
+        selectedIndex = i;
       }
     }
-    if (r) {
-      if (o.length === 0) {
-        o.push(
+    if (populateMenu) {
+      if (roomNames.length === 0) {
+        roomNames.push(
           this._catalog?.localization?.getLocalization("roomad.no.available.room", "roomad.no.available.room") ??
             "roomad.no.available.room",
         );
       }
-      childByName.populate(o);
+      childByName.populate(roomNames);
     }
-    let d = this._rooms[s] ?? null;
-    if (d == null) {
+    let selectedRoom = this._rooms[selectedIndex] ?? null;
+    if (selectedRoom == null) {
       childByName.selection = 0;
       return;
     }
-    childByName.selection = s;
-    let c = this._catalog?.roomAdPurchaseData ?? null;
-    if (c == null) {
-      c = new RoomAdPurchaseData();
+    childByName.selection = selectedIndex;
+    let purchaseData = this._catalog?.roomAdPurchaseData ?? null;
+    if (purchaseData == null) {
+      purchaseData = new RoomAdPurchaseData();
       if (this._catalog) {
-        this._catalog.roomAdPurchaseData = c;
+        this._catalog.roomAdPurchaseData = purchaseData;
       }
     }
-    c.flatId = d.roomId;
+    purchaseData.flatId = selectedRoom.roomId;
   }
   setExtendData() {
     let roomAdPurchaseData = this._catalog?.roomAdPurchaseData ?? null;
@@ -150,31 +150,31 @@ var RoomAdsCatalogWidget = class extends CatalogWidget {
       this._categoriesList.selection = roomAdPurchaseData.categoryId - 1;
     }
   }
-  onPurchaseInfoEvent = __name((t) => {
+  onPurchaseInfoEvent = __name((event) => {
     if (this.window == null || this.window.disposed) return;
-    let parser = t.getParser();
+    let parser = event.getParser();
     this._rooms = parser.rooms;
     this._isVipPurchaseInfo = parser.isVip;
     this.setExtendData();
     this.populateEventCategories();
     this.setDefaultRoom(this._catalog?.roomEngine?.activeRoomId ?? 0, true);
-    let s = this.selectedOffer();
-    if (s == null) return;
-    this.events?.dispatchEvent?.(new SelectProductEvent(s));
-    let o = this._catalog?.roomAdPurchaseData ?? null;
-    if (o == null) {
-      o = new RoomAdPurchaseData();
+    let offer = this.selectedOffer();
+    if (offer == null) return;
+    this.events?.dispatchEvent?.(new SelectProductEvent(offer));
+    let purchaseData = this._catalog?.roomAdPurchaseData ?? null;
+    if (purchaseData == null) {
+      purchaseData = new RoomAdPurchaseData();
       if (this._catalog) {
-        this._catalog.roomAdPurchaseData = o;
+        this._catalog.roomAdPurchaseData = purchaseData;
       }
     }
-    o.offerId = s.offerId;
+    purchaseData.offerId = offer.offerId;
     let childByName = this.window.findChildByName("price_container");
     if (childByName != null) {
-      this._catalog?.utils.showPriceInContainer(childByName, s);
+      this._catalog?.utils.showPriceInContainer(childByName, offer);
     }
   }, "onPurchaseInfoEvent");
-  onPurchaseConfirmationEvent = __name((t) => {
+  onPurchaseConfirmationEvent = __name((event) => {
     this._catalog?.getRoomAdsPurchaseInfo();
     let childByName = this.window?.findChildByName("name_input_text");
     let childByName2 = this.window?.findChildByName("desc_input_text");
@@ -186,66 +186,66 @@ var RoomAdsCatalogWidget = class extends CatalogWidget {
     }
     this._catalog?.roomAdPurchaseData?.clear();
   }, "onPurchaseConfirmationEvent");
-  onNameWindowEvent = __name((t) => {
-    let target = t.target;
+  onNameWindowEvent = __name((event) => {
+    let target = event.target;
     let roomAdPurchaseData = this._catalog?.roomAdPurchaseData ?? null;
     if (target != null && roomAdPurchaseData != null) {
       roomAdPurchaseData.name = target.text;
     }
   }, "onNameWindowEvent");
-  onDescWindowEvent = __name((t) => {
-    let target = t.target;
+  onDescWindowEvent = __name((event) => {
+    let target = event.target;
     let roomAdPurchaseData = this._catalog?.roomAdPurchaseData ?? null;
     if (target != null && roomAdPurchaseData != null) {
       roomAdPurchaseData.description = target.text;
     }
   }, "onDescWindowEvent");
-  onRoomDropMenuEvent = __name((t) => {
-    if (t.type !== WindowEvent.WINDOW_EVENT_SELECTED || (this._rooms?.length ?? 0) === 0) return;
-    let target = t.target;
+  onRoomDropMenuEvent = __name((event) => {
+    if (event.type !== WindowEvent.WINDOW_EVENT_SELECTED || (this._rooms?.length ?? 0) === 0) return;
+    let target = event.target;
     if (target == null) return;
-    let a = this._rooms?.[target.selection] ?? null;
+    let room = this._rooms?.[target.selection] ?? null;
     let roomAdPurchaseData = this._catalog?.roomAdPurchaseData ?? null;
-    if (a == null || roomAdPurchaseData == null) return;
-    roomAdPurchaseData.flatId = a.roomId;
-    let o = this._catalog?.getInteger("room_ad.duration.minutes", 120) ?? 120;
-    if (a.roomId === roomAdPurchaseData.extendedFlatId) {
-      o = this.getExtensionMinutes(roomAdPurchaseData, o);
+    if (room == null || roomAdPurchaseData == null) return;
+    roomAdPurchaseData.flatId = room.roomId;
+    let durationMinutes = this._catalog?.getInteger("room_ad.duration.minutes", 120) ?? 120;
+    if (room.roomId === roomAdPurchaseData.extendedFlatId) {
+      durationMinutes = this.getExtensionMinutes(roomAdPurchaseData, durationMinutes);
     }
-    this._catalog?.localization?.registerParameter("roomad.catalog_text", "duration", String(o));
+    this._catalog?.localization?.registerParameter("roomad.catalog_text", "duration", String(durationMinutes));
     let childByName = this.window?.findChildByName("ctlg_text_1");
     if (childByName != null) {
       childByName.caption =
         this._catalog?.localization?.getLocalization("roomad.catalog_text") ?? "${roomad.catalog_text}";
     }
   }, "onRoomDropMenuEvent");
-  onEventCategoryMenuEvent = __name((t) => {
-    let r = 0;
-    let a = -1;
+  onEventCategoryMenuEvent = __name((event) => {
+    let visibleIndex = 0;
+    let categoryId = -1;
     let selection = this._categoriesList?.selection ?? 0;
-    for (let d of this._catalog?.navigator?.visibleEventCategories ?? [])
-      if (d.visible) {
-        if (selection === r) {
-          a = d.categoryId;
+    for (let category of this._catalog?.navigator?.visibleEventCategories ?? [])
+      if (category.visible) {
+        if (selection === visibleIndex) {
+          categoryId = category.categoryId;
           break;
         }
-        r++;
+        visibleIndex++;
       }
     let roomAdPurchaseData = this._catalog?.roomAdPurchaseData ?? null;
     if (roomAdPurchaseData != null) {
-      roomAdPurchaseData.categoryId = a;
+      roomAdPurchaseData.categoryId = categoryId;
     }
   }, "onEventCategoryMenuEvent");
   selectedOffer() {
     let offers = this.page?.offers ?? [];
     if (offers.length === 1) return offers[0] ?? null;
-    for (let r of offers) {
-      let a = r;
+    for (let candidate of offers) {
+      let offer = candidate;
       if (
-        (a.clubLevel === HabboClubLevelEnum.VIP && this._isVipPurchaseInfo) ||
-        (a.clubLevel !== HabboClubLevelEnum.VIP && !this._isVipPurchaseInfo)
+        (offer.clubLevel === HabboClubLevelEnum.VIP && this._isVipPurchaseInfo) ||
+        (offer.clubLevel !== HabboClubLevelEnum.VIP && !this._isVipPurchaseInfo)
       )
-        return a;
+        return offer;
     }
     return null;
   }

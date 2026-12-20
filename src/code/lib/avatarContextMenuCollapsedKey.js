@@ -10,10 +10,10 @@ var avatarContextMenuSettings = {
       }
     return avatarContextMenuCollapsed;
   },
-  set collapsed(i) {
-    avatarContextMenuCollapsed = i;
+  set collapsed(collapsed) {
+    avatarContextMenuCollapsed = collapsed;
     try {
-      globalThis.localStorage?.setItem(avatarContextMenuCollapsedKey, String(i));
+      globalThis.localStorage?.setItem(avatarContextMenuCollapsedKey, String(collapsed));
     } catch {}
   },
 };

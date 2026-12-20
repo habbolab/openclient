@@ -21,11 +21,11 @@ var CfhChatEventHandler = class {
   get disposed() {
     return this._component == null;
   }
-  onRoomChat = __name((e) => {
+  onRoomChat = __name((chatEvent) => {
     let component = this._component;
     let userDataByIndex = component?.roomSessionManager
-      ?.getSession(e.session.roomId)
-      ?.userDataManager?.getUserDataByIndex(e.userId);
+      ?.getSession(chatEvent.session.roomId)
+      ?.userDataManager?.getUserDataByIndex(chatEvent.userId);
     let enteredGuestRoomData = component?.navigator?.enteredGuestRoomData;
     if (
       userDataByIndex == null ||
@@ -35,8 +35,14 @@ var CfhChatEventHandler = class {
     )
       return;
     let roomName = enteredGuestRoomData.roomName ?? "Unknown Room";
-    if (component?.freeFlowChat?.chatStyleLibrary?.getStyle(e.style)?.isNotification !== true) {
-      component?.chatRegistry.addItem(e.session.roomId, roomName, userDataByIndex.webID, userDataByIndex.name, e.text);
+    if (component?.freeFlowChat?.chatStyleLibrary?.getStyle(chatEvent.style)?.isNotification !== true) {
+      component?.chatRegistry.addItem(
+        chatEvent.session.roomId,
+        roomName,
+        userDataByIndex.webID,
+        userDataByIndex.name,
+        chatEvent.text,
+      );
     }
   }, "onRoomChat");
 };

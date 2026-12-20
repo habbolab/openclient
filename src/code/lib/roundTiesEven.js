@@ -1,41 +1,47 @@
-function roundTiesEven(i) {
-  if (!Number.isFinite(i)) throw new TypeError("value must be finite");
-  let e = Math.floor(i);
-  let t = i - e;
-  return t < 0.5 ? e : t > 0.5 ? e + 1 : e % 2 === 0 ? e : e + 1;
+function roundTiesEven(value) {
+  if (!Number.isFinite(value)) throw new TypeError("value must be finite");
+  let floor = Math.floor(value);
+  let fraction = value - floor;
+  return fraction < 0.5 ? floor : fraction > 0.5 ? floor + 1 : floor % 2 === 0 ? floor : floor + 1;
 }
 __name(roundTiesEven, "roundTiesEven");
-function roundRationalTiesEven(i, e) {
-  if (!Number.isSafeInteger(i) || !Number.isSafeInteger(e) || i < 0 || e <= 0)
+function roundRationalTiesEven(numerator, denominator) {
+  if (!Number.isSafeInteger(numerator) || !Number.isSafeInteger(denominator) || numerator < 0 || denominator <= 0)
     throw new RangeError("roundRationalTiesEven requires safe non-negative integers");
-  let t = Math.floor(i / e);
-  let a = (i - t * e) * 2 - e;
-  return a < 0 ? t : a > 0 ? t + 1 : t % 2 === 0 ? t : t + 1;
+  let quotient = Math.floor(numerator / denominator);
+  let comparison = (numerator - quotient * denominator) * 2 - denominator;
+  return comparison < 0 ? quotient : comparison > 0 ? quotient + 1 : quotient % 2 === 0 ? quotient : quotient + 1;
 }
 __name(roundRationalTiesEven, "roundRationalTiesEven");
-function quantizeAir32AlphaMultiplier(i) {
-  if (!Number.isFinite(i)) throw new TypeError("alphaMultiplier must be finite");
-  let e = Math.max(0, Math.min(256, Math.floor(Math.max(0, Math.min(1, i)) * 256)));
-  return Math.max(0, e - 1);
+function quantizeAir32AlphaMultiplier(alphaMultiplier) {
+  if (!Number.isFinite(alphaMultiplier)) throw new TypeError("alphaMultiplier must be finite");
+  let scaled = Math.max(0, Math.min(256, Math.floor(Math.max(0, Math.min(1, alphaMultiplier)) * 256)));
+  return Math.max(0, scaled - 1);
 }
 __name(quantizeAir32AlphaMultiplier, "quantizeAir32AlphaMultiplier");
-function premultiplyAir32Color(i) {
-  let e = normalizeColor(i);
-  let t = e[3];
-  let r = t + 1;
-  return [Math.floor((e[0] * r) / 256), Math.floor((e[1] * r) / 256), Math.floor((e[2] * r) / 256), t];
+function premultiplyAir32Color(color) {
+  let normalized = normalizeColor(color);
+  let alpha = normalized[3];
+  let alphaFactor = alpha + 1;
+  return [
+    Math.floor((normalized[0] * alphaFactor) / 256),
+    Math.floor((normalized[1] * alphaFactor) / 256),
+    Math.floor((normalized[2] * alphaFactor) / 256),
+    alpha,
+  ];
 }
 __name(premultiplyAir32Color, "premultiplyAir32Color");
-function blendAir32Component(i, e, t, r) {
-  for (let [o, d] of [
-    ["destination", i],
-    ["foregroundPremultiplied", e],
-    ["globalAlpha", t],
-    ["mask", r],
+function blendAir32Component(destination, foregroundPremultiplied, globalAlpha, mask) {
+  for (let [label, value] of [
+    ["destination", destination],
+    ["foregroundPremultiplied", foregroundPremultiplied],
+    ["globalAlpha", globalAlpha],
+    ["mask", mask],
   ])
-    if (!Number.isInteger(d) || d < 0 || d > 255) throw new RangeError(`${o} must be an integer from 0 through 255`);
-  let a = Math.floor((i * t) / 256);
-  let s = e - a;
-  return clampToByteRange(i + Math.floor((s * r) / 256));
+    if (!Number.isInteger(value) || value < 0 || value > 255)
+      throw new RangeError(`${label} must be an integer from 0 through 255`);
+  let scaledDestination = Math.floor((destination * globalAlpha) / 256);
+  let difference = foregroundPremultiplied - scaledDestination;
+  return clampToByteRange(destination + Math.floor((difference * mask) / 256));
 }
 __name(blendAir32Component, "blendAir32Component");

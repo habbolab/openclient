@@ -1,5 +1,5 @@
-function getXmlBooleanAttribute(i, e, t = false) {
-  let xmlAttribute = getXmlAttribute(i, e, "");
-  return xmlAttribute === "" ? t : xmlAttribute === "true" || xmlAttribute === "1";
+function getXmlBooleanAttribute(xml, name, fallback = false) {
+  let xmlAttribute = getXmlAttribute(xml, name, "");
+  return xmlAttribute === "" ? fallback : xmlAttribute === "true" || xmlAttribute === "1";
 }
 __name(getXmlBooleanAttribute, "getXmlBooleanAttribute");

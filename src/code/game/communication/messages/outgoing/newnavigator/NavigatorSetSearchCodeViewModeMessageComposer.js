@@ -3,8 +3,8 @@ var NavigatorSetSearchCodeViewModeMessageComposer = class {
     __name(this, "NavigatorSetSearchCodeViewModeMessageComposer");
   }
   _messageArray = [];
-  constructor(e, t) {
-    this._messageArray = [e, t];
+  constructor(searchCode, viewMode) {
+    this._messageArray = [searchCode, viewMode];
   }
   getMessageArray() {
     return this._messageArray ?? [];

@@ -2,8 +2,8 @@ var ActivityPointDisplayCatalogWidget = class extends CatalogWidget {
   static {
     __name(this, "ActivityPointDisplayCatalogWidget");
   }
-  constructor(e) {
-    super(e);
+  constructor(window) {
+    super(window);
   }
   dispose() {
     this.page?.viewer.catalog?.events.removeEventListener?.(PurseUpdateEvent.CATALOG_PURSE_UPDATE, this.onPurseUpdate);
@@ -28,16 +28,20 @@ var ActivityPointDisplayCatalogWidget = class extends CatalogWidget {
     }
     let catalog = this.page?.viewer.catalog;
     if (catalog?.localization == null) return false;
-    let r = "catalog.purchase.youractivitypoints";
+    let localizationKey = "catalog.purchase.youractivitypoints";
     catalog.localization.registerParameter(
-      r,
+      localizationKey,
       "activitypoints",
       `${catalog.getPurse().getActivityPointsForType(activityPointType)}`,
     );
-    catalog.localization.registerParameter(r, "currencyname", catalog.getActivityPointName(activityPointType));
+    catalog.localization.registerParameter(
+      localizationKey,
+      "currencyname",
+      catalog.getActivityPointName(activityPointType),
+    );
     let childByName = this._window.findChildByName("activity_points_txt");
     if (childByName != null) {
-      childByName.caption = catalog.localization.getLocalization(r);
+      childByName.caption = catalog.localization.getLocalization(localizationKey);
     }
     let childByName2 = this._window.findChildByName("activity_point_icon");
     if (childByName2 != null) {
@@ -46,12 +50,12 @@ var ActivityPointDisplayCatalogWidget = class extends CatalogWidget {
     this._window.visible = true;
     return true;
   }
-  onPurseUpdate = __name((e) => {
+  onPurseUpdate = __name((event) => {
     this.updateAmount();
   }, "onPurseUpdate");
   getActivityPointType() {
     if (this.page?.offers == null) return 0;
-    for (let e of this.page.offers) if (e.activityPointType > 0) return e.activityPointType;
+    for (let offer of this.page.offers) if (offer.activityPointType > 0) return offer.activityPointType;
     return 0;
   }
 };

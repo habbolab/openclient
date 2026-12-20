@@ -48,32 +48,42 @@ var Chat = class Chat extends DefaultActionType {
       this._visibilitySelection,
       SectionParam.COLLAPSED,
     );
-    let d = [];
-    for (let b of Chat.NOTIFICATION_STYLES)
-      d.push(new ExpandableDropdownOption(b, `\${wiredfurni.params.show_message.style_selection.${b}}`));
+    let styleOptions = [];
+    for (let style of Chat.NOTIFICATION_STYLES)
+      styleOptions.push(
+        new ExpandableDropdownOption(style, `\${wiredfurni.params.show_message.style_selection.${style}}`),
+      );
     this._styleDropdown = presetManager.createDropdown(
-      new DropdownParam("${wiredfurni.params.show_message.style_selection.title}", d, this.onPreviewSettingsChanged),
+      new DropdownParam(
+        "${wiredfurni.params.show_message.style_selection.title}",
+        styleOptions,
+        this.onPreviewSettingsChanged,
+      ),
     );
     let section3 = presetManager.createSection(
       "${wiredfurni.params.show_message.style_selection.title}",
       this._styleDropdown,
       SectionParam.COLLAPSED,
     );
-    let f = [
+    let bubbleWidthOptions = [
       new ExpandableDropdownOption(-1, "${wiredfurni.params.show_message.bubble_width.-1}"),
       new ExpandableDropdownOption(0, "${wiredfurni.params.show_message.bubble_width.0}"),
       new ExpandableDropdownOption(1, "${wiredfurni.params.show_message.bubble_width.1}"),
       new ExpandableDropdownOption(2, "${wiredfurni.params.show_message.bubble_width.2}"),
     ];
     this._bubbleWidthDropdown = presetManager.createDropdown(
-      new DropdownParam("${wiredfurni.params.show_message.bubble_width.title}", f, this.onPreviewSettingsChanged),
+      new DropdownParam(
+        "${wiredfurni.params.show_message.bubble_width.title}",
+        bubbleWidthOptions,
+        this.onPreviewSettingsChanged,
+      ),
     );
-    let l = presetManager.createSection(
+    let bubbleWidthSection = presetManager.createSection(
       "${wiredfurni.params.show_message.bubble_width.title}",
       this._bubbleWidthDropdown,
       SectionParam.COLLAPSED,
     );
-    wiredUIBuilder.addElements(usageInfoSection, section, section2, section3, l);
+    wiredUIBuilder.addElements(usageInfoSection, section, section2, section3, bubbleWidthSection);
   }
   onEditEnd() {
     super.onEditEnd();

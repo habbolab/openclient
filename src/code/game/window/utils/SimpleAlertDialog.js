@@ -1,5 +1,16 @@
 var SimpleAlertDialog = class SimpleAlertDialog {
-  constructor(windowManager, t, r, a, s, o, map, c, alertLinkCallback, closeCallback) {
+  constructor(
+    windowManager,
+    title,
+    subtitle,
+    message,
+    linkCaption,
+    linkUrl,
+    map,
+    illustrationUri,
+    alertLinkCallback,
+    closeCallback,
+  ) {
     this._windowManager = windowManager;
     this._alertLinkCallback = alertLinkCallback;
     this._closeCallback = closeCallback;
@@ -18,49 +29,54 @@ var SimpleAlertDialog = class SimpleAlertDialog {
     this._illustration = this._window?.findChildByName("illustration");
     this._window?.findChildByName("header_button_close")?.dispose();
     if (this._window != null) {
-      this._window.procedure = (...p) => {
-        let [m, v] = p;
-        this.windowProcedure(m, v);
+      this._window.procedure = (...args) => {
+        let [windowEvent, windowModel] = args;
+        this.windowProcedure(windowEvent, windowModel);
       };
-      this._window.caption = t;
+      this._window.caption = title;
     }
     if (this._simpleAlertMessageText != null) {
-      this._simpleAlertMessageText.caption = a;
+      this._simpleAlertMessageText.caption = message;
     }
     if (map != null && this._windowManager.localization != null) {
-      for (let p of [t, r, a, s])
-        if (p != null && p.startsWith("${") && p.includes("}")) {
-          let m = p.substring(2, p.indexOf("}"));
-          for (let v of map.getKeys()) this._windowManager.localization.registerParameter(m, v, map.getValue(v) ?? "");
+      for (let text of [title, subtitle, message, linkCaption])
+        if (text != null && text.startsWith("${") && text.includes("}")) {
+          let localizationKey = text.substring(2, text.indexOf("}"));
+          for (let parameterKey of map.getKeys())
+            this._windowManager.localization.registerParameter(
+              localizationKey,
+              parameterKey,
+              map.getValue(parameterKey) ?? "",
+            );
         }
     }
-    if (r != null && r !== "") {
+    if (subtitle != null && subtitle !== "") {
       if (this._subtitleText != null) {
-        this._subtitleText.caption = r;
+        this._subtitleText.caption = subtitle;
       }
     } else {
       this._subtitleText?.dispose();
       this._subtitleText = null;
     }
-    let u = this._windowManager.interpolate(o ?? "");
-    if (s != null && s !== "" && ((u != null && u !== "") || this._alertLinkCallback != null)) {
+    let url = this._windowManager.interpolate(linkUrl ?? "");
+    if (linkCaption != null && linkCaption !== "" && ((url != null && url !== "") || this._alertLinkCallback != null)) {
       if (this._link != null) {
-        this._link.caption = s;
-        this._link.addEventListener(WindowMouseEvent.CLICK, (...p) => {
-          this.onSimpleAlertClick(p[0]);
+        this._link.caption = linkCaption;
+        this._link.addEventListener(WindowMouseEvent.CLICK, (...args) => {
+          this.onSimpleAlertClick(args[0]);
         });
         this._link.immediateClickMode = true;
       }
-      this._url = u;
+      this._url = url;
     } else {
       this._link?.dispose();
       this._link = null;
     }
-    if (c != null && c !== "" && this._illustration != null) {
-      this._illustration.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, (...p) => {
-        this.onIllustrationResized(p[0]);
+    if (illustrationUri != null && illustrationUri !== "" && this._illustration != null) {
+      this._illustration.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, (...args) => {
+        this.onIllustrationResized(args[0]);
       });
-      this._illustration.assetUri = c;
+      this._illustration.assetUri = illustrationUri;
     } else {
       this._illustration?.dispose();
       this._illustration = null;
@@ -126,7 +142,7 @@ var SimpleAlertDialog = class SimpleAlertDialog {
       this.dispose();
     }
   }
-  onSimpleAlertClick = __name((e) => {
+  onSimpleAlertClick = __name((event) => {
     if (this._url.length > 0) {
       if (this._url.startsWith("event:")) {
         this._windowManager?.context.createLinkEvent(this._url.substring(6));
@@ -141,7 +157,7 @@ var SimpleAlertDialog = class SimpleAlertDialog {
       }
     }
   }, "onSimpleAlertClick");
-  onIllustrationResized = __name((e) => {
+  onIllustrationResized = __name((event) => {
     if (!(this._illustration == null || this._listTop == null || this._listBottom == null || this._window == null)) {
       this._listTop.x = this._illustration.width + SimpleAlertDialog.WINDOW_MARGIN;
       this._listBottom.width = this._listTop.right;
@@ -157,14 +173,14 @@ var SimpleAlertDialog = class SimpleAlertDialog {
     this._listBottom?.arrangeListItems();
     let desktopWindow = this._window?.context?.getDesktopWindow();
     if (desktopWindow && this._alertMessageText && this._simpleAlertMessageText && this._list && this._listBottom) {
-      let t =
+      let availableHeight =
         desktopWindow.height -
         2 * SimpleAlertDialog.WINDOW_MARGIN -
         40 -
         this._listBottom.height -
         this._list.spacing -
         (this._subtitleText?.height ?? 0);
-      this._alertMessageText.height = Math.min(this._simpleAlertMessageText.height, Math.max(1, t));
+      this._alertMessageText.height = Math.min(this._simpleAlertMessageText.height, Math.max(1, availableHeight));
     }
     this._listTop?.arrangeListItems();
     this._list?.arrangeListItems();

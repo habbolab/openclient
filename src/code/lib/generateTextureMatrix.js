@@ -1,29 +1,29 @@
-function generateTextureMatrix(i, e, t, r) {
-  let a = e.matrix ? i.copyFrom(e.matrix).invert() : i.identity();
-  if (e.textureSpace === "local") {
+function generateTextureMatrix(matrix, fillStyle, t, r) {
+  let textureMatrix = fillStyle.matrix ? matrix.copyFrom(fillStyle.matrix).invert() : matrix.identity();
+  if (fillStyle.textureSpace === "local") {
     let bounds = t.getBounds(__p_r);
-    if (e.width) {
-      bounds.pad(e.width);
+    if (fillStyle.width) {
+      bounds.pad(fillStyle.width);
     }
-    let { x: d, y: c } = bounds;
-    let f = 1 / bounds.width;
-    let l = 1 / bounds.height;
-    let b = -d * f;
-    let _ = -c * l;
-    let u = a.a;
-    let p = a.b;
-    let m = a.c;
-    let v = a.d;
-    a.a *= f;
-    a.b *= f;
-    a.c *= l;
-    a.d *= l;
-    a.tx = b * u + _ * m + a.tx;
-    a.ty = b * p + _ * v + a.ty;
-  } else if (e.texture.rotate) {
-    let { uvs: texture, orig: texture2 } = e.texture;
-    a.scale(1 / texture2.width, 1 / texture2.height);
-    a.prepend(
+    let { x: boundsX, y: boundsY } = bounds;
+    let inverseWidth = 1 / bounds.width;
+    let inverseHeight = 1 / bounds.height;
+    let offsetX = -boundsX * inverseWidth;
+    let offsetY = -boundsY * inverseHeight;
+    let originalA = textureMatrix.a;
+    let originalB = textureMatrix.b;
+    let originalC = textureMatrix.c;
+    let originalD = textureMatrix.d;
+    textureMatrix.a *= inverseWidth;
+    textureMatrix.b *= inverseWidth;
+    textureMatrix.c *= inverseHeight;
+    textureMatrix.d *= inverseHeight;
+    textureMatrix.tx = offsetX * originalA + offsetY * originalC + textureMatrix.tx;
+    textureMatrix.ty = offsetX * originalB + offsetY * originalD + textureMatrix.ty;
+  } else if (fillStyle.texture.rotate) {
+    let { uvs: texture, orig: texture2 } = fillStyle.texture;
+    textureMatrix.scale(1 / texture2.width, 1 / texture2.height);
+    textureMatrix.prepend(
       __m_r.set(
         texture.x1 - texture.x0,
         texture.y1 - texture.y0,
@@ -34,18 +34,18 @@ function generateTextureMatrix(i, e, t, r) {
       ),
     );
   } else {
-    a.translate(e.texture.frame.x, e.texture.frame.y);
-    a.scale(1 / e.texture.source.width, 1 / e.texture.source.height);
+    textureMatrix.translate(fillStyle.texture.frame.x, fillStyle.texture.frame.y);
+    textureMatrix.scale(1 / fillStyle.texture.source.width, 1 / fillStyle.texture.source.height);
   }
-  let style = e.texture.source.style;
-  if (!(e.fill instanceof PixiFillGradient) && style.addressMode === "clamp-to-edge") {
+  let style = fillStyle.texture.source.style;
+  if (!(fillStyle.fill instanceof PixiFillGradient) && style.addressMode === "clamp-to-edge") {
     style.addressMode = "repeat";
     style.update();
   }
   if (r) {
-    a.append(__h_r.copyFrom(r).invert());
+    textureMatrix.append(__h_r.copyFrom(r).invert());
   }
-  return a;
+  return textureMatrix;
 }
 var __h_r;
 var __p_r;

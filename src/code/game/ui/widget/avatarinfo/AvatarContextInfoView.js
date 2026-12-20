@@ -29,13 +29,21 @@ var AvatarContextInfoView = class extends ContextInfoView {
   get isBlocked() {
     return this._isBlocked;
   }
-  static setup(avatarContextInfoView, t, r, a, s, o = false, d = false) {
-    avatarContextInfoView._userId = t;
-    avatarContextInfoView._userName = r;
-    avatarContextInfoView._userType = s;
-    avatarContextInfoView._roomIndex = a;
-    avatarContextInfoView._allowNameChange = o;
-    avatarContextInfoView._isBlocked = d;
+  static setup(
+    avatarContextInfoView,
+    userId,
+    userName,
+    roomIndex,
+    userType,
+    allowNameChange = false,
+    isBlocked = false,
+  ) {
+    avatarContextInfoView._userId = userId;
+    avatarContextInfoView._userName = userName;
+    avatarContextInfoView._userType = userType;
+    avatarContextInfoView._roomIndex = roomIndex;
+    avatarContextInfoView._allowNameChange = allowNameChange;
+    avatarContextInfoView._isBlocked = isBlocked;
     this.setupContext(avatarContextInfoView);
   }
   updateWindow() {
@@ -65,17 +73,17 @@ var AvatarContextInfoView = class extends ContextInfoView {
     this.activeView = this._window;
   }
   getOffset(e) {
-    let t = -(this._activeView?.height ?? 0);
+    let offset = -(this._activeView?.height ?? 0);
     if (
       this._userType === RoomObjectTypeEnum.OBJECT_TYPE_USER ||
       this._userType === RoomObjectTypeEnum.OBJECT_TYPE_BOT ||
       this._userType === RoomObjectTypeEnum.OBJECT_TYPE_RENTABLE_BOT
     ) {
-      t -= 10;
+      offset -= 10;
     } else {
-      t -= 4;
+      offset -= 4;
     }
-    return t;
+    return offset;
   }
   updateRelationshipStatus() {
     if (this.widget?.friendList != null && this._window != null) {

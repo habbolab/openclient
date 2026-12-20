@@ -12,88 +12,93 @@ var IssueListView = class {
   }
   _listItemTemplate;
   _issueListLimit;
-  update(e) {
-    if (e.length === 0) {
+  update(bundles) {
+    if (bundles.length === 0) {
       this._list.destroyListItems();
       return;
     }
-    e.sort((o, d) =>
-      o.highestPriority !== d.highestPriority
-        ? o.highestPriority - d.highestPriority
-        : o.issueAgeInMilliseconds - d.issueAgeInMilliseconds,
+    bundles.sort((bundleA, bundleB) =>
+      bundleA.highestPriority !== bundleB.highestPriority
+        ? bundleA.highestPriority - bundleB.highestPriority
+        : bundleA.issueAgeInMilliseconds - bundleB.issueAgeInMilliseconds,
     );
     let numListItems = this._list.numListItems;
-    let r = e.length;
-    if (r > this._issueListLimit) {
-      r = this._issueListLimit;
+    let itemCount = bundles.length;
+    if (itemCount > this._issueListLimit) {
+      itemCount = this._issueListLimit;
     }
-    if (numListItems < r)
-      for (let i = 0; i < r - numListItems; i++) this._list.addListItem(this._listItemTemplate.clone());
-    else if (numListItems > r) for (let i = 0; i < numListItems - r; i++) this._list.removeListItemAt(0)?.dispose();
-    let a = 1;
+    if (numListItems < itemCount)
+      for (let i = 0; i < itemCount - numListItems; i++) this._list.addListItem(this._listItemTemplate.clone());
+    else if (numListItems > itemCount)
+      for (let i = 0; i < numListItems - itemCount; i++) this._list.removeListItemAt(0)?.dispose();
+    let position = 1;
     let timer = getTimer();
-    for (let o of e) {
-      if (a > this._issueListLimit) break;
-      let d = this._list.getListItemAt(a - 1);
-      let highestPriorityIssue = o.getHighestPriorityIssue();
-      if (d == null || highestPriorityIssue == null) return;
-      d.width = this._list.width;
-      d.color = a++ % 2 ? 4289914618 : 4294967295;
-      this.setCaption(d, "score", `${o.highestPriority}`);
-      this.setCaption(d, "source", IssueCategoryNames.getSourceName(highestPriorityIssue.categoryId));
-      this.setCaption(d, "category", IssueCategoryNames.getCategoryName(highestPriorityIssue.reportedCategoryId));
+    for (let bundle of bundles) {
+      if (position > this._issueListLimit) break;
+      let listItem = this._list.getListItemAt(position - 1);
+      let highestPriorityIssue = bundle.getHighestPriorityIssue();
+      if (listItem == null || highestPriorityIssue == null) return;
+      listItem.width = this._list.width;
+      listItem.color = position++ % 2 ? 4289914618 : 4294967295;
+      this.setCaption(listItem, "score", `${bundle.highestPriority}`);
+      this.setCaption(listItem, "source", IssueCategoryNames.getSourceName(highestPriorityIssue.categoryId));
       this.setCaption(
-        d,
+        listItem,
+        "category",
+        IssueCategoryNames.getCategoryName(highestPriorityIssue.reportedCategoryId),
+      );
+      this.setCaption(
+        listItem,
         "target_name",
         highestPriorityIssue.reportedUserId !== 0 ? (highestPriorityIssue.reportedUserName ?? "") : "",
       );
-      this.setCaption(d, "time", o.getOpenTime(timer));
-      this.setCaption(d, "msgs", `${o.getMessageCount()}`);
-      this.setCaption(d, "picker", o.pickerName);
-      this.setTargetIcon(d, highestPriorityIssue);
-      this.bindButton(d, "pick_button", o.id, this.onPick);
-      this.bindButton(d, "handle_button", o.id, this.onHandle);
-      this.bindButton(d, "release_button", o.id, this.onRelease);
+      this.setCaption(listItem, "time", bundle.getOpenTime(timer));
+      this.setCaption(listItem, "msgs", `${bundle.getMessageCount()}`);
+      this.setCaption(listItem, "picker", bundle.pickerName);
+      this.setTargetIcon(listItem, highestPriorityIssue);
+      this.bindButton(listItem, "pick_button", bundle.id, this.onPick);
+      this.bindButton(listItem, "handle_button", bundle.id, this.onHandle);
+      this.bindButton(listItem, "release_button", bundle.id, this.onRelease);
     }
   }
-  setCaption(e, t, r) {
-    let childByName = e.findChildByName(t);
+  setCaption(listItem, childName, caption) {
+    let childByName = listItem.findChildByName(childName);
     if (childByName) {
-      childByName.caption = r;
+      childByName.caption = caption;
     }
   }
-  setTargetIcon(e, t) {
-    let childByName = e.findChildByName("target_icon");
+  setTargetIcon(listItem, issue) {
+    let childByName = listItem.findChildByName("target_icon");
     if (childByName == null) return;
-    let a = t.reportedUserId ? "user_icon_png" : "room_icon_png";
-    let content = this._assets.getAssetByName(a)?.content;
+    let assetName = issue.reportedUserId ? "user_icon_png" : "room_icon_png";
+    let content = this._assets.getAssetByName(assetName)?.content;
     if (content != null && typeof content.clone == "function") {
       childByName.bitmap = content.clone();
     } else {
       childByName.bitmap = null;
     }
   }
-  bindButton(e, t, r, a) {
-    let childByName = e.findChildByName(t);
+  bindButton(listItem, buttonName, bundleId, listener) {
+    let childByName = listItem.findChildByName(buttonName);
     if (childByName != null) {
-      childByName.id = r;
-      childByName.removeEventListener(WindowMouseEvent.CLICK, a);
-      childByName.addEventListener(WindowMouseEvent.CLICK, a);
+      childByName.id = bundleId;
+      childByName.removeEventListener(WindowMouseEvent.CLICK, listener);
+      childByName.addEventListener(WindowMouseEvent.CLICK, listener);
     }
   }
-  onPick = __name((e) => {
-    if (e.window != null) {
-      this._issueManager.pickBundle(e.window.id, "pick button");
+  onPick = __name((event) => {
+    if (event.window != null) {
+      this._issueManager.pickBundle(event.window.id, "pick button");
     }
   }, "onPick");
-  onHandle = __name((e) => {
-    if (e.window != null) {
-      this._issueManager.handleBundle(e.window.id);
+  onHandle = __name((event) => {
+    if (event.window != null) {
+      this._issueManager.handleBundle(event.window.id);
     }
   }, "onHandle");
-  onRelease = __name((e) => {
-    if (e.window != null) {
-      this._issueManager.releaseBundle(e.window.id);
+  onRelease = __name((event) => {
+    if (event.window != null) {
+      this._issueManager.releaseBundle(event.window.id);
     }
   }, "onRelease");
 };

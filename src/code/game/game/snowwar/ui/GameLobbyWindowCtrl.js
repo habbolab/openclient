@@ -25,7 +25,7 @@ var GameLobbyWindowCtrl = class {
   }
   dispose() {
     this._previewerDisposed = true;
-    for (let e of this._loadingAnimations.getValues()) e.dispose();
+    for (let loadingAnimation of this._loadingAnimations.getValues()) loadingAnimation.dispose();
     this._loadingAnimations.dispose();
     this._modalDialog?.dispose();
     this._modalDialog = null;
@@ -36,8 +36,8 @@ var GameLobbyWindowCtrl = class {
   get disposed() {
     return this._previewerDisposed;
   }
-  playerLeft(e) {
-    this._lobbyPlayerMap.remove(e);
+  playerLeft(userId) {
+    this._lobbyPlayerMap.remove(userId);
     this.updateDialog(true);
   }
   playerJoined(gameLobbyPlayerData) {
@@ -61,18 +61,18 @@ var GameLobbyWindowCtrl = class {
     this.disposeCountdownTimer();
     this.updateDialog(false);
   }
-  avatarImageReady(e) {
-    this.updateDialog(true, e);
+  avatarImageReady(figure) {
+    this.updateDialog(true, figure);
   }
   get visible() {
     return this._modalDialog?.visible ?? false;
   }
-  set visible(e) {
+  set visible(visible) {
     if (this._modalDialog == null) {
       this.createLobbyView();
     }
     if (this._modalDialog != null) {
-      this._modalDialog.visible = e;
+      this._modalDialog.visible = visible;
     }
   }
   get levelName() {
@@ -132,48 +132,54 @@ var GameLobbyWindowCtrl = class {
     }
     this._counter = -1;
   }
-  updateDialog(e, t = null) {
+  updateDialog(updatePlayers, figure = null) {
     if (this._modalDialog == null) return;
     let childByName = this._modalDialog.findChildByName("wait_text");
     let childByName2 = this._modalDialog.findChildByName("wait_text_stroke");
     let localization = this._gameEngine.localization;
     if (childByName == null || childByName2 == null || localization == null) return;
-    let o;
-    let d;
+    let localizationKey;
+    let fallbackText;
     if (this._counter >= 0) {
-      o = "snowwar.lobby_game_start_countdown";
-      localization.registerParameter(o, "seconds", String(this._counter));
-      d = `${o} %seconds% ${this._counter}`;
+      localizationKey = "snowwar.lobby_game_start_countdown";
+      localization.registerParameter(localizationKey, "seconds", String(this._counter));
+      fallbackText = `${localizationKey} %seconds% ${this._counter}`;
     } else {
       if (this._numberOfPlayers >= 0) {
-        o = "snowwar.lobby_arena_queue_position";
-        localization.registerParameter(o, "position", String(this._numberOfPlayers));
-        d = `${o} %position% ${this._numberOfPlayers}`;
+        localizationKey = "snowwar.lobby_arena_queue_position";
+        localization.registerParameter(localizationKey, "position", String(this._numberOfPlayers));
+        fallbackText = `${localizationKey} %position% ${this._numberOfPlayers}`;
       } else {
-        o = "snowwar.lobby_waiting_for_more_players";
-        d = o;
+        localizationKey = "snowwar.lobby_waiting_for_more_players";
+        fallbackText = localizationKey;
       }
     }
-    let localization2 = localization.getLocalization(o);
-    childByName.caption = localization2 || d;
-    childByName2.caption = localization2 || d;
-    if (!e) return;
+    let localization2 = localization.getLocalization(localizationKey);
+    childByName.caption = localization2 || fallbackText;
+    childByName2.caption = localization2 || fallbackText;
+    if (!updatePlayers) return;
     let childByName3 = this._modalDialog.findChildByName("players_grid");
     if (childByName3 == null) return;
-    let l = 0;
-    for (let b of this._lobbyPlayerMap.getValues()) {
-      let _ = null;
-      if (b.figure === t || t == null) {
-        _ = this._gameEngine.avatarManager?.createAvatarImage(b.figure, AvatarScaleType.LARGE, b.gender, this) ?? null;
+    let slot = 0;
+    for (let lobbyPlayer of this._lobbyPlayerMap.getValues()) {
+      let avatarImage = null;
+      if (lobbyPlayer.figure === figure || figure == null) {
+        avatarImage =
+          this._gameEngine.avatarManager?.createAvatarImage(
+            lobbyPlayer.figure,
+            AvatarScaleType.LARGE,
+            lobbyPlayer.gender,
+            this,
+          ) ?? null;
       }
-      if (_ != null) {
-        _.setDirection(AvatarSetType.HEAD, 2);
-        let croppedImage = _.getCroppedImage(AvatarSetType.HEAD);
-        let p = childByName3.getGridItemAt(l);
-        if (p != null) {
-          p.toolTipCaption = b.name;
-          p.mouseThreshold = 0;
-          let childByName = p.findChildByName("image");
+      if (avatarImage != null) {
+        avatarImage.setDirection(AvatarSetType.HEAD, 2);
+        let croppedImage = avatarImage.getCroppedImage(AvatarSetType.HEAD);
+        let gridItem = childByName3.getGridItemAt(slot);
+        if (gridItem != null) {
+          gridItem.toolTipCaption = lobbyPlayer.name;
+          gridItem.mouseThreshold = 0;
+          let childByName = gridItem.findChildByName("image");
           if (
             childByName != null &&
             (this._loadingAnimations.remove(childByName)?.dispose(),
@@ -189,12 +195,12 @@ var GameLobbyWindowCtrl = class {
           }
         }
         croppedImage?.dispose();
-        _.dispose();
+        avatarImage.dispose();
       }
-      l++;
+      slot++;
     }
-    for (; l < this._maxPlayerCount; l++) {
-      let childByName = childByName3.getGridItemAt(l)?.findChildByName("image");
+    for (; slot < this._maxPlayerCount; slot++) {
+      let childByName = childByName3.getGridItemAt(slot)?.findChildByName("image");
       if (childByName != null && !this._loadingAnimations.hasKey(childByName) && this._gameEngine.assets != null) {
         this._loadingAnimations.add(
           childByName,
@@ -203,8 +209,8 @@ var GameLobbyWindowCtrl = class {
       }
     }
   }
-  onCancel = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onCancel = __name((mouseEvent) => {
+    if (mouseEvent.type === WindowMouseEvent.CLICK) {
       this.onClose(true);
       if (this._gameEngine.gameCenterEnabled) {
         this._mainView.close(true);
@@ -213,7 +219,7 @@ var GameLobbyWindowCtrl = class {
       }
     }
   }, "onCancel");
-  onTick = __name((e) => {
+  onTick = __name((timerEvent) => {
     if (!this._previewerDisposed) {
       if (this._counter > 0) {
         this._counter--;

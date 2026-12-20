@@ -10,15 +10,15 @@ var LinkElementHandler = class {
   dispose() {
     this._landingView = null;
   }
-  initialize(landingView, windowModel, r, genericWidget) {
+  initialize(landingView, windowModel, parts, genericWidget) {
     this._landingView = landingView;
-    this._url = r[2] ?? "";
+    this._url = parts[2] ?? "";
     windowModel.procedure = this.onLink;
-    windowModel.findChildByName("link_txt").caption = "${" + (r[1] ?? "") + "}";
+    windowModel.findChildByName("link_txt").caption = "${" + (parts[1] ?? "") + "}";
   }
   refresh() {}
-  onLink = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK && this._landingView != null) {
+  onLink = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK && this._landingView != null) {
       this._landingView.windowManager?.alert(
         "${catalog.alert.external.link.title}",
         "${catalog.alert.external.link.desc}",

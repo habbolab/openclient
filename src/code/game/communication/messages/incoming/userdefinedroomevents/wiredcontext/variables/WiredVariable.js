@@ -38,9 +38,9 @@ var WiredVariable = class {
       this._textConnector = new HabboMap();
       let count = wrapper.readInteger();
       for (let i = 0; i < count; i++) {
-        let a = wrapper.readInteger();
-        let s = wrapper.readString();
-        this._textConnector.add(a, s);
+        let key = wrapper.readInteger();
+        let value = wrapper.readString();
+        this._textConnector.add(key, value);
       }
       if (wrapper.readBoolean()) {
         this._textConnectorFallback = wrapper.readString();

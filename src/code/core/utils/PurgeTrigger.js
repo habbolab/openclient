@@ -15,8 +15,8 @@ var PurgeTrigger = class {
   static get hardPurgeTriggerMegaBytes() {
     return this._hardPurgeTriggerMegaBytes;
   }
-  static set hardPurgeTriggerMegaBytes(e) {
-    this._hardPurgeTriggerMegaBytes = Math.max(e, this._softPurgeTriggerMegaBytes);
+  static set hardPurgeTriggerMegaBytes(hardPurgeTriggerMegaBytes) {
+    this._hardPurgeTriggerMegaBytes = Math.max(hardPurgeTriggerMegaBytes, this._softPurgeTriggerMegaBytes);
   }
   static get frequencyMilliSeconds() {
     return this._checkIntervalMs;
@@ -45,17 +45,17 @@ var PurgeTrigger = class {
     this._running = false;
   }
   static trigger() {
-    let e = System;
+    let system = System;
     if (
       (this.isMemoryDataAvailable
-        ? ((e.totalMemory ?? 0) - (e.freeMemory ?? 0)) / 1024 / 1024
+        ? ((system.totalMemory ?? 0) - (system.freeMemory ?? 0)) / 1024 / 1024
         : this.softPurgeTriggerMegaBytes + 1) <= this.softPurgeTriggerMegaBytes
     )
       return;
     let timer = getTimer();
     Core.purge();
     if (
-      (this.isMemoryDataAvailable ? ((e.totalMemory ?? 0) - (e.freeMemory ?? 0)) / 1024 / 1024 : 0) >
+      (this.isMemoryDataAvailable ? ((system.totalMemory ?? 0) - (system.freeMemory ?? 0)) / 1024 / 1024 : 0) >
       this._hardPurgeTriggerMegaBytes
     ) {
       this.forceGarbageCollection();

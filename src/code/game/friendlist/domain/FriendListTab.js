@@ -10,8 +10,8 @@ var FriendListTab = class {
   _newMessageArrived = false;
   _selected = false;
   _view = null;
-  constructor(friendList, t, tabView, name, footerName, headerPicName) {
-    this._id = t;
+  constructor(friendList, id, tabView, name, footerName, headerPicName) {
+    this._id = id;
     this._name = name;
     this._tabView = tabView;
     this._footerName = footerName;

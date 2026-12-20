@@ -16,52 +16,56 @@ var CalendarBackgroundRenderer = class {
   initializeImageChain(images) {
     this._images = images;
   }
-  getSlice(e, t) {
+  getSlice(offset, width) {
     if (this._disposed || this._images == null || this._images.length === 0) return new BitmapData(1, 1);
-    let bitmapData = new BitmapData(t, this._images[0].height, false, 0);
-    let a = 0;
-    for (; a < t;) {
-      let s = e + a;
-      let imageIndexForOffset = this.getImageIndexForOffset(s);
+    let bitmapData = new BitmapData(width, this._images[0].height, false, 0);
+    let destX = 0;
+    for (; destX < width;) {
+      let sourceX = offset + destX;
+      let imageIndexForOffset = this.getImageIndexForOffset(sourceX);
       if (imageIndexForOffset < 0) {
-        a += -e;
-        if (e >= 0) return new BitmapData(1, 1);
+        destX += -offset;
+        if (offset >= 0) return new BitmapData(1, 1);
         continue;
       }
-      let d = this._images[imageIndexForOffset];
-      let relativeXForOffset = this.getRelativeXForOffset(s);
-      if (d.width > relativeXForOffset + t - a) {
-        bitmapData.copyPixels(d, new FlashRectangle(relativeXForOffset, 0, t - a, d.height), new FlashPoint(a, 0));
-        a = t;
+      let image = this._images[imageIndexForOffset];
+      let relativeXForOffset = this.getRelativeXForOffset(sourceX);
+      if (image.width > relativeXForOffset + width - destX) {
+        bitmapData.copyPixels(
+          image,
+          new FlashRectangle(relativeXForOffset, 0, width - destX, image.height),
+          new FlashPoint(destX, 0),
+        );
+        destX = width;
       } else {
         bitmapData.copyPixels(
-          d,
-          new FlashRectangle(relativeXForOffset, 0, d.width - relativeXForOffset, d.height),
-          new FlashPoint(a, 0),
+          image,
+          new FlashRectangle(relativeXForOffset, 0, image.width - relativeXForOffset, image.height),
+          new FlashPoint(destX, 0),
         );
-        a += d.width - relativeXForOffset;
+        destX += image.width - relativeXForOffset;
       }
     }
     return bitmapData;
   }
-  getImageIndexForOffset(e) {
-    let t = 0;
+  getImageIndexForOffset(offset) {
+    let x = 0;
     for (let i = 0; i < (this._images?.length ?? 0); i++) {
-      let a = this._images?.[i];
-      if (a != null) {
-        if (t <= e && e < t + a.width) return i;
-        t += a.width;
+      let image = this._images?.[i];
+      if (image != null) {
+        if (x <= offset && offset < x + image.width) return i;
+        x += image.width;
       }
     }
     return -1;
   }
-  getRelativeXForOffset(e) {
-    let t = 0;
+  getRelativeXForOffset(offset) {
+    let x = 0;
     for (let i = 0; i < (this._images?.length ?? 0); i++) {
-      let a = this._images?.[i];
-      if (a != null) {
-        if (t <= e && e < t + a.width) return e - t;
-        t += a.width;
+      let image = this._images?.[i];
+      if (image != null) {
+        if (x <= offset && offset < x + image.width) return offset - x;
+        x += image.width;
       }
     }
     return -1;

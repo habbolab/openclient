@@ -1,9 +1,9 @@
-function removeDestroyCallback(i, e) {
-  let t = destroyCallbackRegistry.get(i);
-  t?.callbacks.delete(e);
-  if (t?.callbacks.size === 0) {
-    i.off("destroy", t.onDestroy);
-    destroyCallbackRegistry.delete(i);
+function removeDestroyCallback(target, callback) {
+  let entry = destroyCallbackRegistry.get(target);
+  entry?.callbacks.delete(callback);
+  if (entry?.callbacks.size === 0) {
+    target.off("destroy", entry.onDestroy);
+    destroyCallbackRegistry.delete(target);
   }
 }
 __name(removeDestroyCallback, "removeDestroyCallback");

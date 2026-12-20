@@ -3,10 +3,10 @@ var VariablePlaceholderModeSection = class extends AbstractSectionPreset {
     __name(this, "VariablePlaceholderModeSection");
   }
   _options;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e) {
+  setupPreset(title) {
     this._options = this._presetManager.createRadioGroup([
       new RadioButtonParam(0, this.l("texts.variable_display_type.1")),
       new RadioButtonParam(
@@ -16,16 +16,16 @@ var VariablePlaceholderModeSection = class extends AbstractSectionPreset {
         this._presetManager.createText(this.l("texts.variable_display_type.2.info")).halfBlend().noDisable(),
       ),
     ]);
-    this.initializeSection(e, this._options);
+    this.initializeSection(title, this._options);
   }
   get isTextMode() {
     return this._options.selected === 1;
   }
-  set isTextMode(e) {
-    this._options.selected = e ? 1 : 0;
+  set isTextMode(isTextMode) {
+    this._options.selected = isTextMode ? 1 : 0;
   }
-  get(e) {
-    return this._options.get(e);
+  get(id) {
+    return this._options.get(id);
   }
   dispose() {
     if (!this.disposed) {

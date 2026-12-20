@@ -57,20 +57,20 @@ var RoomPlaneParser = class RoomPlaneParser {
   get wallHeight() {
     return this._fixedWallHeight !== -1 ? this._fixedWallHeight + 3.6 : this._wallHeightValue;
   }
-  set wallHeight(e) {
-    this._wallHeightValue = e < 0 ? 0 : e;
+  set wallHeight(value) {
+    this._wallHeightValue = value < 0 ? 0 : value;
   }
   get wallThicknessMultiplier() {
     return this._wallThicknessMultiplier;
   }
-  set wallThicknessMultiplier(e) {
-    this._wallThicknessMultiplier = e < 0 ? 0 : e;
+  set wallThicknessMultiplier(value) {
+    this._wallThicknessMultiplier = value < 0 ? 0 : value;
   }
   get floorThicknessMultiplier() {
     return this._floorThicknessMultiplier;
   }
-  set floorThicknessMultiplier(e) {
-    this._floorThicknessMultiplier = e < 0 ? 0 : e;
+  set floorThicknessMultiplier(value) {
+    this._floorThicknessMultiplier = value < 0 ? 0 : value;
   }
   dispose() {
     this._planes = [];
@@ -97,80 +97,80 @@ var RoomPlaneParser = class RoomPlaneParser {
     this._floorHoleMatrix = [];
     this._expandedFloorTiles = null;
   }
-  initializeTileMap(e, t) {
-    let r = Math.max(0, Math.trunc(e));
-    let a = Math.max(0, Math.trunc(t));
+  initializeTileMap(width, height) {
+    let mapWidth = Math.max(0, Math.trunc(width));
+    let mapHeight = Math.max(0, Math.trunc(height));
     this._tileMatrix = [];
     this._tileMatrixOriginal = [];
     this._floorHoleMatrix = [];
-    for (let i = 0; i < a; i++) {
-      let o = [];
-      let d = [];
-      let c = [];
-      for (let j = 0; j < r; j++) {
-        o[j] = RoomPlaneParser.TILE_BLOCKED;
-        d[j] = RoomPlaneParser.TILE_BLOCKED;
-        c[j] = false;
+    for (let i = 0; i < mapHeight; i++) {
+      let row = [];
+      let originalRow = [];
+      let holeRow = [];
+      for (let j = 0; j < mapWidth; j++) {
+        row[j] = RoomPlaneParser.TILE_BLOCKED;
+        originalRow[j] = RoomPlaneParser.TILE_BLOCKED;
+        holeRow[j] = false;
       }
-      this._tileMatrix.push(o);
-      this._tileMatrixOriginal.push(d);
-      this._floorHoleMatrix.push(c);
+      this._tileMatrix.push(row);
+      this._tileMatrixOriginal.push(originalRow);
+      this._floorHoleMatrix.push(holeRow);
     }
-    this._width = r;
-    this._height = a;
+    this._width = mapWidth;
+    this._height = mapHeight;
     this._minX = this._width;
     this._maxX = -1;
     this._minY = this._height;
     this._maxY = -1;
     return true;
   }
-  setTileHeight(e, t, r) {
-    if (e < 0 || e >= this._width || t < 0 || t >= this._height) return false;
-    let a = this._tileMatrix[t];
-    if (a == null) return false;
-    a[e] = r;
-    if (r >= 0) {
-      if (e < this._minX) {
-        this._minX = e;
+  setTileHeight(x, y, height) {
+    if (x < 0 || x >= this._width || y < 0 || y >= this._height) return false;
+    let row = this._tileMatrix[y];
+    if (row == null) return false;
+    row[x] = height;
+    if (height >= 0) {
+      if (x < this._minX) {
+        this._minX = x;
       }
-      if (e > this._maxX) {
-        this._maxX = e;
+      if (x > this._maxX) {
+        this._maxX = x;
       }
-      if (t < this._minY) {
-        this._minY = t;
+      if (y < this._minY) {
+        this._minY = y;
       }
-      if (t > this._maxY) {
-        this._maxY = t;
+      if (y > this._maxY) {
+        this._maxY = y;
       }
     } else {
-      if (e === this._minX || e === this._maxX) {
+      if (x === this._minX || x === this._maxX) {
         let s = false;
         for (let i = this._minY; i < this._maxY; i++)
-          if (this.getTileHeightInternal(e, i) >= 0) {
+          if (this.getTileHeightInternal(x, i) >= 0) {
             s = true;
             break;
           }
         if (!s) {
-          if (e === this._minX) {
+          if (x === this._minX) {
             this._minX++;
           }
-          if (e === this._maxX) {
+          if (x === this._maxX) {
             this._maxX--;
           }
         }
       }
-      if (t === this._minY || t === this._maxY) {
+      if (y === this._minY || y === this._maxY) {
         let s = false;
         for (let i = this._minX; i < this._maxX; i++)
-          if (this.getTileHeight(i, t) >= 0) {
+          if (this.getTileHeight(i, y) >= 0) {
             s = true;
             break;
           }
         if (!s) {
-          if (t === this._minY) {
+          if (y === this._minY) {
             this._minY++;
           }
-          if (t === this._maxY) {
+          if (y === this._maxY) {
             this._maxY--;
           }
         }
@@ -178,10 +178,10 @@ var RoomPlaneParser = class RoomPlaneParser {
     }
     return true;
   }
-  getTileHeight(e, t) {
-    if (e < 0 || e >= this._width || t < 0 || t >= this._height) return RoomPlaneParser.TILE_BLOCKED;
-    let r = this._tileMatrix[t];
-    return Math.abs(r?.[e] ?? RoomPlaneParser.TILE_BLOCKED);
+  getTileHeight(x, y) {
+    if (x < 0 || x >= this._width || y < 0 || y >= this._height) return RoomPlaneParser.TILE_BLOCKED;
+    let row = this._tileMatrix[y];
+    return Math.abs(row?.[x] ?? RoomPlaneParser.TILE_BLOCKED);
   }
   initializeFromTileData(fixedWallHeight = -1) {
     this._fixedWallHeight = fixedWallHeight;
@@ -200,53 +200,53 @@ var RoomPlaneParser = class RoomPlaneParser {
         }
     return this.initialize(entranceTile);
   }
-  initializeHighlightArea(e, t, r, a) {
+  initializeHighlightArea(x, y, width, height) {
     this.clearHighlightArea();
     if (this._expandedFloorTiles != null) {
-      this.extractPlanes(this._expandedFloorTiles, e * 4, t * 4, r * 4, a * 4, true);
+      this.extractPlanes(this._expandedFloorTiles, x * 4, y * 4, width * 4, height * 4, true);
     }
   }
   clearHighlightArea() {
     let length = this._temporaryHighlightPlanes.length;
-    let t = Math.max(0, this._planes.length - length);
-    this._planes = this._planes.slice(0, t);
+    let keptCount = Math.max(0, this._planes.length - length);
+    this._planes = this._planes.slice(0, keptCount);
     this._temporaryHighlightPlanes.length = 0;
     return length;
   }
-  initializeFromXML(e) {
-    if (e == null) return false;
+  initializeFromXML(xml) {
+    if (xml == null) return false;
     this.reset();
     this.resetFloorHoles();
-    let r = e.child("tileMap").toArray()[0];
+    let tileMap = xml.child("tileMap").toArray()[0];
     if (
-      r == null ||
-      typeof r == "string" ||
-      !XMLValidator.checkRequiredAttributes(r, ["width", "height", "wallHeight"])
+      tileMap == null ||
+      typeof tileMap == "string" ||
+      !XMLValidator.checkRequiredAttributes(tileMap, ["width", "height", "wallHeight"])
     )
       return false;
-    let a = Number.parseInt(String(r.attribute("width")), 10);
-    let s = Number.parseInt(String(r.attribute("height")), 10);
-    let o = Number.parseFloat(String(r.attribute("wallHeight")));
-    let d = String(r.attribute("fixedWallsHeight"));
-    let c = d !== "" ? Number.parseInt(d, 10) : -1;
-    this.initializeTileMap(a, s);
-    let f = r.child("tileRow").toArray();
-    for (let i = 0; i < f.length; i++) {
-      let _ = f[i];
+    let width = Number.parseInt(String(tileMap.attribute("width")), 10);
+    let height = Number.parseInt(String(tileMap.attribute("height")), 10);
+    let wallHeight = Number.parseFloat(String(tileMap.attribute("wallHeight")));
+    let fixedWallsAttribute = String(tileMap.attribute("fixedWallsHeight"));
+    let fixedWallHeight = fixedWallsAttribute !== "" ? Number.parseInt(fixedWallsAttribute, 10) : -1;
+    this.initializeTileMap(width, height);
+    let tileRows = tileMap.child("tileRow").toArray();
+    for (let i = 0; i < tileRows.length; i++) {
+      let _ = tileRows[i];
       if (_ == null || typeof _ == "string") continue;
       let u = _.child("tile").toArray();
       for (let j = 0; j < u.length; j++) {
-        let m = u[j];
-        if (m == null || typeof m == "string") continue;
-        let v = Number.parseFloat(String(m.attribute("height")));
-        this.setTileHeight(j, i, v);
+        let tile = u[j];
+        if (tile == null || typeof tile == "string") continue;
+        let tileHeight = Number.parseFloat(String(tile.attribute("height")));
+        this.setTileHeight(j, i, tileHeight);
       }
     }
-    let l = e.child("holeMap").toArray();
-    if (l.length > 0) {
-      let b = l[0];
-      if (b != null && typeof b != "string") {
-        let _ = b.child("hole").toArray();
+    let holeMaps = xml.child("holeMap").toArray();
+    if (holeMaps.length > 0) {
+      let holeMap = holeMaps[0];
+      if (holeMap != null && typeof holeMap != "string") {
+        let _ = holeMap.child("hole").toArray();
         for (let u of _)
           if (!(
             u == null ||
@@ -265,14 +265,14 @@ var RoomPlaneParser = class RoomPlaneParser {
         this.initializeHoleMap();
       }
     }
-    this.wallHeight = o;
-    this.initializeFromTileData(c);
+    this.wallHeight = wallHeight;
+    this.initializeFromTileData(fixedWallHeight);
     return true;
   }
-  isPlaneTemporaryHighlighter(e) {
-    if (e < 0 || e >= this.planeCount) return false;
-    let t = this._planes[e];
-    return t != null && this._temporaryHighlightPlanes.includes(t);
+  isPlaneTemporaryHighlighter(index) {
+    if (index < 0 || index >= this.planeCount) return false;
+    let plane = this._planes[index];
+    return plane != null && this._temporaryHighlightPlanes.includes(plane);
   }
   getXML() {
     let xmlElement = createXmlElement("roomData");
@@ -284,9 +284,9 @@ var RoomPlaneParser = class RoomPlaneParser {
     });
     for (let i = 0; i < this._height; i++) {
       let xmlElement = createXmlElement("tileRow");
-      let o = this._tileMatrixOriginal[i] ?? [];
+      let heights = this._tileMatrixOriginal[i] ?? [];
       for (let j = 0; j < this._width; j++)
-        xmlElement.appendChildElement("tile", { height: o[j] ?? RoomPlaneParser.TILE_BLOCKED });
+        xmlElement.appendChildElement("tile", { height: heights[j] ?? RoomPlaneParser.TILE_BLOCKED });
       xmlElement2.appendChild(xmlElement);
     }
     let xmlElement3 = createXmlElement("holeMap");
@@ -323,98 +323,98 @@ var RoomPlaneParser = class RoomPlaneParser {
     xmlElement.appendChildElement("dimensions", { minX: this.minX, maxX: this.maxX, minY: this.minY, maxY: this.maxY });
     return xmlElement;
   }
-  getPlaneLocation(e) {
-    return this.getPlane(e)?.loc ?? null;
+  getPlaneLocation(index) {
+    return this.getPlane(index)?.loc ?? null;
   }
-  getPlaneNormal(e) {
-    return this.getPlane(e)?.normal ?? null;
+  getPlaneNormal(index) {
+    return this.getPlane(index)?.normal ?? null;
   }
-  getPlaneLeftSide(e) {
-    return this.getPlane(e)?.leftSide ?? null;
+  getPlaneLeftSide(index) {
+    return this.getPlane(index)?.leftSide ?? null;
   }
-  getPlaneRightSide(e) {
-    return this.getPlane(e)?.rightSide ?? null;
+  getPlaneRightSide(index) {
+    return this.getPlane(index)?.rightSide ?? null;
   }
-  getPlaneNormalDirection(e) {
-    return this.getPlane(e)?.normalDirection ?? null;
+  getPlaneNormalDirection(index) {
+    return this.getPlane(index)?.normalDirection ?? null;
   }
-  getPlaneSecondaryNormals(e) {
-    let plane = this.getPlane(e);
+  getPlaneSecondaryNormals(index) {
+    let plane = this.getPlane(index);
     if (plane == null) return null;
-    let r = [];
+    let secondaryNormals = [];
     for (let i = 0; i < plane.secondaryNormalCount; i++) {
       let secondaryNormal = plane.getSecondaryNormal(i);
       if (secondaryNormal != null) {
-        r.push(secondaryNormal);
+        secondaryNormals.push(secondaryNormal);
       }
     }
-    return r;
+    return secondaryNormals;
   }
-  getPlaneType(e) {
-    return this.getPlane(e)?.type ?? RoomPlaneData.PLANE_UNDEFINED;
+  getPlaneType(index) {
+    return this.getPlane(index)?.type ?? RoomPlaneData.PLANE_UNDEFINED;
   }
-  getPlaneMaskCount(e) {
-    return this.getPlane(e)?.maskCount ?? 0;
+  getPlaneMaskCount(index) {
+    return this.getPlane(index)?.maskCount ?? 0;
   }
-  getPlaneMaskLeftSideLoc(e, t) {
-    return this.getPlane(e)?.getMaskLeftSideLoc(t) ?? -1;
+  getPlaneMaskLeftSideLoc(planeIndex, maskIndex) {
+    return this.getPlane(planeIndex)?.getMaskLeftSideLoc(maskIndex) ?? -1;
   }
-  getPlaneMaskRightSideLoc(e, t) {
-    return this.getPlane(e)?.getMaskRightSideLoc(t) ?? -1;
+  getPlaneMaskRightSideLoc(planeIndex, maskIndex) {
+    return this.getPlane(planeIndex)?.getMaskRightSideLoc(maskIndex) ?? -1;
   }
-  getPlaneMaskLeftSideLength(e, t) {
-    return this.getPlane(e)?.getMaskLeftSideLength(t) ?? -1;
+  getPlaneMaskLeftSideLength(planeIndex, maskIndex) {
+    return this.getPlane(planeIndex)?.getMaskLeftSideLength(maskIndex) ?? -1;
   }
-  getPlaneMaskRightSideLength(e, t) {
-    return this.getPlane(e)?.getMaskRightSideLength(t) ?? -1;
+  getPlaneMaskRightSideLength(planeIndex, maskIndex) {
+    return this.getPlane(planeIndex)?.getMaskRightSideLength(maskIndex) ?? -1;
   }
-  addFloorHole(e, t, r, a, s, o = false) {
-    this.removeFloorHole(e);
-    let roomFloorHole = new RoomFloorHole(t, r, a, s);
-    if (o) {
-      this._floorHolesInverted.add(e, roomFloorHole);
+  addFloorHole(id, x, y, width, height, inverted = false) {
+    this.removeFloorHole(id);
+    let roomFloorHole = new RoomFloorHole(x, y, width, height);
+    if (inverted) {
+      this._floorHolesInverted.add(id, roomFloorHole);
     } else {
-      this._floorHoles.add(e, roomFloorHole);
+      this._floorHoles.add(id, roomFloorHole);
     }
   }
-  removeFloorHole(e) {
-    this._floorHoles.remove(e);
-    this._floorHolesInverted.remove(e);
+  removeFloorHole(id) {
+    this._floorHoles.remove(id);
+    this._floorHolesInverted.remove(id);
   }
   resetFloorHoles() {
     this._floorHoles.reset();
     this._floorHolesInverted.reset();
   }
-  getTileHeightOriginal(e, t) {
-    return e < 0 || e >= this._width || t < 0 || t >= this._height
+  getTileHeightOriginal(x, y) {
+    return x < 0 || x >= this._width || y < 0 || y >= this._height
       ? RoomPlaneParser.TILE_BLOCKED
-      : this._floorHoleMatrix[t]?.[e]
+      : this._floorHoleMatrix[y]?.[x]
         ? RoomPlaneParser.TILE_HOLE
-        : (this._tileMatrixOriginal[t]?.[e] ?? RoomPlaneParser.TILE_BLOCKED);
+        : (this._tileMatrixOriginal[y]?.[x] ?? RoomPlaneParser.TILE_BLOCKED);
   }
-  getTileHeightInternal(e, t) {
-    return e < 0 || e >= this._width || t < 0 || t >= this._height
+  getTileHeightInternal(x, y) {
+    return x < 0 || x >= this._width || y < 0 || y >= this._height
       ? RoomPlaneParser.TILE_BLOCKED
-      : (this._tileMatrix[t]?.[e] ?? RoomPlaneParser.TILE_BLOCKED);
+      : (this._tileMatrix[y]?.[x] ?? RoomPlaneParser.TILE_BLOCKED);
   }
-  initialize(e) {
-    let t = 0;
-    if (e != null) {
-      t = this.getTileHeight(e.x, e.y);
-      this.setTileHeight(e.x, e.y, RoomPlaneParser.TILE_BLOCKED);
+  initialize(entranceTile) {
+    let entranceHeight = 0;
+    if (entranceTile != null) {
+      entranceHeight = this.getTileHeight(entranceTile.x, entranceTile.y);
+      this.setTileHeight(entranceTile.x, entranceTile.y, RoomPlaneParser.TILE_BLOCKED);
     }
     this._floorHeight = RoomPlaneParser.getMaxTileHeight(this._tileMatrix);
     this.createWallPlanes();
-    let r = this._tileMatrix.map((a) => a.slice());
-    RoomPlaneParser.padHeightMap(r);
-    RoomPlaneParser.addTileTypes(r);
-    RoomPlaneParser.unpadHeightMap(r);
-    this._expandedFloorTiles = RoomPlaneParser.expandFloorTiles(r);
+    let heightMap = this._tileMatrix.map((a) => a.slice());
+    RoomPlaneParser.padHeightMap(heightMap);
+    RoomPlaneParser.addTileTypes(heightMap);
+    RoomPlaneParser.unpadHeightMap(heightMap);
+    this._expandedFloorTiles = RoomPlaneParser.expandFloorTiles(heightMap);
     this.extractPlanes(this._expandedFloorTiles);
-    if (e != null) {
-      this.setTileHeight(e.x, e.y, t);
+    if (entranceTile != null) {
+      this.setTileHeight(entranceTile.x, entranceTile.y, entranceHeight);
       this.addFloor(
-        new Vector3d(e.x + 0.5, e.y + 0.5, t),
+        new Vector3d(entranceTile.x + 0.5, entranceTile.y + 0.5, entranceHeight),
         new Vector3d(-1, 0, 0),
         new Vector3d(0, -1, 0),
         false,
@@ -425,96 +425,101 @@ var RoomPlaneParser = class RoomPlaneParser {
     }
     return true;
   }
-  static getMaxTileHeight(e) {
-    let t = 0;
-    for (let r of e)
-      for (let a of r)
-        if (a > t) {
-          t = a;
+  static getMaxTileHeight(heightMap) {
+    let maxHeight = 0;
+    for (let row of heightMap)
+      for (let height of row)
+        if (height > maxHeight) {
+          maxHeight = height;
         }
-    return t;
+    return maxHeight;
   }
-  static findEntranceTile(e) {
-    if (e == null || e.length === 0) return null;
-    let t = [];
-    for (let i = 0; i < e.length; i++) {
-      let a = e[i];
+  static findEntranceTile(heightMap) {
+    if (heightMap == null || heightMap.length === 0) return null;
+    let firstTileColumns = [];
+    for (let i = 0; i < heightMap.length; i++) {
+      let a = heightMap[i];
       if (a == null || a.length === 0) return null;
       for (let j = 0; j < a.length; j++)
         if ((a[j] ?? RoomPlaneParser.TILE_BLOCKED) >= 0) {
-          t.push(j);
+          firstTileColumns.push(j);
           break;
         }
-      if (t.length < i + 1) {
-        t.push(a.length + 1);
+      if (firstTileColumns.length < i + 1) {
+        firstTileColumns.push(a.length + 1);
       }
     }
-    for (let i = 1; i < t.length - 1; i++) {
-      let a = Math.trunc(t[i] ?? 0);
-      let s = Math.trunc(t[i - 1] ?? 0);
-      let o = Math.trunc(t[i + 1] ?? 0);
+    for (let i = 1; i < firstTileColumns.length - 1; i++) {
+      let a = Math.trunc(firstTileColumns[i] ?? 0);
+      let s = Math.trunc(firstTileColumns[i - 1] ?? 0);
+      let o = Math.trunc(firstTileColumns[i + 1] ?? 0);
       if (a <= s - 1 && a <= o - 1) return new FlashPoint(a, i);
     }
     return null;
   }
-  generateWallData(e, t) {
+  generateWallData(start, includeHoles) {
     let roomWallData = new RoomWallData();
-    let a = [
+    let extractors = [
       this.extractTopWall.bind(this),
       this.extractRightWall.bind(this),
       this.extractBottomWall.bind(this),
       this.extractLeftWall.bind(this),
     ];
-    let s = 0;
-    let o = new FlashPoint(e.x, e.y);
-    let d = 0;
-    for (; d++ < 1e3;) {
-      let c = false;
-      let f = false;
-      let l = s;
-      if (o.x < this.minX || o.x > this.maxX || o.y < this.minY || o.y > this.maxY) {
-        c = true;
+    let direction = 0;
+    let position = new FlashPoint(start.x, start.y);
+    let steps = 0;
+    for (; steps++ < 1e3;) {
+      let border = false;
+      let leftTurn = false;
+      let wallDirection = direction;
+      if (position.x < this.minX || position.x > this.maxX || position.y < this.minY || position.y > this.maxY) {
+        border = true;
       }
-      let b = a[s]?.(o, t) ?? null;
-      if (b == null) return null;
-      let _ = Math.abs(b.x - o.x) + Math.abs(b.y - o.y);
-      if (o.x === b.x || o.y === b.y) {
-        s = (s - 1 + a.length) % a.length;
-        _ += 1;
-        f = true;
+      let nextPosition = extractors[direction]?.(position, includeHoles) ?? null;
+      if (nextPosition == null) return null;
+      let wallLength = Math.abs(nextPosition.x - position.x) + Math.abs(nextPosition.y - position.y);
+      if (position.x === nextPosition.x || position.y === nextPosition.y) {
+        direction = (direction - 1 + extractors.length) % extractors.length;
+        wallLength += 1;
+        leftTurn = true;
       } else {
-        s = (s + 1) % a.length;
-        _ -= 1;
+        direction = (direction + 1) % extractors.length;
+        wallLength -= 1;
       }
-      roomWallData.addWall(o, l, _, c, f);
-      if (b.x === e.x && b.y === e.y && (b.x !== o.x || b.y !== o.y)) break;
-      o = b;
+      roomWallData.addWall(position, wallDirection, wallLength, border, leftTurn);
+      if (
+        nextPosition.x === start.x &&
+        nextPosition.y === start.y &&
+        (nextPosition.x !== position.x || nextPosition.y !== position.y)
+      )
+        break;
+      position = nextPosition;
     }
     return roomWallData.count === 0 ? null : roomWallData;
   }
   hidePeninsulaWallChains(roomWallData) {
-    let t = 0;
-    for (; t < roomWallData.count;) {
-      let r = t;
-      let a = t;
-      let s = 0;
-      let o = false;
-      for (; t < roomWallData.count && !roomWallData.getBorder(t);) {
-        if (roomWallData.getLeftTurn(t)) {
-          s++;
+    let index = 0;
+    for (; index < roomWallData.count;) {
+      let chainStart = index;
+      let chainEnd = index;
+      let turnDepth = 0;
+      let isPeninsula = false;
+      for (; index < roomWallData.count && !roomWallData.getBorder(index);) {
+        if (roomWallData.getLeftTurn(index)) {
+          turnDepth++;
         } else {
-          if (s > 0) {
-            s--;
+          if (turnDepth > 0) {
+            turnDepth--;
           }
         }
-        if (s > 1) {
-          o = true;
+        if (turnDepth > 1) {
+          isPeninsula = true;
         }
-        a = t;
-        t++;
+        chainEnd = index;
+        index++;
       }
-      if (o) for (let j = r; j <= a; j++) roomWallData.setHideWall(j, true);
-      t++;
+      if (isPeninsula) for (let j = chainStart; j <= chainEnd; j++) roomWallData.setHideWall(j, true);
+      index++;
     }
   }
   updateWallsNextToHoles(roomWallData) {
@@ -523,417 +528,481 @@ var RoomPlaneParser = class RoomPlaneParser {
       let corner = roomWallData.getCorner(i);
       let direction = roomWallData.getDirection(i);
       let length = roomWallData.getLength(i);
-      let o = RoomWallData.WALL_DIRECTION_VECTORS[direction];
-      let d = RoomWallData.WALL_NORMAL_VECTORS[direction];
-      let c = 0;
+      let directionVector = RoomWallData.WALL_DIRECTION_VECTORS[direction];
+      let normalVector = RoomWallData.WALL_NORMAL_VECTORS[direction];
+      let holeCount = 0;
       for (let j = 0; j < length; j++)
         if (
-          this.getTileHeightInternal(corner.x + j * o.x - d.x, corner.y + j * o.y - d.y) === RoomPlaneParser.TILE_HOLE
+          this.getTileHeightInternal(
+            corner.x + j * directionVector.x - normalVector.x,
+            corner.y + j * directionVector.y - normalVector.y,
+          ) === RoomPlaneParser.TILE_HOLE
         ) {
-          if (j > 0 && c === 0) {
+          if (j > 0 && holeCount === 0) {
             roomWallData.setLength(i, j);
             break;
           }
-          c++;
-        } else if (c > 0) {
-          roomWallData.moveCorner(i, c);
+          holeCount++;
+        } else if (holeCount > 0) {
+          roomWallData.moveCorner(i, holeCount);
           break;
         }
-      if (c === length) {
+      if (holeCount === length) {
         roomWallData.setHideWall(i, true);
       }
     }
   }
-  resolveOriginalWallIndex(e, t, roomWallData) {
-    let a = Math.min(e.y, t.y);
-    let s = Math.max(e.y, t.y);
-    let o = Math.min(e.x, t.x);
-    let d = Math.max(e.x, t.x);
+  resolveOriginalWallIndex(start, end, roomWallData) {
+    let minY = Math.min(start.y, end.y);
+    let maxY = Math.max(start.y, end.y);
+    let minX = Math.min(start.x, end.x);
+    let maxX = Math.max(start.x, end.x);
     for (let i = 0; i < roomWallData.count; i++) {
       let corner = roomWallData.getCorner(i);
       let endPoint = roomWallData.getEndPoint(i);
-      if (e.x === t.x) {
-        if (corner.x === e.x && endPoint.x === e.x) {
+      if (start.x === end.x) {
+        if (corner.x === start.x && endPoint.x === start.x) {
           let b = Math.min(corner.y, endPoint.y);
           let _ = Math.max(corner.y, endPoint.y);
-          if (b <= a && s <= _) return i;
+          if (b <= minY && maxY <= _) return i;
         }
-      } else if (e.y === t.y && corner.y === e.y && endPoint.y === e.y) {
+      } else if (start.y === end.y && corner.y === start.y && endPoint.y === start.y) {
         let b = Math.min(corner.x, endPoint.x);
         let _ = Math.max(corner.x, endPoint.x);
-        if (b <= o && d <= _) return i;
+        if (b <= minX && maxX <= _) return i;
       }
     }
     return -1;
   }
-  hideOriginallyHiddenWalls(e, t) {
-    for (let i = 0; i < e.count; i++) {
-      if (e.getHideWall(i)) continue;
-      let corner = e.getCorner(i);
+  hideOriginallyHiddenWalls(wallData, originalWallData) {
+    for (let i = 0; i < wallData.count; i++) {
+      if (wallData.getHideWall(i)) continue;
+      let corner = wallData.getCorner(i);
       let flashPoint = new FlashPoint(corner.x, corner.y);
-      let o = RoomWallData.WALL_DIRECTION_VECTORS[e.getDirection(i)];
-      let length = e.getLength(i);
-      flashPoint.x += o.x * length;
-      flashPoint.y += o.y * length;
-      let c = this.resolveOriginalWallIndex(corner, flashPoint, t);
-      if (c >= 0) {
-        if (t.getHideWall(c)) {
-          e.setHideWall(i, true);
+      let directionVector = RoomWallData.WALL_DIRECTION_VECTORS[wallData.getDirection(i)];
+      let length = wallData.getLength(i);
+      flashPoint.x += directionVector.x * length;
+      flashPoint.y += directionVector.y * length;
+      let originalIndex = this.resolveOriginalWallIndex(corner, flashPoint, originalWallData);
+      if (originalIndex >= 0) {
+        if (originalWallData.getHideWall(originalIndex)) {
+          wallData.setHideWall(i, true);
         }
       } else {
-        e.setHideWall(i, true);
+        wallData.setHideWall(i, true);
       }
     }
   }
-  checkWallHiding(e, t) {
-    this.hidePeninsulaWallChains(t);
-    this.updateWallsNextToHoles(e);
-    this.hideOriginallyHiddenWalls(e, t);
+  checkWallHiding(wallData, originalWallData) {
+    this.hidePeninsulaWallChains(originalWallData);
+    this.updateWallsNextToHoles(wallData);
+    this.hideOriginallyHiddenWalls(wallData, originalWallData);
   }
-  addWalls(e, t) {
-    let count = e.count;
-    let count2 = t.count;
+  addWalls(wallData, originalWallData) {
+    let count = wallData.count;
+    let count2 = originalWallData.count;
     for (let i = 0; i < count; i++) {
-      if (e.getHideWall(i)) continue;
-      let corner = e.getCorner(i);
-      let direction = e.getDirection(i);
-      let length = e.getLength(i);
-      let f = RoomWallData.WALL_DIRECTION_VECTORS[direction];
-      let l = RoomWallData.WALL_NORMAL_VECTORS[direction];
-      let b = -1;
+      if (wallData.getHideWall(i)) continue;
+      let corner = wallData.getCorner(i);
+      let direction = wallData.getDirection(i);
+      let length = wallData.getLength(i);
+      let directionVector = RoomWallData.WALL_DIRECTION_VECTORS[direction];
+      let normalVector = RoomWallData.WALL_NORMAL_VECTORS[direction];
+      let lowestHeight = -1;
       for (let j = 0; j < length; j++) {
-        let tileHeightInternal = this.getTileHeightInternal(corner.x + j * f.x + l.x, corner.y + j * f.y + l.y);
-        if (tileHeightInternal >= 0 && (tileHeightInternal < b || b < 0)) {
-          b = tileHeightInternal;
+        let tileHeightInternal = this.getTileHeightInternal(
+          corner.x + j * directionVector.x + normalVector.x,
+          corner.y + j * directionVector.y + normalVector.y,
+        );
+        if (tileHeightInternal >= 0 && (tileHeightInternal < lowestHeight || lowestHeight < 0)) {
+          lowestHeight = tileHeightInternal;
         }
       }
-      let _ = new Vector3d(corner.x, corner.y, b);
-      _ = Vector3d.sum(_, Vector3d.product(l, 0.5));
-      _ = Vector3d.sum(_, Vector3d.product(f, -0.5));
-      let u = this.wallHeight + Math.min(RoomPlaneParser.MAX_WALL_ADDITIONAL_HEIGHT, this.floorHeight) - b;
-      let p = Vector3d.product(f, -length);
-      let vector3d = new Vector3d(0, 0, u);
-      _ = Vector3d.dif(_, p);
-      let v = this.resolveOriginalWallIndex(corner, e.getEndPoint(i), t);
-      let w = v >= 0 ? t.getDirection((v + 1) % count2) : e.getDirection((i + 1) % count);
-      let I = v >= 0 ? t.getDirection((v - 1 + count2) % count2) : e.getDirection((i - 1 + count) % count);
-      let C = null;
-      if ((w - direction + 4) % 4 === 3) {
-        C = RoomWallData.WALL_NORMAL_VECTORS[w];
+      let wallLocation = new Vector3d(corner.x, corner.y, lowestHeight);
+      wallLocation = Vector3d.sum(wallLocation, Vector3d.product(normalVector, 0.5));
+      wallLocation = Vector3d.sum(wallLocation, Vector3d.product(directionVector, -0.5));
+      let planeHeight =
+        this.wallHeight + Math.min(RoomPlaneParser.MAX_WALL_ADDITIONAL_HEIGHT, this.floorHeight) - lowestHeight;
+      let wallSide = Vector3d.product(directionVector, -length);
+      let vector3d = new Vector3d(0, 0, planeHeight);
+      wallLocation = Vector3d.dif(wallLocation, wallSide);
+      let originalIndex = this.resolveOriginalWallIndex(corner, wallData.getEndPoint(i), originalWallData);
+      let nextDirection =
+        originalIndex >= 0
+          ? originalWallData.getDirection((originalIndex + 1) % count2)
+          : wallData.getDirection((i + 1) % count);
+      let previousDirection =
+        originalIndex >= 0
+          ? originalWallData.getDirection((originalIndex - 1 + count2) % count2)
+          : wallData.getDirection((i - 1 + count) % count);
+      let cornerNormal = null;
+      if ((nextDirection - direction + 4) % 4 === 3) {
+        cornerNormal = RoomWallData.WALL_NORMAL_VECTORS[nextDirection];
       } else {
-        if ((direction - I + 4) % 4 === 3) {
-          C = RoomWallData.WALL_NORMAL_VECTORS[I];
+        if ((direction - previousDirection + 4) % 4 === 3) {
+          cornerNormal = RoomWallData.WALL_NORMAL_VECTORS[previousDirection];
         }
       }
-      let leftTurn = e.getLeftTurn(i);
-      let leftTurn2 = e.getLeftTurn((i - 1 + count) % count);
-      let hideWall = e.getHideWall((i + 1) % count);
-      let manuallyLeftCut = e.getManuallyLeftCut(i);
-      let manuallyRightCut = e.getManuallyRightCut(i);
-      this.addWall(_, p, vector3d, C, !leftTurn2 || manuallyLeftCut, !leftTurn || manuallyRightCut, !hideWall);
+      let leftTurn = wallData.getLeftTurn(i);
+      let leftTurn2 = wallData.getLeftTurn((i - 1 + count) % count);
+      let hideWall = wallData.getHideWall((i + 1) % count);
+      let manuallyLeftCut = wallData.getManuallyLeftCut(i);
+      let manuallyRightCut = wallData.getManuallyRightCut(i);
+      this.addWall(
+        wallLocation,
+        wallSide,
+        vector3d,
+        cornerNormal,
+        !leftTurn2 || manuallyLeftCut,
+        !leftTurn || manuallyRightCut,
+        !hideWall,
+      );
     }
   }
   createWallPlanes() {
     if (this._tileMatrix.length === 0) return false;
-    for (let d of this._tileMatrix) if (d == null || d.length === 0) return false;
-    let e = Math.min(
+    for (let row of this._tileMatrix) if (row == null || row.length === 0) return false;
+    let wallBaseHeight = Math.min(
       RoomPlaneParser.MAX_WALL_ADDITIONAL_HEIGHT,
       this._fixedWallHeight !== -1 ? this._fixedWallHeight : RoomPlaneParser.getMaxTileHeight(this._tileMatrix),
     );
     let minX = this.minX;
-    let r = this.minY;
-    for (r = this.minY; r <= this.maxY; r++)
-      if (this.getTileHeightInternal(minX, r) > RoomPlaneParser.TILE_HOLE) {
-        r--;
+    let startY = this.minY;
+    for (startY = this.minY; startY <= this.maxY; startY++)
+      if (this.getTileHeightInternal(minX, startY) > RoomPlaneParser.TILE_HOLE) {
+        startY--;
         break;
       }
-    if (r > this.maxY) return false;
-    let flashPoint = new FlashPoint(minX, r);
-    let s = this.generateWallData(flashPoint, true);
-    let o = this.generateWallData(flashPoint, false);
-    if (s != null && o != null) {
-      this.checkWallHiding(s, o);
-      this.addWalls(s, o);
+    if (startY > this.maxY) return false;
+    let flashPoint = new FlashPoint(minX, startY);
+    let wallData = this.generateWallData(flashPoint, true);
+    let originalWallData = this.generateWallData(flashPoint, false);
+    if (wallData != null && originalWallData != null) {
+      this.checkWallHiding(wallData, originalWallData);
+      this.addWalls(wallData, originalWallData);
     }
     for (let i = 0; i < this.tileMapHeight; i++)
       for (let j = 0; j < this.tileMapWidth; j++)
         if (this.getTileHeightInternal(j, i) < 0) {
-          this.setTileHeight(j, i, -(e + this.wallHeight));
+          this.setTileHeight(j, i, -(wallBaseHeight + this.wallHeight));
         }
     return true;
   }
-  extractTopWall(e, t) {
-    if (e == null) return null;
-    let r = 1;
-    let a = t ? RoomPlaneParser.TILE_HOLE : RoomPlaneParser.TILE_BLOCKED;
-    for (; r < 1e3;) {
-      if (this.getTileHeightInternal(e.x + r, e.y) > a) return new FlashPoint(e.x + r - 1, e.y);
-      if (this.getTileHeightInternal(e.x + r, e.y + 1) <= a) return new FlashPoint(e.x + r, e.y + 1);
-      r++;
+  extractTopWall(position, includeHoles) {
+    if (position == null) return null;
+    let offset = 1;
+    let threshold = includeHoles ? RoomPlaneParser.TILE_HOLE : RoomPlaneParser.TILE_BLOCKED;
+    for (; offset < 1e3;) {
+      if (this.getTileHeightInternal(position.x + offset, position.y) > threshold)
+        return new FlashPoint(position.x + offset - 1, position.y);
+      if (this.getTileHeightInternal(position.x + offset, position.y + 1) <= threshold)
+        return new FlashPoint(position.x + offset, position.y + 1);
+      offset++;
     }
     return null;
   }
-  extractRightWall(e, t) {
-    if (e == null) return null;
-    let r = 1;
-    let a = t ? RoomPlaneParser.TILE_HOLE : RoomPlaneParser.TILE_BLOCKED;
-    for (; r < 1e3;) {
-      if (this.getTileHeightInternal(e.x, e.y + r) > a) return new FlashPoint(e.x, e.y + r - 1);
-      if (this.getTileHeightInternal(e.x - 1, e.y + r) <= a) return new FlashPoint(e.x - 1, e.y + r);
-      r++;
+  extractRightWall(position, includeHoles) {
+    if (position == null) return null;
+    let offset = 1;
+    let threshold = includeHoles ? RoomPlaneParser.TILE_HOLE : RoomPlaneParser.TILE_BLOCKED;
+    for (; offset < 1e3;) {
+      if (this.getTileHeightInternal(position.x, position.y + offset) > threshold)
+        return new FlashPoint(position.x, position.y + offset - 1);
+      if (this.getTileHeightInternal(position.x - 1, position.y + offset) <= threshold)
+        return new FlashPoint(position.x - 1, position.y + offset);
+      offset++;
     }
     return null;
   }
-  extractBottomWall(e, t) {
-    if (e == null) return null;
-    let r = 1;
-    let a = t ? RoomPlaneParser.TILE_HOLE : RoomPlaneParser.TILE_BLOCKED;
-    for (; r < 1e3;) {
-      if (this.getTileHeightInternal(e.x - r, e.y) > a) return new FlashPoint(e.x - (r - 1), e.y);
-      if (this.getTileHeightInternal(e.x - r, e.y - 1) <= a) return new FlashPoint(e.x - r, e.y - 1);
-      r++;
+  extractBottomWall(position, includeHoles) {
+    if (position == null) return null;
+    let offset = 1;
+    let threshold = includeHoles ? RoomPlaneParser.TILE_HOLE : RoomPlaneParser.TILE_BLOCKED;
+    for (; offset < 1e3;) {
+      if (this.getTileHeightInternal(position.x - offset, position.y) > threshold)
+        return new FlashPoint(position.x - (offset - 1), position.y);
+      if (this.getTileHeightInternal(position.x - offset, position.y - 1) <= threshold)
+        return new FlashPoint(position.x - offset, position.y - 1);
+      offset++;
     }
     return null;
   }
-  extractLeftWall(e, t) {
-    if (e == null) return null;
-    let r = 1;
-    let a = t ? RoomPlaneParser.TILE_HOLE : RoomPlaneParser.TILE_BLOCKED;
-    for (; r < 1e3;) {
-      if (this.getTileHeightInternal(e.x, e.y - r) > a) return new FlashPoint(e.x, e.y - (r - 1));
-      if (this.getTileHeightInternal(e.x + 1, e.y - r) <= a) return new FlashPoint(e.x + 1, e.y - r);
-      r++;
+  extractLeftWall(position, includeHoles) {
+    if (position == null) return null;
+    let offset = 1;
+    let threshold = includeHoles ? RoomPlaneParser.TILE_HOLE : RoomPlaneParser.TILE_BLOCKED;
+    for (; offset < 1e3;) {
+      if (this.getTileHeightInternal(position.x, position.y - offset) > threshold)
+        return new FlashPoint(position.x, position.y - (offset - 1));
+      if (this.getTileHeightInternal(position.x + 1, position.y - offset) <= threshold)
+        return new FlashPoint(position.x + 1, position.y - offset);
+      offset++;
     }
     return null;
   }
-  addWall(e, t, r, a, s, o, d) {
-    this.addPlane(RoomPlaneData.PLANE_WALL, e, t, r, [a]);
-    this.addPlane(RoomPlaneData.PLANE_LANDSCAPE, e, t, r, [a]);
-    let c = RoomPlaneParser.WALL_THICKNESS * this._wallThicknessMultiplier;
-    let f = RoomPlaneParser.FLOOR_THICKNESS * this._floorThicknessMultiplier;
-    let l = Vector3d.crossProduct(t, r);
-    if (l == null || l.length === 0) return;
-    let b = Vector3d.product(l, (1 / l.length) * -c);
-    this.addPlane(RoomPlaneData.PLANE_WALL, Vector3d.sum(e, r), t, b, [l, a]);
-    if (s) {
+  addWall(loc, leftSide, rightSide, secondaryNormal, leftEdge, rightEdge, endCap) {
+    this.addPlane(RoomPlaneData.PLANE_WALL, loc, leftSide, rightSide, [secondaryNormal]);
+    this.addPlane(RoomPlaneData.PLANE_LANDSCAPE, loc, leftSide, rightSide, [secondaryNormal]);
+    let wallThickness = RoomPlaneParser.WALL_THICKNESS * this._wallThicknessMultiplier;
+    let floorThickness = RoomPlaneParser.FLOOR_THICKNESS * this._floorThicknessMultiplier;
+    let normal = Vector3d.crossProduct(leftSide, rightSide);
+    if (normal == null || normal.length === 0) return;
+    let thicknessVector = Vector3d.product(normal, (1 / normal.length) * -wallThickness);
+    this.addPlane(RoomPlaneData.PLANE_WALL, Vector3d.sum(loc, rightSide), leftSide, thicknessVector, [
+      normal,
+      secondaryNormal,
+    ]);
+    if (leftEdge) {
       this.addPlane(
         RoomPlaneData.PLANE_WALL,
-        Vector3d.sum(Vector3d.sum(e, t), r),
-        Vector3d.product(r, -(r.length + f) / r.length),
-        b,
-        [l, a],
+        Vector3d.sum(Vector3d.sum(loc, leftSide), rightSide),
+        Vector3d.product(rightSide, -(rightSide.length + floorThickness) / rightSide.length),
+        thicknessVector,
+        [normal, secondaryNormal],
       );
     }
     if (
-      o &&
+      rightEdge &&
       (this.addPlane(
         RoomPlaneData.PLANE_WALL,
-        Vector3d.sum(e, Vector3d.product(r, -f / r.length)),
-        Vector3d.product(r, (r.length + f) / r.length),
-        b,
-        [l, a],
+        Vector3d.sum(loc, Vector3d.product(rightSide, -floorThickness / rightSide.length)),
+        Vector3d.product(rightSide, (rightSide.length + floorThickness) / rightSide.length),
+        thicknessVector,
+        [normal, secondaryNormal],
       ),
-      d)
+      endCap)
     ) {
-      let _ = Vector3d.product(t, c / t.length);
-      this.addPlane(RoomPlaneData.PLANE_WALL, Vector3d.sum(Vector3d.sum(e, r), Vector3d.product(_, -1)), _, b, [
-        l,
-        t,
-        a,
-      ]);
+      let capVector = Vector3d.product(leftSide, wallThickness / leftSide.length);
+      this.addPlane(
+        RoomPlaneData.PLANE_WALL,
+        Vector3d.sum(Vector3d.sum(loc, rightSide), Vector3d.product(capVector, -1)),
+        capVector,
+        thicknessVector,
+        [normal, leftSide, secondaryNormal],
+      );
     }
   }
-  addFloor(e, t, r, a, s, o, d, c = false) {
-    if (this.addPlane(RoomPlaneData.PLANE_FLOOR, e, t, r, null, c) == null) return;
-    let l = RoomPlaneParser.FLOOR_THICKNESS * this._floorThicknessMultiplier;
-    let vector3d = new Vector3d(0, 0, l);
-    let _ = Vector3d.dif(e, vector3d);
+  addFloor(loc, leftSide, rightSide, a, s, o, d, highlight = false) {
+    if (this.addPlane(RoomPlaneData.PLANE_FLOOR, loc, leftSide, rightSide, null, highlight) == null) return;
+    let thickness = RoomPlaneParser.FLOOR_THICKNESS * this._floorThicknessMultiplier;
+    let vector3d = new Vector3d(0, 0, thickness);
+    let lowerLoc = Vector3d.dif(loc, vector3d);
     if (o) {
-      this.addPlane(RoomPlaneData.PLANE_FLOOR, _, t, vector3d, null, c);
+      this.addPlane(RoomPlaneData.PLANE_FLOOR, lowerLoc, leftSide, vector3d, null, highlight);
     }
     if (d) {
       this.addPlane(
         RoomPlaneData.PLANE_FLOOR,
-        Vector3d.sum(_, Vector3d.sum(t, r)),
-        Vector3d.product(t, -1),
+        Vector3d.sum(lowerLoc, Vector3d.sum(leftSide, rightSide)),
+        Vector3d.product(leftSide, -1),
         vector3d,
         null,
-        c,
+        highlight,
       );
     }
     if (a) {
-      this.addPlane(RoomPlaneData.PLANE_FLOOR, Vector3d.sum(_, r), Vector3d.product(r, -1), vector3d, null, c);
+      this.addPlane(
+        RoomPlaneData.PLANE_FLOOR,
+        Vector3d.sum(lowerLoc, rightSide),
+        Vector3d.product(rightSide, -1),
+        vector3d,
+        null,
+        highlight,
+      );
     }
     if (s) {
-      this.addPlane(RoomPlaneData.PLANE_FLOOR, Vector3d.sum(_, t), r, vector3d, null, c);
+      this.addPlane(RoomPlaneData.PLANE_FLOOR, Vector3d.sum(lowerLoc, leftSide), rightSide, vector3d, null, highlight);
     }
   }
-  addPlane(e, t, r, a, s = null, o = false) {
-    if (r.length === 0 || a.length === 0) return null;
-    let roomPlaneData = new RoomPlaneData(e, t, r, a, s);
+  addPlane(type, loc, leftSide, rightSide, secondaryNormals = null, highlight = false) {
+    if (leftSide.length === 0 || rightSide.length === 0) return null;
+    let roomPlaneData = new RoomPlaneData(type, loc, leftSide, rightSide, secondaryNormals);
     this._planes.push(roomPlaneData);
-    if (o) {
+    if (highlight) {
       this._temporaryHighlightPlanes.push(roomPlaneData);
     }
     return roomPlaneData;
   }
-  getPlane(e) {
-    return e < 0 || e >= this.planeCount ? null : (this._planes[e] ?? null);
+  getPlane(index) {
+    return index < 0 || index >= this.planeCount ? null : (this._planes[index] ?? null);
   }
   initializeHoleMap() {
-    let e = this._floorHolesInverted.length > 0;
+    let hasInverted = this._floorHolesInverted.length > 0;
     for (let i = 0; i < this._height; i++) {
-      let r = this._floorHoleMatrix[i];
-      if (r != null) for (let j = 0; j < this._width; j++) r[j] = e;
+      let row = this._floorHoleMatrix[i];
+      if (row != null) for (let j = 0; j < this._width; j++) row[j] = hasInverted;
     }
     for (let i = 0; i < this._floorHolesInverted.length; i++)
       this.initializeHole(this._floorHolesInverted.getWithIndex(i), true);
     for (let i = 0; i < this._floorHoles.length; i++) this.initializeHole(this._floorHoles.getWithIndex(i));
   }
-  initializeHole(roomFloorHole, t = false) {
+  initializeHole(roomFloorHole, inverted = false) {
     if (roomFloorHole == null) return;
-    let r = roomFloorHole.x;
-    let a = roomFloorHole.x + roomFloorHole.width - 1;
-    let s = roomFloorHole.y;
-    let o = roomFloorHole.y + roomFloorHole.height - 1;
-    r = r < 0 ? 0 : r;
-    a = a >= this._width ? this._width - 1 : a;
-    s = s < 0 ? 0 : s;
-    o = o >= this._height ? this._height - 1 : o;
-    for (let i = s; i <= o; i++) {
-      let c = this._floorHoleMatrix[i];
-      if (c != null) for (let j = r; j <= a; j++) c[j] = !t;
+    let minX = roomFloorHole.x;
+    let maxX = roomFloorHole.x + roomFloorHole.width - 1;
+    let minY = roomFloorHole.y;
+    let maxY = roomFloorHole.y + roomFloorHole.height - 1;
+    minX = minX < 0 ? 0 : minX;
+    maxX = maxX >= this._width ? this._width - 1 : maxX;
+    minY = minY < 0 ? 0 : minY;
+    maxY = maxY >= this._height ? this._height - 1 : maxY;
+    for (let i = minY; i <= maxY; i++) {
+      let row = this._floorHoleMatrix[i];
+      if (row != null) for (let j = minX; j <= maxX; j++) row[j] = !inverted;
     }
   }
-  extractPlanes(e, t = 0, r = 0, a = -1, s = -1, o = false) {
-    let length = e.length;
-    let length2 = e[0]?.length ?? 0;
-    let f = s === -1 ? length : Math.min(length, r + s);
-    let l = a === -1 ? length2 : Math.min(length2, t + a);
-    let b = Array.from({ length: f }, () => Array(l).fill(false));
-    for (let i = r; i < f; i++)
-      for (let j = t; j < l; j++) {
-        let p = e[i]?.[j] ?? RoomPlaneParser.TILE_BLOCKED;
-        if (p < 0 || b[i]?.[j]) continue;
-        let m;
-        let v;
-        let w = j === 0 || e[i]?.[j - 1] !== p;
-        let I = i === 0 || e[i - 1]?.[j] !== p;
+  extractPlanes(heightMap, startX = 0, startY = 0, width = -1, height = -1, highlight = false) {
+    let length = heightMap.length;
+    let length2 = heightMap[0]?.length ?? 0;
+    let endY = height === -1 ? length : Math.min(length, startY + height);
+    let endX = width === -1 ? length2 : Math.min(length2, startX + width);
+    let visited = Array.from({ length: endY }, () => Array(endX).fill(false));
+    for (let i = startY; i < endY; i++)
+      for (let j = startX; j < endX; j++) {
+        let tileHeight = heightMap[i]?.[j] ?? RoomPlaneParser.TILE_BLOCKED;
+        if (tileHeight < 0 || visited[i]?.[j]) continue;
+        let columnEnd;
+        let rowEnd;
+        let w = j === 0 || heightMap[i]?.[j - 1] !== tileHeight;
+        let I = i === 0 || heightMap[i - 1]?.[j] !== tileHeight;
         let C;
         let W = false;
-        for (m = j + 1; m < l && !(e[i]?.[m] !== p || b[i]?.[m] || (i > 0 && (e[i - 1]?.[m] === p) === I)); m++);
-        C = m === length2 || e[i]?.[m] !== p;
+        for (
+          columnEnd = j + 1;
+          columnEnd < endX &&
+          !(
+            heightMap[i]?.[columnEnd] !== tileHeight ||
+            visited[i]?.[columnEnd] ||
+            (i > 0 && (heightMap[i - 1]?.[columnEnd] === tileHeight) === I)
+          );
+          columnEnd++
+        );
+        C = columnEnd === length2 || heightMap[i]?.[columnEnd] !== tileHeight;
         let T = false;
         for (
-          v = i + 1;
-          v <= f &&
+          rowEnd = i + 1;
+          rowEnd <= endY &&
           !T &&
-          ((W = v === length || e[v]?.[j] !== p),
-          (T = v === f || W || (j > 0 && (e[v]?.[j - 1] === p) === w) || (m < length2 && (e[v]?.[m] === p) === C)),
-          v !== length);
-          v++
+          ((W = rowEnd === length || heightMap[rowEnd]?.[j] !== tileHeight),
+          (T =
+            rowEnd === endY ||
+            W ||
+            (j > 0 && (heightMap[rowEnd]?.[j - 1] === tileHeight) === w) ||
+            (columnEnd < length2 && (heightMap[rowEnd]?.[columnEnd] === tileHeight) === C)),
+          rowEnd !== length);
+          rowEnd++
         ) {
-          for (let X = j; X < m; X++)
-            if ((e[v]?.[X] === p) === W) {
+          for (let X = j; X < columnEnd; X++)
+            if ((heightMap[rowEnd]?.[X] === tileHeight) === W) {
               T = true;
-              m = X;
+              columnEnd = X;
               break;
             }
           if (T) break;
         }
-        W ||= v === length;
-        C = m === length2 || e[i]?.[m] !== p;
-        for (let k = i; k < v; k++)
-          for (let Y = j; Y < m; Y++)
-            if (b[k] != null) {
-              b[k][Y] = true;
+        W ||= rowEnd === length;
+        C = columnEnd === length2 || heightMap[i]?.[columnEnd] !== tileHeight;
+        for (let k = i; k < rowEnd; k++)
+          for (let Y = j; Y < columnEnd; Y++)
+            if (visited[k] != null) {
+              visited[k][Y] = true;
             }
         let k = j / 4 - 0.5;
         let S = i / 4 - 0.5;
-        let V = (m - j) / 4;
-        let z = (v - i) / 4;
-        this.addFloor(new Vector3d(k + V, S + z, p / 4), new Vector3d(-V, 0, 0), new Vector3d(0, -z, 0), C, w, W, I, o);
+        let V = (columnEnd - j) / 4;
+        let z = (rowEnd - i) / 4;
+        this.addFloor(
+          new Vector3d(k + V, S + z, tileHeight / 4),
+          new Vector3d(-V, 0, 0),
+          new Vector3d(0, -z, 0),
+          C,
+          w,
+          W,
+          I,
+          highlight,
+        );
       }
   }
-  static expandFloorTiles(e) {
-    let length = e.length;
-    let length2 = e[0]?.length ?? 0;
-    let a = Array.from({ length: length * 4 }, () => Array(length2 * 4).fill(0));
-    let s = 0;
+  static expandFloorTiles(heightMap) {
+    let length = heightMap.length;
+    let length2 = heightMap[0]?.length ?? 0;
+    let expanded = Array.from({ length: length * 4 }, () => Array(length2 * 4).fill(0));
+    let rowOffset = 0;
     for (let i = 0; i < length; i++) {
-      let d = 0;
+      let columnOffset = 0;
       for (let j = 0; j < length2; j++) {
-        let f = e[i]?.[j] ?? RoomPlaneParser.TILE_BLOCKED;
-        if (f < 0 || f <= 255)
-          for (let k = 0; k < 4; k++) for (let b = 0; b < 4; b++) a[s + k][d + b] = f < 0 ? f : f * 4;
+        let tile = heightMap[i]?.[j] ?? RoomPlaneParser.TILE_BLOCKED;
+        if (tile < 0 || tile <= 255)
+          for (let k = 0; k < 4; k++)
+            for (let b = 0; b < 4; b++) expanded[rowOffset + k][columnOffset + b] = tile < 0 ? tile : tile * 4;
         else {
-          let l = (f & 255) * 4;
-          let b = l + ((f >> 11) & 1) * 3;
-          let _ = l + ((f >> 10) & 1) * 3;
-          let u = l + ((f >> 9) & 1) * 3;
-          let p = l + ((f >> 8) & 1) * 3;
+          let baseHeight = (tile & 255) * 4;
+          let b = baseHeight + ((tile >> 11) & 1) * 3;
+          let _ = baseHeight + ((tile >> 10) & 1) * 3;
+          let u = baseHeight + ((tile >> 9) & 1) * 3;
+          let p = baseHeight + ((tile >> 8) & 1) * 3;
           for (let k = 0; k < 3; k++) {
             let v = k + 1;
-            a[s][d + k] = (b * (3 - k) + _ * k) / 3;
-            a[s + 3][d + v] = (u * (3 - v) + p * v) / 3;
-            a[s + v][d] = (b * (3 - v) + u * v) / 3;
-            a[s + k][d + 3] = (_ * (3 - k) + p * k) / 3;
+            expanded[rowOffset][columnOffset + k] = (b * (3 - k) + _ * k) / 3;
+            expanded[rowOffset + 3][columnOffset + v] = (u * (3 - v) + p * v) / 3;
+            expanded[rowOffset + v][columnOffset] = (b * (3 - v) + u * v) / 3;
+            expanded[rowOffset + k][columnOffset + 3] = (_ * (3 - k) + p * k) / 3;
           }
-          a[s + 1][d + 1] = b > l ? l + 2 : l + 1;
-          a[s + 1][d + 2] = _ > l ? l + 2 : l + 1;
-          a[s + 2][d + 1] = u > l ? l + 2 : l + 1;
-          a[s + 2][d + 2] = p > l ? l + 2 : l + 1;
+          expanded[rowOffset + 1][columnOffset + 1] = b > baseHeight ? baseHeight + 2 : baseHeight + 1;
+          expanded[rowOffset + 1][columnOffset + 2] = _ > baseHeight ? baseHeight + 2 : baseHeight + 1;
+          expanded[rowOffset + 2][columnOffset + 1] = u > baseHeight ? baseHeight + 2 : baseHeight + 1;
+          expanded[rowOffset + 2][columnOffset + 2] = p > baseHeight ? baseHeight + 2 : baseHeight + 1;
         }
-        d += 4;
+        columnOffset += 4;
       }
-      s += 4;
+      rowOffset += 4;
     }
-    return a;
+    return expanded;
   }
-  static addTileTypes(e) {
-    let t = e.length - 1;
-    let r = (e[0]?.length ?? 1) - 1;
-    for (let i = 1; i < t; i++)
-      for (let j = 1; j < r; j++) {
-        let o = e[i]?.[j] ?? RoomPlaneParser.TILE_BLOCKED;
-        if (o < 0) continue;
-        let d = (e[i - 1]?.[j - 1] ?? 0) & 255;
-        let c = (e[i - 1]?.[j] ?? 0) & 255;
-        let f = (e[i - 1]?.[j + 1] ?? 0) & 255;
-        let l = (e[i]?.[j - 1] ?? 0) & 255;
-        let b = (e[i]?.[j + 1] ?? 0) & 255;
-        let _ = (e[i + 1]?.[j - 1] ?? 0) & 255;
-        let u = (e[i + 1]?.[j] ?? 0) & 255;
-        let p = (e[i + 1]?.[j + 1] ?? 0) & 255;
-        let m = o + 1;
-        let v =
-          (d === m || c === m || l === m ? 8 : 0) |
-          (f === m || c === m || b === m ? 4 : 0) |
-          (_ === m || u === m || l === m ? 2 : 0) |
-          (p === m || u === m || b === m ? 1 : 0);
-        if (v === 15) {
-          v = 0;
+  static addTileTypes(heightMap) {
+    let lastRow = heightMap.length - 1;
+    let lastColumn = (heightMap[0]?.length ?? 1) - 1;
+    for (let i = 1; i < lastRow; i++)
+      for (let j = 1; j < lastColumn; j++) {
+        let tile = heightMap[i]?.[j] ?? RoomPlaneParser.TILE_BLOCKED;
+        if (tile < 0) continue;
+        let topLeft = (heightMap[i - 1]?.[j - 1] ?? 0) & 255;
+        let top = (heightMap[i - 1]?.[j] ?? 0) & 255;
+        let topRight = (heightMap[i - 1]?.[j + 1] ?? 0) & 255;
+        let left = (heightMap[i]?.[j - 1] ?? 0) & 255;
+        let right = (heightMap[i]?.[j + 1] ?? 0) & 255;
+        let bottomLeft = (heightMap[i + 1]?.[j - 1] ?? 0) & 255;
+        let bottom = (heightMap[i + 1]?.[j] ?? 0) & 255;
+        let bottomRight = (heightMap[i + 1]?.[j + 1] ?? 0) & 255;
+        let nextHeight = tile + 1;
+        let cornerMask =
+          (topLeft === nextHeight || top === nextHeight || left === nextHeight ? 8 : 0) |
+          (topRight === nextHeight || top === nextHeight || right === nextHeight ? 4 : 0) |
+          (bottomLeft === nextHeight || bottom === nextHeight || left === nextHeight ? 2 : 0) |
+          (bottomRight === nextHeight || bottom === nextHeight || right === nextHeight ? 1 : 0);
+        if (cornerMask === 15) {
+          cornerMask = 0;
         }
-        e[i][j] = o | (v << 8);
+        heightMap[i][j] = tile | (cornerMask << 8);
       }
   }
-  static unpadHeightMap(e) {
-    e.shift();
-    e.pop();
-    for (let t of e) {
-      t.shift();
-      t.pop();
+  static unpadHeightMap(heightMap) {
+    heightMap.shift();
+    heightMap.pop();
+    for (let row of heightMap) {
+      row.shift();
+      row.pop();
     }
   }
-  static padHeightMap(e) {
-    for (let s of e) {
-      s.push(RoomPlaneParser.TILE_BLOCKED);
-      s.unshift(RoomPlaneParser.TILE_BLOCKED);
+  static padHeightMap(heightMap) {
+    for (let row of heightMap) {
+      row.push(RoomPlaneParser.TILE_BLOCKED);
+      row.unshift(RoomPlaneParser.TILE_BLOCKED);
     }
-    let length = e[0]?.length ?? 0;
-    let r = Array(length).fill(RoomPlaneParser.TILE_BLOCKED);
-    let a = Array(length).fill(RoomPlaneParser.TILE_BLOCKED);
-    e.push(a);
-    e.unshift(r);
+    let length = heightMap[0]?.length ?? 0;
+    let topRow = Array(length).fill(RoomPlaneParser.TILE_BLOCKED);
+    let bottomRow = Array(length).fill(RoomPlaneParser.TILE_BLOCKED);
+    heightMap.push(bottomRow);
+    heightMap.unshift(topRow);
   }
 };

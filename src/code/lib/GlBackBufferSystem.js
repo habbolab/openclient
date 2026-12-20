@@ -22,10 +22,10 @@ var initGlBackBufferSystem = __esm(() => {
       this._useBackBufferThisRender = false;
       this._renderer = renderer;
     }
-    init(e = {}) {
-      let { useBackBuffer: t, antialias: r } = { ...GlBackBufferSystem.defaultOptions, ...e };
-      this.useBackBuffer = t;
-      this._antialias = r;
+    init(options = {}) {
+      let { useBackBuffer, antialias } = { ...GlBackBufferSystem.defaultOptions, ...options };
+      this.useBackBuffer = useBackBuffer;
+      this._antialias = antialias;
       if (!this._renderer.context.supports.msaa) {
         warn("antialiasing, is not supported on when using the back buffer");
         this._antialias = false;
@@ -60,13 +60,13 @@ var initGlBackBufferSystem = __esm(() => {
         resources: { uTexture: Texture.WHITE.source },
       });
     }
-    renderStart(e) {
-      let renderTarget = this._renderer.renderTarget.getRenderTarget(e.target);
+    renderStart(options) {
+      let renderTarget = this._renderer.renderTarget.getRenderTarget(options.target);
       this._useBackBufferThisRender = this.useBackBuffer && !!renderTarget.isRoot;
       if (this._useBackBufferThisRender) {
-        let renderTarget = this._renderer.renderTarget.getRenderTarget(e.target);
+        let renderTarget = this._renderer.renderTarget.getRenderTarget(options.target);
         this._targetTexture = renderTarget.colorTexture;
-        e.target = this._getBackBufferTexture(renderTarget.colorTexture);
+        options.target = this._getBackBufferTexture(renderTarget.colorTexture);
       }
     }
     renderEnd() {
@@ -81,18 +81,18 @@ var initGlBackBufferSystem = __esm(() => {
         renderer.encoder.draw({ geometry: bigTriangleGeometry, shader: this._bigTriangleShader, state: this._state });
       }
     }
-    _getBackBufferTexture(e) {
+    _getBackBufferTexture(colorTexture) {
       this._backBufferTexture =
         this._backBufferTexture ||
         new Texture({
           source: new TextureSourceRef({
-            width: e.width,
-            height: e.height,
-            resolution: e._resolution,
+            width: colorTexture.width,
+            height: colorTexture.height,
+            resolution: colorTexture._resolution,
             antialias: this._antialias,
           }),
         });
-      this._backBufferTexture.source.resize(e.width, e.height, e._resolution);
+      this._backBufferTexture.source.resize(colorTexture.width, colorTexture.height, colorTexture._resolution);
       return this._backBufferTexture;
     }
     destroy() {

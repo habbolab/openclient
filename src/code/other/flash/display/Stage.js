@@ -36,30 +36,33 @@ var Stage = class extends DisplayObjectContainer {
       focus.dispatchEvent(new FlashFocusEvent(FlashFocusEvent.FOCUS_IN, true));
     }
   }
-  _r3197faf107a697(e, t = this.focus ?? this) {
-    if (!(this.hasCaptureListener(e.type) && ((e.target = t), this.dispatchCaptureEvent(e), e.isPropagationStopped))) {
-      t.dispatchEvent(e);
+  _r3197faf107a697(event, target = this.focus ?? this) {
+    if (!(
+      this.hasCaptureListener(event.type) &&
+      ((event.target = target), this.dispatchCaptureEvent(event), event.isPropagationStopped)
+    )) {
+      target.dispatchEvent(event);
     }
   }
-  dispatchEvent(e) {
-    let t = super.dispatchEvent(e);
+  dispatchEvent(event) {
+    let result = super.dispatchEvent(event);
     if (
-      !(e instanceof FlashKeyboardEvent) ||
-      e.type !== FlashKeyboardEvent.KEY_DOWN ||
-      e.keyCode !== 9 ||
-      e.isDefaultPrevented() ||
-      (e.target instanceof TextField && e.target.canEditSelection())
+      !(event instanceof FlashKeyboardEvent) ||
+      event.type !== FlashKeyboardEvent.KEY_DOWN ||
+      event.keyCode !== 9 ||
+      event.isDefaultPrevented() ||
+      (event.target instanceof TextField && event.target.canEditSelection())
     )
-      return t;
-    e.preventDefault();
-    let r = e.target instanceof DisplayObject ? e.target : this.focus;
-    this.moveFocusToNextTextField(r, e.shiftKey);
-    return t;
+      return result;
+    event.preventDefault();
+    let focusTarget = event.target instanceof DisplayObject ? event.target : this.focus;
+    this.moveFocusToNextTextField(focusTarget, event.shiftKey);
+    return result;
   }
   get stage() {
     return this;
   }
-  set stage(e) {}
+  set stage(stage) {}
   resolveStage() {
     return this;
   }
@@ -78,16 +81,16 @@ var Stage = class extends DisplayObjectContainer {
   get mouseY() {
     return this._mousePosition.y;
   }
-  setMousePosition(e, t) {
-    this._mousePosition.x = e;
-    this._mousePosition.y = t;
+  setMousePosition(x, y) {
+    this._mousePosition.x = x;
+    this._mousePosition.y = y;
   }
-  resolveNativeHitTarget(e) {
-    return e.target instanceof DisplayObject && e.target !== this
-      ? e.target.getPixiContainer()
-      : (this._nativeHitTargetCache.has(e) ||
-          this._nativeHitTargetCache.set(e, this._eventBoundary.hitTest(e.stageX, e.stageY) ?? null),
-        this._nativeHitTargetCache.get(e) ?? null);
+  resolveNativeHitTarget(event) {
+    return event.target instanceof DisplayObject && event.target !== this
+      ? event.target.getPixiContainer()
+      : (this._nativeHitTargetCache.has(event) ||
+          this._nativeHitTargetCache.set(event, this._eventBoundary.hitTest(event.stageX, event.stageY) ?? null),
+        this._nativeHitTargetCache.get(event) ?? null);
   }
   setFrameRate(frameRate) {
     if (this.frameRate !== frameRate) {
@@ -95,49 +98,49 @@ var Stage = class extends DisplayObjectContainer {
       this.dispatchEvent(new FlashEvent(FlashEvent.FRAME_RATE_CHANGE));
     }
   }
-  moveFocusToNextTextField(e = null, t = false) {
-    let nextFocusableTextField = this.findNextFocusableTextField(e ?? this.focus, t);
+  moveFocusToNextTextField(current = null, backwards = false) {
+    let nextFocusableTextField = this.findNextFocusableTextField(current ?? this.focus, backwards);
     if (nextFocusableTextField == null) return false;
-    let a = e ?? this.focus ?? this;
+    let eventTarget = current ?? this.focus ?? this;
     let flashFocusEvent = new FlashFocusEvent(FlashFocusEvent.KEY_FOCUS_CHANGE, true, true);
-    this._r3197faf107a697(flashFocusEvent, a);
+    this._r3197faf107a697(flashFocusEvent, eventTarget);
     return flashFocusEvent.isDefaultPrevented()
       ? false
       : ((this.focus = nextFocusableTextField),
         nextFocusableTextField.setSelection(0, nextFocusableTextField.length),
         true);
   }
-  findNextFocusableTextField(e, t) {
-    let r = [];
-    this.collectVisibleDisplayObjects(this, r);
-    if (r.length === 0) return null;
-    let a = e == null ? -1 : r.indexOf(e);
-    if (a >= 0) {
-      let c = a + (t ? -1 : 1);
-      let f = t ? -1 : r.length;
-      let l = t ? -1 : 1;
-      for (let b = c; b !== f; b += l) {
-        let _ = r[b];
-        if (_ !== e && this.isFocusableTextField(_)) return _;
+  findNextFocusableTextField(current, backwards) {
+    let displayObjects = [];
+    this.collectVisibleDisplayObjects(this, displayObjects);
+    if (displayObjects.length === 0) return null;
+    let currentIndex = current == null ? -1 : displayObjects.indexOf(current);
+    if (currentIndex >= 0) {
+      let c = currentIndex + (backwards ? -1 : 1);
+      let f = backwards ? -1 : displayObjects.length;
+      let step = backwards ? -1 : 1;
+      for (let index = c; index !== f; index += step) {
+        let candidate = displayObjects[index];
+        if (candidate !== current && this.isFocusableTextField(candidate)) return candidate;
       }
       return null;
     }
-    let s = t ? r.length - 1 : 0;
-    let o = t ? -1 : r.length;
-    let d = t ? -1 : 1;
-    for (let c = s; c !== o; c += d) {
-      let f = r[c];
+    let startIndex = backwards ? displayObjects.length - 1 : 0;
+    let stopIndex = backwards ? -1 : displayObjects.length;
+    let stride = backwards ? -1 : 1;
+    for (let c = startIndex; c !== stopIndex; c += stride) {
+      let f = displayObjects[c];
       if (this.isFocusableTextField(f)) return f;
     }
     return null;
   }
-  collectVisibleDisplayObjects(e, t) {
-    if (!(e !== this && !e.visible)) {
-      t.push(e);
-      for (let r of e.getDisplayChildren()) this.collectVisibleDisplayObjects(r, t);
+  collectVisibleDisplayObjects(displayObject, result) {
+    if (!(displayObject !== this && !displayObject.visible)) {
+      result.push(displayObject);
+      for (let child of displayObject.getDisplayChildren()) this.collectVisibleDisplayObjects(child, result);
     }
   }
-  isFocusableTextField(e) {
-    return e instanceof TextField && e._r50f488a3218447 && e.canEditSelection();
+  isFocusableTextField(displayObject) {
+    return displayObject instanceof TextField && displayObject._r50f488a3218447 && displayObject.canEditSelection();
   }
 };

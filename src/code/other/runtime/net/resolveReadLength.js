@@ -1,4 +1,4 @@
-function resolveReadLength(i, e) {
-  return i <= 0 ? e : Math.min(i, e);
+function resolveReadLength(requestedLength, availableLength) {
+  return requestedLength <= 0 ? availableLength : Math.min(requestedLength, availableLength);
 }
 __name(resolveReadLength, "resolveByteCount");

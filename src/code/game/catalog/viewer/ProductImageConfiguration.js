@@ -48,7 +48,7 @@ var ProductImageConfiguration = class ProductImageConfiguration {
     GET_SNOWWAR_TOKENS3: "snowwar_tokens_10",
     room_ad_plus_badge: "events_confirm_purchase",
   };
-  static hasProductImage(e) {
-    return ProductImageConfiguration.PRODUCT_IMAGES[e] != null;
+  static hasProductImage(imageKey) {
+    return ProductImageConfiguration.PRODUCT_IMAGES[imageKey] != null;
   }
 };

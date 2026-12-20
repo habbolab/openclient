@@ -2,8 +2,8 @@ var YoutubeDisplayWidget = class extends VideoDisplayWidgetBase {
   static {
     __name(this, "YoutubeDisplayWidget");
   }
-  constructor(e, t, r, a) {
-    super(e, t, r, a);
+  constructor(handler, windowManager, assets, localizations) {
+    super(handler, windowManager, assets, localizations);
     this.ownHandler.widget = this;
   }
   get assetName() {

@@ -7,8 +7,8 @@ var ChatViewController = class {
     this._pulldownDisplayObject = this._pulldown.rootDisplayObject;
     this._rootDisplayObject = new FlashSprite();
     this._rootDisplayObject.usesExclusiveLauncherDisplayMouseBridge = () => true;
-    this._rootDisplayObject.shouldPropagateExclusiveLauncherDisplayMouseEvent = (a, s, o) =>
-      this.hasInputWindowAtPoint(s, o);
+    this._rootDisplayObject.shouldPropagateExclusiveLauncherDisplayMouseEvent = (a, x, y) =>
+      this.hasInputWindowAtPoint(x, y);
     this._rootDisplayObject.addChild(this._flowViewerDisplayObject);
     this._rootDisplayObject.addChild(this._pulldownDisplayObject);
     this._rootDisplayObject.addEventListener(FlashEvent.ADDED_TO_STAGE, this.handleAddedToStage);
@@ -20,7 +20,7 @@ var ChatViewController = class {
   _chatStage = null;
   _flowViewerDisplayObject;
   _pulldownDisplayObject;
-  handleAddedToStage = __name((e) => {
+  handleAddedToStage = __name((event) => {
     if (this._rootDisplayObject?.stage != null) {
       this._chatStage = this._rootDisplayObject.stage;
       this._chatStage.addEventListener(FlashEvent.RESIZE, this.onStageResized);
@@ -28,7 +28,7 @@ var ChatViewController = class {
       this._component.registerUpdateReceiver(this._pulldown, 200);
     }
   }, "handleAddedToStage");
-  onStageResized = __name((e) => {
+  onStageResized = __name((event) => {
     if (this._chatStage != null) {
       this._pulldown.resize(this._chatStage.stageWidth, this._chatStage.stageHeight);
       this._flowViewer.resize(this._chatStage.stageWidth, this._chatStage.stageHeight);
@@ -57,7 +57,7 @@ var ChatViewController = class {
   get rootDisplayObject() {
     return this._rootDisplayObject;
   }
-  hasInputWindowAtPoint(e, t) {
-    return hasOverlappingInputWindowsAtPoint(this._component.windowManager, e, t, allDesktopLayers);
+  hasInputWindowAtPoint(x, y) {
+    return hasOverlappingInputWindowsAtPoint(this._component.windowManager, x, y, allDesktopLayers);
   }
 };

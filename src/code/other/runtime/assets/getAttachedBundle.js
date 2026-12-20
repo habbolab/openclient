@@ -1,8 +1,8 @@
-function getAttachedBundle(i) {
-  return i?.__habBundle ?? null;
+function getAttachedBundle(target) {
+  return target?.__habBundle ?? null;
 }
 __name(getAttachedBundle, "getAttachedBundle");
-function toByteArrayContent(i) {
-  return i instanceof Uint8Array ? ByteArray.fromBytesCopy(i) : i;
+function toByteArrayContent(content) {
+  return content instanceof Uint8Array ? ByteArray.fromBytesCopy(content) : content;
 }
 __name(toByteArrayContent, "toByteArrayContent");

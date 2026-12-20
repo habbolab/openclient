@@ -1,6 +1,6 @@
 var GestureEvent = class extends FlashEvent {
-  constructor(t = "", r = false, a = false, stageX = 0, stageY = 0) {
-    super(t, r, a);
+  constructor(type = "", bubbles = false, cancelable = false, stageX = 0, stageY = 0) {
+    super(type, bubbles, cancelable);
     this.stageX = stageX;
     this.stageY = stageY;
   }

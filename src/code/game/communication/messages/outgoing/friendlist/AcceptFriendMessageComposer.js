@@ -13,8 +13,8 @@ var AcceptFriendMessageComposer = class {
     this._acceptedRequests = [];
   }
   getMessageArray() {
-    let e = [this._acceptedRequests.length];
-    for (let t of this._acceptedRequests) e.push(t);
-    return e;
+    let message = [this._acceptedRequests.length];
+    for (let requestId of this._acceptedRequests) message.push(requestId);
+    return message;
   }
 };

@@ -1,78 +1,83 @@
-function assertPath(i) {
-  if (typeof i != "string") throw new TypeError(`Path must be a string. Received ${JSON.stringify(i)}`);
+function assertPath(value) {
+  if (typeof value != "string") throw new TypeError(`Path must be a string. Received ${JSON.stringify(value)}`);
 }
-function removeUrlParams(i) {
-  return i.split("?")[0].split("#")[0];
+function removeUrlParams(url) {
+  return url.split("?")[0].split("#")[0];
 }
-function escapeRegExp(i) {
-  return i.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
-function replaceAll(i, e, t) {
-  return i.replace(new RegExp(escapeRegExp(e), "g"), t);
+function replaceAll(text, search, replacement) {
+  return text.replace(new RegExp(escapeRegExp(search), "g"), replacement);
 }
-function normalizeStringPosix(i, e) {
-  let t = "";
-  let r = 0;
-  let a = -1;
-  let s = 0;
-  let o = -1;
-  for (let d = 0; d <= i.length; ++d) {
-    if (d < i.length) o = i.charCodeAt(d);
+function normalizeStringPosix(pathString, allowAboveRoot) {
+  let result = "";
+  let lastSegmentLength = 0;
+  let lastSlash = -1;
+  let dots = 0;
+  let charCode = -1;
+  for (let i = 0; i <= pathString.length; ++i) {
+    if (i < pathString.length) charCode = pathString.charCodeAt(i);
     else {
-      if (o === 47) break;
-      o = 47;
+      if (charCode === 47) break;
+      charCode = 47;
     }
-    if (o === 47) {
-      if (!(a === d - 1 || s === 1))
-        if (a !== d - 1 && s === 2) {
-          if (t.length < 2 || r !== 2 || t.charCodeAt(t.length - 1) !== 46 || t.charCodeAt(t.length - 2) !== 46) {
-            if (t.length > 2) {
-              let c = t.lastIndexOf("/");
-              if (c !== t.length - 1) {
-                if (c === -1) {
-                  t = "";
-                  r = 0;
+    if (charCode === 47) {
+      if (!(lastSlash === i - 1 || dots === 1))
+        if (lastSlash !== i - 1 && dots === 2) {
+          if (
+            result.length < 2 ||
+            lastSegmentLength !== 2 ||
+            result.charCodeAt(result.length - 1) !== 46 ||
+            result.charCodeAt(result.length - 2) !== 46
+          ) {
+            if (result.length > 2) {
+              let lastSlashIndex = result.lastIndexOf("/");
+              if (lastSlashIndex !== result.length - 1) {
+                if (lastSlashIndex === -1) {
+                  result = "";
+                  lastSegmentLength = 0;
                 } else {
-                  t = t.slice(0, c);
-                  r = t.length - 1 - t.lastIndexOf("/");
+                  result = result.slice(0, lastSlashIndex);
+                  lastSegmentLength = result.length - 1 - result.lastIndexOf("/");
                 }
-                a = d;
-                s = 0;
+                lastSlash = i;
+                dots = 0;
                 continue;
               }
-            } else if (t.length === 2 || t.length === 1) {
-              t = "";
-              r = 0;
-              a = d;
-              s = 0;
+            } else if (result.length === 2 || result.length === 1) {
+              result = "";
+              lastSegmentLength = 0;
+              lastSlash = i;
+              dots = 0;
               continue;
             }
           }
-          if (e) {
-            if (t.length > 0) {
-              t += "/..";
+          if (allowAboveRoot) {
+            if (result.length > 0) {
+              result += "/..";
             } else {
-              t = "..";
+              result = "..";
             }
-            r = 2;
+            lastSegmentLength = 2;
           }
         } else {
-          if (t.length > 0) {
-            t += `/${i.slice(a + 1, d)}`;
+          if (result.length > 0) {
+            result += `/${pathString.slice(lastSlash + 1, i)}`;
           } else {
-            t = i.slice(a + 1, d);
+            result = pathString.slice(lastSlash + 1, i);
           }
-          r = d - a - 1;
+          lastSegmentLength = i - lastSlash - 1;
         }
-      a = d;
-      s = 0;
-    } else if (o === 46 && s !== -1) {
-      ++s;
+      lastSlash = i;
+      dots = 0;
+    } else if (charCode === 46 && dots !== -1) {
+      ++dots;
     } else {
-      s = -1;
+      dots = -1;
     }
   }
-  return t;
+  return result;
 }
 var path;
 var initPath = __esm(() => {
@@ -85,298 +90,312 @@ var initPath = __esm(() => {
   __name(replaceAll, "replaceAll");
   __name(normalizeStringPosix, "normalizeStringPosix");
   path = {
-    toPosix(i) {
-      return replaceAll(i, "\\", "/");
+    toPosix(pathString) {
+      return replaceAll(pathString, "\\", "/");
     },
-    isUrl(i) {
-      return /^https?:/.test(this.toPosix(i));
+    isUrl(pathString) {
+      return /^https?:/.test(this.toPosix(pathString));
     },
-    isDataUrl(i) {
+    isDataUrl(pathString) {
       return /^data:([a-z]+\/[a-z0-9-+.]+(;[a-z0-9-.!#$%*+.{}|~`]+=[a-z0-9-.!#$%*+.{}()_|~`]+)*)?(;base64)?,([a-z0-9!$&',()*+;=\-._~:@\/?%\s<>]*?)$/i.test(
-        i,
+        pathString,
       );
     },
-    isBlobUrl(i) {
-      return i.startsWith("blob:");
+    isBlobUrl(urlString) {
+      return urlString.startsWith("blob:");
     },
-    hasProtocol(i) {
-      return /^[^/:]+:/.test(this.toPosix(i));
+    hasProtocol(pathString) {
+      return /^[^/:]+:/.test(this.toPosix(pathString));
     },
-    getProtocol(i) {
-      assertPath(i);
-      i = this.toPosix(i);
-      let e = /^file:\/\/\//.exec(i);
-      if (e) return e[0];
-      let t = /^[^/:]+:\/{0,2}/.exec(i);
-      return t ? t[0] : "";
+    getProtocol(pathString) {
+      assertPath(pathString);
+      pathString = this.toPosix(pathString);
+      let fileMatch = /^file:\/\/\//.exec(pathString);
+      if (fileMatch) return fileMatch[0];
+      let protocolMatch = /^[^/:]+:\/{0,2}/.exec(pathString);
+      return protocolMatch ? protocolMatch[0] : "";
     },
-    toAbsolute(i, e, t) {
-      assertPath(i);
-      if (this.isDataUrl(i) || this.isBlobUrl(i)) return i;
-      let r = removeUrlParams(this.toPosix(e ?? DOMAdapter.get().getBaseUrl()));
-      let a = removeUrlParams(this.toPosix(t ?? this.rootname(r)));
-      i = this.toPosix(i);
-      return i.startsWith("/") ? path.join(a, i.slice(1)) : this.isAbsolute(i) ? i : this.join(r, i);
+    toAbsolute(pathString, baseUrl, rootUrl) {
+      assertPath(pathString);
+      if (this.isDataUrl(pathString) || this.isBlobUrl(pathString)) return pathString;
+      let resolvedBase = removeUrlParams(this.toPosix(baseUrl ?? DOMAdapter.get().getBaseUrl()));
+      let resolvedRoot = removeUrlParams(this.toPosix(rootUrl ?? this.rootname(resolvedBase)));
+      pathString = this.toPosix(pathString);
+      return pathString.startsWith("/")
+        ? path.join(resolvedRoot, pathString.slice(1))
+        : this.isAbsolute(pathString)
+          ? pathString
+          : this.join(resolvedBase, pathString);
     },
-    normalize(i) {
-      assertPath(i);
-      if (i.length === 0) return ".";
-      if (this.isDataUrl(i) || this.isBlobUrl(i)) return i;
-      i = this.toPosix(i);
-      let e = "";
-      let t = i.startsWith("/");
-      if (this.hasProtocol(i)) {
-        e = this.rootname(i);
-        i = i.slice(e.length);
+    normalize(pathString) {
+      assertPath(pathString);
+      if (pathString.length === 0) return ".";
+      if (this.isDataUrl(pathString) || this.isBlobUrl(pathString)) return pathString;
+      pathString = this.toPosix(pathString);
+      let root = "";
+      let isRooted = pathString.startsWith("/");
+      if (this.hasProtocol(pathString)) {
+        root = this.rootname(pathString);
+        pathString = pathString.slice(root.length);
       }
-      let r = i.endsWith("/");
-      i = normalizeStringPosix(i, false);
-      if (i.length > 0 && r) {
-        i += "/";
+      let trailingSlash = pathString.endsWith("/");
+      pathString = normalizeStringPosix(pathString, false);
+      if (pathString.length > 0 && trailingSlash) {
+        pathString += "/";
       }
-      return t ? `/${i}` : e + i;
+      return isRooted ? `/${pathString}` : root + pathString;
     },
-    isAbsolute(i) {
-      assertPath(i);
-      i = this.toPosix(i);
-      return this.hasProtocol(i) ? true : i.startsWith("/");
+    isAbsolute(pathString) {
+      assertPath(pathString);
+      pathString = this.toPosix(pathString);
+      return this.hasProtocol(pathString) ? true : pathString.startsWith("/");
     },
-    join(...i) {
-      if (i.length === 0) return ".";
-      let e;
-      for (let t = 0; t < i.length; ++t) {
-        let r = i[t];
-        assertPath(r);
-        if (r.length > 0)
-          if (e === void 0) e = r;
+    join(...segments) {
+      if (segments.length === 0) return ".";
+      let joined;
+      for (let i = 0; i < segments.length; ++i) {
+        let segment = segments[i];
+        assertPath(segment);
+        if (segment.length > 0)
+          if (joined === void 0) joined = segment;
           else {
-            let a = i[t - 1] ?? "";
-            if (this.joinExtensions.includes(this.extname(a).toLowerCase())) {
-              e += `/../${r}`;
+            let previousSegment = segments[i - 1] ?? "";
+            if (this.joinExtensions.includes(this.extname(previousSegment).toLowerCase())) {
+              joined += `/../${segment}`;
             } else {
-              e += `/${r}`;
+              joined += `/${segment}`;
             }
           }
       }
-      return e === void 0 ? "." : this.normalize(e);
+      return joined === void 0 ? "." : this.normalize(joined);
     },
-    dirname(i) {
-      assertPath(i);
-      if (i.length === 0) return ".";
-      i = this.toPosix(i);
-      let e = i.charCodeAt(0);
-      let t = e === 47;
-      let r = -1;
-      let a = true;
-      let protocol = this.getProtocol(i);
-      let o = i;
-      i = i.slice(protocol.length);
-      for (let d = i.length - 1; d >= 1; --d)
-        if (((e = i.charCodeAt(d)), e === 47)) {
-          if (!a) {
-            r = d;
+    dirname(pathString) {
+      assertPath(pathString);
+      if (pathString.length === 0) return ".";
+      pathString = this.toPosix(pathString);
+      let charCode = pathString.charCodeAt(0);
+      let hasRoot = charCode === 47;
+      let endIndex = -1;
+      let matchedSlash = true;
+      let protocol = this.getProtocol(pathString);
+      let originalPath = pathString;
+      pathString = pathString.slice(protocol.length);
+      for (let i = pathString.length - 1; i >= 1; --i)
+        if (((charCode = pathString.charCodeAt(i)), charCode === 47)) {
+          if (!matchedSlash) {
+            endIndex = i;
             break;
           }
-        } else a = false;
-      return r === -1
-        ? t
+        } else matchedSlash = false;
+      return endIndex === -1
+        ? hasRoot
           ? "/"
-          : this.isUrl(o)
-            ? protocol + i
+          : this.isUrl(originalPath)
+            ? protocol + pathString
             : protocol
-        : t && r === 1
+        : hasRoot && endIndex === 1
           ? "//"
-          : protocol + i.slice(0, r);
+          : protocol + pathString.slice(0, endIndex);
     },
-    rootname(i) {
-      assertPath(i);
-      i = this.toPosix(i);
-      let e = "";
-      if (i.startsWith("/")) {
-        e = "/";
+    rootname(pathString) {
+      assertPath(pathString);
+      pathString = this.toPosix(pathString);
+      let root = "";
+      if (pathString.startsWith("/")) {
+        root = "/";
       } else {
-        e = this.getProtocol(i);
+        root = this.getProtocol(pathString);
       }
-      if (this.isUrl(i)) {
-        let index = i.indexOf("/", e.length);
+      if (this.isUrl(pathString)) {
+        let index = pathString.indexOf("/", root.length);
         if (index !== -1) {
-          e = i.slice(0, index);
+          root = pathString.slice(0, index);
         } else {
-          e = i;
+          root = pathString;
         }
-        if (!e.endsWith("/")) {
-          e += "/";
+        if (!root.endsWith("/")) {
+          root += "/";
         }
       }
-      return e;
+      return root;
     },
-    basename(i, e) {
-      assertPath(i);
-      if (e) {
-        assertPath(e);
+    basename(pathString, extension) {
+      assertPath(pathString);
+      if (extension) {
+        assertPath(extension);
       }
-      i = removeUrlParams(this.toPosix(i));
-      let t = 0;
-      let r = -1;
-      let a = true;
-      let s;
-      if (e !== void 0 && e.length > 0 && e.length <= i.length) {
-        if (e.length === i.length && e === i) return "";
-        let o = e.length - 1;
-        let d = -1;
-        for (s = i.length - 1; s >= 0; --s) {
-          let c = i.charCodeAt(s);
-          if (c === 47) {
-            if (!a) {
-              t = s + 1;
+      pathString = removeUrlParams(this.toPosix(pathString));
+      let start = 0;
+      let end = -1;
+      let matchedSlash = true;
+      let index;
+      if (extension !== void 0 && extension.length > 0 && extension.length <= pathString.length) {
+        if (extension.length === pathString.length && extension === pathString) return "";
+        let extensionIndex = extension.length - 1;
+        let firstNonSlashEnd = -1;
+        for (index = pathString.length - 1; index >= 0; --index) {
+          let charCode = pathString.charCodeAt(index);
+          if (charCode === 47) {
+            if (!matchedSlash) {
+              start = index + 1;
               break;
             }
           } else {
-            if (d === -1) {
-              a = false;
-              d = s + 1;
+            if (firstNonSlashEnd === -1) {
+              matchedSlash = false;
+              firstNonSlashEnd = index + 1;
             }
-            if (o >= 0) {
-              if (c === e.charCodeAt(o)) {
-                if (--o === -1) {
-                  r = s;
+            if (extensionIndex >= 0) {
+              if (charCode === extension.charCodeAt(extensionIndex)) {
+                if (--extensionIndex === -1) {
+                  end = index;
                 }
               } else {
-                o = -1;
-                r = d;
+                extensionIndex = -1;
+                end = firstNonSlashEnd;
               }
             }
           }
         }
-        if (t === r) {
-          r = d;
+        if (start === end) {
+          end = firstNonSlashEnd;
         } else {
-          if (r === -1) {
-            r = i.length;
+          if (end === -1) {
+            end = pathString.length;
           }
         }
-        return i.slice(t, r);
+        return pathString.slice(start, end);
       }
-      for (s = i.length - 1; s >= 0; --s)
-        if (i.charCodeAt(s) === 47) {
-          if (!a) {
-            t = s + 1;
+      for (index = pathString.length - 1; index >= 0; --index)
+        if (pathString.charCodeAt(index) === 47) {
+          if (!matchedSlash) {
+            start = index + 1;
             break;
           }
-        } else if (r === -1) {
-          a = false;
-          r = s + 1;
+        } else if (end === -1) {
+          matchedSlash = false;
+          end = index + 1;
         }
-      return r === -1 ? "" : i.slice(t, r);
+      return end === -1 ? "" : pathString.slice(start, end);
     },
-    extname(i) {
-      assertPath(i);
-      i = removeUrlParams(this.toPosix(i));
-      let e = -1;
-      let t = 0;
-      let r = -1;
-      let a = true;
-      let s = 0;
-      for (let o = i.length - 1; o >= 0; --o) {
-        let d = i.charCodeAt(o);
-        if (d === 47) {
-          if (!a) {
-            t = o + 1;
+    extname(pathString) {
+      assertPath(pathString);
+      pathString = removeUrlParams(this.toPosix(pathString));
+      let startDot = -1;
+      let startPart = 0;
+      let end = -1;
+      let matchedSlash = true;
+      let preDotState = 0;
+      for (let i = pathString.length - 1; i >= 0; --i) {
+        let charCode = pathString.charCodeAt(i);
+        if (charCode === 47) {
+          if (!matchedSlash) {
+            startPart = i + 1;
             break;
           }
           continue;
         }
-        if (r === -1) {
-          a = false;
-          r = o + 1;
+        if (end === -1) {
+          matchedSlash = false;
+          end = i + 1;
         }
-        if (d === 46) {
-          if (e === -1) {
-            e = o;
+        if (charCode === 46) {
+          if (startDot === -1) {
+            startDot = i;
           } else {
-            if (s !== 1) {
-              s = 1;
+            if (preDotState !== 1) {
+              preDotState = 1;
             }
           }
         } else {
-          if (e !== -1) {
-            s = -1;
+          if (startDot !== -1) {
+            preDotState = -1;
           }
         }
       }
-      return e === -1 || r === -1 || s === 0 || (s === 1 && e === r - 1 && e === t + 1) ? "" : i.slice(e, r);
+      return startDot === -1 ||
+        end === -1 ||
+        preDotState === 0 ||
+        (preDotState === 1 && startDot === end - 1 && startDot === startPart + 1)
+        ? ""
+        : pathString.slice(startDot, end);
     },
-    parse(i) {
-      assertPath(i);
-      let e = { root: "", dir: "", base: "", ext: "", name: "" };
-      if (i.length === 0) return e;
-      i = removeUrlParams(this.toPosix(i));
-      let t = i.charCodeAt(0);
-      let r = this.isAbsolute(i);
-      let a;
+    parse(pathString) {
+      assertPath(pathString);
+      let result = { root: "", dir: "", base: "", ext: "", name: "" };
+      if (pathString.length === 0) return result;
+      pathString = removeUrlParams(this.toPosix(pathString));
+      let charCode = pathString.charCodeAt(0);
+      let absolute = this.isAbsolute(pathString);
+      let start;
       let s = "";
-      e.root = this.rootname(i);
-      if (r || this.hasProtocol(i)) {
-        a = 1;
+      result.root = this.rootname(pathString);
+      if (absolute || this.hasProtocol(pathString)) {
+        start = 1;
       } else {
-        a = 0;
+        start = 0;
       }
-      let o = -1;
-      let d = 0;
-      let c = -1;
-      let f = true;
-      let l = i.length - 1;
-      let b = 0;
-      for (; l >= a; --l) {
-        t = i.charCodeAt(l);
-        if (t === 47) {
-          if (!f) {
-            d = l + 1;
+      let startDot = -1;
+      let startPart = 0;
+      let end = -1;
+      let matchedSlash = true;
+      let index = pathString.length - 1;
+      let preDotState = 0;
+      for (; index >= start; --index) {
+        charCode = pathString.charCodeAt(index);
+        if (charCode === 47) {
+          if (!matchedSlash) {
+            startPart = index + 1;
             break;
           }
           continue;
         }
-        if (c === -1) {
-          f = false;
-          c = l + 1;
+        if (end === -1) {
+          matchedSlash = false;
+          end = index + 1;
         }
-        if (t === 46) {
-          if (o === -1) {
-            o = l;
+        if (charCode === 46) {
+          if (startDot === -1) {
+            startDot = index;
           } else {
-            if (b !== 1) {
-              b = 1;
+            if (preDotState !== 1) {
+              preDotState = 1;
             }
           }
         } else {
-          if (o !== -1) {
-            b = -1;
+          if (startDot !== -1) {
+            preDotState = -1;
           }
         }
       }
-      if (o === -1 || c === -1 || b === 0 || (b === 1 && o === c - 1 && o === d + 1)) {
-        if (c !== -1) {
-          if (d === 0 && r) {
-            e.base = e.name = i.slice(1, c);
+      if (
+        startDot === -1 ||
+        end === -1 ||
+        preDotState === 0 ||
+        (preDotState === 1 && startDot === end - 1 && startDot === startPart + 1)
+      ) {
+        if (end !== -1) {
+          if (startPart === 0 && absolute) {
+            result.base = result.name = pathString.slice(1, end);
           } else {
-            e.base = e.name = i.slice(d, c);
+            result.base = result.name = pathString.slice(startPart, end);
           }
         }
       } else {
-        if (d === 0 && r) {
-          e.name = i.slice(1, o);
-          e.base = i.slice(1, c);
+        if (startPart === 0 && absolute) {
+          result.name = pathString.slice(1, startDot);
+          result.base = pathString.slice(1, end);
         } else {
-          e.name = i.slice(d, o);
-          e.base = i.slice(d, c);
+          result.name = pathString.slice(startPart, startDot);
+          result.base = pathString.slice(startPart, end);
         }
-        e.ext = i.slice(o, c);
+        result.ext = pathString.slice(startDot, end);
       }
-      e.dir = this.dirname(i);
+      result.dir = this.dirname(pathString);
       if (s) {
-        e.dir = s + e.dir;
+        result.dir = s + result.dir;
       }
-      return e;
+      return result;
     },
     sep: "/",
     delimiter: ":",

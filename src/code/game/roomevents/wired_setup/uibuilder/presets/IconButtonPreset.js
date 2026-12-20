@@ -4,8 +4,8 @@ var IconButtonPreset = class extends WiredUIPreset {
   }
   _container;
   _onClick = null;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, presetWiredStyle) {
+    super(roomEvents, presetManager, presetWiredStyle);
   }
   setupPreset(e, onClick) {
     this._container = this._presetWiredStyle.createIconButton(e);

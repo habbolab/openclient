@@ -13,29 +13,33 @@ var SnowmanObjectiveGameObject = class SnowmanObjectiveGameObject extends SnowWa
   _enemiesRemaining;
   _outcome;
   _tile;
-  constructor(e, t) {
-    super(e.id, false);
-    this._location = new Location3D(e.snowmanLocationX, e.snowmanLocationY, 0);
+  constructor(snowmanData, snowWarGameStage) {
+    super(snowmanData.id, false);
+    this._location = new Location3D(snowmanData.snowmanLocationX, snowmanData.snowmanLocationY, 0);
     this._direction = new Direction360(
-      Direction360.direction8ToDirection360Value(Direction8.getDirection8(e.direction) ?? Direction8.SE),
+      Direction360.direction8ToDirection360Value(Direction8.getDirection8(snowmanData.direction) ?? Direction8.SE),
     );
-    this._height = e.collisionHeight;
-    this._maxHitPoints = e.maxHitPoints;
-    this._hitPoints = e.hitPoints;
-    this._currentWave = e.currentWave;
-    this._totalWaves = e.totalWaves;
-    this._enemiesRemaining = e.enemiesRemaining;
-    this._outcome = e.outcome;
-    let r = t.getTileAt(Tile.convertToTileX(e.snowmanLocationX), Tile.convertToTileY(e.snowmanLocationY));
-    if (r == null || !r.addGameObject(this)) throw new Error("Snowman objective must occupy an empty arena tile.");
-    this._tile = r;
-    t.blockSnowmanTile(r, this._height);
+    this._height = snowmanData.collisionHeight;
+    this._maxHitPoints = snowmanData.maxHitPoints;
+    this._hitPoints = snowmanData.hitPoints;
+    this._currentWave = snowmanData.currentWave;
+    this._totalWaves = snowmanData.totalWaves;
+    this._enemiesRemaining = snowmanData.enemiesRemaining;
+    this._outcome = snowmanData.outcome;
+    let tile = snowWarGameStage.getTileAt(
+      Tile.convertToTileX(snowmanData.snowmanLocationX),
+      Tile.convertToTileY(snowmanData.snowmanLocationY),
+    );
+    if (tile == null || !tile.addGameObject(this))
+      throw new Error("Snowman objective must occupy an empty arena tile.");
+    this._tile = tile;
+    snowWarGameStage.blockSnowmanTile(tile, this._height);
   }
   get numberOfVariables() {
     return SnowmanGameObjectData.NUMBER_OF_VARIABLES;
   }
-  getVariable(e) {
-    switch (e) {
+  getVariable(variableIndex) {
+    switch (variableIndex) {
       case 0:
         return SnowWarGameObjectData.OBJECT_TYPE_SNOWMAN_OBJECTIVE;
       case 1:
@@ -61,7 +65,7 @@ var SnowmanObjectiveGameObject = class SnowmanObjectiveGameObject extends SnowWa
       case 11:
         return this._outcome;
       default:
-        throw new Error(`No snowman variable ${String(e)}`);
+        throw new Error(`No snowman variable ${String(variableIndex)}`);
     }
   }
   get boundingType() {
@@ -125,11 +129,11 @@ var SnowmanObjectiveGameObject = class SnowmanObjectiveGameObject extends SnowWa
       this._outcome = outcome;
     }
   }
-  onSnowBallHit(e, t) {
+  onSnowBallHit(snowWarGameStage, snowBallGameObject) {
     if (
-      t.throwingHuman.isBot &&
-      t.throwingHuman.isActive &&
-      !t.throwingHuman.isDefeatedBot &&
+      snowBallGameObject.throwingHuman.isBot &&
+      snowBallGameObject.throwingHuman.isActive &&
+      !snowBallGameObject.throwingHuman.isDefeatedBot &&
       this._outcome === 0 &&
       this._hitPoints > 0
     ) {

@@ -21,8 +21,8 @@ var NativeApplicationProxy = class NativeApplicationProxy extends EventDispatche
     this.#applicationBridge?.removeEventListener?.("suspend", this.onApplicationSuspend);
     this.detachBrowserListeners();
   }
-  allowBackgroundExecution(e) {
-    this.#applicationBridge?.setBackgroundExecutionAllowed?.(e);
+  allowBackgroundExecution(allowed) {
+    this.#applicationBridge?.setBackgroundExecutionAllowed?.(allowed);
   }
   onApplicationActivate = __name(() => {
     this.dispatchEvent(new FlashEvent(NativeApplicationEvents.APPLICATION_ACTIVE));

@@ -3,8 +3,8 @@ var WiredLinkCreateNetworkMessageComposer = class {
     __name(this, "WiredLinkCreateNetworkMessageComposer");
   }
   _array;
-  constructor(e, t) {
-    this._array = [e | 0, t];
+  constructor(furniId, networkName) {
+    this._array = [furniId | 0, networkName];
   }
   getMessageArray() {
     return this._array;

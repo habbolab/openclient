@@ -13,14 +13,14 @@ var SkinParserUtil = class SkinParserUtil {
   static RENDERER_TYPE_STROKE = "stroke";
   static RENDERER_TYPE_UNKNOWN = "unknown";
   static RENDERER_TYPE_NULL = "null";
-  static parse(e, assetLibraryCollection, skinContainer) {
-    let a = {};
-    let s = {};
-    TypeCodeTable.fillTables(a, s);
+  static parse(xml, assetLibraryCollection, skinContainer) {
+    let typeCodesByName = {};
+    let typeNamesByCode = {};
+    TypeCodeTable.fillTables(typeCodesByName, typeNamesByCode);
     let map = new Map();
     let map2 = new Map();
     StateCodeTable.fillTables(map, map2);
-    let c = {
+    let rendererClasses = {
       [SkinParserUtil.RENDERER_TYPE_SKIN]: BitmapSkinRenderer,
       [SkinParserUtil.RENDERER_TYPE_BITMAP]: BitmapDataRenderer,
       [SkinParserUtil.RENDERER_TYPE_FILL]: FillSkinRenderer,
@@ -33,50 +33,67 @@ var SkinParserUtil = class SkinParserUtil {
       [SkinParserUtil.RENDERER_TYPE_UNKNOWN]: SkinRenderer,
       [SkinParserUtil.RENDERER_TYPE_NULL]: NullSkinRenderer,
     };
-    if (e == null) return;
-    let f = e.child("window").toArray();
-    for (let l of f) {
-      if (typeof l == "string") continue;
-      let b = l;
-      let _ = String(b.attribute("type"));
-      let u = String(b.attribute("intent"));
-      let p = Number.parseInt(String(b.attribute("style")), 10) || 0;
-      let m = String(b.attribute("asset"));
-      let v = String(b.attribute("layout"));
-      let w = String(b.attribute("window_layout"));
-      let I = String(b.attribute("renderer"));
-      let C = b.child("states");
-      let W = c[I];
-      let T = null;
-      if (W != null) {
-        T = new W(v);
-        let assetByName = assetLibraryCollection.getAssetByName(m);
+    if (xml == null) return;
+    let windowNodes = xml.child("window").toArray();
+    for (let windowNode of windowNodes) {
+      if (typeof windowNode == "string") continue;
+      let windowXml = windowNode;
+      let _ = String(windowXml.attribute("type"));
+      let intent = String(windowXml.attribute("intent"));
+      let style = Number.parseInt(String(windowXml.attribute("style")), 10) || 0;
+      let assetName = String(windowXml.attribute("asset"));
+      let layout = String(windowXml.attribute("layout"));
+      let windowLayoutName = String(windowXml.attribute("window_layout"));
+      let rendererName = String(windowXml.attribute("renderer"));
+      let statesXml = windowXml.child("states");
+      let RendererClass = rendererClasses[rendererName];
+      let skinRenderer = null;
+      if (RendererClass != null) {
+        skinRenderer = new RendererClass(layout);
+        let assetByName = assetLibraryCollection.getAssetByName(assetName);
         if (assetByName != null) {
-          T.parse(assetByName, C, assetLibraryCollection);
+          skinRenderer.parse(assetByName, statesXml, assetLibraryCollection);
         }
       }
       let defaultAttStruct = new DefaultAttStruct();
-      defaultAttStruct.threshold = b.attribute("treshold").length() > 0 ? Number(b.attribute("treshold")) : 10;
+      defaultAttStruct.threshold =
+        windowXml.attribute("treshold").length() > 0 ? Number(windowXml.attribute("treshold")) : 10;
       defaultAttStruct.background =
-        b.attribute("background").length() > 0 ? String(b.attribute("background")) === "true" : false;
-      defaultAttStruct.blend = b.attribute("blend").length() > 0 ? Number(b.attribute("blend")) : 1;
-      defaultAttStruct.color = b.attribute("color").length() > 0 ? Number(b.attribute("color")) : 16777215;
+        windowXml.attribute("background").length() > 0 ? String(windowXml.attribute("background")) === "true" : false;
+      defaultAttStruct.blend = windowXml.attribute("blend").length() > 0 ? Number(windowXml.attribute("blend")) : 1;
+      defaultAttStruct.color =
+        windowXml.attribute("color").length() > 0 ? Number(windowXml.attribute("color")) : 16777215;
       defaultAttStruct.width_min =
-        b.attribute("width_min").length() > 0 ? Number(b.attribute("width_min")) : Number.MIN_SAFE_INTEGER;
+        windowXml.attribute("width_min").length() > 0
+          ? Number(windowXml.attribute("width_min"))
+          : Number.MIN_SAFE_INTEGER;
       defaultAttStruct.width_max =
-        b.attribute("width_max").length() > 0 ? Number(b.attribute("width_max")) : Number.MAX_SAFE_INTEGER;
+        windowXml.attribute("width_max").length() > 0
+          ? Number(windowXml.attribute("width_max"))
+          : Number.MAX_SAFE_INTEGER;
       defaultAttStruct.height_min =
-        b.attribute("height_min").length() > 0 ? Number(b.attribute("height_min")) : Number.MIN_SAFE_INTEGER;
+        windowXml.attribute("height_min").length() > 0
+          ? Number(windowXml.attribute("height_min"))
+          : Number.MIN_SAFE_INTEGER;
       defaultAttStruct.height_max =
-        b.attribute("height_max").length() > 0 ? Number(b.attribute("height_max")) : Number.MAX_SAFE_INTEGER;
-      let S = null;
-      if (w.length > 0) {
-        let assetByName = assetLibraryCollection.getAssetByName(w);
+        windowXml.attribute("height_max").length() > 0
+          ? Number(windowXml.attribute("height_max"))
+          : Number.MAX_SAFE_INTEGER;
+      let windowLayoutBitmap = null;
+      if (windowLayoutName.length > 0) {
+        let assetByName = assetLibraryCollection.getAssetByName(windowLayoutName);
         if (assetByName != null) {
-          S = assetByName.content;
+          windowLayoutBitmap = assetByName.content;
         }
       }
-      skinContainer.addSkinRenderer(a[_], p, u, T, S, defaultAttStruct);
+      skinContainer.addSkinRenderer(
+        typeCodesByName[_],
+        style,
+        intent,
+        skinRenderer,
+        windowLayoutBitmap,
+        defaultAttStruct,
+      );
     }
   }
 };

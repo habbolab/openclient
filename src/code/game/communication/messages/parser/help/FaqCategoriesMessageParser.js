@@ -15,12 +15,12 @@ var FaqCategoriesMessageParser = class {
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) {
       let habboMap = new HabboMap();
-      let s = wrapper.readInteger();
-      let o = wrapper.readString();
-      let d = wrapper.readInteger();
-      habboMap.add("name", o);
-      habboMap.add("count", d);
-      this._data.add(s, habboMap);
+      let categoryId = wrapper.readInteger();
+      let categoryName = wrapper.readString();
+      let articleCount = wrapper.readInteger();
+      habboMap.add("name", categoryName);
+      habboMap.add("count", articleCount);
+      this._data.add(categoryId, habboMap);
     }
     return true;
   }

@@ -2,8 +2,8 @@ var LegsView = class extends CategoryBaseView {
   static {
     __name(this, "LegsView");
   }
-  constructor(e) {
-    super(e);
+  constructor(model) {
+    super(model);
   }
   init() {
     if (this._window == null) {
@@ -45,9 +45,9 @@ var LegsView = class extends CategoryBaseView {
       this.updateGridView(this._currentCategoryId);
     }
   }
-  windowEventProc = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK)
-      switch (t.name) {
+  windowEventProc = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK)
+      switch (target.name) {
         case "tab_pants":
           this.switchCategory(AvatarFigurePartType.LEGS);
           break;
@@ -58,17 +58,17 @@ var LegsView = class extends CategoryBaseView {
           this.switchCategory(AvatarFigurePartType.WAIST_ACCESSORY);
           break;
       }
-    else if (e.type === WindowMouseEvent.OVER) {
-      if (["tab_pants", "tab_shoes", "tab_belts"].includes(t.name)) {
-        this.activateTab(t.name);
+    else if (event.type === WindowMouseEvent.OVER) {
+      if (["tab_pants", "tab_shoes", "tab_belts"].includes(target.name)) {
+        this.activateTab(target.name);
       }
     } else {
       if (
-        e.type === WindowMouseEvent.OUT &&
-        ["tab_pants", "tab_shoes", "tab_belts"].includes(t.name) &&
-        this._currentTabName !== t.name
+        event.type === WindowMouseEvent.OUT &&
+        ["tab_pants", "tab_shoes", "tab_belts"].includes(target.name) &&
+        this._currentTabName !== target.name
       ) {
-        this.inactivateTab(t.name);
+        this.inactivateTab(target.name);
       }
     }
   }, "windowEventProc");

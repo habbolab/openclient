@@ -1,6 +1,6 @@
-function pushStringAttribute(i, e, t) {
-  if (!(typeof t != "string" || t === "")) {
-    i.push(`${e}="${escapeXmlAttribute(t)}"`);
+function pushStringAttribute(parts, name, value) {
+  if (!(typeof value != "string" || value === "")) {
+    parts.push(`${name}="${escapeXmlAttribute(value)}"`);
   }
 }
 __name(pushStringAttribute, "pushStringAttribute");

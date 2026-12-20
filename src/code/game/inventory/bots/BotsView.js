@@ -45,18 +45,18 @@ var BotsView = class BotsView {
       this.updateContainerVisibility();
     }
   }
-  removeItem(e) {
+  removeItem(botId) {
     if (!this._isInitialized) return;
-    let t = this._gridItems.remove(e);
-    if (t != null) {
-      if (t.window != null) {
-        this._grid?.removeGridItem(t.window);
+    let gridItem = this._gridItems.remove(botId);
+    if (gridItem != null) {
+      if (gridItem.window != null) {
+        this._grid?.removeGridItem(gridItem.window);
       }
-      if (this._selectedGridItem === t) {
+      if (this._selectedGridItem === gridItem) {
         this._selectedGridItem = null;
         this.selectFirst();
       }
-      t.dispose();
+      gridItem.dispose();
     }
   }
   addItem(botData) {
@@ -76,8 +76,8 @@ var BotsView = class BotsView {
       }
     }
   }
-  placeItemToRoom(e, t = false) {
-    this._model?.placeItemToRoom(e, t);
+  placeItemToRoom(botId, t = false) {
+    this._model?.placeItemToRoom(botId, t);
   }
   getWindowContainer() {
     if (!this._isInitialized) {
@@ -96,18 +96,18 @@ var BotsView = class BotsView {
   updateState() {
     if (!this._isInitialized) return;
     let length = this._model?.items.length ?? 0;
-    let t = BotsView.STATE_CONTENT;
+    let state = BotsView.STATE_CONTENT;
     if (this._model?.isListInitialized() ?? false) {
       if (length === 0) {
-        t = BotsView.STATE_EMPTY;
+        state = BotsView.STATE_EMPTY;
       }
     } else {
-      t = BotsView.STATE_INITIALIZING;
+      state = BotsView.STATE_INITIALIZING;
     }
-    if (this._currentState !== t) {
-      this._currentState = t;
+    if (this._currentState !== state) {
+      this._currentState = state;
       this.updateContainerVisibility();
-      if (t === BotsView.STATE_CONTENT) {
+      if (state === BotsView.STATE_CONTENT) {
         this.updateGrid();
         this.updatePreview();
       }
@@ -116,23 +116,25 @@ var BotsView = class BotsView {
   getGridItemImage(botData) {
     return this.getItemImage(botData, 3, false, AvatarScaleType.LARGE);
   }
-  getItemImage(botData, t, r, a) {
-    let avatarImage = this._avatarRenderer?.createAvatarImage(botData.figure, a, botData.gender, this);
+  getItemImage(botData, direction, fullBody, scaleType) {
+    let avatarImage = this._avatarRenderer?.createAvatarImage(botData.figure, scaleType, botData.gender, this);
     if (avatarImage == null) return null;
-    avatarImage.setDirection(AvatarSetType.FULL, t);
-    let o = r ? avatarImage.getCroppedImage(AvatarSetType.FULL) : avatarImage.getCroppedImage(AvatarSetType.HEAD);
+    avatarImage.setDirection(AvatarSetType.FULL, direction);
+    let image = fullBody
+      ? avatarImage.getCroppedImage(AvatarSetType.FULL)
+      : avatarImage.getCroppedImage(AvatarSetType.HEAD);
     avatarImage.dispose();
-    return o;
+    return image;
   }
-  avatarImageReady(e) {
+  avatarImageReady(figure) {
     if (!this.disposed)
-      for (let t of this._gridItems.getValues())
-        if (t.data?.figure === e) {
-          t.setImage(this.getGridItemImage(t.data) ?? new BitmapData(1, 1, true, 0));
+      for (let gridItem of this._gridItems.getValues())
+        if (gridItem.data?.figure === figure) {
+          gridItem.setImage(this.getGridItemImage(gridItem.data) ?? new BitmapData(1, 1, true, 0));
         }
   }
-  selectById(e) {
-    this.setSelectedGridItem(this._gridItems.getValue(e) ?? null);
+  selectById(botId) {
+    this.setSelectedGridItem(this._gridItems.getValue(botId) ?? null);
   }
   selectFirst() {
     if (this._gridItems.length === 0) {
@@ -165,7 +167,7 @@ var BotsView = class BotsView {
       this.placeItemToRoom(data.id);
     }
   }, "startPlacingHandler");
-  windowEventHandler = __name((e, t) => {}, "windowEventHandler");
+  windowEventHandler = __name((windowEvent, windowModel) => {}, "windowEventHandler");
   updateContainerVisibility() {
     if (this._model?.controller.currentCategoryId !== InventoryCategory.BOTS || this._view == null) return;
     let loadingContainer = this._model.controller.view.loadingContainer;
@@ -219,49 +221,53 @@ var BotsView = class BotsView {
   }
   updatePreview(botGridItem = null) {
     if (this._view == null) return;
-    let t = new BitmapData(1, 1, true, 0);
-    let r = "";
-    let a = "";
-    let s = false;
+    let image = new BitmapData(1, 1, true, 0);
+    let name = "";
+    let motto = "";
+    let hasBot = false;
     if (botGridItem?.data != null) {
       let data = botGridItem.data;
-      r = data.name;
-      a = data.motto;
-      t = this.getItemImage(data, 4, true, AvatarScaleType.LARGE) ?? t;
-      s = true;
+      name = data.name;
+      motto = data.motto;
+      image = this.getItemImage(data, 4, true, AvatarScaleType.LARGE) ?? image;
+      hasBot = true;
     }
     let childByName = this._view.findChildByName("preview_image");
     if (childByName != null) {
       let bitmapData = new BitmapData(childByName.width, childByName.height, true, 0);
       bitmapData.copyPixels(
-        t,
-        t.rect,
-        new FlashPoint(bitmapData.width / 2 - t.width / 2, bitmapData.height / 2 - t.height / 2),
+        image,
+        image.rect,
+        new FlashPoint(bitmapData.width / 2 - image.width / 2, bitmapData.height / 2 - image.height / 2),
       );
       childByName.bitmap?.dispose();
       childByName.bitmap = bitmapData;
     }
-    t.dispose();
+    image.dispose();
     let childByName2 = this._view.findChildByName("bot_name");
     let childByName3 = this._view.findChildByName("bot_description");
     if (childByName2 != null) {
-      childByName2.caption = r;
+      childByName2.caption = name;
     }
     if (childByName3 != null) {
-      childByName3.caption = a;
+      childByName3.caption = motto;
     }
     let areBotsAllowed = this._model?.roomSession?.areBotsAllowed ?? false;
     let isRoomOwner = this._model?.roomSession?.isRoomOwner ?? false;
-    let b = this._view.findChildByName("preview_info");
-    if (b != null) {
-      b.caption = isRoomOwner ? "" : areBotsAllowed ? "${inventory.bots.allowed}" : "${inventory.bots.forbidden}";
+    let previewInfo = this._view.findChildByName("preview_info");
+    if (previewInfo != null) {
+      previewInfo.caption = isRoomOwner
+        ? ""
+        : areBotsAllowed
+          ? "${inventory.bots.allowed}"
+          : "${inventory.bots.forbidden}";
     }
-    let _ = this._view.findChildByName("place_button");
-    if (_ != null) {
-      if (s && (isRoomOwner || areBotsAllowed)) {
-        _.enable();
+    let placeButton = this._view.findChildByName("place_button");
+    if (placeButton != null) {
+      if (hasBot && (isRoomOwner || areBotsAllowed)) {
+        placeButton.enable();
       } else {
-        _.disable();
+        placeButton.disable();
       }
     }
   }
@@ -270,7 +276,7 @@ var BotsView = class BotsView {
     this._view = this._model?.controller.view.getView(InventoryCategory.BOTS) ?? null;
     if (this._view == null) return;
     this._view.visible = false;
-    this._view.procedure = (...r) => this.windowEventHandler(r[0], r[1]);
+    this._view.procedure = (...args) => this.windowEventHandler(args[0], args[1]);
     this.addUnseenItemSymbols();
     this._grid = this._view.findChildByName("grid");
     this._view.findChildByName("place_button")?.addEventListener(WindowMouseEvent.CLICK, this.startPlacingHandler);

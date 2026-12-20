@@ -13,19 +13,22 @@ var EndCinematic = class extends DefaultActionType {
   advancedAlwaysVisible() {
     return true;
   }
-  userSelectionTitle(e) {
+  userSelectionTitle(selectionIndex) {
     return "wiredfurni.params.cinematic.viewers";
   }
-  buildInputs(e, t, r) {
-    this._duration = e.createNamedNumberInput(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._duration = presetManager.createNamedNumberInput(
       new NumberInputParam(800, 0, 2e4),
       this.l("cinematic.zoom_back_duration"),
     );
-    this._r977fd1cf0ba888 = e.createCheckboxOption(new CheckboxOptionParam(this.l("cinematic.stop_effects")), true);
-    r.addElements(
-      e.createSection(
+    this._r977fd1cf0ba888 = presetManager.createCheckboxOption(
+      new CheckboxOptionParam(this.l("cinematic.stop_effects")),
+      true,
+    );
+    wiredUIBuilder.addElements(
+      presetManager.createSection(
         this.l("cinematic.camera"),
-        e.createSimpleListView(true, [this._duration, this._r977fd1cf0ba888]),
+        presetManager.createSimpleListView(true, [this._duration, this._r977fd1cf0ba888]),
       ),
     );
   }

@@ -17,41 +17,51 @@ var LevelProgressPathAnimator = class LevelProgressPathAnimator {
   get target() {
     return this._target;
   }
-  snapTo(levelProgressPathSample, t) {
+  snapTo(levelProgressPathSample, timeMs) {
     this._target = LevelProgressPathSample.normalize(levelProgressPathSample);
-    this._path.snapTo(LevelProgressPathAnimator.resolveLevelProgressPath(this._target), t);
+    this._path.snapTo(LevelProgressPathAnimator.resolveLevelProgressPath(this._target), timeMs);
   }
-  setTarget(levelProgressPathSample, t) {
+  setTarget(levelProgressPathSample, timeMs) {
     this._target = LevelProgressPathSample.normalize(levelProgressPathSample);
-    this._path.setTarget(LevelProgressPathAnimator.resolveLevelProgressPath(this._target), t);
+    this._path.setTarget(LevelProgressPathAnimator.resolveLevelProgressPath(this._target), timeMs);
   }
-  needsUpdate(e, t) {
-    return this._path.needsUpdate(e, t);
+  needsUpdate(timeMs, pixelScale) {
+    return this._path.needsUpdate(timeMs, pixelScale);
   }
-  update(e) {
-    return this._path.update(e);
+  update(timeMs) {
+    return this._path.update(timeMs);
   }
   get displayed() {
     return LevelProgressPathAnimator.resolveLevelProgressPathDisplay(this._path.value, this._target);
   }
-  static resolveLevelProgressSampleProgress(e, t, r, a, s) {
-    return s && Number.isFinite(t) && Number.isFinite(r) && Number.isFinite(a) && r === a && t >= a ? 1 : e;
+  static resolveLevelProgressSampleProgress(progress, value, minValue, maxValue, isMaxed) {
+    return isMaxed &&
+      Number.isFinite(value) &&
+      Number.isFinite(minValue) &&
+      Number.isFinite(maxValue) &&
+      minValue === maxValue &&
+      value >= maxValue
+      ? 1
+      : progress;
   }
-  static resolveLevelProgressPathDisplay(e, levelProgressPathSample) {
-    let r = LevelProgressPathSample.normalize(levelProgressPathSample);
-    let a = this.resolveLevelProgressPath(r);
-    if (Math.abs(e - a) <= this.PROGRESS_EPSILON) return { level: r.level, progress: r.progress };
-    let s = Number.isFinite(e) ? Math.max(0, e) : 0;
-    let o = Math.floor(s) | 0;
-    let d = s - o;
-    return d <= this.PROGRESS_EPSILON
-      ? { level: o, progress: 0 }
-      : 1 - d <= this.PROGRESS_EPSILON
-        ? { level: o + 1, progress: 0 }
-        : { level: o, progress: d };
+  static resolveLevelProgressPathDisplay(path, levelProgressPathSample) {
+    let normalizedSample = LevelProgressPathSample.normalize(levelProgressPathSample);
+    let samplePath = this.resolveLevelProgressPath(normalizedSample);
+    if (Math.abs(path - samplePath) <= this.PROGRESS_EPSILON)
+      return { level: normalizedSample.level, progress: normalizedSample.progress };
+    let clampedPath = Number.isFinite(path) ? Math.max(0, path) : 0;
+    let level = Math.floor(clampedPath) | 0;
+    let fraction = clampedPath - level;
+    return fraction <= this.PROGRESS_EPSILON
+      ? { level, progress: 0 }
+      : 1 - fraction <= this.PROGRESS_EPSILON
+        ? { level: level + 1, progress: 0 }
+        : { level, progress: fraction };
   }
   static resolveLevelProgressPath(levelProgressPathSample) {
-    let t = LevelProgressPathSample.normalize(levelProgressPathSample);
-    return t.isMaxed && t.progress >= 1 ? t.level : t.level + t.progress;
+    let normalizedSample = LevelProgressPathSample.normalize(levelProgressPathSample);
+    return normalizedSample.isMaxed && normalizedSample.progress >= 1
+      ? normalizedSample.level
+      : normalizedSample.level + normalizedSample.progress;
   }
 };

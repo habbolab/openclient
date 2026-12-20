@@ -59,22 +59,22 @@ var VariableLeaderboardView = class VariableLeaderboardView {
   _applyingAnchor = false;
   _disposed = false;
   setDependencies(avatarRenderManager, groupsManager) {
-    for (let r of this._rowViews) r.setDependencies(avatarRenderManager, groupsManager);
+    for (let rowView of this._rowViews) rowView.setDependencies(avatarRenderManager, groupsManager);
   }
   setDescriptor(descriptor, selectedVariableId) {
-    let r = !this.hasSameChoiceStructure(descriptor.choices);
+    let choicesChanged = !this.hasSameChoiceStructure(descriptor.choices);
     let locationEditActive = this._locationEditActive;
     let locationEditFaded = this._locationEditFaded;
-    if (r && (locationEditActive || locationEditFaded)) {
+    if (choicesChanged && (locationEditActive || locationEditFaded)) {
       this.setLocationEditState(false, false);
     }
     this._descriptor = descriptor;
     this._selectedVariableId = selectedVariableId;
-    if (r) {
+    if (choicesChanged) {
       this.rebuildChoices();
     }
     this.applyPresentation();
-    if (r && (locationEditActive || locationEditFaded)) {
+    if (choicesChanged && (locationEditActive || locationEditFaded)) {
       this.setLocationEditState(locationEditActive, locationEditFaded);
     }
   }
@@ -107,46 +107,47 @@ var VariableLeaderboardView = class VariableLeaderboardView {
     if (this._descriptor == null) return;
     this.descriptionText.text = this._editDraft == null ? this._descriptor.description : this._editDraft.description;
     this.descriptionText.visible = this.descriptionText.text.length > 0;
-    let e = [];
-    let t = [];
-    let r = [];
-    let a = this._editDraft == null ? this._descriptor.sortMode : this._editDraft.sortMode;
+    let columnTypes = [];
+    let labels = [];
+    let widths = [];
+    let sortMode = this._editDraft == null ? this._descriptor.sortMode : this._editDraft.sortMode;
     for (let c of this._editDraft == null ? this._descriptor.columns : this._editDraft.columns) {
-      e.push(c.type);
-      t.push(c.label);
-      r.push(c.pixelWidth);
+      columnTypes.push(c.type);
+      labels.push(c.label);
+      widths.push(c.pixelWidth);
     }
-    let s = VariableLeaderboardView.RANK_GUTTER_WIDTH;
-    for (let c of r) s += c;
-    this._window.width = Math.max(VariableLeaderboardView.MIN_WINDOW_WIDTH, s + this._windowExtraWidth);
-    let o = this._editDraft == null ? this._descriptor.entriesPerPage : this._editDraft.entriesPerPage;
-    this.rowsList.height = o * this._rowTemplate.height;
+    let totalWidth = VariableLeaderboardView.RANK_GUTTER_WIDTH;
+    for (let c of widths) totalWidth += c;
+    this._window.width = Math.max(VariableLeaderboardView.MIN_WINDOW_WIDTH, totalWidth + this._windowExtraWidth);
+    let entriesPerPage = this._editDraft == null ? this._descriptor.entriesPerPage : this._editDraft.entriesPerPage;
+    this.rowsList.height = entriesPerPage * this._rowTemplate.height;
     this._window.height = this.rowsList.height + this._windowExtraHeight;
-    let d = VariableLeaderboardView.RANK_GUTTER_WIDTH;
+    let columnX = VariableLeaderboardView.RANK_GUTTER_WIDTH;
     for (let i = 0; i < this._headerViews.length; i++) {
-      if (i >= e.length) {
+      if (i >= columnTypes.length) {
         this._headerViews[i].hide();
         continue;
       }
-      this._headerViews[i].setColumn(e[i], t[i], a, d, r[i]);
-      d += r[i];
+      this._headerViews[i].setColumn(columnTypes[i], labels[i], sortMode, columnX, widths[i]);
+      columnX += widths[i];
     }
-    for (let c of this._rowViews) c.configureColumns(e, r, this.rowsList.width);
+    for (let c of this._rowViews) c.configureColumns(columnTypes, widths, this.rowsList.width);
     this.refreshChoiceRows();
     this.updateTitle();
   }
-  hasSameChoiceStructure(e) {
-    if (this._choiceRowViews.length !== e.length) return false;
-    for (let i = 0; i < e.length; i++) if (this._choiceRowViews[i].variableId !== e[i].variableId) return false;
+  hasSameChoiceStructure(choices) {
+    if (this._choiceRowViews.length !== choices.length) return false;
+    for (let i = 0; i < choices.length; i++)
+      if (this._choiceRowViews[i].variableId !== choices[i].variableId) return false;
     return true;
   }
   rebuildChoices() {
     this.clearChoiceViews();
-    for (let e of this._descriptor.choices) {
+    for (let choice of this._descriptor.choices) {
       let variableLeaderboardChoiceRowView = new VariableLeaderboardChoiceRowView(
         this._choiceTemplate,
-        e.variableId,
-        this.effectiveChoiceName(e),
+        choice.variableId,
+        this.effectiveChoiceName(choice),
         (event) => this.onChoiceSelected(event),
       );
       this._choiceRowViews.push(variableLeaderboardChoiceRowView);
@@ -165,33 +166,33 @@ var VariableLeaderboardView = class VariableLeaderboardView {
   }
   effectiveChoiceName(variableLeaderboardChoiceData) {
     if (this._editDraft != null) {
-      let t = this._editDraft.displayOverrideFor(variableLeaderboardChoiceData.variableId);
-      if (t != null) return t;
-      let r = this.editTechnicalName(variableLeaderboardChoiceData.variableId);
-      if (r != null) return VariableLeaderboardDisplayNameFormatter.suggest(r);
+      let displayOverride = this._editDraft.displayOverrideFor(variableLeaderboardChoiceData.variableId);
+      if (displayOverride != null) return displayOverride;
+      let technicalName = this.editTechnicalName(variableLeaderboardChoiceData.variableId);
+      if (technicalName != null) return VariableLeaderboardDisplayNameFormatter.suggest(technicalName);
     }
     return variableLeaderboardChoiceData.displayName;
   }
-  editTechnicalName(e) {
+  editTechnicalName(variableId) {
     if (this._editContext == null) return null;
-    for (let t of this._editContext.choices) if (t.variableId === e) return t.technicalName;
+    for (let choice of this._editContext.choices) if (choice.variableId === variableId) return choice.technicalName;
     return null;
   }
   updateTitle() {
     if (this._descriptor == null) return;
     let choices = this._descriptor.choices;
-    let t = choices.length > 1;
-    let r = this._editDraft == null ? this._descriptor.title : this._editDraft.title;
-    if (t) {
-      for (let a of choices)
-        if (a.variableId === this._selectedVariableId) {
-          r += ": " + this.effectiveChoiceName(a);
+    let hasMultipleChoices = choices.length > 1;
+    let title = this._editDraft == null ? this._descriptor.title : this._editDraft.title;
+    if (hasMultipleChoices) {
+      for (let choice of choices)
+        if (choice.variableId === this._selectedVariableId) {
+          title += ": " + this.effectiveChoiceName(choice);
           break;
         }
     }
-    this.titleText.text = r;
-    this.choiceToggle.visible = t;
-    if (!t) {
+    this.titleText.text = title;
+    this.choiceToggle.visible = hasMultipleChoices;
+    if (!hasMultipleChoices) {
       this.hideChoiceDropdown();
     }
   }
@@ -206,25 +207,25 @@ var VariableLeaderboardView = class VariableLeaderboardView {
     this.choiceDropdown.visible = false;
   }
   clearChoiceViews() {
-    let e = this._window != null && !this._window.disposed ? this.choiceList : null;
-    for (let t of this._choiceRowViews) {
-      let window = t.window;
-      if (e != null && window != null && !window.disposed && window.parent === e) {
-        e.removeListItem(window);
+    let choiceList = this._window != null && !this._window.disposed ? this.choiceList : null;
+    for (let choiceRowView of this._choiceRowViews) {
+      let window = choiceRowView.window;
+      if (choiceList != null && window != null && !window.disposed && window.parent === choiceList) {
+        choiceList.removeListItem(window);
       }
-      t.dispose();
+      choiceRowView.dispose();
     }
     this._choiceRowViews = [];
   }
-  setRowAt(e, variableLeaderboardRowData, r) {
-    this._rowViews[e | 0].setData(variableLeaderboardRowData, r);
+  setRowAt(index, variableLeaderboardRowData, currentTime) {
+    this._rowViews[index | 0].setData(variableLeaderboardRowData, currentTime);
   }
-  clearRowAt(e) {
-    this._rowViews[e | 0].clear();
+  clearRowAt(index) {
+    this._rowViews[index | 0].clear();
   }
-  setBodyState(e) {
-    let t = e === VariableLeaderboardController.BODY_AVAILABLE;
-    switch (((this.rowsList.visible = t), (this.bodyStateText.visible = !t), e)) {
+  setBodyState(bodyState) {
+    let available = bodyState === VariableLeaderboardController.BODY_AVAILABLE;
+    switch (((this.rowsList.visible = available), (this.bodyStateText.visible = !available), bodyState)) {
       case VariableLeaderboardController.BODY_LOADING:
         this.bodyStateText.text = "${wiredfurni.variable_leaderboard.loading}";
         break;
@@ -235,21 +236,21 @@ var VariableLeaderboardView = class VariableLeaderboardView {
         this.bodyStateText.text = "";
     }
   }
-  setPager(e, t, r, a) {
+  setPager(pageNumber, pageCount, previousEnabled, nextEnabled) {
     this.pageText.text = this._roomEvents.localization.getLocalizationWithParams(
       "wiredfurni.variable_leaderboard.page",
       "Page %page% / %pages%",
       "page",
-      String(e | 0),
+      String(pageNumber | 0),
       "pages",
-      String(t | 0),
+      String(pageCount | 0),
     );
-    if (r) {
+    if (previousEnabled) {
       this.previousButton.enable();
     } else {
       this.previousButton.disable();
     }
-    if (a) {
+    if (nextEnabled) {
       this.nextButton.enable();
     } else {
       this.nextButton.disable();
@@ -261,12 +262,12 @@ var VariableLeaderboardView = class VariableLeaderboardView {
   onNextPage = __name((...e) => {
     this._controller.showNextPage(this._overlayInstanceId);
   }, "onNextPage");
-  setAnchor(e, t) {
+  setAnchor(anchor, scale) {
     this._applyingAnchor = true;
     try {
-      this._scaledWindow.scale = t;
+      this._scaledWindow.scale = scale;
       let windowPosition = VariableLeaderboardLocationProjector.getWindowPosition(
-        e,
+        anchor,
         this.window.width,
         this.window.height,
       );
@@ -286,8 +287,8 @@ var VariableLeaderboardView = class VariableLeaderboardView {
       );
     }
   }, "onWindowRelocated");
-  refreshRelativeTimes(e) {
-    for (let t of this._rowViews) t.refreshRelativeTimes(e);
+  refreshRelativeTimes(currentTime) {
+    for (let rowView of this._rowViews) rowView.refreshRelativeTimes(currentTime);
   }
   get overlayInstanceId() {
     return this._overlayInstanceId;

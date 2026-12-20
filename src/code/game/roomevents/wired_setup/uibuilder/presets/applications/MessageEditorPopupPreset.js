@@ -21,10 +21,20 @@ var MessageEditorPopupPreset = class MessageEditorPopupPreset extends WiredUIPre
   _list;
   _content;
   _frame;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e, t, r, onTextChanged, previewStyle, previewBubbleWidth, previewChatType, previewUsername, f) {
+  setupPreset(
+    maxCharacters,
+    maxLines,
+    wordwrap,
+    onTextChanged,
+    previewStyle,
+    previewBubbleWidth,
+    previewChatType,
+    previewUsername,
+    textFilter,
+  ) {
     this._onTextChanged = onTextChanged;
     this._previewStyle = previewStyle;
     this._previewBubbleWidth = previewBubbleWidth;
@@ -32,8 +42,19 @@ var MessageEditorPopupPreset = class MessageEditorPopupPreset extends WiredUIPre
     this._previewUsername = previewUsername;
     let presetManager = this._presetManager;
     this._editor = presetManager.createTextArea(
-      new TextAreaParam(MessageEditorPopupPreset.EDITOR_HEIGHT, -1, t | 0, -1, e | 0, "", null, null, true, !!r),
-      f,
+      new TextAreaParam(
+        MessageEditorPopupPreset.EDITOR_HEIGHT,
+        -1,
+        maxLines | 0,
+        -1,
+        maxCharacters | 0,
+        "",
+        null,
+        null,
+        true,
+        !!wordwrap,
+      ),
+      textFilter,
     );
     this._toolbar = presetManager.createMessageEditorToolbar(
       (event) => this.onTagRequested(event),
@@ -43,7 +64,7 @@ var MessageEditorPopupPreset = class MessageEditorPopupPreset extends WiredUIPre
       (event) => this.onReferenceDropdownOpenChanged(event),
     );
     this._palette = presetManager.createMessageEditorPalette(
-      (b, _) => this.onColorSelected(b, _),
+      (tagName, rgb) => this.onColorSelected(tagName, rgb),
       (event) => this.onSwatchHoverChanged(event),
     );
     this._preview = presetManager.createMessageEditorPreview();
@@ -58,8 +79,8 @@ var MessageEditorPopupPreset = class MessageEditorPopupPreset extends WiredUIPre
     this._editor.addChangeListener(this.onEditorTextChanged);
     this._toolbar.updateCounter(this._editor.currentLength, this._editor.maxCharacters);
   }
-  open(e) {
-    this.syncText(e);
+  open(text) {
+    this.syncText(text);
     this.refreshPreview();
     if (this._frame.window.parent == null) {
       this._roomEvents.windowManager
@@ -73,17 +94,17 @@ var MessageEditorPopupPreset = class MessageEditorPopupPreset extends WiredUIPre
     }
     this._frame.window.activate();
   }
-  syncText(e) {
+  syncText(text) {
     this._syncingText = true;
     try {
-      this._editor.text = e;
+      this._editor.text = text;
     } finally {
       this._syncingText = false;
     }
     this._toolbar.updateCounter(this._editor.currentLength, this._editor.maxCharacters);
   }
-  setTextReferences(e) {
-    this._toolbar.setTextReferences(e);
+  setTextReferences(placeholderNames) {
+    this._toolbar.setTextReferences(placeholderNames);
   }
   hide() {
     this._palette.hide();
@@ -106,13 +127,13 @@ var MessageEditorPopupPreset = class MessageEditorPopupPreset extends WiredUIPre
       this._previewBubbleWidth() | 0,
     );
   }
-  onEditorTextChanged = __name((e) => {
+  onEditorTextChanged = __name((text) => {
     this._toolbar.updateCounter(this._editor.currentLength, this._editor.maxCharacters);
     if (this.isOpen) {
       this.refreshPreview();
     }
     if (!this._syncingText) {
-      this._onTextChanged(e);
+      this._onTextChanged(text);
     }
   }, "onEditorTextChanged");
   onTagRequested(event) {
@@ -131,9 +152,9 @@ var MessageEditorPopupPreset = class MessageEditorPopupPreset extends WiredUIPre
     this._palette.window.y = flashPoint.y - flashPoint2.y + this._toolbar.colorButtonWindow.height;
     this._palette.toggle();
   }
-  onColorSelected(e, t) {
-    if (this.applyTag(e)) {
-      this._toolbar.colorIndicator = t;
+  onColorSelected(tagName, rgb) {
+    if (this.applyTag(tagName)) {
+      this._toolbar.colorIndicator = rgb;
     }
   }
   onAlign() {
@@ -155,10 +176,10 @@ var MessageEditorPopupPreset = class MessageEditorPopupPreset extends WiredUIPre
   updateEditorSelectable() {
     this._editor.selectable = !this._swatchHovered && !this._referenceDropdownOpen;
   }
-  applyTag(e) {
-    let t = this._editor.wrapSelection(`[${e}]`, `[/${e}]`);
+  applyTag(tag) {
+    let wrapped = this._editor.wrapSelection(`[${tag}]`, `[/${tag}]`);
     this._editor.focus();
-    return t;
+    return wrapped;
   }
   get window() {
     return this._frame.window;

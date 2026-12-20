@@ -1,4 +1,4 @@
-function finiteNumberOrNull(i) {
-  return typeof i == "number" && Number.isFinite(i) ? i : null;
+function finiteNumberOrNull(value) {
+  return typeof value == "number" && Number.isFinite(value) ? value : null;
 }
 __name(finiteNumberOrNull, "finiteNumberOrNull");

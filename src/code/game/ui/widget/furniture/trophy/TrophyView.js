@@ -35,25 +35,25 @@ var TrophyView = class {
 `,
       );
     }
-    let o = this._window?.findChildByName("date");
-    if (o != null && this._widget != null) {
-      o.text = this._widget.date;
+    let dateText = this._window?.findChildByName("date");
+    if (dateText != null && this._widget != null) {
+      dateText.text = this._widget.date;
     }
-    let d = this._window?.findChildByName("name");
-    if (d != null && this._widget != null) {
-      d.text = this._widget.name;
+    let nameText = this._window?.findChildByName("name");
+    if (nameText != null && this._widget != null) {
+      nameText.text = this._widget.name;
     }
     let assetByName2 = this._widget?.assets?.getAssetByName(
       TrophyTheme.getBackgroundAssetName(this._widget?.backgroundTheme ?? TrophyTheme.GOLD),
     );
-    let f = this._window?.findChildByName("trophy_bg");
-    if (f != null && this._widget != null) {
-      f.color = this._widget.color;
+    let backgroundImage = this._window?.findChildByName("trophy_bg");
+    if (backgroundImage != null && this._widget != null) {
+      backgroundImage.color = this._widget.color;
     }
-    if (assetByName2 != null && f != null) {
+    if (assetByName2 != null && backgroundImage != null) {
       let content = assetByName2.content;
       if (content != null) {
-        f.bitmap = content;
+        backgroundImage.bitmap = content;
       }
     }
     return true;
@@ -62,7 +62,7 @@ var TrophyView = class {
     this._window?.dispose();
     this._window = null;
   }
-  onMouseEvent = __name((e) => {
+  onMouseEvent = __name((windowMouseEvent) => {
     this.disposeInterface();
   }, "onMouseEvent");
 };

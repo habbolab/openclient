@@ -28,76 +28,79 @@ var RoomWallData = class RoomWallData {
   get count() {
     return this._count;
   }
-  addWall(e, t, r, a, s) {
-    if (this._addDuplicates || this.checkIsNotDuplicate(e, t, r, a, s)) {
-      this._corners.push(e);
-      this._directions.push(t);
-      this._lengths.push(r);
-      this._borders.push(a);
-      this._leftTurns.push(s);
+  addWall(corner, direction, length, border, leftTurn) {
+    if (this._addDuplicates || this.checkIsNotDuplicate(corner, direction, length, border, leftTurn)) {
+      this._corners.push(corner);
+      this._directions.push(direction);
+      this._lengths.push(length);
+      this._borders.push(border);
+      this._leftTurns.push(leftTurn);
       this._hideWalls.push(false);
       this._manuallyLeftCut.push(false);
       this._manuallyRightCut.push(false);
       this._count++;
     }
   }
-  getCorner(e) {
-    return this._corners[e];
+  getCorner(index) {
+    return this._corners[index];
   }
-  getEndPoint(e) {
+  getEndPoint(index) {
     this.calculateWallEndPoints();
-    return this._endPoints[e];
+    return this._endPoints[index];
   }
-  getLength(e) {
-    return this._lengths[e];
+  getLength(index) {
+    return this._lengths[index];
   }
-  getDirection(e) {
-    return this._directions[e];
+  getDirection(index) {
+    return this._directions[index];
   }
-  getBorder(e) {
-    return this._borders[e];
+  getBorder(index) {
+    return this._borders[index];
   }
-  getHideWall(e) {
-    return this._hideWalls[e];
+  getHideWall(index) {
+    return this._hideWalls[index];
   }
-  getLeftTurn(e) {
-    return this._leftTurns[e];
+  getLeftTurn(index) {
+    return this._leftTurns[index];
   }
-  getManuallyLeftCut(e) {
-    return this._manuallyLeftCut[e];
+  getManuallyLeftCut(index) {
+    return this._manuallyLeftCut[index];
   }
-  getManuallyRightCut(e) {
-    return this._manuallyRightCut[e];
+  getManuallyRightCut(index) {
+    return this._manuallyRightCut[index];
   }
-  setHideWall(e, t) {
-    this._hideWalls[e] = t;
+  setHideWall(index, hidden) {
+    this._hideWalls[index] = hidden;
   }
-  setLength(e, t) {
-    if (t < this._lengths[e]) {
-      this._lengths[e] = t;
-      this._manuallyRightCut[e] = true;
+  setLength(index, length) {
+    if (length < this._lengths[index]) {
+      this._lengths[index] = length;
+      this._manuallyRightCut[index] = true;
       this._endPoints = [];
     }
   }
-  moveCorner(e, t) {
-    if (t > 0 && t < this._lengths[e]) {
-      let r = RoomWallData.WALL_DIRECTION_VECTORS[this.getDirection(e)];
-      let a = this._corners[e];
-      this._corners[e] = new FlashPoint(a.x + t * r.x, a.y + t * r.y);
-      this._lengths[e] -= t;
-      this._manuallyLeftCut[e] = true;
+  moveCorner(index, distance) {
+    if (distance > 0 && distance < this._lengths[index]) {
+      let directionVector = RoomWallData.WALL_DIRECTION_VECTORS[this.getDirection(index)];
+      let corner = this._corners[index];
+      this._corners[index] = new FlashPoint(
+        corner.x + distance * directionVector.x,
+        corner.y + distance * directionVector.y,
+      );
+      this._lengths[index] -= distance;
+      this._manuallyLeftCut[index] = true;
       this._endPoints = [];
     }
   }
-  checkIsNotDuplicate(e, t, r, a, s) {
+  checkIsNotDuplicate(corner, direction, length, border, leftTurn) {
     for (let i = 0; i < this._count; i++)
       if (
-        this._corners[i].x === e.x &&
-        this._corners[i].y === e.y &&
-        this._directions[i] === t &&
-        this._lengths[i] === r &&
-        this._borders[i] === a &&
-        this._leftTurns[i] === s
+        this._corners[i].x === corner.x &&
+        this._corners[i].y === corner.y &&
+        this._directions[i] === direction &&
+        this._lengths[i] === length &&
+        this._borders[i] === border &&
+        this._leftTurns[i] === leftTurn
       )
         return false;
     return true;
@@ -107,11 +110,11 @@ var RoomWallData = class RoomWallData {
       this._endPoints = [];
       for (let i = 0; i < this.count; i++) {
         let corner = this.getCorner(i);
-        let r = RoomWallData.WALL_DIRECTION_VECTORS[this.getDirection(i)];
+        let directionVector = RoomWallData.WALL_DIRECTION_VECTORS[this.getDirection(i)];
         let length = this.getLength(i);
         let flashPoint = new FlashPoint(corner.x, corner.y);
-        flashPoint.x += r.x * length;
-        flashPoint.y += r.y * length;
+        flashPoint.x += directionVector.x * length;
+        flashPoint.y += directionVector.y * length;
         this._endPoints.push(flashPoint);
       }
     }

@@ -12,9 +12,9 @@ var PromotedRoomsGuestRoomListCtrl = class extends GuestRoomListCtrl {
   getRooms() {
     return this._category?.rooms ?? [];
   }
-  beforeEnterRoom(e) {
+  beforeEnterRoom(index) {
     if (this._category != null && this.navigator?.data != null) {
-      this.navigator.data.roomSessionTags = new RoomSessionTags(this._category.code, `${e + 2}`);
+      this.navigator.data.roomSessionTags = new RoomSessionTags(this._category.code, `${index + 2}`);
     }
   }
 };

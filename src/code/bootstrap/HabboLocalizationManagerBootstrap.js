@@ -3,7 +3,7 @@ var HabboLocalizationManagerBootstrap = class extends HabboLocalizationManager {
   static {
     __name(this, "HabboLocalizationManagerBootstrap");
   }
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
   }
 };

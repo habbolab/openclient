@@ -3,8 +3,8 @@ var SetRoomCameraPreferencesMessageComposer = class {
     __name(this, "SetRoomCameraPreferencesMessageComposer");
   }
   _array = [];
-  constructor(e) {
-    this._array.push(e);
+  constructor(roomCameraPreference) {
+    this._array.push(roomCameraPreference);
   }
   getMessageArray() {
     return this._array ?? [];

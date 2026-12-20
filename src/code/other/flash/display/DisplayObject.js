@@ -22,9 +22,9 @@ var DisplayObject = class DisplayObject extends EventDispatcher {
   cacheAsBitmap = false;
   buttonMode = false;
   _useHandCursor = true;
-  constructor(e) {
+  constructor(pixiObject) {
     super();
-    this.pixiObject = e ?? new Container();
+    this.pixiObject = pixiObject ?? new Container();
     this.pixiObject.roundPixels = 1;
     this._displayTransform = new FlashTransform(this);
     this.updateEventMode();
@@ -33,8 +33,8 @@ var DisplayObject = class DisplayObject extends EventDispatcher {
     this._graphics ??= new FlashGraphics(this);
     return this._graphics;
   }
-  attachGraphics(e) {
-    this.getContentContainer().addChildAt(e, 0);
+  attachGraphics(pixiGraphics) {
+    this.getContentContainer().addChildAt(pixiGraphics, 0);
   }
   getGraphicsChildCount() {
     return this._graphics == null ? 0 : 1;
@@ -48,19 +48,19 @@ var DisplayObject = class DisplayObject extends EventDispatcher {
   getDisplayChildren() {
     return [];
   }
-  addEventListener(e, t, r = false, a = 0, s = false) {
-    super.addEventListener(e, t, r, a, s);
-    if (this.usesPointerEventBinding() && DisplayObject.isPointerEventType(e)) {
+  addEventListener(type, listener, useCapture = false, priority = 0, useWeakReference = false) {
+    super.addEventListener(type, listener, useCapture, priority, useWeakReference);
+    if (this.usesPointerEventBinding() && DisplayObject.isPointerEventType(type)) {
       this.bindPointerEvents();
     }
   }
-  dispatchEvent(e) {
-    if (!(e instanceof FlashEvent)) return false;
-    let t = super.dispatchEvent(e);
-    if (e.bubbles && !e.isPropagationStopped) {
-      this.parent?.dispatchEvent(e);
+  dispatchEvent(event) {
+    if (!(event instanceof FlashEvent)) return false;
+    let dispatched = super.dispatchEvent(event);
+    if (event.bubbles && !event.isPropagationStopped) {
+      this.parent?.dispatchEvent(event);
     }
-    return t;
+    return dispatched;
   }
   resolveStage() {
     return this.stage;
@@ -68,51 +68,51 @@ var DisplayObject = class DisplayObject extends EventDispatcher {
   get x() {
     return this.pixiObject.position.x;
   }
-  set x(e) {
-    this.pixiObject.position.x = e;
+  set x(x) {
+    this.pixiObject.position.x = x;
   }
   get y() {
     return this.pixiObject.position.y;
   }
-  set y(e) {
-    this.pixiObject.position.y = e;
+  set y(y) {
+    this.pixiObject.position.y = y;
   }
   get width() {
     return this.pixiObject.width;
   }
-  set width(e) {
-    this.pixiObject.width = e;
+  set width(width) {
+    this.pixiObject.width = width;
   }
   get height() {
     return this.pixiObject.height;
   }
-  set height(e) {
-    this.pixiObject.height = e;
+  set height(height) {
+    this.pixiObject.height = height;
   }
   get alpha() {
     return this.pixiObject.alpha;
   }
-  set alpha(e) {
-    this.pixiObject.alpha = e;
+  set alpha(alpha) {
+    this.pixiObject.alpha = alpha;
     this.updateFilterAlpha();
   }
   get scaleX() {
     return this.pixiObject.scale.x;
   }
-  set scaleX(e) {
-    this.pixiObject.scale.x = e;
+  set scaleX(scaleX) {
+    this.pixiObject.scale.x = scaleX;
   }
   get scaleY() {
     return this.pixiObject.scale.y;
   }
-  set scaleY(e) {
-    this.pixiObject.scale.y = e;
+  set scaleY(scaleY) {
+    this.pixiObject.scale.y = scaleY;
   }
   get visible() {
     return this.pixiObject.visible;
   }
-  set visible(e) {
-    this.pixiObject.visible = e;
+  set visible(visible) {
+    this.pixiObject.visible = visible;
   }
   get blendMode() {
     return this._blendMode;
@@ -134,8 +134,8 @@ var DisplayObject = class DisplayObject extends EventDispatcher {
   get name() {
     return this.pixiObject.label ?? "";
   }
-  set name(e) {
-    this.pixiObject.label = e;
+  set name(name) {
+    this.pixiObject.label = name;
   }
   get mouseEnabled() {
     return this._mouseEnabled;
@@ -172,8 +172,8 @@ var DisplayObject = class DisplayObject extends EventDispatcher {
   get scrollRect() {
     return this._scrollRect?.clone() ?? null;
   }
-  set scrollRect(e) {
-    this._scrollRect = e?.clone() ?? null;
+  set scrollRect(scrollRect) {
+    this._scrollRect = scrollRect?.clone() ?? null;
     this.updateScrollRect();
   }
   get parent() {
@@ -203,28 +203,33 @@ var DisplayObject = class DisplayObject extends EventDispatcher {
     let stage = this.stage;
     return stage === null ? 0 : this.globalToLocal(new FlashPoint(stage.mouseX, stage.mouseY)).y;
   }
-  globalToLocal(e) {
-    let t = this.pixiObject.toLocal({ x: e.x, y: e.y });
-    return new FlashPoint(t.x, t.y);
+  globalToLocal(globalPoint) {
+    let localPoint = this.pixiObject.toLocal({ x: globalPoint.x, y: globalPoint.y });
+    return new FlashPoint(localPoint.x, localPoint.y);
   }
-  localToGlobal(e) {
-    let t = this.pixiObject.toGlobal({ x: e.x, y: e.y });
-    return new FlashPoint(t.x, t.y);
+  localToGlobal(localPoint) {
+    let globalPoint = this.pixiObject.toGlobal({ x: localPoint.x, y: localPoint.y });
+    return new FlashPoint(globalPoint.x, globalPoint.y);
   }
-  getBounds(e = null) {
+  getBounds(targetCoordinateSpace = null) {
     let localBounds = this.pixiObject.getLocalBounds();
-    let r = [
+    let corners = [
       new FlashPoint(localBounds.x, localBounds.y),
       new FlashPoint(localBounds.x + localBounds.width, localBounds.y),
       new FlashPoint(localBounds.x, localBounds.y + localBounds.height),
       new FlashPoint(localBounds.x + localBounds.width, localBounds.y + localBounds.height),
-    ].map((o) => {
-      let d = this.localToGlobal(o);
-      return e == null ? d : e.globalToLocal(d);
+    ].map((corner) => {
+      let globalCorner = this.localToGlobal(corner);
+      return targetCoordinateSpace == null ? globalCorner : targetCoordinateSpace.globalToLocal(globalCorner);
     });
-    let a = Math.min(...r.map((o) => o.x));
-    let s = Math.min(...r.map((o) => o.y));
-    return new FlashRectangle(a, s, Math.max(...r.map((o) => o.x)) - a, Math.max(...r.map((o) => o.y)) - s);
+    let minX = Math.min(...corners.map((point) => point.x));
+    let minY = Math.min(...corners.map((point) => point.y));
+    return new FlashRectangle(
+      minX,
+      minY,
+      Math.max(...corners.map((point) => point.x)) - minX,
+      Math.max(...corners.map((point) => point.y)) - minY,
+    );
   }
   resolveEventMode() {
     return this._mouseEnabled ? (this._doubleClickEnabled ? "dynamic" : "static") : "none";
@@ -235,8 +240,8 @@ var DisplayObject = class DisplayObject extends EventDispatcher {
   resolveMaskTarget() {
     return this._displayMask?.getMaskTarget() ?? null;
   }
-  applyMaskTarget(e) {
-    this.pixiObject.mask = e;
+  applyMaskTarget(maskTarget) {
+    this.pixiObject.mask = maskTarget;
   }
   updateEventMode() {
     this.pixiObject.eventMode = this.resolveEventMode();
@@ -254,51 +259,51 @@ var DisplayObject = class DisplayObject extends EventDispatcher {
     if (this._pointerEventsBound) return;
     let pixiObject = this.pixiObject;
     pixiObject.hitArea ??= {
-      contains: __name((t, r) => {
+      contains: __name((x, y) => {
         if (this._scrollRect != null)
-          return t >= 0 && r >= 0 && t < this._scrollRect.width && r < this._scrollRect.height;
+          return x >= 0 && y >= 0 && x < this._scrollRect.width && y < this._scrollRect.height;
         let localBounds = this.pixiObject.getLocalBounds();
         return !Number.isFinite(localBounds.x) ||
           !Number.isFinite(localBounds.y) ||
           !Number.isFinite(localBounds.width) ||
           !Number.isFinite(localBounds.height)
           ? false
-          : t >= localBounds.x &&
-              r >= localBounds.y &&
-              t < localBounds.x + localBounds.width &&
-              r < localBounds.y + localBounds.height;
+          : x >= localBounds.x &&
+              y >= localBounds.y &&
+              x < localBounds.x + localBounds.width &&
+              y < localBounds.y + localBounds.height;
       }, "contains"),
     };
-    pixiObject.on?.("pointerdown", (t) => this.dispatchPointerEvent(FlashMouseEvent.MOUSE_DOWN, t, true));
-    pixiObject.on?.("pointermove", (t) => this.dispatchPointerEvent(FlashMouseEvent.MOUSE_MOVE, t, true));
-    pixiObject.on?.("pointerup", (t) => this.dispatchPointerEvent(FlashMouseEvent.MOUSE_UP, t, false));
-    pixiObject.on?.("pointerover", (t) => this.dispatchPointerEvent(FlashMouseEvent.MOUSE_OVER, t, false));
-    pixiObject.on?.("pointerout", (t) => this.dispatchPointerEvent(FlashMouseEvent.MOUSE_OUT, t, false));
+    pixiObject.on?.("pointerdown", (event) => this.dispatchPointerEvent(FlashMouseEvent.MOUSE_DOWN, event, true));
+    pixiObject.on?.("pointermove", (event) => this.dispatchPointerEvent(FlashMouseEvent.MOUSE_MOVE, event, true));
+    pixiObject.on?.("pointerup", (event) => this.dispatchPointerEvent(FlashMouseEvent.MOUSE_UP, event, false));
+    pixiObject.on?.("pointerover", (event) => this.dispatchPointerEvent(FlashMouseEvent.MOUSE_OVER, event, false));
+    pixiObject.on?.("pointerout", (event) => this.dispatchPointerEvent(FlashMouseEvent.MOUSE_OUT, event, false));
     if (!this.isClickBridged()) {
-      pixiObject.on?.("click", (t) => this.dispatchPointerEvent(FlashMouseEvent.CLICK, t, false));
-      pixiObject.on?.("dblclick", (t) => this.dispatchPointerEvent(FlashMouseEvent.DOUBLE_CLICK, t, false));
+      pixiObject.on?.("click", (event) => this.dispatchPointerEvent(FlashMouseEvent.CLICK, event, false));
+      pixiObject.on?.("dblclick", (event) => this.dispatchPointerEvent(FlashMouseEvent.DOUBLE_CLICK, event, false));
     }
     this._pointerEventsBound = true;
   }
-  dispatchPointerEvent(e, t, r) {
-    let globalPoint = DisplayObject.getGlobalPoint(t);
+  dispatchPointerEvent(type, pointerEvent, buttonDown) {
+    let globalPoint = DisplayObject.getGlobalPoint(pointerEvent);
     if (globalPoint == null) return;
-    let s = this.pixiObject.toLocal(globalPoint);
+    let localPoint = this.pixiObject.toLocal(globalPoint);
     let flashMouseEvent = new FlashMouseEvent(
-      e,
+      type,
       false,
       false,
-      s.x,
-      s.y,
+      localPoint.x,
+      localPoint.y,
       null,
-      isShortcutModifierPressed(t ?? {}),
-      DisplayObject.isModifierKeyDown(t, "altKey"),
-      DisplayObject.isModifierKeyDown(t, "shiftKey"),
-      r,
+      isShortcutModifierPressed(pointerEvent ?? {}),
+      DisplayObject.isModifierKeyDown(pointerEvent, "altKey"),
+      DisplayObject.isModifierKeyDown(pointerEvent, "shiftKey"),
+      buttonDown,
       0,
       globalPoint.x,
       globalPoint.y,
-      DisplayObject.getClickCount(t),
+      DisplayObject.getClickCount(pointerEvent),
     );
     this.dispatchEvent(flashMouseEvent);
     if (
@@ -306,31 +311,33 @@ var DisplayObject = class DisplayObject extends EventDispatcher {
       flashMouseEvent.isImmediatePropagationStopped ||
       flashMouseEvent.isDefaultPrevented()
     ) {
-      let d = t;
+      let originalEvent = pointerEvent;
       if (flashMouseEvent.isImmediatePropagationStopped) {
-        d?.stopImmediatePropagation?.();
+        originalEvent?.stopImmediatePropagation?.();
       }
       if (flashMouseEvent.isPropagationStopped) {
-        d?.stopPropagation?.();
+        originalEvent?.stopPropagation?.();
       }
       if (flashMouseEvent.isDefaultPrevented()) {
-        d?.preventDefault?.();
+        originalEvent?.preventDefault?.();
       }
     }
   }
   updatePixiFilters() {
-    let e = this._colorTransformFilter == null ? this._pixiFilters : [...this._pixiFilters, this._colorTransformFilter];
-    for (let r of e) r.habboUpdateDisplayAlpha?.(this.alpha);
-    let t = this._layerBlendFilter == null ? e : [this._layerBlendFilter, ...e];
-    this.pixiObject.filters = t.length > 0 ? t : null;
+    let activeFilters =
+      this._colorTransformFilter == null ? this._pixiFilters : [...this._pixiFilters, this._colorTransformFilter];
+    for (let filter of activeFilters) filter.habboUpdateDisplayAlpha?.(this.alpha);
+    let allFilters = this._layerBlendFilter == null ? activeFilters : [this._layerBlendFilter, ...activeFilters];
+    this.pixiObject.filters = allFilters.length > 0 ? allFilters : null;
   }
   destroyLayerBlendFilter() {
     this._layerBlendFilter?.destroy();
     this._layerBlendFilter = null;
   }
   updateFilterAlpha() {
-    let e = this._colorTransformFilter == null ? this._pixiFilters : [...this._pixiFilters, this._colorTransformFilter];
-    for (let t of e) t.habboUpdateDisplayAlpha?.(this.alpha);
+    let activeFilters =
+      this._colorTransformFilter == null ? this._pixiFilters : [...this._pixiFilters, this._colorTransformFilter];
+    for (let filter of activeFilters) filter.habboUpdateDisplayAlpha?.(this.alpha);
   }
   updateScrollRect() {
     if (this._scrollRect == null) {
@@ -353,10 +360,10 @@ var DisplayObject = class DisplayObject extends EventDispatcher {
     if (this._scrollRectContainer != null) return this._scrollRectContainer;
     let container = new Container();
     container.roundPixels = 1;
-    let t = [...this.pixiObject.children];
-    for (let r of t) {
-      this.pixiObject.removeChild(r);
-      container.addChild(r);
+    let children = [...this.pixiObject.children];
+    for (let child of children) {
+      this.pixiObject.removeChild(child);
+      container.addChild(child);
     }
     this.pixiObject.addChild(container);
     this._scrollRectContainer = container;
@@ -375,10 +382,10 @@ var DisplayObject = class DisplayObject extends EventDispatcher {
     scrollRectContainer.mask = null;
     scrollRectContainer.position.x = 0;
     scrollRectContainer.position.y = 0;
-    let t = [...scrollRectContainer.children];
-    for (let r of t) {
-      scrollRectContainer.removeChild(r);
-      this.pixiObject.addChild(r);
+    let children = [...scrollRectContainer.children];
+    for (let child of children) {
+      scrollRectContainer.removeChild(child);
+      this.pixiObject.addChild(child);
     }
     if (scrollRectContainer.parent === this.pixiObject) {
       this.pixiObject.removeChild(scrollRectContainer);
@@ -392,26 +399,26 @@ var DisplayObject = class DisplayObject extends EventDispatcher {
     this._scrollRectContainer = null;
     this._scrollRectMask = null;
   }
-  static isPointerEventType(e) {
+  static isPointerEventType(type) {
     return (
-      e === FlashMouseEvent.CLICK ||
-      e === FlashMouseEvent.DOUBLE_CLICK ||
-      e === FlashMouseEvent.MOUSE_DOWN ||
-      e === FlashMouseEvent.MOUSE_MOVE ||
-      e === FlashMouseEvent.MOUSE_OUT ||
-      e === FlashMouseEvent.MOUSE_OVER ||
-      e === FlashMouseEvent.MOUSE_UP
+      type === FlashMouseEvent.CLICK ||
+      type === FlashMouseEvent.DOUBLE_CLICK ||
+      type === FlashMouseEvent.MOUSE_DOWN ||
+      type === FlashMouseEvent.MOUSE_MOVE ||
+      type === FlashMouseEvent.MOUSE_OUT ||
+      type === FlashMouseEvent.MOUSE_OVER ||
+      type === FlashMouseEvent.MOUSE_UP
     );
   }
-  static getGlobalPoint(e) {
-    let global = e?.global ?? e?.data?.global ?? null;
+  static getGlobalPoint(event) {
+    let global = event?.global ?? event?.data?.global ?? null;
     return global == null ? null : { x: global.x, y: global.y };
   }
-  static getClickCount(e) {
-    let t = Number(e?.detail);
-    return !Number.isFinite(t) || t <= 0 ? 0 : Math.trunc(t);
+  static getClickCount(event) {
+    let detail = Number(event?.detail);
+    return !Number.isFinite(detail) || detail <= 0 ? 0 : Math.trunc(detail);
   }
-  static isModifierKeyDown(e, t) {
-    return !!e?.[t];
+  static isModifierKeyDown(event, key) {
+    return !!event?.[key];
   }
 };

@@ -32,25 +32,38 @@ var WindowMouseEvent = class WindowMouseEvent extends WindowEvent {
   ctrlKey = false;
   shiftKey = false;
   buttonDown = false;
-  static allocate(e, t, r, a = 0, s = 0, o = 0, d = 0, c = false, f = false, l = false, b = false, _ = 0) {
-    let u = WindowMouseEvent.MOUSE_EVENT_POOL.pop() ?? new WindowMouseEvent();
-    u._type = e;
-    u._window = t;
-    u._related = r;
-    u._recycled = false;
-    u._cancelable = typeof a == "boolean" ? a : true;
-    u._isDefaultPrevented = false;
-    u._pool = WindowMouseEvent.MOUSE_EVENT_POOL;
-    u.localX = typeof a == "number" ? a : 0;
-    u.localY = s;
-    u.stageX = o;
-    u.stageY = d;
-    u.altKey = c;
-    u.ctrlKey = f;
-    u.shiftKey = l;
-    u.buttonDown = b;
-    u.delta = _;
-    return u;
+  static allocate(
+    type,
+    window,
+    related,
+    a = 0,
+    localY = 0,
+    stageX = 0,
+    stageY = 0,
+    altKey = false,
+    ctrlKey = false,
+    shiftKey = false,
+    buttonDown = false,
+    delta = 0,
+  ) {
+    let windowEvent = WindowMouseEvent.MOUSE_EVENT_POOL.pop() ?? new WindowMouseEvent();
+    windowEvent._type = type;
+    windowEvent._window = window;
+    windowEvent._related = related;
+    windowEvent._recycled = false;
+    windowEvent._cancelable = typeof a == "boolean" ? a : true;
+    windowEvent._isDefaultPrevented = false;
+    windowEvent._pool = WindowMouseEvent.MOUSE_EVENT_POOL;
+    windowEvent.localX = typeof a == "number" ? a : 0;
+    windowEvent.localY = localY;
+    windowEvent.stageX = stageX;
+    windowEvent.stageY = stageY;
+    windowEvent.altKey = altKey;
+    windowEvent.ctrlKey = ctrlKey;
+    windowEvent.shiftKey = shiftKey;
+    windowEvent.buttonDown = buttonDown;
+    windowEvent.delta = delta;
+    return windowEvent;
   }
   clone() {
     return WindowMouseEvent.allocate(

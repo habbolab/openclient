@@ -5,8 +5,8 @@ var VerticalSplitterPreset = class VerticalSplitterPreset extends WiredUIPreset 
   static SPLITTER_WIDTH = 1;
   _window;
   _height = 0;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, presetWiredStyle) {
+    super(roomEvents, presetManager, presetWiredStyle);
   }
   setupPreset(height) {
     this._height = height;
@@ -25,8 +25,8 @@ var VerticalSplitterPreset = class VerticalSplitterPreset extends WiredUIPreset 
   get staticWidth() {
     return VerticalSplitterPreset.SPLITTER_WIDTH;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
     this._window.width = VerticalSplitterPreset.SPLITTER_WIDTH;
     this._window.height = this._height;
   }

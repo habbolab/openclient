@@ -36,94 +36,108 @@ var HabboCatalogUtils = class HabboCatalogUtils {
       this._disposed = true;
     }
   }
-  createWindow(e, t = 1, map = null) {
+  createWindow(assetName, t = 1, map = null) {
     if (this._catalog?.windowManager == null || this._catalog.assets == null) return null;
-    let assetByName = this._catalog.assets.getAssetByName(e);
+    let assetByName = this._catalog.assets.getAssetByName(assetName);
     if (assetByName?.content == null) return null;
-    let s = this._catalog.windowManager.buildFromXML(assetByName.content, t, map);
-    let o = s;
-    if (o != null) {
-      let d = [];
-      o.groupChildrenWithTag("bitmap", d, -1);
-      for (let c of d) {
-        let f = c;
-        if (f != null) {
-          f.disposesBitmap = false;
-          this.setCatalogItemImage(f, f.bitmapAssetName);
+    let builtWindow = this._catalog.windowManager.buildFromXML(assetByName.content, t, map);
+    let windowContainer = builtWindow;
+    if (windowContainer != null) {
+      let bitmapWindows = [];
+      windowContainer.groupChildrenWithTag("bitmap", bitmapWindows, -1);
+      for (let bitmapWindow of bitmapWindows) {
+        let bitmapWrapper = bitmapWindow;
+        if (bitmapWrapper != null) {
+          bitmapWrapper.disposesBitmap = false;
+          this.setCatalogItemImage(bitmapWrapper, bitmapWrapper.bitmapAssetName);
         }
       }
     }
-    return s;
+    return builtWindow;
   }
-  showPriceInContainer(e, unknownIHabboCatalog1, r = 1, a = false, s = false) {
+  showPriceInContainer(container, unknownIHabboCatalog1, quantity = 1, useSeasonalCurrency = false, s = false) {
     if (unknownIHabboCatalog1 == null) return;
-    let priceArray = this.getPriceArray(unknownIHabboCatalog1, r, a);
-    this.renderPriceInContainer(e, priceArray, a, s, false);
+    let priceArray = this.getPriceArray(unknownIHabboCatalog1, quantity, useSeasonalCurrency);
+    this.renderPriceInContainer(container, priceArray, useSeasonalCurrency, s, false);
   }
-  showPriceOnProduct(unknownIHabboCatalog1, t, r, a, s, o, d, c = false, f = false) {
-    if (r != null) {
-      t.removeChild(r);
-      r.dispose();
+  showPriceOnProduct(
+    unknownIHabboCatalog1,
+    productContainer,
+    priceWindow,
+    fallbackAnchor,
+    offsetX,
+    alignTop,
+    offsetY,
+    useSeasonalCurrency = false,
+    f = false,
+  ) {
+    if (priceWindow != null) {
+      productContainer.removeChild(priceWindow);
+      priceWindow.dispose();
     }
-    if (this._catalog?.catalogType === "BUILDERS_CLUB" || ((r = this.createWindow("priceDisplayWidget")), r == null))
+    if (
+      this._catalog?.catalogType === "BUILDERS_CLUB" ||
+      ((priceWindow = this.createWindow("priceDisplayWidget")), priceWindow == null)
+    )
       return null;
-    t.addChild(r);
-    let childByName = t.findChildByName("price_box_new");
+    productContainer.addChild(priceWindow);
+    let childByName = productContainer.findChildByName("price_box_new");
     if (childByName != null) {
-      this.showPriceInContainer(childByName, unknownIHabboCatalog1, 1, c, f);
-      let b = t.findChildByName("room_canvas_container");
-      if (b == null) {
-        b = a;
+      this.showPriceInContainer(childByName, unknownIHabboCatalog1, 1, useSeasonalCurrency, f);
+      let anchorWindow = productContainer.findChildByName("room_canvas_container");
+      if (anchorWindow == null) {
+        anchorWindow = fallbackAnchor;
       }
-      if (b != null) {
-        r.x = b.x + b.width + s - r.width;
-        if (o) {
-          r.y = b.y + d;
+      if (anchorWindow != null) {
+        priceWindow.x = anchorWindow.x + anchorWindow.width + offsetX - priceWindow.width;
+        if (alignTop) {
+          priceWindow.y = anchorWindow.y + offsetY;
         } else {
-          r.y = b.y + b.height - (r.height + d);
+          priceWindow.y = anchorWindow.y + anchorWindow.height - (priceWindow.height + offsetY);
         }
       }
       if (unknownIHabboCatalog1.priceInActivityPoints === 0) {
-        r.color = 14992765;
+        priceWindow.color = 14992765;
       }
       if (unknownIHabboCatalog1.priceInCredits === 0) {
         if (unknownIHabboCatalog1.activityPointType === ActivityPointTypeEnum.DUCKET) {
-          r.color = 11257559;
+          priceWindow.color = 11257559;
         } else {
           if (ActivityPointTypeEnum.isSeasonal(unknownIHabboCatalog1.activityPointType)) {
-            r.color = this.getSeasonalCurrencyPriceColor(unknownIHabboCatalog1.activityPointType);
+            priceWindow.color = this.getSeasonalCurrencyPriceColor(unknownIHabboCatalog1.activityPointType);
           } else {
-            r.color = HabboCatalogUtils.DEFAULT_ACTIVITY_POINTS_PRICE_COLOR;
+            priceWindow.color = HabboCatalogUtils.DEFAULT_ACTIVITY_POINTS_PRICE_COLOR;
           }
         }
       }
       if (unknownIHabboCatalog1.priceInSilver > 0) {
-        r.color = 15790320;
+        priceWindow.color = 15790320;
       }
     }
-    return r;
+    return priceWindow;
   }
-  getSeasonalCurrencyPriceColor(e) {
-    if (!ActivityPointTypeEnum.isSeasonal(e)) return HabboCatalogUtils.DEFAULT_ACTIVITY_POINTS_PRICE_COLOR;
-    let property = this._catalog?.getProperty(`seasonalcurrency.id.${e}`) ?? "";
+  getSeasonalCurrencyPriceColor(activityPointType) {
+    if (!ActivityPointTypeEnum.isSeasonal(activityPointType))
+      return HabboCatalogUtils.DEFAULT_ACTIVITY_POINTS_PRICE_COLOR;
+    let property = this._catalog?.getProperty(`seasonalcurrency.id.${activityPointType}`) ?? "";
     if (property === "") return HabboCatalogUtils.DEFAULT_ACTIVITY_POINTS_PRICE_COLOR;
     let property2 = this._catalog?.getProperty(`seasonalcurrency.${property}.color`) ?? "";
     return property2 === ""
       ? HabboCatalogUtils.DEFAULT_ACTIVITY_POINTS_PRICE_COLOR
       : ColorConverter.hexToUint(this._catalog?.getProperty(`seasonalcurrency.preset.${property2}.border`) ?? "");
   }
-  showExtraOnProduct(e, t, r, a, s, o = true, d = true) {
-    let c = r.findChildByName(HabboCatalogUtils.DYNAMIC_BADGE_NAME);
-    if (c == null) {
-      c = this.createWindow("badgeDisplayWidget");
-      if (c == null) return;
-      c.name = HabboCatalogUtils.DYNAMIC_BADGE_NAME;
+  showExtraOnProduct(productCategory, extraId, productWindow, offsetX, offsetY, alignTop = true, alignLeft = true) {
+    let badgeWindow = productWindow.findChildByName(HabboCatalogUtils.DYNAMIC_BADGE_NAME);
+    if (badgeWindow == null) {
+      badgeWindow = this.createWindow("badgeDisplayWidget");
+      if (badgeWindow == null) return;
+      badgeWindow.name = HabboCatalogUtils.DYNAMIC_BADGE_NAME;
     }
-    let childByName = c.findChildByName("asset_image");
-    let childByName2 = c.findChildByName("badge_image");
+    let childByName = badgeWindow.findChildByName("asset_image");
+    let childByName2 = badgeWindow.findChildByName("badge_image");
     let widget = childByName2?.widget;
-    let childByName3 = c.findChildByName("chat_style");
-    if (e === ProductCategoryEnum.CHAT_STYLE) {
+    let childByName3 = badgeWindow.findChildByName("chat_style");
+    if (productCategory === ProductCategoryEnum.CHAT_STYLE) {
       if (childByName != null) {
         childByName.assetUri = "catalogue_chatstyle_background";
       }
@@ -132,12 +146,13 @@ var HabboCatalogUtils = class HabboCatalogUtils {
       }
       if (childByName3 != null) {
         childByName3.visible = true;
-        let u =
-          this._catalog?.freeFlowChat?.chatStyleLibrary?.getStyle(Number.parseInt(t, 10))?.selectorPreview?.clone() ??
-          null;
-        childByName3.bitmap = u;
+        let chatStyleBitmap =
+          this._catalog?.freeFlowChat?.chatStyleLibrary
+            ?.getStyle(Number.parseInt(extraId, 10))
+            ?.selectorPreview?.clone() ?? null;
+        childByName3.bitmap = chatStyleBitmap;
       }
-    } else if (e === ProductCategoryEnum.BADGE) {
+    } else if (productCategory === ProductCategoryEnum.BADGE) {
       if (childByName != null) {
         childByName.assetUri = "catalogue_badge_background";
       }
@@ -148,73 +163,73 @@ var HabboCatalogUtils = class HabboCatalogUtils {
         childByName3.visible = false;
       }
       if (widget != null) {
-        widget.badgeId = t;
+        widget.badgeId = extraId;
       }
     }
     if (childByName != null) {
-      c.width = childByName.width;
-      c.height = childByName.height;
+      badgeWindow.width = childByName.width;
+      badgeWindow.height = childByName.height;
     }
-    if (!r.windowIsChild(c)) {
-      r.addChild(c);
+    if (!productWindow.windowIsChild(badgeWindow)) {
+      productWindow.addChild(badgeWindow);
     }
-    c.x = d ? a : r.width - c.width - a;
-    c.y = o ? s : r.height - c.height - s;
+    badgeWindow.x = alignLeft ? offsetX : productWindow.width - badgeWindow.width - offsetX;
+    badgeWindow.y = alignTop ? offsetY : productWindow.height - badgeWindow.height - offsetY;
   }
-  hideExtraFromProduct(e) {
-    let childByName = e.findChildByName(HabboCatalogUtils.DYNAMIC_BADGE_NAME);
+  hideExtraFromProduct(productWindow) {
+    let childByName = productWindow.findChildByName(HabboCatalogUtils.DYNAMIC_BADGE_NAME);
     if (childByName != null) {
-      e.removeChild(childByName)?.dispose();
+      productWindow.removeChild(childByName)?.dispose();
     }
   }
-  showAssetImageAsBadgeOnProduct(e, t, r, a, s = true, o = true) {
-    let d = t.findChildByName(HabboCatalogUtils.DYNAMIC_BADGE_NAME);
-    if (d == null) {
-      d = this.createWindow("badgeDisplayWidget");
-      if (d == null) return;
-      d.name = HabboCatalogUtils.DYNAMIC_BADGE_NAME;
+  showAssetImageAsBadgeOnProduct(assetUri, productWindow, offsetX, offsetY, alignTop = true, alignLeft = true) {
+    let badgeWindow = productWindow.findChildByName(HabboCatalogUtils.DYNAMIC_BADGE_NAME);
+    if (badgeWindow == null) {
+      badgeWindow = this.createWindow("badgeDisplayWidget");
+      if (badgeWindow == null) return;
+      badgeWindow.name = HabboCatalogUtils.DYNAMIC_BADGE_NAME;
     }
-    let childByName = d.findChildByName("chat_style");
-    let childByName2 = d.findChildByName("badge_image");
+    let childByName = badgeWindow.findChildByName("chat_style");
+    let childByName2 = badgeWindow.findChildByName("badge_image");
     if (childByName != null) {
       childByName.visible = false;
     }
     if (childByName2 != null) {
       childByName2.visible = false;
     }
-    let childByName3 = d.findChildByName("badge_image");
+    let childByName3 = badgeWindow.findChildByName("badge_image");
     if (childByName3 != null) {
-      childByName3.assetUri = e;
-      d.width = childByName3.width;
-      d.height = childByName3.height;
+      childByName3.assetUri = assetUri;
+      badgeWindow.width = childByName3.width;
+      badgeWindow.height = childByName3.height;
     }
-    if (!t.windowIsChild(d)) {
-      t.addChild(d);
+    if (!productWindow.windowIsChild(badgeWindow)) {
+      productWindow.addChild(badgeWindow);
     }
-    d.x = o ? r : t.width - d.width - r;
-    d.y = s ? a : t.height - d.height - a;
+    badgeWindow.x = alignLeft ? offsetX : productWindow.width - badgeWindow.width - offsetX;
+    badgeWindow.y = alignTop ? offsetY : productWindow.height - badgeWindow.height - offsetY;
   }
-  openLink(e) {
-    if (e !== "") {
+  openLink(url) {
+    if (url !== "") {
       this._catalog?.windowManager.alert(
         "${catalog.alert.external.link.title}",
         "${catalog.alert.external.link.desc}",
         0,
         this.onExternalLinkAlertClose,
       );
-      HabboWebTools.openWebPage(e, "habboMain");
+      HabboWebTools.openWebPage(url, "habboMain");
     }
   }
-  calculateBundlePrice(e, t, r) {
-    return t * r;
+  calculateBundlePrice(e, unitPrice, quantity) {
+    return unitPrice * quantity;
   }
   resolveBundleDiscountFlatPriceSteps() {
     this._bundleDiscountFlatPriceSteps = [];
     this._bundleDiscountHighestFlatPriceStep = 0;
     for (let i = 0; i < 99; i++) {
-      let t = this.calculateBundlePrice(true, 1, i);
-      let r = this.calculateBundlePrice(true, 1, i + 1);
-      if (t === r) {
+      let currentPrice = this.calculateBundlePrice(true, 1, i);
+      let nextPrice = this.calculateBundlePrice(true, 1, i + 1);
+      if (currentPrice === nextPrice) {
         this._bundleDiscountFlatPriceSteps.push(i);
         this._bundleDiscountHighestFlatPriceStep = i;
       }
@@ -238,50 +253,50 @@ var HabboCatalogUtils = class HabboCatalogUtils {
       this._discountShownTracked = true;
     }
   }
-  displayProductIcon(e, t, bitmapWrapperController) {
+  displayProductIcon(productType, typeId, bitmapWrapperController) {
     if (this._catalog == null) return;
-    let a = null;
-    switch (e) {
+    let iconResult = null;
+    switch (productType) {
       case ProductTypeEnum.PRODUCT_TYPE_STUFF:
-        a = this._catalog.roomEngine?.getFurnitureIcon(t, this) ?? null;
+        iconResult = this._catalog.roomEngine?.getFurnitureIcon(typeId, this) ?? null;
         break;
       case ProductTypeEnum.PRODUCT_TYPE_ITEM:
-        a = this._catalog.roomEngine?.getWallItemIcon(t, this) ?? null;
+        iconResult = this._catalog.roomEngine?.getWallItemIcon(typeId, this) ?? null;
         break;
       case ProductTypeEnum.PRODUCT_TYPE_EFFECT:
-        bitmapWrapperController.bitmap = this._catalog.getPixelEffectIcon(t);
+        bitmapWrapperController.bitmap = this._catalog.getPixelEffectIcon(typeId);
         break;
       case ProductTypeEnum.PRODUCT_TYPE_CLUB:
-        bitmapWrapperController.bitmap = this._catalog.getSubscriptionProductIcon(t);
+        bitmapWrapperController.bitmap = this._catalog.getSubscriptionProductIcon(typeId);
         break;
       default:
         break;
     }
-    if (a != null && ((bitmapWrapperController.bitmap = a.data), a.id > 0)) {
-      let s = this._productBitmapWrappers.get(a.id) ?? [];
-      s.push(bitmapWrapperController);
-      this._productBitmapWrappers.set(a.id, s);
+    if (iconResult != null && ((bitmapWrapperController.bitmap = iconResult.data), iconResult.id > 0)) {
+      let wrappers = this._productBitmapWrappers.get(iconResult.id) ?? [];
+      wrappers.push(bitmapWrapperController);
+      this._productBitmapWrappers.set(iconResult.id, wrappers);
     }
   }
-  imageReady(e, bitmapData) {
-    let r = this._productBitmapWrappers.get(e);
-    this._productBitmapWrappers.delete(e);
-    let a = false;
-    for (let s of r ?? [])
-      if (!s.disposed) {
-        s.bitmap = bitmapData;
-        a = true;
+  imageReady(imageId, bitmapData) {
+    let wrappers = this._productBitmapWrappers.get(imageId);
+    this._productBitmapWrappers.delete(imageId);
+    let applied = false;
+    for (let wrapper of wrappers ?? [])
+      if (!wrapper.disposed) {
+        wrapper.bitmap = bitmapData;
+        applied = true;
       }
-    if (!a) {
+    if (!applied) {
       bitmapData.dispose();
     }
   }
-  imageFailed(e) {
-    this._productBitmapWrappers.delete(e);
+  imageFailed(imageId) {
+    this._productBitmapWrappers.delete(imageId);
   }
-  setCatalogItemImage(bitmapWrapperController, t) {
+  setCatalogItemImage(bitmapWrapperController, assetName) {
     if (bitmapWrapperController == null) return;
-    let content = this._catalog?.assets.getAssetByName(t)?.content;
+    let content = this._catalog?.assets.getAssetByName(assetName)?.content;
     if (content == null) return;
     if (bitmapWrapperController.bitmap != null) {
       bitmapWrapperController.bitmap.dispose();
@@ -295,18 +310,18 @@ var HabboCatalogUtils = class HabboCatalogUtils {
         0,
       );
     }
-    let s = (bitmapWrapperController.width - content.width) * 0.5;
-    let o = (bitmapWrapperController.height - content.height) * 0.5;
-    bitmapWrapperController.bitmap.draw(content, new FlashMatrix(1, 0, 0, 1, s, o));
+    let offsetX = (bitmapWrapperController.width - content.width) * 0.5;
+    let offsetY = (bitmapWrapperController.height - content.height) * 0.5;
+    bitmapWrapperController.bitmap.draw(content, new FlashMatrix(1, 0, 0, 1, offsetX, offsetY));
   }
-  getPriceMap(unknownIHabboCatalog1, t) {
+  getPriceMap(unknownIHabboCatalog1, quantity) {
     let habboMap = new HabboMap();
     if (unknownIHabboCatalog1.priceInCredits > 0) {
       habboMap.add(HabboCatalogUtils.PRICE_CREDIT, {
         amount: this.calculateBundlePrice(
           unknownIHabboCatalog1.bundlePurchaseAllowed,
           unknownIHabboCatalog1.priceInCredits,
-          t,
+          quantity,
         ),
       });
     }
@@ -315,7 +330,7 @@ var HabboCatalogUtils = class HabboCatalogUtils {
         amount: this.calculateBundlePrice(
           unknownIHabboCatalog1.bundlePurchaseAllowed,
           unknownIHabboCatalog1.priceInActivityPoints,
-          t,
+          quantity,
         ),
         activityPointType: unknownIHabboCatalog1.activityPointType,
       });
@@ -328,9 +343,11 @@ var HabboCatalogUtils = class HabboCatalogUtils {
     }
     return habboMap;
   }
-  getDiscountItemsCount(e) {
+  getDiscountItemsCount(quantity) {
     return (
-      this.getBasicBundleDiscountSize(e) + this.getBonusBundleDiscountSize(e) + this.getThresholdBundleDiscountSize(e)
+      this.getBasicBundleDiscountSize(quantity) +
+      this.getBonusBundleDiscountSize(quantity) +
+      this.getThresholdBundleDiscountSize(quantity)
     );
   }
   showVipBenefits() {
@@ -344,10 +361,10 @@ var HabboCatalogUtils = class HabboCatalogUtils {
       this.openLink(this._catalog.getProperty("link.format.club"));
     }
   }
-  static buildersClub(e) {
-    return isBuildersClubProductCode(e);
+  static buildersClub(productCode) {
+    return isBuildersClubProductCode(productCode);
   }
-  static replaceCenteredImage(bitmapWrapperController, bitmapData, r = null) {
+  static replaceCenteredImage(bitmapWrapperController, bitmapData, sourceRect = null) {
     if (bitmapWrapperController.bitmap == null) {
       bitmapWrapperController.bitmap = new BitmapData(
         bitmapWrapperController.width,
@@ -359,107 +376,107 @@ var HabboCatalogUtils = class HabboCatalogUtils {
       bitmapWrapperController.bitmap.fillRect(bitmapWrapperController.bitmap.rect, 0);
     }
     let bitmap = bitmapWrapperController.bitmap;
-    let s = r ?? bitmapData.rect;
+    let copyRect = sourceRect ?? bitmapData.rect;
     bitmap.copyPixels(
       bitmapData,
-      s,
-      new FlashPoint((bitmap.width - s.width) / 2, (bitmap.height - s.height) / 2),
+      copyRect,
+      new FlashPoint((bitmap.width - copyRect.width) / 2, (bitmap.height - copyRect.height) / 2),
       null,
       null,
       true,
     );
     bitmapWrapperController.invalidate();
   }
-  onExternalLinkAlertClose = __name((...e) => {
-    (e[0] ?? null)?.dispose?.();
+  onExternalLinkAlertClose = __name((...args) => {
+    (args[0] ?? null)?.dispose?.();
   }, "onExternalLinkAlertClose");
-  renderPriceInContainer(e, t, r, a, s) {
-    let priceContainer = this.createPriceContainer(e);
+  renderPriceInContainer(container, prices, r, a, s) {
+    let priceContainer = this.createPriceContainer(container);
     if (priceContainer == null) return;
-    let d = 0;
-    for (; d < t.length; d++) this.renderPriceItem(priceContainer, d, t[d], r, a, s);
-    let c = d * 2 + 2;
-    for (; priceContainer.numListItems > c;) priceContainer.removeListItemAt(c - 1)?.dispose();
-    e.addChild(priceContainer);
+    let index = 0;
+    for (; index < prices.length; index++) this.renderPriceItem(priceContainer, index, prices[index], r, a, s);
+    let keptListItems = index * 2 + 2;
+    for (; priceContainer.numListItems > keptListItems;) priceContainer.removeListItemAt(keptListItems - 1)?.dispose();
+    container.addChild(priceContainer);
   }
-  renderPriceItem(itemListWindow, t, r, a, s, o) {
-    let listItemByName = itemListWindow.getListItemByName(`amount_${t}`);
-    let listItemByName2 = itemListWindow.getListItemByName(`unit_${t}`);
+  renderPriceItem(itemListWindow, index, price, unit, prices, hideAmount) {
+    let listItemByName = itemListWindow.getListItemByName(`amount_${index}`);
+    let listItemByName2 = itemListWindow.getListItemByName(`unit_${index}`);
     if (!(listItemByName == null || listItemByName2 == null)) {
-      listItemByName.text = o ? "" : `${t > 0 ? "+ " : ""}${r.amount}`;
-      listItemByName2.style = ActivityPointTypeEnum.getIconStyleFor(r.unit, this._catalog, true, s);
-      listItemByName2.width = a && s ? 53 : 22;
+      listItemByName.text = hideAmount ? "" : `${index > 0 ? "+ " : ""}${price.amount}`;
+      listItemByName2.style = ActivityPointTypeEnum.getIconStyleFor(price.unit, this._catalog, true, prices);
+      listItemByName2.width = unit && prices ? 53 : 22;
       listItemByName2.fitToSize();
     }
   }
-  createPriceContainer(e) {
+  createPriceContainer(parent) {
     let window = this.createWindow("price_display");
-    if (e == null || window == null) return null;
-    for (; e.numChildren > 0;) e.removeChildAt(0)?.dispose();
+    if (parent == null || window == null) return null;
+    for (; parent.numChildren > 0;) parent.removeChildAt(0)?.dispose();
     return window;
   }
-  getPriceArray(unknownIHabboCatalog1, t, r) {
-    let a = -1;
-    let s = [];
+  getPriceArray(unknownIHabboCatalog1, quantity, useSeasonalCurrency) {
+    let unit = -1;
+    let prices = [];
     if (unknownIHabboCatalog1.priceInCredits > 0) {
-      a = r ? (this._catalog?.getSeasonalCurrencyActivityPointType() ?? -1) : -1;
-      s.push({
+      unit = useSeasonalCurrency ? (this._catalog?.getSeasonalCurrencyActivityPointType() ?? -1) : -1;
+      prices.push({
         amount: this.calculateBundlePrice(
           unknownIHabboCatalog1.bundlePurchaseAllowed,
           unknownIHabboCatalog1.priceInCredits,
-          t,
+          quantity,
         ),
-        unit: a,
+        unit,
       });
     }
     if (unknownIHabboCatalog1.priceInActivityPoints > 0) {
-      s.push({
+      prices.push({
         amount: this.calculateBundlePrice(
           unknownIHabboCatalog1.bundlePurchaseAllowed,
           unknownIHabboCatalog1.priceInActivityPoints,
-          t,
+          quantity,
         ),
         unit: unknownIHabboCatalog1.activityPointType,
       });
     }
     if (unknownIHabboCatalog1.priceInSilver > 0) {
-      s.push({ amount: unknownIHabboCatalog1.priceInSilver, unit: ActivityPointTypeEnum.SILVER });
+      prices.push({ amount: unknownIHabboCatalog1.priceInSilver, unit: ActivityPointTypeEnum.SILVER });
     }
     if (unknownIHabboCatalog1.priceInEmerald > 0) {
-      s.push({ amount: unknownIHabboCatalog1.priceInEmerald, unit: ActivityPointTypeEnum.EMERALD });
+      prices.push({ amount: unknownIHabboCatalog1.priceInEmerald, unit: ActivityPointTypeEnum.EMERALD });
     }
-    if (s.length === 0) {
-      s.push({ amount: 0, unit: -1 });
+    if (prices.length === 0) {
+      prices.push({ amount: 0, unit: -1 });
     }
-    return s;
+    return prices;
   }
-  getBasicBundleDiscountSize(e) {
+  getBasicBundleDiscountSize(quantity) {
     let bundleDiscountRuleset = this._catalog?.bundleDiscountRuleset ?? null;
     return bundleDiscountRuleset == null || bundleDiscountRuleset.bundleSize <= 0
       ? 0
-      : Math.floor(e / bundleDiscountRuleset.bundleSize) * bundleDiscountRuleset.bundleDiscountSize;
+      : Math.floor(quantity / bundleDiscountRuleset.bundleSize) * bundleDiscountRuleset.bundleDiscountSize;
   }
-  getBonusBundleDiscountSize(e) {
+  getBonusBundleDiscountSize(quantity) {
     let bundleDiscountRuleset = this._catalog?.bundleDiscountRuleset ?? null;
     if (bundleDiscountRuleset == null || bundleDiscountRuleset.bundleSize <= 0) return 0;
-    let r = 0;
-    let a = Math.floor(e / bundleDiscountRuleset.bundleSize);
-    if (a >= bundleDiscountRuleset.bonusThreshold) {
-      if (e % bundleDiscountRuleset.bundleSize === bundleDiscountRuleset.bundleSize - 1) {
-        r++;
+    let bonusCount = 0;
+    let bundleCount = Math.floor(quantity / bundleDiscountRuleset.bundleSize);
+    if (bundleCount >= bundleDiscountRuleset.bonusThreshold) {
+      if (quantity % bundleDiscountRuleset.bundleSize === bundleDiscountRuleset.bundleSize - 1) {
+        bonusCount++;
       }
-      r += a - bundleDiscountRuleset.bonusThreshold;
+      bonusCount += bundleCount - bundleDiscountRuleset.bonusThreshold;
     }
-    return r;
+    return bonusCount;
   }
-  getThresholdBundleDiscountSize(e) {
+  getThresholdBundleDiscountSize(quantity) {
     let bundleDiscountRuleset = this._catalog?.bundleDiscountRuleset ?? null;
-    let r = 0;
+    let count = 0;
     if (bundleDiscountRuleset != null)
-      for (let a of bundleDiscountRuleset.additionalBonusDiscountThresholdQuantities)
-        if (e >= a) {
-          r++;
+      for (let threshold of bundleDiscountRuleset.additionalBonusDiscountThresholdQuantities)
+        if (quantity >= threshold) {
+          count++;
         }
-    return r;
+    return count;
   }
 };

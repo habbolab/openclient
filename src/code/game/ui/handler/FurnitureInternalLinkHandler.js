@@ -22,21 +22,25 @@ var FurnitureInternalLinkHandler = class FurnitureInternalLinkHandler {
   processEvent(event) {
     switch (event.type) {
       case RoomEngineToWidgetEvent.REQUEST_INTERNAL_LINK: {
-        let t = event;
-        if (t == null || this._container?.roomEngine == null) return;
-        let roomObject = this._container.roomEngine.getRoomObject(t.roomId, t.objectId, t.category);
+        let widgetEvent = event;
+        if (widgetEvent == null || this._container?.roomEngine == null) return;
+        let roomObject = this._container.roomEngine.getRoomObject(
+          widgetEvent.roomId,
+          widgetEvent.objectId,
+          widgetEvent.category,
+        );
         if (roomObject == null) return;
         let model = roomObject.getModel();
         if (model == null) return;
-        let o =
+        let internalLink =
           model
             .getStringToStringMap(RoomObjectVariableEnum.FURNITURE_DATA)
             ?.getValue(FurnitureInternalLinkHandler.INTERNAL_LINK_KEY) ?? null;
-        if (o == null || o.length === 0) {
-          o = model.getString(RoomObjectVariableEnum.FURNITURE_INTERNAL_LINK);
+        if (internalLink == null || internalLink.length === 0) {
+          internalLink = model.getString(RoomObjectVariableEnum.FURNITURE_INTERNAL_LINK);
         }
-        if (o != null && o.length > 0) {
-          this._container.roomEngine.context.createLinkEvent(o);
+        if (internalLink != null && internalLink.length > 0) {
+          this._container.roomEngine.context.createLinkEvent(internalLink);
         }
         break;
       }

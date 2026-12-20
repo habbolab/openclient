@@ -2,25 +2,25 @@ var TextWindowUtils = class TextWindowUtils {
   static {
     __name(this, "TextWindowUtils");
   }
-  static setHTMLLinkStyle(textWindow, t, r, a, s = true) {
+  static setHTMLLinkStyle(textWindow, hoverColor, linkColor, activeColor, underline = true) {
     if (textWindow == null) return;
     let flashStyleSheet = new FlashStyleSheet();
-    let d = { color: TextWindowUtils.toHexString(t) };
-    let c = { color: TextWindowUtils.toHexString(r) };
-    let f = { color: TextWindowUtils.toHexString(a) };
-    let l = { textDecoration: "underline" };
-    if (s) {
-      c.textDecoration = "underline";
+    let hoverStyle = { color: TextWindowUtils.toHexString(hoverColor) };
+    let linkStyle = { color: TextWindowUtils.toHexString(linkColor) };
+    let activeStyle = { color: TextWindowUtils.toHexString(activeColor) };
+    let visitedStyle = { textDecoration: "underline" };
+    if (underline) {
+      linkStyle.textDecoration = "underline";
     }
-    flashStyleSheet.setStyle("a:link", c);
-    flashStyleSheet.setStyle("a:hover", d);
-    flashStyleSheet.setStyle("a:active", f);
-    flashStyleSheet.setStyle(".visited", l);
+    flashStyleSheet.setStyle("a:link", linkStyle);
+    flashStyleSheet.setStyle("a:hover", hoverStyle);
+    flashStyleSheet.setStyle("a:active", activeStyle);
+    flashStyleSheet.setStyle(".visited", visitedStyle);
     textWindow.styleSheet = flashStyleSheet;
   }
-  static toHexString(e) {
-    let t = (e >>> 0).toString(16);
-    for (; t.length < 6;) t = `0${t}`;
-    return `#${t}`;
+  static toHexString(color) {
+    let hex = (color >>> 0).toString(16);
+    for (; hex.length < 6;) hex = `0${hex}`;
+    return `#${hex}`;
   }
 };

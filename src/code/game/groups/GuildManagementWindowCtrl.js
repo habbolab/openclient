@@ -53,9 +53,9 @@ var GuildManagementWindowCtrl = class GuildManagementWindowCtrl {
   get data() {
     return this._data;
   }
-  onFlatCreated(e, t) {
+  onFlatCreated(flatId, flatName) {
     if (this._window != null && this._window.visible && this._data != null && !this._data.exists) {
-      this._data.ownedRooms.splice(0, 0, new RoomEntryData(e, t, false));
+      this._data.ownedRooms.splice(0, 0, new RoomEntryData(flatId, flatName, false));
       this.prepareRoomSelection();
       let baseDropMenu = this.getBaseDropMenu();
       if (baseDropMenu != null) {
@@ -107,11 +107,11 @@ var GuildManagementWindowCtrl = class GuildManagementWindowCtrl {
   refresh() {
     this.prepare();
     if (this._window == null || this._data == null || this._manager == null) return;
-    let e = !this._data.exists || this._data.isOwner;
-    this._window.findChildByName("edit_tab_1").visible = e;
-    this._window.findChildByName("edit_tab_2").visible = e;
-    this._window.findChildByName("edit_tab_3").visible = e;
-    this._window.findChildByName("edit_tab_5").visible = e;
+    let editable = !this._data.exists || this._data.isOwner;
+    this._window.findChildByName("edit_tab_1").visible = editable;
+    this._window.findChildByName("edit_tab_2").visible = editable;
+    this._window.findChildByName("edit_tab_3").visible = editable;
+    this._window.findChildByName("edit_tab_5").visible = editable;
     for (let i = 1; i <= GuildManagementWindowCtrl.VIEW_SETTINGS; i++) {
       this.getStepContainer(i).visible = this._step === i;
       let childByName = this._window.findChildByName(`header_pic_bitmap_step_${i}`);
@@ -307,30 +307,32 @@ var GuildManagementWindowCtrl = class GuildManagementWindowCtrl {
     if (this._data == null || this._manager == null) return;
     let baseDropMenu = this.getBaseDropMenu();
     if (baseDropMenu == null) return;
-    let t = [this._manager.localization.getLocalization("group.edit.base.select.room", "group.edit.base.select.room")];
-    let r = 0;
+    let roomNames = [
+      this._manager.localization.getLocalization("group.edit.base.select.room", "group.edit.base.select.room"),
+    ];
+    let selectedIndex = 0;
     for (let i = 0; i < this._data.ownedRooms.length; i++) {
-      let s = this._data.ownedRooms[i];
-      t.push(s.roomName);
-      if (s.roomId === this._data.baseRoomId) {
-        r = i + 1;
+      let room = this._data.ownedRooms[i];
+      roomNames.push(room.roomName);
+      if (room.roomId === this._data.baseRoomId) {
+        selectedIndex = i + 1;
       }
     }
-    baseDropMenu.populate(t);
-    if (t.length > 0) {
-      baseDropMenu.selection = r;
+    baseDropMenu.populate(roomNames);
+    if (roomNames.length > 0) {
+      baseDropMenu.selection = selectedIndex;
     }
   }
   resolveBaseRoom() {
     let baseDropMenu = this.getBaseDropMenu();
     if (baseDropMenu == null || this._data == null) return null;
-    let t = baseDropMenu.selection - 1;
-    return t >= 0 && t < this._data.ownedRooms.length ? (this._data.ownedRooms[t] ?? null) : null;
+    let index = baseDropMenu.selection - 1;
+    return index >= 0 && index < this._data.ownedRooms.length ? (this._data.ownedRooms[index] ?? null) : null;
   }
-  showAlert(e, t) {
+  showAlert(title, message) {
     if (!this._alertShown) {
       this._alertShown = true;
-      this._manager?.windowManager.alert(e, t, 0, this.onAlertClose);
+      this._manager?.windowManager.alert(title, message, 0, this.onAlertClose);
     }
   }
   validateView() {
@@ -339,13 +341,13 @@ var GuildManagementWindowCtrl = class GuildManagementWindowCtrl {
       case GuildManagementWindowCtrl.VIEW_IDENTITY: {
         let text = this._window.findChildByName("name_txt")?.text ?? "";
         if (!this._data.exists) {
-          let r = this.resolveBaseRoom();
-          if (text.length === 0 || r == null || r.roomId === 0) {
+          let baseRoom = this.resolveBaseRoom();
+          if (text.length === 0 || baseRoom == null || baseRoom.roomId === 0) {
             this.showAlert("${group.edit.error.title}", "${group.edit.error.no.name.or.room.selected}");
             return false;
           }
-          if (r.hasControllers && this._warnedControllersRoomId !== r.roomId) {
-            this._warnedControllersRoomId = r.roomId;
+          if (baseRoom.hasControllers && this._warnedControllersRoomId !== baseRoom.roomId) {
+            this._warnedControllersRoomId = baseRoom.roomId;
             this.showAlert("${group.edit.error.warning}", "${group.edit.error.controllers}");
             return false;
           }
@@ -403,11 +405,11 @@ var GuildManagementWindowCtrl = class GuildManagementWindowCtrl {
           let e = this._primaryColorGridCtrl?.isInitialized
             ? this._primaryColorGridCtrl.getSelectedColorId()
             : this._data.primaryColorId;
-          let t = this._secondaryColorGridCtrl?.isInitialized
+          let secondaryColorId = this._secondaryColorGridCtrl?.isInitialized
             ? this._secondaryColorGridCtrl.getSelectedColorId()
             : this._data.secondaryColorId;
           if (this._data.isOwner) {
-            this._manager.send(new UpdateGuildColorsMessageComposer(this._data.groupId, e, t));
+            this._manager.send(new UpdateGuildColorsMessageComposer(this._data.groupId, e, secondaryColorId));
           }
           this._manager.events.dispatchEvent?.(
             new GuildSettingsChangedInManageEvent(
@@ -435,19 +437,21 @@ var GuildManagementWindowCtrl = class GuildManagementWindowCtrl {
   }
   sendCreateGuildMessage() {
     if (this._window == null || this._data == null || this._manager == null) return;
-    let e = this.resolveBaseRoom();
-    if (e == null) return;
+    let baseRoom = this.resolveBaseRoom();
+    if (baseRoom == null) return;
     let text = this._window.findChildByName("name_txt")?.text ?? "";
     let text2 = this._window.findChildByName("desc_txt")?.text ?? "";
-    let a = this._badgeEditorCtrl?.isIntialized ? this._badgeEditorCtrl.getBadgeSettings() : [];
-    let s = this._primaryColorGridCtrl?.isInitialized
+    let badgeSettings = this._badgeEditorCtrl?.isIntialized ? this._badgeEditorCtrl.getBadgeSettings() : [];
+    let primaryColorId = this._primaryColorGridCtrl?.isInitialized
       ? this._primaryColorGridCtrl.getSelectedColorId()
       : this._data.primaryColorId;
-    let o = this._secondaryColorGridCtrl?.isInitialized
+    let secondaryColorId = this._secondaryColorGridCtrl?.isInitialized
       ? this._secondaryColorGridCtrl.getSelectedColorId()
       : this._data.secondaryColorId;
     this._warnedControllersRoomId = 0;
-    this._manager.send(new CreateGuildMessageComposer(text, text2, e.roomId, s, o, a));
+    this._manager.send(
+      new CreateGuildMessageComposer(text, text2, baseRoom.roomId, primaryColorId, secondaryColorId, badgeSettings),
+    );
   }
   hasPreviousStep() {
     return this._step !== this.limitStep(this._step - 1);
@@ -455,8 +459,8 @@ var GuildManagementWindowCtrl = class GuildManagementWindowCtrl {
   hasNextStep() {
     return this._step !== this.limitStep(this._step + 1);
   }
-  limitStep(e) {
-    return Math.max(1, Math.min(e, GuildManagementWindowCtrl.VIEW_CONFIRM));
+  limitStep(step) {
+    return Math.max(1, Math.min(step, GuildManagementWindowCtrl.VIEW_CONFIRM));
   }
   getBaseDropMenu() {
     return this._window?.findChildByName("base_dropmenu");
@@ -464,16 +468,16 @@ var GuildManagementWindowCtrl = class GuildManagementWindowCtrl {
   getStepHeader(e, t) {
     return this._window?.findChildByName(`gcreate_${e}_${t ? "1" : "0"}`) ?? null;
   }
-  getStepContainer(e) {
-    return this._window?.findChildByName(`step_cont_${e}`);
+  getStepContainer(step) {
+    return this._window?.findChildByName(`step_cont_${step}`);
   }
   getStepCaption() {
-    let e = `${this._data?.exists ? "group.edit.tabcaption." : "group.create.stepcaption."}${this._step}`;
-    return this._manager?.localization.getLocalization(e, e) ?? e;
+    let key = `${this._data?.exists ? "group.edit.tabcaption." : "group.create.stepcaption."}${this._step}`;
+    return this._manager?.localization.getLocalization(key, key) ?? key;
   }
   getStepDesc() {
-    let e = `${this._data?.exists ? "group.edit.tabdesc." : "group.create.stepdesc."}${this._step}`;
-    return this._manager?.localization.getLocalization(e, e) ?? e;
+    let key = `${this._data?.exists ? "group.edit.tabdesc." : "group.create.stepdesc."}${this._step}`;
+    return this._manager?.localization.getLocalization(key, key) ?? key;
   }
   getHeaderTextOffset() {
     return this._data?.exists ? GuildManagementWindowCtrl.EDIT_HEADER_TEXTS_OFFSET : 0;
@@ -494,19 +498,19 @@ var GuildManagementWindowCtrl = class GuildManagementWindowCtrl {
       childByName.invalidate();
     }
   }
-  onTab = __name((e, t) => {
-    if (!(e.type !== WindowEvent.WINDOW_EVENT_SELECT || t.id === this._step)) {
+  onTab = __name((event, target) => {
+    if (!(event.type !== WindowEvent.WINDOW_EVENT_SELECT || target.id === this._step)) {
       if (!this.validateView()) {
-        e.preventDefault();
+        event.preventDefault();
         return;
       }
       this.saveView();
-      this._step = t.id;
+      this._step = target.id;
       this.refresh();
     }
   }, "onTab");
-  onColorReset = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK && this._data != null) {
+  onColorReset = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK && this._data != null) {
       if (this._primaryColorGridCtrl?.isInitialized) {
         this._primaryColorGridCtrl.setSelectedColorById(this._data.primaryColorId);
       }
@@ -515,61 +519,61 @@ var GuildManagementWindowCtrl = class GuildManagementWindowCtrl {
       }
     }
   }, "onColorReset");
-  onBadgeReset = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK && this._badgeEditorCtrl?.isIntialized && this._data != null) {
+  onBadgeReset = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK && this._badgeEditorCtrl?.isIntialized && this._data != null) {
       this._badgeEditorCtrl.resetLayerOptions(this._data.badgeSettings);
     }
   }, "onBadgeReset");
-  onMembersClick = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK && this._data?.exists && this._manager?.guildMembersWindowCtrl != null) {
+  onMembersClick = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK && this._data?.exists && this._manager?.guildMembersWindowCtrl != null) {
       this._manager.trackGoogle("groupManagement", "groupMembers");
       this._manager.guildMembersWindowCtrl.onMembersClick(this._data.groupId, GetGuildMembersMessageComposer.LEVEL_ALL);
     }
   }, "onMembersClick");
-  onCancelLink = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onCancelLink = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.close();
     }
   }, "onCancelLink");
-  onCreateRoomLink = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onCreateRoomLink = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this._manager?.navigator?.startRoomCreation();
     }
   }, "onCreateRoomLink");
-  onNextStep = __name((e, t) => {
-    if (!(e.type !== WindowMouseEvent.CLICK || !this.validateView())) {
+  onNextStep = __name((event, target) => {
+    if (!(event.type !== WindowMouseEvent.CLICK || !this.validateView())) {
       this._step = this.limitStep(this._step + 1);
       this.refresh();
     }
   }, "onNextStep");
-  onPreviousStep = __name((e, t) => {
-    if (!(e.type !== WindowMouseEvent.CLICK || !this.validateView())) {
+  onPreviousStep = __name((event, target) => {
+    if (!(event.type !== WindowMouseEvent.CLICK || !this.validateView())) {
       this._step = this.limitStep(this._step - 1);
       this.refresh();
     }
   }, "onPreviousStep");
-  onBuy = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onBuy = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       if (this._data != null && !this._data.exists) {
         this._manager?.trackGoogle("groupPurchase", "buyGroup");
       }
       this.sendCreateGuildMessage();
     }
   }, "onBuy");
-  onGetVip = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onGetVip = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       if (this._data != null && !this._data.exists) {
         this._manager?.trackGoogle("groupPurchase", "buyVip");
       }
       this._manager?.openVipPurchase("GuildManagementWindowCtrl");
     }
   }, "onGetVip");
-  onAlertClose = __name((e, t) => {
-    e.dispose();
+  onAlertClose = __name((alert, event) => {
+    alert.dispose();
     this._alertShown = false;
   }, "onAlertClose");
-  onCloseWindow = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onCloseWindow = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       if (this._data?.exists) {
         if (!this.validateView()) return;
         this.saveView();
@@ -577,31 +581,31 @@ var GuildManagementWindowCtrl = class GuildManagementWindowCtrl {
       this.close();
     }
   }, "onCloseWindow");
-  onPrimaryColorSelected = __name((e) => {
+  onPrimaryColorSelected = __name((event) => {
     if (this._window == null || this._manager?.guildEditorData == null) return;
     let childByName = this._window.findChildByName("guild_color_primary_color_top");
     if (
       childByName != null &&
-      e.selectedColorIndex >= 0 &&
-      e.selectedColorIndex < this._manager.guildEditorData.guildPrimaryColors.length
+      event.selectedColorIndex >= 0 &&
+      event.selectedColorIndex < this._manager.guildEditorData.guildPrimaryColors.length
     ) {
-      let r = this._manager.guildEditorData.guildPrimaryColors[e.selectedColorIndex];
-      childByName.color = r.color;
+      let color = this._manager.guildEditorData.guildPrimaryColors[event.selectedColorIndex];
+      childByName.color = color.color;
     }
   }, "onPrimaryColorSelected");
-  onSecondaryColorSelected = __name((e) => {
+  onSecondaryColorSelected = __name((event) => {
     if (this._window == null || this._manager?.guildEditorData == null) return;
     let childByName = this._window.findChildByName("guild_color_secondary_color_top");
     if (
       childByName != null &&
-      e.selectedColorIndex >= 0 &&
-      e.selectedColorIndex < this._manager.guildEditorData.guildSecondaryColors.length
+      event.selectedColorIndex >= 0 &&
+      event.selectedColorIndex < this._manager.guildEditorData.guildSecondaryColors.length
     ) {
-      let r = this._manager.guildEditorData.guildSecondaryColors[e.selectedColorIndex];
-      childByName.color = r.color;
+      let color = this._manager.guildEditorData.guildSecondaryColors[event.selectedColorIndex];
+      childByName.color = color.color;
     }
   }, "onSecondaryColorSelected");
-  onWindowUnActivated = __name((e) => {
+  onWindowUnActivated = __name((event) => {
     if (this._data != null && this._data.exists && this._window?.visible) {
       this.saveView();
     }

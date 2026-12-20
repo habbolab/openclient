@@ -35,25 +35,25 @@ var SpamWallPostItFurniWidget = class extends StickieFurniWidget {
       this.hideInterface(false);
     }
   }
-  sendSetColor(e) {
+  sendSetColor(color) {
     this.storeTextFromField();
-    let t = e.toString(16).toUpperCase();
-    if (t.length > 6) {
-      t = t.slice(t.length - 6);
+    let colorHex = color.toString(16).toUpperCase();
+    if (colorHex.length > 6) {
+      colorHex = colorHex.slice(colorHex.length - 6);
     }
-    if (t !== this._colorHex) {
-      this._colorHex = t;
+    if (colorHex !== this._colorHex) {
+      this._colorHex = colorHex;
       this.showInterface();
     }
   }
   sendDelete() {
     this.hideInterface(false);
   }
-  onEditPostItRequest = __name((e) => {
+  onEditPostItRequest = __name((roomWidgetSpamWallPostItEditEvent) => {
     this.hideInterface(false);
-    this._objectId = e.objectId;
-    this._location = e.location;
-    this._objectType = e.objectType;
+    this._objectId = roomWidgetSpamWallPostItEditEvent.objectId;
+    this._location = roomWidgetSpamWallPostItEditEvent.location;
+    this._objectType = roomWidgetSpamWallPostItEditEvent.objectType;
     this._text = "";
     this._colorHex = "FFFF33";
     this._controller = true;

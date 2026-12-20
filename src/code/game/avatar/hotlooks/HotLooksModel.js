@@ -18,15 +18,15 @@ var HotLooksModel = class HotLooksModel extends CategoryBaseModel {
       this.controller.manager.communication?.removeHabboConnectionMessageEvent(this._hotLooksMessageEvent);
       this._hotLooksMessageEvent = null;
     }
-    for (let e of this._hotLooks.values()) for (let t of e) t.dispose();
+    for (let outfits of this._hotLooks.values()) for (let outfit of outfits) outfit.dispose();
     this._hotLooks.clear();
     super.dispose();
   }
   reset() {}
-  selectHotLook(e) {
-    let t = this.hotLooks[e] ?? null;
-    if (!(t == null || t.figure === "")) {
-      this.controller.loadAvatarInEditor(t.figure, t.gender, this.controller.clubMemberLevel);
+  selectHotLook(index) {
+    let hotLook = this.hotLooks[index] ?? null;
+    if (!(hotLook == null || hotLook.figure === "")) {
+      this.controller.loadAvatarInEditor(hotLook.figure, hotLook.gender, this.controller.clubMemberLevel);
     }
   }
   get hotLooks() {
@@ -53,16 +53,16 @@ var HotLooksModel = class HotLooksModel extends CategoryBaseModel {
     communication.connection?.send(getHotLooksMessageComposer);
     getHotLooksMessageComposer.dispose();
   }
-  onHotLooksMessageEvent = __name((e) => {
+  onHotLooksMessageEvent = __name((event) => {
     for (let t of this._hotLooks.values()) {
-      for (let r of t) r.dispose();
+      for (let outfit of t) outfit.dispose();
       t.length = 0;
     }
-    for (let t of e.getParser().hotLooks) this.onHotLooksMessage(t);
+    for (let t of event.getParser().hotLooks) this.onHotLooksMessage(t);
     this._view?.update();
   }, "onHotLooksMessageEvent");
   onHotLooksMessage(hotLooksMessageEvent) {
-    let t = this._hotLooks.get(hotLooksMessageEvent.gender.toUpperCase());
-    t?.push(new Outfit(this.controller, hotLooksMessageEvent.figureString, hotLooksMessageEvent.gender));
+    let outfits = this._hotLooks.get(hotLooksMessageEvent.gender.toUpperCase());
+    outfits?.push(new Outfit(this.controller, hotLooksMessageEvent.figureString, hotLooksMessageEvent.gender));
   }
 };

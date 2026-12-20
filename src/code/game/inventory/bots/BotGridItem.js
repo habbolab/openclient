@@ -8,7 +8,7 @@ var BotGridItem = class BotGridItem {
     let content = this._assets.getAssetByName("inventory_thumb_xml")?.content;
     if (content == null || ((this._window = assetLibraryCollection.buildFromXML(content)), this._window == null))
       return;
-    this._window.procedure = (...f) => this.eventHandler(f[0], f[1]);
+    this._window.procedure = (...args) => this.eventHandler(args[0], args[1]);
     let gridItemImage = this._view.getGridItemImage(this._data);
     this.setImage(gridItemImage);
     this.updateStatusGraphics();

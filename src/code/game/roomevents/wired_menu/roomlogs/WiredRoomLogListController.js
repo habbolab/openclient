@@ -8,15 +8,18 @@ var WiredRoomLogListController = class extends Component {
   _view = null;
   _page = null;
   _userRequestPending = false;
-  constructor(roomEvents, t, r = 0, assetLibraryCollection = null) {
-    super(t, r, assetLibraryCollection);
+  constructor(roomEvents, context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
     this._roomEvents = roomEvents;
     this._messageEvents = [new WiredRoomLogsEvent((event) => this.onGetPage(event))];
-    for (let s of this._messageEvents) this.addMessageEvent(s);
+    for (let messageEvent of this._messageEvents) this.addMessageEvent(messageEvent);
   }
   get dependencies() {
-    let e = __name((r) => this.roomEventHandler(r), "roomEventHandlerCallback");
-    let t = __name((r) => this.roomSessionEventHandler(r), "roomSessionEventHandlerCallback");
+    let roomEventCallback = __name((event) => this.roomEventHandler(event), "roomEventHandlerCallback");
+    let roomSessionEventCallback = __name(
+      (event) => this.roomSessionEventHandler(event),
+      "roomSessionEventHandlerCallback",
+    );
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
@@ -37,10 +40,10 @@ var WiredRoomLogListController = class extends Component {
           this._roomEngine = roomEngine;
         },
         false,
-        [{ type: RoomEngineEvent.ROOM_DISPOSED, callback: e }],
+        [{ type: RoomEngineEvent.ROOM_DISPOSED, callback: roomEventCallback }],
       ),
       new ComponentDependency(new IIDHabboRoomSessionManager(), null, false, [
-        { type: RoomSessionEvent.STARTED, callback: t },
+        { type: RoomSessionEvent.STARTED, callback: roomSessionEventCallback },
       ]),
     ]);
   }
@@ -59,8 +62,8 @@ var WiredRoomLogListController = class extends Component {
   get roomEvents() {
     return this._roomEvents;
   }
-  send(wiredGetRoomLogsComposer, t = false) {
-    if (!t) {
+  send(wiredGetRoomLogsComposer, isAutomatic = false) {
+    if (!isAutomatic) {
       this._userRequestPending = true;
     }
     this._communicationManager?.connection.send(wiredGetRoomLogsComposer);
@@ -75,7 +78,7 @@ var WiredRoomLogListController = class extends Component {
     if (!this._previewerDisposed) {
       this._view?.dispose();
       this._view = null;
-      for (let e of this._messageEvents ?? []) this.removeMessageEvent(e);
+      for (let messageEvent of this._messageEvents ?? []) this.removeMessageEvent(messageEvent);
       this._messageEvents = null;
       this._page = null;
       this._communicationManager = null;
@@ -103,9 +106,9 @@ var WiredRoomLogListController = class extends Component {
       }
     }
   }
-  roomSessionEventHandler = __name((e) => {}, "roomSessionEventHandler");
-  roomEventHandler = __name((e) => {
-    if (this._roomEngine != null && e.type === RoomEngineEvent.ROOM_DISPOSED) {
+  roomSessionEventHandler = __name((event) => {}, "roomSessionEventHandler");
+  roomEventHandler = __name((event) => {
+    if (this._roomEngine != null && event.type === RoomEngineEvent.ROOM_DISPOSED) {
       this._view?.hide();
     }
   }, "roomEventHandler");

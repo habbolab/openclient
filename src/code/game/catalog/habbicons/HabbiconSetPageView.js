@@ -18,7 +18,7 @@ var HabbiconSetPageView = class HabbiconSetPageView {
   _tiles = [];
   _emptySlots = [];
   _disposed = false;
-  refresh(habbiconSetModel, t) {
+  refresh(habbiconSetModel, animate) {
     this._set = habbiconSetModel;
     this.recycleTiles();
     if (this._set == null) {
@@ -33,7 +33,7 @@ var HabbiconSetPageView = class HabbiconSetPageView {
     this._window.visible = true;
     this.setTitle.text = this._set.title;
     this.setDescription.text = this._set.description;
-    this._progressView.setRatio(this._set.progressRatio, t);
+    this._progressView.setRatio(this._set.progressRatio, animate);
     this.setProgressText.text = this._controller.localizationManager.getLocalizationWithParams(
       "habbicon_book.set_progress.count",
       "",
@@ -42,32 +42,32 @@ var HabbiconSetPageView = class HabbiconSetPageView {
       "total",
       String(this._set.total),
     );
-    for (let r of this._set.habbicons) {
-      let a = HabbiconTileView.claim(this._tileTemplate);
-      a.initialize(this._controller, r, this._tileClickCallback);
-      this.setGrid.addGridItem(a.window);
-      this._tiles.push(a);
+    for (let habbiconEntryModel of this._set.habbicons) {
+      let habbiconTileView = HabbiconTileView.claim(this._tileTemplate);
+      habbiconTileView.initialize(this._controller, habbiconEntryModel, this._tileClickCallback);
+      this.setGrid.addGridItem(habbiconTileView.window);
+      this._tiles.push(habbiconTileView);
     }
     this.addEmptySlots(this._tiles.length);
-    this._rewardPanelView.refresh(this._set, t);
+    this._rewardPanelView.refresh(this._set, animate);
   }
   refreshEntry(habbiconEntryModel) {
     if (habbiconEntryModel != null) {
-      for (let t of this._tiles)
-        if (t.item != null && t.item.habbiconId === habbiconEntryModel.habbiconId) {
-          t.refresh(habbiconEntryModel);
+      for (let habbiconTileView of this._tiles)
+        if (habbiconTileView.item != null && habbiconTileView.item.habbiconId === habbiconEntryModel.habbiconId) {
+          habbiconTileView.refresh(habbiconEntryModel);
           return;
         }
     }
   }
-  refreshProgress(habbiconSetModel, t) {
+  refreshProgress(habbiconSetModel, animate) {
     this._set = habbiconSetModel;
     if (this._set == null) {
       this._progressView.setRatio(0, false);
       this.setProgressText.text = "";
       return;
     }
-    this._progressView.setRatio(this._set.progressRatio, t);
+    this._progressView.setRatio(this._set.progressRatio, animate);
     this.setProgressText.text = this._controller.localizationManager.getLocalizationWithParams(
       "habbicon_book.set_progress.count",
       "",
@@ -77,12 +77,12 @@ var HabbiconSetPageView = class HabbiconSetPageView {
       String(this._set.total),
     );
   }
-  refreshReward(habbiconSetModel, t) {
-    this._rewardPanelView.refresh(habbiconSetModel, t);
+  refreshReward(habbiconSetModel, animate) {
+    this._rewardPanelView.refresh(habbiconSetModel, animate);
   }
-  update(e) {
-    this._progressView.update(e);
-    this._rewardPanelView.update(e);
+  update(deltaTime) {
+    this._progressView.update(deltaTime);
+    this._rewardPanelView.update(deltaTime);
   }
   dispose() {
     if (!this._disposed) {
@@ -116,13 +116,13 @@ var HabbiconSetPageView = class HabbiconSetPageView {
     for (let e of this._emptySlots) e.dispose();
     this._emptySlots.length = 0;
   }
-  addEmptySlots(e) {
-    let t = Math.max(0, HabbiconSetPageView.VISIBLE_SLOT_COUNT - e);
-    for (let i = 0; i < t; i++) {
-      let a = this._emptyTileTemplate.clone();
-      a.visible = true;
-      this.setGrid.addGridItem(a);
-      this._emptySlots.push(a);
+  addEmptySlots(usedSlotCount) {
+    let emptySlotCount = Math.max(0, HabbiconSetPageView.VISIBLE_SLOT_COUNT - usedSlotCount);
+    for (let i = 0; i < emptySlotCount; i++) {
+      let emptySlot = this._emptyTileTemplate.clone();
+      emptySlot.visible = true;
+      this.setGrid.addGridItem(emptySlot);
+      this._emptySlots.push(emptySlot);
     }
   }
   get setTitle() {

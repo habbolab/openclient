@@ -59,7 +59,7 @@ var initCanvasRenderer = __esm(() => {
       __name(this, "CanvasRenderer");
     }
     constructor() {
-      let e = {
+      let options = {
         name: "canvas",
         type: RendererType.CANVAS,
         systems: canvasSystems,
@@ -67,7 +67,7 @@ var initCanvasRenderer = __esm(() => {
         renderPipeAdaptors: canvasRenderPipeAdaptors,
         loaders: canvasLoaders,
       };
-      super(e);
+      super(options);
     }
   };
 });

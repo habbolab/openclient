@@ -1,9 +1,9 @@
 var HabbiconCollectionTrayGroupView = class HabbiconCollectionTrayGroupView {
-  constructor(e, tileTemplate, controller, tileClickCallback) {
+  constructor(windowTemplate, tileTemplate, controller, tileClickCallback) {
     this._tileTemplate = tileTemplate;
     this._controller = controller;
     this._tileClickCallback = tileClickCallback;
-    this._window = e.clone();
+    this._window = windowTemplate.clone();
     this._baseHeight = Math.trunc(this._window.height);
     this._trayGroupGridHeight = Math.trunc(this.trayGroupGrid.height);
     this.removeClonedTileTemplate();
@@ -23,19 +23,19 @@ var HabbiconCollectionTrayGroupView = class HabbiconCollectionTrayGroupView {
     this.recycleTiles();
     this.trayGroupTitle.text = group.title;
     this._window.visible = true;
-    for (let t of group.habbicons) {
-      let r = HabbiconTileView.claim(this._tileTemplate);
-      r.initialize(this._controller, t, this._tileClickCallback);
-      this.trayGroupGrid.addGridItem(r.window);
-      this._tiles.push(r);
+    for (let habbicon of group.habbicons) {
+      let tileView = HabbiconTileView.claim(this._tileTemplate);
+      tileView.initialize(this._controller, habbicon, this._tileClickCallback);
+      this.trayGroupGrid.addGridItem(tileView.window);
+      this._tiles.push(tileView);
     }
     this.resizeToContent();
   }
   refreshEntry(habbiconEntryModel) {
     if (habbiconEntryModel != null) {
-      for (let t of this._tiles)
-        if (t.item?.habbiconId === habbiconEntryModel.habbiconId) {
-          t.refresh(habbiconEntryModel);
+      for (let tileView of this._tiles)
+        if (tileView.item?.habbiconId === habbiconEntryModel.habbiconId) {
+          tileView.refresh(habbiconEntryModel);
           return;
         }
     }
@@ -76,7 +76,7 @@ var HabbiconCollectionTrayGroupView = class HabbiconCollectionTrayGroupView {
   }
   recycleTiles() {
     this.trayGroupGrid.removeGridItems();
-    for (let e of this._tiles) HabbiconTileView.release(e);
+    for (let tileView of this._tiles) HabbiconTileView.release(tileView);
     this._tiles.length = 0;
   }
   removeClonedTileTemplate() {

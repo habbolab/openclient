@@ -3,8 +3,8 @@ var ExtendRentOrBuyoutStripItemMessageComposer = class {
     __name(this, "ExtendRentOrBuyoutStripItemMessageComposer");
   }
   _data;
-  constructor(e, t) {
-    this._data = [e, t];
+  constructor(stripId, isBuyout) {
+    this._data = [stripId, isBuyout];
   }
   getMessageArray() {
     return this._data ?? [];

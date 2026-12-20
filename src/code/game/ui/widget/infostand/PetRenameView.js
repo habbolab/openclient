@@ -13,9 +13,9 @@ var PetRenameView = class {
   _input = null;
   _submit = null;
   _purchasePending = false;
-  _result = new RenamePetResultEvent((e) => {
-    if (e instanceof RenamePetResultEvent) {
-      this.onResult(e);
+  _result = new RenamePetResultEvent((event) => {
+    if (event instanceof RenamePetResultEvent) {
+      this.onResult(event);
     }
   });
   get isOpen() {
@@ -58,28 +58,30 @@ var PetRenameView = class {
     this._submit = null;
     this._purchasePending = false;
   }
-  onWindowEvent = __name((e, t) => {
-    if (e instanceof WindowEvent)
-      if (e.type === WindowEvent.WINDOW_EVENT_CHANGE && t === this._input) {
-        let r = this._input?.text.trim();
-        if (r && r !== this._petName && !this._purchasePending) {
+  onWindowEvent = __name((event, target) => {
+    if (event instanceof WindowEvent)
+      if (event.type === WindowEvent.WINDOW_EVENT_CHANGE && target === this._input) {
+        let newName = this._input?.text.trim();
+        if (newName && newName !== this._petName && !this._purchasePending) {
           this._submit?.enable();
         } else {
           this._submit?.disable();
         }
-      } else if (e.type === WindowMouseEvent.CLICK && t === this._submit) {
+      } else if (event.type === WindowMouseEvent.CLICK && target === this._submit) {
         this.submit();
       } else {
         if (
-          e instanceof WindowKeyboardEvent &&
-          e.type === WindowKeyboardEvent.WINDOW_EVENT_KEY_UP &&
-          e.keyCode === 13
+          event instanceof WindowKeyboardEvent &&
+          event.type === WindowKeyboardEvent.WINDOW_EVENT_KEY_UP &&
+          event.keyCode === 13
         ) {
           this.submit();
         } else {
           if (
-            (e.type === WindowMouseEvent.CLICK && t === this._window?.findChildByName("cancel_button")) ||
-            (e instanceof WindowKeyboardEvent && e.type === WindowKeyboardEvent.WINDOW_EVENT_KEY_UP && e.keyCode === 27)
+            (event.type === WindowMouseEvent.CLICK && target === this._window?.findChildByName("cancel_button")) ||
+            (event instanceof WindowKeyboardEvent &&
+              event.type === WindowKeyboardEvent.WINDOW_EVENT_KEY_UP &&
+              event.keyCode === 27)
           ) {
             if (!this._purchasePending) {
               this.dispose();
@@ -90,9 +92,9 @@ var PetRenameView = class {
   }, "onWindowEvent");
   submit() {
     if (this._purchasePending || this._input == null) return;
-    let e = this._input.text.trim();
-    if (!(e.length === 0 || e === this._petName)) {
-      this._purchasePending = this._connection.send(new RenamePetComposer(this._petId, e));
+    let newName = this._input.text.trim();
+    if (!(newName.length === 0 || newName === this._petName)) {
+      this._purchasePending = this._connection.send(new RenamePetComposer(this._petId, newName));
       if (this._purchasePending) {
         this._submit?.disable();
       }

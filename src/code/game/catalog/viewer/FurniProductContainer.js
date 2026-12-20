@@ -7,17 +7,17 @@ var FurniProductContainer = class extends ProductContainer {
     __name(this, "FurniProductContainer");
   }
   initProductIcon(roomEngine, stuffData = null) {
-    let a = null;
+    let iconResult = null;
     switch (this._furnitureData.type) {
       case "s":
-        a = this.catalog?.roomEngine?.getFurnitureIcon(this._furnitureData.id, this);
+        iconResult = this.catalog?.roomEngine?.getFurnitureIcon(this._furnitureData.id, this);
         break;
       case "i":
-        a = this.catalog?.roomEngine?.getWallItemIcon(this._furnitureData.id, this);
+        iconResult = this.catalog?.roomEngine?.getWallItemIcon(this._furnitureData.id, this);
         break;
     }
-    if (a?.data != null) {
-      this.setIconImage(a.data, true);
+    if (iconResult?.data != null) {
+      this.setIconImage(iconResult.data, true);
     }
   }
   activate() {

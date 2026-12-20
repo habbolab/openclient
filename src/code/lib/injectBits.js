@@ -1,23 +1,23 @@
-function injectBits(i, e) {
-  let t = i;
-  for (let r in e) {
-    let a = e[r];
+function injectBits(source, bits) {
+  let result = source;
+  for (let name in bits) {
+    let bitLines = bits[name];
     if (
-      a.join(`
+      bitLines.join(`
 `).length
     ) {
-      t = t.replace(
-        `{{${r}}}`,
-        `//-----${r} START-----//
-${a.join(`
+      result = result.replace(
+        `{{${name}}}`,
+        `//-----${name} START-----//
+${bitLines.join(`
 `)}
-//----${r} FINISH----//`,
+//----${name} FINISH----//`,
       );
     } else {
-      t = t.replace(`{{${r}}}`, "");
+      result = result.replace(`{{${name}}}`, "");
     }
   }
-  return t;
+  return result;
 }
 var initInjectBits = __esm(() => {
   "use strict";

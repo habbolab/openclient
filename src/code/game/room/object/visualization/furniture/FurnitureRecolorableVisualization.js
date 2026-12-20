@@ -4,15 +4,16 @@ var FurnitureRecolorableVisualization = class FurnitureRecolorableVisualization 
   }
   static RECOLORABLE_SPRITE_TAG = "recolorable";
   _color = 16777215;
-  updateModel(e) {
-    let t = super.updateModel(e);
+  updateModel(scale) {
+    let updated = super.updateModel(scale);
     let number = this.object.getModel().getNumber(RoomObjectVariableEnum.FURNITURE_RECOLORABLE_COLOR);
     this._color = Number.isNaN(number) ? 16777215 : number | 0;
-    return t;
+    return updated;
   }
-  getSpriteColor(e, t, r) {
-    return this.getSpriteTag(e, this.direction, t) === FurnitureRecolorableVisualization.RECOLORABLE_SPRITE_TAG
+  getSpriteColor(scale, layerId, selectedColor) {
+    return this.getSpriteTag(scale, this.direction, layerId) ===
+      FurnitureRecolorableVisualization.RECOLORABLE_SPRITE_TAG
       ? this._color
-      : super.getSpriteColor(e, t, r);
+      : super.getSpriteColor(scale, layerId, selectedColor);
   }
 };

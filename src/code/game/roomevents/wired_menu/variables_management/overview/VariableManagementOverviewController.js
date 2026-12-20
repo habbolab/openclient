@@ -12,11 +12,14 @@ var VariableManagementOverviewController = class extends Component {
     super(t, r, assetLibraryCollection);
     this._roomEvents = roomEvents;
     this._messageEvents = [new WiredUserVariablesListEvent((event) => this.onGetPage(event))];
-    for (let s of this._messageEvents) this.addMessageEvent(s);
+    for (let messageEvent of this._messageEvents) this.addMessageEvent(messageEvent);
   }
   get dependencies() {
-    let e = __name((r) => this.roomEventHandler(r), "roomEventHandlerCallback");
-    let t = __name((r) => this.roomSessionEventHandler(r), "roomSessionEventHandlerCallback");
+    let roomDisposedCallback = __name((event) => this.roomEventHandler(event), "roomEventHandlerCallback");
+    let sessionStartedCallback = __name(
+      (event) => this.roomSessionEventHandler(event),
+      "roomSessionEventHandlerCallback",
+    );
     return super.dependencies.concat([
       new ComponentDependency(
         new IIDHabboCommunicationManager(),
@@ -40,10 +43,10 @@ var VariableManagementOverviewController = class extends Component {
           this._roomEngine = roomEngine;
         },
         false,
-        [{ type: RoomEngineEvent.ROOM_DISPOSED, callback: e }],
+        [{ type: RoomEngineEvent.ROOM_DISPOSED, callback: roomDisposedCallback }],
       ),
       new ComponentDependency(new IIDHabboRoomSessionManager(), null, false, [
-        { type: RoomSessionEvent.STARTED, callback: t },
+        { type: RoomSessionEvent.STARTED, callback: sessionStartedCallback },
       ]),
     ]);
   }
@@ -82,7 +85,7 @@ var VariableManagementOverviewController = class extends Component {
     if (!this._previewerDisposed) {
       this._view?.dispose();
       this._view = null;
-      for (let e of this._messageEvents ?? []) this.removeMessageEvent(e);
+      for (let messageEvent of this._messageEvents ?? []) this.removeMessageEvent(messageEvent);
       this._messageEvents = null;
       this._page = null;
       this._variable = null;
@@ -97,14 +100,14 @@ var VariableManagementOverviewController = class extends Component {
     }
   }
   onGetPage(wiredUserVariablesListEvent) {
-    let t = ClassUtils.getParserAs(wiredUserVariablesListEvent, WiredUserVariablesListMessageParser);
-    if (t == null) return;
-    let page = t.page;
+    let parser = ClassUtils.getParserAs(wiredUserVariablesListEvent, WiredUserVariablesListMessageParser);
+    if (parser == null) return;
+    let page = parser.page;
     if (!(page == null || page.amount !== VariableManagementConfig.PAGE_SIZE)) {
-      this._roomEvents.variablesSynchronizer.getAllVariables((a) => this.initializeData(a, page));
+      this._roomEvents.variablesSynchronizer.getAllVariables((variables) => this.initializeData(variables, page));
     }
   }
-  initializeData(e, page) {
+  initializeData(variables, page) {
     let cachedVariableById = this._roomEvents.variablesSynchronizer.getCachedVariableById(page.variableId);
     if (cachedVariableById != null) {
       this._page = page;
@@ -121,9 +124,9 @@ var VariableManagementOverviewController = class extends Component {
       this._view.show();
     }
   }
-  roomSessionEventHandler = __name((e) => {}, "roomSessionEventHandler");
-  roomEventHandler = __name((e) => {
-    if (this._roomEngine != null && e.type === RoomEngineEvent.ROOM_DISPOSED) {
+  roomSessionEventHandler = __name((event) => {}, "roomSessionEventHandler");
+  roomEventHandler = __name((event) => {
+    if (this._roomEngine != null && event.type === RoomEngineEvent.ROOM_DISPOSED) {
       this._view?.hide();
     }
   }, "roomEventHandler");

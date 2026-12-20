@@ -1,92 +1,93 @@
-function findDeepestDisplayObjectAtPoint(i, e, t) {
+function findDeepestDisplayObjectAtPoint(i, stageX, stageY) {
   let displayChildren = i.getDisplayChildren?.() ?? [];
   for (let i = displayChildren.length - 1; i >= 0; i--) {
-    let s = displayChildren[i];
-    if (!(!isDisplayObjectVisible(s) || !displayObjectContainsStagePoint(s, e, t))) {
-      if (s.mouseChildren !== false) {
-        let deepestDisplayObjectAtPoint = findDeepestDisplayObjectAtPoint(s, e, t);
+    let child = displayChildren[i];
+    if (!(!isDisplayObjectVisible(child) || !displayObjectContainsStagePoint(child, stageX, stageY))) {
+      if (child.mouseChildren !== false) {
+        let deepestDisplayObjectAtPoint = findDeepestDisplayObjectAtPoint(child, stageX, stageY);
         if (deepestDisplayObjectAtPoint != null) return deepestDisplayObjectAtPoint;
       }
-      if (s.mouseEnabled !== false && s.hasDisplayObject !== false) return s;
+      if (child.mouseEnabled !== false && child.hasDisplayObject !== false) return child;
     }
   }
   return null;
 }
 __name(findDeepestDisplayObjectAtPoint, "findDeepestDisplayObjectAtPoint");
-function dispatchDisplayObjectMouseEventToTarget(i, e, t, r, a, s, o, d, c) {
+function dispatchDisplayObjectMouseEventToTarget(target, type, stageX, stageY, domEvent, buttonDown, delta, d, c) {
   let flashMouseEvent = new FlashMouseEvent(
-    e,
+    type,
     false,
     false,
-    t,
-    r,
+    stageX,
+    stageY,
     null,
-    isShortcutModifierPressed(a),
-    a.altKey,
-    a.shiftKey,
-    s,
-    o,
-    t,
-    r,
-    a.detail,
+    isShortcutModifierPressed(domEvent),
+    domEvent.altKey,
+    domEvent.shiftKey,
+    buttonDown,
+    delta,
+    stageX,
+    stageY,
+    domEvent.detail,
   );
-  flashMouseEvent.target = i;
-  let l = i;
-  let b = false;
+  flashMouseEvent.target = target;
+  let currentTarget = target;
+  let propagationStopped = false;
   let _ = false;
-  for (; l != null;) {
-    l.dispatchEvent?.(flashMouseEvent);
-    _ ||= l === c;
+  for (; currentTarget != null;) {
+    currentTarget.dispatchEvent?.(flashMouseEvent);
+    _ ||= currentTarget === c;
     if (flashMouseEvent.isPropagationStopped || flashMouseEvent.isImmediatePropagationStopped) {
-      b = true;
+      propagationStopped = true;
       break;
     }
-    l = l.parent ?? null;
+    currentTarget = currentTarget.parent ?? null;
   }
-  return d ? b || _ : true;
+  return d ? propagationStopped || _ : true;
 }
 __name(dispatchDisplayObjectMouseEventToTarget, "dispatchDisplayObjectMouseEventToTarget");
-function findDisplayMouseTarget(i, e, t, r, a, s = false) {
+function findDisplayMouseTarget(i, stageX, stageY, eventType, a, clickBridgedOnly = false) {
   let displayChildren = i.getDisplayChildren?.() ?? [];
   for (let i = displayChildren.length - 1; i >= 0; i--) {
-    let c = displayChildren[i];
-    if (!(!isDisplayObjectVisible(c) || !displayObjectContainsStagePoint(c, e, t))) {
-      if (c.mouseChildren !== false) {
-        let displayMouseTarget = findDisplayMouseTarget(c, e, t, r, a, s);
+    let child = displayChildren[i];
+    if (!(!isDisplayObjectVisible(child) || !displayObjectContainsStagePoint(child, stageX, stageY))) {
+      if (child.mouseChildren !== false) {
+        let displayMouseTarget = findDisplayMouseTarget(child, stageX, stageY, eventType, a, clickBridgedOnly);
         if (displayMouseTarget != null) return displayMouseTarget;
       }
-      if ((c.mouseEnabled ?? true) && hasDisplayMouseInteraction(c, r, a, s)) return c;
+      if ((child.mouseEnabled ?? true) && hasDisplayMouseInteraction(child, eventType, a, clickBridgedOnly))
+        return child;
     }
   }
   return null;
 }
 __name(findDisplayMouseTarget, "findDisplayMouseTarget");
-function shouldDispatchExclusiveDisplayMouseEvent(i) {
+function shouldDispatchExclusiveDisplayMouseEvent(eventType) {
   return (
-    i === FlashMouseEvent.CLICK ||
-    i === FlashMouseEvent.DOUBLE_CLICK ||
-    i === FlashMouseEvent.MOUSE_DOWN ||
-    i === FlashMouseEvent.MOUSE_MOVE ||
-    i === FlashMouseEvent.MOUSE_OVER ||
-    i === FlashMouseEvent.MOUSE_UP ||
-    i === FlashMouseEvent.MOUSE_WHEEL
+    eventType === FlashMouseEvent.CLICK ||
+    eventType === FlashMouseEvent.DOUBLE_CLICK ||
+    eventType === FlashMouseEvent.MOUSE_DOWN ||
+    eventType === FlashMouseEvent.MOUSE_MOVE ||
+    eventType === FlashMouseEvent.MOUSE_OVER ||
+    eventType === FlashMouseEvent.MOUSE_UP ||
+    eventType === FlashMouseEvent.MOUSE_WHEEL
   );
 }
 __name(shouldDispatchExclusiveDisplayMouseEvent, "shouldDispatchExclusiveDisplayMouseEvent");
-function hasDisplayMouseInteraction(i, e, t, r) {
-  return r && i.isClickBridged?.() !== true
+function hasDisplayMouseInteraction(displayObject, eventType, t, clickBridgedOnly) {
+  return clickBridgedOnly && displayObject.isClickBridged?.() !== true
     ? false
-    : i.hasEventListener?.(e) === true
+    : displayObject.hasEventListener?.(eventType) === true
       ? true
       : t
-        ? i.hasEventListener?.(FlashMouseEvent.CLICK) === true ||
-          i.hasEventListener?.(FlashMouseEvent.DOUBLE_CLICK) === true ||
-          i.hasEventListener?.(FlashMouseEvent.MOUSE_DOWN) === true ||
-          i.hasEventListener?.(FlashMouseEvent.MOUSE_MOVE) === true ||
-          i.hasEventListener?.(FlashMouseEvent.MOUSE_OUT) === true ||
-          i.hasEventListener?.(FlashMouseEvent.MOUSE_OVER) === true ||
-          i.hasEventListener?.(FlashMouseEvent.MOUSE_UP) === true ||
-          i.hasEventListener?.(FlashMouseEvent.MOUSE_WHEEL) === true
+        ? displayObject.hasEventListener?.(FlashMouseEvent.CLICK) === true ||
+          displayObject.hasEventListener?.(FlashMouseEvent.DOUBLE_CLICK) === true ||
+          displayObject.hasEventListener?.(FlashMouseEvent.MOUSE_DOWN) === true ||
+          displayObject.hasEventListener?.(FlashMouseEvent.MOUSE_MOVE) === true ||
+          displayObject.hasEventListener?.(FlashMouseEvent.MOUSE_OUT) === true ||
+          displayObject.hasEventListener?.(FlashMouseEvent.MOUSE_OVER) === true ||
+          displayObject.hasEventListener?.(FlashMouseEvent.MOUSE_UP) === true ||
+          displayObject.hasEventListener?.(FlashMouseEvent.MOUSE_WHEEL) === true
         : false;
 }
 __name(hasDisplayMouseInteraction, "hasDisplayMouseInteraction");

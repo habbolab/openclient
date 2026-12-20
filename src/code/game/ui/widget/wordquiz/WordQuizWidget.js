@@ -67,102 +67,102 @@ var WordQuizWidget = class WordQuizWidget extends RoomWidgetBase {
       super.dispose();
     }
   }
-  newQuestion = __name((e) => {
-    this._pollId = e.id;
-    this._question = e.question;
+  newQuestion = __name((event) => {
+    this._pollId = event.id;
+    this._question = event.question;
     this._answerSent = false;
     this._showSignCounters = {};
-    this.showNewQuestion(this._question, e.duration);
+    this.showNewQuestion(this._question, event.duration);
   }, "newQuestion");
-  questionFinished = __name((e) => {
+  questionFinished = __name((event) => {
     this.clearTimers();
-    if (this._view != null && this._question != null && Number(this._question.id) === e.questionId) {
-      this._view.displayResults(e.answerCounts);
+    if (this._view != null && this._question != null && Number(this._question.id) === event.questionId) {
+      this._view.displayResults(event.answerCounts);
     }
-    for (let t of this._answerWindows) this.poolWindow(t.name);
+    for (let window of this._answerWindows) this.poolWindow(window.name);
     this._answerWindows.length = 0;
   }, "questionFinished");
-  poolWindow(e) {
+  poolWindow(name) {
     if (this.windowManager != null) {
-      this.windowManager.removeWindow(e);
+      this.windowManager.removeWindow(name);
     }
   }
-  answeredQuestion = __name((e) => {
-    this._view?.updateResults(e.answerCounts);
-    let userId = e.userId;
-    let value = e.value;
-    let a = value === WordQuizWidget.VALUE_KEY_LIKE ? this._likeWindowPool : this._dislikeWindowPool;
-    let s =
+  answeredQuestion = __name((event) => {
+    this._view?.updateResults(event.answerCounts);
+    let userId = event.userId;
+    let value = event.value;
+    let pool = value === WordQuizWidget.VALUE_KEY_LIKE ? this._likeWindowPool : this._dislikeWindowPool;
+    let assetName =
       value === WordQuizWidget.VALUE_KEY_LIKE ? WordQuizWidget.ASSET_NAME_LIKE : WordQuizWidget.ASSET_NAME_DISLIKE;
-    let o = `${this._pollId}_${userId}_${s}`;
-    let d = null;
-    if (a.length > 0) d = a.pop() ?? null;
+    let windowName = `${this._pollId}_${userId}_${assetName}`;
+    let window = null;
+    if (pool.length > 0) window = pool.pop() ?? null;
     else {
-      let content = this.assets?.getAssetByName(s)?.content;
-      d = content != null ? this.windowManager?.buildFromXML(content) : null;
+      let content = this.assets?.getAssetByName(assetName)?.content;
+      window = content != null ? this.windowManager?.buildFromXML(content) : null;
     }
-    if (d == null) return;
-    d.name = o;
-    this._answerWindows.push(d);
-    this._showSignCounters[o] =
+    if (window == null) return;
+    window.name = windowName;
+    this._answerWindows.push(window);
+    this._showSignCounters[windowName] =
       this._showResultTime + WordQuizWidget.SIGN_FADE_IN_TIME + WordQuizWidget.SIGN_FADE_OUT_TIME;
     let avatarRect = this.getAvatarRect(userId);
     if (avatarRect != null) {
-      d.x = avatarRect.left + 20;
-      d.y = avatarRect.top - 20;
+      window.x = avatarRect.left + 20;
+      window.y = avatarRect.top - 20;
     }
     if (this._locationTimer == null) {
       this._locationTimer = new Timer(WordQuizWidget.UPDATE_FREQUENCY);
       this._locationTimer.addEventListener(TimerEvent.TIMER, this.onLocationTimer);
       this._locationTimer.start();
     }
-    let childByName = d.getChildByName("colored");
+    let childByName = window.getChildByName("colored");
     if (childByName != null) {
       childByName.blend = 0;
     }
   }, "answeredQuestion");
-  onLocationTimer = __name((e) => {
-    for (let t of this._answerWindows) {
-      if (t == null) continue;
-      let r = String(t.name).split("_");
-      if (r.length > 1) {
-        let a = Number.parseInt(r[1] ?? "-1", 10);
-        let avatarRect = this.getAvatarRect(a);
+  onLocationTimer = __name((event) => {
+    for (let answerWindow of this._answerWindows) {
+      if (answerWindow == null) continue;
+      let nameParts = String(answerWindow.name).split("_");
+      if (nameParts.length > 1) {
+        let userId = Number.parseInt(nameParts[1] ?? "-1", 10);
+        let avatarRect = this.getAvatarRect(userId);
         if (avatarRect != null) {
-          t.x = avatarRect.left + 29;
-          t.y = avatarRect.top - 11;
+          answerWindow.x = avatarRect.left + 29;
+          answerWindow.y = avatarRect.top - 11;
         } else {
-          this.poolWindow(t.name);
+          this.poolWindow(answerWindow.name);
           continue;
         }
-        this.handleSignWindowVisibility(t);
+        this.handleSignWindowVisibility(answerWindow);
       }
     }
   }, "onLocationTimer");
-  handleSignWindowVisibility(event) {
-    let childByName = event.getChildByName("colored");
-    let childByName2 = event.getChildByName("button_like");
-    if (!(event.name in this._showSignCounters) || childByName == null || childByName2 == null) return;
-    let a = this._showSignCounters[event.name];
-    a -= WordQuizWidget.UPDATE_FREQUENCY;
-    this._showSignCounters[event.name] = a;
-    if (a > this._showResultTime + WordQuizWidget.SIGN_FADE_OUT_TIME) {
+  handleSignWindowVisibility(signWindow) {
+    let childByName = signWindow.getChildByName("colored");
+    let childByName2 = signWindow.getChildByName("button_like");
+    if (!(signWindow.name in this._showSignCounters) || childByName == null || childByName2 == null) return;
+    let counter = this._showSignCounters[signWindow.name];
+    counter -= WordQuizWidget.UPDATE_FREQUENCY;
+    this._showSignCounters[signWindow.name] = counter;
+    if (counter > this._showResultTime + WordQuizWidget.SIGN_FADE_OUT_TIME) {
       let s = (WordQuizWidget.SIGN_FADE_IN_TIME / WordQuizWidget.UPDATE_FREQUENCY) * 0.01;
       childByName.blend += s;
       childByName2.blend = childByName.blend;
-    } else if (a > WordQuizWidget.SIGN_FADE_OUT_TIME) {
+    } else if (counter > WordQuizWidget.SIGN_FADE_OUT_TIME) {
       childByName.blend = 1;
       childByName2.blend = 1;
-    } else if (a < WordQuizWidget.SIGN_FADE_OUT_TIME && a > 0) {
+    } else if (counter < WordQuizWidget.SIGN_FADE_OUT_TIME && counter > 0) {
       let s = WordQuizWidget.SIGN_FADE_OUT_TIME / WordQuizWidget.UPDATE_FREQUENCY;
-      event.blend -= s * 0.01;
-      event.y -= 20 + (70 - event.blend * 120);
-    } else if (a < 0) {
-      event.y -= 20 + (70 - event.blend * 120);
-      this.poolWindow(event.name);
+      signWindow.blend -= s * 0.01;
+      signWindow.y -= 20 + (70 - signWindow.blend * 120);
+    } else if (counter < 0) {
+      signWindow.y -= 20 + (70 - signWindow.blend * 120);
+      this.poolWindow(signWindow.name);
     }
   }
-  getAvatarRect(e) {
+  getAvatarRect(userId) {
     if (
       this.handler.containerRef?.roomSession == null ||
       this.handler.containerRef.roomEngine == null ||
@@ -170,7 +170,7 @@ var WordQuizWidget = class WordQuizWidget extends RoomWidgetBase {
     )
       return null;
     let roomId = this.handler.containerRef.roomSession.roomId;
-    let userData = this.handler.containerRef.roomSessionManager.getSession(roomId)?.userDataManager.getUserData(e);
+    let userData = this.handler.containerRef.roomSessionManager.getSession(roomId)?.userDataManager.getUserData(userId);
     return userData == null
       ? null
       : this.handler.containerRef.roomEngine.getRoomObjectBoundingRectangle(
@@ -180,7 +180,7 @@ var WordQuizWidget = class WordQuizWidget extends RoomWidgetBase {
           this.handler.containerRef.getFirstCanvasId(),
         );
   }
-  onCountdownDownTimer = __name((e) => {
+  onCountdownDownTimer = __name((event) => {
     if (this._wordQuizWidgetCountdownTimer != null) {
       this._countdown -= 1;
       this._view?.updateCounter(String(this._countdown));
@@ -190,13 +190,13 @@ var WordQuizWidget = class WordQuizWidget extends RoomWidgetBase {
       }
     }
   }, "onCountdownDownTimer");
-  showNewQuestion(e, t) {
-    if (e != null) {
-      this._view?.createWindow(WordQuizView.STATE_QUESTION, String(e.content ?? ""));
+  showNewQuestion(question, duration) {
+    if (question != null) {
+      this._view?.createWindow(WordQuizView.STATE_QUESTION, String(question.content ?? ""));
       this._countdown = 4;
-      if (t > 0) {
+      if (duration > 0) {
         this._wordQuizWidgetCountdownTimer = new Timer(1e3);
-        this._countdown = Math.floor(t / 1e3);
+        this._countdown = Math.floor(duration / 1e3);
         this._wordQuizWidgetCountdownTimer.addEventListener(TimerEvent.TIMER, this.onCountdownDownTimer);
         this._wordQuizWidgetCountdownTimer.start();
         this._locationTimer = new Timer(WordQuizWidget.UPDATE_FREQUENCY);
@@ -212,12 +212,12 @@ var WordQuizWidget = class WordQuizWidget extends RoomWidgetBase {
     this._locationTimer?.reset();
     this._locationTimer = null;
   }
-  sendAnswer(e) {
+  sendAnswer(answer) {
     this._view?.removeWindow();
     if (this._answerSent) return;
     let roomWidgetPollMessage = new RoomWidgetPollMessage(RoomWidgetPollMessage.ANSWER, this._pollId);
     roomWidgetPollMessage.questionId = Number(this._question?.id ?? 0);
-    roomWidgetPollMessage.answers = [String(e)];
+    roomWidgetPollMessage.answers = [String(answer)];
     this.messageListener?.processWidgetMessage(roomWidgetPollMessage);
     this._answerSent = true;
     this._view?.createWindow(WordQuizView.STATE_RESULT);

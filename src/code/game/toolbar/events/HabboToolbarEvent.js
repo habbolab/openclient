@@ -13,8 +13,8 @@ var HabboToolbarEvent = class extends FlashEvent {
   static ZOOM_TOGGLE = "HTIE_ICON_ZOOM";
   _iconId;
   _iconName;
-  constructor(e, t = false, r = false) {
-    super(e, t, r);
+  constructor(type, bubbles = false, cancelable = false) {
+    super(type, bubbles, cancelable);
   }
   set iconId(iconId) {
     this._iconId = iconId;

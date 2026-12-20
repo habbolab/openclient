@@ -1,7 +1,7 @@
-function createColoredCanvas(i) {
+function createColoredCanvas(color) {
   let canvas = DOMAdapter.get().createCanvas(6, 1);
   let context = canvas.getContext("2d");
-  context.fillStyle = i;
+  context.fillStyle = color;
   context.fillRect(0, 0, 6, 1);
   return canvas;
 }

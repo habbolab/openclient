@@ -6,32 +6,32 @@ var HabboMap = class HabboMap extends FlashProxy {
     super();
     return new globalThis.Proxy(this, {
       get: __name(
-        (e, t, r) =>
-          e.disposed
-            ? Reflect.get(e, t, r)
-            : typeof t == "string" && !(t in e)
-              ? e._dictionary.get(t)
-              : Reflect.get(e, t, r),
+        (target, property, receiver) =>
+          target.disposed
+            ? Reflect.get(target, property, receiver)
+            : typeof property == "string" && !(property in target)
+              ? target._dictionary.get(property)
+              : Reflect.get(target, property, receiver),
         "get",
       ),
       set: __name(
-        (e, t, r, a) =>
-          e.disposed
-            ? Reflect.set(e, t, r, a)
-            : typeof t == "string" && !(t in e)
-              ? (e.setProperty(t, r), true)
-              : Reflect.set(e, t, r, a),
+        (target, property, value, receiver) =>
+          target.disposed
+            ? Reflect.set(target, property, value, receiver)
+            : typeof property == "string" && !(property in target)
+              ? (target.setProperty(property, value), true)
+              : Reflect.set(target, property, value, receiver),
         "set",
       ),
-      ownKeys: __name((e) => {
-        let t = Reflect.ownKeys(e);
-        return e.disposed ? t : [...t, ...e._keys.map((r) => String(r))];
+      ownKeys: __name((target) => {
+        let keys = Reflect.ownKeys(target);
+        return target.disposed ? keys : [...keys, ...target._keys.map((key) => String(key))];
       }, "ownKeys"),
       getOwnPropertyDescriptor: __name(
-        (e, t) =>
-          !e.disposed && typeof t == "string" && e._dictionary.has(t)
-            ? { configurable: true, enumerable: true, value: e._dictionary.get(t), writable: true }
-            : Reflect.getOwnPropertyDescriptor(e, t),
+        (target, property) =>
+          !target.disposed && typeof property == "string" && target._dictionary.has(property)
+            ? { configurable: true, enumerable: true, value: target._dictionary.get(property), writable: true }
+            : Reflect.getOwnPropertyDescriptor(target, property),
         "getOwnPropertyDescriptor",
       ),
     });
@@ -58,98 +58,98 @@ var HabboMap = class HabboMap extends FlashProxy {
     this._array = [];
     this._keys = [];
   }
-  unshift(e, t) {
-    return this._dictionary.get(e) != null
+  unshift(key, value) {
+    return this._dictionary.get(key) != null
       ? false
-      : (this._dictionary.set(e, t), this._array.unshift(t), this._keys.unshift(e), this._length++, true);
+      : (this._dictionary.set(key, value), this._array.unshift(value), this._keys.unshift(key), this._length++, true);
   }
-  add(e, t) {
-    return this._dictionary.get(e) != null
+  add(key, value) {
+    return this._dictionary.get(key) != null
       ? false
-      : (this._dictionary.set(e, t),
-        (this._array[this._length] = t),
-        (this._keys[this._length] = e),
+      : (this._dictionary.set(key, value),
+        (this._array[this._length] = value),
+        (this._keys[this._length] = key),
         this._length++,
         true);
   }
-  replace(e, t) {
-    if (this._dictionary.get(e) == null) return false;
-    let index = this._keys.indexOf(e);
-    this._dictionary.set(e, t);
-    this._array[index] = t;
+  replace(key, value) {
+    if (this._dictionary.get(key) == null) return false;
+    let index = this._keys.indexOf(key);
+    this._dictionary.set(key, value);
+    this._array[index] = value;
     return true;
   }
-  remove(e) {
-    let t = this._dictionary.get(e) ?? null;
-    if (t == null) return null;
-    let index = this._keys.indexOf(e);
+  remove(key) {
+    let value = this._dictionary.get(key) ?? null;
+    if (value == null) return null;
+    let index = this._keys.indexOf(key);
     if (index >= 0) {
       this._array.splice(index, 1);
       this._keys.splice(index, 1);
       this._length--;
     }
-    this._dictionary.delete(e);
-    return t;
+    this._dictionary.delete(key);
+    return value;
   }
-  getWithIndex(e) {
-    return e < 0 || e >= this._length ? null : this._array[e];
+  getWithIndex(index) {
+    return index < 0 || index >= this._length ? null : this._array[index];
   }
-  getKey(e) {
-    return e < 0 || e >= this._length ? null : this._keys[e];
+  getKey(index) {
+    return index < 0 || index >= this._length ? null : this._keys[index];
   }
-  getValueByIndex(e) {
-    return e < 0 || e >= this._length ? null : this._array[e];
+  getValueByIndex(index) {
+    return index < 0 || index >= this._length ? null : this._array[index];
   }
   getKeys() {
     return this._keys.slice();
   }
-  hasKey(e) {
-    return this._dictionary.has(e);
+  hasKey(key) {
+    return this._dictionary.has(key);
   }
-  getValue(e) {
-    return this._dictionary.get(e);
+  getValue(key) {
+    return this._dictionary.get(key);
   }
   getValues() {
     return this._array.slice();
   }
-  hasValue(e) {
-    return this._array.indexOf(e) > -1;
+  hasValue(value) {
+    return this._array.indexOf(value) > -1;
   }
-  indexOf(e) {
-    return this._array.indexOf(e);
+  indexOf(value) {
+    return this._array.indexOf(value);
   }
-  concatenate(e) {
-    for (let t of e.getKeys()) this.add(t, e.getValue(t));
+  concatenate(habboMap) {
+    for (let key of habboMap.getKeys()) this.add(key, habboMap.getValue(key));
   }
   clone() {
     let habboMap = new HabboMap();
     habboMap.concatenate(this);
     return habboMap;
   }
-  getProperty(e) {
-    return this._dictionary.get(e);
+  getProperty(key) {
+    return this._dictionary.get(key);
   }
-  setProperty(e, t) {
-    this._dictionary.set(e, t);
-    let index = this._keys.indexOf(e);
+  setProperty(key, value) {
+    this._dictionary.set(key, value);
+    let index = this._keys.indexOf(key);
     if (index === -1) {
-      this._array[this._length] = t;
-      this._keys[this._length] = e;
+      this._array[this._length] = value;
+      this._keys[this._length] = key;
       this._length++;
     } else {
-      this._array.splice(index, 1, t);
+      this._array.splice(index, 1, value);
     }
   }
-  nextNameIndex(e) {
-    return e < this._length ? e + 1 : 0;
+  nextNameIndex(index) {
+    return index < this._length ? index + 1 : 0;
   }
-  nextName(e) {
-    return String(this._keys[e - 1]);
+  nextName(index) {
+    return String(this._keys[index - 1]);
   }
-  nextValue(e) {
-    return this._array[e - 1];
+  nextValue(index) {
+    return this._array[index - 1];
   }
-  callProperty(e) {
-    return (typeof e == "string" ? e : e.localName) === "toString" ? "HabboMap" : null;
+  callProperty(name) {
+    return (typeof name == "string" ? name : name.localName) === "toString" ? "HabboMap" : null;
   }
 };

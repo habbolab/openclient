@@ -24,14 +24,27 @@ var maxCoverageCacheEntries = 8192;
 var maxCoverageCacheBytes = 2 * 1024 * 1024;
 var maxAdvanceCacheEntries = 8192;
 var glyphCoverageCache = new WeakMap();
-function prepareAir32NativeFont(i, e) {
-  let t = i?.glyphs instanceof Map ? i : prepareAir32NativeProfile(i);
-  if (!e || !Number.isSafeInteger(e.emSquare) || !Array.isArray(e.glyphs) || !Array.isArray(e.kerning))
+function prepareAir32NativeFont(profileSource, swfFont) {
+  let profile = profileSource?.glyphs instanceof Map ? profileSource : prepareAir32NativeProfile(profileSource);
+  if (
+    !swfFont ||
+    !Number.isSafeInteger(swfFont.emSquare) ||
+    !Array.isArray(swfFont.glyphs) ||
+    !Array.isArray(swfFont.kerning)
+  )
     throw new TypeError("swfFont must contain DefineFont3 emSquare, glyphs, and kerning");
   let map = new Map(
-    e.glyphs.map((s) => [s.code, { ...s, advance: s.advance == null ? s.advance : s.advance & 65535 }]),
+    swfFont.glyphs.map((glyph) => [
+      glyph.code,
+      { ...glyph, advance: glyph.advance == null ? glyph.advance : glyph.advance & 65535 },
+    ]),
   );
-  let map2 = new Map(e.kerning.map((s) => [`${s.leftCode},${s.rightCode}`, s.adjustment]));
-  return { profile: t, swfFont: e, swfGlyphs: map, kerning: map2 };
+  let map2 = new Map(
+    swfFont.kerning.map((kerningEntry) => [
+      `${kerningEntry.leftCode},${kerningEntry.rightCode}`,
+      kerningEntry.adjustment,
+    ]),
+  );
+  return { profile, swfFont, swfGlyphs: map, kerning: map2 };
 }
 __name(prepareAir32NativeFont, "prepareAir32NativeFont");

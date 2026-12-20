@@ -11,11 +11,12 @@ var FurnitureFurniChestLogic = class FurnitureFurniChestLogic extends FurnitureC
   }
   processUpdateMessage(roomObjectUpdateMessage) {
     super.processUpdateMessage(roomObjectUpdateMessage);
-    let t = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
-    let r = t?.data instanceof MapStuffData ? t.data : null;
-    if (t != null && r != null && this.object != null) {
-      let s = r.getValue(FurnitureFurniChestLogic.VISUALS_KEY) ?? "";
-      if (t.state % 2 !== 1) {
+    let dataUpdateMessage =
+      roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
+    let mapData = dataUpdateMessage?.data instanceof MapStuffData ? dataUpdateMessage.data : null;
+    if (dataUpdateMessage != null && mapData != null && this.object != null) {
+      let s = mapData.getValue(FurnitureFurniChestLogic.VISUALS_KEY) ?? "";
+      if (dataUpdateMessage.state % 2 !== 1) {
         s = "";
       }
       if (s !== this._visualsData) {
@@ -27,14 +28,23 @@ var FurnitureFurniChestLogic = class FurnitureFurniChestLogic extends FurnitureC
         this.update(getTimer());
       }
     }
-    let a = roomObjectUpdateMessage instanceof RoomObjectFurniIconUpdateMessage ? roomObjectUpdateMessage : null;
-    if (a != null && a.assetName !== FurnitureFurniChestLogic.LOADING_ICON_PLACEHOLDER && this.object != null) {
-      let s = FurnitureFurniChestLogic.itemTypeToString(a.wallItem, a.typeId, a.extra);
+    let iconUpdateMessage =
+      roomObjectUpdateMessage instanceof RoomObjectFurniIconUpdateMessage ? roomObjectUpdateMessage : null;
+    if (
+      iconUpdateMessage != null &&
+      iconUpdateMessage.assetName !== FurnitureFurniChestLogic.LOADING_ICON_PLACEHOLDER &&
+      this.object != null
+    ) {
+      let s = FurnitureFurniChestLogic.itemTypeToString(
+        iconUpdateMessage.wallItem,
+        iconUpdateMessage.typeId,
+        iconUpdateMessage.extra,
+      );
       if (
         this._assetNamesForVisuals.hasKey(s) &&
         this._assetNamesForVisuals.getValue(s) === FurnitureFurniChestLogic.LOADING_ICON_PLACEHOLDER
       ) {
-        this._assetNamesForVisuals.replace(s, a.assetName);
+        this._assetNamesForVisuals.replace(s, iconUpdateMessage.assetName);
         this.object
           .getModelController()
           .setString(RoomObjectVariableEnum.FURNITURE_FURNI_CHEST_SHOWN_ASSET_NAMES, this.shownAssetsString);
@@ -44,36 +54,38 @@ var FurnitureFurniChestLogic = class FurnitureFurniChestLogic extends FurnitureC
   }
   onVisualsChange() {
     this._assetNamesForVisuals = new HabboMap();
-    for (let e of this._visualsData.split(";")) {
-      if (e === "") continue;
-      this._assetNamesForVisuals.add(e, FurnitureFurniChestLogic.LOADING_ICON_PLACEHOLDER);
-      let t = FurnitureFurniChestLogic.stringToItemType(e);
+    for (let visual of this._visualsData.split(";")) {
+      if (visual === "") continue;
+      this._assetNamesForVisuals.add(visual, FurnitureFurniChestLogic.LOADING_ICON_PLACEHOLDER);
+      let itemType = FurnitureFurniChestLogic.stringToItemType(visual);
       if (this.eventDispatcher != null && this.object != null) {
         this.eventDispatcher.dispatchEvent?.(
           new RoomObjectFurniIconAssetEvent(
             RoomObjectFurniIconAssetEvent.LOAD_FURNI_ICON,
             this.object,
-            t.isWallItem,
-            t.typeId,
-            t.extra,
+            itemType.isWallItem,
+            itemType.typeId,
+            itemType.extra,
           ),
         );
       }
     }
   }
   get shownAssetsString() {
-    let e = [];
-    for (let t of this._visualsData.split(";"))
-      if (t !== "") {
-        e.push(this._assetNamesForVisuals.getValue(t) ?? FurnitureFurniChestLogic.LOADING_ICON_PLACEHOLDER);
+    let assetNames = [];
+    for (let visualKey of this._visualsData.split(";"))
+      if (visualKey !== "") {
+        assetNames.push(
+          this._assetNamesForVisuals.getValue(visualKey) ?? FurnitureFurniChestLogic.LOADING_ICON_PLACEHOLDER,
+        );
       }
-    return e.join(",");
+    return assetNames.join(",");
   }
-  static itemTypeToString(e, t, r) {
-    return r !== "" ? `${e},${t},${r}` : `${e},${t}`;
+  static itemTypeToString(isWallItem, typeId, extra) {
+    return extra !== "" ? `${isWallItem},${typeId},${extra}` : `${isWallItem},${typeId}`;
   }
-  static stringToItemType(e) {
-    let t = e.split(",");
-    return { isWallItem: t[0] === "true", typeId: Number.parseInt(t[1] ?? "0", 10), extra: t[2] ?? "" };
+  static stringToItemType(value) {
+    let parts = value.split(",");
+    return { isWallItem: parts[0] === "true", typeId: Number.parseInt(parts[1] ?? "0", 10), extra: parts[2] ?? "" };
   }
 };

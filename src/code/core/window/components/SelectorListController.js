@@ -12,8 +12,34 @@ var SelectorListController = class extends SelectorController {
     this._spacing = spacing;
     this.updateSelectableRegion();
   }
-  constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
-    super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure = null,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
+    super.constructWindow(
+      name,
+      type,
+      style,
+      param,
+      context,
+      rectangle,
+      parent,
+      procedure,
+      properties,
+      tags,
+      id,
+      dynamicStyle,
+    );
     this._bringSelectedToFront = false;
   }
   update(windowController, windowEvent) {
@@ -31,16 +57,16 @@ var SelectorListController = class extends SelectorController {
     if (this._updatingSelectableRegion) return;
     this._updatingSelectableRegion = true;
     let numSelectables = this.numSelectables;
-    let t = 0;
+    let offset = 0;
     for (let i = 0; i < numSelectables; i++) {
-      let a = this.getSelectableAt(i);
-      if (a !== null) {
+      let selectable = this.getSelectableAt(i);
+      if (selectable !== null) {
         if (this._vertical) {
-          a.y = t;
-          t += a.height + this._spacing;
+          selectable.y = offset;
+          offset += selectable.height + this._spacing;
         } else {
-          a.x = t;
-          t += a.width + this._spacing;
+          selectable.x = offset;
+          offset += selectable.width + this._spacing;
         }
       }
     }
@@ -52,21 +78,21 @@ var SelectorListController = class extends SelectorController {
     properties.push(this.createProperty(PropertyKeys.VERTICAL, this._vertical));
     return properties;
   }
-  set properties(e) {
-    for (let t of e)
-      switch (t.key) {
+  set properties(properties) {
+    for (let property of properties)
+      switch (property.key) {
         case PropertyKeys.ITEM_SPACING:
-          if (t.value !== this._spacing) {
-            this.spacing = t.value;
+          if (property.value !== this._spacing) {
+            this.spacing = property.value;
           }
           break;
         case PropertyKeys.VERTICAL:
-          if (t.value !== this._vertical) {
-            this.vertical = t.value;
+          if (property.value !== this._vertical) {
+            this.vertical = property.value;
           }
           break;
       }
-    super.properties = e;
+    super.properties = properties;
   }
   get vertical() {
     return this._vertical;

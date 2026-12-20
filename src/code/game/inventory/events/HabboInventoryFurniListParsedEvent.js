@@ -1,6 +1,6 @@
 var HabboInventoryFurniListParsedEvent = class HabboInventoryFurniListParsedEvent extends FlashEvent {
-  constructor(category, r = false, a = false) {
-    super(HabboInventoryFurniListParsedEvent.FURNI_LIST_PARSED, r, a);
+  constructor(category, bubbles = false, cancelable = false) {
+    super(HabboInventoryFurniListParsedEvent.FURNI_LIST_PARSED, bubbles, cancelable);
     this._category = category;
   }
   static {

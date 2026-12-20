@@ -3,12 +3,12 @@ var Game2GetTotalLeaderboardComposer = class {
     __name(this, "Game2GetTotalLeaderboardComposer");
   }
   _data = [];
-  constructor(e, t, r, a, s) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
-    this._data.push(a);
-    this._data.push(s);
+  constructor(gameType, startRank, scrollDirection, viewSize, windowSize) {
+    this._data.push(gameType);
+    this._data.push(startRank);
+    this._data.push(scrollDirection);
+    this._data.push(viewSize);
+    this._data.push(windowSize);
   }
   getMessageArray() {
     return this._data ?? [];

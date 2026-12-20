@@ -59,14 +59,14 @@ var VariableLeaderboardLocationPreset = class extends WiredUIPreset {
     simpleListView.spacing = this._presetWiredStyle.genericVerticalSpacing - 1;
     this._content = presetManager.createSimpleListView(true, [this._status, simpleListView]);
   }
-  initialize(variableLeaderboardLocationData, t, r) {
-    this._status.text = t
-      ? r
+  initialize(variableLeaderboardLocationData, available, published) {
+    this._status.text = available
+      ? published
         ? "${wiredfurni.params.variable_leaderboard.location.drag_published}"
         : "${wiredfurni.params.variable_leaderboard.location.drag_status}"
       : "${wiredfurni.params.variable_leaderboard.location.unavailable}";
     this.refreshCoordinates(variableLeaderboardLocationData);
-    this._content.disabled = !t;
+    this._content.disabled = !available;
   }
   beginEdit(controller, variableLeaderboardContext, variableLeaderboardConfig, onChange) {
     this.endEdit();
@@ -107,7 +107,7 @@ var VariableLeaderboardLocationPreset = class extends WiredUIPreset {
       this._onChange?.(variableLeaderboardLocationData);
     }
   }
-  onCoordinatesChanged = __name((e) => {
+  onCoordinatesChanged = __name((event) => {
     if (this._active) {
       this._editingCoordinates = true;
       this._controller.updateDraggedLocation(
@@ -129,9 +129,9 @@ var VariableLeaderboardLocationPreset = class extends WiredUIPreset {
       this._altitude.value = variableLeaderboardLocationData.altitude;
     }
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._content.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._content.resizeToWidth(width);
   }
   get window() {
     return this._content.window;

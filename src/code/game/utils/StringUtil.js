@@ -64,41 +64,41 @@ var StringUtil = class StringUtil {
     " ",
     ",",
   ];
-  static addLeftZeroPadding(e, t) {
-    for (; e.length < t;) e = `0${e}`;
-    return e;
+  static addLeftZeroPadding(text, length) {
+    for (; text.length < length;) text = `0${text}`;
+    return text;
   }
-  static stripFontTag(e) {
-    let t = /<font[^>]*>/gi;
-    e = e.replace(t, "");
-    let r = /<\/font>/gi;
-    e = e.replace(r, "");
-    return e;
+  static stripFontTag(text) {
+    let openTagPattern = /<font[^>]*>/gi;
+    text = text.replace(openTagPattern, "");
+    let closeTagPattern = /<\/font>/gi;
+    text = text.replace(closeTagPattern, "");
+    return text;
   }
-  static trim(e) {
-    return e ? e.replace(/^\s+|\s+$/gs, "") : "";
+  static trim(text) {
+    return text ? text.replace(/^\s+|\s+$/gs, "") : "";
   }
-  static removeWhiteSpace(e) {
-    return e ? e.replace(/ /gs, "") : "";
+  static removeWhiteSpace(text) {
+    return text ? text.replace(/ /gs, "") : "";
   }
-  static toAlphaNumericLow(e, t) {
-    return t === "tr" ? e.toLocaleLowerCase("tr") : e.toLowerCase();
+  static toAlphaNumericLow(text, locale) {
+    return locale === "tr" ? text.toLocaleLowerCase("tr") : text.toLowerCase();
   }
   static _r6189701f29ed16(e) {
     return e.toLowerCase().replace(/\W/g, "");
   }
-  static nonNull(e) {
-    return e ?? "";
+  static nonNull(text) {
+    return text ?? "";
   }
-  static isEmpty(e) {
-    return e == null || e.length === 0;
+  static isEmpty(text) {
+    return text == null || text.length === 0;
   }
-  static isBlank(e) {
-    return e == null ? true : StringUtil.trim(e).length === 0;
+  static isBlank(text) {
+    return text == null ? true : StringUtil.trim(text).length === 0;
   }
-  static makeMagicString(e, ...t) {
-    let r = "";
-    for (let i = 0; i < t.length; i++) r += StringUtil.characters_[t[i] - e];
-    return r;
+  static makeMagicString(offset, ...indices) {
+    let result = "";
+    for (let i = 0; i < indices.length; i++) result += StringUtil.characters_[indices[i] - offset];
+    return result;
   }
 };

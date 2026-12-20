@@ -28,18 +28,18 @@ var CategoryBaseView = class {
     }
     return this._window;
   }
-  showPalettes(e, t) {
-    this._model?.controller.view.gridView.showPalettes(t);
+  showPalettes(categoryId, colorLayerCount) {
+    this._model?.controller.view.gridView.showPalettes(colorLayerCount);
   }
-  updateGridView(e) {
-    this._model?.controller.view.gridView.initFromList(this._model, e);
+  updateGridView(categoryId) {
+    this._model?.controller.view.gridView.initFromList(this._model, categoryId);
   }
-  activateTab(e) {
-    let childByTag = this._window?.findChildByName(e)?.findChildByTag("BITMAP");
+  activateTab(tabName) {
+    let childByTag = this._window?.findChildByName(tabName)?.findChildByTag("BITMAP");
     TabUtils.setElementImage(childByTag, true);
   }
-  inactivateTab(e) {
-    let childByTag = this._window?.findChildByName(e)?.findChildByTag("BITMAP");
+  inactivateTab(tabName) {
+    let childByTag = this._window?.findChildByName(tabName)?.findChildByTag("BITMAP");
     TabUtils.setElementImage(childByTag, false);
   }
 };

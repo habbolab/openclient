@@ -1,45 +1,50 @@
-function getBundleAssets(i) {
-  return i.assets;
+function getBundleAssets(bundle) {
+  return bundle.assets;
 }
 __name(getBundleAssets, "getBundleAssets");
-function readArchiveAsLibraryBundle(i, e) {
-  let metadata = i.metadata;
-  let r = metadata.name ?? e;
-  let a = [];
-  let s = [...(metadata.aliases ?? [])];
-  for (let [o, d] of i.files.entries()) {
-    let entryInfo = i.getEntryInfo(o);
-    let mimeType = entryInfo?.mimeType ?? inferBundleAssetMimeType(o);
+function readArchiveAsLibraryBundle(archive, fallbackName) {
+  let metadata = archive.metadata;
+  let libraryName = metadata.name ?? fallbackName;
+  let assets = [];
+  let aliases = [...(metadata.aliases ?? [])];
+  for (let [entryName, entryData] of archive.files.entries()) {
+    let entryInfo = archive.getEntryInfo(entryName);
+    let mimeType = entryInfo?.mimeType ?? inferBundleAssetMimeType(entryName);
     if (mimeType === "application/json") {
-      let l = d.toString("utf8");
-      let b = JSON.parse(l);
-      r ??= b.documentClass ?? stripExtension(o);
-      for (let [_, u] of Object.entries(b.aliases ?? {})) {
-        let link = u?.link;
+      let jsonText = entryData.toString("utf8");
+      let json = JSON.parse(jsonText);
+      libraryName ??= json.documentClass ?? stripExtension(entryName);
+      for (let [aliasName, aliasData] of Object.entries(json.aliases ?? {})) {
+        let link = aliasData?.link;
         if (!(typeof link != "string" || link === "")) {
-          s.push({ name: _, ref: link, flipH: u.flipH === true, flipV: u.flipV === true });
+          aliases.push({
+            name: aliasName,
+            ref: link,
+            flipH: aliasData.flipH === true,
+            flipV: aliasData.flipV === true,
+          });
         }
       }
-      a.push({
-        name: o,
+      assets.push({
+        name: entryName,
         mimeType,
-        bytes: new Uint8Array(d.buffer, d.byteOffset, d.byteLength),
+        bytes: new Uint8Array(entryData.buffer, entryData.byteOffset, entryData.byteLength),
         params: entryInfo?.params,
       });
       continue;
     }
-    a.push({
-      name: o,
+    assets.push({
+      name: entryName,
       mimeType,
-      bytes: new Uint8Array(d.buffer, d.byteOffset, d.byteLength),
+      bytes: new Uint8Array(entryData.buffer, entryData.byteOffset, entryData.byteLength),
       params: entryInfo?.params,
     });
   }
   return {
-    name: r ?? inferLibraryNameFromAssets(a),
+    name: libraryName ?? inferLibraryNameFromAssets(assets),
     manifest: metadata.manifest,
-    assets: a,
-    aliases: s,
+    assets,
+    aliases,
     definitions: metadata.definitions,
   };
 }

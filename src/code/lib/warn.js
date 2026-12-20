@@ -1,10 +1,10 @@
-function warn(...i) {
+function warn(...args) {
   if (warnCount !== maxWarnings) {
     warnCount++;
     if (warnCount === maxWarnings) {
       console.warn("PixiJS Warning: too many warnings, no more warnings will be reported to the console by PixiJS.");
     } else {
-      console.warn("PixiJS Warning: ", ...i);
+      console.warn("PixiJS Warning: ", ...args);
     }
   }
 }

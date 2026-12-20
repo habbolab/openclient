@@ -6,70 +6,73 @@ var WiredContextMenuContents = class {
   _template;
   _items;
   _rows = [];
-  constructor(e) {
-    let content = e.assets?.getAssetByName("wired_context_menu")?.content;
-    this.window = e.windowManager.buildFromXML(content);
+  constructor(widget) {
+    let content = widget.assets?.getAssetByName("wired_context_menu")?.content;
+    this.window = widget.windowManager.buildFromXML(content);
     this._template = this.window.findChildByName("item_template");
     this._template.parent = null;
     this._items = this.window.findChildByName("items");
     this._items.autoHideScrollBar = true;
   }
-  initialize(e, t, r, a, s) {
+  initialize(title, menuItems, onItemClick, onBack, backCaption) {
     this.clear();
     let childByName = this.window.findChildByName("title");
     let childByName2 = this.window.findChildByName("border");
     let items = this._items;
     childByName.autoSize = TextFieldAutoSize.NONE;
     childByName.wordWrap = false;
-    childByName.text = e;
-    let f = Math.ceil(childByName.textWidth) + 4 + childByName.x * 2;
-    let l = __name((u) => {
-      if (u === 0) {
-        a?.();
+    childByName.text = title;
+    let titleWidth = Math.ceil(childByName.textWidth) + 4 + childByName.x * 2;
+    let onClick = __name((optionId) => {
+      if (optionId === 0) {
+        onBack?.();
       } else {
-        r(u);
+        onItemClick(optionId);
       }
     }, "click");
-    for (let u of t) this.addRow(u.id, u.name, u.enabled, l);
-    if (a != null) {
-      this.addRow(0, s, true, l);
+    for (let menuItem of menuItems) this.addRow(menuItem.id, menuItem.name, menuItem.enabled, onClick);
+    if (onBack != null) {
+      this.addRow(0, backCaption, true, onClick);
     }
-    let b = this._rows.reduce((u, p) => Math.max(u, p._r5ea3087cf3bbf5), 0);
-    let _ = __name((u) => Math.max(107, Math.min(198, Math.max(f, b + items.x * 2 + u))), "_i5006ec67e9a732");
-    childByName2.width = _(0);
+    let maxRowWidth = this._rows.reduce((maxWidth, row) => Math.max(maxWidth, row._r5ea3087cf3bbf5), 0);
+    let fitWidth = __name(
+      (extraWidth) => Math.max(107, Math.min(198, Math.max(titleWidth, maxRowWidth + items.x * 2 + extraWidth))),
+      "_i5006ec67e9a732",
+    );
+    childByName2.width = fitWidth(0);
     items.width = childByName2.width - items.x * 2;
     items.height = Math.min(360, this._rf4732f05d2968d(items.width));
     if (items.isScrollBarVisible) {
-      childByName2.width = _(items.width - items.visibleRegion.width);
+      childByName2.width = fitWidth(items.width - items.visibleRegion.width);
       items.width = childByName2.width - items.x * 2;
     }
     items.height = Math.min(360, this._rf4732f05d2968d(items.visibleRegion.width));
     childByName.wordWrap = true;
     childByName.autoSize = TextFieldAutoSize.CENTER;
-    childByName.text = e;
+    childByName.text = title;
     items.y = Math.max(28, childByName.y + childByName.height + 5);
     this.window.findChildByName("title_separator").y = items.y - 1;
     childByName2.height = items.y + items.height + 22;
     items.scrollV = 0;
   }
-  _rf4732f05d2968d(e) {
-    let t = Math.max(0, this._rows.length - 1) * this._items.spacing;
-    for (let r of this._rows) {
-      r.resizeToWidth(e);
-      t += r.window.height;
+  _rf4732f05d2968d(width) {
+    let totalHeight = Math.max(0, this._rows.length - 1) * this._items.spacing;
+    for (let row of this._rows) {
+      row.resizeToWidth(width);
+      totalHeight += row.window.height;
     }
-    return t;
+    return totalHeight;
   }
-  addRow(e, t, r, a) {
-    let s = WiredContextMenuButton._r75a476729c5627(this._template);
-    s.initialize(e, t, r, a);
-    this._rows.push(s);
-    this._items.addListItem(s.window);
+  addRow(id, name, enabled, onClick) {
+    let row = WiredContextMenuButton._r75a476729c5627(this._template);
+    row.initialize(id, name, enabled, onClick);
+    this._rows.push(row);
+    this._items.addListItem(row.window);
   }
   clear() {
-    for (let e of this._rows) {
-      this._items.removeListItem(e.window);
-      e.recycle();
+    for (let row of this._rows) {
+      this._items.removeListItem(row.window);
+      row.recycle();
     }
     this._rows.length = 0;
   }

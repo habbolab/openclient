@@ -17,25 +17,25 @@ var NftAvatarsModel = class extends CategoryBaseModel {
     }
     this._nftWardrobeParamView?.dispose();
     this._nftWardrobeParamView = null;
-    for (let e of this._nftAvatars) e.dispose();
+    for (let nftAvatar of this._nftAvatars) nftAvatar.dispose();
     this._nftAvatars = [];
     this._selectedNftOutfit = null;
     super.dispose();
   }
-  selectNftAvatar(e) {
-    let t = this._nftAvatars[e] ?? null;
-    if (t != null) {
-      if (t.figure === "") return;
-      this._controller?.setNftOutfit(t);
-      this._controller?.loadAvatarInEditor(t.figure, t.gender, this._controller.clubMemberLevel);
+  selectNftAvatar(index) {
+    let nftAvatar = this._nftAvatars[index] ?? null;
+    if (nftAvatar != null) {
+      if (nftAvatar.figure === "") return;
+      this._controller?.setNftOutfit(nftAvatar);
+      this._controller?.loadAvatarInEditor(nftAvatar.figure, nftAvatar.gender, this._controller.clubMemberLevel);
     }
     this._selectedNftOutfit?.view.toggleActive(false);
-    this._selectedNftOutfit = t;
+    this._selectedNftOutfit = nftAvatar;
     this._selectedNftOutfit?.view.toggleActive(true);
-    this._nftWardrobeParamView?.updateView(t);
+    this._nftWardrobeParamView?.updateView(nftAvatar);
   }
-  getNftAvatarByTokenId(e) {
-    for (let t of this._nftAvatars) if (t.tokenId === e) return t;
+  getNftAvatarByTokenId(tokenId) {
+    for (let nftAvatar of this._nftAvatars) if (nftAvatar.tokenId === tokenId) return nftAvatar;
     return null;
   }
   get nftAvatars() {
@@ -62,10 +62,10 @@ var NftAvatarsModel = class extends CategoryBaseModel {
       communication.connection?.send(new GetUserNftWardrobeMessageComposer());
     }
   }
-  onUserNftWardrobeMessage = __name((e) => {
+  onUserNftWardrobeMessage = __name((message) => {
     for (let t of this._nftAvatars) t.dispose();
     this._nftAvatars = [];
-    for (let t of e.getParser().nftAvatars)
+    for (let t of message.getParser().nftAvatars)
       this._nftAvatars.push(new NftOutfit(this.controller, t.id, t.figureString, t.gender, t.tokenId, t.contractKey));
     this._view?.update();
   }, "onUserNftWardrobeMessage");

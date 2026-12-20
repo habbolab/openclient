@@ -11,18 +11,18 @@ var AvatarEditorNameChangeView = class AvatarEditorNameChangeView {
   _checkedName = "";
   _pendingName = null;
   _nameCheckPending = false;
-  constructor(mainView, t = 0, r = 0) {
+  constructor(mainView, x = 0, y = 0) {
     this._mainView = mainView;
     this._manager = this._mainView.editor.manager;
     let assetByName = this._manager.assets.getAssetByName("avatar_editor_name_change");
     this._window = assetByName != null ? this._manager.windowManager.buildFromXML(assetByName.content) : null;
     if (this._window == null) return;
-    this._window.x = t;
+    this._window.x = x;
     let width = this._manager.windowManager.getDesktop(1)?.width ?? this._window.desktop.width;
     if (this._window.x + this._window.width > width) {
       this._window.x = width - this._window.width;
     }
-    this._window.y = r;
+    this._window.y = y;
     this.initControls();
   }
   focus() {
@@ -65,20 +65,20 @@ var AvatarEditorNameChangeView = class AvatarEditorNameChangeView {
       childByName3.visible = false;
     }
   }
-  setNameNotAvailableView(e, t, r) {
+  setNameNotAvailableView(resultCode, name, suggestions) {
     this.nameCheckWaitEnd(false);
     this._pendingName = null;
     this._checkedName = "";
     if (this._window == null) return;
     let childByName = this._window.findChildByName("info_text");
     if (childByName == null) return;
-    switch (e) {
+    switch (resultCode) {
       case ChangeUserNameResultMessageEvent.ERROR_NAME_IN_USE:
-        this._manager?.localization?.registerParameter("help.tutorial.name.taken", "name", t);
+        this._manager?.localization?.registerParameter("help.tutorial.name.taken", "name", name);
         childByName.text = this._manager?.localization?.getLocalization("help.tutorial.name.taken") ?? "";
         break;
       case ChangeUserNameResultMessageEvent.ERROR_NAME_NOT_VALID:
-        this._manager?.localization?.registerParameter("help.tutorial.name.invalid", "name", t);
+        this._manager?.localization?.registerParameter("help.tutorial.name.invalid", "name", name);
         childByName.text = this._manager?.localization?.getLocalization("help.tutorial.name.invalid") ?? "";
         break;
       case ChangeUserNameResultMessageEvent.ERROR_NAME_REQUIRED:
@@ -99,8 +99,8 @@ var AvatarEditorNameChangeView = class AvatarEditorNameChangeView {
     let childByName2 = this._window.findChildByName("suggestions");
     if (childByName2 != null) {
       if (
-        e === ChangeUserNameResultMessageEvent.ERROR_MERGE_HOTEL_DOWN ||
-        e === ChangeUserNameResultMessageEvent.ERROR_NAME_CHANGE_NOT_ALLOWED
+        resultCode === ChangeUserNameResultMessageEvent.ERROR_MERGE_HOTEL_DOWN ||
+        resultCode === ChangeUserNameResultMessageEvent.ERROR_NAME_CHANGE_NOT_ALLOWED
       ) {
         childByName2.visible = false;
         return;
@@ -108,21 +108,21 @@ var AvatarEditorNameChangeView = class AvatarEditorNameChangeView {
       childByName2.visible = true;
       this._nameSuggestionListRenderer?.dispose();
       this._nameSuggestionListRenderer = new AvatarEditorNameSuggestionListRenderer(this._manager);
-      this._nameSuggestionListRenderer.render(r, childByName2);
+      this._nameSuggestionListRenderer.render(suggestions, childByName2);
       for (let i = 0; i < childByName2.numChildren; i++) {
-        let d = childByName2.getChildAt(i);
-        if (d != null) {
-          d.color = AvatarEditorNameChangeView.NAME_SUGGESTION_BG_COLOR;
-          d.addEventListener(WindowMouseEvent.CLICK, this.nameSelected);
-          d.addEventListener(WindowMouseEvent.OVER, this.nameOver);
-          d.addEventListener(WindowMouseEvent.OUT, this.nameOut);
+        let suggestionWindow = childByName2.getChildAt(i);
+        if (suggestionWindow != null) {
+          suggestionWindow.color = AvatarEditorNameChangeView.NAME_SUGGESTION_BG_COLOR;
+          suggestionWindow.addEventListener(WindowMouseEvent.CLICK, this.nameSelected);
+          suggestionWindow.addEventListener(WindowMouseEvent.OVER, this.nameOver);
+          suggestionWindow.addEventListener(WindowMouseEvent.OUT, this.nameOut);
         }
       }
     }
   }
-  nameCheckWaitEnd(e) {
+  nameCheckWaitEnd(enableSelectButton) {
     if (this._window != null && !this._window.disposed) {
-      if (e) {
+      if (enableSelectButton) {
         this._window.findChildByName("select_name_button")?.enable();
       }
       this._window.findChildByName("check_name_button")?.enable();
@@ -146,20 +146,20 @@ var AvatarEditorNameChangeView = class AvatarEditorNameChangeView {
       this._window.findChildByName("select_name_button")?.disable();
     }
   }
-  windowEventHandler = __name((e, t) => {
-    if (!this._nameCheckPending && e.type === WindowEvent.WINDOW_EVENT_CHANGE && t.name === "input") {
+  windowEventHandler = __name((event, target) => {
+    if (!this._nameCheckPending && event.type === WindowEvent.WINDOW_EVENT_CHANGE && target.name === "input") {
       let childByName = this._window?.findChildByName("select_name_button");
-      let a = t;
+      let inputField = target;
       if (childByName != null) {
-        if (a.text.length > 2) {
+        if (inputField.text.length > 2) {
           childByName.enable();
         } else {
           childByName.disable();
         }
       }
     }
-    if (e.type === WindowMouseEvent.CLICK)
-      switch (t.name) {
+    if (event.type === WindowMouseEvent.CLICK)
+      switch (target.name) {
         case "check_name_button":
           this._manager?.handler?.checkName(this.getName());
           this.nameCheckWaitBegin();
@@ -169,9 +169,9 @@ var AvatarEditorNameChangeView = class AvatarEditorNameChangeView {
   getName() {
     return this._window?.findChildByName("input")?.text ?? "";
   }
-  nameSelected = __name((e) => {
+  nameSelected = __name((event) => {
     this.nameCheckWaitEnd(true);
-    let target = e.target;
+    let target = event.target;
     if (target == null) return;
     this.setNormalView();
     let childByName = this._window?.findChildByName("input");
@@ -179,14 +179,14 @@ var AvatarEditorNameChangeView = class AvatarEditorNameChangeView {
       childByName.text = target.text;
     }
   }, "nameSelected");
-  nameOver = __name((e) => {
-    let target = e.target;
+  nameOver = __name((event) => {
+    let target = event.target;
     if (target != null) {
       target.color = AvatarEditorNameChangeView.NAME_SUGGESTION_BG_COLOR_OVER;
     }
   }, "nameOver");
-  nameOut = __name((e) => {
-    let target = e.target;
+  nameOut = __name((event) => {
+    let target = event.target;
     if (target != null) {
       target.color = AvatarEditorNameChangeView.NAME_SUGGESTION_BG_COLOR;
     }

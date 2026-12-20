@@ -1,4 +1,4 @@
-function decode(i, e = "utf8") {
-  return new TextDecoder(e).decode(i);
+function decode(data, encoding = "utf8") {
+  return new TextDecoder(encoding).decode(data);
 }
 __name(decode, "decode");

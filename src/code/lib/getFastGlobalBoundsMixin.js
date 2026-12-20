@@ -8,59 +8,60 @@ var initGetFastGlobalBoundsMixin = __esm(() => {
   initMatrixAndBoundsPool();
   tempMatrix = new Matrix();
   getFastGlobalBoundsMixin = {
-    getFastGlobalBounds(i, e) {
-      if (!e) {
-        e = new Bounds();
+    getFastGlobalBounds(factorRenderLayers, bounds) {
+      if (!bounds) {
+        bounds = new Bounds();
       }
-      e.clear();
-      this._getGlobalBoundsRecursive(!!i, e, this.parentRenderLayer);
-      if (!e.isValid) {
-        e.set(0, 0, 0, 0);
+      bounds.clear();
+      this._getGlobalBoundsRecursive(!!factorRenderLayers, bounds, this.parentRenderLayer);
+      if (!bounds.isValid) {
+        bounds.set(0, 0, 0, 0);
       }
       let renderGroup = this.renderGroup || this.parentRenderGroup;
-      e.applyMatrix(renderGroup.worldTransform);
-      return e;
+      bounds.applyMatrix(renderGroup.worldTransform);
+      return bounds;
     },
-    _getGlobalBoundsRecursive(i, e, t) {
-      let r = e;
+    _getGlobalBoundsRecursive(i, bounds, currentLayer) {
+      let localBounds = bounds;
       if (
-        (i && this.parentRenderLayer && this.parentRenderLayer !== t) ||
+        (i && this.parentRenderLayer && this.parentRenderLayer !== currentLayer) ||
         this.localDisplayStatus !== 7 ||
         !this.measurable
       )
         return;
-      let a = !!this.effects.length;
-      if (this.renderGroup || a) {
-        r = boundsPool.get().clear();
+      let hasEffects = !!this.effects.length;
+      if (this.renderGroup || hasEffects) {
+        localBounds = boundsPool.get().clear();
       }
-      if (this.boundsArea) e.addRect(this.boundsArea, this.worldTransform);
+      if (this.boundsArea) bounds.addRect(this.boundsArea, this.worldTransform);
       else {
         if (this.renderPipeId) {
           let bounds = this.bounds;
-          r.addFrame(bounds.minX, bounds.minY, bounds.maxX, bounds.maxY, this.groupTransform);
+          localBounds.addFrame(bounds.minX, bounds.minY, bounds.maxX, bounds.maxY, this.groupTransform);
         }
         let children = this.children;
-        for (let o = 0; o < children.length; o++) children[o]._getGlobalBoundsRecursive(i, r, t);
+        for (let childIndex = 0; childIndex < children.length; childIndex++)
+          children[childIndex]._getGlobalBoundsRecursive(i, localBounds, currentLayer);
       }
-      if (a) {
-        let s = false;
+      if (hasEffects) {
+        let boundsTransformed = false;
         let renderGroup = this.renderGroup || this.parentRenderGroup;
         for (let i = 0; i < this.effects.length; i++)
           if (this.effects[i].addBounds) {
-            if (!s) {
-              s = true;
-              r.applyMatrix(renderGroup.worldTransform);
+            if (!boundsTransformed) {
+              boundsTransformed = true;
+              localBounds.applyMatrix(renderGroup.worldTransform);
             }
-            this.effects[i].addBounds(r, true);
+            this.effects[i].addBounds(localBounds, true);
           }
-        if (s) {
-          r.applyMatrix(renderGroup.worldTransform.copyTo(tempMatrix).invert());
+        if (boundsTransformed) {
+          localBounds.applyMatrix(renderGroup.worldTransform.copyTo(tempMatrix).invert());
         }
-        e.addBounds(r);
-        boundsPool.return(r);
+        bounds.addBounds(localBounds);
+        boundsPool.return(localBounds);
       } else if (this.renderGroup) {
-        e.addBounds(r, this.relativeGroupTransform);
-        boundsPool.return(r);
+        bounds.addBounds(localBounds, this.relativeGroupTransform);
+        boundsPool.return(localBounds);
       }
     },
   };

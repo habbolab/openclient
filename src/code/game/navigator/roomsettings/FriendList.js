@@ -5,25 +5,28 @@ var FriendList = class {
   _friendNamesById = new Map();
   _list = null;
   onFriendsListFragment(messageEvent) {
-    let t = ClassUtils.getParserAs(messageEvent, FriendsListFragmentMessageParser);
-    if (t != null && t != null) for (let r of t.friendFragment) this._friendNamesById.set(r.id, r.name);
+    let parser = ClassUtils.getParserAs(messageEvent, FriendsListFragmentMessageParser);
+    if (parser != null && parser != null)
+      for (let friend of parser.friendFragment) this._friendNamesById.set(friend.id, friend.name);
   }
   onFriendListUpdate(messageEvent) {
-    let t = ClassUtils.getParserAs(messageEvent, FriendListUpdateMessageParser);
-    if (t != null && t != null) {
-      for (let r of t.removedFriendIds) this._friendNamesById.set(r, null);
-      for (let r of t.addedFriends) this._friendNamesById.set(r.id, r.name);
-      this._list = t.removedFriendIds.length > 0 || t.addedFriends.length > 0 ? null : this._list;
+    let parser = ClassUtils.getParserAs(messageEvent, FriendListUpdateMessageParser);
+    if (parser != null && parser != null) {
+      for (let r of parser.removedFriendIds) this._friendNamesById.set(r, null);
+      for (let r of parser.addedFriends) this._friendNamesById.set(r.id, r.name);
+      this._list = parser.removedFriendIds.length > 0 || parser.addedFriends.length > 0 ? null : this._list;
     }
   }
   get list() {
     if (this._list == null) {
       this._list = [];
-      for (let [e, t] of this._friendNamesById.entries())
-        if (t != null) {
-          this._list.push(new FriendEntryData(e, t));
+      for (let [friendId, friendName] of this._friendNamesById.entries())
+        if (friendName != null) {
+          this._list.push(new FriendEntryData(friendId, friendName));
         }
-      this._list.sort((e, t) => e.userName.localeCompare(t.userName, void 0, { sensitivity: "accent" }));
+      this._list.sort((first, second) =>
+        first.userName.localeCompare(second.userName, void 0, { sensitivity: "accent" }),
+      );
     }
     return this._list;
   }

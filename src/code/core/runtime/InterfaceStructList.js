@@ -17,45 +17,45 @@ var InterfaceStructList = class {
     this._list.push(interfaceStruct);
     return this._list.length;
   }
-  remove(e) {
-    if (e >= 0 && e < this._list.length) {
-      let [t] = this._list.splice(e, 1);
-      return t;
+  remove(index) {
+    if (index >= 0 && index < this._list.length) {
+      let [struct] = this._list.splice(index, 1);
+      return struct;
     }
     throw new Error("Index out of range!");
   }
-  find(e) {
-    return this.getStructByInterface(e)?.unknown ?? null;
+  find(identifier) {
+    return this.getStructByInterface(identifier)?.unknown ?? null;
   }
-  getStructByInterface(e) {
-    let qualifiedClassName = getQualifiedClassName(e);
-    return this._list.find((r) => r.iis === qualifiedClassName) ?? null;
+  getStructByInterface(identifier) {
+    let qualifiedClassName = getQualifiedClassName(identifier);
+    return this._list.find((struct) => struct.iis === qualifiedClassName) ?? null;
   }
-  getIndexByInterface(e) {
-    let qualifiedClassName = getQualifiedClassName(e);
-    return this._list.findIndex((r) => r.iis === qualifiedClassName);
+  getIndexByInterface(identifier) {
+    let qualifiedClassName = getQualifiedClassName(identifier);
+    return this._list.findIndex((struct) => struct.iis === qualifiedClassName);
   }
-  mapStructsByInterface(e, t) {
-    let qualifiedClassName = getQualifiedClassName(e);
-    let a = this._list.filter((s) => s.iis === qualifiedClassName);
-    t.push(...a);
-    return a.length;
+  mapStructsByInterface(identifier, structs) {
+    let qualifiedClassName = getQualifiedClassName(identifier);
+    let matches = this._list.filter((struct) => struct.iis === qualifiedClassName);
+    structs.push(...matches);
+    return matches.length;
   }
   getStructByImplementor(unknown) {
-    return this._list.find((t) => t.unknown === unknown) ?? null;
+    return this._list.find((struct) => struct.unknown === unknown) ?? null;
   }
   getIndexByImplementor(unknown) {
-    return this._list.findIndex((t) => t.unknown === unknown);
+    return this._list.findIndex((struct) => struct.unknown === unknown);
   }
-  mapStructsByImplementor(unknown, t) {
-    let r = this._list.filter((a) => a.unknown === unknown);
-    t.push(...r);
-    return r.length;
+  mapStructsByImplementor(unknown, structs) {
+    let matches = this._list.filter((struct) => struct.unknown === unknown);
+    structs.push(...matches);
+    return matches.length;
   }
-  getStructByIndex(e) {
-    return this._list[e] ?? null;
+  getStructByIndex(index) {
+    return this._list[index] ?? null;
   }
   getTotalReferenceCount() {
-    return this._list.reduce((e, t) => e + t.references, 0);
+    return this._list.reduce((total, struct) => total + struct.references, 0);
   }
 };

@@ -45,15 +45,15 @@ var FriendListTabs = class {
   getTabs() {
     return this._tabs;
   }
-  findTab(e) {
-    for (let t of this._tabs) if (t.id === e) return t;
+  findTab(tabId) {
+    for (let tab of this._tabs) if (tab.id === tabId) return tab;
     return null;
   }
   clearSelections() {
-    for (let e of this._tabs) e.setSelected(false);
+    for (let tab of this._tabs) tab.setSelected(false);
   }
   findSelectedTab() {
-    for (let e of this._tabs) if (e.selected) return e;
+    for (let tab of this._tabs) if (tab.selected) return tab;
     return null;
   }
   toggleSelected(friendListTab) {
@@ -71,10 +71,10 @@ var FriendListTabs = class {
       }
     }
   }
-  setSelected(lastSelectedTab, t) {
+  setSelected(lastSelectedTab, selected) {
     this.clearSelections();
-    lastSelectedTab.setSelected(t);
-    if (t) {
+    lastSelectedTab.setSelected(selected);
+    if (selected) {
       this._lastSelectedTab = lastSelectedTab;
     }
   }

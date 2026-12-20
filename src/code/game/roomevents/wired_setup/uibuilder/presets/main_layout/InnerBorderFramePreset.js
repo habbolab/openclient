@@ -2,25 +2,25 @@ var InnerBorderFramePreset = class extends FramePreset {
   static {
     __name(this, "InnerBorderFramePreset");
   }
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, presetWiredStyle) {
+    super(roomEvents, presetManager, presetWiredStyle);
   }
-  setupPreset(e, t, r, a, s = false) {
-    super.setupPreset(e, t, r, a, s);
+  setupPreset(presets, onClosed, holderKey, code, mouseScalingTarget = false) {
+    super.setupPreset(presets, onClosed, holderKey, code, mouseScalingTarget);
   }
-  createListView(e) {
+  createListView(presets) {
     let innerBorder = this._presetWiredStyle.createInnerBorder();
     let sectionSpacing = this._presetWiredStyle.sectionSpacing;
-    let a = [];
-    let s = [];
-    let o = false;
-    let d = false;
-    for (let i = 0; i < e.length; i += 1) {
-      let f = e[i];
-      if (f instanceof FooterPreset) {
-        f.splitterVisible = false;
-        d = true;
-        let simpleListView = this._presetManager.createSimpleListView(true, s);
+    let listItems = [];
+    let contentItems = [];
+    let hasHeader = false;
+    let hasFooter = false;
+    for (let i = 0; i < presets.length; i += 1) {
+      let preset = presets[i];
+      if (preset instanceof FooterPreset) {
+        preset.splitterVisible = false;
+        hasFooter = true;
+        let simpleListView = this._presetManager.createSimpleListView(true, contentItems);
         simpleListView.spacing = 0;
         simpleListView.backgroundColor = this._presetWiredStyle.backgroundColor;
         let paddedContainerPreset = this._presetManager.createPaddedContainerPreset(
@@ -31,26 +31,26 @@ var InnerBorderFramePreset = class extends FramePreset {
           8,
           innerBorder,
         );
-        a.push(paddedContainerPreset);
+        listItems.push(paddedContainerPreset);
       }
-      if (!o || d) a.push(f);
+      if (!hasHeader || hasFooter) listItems.push(preset);
       else {
-        s.push(f);
-        if (s.length > 1) {
+        contentItems.push(preset);
+        if (contentItems.length > 1) {
           let spacer = this._presetManager.createSpacer(sectionSpacing);
-          f.blendSpacer = spacer;
-          s.push(spacer);
+          preset.blendSpacer = spacer;
+          contentItems.push(spacer);
         }
-        if (s.length === 1 && (f instanceof SectionPreset || f instanceof AbstractSectionPreset)) {
-          f.splitterVisible = false;
+        if (contentItems.length === 1 && (preset instanceof SectionPreset || preset instanceof AbstractSectionPreset)) {
+          preset.splitterVisible = false;
         }
       }
-      if (f instanceof HeaderPreset) {
-        this._headerPreset = f;
-        o = true;
+      if (preset instanceof HeaderPreset) {
+        this._headerPreset = preset;
+        hasHeader = true;
       }
     }
-    this._listViewPreset = this._presetManager.createSimpleListView(true, a);
+    this._listViewPreset = this._presetManager.createSimpleListView(true, listItems);
     this._listViewPreset.backgroundColor = this._presetWiredStyle.frameColor;
   }
 };

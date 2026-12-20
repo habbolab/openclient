@@ -14,39 +14,43 @@ var PlaneTextureCache = class PlaneTextureCache {
     this.checkRendererContext();
     return this._nextObjectId;
   }
-  getCacheObjectId(e) {
-    let t = this._objectIds.get(e);
-    if (t == null) {
-      t = this._nextCacheObjectId++;
-      this._objectIds.set(e, t);
+  getCacheObjectId(object) {
+    let objectId = this._objectIds.get(object);
+    if (objectId == null) {
+      objectId = this._nextCacheObjectId++;
+      this._objectIds.set(object, objectId);
     }
-    return t;
+    return objectId;
   }
-  get(e) {
+  get(key) {
     this.checkRendererContext();
-    let t = this._textures.get(e) ?? null;
-    if (t != null && t.source == null) {
-      this._textures.delete(e);
+    let texture = this._textures.get(key) ?? null;
+    if (texture != null && texture.source == null) {
+      this._textures.delete(key);
     }
-    return t?.source != null ? t : null;
+    return texture?.source != null ? texture : null;
   }
-  add(e, t) {
+  add(key, texture) {
     this.checkRendererContext();
-    if (t.source == null || this._textures.size >= PlaneTextureCache.MAX_CACHED_TEXTURES || this._textures.has(e))
+    if (
+      texture.source == null ||
+      this._textures.size >= PlaneTextureCache.MAX_CACHED_TEXTURES ||
+      this._textures.has(key)
+    )
       return false;
-    this._textures.set(e, t);
-    this._ownedTextures.add(t);
-    this._ownedTextureLookup.add(t);
-    let source = t.source;
-    source._alphaHitMaskProvider = () => (t.source == null ? null : readTextureAlphaHitMask(t));
+    this._textures.set(key, texture);
+    this._ownedTextures.add(texture);
+    this._ownedTextureLookup.add(texture);
+    let source = texture.source;
+    source._alphaHitMaskProvider = () => (texture.source == null ? null : readTextureAlphaHitMask(texture));
     return true;
   }
-  owns(e) {
-    return this._ownedTextureLookup.has(e);
+  owns(texture) {
+    return this._ownedTextureLookup.has(texture);
   }
   dispose() {
     this._nextObjectId.clear();
-    for (let e of this._ownedTextures) e.destroy(true);
+    for (let texture of this._ownedTextures) texture.destroy(true);
     this._textures.clear();
     this._ownedTextures.clear();
   }

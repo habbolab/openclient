@@ -4,9 +4,9 @@ var AnimationFrame = class {
   }
   _number;
   _assetPartDefinition;
-  constructor(e) {
-    this._number = getXmlIntAttribute(e, "number");
-    this._assetPartDefinition = getXmlAttribute(e, "assetpartdefinition");
+  constructor(xml) {
+    this._number = getXmlIntAttribute(xml, "number");
+    this._assetPartDefinition = getXmlAttribute(xml, "assetpartdefinition");
   }
   get number() {
     return this._number;

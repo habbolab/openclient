@@ -2,8 +2,8 @@ var AddOnBadgeViewCatalogWidget = class extends CatalogWidget {
   static {
     __name(this, "AddOnBadgeViewCatalogWidget");
   }
-  constructor(e) {
-    super(e);
+  constructor(window) {
+    super(window);
   }
   init() {
     return super.init()
@@ -18,11 +18,11 @@ var AddOnBadgeViewCatalogWidget = class extends CatalogWidget {
     }
     super.dispose();
   }
-  onSelectProduct = __name((e) => {
-    if (this.disposed || !e.offer.badgeCode) return;
+  onSelectProduct = __name((event) => {
+    if (this.disposed || !event.offer.badgeCode) return;
     let widget = this._window?.findChildByName("badge")?.widget;
     if (widget != null) {
-      widget.badgeId = e.offer.badgeCode;
+      widget.badgeId = event.offer.badgeCode;
     }
   }, "onSelectProduct");
 };

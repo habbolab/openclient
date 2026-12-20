@@ -1,35 +1,35 @@
 function textureSourceFrom(i = {}) {
-  let e = i && i.resource;
-  let t = e ? i.resource : i;
-  let r = e ? i : { resource: i };
+  let hasResource = i && i.resource;
+  let resource = hasResource ? i.resource : i;
+  let sourceOptions = hasResource ? i : { resource: i };
   for (let i = 0; i < sources.length; i++) {
-    let s = sources[i];
-    if (s.test(t)) return new s(r);
+    let SourceClass = sources[i];
+    if (SourceClass.test(resource)) return new SourceClass(sourceOptions);
   }
-  throw new Error(`Could not find a source type for resource: ${r.resource}`);
+  throw new Error(`Could not find a source type for resource: ${sourceOptions.resource}`);
 }
-function resourceToTexture(i = {}, e = false) {
-  let t = i && i.resource;
-  let r = t ? i.resource : i;
-  let a = t ? i : { resource: i };
-  if (!e && AssetCache.has(r)) return AssetCache.get(r);
-  let texture = new Texture({ source: textureSourceFrom(a) });
+function resourceToTexture(options = {}, skipCache = false) {
+  let hasResource = options && options.resource;
+  let resource = hasResource ? options.resource : options;
+  let sourceOptions = hasResource ? options : { resource: options };
+  if (!skipCache && AssetCache.has(resource)) return AssetCache.get(resource);
+  let texture = new Texture({ source: textureSourceFrom(sourceOptions) });
   texture.on("destroy", () => {
-    if (AssetCache.has(r)) {
-      AssetCache.remove(r);
+    if (AssetCache.has(resource)) {
+      AssetCache.remove(resource);
     }
   });
-  if (!e) {
-    AssetCache.set(r, texture);
+  if (!skipCache) {
+    AssetCache.set(resource, texture);
   }
   return texture;
 }
-function textureFrom(i, e = false) {
-  return typeof i == "string"
-    ? AssetCache.get(i)
-    : i instanceof TextureSourceRef
-      ? new Texture({ source: i })
-      : resourceToTexture(i, e);
+function textureFrom(resource, skipCache = false) {
+  return typeof resource == "string"
+    ? AssetCache.get(resource)
+    : resource instanceof TextureSourceRef
+      ? new Texture({ source: resource })
+      : resourceToTexture(resource, skipCache);
 }
 var sources;
 var initTextureFrom = __esm(() => {

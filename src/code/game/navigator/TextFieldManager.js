@@ -40,8 +40,8 @@ var TextFieldManager = class {
   get input() {
     return this._input;
   }
-  checkMandatory(e) {
-    return this.isInputValid() ? (this.restoreBackground(), true) : (this.displayError(e), false);
+  checkMandatory(message) {
+    return this.isInputValid() ? (this.restoreBackground(), true) : (this.displayError(message), false);
   }
   restoreBackground() {
     if (this._input != null) {
@@ -49,7 +49,7 @@ var TextFieldManager = class {
       this._input.textBackgroundColor = this._orgTextBackgroundColor;
     }
   }
-  displayError(e) {
+  displayError(message) {
     if (this._input == null || this._navigator == null) return;
     this._input.textBackground = true;
     this._input.textBackgroundColor = 4294021019;
@@ -61,7 +61,7 @@ var TextFieldManager = class {
     }
     let childByName = this._errorPopup.findChildByName("error_text");
     if (childByName == null) return;
-    childByName.text = e;
+    childByName.text = message;
     childByName.width = childByName.textWidth + 5;
     let childByName2 = this._errorPopup.findChildByName("border");
     if (childByName2 != null) {
@@ -94,10 +94,10 @@ var TextFieldManager = class {
   getText() {
     return this._includeInfo ? this._invalidText : (this._input?.text ?? "");
   }
-  setText(e) {
+  setText(text) {
     this._includeInfo = false;
     if (this._input != null) {
-      this._input.text = e;
+      this._input.text = text;
     }
   }
   clearErrors() {
@@ -109,19 +109,19 @@ var TextFieldManager = class {
   isInputValid() {
     return !this._includeInfo && (NavigatorUtil.trim(this.getText())?.length ?? 0) > 2;
   }
-  onInputClick = __name((...e) => {
-    if (!(e[0].type !== WindowEvent.WINDOW_EVENT_FOCUSED || !this._includeInfo || this._input == null)) {
+  onInputClick = __name((...args) => {
+    if (!(args[0].type !== WindowEvent.WINDOW_EVENT_FOCUSED || !this._includeInfo || this._input == null)) {
       this._input.text = this._invalidText;
       this._includeInfo = false;
       this.restoreBackground();
     }
   }, "onInputClick");
-  checkEnterPress = __name((...e) => {
-    if (e[0].charCode === Keyboard.ENTER) {
+  checkEnterPress = __name((...args) => {
+    if (args[0].charCode === Keyboard.ENTER) {
       this._enterPressCallback?.();
     }
   }, "checkEnterPress");
-  checkMaxLen = __name((...e) => {
+  checkMaxLen = __name((...args) => {
     if (this._input == null) return;
     let text = this._input.text;
     if (text.length > this._maxTextLen) {

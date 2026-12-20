@@ -32,9 +32,13 @@ var FurnitureRoomLinkHandler = class FurnitureRoomLinkHandler {
   }
   processEvent(event) {
     if (event.type !== RoomEngineToWidgetEvent.REQUEST_ROOM_LINK) return;
-    let t = event;
+    let objectEvent = event;
     if (this._container?.roomEngine == null) return;
-    let roomObject = this._container.roomEngine.getRoomObject(t.roomId, t.objectId, t.category);
+    let roomObject = this._container.roomEngine.getRoomObject(
+      objectEvent.roomId,
+      objectEvent.objectId,
+      objectEvent.category,
+    );
     if (roomObject == null) return;
     let model = roomObject.getModel();
     let link = this.getLink(model);
@@ -71,55 +75,55 @@ var FurnitureRoomLinkHandler = class FurnitureRoomLinkHandler {
   }
   unregisterMessageEvents() {
     if (this._container?.connection != null)
-      for (let e of this._messageEvents) this._container.connection.removeMessageEvent(e);
+      for (let messageEvent of this._messageEvents) this._container.connection.removeMessageEvent(messageEvent);
     this._messageEvents = [];
   }
-  getLink(e) {
-    if (e == null) return null;
-    let t =
-      e
+  getLink(model) {
+    if (model == null) return null;
+    let link =
+      model
         .getStringToStringMap(RoomObjectVariableEnum.FURNITURE_DATA)
         ?.getValue(FurnitureRoomLinkHandler.INTERNAL_LINK_KEY) ?? null;
-    if (t == null || t.length === 0) {
-      t = e.getString(RoomObjectVariableEnum.FURNITURE_INTERNAL_LINK);
+    if (link == null || link.length === 0) {
+      link = model.getString(RoomObjectVariableEnum.FURNITURE_INTERNAL_LINK);
     }
-    return t == null || t.length === 0 ? null : t;
+    return link == null || link.length === 0 ? null : link;
   }
-  onRoomInfo = __name((e) => {
-    let t = ClassUtils.getParserAs(e, GetGuestRoomResultMessageParser);
-    if (t == null) return;
-    let data = t.data;
+  onRoomInfo = __name((messageEvent) => {
+    let parser = ClassUtils.getParserAs(messageEvent, GetGuestRoomResultMessageParser);
+    if (parser == null) return;
+    let data = parser.data;
     if (data == null || data.flatId !== this._roomIdToEnter || this._container == null) return;
     this._roomIdToEnter = 0;
-    let a =
+    let message =
       this._container.localization?.getLocalization("room.link.confirmation.message") ??
       "${room.link.confirmation.message}";
-    if (a.indexOf("%%room_name%%") > -1) {
-      a = a.replace("%%room_name%%", data.roomName);
+    if (message.indexOf("%%room_name%%") > -1) {
+      message = message.replace("%%room_name%%", data.roomName);
     }
-    if (a.indexOf("%%room_owner%%") > -1) {
-      a = a.replace("%%room_owner%%", data.ownerName);
+    if (message.indexOf("%%room_owner%%") > -1) {
+      message = message.replace("%%room_owner%%", data.ownerName);
     }
     this._confirmDialog =
       this._container.windowManager?.confirm(
         "${room.link.confirmation.title}",
-        a,
+        message,
         HabboAlertDialogFlag.BUTTON_OK | HabboAlertDialogFlag.BUTTON_CANCEL,
         this.onRoomLinkConfirm,
       ) ?? null;
   }, "onRoomInfo");
-  onRoomLinkConfirm = __name((e, t) => {
-    if (!(e == null || e.disposed)) {
-      e.dispose();
+  onRoomLinkConfirm = __name((dialog, windowEvent) => {
+    if (!(dialog == null || dialog.disposed)) {
+      dialog.dispose();
       this._confirmDialog = null;
-      if (t.type === WindowEvent.WINDOW_EVENT_OK && this._link != null && this._link.length > 0) {
+      if (windowEvent.type === WindowEvent.WINDOW_EVENT_OK && this._link != null && this._link.length > 0) {
         this.createGotoLinkEvent(this._link);
       }
     }
   }, "onRoomLinkConfirm");
-  createGotoLinkEvent(e) {
+  createGotoLinkEvent(link) {
     if (this._container?.roomEngine != null) {
-      this._container.roomEngine.context.createLinkEvent(`navigator/goto/${e}`);
+      this._container.roomEngine.context.createLinkEvent(`navigator/goto/${link}`);
     }
   }
 };

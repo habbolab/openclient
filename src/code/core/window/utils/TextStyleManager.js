@@ -18,25 +18,25 @@ var TextStyleManager = class {
   static get events() {
     return this._eventDispatcher;
   }
-  static getStyle(e) {
-    return this._textStyles.getValue(e) ?? null;
+  static getStyle(name) {
+    return this._textStyles.getValue(name) ?? null;
   }
-  static getStyleWithIndex(e) {
-    return this._textStyles.getWithIndex(e);
+  static getStyleWithIndex(index) {
+    return this._textStyles.getWithIndex(index);
   }
-  static setStyle(e, textStyle) {
-    let r = !this._textStyles.hasKey(e);
-    textStyle.name = e;
-    this._textStyles.setProperty(e, textStyle);
-    if (r) {
-      this._styleSheetNames.push(e);
+  static setStyle(name, textStyle) {
+    let isNew = !this._textStyles.hasKey(name);
+    textStyle.name = name;
+    this._textStyles.setProperty(name, textStyle);
+    if (isNew) {
+      this._styleSheetNames.push(name);
       this._eventDispatcher.dispatchEvent?.(new FlashEvent(FlashEvent.ADDED));
     } else {
       this._eventDispatcher.dispatchEvent?.(new FlashEvent(FlashEvent.CHANGE));
     }
   }
-  static setStyles(e, t = false) {
-    if (t) {
+  static setStyles(styles, keepDefaultStyles = false) {
+    if (keepDefaultStyles) {
       let value = this._textStyles.getValue(this.REGULAR) ?? null;
       let value2 = this._textStyles.getValue(this.ITALIC) ?? null;
       let value3 = this._textStyles.getValue(this.BOLD) ?? null;
@@ -52,10 +52,10 @@ var TextStyleManager = class {
       }
     }
     let length = this._textStyles.length;
-    for (let a of e) {
-      this._textStyles.setProperty(a.name, a);
-      if (this._styleSheetNames.indexOf(a.name) === -1) {
-        this._styleSheetNames.push(a.name);
+    for (let style of styles) {
+      this._textStyles.setProperty(style.name, style);
+      if (this._styleSheetNames.indexOf(style.name) === -1) {
+        this._styleSheetNames.push(style.name);
       }
     }
     this._eventDispatcher.dispatchEvent?.(new FlashEvent(FlashEvent.CHANGE));
@@ -63,24 +63,24 @@ var TextStyleManager = class {
       this._eventDispatcher.dispatchEvent?.(new FlashEvent(FlashEvent.ADDED));
     }
   }
-  static findMatchingTextStyle(e) {
-    let t = this.parseCSS(e)[0] ?? null;
-    if (t != null) {
-      let value = this._textStyles.getValue(t.name) ?? null;
-      if (value != null && value.equals(t)) return value;
+  static findMatchingTextStyle(css) {
+    let parsedStyle = this.parseCSS(css)[0] ?? null;
+    if (parsedStyle != null) {
+      let value = this._textStyles.getValue(parsedStyle.name) ?? null;
+      if (value != null && value.equals(parsedStyle)) return value;
     }
     return null;
   }
   static enumerateStyles() {
-    let e = [];
+    let styles = [];
     let length = this._textStyles.length;
     for (let i = 0; i < length; i++) {
       let withIndex = this._textStyles.getWithIndex(i);
       if (withIndex != null) {
-        e.push(withIndex);
+        styles.push(withIndex);
       }
     }
-    return e;
+    return styles;
   }
   static enumerateStyleNames() {
     return this._textStyles.getKeys();
@@ -88,15 +88,15 @@ var TextStyleManager = class {
   static getStyleNameArrayRef() {
     return this._styleSheetNames;
   }
-  static parseCSS(e) {
+  static parseCSS(css) {
     let flashStyleSheet = new FlashStyleSheet();
-    flashStyleSheet.parseCSS(e);
-    let r = this.parseStyleNamesFromCSS(e);
-    let a = [];
-    for (let s of r) {
-      let style = flashStyleSheet.getStyle(s);
+    flashStyleSheet.parseCSS(css);
+    let styleNames = this.parseStyleNamesFromCSS(css);
+    let textStyles = [];
+    for (let styleName of styleNames) {
+      let style = flashStyleSheet.getStyle(styleName);
       let textStyle = new TextStyle();
-      textStyle.name = s;
+      textStyle.name = styleName;
       textStyle.color = style?.color ? Number(String(style.color).replace("#", "0x")) : null;
       textStyle.fontFamily = style?.fontFamily ? String(style.fontFamily) : "";
       textStyle.fontSize = style?.fontSize ? parseInt(String(style.fontSize), 10) : null;
@@ -112,80 +112,81 @@ var TextStyleManager = class {
       textStyle.thickness = style?.thickness ? parseInt(String(style.thickness), 10) : null;
       textStyle.etchingColor = style?.etchingColor ? Number(String(style.etchingColor).replace("#", "0x")) : null;
       textStyle.etchingPosition = style?.etchingPosition ? String(style.etchingPosition) : null;
-      a.push(textStyle);
+      textStyles.push(textStyle);
     }
-    return a;
+    return textStyles;
   }
   static toString() {
-    let e = "";
-    for (let t of this.enumerateStyles())
-      e += `${t.toString()}
+    let result = "";
+    for (let textStyle of this.enumerateStyles())
+      result += `${textStyle.toString()}
 
 `;
-    return e;
+    return result;
   }
   static init() {
     this._textStyles = new HabboMap();
     this._styleSheetNames = [];
     this._eventDispatcher = new EventDispatcherWrapper();
-    let e = new TextStyle();
-    e.name = this.REGULAR;
-    e.color = 0;
-    e.fontSize = "9";
-    e.fontFamily = "Courier";
-    e.fontStyle = "normal";
-    e.fontWeight = "normal";
-    this._textStyles.setProperty(e.name, e);
-    this._styleSheetNames.push(e.name);
-    e = new TextStyle();
-    e.name = this.ITALIC;
-    e.color = 0;
-    e.fontSize = "9";
-    e.fontFamily = "Courier";
-    e.fontStyle = "italic";
-    e.fontWeight = "normal";
-    this._textStyles.setProperty(e.name, e);
-    this._styleSheetNames.push(e.name);
-    e = new TextStyle();
-    e.name = this.BOLD;
-    e.color = 0;
-    e.fontSize = "9";
-    e.fontFamily = "Courier";
-    e.fontStyle = "normal";
-    e.fontWeight = "bold";
-    this._textStyles.setProperty(e.name, e);
-    this._styleSheetNames.push(e.name);
+    let textStyle = new TextStyle();
+    textStyle.name = this.REGULAR;
+    textStyle.color = 0;
+    textStyle.fontSize = "9";
+    textStyle.fontFamily = "Courier";
+    textStyle.fontStyle = "normal";
+    textStyle.fontWeight = "normal";
+    this._textStyles.setProperty(textStyle.name, textStyle);
+    this._styleSheetNames.push(textStyle.name);
+    textStyle = new TextStyle();
+    textStyle.name = this.ITALIC;
+    textStyle.color = 0;
+    textStyle.fontSize = "9";
+    textStyle.fontFamily = "Courier";
+    textStyle.fontStyle = "italic";
+    textStyle.fontWeight = "normal";
+    this._textStyles.setProperty(textStyle.name, textStyle);
+    this._styleSheetNames.push(textStyle.name);
+    textStyle = new TextStyle();
+    textStyle.name = this.BOLD;
+    textStyle.color = 0;
+    textStyle.fontSize = "9";
+    textStyle.fontFamily = "Courier";
+    textStyle.fontStyle = "normal";
+    textStyle.fontWeight = "bold";
+    this._textStyles.setProperty(textStyle.name, textStyle);
+    this._styleSheetNames.push(textStyle.name);
   }
-  static parseStyleNamesFromCSS(e) {
-    let t = [];
-    let r = e;
-    r = r.split("	").join("");
-    r = r
+  static parseStyleNamesFromCSS(css) {
+    let styleNames = [];
+    let stripped = css;
+    stripped = stripped.split("	").join("");
+    stripped = stripped
       .split(
         `
 `,
       )
       .join("");
-    r = r.split("\r").join("");
-    let a = r.split(this.TAG_CLOSE);
-    if (this.countSubStrings(e, this.TAG_OPEN) !== this.countSubStrings(e, this.TAG_CLOSE))
+    stripped = stripped.split("\r").join("");
+    let blocks = stripped.split(this.TAG_CLOSE);
+    if (this.countSubStrings(css, this.TAG_OPEN) !== this.countSubStrings(css, this.TAG_CLOSE))
       throw new Error(`Mismatching amount of "${this.TAG_OPEN}" versus "${this.TAG_CLOSE}", please check the CSS!`);
-    for (let s of a) {
-      for (; s.indexOf(this.CMT_OPEN) === 0;) s = s.substring(s.indexOf(this.CMT_CLOSE) + 2, s.length);
-      s = s.slice(0, s.indexOf(this.TAG_OPEN)).split(" ").join("");
-      if (s.length > 0) {
-        t.push(s);
+    for (let block of blocks) {
+      for (; block.indexOf(this.CMT_OPEN) === 0;)
+        block = block.substring(block.indexOf(this.CMT_CLOSE) + 2, block.length);
+      block = block.slice(0, block.indexOf(this.TAG_OPEN)).split(" ").join("");
+      if (block.length > 0) {
+        styleNames.push(block);
       }
     }
-    return t;
+    return styleNames;
   }
-  static countSubStrings(e, t) {
-    let r = 0;
-    let a = 0;
-    for (; (a = e.indexOf(t, a)) !== -1;) {
-      a++;
-      r++;
+  static countSubStrings(text, subString) {
+    let count = 0;
+    let index = 0;
+    for (; (index = text.indexOf(subString, index)) !== -1;) {
+      index++;
+      count++;
     }
-    return r;
+    return count;
   }
 };

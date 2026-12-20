@@ -39,7 +39,7 @@ var EffectsWidgetHandler = class {
       this._disposed = true;
     }
   }
-  onEffectsChanged = __name((e) => {
+  onEffectsChanged = __name((event) => {
     this._widget?.open();
   }, "onEffectsChanged");
   getWidgetMessages() {

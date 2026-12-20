@@ -84,23 +84,23 @@ var TargetedOffer = class TargetedOffer extends TargetedOfferData {
     return this.expirationTime > 0 && this.getSecondsRemaining() <= 0;
   }
   getSecondsRemaining() {
-    let e = (this.expirationTime - getTimer()) / 1e3 - TargetedOffer.EXPIRATION_MARGIN_SECONDS;
-    return Math.max(0, Math.floor(e));
+    let seconds = (this.expirationTime - getTimer()) / 1e3 - TargetedOffer.EXPIRATION_MARGIN_SECONDS;
+    return Math.max(0, Math.floor(seconds));
   }
-  checkPurseBalance(purse, t) {
+  checkPurseBalance(purse, quantity) {
     return !(
       purse == null ||
-      purse.credits < this.priceInCredits * t ||
-      purse.getActivityPointsForType(this.activityPointType) < this.priceInActivityPoints * t
+      purse.credits < this.priceInCredits * quantity ||
+      purse.getActivityPointsForType(this.activityPointType) < this.priceInActivityPoints * quantity
     );
   }
   getLocalizedSubProductNames(catalog) {
-    let t = [];
-    for (let r of this.subProductCodes) {
-      let productData = catalog.getProductData(r);
-      t.push(productData?.name ?? r);
+    let names = [];
+    for (let productCode of this.subProductCodes) {
+      let productData = catalog.getProductData(productCode);
+      names.push(productData?.name ?? productCode);
     }
-    return t;
+    return names;
   }
   dispose() {}
   clone() {

@@ -1,10 +1,10 @@
 var AnimationItem = class {
-  constructor(e, t, r, a, texture) {
+  constructor(startX, startY, itemSpeedX, itemSpeedY, texture) {
     this.texture = texture;
-    this._startX = Number.isNaN(e) ? 0 : e;
-    this._startY = Number.isNaN(t) ? 0 : t;
-    this._itemSpeedX = Number.isNaN(r) ? 0 : r;
-    this._itemSpeedY = Number.isNaN(a) ? 0 : a;
+    this._startX = Number.isNaN(startX) ? 0 : startX;
+    this._startY = Number.isNaN(startY) ? 0 : startY;
+    this._itemSpeedX = Number.isNaN(itemSpeedX) ? 0 : itemSpeedX;
+    this._itemSpeedY = Number.isNaN(itemSpeedY) ? 0 : itemSpeedY;
   }
   static {
     __name(this, "AnimationItem");
@@ -14,15 +14,15 @@ var AnimationItem = class {
   _itemSpeedX;
   _itemSpeedY;
   dispose() {}
-  getPosition(e, t, r, a, s) {
-    let o = this._startX;
-    let d = this._startY;
+  getPosition(width, height, r, a, time) {
+    let positionX = this._startX;
+    let positionY = this._startY;
     if (r > 0) {
-      o += ((this._itemSpeedX / r) * s) / 1e3;
+      positionX += ((this._itemSpeedX / r) * time) / 1e3;
     }
     if (a > 0) {
-      d += ((this._itemSpeedY / a) * s) / 1e3;
+      positionY += ((this._itemSpeedY / a) * time) / 1e3;
     }
-    return new FlashPoint((o % 1) * e, (d % 1) * t);
+    return new FlashPoint((positionX % 1) * width, (positionY % 1) * height);
   }
 };

@@ -28,8 +28,8 @@ var WidgetContainerWidget = class WidgetContainerWidget {
     this._container = this._landingView?.getXmlWindow("widget_container_widget");
     this._commonWidgetSettings = this._landingView == null ? null : new CommonWidgetSettings(this._landingView);
     this._landingView?.communicationManager?.addHabboConnectionMessageEvent(
-      new CurrentTimingCodeMessageEvent((e) => {
-        this.onTimingCode(e);
+      new CurrentTimingCodeMessageEvent((event) => {
+        this.onTimingCode(event);
       }),
     );
     this._schedulingStr = this._landingView?.getProperty(`landing.view.dynamic.slot.${this._slot}.conf`) ?? "";
@@ -37,11 +37,11 @@ var WidgetContainerWidget = class WidgetContainerWidget {
   refresh() {
     this._landingView?.send(new GetCurrentTimingCodeMessageComposer(this._schedulingStr));
   }
-  static hideChildren(e) {
-    for (let i = 0; i < e.numChildren; i++) {
-      let r = e.getChildAt(i);
-      if (r != null) {
-        r.visible = false;
+  static hideChildren(container) {
+    for (let i = 0; i < container.numChildren; i++) {
+      let child = container.getChildAt(i);
+      if (child != null) {
+        child.visible = false;
       }
     }
   }
@@ -58,37 +58,37 @@ var WidgetContainerWidget = class WidgetContainerWidget {
       }
     }
   }
-  createWidgetContainer(e) {
+  createWidgetContainer(configurationCode) {
     if (this._landingView == null || this._container == null) return null;
-    let property = this._landingView.getProperty(`landing.view.${e}.widget`);
+    let property = this._landingView.getProperty(`landing.view.${configurationCode}.widget`);
     let widgetForType = LandingViewWidgetType.getWidgetForType(property, this._landingView);
     if (widgetForType == null) return null;
     if ("slot" in widgetForType) {
       widgetForType.slot = this._slot;
     }
     if ("configurationCode" in widgetForType) {
-      widgetForType.configurationCode = e;
+      widgetForType.configurationCode = configurationCode;
     }
     let widgetContainer = new WidgetContainer(widgetForType, null, this._commonWidgetSettings, this._container);
-    this._widgets.set(e, widgetContainer);
+    this._widgets.set(configurationCode, widgetContainer);
     return widgetContainer;
   }
   onTimingCode(currentTimingCodeMessageEvent) {
-    let t = ClassUtils.getParserAs(currentTimingCodeMessageEvent, CurrentTimingCodeMessageParser);
-    if (t != null && t?.schedulingStr === this._schedulingStr && !this.disposed) {
-      this.switchCurrentWidget(t.code);
+    let parser = ClassUtils.getParserAs(currentTimingCodeMessageEvent, CurrentTimingCodeMessageParser);
+    if (parser != null && parser?.schedulingStr === this._schedulingStr && !this.disposed) {
+      this.switchCurrentWidget(parser.code);
       this.refreshContent();
     }
   }
-  switchCurrentWidget(e) {
-    if (e === "") {
+  switchCurrentWidget(code) {
+    if (code === "") {
       this._widgetContainer = null;
       return;
     }
-    let t = this._widgets.get(e) ?? null;
-    if (t == null) {
-      t = this.createWidgetContainer(e);
+    let widgetContainer = this._widgets.get(code) ?? null;
+    if (widgetContainer == null) {
+      widgetContainer = this.createWidgetContainer(code);
     }
-    this._widgetContainer = t;
+    this._widgetContainer = widgetContainer;
   }
 };

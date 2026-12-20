@@ -19,11 +19,11 @@ var AvatarInfoWidgetHandler = class {
   get container() {
     return this._container;
   }
-  _rbaf5374a35a1ec(e) {
+  _rbaf5374a35a1ec(userId) {
     let roomSession = this.roomSession;
     if (!roomSession?.isGuildRoom) return false;
     let userDataByIndex = roomSession.userDataManager.getUserDataByIndex(roomSession.ownUserRoomId);
-    let userData = roomSession.userDataManager.getUserData(e);
+    let userData = roomSession.userDataManager.getUserData(userId);
     return (
       userDataByIndex != null &&
       userData != null &&
@@ -153,8 +153,8 @@ var AvatarInfoWidgetHandler = class {
         break;
       case RoomWidgetUseProductMessage.PET_PRODUCT: {
         if (!(roomWidgetMessage instanceof RoomWidgetUseProductMessage)) break;
-        let a = roomWidgetMessage;
-        this._container.roomSession?.useProductForPet(a.roomObjectId, a.petId);
+        let useProductMessage = roomWidgetMessage;
+        this._container.roomSession?.useProductForPet(useProductMessage.roomObjectId, useProductMessage.petId);
         break;
       }
       case RoomWidgetUserActionMessage.HARVEST_PET:
@@ -167,9 +167,9 @@ var AvatarInfoWidgetHandler = class {
         let localization2 =
           this._container.localization?.getLocalization("monsterplant.confirm.desc.compost") ??
           "${monsterplant.confirm.desc.compost}";
-        this._widget?.windowManager?.confirm(localization, localization2, 0, (o, d) => {
-          o.dispose();
-          if (d.type === WindowEvent.WINDOW_EVENT_OK) {
+        this._widget?.windowManager?.confirm(localization, localization2, 0, (confirmWindow, windowEvent) => {
+          confirmWindow.dispose();
+          if (windowEvent.type === WindowEvent.WINDOW_EVENT_OK) {
             this._container?.roomSession?.compostPlant(userId);
           }
         });
@@ -220,51 +220,51 @@ var AvatarInfoWidgetHandler = class {
   update() {}
   getFurniData(roomObject) {
     if (roomObject == null) return null;
-    let t = Math.trunc(roomObject.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID) ?? -1);
-    return this._container?.sessionDataManager?.getFloorItemData(t) ?? null;
+    let furnitureTypeId = Math.trunc(roomObject.getModel()?.getNumber(RoomObjectVariableEnum.FURNITURE_TYPE_ID) ?? -1);
+    return this._container?.sessionDataManager?.getFloorItemData(furnitureTypeId) ?? null;
   }
   dispatchOwnAvatarInfo() {
     let userId = this._container?.sessionDataManager?.userId ?? -1;
     let userName = this._container?.sessionDataManager?.userName ?? "";
     let nameChangeAllowed = this._container?.sessionDataManager?.nameChangeAllowed ?? false;
-    let a = userId >= 0 ? (this._container?.roomSession?.userDataManager.getUserData(userId) ?? null) : null;
-    if (a != null) {
+    let ownUserData = userId >= 0 ? (this._container?.roomSession?.userDataManager.getUserData(userId) ?? null) : null;
+    if (ownUserData != null) {
       this._container?.events?.dispatchEvent?.(
-        new RoomWidgetAvatarInfoEvent(userId, userName, a.type, a.roomObjectId, nameChangeAllowed),
+        new RoomWidgetAvatarInfoEvent(userId, userName, ownUserData.type, ownUserData.roomObjectId, nameChangeAllowed),
       );
     }
   }
-  requestBreedMenu(e) {
+  requestBreedMenu(petWebId) {
     if (this._container?.roomSession == null || this._container.roomEngine == null) return;
     let userDataByType = this._container.roomSession.userDataManager.getUserDataByType(
-      e,
+      petWebId,
       RoomObjectTypeEnum.OBJECT_TYPE_PET,
     );
     if (userDataByType == null) return;
-    let r = userDataByType.figure.split(" ");
-    let a = Number.parseInt(r[0] ?? "-1", 10);
+    let figureParts = userDataByType.figure.split(" ");
+    let petType = Number.parseInt(figureParts[0] ?? "-1", 10);
     this.activateBreedMenuForPets(
       this._container.roomSession.roomId,
-      e,
-      a,
+      petWebId,
+      petType,
       userDataByType.roomObjectId,
       this._container.sessionDataManager?.userId ?? -1,
     );
   }
-  handleUseProductMenuRequestInventoryItem(e, t) {
+  handleUseProductMenuRequestInventoryItem(inventoryStripId, furnitureTypeId) {
     if (this._container?.roomSession == null || this._container.roomEngine == null) return;
-    let floorItemData = this._container.sessionDataManager?.getFloorItemData(t) ?? null;
+    let floorItemData = this._container.sessionDataManager?.getFloorItemData(furnitureTypeId) ?? null;
     if (floorItemData == null) return;
-    let a = floorItemData.customParams.split(" ");
-    let s = Number.parseInt(a[0] ?? "-1", 10);
-    if (s !== -1) {
+    let customParamParts = floorItemData.customParams.split(" ");
+    let petType = Number.parseInt(customParamParts[0] ?? "-1", 10);
+    if (petType !== -1) {
       this.activateUseProductMenuForPets(
         this._container.roomSession.roomId,
-        t,
-        s,
+        furnitureTypeId,
+        petType,
         floorItemData.category,
         this._container.sessionDataManager?.userId ?? -1,
-        e,
+        inventoryStripId,
       );
     }
   }
@@ -279,94 +279,108 @@ var AvatarInfoWidgetHandler = class {
     if (roomObject == null || !this._container.isOwnerOfFurniture(roomObject)) return;
     let furniData = this.getFurniData(roomObject);
     if (furniData == null) return;
-    let s = furniData.customParams.split(" ");
-    let o = Number.parseInt(s[0] ?? "-1", 10);
-    if (o !== -1) {
+    let customParamParts = furniData.customParams.split(" ");
+    let petType = Number.parseInt(customParamParts[0] ?? "-1", 10);
+    if (petType !== -1) {
       this.activateUseProductMenuForPets(
         roomId,
         event,
-        o,
+        petType,
         furniData.category,
         this._container.getFurnitureOwnerId(roomObject),
       );
     }
   }
-  activateUseProductMenuForPets(e, t, r, a, s, o = -1) {
-    let d = [];
+  activateUseProductMenuForPets(
+    roomId,
+    requestRoomObjectId,
+    petType,
+    furniCategory,
+    ownerId,
+    requestInventoryStripId = -1,
+  ) {
+    let useProductItems = [];
     let roomObjectCount =
-      this._container?.roomEngine?.getRoomObjectCount(e, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ?? 0;
-    let f = 7;
+      this._container?.roomEngine?.getRoomObjectCount(roomId, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ?? 0;
+    let petLevelThreshold = 7;
     for (let i = 0; i < roomObjectCount; i++) {
       let roomObjectWithIndex =
-        this._container?.roomEngine?.getRoomObjectWithIndex(e, i, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ?? null;
-      let _ =
+        this._container?.roomEngine?.getRoomObjectWithIndex(roomId, i, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ??
+        null;
+      let petUserData =
         roomObjectWithIndex != null
           ? (this._container?.roomSession?.userDataManager.getUserDataByIndex(roomObjectWithIndex.getId()) ?? null)
           : null;
-      if (_ == null || _.type !== RoomObjectTypeEnum.OBJECT_TYPE_PET) continue;
-      let u = false;
-      if (_.ownerId !== s) continue;
-      if (_.hasSaddle && a === FurniCategory.PET_SADDLE) {
-        u = true;
+      if (petUserData == null || petUserData.type !== RoomObjectTypeEnum.OBJECT_TYPE_PET) continue;
+      let replace = false;
+      if (petUserData.ownerId !== ownerId) continue;
+      if (petUserData.hasSaddle && furniCategory === FurniCategory.PET_SADDLE) {
+        replace = true;
       }
-      let p = _.figure.split(" ");
-      if (Number.parseInt(p[0] ?? "-1", 10) === r) {
+      let figureParts = petUserData.figure.split(" ");
+      if (Number.parseInt(figureParts[0] ?? "-1", 10) === petType) {
         if (!(
-          (a === FurniCategory.MONSTERPLANT_REVIVAL && !_.canRevive) ||
-          (a === FurniCategory.MONSTERPLANT_REBREED && (_.petLevel < f || _.canRevive || _.canBreed)) ||
-          (a === FurniCategory.MONSTERPLANT_FERTILIZE && (_.petLevel >= f || _.canRevive))
+          (furniCategory === FurniCategory.MONSTERPLANT_REVIVAL && !petUserData.canRevive) ||
+          (furniCategory === FurniCategory.MONSTERPLANT_REBREED &&
+            (petUserData.petLevel < petLevelThreshold || petUserData.canRevive || petUserData.canBreed)) ||
+          (furniCategory === FurniCategory.MONSTERPLANT_FERTILIZE &&
+            (petUserData.petLevel >= petLevelThreshold || petUserData.canRevive))
         )) {
-          d.push(
+          useProductItems.push(
             new UseProductItem(
-              _.roomObjectId,
+              petUserData.roomObjectId,
               RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
-              _.name,
-              t,
+              petUserData.name,
+              requestRoomObjectId,
               roomObjectWithIndex.getId(),
-              o,
-              u,
+              requestInventoryStripId,
+              replace,
             ),
           );
         }
       }
     }
-    this._widget?.showUseProductMenuForItems(d);
+    this._widget?.showUseProductMenuForItems(useProductItems);
   }
-  activateBreedMenuForPets(e, t, r, a, s) {
-    let o = [];
+  activateBreedMenuForPets(roomId, petWebId, petType, excludedRoomObjectId, ownUserId) {
+    let breedItems = [];
     let roomObjectCount =
-      this._container?.roomEngine?.getRoomObjectCount(e, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ?? 0;
+      this._container?.roomEngine?.getRoomObjectCount(roomId, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ?? 0;
     for (let i = 0; i < roomObjectCount; i++) {
       let roomObjectWithIndex =
-        this._container?.roomEngine?.getRoomObjectWithIndex(e, i, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ?? null;
-      let l =
+        this._container?.roomEngine?.getRoomObjectWithIndex(roomId, i, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ??
+        null;
+      let petUserData =
         roomObjectWithIndex != null
           ? (this._container?.roomSession?.userDataManager.getUserDataByIndex(roomObjectWithIndex.getId()) ?? null)
           : null;
       if (
-        l == null ||
-        l.type !== RoomObjectTypeEnum.OBJECT_TYPE_PET ||
-        !l.canBreed ||
-        (!l.hasBreedingPermission && l.ownerId !== s) ||
-        (this._container?.roomSession?.userDataManager.getUserData(l.ownerId) ?? null) == null
+        petUserData == null ||
+        petUserData.type !== RoomObjectTypeEnum.OBJECT_TYPE_PET ||
+        !petUserData.canBreed ||
+        (!petUserData.hasBreedingPermission && petUserData.ownerId !== ownUserId) ||
+        (this._container?.roomSession?.userDataManager.getUserData(petUserData.ownerId) ?? null) == null
       )
         continue;
-      let _ = l.figure.split(" ");
-      if (Number.parseInt(_[0] ?? "-1", 10) === r && l.roomObjectId !== a) {
-        o.push(
+      let figureParts = petUserData.figure.split(" ");
+      if (
+        Number.parseInt(figureParts[0] ?? "-1", 10) === petType &&
+        petUserData.roomObjectId !== excludedRoomObjectId
+      ) {
+        breedItems.push(
           new UseProductItem(
-            l.roomObjectId,
+            petUserData.roomObjectId,
             RoomObjectCategoryEnum.OBJECT_CATEGORY_USER,
-            l.name,
-            a,
+            petUserData.name,
+            excludedRoomObjectId,
             roomObjectWithIndex.getId(),
           ),
         );
       }
     }
-    this._widget?.showBreedPetMenuForItems(o);
+    this._widget?.showBreedPetMenuForItems(breedItems);
   }
-  findPetWithWebId(e) {
+  findPetWithWebId(webId) {
     let roomId = this._container?.roomSession?.roomId ?? 0;
     let roomObjectCount =
       this._container?.roomEngine?.getRoomObjectCount(roomId, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ?? 0;
@@ -374,21 +388,22 @@ var AvatarInfoWidgetHandler = class {
       let roomObjectWithIndex =
         this._container?.roomEngine?.getRoomObjectWithIndex(roomId, i, RoomObjectCategoryEnum.OBJECT_CATEGORY_USER) ??
         null;
-      let o =
+      let petUserData =
         roomObjectWithIndex != null
           ? (this._container?.roomSession?.userDataManager.getUserDataByIndex(roomObjectWithIndex.getId()) ?? null)
           : null;
-      if (o != null && o.type === RoomObjectTypeEnum.OBJECT_TYPE_PET && o.webID === e) return o;
+      if (petUserData != null && petUserData.type === RoomObjectTypeEnum.OBJECT_TYPE_PET && petUserData.webID === webId)
+        return petUserData;
     }
     return null;
   }
-  onFurniListUpdated = __name((e) => {
+  onFurniListUpdated = __name((event) => {
     this._container?.events?.dispatchEvent?.(
       new RoomWidgetInventoryUpdatedMessage(RoomWidgetInventoryUpdatedMessage.INVENTORY_UPDATED),
     );
   }, "onFurniListUpdated");
-  onToolbarClicked = __name((e) => {
-    if (e.iconId === HabboToolbarIconEnum.MEMENU) {
+  onToolbarClicked = __name((event) => {
+    if (event.iconId === HabboToolbarIconEnum.MEMENU) {
       if (this._container?.config?.getBoolean("simple.memenu.enabled")) {
         this._widget?.selectOwnAvatar();
       } else {
@@ -396,34 +411,36 @@ var AvatarInfoWidgetHandler = class {
       }
     }
   }, "onToolbarClicked");
-  onUserNameUpdate = __name((e) => {
+  onUserNameUpdate = __name((event) => {
     this._widget?.close();
   }, "onUserNameUpdate");
-  onPetStatusUpdate = __name((e) => {
-    let petWithWebId = this.findPetWithWebId(e.petId);
+  onPetStatusUpdate = __name((event) => {
+    let petWithWebId = this.findPetWithWebId(event.petId);
     if (petWithWebId != null) {
       this._container?.events?.dispatchEvent?.(
         new RoomWidgetPetStatusUpdateEvent(
           petWithWebId.roomObjectId,
-          e.canBreed,
-          e.canHarvest,
-          e.canRevive,
-          e.hasBreedingPermission,
+          event.canBreed,
+          event.canHarvest,
+          event.canRevive,
+          event.hasBreedingPermission,
         ),
       );
     }
   }, "onPetStatusUpdate");
-  onPetLevelUpdate = __name((e) => {
-    let petWithWebId = this.findPetWithWebId(e.petId);
+  onPetLevelUpdate = __name((event) => {
+    let petWithWebId = this.findPetWithWebId(event.petId);
     if (petWithWebId != null) {
-      this._container?.events?.dispatchEvent?.(new RoomWidgetPetLevelUpdateEvent(petWithWebId.roomObjectId, e.level));
+      this._container?.events?.dispatchEvent?.(
+        new RoomWidgetPetLevelUpdateEvent(petWithWebId.roomObjectId, event.level),
+      );
     }
   }, "onPetLevelUpdate");
-  onNestBreedingSuccessEvent = __name((e) => {
-    this._widget?.showNestBreedingSuccess(e.petId, e.rarityCategory);
+  onNestBreedingSuccessEvent = __name((event) => {
+    this._widget?.showNestBreedingSuccess(event.petId, event.rarityCategory);
   }, "onNestBreedingSuccessEvent");
-  onCustomUserNotificationMessage = __name((e) => {
-    let code = e.getParser().code;
+  onCustomUserNotificationMessage = __name((event) => {
+    let code = event.getParser().code;
     if (code === 4 || code === 5) {
       this._container?.sessionDataManager?.giveRespectFailed();
     }

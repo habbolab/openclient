@@ -7,19 +7,19 @@ var PlaneVisualizationAnimationLayer = class {
   get disposed() {
     return this._isDisposed;
   }
-  constructor(e, graphicAssetCollection) {
-    if (!(e == null || graphicAssetCollection == null))
-      for (let r of e.child("item").toArray()) {
-        if (!this.isXmlElement(r)) continue;
-        let asset = graphicAssetCollection.getAsset(String(r.attribute("asset") ?? ""));
+  constructor(xml, graphicAssetCollection) {
+    if (!(xml == null || graphicAssetCollection == null))
+      for (let itemNode of xml.child("item").toArray()) {
+        if (!this.isXmlElement(itemNode)) continue;
+        let asset = graphicAssetCollection.getAsset(String(itemNode.attribute("asset") ?? ""));
         let nativeTexture = asset?.nativeTexture ?? asset?.asset?.content?.texture ?? null;
         if (nativeTexture != null) {
           this._items.push(
             new AnimationItem(
-              Number.parseFloat(String(r.attribute("x") ?? "0")),
-              Number.parseFloat(String(r.attribute("y") ?? "0")),
-              Number.parseFloat(String(r.attribute("speedX") ?? "0")),
-              Number.parseFloat(String(r.attribute("speedY") ?? "0")),
+              Number.parseFloat(String(itemNode.attribute("x") ?? "0")),
+              Number.parseFloat(String(itemNode.attribute("y") ?? "0")),
+              Number.parseFloat(String(itemNode.attribute("speedX") ?? "0")),
+              Number.parseFloat(String(itemNode.attribute("speedY") ?? "0")),
               nativeTexture,
             ),
           );
@@ -28,36 +28,41 @@ var PlaneVisualizationAnimationLayer = class {
   }
   dispose() {
     this._isDisposed = true;
-    for (let e of this._items) e.dispose();
+    for (let item of this._items) item.dispose();
     this._items = [];
   }
   clearCache() {}
-  render(bitmapData, t, r, vector3d, s, o, d, c, f, l, b) {
+  render(bitmapData, width, height, vector3d, offsetX, offsetY, tileWidth, tileHeight, f, l, time) {
     if (bitmapData == null) return null;
-    if (d > 0 && c > 0)
-      for (let _ of this._items) {
-        let texture = _.texture;
+    if (tileWidth > 0 && tileHeight > 0)
+      for (let item of this._items) {
+        let texture = item.texture;
         if (texture == null) continue;
-        let position = _.getPosition(d, c, f, l, b);
-        position.x = Math.trunc(position.x - s);
-        position.y = Math.trunc(position.y - o);
-        let m = [
+        let position = item.getPosition(tileWidth, tileHeight, f, l, time);
+        position.x = Math.trunc(position.x - offsetX);
+        position.y = Math.trunc(position.y - offsetY);
+        let tilePositions = [
           [position.x, position.y],
-          [position.x - d, position.y],
-          [position.x, position.y - c],
-          [position.x - d, position.y - c],
+          [position.x - tileWidth, position.y],
+          [position.x, position.y - tileHeight],
+          [position.x - tileWidth, position.y - tileHeight],
         ];
-        for (let [v, w] of m)
-          if (v > -texture.width && v < bitmapData.width && w > -texture.height && w < bitmapData.height) {
+        for (let [tileX, tileY] of tilePositions)
+          if (
+            tileX > -texture.width &&
+            tileX < bitmapData.width &&
+            tileY > -texture.height &&
+            tileY < bitmapData.height
+          ) {
             let sprite = new Sprite(texture);
-            sprite.position.set(v, w);
+            sprite.position.set(tileX, tileY);
             renderContainerToTexture(bitmapData, sprite, false);
             sprite.destroy();
           }
       }
     return bitmapData;
   }
-  isXmlElement(e) {
-    return e != null && typeof e == "object" && "attribute" in e && "child" in e;
+  isXmlElement(value) {
+    return value != null && typeof value == "object" && "attribute" in value && "child" in value;
   }
 };

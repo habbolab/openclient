@@ -11,8 +11,8 @@ var FurnitureExternalImageLogic = class extends FurnitureWindowLogic {
   get widget() {
     return RoomWidgetEnum.EXTERNAL_IMAGE;
   }
-  initialize(e) {
-    super.initialize(e);
+  initialize(xml) {
+    super.initialize(xml);
   }
   mouseEvent(roomSpriteMouseEvent, roomGeometry) {
     if (!(roomSpriteMouseEvent == null || roomGeometry == null || this.object == null)) {

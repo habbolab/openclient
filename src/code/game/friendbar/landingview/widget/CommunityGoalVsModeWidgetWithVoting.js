@@ -18,32 +18,32 @@ var CommunityGoalVsModeWidgetWithVoting = class extends CommunityGoalVsModeWidge
       this._voteTwoButton.procedure = this.onVoteOptionTwoClick;
     }
     this._landingView?.communicationManager?.addHabboConnectionMessageEvent(
-      new CommunityVoteReceivedEvent((e) => {
-        this.onInfo(e);
+      new CommunityVoteReceivedEvent((messageEvent) => {
+        this.onInfo(messageEvent);
       }),
     );
   }
   refresh() {
     super.refresh();
     if (this.communityProgress != null) {
-      let e = this.communityProgress.personalContributionScore === 0;
+      let canVote = this.communityProgress.personalContributionScore === 0;
       if (this._voteOneButton != null) {
-        this._voteOneButton.visible = e;
+        this._voteOneButton.visible = canVote;
       }
       if (this._voteTwoButton != null) {
-        this._voteTwoButton.visible = e;
+        this._voteTwoButton.visible = canVote;
       }
     }
   }
-  onVoteOptionOneClick = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onVoteOptionOneClick = __name((mouseEvent) => {
+    if (mouseEvent.type === WindowMouseEvent.CLICK) {
       this.hideVoteButtons();
       this._landingView?.communityGoalVote(1);
       this._landingView?.tracking?.trackGoogle("landingView", "click_voteoption_one");
     }
   }, "onVoteOptionOneClick");
-  onVoteOptionTwoClick = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onVoteOptionTwoClick = __name((mouseEvent) => {
+    if (mouseEvent.type === WindowMouseEvent.CLICK) {
       this.hideVoteButtons();
       this._landingView?.communityGoalVote(2);
       this._landingView?.tracking?.trackGoogle("landingView", "click_voteoption_two");

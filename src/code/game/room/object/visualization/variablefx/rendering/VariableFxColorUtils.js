@@ -2,91 +2,105 @@ var VariableFxColorUtils = class {
   static {
     __name(this, "VariableFxColorUtils");
   }
-  static scaleRgbValueInHsv(e, t) {
-    let r = this.channelFromRgb(e, 16) / 255;
-    let a = this.channelFromRgb(e, 8) / 255;
-    let s = this.channelFromRgb(e, 0) / 255;
-    let o = Math.max(r, a, s);
-    let d = Math.min(r, a, s);
-    let c = o - d;
-    let f = ((this.resolveHue(r, a, s, o, c) % 360) + 360) % 360;
-    let l = o === 0 ? 0 : c / o;
-    let b = Math.max(0, Math.min(1, o * t));
-    let _ = b * l;
-    let u = f / 60;
-    let p = _ * (1 - Math.abs((u % 2) - 1));
-    let m = b - _;
-    let v = this.resolveRgbFromHueSection(u, _, p);
+  static scaleRgbValueInHsv(rgb, valueScale) {
+    let red = this.channelFromRgb(rgb, 16) / 255;
+    let green = this.channelFromRgb(rgb, 8) / 255;
+    let blue = this.channelFromRgb(rgb, 0) / 255;
+    let maxChannel = Math.max(red, green, blue);
+    let minChannel = Math.min(red, green, blue);
+    let delta = maxChannel - minChannel;
+    let hue = ((this.resolveHue(red, green, blue, maxChannel, delta) % 360) + 360) % 360;
+    let saturation = maxChannel === 0 ? 0 : delta / maxChannel;
+    let value = Math.max(0, Math.min(1, maxChannel * valueScale));
+    let chroma = value * saturation;
+    let hueSection = hue / 60;
+    let secondary = chroma * (1 - Math.abs((hueSection % 2) - 1));
+    let matchOffset = value - chroma;
+    let sectionRgb = this.resolveRgbFromHueSection(hueSection, chroma, secondary);
     return this.rgbFromChannels(
-      Math.floor((v[0] + m) * 255),
-      Math.floor((v[1] + m) * 255),
-      Math.floor((v[2] + m) * 255),
+      Math.floor((sectionRgb[0] + matchOffset) * 255),
+      Math.floor((sectionRgb[1] + matchOffset) * 255),
+      Math.floor((sectionRgb[2] + matchOffset) * 255),
     );
   }
-  static blendVariableFxPixel(e, t, r, a) {
-    let s = (e >>> 24) & 255;
-    let o = (e >>> 16) & 255;
-    let d = (e >>> 8) & 255;
-    let c = e & 255;
-    let f = (t >>> 24) & 255;
-    let l = (t >>> 16) & 255;
-    let b = (t >>> 8) & 255;
-    let _ = t & 255;
-    let u = (f * this.clampByte(a)) / 255;
-    let p = l;
-    let m = b;
-    let v = _;
-    if (u <= 0) return e >>> 0;
-    let w = u / 255;
-    let I = s / 255;
-    let C = w + I * (1 - w);
-    if (C <= 0) return 0;
-    if (r === BlendMode.MULTIPLY) {
-      p = this.multiplyRgb(l, o);
-      m = this.multiplyRgb(b, d);
-      v = this.multiplyRgb(_, c);
+  static blendVariableFxPixel(destinationPixel, sourcePixel, blendMode, opacity) {
+    let destinationAlpha = (destinationPixel >>> 24) & 255;
+    let destinationRed = (destinationPixel >>> 16) & 255;
+    let destinationGreen = (destinationPixel >>> 8) & 255;
+    let destinationBlue = destinationPixel & 255;
+    let sourceAlpha = (sourcePixel >>> 24) & 255;
+    let sourceRed = (sourcePixel >>> 16) & 255;
+    let sourceGreen = (sourcePixel >>> 8) & 255;
+    let sourceBlue = sourcePixel & 255;
+    let scaledSourceAlpha = (sourceAlpha * this.clampByte(opacity)) / 255;
+    let blendedRed = sourceRed;
+    let blendedGreen = sourceGreen;
+    let blendedBlue = sourceBlue;
+    if (scaledSourceAlpha <= 0) return destinationPixel >>> 0;
+    let sourceCoverage = scaledSourceAlpha / 255;
+    let destinationCoverage = destinationAlpha / 255;
+    let outputCoverage = sourceCoverage + destinationCoverage * (1 - sourceCoverage);
+    if (outputCoverage <= 0) return 0;
+    if (blendMode === BlendMode.MULTIPLY) {
+      blendedRed = this.multiplyRgb(sourceRed, destinationRed);
+      blendedGreen = this.multiplyRgb(sourceGreen, destinationGreen);
+      blendedBlue = this.multiplyRgb(sourceBlue, destinationBlue);
     } else {
-      if (r === BlendMode.ADD) {
-        p = Math.min(255, l + o);
-        m = Math.min(255, b + d);
-        v = Math.min(255, _ + c);
+      if (blendMode === BlendMode.ADD) {
+        blendedRed = Math.min(255, sourceRed + destinationRed);
+        blendedGreen = Math.min(255, sourceGreen + destinationGreen);
+        blendedBlue = Math.min(255, sourceBlue + destinationBlue);
       }
     }
-    let W = I * (1 - w);
+    let destinationContribution = destinationCoverage * (1 - sourceCoverage);
     return (
-      ((this.clampByte(Math.round(C * 255)) << 24) |
-        (this.clampByte(Math.round((p * w + o * W) / C)) << 16) |
-        (this.clampByte(Math.round((m * w + d * W) / C)) << 8) |
-        this.clampByte(Math.round((v * w + c * W) / C))) >>>
+      ((this.clampByte(Math.round(outputCoverage * 255)) << 24) |
+        (this.clampByte(
+          Math.round((blendedRed * sourceCoverage + destinationRed * destinationContribution) / outputCoverage),
+        ) <<
+          16) |
+        (this.clampByte(
+          Math.round((blendedGreen * sourceCoverage + destinationGreen * destinationContribution) / outputCoverage),
+        ) <<
+          8) |
+        this.clampByte(
+          Math.round((blendedBlue * sourceCoverage + destinationBlue * destinationContribution) / outputCoverage),
+        )) >>>
       0
     );
   }
-  static multiplyRgb(e, t) {
-    return this.clampByte(Math.round((this.clampByte(e) * this.clampByte(t)) / 255));
+  static multiplyRgb(sourceChannel, destinationChannel) {
+    return this.clampByte(Math.round((this.clampByte(sourceChannel) * this.clampByte(destinationChannel)) / 255));
   }
-  static clampByte(e) {
-    return e <= 0 ? 0 : e >= 255 ? 255 : e | 0;
+  static clampByte(value) {
+    return value <= 0 ? 0 : value >= 255 ? 255 : value | 0;
   }
-  static channelFromRgb(e, t) {
-    return (e >>> t) & 255;
+  static channelFromRgb(rgb, shift) {
+    return (rgb >>> shift) & 255;
   }
-  static rgbFromChannels(e, t, r) {
-    return ((this.clampByte(e) << 16) | (this.clampByte(t) << 8) | this.clampByte(r)) >>> 0;
+  static rgbFromChannels(red, green, blue) {
+    return ((this.clampByte(red) << 16) | (this.clampByte(green) << 8) | this.clampByte(blue)) >>> 0;
   }
-  static resolveHue(e, t, r, a, s) {
-    return s === 0 ? 0 : a === e ? 60 * (((t - r) / s) % 6) : a === t ? 60 * ((r - e) / s + 2) : 60 * ((e - t) / s + 4);
+  static resolveHue(red, green, blue, maxChannel, delta) {
+    return delta === 0
+      ? 0
+      : maxChannel === red
+        ? 60 * (((green - blue) / delta) % 6)
+        : maxChannel === green
+          ? 60 * ((blue - red) / delta + 2)
+          : 60 * ((red - green) / delta + 4);
   }
-  static resolveRgbFromHueSection(e, t, r) {
-    return e < 1
-      ? [t, r, 0]
-      : e < 2
-        ? [r, t, 0]
-        : e < 3
-          ? [0, t, r]
-          : e < 4
-            ? [0, r, t]
-            : e < 5
-              ? [r, 0, t]
-              : [t, 0, r];
+  static resolveRgbFromHueSection(hueSection, chroma, secondary) {
+    return hueSection < 1
+      ? [chroma, secondary, 0]
+      : hueSection < 2
+        ? [secondary, chroma, 0]
+        : hueSection < 3
+          ? [0, chroma, secondary]
+          : hueSection < 4
+            ? [0, secondary, chroma]
+            : hueSection < 5
+              ? [secondary, 0, chroma]
+              : [chroma, 0, secondary];
   }
 };

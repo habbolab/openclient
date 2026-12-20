@@ -1,9 +1,9 @@
-function isFormValidationSource(i) {
+function isFormValidationSource(source) {
   return (
-    "validationError" in i &&
-    "validationActive" in i &&
-    "hideDetachedWindows" in i &&
-    typeof i.hideDetachedWindows == "function"
+    "validationError" in source &&
+    "validationActive" in source &&
+    "hideDetachedWindows" in source &&
+    typeof source.hideDetachedWindows == "function"
   );
 }
 __name(isFormValidationSource, "isFormValidationSource");

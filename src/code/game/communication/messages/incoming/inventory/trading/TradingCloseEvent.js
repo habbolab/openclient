@@ -2,8 +2,8 @@ var TradingCloseEvent = class extends CoreMessageEvent {
   static {
     __name(this, "TradingCloseEvent");
   }
-  constructor(callback, t = TradingCloseParser) {
-    super(callback, t);
+  constructor(callback, parserClass = TradingCloseParser) {
+    super(callback, parserClass);
   }
   get userID() {
     return this.getParser().userID;

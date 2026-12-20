@@ -1,6 +1,15 @@
 var RoomWidgetEcotronBoxDataUpdateEvent = class extends RoomWidgetUpdateEvent {
-  constructor(t, objectId, text, furniTypeName, controller = false, iconBitmapData = null, c = false, f = false) {
-    super(t, c, f);
+  constructor(
+    type,
+    objectId,
+    text,
+    furniTypeName,
+    controller = false,
+    iconBitmapData = null,
+    bubbles = false,
+    cancelable = false,
+  ) {
+    super(type, bubbles, cancelable);
     this.objectId = objectId;
     this.text = text;
     this.furniTypeName = furniTypeName;

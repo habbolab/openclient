@@ -2,10 +2,10 @@ var convertToList;
 var initConvertToList = __esm(() => {
   "use strict";
 
-  convertToList = __name((i, e, t = false) => {
-    if (!Array.isArray(i)) {
-      i = [i];
+  convertToList = __name((items, convert, convertAll = false) => {
+    if (!Array.isArray(items)) {
+      items = [items];
     }
-    return e ? i.map((r) => (typeof r == "string" || t ? e(r) : r)) : i;
+    return convert ? items.map((item) => (typeof item == "string" || convertAll ? convert(item) : item)) : items;
   }, "convertToList");
 });

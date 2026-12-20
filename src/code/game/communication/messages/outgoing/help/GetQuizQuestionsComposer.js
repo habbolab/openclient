@@ -3,8 +3,8 @@ var GetQuizQuestionsComposer = class {
     __name(this, "GetQuizQuestionsComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(quizCode) {
+    this._data.push(quizCode);
   }
   getMessageArray() {
     return this._data ?? [];

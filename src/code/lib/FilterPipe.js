@@ -10,19 +10,19 @@ var initFilterPipe = __esm(() => {
     constructor(renderer) {
       this._renderer = renderer;
     }
-    push(filterEffect, container, r) {
-      this._renderer.renderPipes.batch.break(r);
-      r.add({ renderPipeId: "filter", canBundle: false, action: "pushFilter", container, filterEffect });
+    push(filterEffect, container, instructionSet) {
+      this._renderer.renderPipes.batch.break(instructionSet);
+      instructionSet.add({ renderPipeId: "filter", canBundle: false, action: "pushFilter", container, filterEffect });
     }
-    pop(e, t, r) {
-      this._renderer.renderPipes.batch.break(r);
-      r.add({ renderPipeId: "filter", action: "popFilter", canBundle: false });
+    pop(filterEffect, container, instructionSet) {
+      this._renderer.renderPipes.batch.break(instructionSet);
+      instructionSet.add({ renderPipeId: "filter", action: "popFilter", canBundle: false });
     }
-    execute(e) {
-      if (e.action === "pushFilter") {
-        this._renderer.filter.push(e);
+    execute(instruction) {
+      if (instruction.action === "pushFilter") {
+        this._renderer.filter.push(instruction);
       } else {
-        if (e.action === "popFilter") {
+        if (instruction.action === "popFilter") {
           this._renderer.filter.pop();
         }
       }

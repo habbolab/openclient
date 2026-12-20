@@ -59,8 +59,8 @@ var SupersonicProvider = class SupersonicProvider {
         this._offerCount--;
       } catch {}
   }
-  onCampaignsReady = __name((e) => {
-    this._offerCount = Number.parseInt(String(e ?? ""), 10) || 0;
+  onCampaignsReady = __name((campaignCount) => {
+    this._offerCount = Number.parseInt(String(campaignCount ?? ""), 10) || 0;
     this.updateVideoStatus();
   }, "onCampaignsReady");
   onCampaignOpen = __name(() => {

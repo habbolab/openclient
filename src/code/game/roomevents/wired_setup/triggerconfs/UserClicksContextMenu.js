@@ -14,8 +14,8 @@ var UserClicksContextMenu = class extends DefaultTriggerConf {
   get forceHidePickFurniInstructions() {
     return true;
   }
-  getHeaderSourceTypeSelectorParam(e) {
-    return new SourceTypeSelectorParam([0, 1], this, e.getInt(0));
+  getHeaderSourceTypeSelectorParam(triggerable) {
+    return new SourceTypeSelectorParam([0, 1], this, triggerable.getInt(0));
   }
   get headerSourceType() {
     return this._type;
@@ -24,27 +24,27 @@ var UserClicksContextMenu = class extends DefaultTriggerConf {
     this._type = type;
     this.refreshOptions(this.readStringParamFromForm());
   }
-  buildInputs(e, t, r) {
-    this._selection = e.createDropdown(new DropdownParam("${wiredfurni.context_menu.choose}"));
-    r.addElements(e.createSection("${wiredfurni.context_menu.id}", this._selection));
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._selection = presetManager.createDropdown(new DropdownParam("${wiredfurni.context_menu.choose}"));
+    wiredUIBuilder.addElements(presetManager.createSection("${wiredfurni.context_menu.id}", this._selection));
   }
   onEditStart(event) {
     this._type = event.getInt(0);
     this._options = event.wiredContext._userVariableInfo;
     this.refreshOptions(event.stringParam);
   }
-  refreshOptions(e) {
-    let t = [new ExpandableDropdownOption(-1, "${wiredfurni.context_menu.unconfigured}")];
-    let r = -1;
+  refreshOptions(displayString) {
+    let dropdownOptions = [new ExpandableDropdownOption(-1, "${wiredfurni.context_menu.unconfigured}")];
+    let selectedId = -1;
     if (this._options != null)
       for (let i = 0; i < this._options.ids.length; i++)
         if (this._options._r8885aa9c66cfa0[i] === (this._type === 1)) {
-          t.push(new ExpandableDropdownOption(this._options.ids[i], this._options._re6c450a244fa1d[i]));
-          if (this._options._re6c450a244fa1d[i] === e) {
-            r = this._options.ids[i];
+          dropdownOptions.push(new ExpandableDropdownOption(this._options.ids[i], this._options._re6c450a244fa1d[i]));
+          if (this._options._re6c450a244fa1d[i] === displayString) {
+            selectedId = this._options.ids[i];
           }
         }
-    this._selection.reinit(t, r);
+    this._selection.reinit(dropdownOptions, selectedId);
   }
   readIntParamsFromForm() {
     return [this._type];

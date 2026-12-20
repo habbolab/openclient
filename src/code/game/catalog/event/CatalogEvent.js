@@ -15,7 +15,7 @@ var CatalogEvent = class extends FlashEvent {
   static COLLECTIBLES_CLAIM_WAIT = "COLLECTIBLE_CLAIM_WAIT";
   static COLLECTIBLES_MINT_FAIL = "COLLECTIBLES_MINT_FAIL";
   static COLLECTIBLES_MINT_SUCCESS = "COLLECTIBLES_MINT_SUCCESS";
-  constructor(...e) {
-    super(...e);
+  constructor(...args) {
+    super(...args);
   }
 };

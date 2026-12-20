@@ -1,8 +1,8 @@
 var CalendarArrowButton = class CalendarArrowButton {
-  constructor(assetLibraryCollection, window, r, callback) {
+  constructor(assetLibraryCollection, window, direction, callback) {
     this._window = window;
     this._callback = callback;
-    switch ((this._window && (this._window.procedure = this.procedure), r)) {
+    switch ((this._window && (this._window.procedure = this.procedure), direction)) {
       case CalendarArrowButton.DIRECTION_BACK:
         this._activeBitmap = assetLibraryCollection.getAssetByName("arrow_back_active")?.content?.clone() ?? null;
         this._inactiveBitmap = assetLibraryCollection.getAssetByName("arrow_back_inactive")?.content?.clone() ?? null;
@@ -79,9 +79,9 @@ var CalendarArrowButton = class CalendarArrowButton {
       }
     }
   }
-  procedure = __name((e, t) => {
-    if (e instanceof WindowMouseEvent) {
-      switch (e.type) {
+  procedure = __name((event, window) => {
+    if (event instanceof WindowMouseEvent) {
+      switch (event.type) {
         case WindowMouseEvent.OVER:
           if (this._state !== CalendarArrowButton.STATE_INACTIVE) {
             this._state = CalendarArrowButton.STATE_HILITE;
@@ -101,7 +101,7 @@ var CalendarArrowButton = class CalendarArrowButton {
           break;
       }
       this.updateWindow();
-      this._callback?.(e, t);
+      this._callback?.(event, window);
     }
   }, "procedure");
 };

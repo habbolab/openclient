@@ -24,33 +24,33 @@ var AvatarImageDirectionCache = class AvatarImageDirectionCache {
   getPartList() {
     return this._partList ?? [];
   }
-  getImageContainer(e) {
-    return this._images.get(this.getCacheKey(e)) ?? null;
+  getImageContainer(frameCounter) {
+    return this._images.get(this.getCacheKey(frameCounter)) ?? null;
   }
-  updateImageContainer(avatarImageBodyPartContainer, t) {
-    let cacheKey = this.getCacheKey(t);
-    let a = this._images.get(cacheKey);
-    a?.dispose();
+  updateImageContainer(avatarImageBodyPartContainer, frameCounter) {
+    let cacheKey = this.getCacheKey(frameCounter);
+    let previousContainer = this._images.get(cacheKey);
+    previousContainer?.dispose();
     this._images.set(cacheKey, avatarImageBodyPartContainer);
   }
-  getNativeImageContainer(e) {
-    return this._nativeImages.get(this.getCacheKey(e)) ?? null;
+  getNativeImageContainer(frameCounter) {
+    return this._nativeImages.get(this.getCacheKey(frameCounter)) ?? null;
   }
-  updateNativeImageContainer(e, t) {
-    let cacheKey = this.getCacheKey(t);
-    let a = this._nativeImages.get(cacheKey);
-    a?.dispose();
-    this._nativeImages.set(cacheKey, e);
+  updateNativeImageContainer(container, frameCounter) {
+    let cacheKey = this.getCacheKey(frameCounter);
+    let previousContainer = this._nativeImages.get(cacheKey);
+    previousContainer?.dispose();
+    this._nativeImages.set(cacheKey, container);
   }
   getCacheKey(cachedFrameCounter) {
     let partList = this._partList;
     if (partList == null || partList.length === 0) return AvatarImageDirectionCache.NO_FRAMES_KEY;
     if (this._cachedFrameCounter === cachedFrameCounter && this._cachedKey != null) return this._cachedKey;
-    let r = partList[0]?.getCacheableKey(cachedFrameCounter) ?? AvatarImageDirectionCache.NO_FRAMES_KEY;
+    let key = partList[0]?.getCacheableKey(cachedFrameCounter) ?? AvatarImageDirectionCache.NO_FRAMES_KEY;
     for (let i = 1; i < partList.length; i++)
-      r += AvatarImageDirectionCache.KEY_SEPARATOR + (partList[i]?.getCacheableKey(cachedFrameCounter) ?? "");
+      key += AvatarImageDirectionCache.KEY_SEPARATOR + (partList[i]?.getCacheableKey(cachedFrameCounter) ?? "");
     this._cachedFrameCounter = cachedFrameCounter;
-    this._cachedKey = r;
-    return r;
+    this._cachedKey = key;
+    return key;
   }
 };

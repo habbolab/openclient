@@ -3,233 +3,309 @@ var ShapeSkinRenderer = class ShapeSkinRenderer extends SkinRenderer {
     __name(this, "ShapeSkinRenderer");
   }
   static SHAPE = new Shape();
-  static alphaFromColor(e) {
-    let t = (e >>> 24) & 255;
-    return t === 0 ? 1 : t / 255;
+  static alphaFromColor(color) {
+    let alpha = (color >>> 24) & 255;
+    return alpha === 0 ? 1 : alpha / 255;
   }
-  static cornerRadius(e, t, r) {
-    return Number.isNaN(e) || Number.isNaN(t) || Number.isNaN(r) || e <= 0 || t <= 0 || r <= 0
+  static cornerRadius(radius, width, height) {
+    return Number.isNaN(radius) ||
+      Number.isNaN(width) ||
+      Number.isNaN(height) ||
+      radius <= 0 ||
+      width <= 0 ||
+      height <= 0
       ? 0
-      : Math.trunc(Math.min(Math.round(e), Math.floor(t / 2), Math.floor(r / 2)));
+      : Math.trunc(Math.min(Math.round(radius), Math.floor(width / 2), Math.floor(height / 2)));
   }
-  static snap(e) {
-    return Number.isNaN(e) ? 0 : Math.trunc(Math.round(e));
+  static snap(value) {
+    return Number.isNaN(value) ? 0 : Math.trunc(Math.round(value));
   }
-  static snappedThickness(e) {
-    return Number.isNaN(e) || e <= 0 ? 0 : Math.trunc(Math.max(1, Math.round(e)));
+  static snappedThickness(thickness) {
+    return Number.isNaN(thickness) || thickness <= 0 ? 0 : Math.trunc(Math.max(1, Math.round(thickness)));
   }
-  static roundRectInset(e, t, r, a) {
-    let s = e < t + a ? t + a - e - 0.5 : e >= r - a ? e + 0.5 - (r - a) : 0;
-    return s <= 0 ? 0 : Math.ceil(a - Math.sqrt(a * a - s * s) - 0.5) | 0;
+  static roundRectInset(y, top, bottom, radius) {
+    let distance = y < top + radius ? top + radius - y - 0.5 : y >= bottom - radius ? y + 0.5 - (bottom - radius) : 0;
+    return distance <= 0 ? 0 : Math.ceil(radius - Math.sqrt(radius * radius - distance * distance) - 0.5) | 0;
   }
-  static argbFromColor(e) {
-    let t = (e >>> 24) & 255;
-    return (((t === 0 ? 255 : t) << 24) | (e & 16777215)) >>> 0;
+  static argbFromColor(color) {
+    let alpha = (color >>> 24) & 255;
+    return (((alpha === 0 ? 255 : alpha) << 24) | (color & 16777215)) >>> 0;
   }
-  static blendPixel(bitmapData, t, r, a, s) {
-    if (s <= 0) return;
-    s = Math.min(1, s);
-    let o = (a >>> 24) & 255;
-    let d = ((o === 0 ? 255 : o) / 255) * s;
-    if (d >= 1) {
-      bitmapData.setPixel32(t, r, (4278190080 | (a & 16777215)) >>> 0);
+  static blendPixel(bitmapData, x, y, color, opacity) {
+    if (opacity <= 0) return;
+    opacity = Math.min(1, opacity);
+    let colorAlpha = (color >>> 24) & 255;
+    let sourceAlpha = ((colorAlpha === 0 ? 255 : colorAlpha) / 255) * opacity;
+    if (sourceAlpha >= 1) {
+      bitmapData.setPixel32(x, y, (4278190080 | (color & 16777215)) >>> 0);
       return;
     }
-    let c = bitmapData.getPixel32(t, r) >>> 0;
-    let f = ((c >>> 24) & 255) / 255;
-    let l = d + f * (1 - d);
-    if (l <= 0) {
-      bitmapData.setPixel32(t, r, 0);
+    let destination = bitmapData.getPixel32(x, y) >>> 0;
+    let destinationAlpha = ((destination >>> 24) & 255) / 255;
+    let resultAlpha = sourceAlpha + destinationAlpha * (1 - sourceAlpha);
+    if (resultAlpha <= 0) {
+      bitmapData.setPixel32(x, y, 0);
       return;
     }
-    let b = Math.min(255, Math.round((((a >>> 16) & 255) * d + ((c >>> 16) & 255) * f * (1 - d)) / l));
-    let _ = Math.min(255, Math.round((((a >>> 8) & 255) * d + ((c >>> 8) & 255) * f * (1 - d)) / l));
-    let u = Math.min(255, Math.round(((a & 255) * d + (c & 255) * f * (1 - d)) / l));
-    let p = Math.min(255, Math.round(l * 255));
-    bitmapData.setPixel32(t, r, ((p << 24) | (b << 16) | (_ << 8) | u) >>> 0);
+    let red = Math.min(
+      255,
+      Math.round(
+        (((color >>> 16) & 255) * sourceAlpha + ((destination >>> 16) & 255) * destinationAlpha * (1 - sourceAlpha)) /
+          resultAlpha,
+      ),
+    );
+    let green = Math.min(
+      255,
+      Math.round(
+        (((color >>> 8) & 255) * sourceAlpha + ((destination >>> 8) & 255) * destinationAlpha * (1 - sourceAlpha)) /
+          resultAlpha,
+      ),
+    );
+    let blue = Math.min(
+      255,
+      Math.round(
+        ((color & 255) * sourceAlpha + (destination & 255) * destinationAlpha * (1 - sourceAlpha)) / resultAlpha,
+      ),
+    );
+    let alphaByte = Math.min(255, Math.round(resultAlpha * 255));
+    bitmapData.setPixel32(x, y, ((alphaByte << 24) | (red << 16) | (green << 8) | blue) >>> 0);
   }
-  static fillPixelRect(bitmapData, t, r, a, s, o) {
-    t = Math.trunc(Math.max(0, t));
-    r = Math.trunc(Math.max(0, r));
-    a = Math.trunc(Math.min(bitmapData.width, a));
-    s = Math.trunc(Math.min(bitmapData.height, s));
-    if (a > t && s > r) {
-      bitmapData.fillRect(new FlashRectangle(t, r, a - t, s - r), this.argbFromColor(o));
+  static fillPixelRect(bitmapData, left, top, right, bottom, color) {
+    left = Math.trunc(Math.max(0, left));
+    top = Math.trunc(Math.max(0, top));
+    right = Math.trunc(Math.min(bitmapData.width, right));
+    bottom = Math.trunc(Math.min(bitmapData.height, bottom));
+    if (right > left && bottom > top) {
+      bitmapData.fillRect(new FlashRectangle(left, top, right - left, bottom - top), this.argbFromColor(color));
     }
   }
-  static drawRectFill(bitmapData, t, r, a, s, o) {
-    this.fillPixelRect(bitmapData, this.snap(t), this.snap(r), this.snap(t + a), this.snap(r + s), o);
+  static drawRectFill(bitmapData, x, y, width, height, color) {
+    this.fillPixelRect(bitmapData, this.snap(x), this.snap(y), this.snap(x + width), this.snap(y + height), color);
   }
-  static blendPixelRect(bitmapData, t, r, a, s, o) {
-    let d = (o >>> 24) & 255;
-    if (d === 0 || d === 255) {
-      this.fillPixelRect(bitmapData, t, r, a, s, o);
+  static blendPixelRect(bitmapData, left, top, right, bottom, color) {
+    let colorAlpha = (color >>> 24) & 255;
+    if (colorAlpha === 0 || colorAlpha === 255) {
+      this.fillPixelRect(bitmapData, left, top, right, bottom, color);
       return;
     }
-    t = Math.max(0, t) | 0;
-    r = Math.max(0, r) | 0;
-    a = Math.min(bitmapData.width, a) | 0;
-    s = Math.min(bitmapData.height, s) | 0;
-    for (let i = r; i < s; i++) for (let j = t; j < a; j++) this.blendPixel(bitmapData, j, i, o, 1);
+    left = Math.max(0, left) | 0;
+    top = Math.max(0, top) | 0;
+    right = Math.min(bitmapData.width, right) | 0;
+    bottom = Math.min(bitmapData.height, bottom) | 0;
+    for (let i = top; i < bottom; i++) for (let j = left; j < right; j++) this.blendPixel(bitmapData, j, i, color, 1);
   }
-  static drawRectStroke(bitmapData, t, r, a, s, o, d) {
-    let c = this.snap(t);
-    let f = this.snap(r);
-    let l = this.snap(t + a);
-    let b = this.snap(r + s);
-    let _ = this.snappedThickness(o);
-    if (_ <= 0 || l <= c || b <= f) return;
-    let u = Math.min(c + _, l) | 0;
-    let p = Math.max(u, l - _) | 0;
-    let m = Math.min(f + _, b) | 0;
-    let v = Math.max(m, b - _) | 0;
-    this.blendPixelRect(bitmapData, c, f, l, m, d);
-    this.blendPixelRect(bitmapData, c, v, l, b, d);
-    this.blendPixelRect(bitmapData, c, m, u, v, d);
-    this.blendPixelRect(bitmapData, p, m, l, v, d);
+  static drawRectStroke(bitmapData, x, y, width, height, thickness, color) {
+    let snappedLeft = this.snap(x);
+    let snappedTop = this.snap(y);
+    let snappedRight = this.snap(x + width);
+    let snappedBottom = this.snap(y + height);
+    let strokeThickness = this.snappedThickness(thickness);
+    if (strokeThickness <= 0 || snappedRight <= snappedLeft || snappedBottom <= snappedTop) return;
+    let innerLeft = Math.min(snappedLeft + strokeThickness, snappedRight) | 0;
+    let innerRight = Math.max(innerLeft, snappedRight - strokeThickness) | 0;
+    let innerTop = Math.min(snappedTop + strokeThickness, snappedBottom) | 0;
+    let innerBottom = Math.max(innerTop, snappedBottom - strokeThickness) | 0;
+    this.blendPixelRect(bitmapData, snappedLeft, snappedTop, snappedRight, innerTop, color);
+    this.blendPixelRect(bitmapData, snappedLeft, innerBottom, snappedRight, snappedBottom, color);
+    this.blendPixelRect(bitmapData, snappedLeft, innerTop, innerLeft, innerBottom, color);
+    this.blendPixelRect(bitmapData, innerRight, innerTop, snappedRight, innerBottom, color);
   }
-  static drawRectStrokeSides(bitmapData, t, r, a, s, o, d, c, f, l, b) {
-    let _ = this.snap(t);
-    let u = this.snap(r);
-    let p = this.snap(t + a);
-    let m = this.snap(r + s);
-    let v = this.snappedThickness(o);
-    if (!(v <= 0 || p <= _ || m <= u)) {
-      if (c) {
-        this.fillPixelRect(bitmapData, _, u, p, u + v, d);
+  static drawRectStrokeSides(bitmapData, x, y, width, height, thickness, color, top, right, bottom, left) {
+    let snappedLeft = this.snap(x);
+    let snappedTop = this.snap(y);
+    let snappedRight = this.snap(x + width);
+    let snappedBottom = this.snap(y + height);
+    let strokeThickness = this.snappedThickness(thickness);
+    if (!(strokeThickness <= 0 || snappedRight <= snappedLeft || snappedBottom <= snappedTop)) {
+      if (top) {
+        this.fillPixelRect(bitmapData, snappedLeft, snappedTop, snappedRight, snappedTop + strokeThickness, color);
       }
-      if (f) {
-        this.fillPixelRect(bitmapData, p - v, u, p, m, d);
+      if (right) {
+        this.fillPixelRect(bitmapData, snappedRight - strokeThickness, snappedTop, snappedRight, snappedBottom, color);
       }
-      if (l) {
-        this.fillPixelRect(bitmapData, _, m - v, p, m, d);
+      if (bottom) {
+        this.fillPixelRect(
+          bitmapData,
+          snappedLeft,
+          snappedBottom - strokeThickness,
+          snappedRight,
+          snappedBottom,
+          color,
+        );
       }
-      if (b) {
-        this.fillPixelRect(bitmapData, _, u, _ + v, m, d);
+      if (left) {
+        this.fillPixelRect(bitmapData, snappedLeft, snappedTop, snappedLeft + strokeThickness, snappedBottom, color);
       }
     }
   }
-  static drawRoundRectFill(bitmapData, t, r, a, s, o, d) {
-    let c = this.snap(t);
-    let f = this.snap(r);
-    let l = this.snap(t + a);
-    let b = this.snap(r + s);
-    let _ = this.cornerRadius(o, l - c, b - f);
-    let u = Math.max(0, f) | 0;
-    let p = Math.min(bitmapData.height, b) | 0;
-    if (!(l <= c || b <= f))
-      for (let i = u, v; i < p; i = v) {
-        let w = this.roundRectInset(i, f, b, _);
-        v = i >= f + _ && i < b - _ ? Math.min(p, b - _) | 0 : i + 1;
-        this.fillPixelRect(bitmapData, c + w, i, l - w, v, d);
+  static drawRoundRectFill(bitmapData, x, y, width, height, radius, color) {
+    let snappedLeft = this.snap(x);
+    let snappedTop = this.snap(y);
+    let snappedRight = this.snap(x + width);
+    let snappedBottom = this.snap(y + height);
+    let cornerSize = this.cornerRadius(radius, snappedRight - snappedLeft, snappedBottom - snappedTop);
+    let startY = Math.max(0, snappedTop) | 0;
+    let endY = Math.min(bitmapData.height, snappedBottom) | 0;
+    if (!(snappedRight <= snappedLeft || snappedBottom <= snappedTop))
+      for (let i = startY, nextY; i < endY; i = nextY) {
+        let inset = this.roundRectInset(i, snappedTop, snappedBottom, cornerSize);
+        nextY =
+          i >= snappedTop + cornerSize && i < snappedBottom - cornerSize
+            ? Math.min(endY, snappedBottom - cornerSize) | 0
+            : i + 1;
+        this.fillPixelRect(bitmapData, snappedLeft + inset, i, snappedRight - inset, nextY, color);
       }
   }
-  static drawRoundRectStroke(bitmapData, t, r, a, s, o, d, c) {
-    let f = this.snap(t);
-    let l = this.snap(r);
-    let b = this.snap(t + a);
-    let _ = this.snap(r + s);
-    let u = this.snappedThickness(d);
-    let p = this.cornerRadius(o, b - f, _ - l);
-    let m = f + u;
-    let v = l + u;
-    let w = b - u;
-    let I = _ - u;
-    let C = this.cornerRadius(Math.max(0, o - u), w - m, I - v);
-    if (bitmapData == null || u <= 0 || b <= f || _ <= l) return;
-    if (p === 0) {
-      this.drawRectStroke(bitmapData, t, r, a, s, u, c);
+  static drawRoundRectStroke(bitmapData, x, y, width, height, radius, thickness, color) {
+    let snappedLeft = this.snap(x);
+    let snappedTop = this.snap(y);
+    let snappedRight = this.snap(x + width);
+    let snappedBottom = this.snap(y + height);
+    let strokeThickness = this.snappedThickness(thickness);
+    let outerRadius = this.cornerRadius(radius, snappedRight - snappedLeft, snappedBottom - snappedTop);
+    let innerLeft = snappedLeft + strokeThickness;
+    let innerTop = snappedTop + strokeThickness;
+    let innerRight = snappedRight - strokeThickness;
+    let innerBottom = snappedBottom - strokeThickness;
+    let innerRadius = this.cornerRadius(
+      Math.max(0, radius - strokeThickness),
+      innerRight - innerLeft,
+      innerBottom - innerTop,
+    );
+    if (bitmapData == null || strokeThickness <= 0 || snappedRight <= snappedLeft || snappedBottom <= snappedTop)
+      return;
+    if (outerRadius === 0) {
+      this.drawRectStroke(bitmapData, x, y, width, height, strokeThickness, color);
       return;
     }
-    let W = Math.max(0, l) | 0;
-    let T = Math.min(bitmapData.height, _) | 0;
-    let k = Math.max(l + p, v + C) | 0;
-    let S = Math.min(_ - p, I - C) | 0;
-    for (let i = W, z; i < T; i = z) {
-      let X = this.roundRectInset(i, l, _, p);
-      let Y = f + X;
-      let te = b - X;
-      z = i >= k && i < S ? Math.min(T, S) | 0 : i + 1;
-      if (m < w && i >= v && i < I) {
-        let J = this.roundRectInset(i, v, I, C);
-        this.blendPixelRect(bitmapData, Y, i, Math.min(te, m + J) | 0, z, c);
-        this.blendPixelRect(bitmapData, Math.max(Y, w - J) | 0, i, te, z, c);
-      } else this.blendPixelRect(bitmapData, Y, i, te, z, c);
+    let startY = Math.max(0, snappedTop) | 0;
+    let endY = Math.min(bitmapData.height, snappedBottom) | 0;
+    let straightStart = Math.max(snappedTop + outerRadius, innerTop + innerRadius) | 0;
+    let straightEnd = Math.min(snappedBottom - outerRadius, innerBottom - innerRadius) | 0;
+    for (let i = startY, nextY; i < endY; i = nextY) {
+      let outerInset = this.roundRectInset(i, snappedTop, snappedBottom, outerRadius);
+      let rowLeft = snappedLeft + outerInset;
+      let rowRight = snappedRight - outerInset;
+      nextY = i >= straightStart && i < straightEnd ? Math.min(endY, straightEnd) | 0 : i + 1;
+      if (innerLeft < innerRight && i >= innerTop && i < innerBottom) {
+        let innerInset = this.roundRectInset(i, innerTop, innerBottom, innerRadius);
+        this.blendPixelRect(bitmapData, rowLeft, i, Math.min(rowRight, innerLeft + innerInset) | 0, nextY, color);
+        this.blendPixelRect(bitmapData, Math.max(rowLeft, innerRight - innerInset) | 0, i, rowRight, nextY, color);
+      } else this.blendPixelRect(bitmapData, rowLeft, i, rowRight, nextY, color);
     }
   }
-  static rhombusContainsPixel(e, t, r, a, s, o) {
-    let d = s - r;
-    let c = o - a;
-    return e < r || t < a || e >= s || t >= o || d <= 0 || c <= 0
+  static rhombusContainsPixel(x, y, left, top, right, bottom) {
+    let width = right - left;
+    let height = bottom - top;
+    return x < left || y < top || x >= right || y >= bottom || width <= 0 || height <= 0
       ? false
-      : Math.abs(e - r + 0.5 - d / 2) / (d / 2) + Math.abs(t - a + 0.5 - c / 2) / (c / 2) <= 1;
+      : Math.abs(x - left + 0.5 - width / 2) / (width / 2) + Math.abs(y - top + 0.5 - height / 2) / (height / 2) <= 1;
   }
-  static drawRhombus(e, t, r, a, s, o, d) {
-    let c = this.snap(t);
-    let f = this.snap(r);
-    let l = this.snap(t + a);
-    let b = this.snap(r + s);
-    let _ = this.snappedThickness(o);
-    for (let i = Math.max(0, f); i < Math.min(e.height, b); i++)
-      for (let j = Math.max(0, c); j < Math.min(e.width, l); j++) {
-        let m = this.rhombusContainsPixel(j, i, c, f, l, b);
-        let v = _ > 0 && this.rhombusContainsPixel(j, i, c + _, f + _, l - _, b - _);
-        if (m && (_ === 0 || !v)) {
-          this.blendPixel(e, j, i, d, 1);
+  static drawRhombus(bitmapData, x, y, width, height, thickness, color) {
+    let snappedLeft = this.snap(x);
+    let snappedTop = this.snap(y);
+    let snappedRight = this.snap(x + width);
+    let snappedBottom = this.snap(y + height);
+    let strokeThickness = this.snappedThickness(thickness);
+    for (let i = Math.max(0, snappedTop); i < Math.min(bitmapData.height, snappedBottom); i++)
+      for (let j = Math.max(0, snappedLeft); j < Math.min(bitmapData.width, snappedRight); j++) {
+        let insideOuter = this.rhombusContainsPixel(j, i, snappedLeft, snappedTop, snappedRight, snappedBottom);
+        let insideInner =
+          strokeThickness > 0 &&
+          this.rhombusContainsPixel(
+            j,
+            i,
+            snappedLeft + strokeThickness,
+            snappedTop + strokeThickness,
+            snappedRight - strokeThickness,
+            snappedBottom - strokeThickness,
+          );
+        if (insideOuter && (strokeThickness === 0 || !insideInner)) {
+          this.blendPixel(bitmapData, j, i, color, 1);
         }
       }
   }
-  draw(windowModel, bitmapData, r, a, s) {
-    if (!(windowModel instanceof ShapeController) || r.width <= 0 || r.height <= 0) return;
-    let o = ShapeSkinRenderer.snappedThickness(windowModel.strokeThickness);
-    let d =
+  draw(windowModel, bitmapData, rect, a, s) {
+    if (!(windowModel instanceof ShapeController) || rect.width <= 0 || rect.height <= 0) return;
+    let strokeThickness = ShapeSkinRenderer.snappedThickness(windowModel.strokeThickness);
+    let strokeColor =
       windowModel.strokeHsvShade !== 0
         ? HsvLayerColor.deriveColor(windowModel.color, windowModel.strokeHsvShade)
         : windowModel.strokeColor;
     let graphics = ShapeSkinRenderer.SHAPE.graphics;
-    switch ((bitmapData.fillRect(r, 0), windowModel.shape)) {
+    switch ((bitmapData.fillRect(rect, 0), windowModel.shape)) {
       case ShapeController.SHAPE_ROUND_RECTANGLE:
         ShapeSkinRenderer.drawRoundRectFill(
           bitmapData,
-          r.x,
-          r.y,
-          r.width,
-          r.height,
+          rect.x,
+          rect.y,
+          rect.width,
+          rect.height,
           windowModel.radius,
           windowModel.color,
         );
-        if (o > 0) {
-          ShapeSkinRenderer.drawRoundRectStroke(bitmapData, r.x, r.y, r.width, r.height, windowModel.radius, o, d);
+        if (strokeThickness > 0) {
+          ShapeSkinRenderer.drawRoundRectStroke(
+            bitmapData,
+            rect.x,
+            rect.y,
+            rect.width,
+            rect.height,
+            windowModel.radius,
+            strokeThickness,
+            strokeColor,
+          );
         }
         return;
       case ShapeController.SHAPE_RECTANGLE:
-        ShapeSkinRenderer.drawRectFill(bitmapData, r.x, r.y, r.width, r.height, windowModel.color);
-        if (o > 0) {
-          ShapeSkinRenderer.drawRectStroke(bitmapData, r.x, r.y, r.width, r.height, o, d);
+        ShapeSkinRenderer.drawRectFill(bitmapData, rect.x, rect.y, rect.width, rect.height, windowModel.color);
+        if (strokeThickness > 0) {
+          ShapeSkinRenderer.drawRectStroke(
+            bitmapData,
+            rect.x,
+            rect.y,
+            rect.width,
+            rect.height,
+            strokeThickness,
+            strokeColor,
+          );
         }
         return;
       case ShapeController.SHAPE_RHOMBUS:
-        ShapeSkinRenderer.drawRhombus(bitmapData, r.x, r.y, r.width, r.height, 0, windowModel.color);
-        if (o > 0) {
-          ShapeSkinRenderer.drawRhombus(bitmapData, r.x, r.y, r.width, r.height, o, d);
+        ShapeSkinRenderer.drawRhombus(bitmapData, rect.x, rect.y, rect.width, rect.height, 0, windowModel.color);
+        if (strokeThickness > 0) {
+          ShapeSkinRenderer.drawRhombus(
+            bitmapData,
+            rect.x,
+            rect.y,
+            rect.width,
+            rect.height,
+            strokeThickness,
+            strokeColor,
+          );
         }
         return;
     }
     graphics.clear();
     graphics.beginFill(windowModel.color & 16777215, ShapeSkinRenderer.alphaFromColor(windowModel.color));
-    if (o > 0) {
-      graphics.lineStyle(o, d & 16777215, ShapeSkinRenderer.alphaFromColor(d));
+    if (strokeThickness > 0) {
+      graphics.lineStyle(strokeThickness, strokeColor & 16777215, ShapeSkinRenderer.alphaFromColor(strokeColor));
     }
     if (windowModel.shape === ShapeController.SHAPE_ELLIPSE) {
-      graphics.drawEllipse(r.x + o / 2, r.y + o / 2, Math.max(0, r.width - o), Math.max(0, r.height - o));
+      graphics.drawEllipse(
+        rect.x + strokeThickness / 2,
+        rect.y + strokeThickness / 2,
+        Math.max(0, rect.width - strokeThickness),
+        Math.max(0, rect.height - strokeThickness),
+      );
     } else {
-      graphics.drawRect(r.x, r.y, r.width, r.height);
+      graphics.drawRect(rect.x, rect.y, rect.width, rect.height);
     }
     graphics.endFill();
-    bitmapData.draw(ShapeSkinRenderer.SHAPE, void 0, null, null, r);
+    bitmapData.draw(ShapeSkinRenderer.SHAPE, void 0, null, null, rect);
     graphics.clear();
   }
-  isStateDrawable(e) {
+  isStateDrawable(state) {
     return true;
   }
 };

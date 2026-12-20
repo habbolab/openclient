@@ -1,8 +1,8 @@
-function compareNumericKeys(i, e) {
-  let t = Number(i);
-  let r = Number(e);
-  let a = Number.isFinite(t) && `${t}` === i;
-  let s = Number.isFinite(r) && `${r}` === e;
-  return a && s ? t - r : i.localeCompare(e);
+function compareNumericKeys(keyA, keyB) {
+  let numberA = Number(keyA);
+  let numberB = Number(keyB);
+  let isNumericA = Number.isFinite(numberA) && `${numberA}` === keyA;
+  let isNumericB = Number.isFinite(numberB) && `${numberB}` === keyB;
+  return isNumericA && isNumericB ? numberA - numberB : keyA.localeCompare(keyB);
 }
 __name(compareNumericKeys, "compareNumericKeys");

@@ -34,8 +34,8 @@ var NextLimitedRareCountdownWidget = class NextLimitedRareCountdownWidget {
       this._container.findChildByName("catalogue_button").procedure = this.onOpenCatalogButton;
       this._container.visible = false;
       this._landingView?.communicationManager?.addHabboConnectionMessageEvent(
-        new LimitedOfferAppearingNextMessageEvent((e) => {
-          this.onLimitedOfferAppearingNextMessage(e);
+        new LimitedOfferAppearingNextMessageEvent((event) => {
+          this.onLimitedOfferAppearingNextMessage(event);
         }),
       );
       this.requestLimitedOfferAppearingNextMessage(null);
@@ -56,7 +56,7 @@ var NextLimitedRareCountdownWidget = class NextLimitedRareCountdownWidget {
   set settings(commonWidgetSettings) {
     WidgetContainerLayout.applyCommonWidgetSettings(this._container, commonWidgetSettings);
   }
-  requestLimitedOfferAppearingNextMessage = __name((e) => {
+  requestLimitedOfferAppearingNextMessage = __name((event) => {
     if (!(this._landingView?.getBoolean("next.limited.rare.countdown.widget.disabled") ?? false)) {
       this._landingView?.communicationManager?.connection.send(new GetLimitedOfferAppearingNextComposer());
     }
@@ -89,10 +89,10 @@ var NextLimitedRareCountdownWidget = class NextLimitedRareCountdownWidget {
       widget.running = true;
     }
   }
-  setModeSwitchTimer(e) {
-    if (!(e <= 0)) {
+  setModeSwitchTimer(seconds) {
+    if (!(seconds <= 0)) {
       this._modeSwitchTimer?.stop();
-      this._modeSwitchTimer = new Timer((e + 1) * 1e3, 1);
+      this._modeSwitchTimer = new Timer((seconds + 1) * 1e3, 1);
       this._modeSwitchTimer.addEventListener(TimerEvent.TIMER, this.requestLimitedOfferAppearingNextMessage);
       this._modeSwitchTimer.start();
     }
@@ -106,8 +106,8 @@ var NextLimitedRareCountdownWidget = class NextLimitedRareCountdownWidget {
     this.refreshContent();
     this.setModeSwitchTimer(this._appearsInSeconds);
   }
-  onOpenCatalogButton = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK && this._pageId >= 0) {
+  onOpenCatalogButton = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK && this._pageId >= 0) {
       this._landingView?.catalog?.openCatalogPageById(this._pageId, this._offerId, CatalogType.NORMAL);
       this._landingView?.tracking?.trackGoogle("landingView", "click_goToNextLimitedCatalogPage");
     }

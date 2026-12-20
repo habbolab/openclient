@@ -8,31 +8,31 @@ var AbstractLevelUpConfig = class {
   get maxXp() {
     return this.abstractMethod("maxXp");
   }
-  xpForLevel(e) {
+  xpForLevel(level) {
     return this.abstractMethod("xpForLevel");
   }
-  currentLevel(e) {
+  currentLevel(xp) {
     return this.abstractMethod("currentLevel");
   }
-  totalXpRequired(e) {
+  totalXpRequired(xp) {
     return this.abstractMethod("totalXpRequired");
   }
-  progress(e) {
+  progress(xp) {
     return this.abstractMethod("progress");
   }
-  progressPercentage(e) {
+  progressPercentage(xp) {
     return this.abstractMethod("progressPercentage");
   }
-  xpRemaining(e) {
+  xpRemaining(xp) {
     return this.abstractMethod("xpRemaining");
   }
-  isMaxed(e) {
+  isMaxed(xp) {
     return this.abstractMethod("isMaxed");
   }
-  boundedValue(e) {
-    return e < 0 ? 0 : Math.min(e, this.maxXp);
+  boundedValue(xp) {
+    return xp < 0 ? 0 : Math.min(xp, this.maxXp);
   }
-  abstractMethod(e) {
-    throw new Error(`AbstractLevelUpConfig.${e} must be implemented by a subclass.`);
+  abstractMethod(methodName) {
+    throw new Error(`AbstractLevelUpConfig.${methodName} must be implemented by a subclass.`);
   }
 };

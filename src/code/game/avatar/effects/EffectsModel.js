@@ -25,34 +25,34 @@ var EffectsModel = class extends CategoryBaseModel {
   get effects() {
     return this.controller.manager.inventory == null ? [] : this.controller.manager.inventory.getAvatarEffects();
   }
-  selectPart(e, t) {
-    let r = null;
-    this.setSelectionVisual(e, this._selectedIndex.get(e) ?? -1, false);
+  selectPart(categoryId, gridIndex) {
+    let selectedEffect = null;
+    this.setSelectionVisual(categoryId, this._selectedIndex.get(categoryId) ?? -1, false);
     let avatarEffectType = this.controller.figureData.avatarEffectType;
-    if (t === -1 && avatarEffectType !== -1) {
-      t = this._view.getGridIndex(avatarEffectType);
-      for (let s of this.effects)
-        if (s.type === avatarEffectType) {
-          r = s;
-          r.isSelected = true;
+    if (gridIndex === -1 && avatarEffectType !== -1) {
+      gridIndex = this._view.getGridIndex(avatarEffectType);
+      for (let effect of this.effects)
+        if (effect.type === avatarEffectType) {
+          selectedEffect = effect;
+          selectedEffect.isSelected = true;
           break;
         }
-    } else if ((t === -1 && avatarEffectType === -1) || t === 0) {
-      t = 0;
+    } else if ((gridIndex === -1 && avatarEffectType === -1) || gridIndex === 0) {
+      gridIndex = 0;
       this.controller.setAvatarEffectType(-1);
       this._effectsParamView?.updateView(null);
     } else {
-      r = this.effects[t - 1] ?? null;
-      if (r != null) {
-        r.isSelected = true;
-        this.controller.setAvatarEffectType(r.type);
+      selectedEffect = this.effects[gridIndex - 1] ?? null;
+      if (selectedEffect != null) {
+        selectedEffect.isSelected = true;
+        this.controller.setAvatarEffectType(selectedEffect.type);
       }
     }
-    this._selectedIndex.set(e, t);
-    this.setSelectionVisual(e, t, true);
-    this._effectsParamView?.updateView(r);
+    this._selectedIndex.set(categoryId, gridIndex);
+    this.setSelectionVisual(categoryId, gridIndex, true);
+    this._effectsParamView?.updateView(selectedEffect);
   }
-  setSelectionVisual(e, t, r) {
-    this._view?.updateSelectionVisual(e, t, r);
+  setSelectionVisual(categoryId, gridIndex, isSelected) {
+    this._view?.updateSelectionVisual(categoryId, gridIndex, isSelected);
   }
 };

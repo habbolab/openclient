@@ -1,6 +1,6 @@
 var ExtraInfoPromoItem = class ExtraInfoPromoItem extends UpdateableExtraInfoListItem {
-  constructor(bundlePurchaseExtraInfoWidget, r, extraInfoItemData, catalog) {
-    super(bundlePurchaseExtraInfoWidget, r, extraInfoItemData, ExtraInfoListItem.ALIGN_TOP);
+  constructor(bundlePurchaseExtraInfoWidget, itemId, extraInfoItemData, catalog) {
+    super(bundlePurchaseExtraInfoWidget, itemId, extraInfoItemData, ExtraInfoListItem.ALIGN_TOP);
     this._catalog = catalog;
     this.createNextDiscountMap();
     this.resolveNextDiscountLevel();
@@ -82,25 +82,25 @@ var ExtraInfoPromoItem = class ExtraInfoPromoItem extends UpdateableExtraInfoLis
   }
   resolveNextDiscountLevel() {
     this._nextDiscountLevel = 0;
-    let t = Array.from(this._nextDiscountMap.keys()).sort((r, a) => r - a);
-    for (let r of t)
-      if (r > this.data.quantity) {
-        this._nextDiscountLevel = r;
+    let levels = Array.from(this._nextDiscountMap.keys()).sort((left, right) => left - right);
+    for (let level of levels)
+      if (level > this.data.quantity) {
+        this._nextDiscountLevel = level;
         break;
       }
   }
   createNextDiscountMap() {
-    let t = 0;
+    let bestDiscount = 0;
     for (let i = 1; i <= 100; i++) {
-      let a = this._catalog.utils.calculateBundlePrice(true, 1, i);
-      let s = i - a;
-      if (s > t && this._catalog.utils.bundleDiscountFlatPriceSteps.indexOf(i) === -1) {
-        this._nextDiscountMap.set(i, s);
-        t = s;
+      let bundlePrice = this._catalog.utils.calculateBundlePrice(true, 1, i);
+      let discount = i - bundlePrice;
+      if (discount > bestDiscount && this._catalog.utils.bundleDiscountFlatPriceSteps.indexOf(i) === -1) {
+        this._nextDiscountMap.set(i, discount);
+        bestDiscount = discount;
       }
     }
   }
-  onEffectTimer = __name((t) => {
+  onEffectTimer = __name((event) => {
     if (this._effectBlend <= 0 || this._window == null) return;
     this._effectBlend = Math.max(0, this._effectBlend - 0.1);
     let childByName = this._window.findChildByName("promo_text_effect");
@@ -108,9 +108,9 @@ var ExtraInfoPromoItem = class ExtraInfoPromoItem extends UpdateableExtraInfoLis
       childByName.blend = this._effectBlend;
     }
   }, "onEffectTimer");
-  windowProcedure = __name((t, r) => {
-    if (!(r.name !== "click_region" || this._widget == null))
-      switch (t.type) {
+  windowProcedure = __name((event, target) => {
+    if (!(target.name !== "click_region" || this._widget == null))
+      switch (event.type) {
         case WindowMouseEvent.CLICK:
           this._widget.events?.dispatchEvent?.(
             new CatalogWidgetBundleDisplayExtraInfoEvent(

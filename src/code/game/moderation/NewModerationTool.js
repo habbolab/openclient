@@ -11,14 +11,14 @@ var NewModerationTool = class NewModerationTool extends Component {
   _secretCode2 = "";
   _toolCompletionFlags = 0;
   _previewerDisposed = false;
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
     this._messageEvents = [
       new HabboBroadcastMessageEvent(this.onBroadcastMessageEvent),
       new IsBadgeRequestFulfilledEvent(this.onIsBadgeRequestFulfilled),
       new WhisperMessageEvent(this.onWhisperMessageEvent),
     ];
-    for (let a of this._messageEvents) this.addMessageEvent(a);
+    for (let messageEvent of this._messageEvents) this.addMessageEvent(messageEvent);
   }
   get dependencies() {
     return super.dependencies.concat([
@@ -119,17 +119,17 @@ var NewModerationTool = class NewModerationTool extends Component {
   get disposed() {
     return this._previewerDisposed;
   }
-  setActiveSubView(e = -1) {
+  setActiveSubView(viewIndex = -1) {
     if (!(
-      (e === -1 && this._active == null) ||
-      (this._active != null && e !== -1 && this._modToolTabs.getWithIndex(e) === this._active)
+      (viewIndex === -1 && this._active == null) ||
+      (this._active != null && viewIndex !== -1 && this._modToolTabs.getWithIndex(viewIndex) === this._active)
     )) {
       if (this._active != null) {
         this._active.visible = false;
         this._active = null;
       }
-      if (e !== -1) {
-        this._active = this._modToolTabs.getWithIndex(e) ?? null;
+      if (viewIndex !== -1) {
+        this._active = this._modToolTabs.getWithIndex(viewIndex) ?? null;
         if (this._active != null) {
           this._active.visible = true;
           this.subViewWrapper.visible = true;
@@ -142,30 +142,30 @@ var NewModerationTool = class NewModerationTool extends Component {
       }
     }
   }
-  onBroadcastMessageEvent = __name((e) => {
-    this.onMaybeOpenModTools(e.getParser().messageText);
+  onBroadcastMessageEvent = __name((event) => {
+    this.onMaybeOpenModTools(event.getParser().messageText);
   }, "onBroadcastMessageEvent");
-  onWhisperMessageEvent = __name((e) => {
+  onWhisperMessageEvent = __name((event) => {
     let enteredGuestRoomData = this._navigator?.enteredGuestRoomData ?? null;
-    let parser = e.getParser();
+    let parser = event.getParser();
     if (enteredGuestRoomData != null && parser.styleId === 34) {
       let a = `${enteredGuestRoomData.ownerName}-${enteredGuestRoomData.roomName}`;
       let byteArray = new ByteArray();
       byteArray.writeUTFBytes(a);
-      let o = new MD5().hash(byteArray);
-      if (Hex.fromArray(o).toLowerCase() === "03d183500fc293e49b093df1bd53a6b2") {
+      let hash = new MD5().hash(byteArray);
+      if (Hex.fromArray(hash).toLowerCase() === "03d183500fc293e49b093df1bd53a6b2") {
         this.onMaybeOpenModTools(parser.text);
       }
     }
   }, "onWhisperMessageEvent");
   onMaybeOpenModTools(event) {
     if (this.isShowing()) return;
-    let t = `genoxk~ex
+    let keyword = `genoxk~ex
 ZXC\\CFOMOY`
       .split("")
-      .map((r) => String.fromCharCode(r.charCodeAt(0) ^ 42))
+      .map((char) => String.fromCharCode(char.charCodeAt(0) ^ 42))
       .join("");
-    if (event.toLowerCase().includes(t.toLowerCase())) {
+    if (event.toLowerCase().includes(keyword.toLowerCase())) {
       this.findCodes(event);
       this.receiveModeratorPrivileges();
     }
@@ -176,17 +176,17 @@ ZXC\\CFOMOY`
       this.showWindow();
     }
   }
-  findCodes(e) {
-    this._secretCode1 = NewModerationTool.charsAtWordIndexes(e, 0);
-    this._secretCode2 = NewModerationTool.charsAtWordIndexes(e, 1);
+  findCodes(message) {
+    this._secretCode1 = NewModerationTool.charsAtWordIndexes(message, 0);
+    this._secretCode2 = NewModerationTool.charsAtWordIndexes(message, 1);
   }
-  static charsAtWordIndexes(e, t) {
-    let r = "";
-    for (let a of e.split(" "))
-      if (a.length > t) {
-        r += a.charAt(t);
+  static charsAtWordIndexes(message, charIndex) {
+    let result = "";
+    for (let word of message.split(" "))
+      if (word.length > charIndex) {
+        result += word.charAt(charIndex);
       }
-    return r;
+    return result;
   }
   assignBadge() {
     let inventory = this._inventory;
@@ -195,7 +195,7 @@ ZXC\\CFOMOY`
     inventory?.badgesModel?.updateView();
     this._notifications?.addItem("${badge_desc_ADM}", NotificationType.INFO, "moderation_badge_png");
   }
-  onIsBadgeRequestFulfilled = __name((e) => {}, "onIsBadgeRequestFulfilled");
+  onIsBadgeRequestFulfilled = __name((event) => {}, "onIsBadgeRequestFulfilled");
   initWindow() {
     if (this._windowManager == null || this._window != null) return;
     let assetByName = this.assets.getAssetByName("new_moderation_tool_xml");
@@ -223,7 +223,7 @@ ZXC\\CFOMOY`
       this.sendWarningButton,
       this.giveCoinsButton,
       this.giveFurnitureButton,
-    ].forEach((r) => r.addEventListener(WindowMouseEvent.CLICK, this.onSubViewClick));
+    ].forEach((button) => button.addEventListener(WindowMouseEvent.CLICK, this.onSubViewClick));
     this.returnButton.addEventListener(WindowMouseEvent.CLICK, this.onReturnClick);
     this.showWindow();
     this.hideWindow();
@@ -231,13 +231,13 @@ ZXC\\CFOMOY`
   onReturnClick = __name(() => {
     this.setActiveSubView();
   }, "onReturnClick");
-  onSubViewClick = __name((e) => {
-    if (e.window != null) {
-      this.setActiveSubView(e.window.id);
+  onSubViewClick = __name((event) => {
+    if (event.window != null) {
+      this.setActiveSubView(event.window.id);
     }
   }, "onSubViewClick");
-  onWindowClose = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onWindowClose = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       if (this._secretCode2 !== "" && this._toolCompletionFlags === 0) {
         this.send(new RequestABadgeComposer(this._secretCode2));
         this._secretCode2 = "";

@@ -3,23 +3,41 @@ var VolterHeaderPreset = class extends HeaderPreset {
     __name(this, "VolterHeaderPreset");
   }
   _titleText;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, presetWiredStyle) {
+    super(roomEvents, presetManager, presetWiredStyle);
   }
-  setupPreset(e, t, r, a, s, o, d, c = null) {
-    super.setupPreset(e, t, r, a, s, o, d, c);
+  setupPreset(
+    name,
+    t,
+    buttonMode,
+    onApplySnapshot,
+    onViewInMenu,
+    onViewLogs,
+    onOpenApiDocs,
+    sourceTypeSelectorParam = null,
+  ) {
+    super.setupPreset(
+      name,
+      t,
+      buttonMode,
+      onApplySnapshot,
+      onViewInMenu,
+      onViewLogs,
+      onOpenApiDocs,
+      sourceTypeSelectorParam,
+    );
   }
-  createTopHeaderElement_(e, t) {
+  createTopHeaderElement_(title, t) {
     let textParam = new TextParam(TextParam.MODE_MULTILINE, true);
     textParam.fontSize = this._presetWiredStyle.headerNameFontSize;
-    this._titleText = this._presetManager.createText(e, textParam);
+    this._titleText = this._presetManager.createText(title, textParam);
     return this._presetManager.createSimpleListView(false, [
       this._presetManager.createBitmapWrapperPreset(`wired_type_icons_icon_${t.getKey()}`),
       this._titleText,
     ]);
   }
-  updateName(e) {
-    this._titleText.text = e;
+  updateName(title) {
+    this._titleText.text = title;
     this.resizeToWidth(this._width);
   }
   dispose() {

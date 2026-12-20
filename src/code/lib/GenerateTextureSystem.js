@@ -23,35 +23,38 @@ var initGenerateTextureSystem = __esm(() => {
     constructor(renderer) {
       this._renderer = renderer;
     }
-    generateTexture(e) {
-      if (e instanceof Container) {
-        e = { target: e, frame: void 0, textureSourceOptions: {}, resolution: void 0 };
+    generateTexture(options) {
+      if (options instanceof Container) {
+        options = { target: options, frame: void 0, textureSourceOptions: {}, resolution: void 0 };
       }
-      let resolution = e.resolution || this._renderer.resolution;
-      let antialias = e.antialias || this._renderer.view.antialias;
-      let target = e.target;
-      let s = e.clearColor;
-      if (s) {
-        s = Array.isArray(s) && s.length === 4 ? s : ___a.shared.setValue(s).toArray();
+      let resolution = options.resolution || this._renderer.resolution;
+      let antialias = options.antialias || this._renderer.view.antialias;
+      let target = options.target;
+      let clearColor = options.clearColor;
+      if (clearColor) {
+        clearColor =
+          Array.isArray(clearColor) && clearColor.length === 4
+            ? clearColor
+            : ___a.shared.setValue(clearColor).toArray();
       } else {
-        s = noColor;
+        clearColor = noColor;
       }
-      let o = e.frame?.copyTo(tempRect) || getLocalBounds(target, generateTextureTempBounds).rectangle;
-      let d = e.defaultAnchor && { defaultAnchor: e.defaultAnchor };
-      o.width = Math.max(o.width, 1 / resolution) | 0;
-      o.height = Math.max(o.height, 1 / resolution) | 0;
-      let c = RenderTexture.create({
-        ...e.textureSourceOptions,
-        width: o.width,
-        height: o.height,
+      let frame = options.frame?.copyTo(tempRect) || getLocalBounds(target, generateTextureTempBounds).rectangle;
+      let textureOptions = options.defaultAnchor && { defaultAnchor: options.defaultAnchor };
+      frame.width = Math.max(frame.width, 1 / resolution) | 0;
+      frame.height = Math.max(frame.height, 1 / resolution) | 0;
+      let renderTexture = RenderTexture.create({
+        ...options.textureSourceOptions,
+        width: frame.width,
+        height: frame.height,
         resolution,
         antialias,
-        textureOptions: d,
+        textureOptions,
       });
-      let f = Matrix.shared.translate(-o.x, -o.y);
-      this._renderer.render({ container: target, transform: f, target: c, clearColor: s });
-      c.source.updateMipmaps();
-      return c;
+      let transform = Matrix.shared.translate(-frame.x, -frame.y);
+      this._renderer.render({ container: target, transform, target: renderTexture, clearColor });
+      renderTexture.source.updateMipmaps();
+      return renderTexture;
     }
     destroy() {
       this._renderer = null;

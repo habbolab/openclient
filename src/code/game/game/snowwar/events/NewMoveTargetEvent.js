@@ -1,9 +1,9 @@
 var NewMoveTargetEvent = class extends SnowWarGameEvent {
-  constructor(humanGameObject, r, a) {
+  constructor(humanGameObject, x, y) {
     super();
     this._humanGameObject = humanGameObject;
-    this._x = r;
-    this._y = a;
+    this._x = x;
+    this._y = y;
   }
   static {
     __name(this, "NewMoveTargetEvent");

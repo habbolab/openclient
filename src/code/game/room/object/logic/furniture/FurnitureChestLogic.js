@@ -6,13 +6,15 @@ var FurnitureChestLogic = class FurnitureChestLogic extends FurnitureLogic {
   _isWiredEnabled = false;
   processUpdateMessage(roomObjectUpdateMessage) {
     super.processUpdateMessage(roomObjectUpdateMessage);
-    let t = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
-    let r = t?.data instanceof MapStuffData ? t.data : null;
-    if (r != null && this.object != null) {
-      let a = r.getValue(FurnitureChestLogic.IS_WIRED_ENABLED_KEY) === "1";
-      if (a !== this._isWiredEnabled) {
-        this._isWiredEnabled = a;
-        this.object.getModelController().setNumber(RoomObjectVariableEnum.FURNITURE_CHEST_IS_WIRED_ENABLED, a ? 1 : 0);
+    let dataMessage = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
+    let mapData = dataMessage?.data instanceof MapStuffData ? dataMessage.data : null;
+    if (mapData != null && this.object != null) {
+      let isWiredEnabled = mapData.getValue(FurnitureChestLogic.IS_WIRED_ENABLED_KEY) === "1";
+      if (isWiredEnabled !== this._isWiredEnabled) {
+        this._isWiredEnabled = isWiredEnabled;
+        this.object
+          .getModelController()
+          .setNumber(RoomObjectVariableEnum.FURNITURE_CHEST_IS_WIRED_ENABLED, isWiredEnabled ? 1 : 0);
         this.update(getTimer());
       }
     }

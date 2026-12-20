@@ -1,12 +1,12 @@
-function parseFurnitureNameTranslations(i) {
+function parseFurnitureNameTranslations(text) {
   let map = new Map();
   let map2 = new Map();
-  if (i.startsWith("{")) {
-    let r = JSON.parse(i);
+  if (text.startsWith("{")) {
+    let r = JSON.parse(text);
     addFurniNamesFromJson(r.roomitemtypes, map);
     addFurniNamesFromJson(r.wallitemtypes, map2);
   } else {
-    let r = xmlFactory(i);
+    let r = xmlFactory(text);
     addFurniNamesFromXml(r, "roomitemtypes", map);
     addFurniNamesFromXml(r, "wallitemtypes", map2);
   }

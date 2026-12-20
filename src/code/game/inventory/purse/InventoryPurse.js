@@ -15,23 +15,23 @@ var InventoryPurse = class {
   get clubDays() {
     return this._clubDays;
   }
-  set clubDays(e) {
+  set clubDays(clubDays) {
     this._lastUpdated = getTimer();
-    this._clubDays = Math.max(0, e);
+    this._clubDays = Math.max(0, clubDays);
   }
   get clubPeriods() {
     return this._clubPeriods;
   }
-  set clubPeriods(e) {
+  set clubPeriods(clubPeriods) {
     this._lastUpdated = getTimer();
-    this._clubPeriods = Math.max(0, e);
+    this._clubPeriods = Math.max(0, clubPeriods);
   }
   get clubPastPeriods() {
     return this._clubPastPeriods;
   }
-  set clubPastPeriods(e) {
+  set clubPastPeriods(clubPastPeriods) {
     this._lastUpdated = getTimer();
-    this._clubPastPeriods = Math.max(0, e);
+    this._clubPastPeriods = Math.max(0, clubPastPeriods);
   }
   get clubHasEverBeenMember() {
     return this._clubHasEverBeenMember;
@@ -48,9 +48,9 @@ var InventoryPurse = class {
     this._isVIP = isVIP;
   }
   get minutesUntilExpiration() {
-    let e = Math.floor((getTimer() - this._lastUpdated) / 6e4);
-    let t = this._minutesUntilExpiration - e;
-    return t > 0 ? t : 0;
+    let minutesPassed = Math.floor((getTimer() - this._lastUpdated) / 6e4);
+    let minutesLeft = this._minutesUntilExpiration - minutesPassed;
+    return minutesLeft > 0 ? minutesLeft : 0;
   }
   set minutesUntilExpiration(minutesUntilExpiration) {
     this._lastUpdated = getTimer();

@@ -1,10 +1,10 @@
-function getParticleSyncKey(i) {
-  let e = [];
-  for (let t in i) {
-    let r = i[t];
-    e.push(t, r.code, r.dynamic ? "d" : "s");
+function getParticleSyncKey(properties) {
+  let parts = [];
+  for (let propertyName in properties) {
+    let property = properties[propertyName];
+    parts.push(propertyName, property.code, property.dynamic ? "d" : "s");
   }
-  return e.join("_");
+  return parts.join("_");
 }
 __name(getParticleSyncKey, "getParticleSyncKey");
 initGetAttributeInfoFromFormat();

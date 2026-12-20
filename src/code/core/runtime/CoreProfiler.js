@@ -20,12 +20,12 @@ var CoreProfiler = class CoreProfiler extends Component {
   get numTrackedBitmapDataBytes() {
     return TrackedBitmapData.allocatedByteCount;
   }
-  constructor(e) {
-    super(e, 0, null);
+  constructor(context) {
+    super(context, 0, null);
   }
   dispose() {
     if (!this.disposed) {
-      for (let e of this._profilerAgentsByReceiver.values()) e.dispose();
+      for (let agent of this._profilerAgentsByReceiver.values()) agent.dispose();
       this._profilerAgentsByReceiver.clear();
       super.dispose();
     }
@@ -39,40 +39,40 @@ var CoreProfiler = class CoreProfiler extends Component {
   stop() {
     this.events.dispatchEvent?.(new FlashEvent(CoreProfiler.PROFILER_STOP, false, false));
   }
-  update(e, t) {
-    this.getProfilerAgentForReceiver(e).update(t);
+  update(receiver, elapsed) {
+    this.getProfilerAgentForReceiver(receiver).update(elapsed);
   }
   getProfilerAgentsInArray() {
-    let e = [];
-    for (let [t, r] of this._profilerAgentsByReceiver.entries())
-      if (t.disposed) {
-        r.dispose();
-        this._profilerAgentsByReceiver.delete(t);
+    let agents = [];
+    for (let [receiver, agent] of this._profilerAgentsByReceiver.entries())
+      if (receiver.disposed) {
+        agent.dispose();
+        this._profilerAgentsByReceiver.delete(receiver);
       } else {
-        e.push(r);
+        agents.push(agent);
       }
-    return e;
+    return agents;
   }
-  getProfilerAgentForReceiver(e) {
-    let t = this._profilerAgentsByReceiver.get(e);
-    return t ?? this.addProfilerAgentForReceiver(e);
+  getProfilerAgentForReceiver(receiver) {
+    let agent = this._profilerAgentsByReceiver.get(receiver);
+    return agent ?? this.addProfilerAgentForReceiver(receiver);
   }
-  addProfilerAgentForReceiver(e) {
-    if (this._profilerAgentsByReceiver.has(e)) throw new Error("Profiler for receiver already exists!");
-    let profilerAgent = new ProfilerAgent(e);
-    this._profilerAgentsByReceiver.set(e, profilerAgent);
+  addProfilerAgentForReceiver(receiver) {
+    if (this._profilerAgentsByReceiver.has(receiver)) throw new Error("Profiler for receiver already exists!");
+    let profilerAgent = new ProfilerAgent(receiver);
+    this._profilerAgentsByReceiver.set(receiver, profilerAgent);
     return profilerAgent;
   }
-  addStartEventListener(e) {
-    this.events.addEventListener?.(CoreProfiler.PROFILER_START, e);
+  addStartEventListener(listener) {
+    this.events.addEventListener?.(CoreProfiler.PROFILER_START, listener);
   }
-  addStopEventListener(e) {
-    this.events.addEventListener?.(CoreProfiler.PROFILER_STOP, e);
+  addStopEventListener(listener) {
+    this.events.addEventListener?.(CoreProfiler.PROFILER_STOP, listener);
   }
-  removeStartEventListener(e) {
-    this.events.removeEventListener?.(CoreProfiler.PROFILER_START, e);
+  removeStartEventListener(listener) {
+    this.events.removeEventListener?.(CoreProfiler.PROFILER_START, listener);
   }
-  removeStopEventListener(e) {
-    this.events.removeEventListener?.(CoreProfiler.PROFILER_STOP, e);
+  removeStopEventListener(listener) {
+    this.events.removeEventListener?.(CoreProfiler.PROFILER_STOP, listener);
   }
 };

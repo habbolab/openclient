@@ -4,125 +4,125 @@ var NavigatorUtil = class NavigatorUtil {
   }
   static CUT_TO_WIDTH = new CutToWidth();
   static CUT_TO_HEIGHT = new CutToHeight();
-  static remove(e, t) {
-    let index = e.indexOf(t);
+  static remove(list, item) {
+    let index = list.indexOf(item);
     if (index >= 0) {
-      e.splice(index, 1);
+      list.splice(index, 1);
     }
     return index;
   }
-  static getLocationRelativeTo(e, t, r) {
-    if (e == null) return new FlashRectangle(300, 200, t, r);
-    let a = e.width - t;
-    let s = e.height - r;
-    return new FlashRectangle(e.x + 0.5 * a, e.y + 0.5 * s, t, r);
+  static getLocationRelativeTo(parent, width, height) {
+    if (parent == null) return new FlashRectangle(300, 200, width, height);
+    let widthDiff = parent.width - width;
+    let heightDiff = parent.height - height;
+    return new FlashRectangle(parent.x + 0.5 * widthDiff, parent.y + 0.5 * heightDiff, width, height);
   }
-  static getLowestPoint(e) {
-    let t = 0;
-    for (let i = 0; i < e.numChildren; i++) {
-      let a = e.getChildAt(i);
-      if (a?.visible) {
-        t = Math.max(t, a.y + a.height);
+  static getLowestPoint(container) {
+    let lowest = 0;
+    for (let i = 0; i < container.numChildren; i++) {
+      let child = container.getChildAt(i);
+      if (child?.visible) {
+        lowest = Math.max(lowest, child.y + child.height);
       }
     }
-    return t;
+    return lowest;
   }
-  static hasVisibleChildren(e) {
-    for (let i = 0; i < e.numChildren; i++) if (e.getChildAt(i)?.visible) return true;
+  static hasVisibleChildren(container) {
+    for (let i = 0; i < container.numChildren; i++) if (container.getChildAt(i)?.visible) return true;
     return false;
   }
-  static hideChildren(e) {
-    for (let i = 0; i < e.numChildren; i++) {
-      let r = e.getChildAt(i);
-      if (r != null) {
-        r.visible = false;
+  static hideChildren(container) {
+    for (let i = 0; i < container.numChildren; i++) {
+      let child = container.getChildAt(i);
+      if (child != null) {
+        child.visible = false;
       }
     }
   }
-  static moveChildrenToRow(e, t, r, a, s) {
-    for (let o of t) {
-      let childByName = e.getChildByName(o);
+  static moveChildrenToRow(container, names, x, y, gap) {
+    for (let name of names) {
+      let childByName = container.getChildByName(name);
       if (childByName?.visible) {
-        childByName.x = r;
-        childByName.y = a;
-        r += childByName.width + s;
+        childByName.x = x;
+        childByName.y = y;
+        x += childByName.width + gap;
       }
     }
   }
-  static moveChildrenToColumn(e, t, r, a) {
-    for (let s of t) {
-      let childByName = e.getChildByName(s);
+  static moveChildrenToColumn(container, names, y, gap) {
+    for (let name of names) {
+      let childByName = container.getChildByName(name);
       if (childByName?.visible && childByName.height > 0) {
-        childByName.y = r;
-        r += childByName.height + a;
+        childByName.y = y;
+        y += childByName.height + gap;
       }
     }
   }
-  static layoutChildrenInArea(e, t, r, a = 0, s = 0) {
-    let o = s;
-    let d = 0;
-    for (let i = 0; i < e.numChildren; i++) {
-      let f = e.getChildAt(i);
-      if (!(f == null || !f.visible)) {
-        if (o > 0 && o + f.width > t) {
-          o = 0;
-          d += r;
+  static layoutChildrenInArea(container, maxWidth, rowHeight, gap = 0, startX = 0) {
+    let x = startX;
+    let y = 0;
+    for (let i = 0; i < container.numChildren; i++) {
+      let child = container.getChildAt(i);
+      if (!(child == null || !child.visible)) {
+        if (x > 0 && x + child.width > maxWidth) {
+          x = 0;
+          y += rowHeight;
         }
-        f.x = o;
-        f.y = d;
-        o += f.width + a;
+        child.x = x;
+        child.y = y;
+        x += child.width + gap;
       }
     }
   }
-  static setProc(e, t, r) {
-    let childByName = e.findChildByName(t);
+  static setProc(container, name, procedure) {
+    let childByName = container.findChildByName(name);
     if (childByName != null) {
       childByName.setParamFlag(HabboWindowParam.INPUT_EVENT_PROCESSOR, true);
-      childByName.procedure = r;
+      childByName.procedure = procedure;
     }
   }
-  static setProcDirectly(e, t) {
-    e.setParamFlag(HabboWindowParam.INPUT_EVENT_PROCESSOR, true);
-    e.procedure = t;
+  static setProcDirectly(window, procedure) {
+    window.setParamFlag(HabboWindowParam.INPUT_EVENT_PROCESSOR, true);
+    window.procedure = procedure;
   }
-  static trim(e) {
-    if (e == null || e.length < 1) return e;
-    for (; e.charAt(0) === " ";) e = e.substring(1);
-    for (; e.charAt(e.length - 1) === " ";) e = e.substring(0, e.length - 1);
-    return e;
+  static trim(text) {
+    if (text == null || text.length < 1) return text;
+    for (; text.charAt(0) === " ";) text = text.substring(1);
+    for (; text.charAt(text.length - 1) === " ";) text = text.substring(0, text.length - 1);
+    return text;
   }
-  static cutTextToWidth(e, t, r) {
-    e.text = t;
-    !(e.textWidth <= r) &&
-      (NavigatorUtil.CUT_TO_WIDTH.beforeSearch(t, e, r),
-      NavigatorUtil.binarySearch(NavigatorUtil.CUT_TO_WIDTH, t.length - 1));
+  static cutTextToWidth(textField, text, maxWidth) {
+    textField.text = text;
+    !(textField.textWidth <= maxWidth) &&
+      (NavigatorUtil.CUT_TO_WIDTH.beforeSearch(text, textField, maxWidth),
+      NavigatorUtil.binarySearch(NavigatorUtil.CUT_TO_WIDTH, text.length - 1));
   }
-  static cutTextToHeight(e, t, r) {
-    e.text = t;
-    !(e.textHeight <= r) &&
-      (NavigatorUtil.CUT_TO_HEIGHT.beforeSearch(t, e, r),
-      NavigatorUtil.binarySearch(NavigatorUtil.CUT_TO_HEIGHT, t.length - 1));
+  static cutTextToHeight(textField, text, maxHeight) {
+    textField.text = text;
+    !(textField.textHeight <= maxHeight) &&
+      (NavigatorUtil.CUT_TO_HEIGHT.beforeSearch(text, textField, maxHeight),
+      NavigatorUtil.binarySearch(NavigatorUtil.CUT_TO_HEIGHT, text.length - 1));
   }
-  static binarySearch(e, t) {
-    let r = 0;
-    let a = 0;
+  static binarySearch(search, high) {
+    let low = 0;
+    let best = 0;
     for (;;) {
-      if (r >= t) {
-        e.test(a);
+      if (low >= high) {
+        search.test(best);
         return;
       }
-      let s = r + Math.floor((t - r) / 2);
-      if (e.test(s)) {
-        t = s - 1;
+      let mid = low + Math.floor((high - low) / 2);
+      if (search.test(mid)) {
+        high = mid - 1;
       } else {
-        a = Math.max(a, s);
-        r = s + 1;
+        best = Math.max(best, mid);
+        low = mid + 1;
       }
     }
   }
-  static containsMouse(e) {
+  static containsMouse(window) {
     let flashPoint = new FlashPoint();
-    e.getRelativeMousePosition(flashPoint);
-    return flashPoint.x >= 0 && flashPoint.y >= 0 && flashPoint.x < e.width && flashPoint.y < e.height;
+    window.getRelativeMousePosition(flashPoint);
+    return flashPoint.x >= 0 && flashPoint.y >= 0 && flashPoint.x < window.width && flashPoint.y < window.height;
   }
 };

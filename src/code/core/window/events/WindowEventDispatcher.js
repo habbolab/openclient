@@ -16,49 +16,49 @@ var WindowEventDispatcher = class WindowEventDispatcher {
   get error() {
     return this._error;
   }
-  addEventListener(e, callback, r = 0) {
-    let a = this._eventListenerTable.get(e);
-    let eventListenerStruct = new EventListenerStruct(callback, false, r);
-    if (!a) {
-      a = [eventListenerStruct];
-      this._eventListenerTable.set(e, a);
+  addEventListener(eventType, callback, priority = 0) {
+    let listeners = this._eventListenerTable.get(eventType);
+    let eventListenerStruct = new EventListenerStruct(callback, false, priority);
+    if (!listeners) {
+      listeners = [eventListenerStruct];
+      this._eventListenerTable.set(eventType, listeners);
       return;
     }
-    for (let o of a) {
-      if (o.callback === callback) return;
-      if (r > o.priority) {
-        a.splice(a.indexOf(o), 0, eventListenerStruct);
+    for (let listener of listeners) {
+      if (listener.callback === callback) return;
+      if (priority > listener.priority) {
+        listeners.splice(listeners.indexOf(listener), 0, eventListenerStruct);
         return;
       }
     }
-    a.push(eventListenerStruct);
+    listeners.push(eventListenerStruct);
   }
-  removeEventListener(e, callback) {
+  removeEventListener(eventType, callback) {
     if (this._disposed) return;
-    let r = this._eventListenerTable.get(e);
-    if (!r) return;
-    let a = 0;
-    for (let s of r) {
-      if (s.callback === callback) {
-        r.splice(a, 1);
-        s.callback = null;
-        if (r.length === 0) {
-          this._eventListenerTable.delete(e);
+    let listeners = this._eventListenerTable.get(eventType);
+    if (!listeners) return;
+    let index = 0;
+    for (let listener of listeners) {
+      if (listener.callback === callback) {
+        listeners.splice(index, 1);
+        listener.callback = null;
+        if (listeners.length === 0) {
+          this._eventListenerTable.delete(eventType);
         }
         return;
       }
-      a++;
+      index++;
     }
   }
   dispatchEvent(windowEvent) {
     if (this._disposed) return false;
     this._result = WindowEventDispatcher.EVENT_RESULT_DEFAULT;
-    let t = this._eventListenerTable.get(windowEvent.type);
-    if (t) {
-      let r = [];
-      for (let a of t) r.push(a.callback);
-      for (; r.length > 0;) {
-        let a = r.shift();
+    let listeners = this._eventListenerTable.get(windowEvent.type);
+    if (listeners) {
+      let callbacks = [];
+      for (let a of listeners) callbacks.push(a.callback);
+      for (; callbacks.length > 0;) {
+        let a = callbacks.shift();
         if (a)
           try {
             a(windowEvent);
@@ -74,14 +74,14 @@ var WindowEventDispatcher = class WindowEventDispatcher {
       : WindowEventDispatcher.EVENT_RESULT_DEFAULT;
     return this._result === WindowEventDispatcher.EVENT_RESULT_DEFAULT;
   }
-  hasEventListener(e) {
-    return this._disposed ? false : this._eventListenerTable.has(e);
+  hasEventListener(eventType) {
+    return this._disposed ? false : this._eventListenerTable.has(eventType);
   }
   dispose() {
     if (!this._disposed) {
-      for (let [e, t] of this._eventListenerTable.entries()) {
-        for (let r of t) r.callback = null;
-        this._eventListenerTable.delete(e);
+      for (let [eventType, listeners] of this._eventListenerTable.entries()) {
+        for (let listener of listeners) listener.callback = null;
+        this._eventListenerTable.delete(eventType);
       }
       this._disposed = true;
     }

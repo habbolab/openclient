@@ -19,12 +19,12 @@ var SoldLtdItemsCatalogWidget = class extends CatalogWidget {
         true)
       : false;
   }
-  onPreviewProduct = __name((t) => {
-    if (t.offer?.product == null) return;
+  onPreviewProduct = __name((event) => {
+    if (event.offer?.product == null) return;
     if (this.page?.mode === CatalogPage.MODE_SEARCH) {
-      let nodesByOfferId = this._catalog?.currentCatalogNavigator?.getNodesByOfferId(t.offer.offerId) ?? [];
-      for (let s of nodesByOfferId)
-        if (s.pageName.indexOf(CatalogPageName.CATALOG_PAGE_SOLD_RARES) > -1) {
+      let nodesByOfferId = this._catalog?.currentCatalogNavigator?.getNodesByOfferId(event.offer.offerId) ?? [];
+      for (let node of nodesByOfferId)
+        if (node.pageName.indexOf(CatalogPageName.CATALOG_PAGE_SOLD_RARES) > -1) {
           if (this.window != null) {
             this.window.visible = true;
           }
@@ -39,10 +39,10 @@ var SoldLtdItemsCatalogWidget = class extends CatalogWidget {
       this.events?.dispatchEvent?.(new CatalogWidgetToggleEvent(CatalogWidgetEnum.PURCHASE, false));
       return;
     }
-    let r = t.offer.product.isUniqueLimitedItem && t.offer.product.uniqueLimitedItemsLeft === 0;
+    let soldOut = event.offer.product.isUniqueLimitedItem && event.offer.product.uniqueLimitedItemsLeft === 0;
     if (this.window != null) {
-      this.window.visible = r;
+      this.window.visible = soldOut;
     }
-    this.events?.dispatchEvent?.(new CatalogWidgetToggleEvent(CatalogWidgetEnum.PURCHASE, !r));
+    this.events?.dispatchEvent?.(new CatalogWidgetToggleEvent(CatalogWidgetEnum.PURCHASE, !soldOut));
   }, "onPreviewProduct");
 };

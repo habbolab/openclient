@@ -14,8 +14,8 @@ var DeclineFriendMessageComposer = class {
   }
   getMessageArray() {
     if (this._declinedRequests.length === 0) return [true, 0];
-    let e = [false, this._declinedRequests.length];
-    for (let t of this._declinedRequests) e.push(t);
-    return e;
+    let message = [false, this._declinedRequests.length];
+    for (let requestId of this._declinedRequests) message.push(requestId);
+    return message;
   }
 };

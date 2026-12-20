@@ -1,10 +1,10 @@
-function toXmlElementForEffectAssets(i) {
-  return i instanceof Element
-    ? i
-    : i != null && typeof i == "object" && "toDomElement" in i
-      ? i.toDomElement()
-      : typeof i == "string"
-        ? new DOMParser().parseFromString(i, "text/xml").documentElement
+function toXmlElementForEffectAssets(content) {
+  return content instanceof Element
+    ? content
+    : content != null && typeof content == "object" && "toDomElement" in content
+      ? content.toDomElement()
+      : typeof content == "string"
+        ? new DOMParser().parseFromString(content, "text/xml").documentElement
         : null;
 }
 __name(toXmlElementForEffectAssets, "toXmlElementForAvatarAssets");

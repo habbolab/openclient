@@ -4,28 +4,28 @@ var FurnitureGiftWrappedVisualization = class extends FurnitureVisualization {
   }
   _packetType = 0;
   _ribbonType = 0;
-  update(roomGeometry, t, r, a) {
+  update(roomGeometry, time, r, a) {
     this.updateTypes();
-    super.update(roomGeometry, t, r, a);
+    super.update(roomGeometry, time, r, a);
   }
-  getFrameNumber(e, t) {
-    return t <= 1 ? this._packetType : this._ribbonType;
+  getFrameNumber(scale, layerId) {
+    return layerId <= 1 ? this._packetType : this._ribbonType;
   }
-  getSpriteAssetName(e, t) {
-    let size = this.getSize(e);
-    let a = t !== this._shadowLayerIndex ? String.fromCharCode(97 + t) : "sd";
-    return `${this.type}_${size}_${a}_${this.direction}_${this.getFrameNumber(e, t)}`;
+  getSpriteAssetName(scale, layerId) {
+    let size = this.getSize(scale);
+    let layerName = layerId !== this._shadowLayerIndex ? String.fromCharCode(97 + layerId) : "sd";
+    return `${this.type}_${size}_${layerName}_${this.direction}_${this.getFrameNumber(scale, layerId)}`;
   }
   updateTypes() {
     let string = this.object?.getModel()?.getString(RoomObjectVariableEnum.FURNITURE_EXTRAS) ?? "";
-    let t = Number.parseInt(string, 10);
-    if (Number.isNaN(t)) {
+    let value = Number.parseInt(string, 10);
+    if (Number.isNaN(value)) {
       this._packetType = 0;
       this._ribbonType = 0;
       return;
     }
-    let r = 1e3;
-    this._packetType = Math.floor(t / r);
-    this._ribbonType = t % r;
+    let divisor = 1e3;
+    this._packetType = Math.floor(value / divisor);
+    this._ribbonType = value % divisor;
   }
 };

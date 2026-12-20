@@ -1,9 +1,9 @@
-function addMaskBounds(i, e, t) {
-  let r = maskTempBounds;
-  i.measurable = true;
-  getGlobalBounds(i, t, r);
-  e.addBoundsMask(r);
-  i.measurable = false;
+function addMaskBounds(mask, bounds, skipUpdateTransform) {
+  let tempBounds = maskTempBounds;
+  mask.measurable = true;
+  getGlobalBounds(mask, skipUpdateTransform, tempBounds);
+  bounds.addBoundsMask(tempBounds);
+  mask.measurable = false;
 }
 var maskTempBounds;
 var initAddMaskBounds = __esm(() => {

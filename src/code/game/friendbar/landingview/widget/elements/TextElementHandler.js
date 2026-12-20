@@ -3,20 +3,20 @@ var TextElementHandler = class {
     __name(this, "TextElementHandler");
   }
   _window = null;
-  initialize(landingView, window, r, genericWidget) {
+  initialize(landingView, window, parts, genericWidget) {
     this._window = window;
-    this.localizationKey = r[1] ?? "";
-    if (r.length > 2) {
-      this._window.width = Number.parseInt(r[2]);
+    this.localizationKey = parts[1] ?? "";
+    if (parts.length > 2) {
+      this._window.width = Number.parseInt(parts[2]);
     }
-    if (r.length > 3 && r[3] === "true") {
+    if (parts.length > 3 && parts[3] === "true") {
       this._window.border = true;
     }
   }
   refresh() {}
-  set localizationKey(e) {
+  set localizationKey(localizationKey) {
     if (this._window != null) {
-      this._window.caption = "${" + e + "}";
+      this._window.caption = "${" + localizationKey + "}";
     }
   }
 };

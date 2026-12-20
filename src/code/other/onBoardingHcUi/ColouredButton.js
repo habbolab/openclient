@@ -10,10 +10,10 @@ var ColouredButton = class ColouredButton extends Button {
   inactiveBg;
   rolloverBg;
   _iconBitmap = null;
-  constructor(e, t, r, a, callback, o = 16777215) {
-    switch (e) {
+  constructor(style, caption, rectangle, fitWidthToText, callback, glowColour = 16777215) {
+    switch (style) {
       case ColouredButton.BUTTON_RED:
-        super(t, r, a, callback, o);
+        super(caption, rectangle, fitWidthToText, callback, glowColour);
         this.defaultBg = LoaderUI.createScale9GridShapeFromImage(
           getLoaderUiBitmapData("button_red_png"),
           new FlashRectangle(8, 10, 6, 4),
@@ -32,7 +32,7 @@ var ColouredButton = class ColouredButton extends Button {
         );
         break;
       case ColouredButton.BUTTON_YELLOW:
-        super(t, r, a, callback, o);
+        super(caption, rectangle, fitWidthToText, callback, glowColour);
         this.defaultBg = LoaderUI.createScale9GridShapeFromImage(
           getLoaderUiBitmapData("button_yellow_png"),
           new FlashRectangle(8, 10, 6, 4),
@@ -53,7 +53,7 @@ var ColouredButton = class ColouredButton extends Button {
         break;
       case ColouredButton.BUTTON_GREEN:
       default:
-        super(t, r, a, callback, o);
+        super(caption, rectangle, fitWidthToText, callback, glowColour);
         this.defaultBg = LoaderUI.createScale9GridShapeFromImage(
           getLoaderUiBitmapData("button_green_png"),
           new FlashRectangle(8, 10, 6, 4),

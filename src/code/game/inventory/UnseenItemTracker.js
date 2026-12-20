@@ -17,60 +17,60 @@ var UnseenItemTracker = class {
     this._unseenItems.clear();
     this._itemsMovedToTop.clear();
   }
-  resetCategory(e) {
-    return this.getCount(e) === 0
+  resetCategory(category) {
+    return this.getCount(category) === 0
       ? false
-      : (this._unseenItems.delete(e),
-        this._itemsMovedToTop.delete(e),
-        this.sendResetCategoryMessage(e),
+      : (this._unseenItems.delete(category),
+        this._itemsMovedToTop.delete(category),
+        this.sendResetCategoryMessage(category),
         this.sendUpdateEvent(),
         true);
   }
-  resetItems(e, t) {
-    if (this.getCount(e) === 0) return false;
-    let r = this._unseenItems.get(e);
-    for (let a of t) r?.remove(a);
-    this.removeItemsFromMovedToTop(e, t);
-    this.sendResetItemsMessage(e, t);
+  resetItems(category, itemIds) {
+    if (this.getCount(category) === 0) return false;
+    let unseenIds = this._unseenItems.get(category);
+    for (let itemId of itemIds) unseenIds?.remove(itemId);
+    this.removeItemsFromMovedToTop(category, itemIds);
+    this.sendResetItemsMessage(category, itemIds);
     this.sendUpdateEvent();
     return true;
   }
-  resetCategoryIfEmpty(e) {
-    return this.getCount(e) === 0
-      ? (this._unseenItems.delete(e),
-        this._itemsMovedToTop.delete(e),
-        this.sendResetCategoryMessage(e),
+  resetCategoryIfEmpty(category) {
+    return this.getCount(category) === 0
+      ? (this._unseenItems.delete(category),
+        this._itemsMovedToTop.delete(category),
+        this.sendResetCategoryMessage(category),
         this.sendUpdateEvent(),
         true)
       : false;
   }
-  isUnseen(e, t) {
-    return this._unseenItems.get(e)?.contains(t) ?? false;
+  isUnseen(category, itemId) {
+    return this._unseenItems.get(category)?.contains(itemId) ?? false;
   }
-  removeUnseen(e, t) {
-    return this._unseenItems.get(e)?.remove(t)
-      ? (this.removeItemsFromMovedToTop(e, [t]), this.sendUpdateEvent(), true)
+  removeUnseen(category, itemId) {
+    return this._unseenItems.get(category)?.remove(itemId)
+      ? (this.removeItemsFromMovedToTop(category, [itemId]), this.sendUpdateEvent(), true)
       : false;
   }
-  getIds_(e) {
-    return this._unseenItems.get(e)?.toArray() ?? [];
+  getIds_(category) {
+    return this._unseenItems.get(category)?.toArray() ?? [];
   }
-  getCount(e) {
-    return this._unseenItems.get(e)?.length ?? 0;
+  getCount(category) {
+    return this._unseenItems.get(category)?.length ?? 0;
   }
-  setUnseenItem(e, t) {
-    this.addItems(e, [t]);
+  setUnseenItem(category, itemId) {
+    this.addItems(category, [itemId]);
     this.onUnseenItemsUpdate();
   }
-  setUnseenItemMovedToTop(e, t) {
-    this.addItems(e, t, this._itemsMovedToTop);
+  setUnseenItemMovedToTop(category, itemIds) {
+    this.addItems(category, itemIds, this._itemsMovedToTop);
   }
-  isUnseenItemMovedToTop(e, t) {
-    return this._itemsMovedToTop.get(e)?.contains(t) ?? false;
+  isUnseenItemMovedToTop(category, itemId) {
+    return this._itemsMovedToTop.get(category)?.contains(itemId) ?? false;
   }
   onUnseenItems(unseenItemsEvent) {
     let parser = unseenItemsEvent.getParser();
-    for (let r of parser.getCategories()) this.addItems(r, parser.getItemsByCategory(r));
+    for (let category of parser.getCategories()) this.addItems(category, parser.getItemsByCategory(category));
     this.onUnseenItemsUpdate();
   }
   onUnseenItemsUpdate() {
@@ -85,32 +85,32 @@ var UnseenItemTracker = class {
   }
   sendUpdateEvent() {
     let habboUnseenItemsUpdatedEvent = new HabboUnseenItemsUpdatedEvent();
-    for (let t of UnseenItemCategoryEnum.INVENTORY_CATEGORIES) {
-      let count = this.getCount(t);
-      habboUnseenItemsUpdatedEvent.setCategoryCount(t, count);
-      if (UnseenItemCategoryEnum.INVENTORY_CATEGORIES.indexOf(t) >= 0) {
+    for (let category of UnseenItemCategoryEnum.INVENTORY_CATEGORIES) {
+      let count = this.getCount(category);
+      habboUnseenItemsUpdatedEvent.setCategoryCount(category, count);
+      if (UnseenItemCategoryEnum.INVENTORY_CATEGORIES.indexOf(category) >= 0) {
         habboUnseenItemsUpdatedEvent.inventoryCount += count;
       }
     }
     this._events?.dispatchEvent?.(habboUnseenItemsUpdatedEvent);
   }
-  addItems(e, t, r = this._unseenItems) {
-    if (t == null) return;
-    let a = r.get(e);
-    if (a == null) {
-      a = new CoreSet();
-      r.set(e, a);
+  addItems(category, itemIds, itemSets = this._unseenItems) {
+    if (itemIds == null) return;
+    let itemSet = itemSets.get(category);
+    if (itemSet == null) {
+      itemSet = new CoreSet();
+      itemSets.set(category, itemSet);
     }
-    for (let s of t) a.add(s);
+    for (let itemId of itemIds) itemSet.add(itemId);
   }
-  sendResetCategoryMessage(e) {
-    this._communication?.connection.send(new ResetUnseenItemsComposer(e));
+  sendResetCategoryMessage(category) {
+    this._communication?.connection.send(new ResetUnseenItemsComposer(category));
   }
-  sendResetItemsMessage(e, t) {
-    this._communication?.connection.send(new ResetUnseenItemIdsComposer(e, t));
+  sendResetItemsMessage(category, itemIds) {
+    this._communication?.connection.send(new ResetUnseenItemIdsComposer(category, itemIds));
   }
-  removeItemsFromMovedToTop(e, t) {
-    let r = this._itemsMovedToTop.get(e);
-    if (!(r == null || t == null)) for (let a of t) r.remove(a);
+  removeItemsFromMovedToTop(category, itemIds) {
+    let itemSet = this._itemsMovedToTop.get(category);
+    if (!(itemSet == null || itemIds == null)) for (let itemId of itemIds) itemSet.remove(itemId);
   }
 };

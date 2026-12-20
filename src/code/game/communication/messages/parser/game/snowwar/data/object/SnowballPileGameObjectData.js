@@ -3,8 +3,8 @@ var SnowballPileGameObjectData = class SnowballPileGameObjectData extends SnowWa
     __name(this, "SnowballPileGameObjectData");
   }
   static NUMBER_OF_VARIABLES = 7;
-  constructor(e, t) {
-    super(e, t);
+  constructor(objectType, objectId) {
+    super(objectType, objectId);
   }
   parse(wrapper) {
     this.parseVariables(wrapper, SnowballPileGameObjectData.NUMBER_OF_VARIABLES);

@@ -34,108 +34,121 @@ var initExtensions = __esm(() => {
     i.Batcher = "batcher";
     return i;
   })(ExtensionType || {});
-  normalizeExtension = __name((i) => {
-    if (typeof i == "function" || (typeof i == "object" && i.extension)) {
-      if (!i.extension) throw new Error("Extension class must have an extension object");
-      i = { ...(typeof i.extension != "object" ? { type: i.extension } : i.extension), ref: i };
+  normalizeExtension = __name((extension) => {
+    if (typeof extension == "function" || (typeof extension == "object" && extension.extension)) {
+      if (!extension.extension) throw new Error("Extension class must have an extension object");
+      extension = {
+        ...(typeof extension.extension != "object" ? { type: extension.extension } : extension.extension),
+        ref: extension,
+      };
     }
-    if (typeof i == "object") i = { ...i };
+    if (typeof extension == "object") extension = { ...extension };
     else throw new Error("Invalid extension type");
-    if (typeof i.type == "string") {
-      i.type = [i.type];
+    if (typeof extension.type == "string") {
+      extension.type = [extension.type];
     }
-    return i;
+    return extension;
   }, "normalizeExtension");
-  normalizeExtensionPriority = __name((i, e) => normalizeExtension(i).priority ?? e, "normalizeExtensionPriority");
+  normalizeExtensionPriority = __name(
+    (extension, defaultPriority) => normalizeExtension(extension).priority ?? defaultPriority,
+    "normalizeExtensionPriority",
+  );
   extensions = {
     _addHandlers: {},
     _removeHandlers: {},
     _queue: {},
-    remove(...i) {
-      i.map(normalizeExtension).forEach((e) => {
-        e.type.forEach((t) => this._removeHandlers[t]?.(e));
+    remove(...extensionList) {
+      extensionList.map(normalizeExtension).forEach((extension) => {
+        extension.type.forEach((type) => this._removeHandlers[type]?.(extension));
       });
       return this;
     },
-    add(...i) {
-      i.map(normalizeExtension).forEach((e) => {
-        e.type.forEach((t) => {
+    add(...extensionList) {
+      extensionList.map(normalizeExtension).forEach((extension) => {
+        extension.type.forEach((type) => {
           let addHandlers = this._addHandlers;
           let queue = this._queue;
-          if (addHandlers[t]) {
-            addHandlers[t]?.(e);
+          if (addHandlers[type]) {
+            addHandlers[type]?.(extension);
           } else {
-            queue[t] = queue[t] || [];
-            queue[t]?.push(e);
+            queue[type] = queue[type] || [];
+            queue[type]?.push(extension);
           }
         });
       });
       return this;
     },
-    handle(i, e, t) {
+    handle(type, addHandler, removeHandler) {
       let addHandlers = this._addHandlers;
       let removeHandlers = this._removeHandlers;
-      if (addHandlers[i] || removeHandlers[i]) throw new Error(`Extension type ${i} already has a handler`);
-      addHandlers[i] = e;
-      removeHandlers[i] = t;
+      if (addHandlers[type] || removeHandlers[type]) throw new Error(`Extension type ${type} already has a handler`);
+      addHandlers[type] = addHandler;
+      removeHandlers[type] = removeHandler;
       let queue = this._queue;
-      if (queue[i]) {
-        queue[i]?.forEach((o) => e(o));
-        delete queue[i];
+      if (queue[type]) {
+        queue[type]?.forEach((extension) => addHandler(extension));
+        delete queue[type];
       }
       return this;
     },
-    handleByMap(i, e) {
+    handleByMap(type, map) {
       return this.handle(
-        i,
-        (t) => {
-          if (t.name) {
-            e[t.name] = t.ref;
+        type,
+        (extension) => {
+          if (extension.name) {
+            map[extension.name] = extension.ref;
           }
         },
-        (t) => {
-          if (t.name) {
-            delete e[t.name];
+        (extension) => {
+          if (extension.name) {
+            delete map[extension.name];
           }
         },
       );
     },
-    handleByNamedList(i, e, t = -1) {
+    handleByNamedList(type, list, defaultPriority = -1) {
       return this.handle(
-        i,
-        (r) => {
-          if (!(e.findIndex((s) => s.name === r.name) >= 0)) {
-            e.push({ name: r.name, value: r.ref });
-            e.sort((s, o) => normalizeExtensionPriority(o.value, t) - normalizeExtensionPriority(s.value, t));
+        type,
+        (extension) => {
+          if (!(list.findIndex((item) => item.name === extension.name) >= 0)) {
+            list.push({ name: extension.name, value: extension.ref });
+            list.sort(
+              (itemA, itemB) =>
+                normalizeExtensionPriority(itemB.value, defaultPriority) -
+                normalizeExtensionPriority(itemA.value, defaultPriority),
+            );
           }
         },
-        (r) => {
-          let index = e.findIndex((s) => s.name === r.name);
+        (extension) => {
+          let index = list.findIndex((item) => item.name === extension.name);
           if (index !== -1) {
-            e.splice(index, 1);
+            list.splice(index, 1);
           }
         },
       );
     },
-    handleByList(i, e, t = -1) {
+    handleByList(type, list, defaultPriority = -1) {
       return this.handle(
-        i,
-        (r) => {
-          if (!e.includes(r.ref)) {
-            e.push(r.ref);
-            e.sort((a, s) => normalizeExtensionPriority(s, t) - normalizeExtensionPriority(a, t));
+        type,
+        (extension) => {
+          if (!list.includes(extension.ref)) {
+            list.push(extension.ref);
+            list.sort(
+              (itemA, itemB) =>
+                normalizeExtensionPriority(itemB, defaultPriority) - normalizeExtensionPriority(itemA, defaultPriority),
+            );
           }
         },
-        (r) => {
-          let index = e.indexOf(r.ref);
+        (extension) => {
+          let index = list.indexOf(extension.ref);
           if (index !== -1) {
-            e.splice(index, 1);
+            list.splice(index, 1);
           }
         },
       );
     },
-    mixin(i, ...e) {
-      for (let t of e) Object.defineProperties(i.prototype, Object.getOwnPropertyDescriptors(t));
+    mixin(target, ...mixins) {
+      for (let mixin of mixins) Object.defineProperties(target.prototype, Object.getOwnPropertyDescriptors(mixin));
     },
   };
 });

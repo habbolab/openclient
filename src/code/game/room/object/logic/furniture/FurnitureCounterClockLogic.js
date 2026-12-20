@@ -5,26 +5,26 @@ var FurnitureCounterClockLogic = class extends FurnitureLogic {
   getEventTypes() {
     return this.getAllEventTypes(super.getEventTypes(), [RoomObjectStateChangeEvent.ROOM_OBJECT_STATE_CHANGE]);
   }
-  mouseEvent(e, t) {
-    if (!(e == null || t == null || this.object == null)) {
-      if (e.type === FlashMouseEvent.DOUBLE_CLICK) {
-        let r = null;
-        switch (e.spriteTag) {
+  mouseEvent(roomSpriteMouseEvent, roomGeometry) {
+    if (!(roomSpriteMouseEvent == null || roomGeometry == null || this.object == null)) {
+      if (roomSpriteMouseEvent.type === FlashMouseEvent.DOUBLE_CLICK) {
+        let state = null;
+        switch (roomSpriteMouseEvent.spriteTag) {
           case "start_stop":
-            r = 1;
+            state = 1;
             break;
           case "reset":
-            r = 2;
+            state = 2;
             break;
         }
-        if (r != null) {
+        if (state != null) {
           this.eventDispatcher?.dispatchEvent?.(
-            new RoomObjectStateChangeEvent(RoomObjectStateChangeEvent.ROOM_OBJECT_STATE_CHANGE, this.object, r),
+            new RoomObjectStateChangeEvent(RoomObjectStateChangeEvent.ROOM_OBJECT_STATE_CHANGE, this.object, state),
           );
           return;
         }
       }
-      super.mouseEvent(e, t);
+      super.mouseEvent(roomSpriteMouseEvent, roomGeometry);
     }
   }
   useObject() {

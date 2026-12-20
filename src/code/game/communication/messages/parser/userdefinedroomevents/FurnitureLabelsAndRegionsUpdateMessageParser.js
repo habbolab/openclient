@@ -10,18 +10,18 @@ var FurnitureLabelsAndRegionsUpdateMessageParser = class {
     return true;
   }
   parse(wrapper) {
-    let t = wrapper.readInteger();
-    if (t < 0) return false;
+    let addedCount = wrapper.readInteger();
+    if (addedCount < 0) return false;
     this._addedOrUpdated = [];
     this._removedIds = [];
-    for (let i = 0; i < t; i++) {
-      let s = FurnitureLabelEntryParser.parse(wrapper);
-      if (s == null) return false;
-      this._addedOrUpdated.push(s);
+    for (let i = 0; i < addedCount; i++) {
+      let entry = FurnitureLabelEntryParser.parse(wrapper);
+      if (entry == null) return false;
+      this._addedOrUpdated.push(entry);
     }
-    let r = wrapper.readInteger();
-    if (r < 0) return false;
-    for (let i = 0; i < r; i++) this._removedIds.push(wrapper.readInteger());
+    let removedCount = wrapper.readInteger();
+    if (removedCount < 0) return false;
+    for (let i = 0; i < removedCount; i++) this._removedIds.push(wrapper.readInteger());
     return true;
   }
   get addedOrUpdated() {

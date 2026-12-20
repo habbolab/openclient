@@ -38,9 +38,9 @@ var ClubGiftController = class {
     this.closeConfirmation();
     this._confirmationDialog = new ClubGiftConfirmationDialog(this, unknownIHabboCatalog1);
   }
-  confirmSelection(e) {
-    if (!(e === "" || this._catalog?.connection == null)) {
-      this._catalog.connection.send(new SelectClubGiftComposer(e));
+  confirmSelection(localizationId) {
+    if (!(localizationId === "" || this._catalog?.connection == null)) {
+      this._catalog.connection.send(new SelectClubGiftComposer(localizationId));
       this._giftsAvailable--;
       this._widget?.update();
       this.closeConfirmation();

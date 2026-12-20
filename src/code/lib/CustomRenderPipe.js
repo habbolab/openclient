@@ -15,13 +15,13 @@ var initCustomRenderPipe = __esm(() => {
     validateRenderable() {
       return false;
     }
-    addRenderable(e, t) {
-      this._renderer.renderPipes.batch.break(t);
-      t.add(e);
+    addRenderable(renderable, instructionSet) {
+      this._renderer.renderPipes.batch.break(instructionSet);
+      instructionSet.add(renderable);
     }
-    execute(e) {
-      if (e.isRenderable) {
-        e.render(this._renderer);
+    execute(renderable) {
+      if (renderable.isRenderable) {
+        renderable.render(this._renderer);
       }
     }
     destroy() {

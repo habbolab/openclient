@@ -4,36 +4,36 @@ var StrokeSkinRenderer = class StrokeSkinRenderer extends SkinRenderer {
   }
   static SIDE_MASK_ALL =
     StrokeController.SIDE_TOP | StrokeController.SIDE_RIGHT | StrokeController.SIDE_BOTTOM | StrokeController.SIDE_LEFT;
-  draw(windowModel, bitmapData, r, a, s) {
+  draw(windowModel, bitmapData, rect, a, s) {
     if (
       !(windowModel instanceof StrokeController) ||
-      r.width <= 0 ||
-      r.height <= 0 ||
-      (bitmapData.fillRect(r, 0), windowModel.strokeThickness <= 0)
+      rect.width <= 0 ||
+      rect.height <= 0 ||
+      (bitmapData.fillRect(rect, 0), windowModel.strokeThickness <= 0)
     )
       return;
-    let o = Math.trunc(Math.max(1, Math.round(windowModel.strokeThickness)));
+    let thickness = Math.trunc(Math.max(1, Math.round(windowModel.strokeThickness)));
     let sideMask = windowModel.sideMask;
     if (sideMask === StrokeSkinRenderer.SIDE_MASK_ALL && windowModel.radius > 0) {
       ShapeSkinRenderer.drawRoundRectStroke(
         bitmapData,
-        r.x,
-        r.y,
-        r.width,
-        r.height,
+        rect.x,
+        rect.y,
+        rect.width,
+        rect.height,
         windowModel.radius,
-        o,
+        thickness,
         windowModel.color,
       );
       return;
     }
     ShapeSkinRenderer.drawRectStrokeSides(
       bitmapData,
-      r.x,
-      r.y,
-      r.width,
-      r.height,
-      o,
+      rect.x,
+      rect.y,
+      rect.width,
+      rect.height,
+      thickness,
       windowModel.color,
       (sideMask & StrokeController.SIDE_TOP) !== 0,
       (sideMask & StrokeController.SIDE_RIGHT) !== 0,
@@ -41,7 +41,7 @@ var StrokeSkinRenderer = class StrokeSkinRenderer extends SkinRenderer {
       (sideMask & StrokeController.SIDE_LEFT) !== 0,
     );
   }
-  isStateDrawable(e) {
+  isStateDrawable(state) {
     return true;
   }
 };

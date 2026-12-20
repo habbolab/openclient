@@ -3,26 +3,27 @@ var Base64Decoder = class Base64Decoder {
     __name(this, "Base64Decoder");
   }
   static _decodeChars = Base64Decoder._initDecodeChar();
-  static decode(e) {
-    let t = Base64Decoder.decodeToByteArray(e);
-    return t.readUTFBytes(t.length);
+  static decode(encoded) {
+    let byteArray = Base64Decoder.decodeToByteArray(encoded);
+    return byteArray.readUTFBytes(byteArray.length);
   }
-  static decodeToByteArray(e) {
-    let t = 0;
-    let length = e.length;
+  static decodeToByteArray(encoded) {
+    let index = 0;
+    let length = encoded.length;
     let byteArray = new ByteArray();
-    for (; t < length;) {
-      let s = Base64Decoder._decodeChars[e.charCodeAt(t++) ?? 0] ?? -1;
-      if (s === -1) break;
-      let o = Base64Decoder._decodeChars[e.charCodeAt(t++) ?? 0] ?? -1;
-      if (o === -1) break;
-      byteArray.writeByte((s << 2) | ((o & 48) >> 4));
-      let d = e.charCodeAt(t++) ?? 0;
-      if (d === 61 || ((d = Base64Decoder._decodeChars[d] ?? -1), d === -1)) break;
-      byteArray.writeByte(((o & 15) << 4) | ((d & 60) >> 2));
-      let c = e.charCodeAt(t++) ?? 0;
-      if (c === 61 || ((c = Base64Decoder._decodeChars[c] ?? -1), c === -1)) break;
-      byteArray.writeByte(((d & 3) << 6) | c);
+    for (; index < length;) {
+      let firstValue = Base64Decoder._decodeChars[encoded.charCodeAt(index++) ?? 0] ?? -1;
+      if (firstValue === -1) break;
+      let secondValue = Base64Decoder._decodeChars[encoded.charCodeAt(index++) ?? 0] ?? -1;
+      if (secondValue === -1) break;
+      byteArray.writeByte((firstValue << 2) | ((secondValue & 48) >> 4));
+      let thirdValue = encoded.charCodeAt(index++) ?? 0;
+      if (thirdValue === 61 || ((thirdValue = Base64Decoder._decodeChars[thirdValue] ?? -1), thirdValue === -1)) break;
+      byteArray.writeByte(((secondValue & 15) << 4) | ((thirdValue & 60) >> 2));
+      let fourthValue = encoded.charCodeAt(index++) ?? 0;
+      if (fourthValue === 61 || ((fourthValue = Base64Decoder._decodeChars[fourthValue] ?? -1), fourthValue === -1))
+        break;
+      byteArray.writeByte(((thirdValue & 3) << 6) | fourthValue);
     }
     byteArray.position = 0;
     return byteArray;

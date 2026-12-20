@@ -1,6 +1,6 @@
 var LockEvent = class extends FlashEvent {
-  constructor(t, unknown) {
-    super(t);
+  constructor(type, unknown) {
+    super(type);
     this.unknown = unknown;
   }
   static {

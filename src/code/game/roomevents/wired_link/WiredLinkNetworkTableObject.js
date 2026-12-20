@@ -10,15 +10,15 @@ var WiredLinkNetworkTableObject = class WiredLinkNetworkTableObject {
   get identifier() {
     return this._network.id;
   }
-  static compare(e, t) {
-    return e._network.linkedInCurrentRoom !== t._network.linkedInCurrentRoom
-      ? e._network.linkedInCurrentRoom
+  static compare(first, second) {
+    return first._network.linkedInCurrentRoom !== second._network.linkedInCurrentRoom
+      ? first._network.linkedInCurrentRoom
         ? -1
         : 1
-      : e._network.name.localeCompare(t._network.name) | 0;
+      : first._network.name.localeCompare(second._network.name) | 0;
   }
-  getTableCell(e) {
-    switch (e) {
+  getTableCell(column) {
+    switch (column) {
       case "name":
         return new TableCell(TableCell.TYPE_TEXT, this._network.name);
       case "count":
@@ -46,19 +46,21 @@ var WiredLinkNetworkTableObject = class WiredLinkNetworkTableObject {
     }
     return null;
   }
-  isPropertyUpdated(e, value) {
-    let r = TypeCast.as({ value, classType: WiredLinkNetworkTableObject });
-    switch (e) {
+  isPropertyUpdated(column, value) {
+    let other = TypeCast.as({ value, classType: WiredLinkNetworkTableObject });
+    switch (column) {
       case "name":
-        return this._network.name !== r._network.name;
+        return this._network.name !== other._network.name;
       case "count":
-        return this._network.connectionCount !== r._network.connectionCount;
+        return this._network.connectionCount !== other._network.connectionCount;
       case "status":
-        return this._network.linkedInCurrentRoom !== r._network.linkedInCurrentRoom || this._current !== r._current;
+        return (
+          this._network.linkedInCurrentRoom !== other._network.linkedInCurrentRoom || this._current !== other._current
+        );
     }
     return false;
   }
-  isUpdated(e) {
-    return ["name", "count", "status"].some((t) => this.isPropertyUpdated(t, e));
+  isUpdated(other) {
+    return ["name", "count", "status"].some((column) => this.isPropertyUpdated(column, other));
   }
 };

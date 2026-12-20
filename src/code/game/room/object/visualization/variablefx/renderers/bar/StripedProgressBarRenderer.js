@@ -82,24 +82,27 @@ var StripedProgressBarRenderer = class StripedProgressBarRenderer extends BarVar
   get isContinuous() {
     return this.calculateFilledPixelWidth() > 0;
   }
-  createFrameBitmap(e, t) {
-    return this.createTransparentBitmap(e, t);
+  createFrameBitmap(width, height) {
+    return this.createTransparentBitmap(width, height);
   }
-  renderFrame(e) {
+  renderFrame(time) {
     let bitmapData = this.mutableFrame.bitmapData;
     if (bitmapData != null) {
       bitmapData.lock();
       try {
         let variableFxBitmapComposer = new VariableFxBitmapComposer(bitmapData);
-        let a = this.calculateFilledPixelWidth();
+        let filledPixelWidth = this.calculateFilledPixelWidth();
         variableFxBitmapComposer.drawLayer(this._backgroundPrebake, 0, 0, BlendMode.NORMAL, 255);
-        if (a > 0) {
-          let fillClip = this.createFillClip(a);
+        if (filledPixelWidth > 0) {
+          let fillClip = this.createFillClip(filledPixelWidth);
           variableFxBitmapComposer.drawLayer(this.resolveBarPrebakeOrCache(), 0, 0, BlendMode.NORMAL, 255, fillClip);
-          if (this.shouldDrawBarEnd(a)) {
+          if (this.shouldDrawBarEnd(filledPixelWidth)) {
             variableFxBitmapComposer.drawLayer(
               this.resolveBarEndPrebakeOrCache(),
-              this._iconLayout.contentX + (this._layout.fillX | 0) + a - StripedProgressBarRenderer.BAR_END_WIDTH,
+              this._iconLayout.contentX +
+                (this._layout.fillX | 0) +
+                filledPixelWidth -
+                StripedProgressBarRenderer.BAR_END_WIDTH,
               0,
               BlendMode.NORMAL,
               255,
@@ -108,7 +111,7 @@ var StripedProgressBarRenderer = class StripedProgressBarRenderer extends BarVar
           }
           variableFxBitmapComposer.drawLayer(
             this.resolveStripesOverlayPrebakeOrCache(),
-            this.resolveStripeLayerX(e),
+            this.resolveStripeLayerX(time),
             0,
             BlendMode.MULTIPLY,
             255,
@@ -123,11 +126,11 @@ var StripedProgressBarRenderer = class StripedProgressBarRenderer extends BarVar
       }
     }
   }
-  hasRendererSpecificRenderChange(e) {
-    return this.calculateFilledPixelWidth() > 0 && this.resolveStripePhase(e) !== this._lastRenderedStripePhase;
+  hasRendererSpecificRenderChange(time) {
+    return this.calculateFilledPixelWidth() > 0 && this.resolveStripePhase(time) !== this._lastRenderedStripePhase;
   }
-  didRenderFrame(e) {
-    this._lastRenderedStripePhase = this.resolveStripePhase(e);
+  didRenderFrame(time) {
+    this._lastRenderedStripePhase = this.resolveStripePhase(time);
   }
   dispose() {
     super.dispose();
@@ -138,8 +141,8 @@ var StripedProgressBarRenderer = class StripedProgressBarRenderer extends BarVar
     this._stripesOverlayCache?.dispose();
     this._stripesOverlayCache = null;
   }
-  static resolveStripedProgressBarFrameWidth(e) {
-    switch (e) {
+  static resolveStripedProgressBarFrameWidth(width) {
+    switch (width) {
       case VariableFxWidth.EXTRA_SMALL:
         return 29;
       case VariableFxWidth.SMALL:
@@ -153,69 +156,88 @@ var StripedProgressBarRenderer = class StripedProgressBarRenderer extends BarVar
     }
   }
   createPrebake(variableFxRendererContext) {
-    let t = this.resolveLayout(variableFxRendererContext.config.width);
-    let r = this.resolveAssets();
-    let a = VariableFxConfiguredIcon.resolve(variableFxRendererContext);
-    let s = this.resolveIconOverlayLayout(t, a);
-    let o = VariableFxColorType.resolvePaintColor(
+    let layout = this.resolveLayout(variableFxRendererContext.config.width);
+    let assets = this.resolveAssets();
+    let icon = VariableFxConfiguredIcon.resolve(variableFxRendererContext);
+    let iconLayout = this.resolveIconOverlayLayout(layout, icon);
+    let paintColor = VariableFxColorType.resolvePaintColor(
       variableFxRendererContext.config.color,
       variableFxRendererContext.config.extra,
     );
-    let d = this.resolveOverlays(r);
-    let c = VariableFxColorType.isDynamicPaintColor(variableFxRendererContext.config.color);
-    let transparentBitmap = this.createTransparentBitmap(s.frameWidth, s.frameHeight);
-    let transparentBitmap2 = this.createTransparentBitmap(s.frameWidth, s.frameHeight);
-    let b = s.hasIcon ? this.createTransparentBitmap(s.frameWidth, s.frameHeight) : null;
+    let overlays = this.resolveOverlays(assets);
+    let isDynamic = VariableFxColorType.isDynamicPaintColor(variableFxRendererContext.config.color);
+    let transparentBitmap = this.createTransparentBitmap(iconLayout.frameWidth, iconLayout.frameHeight);
+    let transparentBitmap2 = this.createTransparentBitmap(iconLayout.frameWidth, iconLayout.frameHeight);
+    let foregroundPrebake = iconLayout.hasIcon
+      ? this.createTransparentBitmap(iconLayout.frameWidth, iconLayout.frameHeight)
+      : null;
     let transparentBitmap3 = this.createTransparentBitmap(
-      s.frameWidth + StripedProgressBarRenderer.STRIPE_PERIOD_PX + r.stripe.width,
-      s.frameHeight,
+      iconLayout.frameWidth + StripedProgressBarRenderer.STRIPE_PERIOD_PX + assets.stripe.width,
+      iconLayout.frameHeight,
     );
-    let u = c ? null : this.createTransparentBitmap(s.frameWidth, s.frameHeight);
-    let p = c ? null : this.createTransparentBitmap(StripedProgressBarRenderer.BAR_END_WIDTH, s.frameHeight);
-    let m = c ? null : this.createTransparentBitmap(transparentBitmap3.width, transparentBitmap3.height);
-    this.prebakeBackground(transparentBitmap, r, t, s);
-    this.prebakeBarShape(transparentBitmap2, r, t, s);
-    this.prebakeForeground(b, a, s);
-    this.prebakeStripesOverlayShape(transparentBitmap3, r, t, s);
-    if (u != null && p != null && m != null) {
-      this.drawBarBitmap(u, p, (4278190080 | o.rgb) >>> 0, transparentBitmap2, r, d, t, s);
-      this.drawStripesOverlayBitmap(m, (4278190080 | this.resolveStripeRgb(o.rgb)) >>> 0, transparentBitmap3);
+    let barPrebake = isDynamic ? null : this.createTransparentBitmap(iconLayout.frameWidth, iconLayout.frameHeight);
+    let barEndPrebake = isDynamic
+      ? null
+      : this.createTransparentBitmap(StripedProgressBarRenderer.BAR_END_WIDTH, iconLayout.frameHeight);
+    let stripesOverlayPrebake = isDynamic
+      ? null
+      : this.createTransparentBitmap(transparentBitmap3.width, transparentBitmap3.height);
+    this.prebakeBackground(transparentBitmap, assets, layout, iconLayout);
+    this.prebakeBarShape(transparentBitmap2, assets, layout, iconLayout);
+    this.prebakeForeground(foregroundPrebake, icon, iconLayout);
+    this.prebakeStripesOverlayShape(transparentBitmap3, assets, layout, iconLayout);
+    if (barPrebake != null && barEndPrebake != null && stripesOverlayPrebake != null) {
+      this.drawBarBitmap(
+        barPrebake,
+        barEndPrebake,
+        (4278190080 | paintColor.rgb) >>> 0,
+        transparentBitmap2,
+        assets,
+        overlays,
+        layout,
+        iconLayout,
+      );
+      this.drawStripesOverlayBitmap(
+        stripesOverlayPrebake,
+        (4278190080 | this.resolveStripeRgb(paintColor.rgb)) >>> 0,
+        transparentBitmap3,
+      );
     }
     return new VariableFxGenericRendererPrebake(
       {
-        assets: r,
+        assets,
         backgroundPrebake: transparentBitmap,
-        barEndPrebake: p,
-        barPrebake: u,
+        barEndPrebake,
+        barPrebake,
         barShapePrebake: transparentBitmap2,
-        foregroundPrebake: b,
-        iconLayout: s,
-        layout: t,
-        overlays: d,
-        stripesOverlayPrebake: m,
+        foregroundPrebake,
+        iconLayout,
+        layout,
+        overlays,
+        stripesOverlayPrebake,
         stripesOverlayShapePrebake: transparentBitmap3,
       },
       () => {
         transparentBitmap.dispose();
         transparentBitmap2.dispose();
         transparentBitmap3.dispose();
-        u?.dispose();
-        p?.dispose();
-        b?.dispose();
-        m?.dispose();
+        barPrebake?.dispose();
+        barEndPrebake?.dispose();
+        foregroundPrebake?.dispose();
+        stripesOverlayPrebake?.dispose();
       },
     );
   }
-  prebakeBackground(bitmapData, t, r, variableFxIconOverlayLayout) {
+  prebakeBackground(bitmapData, assets, layout, variableFxIconOverlayLayout) {
     bitmapData.lock();
     try {
       let variableFxBitmapComposer = new VariableFxBitmapComposer(bitmapData);
       variableFxBitmapComposer.clear(0);
       variableFxBitmapComposer.drawThreeSlice(
-        t.background,
-        VariableFxBarSliceUtils.resolveBackgroundSliceLeftWidth(r),
-        VariableFxBarSliceUtils.resolveBackgroundSliceRightWidth(r),
-        r.width,
+        assets.background,
+        VariableFxBarSliceUtils.resolveBackgroundSliceLeftWidth(layout),
+        VariableFxBarSliceUtils.resolveBackgroundSliceRightWidth(layout),
+        layout.width,
         variableFxIconOverlayLayout.contentX,
         variableFxIconOverlayLayout.contentY,
         BlendMode.NORMAL,
@@ -225,18 +247,18 @@ var StripedProgressBarRenderer = class StripedProgressBarRenderer extends BarVar
       bitmapData.unlock();
     }
   }
-  prebakeBarShape(bitmapData, t, r, variableFxIconOverlayLayout) {
+  prebakeBarShape(bitmapData, assets, layout, variableFxIconOverlayLayout) {
     bitmapData.lock();
     try {
       let variableFxBitmapComposer = new VariableFxBitmapComposer(bitmapData);
       variableFxBitmapComposer.clear(0);
       variableFxBitmapComposer.drawThreeSlice(
-        t.bar,
-        r.sliceLeftWidth,
-        r.sliceRightWidth,
-        r.fillWidth,
-        variableFxIconOverlayLayout.contentX + (r.fillX | 0),
-        variableFxIconOverlayLayout.contentY + (r.fillY | 0),
+        assets.bar,
+        layout.sliceLeftWidth,
+        layout.sliceRightWidth,
+        layout.fillWidth,
+        variableFxIconOverlayLayout.contentX + (layout.fillX | 0),
+        variableFxIconOverlayLayout.contentY + (layout.fillY | 0),
         BlendMode.NORMAL,
         255,
       );
@@ -262,20 +284,20 @@ var StripedProgressBarRenderer = class StripedProgressBarRenderer extends BarVar
       }
     }
   }
-  prebakeStripesOverlayShape(bitmapData, t, r, variableFxIconOverlayLayout) {
+  prebakeStripesOverlayShape(bitmapData, assets, layout, variableFxIconOverlayLayout) {
     bitmapData.lock();
     try {
       let variableFxBitmapComposer = new VariableFxBitmapComposer(bitmapData);
       variableFxBitmapComposer.clear(0);
       for (
         let i = 0;
-        i <= (r.fillWidth | 0) + StripedProgressBarRenderer.STRIPE_PERIOD_PX;
+        i <= (layout.fillWidth | 0) + StripedProgressBarRenderer.STRIPE_PERIOD_PX;
         i += StripedProgressBarRenderer.STRIPE_PERIOD_PX
       )
         variableFxBitmapComposer.drawLayer(
-          t.stripe,
-          variableFxIconOverlayLayout.contentX + (r.fillX | 0) + i,
-          variableFxIconOverlayLayout.contentY + (r.fillY | 0),
+          assets.stripe,
+          variableFxIconOverlayLayout.contentX + (layout.fillX | 0) + i,
+          variableFxIconOverlayLayout.contentY + (layout.fillY | 0),
           BlendMode.NORMAL,
           255,
         );
@@ -291,10 +313,10 @@ var StripedProgressBarRenderer = class StripedProgressBarRenderer extends BarVar
   }
   resolveStripesOverlayPrebakeOrCache() {
     if (this._stripesOverlayPrebake != null) return this._stripesOverlayPrebake;
-    let e = (4278190080 | this.resolveStripeRgb(this.displayedFillArgb & 16777215)) >>> 0;
-    if (this._stripesOverlayCachePhase !== (e | 0)) {
-      this._stripesOverlayCachePhase = e | 0;
-      this.drawStripesOverlayBitmap(this._stripesOverlayCache, e, this._stripesOverlayShapePrebake);
+    let stripeArgb = (4278190080 | this.resolveStripeRgb(this.displayedFillArgb & 16777215)) >>> 0;
+    if (this._stripesOverlayCachePhase !== (stripeArgb | 0)) {
+      this._stripesOverlayCachePhase = stripeArgb | 0;
+      this.drawStripesOverlayBitmap(this._stripesOverlayCache, stripeArgb, this._stripesOverlayShapePrebake);
     }
     return this._stripesOverlayCache;
   }
@@ -314,59 +336,59 @@ var StripedProgressBarRenderer = class StripedProgressBarRenderer extends BarVar
       );
     }
   }
-  drawBarBitmap(e, t, r, a, s, o, d, variableFxIconOverlayLayout) {
-    e.lock();
-    t.lock();
+  drawBarBitmap(barBitmap, barEndBitmap, fillArgb, barShape, assets, overlays, layout, variableFxIconOverlayLayout) {
+    barBitmap.lock();
+    barEndBitmap.lock();
     try {
-      let variableFxBitmapComposer = new VariableFxBitmapComposer(e);
+      let variableFxBitmapComposer = new VariableFxBitmapComposer(barBitmap);
       variableFxBitmapComposer.clear(0);
-      variableFxBitmapComposer.drawTintedLayer(a, 0, 0, r, BlendMode.NORMAL, 255);
-      if (s.metallic != null) {
+      variableFxBitmapComposer.drawTintedLayer(barShape, 0, 0, fillArgb, BlendMode.NORMAL, 255);
+      if (assets.metallic != null) {
         this.drawFullFillLayer(
           variableFxBitmapComposer,
-          s.metallic,
+          assets.metallic,
           BlendMode.ADD,
-          d,
+          layout,
           variableFxIconOverlayLayout,
           StripedProgressBarRenderer.LIGHTING_SLICE_LEFT_WIDTH,
           StripedProgressBarRenderer.OVERLAY_SLICE_WIDTH,
         );
       }
-      for (let l of o)
+      for (let overlay of overlays)
         this.drawFullFillLayer(
           variableFxBitmapComposer,
-          l.layer,
-          l.blendMode,
-          d,
+          overlay.layer,
+          overlay.blendMode,
+          layout,
           variableFxIconOverlayLayout,
-          l.sliceLeftWidth,
-          l.sliceRightWidth,
+          overlay.sliceLeftWidth,
+          overlay.sliceRightWidth,
         );
-      this.drawBarEndBitmap(t, e, d, variableFxIconOverlayLayout);
+      this.drawBarEndBitmap(barEndBitmap, barBitmap, layout, variableFxIconOverlayLayout);
     } finally {
-      t.unlock();
-      e.unlock();
+      barEndBitmap.unlock();
+      barBitmap.unlock();
     }
   }
-  drawStripesOverlayBitmap(e, t, r) {
-    e.lock();
+  drawStripesOverlayBitmap(bitmap, stripeArgb, shapePrebake) {
+    bitmap.lock();
     try {
-      let variableFxBitmapComposer = new VariableFxBitmapComposer(e);
+      let variableFxBitmapComposer = new VariableFxBitmapComposer(bitmap);
       variableFxBitmapComposer.clear(0);
-      variableFxBitmapComposer.drawTintedLayer(r, 0, 0, t, BlendMode.NORMAL, 255);
+      variableFxBitmapComposer.drawTintedLayer(shapePrebake, 0, 0, stripeArgb, BlendMode.NORMAL, 255);
     } finally {
-      e.unlock();
+      bitmap.unlock();
     }
   }
-  drawBarEndBitmap(e, t, r, variableFxIconOverlayLayout) {
-    let variableFxBitmapComposer = new VariableFxBitmapComposer(e);
+  drawBarEndBitmap(barEndBitmap, barBitmap, layout, variableFxIconOverlayLayout) {
+    let variableFxBitmapComposer = new VariableFxBitmapComposer(barEndBitmap);
     variableFxBitmapComposer.clear(0);
     variableFxBitmapComposer.drawLayer(
-      t,
+      barBitmap,
       -(
         variableFxIconOverlayLayout.contentX +
-        (r.fillX | 0) +
-        (r.fillWidth | 0) -
+        (layout.fillX | 0) +
+        (layout.fillWidth | 0) -
         StripedProgressBarRenderer.BAR_END_WIDTH
       ),
       0,
@@ -374,39 +396,47 @@ var StripedProgressBarRenderer = class StripedProgressBarRenderer extends BarVar
       255,
     );
   }
-  drawFullFillLayer(variableFxBitmapComposer, bitmapData, r, a, variableFxIconOverlayLayout, o, d) {
+  drawFullFillLayer(
+    variableFxBitmapComposer,
+    bitmapData,
+    blendMode,
+    layout,
+    variableFxIconOverlayLayout,
+    sliceLeftWidth,
+    sliceRightWidth,
+  ) {
     variableFxBitmapComposer.drawRepeatedThreeSlice(
       bitmapData,
-      o,
-      d,
-      a.fillWidth,
-      variableFxIconOverlayLayout.contentX + (a.fillX | 0),
-      variableFxIconOverlayLayout.contentY + (a.fillY | 0),
-      r,
+      sliceLeftWidth,
+      sliceRightWidth,
+      layout.fillWidth,
+      variableFxIconOverlayLayout.contentX + (layout.fillX | 0),
+      variableFxIconOverlayLayout.contentY + (layout.fillY | 0),
+      blendMode,
       255,
     );
   }
-  createFillClip(e, t = this._layout, variableFxIconOverlayLayout = this._iconLayout) {
+  createFillClip(fillWidth, layout = this._layout, variableFxIconOverlayLayout = this._iconLayout) {
     return new VariableFxClipRect(
-      variableFxIconOverlayLayout.contentX + (t.fillX | 0),
-      variableFxIconOverlayLayout.contentY + (t.fillY | 0),
-      e,
-      t.fillHeight,
+      variableFxIconOverlayLayout.contentX + (layout.fillX | 0),
+      variableFxIconOverlayLayout.contentY + (layout.fillY | 0),
+      fillWidth,
+      layout.fillHeight,
     );
   }
-  shouldDrawBarEnd(e) {
-    return e >= StripedProgressBarRenderer.BAR_END_MINIMUM_FILL_WIDTH;
+  shouldDrawBarEnd(filledPixelWidth) {
+    return filledPixelWidth >= StripedProgressBarRenderer.BAR_END_MINIMUM_FILL_WIDTH;
   }
-  resolveStripeLayerX(e) {
-    return this.resolveStripePhase(e) - StripedProgressBarRenderer.STRIPE_PERIOD_PX;
+  resolveStripeLayerX(time) {
+    return this.resolveStripePhase(time) - StripedProgressBarRenderer.STRIPE_PERIOD_PX;
   }
-  resolveStripePhase(e) {
-    return e <= 0
+  resolveStripePhase(time) {
+    return time <= 0
       ? 0
-      : ((e / StripedProgressBarRenderer.STRIPE_STEP_MS) | 0) % StripedProgressBarRenderer.STRIPE_PERIOD_PX;
+      : ((time / StripedProgressBarRenderer.STRIPE_STEP_MS) | 0) % StripedProgressBarRenderer.STRIPE_PERIOD_PX;
   }
-  resolveStripeRgb(e) {
-    return VariableFxColorUtils.scaleRgbValueInHsv(e, StripedProgressBarRenderer.STRIPE_VALUE_SCALE);
+  resolveStripeRgb(rgb) {
+    return VariableFxColorUtils.scaleRgbValueInHsv(rgb, StripedProgressBarRenderer.STRIPE_VALUE_SCALE);
   }
   resolveAssets() {
     let isMetallic = VariableFxColorType.resolvePaintColor(
@@ -425,49 +455,49 @@ var StripedProgressBarRenderer = class StripedProgressBarRenderer extends BarVar
       stripe: this.getLayer(STRIPED_BAR_ASSET_NAMES.stripe),
     };
   }
-  resolveOverlays(e) {
+  resolveOverlays(assets) {
     return [
       {
         blendMode: BlendMode.MULTIPLY,
-        layer: e.darkening,
+        layer: assets.darkening,
         sliceLeftWidth: StripedProgressBarRenderer.OVERLAY_SLICE_WIDTH,
         sliceRightWidth: StripedProgressBarRenderer.OVERLAY_SLICE_WIDTH,
       },
       {
         blendMode: BlendMode.ADD,
-        layer: e.lighting,
+        layer: assets.lighting,
         sliceLeftWidth: StripedProgressBarRenderer.LIGHTING_SLICE_LEFT_WIDTH,
         sliceRightWidth: StripedProgressBarRenderer.OVERLAY_SLICE_WIDTH,
       },
     ];
   }
-  getLayer(e) {
-    let bitmapData = this.context.assetProvider?.getBitmapData(e);
-    if (bitmapData == null) throw new Error("Missing Variable FX striped progress bar layer '" + e + "'.");
+  getLayer(assetName) {
+    let bitmapData = this.context.assetProvider?.getBitmapData(assetName);
+    if (bitmapData == null) throw new Error("Missing Variable FX striped progress bar layer '" + assetName + "'.");
     return bitmapData;
   }
-  resolveLayout(e) {
-    let t = StripedProgressBarRenderer.resolveStripedProgressBarFrameWidth(e);
+  resolveLayout(width) {
+    let frameWidth = StripedProgressBarRenderer.resolveStripedProgressBarFrameWidth(width);
     return {
       fillHeight: StripedProgressBarRenderer.FILL_HEIGHT,
-      fillWidth: Math.max(0, t - StripedProgressBarRenderer.FRAME_SIDE_WIDTH * 2),
+      fillWidth: Math.max(0, frameWidth - StripedProgressBarRenderer.FRAME_SIDE_WIDTH * 2),
       fillX: StripedProgressBarRenderer.FRAME_SIDE_WIDTH,
       fillY: StripedProgressBarRenderer.FILL_Y,
       height: StripedProgressBarRenderer.FRAME_HEIGHT,
       sliceLeftWidth: StripedProgressBarRenderer.FRAME_SIDE_WIDTH,
       sliceRightWidth: StripedProgressBarRenderer.FRAME_SIDE_WIDTH,
-      width: t,
+      width: frameWidth,
     };
   }
-  resolveIconOverlayLayout(e, variableFxConfiguredIcon) {
+  resolveIconOverlayLayout(layout, variableFxConfiguredIcon) {
     return VariableFxConfiguredIcon.resolveBarIconOverlayLayout(
-      e.width,
-      e.height,
+      layout.width,
+      layout.height,
       variableFxConfiguredIcon,
       VariableFxConfiguredIcon.resolveAlignment(this.context),
     );
   }
-  createTransparentBitmap(e, t) {
-    return new BitmapData(e, t, true, 0);
+  createTransparentBitmap(width, height) {
+    return new BitmapData(width, height, true, 0);
   }
 };

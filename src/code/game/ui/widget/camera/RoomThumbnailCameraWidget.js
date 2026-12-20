@@ -96,9 +96,9 @@ var RoomThumbnailCameraWidget = class extends RoomWidgetBase {
   triggetCameraShutterSound() {
     this.handler.containerRef?.soundManager?.playSound(HabboSoundTypesEnum.CAMERA_SHUTTER);
   }
-  linkReceived(t) {
-    let r = t.split("/");
-    if (r.length >= 2 && r[1] === "open") {
+  linkReceived(link) {
+    let parts = link.split("/");
+    if (parts.length >= 2 && parts[1] === "open") {
       this.startTakingPhoto();
     }
   }
@@ -106,9 +106,9 @@ var RoomThumbnailCameraWidget = class extends RoomWidgetBase {
     super.release();
     this.handler.roomDesktop = null;
   }
-  reuse(t) {
-    super.reuse(t);
-    this.handler.roomDesktop = t;
+  reuse(roomDesktop) {
+    super.reuse(roomDesktop);
+    this.handler.roomDesktop = roomDesktop;
   }
   createWindow() {
     this.destroy();
@@ -121,10 +121,10 @@ var RoomThumbnailCameraWidget = class extends RoomWidgetBase {
       this._component?.registerUpdateReceiver(this, 10);
     }
   }
-  onRoomDisposed = __name((t) => {
+  onRoomDisposed = __name((event) => {
     this.destroy();
   }, "onRoomDisposed");
-  onRoomZoomed = __name((t) => {
+  onRoomZoomed = __name((event) => {
     if (
       this.roomEngine != null &&
       (this.roomEngine.getRoomCanvasScale() < 1 || this.roomEngine.getRoomCanvasIsFlipped())
@@ -132,14 +132,14 @@ var RoomThumbnailCameraWidget = class extends RoomWidgetBase {
       this.destroy();
     }
   }, "onRoomZoomed");
-  windowProcedure = __name((t, r) => {
-    if (t.type === WindowMouseEvent.CLICK)
-      switch (r.name) {
+  windowProcedure = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK)
+      switch (target.name) {
         case "button_capture": {
           this.triggetCameraShutterSound();
-          let s = this.handler.collectPhotoData(this.viewPort);
-          if (s != null && s.isSendable()) {
-            this.handler.sendPhotoData(s);
+          let renderRoomMessage = this.handler.collectPhotoData(this.viewPort);
+          if (renderRoomMessage != null && renderRoomMessage.isSendable()) {
+            this.handler.sendPhotoData(renderRoomMessage);
             this._window?.findChildByName("button_capture")?.disable();
             this._window?.findChildByName("button_cancel")?.disable();
             this._component?.removeUpdateReceiver(this);

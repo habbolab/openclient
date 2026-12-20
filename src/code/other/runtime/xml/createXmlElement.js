@@ -1,4 +1,4 @@
-function createXmlElement(i, e = null, t = null) {
-  return new XML(createDomElement(i, e, t));
+function createXmlElement(tagName, attributes = null, document = null) {
+  return new XML(createDomElement(tagName, attributes, document));
 }
 __name(createXmlElement, "createXmlElement");

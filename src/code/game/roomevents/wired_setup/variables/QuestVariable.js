@@ -10,9 +10,9 @@ var QuestVariable = class QuestVariable extends NewDefaultVariableType {
   }
   onEditStart(triggerable) {
     super.onEditStart(triggerable);
-    let t = triggerable.stringParam.split(QuestVariable.STRING_PARAM_SPLITTER);
-    this.initialVariableName = t.length > 0 ? t[0] : "";
-    this._questName.text = t.length > 1 ? t[1] : "";
+    let nameParts = triggerable.stringParam.split(QuestVariable.STRING_PARAM_SPLITTER);
+    this.initialVariableName = nameParts.length > 0 ? nameParts[0] : "";
+    this._questName.text = nameParts.length > 1 ? nameParts[1] : "";
   }
   readStringParamFromForm() {
     return this._variableName.variableName + QuestVariable.STRING_PARAM_SPLITTER + this._questName.text;

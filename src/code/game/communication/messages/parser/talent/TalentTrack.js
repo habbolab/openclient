@@ -21,16 +21,16 @@ var TalentTrack = class TalentTrack {
       this._levels.push(talentTrackLevel);
     }
   }
-  findTaskByAchievementId(e) {
-    let t = null;
-    for (let r of this._levels)
-      if (r.state !== TalentTrack.STATE_LOCKED) {
-        let taskByAchievementId = r.findTaskByAchievementId(e);
+  findTaskByAchievementId(achievementId) {
+    let foundTask = null;
+    for (let level of this._levels)
+      if (level.state !== TalentTrack.STATE_LOCKED) {
+        let taskByAchievementId = level.findTaskByAchievementId(achievementId);
         if (taskByAchievementId) {
-          t = taskByAchievementId;
+          foundTask = taskByAchievementId;
         }
       }
-    return t;
+    return foundTask;
   }
   get name() {
     return this._name;

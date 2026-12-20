@@ -1,19 +1,19 @@
-function convertDisplayFilters(i, e) {
-  if (i.length === 0) return i;
-  let t = [];
-  for (let r of i) {
-    let renderFilter = createRenderFilter(r, e);
+function convertDisplayFilters(filters, e) {
+  if (filters.length === 0) return filters;
+  let convertedFilters = [];
+  for (let filter of filters) {
+    let renderFilter = createRenderFilter(filter, e);
     if (renderFilter != null) {
-      t.push(renderFilter);
+      convertedFilters.push(renderFilter);
       continue;
     }
-    if (isRenderFilter(r)) {
-      t.push(r);
+    if (isRenderFilter(filter)) {
+      convertedFilters.push(filter);
       continue;
     }
-    destroyConvertedFilters(i, t);
-    return i;
+    destroyConvertedFilters(filters, convertedFilters);
+    return filters;
   }
-  return t;
+  return convertedFilters;
 }
 __name(convertDisplayFilters, "convertDisplayFilters");

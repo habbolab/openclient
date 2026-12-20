@@ -32,8 +32,8 @@ var CommunityGoalWidget = class CommunityGoalWidget {
   }
   initialize() {
     this._landingView?.communicationManager?.addHabboConnectionMessageEvent(
-      new CommunityGoalProgressMessageEvent((e) => {
-        this.onCommunityGoalProgress(e);
+      new CommunityGoalProgressMessageEvent((messageEvent) => {
+        this.onCommunityGoalProgress(messageEvent);
       }),
     );
     this._goalContainer = this._landingView?.getXmlWindow(
@@ -79,35 +79,37 @@ var CommunityGoalWidget = class CommunityGoalWidget {
     if (this._communityProgress.communityHighestAchievedLevel >= CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES.length - 1)
       return CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES[CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES.length - 1] ?? 0;
     let communityHighestAchievedLevel = this._communityProgress.communityHighestAchievedLevel;
-    let r = CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES[communityHighestAchievedLevel] ?? 0;
-    let s = (CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES[communityHighestAchievedLevel + 1] ?? r) - r;
-    return r + Math.floor((this._communityProgress.percentCompletionTowardsNextLevel * (s + 0.001)) / 100);
+    let baseFrame = CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES[communityHighestAchievedLevel] ?? 0;
+    let frameSpan = (CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES[communityHighestAchievedLevel + 1] ?? baseFrame) - baseFrame;
+    return (
+      baseFrame + Math.floor((this._communityProgress.percentCompletionTowardsNextLevel * (frameSpan + 0.001)) / 100)
+    );
   }
-  updateMeter(e, t = true) {
+  updateMeter(needleFrame, animated = true) {
     if (this._goalContainer != null) {
       for (let i = 1; i < CommunityGoalWidget.CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES.length; i++) {
-        let a = t && e >= (CommunityGoalWidget.CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES[i] ?? 0);
-        this._goalContainer.findChildByName("meter_level_" + i).visible = a;
-        this._goalContainer.findChildByName("meter_level_" + i + "_icon").visible = a;
-        this._goalContainer.findChildByName("meter_level_" + i + "_icon_locked").visible = !a;
+        let reached = animated && needleFrame >= (CommunityGoalWidget.CHALLENGE_LEVEL_NEEDLE_BASE_FRAMES[i] ?? 0);
+        this._goalContainer.findChildByName("meter_level_" + i).visible = reached;
+        this._goalContainer.findChildByName("meter_level_" + i + "_icon").visible = reached;
+        this._goalContainer.findChildByName("meter_level_" + i + "_icon_locked").visible = !reached;
       }
       if (this._meterNeedle != null) {
-        this._meterNeedle.assetUri = "landing_view_needle_meter_needle" + e;
+        this._meterNeedle.assetUri = "landing_view_needle_meter_needle" + needleFrame;
       }
     }
   }
-  setCampaignLocalization(e, t) {
-    let childByName = this._goalContainer?.findChildByName(e);
+  setCampaignLocalization(elementName, keyPrefix) {
+    let childByName = this._goalContainer?.findChildByName(elementName);
     if (childByName != null && this._communityProgress != null) {
-      childByName.caption = "${" + t + "." + this._communityProgress.goalCode + "}";
+      childByName.caption = "${" + keyPrefix + "." + this._communityProgress.goalCode + "}";
     }
   }
   campaignizeMeterElementAssetUri(windowModel) {
-    let t = windowModel;
-    if (t == null || this._communityProgress == null) return;
-    let index = t.assetUri.indexOf(".png");
+    let element = windowModel;
+    if (element == null || this._communityProgress == null) return;
+    let index = element.assetUri.indexOf(".png");
     if (index >= 0) {
-      t.assetUri = t.assetUri.substring(0, index) + "_" + this._communityProgress.goalCode + ".png";
+      element.assetUri = element.assetUri.substring(0, index) + "_" + this._communityProgress.goalCode + ".png";
     }
   }
   initializeLocalizations() {
@@ -190,8 +192,8 @@ var CommunityGoalWidget = class CommunityGoalWidget {
     this._buildupProgress = 0;
     this._landingView?.registerUpdateReceiver(this, 10);
   }
-  onCommunityCatalogButtonClick = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onCommunityCatalogButtonClick = __name((mouseEvent) => {
+    if (mouseEvent.type === WindowMouseEvent.CLICK) {
       let property = this._landingView?.getProperty("landing.view.community.catalog.target") ?? "";
       if (property.length > 0) {
         this._landingView?.catalog?.openCatalogPage(property);

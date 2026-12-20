@@ -1,66 +1,72 @@
-function buildVisualizationSizeXml(i) {
-  let e = [
-    `size="${Math.trunc(i.size ?? 1)}"`,
-    `layerCount="${Math.trunc(i.layerCount ?? 0)}"`,
-    `angle="${Math.trunc(i.angle ?? 0)}"`,
+function buildVisualizationSizeXml(visualization) {
+  let attributes = [
+    `size="${Math.trunc(visualization.size ?? 1)}"`,
+    `layerCount="${Math.trunc(visualization.layerCount ?? 0)}"`,
+    `angle="${Math.trunc(visualization.angle ?? 0)}"`,
   ];
-  let t = [];
-  if (i.layers != null && Object.keys(i.layers).length > 0) {
-    let s = sortedEntries(i.layers).map(([o, d]) => `         <layer${buildLayerAttributes(o, d)} />`).join(`
+  let sections = [];
+  if (visualization.layers != null && Object.keys(visualization.layers).length > 0) {
+    let s = sortedEntries(visualization.layers).map(
+      ([layerId, layer]) => `         <layer${buildLayerAttributes(layerId, layer)} />`,
+    ).join(`
 `);
-    t.push(`      <layers>
+    sections.push(`      <layers>
 ${s}
       </layers>`);
   }
-  if (i.directions != null && Object.keys(i.directions).length > 0) {
-    let s = sortedEntries(i.directions).map(([o, d]) => {
-      let c = sortedEntries(d.layers ?? {}).map(([f, l]) => `            <layer${buildLayerAttributes(f, l)} />`).join(`
+  if (visualization.directions != null && Object.keys(visualization.directions).length > 0) {
+    let s = sortedEntries(visualization.directions).map(([directionId, direction]) => {
+      let directionLayersXml = sortedEntries(direction.layers ?? {}).map(
+        ([layerId, layer]) => `            <layer${buildLayerAttributes(layerId, layer)} />`,
+      ).join(`
 `);
-      return c !== ""
-        ? `         <direction id="${escapeXmlAttribute(o)}">
-${c}
+      return directionLayersXml !== ""
+        ? `         <direction id="${escapeXmlAttribute(directionId)}">
+${directionLayersXml}
          </direction>`
-        : `         <direction id="${escapeXmlAttribute(o)}" />`;
+        : `         <direction id="${escapeXmlAttribute(directionId)}" />`;
     }).join(`
 `);
-    t.push(`      <directions>
+    sections.push(`      <directions>
 ${s}
       </directions>`);
   }
-  if (i.colors != null && Object.keys(i.colors).length > 0) {
-    let s = sortedEntries(i.colors).map(([o, d]) => {
-      let c = sortedEntries(d.layers ?? {}).map(
-        ([f, l]) => `            <colorLayer${buildColorLayerAttributes(f, l)} />`,
+  if (visualization.colors != null && Object.keys(visualization.colors).length > 0) {
+    let s = sortedEntries(visualization.colors).map(([colorId, color]) => {
+      let colorLayersXml = sortedEntries(color.layers ?? {}).map(
+        ([layerId, layer]) => `            <colorLayer${buildColorLayerAttributes(layerId, layer)} />`,
       ).join(`
 `);
-      return c !== ""
-        ? `         <color id="${escapeXmlAttribute(o)}">
-${c}
+      return colorLayersXml !== ""
+        ? `         <color id="${escapeXmlAttribute(colorId)}">
+${colorLayersXml}
          </color>`
-        : `         <color id="${escapeXmlAttribute(o)}" />`;
+        : `         <color id="${escapeXmlAttribute(colorId)}" />`;
     }).join(`
 `);
-    t.push(`      <colors>
+    sections.push(`      <colors>
 ${s}
       </colors>`);
   }
-  let r = buildPosturesXml(i);
-  if (r !== null) {
-    t.push(r);
+  let posturesXml = buildPosturesXml(visualization);
+  if (posturesXml !== null) {
+    sections.push(posturesXml);
   }
-  let a = buildGesturesXml(i);
-  if (a !== null) {
-    t.push(a);
+  let gesturesXml = buildGesturesXml(visualization);
+  if (gesturesXml !== null) {
+    sections.push(gesturesXml);
   }
-  if (i.animations != null && Object.keys(i.animations).length > 0) {
-    let s = sortedEntries(i.animations).map(([o, d]) => buildVisualizationAnimationXml(o, d)).join(`
+  if (visualization.animations != null && Object.keys(visualization.animations).length > 0) {
+    let s = sortedEntries(visualization.animations).map(([animationId, animation]) =>
+      buildVisualizationAnimationXml(animationId, animation),
+    ).join(`
 `);
-    t.push(`      <animations>
+    sections.push(`      <animations>
 ${s}
       </animations>`);
   }
-  return `      <visualization ${e.join(" ")}>
-${t.join(`
+  return `      <visualization ${attributes.join(" ")}>
+${sections.join(`
 `)}
       </visualization>`;
 }

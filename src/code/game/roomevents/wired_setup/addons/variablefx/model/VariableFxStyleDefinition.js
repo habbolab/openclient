@@ -1,30 +1,30 @@
 var VariableFxStyleDefinition = class {
   constructor(
-    e,
+    id,
     localizationKey,
     runtimeStyle,
-    a,
-    s,
-    o,
+    colorOptions,
+    widthOptions,
+    rendererOptions,
     defaultColor,
     defaultWidth,
     defaultRenderer,
-    l = null,
-    b = null,
+    extra = null,
+    defaultStatusExtra = null,
     supportsIcon = false,
   ) {
-    this.id = e;
+    this.id = id;
     this.localizationKey = localizationKey;
     this.runtimeStyle = runtimeStyle;
     this.defaultColor = defaultColor;
     this.defaultWidth = defaultWidth;
     this.defaultRenderer = defaultRenderer;
     this.supportsIcon = supportsIcon;
-    this.colorOptions = a ?? [];
-    this.widthOptions = s ?? [];
-    this.rendererOptions = o ?? [];
-    this.extra = l ?? new HabboMap();
-    this.defaultStatusExtra = b ?? new HabboMap();
+    this.colorOptions = colorOptions ?? [];
+    this.widthOptions = widthOptions ?? [];
+    this.rendererOptions = rendererOptions ?? [];
+    this.extra = extra ?? new HabboMap();
+    this.defaultStatusExtra = defaultStatusExtra ?? new HabboMap();
   }
   static {
     __name(this, "VariableFxStyleDefinition");

@@ -10,8 +10,8 @@ var FurnitureRoomBrandingLogic = class FurnitureRoomBrandingLogic extends Furnit
   static STUFF_DATA_KEY_OFFSET_Z = "offsetZ";
   _disableFurnitureSelection = true;
   _hasClickUrl = false;
-  initialize(e) {
-    super.initialize(e);
+  initialize(xml) {
+    super.initialize(xml);
     if (this._disableFurnitureSelection) {
       this.object?.getModelController()?.setNumber(RoomObjectVariableEnum.FURNITURE_SELECTION_DISABLE, 1);
     }
@@ -46,29 +46,31 @@ var FurnitureRoomBrandingLogic = class FurnitureRoomBrandingLogic extends Furnit
       super.mouseEvent(roomSpriteMouseEvent, roomGeometry);
     }
   }
-  getAdClickUrl(e) {
-    return e.getString(RoomObjectVariableEnum.FURNITURE_BRANDING_URL);
+  getAdClickUrl(roomObjectModelController) {
+    return roomObjectModelController.getString(RoomObjectVariableEnum.FURNITURE_BRANDING_URL);
   }
   setupImageFromFurnitureData() {
-    let e = false;
+    let changed = false;
     if (this.object != null) {
       let model = this.object.getModel();
-      if (model == null) return e;
+      if (model == null) return changed;
       let mapStuffData = new MapStuffData();
       mapStuffData.initializeFromRoomObjectModel(model);
-      let b = 0;
-      if (this.object.getState(0) !== b) {
-        this.object.setState(b, 0);
-        e = true;
+      let state = 0;
+      if (this.object.getState(0) !== state) {
+        this.object.setState(state, 0);
+        changed = true;
       }
       let modelController = this.object.getModelController();
-      let u = this.forceImageUrlToUseHttps(mapStuffData.getValue(FurnitureRoomBrandingLogic.STUFF_DATA_KEY_IMAGEURL));
-      if (u != null) {
+      let imageUrl = this.forceImageUrlToUseHttps(
+        mapStuffData.getValue(FurnitureRoomBrandingLogic.STUFF_DATA_KEY_IMAGEURL),
+      );
+      if (imageUrl != null) {
         let string = modelController.getString(RoomObjectVariableEnum.FURNITURE_BRANDING_IMAGE_URL);
-        if (string == null || this.forceImageUrlToUseHttps(string) !== u) {
-          modelController.setString(RoomObjectVariableEnum.FURNITURE_BRANDING_IMAGE_URL, u, false);
+        if (string == null || this.forceImageUrlToUseHttps(string) !== imageUrl) {
+          modelController.setString(RoomObjectVariableEnum.FURNITURE_BRANDING_IMAGE_URL, imageUrl, false);
           modelController.setNumber(RoomObjectVariableEnum.FURNITURE_BRANDING_IMAGE_STATUS, 0, false);
-          e = true;
+          changed = true;
         }
       }
       let value = mapStuffData.getValue(FurnitureRoomBrandingLogic.STUFF_DATA_KEY_CLICKURL);
@@ -76,68 +78,77 @@ var FurnitureRoomBrandingLogic = class FurnitureRoomBrandingLogic extends Furnit
         let string = modelController.getString(RoomObjectVariableEnum.FURNITURE_BRANDING_URL);
         if (string == null || string !== value) {
           modelController.setString(RoomObjectVariableEnum.FURNITURE_BRANDING_URL, value);
-          e = true;
+          changed = true;
         }
       }
-      let m = Number.parseInt(mapStuffData.getValue(FurnitureRoomBrandingLogic.STUFF_DATA_KEY_OFFSET_X) ?? "", 10);
-      let v = Number.parseInt(mapStuffData.getValue(FurnitureRoomBrandingLogic.STUFF_DATA_KEY_OFFSET_Y) ?? "", 10);
-      let w = Number.parseInt(mapStuffData.getValue(FurnitureRoomBrandingLogic.STUFF_DATA_KEY_OFFSET_Z) ?? "", 10);
-      if (!Number.isNaN(m)) {
-        e =
+      let parsedOffsetX = Number.parseInt(
+        mapStuffData.getValue(FurnitureRoomBrandingLogic.STUFF_DATA_KEY_OFFSET_X) ?? "",
+        10,
+      );
+      let parsedOffsetY = Number.parseInt(
+        mapStuffData.getValue(FurnitureRoomBrandingLogic.STUFF_DATA_KEY_OFFSET_Y) ?? "",
+        10,
+      );
+      let parsedOffsetZ = Number.parseInt(
+        mapStuffData.getValue(FurnitureRoomBrandingLogic.STUFF_DATA_KEY_OFFSET_Z) ?? "",
+        10,
+      );
+      if (!Number.isNaN(parsedOffsetX)) {
+        changed =
           this.updateOffset(
             RoomObjectVariableEnum.FURNITURE_BRANDING_OFFSET_X,
             modelController.getNumber(RoomObjectVariableEnum.FURNITURE_BRANDING_OFFSET_X),
-            m,
-          ) || e;
+            parsedOffsetX,
+          ) || changed;
       }
-      if (!Number.isNaN(v)) {
-        e =
+      if (!Number.isNaN(parsedOffsetY)) {
+        changed =
           this.updateOffset(
             RoomObjectVariableEnum.FURNITURE_BRANDING_OFFSET_Y,
             modelController.getNumber(RoomObjectVariableEnum.FURNITURE_BRANDING_OFFSET_Y),
-            v,
-          ) || e;
+            parsedOffsetY,
+          ) || changed;
       }
-      if (!Number.isNaN(w)) {
-        e =
+      if (!Number.isNaN(parsedOffsetZ)) {
+        changed =
           this.updateOffset(
             RoomObjectVariableEnum.FURNITURE_BRANDING_OFFSET_Z,
             modelController.getNumber(RoomObjectVariableEnum.FURNITURE_BRANDING_OFFSET_Z),
-            w,
-          ) || e;
+            parsedOffsetZ,
+          ) || changed;
       }
     }
     let modelController = this.object?.getModelController();
-    if (this.object == null || modelController == null) return e;
+    if (this.object == null || modelController == null) return changed;
     let string = modelController.getString(RoomObjectVariableEnum.FURNITURE_BRANDING_IMAGE_URL);
     let adClickUrl = this.getAdClickUrl(modelController);
-    let s = modelController.getNumber(RoomObjectVariableEnum.FURNITURE_BRANDING_OFFSET_X) | 0;
-    let o = modelController.getNumber(RoomObjectVariableEnum.FURNITURE_BRANDING_OFFSET_Y) | 0;
-    let d = modelController.getNumber(RoomObjectVariableEnum.FURNITURE_BRANDING_OFFSET_Z) | 0;
+    let offsetX = modelController.getNumber(RoomObjectVariableEnum.FURNITURE_BRANDING_OFFSET_X) | 0;
+    let offsetY = modelController.getNumber(RoomObjectVariableEnum.FURNITURE_BRANDING_OFFSET_Y) | 0;
+    let offsetZ = modelController.getNumber(RoomObjectVariableEnum.FURNITURE_BRANDING_OFFSET_Z) | 0;
     if (string != null) {
       this.eventDispatcher?.dispatchEvent?.(
         new RoomObjectRoomAdEvent(RoomObjectRoomAdEvent.ROOM_AD_LOAD_IMAGE, this.object, string, adClickUrl ?? ""),
       );
     }
-    let c = `${FurnitureRoomBrandingLogic.STUFF_DATA_KEY_IMAGEURL}=${string ?? ""}	`;
+    let brandingOptions = `${FurnitureRoomBrandingLogic.STUFF_DATA_KEY_IMAGEURL}=${string ?? ""}	`;
     if (this._hasClickUrl) {
-      c += `${FurnitureRoomBrandingLogic.STUFF_DATA_KEY_CLICKURL}=${adClickUrl ?? ""}	`;
+      brandingOptions += `${FurnitureRoomBrandingLogic.STUFF_DATA_KEY_CLICKURL}=${adClickUrl ?? ""}	`;
     }
-    c += `${FurnitureRoomBrandingLogic.STUFF_DATA_KEY_OFFSET_X}=${s}	`;
-    c += `${FurnitureRoomBrandingLogic.STUFF_DATA_KEY_OFFSET_Y}=${o}	`;
-    c += `${FurnitureRoomBrandingLogic.STUFF_DATA_KEY_OFFSET_Z}=${d}	`;
+    brandingOptions += `${FurnitureRoomBrandingLogic.STUFF_DATA_KEY_OFFSET_X}=${offsetX}	`;
+    brandingOptions += `${FurnitureRoomBrandingLogic.STUFF_DATA_KEY_OFFSET_Y}=${offsetY}	`;
+    brandingOptions += `${FurnitureRoomBrandingLogic.STUFF_DATA_KEY_OFFSET_Z}=${offsetZ}	`;
     modelController.setString(
       RoomWidgetInfostandExtraParamEnum.INFOSTAND_EXTRAPARAM,
-      RoomWidgetInfostandExtraParamEnum.INFOSTAND_EXTRAPARAM_BRANDING_OPTIONS + c,
+      RoomWidgetInfostandExtraParamEnum.INFOSTAND_EXTRAPARAM_BRANDING_OPTIONS + brandingOptions,
     );
-    return e;
+    return changed;
   }
-  forceImageUrlToUseHttps(e) {
-    return e != null ? e.replace("http:", "https:") : null;
+  forceImageUrlToUseHttps(imageUrl) {
+    return imageUrl != null ? imageUrl.replace("http:", "https:") : null;
   }
-  updateOffset(e, t, r) {
-    return this.object != null && !Number.isNaN(r) && t !== r
-      ? (this.object.getModelController().setNumber(e, r), true)
+  updateOffset(key, currentOffset, newOffset) {
+    return this.object != null && !Number.isNaN(newOffset) && currentOffset !== newOffset
+      ? (this.object.getModelController().setNumber(key, newOffset), true)
       : false;
   }
 };

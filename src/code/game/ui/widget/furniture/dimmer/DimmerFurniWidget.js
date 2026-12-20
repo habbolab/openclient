@@ -55,19 +55,21 @@ var DimmerFurniWidget = class DimmerFurniWidget extends RoomWidgetBase {
       eventDispatcher.removeEventListener?.(RoomWidgetDimmerStateUpdateEvent.DIMMER_STATE, this.onDimmerState);
     }
   }
-  onPresets = __name((e) => {
-    this._itemId = e.itemId;
-    this._isOn = e.isOn;
-    this._selectedPresetIndex = e.selectedPresetId - 1;
+  onPresets = __name((event) => {
+    this._itemId = event.itemId;
+    this._isOn = event.isOn;
+    this._selectedPresetIndex = event.selectedPresetId - 1;
     this._presets = [];
-    for (let t of e.presets)
-      if (t != null) {
-        this._presets.push(new DimmerFurniWidgetPresetItem(t.id, t.type, t.color, t.light, t.dimmerLighting));
+    for (let preset of event.presets)
+      if (preset != null) {
+        this._presets.push(
+          new DimmerFurniWidgetPresetItem(preset.id, preset.type, preset.color, preset.light, preset.dimmerLighting),
+        );
       }
     this.showInterface();
   }, "onPresets");
-  onHide = __name((e) => {
-    if (this._itemId === e.itemId) {
+  onHide = __name((event) => {
+    if (this._itemId === event.itemId) {
       this.disposeInterface();
     }
   }, "onHide");
@@ -75,18 +77,18 @@ var DimmerFurniWidget = class DimmerFurniWidget extends RoomWidgetBase {
     this._view?.dispose();
     this._view = null;
   }
-  onDimmerState = __name((e) => {
-    if (e.state > 0) {
-      this._dimmerObjectId = e.objectId;
+  onDimmerState = __name((event) => {
+    if (event.state > 0) {
+      this._dimmerObjectId = event.objectId;
     }
-    if (this._dimmerObjectId === e.objectId) {
-      this._effectId = e.effectId;
-      this._color = e.color;
-      this._brightness = e.brightness;
-      this._lighting = e.dimmerLighting;
+    if (this._dimmerObjectId === event.objectId) {
+      this._effectId = event.effectId;
+      this._color = event.color;
+      this._brightness = event.brightness;
+      this._lighting = event.dimmerLighting;
     }
-    if (this._itemId === e.objectId) {
-      this._isOn = e.state > 0;
+    if (this._itemId === event.objectId) {
+      this._isOn = event.state > 0;
     }
     this._view?.update();
     if (this.validateBrightness(this._brightness, this._effectId)) {
@@ -101,37 +103,37 @@ var DimmerFurniWidget = class DimmerFurniWidget extends RoomWidgetBase {
     }
     this._view.showInterface();
   }
-  storeCurrentSetting(e) {
+  storeCurrentSetting(isApply) {
     if (!this._isOn || this.messageListener == null) return;
-    let t = this._selectedPresetIndex + 1;
-    if (this._presets == null || t < 0 || t > this._presets.length) return;
+    let presetId = this._selectedPresetIndex + 1;
+    if (this._presets == null || presetId < 0 || presetId > this._presets.length) return;
     let selectedType = this._view?.selectedType ?? 0;
     let selectedColor = this._view?.selectedColor ?? 0;
     let selectedBrightness = this._view?.selectedBrightness ?? 0;
     let dimmerLighting = this._view?.dimmerLighting ?? false;
-    let d = this._presets[this._selectedPresetIndex] ?? null;
+    let preset = this._presets[this._selectedPresetIndex] ?? null;
     if (!(
-      d != null &&
-      d.type === selectedType &&
-      d.color === selectedColor &&
-      d.light === selectedBrightness &&
-      d.dimmerLighting === dimmerLighting &&
-      !e
+      preset != null &&
+      preset.type === selectedType &&
+      preset.color === selectedColor &&
+      preset.light === selectedBrightness &&
+      preset.dimmerLighting === dimmerLighting &&
+      !isApply
     )) {
-      if (d != null) {
-        d.type = selectedType;
-        d.color = selectedColor;
-        d.light = selectedBrightness;
-        d.dimmerLighting = dimmerLighting;
+      if (preset != null) {
+        preset.type = selectedType;
+        preset.color = selectedColor;
+        preset.light = selectedBrightness;
+        preset.dimmerLighting = dimmerLighting;
       }
       if (this.validateBrightness(selectedBrightness, selectedType)) {
         this.messageListener.processWidgetMessage(
           new RoomWidgetDimmerSavePresetMessage(
-            t,
+            presetId,
             selectedType,
             selectedColor,
             selectedBrightness,
-            e,
+            isApply,
             this._itemId,
             dimmerLighting,
           ),
@@ -165,7 +167,7 @@ var DimmerFurniWidget = class DimmerFurniWidget extends RoomWidgetBase {
       );
     }
   }
-  validateBrightness(e, t) {
+  validateBrightness(brightness, type) {
     return true;
   }
 };

@@ -9,27 +9,28 @@ var FurnitureCuckooClockLogic = class extends FurnitureMultiStateLogic {
   }
   processUpdateMessage(roomObjectUpdateMessage) {
     super.processUpdateMessage(roomObjectUpdateMessage);
-    let t = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
-    if (t != null) {
-      if (this._state !== -1 && t.state !== this._state) {
+    let dataUpdateMessage =
+      roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
+    if (dataUpdateMessage != null) {
+      if (this._state !== -1 && dataUpdateMessage.state !== this._state) {
         this.playSoundAt(this._lastMessageLoc?.z ?? 0);
       }
-      this._state = t.state;
+      this._state = dataUpdateMessage.state;
     } else {
       if (roomObjectUpdateMessage?.loc != null) {
         this._lastMessageLoc = roomObjectUpdateMessage.loc;
       }
     }
   }
-  playSoundAt(e) {
+  playSoundAt(height) {
     if (this.object == null) return;
-    let t = Math.pow(2, e - 1.2);
+    let pitch = Math.pow(2, height - 1.2);
     this.eventDispatcher?.dispatchEvent?.(
       new RoomObjectPlaySoundIdEvent(
         RoomObjectPlaySoundIdEvent.PLAY_SOUND_AT_PITCH,
         this.object,
         "FURNITURE_cuckoo_clock",
-        t,
+        pitch,
       ),
     );
   }

@@ -1,5 +1,5 @@
-function getXmlAttribute(i, e, t = "") {
-  let r = toXmlElement(i);
-  return r == null ? t : (r.getAttribute(e) ?? t);
+function getXmlAttribute(xml, name, fallback = "") {
+  let element = toXmlElement(xml);
+  return element == null ? fallback : (element.getAttribute(name) ?? fallback);
 }
 __name(getXmlAttribute, "getXmlAttribute");

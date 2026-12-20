@@ -75,18 +75,18 @@ var DynamicLayoutManager = class DynamicLayoutManager {
       this._layout = null;
     }
   }
-  getDynamicSlotContainer(e) {
-    return this._slots[e] ?? null;
+  getDynamicSlotContainer(slotIndex) {
+    return this._slots[slotIndex] ?? null;
   }
-  enableSeparator(e, t) {
-    let r = e === 4 ? this._widgetSlot4Root : e === 5 ? this._widgetSlot5Root : null;
-    if (r == null || this._separatorTemplate == null) return;
-    if (r.numListItems < 2) {
-      r.addListItemAt(this._separatorTemplate.clone(), 0);
+  enableSeparator(slotNumber, titleKey) {
+    let slotRoot = slotNumber === 4 ? this._widgetSlot4Root : slotNumber === 5 ? this._widgetSlot5Root : null;
+    if (slotRoot == null || this._separatorTemplate == null) return;
+    if (slotRoot.numListItems < 2) {
+      slotRoot.addListItemAt(this._separatorTemplate.clone(), 0);
     }
-    let listItemByName = r.getListItemAt(0)?.getListItemByName("separator_title");
+    let listItemByName = slotRoot.getListItemAt(0)?.getListItemByName("separator_title");
     if (listItemByName != null) {
-      listItemByName.caption = "${" + t + "}";
+      listItemByName.caption = "${" + titleKey + "}";
       if (this._commonWidgetSettings?.isTextColorSet) {
         listItemByName.textColor = this._commonWidgetSettings.textColor;
       }
@@ -98,13 +98,13 @@ var DynamicLayoutManager = class DynamicLayoutManager {
       }
     }
   }
-  resizeTo(e, t) {
-    this._widgetlistFromtop.height = Math.min(t, this.topItemListInitialHeight);
+  resizeTo(width, height) {
+    this._widgetlistFromtop.height = Math.min(height, this.topItemListInitialHeight);
     this._widgetlistFromtop.height = Math.max(
       DynamicLayoutManager.ABSOLUTE_MINIMUM_HEIGHT,
       this._widgetlistFromtop.height,
     );
-    this._widgetlistFromtop.width = Math.min(e, this.topItemListInitialWidth);
+    this._widgetlistFromtop.width = Math.min(width, this.topItemListInitialWidth);
     this.applyVerticalSize();
   }
   get topItemListInitialHeight() {
@@ -131,13 +131,13 @@ var DynamicLayoutManager = class DynamicLayoutManager {
     this.contractCenterContainer();
     this.setHorizontalSpacing();
     if (!this._initialized)
-      for (let e of this._slots) e?.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.updateLayout);
+      for (let slot of this._slots) slot?.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.updateLayout);
     this._initialized = true;
     this._resizeSourceWindow = null;
   }
-  updateLayout = __name((e) => {
+  updateLayout = __name((windowEvent) => {
     if (this._resizeSourceWindow == null) {
-      this._resizeSourceWindow = e.window;
+      this._resizeSourceWindow = windowEvent.window;
       this.applyVerticalSize();
     }
   }, "updateLayout");
@@ -146,24 +146,24 @@ var DynamicLayoutManager = class DynamicLayoutManager {
       this._slots[0].height = 0;
     }
     for (let i = 1; i <= 4; i++) {
-      let t = this._slots[i];
-      if (!this.isSlotOccupied(i) && t != null) {
-        t.height = 1;
+      let slot = this._slots[i];
+      if (!this.isSlotOccupied(i) && slot != null) {
+        slot.height = 1;
       }
     }
   }
   alignBottomWidgetRow() {
     if ((this.isSlotOccupied(3) || this.isSlotOccupied(4)) && this._layout != null) {
-      let e = Math.max(this._slots[3]?.height ?? 0, this._slots[4]?.height ?? 0);
+      let rowHeight = Math.max(this._slots[3]?.height ?? 0, this._slots[4]?.height ?? 0);
       if (this._slots[3] != null) {
-        this._slots[3].height = e;
+        this._slots[3].height = rowHeight;
         if (this.isSlotOccupied(3)) {
           this._slots[3].getChildAt(0).y = 0;
           this._slots[3].width = this._layout.landingView.dynamicLayoutLeftPaneWidth;
         }
       }
       if (this._slots[4] != null) {
-        this._slots[4].height = e;
+        this._slots[4].height = rowHeight;
         if (this.isSlotOccupied(4)) {
           this._slots[4].getChildAt(0).y = 0;
           this._slots[4].width = this._layout.landingView.dynamicLayoutRightPaneWidth;
@@ -172,15 +172,15 @@ var DynamicLayoutManager = class DynamicLayoutManager {
     }
   }
   alignTopWidgetRow() {
-    let e = 0;
+    let rowHeight = 0;
     if ((this.isSlotOccupied(1) || this.isSlotOccupied(2)) && this._layout != null) {
       if (!this._ignoreBottomRightSlot) {
-        e = Math.max(this._slots[1]?.height ?? 0, this._slots[2]?.height ?? 0);
+        rowHeight = Math.max(this._slots[1]?.height ?? 0, this._slots[2]?.height ?? 0);
         if (this._slots[1] != null) {
-          this._slots[1].height = e;
+          this._slots[1].height = rowHeight;
         }
         if (this._slots[2] != null) {
-          this._slots[2].height = e;
+          this._slots[2].height = rowHeight;
         }
       }
       if (this.isSlotOccupied(1) && this._slots[1] != null) {
@@ -198,31 +198,31 @@ var DynamicLayoutManager = class DynamicLayoutManager {
         }
       }
     }
-    return e;
+    return rowHeight;
   }
   setHorizontalSpacing() {
-    let e = this._topItemListInitialWidth - this._widgetlistFromtop.width;
-    if (e > this._centerMaxSpacing - this._centerMinSpacing) {
+    let widthReduction = this._topItemListInitialWidth - this._widgetlistFromtop.width;
+    if (widthReduction > this._centerMaxSpacing - this._centerMinSpacing) {
       this._center.spacing = this._centerMinSpacing;
     } else {
-      this._center.spacing = Math.min(this._centerMaxSpacing, this._centerMaxSpacing - e);
+      this._center.spacing = Math.min(this._centerMaxSpacing, this._centerMaxSpacing - widthReduction);
     }
   }
-  setVerticalSpacing(e) {
-    let t = this._centerSlotsMaxSpacing - this._centerSlotsMinSpacing;
-    let r = this._topListMaxSpacing - this._topListMinSpacing;
-    let a = e + this._centerSlotsMinSpacing + this._topListMinSpacing;
-    if (a <= 0) {
+  setVerticalSpacing(contentOverflow) {
+    let centerSlotsSpacingRange = this._centerSlotsMaxSpacing - this._centerSlotsMinSpacing;
+    let topListSpacingRange = this._topListMaxSpacing - this._topListMinSpacing;
+    let totalOverflow = contentOverflow + this._centerSlotsMinSpacing + this._topListMinSpacing;
+    if (totalOverflow <= 0) {
       this._widgetlistFromtop.spacing = this._topListMinSpacing;
       this._widgetSlotsCenterLeft.spacing = this._centerSlotsMaxSpacing;
       this._widgetSlotsCenterRight.spacing = this._centerSlotsMaxSpacing;
     } else {
-      if (a < t) {
+      if (totalOverflow < centerSlotsSpacingRange) {
         this._widgetlistFromtop.spacing = this._topListMinSpacing;
-        this._widgetSlotsCenterLeft.spacing = this._centerSlotsMaxSpacing - a;
-        this._widgetSlotsCenterRight.spacing = this._centerSlotsMaxSpacing - a;
+        this._widgetSlotsCenterLeft.spacing = this._centerSlotsMaxSpacing - totalOverflow;
+        this._widgetSlotsCenterRight.spacing = this._centerSlotsMaxSpacing - totalOverflow;
       } else {
-        if (a < t + r) {
+        if (totalOverflow < centerSlotsSpacingRange + topListSpacingRange) {
           this._widgetlistFromtop.spacing = this._topListMinSpacing;
           this._widgetSlotsCenterLeft.spacing = this._centerSlotsMinSpacing;
           this._widgetSlotsCenterRight.spacing = this._centerSlotsMinSpacing;
@@ -246,25 +246,25 @@ var DynamicLayoutManager = class DynamicLayoutManager {
     this._centerSlotsContainer.invalidate();
   }
   get topItemListContentHeight() {
-    let e = 0;
+    let contentHeight = 0;
     for (let i = 0; i < this._widgetlistFromtop.numListItems; i++) {
-      e += this._widgetlistFromtop.getListItemAt(i)?.height ?? 0;
+      contentHeight += this._widgetlistFromtop.getListItemAt(i)?.height ?? 0;
       if (i > 0) {
-        e += this._widgetlistFromtop.spacing;
+        contentHeight += this._widgetlistFromtop.spacing;
       }
     }
-    return e;
+    return contentHeight;
   }
-  contractCenterContainer = __name((e) => {
-    if (e == null || this._initialized) {
+  contractCenterContainer = __name((windowEvent) => {
+    if (windowEvent == null || this._initialized) {
       this._widgetSlotsCenterLeft.invalidate();
       this._widgetSlotsCenterRight.invalidate();
-      let t = Math.max(this._widgetSlotsCenterLeft.height, this._widgetSlotsCenterRight.height);
-      this._center.height = t;
-      this._centerSlotsContainer.height = t;
+      let maxHeight = Math.max(this._widgetSlotsCenterLeft.height, this._widgetSlotsCenterRight.height);
+      this._center.height = maxHeight;
+      this._centerSlotsContainer.height = maxHeight;
     }
   }, "contractCenterContainer");
-  isSlotOccupied(e) {
-    return (this._slots[e]?.numChildren ?? 0) > 0;
+  isSlotOccupied(slotIndex) {
+    return (this._slots[slotIndex]?.numChildren ?? 0) > 0;
   }
 };

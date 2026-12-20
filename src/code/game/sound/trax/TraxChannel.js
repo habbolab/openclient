@@ -1,6 +1,6 @@
 var TraxChannel = class {
-  constructor(e) {
-    this._id = e;
+  constructor(id) {
+    this._id = id;
   }
   static {
     __name(this, "TraxChannel");
@@ -15,7 +15,7 @@ var TraxChannel = class {
   addChannelItem(traxChannelItem) {
     this._items.push(traxChannelItem);
   }
-  getItem(e) {
-    return this._items[e] ?? null;
+  getItem(index) {
+    return this._items[index] ?? null;
   }
 };

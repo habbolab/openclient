@@ -62,9 +62,15 @@ var FurnitureDimmerWidgetHandler = class {
       case RoomWidgetDimmerPreviewMessage.PREVIEW: {
         let roomId = this._container?.roomSession?.roomId ?? 0;
         if (!(roomWidgetMessage instanceof RoomWidgetDimmerPreviewMessage)) break;
-        let r = roomWidgetMessage;
+        let previewMessage = roomWidgetMessage;
         if (this._container?.roomEngine == null) return null;
-        this._container.roomEngine.updateObjectRoomColor(roomId, r.color, r.brightness, r.bgOnly, r.dimmerLighting);
+        this._container.roomEngine.updateObjectRoomColor(
+          roomId,
+          previewMessage.color,
+          previewMessage.brightness,
+          previewMessage.bgOnly,
+          previewMessage.dimmerLighting,
+        );
         break;
       }
     }
@@ -72,9 +78,10 @@ var FurnitureDimmerWidgetHandler = class {
   }
   validateRights() {
     let isRoomOwner = this._container?.roomSession?.isRoomOwner ?? false;
-    let t = (this._container?.roomSession?.roomControllerLevel ?? 0) >= RoomControllerLevelEnum.ROOM_CONTROLLER;
+    let isRoomController =
+      (this._container?.roomSession?.roomControllerLevel ?? 0) >= RoomControllerLevelEnum.ROOM_CONTROLLER;
     let isAnyRoomController = this._container?.sessionDataManager?.isAnyRoomController ?? false;
-    return isRoomOwner || isAnyRoomController || t;
+    return isRoomOwner || isAnyRoomController || isRoomController;
   }
   getProcessedEvents() {
     return [

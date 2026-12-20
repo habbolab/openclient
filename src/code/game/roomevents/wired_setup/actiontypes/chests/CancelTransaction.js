@@ -30,10 +30,12 @@ var CancelTransaction = class extends DefaultActionType {
     );
     wiredUIBuilder.addElements(usageInfoSection, section);
   }
-  isInputSourceDisabled(e, t) {
-    return t === WiredInputSourcePicker.FURNI_SOURCE && e === 0 ? this._matchCriteriaGroup.selected === 1 : false;
+  isInputSourceDisabled(selectionIndex, sourceType) {
+    return sourceType === WiredInputSourcePicker.FURNI_SOURCE && selectionIndex === 0
+      ? this._matchCriteriaGroup.selected === 1
+      : false;
   }
-  onChangeCancelMode = __name((e) => {
+  onChangeCancelMode = __name((cancelMode) => {
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.FURNI_SOURCE, 0);
   }, "onChangeCancelMode");
 };

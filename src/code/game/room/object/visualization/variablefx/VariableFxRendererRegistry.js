@@ -5,12 +5,12 @@ var VariableFxRendererRegistry = class VariableFxRendererRegistry {
   _rendererFactoryEntries = [];
   _rendererFactories = {};
   _serverRendererFactories = {};
-  static createDefault(variableFxAssetProvider, t = null) {
+  static createDefault(variableFxAssetProvider, rendererMappingsXml = null) {
     let variableFxRendererRegistry = new VariableFxRendererRegistry();
-    let a = t;
+    let mappingsXml = rendererMappingsXml;
     variableFxRendererRegistry.registerRendererFactory(
       "ArrowProgressBarRenderer",
-      (s) => new ArrowProgressBarRenderer(s),
+      (context) => new ArrowProgressBarRenderer(context),
     );
     variableFxRendererRegistry.registerRendererFactory(
       "BakedColorNumberDisplayRenderer",
@@ -143,34 +143,35 @@ var VariableFxRendererRegistry = class VariableFxRendererRegistry {
       VariableFxRendererType.NUMBER_BAKED_COLORS,
       variableFxRendererRegistry._rendererFactories.BakedColorNumberDisplayRenderer,
     );
-    if (a == null) {
-      a = variableFxAssetProvider.getXml(VariableFxRendererMappings.ASSET_NAME);
+    if (mappingsXml == null) {
+      mappingsXml = variableFxAssetProvider.getXml(VariableFxRendererMappings.ASSET_NAME);
     }
-    variableFxRendererRegistry.registerRendererMappings(VariableFxRendererMappings.parse(a));
+    variableFxRendererRegistry.registerRendererMappings(VariableFxRendererMappings.parse(mappingsXml));
     return variableFxRendererRegistry;
   }
   register(category, style, callback) {
     this._rendererFactoryEntries.push({ category, style, create: callback });
   }
-  registerRendererFactory(e, callback) {
-    this._rendererFactories[e] = callback;
+  registerRendererFactory(rendererClass, callback) {
+    this._rendererFactories[rendererClass] = callback;
   }
-  registerRendererMappings(e) {
-    for (let t of e) {
-      let r = this._rendererFactories[t.rendererClass];
-      if (r == null) throw new Error("No Variable FX renderer factory registered for class '" + t.rendererClass + "'.");
-      this._serverRendererFactories[String(t.rendererId)] = r;
+  registerRendererMappings(mappings) {
+    for (let mapping of mappings) {
+      let factory = this._rendererFactories[mapping.rendererClass];
+      if (factory == null)
+        throw new Error("No Variable FX renderer factory registered for class '" + mapping.rendererClass + "'.");
+      this._serverRendererFactories[String(mapping.rendererId)] = factory;
     }
   }
-  resolve(e, t = null) {
-    if (t != null) {
-      for (let r of this._rendererFactoryEntries) if (r.category === e && r.style === t) return r.create;
+  resolve(category, style = null) {
+    if (style != null) {
+      for (let r of this._rendererFactoryEntries) if (r.category === category && r.style === style) return r.create;
     }
-    for (let r of this._rendererFactoryEntries) if (r.category === e && r.style == null) return r.create;
+    for (let r of this._rendererFactoryEntries) if (r.category === category && r.style == null) return r.create;
     return null;
   }
-  resolveByServerRenderer(e) {
-    let t = this._serverRendererFactories[String(e)];
-    return typeof t == "function" ? t : null;
+  resolveByServerRenderer(rendererId) {
+    let factory = this._serverRendererFactories[String(rendererId)];
+    return typeof factory == "function" ? factory : null;
   }
 };

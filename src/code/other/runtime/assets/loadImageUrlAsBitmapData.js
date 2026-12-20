@@ -1,8 +1,8 @@
-async function loadImageUrlAsBitmapData(i) {
+async function loadImageUrlAsBitmapData(url) {
   if (typeof fetch == "function" && typeof createImageBitmap == "function") {
-    let e = await fetch(i);
-    if (!e.ok) throw new Error(`IOError: HTTP ${e.status}`);
-    let imageBitmap = await createImageBitmap(await e.blob());
+    let response = await fetch(url);
+    if (!response.ok) throw new Error(`IOError: HTTP ${response.status}`);
+    let imageBitmap = await createImageBitmap(await response.blob());
     try {
       return drawImageSourceToBitmapData(imageBitmap, imageBitmap.width, imageBitmap.height);
     } finally {
@@ -10,7 +10,7 @@ async function loadImageUrlAsBitmapData(i) {
     }
   }
   if (typeof Image < "u" && typeof document < "u") {
-    let htmlImage = await loadHtmlImage(i);
+    let htmlImage = await loadHtmlImage(url);
     return drawImageSourceToBitmapData(
       htmlImage,
       htmlImage.naturalWidth || htmlImage.width,

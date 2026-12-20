@@ -6,8 +6,8 @@ var MachineCreatesSnowballEventData = class extends SnowWarGameEventData {
   get snowBallMachineReference() {
     return this._snowBallMachineReference;
   }
-  constructor(e) {
-    super(e);
+  constructor(id) {
+    super(id);
   }
   parse(wrapper) {
     this._snowBallMachineReference = wrapper.readInteger();

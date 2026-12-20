@@ -1,24 +1,24 @@
-function createGlUploadCubeTextureResource(i) {
+function createGlUploadCubeTextureResource(uploaders) {
   return {
     id: "cube",
-    upload(e, t, r, a) {
-      let faces = e.faces;
-      for (let o = 0; o < glCubeFaceOrder.length; o++) {
-        let d = glCubeFaceOrder[o];
-        let c = faces[d];
-        if (!c.resource) continue;
-        (i[c.uploadMethodId] || i.image).upload(
-          c,
-          t,
-          r,
-          a,
-          GL_TARGETS.TEXTURE_CUBE_MAP_POSITIVE_X + o,
-          (t._layerInitMask & (1 << o)) === 0,
+    upload(source, glTexture, gl, webGLVersion) {
+      let faces = source.faces;
+      for (let faceIndex = 0; faceIndex < glCubeFaceOrder.length; faceIndex++) {
+        let faceName = glCubeFaceOrder[faceIndex];
+        let face = faces[faceName];
+        if (!face.resource) continue;
+        (uploaders[face.uploadMethodId] || uploaders.image).upload(
+          face,
+          glTexture,
+          gl,
+          webGLVersion,
+          GL_TARGETS.TEXTURE_CUBE_MAP_POSITIVE_X + faceIndex,
+          (glTexture._layerInitMask & (1 << faceIndex)) === 0,
         );
-        t._layerInitMask |= 1 << o;
+        glTexture._layerInitMask |= 1 << faceIndex;
       }
-      t.width = e.pixelWidth;
-      t.height = e.pixelHeight;
+      glTexture.width = source.pixelWidth;
+      glTexture.height = source.pixelHeight;
     },
   };
 }

@@ -111,27 +111,27 @@ var IlluminaChatBubbleWidget = class IlluminaChatBubbleWidget {
           IlluminaChatBubbleWidget.MESSAGE_DEFAULT.withValue(this.getSerializedMessages().join("	")),
         ];
   }
-  set properties(e) {
+  set properties(properties) {
     if (!this._disposed)
-      for (let t of e)
-        switch (t.key) {
+      for (let property of properties)
+        switch (property.key) {
           case IlluminaChatBubbleWidget.FLIPPED_KEY:
-            this.flipped = !!t.value;
+            this.flipped = !!property.value;
             break;
           case IlluminaChatBubbleWidget.USER_NAME_KEY:
-            this.userName = String(t.value);
+            this.userName = String(property.value);
             break;
           case IlluminaChatBubbleWidget.FIGURE_KEY:
-            this.figure = String(t.value);
+            this.figure = String(property.value);
             break;
           case IlluminaChatBubbleWidget.MESSAGE_KEY:
-            this.setMessages(IlluminaChatBubbleWidget.getMessagesFromProperty(String(t.value)));
+            this.setMessages(IlluminaChatBubbleWidget.getMessagesFromProperty(String(property.value)));
             break;
         }
   }
-  static getMessagesFromProperty(e) {
-    let t = e.split("	");
-    return t.length === 1 && t[0] === "" ? [] : t;
+  static getMessagesFromProperty(property) {
+    let parts = property.split("	");
+    return parts.length === 1 && parts[0] === "" ? [] : parts;
   }
   get flipped() {
     return this._flipped;
@@ -146,38 +146,38 @@ var IlluminaChatBubbleWidget = class IlluminaChatBubbleWidget {
     let caption = this._userName?.caption ?? "";
     return caption.endsWith(":") ? caption.slice(0, -1) : caption;
   }
-  set userName(e) {
+  set userName(userName) {
     if (this._userName != null) {
-      this._userName.caption = `${e}:`;
+      this._userName.caption = `${userName}:`;
     }
   }
   get userId() {
     return this._avatarWidget?.userId ?? 0;
   }
-  set userId(e) {
+  set userId(userId) {
     if (this._avatarWidget != null) {
-      this._avatarWidget.userId = e;
+      this._avatarWidget.userId = userId;
     }
   }
   get figure() {
     return this._avatarWidget?.figure ?? "";
   }
-  set figure(e) {
+  set figure(figure) {
     if (this._avatarWidget != null) {
-      this._avatarWidget.figure = e;
+      this._avatarWidget.figure = figure;
     }
   }
   get timeStamp() {
     return this._postTime?.timeStamp ?? 0;
   }
-  set timeStamp(e) {
+  set timeStamp(timeStamp) {
     if (this._postTime != null) {
-      this._postTime.timeStamp = e;
+      this._postTime.timeStamp = timeStamp;
     }
   }
-  set friendOnlineStatus(e) {
+  set friendOnlineStatus(isOnline) {
     if (this._offline != null) {
-      this._offline.height = e ? 0 : 16;
+      this._offline.height = isOnline ? 0 : 16;
     }
   }
   refresh() {
@@ -197,19 +197,19 @@ var IlluminaChatBubbleWidget = class IlluminaChatBubbleWidget {
     this._widgetRoot.limits.maxWidth = this._widgetRoot.width;
     this._widgetRoot.height = this._bubbleWrapper.bottom;
     this._bubbleWrapper.width = this._widgetRoot.width - this._avatarContainer.width;
-    let e = Math.trunc(this._bubbleWrapper.width / IlluminaChatBubbleWidget.RESIZING_OFFSETS);
-    if (e !== this._lastResizeStep) {
+    let resizeStep = Math.trunc(this._bubbleWrapper.width / IlluminaChatBubbleWidget.RESIZING_OFFSETS);
+    if (resizeStep !== this._lastResizeStep) {
       for (let i = 0; i < this._messageContainer.numListItems; i += 1) {
-        let r = this._messageContainer.getListItemAt(i);
-        let a = TypeCast.as({ value: r, guard: isTextColorWindow });
-        if (a != null) {
-          a.width = this._bubbleWrapper.width - 5;
+        let listItem = this._messageContainer.getListItemAt(i);
+        let textWindow = TypeCast.as({ value: listItem, guard: isTextColorWindow });
+        if (textWindow != null) {
+          textWindow.width = this._bubbleWrapper.width - 5;
         } else {
-          r.width = IlluminaChatBubbleWidget.HABBICON_SIZE;
-          r.height = IlluminaChatBubbleWidget.HABBICON_SIZE;
+          listItem.width = IlluminaChatBubbleWidget.HABBICON_SIZE;
+          listItem.height = IlluminaChatBubbleWidget.HABBICON_SIZE;
         }
       }
-      this._lastResizeStep = e;
+      this._lastResizeStep = resizeStep;
     }
     this._messageContainer.width = this._bubbleWrapper.width;
     this._spacedMessageContainer.width = this._bubbleWrapper.width;
@@ -232,125 +232,127 @@ var IlluminaChatBubbleWidget = class IlluminaChatBubbleWidget {
   get numMessages() {
     return this._messages.length;
   }
-  getMessage(e) {
-    return this._messages[e];
+  getMessage(index) {
+    return this._messages[index];
   }
-  setMessage(e, t) {
-    let r = this.normalizeMessage(t);
-    for (; e >= this.numMessages;) {
+  setMessage(index, message) {
+    let normalizedMessage = this.normalizeMessage(message);
+    for (; index >= this.numMessages;) {
       this._messages.push(IlluminaChatBubbleMessage.text(""));
       this._messageContainer.addListItem(this.createMessageWindow(this._messages[this._messages.length - 1]));
       this._awaitingConfirmationIds.push(0);
     }
-    let a = this._awaitingConfirmationIds[e];
-    let s = this._messages[e];
-    this._messages[e] = r;
-    if (s.type !== r.type) {
-      this._messageContainer.removeListItemAt(e).dispose();
-      this._messageContainer.addListItemAt(this.createMessageWindow(r), e);
+    let awaitingConfirmationId = this._awaitingConfirmationIds[index];
+    let previousMessage = this._messages[index];
+    this._messages[index] = normalizedMessage;
+    if (previousMessage.type !== normalizedMessage.type) {
+      this._messageContainer.removeListItemAt(index).dispose();
+      this._messageContainer.addListItemAt(this.createMessageWindow(normalizedMessage), index);
     } else {
-      this.updateMessageWindow(e, r);
+      this.updateMessageWindow(index, normalizedMessage);
     }
-    this.setAwaitingConfirmationId(e, a);
+    this.setAwaitingConfirmationId(index, awaitingConfirmationId);
   }
-  appendMessage(e, t = false, r = 0) {
-    let a = this.normalizeMessage(e);
-    let s;
-    if (t) {
-      s = 0;
-      this._messages.splice(s, 0, a);
-      this._messageContainer.addListItemAt(this.createMessageWindow(a), 0);
-      this._awaitingConfirmationIds.splice(s, 0, r);
+  appendMessage(message, prepend = false, awaitingConfirmationId = 0) {
+    let normalizedMessage = this.normalizeMessage(message);
+    let index;
+    if (prepend) {
+      index = 0;
+      this._messages.splice(index, 0, normalizedMessage);
+      this._messageContainer.addListItemAt(this.createMessageWindow(normalizedMessage), 0);
+      this._awaitingConfirmationIds.splice(index, 0, awaitingConfirmationId);
     } else {
-      s = this.numMessages;
-      this._messages.push(a);
-      this._messageContainer.addListItem(this.createMessageWindow(a));
-      this._awaitingConfirmationIds.push(r);
+      index = this.numMessages;
+      this._messages.push(normalizedMessage);
+      this._messageContainer.addListItem(this.createMessageWindow(normalizedMessage));
+      this._awaitingConfirmationIds.push(awaitingConfirmationId);
     }
-    this.setAwaitingConfirmationId(s, r);
+    this.setAwaitingConfirmationId(index, awaitingConfirmationId);
   }
-  setAwaitingConfirmationId(e, t) {
-    this.applyConfirmationVisual(e, t);
-    this._awaitingConfirmationIds[e] = t;
+  setAwaitingConfirmationId(index, confirmationId) {
+    this.applyConfirmationVisual(index, confirmationId);
+    this._awaitingConfirmationIds[index] = confirmationId;
   }
-  clearAwaitingConfirmationId(e) {
-    this.applyConfirmationVisual(e, 0);
-    this._awaitingConfirmationIds[e] = 0;
+  clearAwaitingConfirmationId(index) {
+    this.applyConfirmationVisual(index, 0);
+    this._awaitingConfirmationIds[index] = 0;
   }
-  getMessageAwaitingConfirmationId(e) {
-    return this._awaitingConfirmationIds[e] ?? 0;
+  getMessageAwaitingConfirmationId(index) {
+    return this._awaitingConfirmationIds[index] ?? 0;
   }
-  rootProcedure = __name((e, t) => {
-    switch (e.type) {
+  rootProcedure = __name((event, window) => {
+    switch (event.type) {
       case WindowEvent.WINDOW_EVENT_RESIZED:
       case WindowEvent.WINDOW_EVENT_CHILD_RESIZED:
         this.refresh();
         break;
       case WindowMouseEvent.CLICK:
-        if (this.userId > 0 && t.name === "user_name_region") {
+        if (this.userId > 0 && window.name === "user_name_region") {
           this._windowManager?.communication?.connection?.send(new GetExtendedProfileMessageComposer(this.userId));
         }
         break;
     }
   }, "rootProcedure");
-  setMessages(e) {
+  setMessages(messages) {
     this.disposeMessageWindows();
     this._messages.length = 0;
     this._awaitingConfirmationIds.length = 0;
-    for (let t of e) this.appendMessage(IlluminaChatBubbleMessage.text(t));
+    for (let message of messages) this.appendMessage(IlluminaChatBubbleMessage.text(message));
   }
   getAwaitingConfirmationId() {
     return this.getSerializedMessages();
   }
   getSerializedMessages() {
-    let e = [];
+    let serialized = [];
     for (let i = 0; i < this.numMessages; i += 1) {
       let message = this.getMessage(i);
-      e.push(message.type === IlluminaChatBubbleMessage.TYPE_TEXT ? message.textValue : "");
+      serialized.push(message.type === IlluminaChatBubbleMessage.TYPE_TEXT ? message.textValue : "");
     }
-    return e;
+    return serialized;
   }
   createMessageWindow(illuminaChatBubbleMessage) {
     if (illuminaChatBubbleMessage.type === IlluminaChatBubbleMessage.TYPE_HABBICON)
       return this.createHabbiconMessage(illuminaChatBubbleMessage);
-    let t = this._messageTemplate.clone();
-    t.caption = illuminaChatBubbleMessage.textValue;
-    return t;
+    let messageWindow = this._messageTemplate.clone();
+    messageWindow.caption = illuminaChatBubbleMessage.textValue;
+    return messageWindow;
   }
-  normalizeMessage(e) {
-    return e instanceof IlluminaChatBubbleMessage ? e : IlluminaChatBubbleMessage.text(e == null ? "" : String(e));
+  normalizeMessage(message) {
+    return message instanceof IlluminaChatBubbleMessage
+      ? message
+      : IlluminaChatBubbleMessage.text(message == null ? "" : String(message));
   }
   createHabbiconMessage(illuminaChatBubbleMessage) {
-    let t = this._habbiconTemplate.clone();
-    t.visible = true;
-    t.width = IlluminaChatBubbleWidget.HABBICON_SIZE;
-    t.height = IlluminaChatBubbleWidget.HABBICON_SIZE;
-    this.renderHabbicon(t, illuminaChatBubbleMessage.habbiconId);
-    return t;
+    let habbiconWindow = this._habbiconTemplate.clone();
+    habbiconWindow.visible = true;
+    habbiconWindow.width = IlluminaChatBubbleWidget.HABBICON_SIZE;
+    habbiconWindow.height = IlluminaChatBubbleWidget.HABBICON_SIZE;
+    this.renderHabbicon(habbiconWindow, illuminaChatBubbleMessage.habbiconId);
+    return habbiconWindow;
   }
-  updateMessageWindow(e, illuminaChatBubbleMessage) {
-    let r = this._messageContainer.getListItemAt(e);
+  updateMessageWindow(index, illuminaChatBubbleMessage) {
+    let messageWindow = this._messageContainer.getListItemAt(index);
     if (illuminaChatBubbleMessage.type === IlluminaChatBubbleMessage.TYPE_HABBICON) {
-      this.renderHabbicon(r, illuminaChatBubbleMessage.habbiconId);
+      this.renderHabbicon(messageWindow, illuminaChatBubbleMessage.habbiconId);
     } else {
-      r.caption = illuminaChatBubbleMessage.textValue;
+      messageWindow.caption = illuminaChatBubbleMessage.textValue;
     }
   }
-  renderHabbicon(e, t) {
-    e.width = IlluminaChatBubbleWidget.HABBICON_SIZE;
-    e.height = IlluminaChatBubbleWidget.HABBICON_SIZE;
-    let childByName = e.findChildByName("habbicon_bitmap");
+  renderHabbicon(window, habbiconId) {
+    window.width = IlluminaChatBubbleWidget.HABBICON_SIZE;
+    window.height = IlluminaChatBubbleWidget.HABBICON_SIZE;
+    let childByName = window.findChildByName("habbicon_bitmap");
     childByName.disposesBitmap = true;
-    childByName.bitmap = this.createHabbiconBitmap(t);
+    childByName.bitmap = this.createHabbiconBitmap(habbiconId);
   }
-  createHabbiconBitmap(e) {
+  createHabbiconBitmap(habbiconId) {
     let bitmapData = new BitmapData(
       IlluminaChatBubbleWidget.HABBICON_SIZE,
       IlluminaChatBubbleWidget.HABBICON_SIZE,
       true,
       0,
     );
-    let previewBitmap = HabbiconAssetManager.getPreviewBitmap(e, false);
+    let previewBitmap = HabbiconAssetManager.getPreviewBitmap(habbiconId, false);
     if (previewBitmap == null) {
       if (!this._habbiconAssetsListenerAdded) {
         HabbiconAssetManager.addEventListener(HabbiconAssetManager.ASSETS_LOADED, this.onHabbiconAssetsLoaded);
@@ -359,7 +361,7 @@ var IlluminaChatBubbleWidget = class IlluminaChatBubbleWidget {
       return bitmapData;
     }
     let flashMatrix = new FlashMatrix();
-    if (this.shouldMirrorHabbicon(e)) {
+    if (this.shouldMirrorHabbicon(habbiconId)) {
       flashMatrix.scale(-IlluminaChatBubbleWidget.HABBICON_SCALE, IlluminaChatBubbleWidget.HABBICON_SCALE);
       flashMatrix.translate(previewBitmap.width * IlluminaChatBubbleWidget.HABBICON_SCALE, 0);
     } else {
@@ -368,33 +370,33 @@ var IlluminaChatBubbleWidget = class IlluminaChatBubbleWidget {
     bitmapData.draw(previewBitmap, flashMatrix, null, null, null, false);
     return bitmapData;
   }
-  shouldMirrorHabbicon(e) {
-    let t = this._flipped
+  shouldMirrorHabbicon(habbiconId) {
+    let expectedDirection = this._flipped
       ? IlluminaChatBubbleWidget.HABBICON_DIRECTION_FLIPPED
       : IlluminaChatBubbleWidget.HABBICON_DIRECTION_NORMAL;
-    let direction = HabbiconAssetManager.getDirection(e);
-    return direction !== 0 && t !== direction;
+    let direction = HabbiconAssetManager.getDirection(habbiconId);
+    return direction !== 0 && expectedDirection !== direction;
   }
   onHabbiconAssetsLoaded = __name(() => {
     HabbiconAssetManager.removeEventListener(HabbiconAssetManager.ASSETS_LOADED, this.onHabbiconAssetsLoaded);
     this._habbiconAssetsListenerAdded = false;
     if (!this._disposed)
       for (let i = 0; i < this.numMessages; i++) {
-        let t = this._messages[i];
-        if (t.type === IlluminaChatBubbleMessage.TYPE_HABBICON) {
-          this.renderHabbicon(this._messageContainer.getListItemAt(i), t.habbiconId);
+        let message = this._messages[i];
+        if (message.type === IlluminaChatBubbleMessage.TYPE_HABBICON) {
+          this.renderHabbicon(this._messageContainer.getListItemAt(i), message.habbiconId);
         }
       }
   }, "onHabbiconAssetsLoaded");
-  applyConfirmationVisual(e, t) {
-    let r = this._messageContainer.getListItemAt(e);
-    let a = TypeCast.as({ value: r, guard: isTextColorWindow });
-    let s = t > 0 ? IlluminaChatBubbleWidget.PENDING_MESSAGE_BLEND : 1;
-    if (a != null) {
-      a.textColor = t > 0 ? 9079434 : 0;
+  applyConfirmationVisual(index, confirmationId) {
+    let listItem = this._messageContainer.getListItemAt(index);
+    let textWindow = TypeCast.as({ value: listItem, guard: isTextColorWindow });
+    let blend = confirmationId > 0 ? IlluminaChatBubbleWidget.PENDING_MESSAGE_BLEND : 1;
+    if (textWindow != null) {
+      textWindow.textColor = confirmationId > 0 ? 9079434 : 0;
     } else {
-      r.blend = s;
-      r.findChildByName("habbicon_bitmap").blend = s;
+      listItem.blend = blend;
+      listItem.findChildByName("habbicon_bitmap").blend = blend;
     }
   }
   disposeMessageWindows() {

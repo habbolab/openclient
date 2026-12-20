@@ -14,23 +14,23 @@ var GroupsOverviewView = class {
   _list;
   _r9317b48880feca = false;
   _disposed = false;
-  _r87a37725906256(e) {
-    let t = e ? "addEventListener" : "removeEventListener";
-    this._rd6026d798fbf78[t](WindowMouseEvent.CLICK, this.onSettings);
-    this._r913f3f565bc567[t](WindowMouseEvent.CLICK, this._r05ac8502296b3e);
-    this.closeButton[t](WindowMouseEvent.CLICK, this.onClose);
-    this._r6fd19805bcb7ec[t](WindowMouseEvent.CLICK, this._rae73589239fe17);
-    this._r6fd19805bcb7ec[t](WindowMouseEvent.OVER, this._r18eaea69e7592c);
-    this._r6fd19805bcb7ec[t](WindowMouseEvent.OUT, this._r18eaea69e7592c);
-    this.previousButton[t](WindowMouseEvent.CLICK, this.onPrevious);
-    this.nextButton[t](WindowMouseEvent.CLICK, this.onNext);
-    this.searchInput[t](WindowEvent.WINDOW_EVENT_CHANGE, this.onSearchChanged);
-    this.searchInput[t](WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN, this._rce799ff485962f);
+  _r87a37725906256(attach) {
+    let method = attach ? "addEventListener" : "removeEventListener";
+    this._rd6026d798fbf78[method](WindowMouseEvent.CLICK, this.onSettings);
+    this._r913f3f565bc567[method](WindowMouseEvent.CLICK, this._r05ac8502296b3e);
+    this.closeButton[method](WindowMouseEvent.CLICK, this.onClose);
+    this._r6fd19805bcb7ec[method](WindowMouseEvent.CLICK, this._rae73589239fe17);
+    this._r6fd19805bcb7ec[method](WindowMouseEvent.OVER, this._r18eaea69e7592c);
+    this._r6fd19805bcb7ec[method](WindowMouseEvent.OUT, this._r18eaea69e7592c);
+    this.previousButton[method](WindowMouseEvent.CLICK, this.onPrevious);
+    this.nextButton[method](WindowMouseEvent.CLICK, this.onNext);
+    this.searchInput[method](WindowEvent.WINDOW_EVENT_CHANGE, this.onSearchChanged);
+    this.searchInput[method](WindowKeyboardEvent.WINDOW_EVENT_KEY_DOWN, this._rce799ff485962f);
     for (let i = 0; i < 6; i++) {
-      let a = this._re45ddce0a2a0fb(i);
-      a[t](WindowMouseEvent.CLICK, this._ra6860fc390623e);
-      a[t](WindowMouseEvent.OVER, this._r965b3f813b2ff5);
-      a[t](WindowMouseEvent.OUT, this._r965b3f813b2ff5);
+      let navigationItem = this._re45ddce0a2a0fb(i);
+      navigationItem[method](WindowMouseEvent.CLICK, this._ra6860fc390623e);
+      navigationItem[method](WindowMouseEvent.OVER, this._r965b3f813b2ff5);
+      navigationItem[method](WindowMouseEvent.OUT, this._r965b3f813b2ff5);
     }
   }
   show() {
@@ -47,18 +47,19 @@ var GroupsOverviewView = class {
   onSettings = __name(() => this._controller._r6798271014b170(), "onSettings");
   _r05ac8502296b3e = __name(() => this._controller._re5a6cd9e780296(), "_r05ac8502296b3e");
   _rae73589239fe17 = __name(() => this._controller.createGroup(), "_rae73589239fe17");
-  _r18eaea69e7592c = __name((e) => {
-    this._r4977464705bf17.color = e.type === WindowMouseEvent.OVER ? 4292667885 : 4294375152;
+  _r18eaea69e7592c = __name((event) => {
+    this._r4977464705bf17.color = event.type === WindowMouseEvent.OVER ? 4292667885 : 4294375152;
   }, "_r18eaea69e7592c");
   onPrevious = __name(() => this._controller._r0dc84b238e8cc7(-1), "onPrevious");
   onNext = __name(() => this._controller._r0dc84b238e8cc7(1), "onNext");
-  _ra6860fc390623e = __name((e) => this._controller._rf61bc14e417e21(e.target.id), "_ra6860fc390623e");
-  _r965b3f813b2ff5 = __name((e) => {
-    let t = e;
-    this._rbd6867c0c4ba4b(t.target.id, t.type === WindowMouseEvent.OVER);
+  _ra6860fc390623e = __name((event) => this._controller._rf61bc14e417e21(event.target.id), "_ra6860fc390623e");
+  _r965b3f813b2ff5 = __name((event) => {
+    let mouseEvent = event;
+    this._rbd6867c0c4ba4b(mouseEvent.target.id, mouseEvent.type === WindowMouseEvent.OVER);
   }, "_r965b3f813b2ff5");
-  _rbd6867c0c4ba4b(e, t) {
-    this._rb4180db0b6473b(e).color = e === this._controller._r29479b22697430 ? 4281827225 : t ? 4292667885 : 4294375152;
+  _rbd6867c0c4ba4b(index, hovering) {
+    this._rb4180db0b6473b(index).color =
+      index === this._controller._r29479b22697430 ? 4281827225 : hovering ? 4292667885 : 4294375152;
   }
   onSearchChanged = __name(() => {
     this.searchPlaceholder.visible = this.searchInput.text.length === 0;
@@ -66,8 +67,8 @@ var GroupsOverviewView = class {
       this._controller._r5bca366628dcf2(this.searchInput.text);
     }
   }, "onSearchChanged");
-  _rce799ff485962f = __name((e) => {
-    if (e.keyCode === 13) {
+  _rce799ff485962f = __name((event) => {
+    if (event.keyCode === 13) {
       this._controller._r40b8dd90f85489();
     }
   }, "_rce799ff485962f");
@@ -86,19 +87,22 @@ var GroupsOverviewView = class {
     this.searchBorder.width = this._controller._r29479b22697430 === HabboGroupBrowser._r5d98e69577a1e4 ? 392 : 498;
     this._r2deaebabbb77e0();
   }
-  _r50f00f6bf9b58c(e) {
-    this.statusText.visible = e;
-    if (e) {
+  _r50f00f6bf9b58c(loading) {
+    this.statusText.visible = loading;
+    if (loading) {
       this.statusText.caption = "${groups.loading}";
     }
-    WindowUtils.disableSection(this._r4aca681c0d5ead, e);
-    WindowUtils.disableSection(this.previousButton, e || this._controller.pageIndex === 0);
-    WindowUtils.disableSection(this.nextButton, e || this._controller.pageIndex + 1 >= this._controller.pageCount);
+    WindowUtils.disableSection(this._r4aca681c0d5ead, loading);
+    WindowUtils.disableSection(this.previousButton, loading || this._controller.pageIndex === 0);
+    WindowUtils.disableSection(
+      this.nextButton,
+      loading || this._controller.pageIndex + 1 >= this._controller.pageCount,
+    );
   }
-  showError(e) {
+  showError(resultCode) {
     this._list.clear();
     this.statusText.visible = true;
-    this.statusText.caption = "${groups.result." + e + "}";
+    this.statusText.caption = "${groups.result." + resultCode + "}";
   }
   _r0c69eb42798070() {
     this._list._r0ac601c0d7e5f9(this._controller.entries);
@@ -138,17 +142,17 @@ var GroupsOverviewView = class {
     );
     this._list._r4c8bc238756907();
   }
-  _rc89e32e6426729(e, t) {
-    this._list._rc89e32e6426729(e, t);
+  _rc89e32e6426729(e, disabled) {
+    this._list._rc89e32e6426729(e, disabled);
   }
   _rde1a57a0731286(e) {
     this._list._rde1a57a0731286(e);
   }
-  _ra95c81d45e15ff(e) {
-    this._list._ra95c81d45e15ff(e);
+  _ra95c81d45e15ff(summary) {
+    this._list._ra95c81d45e15ff(summary);
   }
-  _r1a725ed4733423(e) {
-    this._list._r1a725ed4733423(e);
+  _r1a725ed4733423(entry) {
+    this._list._r1a725ed4733423(entry);
   }
   get _rc08b49dc36316a() {
     let controller = this._controller;
@@ -169,14 +173,14 @@ var GroupsOverviewView = class {
   get disposed() {
     return this._disposed;
   }
-  _re45ddce0a2a0fb(e) {
-    return this._window.findChildByName("navigation_" + e);
+  _re45ddce0a2a0fb(index) {
+    return this._window.findChildByName("navigation_" + index);
   }
-  _rb4180db0b6473b(e) {
-    return this._re45ddce0a2a0fb(e).findChildByName("selection");
+  _rb4180db0b6473b(index) {
+    return this._re45ddce0a2a0fb(index).findChildByName("selection");
   }
-  _r1068ec982b693f(e) {
-    return this._re45ddce0a2a0fb(e).findChildByName("label");
+  _r1068ec982b693f(index) {
+    return this._re45ddce0a2a0fb(index).findChildByName("label");
   }
   get closeButton() {
     return this._window.findChildByName("header_button_close");

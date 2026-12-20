@@ -10,36 +10,36 @@ var ChatRegistry = class ChatRegistry {
   hasContent() {
     return this._registry.length > 0;
   }
-  hasContentWithoutChatFromUser(e) {
-    return this.getItemsNotByUser(e).length > 0;
+  hasContentWithoutChatFromUser(userId) {
+    return this.getItemsNotByUser(userId).length > 0;
   }
   getItems() {
     return this._registry;
   }
-  addItem(e, t, r, a, s) {
-    this._registry.push(new ChatRegistryItem(this._nextRegistryItemId++, e, t, r, a, s));
+  addItem(roomId, roomName, userId, userName, text) {
+    this._registry.push(new ChatRegistryItem(this._nextRegistryItemId++, roomId, roomName, userId, userName, text));
     this.purgeRegistry();
   }
   set holdPurges(holdPurges) {
     this._holdPurges = holdPurges;
   }
-  getItem(e) {
-    for (let t of this._registry) if (t.index === e) return t;
+  getItem(index) {
+    for (let item of this._registry) if (item.index === index) return item;
     return null;
   }
-  getItemsByUser(e) {
-    return this._registry.filter((t) => t.userId === e);
+  getItemsByUser(userId) {
+    return this._registry.filter((item) => item.userId === userId);
   }
   purgeRegistry() {
     if (this._holdPurges) return;
-    let e = Date.now();
-    let t = this._registry.filter((r) => Math.floor((e - r._chatTime.getTime()) / 65500) <= 15);
-    if (t.length > ChatRegistry.MAX_ITEMS_TO_STORE) {
-      t = t.slice(t.length - (ChatRegistry.MAX_ITEMS_TO_STORE - ChatRegistry.ITEMS_TO_PURGE));
+    let now = Date.now();
+    let items = this._registry.filter((item) => Math.floor((now - item._chatTime.getTime()) / 65500) <= 15);
+    if (items.length > ChatRegistry.MAX_ITEMS_TO_STORE) {
+      items = items.slice(items.length - (ChatRegistry.MAX_ITEMS_TO_STORE - ChatRegistry.ITEMS_TO_PURGE));
     }
-    this._registry = t;
+    this._registry = items;
   }
-  getItemsNotByUser(e) {
-    return this._registry.filter((t) => t.userId !== e);
+  getItemsNotByUser(userId) {
+    return this._registry.filter((item) => item.userId !== userId);
   }
 };

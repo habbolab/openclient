@@ -1,5 +1,6 @@
-function checkBitDepth(i) {
-  if (i !== 1 && i !== 2 && i !== 4 && i !== 8 && i !== 16) throw new Error(`invalid bit depth: ${i}`);
-  return i;
+function checkBitDepth(bitDepth) {
+  if (bitDepth !== 1 && bitDepth !== 2 && bitDepth !== 4 && bitDepth !== 8 && bitDepth !== 16)
+    throw new Error(`invalid bit depth: ${bitDepth}`);
+  return bitDepth;
 }
 __name(checkBitDepth, "checkBitDepth");

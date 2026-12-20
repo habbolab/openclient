@@ -81,16 +81,16 @@ var WindowEvent = class WindowEvent {
   get cancelable() {
     return this._cancelable;
   }
-  static allocate(e, t, r, a = false) {
-    let s = WindowEvent.POOL.pop() ?? new WindowEvent();
-    s._type = e;
-    s._window = t;
-    s._related = r;
-    s._cancelable = a;
-    s._recycled = false;
-    s._isDefaultPrevented = false;
-    s._pool = WindowEvent.POOL;
-    return s;
+  static allocate(type, window, related, cancelable = false) {
+    let event = WindowEvent.POOL.pop() ?? new WindowEvent();
+    event._type = type;
+    event._window = window;
+    event._related = related;
+    event._cancelable = cancelable;
+    event._recycled = false;
+    event._isDefaultPrevented = false;
+    event._pool = WindowEvent.POOL;
+    return event;
   }
   recycle() {
     if (this._recycled) throw new Error("Event already recycled!");

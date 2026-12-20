@@ -9,8 +9,8 @@ var ComponentContext = class extends Component {
   _displayObjectContainer;
   _configuration = null;
   _linkEventTrackers = [];
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t | Component.COMPONENT_FLAG_CONTEXT, assetLibraryCollection);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags | Component.COMPONENT_FLAG_CONTEXT, assetLibraryCollection);
     this._displayObjectContainer = new FlashSprite();
   }
   get root() {
@@ -27,9 +27,9 @@ var ComponentContext = class extends Component {
   }
   purge() {
     super.purge();
-    for (let e of this._components)
-      if (e !== this) {
-        e.purge();
+    for (let component of this._components)
+      if (component !== this) {
+        component.purge();
       }
   }
   debug(lastDebug) {
@@ -48,17 +48,17 @@ var ComponentContext = class extends Component {
   getLastWarningMessage() {
     return this._lastWarning;
   }
-  error(lastError, t, r = -1, error = null) {
+  error(lastError, critical, category = -1, error = null) {
     this._lastError = lastError;
-    this.events.dispatchEvent?.(new CoreErrorEvent(Component.COMPONENT_EVENT_ERROR, lastError, t, r, error));
+    this.events.dispatchEvent?.(new CoreErrorEvent(Component.COMPONENT_EVENT_ERROR, lastError, critical, category, error));
     return false;
   }
   getLastErrorMessage() {
     return this._lastError;
   }
   loadFromFile(urlRequest, loaderContext) {
-    let r = this._loaders.find((s) => s.url === urlRequest.url);
-    if (r != null) return r;
+    let existingLoader = this._loaders.find((loader) => loader.url === urlRequest.url);
+    if (existingLoader != null) return existingLoader;
     let libraryLoader = new LibraryLoader(loaderContext, false, this._debug);
     libraryLoader.addEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_COMPLETE, this.loadReadyHandler);
     libraryLoader.addEventListener(LibraryLoaderEvent.LIBRARY_LOADER_EVENT_ERROR, this.loadErrorHandler);
@@ -67,64 +67,64 @@ var ComponentContext = class extends Component {
     this._loaders.push(libraryLoader);
     return libraryLoader;
   }
-  prepareAssetLibrary(e, t) {
-    return this.assets.loadFromResource(e, t);
+  prepareAssetLibrary(manifest, resource) {
+    return this.assets.loadFromResource(manifest, resource);
   }
-  prepareComponent(e, t = 0, applicationDomain = null) {
-    let a = applicationDomain ?? { getDefinition: __name((c) => null, "getDefinition") };
-    let manifestXml = this.getManifestXml(e);
+  prepareComponent(resource, flags = 0, applicationDomain = null) {
+    let domain = applicationDomain ?? { getDefinition: __name((c) => null, "getDefinition") };
+    let manifestXml = this.getManifestXml(resource);
     if (manifestXml == null) return null;
-    let o = manifestXml.child("component");
-    let d = null;
-    for (let c of o.toArray()) {
-      let f = c;
-      let l = String(f.attribute("class"));
-      let definition = a.getDefinition(l) ?? getDefinitionByName(l);
+    let componentNodes = manifestXml.child("component");
+    let preparedComponent = null;
+    for (let componentNode of componentNodes.toArray()) {
+      let componentXml = componentNode;
+      let className = String(componentXml.attribute("class"));
+      let definition = domain.getDefinition(className) ?? getDefinitionByName(className);
       if (definition == null) {
-        this.error(`Invalid component class ${l}!`, true, Core.ERROR_CATEGORY_PREPARE_COMPONENT);
+        this.error(`Invalid component class ${className}!`, true, Core.ERROR_CATEGORY_PREPARE_COMPONENT);
         return null;
       }
-      let _ = null;
-      let u = f.child("assets");
-      let p = f.child("aliases");
-      if (u.length() > 0) {
+      let assetLibrary = null;
+      let assetsXml = componentXml.child("assets");
+      let aliasesXml = componentXml.child("aliases");
+      if (assetsXml.length() > 0) {
         let I = xmlFactory("<manifest><library /></manifest>");
         let C = I.child("library").toArray()[0];
-        C.appendChild(u.toString());
-        if (p.length() > 0) {
-          C.appendChild(p.toString());
+        C.appendChild(assetsXml.toString());
+        if (aliasesXml.length() > 0) {
+          C.appendChild(aliasesXml.toString());
         }
-        _ = new AssetLibrary(`_assets@${l}`, I);
-        _.loadFromResource(I, e);
+        assetLibrary = new AssetLibrary(`_assets@${className}`, I);
+        assetLibrary.loadFromResource(I, resource);
       }
-      let m = _ == null ? new definition(this, t) : new definition(this, t, _);
-      if (_ != null && m.assets !== _) {
-        _.dispose();
+      let component = assetLibrary == null ? new definition(this, flags) : new definition(this, flags, assetLibrary);
+      if (assetLibrary != null && component.assets !== assetLibrary) {
+        assetLibrary.dispose();
         this.error(
-          `Component "${l}" did not save provided asset library!`,
+          `Component "${className}" did not save provided asset library!`,
           true,
           Core.ERROR_CATEGORY_PREPARE_COMPONENT,
         );
         return null;
       }
-      let v = f.child("interface");
-      let w = [];
-      for (let I of v.toArray()) {
+      let interfacesXml = componentXml.child("interface");
+      let identifiers = [];
+      for (let I of interfacesXml.toArray()) {
         let C = String(I.attribute("iid"));
-        let definition = a.getDefinition(C) ?? getDefinitionByName(C);
+        let definition = domain.getDefinition(C) ?? getDefinitionByName(C);
         if (definition == null) throw new InvalidComponentException(`Identifier class defined in manifest not found: ${C}`);
-        let R = new definition();
-        if (m.interfaceStructList.find(R) == null) {
-          m.interfaceStructList.insert(new InterfaceStruct(R, m));
+        let identifier = new definition();
+        if (component.interfaceStructList.find(identifier) == null) {
+          component.interfaceStructList.insert(new InterfaceStruct(identifier, component));
         }
-        w.push(R);
+        identifiers.push(identifier);
       }
-      this.attachComponent(m, w);
-      d = m;
+      this.attachComponent(component, identifiers);
+      preparedComponent = component;
     }
-    return d;
+    return preparedComponent;
   }
-  attachComponent(component, t) {
+  attachComponent(component, identifiers) {
     if (this._components.includes(component)) {
       this.error(`Component ${String(component)} already attached to context!`, false);
       return;
@@ -134,23 +134,23 @@ var ComponentContext = class extends Component {
       component.events.addEventListener?.(Component.COMPONENT_EVENT_UNLOCKED, this.componentUnlockEventHandler);
       component.events.addEventListener?.(Component.INTERNAL_EVENT_UNLOCKED, this.componentUnlockEventHandler);
     }
-    for (let r of t) {
+    for (let r of identifiers) {
       if (component.interfaceStructList.find(r) == null) {
         component.interfaceStructList.insert(new InterfaceStruct(r, component));
       }
       this.interfaceStructList.insert(new InterfaceStruct(r, component));
     }
     if (!component.locked)
-      for (let r of t)
+      for (let r of identifiers)
         if (this.hasQueueForInterface(r)) {
           this.announceInterfaceAvailability(r, component);
         }
   }
   detachComponent(component) {
-    let t = this.interfaceStructList.getIndexByImplementor(component);
-    for (; t >= 0;) {
-      this.interfaceStructList.remove(t);
-      t = this.interfaceStructList.getIndexByImplementor(component);
+    let structIndex = this.interfaceStructList.getIndexByImplementor(component);
+    for (; structIndex >= 0;) {
+      this.interfaceStructList.remove(structIndex);
+      structIndex = this.interfaceStructList.getIndexByImplementor(component);
     }
     let index = this._components.indexOf(component);
     if (index >= 0) {
@@ -159,29 +159,29 @@ var ComponentContext = class extends Component {
       component.events.removeEventListener?.(Component.INTERNAL_EVENT_UNLOCKED, this.componentUnlockEventHandler);
     }
   }
-  queueInterface(e, callback = null) {
-    let structByInterface = this.interfaceStructList.getStructByInterface(e);
+  queueInterface(identifier, callback = null) {
+    let structByInterface = this.interfaceStructList.getStructByInterface(identifier);
     if (structByInterface != null) {
-      if (structByInterface.unknown === this && structByInterface.iis === getQualifiedClassName(e)) return super.queueInterface(e, callback);
-      let a = structByInterface.unknown?.queueInterface(e, callback);
-      if (a != null) return a;
+      if (structByInterface.unknown === this && structByInterface.iis === getQualifiedClassName(identifier)) return super.queueInterface(identifier, callback);
+      let unknown = structByInterface.unknown?.queueInterface(identifier, callback);
+      if (unknown != null) return unknown;
     }
     if (callback != null) {
-      this.addQueueeForInterface(e, callback);
+      this.addQueueeForInterface(identifier, callback);
       if (this.context != null && this.context !== this) {
-        this.context.queueInterface(e, this.onParentInterfaceAvailable);
+        this.context.queueInterface(identifier, this.onParentInterfaceAvailable);
       }
     }
     return null;
   }
-  registerUpdateReceiver(e, t) {
+  registerUpdateReceiver(receiver, priority) {
     if (this.root !== this) {
-      this.root.registerUpdateReceiver(e, t);
+      this.root.registerUpdateReceiver(receiver, priority);
     }
   }
-  removeUpdateReceiver(e) {
+  removeUpdateReceiver(receiver) {
     if (this.root !== this) {
-      this.root.removeUpdateReceiver(e);
+      this.root.removeUpdateReceiver(receiver);
     }
   }
   dispose() {
@@ -202,25 +202,25 @@ var ComponentContext = class extends Component {
       super.dispose();
     }
   }
-  toXMLString(e = 0) {
-    let t = "	".repeat(e);
+  toXMLString(indent = 0) {
+    let tabs = "	".repeat(indent);
     let qualifiedClassName = getQualifiedClassName(this);
-    let a = `${t}<context class="${qualifiedClassName}" >
+    let xml = `${tabs}<context class="${qualifiedClassName}" >
 `;
-    let s = [];
-    let o = this.interfaceStructList.mapStructsByImplementor(this, s);
-    for (let i = 0; i < o; i++) {
-      let c = s[i];
-      a += `${t}	<interface iid="${c.iis}" refs="${c.references}"/>
+    let structs = [];
+    let structCount = this.interfaceStructList.mapStructsByImplementor(this, structs);
+    for (let i = 0; i < structCount; i++) {
+      let struct = structs[i];
+      xml += `${tabs}	<interface iid="${struct.iis}" refs="${struct.references}"/>
 `;
     }
-    for (let d of this._components)
-      if (d !== this) {
-        a += d.toXMLString(e + 1);
+    for (let component of this._components)
+      if (component !== this) {
+        xml += component.toXMLString(indent + 1);
       }
-    a += `${t}</context>
+    xml += `${tabs}</context>
 `;
-    return a;
+    return xml;
   }
   addLinkEventTracker(linkEventTracker) {
     if (!this._linkEventTrackers.includes(linkEventTracker)) {
@@ -233,40 +233,40 @@ var ComponentContext = class extends Component {
       this._linkEventTrackers.splice(index, 1);
     }
   }
-  createLinkEvent(e) {
-    for (let t of this._linkEventTrackers)
-      if (t.linkPattern.length === 0 || e.startsWith(t.linkPattern)) {
-        t.linkReceived(e);
+  createLinkEvent(link) {
+    for (let tracker of this._linkEventTrackers)
+      if (tracker.linkPattern.length === 0 || link.startsWith(tracker.linkPattern)) {
+        tracker.linkReceived(link);
       }
   }
   get linkEventTrackers() {
     return this._linkEventTrackers;
   }
-  addQueueeForInterface(e, callback) {
-    let r = this.getQueueForInterface(e);
-    if (r == null) {
-      r = new ComponentInterfaceQueue(e);
-      this._queuees.push(r);
+  addQueueeForInterface(identifier, callback) {
+    let queue = this.getQueueForInterface(identifier);
+    if (queue == null) {
+      queue = new ComponentInterfaceQueue(identifier);
+      this._queuees.push(queue);
     }
-    r.receivers.unshift(callback);
+    queue.receivers.unshift(callback);
   }
-  hasQueueForInterface(e) {
-    return this.getQueueForInterface(e) != null;
+  hasQueueForInterface(identifier) {
+    return this.getQueueForInterface(identifier) != null;
   }
-  getQueueForInterface(e) {
-    let qualifiedClassName = getQualifiedClassName(e);
-    return this._queuees.find((r) => getQualifiedClassName(r.identifier) === qualifiedClassName) ?? null;
+  getQueueForInterface(identifier) {
+    let qualifiedClassName = getQualifiedClassName(identifier);
+    return this._queuees.find((queue) => getQualifiedClassName(queue.identifier) === qualifiedClassName) ?? null;
   }
-  announceInterfaceAvailability(e, component) {
-    let queueForInterface = this.getQueueForInterface(e);
+  announceInterfaceAvailability(identifier, component) {
+    let queueForInterface = this.getQueueForInterface(identifier);
     if (queueForInterface != null)
       for (; queueForInterface.receivers.length > 0;) {
-        let a = queueForInterface.receivers.pop();
-        let s = component.queueInterface(e);
-        if (s == null) {
-          this.error(`Interface ${String(e)} still unavailable!`, true, Core.ERROR_CATEGORY_INTERFACE_AVAILABILITY);
+        let receiver = queueForInterface.receivers.pop();
+        let unknown = component.queueInterface(identifier);
+        if (unknown == null) {
+          this.error(`Interface ${String(identifier)} still unavailable!`, true, Core.ERROR_CATEGORY_INTERFACE_AVAILABILITY);
         }
-        a?.(e, s);
+        receiver?.(identifier, unknown);
       }
   }
   removeLibraryLoader(libraryLoader) {
@@ -279,28 +279,28 @@ var ComponentContext = class extends Component {
       this._loaders.splice(index, 1);
     }
   }
-  getManifestXml(e) {
+  getManifestXml(resource) {
     try {
-      let manifest = e.manifest;
+      let manifest = resource.manifest;
       if (manifest != null && typeof manifest == "object" && "toXMLString" in manifest) return manifest;
       if (typeof manifest == "function") {
-        let r = new manifest();
-        return xmlFactory(r.readUTFBytes(r.length));
+        let byteArray = new manifest();
+        return xmlFactory(byteArray.readUTFBytes(byteArray.length));
       }
     } catch {
       return null;
     }
     return null;
   }
-  loadReadyHandler = __name((e) => {
-    let target = e.target;
+  loadReadyHandler = __name((event) => {
+    let target = event.target;
     if (target != null) {
       this.removeLibraryLoader(target);
       this.prepareComponent(target.resource, Component.COMPONENT_FLAG_NULL, target.domain);
     }
   }, "loadReadyHandler");
-  loadErrorHandler = __name((e) => {
-    let target = e.target;
+  loadErrorHandler = __name((event) => {
+    let target = event.target;
     let lastErrorMessage = target?.getLastErrorMessage() ?? "";
     if (target != null) {
       this.removeLibraryLoader(target);
@@ -311,28 +311,28 @@ var ComponentContext = class extends Component {
       );
     }
   }, "loadErrorHandler");
-  loadDebugHandler = __name((e) => {
-    let target = e.target;
+  loadDebugHandler = __name((event) => {
+    let target = event.target;
     if (target != null) {
       this.debug(target.getLastDebugMessage());
     }
   }, "loadDebugHandler");
-  onParentInterfaceAvailable = __name((e, t) => {
-    if (t instanceof Component) {
-      this.announceInterfaceAvailability(e, t);
+  onParentInterfaceAvailable = __name((identifier, unknown) => {
+    if (unknown instanceof Component) {
+      this.announceInterfaceAvailability(identifier, unknown);
     }
   }, "onParentInterfaceAvailable");
-  componentUnlockEventHandler = __name((e) => {
-    let unknown = e.unknown;
+  componentUnlockEventHandler = __name((event) => {
+    let unknown = event.unknown;
     if (unknown != null && !unknown.disposed) {
       unknown.events.removeEventListener?.(Component.COMPONENT_EVENT_UNLOCKED, this.componentUnlockEventHandler);
       unknown.events.removeEventListener?.(Component.INTERNAL_EVENT_UNLOCKED, this.componentUnlockEventHandler);
     }
     if (!this.disposed && unknown != null) {
-      let r = [];
-      for (this.interfaceStructList.mapStructsByImplementor(unknown, r); r.length > 0 && !unknown.disposed && !this.disposed;) {
-        let a = r.pop();
-        this.announceInterfaceAvailability(a.iid, unknown);
+      let structs = [];
+      for (this.interfaceStructList.mapStructsByImplementor(unknown, structs); structs.length > 0 && !unknown.disposed && !this.disposed;) {
+        let struct = structs.pop();
+        this.announceInterfaceAvailability(struct.iid, unknown);
       }
       this.root.events.dispatchEvent?.(new FlashEvent(Component.COMPONENT_EVENT_UNLOCKED));
     }

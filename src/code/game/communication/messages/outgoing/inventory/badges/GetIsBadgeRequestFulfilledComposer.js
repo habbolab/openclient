@@ -3,8 +3,8 @@ var GetIsBadgeRequestFulfilledComposer = class {
     __name(this, "GetIsBadgeRequestFulfilledComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(requestCode) {
+    this._data.push(requestCode);
   }
   get disposed() {
     return false;

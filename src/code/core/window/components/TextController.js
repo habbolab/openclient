@@ -25,22 +25,48 @@ var TextController = class TextController extends WindowController {
   _etchingPosition = TextStyle.BOTTOM;
   _defaultTextFormat = new FlashTextFormat();
   _settingRectangle = false;
-  constructWindow(e, t, r, a, s, o, d, c, f = null, l = null, b = 0, _ = "") {
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
     if (this._field == null) {
       this._field = new TextField();
-      if (o != null) {
-        this._field.width = o.width;
-        this._field.height = o.height;
+      if (rectangle != null) {
+        this._field.width = rectangle.width;
+        this._field.height = rectangle.height;
       }
       this._field.antiAliasType = ___i.ADVANCED;
       this._field.gridFitType = GridFitType.PIXEL;
       this._field.mouseWheelEnabled = false;
     }
-    this._margins = new TextMargins(0, 0, 0, 0, (u) => this.setTextMargins(u));
+    this._margins = new TextMargins(0, 0, 0, 0, (textMargins) => this.setTextMargins(textMargins));
     this._textStyleName = String(
-      s.getWindowFactory().getThemeManager().getPropertyDefaults(r).get(PropertyKeys.TEXT_STYLE),
+      context.getWindowFactory().getThemeManager().getPropertyDefaults(style).get(PropertyKeys.TEXT_STYLE),
     );
-    super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
+    super.constructWindow(
+      name,
+      type,
+      style,
+      param,
+      context,
+      rectangle,
+      parent,
+      procedure,
+      properties,
+      tags,
+      id,
+      dynamicStyle,
+    );
     this._field.addEventListener(FlashEvent.SCROLL, this._textFieldScrolledListener);
     TextController.setTextFormatting(this);
     TextStyleManager.events?.addEventListener?.(FlashEvent.CHANGE, this.onTextStyleChanged);
@@ -54,15 +80,15 @@ var TextController = class TextController extends WindowController {
   onTextFieldScrolled(event) {
     let maxScrollH = this._field.maxScrollH;
     let maxScrollV = this._field.maxScrollV;
-    let a = maxScrollH > 0 ? this._field.scrollH / maxScrollH : 0;
-    let s = maxScrollV > 1 ? (this._field.scrollV - 1) / (maxScrollV - 1) : 0;
+    let scrollH = maxScrollH > 0 ? this._field.scrollH / maxScrollH : 0;
+    let scrollV = maxScrollV > 1 ? (this._field.scrollV - 1) / (maxScrollV - 1) : 0;
     if (
-      !(this._scrollH === a && this._scrollV === s) &&
-      ((this._scrollH = a), (this._scrollV = s), this._events != null)
+      !(this._scrollH === scrollH && this._scrollV === scrollV) &&
+      ((this._scrollH = scrollH), (this._scrollV = scrollV), this._events != null)
     ) {
-      let o = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_SCROLL, this, null);
-      this._events.dispatchEvent(o);
-      o.recycle();
+      let windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_SCROLL, this, null);
+      this._events.dispatchEvent(windowEvent);
+      windowEvent.recycle();
     }
   }
   get antiAliasType() {
@@ -223,95 +249,95 @@ var TextController = class TextController extends WindowController {
   get background() {
     return this._field.background;
   }
-  set antiAliasType(e) {
-    TextController.setAntiAliasType(this, e);
+  set antiAliasType(antiAliasType) {
+    TextController.setAntiAliasType(this, antiAliasType);
   }
-  set autoSize(e) {
-    TextController.setAutoSize(this, e);
+  set autoSize(autoSize) {
+    TextController.setAutoSize(this, autoSize);
   }
-  set bold(e) {
-    TextController.setBold(this, e);
+  set bold(bold) {
+    TextController.setBold(this, bold);
   }
-  set border(e) {
-    TextController.setBorder(this, e);
+  set border(border) {
+    TextController.setBorder(this, border);
   }
-  set borderColor(e) {
-    TextController.setBorderColor(this, e);
+  set borderColor(borderColor) {
+    TextController.setBorderColor(this, borderColor);
   }
   set defaultTextFormat(textFormat) {
     TextController.setDefaultTextFormat(this, textFormat);
   }
-  set embedFonts(e) {
-    TextController.setEmbedFonts(this, e);
+  set embedFonts(embedFonts) {
+    TextController.setEmbedFonts(this, embedFonts);
   }
-  set fontFace(e) {
-    TextController.setFontFace(this, e);
+  set fontFace(fontFace) {
+    TextController.setFontFace(this, fontFace);
   }
-  set fontSize(e) {
-    TextController.setFontSize(this, e);
+  set fontSize(fontSize) {
+    TextController.setFontSize(this, fontSize);
   }
-  set gridFitType(e) {
-    TextController.setGridFitType(this, e);
+  set gridFitType(gridFitType) {
+    TextController.setGridFitType(this, gridFitType);
   }
-  set htmlText(e) {
-    TextController.setHtmlText(this, e);
+  set htmlText(htmlText) {
+    TextController.setHtmlText(this, htmlText);
   }
-  set italic(e) {
-    TextController.setItalic(this, e);
+  set italic(italic) {
+    TextController.setItalic(this, italic);
   }
-  set kerning(e) {
-    TextController.setKerning(this, e);
+  set kerning(kerning) {
+    TextController.setKerning(this, kerning);
   }
-  set maxChars(e) {
-    TextController.setMaxChars(this, e);
+  set maxChars(maxChars) {
+    TextController.setMaxChars(this, maxChars);
   }
-  set multiline(e) {
-    TextController.setMultiline(this, e);
+  set multiline(multiline) {
+    TextController.setMultiline(this, multiline);
   }
-  set restrict(e) {
-    TextController.setRestrict(this, e);
+  set restrict(restrict) {
+    TextController.setRestrict(this, restrict);
   }
-  set sharpness(e) {
-    TextController.setSharpness(this, e);
+  set sharpness(sharpness) {
+    TextController.setSharpness(this, sharpness);
   }
-  set spacing(e) {
-    TextController.setSpacing(this, e);
+  set spacing(spacing) {
+    TextController.setSpacing(this, spacing);
   }
-  set textColor(e) {
-    TextController.setTextColor(this, e);
+  set textColor(textColor) {
+    TextController.setTextColor(this, textColor);
   }
-  set textBackground(e) {
-    TextController.setTextBackground(this, e);
+  set textBackground(textBackground) {
+    TextController.setTextBackground(this, textBackground);
   }
-  set textBackgroundColor(e) {
-    TextController.setTextBackgroundColor(this, e);
+  set textBackgroundColor(textBackgroundColor) {
+    TextController.setTextBackgroundColor(this, textBackgroundColor);
   }
   set textStyle(textStyle) {
     TextController.setTextStyle(this, textStyle);
   }
-  set thickness(e) {
-    TextController.setThickness(this, e);
+  set thickness(thickness) {
+    TextController.setThickness(this, thickness);
   }
-  set underline(e) {
-    TextController.setUnderline(this, e);
+  set underline(underline) {
+    TextController.setUnderline(this, underline);
   }
-  set wordWrap(e) {
-    TextController.setWordWrap(this, e);
+  set wordWrap(wordWrap) {
+    TextController.setWordWrap(this, wordWrap);
   }
-  set maxLines(e) {
-    TextController.setMaxLines(this, e);
+  set maxLines(maxLines) {
+    TextController.setMaxLines(this, maxLines);
   }
-  set leading(e) {
-    TextController.setLeading(this, e);
+  set leading(leading) {
+    TextController.setLeading(this, leading);
   }
-  set overflowReplace(e) {
-    TextController.setOverflowReplace(this, e);
+  set overflowReplace(overflowReplace) {
+    TextController.setOverflowReplace(this, overflowReplace);
   }
-  set etchingColor(e) {
-    TextController.setEtchingColor(this, e);
+  set etchingColor(etchingColor) {
+    TextController.setEtchingColor(this, etchingColor);
   }
-  set etchingPosition(e) {
-    TextController.setEtchingPosition(this, e);
+  set etchingPosition(etchingPosition) {
+    TextController.setEtchingPosition(this, etchingPosition);
   }
   set scrollH(scrollH) {
     if (scrollH !== this._scrollH) {
@@ -337,8 +363,8 @@ var TextController = class TextController extends WindowController {
       }
     }
   }
-  set scrollStepH(e) {}
-  set scrollStepV(e) {}
+  set scrollStepH(scrollStepH) {}
+  set scrollStepV(scrollStepV) {}
   set text(caption) {
     if (caption != null) {
       if (this._localized) {
@@ -360,17 +386,17 @@ var TextController = class TextController extends WindowController {
   set caption(text) {
     this.text = text;
   }
-  set color(e) {
-    super.color = e;
-    this._field.backgroundColor = e;
+  set color(color) {
+    super.color = color;
+    this._field.backgroundColor = color;
   }
-  set background(e) {
-    super.background = e;
-    this._field.background = e;
+  set background(background) {
+    super.background = background;
+    this._field.background = background;
   }
-  set localization(e) {
-    if (e != null && this._field != null) {
-      this._field.text = this.limitStringLength(e);
+  set localization(localization) {
+    if (localization != null && this._field != null) {
+      this._field.text = this.limitStringLength(localization);
       this.refreshTextImage();
     }
   }
@@ -378,37 +404,37 @@ var TextController = class TextController extends WindowController {
     this._field.styleSheet = styleSheet;
     this.refreshTextImage();
   }
-  limitStringLength(e) {
-    return this.maxChars > 0 ? e.substr(0, this.maxChars) : e;
+  limitStringLength(text) {
+    return this.maxChars > 0 ? text.substr(0, this.maxChars) : text;
   }
-  setRectangle(e, t, r, a) {
+  setRectangle(x, y, width, height) {
     if (this._settingRectangle || !this.multiline || !this.wordWrap) {
-      super.setRectangle(e, t, r, a);
+      super.setRectangle(x, y, width, height);
       return;
     }
-    if (this._x === e && this._modelWidth === r) {
-      super.setRectangle(e, t, r, a);
+    if (this._x === x && this._modelWidth === width) {
+      super.setRectangle(x, y, width, height);
       return;
     }
     this._settingRectangle = true;
     let autoSize = this.autoSize;
     this.autoSize = TextFieldAutoSize.NONE;
-    super.setRectangle(e, t, r, a);
+    super.setRectangle(x, y, width, height);
     this.autoSize = autoSize;
     this._settingRectangle = false;
   }
   clone() {
-    let e = super.clone();
-    e._field.backgroundColor = this.color;
-    e._field.background = this.background;
-    e._field.antiAliasType = ___i.ADVANCED;
-    e._field.gridFitType = GridFitType.PIXEL;
-    e._scrollH = this._scrollH;
-    e._scrollV = this._scrollV;
-    e._margins = this._margins.clone((t) => e.setTextMargins(t));
-    e._autoSize = this._autoSize;
-    e._localized = this._localized;
-    return e;
+    let clone = super.clone();
+    clone._field.backgroundColor = this.color;
+    clone._field.background = this.background;
+    clone._field.antiAliasType = ___i.ADVANCED;
+    clone._field.gridFitType = GridFitType.PIXEL;
+    clone._scrollH = this._scrollH;
+    clone._scrollV = this._scrollV;
+    clone._margins = this._margins.clone((textMargins) => clone.setTextMargins(textMargins));
+    clone._autoSize = this._autoSize;
+    clone._localized = this._localized;
+    return clone;
   }
   dispose() {
     this.immediateClickMode = false;
@@ -434,22 +460,25 @@ var TextController = class TextController extends WindowController {
     ) {
       let delta = windowEvent.delta;
       if (delta !== 0) {
-        let a = this._field.maxScrollV - 1;
-        let s = this._scrollVFraction - delta;
-        let o = Math.trunc(s);
-        let d = Math.max(1, Math.min(this._field.maxScrollV, this._field.scrollV + o));
-        let c = d !== this._field.scrollV;
-        let f = (d - 1) / a;
-        let l = f !== this._scrollV;
-        if (c) {
-          this._field.scrollV = d;
+        let maxScrollLines = this._field.maxScrollV - 1;
+        let scrollOffset = this._scrollVFraction - delta;
+        let lineDelta = Math.trunc(scrollOffset);
+        let newScrollV = Math.max(1, Math.min(this._field.maxScrollV, this._field.scrollV + lineDelta));
+        let scrollVChanged = newScrollV !== this._field.scrollV;
+        let scrollPosition = (newScrollV - 1) / maxScrollLines;
+        let scrollPositionChanged = scrollPosition !== this._scrollV;
+        if (scrollVChanged) {
+          this._field.scrollV = newScrollV;
         }
-        this._scrollVFraction = (d === 1 && s < 0) || (d === this._field.maxScrollV && s > 0) ? 0 : s - o;
-        this._scrollV = f;
-        if (c) {
+        this._scrollVFraction =
+          (newScrollV === 1 && scrollOffset < 0) || (newScrollV === this._field.maxScrollV && scrollOffset > 0)
+            ? 0
+            : scrollOffset - lineDelta;
+        this._scrollV = scrollPosition;
+        if (scrollVChanged) {
           this.refreshTextImage();
         }
-        if (c || l) {
+        if (scrollVChanged || scrollPositionChanged) {
           this.dispatchScrolledEvent();
         }
         return true;
@@ -457,144 +486,155 @@ var TextController = class TextController extends WindowController {
     }
     return super.update(windowController, windowEvent);
   }
-  refreshTextImage(e = false) {
+  refreshTextImage(suppressResizeEvent = false) {
     if (this._drawing) return;
     this._drawing = true;
     this._isOverflown = false;
-    let t = this._margins.left + this._margins.right;
-    let r = this._margins.top + this._margins.bottom;
-    let a = this._modelWidth - t;
-    let s = this._modelHeight - r;
-    let o = Math.floor(this._field.width) + (this._field.border ? 1 : 0);
-    let d = false;
+    let horizontalMargins = this._margins.left + this._margins.right;
+    let verticalMargins = this._margins.top + this._margins.bottom;
+    let availableWidth = this._modelWidth - horizontalMargins;
+    let availableHeight = this._modelHeight - verticalMargins;
+    let fieldWidth = Math.floor(this._field.width) + (this._field.border ? 1 : 0);
+    let resized = false;
     if (
       (this._autoSize === TextFieldAutoSize.NONE || this._autoSize === TextFieldAutoSize.RIGHT) &&
       this.isOverflowReplaceOn
     ) {
       let c = 0;
       let text = this._field.text;
-      if (this._field.textHeight + r > s) {
+      if (this._field.textHeight + verticalMargins > availableHeight) {
         let b = this._field.numLines - 1;
         for (; b >= 0;) {
           let charBoundaries = this._field.getCharBoundaries(this._field.getLineOffset(b));
-          if (charBoundaries != null && charBoundaries.bottom <= s) break;
+          if (charBoundaries != null && charBoundaries.bottom <= availableHeight) break;
           b--;
         }
         if (b >= 0)
           for (
             c = this._field.getLineOffset(b) + this._field.getLineLength(b);
-            this._field.textHeight + r > s && c > 0;
+            this._field.textHeight + verticalMargins > availableHeight && c > 0;
           ) {
             this._field.text = text.slice(0, --c) + this.overflowReplace;
             this._isOverflown = true;
           }
       }
       let text2 = this._field.text;
-      if (this._field.textWidth + t > a) {
+      if (this._field.textWidth + horizontalMargins > availableWidth) {
         let b = this._field.text.length - 1;
         for (; b >= 0;) {
           let charBoundaries = this._field.getCharBoundaries(b);
-          if (charBoundaries != null && charBoundaries.right <= a) break;
+          if (charBoundaries != null && charBoundaries.right <= availableWidth) break;
           b--;
         }
         let textFormat = this.getTextFormat(0, b);
         c = b;
-        let u =
-          t + Number(textFormat.indent ?? 0) + Number(textFormat.leftMargin ?? 0) + Number(textFormat.rightMargin ?? 0);
-        for (; this._field.textWidth + u > a && c > 0;) {
+        let reservedWidth =
+          horizontalMargins +
+          Number(textFormat.indent ?? 0) +
+          Number(textFormat.leftMargin ?? 0) +
+          Number(textFormat.rightMargin ?? 0);
+        for (; this._field.textWidth + reservedWidth > availableWidth && c > 0;) {
           this._field.text = text2.slice(0, --c) + this.overflowReplace;
           this._isOverflown = true;
         }
       }
-      o = Math.floor(this._field.width) + (this._field.border ? 1 : 0);
+      fieldWidth = Math.floor(this._field.width) + (this._field.border ? 1 : 0);
     }
-    if (o !== a) {
+    if (fieldWidth !== availableWidth) {
       if (this._autoSize === TextFieldAutoSize.LEFT) {
-        this.setRectangle(this._x, this._y, o + t, Math.floor(this._field.height) + r);
-        d = true;
+        this.setRectangle(
+          this._x,
+          this._y,
+          fieldWidth + horizontalMargins,
+          Math.floor(this._field.height) + verticalMargins,
+        );
+        resized = true;
       } else {
         if (this._autoSize === TextFieldAutoSize.NONE) {
-          this._field.width = a - (this._field.border ? 1 : 0);
-          this._field.height = s - (this._field.border ? 1 : 0);
+          this._field.width = availableWidth - (this._field.border ? 1 : 0);
+          this._field.height = availableHeight - (this._field.border ? 1 : 0);
         }
       }
     }
-    if (this._field.height + (this._field.border ? 1 : 0) < s) {
+    if (this._field.height + (this._field.border ? 1 : 0) < availableHeight) {
       if (this._autoSize === TextFieldAutoSize.NONE) {
-        this._field.height = s - (this._field.border ? 1 : 0);
+        this._field.height = availableHeight - (this._field.border ? 1 : 0);
       } else {
-        this.height = Math.floor(this._field.height) + r;
-        d = true;
+        this.height = Math.floor(this._field.height) + verticalMargins;
+        resized = true;
       }
     } else {
-      if (this._field.height + (this._field.border ? 1 : 0) > s && this._autoSize !== TextFieldAutoSize.NONE) {
-        this.height = Math.floor(this._field.height) + r;
-        d = true;
+      if (
+        this._field.height + (this._field.border ? 1 : 0) > availableHeight &&
+        this._autoSize !== TextFieldAutoSize.NONE
+      ) {
+        this.height = Math.floor(this._field.height) + verticalMargins;
+        resized = true;
       }
     }
     this._drawing = false;
     this._context.invalidate(this, null, WindowRedrawFlag.REDRAW);
-    if (!d && !e && this._events) {
+    if (!resized && !suppressResizeEvent && this._events) {
       let c = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_RESIZED, this, null);
       this._events.dispatchEvent(c);
       c.recycle();
     }
   }
-  appendText(e) {
-    this._field.appendText(e);
+  appendText(text) {
+    this._field.appendText(text);
     this.refreshTextImage();
   }
-  getCharBoundaries(e) {
-    return this._field.getCharBoundaries(e);
+  getCharBoundaries(charIndex) {
+    return this._field.getCharBoundaries(charIndex);
   }
-  getCharIndexAtPoint(e, t) {
-    return this._field.getCharIndexAtPoint(e, t);
+  getCharIndexAtPoint(x, y) {
+    return this._field.getCharIndexAtPoint(x, y);
   }
-  getFirstCharInParagraph(e) {
-    return this._field.getFirstCharInParagraph(e);
+  getFirstCharInParagraph(charIndex) {
+    return this._field.getFirstCharInParagraph(charIndex);
   }
-  getImageReference(e) {
-    return this._field.getImageReference(e);
+  getImageReference(id) {
+    return this._field.getImageReference(id);
   }
-  getLineIndexAtPoint(e, t) {
-    return this._field.getLineIndexAtPoint(e, t);
+  getLineIndexAtPoint(x, y) {
+    return this._field.getLineIndexAtPoint(x, y);
   }
-  getLineIndexOfChar(e) {
-    return this._field.getLineIndexOfChar(e);
+  getLineIndexOfChar(charIndex) {
+    return this._field.getLineIndexOfChar(charIndex);
   }
-  getLineLength(e) {
-    return this._field.getLineLength(e);
+  getLineLength(lineIndex) {
+    return this._field.getLineLength(lineIndex);
   }
-  getLineMetrics(e) {
-    return this._field.getLineMetrics(e);
+  getLineMetrics(lineIndex) {
+    return this._field.getLineMetrics(lineIndex);
   }
-  getLineOffset(e) {
-    return this._field.getLineOffset(e);
+  getLineOffset(lineIndex) {
+    return this._field.getLineOffset(lineIndex);
   }
-  getLineText(e) {
-    return this._field.getLineText(e);
+  getLineText(lineIndex) {
+    return this._field.getLineText(lineIndex);
   }
-  getParagraphLength(e) {
-    return this._field.getParagraphLength(e);
+  getParagraphLength(charIndex) {
+    return this._field.getParagraphLength(charIndex);
   }
-  getTextFormat(e = -1, t = -1) {
-    return this._field.getTextFormat(e, t);
+  getTextFormat(beginIndex = -1, endIndex = -1) {
+    return this._field.getTextFormat(beginIndex, endIndex);
   }
-  replaceText(e, t, r) {
-    this._field.replaceText(e, t, r);
+  replaceText(beginIndex, endIndex, newText) {
+    this._field.replaceText(beginIndex, endIndex, newText);
     this.refreshTextImage();
   }
-  setTextFormat(textFormat, t = -1, r = -1) {
-    if (t >= 0 && r > t && r < this._field.length) {
-      this._field.setTextFormat(textFormat, t, r);
+  setTextFormat(textFormat, beginIndex = -1, endIndex = -1) {
+    if (beginIndex >= 0 && endIndex > beginIndex && endIndex < this._field.length) {
+      this._field.setTextFormat(textFormat, beginIndex, endIndex);
       this.refreshTextImage();
     }
   }
   setTextMargins(margins) {
     if (margins !== this._margins) {
       this._margins.dispose();
-      this._margins = new TextMargins(margins.left, margins.top, margins.right, margins.bottom, (t) =>
-        this.setTextMargins(t),
+      this._margins = new TextMargins(margins.left, margins.top, margins.right, margins.bottom, (textMargins) =>
+        this.setTextMargins(textMargins),
       );
     }
     if (this._autoSize === TextFieldAutoSize.LEFT) {
@@ -602,14 +642,14 @@ var TextController = class TextController extends WindowController {
     }
     this.refreshTextImage();
   }
-  parseVariableSet(e) {
-    if (e == null) return;
+  parseVariableSet(xml) {
+    if (xml == null) return;
     let habboMap = new HabboMap();
-    XMLVariableParser.parseVariableList(e.children(), habboMap);
+    XMLVariableParser.parseVariableList(xml.children(), habboMap);
     this._drawing = true;
-    for (let r of habboMap.getKeys()) {
-      let a = TextController.PROPERTY_SETTER_TABLE.get(r);
-      a?.(this, habboMap.getValue(r));
+    for (let key of habboMap.getKeys()) {
+      let setter = TextController.PROPERTY_SETTER_TABLE.get(key);
+      setter?.(this, habboMap.getValue(key));
     }
     this._drawing = false;
   }
@@ -619,9 +659,9 @@ var TextController = class TextController extends WindowController {
       return;
     }
     this._drawing = true;
-    for (let t of pendingProperties) {
-      let r = TextController.PROPERTY_SETTER_TABLE.get(t.key);
-      r?.(this, t.value);
+    for (let property of pendingProperties) {
+      let setter = TextController.PROPERTY_SETTER_TABLE.get(property.key);
+      setter?.(this, property.value);
     }
     this._drawing = false;
     this._pendingProperties = null;
@@ -631,7 +671,9 @@ var TextController = class TextController extends WindowController {
   get properties() {
     let properties = super.properties;
     let style = TextStyleManager.getStyle(this._textStyleName) ?? new TextStyle();
-    let r = Number(style.color != null ? style.color : this.getDefaultProperty(PropertyKeys.TEXT_COLOR).value);
+    let defaultTextColor = Number(
+      style.color != null ? style.color : this.getDefaultProperty(PropertyKeys.TEXT_COLOR).value,
+    );
     properties.push(this.createProperty(PropertyKeys.ALWAYS_SHOW_SELECTION, this._field.alwaysShowSelection));
     properties.push(
       new PropertyStruct(
@@ -685,7 +727,7 @@ var TextController = class TextController extends WindowController {
         PropertyKeys.TEXT_COLOR,
         this._field.textColor,
         PropertyStruct.HEX,
-        this._field.textColor !== r,
+        this._field.textColor !== defaultTextColor,
       ),
     );
     properties.push(this.createProperty(PropertyKeys.TEXT_STYLE, this._textStyleName));
@@ -769,34 +811,34 @@ var TextController = class TextController extends WindowController {
   resetExplicitStyle() {
     this._explicitStyle = new TextStyle();
   }
-  replaceNonRenderableCharacters(e) {
+  replaceNonRenderableCharacters(text) {
     let textFormat = this._field.getTextFormat();
-    if (!textFormat || !textFormat.font) return e;
-    let r;
-    for (let s of TextController.ALL_FONTS)
-      if (s.fontName.toLowerCase() === String(textFormat.font).toLowerCase()) {
-        r = s;
+    if (!textFormat || !textFormat.font) return text;
+    let font;
+    for (let candidateFont of TextController.ALL_FONTS)
+      if (candidateFont.fontName.toLowerCase() === String(textFormat.font).toLowerCase()) {
+        font = candidateFont;
       }
-    if (r == null || r.hasGlyphs(e)) return e;
-    let a = "";
-    for (let i = 0; i < e.length; i++) {
-      let o = e.charAt(i);
+    if (font == null || font.hasGlyphs(text)) return text;
+    let result = "";
+    for (let i = 0; i < text.length; i++) {
+      let char = text.charAt(i);
       if (
-        !r.hasGlyphs(o) &&
-        o !== "\r" &&
-        o !==
+        !font.hasGlyphs(char) &&
+        char !== "\r" &&
+        char !==
           `
 `
       ) {
-        a +=
+        result +=
           TextController.REPLACE_RANDOM_CHARS[Math.floor(Math.random() * TextController.REPLACE_RANDOM_CHARS.length)];
       } else {
-        a += o;
+        result += char;
       }
     }
-    return a;
+    return result;
   }
-  onTextStyleChanged = __name((e) => {
+  onTextStyleChanged = __name((event) => {
     TextController.setTextFormatting(this);
     this.refreshTextImage();
   }, "onTextStyleChanged");
@@ -807,39 +849,39 @@ var TextController = class TextController extends WindowController {
       TextStyleManager.getStyle(textController._textStyleName) ??
       TextStyleManager.getStyle(TextStyleManager.REGULAR) ??
       new TextStyle();
-    let s = field.defaultTextFormat.clone();
+    let textFormat = field.defaultTextFormat.clone();
     if (!style.color) {
       style.color = 0;
     }
     if (!explicitStyle.fontFamily) {
-      s.font = style.fontFamily;
+      textFormat.font = style.fontFamily;
     }
     if (!explicitStyle.fontSize) {
-      s.size = style.fontSize;
+      textFormat.size = style.fontSize;
     }
     if (!explicitStyle.color) {
-      s.color = style.color;
+      textFormat.color = style.color;
     }
     if (!explicitStyle.fontWeight) {
-      s.bold = style.fontWeight === FontStyleName.BOLD ? true : null;
+      textFormat.bold = style.fontWeight === FontStyleName.BOLD ? true : null;
     }
     if (!explicitStyle.fontStyle) {
-      s.italic = style.fontStyle === FontStyleName.ITALIC ? true : null;
+      textFormat.italic = style.fontStyle === FontStyleName.ITALIC ? true : null;
     }
     if (!explicitStyle.textDecoration) {
-      s.underline = style.textDecoration === TextStyle.UNDERLINE ? true : null;
+      textFormat.underline = style.textDecoration === TextStyle.UNDERLINE ? true : null;
     }
     if (!explicitStyle.textIndent) {
-      s.indent = style.textIndent;
+      textFormat.indent = style.textIndent;
     }
     if (!explicitStyle.leading) {
-      s.leading = style.leading;
+      textFormat.leading = style.leading;
     }
     if (!explicitStyle.kerning) {
-      s.kerning = style.kerning;
+      textFormat.kerning = style.kerning;
     }
     if (!explicitStyle.letterSpacing) {
-      s.letterSpacing = style.letterSpacing;
+      textFormat.letterSpacing = style.letterSpacing;
     }
     if (!explicitStyle.antiAliasType) {
       if (style.antiAliasType === ___i.NORMAL) {
@@ -862,25 +904,25 @@ var TextController = class TextController extends WindowController {
       textController.etchingPosition = String(style.etchingPosition);
     }
     if (!style.fontWeight && !explicitStyle.fontWeight) {
-      s.bold = false;
+      textFormat.bold = false;
     }
     if (!style.fontStyle && !explicitStyle.fontStyle) {
-      s.italic = false;
+      textFormat.italic = false;
     }
     if (!style.textDecoration && !explicitStyle.textDecoration) {
-      s.underline = false;
+      textFormat.underline = false;
     }
     if (!style.textIndent && !explicitStyle.textIndent) {
-      s.indent = 0;
+      textFormat.indent = 0;
     }
     if (!style.leading && !explicitStyle.leading) {
-      s.leading = 0;
+      textFormat.leading = 0;
     }
     if (!style.kerning && !explicitStyle.kerning) {
-      s.kerning = false;
+      textFormat.kerning = false;
     }
     if (!style.letterSpacing && !explicitStyle.letterSpacing) {
-      s.letterSpacing = 0;
+      textFormat.letterSpacing = 0;
     }
     if (!style.antiAliasType && !explicitStyle.antiAliasType) {
       field.antiAliasType = ___i.ADVANCED;
@@ -898,10 +940,10 @@ var TextController = class TextController extends WindowController {
     if (style.etchingPosition == null && explicitStyle.etchingPosition == null) {
       textController.etchingPosition = TextStyle.BOTTOM;
     }
-    field.setTextFormat(s);
-    field.embedFonts = FontEnum.isEmbeddedFont(s.font ?? "");
-    field.defaultTextFormat = s;
-    textController._defaultTextFormat = s;
+    field.setTextFormat(textFormat);
+    field.embedFonts = FontEnum.isEmbeddedFont(textFormat.font ?? "");
+    field.defaultTextFormat = textFormat;
+    textController._defaultTextFormat = textFormat;
   }
   static createPropertySetterTable() {
     let map = new Map();
@@ -943,51 +985,51 @@ var TextController = class TextController extends WindowController {
     map.set(PropertyKeys.OVERFLOW_REPLACE, TextController.setOverflowReplace);
     return map;
   }
-  static cloneTextFormat(e) {
+  static cloneTextFormat(textFormat) {
     let flashTextFormat = new FlashTextFormat(
-      e.font,
-      e.size,
-      e.color,
-      e.bold,
-      e.italic,
-      e.underline,
-      e.url,
-      e.target,
-      e.align,
-      e.leftMargin,
-      e.rightMargin,
-      e.indent,
-      e.leading,
+      textFormat.font,
+      textFormat.size,
+      textFormat.color,
+      textFormat.bold,
+      textFormat.italic,
+      textFormat.underline,
+      textFormat.url,
+      textFormat.target,
+      textFormat.align,
+      textFormat.leftMargin,
+      textFormat.rightMargin,
+      textFormat.indent,
+      textFormat.leading,
     );
-    flashTextFormat.kerning = e.kerning;
-    flashTextFormat.letterSpacing = e.letterSpacing;
+    flashTextFormat.kerning = textFormat.kerning;
+    flashTextFormat.letterSpacing = textFormat.letterSpacing;
     return flashTextFormat;
   }
-  static setAntiAliasType(textController, t) {
-    let r = t === ___i.NORMAL ? ___i.NORMAL : ___i.ADVANCED;
-    textController._explicitStyle.antiAliasType = r;
-    textController._field.antiAliasType = r;
+  static setAntiAliasType(textController, value) {
+    let antiAliasType = value === ___i.NORMAL ? ___i.NORMAL : ___i.ADVANCED;
+    textController._explicitStyle.antiAliasType = antiAliasType;
+    textController._field.antiAliasType = antiAliasType;
     textController.refreshTextImage();
   }
-  static setAlwaysShowSelection(textController, t) {
-    textController._field.alwaysShowSelection = !!t;
+  static setAlwaysShowSelection(textController, value) {
+    textController._field.alwaysShowSelection = !!value;
   }
-  static setTextBackground(textController, t) {
-    textController.background = !!t;
+  static setTextBackground(textController, value) {
+    textController.background = !!value;
   }
-  static setTextBackgroundColor(textController, t) {
-    textController.color = Number(t);
+  static setTextBackgroundColor(textController, value) {
+    textController.color = Number(value);
   }
-  static setBorder(textController, t) {
-    textController._field.border = !!t;
+  static setBorder(textController, value) {
+    textController._field.border = !!value;
     textController.refreshTextImage();
   }
-  static setBorderColor(textController, t) {
-    textController._field.borderColor = Number(t);
+  static setBorderColor(textController, value) {
+    textController._field.borderColor = Number(value);
     textController.refreshTextImage();
   }
-  static setCondenseWhite(textController, t) {
-    textController._field.condenseWhite = !!t;
+  static setCondenseWhite(textController, value) {
+    textController._field.condenseWhite = !!value;
     textController.refreshTextImage();
   }
   static setDefaultTextFormat(textController, textFormat) {
@@ -996,111 +1038,112 @@ var TextController = class TextController extends WindowController {
       textController.refreshTextImage();
     }
   }
-  static setEmbedFonts(textController, t) {
-    textController._field.embedFonts = !!t;
+  static setEmbedFonts(textController, value) {
+    textController._field.embedFonts = !!value;
   }
-  static setGridFitType(textController, t) {
-    textController._field.gridFitType = String(t);
+  static setGridFitType(textController, value) {
+    textController._field.gridFitType = String(value);
     textController.refreshTextImage();
   }
-  static setMaxChars(textController, t) {
-    textController._field.maxChars = Number(t);
+  static setMaxChars(textController, value) {
+    textController._field.maxChars = Number(value);
     textController.refreshTextImage();
   }
-  static setMouseWheelEnabled(textController, t) {
-    textController._field.mouseWheelEnabled = !!t;
+  static setMouseWheelEnabled(textController, value) {
+    textController._field.mouseWheelEnabled = !!value;
   }
-  static setMultiline(textController, t) {
-    textController._field.multiline = !!t;
+  static setMultiline(textController, value) {
+    textController._field.multiline = !!value;
     textController.refreshTextImage();
   }
-  static setRestrict(textController, t) {
-    textController._field.restrict = t == null ? null : String(t);
+  static setRestrict(textController, value) {
+    textController._field.restrict = value == null ? null : String(value);
   }
-  static setSharpness(textController, t) {
-    textController._field.sharpness = Number(t);
+  static setSharpness(textController, value) {
+    textController._field.sharpness = Number(value);
     textController.refreshTextImage();
-    textController._explicitStyle.sharpness = Number(t);
+    textController._explicitStyle.sharpness = Number(value);
   }
-  static setTextColor(textController, t) {
-    textController._field.textColor = Number(t);
+  static setTextColor(textController, value) {
+    textController._field.textColor = Number(value);
     textController.refreshTextImage();
-    textController._explicitStyle.color = Number(t);
+    textController._explicitStyle.color = Number(value);
   }
-  static setThickness(textController, t) {
-    textController._field.thickness = Number(t);
+  static setThickness(textController, value) {
+    textController._field.thickness = Number(value);
     textController.refreshTextImage();
-    textController._explicitStyle.thickness = Number(t);
+    textController._explicitStyle.thickness = Number(value);
   }
-  static setWordWrap(textController, t) {
-    textController._field.wordWrap = !!t;
-    textController.refreshTextImage();
-  }
-  static setOverflowReplace(textController, t) {
-    textController._overFlowReplace = String(t ?? "");
+  static setWordWrap(textController, value) {
+    textController._field.wordWrap = !!value;
     textController.refreshTextImage();
   }
-  static setEtchingColor(textController, t) {
-    textController._etchingColor = Number(t);
+  static setOverflowReplace(textController, value) {
+    textController._overFlowReplace = String(value ?? "");
+    textController.refreshTextImage();
+  }
+  static setEtchingColor(textController, value) {
+    textController._etchingColor = Number(value);
     textController.refreshTextImage();
     textController._explicitStyle.etchingColor = textController._etchingColor;
   }
-  static setEtchingPosition(textController, t) {
-    textController._etchingPosition = String(t);
+  static setEtchingPosition(textController, value) {
+    textController._etchingPosition = String(value);
     textController.refreshTextImage();
     textController._explicitStyle.etchingPosition = textController._etchingPosition;
   }
   dispatchScrolledEvent() {
     if (this._events != null) {
-      let e = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_SCROLL, this, null);
-      this._events.dispatchEvent(e);
-      e.recycle();
+      let windowEvent = WindowEvent.allocate(WindowEvent.WINDOW_EVENT_SCROLL, this, null);
+      this._events.dispatchEvent(windowEvent);
+      windowEvent.recycle();
     }
   }
-  static setAutoSize(textController, t) {
-    let r = String(t);
-    if (r === textController._autoSize) return;
-    textController._autoSize = r;
-    textController._field.autoSize = r !== TextFieldAutoSize.NONE ? TextFieldAutoSize.LEFT : TextFieldAutoSize.NONE;
-    let a = textController.defaultTextFormat.clone();
-    switch (r) {
+  static setAutoSize(textController, value) {
+    let autoSize = String(value);
+    if (autoSize === textController._autoSize) return;
+    textController._autoSize = autoSize;
+    textController._field.autoSize =
+      autoSize !== TextFieldAutoSize.NONE ? TextFieldAutoSize.LEFT : TextFieldAutoSize.NONE;
+    let textFormat = textController.defaultTextFormat.clone();
+    switch (autoSize) {
       case TextFieldAutoSize.CENTER:
-        a.align = TextFormatAlign.CENTER;
+        textFormat.align = TextFormatAlign.CENTER;
         break;
       case TextFieldAutoSize.RIGHT:
-        a.align = TextFormatAlign.RIGHT;
+        textFormat.align = TextFormatAlign.RIGHT;
         break;
       default:
-        a.align = TextFormatAlign.LEFT;
+        textFormat.align = TextFormatAlign.LEFT;
     }
-    textController.setTextFormat(TextController.cloneTextFormat(a));
-    textController.defaultTextFormat = a;
+    textController.setTextFormat(TextController.cloneTextFormat(textFormat));
+    textController.defaultTextFormat = textFormat;
     textController.refreshTextImage();
   }
-  static setBold(textController, t) {
-    let r = textController.defaultTextFormat.clone();
-    r.bold = !!t;
-    textController.setTextFormat(TextController.cloneTextFormat(r));
-    textController.defaultTextFormat = r;
+  static setBold(textController, value) {
+    let textFormat = textController.defaultTextFormat.clone();
+    textFormat.bold = !!value;
+    textController.setTextFormat(TextController.cloneTextFormat(textFormat));
+    textController.defaultTextFormat = textFormat;
     textController._explicitStyle.fontWeight = TextStyle.BOLD;
   }
-  static setFontFace(textController, t) {
-    let r = textController.defaultTextFormat.clone();
-    r.font = String(t);
-    textController.setTextFormat(TextController.cloneTextFormat(r));
-    textController._field.embedFonts = FontEnum.isEmbeddedFont(String(t));
-    textController.defaultTextFormat = r;
-    textController._explicitStyle.fontFamily = String(t);
+  static setFontFace(textController, value) {
+    let textFormat = textController.defaultTextFormat.clone();
+    textFormat.font = String(value);
+    textController.setTextFormat(TextController.cloneTextFormat(textFormat));
+    textController._field.embedFonts = FontEnum.isEmbeddedFont(String(value));
+    textController.defaultTextFormat = textFormat;
+    textController._explicitStyle.fontFamily = String(value);
   }
-  static setFontSize(textController, t) {
-    let r = textController.defaultTextFormat.clone();
-    r.size = Number(t);
-    textController.setTextFormat(TextController.cloneTextFormat(r));
-    textController.defaultTextFormat = r;
-    textController._explicitStyle.fontSize = Number(t);
+  static setFontSize(textController, value) {
+    let textFormat = textController.defaultTextFormat.clone();
+    textFormat.size = Number(value);
+    textController.setTextFormat(TextController.cloneTextFormat(textFormat));
+    textController.defaultTextFormat = textFormat;
+    textController._explicitStyle.fontSize = Number(value);
   }
-  static setHtmlText(textController, t) {
-    if (t != null) {
+  static setHtmlText(textController, value) {
+    if (value != null) {
       if (textController._localized) {
         textController.context?.removeLocalizationListener(
           textController._caption.slice(2, textController._caption.indexOf("}")),
@@ -1108,7 +1151,7 @@ var TextController = class TextController extends WindowController {
         );
         textController._localized = false;
       }
-      textController._caption = String(t);
+      textController._caption = String(value);
       if (textController._caption.charAt(0) === "$" && textController._caption.charAt(1) === "{") {
         textController.context?.registerLocalizationListener(
           textController._caption.slice(2, textController._caption.indexOf("}")),
@@ -1121,103 +1164,111 @@ var TextController = class TextController extends WindowController {
       }
     }
   }
-  static setItalic(textController, t) {
-    let r = textController.defaultTextFormat.clone();
-    r.italic = !!t;
-    textController.setTextFormat(TextController.cloneTextFormat(r));
-    textController.defaultTextFormat = r;
-    textController._explicitStyle.fontStyle = t ? TextStyle.ITALIC : TextStyle.NORMAL;
+  static setItalic(textController, value) {
+    let textFormat = textController.defaultTextFormat.clone();
+    textFormat.italic = !!value;
+    textController.setTextFormat(TextController.cloneTextFormat(textFormat));
+    textController.defaultTextFormat = textFormat;
+    textController._explicitStyle.fontStyle = value ? TextStyle.ITALIC : TextStyle.NORMAL;
   }
-  static setKerning(textController, t) {
-    let r = textController.defaultTextFormat.clone();
-    r.kerning = !!t;
-    let a = TextController.cloneTextFormat(r);
-    a.kerning = !!t;
-    textController.setTextFormat(a);
-    textController.defaultTextFormat = r;
-    textController._explicitStyle.kerning = !!t;
+  static setKerning(textController, value) {
+    let textFormat = textController.defaultTextFormat.clone();
+    textFormat.kerning = !!value;
+    let clonedFormat = TextController.cloneTextFormat(textFormat);
+    clonedFormat.kerning = !!value;
+    textController.setTextFormat(clonedFormat);
+    textController.defaultTextFormat = textFormat;
+    textController._explicitStyle.kerning = !!value;
   }
   static setTextMarginMap(textController, map) {
-    let r = map;
+    let marginMap = map;
     if (textController._margins) {
-      textController._margins.assign(Number(r.left), Number(r.top), Number(r.right), Number(r.bottom), (a) =>
-        textController.setTextMargins(a),
+      textController._margins.assign(
+        Number(marginMap.left),
+        Number(marginMap.top),
+        Number(marginMap.right),
+        Number(marginMap.bottom),
+        (textMargins) => textController.setTextMargins(textMargins),
       );
     } else {
-      textController._margins = new TextMargins(Number(r.left), Number(r.top), Number(r.right), Number(r.bottom), (a) =>
-        textController.setTextMargins(a),
+      textController._margins = new TextMargins(
+        Number(marginMap.left),
+        Number(marginMap.top),
+        Number(marginMap.right),
+        Number(marginMap.bottom),
+        (textMargins) => textController.setTextMargins(textMargins),
       );
     }
     textController.refreshTextImage();
   }
-  static setMarginLeft(textController, t) {
-    if (textController._margins && textController._margins.left !== Number(t)) {
-      textController.margins.left = Number(t);
+  static setMarginLeft(textController, value) {
+    if (textController._margins && textController._margins.left !== Number(value)) {
+      textController.margins.left = Number(value);
     }
   }
-  static setMarginTop(textController, t) {
-    if (textController._margins && textController._margins.top !== Number(t)) {
-      textController.margins.top = Number(t);
+  static setMarginTop(textController, value) {
+    if (textController._margins && textController._margins.top !== Number(value)) {
+      textController.margins.top = Number(value);
     }
   }
-  static setMarginRight(textController, t) {
-    if (textController._margins && textController._margins.right !== Number(t)) {
-      textController.margins.right = Number(t);
+  static setMarginRight(textController, value) {
+    if (textController._margins && textController._margins.right !== Number(value)) {
+      textController.margins.right = Number(value);
     }
   }
-  static setMarginBottom(textController, t) {
-    if (textController._margins && textController._margins.bottom !== Number(t)) {
-      textController.margins.bottom = Number(t);
+  static setMarginBottom(textController, value) {
+    if (textController._margins && textController._margins.bottom !== Number(value)) {
+      textController.margins.bottom = Number(value);
     }
   }
-  static setMaxLines(textController, t) {
-    textController._maxLines = Number(t);
+  static setMaxLines(textController, value) {
+    textController._maxLines = Number(value);
     textController.refreshTextImage();
   }
-  static setLeading(textController, t) {
-    let r = textController.defaultTextFormat.clone();
-    r.leading = Number(t);
-    let a = TextController.cloneTextFormat(r);
-    a.leading = Number(t);
-    textController.setTextFormat(a);
-    textController.defaultTextFormat = r;
-    textController._explicitStyle.leading = Number(t);
+  static setLeading(textController, value) {
+    let textFormat = textController.defaultTextFormat.clone();
+    textFormat.leading = Number(value);
+    let clonedFormat = TextController.cloneTextFormat(textFormat);
+    clonedFormat.leading = Number(value);
+    textController.setTextFormat(clonedFormat);
+    textController.defaultTextFormat = textFormat;
+    textController._explicitStyle.leading = Number(value);
   }
-  static setSpacing(textController, t) {
-    let r = textController.defaultTextFormat.clone();
-    r.letterSpacing = Number(t);
-    let a = TextController.cloneTextFormat(r);
-    a.letterSpacing = Number(t);
-    textController.setTextFormat(a);
-    textController.defaultTextFormat = r;
-    textController._explicitStyle.letterSpacing = Number(t);
+  static setSpacing(textController, value) {
+    let textFormat = textController.defaultTextFormat.clone();
+    textFormat.letterSpacing = Number(value);
+    let clonedFormat = TextController.cloneTextFormat(textFormat);
+    clonedFormat.letterSpacing = Number(value);
+    textController.setTextFormat(clonedFormat);
+    textController.defaultTextFormat = textFormat;
+    textController._explicitStyle.letterSpacing = Number(value);
   }
   static setTextStyle(textController, textStyle) {
     if (!(textStyle instanceof TextStyle)) return;
-    let r = TextStyleManager.getStyle(textStyle.name);
-    if (r && !r.equals(textStyle)) {
-      r = TextStyleManager.findMatchingTextStyle(textStyle.toString()) ?? null;
+    let matchingStyle = TextStyleManager.getStyle(textStyle.name);
+    if (matchingStyle && !matchingStyle.equals(textStyle)) {
+      matchingStyle = TextStyleManager.findMatchingTextStyle(textStyle.toString()) ?? null;
     }
-    if (r) {
-      textController._textStyleName = r.name;
+    if (matchingStyle) {
+      textController._textStyleName = matchingStyle.name;
       TextController.setTextFormatting(textController);
       textController.refreshTextImage();
     }
   }
-  static setTextStyleString(textController, t) {
-    let r = String(t);
-    let a = TextStyleManager.getStyle(r) ?? TextStyleManager.findMatchingTextStyle(r) ?? null;
-    if (a) {
-      textController._textStyleName = a.name;
+  static setTextStyleString(textController, value) {
+    let styleString = String(value);
+    let style = TextStyleManager.getStyle(styleString) ?? TextStyleManager.findMatchingTextStyle(styleString) ?? null;
+    if (style) {
+      textController._textStyleName = style.name;
       TextController.setTextFormatting(textController);
       textController.refreshTextImage();
     } else {
-      a = TextStyleManager.parseCSS(r)[0];
-      if (a) {
-        if (!TextStyleManager.getStyle(a.name)) {
-          TextStyleManager.setStyle(a.name, a);
+      style = TextStyleManager.parseCSS(styleString)[0];
+      if (style) {
+        if (!TextStyleManager.getStyle(style.name)) {
+          TextStyleManager.setStyle(style.name, style);
         }
-        TextController.setTextStyle(textController, a);
+        TextController.setTextStyle(textController, style);
       }
     }
     if (textController._autoSize === TextFieldAutoSize.CENTER) {
@@ -1226,11 +1277,11 @@ var TextController = class TextController extends WindowController {
       textController._field.setTextFormat(flashTextFormat);
     }
   }
-  static setUnderline(textController, t) {
-    let r = textController.defaultTextFormat.clone();
-    r.underline = !!t;
-    textController.setTextFormat(TextController.cloneTextFormat(r));
-    textController.defaultTextFormat = r;
-    textController._explicitStyle.textDecoration = t ? TextStyle.UNDERLINE : TextStyle.NONE;
+  static setUnderline(textController, value) {
+    let textFormat = textController.defaultTextFormat.clone();
+    textFormat.underline = !!value;
+    textController.setTextFormat(TextController.cloneTextFormat(textFormat));
+    textController.defaultTextFormat = textFormat;
+    textController._explicitStyle.textDecoration = value ? TextStyle.UNDERLINE : TextStyle.NONE;
   }
 };

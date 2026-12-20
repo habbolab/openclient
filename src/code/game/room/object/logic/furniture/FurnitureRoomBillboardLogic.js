@@ -9,14 +9,14 @@ var FurnitureRoomBillboardLogic = class extends FurnitureRoomBrandingLogic {
   getAdClickUrl(roomObjectModelController) {
     return roomObjectModelController.getString(RoomObjectVariableEnum.FURNITURE_BRANDING_URL);
   }
-  handleAdClick(e, t, r) {
-    if (r.startsWith("http")) {
-      HabboWebTools.openWebPage(r);
+  handleAdClick(e, t, clickUrl) {
+    if (clickUrl.startsWith("http")) {
+      HabboWebTools.openWebPage(clickUrl);
       return;
     }
     if (this.eventDispatcher != null && this.object != null) {
       this.eventDispatcher.dispatchEvent?.(
-        new RoomObjectRoomAdEvent(RoomObjectRoomAdEvent.ROOM_AD_FURNI_CLICK, this.object, "", r),
+        new RoomObjectRoomAdEvent(RoomObjectRoomAdEvent.ROOM_AD_FURNI_CLICK, this.object, "", clickUrl),
       );
     }
   }

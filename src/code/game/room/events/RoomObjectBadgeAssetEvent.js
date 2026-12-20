@@ -1,6 +1,6 @@
 var RoomObjectBadgeAssetEvent = class extends RoomObjectEvent {
-  constructor(t, roomObject, badgeId, groupBadge = true, o = false, d = false) {
-    super(t, roomObject, o, d);
+  constructor(type, roomObject, badgeId, groupBadge = true, bubbles = false, cancelable = false) {
+    super(type, roomObject, bubbles, cancelable);
     this._badgeId = badgeId;
     this._groupBadge = groupBadge;
   }

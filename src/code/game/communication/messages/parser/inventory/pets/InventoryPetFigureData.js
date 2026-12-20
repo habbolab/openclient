@@ -21,9 +21,9 @@ var InventoryPetFigureData = class {
     }
   }
   get figureString() {
-    let e = `${this.typeId} ${this.paletteId} ${this.color}`;
-    e += ` ${this.customPartCount}`;
-    for (let t of this.customParts) e += ` ${t}`;
-    return e;
+    let figureString = `${this.typeId} ${this.paletteId} ${this.color}`;
+    figureString += ` ${this.customPartCount}`;
+    for (let customPart of this.customParts) figureString += ` ${customPart}`;
+    return figureString;
   }
 };

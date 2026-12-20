@@ -26,9 +26,9 @@ var SearchResultSet = class {
   get blocks() {
     return this._blocks;
   }
-  findGuestRoom(e) {
-    for (let t of this._blocks) {
-      let guestRoom = t.findGuestRoom(e);
+  findGuestRoom(flatId) {
+    for (let block of this._blocks) {
+      let guestRoom = block.findGuestRoom(flatId);
       if (guestRoom) return guestRoom;
     }
     return null;

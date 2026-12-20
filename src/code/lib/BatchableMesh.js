@@ -40,20 +40,20 @@ var BatchableMesh = class {
   get uvs() {
     let buffer = this.geometry.getBuffer("aUV");
     let data = buffer.data;
-    let a = data;
+    let uvs = data;
     let textureMatrix = this.texture.textureMatrix;
     if (!textureMatrix.isSimple) {
-      a = this._transformedUvs;
+      uvs = this._transformedUvs;
       if (this._textureMatrixUpdateId !== textureMatrix._updateID || this._uvUpdateId !== buffer._updateID) {
-        if (!a || a.length < data.length) {
-          a = this._transformedUvs = new Float32Array(data.length);
+        if (!uvs || uvs.length < data.length) {
+          uvs = this._transformedUvs = new Float32Array(data.length);
         }
         this._textureMatrixUpdateId = textureMatrix._updateID;
         this._uvUpdateId = buffer._updateID;
-        textureMatrix.multiplyUvs(data, a);
+        textureMatrix.multiplyUvs(data, uvs);
       }
     }
-    return a;
+    return uvs;
   }
   get positions() {
     return this.geometry.positions;

@@ -5,11 +5,13 @@ var GuildForumSelectorCatalogWidget = class extends GuildSelectorCatalogWidget {
   constructor(e, guildMembershipsController) {
     super(e, guildMembershipsController);
   }
-  filterGroupMemberships(e) {
+  filterGroupMemberships(groupMemberships) {
     let catalog = this._guildMembershipsController?.catalog;
     let userId = catalog?.sessionDataManager?.userId ?? -1;
-    let a = catalog?.sessionDataManager?.hasSecurity(SecurityLevelEnum.EMPLOYEE) ?? false;
-    return e.filter((s) => s.hasForum || s.ownerId === userId || a);
+    let isEmployee = catalog?.sessionDataManager?.hasSecurity(SecurityLevelEnum.EMPLOYEE) ?? false;
+    return groupMemberships.filter(
+      (groupEntryData) => groupEntryData.hasForum || groupEntryData.ownerId === userId || isEmployee,
+    );
   }
   selectGroup(groupEntryData) {
     super.selectGroup(groupEntryData);

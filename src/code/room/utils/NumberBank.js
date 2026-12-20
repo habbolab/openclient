@@ -19,17 +19,17 @@ var NumberBank = class {
   }
   reserveNumber() {
     if ((this._freeNumbers?.length ?? 0) > 0) {
-      let e = this._freeNumbers.pop();
-      this._reservedNumbers.push(e);
-      return e;
+      let number = this._freeNumbers.pop();
+      this._reservedNumbers.push(number);
+      return number;
     }
     return -1;
   }
-  freeNumber(e) {
-    let index = this._reservedNumbers?.indexOf(e) ?? -1;
+  freeNumber(number) {
+    let index = this._reservedNumbers?.indexOf(number) ?? -1;
     if (index >= 0) {
       this._reservedNumbers.splice(index, 1);
-      this._freeNumbers.push(e);
+      this._freeNumbers.push(number);
     }
   }
 };

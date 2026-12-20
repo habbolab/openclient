@@ -1,124 +1,124 @@
-var requireDesUtils = __commonJS((qu) => {
+var requireDesUtils = __commonJS((exports) => {
   "use strict";
 
-  qu.readUInt32BE = __name(function (e, t) {
-    var r = (e[0 + t] << 24) | (e[1 + t] << 16) | (e[2 + t] << 8) | e[3 + t];
-    return r >>> 0;
+  exports.readUInt32BE = __name(function (bytes, offset) {
+    var value = (bytes[0 + offset] << 24) | (bytes[1 + offset] << 16) | (bytes[2 + offset] << 8) | bytes[3 + offset];
+    return value >>> 0;
   }, "readUInt32BE");
-  qu.writeUInt32BE = __name(function (e, t, r) {
-    e[0 + r] = t >>> 24;
-    e[1 + r] = (t >>> 16) & 255;
-    e[2 + r] = (t >>> 8) & 255;
-    e[3 + r] = t & 255;
+  exports.writeUInt32BE = __name(function (bytes, value, offset) {
+    bytes[0 + offset] = value >>> 24;
+    bytes[1 + offset] = (value >>> 16) & 255;
+    bytes[2 + offset] = (value >>> 8) & 255;
+    bytes[3 + offset] = value & 255;
   }, "writeUInt32BE");
-  qu.ip = __name(function (e, t, r, a) {
-    for (var s = 0, o = 0, d = 6; d >= 0; d -= 2) {
-      for (var c = 0; c <= 24; c += 8) {
-        s <<= 1;
-        s |= (t >>> (c + d)) & 1;
+  exports.ip = __name(function (inLeft, inRight, output, outputOffset) {
+    for (var outLeft = 0, outRight = 0, bitIndex = 6; bitIndex >= 0; bitIndex -= 2) {
+      for (var byteShift = 0; byteShift <= 24; byteShift += 8) {
+        outLeft <<= 1;
+        outLeft |= (inRight >>> (byteShift + bitIndex)) & 1;
       }
-      for (var c = 0; c <= 24; c += 8) {
-        s <<= 1;
-        s |= (e >>> (c + d)) & 1;
-      }
-    }
-    for (var d = 6; d >= 0; d -= 2) {
-      for (var c = 1; c <= 25; c += 8) {
-        o <<= 1;
-        o |= (t >>> (c + d)) & 1;
-      }
-      for (var c = 1; c <= 25; c += 8) {
-        o <<= 1;
-        o |= (e >>> (c + d)) & 1;
+      for (var byteShift = 0; byteShift <= 24; byteShift += 8) {
+        outLeft <<= 1;
+        outLeft |= (inLeft >>> (byteShift + bitIndex)) & 1;
       }
     }
-    r[a + 0] = s >>> 0;
-    r[a + 1] = o >>> 0;
+    for (var bitIndex = 6; bitIndex >= 0; bitIndex -= 2) {
+      for (var byteShift = 1; byteShift <= 25; byteShift += 8) {
+        outRight <<= 1;
+        outRight |= (inRight >>> (byteShift + bitIndex)) & 1;
+      }
+      for (var byteShift = 1; byteShift <= 25; byteShift += 8) {
+        outRight <<= 1;
+        outRight |= (inLeft >>> (byteShift + bitIndex)) & 1;
+      }
+    }
+    output[outputOffset + 0] = outLeft >>> 0;
+    output[outputOffset + 1] = outRight >>> 0;
   }, "ip");
-  qu.rip = __name(function (e, t, r, a) {
-    for (var s = 0, o = 0, d = 0; d < 4; d++)
-      for (var c = 24; c >= 0; c -= 8) {
-        s <<= 1;
-        s |= (t >>> (c + d)) & 1;
-        s <<= 1;
-        s |= (e >>> (c + d)) & 1;
+  exports.rip = __name(function (inLeft, inRight, output, outputOffset) {
+    for (var outLeft = 0, outRight = 0, bitIndex = 0; bitIndex < 4; bitIndex++)
+      for (var byteShift = 24; byteShift >= 0; byteShift -= 8) {
+        outLeft <<= 1;
+        outLeft |= (inRight >>> (byteShift + bitIndex)) & 1;
+        outLeft <<= 1;
+        outLeft |= (inLeft >>> (byteShift + bitIndex)) & 1;
       }
-    for (var d = 4; d < 8; d++)
-      for (var c = 24; c >= 0; c -= 8) {
-        o <<= 1;
-        o |= (t >>> (c + d)) & 1;
-        o <<= 1;
-        o |= (e >>> (c + d)) & 1;
+    for (var bitIndex = 4; bitIndex < 8; bitIndex++)
+      for (var byteShift = 24; byteShift >= 0; byteShift -= 8) {
+        outRight <<= 1;
+        outRight |= (inRight >>> (byteShift + bitIndex)) & 1;
+        outRight <<= 1;
+        outRight |= (inLeft >>> (byteShift + bitIndex)) & 1;
       }
-    r[a + 0] = s >>> 0;
-    r[a + 1] = o >>> 0;
+    output[outputOffset + 0] = outLeft >>> 0;
+    output[outputOffset + 1] = outRight >>> 0;
   }, "rip");
-  qu.pc1 = __name(function (e, t, r, a) {
-    for (var s = 0, o = 0, d = 7; d >= 5; d--) {
-      for (var c = 0; c <= 24; c += 8) {
-        s <<= 1;
-        s |= (t >> (c + d)) & 1;
+  exports.pc1 = __name(function (inLeft, inRight, output, outputOffset) {
+    for (var outLeft = 0, outRight = 0, bitIndex = 7; bitIndex >= 5; bitIndex--) {
+      for (var byteShift = 0; byteShift <= 24; byteShift += 8) {
+        outLeft <<= 1;
+        outLeft |= (inRight >> (byteShift + bitIndex)) & 1;
       }
-      for (var c = 0; c <= 24; c += 8) {
-        s <<= 1;
-        s |= (e >> (c + d)) & 1;
-      }
-    }
-    for (var c = 0; c <= 24; c += 8) {
-      s <<= 1;
-      s |= (t >> (c + d)) & 1;
-    }
-    for (var d = 1; d <= 3; d++) {
-      for (var c = 0; c <= 24; c += 8) {
-        o <<= 1;
-        o |= (t >> (c + d)) & 1;
-      }
-      for (var c = 0; c <= 24; c += 8) {
-        o <<= 1;
-        o |= (e >> (c + d)) & 1;
+      for (var byteShift = 0; byteShift <= 24; byteShift += 8) {
+        outLeft <<= 1;
+        outLeft |= (inLeft >> (byteShift + bitIndex)) & 1;
       }
     }
-    for (var c = 0; c <= 24; c += 8) {
-      o <<= 1;
-      o |= (e >> (c + d)) & 1;
+    for (var byteShift = 0; byteShift <= 24; byteShift += 8) {
+      outLeft <<= 1;
+      outLeft |= (inRight >> (byteShift + bitIndex)) & 1;
     }
-    r[a + 0] = s >>> 0;
-    r[a + 1] = o >>> 0;
+    for (var bitIndex = 1; bitIndex <= 3; bitIndex++) {
+      for (var byteShift = 0; byteShift <= 24; byteShift += 8) {
+        outRight <<= 1;
+        outRight |= (inRight >> (byteShift + bitIndex)) & 1;
+      }
+      for (var byteShift = 0; byteShift <= 24; byteShift += 8) {
+        outRight <<= 1;
+        outRight |= (inLeft >> (byteShift + bitIndex)) & 1;
+      }
+    }
+    for (var byteShift = 0; byteShift <= 24; byteShift += 8) {
+      outRight <<= 1;
+      outRight |= (inLeft >> (byteShift + bitIndex)) & 1;
+    }
+    output[outputOffset + 0] = outLeft >>> 0;
+    output[outputOffset + 1] = outRight >>> 0;
   }, "pc1");
-  qu.r28shl = __name(function (e, t) {
-    return ((e << t) & 268435455) | (e >>> (28 - t));
+  exports.r28shl = __name(function (value, shift) {
+    return ((value << shift) & 268435455) | (value >>> (28 - shift));
   }, "r28shl");
   var tle = [
     14, 11, 17, 4, 27, 23, 25, 0, 13, 22, 7, 18, 5, 9, 16, 24, 2, 20, 12, 21, 1, 8, 15, 26, 15, 4, 25, 19, 9, 1, 26, 16,
     5, 11, 23, 8, 12, 7, 17, 0, 22, 3, 10, 14, 6, 20, 27, 24,
   ];
-  qu.pc2 = __name(function (e, t, r, a) {
-    for (var s = 0, o = 0, d = tle.length >>> 1, c = 0; c < d; c++) {
-      s <<= 1;
-      s |= (e >>> tle[c]) & 1;
+  exports.pc2 = __name(function (inLeft, inRight, output, outputOffset) {
+    for (var outLeft = 0, outRight = 0, half = tle.length >>> 1, index = 0; index < half; index++) {
+      outLeft <<= 1;
+      outLeft |= (inLeft >>> tle[index]) & 1;
     }
-    for (var c = d; c < tle.length; c++) {
-      o <<= 1;
-      o |= (t >>> tle[c]) & 1;
+    for (var index = half; index < tle.length; index++) {
+      outRight <<= 1;
+      outRight |= (inRight >>> tle[index]) & 1;
     }
-    r[a + 0] = s >>> 0;
-    r[a + 1] = o >>> 0;
+    output[outputOffset + 0] = outLeft >>> 0;
+    output[outputOffset + 1] = outRight >>> 0;
   }, "pc2");
-  qu.expand = __name(function (e, t, r) {
-    var a = 0;
-    var s = 0;
-    a = ((e & 1) << 5) | (e >>> 27);
-    for (var o = 23; o >= 15; o -= 4) {
-      a <<= 6;
-      a |= (e >>> o) & 63;
+  exports.expand = __name(function (value, output, outputOffset) {
+    var outLeft = 0;
+    var outRight = 0;
+    outLeft = ((value & 1) << 5) | (value >>> 27);
+    for (var shift = 23; shift >= 15; shift -= 4) {
+      outLeft <<= 6;
+      outLeft |= (value >>> shift) & 63;
     }
-    for (var o = 11; o >= 3; o -= 4) {
-      s |= (e >>> o) & 63;
-      s <<= 6;
+    for (var shift = 11; shift >= 3; shift -= 4) {
+      outRight |= (value >>> shift) & 63;
+      outRight <<= 6;
     }
-    s |= ((e & 31) << 1) | (e >>> 31);
-    t[r + 0] = a >>> 0;
-    t[r + 1] = s >>> 0;
+    outRight |= ((value & 31) << 1) | (value >>> 31);
+    output[outputOffset + 0] = outLeft >>> 0;
+    output[outputOffset + 1] = outRight >>> 0;
   }, "expand");
   var bbt = [
     14, 0, 4, 15, 13, 7, 1, 4, 2, 14, 15, 2, 11, 13, 8, 1, 3, 10, 10, 6, 6, 12, 12, 11, 5, 9, 9, 5, 0, 3, 7, 8, 4, 15,
@@ -137,35 +137,35 @@ var requireDesUtils = __commonJS((qu) => {
     2, 12, 13, 1, 2, 15, 8, 13, 4, 8, 6, 10, 15, 3, 11, 7, 1, 4, 10, 12, 9, 5, 3, 6, 14, 11, 5, 0, 0, 14, 12, 9, 7, 2,
     7, 2, 11, 1, 4, 14, 1, 7, 9, 4, 12, 10, 14, 8, 2, 13, 0, 15, 6, 12, 10, 9, 13, 0, 15, 3, 3, 5, 5, 6, 8, 11,
   ];
-  qu.substitute = __name(function (e, t) {
-    for (var r = 0, a = 0; a < 4; a++) {
-      var s = (e >>> (18 - a * 6)) & 63;
-      var o = bbt[a * 64 + s];
-      r <<= 4;
-      r |= o;
+  exports.substitute = __name(function (left, right) {
+    for (var result = 0, boxIndex = 0; boxIndex < 4; boxIndex++) {
+      var chunk = (left >>> (18 - boxIndex * 6)) & 63;
+      var boxValue = bbt[boxIndex * 64 + chunk];
+      result <<= 4;
+      result |= boxValue;
     }
-    for (var a = 0; a < 4; a++) {
-      var s = (t >>> (18 - a * 6)) & 63;
-      var o = bbt[256 + a * 64 + s];
-      r <<= 4;
-      r |= o;
+    for (var boxIndex = 0; boxIndex < 4; boxIndex++) {
+      var chunk = (right >>> (18 - boxIndex * 6)) & 63;
+      var boxValue = bbt[256 + boxIndex * 64 + chunk];
+      result <<= 4;
+      result |= boxValue;
     }
-    return r >>> 0;
+    return result >>> 0;
   }, "substitute");
   var _bt = [
     16, 25, 12, 11, 3, 20, 4, 15, 31, 17, 9, 6, 27, 14, 1, 22, 30, 24, 8, 18, 0, 5, 29, 23, 13, 19, 2, 26, 10, 21, 28,
     7,
   ];
-  qu.permute = __name(function (e) {
-    for (var t = 0, i = 0; i < _bt.length; i++) {
-      t <<= 1;
-      t |= (e >>> _bt[i]) & 1;
+  exports.permute = __name(function (value) {
+    for (var result = 0, i = 0; i < _bt.length; i++) {
+      result <<= 1;
+      result |= (value >>> _bt[i]) & 1;
     }
-    return t >>> 0;
+    return result >>> 0;
   }, "permute");
-  qu.padSplit = __name(function (e, t, r) {
-    for (var a = e.toString(2); a.length < t;) a = "0" + a;
-    for (var s = [], i = 0; i < t; i += r) s.push(a.slice(i, i + r));
-    return s.join(" ");
+  exports.padSplit = __name(function (value, width, chunkSize) {
+    for (var binary = value.toString(2); binary.length < width;) binary = "0" + binary;
+    for (var chunks = [], i = 0; i < width; i += chunkSize) chunks.push(binary.slice(i, i + chunkSize));
+    return chunks.join(" ");
   }, "padSplit");
 });

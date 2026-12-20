@@ -1,9 +1,9 @@
 var sharedTextDecoder = new TextDecoder();
 var FetchAssetLoader = class extends EventDispatcherWrapper {
-  constructor(mimeType, r = -1) {
+  constructor(mimeType, id = -1) {
     super();
     this._mimeType = mimeType;
-    this._id = r;
+    this._id = id;
   }
   static {
     __name(this, "FetchAssetLoader");
@@ -64,7 +64,7 @@ var FetchAssetLoader = class extends EventDispatcherWrapper {
       super.dispose();
     }
   }
-  loadImageElement(t) {
+  loadImageElement(url) {
     this.clearImage();
     let image = new Image();
     this._image = image;
@@ -99,21 +99,21 @@ var FetchAssetLoader = class extends EventDispatcherWrapper {
       this.dispatchEvent(new AssetLoaderEvent(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this._errorCode));
     };
     // patch 072-https-images
-    let address = resolveHttpRequestUrl(t);
+    let address = resolveHttpRequestUrl(url);
     if (location.protocol === "https:") address = address.replace(/^http:\/\//, "https://");
     // end patch 072-https-images
     // patch 070-group-badges
     ocBadges.source(address)
       // patch 075-asset-cache
-      .then(async (a) => {
-        if (a !== address) return a;
-        const link = await ocAssetCache.url(a, image);
-        if (this._image !== image && link !== a) URL.revokeObjectURL(link);
+      .then(async (sourceUrl) => {
+        if (sourceUrl !== address) return sourceUrl;
+        const link = await ocAssetCache.url(sourceUrl, image);
+        if (this._image !== image && link !== sourceUrl) URL.revokeObjectURL(link);
         return link;
       })
       // end patch 075-asset-cache
-      .then((a) => {
-        if (this._image === image) image.src = a;
+      .then((imageUrl) => {
+        if (this._image === image) image.src = imageUrl;
       });
     // end patch 070-group-badges
   }
@@ -132,21 +132,21 @@ var FetchAssetLoader = class extends EventDispatcherWrapper {
       return;
     }
     try {
-      let r = await fetch(resolveHttpRequestUrl(this._request.url), { signal });
-      let uint8Array = new Uint8Array(await r.arrayBuffer());
-      this._errorCode = r.ok ? 0 : r.status;
-      this._mimeType = normalizeMimeType(this._mimeType || r.headers.get("content-type") || "application/octet-stream");
+      let response = await fetch(resolveHttpRequestUrl(this._request.url), { signal });
+      let uint8Array = new Uint8Array(await response.arrayBuffer());
+      this._errorCode = response.ok ? 0 : response.status;
+      this._mimeType = normalizeMimeType(this._mimeType || response.headers.get("content-type") || "application/octet-stream");
       this._bytes = ByteArray.wrapBytes(uint8Array);
       this._bytesLoaded = uint8Array.length;
       this._bytesTotal = uint8Array.length;
       this._content = decodeFetchedContent(this._mimeType, uint8Array, this._bytes);
-      this.dispatchEvent(new AssetLoaderEvent(AssetLoaderEvent.ASSET_LOADER_EVENT_STATUS, r.status));
-      this.dispatchEvent(new AssetLoaderEvent(AssetLoaderEvent.ASSET_LOADER_EVENT_PROGRESS, r.status));
-      if (!r.ok) {
-        this.dispatchEvent(new AssetLoaderEvent(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, r.status));
+      this.dispatchEvent(new AssetLoaderEvent(AssetLoaderEvent.ASSET_LOADER_EVENT_STATUS, response.status));
+      this.dispatchEvent(new AssetLoaderEvent(AssetLoaderEvent.ASSET_LOADER_EVENT_PROGRESS, response.status));
+      if (!response.ok) {
+        this.dispatchEvent(new AssetLoaderEvent(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, response.status));
         return;
       }
-      this.dispatchEvent(new AssetLoaderEvent(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, r.status));
+      this.dispatchEvent(new AssetLoaderEvent(AssetLoaderEvent.ASSET_LOADER_EVENT_COMPLETE, response.status));
     } catch (error) {
       this._errorCode = error instanceof DOMException && error.name === "AbortError" ? 499 : 500;
       this.dispatchEvent(new AssetLoaderEvent(AssetLoaderEvent.ASSET_LOADER_EVENT_ERROR, this._errorCode));

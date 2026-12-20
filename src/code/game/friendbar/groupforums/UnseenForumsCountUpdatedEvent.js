@@ -1,6 +1,6 @@
 var UnseenForumsCountUpdatedEvent = class extends FlashEvent {
-  constructor(t, unseenForumsCount) {
-    super(t);
+  constructor(type, unseenForumsCount) {
+    super(type);
     this._unseenForumsCount = unseenForumsCount;
   }
   static {

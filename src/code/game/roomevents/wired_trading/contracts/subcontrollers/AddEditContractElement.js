@@ -43,8 +43,8 @@ var AddEditContractElement = class AddEditContractElement extends AbstractUbuntu
   get xOffsetFromCenter() {
     return 375;
   }
-  onElementTypeChange = __name((e) => {
-    this._itemSelectionSection.disabled = e !== TradeRequirementNode.TYPE_FURNI;
+  onElementTypeChange = __name((elementType) => {
+    this._itemSelectionSection.disabled = elementType !== TradeRequirementNode.TYPE_FURNI;
   }, "onElementTypeChange");
   set isEditMode(isEditMode) {
     this._isEditMode = isEditMode;
@@ -52,16 +52,16 @@ var AddEditContractElement = class AddEditContractElement extends AbstractUbuntu
       ? "${wiredcontracts.edit_element.title}"
       : "${wiredcontracts.add_element.title}";
   }
-  onEdit = __name((targetRuleEditor, editedNodeId, r) => {
+  onEdit = __name((targetRuleEditor, editedNodeId, node) => {
     this.isEditMode = true;
     this._targetRuleEditor = targetRuleEditor;
     this._editedNodeId = editedNodeId;
     this.footerPreset.saveButtonDisabled = !this.roomEvents.wiredMenu.hasWritePermission;
     this._itemSelectionSection.resetInteractions();
-    this._itemSelectionSection.selectedItem = r.itemType;
-    this._elementTypeGroup.selected = r.type;
-    this._amountInputPreset.value = r.amount;
-    this.onElementTypeChange(r.type);
+    this._itemSelectionSection.selectedItem = node.itemType;
+    this._elementTypeGroup.selected = node.type;
+    this._amountInputPreset.value = node.amount;
+    this.onElementTypeChange(node.type);
     this.showFrame();
   }, "onEdit");
   onAdd = __name((targetRuleEditor) => {
@@ -86,9 +86,9 @@ var AddEditContractElement = class AddEditContractElement extends AbstractUbuntu
     );
   }
   onSaveClicked = __name(() => {
-    let e = this.validate();
-    if (e != null) {
-      this.roomEvents.windowManager.alert("${wiredfurni.error.title}", e, 0, null);
+    let validationError = this.validate();
+    if (validationError != null) {
+      this.roomEvents.windowManager.alert("${wiredfurni.error.title}", validationError, 0, null);
       return;
     }
     if (this._isEditMode) {

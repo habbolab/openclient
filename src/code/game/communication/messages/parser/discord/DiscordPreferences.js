@@ -10,12 +10,12 @@ var DiscordPreferences = class DiscordPreferences {
     this._allowJoining = allowJoining;
   }
   static readFromData(wrapper) {
-    let t = wrapper.readInteger();
-    let r = wrapper.readBoolean();
-    let a = wrapper.readBoolean();
-    let s = wrapper.readBoolean();
-    let o = wrapper.readBoolean();
-    return new DiscordPreferences(t, r, a, s, o);
+    let version = wrapper.readInteger();
+    let showHabbo = wrapper.readBoolean();
+    let shareActivity = wrapper.readBoolean();
+    let hideInHiddenRooms = wrapper.readBoolean();
+    let allowJoining = wrapper.readBoolean();
+    return new DiscordPreferences(version, showHabbo, shareActivity, hideInHiddenRooms, allowJoining);
   }
   get version() {
     return this._version;

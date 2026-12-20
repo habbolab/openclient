@@ -85,8 +85,8 @@ var WiredTransactionDetailsView = class WiredTransactionDetailsView {
     this._extraInfoBubble.visible = false;
     this._window.activate();
   }
-  loc(e) {
-    return this._controller.localizationManager.getLocalization(e, e);
+  loc(key) {
+    return this._controller.localizationManager.getLocalization(key, key);
   }
   dispose() {
     if (!this._disposed) {
@@ -103,21 +103,21 @@ var WiredTransactionDetailsView = class WiredTransactionDetailsView {
       this._disposed = true;
     }
   }
-  onClose = __name((e) => {
+  onClose = __name((windowEvent) => {
     this.hide();
   }, "onClose");
-  onExtraInfoBubbleDeactivates = __name((e) => {
+  onExtraInfoBubbleDeactivates = __name((windowEvent) => {
     this._extraInfoBubble.visible = false;
   }, "onExtraInfoBubbleDeactivates");
-  onExtraButtonClick = __name((e) => {
+  onExtraButtonClick = __name((windowEvent) => {
     this._extraInfoBubble.visible = true;
     WiredChestWrapperView.relocateBubbleFocus(this._extraInfoBubble, this.extraInfoButton);
   }, "onExtraButtonClick");
-  getValueWindow(e) {
-    return this.getPairWindow(e).getListItemAt(1);
+  getValueWindow(name) {
+    return this.getPairWindow(name).getListItemAt(1);
   }
-  getPairWindow(e) {
-    return this._window.findChildByName(`${e}_pair`);
+  getPairWindow(name) {
+    return this._window.findChildByName(`${name}_pair`);
   }
   get closeButton() {
     return this._window.findChildByName("header_button_close");

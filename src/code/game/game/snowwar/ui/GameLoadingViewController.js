@@ -30,7 +30,7 @@ var GameLoadingViewController = class {
     if (desktop != null) {
       desktop.visible = true;
     }
-    for (let t of this._loadingAnimations.values()) t.dispose();
+    for (let loadingAnimation of this._loadingAnimations.values()) loadingAnimation.dispose();
     this._loadingAnimations.clear();
     this._window?.dispose();
     this._window = null;
@@ -62,10 +62,10 @@ var GameLoadingViewController = class {
     );
     this.renderPlayers();
   }
-  showReadyPlayers(e) {
-    for (let t of e) {
-      (this._loadingAnimations.get(t) ?? null)?.dispose();
-      this._loadingAnimations.delete(t);
+  showReadyPlayers(userIds) {
+    for (let userId of userIds) {
+      (this._loadingAnimations.get(userId) ?? null)?.dispose();
+      this._loadingAnimations.delete(userId);
     }
     if (this._loadingAnimations.size === 0 && this._window != null && this._gameEngine.assets != null) {
       let childByName = this._window.findChildByName("mainLoadingIcon");
@@ -101,13 +101,16 @@ var GameLoadingViewController = class {
   }
   renderPlayers() {
     this.clearPlayers();
-    for (let e of (this._lobbyData?.players ?? []).slice().sort(GameLobbyPlayerData.comparePlayersBySkillLevel))
-      this.addPlayer(e);
+    for (let lobbyPlayerData of (this._lobbyData?.players ?? [])
+      .slice()
+      .sort(GameLobbyPlayerData.comparePlayersBySkillLevel))
+      this.addPlayer(lobbyPlayerData);
   }
   clearPlayers() {
-    let e = 1;
-    let t;
-    for (; (t = this._window?.findChildByName(`team${e++}PlayersList`)) != null;) t.destroyListItems();
+    let teamId = 1;
+    let playersList;
+    for (; (playersList = this._window?.findChildByName(`team${teamId++}PlayersList`)) != null;)
+      playersList.destroyListItems();
   }
   addPlayer(gameLobbyPlayerData) {
     let teamId = gameLobbyPlayerData.teamId;
@@ -124,10 +127,15 @@ var GameLoadingViewController = class {
         this.getBitmap("green_square"),
       );
     }
-    let c = teamId === 2 ? 4 : 2;
+    let direction = teamId === 2 ? 4 : 2;
     SnowWarWindowUtils.setElementImage(
       this.getElement(listItemByName, "playerImage"),
-      this.getAvatarFigure(gameLobbyPlayerData.teamId, gameLobbyPlayerData.figure, gameLobbyPlayerData.gender, c),
+      this.getAvatarFigure(
+        gameLobbyPlayerData.teamId,
+        gameLobbyPlayerData.figure,
+        gameLobbyPlayerData.gender,
+        direction,
+      ),
     );
     SnowWarWindowUtils.setCaption(this.getElement(listItemByName2, "playerName"), gameLobbyPlayerData.name);
     SnowWarWindowUtils.hideElement(listItemByName2, "playerStats");
@@ -144,41 +152,52 @@ var GameLoadingViewController = class {
       childByName3.visible = true;
     }
     childByName.addListItem(window);
-    let b = listItemByName3.findChildByName("loadingIcon");
+    let loadingIcon = listItemByName3.findChildByName("loadingIcon");
     (this._loadingAnimations.get(gameLobbyPlayerData.userId) ?? null)?.dispose();
-    if (b != null && this._gameEngine.assets != null) {
+    if (loadingIcon != null && this._gameEngine.assets != null) {
       this._loadingAnimations.set(
         gameLobbyPlayerData.userId,
-        new SnowWarAnimatedWindowElement(this._gameEngine.assets, b, "load_", 8),
+        new SnowWarAnimatedWindowElement(this._gameEngine.assets, loadingIcon, "load_", 8),
       );
-      b.visible = true;
+      loadingIcon.visible = true;
     }
   }
-  getSkillLevelImage(e, t) {
-    e = Math.min(e, 30);
+  getSkillLevelImage(skillLevel, teamId) {
+    skillLevel = Math.min(skillLevel, 30);
     let bitmap = this.getBitmap("star_empty") ?? new BitmapData(1, 1, true, 0);
     let bitmap2 = this.getBitmap("star_filled_bronze") ?? bitmap;
     let bitmap3 = this.getBitmap("star_filled_silver") ?? bitmap;
-    let o = this.getBitmap("star_filled_gold") ?? bitmap;
-    let d = e > 0 ? ((e - 1) % 10) + 1 : 0;
+    let goldBitmap = this.getBitmap("star_filled_gold") ?? bitmap;
+    let filledStars = skillLevel > 0 ? ((skillLevel - 1) % 10) + 1 : 0;
     let bitmapData = new BitmapData(150, 13, true, 0);
     for (let i = 0; i < 10; i++) {
-      let l = t === 1 ? new FlashPoint(i * 15, 0) : new FlashPoint((9 - i) * 15, 0);
-      let b = e > 20 ? (d-- > 0 ? o : bitmap) : e > 10 ? (d-- > 0 ? bitmap3 : bitmap) : d-- > 0 ? bitmap2 : bitmap;
-      bitmapData.copyPixels(b, b.rect, l);
+      let position = teamId === 1 ? new FlashPoint(i * 15, 0) : new FlashPoint((9 - i) * 15, 0);
+      let starBitmap =
+        skillLevel > 20
+          ? filledStars-- > 0
+            ? goldBitmap
+            : bitmap
+          : skillLevel > 10
+            ? filledStars-- > 0
+              ? bitmap3
+              : bitmap
+            : filledStars-- > 0
+              ? bitmap2
+              : bitmap;
+      bitmapData.copyPixels(starBitmap, starBitmap.rect, position);
     }
     return bitmapData;
   }
-  getElement(e, t) {
-    return e.findChildByName(t);
+  getElement(window, childName) {
+    return window.findChildByName(childName);
   }
-  getBitmap(e) {
-    return this._gameEngine.assets?.getAssetByName(e)?.content ?? null;
+  getBitmap(assetName) {
+    return this._gameEngine.assets?.getAssetByName(assetName)?.content ?? null;
   }
-  getAvatarFigure(e, t, r, a) {
-    let figureContainer = this._gameEngine.avatarManager?.createFigureContainer(t);
+  getAvatarFigure(teamId, figure, gender, direction) {
+    let figureContainer = this._gameEngine.avatarManager?.createFigureContainer(figure);
     if (figureContainer == null) return null;
-    switch (e) {
+    switch (teamId) {
       case 1:
         figureContainer.updatePart("ch", 2e4, [1]);
         break;
@@ -193,15 +212,15 @@ var GameLoadingViewController = class {
     let avatarImage = this._gameEngine.avatarManager?.createAvatarImage(
       figureContainer.getFigureString(),
       AvatarScaleType.LARGE_TO_SMALL,
-      r,
+      gender,
       this,
     );
     return avatarImage != null
-      ? (avatarImage.setDirection(AvatarSetType.FULL, a), avatarImage.getCroppedImage(AvatarSetType.FULL))
+      ? (avatarImage.setDirection(AvatarSetType.FULL, direction), avatarImage.getCroppedImage(AvatarSetType.FULL))
       : null;
   }
-  onCancel = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onCancel = __name((mouseEvent) => {
+    if (mouseEvent.type === WindowMouseEvent.CLICK) {
       this.onClose();
     }
   }, "onCancel");

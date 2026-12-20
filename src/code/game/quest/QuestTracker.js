@@ -65,7 +65,7 @@ var QuestTracker = class QuestTracker {
   get disposed() {
     return this._questEngine == null;
   }
-  onQuestCompleted(trackedQuest, t) {
+  onQuestCompleted(trackedQuest, showDialog) {
     if (this._window != null) {
       this.clearPrompt();
       this._trackedQuest = trackedQuest;
@@ -73,7 +73,7 @@ var QuestTracker = class QuestTracker {
       this.refreshTrackerDetails();
       this._successFrame = 0;
       this._trackerAnimationStatus = QuestTracker.TRACKER_ANIMATION_STATUS_COMPLETED_ANIMATION;
-      this._getNextQuestWhenCompletionAnimationFinishes = !t;
+      this._getNextQuestWhenCompletionAnimationFinishes = !showDialog;
     }
   }
   onQuestCancelled() {
@@ -84,9 +84,9 @@ var QuestTracker = class QuestTracker {
       this._trackerAnimationStatus = QuestTracker.TRACKER_ANIMATION_STATUS_SLIDE_OUT;
     }
   }
-  startDefaultCampaign(e) {
+  startDefaultCampaign(defaultCampaign) {
     let integer = this._questEngine?.getInteger("new.identity", 0) ?? 0;
-    if (this._questEngine == null || integer <= 0 || e === "" || this._startQuestTimeout != null) return;
+    if (this._questEngine == null || integer <= 0 || defaultCampaign === "" || this._startQuestTimeout != null) return;
     let integer2 = this._questEngine.getInteger("questing.startQuestDelayInSeconds", 30);
     this._startQuestTimeout = setTimeout(() => this.onStartQuestTimer(), integer2 * 1e3);
   }
@@ -104,9 +104,9 @@ var QuestTracker = class QuestTracker {
   onQuest(trackedQuest) {
     this.clearStartQuestTimeout();
     this.clearNewQuestNotReceivedTimeout();
-    let t = this._window?.visible === true;
+    let wasVisible = this._window?.visible === true;
     if (trackedQuest.waitPeriodSeconds > 0) {
-      if (t) {
+      if (wasVisible) {
         this.setWindowVisible(false);
       }
       return;
@@ -117,7 +117,7 @@ var QuestTracker = class QuestTracker {
     this.refreshPromptFrames();
     this.setWindowVisible(true);
     this.hideSuccessFrames();
-    if (t) {
+    if (wasVisible) {
       if (this._trackerAnimationStatus === QuestTracker.TRACKER_ANIMATION_STATUS_SLIDE_OUT) {
         this._trackerAnimationStatus = QuestTracker.TRACKER_ANIMATION_STATUS_SLIDE_IN;
       }
@@ -142,14 +142,14 @@ var QuestTracker = class QuestTracker {
       this._closeAfterAnimationsFinished = true;
     }
   }
-  update(e) {
+  update(deltaMs) {
     if (this._window != null)
-      switch ((this._progressBar?.updateView(e), this._trackerAnimationStatus)) {
+      switch ((this._progressBar?.updateView(deltaMs), this._trackerAnimationStatus)) {
         case QuestTracker.TRACKER_ANIMATION_STATUS_SLIDE_IN: {
           let defaultLocationX = this.getDefaultLocationX();
           let r = this._window.x - defaultLocationX;
           if (r > 0) {
-            let a = Math.max(1, Math.round(r * e * QuestTracker.TRACKER_SLIDE_IN_SPEED));
+            let a = Math.max(1, Math.round(r * deltaMs * QuestTracker.TRACKER_SLIDE_IN_SPEED));
             this._window.x -= a;
           } else {
             this._trackerAnimationStatus = QuestTracker.TRACKER_ANIMATION_STATUS_NONE;
@@ -161,7 +161,7 @@ var QuestTracker = class QuestTracker {
           let outScreenLocationX = this.getOutScreenLocationX();
           let r = this._window.width - this._window.x;
           if (r > 0) {
-            let a = Math.max(1, Math.round((e * QuestTracker.TRACKER_SLIDE_OUT_SPEED) / r));
+            let a = Math.max(1, Math.round((deltaMs * QuestTracker.TRACKER_SLIDE_OUT_SPEED) / r));
             this._window.x += a;
           } else {
             this._trackerAnimationStatus = QuestTracker.TRACKER_ANIMATION_STATUS_NONE;
@@ -187,7 +187,7 @@ var QuestTracker = class QuestTracker {
         case QuestTracker.TRACKER_ANIMATION_STATUS_PROMPT_ANIMATION:
           this.setQuestImageVisible(false);
           this.hidePromptFrames();
-          this._msecsUntilNextPromptFrame -= e;
+          this._msecsUntilNextPromptFrame -= deltaMs;
           {
             let promptFrame = this.getPromptFrame(QuestTracker.PROMPT_FRAMES[this._promptFrameIndex]);
             if (promptFrame != null) {
@@ -226,7 +226,7 @@ var QuestTracker = class QuestTracker {
           }
           break;
         case QuestTracker.TRACKER_ANIMATION_STATUS_CLOSE_WAIT:
-          this._remainingWait -= e;
+          this._remainingWait -= deltaMs;
           if (this._remainingWait < 0) {
             this._trackerAnimationStatus = QuestTracker.TRACKER_ANIMATION_STATUS_NONE;
             if (
@@ -244,7 +244,7 @@ var QuestTracker = class QuestTracker {
           break;
         case QuestTracker.TRACKER_ANIMATION_STATUS_NONE:
           if (this._msecsUntilPrompt !== QuestTracker.NO_PROMPT_DELAY) {
-            this._msecsUntilPrompt -= e;
+            this._msecsUntilPrompt -= deltaMs;
             if (this._msecsUntilPrompt < 0) {
               this._msecsUntilPrompt = QuestTracker.NO_PROMPT_DELAY;
               if (this._trackedQuest != null && this._questEngine?.isQuestWithPrompts(this._trackedQuest)) {
@@ -276,8 +276,8 @@ var QuestTracker = class QuestTracker {
       this._trackedQuest == null ||
       !this._questEngine.isQuestWithPrompts(this._trackedQuest)
     ))
-      for (let e of QuestTracker.PROMPT_FRAMES)
-        this._questEngine.setupPromptFrameImage(this._window, this._trackedQuest, e);
+      for (let frameName of QuestTracker.PROMPT_FRAMES)
+        this._questEngine.setupPromptFrameImage(this._window, this._trackedQuest, frameName);
   }
   prepareTrackerWindow() {
     if (
@@ -288,7 +288,7 @@ var QuestTracker = class QuestTracker {
       return;
     let childByName = this._window.findChildByName("more_info_region");
     if (childByName != null) {
-      childByName.procedure = (...r) => this.onMoreInfo(r[0], r[1]);
+      childByName.procedure = (...args) => this.onMoreInfo(args[0], args[1]);
     }
     this.hideSuccessFrames();
     let childByName2 = this._window.findChildByName("content_cont");
@@ -314,25 +314,25 @@ var QuestTracker = class QuestTracker {
   }
   hidePromptFrames() {
     if (this._window != null)
-      for (let e of QuestTracker.PROMPT_FRAMES) {
-        let promptFrame = this.getPromptFrame(e);
+      for (let frameName of QuestTracker.PROMPT_FRAMES) {
+        let promptFrame = this.getPromptFrame(frameName);
         if (promptFrame != null) {
           promptFrame.visible = false;
         }
       }
   }
-  getSuccessFrame(e) {
-    return this._window?.findChildByName(`success_pic_${e}`) ?? null;
+  getSuccessFrame(frameNumber) {
+    return this._window?.findChildByName(`success_pic_${frameNumber}`) ?? null;
   }
-  getPromptFrame(e) {
-    return this._window?.findChildByName(`prompt_pic_${e}`) ?? null;
+  getPromptFrame(frameName) {
+    return this._window?.findChildByName(`prompt_pic_${frameName}`) ?? null;
   }
   refreshTrackerDetails() {
     if (this._questEngine == null || this._window == null || this._trackedQuest == null) return;
     let childByName = this._window.findChildByName("quest_header_txt");
     let childByName2 = this._window.findChildByName("desc_txt");
     let childByName3 = this._window.findChildByName("more_info_txt");
-    let a = this._window.findChildByName("more_info_region");
+    let moreInfoRegion = this._window.findChildByName("more_info_region");
     if (childByName != null) {
       childByName.caption = this._questEngine.localization.getLocalizationWithParams(
         "quests.tracker.caption",
@@ -347,11 +347,11 @@ var QuestTracker = class QuestTracker {
     if (childByName3 != null) {
       childByName3.visible = this._questEngine.currentlyInRoom;
     }
-    if (a != null) {
-      a.visible = this._questEngine.currentlyInRoom;
+    if (moreInfoRegion != null) {
+      moreInfoRegion.visible = this._questEngine.currentlyInRoom;
     }
-    let s = Math.ceil((100 * this._trackedQuest.completedSteps) / this._trackedQuest.totalSteps);
-    this._progressBar?.refresh(s, 100, this._trackedQuest.id, 0);
+    let progressPercent = Math.ceil((100 * this._trackedQuest.completedSteps) / this._trackedQuest.totalSteps);
+    this._progressBar?.refresh(progressPercent, 100, this._trackedQuest.id, 0);
     this._questEngine.setupQuestImage(this._window, this._trackedQuest);
   }
   onMoreInfo(windowEvent, windowModel) {
@@ -392,21 +392,21 @@ var QuestTracker = class QuestTracker {
     }
     return false;
   }
-  hasBlockingWindowInLayer(e) {
-    for (let i = 0; i < e.numChildren; i++) {
-      let r = e.getChildAt(i);
-      if (!(r == null || !r.visible)) {
-        if (r.header != null) {
-          if (r.name !== "mod_start_panel" && r.name !== "_frame") return true;
-        } else if (r.name === "welcome_screen") return true;
+  hasBlockingWindowInLayer(layer) {
+    for (let i = 0; i < layer.numChildren; i++) {
+      let child = layer.getChildAt(i);
+      if (!(child == null || !child.visible)) {
+        if (child.header != null) {
+          if (child.name !== "mod_start_panel" && child.name !== "_frame") return true;
+        } else if (child.name === "welcome_screen") return true;
       }
     }
     return false;
   }
-  setQuestImageVisible(e) {
+  setQuestImageVisible(visible) {
     let childByName = this._window?.findChildByName("quest_pic_bitmap");
     if (childByName != null) {
-      childByName.visible = e;
+      childByName.visible = visible;
     }
   }
   clearPrompt() {
@@ -423,12 +423,12 @@ var QuestTracker = class QuestTracker {
     this._nudgeOffsetIndex = 0;
     this._trackerAnimationStatus = QuestTracker.TRACKER_ANIMATION_STATUS_PROGRESS_NUDGE;
   }
-  setWindowVisible(e) {
+  setWindowVisible(visible) {
     if (this._window == null) return;
-    this._window.visible = e;
+    this._window.visible = visible;
     let extensionView = this._questEngine?.toolbar?.extensionView;
     if (extensionView != null) {
-      if (e) {
+      if (visible) {
         extensionView.attachExtension(this.getToolbarExtensionId(), this._window);
       } else {
         extensionView.detachExtension(this.getToolbarExtensionId());

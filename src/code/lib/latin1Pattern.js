@@ -1,36 +1,36 @@
 var latin1Pattern = /^[\u0000-\u00FF]*$/;
-function validateLatin1(i) {
-  if (!latin1Pattern.test(i)) throw new Error("invalid latin1 text");
+function validateLatin1(text) {
+  if (!latin1Pattern.test(text)) throw new Error("invalid latin1 text");
 }
 __name(validateLatin1, "validateLatin1");
-function decodetEXt(i, e, t) {
-  let r = readKeyword(e);
-  i[r] = readLatin1(e, t - r.length - 1);
+function decodetEXt(textChunks, reader, length) {
+  let keyword = readKeyword(reader);
+  textChunks[keyword] = readLatin1(reader, length - keyword.length - 1);
 }
 __name(decodetEXt, "decodetEXt");
-function encodetEXt(i, e, t) {
-  validateKeyword(e);
-  validateLatin1(t);
-  let r = e.length + 1 + t.length;
-  i.writeUint32(r);
-  i.writeChars(textChunkType);
-  i.writeChars(e);
-  i.writeByte(nullSeparator);
-  i.writeChars(t);
-  writeCrc(i, r + 4);
+function encodetEXt(writer, keyword, text) {
+  validateKeyword(keyword);
+  validateLatin1(text);
+  let chunkLength = keyword.length + 1 + text.length;
+  writer.writeUint32(chunkLength);
+  writer.writeChars(textChunkType);
+  writer.writeChars(keyword);
+  writer.writeByte(nullSeparator);
+  writer.writeChars(text);
+  writeCrc(writer, chunkLength + 4);
 }
 __name(encodetEXt, "encodetEXt");
-function readKeyword(i) {
-  for (i.mark(); i.readByte() !== nullSeparator;);
-  let offset = i.offset;
-  i.reset();
-  let t = latin1Decoder.decode(i.readBytes(offset - i.offset - 1));
-  i.skip(1);
-  validateKeyword(t);
-  return t;
+function readKeyword(reader) {
+  for (reader.mark(); reader.readByte() !== nullSeparator;);
+  let offset = reader.offset;
+  reader.reset();
+  let keyword = latin1Decoder.decode(reader.readBytes(offset - reader.offset - 1));
+  reader.skip(1);
+  validateKeyword(keyword);
+  return keyword;
 }
 __name(readKeyword, "readKeyword");
-function readLatin1(i, e) {
-  return latin1Decoder.decode(i.readBytes(e));
+function readLatin1(reader, length) {
+  return latin1Decoder.decode(reader.readBytes(length));
 }
 __name(readLatin1, "readLatin1");

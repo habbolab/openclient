@@ -1,11 +1,11 @@
-function createTextLineMetrics(i, e, t = 0) {
+function createTextLineMetrics(width, metrics, extraLeading = 0) {
   return new TextLineMetrics(
     0,
-    i,
-    Math.max(1, Math.round(e.lineHeight)),
-    Math.round(e.ascent),
-    Math.round(e.descent),
-    Math.round(e.lineGap + t),
+    width,
+    Math.max(1, Math.round(metrics.lineHeight)),
+    Math.round(metrics.ascent),
+    Math.round(metrics.descent),
+    Math.round(metrics.lineGap + extraLeading),
   );
 }
 __name(createTextLineMetrics, "createTextLineMetrics");

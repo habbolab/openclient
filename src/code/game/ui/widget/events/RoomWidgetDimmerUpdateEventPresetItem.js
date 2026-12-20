@@ -1,6 +1,6 @@
 var RoomWidgetDimmerUpdateEventPresetItem = class {
-  constructor(e, type, color, light, dimmerLighting) {
-    this._id = e;
+  constructor(id, type, color, light, dimmerLighting) {
+    this._id = id;
     this._type = type;
     this._color = color;
     this._light = light;

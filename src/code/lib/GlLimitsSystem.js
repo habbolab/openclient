@@ -12,11 +12,11 @@ var initGlLimitsSystem = __esm(() => {
       this._renderer = renderer;
     }
     contextChange() {
-      let e = this._renderer.gl;
-      this.maxTextures = e.getParameter(e.MAX_TEXTURE_IMAGE_UNITS);
-      this.maxBatchableTextures = checkMaxIfStatementsInShader(this.maxTextures, e);
-      let t = this._renderer.context.webGLVersion === 2;
-      this.maxUniformBindings = t ? e.getParameter(e.MAX_UNIFORM_BUFFER_BINDINGS) : 0;
+      let gl = this._renderer.gl;
+      this.maxTextures = gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS);
+      this.maxBatchableTextures = checkMaxIfStatementsInShader(this.maxTextures, gl);
+      let isWebGL2 = this._renderer.context.webGLVersion === 2;
+      this.maxUniformBindings = isWebGL2 ? gl.getParameter(gl.MAX_UNIFORM_BUFFER_BINDINGS) : 0;
     }
     destroy() {}
   };

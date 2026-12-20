@@ -4,8 +4,8 @@ var SetPhoneNumberVerificationStatusMessageComposer = class {
   }
   static NO_ISSUE_ID = -1;
   _array = [];
-  constructor(e) {
-    this._array.push(e);
+  constructor(collectState) {
+    this._array.push(collectState);
   }
   get disposed() {
     return false;

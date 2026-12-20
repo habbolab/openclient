@@ -14,11 +14,11 @@ var HabboToolbar = class extends Component {
   _settingsExtension = null;
   _videoOfferExtension = null;
   _offerExtension = null;
-  constructor(e, t = 0, assetLibraryCollection = null) {
-    super(e, t, assetLibraryCollection);
-    e.attachComponent(new HabboPhoneNumber(e, 0, assetLibraryCollection), [new IIDHabboPhoneNumber()]);
-    e.attachComponent(new HabboNuxDialogs(e, 0, assetLibraryCollection), [new IIDHabboNuxDialogs()]);
-    e.attachComponent(new HabboCampaigns(e, 0, assetLibraryCollection), [new IIDHabboCampaigns()]);
+  constructor(context, flags = 0, assetLibraryCollection = null) {
+    super(context, flags, assetLibraryCollection);
+    context.attachComponent(new HabboPhoneNumber(context, 0, assetLibraryCollection), [new IIDHabboPhoneNumber()]);
+    context.attachComponent(new HabboNuxDialogs(context, 0, assetLibraryCollection), [new IIDHabboNuxDialogs()]);
+    context.attachComponent(new HabboCampaigns(context, 0, assetLibraryCollection), [new IIDHabboCampaigns()]);
   }
   get dependencies() {
     return super.dependencies.concat([
@@ -34,9 +34,9 @@ var HabboToolbar = class extends Component {
         [
           {
             type: GroupInvitationCountUpdatedEvent.UPDATED,
-            callback: __name((e) => {
-              if (e instanceof GroupInvitationCountUpdatedEvent) {
-                this._r438bd078d28591(e.count);
+            callback: __name((event) => {
+              if (event instanceof GroupInvitationCountUpdatedEvent) {
+                this._r438bd078d28591(event.count);
               }
             }, "callback"),
           },
@@ -75,15 +75,21 @@ var HabboToolbar = class extends Component {
         },
         true,
         [
-          { type: CatalogEvent.CATALOG_INITIALIZED, callback: __name((...e) => this.onCatalogEvent(...e), "callback") },
-          { type: CatalogEvent.CATALOG_NOT_READY, callback: __name((...e) => this.onCatalogEvent(...e), "callback") },
+          {
+            type: CatalogEvent.CATALOG_INITIALIZED,
+            callback: __name((...args) => this.onCatalogEvent(...args), "callback"),
+          },
+          {
+            type: CatalogEvent.CATALOG_NOT_READY,
+            callback: __name((...args) => this.onCatalogEvent(...args), "callback"),
+          },
           {
             type: CatalogEvent.CATALOG_NEW_ITEMS_SHOW,
-            callback: __name((...e) => this.onCatalogEvent(...e), "callback"),
+            callback: __name((...args) => this.onCatalogEvent(...args), "callback"),
           },
           {
             type: CatalogEvent.CATALOG_NEW_ITEMS_HIDE,
-            callback: __name((...e) => this.onCatalogEvent(...e), "callback"),
+            callback: __name((...args) => this.onCatalogEvent(...args), "callback"),
           },
         ],
       ),
@@ -99,11 +105,11 @@ var HabboToolbar = class extends Component {
         [
           {
             type: HabboUnseenItemsUpdatedEvent.UNSEEN_ITEMS_CHANGED,
-            callback: __name((...e) => this.onUnseenItemsUpdate(...e), "callback"),
+            callback: __name((...args) => this.onUnseenItemsUpdate(...args), "callback"),
           },
           {
             type: HabboInventoryHabboClubEvent.HABBO_CLUB_CHANGED,
-            callback: __name((...e) => this.onClubChanged(...e), "callback"),
+            callback: __name((...args) => this.onClubChanged(...args), "callback"),
           },
         ],
       ),
@@ -116,7 +122,12 @@ var HabboToolbar = class extends Component {
           this._sessionDataManager = sessionDataManager;
         },
         true,
-        [{ type: PerksUpdatedEvent.PERKS_UPDATED, callback: __name((...e) => this.onPerksUpdated(...e), "callback") }],
+        [
+          {
+            type: PerksUpdatedEvent.PERKS_UPDATED,
+            callback: __name((...args) => this.onPerksUpdated(...args), "callback"),
+          },
+        ],
       ),
       new ComponentDependency(
         new IIDHabboHelp(),
@@ -147,15 +158,15 @@ var HabboToolbar = class extends Component {
         [
           {
             type: UnseenAchievementsCountUpdateEvent.TYPE,
-            callback: __name((...e) => this.onUnseenAchievementsCountUpdate(...e), "callback"),
+            callback: __name((...args) => this.onUnseenAchievementsCountUpdate(...args), "callback"),
           },
           {
             type: UnseenDailyTasksCountUpdateEvent.TYPE,
-            callback: __name((...e) => this.onUnseenDailyTasksCountUpdate(...e), "callback"),
+            callback: __name((...args) => this.onUnseenDailyTasksCountUpdate(...args), "callback"),
           },
           {
             type: UnseenRewardTrackRewardsCountUpdateEvent.TYPE,
-            callback: __name((...e) => this.onUnseenRewardTrackRewardsCountUpdate(...e), "callback"),
+            callback: __name((...args) => this.onUnseenRewardTrackRewardsCountUpdate(...args), "callback"),
           },
         ],
       ),
@@ -168,19 +179,22 @@ var HabboToolbar = class extends Component {
         [
           {
             type: MiniMailMessageEvent.NEW_MESSAGE_NOTIFICATION,
-            callback: __name((...e) => this.onMiniMailUpdate(...e), "callback"),
+            callback: __name((...args) => this.onMiniMailUpdate(...args), "callback"),
           },
-          { type: MiniMailMessageEvent.UNREAD, callback: __name((...e) => this.onMiniMailUpdate(...e), "callback") },
+          {
+            type: MiniMailMessageEvent.UNREAD,
+            callback: __name((...args) => this.onMiniMailUpdate(...args), "callback"),
+          },
           {
             type: HabboUnseenItemsUpdatedEvent.UNSEEN_ITEMS_CHANGED,
-            callback: __name((...e) => this.onUnseenItemsUpdate(...e), "callback"),
+            callback: __name((...args) => this.onUnseenItemsUpdate(...args), "callback"),
           },
         ],
       ),
       new ComponentDependency(new IIDHabboGroupForumController(), null, false, [
         {
           type: UnseenForumsCountUpdatedEvent.TYPE,
-          callback: __name((...e) => this._r309203853f316d(...e), "callback"),
+          callback: __name((...args) => this._r309203853f316d(...args), "callback"),
         },
       ]),
       new ComponentDependency(new IIDHabboNavigator(), (navigator) => {
@@ -198,7 +212,7 @@ var HabboToolbar = class extends Component {
         [
           {
             type: WiredMenuEvent.WIRED_MENU_BUTTON_PREFERENCE_CHANGED,
-            callback: __name((...e) => this.onWiredMenuEvent(...e), "callback"),
+            callback: __name((...args) => this.onWiredMenuEvent(...args), "callback"),
           },
         ],
       ),
@@ -206,8 +220,8 @@ var HabboToolbar = class extends Component {
   }
   initComponent() {
     this._connection = this._communicationManager?.connection ?? null;
-    this._userRightsListener ??= (t) => {
-      this.onUserRights(t);
+    this._userRightsListener ??= (event) => {
+      this.onUserRights(event);
     };
     this.onShowClientPromo ??= (event) => {
       this.showClientPromo(event);
@@ -215,8 +229,8 @@ var HabboToolbar = class extends Component {
     this.onShowOwnRoomPromo ??= (event) => {
       this.showOwnRoomPromo(event);
     };
-    this._removeDimmerListener ??= (t) => {
-      this.onRemoveDimmer(t);
+    this._removeDimmerListener ??= (event) => {
+      this.onRemoveDimmer(event);
     };
     if (this._communicationManager != null) {
       this._communicationManager.addHabboConnectionMessageEvent(new UserRightsMessageEvent(this._userRightsListener));
@@ -232,9 +246,9 @@ var HabboToolbar = class extends Component {
     this._extensionView = new ExtensionView(this._windowManager, this);
     let property = this.getProperty("new.user.wing");
     if (property !== "") {
-      let t = this.getInteger("new.user.promo.delay", 10) * 1e3;
-      if (t > 0 && this._clientPromoTimer == null) {
-        this._clientPromoTimer = new Timer(t, 1);
+      let clientPromoDelay = this.getInteger("new.user.promo.delay", 10) * 1e3;
+      if (clientPromoDelay > 0 && this._clientPromoTimer == null) {
+        this._clientPromoTimer = new Timer(clientPromoDelay, 1);
         this._clientPromoTimer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onShowClientPromo);
         this._clientPromoTimer.start();
       }
@@ -244,9 +258,9 @@ var HabboToolbar = class extends Component {
         property === NewUserPromoTypeEnum.GROUP ||
         property === NewUserPromoTypeEnum.GAME
       ) {
-        let r = this.getInteger("new.user.promo.room.delay", 180) * 1e3;
-        if (r > 0 && this._ownRoomPromoTimer == null) {
-          this._ownRoomPromoTimer = new Timer(r, 1);
+        let ownRoomPromoDelay = this.getInteger("new.user.promo.room.delay", 180) * 1e3;
+        if (ownRoomPromoDelay > 0 && this._ownRoomPromoTimer == null) {
+          this._ownRoomPromoTimer = new Timer(ownRoomPromoDelay, 1);
           this._ownRoomPromoTimer.addEventListener(TimerEvent.TIMER_COMPLETE, this.onShowOwnRoomPromo);
           this._ownRoomPromoTimer.start();
         }
@@ -273,7 +287,8 @@ var HabboToolbar = class extends Component {
     this._citizenshipVipDiscountPromoExtension = null;
     this._purseExtension?.dispose();
     this._purseExtension = null;
-    if (this._seasonalCurrencyIndicators != null) for (let e of this._seasonalCurrencyIndicators) e.dispose();
+    if (this._seasonalCurrencyIndicators != null)
+      for (let seasonalCurrencyIndicator of this._seasonalCurrencyIndicators) seasonalCurrencyIndicator.dispose();
     this._seasonalCurrencyIndicators = null;
     this._settingsExtension?.dispose();
     this._settingsExtension = null;
@@ -352,52 +367,53 @@ var HabboToolbar = class extends Component {
   get soundManager() {
     return this._soundManager;
   }
-  getIconLocation(e) {
-    return e === HabboToolbarIconEnum.EXT_GROUP
-      ? (this._extensionView?.getIconLocation(e) ?? null)
-      : (this._view?.getIconLocation(e) ?? this._purseExtension?.getIconLocation(e) ?? null);
+  getIconLocation(iconType) {
+    return iconType === HabboToolbarIconEnum.EXT_GROUP
+      ? (this._extensionView?.getIconLocation(iconType) ?? null)
+      : (this._view?.getIconLocation(iconType) ?? this._purseExtension?.getIconLocation(iconType) ?? null);
   }
-  getIcon(e) {
-    return e === HabboToolbarIconEnum.EXT_GROUP
-      ? (this._extensionView?.getIcon(e) ?? null)
-      : (this._view?.geIcon(e) ?? this._purseExtension?.getIcon(e) ?? null);
+  getIcon(iconType) {
+    return iconType === HabboToolbarIconEnum.EXT_GROUP
+      ? (this._extensionView?.getIcon(iconType) ?? null)
+      : (this._view?.geIcon(iconType) ?? this._purseExtension?.getIcon(iconType) ?? null);
   }
-  setToolbarState(e) {
+  setToolbarState(toolbarState) {
     if (this._extensionView != null) {
-      this._extensionView.landingView = e === HabboToolbarEnum.TOOLBAR_STATE_HOTEL_VIEW;
-      this.showExtensions(e !== HabboToolbarEnum.TOOLBAR_STATE_HIDDEN);
+      this._extensionView.landingView = toolbarState === HabboToolbarEnum.TOOLBAR_STATE_HOTEL_VIEW;
+      this.showExtensions(toolbarState !== HabboToolbarEnum.TOOLBAR_STATE_HIDDEN);
     }
-    this._view?.setToolbarState(e);
+    this._view?.setToolbarState(toolbarState);
     if (this._view != null) {
       this._view.window.visible = true;
     }
     if (this._habboHelp != null) {
-      this._habboHelp.outsideRoom = e !== HabboToolbarEnum.TOOLBAR_STATE_ROOM_VIEW;
+      this._habboHelp.outsideRoom = toolbarState !== HabboToolbarEnum.TOOLBAR_STATE_ROOM_VIEW;
     }
     this.events.dispatchEvent?.(new HabboToolbarEvent(HabboToolbarEvent.RESIZED));
   }
   getToolbarState() {
     return this._view?.getToolbarState() ?? "";
   }
-  setIconBitmap(e, bitmapData) {
-    this._view?.setIconBitmap(e, bitmapData);
+  setIconBitmap(iconType, bitmapData) {
+    this._view?.setIconBitmap(iconType, bitmapData);
   }
   getRect() {
     return this._view != null ? this._view.window.rectangle : new FlashRectangle();
   }
-  setIconVisibility(e, t) {
-    this._view?.iconVisibility(e, t);
+  setIconVisibility(iconName, visible) {
+    this._view?.iconVisibility(iconName, visible);
   }
-  toggleWindowVisibility(e) {
-    let t = HabboToolbarIconEnum[e];
+  toggleWindowVisibility(iconName) {
+    let iconId = HabboToolbarIconEnum[iconName];
     let habboToolbarEvent = new HabboToolbarEvent(
-      t === HabboToolbarIconEnum.CAMERA ? HabboToolbarEvent.CAMERA_TOGGLE : HabboToolbarEvent.TOOLBAR_CLICK,
+      iconId === HabboToolbarIconEnum.CAMERA ? HabboToolbarEvent.CAMERA_TOGGLE : HabboToolbarEvent.TOOLBAR_CLICK,
     );
-    habboToolbarEvent.iconId = t;
-    habboToolbarEvent.iconName = t === HabboToolbarIconEnum.CAMERA ? HabboToolbarEvent.CAMERA_LAUNCH_ORIGIN_TOOLBAR : e;
+    habboToolbarEvent.iconId = iconId;
+    habboToolbarEvent.iconName =
+      iconId === HabboToolbarIconEnum.CAMERA ? HabboToolbarEvent.CAMERA_LAUNCH_ORIGIN_TOOLBAR : iconName;
     this.events.dispatchEvent?.(habboToolbarEvent);
     if (this._connection != null) {
-      this._connection.send(new EventLogMessageComposer("Toolbar", e, "client.toolbar.clicked"));
+      this._connection.send(new EventLogMessageComposer("Toolbar", iconName, "client.toolbar.clicked"));
     }
   }
   set onDuty(event) {
@@ -417,12 +433,12 @@ var HabboToolbar = class extends Component {
       this._extensionView?.refreshItemWindow();
     }
   }
-  createTransitionToIcon(e, bitmapData, r, a) {
+  createTransitionToIcon(iconType, bitmapData, startX, startY) {
     return this._view != null && !this._view.disposed
-      ? this._view.animateToIcon(e, bitmapData, r, a)
+      ? this._view.animateToIcon(iconType, bitmapData, startX, startY)
       : (bitmapData?.dispose(), null);
   }
-  createAndAttachDimmerWindow(e) {
+  createAndAttachDimmerWindow(windowModel) {
     if (!RoomEnterEffect.isRunning()) return;
     let window = this.windowManager.createWindow(
       ToolbarDisplayExtensionIds.TOOLBAR_DIMMER,
@@ -430,29 +446,29 @@ var HabboToolbar = class extends Component {
       0,
       0,
       0,
-      new FlashRectangle(0, 0, e.width, e.height),
+      new FlashRectangle(0, 0, windowModel.width, windowModel.height),
       null,
       0,
     );
     if (window != null) {
       window.color = 0;
       window.blend = 0.3;
-      e.addChild(window);
-      e.invalidate();
+      windowModel.addChild(window);
+      windowModel.invalidate();
     }
   }
-  removeDimmer(e) {
-    let childByName = e.findChildByName("toolbar_dimmer");
+  removeDimmer(windowModel) {
+    let childByName = windowModel.findChildByName("toolbar_dimmer");
     if (childByName != null) {
-      e.removeChild(childByName);
-      e.invalidate();
+      windowModel.removeChild(childByName);
+      windowModel.invalidate();
       this.windowManager.destroy(childByName);
     }
   }
   reboot() {
     this.context.reboot?.();
   }
-  onPerksUpdated = __name((e) => {
+  onPerksUpdated = __name((event) => {
     if (this._extensionView != null && !this._isInitialized) {
       this.initPurseAreaExtension();
       this.initSeasonalCurrencyExtension();
@@ -465,53 +481,53 @@ var HabboToolbar = class extends Component {
       this._isInitialized = true;
     }
   }, "onPerksUpdated");
-  onCatalogEvent = __name((e) => {
-    this._view?.onCatalogEvent(e);
+  onCatalogEvent = __name((event) => {
+    this._view?.onCatalogEvent(event);
   }, "onCatalogEvent");
-  onWiredMenuEvent = __name((e) => {
-    this._view?.onWiredMenuEvent(e);
+  onWiredMenuEvent = __name((event) => {
+    this._view?.onWiredMenuEvent(event);
   }, "onWiredMenuEvent");
-  onUserRights = __name((e) => {
+  onUserRights = __name((event) => {
     if (this._videoOfferExtension == null) {
       this.initVideoOfferExtension();
     }
   }, "onUserRights");
-  showClientPromo = __name((e) => {
+  showClientPromo = __name((event) => {
     this.destroyClientPromoTimer();
     let property = this.getProperty("new.user.wing");
-    let r = "";
-    let a = "";
-    let s = WelcomeScreenAlignmentEnum.LEFT;
+    let localizationKey = "";
+    let iconType = "";
+    let alignment = WelcomeScreenAlignmentEnum.LEFT;
     let o = null;
     switch (property) {
       case NewUserPromoTypeEnum.SOCIAL:
-        r = "new.user.promo.social";
-        a = HabboToolbarIconEnum.NAVIGATOR;
+        localizationKey = "new.user.promo.social";
+        iconType = HabboToolbarIconEnum.NAVIGATOR;
         o = "NAVIGATOR";
         break;
       case NewUserPromoTypeEnum.GROUP:
-        r = "new.user.promo.group";
-        a = HabboToolbarIconEnum.EXT_GROUP;
-        s = WelcomeScreenAlignmentEnum.RIGHT;
+        localizationKey = "new.user.promo.group";
+        iconType = HabboToolbarIconEnum.EXT_GROUP;
+        alignment = WelcomeScreenAlignmentEnum.RIGHT;
         break;
       case NewUserPromoTypeEnum.QUEST:
-        r = "new.user.promo.quest";
-        a = HabboToolbarIconEnum.PROGRESSION;
+        localizationKey = "new.user.promo.quest";
+        iconType = HabboToolbarIconEnum.PROGRESSION;
         o = "QUESTS";
         break;
       case NewUserPromoTypeEnum.GAME:
-        r = "new.user.promo.game";
-        a = HabboToolbarIconEnum.GAMES;
+        localizationKey = "new.user.promo.game";
+        iconType = HabboToolbarIconEnum.GAMES;
         o = "GAMES";
         break;
       default:
         return;
     }
-    if (this.getIconLocation(a) != null) {
-      this._habboHelp?.showWelcomeScreen(a, r, s, o);
+    if (this.getIconLocation(iconType) != null) {
+      this._habboHelp?.showWelcomeScreen(iconType, localizationKey, alignment, o);
     }
   }, "showClientPromo");
-  showOwnRoomPromo = __name((e) => {
+  showOwnRoomPromo = __name((event) => {
     this.destroyOwnRoomPromoTimer();
     this._habboHelp?.showWelcomeScreen(
       HabboToolbarIconEnum.NAVIGATOR,
@@ -535,37 +551,37 @@ var HabboToolbar = class extends Component {
       }
     }
   }
-  onRemoveDimmer = __name((e) => {
+  onRemoveDimmer = __name((event) => {
     this.destroyDimmerTimer();
     if (this._view != null) {
       this.removeDimmer(this._view.window);
     }
     this._extensionView?.removeDimmers();
   }, "onRemoveDimmer");
-  onMiniMailUpdate = __name((e) => {
+  onMiniMailUpdate = __name((event) => {
     if (!(this._messenger == null || this._view == null)) {
       this._view.unseenMiniMailMessageCount = this._messenger.getOnlineIndicatorPreference();
       this._view.memenu.unseenMinimailsCount = this._messenger.getOnlineIndicatorPreference();
       this._view.setUnseenItemCount(HabboToolbarIconEnum.MEMENU, this._view.unseenMeMenuCount);
     }
   }, "onMiniMailUpdate");
-  _r438bd078d28591(e) {
+  _r438bd078d28591(count) {
     if (this._view != null) {
-      this._view._ra190b485157f6d = this._view.memenu._ra190b485157f6d = e;
+      this._view._ra190b485157f6d = this._view.memenu._ra190b485157f6d = count;
       this._view.setUnseenItemCount(HabboToolbarIconEnum.MEMENU, this._view.unseenMeMenuCount);
     }
   }
-  onUnseenAchievementsCountUpdate = __name((e) => {
+  onUnseenAchievementsCountUpdate = __name((event) => {
     if (this._view != null) {
-      this._view.unseenAchievementCount = e.count;
-      this._view.progmenu.unseenAchievementsCount = e.count;
+      this._view.unseenAchievementCount = event.count;
+      this._view.progmenu.unseenAchievementsCount = event.count;
       this._view.setUnseenItemCount(HabboToolbarIconEnum.PROGRESSION, this._view.unseenProgMenuCount);
     }
   }, "onUnseenAchievementsCountUpdate");
-  onUnseenDailyTasksCountUpdate = __name((e) => {
+  onUnseenDailyTasksCountUpdate = __name((event) => {
     if (this._view != null) {
-      this._view.unseenDailyTasksCount = e.count;
-      this._view.progmenu.unseenDailyTaskCount = e.count;
+      this._view.unseenDailyTasksCount = event.count;
+      this._view.progmenu.unseenDailyTaskCount = event.count;
       this._view.setUnseenItemCount(HabboToolbarIconEnum.PROGRESSION, this._view.unseenProgMenuCount);
     }
   }, "onUnseenDailyTasksCountUpdate");
@@ -576,34 +592,34 @@ var HabboToolbar = class extends Component {
       this._view.setUnseenItemCount(HabboToolbarIconEnum.PROGRESSION, this._view.unseenProgMenuCount);
     }
   }
-  _r309203853f316d(e) {
+  _r309203853f316d(event) {
     if (this._view != null) {
-      this._view.unseenForumsCount = e.unseenForumsCount;
-      this._view.memenu.unseenForumsCount = e.unseenForumsCount;
+      this._view.unseenForumsCount = event.unseenForumsCount;
+      this._view.memenu.unseenForumsCount = event.unseenForumsCount;
       this._view.setUnseenItemCount(HabboToolbarIconEnum.MEMENU, this._view.unseenMeMenuCount);
     }
   }
-  onUnseenItemsUpdate = __name((e) => {
-    this._view?.setUnseenItemCount(HabboToolbarIconEnum.INVENTORY, e.inventoryCount);
-    this._view?.setUnseenItemCount(HabboToolbarIconEnum.GAMES, e.getCategoryCount(UnseenItemCategoryEnum.GAMES));
+  onUnseenItemsUpdate = __name((event) => {
+    this._view?.setUnseenItemCount(HabboToolbarIconEnum.INVENTORY, event.inventoryCount);
+    this._view?.setUnseenItemCount(HabboToolbarIconEnum.GAMES, event.getCategoryCount(UnseenItemCategoryEnum.GAMES));
   }, "onUnseenItemsUpdate");
-  onClubChanged = __name((e) => {
-    this._purseExtension?.clubArea.onClubChanged(e);
-    this._citizenshipVipDiscountPromoExtension?.onClubChanged(e);
-    this._videoOfferExtension?.onClubChanged(e);
-    this._clubDiscountPromoExtension?.onClubChanged(e);
+  onClubChanged = __name((event) => {
+    this._purseExtension?.clubArea.onClubChanged(event);
+    this._citizenshipVipDiscountPromoExtension?.onClubChanged(event);
+    this._videoOfferExtension?.onClubChanged(event);
+    this._clubDiscountPromoExtension?.onClubChanged(event);
   }, "onClubChanged");
-  showExtensions(e) {
+  showExtensions(visible) {
     if (this._extensionView != null) {
-      this._extensionView.visible = e;
+      this._extensionView.visible = visible;
     }
   }
   initOfferExtension() {
-    let e = !this.isNewIdentity() || !this.getBoolean("new.identity.hide.ui");
+    let showUi = !this.isNewIdentity() || !this.getBoolean("new.identity.hide.ui");
     if (
       this._offerExtension == null &&
       this.getBoolean("offers.enabled") &&
-      e &&
+      showUi &&
       !this.getBoolean("offers.habboclub.enabled") &&
       this._windowManager != null &&
       this._catalog != null
@@ -634,41 +650,41 @@ var HabboToolbar = class extends Component {
     let seasonalCurrencyTypes = this.getSeasonalCurrencyTypes();
     this._seasonalCurrencyIndicators = [];
     for (let i = 0; i < seasonalCurrencyTypes.length; i++) {
-      let r = seasonalCurrencyTypes[i];
+      let seasonalCurrencyType = seasonalCurrencyTypes[i];
       let seasonalCurrencyIndicator = new SeasonalCurrencyIndicator(
         this,
         this._windowManager,
         this.assets,
         this._catalog,
         this._localization,
-        r,
+        seasonalCurrencyType,
         ExtensionFixedSlotsEnum.SLOT_SEASONAL_CURRENCY + i,
       );
       let purseEvent = new PurseEvent(
         PurseEvent.ACTIVITY_POINT_BALANCE,
-        this._catalog.getPurse().getActivityPointsForType(r),
-        r,
+        this._catalog.getPurse().getActivityPointsForType(seasonalCurrencyType),
+        seasonalCurrencyType,
       );
       seasonalCurrencyIndicator.onBalance(purseEvent);
       this._seasonalCurrencyIndicators.push(seasonalCurrencyIndicator);
     }
   }
   getSeasonalCurrencyTypes() {
-    let e = [];
+    let seasonalCurrencyTypes = [];
     let property = this.getProperty("seasonalcurrencyindicator.active");
-    if (property == null || property === "") return e;
-    let r = property.split(",");
-    for (let a of r) {
-      let s = a.replace(/^\s+|\s+$/g, "");
-      if (s === "") continue;
-      let o = Number(s);
-      if (Number.isNaN(o)) continue;
-      let d = Math.trunc(o);
-      if (!e.includes(d)) {
-        e.push(d);
+    if (property == null || property === "") return seasonalCurrencyTypes;
+    let entries = property.split(",");
+    for (let entry of entries) {
+      let trimmed = entry.replace(/^\s+|\s+$/g, "");
+      if (trimmed === "") continue;
+      let parsed = Number(trimmed);
+      if (Number.isNaN(parsed)) continue;
+      let currencyType = Math.trunc(parsed);
+      if (!seasonalCurrencyTypes.includes(currencyType)) {
+        seasonalCurrencyTypes.push(currencyType);
       }
     }
-    return e;
+    return seasonalCurrencyTypes;
   }
   initVipExtendExtension() {
     if (this._clubDiscountPromoExtension == null && this.getBoolean("club.membership.extend.vip.promotion.enabled")) {
@@ -702,12 +718,12 @@ var HabboToolbar = class extends Component {
     }
   }
   initVideoOfferExtension() {
-    let e = !this.isNewIdentity() || !this.getBoolean("new.identity.hide.ui");
+    let showUi = !this.isNewIdentity() || !this.getBoolean("new.identity.hide.ui");
     if (
       this._videoOfferExtension == null &&
       this._catalog?.videoOffers.enabled === true &&
       this.getBoolean("toolbar.extension.video.promo.enabled") &&
-      e
+      showUi
     ) {
       this._videoOfferExtension = new VideoOfferExtension(this);
     }

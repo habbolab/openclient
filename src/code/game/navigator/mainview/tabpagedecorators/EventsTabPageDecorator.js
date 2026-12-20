@@ -6,8 +6,8 @@ var EventsTabPageDecorator = class {
     __name(this, "EventsTabPageDecorator");
   }
   _filter = null;
-  refreshCustomContent(e) {
-    let childByName = e.getChildByName("room_ad_header");
+  refreshCustomContent(container) {
+    let childByName = container.getChildByName("room_ad_header");
     if (childByName != null) {
       if (this._filter == null || this._filter.disposed) {
         this._filter = childByName.getChildByName("roomAdFilter");
@@ -24,8 +24,8 @@ var EventsTabPageDecorator = class {
       this._filter.addEventListener(WindowEvent.WINDOW_EVENT_SELECTED, this.onFilterSelected);
     }
   }
-  refreshFooter(e) {
-    let childByName = e.getChildByName("room_ads_footer");
+  refreshFooter(container) {
+    let childByName = container.getChildByName("room_ads_footer");
     childByName?.findChildByName("get_event_but")?.addEventListener(WindowMouseEvent.CLICK, this.onGetEventClick);
     if (childByName != null) {
       childByName.visible = true;
@@ -39,9 +39,9 @@ var EventsTabPageDecorator = class {
       ? null
       : this._filter.enumerateSelection()[this._filter.selection];
   }
-  setSubSelection(e) {}
-  processSearchParam(e) {
-    return e;
+  setSubSelection(searchType) {}
+  processSearchParam(searchParam) {
+    return searchParam;
   }
   prepareFilter() {
     if (!(this._filter == null || this._filter.disposed)) {
@@ -55,18 +55,18 @@ var EventsTabPageDecorator = class {
   onFilterSelected = __name(() => {
     this.startSearch();
   }, "onFilterSelected");
-  onGetEventClick = __name((e) => {
+  onGetEventClick = __name((event) => {
     this._navigator.openCatalogRoomAdsPage();
   }, "onGetEventClick");
   startSearch() {
-    let e =
+    let searchType =
       this._filter != null && !this._filter.disposed
         ? this.getSearchType(this._filter.selection)
         : Tabs.SEARCHTYPE_TOP_PROMOTIONS;
-    this._navigator.mainViewCtrl?.startSearch(Tabs.TAB_EVENTS, e);
+    this._navigator.mainViewCtrl?.startSearch(Tabs.TAB_EVENTS, searchType);
   }
-  getSearchType(e) {
-    switch (e) {
+  getSearchType(selection) {
+    switch (selection) {
       case 0:
         return Tabs.SEARCHTYPE_TOP_PROMOTIONS;
       case 1:

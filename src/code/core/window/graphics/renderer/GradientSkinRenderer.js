@@ -4,8 +4,8 @@ var GradientSkinRenderer = class GradientSkinRenderer extends SkinRenderer {
   }
   static SHAPE = new Shape();
   static MATRIX = new FlashMatrix();
-  static angleForDirection(e) {
-    switch (GradientController.normalizeDirection(e)) {
+  static angleForDirection(direction) {
+    switch (GradientController.normalizeDirection(direction)) {
       case Direction.RIGHT:
         return 0;
       case Direction.DOWN:
@@ -26,18 +26,18 @@ var GradientSkinRenderer = class GradientSkinRenderer extends SkinRenderer {
         return Math.PI / 2;
     }
   }
-  static rgbFromColor(e) {
-    return e & 16777215;
+  static rgbFromColor(color) {
+    return color & 16777215;
   }
-  static alphaFromColor(e) {
-    let t = (e >>> 24) & 255;
-    return t === 0 ? 1 : t / 255;
+  static alphaFromColor(color) {
+    let alpha = (color >>> 24) & 255;
+    return alpha === 0 ? 1 : alpha / 255;
   }
-  draw(windowModel, bitmapData, r, a, s) {
-    if (!(!(windowModel instanceof GradientController) || r.width <= 0 || r.height <= 0)) {
+  draw(windowModel, bitmapData, rectangle, state, s) {
+    if (!(!(windowModel instanceof GradientController) || rectangle.width <= 0 || rectangle.height <= 0)) {
       GradientSkinRenderer.drawGradient(
         bitmapData,
-        r,
+        rectangle,
         windowModel.color1,
         windowModel.color2,
         windowModel.mode,
@@ -45,28 +45,28 @@ var GradientSkinRenderer = class GradientSkinRenderer extends SkinRenderer {
       );
     }
   }
-  static drawGradient(bitmapData, t, r, a, s, o) {
-    let d = GradientController.normalizeMode(s) === GradientController.MODE_RADIAL ? "radial" : "linear";
-    let c = d === "linear" ? this.angleForDirection(o) : 0;
-    this.MATRIX.createGradientBox(t.width, t.height, c, t.x, t.y);
+  static drawGradient(bitmapData, rectangle, color1, color2, mode, direction) {
+    let gradientType = GradientController.normalizeMode(mode) === GradientController.MODE_RADIAL ? "radial" : "linear";
+    let angle = gradientType === "linear" ? this.angleForDirection(direction) : 0;
+    this.MATRIX.createGradientBox(rectangle.width, rectangle.height, angle, rectangle.x, rectangle.y);
     let graphics = this.SHAPE.graphics;
     graphics.clear();
     graphics.beginGradientFill_(
-      d,
-      [this.rgbFromColor(r), this.rgbFromColor(a)],
-      [this.alphaFromColor(r), this.alphaFromColor(a)],
+      gradientType,
+      [this.rgbFromColor(color1), this.rgbFromColor(color2)],
+      [this.alphaFromColor(color1), this.alphaFromColor(color2)],
       [0, 255],
       this.MATRIX,
       "pad",
       "rgb",
     );
-    graphics.drawRect(t.x, t.y, t.width, t.height);
+    graphics.drawRect(rectangle.x, rectangle.y, rectangle.width, rectangle.height);
     graphics.endFill();
-    bitmapData.fillRect(t, 0);
-    bitmapData.draw(this.SHAPE, void 0, null, null, t);
+    bitmapData.fillRect(rectangle, 0);
+    bitmapData.draw(this.SHAPE, void 0, null, null, rectangle);
     graphics.clear();
   }
-  isStateDrawable(e) {
+  isStateDrawable(state) {
     return true;
   }
 };

@@ -14,20 +14,20 @@ var LocalizedTextField = class LocalizedTextField extends TextField {
   dispose() {
     this.removeOldLocalization(this._key);
   }
-  set htmlText(e) {
-    super.htmlText = e;
-    this.checkLocalization(e);
+  set htmlText(text) {
+    super.htmlText = text;
+    this.checkLocalization(text);
   }
   get htmlText() {
     return super.htmlText;
   }
-  set localization(e) {
-    super.htmlText = e ?? "";
+  set localization(text) {
+    super.htmlText = text ?? "";
   }
-  removeOldLocalization(e) {
+  removeOldLocalization(key) {
     if (!this._localized) return;
     let localizationManager = LocalizedTextField.localizationManager;
-    localizationManager?.removeListener(e.slice(2, e.indexOf("}")), this);
+    localizationManager?.removeListener(key.slice(2, key.indexOf("}")), this);
     this._localized = false;
   }
   checkLocalization(key) {

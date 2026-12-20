@@ -81,7 +81,7 @@ var Classes = class {
       ]);
     }
   }
-  static getWindowClassByType(e) {
-    return this._windowClassesByType?.get(e) ?? null;
+  static getWindowClassByType(type) {
+    return this._windowClassesByType?.get(type) ?? null;
   }
 };

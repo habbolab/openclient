@@ -6,32 +6,32 @@ var WindowKeyboardEvent = class WindowKeyboardEvent extends WindowEvent {
   static WINDOW_EVENT_KEY_UP = "WKE_KEY_UP";
   static KEYBOARD_EVENT_POOL = [];
   _event = null;
-  static allocate(e, event, r, a = null, s = false) {
-    let o;
-    let d;
-    let c;
-    let f;
+  static allocate(type, event, r, a = null, s = false) {
+    let flashEvent;
+    let window;
+    let related;
+    let cancelable;
     if (event instanceof FlashEvent) {
-      o = event;
-      d = r;
-      c = a;
-      f = s;
+      flashEvent = event;
+      window = r;
+      related = a;
+      cancelable = s;
     } else {
-      o = new FlashKeyboardEvent();
-      d = event;
-      c = r;
-      f = typeof a == "boolean" ? a : false;
+      flashEvent = new FlashKeyboardEvent();
+      window = event;
+      related = r;
+      cancelable = typeof a == "boolean" ? a : false;
     }
-    let l = WindowKeyboardEvent.KEYBOARD_EVENT_POOL.pop() ?? new WindowKeyboardEvent();
-    l._type = e;
-    l._event = o;
-    l._window = d;
-    l._related = c;
-    l._recycled = false;
-    l._cancelable = f;
-    l._isDefaultPrevented = false;
-    l._pool = WindowKeyboardEvent.KEYBOARD_EVENT_POOL;
-    return l;
+    let windowEvent = WindowKeyboardEvent.KEYBOARD_EVENT_POOL.pop() ?? new WindowKeyboardEvent();
+    windowEvent._type = type;
+    windowEvent._event = flashEvent;
+    windowEvent._window = window;
+    windowEvent._related = related;
+    windowEvent._recycled = false;
+    windowEvent._cancelable = cancelable;
+    windowEvent._isDefaultPrevented = false;
+    windowEvent._pool = WindowKeyboardEvent.KEYBOARD_EVENT_POOL;
+    return windowEvent;
   }
   get charCode() {
     return this._event?.charCode ?? 0;

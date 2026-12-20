@@ -2,10 +2,10 @@ var FillSkinRenderer = class extends SkinRenderer {
   static {
     __name(this, "FillSkinRenderer");
   }
-  constructor(e) {
-    super(e);
+  constructor(name) {
+    super(name);
   }
-  draw(windowModel, bitmapData, r, a, s) {
-    bitmapData.fillRect(r, windowModel.color);
+  draw(windowModel, bitmapData, rectangle, state, s) {
+    bitmapData.fillRect(rectangle, windowModel.color);
   }
 };

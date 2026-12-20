@@ -6,9 +6,9 @@ var RoomFloorHole = class {
   _y;
   _width;
   _height;
-  constructor(e, t, width, height) {
-    this._x = e;
-    this._y = t;
+  constructor(x, y, width, height) {
+    this._x = x;
+    this._y = y;
     this._width = width;
     this._height = height;
   }

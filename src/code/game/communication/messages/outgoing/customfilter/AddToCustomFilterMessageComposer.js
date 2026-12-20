@@ -3,8 +3,8 @@ var AddToCustomFilterMessageComposer = class {
     __name(this, "AddToCustomFilterMessageComposer");
   }
   _array = [];
-  constructor(e) {
-    this._array.push(e);
+  constructor(word) {
+    this._array.push(word);
   }
   getMessageArray() {
     return this._array;

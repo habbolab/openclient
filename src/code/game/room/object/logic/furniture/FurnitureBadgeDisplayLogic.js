@@ -8,27 +8,30 @@ var FurnitureBadgeDisplayLogic = class extends FurnitureLogic {
       RoomObjectWidgetRequestEvent.BADGE_DISPLAY_ENGRAVING,
     ]);
   }
-  processUpdateMessage(e) {
-    super.processUpdateMessage(e);
-    let t = e instanceof RoomObjectDataUpdateMessage ? e : null;
-    let r = t?.data instanceof StringArrayStuffData ? t.data : null;
-    if (r != null) {
-      this.updateBadge(r.getValue(1));
+  processUpdateMessage(roomObjectUpdateMessage) {
+    super.processUpdateMessage(roomObjectUpdateMessage);
+    let dataMessage = roomObjectUpdateMessage instanceof RoomObjectDataUpdateMessage ? roomObjectUpdateMessage : null;
+    let stringArrayData = dataMessage?.data instanceof StringArrayStuffData ? dataMessage.data : null;
+    if (stringArrayData != null) {
+      this.updateBadge(stringArrayData.getValue(1));
     }
-    let a = e instanceof RoomObjectGroupBadgeUpdateMessage ? e : null;
-    if (a != null && a.assetName !== "loading_icon" && this.object != null) {
-      this.object.getModelController().setString(RoomObjectVariableEnum.FURNITURE_BADGE_ASSET_NAME, a.assetName);
+    let groupBadgeMessage =
+      roomObjectUpdateMessage instanceof RoomObjectGroupBadgeUpdateMessage ? roomObjectUpdateMessage : null;
+    if (groupBadgeMessage != null && groupBadgeMessage.assetName !== "loading_icon" && this.object != null) {
+      this.object
+        .getModelController()
+        .setString(RoomObjectVariableEnum.FURNITURE_BADGE_ASSET_NAME, groupBadgeMessage.assetName);
       this.object.getModelController().setNumber(RoomObjectVariableEnum.FURNITURE_BADGE_IMAGE_STATUS, 1);
       this.update(getTimer());
     }
   }
-  mouseEvent(e, t) {
-    if (!(e == null || t == null || this.object == null)) {
-      if (e.type === FlashMouseEvent.DOUBLE_CLICK) {
+  mouseEvent(roomSpriteMouseEvent, roomGeometry) {
+    if (!(roomSpriteMouseEvent == null || roomGeometry == null || this.object == null)) {
+      if (roomSpriteMouseEvent.type === FlashMouseEvent.DOUBLE_CLICK) {
         this.useObject();
         return;
       }
-      super.mouseEvent(e, t);
+      super.mouseEvent(roomSpriteMouseEvent, roomGeometry);
     }
   }
   useObject() {
@@ -38,10 +41,10 @@ var FurnitureBadgeDisplayLogic = class extends FurnitureLogic {
       );
     }
   }
-  updateBadge(e) {
-    if (e !== "" && this.object != null) {
+  updateBadge(badgeId) {
+    if (badgeId !== "" && this.object != null) {
       this.eventDispatcher?.dispatchEvent?.(
-        new RoomObjectBadgeAssetEvent(RoomObjectBadgeAssetEvent.LOAD_BADGE, this.object, e, false),
+        new RoomObjectBadgeAssetEvent(RoomObjectBadgeAssetEvent.LOAD_BADGE, this.object, badgeId, false),
       );
     }
   }

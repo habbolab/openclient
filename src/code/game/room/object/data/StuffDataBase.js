@@ -53,13 +53,13 @@ var StuffDataBase = class {
     return "";
   }
   get state() {
-    let e = Number(this.getLegacyString());
-    return Number.isNaN(e) ? -1 : e | 0;
+    let value = Number(this.getLegacyString());
+    return Number.isNaN(value) ? -1 : value | 0;
   }
-  getJSONValue(e) {
+  getJSONValue(key) {
     try {
-      let r = JSON.parse(this.getLegacyString())[e];
-      return typeof r == "string" ? r : r == null ? "" : String(r);
+      let value = JSON.parse(this.getLegacyString())[key];
+      return typeof value == "string" ? value : value == null ? "" : String(value);
     } catch {
       return "";
     }

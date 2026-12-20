@@ -26,13 +26,13 @@ var WriteToLogs = class extends DefaultActionType {
     return DefaultActionType.INPUTS_TYPE_UI_BUILDER;
   }
   buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
-    let a = [];
-    a.push(new ExpandableDropdownOption(0, "${wiredfurni.params.write_to_logs.log_level.0}"));
-    a.push(new ExpandableDropdownOption(1, "${wiredfurni.params.write_to_logs.log_level.1}"));
-    a.push(new ExpandableDropdownOption(2, "${wiredfurni.params.write_to_logs.log_level.2}"));
-    a.push(new ExpandableDropdownOption(3, "${wiredfurni.params.write_to_logs.log_level.3}"));
+    let logLevelOptions = [];
+    logLevelOptions.push(new ExpandableDropdownOption(0, "${wiredfurni.params.write_to_logs.log_level.0}"));
+    logLevelOptions.push(new ExpandableDropdownOption(1, "${wiredfurni.params.write_to_logs.log_level.1}"));
+    logLevelOptions.push(new ExpandableDropdownOption(2, "${wiredfurni.params.write_to_logs.log_level.2}"));
+    logLevelOptions.push(new ExpandableDropdownOption(3, "${wiredfurni.params.write_to_logs.log_level.3}"));
     this._logLevelDropdown = presetManager.createDropdown(
-      new DropdownParam("${wiredfurni.params.write_to_logs.log_level.title}", a),
+      new DropdownParam("${wiredfurni.params.write_to_logs.log_level.title}", logLevelOptions),
     );
     this._section1 = presetManager.createSection(
       "${wiredfurni.params.write_to_logs.log_level.title}",

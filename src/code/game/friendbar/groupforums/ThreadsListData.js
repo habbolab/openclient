@@ -11,7 +11,7 @@ var ThreadsListData = class {
     this._totalThreads = totalThreads;
     this._startIndex = startIndex;
     this._threads = threads;
-    for (let a of threads) this._threadsById.add(a.threadId, a);
+    for (let thread of threads) this._threadsById.add(thread.threadId, thread);
   }
   get totalThreads() {
     return this._totalThreads;

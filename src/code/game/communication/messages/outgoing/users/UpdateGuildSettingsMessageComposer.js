@@ -3,10 +3,10 @@ var UpdateGuildSettingsMessageComposer = class {
     __name(this, "UpdateGuildSettingsMessageComposer");
   }
   _data = [];
-  constructor(e, t, r) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
+  constructor(groupId, guildType, rightsLevel) {
+    this._data.push(groupId);
+    this._data.push(guildType);
+    this._data.push(rightsLevel);
   }
   getMessageArray() {
     return this._data ?? [];

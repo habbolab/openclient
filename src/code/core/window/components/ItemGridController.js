@@ -7,53 +7,53 @@ var ItemGridController = class extends ItemListController {
   _verticalSpacing = 0;
   _shouldRebuildGridOnResize = true;
   _isGridRebuilding = false;
-  _listEventProcedure = __name((e, t) => {
-    this.listEventProc(e, t);
+  _listEventProcedure = __name((windowEvent, windowModel) => {
+    this.listEventProc(windowEvent, windowModel);
   }, "_listEventProcedure");
-  set spacing(e) {
-    let t = this.numListItems;
+  set spacing(spacing) {
+    let index = this.numListItems;
     if (!this._useVerticalSpacing)
-      for (; t-- > 0;) {
-        let r = this.getListItemAt(t);
-        if (r != null) {
-          r.spacing = e;
+      for (; index-- > 0;) {
+        let column = this.getListItemAt(index);
+        if (column != null) {
+          column.spacing = spacing;
         }
       }
-    super.spacing = e;
+    super.spacing = spacing;
   }
   get spacing() {
     return super.spacing;
   }
-  set background(e) {
-    super.background = e;
+  set background(background) {
+    super.background = background;
     for (let i = 0; i < this.numListItems; i++) {
-      let r = this.getListItemAt(i);
-      if (r != null) {
-        r.background = e;
+      let column = this.getListItemAt(i);
+      if (column != null) {
+        column.background = background;
       }
     }
   }
   get background() {
     return super.background;
   }
-  set color(e) {
-    super.color = e;
+  set color(color) {
+    super.color = color;
     for (let i = 0; i < this.numListItems; i++) {
-      let r = this.getListItemAt(i);
-      if (r != null) {
-        r.color = e;
+      let column = this.getListItemAt(i);
+      if (column != null) {
+        column.color = color;
       }
     }
   }
   get color() {
     return super.color;
   }
-  set autoArrangeItems(e) {
-    super.autoArrangeItems = e;
+  set autoArrangeItems(autoArrangeItems) {
+    super.autoArrangeItems = autoArrangeItems;
     for (let i = 0; i < this.numColumns; i++) {
-      let r = this.getListItemAt(i);
-      if (r != null) {
-        r.autoArrangeItems = e;
+      let column = this.getListItemAt(i);
+      if (column != null) {
+        column.autoArrangeItems = autoArrangeItems;
       }
     }
   }
@@ -69,11 +69,11 @@ var ItemGridController = class extends ItemListController {
   set verticalSpacing(verticalSpacing) {
     this._verticalSpacing = verticalSpacing;
     this._useVerticalSpacing = true;
-    let t = this.numListItems;
-    for (; t-- > 0;) {
-      let r = this.getListItemAt(t);
-      if (r != null) {
-        r.spacing = verticalSpacing;
+    let index = this.numListItems;
+    for (; index-- > 0;) {
+      let column = this.getListItemAt(index);
+      if (column != null) {
+        column.spacing = verticalSpacing;
       }
     }
   }
@@ -81,27 +81,53 @@ var ItemGridController = class extends ItemListController {
     return new ItemGridIterator(this);
   }
   get numGridItems() {
-    let e = 0;
-    let t = this.numListItems;
-    for (; t-- > 0;) e += this.getListItemAt(t)?.numListItems ?? 0;
-    return e;
+    let count = 0;
+    let index = this.numListItems;
+    for (; index-- > 0;) count += this.getListItemAt(index)?.numListItems ?? 0;
+    return count;
   }
   get numColumns() {
     return this.numListItems;
   }
   get numRows() {
-    let e = 0;
-    for (let i = 0; i < this.numColumns; i++) e = Math.max(e, this.getListItemAt(i)?.numListItems ?? 0);
-    return e;
+    let rows = 0;
+    for (let i = 0; i < this.numColumns; i++) rows = Math.max(rows, this.getListItemAt(i)?.numListItems ?? 0);
+    return rows;
   }
-  constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
-    super.constructWindow(e, t, r, a, s, o, d, c, f, l, b, _);
-    this._horizontal = t !== WindowType.WINDOW_TYPE_ITEMGRID_HORIZONTAL;
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure = null,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
+    super.constructWindow(
+      name,
+      type,
+      style,
+      param,
+      context,
+      rectangle,
+      parent,
+      procedure,
+      properties,
+      tags,
+      id,
+      dynamicStyle,
+    );
+    this._horizontal = type !== WindowType.WINDOW_TYPE_ITEMGRID_HORIZONTAL;
     this._scaleToFitItems = true;
     if (!this._horizontal) throw new Error("Horizontal item grid not yet implemented!");
   }
   update(windowController, windowEvent) {
-    let r = super.update(windowController, windowEvent);
+    let handled = super.update(windowController, windowEvent);
     switch (windowEvent.type) {
       case WindowEvent.WINDOW_EVENT_RESIZED:
         if (this._shouldRebuildGridOnResize) {
@@ -110,16 +136,16 @@ var ItemGridController = class extends ItemListController {
         break;
       case WindowMouseEvent.WHEEL:
       case WindowMouseEvent.WHEEL_HORIZONTAL: {
-        let a = windowEvent;
-        let scrollWheelHorizontal = this.getScrollWheelHorizontal(a);
-        if (a.type !== WindowMouseEvent.WHEEL_HORIZONTAL || scrollWheelHorizontal) {
-          this.scrollWithWheel(this.getScrollWheelDelta(a) * 0.5, scrollWheelHorizontal);
-          r = true;
+        let mouseEvent = windowEvent;
+        let scrollWheelHorizontal = this.getScrollWheelHorizontal(mouseEvent);
+        if (mouseEvent.type !== WindowMouseEvent.WHEEL_HORIZONTAL || scrollWheelHorizontal) {
+          this.scrollWithWheel(this.getScrollWheelDelta(mouseEvent) * 0.5, scrollWheelHorizontal);
+          handled = true;
         }
         break;
       }
     }
-    return r;
+    return handled;
   }
   get isScrollHorizontal() {
     return !this._horizontal;
@@ -128,93 +154,93 @@ var ItemGridController = class extends ItemListController {
     this.resolveColumnForNextItem(windowModel);
     return windowModel;
   }
-  addGridItemAt(windowModel, t) {
-    this.offsetGridItemsForwards(windowModel, Math.min(this.numGridItems, t >>> 0));
+  addGridItemAt(windowModel, index) {
+    this.offsetGridItemsForwards(windowModel, Math.min(this.numGridItems, index >>> 0));
     return windowModel;
   }
-  getGridItemAt(e) {
-    let t = this.resolveColumnByIndex(e);
-    return t == null || this.numColumns === 0 ? null : t.getListItemAt(Math.floor(e / this.numColumns));
+  getGridItemAt(index) {
+    let column = this.resolveColumnByIndex(index);
+    return column == null || this.numColumns === 0 ? null : column.getListItemAt(Math.floor(index / this.numColumns));
   }
-  getGridItemByID(e) {
+  getGridItemByID(id) {
     for (let i = 0; i < this.numColumns; i++) {
-      let listItemByID = this.getListItemAt(i)?.getListItemByID(e);
+      let listItemByID = this.getListItemAt(i)?.getListItemByID(id);
       if (listItemByID != null) return listItemByID;
     }
     return null;
   }
-  getGridItemByName(e) {
+  getGridItemByName(name) {
     for (let i = 0; i < this.numColumns; i++) {
-      let listItemByName = this.getListItemAt(i)?.getListItemByName(e);
+      let listItemByName = this.getListItemAt(i)?.getListItemByName(name);
       if (listItemByName != null) return listItemByName;
     }
     return null;
   }
-  getGridItemByTag(e) {
+  getGridItemByTag(tag) {
     for (let i = 0; i < this.numColumns; i++) {
-      let listItemByTag = this.getChildAt(i)?.getListItemByTag(e);
+      let listItemByTag = this.getChildAt(i)?.getListItemByTag(tag);
       if (listItemByTag != null) return listItemByTag;
     }
     return null;
   }
   getGridItemIndex(windowModel) {
-    let t = this.resolveColumnByItem(windowModel);
-    return t == null ? -1 : t.getListItemIndex(windowModel) * this.numColumns + this.getColumnIndex(t);
+    let column = this.resolveColumnByItem(windowModel);
+    return column == null ? -1 : column.getListItemIndex(windowModel) * this.numColumns + this.getColumnIndex(column);
   }
   removeGridItem(windowModel) {
     let gridItemIndex = this.getGridItemIndex(windowModel);
     if (gridItemIndex === -1) return null;
     if (this.offsetGridItemsBackwards(gridItemIndex) !== windowModel) throw new Error("Item grid is out of order!");
-    let r = this.resolveColumnByIndex(gridItemIndex);
-    if (r != null) {
+    let column = this.resolveColumnByIndex(gridItemIndex);
+    if (column != null) {
       if (this._horizontal) {
-        r.height = r.scrollableRegion.height;
+        column.height = column.scrollableRegion.height;
       } else {
-        r.width = r.scrollableRegion.width;
+        column.width = column.scrollableRegion.width;
       }
     }
     return windowModel;
   }
-  removeGridItemAt(e) {
-    let t = this.getGridItemAt(e);
-    return t != null ? this.removeGridItem(t) : null;
+  removeGridItemAt(index) {
+    let gridItem = this.getGridItemAt(index);
+    return gridItem != null ? this.removeGridItem(gridItem) : null;
   }
-  setGridItemIndex(windowModel, t) {
+  setGridItemIndex(windowModel, index) {
     if (this.removeGridItem(windowModel) == null) throw new Error("Item not found in grid!");
-    this.addListItemAt(windowModel, t);
+    this.addListItemAt(windowModel, index);
   }
-  swapGridItems(e, t) {
+  swapGridItems(firstItem, secondItem) {
     throw new Error("ItemGridWindow / Unimplemented method!");
   }
-  swapGridItemsAt(e, t) {
-    let r = this.getGridItemAt(e);
-    let a = this.getGridItemAt(t);
-    if (r != null && a != null) {
-      this.swapGridItems(r, a);
+  swapGridItemsAt(firstIndex, secondIndex) {
+    let firstItem = this.getGridItemAt(firstIndex);
+    let secondItem = this.getGridItemAt(secondIndex);
+    if (firstItem != null && secondItem != null) {
+      this.swapGridItems(firstItem, secondItem);
     }
   }
   removeGridItems() {
     for (let i = 0; i < this.numColumns; i++) {
-      let t = this.getListItemAt(i);
-      if (t != null) {
-        t.removeListItems();
+      let column = this.getListItemAt(i);
+      if (column != null) {
+        column.removeListItems();
         if (this._horizontal) {
-          t.height = 0;
+          column.height = 0;
         } else {
-          t.width = 0;
+          column.width = 0;
         }
       }
     }
   }
   destroyGridItems() {
     for (let i = 0; i < this.numColumns; i++) {
-      let t = this.getListItemAt(i);
-      if (t != null) {
-        t.destroyListItems();
+      let column = this.getListItemAt(i);
+      if (column != null) {
+        column.destroyListItems();
         if (this._horizontal) {
-          t.height = 0;
+          column.height = 0;
         } else {
-          t.width = 0;
+          column.width = 0;
         }
       }
     }
@@ -223,21 +249,21 @@ var ItemGridController = class extends ItemListController {
   rebuildGridStructure() {
     if (this._isGridRebuilding) return;
     this._isGridRebuilding = true;
-    let e = this.numGridItems;
-    let t = [];
+    let remaining = this.numGridItems;
+    let items = [];
     let numColumns = this.numColumns;
     let autoArrangeItems = this.autoArrangeItems;
-    for (this.autoArrangeItems = false; e > 0;)
+    for (this.autoArrangeItems = false; remaining > 0;)
       for (let j = 0; j < numColumns; j++) {
         let d = this.getListItemAt(j)?.removeListItemAt(0) ?? null;
         if (d != null) {
-          t.push(d);
+          items.push(d);
         }
-        if (--e < 1) break;
+        if (--remaining < 1) break;
       }
     this.destroyListItems();
     this.autoArrangeItems = autoArrangeItems;
-    for (let s of t) this.addGridItem(s);
+    for (let s of items) this.addGridItem(s);
     if (this._containerResizeToColumns) {
       let s = 0;
       for (let i = 0; i < this.numColumns; i++) {
@@ -263,12 +289,12 @@ var ItemGridController = class extends ItemListController {
     properties.push(this.createProperty(PropertyKeys.CONTAINER_RESIZE_TO_COLUMNS, this.containerResizeToColumns));
     return properties;
   }
-  set properties(e) {
-    for (let t of e)
-      if (t.key === PropertyKeys.CONTAINER_RESIZE_TO_COLUMNS) {
-        this.containerResizeToColumns = !!t.value;
+  set properties(properties) {
+    for (let property of properties)
+      if (property.key === PropertyKeys.CONTAINER_RESIZE_TO_COLUMNS) {
+        this.containerResizeToColumns = !!property.value;
       }
-    super.properties = e;
+    super.properties = properties;
   }
   listEventProc(windowEvent, windowModel) {}
   listItemEventHandler(windowEvent) {
@@ -280,79 +306,89 @@ var ItemGridController = class extends ItemListController {
   getColumnIndex(itemListWindow) {
     return this.getListItemIndex(itemListWindow);
   }
-  resolveColumnByIndex(e) {
-    return this.numColumns > 0 ? this.getListItemAt(e % this.numColumns) : null;
+  resolveColumnByIndex(index) {
+    return this.numColumns > 0 ? this.getListItemAt(index % this.numColumns) : null;
   }
-  getColumnNumberByItemIndex(e) {
-    return ((e >>> 0) % this.numColumns) >>> 0;
+  getColumnNumberByItemIndex(itemIndex) {
+    return ((itemIndex >>> 0) % this.numColumns) >>> 0;
   }
-  getRowNumberByItemIndex(e) {
-    return ((e >>> 0) / this.numColumns) >>> 0;
+  getRowNumberByItemIndex(itemIndex) {
+    return ((itemIndex >>> 0) / this.numColumns) >>> 0;
   }
-  populate(e) {
+  populate(items) {
     let autoArrangeItems = this.autoArrangeItems;
     this.autoArrangeItems = false;
-    let r = this.numGridItems;
-    let a = this.numColumns;
-    for (let s of e) {
-      if (a === 0) {
-        this.addColumnForItem(s);
-        a += 1;
+    let gridItemCount = this.numGridItems;
+    let columnCount = this.numColumns;
+    for (let item of items) {
+      if (columnCount === 0) {
+        this.addColumnForItem(item);
+        columnCount += 1;
         continue;
       }
-      let o;
-      if (r > 0) {
-        let d = this.resolveColumnByIndex(r > 0 ? r - 1 : 0);
-        let c = d != null ? this.getListItemIndex(d) : -1;
-        let f = c > -1 ? c === a - 1 : true;
-        if (f && d != null && d.numListItems === 1 && d.right + s.width <= this._modelWidth) {
-          this.addColumnForItem(s);
+      let column;
+      if (gridItemCount > 0) {
+        let lastColumn = this.resolveColumnByIndex(gridItemCount > 0 ? gridItemCount - 1 : 0);
+        let lastColumnIndex = lastColumn != null ? this.getListItemIndex(lastColumn) : -1;
+        let isLastColumn = lastColumnIndex > -1 ? lastColumnIndex === columnCount - 1 : true;
+        if (
+          isLastColumn &&
+          lastColumn != null &&
+          lastColumn.numListItems === 1 &&
+          lastColumn.right + item.width <= this._modelWidth
+        ) {
+          this.addColumnForItem(item);
           continue;
         }
-        o = this.getListItemAt(f ? 0 : c + 1);
-      } else o = this.getListItemAt(0);
-      o?.addListItem(s);
-      r += 1;
-      if (o != null) {
-        if (s.width > o.width) {
-          o.width = s.width;
+        column = this.getListItemAt(isLastColumn ? 0 : lastColumnIndex + 1);
+      } else column = this.getListItemAt(0);
+      column?.addListItem(item);
+      gridItemCount += 1;
+      if (column != null) {
+        if (item.width > column.width) {
+          column.width = item.width;
         }
-        if (s.bottom > o.height) {
-          o.height = s.bottom;
+        if (item.bottom > column.height) {
+          column.height = item.bottom;
         }
       }
     }
     this.autoArrangeItems = autoArrangeItems;
   }
   resolveColumnByItem(windowModel) {
-    let t = this.numColumns;
-    for (; t-- > 0;) {
-      let r = this.getListItemAt(t);
-      if (r != null && r.getListItemIndex(windowModel) > -1) return r;
+    let index = this.numColumns;
+    for (; index-- > 0;) {
+      let column = this.getListItemAt(index);
+      if (column != null && column.getListItemIndex(windowModel) > -1) return column;
     }
     return null;
   }
   resolveColumnForNextItem(windowModel) {
     if (this.numColumns === 0) return this.addColumnForItem(windowModel);
     let numGridItems = this.numGridItems;
-    let r;
+    let column;
     if (numGridItems > 0) {
-      let a = this.resolveColumnByIndex(numGridItems > 0 ? numGridItems - 1 : 0);
-      let s = a != null ? this.getListItemIndex(a) : -1;
-      let o = s > -1 ? s === this.numColumns - 1 : true;
-      if (o && a != null && a.numListItems === 1 && a.right + windowModel.width <= this._modelWidth)
+      let lastColumn = this.resolveColumnByIndex(numGridItems > 0 ? numGridItems - 1 : 0);
+      let lastColumnIndex = lastColumn != null ? this.getListItemIndex(lastColumn) : -1;
+      let isLastColumn = lastColumnIndex > -1 ? lastColumnIndex === this.numColumns - 1 : true;
+      if (
+        isLastColumn &&
+        lastColumn != null &&
+        lastColumn.numListItems === 1 &&
+        lastColumn.right + windowModel.width <= this._modelWidth
+      )
         return this.addColumnForItem(windowModel);
-      r = this.getListItemAt(o ? 0 : s + 1);
-    } else r = this.getListItemAt(0);
-    return r == null
+      column = this.getListItemAt(isLastColumn ? 0 : lastColumnIndex + 1);
+    } else column = this.getListItemAt(0);
+    return column == null
       ? this.addColumnForItem(windowModel)
-      : (r.addListItem(windowModel),
-        windowModel.width > r.width && (r.width = windowModel.width),
-        windowModel.bottom > r.height && (r.height = windowModel.bottom),
-        r);
+      : (column.addListItem(windowModel),
+        windowModel.width > column.width && (column.width = windowModel.width),
+        windowModel.bottom > column.height && (column.height = windowModel.bottom),
+        column);
   }
   addColumnForItem(windowModel) {
-    let t = this._context.create(
+    let column = this._context.create(
       `${this._name}_COLUMN_${this.numListItems}`,
       null,
       WindowType.WINDOW_TYPE_ITEMLIST_VERTICAL,
@@ -366,20 +402,20 @@ var ItemGridController = class extends ItemListController {
       "",
       [WindowController.TAG_INTERNAL, WindowController.TAG_EXCLUDE],
     );
-    t.isPartOfGridWindow = true;
-    t.background = this.background;
-    t.color = this.color;
-    t.spacing = this._useVerticalSpacing ? this._verticalSpacing : this._spacing;
-    this.addListItem(t);
-    t.addListItem(windowModel);
-    return t;
+    column.isPartOfGridWindow = true;
+    column.background = this.background;
+    column.color = this.color;
+    column.spacing = this._useVerticalSpacing ? this._verticalSpacing : this._spacing;
+    this.addListItem(column);
+    column.addListItem(windowModel);
+    return column;
   }
-  removeColumnAt(e) {
-    this.removeChildAt(e)?.dispose();
+  removeColumnAt(index) {
+    this.removeChildAt(index)?.dispose();
   }
-  offsetGridItemsForwards(windowModel, t) {
+  offsetGridItemsForwards(windowModel, index) {
     let numGridItems = this.numGridItems;
-    let a = numGridItems - 1;
+    let itemIndex = numGridItems - 1;
     let numColumns = this.numColumns;
     for (let i = 0; i < numColumns; i++) {
       let c = this.getListItemAt(i);
@@ -387,69 +423,69 @@ var ItemGridController = class extends ItemListController {
         c.autoArrangeItems = false;
       }
     }
-    if (numGridItems <= t) this.resolveColumnForNextItem(windowModel);
+    if (numGridItems <= index) this.resolveColumnForNextItem(windowModel);
     else {
       if (this.numRows === 1) {
-        let d = this.getGridItemAt(a);
+        let d = this.getGridItemAt(itemIndex);
         if (d != null) {
           this.resolveColumnForNextItem(d);
         }
-        a -= 1;
+        itemIndex -= 1;
       }
-      for (; a >= t;) {
-        let d = this.getGridItemAt(a);
-        let rowNumberByItemIndex = this.getRowNumberByItemIndex(a + 1);
-        let f = this.resolveColumnByIndex(a + 1);
-        if (d != null && f != null) {
-          f.addListItemAt(d, rowNumberByItemIndex);
+      for (; itemIndex >= index;) {
+        let d = this.getGridItemAt(itemIndex);
+        let rowNumberByItemIndex = this.getRowNumberByItemIndex(itemIndex + 1);
+        let targetColumn = this.resolveColumnByIndex(itemIndex + 1);
+        if (d != null && targetColumn != null) {
+          targetColumn.addListItemAt(d, rowNumberByItemIndex);
         }
-        a -= 1;
+        itemIndex -= 1;
       }
-      this.resolveColumnByIndex(t)?.addListItemAt(windowModel, Math.floor(t / this.numColumns));
+      this.resolveColumnByIndex(index)?.addListItemAt(windowModel, Math.floor(index / this.numColumns));
     }
-    let o = 0;
+    let maxHeight = 0;
     for (let i = 0; i < this.numColumns; i++) {
       let c = this.getListItemAt(i);
       if (c != null) {
         c.autoArrangeItems = true;
         c.height = c.scrollableRegion.height;
-        o = Math.max(o, c.height);
+        maxHeight = Math.max(maxHeight, c.height);
       }
     }
-    this._container.height = o;
+    this._container.height = maxHeight;
   }
-  offsetGridItemsBackwards(e) {
+  offsetGridItemsBackwards(itemIndex) {
     if (this.numColumns === 0) return null;
-    let t = this.getRowNumberByItemIndex(e);
-    let a = this.resolveColumnByIndex(e)?.removeListItemAt(t) ?? null;
+    let rowNumber = this.getRowNumberByItemIndex(itemIndex);
+    let removedItem = this.resolveColumnByIndex(itemIndex)?.removeListItemAt(rowNumber) ?? null;
     let numGridItems = this.numGridItems;
-    let o = e;
-    if (a == null) return null;
+    let index = itemIndex;
+    if (removedItem == null) return null;
     for (let i = 0; i < this.numColumns; i++) {
       let f = this.getListItemAt(i);
       if (f != null) {
         f.autoArrangeItems = false;
       }
     }
-    for (; o < numGridItems;) {
-      t = this.getRowNumberByItemIndex(o);
-      let c = this.getGridItemAt(o + 1);
-      let f = this.resolveColumnByIndex(o);
-      if (c != null && f != null) {
-        f.addListItemAt(c, t);
+    for (; index < numGridItems;) {
+      rowNumber = this.getRowNumberByItemIndex(index);
+      let nextItem = this.getGridItemAt(index + 1);
+      let f = this.resolveColumnByIndex(index);
+      if (nextItem != null && f != null) {
+        f.addListItemAt(nextItem, rowNumber);
       }
-      o += 1;
+      index += 1;
     }
-    let d = 0;
+    let maxHeight = 0;
     for (let i = 0; i < this.numColumns; i++) {
       let f = this.getListItemAt(i);
       if (f != null) {
         f.autoArrangeItems = true;
         f.height = f.scrollableRegion.height;
-        d = Math.max(d, f.height);
+        maxHeight = Math.max(maxHeight, f.height);
       }
     }
-    this._container.height = d;
-    return a;
+    this._container.height = maxHeight;
+    return removedItem;
   }
 };

@@ -2,88 +2,88 @@ var HsvLayerColor = class {
   static {
     __name(this, "HsvLayerColor");
   }
-  static configureTransform(colorTransform, t, r) {
-    let a = this.deriveColor(t, r);
-    colorTransform.redMultiplier = ((a & 16711680) >> 16) / 255;
-    colorTransform.greenMultiplier = ((a & 65280) >> 8) / 255;
-    colorTransform.blueMultiplier = (a & 255) / 255;
+  static configureTransform(colorTransform, color, shade) {
+    let derivedColor = this.deriveColor(color, shade);
+    colorTransform.redMultiplier = ((derivedColor & 16711680) >> 16) / 255;
+    colorTransform.greenMultiplier = ((derivedColor & 65280) >> 8) / 255;
+    colorTransform.blueMultiplier = (derivedColor & 255) / 255;
     colorTransform.alphaMultiplier = 1;
     colorTransform.redOffset = 0;
     colorTransform.greenOffset = 0;
     colorTransform.blueOffset = 0;
     colorTransform.alphaOffset = 0;
   }
-  static deriveColor(e, t) {
-    if (Number.isNaN(t)) {
-      t = 0;
+  static deriveColor(color, shade) {
+    if (Number.isNaN(shade)) {
+      shade = 0;
     }
-    let r = ((e & 16711680) >> 16) / 255;
-    let a = ((e & 65280) >> 8) / 255;
-    let s = (e & 255) / 255;
-    let o = this.rgbToHsv(r, a, s);
-    if (o.s === 0) {
-      o.s = 0;
-      o.v -= t;
+    let red = ((color & 16711680) >> 16) / 255;
+    let green = ((color & 65280) >> 8) / 255;
+    let blue = (color & 255) / 255;
+    let hsv = this.rgbToHsv(red, green, blue);
+    if (hsv.s === 0) {
+      hsv.s = 0;
+      hsv.v -= shade;
     } else {
-      o.s = this.clamp01(o.s + t);
-      o.v = this.clamp01(o.v - t / 2);
+      hsv.s = this.clamp01(hsv.s + shade);
+      hsv.v = this.clamp01(hsv.v - shade / 2);
     }
-    return this.hsvToRgb(o.h, o.s, o.v);
+    return this.hsvToRgb(hsv.h, hsv.s, hsv.v);
   }
-  static rgbToHsv(e, t, r) {
-    let a = Math.max(e, t, r);
-    let s = Math.min(e, t, r);
-    let o = a - s;
-    let d = 0;
-    let c = a === 0 ? 0 : o / a;
-    if (o !== 0) {
-      if (a === e) {
-        d = (t - r) / o;
-        if (t < r) {
-          d += 6;
+  static rgbToHsv(red, green, blue) {
+    let maxChannel = Math.max(red, green, blue);
+    let minChannel = Math.min(red, green, blue);
+    let delta = maxChannel - minChannel;
+    let hue = 0;
+    let saturation = maxChannel === 0 ? 0 : delta / maxChannel;
+    if (delta !== 0) {
+      if (maxChannel === red) {
+        hue = (green - blue) / delta;
+        if (green < blue) {
+          hue += 6;
         }
       } else {
-        if (a === t) {
-          d = (r - e) / o + 2;
+        if (maxChannel === green) {
+          hue = (blue - red) / delta + 2;
         } else {
-          d = (e - t) / o + 4;
+          hue = (red - green) / delta + 4;
         }
       }
-      d /= 6;
+      hue /= 6;
     }
-    return { h: d, s: c, v: a };
+    return { h: hue, s: saturation, v: maxChannel };
   }
-  static hsvToRgb(e, t, r) {
-    e -= Math.floor(e);
-    if (t === 0) return this.toColor(r, r, r);
-    let a = e * 6;
-    let s = Math.trunc(Math.floor(a));
-    let o = a - s;
-    let d = r * (1 - t);
-    let c = r * (1 - t * o);
-    let f = r * (1 - t * (1 - o));
-    switch (s % 6) {
+  static hsvToRgb(hue, saturation, value) {
+    hue -= Math.floor(hue);
+    if (saturation === 0) return this.toColor(value, value, value);
+    let scaledHue = hue * 6;
+    let sector = Math.trunc(Math.floor(scaledHue));
+    let fraction = scaledHue - sector;
+    let low = value * (1 - saturation);
+    let descending = value * (1 - saturation * fraction);
+    let ascending = value * (1 - saturation * (1 - fraction));
+    switch (sector % 6) {
       case 0:
-        return this.toColor(r, f, d);
+        return this.toColor(value, ascending, low);
       case 1:
-        return this.toColor(c, r, d);
+        return this.toColor(descending, value, low);
       case 2:
-        return this.toColor(d, r, f);
+        return this.toColor(low, value, ascending);
       case 3:
-        return this.toColor(d, c, r);
+        return this.toColor(low, descending, value);
       case 4:
-        return this.toColor(f, d, r);
+        return this.toColor(ascending, low, value);
       default:
-        return this.toColor(r, d, c);
+        return this.toColor(value, low, descending);
     }
   }
-  static toColor(e, t, r) {
-    return ((this.toByte(e) << 16) | (this.toByte(t) << 8) | this.toByte(r)) >>> 0;
+  static toColor(red, green, blue) {
+    return ((this.toByte(red) << 16) | (this.toByte(green) << 8) | this.toByte(blue)) >>> 0;
   }
-  static toByte(e) {
-    return Math.round(this.clamp01(e) * 255) >>> 0;
+  static toByte(value) {
+    return Math.round(this.clamp01(value) * 255) >>> 0;
   }
-  static clamp01(e) {
-    return Number.isNaN(e) || e < 0 ? 0 : e > 1 ? 1 : e;
+  static clamp01(value) {
+    return Number.isNaN(value) || value < 0 ? 0 : value > 1 ? 1 : value;
   }
 };

@@ -3,23 +3,31 @@ var VariablePickerPreset = class extends WiredUIPreset {
     __name(this, "VariablePickerPreset");
   }
   _picker;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, presetWiredStyle) {
+    super(roomEvents, presetManager, presetWiredStyle);
   }
-  setupPreset(e = null, t = null) {
+  setupPreset(variableFilter = null, onChangeVariable = null) {
     this._picker = new NewVariablePicker(
       this._roomEvents,
       this._presetManager.createLayout("search_tree_dropdown"),
-      e,
-      t,
+      variableFilter,
+      onChangeVariable,
       this._presetWiredStyle,
     );
   }
-  init(unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1, t, r) {
-    this._picker.init(unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1, t, r);
+  init(
+    unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1,
+    initialVariableId,
+    variableTarget,
+  ) {
+    this._picker.init(
+      unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1,
+      initialVariableId,
+      variableTarget,
+    );
   }
-  set variableTarget(e) {
-    this._picker.variableTarget = e;
+  set variableTarget(variableTarget) {
+    this._picker.variableTarget = variableTarget;
   }
   hideDetachedWindows() {
     this._picker.hideExpanded();
@@ -32,9 +40,9 @@ var VariablePickerPreset = class extends WiredUIPreset {
     this._picker.finalize();
     return selected == null ? WiredVariable.NO_VARIABLE_ID : selected.variableId;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._picker.width = e;
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._picker.width = width;
   }
   get window() {
     return this._picker.window;

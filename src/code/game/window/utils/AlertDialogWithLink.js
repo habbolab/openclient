@@ -4,8 +4,8 @@ var AlertDialogWithLink = class extends AlertDialog {
   }
   _linkTitle = "";
   _linkUrl = "";
-  constructor(windowManagerComponent, t, r, a, linkTitle, linkUrl, d, callback) {
-    super(windowManagerComponent, t, r, a, d, callback, false);
+  constructor(windowManagerComponent, xml, title, summary, linkTitle, linkUrl, flags, callback) {
+    super(windowManagerComponent, xml, title, summary, flags, callback, false);
     this.linkTitle = linkTitle;
     this.linkUrl = linkUrl;
   }

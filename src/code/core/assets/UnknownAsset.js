@@ -34,7 +34,7 @@ var UnknownAsset = class {
   setFromOtherAsset(soundAsset) {
     this._content = soundAsset.content;
   }
-  setParamsDesc(e) {}
+  setParamsDesc(paramsDesc) {}
   toString() {
     return `UnknownAsset: ${String(this._content)}`;
   }

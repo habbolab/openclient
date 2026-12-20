@@ -1,6 +1,6 @@
-function isScrollbarWindowForItemGrid(i) {
-  if (i === null) return false;
-  let e = i;
-  return "scrollH" in e && "scrollV" in e && "horizontal" in e;
+function isScrollbarWindowForItemGrid(window) {
+  if (window === null) return false;
+  let candidate = window;
+  return "scrollH" in candidate && "scrollV" in candidate && "horizontal" in candidate;
 }
 __name(isScrollbarWindowForItemGrid, "isScrollbarWindowForItemGrid");

@@ -47,8 +47,8 @@ var XmlAsset = class XmlAsset {
       return;
     }
     if (this._unknown instanceof Uint8Array) {
-      let e = ByteArray.fromBytesCopy(this._unknown);
-      this._content = xmlFactory(e.readUTFBytes(e.length));
+      let byteArray = ByteArray.fromBytesCopy(this._unknown);
+      this._content = xmlFactory(byteArray.readUTFBytes(byteArray.length));
       return;
     }
     if (this._unknown instanceof xmlFactory) {
@@ -63,7 +63,7 @@ var XmlAsset = class XmlAsset {
     if (!(soundAsset instanceof XmlAsset)) throw new Error("Provided asset is not of type XmlAsset!");
     this._content = soundAsset._content;
   }
-  setParamsDesc(e) {}
+  setParamsDesc(paramsDesc) {}
   toString() {
     return `XmlAsset _url:${this._url} _content:${this._content} _unknown:${String(this._unknown)}`;
   }

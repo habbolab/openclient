@@ -1,4 +1,4 @@
-function getDefinitionByName(i) {
-  return definitionsByName.get(i) ?? globalThis[i];
+function getDefinitionByName(name) {
+  return definitionsByName.get(name) ?? globalThis[name];
 }
 __name(getDefinitionByName, "getDefinitionByName");

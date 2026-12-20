@@ -12,10 +12,10 @@ var RoomAdPurchaseInfoEventParser = class {
     this.isVip = wrapper.readBoolean();
     let count = wrapper.readInteger();
     for (let i = 0; i < count; i++) {
-      let a = wrapper.readInteger();
-      let s = wrapper.readString();
-      let o = wrapper.readBoolean();
-      this.rooms.push(new RoomEntryData(a, s, o));
+      let roomId = wrapper.readInteger();
+      let roomName = wrapper.readString();
+      let hasControllers = wrapper.readBoolean();
+      this.rooms.push(new RoomEntryData(roomId, roomName, hasControllers));
     }
     return true;
   }

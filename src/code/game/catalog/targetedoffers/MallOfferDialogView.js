@@ -39,9 +39,9 @@ var MallOfferDialogView = class {
     this._window?.dispose();
     this._window = null;
   }
-  onInput = __name((e, t) => {
-    if (!(e.type !== WindowMouseEvent.DOWN || this._controller == null || this._offer == null))
-      switch (t.name) {
+  onInput = __name((event, target) => {
+    if (!(event.type !== WindowMouseEvent.DOWN || this._controller == null || this._offer == null))
+      switch (target.name) {
         case "header_button_close":
           this._controller.onHabboMallOfferClosed(this._offer);
           break;
@@ -50,7 +50,7 @@ var MallOfferDialogView = class {
           break;
       }
   }, "onInput");
-  getLocalization(e, t = null) {
-    return this._controller?.catalog.localization?.getLocalization(e, t ?? e) ?? t ?? e;
+  getLocalization(key, fallback = null) {
+    return this._controller?.catalog.localization?.getLocalization(key, fallback ?? key) ?? fallback ?? key;
   }
 };

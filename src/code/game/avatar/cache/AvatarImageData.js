@@ -7,14 +7,14 @@ var AvatarImageData = class {
   _regPoint;
   _flipH;
   _colorTransform;
-  constructor(bitmap_, t, r, flipH, colorTransform) {
+  constructor(bitmap_, rect, regPoint, flipH, colorTransform) {
     this._bitmap_ = bitmap_;
-    this._rect = t.clone();
-    this._regPoint = r.clone();
+    this._rect = rect.clone();
+    this._regPoint = regPoint.clone();
     this._flipH = flipH;
     this._colorTransform = colorTransform;
     if (flipH && this._regPoint != null) {
-      this._regPoint.x = -this._regPoint.x + t.width;
+      this._regPoint.x = -this._regPoint.x + rect.width;
     }
   }
   dispose() {

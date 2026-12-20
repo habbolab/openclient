@@ -1,11 +1,11 @@
-function parseLocations(i, e) {
-  let t;
-  for (; (t = locationRegex.exec(i)) !== null;) {
-    let r = wgslToVertexTypes[t[3]] ?? "float32";
-    e[t[2]] = {
-      location: parseInt(t[1], 10),
-      format: r,
-      stride: getAttributeInfoFromFormat(r).stride,
+function parseLocations(source, attributes) {
+  let match;
+  for (; (match = locationRegex.exec(source)) !== null;) {
+    let format = wgslToVertexTypes[match[3]] ?? "float32";
+    attributes[match[2]] = {
+      location: parseInt(match[1], 10),
+      format,
+      stride: getAttributeInfoFromFormat(format).stride,
       offset: 0,
       instance: false,
       start: 0,
@@ -13,30 +13,30 @@ function parseLocations(i, e) {
   }
   locationRegex.lastIndex = 0;
 }
-function stripComments(i) {
-  return i.replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
+function stripComments(source) {
+  return source.replace(/\/\/.*$/gm, "").replace(/\/\*[\s\S]*?\*\//g, "");
 }
-function extractAttributesFromGpuProgram({ source: i, entryPoint: e }) {
-  let t = {};
-  let r = stripComments(i);
-  let index = r.indexOf(`fn ${e}(`);
-  if (index === -1) return t;
-  let index2 = r.indexOf("->", index);
-  if (index2 === -1) return t;
-  let o = r.substring(index, index2);
-  parseLocations(o, t);
-  if (Object.keys(t).length === 0) {
-    let d = o.match(/\(\s*\w+\s*:\s*(\w+)/);
-    if (d) {
-      let c = d[1];
-      let regExp = new RegExp(`struct\\s+${c}\\s*\\{([^}]+)\\}`, "s");
-      let l = r.match(regExp);
-      if (l) {
-        parseLocations(l[1], t);
+function extractAttributesFromGpuProgram({ source, entryPoint }) {
+  let attributes = {};
+  let strippedSource = stripComments(source);
+  let index = strippedSource.indexOf(`fn ${entryPoint}(`);
+  if (index === -1) return attributes;
+  let index2 = strippedSource.indexOf("->", index);
+  if (index2 === -1) return attributes;
+  let entryPointSignature = strippedSource.substring(index, index2);
+  parseLocations(entryPointSignature, attributes);
+  if (Object.keys(attributes).length === 0) {
+    let paramMatch = entryPointSignature.match(/\(\s*\w+\s*:\s*(\w+)/);
+    if (paramMatch) {
+      let structName = paramMatch[1];
+      let regExp = new RegExp(`struct\\s+${structName}\\s*\\{([^}]+)\\}`, "s");
+      let structMatch = strippedSource.match(regExp);
+      if (structMatch) {
+        parseLocations(structMatch[1], attributes);
       }
     }
   }
-  return t;
+  return attributes;
 }
 var wgslToVertexTypes;
 var locationRegex;

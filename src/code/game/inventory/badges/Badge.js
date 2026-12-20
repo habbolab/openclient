@@ -91,7 +91,7 @@ var Badge = class Badge {
       childByName.visible = true;
     }
     this._bGCOLOR = this._window.findChildByTag("BG_COLOR");
-    this._window.procedure = (r, a) => this.itemEventProc(r, a);
+    this._window.procedure = (windowEvent, windowModel) => this.itemEventProc(windowEvent, windowModel);
     this._isInitialized = true;
   }
   itemEventProc(windowEvent, windowModel) {

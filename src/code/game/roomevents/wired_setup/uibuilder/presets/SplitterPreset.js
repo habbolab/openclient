@@ -12,9 +12,9 @@ var SplitterPreset = class extends WiredUIPreset {
   get window() {
     return this._window;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._window.width = e;
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._window.width = width;
   }
   dispose() {
     if (!this.disposed) {

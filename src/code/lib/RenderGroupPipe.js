@@ -14,64 +14,73 @@ var initRenderGroupPipe = __esm(() => {
     constructor(renderer) {
       this._renderer = renderer;
     }
-    addRenderGroup(e, t) {
-      if (e.isCachedAsTexture) {
-        this._addRenderableCacheAsTexture(e, t);
+    addRenderGroup(renderGroup, instructionSet) {
+      if (renderGroup.isCachedAsTexture) {
+        this._addRenderableCacheAsTexture(renderGroup, instructionSet);
       } else {
-        this._addRenderableDirect(e, t);
+        this._addRenderableDirect(renderGroup, instructionSet);
       }
     }
-    execute(e) {
-      if (e.isRenderable) {
-        if (e.isCachedAsTexture) {
-          this._executeCacheAsTexture(e);
+    execute(renderGroup) {
+      if (renderGroup.isRenderable) {
+        if (renderGroup.isCachedAsTexture) {
+          this._executeCacheAsTexture(renderGroup);
         } else {
-          this._executeDirect(e);
+          this._executeDirect(renderGroup);
         }
       }
     }
     destroy() {
       this._renderer = null;
     }
-    _addRenderableDirect(e, t) {
-      this._renderer.renderPipes.batch.break(t);
-      if (e._batchableRenderGroup) {
-        BigPool.return(e._batchableRenderGroup);
-        e._batchableRenderGroup = null;
+    _addRenderableDirect(renderGroup, instructionSet) {
+      this._renderer.renderPipes.batch.break(instructionSet);
+      if (renderGroup._batchableRenderGroup) {
+        BigPool.return(renderGroup._batchableRenderGroup);
+        renderGroup._batchableRenderGroup = null;
       }
-      t.add(e);
+      instructionSet.add(renderGroup);
     }
-    _addRenderableCacheAsTexture(e, t) {
-      let batchableRenderGroup = e._batchableRenderGroup ?? (e._batchableRenderGroup = BigPool.get(BatchableSprite));
-      batchableRenderGroup.renderable = e.root;
-      batchableRenderGroup.transform = e.root.relativeGroupTransform;
-      batchableRenderGroup.texture = e.texture;
-      batchableRenderGroup.bounds = e._textureBounds;
-      t.add(e);
-      this._renderer.renderPipes.blendMode.pushBlendMode(e, e.root.groupBlendMode, t);
-      this._renderer.renderPipes.batch.addToBatch(batchableRenderGroup, t);
-      this._renderer.renderPipes.blendMode.popBlendMode(t);
+    _addRenderableCacheAsTexture(renderGroup, instructionSet) {
+      let batchableRenderGroup =
+        renderGroup._batchableRenderGroup ?? (renderGroup._batchableRenderGroup = BigPool.get(BatchableSprite));
+      batchableRenderGroup.renderable = renderGroup.root;
+      batchableRenderGroup.transform = renderGroup.root.relativeGroupTransform;
+      batchableRenderGroup.texture = renderGroup.texture;
+      batchableRenderGroup.bounds = renderGroup._textureBounds;
+      instructionSet.add(renderGroup);
+      this._renderer.renderPipes.blendMode.pushBlendMode(renderGroup, renderGroup.root.groupBlendMode, instructionSet);
+      this._renderer.renderPipes.batch.addToBatch(batchableRenderGroup, instructionSet);
+      this._renderer.renderPipes.blendMode.popBlendMode(instructionSet);
     }
-    _executeCacheAsTexture(e) {
-      if (e.textureNeedsUpdate) {
-        e.textureNeedsUpdate = false;
-        let t = new Matrix().translate(-e._textureBounds.x, -e._textureBounds.y);
-        this._renderer.renderTarget.push({ target: e.texture, clear: true, frame: e.texture.frame });
-        this._renderer.globalUniforms.push({ worldTransformMatrix: t, worldColor: 4294967295, offset: { x: 0, y: 0 } });
-        executeInstructions(e, this._renderer.renderPipes);
+    _executeCacheAsTexture(renderGroup) {
+      if (renderGroup.textureNeedsUpdate) {
+        renderGroup.textureNeedsUpdate = false;
+        let textureOffsetMatrix = new Matrix().translate(-renderGroup._textureBounds.x, -renderGroup._textureBounds.y);
+        this._renderer.renderTarget.push({
+          target: renderGroup.texture,
+          clear: true,
+          frame: renderGroup.texture.frame,
+        });
+        this._renderer.globalUniforms.push({
+          worldTransformMatrix: textureOffsetMatrix,
+          worldColor: 4294967295,
+          offset: { x: 0, y: 0 },
+        });
+        executeInstructions(renderGroup, this._renderer.renderPipes);
         this._renderer.renderTarget.finishRenderPass();
         this._renderer.renderTarget.pop();
         this._renderer.globalUniforms.pop();
       }
-      e._batchableRenderGroup._batcher.updateElement(e._batchableRenderGroup);
-      e._batchableRenderGroup._batcher.geometry.buffers[0].update();
+      renderGroup._batchableRenderGroup._batcher.updateElement(renderGroup._batchableRenderGroup);
+      renderGroup._batchableRenderGroup._batcher.geometry.buffers[0].update();
     }
-    _executeDirect(e) {
+    _executeDirect(renderGroup) {
       this._renderer.globalUniforms.push({
-        worldTransformMatrix: e.inverseParentTextureTransform,
-        worldColor: e.worldColorAlpha,
+        worldTransformMatrix: renderGroup.inverseParentTextureTransform,
+        worldColor: renderGroup.worldColorAlpha,
       });
-      executeInstructions(e, this._renderer.renderPipes);
+      executeInstructions(renderGroup, this._renderer.renderPipes);
       this._renderer.globalUniforms.pop();
     }
   };

@@ -7,61 +7,61 @@ var initEllipse = __esm(() => {
     static {
       __name(this, "Ellipse");
     }
-    constructor(e = 0, t = 0, halfWidth = 0, halfHeight = 0) {
+    constructor(x = 0, y = 0, halfWidth = 0, halfHeight = 0) {
       this.type = "ellipse";
-      this.x = e;
-      this.y = t;
+      this.x = x;
+      this.y = y;
       this.halfWidth = halfWidth;
       this.halfHeight = halfHeight;
     }
     clone() {
       return new Ellipse(this.x, this.y, this.halfWidth, this.halfHeight);
     }
-    contains(e, t) {
+    contains(x, y) {
       if (this.halfWidth <= 0 || this.halfHeight <= 0) return false;
-      let r = (e - this.x) / this.halfWidth;
-      let a = (t - this.y) / this.halfHeight;
-      r *= r;
-      a *= a;
-      return r + a <= 1;
+      let normalizedX = (x - this.x) / this.halfWidth;
+      let normalizedY = (y - this.y) / this.halfHeight;
+      normalizedX *= normalizedX;
+      normalizedY *= normalizedY;
+      return normalizedX + normalizedY <= 1;
     }
-    strokeContains(e, t, r, a = 0.5) {
-      let { halfWidth: s, halfHeight: o } = this;
-      if (s <= 0 || o <= 0) return false;
-      let d = r * (1 - a);
-      let c = r - d;
-      let f = s - c;
-      let l = o - c;
-      let b = s + d;
-      let _ = o + d;
-      let u = e - this.x;
-      let p = t - this.y;
-      return (u * u) / (b * b) + (p * p) / (_ * _) > 1
+    strokeContains(x, y, strokeWidth, alignment = 0.5) {
+      let { halfWidth, halfHeight } = this;
+      if (halfWidth <= 0 || halfHeight <= 0) return false;
+      let outerStrokeWidth = strokeWidth * (1 - alignment);
+      let innerStrokeWidth = strokeWidth - outerStrokeWidth;
+      let innerHalfWidth = halfWidth - innerStrokeWidth;
+      let innerHalfHeight = halfHeight - innerStrokeWidth;
+      let outerHalfWidth = halfWidth + outerStrokeWidth;
+      let outerHalfHeight = halfHeight + outerStrokeWidth;
+      let dx = x - this.x;
+      let dy = y - this.y;
+      return (dx * dx) / (outerHalfWidth * outerHalfWidth) + (dy * dy) / (outerHalfHeight * outerHalfHeight) > 1
         ? false
-        : f <= 0 || l <= 0
+        : innerHalfWidth <= 0 || innerHalfHeight <= 0
           ? true
-          : (u * u) / (f * f) + (p * p) / (l * l) > 1;
+          : (dx * dx) / (innerHalfWidth * innerHalfWidth) + (dy * dy) / (innerHalfHeight * innerHalfHeight) > 1;
     }
-    getBounds(e) {
-      if (!e) {
-        e = new Rectangle();
+    getBounds(out) {
+      if (!out) {
+        out = new Rectangle();
       }
-      e.x = this.x - this.halfWidth;
-      e.y = this.y - this.halfHeight;
-      e.width = this.halfWidth * 2;
-      e.height = this.halfHeight * 2;
-      return e;
+      out.x = this.x - this.halfWidth;
+      out.y = this.y - this.halfHeight;
+      out.width = this.halfWidth * 2;
+      out.height = this.halfHeight * 2;
+      return out;
     }
-    copyFrom(e) {
-      this.x = e.x;
-      this.y = e.y;
-      this.halfWidth = e.halfWidth;
-      this.halfHeight = e.halfHeight;
+    copyFrom(source) {
+      this.x = source.x;
+      this.y = source.y;
+      this.halfWidth = source.halfWidth;
+      this.halfHeight = source.halfHeight;
       return this;
     }
-    copyTo(e) {
-      e.copyFrom(this);
-      return e;
+    copyTo(target) {
+      target.copyFrom(this);
+      return target;
     }
     toString() {
       return `[pixi.js/math:Ellipse x=${this.x} y=${this.y} halfWidth=${this.halfWidth} halfHeight=${this.halfHeight}]`;

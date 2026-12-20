@@ -1,6 +1,6 @@
 var FlashProgressEvent = class extends FlashEvent {
-  constructor(t = "", r = false, a = false, bytesLoaded = 0, bytesTotal = 0) {
-    super(t, r, a);
+  constructor(type = "", bubbles = false, cancelable = false, bytesLoaded = 0, bytesTotal = 0) {
+    super(type, bubbles, cancelable);
     this.bytesLoaded = bytesLoaded;
     this.bytesTotal = bytesTotal;
   }

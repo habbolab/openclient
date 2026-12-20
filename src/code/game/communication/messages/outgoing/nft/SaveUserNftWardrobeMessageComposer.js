@@ -3,8 +3,8 @@ var SaveUserNftWardrobeMessageComposer = class {
     __name(this, "SaveUserNftWardrobeMessageComposer");
   }
   _array = [];
-  constructor(e) {
-    this._array.push(e);
+  constructor(outfitId) {
+    this._array.push(outfitId);
   }
   getMessageArray() {
     return this._array ?? [];

@@ -1,8 +1,8 @@
-function drawTextureWithMatrix(target, e, t, clear = false) {
+function drawTextureWithMatrix(target, texture, transform, clear = false) {
   let applicationRenderer = getApplicationRenderer();
   if (applicationRenderer == null) return false;
-  let sprite = new Sprite(e);
-  let matrix = new Matrix(t.a, t.b, t.c, t.d, t.tx, t.ty);
+  let sprite = new Sprite(texture);
+  let matrix = new Matrix(transform.a, transform.b, transform.c, transform.d, transform.tx, transform.ty);
   sprite.setFromMatrix(matrix);
   try {
     applicationRenderer.render({ container: sprite, target, clear });
@@ -12,27 +12,27 @@ function drawTextureWithMatrix(target, e, t, clear = false) {
   }
 }
 __name(drawTextureWithMatrix, "drawTextureWithMatrix");
-function readTextureAlphaHitMask(i) {
+function readTextureAlphaHitMask(texture) {
   let applicationRenderer = getApplicationRenderer();
   if (applicationRenderer != null && "gpu" in applicationRenderer) {
-    let r = extractAlphaHitMask(applicationRenderer, i);
-    if (r != null) return r;
+    let hitMask = extractAlphaHitMask(applicationRenderer, texture);
+    if (hitMask != null) return hitMask;
   }
-  let t = textureToBitmapData(i);
+  let bitmapData = textureToBitmapData(texture);
   try {
-    return t?.createAlphaHitMask() ?? null;
+    return bitmapData?.createAlphaHitMask() ?? null;
   } finally {
-    t?.dispose();
+    bitmapData?.dispose();
   }
 }
 __name(readTextureAlphaHitMask, "readTextureAlphaHitMask");
-function textureToBitmapData(i) {
+function textureToBitmapData(texture) {
   let applicationRenderer = getApplicationRenderer();
-  let sprite = new Sprite(i);
-  let r = applicationRenderer != null && "gpu" in applicationRenderer;
-  let a = null;
+  let sprite = new Sprite(texture);
+  let isGpuRenderer = applicationRenderer != null && "gpu" in applicationRenderer;
+  let canvas = null;
   try {
-    a = applicationRenderer
+    canvas = applicationRenderer
       ? extractRendererCanvas(applicationRenderer, {
           target: sprite,
           resolution: 1,
@@ -40,26 +40,30 @@ function textureToBitmapData(i) {
           clearColor: "#00000000",
         })
       : null;
-    if (r && a != null) {
-      a = copyAndReleaseCanvas(a);
+    if (isGpuRenderer && canvas != null) {
+      canvas = copyAndReleaseCanvas(canvas);
     }
-    if (a != null) {
-      let context = a.getContext("2d");
+    if (canvas != null) {
+      let context = canvas.getContext("2d");
       if (isImageDataContext(context)) {
-        let d = Math.max(1, Math.round(i.width));
-        let c = Math.max(1, Math.round(i.height));
-        let imageData = context.getImageData(0, 0, d, c);
-        return BitmapData.fromRgbaBytes(d, c, imageData.data);
+        let width = Math.max(1, Math.round(texture.width));
+        let height = Math.max(1, Math.round(texture.height));
+        let imageData = context.getImageData(0, 0, width, height);
+        return BitmapData.fromRgbaBytes(width, height, imageData.data);
       }
     }
-    let s = extractTexturePixels(i);
-    return s == null
+    let texturePixels = extractTexturePixels(texture);
+    return texturePixels == null
       ? null
-      : BitmapData.fromRgbaBytes(Math.max(1, Math.round(s.width)), Math.max(1, Math.round(s.height)), s.pixels);
+      : BitmapData.fromRgbaBytes(
+          Math.max(1, Math.round(texturePixels.width)),
+          Math.max(1, Math.round(texturePixels.height)),
+          texturePixels.pixels,
+        );
   } finally {
-    if (r && a != null) {
-      a.width = 0;
-      a.height = 0;
+    if (isGpuRenderer && canvas != null) {
+      canvas.width = 0;
+      canvas.height = 0;
     }
     sprite.destroy();
   }

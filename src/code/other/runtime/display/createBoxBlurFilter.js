@@ -68,12 +68,12 @@ var createBoxBlurFilter = class extends FilterExport {
     __name(this, "createBoxBlurFilter");
   }
   _uniforms;
-  constructor(e, t) {
-    let r = (e - 1) / 2;
-    let a = Math.ceil(r) - 1;
-    let s = Math.floor((r - a) * 255) / 255;
+  constructor(kernelSize, horizontal) {
+    let radius = (kernelSize - 1) / 2;
+    let middle = Math.ceil(radius) - 1;
+    let edgeWeight = Math.floor((radius - middle) * 255) / 255;
     let uniformGroupExport = new UniformGroupExport({
-      uBlur: { value: [t ? 1 : 0, t ? 0 : 1, e, s], type: "vec4<f32>" },
+      uBlur: { value: [horizontal ? 1 : 0, horizontal ? 0 : 1, kernelSize, edgeWeight], type: "vec4<f32>" },
     });
     super({
       glProgram: GlProgramExport.from({
@@ -93,10 +93,10 @@ var createBoxBlurFilter = class extends FilterExport {
     });
     this._uniforms = uniformGroupExport;
   }
-  destroy(e = false) {
+  destroy(options = false) {
     if (!this._destroyed) {
       this._uniforms.buffer?.destroy();
-      super.destroy(e);
+      super.destroy(options);
     }
   }
 };

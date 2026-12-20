@@ -4,8 +4,8 @@ var AssetCallbackInfo = class {
   }
   _id;
   _listeners;
-  constructor(e) {
-    this._id = e;
+  constructor(id) {
+    this._id = id;
     this._listeners = [];
   }
   get id() {

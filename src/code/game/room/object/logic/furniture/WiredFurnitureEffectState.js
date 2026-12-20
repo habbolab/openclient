@@ -28,16 +28,23 @@ var WiredFurnitureEffectState = class WiredFurnitureEffectState {
   _publishedHighlightType = -1;
   _publishedHighlightStrength = NaN;
   _publishedHighlightColor = -1;
-  setTransparency(e, t, transparencyEasingMode, a, transparencyChangeTime, roomObjectModelController) {
-    e |= 0;
+  setTransparency(
+    transparency,
+    allowClickThrough,
+    transparencyEasingMode,
+    instant,
+    transparencyChangeTime,
+    roomObjectModelController,
+  ) {
+    transparency |= 0;
     transparencyEasingMode |= 0;
     transparencyChangeTime |= 0;
     if (this._hasTransparency && this._transparencyTransitionActive) {
       this.updateTransparency(transparencyChangeTime, roomObjectModelController);
     }
     this._hasTransparency = true;
-    this._targetTransparency = WiredFurnitureEffectState.clampPercentage(e);
-    this._allowClickThrough = !!t;
+    this._targetTransparency = WiredFurnitureEffectState.clampPercentage(transparency);
+    this._allowClickThrough = !!allowClickThrough;
     this._transparencyEasingMode = transparencyEasingMode;
     roomObjectModelController.setObject(
       RoomObjectVariableEnum.FURNITURE_WIRED_TRANSPARENCY_DATA,
@@ -48,7 +55,7 @@ var WiredFurnitureEffectState = class WiredFurnitureEffectState {
       ),
     );
     if (
-      a ||
+      instant ||
       transparencyEasingMode === FurniTransparencyEasingMode.INSTANT ||
       this._currentTransparency === this._targetTransparency
     ) {
@@ -62,34 +69,43 @@ var WiredFurnitureEffectState = class WiredFurnitureEffectState {
     this.publishTransparency(roomObjectModelController);
     this.publishClickThrough(roomObjectModelController);
   }
-  setHighlight(highlightType, t, r, a, s, o, d, roomObjectModelController) {
+  setHighlight(
+    highlightType,
+    strength,
+    color,
+    animationMode,
+    easingMode,
+    keepAnimationTime,
+    changeTime,
+    roomObjectModelController,
+  ) {
     highlightType |= 0;
-    t |= 0;
-    r |= 0;
-    a |= 0;
-    s |= 0;
-    d |= 0;
+    strength |= 0;
+    color |= 0;
+    animationMode |= 0;
+    easingMode |= 0;
+    changeTime |= 0;
     if (this._hasHighlight) {
       if (this._highlightTransitionActive) {
-        this.updateHighlightStrength(d, roomObjectModelController);
+        this.updateHighlightStrength(changeTime, roomObjectModelController);
       } else {
-        this._currentHighlightStrength = this.calculateHighlightStrength(d);
+        this._currentHighlightStrength = this.calculateHighlightStrength(changeTime);
       }
     }
-    if (!this._hasHighlight || !o) {
-      this._highlightAnimationStartTime = d;
+    if (!this._hasHighlight || !keepAnimationTime) {
+      this._highlightAnimationStartTime = changeTime;
     }
     this._hasHighlight = true;
     this._highlightType = highlightType;
-    this._targetHighlightStrength = WiredFurnitureEffectState.clampPercentage(t);
-    this._highlightColor = r & 16777215;
+    this._targetHighlightStrength = WiredFurnitureEffectState.clampPercentage(strength);
+    this._highlightColor = color & 16777215;
     this._highlightAnimationMode = Math.max(
       FurniHighlightAnimationMode.STEADY,
-      Math.min(a, FurniHighlightAnimationMode.PULSE),
+      Math.min(animationMode, FurniHighlightAnimationMode.PULSE),
     );
     this._highlightEasingMode =
       this._highlightAnimationMode === FurniHighlightAnimationMode.STEADY
-        ? Math.max(FurniTransparencyEasingMode.INSTANT, Math.min(s, FurniTransparencyEasingMode.EASE_IN_OUT))
+        ? Math.max(FurniTransparencyEasingMode.INSTANT, Math.min(easingMode, FurniTransparencyEasingMode.EASE_IN_OUT))
         : FurniTransparencyEasingMode.INSTANT;
     roomObjectModelController.setObject(
       RoomObjectVariableEnum.FURNITURE_WIRED_HIGHLIGHT_DATA,
@@ -102,11 +118,11 @@ var WiredFurnitureEffectState = class WiredFurnitureEffectState {
       ),
     );
     if (this._highlightAnimationMode !== FurniHighlightAnimationMode.STEADY) {
-      this._currentHighlightStrength = this.calculateHighlightStrength(d);
+      this._currentHighlightStrength = this.calculateHighlightStrength(changeTime);
       this._highlightTransitionActive = false;
     } else {
       if (
-        o ||
+        keepAnimationTime ||
         this._highlightEasingMode === FurniTransparencyEasingMode.INSTANT ||
         this._currentHighlightStrength === this._targetHighlightStrength
       ) {
@@ -114,25 +130,25 @@ var WiredFurnitureEffectState = class WiredFurnitureEffectState {
         this._highlightTransitionActive = false;
       } else {
         this._startHighlightStrength = this._currentHighlightStrength;
-        this._highlightChangeTime = d;
+        this._highlightChangeTime = changeTime;
         this._highlightTransitionActive = true;
       }
     }
     this.publishHighlightType(roomObjectModelController);
     this.publishHighlightColor(roomObjectModelController);
-    this.publishHighlightStrength(this.calculateHighlightStrength(d), roomObjectModelController);
+    this.publishHighlightStrength(this.calculateHighlightStrength(changeTime), roomObjectModelController);
   }
-  update(e, roomObjectModelController) {
-    e |= 0;
+  update(time, roomObjectModelController) {
+    time |= 0;
     if (this._hasTransparency && this._transparencyTransitionActive) {
-      this.updateTransparency(e, roomObjectModelController);
+      this.updateTransparency(time, roomObjectModelController);
     }
     if (this._hasHighlight) {
       if (this._highlightTransitionActive) {
-        this.updateHighlightStrength(e, roomObjectModelController);
+        this.updateHighlightStrength(time, roomObjectModelController);
       } else {
         if (this._targetHighlightStrength > 0 && this._highlightAnimationMode !== FurniHighlightAnimationMode.STEADY) {
-          this.publishHighlightStrength(this.calculateHighlightStrength(e), roomObjectModelController);
+          this.publishHighlightStrength(this.calculateHighlightStrength(time), roomObjectModelController);
         }
       }
     }
@@ -143,42 +159,43 @@ var WiredFurnitureEffectState = class WiredFurnitureEffectState {
     this._hasHighlight = false;
     this._highlightTransitionActive = false;
   }
-  updateTransparency(e, roomObjectModelController) {
-    let r = (e - this._transparencyChangeTime) | 0;
-    if (r < 0) {
-      r = 0;
+  updateTransparency(time, roomObjectModelController) {
+    let elapsed = (time - this._transparencyChangeTime) | 0;
+    if (elapsed < 0) {
+      elapsed = 0;
     }
-    let a = Math.min(r / WiredFurnitureEffectState.TRANSITION_DURATION_MS, 1);
-    let s = WiredFurnitureEffectState.ease(a, this._transparencyEasingMode);
-    this._currentTransparency = this._startTransparency + (this._targetTransparency - this._startTransparency) * s;
-    if (a >= 1) {
+    let progress = Math.min(elapsed / WiredFurnitureEffectState.TRANSITION_DURATION_MS, 1);
+    let easedProgress = WiredFurnitureEffectState.ease(progress, this._transparencyEasingMode);
+    this._currentTransparency =
+      this._startTransparency + (this._targetTransparency - this._startTransparency) * easedProgress;
+    if (progress >= 1) {
       this._currentTransparency = this._targetTransparency;
       this._transparencyTransitionActive = false;
     }
     this.publishTransparency(roomObjectModelController);
   }
-  updateHighlightStrength(e, roomObjectModelController) {
-    let r = (e - this._highlightChangeTime) | 0;
-    if (r < 0) {
-      r = 0;
+  updateHighlightStrength(time, roomObjectModelController) {
+    let elapsed = (time - this._highlightChangeTime) | 0;
+    if (elapsed < 0) {
+      elapsed = 0;
     }
-    let a = Math.min(r / WiredFurnitureEffectState.TRANSITION_DURATION_MS, 1);
-    let s = WiredFurnitureEffectState.ease(a, this._highlightEasingMode);
+    let progress = Math.min(elapsed / WiredFurnitureEffectState.TRANSITION_DURATION_MS, 1);
+    let easedProgress = WiredFurnitureEffectState.ease(progress, this._highlightEasingMode);
     this._currentHighlightStrength =
-      this._startHighlightStrength + (this._targetHighlightStrength - this._startHighlightStrength) * s;
-    if (a >= 1) {
+      this._startHighlightStrength + (this._targetHighlightStrength - this._startHighlightStrength) * easedProgress;
+    if (progress >= 1) {
       this._currentHighlightStrength = this._targetHighlightStrength;
       this._highlightTransitionActive = false;
     }
     this.publishHighlightStrength(this._currentHighlightStrength, roomObjectModelController);
   }
-  calculateHighlightStrength(e) {
-    let t = (e - this._highlightAnimationStartTime) | 0;
-    switch ((t < 0 && (t = 0), this._highlightAnimationMode)) {
+  calculateHighlightStrength(time) {
+    let elapsed = (time - this._highlightAnimationStartTime) | 0;
+    switch ((elapsed < 0 && (elapsed = 0), this._highlightAnimationMode)) {
       case FurniHighlightAnimationMode.PULSE: {
-        let r = (t % WiredFurnitureEffectState.PULSE_PERIOD_MS) / WiredFurnitureEffectState.PULSE_PERIOD_MS;
-        let a = (1 - Math.cos(r * Math.PI * 2)) / 2;
-        return Math.round(this._targetHighlightStrength * a);
+        let phase = (elapsed % WiredFurnitureEffectState.PULSE_PERIOD_MS) / WiredFurnitureEffectState.PULSE_PERIOD_MS;
+        let pulse = (1 - Math.cos(phase * Math.PI * 2)) / 2;
+        return Math.round(this._targetHighlightStrength * pulse);
       }
       default:
         return this._currentHighlightStrength;
@@ -194,10 +211,10 @@ var WiredFurnitureEffectState = class WiredFurnitureEffectState {
     }
   }
   publishClickThrough(roomObjectModelController) {
-    let t = this._allowClickThrough ? 1 : 0;
-    if (this._publishedClickThrough !== t) {
-      this._publishedClickThrough = t;
-      roomObjectModelController.setNumber(RoomObjectVariableEnum.FURNITURE_WIRED_CLICK_THROUGH, t);
+    let clickThrough = this._allowClickThrough ? 1 : 0;
+    if (this._publishedClickThrough !== clickThrough) {
+      this._publishedClickThrough = clickThrough;
+      roomObjectModelController.setNumber(RoomObjectVariableEnum.FURNITURE_WIRED_CLICK_THROUGH, clickThrough);
     }
   }
   publishHighlightType(roomObjectModelController) {
@@ -221,19 +238,19 @@ var WiredFurnitureEffectState = class WiredFurnitureEffectState {
       roomObjectModelController.setNumber(RoomObjectVariableEnum.FURNITURE_WIRED_HIGHLIGHT_COLOR, this._highlightColor);
     }
   }
-  static ease(e, t) {
-    switch (t) {
+  static ease(progress, easingMode) {
+    switch (easingMode) {
       case FurniTransparencyEasingMode.EASE_IN:
-        return e * e;
+        return progress * progress;
       case FurniTransparencyEasingMode.EASE_OUT:
-        return 1 - (1 - e) * (1 - e);
+        return 1 - (1 - progress) * (1 - progress);
       case FurniTransparencyEasingMode.EASE_IN_OUT:
-        return e < 0.5 ? 2 * e * e : 1 - Math.pow(-2 * e + 2, 2) / 2;
+        return progress < 0.5 ? 2 * progress * progress : 1 - Math.pow(-2 * progress + 2, 2) / 2;
       default:
-        return e;
+        return progress;
     }
   }
-  static clampPercentage(e) {
-    return Math.max(0, Math.min(e | 0, 100));
+  static clampPercentage(percentage) {
+    return Math.max(0, Math.min(percentage | 0, 100));
   }
 };

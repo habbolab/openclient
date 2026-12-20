@@ -23,43 +23,53 @@ var CinematicSpeech = class CinematicSpeech extends CinematicFollow {
   get allowScrolling() {
     return true;
   }
-  buildInputs(e, t, r) {
-    this._text = e.createMessageEditor(
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._text = presetManager.createMessageEditor(
       new TextAreaParam(58, -1, 8, -1, 400, "", null, null, true, true),
       () => CinematicSpeech.NOTIFICATION_INFO,
       () => 0,
       () => 0,
       () => "",
     );
-    this._r4b21ba29e80717 = e.createNumberInput(new NumberInputParam(4e3, 1e3, 6e4, 65));
-    this._r2fe26330fdf5bc = e.createNumberInput(new NumberInputParam(1e3, 0, 6e4, 65));
-    this._showNext = e.createCheckboxOption(
+    this._r4b21ba29e80717 = presetManager.createNumberInput(new NumberInputParam(4e3, 1e3, 6e4, 65));
+    this._r2fe26330fdf5bc = presetManager.createNumberInput(new NumberInputParam(1e3, 0, 6e4, 65));
+    this._showNext = presetManager.createCheckboxOption(
       new CheckboxOptionParam(this.l("cinematic.speech.show_next"), -1, this._r2fe26330fdf5bc),
     );
-    this._r0c27ea2717f060 = e.createCheckboxOption(
+    this._r0c27ea2717f060 = presetManager.createCheckboxOption(
       new CheckboxOptionParam(this.l("cinematic.speech.timeout"), -1, this._r4b21ba29e80717),
     );
-    this._r8e0a0548b62a7b = e.createCheckboxOption(new CheckboxOptionParam(this.l("cinematic.speech.reveal")));
-    let a = this.l("cinematic.speech.speaker_side");
-    this._rbb9ed2429d57b6 = e.createDropdown(
-      new DropdownParam(a, [
+    this._r8e0a0548b62a7b = presetManager.createCheckboxOption(
+      new CheckboxOptionParam(this.l("cinematic.speech.reveal")),
+    );
+    let speakerSideLabel = this.l("cinematic.speech.speaker_side");
+    this._rbb9ed2429d57b6 = presetManager.createDropdown(
+      new DropdownParam(speakerSideLabel, [
         new ExpandableDropdownOption(0, this.l("cinematic.speech.speaker_side.0")),
         new ExpandableDropdownOption(1, this.l("cinematic.speech.speaker_side.1")),
       ]),
     );
-    this._toolCompletionFlags = e._r36f7f842f08afe(this.mergedSourceOptions(2));
-    r.addElements(
-      e.createUsageInfoSection(this.l("cinematic.speech.usage"), true),
-      e.createSection(this.l("message"), this._text),
-      e.createSection(
+    this._toolCompletionFlags = presetManager._r36f7f842f08afe(this.mergedSourceOptions(2));
+    wiredUIBuilder.addElements(
+      presetManager.createUsageInfoSection(this.l("cinematic.speech.usage"), true),
+      presetManager.createSection(this.l("message"), this._text),
+      presetManager.createSection(
         this.l("cinematic.speech.lifetime"),
-        e.createSimpleListView(true, [this._showNext, this._r0c27ea2717f060]),
+        presetManager.createSimpleListView(true, [this._showNext, this._r0c27ea2717f060]),
       ),
-      e.createSection(
+      presetManager.createSection(
         this.l("cinematic.speech.visual_settings"),
-        e.createSimpleListView(true, [this._r8e0a0548b62a7b, e.createText(a), this._rbb9ed2429d57b6]),
+        presetManager.createSimpleListView(true, [
+          this._r8e0a0548b62a7b,
+          presetManager.createText(speakerSideLabel),
+          this._rbb9ed2429d57b6,
+        ]),
       ),
-      e.createSection(this.l("cinematic.speech.completion"), this._toolCompletionFlags, SectionParam.COLLAPSED),
+      presetManager.createSection(
+        this.l("cinematic.speech.completion"),
+        this._toolCompletionFlags,
+        SectionParam.COLLAPSED,
+      ),
     );
   }
   onEditStart(event) {
@@ -108,44 +118,46 @@ var CinematicSpeech = class CinematicSpeech extends CinematicFollow {
       [1, 2],
     ];
   }
-  mergedSourceOptions(e) {
-    return e === 2
+  mergedSourceOptions(selectionIndex) {
+    return selectionIndex === 2
       ? [
           WiredInputSourcePicker.FURNI_SOURCE,
           WiredInputSourcePicker.USER_SOURCE,
           VariableExtraSourceTypes.GLOBAL_SOURCE,
           VariableExtraSourceTypes.CONTEXT_SOURCE,
         ]
-      : super.mergedSourceOptions(e);
+      : super.mergedSourceOptions(selectionIndex);
   }
-  getCustomSourcesForMergedType(e) {
-    return e === 2 ? [VariableExtraSourceTypes.GLOBAL_SOURCE, VariableExtraSourceTypes.CONTEXT_SOURCE] : [];
+  getCustomSourcesForMergedType(selectionIndex) {
+    return selectionIndex === 2
+      ? [VariableExtraSourceTypes.GLOBAL_SOURCE, VariableExtraSourceTypes.CONTEXT_SOURCE]
+      : [];
   }
-  hasCustomTypePicker(e) {
-    return e !== 0;
+  hasCustomTypePicker(selectionIndex) {
+    return selectionIndex !== 0;
   }
-  setMergedType(e, t) {
-    if (e === 2) {
-      this._toolCompletionFlags.operand.target = t;
+  setMergedType(selectionIndex, sourceType) {
+    if (selectionIndex === 2) {
+      this._toolCompletionFlags.operand.target = sourceType;
     } else {
-      super.setMergedType(e, t);
+      super.setMergedType(selectionIndex, sourceType);
     }
   }
-  getMergedType(e) {
-    return e === 2 ? this._toolCompletionFlags.operand.target : super.getMergedType(e);
+  getMergedType(selectionIndex) {
+    return selectionIndex === 2 ? this._toolCompletionFlags.operand.target : super.getMergedType(selectionIndex);
   }
-  isInputSourceDisabled(e, t) {
+  isInputSourceDisabled(selectionIndex, sourceType) {
     return (
-      t === WiredInputSourcePicker.MERGED_SOURCE &&
-      e === 2 &&
+      sourceType === WiredInputSourcePicker.MERGED_SOURCE &&
+      selectionIndex === 2 &&
       this._toolCompletionFlags.operand.isSourcePickingDisabled()
     );
   }
-  mergedSelectionTitle(e) {
-    return e === 0
+  mergedSelectionTitle(selectionIndex) {
+    return selectionIndex === 0
       ? "wiredfurni.params.cinematic.speech.speakers"
-      : e === 2
+      : selectionIndex === 2
         ? "wiredfurni.params.sources.merged.title.variables_reference"
-        : super.mergedSelectionTitle(e);
+        : super.mergedSelectionTitle(selectionIndex);
   }
 };

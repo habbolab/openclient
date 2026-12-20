@@ -15,7 +15,7 @@ var VimeoDisplayWidget = class extends VideoDisplayWidgetBase {
   get ownHandler() {
     return this._widgetHandler;
   }
-  show(roomObject, t, r) {
-    this.showDisplayWindow(roomObject, r > 0 ? String(r) : "No configured video id");
+  show(roomObject, t, videoId) {
+    this.showDisplayWindow(roomObject, videoId > 0 ? String(videoId) : "No configured video id");
   }
 };

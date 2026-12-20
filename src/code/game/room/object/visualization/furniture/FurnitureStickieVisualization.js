@@ -8,9 +8,9 @@ var FurnitureStickieVisualization = class extends FurnitureVisualization {
       roomObjectVisualizationData instanceof FurnitureVisualizationData ? roomObjectVisualizationData : null;
     return super.initialize(roomObjectVisualizationData);
   }
-  getSpriteColor(e, t, r) {
+  getSpriteColor(scale, layerId, selectedColor) {
     return this._stickieVisualizationData == null
       ? ColorData.DEFAULT_COLOR
-      : this._stickieVisualizationData.getColor(e, t, r);
+      : this._stickieVisualizationData.getColor(scale, layerId, selectedColor);
   }
 };

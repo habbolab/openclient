@@ -1,13 +1,13 @@
-function drawTextureToRenderTexture(i, e, t, r, a = 1, s = 1) {
+function drawTextureToRenderTexture(renderTexture, texture, x, y, scaleX = 1, scaleY = 1) {
   let applicationRenderer = getApplicationRenderer();
   if (applicationRenderer == null) return false;
-  forceNearestScaleMode(i);
-  forceNearestScaleMode(e);
-  let sprite = new Sprite(e);
-  sprite.position.set(t, r);
-  sprite.scale.set(a, s);
+  forceNearestScaleMode(renderTexture);
+  forceNearestScaleMode(texture);
+  let sprite = new Sprite(texture);
+  sprite.position.set(x, y);
+  sprite.scale.set(scaleX, scaleY);
   try {
-    applicationRenderer.render({ container: sprite, target: i, clear: false });
+    applicationRenderer.render({ container: sprite, target: renderTexture, clear: false });
     return true;
   } finally {
     sprite.destroy();

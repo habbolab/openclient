@@ -37,7 +37,7 @@ var RarityItemGridOverlayWidget = class {
   get properties() {
     return [];
   }
-  set properties(e) {}
+  set properties(properties) {}
   dispose() {
     if (!this._disposed) {
       if (this._widgetWindow != null) {

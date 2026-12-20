@@ -10,7 +10,8 @@ var MessageClassManager = class {
   #eventIdsByClassName = new globalThis.Map();
   #messageEventsById = new globalThis.Map();
   dispose() {
-    for (let e of this.#messageEventsById.values()) for (let t of e) t.dispose();
+    for (let messageEvents of this.#messageEventsById.values())
+      for (let messageEvent of messageEvents) messageEvent.dispose();
     this.#messageEventsById.clear();
   }
   registerMessages(messageConfiguration) {
@@ -21,55 +22,56 @@ var MessageClassManager = class {
   }
   registerMessageEvent(messageEvent) {
     let simpleQualifiedClassName = ClassUtils.getSimpleQualifiedClassName(messageEvent);
-    let r = this.#eventIdsByClassName.get(simpleQualifiedClassName);
-    if (r == null) throw new Error(`d93a15542c820870 ${simpleQualifiedClassName}`);
-    let a = this.#messageEventsById.get(r);
-    if (a != null && a.length > 0) {
-      messageEvent.parser = a[0].parser;
+    let messageId = this.#eventIdsByClassName.get(simpleQualifiedClassName);
+    if (messageId == null) throw new Error(`d93a15542c820870 ${simpleQualifiedClassName}`);
+    let existingEvents = this.#messageEventsById.get(messageId);
+    if (existingEvents != null && existingEvents.length > 0) {
+      messageEvent.parser = existingEvents[0].parser;
     } else {
       messageEvent.parser = new messageEvent.parserClass();
-      this.#messageEventsById.set(r, []);
+      this.#messageEventsById.set(messageId, []);
     }
-    this.#messageEventsById.get(r).push(messageEvent);
+    this.#messageEventsById.get(messageId).push(messageEvent);
   }
   unregisterMessageEvent(messageEvent) {
     let simpleQualifiedClassName = ClassUtils.getSimpleQualifiedClassName(messageEvent);
-    let r = this.#eventIdsByClassName.get(simpleQualifiedClassName);
-    if (r == null) return;
-    let a = this.#messageEventsById.get(r);
-    if (a == null) return;
-    let index = a.indexOf(messageEvent);
+    let messageId = this.#eventIdsByClassName.get(simpleQualifiedClassName);
+    if (messageId == null) return;
+    let messageEvents = this.#messageEventsById.get(messageId);
+    if (messageEvents == null) return;
+    let index = messageEvents.indexOf(messageEvent);
     if (index >= 0) {
-      a.splice(index, 1);
-      if (a.length === 0) {
-        this.#messageEventsById.delete(r);
+      messageEvents.splice(index, 1);
+      if (messageEvents.length === 0) {
+        this.#messageEventsById.delete(messageId);
       }
     }
   }
   getMessageIDForComposer(messageComposer) {
     return this.#composerIdsByClassName.get(ClassUtils.getSimpleQualifiedClassName(messageComposer)) ?? -1;
   }
-  getPreEncryptionMessageID(e) {
-    return this.#preEncryptionComposerIds.get(Object.getPrototypeOf(e)) ?? -1;
+  getPreEncryptionMessageID(messageComposer) {
+    return this.#preEncryptionComposerIds.get(Object.getPrototypeOf(messageComposer)) ?? -1;
   }
-  getMessageEventsForID(e) {
-    return this.#messageEventsById.get(e);
+  getMessageEventsForID(messageId) {
+    return this.#messageEventsById.get(messageId);
   }
-  #registerMessageComposerClass(e, t) {
-    if (!ClassUtils.implementsInterface(t, IMessageComposer)) throw new Error(`4e9db792ad5f1049 ${e}`);
-    let simpleQualifiedClassName = ClassUtils.getSimpleQualifiedClassName(t);
+  #registerMessageComposerClass(messageId, composerClass) {
+    if (!ClassUtils.implementsInterface(composerClass, IMessageComposer))
+      throw new Error(`4e9db792ad5f1049 ${messageId}`);
+    let simpleQualifiedClassName = ClassUtils.getSimpleQualifiedClassName(composerClass);
     if (this.#composerIdsByClassName.has(simpleQualifiedClassName))
       throw new Error(`bce9f874bbc73e5a ${simpleQualifiedClassName}`);
-    this.#composerIdsByClassName.set(simpleQualifiedClassName, e);
-    if (t.prototype instanceof IPreEncryptionMessage) {
-      this.#preEncryptionComposerIds.set(t.prototype, e);
+    this.#composerIdsByClassName.set(simpleQualifiedClassName, messageId);
+    if (composerClass.prototype instanceof IPreEncryptionMessage) {
+      this.#preEncryptionComposerIds.set(composerClass.prototype, messageId);
     }
   }
-  #registerMessageEventClass(e, t) {
-    if (!ClassUtils.implementsInterface(t, IMessageEvent)) throw new Error(`31290bad0f022952 ${e}`);
-    let simpleQualifiedClassName = ClassUtils.getSimpleQualifiedClassName(t);
+  #registerMessageEventClass(messageId, eventClass) {
+    if (!ClassUtils.implementsInterface(eventClass, IMessageEvent)) throw new Error(`31290bad0f022952 ${messageId}`);
+    let simpleQualifiedClassName = ClassUtils.getSimpleQualifiedClassName(eventClass);
     if (this.#eventIdsByClassName.has(simpleQualifiedClassName))
       throw new Error(`52caf16f9fb9d943 ${simpleQualifiedClassName}`);
-    this.#eventIdsByClassName.set(simpleQualifiedClassName, e);
+    this.#eventIdsByClassName.set(simpleQualifiedClassName, messageId);
   }
 };

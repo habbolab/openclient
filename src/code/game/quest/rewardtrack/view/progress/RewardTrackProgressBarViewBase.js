@@ -32,24 +32,24 @@ var RewardTrackProgressBarViewBase = class RewardTrackProgressBarViewBase {
   _completionColor = null;
   _maxWidth;
   _disposed = false;
-  setRatio(e, t) {
-    let r = this.clampRatio(e);
-    if (t) {
-      this._animatedRatio.setTarget(r, this._timeMs);
+  setRatio(ratio, animate) {
+    let clampedRatio = this.clampRatio(ratio);
+    if (animate) {
+      this._animatedRatio.setTarget(clampedRatio, this._timeMs);
     } else {
-      this._animatedRatio.snapTo(r, this._timeMs);
+      this._animatedRatio.snapTo(clampedRatio, this._timeMs);
     }
-    this.syncCompletionColor(t);
+    this.syncCompletionColor(animate);
     this.render();
   }
-  update(e) {
-    this._timeMs += e;
-    let t = this._animatedRatio.update(this._timeMs);
+  update(deltaMs) {
+    this._timeMs += deltaMs;
+    let needsRender = this._animatedRatio.update(this._timeMs);
     if (this._hasCompletionColor) {
       this.syncCompletionColor(true);
-      t = this._completionColor.update(this._timeMs) || t;
+      needsRender = this._completionColor.update(this._timeMs) || needsRender;
     }
-    if (t) {
+    if (needsRender) {
       this.render();
     }
   }
@@ -68,19 +68,19 @@ var RewardTrackProgressBarViewBase = class RewardTrackProgressBarViewBase {
       this._loadingBar.color = this._completionColor.value;
     }
   }
-  clampRatio(e) {
-    return Math.max(0, Math.min(1, e));
+  clampRatio(ratio) {
+    return Math.max(0, Math.min(1, ratio));
   }
-  syncCompletionColor(e) {
+  syncCompletionColor(animate) {
     if (!this._hasCompletionColor) return;
-    let t =
+    let color =
       this._animatedRatio.value >= 1
         ? RewardTrackProgressBarViewBase.COMPLETE_COLOR
         : RewardTrackProgressBarViewBase.INCOMPLETE_COLOR;
-    if (e) {
-      this._completionColor.setTarget(t, this._timeMs);
+    if (animate) {
+      this._completionColor.setTarget(color, this._timeMs);
     } else {
-      this._completionColor.snapTo(t, this._timeMs);
+      this._completionColor.snapTo(color, this._timeMs);
     }
   }
   dispose() {

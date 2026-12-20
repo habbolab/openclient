@@ -10,15 +10,15 @@ var StaticAnimatedBackgroundObject = class extends BackgroundObject {
   _currentY;
   _resetObjectIds;
   _animationStartTime = 0;
-  constructor(e, t, eventDispatcher, landingView, s) {
-    super(e, t, eventDispatcher, landingView, s);
-    let o = s.split(";");
-    this._imageBaseUri = `${landingView.getProperty("image.library.url")}reception/${o[0] ?? ""}`;
-    this._frameCount = Number(o[2] ?? 0);
-    this._fps = Number(o[3] ?? 1);
-    this._currentX = Number(o[4] ?? 0);
-    this._currentY = Number(o[5] ?? 0);
-    this._resetObjectIds = String(o[6] ?? "").split(",");
+  constructor(id, window, eventDispatcher, landingView, parameters) {
+    super(id, window, eventDispatcher, landingView, parameters);
+    let fields = parameters.split(";");
+    this._imageBaseUri = `${landingView.getProperty("image.library.url")}reception/${fields[0] ?? ""}`;
+    this._frameCount = Number(fields[2] ?? 0);
+    this._fps = Number(fields[3] ?? 1);
+    this._currentX = Number(fields[4] ?? 0);
+    this._currentY = Number(fields[5] ?? 0);
+    this._resetObjectIds = String(fields[6] ?? "").split(",");
     this.events.addEventListener(PathResetEvent.MOVING_OBJECT_PATH_RESET, this.onPathResetEvent);
     if (this.sprite != null) {
       this.sprite.x = this._currentX;
@@ -29,24 +29,24 @@ var StaticAnimatedBackgroundObject = class extends BackgroundObject {
     this.events.removeEventListener(PathResetEvent.MOVING_OBJECT_PATH_RESET, this.onPathResetEvent);
     super.dispose();
   }
-  update(e) {
+  update(deltaTime) {
     let sprite = this.sprite;
     if (sprite == null || this._fps <= 0 || this._frameCount <= 0) return;
-    let r = 1e3 / this._fps;
-    let a = this._elapsedTime - this._animationStartTime;
-    let s = this._frameCount - 1;
+    let frameDuration = 1e3 / this._fps;
+    let timeSinceReset = this._elapsedTime - this._animationStartTime;
+    let frameIndex = this._frameCount - 1;
     if (this._resetObjectIds.length > 0) {
-      if (a < this._frameCount * r) {
-        s = Math.trunc(a / r);
+      if (timeSinceReset < this._frameCount * frameDuration) {
+        frameIndex = Math.trunc(timeSinceReset / frameDuration);
       }
     } else {
-      s = Math.trunc(this._elapsedTime / r) % this._frameCount;
+      frameIndex = Math.trunc(this._elapsedTime / frameDuration) % this._frameCount;
     }
-    sprite.assetUri = `${this._imageBaseUri}${s + 1}.png`;
-    this._elapsedTime += e;
+    sprite.assetUri = `${this._imageBaseUri}${frameIndex + 1}.png`;
+    this._elapsedTime += deltaTime;
   }
-  onPathResetEvent = __name((e) => {
-    if (this._resetObjectIds.includes(String(e.objectId))) {
+  onPathResetEvent = __name((event) => {
+    if (this._resetObjectIds.includes(String(event.objectId))) {
       this._animationStartTime = this._elapsedTime;
     }
   }, "onPathResetEvent");

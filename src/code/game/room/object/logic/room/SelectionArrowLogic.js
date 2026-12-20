@@ -11,12 +11,13 @@ var SelectionArrowLogic = class extends ObjectLogicBase {
   }
   processUpdateMessage(roomObjectUpdateMessage) {
     super.processUpdateMessage(roomObjectUpdateMessage);
-    let t = roomObjectUpdateMessage instanceof RoomObjectVisibilityUpdateMessage ? roomObjectUpdateMessage : null;
-    if (!(t == null || this.object == null)) {
-      if (t.type === RoomObjectVisibilityUpdateMessage.ENABLED) {
+    let visibilityMessage =
+      roomObjectUpdateMessage instanceof RoomObjectVisibilityUpdateMessage ? roomObjectUpdateMessage : null;
+    if (!(visibilityMessage == null || this.object == null)) {
+      if (visibilityMessage.type === RoomObjectVisibilityUpdateMessage.ENABLED) {
         this.object.setState(0, 0);
       } else {
-        if (t.type === RoomObjectVisibilityUpdateMessage.DISABLED) {
+        if (visibilityMessage.type === RoomObjectVisibilityUpdateMessage.DISABLED) {
           this.object.setState(1, 0);
         }
       }

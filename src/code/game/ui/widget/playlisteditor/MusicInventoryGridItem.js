@@ -36,8 +36,8 @@ var MusicInventoryGridItem = class MusicInventoryGridItem {
   get playButtonState() {
     return this._playButtonState;
   }
-  update(e, trackName, diskColor) {
-    if (e === this._songId) {
+  update(songId, trackName, diskColor) {
+    if (songId === this._songId) {
       this.trackName = trackName;
       this.diskColor = diskColor;
     }
@@ -78,29 +78,29 @@ var MusicInventoryGridItem = class MusicInventoryGridItem {
   set diskColor(colorTransform) {
     let content = this._widget.assets?.getAssetByName("icon_cd_big")?.content;
     if (content == null) return;
-    let a = content.clone();
-    a.colorTransform(content.rect, colorTransform);
-    this.diskIconBitmap = a;
+    let diskBitmap = content.clone();
+    diskBitmap.colorTransform(content.rect, colorTransform);
+    this.diskIconBitmap = diskBitmap;
   }
   set playButtonState(playButtonState) {
-    let t = "icon_play";
+    let assetName = "icon_play";
     if (playButtonState === MusicInventoryGridItem.BUTTON_STATE_PAUSE) {
-      t = "icon_pause";
+      assetName = "icon_pause";
     } else {
       if (playButtonState === MusicInventoryGridItem.BUTTON_STATE_DOWNLOAD) {
-        t = "icon_download";
+        assetName = "icon_download";
       }
     }
-    let content = this._widget.assets?.getAssetByName(t)?.content;
+    let content = this._widget.assets?.getAssetByName(assetName)?.content;
     if (content != null) {
       this.buttonPlayPauseBitmap = content;
     }
     this._playButtonState = playButtonState;
   }
-  set trackName(e) {
+  set trackName(trackName) {
     let childByName = this._window?.getChildByName("song_title_text");
     if (childByName != null) {
-      childByName.text = e;
+      childByName.text = trackName;
     }
   }
   createWindow() {
@@ -131,16 +131,19 @@ var MusicInventoryGridItem = class MusicInventoryGridItem {
   set buttonPlayPauseBitmap(bitmapData) {
     this.assignBitmapDataToButton("button_play_pause", "image_button_play_pause", bitmapData);
   }
-  assignBitmapDataToButton(e, t, bitmapData) {
-    let childByName = this._window?.getChildByName("action_buttons")?.getChildByName(e)?.getChildByName(t);
+  assignBitmapDataToButton(buttonName, imageName, bitmapData) {
+    let childByName = this._window
+      ?.getChildByName("action_buttons")
+      ?.getChildByName(buttonName)
+      ?.getChildByName(imageName);
     if (childByName != null) {
       childByName.bitmap = bitmapData.clone();
       childByName.width = bitmapData.width;
       childByName.height = bitmapData.height;
     }
   }
-  assignAssetByNameToElement(e, bitmapWrapperController) {
-    let content = this._widget.assets?.getAssetByName(e)?.content;
+  assignAssetByNameToElement(assetName, bitmapWrapperController) {
+    let content = this._widget.assets?.getAssetByName(assetName)?.content;
     if (bitmapWrapperController != null && content != null) {
       bitmapWrapperController.bitmap = content.clone();
     }

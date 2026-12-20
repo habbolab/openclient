@@ -1,15 +1,15 @@
 var RoomObjectMoveUpdateMessage = class extends RoomObjectUpdateMessage {
   constructor(
-    t,
+    loc,
     targetLoc,
-    a,
+    dir,
     animationTime = Number.NaN,
     isSlideUpdate = false,
     skipPositionUpdate = false,
     overshootAnimationTime = Number.NaN,
     curveStrength = Number.NaN,
   ) {
-    super(t, a);
+    super(loc, dir);
     this._targetLoc = targetLoc;
     this._animationTime = animationTime;
     this._isSlideUpdate = isSlideUpdate;

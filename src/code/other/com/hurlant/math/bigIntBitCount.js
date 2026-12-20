@@ -1,13 +1,13 @@
-function bigIntBitCount(i) {
-  let e = i < 0n ? ~i : i;
-  let t = 0;
-  for (; e > 0n;) {
-    if ((e & 1n) !== 0n) {
-      t++;
+function bigIntBitCount(value) {
+  let magnitude = value < 0n ? ~value : value;
+  let count = 0;
+  for (; magnitude > 0n;) {
+    if ((magnitude & 1n) !== 0n) {
+      count++;
     }
-    e >>= 1n;
+    magnitude >>= 1n;
   }
-  return t;
+  return count;
 }
 __name(bigIntBitCount, "bigIntBitCount");
 bigIntSetFunctionName(bigIntBitCount, "bigIntBitCount");

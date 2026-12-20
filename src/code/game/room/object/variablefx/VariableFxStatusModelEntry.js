@@ -2,7 +2,7 @@ var VariableFxStatusModelEntry = class VariableFxStatusModelEntry {
   constructor(
     configId,
     variableId,
-    r,
+    createdAt,
     updateId,
     value,
     overrideMinValue,
@@ -13,7 +13,7 @@ var VariableFxStatusModelEntry = class VariableFxStatusModelEntry {
   ) {
     this.configId = configId;
     this.variableId = variableId;
-    this.createdAt = r;
+    this.createdAt = createdAt;
     this.updateId = updateId;
     this.value = value;
     this.overrideMinValue = overrideMinValue;

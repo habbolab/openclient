@@ -2,11 +2,11 @@ var requireMinimalisticAssert = __commonJS((aVi, hbt) => {
   "use strict";
 
   hbt.exports = ubt;
-  function ubt(i, e) {
-    if (!i) throw new Error(e || "Assertion failed");
+  function ubt(condition, message) {
+    if (!condition) throw new Error(message || "Assertion failed");
   }
   __name(ubt, "assert");
-  ubt.equal = __name(function (e, t, r) {
-    if (e != t) throw new Error(r || "Assertion failed: " + e + " != " + t);
+  ubt.equal = __name(function (actual, expected, message) {
+    if (actual != expected) throw new Error(message || "Assertion failed: " + actual + " != " + expected);
   }, "assertEqual");
 });

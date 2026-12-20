@@ -16,11 +16,11 @@ var OfferingNodeView = class {
   get window() {
     return this._window;
   }
-  initialize(tradeRequirementsModel, parentView, ruleNode, a) {
+  initialize(tradeRequirementsModel, parentView, ruleNode, index) {
     this._tradeRequirementsModel = tradeRequirementsModel;
     this._parentView = parentView;
     this._ruleNode = ruleNode;
-    this._i_ = a;
+    this._i_ = index;
     this.initializeUI();
   }
   recycle() {

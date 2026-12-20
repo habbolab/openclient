@@ -34,7 +34,7 @@ var MarketPlaceOfferData = class {
     isUsable = false,
     isUsed = false,
     productCode = null,
-    u = 0,
+    nftFurniType = 0,
   ) {
     this._offerId = offerId;
     this._furniId = furniId;
@@ -48,7 +48,7 @@ var MarketPlaceOfferData = class {
     this._isUsable = isUsable;
     this._isUsed = isUsed;
     this._productCode = productCode;
-    this._nftFurniType = u | 0;
+    this._nftFurniType = nftFurniType | 0;
   }
   get isNft() {
     return this._furniType === 5;

@@ -14,34 +14,40 @@ var ManageGroupMembership = class extends DefaultActionType {
   get inputMode() {
     return DefaultElement.INPUTS_TYPE_UI_BUILDER;
   }
-  buildInputs(t, r, a) {
-    this._offerGroups = t.createDropdown(new DropdownParam("${wiredfurni.params.group.select}"));
-    a.addElements(t.createSection("${wiredfurni.params.group.owned}", this._offerGroups));
+  buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
+    this._offerGroups = presetManager.createDropdown(new DropdownParam("${wiredfurni.params.group.select}"));
+    wiredUIBuilder.addElements(presetManager.createSection("${wiredfurni.params.group.owned}", this._offerGroups));
     if (this._r7e25c04da5a2e1) {
-      this._r946f8100d0389f = t.createCheckboxOption(
+      this._r946f8100d0389f = presetManager.createCheckboxOption(
         new CheckboxOptionParam("${wiredfurni.params.group.cancel_invitation}"),
       );
-      a.addElements(
-        t.createPaddedContainerPreset(this._r946f8100d0389f, r.sectionLeftRightMargin, 0, r.sectionLeftRightMargin, 0),
+      wiredUIBuilder.addElements(
+        presetManager.createPaddedContainerPreset(
+          this._r946f8100d0389f,
+          wiredStyle.sectionLeftRightMargin,
+          0,
+          wiredStyle.sectionLeftRightMargin,
+          0,
+        ),
       );
     }
   }
   onEditStart(event) {
-    let r = [];
+    let options = [];
     let int = event.getInt(0);
-    let s = false;
-    for (let o of event.wiredContext._roomVariablesList?.groups ?? []) {
-      r.push(new ExpandableDropdownOption(o.id, o.name ?? ""));
-      s = s || o.id === int;
+    let groupFound = false;
+    for (let group of event.wiredContext._roomVariablesList?.groups ?? []) {
+      options.push(new ExpandableDropdownOption(group.id, group.name ?? ""));
+      groupFound = groupFound || group.id === int;
     }
-    if (r.length === 0) {
-      r.push(new ExpandableDropdownOption(0, "${wiredfurni.params.group.none}"));
+    if (options.length === 0) {
+      options.push(new ExpandableDropdownOption(0, "${wiredfurni.params.group.none}"));
     } else {
-      if (!s) {
-        r.unshift(new ExpandableDropdownOption(0, "${wiredfurni.params.group.select}"));
+      if (!groupFound) {
+        options.unshift(new ExpandableDropdownOption(0, "${wiredfurni.params.group.select}"));
       }
     }
-    this._offerGroups.reinit(r, s ? int : 0);
+    this._offerGroups.reinit(options, groupFound ? int : 0);
     if (this._r7e25c04da5a2e1) {
       this._r946f8100d0389f.selected = event.getBoolean(1);
     }

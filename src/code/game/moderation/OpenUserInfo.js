@@ -8,8 +8,8 @@ var OpenUserInfo = class {
   static {
     __name(this, "OpenUserInfo");
   }
-  onClick = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onClick = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this._main.windowTracker.show(new UserInfoFrameCtrl(this._main, this._userId), this._frame, false, false, true);
     }
   }, "onClick");

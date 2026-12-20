@@ -49,8 +49,8 @@ var LimitedItemGridOverlayWidget = class {
   get disposed() {
     return this._disposed;
   }
-  set serialNumber(e) {
-    this._serialNumber = Math.trunc(e);
+  set serialNumber(serialNumber) {
+    this._serialNumber = Math.trunc(serialNumber);
     let childByName = this._widgetRoot?.findChildByName("unique_item_overlay_plaque_number_bitmap");
     if (childByName != null && this._windowManager != null) {
       childByName.bitmap = LimitedItemOverlayNumberBitmapGenerator.createBitmap(
@@ -64,14 +64,14 @@ var LimitedItemGridOverlayWidget = class {
   get serialNumber() {
     return this._serialNumber;
   }
-  set seriesSize(e) {}
+  set seriesSize(seriesSize) {}
   get seriesSize() {
     return 0;
   }
   get properties() {
     return [];
   }
-  set properties(e) {}
+  set properties(properties) {}
   get iterator() {
     return EmptyIterator.INSTANCE;
   }
@@ -86,18 +86,18 @@ var LimitedItemGridOverlayWidget = class {
       this._windowManager?.removeUpdateReceiver(this);
     }
   }
-  update(e) {
+  update(deltaTime) {
     if (
       !(this._disposed || this._plaqueBackground == null || this._plaqueBitmap == null) &&
-      ((this._timerValue += e), this._timerValue - this._lastShineTime > this.SHINE_INTERVAL_MS)
+      ((this._timerValue += deltaTime), this._timerValue - this._lastShineTime > this.SHINE_INTERVAL_MS)
     ) {
       let bitmapData = new BitmapData(this._plaqueBackground.width, this._plaqueBackground.height, false);
-      let r = (this._timerValue - this._lastShineTime - this.SHINE_INTERVAL_MS) / this.SHINE_LENGTH_MS;
-      if (r < 1) {
-        let a = Math.trunc((this._plaqueBitmap.height - this._plaqueBackground.height) * r);
+      let shineProgress = (this._timerValue - this._lastShineTime - this.SHINE_INTERVAL_MS) / this.SHINE_LENGTH_MS;
+      if (shineProgress < 1) {
+        let sourceY = Math.trunc((this._plaqueBitmap.height - this._plaqueBackground.height) * shineProgress);
         bitmapData.copyPixels(
           this._plaqueBitmap,
-          new FlashRectangle(0, a, this._plaqueBackground.width, this._plaqueBackground.height),
+          new FlashRectangle(0, sourceY, this._plaqueBackground.width, this._plaqueBackground.height),
           new FlashPoint(0, 0),
         );
         this._plaqueBackground.bitmap = bitmapData;

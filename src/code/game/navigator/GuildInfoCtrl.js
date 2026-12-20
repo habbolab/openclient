@@ -13,27 +13,27 @@ var GuildInfoCtrl = class GuildInfoCtrl {
   get disposed() {
     return this._navigator == null;
   }
-  refresh(e, guestRoomData, r = false) {
+  refresh(parentWindow, guestRoomData, r = false) {
     if (this._navigator == null) return;
-    let a = e.findChildByName(GuildInfoCtrl.GUILD_INFO_NAME);
-    if (a == null) {
-      a = this._navigator.getXmlWindow("guild_info");
-      if (a == null) return;
-      a.name = GuildInfoCtrl.GUILD_INFO_NAME;
-      e.addChild(a);
-      a.addEventListener(WindowMouseEvent.CLICK, this.onGuildInfo);
+    let guildInfoWindow = parentWindow.findChildByName(GuildInfoCtrl.GUILD_INFO_NAME);
+    if (guildInfoWindow == null) {
+      guildInfoWindow = this._navigator.getXmlWindow("guild_info");
+      if (guildInfoWindow == null) return;
+      guildInfoWindow.name = GuildInfoCtrl.GUILD_INFO_NAME;
+      parentWindow.addChild(guildInfoWindow);
+      guildInfoWindow.addEventListener(WindowMouseEvent.CLICK, this.onGuildInfo);
     }
     if (guestRoomData == null || guestRoomData.habboGroupId < 1) {
-      a.visible = false;
+      guildInfoWindow.visible = false;
       return;
     }
-    a.visible = true;
+    guildInfoWindow.visible = true;
     this._navigator.registerParameter("navigator.guildbase", "groupName", guestRoomData.groupName);
-    let childByName = a.findChildByName("guild_base_txt");
+    let childByName = guildInfoWindow.findChildByName("guild_base_txt");
     if (childByName != null) {
       childByName.caption = this._navigator.getText("navigator.guildbase");
     }
-    let widget = e.findChildByName("guild_badge")?.widget;
+    let widget = parentWindow.findChildByName("guild_badge")?.widget;
     if (widget != null) {
       widget.badgeId = guestRoomData.groupBadgeCode;
       widget.groupId = guestRoomData.habboGroupId;

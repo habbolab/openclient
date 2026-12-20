@@ -16,5 +16,5 @@ var UnseenItemCategoryEnum = class UnseenItemCategoryEnum {
     UnseenItemCategoryEnum.BADGE,
     UnseenItemCategoryEnum.BOT,
   ];
-  constructor(...e) {}
+  constructor(...args) {}
 };

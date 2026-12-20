@@ -7,12 +7,13 @@ var AvatarCanvas = class {
   _height;
   _offset;
   _regPoint;
-  constructor(e, t) {
-    this._id = getXmlAttribute(e, "id");
-    this._width = getXmlIntAttribute(e, "width");
-    this._height = getXmlIntAttribute(e, "height");
-    this._offset = new FlashPoint(getXmlIntAttribute(e, "dx"), getXmlIntAttribute(e, "dy"));
-    this._regPoint = t === "h" ? new FlashPoint((this._width - 64) / 2, 0) : new FlashPoint((this._width - 32) / 2, 0);
+  constructor(xml, scale) {
+    this._id = getXmlAttribute(xml, "id");
+    this._width = getXmlIntAttribute(xml, "width");
+    this._height = getXmlIntAttribute(xml, "height");
+    this._offset = new FlashPoint(getXmlIntAttribute(xml, "dx"), getXmlIntAttribute(xml, "dy"));
+    this._regPoint =
+      scale === "h" ? new FlashPoint((this._width - 64) / 2, 0) : new FlashPoint((this._width - 32) / 2, 0);
   }
   get width() {
     return this._width;

@@ -38,9 +38,9 @@ var initRenderGroup = __esm(() => {
       root.didChange = true;
       let children = root.children;
       for (let i = 0; i < children.length; i++) {
-        let a = children[i];
-        a._updateFlags = 15;
-        this.addChild(a);
+        let child = children[i];
+        child._updateFlags = 15;
+        this.addChild(child);
       }
     }
     enableCacheAsTexture(textureOptions = {}) {
@@ -65,10 +65,10 @@ var initRenderGroup = __esm(() => {
     reset() {
       this.instructionSet.destroy();
       this.renderGroupChildren.length = 0;
-      for (let e in this.childrenToUpdate) {
-        let t = this.childrenToUpdate[e];
-        t.list.fill(null);
-        t.index = 0;
+      for (let depth in this.childrenToUpdate) {
+        let updateQueue = this.childrenToUpdate[depth];
+        updateQueue.list.fill(null);
+        updateQueue.index = 0;
       }
       this.childrenRenderablesToUpdate.index = 0;
       this.childrenRenderablesToUpdate.list.fill(null);
@@ -82,70 +82,70 @@ var initRenderGroup = __esm(() => {
     get localTransform() {
       return this.root.localTransform;
     }
-    addRenderGroupChild(e) {
-      if (e.renderGroupParent) {
-        e.renderGroupParent._removeRenderGroupChild(e);
+    addRenderGroupChild(renderGroup) {
+      if (renderGroup.renderGroupParent) {
+        renderGroup.renderGroupParent._removeRenderGroupChild(renderGroup);
       }
-      e.renderGroupParent = this;
-      this.renderGroupChildren.push(e);
+      renderGroup.renderGroupParent = this;
+      this.renderGroupChildren.push(renderGroup);
     }
-    _removeRenderGroupChild(e) {
-      let index = this.renderGroupChildren.indexOf(e);
+    _removeRenderGroupChild(renderGroup) {
+      let index = this.renderGroupChildren.indexOf(renderGroup);
       if (index > -1) {
         this.renderGroupChildren.splice(index, 1);
       }
-      e.renderGroupParent = null;
+      renderGroup.renderGroupParent = null;
     }
-    addChild(e) {
+    addChild(child) {
       this.structureDidChange = true;
-      e.parentRenderGroup = this;
-      e.updateTick = -1;
-      if (e.parent === this.root) {
-        e.relativeRenderGroupDepth = 1;
+      child.parentRenderGroup = this;
+      child.updateTick = -1;
+      if (child.parent === this.root) {
+        child.relativeRenderGroupDepth = 1;
       } else {
-        e.relativeRenderGroupDepth = e.parent.relativeRenderGroupDepth + 1;
+        child.relativeRenderGroupDepth = child.parent.relativeRenderGroupDepth + 1;
       }
-      e.didChange = true;
-      this.onChildUpdate(e);
-      if (e.renderGroup) {
-        this.addRenderGroupChild(e.renderGroup);
+      child.didChange = true;
+      this.onChildUpdate(child);
+      if (child.renderGroup) {
+        this.addRenderGroupChild(child.renderGroup);
         return;
       }
-      if (e._onRender) {
-        this.addOnRender(e);
+      if (child._onRender) {
+        this.addOnRender(child);
       }
-      let children = e.children;
+      let children = child.children;
       for (let i = 0; i < children.length; i++) this.addChild(children[i]);
     }
-    removeChild(e) {
+    removeChild(child) {
       this.structureDidChange = true;
-      if (e._onRender) {
-        if (!e.renderGroup) {
-          this.removeOnRender(e);
+      if (child._onRender) {
+        if (!child.renderGroup) {
+          this.removeOnRender(child);
         }
       }
-      e.parentRenderGroup = null;
-      if (e.renderGroup) {
-        this._removeRenderGroupChild(e.renderGroup);
+      child.parentRenderGroup = null;
+      if (child.renderGroup) {
+        this._removeRenderGroupChild(child.renderGroup);
         return;
       }
-      let children = e.children;
+      let children = child.children;
       for (let i = 0; i < children.length; i++) this.removeChild(children[i]);
     }
-    removeChildren(e) {
-      for (let i = 0; i < e.length; i++) this.removeChild(e[i]);
+    removeChildren(children) {
+      for (let i = 0; i < children.length; i++) this.removeChild(children[i]);
     }
     onChildUpdate(event) {
-      let t = this.childrenToUpdate[event.relativeRenderGroupDepth];
-      if (!t) {
-        t = this.childrenToUpdate[event.relativeRenderGroupDepth] = { index: 0, list: [] };
+      let updateQueue = this.childrenToUpdate[event.relativeRenderGroupDepth];
+      if (!updateQueue) {
+        updateQueue = this.childrenToUpdate[event.relativeRenderGroupDepth] = { index: 0, list: [] };
       }
-      t.list[t.index++] = event;
+      updateQueue.list[updateQueue.index++] = event;
     }
-    updateRenderable(e) {
-      if (!(e.globalDisplayStatus < 7)) {
-        this.instructionSet.renderPipes[e.renderPipeId].updateRenderable(e);
-        e.didViewUpdate = false;
+    updateRenderable(renderable) {
+      if (!(renderable.globalDisplayStatus < 7)) {
+        this.instructionSet.renderPipes[renderable.renderPipeId].updateRenderable(renderable);
+        renderable.didViewUpdate = false;
       }
     }
     onChildViewUpdate(event) {
@@ -165,8 +165,8 @@ var initRenderGroup = __esm(() => {
         this._onRenderContainers.splice(index, 1);
       }
     }
-    runOnRender(e) {
-      for (let i = 0; i < this._onRenderContainers.length; i++) this._onRenderContainers[i]._onRender(e);
+    runOnRender(renderer) {
+      for (let i = 0; i < this._onRenderContainers.length; i++) this._onRenderContainers[i]._onRender(renderer);
     }
     destroy() {
       this.disableCacheAsTexture();
@@ -179,17 +179,17 @@ var initRenderGroup = __esm(() => {
       this.instructionSet?.destroy();
       this.instructionSet = null;
     }
-    getChildren(e = []) {
+    getChildren(result = []) {
       let children = this.root.children;
-      for (let i = 0; i < children.length; i++) this._getChildren(children[i], e);
-      return e;
+      for (let i = 0; i < children.length; i++) this._getChildren(children[i], result);
+      return result;
     }
-    _getChildren(e, t = []) {
-      t.push(e);
-      if (e.renderGroup) return t;
-      let children = e.children;
-      for (let i = 0; i < children.length; i++) this._getChildren(children[i], t);
-      return t;
+    _getChildren(container, result = []) {
+      result.push(container);
+      if (container.renderGroup) return result;
+      let children = container.children;
+      for (let i = 0; i < children.length; i++) this._getChildren(children[i], result);
+      return result;
     }
     invalidateMatrices() {
       this._matrixDirty = 7;

@@ -65,28 +65,28 @@ var VariablesWebApiAddon = class VariablesWebApiAddon extends DefaultAddonType {
   get widthModifier() {
     return 1.4;
   }
-  onChangeCheckbox = __name((e, r) => {
-    if (!this._ignoreCheckboxEvents && r && e === VariablesWebApiAddon.MASS_DELETION_CHECKBOX_ID) {
-      let t = this.roomEvents.windowManager.confirm(
+  onChangeCheckbox = __name((checkboxId, selected) => {
+    if (!this._ignoreCheckboxEvents && selected && checkboxId === VariablesWebApiAddon.MASS_DELETION_CHECKBOX_ID) {
+      let confirmWindow = this.roomEvents.windowManager.confirm(
         "${wiredfurni.params.web_api.permissions.bulk_delete.warning.title}",
         "${wiredfurni.params.web_api.permissions.bulk_delete.warning.desc}",
         0,
-        (i, s) => {
-          i.dispose();
-          if (s.type !== WindowEvent.WINDOW_EVENT_OK && !this._permissions.disposed) {
-            this._permissions.get(e).selected = false;
+        (resultWindow, windowEvent) => {
+          resultWindow.dispose();
+          if (windowEvent.type !== WindowEvent.WINDOW_EVENT_OK && !this._permissions.disposed) {
+            this._permissions.get(checkboxId).selected = false;
           }
         },
       );
-      if (t != null) {
-        t.titleBarColor = 13909337;
+      if (confirmWindow != null) {
+        confirmWindow.titleBarColor = 13909337;
       }
     }
   }, "onChangeCheckbox");
-  onWriteKeyChange = __name((e) => {
+  onWriteKeyChange = __name((key) => {
     // patch 019-web-api-write-key-before-permissions
     if (!(this._permissions == null || this._permissions.disposed)) {
-      this._permissions.get(VariablesWebApiAddon.MASS_DELETION_CHECKBOX_ID).disabled = e.length === 0;
+      this._permissions.get(VariablesWebApiAddon.MASS_DELETION_CHECKBOX_ID).disabled = key.length === 0;
     }
     // end patch 019-web-api-write-key-before-permissions
   }, "onWriteKeyChange");
@@ -99,8 +99,8 @@ var VariablesWebApiAddon = class VariablesWebApiAddon extends DefaultAddonType {
   onClickGeneratedWriteKey = __name(() => {
     this.roomEvents.send(new WiredGenerateWebApiKeyMessageComposer(this.currentWiredId, false));
   }, "onClickGeneratedWriteKey");
-  onWiredApiKeyResultEvent = __name((e) => {
-    let parser = e.getParser();
+  onWiredApiKeyResultEvent = __name((event) => {
+    let parser = event.getParser();
     if (parser.wiredId === this.currentWiredId) {
       if (parser.isReadKey) {
         this._readKeySection.key = parser.key;

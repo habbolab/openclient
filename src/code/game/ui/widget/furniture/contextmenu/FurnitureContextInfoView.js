@@ -14,9 +14,9 @@ var FurnitureContextInfoView = class extends ButtonMenuView {
     this._object = null;
     super.dispose();
   }
-  static setup(furnitureContextInfoView, roomObject, r = "") {
+  static setup(furnitureContextInfoView, roomObject, title = "") {
     furnitureContextInfoView._object = roomObject;
-    furnitureContextInfoView._title = r;
+    furnitureContextInfoView._title = title;
     this.setupContext(furnitureContextInfoView);
   }
 };

@@ -3,8 +3,8 @@ var GetNftMarketplaceItemStatsComposer = class {
     __name(this, "GetNftMarketplaceItemStatsComposer");
   }
   _array;
-  constructor(e) {
-    this._array = [e];
+  constructor(productCode) {
+    this._array = [productCode];
   }
   getMessageArray() {
     return this._array;

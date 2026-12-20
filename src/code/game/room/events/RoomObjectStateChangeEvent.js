@@ -1,6 +1,6 @@
 var RoomObjectStateChangeEvent = class extends RoomObjectEvent {
-  constructor(t, roomObject, param = 0, s = false, o = false) {
-    super(t, roomObject, s, o);
+  constructor(type, roomObject, param = 0, bubbles = false, cancelable = false) {
+    super(type, roomObject, bubbles, cancelable);
     this._param = param;
   }
   static {

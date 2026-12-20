@@ -10,15 +10,15 @@ var HabboMallOffer = class {
   _imageUrl = "";
   _smallImageUrl = "";
   _trackingState = 0;
-  constructor(e) {
-    this._targetedOfferId = Number(e.targetedOfferId ?? 0);
-    this._identifier = String(e.identifier ?? "");
-    this._title = String(e.header ?? "");
-    this._highlight = String(e.highlight ?? "");
-    this._description = String(e.description ?? "");
-    this._imageUrl = String(e.imageUrl ?? "");
-    this._smallImageUrl = String(e.smallImageUrl ?? "");
-    this._trackingState = Number(e.trackingStateCode ?? 0);
+  constructor(data) {
+    this._targetedOfferId = Number(data.targetedOfferId ?? 0);
+    this._identifier = String(data.identifier ?? "");
+    this._title = String(data.header ?? "");
+    this._highlight = String(data.highlight ?? "");
+    this._description = String(data.description ?? "");
+    this._imageUrl = String(data.imageUrl ?? "");
+    this._smallImageUrl = String(data.smallImageUrl ?? "");
+    this._trackingState = Number(data.trackingStateCode ?? 0);
   }
   get targetedOfferId() {
     return this._targetedOfferId;

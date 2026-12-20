@@ -2,15 +2,15 @@ var PaletteMapFilter = class extends FilterExport {
   static {
     __name(this, "PaletteMapFilter");
   }
-  constructor(e, t, r, a) {
+  constructor(redPaletteTexture, greenPaletteTexture, bluePaletteTexture, alphaPaletteTexture) {
     super({
       gpuProgram: paletteMapGpuProgram,
       glProgram: paletteMapGlProgram,
       resources: {
-        uRedPaletteTexture: e.source,
-        uGreenPaletteTexture: t.source,
-        uBluePaletteTexture: r.source,
-        uAlphaPaletteTexture: a.source,
+        uRedPaletteTexture: redPaletteTexture.source,
+        uGreenPaletteTexture: greenPaletteTexture.source,
+        uBluePaletteTexture: bluePaletteTexture.source,
+        uAlphaPaletteTexture: alphaPaletteTexture.source,
       },
     });
   }

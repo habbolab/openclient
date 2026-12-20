@@ -1,5 +1,5 @@
-function multiplyColors(i, e) {
-  return i === whiteBgr ? e : e === whiteBgr ? i : multiplyHexColors(i, e);
+function multiplyColors(colorA, colorB) {
+  return colorA === whiteBgr ? colorB : colorB === whiteBgr ? colorA : multiplyHexColors(colorA, colorB);
 }
 var whiteBgr;
 var initMultiplyColors = __esm(() => {

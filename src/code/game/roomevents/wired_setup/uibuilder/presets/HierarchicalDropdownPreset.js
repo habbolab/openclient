@@ -4,16 +4,16 @@ var HierarchicalDropdownPreset = class extends WiredUIPreset {
   }
   _dropdown;
   _value = "";
-  setupPreset(e = null) {
-    this._dropdown = new HierarchicalDropdown(this._roomEvents.windowManager, (t) => {
-      if (t.value != null) {
-        this._value = t.value;
-        e?.();
+  setupPreset(onChange = null) {
+    this._dropdown = new HierarchicalDropdown(this._roomEvents.windowManager, (option) => {
+      if (option.value != null) {
+        this._value = option.value;
+        onChange?.();
       }
     });
   }
-  setOptions(e) {
-    this._dropdown.setOptions(e);
+  setOptions(options) {
+    this._dropdown.setOptions(options);
     this.select(this._value);
   }
   select(value) {
@@ -30,9 +30,9 @@ var HierarchicalDropdownPreset = class extends WiredUIPreset {
   get window() {
     return this._dropdown.window;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._dropdown.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._dropdown.resizeToWidth(width);
   }
   dispose() {
     if (!this.disposed) {

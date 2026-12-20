@@ -26,26 +26,27 @@ var MD2 = class MD2 {
   getHashSize() {
     return MD2.HASH_SIZE;
   }
-  hash(e) {
-    let t = Array.from(e.toUint8Array());
-    let r = 16 - (t.length % 16) || 16;
-    for (; t.length % 16 !== 0;) t.push(r);
+  hash(input) {
+    let bytes = Array.from(input.toUint8Array());
+    let padLength = 16 - (bytes.length % 16) || 16;
+    for (; bytes.length % 16 !== 0;) bytes.push(padLength);
     let uint8Array = new Uint8Array(16);
-    let s = 0;
-    for (let i = 0; i < t.length; i += 16)
-      for (let j = 0; j < 16; j++) s = uint8Array[j] = (uint8Array[j] ^ MD2.S[(t[i + j] ?? 0) ^ s]) & 255;
-    for (let d of uint8Array) t.push(d);
+    let checksumByte = 0;
+    for (let i = 0; i < bytes.length; i += 16)
+      for (let j = 0; j < 16; j++)
+        checksumByte = uint8Array[j] = (uint8Array[j] ^ MD2.S[(bytes[i + j] ?? 0) ^ checksumByte]) & 255;
+    for (let checksumByteValue of uint8Array) bytes.push(checksumByteValue);
     let uint8Array2 = new Uint8Array(48);
-    for (let i = 0; i < t.length; i += 16) {
+    for (let i = 0; i < bytes.length; i += 16) {
       for (let j = 0; j < 16; j++) {
-        let l = t[i + j] ?? 0;
-        uint8Array2[16 + j] = l;
-        uint8Array2[32 + j] = l ^ uint8Array2[j];
+        let byteValue = bytes[i + j] ?? 0;
+        uint8Array2[16 + j] = byteValue;
+        uint8Array2[32 + j] = byteValue ^ uint8Array2[j];
       }
-      let c = 0;
+      let carry = 0;
       for (let j = 0; j < 18; j++) {
-        for (let k = 0; k < 48; k++) uint8Array2[k] = c = (uint8Array2[k] ^ MD2.S[c]) & 255;
-        c = (c + j) & 255;
+        for (let k = 0; k < 48; k++) uint8Array2[k] = carry = (uint8Array2[k] ^ MD2.S[carry]) & 255;
+        carry = (carry + j) & 255;
       }
     }
     return ByteArray.fromBytesCopy(uint8Array2.slice(0, 16));

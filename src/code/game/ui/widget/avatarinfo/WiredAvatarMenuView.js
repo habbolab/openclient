@@ -3,7 +3,7 @@ var WiredAvatarMenuView = class extends AvatarContextInfoButtonView {
     __name(this, "WiredAvatarMenuView");
   }
   _contents = null;
-  initialize(e, t, r, a = null, s = "") {
+  initialize(title, menuItems, onItemClick, onBack = null, backCaption = "") {
     if (this._contents == null) {
       if (this._widget == null) return;
       this._contents = new WiredContextMenuContents(this._widget);
@@ -11,13 +11,13 @@ var WiredAvatarMenuView = class extends AvatarContextInfoButtonView {
       this._window.addEventListener(WindowMouseEvent.OVER, this.onMouseHoverEvent);
       this._window.addEventListener(WindowMouseEvent.OUT, this.onMouseHoverEvent);
     }
-    this._contents.initialize(e, t, r, a, s);
+    this._contents.initialize(title, menuItems, onItemClick, onBack, backCaption);
     this._fadeAfterDelay = false;
   }
   updateWindow() {
     this.activeView = this._window;
   }
-  hide(e) {
+  hide(delayed) {
     super.hide(false);
     this._contents?.clear();
   }

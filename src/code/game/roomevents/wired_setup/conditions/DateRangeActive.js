@@ -12,25 +12,27 @@ var DateRangeActive = class DateRangeActive extends DefaultConditionType {
     return DefaultConditionType.INPUTS_TYPE_UI_BUILDER;
   }
   buildInputs(presetManager, wiredStyle, wiredUIBuilder) {
-    let a = "YYYY/MM/DD HH:MM";
-    this._startDateInput = presetManager.createTextInput(new TextInputParam("", 1e3, null, -1, null, true, a));
-    this._endDateInput = presetManager.createTextInput(new TextInputParam("", 1e3, null, -1, null, true, a));
+    let placeholder = "YYYY/MM/DD HH:MM";
+    this._startDateInput = presetManager.createTextInput(
+      new TextInputParam("", 1e3, null, -1, null, true, placeholder),
+    );
+    this._endDateInput = presetManager.createTextInput(new TextInputParam("", 1e3, null, -1, null, true, placeholder));
     wiredUIBuilder.addElements(
       presetManager.createSection(this.l("startdate"), this._startDateInput),
       presetManager.createSection(this.l("enddate"), this._endDateInput),
     );
   }
   readIntParamsFromForm() {
-    let e = [];
-    let t = DateRangeActive.parseDate(this._startDateInput.text);
-    if (!Number.isNaN(t)) {
-      e.push(Math.trunc(t / 1e3));
-      let r = DateRangeActive.parseDate(this._endDateInput.text);
-      if (!Number.isNaN(r)) {
-        e.push(Math.trunc(r / 1e3));
+    let params = [];
+    let startTime = DateRangeActive.parseDate(this._startDateInput.text);
+    if (!Number.isNaN(startTime)) {
+      params.push(Math.trunc(startTime / 1e3));
+      let endTime = DateRangeActive.parseDate(this._endDateInput.text);
+      if (!Number.isNaN(endTime)) {
+        params.push(Math.trunc(endTime / 1e3));
       }
     }
-    return e;
+    return params;
   }
   onEditStart(triggerable) {
     if (triggerable.intParams.length > 0) {
@@ -42,15 +44,15 @@ var DateRangeActive = class DateRangeActive extends DefaultConditionType {
       this._endDateInput.text = DateRangeActive.formatDate(date);
     } else this._endDateInput.text = "";
   }
-  static parseDate(e) {
-    return Date.parse(e);
+  static parseDate(text) {
+    return Date.parse(text);
   }
-  static formatDate(e) {
-    let t = e.getFullYear().toString().padStart(4, "0");
-    let r = (e.getMonth() + 1).toString().padStart(2, "0");
-    let a = e.getDate().toString().padStart(2, "0");
-    let s = e.getHours().toString().padStart(2, "0");
-    let o = e.getMinutes().toString().padStart(2, "0");
-    return `${t}/${r}/${a} ${s}:${o}`;
+  static formatDate(date) {
+    let year = date.getFullYear().toString().padStart(4, "0");
+    let month = (date.getMonth() + 1).toString().padStart(2, "0");
+    let day = date.getDate().toString().padStart(2, "0");
+    let hours = date.getHours().toString().padStart(2, "0");
+    let minutes = date.getMinutes().toString().padStart(2, "0");
+    return `${year}/${month}/${day} ${hours}:${minutes}`;
   }
 };

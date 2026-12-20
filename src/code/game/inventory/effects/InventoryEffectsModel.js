@@ -40,18 +40,18 @@ var InventoryEffectsModel = class InventoryEffectsModel {
     }
   }
   requestInitialization() {}
-  categorySwitch(e) {}
-  addEffect(e, t = true) {
-    let effect = this.getEffect(e.type);
+  categorySwitch(categoryId) {}
+  addEffect(newEffect, refresh = true) {
+    let effect = this.getEffect(newEffect.type);
     if (effect != null) effect.amountInInventory++;
     else {
-      let content = this._assets?.getAssetByName(`fx_icon_${e.type}_png`)?.content;
+      let content = this._assets?.getAssetByName(`fx_icon_${newEffect.type}_png`)?.content;
       if (content != null) {
-        e.iconImage = content;
+        newEffect.iconImage = content;
       }
-      this._effects.push(e);
+      this._effects.push(newEffect);
     }
-    if (t) {
+    if (refresh) {
       this.refreshViews();
     }
   }
@@ -61,11 +61,11 @@ var InventoryEffectsModel = class InventoryEffectsModel {
       this._view.updateActionView();
     }
   }
-  requestEffectActivated(e) {
-    this._controller?.communication?.connection.send(new AvatarEffectActivatedComposer(e));
+  requestEffectActivated(effectType) {
+    this._controller?.communication?.connection.send(new AvatarEffectActivatedComposer(effectType));
   }
-  setEffectActivated(e) {
-    let effect = this.getEffect(e);
+  setEffectActivated(effectType) {
+    let effect = this.getEffect(effectType);
     if (effect != null) {
       this.stopUsingAllEffects(false, false);
       effect.isActive = true;
@@ -88,72 +88,72 @@ var InventoryEffectsModel = class InventoryEffectsModel {
       }
     }
   }
-  stopUsingEffect(e, t = false) {
-    let effect = this.getEffect(e);
+  stopUsingEffect(effectType, notifyServer = false) {
+    let effect = this.getEffect(effectType);
     if (effect != null && effect.isInUse) {
       effect.isInUse = false;
-      if (t) {
+      if (notifyServer) {
         this._controller?.communication?.connection.send(new AvatarEffectSelectedComposer(-1));
         this._lastActivatedEffect = -1;
       }
       this.refreshViews();
     }
   }
-  stopUsingAllEffects(e = true, t = true, r = false) {
-    for (let a of this._effects) a.isInUse = false;
-    if (e) {
+  stopUsingAllEffects(notifyServer = true, refresh = true, resetLastActivated = false) {
+    for (let effect of this._effects) effect.isInUse = false;
+    if (notifyServer) {
       this._controller?.communication?.connection.send(new AvatarEffectSelectedComposer(-1));
     }
-    if (t) {
+    if (refresh) {
       this.refreshViews();
     }
-    if (r) {
+    if (resetLastActivated) {
       this._lastActivatedEffect = -1;
     }
   }
-  toggleEffectSelected(e) {
-    let effect = this.getEffect(e);
+  toggleEffectSelected(effectType) {
+    let effect = this.getEffect(effectType);
     if (effect != null) {
       if (effect.isSelected) {
-        this.setEffectDeselected(e);
+        this.setEffectDeselected(effectType);
       } else {
-        this.setEffectSelected(e);
+        this.setEffectSelected(effectType);
       }
       this.refreshViews();
     }
   }
-  getEffectInterface(e) {
-    return this.getEffect(e);
+  getEffectInterface(effectType) {
+    return this.getEffect(effectType);
   }
-  setEffectSelected(e) {
-    let effect = this.getEffect(e);
+  setEffectSelected(effectType) {
+    let effect = this.getEffect(effectType);
     if (effect != null) {
       this.setAllEffectsDeselected(false);
       effect.isSelected = true;
       this.refreshViews();
     }
   }
-  setEffectDeselected(e) {
-    let effect = this.getEffect(e);
+  setEffectDeselected(effectType) {
+    let effect = this.getEffect(effectType);
     if (effect != null) {
       effect.isSelected = false;
       this.refreshViews();
     }
   }
-  getSelectedEffect(e = InventoryEffectsModel.FILTER_NONE) {
-    return this.getEffects(e).find((t) => t.isSelected) ?? null;
+  getSelectedEffect(filter = InventoryEffectsModel.FILTER_NONE) {
+    return this.getEffects(filter).find((effect) => effect.isSelected) ?? null;
   }
-  getEffects(e = InventoryEffectsModel.FILTER_NONE) {
+  getEffects(filter = InventoryEffectsModel.FILTER_NONE) {
     return this._effects.filter(
-      (t) =>
-        (t.isActive && e === InventoryEffectsModel.FILTER_INCLUDE_ACTIVE) ||
-        (!t.isActive && e === InventoryEffectsModel.FILTER_INCLUDE_INACTIVE) ||
-        e === InventoryEffectsModel.FILTER_NONE,
+      (effect) =>
+        (effect.isActive && filter === InventoryEffectsModel.FILTER_INCLUDE_ACTIVE) ||
+        (!effect.isActive && filter === InventoryEffectsModel.FILTER_INCLUDE_INACTIVE) ||
+        filter === InventoryEffectsModel.FILTER_NONE,
     );
   }
-  setEffectExpired(e) {
+  setEffectExpired(effectType) {
     this._lastActivatedEffect = -1;
-    let effect = this.getEffect(e);
+    let effect = this.getEffect(effectType);
     if (effect != null) {
       if (effect.amountInInventory > 1) {
         effect.setOneEffectExpired();
@@ -163,15 +163,15 @@ var InventoryEffectsModel = class InventoryEffectsModel {
       }
     }
   }
-  getItemInIndex(e, t = InventoryEffectsModel.FILTER_NONE) {
-    let effects = this.getEffects(t);
-    return e < 0 || e >= effects.length ? null : (effects[e] ?? null);
+  getItemInIndex(index, filter = InventoryEffectsModel.FILTER_NONE) {
+    let effects = this.getEffects(filter);
+    return index < 0 || index >= effects.length ? null : (effects[index] ?? null);
   }
   getWindowContainer() {
     return this._view?.getWindowContainer() ?? null;
   }
   closingInventoryView() {}
-  subCategorySwitch(e) {}
+  subCategorySwitch(subCategoryId) {}
   reactivateLastEffect() {
     if (this._lastActivatedEffect !== -1) {
       this.useEffect(this._lastActivatedEffect);
@@ -183,22 +183,22 @@ var InventoryEffectsModel = class InventoryEffectsModel {
       this._view.updateActionView();
     }
   }
-  selectItemById(e) {
-    this.setEffectSelected(Number.parseInt(e, 10));
+  selectItemById(id) {
+    this.setEffectSelected(Number.parseInt(id, 10));
   }
-  getEffect(e) {
-    return this._effects.find((t) => t.type === e) ?? null;
+  getEffect(effectType) {
+    return this._effects.find((effect) => effect.type === effectType) ?? null;
   }
-  removeEffect(e) {
-    let index = this._effects.findIndex((r) => r.type === e);
+  removeEffect(effectType) {
+    let index = this._effects.findIndex((effect) => effect.type === effectType);
     if (index >= 0) {
       this._effects.splice(index, 1);
       this.refreshViews();
     }
   }
-  setAllEffectsDeselected(e = true) {
-    for (let t of this._effects) t.isSelected = false;
-    if (e) {
+  setAllEffectsDeselected(refresh = true) {
+    for (let effect of this._effects) effect.isSelected = false;
+    if (refresh) {
       this.refreshViews();
     }
   }

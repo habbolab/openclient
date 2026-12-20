@@ -11,7 +11,7 @@ var initRenderTarget = __esm(() => {
     static {
       __name(this, "_RenderTarget");
     }
-    constructor(e = {}) {
+    constructor(options = {}) {
       super();
       this.uid = uid("renderTarget");
       this.colorAttachments = [];
@@ -22,11 +22,11 @@ var initRenderTarget = __esm(() => {
       this._depth = false;
       this._stencil = false;
       this._colorTextures = null;
-      let t = "colorAttachments" in e ? e : this._normalizeOptions(e);
-      this.isRoot = t.isRoot ?? false;
-      this.label = t.label;
-      this.colorAttachments = t.colorAttachments;
-      this.depthStencilAttachment = t.depthStencilAttachment;
+      let normalized = "colorAttachments" in options ? options : this._normalizeOptions(options);
+      this.isRoot = normalized.isRoot ?? false;
+      this.label = normalized.label;
+      this.colorAttachments = normalized.colorAttachments;
+      this.depthStencilAttachment = normalized.depthStencilAttachment;
       if (this.depthStencilAttachment) {
         let format = this.depthStencilAttachment.texture.format;
         if (!this._depth) {
@@ -48,42 +48,52 @@ var initRenderTarget = __esm(() => {
         this.sizeSource.on("resize", this.onSourceResize, this);
       }
     }
-    _normalizeOptions(e) {
-      let t = { ...RenderTarget.defaultOptions, ...e };
-      let r = [];
-      let a;
-      if (typeof t.colorTextures == "number") {
-        if (t.colorTextures > 0) {
+    _normalizeOptions(options) {
+      let resolvedOptions = { ...RenderTarget.defaultOptions, ...options };
+      let colorAttachments = [];
+      let depthStencilAttachment;
+      if (typeof resolvedOptions.colorTextures == "number") {
+        if (resolvedOptions.colorTextures > 0) {
           this._managedColorTextures = true;
-          for (let i = 0; i < t.colorTextures; i++)
-            r.push({
+          for (let i = 0; i < resolvedOptions.colorTextures; i++)
+            colorAttachments.push({
               texture: new TextureSourceRef({
-                width: t.width,
-                height: t.height,
-                resolution: t.resolution,
-                antialias: t.antialias,
+                width: resolvedOptions.width,
+                height: resolvedOptions.height,
+                resolution: resolvedOptions.resolution,
+                antialias: resolvedOptions.antialias,
               }),
               loadOp: "clear",
               storeOp: "store",
             });
         }
       } else
-        t.colorTextures.forEach((o) => {
-          r.push({ texture: o.source, loadOp: "clear", storeOp: "store" });
+        resolvedOptions.colorTextures.forEach((colorTexture) => {
+          colorAttachments.push({ texture: colorTexture.source, loadOp: "clear", storeOp: "store" });
         });
-      let s = t.depthStencilTexture === true;
-      this._depth = !!(t.depth || s);
-      this._stencil = !!(t.stencil || s);
-      if (t.depthStencilTexture instanceof Texture || t.depthStencilTexture instanceof TextureSourceRef) {
-        if (t.isRoot)
+      let autoDepthStencil = resolvedOptions.depthStencilTexture === true;
+      this._depth = !!(resolvedOptions.depth || autoDepthStencil);
+      this._stencil = !!(resolvedOptions.stencil || autoDepthStencil);
+      if (
+        resolvedOptions.depthStencilTexture instanceof Texture ||
+        resolvedOptions.depthStencilTexture instanceof TextureSourceRef
+      ) {
+        if (resolvedOptions.isRoot)
           throw new Error(
             "[RenderTarget] cannot attach a depth-stencil texture to the screen \u2014 the canvas owns its own depth/stencil buffers. Render to a texture target instead.",
           );
-        a = { texture: t.depthStencilTexture.source };
-      } else if ((s && !t.isRoot) || ((t.stencil || t.depth) && r.length === 0)) {
-        a = this._createDepthStencilTexture(t.width, t.height, t.resolution);
+        depthStencilAttachment = { texture: resolvedOptions.depthStencilTexture.source };
+      } else if (
+        (autoDepthStencil && !resolvedOptions.isRoot) ||
+        ((resolvedOptions.stencil || resolvedOptions.depth) && colorAttachments.length === 0)
+      ) {
+        depthStencilAttachment = this._createDepthStencilTexture(
+          resolvedOptions.width,
+          resolvedOptions.height,
+          resolvedOptions.resolution,
+        );
       }
-      return { colorAttachments: r, depthStencilAttachment: a, isRoot: t.isRoot, label: t.label };
+      return { colorAttachments, depthStencilAttachment, isRoot: resolvedOptions.isRoot, label: resolvedOptions.label };
     }
     get size() {
       let size = this._size;
@@ -108,7 +118,7 @@ var initRenderTarget = __esm(() => {
     }
     get colorTextures() {
       if (!this._colorTextures) {
-        this._colorTextures = this.colorAttachments.map((e) => e.texture);
+        this._colorTextures = this.colorAttachments.map((attachment) => attachment.texture);
       }
       return this._colorTextures;
     }
@@ -135,16 +145,16 @@ var initRenderTarget = __esm(() => {
       this._depth = true;
       this._stencil = true;
     }
-    resize(e, t, r = this.resolution, a = false) {
+    resize(width, height, resolution = this.resolution, isSourceResize = false) {
       this.dirtyId++;
-      this.colorAttachments.forEach((s, o) => {
-        if (!(a && o === 0)) {
-          s.texture.resize(e, t, r);
+      this.colorAttachments.forEach((attachment, index) => {
+        if (!(isSourceResize && index === 0)) {
+          attachment.texture.resize(width, height, resolution);
         }
       });
       if (this.depthStencilAttachment) {
-        if (a && this.colorAttachments.length === 0) return;
-        this.depthStencilAttachment.texture.resize(e, t, r);
+        if (isSourceResize && this.colorAttachments.length === 0) return;
+        this.depthStencilAttachment.texture.resize(width, height, resolution);
       }
     }
     destroy() {
@@ -152,8 +162,8 @@ var initRenderTarget = __esm(() => {
         this.emit("destroy", this);
         this.sizeSource.off("resize", this.onSourceResize, this);
         if (this._managedColorTextures) {
-          this.colorAttachments.forEach((e) => {
-            e.texture.destroy();
+          this.colorAttachments.forEach((attachment) => {
+            attachment.texture.destroy();
           });
         }
         if (this.depthStencilAttachment) {

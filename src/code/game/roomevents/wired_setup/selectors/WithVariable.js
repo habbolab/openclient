@@ -10,19 +10,19 @@ var WithVariable = class WithVariable extends DefaultSelectorType {
   _comparisonOperatorGroup = null;
   _section4 = null;
   readIntParamsFromForm() {
-    let e = [];
-    e.push(this._comparisonOperatorGroup.selected);
-    e.push(this._selectByValue.selected ? this._section4.option + 1 : 0);
-    RoomEventsUtil.pushIntAsLong(e, this._section4.numberValue);
-    e.push(this._section4.target);
-    e.push(
+    let intParams = [];
+    intParams.push(this._comparisonOperatorGroup.selected);
+    intParams.push(this._selectByValue.selected ? this._section4.option + 1 : 0);
+    RoomEventsUtil.pushIntAsLong(intParams, this._section4.numberValue);
+    intParams.push(this._section4.target);
+    intParams.push(
       this._selectByValue.selected &&
         this._section4.option === ValueOrVariableSection.OPTION_VARIABLE &&
         this._section4.referenceVariableOnTarget
         ? 1
         : 0,
     );
-    return e;
+    return intParams;
   }
   readVariableIdsFromForm() {
     return [this._picker.finalizeSelection, this._section4.finalizeSelection];
@@ -32,31 +32,39 @@ var WithVariable = class WithVariable extends DefaultSelectorType {
   }
   onEditStart(triggerable) {
     let intParams = triggerable.intParams;
-    let r = triggerable.variableIds[0];
-    let a = triggerable.variableIds[1];
-    let s = intParams[0];
-    let o = intParams[1];
+    let variableId = triggerable.variableIds[0];
+    let referenceVariableId = triggerable.variableIds[1];
+    let comparisonOperator = intParams[0];
+    let valueMode = intParams[1];
     let d = intParams[3];
     let c = intParams[4];
-    let f = intParams.length > 5 && intParams[5] !== 0;
-    this._picker.init(triggerable.wiredContext.roomVariablesList, r, this.variableSource);
-    this._comparisonOperatorGroup.selected = s;
-    if (o === 0 || this._picker.selected == null || !this._picker.selected.hasValue) {
-      a = WiredVariable.NO_VARIABLE_ID;
+    let referenceOnTarget = intParams.length > 5 && intParams[5] !== 0;
+    this._picker.init(triggerable.wiredContext.roomVariablesList, variableId, this.variableSource);
+    this._comparisonOperatorGroup.selected = comparisonOperator;
+    if (valueMode === 0 || this._picker.selected == null || !this._picker.selected.hasValue) {
+      referenceVariableId = WiredVariable.NO_VARIABLE_ID;
       d = 0;
-      o = 0;
+      valueMode = 0;
       this._selectByValue.selected = false;
     } else {
-      if (o === 1) {
-        a = WiredVariable.NO_VARIABLE_ID;
+      if (valueMode === 1) {
+        referenceVariableId = WiredVariable.NO_VARIABLE_ID;
         this._selectByValue.selected = true;
       } else {
         d = 0;
         this._selectByValue.selected = true;
       }
     }
-    this._section4.init(triggerable.wiredContext.roomVariablesList, a, c, o - 1, d, this.variableSource, f);
-    this.setValueSelectionVisibility(this._picker.selected != null && this._picker.selected.hasValue && o > 0);
+    this._section4.init(
+      triggerable.wiredContext.roomVariablesList,
+      referenceVariableId,
+      c,
+      valueMode - 1,
+      d,
+      this.variableSource,
+      referenceOnTarget,
+    );
+    this.setValueSelectionVisibility(this._picker.selected != null && this._picker.selected.hasValue && valueMode > 0);
     this.onVariableSelected(this._picker.selected);
   }
   onEditInitialized() {
@@ -67,20 +75,20 @@ var WithVariable = class WithVariable extends DefaultSelectorType {
       ? this._section2.disabled || !this._selectByValue.selected || this._section4.referenceVariableOnTarget
       : false;
   }
-  onVariableSelected = __name((e) => {
-    let t = e != null && e.hasValue;
-    this._section2.disabled = !t;
-    this.setValueSelectionVisibility(t && this._selectByValue.selected);
+  onVariableSelected = __name((variable) => {
+    let hasValue = variable != null && variable.hasValue;
+    this._section2.disabled = !hasValue;
+    this.setValueSelectionVisibility(hasValue && this._selectByValue.selected);
   }, "onVariableSelected");
-  setValueSelectionVisibility(e) {
-    this._section3.disabled = !e;
-    this._section4.disabled = !e;
+  setValueSelectionVisibility(visible) {
+    this._section3.disabled = !visible;
+    this._section4.disabled = !visible;
     this.roomEvents.wiredCtrl.updateSourceContainer(WiredInputSourcePicker.MERGED_SOURCE, 0);
   }
-  onSelectByValueChange = __name((e, t) => {
-    this.setValueSelectionVisibility(t);
+  onSelectByValueChange = __name((e, selected) => {
+    this.setValueSelectionVisibility(selected);
   }, "onSelectByValueChange");
-  static variableSelectionFilter(e) {
+  static variableSelectionFilter(variable) {
     return true;
   }
   get inputMode() {

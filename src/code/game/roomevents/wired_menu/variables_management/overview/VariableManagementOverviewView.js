@@ -33,10 +33,10 @@ var VariableManagementOverviewView = class VariableManagementOverviewView extend
     this.userTypeOption = page.userTypeFilter;
     this.sortTypeOption = page.sortTypFilter;
     this.onPageLoaded();
-    let s = [];
-    for (let o of page.elements)
-      s.push(new VariableManagementOverviewTableObject(this._controller, o, cachedVariableById));
-    this._tableView.setObjects(s);
+    let tableObjects = [];
+    for (let element of page.elements)
+      tableObjects.push(new VariableManagementOverviewTableObject(this._controller, element, cachedVariableById));
+    this._tableView.setObjects(tableObjects);
     this._tableView.scrollToTop();
     this._window.activate();
   }
@@ -52,7 +52,7 @@ var VariableManagementOverviewView = class VariableManagementOverviewView extend
   }
   createTable() {
     this._tableView = new TableView(this._windowManager, this.tableViewContainer, true);
-    let t = [
+    let columns = [
       new TableColumn(
         VariableManagementOverviewView.LOG_COLUMN_USERTYPE,
         this.loc("wiredmenu.variable_management.col.usertype"),
@@ -84,7 +84,7 @@ var VariableManagementOverviewView = class VariableManagementOverviewView extend
         0.12,
       ),
     ];
-    this._tableView.initialize(t, true, true);
+    this._tableView.initialize(columns, true, true);
   }
   calculateLastPage() {
     return this._controller.page == null
@@ -103,57 +103,63 @@ var VariableManagementOverviewView = class VariableManagementOverviewView extend
   totalEntries() {
     return this._controller.page?.totalEntries ?? -1;
   }
-  requestPage(t) {
+  requestPage(pageNumber) {
     return this.requestPageWithFilters(
-      t,
+      pageNumber,
       VariableManagementOverviewView.INT_MAX_VALUE,
       VariableManagementOverviewView.INT_MAX_VALUE,
     );
   }
-  requestPageWithFilters(t, r, a) {
-    if (!super.requestPage(t)) return false;
+  requestPageWithFilters(pageNumber, sortType, userType) {
+    if (!super.requestPage(pageNumber)) return false;
     let page = this._controller.page;
     return page == null
       ? false
-      : (r === VariableManagementOverviewView.INT_MAX_VALUE && (r = page.sortTypFilter),
-        a === VariableManagementOverviewView.INT_MAX_VALUE && (a = page.userTypeFilter),
+      : (sortType === VariableManagementOverviewView.INT_MAX_VALUE && (sortType = page.sortTypFilter),
+        userType === VariableManagementOverviewView.INT_MAX_VALUE && (userType = page.userTypeFilter),
         this._controller.send(
-          new WiredGetVariableOwnersPageComposer(page.variableId, t, VariableManagementConfig.PAGE_SIZE, r, a),
+          new WiredGetVariableOwnersPageComposer(
+            page.variableId,
+            pageNumber,
+            VariableManagementConfig.PAGE_SIZE,
+            sortType,
+            userType,
+          ),
         ),
         this.onPageLoaded(),
         true);
   }
-  onSelectFilter = __name((t) => {
+  onSelectFilter = __name((event) => {
     if (!(this._ignoreDropmenuEvents || this.canRequestNewPage(false))) {
-      t.preventWindowOperation();
+      event.preventWindowOperation();
     }
   }, "onSelectFilter");
-  onSelectedFilter = __name((t) => {
+  onSelectedFilter = __name((event) => {
     if (!this._ignoreDropmenuEvents) {
       if (this.canRequestNewPage(false)) {
         this.requestPageWithFilters(1, this.sortTypeOption, this.userTypeOption);
       }
     }
   }, "onSelectedFilter");
-  set sortTypeOption(t) {
+  set sortTypeOption(option) {
     this._ignoreDropmenuEvents = true;
-    this.sortTypeMenu.selection = t;
+    this.sortTypeMenu.selection = option;
     this._ignoreDropmenuEvents = false;
   }
   get sortTypeOption() {
     return this.sortTypeMenu.selection;
   }
-  set userTypeOption(t) {
-    let r = t;
-    if (r === 4) {
-      r = 3;
+  set userTypeOption(option) {
+    let menuSelection = option;
+    if (menuSelection === 4) {
+      menuSelection = 3;
     } else {
-      if (r !== 1 && r !== 2) {
-        r = 0;
+      if (menuSelection !== 1 && menuSelection !== 2) {
+        menuSelection = 0;
       }
     }
     this._ignoreDropmenuEvents = true;
-    this.userTypeMenu.selection = r;
+    this.userTypeMenu.selection = menuSelection;
     this._ignoreDropmenuEvents = false;
   }
   get userTypeOption() {

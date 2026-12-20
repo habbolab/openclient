@@ -4,8 +4,34 @@ var ActivatorController = class extends ContainerController {
     __name(this, "ActivatorController");
   }
   _activeChild = null;
-  constructWindow(e, t, r, a, s, o, d, c = null, f = null, l = null, b = 0, _ = "") {
-    super.constructWindow(e, t, r, a, s, o, d, c ?? activatorNullProcedure, f, l, b, _);
+  constructWindow(
+    name,
+    type,
+    style,
+    param,
+    context,
+    rectangle,
+    parent,
+    procedure = null,
+    properties = null,
+    tags = null,
+    id = 0,
+    dynamicStyle = "",
+  ) {
+    super.constructWindow(
+      name,
+      type,
+      style,
+      param,
+      context,
+      rectangle,
+      parent,
+      procedure ?? activatorNullProcedure,
+      properties,
+      tags,
+      id,
+      dynamicStyle,
+    );
   }
   update(windowController, windowEvent) {
     if (windowEvent.type === WindowEvent.WINDOW_EVENT_CHILD_ACTIVATED) this.setActiveChild(windowController);
@@ -16,13 +42,13 @@ var ActivatorController = class extends ContainerController {
     return this._activeChild;
   }
   setActiveChild(activeChild) {
-    let t = this;
-    if (activeChild.parent !== t)
+    let activator = this;
+    if (activeChild.parent !== activator)
       for (;;) {
         let parent = activeChild.parent;
         if (parent === null) throw new Error("Window passed to activator is not a child!");
         activeChild = parent;
-        if (activeChild.parent === t) break;
+        if (activeChild.parent === activator) break;
       }
     let activeChild2 = this._activeChild;
     if (this._activeChild !== activeChild) {

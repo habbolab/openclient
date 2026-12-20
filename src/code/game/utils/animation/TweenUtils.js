@@ -8,27 +8,27 @@ var TweenUtils = class TweenUtils {
   static STANDARD_ALPHA_TWEEN_TIME = 0.4;
   static STANDARD_ANCHOR_TWEEN_TIME = 0.4;
   static _juggler = new Juggler();
-  static alphaTweenVisible(displayObject, t, r, a = "linear") {
+  static alphaTweenVisible(displayObject, delay, time, transition = "linear") {
     displayObject.alpha = 0;
-    let tween = new Tween(displayObject, r, a);
+    let tween = new Tween(displayObject, time, transition);
     tween.animate("alpha", 1);
-    tween.delay = t;
+    tween.delay = delay;
     TweenUtils._juggler.add(tween);
     return tween;
   }
-  static alphaTweenInvisible(displayObject, t, r, a = "linear") {
+  static alphaTweenInvisible(displayObject, delay, time, transition = "linear") {
     displayObject.alpha = 1;
-    let tween = new Tween(displayObject, r, a);
+    let tween = new Tween(displayObject, time, transition);
     tween.animate("alpha", 0);
-    tween.delay = t;
+    tween.delay = delay;
     TweenUtils._juggler.add(tween);
     return tween;
   }
-  static alphaTweenBlink(displayObject, t, r) {
+  static alphaTweenBlink(displayObject, delay, time) {
     displayObject.alpha = 0;
-    let tween = new Tween(displayObject, r, Transitions.EASE_OUT_BACK);
+    let tween = new Tween(displayObject, time, Transitions.EASE_OUT_BACK);
     tween.animate("alpha", 0.4);
-    tween.delay = t;
+    tween.delay = delay;
     TweenUtils._juggler.add(tween);
     return tween;
   }

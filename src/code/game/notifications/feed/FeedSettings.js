@@ -26,7 +26,7 @@ var FeedSettings = class FeedSettings {
   getVisibleFeedCategories() {
     return [...this._visibleFeedCategories];
   }
-  toggleVisibleFeedCategory(e) {
+  toggleVisibleFeedCategory(category) {
     this._notificationController?.updateFeedCategoryFiltering();
   }
 };

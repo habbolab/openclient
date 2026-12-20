@@ -7,19 +7,19 @@ var initColorMask = __esm(() => {
     static {
       __name(this, "ColorMask");
     }
-    constructor(e) {
+    constructor(options) {
       this.priority = 0;
       this.pipe = "colorMask";
-      if (e?.mask) {
-        this.init(e.mask);
+      if (options?.mask) {
+        this.init(options.mask);
       }
     }
     init(mask) {
       this.mask = mask;
     }
     destroy() {}
-    static test(e) {
-      return typeof e == "number";
+    static test(mask) {
+      return typeof mask == "number";
     }
   };
   ColorMask.extension = ExtensionType.MaskEffect;

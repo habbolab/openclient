@@ -81,7 +81,7 @@ var HabbiconPurchaseConfirmationView = class HabbiconPurchaseConfirmationView {
     let setPurchaseCount = this.getSetPurchaseCount(this._set);
     let setPrice = this.getSetPrice(this._set);
     let setIndividualPrice = this.getSetIndividualPrice(this._set);
-    let a = setIndividualPrice - setPrice;
+    let discount = setIndividualPrice - setPrice;
     this.productName.text = this._set.title;
     this.descriptionText.text = this._controller.localizationManager.getLocalizationWithParams(
       "habbicon_purchase.confirm.set.desc",
@@ -101,8 +101,8 @@ var HabbiconPurchaseConfirmationView = class HabbiconPurchaseConfirmationView {
     this.updatePrice(this._set.priceCredits, this._set.priceActivityPoints, this._set.activityPointType);
     this.normalPriceRow.visible = setIndividualPrice > setPrice;
     this.normalPriceAmount.text = this.formatInlinePrice(setIndividualPrice, this.getSetCurrencyType(this._set));
-    this.discountRow.visible = a > 0;
-    this.discountAmount.text = this.formatInlinePrice(Math.max(0, a), this.getSetCurrencyType(this._set));
+    this.discountRow.visible = discount > 0;
+    this.discountAmount.text = this.formatInlinePrice(Math.max(0, discount), this.getSetCurrencyType(this._set));
     this.showProductImage(this.createSetBitmap(this._set));
   }
   getHabbiconProgressText(habbiconEntryModel) {
@@ -116,29 +116,33 @@ var HabbiconPurchaseConfirmationView = class HabbiconPurchaseConfirmationView {
         habbiconEntryModel.collectionTitle,
       );
     let collectionOwnedCount = this.getCollectionOwnedCount(collection);
-    let s = Math.trunc(Math.min(collectionTotal, collectionOwnedCount + 1));
+    let progress = Math.trunc(Math.min(collectionTotal, collectionOwnedCount + 1));
     return this._controller.localizationManager.getLocalizationWithParams(
       "habbicon_purchase.confirm.habbicon.progress",
       "Progress after buy: %progress% / %total%",
       "progress",
-      String(s),
+      String(progress),
       "total",
       String(collectionTotal),
     );
   }
-  updatePrice(e, t, r) {
-    this.priceAmount.visible = e > 0 || t <= 0;
-    this.priceIcon.text = Math.max(0, e).toString();
+  updatePrice(priceCredits, priceActivityPoints, activityPointType) {
+    this.priceAmount.visible = priceCredits > 0 || priceActivityPoints <= 0;
+    this.priceIcon.text = Math.max(0, priceCredits).toString();
     this.formatPriceAmount.fitToSize();
     this.formatPriceAmount.center();
-    this.priceActivityPointsRow.visible = t > 0;
-    this.priceActivityPointsAmount.text = Math.max(0, t).toString();
-    this.priceActivityPointsIcon.style = ActivityPointTypeEnum.getIconStyleFor(r, this._controller.configuration, true);
+    this.priceActivityPointsRow.visible = priceActivityPoints > 0;
+    this.priceActivityPointsAmount.text = Math.max(0, priceActivityPoints).toString();
+    this.priceActivityPointsIcon.style = ActivityPointTypeEnum.getIconStyleFor(
+      activityPointType,
+      this._controller.configuration,
+      true,
+    );
     this.priceActivityPointsIcon.fitToSize();
     this.priceActivityPointsIcon.center();
   }
-  formatInlinePrice(e, t) {
-    return t === ActivityPointTypeEnum.CREDITS ? e + "c" : e.toString();
+  formatInlinePrice(price, currencyType) {
+    return currencyType === ActivityPointTypeEnum.CREDITS ? price + "c" : price.toString();
   }
   getSetCurrencyType(habbiconSetModel) {
     return habbiconSetModel.priceCredits > 0 ? ActivityPointTypeEnum.CREDITS : habbiconSetModel.activityPointType;
@@ -148,8 +152,9 @@ var HabbiconPurchaseConfirmationView = class HabbiconPurchaseConfirmationView {
       ? habbiconSetModel.priceCredits
       : Math.max(0, habbiconSetModel.priceActivityPoints);
   }
-  findCollection(e) {
-    for (let t of this._controller.shopCollections) if (t != null && t.collectionId === e) return t;
+  findCollection(collectionId) {
+    for (let shopCollection of this._controller.shopCollections)
+      if (shopCollection != null && shopCollection.collectionId === collectionId) return shopCollection;
     return null;
   }
   getCollectionTotal(unknownHabboCommunicationMessagesParserHabbicons3) {
@@ -159,36 +164,39 @@ var HabbiconPurchaseConfirmationView = class HabbiconPurchaseConfirmationView {
       : unknownHabboCommunicationMessagesParserHabbicons3.habbicons.length;
   }
   getCollectionOwnedCount(unknownHabboCommunicationMessagesParserHabbicons3) {
-    let t = 0;
+    let ownedCount = 0;
     if (
       unknownHabboCommunicationMessagesParserHabbicons3 == null ||
       unknownHabboCommunicationMessagesParserHabbicons3.habbicons == null
     )
       return 0;
-    for (let r of unknownHabboCommunicationMessagesParserHabbicons3.habbicons)
-      if (r != null && this.isOwnedState(r.state)) {
-        t++;
+    for (let habbicon of unknownHabboCommunicationMessagesParserHabbicons3.habbicons)
+      if (habbicon != null && this.isOwnedState(habbicon.state)) {
+        ownedCount++;
       }
-    return t;
+    return ownedCount;
   }
-  isOwnedState(e) {
-    return e === HabbiconState.OWNED || e === HabbiconState.FAVORITED;
+  isOwnedState(state) {
+    return state === HabbiconState.OWNED || state === HabbiconState.FAVORITED;
   }
   getSetPurchaseCount(habbiconSetModel) {
-    let t = 0;
-    for (let r of habbiconSetModel.habbicons)
-      if (this.isMissingForSetPurchase(r)) {
-        t++;
+    let missingCount = 0;
+    for (let habbiconEntryModel of habbiconSetModel.habbicons)
+      if (this.isMissingForSetPurchase(habbiconEntryModel)) {
+        missingCount++;
       }
-    return t;
+    return missingCount;
   }
   getSetIndividualPrice(habbiconSetModel) {
-    let t = 0;
-    for (let r of habbiconSetModel.habbicons)
-      if (this.isMissingForSetPurchase(r)) {
-        t += r.priceCredits > 0 ? r.priceCredits : Math.max(0, r.priceActivityPoints);
+    let totalPrice = 0;
+    for (let habbiconEntryModel of habbiconSetModel.habbicons)
+      if (this.isMissingForSetPurchase(habbiconEntryModel)) {
+        totalPrice +=
+          habbiconEntryModel.priceCredits > 0
+            ? habbiconEntryModel.priceCredits
+            : Math.max(0, habbiconEntryModel.priceActivityPoints);
       }
-    return t;
+    return totalPrice;
   }
   isMissingForSetPurchase(habbiconEntryModel) {
     return (
@@ -198,8 +206,8 @@ var HabbiconPurchaseConfirmationView = class HabbiconPurchaseConfirmationView {
       !habbiconEntryModel.claimable
     );
   }
-  createHabbiconBitmap(e) {
-    return HabbiconAssetManager.getPreviewBitmap(e, false)?.clone() ?? new BitmapData(40, 40, false, 9408399);
+  createHabbiconBitmap(habbiconId) {
+    return HabbiconAssetManager.getPreviewBitmap(habbiconId, false)?.clone() ?? new BitmapData(40, 40, false, 9408399);
   }
   createSetBitmap(habbiconSetModel) {
     return habbiconSetModel.collectionImage != null
@@ -218,7 +226,7 @@ var HabbiconPurchaseConfirmationView = class HabbiconPurchaseConfirmationView {
       this.productImage.invalidate();
     }
   }
-  onConfirmClicked = __name((e) => {
+  onConfirmClicked = __name((event) => {
     if (!this._purchasePending) {
       this.setPending(true);
       if (this._mode === HabbiconPurchaseConfirmationView.MODE_SET && this._set != null) {
@@ -232,13 +240,13 @@ var HabbiconPurchaseConfirmationView = class HabbiconPurchaseConfirmationView {
       }
     }
   }, "onConfirmClicked");
-  onRetryTimerComplete = __name((e) => {
+  onRetryTimerComplete = __name((event) => {
     this._retryEnableTimer.removeEventListener(TimerEvent.TIMER_COMPLETE, this.onRetryTimerComplete);
     this._retryEnableTimer = null;
     this.setPending(false);
   }, "onRetryTimerComplete");
-  onCloseOrCancelClick = __name((e) => {
-    if (!(e.type !== WindowMouseEvent.CLICK || this._purchasePending)) {
+  onCloseOrCancelClick = __name((event) => {
+    if (!(event.type !== WindowMouseEvent.CLICK || this._purchasePending)) {
       this._controller.closeHabbiconPurchaseConfirmation();
     }
   }, "onCloseOrCancelClick");

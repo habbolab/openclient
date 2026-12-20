@@ -35,16 +35,16 @@ var MysteryBoxContextMenuView = class extends FurnitureContextInfoView {
   }
   buttonEventProc(windowEvent, windowModel) {
     if (this.disposed || this._window?.disposed !== false) return;
-    let r = false;
+    let shouldRemoveView = false;
     if (windowEvent.type === WindowMouseEvent.CLICK) {
       if (windowModel.name === "button" && windowModel.parent?.name === "use") {
         this._widget?.showMysteryBoxOpenDialog(this._object);
       }
-      r = true;
+      shouldRemoveView = true;
     } else {
       super.buttonEventProc(windowEvent, windowModel);
     }
-    if (r) {
+    if (shouldRemoveView) {
       this._widget?.removeView(this, false);
     }
   }

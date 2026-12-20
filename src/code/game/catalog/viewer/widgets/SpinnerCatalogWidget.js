@@ -15,8 +15,8 @@ var SpinnerCatalogWidget = class SpinnerCatalogWidget extends CatalogWidget {
   _holdStartValue = 1;
   _skipSteps = [];
   _promoInfo = null;
-  constructor(e, catalog) {
-    super(e);
+  constructor(widgetWindow, catalog) {
+    super(widgetWindow);
     this._catalog = catalog;
   }
   init() {
@@ -69,43 +69,43 @@ var SpinnerCatalogWidget = class SpinnerCatalogWidget extends CatalogWidget {
     }
   }
   increaseValue() {
-    let e = this._value + 1;
-    for (; this._skipSteps.indexOf(e) !== -1;) e++;
-    this._value = e;
+    let nextValue = this._value + 1;
+    for (; this._skipSteps.indexOf(nextValue) !== -1;) nextValue++;
+    this._value = nextValue;
   }
   decreaseValue() {
-    let e = this._value - 1;
-    for (; this._skipSteps.indexOf(e) !== -1;) e--;
-    this._value = e;
+    let previousValue = this._value - 1;
+    for (; this._skipSteps.indexOf(previousValue) !== -1;) previousValue--;
+    this._value = previousValue;
   }
-  setValueText(e) {
+  setValueText(text) {
     let childByName = this._window?.findChildByName("text_value");
     if (childByName != null) {
-      childByName.caption = e;
+      childByName.caption = text;
     }
   }
-  onRequestResetEvent = __name((e) => {
-    this._value = e.value;
-    this._skipSteps = e.skipSteps ?? [];
+  onRequestResetEvent = __name((event) => {
+    this._value = event.value;
+    this._skipSteps = event.skipSteps ?? [];
     this.refresh();
   }, "onRequestResetEvent");
-  onShowEvent = __name((e) => {
+  onShowEvent = __name((event) => {
     if (this.window != null) {
       this.window.visible = true;
     }
   }, "onShowEvent");
-  onHideEvent = __name((e) => {
+  onHideEvent = __name((event) => {
     if (this.window != null) {
       this.window.visible = false;
     }
   }, "onHideEvent");
-  onSetMaxEvent = __name((e) => {
-    this._maxValue = e.value;
+  onSetMaxEvent = __name((event) => {
+    this._maxValue = event.value;
   }, "onSetMaxEvent");
-  onSetMinEvent = __name((e) => {
-    this._minValue = e.value;
+  onSetMinEvent = __name((event) => {
+    this._minValue = event.value;
   }, "onSetMinEvent");
-  onSpinnerTimerEvent = __name((e) => {
+  onSpinnerTimerEvent = __name((event) => {
     if (!this.disposed) {
       this._valueChangedByTimer = true;
       if (this._moreButtonDown) {
@@ -123,19 +123,19 @@ var SpinnerCatalogWidget = class SpinnerCatalogWidget extends CatalogWidget {
       this.refresh();
     }
   }, "onSpinnerTimerEvent");
-  spinnerWindowProcedure = __name((e) => {
+  spinnerWindowProcedure = __name((event) => {
     if (
-      e.type !== WindowMouseEvent.CLICK &&
-      e.type !== WindowMouseEvent.DOWN &&
-      e.type !== WindowMouseEvent.UP &&
-      e.type !== WindowMouseEvent.UP_OUTSIDE
+      event.type !== WindowMouseEvent.CLICK &&
+      event.type !== WindowMouseEvent.DOWN &&
+      event.type !== WindowMouseEvent.UP &&
+      event.type !== WindowMouseEvent.UP_OUTSIDE
     )
       return;
-    let target = e.target;
+    let target = event.target;
     if (target != null)
       switch (target.name) {
         case "button_less":
-          switch (e.type) {
+          switch (event.type) {
             case WindowMouseEvent.DOWN:
               this._lessButtonDown = true;
               this._holdStartValue = this._value;
@@ -156,7 +156,7 @@ var SpinnerCatalogWidget = class SpinnerCatalogWidget extends CatalogWidget {
           }
           break;
         case "button_more":
-          switch (e.type) {
+          switch (event.type) {
             case WindowMouseEvent.DOWN:
               this._moreButtonDown = true;
               this._holdStartValue = this._value;
@@ -178,11 +178,11 @@ var SpinnerCatalogWidget = class SpinnerCatalogWidget extends CatalogWidget {
           break;
       }
   }, "spinnerWindowProcedure");
-  onInputEvent = __name((e) => {
-    let target = e.target;
-    let r = Number.parseInt(target?.caption ?? "", 10);
-    if (!Number.isNaN(r)) {
-      this._value = r;
+  onInputEvent = __name((event) => {
+    let target = event.target;
+    let parsedValue = Number.parseInt(target?.caption ?? "", 10);
+    if (!Number.isNaN(parsedValue)) {
+      this._value = parsedValue;
       this.refresh();
     }
   }, "onInputEvent");

@@ -97,41 +97,41 @@ var PetImageWidget = class PetImageWidget {
           PetImageWidget.SHRINK_ON_OVERFLOW_DEFAULT.withValue(this._shrinkOnOverflow),
         ];
   }
-  set properties(e) {
-    for (let t of e)
-      switch (t.key) {
+  set properties(properties) {
+    for (let property of properties)
+      switch (property.key) {
         case PetImageWidget.FIGURE_KEY:
-          this.figure = String(t.value);
+          this.figure = String(property.value);
           break;
         case PetImageWidget.SCALE_KEY:
-          this.scale = Number(t.value);
+          this.scale = Number(property.value);
           break;
         case PetImageWidget.DIRECTION_KEY:
-          this.direction = PetImageWidget.DIRECTIONS.indexOf(String(t.value));
+          this.direction = PetImageWidget.DIRECTIONS.indexOf(String(property.value));
           break;
         case PetImageWidget.ZOOM_X_KEY:
-          this.zoomX = Number(t.value);
+          this.zoomX = Number(property.value);
           break;
         case PetImageWidget.ZOOM_Y_KEY:
-          this.zoomY = Number(t.value);
+          this.zoomY = Number(property.value);
           break;
         case PetImageWidget.SHRINK_ON_OVERFLOW_KEY:
-          this.shrinkOnOverflow = !!t.value;
+          this.shrinkOnOverflow = !!property.value;
           break;
       }
   }
   get figure() {
     return this._figure;
   }
-  set figure(e) {
-    this._figure = PetImageWidget.cleanupAvatarString(e);
+  set figure(figure) {
+    this._figure = PetImageWidget.cleanupAvatarString(figure);
     this.refresh();
   }
   get scale() {
     return this._scale;
   }
-  set scale(e) {
-    this._scale = Math.trunc(e);
+  set scale(scale) {
+    this._scale = Math.trunc(scale);
     this.refresh();
   }
   get direction() {
@@ -148,13 +148,13 @@ var PetImageWidget = class PetImageWidget {
     this._shrinkOnOverflow = shrinkOnOverflow;
     this.refresh();
   }
-  imageReady(e, bitmapData) {
-    let value = this._pendingImageRequests.getValue(e);
+  imageReady(requestId, bitmapData) {
+    let value = this._pendingImageRequests.getValue(requestId);
     if (value != null && PetImageWidget.cleanupAvatarString(value) === this._figure) {
       this.refresh();
     }
   }
-  imageFailed(e) {}
+  imageFailed(requestId) {}
   refresh() {
     if (this._bitmap_ == null) return;
     this._bitmap_.bitmap = null;
@@ -180,12 +180,12 @@ var PetImageWidget = class PetImageWidget {
     }
     let bitmap = this._bitmap_.bitmap;
     if (bitmap == null || bitmap.width < 2) {
-      let o = `placeholder_pet${this._scale === 32 ? "_small" : ""}_png`;
-      this._bitmap_.bitmap = this._windowManager?.assets.getAssetByName(o)?.content;
+      let placeholderName = `placeholder_pet${this._scale === 32 ? "_small" : ""}_png`;
+      this._bitmap_.bitmap = this._windowManager?.assets.getAssetByName(placeholderName)?.content;
       this._bitmap_.disposesBitmap = false;
     }
-    let a = this._zoomX;
-    let s = this._zoomY;
+    let scaleX = this._zoomX;
+    let scaleY = this._zoomY;
     this._petBitmap = this._bitmap_.bitmap;
     if (
       this._shrinkOnOverflow &&
@@ -194,33 +194,33 @@ var PetImageWidget = class PetImageWidget {
       (this._petBitmap.width * this._zoomX > this._widgetWindow.width ||
         this._petBitmap.height * this._zoomY > this._widgetWindow.height)
     ) {
-      a *= 0.5;
-      s *= 0.5;
+      scaleX *= 0.5;
+      scaleY *= 0.5;
     }
-    if (this._bitmap_.bitmap != null && (a !== 1 || s !== 1)) {
-      this._bitmap_.bitmap = this.zoomBitmapData(this._bitmap_.bitmap, a, s);
+    if (this._bitmap_.bitmap != null && (scaleX !== 1 || scaleY !== 1)) {
+      this._bitmap_.bitmap = this.zoomBitmapData(this._bitmap_.bitmap, scaleX, scaleY);
     }
     this._bitmap_.invalidate();
   }
-  applyImageResult(e) {
+  applyImageResult(imageResult) {
     if (this._bitmap_ != null) {
-      this._pendingImageRequests.remove(e.id);
-      if (e.id > 0) {
-        this._pendingImageRequests.add(e.id, this._figure);
+      this._pendingImageRequests.remove(imageResult.id);
+      if (imageResult.id > 0) {
+        this._pendingImageRequests.add(imageResult.id, this._figure);
       }
-      this._bitmap_.bitmap = e.data;
+      this._bitmap_.bitmap = imageResult.data;
       this._bitmap_.disposesBitmap = true;
     }
   }
-  zoomBitmapData(bitmapData, t, r) {
-    let bitmapData2 = new BitmapData(bitmapData.width * t, bitmapData.height * r, true, 0);
+  zoomBitmapData(bitmapData, zoomX, zoomY) {
+    let bitmapData2 = new BitmapData(bitmapData.width * zoomX, bitmapData.height * zoomY, true, 0);
     let flashMatrix = new FlashMatrix();
-    flashMatrix.scale(t, r);
+    flashMatrix.scale(zoomX, zoomY);
     bitmapData2.draw(bitmapData, flashMatrix);
     return bitmapData2;
   }
-  static cleanupAvatarString(e) {
-    return e == null ? String(PetImageWidget.FIGURE_DEFAULT.value) : e.replace(/NaN/g, "");
+  static cleanupAvatarString(figure) {
+    return figure == null ? String(PetImageWidget.FIGURE_DEFAULT.value) : figure.replace(/NaN/g, "");
   }
   get zoomX() {
     return this._zoomX;

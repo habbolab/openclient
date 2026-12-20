@@ -2,8 +2,8 @@ var HeadView = class extends CategoryBaseView {
   static {
     __name(this, "HeadView");
   }
-  constructor(e) {
-    super(e);
+  constructor(model) {
+    super(model);
   }
   init() {
     if (this._window == null) {
@@ -51,9 +51,9 @@ var HeadView = class extends CategoryBaseView {
       this.updateGridView(currentCategoryId);
     }
   }
-  windowEventProc = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK)
-      switch (t.name) {
+  windowEventProc = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK)
+      switch (target.name) {
         case "tab_hair":
           this.switchCategory(AvatarFigurePartType.HAIR);
           break;
@@ -70,17 +70,17 @@ var HeadView = class extends CategoryBaseView {
           this.switchCategory(AvatarFigurePartType.FACE_ACCESSORY);
           break;
       }
-    else if (e.type === WindowMouseEvent.OVER) {
-      if (["tab_hair", "tab_hat", "tab_accessories", "tab_eyewear", "tab_masks"].includes(t.name)) {
-        this.activateTab(t.name);
+    else if (event.type === WindowMouseEvent.OVER) {
+      if (["tab_hair", "tab_hat", "tab_accessories", "tab_eyewear", "tab_masks"].includes(target.name)) {
+        this.activateTab(target.name);
       }
     } else {
       if (
-        e.type === WindowMouseEvent.OUT &&
-        ["tab_hair", "tab_hat", "tab_accessories", "tab_eyewear", "tab_masks"].includes(t.name) &&
-        this._currentTabName !== t.name
+        event.type === WindowMouseEvent.OUT &&
+        ["tab_hair", "tab_hat", "tab_accessories", "tab_eyewear", "tab_masks"].includes(target.name) &&
+        this._currentTabName !== target.name
       ) {
-        this.inactivateTab(t.name);
+        this.inactivateTab(target.name);
       }
     }
   }, "windowEventProc");

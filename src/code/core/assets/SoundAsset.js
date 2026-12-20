@@ -58,5 +58,5 @@ var SoundAsset = class SoundAsset {
       this._content = soundAsset._content;
     }
   }
-  setParamsDesc(e) {}
+  setParamsDesc(paramsDesc) {}
 };

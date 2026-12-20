@@ -12,20 +12,20 @@ var SortableSprite = class SortableSprite {
   get x() {
     return this._x;
   }
-  set x(e) {
-    this._x = e;
+  set x(x) {
+    this._x = x;
   }
   get y() {
     return this._y;
   }
-  set y(e) {
-    this._y = e;
+  set y(y) {
+    this._y = y;
   }
   get z() {
     return this._z;
   }
-  set z(e) {
-    this._z = e;
+  set z(z) {
+    this._z = z;
   }
   get sprite() {
     return this._sprite;

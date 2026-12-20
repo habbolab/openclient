@@ -10,37 +10,37 @@ var SelectorIterator = class extends FlashProxy {
   get length() {
     return this._iteratedWindow.numSelectables;
   }
-  indexOf(e) {
-    return this._iteratedWindow.getSelectableIndex(e);
+  indexOf(selectable) {
+    return this._iteratedWindow.getSelectableIndex(selectable);
   }
-  getProperty(e) {
-    return this._iteratedWindow.getChildAt(Number(e));
+  getProperty(index) {
+    return this._iteratedWindow.getChildAt(Number(index));
   }
-  setProperty(e, t) {
-    let r = t;
-    if (r) {
-      let selectableIndex = this._iteratedWindow.getSelectableIndex(r);
-      if (selectableIndex === e) return;
+  setProperty(index, value) {
+    let selectable = value;
+    if (selectable) {
+      let selectableIndex = this._iteratedWindow.getSelectableIndex(selectable);
+      if (selectableIndex === index) return;
       if (selectableIndex > -1) {
-        this._iteratedWindow.removeSelectable(r);
+        this._iteratedWindow.removeSelectable(selectable);
       }
-      this._iteratedWindow.addSelectableAt(r, Number(e));
+      this._iteratedWindow.addSelectableAt(selectable, Number(index));
       return;
     }
-    let a = t;
+    let child = value;
     let iteratedWindow = this._iteratedWindow;
-    let childIndex = iteratedWindow.getChildIndex(a);
-    if (childIndex !== e) {
+    let childIndex = iteratedWindow.getChildIndex(child);
+    if (childIndex !== index) {
       if (childIndex > -1) {
-        iteratedWindow.removeChild(a);
+        iteratedWindow.removeChild(child);
       }
-      iteratedWindow.addChildAt(a, Number(e));
+      iteratedWindow.addChildAt(child, Number(index));
     }
   }
-  nextNameIndex(e) {
-    return e < this._iteratedWindow.numSelectables ? e + 1 : 0;
+  nextNameIndex(index) {
+    return index < this._iteratedWindow.numSelectables ? index + 1 : 0;
   }
-  nextValue(e) {
-    return this._iteratedWindow.getSelectableAt(Number(e) - 1);
+  nextValue(index) {
+    return this._iteratedWindow.getSelectableAt(Number(index) - 1);
   }
 };

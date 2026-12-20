@@ -36,14 +36,14 @@ var ChatStyleSelector = class ChatStyleSelector {
   _fontSizeItemTemplate;
   _previewSprite = null;
   _previewMask = null;
-  windowProcBound = __name((e, t) => {
-    this.windowProc(e, t);
+  windowProcBound = __name((windowEvent, windowModel) => {
+    this.windowProc(windowEvent, windowModel);
   }, "windowProcBound");
-  gridItemWindowProcBound = __name((e, t) => {
-    this.gridItemWindowProc(e, t);
+  gridItemWindowProcBound = __name((windowEvent, windowModel) => {
+    this.gridItemWindowProc(windowEvent, windowModel);
   }, "gridItemWindowProcBound");
-  fontSizeItemWindowProcBound = __name((e, t) => {
-    this.fontSizeItemWindowProc(e, t);
+  fontSizeItemWindowProcBound = __name((windowEvent, windowModel) => {
+    this.fontSizeItemWindowProc(windowEvent, windowModel);
   }, "fontSizeItemWindowProcBound");
   dispose() {
     this._entries = [];
@@ -87,10 +87,10 @@ var ChatStyleSelector = class ChatStyleSelector {
       ChatStyleSelector.isWindowInTree(windowModel, this._gridView?.window ?? null)
     );
   }
-  addItem(e, bitmapData) {
+  addItem(styleId, bitmapData) {
     let grid = this._gridView?.grid;
     if (grid == null) return;
-    this._entries.push(new ChatStyleGridEntry(e, bitmapData));
+    this._entries.push(new ChatStyleGridEntry(styleId, bitmapData));
     let gridItemWindowWrapper = this.getGridItemWindowWrapper(bitmapData);
     if (gridItemWindowWrapper == null) return;
     grid.addGridItem(gridItemWindowWrapper);
@@ -122,17 +122,17 @@ var ChatStyleSelector = class ChatStyleSelector {
     this.selected = this.selected;
     ChatStyleSelector._selectedStyleChanged = false;
   }
-  initFontSizeSelection(e) {
-    ChatStyleSelector._selectedFontSizeMode = this.clampFontSize(e);
+  initFontSizeSelection(fontSizeMode) {
+    ChatStyleSelector._selectedFontSizeMode = this.clampFontSize(fontSizeMode);
     this.updateFontSizeSelectionHighlight();
   }
-  set gridColumns(e) {
+  set gridColumns(columns) {
     let grid = this._gridView?.grid;
     if (grid == null || this._chatStyleItemTemplate == null) return;
-    let r =
-      (e - 1) * (this._chatStyleItemTemplate.width + ChatStyleSelector.GRID_ITEM_SPACING) +
+    let gridWidth =
+      (columns - 1) * (this._chatStyleItemTemplate.width + ChatStyleSelector.GRID_ITEM_SPACING) +
       this._chatStyleItemTemplate.width;
-    grid.width = e > 1 ? r : this._chatStyleItemTemplate.width + 16;
+    grid.width = columns > 1 ? gridWidth : this._chatStyleItemTemplate.width + 16;
   }
   set selected(chatStyleGridEntry) {
     if (chatStyleGridEntry == null) return;
@@ -173,15 +173,15 @@ var ChatStyleSelector = class ChatStyleSelector {
     return ChatStyleSelector._selected;
   }
   getGridItemWindowWrapper(bitmapData) {
-    let t = this._chatStyleItemTemplate?.clone();
-    if (t == null) return null;
-    let childByName = t.findChildByName("bubble_preview");
+    let gridItemWindow = this._chatStyleItemTemplate?.clone();
+    if (gridItemWindow == null) return null;
+    let childByName = gridItemWindow.findChildByName("bubble_preview");
     if (childByName != null) {
       childByName.bitmap = bitmapData;
       childByName.center();
     }
-    t.procedure = this.gridItemWindowProcBound;
-    return t;
+    gridItemWindow.procedure = this.gridItemWindowProcBound;
+    return gridItemWindow;
   }
   createFontSizeOptions() {
     let fontSizeList = this._gridView?.fontSizeList;
@@ -195,24 +195,24 @@ var ChatStyleSelector = class ChatStyleSelector {
       this.updateFontSizeSelectionHighlight();
     }
   }
-  getFontSizeItemWindowWrapper(e, t) {
-    let r = this._fontSizeItemTemplate?.clone();
-    if (r == null) return null;
-    r.id = t;
-    let childByName = r.findChildByName("label");
+  getFontSizeItemWindowWrapper(label, index) {
+    let fontSizeItemWindow = this._fontSizeItemTemplate?.clone();
+    if (fontSizeItemWindow == null) return null;
+    fontSizeItemWindow.id = index;
+    let childByName = fontSizeItemWindow.findChildByName("label");
     if (childByName != null) {
-      childByName.caption = e;
+      childByName.caption = label;
     }
-    r.procedure = this.fontSizeItemWindowProcBound;
-    return r;
+    fontSizeItemWindow.procedure = this.fontSizeItemWindowProcBound;
+    return fontSizeItemWindow;
   }
   alignMenuToSelector() {
     if (this._gridView?.window?.visible === true && this._container != null) {
       this._gridView.alignToSelector(this._container);
     }
   }
-  buildTemplateWindow(e) {
-    let content = this._chatInputView.widget.assets?.getAssetByName(e)?.content;
+  buildTemplateWindow(assetName) {
+    let content = this._chatInputView.widget.assets?.getAssetByName(assetName)?.content;
     return content == null ? null : (this._chatInputView.widget.windowManager?.buildFromXML(content) ?? null);
   }
   windowProc(windowEvent, windowModel) {
@@ -227,10 +227,10 @@ var ChatStyleSelector = class ChatStyleSelector {
     this.updateFontSizeSelectionHighlight();
     let chatStyleMenuContainer = this._chatInputView.chatStyleMenuContainer;
     if (chatStyleMenuContainer == null || this._gridView?.window == null) return;
-    let a = !chatStyleMenuContainer.visible;
-    chatStyleMenuContainer.visible = a;
-    this._gridView.window.visible = a;
-    if (a) {
+    let menuVisible = !chatStyleMenuContainer.visible;
+    chatStyleMenuContainer.visible = menuVisible;
+    this._gridView.window.visible = menuVisible;
+    if (menuVisible) {
       this._chatInputView.hideHabbiconSelector();
     }
     this.alignMenuToSelector();
@@ -266,10 +266,10 @@ var ChatStyleSelector = class ChatStyleSelector {
       this.hideIfClickAway(windowEvent.related);
       return;
     }
-    let r = this.resolveFontSizeItem(windowModel);
-    if (r != null) {
+    let fontSizeItem = this.resolveFontSizeItem(windowModel);
+    if (fontSizeItem != null) {
       if (windowEvent.type === WindowMouseEvent.CLICK) {
-        ChatStyleSelector._selectedFontSizeMode = this.clampFontSize(r.id);
+        ChatStyleSelector._selectedFontSizeMode = this.clampFontSize(fontSizeItem.id);
         let freeFlowChat = this._chatInputView.widget.handler.container?.freeFlowChat;
         if (freeFlowChat != null) {
           freeFlowChat.chatFontSizeMode = ChatStyleSelector._selectedFontSizeMode;
@@ -277,13 +277,13 @@ var ChatStyleSelector = class ChatStyleSelector {
         this.updateFontSizeSelectionHighlight();
       }
       if (windowEvent.type === WindowMouseEvent.OVER) {
-        let childByName = r.findChildByName("background_color");
+        let childByName = fontSizeItem.findChildByName("background_color");
         if (childByName != null) {
           childByName.color = 4291875024;
         }
       }
       if (windowEvent.type === WindowMouseEvent.OUT) {
-        let childByName = r.findChildByName("background_color");
+        let childByName = fontSizeItem.findChildByName("background_color");
         if (childByName != null) {
           childByName.color = 4294967295;
         }
@@ -295,10 +295,10 @@ var ChatStyleSelector = class ChatStyleSelector {
       this.hide();
     }
   }
-  static isWindowInTree(e, t) {
-    for (; e != null;) {
-      if (e === t) return true;
-      e = e.parent;
+  static isWindowInTree(node, root) {
+    for (; node != null;) {
+      if (node === root) return true;
+      node = node.parent;
     }
     return false;
   }
@@ -320,29 +320,29 @@ var ChatStyleSelector = class ChatStyleSelector {
     let fontSizeList = this._gridView?.fontSizeList;
     if (fontSizeList != null)
       for (let i = 0; i < fontSizeList.numListItems; i++) {
-        let r = fontSizeList.getListItemAt(i);
-        let a = r?.id === ChatStyleSelector._selectedFontSizeMode;
-        let childByName = r?.findChildByName("background_color");
-        let childByName2 = r?.findChildByName("label");
+        let listItem = fontSizeList.getListItemAt(i);
+        let selected = listItem?.id === ChatStyleSelector._selectedFontSizeMode;
+        let childByName = listItem?.findChildByName("background_color");
+        let childByName2 = listItem?.findChildByName("label");
         if (childByName != null) {
-          childByName.visible = a;
+          childByName.visible = selected;
         }
         if (childByName2 != null) {
-          childByName2.textColor = a ? 3355443 : 10066329;
+          childByName2.textColor = selected ? 3355443 : 10066329;
         }
       }
   }
   resolveFontSizeItem(windowModel) {
     let fontSizeList = this._gridView?.fontSizeList;
-    let r = windowModel;
-    for (; r != null && r.parent != null && r.parent.parent !== fontSizeList;) r = r.parent;
-    return r;
+    let item = windowModel;
+    for (; item != null && item.parent != null && item.parent.parent !== fontSizeList;) item = item.parent;
+    return item;
   }
-  clampFontSize(e) {
-    return e < ChatStyleSelector.MIN_FONT_SIZE_MODE
+  clampFontSize(fontSizeMode) {
+    return fontSizeMode < ChatStyleSelector.MIN_FONT_SIZE_MODE
       ? ChatStyleSelector.MIN_FONT_SIZE_MODE
-      : e > ChatStyleSelector.MAX_FONT_SIZE_MODE
+      : fontSizeMode > ChatStyleSelector.MAX_FONT_SIZE_MODE
         ? ChatStyleSelector.MAX_FONT_SIZE_MODE
-        : Math.trunc(e);
+        : Math.trunc(fontSizeMode);
   }
 };

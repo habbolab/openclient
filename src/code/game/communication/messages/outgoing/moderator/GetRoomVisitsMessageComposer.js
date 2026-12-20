@@ -3,8 +3,8 @@ var GetRoomVisitsMessageComposer = class {
     __name(this, "GetRoomVisitsMessageComposer");
   }
   _data = [];
-  constructor(e) {
-    this._data.push(e);
+  constructor(userId) {
+    this._data.push(userId);
   }
   get disposed() {
     return false;

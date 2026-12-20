@@ -1,18 +1,18 @@
-function createVerticalGradientBitmap(i, e, t, r) {
-  let bitmapData = new BitmapData(i, e, false, 4278190080);
-  let s = (t >>> 16) & 255;
-  let o = (t >>> 8) & 255;
-  let d = t & 255;
-  let c = (r >>> 16) & 255;
-  let f = (r >>> 8) & 255;
-  let l = r & 255;
-  for (let b = 0; b < e; b++) {
-    let _ = e <= 1 ? 0 : b / (e - 1);
-    let u = Math.round(s + (c - s) * _);
-    let p = Math.round(o + (f - o) * _);
-    let m = Math.round(d + (l - d) * _);
-    let v = ((255 << 24) | (u << 16) | (p << 8) | m) >>> 0;
-    for (let j = 0; j < i; j++) bitmapData.setPixel32(j, b, v);
+function createVerticalGradientBitmap(width, height, topColor, bottomColor) {
+  let bitmapData = new BitmapData(width, height, false, 4278190080);
+  let topRed = (topColor >>> 16) & 255;
+  let topGreen = (topColor >>> 8) & 255;
+  let topBlue = topColor & 255;
+  let bottomRed = (bottomColor >>> 16) & 255;
+  let bottomGreen = (bottomColor >>> 8) & 255;
+  let bottomBlue = bottomColor & 255;
+  for (let row = 0; row < height; row++) {
+    let ratio = height <= 1 ? 0 : row / (height - 1);
+    let red = Math.round(topRed + (bottomRed - topRed) * ratio);
+    let green = Math.round(topGreen + (bottomGreen - topGreen) * ratio);
+    let blue = Math.round(topBlue + (bottomBlue - topBlue) * ratio);
+    let color = ((255 << 24) | (red << 16) | (green << 8) | blue) >>> 0;
+    for (let j = 0; j < width; j++) bitmapData.setPixel32(j, row, color);
   }
   return bitmapData;
 }

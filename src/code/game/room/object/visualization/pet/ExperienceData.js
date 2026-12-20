@@ -43,14 +43,14 @@ var ExperienceData = class {
     this._image = null;
     let content = this._bubbleAsset?.content;
     if (content == null) return;
-    let t = content.clone();
+    let image = content.clone();
     let label = this.createLabel();
     try {
-      t.draw(label, new FlashMatrix(1, 0, 0, 1, 15, 19));
-      this._image = t;
+      image.draw(label, new FlashMatrix(1, 0, 0, 1, 15, 19));
+      this._image = image;
       this._imageDirty = false;
     } catch (error) {
-      throw (t.dispose(), error);
+      throw (image.dispose(), error);
     } finally {
       label.dispose();
     }
@@ -59,15 +59,15 @@ var ExperienceData = class {
     let nativeTexture = this._bubbleAsset?.nativeTexture ?? null;
     let applicationRenderer = getApplicationRenderer();
     if (nativeTexture == null || applicationRenderer?.render == null) return;
-    let r = Math.max(1, Math.round(nativeTexture.width));
-    let a = Math.max(1, Math.round(nativeTexture.height));
+    let width = Math.max(1, Math.round(nativeTexture.width));
+    let height = Math.max(1, Math.round(nativeTexture.height));
     if (
       this._nativeTexture == null ||
-      Math.round(this._nativeTexture.width) !== r ||
-      Math.round(this._nativeTexture.height) !== a
+      Math.round(this._nativeTexture.width) !== width ||
+      Math.round(this._nativeTexture.height) !== height
     ) {
       this._nativeTexture?.destroy(true);
-      this._nativeTexture = RenderTexture.create({ width: r, height: a });
+      this._nativeTexture = RenderTexture.create({ width, height });
     }
     let container = new Container();
     let sprite = new Sprite(nativeTexture);

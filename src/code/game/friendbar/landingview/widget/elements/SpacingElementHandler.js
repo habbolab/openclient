@@ -2,9 +2,9 @@ var SpacingElementHandler = class {
   static {
     __name(this, "SpacingElementHandler");
   }
-  initialize(e, t, r, a) {
-    if (r.length > 1) {
-      t.height = Number.parseInt(r[1]);
+  initialize(landingView, windowModel, parts, genericWidget) {
+    if (parts.length > 1) {
+      windowModel.height = Number.parseInt(parts[1]);
     }
   }
   refresh() {}

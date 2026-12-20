@@ -1,7 +1,7 @@
 var RoomSessionChatEvent = class RoomSessionChatEvent extends RoomSessionEvent {
   constructor(
-    t,
-    r,
+    type,
+    roomSession,
     userId,
     text,
     chatType = RoomSessionChatEvent.CHAT_TYPE_SPEAK,
@@ -13,7 +13,7 @@ var RoomSessionChatEvent = class RoomSessionChatEvent extends RoomSessionEvent {
     location = null,
     re501caddaed1ec = -1,
   ) {
-    super(t, r, false, false);
+    super(type, roomSession, false, false);
     this._userId = userId;
     this._text = text;
     this._chatType = chatType;

@@ -17,28 +17,28 @@ var CategoryListCtrl = class CategoryListCtrl {
   }
   refresh() {
     let categoriesWithVisitorData = this._navigator?.data.categoriesWithVisitorData;
-    let t = this._list?.getListItemAt(0);
-    if (this._navigator == null || categoriesWithVisitorData == null || t == null) return;
-    let r = 0;
+    let listItem = this._list?.getListItemAt(0);
+    if (this._navigator == null || categoriesWithVisitorData == null || listItem == null) return;
+    let offsetY = 0;
     let allCategories = this._navigator.data.allCategories;
     let categoryToCurrentUserCountMap = categoriesWithVisitorData.categoryToCurrentUserCountMap;
     let categoryToMaxUserCountMap = categoriesWithVisitorData.categoryToMaxUserCountMap;
     for (let i = 0; i < allCategories.length; i++) {
-      let c = allCategories[i];
-      if (c.visible) {
-        let f = this.getCategoryContainer(t, i);
-        if (f == null) {
-          f = this.createEntry(i);
-          f.id = i;
-          t.addChild(f);
+      let category = allCategories[i];
+      if (category.visible) {
+        let container = this.getCategoryContainer(listItem, i);
+        if (container == null) {
+          container = this.createEntry(i);
+          container.id = i;
+          listItem.addChild(container);
         }
-        let value = categoryToCurrentUserCountMap.getValue(c.nodeId) ?? 0;
-        let value2 = categoryToMaxUserCountMap.getValue(c.nodeId) ?? 0;
-        this.refreshEntry(f, c, value, value2);
-        f.y = r;
-        r += f.height + CategoryListCtrl.CATEGORY_SPACING;
-        f.visible = true;
-        t.height = NavigatorUtil.getLowestPoint(t) > 0 ? NavigatorUtil.getLowestPoint(t) + 5 : 0;
+        let value = categoryToCurrentUserCountMap.getValue(category.nodeId) ?? 0;
+        let value2 = categoryToMaxUserCountMap.getValue(category.nodeId) ?? 0;
+        this.refreshEntry(container, category, value, value2);
+        container.y = offsetY;
+        offsetY += container.height + CategoryListCtrl.CATEGORY_SPACING;
+        container.visible = true;
+        listItem.height = NavigatorUtil.getLowestPoint(listItem) > 0 ? NavigatorUtil.getLowestPoint(listItem) + 5 : 0;
       }
     }
     if (this._scrollV != null) {
@@ -46,22 +46,22 @@ var CategoryListCtrl = class CategoryListCtrl {
       this._scrollV.visible = true;
     }
   }
-  refreshEntry(e, flatCategory, r, a) {
-    e.findChildByName("category_name_txt").caption = flatCategory.visibleName;
-    e.findChildByName("arrow_right_icon").visible = true;
+  refreshEntry(entry, flatCategory, userCount, maxUserCount) {
+    entry.findChildByName("category_name_txt").caption = flatCategory.visibleName;
+    entry.findChildByName("arrow_right_icon").visible = true;
     this._userCountRenderer.refreshUserCount(
-      a,
-      e.findChildByName("enter_category_button"),
-      r,
+      maxUserCount,
+      entry.findChildByName("enter_category_button"),
+      userCount,
       "${navigator.usercounttooltip.users}",
       297,
       35,
     );
   }
-  createEntry(e) {
+  createEntry(index) {
     let xmlWindow = this._navigator?.getXmlWindow("grs_category_selector");
     if (xmlWindow == null) throw new Error("Failed to build category selector");
-    this.setProcedureAndId(xmlWindow, e, "enter_category_button", this.onSelectCategory);
+    this.setProcedureAndId(xmlWindow, index, "enter_category_button", this.onSelectCategory);
     this._navigator?.refreshButton(xmlWindow, "navi_room_icon", true, null, 0);
     return xmlWindow;
   }
@@ -73,20 +73,20 @@ var CategoryListCtrl = class CategoryListCtrl {
   get content() {
     return this._content;
   }
-  onSelectCategory = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK && this._navigator != null) {
-      let r = this._navigator.data.allCategories[t.id];
-      this._navigator.mainViewCtrl?.startSearch(Tabs.TAB_ROOMS, Tabs.SEARCHTYPE_POPULAR_ROOMS, `${r.nodeId}`);
+  onSelectCategory = __name((event, window) => {
+    if (event.type === WindowMouseEvent.CLICK && this._navigator != null) {
+      let category = this._navigator.data.allCategories[window.id];
+      this._navigator.mainViewCtrl?.startSearch(Tabs.TAB_ROOMS, Tabs.SEARCHTYPE_POPULAR_ROOMS, `${category.nodeId}`);
     }
   }, "onSelectCategory");
-  getCategoryContainer(e, t) {
-    return e.getChildByID(t);
+  getCategoryContainer(list, index) {
+    return list.getChildByID(index);
   }
-  setProcedureAndId(e, t, r, callback) {
-    let childByName = e.findChildByName(r);
+  setProcedureAndId(window, id, childName, callback) {
+    let childByName = window.findChildByName(childName);
     if (childByName != null) {
       childByName.procedure = callback;
-      childByName.id = t;
+      childByName.id = id;
     }
   }
 };

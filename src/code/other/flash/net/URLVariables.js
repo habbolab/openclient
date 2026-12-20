@@ -4,12 +4,12 @@ var URLVariables = class {
   }
   toString() {
     let urlSearchParams = new URLSearchParams();
-    for (let [t, r] of Object.entries(this))
-      if (!(typeof r == "function" || r == null)) {
-        if (typeof r == "object") {
-          urlSearchParams.set(t, JSON.stringify(r));
+    for (let [key, value] of Object.entries(this))
+      if (!(typeof value == "function" || value == null)) {
+        if (typeof value == "object") {
+          urlSearchParams.set(key, JSON.stringify(value));
         } else {
-          urlSearchParams.set(t, String(r));
+          urlSearchParams.set(key, String(value));
         }
       }
     return urlSearchParams.toString();

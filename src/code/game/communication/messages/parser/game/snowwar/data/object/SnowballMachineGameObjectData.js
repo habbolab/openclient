@@ -3,8 +3,8 @@ var SnowballMachineGameObjectData = class SnowballMachineGameObjectData extends 
     __name(this, "SnowballMachineGameObjectData");
   }
   static NUMBER_OF_VARIABLES = 8;
-  constructor(e, t) {
-    super(e, t);
+  constructor(objectType, objectId) {
+    super(objectType, objectId);
   }
   parse(wrapper) {
     this.parseVariables(wrapper, SnowballMachineGameObjectData.NUMBER_OF_VARIABLES);

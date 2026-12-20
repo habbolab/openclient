@@ -108,25 +108,25 @@ var Tabs = class Tabs {
   get tabs() {
     return this._tabs;
   }
-  setSelectedTab(e) {
-    let tab = this.getTab(e);
+  setSelectedTab(tabId) {
+    let tab = this.getTab(tabId);
     if (tab != null) {
       this.clearSelected();
       tab.selected = true;
     }
   }
   getSelected() {
-    for (let e of this._tabs) if (e.selected) return e;
+    for (let tab of this._tabs) if (tab.selected) return tab;
     return null;
   }
-  getTab(e) {
-    for (let t of this._tabs) if (t.id === e) return t;
+  getTab(tabId) {
+    for (let tab of this._tabs) if (tab.id === tabId) return tab;
     return null;
   }
   clearSelected() {
-    for (let e of this._tabs) e.selected = false;
+    for (let tab of this._tabs) tab.selected = false;
   }
-  static tabIdFromName(e, t) {
-    return Tabs.TAB_NAMES[e] ?? t;
+  static tabIdFromName(name, defaultTabId) {
+    return Tabs.TAB_NAMES[name] ?? defaultTabId;
   }
 };

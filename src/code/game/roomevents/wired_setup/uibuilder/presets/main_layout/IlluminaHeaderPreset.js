@@ -4,21 +4,39 @@ var IlluminaHeaderPreset = class extends HeaderPreset {
   }
   _name1Preset;
   _name2Preset;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, presetWiredStyle) {
+    super(roomEvents, presetManager, presetWiredStyle);
   }
-  setupPreset(e, t, r, a, s, o, d, c = null) {
-    super.setupPreset(e, t, r, a, s, o, d, c);
+  setupPreset(
+    name,
+    t,
+    buttonMode,
+    onApplySnapshot,
+    onViewInMenu,
+    onViewLogs,
+    onOpenApiDocs,
+    sourceTypeSelectorParam = null,
+  ) {
+    super.setupPreset(
+      name,
+      t,
+      buttonMode,
+      onApplySnapshot,
+      onViewInMenu,
+      onViewLogs,
+      onOpenApiDocs,
+      sourceTypeSelectorParam,
+    );
   }
-  createTopHeaderElement_(e, t) {
-    let nameParts = this.getNameParts(e);
-    let a = new TextParam(TextParam.MODE_MULTILINE, true);
-    a.fontSize = 11;
-    this._name1Preset = this._presetManager.createText(nameParts[0], a);
-    a = new TextParam(TextParam.MODE_MULTILINE, true);
-    a.fontSize = this._presetWiredStyle.headerNameFontSize;
-    a.textColor = 4802889;
-    this._name2Preset = this._presetManager.createText(nameParts[1], a);
+  createTopHeaderElement_(name, t) {
+    let nameParts = this.getNameParts(name);
+    let textParam = new TextParam(TextParam.MODE_MULTILINE, true);
+    textParam.fontSize = 11;
+    this._name1Preset = this._presetManager.createText(nameParts[0], textParam);
+    textParam = new TextParam(TextParam.MODE_MULTILINE, true);
+    textParam.fontSize = this._presetWiredStyle.headerNameFontSize;
+    textParam.textColor = 4802889;
+    this._name2Preset = this._presetManager.createText(nameParts[1], textParam);
     let simpleListView = this._presetManager.createSimpleListView(true, [
       this._presetManager.createSpacing(true, 3),
       this._name1Preset,
@@ -28,15 +46,15 @@ var IlluminaHeaderPreset = class extends HeaderPreset {
     simpleListView.window.x = 3;
     return simpleListView;
   }
-  getNameParts(e) {
-    let t = e.split(":", 2);
-    for (; t.length < 2;) t.push("");
-    for (; t[1].indexOf(" ") === 0;) t[1] = t[1].substring(1);
-    t[0] = t[0].toUpperCase();
-    return t;
+  getNameParts(name) {
+    let nameParts = name.split(":", 2);
+    for (; nameParts.length < 2;) nameParts.push("");
+    for (; nameParts[1].indexOf(" ") === 0;) nameParts[1] = nameParts[1].substring(1);
+    nameParts[0] = nameParts[0].toUpperCase();
+    return nameParts;
   }
-  updateName(e) {
-    let nameParts = this.getNameParts(e);
+  updateName(name) {
+    let nameParts = this.getNameParts(name);
     this._name1Preset.text = nameParts[0];
     this._name2Preset.text = nameParts[1];
     this.resizeToWidth(this._width);

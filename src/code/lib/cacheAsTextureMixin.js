@@ -7,12 +7,12 @@ var initCacheAsTextureMixin = __esm(() => {
     get isCachedAsTexture() {
       return !!this.renderGroup?.isCachedAsTexture;
     },
-    cacheAsTexture(i) {
-      if (typeof i == "boolean" && i === false) {
+    cacheAsTexture(options) {
+      if (typeof options == "boolean" && options === false) {
         this.disableRenderGroup();
       } else {
         this.enableRenderGroup();
-        this.renderGroup.enableCacheAsTexture(i === true ? {} : i);
+        this.renderGroup.enableCacheAsTexture(options === true ? {} : options);
       }
     },
     updateCacheTexture() {
@@ -21,9 +21,9 @@ var initCacheAsTextureMixin = __esm(() => {
     get cacheAsBitmap() {
       return this.isCachedAsTexture;
     },
-    set cacheAsBitmap(i) {
+    set cacheAsBitmap(value) {
       deprecation("v8.6.0", "cacheAsBitmap is deprecated, use cacheAsTexture instead.");
-      this.cacheAsTexture(i);
+      this.cacheAsTexture(value);
     },
   };
 });

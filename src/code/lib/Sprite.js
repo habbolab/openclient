@@ -11,12 +11,12 @@ var initSprite = __esm(() => {
     static {
       __name(this, "Sprite");
     }
-    constructor(e = Texture.EMPTY) {
-      if (e instanceof Texture) {
-        e = { texture: e };
+    constructor(options = Texture.EMPTY) {
+      if (options instanceof Texture) {
+        options = { texture: options };
       }
-      let { texture: t = Texture.EMPTY, anchor: r, roundPixels: a, width: s, height: o, ...d } = e;
-      super({ label: "Sprite", ...d });
+      let { texture: texture = Texture.EMPTY, anchor, roundPixels, width, height, ...containerOptions } = options;
+      super({ label: "Sprite", ...containerOptions });
       this.renderPipeId = "sprite";
       this.batched = true;
       this._visualBounds = { minX: 0, maxX: 1, minY: 0, maxY: 0 };
@@ -25,25 +25,25 @@ var initSprite = __esm(() => {
           this.onViewUpdate();
         }, "_onUpdate"),
       });
-      if (r) {
-        this.anchor = r;
+      if (anchor) {
+        this.anchor = anchor;
       } else {
-        if (t.defaultAnchor) {
-          this.anchor = t.defaultAnchor;
+        if (texture.defaultAnchor) {
+          this.anchor = texture.defaultAnchor;
         }
       }
-      this.texture = t;
+      this.texture = texture;
       this.allowChildren = false;
-      this.roundPixels = a ?? false;
-      if (s !== void 0) {
-        this.width = s;
+      this.roundPixels = roundPixels ?? false;
+      if (width !== void 0) {
+        this.width = width;
       }
-      if (o !== void 0) {
-        this.height = o;
+      if (height !== void 0) {
+        this.height = height;
       }
     }
-    static from(e, t = false) {
-      return e instanceof Texture ? new Sprite(e) : new Sprite(Texture.from(e, t));
+    static from(source, skipCache = false) {
+      return source instanceof Texture ? new Sprite(source) : new Sprite(Texture.from(source, skipCache));
     }
     set texture(texture) {
       if (!texture) {
@@ -88,11 +88,11 @@ var initSprite = __esm(() => {
       bounds.minY = -anchor._y * orig2;
       bounds.maxY = bounds.minY + orig2;
     }
-    destroy(e = false) {
-      super.destroy(e);
-      if (typeof e == "boolean" ? e : e?.texture) {
-        let r = typeof e == "boolean" ? e : e?.textureSource;
-        this._texture.destroy(r);
+    destroy(options = false) {
+      super.destroy(options);
+      if (typeof options == "boolean" ? options : options?.texture) {
+        let destroyTextureSource = typeof options == "boolean" ? options : options?.textureSource;
+        this._texture.destroy(destroyTextureSource);
       }
       this._texture = null;
       this._visualBounds = null;
@@ -102,11 +102,11 @@ var initSprite = __esm(() => {
     get anchor() {
       return this._anchor;
     }
-    set anchor(e) {
-      if (typeof e == "number") {
-        this._anchor.set(e);
+    set anchor(anchor) {
+      if (typeof anchor == "number") {
+        this._anchor.set(anchor);
       } else {
-        this._anchor.copyFrom(e);
+        this._anchor.copyFrom(anchor);
       }
     }
     get width() {
@@ -123,26 +123,26 @@ var initSprite = __esm(() => {
       this._setHeight(height, this._texture.orig.height);
       this._height = height;
     }
-    getSize(e) {
-      if (!e) {
-        e = {};
+    getSize(out) {
+      if (!out) {
+        out = {};
       }
-      e.width = Math.abs(this.scale.x) * this._texture.orig.width;
-      e.height = Math.abs(this.scale.y) * this._texture.orig.height;
-      return e;
+      out.width = Math.abs(this.scale.x) * this._texture.orig.width;
+      out.height = Math.abs(this.scale.y) * this._texture.orig.height;
+      return out;
     }
-    setSize(e, t) {
-      if (typeof e == "object") {
-        t = e.height ?? e.width;
-        e = e.width;
+    setSize(value, height) {
+      if (typeof value == "object") {
+        height = value.height ?? value.width;
+        value = value.width;
       } else {
-        t ?? (t = e);
+        height ?? (height = value);
       }
-      if (e !== void 0) {
-        this._setWidth(e, this._texture.orig.width);
+      if (value !== void 0) {
+        this._setWidth(value, this._texture.orig.width);
       }
-      if (t !== void 0) {
-        this._setHeight(t, this._texture.orig.height);
+      if (height !== void 0) {
+        this._setHeight(height, this._texture.orig.height);
       }
     }
   };

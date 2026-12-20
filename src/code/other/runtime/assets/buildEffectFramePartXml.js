@@ -1,35 +1,35 @@
-function buildEffectFramePartXml(i, e, t) {
-  let r = joinXmlAttributes([
-    ["id", e.id],
-    ["frame", e.frame],
-    ["base", e.base],
-    ["action", e.action],
-    ["dx", e.dx],
-    ["dy", e.dy],
-    ["dz", e.dz],
-    ["dd", e.dd],
+function buildEffectFramePartXml(tagName, part, indent) {
+  let attributes = joinXmlAttributes([
+    ["id", part.id],
+    ["frame", part.frame],
+    ["base", part.base],
+    ["action", part.action],
+    ["dx", part.dx],
+    ["dy", part.dy],
+    ["dz", part.dz],
+    ["dd", part.dd],
   ]);
-  let a = (e.items ?? [])
+  let itemLines = (part.items ?? [])
     .map((s) => {
       let o = joinXmlAttributes([
         ["id", s.id],
         ["base", s.base],
       ]);
-      return o !== "" ? `${t}   <item ${o} />` : "";
+      return o !== "" ? `${indent}   <item ${o} />` : "";
     })
     .filter((s) => s !== "");
-  return a.length === 0
-    ? r !== ""
-      ? `${t}<${i} ${r} />`
-      : `${t}<${i} />`
-    : r !== ""
-      ? `${t}<${i} ${r}>
-${a.join(`
+  return itemLines.length === 0
+    ? attributes !== ""
+      ? `${indent}<${tagName} ${attributes} />`
+      : `${indent}<${tagName} />`
+    : attributes !== ""
+      ? `${indent}<${tagName} ${attributes}>
+${itemLines.join(`
 `)}
-${t}</${i}>`
-      : `${t}<${i}>
-${a.join(`
+${indent}</${tagName}>`
+      : `${indent}<${tagName}>
+${itemLines.join(`
 `)}
-${t}</${i}>`;
+${indent}</${tagName}>`;
 }
 __name(buildEffectFramePartXml, "buildEffectFramePartXml");

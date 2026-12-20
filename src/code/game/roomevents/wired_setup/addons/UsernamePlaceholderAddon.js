@@ -16,13 +16,13 @@ var UsernamePlaceholderAddon = class extends DefaultAddonType {
     wiredUIBuilder.addElements(this._placeholderNameSection, this._placeholderTypeSection);
   }
   onEditStart(triggerable) {
-    let t = triggerable.stringParam.split("	");
+    let parts = triggerable.stringParam.split("	");
     let boolean = triggerable.getBoolean(0);
-    let a = t[0] ?? "";
-    let s = t.length > 1 ? t[1] : "";
-    this._placeholderNameSection.placeholderName = a;
+    let placeholderName = parts[0] ?? "";
+    let delimiter = parts.length > 1 ? parts[1] : "";
+    this._placeholderNameSection.placeholderName = placeholderName;
     this._placeholderTypeSection.isShowMultiple = boolean;
-    this._placeholderTypeSection.delimiter = s;
+    this._placeholderTypeSection.delimiter = delimiter;
   }
   readIntParamsFromForm() {
     return [this._placeholderTypeSection.isShowMultiple ? 1 : 0];

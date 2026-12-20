@@ -1,6 +1,6 @@
 var LibraryLoaderEvent = class LibraryLoaderEvent extends FlashEvent {
-  constructor(t, status, bytesTotal, bytesLoaded, elapsedTime) {
-    super(t, false, false);
+  constructor(type, status, bytesTotal, bytesLoaded, elapsedTime) {
+    super(type, false, false);
     this.status = status;
     this.bytesTotal = bytesTotal;
     this.bytesLoaded = bytesLoaded;

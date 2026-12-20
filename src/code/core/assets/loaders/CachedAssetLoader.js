@@ -7,13 +7,13 @@ var CachedAssetLoader = class extends EventDispatcherWrapper {
   _mimeType;
   _bytes;
   _id;
-  constructor(url, mimeType, content, a = null, s = -1) {
+  constructor(url, mimeType, content, bytes = null, id = -1) {
     super();
     this._url = url;
     this._mimeType = mimeType;
     this._content = content;
-    this._id = s;
-    this._bytes = a ?? this.buildBytes(content);
+    this._id = id;
+    this._bytes = bytes ?? this.buildBytes(content);
     if (this._bytes != null) {
       this._bytes.position = 0;
     }
@@ -59,13 +59,13 @@ var CachedAssetLoader = class extends EventDispatcherWrapper {
       super.dispose();
     }
   }
-  buildBytes(e) {
-    return e instanceof ByteArray
-      ? e
-      : typeof e == "string"
-        ? ByteArray.fromUTF8String(e)
-        : e instanceof xmlFactory
-          ? ByteArray.fromUTF8String(e.toXMLString())
-          : ByteArray.fromUTF8String(String(e ?? ""));
+  buildBytes(content) {
+    return content instanceof ByteArray
+      ? content
+      : typeof content == "string"
+        ? ByteArray.fromUTF8String(content)
+        : content instanceof xmlFactory
+          ? ByteArray.fromUTF8String(content.toXMLString())
+          : ByteArray.fromUTF8String(String(content ?? ""));
   }
 };

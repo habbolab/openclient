@@ -1,6 +1,6 @@
 var CatalogWidgetColourIndexEvent = class extends CatalogWidgetEvent {
-  constructor(index, r = false, a = false) {
-    super(CatalogWidgetEventEnum.COLOUR_INDEX, r, a);
+  constructor(index, bubbles = false, cancelable = false) {
+    super(CatalogWidgetEventEnum.COLOUR_INDEX, bubbles, cancelable);
     this._index = index;
   }
   static {

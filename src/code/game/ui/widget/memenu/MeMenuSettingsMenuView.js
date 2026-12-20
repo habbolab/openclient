@@ -4,9 +4,9 @@ var MeMenuSettingsMenuView = class {
   }
   _widget = null;
   _window = null;
-  init(widget, t) {
+  init(widget, windowName) {
     this._widget = widget;
-    this.createWindow(t);
+    this.createWindow(windowName);
   }
   dispose() {
     this._widget = null;
@@ -17,13 +17,13 @@ var MeMenuSettingsMenuView = class {
     return this._window;
   }
   updateUnseenItemCount(e, t) {}
-  createWindow(e) {
+  createWindow(windowName) {
     let assetByName = this._widget?.assets?.getAssetByName("memenu_settings_menu");
     if (assetByName != null) {
       this._window = this._widget?.windowManager?.buildFromXML(assetByName.content);
     }
     if (this._window == null) throw new Error("Failed to construct settings window from XML!");
-    this._window.name = e;
+    this._window.name = windowName;
     this._window.procedure = this.eventHandler;
     if (!ExternalInterface.available || this._widget?.config?.getProperty("has.identity") !== "1")
       this._window.findChildByName("character_settings")?.disable();
@@ -34,9 +34,9 @@ var MeMenuSettingsMenuView = class {
       }
     }
   }
-  eventHandler = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK)
-      switch (t.name) {
+  eventHandler = __name((event, target) => {
+    if (event.type === WindowMouseEvent.CLICK)
+      switch (target.name) {
         case "character_settings":
           HabboWebTools.openAvatars();
           this._widget?.hide();

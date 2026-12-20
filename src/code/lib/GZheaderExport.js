@@ -10,8 +10,8 @@ var {
   Z_DATA_ERROR: oft,
   Z_MEM_ERROR: nvt,
 } = pakoZlibConstants;
-function PakoInflateStream(i) {
-  this.options = pakoCommon.assign({ chunkSize: 1024 * 64, windowBits: 15, to: "" }, i || {});
+function PakoInflateStream(userOptions) {
+  this.options = pakoCommon.assign({ chunkSize: 1024 * 64, windowBits: 15, to: "" }, userOptions || {});
   let options = this.options;
   if (options.raw && options.windowBits >= 0 && options.windowBits < 16) {
     options.windowBits = -options.windowBits;
@@ -19,7 +19,7 @@ function PakoInflateStream(i) {
       options.windowBits = -15;
     }
   }
-  if (options.windowBits >= 0 && options.windowBits < 16 && !(i && i.windowBits)) {
+  if (options.windowBits >= 0 && options.windowBits < 16 && !(userOptions && userOptions.windowBits)) {
     options.windowBits += 32;
   }
   if (options.windowBits > 15 && options.windowBits < 48 && (options.windowBits & 15) === 0) {
@@ -31,8 +31,8 @@ function PakoInflateStream(i) {
   this.chunks = [];
   this.strm = new zstream();
   this.strm.avail_out = 0;
-  let t = inflate_1.inflateInit2(this.strm, options.windowBits);
-  if (t !== hre) throw new Error(messages[t]);
+  let status = inflate_1.inflateInit2(this.strm, options.windowBits);
+  if (status !== hre) throw new Error(messages[status]);
   this.header = new GZheaderExport();
   inflate_1.inflateGetHeader(this.strm, this.header);
   if (
@@ -41,22 +41,24 @@ function PakoInflateStream(i) {
       ? (options.dictionary = pakoStrings.string2buf(options.dictionary))
       : inflateObjectToString.call(options.dictionary) === "[object ArrayBuffer]" &&
         (options.dictionary = new Uint8Array(options.dictionary)),
-    options.raw && ((t = inflate_1.inflateSetDictionary(this.strm, options.dictionary)), t !== hre))
+    options.raw && ((status = inflate_1.inflateSetDictionary(this.strm, options.dictionary)), status !== hre))
   )
-    throw new Error(messages[t]);
+    throw new Error(messages[status]);
 }
 __name(PakoInflateStream, "Inflate$1");
-PakoInflateStream.prototype.push = function (i, e) {
+PakoInflateStream.prototype.push = function (data, mode) {
   let strm = this.strm;
   let chunkSize = this.options.chunkSize;
   let dictionary = this.options.dictionary;
-  let s;
-  let o;
-  let d;
+  let status;
+  let flushMode;
+  let availOut;
   if (this.ended) return false;
   for (
-    e === ~~e ? (o = e) : (o = e === true ? ivt : rvt),
-      inflateObjectToString.call(i) === "[object ArrayBuffer]" ? (strm.input = new Uint8Array(i)) : (strm.input = i),
+    mode === ~~mode ? (flushMode = mode) : (flushMode = mode === true ? ivt : rvt),
+      inflateObjectToString.call(data) === "[object ArrayBuffer]"
+        ? (strm.input = new Uint8Array(data))
+        : (strm.input = data),
       strm.next_in = 0,
       strm.avail_in = strm.input.length;
     ;
@@ -64,42 +66,42 @@ PakoInflateStream.prototype.push = function (i, e) {
     for (
       strm.avail_out === 0 &&
         ((strm.output = new Uint8Array(chunkSize)), (strm.next_out = 0), (strm.avail_out = chunkSize)),
-        s = inflate_1.inflate(strm, o),
-        s === xYe &&
+        status = inflate_1.inflate(strm, flushMode),
+        status === xYe &&
           dictionary &&
-          ((s = inflate_1.inflateSetDictionary(strm, dictionary)),
-          s === hre ? (s = inflate_1.inflate(strm, o)) : s === oft && (s = xYe));
-      strm.avail_in > 0 && s === IYe && strm.state.wrap > 0 && i[strm.next_in] !== 0;
+          ((status = inflate_1.inflateSetDictionary(strm, dictionary)),
+          status === hre ? (status = inflate_1.inflate(strm, flushMode)) : status === oft && (status = xYe));
+      strm.avail_in > 0 && status === IYe && strm.state.wrap > 0 && data[strm.next_in] !== 0;
     ) {
       inflate_1.inflateReset(strm);
-      s = inflate_1.inflate(strm, o);
+      status = inflate_1.inflate(strm, flushMode);
     }
-    switch (s) {
+    switch (status) {
       case avt:
       case oft:
       case xYe:
       case nvt:
-        this.onEnd(s);
+        this.onEnd(status);
         this.ended = true;
         return false;
     }
-    d = strm.avail_out;
-    if (strm.next_out && (strm.avail_out === 0 || s === IYe))
+    availOut = strm.avail_out;
+    if (strm.next_out && (strm.avail_out === 0 || status === IYe))
       if (this.options.to === "string") {
-        let c = pakoStrings.utf8border(strm.output, strm.next_out);
-        let f = strm.next_out - c;
-        let l = pakoStrings.buf2string(strm.output, c);
-        strm.next_out = f;
-        strm.avail_out = chunkSize - f;
-        if (f) {
-          strm.output.set(strm.output.subarray(c, c + f), 0);
+        let utf8Border = pakoStrings.utf8border(strm.output, strm.next_out);
+        let tailLength = strm.next_out - utf8Border;
+        let text = pakoStrings.buf2string(strm.output, utf8Border);
+        strm.next_out = tailLength;
+        strm.avail_out = chunkSize - tailLength;
+        if (tailLength) {
+          strm.output.set(strm.output.subarray(utf8Border, utf8Border + tailLength), 0);
         }
-        this.onData(l);
+        this.onData(text);
       } else this.onData(strm.output.length === strm.next_out ? strm.output : strm.output.subarray(0, strm.next_out));
-    if (!(s === hre && d === 0)) {
-      if (s === IYe) {
-        s = inflate_1.inflateEnd(this.strm);
-        this.onEnd(s);
+    if (!(status === hre && availOut === 0)) {
+      if (status === IYe) {
+        status = inflate_1.inflateEnd(this.strm);
+        this.onEnd(status);
         this.ended = true;
         return true;
       }
@@ -123,16 +125,16 @@ PakoInflateStream.prototype.onEnd = function (err) {
   this.err = err;
   this.msg = this.strm.msg;
 };
-function pakoInflateBuffer(i, e) {
-  let pakoInflateStream = new PakoInflateStream(e);
-  pakoInflateStream.push(i);
+function pakoInflateBuffer(input, options) {
+  let pakoInflateStream = new PakoInflateStream(options);
+  pakoInflateStream.push(input);
   if (pakoInflateStream.err) throw pakoInflateStream.msg || messages[pakoInflateStream.err];
   return pakoInflateStream.result;
 }
 __name(pakoInflateBuffer, "inflate$1");
-function pakoInflateRaw(i, e) {
-  e = e || {};
-  e.raw = true;
-  return pakoInflateBuffer(i, e);
+function pakoInflateRaw(input, options) {
+  options = options || {};
+  options.raw = true;
+  return pakoInflateBuffer(input, options);
 }
 __name(pakoInflateRaw, "inflateRaw$1");

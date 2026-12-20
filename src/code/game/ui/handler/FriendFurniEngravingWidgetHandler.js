@@ -32,8 +32,12 @@ var FriendFurniEngravingWidgetHandler = class {
     if (!(this.disposed || event == null))
       switch (event.type) {
         case RoomEngineToWidgetEvent.REQUEST_FRIEND_FURNITURE_ENGRAVING: {
-          let t = event;
-          let roomObject = this._container?.roomEngine?.getRoomObject(t.roomId, t.objectId, t.category);
+          let roomEngineEvent = event;
+          let roomObject = this._container?.roomEngine?.getRoomObject(
+            roomEngineEvent.roomId,
+            roomEngineEvent.objectId,
+            roomEngineEvent.category,
+          );
           if (roomObject != null) {
             let model = roomObject.getModel();
             if (model != null) {

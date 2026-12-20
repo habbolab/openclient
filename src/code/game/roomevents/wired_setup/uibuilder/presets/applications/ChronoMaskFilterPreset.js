@@ -3,23 +3,23 @@ var ChronoMaskFilterPreset = class extends WiredUIPreset {
     __name(this, "ChronoMaskFilterPreset");
   }
   _checkboxGroup;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, presetWiredStyle) {
+    super(roomEvents, presetManager, presetWiredStyle);
   }
-  setupPreset(e, t = 1) {
-    let r = [];
-    for (let i = 0; i < e.length; i += 1) r.push(new CheckboxOptionParam(e[i], i));
-    this._checkboxGroup = this._presetManager.createCheckboxGroup(r, null, t);
+  setupPreset(labels, t = 1) {
+    let options = [];
+    for (let i = 0; i < labels.length; i += 1) options.push(new CheckboxOptionParam(labels[i], i));
+    this._checkboxGroup = this._presetManager.createCheckboxGroup(options, null, t);
   }
   get mask() {
     return this._checkboxGroup.mask;
   }
-  set mask(e) {
-    this._checkboxGroup.mask = e;
+  set mask(mask) {
+    this._checkboxGroup.mask = mask;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._checkboxGroup.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._checkboxGroup.resizeToWidth(width);
   }
   get window() {
     return this._checkboxGroup.window;

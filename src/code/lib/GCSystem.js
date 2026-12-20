@@ -17,19 +17,19 @@ var initGCSystem = __esm(() => {
       this._running = false;
       this._renderer = renderer;
     }
-    init(e) {
-      e = { ...GCSystem.defaultOptions, ...e };
-      this.maxUnusedTime = e.gcMaxUnusedTime;
-      this._frequency = e.gcFrequency;
-      this.enabled = e.gcActive;
+    init(options) {
+      options = { ...GCSystem.defaultOptions, ...options };
+      this.maxUnusedTime = options.gcMaxUnusedTime;
+      this._frequency = options.gcFrequency;
+      this.enabled = options.gcActive;
       this.now = performance.now();
     }
     get enabled() {
       return !!this._handler;
     }
-    set enabled(e) {
-      if (this.enabled !== e) {
-        if (e) {
+    set enabled(value) {
+      if (this.enabled !== value) {
+        if (value) {
           this._handler = this._renderer.scheduler.repeat(
             () => {
               this._ready = true;
@@ -38,12 +38,12 @@ var initGCSystem = __esm(() => {
             false,
           );
           this._collectionsHandler = this._renderer.scheduler.repeat(() => {
-            for (let t of this._managedCollections) {
-              let { context: r, collection: a, type: s } = t;
-              if (s === "hash") {
-                r[a] = cleanHash(r[a]);
+            for (let managedCollection of this._managedCollections) {
+              let { context, collection, type } = managedCollection;
+              if (type === "hash") {
+                context[collection] = cleanHash(context[collection]);
               } else {
-                r[a] = cleanArray(r[a]);
+                context[collection] = cleanArray(context[collection]);
               }
             }
           }, this._frequency);
@@ -55,10 +55,10 @@ var initGCSystem = __esm(() => {
         }
       }
     }
-    prerender({ container: e }) {
+    prerender({ container }) {
       this.now = performance.now();
-      e.renderGroup.gcTick = this._renderer.tick++;
-      this._updateInstructionGCTick(e.renderGroup, e.renderGroup.gcTick);
+      container.renderGroup.gcTick = this._renderer.tick++;
+      this._updateInstructionGCTick(container.renderGroup, container.renderGroup.gcTick);
     }
     postrender() {
       if (!(!this._ready || !this.enabled)) {
@@ -66,43 +66,43 @@ var initGCSystem = __esm(() => {
         this._ready = false;
       }
     }
-    _updateInstructionGCTick(e, t) {
-      e.instructionSet.gcTick = t;
-      e.gcTick = t;
-      for (let r of e.renderGroupChildren) this._updateInstructionGCTick(r, t);
+    _updateInstructionGCTick(renderGroup, gcTick) {
+      renderGroup.instructionSet.gcTick = gcTick;
+      renderGroup.gcTick = gcTick;
+      for (let childGroup of renderGroup.renderGroupChildren) this._updateInstructionGCTick(childGroup, gcTick);
     }
     addCollection(context, collection, type) {
       this._managedCollections.push({ context, collection, type });
     }
-    addResource(e, type) {
-      if (e._gcLastUsed !== -1) {
-        e._gcLastUsed = this.now;
-        e._onTouch?.(this.now);
+    addResource(resource, type) {
+      if (resource._gcLastUsed !== -1) {
+        resource._gcLastUsed = this.now;
+        resource._onTouch?.(this.now);
         return;
       }
       let length = this._managedResources.length;
-      e._gcData = { index: length, type };
-      e._gcLastUsed = this.now;
-      e._onTouch?.(this.now);
-      e.once("unload", this.removeResource, this);
-      this._managedResources.push(e);
+      resource._gcData = { index: length, type };
+      resource._gcLastUsed = this.now;
+      resource._onTouch?.(this.now);
+      resource.once("unload", this.removeResource, this);
+      this._managedResources.push(resource);
     }
-    removeResource(e) {
-      let gcData = e._gcData;
+    removeResource(resource) {
+      let gcData = resource._gcData;
       if (!gcData) return;
       let index = gcData.index;
-      let a = this._managedResources.length - 1;
+      let lastIndex = this._managedResources.length - 1;
       if (this._running) this._managedResources[index] = null;
       else {
-        if (index !== a) {
-          let s = this._managedResources[a];
-          this._managedResources[index] = s;
-          s._gcData.index = index;
+        if (index !== lastIndex) {
+          let lastResource = this._managedResources[lastIndex];
+          this._managedResources[index] = lastResource;
+          lastResource._gcData.index = index;
         }
         this._managedResources.length--;
       }
-      e._gcData = null;
-      e._gcLastUsed = -1;
+      resource._gcData = null;
+      resource._gcLastUsed = -1;
     }
     addResourceHash(context, hash, type, priority = 0) {
       this._managedResourceHashes.push({ context, hash, type, priority });
@@ -110,116 +110,116 @@ var initGCSystem = __esm(() => {
     }
     run() {
       if (this._running) return;
-      let e = performance.now();
+      let now = performance.now();
       let managedResourceHashes = this._managedResourceHashes;
       let managedResources = this._managedResources;
       this._running = true;
       try {
-        for (let s of managedResourceHashes) this.runOnHash(s, e);
+        for (let s of managedResourceHashes) this.runOnHash(s, now);
         let length = managedResources.length;
         for (let i = 0; i < length; i++) {
           let o = managedResources[i];
           if (o) {
-            this.runOnResource(o, e);
+            this.runOnResource(o, now);
           }
         }
       } finally {
-        let a = 0;
+        let writeIndex = 0;
         for (let i = 0; i < managedResources.length; i++) {
           let o = managedResources[i];
           if (o) {
-            if (a !== i) {
-              managedResources[a] = o;
-              o._gcData.index = a;
+            if (writeIndex !== i) {
+              managedResources[writeIndex] = o;
+              o._gcData.index = writeIndex;
             }
-            a++;
+            writeIndex++;
           }
         }
-        managedResources.length = a;
+        managedResources.length = writeIndex;
         this._running = false;
       }
     }
-    updateRenderableGCTick(e, t) {
-      let renderGroup = e.renderGroup ?? e.parentRenderGroup;
+    updateRenderableGCTick(renderable, now) {
+      let renderGroup = renderable.renderGroup ?? renderable.parentRenderGroup;
       let gcTick = renderGroup?.instructionSet?.gcTick ?? -1;
       if ((renderGroup?.gcTick ?? 0) === gcTick) {
-        e._gcLastUsed = t;
-        e._onTouch?.(t);
+        renderable._gcLastUsed = now;
+        renderable._onTouch?.(now);
       }
     }
-    runOnResource(e, t) {
-      if (e._gcData.type === "renderable") {
-        this.updateRenderableGCTick(e, t);
+    runOnResource(resource, now) {
+      if (resource._gcData.type === "renderable") {
+        this.updateRenderableGCTick(resource, now);
       }
-      !(t - e._gcLastUsed < this.maxUnusedTime || !e.autoGarbageCollect) &&
-        (e.off("unload", this.removeResource, this), e.unload(), this.removeResource(e));
+      !(now - resource._gcLastUsed < this.maxUnusedTime || !resource.autoGarbageCollect) &&
+        (resource.off("unload", this.removeResource, this), resource.unload(), this.removeResource(resource));
     }
-    _createHashClone(e, t) {
-      let r = Object.create(null);
-      for (let a in e) {
-        if (a === t) break;
-        if (e[a] !== null) {
-          r[a] = e[a];
+    _createHashClone(hash, stopKey) {
+      let clone = Object.create(null);
+      for (let key in hash) {
+        if (key === stopKey) break;
+        if (hash[key] !== null) {
+          clone[key] = hash[key];
         }
       }
-      return r;
+      return clone;
     }
-    runOnHash(e, t) {
-      let { context: r, hash: a, type: s } = e;
-      let o = r[a];
-      let d = null;
-      let c = 0;
-      for (let f in o) {
-        let l = o[f];
-        if (l === null) {
-          c++;
-          if (c === 1e4 && !d) {
-            d = this._createHashClone(o, f);
+    runOnHash(entry, now) {
+      let { context, hash, type } = entry;
+      let items = context[hash];
+      let clone = null;
+      let nullCount = 0;
+      for (let key in items) {
+        let item = items[key];
+        if (item === null) {
+          nullCount++;
+          if (nullCount === 1e4 && !clone) {
+            clone = this._createHashClone(items, key);
           }
           continue;
         }
-        if (l._gcLastUsed === -1) {
-          l._gcLastUsed = t;
-          l._onTouch?.(t);
-          if (d) {
-            d[f] = l;
+        if (item._gcLastUsed === -1) {
+          item._gcLastUsed = now;
+          item._onTouch?.(now);
+          if (clone) {
+            clone[key] = item;
           }
           continue;
         }
-        if (s === "renderable") {
-          this.updateRenderableGCTick(l, t);
+        if (type === "renderable") {
+          this.updateRenderableGCTick(item, now);
         }
-        if (!(t - l._gcLastUsed < this.maxUnusedTime) && l.autoGarbageCollect) {
-          if (s === "renderable") {
-            let _ = l;
-            let renderGroup = _.renderGroup ?? _.parentRenderGroup;
+        if (!(now - item._gcLastUsed < this.maxUnusedTime) && item.autoGarbageCollect) {
+          if (type === "renderable") {
+            let renderable = item;
+            let renderGroup = renderable.renderGroup ?? renderable.parentRenderGroup;
             if (renderGroup) {
               renderGroup.structureDidChange = true;
             }
           }
-          l.unload();
-          l._gcData = null;
-          l._gcLastUsed = -1;
-          if (!d) {
-            if (c + 1 !== 1e4) {
-              o[f] = null;
-              c++;
+          item.unload();
+          item._gcData = null;
+          item._gcLastUsed = -1;
+          if (!clone) {
+            if (nullCount + 1 !== 1e4) {
+              items[key] = null;
+              nullCount++;
             } else {
-              d = this._createHashClone(o, f);
+              clone = this._createHashClone(items, key);
             }
           }
-        } else if (d) {
-          d[f] = l;
+        } else if (clone) {
+          clone[key] = item;
         }
       }
-      if (d) {
-        r[a] = d;
+      if (clone) {
+        context[hash] = clone;
       }
     }
     destroy() {
       this.enabled = false;
-      this._managedResources.forEach((e) => {
-        e?.off("unload", this.removeResource, this);
+      this._managedResources.forEach((resource) => {
+        resource?.off("unload", this.removeResource, this);
       });
       this._managedResources.length = 0;
       this._managedResourceHashes.length = 0;

@@ -26,13 +26,13 @@ var initBatchGeometry = __esm(() => {
         usage: BufferUsage.INDEX | BufferUsage.COPY_DST,
         shrinkToFit: false,
       });
-      let a = 24;
+      let stride = 24;
       super({
         attributes: {
-          aPosition: { buffer: pixiBuffer, format: "float32x2", stride: a, offset: 0 },
-          aUV: { buffer: pixiBuffer, format: "float32x2", stride: a, offset: 8 },
-          aColor: { buffer: pixiBuffer, format: "unorm8x4", stride: a, offset: 16 },
-          aTextureIdAndRound: { buffer: pixiBuffer, format: "uint16x2", stride: a, offset: 20 },
+          aPosition: { buffer: pixiBuffer, format: "float32x2", stride, offset: 0 },
+          aUV: { buffer: pixiBuffer, format: "float32x2", stride, offset: 8 },
+          aColor: { buffer: pixiBuffer, format: "unorm8x4", stride, offset: 16 },
+          aTextureIdAndRound: { buffer: pixiBuffer, format: "uint16x2", stride, offset: 20 },
         },
         indexBuffer: pixiBuffer2,
       });

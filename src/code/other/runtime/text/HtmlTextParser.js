@@ -5,180 +5,193 @@ var HtmlTextParser = class HtmlTextParser {
   static createEmptyRunState() {
     return { bold: null, italic: null, underline: null, color: null, href: null, cssClass: null, selectors: [] };
   }
-  static parseHtmlText(e, t = null) {
-    let r = [];
-    let a = [];
-    let s = [];
-    let o = "";
-    let d = [];
-    let c = { ...HtmlTextParser.createEmptyRunState() };
-    let f = false;
-    for (let l of e.match(/<[^>]+>|[^<]+/g) ?? []) {
-      if (l.startsWith("<")) {
-        let u = /^<\s*(\/)?\s*([a-z0-9]+)([^>]*)>$/i.exec(l);
-        if (u == null) continue;
-        let p = u[1] === "/";
-        let m = u[2].toLowerCase();
-        let style = t?.getStyle(m);
-        let w = u[3] ?? "";
-        let I = /\bclass\s*=\s*['"]([^'"]+)['"]/i.exec(w);
-        let C = [m];
-        let W = I?.[1] ?? null;
-        if (W != null) {
-          C.push(`.${W}`);
-          C.push(`${m}.${W}`);
+  static parseHtmlText(html, styleSheet = null) {
+    let openTags = [];
+    let linkRanges = [];
+    let images = [];
+    let text = "";
+    let runs = [];
+    let runState = { ...HtmlTextParser.createEmptyRunState() };
+    let hasFormatting = false;
+    for (let token of html.match(/<[^>]+>|[^<]+/g) ?? []) {
+      if (token.startsWith("<")) {
+        let tagMatch = /^<\s*(\/)?\s*([a-z0-9]+)([^>]*)>$/i.exec(token);
+        if (tagMatch == null) continue;
+        let isClosing = tagMatch[1] === "/";
+        let tagName = tagMatch[2].toLowerCase();
+        let style = styleSheet?.getStyle(tagName);
+        let attributes = tagMatch[3] ?? "";
+        let classMatch = /\bclass\s*=\s*['"]([^'"]+)['"]/i.exec(attributes);
+        let selectors = [tagName];
+        let cssClass = classMatch?.[1] ?? null;
+        if (cssClass != null) {
+          selectors.push(`.${cssClass}`);
+          selectors.push(`${tagName}.${cssClass}`);
         }
-        if (!p && m === "img") {
-          let k = __name((z) => {
-            let X = new RegExp(`\\b${z}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i").exec(w.replace(/\/\s*$/, ""));
-            return X == null ? null : HtmlTextParser.decodeHtmlEntities(X[1] ?? X[2] ?? X[3] ?? "");
+        if (!isClosing && tagName === "img") {
+          let k = __name((name) => {
+            let match = new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, "i").exec(
+              attributes.replace(/\/\s*$/, ""),
+            );
+            return match == null ? null : HtmlTextParser.decodeHtmlEntities(match[1] ?? match[2] ?? match[3] ?? "");
           }, "attribute");
-          let S = __name((z) => {
-            let X = k(z);
-            let Y = X == null || X.trim() === "" ? NaN : Number(X);
-            return Number.isFinite(Y) && Y >= 0 ? Y : null;
+          let readNumberAttribute = __name((name) => {
+            let rawValue = k(name);
+            let number = rawValue == null || rawValue.trim() === "" ? NaN : Number(rawValue);
+            return Number.isFinite(number) && number >= 0 ? number : null;
           }, "numberAttribute");
-          let V = k("src");
-          if (V) {
-            s.push({
-              start: o.length,
-              src: V,
-              width: S("width"),
-              height: S("height"),
+          let src = k("src");
+          if (src) {
+            images.push({
+              start: text.length,
+              src,
+              width: readNumberAttribute("width"),
+              height: readNumberAttribute("height"),
               align: k("align")?.toLowerCase() === "right" ? "right" : "left",
-              hspace: S("hspace") ?? 8,
-              vspace: S("vspace") ?? 8,
+              hspace: readNumberAttribute("hspace") ?? 8,
+              vspace: readNumberAttribute("vspace") ?? 8,
             });
-            f = true;
+            hasFormatting = true;
           }
           continue;
         }
-        if (!p && m === "br") {
-          f = true;
-          let length = o.length;
-          o += `
+        if (!isClosing && tagName === "br") {
+          hasFormatting = true;
+          let length = text.length;
+          text += `
 `;
-          d.push(HtmlTextParser.createLineBreakRun(c, length));
+          runs.push(HtmlTextParser.createLineBreakRun(runState, length));
           continue;
         }
-        if (!p && m === "p") {
-          f = true;
-          let k = { ...c, cssClass: W ?? c.cssClass, selectors: C };
-          r.push({ tag: m, state: { ...c }, breaksLineOnClose: true });
-          c = k;
+        if (!isClosing && tagName === "p") {
+          hasFormatting = true;
+          let k = { ...runState, cssClass: cssClass ?? runState.cssClass, selectors };
+          openTags.push({ tag: tagName, state: { ...runState }, breaksLineOnClose: true });
+          runState = k;
           continue;
         }
-        if (p) {
-          for (let i = r.length - 1; i >= 0; i--)
-            if (r[i].tag === m) {
-              if (r[i].breaksLineOnClose) {
-                let length = o.length;
-                o += `
+        if (isClosing) {
+          for (let i = openTags.length - 1; i >= 0; i--)
+            if (openTags[i].tag === tagName) {
+              if (openTags[i].breaksLineOnClose) {
+                let length = text.length;
+                text += `
 `;
-                d.push(HtmlTextParser.createLineBreakRun(c, length));
+                runs.push(HtmlTextParser.createLineBreakRun(runState, length));
               }
-              c = { ...r[i].state };
-              r.splice(i, 1);
+              runState = { ...openTags[i].state };
+              openTags.splice(i, 1);
               break;
             }
           continue;
         }
-        if (W != null || style != null || m === "span" || m === "h1" || m === "h2" || m === "h3") {
-          f = true;
+        if (
+          cssClass != null ||
+          style != null ||
+          tagName === "span" ||
+          tagName === "h1" ||
+          tagName === "h2" ||
+          tagName === "h3"
+        ) {
+          hasFormatting = true;
         }
-        let T =
+        let breaksLineOnClose =
           style != null &&
-          !["a", "b", "i", "u", "font", "span", "textformat"].includes(m) &&
+          !["a", "b", "i", "u", "font", "span", "textformat"].includes(tagName) &&
           style.display?.toLowerCase() !== "inline";
-        switch ((r.push({ tag: m, state: { ...c }, breaksLineOnClose: T }), m)) {
+        switch ((openTags.push({ tag: tagName, state: { ...runState }, breaksLineOnClose }), tagName)) {
           case "b":
           case "strong":
-            f = true;
-            c.bold = true;
+            hasFormatting = true;
+            runState.bold = true;
             break;
           case "i":
           case "em":
-            f = true;
-            c.italic = true;
+            hasFormatting = true;
+            runState.italic = true;
             break;
           case "u":
-            f = true;
-            c.underline = true;
+            hasFormatting = true;
+            runState.underline = true;
             break;
           case "font": {
-            let k = /\bcolor\s*=\s*['"]?([^'"\s>]+)['"]?/i.exec(w);
+            let k = /\bcolor\s*=\s*['"]?([^'"\s>]+)['"]?/i.exec(attributes);
             if (k != null) {
-              f = true;
-              c.color = HtmlTextParser.parseHexColor(k[1]);
+              hasFormatting = true;
+              runState.color = HtmlTextParser.parseHexColor(k[1]);
             }
             break;
           }
           case "a": {
-            let k = /\bhref\s*=\s*['"]([^'"]+)['"]/i.exec(w);
-            f = true;
-            c.href = k == null ? null : k[1].startsWith("event:") ? k[1].slice(6) : k[1];
+            let k = /\bhref\s*=\s*['"]([^'"]+)['"]/i.exec(attributes);
+            hasFormatting = true;
+            runState.href = k == null ? null : k[1].startsWith("event:") ? k[1].slice(6) : k[1];
             break;
           }
         }
-        if (W != null) {
-          c.cssClass = W;
+        if (cssClass != null) {
+          runState.cssClass = cssClass;
         }
-        c.selectors = C;
+        runState.selectors = selectors;
         continue;
       }
-      let b = HtmlTextParser.decodeHtmlEntities(l);
-      if (b.length === 0) continue;
-      let length = o.length;
-      o += b;
-      d.push({
-        text: b,
+      let decodedText = HtmlTextParser.decodeHtmlEntities(token);
+      if (decodedText.length === 0) continue;
+      let length = text.length;
+      text += decodedText;
+      runs.push({
+        text: decodedText,
         start: length,
-        end: length + b.length,
-        bold: c.bold,
-        italic: c.italic,
-        underline: c.underline,
-        color: c.color,
-        href: c.href,
-        cssClass: c.cssClass,
-        selectors: [...c.selectors],
+        end: length + decodedText.length,
+        bold: runState.bold,
+        italic: runState.italic,
+        underline: runState.underline,
+        color: runState.color,
+        href: runState.href,
+        cssClass: runState.cssClass,
+        selectors: [...runState.selectors],
       });
-      if (c.href != null) {
-        a.push({ start: length, end: length + b.length, href: c.href });
+      if (runState.href != null) {
+        linkRanges.push({ start: length, end: length + decodedText.length, href: runState.href });
       }
     }
-    return { text: o, linkRanges: a, runs: d, hasFormatting: f, images: s };
+    return { text, linkRanges, runs, hasFormatting, images };
   }
-  static resolveRunStyles(e, t, r, a) {
-    return e == null || e.length === 0
-      ? [{ text: t, start: 0, end: t.length, style: r }]
-      : e.map((s) => {
-          let o = HtmlTextParser.lookupStyleProperty(s, "color", a);
-          let d = HtmlTextParser.lookupStyleProperty(s, "textDecoration", a);
-          let c = HtmlTextParser.lookupStyleProperty(s, "fontWeight", a);
-          let f = HtmlTextParser.lookupStyleProperty(s, "fontStyle", a);
-          let l = HtmlTextParser.lookupStyleProperty(s, "fontSize", a);
-          let b = HtmlTextParser.lookupStyleProperty(s, "fontFamily", a);
-          let _ = HtmlTextParser.lookupStyleProperty(s, "leading", a);
+  static resolveRunStyles(runs, text, defaultStyle, styleSheet) {
+    return runs == null || runs.length === 0
+      ? [{ text, start: 0, end: text.length, style: defaultStyle }]
+      : runs.map((run) => {
+          let colorValue = HtmlTextParser.lookupStyleProperty(run, "color", styleSheet);
+          let textDecoration = HtmlTextParser.lookupStyleProperty(run, "textDecoration", styleSheet);
+          let fontWeight = HtmlTextParser.lookupStyleProperty(run, "fontWeight", styleSheet);
+          let fontStyle = HtmlTextParser.lookupStyleProperty(run, "fontStyle", styleSheet);
+          let fontSize = HtmlTextParser.lookupStyleProperty(run, "fontSize", styleSheet);
+          let fontFamily = HtmlTextParser.lookupStyleProperty(run, "fontFamily", styleSheet);
+          let leading = HtmlTextParser.lookupStyleProperty(run, "leading", styleSheet);
           return {
-            text: s.text,
-            start: s.start,
-            end: s.end,
+            text: run.text,
+            start: run.start,
+            end: run.end,
             style: {
-              bold: s.bold ?? HtmlTextParser.parseFontWeightBold(c) ?? r.bold,
-              italic: s.italic ?? HtmlTextParser.parseFontStyleItalic(f) ?? r.italic,
-              underline: s.underline ?? (d === "underline" ? true : r.underline),
-              color: s.color ?? (o != null ? (HtmlTextParser.parseHexColor(o) ?? r.color) : r.color),
-              href: s.href,
-              cssClass: s.cssClass,
-              fontFamily: HtmlTextParser.parseFirstFontFamily(b) ?? r.fontFamily,
-              fontSize: HtmlTextParser.parsePixelValue(l) ?? r.fontSize,
-              leading: HtmlTextParser.parsePixelValue(_) ?? r.leading,
+              bold: run.bold ?? HtmlTextParser.parseFontWeightBold(fontWeight) ?? defaultStyle.bold,
+              italic: run.italic ?? HtmlTextParser.parseFontStyleItalic(fontStyle) ?? defaultStyle.italic,
+              underline: run.underline ?? (textDecoration === "underline" ? true : defaultStyle.underline),
+              color:
+                run.color ??
+                (colorValue != null
+                  ? (HtmlTextParser.parseHexColor(colorValue) ?? defaultStyle.color)
+                  : defaultStyle.color),
+              href: run.href,
+              cssClass: run.cssClass,
+              fontFamily: HtmlTextParser.parseFirstFontFamily(fontFamily) ?? defaultStyle.fontFamily,
+              fontSize: HtmlTextParser.parsePixelValue(fontSize) ?? defaultStyle.fontSize,
+              leading: HtmlTextParser.parsePixelValue(leading) ?? defaultStyle.leading,
             },
           };
         });
   }
-  static decodeHtmlEntities(e) {
-    return e
+  static decodeHtmlEntities(html) {
+    return html
       .replace(/&nbsp;/gi, " ")
       .replace(/&lt;/gi, "<")
       .replace(/&gt;/gi, ">")
@@ -186,67 +199,70 @@ var HtmlTextParser = class HtmlTextParser {
       .replace(/&#39;|&apos;/gi, "'")
       .replace(/&amp;/gi, "&");
   }
-  static createLineBreakRun(e, t) {
+  static createLineBreakRun(runState, start) {
     return {
       text: `
 `,
-      start: t,
-      end: t + 1,
-      bold: e.bold,
-      italic: e.italic,
-      underline: e.underline,
-      color: e.color,
-      href: e.href,
-      cssClass: e.cssClass,
-      selectors: [...e.selectors],
+      start,
+      end: start + 1,
+      bold: runState.bold,
+      italic: runState.italic,
+      underline: runState.underline,
+      color: runState.color,
+      href: runState.href,
+      cssClass: runState.cssClass,
+      selectors: [...runState.selectors],
     };
   }
-  static lookupStyleProperty(e, t, r) {
-    if (r == null) return null;
-    let a = e.selectors.find((c) => !c.startsWith(".") && !c.includes(":") && !c.includes(".")) ?? null;
-    let s = e.cssClass == null ? null : `.${e.cssClass}`;
-    let o = a == null || e.cssClass == null ? null : `${a}.${e.cssClass}`;
-    let d = e.href == null ? null : a == null ? "a:link" : `${a}:link`;
+  static lookupStyleProperty(run, property, styleSheet) {
+    if (styleSheet == null) return null;
+    let tagSelector =
+      run.selectors.find(
+        (selector) => !selector.startsWith(".") && !selector.includes(":") && !selector.includes("."),
+      ) ?? null;
+    let classSelector = run.cssClass == null ? null : `.${run.cssClass}`;
+    let tagClassSelector = tagSelector == null || run.cssClass == null ? null : `${tagSelector}.${run.cssClass}`;
+    let linkSelector = run.href == null ? null : tagSelector == null ? "a:link" : `${tagSelector}:link`;
     return (
-      (o == null ? null : (r.getStyle(o)?.[t] ?? null)) ??
-      (s == null ? null : (r.getStyle(s)?.[t] ?? null)) ??
-      (d == null ? null : (r.getStyle(d)?.[t] ?? null)) ??
-      (e.href == null ? null : (r.getStyle("a:link")?.[t] ?? null)) ??
-      (a == null ? null : (r.getStyle(a)?.[t] ?? null)) ??
+      (tagClassSelector == null ? null : (styleSheet.getStyle(tagClassSelector)?.[property] ?? null)) ??
+      (classSelector == null ? null : (styleSheet.getStyle(classSelector)?.[property] ?? null)) ??
+      (linkSelector == null ? null : (styleSheet.getStyle(linkSelector)?.[property] ?? null)) ??
+      (run.href == null ? null : (styleSheet.getStyle("a:link")?.[property] ?? null)) ??
+      (tagSelector == null ? null : (styleSheet.getStyle(tagSelector)?.[property] ?? null)) ??
       null
     );
   }
-  static parsePixelValue(e) {
-    if (e == null) return null;
-    let t = /^\s*(-?\d+(?:\.\d+)?)\s*(px)?\s*$/i.exec(e);
-    if (t == null) return null;
-    let r = Number(t[1]);
-    return Number.isFinite(r) ? r : null;
+  static parsePixelValue(value) {
+    if (value == null) return null;
+    let match = /^\s*(-?\d+(?:\.\d+)?)\s*(px)?\s*$/i.exec(value);
+    if (match == null) return null;
+    let pixels = Number(match[1]);
+    return Number.isFinite(pixels) ? pixels : null;
   }
-  static parseFontWeightBold(e) {
-    if (e == null) return null;
-    let t = e.trim().toLowerCase();
-    if (t === "bold" || t === "bolder") return true;
-    if (t === "normal" || t === "lighter") return false;
-    let r = Number(t);
-    return Number.isFinite(r) ? r >= 600 : null;
+  static parseFontWeightBold(value) {
+    if (value == null) return null;
+    let weight = value.trim().toLowerCase();
+    if (weight === "bold" || weight === "bolder") return true;
+    if (weight === "normal" || weight === "lighter") return false;
+    let numericWeight = Number(weight);
+    return Number.isFinite(numericWeight) ? numericWeight >= 600 : null;
   }
-  static parseFontStyleItalic(e) {
-    if (e == null) return null;
-    let t = e.trim().toLowerCase();
-    return t === "italic" || t === "oblique" ? true : t === "normal" ? false : null;
+  static parseFontStyleItalic(value) {
+    if (value == null) return null;
+    let style = value.trim().toLowerCase();
+    return style === "italic" || style === "oblique" ? true : style === "normal" ? false : null;
   }
-  static parseFirstFontFamily(e) {
-    if (e == null) return null;
-    let t =
-      e
+  static parseFirstFontFamily(value) {
+    if (value == null) return null;
+    let family =
+      value
         .split(",")[0]
         ?.trim()
         .replace(/^['"]|['"]$/g, "") ?? "";
-    return t.length > 0 ? t : null;
+    return family.length > 0 ? family : null;
   }
-  static parseHexColor(e) {
-    let t = e.trim();
-    return /^#?[0-9a-f]{6}$/i.test(t) ? Number.parseInt(t.replace(/^#/, ""), 16) : null;
+  static parseHexColor(value) {
+    let trimmed = value.trim();
+    return /^#?[0-9a-f]{6}$/i.test(trimmed) ? Number.parseInt(trimmed.replace(/^#/, ""), 16) : null;
   }
 };

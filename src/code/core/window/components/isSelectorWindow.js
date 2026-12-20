@@ -1,12 +1,14 @@
-function isSelectorWindow(i) {
-  if (i == null) return false;
-  let e = i;
+function isSelectorWindow(window) {
+  if (window == null) return false;
+  let candidate = window;
   return (
-    typeof e.getSelected == "function" && typeof e.setSelected == "function" && typeof e.addSelectable == "function"
+    typeof candidate.getSelected == "function" &&
+    typeof candidate.setSelected == "function" &&
+    typeof candidate.addSelectable == "function"
   );
 }
 __name(isSelectorWindow, "isSelectorWindow_");
-function isCheckBoxWindow(i) {
-  return WindowTypeGuards.isCheckBoxWindow(i);
+function isCheckBoxWindow(window) {
+  return WindowTypeGuards.isCheckBoxWindow(window);
 }
 __name(isCheckBoxWindow, "isCheckBoxWindow_");

@@ -30,14 +30,14 @@ var FriendListUpdateMessageParser = class {
     for (let i = 0; i < count; i++) this._cats.push(new FriendCategoryData(wrapper));
     let count2 = wrapper.readInteger();
     for (let i = 0; i < count2; i++) {
-      let s = wrapper.readInteger();
-      if (s === -1) {
+      let updateType = wrapper.readInteger();
+      if (updateType === -1) {
         this._removedFriendIds.push(wrapper.readInteger());
       } else {
-        if (s === 0) {
+        if (updateType === 0) {
           this._updatedFriends.push(new FriendData(wrapper));
         } else {
-          if (s === 1) {
+          if (updateType === 1) {
             this._addedFriends.push(new FriendData(wrapper));
           }
         }

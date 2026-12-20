@@ -11,12 +11,12 @@ var VariableLeaderboardSnapshotMessageParser = class {
   }
   parse(wrapper) {
     this._valid = false;
-    let t = wrapper.readInteger();
-    if (t < 0 || t > 4) return false;
-    for (let i = 0; i < t; i++) {
-      let a = VariableLeaderboardDescriptorData.fromMessage(wrapper);
-      if (a == null) return false;
-      this._descriptors.push(a);
+    let descriptorCount = wrapper.readInteger();
+    if (descriptorCount < 0 || descriptorCount > 4) return false;
+    for (let i = 0; i < descriptorCount; i++) {
+      let descriptor = VariableLeaderboardDescriptorData.fromMessage(wrapper);
+      if (descriptor == null) return false;
+      this._descriptors.push(descriptor);
     }
     this._valid = true;
     return true;

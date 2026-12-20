@@ -18,7 +18,7 @@ var RoomObjectFurnitureActionEvent = class extends RoomObjectEvent {
   static SOUND_MACHINE_STOP = "ROFCAE_SOUND_MACHINE_STOP";
   static STICKIE = "ROFCAE_STICKIE";
   static USE_HABBOWHEEL = "ROFCAE_USE_HABBOWHEEL";
-  constructor(e, roomObject, r = false, a = false) {
-    super(e, roomObject, r, a);
+  constructor(type, roomObject, bubbles = false, cancelable = false) {
+    super(type, roomObject, bubbles, cancelable);
   }
 };

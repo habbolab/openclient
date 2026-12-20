@@ -2,8 +2,8 @@ var randomizeButton = class extends Button {
   static {
     __name(this, "randomizeButton");
   }
-  constructor(e, t, callback, a = 16777215) {
-    super("", new FlashRectangle(e, t, 50, 52), false, callback, a);
+  constructor(x, y, callback, glowColour = 16777215) {
+    super("", new FlashRectangle(x, y, 50, 52), false, callback, glowColour);
   }
   get defaultBackground() {
     return new Bitmap(getLoaderUiBitmapData("rnd_button_png"));

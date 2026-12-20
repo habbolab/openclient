@@ -3,17 +3,17 @@ var NodeOverviewPreset = class extends TradeRuleEditorPreset {
     __name(this, "NodeOverviewPreset");
   }
   _onNodeSelected = null;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e, ...t) {
-    let r = t[0] ?? null;
-    super.setupPreset(e, null, null);
+  setupPreset(title, ...extraArgs) {
+    let onNodeSelected = extraArgs[0] ?? null;
+    super.setupPreset(title, null, null);
     let addMoreButton = this.addMoreButton;
     addMoreButton.parent = null;
     addMoreButton.dispose();
     this.closeRegion.visible = false;
-    this._onNodeSelected = r;
+    this._onNodeSelected = onNodeSelected;
   }
   get isOneLineMode() {
     return false;

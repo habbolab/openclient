@@ -5,10 +5,10 @@ var StringBuffer = class StringBuffer {
   static CHAR_CODE_GREATER_THAN = 62;
   static CHAR_CODE_LESS_THAN = 60;
   _buffer = [];
-  addEscaped(e) {
-    for (let i = 0; i < e.length; i++) {
-      let r = e.charCodeAt(i);
-      switch (r) {
+  addEscaped(text) {
+    for (let i = 0; i < text.length; i++) {
+      let charCode = text.charCodeAt(i);
+      switch (charCode) {
         case StringBuffer.CHAR_CODE_LESS_THAN:
           this.add("&lt;");
           continue;
@@ -16,14 +16,14 @@ var StringBuffer = class StringBuffer {
           this.add("&gt;");
           continue;
         default:
-          this._buffer.push(r);
+          this._buffer.push(charCode);
           continue;
       }
     }
     return this;
   }
-  add(e) {
-    for (let i = 0; i < e.length; i++) this._buffer.push(e.charCodeAt(i));
+  add(text) {
+    for (let i = 0; i < text.length; i++) this._buffer.push(text.charCodeAt(i));
     return this;
   }
   toString() {

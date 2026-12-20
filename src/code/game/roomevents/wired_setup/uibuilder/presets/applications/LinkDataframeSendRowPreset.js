@@ -14,11 +14,11 @@ var LinkDataframeSendRowPreset = class extends WiredUIPreset {
   _variableId = null;
   _onChange;
   _initializing = false;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(userDefinedRoomEvents, presetManager, wiredStyle) {
+    super(userDefinedRoomEvents, presetManager, wiredStyle);
   }
-  setupPreset(e, onChange, r) {
-    this._index = e | 0;
+  setupPreset(index, onChange, sourceOptions) {
+    this._index = index | 0;
     this._onChange = onChange;
     let presetManager = this._presetManager;
     this._key = presetManager.createTextInput(new TextInputParam("", 40, null, -1, null, true, null, false));
@@ -33,14 +33,21 @@ var LinkDataframeSendRowPreset = class extends WiredUIPreset {
         (event) => this.onModeChanged(event),
       ),
     );
-    this._value = presetManager.createValueOrVariableSection(e, r, "", -2147483648, 2147483647, false, 0, (f) =>
-      this.variableSelectionFilter(f),
+    this._value = presetManager.createValueOrVariableSection(
+      index,
+      sourceOptions,
+      "",
+      -2147483648,
+      2147483647,
+      false,
+      0,
+      (wiredVariable) => this.variableSelectionFilter(wiredVariable),
     );
     let label = this.createLabel("${wiredfurni.params.link.key}");
     let label2 = this.createLabel("${wiredfurni.params.link.value}");
     let label3 = this.createLabel("${wiredfurni.params.link.message}");
-    let c = Math.max(label.width, label2.width, label3.width) | 0;
-    label.width = label2.width = label3.width = c;
+    let labelWidth = Math.max(label.width, label2.width, label3.width) | 0;
+    label.width = label2.width = label3.width = labelWidth;
     this._valueRow = presetManager.createSimpleListView(false, [label2, this._value]);
     this._message = presetManager.createTextInput(new TextInputParam("", LinkDataframeCodec.MAX_MESSAGE_BYTES));
     this._messageRow = presetManager.createSimpleListView(false, [label3, this._message]);
@@ -50,39 +57,39 @@ var LinkDataframeSendRowPreset = class extends WiredUIPreset {
       this._messageRow,
     ]);
     this._section = presetManager.createSection(
-      this.localizations.getLocalizationWithParams("wiredfurni.params.link.row", "", "number", String(e + 1)),
+      this.localizations.getLocalizationWithParams("wiredfurni.params.link.row", "", "number", String(index + 1)),
       this._content,
     );
     this.updateMode();
   }
-  createLabel(e) {
-    let text = this._presetManager.createText(e, new TextParam(TextParam.MODE_STRETCH));
+  createLabel(caption) {
+    let text = this._presetManager.createText(caption, new TextParam(TextParam.MODE_STRETCH));
     text.window.y = this._presetWiredStyle.namedInputOffset;
     return text;
   }
   initialize(
-    e,
-    t,
-    r,
-    a,
-    s,
+    key,
+    message,
+    mode,
+    literal,
+    target,
     variableId,
     unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1,
   ) {
     this._initializing = true;
-    this._key.text = e;
+    this._key.text = key;
     this._variableId = variableId;
-    this._mode.selectedId = r === LinkDataframeCodec.NUMBER_VARIABLE ? LinkDataframeCodec.NUMBER_LITERAL : r;
+    this._mode.selectedId = mode === LinkDataframeCodec.NUMBER_VARIABLE ? LinkDataframeCodec.NUMBER_LITERAL : mode;
     this._value.init(
       unknownHabboCommunicationMessagesIncomingUserdefinedroomeventsWiredcontextParams1,
       variableId,
-      s,
-      r === LinkDataframeCodec.NUMBER_VARIABLE || r === LinkDataframeCodec.VARIABLE_TEXT
+      target,
+      mode === LinkDataframeCodec.NUMBER_VARIABLE || mode === LinkDataframeCodec.VARIABLE_TEXT
         ? ValueOrVariableSection.OPTION_VARIABLE
         : ValueOrVariableSection.OPTION_LITERAL,
-      a,
+      literal,
     );
-    this._message.text = t;
+    this._message.text = message;
     this._initializing = false;
     this.updateMode();
   }
@@ -105,8 +112,8 @@ var LinkDataframeSendRowPreset = class extends WiredUIPreset {
   get target() {
     return this._value.target;
   }
-  set target(e) {
-    this._value.target = e | 0;
+  set target(target) {
+    this._value.target = target | 0;
   }
   get text() {
     return this.mode === LinkDataframeCodec.CUSTOM_MESSAGE ? this._message.text : "";
@@ -130,9 +137,9 @@ var LinkDataframeSendRowPreset = class extends WiredUIPreset {
     }
   }
   get validationError() {
-    let e = LinkDataframeCodec.keyError(this._key.text);
-    return e != null
-      ? this.localizations.getLocalization(e)
+    let keyError = LinkDataframeCodec.keyError(this._key.text);
+    return keyError != null
+      ? this.localizations.getLocalization(keyError)
       : this.mode < 0 || this.mode > 3 || !LinkDataframeCodec.isTarget(this.target)
         ? this.localizations.getLocalization("wiredfurni.error.link.invalid_dataframe")
         : this.mode === LinkDataframeCodec.CUSTOM_MESSAGE &&
@@ -186,9 +193,9 @@ var LinkDataframeSendRowPreset = class extends WiredUIPreset {
     }
     this._content.resize();
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._section.resizeToWidth(e);
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._section.resizeToWidth(width);
   }
   get window() {
     return this._section.window;

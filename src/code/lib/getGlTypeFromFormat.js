@@ -1,5 +1,5 @@
-function getGlTypeFromFormat(i) {
-  return glAttributeTypeMap[i] ?? glAttributeTypeMap.float32;
+function getGlTypeFromFormat(format) {
+  return glAttributeTypeMap[format] ?? glAttributeTypeMap.float32;
 }
 var glAttributeTypeMap;
 var initGetGlTypeFromFormat = __esm(() => {

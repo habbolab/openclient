@@ -1,110 +1,116 @@
-function roundedShapeArc(i, e, t) {
-  let r = __name((o, d) => {
-    let c = d.x - o.x;
-    let f = d.y - o.y;
-    let l = Math.sqrt(c * c + f * f);
-    let b = c / l;
-    let _ = f / l;
-    return { len: l, nx: b, ny: _ };
+function roundedShapeArc(path, points, defaultRadius) {
+  let vecFrom = __name((from, to) => {
+    let deltaX = to.x - from.x;
+    let deltaY = to.y - from.y;
+    let length = Math.sqrt(deltaX * deltaX + deltaY * deltaY);
+    let unitX = deltaX / length;
+    let unitY = deltaY / length;
+    return { len: length, nx: unitX, ny: unitY };
   }, "vecFrom");
-  let a = __name((o, d) => {
-    if (o === 0) {
-      i.moveTo(d.x, d.y);
+  let sharpCorner = __name((cornerIndex, corner) => {
+    if (cornerIndex === 0) {
+      path.moveTo(corner.x, corner.y);
     } else {
-      i.lineTo(d.x, d.y);
+      path.lineTo(corner.x, corner.y);
     }
   }, "sharpCorner");
-  let s = e[e.length - 1];
-  for (let o = 0; o < e.length; o++) {
-    let d = e[o % e.length];
-    let radius = d.radius ?? t;
+  let previousPoint = points[points.length - 1];
+  for (let pointIndex = 0; pointIndex < points.length; pointIndex++) {
+    let point = points[pointIndex % points.length];
+    let radius = point.radius ?? defaultRadius;
     if (radius <= 0) {
-      a(o, d);
-      s = d;
+      sharpCorner(pointIndex, point);
+      previousPoint = point;
       continue;
     }
-    let f = e[(o + 1) % e.length];
-    let l = r(d, s);
-    let b = r(d, f);
-    if (l.len < 1e-4 || b.len < 1e-4) {
-      a(o, d);
-      s = d;
+    let nextPoint = points[(pointIndex + 1) % points.length];
+    let toPrevious = vecFrom(point, previousPoint);
+    let toNext = vecFrom(point, nextPoint);
+    if (toPrevious.len < 1e-4 || toNext.len < 1e-4) {
+      sharpCorner(pointIndex, point);
+      previousPoint = point;
       continue;
     }
-    let _ = Math.asin(l.nx * b.ny - l.ny * b.nx);
-    let u = 1;
-    let p = false;
-    if (l.nx * b.nx - l.ny * -b.ny < 0) {
-      if (_ < 0) {
-        _ = Math.PI + _;
+    let angle = Math.asin(toPrevious.nx * toNext.ny - toPrevious.ny * toNext.nx);
+    let direction = 1;
+    let counterClockwise = false;
+    if (toPrevious.nx * toNext.nx - toPrevious.ny * -toNext.ny < 0) {
+      if (angle < 0) {
+        angle = Math.PI + angle;
       } else {
-        _ = Math.PI - _;
-        u = -1;
-        p = true;
+        angle = Math.PI - angle;
+        direction = -1;
+        counterClockwise = true;
       }
     } else {
-      if (_ > 0) {
-        u = -1;
-        p = true;
+      if (angle > 0) {
+        direction = -1;
+        counterClockwise = true;
       }
     }
-    let m = _ / 2;
-    let v;
-    let w = Math.abs((Math.cos(m) * radius) / Math.sin(m));
-    if (w > Math.min(l.len / 2, b.len / 2)) {
-      w = Math.min(l.len / 2, b.len / 2);
-      v = Math.abs((w * Math.sin(m)) / Math.cos(m));
+    let halfAngle = angle / 2;
+    let arcRadius;
+    let tangentLength = Math.abs((Math.cos(halfAngle) * radius) / Math.sin(halfAngle));
+    if (tangentLength > Math.min(toPrevious.len / 2, toNext.len / 2)) {
+      tangentLength = Math.min(toPrevious.len / 2, toNext.len / 2);
+      arcRadius = Math.abs((tangentLength * Math.sin(halfAngle)) / Math.cos(halfAngle));
     } else {
-      v = radius;
+      arcRadius = radius;
     }
-    let I = d.x + b.nx * w + -b.ny * v * u;
-    let C = d.y + b.ny * w + b.nx * v * u;
-    let W = Math.atan2(l.ny, l.nx) + (Math.PI / 2) * u;
-    let T = Math.atan2(b.ny, b.nx) - (Math.PI / 2) * u;
-    if (o === 0) {
-      i.moveTo(I + Math.cos(W) * v, C + Math.sin(W) * v);
+    let centerX = point.x + toNext.nx * tangentLength + -toNext.ny * arcRadius * direction;
+    let centerY = point.y + toNext.ny * tangentLength + toNext.nx * arcRadius * direction;
+    let startAngle = Math.atan2(toPrevious.ny, toPrevious.nx) + (Math.PI / 2) * direction;
+    let endAngle = Math.atan2(toNext.ny, toNext.nx) - (Math.PI / 2) * direction;
+    if (pointIndex === 0) {
+      path.moveTo(centerX + Math.cos(startAngle) * arcRadius, centerY + Math.sin(startAngle) * arcRadius);
     }
-    i.arc(I, C, v, W, T, p);
-    s = d;
+    path.arc(centerX, centerY, arcRadius, startAngle, endAngle, counterClockwise);
+    previousPoint = point;
   }
 }
-function roundedShapeQuadraticCurve(i, e, t, r) {
-  let a = __name((d, c) => Math.sqrt((d.x - c.x) ** 2 + (d.y - c.y) ** 2), "distance");
-  let s = __name((d, c, f) => ({ x: d.x + (c.x - d.x) * f, y: d.y + (c.y - d.y) * f }), "pointLerp");
-  let length = e.length;
-  for (let d = 0; d < length; d++) {
-    let c = e[(d + 1) % length];
-    let radius = c.radius ?? t;
+function roundedShapeQuadraticCurve(path, points, defaultRadius, smoothing) {
+  let distance = __name(
+    (pointA, pointB) => Math.sqrt((pointA.x - pointB.x) ** 2 + (pointA.y - pointB.y) ** 2),
+    "distance",
+  );
+  let pointLerp = __name(
+    (from, to, amount) => ({ x: from.x + (to.x - from.x) * amount, y: from.y + (to.y - from.y) * amount }),
+    "pointLerp",
+  );
+  let length = points.length;
+  for (let index = 0; index < length; index++) {
+    let corner = points[(index + 1) % length];
+    let radius = corner.radius ?? defaultRadius;
     if (radius <= 0) {
-      if (d === 0) {
-        i.moveTo(c.x, c.y);
+      if (index === 0) {
+        path.moveTo(corner.x, corner.y);
       } else {
-        i.lineTo(c.x, c.y);
+        path.lineTo(corner.x, corner.y);
       }
       continue;
     }
-    let l = e[d];
-    let b = e[(d + 2) % length];
-    let _ = a(l, c);
-    let u;
-    if (_ < 1e-4) u = c;
+    let previous = points[index];
+    let next = points[(index + 2) % length];
+    let previousDistance = distance(previous, corner);
+    let startPoint;
+    if (previousDistance < 1e-4) startPoint = corner;
     else {
-      let v = Math.min(_ / 2, radius);
-      u = s(c, l, v / _);
+      let v = Math.min(previousDistance / 2, radius);
+      startPoint = pointLerp(corner, previous, v / previousDistance);
     }
-    let p = a(b, c);
-    let m;
-    if (p < 1e-4) m = c;
+    let nextDistance = distance(next, corner);
+    let endPoint;
+    if (nextDistance < 1e-4) endPoint = corner;
     else {
-      let v = Math.min(p / 2, radius);
-      m = s(c, b, v / p);
+      let v = Math.min(nextDistance / 2, radius);
+      endPoint = pointLerp(corner, next, v / nextDistance);
     }
-    if (d === 0) {
-      i.moveTo(u.x, u.y);
+    if (index === 0) {
+      path.moveTo(startPoint.x, startPoint.y);
     } else {
-      i.lineTo(u.x, u.y);
+      path.lineTo(startPoint.x, startPoint.y);
     }
-    i.quadraticCurveTo(c.x, c.y, m.x, m.y, r);
+    path.quadraticCurveTo(corner.x, corner.y, endPoint.x, endPoint.y, smoothing);
   }
 }
 var initRoundedShapeArc = __esm(() => {

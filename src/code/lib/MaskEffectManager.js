@@ -17,26 +17,26 @@ var initMaskEffectManager = __esm(() => {
     init() {
       if (!this._initialized) {
         this._initialized = true;
-        this._effectClasses.forEach((e) => {
-          this.add({ test: e.test, maskClass: e });
+        this._effectClasses.forEach((effectClass) => {
+          this.add({ test: effectClass.test, maskClass: effectClass });
         });
       }
     }
     add(test) {
       this._tests.push(test);
     }
-    getMaskEffect(e) {
+    getMaskEffect(mask) {
       if (!this._initialized) {
         this.init();
       }
       for (let i = 0; i < this._tests.length; i++) {
-        let r = this._tests[i];
-        if (r.test(e)) return BigPool.get(r.maskClass, e);
+        let maskTest = this._tests[i];
+        if (maskTest.test(mask)) return BigPool.get(maskTest.maskClass, mask);
       }
-      return e;
+      return mask;
     }
-    returnMaskEffect(e) {
-      BigPool.return(e);
+    returnMaskEffect(effect) {
+      BigPool.return(effect);
     }
   };
   MaskEffectManager = new MaskEffectManagerClass();

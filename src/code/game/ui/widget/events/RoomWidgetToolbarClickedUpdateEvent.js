@@ -1,6 +1,6 @@
 var RoomWidgetToolbarClickedUpdateEvent = class RoomWidgetToolbarClickedUpdateEvent extends RoomWidgetUpdateEvent {
-  constructor(iconType, active = false, a = false, s = false) {
-    super(RoomWidgetToolbarClickedUpdateEvent.REQUEST_ME_MENU_TOOLBAR_CLICKED_EVENT, a, s);
+  constructor(iconType, active = false, bubbles = false, cancelable = false) {
+    super(RoomWidgetToolbarClickedUpdateEvent.REQUEST_ME_MENU_TOOLBAR_CLICKED_EVENT, bubbles, cancelable);
     this._iconType = iconType;
     this.active = active;
   }

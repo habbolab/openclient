@@ -1,8 +1,8 @@
-function byteArrayToHexString(i) {
-  let e = i.clone();
-  e.position = 0;
-  let t = "";
-  for (; e.bytesAvailable > 0;) t += e.readUnsignedByte().toString(16).padStart(2, "0");
-  return t.toUpperCase();
+function byteArrayToHexString(byteArray) {
+  let copy = byteArray.clone();
+  copy.position = 0;
+  let hex = "";
+  for (; copy.bytesAvailable > 0;) hex += copy.readUnsignedByte().toString(16).padStart(2, "0");
+  return hex.toUpperCase();
 }
 __name(byteArrayToHexString, "byteArrayToHexString_");

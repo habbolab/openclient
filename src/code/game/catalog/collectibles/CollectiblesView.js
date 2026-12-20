@@ -87,7 +87,9 @@ var CollectiblesView = class CollectiblesView {
     return this._walletAddresses;
   }
   get nonStardustWallets() {
-    return this._walletAddresses == null ? null : this._walletAddresses.filter((e) => e !== this._stardustWallet);
+    return this._walletAddresses == null
+      ? null
+      : this._walletAddresses.filter((walletAddress) => walletAddress !== this._stardustWallet);
   }
   get activeWallet() {
     return this._activeWallet;
@@ -119,13 +121,15 @@ var CollectiblesView = class CollectiblesView {
     }
     this._transferWidget?.onSilverBalanceUpdated();
   }
-  setActiveWalletIndex(e) {
+  setActiveWalletIndex(walletIndex) {
     if (this._walletAddresses != null) {
       if (!(
         this._walletAddresses.length > 0 &&
-        (e < 0 || e >= this._walletAddresses.length || this._walletAddresses[e] === this._activeWallet)
+        (walletIndex < 0 ||
+          walletIndex >= this._walletAddresses.length ||
+          this._walletAddresses[walletIndex] === this._activeWallet)
       )) {
-        this._activeWallet = this._walletAddresses.length > 0 ? (this._walletAddresses[e] ?? null) : null;
+        this._activeWallet = this._walletAddresses.length > 0 ? (this._walletAddresses[walletIndex] ?? null) : null;
         if (this._mintInventoryListWidget != null) {
           this._mintInventoryListWidget.activeWallet = this._activeWallet;
         }
@@ -159,20 +163,20 @@ var CollectiblesView = class CollectiblesView {
       this._window = null;
     }
   }
-  initTabButton(e) {
-    let childByName = this._window?.findChildByName(e);
+  initTabButton(tabName) {
+    let childByName = this._window?.findChildByName(tabName);
     if (childByName != null) {
       childByName.procedure = this.onTab;
     }
   }
-  setTabCaption(e, t) {
-    let childByName = this._window?.findChildByName(e);
+  setTabCaption(tabName, caption) {
+    let childByName = this._window?.findChildByName(tabName);
     if (childByName != null) {
-      childByName.caption = t;
+      childByName.caption = caption;
     }
   }
-  onWindowClose = __name((e) => {
-    if (e.type === WindowMouseEvent.CLICK) {
+  onWindowClose = __name((event) => {
+    if (event.type === WindowMouseEvent.CLICK) {
       this.hideWindow();
     }
   }, "onWindowClose");
@@ -183,21 +187,21 @@ var CollectiblesView = class CollectiblesView {
   centerTabLayout() {
     let selector = this._window?.findChildByName("top_view_select_tab_context")?.selector;
     if (selector == null || this._window == null) return;
-    let t = 0;
+    let totalWidth = 0;
     for (let i = 0; i < selector.numSelectables; i++) {
-      let s = selector.getSelectableAt(i);
-      if (s?.visible) {
-        t += s.width;
+      let selectable = selector.getSelectableAt(i);
+      if (selectable?.visible) {
+        totalWidth += selectable.width;
       } else {
-        if (s != null) {
-          s.width = 0;
+        if (selectable != null) {
+          selectable.width = 0;
         }
       }
     }
-    selector.x = this._window.width / 2 - t / 2;
+    selector.x = this._window.width / 2 - totalWidth / 2;
     let childByName = this.window.findChildByName("tab_bg");
     if (childByName != null) {
-      childByName.visible = t > 350;
+      childByName.visible = totalWidth > 350;
     }
   }
   addMessageEvents() {
@@ -205,52 +209,52 @@ var CollectiblesView = class CollectiblesView {
       new CollectibleWalletAddressesMessageEvent(this.onCollectableWalletAddressMessage),
       new NftCollectionsScoreMessageEvent(this.onCollectionsScoreMessage),
     ];
-    for (let e of this._messageEvents) this._controller.addMessageEvent(e);
+    for (let messageEvent of this._messageEvents) this._controller.addMessageEvent(messageEvent);
   }
-  onCollectionsScoreMessage = __name((e) => {
-    let t = ClassUtils.getParserAs(e, NftCollectionsScoreMessageEventParser);
-    if (t == null) return;
+  onCollectionsScoreMessage = __name((event) => {
+    let parser = ClassUtils.getParserAs(event, NftCollectionsScoreMessageEventParser);
+    if (parser == null) return;
     if (this.levelValue != null) {
-      this.levelValue.caption = String(t?.level ?? 0);
+      this.levelValue.caption = String(parser?.level ?? 0);
     }
     if (this.scoreValue != null) {
-      this.scoreValue.caption = String(t?.score ?? 0);
+      this.scoreValue.caption = String(parser?.score ?? 0);
     }
     if (this.hiscoreValue != null) {
-      this.hiscoreValue.caption = String(t?.highestScore ?? 0);
+      this.hiscoreValue.caption = String(parser?.highestScore ?? 0);
     }
-    let r = 8162450;
-    let level = t?.level ?? 0;
-    let s = Math.max(0, Math.floor((level - 1) / 5));
-    switch (s) {
+    let levelColor = 8162450;
+    let level = parser?.level ?? 0;
+    let levelTier = Math.max(0, Math.floor((level - 1) / 5));
+    switch (levelTier) {
       case 1:
-        r = 2529547;
+        levelColor = 2529547;
         break;
       case 2:
-        r = 32234;
+        levelColor = 32234;
         break;
       case 3:
-        r = 13828339;
+        levelColor = 13828339;
         break;
       default:
-        if (s > 3) {
-          r = 15571457;
+        if (levelTier > 3) {
+          levelColor = 15571457;
         }
         break;
     }
     if (this.collectorLevelBg != null) {
-      this.collectorLevelBg.color = r;
+      this.collectorLevelBg.color = levelColor;
     }
     if (this.collectorLevelBg2 != null) {
-      this.collectorLevelBg2.color = r;
+      this.collectorLevelBg2.color = levelColor;
     }
   }, "onCollectionsScoreMessage");
-  onCollectableWalletAddressMessage = __name((e) => {
+  onCollectableWalletAddressMessage = __name((event) => {
     this._walletsLoading = false;
-    let t = ClassUtils.getParserAs(e, CollectibleWalletAddressesMessageEventParser);
-    if (t != null) {
-      this._walletAddresses = t?.walletAddresses ?? [];
-      this._stardustWallet = t?.stardustWalletAddress ?? null;
+    let parser = ClassUtils.getParserAs(event, CollectibleWalletAddressesMessageEventParser);
+    if (parser != null) {
+      this._walletAddresses = parser?.walletAddresses ?? [];
+      this._stardustWallet = parser?.stardustWalletAddress ?? null;
       this._collectionsWidget?.onWalletsAddressesUpdated(this._walletAddresses);
       this._transferWidget?.onWalletsAddressesUpdated(this.nonStardustWallets);
       this._rewardClaimsWidget?.onWalletsAddressesUpdated(this._walletAddresses);
@@ -331,7 +335,7 @@ var CollectiblesView = class CollectiblesView {
     }
   }
   hideAllTabContainers() {
-    for (let e of [
+    for (let containerName of [
       "collectorProfileContainer",
       "collectionsContainer",
       "levelsContainer",
@@ -341,29 +345,29 @@ var CollectiblesView = class CollectiblesView {
       "shopContainer",
       "rewardsContainer",
     ]) {
-      let childByName = this._window?.findChildByName(e);
+      let childByName = this._window?.findChildByName(containerName);
       if (childByName != null) {
         childByName.visible = false;
       }
     }
   }
-  onTab = __name((e, t) => {
-    if (e.type === WindowMouseEvent.CLICK) {
-      this._currentTab = t.name;
+  onTab = __name((event, tabButton) => {
+    if (event.type === WindowMouseEvent.CLICK) {
+      this._currentTab = tabButton.name;
       this.refresh();
     }
   }, "onTab");
-  onClickHtmlLink = __name((e) => {
-    let t = e;
-    if (t != null) {
-      HabboWebTools.openWebPageAndMinimizeClient(t.link);
+  onClickHtmlLink = __name((event) => {
+    let linkEvent = event;
+    if (linkEvent != null) {
+      HabboWebTools.openWebPageAndMinimizeClient(linkEvent.link);
     }
   }, "onClickHtmlLink");
   removeMessageEvents() {
     if (this._messageEvents != null) {
-      for (let e of this._messageEvents) {
-        this._controller.removeMessageEvent(e);
-        e.dispose();
+      for (let messageEvent of this._messageEvents) {
+        this._controller.removeMessageEvent(messageEvent);
+        messageEvent.dispose();
       }
       this._messageEvents = null;
     }

@@ -1,31 +1,31 @@
-function generateIfTestSrc(i) {
-  let e = "";
-  for (let t = 0; t < i; ++t) {
-    if (t > 0) {
-      e += `
+function generateIfTestSrc(maxIfs) {
+  let src = "";
+  for (let index = 0; index < maxIfs; ++index) {
+    if (index > 0) {
+      src += `
 else `;
     }
-    if (t < i - 1) {
-      e += `if(test == ${t}.0){}`;
+    if (index < maxIfs - 1) {
+      src += `if(test == ${index}.0){}`;
     }
   }
-  return e;
+  return src;
 }
-function checkMaxIfStatementsInShader(i, e) {
-  if (i === 0) throw new Error("Invalid value of `0` passed to `checkMaxIfStatementsInShader`");
-  let shader = e.createShader(e.FRAGMENT_SHADER);
+function checkMaxIfStatementsInShader(maxIfs, gl) {
+  if (maxIfs === 0) throw new Error("Invalid value of `0` passed to `checkMaxIfStatementsInShader`");
+  let shader = gl.createShader(gl.FRAGMENT_SHADER);
   try {
     for (;;) {
-      let r = maxIfTestFragTemplate.replace(/%forloop%/gi, generateIfTestSrc(i));
-      e.shaderSource(shader, r);
-      e.compileShader(shader);
-      if (!e.getShaderParameter(shader, e.COMPILE_STATUS)) i = (i / 2) | 0;
+      let fragmentSrc = maxIfTestFragTemplate.replace(/%forloop%/gi, generateIfTestSrc(maxIfs));
+      gl.shaderSource(shader, fragmentSrc);
+      gl.compileShader(shader);
+      if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) maxIfs = (maxIfs / 2) | 0;
       else break;
     }
   } finally {
-    e.deleteShader(shader);
+    gl.deleteShader(shader);
   }
-  return i;
+  return maxIfs;
 }
 var maxIfTestFragTemplate;
 var initMaxIfStatementsInShader = __esm(() => {

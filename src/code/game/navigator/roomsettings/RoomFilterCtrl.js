@@ -20,9 +20,9 @@ var RoomFilterCtrl = class {
     this.refreshWindow();
   }
   onRoomFilterSettings(event) {
-    for (let t of event)
-      if (!this._badWords.includes(t)) {
-        this._badWords.push(t);
+    for (let word of event)
+      if (!this._badWords.includes(word)) {
+        this._badWords.push(word);
       }
     if (this._badWordList != null) {
       this._badWordList.removeListItems();
@@ -83,52 +83,52 @@ var RoomFilterCtrl = class {
   refreshBadWords() {
     if (this._badWordList != null) {
       this._badWordList.autoArrangeItems = false;
-      for (let e = 0; ; e++) {
-        let t = this._badWordList.getListItemAt(e);
-        if (t == null) {
-          if (this._badWords[e] == null || ((t = this.getListEntry(e)), t == null)) break;
-          this._badWordList.addListItem(t);
+      for (let rowIndex = 0; ; rowIndex++) {
+        let listItem = this._badWordList.getListItemAt(rowIndex);
+        if (listItem == null) {
+          if (this._badWords[rowIndex] == null || ((listItem = this.getListEntry(rowIndex)), listItem == null)) break;
+          this._badWordList.addListItem(listItem);
         }
-        let r = this._badWords[e];
-        if (r != null) {
-          t.color = this.getBgColor(e, false);
-          this.refreshEntryDetails(t, r);
-          t.visible = true;
-          t.height = 20;
+        let badWord = this._badWords[rowIndex];
+        if (badWord != null) {
+          listItem.color = this.getBgColor(rowIndex, false);
+          this.refreshEntryDetails(listItem, badWord);
+          listItem.visible = true;
+          listItem.height = 20;
         } else {
-          t.height = 0;
-          t.visible = false;
+          listItem.height = 0;
+          listItem.visible = false;
         }
       }
       this._badWordList.autoArrangeItems = true;
       this._badWordList.invalidate();
     }
   }
-  refreshEntryDetails(e, t) {
-    e.findChildByName("badword_txt").caption = t;
+  refreshEntryDetails(rowView, badWord) {
+    rowView.findChildByName("badword_txt").caption = badWord;
   }
-  onCloseButtonClick = __name((e) => {
+  onCloseButtonClick = __name((event) => {
     this.disposeWindow();
   }, "onCloseButtonClick");
-  onAddWordClick = __name((e) => {
+  onAddWordClick = __name((event) => {
     this.addBadWord(this._addWordInput?.text ?? "");
   }, "onAddWordClick");
-  addBadWord(e) {
+  addBadWord(word) {
     if (!(this._addWordInput == null || this._addWordInput.text.length <= 0)) {
       this._navigator?.send(
-        new UpdateRoomFilterMessageComposer(this._flatId, UpdateRoomFilterMessageComposer.ADD_BAD_WORD, e),
+        new UpdateRoomFilterMessageComposer(this._flatId, UpdateRoomFilterMessageComposer.ADD_BAD_WORD, word),
       );
       this._navigator?.send(new GetCustomRoomFilterMessageComposer(this._flatId));
       this._addWordInput.text = "bobba";
     }
   }
-  onRemoveWordClick = __name((e) => {
+  onRemoveWordClick = __name((event) => {
     if (this._selectedRow < 0 || this._badWordList == null) return;
-    let t = this._badWordList.getListItemAt(this._selectedRow);
-    if (t == null) return;
-    let caption = t.findChildByName("badword_txt")?.caption ?? "";
-    t.height = 0;
-    t.visible = false;
+    let listItem = this._badWordList.getListItemAt(this._selectedRow);
+    if (listItem == null) return;
+    let caption = listItem.findChildByName("badword_txt")?.caption ?? "";
+    listItem.height = 0;
+    listItem.visible = false;
     let index = this._badWords.indexOf(caption);
     if (index >= 0) {
       this._badWords.splice(index, 1);
@@ -139,27 +139,33 @@ var RoomFilterCtrl = class {
   }, "onRemoveWordClick");
   refreshColorsAfterClick(itemListWindow) {
     for (let i = 0; i < this._badWords.length; i++) {
-      let r = itemListWindow.getListItemAt(i);
-      if (r != null) {
-        r.color = this.getBgColor(i, false);
+      let listItem = itemListWindow.getListItemAt(i);
+      if (listItem != null) {
+        listItem.color = this.getBgColor(i, false);
       }
     }
   }
-  getListEntry(e) {
+  getListEntry(rowId) {
     let xmlWindow = this._navigator?.getXmlWindow("ros_badword");
     if (xmlWindow == null) return null;
     let childByName = xmlWindow.findChildByName("bg_region");
     childByName?.addEventListener(WindowMouseEvent.CLICK, this.onBgMouseClick);
     childByName?.addEventListener(WindowMouseEvent.OVER, this.onBgMouseOver);
     childByName?.addEventListener(WindowMouseEvent.OUT, this.onBgMouseOut);
-    xmlWindow.id = e;
+    xmlWindow.id = rowId;
     return xmlWindow;
   }
-  getBgColor(e, t) {
-    return e === this._selectedRow ? 4288329945 : t ? 4290173439 : e % 2 !== 0 ? 4294967295 : 4293519841;
+  getBgColor(rowIndex, isHovered) {
+    return rowIndex === this._selectedRow
+      ? 4288329945
+      : isHovered
+        ? 4290173439
+        : rowIndex % 2 !== 0
+          ? 4294967295
+          : 4293519841;
   }
-  onBgMouseClick = __name((e) => {
-    let target = e.target;
+  onBgMouseClick = __name((event) => {
+    let target = event.target;
     let parent = target?.parent;
     let parentByName = target?.findParentByName("badwords_itemlist");
     if (!(parent == null || parentByName == null)) {
@@ -167,14 +173,14 @@ var RoomFilterCtrl = class {
       this.refreshColorsAfterClick(parentByName);
     }
   }, "onBgMouseClick");
-  onBgMouseOver = __name((e) => {
-    let parent = e.target?.parent;
+  onBgMouseOver = __name((event) => {
+    let parent = event.target?.parent;
     if (parent != null) {
       parent.color = this.getBgColor(-1, true);
     }
   }, "onBgMouseOver");
-  onBgMouseOut = __name((e) => {
-    let parent = e.target?.parent;
+  onBgMouseOut = __name((event) => {
+    let parent = event.target?.parent;
     if (parent != null) {
       parent.color = this.getBgColor(parent.id, false);
     }

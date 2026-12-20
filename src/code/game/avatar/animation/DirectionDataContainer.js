@@ -3,8 +3,8 @@ var DirectionDataContainer = class {
     __name(this, "DirectionDataContainer");
   }
   _offset;
-  constructor(e) {
-    this._offset = getXmlIntAttribute(e, "offset") | 0;
+  constructor(xml) {
+    this._offset = getXmlIntAttribute(xml, "offset") | 0;
   }
   get offset() {
     return this._offset;

@@ -10,12 +10,12 @@ var initBlendModePipe = __esm(() => {
   BLEND_MODE_FILTERS = {};
   extensions.handle(
     ExtensionType.BlendMode,
-    (i) => {
-      if (!i.name) throw new Error("BlendMode extension must have a name property");
-      BLEND_MODE_FILTERS[i.name] = i.ref;
+    (extension) => {
+      if (!extension.name) throw new Error("BlendMode extension must have a name property");
+      BLEND_MODE_FILTERS[extension.name] = extension.ref;
     },
-    (i) => {
-      delete BLEND_MODE_FILTERS[i.name];
+    (extension) => {
+      delete BLEND_MODE_FILTERS[extension.name];
     },
   );
   BlendModePipe = class {
@@ -33,36 +33,36 @@ var initBlendModePipe = __esm(() => {
       this._activeBlendMode = "normal";
       this._isAdvanced = false;
     }
-    pushBlendMode(e, t, r) {
-      this._blendModeStack.push(t);
-      this.setBlendMode(e, t, r);
+    pushBlendMode(renderable, blendMode, instructionSet) {
+      this._blendModeStack.push(blendMode);
+      this.setBlendMode(renderable, blendMode, instructionSet);
     }
-    popBlendMode(e) {
+    popBlendMode(instructionSet) {
       this._blendModeStack.pop();
-      let t = this._blendModeStack[this._activeBlendMode.length - 1] ?? "normal";
-      this.setBlendMode(null, t, e);
+      let blendMode = this._blendModeStack[this._activeBlendMode.length - 1] ?? "normal";
+      this.setBlendMode(null, blendMode, instructionSet);
     }
-    setBlendMode(e, activeBlendMode, r) {
-      let a = e instanceof RenderGroup;
+    setBlendMode(renderable, activeBlendMode, instructionSet) {
+      let isRenderGroup = renderable instanceof RenderGroup;
       if (this._activeBlendMode === activeBlendMode) {
-        if (this._isAdvanced && e && !a) {
-          this._renderableList?.push(e);
+        if (this._isAdvanced && renderable && !isRenderGroup) {
+          this._renderableList?.push(renderable);
         }
         return;
       }
       if (this._isAdvanced) {
-        this._endAdvancedBlendMode(r);
+        this._endAdvancedBlendMode(instructionSet);
       }
       this._activeBlendMode = activeBlendMode;
-      if (e) {
+      if (renderable) {
         this._isAdvanced = !!BLEND_MODE_FILTERS[activeBlendMode];
         if (this._isAdvanced) {
-          this._beginAdvancedBlendMode(e, r);
+          this._beginAdvancedBlendMode(renderable, instructionSet);
         }
       }
     }
-    _beginAdvancedBlendMode(e, t) {
-      this._renderer.renderPipes.batch.break(t);
+    _beginAdvancedBlendMode(renderable, instructionSet) {
+      this._renderer.renderPipes.batch.break(instructionSet);
       let activeBlendMode = this._activeBlendMode;
       if (!BLEND_MODE_FILTERS[activeBlendMode]) {
         warn(
@@ -70,45 +70,45 @@ var initBlendModePipe = __esm(() => {
         );
         return;
       }
-      let a = this._ensureFilterEffect(activeBlendMode);
-      let s = e instanceof RenderGroup;
-      let o = {
+      let filterEffect = this._ensureFilterEffect(activeBlendMode);
+      let isRenderGroup = renderable instanceof RenderGroup;
+      let instruction = {
         renderPipeId: "filter",
         action: "pushFilter",
-        filterEffect: a,
-        renderables: s ? null : [e],
-        container: s ? e.root : null,
+        filterEffect,
+        renderables: isRenderGroup ? null : [renderable],
+        container: isRenderGroup ? renderable.root : null,
         canBundle: false,
       };
-      this._renderableList = o.renderables;
-      t.add(o);
+      this._renderableList = instruction.renderables;
+      instructionSet.add(instruction);
     }
-    _ensureFilterEffect(e) {
-      let t = this._filterHash[e];
-      if (!t) {
-        t = this._filterHash[e] = new FilterEffect();
-        t.filters = [new BLEND_MODE_FILTERS[e]()];
+    _ensureFilterEffect(blendMode) {
+      let filterEffect = this._filterHash[blendMode];
+      if (!filterEffect) {
+        filterEffect = this._filterHash[blendMode] = new FilterEffect();
+        filterEffect.filters = [new BLEND_MODE_FILTERS[blendMode]()];
       }
-      return t;
+      return filterEffect;
     }
-    _endAdvancedBlendMode(e) {
+    _endAdvancedBlendMode(instructionSet) {
       this._isAdvanced = false;
       this._renderableList = null;
-      this._renderer.renderPipes.batch.break(e);
-      e.add({ renderPipeId: "filter", action: "popFilter", canBundle: false });
+      this._renderer.renderPipes.batch.break(instructionSet);
+      instructionSet.add({ renderPipeId: "filter", action: "popFilter", canBundle: false });
     }
     buildStart() {
       this._isAdvanced = false;
     }
-    buildEnd(e) {
+    buildEnd(instructionSet) {
       if (this._isAdvanced) {
-        this._endAdvancedBlendMode(e);
+        this._endAdvancedBlendMode(instructionSet);
       }
     }
     destroy() {
       this._renderer = null;
       this._renderableList = null;
-      for (let e in this._filterHash) this._filterHash[e].destroy();
+      for (let blendMode in this._filterHash) this._filterHash[blendMode].destroy();
       this._filterHash = null;
     }
   };

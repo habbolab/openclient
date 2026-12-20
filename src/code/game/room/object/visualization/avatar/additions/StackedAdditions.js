@@ -1,6 +1,6 @@
 var StackedAdditions = class StackedAdditions {
-  constructor(e, avatar) {
-    this._id = e;
+  constructor(id, avatar) {
+    this._id = id;
     this._avatar = avatar;
   }
   static {
@@ -40,21 +40,26 @@ var StackedAdditions = class StackedAdditions {
       this._habbicon = null;
     }
   }
-  addStackedAddition(stackedAvatarAddition, t, r = 0, a = 0, s = "") {
-    this._stack.add(stackedAvatarAddition, t, r, a, s);
+  addStackedAddition(stackedAvatarAddition, layer, createdAt = 0, configId = 0, variableId = "") {
+    this._stack.add(stackedAvatarAddition, layer, createdAt, configId, variableId);
   }
-  removeStackedAddition(e) {
-    if (this._habbicon?.id === e) {
+  removeStackedAddition(id) {
+    if (this._habbicon?.id === id) {
       this._habbicon = null;
     }
-    this._stack.remove(e);
+    this._stack.remove(id);
   }
-  getStackedAddition(e) {
-    return this._stack.get(e);
+  getStackedAddition(id) {
+    return this._stack.get(id);
   }
-  getVariableFxAddition(e, t) {
-    for (let r of this._stack.getAdditions())
-      if (r instanceof VariableFxStackAddition && r.configId === e && r.variableId === t) return r;
+  getVariableFxAddition(configId, variableId) {
+    for (let addition of this._stack.getAdditions())
+      if (
+        addition instanceof VariableFxStackAddition &&
+        addition.configId === configId &&
+        addition.variableId === variableId
+      )
+        return addition;
     return null;
   }
   getVariableFxAdditions() {
@@ -65,11 +70,11 @@ var StackedAdditions = class StackedAdditions {
     this._stack.update(roomObjectSprite, scale, this.resolveStackBottomY());
   }
   animate(roomObjectSprite) {
-    let t = this._stack.animate(roomObjectSprite, this.resolveStackBottomY());
+    let animated = this._stack.animate(roomObjectSprite, this.resolveStackBottomY());
     if (this._habbicon != null && this._stack.get(this._habbicon.id) == null) {
       this._habbicon = null;
     }
-    return t;
+    return animated;
   }
   dispose() {
     this._stack.dispose();
@@ -78,15 +83,16 @@ var StackedAdditions = class StackedAdditions {
     this._disposed = true;
   }
   resolveStackBottomY() {
-    let e = this._scale < 48 ? 32 : 64;
-    let t = this._scale < 48 ? StackedAdditions.ROOM_SMALL_STACK_BOTTOM_Y : StackedAdditions.ROOM_LARGE_STACK_BOTTOM_Y;
+    let postureOffset = this._scale < 48 ? 32 : 64;
+    let stackBottomY =
+      this._scale < 48 ? StackedAdditions.ROOM_SMALL_STACK_BOTTOM_Y : StackedAdditions.ROOM_LARGE_STACK_BOTTOM_Y;
     if (this._avatar.posture === "sit") {
-      t += e / 2;
+      stackBottomY += postureOffset / 2;
     } else {
       if (this._avatar.posture === "lay") {
-        t += e;
+        stackBottomY += postureOffset;
       }
     }
-    return t;
+    return stackBottomY;
   }
 };

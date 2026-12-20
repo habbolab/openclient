@@ -3,11 +3,11 @@ var ModAlertMessageComposer = class {
     __name(this, "ModAlertMessageComposer");
   }
   _data = [];
-  constructor(e, t, r, a) {
-    this._data.push(e);
-    this._data.push(t);
-    this._data.push(r);
-    this._data.push(a);
+  constructor(targetUserId, message, topicId, issueId) {
+    this._data.push(targetUserId);
+    this._data.push(message);
+    this._data.push(topicId);
+    this._data.push(issueId);
   }
   get disposed() {
     return false;

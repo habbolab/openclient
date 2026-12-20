@@ -29,8 +29,8 @@ var MallOfferMinimizedView = class MallOfferMinimizedView extends OfferView {
   get window() {
     return this._window;
   }
-  onInput = __name((e, t) => {
-    if (!(e.type !== WindowMouseEvent.DOWN || this._controller == null || this._mallOffer == null)) {
+  onInput = __name((event, target) => {
+    if (!(event.type !== WindowMouseEvent.DOWN || this._controller == null || this._mallOffer == null)) {
       this._controller.maximizeMallOffer(this._mallOffer);
     }
   }, "onInput");

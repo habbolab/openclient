@@ -8,14 +8,14 @@ var AdvancedSettingsWrapperPreset = class extends WiredUIPreset {
   _advancedList;
   _isExpanded = false;
   _alwaysExpanded = false;
-  constructor(e, t, r) {
-    super(e, t, r);
+  constructor(roomEvents, presetManager, presetWiredStyle) {
+    super(roomEvents, presetManager, presetWiredStyle);
   }
-  setupPreset(e, alwaysExpanded) {
+  setupPreset(advancedItems, alwaysExpanded) {
     this._alwaysExpanded = alwaysExpanded;
     this._container = this._presetManager.createLayout("vertical_list_view");
     this._container.spacing = this._presetWiredStyle.sectionSpacing;
-    this._advancedList = this._presetManager.createSimpleListView(true, e);
+    this._advancedList = this._presetManager.createSimpleListView(true, advancedItems);
     this._advancedList.spacing = this._presetWiredStyle.sectionSpacing;
     this._advancedList.backgroundColor = this._presetWiredStyle.advancedBackgroundColor;
     this.blendingBackgroundColor = this._presetWiredStyle.backgroundColor;
@@ -30,8 +30,8 @@ var AdvancedSettingsWrapperPreset = class extends WiredUIPreset {
       this._container.addListItem(this._centeredButton.window);
     }
   }
-  set expanded(e) {
-    if (this._isExpanded !== e && !(this._alwaysExpanded && this._isExpanded)) {
+  set expanded(expanded) {
+    if (this._isExpanded !== expanded && !(this._alwaysExpanded && this._isExpanded)) {
       this.expandOrCollapse();
     }
   }
@@ -55,13 +55,13 @@ var AdvancedSettingsWrapperPreset = class extends WiredUIPreset {
   get window() {
     return this._container;
   }
-  resizeToWidth(e) {
-    super.resizeToWidth(e);
-    this._container.width = e;
+  resizeToWidth(width) {
+    super.resizeToWidth(width);
+    this._container.width = width;
     if (this._centeredButton != null) {
-      this._centeredButton.resizeToWidth(e);
+      this._centeredButton.resizeToWidth(width);
     }
-    this._advancedList.resizeToWidth(e);
+    this._advancedList.resizeToWidth(width);
   }
   get childPresets() {
     return this._centeredButton == null ? [this._advancedList] : [this._centeredButton, this._advancedList];

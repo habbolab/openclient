@@ -23,9 +23,16 @@ var ConversionPointWidgetHandler = class {
   processWidgetMessage(roomWidgetMessage) {
     switch (roomWidgetMessage.type) {
       case RoomWidgetConversionPointMessage.CONVERSION_POINT: {
-        let t = roomWidgetMessage instanceof RoomWidgetConversionPointMessage ? roomWidgetMessage : null;
-        if (t == null) return null;
-        this._container?.roomSession?.sendConversionPoint(t.category, t.pointType, t.action, t.extraString, t.extraInt);
+        let conversionPointMessage =
+          roomWidgetMessage instanceof RoomWidgetConversionPointMessage ? roomWidgetMessage : null;
+        if (conversionPointMessage == null) return null;
+        this._container?.roomSession?.sendConversionPoint(
+          conversionPointMessage.category,
+          conversionPointMessage.pointType,
+          conversionPointMessage.action,
+          conversionPointMessage.extraString,
+          conversionPointMessage.extraInt,
+        );
         break;
       }
     }

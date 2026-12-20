@@ -13,29 +13,29 @@ var LinearLevelUpper = class extends AbstractLevelUpConfig {
   get maxXp() {
     return this._maxLevel * this._stepSize;
   }
-  xpForLevel(t) {
-    return t <= 1 ? 0 : this._stepSize * (t - 1);
+  xpForLevel(level) {
+    return level <= 1 ? 0 : this._stepSize * (level - 1);
   }
-  currentLevel(t) {
-    t = this.boundedValue(t);
-    return t < 0 ? 1 : Math.min(this._maxLevel, 1 + ((t / this._stepSize) | 0));
+  currentLevel(xp) {
+    xp = this.boundedValue(xp);
+    return xp < 0 ? 1 : Math.min(this._maxLevel, 1 + ((xp / this._stepSize) | 0));
   }
-  totalXpRequired(t) {
-    return this.isMaxed(t) ? 0 : this._stepSize;
+  totalXpRequired(xp) {
+    return this.isMaxed(xp) ? 0 : this._stepSize;
   }
-  progress(t) {
-    t = this.boundedValue(t);
-    return this.isMaxed(t) ? 0 : t % this._stepSize;
+  progress(xp) {
+    xp = this.boundedValue(xp);
+    return this.isMaxed(xp) ? 0 : xp % this._stepSize;
   }
-  progressPercentage(t) {
-    t = this.boundedValue(t);
-    return this.isMaxed(t) ? 0 : ((this.progress(t) / this._stepSize) * 100) | 0;
+  progressPercentage(xp) {
+    xp = this.boundedValue(xp);
+    return this.isMaxed(xp) ? 0 : ((this.progress(xp) / this._stepSize) * 100) | 0;
   }
-  xpRemaining(t) {
-    t = this.boundedValue(t);
-    return this.isMaxed(t) ? 0 : this._stepSize - (t % this._stepSize);
+  xpRemaining(xp) {
+    xp = this.boundedValue(xp);
+    return this.isMaxed(xp) ? 0 : this._stepSize - (xp % this._stepSize);
   }
-  isMaxed(t) {
-    return this.currentLevel(t) >= this._maxLevel;
+  isMaxed(xp) {
+    return this.currentLevel(xp) >= this._maxLevel;
   }
 };

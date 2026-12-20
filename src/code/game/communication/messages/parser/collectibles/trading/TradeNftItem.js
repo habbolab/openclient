@@ -4,8 +4,8 @@ var TradeNftItem = class extends CollectibleBaseItem {
   }
   assetId;
   constructor(wrapper) {
-    let t = wrapper.readLong();
+    let assetId = wrapper.readLong();
     super(wrapper);
-    this.assetId = t;
+    this.assetId = assetId;
   }
 };

@@ -9,8 +9,8 @@ var NewUserHelpView = class extends AvatarContextInfoButtonView {
     this._fadeStartDelay =
       avatarInfoWidget.configuration?.getInteger("room.enter.infostand.fade.start.delay", 5e3) ?? 5e3;
   }
-  static setup(avatarContextInfoButtonView, t, r, a, s) {
-    AvatarContextInfoButtonView.setup(avatarContextInfoButtonView, t, r, a, s, false);
+  static setup(avatarContextInfoButtonView, userId, userName, roomIndex, userType) {
+    AvatarContextInfoButtonView.setup(avatarContextInfoButtonView, userId, userName, roomIndex, userType, false);
   }
   updateWindow() {
     let widget = this.widget;

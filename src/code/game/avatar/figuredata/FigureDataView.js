@@ -14,11 +14,11 @@ var FigureDataView = class {
     this._roomPreviewer = this._widget?.roomPreviewer ?? null;
     this._roomPreviewer?.updateRoomWallsAndFloorVisibility(false, false);
   }
-  update(figureString, t = 0, r = 4) {
+  update(figureString, avatarEffectType = 0, direction = 4) {
     this._figureString = figureString;
     if (this._roomPreviewer?.isRoomEngineReady) {
-      this._roomPreviewer.addAvatarIntoRoom(figureString, t);
-      this._roomPreviewer.updateAvatarDirectionAndLocation(r, r);
+      this._roomPreviewer.addAvatarIntoRoom(figureString, avatarEffectType);
+      this._roomPreviewer.updateAvatarDirectionAndLocation(direction, direction);
       this._roomPreviewer.updatePreviewRoomView(true);
       this._roomPreviewer.updateRoomEngine();
       return;
@@ -33,11 +33,15 @@ var FigureDataView = class {
     this._widget?.showPreview(avatarImage?.getCroppedImage(AvatarSetType.FULL) ?? null);
     avatarImage?.dispose();
   }
-  avatarImageReady(e) {
-    if (e !== this._figureString) return;
+  avatarImageReady(figureString) {
+    if (figureString !== this._figureString) return;
     let avatarImage =
-      this._model?.avatarEditor.manager.avatarRenderManager_.createAvatarImage(e, AvatarScaleType.LARGE, null, this) ??
-      null;
+      this._model?.avatarEditor.manager.avatarRenderManager_.createAvatarImage(
+        figureString,
+        AvatarScaleType.LARGE,
+        null,
+        this,
+      ) ?? null;
     this._widget?.showPreview(avatarImage?.getCroppedImage(AvatarSetType.FULL) ?? null);
     avatarImage?.dispose();
   }

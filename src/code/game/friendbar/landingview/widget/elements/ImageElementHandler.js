@@ -2,14 +2,14 @@ var ImageElementHandler = class {
   static {
     __name(this, "ImageElementHandler");
   }
-  initialize(e, t, r, a) {
-    let s = t;
-    s.assetUri = r[1] ?? "";
-    if (r.length > 2) {
-      s.x = Number.parseInt(r[2]);
+  initialize(landingView, windowModel, parts, genericWidget) {
+    let imageWindow = windowModel;
+    imageWindow.assetUri = parts[1] ?? "";
+    if (parts.length > 2) {
+      imageWindow.x = Number.parseInt(parts[2]);
     }
-    if (r.length > 3) {
-      s.y = Number.parseInt(r[3]);
+    if (parts.length > 3) {
+      imageWindow.y = Number.parseInt(parts[3]);
     }
   }
   refresh() {}
