@@ -3527,16 +3527,13 @@ ${windowType ?? ""}`;
     return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}-${pad(date.getMinutes())}-${pad(date.getSeconds())}.${pad(date.getMilliseconds(), 3)}`;
   }
   static _r6f87e23ba85957(source, fillColor) {
-    let cropRect = source._r64ed5dc848d7dc(4278190080, 0, false);
-    if (fillColor === 0 && cropRect.width === source.width && cropRect.height === source.height)
-      return PNGEncoder.encode(source);
-    let bitmapData = new BitmapData(Math.max(1, cropRect.width), Math.max(1, cropRect.height), true, fillColor);
-    try {
-      bitmapData.copyPixels(source, cropRect, new FlashPoint(), null, null, fillColor !== 0);
-      return PNGEncoder.encode(bitmapData);
-    } finally {
-      bitmapData.dispose();
+    if (fillColor !== 16777215) {
+      source.colorTransform(
+        source.rect,
+        new ColorTransform(((fillColor >> 16) & 255) / 255, ((fillColor >> 8) & 255) / 255, (fillColor & 255) / 255),
+      );
     }
+    return PNGEncoder.encode(source);
   }
   _rd39ae8a7ddd4b3(roomId, canvasId, name, options = {}) {
     let roomCanvas = this.getRoomCanvas(roomId, canvasId);
@@ -3546,51 +3543,57 @@ ${windowType ?? ""}`;
     let zMultipliers = [FurnitureVisualization.Z_MULTIPLIER];
     let {
       bgColor: bgColor = 0,
-      _r67c1baeb6e659e: fullCanvas = false,
-      layer: layer = "all",
-      _r812267fa081f2b: ownUserId,
-      _ra9d7cfc7cbd0cb: hideOwnUser,
-      _rd2188930f6c6bb: p,
-      crop,
+      _r67c1baeb6e659e: fullCanvas = 16777215,
+      _rec13df72e04db1: layer = false,
+      layer: ownUserId = "all",
+      _r812267fa081f2b: hideOwnUser,
+      _ra9d7cfc7cbd0cb: hideOwnAvatar,
+      _rd2188930f6c6bb: crop,
+      crop: image,
     } = options;
-    let image = roomCanvas._re7e27d9e78529a(crop ? 0 : bgColor, fullCanvas, (roomObject) => {
-      let type = roomObject.getType();
-      if (type === RoomEngine.OBJECT_TYPE_ROOM_HIGHLIGHTER || type === RoomEngine.OBJECT_TYPE_SELECTION_ARROW)
-        return { visibility: "hidden" };
-      let isUser = RoomObjectUserTypes.getVisualizationType(type) === RoomObjectUserTypes.USER;
-      let isOwnUser = isUser && roomObject.getId() === ownUserId;
-      let isVisible = isUser ? layer !== "noavatars" : layer === "all" || layer === "noavatars";
-      if (layer === "me") {
-        isVisible = isOwnUser;
-      } else {
-        if (hideOwnUser && isOwnUser) {
-          isVisible = false;
+    let encodedPng = roomCanvas._re7e27d9e78529a(
+      bgColor,
+      layer,
+      (roomObject) => {
+        let type = roomObject.getType();
+        if (type === RoomEngine.OBJECT_TYPE_ROOM_HIGHLIGHTER || type === RoomEngine.OBJECT_TYPE_SELECTION_ARROW)
+          return { visibility: "hidden" };
+        let isUser = RoomObjectUserTypes.getVisualizationType(type) === RoomObjectUserTypes.USER;
+        let isOwnUser = isUser && roomObject.getId() === hideOwnUser;
+        let isVisible = isUser ? ownUserId !== "noavatars" : ownUserId === "all" || ownUserId === "noavatars";
+        if (ownUserId === "me") {
+          isVisible = isOwnUser;
+        } else {
+          if (hideOwnAvatar && isOwnUser) {
+            isVisible = false;
+          }
         }
-      }
-      let visualization = roomObject.getVisualization();
-      let z = visualization instanceof AvatarVisualization ? visualization : null;
-      return {
-        visibility: isVisible ? "visible" : "bounds",
-        _r64e603212ac23f: z?._rb49ae01c466f8d?.instanceId,
-        _r6eafea6894072f: p ? z?._rbba2da77c47647?.instanceId : void 0,
-        avatarImage: isVisible ? z?._rd11e6b88400b14 : null,
-        _r6e105883445000: visualization instanceof FurnitureVisualization ? visualization.filters : zMultipliers,
-      };
-    });
-    let encodedPng;
+        let visualization = roomObject.getVisualization();
+        let z = visualization instanceof AvatarVisualization ? visualization : null;
+        return {
+          visibility: isVisible ? "visible" : "bounds",
+          _r64e603212ac23f: z?._rb49ae01c466f8d?.instanceId,
+          _r6eafea6894072f: crop ? z?._rbba2da77c47647?.instanceId : void 0,
+          avatarImage: isVisible ? z?._rd11e6b88400b14 : null,
+          _r6e105883445000: visualization instanceof FurnitureVisualization ? visualization.filters : zMultipliers,
+        };
+      },
+      image,
+    );
+    let fileReference;
     try {
-      encodedPng = crop ? RoomEngine._r6f87e23ba85957(image, bgColor) : PNGEncoder.encode(image);
+      fileReference = RoomEngine._r6f87e23ba85957(encodedPng, fullCanvas);
     } finally {
-      image.dispose();
+      encodedPng.dispose();
     }
-    let fileReference = new FileReference();
-    fileReference.addEventListener(IOErrorEvent.IO_ERROR, (event) => {
+    let fileReference2 = new FileReference();
+    fileReference2.addEventListener(IOErrorEvent.IO_ERROR, (event) => {
       event instanceof IOErrorEvent;
     });
     try {
-      fileReference.save(encodedPng, fileName + fileSuffix);
+      fileReference2.save(fileReference, fileName + fileSuffix);
     } catch {
-      fileReference.save(encodedPng, "Habbo" + fileSuffix);
+      fileReference2.save(fileReference, "Habbo" + fileSuffix);
     }
   }
   purgeRoomContent() {

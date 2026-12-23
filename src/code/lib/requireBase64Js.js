@@ -1,9 +1,9 @@
-var requireBase64Js = __commonJS((lfe) => {
+var requireBase64Js = __commonJS((bfe) => {
   "use strict";
 
-  lfe.byteLength = Yvt;
-  lfe.toByteArray = Kvt;
-  lfe.fromByteArray = qvt;
+  bfe.byteLength = Yvt;
+  bfe.toByteArray = Kvt;
+  bfe.fromByteArray = qvt;
   var lookup = [];
   var revLookup = [];
   var Qvt = typeof Uint8Array < "u" ? Uint8Array : Array;

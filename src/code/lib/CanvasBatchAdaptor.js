@@ -122,8 +122,8 @@ var initCanvasBatchAdaptor = __esm(() => {
           let patternB = (uvs.y1 - uvs.y0) * inverseWidth;
           let patternC = (uvs.x3 - uvs.x0) * inverseHeight;
           let patternD = (uvs.y3 - uvs.y0) * inverseHeight;
-          let patternTx = uvs.x0 - patternA * drawX - patternC * drawY;
-          let patternTy = uvs.y0 - patternB * drawX - patternD * drawY;
+          let lht = uvs.x0 - patternA * drawX - patternC * drawY;
+          let bht = uvs.y0 - patternB * drawX - patternD * drawY;
           let pixelWidth = texture.source.pixelWidth;
           let pixelHeight = texture.source.pixelHeight;
           CanvasBatchAdaptor._tempPatternMatrix.set(
@@ -131,8 +131,8 @@ var initCanvasBatchAdaptor = __esm(() => {
             patternB * pixelHeight,
             patternC * pixelWidth,
             patternD * pixelHeight,
-            patternTx * pixelWidth,
-            patternTy * pixelHeight,
+            lht * pixelWidth,
+            bht * pixelHeight,
           );
           canvasUtils.applyPatternTransform(pattern, CanvasBatchAdaptor._tempPatternMatrix);
           activeContext.fillStyle = pattern;

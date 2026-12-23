@@ -323,14 +323,14 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
     this.screenOffsetY = destinationPoint.y - flashPoint.y * this.displayScale;
     this._zoomProxyDirty = true;
   }
-  _re7e27d9e78529a(fillColor = 0, fullCanvas = false, overrideResolver) {
-    if (fullCanvas) return this._r43ec2d10d17a92(fillColor, true, overrideResolver);
-    let noSpriteVisibilityChecking = this._noSpriteVisibilityChecking;
+  _re7e27d9e78529a(fillColor = 0, fullCanvas = false, overrideResolver, noSpriteVisibilityChecking = false) {
+    if (fullCanvas) return this._r43ec2d10d17a92(fillColor, true, noSpriteVisibilityChecking, overrideResolver);
+    let scale = this._noSpriteVisibilityChecking;
     this._noSpriteVisibilityChecking = true;
-    let scale = this._scale;
-    let screenOffsetX = this._screenOffsetX;
-    let screenOffsetY = this._screenOffsetY;
-    let quality = this.display.stage?.quality ?? null;
+    let screenOffsetX = this._scale;
+    let screenOffsetY = this._screenOffsetX;
+    let quality = this._screenOffsetY;
+    let quality2 = this.display.stage?.quality ?? null;
     try {
       this.setScale(1);
       this._screenOffsetX = 0;
@@ -340,101 +340,148 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
         this.display.stage.quality = StageQuality.LOW;
       }
       this.render(-1, true);
-      return this._r43ec2d10d17a92(fillColor, false, overrideResolver);
+      return this._r43ec2d10d17a92(fillColor, false, noSpriteVisibilityChecking, overrideResolver);
     } finally {
-      this._noSpriteVisibilityChecking = noSpriteVisibilityChecking;
-      this.setScale(scale);
-      this._screenOffsetX = screenOffsetX;
-      this._screenOffsetY = screenOffsetY;
+      this._noSpriteVisibilityChecking = scale;
+      this.setScale(screenOffsetX);
+      this._screenOffsetX = screenOffsetY;
+      this._screenOffsetY = quality;
       this._zoomProxyDirty = true;
-      if (this.display.stage != null && quality != null) {
-        this.display.stage.quality = quality;
+      if (this.display.stage != null && quality2 != null) {
+        this.display.stage.quality = quality2;
       }
     }
   }
-  _r43ec2d10d17a92(fillColor, fullCanvas, overrideResolver) {
-    let map = new Map();
-    let hiddenSprites = [];
+  _r43ec2d10d17a92(fillColor, fullCanvas, overrideResolver, map) {
+    let hiddenSprites = new Map();
     let boundsSprites = [];
     let savedFilters = [];
-    let savedTextures = new Map();
-    let brightnessFilter = null;
-    let hasDrawnSprite = false;
+    let savedTextures = [];
+    let brightnessFilter = new Map();
+    let hasDrawnSprite = null;
+    let hasVisibleSprite = false;
+    let needsBackdrop = false;
     try {
       for (let i = 0; i < this.activeSpriteCount; i++) {
         let sprite = this.getSprite(i);
-        let sortableSprite = this._sortableSprites[i]?.sprite;
-        if (!sprite?.visible || sortableSprite == null) continue;
-        let override = map.get(sprite.identifier);
-        if (overrideResolver && !override) {
+        let sprite2 = this._sortableSprites[i]?.sprite;
+        if (!sprite?.visible || sprite2 == null) continue;
+        let objectInfo = hiddenSprites.get(sprite.identifier);
+        if (map && !objectInfo) {
           let roomObject = this.container?.getRoomObject(sprite.identifier);
           if (roomObject != null) {
-            override = overrideResolver(roomObject);
-            map.set(sprite.identifier, override);
+            objectInfo = map(roomObject);
+            hiddenSprites.set(sprite.identifier, objectInfo);
           }
         }
         if (
-          override?.visibility === "hidden" ||
-          sortableSprite.instanceId === override?._r64e603212ac23f ||
-          (sortableSprite.spriteType === RoomObjectSpriteType.ROOM_PLANE && sortableSprite.skipMouseHandling)
+          objectInfo?.visibility === "hidden" ||
+          sprite2.instanceId === objectInfo?._r64e603212ac23f ||
+          (sprite2.spriteType === RoomObjectSpriteType.ROOM_PLANE && sprite2.skipMouseHandling)
         ) {
-          hiddenSprites.push(sprite);
+          boundsSprites.push(sprite);
           sprite.visible = false;
           continue;
         }
-        let drawsSprite = override?.visibility !== "bounds" && sortableSprite.instanceId !== override?._r6eafea6894072f;
-        if (drawsSprite) {
-          hasDrawnSprite = true;
+        let isVisible = objectInfo?.visibility !== "bounds" && sprite2.instanceId !== objectInfo?._r6eafea6894072f;
+        if (isVisible) {
+          hasVisibleSprite = true;
+          if (fillColor >>> 24 === 255 && sprite.blendMode !== BlendMode.NORMAL) {
+            needsBackdrop = true;
+          }
         } else {
-          boundsSprites.push(sprite);
+          savedFilters.push(sprite);
         }
         if (
-          override?.avatarImage &&
-          (sortableSprite.spriteType === RoomObjectSpriteType.AVATAR ||
-            sortableSprite.spriteType === RoomObjectSpriteType.AVATAR_OWN)
+          objectInfo?.avatarImage &&
+          (sprite2.spriteType === RoomObjectSpriteType.AVATAR || sprite2.spriteType === RoomObjectSpriteType.AVATAR_OWN)
         ) {
-          savedTextures.set(sprite, sprite.nativeTexture);
-          sprite.nativeTexture = override.avatarImage.texture;
+          brightnessFilter.set(sprite, sprite.nativeTexture);
+          sprite.nativeTexture = objectInfo.avatarImage.texture;
         }
         let filters = sprite.filters;
-        let isAdditive = drawsSprite && sprite.blendMode === BlendMode.ADD;
+        let isAdditive = isVisible && sprite.blendMode === BlendMode.ADD;
         if (!isAdditive && filters.length === 0) continue;
         let keptFilters = filters.filter(
           (filter) =>
             filter !== this._avatarHighlightFilter &&
             filter !== this._canvasHighlightFilter &&
-            !override?._r6e105883445000?.includes(filter),
+            !objectInfo?._r6e105883445000?.includes(filter),
         );
         if (isAdditive) {
-          brightnessFilter ??= createBrightnessToAlphaFilter();
-          keptFilters.push(brightnessFilter);
+          hasDrawnSprite ??= createBrightnessToAlphaFilter();
+          keptFilters.push(hasDrawnSprite);
         } else if (keptFilters.length === filters.length) continue;
-        savedFilters.push({ sprite, filters });
+        savedTextures.push({ sprite, filters });
         sprite.filters = keptFilters;
       }
       let localBounds = this.scene.getPixiContainer().getLocalBounds();
-      let width = fullCanvas ? this._canvasWidth : Math.max(1, Math.ceil(localBounds.width));
-      let height = fullCanvas ? this._canvasHeight : Math.max(1, Math.ceil(localBounds.height));
-      let drawMatrix = fullCanvas
+      let drawWidth = fullCanvas ? this._canvasWidth : Math.max(1, Math.ceil(localBounds.width));
+      let drawHeight = fullCanvas ? this._canvasHeight : Math.max(1, Math.ceil(localBounds.height));
+      let drawTransform = fullCanvas
         ? new FlashMatrix(this.displayScale, 0, 0, this.displayScale, this._screenOffsetX, this._screenOffsetY)
         : new FlashMatrix(1, 0, 0, 1, -localBounds.x, -localBounds.y);
-      for (let boundsSprite of boundsSprites) boundsSprite.visible = false;
-      let bitmapData = new BitmapData(width, height, true, fillColor);
+      for (let sprite of savedFilters) sprite.visible = false;
+      if (!hasVisibleSprite)
+        return new BitmapData(overrideResolver ? 1 : drawWidth, overrideResolver ? 1 : drawHeight, true, fillColor);
+      let draw = __name((target) => {
+        target.draw(this.scene, drawTransform, null, null, null, fullCanvas && this._zoomProxyActive);
+      }, "draw");
+      let bitmapData = new BitmapData(drawWidth, drawHeight, true, overrideResolver ? 0 : fillColor);
       try {
-        if (hasDrawnSprite) {
-          bitmapData.draw(this.scene, drawMatrix, null, null, null, fullCanvas && this._zoomProxyActive);
+        if (needsBackdrop && !overrideResolver) {
+          this._rebc32754a0f48e(bitmapData, fillColor, draw);
+        } else {
+          draw(bitmapData);
         }
-        return bitmapData;
+        if (!overrideResolver) return bitmapData;
+        let contentBounds = bitmapData._r64ed5dc848d7dc(4278190080, 0, false);
+        if (fillColor === 0 && contentBounds.width === drawWidth && contentBounds.height === drawHeight)
+          return bitmapData;
+        let bitmapData2 = new BitmapData(
+          Math.max(1, contentBounds.width),
+          Math.max(1, contentBounds.height),
+          true,
+          fillColor,
+        );
+        try {
+          if (needsBackdrop && !contentBounds.isEmpty()) {
+            drawTransform.tx -= contentBounds.x;
+            drawTransform.ty -= contentBounds.y;
+            this._rebc32754a0f48e(bitmapData2, fillColor, draw);
+          } else {
+            bitmapData2.copyPixels(bitmapData, contentBounds, RoomSpriteCanvas.ZERO_POINT, null, null, fillColor !== 0);
+          }
+          bitmapData.dispose();
+          return bitmapData2;
+        } catch (error) {
+          throw (bitmapData2.dispose(), error);
+        }
       } catch (error) {
         throw (bitmapData.dispose(), error);
       }
     } finally {
-      for (let hiddenSprite of hiddenSprites) hiddenSprite.visible = true;
-      for (let boundsSprite of boundsSprites) boundsSprite.visible = true;
-      for (let [texturedSprite, savedTexture] of savedTextures) texturedSprite.nativeTexture = savedTexture;
-      for (let { sprite: filteredSprite, filters: savedSpriteFilters } of savedFilters)
-        filteredSprite.filters = savedSpriteFilters;
-      brightnessFilter?.destroy();
+      for (let sprite of boundsSprites) sprite.visible = true;
+      for (let sprite of savedFilters) sprite.visible = true;
+      for (let [sprite, texture] of brightnessFilter) sprite.nativeTexture = texture;
+      for (let { sprite, filters: savedFilterList } of savedTextures) sprite.filters = savedFilterList;
+      hasDrawnSprite?.destroy();
+    }
+  }
+  _rebc32754a0f48e(bitmapData, fillColor, draw) {
+    let localBounds = this.scene.getPixiContainer().getLocalBounds();
+    let flashSprite = new FlashSprite();
+    try {
+      flashSprite.graphics.beginFill(fillColor);
+      flashSprite.graphics.drawRect(localBounds.x, localBounds.y, localBounds.width, localBounds.height);
+      flashSprite.graphics.endFill();
+      this.scene.addChildAt(flashSprite, 0);
+      draw(bitmapData);
+    } finally {
+      if (flashSprite.parent === this.scene) {
+        this.scene.removeChild(flashSprite);
+      }
+      flashSprite.getPixiContainer().destroy({ children: true, context: true });
     }
   }
   skipSpriteVisibilityChecking() {

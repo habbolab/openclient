@@ -1144,37 +1144,40 @@ var AvatarInfoWidget = class AvatarInfoWidget extends RoomWidgetBase {
       this.removeView(this._view, false);
     }
     this.removeUseProductViews();
-    !(
-      this._view != null &&
-      this._view.userId === userId &&
-      this._view.userName === userName &&
-      this._view.roomIndex === roomIndex &&
-      this._view.userType === RoomObjectTypeEnum.OBJECT_TYPE_PET
-    ) &&
-      (this._view != null && this.removeView(this._view, false),
-      !this.isGameMode() &&
-        (petInfoData.isOwnPet
-          ? (this._cachedOwnPetMenu == null && (this._cachedOwnPetMenu = new OwnPetMenuView(this)),
-            (this._view = this._cachedOwnPetMenu),
-            OwnPetMenuView.setup(
-              this._cachedOwnPetMenu,
-              userId,
-              userName,
-              roomIndex,
-              RoomObjectTypeEnum.OBJECT_TYPE_PET,
-              petInfoData,
-            ))
-          : (this._cachedPetMenu == null && (this._cachedPetMenu = new PetMenuView(this)),
-            (this._view = this._cachedPetMenu),
-            PetMenuView.setup(
-              this._cachedPetMenu,
-              userId,
-              userName,
-              roomIndex,
-              RoomObjectTypeEnum.OBJECT_TYPE_PET,
-              petInfoData,
-            )),
-        this.checkUpdateNeed()));
+    if (
+      !(
+        this._view != null &&
+        this._view.userId === userId &&
+        this._view.userName === userName &&
+        this._view.roomIndex === roomIndex &&
+        this._view.userType === RoomObjectTypeEnum.OBJECT_TYPE_PET
+      ) &&
+      (this._view != null && this.removeView(this._view, false), !this.isGameMode())
+    ) {
+      this._buttonsSetupRoomIndex = roomIndex;
+      if (petInfoData.isOwnPet) {
+        let ownPetMenu = (this._cachedOwnPetMenu ??= new OwnPetMenuView(this));
+        this._buttonsSetup = () => {
+          this._view = ownPetMenu;
+          OwnPetMenuView.setup(
+            ownPetMenu,
+            userId,
+            userName,
+            roomIndex,
+            RoomObjectTypeEnum.OBJECT_TYPE_PET,
+            petInfoData,
+          );
+        };
+      } else {
+        let petMenu = (this._cachedPetMenu ??= new PetMenuView(this));
+        this._buttonsSetup = () => {
+          this._view = petMenu;
+          PetMenuView.setup(petMenu, userId, userName, roomIndex, RoomObjectTypeEnum.OBJECT_TYPE_PET, petInfoData);
+        };
+      }
+      this.maybeSetupMenuView(roomIndex);
+      this.checkUpdateNeed();
+    }
   }
   updateRentableBotView(
     userId,

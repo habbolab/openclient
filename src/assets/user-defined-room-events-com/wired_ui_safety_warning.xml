@@ -19,6 +19,7 @@
           </variables>
         </text>
         <button name="acknowledge" x="12" y="152" width="350" width_min="350" width_max="350" height="28" params="17" style="3" caption="${wired.ui.safety.acknowledge}"/>
+        <button name="cancel" x="12" y="186" width="350" width_min="350" width_max="350" height="28" params="17" style="3" visible="false" caption="${wired.ui.safety.ignore.cancel}"/>
       </children>
     </frame>
   </window>

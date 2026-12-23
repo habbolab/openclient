@@ -82,3 +82,11 @@ wiredfurni.params.cinematic.fx.duration.transient=Use a duration above 0 to show
 wired.cinematic.indicator=WIRED CAMERA
 room.error.wired.camera_not_controlled=Control the user's camera before applying this camera effect.
 wiredmenu.error_info.10=A camera action ran for a user whose camera is not controlled by WIRED.
+
+memenu.settings.other.ignore.wired.ui.warning=Skip custom window warnings
+wired.ui.safety.ignore.title=Turn off window warnings?
+wired.ui.safety.ignore.message=Room builders write the text in player-made windows and decide what each button does. Scammers can make these windows look official.\n\nNever share your password or login codes.
+wired.ui.safety.ignore.note=This turns off the warning in every room, even after you log back in. You can turn it back on in Other settings.
+wired.ui.safety.ignore.confirm=Turn off warnings
+wired.ui.safety.ignore.countdown=Turn off warnings (%seconds%s)
+wired.ui.safety.ignore.cancel=Keep warnings on

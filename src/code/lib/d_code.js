@@ -558,26 +558,26 @@ var pakoZlibConstants = {
   Z_UNKNOWN: 2,
   Z_DEFLATED: 8,
 };
-var { _tr_init: dmt, _tr_stored_block: MYe, _tr_flush_block: cmt, _tr_tally: p7, _tr_align: fmt } = trees;
+var { _tr_init: dmt, _tr_stored_block: MYe, _tr_flush_block: cmt, _tr_tally: p4, _tr_align: fmt } = trees;
 var {
-  Z_NO_FLUSH: m7,
+  Z_NO_FLUSH: m4,
   Z_PARTIAL_FLUSH: lmt,
   Z_FULL_FLUSH: bmt,
-  Z_FINISH: Gu,
+  Z_FINISH: zu,
   Z_BLOCK: Act,
   Z_OK: bf,
   Z_STREAM_END: Tct,
-  Z_STREAM_ERROR: x4,
+  Z_STREAM_ERROR: C2,
   Z_DATA_ERROR: _mt,
   Z_BUF_ERROR: uYe,
   Z_DEFAULT_COMPRESSION: umt,
   Z_FILTERED: hmt,
-  Z_HUFFMAN_ONLY: Gce,
+  Z_HUFFMAN_ONLY: zce,
   Z_RLE: pmt,
   Z_FIXED: mmt,
   Z_DEFAULT_STRATEGY: gmt,
   Z_UNKNOWN: vmt,
-  Z_DEFLATED: qce,
+  Z_DEFLATED: Jce,
 } = pakoZlibConstants;
 var MAX_MEM_LEVEL = 9;
 var DEFLATE_MAX_WBITS = 15;
@@ -793,10 +793,10 @@ var deflate_stored = __name((state, flush) => {
       (left = state.strstart - state.block_start),
       length > left + state.strm.avail_in && (length = left + state.strm.avail_in),
       length > have && (length = have),
-      length < minBlock && ((length === 0 && flush !== Gu) || flush === m7 || length !== left + state.strm.avail_in))
+      length < minBlock && ((length === 0 && flush !== zu) || flush === m4 || length !== left + state.strm.avail_in))
     )
       break;
-    last = flush === Gu && length === left + state.strm.avail_in ? 1 : 0;
+    last = flush === zu && length === left + state.strm.avail_in ? 1 : 0;
     MYe(state, 0, 0, last);
     state.pending_buf[state.pending - 4] = length;
     state.pending_buf[state.pending - 3] = length >> 8;
@@ -850,7 +850,7 @@ var deflate_stored = __name((state, flush) => {
   }
   return last
     ? BS_FINISH_DONE
-    : flush !== m7 && flush !== Gu && state.strm.avail_in === 0 && state.strstart === state.block_start
+    : flush !== m4 && flush !== zu && state.strm.avail_in === 0 && state.strstart === state.block_start
       ? BS_BLOCK_DONE
       : ((have = state.window_size - state.strstart),
         state.strm.avail_in > have &&
@@ -871,9 +871,9 @@ var deflate_stored = __name((state, flush) => {
         (have = state.pending_buf_size - have > 65535 ? 65535 : state.pending_buf_size - have),
         (minBlock = have > state.w_size ? state.w_size : have),
         (left = state.strstart - state.block_start),
-        (left >= minBlock || ((left || flush === Gu) && flush !== m7 && state.strm.avail_in === 0 && left <= have)) &&
+        (left >= minBlock || ((left || flush === zu) && flush !== m4 && state.strm.avail_in === 0 && left <= have)) &&
           ((length = left > have ? have : left),
-          (last = flush === Gu && state.strm.avail_in === 0 && length === left ? 1 : 0),
+          (last = flush === zu && state.strm.avail_in === 0 && length === left ? 1 : 0),
           MYe(state, state.block_start, length, last),
           (state.block_start += length),
           flushPending(state.strm)),
@@ -885,7 +885,7 @@ var deflate_fast = __name((state, flush) => {
   for (;;) {
     if (state.lookahead < MIN_LOOKAHEAD) {
       fill_window(state);
-      if (state.lookahead < MIN_LOOKAHEAD && flush === m7) return BS_NEED_MORE;
+      if (state.lookahead < MIN_LOOKAHEAD && flush === m4) return BS_NEED_MORE;
       if (state.lookahead === 0) break;
     }
     hashHead = 0;
@@ -899,7 +899,7 @@ var deflate_fast = __name((state, flush) => {
     }
     if (state.match_length >= DEFLATE_MIN_MATCH) {
       if (
-        ((bflush = p7(state, state.strstart - state.match_start, state.match_length - DEFLATE_MIN_MATCH)),
+        ((bflush = p4(state, state.strstart - state.match_start, state.match_length - DEFLATE_MIN_MATCH)),
         (state.lookahead -= state.match_length),
         state.match_length <= state.max_lazy_match && state.lookahead >= DEFLATE_MIN_MATCH)
       ) {
@@ -918,14 +918,14 @@ var deflate_fast = __name((state, flush) => {
         state.ins_h = HASH(state, state.ins_h, state.window[state.strstart + 1]);
       }
     } else {
-      bflush = p7(state, 0, state.window[state.strstart]);
+      bflush = p4(state, 0, state.window[state.strstart]);
       state.lookahead--;
       state.strstart++;
     }
     if (bflush && (flushBlockOnly(state, false), state.strm.avail_out === 0)) return BS_NEED_MORE;
   }
   state.insert = state.strstart < DEFLATE_MIN_MATCH - 1 ? state.strstart : DEFLATE_MIN_MATCH - 1;
-  return flush === Gu
+  return flush === zu
     ? (flushBlockOnly(state, true), state.strm.avail_out === 0 ? BS_FINISH_STARTED : BS_FINISH_DONE)
     : state.sym_next && (flushBlockOnly(state, false), state.strm.avail_out === 0)
       ? BS_NEED_MORE
@@ -938,7 +938,7 @@ var deflate_slow = __name((state, flush) => {
   for (;;) {
     if (state.lookahead < MIN_LOOKAHEAD) {
       fill_window(state);
-      if (state.lookahead < MIN_LOOKAHEAD && flush === m7) return BS_NEED_MORE;
+      if (state.lookahead < MIN_LOOKAHEAD && flush === m4) return BS_NEED_MORE;
       if (state.lookahead === 0) break;
     }
     hashHead = 0;
@@ -966,7 +966,7 @@ var deflate_slow = __name((state, flush) => {
     }
     if (state.prev_length >= DEFLATE_MIN_MATCH && state.match_length <= state.prev_length) {
       maxInsert = state.strstart + state.lookahead - DEFLATE_MIN_MATCH;
-      bflush = p7(state, state.strstart - 1 - state.prev_match, state.prev_length - DEFLATE_MIN_MATCH);
+      bflush = p4(state, state.strstart - 1 - state.prev_match, state.prev_length - DEFLATE_MIN_MATCH);
       state.lookahead -= state.prev_length - 1;
       state.prev_length -= 2;
       do
@@ -981,7 +981,7 @@ var deflate_slow = __name((state, flush) => {
       state.strstart++;
       if (bflush && (flushBlockOnly(state, false), state.strm.avail_out === 0)) return BS_NEED_MORE;
     } else if (state.match_available) {
-      bflush = p7(state, 0, state.window[state.strstart - 1]);
+      bflush = p4(state, 0, state.window[state.strstart - 1]);
       if (bflush) {
         flushBlockOnly(state, false);
       }
@@ -995,11 +995,11 @@ var deflate_slow = __name((state, flush) => {
     }
   }
   if (state.match_available) {
-    bflush = p7(state, 0, state.window[state.strstart - 1]);
+    bflush = p4(state, 0, state.window[state.strstart - 1]);
     state.match_available = 0;
   }
   state.insert = state.strstart < DEFLATE_MIN_MATCH - 1 ? state.strstart : DEFLATE_MIN_MATCH - 1;
-  return flush === Gu
+  return flush === zu
     ? (flushBlockOnly(state, true), state.strm.avail_out === 0 ? BS_FINISH_STARTED : BS_FINISH_DONE)
     : state.sym_next && (flushBlockOnly(state, false), state.strm.avail_out === 0)
       ? BS_NEED_MORE
@@ -1014,7 +1014,7 @@ var deflate_rle = __name((state, flush) => {
   for (;;) {
     if (state.lookahead <= DEFLATE_MAX_MATCH) {
       fill_window(state);
-      if (state.lookahead <= DEFLATE_MAX_MATCH && flush === m7) return BS_NEED_MORE;
+      if (state.lookahead <= DEFLATE_MAX_MATCH && flush === m4) return BS_NEED_MORE;
       if (state.lookahead === 0) break;
     }
     state.match_length = 0;
@@ -1044,19 +1044,19 @@ var deflate_rle = __name((state, flush) => {
       }
     }
     if (state.match_length >= DEFLATE_MIN_MATCH) {
-      bflush = p7(state, 1, state.match_length - DEFLATE_MIN_MATCH);
+      bflush = p4(state, 1, state.match_length - DEFLATE_MIN_MATCH);
       state.lookahead -= state.match_length;
       state.strstart += state.match_length;
       state.match_length = 0;
     } else {
-      bflush = p7(state, 0, state.window[state.strstart]);
+      bflush = p4(state, 0, state.window[state.strstart]);
       state.lookahead--;
       state.strstart++;
     }
     if (bflush && (flushBlockOnly(state, false), state.strm.avail_out === 0)) return BS_NEED_MORE;
   }
   state.insert = 0;
-  return flush === Gu
+  return flush === zu
     ? (flushBlockOnly(state, true), state.strm.avail_out === 0 ? BS_FINISH_STARTED : BS_FINISH_DONE)
     : state.sym_next && (flushBlockOnly(state, false), state.strm.avail_out === 0)
       ? BS_NEED_MORE
@@ -1066,17 +1066,17 @@ var deflate_huff = __name((state, flush) => {
   let bflush;
   for (;;) {
     if (state.lookahead === 0 && (fill_window(state), state.lookahead === 0)) {
-      if (flush === m7) return BS_NEED_MORE;
+      if (flush === m4) return BS_NEED_MORE;
       break;
     }
     state.match_length = 0;
-    bflush = p7(state, 0, state.window[state.strstart]);
+    bflush = p4(state, 0, state.window[state.strstart]);
     state.lookahead--;
     state.strstart++;
     if (bflush && (flushBlockOnly(state, false), state.strm.avail_out === 0)) return BS_NEED_MORE;
   }
   state.insert = 0;
-  return flush === Gu
+  return flush === zu
     ? (flushBlockOnly(state, true), state.strm.avail_out === 0 ? BS_FINISH_STARTED : BS_FINISH_DONE)
     : state.sym_next && (flushBlockOnly(state, false), state.strm.avail_out === 0)
       ? BS_NEED_MORE

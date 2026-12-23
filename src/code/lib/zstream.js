@@ -5,7 +5,7 @@ var {
   Z_SYNC_FLUSH: sgt,
   Z_FULL_FLUSH: ogt,
   Z_FINISH: dgt,
-  Z_OK: $ce,
+  Z_OK: Zce,
   Z_STREAM_END: cgt,
   Z_DEFAULT_COMPRESSION: fgt,
   Z_DEFAULT_STRATEGY: lgt,
@@ -38,7 +38,7 @@ function PakoDeflate(userOptions) {
     options.memLevel,
     options.strategy,
   );
-  if (status !== $ce) throw new Error(messages[status]);
+  if (status !== Zce) throw new Error(messages[status]);
   if (options.header) {
     ___J.deflateSetHeader(this.strm, options.header);
   }
@@ -54,7 +54,7 @@ function PakoDeflate(userOptions) {
       }
     }
     status = ___J.deflateSetDictionary(this.strm, dictionary);
-    if (status !== $ce) throw new Error(messages[status]);
+    if (status !== Zce) throw new Error(messages[status]);
     this._dict_set = true;
   }
 }
@@ -94,7 +94,7 @@ PakoDeflate.prototype.push = function (data, flush) {
       status = ___J.deflateEnd(this.strm);
       this.onEnd(status);
       this.ended = true;
-      return status === $ce;
+      return status === Zce;
     }
     if (strm.avail_out === 0) {
       this.onData(strm.output);
@@ -113,7 +113,7 @@ PakoDeflate.prototype.onData = function (chunk) {
   this.chunks.push(chunk);
 };
 PakoDeflate.prototype.onEnd = function (err) {
-  if (err === $ce) {
+  if (err === Zce) {
     this.result = pakoCommon.flattenChunks(this.chunks);
   }
   this.chunks = [];

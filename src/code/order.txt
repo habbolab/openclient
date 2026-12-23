@@ -3819,7 +3819,6 @@ game/communication/ApiRequest.js
 game/communication/WebApiRequest.js
 game/communication/HabboWebApiSession.js
 lib/ra.js
-lib/oVr.js
 game/communication/HabboCommunicationManager.js
 bootstrap/HabboCommunicationManagerBootstrap.js
 game/communication/login/WebApiLoginProvider.js

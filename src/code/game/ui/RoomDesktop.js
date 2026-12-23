@@ -170,6 +170,18 @@ var RoomDesktop = class RoomDesktop {
   get roomBackgroundColor() {
     return this._roomBackgroundColor;
   }
+  get roomOverlayColor() {
+    return this._roomColor ? 16777215 : this._roomColorValue;
+  }
+  get roomBackgroundFill() {
+    let roomBackgroundColor = this._roomBackgroundColor;
+    if (!this._roomColor) return roomBackgroundColor;
+    let roomColorValue = this._roomColorValue;
+    let red = Math.round((((roomBackgroundColor >> 16) & 255) * ((roomColorValue >> 16) & 255)) / 255);
+    let green = Math.round((((roomBackgroundColor >> 8) & 255) * ((roomColorValue >> 8) & 255)) / 255);
+    let blue = Math.round(((roomBackgroundColor & 255) * (roomColorValue & 255)) / 255);
+    return (red << 16) | (green << 8) | blue;
+  }
   set windowManager(windowManager) {
     this._windowManager = windowManager;
   }
@@ -827,7 +839,7 @@ var RoomDesktop = class RoomDesktop {
       flashSprite.blendMode = BlendMode.MULTIPLY;
       colorizerWrapper.setDisplayObject(flashSprite);
       colorizerWrapper.addEventListener(WindowEvent.WINDOW_EVENT_RESIZED, this.resizeColorizer);
-      this.fillColorizer(colorizerWrapper, this._roomColor ? 16777215 : this._roomColorValue);
+      this.fillColorizer(colorizerWrapper, this.roomOverlayColor);
     }
     let backgroundWrapper = roomView.findChildByName("background_wrapper");
     if (backgroundWrapper != null) {
@@ -1227,7 +1239,7 @@ var RoomDesktop = class RoomDesktop {
   resizeColorizer = __name((event) => {
     let target = event.target;
     if (target != null) {
-      this.fillColorizer(target, this._roomColor ? 16777215 : this._roomColorValue);
+      this.fillColorizer(target, this.roomOverlayColor);
     }
   }, "resizeColorizer");
   resizeBackgroundColorizer = __name((event) => {
@@ -1702,7 +1714,7 @@ var RoomDesktop = class RoomDesktop {
     if (roomView == null) return;
     let colorizerWrapper = roomView.getChildByName("colorizer_wrapper");
     if (colorizerWrapper != null) {
-      this.fillColorizer(colorizerWrapper, this._roomColor ? 16777215 : this._roomColorValue);
+      this.fillColorizer(colorizerWrapper, this.roomOverlayColor);
     }
     this._roomEngine?.setRoomCanvasColor(
       this._roomSession?.roomId ?? 0,
@@ -1724,24 +1736,15 @@ var RoomDesktop = class RoomDesktop {
     let colorizerWrapper = roomView.getChildByName("colorizer_wrapper");
     let backgroundWrapper = roomView.getChildByName("background_wrapper");
     if (colorizerWrapper != null) {
-      this.fillColorizer(colorizerWrapper, this._roomColor ? 16777215 : this._roomColorValue);
+      this.fillColorizer(colorizerWrapper, this.roomOverlayColor);
     }
     if (backgroundWrapper != null) {
       this.fillBackgroundColorizer(backgroundWrapper);
     }
   }
   fillBackgroundColorizer(displayObjectWrapperController) {
-    let roomBackgroundColor = this._roomBackgroundColor;
-    displayObjectWrapperController.visible = roomBackgroundColor !== 0;
-    let color = roomBackgroundColor;
-    if (this._roomColor) {
-      let roomColorValue = this._roomColorValue;
-      let red = Math.round((((roomBackgroundColor >> 16) & 255) * ((roomColorValue >> 16) & 255)) / 255);
-      let green = Math.round((((roomBackgroundColor >> 8) & 255) * ((roomColorValue >> 8) & 255)) / 255);
-      let blue = Math.round(((roomBackgroundColor & 255) * (roomColorValue & 255)) / 255);
-      color = (red << 16) | (green << 8) | blue;
-    }
-    this.fillColorizer(displayObjectWrapperController, color);
+    displayObjectWrapperController.visible = this._roomBackgroundColor !== 0;
+    this.fillColorizer(displayObjectWrapperController, this.roomBackgroundFill);
   }
   fillColorizer(wrapper, color) {
     let displayObject = wrapper.getDisplayObject();

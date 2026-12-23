@@ -92,13 +92,15 @@ var WindowController = class WindowController extends WindowModel {
     return this._immediateClickMode;
   }
   set x(x) {
-    if (x != this._x) {
-      this.setRectangle(x, this._y, this._modelWidth, this._modelHeight);
+    let newX = x | 0;
+    if (newX != this._x) {
+      this.setRectangle(newX, this._y, this._modelWidth, this._modelHeight);
     }
   }
   set y(y) {
-    if (y != this._y) {
-      this.setRectangle(this._x, y, this._modelWidth, this._modelHeight);
+    let newY = y | 0;
+    if (newY != this._y) {
+      this.setRectangle(this._x, newY, this._modelWidth, this._modelHeight);
     }
   }
   set id(id) {

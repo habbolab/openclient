@@ -15,7 +15,7 @@ var deflateStateCheck = __name((strm) => {
     : 0;
 }, "deflateStateCheck");
 var deflateResetKeep = __name((strm) => {
-  if (deflateStateCheck(strm)) return err(strm, x4);
+  if (deflateStateCheck(strm)) return err(strm, C2);
   strm.total_in = strm.total_out = 0;
   strm.data_type = vmt;
   let state = strm.state;
@@ -38,11 +38,11 @@ var deflateReset = __name((strm) => {
   return result;
 }, "deflateReset");
 var deflateSetHeader = __name(
-  (strm, head) => (deflateStateCheck(strm) || strm.state.wrap !== 2 ? x4 : ((strm.state.gzhead = head), bf)),
+  (strm, head) => (deflateStateCheck(strm) || strm.state.wrap !== 2 ? C2 : ((strm.state.gzhead = head), bf)),
   "deflateSetHeader",
 );
 var deflateInit2 = __name((strm, level, method, windowBits, memLevel, strategy) => {
-  if (!strm) return x4;
+  if (!strm) return C2;
   let wrap = 1;
   if (level === umt) {
     level = 6;
@@ -59,7 +59,7 @@ var deflateInit2 = __name((strm, level, method, windowBits, memLevel, strategy) 
   if (
     memLevel < 1 ||
     memLevel > MAX_MEM_LEVEL ||
-    method !== qce ||
+    method !== Jce ||
     windowBits < 8 ||
     windowBits > 15 ||
     level < 0 ||
@@ -68,7 +68,7 @@ var deflateInit2 = __name((strm, level, method, windowBits, memLevel, strategy) 
     strategy > mmt ||
     (windowBits === 8 && wrap !== 1)
   )
-    return err(strm, x4);
+    return err(strm, C2);
   if (windowBits === 8) {
     windowBits = 9;
   }
@@ -99,14 +99,14 @@ var deflateInit2 = __name((strm, level, method, windowBits, memLevel, strategy) 
   return deflateReset(strm);
 }, "deflateInit2");
 var deflateInit = __name(
-  (strm, level) => deflateInit2(strm, level, qce, DEFLATE_MAX_WBITS, DEF_MEM_LEVEL, gmt),
+  (strm, level) => deflateInit2(strm, level, Jce, DEFLATE_MAX_WBITS, DEF_MEM_LEVEL, gmt),
   "deflateInit",
 );
 var deflate = __name((strm, flush) => {
-  if (deflateStateCheck(strm) || flush > Act || flush < 0) return strm ? err(strm, x4) : x4;
+  if (deflateStateCheck(strm) || flush > Act || flush < 0) return strm ? err(strm, C2) : C2;
   let state = strm.state;
-  if (!strm.output || (strm.avail_in !== 0 && !strm.input) || (state.status === FINISH_STATE && flush !== Gu))
-    return err(strm, strm.avail_out === 0 ? uYe : x4);
+  if (!strm.output || (strm.avail_in !== 0 && !strm.input) || (state.status === FINISH_STATE && flush !== zu))
+    return err(strm, strm.avail_out === 0 ? uYe : C2);
   let last_flush = state.last_flush;
   state.last_flush = flush;
   if (state.pending !== 0) {
@@ -115,15 +115,15 @@ var deflate = __name((strm, flush) => {
       state.last_flush = -1;
       return bf;
     }
-  } else if (strm.avail_in === 0 && rank(flush) <= rank(last_flush) && flush !== Gu) return err(strm, uYe);
+  } else if (strm.avail_in === 0 && rank(flush) <= rank(last_flush) && flush !== zu) return err(strm, uYe);
   if (state.status === FINISH_STATE && strm.avail_in !== 0) return err(strm, uYe);
   if (state.status === INIT_STATE && state.wrap === 0) {
     state.status = BUSY_STATE;
   }
   if (state.status === INIT_STATE) {
-    let header = (qce + ((state.w_bits - 8) << 4)) << 8;
+    let header = (Jce + ((state.w_bits - 8) << 4)) << 8;
     let levelFlags = -1;
-    if (state.strategy >= Gce || state.level < 2) {
+    if (state.strategy >= zce || state.level < 2) {
       levelFlags = 0;
     } else {
       if (state.level < 6) {
@@ -172,7 +172,7 @@ var deflate = __name((strm, flush) => {
       put_byte(state, (state.gzhead.time >> 8) & 255);
       put_byte(state, (state.gzhead.time >> 16) & 255);
       put_byte(state, (state.gzhead.time >> 24) & 255);
-      put_byte(state, state.level === 9 ? 2 : state.strategy >= Gce || state.level < 2 ? 4 : 0);
+      put_byte(state, state.level === 9 ? 2 : state.strategy >= zce || state.level < 2 ? 4 : 0);
       put_byte(state, state.gzhead.os & 255);
       if (state.gzhead.extra && state.gzhead.extra.length) {
         put_byte(state, state.gzhead.extra.length & 255);
@@ -189,7 +189,7 @@ var deflate = __name((strm, flush) => {
       put_byte(state, 0),
       put_byte(state, 0),
       put_byte(state, 0),
-      put_byte(state, state.level === 9 ? 2 : state.strategy >= Gce || state.level < 2 ? 4 : 0),
+      put_byte(state, state.level === 9 ? 2 : state.strategy >= zce || state.level < 2 ? 4 : 0),
       put_byte(state, OS_CODE),
       (state.status = BUSY_STATE),
       flushPending(strm),
@@ -305,11 +305,11 @@ var deflate = __name((strm, flush) => {
       return bf;
     }
   }
-  if (strm.avail_in !== 0 || state.lookahead !== 0 || (flush !== m7 && state.status !== FINISH_STATE)) {
+  if (strm.avail_in !== 0 || state.lookahead !== 0 || (flush !== m4 && state.status !== FINISH_STATE)) {
     let blockState =
       state.level === 0
         ? deflate_stored(state, flush)
-        : state.strategy === Gce
+        : state.strategy === zce
           ? deflate_huff(state, flush)
           : state.strategy === pmt
             ? deflate_rle(state, flush)
@@ -339,7 +339,7 @@ var deflate = __name((strm, flush) => {
       return bf;
     }
   }
-  return flush !== Gu
+  return flush !== zu
     ? bf
     : state.wrap <= 0
       ? Tct
@@ -358,17 +358,17 @@ var deflate = __name((strm, flush) => {
         state.pending !== 0 ? bf : Tct);
 }, "deflate$2");
 var deflateEnd = __name((strm) => {
-  if (deflateStateCheck(strm)) return x4;
+  if (deflateStateCheck(strm)) return C2;
   let status = strm.state.status;
   strm.state = null;
   return status === BUSY_STATE ? err(strm, _mt) : bf;
 }, "deflateEnd");
 var deflateSetDictionary = __name((strm, dictionary) => {
   let dictLength = dictionary.length;
-  if (deflateStateCheck(strm)) return x4;
+  if (deflateStateCheck(strm)) return C2;
   let state = strm.state;
   let wrap = state.wrap;
-  if (wrap === 2 || (wrap === 1 && state.status !== INIT_STATE) || state.lookahead) return x4;
+  if (wrap === 2 || (wrap === 1 && state.status !== INIT_STATE) || state.lookahead) return C2;
   if (wrap === 1) {
     strm.adler = adler32_1(strm.adler, dictionary, dictLength, 0);
   }

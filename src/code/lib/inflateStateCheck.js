@@ -4,7 +4,7 @@ var inflateStateCheck = __name((stream) => {
   return !state || state.strm !== stream || state.mode < HEAD || state.mode > SYNC ? 1 : 0;
 }, "inflateStateCheck");
 var inflateResetKeep = __name((stream) => {
-  if (inflateStateCheck(stream)) return zu;
+  if (inflateStateCheck(stream)) return ju;
   let state = stream.state;
   stream.total_in = stream.total_out = state.total = 0;
   stream.msg = "";
@@ -23,10 +23,10 @@ var inflateResetKeep = __name((stream) => {
   state.distcode = state.distdyn = new Int32Array(INFLATE_ENOUGH_DISTS);
   state.sane = 1;
   state.back = -1;
-  return pI;
+  return hI;
 }, "inflateResetKeep");
 var inflateReset = __name((stream) => {
-  if (inflateStateCheck(stream)) return zu;
+  if (inflateStateCheck(stream)) return ju;
   let state = stream.state;
   state.wsize = 0;
   state.whave = 0;
@@ -35,7 +35,7 @@ var inflateReset = __name((stream) => {
 }, "inflateReset");
 var inflateReset2 = __name((stream, windowBits) => {
   let wrap;
-  if (inflateStateCheck(stream)) return zu;
+  if (inflateStateCheck(stream)) return ju;
   let state = stream.state;
   if (windowBits < 0) {
     wrap = 0;
@@ -47,21 +47,21 @@ var inflateReset2 = __name((stream, windowBits) => {
     }
   }
   return windowBits && (windowBits < 8 || windowBits > 15)
-    ? zu
+    ? ju
     : (state.window !== null && state.wbits !== windowBits && (state.window = null),
       (state.wrap = wrap),
       (state.wbits = windowBits),
       inflateReset(stream));
 }, "inflateReset2");
 var inflateInit2 = __name((stream, windowBits) => {
-  if (!stream) return zu;
+  if (!stream) return ju;
   let inflateState = new InflateState();
   stream.state = inflateState;
   inflateState.strm = stream;
   inflateState.window = null;
   inflateState.mode = HEAD;
   let ret = inflateReset2(stream, windowBits);
-  if (ret !== pI) {
+  if (ret !== hI) {
     stream.state = null;
   }
   return ret;
@@ -153,7 +153,7 @@ var inflateCore = __name((stream, flush) => {
   let opts;
   let need;
   let uint8Array2 = new Uint8Array([16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15]);
-  if (inflateStateCheck(stream) || !stream.output || (!stream.input && stream.avail_in !== 0)) return zu;
+  if (inflateStateCheck(stream) || !stream.output || (!stream.input && stream.avail_in !== 0)) return ju;
   state = stream.state;
   if (state.mode === TYPE) {
     state.mode = TYPEDO;
@@ -168,7 +168,7 @@ var inflateCore = __name((stream, flush) => {
   bits = state.bits;
   inCount = availIn;
   outCount = availOut;
-  ret = pI;
+  ret = hI;
   e: for (;;)
     switch (state.mode) {
       case HEAD:
@@ -424,7 +424,7 @@ var inflateCore = __name((stream, flush) => {
         stream.adler = state.check = 1;
         state.mode = TYPE;
       case TYPE:
-        if (flush === Agt || flush === jce) break e;
+        if (flush === Agt || flush === Qce) break e;
       case TYPEDO:
         if (state.last) {
           hold >>>= bits & 7;
@@ -445,7 +445,7 @@ var inflateCore = __name((stream, flush) => {
           case 1:
             fixedtables(state);
             state.mode = LEN_;
-            if (flush === jce) {
+            if (flush === Qce) {
               hold >>>= 2;
               bits -= 2;
               break e;
@@ -477,7 +477,7 @@ var inflateCore = __name((stream, flush) => {
         hold = 0;
         bits = 0;
         state.mode = COPY_;
-        if (flush === jce) break e;
+        if (flush === Qce) break e;
       case COPY_:
         state.mode = COPY;
       case COPY:
@@ -647,7 +647,7 @@ var inflateCore = __name((stream, flush) => {
           break;
         }
         state.mode = LEN_;
-        if (flush === jce) break e;
+        if (flush === Qce) break e;
       case LEN_:
         state.mode = LEN;
       case LEN:
@@ -895,7 +895,7 @@ var inflateCore = __name((stream, flush) => {
         return Pft;
       case SYNC:
       default:
-        return zu;
+        return ju;
     }
   stream.next_out = nextOut;
   stream.avail_out = availOut;
@@ -921,24 +921,24 @@ var inflateCore = __name((stream, flush) => {
     (state.last ? 64 : 0) +
     (state.mode === TYPE ? 128 : 0) +
     (state.mode === LEN_ || state.mode === COPY_ ? 256 : 0);
-  if (((inCount === 0 && outCount === 0) || flush === Dct) && ret === pI) {
+  if (((inCount === 0 && outCount === 0) || flush === Dct) && ret === hI) {
     ret = kgt;
   }
   return ret;
 }, "inflate$2");
 var inflateEnd = __name((stream) => {
-  if (inflateStateCheck(stream)) return zu;
+  if (inflateStateCheck(stream)) return ju;
   let state = stream.state;
   if (state.window) {
     state.window = null;
   }
   stream.state = null;
-  return pI;
+  return hI;
 }, "inflateEnd");
 var inflateGetHeader = __name((stream, head) => {
-  if (inflateStateCheck(stream)) return zu;
+  if (inflateStateCheck(stream)) return ju;
   let state = stream.state;
-  return (state.wrap & 2) === 0 ? zu : ((state.head = head), (head.done = false), pI);
+  return (state.wrap & 2) === 0 ? ju : ((state.head = head), (head.done = false), hI);
 }, "inflateGetHeader");
 var inflateSetDictionary = __name((stream, dictionary) => {
   let length = dictionary.length;
@@ -946,11 +946,11 @@ var inflateSetDictionary = __name((stream, dictionary) => {
   let dictid;
   let ret;
   return inflateStateCheck(stream) || ((state = stream.state), state.wrap !== 0 && state.mode !== DICT)
-    ? zu
+    ? ju
     : state.mode === DICT && ((dictid = 1), (dictid = adler32_1(dictid, dictionary, length, 0)), dictid !== state.check)
       ? Sft
       : ((ret = updatewindow(stream, dictionary, length, length)),
-        ret ? ((state.mode = MEM), Pft) : ((state.havedict = 1), pI));
+        ret ? ((state.mode = MEM), Pft) : ((state.havedict = 1), hI));
 }, "inflateSetDictionary");
 var inflateReset_1 = inflateReset;
 var inflateReset2_1 = inflateReset2;

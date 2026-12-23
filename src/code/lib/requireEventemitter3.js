@@ -1,7 +1,7 @@
 var requireEventemitter3 = __commonJS((JQr, rVe) => {
   "use strict";
 
-  var Y0t = Object.prototype.hasOwnProperty;
+  var Yht = Object.prototype.hasOwnProperty;
   var prefix = "~";
   function Events() {}
   __name(Events, "Events");
@@ -11,15 +11,15 @@ var requireEventemitter3 = __commonJS((JQr, rVe) => {
       prefix = false;
     }
   }
-  function X0t(listener, context, once) {
-    this.fn = listener;
+  function Xht(fn, context, once) {
+    this.fn = fn;
     this.context = context;
     this.once = once || false;
   }
-  __name(X0t, "EE");
+  __name(Xht, "EE");
   function SKe(emitter, event, listener, context, once) {
     if (typeof listener != "function") throw new TypeError("The listener must be a function");
-    var x0t = new X0t(listener, context || emitter, once);
+    var x0t = new Xht(listener, context || emitter, once);
     var eventKey = prefix ? prefix + event : event;
     if (emitter._events[eventKey]) {
       if (emitter._events[eventKey].fn) {
@@ -34,14 +34,14 @@ var requireEventemitter3 = __commonJS((JQr, rVe) => {
     return emitter;
   }
   __name(SKe, "addListener");
-  function Gse(emitter, eventKey) {
+  function zse(emitter, event) {
     if (--emitter._eventsCount === 0) {
       emitter._events = new Events();
     } else {
-      delete emitter._events[eventKey];
+      delete emitter._events[event];
     }
   }
-  __name(Gse, "clearEvent");
+  __name(zse, "clearEvent");
   function EventEmitter() {
     this._events = new Events();
     this._eventsCount = 0;
@@ -53,7 +53,7 @@ var requireEventemitter3 = __commonJS((JQr, rVe) => {
     var key;
     if (this._eventsCount === 0) return names;
     for (key in (events = this._events))
-      if (Y0t.call(events, key)) {
+      if (Yht.call(events, key)) {
         names.push(prefix ? key.slice(1) : key);
       }
     return Object.getOwnPropertySymbols ? names.concat(Object.getOwnPropertySymbols(events)) : names;
@@ -137,13 +137,13 @@ var requireEventemitter3 = __commonJS((JQr, rVe) => {
     var eventKey = prefix ? prefix + event : event;
     if (!this._events[eventKey]) return this;
     if (!listener) {
-      Gse(this, eventKey);
+      zse(this, eventKey);
       return this;
     }
     var listeners = this._events[eventKey];
     if (listeners.fn) {
       if (listeners.fn === listener && (!once || listeners.once) && (!context || listeners.context === context)) {
-        Gse(this, eventKey);
+        zse(this, eventKey);
       }
     } else {
       for (var i = 0, remaining = [], length = listeners.length; i < length; i++)
@@ -157,7 +157,7 @@ var requireEventemitter3 = __commonJS((JQr, rVe) => {
       if (remaining.length) {
         this._events[eventKey] = remaining.length === 1 ? remaining[0] : remaining;
       } else {
-        Gse(this, eventKey);
+        zse(this, eventKey);
       }
     }
     return this;
@@ -167,7 +167,7 @@ var requireEventemitter3 = __commonJS((JQr, rVe) => {
     if (event) {
       eventKey = prefix ? prefix + event : event;
       if (this._events[eventKey]) {
-        Gse(this, eventKey);
+        zse(this, eventKey);
       }
     } else {
       this._events = new Events();

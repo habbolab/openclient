@@ -8,8 +8,8 @@ var requireBuffer = __commonJS((bufferExports) => {
   bufferExports.Buffer = Buffer;
   bufferExports.SlowBuffer = awt;
   bufferExports.INSPECT_MAX_BYTES = 50;
-  var bfe = 2147483647;
-  bufferExports.kMaxLength = bfe;
+  var _fe = 2147483647;
+  bufferExports.kMaxLength = _fe;
   Buffer.TYPED_ARRAY_SUPPORT = Jvt();
   if (!Buffer.TYPED_ARRAY_SUPPORT && typeof console < "u" && typeof console.error == "function") {
     console.error(
@@ -45,7 +45,7 @@ var requireBuffer = __commonJS((bufferExports) => {
     }, "get"),
   });
   function createBuffer(length) {
-    if (length > bfe) throw new RangeError('The value "' + length + '" is invalid for option "size"');
+    if (length > _fe) throw new RangeError('The value "' + length + '" is invalid for option "size"');
     let uint8Array = new Uint8Array(length);
     Object.setPrototypeOf(uint8Array, Buffer.prototype);
     return uint8Array;
@@ -183,8 +183,8 @@ var requireBuffer = __commonJS((bufferExports) => {
   }
   __name(iwt, "fromObject");
   function JYe(length) {
-    if (length >= bfe)
-      throw new RangeError("Attempt to allocate Buffer larger than maximum size: 0x" + bfe.toString(16) + " bytes");
+    if (length >= _fe)
+      throw new RangeError("Attempt to allocate Buffer larger than maximum size: 0x" + _fe.toString(16) + " bytes");
     return length | 0;
   }
   __name(JYe, "checked");
@@ -560,19 +560,19 @@ var requireBuffer = __commonJS((bufferExports) => {
   }
   __name(swt, "hexWrite");
   function owt(buf, string, offset, length) {
-    return _fe(ZYe(string, buf.length - offset), buf, offset, length);
+    return ufe(ZYe(string, buf.length - offset), buf, offset, length);
   }
   __name(owt, "utf8Write");
   function dwt(buf, string, offset, length) {
-    return _fe(wwt(string), buf, offset, length);
+    return ufe(wwt(string), buf, offset, length);
   }
   __name(dwt, "asciiWrite");
   function cwt(buf, string, offset, length) {
-    return _fe(Clt(string), buf, offset, length);
+    return ufe(Clt(string), buf, offset, length);
   }
   __name(cwt, "base64Write");
   function fwt(buf, string, offset, length) {
-    return _fe(ywt(string, buf.length - offset), buf, offset, length);
+    return ufe(ywt(string, buf.length - offset), buf, offset, length);
   }
   __name(fwt, "ucs2Write");
   Buffer.prototype.write = __name(function (string, offset, length, encoding) {
@@ -849,7 +849,7 @@ var requireBuffer = __commonJS((bufferExports) => {
       let first = this[offset];
       let last = this[offset + 7];
       if (first === void 0 || last === void 0) {
-        Are(offset, this.length - 8);
+        Tre(offset, this.length - 8);
       }
       let low = first + this[++offset] * 2 ** 8 + this[++offset] * 2 ** 16 + this[++offset] * 2 ** 24;
       let high = this[++offset] + this[++offset] * 2 ** 8 + this[++offset] * 2 ** 16 + last * 2 ** 24;
@@ -863,7 +863,7 @@ var requireBuffer = __commonJS((bufferExports) => {
       let first = this[offset];
       let last = this[offset + 7];
       if (first === void 0 || last === void 0) {
-        Are(offset, this.length - 8);
+        Tre(offset, this.length - 8);
       }
       let high = first * 2 ** 24 + this[++offset] * 2 ** 16 + this[++offset] * 2 ** 8 + this[++offset];
       let low = this[++offset] * 2 ** 24 + this[++offset] * 2 ** 16 + this[++offset] * 2 ** 8 + last;
@@ -946,7 +946,7 @@ var requireBuffer = __commonJS((bufferExports) => {
       let first = this[offset];
       let last = this[offset + 7];
       if (first === void 0 || last === void 0) {
-        Are(offset, this.length - 8);
+        Tre(offset, this.length - 8);
       }
       let val = this[offset + 4] + this[offset + 5] * 2 ** 8 + this[offset + 6] * 2 ** 16 + (last << 24);
       return (
@@ -962,7 +962,7 @@ var requireBuffer = __commonJS((bufferExports) => {
       let first = this[offset];
       let last = this[offset + 7];
       if (first === void 0 || last === void 0) {
-        Are(offset, this.length - 8);
+        Tre(offset, this.length - 8);
       }
       let val = (first << 24) + this[++offset] * 2 ** 16 + this[++offset] * 2 ** 8 + this[++offset];
       return (
@@ -1433,7 +1433,7 @@ var requireBuffer = __commonJS((bufferExports) => {
   function mwt(buf, offset, byteLength) {
     validateNumber(offset, "offset");
     if (buf[offset] === void 0 || buf[offset + byteLength] === void 0) {
-      Are(offset, buf.length - (byteLength + 1));
+      Tre(offset, buf.length - (byteLength + 1));
     }
   }
   __name(mwt, "checkBounds");
@@ -1457,14 +1457,14 @@ var requireBuffer = __commonJS((bufferExports) => {
     if (typeof value != "number") throw new nodeErrors.ERR_INVALID_ARG_TYPE(name, "number", value);
   }
   __name(validateNumber, "validateNumber");
-  function Are(value, length, type) {
+  function Tre(value, length, type) {
     throw Math.floor(value) !== value
       ? (validateNumber(value, type), new nodeErrors.ERR_OUT_OF_RANGE(type || "offset", "an integer", value))
       : length < 0
         ? new nodeErrors.ERR_BUFFER_OUT_OF_BOUNDS()
         : new nodeErrors.ERR_OUT_OF_RANGE(type || "offset", `>= ${type ? 1 : 0} and <= ${length}`, value);
   }
-  __name(Are, "boundsError");
+  __name(Tre, "boundsError");
   var gwt = /[^+/0-9A-Za-z-_]/g;
   function vwt(str) {
     str = str.split("=")[0];
@@ -1557,13 +1557,13 @@ var requireBuffer = __commonJS((bufferExports) => {
     return XYe.toByteArray(vwt(str));
   }
   __name(Clt, "base64ToBytes");
-  function _fe(src, dst, offset, length) {
+  function ufe(source, destination, offset, length) {
     let index;
-    for (index = 0; index < length && !(index + offset >= dst.length || index >= src.length); ++index)
-      dst[index + offset] = src[index];
+    for (index = 0; index < length && !(index + offset >= destination.length || index >= source.length); ++index)
+      destination[index + offset] = source[index];
     return index;
   }
-  __name(_fe, "blitBuffer");
+  __name(ufe, "blitBuffer");
   function isInstance(obj, type) {
     return (
       obj instanceof type ||

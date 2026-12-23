@@ -23,7 +23,7 @@ var MessageClassManager = class {
   registerMessageEvent(messageEvent) {
     let simpleQualifiedClassName = ClassUtils.getSimpleQualifiedClassName(messageEvent);
     let messageId = this.#eventIdsByClassName.get(simpleQualifiedClassName);
-    if (messageId == null) throw new Error(`d93a15542c820870 ${simpleQualifiedClassName}`);
+    if (messageId == null) throw new Error(`46bc21bea416e25b ${simpleQualifiedClassName}`);
     let existingEvents = this.#messageEventsById.get(messageId);
     if (existingEvents != null && existingEvents.length > 0) {
       messageEvent.parser = existingEvents[0].parser;
@@ -58,20 +58,20 @@ var MessageClassManager = class {
   }
   #registerMessageComposerClass(messageId, composerClass) {
     if (!ClassUtils.implementsInterface(composerClass, IMessageComposer))
-      throw new Error(`4e9db792ad5f1049 ${messageId}`);
+      throw new Error(`55dc66dbd930ffb2 ${messageId}`);
     let simpleQualifiedClassName = ClassUtils.getSimpleQualifiedClassName(composerClass);
     if (this.#composerIdsByClassName.has(simpleQualifiedClassName))
-      throw new Error(`bce9f874bbc73e5a ${simpleQualifiedClassName}`);
+      throw new Error(`e41f3f1d0d825c4a ${simpleQualifiedClassName}`);
     this.#composerIdsByClassName.set(simpleQualifiedClassName, messageId);
     if (composerClass.prototype instanceof IPreEncryptionMessage) {
       this.#preEncryptionComposerIds.set(composerClass.prototype, messageId);
     }
   }
   #registerMessageEventClass(messageId, eventClass) {
-    if (!ClassUtils.implementsInterface(eventClass, IMessageEvent)) throw new Error(`31290bad0f022952 ${messageId}`);
+    if (!ClassUtils.implementsInterface(eventClass, IMessageEvent)) throw new Error(`39dcea7a22558437 ${messageId}`);
     let simpleQualifiedClassName = ClassUtils.getSimpleQualifiedClassName(eventClass);
     if (this.#eventIdsByClassName.has(simpleQualifiedClassName))
-      throw new Error(`52caf16f9fb9d943 ${simpleQualifiedClassName}`);
+      throw new Error(`b14872fe88207816 ${simpleQualifiedClassName}`);
     this.#eventIdsByClassName.set(simpleQualifiedClassName, messageId);
   }
 };

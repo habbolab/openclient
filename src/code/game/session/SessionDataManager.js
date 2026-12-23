@@ -299,6 +299,9 @@ var SessionDataManager = class SessionDataManager extends Component {
   setRoomToolsState(isOpen) {
     this.setUIFlag(UiFlagsEnum.ROOM_TOOLS_OPEN, isOpen);
   }
+  setWiredUIWarningIgnored(ignored) {
+    this.setUIFlag(UiFlagsEnum._r28569598c78557, ignored);
+  }
   refreshFurniData() {
     this._floorItems = new HabboMap();
     this._wallItems = new HabboMap();
@@ -696,9 +699,9 @@ var SessionDataManager = class SessionDataManager extends Component {
           this._ra9a9dd6772375b = null;
           this._r7a7c367183ecf9.set(furniNamesKey, translations);
           if (this._r7a7c367183ecf9.size > SessionDataManager._rc978e7f4efc8c2) {
-            let oldestEntry = this._r7a7c367183ecf9.keys().next();
-            if (!oldestEntry.done) {
-              this._r7a7c367183ecf9.delete(oldestEntry.value);
+            let oldest = this._r7a7c367183ecf9.keys().next();
+            if (!oldest.done) {
+              this._r7a7c367183ecf9.delete(oldest.value);
             }
           }
           this._r08e88f0800219d(translations);

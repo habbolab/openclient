@@ -1,4 +1,4 @@
-var WiredUIController = class {
+var WiredUIController = class WiredUIController {
   constructor(roomEvents) {
     this.roomEvents = roomEvents;
     this._messageEvents = [
@@ -35,6 +35,7 @@ var WiredUIController = class {
   static {
     __name(this, "WiredUIController");
   }
+  static _r3a1008541ce4bc = 6e4;
   _messageEvents;
   _labelViews = new Map();
   _rc7e6e4cc1425f0 = new Map();
@@ -45,6 +46,7 @@ var WiredUIController = class {
   _r5284bab3f5dbc6 = 0;
   _ra5506a9ca0f061 = null;
   _r29d8d4cc588b63 = false;
+  _r6ebe48a4998703 = 0;
   _disposed = false;
   isSupported(configurationType) {
     return (
@@ -89,17 +91,17 @@ var WiredUIController = class {
     }
   }
   _r78eb1ef52c7d96() {
-    if (!this._r29d8d4cc588b63 && this._ra5506a9ca0f061 == null) {
-      this._ra5506a9ca0f061 = new WiredUISafetyWarningView(this);
+    if (!(
+      this._r29d8d4cc588b63 ||
+      this._ra5506a9ca0f061 != null ||
+      getTimer() < this._r6ebe48a4998703 ||
+      (this.roomEvents.sessionDataManager.uiFlags & UiFlagsEnum._r28569598c78557) !== 0
+    )) {
+      this._ra5506a9ca0f061 = new WiredUISafetyWarningView(this.roomEvents, () => {
+        this._r29d8d4cc588b63 = true;
+        this._ra5506a9ca0f061 = null;
+      });
     }
-  }
-  _rbbde012525ef32() {
-    this._r29d8d4cc588b63 = true;
-    this._r128451e3887f54();
-  }
-  _r128451e3887f54() {
-    this._ra5506a9ca0f061?.dispose();
-    this._ra5506a9ca0f061 = null;
   }
   _rc80ec5292a3474(data) {
     if (!this.isSupported(data.type)) return;
@@ -147,7 +149,11 @@ var WiredUIController = class {
     }
   }
   clear() {
-    this._r128451e3887f54();
+    if (this._ra5506a9ca0f061 != null) {
+      this._r6ebe48a4998703 = getTimer() + WiredUIController._r3a1008541ce4bc;
+      this._ra5506a9ca0f061.dispose();
+      this._ra5506a9ca0f061 = null;
+    }
     for (let view of this._labelViews.values()) view.dispose();
     this._labelViews.clear();
     this._r2d5e450fc81173?.hide();

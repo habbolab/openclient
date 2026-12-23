@@ -1,7 +1,9 @@
-var OtherSettingsView = class {
+var OtherSettingsView = class OtherSettingsView {
   static {
     __name(this, "OtherSettingsView");
   }
+  static _r3539d8de00e6f8 = "wired.ui.safety.ignore.enabled";
+  _ra73e500358cc73 = null;
   _window = null;
   _toolbar;
   _r45bfdf35620222 = null;
@@ -39,13 +41,21 @@ var OtherSettingsView = class {
     this._window.procedure = this.onButtonClicked;
     this._window.findChildByName("ignore_room_invites_checkbox").isSelected =
       this._toolbar.messenger?.getRoomInvitesIgnored() ?? false;
-    let collapseAvatarActionsCheckbox = this._window.findChildByName("collapse_avatar_actions_checkbox");
-    if (collapseAvatarActionsCheckbox != null) {
-      collapseAvatarActionsCheckbox.isSelected = avatarContextMenuSettings.collapsed;
-    }
-    let collapseAvatarActionsLabel = this._window.findChildByName("collapse_avatar_actions_label");
+    let collapseAvatarActionsCheckbox = OtherSettingsView._r3539d8de00e6f8;
+    this._ra01d4ebc19ddab.visible =
+      this._toolbar.roomEvents != null &&
+      (this._toolbar.propertyExists(collapseAvatarActionsCheckbox)
+        ? this._toolbar.getBoolean(collapseAvatarActionsCheckbox)
+        : true);
+    this._r4e06850d7253b7.isSelected =
+      ((this._toolbar.sessionDataManager?.uiFlags ?? 0) & UiFlagsEnum._r28569598c78557) !== 0;
+    let collapseAvatarActionsLabel = this._window.findChildByName("collapse_avatar_actions_checkbox");
     if (collapseAvatarActionsLabel != null) {
-      collapseAvatarActionsLabel.caption = this.localize(
+      collapseAvatarActionsLabel.isSelected = avatarContextMenuSettings.collapsed;
+    }
+    let disableRoomCameraFollow = this._window.findChildByName("collapse_avatar_actions_label");
+    if (disableRoomCameraFollow != null) {
+      disableRoomCameraFollow.caption = this.localize(
         "memenu.settings.other.avatar.clickthrough",
         "Click through avatars",
       );
@@ -80,33 +90,33 @@ var OtherSettingsView = class {
     this._window.addEventListener(WindowEvent.WINDOW_EVENT_DESTROYED, this._r47f914644414cc);
     this._toolbar.roomEngine?.events.addEventListener?.(RoomEngineEvent._r9d043af42ab042, this._r954a8bc142b5f1);
     this._r954a8bc142b5f1();
-    let disableRoomCameraFollow = this._window.findChildByName("disable_room_camera_follow");
-    let boolean = this._toolbar.getBoolean("room.camera.follow_user");
-    if (disableRoomCameraFollow != null) {
-      disableRoomCameraFollow.visible = boolean;
+    let boolean = this._window.findChildByName("disable_room_camera_follow");
+    let smsVerificationEnabled = this._toolbar.getBoolean("room.camera.follow_user");
+    if (boolean != null) {
+      boolean.visible = smsVerificationEnabled;
     }
-    if (boolean) {
+    if (smsVerificationEnabled) {
       this._window.findChildByName("disable_room_camera_follow_checkbox").isSelected =
         this._toolbar.sessionDataManager?.isRoomCameraFollowDisabled ?? false;
     }
-    let smsVerificationEnabled = this._toolbar.getBoolean("sms.identity.verification.enabled");
-    let phoneVerified =
+    let phoneVerified = this._toolbar.getBoolean("sms.identity.verification.enabled");
+    let phoneCollectionNeverAgain =
       this._toolbar.getInteger("phone.verification.status", PhoneNumberVerificationStatusEnum.NON_EXISTING) ===
       PhoneNumberVerificationStatusEnum.VERIFIED;
-    let phoneCollectionNeverAgain =
+    let smsVerificationButtonEnabled =
       this._toolbar.getInteger("phone.collection.status", PhoneNumberCollectStateEnum.NON_EXISTING) ===
       PhoneNumberCollectStateEnum.NEVER_AGAIN;
-    let smsVerificationButtonEnabled = this._toolbar.getBoolean("sms.identity.verification.button.enabled");
-    let phoneCollectionNonExisting =
+    let phoneCollectionNonExisting = this._toolbar.getBoolean("sms.identity.verification.button.enabled");
+    let showResetButton =
       this._toolbar.getInteger("phone.collection.status", PhoneNumberCollectStateEnum.NON_EXISTING) ===
       PhoneNumberCollectStateEnum.NON_EXISTING;
-    let showResetButton =
-      smsVerificationEnabled &&
-      !phoneVerified &&
-      (phoneCollectionNeverAgain || (smsVerificationButtonEnabled && phoneCollectionNonExisting));
-    let resetButton = this._window.findChildByName("btn_reset_phone_number_collection");
-    if (resetButton != null) {
-      resetButton.visible = showResetButton;
+    let resetButton =
+      phoneVerified &&
+      !phoneCollectionNeverAgain &&
+      (smsVerificationButtonEnabled || (phoneCollectionNonExisting && showResetButton));
+    let resetPhoneNumberCollection = this._window.findChildByName("btn_reset_phone_number_collection");
+    if (resetPhoneNumberCollection != null) {
+      resetPhoneNumberCollection.visible = resetButton;
     }
     this.updateSettingsLayout();
   }
@@ -117,17 +127,24 @@ var OtherSettingsView = class {
       this._toolbar.connection?.send(new SetKeyboardLayoutMessageComposer(selection));
     }
   }, "_rfdf8ff00187444");
+  _raaa31de220640e = __name(() => {
+    this._toolbar.sessionDataManager.setWiredUIWarningIgnored(true);
+    this._r4e06850d7253b7.isSelected = true;
+    this._ra73e500358cc73 = null;
+  }, "_raaa31de220640e");
   _r47f914644414cc = __name(() => {
+    this._ra73e500358cc73?.dispose();
+    this._ra73e500358cc73 = null;
     this._toolbar?.roomEngine?.events.removeEventListener?.(RoomEngineEvent._r9d043af42ab042, this._r954a8bc142b5f1);
   }, "_r47f914644414cc");
   _r954a8bc142b5f1 = __name(() => {
-    let disableRoomCameraFollow = this._window?.findChildByName("disable_room_camera_follow");
-    let roomCameraFollowCheckbox = this._window?.findChildByName("disable_room_camera_follow_checkbox");
-    if (roomCameraFollowCheckbox != null) {
-      roomCameraFollowCheckbox.isSelected = this._toolbar?.sessionDataManager?.isRoomCameraFollowDisabled ?? false;
+    let event = this._window?.findChildByName("disable_room_camera_follow");
+    let selection = this._window?.findChildByName("disable_room_camera_follow_checkbox");
+    if (selection != null) {
+      selection.isSelected = this._toolbar?.sessionDataManager?.isRoomCameraFollowDisabled ?? false;
     }
-    if (disableRoomCameraFollow != null) {
-      WindowUtils.disableSection(disableRoomCameraFollow, this._toolbar?.roomEngine?._rcd3705bdcee63e ?? false);
+    if (event != null) {
+      WindowUtils.disableSection(event, this._toolbar?.roomEngine?._rcd3705bdcee63e ?? false);
     }
   }, "_r954a8bc142b5f1");
   updateSettingsLayout() {
@@ -143,10 +160,10 @@ var OtherSettingsView = class {
     return this._toolbar?.localization?.getLocalization(key, defaultValue) ?? defaultValue;
   }
   onOnlineIndicatorPreferenceChanged = __name((event) => {
-    let selection = this._onlineIndicatorDropMenu?.selection ?? -1;
-    if (!(selection < OnlineIndicatorPreferenceEnum.EVERYONE)) {
-      this._toolbar?.messenger?.setOnlineIndicatorPreference(selection);
-      this._toolbar?.connection?.send(new SetOnlineIndicatorPreferenceMessageComposer(selection));
+    let target = this._onlineIndicatorDropMenu?.selection ?? -1;
+    if (!(target < OnlineIndicatorPreferenceEnum.EVERYONE)) {
+      this._toolbar?.messenger?.setOnlineIndicatorPreference(target);
+      this._toolbar?.connection?.send(new SetOnlineIndicatorPreferenceMessageComposer(target));
     }
   }, "onOnlineIndicatorPreferenceChanged");
   onButtonClicked = __name((event, target) => {
@@ -162,6 +179,14 @@ var OtherSettingsView = class {
             this._toolbar.connection?.send(
               new SetIgnoreRoomInvitesMessageComposer(this._toolbar.messenger.getRoomInvitesIgnored()),
             );
+          }
+          break;
+        case "ignore_wired_ui_warning_checkbox":
+          if (this._r4e06850d7253b7.isSelected) {
+            this._r4e06850d7253b7.isSelected = false;
+            this._ra73e500358cc73 = this._toolbar.roomEvents._r56de98b7d2dd71(this._raaa31de220640e);
+          } else {
+            this._toolbar.sessionDataManager.setWiredUIWarningIgnored(false);
           }
           break;
         case "collapse_avatar_actions_checkbox":
@@ -184,4 +209,10 @@ var OtherSettingsView = class {
           break;
       }
   }, "onButtonClicked");
+  get _ra01d4ebc19ddab() {
+    return this.window.findChildByName("ignore_wired_ui_warning");
+  }
+  get _r4e06850d7253b7() {
+    return this.window.findChildByName("ignore_wired_ui_warning_checkbox");
+  }
 };

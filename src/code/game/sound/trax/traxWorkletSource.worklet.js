@@ -1,11 +1,11 @@
-var p = Object.defineProperty;
-var o = (target, value) => p(target, "name", { value, configurable: true });
+var m = Object.defineProperty;
+var h = (target, value) => m(target, "name", { value, configurable: true });
 var TraxSampleData = class TraxSampleData {
   constructor(id) {
     this._id = id;
   }
   static {
-    o(this, "TraxSampleData");
+    h(this, "TraxSampleData");
   }
   static SAMPLE_VALUE_MULTIPLIER = 1 / 32768;
   static MASK_8BIT = 255;
@@ -164,7 +164,7 @@ var TraxMixer = class TraxMixer {
     this._position = mixStartPosition;
   }
   static {
-    o(this, "TraxMixer");
+    h(this, "TraxMixer");
   }
   static BUFFER_LENGTH = 8192;
   _mixingBuffer = new Array(TraxMixer.BUFFER_LENGTH).fill(0);
@@ -241,24 +241,24 @@ var TraxMixer = class TraxMixer {
     }
   }
 };
-var _ = class extends AudioWorkletProcessor {
+var p = class extends AudioWorkletProcessor {
   static {
-    o(this, "_i0e74bc3a09a08c");
+    h(this, "_i288ef4fca03176");
   }
-  _workletMixer;
-  _workletBlock = new Float32Array(TraxMixer.BUFFER_LENGTH);
+  _r08a34998cd006f;
+  _r2268a6888394d4 = new Float32Array(TraxMixer.BUFFER_LENGTH);
   _workletBlockLength = 0;
-  _workletBlockIndex = 0;
+  _r824ea26724a7c0 = 0;
   _started = false;
-  _stopAtTime = Number.POSITIVE_INFINITY;
+  _r4d78ed7d374fa2 = Number.POSITIVE_INFINITY;
   constructor(options) {
     super();
     let processorOptions = options.processorOptions;
     let samples = processorOptions.samples.map((snapshot) => TraxSampleData.fromSnapshot(snapshot));
-    let sequence = processorOptions.sequence.map((channel) =>
-      channel.map(([start, sampleIndex]) => ({ start, sample: samples[sampleIndex] })),
+    let sequence = processorOptions.sequence.map((track) =>
+      track.map(([start, sampleIndex]) => ({ start, sample: samples[sampleIndex] })),
     );
-    this._workletMixer = new TraxMixer(
+    this._r08a34998cd006f = new TraxMixer(
       sequence,
       processorOptions.length,
       processorOptions.start,
@@ -268,38 +268,38 @@ var _ = class extends AudioWorkletProcessor {
     );
     this.port.onmessage = (event) => {
       if (event.data[0] === "stop") {
-        this._workletMixer = null;
+        this._r08a34998cd006f = null;
       } else {
-        this._stopAtTime = event.data[1];
+        this._r4d78ed7d374fa2 = event.data[1];
       }
     };
   }
   process(i, outputs) {
-    let outputChannels = outputs[0];
-    if (this._workletMixer == null || outputChannels.length === 0) return false;
+    let output = outputs[0];
+    if (this._r08a34998cd006f == null || output.length === 0) return false;
     if (!this._started) {
       this._started = true;
       this.port.postMessage(["started", currentTime]);
     }
-    let length = outputChannels[0].length;
+    let length = output[0].length;
     for (let i = 0; i < length; i++) {
-      if (currentTime + i / sampleRate >= this._stopAtTime) return this.complete();
+      if (currentTime + i / sampleRate >= this._r4d78ed7d374fa2) return this.complete();
       if (
-        this._workletBlockIndex === this._workletBlockLength &&
-        ((this._workletBlockLength = this._workletMixer.read(this._workletBlock, true)),
-        (this._workletBlockIndex = 0),
+        this._r824ea26724a7c0 === this._workletBlockLength &&
+        ((this._workletBlockLength = this._r08a34998cd006f.read(this._r2268a6888394d4, true)),
+        (this._r824ea26724a7c0 = 0),
         this._workletBlockLength === 0)
       )
         return this.complete();
-      let sample = this._workletBlock[this._workletBlockIndex++];
-      for (let channel of outputChannels) channel[i] = sample;
+      let sampleValue = this._r2268a6888394d4[this._r824ea26724a7c0++];
+      for (let channel of output) channel[i] = sampleValue;
     }
     return true;
   }
   complete() {
-    this._workletMixer = null;
+    this._r08a34998cd006f = null;
     this.port.postMessage(["complete"]);
     return false;
   }
 };
-registerProcessor("habbo-trax", _);
+registerProcessor("habbo-trax", p);

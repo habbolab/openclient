@@ -3,7 +3,7 @@ var inflateObjectToString = Object.prototype.toString;
 var {
   Z_NO_FLUSH: rvt,
   Z_FINISH: ivt,
-  Z_OK: hre,
+  Z_OK: pre,
   Z_STREAM_END: IYe,
   Z_NEED_DICT: xYe,
   Z_STREAM_ERROR: avt,
@@ -32,7 +32,7 @@ function PakoInflateStream(userOptions) {
   this.strm = new zstream();
   this.strm.avail_out = 0;
   let status = inflate_1.inflateInit2(this.strm, options.windowBits);
-  if (status !== hre) throw new Error(messages[status]);
+  if (status !== pre) throw new Error(messages[status]);
   this.header = new GZheaderExport();
   inflate_1.inflateGetHeader(this.strm, this.header);
   if (
@@ -41,7 +41,7 @@ function PakoInflateStream(userOptions) {
       ? (options.dictionary = pakoStrings.string2buf(options.dictionary))
       : inflateObjectToString.call(options.dictionary) === "[object ArrayBuffer]" &&
         (options.dictionary = new Uint8Array(options.dictionary)),
-    options.raw && ((status = inflate_1.inflateSetDictionary(this.strm, options.dictionary)), status !== hre))
+    options.raw && ((status = inflate_1.inflateSetDictionary(this.strm, options.dictionary)), status !== pre))
   )
     throw new Error(messages[status]);
 }
@@ -70,7 +70,7 @@ PakoInflateStream.prototype.push = function (data, mode) {
         status === xYe &&
           dictionary &&
           ((status = inflate_1.inflateSetDictionary(strm, dictionary)),
-          status === hre ? (status = inflate_1.inflate(strm, flushMode)) : status === oft && (status = xYe));
+          status === pre ? (status = inflate_1.inflate(strm, flushMode)) : status === oft && (status = xYe));
       strm.avail_in > 0 && status === IYe && strm.state.wrap > 0 && data[strm.next_in] !== 0;
     ) {
       inflate_1.inflateReset(strm);
@@ -98,7 +98,7 @@ PakoInflateStream.prototype.push = function (data, mode) {
         }
         this.onData(text);
       } else this.onData(strm.output.length === strm.next_out ? strm.output : strm.output.subarray(0, strm.next_out));
-    if (!(status === hre && availOut === 0)) {
+    if (!(status === pre && availOut === 0)) {
       if (status === IYe) {
         status = inflate_1.inflateEnd(this.strm);
         this.onEnd(status);
@@ -114,7 +114,7 @@ PakoInflateStream.prototype.onData = function (chunk) {
   this.chunks.push(chunk);
 };
 PakoInflateStream.prototype.onEnd = function (err) {
-  if (err === hre) {
+  if (err === pre) {
     if (this.options.to === "string") {
       this.result = this.chunks.join("");
     } else {

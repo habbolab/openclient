@@ -14,7 +14,7 @@
           </variables>
         </text>
         <container x="40" y="24" width="162" height="1" params="786640" style="0" name="line" color="0xffff2f2f2f" background="true"/>
-        <itemlist x="10" y="35" width="222" height="209" params="16" style="3" name="other_settings_options">
+        <itemlist x="10" y="35" width="222" height="232" params="16" style="3" name="other_settings_options">
           <children>
             <itemlist_horizontal x="0" y="0" width="267" height="16" params="16" style="3" name="ignore_room_invites">
               <children>
@@ -58,23 +58,38 @@
               </children>
               <variables><var key="spacing" value="5" type="int"/></variables>
             </itemlist_horizontal>
-            <text x="0" y="69" width="222" height="17" params="144" style="100" name="online_indicator_preference_label" caption="%24%7Bmemenu.settings.other.friend.online.notification.title%7D">
+            <itemlist_horizontal x="0" y="69" width="222" height="16" params="16" style="3" name="ignore_wired_ui_warning">
+              <children>
+                <checkbox x="0" y="1" width="15" height="15" params="17" style="3" name="ignore_wired_ui_warning_checkbox"/>
+                <label x="20" y="0" width="202" height="17" params="16" style="100" caption="${memenu.settings.other.ignore.wired.ui.warning}">
+                  <variables>
+                    <var key="text_style" value="u_regular" type="String"/>
+                    <var key="text_color" value="0xffffff" type="hex"/>
+                  </variables>
+                </label>
+              </children>
+              <variables>
+                <var key="spacing" value="5" type="int"/>
+                <var key="resize_on_item_update" value="true" type="Boolean"/>
+              </variables>
+            </itemlist_horizontal>
+            <text x="0" y="92" width="222" height="17" params="144" style="100" name="online_indicator_preference_label" caption="%24%7Bmemenu.settings.other.friend.online.notification.title%7D">
               <variables>
                 <var key="text_color" value="0xffffff" type="hex"/>
                 <var key="text_style" value="u_regular" type="String"/>
                 <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
               </variables>
             </text>
-            <dropmenu x="0" y="93" width="222" height="24" params="177" style="0" name="online_indicator_preference"/>
-            <text x="0" y="124" width="222" height="17" params="144" style="100" name="keyboard_layout_label" caption="${memenu.settings.other.keyboard_layout}">
+            <dropmenu x="0" y="116" width="222" height="24" params="177" style="0" name="online_indicator_preference"/>
+            <text x="0" y="147" width="222" height="17" params="144" style="100" name="keyboard_layout_label" caption="${memenu.settings.other.keyboard_layout}">
               <variables>
                 <var key="text_color" value="0xffffff" type="hex"/>
                 <var key="text_style" value="u_regular" type="String"/>
                 <var key="mouse_wheel_enabled" value="false" type="Boolean"/>
               </variables>
             </text>
-            <dropmenu x="0" y="148" width="222" height="24" params="177" style="0" name="keyboard_layout"/>
-            <button x="10" y="179" width="210" height="30" params="131089" style="3" name="btn_reset_phone_number_collection" caption="%24%7Bmemenu.settings.reset.phone.number.collection%7D" width_max="210">
+            <dropmenu x="0" y="171" width="222" height="24" params="177" style="0" name="keyboard_layout"/>
+            <button x="10" y="202" width="210" height="30" params="131089" style="3" name="btn_reset_phone_number_collection" caption="%24%7Bmemenu.settings.reset.phone.number.collection%7D" width_max="210">
               <variables>
                 <var key="text_style" value="button_shiny_regular" type="String"/>
               </variables>

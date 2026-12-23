@@ -88,18 +88,18 @@ var requireDesUtils = __commonJS((exports) => {
   exports.r28shl = __name(function (value, shift) {
     return ((value << shift) & 268435455) | (value >>> (28 - shift));
   }, "r28shl");
-  var tle = [
+  var rle = [
     14, 11, 17, 4, 27, 23, 25, 0, 13, 22, 7, 18, 5, 9, 16, 24, 2, 20, 12, 21, 1, 8, 15, 26, 15, 4, 25, 19, 9, 1, 26, 16,
     5, 11, 23, 8, 12, 7, 17, 0, 22, 3, 10, 14, 6, 20, 27, 24,
   ];
   exports.pc2 = __name(function (inLeft, inRight, output, outputOffset) {
-    for (var outLeft = 0, outRight = 0, half = tle.length >>> 1, index = 0; index < half; index++) {
+    for (var outLeft = 0, outRight = 0, half = rle.length >>> 1, index = 0; index < half; index++) {
       outLeft <<= 1;
-      outLeft |= (inLeft >>> tle[index]) & 1;
+      outLeft |= (inLeft >>> rle[index]) & 1;
     }
-    for (var index = half; index < tle.length; index++) {
+    for (var index = half; index < rle.length; index++) {
       outRight <<= 1;
-      outRight |= (inRight >>> tle[index]) & 1;
+      outRight |= (inRight >>> rle[index]) & 1;
     }
     output[outputOffset + 0] = outLeft >>> 0;
     output[outputOffset + 1] = outRight >>> 0;

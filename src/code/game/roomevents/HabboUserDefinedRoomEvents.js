@@ -313,6 +313,9 @@ var HabboUserDefinedRoomEvents = class extends Component {
   showToolbarMenuButton() {
     return this._wiredMenu.isEnabled && this._wiredMenu.hasReadPermission && this.wiredMenu.wiredMenuButton;
   }
+  _r56de98b7d2dd71(onConfirm) {
+    return new WiredUISafetyWarningView(this, onConfirm, true);
+  }
   _r245e8ba13f7abd(isUser, targetId, optionId) {
     this.send(new WiredContextMenuOptionSelectedMessageComposer(isUser, targetId, optionId));
   }

@@ -375,8 +375,9 @@ var ChatInputWidgetHandler = class ChatInputWidgetHandler {
           let options = words.slice(1).map((option) => option.toLowerCase());
           let includeBackground = options.includes("bg") || options.includes("background");
           container.roomEngine?._rd39ae8a7ddd4b3(container.roomSession.roomId, container.getFirstCanvasId(), roomName, {
-            bgColor: includeBackground ? (4278190080 | container.roomBackgroundColor) >>> 0 : 0,
-            _r67c1baeb6e659e: options.includes("view"),
+            bgColor: includeBackground ? (4278190080 | container.roomBackgroundFill) >>> 0 : 0,
+            _r67c1baeb6e659e: container.roomOverlayColor,
+            _rec13df72e04db1: options.includes("view"),
             layer: options.find((option) => option === "me" || option === "avatars" || option === "noavatars"),
             _r812267fa081f2b: container.roomSession.ownUserRoomId,
             _ra9d7cfc7cbd0cb: options.includes("nome"),
