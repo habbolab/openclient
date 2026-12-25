@@ -8,7 +8,7 @@ const load = () => {
   vm.runInNewContext(readFileSync(new URL('../extensions/start/start.js', import.meta.url), 'utf8'), context);
   return context.startPage;
 };
-const { HOTELS: hotels, parse, session, order, knownVersions, target, ownKey, ownCache, clearKeys, clearCaches } = load();
+const { HOTELS: hotels, parse, session, order, knownVersions, target, versionChoices, ownKey, ownCache, clearKeys, clearCaches } = load();
 const plain = (value) => JSON.parse(JSON.stringify(value));
 const HOTELS = plain(hotels);
 const TICKET = '0123456789abcdef-0123.v4';
@@ -107,6 +107,15 @@ test('with no versions known, auto uses the built-in release', () => {
 test('built: picks a shipped protocol, or the built-in one when it is not shipped', () => {
   assert.deepEqual(plain(target('com', 'built:140', KNOWN, BUILT)), { major: '140', built: true });
   assert.deepEqual(plain(target('com', 'built:99', KNOWN, BUILT)), { major: '145', built: true });
+});
+
+test('the version picker leads with public and beta, then every other release from new to old', () => {
+  const choices = (hotel, known) => plain(versionChoices(hotel, known, BUILT)).map(({ value, major, kind }) => `${kind} ${major} ${value}`);
+  assert.deepEqual(choices('com', { ...KNOWN, protocols: ['143', '146', '147', '148'] }), [
+    'public 147 auto', 'beta 148 beta', 'older 146 146', 'older 145 built:145', 'older 143 143', 'older 140 built:140',
+  ]);
+  assert.deepEqual(choices('nl', { hotels: { nl: '146' }, protocols: ['146'] }), ['public 146 auto', 'older 145 built:145', 'older 140 built:140']);
+  assert.deepEqual(choices('com', null), ['public 145 auto', 'older 140 built:140']);
 });
 
 test('clearing storage only touches what openclient and the client keep', () => {

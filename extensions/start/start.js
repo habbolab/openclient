@@ -57,6 +57,16 @@
     if (!closest) return { major: builtMajor, built: true, wanted: major };
     return { major: closest, built: !online.includes(closest), wanted: major };
   };
+  const versionChoices = (hotel, known, build) => {
+    const latest = { value: "auto", major: target(hotel, "auto", known, build).major, kind: "public" };
+    const beta = known?.hotels?.sandbox ? [{ value: "beta", major: target("sandbox", "beta", known, build).major, kind: "beta" }] : [];
+    const online = (known?.protocols ?? []).map(String);
+    const older = [...new Set([...online, ...build.shipped])]
+      .filter((major) => ![latest, ...beta].some((choice) => choice.major === major))
+      .sort((a, b) => b - a)
+      .map((major) => ({ value: online.includes(major) ? major : `built:${major}`, major, kind: "older" }));
+    return [latest, ...beta, ...older];
+  };
   const ownKey = (key) => OWN_KEY.test(key);
   const ownCache = (name) => OWN_CACHE.test(name);
   const clearKeys = (store) => {
@@ -65,7 +75,7 @@
   const clearCaches = async (store) => {
     for (const name of (await store.keys()).filter(ownCache)) await store.delete(name);
   };
-  if (typeof oc == "undefined") return void (globalThis.startPage = { HOTELS, parse, session, order, knownVersions, target, ownKey, ownCache, clearKeys, clearCaches });
+  if (typeof oc == "undefined") return void (globalThis.startPage = { HOTELS, parse, session, order, knownVersions, target, versionChoices, ownKey, ownCache, clearKeys, clearCaches });
 
   const MARK = `<svg class="oc-mark" viewBox="0 0 56 64" aria-hidden="true"><g stroke-width="2.5" stroke-linejoin="round"><path d="M28 6 52 18 28 30 4 18Z" class="oc-mark-top"/><path d="M4 18 28 30v28L4 46Z" class="oc-mark-left"/><path d="M52 18 28 30v28l24-12Z" class="oc-mark-right"/></g></svg>`;
   const here = oc.base();
@@ -184,14 +194,15 @@
               <input class="oc-input" id="oc-ticket" name="ticket" autocomplete="off" spellcheck="false" placeholder="Paste your ticket" aria-describedby="oc-status">
             </div>
             <div class="oc-field">
-              <label class="oc-label" for="oc-version">Version</label>
+              <span class="oc-label" id="oc-version-label">Version</span>
               <div class="oc-row">
-                <span class="oc-select">
-                  <select class="oc-input" id="oc-version" name="version">
-                    <option value="auto">Latest public</option>
-                  </select>
-                </span>
+                <button class="oc-input oc-version" type="button" id="oc-version" aria-labelledby="oc-version-label oc-version" aria-haspopup="dialog" aria-expanded="false" popovertarget="oc-versions"></button>
                 <button class="oc-button oc-play" type="submit" disabled>Play</button>
+              </div>
+              <div class="oc-versions" id="oc-versions" popover role="dialog" aria-labelledby="oc-version-label">
+                <div class="oc-versions-track" role="radiogroup" aria-labelledby="oc-version-label"></div>
+                <button class="oc-versions-turn oc-versions-turn--back" type="button" tabindex="-1" aria-label="Newer versions" hidden></button>
+                <button class="oc-versions-turn" type="button" tabindex="-1" aria-label="Older versions" hidden></button>
               </div>
             </div>
           </form>
@@ -245,6 +256,82 @@
     failed: "Did not work, get a new one",
   };
 
+  const GAP = 8;
+  const KINDS = { public: "Public", beta: "Beta" };
+  const versionPicker = (root, chosen) => {
+    const [button, panel] = [root.querySelector("#oc-version"), root.querySelector("#oc-versions")];
+    const track = panel.querySelector(".oc-versions-track");
+    const [back, forth] = panel.querySelectorAll(".oc-versions-turn");
+    const behavior = matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+    let choices = [];
+    let value = chosen ?? "auto";
+    const face = ({ major, kind }) => `<b>${major || "?"}</b>${KINDS[kind] ? `<i data-kind="${kind}">${KINDS[kind]}</i>` : ""}`;
+    const turns = () => {
+      back.hidden = track.scrollLeft < 1;
+      forth.hidden = track.scrollLeft + track.clientWidth > track.scrollWidth - 1;
+    };
+    const place = () => {
+      const [at, form] = [button.getBoundingClientRect(), button.form.getBoundingClientRect()];
+      const below = at.bottom + GAP + panel.offsetHeight <= innerHeight;
+      panel.style.left = `${form.left}px`;
+      panel.style.width = `${form.width}px`;
+      panel.style.top = `${below ? at.bottom + GAP : Math.max(GAP, at.top - GAP - panel.offsetHeight)}px`;
+    };
+    const moved = new ResizeObserver(place);
+    const show = (next) => {
+      choices = next;
+      const current = choices.find((choice) => choice.value === value) ?? choices.find((choice) => `built:${choice.major}` === value) ?? choices[0];
+      button.innerHTML = face(current);
+      track.innerHTML = choices
+        .map((choice) => `<label class="oc-pick" data-kind="${choice.kind}"><input type="radio" name="version" value="${choice.value}"${choice === current ? " checked" : ""}>${face(choice)}</label>`)
+        .join("");
+      if (panel.matches(":popover-open")) turns();
+    };
+    track.addEventListener("change", (event) => {
+      value = event.target.value;
+      button.innerHTML = face(choices.find((choice) => choice.value === value));
+      event.target.parentElement.scrollIntoView({ behavior, block: "nearest", inline: "center" });
+    });
+    track.addEventListener("click", (event) => {
+      if (event.detail && event.target.checked) panel.hidePopover();
+    });
+    track.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      panel.hidePopover();
+    });
+    track.addEventListener("scroll", turns, { passive: true });
+    track.addEventListener("wheel", (event) => {
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX) || track.scrollWidth <= track.clientWidth) return;
+      event.preventDefault();
+      track.scrollLeft += event.deltaY;
+    }, { passive: false });
+    for (const [turn, way] of [[back, -1], [forth, 1]]) turn.addEventListener("click", () => track.scrollBy({ left: way * track.clientWidth * 0.7, behavior }));
+    panel.addEventListener("toggle", (event) => {
+      const open = event.newState === "open";
+      button.setAttribute("aria-expanded", String(open));
+      if (!open) {
+        moved.disconnect();
+        root.removeEventListener("scroll", place);
+        return;
+      }
+      moved.observe(root);
+      moved.observe(button.closest(".oc-stage"));
+      root.addEventListener("scroll", place, { passive: true });
+      place();
+      const picked = track.querySelector(":checked");
+      picked.focus({ preventScroll: true });
+      picked.parentElement.scrollIntoView({ behavior: "instant", block: "nearest", inline: "nearest" });
+      turns();
+    });
+    return {
+      show,
+      get value() {
+        return choices.some((choice) => choice.value === value) ? value : track.querySelector(":checked").value;
+      },
+    };
+  };
+
   const ask = (failed, booted) =>
     new Promise((done) => {
       const link = styles();
@@ -293,28 +380,15 @@
       const hostField = $("#oc-host");
       hostField.value = host();
       $("#oc-release").textContent = `${oc.release.name ?? ""}${builtMajor ? ` on ${builtMajor}` : ""}`;
-      const picker = $("#oc-version");
-      const latest = (known) => {
-        const hotel = parse(ticket.value)?.hotel ?? preferred()[0] ?? "com";
-        const chosen = targetOf(hotel, "auto", known);
-        picker.options[0].text = `Latest public (${chosen.wanted ? `${chosen.wanted}, using ${chosen.major}` : chosen.major})`;
-      };
-      const group = (label, majors, value) => {
-        const list = document.createElement("optgroup");
-        list.label = label;
-        for (const major of majors.sort((a, b) => b - a)) list.append(new Option(major, value(major)));
-        picker.append(list);
-      };
+      const picker = versionPicker(root, saved().version);
+      const showVersions = (known) =>
+        picker.show(versionChoices(parse(ticket.value)?.hotel ?? preferred()[0] ?? "com", known, { major: builtMajor, shipped: shipped() }));
+      showVersions(null);
       versions().then((known) => {
-        latest(known);
+        showVersions(known);
         const hotels = known?.hotels ?? {};
         const parts = [hotels.com && `public ${hotels.com}`, hotels.sandbox && `sandbox ${hotels.sandbox}`].filter(Boolean);
         $("#oc-live").textContent = parts.length ? parts.join(", ") : "Not known";
-        const beta = targetOf("sandbox", "beta", known);
-        if (hotels.sandbox) picker.add(new Option(`Latest beta (${beta.wanted ? `${beta.wanted}, using ${beta.major}` : beta.major})`, "beta"));
-        if (known?.protocols?.length) group("Online", known.protocols.map(String), (major) => major);
-        group("Built in", shipped(), (major) => `built:${major}`);
-        picker.value = [...picker.options].some((option) => option.value === saved().version) ? saved().version : "auto";
       });
       $("#oc-reset").addEventListener("click", () => (field.value = defaultSource()));
       $("#oc-host-reset").addEventListener("click", () => (hostField.value = HOST));
@@ -331,7 +405,7 @@
       };
       ticket.addEventListener("input", () => {
         check();
-        versions().then(latest);
+        versions().then(showVersions);
       });
       ticket.focus();
       $(".oc-form").addEventListener("submit", (event) => {

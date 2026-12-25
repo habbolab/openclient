@@ -69,14 +69,13 @@ window with the real client and gives you the XML, a script that opens it with `
 
 ## Versions
 
-Habbo changes its packet ids with every release. The Version list next to the ticket picks which release to talk:
+Habbo changes its packet ids with every release. Version, next to Play, picks which release to talk:
 
 | Choice | What it does |
 |---|---|
-| Latest public | the release your hotel runs now; the right choice almost always |
-| Latest beta | the release the sandbox hotel runs |
-| Online | every release with a protocol file in the [gamedata copy](https://github.com/habbolab/gamedata) |
-| Built in | the release this build was made from, plus any protocol file you put in src/protocols yourself |
+| Public | the release your hotel runs now; the right choice almost always |
+| Beta | the release the sandbox hotel runs |
+| The numbers after it | every older release with a protocol file in the [gamedata copy](https://github.com/habbolab/gamedata) or in src/protocols |
 
 Protocol files are made for every new Habbo release within a day, so a build keeps working when the hotels move on.
 Windows that Habbo adds in a new release need a new build of openclient.
@@ -159,7 +158,7 @@ A protocol file tells the client how a release talks. Every field is optional:
 | key | the modulus (hex) of the key exchange; an empty key turns the exchange off |
 | words, wordsFor | texts that differ on the wire, swapped both ways; wordsFor does it per message |
 
-Files in src/protocols ship with the build and show up under Built in.
+Files in src/protocols ship with the build and show up in the Version list too.
 
 ### Releases
 
