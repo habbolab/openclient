@@ -104,50 +104,54 @@ var initBatcher = __esm(() => {
       this.indexSize += element.indexSize;
       this.attributeSize += element.attributeSize * this.vertexSize;
     }
-    checkAndUpdateTexture(e, texture) {
-      let batch = e._batch;
+    checkAndUpdateTexture(element, texture) {
+      let batch = element._batch;
       let textures = batch.textures;
-      let textureId = e._textureId;
-      let o = textures.textures[textureId];
+      let textureId = element._textureId;
+      let currentSource = textures.textures[textureId];
       let source = texture._source;
-      if (o !== source) {
+      if (currentSource !== source) {
         if (
-          e.renderable?.renderPipeId !== "sprite" ||
-          !o ||
+          element.renderable?.renderPipeId !== "sprite" ||
+          !currentSource ||
           !source ||
-          o.alphaMode !== source.alphaMode ||
+          currentSource.alphaMode !== source.alphaMode ||
           !batch.elements
         )
           return false;
-        let c = textures.ids[source.uid];
-        let f = null;
-        for (let b of batch.elements)
-          if (b !== e) {
-            if (b._textureId === textureId) return false;
-            if (b._textureId === c) {
-              if (f) return false;
-              f = b;
+        let newTextureId = textures.ids[source.uid];
+        let elementOnNewSource = null;
+        for (let otherElement of batch.elements)
+          if (otherElement !== element) {
+            if (otherElement._textureId === textureId) return false;
+            if (otherElement._textureId === newTextureId) {
+              if (elementOnNewSource) return false;
+              elementOnNewSource = otherElement;
             }
           }
-        if (c !== void 0) {
-          let renderable = f?.renderable;
-          if (renderable?.renderPipeId !== "sprite" || !renderable.didViewUpdate || renderable._texture?._source !== o)
+        if (newTextureId !== void 0) {
+          let renderable = elementOnNewSource?.renderable;
+          if (
+            renderable?.renderPipeId !== "sprite" ||
+            !renderable.didViewUpdate ||
+            renderable._texture?._source !== currentSource
+          )
             return false;
-          textures.textures[c] = o;
+          textures.textures[newTextureId] = currentSource;
         }
         textures.textures[textureId] = source;
         textures.ids[source.uid] = textureId;
-        let l = c ?? textures.textures.indexOf(o);
-        if (l === -1) {
-          delete textures.ids[o.uid];
+        let relocatedTextureId = newTextureId ?? textures.textures.indexOf(currentSource);
+        if (relocatedTextureId === -1) {
+          delete textures.ids[currentSource.uid];
         } else {
-          textures.ids[o.uid] = l;
+          textures.ids[currentSource.uid] = relocatedTextureId;
         }
         batch.bindGroup?.destroy();
         batch.bindGroup = null;
         batch.gpuBindGroup = null;
       }
-      e.texture = texture;
+      element.texture = texture;
       return true;
     }
     updateElement(element) {

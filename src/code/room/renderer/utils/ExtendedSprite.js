@@ -1,6 +1,6 @@
-var _ie0c486d987a4f5 = class {
+var ExtendedSpriteList = class {
   static {
-    __name(this, "_ie0c486d987a4f5");
+    __name(this, "ExtendedSpriteList");
   }
   first = null;
   last = null;
@@ -12,16 +12,16 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
   static {
     __name(this, "ExtendedSprite");
   }
-  static _r3426791a5fba24 = new WeakMap();
-  _r32950ecbbb4f2f = -1;
-  _rc697d0c51b56de = Number.NaN;
-  _red1fd58a63505f = Number.NaN;
-  _r5207cca4498fba = -1;
-  _r35ef982874d5a6() {
-    if (!(this._r5207cca4498fba < 0)) {
-      this.pixiObject.position.set(this._rc697d0c51b56de, this._red1fd58a63505f);
-      this.pixiObject.alpha = this._r5207cca4498fba / 255;
-      this._r5207cca4498fba = -1;
+  static _textureUserLists = new WeakMap();
+  spriteInstanceId = -1;
+  _deferredX = Number.NaN;
+  _deferredY = Number.NaN;
+  _deferredAlpha = -1;
+  applyDeferredState() {
+    if (!(this._deferredAlpha < 0)) {
+      this.pixiObject.position.set(this._deferredX, this._deferredY);
+      this.pixiObject.alpha = this._deferredAlpha / 255;
+      this._deferredAlpha = -1;
     }
   }
   _spriteAlphaTolerance = 128;
@@ -32,9 +32,9 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
   _varyingDepth = false;
   _bitmapData = null;
   _nativeTexture = null;
-  _r22250c22992574 = null;
-  _r1abeff41f0dbcc = null;
-  _r12d06829738d67 = null;
+  _previousTextureUser = null;
+  _nextTextureUser = null;
+  _textureUserList = null;
   _tintColor = 16777215;
   _spriteRoomColor = 16777215;
   _width = 0;
@@ -96,8 +96,8 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
   }
   set nativeTexture(nativeTexture) {
     if (nativeTexture !== this._nativeTexture) {
-      if (this._nativeTexture != null && this._r12d06829738d67 != null) {
-        this._r862ae4ec062337(this._nativeTexture, this._r12d06829738d67);
+      if (this._nativeTexture != null && this._textureUserList != null) {
+        this.removeFromTextureUsers(this._nativeTexture, this._textureUserList);
       }
       if (nativeTexture?.destroyed) {
         nativeTexture = null;
@@ -106,49 +106,49 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
       if (nativeTexture != null) {
         this._width = Math.max(0, Math.round(nativeTexture.orig?.width ?? nativeTexture.width));
         this._height = Math.max(0, Math.round(nativeTexture.orig?.height ?? nativeTexture.height));
-        this._rb987b1af274330(nativeTexture);
+        this.addToTextureUsers(nativeTexture);
       } else {
         if (this.bitmapData == null) {
           this._width = 0;
           this._height = 0;
-          this._ra42745e9049ea3();
+          this.resetUpdateIds();
         }
       }
       this.syncSpriteTexture();
     }
   }
-  _rb987b1af274330(e) {
-    let t = ExtendedSprite._r3426791a5fba24.get(e);
-    if (t == null) {
-      t = new _ie0c486d987a4f5();
-      ExtendedSprite._r3426791a5fba24.set(e, t);
-      addDestroyCallback(e, t.clear);
+  addToTextureUsers(texture) {
+    let textureUserList = ExtendedSprite._textureUserLists.get(texture);
+    if (textureUserList == null) {
+      textureUserList = new ExtendedSpriteList();
+      ExtendedSprite._textureUserLists.set(texture, textureUserList);
+      addDestroyCallback(texture, textureUserList.clear);
     }
-    this._r12d06829738d67 = t;
-    this._r22250c22992574 = t.last;
-    if (t.last != null) {
-      t.last._r1abeff41f0dbcc = this;
+    this._textureUserList = textureUserList;
+    this._previousTextureUser = textureUserList.last;
+    if (textureUserList.last != null) {
+      textureUserList.last._nextTextureUser = this;
     } else {
-      t.first = this;
+      textureUserList.first = this;
     }
-    t.last = this;
+    textureUserList.last = this;
   }
-  _r862ae4ec062337(e, t) {
-    if (this._r22250c22992574 != null) {
-      this._r22250c22992574._r1abeff41f0dbcc = this._r1abeff41f0dbcc;
+  removeFromTextureUsers(texture, textureUserList) {
+    if (this._previousTextureUser != null) {
+      this._previousTextureUser._nextTextureUser = this._nextTextureUser;
     } else {
-      t.first = this._r1abeff41f0dbcc;
+      textureUserList.first = this._nextTextureUser;
     }
-    if (this._r1abeff41f0dbcc != null) {
-      this._r1abeff41f0dbcc._r22250c22992574 = this._r22250c22992574;
+    if (this._nextTextureUser != null) {
+      this._nextTextureUser._previousTextureUser = this._previousTextureUser;
     } else {
-      t.last = this._r22250c22992574;
+      textureUserList.last = this._previousTextureUser;
     }
-    this._r22250c22992574 = this._r1abeff41f0dbcc = null;
-    this._r12d06829738d67 = null;
-    if (t.first == null) {
-      removeDestroyCallback(e, t.clear);
-      ExtendedSprite._r3426791a5fba24.delete(e);
+    this._previousTextureUser = this._nextTextureUser = null;
+    this._textureUserList = null;
+    if (textureUserList.first == null) {
+      removeDestroyCallback(texture, textureUserList.clear);
+      ExtendedSprite._textureUserLists.delete(texture);
     }
   }
   get tintColor() {
@@ -184,7 +184,7 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
       } else {
         this._width = 0;
         this._height = 0;
-        this._ra42745e9049ea3();
+        this.resetUpdateIds();
       }
       super.bitmapData = bitmapData;
       if (this._nativeTexture != null) {
@@ -203,13 +203,13 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
     this.nativeTexture = null;
     this.bitmapData = null;
   }
-  _ra42745e9049ea3() {
+  resetUpdateIds() {
     this._updateID1 = -1;
     this._updateID2 = -1;
   }
-  _r634a4c933b6f5d(e, t, r, a) {
+  isUpToDate(instanceId, updateId, x, y) {
     let position = this.pixiObject.position;
-    return this._updateID1 === e && this._updateID2 === t && position.x === r && position.y === a;
+    return this._updateID1 === instanceId && this._updateID2 === updateId && position.x === x && position.y === y;
   }
   needsUpdate(updateID1, updateID2) {
     return updateID1 !== this._updateID1 || updateID2 !== this._updateID2
@@ -374,14 +374,14 @@ var ExtendedSprite = class ExtendedSprite extends Bitmap {
     if (pixiContainer.tint !== void 0) {
       let tintColor = this._tintColor;
       let spriteRoomColor = this._spriteRoomColor;
-      let a =
+      let combinedTint =
         spriteRoomColor === 16777215
           ? tintColor
           : (Math.round((((tintColor >> 16) & 255) * ((spriteRoomColor >> 16) & 255)) / 255) << 16) |
             (Math.round((((tintColor >> 8) & 255) * ((spriteRoomColor >> 8) & 255)) / 255) << 8) |
             Math.round(((tintColor & 255) * (spriteRoomColor & 255)) / 255);
-      if (pixiContainer.tint !== a) {
-        pixiContainer.tint = a;
+      if (pixiContainer.tint !== combinedTint) {
+        pixiContainer.tint = combinedTint;
       }
     }
   }

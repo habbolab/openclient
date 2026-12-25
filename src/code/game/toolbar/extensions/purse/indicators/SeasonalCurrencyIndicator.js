@@ -100,8 +100,8 @@ var SeasonalCurrencyIndicator = class SeasonalCurrencyIndicator extends Currency
   get catalogPageName() {
     let seasonalCurrencyId = this.seasonalCurrencyId;
     if (seasonalCurrencyId) {
-      let t = this._toolbar?.getProperty(`seasonalcurrency.${seasonalCurrencyId}.page`).trim();
-      if (t) return t;
+      let pageName = this._toolbar?.getProperty(`seasonalcurrency.${seasonalCurrencyId}.page`).trim();
+      if (pageName) return pageName;
     }
     return this._toolbar?.getProperty("seasonalcurrencyindicator.page") ?? "";
   }

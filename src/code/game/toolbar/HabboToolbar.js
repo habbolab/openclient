@@ -11,26 +11,26 @@ var HabboToolbar = class extends Component {
   }
   _purseExtension = null;
   _seasonalCurrencyIndicators = null;
-  _r8dd0ed0a432f4c = false;
-  _ra0f83c431bf220 = new UserObjectEvent((e) => {
-    if (!(e instanceof UserObjectEvent)) return;
-    let t = e.getParser()._r223901a9a7e2b7;
-    if (t != null) {
-      this._r086506e9ff1991(t, true);
+  _isAvatarSwitchingAvailable = false;
+  _userObjectEventListener = new UserObjectEvent((event) => {
+    if (!(event instanceof UserObjectEvent)) return;
+    let currentAvatarId = event.getParser().currentAvatarId;
+    if (currentAvatarId != null) {
+      this.updateAvatarManagement(currentAvatarId, true);
     }
   });
-  _rfd44f707a6580e = new _iddf74e3cf67129((e) => {
-    if (e instanceof _iddf74e3cf67129) {
-      let { avatarId: parser, available: parser2 } = e.getParser();
-      this._r086506e9ff1991(parser, parser2);
+  _avatarManagementStateEventListener = new AvatarManagementStateMessageEvent((event) => {
+    if (event instanceof AvatarManagementStateMessageEvent) {
+      let { avatarId, available: isAvailable } = event.getParser();
+      this.updateAvatarManagement(avatarId, isAvailable);
     }
   });
-  _r086506e9ff1991(e, t) {
+  updateAvatarManagement(avatarId, isAvatarSwitchingAvailable) {
     if (this._connection != null) {
-      _i04c9b4f4c8bd88(e, this._connection);
+      sendPendingOutfit(avatarId, this._connection);
     }
-    this._r8dd0ed0a432f4c = t;
-    this._settingsExtension?._r9058c25817ed15(t);
+    this._isAvatarSwitchingAvailable = isAvatarSwitchingAvailable;
+    this._settingsExtension?.setAvatarSwitchingAvailable(isAvatarSwitchingAvailable);
   }
   _settingsExtension = null;
   _videoOfferExtension = null;
@@ -254,8 +254,8 @@ var HabboToolbar = class extends Component {
       this.onRemoveDimmer(event);
     };
     if (this._communicationManager != null) {
-      this._communicationManager.addHabboConnectionMessageEvent(this._ra0f83c431bf220);
-      this._communicationManager.addHabboConnectionMessageEvent(this._rfd44f707a6580e);
+      this._communicationManager.addHabboConnectionMessageEvent(this._userObjectEventListener);
+      this._communicationManager.addHabboConnectionMessageEvent(this._avatarManagementStateEventListener);
       this._communicationManager.addHabboConnectionMessageEvent(new UserRightsMessageEvent(this._userRightsListener));
     }
     if (this._windowManager == null) return;
@@ -313,8 +313,8 @@ var HabboToolbar = class extends Component {
     if (this._seasonalCurrencyIndicators != null)
       for (let seasonalCurrencyIndicator of this._seasonalCurrencyIndicators) seasonalCurrencyIndicator.dispose();
     this._seasonalCurrencyIndicators = null;
-    this._communicationManager?.removeHabboConnectionMessageEvent(this._ra0f83c431bf220);
-    this._communicationManager?.removeHabboConnectionMessageEvent(this._rfd44f707a6580e);
+    this._communicationManager?.removeHabboConnectionMessageEvent(this._userObjectEventListener);
+    this._communicationManager?.removeHabboConnectionMessageEvent(this._avatarManagementStateEventListener);
     this._settingsExtension?.dispose();
     this._settingsExtension = null;
     this._videoOfferExtension?.dispose();
@@ -661,7 +661,7 @@ var HabboToolbar = class extends Component {
   initSettingsExtension() {
     if (this._settingsExtension == null) {
       this._settingsExtension = new SettingsExtension(this);
-      this._settingsExtension._r9058c25817ed15(this._r8dd0ed0a432f4c);
+      this._settingsExtension.setAvatarSwitchingAvailable(this._isAvatarSwitchingAvailable);
     }
   }
   initSeasonalCurrencyExtension() {

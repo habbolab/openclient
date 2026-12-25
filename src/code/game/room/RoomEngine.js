@@ -457,8 +457,8 @@ var RoomEngine = class RoomEngine extends Component {
     return String(roomId);
   }
   getRoomId(roomIdentifier) {
-    let parts = roomIdentifier.indexOf("_");
-    let id = Number(parts < 0 ? roomIdentifier : roomIdentifier.slice(0, parts));
+    let separatorIndex = roomIdentifier.indexOf("_");
+    let id = Number(separatorIndex < 0 ? roomIdentifier : roomIdentifier.slice(0, separatorIndex));
     return Number.isFinite(id) ? Math.trunc(id) : 0;
   }
   getRoomNumberValue(roomId, key) {
@@ -3478,8 +3478,8 @@ ${windowType ?? ""}`;
     return roomCanvas == null ? false : (roomCanvas.drawLightMask(target, lightLevels), true);
   }
   snapshotRoomCanvasToBitmap(roomId, canvasId, bitmapData, matrix, smoothing) {
-    let displayObject = this.getRoomCanvas(roomId, canvasId);
-    return displayObject == null ? false : (displayObject._r4411d8617d75db(bitmapData, matrix, smoothing), true);
+    let roomCanvas = this.getRoomCanvas(roomId, canvasId);
+    return roomCanvas == null ? false : (roomCanvas.drawSnapshotToBitmap(bitmapData, matrix, smoothing), true);
   }
   getRenderRoomMessage(
     viewPort,

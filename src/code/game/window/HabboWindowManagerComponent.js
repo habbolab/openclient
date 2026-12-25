@@ -9,7 +9,7 @@ var HabboWindowManagerComponent = class extends Component {
   static {
     __name(this, "HabboWindowManagerComponent");
   }
-  _r4ca6bd415850e4 = 0;
+  _inputSuspendCount = 0;
   constructor(context, flags = 0, assetLibraryCollection = null) {
     super(context, flags, assetLibraryCollection);
     this._localization ??= null;
@@ -145,7 +145,7 @@ var HabboWindowManagerComponent = class extends Component {
           this._elementPointerHandler?.dispose(),
           this._elementPointerHandler = null,
           this.removeUpdateReceiver(this),
-          ModalDialog._rc6311e9a472a1b(this);
+          ModalDialog.releaseWindowManager(this);
         this._windowContextArray.length > 0;
       )
         this._windowContextArray.pop()?.dispose();
@@ -446,14 +446,14 @@ var HabboWindowManagerComponent = class extends Component {
   get roomEngine() {
     return this._roomEngine;
   }
-  _r2774b5da9faaf7() {
-    this._r4ca6bd415850e4++;
+  suspendInputProcessing() {
+    this._inputSuspendCount++;
     WindowContext.inputEventQueue?.flush();
-    let e = false;
+    let isResumed = false;
     return () => {
-      if (!e) {
-        e = true;
-        if (--this._r4ca6bd415850e4 === 0 && !this.disposed) {
+      if (!isResumed) {
+        isResumed = true;
+        if (--this._inputSuspendCount === 0 && !this.disposed) {
           WindowContext.inputEventQueue?.flush();
         }
       }
@@ -461,7 +461,7 @@ var HabboWindowManagerComponent = class extends Component {
   }
   update(elapsedMs) {
     if (
-      this._r4ca6bd415850e4 === 0 &&
+      this._inputSuspendCount === 0 &&
       WindowContext.inputEventQueue != null &&
       WindowContext.inputEventQueue.length > 0
     ) {

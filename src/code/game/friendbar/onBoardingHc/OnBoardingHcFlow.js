@@ -13,12 +13,12 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
   static NEW_ROOM_SELECT = 1;
   static LOGO_AREA_HEIGHT = 95;
   static MAIN_AREA_MARGIN = 0;
-  static _rccfb2e8ff3a557 = 1040;
-  static _rfc222ff4f0c0a1 = 590;
+  static AVATAR_CREATION_WIDTH = 1040;
+  static AVATAR_CREATION_HEIGHT = 590;
   _background = null;
   _avatarEditor = null;
   _nameChangeContainer = null;
-  _reccf0549895d0f = null;
+  _avatarCreationNamePanel = null;
   _dialogFrame = null;
   _roomPickerContainer = null;
   _roomPicker = null;
@@ -54,7 +54,7 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
   get debugText() {
     return null;
   }
-  init(suggestedLoginActions, r) {
+  init(suggestedLoginActions, creationCallbacks) {
     this._suggestedLoginActions = suggestedLoginActions ?? [];
     this.stage?.addEventListener(FlashEvent.RESIZE, this.onStageResize);
     this._background = new HcOnboardingBackground();
@@ -71,9 +71,9 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
     this._mainSprite.x = OnBoardingHcFlow.MAIN_AREA_MARGIN;
     this._avatarEditor = new AvatarEditor(
       this,
-      r &&
-        ((s, o) => {
-          r.submit(s, o, this._reccf0549895d0f._re35bed05050ac3);
+      creationCallbacks &&
+        ((figure, gender) => {
+          creationCallbacks.submit(figure, gender, this._avatarCreationNamePanel.isProfilePublic);
         }),
     );
     this._avatarEditor.showHcItems(this._showHcItems);
@@ -92,13 +92,13 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
       this._roomPicker = new RoomPicker(this, this._roomPickerContainer);
       this._roomPicker.fetchThumbnails();
     }
-    if (r != null) {
-      this._reccf0549895d0f = new _if1553e77ef1a65(this, r);
-      this._mainSprite.addChild(this._reccf0549895d0f);
+    if (creationCallbacks != null) {
+      this._avatarCreationNamePanel = new AvatarCreationNamePanel(this, creationCallbacks);
+      this._mainSprite.addChild(this._avatarCreationNamePanel);
       if (this.stage != null) {
         this.stage.focus = null;
-        this.stage.addEventListener(FlashKeyboardEvent.KEY_DOWN, this._rb6986010139bd6, false, 1);
-        this.stage.addEventListener(FlashKeyboardEvent.KEY_UP, this._rb6986010139bd6, false, 1);
+        this.stage.addEventListener(FlashKeyboardEvent.KEY_DOWN, this.onCreationKeyEvent, false, 1);
+        this.stage.addEventListener(FlashKeyboardEvent.KEY_UP, this.onCreationKeyEvent, false, 1);
       }
       this.layoutMainElements();
       this.showChooseStyleHeader();
@@ -112,22 +112,22 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
     }
     this.layoutMainElements();
   }
-  get _r7104ae572608cb() {
-    return this._reccf0549895d0f?.nameText ?? "";
+  get creationName() {
+    return this._avatarCreationNamePanel?.nameText ?? "";
   }
-  _r7829ca5477a51b(t, r, a, s) {
-    this._reccf0549895d0f?.update(t, r, s);
+  updateCreationState(message, isError, canSave, isBusy) {
+    this._avatarCreationNamePanel?.update(message, isError, isBusy);
     if (this._avatarEditor != null) {
-      this._avatarEditor.mouseChildren = !s;
-      this._avatarEditor._r6ebcd9303ed4d9(a);
+      this._avatarEditor.mouseChildren = !isBusy;
+      this._avatarEditor.setSaveEnabled(canSave);
     }
   }
   dispose() {
     if (!this._previewerDisposed) {
       this.stage?.removeEventListener(FlashEvent.RESIZE, this.onStageResize);
-      this.stage?.removeEventListener(FlashKeyboardEvent.KEY_DOWN, this._rb6986010139bd6);
-      this.stage?.removeEventListener(FlashKeyboardEvent.KEY_UP, this._rb6986010139bd6);
-      this._reccf0549895d0f?._rf09237a91d348c();
+      this.stage?.removeEventListener(FlashKeyboardEvent.KEY_DOWN, this.onCreationKeyEvent);
+      this.stage?.removeEventListener(FlashKeyboardEvent.KEY_UP, this.onCreationKeyEvent);
+      this._avatarCreationNamePanel?.releaseFocus();
       this._roomPicker?.dispose();
       this._roomPicker = null;
       this._avatarEditor?.dispose();
@@ -139,7 +139,7 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
       if (this._mainSprite != null && this.contains(this._mainSprite)) {
         this.removeChild(this._mainSprite);
       }
-      this._reccf0549895d0f = null;
+      this._avatarCreationNamePanel = null;
       this._mainSprite = null;
       this.habbo_logo_png = null;
       this._nameChangeContainer = null;
@@ -241,12 +241,12 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
   get isRoomPickingNeeded() {
     return this._suggestedLoginActions.includes(OnBoardingHcFlow.NEW_ROOM_SELECT);
   }
-  _rb6986010139bd6 = __name((t) => {
-    if (t instanceof FlashKeyboardEvent && t.keyCode === 9) {
-      t.preventDefault();
+  onCreationKeyEvent = __name((keyEvent) => {
+    if (keyEvent instanceof FlashKeyboardEvent && keyEvent.keyCode === 9) {
+      keyEvent.preventDefault();
     }
-    t.stopImmediatePropagation();
-  }, "_rb6986010139bd6");
+    keyEvent.stopImmediatePropagation();
+  }, "onCreationKeyEvent");
   onStageResize = __name((event) => {
     if (!this._previewerDisposed) {
       this.layoutMainElements();
@@ -277,16 +277,16 @@ var OnBoardingHcFlow = class OnBoardingHcFlow extends FlashSprite {
       this._headerTextField = textField;
     }
     if (this._mainSprite == null) return;
-    if (this._reccf0549895d0f != null && this.stage != null && this.habbo_logo_png != null) {
-      let r = Math.min(
+    if (this._avatarCreationNamePanel != null && this.stage != null && this.habbo_logo_png != null) {
+      let scale = Math.min(
         1,
-        this.stage.stageWidth / OnBoardingHcFlow._rccfb2e8ff3a557,
-        this.stage.stageHeight / OnBoardingHcFlow._rfc222ff4f0c0a1,
+        this.stage.stageWidth / OnBoardingHcFlow.AVATAR_CREATION_WIDTH,
+        this.stage.stageHeight / OnBoardingHcFlow.AVATAR_CREATION_HEIGHT,
       );
-      this.habbo_logo_png.scaleX = this.habbo_logo_png.scaleY = r;
-      this._mainSprite.scaleX = this._mainSprite.scaleY = r;
-      this._mainSprite.x = Math.floor((this.stage.stageWidth - OnBoardingHcFlow._rccfb2e8ff3a557 * r) / 2);
-      this._mainSprite.y = OnBoardingHcFlow.LOGO_AREA_HEIGHT * r;
+      this.habbo_logo_png.scaleX = this.habbo_logo_png.scaleY = scale;
+      this._mainSprite.scaleX = this._mainSprite.scaleY = scale;
+      this._mainSprite.x = Math.floor((this.stage.stageWidth - OnBoardingHcFlow.AVATAR_CREATION_WIDTH * scale) / 2);
+      this._mainSprite.y = OnBoardingHcFlow.LOGO_AREA_HEIGHT * scale;
       return;
     }
     let requiredWidth = this._mainSprite.width + 20;

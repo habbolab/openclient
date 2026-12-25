@@ -29,8 +29,8 @@ var AvatarEditorNameChangeView = class AvatarEditorNameChangeView {
   focus() {
     this._window?.activate();
   }
-  _rc2638ed1f433aa(e) {
-    return this._nameCheckPending && this.getName() === e;
+  isNameCheckPendingFor(name) {
+    return this._nameCheckPending && this.getName() === name;
   }
   nameCheckWaitBegin() {
     if (this._window != null && !this._window.disposed) {

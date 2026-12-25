@@ -1,4 +1,4 @@
-function cloneStructuredForFileBridge(i) {
-  return typeof structuredClone == "function" ? structuredClone(i) : i;
+function cloneStructuredForFileBridge(value) {
+  return typeof structuredClone == "function" ? structuredClone(value) : value;
 }
 __name(cloneStructuredForFileBridge, "cloneStructuredForFileBridge");

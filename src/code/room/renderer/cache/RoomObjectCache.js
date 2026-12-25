@@ -32,7 +32,7 @@ var RoomObjectCache = class RoomObjectCache {
       for (let sortableSprite of cacheItem.sprites.sprites) {
         let sprite = sortableSprite.sprite;
         if (
-          !sortableSprite._re5281da1ca022a ||
+          !sortableSprite.isOnScreen ||
           sprite == null ||
           sprite.spriteType === RoomObjectSpriteType.ROOM_PLANE ||
           sprite.libraryAssetName === ""
@@ -80,7 +80,7 @@ var RoomObjectCache = class RoomObjectCache {
     let planeSprites = [];
     for (let cacheItem of this._data.values())
       for (let sortableSprite of cacheItem.sprites.sprites)
-        if (sortableSprite._re5281da1ca022a && sortableSprite.sprite?.spriteType === RoomObjectSpriteType.ROOM_PLANE) {
+        if (sortableSprite.isOnScreen && sortableSprite.sprite?.spriteType === RoomObjectSpriteType.ROOM_PLANE) {
           planeSprites.push(sortableSprite);
         }
     return planeSprites;

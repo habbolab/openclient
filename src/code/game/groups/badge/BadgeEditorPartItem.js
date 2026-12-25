@@ -33,11 +33,11 @@ var BadgeEditorPartItem = class BadgeEditorPartItem {
       this._image = this._manager.getButtonImage("badge_part_empty");
       return;
     }
-    let o = this._manager.getProperty("image.library.badgepart.url").replace(/([^:/])\/{2,}/g, "$1/");
-    let d = badgePartData.fileName.replace(".gif", "").replace(".png", "");
-    let c = badgePartData.maskFileName.replace(".gif", "").replace(".png", "");
-    this._fileName = `${o}badgepart_${d}.png`;
-    this._maskFileName = c ? `${o}badgepart_${c}.png` : null;
+    let badgePartBaseUrl = this._manager.getProperty("image.library.badgepart.url").replace(/([^:/])\/{2,}/g, "$1/");
+    let fileBaseName = badgePartData.fileName.replace(".gif", "").replace(".png", "");
+    let maskBaseName = badgePartData.maskFileName.replace(".gif", "").replace(".png", "");
+    this._fileName = `${badgePartBaseUrl}badgepart_${fileBaseName}.png`;
+    this._maskFileName = maskBaseName ? `${badgePartBaseUrl}badgepart_${maskBaseName}.png` : null;
     this._manager.windowManager.resourceManager?.retrieveAsset(this._fileName, this);
     if (this._maskFileName != null) {
       this._manager.windowManager.resourceManager?.retrieveAsset(this._maskFileName, this);

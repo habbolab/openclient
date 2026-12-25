@@ -56,8 +56,8 @@ var ModalDialog = class ModalDialog {
       this._disposed = true;
     }
   }
-  static _rc6311e9a472a1b(e) {
-    if (ModalDialog._windowManager === e) {
+  static releaseWindowManager(windowManager) {
+    if (ModalDialog._windowManager === windowManager) {
       ModalDialog._displayStage?.removeEventListener(FlashEvent.RESIZE, ModalDialog.onResize);
       ModalDialog._displayStage?.removeEventListener(FlashEvent.ENTER_FRAME, ModalDialog.onEnterFrame);
       ModalDialog._displayStage = null;

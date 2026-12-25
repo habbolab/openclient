@@ -2,8 +2,8 @@ var HabboMap = class HabboMap extends FlashProxy {
   static {
     __name(this, "HabboMap");
   }
-  constructor({ dynamicProperties: e = true } = {}) {
-    if ((super(), !!e))
+  constructor({ dynamicProperties: hasDynamicProperties = true } = {}) {
+    if ((super(), !!hasDynamicProperties))
       return new globalThis.Proxy(this, {
         get: __name(
           (target, property, receiver) =>
@@ -82,11 +82,11 @@ var HabboMap = class HabboMap extends FlashProxy {
   remove(key) {
     let value = this._dictionary.get(key) ?? null;
     if (value == null) return null;
-    let r =
+    let arrayIndex =
       typeof key == "string" && typeof value == "object" && this._dictionary.size === this._length
         ? this._array.indexOf(value)
         : -1;
-    let index = r >= 0 && this._keys[r] === key ? r : this._keys.indexOf(key);
+    let index = arrayIndex >= 0 && this._keys[arrayIndex] === key ? arrayIndex : this._keys.indexOf(key);
     if (index >= 0) {
       this._array.splice(index, 1);
       this._keys.splice(index, 1);

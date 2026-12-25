@@ -105,25 +105,25 @@ var DisplayObjectContainer = class extends DisplayObject {
     this.children[secondChildIndex] = firstChild;
     this.getContentContainer().swapChildren(firstChild.getPixiContainer(), secondChild.getPixiContainer());
   }
-  swapChildrenAt(e, t) {
-    let r = this.getChildAt(e);
-    let a = this.getChildAt(t);
-    if (r === a) return;
+  swapChildrenAt(firstIndex, secondIndex) {
+    let firstChild = this.getChildAt(firstIndex);
+    let secondChild = this.getChildAt(secondIndex);
+    if (firstChild === secondChild) return;
     let contentContainer = this.getContentContainer();
     let graphicsChildCount = this.getGraphicsChildCount();
-    let d = e + graphicsChildCount;
-    let c = t + graphicsChildCount;
+    let firstContentIndex = firstIndex + graphicsChildCount;
+    let secondContentIndex = secondIndex + graphicsChildCount;
     if (
-      contentContainer.children[d] !== r.getPixiContainer() ||
-      contentContainer.children[c] !== a.getPixiContainer()
+      contentContainer.children[firstContentIndex] !== firstChild.getPixiContainer() ||
+      contentContainer.children[secondContentIndex] !== secondChild.getPixiContainer()
     ) {
-      this.swapChildren(r, a);
+      this.swapChildren(firstChild, secondChild);
       return;
     }
-    this.children[e] = a;
-    this.children[t] = r;
-    contentContainer.children[d] = a.getPixiContainer();
-    contentContainer.children[c] = r.getPixiContainer();
+    this.children[firstIndex] = secondChild;
+    this.children[secondIndex] = firstChild;
+    contentContainer.children[firstContentIndex] = secondChild.getPixiContainer();
+    contentContainer.children[secondContentIndex] = firstChild.getPixiContainer();
     let renderGroup = contentContainer.renderGroup ?? contentContainer.parentRenderGroup;
     if (renderGroup) {
       renderGroup.structureDidChange = true;

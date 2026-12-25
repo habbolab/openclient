@@ -318,7 +318,7 @@ var BitmapData = class BitmapData {
         ? ((this.getPixel32(localX, localY) >>> 24) & 255) >= (alphaThreshold & 255)
         : true;
   }
-  _r0feec2755bb153() {
+  createOpaqueMaskIfUnchanged() {
     return this._isDisposed || this._pixelsDirty || this._textureDirty ? null : this.createAlphaHitMask(255);
   }
   createAlphaHitMask(alphaThreshold = 128) {

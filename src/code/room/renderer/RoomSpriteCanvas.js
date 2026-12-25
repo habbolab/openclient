@@ -1,6 +1,6 @@
-var __E0t = 32;
-var __JUe = 32;
-var __mzr = 64;
+var MIN_BATCH_RUN_LENGTH = 32;
+var PANNING_MARGIN = 32;
+var MAX_PANNING_MARGIN = 64;
 var RoomSpriteCanvas = class RoomSpriteCanvas {
   constructor(container, canvasId, width, height, scale) {
     this.container = container;
@@ -11,7 +11,7 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
     this.display.name = "canvas";
     this.display.mouseEnabled = false;
     this.master.addChild(this.display);
-    this.scene = new FlashSprite(new _icc2706bd3a1600());
+    this.scene = new FlashSprite(new BatchedSpriteContainer());
     this.scene.name = "canvas_scene";
     this.scene.mouseEnabled = false;
     this.scene.mouseChildren = false;
@@ -53,8 +53,8 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
   _bitmapDataCache;
   _roomObjectCache;
   _sortableSprites = [];
-  _r97bca2ae239703 = null;
-  _r07ff0b6fea5e03 = null;
+  _spriteSorter = null;
+  _spriteOcclusion = null;
   _spritePool = [];
   _eventCache = new Map();
   _bitmapSpriteKeys = new Set();
@@ -76,7 +76,7 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
   _renderedHeight = 0;
   _screenOffsetX = 0;
   _screenOffsetY = 0;
-  _r5ddff3620d6704 = null;
+  _panningVisibleArea = null;
   _roomSpriteCanvasRenderTimestamp = -1;
   _mouseOldX = -1e7;
   _mouseOldY = -1e7;
@@ -84,8 +84,8 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
   _mouseSpriteWasHit = false;
   _eventId = 0;
   activeSpriteCount = 0;
-  _ra76ec92b6ff15e = false;
-  _rcd6b7fdfbf0c13 = null;
+  _hasRemovedObjects = false;
+  _batchedContainer = null;
   _spriteCount = 0;
   _skipObjectUpdate = false;
   _averageUpdateInterval = 0;
@@ -110,8 +110,8 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
     return this._useMask;
   }
   set useMask(useMask) {
-    this._r07ff0b6fea5e03?.clear();
-    this._r19a58d5c50fc69();
+    this._spriteOcclusion?.clear();
+    this.releaseBatchedRuns();
     this._useMask = useMask;
     if (useMask) {
       this.display.getPixiContainer().disableRenderGroup();
@@ -205,8 +205,8 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
     this.positionFpsCounterField();
   }
   dispose() {
-    this._r07ff0b6fea5e03?.clear();
-    this._r19a58d5c50fc69();
+    this._spriteOcclusion?.clear();
+    this.releaseBatchedRuns();
     this.cleanSprites(0, true);
     this._bitmapDataCache.dispose();
     this._roomObjectCache.dispose();
@@ -223,8 +223,8 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
         this._spriteCount = 0,
         this.disposeZoomProxyTexture(),
         this._sortableSprites.length = 0,
-        this._r97bca2ae239703 = null,
-        this._r07ff0b6fea5e03 = null,
+        this._spriteSorter = null,
+        this._spriteOcclusion = null,
         this._mouseListener = null,
         this.container = null,
         this._canvasGeometry.dispose(),
@@ -239,7 +239,7 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
     this._canvasMaskSprite = null;
   }
   roomObjectRemoved(objectId) {
-    this._ra76ec92b6ff15e = true;
+    this._hasRemovedObjects = true;
     this._roomObjectCache.removeObjectCache(objectId);
     this._mouseActiveObjects.delete(objectId);
     if (objectId === this._highlightedObjectId) {
@@ -259,79 +259,93 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
     if (this._bitmapDataCache.memUsage > this._bitmapDataCache.memLimit) {
       this._bitmapDataCache.compress();
     }
-    this._rcd6b7fdfbf0c13?._rd9028921d6496d();
-    this._rcd6b7fdfbf0c13 = null;
-    let a = this.updateZoomProxy();
-    if (a) {
+    this._batchedContainer?.clearBitmapRuns();
+    this._batchedContainer = null;
+    let hasZoomProxyChanged = this.updateZoomProxy();
+    if (hasZoomProxyChanged) {
       forceRender = true;
     }
-    let s = this.display.x !== this._screenOffsetX || this.display.y !== this._screenOffsetY;
-    let o = this._canvasWidth !== this._renderedWidth || this._canvasHeight !== this._renderedHeight;
-    let d = this._r5ddff3620d6704 != null;
+    let hasScrolled = this.display.x !== this._screenOffsetX || this.display.y !== this._screenOffsetY;
+    let hasResized = this._canvasWidth !== this._renderedWidth || this._canvasHeight !== this._renderedHeight;
+    let wasPanning = this._panningVisibleArea != null;
     if (
-      s &&
+      hasScrolled &&
       !forceRender &&
-      !o &&
-      this._r92783d270bd600() &&
-      Math.abs(this.display.x - this._screenOffsetX) <= __JUe &&
-      Math.abs(this.display.y - this._screenOffsetY) <= __JUe
+      !hasResized &&
+      this.canUseRenderGroup() &&
+      Math.abs(this.display.x - this._screenOffsetX) <= PANNING_MARGIN &&
+      Math.abs(this.display.y - this._screenOffsetY) <= PANNING_MARGIN
     ) {
-      let T = this._r5ddff3620d6704;
+      let panningVisibleArea = this._panningVisibleArea;
       if (
-        T == null ||
-        Math.abs(this._screenOffsetX - T.x) > T.margin ||
-        Math.abs(this._screenOffsetY - T.y) > T.margin
+        panningVisibleArea == null ||
+        Math.abs(this._screenOffsetX - panningVisibleArea.x) > panningVisibleArea.margin ||
+        Math.abs(this._screenOffsetY - panningVisibleArea.y) > panningVisibleArea.margin
       ) {
-        let R = Math.floor(Math.min(this._canvasWidth, this._canvasHeight) / 8);
-        let S = this.displayScale === 0.5 ? Math.max(__JUe, Math.min(__mzr, R)) : __JUe;
-        this._r5ddff3620d6704 = { x: this._screenOffsetX, y: this._screenOffsetY, margin: S };
+        let proportionalMargin = Math.floor(Math.min(this._canvasWidth, this._canvasHeight) / 8);
+        let margin =
+          this.displayScale === 0.5
+            ? Math.max(PANNING_MARGIN, Math.min(MAX_PANNING_MARGIN, proportionalMargin))
+            : PANNING_MARGIN;
+        this._panningVisibleArea = { x: this._screenOffsetX, y: this._screenOffsetY, margin };
       }
-    } else this._r5ddff3620d6704 = null;
-    if (s || o || d) {
+    } else this._panningVisibleArea = null;
+    if (hasScrolled || hasResized || wasPanning) {
       this.display.x = this._screenOffsetX;
       this.display.y = this._screenOffsetY;
       forceRender = true;
     }
-    let c = 0;
+    let activeCount = 0;
     let roomObjectCount = this.container.getRoomObjectCount();
     for (let i = 0; i < roomObjectCount; i++) {
       let roomObjectWithIndex = this.container.getRoomObjectWithIndex(i);
       if (roomObjectWithIndex == null) continue;
       let roomObjectIdWithIndex = this.container.getRoomObjectIdWithIndex(i);
       if (roomObjectIdWithIndex != null) {
-        c += this.renderObject(
+        activeCount += this.renderObject(
           roomObjectWithIndex,
           roomObjectIdWithIndex,
           roomSpriteCanvasRenderTimestamp,
           forceRender,
-          c,
+          activeCount,
         );
       }
     }
-    let l = this._sortableSprites.length > c;
-    let _ = ((s && (!a || l)) || (d && l)) && this._spriteCount > 0;
-    let u = false;
+    let hasSurplusSprites = this._sortableSprites.length > activeCount;
+    let needsSceneAlignment =
+      ((hasScrolled && (!hasZoomProxyChanged || hasSurplusSprites)) || (wasPanning && hasSurplusSprites)) &&
+      this._spriteCount > 0;
+    let hasBulkRemoval = false;
     if (this._sortableSprites.length > 0) {
-      this._r97bca2ae239703 ??= new _id3a2e522182d52();
+      this._spriteSorter ??= new SortableSpriteSorter();
       let length = this._sortableSprites.length;
-      let R = this._r97bca2ae239703.sort(this._sortableSprites, c);
-      if (R != null && length === this.activeSpriteCount) {
+      let keptIndices = this._spriteSorter.sort(this._sortableSprites, activeCount);
+      if (keptIndices != null && length === this.activeSpriteCount) {
         let pixiContainer = this.scene.getPixiContainer();
-        let H = _;
-        if (!_ && pixiContainer instanceof _icc2706bd3a1600 && !this._r3a50f9f38df3f8(R)) {
-          H = pixiContainer._rb174feb223236e(this.scene, R);
+        let isSceneOrdered = needsSceneAlignment;
+        if (
+          !needsSceneAlignment &&
+          pixiContainer instanceof BatchedSpriteContainer &&
+          !this.hasVaryingDepthSpriteBetween(keptIndices)
+        ) {
+          isSceneOrdered = pixiContainer.applySortOrder(this.scene, keptIndices);
         }
-        u = H && this._ra76ec92b6ff15e && length - c >= __E0t;
+        hasBulkRemoval = isSceneOrdered && this._hasRemovedObjects && length - activeCount >= MIN_BATCH_RUN_LENGTH;
       }
     }
-    this._ra76ec92b6ff15e = false;
-    if (_) {
-      this._rd2581e8b8165c0(c);
+    this._hasRemovedObjects = false;
+    if (needsSceneAlignment) {
+      this.alignSceneWithSortedSprites(activeCount);
     }
-    let p = !l && (this._r97bca2ae239703?._r8e966bef0d8ff9 ?? 0) >= c / 2 && !_ && !s && c === this.activeSpriteCount;
-    let m =
-      c >= 2048 &&
-      (p || u) &&
+    let hasManyMovedSprites =
+      !hasSurplusSprites &&
+      (this._spriteSorter?.lastMoveCount ?? 0) >= activeCount / 2 &&
+      !needsSceneAlignment &&
+      !hasScrolled &&
+      activeCount === this.activeSpriteCount;
+    let canBatchRuns =
+      activeCount >= 2048 &&
+      (hasManyMovedSprites || hasBulkRemoval) &&
       !this._zoomProxyActive &&
       !this._noSpriteVisibilityChecking &&
       this._spriteRoomColor === 16777215 &&
@@ -341,44 +355,48 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
       !RoomEnterEffect.isVisualizationOn() &&
       this.display.getPixiContainer().renderGroup != null &&
       getApplicationRenderer()?.name !== "canvas";
-    let v =
-      c >= 4096 &&
-      c === this.activeSpriteCount &&
-      !l &&
+    let canTrackOcclusion =
+      activeCount >= 4096 &&
+      activeCount === this.activeSpriteCount &&
+      !hasSurplusSprites &&
       !forceRender &&
-      !s &&
-      !m &&
-      this._r97bca2ae239703?._r8e966bef0d8ff9 === 0 &&
+      !hasScrolled &&
+      !canBatchRuns &&
+      this._spriteSorter?.lastMoveCount === 0 &&
       (this.displayScale === 1 || this.displayScale === 0.5) &&
-      this._r92783d270bd600() &&
+      this.canUseRenderGroup() &&
       this._highlightedObjectId == null &&
       this._previousHighlightedObjectId == null &&
       !RoomEnterEffect.isVisualizationOn() &&
       this.display.getPixiContainer().renderGroup != null;
-    if (!v) {
-      this._r07ff0b6fea5e03?.clear();
+    if (!canTrackOcclusion) {
+      this._spriteOcclusion?.clear();
     }
-    let w = this._r07ff0b6fea5e03?._rb2b49fc2a555fd;
-    let I = m ? this.scene.getDisplayChildren() : null;
-    let C = 0;
+    let trackedSprites = this._spriteOcclusion?.trackedSprites;
+    let batchChildren = canBatchRuns ? this.scene.getDisplayChildren() : null;
+    let runEnd = 0;
     let hasBlendedSprites = false;
-    for (let T = 0; T < c; T++) {
-      let sortableSprite = this._sortableSprites[T];
-      let S = w?.[T];
-      if (S) {
+    for (let i = 0; i < activeCount; i++) {
+      let sortableSprite = this._sortableSprites[i];
+      let trackedSprite = trackedSprites?.[i];
+      if (trackedSprite) {
         let sprite = sortableSprite.sprite;
-        if (sprite && S._r634a4c933b6f5d(sprite.instanceId, sprite.updateId, sortableSprite.x, sortableSprite.y))
+        if (sprite && trackedSprite.isUpToDate(sprite.instanceId, sprite.updateId, sortableSprite.x, sortableSprite.y))
           continue;
-        this._r07ff0b6fea5e03.clear();
+        this._spriteOcclusion.clear();
       }
-      if (I != null && T >= C && ((C = this._rf9c3ecbb536878(T, c)), C - T >= __E0t)) {
-        this._rf52acc2995b088(I, T, C);
-        T = C - 1;
+      if (
+        batchChildren != null &&
+        i >= runEnd &&
+        ((runEnd = this.findBatchRunEnd(i, activeCount)), runEnd - i >= MIN_BATCH_RUN_LENGTH)
+      ) {
+        this.batchSpriteRun(batchChildren, i, runEnd);
+        i = runEnd - 1;
         continue;
       }
-      this.updateSprite(T, sortableSprite, _ || m);
+      this.updateSprite(i, sortableSprite, needsSceneAlignment || canBatchRuns);
       if (
-        sortableSprite._re5281da1ca022a &&
+        sortableSprite.isOnScreen &&
         sortableSprite.sprite != null &&
         sortableSprite.sprite.blendMode !== BlendMode.NORMAL
       ) {
@@ -386,21 +404,21 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
       }
     }
     this._previousHighlightedObjectId = this._highlightedObjectId;
-    this.cleanSprites(c);
+    this.cleanSprites(activeCount);
     if (hasBlendedSprites !== this._hasBlendedSprites) {
       this._hasBlendedSprites = hasBlendedSprites;
       this.updateZoomProxy();
     }
-    if (v) {
-      this._r07ff0b6fea5e03 ??= new SpriteOcclusion(this.scene.getPixiContainer());
-      this._r07ff0b6fea5e03.update(
+    if (canTrackOcclusion) {
+      this._spriteOcclusion ??= new SpriteOcclusion(this.scene.getPixiContainer());
+      this._spriteOcclusion.update(
         this._sortableSprites,
         this.scene.getDisplayChildren(),
         Math.round(this._screenOffsetX / this.displayScale),
         Math.round(this._screenOffsetY / this.displayScale),
       );
     }
-    this.renderZoomProxy(forceRender || c > 0);
+    this.renderZoomProxy(forceRender || activeCount > 0);
     this._lastRenderDuration = getTimer() - timer;
     this.calculateUpdateInterval(roomSpriteCanvasRenderTimestamp);
     this._roomSpriteCanvasRenderTimestamp = roomSpriteCanvasRenderTimestamp;
@@ -433,29 +451,29 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
     this.screenOffsetY = destinationPoint.y - flashPoint.y * this.displayScale;
     this._zoomProxyDirty = true;
   }
-  _r12fae71a61f48a(e) {
+  hideOffscreenSprites(hiddenSprites) {
     for (let i = 0; i < this.activeSpriteCount; i++) {
-      if (this._sortableSprites[i]?._re5281da1ca022a) continue;
+      if (this._sortableSprites[i]?.isOnScreen) continue;
       let sprite = this.getSprite(i);
       if (sprite?.visible) {
-        e.push(sprite);
+        hiddenSprites.push(sprite);
         sprite.visible = false;
       }
     }
   }
-  _r4411d8617d75db(e, t, r) {
-    this._r07ff0b6fea5e03?.clear();
-    this._r19a58d5c50fc69();
-    if (this._r5ddff3620d6704 == null) {
-      e.draw(this.displayObject, t, null, null, null, r);
+  drawSnapshotToBitmap(bitmapData, matrix, smoothing) {
+    this._spriteOcclusion?.clear();
+    this.releaseBatchedRuns();
+    if (this._panningVisibleArea == null) {
+      bitmapData.draw(this.displayObject, matrix, null, null, null, smoothing);
       return;
     }
-    let a = [];
+    let hiddenSprites = [];
     try {
-      this._r12fae71a61f48a(a);
-      e.draw(this.displayObject, t, null, null, null, r);
+      this.hideOffscreenSprites(hiddenSprites);
+      bitmapData.draw(this.displayObject, matrix, null, null, null, smoothing);
     } finally {
-      for (let s of a) s.visible = true;
+      for (let hiddenSprite of hiddenSprites) hiddenSprite.visible = true;
     }
   }
   createSnapshotBitmap(fillColor = 0, fullCanvas = false, overrideResolver, noSpriteVisibilityChecking = false) {
@@ -488,8 +506,8 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
     }
   }
   renderSnapshotBitmap(fillColor, fullCanvas, overrideResolver, map) {
-    this._r07ff0b6fea5e03?.clear();
-    this._r19a58d5c50fc69();
+    this._spriteOcclusion?.clear();
+    this.releaseBatchedRuns();
     let hiddenSprites = new Map();
     let boundsSprites = [];
     let savedFilters = [];
@@ -503,7 +521,7 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
         let sprite = this.getSprite(i);
         let sprite2 = this._sortableSprites[i]?.sprite;
         if (!sprite?.visible || sprite2 == null) continue;
-        if (!this._sortableSprites[i]?._re5281da1ca022a) {
+        if (!this._sortableSprites[i]?.isOnScreen) {
           boundsSprites.push(sprite);
           sprite.visible = false;
           continue;
@@ -671,7 +689,7 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
     let localY = (canvasY - this._screenOffsetY) / this.displayScale;
     let map = new Map();
     for (let i = this.activeSpriteCount - 1; i >= 0; i--) {
-      if (!this._sortableSprites[i]?._re5281da1ca022a) continue;
+      if (!this._sortableSprites[i]?.isOnScreen) continue;
       let sprite = this.getSprite(i);
       if (!sprite?.visible || sprite.skipMouseHandling) continue;
       let objectId = this.getObjectId(sprite);
@@ -691,8 +709,8 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
   }
   setRoomColor(spriteRoomColor) {
     if (spriteRoomColor !== this._spriteRoomColor) {
-      this._r07ff0b6fea5e03?.clear();
-      this._r19a58d5c50fc69();
+      this._spriteOcclusion?.clear();
+      this.releaseBatchedRuns();
       this._spriteRoomColor = spriteRoomColor;
       for (let i = 0; i < this.activeSpriteCount; i++) {
         let sprite = this.getSprite(i);
@@ -703,10 +721,10 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
       this._zoomProxyDirty = true;
     }
   }
-  applyRoomColor(sprite, t) {
-    let ignoresRoomColor = t.additional && sprite.tag === __aIe;
-    let a = sprite.blendMode === BlendMode.ADD || sprite.blendMode === BlendMode.SCREEN;
-    sprite.roomColor = ignoresRoomColor || a ? 16777215 : this._spriteRoomColor;
+  applyRoomColor(sprite, sortableSprite) {
+    let isWiredHighlight = sortableSprite.additional && sprite.tag === WIRED_HIGHLIGHT_SPRITE_TAG;
+    let isAdditiveBlend = sprite.blendMode === BlendMode.ADD || sprite.blendMode === BlendMode.SCREEN;
+    sprite.roomColor = isWiredHighlight || isAdditiveBlend ? 16777215 : this._spriteRoomColor;
   }
   update() {
     this._mouseCheckCount = 0;
@@ -773,7 +791,7 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
       changed = true;
     }
     let pixiContainer = this.display.getPixiContainer();
-    if (!pixiContainer.renderGroup && this._r92783d270bd600()) {
+    if (!pixiContainer.renderGroup && this.canUseRenderGroup()) {
       pixiContainer.enableRenderGroup();
     }
     if (this.display.scaleX !== this.displayScale || this.display.scaleY !== this.displayScale) {
@@ -853,12 +871,12 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
   }
   renderZoomProxy(contentChanged) {
     if (!this._zoomProxyActive || this._zoomProxyTexture == null || (!this._zoomProxyDirty && !contentChanged)) return;
-    this._r19a58d5c50fc69();
+    this.releaseBatchedRuns();
     let visible = this.scene.visible;
-    let r = this._r5ddff3620d6704 == null ? null : [];
+    let hiddenSprites = this._panningVisibleArea == null ? null : [];
     try {
-      if (r) {
-        this._r12fae71a61f48a(r);
+      if (hiddenSprites) {
+        this.hideOffscreenSprites(hiddenSprites);
       }
       this.scene.visible = true;
       let flashMatrix = new FlashMatrix(1, 0, 0, 1, -this._zoomProxy.x, -this._zoomProxy.y);
@@ -867,7 +885,7 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
       }
     } finally {
       this.scene.visible = visible;
-      if (r) for (let a of r) a.visible = true;
+      if (hiddenSprites) for (let hiddenSprite of hiddenSprites) hiddenSprite.visible = true;
     }
   }
   getRoomObjectCacheItem(objectId) {
@@ -897,10 +915,10 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
     if (location.locationChanged) {
       forceUpdate = true;
     }
-    let b = sprites.needsUpdate(visualization.instanceId, visualization.updateId);
-    if (!b && !forceUpdate) return sprites.spriteCount;
-    let _ = this.displayScale === 0.5 ? this._r5ddff3620d6704 : null;
-    let u = _ != null && !b && !location.locationChanged;
+    let visualizationChanged = sprites.needsUpdate(visualization.instanceId, visualization.updateId);
+    if (!visualizationChanged && !forceUpdate) return sprites.spriteCount;
+    let panningArea = this.displayScale === 0.5 ? this._panningVisibleArea : null;
+    let canReuseSortableSprites = panningArea != null && !visualizationChanged && !location.locationChanged;
     let spriteCount = visualization.spriteCount;
     let additionalSprites = hasAdditionalSprites(visualization) ? visualization : null;
     let totalSpriteCount = spriteCount + (additionalSprites?.additionalSpriteCount ?? 0);
@@ -917,17 +935,17 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
       let asset = roomObjectSprite?.asset ?? null;
       let nativeTexture = roomObjectSprite?.nativeTexture ?? null;
       if (roomObjectSprite == null || !roomObjectSprite.visible || (asset == null && nativeTexture == null)) continue;
-      let Q = sprites.getSprite(sortableCount);
+      let sortableSprite = sprites.getSprite(sortableCount);
       if (
-        u &&
-        Q != null &&
-        Q._r1e757590655f38 === _ &&
-        Q.sprite === roomObjectSprite &&
-        Q._re0f33ef105bb9e === roomObjectSprite.updateId
+        canReuseSortableSprites &&
+        sortableSprite != null &&
+        sortableSprite.panningArea === panningArea &&
+        sortableSprite.sprite === roomObjectSprite &&
+        sortableSprite.lastUpdateId === roomObjectSprite.updateId
       ) {
-        Q._r0c0f240541ea59 = true;
-        Q.z = screenZ + roomObjectSprite.relativeDepth + 37e-12 * spriteOffset;
-        Q.additional = i >= spriteCount;
+        sortableSprite.isReused = true;
+        sortableSprite.z = screenZ + roomObjectSprite.relativeDepth + 37e-12 * spriteOffset;
+        sortableSprite.additional = i >= spriteCount;
         sortableCount++;
         spriteOffset++;
         continue;
@@ -948,19 +966,18 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
       let displayY = spriteY + this._screenOffsetY;
       let boundsX = nativeTexture != null && roomObjectSprite.flipH ? displayX - width : displayX;
       let boundsY = nativeTexture != null && roomObjectSprite.flipV ? displayY - height : displayY;
-      let noSpriteVisibilityChecking =
-        this._noSpriteVisibilityChecking || this.rectangleVisible(boundsX, boundsY, width, height);
+      let isVisible = this._noSpriteVisibilityChecking || this.rectangleVisible(boundsX, boundsY, width, height);
       if (!(
-        !noSpriteVisibilityChecking &&
-        (this._r5ddff3620d6704 == null ||
-          !this.rectangleVisible(boundsX, boundsY, width, height, this._r5ddff3620d6704) ||
+        !isVisible &&
+        (this._panningVisibleArea == null ||
+          !this.rectangleVisible(boundsX, boundsY, width, height, this._panningVisibleArea) ||
           roomObjectSprite.filters?.length)
       )) {
-        if (Q == null) {
-          Q = new SortableSprite();
-          sprites.addSprite(Q);
-          this._sortableSprites.push(Q);
-          Q.name = objectId;
+        if (sortableSprite == null) {
+          sortableSprite = new SortableSprite();
+          sprites.addSprite(sortableSprite);
+          this._sortableSprites.push(sortableSprite);
+          sortableSprite.name = objectId;
         }
         if (
           roomObjectSprite.spriteType === RoomObjectSpriteType.AVATAR ||
@@ -968,36 +985,36 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
         ) {
           roomObjectSprite.libraryAssetName = roomObject.getAvatarLibraryAssetName();
         }
-        Q.x = spriteX;
-        Q.y = spriteY;
-        Q.z = screenZ + roomObjectSprite.relativeDepth + 37e-12 * spriteOffset;
-        Q.sprite = roomObjectSprite;
-        Q.additional = i >= spriteCount;
-        Q._re5281da1ca022a = noSpriteVisibilityChecking;
-        Q._r0c0f240541ea59 = false;
-        Q._re0f33ef105bb9e = roomObjectSprite.updateId;
+        sortableSprite.x = spriteX;
+        sortableSprite.y = spriteY;
+        sortableSprite.z = screenZ + roomObjectSprite.relativeDepth + 37e-12 * spriteOffset;
+        sortableSprite.sprite = roomObjectSprite;
+        sortableSprite.additional = i >= spriteCount;
+        sortableSprite.isOnScreen = isVisible;
+        sortableSprite.isReused = false;
+        sortableSprite.lastUpdateId = roomObjectSprite.updateId;
         if (nativeTexture != null) {
           let orig = nativeTexture.orig ?? nativeTexture;
-          let Le = Math.abs(roomObjectSprite.renderScale);
-          Q._r630dcb40a9f136 = (Math.round(orig.width) + 1) * Le;
-          Q._r76b8ab45aae236 = (Math.round(orig.height) + 1) * Le;
-        } else Q._r630dcb40a9f136 = Q._r76b8ab45aae236 = 1 / 0;
-        Q._r1e757590655f38 = null;
+          let renderScale = Math.abs(roomObjectSprite.renderScale);
+          sortableSprite.hitRangeX = (Math.round(orig.width) + 1) * renderScale;
+          sortableSprite.hitRangeY = (Math.round(orig.height) + 1) * renderScale;
+        } else sortableSprite.hitRangeX = sortableSprite.hitRangeY = 1 / 0;
+        sortableSprite.panningArea = null;
         if (
-          _ != null &&
-          noSpriteVisibilityChecking &&
+          panningArea != null &&
+          isVisible &&
           roomObjectSprite.spriteType !== RoomObjectSpriteType.AVATAR &&
           roomObjectSprite.spriteType !== RoomObjectSpriteType.AVATAR_OWN
         ) {
-          let Pe = (boundsX - this._screenOffsetX) * 0.5 + _.x;
-          let Le = (boundsY - this._screenOffsetY) * 0.5 + _.y;
+          let areaX = (boundsX - this._screenOffsetX) * 0.5 + panningArea.x;
+          let areaY = (boundsY - this._screenOffsetY) * 0.5 + panningArea.y;
           if (
-            Pe + width * 0.5 > _.margin &&
-            Pe < this._canvasWidth - _.margin &&
-            Le + height * 0.5 > _.margin &&
-            Le < this._canvasHeight - _.margin
+            areaX + width * 0.5 > panningArea.margin &&
+            areaX < this._canvasWidth - panningArea.margin &&
+            areaY + height * 0.5 > panningArea.margin &&
+            areaY < this._canvasHeight - panningArea.margin
           ) {
-            Q._r1e757590655f38 = _;
+            sortableSprite.panningArea = panningArea;
           }
         }
         sortableCount++;
@@ -1012,7 +1029,7 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
       ? coordinate
       : (Math.round(screenOffset + coordinate * this.displayScale) - screenOffset) / this.displayScale;
   }
-  _r92783d270bd600() {
+  canUseRenderGroup() {
     let applicationRenderer = getApplicationRenderer();
     return (
       applicationRenderer != null &&
@@ -1024,7 +1041,7 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
       !this._noSpriteVisibilityChecking
     );
   }
-  rectangleVisible(x, y, width, height, s) {
+  rectangleVisible(x, y, width, height, panningArea) {
     if (this.displayScale !== 1) {
       x = (x - this._screenOffsetX) * this.displayScale + this._screenOffsetX;
       y = (y - this._screenOffsetY) * this.displayScale + this._screenOffsetY;
@@ -1039,13 +1056,13 @@ var RoomSpriteCanvas = class RoomSpriteCanvas {
         height = -height;
       }
     }
-    return s != null
-      ? ((x += s.x - this._screenOffsetX),
-        (y += s.y - this._screenOffsetY),
-        x < this._canvasWidth + s.margin &&
-          x + width >= -s.margin &&
-          y < this._canvasHeight + s.margin &&
-          y + height >= -s.margin)
+    return panningArea != null
+      ? ((x += panningArea.x - this._screenOffsetX),
+        (y += panningArea.y - this._screenOffsetY),
+        x < this._canvasWidth + panningArea.margin &&
+          x + width >= -panningArea.margin &&
+          y < this._canvasHeight + panningArea.margin &&
+          y + height >= -panningArea.margin)
       : x < this._canvasWidth && x + width >= 0 && y < this._canvasHeight && y + height >= 0;
   }
   calculateUpdateInterval(timestamp) {
@@ -1146,7 +1163,7 @@ halted ${this._haltedInterval}ms`;
     let flashMatrix = new FlashMatrix();
     let display = this.display;
     for (let i = 0; i < this.activeSpriteCount; i++) {
-      if (this._r5ddff3620d6704 != null && !this._sortableSprites[i]?._re5281da1ca022a) continue;
+      if (this._panningVisibleArea != null && !this._sortableSprites[i]?.isOnScreen) continue;
       let sprite = this.getSprite(i);
       if (!sprite?.visible || sprite.alpha === 0 || sprite.blendMode === BlendMode.ADD) continue;
       let roomObject = this.container?.getRoomObject(sprite.identifier);
@@ -1179,173 +1196,177 @@ halted ${this._haltedInterval}ms`;
   }
   getSprite(index) {
     if (index < 0 || index >= this._spriteCount || index >= this.scene.numChildren) return null;
-    let t = this.scene.getChildAt(index);
-    t._r35ef982874d5a6();
-    return t;
+    let displaySprite = this.scene.getChildAt(index);
+    displaySprite.applyDeferredState();
+    return displaySprite;
   }
-  _rf9c3ecbb536878(e, t) {
-    let sprite = this._sortableSprites[e].sprite?.nativeTexture?.source;
-    if (sprite == null) return e;
-    let a = e;
-    for (; a < t; a++) {
-      let sprite2 = this._sortableSprites[a].sprite;
-      let nativeTexture = sprite2?.nativeTexture;
+  findBatchRunEnd(start, end) {
+    let textureSource = this._sortableSprites[start].sprite?.nativeTexture?.source;
+    if (textureSource == null) return start;
+    let index = start;
+    for (; index < end; index++) {
+      let sprite = this._sortableSprites[index].sprite;
+      let nativeTexture = sprite?.nativeTexture;
       if (
-        !sprite2?.visible ||
+        !sprite?.visible ||
         !nativeTexture ||
-        nativeTexture.source !== sprite ||
+        nativeTexture.source !== textureSource ||
         nativeTexture.dynamic ||
         nativeTexture.destroyed ||
-        sprite2.asset != null ||
-        sprite2.varyingDepth ||
-        sprite2.spriteType !== RoomObjectSpriteType.DEFAULT ||
-        sprite2.blendMode !== BlendMode.NORMAL ||
-        sprite2.filters != null ||
-        sprite2.renderScale !== 1 ||
-        sprite2.flipH ||
-        sprite2.flipV ||
-        (sprite2.color & 16777215) !== 16777215
+        sprite.asset != null ||
+        sprite.varyingDepth ||
+        sprite.spriteType !== RoomObjectSpriteType.DEFAULT ||
+        sprite.blendMode !== BlendMode.NORMAL ||
+        sprite.filters != null ||
+        sprite.renderScale !== 1 ||
+        sprite.flipH ||
+        sprite.flipV ||
+        (sprite.color & 16777215) !== 16777215
       )
         break;
     }
-    return a;
+    return index;
   }
-  _ra533024d2ca551(e) {
+  isPlainTextureSprite(sprite) {
     return (
-      e.visible &&
-      !e.varyingDepth &&
-      e.bitmapData == null &&
-      e.filters.length === 0 &&
-      e.blendMode === BlendMode.NORMAL &&
-      e.tintColor === 16777215 &&
-      e.scaleX === 1 &&
-      e.scaleY === 1
+      sprite.visible &&
+      !sprite.varyingDepth &&
+      sprite.bitmapData == null &&
+      sprite.filters.length === 0 &&
+      sprite.blendMode === BlendMode.NORMAL &&
+      sprite.tintColor === 16777215 &&
+      sprite.scaleX === 1 &&
+      sprite.scaleY === 1
     );
   }
-  _rf52acc2995b088(e, t, r) {
-    for (let i = t; i < r; i++) {
-      let s = this._sortableSprites[i];
-      let sprite = s.sprite;
-      let d = e[i];
-      if (!d.nativeTexture?.source || (d._r5207cca4498fba < 0 && !this._ra533024d2ca551(d))) {
-        this.updateSprite(i, s, true);
-        d = e[i];
+  batchSpriteRun(displayChildren, start, end) {
+    for (let i = start; i < end; i++) {
+      let sortableSprite = this._sortableSprites[i];
+      let sprite = sortableSprite.sprite;
+      let displaySprite = displayChildren[i];
+      if (
+        !displaySprite.nativeTexture?.source ||
+        (displaySprite._deferredAlpha < 0 && !this.isPlainTextureSprite(displaySprite))
+      ) {
+        this.updateSprite(i, sortableSprite, true);
+        displaySprite = displayChildren[i];
       } else {
-        if (d.needsUpdate(sprite.instanceId, sprite.updateId)) {
-          this._r44580a8ba62ab8(d, s, sprite);
-          d.nativeTexture = sprite.nativeTexture;
-          d.offsetRefX = sprite.offsetX;
-          d.offsetRefY = sprite.offsetY;
+        if (displaySprite.needsUpdate(sprite.instanceId, sprite.updateId)) {
+          this.applySpriteIdentity(displaySprite, sortableSprite, sprite);
+          displaySprite.nativeTexture = sprite.nativeTexture;
+          displaySprite.offsetRefX = sprite.offsetX;
+          displaySprite.offsetRefY = sprite.offsetY;
         }
       }
-      d._rc697d0c51b56de = s.x;
-      d._red1fd58a63505f = s.y;
-      d._r5207cca4498fba = sprite.alpha;
+      displaySprite._deferredX = sortableSprite.x;
+      displaySprite._deferredY = sortableSprite.y;
+      displaySprite._deferredAlpha = sprite.alpha;
     }
-    this._rcd6b7fdfbf0c13 ??= this.scene.getPixiContainer();
-    this._rcd6b7fdfbf0c13._r424f7ab7685e60(e, t, r);
+    this._batchedContainer ??= this.scene.getPixiContainer();
+    this._batchedContainer.addBitmapRun(displayChildren, start, end);
   }
-  _r19a58d5c50fc69() {
-    if (this._rcd6b7fdfbf0c13 != null) {
-      this._rcd6b7fdfbf0c13._rd9028921d6496d();
-      this._rcd6b7fdfbf0c13 = null;
-      for (let e of this.scene.getDisplayChildren()) e._r35ef982874d5a6();
+  releaseBatchedRuns() {
+    if (this._batchedContainer != null) {
+      this._batchedContainer.clearBitmapRuns();
+      this._batchedContainer = null;
+      for (let displayChild of this.scene.getDisplayChildren()) displayChild.applyDeferredState();
     }
   }
-  _r3a50f9f38df3f8(e) {
-    let t = -1;
-    for (let i = 0; i < e.length; i++) {
-      let a = e[i];
-      for (let j = t + 1; j < a; j++) if (this.getSprite(j)?.varyingDepth) return true;
-      t = a;
+  hasVaryingDepthSpriteBetween(keptIndices) {
+    let previousIndex = -1;
+    for (let i = 0; i < keptIndices.length; i++) {
+      let keptIndex = keptIndices[i];
+      for (let j = previousIndex + 1; j < keptIndex; j++) if (this.getSprite(j)?.varyingDepth) return true;
+      previousIndex = keptIndex;
     }
     return false;
   }
-  _rd2581e8b8165c0(e) {
-    for (; this._spriteCount < e;) {
-      this.scene.addChild(this._rd45b81c7260c8e());
+  alignSceneWithSortedSprites(spriteCount) {
+    for (; this._spriteCount < spriteCount;) {
+      this.scene.addChild(this.acquireSprite());
       this._spriteCount++;
     }
     let displayChildren = this.scene.getDisplayChildren();
-    let r;
+    let misplacedIndexByInstanceId;
     for (let i = 0; i < this.activeSpriteCount; i++) {
-      let s = displayChildren[i]._r32950ecbbb4f2f;
-      if (s !== this._sortableSprites[i]?.sprite?.instanceId) {
-        r ??= new Map();
-        r.set(s, i);
+      let spriteInstanceId = displayChildren[i].spriteInstanceId;
+      if (spriteInstanceId !== this._sortableSprites[i]?.sprite?.instanceId) {
+        misplacedIndexByInstanceId ??= new Map();
+        misplacedIndexByInstanceId.set(spriteInstanceId, i);
       }
     }
-    if (r != null)
-      for (let a = 0; a < e; a++) {
-        let sprite = this._sortableSprites[a]?.sprite;
-        let o = displayChildren[a];
-        if (sprite == null || o._r32950ecbbb4f2f === sprite.instanceId) continue;
-        let d = r.get(sprite.instanceId);
-        if (!(d == null || displayChildren[d]._r32950ecbbb4f2f !== sprite.instanceId)) {
-          if (d === a + 1 && this._r3bd2e521b25695(sprite, o, a + 1)) {
-            a++;
+    if (misplacedIndexByInstanceId != null)
+      for (let index = 0; index < spriteCount; index++) {
+        let sprite = this._sortableSprites[index]?.sprite;
+        let displayChild = displayChildren[index];
+        if (sprite == null || displayChild.spriteInstanceId === sprite.instanceId) continue;
+        let currentIndex = misplacedIndexByInstanceId.get(sprite.instanceId);
+        if (!(currentIndex == null || displayChildren[currentIndex].spriteInstanceId !== sprite.instanceId)) {
+          if (currentIndex === index + 1 && this.canSkipAdjacentSwap(sprite, displayChild, index + 1)) {
+            index++;
             continue;
           }
-          this.scene.swapChildrenAt(d, a);
-          r.set(o._r32950ecbbb4f2f, d);
+          this.scene.swapChildrenAt(currentIndex, index);
+          misplacedIndexByInstanceId.set(displayChild.spriteInstanceId, currentIndex);
         }
       }
   }
-  _r3bd2e521b25695(e, t, r) {
-    let sprite = this._sortableSprites[r]?.sprite;
+  canSkipAdjacentSwap(wantedSprite, displayChild, nextIndex) {
+    let sprite = this._sortableSprites[nextIndex]?.sprite;
     return sprite == null ||
-      t._r32950ecbbb4f2f !== sprite.instanceId ||
-      e.varyingDepth ||
+      displayChild.spriteInstanceId !== sprite.instanceId ||
+      wantedSprite.varyingDepth ||
       sprite.varyingDepth ||
-      e.blendMode !== BlendMode.NORMAL ||
+      wantedSprite.blendMode !== BlendMode.NORMAL ||
       sprite.blendMode !== BlendMode.NORMAL
       ? false
-      : e.nativeTexture != null
-        ? e.nativeTexture.source === sprite.nativeTexture?.source
-        : (e.spriteType === RoomObjectSpriteType.AVATAR || e.spriteType === RoomObjectSpriteType.AVATAR_OWN) &&
+      : wantedSprite.nativeTexture != null
+        ? wantedSprite.nativeTexture.source === sprite.nativeTexture?.source
+        : (wantedSprite.spriteType === RoomObjectSpriteType.AVATAR ||
+            wantedSprite.spriteType === RoomObjectSpriteType.AVATAR_OWN) &&
           (sprite.spriteType === RoomObjectSpriteType.AVATAR || sprite.spriteType === RoomObjectSpriteType.AVATAR_OWN);
   }
-  _rd45b81c7260c8e() {
-    let e = this._spritePool.pop() ?? new ExtendedSprite();
-    e.smoothing = false;
-    e._pixelSnapping = "always";
-    return e;
+  acquireSprite() {
+    let sprite = this._spritePool.pop() ?? new ExtendedSprite();
+    sprite.smoothing = false;
+    sprite._pixelSnapping = "always";
+    return sprite;
   }
-  createSprite(e, index = -1) {
-    let sprite = e.sprite;
+  createSprite(sortableSprite, index = -1) {
+    let sprite = sortableSprite.sprite;
     if (sprite == null) return;
-    let a = this._rd45b81c7260c8e();
-    a.x = e.x;
-    a.y = e.y;
-    a.offsetRefX = sprite.offsetX;
-    a.offsetRefY = sprite.offsetY;
-    this._r44580a8ba62ab8(a, e, sprite);
-    a.alpha = sprite.alpha / 255;
-    a.blendMode = sprite.blendMode;
-    this.applyRoomColor(a, e);
-    this.updateSpriteFilters(a, e, sprite);
-    a.varyingDepth = sprite.varyingDepth;
-    a.visible = sprite.visible;
-    this.updateSpriteBitmap(a, sprite);
-    this.updateEnterRoomEffect(a, sprite, RoomEnterEffect.isVisualizationOn());
+    let displaySprite = this.acquireSprite();
+    displaySprite.x = sortableSprite.x;
+    displaySprite.y = sortableSprite.y;
+    displaySprite.offsetRefX = sprite.offsetX;
+    displaySprite.offsetRefY = sprite.offsetY;
+    this.applySpriteIdentity(displaySprite, sortableSprite, sprite);
+    displaySprite.alpha = sprite.alpha / 255;
+    displaySprite.blendMode = sprite.blendMode;
+    this.applyRoomColor(displaySprite, sortableSprite);
+    this.updateSpriteFilters(displaySprite, sortableSprite, sprite);
+    displaySprite.varyingDepth = sprite.varyingDepth;
+    displaySprite.visible = sprite.visible;
+    this.updateSpriteBitmap(displaySprite, sprite);
+    this.updateEnterRoomEffect(displaySprite, sprite, RoomEnterEffect.isVisualizationOn());
     if (index < 0 || index >= this._spriteCount) {
-      this.scene.addChild(a);
+      this.scene.addChild(displaySprite);
     } else {
-      this.scene.addChildAt(a, index);
+      this.scene.addChildAt(displaySprite, index);
     }
     this._spriteCount++;
     this.activeSpriteCount++;
     this._zoomProxyDirty = true;
   }
-  _r44580a8ba62ab8(e, t, r) {
-    e._r32950ecbbb4f2f = r.instanceId;
-    e.identifier = t.name;
-    e.alphaTolerance = r.alphaTolerance;
-    e.tag = r.tag;
-    e.clickHandling = r.clickHandling;
-    e.skipMouseHandling = r.skipMouseHandling;
+  applySpriteIdentity(displaySprite, sortableSprite, sprite) {
+    displaySprite.spriteInstanceId = sprite.instanceId;
+    displaySprite.identifier = sortableSprite.name;
+    displaySprite.alphaTolerance = sprite.alphaTolerance;
+    displaySprite.tag = sprite.tag;
+    displaySprite.clickHandling = sprite.clickHandling;
+    displaySprite.skipMouseHandling = sprite.skipMouseHandling;
   }
-  updateSprite(index, sortableSprite, r) {
+  updateSprite(index, sortableSprite, keepOrder) {
     if (index >= this._spriteCount) {
       this.createSprite(sortableSprite);
       return true;
@@ -1354,28 +1375,28 @@ halted ${this._haltedInterval}ms`;
     if (sprite == null) return false;
     let displaySprite = this.getSprite(index);
     if (displaySprite == null) return false;
-    let o = displaySprite.nativeTexture != null && displaySprite.nativeTexture.source == null;
-    if (o && (sprite.nativeTexture == null || sprite.nativeTexture.source != null)) {
-      this._r07ff0b6fea5e03?.clear();
+    let hasEmptyTexture = displaySprite.nativeTexture != null && displaySprite.nativeTexture.source == null;
+    if (hasEmptyTexture && (sprite.nativeTexture == null || sprite.nativeTexture.source != null)) {
+      this._spriteOcclusion?.clear();
       this.scene.removeChildAt(index);
       this._spriteCount--;
       this.cleanSprite(displaySprite, true);
       this.createSprite(sortableSprite, index);
       return true;
     }
-    if (displaySprite.varyingDepth !== sprite.varyingDepth && !r) {
-      this._r07ff0b6fea5e03?.clear();
+    if (displaySprite.varyingDepth !== sprite.varyingDepth && !keepOrder) {
+      this._spriteOcclusion?.clear();
       if (displaySprite.varyingDepth && !sprite.varyingDepth) {
         this.scene.removeChildAt(index);
         this._spriteCount--;
-        displaySprite._ra42745e9049ea3();
+        displaySprite.resetUpdateIds();
         this._spritePool.push(displaySprite);
         this._zoomProxyDirty = true;
-        return this.updateSprite(index, sortableSprite, r);
+        return this.updateSprite(index, sortableSprite, keepOrder);
       }
       if (this.activeSpriteCount < this._spriteCount) {
-        let _ = this.scene.getChildAt(this._spriteCount - 1);
-        this.scene.setChildIndex(_, index);
+        let lastSprite = this.scene.getChildAt(this._spriteCount - 1);
+        this.scene.setChildIndex(lastSprite, index);
         this.activeSpriteCount++;
         return this.updateSprite(index, sortableSprite, true);
       }
@@ -1384,12 +1405,13 @@ halted ${this._haltedInterval}ms`;
     }
     let enterEffectOn = RoomEnterEffect.isVisualizationOn();
     let spriteChanged = false;
-    let contentChanged = o || displaySprite.needsUpdate(sprite.instanceId, sprite.updateId) || enterEffectOn;
+    let contentChanged =
+      hasEmptyTexture || displaySprite.needsUpdate(sprite.instanceId, sprite.updateId) || enterEffectOn;
     if (contentChanged) {
-      this._r44580a8ba62ab8(displaySprite, sortableSprite, sprite);
-      let _ = sprite.alpha / 255;
-      if (displaySprite.alpha !== _) {
-        displaySprite.alpha = _;
+      this.applySpriteIdentity(displaySprite, sortableSprite, sprite);
+      let alpha = sprite.alpha / 255;
+      if (displaySprite.alpha !== alpha) {
+        displaySprite.alpha = alpha;
       }
       displaySprite.varyingDepth = sprite.varyingDepth;
       displaySprite.blendMode = sprite.blendMode;
@@ -1405,7 +1427,7 @@ halted ${this._haltedInterval}ms`;
     if (contentChanged || highlightChanged) {
       this.updateSpriteFilters(displaySprite, sortableSprite, sprite);
       spriteChanged = true;
-    } else if (sortableSprite._r0c0f240541ea59 && displaySprite._r32950ecbbb4f2f === sprite.instanceId) return true;
+    } else if (sortableSprite.isReused && displaySprite.spriteInstanceId === sprite.instanceId) return true;
     if (displaySprite.visible !== sprite.visible) {
       displaySprite.visible = sprite.visible;
       spriteChanged = true;
@@ -1421,7 +1443,7 @@ halted ${this._haltedInterval}ms`;
       spriteChanged = true;
     }
     if (spriteChanged) {
-      this._r07ff0b6fea5e03?._r378fc6891d03b5(sprite);
+      this._spriteOcclusion?.onSpriteChanged(sprite);
       this._zoomProxyDirty = true;
     }
     return true;
@@ -1484,9 +1506,9 @@ halted ${this._haltedInterval}ms`;
     if (activeSpriteCount < 0) {
       activeSpriteCount = 0;
     }
-    let r = disposeSprites ? this._spriteCount : this.activeSpriteCount;
-    if (activeSpriteCount < r) {
-      for (let i = r - 1; i >= activeSpriteCount; i--) {
+    let previousCount = disposeSprites ? this._spriteCount : this.activeSpriteCount;
+    if (activeSpriteCount < previousCount) {
+      for (let i = previousCount - 1; i >= activeSpriteCount; i--) {
         let sprite = this.getSprite(i);
         if (sprite != null) {
           this.cleanSprite(sprite, disposeSprites);
@@ -1497,7 +1519,7 @@ halted ${this._haltedInterval}ms`;
     this.activeSpriteCount = activeSpriteCount;
   }
   cleanSprite(extendedSprite, disposeSprite) {
-    extendedSprite._r32950ecbbb4f2f = -1;
+    extendedSprite.spriteInstanceId = -1;
     if (extendedSprite.filters.length > 0) {
       extendedSprite.filters = [];
     }
@@ -1623,7 +1645,7 @@ halted ${this._haltedInterval}ms`;
     let hitObjectIds = [];
     let eventType = isDoubleClick ? FlashMouseEvent.DOUBLE_CLICK : FlashMouseEvent.CLICK;
     for (let i = this.activeSpriteCount - 1; i >= 0; i--) {
-      if (!this._sortableSprites[i]?._r8b6d93cf3266be(canvasX, canvasY)) continue;
+      if (!this._sortableSprites[i]?.mayContainPoint(canvasX, canvasY)) continue;
       let sprite = this.getSprite(i);
       if (!(!sprite?.visible || !sprite.clickHandling) && sprite.hitTest(canvasX - sprite.x, canvasY - sprite.y)) {
         let objectId = this.getObjectId(sprite);
@@ -1662,7 +1684,7 @@ halted ${this._haltedInterval}ms`;
     let hitObjectIds = [];
     let checkHitMask = true;
     for (let i = this.activeSpriteCount - 1; i >= 0; i--) {
-      if (!this._sortableSprites[i]?._r8b6d93cf3266be(mouseOldX, mouseOldY)) continue;
+      if (!this._sortableSprites[i]?.mayContainPoint(mouseOldX, mouseOldY)) continue;
       let sprite = this.getSprite(i);
       if (
         !sprite?.visible ||

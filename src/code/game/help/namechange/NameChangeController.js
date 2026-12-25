@@ -110,7 +110,7 @@ var NameChangeController = class {
   onCheckUserNameResult = __name((event) => {
     if (this._nameChangeView == null) return;
     let parser = ClassUtils.getParserAs(event, CheckUserNameResultMessageParser);
-    if (!(parser == null || !this._nameChangeView._rc2638ed1f433aa(parser.name))) {
+    if (!(parser == null || !this._nameChangeView.isNameCheckPendingFor(parser.name))) {
       if (parser.resultCode === ChangeUserNameResultMessageEvent.NAME_OK) {
         this._nameChangeView.checkedName = parser.name;
       } else {

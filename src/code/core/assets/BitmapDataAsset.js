@@ -38,8 +38,8 @@ var BitmapDataAsset = class BitmapDataAsset {
   static [Symbol.hasInstance](value) {
     return typeof value == "object" && value !== null && value[bitmapDataAssetMarker] === true;
   }
-  static _r16b398d89dc238(e) {
-    return e.habboOpaqueMapFactory?.();
+  static createOpaqueMaskForTextureSource(source) {
+    return source.habboOpaqueMapFactory?.();
   }
   static get instances() {
     return BitmapDataAsset._instanceCount;
@@ -520,7 +520,7 @@ var BitmapDataAsset = class BitmapDataAsset {
     let source = texture.source;
     if (source._alphaHitMaskProvider == null) {
       source._alphaHitMaskProvider = () => bitmap.createAlphaHitMask();
-      source.habboOpaqueMapFactory = () => bitmap._r0feec2755bb153();
+      source.habboOpaqueMapFactory = () => bitmap.createOpaqueMaskIfUnchanged();
     }
     return texture;
   }

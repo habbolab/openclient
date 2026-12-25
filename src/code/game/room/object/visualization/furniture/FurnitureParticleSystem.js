@@ -12,7 +12,7 @@ var FurnitureParticleSystem = class {
   _offsetY = 0;
   _currentEmitter = null;
   _canvas = null;
-  _r3d6b1e2a7f482d = false;
+  _isCanvasDetached = false;
   _roomSprite = null;
   _hasIgnited = false;
   _centerX = 0;
@@ -25,7 +25,7 @@ var FurnitureParticleSystem = class {
   _translationMatrix = new FlashMatrix();
   _blend = 1;
   _bgColor = 4278190080;
-  _rc6c3e64ee8f3f4 = 0;
+  _emptyFrameCount = 0;
   dispose() {
     for (let emitter of this._emitters.getValues()) emitter.dispose();
     this._emitters.dispose();
@@ -57,7 +57,7 @@ var FurnitureParticleSystem = class {
   updateSprites() {
     if (
       !(this._currentEmitter == null || this._roomSprite == null) &&
-      (this._canvas != null && !this._r3d6b1e2a7f482d && (this.applyCanvasToSprite(), this._roomSprite.asset?.width),
+      (this._canvas != null && !this._isCanvasDetached && (this.applyCanvasToSprite(), this._roomSprite.asset?.width),
       this._hasIgnited && this._currentEmitter.roomObjectSpriteId >= 0)
     ) {
       let sprite = this._visualization.getSprite(this._currentEmitter.roomObjectSpriteId);
@@ -76,7 +76,7 @@ var FurnitureParticleSystem = class {
     this._currentEmitter.update();
     if (!this._hasIgnited) {
       if (this._currentEmitter.hasIgnited && this._canvas == null) {
-        this._r3d6b1e2a7f482d = this._r580cb733102d00(this._roomSprite);
+        this._isCanvasDetached = this.prepareCanvas(this._roomSprite);
       }
       return;
     }
@@ -86,19 +86,19 @@ var FurnitureParticleSystem = class {
         sprite.visible = false;
       }
     }
-    let r = this._canvas == null || this._r3d6b1e2a7f482d;
-    if (r) {
+    let needsCanvasUpdate = this._canvas == null || this._isCanvasDetached;
+    if (needsCanvasUpdate) {
       this.updateCanvas();
     }
     if (this._canvas != null) {
-      if (this._currentEmitter.particles.length > 0) this._rc6c3e64ee8f3f4 = 0;
+      if (this._currentEmitter.particles.length > 0) this._emptyFrameCount = 0;
       else {
-        let a = this._blend === 1 ? 1 : this._blend === 0.5 && this._bgColor === 4278190080 ? 10 : 1 / 0;
-        if (this._rc6c3e64ee8f3f4 >= a) return;
-        this._rc6c3e64ee8f3f4++;
+        let maxEmptyFrames = this._blend === 1 ? 1 : this._blend === 0.5 && this._bgColor === 4278190080 ? 10 : 1 / 0;
+        if (this._emptyFrameCount >= maxEmptyFrames) return;
+        this._emptyFrameCount++;
       }
       this._canvas.lock();
-      if (!r || this._bgColor !== 4278190080) {
+      if (!needsCanvasUpdate || this._bgColor !== 4278190080) {
         if (this._blackOverlayAlphaTransform.alphaMultiplier === 1) {
           this._canvas.fillRect(this._canvas.rect, this._bgColor);
         } else {
@@ -227,27 +227,27 @@ var FurnitureParticleSystem = class {
     this._roomSprite = null;
   }
   updateCanvas() {
-    this._rc6c3e64ee8f3f4 = 0;
-    if (this._r3d6b1e2a7f482d && !this._hasIgnited) {
+    this._emptyFrameCount = 0;
+    if (this._isCanvasDetached && !this._hasIgnited) {
       this.disposeCanvas();
     }
     if (!(this._currentEmitter == null || this._canvasId < 0)) {
       this._roomSprite = this._visualization.getSprite(this._canvasId);
-      if (this._roomSprite == null || !this._r580cb733102d00(this._roomSprite)) {
-        if (this._r3d6b1e2a7f482d) {
+      if (this._roomSprite == null || !this.prepareCanvas(this._roomSprite)) {
+        if (this._isCanvasDetached) {
           this.disposeCanvas();
         }
         return;
       }
-      this._r3d6b1e2a7f482d = false;
+      this._isCanvasDetached = false;
       this._centerX = -this._roomSprite.offsetX;
       this._centerY = -this._roomSprite.offsetY;
       this.applyCanvasToSprite();
     }
   }
-  _r580cb733102d00(e) {
-    let width = e.asset?.width ?? e.width;
-    let height = e.asset?.height ?? e.height;
+  prepareCanvas(roomSprite) {
+    let width = roomSprite.asset?.width ?? roomSprite.width;
+    let height = roomSprite.asset?.height ?? roomSprite.height;
     return width <= 1 || height <= 1
       ? false
       : (this._canvas != null &&
@@ -263,7 +263,7 @@ var FurnitureParticleSystem = class {
                 this._bgColor,
                 false,
               )))
-          : this._r3d6b1e2a7f482d || this._canvas.fillRect(this._canvas.rect, this._bgColor),
+          : this._isCanvasDetached || this._canvas.fillRect(this._canvas.rect, this._bgColor),
         true);
   }
   applyCanvasToSprite() {
@@ -273,7 +273,7 @@ var FurnitureParticleSystem = class {
     }
   }
   disposeCanvas() {
-    this._r3d6b1e2a7f482d = false;
+    this._isCanvasDetached = false;
     this._canvas?.dispose();
     this._canvas = null;
     this._blackOverlay?.dispose();
